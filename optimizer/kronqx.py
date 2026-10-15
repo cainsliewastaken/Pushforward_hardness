@@ -19,7 +19,12 @@ mode
             loss), S_l = (W_{l+1}^T S_{l+1} W_{l+1}) o E[b b^T], b = gelu'(z_l), with E[b b^T] ~ bbar bbar^T + diag(var b) from
             EMAs of the per-neuron mean and mean square of b (forward only); full matrices, recomputed every kfra_every steps,
             their diagonal blocks set as the S factors (KronQ's refresh then works on them as usual)
-probe_rows (fused only): the probe runs on the first probe_rows rows of the batch (0 = all)
+probe_rows (fused and probe): the probe runs on the first probe_rows rows of the batch (0 = all)
+s_beta: EMA factor of the S statistics only (None = beta_stats); probe_rows 64 with s_beta 0.9875 holds as many samples as 256 rows at 0.95
+tail_rot: at every S refresh, a random rotation (own generator) of the eigenvectors below each block's median eigenvalue, eigenvalues
+            recomputed; the state is transported with the rotated basis (does the gain come from a noisy tail basis?)
+u_smooth: kappa; after every refresh u <- (1 - kappa) u + kappa (mean of u over the rows of the same S block) (does it come from
+            averaging the learned multipliers?)
 kdrift_every: every k steps, the EXACT empirical kernel on a fixed probe set (kd_x, kd_y; m samples) for nr fixed random
             output directions r: K = sum_r sum_l (a_l a_l^T) o (d_l^r d_l^r^T), d_l^r the per-sample backprop of r^T f to z_l (exact
             for an MLP: the per-sample gradient of layer l is d (x) [a, 1]). Logged per measurement (kdlog): step, steps since the last
@@ -43,10 +48,12 @@ def _gelu_d(z):
 
 
 class KronQX(KronQ):
-    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, **kw):
+    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, s_beta=None, tail_rot=False, u_smooth=0.0, **kw):
         assert mode in MODES, mode
         super().__init__(*args, **kw)
         self.mode = mode; self._gz = None; self.s_every, self.probe_rows, self.kfra_every = s_every, probe_rows, kfra_every
+        self.s_beta, self.tail_rot, self.u_smooth = s_beta, tail_rot, u_smooth
+        self._rg = torch.Generator(device=self.dev); self._rg.manual_seed(1234)
         if mode in ('fused', 'kfra'): assert self.act is torch.nn.functional.gelu, 'written for gelu'
         self.bm = [None] * self.L; self.bq = [None] * self.L          # kfra: EMA of the per-neuron mean and mean square of gelu'(z)
         self.log_refresh = False; self.rlog = []; self._last = [0] * self.L; self.switch = None
@@ -136,6 +143,18 @@ class KronQX(KronQ):
             self.kdlog.append([t, 0, 0.0, None, None, None, None, None, float(ev[0])] + front)
         self._kd_prev = (K, V, t, self._lrsum)
 
+    def _rotate_tail(self, B, U0):
+        """rotate B's eigenvectors below each block's median eigenvalue by a random orthogonal matrix; returns V = U0^T U_new."""
+        U = B.U.clone(); e = B.e[:B.nf * B.b].view(B.nf, B.b).clone()
+        for k in range(B.nf):
+            idx = torch.nonzero(e[k] < e[k].median()).flatten()
+            if idx.numel() < 2: continue
+            R = torch.linalg.qr(torch.randn(idx.numel(), idx.numel(), device=U.device, generator=self._rg))[0]
+            U[k][:, idx] = U[k][:, idx] @ R
+        B.U = U; e = torch.einsum('kbc,kbd,kdc->kc', U, B.F, U).clamp(min=0).reshape(-1)
+        B.e = torch.cat([e, B.e[B.nf * B.b:]]) if B.rem else e
+        return U if U0 is None else torch.bmm(U0.transpose(1, 2), U)
+
     def _lam(self, l):
         Se = self.S[l].e if self.mode != 'aonly' else torch.ones(self.Wt[l].shape[0], device=self.dev)
         return Se, self.A[l].e
@@ -152,8 +171,10 @@ class KronQX(KronQ):
         if (t - 1) % max(1, h['stats_every']) == 0:                       # statistics
             gz = None
             if self.mode == 'probe':
+                k = self.probe_rows if 0 < self.probe_rows < out.shape[0] else out.shape[0]
                 with torch.enable_grad():
-                    gz = torch.autograd.grad((out * self.draw_probe(out.shape)).sum(), self.cache['z'])
+                    gz = torch.autograd.grad((out[:k] * self.draw_probe((k, out.shape[1]))).sum(), self.cache['z'])
+                gz = [g[:k] for g in gz]
             elif self.mode == 'fused': gz = self._gz
             elif self.mode == 'emp': gz = [z.grad * z.shape[0] for z in self.cache['z']]
             elif self.mode == 'severy' and (t - 1) % max(1, self.s_every) == 0:
@@ -172,7 +193,7 @@ class KronQX(KronQ):
                         Gf = G[l].float(); self.A[l].update(Gf, h['beta_stats']); self.S[l].update(Gf.T.contiguous(), h['beta_stats'])
                         continue
                     self.A[l].update(self.cache['a'][l].float(), h['beta_stats'])
-                    if gz is not None: self.S[l].update(gz[l].detach().float(), h['beta_stats'])
+                    if gz is not None: self.S[l].update(gz[l].detach().float(), self.s_beta if self.s_beta is not None else h['beta_stats'])
         with torch.no_grad():
             with _fp32(): Gr = [self._to(l, G[l]) for l in range(L)]
             due = [l for l in range(L) if t >= self.next_ref[l]]
@@ -186,7 +207,9 @@ class KronQX(KronQ):
                 with _fp32():
                     VA = self.A[l].refresh(h['eig_iters'])
                     if self.mode != 'aonly':
+                        SU0 = self.S[l].U
                         VS = self.S[l].refresh(h['eig_iters'])
+                        if self.tail_rot: VS = (self._rotate_tail(self.S[l], SU0), VS[1])
                         tr = lambda T, sq=False: self.A[l].transport(self.S[l].transport(T, VS, 'L', sq), VA, 'R', sq)
                         self.hv[l] = (self.S[l].transport(self.hv[l][0][:, None], VS, 'L', True)[:, 0], self.A[l].transport(self.hv[l][1][None, :], VA, 'R', True)[0])
                     else:
@@ -194,6 +217,9 @@ class KronQX(KronQ):
                         self.hv[l] = (self.hv[l][0], self.A[l].transport(self.hv[l][1][None, :], VA, 'R', True)[0])
                     self.C[l] = tr(self.C[l].float()).to(self.C[l].dtype)
                     self.u[l] = tr(self.u[l].float(), True).to(self.u[l].dtype)
+                    if self.u_smooth > 0 and self.mode != 'aonly':
+                        B_ = self.S[l]; nb = B_.nf * B_.b; uf = self.u[l].float(); blk = uf[:nb].view(B_.nf, B_.b, -1)
+                        blk.mul_(1 - self.u_smooth).add_(blk.mean(1, keepdim=True), alpha=self.u_smooth); self.u[l] = uf.to(self.u[l].dtype)
                     Gr[l] = self._to(l, G[l])
                 self.has_prev[l] = False
                 if old_ok and h['adapt_refresh'] > 0:
