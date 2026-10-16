@@ -2595,3 +2595,10 @@ Caveats: one seed; baselines untuned (3 fixed lrs, no schedule, beta2 = 0.99); 5
    OPEN: why decay on half the modes is worse than none on turbulence; whether the switch-off fraction follows the pre-training roughness
    within a family (p=1 -> 0.2, p=2 -> 0.67 fits; p=3 ran in a poor-lr regime); the probe-rows effect of the earlier sweeps was mostly
    compensating for too little decay (subsampling on top of the best decay is worse on the field, +1 % on turbulence).
+   ADDENDUM (2026-10-16, $SCRATCH/resspec, 8 runs, seed 1): where the residual sits during training, on the exact kernel of 512 probe samples
+   x 8 output directions. The residual's median rank moves gradually: smooth field p=0 81 -> 195 (most of it in the first 40 %), p=1 tied
+   ~195-210 until 60 % then 271, p=2 tied 230 -> 268 at 30-40 % then flat, turbulence 27-40 (training probe). It does not change at the best
+   switch-off points (p=1 20 %, p=2 67 %), and on the rough targets the residual already sits in the tail from the start at this resolution.
+   The residual-weighted mean log(lambda / lambda_1) is confounded by lambda_1's growth under decay (turbulence -2.4 -> -4.2 when lambda_1
+   jumps). The free proxy C^2 / lambda from KronQ's own statistics does not track the exact measure (correlation over time -0.92 to +0.47,
+   sign inconsistent). Neither gives a usable transition signal.
