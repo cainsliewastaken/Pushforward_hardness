@@ -116,6 +116,7 @@ class KronQX(KronQ):
         if mode in ('fused', 'kfra'): assert self.act is torch.nn.functional.gelu, 'written for gelu'
         self.bm = [None] * self.L; self.bq = [None] * self.L          # kfra: EMA of the per-neuron mean and mean square of gelu'(z)
         self.log_refresh = False; self.rlog = []; self._last = [0] * self.L; self.switch = None
+        self.kd_spec = False; self.kslog = []
         self.kdrift_every = 0; self.kd_x = self.kd_y = self.kd_r = None; self.kdlog = []; self._kd_prev = None; self._lrsum = 0.0
 
     @staticmethod
@@ -194,6 +195,7 @@ class KronQX(KronQ):
 
     def _kdrift(self, t):
         K, ev, V, c2 = self.kernel(self.kd_x, self.kd_y, self.kd_r)
+        if self.kd_spec: self.kslog.append([t, [float(x) for x in ev], [float(x) for x in c2]])      # full spectrum and residual energy per eigenmode
         tot = float(c2.sum()) + 1e-300; front = [round(float(c2[k:].sum()) / tot, 5) for k in (8, 32, 128)]
         if self._kd_prev is not None:
             Kp, Vp, tp, lp = self._kd_prev; dK = K - Kp; M = Vp.T @ dK @ Vp; m2 = float((M * M).sum()) + 1e-300
@@ -265,7 +267,9 @@ class KronQX(KronQ):
             edges = torch.quantile(sub, torch.linspace(0.1, 0.9, 9, device=ll.device)); b = torch.bucketize(ll, edges)
             cols = dict(theta=th[live], grad=g.abs()[live], mom=C.abs()[live], u=u[live], up=(u[live] >= c).float(), low=(u[live] <= -c).float(),
                         agree=(torch.sign(g) == torch.sign(C)).float()[live], energy=torch.exp(2 * u[live]))
-            dec = {k: [round(float(v[b == i].mean()), 6) if bool((b == i).any()) else None for i in range(10)] for k, v in cols.items()}
+            dec = {k: [float(v[b == i].mean()) if bool((b == i).any()) else None for i in range(10)] for k, v in cols.items()}
+            lam_l = lam[live]; dec['res_mom'] = [float((C.float()[live][b == i] ** 2 / lam_l[b == i].clamp(min=1e-300)).sum()) for i in range(10)]   # residual energy proxy c^2 = C^2 / lambda
+            dec['res_grad'] = [float((g[live][b == i] ** 2 / lam_l[b == i].clamp(min=1e-300)).sum()) for i in range(10)]
             dec['loglam'] = [round(float(ll[b == i].mean()), 3) for i in range(10)]
             W = self.Wt[l].data[:, :-1].float(); G = self.Wt[l].grad[:, :-1].float() if self.Wt[l].grad is not None else None
             rec = dict(t=t, l=l, lr=float(lr), gamma=self._gamma(l, lr), S=self._spec(self.S[l].e) if self.S[l].e is not None else None, A=self._spec(self.A[l].e),
