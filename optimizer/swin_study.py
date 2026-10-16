@@ -46,6 +46,11 @@ p.add_argument('--u_clamp', type=float, default=4.6, help='KronQ: clamp on the l
 p.add_argument('--kq_ramp', type=float, default=0.0, help='KronQ TEST: ceiling on the log-multiplier u rises from --kq_ramp_c0 to the clamp over this fraction of the run (0 = off)')
 p.add_argument('--kq_ramp_c0', type=float, default=0.0)
 p.add_argument('--kq_order', type=float, default=0.0, help='KronQ TEST: per-mode ceiling c_t + q_t log(lam / lam_max), q_t fading from this value to 0 over the --kq_ramp fraction (0 = off)')
+p.add_argument('--stats_every', type=int, default=1, help='KronQ: probe and factor statistics every this many steps')
+p.add_argument('--probe_batch', type=int, default=0, help='KronQ: probe and statistics from the first this many samples of the batch (0 = all)')
+p.add_argument('--probe', choices=['fisher', 'emp'], default='fisher', help="KronQ: 'emp' only to time the probe's backward (not the method)")
+p.add_argument('--bf16', type=int, default=0, help='bf16 autocast for the model (fp32 parameters); KronQLM then forms the factor products in TF32')
+p.add_argument('--batch_factors', type=int, default=0, help='KronQ TEST: defer the factor products and run all layers of one shape as one batched product')
 p.add_argument('--log_upd', type=int, default=0, help='every this many steps, log each parameter tensor\'s relative update |dW| / |W|')
 p.add_argument('--tf32', type=int, default=1); p.add_argument('--seed', type=int, default=1); p.add_argument('--out', required=True)
 a = p.parse_args()
@@ -107,7 +112,7 @@ print(f'h5 stream: {len(starts)} chunks of {CH} pairs ({NTR} pairs), buffer {a.b
 NOUT = HW[0] * HW[1]
 if a.opt == 'kronq':
     gp = torch.Generator(device=DEV); gp.manual_seed(a.seed)
-    opt = KronQLM(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
+    opt = KronQLM(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stats_every=a.stats_every, probe=a.probe, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
                    weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
                   stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
     print(f'kronq on {len(opt.kron_names)} layers; AdamW on {sum(q.numel() for g in opt.adam.param_groups for q in g["params"]) if opt.adam else 0} params', flush=True)
@@ -130,6 +135,38 @@ else:                                   # baselines: torch-style decoupled decay
                                            dict(params=aux, lr=a.lr_adam, betas=(0.9, 0.95), eps=1e-10, weight_decay=0.0, use_muon=False)])
     BASE = [g['lr'] for g in opt.param_groups]
 
+# ---------------- TEST: batched factor products (kronq_lm untouched; its _batch_factor is replaced by a deferral)
+PEND = []
+if a.opt == 'kronq' and a.batch_factors:
+    import kronq_lm as KL
+    class _Def:
+        def __init__(self, B, Z): self.B, self.Z, self.tf = B, (Z.clone() if Z._base is not None else Z), torch.backends.cuda.matmul.allow_tf32   # a view of a gradient buffer may be reused
+    def _defer(B, Z): d = _Def(B, Z); PEND.append(d); return d
+    KL._batch_factor = _defer
+    @torch.no_grad()
+    def resolve_factors():
+        """the block factors of every deferred row set, one bmm per (rows, block, precision) group; same values as _batch_factor."""
+        groups = {}
+        for d in PEND: groups.setdefault((d.Z.shape[0], d.B.b, d.tf), []).append(d)
+        prev = torch.backends.cuda.matmul.allow_tf32
+        try:
+            for (m, b, tf), ds in groups.items():
+                torch.backends.cuda.matmul.allow_tf32 = tf
+                full = [d for d in ds if d.B.nf]
+                if full:
+                    X = torch.cat([d.Z[:, :d.B.nf * b].reshape(m, d.B.nf, b).transpose(0, 1) for d in full], 0)
+                    Fa = torch.bmm(X.transpose(1, 2), X) / m; i = 0
+                    for d in full: d.F = Fa[i:i + d.B.nf]; i += d.B.nf
+                for d in ds:
+                    nb = d.B.nf * b
+                    if not d.B.nf: d.F = None
+                    d.R = (d.Z[:, nb:].T @ d.Z[:, nb:] / m) if d.B.rem else None
+        finally: torch.backends.cuda.matmul.allow_tf32 = prev
+        for L in opt.layers:
+            if isinstance(L.nA, _Def): L.nA = (L.nA.F, L.nA.R)
+            if isinstance(L.nS, _Def): L.nS = (L.nS.F, L.nS.R)
+        PEND.clear()
+
 @torch.no_grad()
 def ceil_u(fr):
     """TEST (not in kronq_lm): ceiling on each mode's log-multiplier, applied after the step (it acts from the next step on), so the
@@ -145,23 +182,37 @@ def ceil_u(fr):
         L.u.copy_(torch.minimum(uf, cl).to(L.u.dtype))
 CEIL = {'n': 0, 'hit': 0}
 
+import contextlib
+AC = (lambda: torch.autocast('cuda', dtype=torch.bfloat16)) if a.bf16 else contextlib.nullcontext
 @torch.no_grad()
 def val_mse():
-    return float(sum(F.mse_loss(net(XVA[i:i + 64]), YVA[i:i + 64], reduction='sum') for i in range(0, a.nval, 64)) / (a.nval * NOUT))
+    return float(sum(F.mse_loss(net(XVA[i:i + 64]).float(), YVA[i:i + 64], reduction='sum') for i in range(0, a.nval, 64)) / (a.nval * NOUT))
 
 # ---------------- training
 tw = 0.0
 for step in range(1, a.steps + 1):
     fac = (min(1.0, step / a.warmup) if a.warmup else 1.0) * (1 - (step - 1) / a.steps); lr = a.lr * fac
     xb, yb = draw(a.batch); torch.cuda.synchronize(); t0 = time.time()
-    out = net(xb); loss = F.mse_loss(out, yb)
+    split = a.opt == 'kronq' and 0 < a.probe_batch < a.batch and opt.stats_due()
+    if split:                            # statistics from the first probe_batch samples; the rest only add to the gradient
+        m = a.probe_batch; NE = yb.numel()
+        with opt.capture(True), AC(): out = net(xb[:m])
+        l1 = F.mse_loss(out.float(), yb[:m], reduction='sum') / NE
+        with opt.capture(False), AC(): o2 = net(xb[m:])
+        l2 = F.mse_loss(o2.float(), yb[m:], reduction='sum') / NE; loss = (l1 + l2).detach()
+    else:
+        with AC(): out = net(xb)
+        loss = F.mse_loss(out.float(), yb)
     upd_now = a.log_upd and step % a.log_upd == 0
     if upd_now: W0 = {n_: q.detach().clone() for n_, q in net.named_parameters()}
     if a.opt == 'kronq':
         if a.decay != 'tied':
             on = step <= a.decay_cut * a.steps
             opt.h['weight_decay'] = 0.0 if not on else (a.wd_abs if a.decay == 'cut' else a.wd_abs / max(fac, 1e-12))   # step() multiplies by fac
-        opt.backward(loss, out); opt.step(lr); opt.zero_grad()
+        if split: opt.backward(l1, out); opt.backward(l2)
+        else: opt.backward(loss, out)
+        if PEND: resolve_factors()
+        opt.step(lr); opt.zero_grad()
         if a.kq_ramp > 0 and step < a.kq_ramp * a.steps: ceil_u(step / (a.kq_ramp * a.steps))
     else:
         opt.zero_grad(set_to_none=True); loss.backward()
