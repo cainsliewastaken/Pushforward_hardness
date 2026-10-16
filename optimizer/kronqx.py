@@ -38,6 +38,10 @@ decay_mode: 'tied' (KronQ: wd x lr/lr_max) | 'const' (wd every step) | 'floor' (
 hyper_trace: use the multi-step derivative instead (IDBD-style): Z_l <- (1 - gamma) Z_l - W_l after every step's decay, the derivative
             of the weights with respect to a decay held constant over the past; dL/dgamma = <g, Z> (the one-step form misses the benefit that
             builds up over ~1/gamma steps: short-horizon bias)
+log_gstar: every 100 steps, per layer, the decay the equilibrium model predicts: a mode with multiplier w, mean gradient sign m and
+            weight theta (in the basis) settles at |theta| = w lr m / gamma under push and decay; matching that shrinkage to the Wiener
+            one at signal-to-noise s = 1 (half kept) gives gamma* = w lr (2 Phi(1) - 1) / |theta| on modes near s = 1; m from an EMA (0.98)
+            of sign(g) per mode, transported with the basis; s from m = 2 Phi(s) - 1; band s in [0.7, 1.4]. Logged with the applied gamma (glog)
 log_sat: every 25 steps, per layer: the fraction of live modes whose gradient sign agrees with the previous push (about 0.5 =
             saturated: the momentum is noise there) and the fractions of u at the lower / upper clamp (slog)
 s_lag: S is updated from the PREVIOUS step's probe gradients (no sample shared with the current gradient)
@@ -77,6 +81,7 @@ class KronQX(KronQ):
         self.decay_mode, self.decay_floor, self.hyper_beta = decay_mode, decay_floor, hyper_beta
         self.lg = [math.log(hyper_init)] * self.L; self._hr = [None] * self.L; self.dlog = []; self.hyper_src = hyper_src; self.hyper_every = 10
         self.log_sat = False; self.slog = []; self.hyper_trace = False; self._Z = [None] * self.L
+        self.log_gstar = False; self.glog = []; self._ms = [None] * self.L
         self.phase_t = self.rows_late = self.noise_late = None; self.log_explore = False; self.elog = []; self._dw1 = [None] * self.L; self._dw25 = [None] * self.L
         self._rg = torch.Generator(device=self.dev); self._rg.manual_seed(1234)
         if mode in ('fused', 'kfra'): assert self.act is torch.nn.functional.gelu, 'written for gelu'
@@ -293,6 +298,7 @@ class KronQX(KronQ):
                         tr = lambda T, sq=False: self.A[l].transport(T, VA, 'R', sq)
                         self.hv[l] = (self.hv[l][0], self.A[l].transport(self.hv[l][1][None, :], VA, 'R', True)[0])
                     self.C[l] = tr(self.C[l].float()).to(self.C[l].dtype)
+                    if self._ms[l] is not None: self._ms[l] = tr(self._ms[l])
                     self.u[l] = tr(self.u[l].float(), True).to(self.u[l].dtype)
                     if self.u_smooth > 0 and self.mode != 'aonly':
                         B_ = self.S[l]; nb = B_.nf * B_.b; uf = self.u[l].float(); blk = uf[:nb].view(B_.nf, B_.b, -1)
@@ -312,6 +318,19 @@ class KronQX(KronQ):
             if self.switch is not None and t == self.switch[0]:
                 for l in range(L): self.period[l] = self.switch[1]; self.next_ref[l] = min(self.next_ref[l], t + self.switch[1])
             self._lr_t.fill_(float(lr))
+            if self.log_gstar:
+                for l in range(L):
+                    sg = torch.sign(Gr[l].float()); self._ms[l] = sg.clone() if self._ms[l] is None else self._ms[l].mul_(0.98).add_(sg, alpha=0.02)
+                    if t % 100 == 0:
+                        Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > h['reltol'] * float(lam.max())
+                        with _fp32(): th = self._to(l, self.Wt[l].data.float()).abs()
+                        m = self._ms[l].abs().clamp(max=0.999); band = live & (m > 0.516) & (m < 0.838)        # s in [0.7, 1.4]
+                        w = torch.exp(self.u[l].float())
+                        if int(band.sum()) > 10:
+                            r = (w * float(lr) * 0.6827 / th.clamp(min=1e-12))[band]
+                            q = torch.quantile(r[torch.randperm(r.numel(), device=r.device)[:200000]], torch.tensor([0.25, 0.5, 0.75], device=r.device))
+                            self.glog.append([t, l, float(q[1]), float(q[0]), float(q[2]), round(float(band.float().sum() / live.float().sum()), 4),
+                                              self._gamma(l, lr), float(w[band].median()), float(th[band].median())])
             if self.log_sat and t % 25 == 0:
                 for l in range(L):
                     Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > h['reltol'] * float(lam.max())
