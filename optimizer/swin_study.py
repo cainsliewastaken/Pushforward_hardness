@@ -51,6 +51,7 @@ p.add_argument('--probe_batch', type=int, default=0, help='KronQ: probe and stat
 p.add_argument('--probe', choices=['fisher', 'emp'], default='fisher', help="KronQ: 'emp' only to time the probe's backward (not the method)")
 p.add_argument('--bf16', type=int, default=0, help='bf16 autocast for the model (fp32 parameters); KronQLM then forms the factor products in TF32')
 p.add_argument('--batch_factors', type=int, default=0, help='KronQ TEST: defer the factor products and run all layers of one shape as one batched product')
+p.add_argument('--kq_graph', type=int, default=0, help='KronQ TEST: llm/kronq_lm_graph.KronQLMGraph (per-layer step replayed as CUDA graphs)')
 p.add_argument('--log_upd', type=int, default=0, help='every this many steps, log each parameter tensor\'s relative update |dW| / |W|')
 p.add_argument('--tf32', type=int, default=1); p.add_argument('--seed', type=int, default=1); p.add_argument('--out', required=True)
 a = p.parse_args()
@@ -112,7 +113,9 @@ print(f'h5 stream: {len(starts)} chunks of {CH} pairs ({NTR} pairs), buffer {a.b
 NOUT = HW[0] * HW[1]
 if a.opt == 'kronq':
     gp = torch.Generator(device=DEV); gp.manual_seed(a.seed)
-    opt = KronQLM(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stats_every=a.stats_every, probe=a.probe, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
+    if a.kq_graph: from kronq_lm_graph import KronQLMGraph as _KQ
+    else: _KQ = KronQLM
+    opt = _KQ(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stats_every=a.stats_every, probe=a.probe, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
                    weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
                   stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
     print(f'kronq on {len(opt.kron_names)} layers; AdamW on {sum(q.numel() for g in opt.adam.param_groups for q in g["params"]) if opt.adam else 0} params', flush=True)
