@@ -70,6 +70,11 @@ prenorm: LayerNorm (no learned gain or bias) on every hidden layer's pre-activat
 anchor_rho: rho; decay pulls the weight part toward a running average of itself, W <- W - gamma (W - Wbar), Wbar <- (1 - rho) Wbar + rho W,
             instead of toward zero: forgets recent unreinforced changes without shrinking the scale
 fixnorm: after every step the hidden layers' [W | b] are rescaled to their norm at step 1
+decay_layers: None (all) or a set of layer indices that get decay
+angular_layers: set of layer indices whose step is scaled by rms(W) / rms(W at step 1): KronQ's step at the start, then a constant rotation
+            speed as the weights grow (for scale-invariant, norm-followed weights; one norm per matrix per step)
+norm_sched: {layer: (steps, norms)}; after every step those layers' weight part is rescaled to the norm interpolated at the current step
+            (the norm trajectory of another run, e.g. one with decay: isolates the rotation-speed effect of decay in norm-followed layers)
 log_sat: every 25 steps, per layer: the fraction of live modes whose gradient sign agrees with the previous push (about 0.5 =
             saturated: the momentum is noise there) and the fractions of u at the lower / upper clamp (slog)
 s_lag: S is updated from the PREVIOUS step's probe gradients (no sample shared with the current gradient)
@@ -113,6 +118,7 @@ class KronQX(KronQ):
         self.dswitch = None; self.log_full = None; self.flog = []; self.last_loss = None
         self.log_gsnr = False; self.gsnr_every = 50; self.nlog = []; self._gv = None
         self.slow_hold = 0.0; self.decay_sel = 'all'; self._lmed = [None] * self.L
+        self.decay_layers = None; self.angular_layers = set(); self._rms0 = [None] * self.L; self.norm_sched = {}
         self.prenorm = False; self.fixnorm = False; self.anchor_rho = None; self._anchor = [None] * self.L; self._norm0 = [None] * self.L
         self.decay_cut = decay_cut
         self.uq_target, self.uq_gain, self.uq_layer, self.uq_from, self.uq_to, self.total_steps = uq_target, uq_gain, uq_layer, uq_from, uq_to, None
@@ -493,7 +499,12 @@ class KronQX(KronQ):
                 if self.slow_hold > 0 and self.total_steps and t < self.slow_hold * self.total_steps:
                     sm, _ = self._slowmask(l, t); D = torch.where(sm, torch.zeros_like(D), D)
                 with _fp32():
-                    dW = lr * self._from(l, D); self.Wt[l].data.sub_(dW)
+                    dW = lr * self._from(l, D)
+                    if l in self.angular_layers:
+                        r = float(self.Wt[l].data.float().pow(2).mean().sqrt())
+                        if self._rms0[l] is None: self._rms0[l] = r
+                        dW = dW * (r / self._rms0[l])
+                    self.Wt[l].data.sub_(dW)
                 if self.log_explore:
                     if t % 25 == 24: self._dw1[l] = dW.clone()
                     if t % 25 == 0:
@@ -501,6 +512,7 @@ class KronQX(KronQ):
                         self.elog.append([t, l, cs(dW, self._dw1[l]), cs(dW, self._dw25[l])]); self._dw25[l] = dW.clone()
             for l in range(L):
                 gam = self._gamma(l, lr)
+                if self.decay_layers is not None and l not in self.decay_layers: gam = 0.0
                 if self.anchor_rho is not None:
                     Wd = self.Wt[l].data
                     if self._anchor[l] is None: self._anchor[l] = Wd.float().clone()
@@ -511,6 +523,10 @@ class KronQX(KronQ):
                     sm, live = self._slowmask(l, t); sel = sm if self.decay_sel == 'slow' else (live & ~sm)
                     with _fp32():
                         X = self._to(l, self.Wt[l].data.float()); self.Wt[l].data.sub_(self._from(l, torch.where(sel, X * gam, torch.zeros_like(X))))
+                if l in self.norm_sched:
+                    ts_, ns_ = self.norm_sched[l]; import bisect; i_ = min(max(bisect.bisect_left(ts_, t), 1), len(ts_) - 1)
+                    w_ = (t - ts_[i_ - 1]) / max(ts_[i_] - ts_[i_ - 1], 1); target = ns_[i_ - 1] + min(max(w_, 0.0), 1.0) * (ns_[i_] - ns_[i_ - 1])
+                    Wp = self.Wt[l].data[:, :-1]; Wp.mul_(target / float(Wp.norm()))
                 if self.fixnorm and l < L - 1:
                     if self._norm0[l] is None: self._norm0[l] = float(self.Wt[l].data.norm())
                     self.Wt[l].data.mul_(self._norm0[l] / float(self.Wt[l].data.norm()))
