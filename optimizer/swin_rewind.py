@@ -2,6 +2,11 @@
   --ckpt_dir D --ckpt_at 0.1,0.2,0.3   save the initial parameters (step 0) and the parameters at those fractions of the run
   --rewind D,STEP,ALPHA               start from W0 + ALPHA (W_STEP - W0) (every parameter, gains included; fresh optimizer state) and
                                       train steps STEP+1 .. --steps on the same schedule; waits for the checkpoint to appear
+Diagnosis of the late-training floor (2026-10-16):
+  --kq_step adam        KronQ's basis and statistics, but the step in the basis is Adam's m_hat / (sqrt(v_hat) + eps) (b1 0.9, --adam_b2);
+                        the second moment is kept in KronQLM's per-mode multiplier slot (moved between bases by squared overlaps)
+  --kq_ceil_late F      from fraction F of the run the multiplier ceiling falls linearly from u_clamp to 0 at the end
+  --lr_pow P            lr decays as (1 - t/T)^P after warmup (P = 1 linear)
 Everything else is swin_study.py as of commit 3b7feb9 (the Swin chat's file, not edited).
 
 Swin transformer on full-resolution 2D turbulence: KronQ (llm/kronq_lm.KronQLM, the main optimizer's method on any Linear / Conv2d
@@ -30,6 +35,28 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 for _d in ('llm', 'bench/third_party/soap', 'bench/third_party/muon'): sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), _d))
 import swin_turb as SW
 from kronq_lm import KronQLM
+import kronq_lm
+from kronm_main import swapped
+
+
+class KronQAdam(KronQLM):
+    """KronQLM with Adam's step in the Kronecker basis (diagnosis only): D = m_hat / (sqrt(v_hat) + eps) on live modes; v lives in L.u."""
+    def __init__(self, *args, b2=0.95, eps=1e-8, **kw):
+        super().__init__(*args, **kw); self.b2, self.eps = b2, eps
+        def upd(g, C, u, r_, c_, has_prev, Se, Ae, lr_t, lam_scale, b1, beta_u, u_clamp, reltol):
+            lam = Se[:, None] * Ae[None, :] * lam_scale; live = lam > reltol * lam.max()
+            C.mul_(b1).add_(g.to(C.dtype), alpha=1 - b1); gf = g.float()
+            v = u.float().mul_(self.b2).add_(gf * gf, alpha=1 - self.b2); u.copy_(v.to(u.dtype))
+            t = max(self.t, 1); D = (C.float() / (1 - b1 ** t)) / ((v / (1 - self.b2 ** t)).sqrt() + self.eps)
+            return torch.where(live, D, torch.zeros_like(D))
+        self._upd = upd
+        for L in self.layers: L.u.zero_()
+
+    def _push(self, L, g):
+        t = max(self.t, 1); v = L.u.float(); return (L.C.float() / (1 - 0.9 ** t)) / ((v / (1 - self.b2 ** t)).sqrt() + self.eps)
+
+    def step(self, lr=None):
+        with swapped(kronq_lm, self._upd): super().step(lr)
 
 p = argparse.ArgumentParser()
 p.add_argument('--opt', choices=['kronq', 'adamw', 'soap', 'muon'], required=True)
@@ -43,6 +70,7 @@ p.add_argument('--batch', type=int, default=64); p.add_argument('--steps', type=
 p.add_argument('--nval', type=int, default=512); p.add_argument('--rollout', type=int, default=50); p.add_argument('--rollout_starts', type=int, default=16)
 p.add_argument('--lr', type=float, default=1e-4); p.add_argument('--lr_adam', type=float, default=5e-4); p.add_argument('--warmup', type=int, default=0)
 p.add_argument('--wd_abs', type=float, default=0.0, help='decay per step at peak lr')
+p.add_argument('--kq_step', default='sign', choices=['sign', 'adam']); p.add_argument('--adam_b2', type=float, default=0.95); p.add_argument('--kq_ceil_late', type=float, default=0.0); p.add_argument('--lr_pow', type=float, default=1.0)
 p.add_argument('--ckpt_dir', default=''); p.add_argument('--ckpt_at', default='0.1,0.2,0.3'); p.add_argument('--rewind', default='')
 p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); p.add_argument('--decay_cut', type=float, default=0.6667)
 p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
@@ -114,9 +142,9 @@ print(f'h5 stream: {len(starts)} chunks of {CH} pairs ({NTR} pairs), buffer {a.b
 NOUT = HW[0] * HW[1]
 if a.opt == 'kronq':
     gp = torch.Generator(device=DEV); gp.manual_seed(a.seed)
-    opt = KronQLM(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
+    opt = (KronQAdam if a.kq_step == 'adam' else KronQLM)(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
                    weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
-                  stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
+                  **(dict(b2=a.adam_b2) if a.kq_step == 'adam' else {}), stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
     print(f'kronq on {len(opt.kron_names)} layers; AdamW on {sum(q.numel() for g in opt.adam.param_groups for q in g["params"]) if opt.adam else 0} params', flush=True)
 else:                                   # baselines: torch-style decoupled decay --wd (p *= 1 - lr wd) on matrices, none on gains / biases
     dec = [q for q in net.parameters() if q.dim() >= 2]; nod = [q for q in net.parameters() if q.dim() < 2]
@@ -178,7 +206,7 @@ if a.rewind:
 # ---------------- training
 tw = 0.0
 for step in range(START, a.steps + 1):
-    fac = (min(1.0, step / a.warmup) if a.warmup else 1.0) * (1 - (step - 1) / a.steps); lr = a.lr * fac
+    fac = (min(1.0, step / a.warmup) if a.warmup else 1.0) * (1 - (step - 1) / a.steps) ** a.lr_pow; lr = a.lr * fac
     xb, yb = draw(a.batch); torch.cuda.synchronize(); t0 = time.time()
     out = net(xb); loss = F.mse_loss(out, yb)
     upd_now = a.log_upd and step % a.log_upd == 0
@@ -189,6 +217,9 @@ for step in range(START, a.steps + 1):
             opt.h['weight_decay'] = 0.0 if not on else (a.wd_abs if a.decay == 'cut' else a.wd_abs / max(fac, 1e-12))   # step() multiplies by fac
         opt.backward(loss, out); opt.step(lr); opt.zero_grad()
         if a.kq_ramp > 0 and step < a.kq_ramp * a.steps: ceil_u(step / (a.kq_ramp * a.steps))
+        if a.kq_ceil_late > 0 and step > a.kq_ceil_late * a.steps:
+            _c = a.u_clamp * (1 - (step / a.steps - a.kq_ceil_late) / (1 - a.kq_ceil_late))
+            for L in opt.layers: L.u.clamp_(max=_c)
     else:
         opt.zero_grad(set_to_none=True); loss.backward()
         if a.grad_clip > 0: torch.nn.utils.clip_grad_norm_(net.parameters(), a.grad_clip)
