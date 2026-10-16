@@ -28,6 +28,9 @@ s_noise_rows: N; add to each step's S block estimate (from k probe rows) symmetr
 probe_layers: 'all' | 'last' | 'hidden' - which layers' S uses the first probe_rows rows (others use every row)
 s_rw_rows: k; every probe row weighted by w ~ Gamma(mean 1, var m/k - 1) in S: the variance of a k-row subsample, every row kept
             (noise within the span of the samples, unlike s_noise_rows)
+phase_t, rows_late, noise_late: from step phase_t on, the probe uses rows_late rows / S gets the noise of noise_late rows
+            (None = unchanged); set by the harness (--kx_phase FRAC)
+log_explore: every 25 steps, per layer, cos(dW_t, dW_{t-1}) and cos(dW_t, dW_{t-25}) of the update in ordinary coordinates (elog)
 s_lag: S is updated from the PREVIOUS step's probe gradients (no sample shared with the current gradient)
 out_identity: the last layer's S is the identity (its exact expectation under the +-1 probe for squared loss), never estimated
 u_smooth: kappa; after every refresh u <- (1 - kappa) u + kappa (mean of u over the rows of the same S block) (does it come from
@@ -62,6 +65,7 @@ class KronQX(KronQ):
         self.s_beta, self.tail_rot, self.u_smooth, self.s_noise_rows = s_beta, tail_rot, u_smooth, s_noise_rows
         self.probe_layers, self.s_rw_rows, self.out_identity = probe_layers, s_rw_rows, out_identity
         self.s_lag = s_lag; self._gz_prev = None
+        self.phase_t = self.rows_late = self.noise_late = None; self.log_explore = False; self.elog = []; self._dw1 = [None] * self.L; self._dw25 = [None] * self.L
         self._rg = torch.Generator(device=self.dev); self._rg.manual_seed(1234)
         if mode in ('fused', 'kfra'): assert self.act is torch.nn.functional.gelu, 'written for gelu'
         self.bm = [None] * self.L; self.bq = [None] * self.L          # kfra: EMA of the per-neuron mean and mean square of gelu'(z)
@@ -152,9 +156,9 @@ class KronQX(KronQ):
             self.kdlog.append([t, 0, 0.0, None, None, None, None, None, float(ev[0])] + front)
         self._kd_prev = (K, V, t, self._lrsum)
 
-    def _update_noisy(self, B, Z, beta):
+    def _update_noisy(self, B, Z, beta, nrows=None):
         """_Basis.update with Wishart-shaped noise added to the batch estimate (see s_noise_rows)."""
-        m = Z.shape[0]; c = 1.0 / self.s_noise_rows - 1.0 / m
+        m = Z.shape[0]; c = 1.0 / (nrows or self.s_noise_rows) - 1.0 / m
         def noisy(F):
             if c <= 0: return F
             d = F.diagonal(dim1=-2, dim2=-1); var = c * (d[..., :, None] * d[..., None, :] + F * F)
@@ -196,7 +200,8 @@ class KronQX(KronQ):
         if (t - 1) % max(1, h['stats_every']) == 0:                       # statistics
             gz = None
             if self.mode == 'probe':
-                m_ = out.shape[0]; k = self.probe_rows if 0 < self.probe_rows < m_ else m_
+                m_ = out.shape[0]; pr = self.rows_late if (self.phase_t is not None and t >= self.phase_t and self.rows_late is not None) else self.probe_rows
+                k = pr if 0 < pr < m_ else m_
                 kp = k if self.probe_layers == 'all' else m_                  # per-layer subsampling needs every row's probe
                 with torch.enable_grad():
                     gz = torch.autograd.grad((out[:kp] * self.draw_probe((kp, out.shape[1]))).sum(), self.cache['z'])
@@ -231,7 +236,8 @@ class KronQX(KronQ):
                             B_ = self.S[l]; B_.F = torch.eye(B_.b, device=self.dev).expand(B_.nf, B_.b, B_.b).clone(); B_.Fr = torch.eye(B_.rem, device=self.dev) if B_.rem else None
                     elif gz is not None:
                         bS = self.s_beta if self.s_beta is not None else h['beta_stats']
-                        if self.s_noise_rows: self._update_noisy(self.S[l], gz[l].detach().float(), bS)
+                        nz = self.noise_late if (self.phase_t is not None and t >= self.phase_t and self.noise_late is not None) else self.s_noise_rows
+                        if nz: self._update_noisy(self.S[l], gz[l].detach().float(), bS, nz)
                         else: self.S[l].update(gz[l].detach().float(), bS)
         with torch.no_grad():
             with _fp32(): Gr = [self._to(l, G[l]) for l in range(L)]
@@ -279,7 +285,13 @@ class KronQX(KronQ):
                 D = _update_c(Gr[l], self.C[l], self.u[l], self.hv[l][0], self.hv[l][1], self.has_prev[l], Se, Ae,
                               self._lr_t, 2.0 / self.nout, h['b1'], h['beta_u'], h['u_clamp'], h['reltol'])
                 self.has_prev[l] = True
-                with _fp32(): self.Wt[l].data.sub_(lr * self._from(l, D))
+                with _fp32():
+                    dW = lr * self._from(l, D); self.Wt[l].data.sub_(dW)
+                if self.log_explore:
+                    if t % 25 == 24: self._dw1[l] = dW.clone()
+                    if t % 25 == 0:
+                        cs = lambda a_, b_: float((a_ * b_).sum() / (a_.norm() * b_.norm() + 1e-30)) if b_ is not None else None
+                        self.elog.append([t, l, cs(dW, self._dw1[l]), cs(dW, self._dw25[l])]); self._dw25[l] = dW.clone()
             if h['weight_decay'] > 0:
                 gam = h['weight_decay'] * lr / self.lr_max
                 for l in range(L): self.Wt[l].data[:, :-1].mul_(1.0 - gam)
