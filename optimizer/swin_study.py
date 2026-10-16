@@ -10,7 +10,9 @@ reported val is the mean squared error of that normalised increment, the same qu
 KronQ: every Linear and Conv2d (patch / position embeddings, q k v proj, MLP, head) gets the KronQ step; the RMSNorm gains get AdamW
 at --lr_adam. Squared-loss Gauss-Newton probe (random +-1 output signs), lam_scale 2 / outputs as kronq_main. Decay per step at peak
 lr: tied (follows lr), cut (tied, zero from --decay_cut of the run), constcut (constant, zero from --decay_cut).
-AdamW: the source's settings (betas 0.9 / 0.999, grad clip 1), decoupled decay --wd_abs / lr per step as torch's.
+Baselines (grad clip 1, decoupled decay --wd in torch's convention, none on gains / biases): adamw (betas 0.9 / 0.999, the source's);
+soap and muon (bench/third_party, unmodified; settings as bench/cifar.py; Muon on the block matrices, AdamW at --lr_adam on the
+embeddings, head, gains and biases).
 Schedule: linear warmup over --warmup steps, then linear decay to 0.
 
   python swin_study.py --opt kronq --budget 35e9 --steps 3000 --lr 1e-4 --wd_abs 1e-2 --out OUT.jsonl
@@ -19,12 +21,12 @@ import argparse, json, math, os, queue, subprocess, sys, threading, time
 import numpy as np, torch, torch.nn.functional as F
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'llm'))
+for _d in ('llm', 'bench/third_party/soap', 'bench/third_party/muon'): sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), _d))
 import swin_turb as SW
 from kronq_lm import KronQLM
 
 p = argparse.ArgumentParser()
-p.add_argument('--opt', choices=['kronq', 'adamw'], required=True)
+p.add_argument('--opt', choices=['kronq', 'adamw', 'soap', 'muon'], required=True)
 p.add_argument('--embed', type=int, default=0); p.add_argument('--depth', type=int, default=0)
 p.add_argument('--flops', type=float, default=0.0); p.add_argument('--budget', type=float, default=0.0)
 p.add_argument('--patch', type=int, default=8); p.add_argument('--window', type=int, default=8); p.add_argument('--head_dim', type=int, default=32)
@@ -36,7 +38,8 @@ p.add_argument('--nval', type=int, default=512); p.add_argument('--rollout', typ
 p.add_argument('--lr', type=float, default=1e-4); p.add_argument('--lr_adam', type=float, default=5e-4); p.add_argument('--warmup', type=int, default=0)
 p.add_argument('--wd_abs', type=float, default=0.0, help='decay per step at peak lr')
 p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); p.add_argument('--decay_cut', type=float, default=0.6667)
-p.add_argument('--grad_clip', type=float, default=1.0, help='AdamW only (the source clips at 1)')
+p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
+p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
 p.add_argument('--stats_rows', type=int, default=0, help='KronQ: rows per factor update (0 = all tokens of the batch)')
 p.add_argument('--tf32', type=int, default=1); p.add_argument('--seed', type=int, default=1); p.add_argument('--out', required=True)
 a = p.parse_args()
@@ -101,9 +104,24 @@ if a.opt == 'kronq':
     opt = KronQLM(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=(), weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
                   stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
     print(f'kronq on {len(opt.kron_names)} layers; AdamW on {sum(q.numel() for g in opt.adam.param_groups for q in g["params"]) if opt.adam else 0} params', flush=True)
-else:
+else:                                   # baselines: torch-style decoupled decay --wd (p *= 1 - lr wd) on matrices, none on gains / biases
     dec = [q for q in net.parameters() if q.dim() >= 2]; nod = [q for q in net.parameters() if q.dim() < 2]
-    opt = torch.optim.AdamW([dict(params=dec, weight_decay=a.wd_abs / a.lr), dict(params=nod, weight_decay=0.0)], lr=a.lr, betas=(0.9, 0.999))
+    if a.opt == 'adamw':
+        opt = torch.optim.AdamW([dict(params=dec, weight_decay=a.wd), dict(params=nod, weight_decay=0.0)], lr=a.lr, betas=(0.9, 0.999))
+    elif a.opt == 'soap':               # third_party/soap, unmodified; settings as bench/cifar.py
+        from soap import SOAP
+        # the position-embedding conv sees only the fixed coordinate grid, so its input-side factor is near singular and SOAP's
+        # update on it grew ~10x per step (2026-10-16, any lr); that one tensor gets SOAP's unpreconditioned path (Adam)
+        pe = [net.pos_embed.weight]; dec = [q for q in dec if q is not net.pos_embed.weight]
+        opt = SOAP([dict(params=dec, weight_decay=a.wd), dict(params=pe, weight_decay=a.wd, max_precond_dim=1, merge_dims=False),
+                    dict(params=nod, weight_decay=0.0)], lr=a.lr, betas=(0.95, 0.95), precondition_frequency=10, merge_dims=True)
+    else:                               # third_party/muon, unmodified: Muon on the block matrices, AdamW (--lr_adam) on embeddings, head, gains, biases
+        from muon import SingleDeviceMuonWithAuxAdam
+        hid = [q for n_, q in net.named_parameters() if q.dim() == 2 and n_.startswith('blocks.')]; hs = {id(q) for q in hid}
+        aux = [q for q in net.parameters() if id(q) not in hs]
+        opt = SingleDeviceMuonWithAuxAdam([dict(params=hid, lr=a.lr, momentum=0.95, weight_decay=a.wd, use_muon=True),
+                                           dict(params=aux, lr=a.lr_adam, betas=(0.9, 0.95), eps=1e-10, weight_decay=0.0, use_muon=False)])
+    BASE = [g['lr'] for g in opt.param_groups]
 
 @torch.no_grad()
 def val_mse():
@@ -123,9 +141,7 @@ for step in range(1, a.steps + 1):
     else:
         opt.zero_grad(set_to_none=True); loss.backward()
         if a.grad_clip > 0: torch.nn.utils.clip_grad_norm_(net.parameters(), a.grad_clip)
-        for g in opt.param_groups: g['lr'] = lr
-        if a.decay != 'tied' and step > a.decay_cut * a.steps: opt.param_groups[0]['weight_decay'] = 0.0
-        elif a.decay == 'constcut': opt.param_groups[0]['weight_decay'] = a.wd_abs / max(lr, 1e-30)
+        for g, b in zip(opt.param_groups, BASE): g['lr'] = b * fac
         opt.step()
     torch.cuda.synchronize(); tw += time.time() - t0
     if step % 50 == 0: emit('train_batch_loss', float(loss.detach()), step)
