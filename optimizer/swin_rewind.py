@@ -6,6 +6,8 @@ Diagnosis of the late-training floor (2026-10-16):
   --kq_step adam        KronQ's basis and statistics, but the step in the basis is Adam's m_hat / (sqrt(v_hat) + eps) (b1 0.9, --adam_b2);
                         the second moment is kept in KronQLM's per-mode multiplier slot (moved between bases by squared overlaps)
   --kq_ceil_late F      from fraction F of the run the multiplier ceiling falls linearly from u_clamp to 0 at the end
+  --kq_ushrink H        multipliers shrink toward 1 with half-life H steps (u <- u 2^(-1/H) every step)
+  --kq_ureset N         multipliers reset to 1 (u = 0) every N steps
   --lr_pow P            lr decays as (1 - t/T)^P after warmup (P = 1 linear)
 Everything else is swin_study.py as of commit 3b7feb9 (the Swin chat's file, not edited).
 
@@ -70,7 +72,7 @@ p.add_argument('--batch', type=int, default=64); p.add_argument('--steps', type=
 p.add_argument('--nval', type=int, default=512); p.add_argument('--rollout', type=int, default=50); p.add_argument('--rollout_starts', type=int, default=16)
 p.add_argument('--lr', type=float, default=1e-4); p.add_argument('--lr_adam', type=float, default=5e-4); p.add_argument('--warmup', type=int, default=0)
 p.add_argument('--wd_abs', type=float, default=0.0, help='decay per step at peak lr')
-p.add_argument('--kq_step', default='sign', choices=['sign', 'adam']); p.add_argument('--adam_b2', type=float, default=0.95); p.add_argument('--kq_ceil_late', type=float, default=0.0); p.add_argument('--lr_pow', type=float, default=1.0)
+p.add_argument('--kq_step', default='sign', choices=['sign', 'adam']); p.add_argument('--adam_b2', type=float, default=0.95); p.add_argument('--kq_ceil_late', type=float, default=0.0); p.add_argument('--lr_pow', type=float, default=1.0); p.add_argument('--kq_ushrink', type=float, default=0.0); p.add_argument('--kq_ureset', type=int, default=0)
 p.add_argument('--ckpt_dir', default=''); p.add_argument('--ckpt_at', default='0.1,0.2,0.3'); p.add_argument('--rewind', default='')
 p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); p.add_argument('--decay_cut', type=float, default=0.6667)
 p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
@@ -217,6 +219,10 @@ for step in range(START, a.steps + 1):
             opt.h['weight_decay'] = 0.0 if not on else (a.wd_abs if a.decay == 'cut' else a.wd_abs / max(fac, 1e-12))   # step() multiplies by fac
         opt.backward(loss, out); opt.step(lr); opt.zero_grad()
         if a.kq_ramp > 0 and step < a.kq_ramp * a.steps: ceil_u(step / (a.kq_ramp * a.steps))
+        if a.kq_ushrink > 0:
+            for L in opt.layers: L.u.mul_(2.0 ** (-1.0 / a.kq_ushrink))
+        if a.kq_ureset > 0 and step % a.kq_ureset == 0:
+            for L in opt.layers: L.u.zero_()
         if a.kq_ceil_late > 0 and step > a.kq_ceil_late * a.steps:
             _c = a.u_clamp * (1 - (step / a.steps - a.kq_ceil_late) / (1 - a.kq_ceil_late))
             for L in opt.layers: L.u.clamp_(max=_c)
