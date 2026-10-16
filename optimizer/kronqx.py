@@ -31,7 +31,7 @@ s_rw_rows: k; every probe row weighted by w ~ Gamma(mean 1, var m/k - 1) in S: t
 phase_t, rows_late, noise_late: from step phase_t on, the probe uses rows_late rows / S gets the noise of noise_late rows
             (None = unchanged); set by the harness (--kx_phase FRAC)
 log_explore: every 25 steps, per layer, cos(dW_t, dW_{t-1}) and cos(dW_t, dW_{t-25}) of the update in ordinary coordinates (elog)
-decay_mode: 'clamp' (online rule: per layer, every 50 steps, the fraction f of live multipliers at the upper clamp; the decay
+decay_mode: 'sq' (wd x (lr/lr_max)^2: falls faster than lr) | 'cut' (tied, and 0 over the last third of the run) | 'clamp' (online rule: per layer, every 50 steps, the fraction f of live multipliers at the upper clamp; the decay
             coefficient rho_l (decay per step at peak lr, applied tied to lr) is multiplied by e^+clamp_rate if f < clamp_target, by
             e^-clamp_rate otherwise; starts at weight_decay; kept in [1e-4, 1]) | 'clampg' (the same with ONE coefficient for all layers and
             f pooled over every layer's live modes) | 'uq' (rule v3: between uq_from and uq_to of the run, every 50 steps,
@@ -280,6 +280,8 @@ class KronQX(KronQ):
     def _gamma(self, l, lr):
         wd, f = self.h['weight_decay'], lr / self.lr_max
         if self.decay_mode == 'hyper': return math.exp(self.lg[l])
+        if self.decay_mode == 'sq': return wd * f * f
+        if self.decay_mode == 'cut': return wd * f if (self.total_steps is None or self.t < 2 * self.total_steps // 3) else 0.0
         if self.decay_mode in ('clamp', 'clampg', 'uq'): return self.rho[l] * f
         if self.decay_mode == 'const': return wd
         if self.decay_mode == 'floor': return wd * max(f, self.decay_floor)
