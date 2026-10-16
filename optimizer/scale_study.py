@@ -84,8 +84,8 @@ p.add_argument('--gnls', type=int, default=0, help='1: per-layer line search of 
 p.add_argument('--diag', type=int, default=0, help='1: at every eval step log per layer the u distribution, clamp fraction, cap-active fraction, '
                'step energy on the lowest decile of modes by Kronecker eigenvalue, weight norm, and hidden-activation saturation')
 # --preset current: the method as decided (OPTIMIZER_PLAN 2b, user 2026-10-14), in ONE place so no fix is left out by a launcher. Sets
-# defaults only; an option given explicitly on the command line still wins. Decay per step (raised 2026-10-15, README): turbulence
-# --lr 1e-4 --wd_abs 1e-2; the field --lr 1e-3 --wd_abs 3e-3 (provisional: next to an instability).
+# defaults only; an option given explicitly on the command line still wins. Decay per step (README, measured 2026-10-15): turbulence
+# 400k --lr 1e-4 --wd_abs 1e-2; the rough field --lr 1e-3 --wd_abs 5e-3 (next to an instability).
 PRESETS = {'current': dict(opt='kronq_main', block=256, mom_bf16=1, stats_every=1, eig_iters=2, refresh=20, adapt_refresh=0.1, refresh_min=5,
                            reltol=1e-12, tf32=1, cap=0, rem=0.0)}   # kronq_main.KronQ: the main optimizer; everything else is in its file
 p.add_argument('--preset', type=str, default='', choices=[''] + sorted(PRESETS), help='set the full configuration of a named version of the method (explicit options override it)')

@@ -9,7 +9,7 @@ The method, and nothing else (OPTIMIZER_PLAN.md section 2b):
     back and applied with the scheduled learning rate; the previous push the hypergradient needs is rebuilt from the momentum and the
     log-weight before they are updated, not stored (optimizer state: momentum + log-weight, bf16 each, plus the factors);
   - decoupled weight decay, given as the decay per step at full lr (`weight_decay`; it follows the lr schedule); default 0, set it per
-    task: 1e-2 on turbulence, 3e-3 on the field (provisional), 1e-3 on CIFAR (optimizer/README.md, 2026-10-15);
+    task: 1e-2 on turbulence (400k pairs, lr 1e-4), 5e-3 on the rough field (lr 1e-3), 1e-3 on CIFAR (optimizer/README.md, 2026-10-15);
   - bases refreshed by `eig_iters` subspace iterations warm-started from the previous basis, on a per-layer adaptive period (relative change
     of the first-order decrease, target `adapt_refresh`, floor `refresh_min`); only the optimizer state is moved to a new basis;
   - numerics: the statistics, the refresh and the gradient / update rotations in full fp32 (the network's own products may run in reduced
