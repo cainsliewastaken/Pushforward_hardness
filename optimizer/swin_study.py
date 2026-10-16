@@ -52,6 +52,8 @@ p.add_argument('--probe', choices=['fisher', 'emp'], default='fisher', help="Kro
 p.add_argument('--bf16', type=int, default=0, help='bf16 autocast for the model (fp32 parameters); KronQLM then forms the factor products in TF32')
 p.add_argument('--batch_factors', type=int, default=0, help='KronQ TEST: defer the factor products and run all layers of one shape as one batched product')
 p.add_argument('--kq_graph', type=int, default=0, help='KronQ TEST: llm/kronq_lm_graph.KronQLMGraph (per-layer step replayed as CUDA graphs)')
+p.add_argument('--stop_at', type=int, default=0, help='stop after this step, keeping the --steps schedule (early-training diagnostics)')
+p.add_argument('--log_u', type=int, default=0, help='KronQ: every this many steps, log each layer\'s u quantiles (live modes) and weight norm')
 p.add_argument('--log_upd', type=int, default=0, help='every this many steps, log each parameter tensor\'s relative update |dW| / |W|')
 p.add_argument('--tf32', type=int, default=1); p.add_argument('--seed', type=int, default=1); p.add_argument('--out', required=True)
 a = p.parse_args()
@@ -227,12 +229,24 @@ for step in range(1, a.steps + 1):
         with torch.no_grad(): emit('rel_upd', {n_: float((q - W0[n_]).norm() / (W0[n_].norm() + 1e-30)) for n_, q in net.named_parameters()}, step)
         del W0
     if step % 50 == 0: emit('train_batch_loss', float(loss.detach()), step)
+    if a.opt == 'kronq' and a.log_u and (step % a.log_u == 0 or step == 1):
+        with torch.no_grad():
+            us = {}
+            for L in opt.layers:
+                u = L.u.float()
+                if L.S.e is not None and L.A.e is not None:
+                    lam = L.S.e[:, None] * L.A.e[None, :]; u = u[lam > opt.h['reltol'] * lam.max()]
+                u = u.flatten(); u = u[torch.randperm(u.numel(), device=u.device)[:200000]] if u.numel() > 200000 else u
+                q = torch.quantile(u, torch.tensor([0.05, 0.5, 0.95], device=u.device))
+                us[L.name] = dict(q05=float(q[0]), q50=float(q[1]), q95=float(q[2]), mean_exp=float(torch.exp(u).mean()), wnorm=float(L.mod.weight.norm()))
+            emit('u_early', us, step); emit('lr_now', lr, step)
     if step % a.eval_every == 0 or step == a.steps:
         v = val_mse(); emit('val', v, step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
         print(f'step {step} val {v:.5g} train_batch {float(loss.detach()):.5g} wall {time.time() - T0:.0f}s', flush=True)
         if not math.isfinite(v): emit('diverged', 1, step); break
+    if a.stop_at and step >= a.stop_at: break
 
 vals = [r['value'] for r in rows if r['metric'] == 'val']
 emit('val_final', vals[-1], a.steps); emit('val_best', min(v for v in vals if math.isfinite(v)) if any(map(math.isfinite, vals)) else math.nan, a.steps)
