@@ -43,6 +43,9 @@ p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled deca
 p.add_argument('--stats_rows', type=int, default=0, help='KronQ: rows per factor update (0 = all tokens of the batch)')
 p.add_argument('--kq_exclude', default='', help='KronQ: comma list of layer names given to AdamW instead (e.g. patch_embed,pos_embed,head,q,k)')
 p.add_argument('--u_clamp', type=float, default=4.6, help='KronQ: clamp on the learned log-multiplier')
+p.add_argument('--kq_ramp', type=float, default=0.0, help='KronQ TEST: ceiling on the log-multiplier u rises from --kq_ramp_c0 to the clamp over this fraction of the run (0 = off)')
+p.add_argument('--kq_ramp_c0', type=float, default=0.0)
+p.add_argument('--kq_order', type=float, default=0.0, help='KronQ TEST: per-mode ceiling c_t + q_t log(lam / lam_max), q_t fading from this value to 0 over the --kq_ramp fraction (0 = off)')
 p.add_argument('--log_upd', type=int, default=0, help='every this many steps, log each parameter tensor\'s relative update |dW| / |W|')
 p.add_argument('--tf32', type=int, default=1); p.add_argument('--seed', type=int, default=1); p.add_argument('--out', required=True)
 a = p.parse_args()
@@ -128,6 +131,21 @@ else:                                   # baselines: torch-style decoupled decay
     BASE = [g['lr'] for g in opt.param_groups]
 
 @torch.no_grad()
+def ceil_u(fr):
+    """TEST (not in kronq_lm): ceiling on each mode's log-multiplier, applied after the step (it acts from the next step on), so the
+    hypergradient cannot inflate a mode past it. Uniform part c_t from c0 to the clamp; curvature part q_t log(lam / lam_max) with q_t
+    fading from --kq_order to 0 (low-curvature modes start with small multipliers and are released gradually)."""
+    c = a.kq_ramp_c0 + (a.u_clamp - a.kq_ramp_c0) * fr; q = a.kq_order * (1 - fr); CEIL['n'] = CEIL['hit'] = 0
+    for L in opt.layers:
+        uf = L.u.float()
+        if q > 0 and L.S.e is not None and L.A.e is not None:
+            lam = (L.S.e[:, None] * L.A.e[None, :]).clamp_min(0); cl = (c + q * torch.log((lam / lam.max()).clamp_min(1e-30))).clamp(-a.u_clamp, a.u_clamp)
+        else: cl = torch.full_like(uf, c)
+        CEIL['hit'] += int((uf >= cl - 1e-2).sum()); CEIL['n'] += uf.numel()
+        L.u.copy_(torch.minimum(uf, cl).to(L.u.dtype))
+CEIL = {'n': 0, 'hit': 0}
+
+@torch.no_grad()
 def val_mse():
     return float(sum(F.mse_loss(net(XVA[i:i + 64]), YVA[i:i + 64], reduction='sum') for i in range(0, a.nval, 64)) / (a.nval * NOUT))
 
@@ -144,6 +162,7 @@ for step in range(1, a.steps + 1):
             on = step <= a.decay_cut * a.steps
             opt.h['weight_decay'] = 0.0 if not on else (a.wd_abs if a.decay == 'cut' else a.wd_abs / max(fac, 1e-12))   # step() multiplies by fac
         opt.backward(loss, out); opt.step(lr); opt.zero_grad()
+        if a.kq_ramp > 0 and step < a.kq_ramp * a.steps: ceil_u(step / (a.kq_ramp * a.steps))
     else:
         opt.zero_grad(set_to_none=True); loss.backward()
         if a.grad_clip > 0: torch.nn.utils.clip_grad_norm_(net.parameters(), a.grad_clip)
@@ -157,6 +176,7 @@ for step in range(1, a.steps + 1):
     if step % a.eval_every == 0 or step == a.steps:
         v = val_mse(); emit('val', v, step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
+        if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
         print(f'step {step} val {v:.5g} train_batch {float(loss.detach()):.5g} wall {time.time() - T0:.0f}s', flush=True)
         if not math.isfinite(v): emit('diverged', 1, step); break
 
