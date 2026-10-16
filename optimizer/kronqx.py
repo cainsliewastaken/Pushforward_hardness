@@ -65,6 +65,11 @@ slow_hold: c; until c x the run, the push is zero on each layer's SLOW half of t
             median over live modes, estimated every 50 steps); the momentum keeps accumulating (mechanism test B)
 decay_sel: 'all' | 'slow' | 'fast'; with 'slow' / 'fast' the decay is applied in the basis to that half of the modes only (on [W | b];
             the bias column's share is small; mechanism test C)
+prenorm: LayerNorm (no learned gain or bias) on every hidden layer's pre-activation, z -> LN(z) -> act: the hidden layers' [W | b] are then
+            exactly scale-invariant (the norm-layer setting of transformers)
+anchor_rho: rho; decay pulls the weight part toward a running average of itself, W <- W - gamma (W - Wbar), Wbar <- (1 - rho) Wbar + rho W,
+            instead of toward zero: forgets recent unreinforced changes without shrinking the scale
+fixnorm: after every step the hidden layers' [W | b] are rescaled to their norm at step 1
 log_sat: every 25 steps, per layer: the fraction of live modes whose gradient sign agrees with the previous push (about 0.5 =
             saturated: the momentum is noise there) and the fractions of u at the lower / upper clamp (slog)
 s_lag: S is updated from the PREVIOUS step's probe gradients (no sample shared with the current gradient)
@@ -108,6 +113,7 @@ class KronQX(KronQ):
         self.dswitch = None; self.log_full = None; self.flog = []; self.last_loss = None
         self.log_gsnr = False; self.gsnr_every = 50; self.nlog = []; self._gv = None
         self.slow_hold = 0.0; self.decay_sel = 'all'; self._lmed = [None] * self.L
+        self.prenorm = False; self.fixnorm = False; self.anchor_rho = None; self._anchor = [None] * self.L; self._norm0 = [None] * self.L
         self.decay_cut = decay_cut
         self.uq_target, self.uq_gain, self.uq_layer, self.uq_from, self.uq_to, self.total_steps = uq_target, uq_gain, uq_layer, uq_from, uq_to, None
         self.clamp_target, self.clamp_rate = clamp_target, clamp_rate; self.rho = [self.h['weight_decay']] * self.L; self.clog = []; self.log_uq = False; self.qlog = []
@@ -131,7 +137,15 @@ class KronQX(KronQ):
     def forward(self, x, keep=False):
         if self.mode == 'fused' and keep:
             with torch.no_grad(): return super().forward(x, keep=True)
-        out = super().forward(x, keep)
+        if self.prenorm:
+            h = x; a_list = []; z_list = []
+            for l in range(self.L):
+                a_aug = torch.cat([h, torch.ones(h.shape[0], 1, device=h.device, dtype=h.dtype)], 1); z = a_aug @ self.Wt[l].T
+                if keep: a_list.append(a_aug.detach()); z_list.append(z)
+                h = self.act(torch.nn.functional.layer_norm(z, z.shape[-1:])) if l < self.L - 1 else z
+            if keep: self.cache = dict(a=a_list, z=z_list)
+            out = h
+        else: out = super().forward(x, keep)
         if keep and self.log_gsnr and (self.t + 1) % self.gsnr_every == 0:
             for z in self.cache['z']: z.retain_grad()
         if keep and self.mode == 'emp':
@@ -487,11 +501,19 @@ class KronQX(KronQ):
                         self.elog.append([t, l, cs(dW, self._dw1[l]), cs(dW, self._dw25[l])]); self._dw25[l] = dW.clone()
             for l in range(L):
                 gam = self._gamma(l, lr)
-                if gam > 0 and self.decay_sel == 'all': self.Wt[l].data[:, :-1].mul_(1.0 - gam)
+                if self.anchor_rho is not None:
+                    Wd = self.Wt[l].data
+                    if self._anchor[l] is None: self._anchor[l] = Wd.float().clone()
+                    self._anchor[l].mul_(1.0 - self.anchor_rho).add_(Wd.float(), alpha=self.anchor_rho)
+                    if gam > 0: Wd[:, :-1].sub_(gam * (Wd[:, :-1].float() - self._anchor[l][:, :-1]).to(Wd.dtype))
+                elif gam > 0 and self.decay_sel == 'all': self.Wt[l].data[:, :-1].mul_(1.0 - gam)
                 elif gam > 0:
                     sm, live = self._slowmask(l, t); sel = sm if self.decay_sel == 'slow' else (live & ~sm)
                     with _fp32():
                         X = self._to(l, self.Wt[l].data.float()); self.Wt[l].data.sub_(self._from(l, torch.where(sel, X * gam, torch.zeros_like(X))))
+                if self.fixnorm and l < L - 1:
+                    if self._norm0[l] is None: self._norm0[l] = float(self.Wt[l].data.norm())
+                    self.Wt[l].data.mul_(self._norm0[l] / float(self.Wt[l].data.norm()))
                 if self.decay_mode == 'hyper' and self.hyper_trace:
                     Wl = self.Wt[l].data[:, :-1].float()
                     self._Z[l] = -Wl.clone() if self._Z[l] is None else self._Z[l].mul_(1.0 - gam).sub_(Wl)
