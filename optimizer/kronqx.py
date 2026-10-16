@@ -31,6 +31,15 @@ s_rw_rows: k; every probe row weighted by w ~ Gamma(mean 1, var m/k - 1) in S: t
 phase_t, rows_late, noise_late: from step phase_t on, the probe uses rows_late rows / S gets the noise of noise_late rows
             (None = unchanged); set by the harness (--kx_phase FRAC)
 log_explore: every 25 steps, per layer, cos(dW_t, dW_{t-1}) and cos(dW_t, dW_{t-25}) of the update in ordinary coordinates (elog)
+decay_mode: 'tied' (KronQ: wd x lr/lr_max) | 'const' (wd every step) | 'floor' (wd x max(lr/lr_max, decay_floor)) | 'hyper' (per-layer
+            decay per step learned online, NOT tied to lr: log gamma_l += hyper_beta x s / sqrt(EMA s^2), s = <g_h, W_l> gamma_l, with
+            g_h the current step's TRAINING gradient (taken at the weights the last decay produced; every hyper_every steps) or a
+            gradient handed in by decay_hyper(); since W_new = (1 - gamma)(W - lr D), dL/dgamma = -<grad L(W_new), W_new>)
+hyper_trace: use the multi-step derivative instead (IDBD-style): Z_l <- (1 - gamma) Z_l - W_l after every step's decay, the derivative
+            of the weights with respect to a decay held constant over the past; dL/dgamma = <g, Z> (the one-step form misses the benefit that
+            builds up over ~1/gamma steps: short-horizon bias)
+log_sat: every 25 steps, per layer: the fraction of live modes whose gradient sign agrees with the previous push (about 0.5 =
+            saturated: the momentum is noise there) and the fractions of u at the lower / upper clamp (slog)
 s_lag: S is updated from the PREVIOUS step's probe gradients (no sample shared with the current gradient)
 out_identity: the last layer's S is the identity (its exact expectation under the +-1 probe for squared loss), never estimated
 u_smooth: kappa; after every refresh u <- (1 - kappa) u + kappa (mean of u over the rows of the same S block) (does it come from
@@ -58,13 +67,16 @@ def _gelu_d(z):
 
 
 class KronQX(KronQ):
-    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, s_beta=None, tail_rot=False, u_smooth=0.0, s_noise_rows=0, probe_layers='all', s_rw_rows=0, out_identity=False, s_lag=False, **kw):
+    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, s_beta=None, tail_rot=False, u_smooth=0.0, s_noise_rows=0, probe_layers='all', s_rw_rows=0, out_identity=False, s_lag=False, hyper_src='train', decay_mode='tied', decay_floor=0.3, hyper_beta=0.03, hyper_init=1e-3, **kw):
         assert mode in MODES, mode
         super().__init__(*args, **kw)
         self.mode = mode; self._gz = None; self.s_every, self.probe_rows, self.kfra_every = s_every, probe_rows, kfra_every
         self.s_beta, self.tail_rot, self.u_smooth, self.s_noise_rows = s_beta, tail_rot, u_smooth, s_noise_rows
         self.probe_layers, self.s_rw_rows, self.out_identity = probe_layers, s_rw_rows, out_identity
         self.s_lag = s_lag; self._gz_prev = None
+        self.decay_mode, self.decay_floor, self.hyper_beta = decay_mode, decay_floor, hyper_beta
+        self.lg = [math.log(hyper_init)] * self.L; self._hr = [None] * self.L; self.dlog = []; self.hyper_src = hyper_src; self.hyper_every = 10
+        self.log_sat = False; self.slog = []; self.hyper_trace = False; self._Z = [None] * self.L
         self.phase_t = self.rows_late = self.noise_late = None; self.log_explore = False; self.elog = []; self._dw1 = [None] * self.L; self._dw25 = [None] * self.L
         self._rg = torch.Generator(device=self.dev); self._rg.manual_seed(1234)
         if mode in ('fused', 'kfra'): assert self.act is torch.nn.functional.gelu, 'written for gelu'
@@ -184,6 +196,25 @@ class KronQX(KronQ):
         B.e = torch.cat([e, B.e[B.nf * B.b:]]) if B.rem else e
         return U if U0 is None else torch.bmm(U0.transpose(1, 2), U)
 
+    def _gamma(self, l, lr):
+        wd, f = self.h['weight_decay'], lr / self.lr_max
+        if self.decay_mode == 'hyper': return math.exp(self.lg[l])
+        if self.decay_mode == 'const': return wd
+        if self.decay_mode == 'floor': return wd * max(f, self.decay_floor)
+        return wd * f
+
+    @torch.no_grad()
+    def decay_hyper(self, gh):
+        """one hypergradient step on each layer's log decay from a held-out gradient gh (list per layer, [W | b] shaped)."""
+        for l in range(self.L):
+            gam = math.exp(self.lg[l])
+            if self.hyper_trace:
+                if self._Z[l] is None: continue
+                s = -float((gh[l][:, :-1].float() * self._Z[l]).sum()) * gam
+            else: s = float((gh[l][:, :-1].float() * self.Wt[l].data[:, :-1].float()).sum()) * gam
+            self._hr[l] = s * s if self._hr[l] is None else 0.99 * self._hr[l] + 0.01 * s * s
+            self.lg[l] = min(max(self.lg[l] + self.hyper_beta * s / (math.sqrt(self._hr[l]) + 1e-300), math.log(1e-5)), math.log(1e-1))
+
     def _lam(self, l):
         Se = self.S[l].e if self.mode != 'aonly' else torch.ones(self.Wt[l].shape[0], device=self.dev)
         return Se, self.A[l].e
@@ -197,6 +228,7 @@ class KronQX(KronQ):
     def step(self, lr, out):
         h = self.h; L = self.L; self.t += 1; t = self.t
         G = [W.grad for W in self.Wt]
+        if self.decay_mode == 'hyper' and self.hyper_src == 'train' and t > 1 and t % self.hyper_every == 0: self.decay_hyper(G)
         if (t - 1) % max(1, h['stats_every']) == 0:                       # statistics
             gz = None
             if self.mode == 'probe':
@@ -280,6 +312,12 @@ class KronQX(KronQ):
             if self.switch is not None and t == self.switch[0]:
                 for l in range(L): self.period[l] = self.switch[1]; self.next_ref[l] = min(self.next_ref[l], t + self.switch[1])
             self._lr_t.fill_(float(lr))
+            if self.log_sat and t % 25 == 0:
+                for l in range(L):
+                    Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > h['reltol'] * float(lam.max())
+                    agree = float(((torch.sign(Gr[l]) == torch.sign(self.C[l].float())) & live).sum() / live.sum().clamp(min=1))
+                    uf = self.u[l].float()[live]; c = h['u_clamp'] - 0.05
+                    self.slog.append([t, l, round(agree, 4), round(float((uf <= -c).float().mean()), 4), round(float((uf >= c).float().mean()), 4)])
             for l in range(L):
                 Se, Ae = self._lam(l)
                 D = _update_c(Gr[l], self.C[l], self.u[l], self.hv[l][0], self.hv[l][1], self.has_prev[l], Se, Ae,
@@ -292,8 +330,12 @@ class KronQX(KronQ):
                     if t % 25 == 0:
                         cs = lambda a_, b_: float((a_ * b_).sum() / (a_.norm() * b_.norm() + 1e-30)) if b_ is not None else None
                         self.elog.append([t, l, cs(dW, self._dw1[l]), cs(dW, self._dw25[l])]); self._dw25[l] = dW.clone()
-            if h['weight_decay'] > 0:
-                gam = h['weight_decay'] * lr / self.lr_max
-                for l in range(L): self.Wt[l].data[:, :-1].mul_(1.0 - gam)
+            for l in range(L):
+                gam = self._gamma(l, lr)
+                if gam > 0: self.Wt[l].data[:, :-1].mul_(1.0 - gam)
+                if self.decay_mode == 'hyper' and self.hyper_trace:
+                    Wl = self.Wt[l].data[:, :-1].float()
+                    self._Z[l] = -Wl.clone() if self._Z[l] is None else self._Z[l].mul_(1.0 - gam).sub_(Wl)
+                if t % 50 == 0: self.dlog.append([t, l, gam])
             self._lrsum += float(lr)
             if self.kdrift_every and (t == 1 or t % self.kdrift_every == 0): self._kdrift(t)
