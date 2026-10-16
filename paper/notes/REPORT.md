@@ -2560,3 +2560,38 @@ Caveats: one seed; baselines untuned (3 fixed lrs, no schedule, beta2 = 0.99); 5
    footing. The control that would settle the Kronecker factorisation itself is the exact per-layer kernel basis with
    minibatches at a width where its top ~2000 modes can be kept (1024), against the Kronecker sign push at equal steps: the
    width-160 full-batch version of this gave 3.4x (REPORT 56-60). Not built.
+61. WEIGHT DECAY: VALUE, SCHEDULE AND MECHANISM (2026-10-15/16; KronQ = kronq_main, test variants in optimizer/kronqx.py; runs in $SCRATCH:
+   decay_study, rule_r1-r3, calib, short_sweep, decay_shape, dsched, dswitch, mech, mech2; all m5326 interactive; seeds 1-2 unless stated).
+   (a) VALUE. The documented decays were too low. Per step at peak lr, tied to lr: rough field p=2 w4096 lr 1e-3: 1e-3 0.0467, 3e-3 0.0275,
+       5e-3 0.0171 (best), 7e-3 / 1e-2 erratic; turbulence increment 400k lr 1e-4: 3e-3 0.113, 1e-2 0.094 (best), 3e-2 0.108; 100k lr 5e-5:
+       best 2e-2 to 3e-2 (0.180). The best value depends jointly on lr, data size, run length and roughness: no formula in pre-training
+       quantities fits the calibration sweep, a 25 %-length sweep picks too little decay (rank correlation with full length -0.33 on
+       turbulence, 0.75 on the field, full-length val at the short pick 37 % / 2x worse), and no online rule held it (one-step and trace
+       hypergradients drive it to zero; upper-clamp fraction appears too late; multiplier quantile too weak; the equilibrium gamma* is
+       circular). Within-batch gradient coherence (GSNR) tracks the held-out ratio (correlation 0.78-0.96) but costs ~1.4 %.
+   (b) SCHEDULE. Decay must not stay up while lr falls (constant or floored decay collapses the fit, turbulence 1.05 / 0.84). Switching it
+       off late helps wherever data is plentiful (field p=1 -34 %, p=2 -36 %, p=3 -4 to -11 %, turbulence 400k -3 to -4 %) and hurts with
+       little replayed data (turbulence 100k +30 %). Best switch-off: p=1 at 20 % (0.00197 vs tied 0.00342), p=2 at 2/3 (off at 20 / 33 / 50 /
+       67 %: 0.038 / 0.025 / 0.014 / 0.011), turbulence 400k at 2/3-4/5 (off at 33 % worse than tied). Constant decay then off is as good as
+       tied then off once the end point is right. Best p=2: 0.0106 (constant 5e-3, off at 2/3).
+   (c) MECHANISM, what was refuted. "Slow modes fitted too soon": holding the slow half (current basis) back with no decay HURTS (p=2 0.076 /
+       0.090 vs 0.065 none). Decay on the current slow half only does nothing on p=2 (0.070); on the stiff half only it carries most of the
+       gain (0.032 vs 0.017 all). The switch-off time is not set by the slow-subspace rotation of the exact kernel.
+   (d) MECHANISM, what the data support (early commitment). Weight checkpoints rotated into the final basis: WITHOUT decay early weight is
+       kept (75-99 % of the 0-30 % increment survives in the hidden layers; the first layer puts ~40 % of its change into the three slowest
+       final deciles, ~4 % with decay); WITH decay early deposits are erased in every current-curvature decile alike (survival 0.01-0.3).
+       In the hidden layers the current curvature label does not predict the final one early on (about half of every early then-decile
+       lands in the final slow half), which is why selecting by current curvature (holds, slow-only decay) cannot target the weight that
+       matters. Basin test (restart from checkpoints, fresh optimizer state, each against a decay->decay restart control): field p=2, no
+       decay -> decay from 30 % gives 0.061 (control 0.042, no-decay control 0.070) and from 60 % 0.072 (control 0.027): a no-decay
+       trajectory is committed before 30 %. Turbulence 400k, low decay -> decay from 30 % recovers fully (0.096 vs control 0.095), from 60 %
+       not (0.121 vs 0.096): commitment between 30 and 60 %. Reading (the user's): early on the frame has not formed, every deposit's eventual
+       role (smooth or rough) is undetermined; without decay all of it is kept and the run commits to a worse basin, even on fresh data;
+       decay is continuous, unselective forgetting, so only consistently reinforced weight accumulates; it is needed while the rough part of
+       the target is still being learned, longer for rougher targets (p=1 20 %, p=2 2/3), and afterwards only shrinks signal.
+   (e) Side effect of decay on the features: the hidden input factors collapse to a few dominant directions within the first 10-20 % (erank
+       24 / 50 -> 7 / 18 on p=2; 36 / 56 -> 10 / 4 on turbulence), their top eigenvalue grows by 10^3-10^4, the kernel lambda_1 grows 6x
+       (field) to 1000x (turbulence); deeper-layer weights shrink while the first layer grows. Not shown to be causal.
+   OPEN: why decay on half the modes is worse than none on turbulence; whether the switch-off fraction follows the pre-training roughness
+   within a family (p=1 -> 0.2, p=2 -> 0.67 fits; p=3 ran in a poor-lr regime); the probe-rows effect of the earlier sweeps was mostly
+   compensating for too little decay (subsampling on top of the best decay is worse on the field, +1 % on turbulence).
