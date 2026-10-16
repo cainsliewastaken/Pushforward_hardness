@@ -52,6 +52,14 @@ log_full: (t_dense_from, t_dense_to): statistics every 10 steps inside the windo
             factor spectra (A, S: top, median, effective rank, top-1 % share), per decile of the Kronecker eigenvalue lambda over live
             modes (weight in the basis |theta|, |gradient|, |momentum|, mean u, upper / lower clamp fractions, sign agreement, step energy
             e^2u), weight and update norms, cos(gradient, weights), the train batch loss is logged by the harness
+log_gsnr: every gsnr_every steps, per layer, the within-batch gradient signal-to-noise per mode from the loss's per-sample gradients
+            (per-sample gradient of mode (i,j) = (U_S^T d_n)_i (U_A^T a_n)_j, so its second moment is one product of the squared rotated
+            vectors) and the step's estimated transfer ratio: tau_k = max(0, 1 - var_k / (B mean_k^2)) (Liu et al. 2020's one-step
+            generalisation ratio B r / (B r + 1) with the debiased r), est = sum tau_k d_k / sum d_k with d_k = e^u_k sign(C_k) mean_k the
+            mode's first-order training decrease. If the harness hands in a held-out gradient (gv, scoring only), the measured ratio
+            <gv, D> / <g, D> is logged next to it (nlog). Also POOLED per lambda decile (the per-mode, one-batch tau is noise: its mean
+            0.153 is the pure-noise value E max(0, 1 - 1/chi2_1)): sums over the decile's modes of mean^2 - var/B (signal), var/B (noise)
+            and the step's first-order decrease d_k, so the decile's transfer factor can be formed after averaging over evaluations
 log_sat: every 25 steps, per layer: the fraction of live modes whose gradient sign agrees with the previous push (about 0.5 =
             saturated: the momentum is noise there) and the fractions of u at the lower / upper clamp (slog)
 s_lag: S is updated from the PREVIOUS step's probe gradients (no sample shared with the current gradient)
@@ -93,6 +101,7 @@ class KronQX(KronQ):
         self.log_sat = False; self.slog = []; self.hyper_trace = False; self._Z = [None] * self.L
         self.log_gstar = False; self.glog = []; self._ms = [None] * self.L
         self.dswitch = None; self.log_full = None; self.flog = []; self.last_loss = None
+        self.log_gsnr = False; self.gsnr_every = 50; self.nlog = []; self._gv = None
         self.uq_target, self.uq_gain, self.uq_layer, self.uq_from, self.uq_to, self.total_steps = uq_target, uq_gain, uq_layer, uq_from, uq_to, None
         self.clamp_target, self.clamp_rate = clamp_target, clamp_rate; self.rho = [self.h['weight_decay']] * self.L; self.clog = []; self.log_uq = False; self.qlog = []
         self.phase_t = self.rows_late = self.noise_late = None; self.log_explore = False; self.elog = []; self._dw1 = [None] * self.L; self._dw25 = [None] * self.L
@@ -115,6 +124,8 @@ class KronQX(KronQ):
         if self.mode == 'fused' and keep:
             with torch.no_grad(): return super().forward(x, keep=True)
         out = super().forward(x, keep)
+        if keep and self.log_gsnr and (self.t + 1) % self.gsnr_every == 0:
+            for z in self.cache['z']: z.retain_grad()
         if keep and self.mode == 'emp':
             for z in self.cache['z']: z.retain_grad()
         return out
@@ -202,6 +213,34 @@ class KronQX(KronQ):
             B.F.mul_(beta).add_(newF, alpha=1 - beta)
             if B.rem: B.Fr.mul_(beta).add_(newR, alpha=1 - beta)
 
+    @torch.no_grad()
+    def _gsnr_stats(self, t, Gr):
+        h = self.h; num = den = numv = 0.0; out = dict(t=t, layers=[])
+        for l in range(self.L):
+            z = self.cache['z'][l]; Bn = z.shape[0]
+            with _fp32():
+                d = self.S[l].cols_to(self._zg[l].float() * Bn); a = self.A[l].cols_to(self.cache['a'][l].float())
+                mean = d.T @ a / Bn; m2 = (d * d).T @ (a * a) / Bn
+            var = (m2 - mean * mean).clamp(min=0)
+            tau = (1 - var / (Bn * mean * mean).clamp(min=1e-30)).clamp(0, 1)
+            Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > h['reltol'] * float(lam.max())
+            D = torch.where(live, torch.exp(self.u[l].float()) * torch.sign(self.C[l].float()), torch.zeros_like(mean))
+            dk = D * mean; n_, d_ = float((tau * dk).sum()), float(dk.sum()); num += n_; den += d_
+            ll = torch.log(lam.clamp(min=1e-300))[live]; sub = ll[torch.randperm(ll.numel(), device=ll.device)[:200000]]
+            edges = torch.quantile(sub, torch.linspace(0.1, 0.9, 9, device=ll.device)); b = torch.bucketize(ll, edges)
+            sig = (mean * mean - var / Bn)[live]; noi = (var / Bn)[live]; dkl = dk[live]
+            pool = [[float(sig[b == i].sum()), float(noi[b == i].sum()), float(dkl[b == i].sum())] for i in range(10)]
+            rec = dict(l=l, cos_mean_gr=float((mean * Gr[l].float()).sum() / (mean.norm() * Gr[l].float().norm() + 1e-30)), ratio_mean_gr=float(mean.norm() / (Gr[l].float().norm() + 1e-30)), pool=pool, est=n_ / d_ if d_ else None, tau_mean=float(tau[live].mean()), tau_med=float(tau[live].median()),
+                       energy_lowtau=float((torch.exp(2 * self.u[l].float()) * (tau < 0.5))[live].sum() / torch.exp(2 * self.u[l].float())[live].sum()))
+            if self._gv is not None:
+                with _fp32(): gvr = self._to(l, self._gv[l].float())
+                gv_d = float((gvr * D).sum()); numv += gv_d; rec['meas'] = gv_d / float((Gr[l].float() * D).sum())
+                gvd = (gvr * D)[live]; rec['meas_pool'] = [float(gvd[b == i].sum()) for i in range(10)]
+            out['layers'].append(rec)
+        out['est'] = num / den if den else None
+        if self._gv is not None: out['meas'] = numv / sum(float((Gr[l].float() * torch.where(self._lam(l)[0][:, None] * self._lam(l)[1][None, :] > 0, torch.exp(self.u[l].float()) * torch.sign(self.C[l].float()), torch.zeros_like(Gr[l]))).sum()) for l in range(self.L))
+        self.nlog.append(out); self._gv = None
+
     @staticmethod
     def _spec(e):
         e = e.clamp(min=0).double(); s = float(e.sum()) + 1e-300; es = e.sort(descending=True)[0]; k = max(1, e.numel() // 100)
@@ -271,6 +310,8 @@ class KronQX(KronQ):
     def step(self, lr, out):
         h = self.h; L = self.L; self.t += 1; t = self.t
         G = [W.grad for W in self.Wt]
+        # the loss's layer-output gradients, snapshotted BEFORE the probe's backward (a retained .grad accumulates the probe's too)
+        self._zg = [z.grad.detach().clone() if (self.log_gsnr and t % self.gsnr_every == 0 and z.grad is not None) else None for z in self.cache['z']] if self.log_gsnr else None
         if self.decay_mode == 'hyper' and self.hyper_src == 'train' and t > 1 and t % self.hyper_every == 0: self.decay_hyper(G)
         if (t - 1) % max(1, h['stats_every']) == 0:                       # statistics
             gz = None
@@ -357,6 +398,8 @@ class KronQX(KronQ):
                 for l in range(L): self.period[l] = self.switch[1]; self.next_ref[l] = min(self.next_ref[l], t + self.switch[1])
             self._lr_t.fill_(float(lr))
             if self.dswitch is not None and t == self.dswitch[0]: self.h['weight_decay'] = self.dswitch[1]
+            if self.log_gsnr and t % self.gsnr_every == 0 and self._zg is not None and self._zg[0] is not None:
+                self._gsnr_stats(t, Gr)
             if self.log_full is not None and (t % 100 == 0 or (self.log_full[0] <= t <= self.log_full[1] and t % 10 == 0)):
                 self._full_stats(t, Gr, lr)
             if self.log_uq and t % 25 == 0:
