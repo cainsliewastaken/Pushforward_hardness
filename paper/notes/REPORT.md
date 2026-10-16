@@ -2602,3 +2602,9 @@ Caveats: one seed; baselines untuned (3 fixed lrs, no schedule, beta2 = 0.99); 5
    The residual-weighted mean log(lambda / lambda_1) is confounded by lambda_1's growth under decay (turbulence -2.4 -> -4.2 when lambda_1
    jumps). The free proxy C^2 / lambda from KronQ's own statistics does not track the exact measure (correlation over time -0.92 to +0.47,
    sign inconsistent). Neither gives a usable transition signal.
+   ADDENDUM 2 (2026-10-16, $SCRATCH/prenorm, 14 runs): norm layers do not break decay in the MLP. Rough field p=2 w4096 lr 1e-3 with a
+   LayerNorm (no gain) on every hidden pre-activation (hidden [W | b] exactly scale-invariant): no decay 0.107, tied 1e-3 0.104, tied 5e-3
+   0.0073 +- 0.0001 (the best rough-field result so far; plain MLP 0.0171), decay toward a running average of the weights (rate 0.002) 0.107
+   at 5e-3 and 0.103 at 2e-2, fixed hidden-layer norm without decay 0.106, fixed norm + anchor decay 0.102. The gain needs the pull toward
+   zero; forgetting toward a recent average and norm control alone give nothing. The transformer's failure with decay is therefore not
+   explained by scale invariance alone (candidates: learned gains, residual stream, attention q/k, embedding / head decay, decay strength).
