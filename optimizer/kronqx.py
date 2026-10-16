@@ -47,6 +47,11 @@ log_gstar: every 100 steps, per layer, the decay the equilibrium model predicts:
             weight theta (in the basis) settles at |theta| = w lr m / gamma under push and decay; matching that shrinkage to the Wiener
             one at signal-to-noise s = 1 (half kept) gives gamma* = w lr (2 Phi(1) - 1) / |theta| on modes near s = 1; m from an EMA (0.98)
             of sign(g) per mode, transported with the basis; s from m = 2 Phi(s) - 1; band s in [0.7, 1.4]. Logged with the applied gamma (glog)
+dswitch: (t_switch, wd_new): the tied decay coefficient becomes wd_new from step t_switch on (the decay-switch experiment)
+log_full: (t_dense_from, t_dense_to): statistics every 10 steps inside the window, every 100 outside (flog, one dict per layer):
+            factor spectra (A, S: top, median, effective rank, top-1 % share), per decile of the Kronecker eigenvalue lambda over live
+            modes (weight in the basis |theta|, |gradient|, |momentum|, mean u, upper / lower clamp fractions, sign agreement, step energy
+            e^2u), weight and update norms, cos(gradient, weights), the train batch loss is logged by the harness
 log_sat: every 25 steps, per layer: the fraction of live modes whose gradient sign agrees with the previous push (about 0.5 =
             saturated: the momentum is noise there) and the fractions of u at the lower / upper clamp (slog)
 s_lag: S is updated from the PREVIOUS step's probe gradients (no sample shared with the current gradient)
@@ -87,6 +92,7 @@ class KronQX(KronQ):
         self.lg = [math.log(hyper_init)] * self.L; self._hr = [None] * self.L; self.dlog = []; self.hyper_src = hyper_src; self.hyper_every = 10
         self.log_sat = False; self.slog = []; self.hyper_trace = False; self._Z = [None] * self.L
         self.log_gstar = False; self.glog = []; self._ms = [None] * self.L
+        self.dswitch = None; self.log_full = None; self.flog = []; self.last_loss = None
         self.uq_target, self.uq_gain, self.uq_layer, self.uq_from, self.uq_to, self.total_steps = uq_target, uq_gain, uq_layer, uq_from, uq_to, None
         self.clamp_target, self.clamp_rate = clamp_target, clamp_rate; self.rho = [self.h['weight_decay']] * self.L; self.clog = []; self.log_uq = False; self.qlog = []
         self.phase_t = self.rows_late = self.noise_late = None; self.log_explore = False; self.elog = []; self._dw1 = [None] * self.L; self._dw25 = [None] * self.L
@@ -195,6 +201,30 @@ class KronQX(KronQ):
         else:
             B.F.mul_(beta).add_(newF, alpha=1 - beta)
             if B.rem: B.Fr.mul_(beta).add_(newR, alpha=1 - beta)
+
+    @staticmethod
+    def _spec(e):
+        e = e.clamp(min=0).double(); s = float(e.sum()) + 1e-300; es = e.sort(descending=True)[0]; k = max(1, e.numel() // 100)
+        return dict(top=float(es[0]), med=float(es[es.numel() // 2]), erank=round(s * s / (float((e * e).sum()) + 1e-300), 1), top1=round(float(es[:k].sum()) / s, 4))
+
+    @torch.no_grad()
+    def _full_stats(self, t, Gr, lr):
+        h = self.h
+        for l in range(self.L):
+            Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > h['reltol'] * float(lam.max())
+            with _fp32(): th = self._to(l, self.Wt[l].data.float()).abs()
+            g = Gr[l].float(); C = self.C[l].float(); u = self.u[l].float(); c = h['u_clamp'] - 0.05
+            ll = torch.log(lam.clamp(min=1e-300))[live]; sub = ll[torch.randperm(ll.numel(), device=ll.device)[:200000]]
+            edges = torch.quantile(sub, torch.linspace(0.1, 0.9, 9, device=ll.device)); b = torch.bucketize(ll, edges)
+            cols = dict(theta=th[live], grad=g.abs()[live], mom=C.abs()[live], u=u[live], up=(u[live] >= c).float(), low=(u[live] <= -c).float(),
+                        agree=(torch.sign(g) == torch.sign(C)).float()[live], energy=torch.exp(2 * u[live]))
+            dec = {k: [round(float(v[b == i].mean()), 6) if bool((b == i).any()) else None for i in range(10)] for k, v in cols.items()}
+            dec['loglam'] = [round(float(ll[b == i].mean()), 3) for i in range(10)]
+            W = self.Wt[l].data[:, :-1].float(); G = self.Wt[l].grad[:, :-1].float() if self.Wt[l].grad is not None else None
+            rec = dict(t=t, l=l, lr=float(lr), gamma=self._gamma(l, lr), S=self._spec(self.S[l].e) if self.S[l].e is not None else None, A=self._spec(self.A[l].e),
+                       wnorm=float(W.norm()), cos_gw=float((G * W).sum() / (G.norm() * W.norm() + 1e-30)) if G is not None else None,
+                       gnorm=float(G.norm()) if G is not None else None, dec=dec, loss=self.last_loss)
+            self.flog.append(rec)
 
     def _rotate_tail(self, B, U0):
         """rotate B's eigenvectors below each block's median eigenvalue by a random orthogonal matrix; returns V = U0^T U_new."""
@@ -326,6 +356,9 @@ class KronQX(KronQ):
             if self.switch is not None and t == self.switch[0]:
                 for l in range(L): self.period[l] = self.switch[1]; self.next_ref[l] = min(self.next_ref[l], t + self.switch[1])
             self._lr_t.fill_(float(lr))
+            if self.dswitch is not None and t == self.dswitch[0]: self.h['weight_decay'] = self.dswitch[1]
+            if self.log_full is not None and (t % 100 == 0 or (self.log_full[0] <= t <= self.log_full[1] and t % 10 == 0)):
+                self._full_stats(t, Gr, lr)
             if self.log_uq and t % 25 == 0:
                 for l in range(L):
                     Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > h['reltol'] * float(lam.max())
