@@ -33,7 +33,8 @@ phase_t, rows_late, noise_late: from step phase_t on, the probe uses rows_late r
 log_explore: every 25 steps, per layer, cos(dW_t, dW_{t-1}) and cos(dW_t, dW_{t-25}) of the update in ordinary coordinates (elog)
 decay_mode: 'clamp' (online rule: per layer, every 50 steps, the fraction f of live multipliers at the upper clamp; the decay
             coefficient rho_l (decay per step at peak lr, applied tied to lr) is multiplied by e^+clamp_rate if f < clamp_target, by
-            e^-clamp_rate otherwise; starts at weight_decay; kept in [1e-4, 1]) | 'tied' (KronQ: wd x lr/lr_max) | 'const' (wd every step) | 'floor' (wd x max(lr/lr_max, decay_floor)) | 'hyper' (per-layer
+            e^-clamp_rate otherwise; starts at weight_decay; kept in [1e-4, 1]) | 'clampg' (the same with ONE coefficient for all layers and
+            f pooled over every layer's live modes) | 'tied' (KronQ: wd x lr/lr_max) | 'const' (wd every step) | 'floor' (wd x max(lr/lr_max, decay_floor)) | 'hyper' (per-layer
             decay per step learned online, NOT tied to lr: log gamma_l += hyper_beta x s / sqrt(EMA s^2), s = <g_h, W_l> gamma_l, with
             g_h the current step's TRAINING gradient (taken at the weights the last decay produced; every hyper_every steps) or a
             gradient handed in by decay_hyper(); since W_new = (1 - gamma)(W - lr D), dL/dgamma = -<grad L(W_new), W_new>)
@@ -84,7 +85,7 @@ class KronQX(KronQ):
         self.lg = [math.log(hyper_init)] * self.L; self._hr = [None] * self.L; self.dlog = []; self.hyper_src = hyper_src; self.hyper_every = 10
         self.log_sat = False; self.slog = []; self.hyper_trace = False; self._Z = [None] * self.L
         self.log_gstar = False; self.glog = []; self._ms = [None] * self.L
-        self.clamp_target, self.clamp_rate = clamp_target, clamp_rate; self.rho = [self.h['weight_decay']] * self.L; self.clog = []
+        self.clamp_target, self.clamp_rate = clamp_target, clamp_rate; self.rho = [self.h['weight_decay']] * self.L; self.clog = []; self.log_uq = False; self.qlog = []
         self.phase_t = self.rows_late = self.noise_late = None; self.log_explore = False; self.elog = []; self._dw1 = [None] * self.L; self._dw25 = [None] * self.L
         self._rg = torch.Generator(device=self.dev); self._rg.manual_seed(1234)
         if mode in ('fused', 'kfra'): assert self.act is torch.nn.functional.gelu, 'written for gelu'
@@ -207,7 +208,7 @@ class KronQX(KronQ):
     def _gamma(self, l, lr):
         wd, f = self.h['weight_decay'], lr / self.lr_max
         if self.decay_mode == 'hyper': return math.exp(self.lg[l])
-        if self.decay_mode == 'clamp': return self.rho[l] * f
+        if self.decay_mode in ('clamp', 'clampg'): return self.rho[l] * f
         if self.decay_mode == 'const': return wd
         if self.decay_mode == 'floor': return wd * max(f, self.decay_floor)
         return wd * f
@@ -322,6 +323,19 @@ class KronQX(KronQ):
             if self.switch is not None and t == self.switch[0]:
                 for l in range(L): self.period[l] = self.switch[1]; self.next_ref[l] = min(self.next_ref[l], t + self.switch[1])
             self._lr_t.fill_(float(lr))
+            if self.log_uq and t % 25 == 0:
+                for l in range(L):
+                    Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > h['reltol'] * float(lam.max())
+                    uf = self.u[l].float()[live]; uf = uf[torch.randperm(uf.numel(), device=uf.device)[:1000000]]
+                    q = torch.quantile(uf, torch.tensor([0.5, 0.9, 0.99, 0.999], device=uf.device))
+                    self.qlog.append([t, l] + [round(float(x), 4) for x in q] + [float(self.Wt[l].data[:, :-1].norm())])
+            if self.decay_mode == 'clampg' and t % 50 == 0:
+                nu = nl = 0
+                for l in range(L):
+                    Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > h['reltol'] * float(lam.max())
+                    nu += int((self.u[l].float()[live] >= h['u_clamp'] - 0.05).sum()); nl += int(live.sum())
+                fu = nu / max(nl, 1); r = min(max(self.rho[0] * math.exp(self.clamp_rate if fu < self.clamp_target else -self.clamp_rate), 1e-4), 1.0)
+                self.rho = [r] * L; self.clog.append([t, -1, round(fu, 6), r])
             if self.decay_mode == 'clamp' and t % 50 == 0:
                 for l in range(L):
                     Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > h['reltol'] * float(lam.max())
