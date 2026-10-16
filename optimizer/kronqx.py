@@ -23,6 +23,8 @@ probe_rows (fused and probe): the probe runs on the first probe_rows rows of the
 s_beta: EMA factor of the S statistics only (None = beta_stats); probe_rows 64 with s_beta 0.9875 holds as many samples as 256 rows at 0.95
 tail_rot: at every S refresh, a random rotation (own generator) of the eigenvectors below each block's median eigenvalue, eigenvalues
             recomputed; the state is transported with the rotated basis (does the gain come from a noisy tail basis?)
+s_noise_rows: N; add to each step's S block estimate (from k probe rows) symmetric Gaussian noise with the Wishart variance of an
+            N-row estimate minus that of the k-row one, (1/N - 1/k)(B_ii B_jj + B_ij^2) (does the gain come from sampling noise as such?)
 u_smooth: kappa; after every refresh u <- (1 - kappa) u + kappa (mean of u over the rows of the same S block) (does it come from
             averaging the learned multipliers?)
 kdrift_every: every k steps, the EXACT empirical kernel on a fixed probe set (kd_x, kd_y; m samples) for nr fixed random
@@ -48,11 +50,11 @@ def _gelu_d(z):
 
 
 class KronQX(KronQ):
-    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, s_beta=None, tail_rot=False, u_smooth=0.0, **kw):
+    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, s_beta=None, tail_rot=False, u_smooth=0.0, s_noise_rows=0, **kw):
         assert mode in MODES, mode
         super().__init__(*args, **kw)
         self.mode = mode; self._gz = None; self.s_every, self.probe_rows, self.kfra_every = s_every, probe_rows, kfra_every
-        self.s_beta, self.tail_rot, self.u_smooth = s_beta, tail_rot, u_smooth
+        self.s_beta, self.tail_rot, self.u_smooth, self.s_noise_rows = s_beta, tail_rot, u_smooth, s_noise_rows
         self._rg = torch.Generator(device=self.dev); self._rg.manual_seed(1234)
         if mode in ('fused', 'kfra'): assert self.act is torch.nn.functional.gelu, 'written for gelu'
         self.bm = [None] * self.L; self.bq = [None] * self.L          # kfra: EMA of the per-neuron mean and mean square of gelu'(z)
@@ -143,6 +145,22 @@ class KronQX(KronQ):
             self.kdlog.append([t, 0, 0.0, None, None, None, None, None, float(ev[0])] + front)
         self._kd_prev = (K, V, t, self._lrsum)
 
+    def _update_noisy(self, B, Z, beta):
+        """_Basis.update with Wishart-shaped noise added to the batch estimate (see s_noise_rows)."""
+        m = Z.shape[0]; c = 1.0 / self.s_noise_rows - 1.0 / m
+        def noisy(F):
+            if c <= 0: return F
+            d = F.diagonal(dim1=-2, dim2=-1); var = c * (d[..., :, None] * d[..., None, :] + F * F)
+            X = torch.randn(F.shape, device=F.device, generator=self._rg); G = (X + X.transpose(-1, -2)) / math.sqrt(2.0)
+            G.diagonal(dim1=-2, dim2=-1).div_(math.sqrt(2.0))
+            return F + G * var.sqrt()
+        nb = B.nf * B.b; Zf = Z[:, :nb].reshape(m, B.nf, B.b)
+        newF = noisy(torch.einsum('mkb,mkc->kbc', Zf, Zf) / m); newR = noisy(Z[:, nb:].T @ Z[:, nb:] / m) if B.rem else None
+        if B.F is None: B.F, B.Fr = newF, newR
+        else:
+            B.F.mul_(beta).add_(newF, alpha=1 - beta)
+            if B.rem: B.Fr.mul_(beta).add_(newR, alpha=1 - beta)
+
     def _rotate_tail(self, B, U0):
         """rotate B's eigenvectors below each block's median eigenvalue by a random orthogonal matrix; returns V = U0^T U_new."""
         U = B.U.clone(); e = B.e[:B.nf * B.b].view(B.nf, B.b).clone()
@@ -193,7 +211,10 @@ class KronQX(KronQ):
                         Gf = G[l].float(); self.A[l].update(Gf, h['beta_stats']); self.S[l].update(Gf.T.contiguous(), h['beta_stats'])
                         continue
                     self.A[l].update(self.cache['a'][l].float(), h['beta_stats'])
-                    if gz is not None: self.S[l].update(gz[l].detach().float(), self.s_beta if self.s_beta is not None else h['beta_stats'])
+                    if gz is not None:
+                        bS = self.s_beta if self.s_beta is not None else h['beta_stats']
+                        if self.s_noise_rows: self._update_noisy(self.S[l], gz[l].detach().float(), bS)
+                        else: self.S[l].update(gz[l].detach().float(), bS)
         with torch.no_grad():
             with _fp32(): Gr = [self._to(l, G[l]) for l in range(L)]
             due = [l for l in range(L) if t >= self.next_ref[l]]
