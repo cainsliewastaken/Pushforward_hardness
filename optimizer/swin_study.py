@@ -52,6 +52,8 @@ p.add_argument('--probe', choices=['fisher', 'emp'], default='fisher', help="Kro
 p.add_argument('--bf16', type=int, default=0, help='bf16 autocast for the model (fp32 parameters); KronQLM then forms the factor products in TF32')
 p.add_argument('--batch_factors', type=int, default=0, help='KronQ TEST: defer the factor products and run all layers of one shape as one batched product')
 p.add_argument('--kq_graph', type=int, default=0, help='KronQ TEST: llm/kronq_lm_graph.KronQLMGraph (per-layer step replayed as CUDA graphs)')
+p.add_argument('--kq_hg_bc', type=int, default=0, help='KronQ TEST: bias-correct the hypergradient normaliser (its EMAs start at 0 with rate 0.01): '
+               'beta_u x sqrt(1 - 0.99^k) at the k-th hypergradient step, which equals dividing the EMAs by (1 - 0.99^k) as Adam does')
 p.add_argument('--stop_at', type=int, default=0, help='stop after this step, keeping the --steps schedule (early-training diagnostics)')
 p.add_argument('--log_u', type=int, default=0, help='KronQ: every this many steps, log each layer\'s u quantiles (live modes) and weight norm')
 p.add_argument('--log_upd', type=int, default=0, help='every this many steps, log each parameter tensor\'s relative update |dW| / |W|')
@@ -194,6 +196,7 @@ def val_mse():
     return float(sum(F.mse_loss(net(XVA[i:i + 64]).float(), YVA[i:i + 64], reduction='sum') for i in range(0, a.nval, 64)) / (a.nval * NOUT))
 
 # ---------------- training
+BETA_U0 = opt.h['beta_u'] if a.opt == 'kronq' else None
 tw = 0.0
 for step in range(1, a.steps + 1):
     fac = (min(1.0, step / a.warmup) if a.warmup else 1.0) * (1 - (step - 1) / a.steps); lr = a.lr * fac
@@ -214,6 +217,7 @@ for step in range(1, a.steps + 1):
         if a.decay != 'tied':
             on = step <= a.decay_cut * a.steps
             opt.h['weight_decay'] = 0.0 if not on else (a.wd_abs if a.decay == 'cut' else a.wd_abs / max(fac, 1e-12))   # step() multiplies by fac
+        if a.kq_hg_bc: opt.h['beta_u'] = BETA_U0 * math.sqrt(1.0 - 0.99 ** max(1, step - 1))
         if split: opt.backward(l1, out); opt.backward(l2)
         else: opt.backward(loss, out)
         if PEND: resolve_factors()
