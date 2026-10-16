@@ -61,6 +61,10 @@ log_gsnr: every gsnr_every steps, per layer, the within-batch gradient signal-to
             <gv, D> / <g, D> is logged next to it (nlog). Also POOLED per lambda decile (the per-mode, one-batch tau is noise: its mean
             0.153 is the pure-noise value E max(0, 1 - 1/chi2_1)): sums over the decile's modes of mean^2 - var/B (signal), var/B (noise)
             and the step's first-order decrease d_k, so the decile's transfer factor can be formed after averaging over evaluations
+slow_hold: c; until c x the run, the push is zero on each layer's SLOW half of the live Kronecker modes (lambda below the layer's
+            median over live modes, estimated every 50 steps); the momentum keeps accumulating (mechanism test B)
+decay_sel: 'all' | 'slow' | 'fast'; with 'slow' / 'fast' the decay is applied in the basis to that half of the modes only (on [W | b];
+            the bias column's share is small; mechanism test C)
 log_sat: every 25 steps, per layer: the fraction of live modes whose gradient sign agrees with the previous push (about 0.5 =
             saturated: the momentum is noise there) and the fractions of u at the lower / upper clamp (slog)
 s_lag: S is updated from the PREVIOUS step's probe gradients (no sample shared with the current gradient)
@@ -103,6 +107,7 @@ class KronQX(KronQ):
         self.log_gstar = False; self.glog = []; self._ms = [None] * self.L
         self.dswitch = None; self.log_full = None; self.flog = []; self.last_loss = None
         self.log_gsnr = False; self.gsnr_every = 50; self.nlog = []; self._gv = None
+        self.slow_hold = 0.0; self.decay_sel = 'all'; self._lmed = [None] * self.L
         self.decay_cut = decay_cut
         self.uq_target, self.uq_gain, self.uq_layer, self.uq_from, self.uq_to, self.total_steps = uq_target, uq_gain, uq_layer, uq_from, uq_to, None
         self.clamp_target, self.clamp_rate = clamp_target, clamp_rate; self.rho = [self.h['weight_decay']] * self.L; self.clog = []; self.log_uq = False; self.qlog = []
@@ -194,9 +199,10 @@ class KronQX(KronQ):
             Kp, Vp, tp, lp = self._kd_prev; dK = K - Kp; M = Vp.T @ dK @ Vp; m2 = float((M * M).sum()) + 1e-300
             off = math.sqrt(max(1.0 - float((M.diagonal() ** 2).sum()) / m2, 0.0))
             sub = [round(1.0 - float(((Vp[:, :k].T @ V[:, :k]) ** 2).sum()) / k, 6) for k in (8, 32, 128)]
+            sub.append(round(1.0 - float(((Vp[:, 32:256].T @ V[:, 32:256]) ** 2).sum()) / 224, 6))      # the slow subspace: ranks 32-256
             self.kdlog.append([t, t - tp, round(self._lrsum - lp, 8), round(float(dK.norm() / Kp.norm()), 6), round(off, 5)] + sub + [float(ev[0])] + front)
         else:
-            self.kdlog.append([t, 0, 0.0, None, None, None, None, None, float(ev[0])] + front)
+            self.kdlog.append([t, 0, 0.0, None, None, None, None, None, None, float(ev[0])] + front)
         self._kd_prev = (K, V, t, self._lrsum)
 
     def _update_noisy(self, B, Z, beta, nrows=None):
@@ -302,6 +308,13 @@ class KronQX(KronQ):
             else: s = float((gh[l][:, :-1].float() * self.Wt[l].data[:, :-1].float()).sum()) * gam
             self._hr[l] = s * s if self._hr[l] is None else 0.99 * self._hr[l] + 0.01 * s * s
             self.lg[l] = min(max(self.lg[l] + self.hyper_beta * s / (math.sqrt(self._hr[l]) + 1e-300), math.log(1e-5)), math.log(1e-1))
+
+    def _slowmask(self, l, t):
+        """live modes with lambda below the layer's median over live modes (threshold re-estimated every 50 steps)."""
+        Se, Ae = self._lam(l); lam = Se[:, None] * Ae[None, :]; live = lam > self.h['reltol'] * float(lam.max())
+        if self._lmed[l] is None or t % 50 == 0:
+            v = lam[live]; v = v[torch.randperm(v.numel(), device=v.device)[:200000]]; self._lmed[l] = float(v.median())
+        return live & (lam < self._lmed[l]), live
 
     def _lam(self, l):
         Se = self.S[l].e if self.mode != 'aonly' else torch.ones(self.Wt[l].shape[0], device=self.dev)
@@ -459,6 +472,8 @@ class KronQX(KronQ):
                 D = _update_c(Gr[l], self.C[l], self.u[l], self.hv[l][0], self.hv[l][1], self.has_prev[l], Se, Ae,
                               self._lr_t, 2.0 / self.nout, h['b1'], h['beta_u'], h['u_clamp'], h['reltol'])
                 self.has_prev[l] = True
+                if self.slow_hold > 0 and self.total_steps and t < self.slow_hold * self.total_steps:
+                    sm, _ = self._slowmask(l, t); D = torch.where(sm, torch.zeros_like(D), D)
                 with _fp32():
                     dW = lr * self._from(l, D); self.Wt[l].data.sub_(dW)
                 if self.log_explore:
@@ -468,7 +483,11 @@ class KronQX(KronQ):
                         self.elog.append([t, l, cs(dW, self._dw1[l]), cs(dW, self._dw25[l])]); self._dw25[l] = dW.clone()
             for l in range(L):
                 gam = self._gamma(l, lr)
-                if gam > 0: self.Wt[l].data[:, :-1].mul_(1.0 - gam)
+                if gam > 0 and self.decay_sel == 'all': self.Wt[l].data[:, :-1].mul_(1.0 - gam)
+                elif gam > 0:
+                    sm, live = self._slowmask(l, t); sel = sm if self.decay_sel == 'slow' else (live & ~sm)
+                    with _fp32():
+                        X = self._to(l, self.Wt[l].data.float()); self.Wt[l].data.sub_(self._from(l, torch.where(sel, X * gam, torch.zeros_like(X))))
                 if self.decay_mode == 'hyper' and self.hyper_trace:
                     Wl = self.Wt[l].data[:, :-1].float()
                     self._Z[l] = -Wl.clone() if self._Z[l] is None else self._Z[l].mul_(1.0 - gam).sub_(Wl)
