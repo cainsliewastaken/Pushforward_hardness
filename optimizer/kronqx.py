@@ -31,7 +31,8 @@ s_rw_rows: k; every probe row weighted by w ~ Gamma(mean 1, var m/k - 1) in S: t
 phase_t, rows_late, noise_late: from step phase_t on, the probe uses rows_late rows / S gets the noise of noise_late rows
             (None = unchanged); set by the harness (--kx_phase FRAC)
 log_explore: every 25 steps, per layer, cos(dW_t, dW_{t-1}) and cos(dW_t, dW_{t-25}) of the update in ordinary coordinates (elog)
-decay_mode: 'sq' (wd x (lr/lr_max)^2: falls faster than lr) | 'cut' (tied, and 0 over the last third of the run) | 'clamp' (online rule: per layer, every 50 steps, the fraction f of live multipliers at the upper clamp; the decay
+decay_mode: 'sq' (wd x (lr/lr_max)^2: falls faster than lr) | 'cut' (tied, 0 from decay_cut x the run on; default 2/3) |
+            'constcut' (wd, independent of lr, until decay_cut, then 0) | 'linto' (wd x max(0, 1 - t / (decay_cut T)), independent of lr) | 'clamp' (online rule: per layer, every 50 steps, the fraction f of live multipliers at the upper clamp; the decay
             coefficient rho_l (decay per step at peak lr, applied tied to lr) is multiplied by e^+clamp_rate if f < clamp_target, by
             e^-clamp_rate otherwise; starts at weight_decay; kept in [1e-4, 1]) | 'clampg' (the same with ONE coefficient for all layers and
             f pooled over every layer's live modes) | 'uq' (rule v3: between uq_from and uq_to of the run, every 50 steps,
@@ -89,7 +90,7 @@ def _gelu_d(z):
 
 
 class KronQX(KronQ):
-    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, s_beta=None, tail_rot=False, u_smooth=0.0, s_noise_rows=0, probe_layers='all', s_rw_rows=0, out_identity=False, s_lag=False, hyper_src='train', decay_mode='tied', clamp_target=3e-4, clamp_rate=0.07, uq_target=3.0, uq_gain=0.1, uq_layer=0, uq_from=0.05, uq_to=0.3, decay_floor=0.3, hyper_beta=0.03, hyper_init=1e-3, **kw):
+    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, s_beta=None, tail_rot=False, u_smooth=0.0, s_noise_rows=0, probe_layers='all', s_rw_rows=0, out_identity=False, s_lag=False, hyper_src='train', decay_mode='tied', decay_cut=2.0 / 3.0, clamp_target=3e-4, clamp_rate=0.07, uq_target=3.0, uq_gain=0.1, uq_layer=0, uq_from=0.05, uq_to=0.3, decay_floor=0.3, hyper_beta=0.03, hyper_init=1e-3, **kw):
         assert mode in MODES, mode
         super().__init__(*args, **kw)
         self.mode = mode; self._gz = None; self.s_every, self.probe_rows, self.kfra_every = s_every, probe_rows, kfra_every
@@ -102,6 +103,7 @@ class KronQX(KronQ):
         self.log_gstar = False; self.glog = []; self._ms = [None] * self.L
         self.dswitch = None; self.log_full = None; self.flog = []; self.last_loss = None
         self.log_gsnr = False; self.gsnr_every = 50; self.nlog = []; self._gv = None
+        self.decay_cut = decay_cut
         self.uq_target, self.uq_gain, self.uq_layer, self.uq_from, self.uq_to, self.total_steps = uq_target, uq_gain, uq_layer, uq_from, uq_to, None
         self.clamp_target, self.clamp_rate = clamp_target, clamp_rate; self.rho = [self.h['weight_decay']] * self.L; self.clog = []; self.log_uq = False; self.qlog = []
         self.phase_t = self.rows_late = self.noise_late = None; self.log_explore = False; self.elog = []; self._dw1 = [None] * self.L; self._dw25 = [None] * self.L
@@ -281,7 +283,9 @@ class KronQX(KronQ):
         wd, f = self.h['weight_decay'], lr / self.lr_max
         if self.decay_mode == 'hyper': return math.exp(self.lg[l])
         if self.decay_mode == 'sq': return wd * f * f
-        if self.decay_mode == 'cut': return wd * f if (self.total_steps is None or self.t < 2 * self.total_steps // 3) else 0.0
+        if self.decay_mode == 'cut': return wd * f if (self.total_steps is None or self.t < self.decay_cut * self.total_steps) else 0.0
+        if self.decay_mode == 'constcut': return wd if (self.total_steps is None or self.t < self.decay_cut * self.total_steps) else 0.0
+        if self.decay_mode == 'linto': return wd * max(0.0, 1.0 - self.t / (self.decay_cut * self.total_steps)) if self.total_steps else wd * f
         if self.decay_mode in ('clamp', 'clampg', 'uq'): return self.rho[l] * f
         if self.decay_mode == 'const': return wd
         if self.decay_mode == 'floor': return wd * max(f, self.decay_floor)
