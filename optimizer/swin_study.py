@@ -104,7 +104,8 @@ print(f'h5 stream: {len(starts)} chunks of {CH} pairs ({NTR} pairs), buffer {a.b
 NOUT = HW[0] * HW[1]
 if a.opt == 'kronq':
     gp = torch.Generator(device=DEV); gp.manual_seed(a.seed)
-    opt = KronQLM(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
+    opt = KronQLM(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
+                   weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
                   stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
     print(f'kronq on {len(opt.kron_names)} layers; AdamW on {sum(q.numel() for g in opt.adam.param_groups for q in g["params"]) if opt.adam else 0} params', flush=True)
 else:                                   # baselines: torch-style decoupled decay --wd (p *= 1 - lr wd) on matrices, none on gains / biases
