@@ -41,6 +41,9 @@ p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); 
 p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
 p.add_argument('--stats_rows', type=int, default=0, help='KronQ: rows per factor update (0 = all tokens of the batch)')
+p.add_argument('--kq_exclude', default='', help='KronQ: comma list of layer names given to AdamW instead (e.g. patch_embed,pos_embed,head,q,k)')
+p.add_argument('--u_clamp', type=float, default=4.6, help='KronQ: clamp on the learned log-multiplier')
+p.add_argument('--log_upd', type=int, default=0, help='every this many steps, log each parameter tensor\'s relative update |dW| / |W|')
 p.add_argument('--tf32', type=int, default=1); p.add_argument('--seed', type=int, default=1); p.add_argument('--out', required=True)
 a = p.parse_args()
 try: GIT = subprocess.run(['git', '-C', os.path.dirname(os.path.abspath(__file__)), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
@@ -101,7 +104,7 @@ print(f'h5 stream: {len(starts)} chunks of {CH} pairs ({NTR} pairs), buffer {a.b
 NOUT = HW[0] * HW[1]
 if a.opt == 'kronq':
     gp = torch.Generator(device=DEV); gp.manual_seed(a.seed)
-    opt = KronQLM(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=(), weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
+    opt = KronQLM(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
                   stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
     print(f'kronq on {len(opt.kron_names)} layers; AdamW on {sum(q.numel() for g in opt.adam.param_groups for q in g["params"]) if opt.adam else 0} params', flush=True)
 else:                                   # baselines: torch-style decoupled decay --wd (p *= 1 - lr wd) on matrices, none on gains / biases
@@ -133,6 +136,8 @@ for step in range(1, a.steps + 1):
     fac = (min(1.0, step / a.warmup) if a.warmup else 1.0) * (1 - (step - 1) / a.steps); lr = a.lr * fac
     xb, yb = draw(a.batch); torch.cuda.synchronize(); t0 = time.time()
     out = net(xb); loss = F.mse_loss(out, yb)
+    upd_now = a.log_upd and step % a.log_upd == 0
+    if upd_now: W0 = {n_: q.detach().clone() for n_, q in net.named_parameters()}
     if a.opt == 'kronq':
         if a.decay != 'tied':
             on = step <= a.decay_cut * a.steps
@@ -144,6 +149,9 @@ for step in range(1, a.steps + 1):
         for g, b in zip(opt.param_groups, BASE): g['lr'] = b * fac
         opt.step()
     torch.cuda.synchronize(); tw += time.time() - t0
+    if upd_now:
+        with torch.no_grad(): emit('rel_upd', {n_: float((q - W0[n_]).norm() / (W0[n_].norm() + 1e-30)) for n_, q in net.named_parameters()}, step)
+        del W0
     if step % 50 == 0: emit('train_batch_loss', float(loss.detach()), step)
     if step % a.eval_every == 0 or step == a.steps:
         v = val_mse(); emit('val', v, step)
