@@ -25,6 +25,10 @@ tail_rot: at every S refresh, a random rotation (own generator) of the eigenvect
             recomputed; the state is transported with the rotated basis (does the gain come from a noisy tail basis?)
 s_noise_rows: N; add to each step's S block estimate (from k probe rows) symmetric Gaussian noise with the Wishart variance of an
             N-row estimate minus that of the k-row one, (1/N - 1/k)(B_ii B_jj + B_ij^2) (does the gain come from sampling noise as such?)
+probe_layers: 'all' | 'last' | 'hidden' - which layers' S uses the first probe_rows rows (others use every row)
+s_rw_rows: k; every probe row weighted by w ~ Gamma(mean 1, var m/k - 1) in S: the variance of a k-row subsample, every row kept
+            (noise within the span of the samples, unlike s_noise_rows)
+out_identity: the last layer's S is the identity (its exact expectation under the +-1 probe for squared loss), never estimated
 u_smooth: kappa; after every refresh u <- (1 - kappa) u + kappa (mean of u over the rows of the same S block) (does it come from
             averaging the learned multipliers?)
 kdrift_every: every k steps, the EXACT empirical kernel on a fixed probe set (kd_x, kd_y; m samples) for nr fixed random
@@ -50,11 +54,12 @@ def _gelu_d(z):
 
 
 class KronQX(KronQ):
-    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, s_beta=None, tail_rot=False, u_smooth=0.0, s_noise_rows=0, **kw):
+    def __init__(self, *args, mode='probe', s_every=4, probe_rows=0, kfra_every=10, s_beta=None, tail_rot=False, u_smooth=0.0, s_noise_rows=0, probe_layers='all', s_rw_rows=0, out_identity=False, **kw):
         assert mode in MODES, mode
         super().__init__(*args, **kw)
         self.mode = mode; self._gz = None; self.s_every, self.probe_rows, self.kfra_every = s_every, probe_rows, kfra_every
         self.s_beta, self.tail_rot, self.u_smooth, self.s_noise_rows = s_beta, tail_rot, u_smooth, s_noise_rows
+        self.probe_layers, self.s_rw_rows, self.out_identity = probe_layers, s_rw_rows, out_identity
         self._rg = torch.Generator(device=self.dev); self._rg.manual_seed(1234)
         if mode in ('fused', 'kfra'): assert self.act is torch.nn.functional.gelu, 'written for gelu'
         self.bm = [None] * self.L; self.bq = [None] * self.L          # kfra: EMA of the per-neuron mean and mean square of gelu'(z)
@@ -189,10 +194,16 @@ class KronQX(KronQ):
         if (t - 1) % max(1, h['stats_every']) == 0:                       # statistics
             gz = None
             if self.mode == 'probe':
-                k = self.probe_rows if 0 < self.probe_rows < out.shape[0] else out.shape[0]
+                m_ = out.shape[0]; k = self.probe_rows if 0 < self.probe_rows < m_ else m_
+                kp = k if self.probe_layers == 'all' else m_                  # per-layer subsampling needs every row's probe
                 with torch.enable_grad():
-                    gz = torch.autograd.grad((out[:k] * self.draw_probe((k, out.shape[1]))).sum(), self.cache['z'])
-                gz = [g[:k] for g in gz]
+                    gz = torch.autograd.grad((out[:kp] * self.draw_probe((kp, out.shape[1]))).sum(), self.cache['z'])
+                sel = lambda l: self.probe_layers == 'all' or (self.probe_layers == 'last') == (l == L - 1)
+                gz = [g[:k] if sel(l) else g for l, g in enumerate(gz)]
+                if self.s_rw_rows and self.s_rw_rows < m_:
+                    v2 = m_ / self.s_rw_rows - 1.0; w = torch._standard_gamma(torch.full((m_,), 1.0 / v2, device=out.device)) * v2
+                    gz = [g * w[:g.shape[0], None].sqrt() for g in gz]
+                if self.out_identity: gz = list(gz); gz[L - 1] = None
             elif self.mode == 'fused': gz = self._gz
             elif self.mode == 'emp': gz = [z.grad * z.shape[0] for z in self.cache['z']]
             elif self.mode == 'severy' and (t - 1) % max(1, self.s_every) == 0:
@@ -211,7 +222,10 @@ class KronQX(KronQ):
                         Gf = G[l].float(); self.A[l].update(Gf, h['beta_stats']); self.S[l].update(Gf.T.contiguous(), h['beta_stats'])
                         continue
                     self.A[l].update(self.cache['a'][l].float(), h['beta_stats'])
-                    if gz is not None:
+                    if gz is not None and gz[l] is None:
+                        if self.S[l].F is None:
+                            B_ = self.S[l]; B_.F = torch.eye(B_.b, device=self.dev).expand(B_.nf, B_.b, B_.b).clone(); B_.Fr = torch.eye(B_.rem, device=self.dev) if B_.rem else None
+                    elif gz is not None:
                         bS = self.s_beta if self.s_beta is not None else h['beta_stats']
                         if self.s_noise_rows: self._update_noisy(self.S[l], gz[l].detach().float(), bS)
                         else: self.S[l].update(gz[l].detach().float(), bS)
