@@ -646,23 +646,23 @@ else:                                   # baselines: torch-style decoupled decay
                             self.update_preconditioner(grad, state, max_precond_dim=group['max_precond_dim'], merge_dims=group["merge_dims"], precondition_1d=group["precondition_1d"])
                     return None
                 def get_orthogonal_matrix_QR(self, state, max_precond_dim=10000, merge_dims=False):
-                    keys = [k_ for k_ in ("delta", "c0", "rr", "Km") if state.get(k_) is not None]
-                    Qold = [] if state.get("c0") is not None else None
-                    if keys:                              # per-mode state follows SOAP's own mode bookkeeping (the sort it applies to v)
+                    d = state.get("delta")                # permode 1: the deviation follows SOAP's own mode bookkeeping (the sort it applies to v)
+                    if d is not None:
                         for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
-                            if len(m) == 0:
-                                if Qold is not None: Qold.append([])
-                                continue
-                            m, o = m.float(), o.float(); srt = torch.argsort(torch.diag(o.T @ m @ o), descending=True)
-                            for k_ in keys: state[k_] = state[k_].index_select(ind, srt)
-                            if Qold is not None: Qold.append(o[:, srt].clone())   # SOAP's power step starts from the sorted old basis
+                            if len(m) == 0: continue
+                            m, o = m.float(), o.float(); d = d.index_select(ind, torch.argsort(torch.diag(o.T @ m @ o), descending=True))
+                        state["delta"] = d
+                    Qold = [q_.float().clone() if len(q_) else q_ for q_ in state['Q']] if state.get("c0") is not None else None
                     out_ = super().get_orthogonal_matrix_QR(state, max_precond_dim, merge_dims)
-                    if Qold is not None:                  # basis lifetime from the overlap of the old and new eigenvectors per side:
-                        ov = torch.ones((), device=state["c0"].device)       # ov = prod_sides mean diag(Q_old^T Q_new)^2, decay rate
-                        for qo, qn in zip(Qold, out_ if isinstance(out_, list) else state['Q']):   # -ln(ov) / f per step, H = 1 / rate
-                            if len(qo) == 0: continue
-                            ov = ov * torch.diagonal(qo.float().T @ qn.float()).pow(2).mean()
-                        rate = -torch.log(ov.clamp(1e-6, 1.0)) / state['precondition_frequency']
+                    if Qold is not None:                  # permode 2: carry c0, rr, Km into the new basis by the squared overlaps
+                        ipr = torch.ones((), device=state["c0"].device)   # W = (Q_old^T Q_new)^2 (each new mode a weighted mean of old
+                        for ind, (qo, qn) in enumerate(zip(Qold, out_)):  # ones); the information kept per refresh is the mean over new
+                            if len(qo) == 0: continue                     # modes of sum_old W^2 (1 = permutation only, 1/k = mixed over k)
+                            W = (qo.T @ qn.float()).pow(2)
+                            for k_ in ("c0", "rr", "Km"):
+                                state[k_] = torch.tensordot(state[k_], W, dims=([ind], [0])).movedim(-1, ind)
+                            ipr = ipr * W.pow(2).sum(0).mean()
+                        rate = -torch.log(ipr.clamp(1e-6, 1.0)) / state['precondition_frequency']
                         H = (1.0 / rate.clamp_min(1e-12)).clamp(10.0, 1000.0); state["bH"] = 1 - 1 / H
                     return out_
             SOAP = SOAPKal
