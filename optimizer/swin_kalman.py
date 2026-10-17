@@ -6,6 +6,10 @@ e551ea1 + its uncommitted decay_step), with one addition, --kq_kalman (Kalman-fi
             (smoothed); lagging (too small K) gives positively correlated innovations, over-reacting gives negative ones.
   m = C / (1 - prod (1 - K)) (bias correction for the zero start); the step is Adam's m / sqrt(v) as before. One extra tensor
   per weight (the previous innovation, bf16) for adapt. Everything else is the fork's code, unchanged.
+Data parallel (2026-10-16): under torchrun (WORLD_SIZE > 1, plain KronQ path only) every rank draws the same global batch as the
+  single-GPU run and takes its slice; the local loss is scaled by (local / global batch), so per-row output gradients are the
+  single-GPU ones, and the gradients are summed over ranks (= the global-batch gradient). Statistics rows per rank: --stats_rows / W.
+  KronQLM averages the factors over ranks and splits the eigen-refreshes; the rest of the step is replicated. Rank 0 writes.
 
 Original docstring:
 TEST COPY of swin_study.py (2026-10-16, decay/mechanism chat) with weight checkpoints and the REWIND test for early commitment:
@@ -62,6 +66,7 @@ Schedule: linear warmup over --warmup steps, then linear decay to 0.
   python swin_study.py --opt kronq --budget 35e9 --steps 3000 --lr 1e-4 --wd_abs 1e-2 --out OUT.jsonl
 """
 import argparse, json, math, os, queue, subprocess, sys, threading, time
+import torch.distributed as dist
 import numpy as np, torch, torch.nn.functional as F
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -376,7 +381,14 @@ KAL = dict(mode=a.kq_kalman, k=a.kal_k, k0=a.kal_k0, eta=a.kal_eta, kmin=a.kal_k
 try: GIT = subprocess.run(['git', '-C', os.path.dirname(os.path.abspath(__file__)), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 except Exception: GIT = 'unknown'
 torch.backends.cuda.matmul.allow_tf32 = bool(a.tf32); torch.backends.cudnn.allow_tf32 = bool(a.tf32)
+WORLD = int(os.environ.get('WORLD_SIZE', '1')); RANK = int(os.environ.get('RANK', '0'))
+if WORLD > 1:
+    assert a.opt == 'kronq' and not a.twin and a.kq_step != 'pm' and not a.kq_log_mult and a.batch % WORLD == 0, 'data parallel: plain KronQ path only'
+    _lr_ = int(os.environ.get('LOCAL_RANK', '0')); torch.cuda.set_device(_lr_ % torch.cuda.device_count())
+    dist.init_process_group(os.environ.get('DIST_BACKEND', 'nccl'))
+    a.stats_rows = a.stats_rows // WORLD if a.stats_rows else 0
 DEV = 'cuda'; torch.manual_seed(a.seed); T0 = time.time()
+if RANK > 0: print = lambda *x, **k: None                 # rank 0 prints and writes
 rows = []
 def emit(metric, value, step=None): rows.append(dict(git=GIT, args=' '.join(sys.argv[1:]), opt=a.opt, step=step, metric=metric, value=value))
 
@@ -422,6 +434,7 @@ def draw(m):
         t0 = time.time(); x, y = _q.get(); STAT['wait'] += time.time() - t0
         s0 = _slot[0] * CH; XB[s0:s0 + CH] = x; YB[s0:s0 + CH] = y; _slot[0] = (_slot[0] + 1) % a.buffer; STAT['chunks'] += 1
     idx = torch.randint(0, a.buffer * CH, (m,), generator=_gs)
+    if WORLD > 1: idx = idx[RANK * m // WORLD:(RANK + 1) * m // WORLD]       # same global batch as one GPU; this rank's slice
     return XB[idx].to(DEV, non_blocking=True)[:, None], YB[idx].to(DEV, non_blocking=True)[:, None]
 _vf = (torch.from_numpy(np.asarray(_OM[a.test0:a.test0 + a.nval + TL * (a.rollout + 1) + 1], dtype=np.float32)) - TM) / TS
 XVA = _vf[:-TL].to(DEV)[:, None]; YVA = ((_vf[TL:] - _vf[:-TL]) / YSC).to(DEV)[:, None]; del _vf
@@ -595,6 +608,7 @@ for step in range(START, a.steps + 1):
         l2 = F.mse_loss(out2, yb[hb_:]) / 2; loss = (l1 + l2).detach()
     else:
         out = net(xb); loss = F.mse_loss(out, yb)
+        if WORLD > 1: loss = loss / WORLD                     # local mean x (local / global batch): per-row gradients as on one GPU
     if a.kq_null and a.opt == 'kronq':
         QK = [m_ for n_, m_ in net.named_modules() if n_.endswith('attn.q') or n_.endswith('attn.k')]; HD = a.head_dim
         QK0 = [(m_.weight.detach().clone(), m_.bias.detach().clone()) for m_ in QK]
@@ -607,7 +621,13 @@ for step in range(START, a.steps + 1):
         if a.decay != 'tied':
             on = step <= a.decay_cut * a.steps
             opt.h['weight_decay'] = 0.0 if not on else (a.wd_abs if a.decay == 'cut' else a.wd_abs / max(fac, 1e-12))   # step() multiplies by fac
-        opt.backward(loss, out); (MLOG.step(lr) if MLOG else opt.step(lr)); opt.zero_grad()
+        opt.backward(loss, out)
+        if WORLD > 1:                                         # sum over ranks = the global-batch gradient
+            gl = [q.grad for q in net.parameters() if q.grad is not None]; flat = torch.cat([g.reshape(-1) for g in gl]); dist.all_reduce(flat)
+            o_ = 0
+            for g in gl: g.copy_(flat[o_:o_ + g.numel()].view_as(g)); o_ += g.numel()
+            dist.all_reduce(loss.detach()); loss = loss.detach()
+        (MLOG.step(lr) if MLOG else opt.step(lr)); opt.zero_grad()
         if MLOG and step % 50 == 0: MLOG.flush()
         if a.dec_plain > 0 or a.dec_sel > 0: decay_step(step, fac)
         if a.kq_ramp > 0 and step < a.kq_ramp * a.steps: ceil_u(step / (a.kq_ramp * a.steps))
@@ -638,6 +658,10 @@ for step in range(START, a.steps + 1):
         torch.save({n_: q.detach().cpu() for n_, q in net.named_parameters()}, f'{a.ckpt_dir}/W_{step}.pt'); open(f'{a.ckpt_dir}/W_{step}.pt.ok', 'w').close()
     if step % a.eval_every == 0 or step == a.steps:
         v = val_mse(); emit('val', v, step)
+        if WORLD > 1:                                         # the replicas must stay identical: log the spread of a weight checksum
+            cs_ = torch.tensor([float(sum(q.double().abs().sum() for q in net.parameters()))], device=DEV, dtype=torch.float64)
+            hi_, lo_ = cs_.clone(), cs_.clone(); dist.all_reduce(hi_, dist.ReduceOp.MAX); dist.all_reduce(lo_, dist.ReduceOp.MIN)
+            emit('replica_spread', float((hi_ - lo_) / cs_), step)
         if KAL['mode'] and a.opt == 'kronq' and hasattr(opt, '_kg'): emit('kalman_gain', [round(x, 4) for x in opt._kg], step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
@@ -658,7 +682,10 @@ if a.rollout > 0 and math.isfinite(vals[-1]):
 emit('h5_stream', dict(chunks=STAT['chunks'], passes=STAT['chunks'] * CH / NTR, wait_s=round(STAT['wait'], 1)), a.steps)
 emit('wall', dict(total=time.time() - T0, train=tw, s_per_step=tw / max(1, step)), a.steps)
 emit('peak_gib', torch.cuda.max_memory_allocated() / 2**30, a.steps)
-os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-with open(a.out, 'w') as fh:
-    for r in rows: fh.write(json.dumps(r) + '\n')
+emit('world', WORLD, a.steps)
+if RANK == 0:
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    with open(a.out, 'w') as fh:
+        for r in rows: fh.write(json.dumps(r) + '\n')
 print(f'{a.opt} swin E{E} D{D}: val {vals[-1]:.5g} train {tw:.0f}s ({tw / max(1, step):.3f} s/step) peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB wall {time.time() - T0:.0f}s', flush=True)
+if WORLD > 1: dist.barrier(); dist.destroy_process_group()
