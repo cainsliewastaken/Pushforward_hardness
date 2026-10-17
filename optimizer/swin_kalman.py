@@ -454,6 +454,8 @@ p.add_argument('--kq_null', type=int, default=0, help='TEST: remove the per-head
 p.add_argument('--kq_hz', type=float, default=50.0, help='kq_step long: time constant of the step EMA')
 p.add_argument('--kq_log_mult', type=int, default=0); p.add_argument('--kq_log_modes', type=int, default=4096)
 p.add_argument('--kq_kalman', default='', choices=['', 'adapt', 'fixed', 'order2']); p.add_argument('--kal_trust', type=float, default=0.0); p.add_argument('--kal_beta', type=float, default=0.9); p.add_argument('--kal_start', type=int, default=500)
+p.add_argument('--sched', default='linear', choices=['linear', 'cosine', 'wsd'], help='after warmup: linear decay to 0 (the original), cosine to --lr_min, or warmup-stable-decay (constant, then linear to --lr_min over the last --decay_frac of the run)')
+p.add_argument('--decay_frac', type=float, default=0.2); p.add_argument('--lr_min', type=float, default=0.0, help='final lr as a fraction of the peak (cosine, wsd)')
 p.add_argument('--kal_pair', type=int, default=0, help='TEST: the filter observes non-overlapping pair averages (g_t + g_t-1) / 2 and updates every second step (slow part: the edge-of-stability component that flips sign each step cancels, and the pairs carry independent noise); v still from every g_t; one bf16 tensor per weight; pairs restart at basis refreshes')
 p.add_argument('--kal_transport', type=int, default=0, help='TEST: after each step past --kal_start, add (1 - prod(1 - K)) x the exact change of the gradient on the same batch (g(W_new) - g(W_old)) to the Kalman momentum: one extra forward / backward per step')
 p.add_argument('--kq_swap', type=int, default=0, help='TEST: KronQ basis from SOAP statistics (EMA factors of G G^T and G^T G of the batch gradient), no capture; all modes live'); p.add_argument('--kal_k', type=float, default=1 / 6)
@@ -755,7 +757,11 @@ if a.rewind:
 # ---------------- training
 tw = 0.0
 for step in range(START, a.steps + 1):
-    fac = (min(1.0, step / a.warmup) if a.warmup else 1.0) * (1 - (step - 1) / a.steps) ** a.lr_pow; lr = a.lr * fac
+    _p = (step - 1) / a.steps                                   # learning-rate schedule after warmup (--sched)
+    if a.sched == 'cosine': _d = a.lr_min + (1 - a.lr_min) * 0.5 * (1 + math.cos(math.pi * _p))
+    elif a.sched == 'wsd': _d = 1.0 if _p < 1 - a.decay_frac else 1 - (1 - a.lr_min) * (_p - (1 - a.decay_frac)) / a.decay_frac
+    else: _d = (1 - _p) ** a.lr_pow
+    fac = (min(1.0, step / a.warmup) if a.warmup else 1.0) * _d; lr = a.lr * fac
     xb, yb = draw(a.batch); torch.cuda.synchronize(); t0 = time.time()
     SPLIT = a.opt == 'kronq' and a.kq_step == 'pm' and a.pm_bulk == 'gn_noise' and SH is None
     if SPLIT:                                                 # two half-batch gradients; their difference gives the within-step noise
