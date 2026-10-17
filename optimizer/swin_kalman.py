@@ -1030,7 +1030,8 @@ for step in range(START, a.steps + 1):
                                               lv=[round(float(x), 2) for x in torch.quantile(torch.log10(st['exp_avg_sq'].clamp_min(1e-30)).flatten().float()[:2**24], torch.tensor([0.1, 0.5, 0.9], device=st['K'].device))])
                                          for st in _st if st.get('Km_st') is not None],
                                   pm4=[dict(q=[round(float(x), 3) for x in torch.quantile(torch.log10(st['Kv'].flatten().float()[:2**24]), torch.tensor([0.1, 0.5, 0.9], device=st['Kv'].device))],
-                                            at_floor=round(float((st['Kv'] <= a.kal_kmin * 1.0001).float().mean()), 4), K_T=round(float(st['K']), 4))
+                                            at_floor=round(float((st['Kv'] <= a.kal_kmin * 1.0001).float().mean()), 4), K_T=round(float(st['K']), 4),
+                                            corr_lv=round(float(torch.corrcoef(torch.stack([torch.log(st['Kv'][st['exp_avg_sq'] > 0]), torch.log(st['exp_avg_sq'][st['exp_avg_sq'] > 0])]))[0, 1]), 4))
                                        for st in _st if st.get('Kv') is not None]), step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
