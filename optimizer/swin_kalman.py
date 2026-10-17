@@ -462,7 +462,7 @@ p.add_argument('--kq_step', default='sign', choices=['sign', 'adam', 'adamu', 'l
 p.add_argument('--ckpt_dir', default=''); p.add_argument('--ckpt_at', default='0.1,0.2,0.3'); p.add_argument('--rewind', default='')
 p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); p.add_argument('--decay_cut', type=float, default=0.6667)
 p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
-p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--soap_kal', default='', choices=['', 'adapt', 'fixed'], help='TEST: SOAP with only its first moment replaced by the Kalman momentum (gain flags --kal_*)'); p.add_argument('--soap_block', type=int, default=0, help='SOAP TEST: block-diagonal statistics of this size (0 = full)')
+p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--soap_kal', default='', choices=['', 'adapt', 'fixed'], help='TEST: SOAP with only its first moment replaced by the Kalman momentum (gain flags --kal_*)'); p.add_argument('--soap_kal_permode', type=int, default=0, help='TEST: per-mode gain K_k = K_tensor exp(delta_k), delta <- clamp(delta + eta (rho - mean rho), -4, 4), rho = e_t e_t-1 / (e_t^2 + e_t-1^2); 2-D tensors'); p.add_argument('--kal_pm_eta', type=float, default=0.01); p.add_argument('--soap_block', type=int, default=0, help='SOAP TEST: block-diagonal statistics of this size (0 = full)')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
 p.add_argument('--stats_rows', type=int, default=0, help='KronQ: rows per factor update (0 = all tokens of the batch)')
 p.add_argument('--kq_exclude', default='', help='KronQ: comma list of layer names given to AdamW instead (e.g. patch_embed,pos_embed,head,q,k)')
@@ -579,6 +579,8 @@ else:                                   # baselines: torch-style decoupled decay
                                 k0 = a.kal_k0 if a.soap_kal == 'adapt' else a.kal_k
                                 state["K"] = torch.full((), k0, device=grad.device); state["kprod"] = torch.ones((), device=grad.device)
                                 state["ac"] = torch.zeros((), device=grad.device); state["bc"] = torch.full((), 1e-30, device=grad.device); state["eprev"] = None
+                                if a.soap_kal_permode and grad.dim() == 2 and max(grad.shape) <= group['max_precond_dim']:
+                                    state["delta"] = torch.zeros_like(grad)     # per-mode log-ratio to the tensor gain (2-D tensors only)
                             if 'Q' not in state:
                                 self.init_preconditioner(grad, state, precondition_frequency=group['precondition_frequency'], precondition_1d=group['precondition_1d'],
                                                          shampoo_beta=(group['shampoo_beta'] if group['shampoo_beta'] >= 0 else group["betas"][1]),
@@ -594,8 +596,12 @@ else:                                   # baselines: torch-style decoupled decay
                                 if state["eprev"] is not None and fresh:
                                     state["ac"].mul_(0.9).add_(0.1 * (e * state["eprev"]).sum()); state["bc"].mul_(0.9).add_(0.1 * (e * e).sum())
                                     K = (K * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(a.kal_kmin, 1.0); state["K"] = K
+                                if state.get("delta") is not None and state["eprev"] is not None and fresh:
+                                    ep = state["eprev"]; rho = e * ep / (e * e + ep * ep + 1e-30)     # per-mode lag signal, layer mean removed
+                                    state["delta"].add_(a.kal_pm_eta * (rho - rho.mean())).clamp_(-4.0, 4.0)
                                 state["eprev"] = e.clone()
-                            exp_avg.add_(K * e); state["kprod"].mul_(1 - K)
+                            Km = (K * torch.exp(state["delta"])).clamp(a.kal_kmin, 1.0) if state.get("delta") is not None else K
+                            exp_avg.add_(Km * e); state["kprod"].mul_(1 - K)                   # bias correction from the tensor gain
                             exp_avg_sq.mul_(beta2).add_(grad_projected.square(), alpha=(1.0 - beta2))
                             denom = exp_avg_sq.sqrt().add_(group["eps"])
                             step_size = group["lr"]
@@ -608,6 +614,14 @@ else:                                   # baselines: torch-style decoupled decay
                             if group["weight_decay"] > 0.0: p.add_(p, alpha=(-group["lr"] * group["weight_decay"]))
                             self.update_preconditioner(grad, state, max_precond_dim=group['max_precond_dim'], merge_dims=group["merge_dims"], precondition_1d=group["precondition_1d"])
                     return None
+                def get_orthogonal_matrix_QR(self, state, max_precond_dim=10000, merge_dims=False):
+                    d = state.get("delta")                # per-mode deviation follows SOAP's own mode bookkeeping (the sort it applies to v)
+                    if d is not None:
+                        for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
+                            if len(m) == 0: continue
+                            m, o = m.float(), o.float(); d = d.index_select(ind, torch.argsort(torch.diag(o.T @ m @ o), descending=True))
+                        state["delta"] = d
+                    return super().get_orthogonal_matrix_QR(state, max_precond_dim, merge_dims)
             SOAP = SOAPKal
         # the position-embedding conv sees only the fixed coordinate grid, so its input-side factor is near singular and SOAP's
         # update on it grew ~10x per step (2026-10-16, any lr); that one tensor gets SOAP's unpreconditioned path (Adam)
@@ -842,6 +856,10 @@ for step in range(START, a.steps + 1):
             emit('replica_spread', float((hi_ - lo_) / cs_), step)
         if KAL['mode'] in ('adapt', 'fixed') and a.opt == 'kronq' and hasattr(opt, '_kg'): emit('kalman_gain', [round(x, 4) for x in opt._kg], step)
         if KAL['mode'] == 'order2': emit('kal2_groups', opt.log_groups(), step)
+        if a.opt == 'soap' and a.soap_kal:                    # per-tensor gains, and the spread of the per-mode deviations (std of delta)
+            _st = [st for st in opt.state.values() if 'K' in st]
+            emit('soap_kal', dict(K=[round(float(st['K']), 4) for st in _st],
+                                  delta_std=[round(float(st['delta'].std()), 4) for st in _st if st.get('delta') is not None]), step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
         print(f'step {step} val {v:.5g} train_batch {float(loss.detach()):.5g} wall {time.time() - T0:.0f}s', flush=True)
