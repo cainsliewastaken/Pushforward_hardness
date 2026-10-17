@@ -462,7 +462,7 @@ p.add_argument('--kq_step', default='sign', choices=['sign', 'adam', 'adamu', 'l
 p.add_argument('--ckpt_dir', default=''); p.add_argument('--ckpt_at', default='0.1,0.2,0.3'); p.add_argument('--rewind', default='')
 p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); p.add_argument('--decay_cut', type=float, default=0.6667)
 p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
-p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--soap_block', type=int, default=0, help='SOAP TEST: block-diagonal statistics of this size (0 = full)')
+p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--soap_kal', default='', choices=['', 'adapt', 'fixed'], help='TEST: SOAP with only its first moment replaced by the Kalman momentum (gain flags --kal_*)'); p.add_argument('--soap_block', type=int, default=0, help='SOAP TEST: block-diagonal statistics of this size (0 = full)')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
 p.add_argument('--stats_rows', type=int, default=0, help='KronQ: rows per factor update (0 = all tokens of the batch)')
 p.add_argument('--kq_exclude', default='', help='KronQ: comma list of layer names given to AdamW instead (e.g. patch_embed,pos_embed,head,q,k)')
@@ -564,6 +564,51 @@ else:                                   # baselines: torch-style decoupled decay
                 def get_orthogonal_matrix(self, mat): self._mask(mat); return super().get_orthogonal_matrix(mat)
                 def get_orthogonal_matrix_QR(self, state, *args, **kw): self._mask(state['GG']); return super().get_orthogonal_matrix_QR(state, *args, **kw)
             SOAP = SOAPB
+        if a.soap_kal:                      # TEST (2026-10-17): SOAP with ONLY its first moment replaced by the Kalman momentum of KronQ's
+            _S0 = SOAP                      # --kq_kalman (one gain per parameter tensor, every tensor): C <- C + K (g - C) in SOAP's basis,
+            class SOAPKal(_S0):             # m_hat = C / (1 - prod(1 - K)); adapt: K <- clip(K exp(eta <e_t, e_t-1> / <e_t, e_t>), kmin, 1)
+                @torch.no_grad()            # (smoothed 0.9), K0 = --kal_k0; fixed: K = --kal_k (K = 1 - beta1 reproduces SOAP). The
+                def step(self, closure=None):   # adaptation skips the step after each basis refresh (e_t-1 is in the old basis). Sync-free.
+                    for group in self.param_groups:
+                        for p in group["params"]:
+                            if p.grad is None: continue
+                            grad = p.grad; state = self.state[p]
+                            if "step" not in state: state["step"] = 0
+                            if "exp_avg" not in state:
+                                state["exp_avg"] = torch.zeros_like(grad); state["exp_avg_sq"] = torch.zeros_like(grad)
+                                k0 = a.kal_k0 if a.soap_kal == 'adapt' else a.kal_k
+                                state["K"] = torch.full((), k0, device=grad.device); state["kprod"] = torch.ones((), device=grad.device)
+                                state["ac"] = torch.zeros((), device=grad.device); state["bc"] = torch.full((), 1e-30, device=grad.device); state["eprev"] = None
+                            if 'Q' not in state:
+                                self.init_preconditioner(grad, state, precondition_frequency=group['precondition_frequency'], precondition_1d=group['precondition_1d'],
+                                                         shampoo_beta=(group['shampoo_beta'] if group['shampoo_beta'] >= 0 else group["betas"][1]),
+                                                         max_precond_dim=group['max_precond_dim'], merge_dims=group["merge_dims"])
+                                self.update_preconditioner(grad, state, max_precond_dim=group['max_precond_dim'], merge_dims=group["merge_dims"], precondition_1d=group["precondition_1d"])
+                                continue
+                            grad_projected = self.project(grad, state, merge_dims=group["merge_dims"], max_precond_dim=group['max_precond_dim'])
+                            exp_avg, exp_avg_sq = state["exp_avg"], state["exp_avg_sq"]; beta1, beta2 = group["betas"]
+                            state["step"] += 1
+                            e = grad_projected - exp_avg; K = state["K"]                       # ---- the only change: Kalman first moment
+                            if a.soap_kal == 'adapt':
+                                fresh = (state["step"] - 1) % state['precondition_frequency'] != 0 or state["step"] == 1
+                                if state["eprev"] is not None and fresh:
+                                    state["ac"].mul_(0.9).add_(0.1 * (e * state["eprev"]).sum()); state["bc"].mul_(0.9).add_(0.1 * (e * e).sum())
+                                    K = (K * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(a.kal_kmin, 1.0); state["K"] = K
+                                state["eprev"] = e.clone()
+                            exp_avg.add_(K * e); state["kprod"].mul_(1 - K)
+                            exp_avg_sq.mul_(beta2).add_(grad_projected.square(), alpha=(1.0 - beta2))
+                            denom = exp_avg_sq.sqrt().add_(group["eps"])
+                            step_size = group["lr"]
+                            if group["correct_bias"]:
+                                bias_correction2 = 1.0 - beta2 ** (state["step"])
+                                step_size = step_size * (bias_correction2 ** .5) / (1.0 - state["kprod"])       # ---- (was 1 - beta1^t)
+                            norm_grad = self.project_back(exp_avg / denom, state, merge_dims=group["merge_dims"], max_precond_dim=group['max_precond_dim'])
+                            if group["normalize_grads"]: norm_grad = norm_grad / (1e-30 + torch.mean(norm_grad ** 2) ** 0.5)
+                            p.add_(norm_grad * (-step_size))
+                            if group["weight_decay"] > 0.0: p.add_(p, alpha=(-group["lr"] * group["weight_decay"]))
+                            self.update_preconditioner(grad, state, max_precond_dim=group['max_precond_dim'], merge_dims=group["merge_dims"], precondition_1d=group["precondition_1d"])
+                    return None
+            SOAP = SOAPKal
         # the position-embedding conv sees only the fixed coordinate grid, so its input-side factor is near singular and SOAP's
         # update on it grew ~10x per step (2026-10-16, any lr); that one tensor gets SOAP's unpreconditioned path (Adam)
         pe = [net.pos_embed.weight]; dec = [q for q in dec if q is not net.pos_embed.weight]
