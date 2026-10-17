@@ -137,6 +137,90 @@ class KronQReg(KronQAdam):
         self._k = 0; super().step(lr)
 
 
+class KronQKal2(KronQAdam):
+    """Second-order Kalman momentum (TEST, 2026-10-16, Swin chat; --kq_kalman order2). Adam's step m / sqrt(v) in KronQ's basis, with m
+    the Kalman estimate C of each mode's gradient, filtered per curvature group (deciles of lam = s_i a_j among the layer's live modes,
+    thresholds recomputed at every basis refresh; no per-mode state beyond KronQAdam's C and v):
+      predict   g_pred = C + c_g h,  h = -lr_{t-1} lam D_{t-1}   (Taylor: g(w + dw) = g(w) + H dw + O(|dw|^2), H ~ c_g lam in the basis;
+                D_{t-1} is rebuilt from C and v before they are updated; skipped on refresh steps)
+                c_g >= 0 by EMA least squares of (g - C) on h, used as c_g max(R2_g, 0) (no prediction where it explains nothing)
+      noise     R_g = mean over the group of (g_A - g_B)^2, the split-half difference of the gradient over even / odd ranks
+                (data parallel, even world size); the batch noise of g itself
+      gain      innovation e = g - g_pred; Var(e) = P_prior + R (Mehra) -> P_prior = max(V_g - R_g, 1e-3 R_g), K_g = P_prior / (P_prior + R_g)
+                clamped to [--kal_kmin, 1]; Q_g = max(P_prior - P_post_prev, 0) is the drift the prediction did not capture
+      trust     (--kal_trust eps > 0) stage error rho_g = sqrt(Q_g) / rms(c_g h): unpredicted change per step over the predicted one
+                (Theorem 16's relative remainder along the step); rho ~ alpha, so the group's step multiplier s_g is moved toward
+                eps / rho_g (factor clipped to [0.95, 1.05] per step, s_g in [1/4, 4]); only where rms(c_g h) > 1e-3 rms(g)
+    Early training (steps <= --kal_start): the statistics are collected and the gain K_g is used, but no prediction and no trust
+    (the early trajectory is unstable; c_g and rho_g are not trusted there). F (the predicted change) is tracked throughout.
+    All statistics are EMAs (--kal_beta) of group means, kept on the GPU (no host syncs in the step)."""
+    G = 10
+    def __init__(self, *args, beta=0.9, trust=0.0, start=500, **kw):
+        super().__init__(*args, **kw); nL = len(self.layers); self.beta, self.trust, self.start = beta, trust, start
+        self._kprod = [0.0] * nL                                       # no bias correction: C starts at the first gradient
+        self._st = [None] * nL; self.gdiff = None
+        def S(x, grp):                                               # group sums (bins 0..G-1; dead modes in bin G)
+            return torch.zeros(self.G + 1, device=x.device).index_add_(0, grp.reshape(-1), x.reshape(-1).float())[:self.G]
+        def ema(old, new): return old.mul_(self.beta).add_(new, alpha=1 - self.beta)
+        def at(x, grp, fill): return torch.cat([x, x.new_full((1,), fill)])[grp]      # per-group value at each mode (dead modes: fill)
+        def upd(g, C, u, r_, c_, has_prev, Se, Ae, lr_t, lam_scale, b1, beta_u, u_clamp, reltol):
+            l = self._kl % nL; self._kl += 1; L = self.layers[l]; gf = g.float(); t = max(self.t, 1)
+            lam = Se[:, None] * Ae[None, :] * lam_scale; live = lam > reltol * lam.max(); st = self._st[l]; dev = g.device
+            first = st is None
+            if first:
+                z = lambda: torch.zeros(self.G, device=dev)
+                st = self._st[l] = dict(num=z(), den=z(), r_res=z(), r_dg=z(), R=z(), V=z(), Ppost=z(), Q=z(), F=z(), c=z(), r2=z(),
+                                        K=torch.ones(self.G, device=dev), s=torch.ones(self.G, device=dev), lr_prev=torch.zeros((), device=dev),
+                                        thr=None, nobs=0)
+            if st['thr'] is None or not has_prev:                    # curvature deciles of this basis
+                lv = lam[live].float(); sub = lv[torch.randperm(lv.numel(), device=dev)[:200000]]
+                st['thr'] = torch.quantile(sub, torch.linspace(0, 1, self.G + 1, device=dev)[1:-1])
+            grp = torch.bucketize(lam.float(), st['thr']); grp = torch.where(live, grp, torch.full_like(grp, self.G))
+            cnt = S(torch.ones_like(gf), grp).clamp_min(1)
+            Cf = C.float(); sg = at(st['s'], grp, 1.0); on = self.t > self.start   # early training: no prediction, no trust
+            if first:
+                Cn = gf
+            elif not has_prev:                                         # refresh step: C was transported; plain filter step, no statistics
+                Cn = Cf + at(st['K'], grp, 1.0) * (gf - Cf)
+            else:
+                tp = max(t - 1, 1)
+                Dp = torch.where(live, Cf / ((u.float() / (1 - self.b2 ** tp)).sqrt() + self.eps), torch.zeros_like(Cf)) * sg
+                h = -st['lr_prev'] * lam * Dp; dg = gf - Cf
+                ema(st['num'], S(dg * h, grp)); ema(st['den'], S(h * h, grp)); st['c'] = (st['num'] / st['den'].clamp_min(1e-30)).clamp_min(0)
+                res = dg - at(st['c'], grp, 0.0) * h
+                ema(st['r_res'], S(res * res, grp)); ema(st['r_dg'], S(dg * dg, grp)); st['r2'] = 1 - st['r_res'] / st['r_dg'].clamp_min(1e-30)
+                ce = st['c'] * st['r2'].clamp(0, 1) * float(on); ph = at(ce, grp, 0.0) * h; gp = Cf + ph; e = gf - gp
+                ema(st['V'], S(e * e, grp) / cnt); ema(st['F'], S((at(st['c'] * st['r2'].clamp(0, 1), grp, 0.0) * h) ** 2, grp) / cnt)
+                if self.gdiff is not None:
+                    d = L.to_basis(self.gdiff[l]); ema(st['R'], S(d * d, grp) / cnt)
+                st['nobs'] += 1
+                if self.gdiff is not None and st['nobs'] >= 5:
+                    R = st['R'] / (1 - self.beta ** st['nobs']); V = st['V'] / (1 - self.beta ** st['nobs'])
+                    Pp = torch.maximum(V - R, 1e-3 * R); K = (Pp / (Pp + R).clamp_min(1e-30)).clamp(KAL['kmin'], 1.0)
+                    st['Q'] = (Pp - st['Ppost']).clamp_min(0); st['Ppost'] = (1 - K) * Pp; st['K'] = K
+                    if self.trust > 0 and on:
+                        Fb = st['F'] / (1 - self.beta ** st['nobs']); rho = st['Q'].sqrt() / Fb.sqrt().clamp_min(1e-30)
+                        ok = Fb.sqrt() > 1e-3 * (S(gf * gf, grp) / cnt).sqrt()
+                        fac = (self.trust / rho.clamp_min(1e-30)).clamp(0.95, 1.05)
+                        st['s'] = torch.where(ok, st['s'] * fac, st['s']).clamp(0.25, 4.0); sg = at(st['s'], grp, 1.0)
+                Cn = gp + at(st['K'], grp, 1.0) * e
+            C.copy_(Cn.to(C.dtype))
+            v = u.float().mul_(self.b2).add_(gf * gf, alpha=1 - self.b2); u.copy_(v.to(u.dtype))
+            D = Cn / ((v / (1 - self.b2 ** t)).sqrt() + self.eps) * sg
+            st['lr_prev'] = lr_t.clone()
+            return torch.where(live, D, torch.zeros_like(D))
+        self._upd = upd
+
+    def log_groups(self):
+        """per curvature decile (1 flattest .. 10 stiffest): median over layers of c, R2, K, R, Q, rho, s."""
+        keys = ['c', 'r2', 'K', 'R', 'Q', 's']; out = {}
+        sts = [st for st in self._st if st is not None]
+        if not sts: return out
+        for k in keys: out[k] = [float(x) for x in torch.stack([st[k] for st in sts]).median(0).values]
+        out['rho'] = [float(x) for x in torch.stack([st['Q'].sqrt() / (st['F'] / (1 - self.beta ** max(st['nobs'], 1))).sqrt().clamp_min(1e-30)
+                                                       for st in sts]).median(0).values]
+        return out
+
 class KronQAdamU(KronQLM):
     """KronQLM with the learned multipliers on top of Adam's step (diagnosis only, the 2x2 cell 'm/sqrt(v), multipliers on'):
     D = exp(u) m_hat / (sqrt(v_hat) + eps) on live modes; u by KronQ's own hypergradient with this D as the previous push. v is kept
@@ -360,7 +444,7 @@ p.add_argument('--pm_b1', type=float, default=0.99); p.add_argument('--pm_b2', t
 p.add_argument('--kq_null', type=int, default=0, help='TEST: remove the per-head QK-norm null directions (the head rows of [W|b] of q and k) from each step')
 p.add_argument('--kq_hz', type=float, default=50.0, help='kq_step long: time constant of the step EMA')
 p.add_argument('--kq_log_mult', type=int, default=0); p.add_argument('--kq_log_modes', type=int, default=4096)
-p.add_argument('--kq_kalman', default='', choices=['', 'adapt', 'fixed']); p.add_argument('--kal_k', type=float, default=1 / 6)
+p.add_argument('--kq_kalman', default='', choices=['', 'adapt', 'fixed', 'order2']); p.add_argument('--kal_trust', type=float, default=0.0); p.add_argument('--kal_beta', type=float, default=0.9); p.add_argument('--kal_start', type=int, default=500); p.add_argument('--kal_k', type=float, default=1 / 6)
 p.add_argument('--kal_k0', type=float, default=1.0); p.add_argument('--kal_eta', type=float, default=0.05); p.add_argument('--kal_kmin', type=float, default=0.02)
 p.add_argument('--kq_step', default='sign', choices=['sign', 'adam', 'adamu', 'long', 'pm', 'reg']); p.add_argument('--adam_b2', type=float, default=0.95); p.add_argument('--kq_ceil_late', type=float, default=0.0); p.add_argument('--lr_pow', type=float, default=1.0); p.add_argument('--kq_ushrink', type=float, default=0.0); p.add_argument('--kq_ureset', type=int, default=0)
 p.add_argument('--ckpt_dir', default=''); p.add_argument('--ckpt_at', default='0.1,0.2,0.3'); p.add_argument('--rewind', default='')
@@ -444,9 +528,10 @@ print(f'h5 stream: {len(starts)} chunks of {CH} pairs ({NTR} pairs), buffer {a.b
 NOUT = HW[0] * HW[1]
 if a.opt == 'kronq':
     gp = torch.Generator(device=DEV); gp.manual_seed(a.seed)
-    opt = {'adam': KronQAdam, 'adamu': KronQAdamU, 'long': KronQLong, 'pm': KronQPM, 'reg': KronQReg}.get(a.kq_step, KronQLM)(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
+    if a.kq_kalman == 'order2': assert a.kq_step in ('adam', 'reg') and a.reg_r == 0 and WORLD >= 2 and WORLD % 2 == 0, 'order2: Adam step, no exploration, even number of ranks (split-half noise)'
+    opt = (KronQKal2 if a.kq_kalman == 'order2' else {'adam': KronQAdam, 'adamu': KronQAdamU, 'long': KronQLong, 'pm': KronQPM, 'reg': KronQReg}.get(a.kq_step, KronQLM))(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
                    weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
-                  probe=a.kq_probe, **(dict(b2=a.adam_b2) if a.kq_step in ('adam', 'adamu') else dict(b2=a.adam_b2, r=a.reg_r, p=a.reg_p) if a.kq_step == 'reg' else dict(hz=a.kq_hz) if a.kq_step == 'long' else dict(bulk=a.pm_bulk, stiff=a.pm_stiff, b1s=a.pm_b1, b2s=a.pm_b2) if a.kq_step == 'pm' else {}), stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
+                  probe=a.kq_probe, **(dict(b2=a.adam_b2, beta=a.kal_beta, trust=a.kal_trust, start=a.kal_start) if a.kq_kalman == 'order2' else dict(b2=a.adam_b2) if a.kq_step in ('adam', 'adamu') else dict(b2=a.adam_b2, r=a.reg_r, p=a.reg_p) if a.kq_step == 'reg' else dict(hz=a.kq_hz) if a.kq_step == 'long' else dict(bulk=a.pm_bulk, stiff=a.pm_stiff, b1s=a.pm_b1, b2s=a.pm_b2) if a.kq_step == 'pm' else {}), stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
     MLOG = MultLog(opt, a.kq_log_mult, a.kq_log_modes) if a.kq_log_mult else None
     print(f'kronq on {len(opt.kron_names)} layers; AdamW on {sum(q.numel() for g in opt.adam.param_groups for q in g["params"]) if opt.adam else 0} params', flush=True)
 else:                                   # baselines: torch-style decoupled decay --wd (p *= 1 - lr wd) on matrices, none on gains / biases
@@ -623,10 +708,19 @@ for step in range(START, a.steps + 1):
             opt.h['weight_decay'] = 0.0 if not on else (a.wd_abs if a.decay == 'cut' else a.wd_abs / max(fac, 1e-12))   # step() multiplies by fac
         opt.backward(loss, out)
         if WORLD > 1:                                         # sum over ranks = the global-batch gradient
-            gl = [q.grad for q in net.parameters() if q.grad is not None]; flat = torch.cat([g.reshape(-1) for g in gl]); dist.all_reduce(flat)
+            gl = [q.grad for q in net.parameters() if q.grad is not None]; flat = torch.cat([g.reshape(-1) for g in gl])
+            if a.kq_kalman == 'order2':                       # split-half difference (even minus odd ranks): the batch noise of the gradient
+                dif = flat * (1.0 if RANK % 2 == 0 else -1.0); dist.all_reduce(dif)
+            dist.all_reduce(flat)
             o_ = 0
             for g in gl: g.copy_(flat[o_:o_ + g.numel()].view_as(g)); o_ += g.numel()
             dist.all_reduce(loss.detach()); loss = loss.detach()
+            if a.kq_kalman == 'order2':                       # per KronQ layer, in [W | b] form (the optimizer rotates it into its basis)
+                pos, o_ = {}, 0
+                for q in gl: pos[id(q)] = o_; o_ += q.numel()
+                def _d(q): return dif[pos[id(q)]:pos[id(q)] + q.numel()].view_as(q)
+                opt.gdiff = [torch.cat([_d(L.mod.weight.grad).float().reshape(L.mod.weight.shape[0], -1)] + ([_d(L.mod.bias.grad).float()[:, None]] if L.has_bias else []), 1)
+                             for L in opt.layers]
         (MLOG.step(lr) if MLOG else opt.step(lr)); opt.zero_grad()
         if MLOG and step % 50 == 0: MLOG.flush()
         if a.dec_plain > 0 or a.dec_sel > 0: decay_step(step, fac)
@@ -662,7 +756,8 @@ for step in range(START, a.steps + 1):
             cs_ = torch.tensor([float(sum(q.double().abs().sum() for q in net.parameters()))], device=DEV, dtype=torch.float64)
             hi_, lo_ = cs_.clone(), cs_.clone(); dist.all_reduce(hi_, dist.ReduceOp.MAX); dist.all_reduce(lo_, dist.ReduceOp.MIN)
             emit('replica_spread', float((hi_ - lo_) / cs_), step)
-        if KAL['mode'] and a.opt == 'kronq' and hasattr(opt, '_kg'): emit('kalman_gain', [round(x, 4) for x in opt._kg], step)
+        if KAL['mode'] in ('adapt', 'fixed') and a.opt == 'kronq' and hasattr(opt, '_kg'): emit('kalman_gain', [round(x, 4) for x in opt._kg], step)
+        if KAL['mode'] == 'order2': emit('kal2_groups', opt.log_groups(), step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
         print(f'step {step} val {v:.5g} train_batch {float(loss.detach()):.5g} wall {time.time() - T0:.0f}s', flush=True)
