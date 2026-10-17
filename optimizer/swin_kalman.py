@@ -83,18 +83,27 @@ class KronQAdam(KronQLM):
         super().__init__(*args, **kw); self.b2, self.eps = b2, eps
         nL = len(self.layers); self._kl = 0
         self._kg = [KAL['k0'] if KAL['mode'] == 'adapt' else KAL['k']] * nL; self._kprod = [1.0] * nL
-        self._eprev = [None] * nL; self._ac = [0.0] * nL; self._bc = [1e-30] * nL
+        self._eprev = [None] * nL; self._ac = [0.0] * nL; self._bc = [1e-30] * nL; self._gprev = [None] * nL
         def upd(g, C, u, r_, c_, has_prev, Se, Ae, lr_t, lam_scale, b1, beta_u, u_clamp, reltol):
             lam = Se[:, None] * Ae[None, :] * lam_scale; live = lam > reltol * lam.max(); gf = g.float()
             if KAL['mode']:                                   # Kalman-filtered momentum, one gain per layer
-                l = self._kl % nL; self._kl += 1; e = gf - C.float(); K = self._kg[l]
-                if KAL['mode'] == 'adapt':
-                    if has_prev and self._eprev[l] is not None:
-                        self._ac[l] = 0.9 * self._ac[l] + 0.1 * float((e * self._eprev[l].float()).sum())
-                        self._bc[l] = 0.9 * self._bc[l] + 0.1 * float((e * e).sum())
-                        K = min(1.0, max(KAL['kmin'], K * math.exp(KAL['eta'] * self._ac[l] / self._bc[l]))); self._kg[l] = K
-                    self._eprev[l] = e.to(torch.bfloat16)
-                C.copy_((C.float() + K * e).to(C.dtype)); self._kprod[l] *= (1 - K)
+                l = self._kl % nL; self._kl += 1; gobs = gf; skip = False
+                if KAL.get('pair') and self.t > KAL['pstart']:  # slow part (after --kal_start; early training has no flip): non-overlapping pair averages cancel a component that flips sign
+                    gp = self._gprev[l]                       # each step; the filter updates every second step (independent noise per pair)
+                    if gp is None or not has_prev:
+                        self._gprev[l] = gf.to(torch.bfloat16)
+                        skip = self._kprod[l] < 1.0           # running: wait for the partner; first ever step: start from g
+                    else:
+                        gobs = 0.5 * (gf + gp.float()); self._gprev[l] = None
+                if not skip:
+                    e = gobs - C.float(); K = self._kg[l]
+                    if KAL['mode'] == 'adapt':
+                        if has_prev and self._eprev[l] is not None:
+                            self._ac[l] = 0.9 * self._ac[l] + 0.1 * float((e * self._eprev[l].float()).sum())
+                            self._bc[l] = 0.9 * self._bc[l] + 0.1 * float((e * e).sum())
+                            K = min(1.0, max(KAL['kmin'], K * math.exp(KAL['eta'] * self._ac[l] / self._bc[l]))); self._kg[l] = K
+                        self._eprev[l] = e.to(torch.bfloat16)
+                    C.copy_((C.float() + K * e).to(C.dtype)); self._kprod[l] *= (1 - K)
                 m = C.float() / (1 - self._kprod[l] + 1e-12)
             else:
                 C.mul_(b1).add_(g.to(C.dtype), alpha=1 - b1); m = C.float() / (1 - b1 ** max(self.t, 1))
@@ -445,6 +454,7 @@ p.add_argument('--kq_null', type=int, default=0, help='TEST: remove the per-head
 p.add_argument('--kq_hz', type=float, default=50.0, help='kq_step long: time constant of the step EMA')
 p.add_argument('--kq_log_mult', type=int, default=0); p.add_argument('--kq_log_modes', type=int, default=4096)
 p.add_argument('--kq_kalman', default='', choices=['', 'adapt', 'fixed', 'order2']); p.add_argument('--kal_trust', type=float, default=0.0); p.add_argument('--kal_beta', type=float, default=0.9); p.add_argument('--kal_start', type=int, default=500)
+p.add_argument('--kal_pair', type=int, default=0, help='TEST: the filter observes non-overlapping pair averages (g_t + g_t-1) / 2 and updates every second step (slow part: the edge-of-stability component that flips sign each step cancels, and the pairs carry independent noise); v still from every g_t; one bf16 tensor per weight; pairs restart at basis refreshes')
 p.add_argument('--kal_transport', type=int, default=0, help='TEST: after each step past --kal_start, add (1 - prod(1 - K)) x the exact change of the gradient on the same batch (g(W_new) - g(W_old)) to the Kalman momentum: one extra forward / backward per step')
 p.add_argument('--kq_swap', type=int, default=0, help='TEST: KronQ basis from SOAP statistics (EMA factors of G G^T and G^T G of the batch gradient), no capture; all modes live'); p.add_argument('--kal_k', type=float, default=1 / 6)
 p.add_argument('--kal_k0', type=float, default=1.0); p.add_argument('--kal_eta', type=float, default=0.05); p.add_argument('--kal_kmin', type=float, default=0.02)
@@ -463,7 +473,7 @@ p.add_argument('--kq_order', type=float, default=0.0, help='KronQ TEST: per-mode
 p.add_argument('--log_upd', type=int, default=0, help='every this many steps, log each parameter tensor\'s relative update |dW| / |W|')
 p.add_argument('--tf32', type=int, default=1); p.add_argument('--seed', type=int, default=1); p.add_argument('--out', required=True)
 a = p.parse_args()
-KAL = dict(mode=a.kq_kalman, k=a.kal_k, k0=a.kal_k0, eta=a.kal_eta, kmin=a.kal_kmin)
+KAL = dict(mode=a.kq_kalman, k=a.kal_k, k0=a.kal_k0, eta=a.kal_eta, kmin=a.kal_kmin, pair=a.kal_pair, pstart=a.kal_start)
 try: GIT = subprocess.run(['git', '-C', os.path.dirname(os.path.abspath(__file__)), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
 except Exception: GIT = 'unknown'
 torch.backends.cuda.matmul.allow_tf32 = bool(a.tf32); torch.backends.cudnn.allow_tf32 = bool(a.tf32)
