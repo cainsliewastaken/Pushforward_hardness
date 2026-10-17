@@ -471,6 +471,7 @@ p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment b
 p.add_argument('--kal_ramp', type=int, default=0, help='TEST (--soap_kal fixed): the gain follows a fixed log-linear schedule from 1 - --kal_b_start to 1 - --kal_b_end over this many steps (a beta1 warm-up, as AdEMAMix warms its slow beta), then stays'); p.add_argument('--kal_b_start', type=float, default=0.9); p.add_argument('--kal_b_end', type=float, default=0.995)
 p.add_argument('--soap_kal', default='', choices=['', 'adapt', 'fixed'], help='TEST: SOAP with only its first moment replaced by the Kalman momentum (gain flags --kal_*)'); p.add_argument('--soap_kal_permode', type=int, default=0, help='TEST: 1 = per-mode gain K_k = K_tensor exp(delta_k), delta <- clamp(delta + eta (rho - mean rho), -4, 4), rho = e_t e_t-1 / (e_t^2 + e_t-1^2); 2 = model-based per-mode gain (split-half noise, covariance-matched drift, optimal gain, shrunk toward the tensor gain by its own reliability; KALMAN_PLAN.md section 4); 2-D tensors'); p.add_argument('--kal_pm_eta', type=float, default=0.01); p.add_argument('--pm_h', type=float, default=100.0, help='--soap_kal_permode 3: horizon of the factored statistics (pooled over a matrix side: 100 x min(o, n) samples per row / column)'); p.add_argument('--pm_force_s0', type=int, default=0, help='--soap_kal_permode 2 check: shrinkage forced to 0 (every mode at the tensor gain; must reproduce --soap_kal adapt)'); p.add_argument('--soap_block', type=int, default=0, help='SOAP TEST: block-diagonal statistics of this size (0 = full)')
 p.add_argument('--kal_stiff', type=float, default=None, help='TEST (--soap_kal adapt): per-mode gain on 2-D tensors scaled by stiffness, K_i = K_T (v_i / v_ref) ** p, v = SOAP second moment, v_ref = geometric mean over live modes, clamped to [--kal_stiff_kmin, 1]; p = this flag. Off when unset; 0 runs the code path and reproduces the per-tensor gain (feature-off check)')
+p.add_argument('--soap_v', default='adam', choices=['adam', 'adafactor', 'kron'], help='TEST (--opt soap, 2-D tensors preconditioned on both sides): the second moment in the denominator. adam = SOAP default (per-coordinate EMA of g~^2); adafactor = rank-1 (row / column EMAs of g~^2, v_ab = r_a c_b / sum r; SOAP paper sec. 7.2.1); kron = from SOAP own factor statistics, v_ab = diag(Q_L^T L Q_L)_a diag(Q_R^T R Q_R)_b / tr L (Shampoo / K-FAC eigenvalues), current g~ included')
 p.add_argument('--kal_stiff_kmin', type=float, default=0.001, help='TEST: lower clamp of the stiffness-scaled per-mode gain')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
 p.add_argument('--stats_rows', type=int, default=0, help='KronQ: rows per factor update (0 = all tokens of the batch)')
@@ -697,6 +698,22 @@ else:                                   # baselines: torch-style decoupled decay
                             exp_avg.add_(Km * e); state["kprod"].mul_(1 - K)                   # bias correction from the tensor gain
                             exp_avg_sq.mul_(beta2).add_(grad_projected.square(), alpha=(1.0 - beta2))
                             denom = exp_avg_sq.sqrt().add_(group["eps"])
+                            if a.soap_v != 'adam' and grad_projected.dim() == 2 and len(state['Q']) == 2 and all(len(q_) for q_ in state['Q']):
+                                g2 = grad_projected.float().square()
+                                if a.soap_v == 'adafactor':             # rank-1 second moment in the rotated basis (sorted like v at refresh)
+                                    if "vr" not in state: state["vr"] = torch.zeros(g2.shape[0], device=g2.device); state["vc"] = torch.zeros(g2.shape[1], device=g2.device)
+                                    state["vr"].mul_(beta2).add_(g2.sum(1), alpha=1 - beta2); state["vc"].mul_(beta2).add_(g2.sum(0), alpha=1 - beta2)
+                                    vh = state["vr"][:, None] * state["vc"][None, :] / state["vr"].sum().clamp_min(1e-30)
+                                else:                                   # Kronecker eigenvalues of SOAP's factors (weight-space EMAs, rotation-exact)
+                                    bs = state['shampoo_beta']; QL, QR = state['Q'][0].float(), state['Q'][1].float(); L_, R_ = state['GG'][0].float(), state['GG'][1].float()
+                                    lL = bs * ((L_ @ QL) * QL).sum(0).clamp_min(0) + (1 - bs) * g2.sum(1)
+                                    lR = bs * ((R_ @ QR) * QR).sum(0).clamp_min(0) + (1 - bs) * g2.sum(0)
+                                    vh = lL[:, None] * lR[None, :] / lL.sum().clamp_min(1e-30)
+                                lv_, lh_ = torch.log(exp_avg_sq.float().clamp_min(1e-30)).flatten(), torch.log(vh.clamp_min(1e-30)).flatten()
+                                rt_ = (exp_avg_sq.float() / vh.clamp_min(1e-30)).flatten()      # step multiplier vs Adam = sqrt of this
+                                state["v_cmp"] = (float((vh.mean() / exp_avg_sq.float().mean().clamp_min(1e-30))), float(torch.corrcoef(torch.stack([lv_, lh_]))[0, 1]),
+                                                  float(torch.quantile(rt_[:2**24], 0.99)), float(rt_.max()))
+                                denom = vh.to(exp_avg_sq.dtype).sqrt().add_(group["eps"])
                             step_size = group["lr"]
                             if group["correct_bias"]:
                                 bias_correction2 = 1.0 - beta2 ** (state["step"])
@@ -714,6 +731,11 @@ else:                                   # baselines: torch-style decoupled decay
                             if len(m) == 0: continue
                             m, o = m.float(), o.float(); state["Km"] = state["Km"].index_select(ind, torch.argsort(torch.diag(o.T @ m @ o), descending=True))
                         state["vecs"] = None
+                    if state.get("vr") is not None:       # --soap_v adafactor: row / column statistics follow SOAP's sort of v
+                        for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
+                            if len(m) == 0: continue
+                            m, o = m.float(), o.float(); si = torch.argsort(torch.diag(o.T @ m @ o), descending=True)
+                            k_ = "vr" if ind == 0 else "vc"; state[k_] = state[k_].index_select(0, si)
                     if state.get("Kv") is not None:       # permode 4: per-mode gain and sums are per coordinate like v; same sort as v
                         for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
                             if len(m) == 0: continue
@@ -1029,6 +1051,7 @@ for step in range(START, a.steps + 1):
                                               at_min=round(float((st['Km_st'] <= a.kal_stiff_kmin * 1.0001).float().mean()), 4), at_1=round(float((st['Km_st'] >= 0.9999).float().mean()), 4),
                                               lv=[round(float(x), 2) for x in torch.quantile(torch.log10(st['exp_avg_sq'].clamp_min(1e-30)).flatten().float()[:2**24], torch.tensor([0.1, 0.5, 0.9], device=st['K'].device))])
                                          for st in _st if st.get('Km_st') is not None],
+                                  v_cmp=[[round(x, 4) for x in st['v_cmp']] for st in _st if st.get('v_cmp') is not None],
                                   pm4=[dict(q=[round(float(x), 3) for x in torch.quantile(torch.log10(st['Kv'].flatten().float()[:2**24]), torch.tensor([0.1, 0.5, 0.9], device=st['Kv'].device))],
                                             at_floor=round(float((st['Kv'] <= a.kal_kmin * 1.0001).float().mean()), 4), K_T=round(float(st['K']), 4),
                                             corr_lv=round(float(torch.corrcoef(torch.stack([torch.log(st['Kv'][st['exp_avg_sq'] > 0]), torch.log(st['exp_avg_sq'][st['exp_avg_sq'] > 0])]))[0, 1]), 4))
