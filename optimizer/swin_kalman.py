@@ -444,7 +444,9 @@ p.add_argument('--pm_b1', type=float, default=0.99); p.add_argument('--pm_b2', t
 p.add_argument('--kq_null', type=int, default=0, help='TEST: remove the per-head QK-norm null directions (the head rows of [W|b] of q and k) from each step')
 p.add_argument('--kq_hz', type=float, default=50.0, help='kq_step long: time constant of the step EMA')
 p.add_argument('--kq_log_mult', type=int, default=0); p.add_argument('--kq_log_modes', type=int, default=4096)
-p.add_argument('--kq_kalman', default='', choices=['', 'adapt', 'fixed', 'order2']); p.add_argument('--kal_trust', type=float, default=0.0); p.add_argument('--kal_beta', type=float, default=0.9); p.add_argument('--kal_start', type=int, default=500); p.add_argument('--kal_k', type=float, default=1 / 6)
+p.add_argument('--kq_kalman', default='', choices=['', 'adapt', 'fixed', 'order2']); p.add_argument('--kal_trust', type=float, default=0.0); p.add_argument('--kal_beta', type=float, default=0.9); p.add_argument('--kal_start', type=int, default=500)
+p.add_argument('--kal_transport', type=int, default=0, help='TEST: after each step past --kal_start, add (1 - prod(1 - K)) x the exact change of the gradient on the same batch (g(W_new) - g(W_old)) to the Kalman momentum: one extra forward / backward per step')
+p.add_argument('--kq_swap', type=int, default=0, help='TEST: KronQ basis from SOAP statistics (EMA factors of G G^T and G^T G of the batch gradient), no capture; all modes live'); p.add_argument('--kal_k', type=float, default=1 / 6)
 p.add_argument('--kal_k0', type=float, default=1.0); p.add_argument('--kal_eta', type=float, default=0.05); p.add_argument('--kal_kmin', type=float, default=0.02)
 p.add_argument('--kq_step', default='sign', choices=['sign', 'adam', 'adamu', 'long', 'pm', 'reg']); p.add_argument('--adam_b2', type=float, default=0.95); p.add_argument('--kq_ceil_late', type=float, default=0.0); p.add_argument('--lr_pow', type=float, default=1.0); p.add_argument('--kq_ushrink', type=float, default=0.0); p.add_argument('--kq_ureset', type=int, default=0)
 p.add_argument('--ckpt_dir', default=''); p.add_argument('--ckpt_at', default='0.1,0.2,0.3'); p.add_argument('--rewind', default='')
@@ -528,11 +530,14 @@ print(f'h5 stream: {len(starts)} chunks of {CH} pairs ({NTR} pairs), buffer {a.b
 NOUT = HW[0] * HW[1]
 if a.opt == 'kronq':
     gp = torch.Generator(device=DEV); gp.manual_seed(a.seed)
+    if a.kal_transport: assert a.kq_kalman in ('adapt', 'fixed') and a.kq_step in ('adam', 'reg') and a.reg_r == 0, 'transport: Kalman adam step'
+    if a.kq_swap: assert a.kq_step in ('adam', 'reg') and a.reg_r == 0
     if a.kq_kalman == 'order2': assert a.kq_step in ('adam', 'reg') and a.reg_r == 0 and WORLD >= 2 and WORLD % 2 == 0, 'order2: Adam step, no exploration, even number of ranks (split-half noise)'
     opt = (KronQKal2 if a.kq_kalman == 'order2' else {'adam': KronQAdam, 'adamu': KronQAdamU, 'long': KronQLong, 'pm': KronQPM, 'reg': KronQReg}.get(a.kq_step, KronQLM))(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
                    weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
                   probe=a.kq_probe, **(dict(b2=a.adam_b2, beta=a.kal_beta, trust=a.kal_trust, start=a.kal_start) if a.kq_kalman == 'order2' else dict(b2=a.adam_b2) if a.kq_step in ('adam', 'adamu') else dict(b2=a.adam_b2, r=a.reg_r, p=a.reg_p) if a.kq_step == 'reg' else dict(hz=a.kq_hz) if a.kq_step == 'long' else dict(bulk=a.pm_bulk, stiff=a.pm_stiff, b1s=a.pm_b1, b2s=a.pm_b2) if a.kq_step == 'pm' else {}), stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
     MLOG = MultLog(opt, a.kq_log_mult, a.kq_log_modes) if a.kq_log_mult else None
+    if a.kq_swap: opt.h['reltol'] = -1.0                  # SOAP has no dead-mode mask: every mode of its basis moves
     print(f'kronq on {len(opt.kron_names)} layers; AdamW on {sum(q.numel() for g in opt.adam.param_groups for q in g["params"]) if opt.adam else 0} params', flush=True)
 else:                                   # baselines: torch-style decoupled decay --wd (p *= 1 - lr wd) on matrices, none on gains / biases
     dec = [q for q in net.parameters() if q.dim() >= 2]; nod = [q for q in net.parameters() if q.dim() < 2]
@@ -692,7 +697,10 @@ for step in range(START, a.steps + 1):
         with opt.capture(False): out2 = net(xb[hb_:])
         l2 = F.mse_loss(out2, yb[hb_:]) / 2; loss = (l1 + l2).detach()
     else:
-        out = net(xb); loss = F.mse_loss(out, yb)
+        if a.opt == 'kronq' and (a.kal_transport or a.kq_swap):    # explicit capture (the transport's second forward must not record)
+            with opt.capture(not a.kq_swap): out = net(xb)
+        else: out = net(xb)
+        loss = F.mse_loss(out, yb)
         if WORLD > 1: loss = loss / WORLD                     # local mean x (local / global batch): per-row gradients as on one GPU
     if a.kq_null and a.opt == 'kronq':
         QK = [m_ for n_, m_ in net.named_modules() if n_.endswith('attn.q') or n_.endswith('attn.k')]; HD = a.head_dim
@@ -721,7 +729,28 @@ for step in range(START, a.steps + 1):
                 def _d(q): return dif[pos[id(q)]:pos[id(q)] + q.numel()].view_as(q)
                 opt.gdiff = [torch.cat([_d(L.mod.weight.grad).float().reshape(L.mod.weight.shape[0], -1)] + ([_d(L.mod.bias.grad).float()[:, None]] if L.has_bias else []), 1)
                              for L in opt.layers]
+        if a.kq_swap:                                         # TEST: SOAP's statistics, factors G G^T and G^T G of the batch gradient
+            with torch.no_grad(), kronq_lm._fp32():
+                for L in opt.layers:
+                    Gm = L.grad(); L.nS = kronq_lm._batch_factor(L.S, Gm.T.contiguous()); L.nA = kronq_lm._batch_factor(L.A, Gm)
+        TR = a.kal_transport and step > a.kal_start                   # early training: no transport
+        if TR: GOLD = [L.grad().clone() for L in opt.layers]
         (MLOG.step(lr) if MLOG else opt.step(lr)); opt.zero_grad()
+        if TR:                                                # TEST: carry the momentum to the new weights with the exact same-batch change
+            with opt.capture(False): out2 = net(xb)
+            l2 = F.mse_loss(out2, yb) / WORLD; l2.backward()
+            if WORLD > 1:
+                gl2 = [q.grad for q in net.parameters() if q.grad is not None]; fl2 = torch.cat([g.reshape(-1) for g in gl2]); dist.all_reduce(fl2)
+                o_ = 0
+                for g in gl2: g.copy_(fl2[o_:o_ + g.numel()].view_as(g)); o_ += g.numel()
+            with torch.no_grad(), kronq_lm._fp32():
+                rat = []
+                for l, L in enumerate(opt.layers):
+                    T = (1 - opt._kprod[l]) * L.to_basis(L.grad() - GOLD[l])
+                    if step % a.eval_every == 0: rat.append(float(T.norm() / (L.C.float().norm() + 1e-30)))
+                    L.C.copy_((L.C.float() + T).to(L.C.dtype))
+                if rat: emit('transport_ratio', [float(np.quantile(rat, q_)) for q_ in (0.1, 0.5, 0.9)], step)
+            del GOLD; opt.zero_grad()
         if MLOG and step % 50 == 0: MLOG.flush()
         if a.dec_plain > 0 or a.dec_sel > 0: decay_step(step, fac)
         if a.kq_ramp > 0 and step < a.kq_ramp * a.steps: ceil_u(step / (a.kq_ramp * a.steps))
