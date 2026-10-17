@@ -56,6 +56,8 @@ p.add_argument('--kq_hg_bc', type=int, default=0, help='KronQ TEST: bias-correct
                'beta_u x sqrt(1 - 0.99^k) at the k-th hypergradient step, which equals dividing the EMAs by (1 - 0.99^k) as Adam does')
 p.add_argument('--kq_nullproj', type=int, default=0, help='KronQ TEST: remove from each q / k step its part along the per-head scale directions '
                '(head h rows of [W | b], exactly flat under QK-norm), every step')
+p.add_argument('--kq_rule', default='', choices=['', 'adam', 'ekfac', 'kfac', 'shampoo', 'trunc'], help='KronQ TEST: llm/kronq_lm_rules.KronQRule per-mode allocation')
+p.add_argument('--rule_rho', type=float, default=1.0); p.add_argument('--rule_b2', type=float, default=0.95)
 p.add_argument('--stop_at', type=int, default=0, help='stop after this step, keeping the --steps schedule (early-training diagnostics)')
 p.add_argument('--log_u', type=int, default=0, help='KronQ: every this many steps, log each layer\'s u quantiles (live modes) and weight norm')
 p.add_argument('--log_upd', type=int, default=0, help='every this many steps, log each parameter tensor\'s relative update |dW| / |W|')
@@ -121,7 +123,11 @@ if a.opt == 'kronq':
     gp = torch.Generator(device=DEV); gp.manual_seed(a.seed)
     if a.kq_graph: from kronq_lm_graph import KronQLMGraph as _KQ
     else: _KQ = KronQLM
-    opt = _KQ(net, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stats_every=a.stats_every, probe=a.probe, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
+    _rule_kw = {}
+    if a.kq_rule:
+        from kronq_lm_rules import KronQRule as _KQ
+        _rule_kw = dict(rule=a.kq_rule, rho=a.rule_rho, b2=a.rule_b2)
+    opt = _KQ(net, **_rule_kw, lr=a.lr, lr_adam=a.lr_adam, loss='mse', exclude=tuple(x for x in a.kq_exclude.split(',') if x), u_clamp=a.u_clamp, stats_every=a.stats_every, probe=a.probe, stream=not a.kq_exclude,   # with the embeddings excluded the streamed probe would stop at the first q layer and miss k, v
                    weight_decay=a.wd_abs, lam_scale=2.0 / NOUT,
                   stats_rows=a.stats_rows, seed=a.seed, draw_probe=lambda shape: torch.randint(0, 2, shape, device=DEV, generator=gp).float() * 2 - 1)
     print(f'kronq on {len(opt.kron_names)} layers; AdamW on {sum(q.numel() for g in opt.adam.param_groups for q in g["params"]) if opt.adam else 0} params', flush=True)
