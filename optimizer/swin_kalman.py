@@ -586,6 +586,10 @@ else:                                   # baselines: torch-style decoupled decay
                                 k0 = a.kal_k0 if a.soap_kal == 'adapt' else a.kal_k
                                 state["K"] = torch.full((), k0, device=grad.device); state["kprod"] = torch.ones((), device=grad.device)
                                 state["ac"] = torch.zeros((), device=grad.device); state["bc"] = torch.full((), 1e-30, device=grad.device); state["eprev"] = None
+                                if a.soap_kal_permode == 4 and grad.dim() == 2 and max(grad.shape) <= group['max_precond_dim']:
+                                    # permode 4: the per-tensor adaptive rule run on every mode separately (same 0.9 / 0.1 smoothing,
+                                    # --kal_eta, --kal_k0, --kal_kmin); no reference, no centring. Kv = gain, av / bv = smoothed e_t e_t-1 / e_t^2
+                                    state["Kv"] = torch.full_like(grad, k0); state["av"] = torch.zeros_like(grad); state["bv"] = torch.full_like(grad, 1e-30)
                                 if a.soap_kal_permode == 1 and grad.dim() == 2 and max(grad.shape) <= group['max_precond_dim']:
                                     state["delta"] = torch.zeros_like(grad)     # per-mode log-ratio to the tensor gain (2-D tensors only)
                                 if a.soap_kal_permode == 2 and grad.dim() == 2 and max(grad.shape) <= group['max_precond_dim']:
@@ -623,11 +627,15 @@ else:                                   # baselines: torch-style decoupled decay
                                     K = (K * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(a.kal_kmin, 1.0); state["K"] = K
                                 if a.kal_hold_decay and state["step"] >= (1 - a.decay_frac) * a.steps:   # TEST: through the WSD decay
                                     K = torch.full((), a.kal_kmin, device=grad.device); state["K"] = K   # the gain is held at the floor
+                                if state.get("Kv") is not None and state["eprev"] is not None and fresh:   # permode 4
+                                    state["av"].mul_(0.9).add_(0.1 * e * state["eprev"]); state["bv"].mul_(0.9).add_(0.1 * e * e)
+                                    state["Kv"] = (state["Kv"] * torch.exp(a.kal_eta * state["av"] / state["bv"])).clamp(a.kal_kmin, 1.0)
                                 if state.get("delta") is not None and state["eprev"] is not None and fresh:
                                     ep = state["eprev"]; rho = e * ep / (e * e + ep * ep + 1e-30)     # per-mode lag signal, layer mean removed
                                     state["delta"].add_(a.kal_pm_eta * (rho - rho.mean())).clamp_(-4.0, 4.0)
                                 state["eprev"] = e.clone()
                             Km = (K * torch.exp(state["delta"])).clamp(a.kal_kmin, 1.0) if state.get("delta") is not None else K
+                            if state.get("Kv") is not None: Km = state["Kv"]          # permode 4
                             if state.get("c0") is not None:            # ---- model-based per-mode gain, shrunk toward the tensor gain
                                 g1p = self.project(self.g1[id(p)], state, merge_dims=group["merge_dims"], max_precond_dim=group['max_precond_dim'])
                                 bH = state["bH"]; state["corr"].mul_(bH); state["n"].add_(1); den_ = (1 - state["corr"]).clamp_min(1e-12)
@@ -703,6 +711,11 @@ else:                                   # baselines: torch-style decoupled decay
                             if len(m) == 0: continue
                             m, o = m.float(), o.float(); state["Km"] = state["Km"].index_select(ind, torch.argsort(torch.diag(o.T @ m @ o), descending=True))
                         state["vecs"] = None
+                    if state.get("Kv") is not None:       # permode 4: per-mode gain and sums are per coordinate like v; same sort as v
+                        for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
+                            if len(m) == 0: continue
+                            m, o = m.float(), o.float(); si = torch.argsort(torch.diag(o.T @ m @ o), descending=True)
+                            for k_ in ("Kv", "av", "bv"): state[k_] = state[k_].index_select(ind, si)
                     if d is not None:
                         for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
                             if len(m) == 0: continue
@@ -987,7 +1000,10 @@ for step in range(START, a.steps + 1):
                                   stiff=[dict(q=[round(float(x), 3) for x in torch.quantile(torch.log10(st['Km_st'] / st['K']).flatten().float()[:2**24], torch.tensor([0.1, 0.5, 0.9], device=st['K'].device))],
                                               at_min=round(float((st['Km_st'] <= a.kal_stiff_kmin * 1.0001).float().mean()), 4), at_1=round(float((st['Km_st'] >= 0.9999).float().mean()), 4),
                                               lv=[round(float(x), 2) for x in torch.quantile(torch.log10(st['exp_avg_sq'].clamp_min(1e-30)).flatten().float()[:2**24], torch.tensor([0.1, 0.5, 0.9], device=st['K'].device))])
-                                         for st in _st if st.get('Km_st') is not None]), step)
+                                         for st in _st if st.get('Km_st') is not None],
+                                  pm4=[dict(q=[round(float(x), 3) for x in torch.quantile(torch.log10(st['Kv'].flatten().float()[:2**24]), torch.tensor([0.1, 0.5, 0.9], device=st['Kv'].device))],
+                                            at_floor=round(float((st['Kv'] <= a.kal_kmin * 1.0001).float().mean()), 4), K_T=round(float(st['K']), 4))
+                                       for st in _st if st.get('Kv') is not None]), step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
         print(f'step {step} val {v:.5g} train_batch {float(loss.detach()):.5g} wall {time.time() - T0:.0f}s', flush=True)
