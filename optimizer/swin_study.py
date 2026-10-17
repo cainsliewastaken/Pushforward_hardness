@@ -54,6 +54,8 @@ p.add_argument('--batch_factors', type=int, default=0, help='KronQ TEST: defer t
 p.add_argument('--kq_graph', type=int, default=0, help='KronQ TEST: llm/kronq_lm_graph.KronQLMGraph (per-layer step replayed as CUDA graphs)')
 p.add_argument('--kq_hg_bc', type=int, default=0, help='KronQ TEST: bias-correct the hypergradient normaliser (its EMAs start at 0 with rate 0.01): '
                'beta_u x sqrt(1 - 0.99^k) at the k-th hypergradient step, which equals dividing the EMAs by (1 - 0.99^k) as Adam does')
+p.add_argument('--kq_nullproj', type=int, default=0, help='KronQ TEST: remove from each q / k step its part along the per-head scale directions '
+               '(head h rows of [W | b], exactly flat under QK-norm), every step')
 p.add_argument('--stop_at', type=int, default=0, help='stop after this step, keeping the --steps schedule (early-training diagnostics)')
 p.add_argument('--log_u', type=int, default=0, help='KronQ: every this many steps, log each layer\'s u quantiles (live modes) and weight norm')
 p.add_argument('--log_upd', type=int, default=0, help='every this many steps, log each parameter tensor\'s relative update |dW| / |W|')
@@ -174,6 +176,22 @@ if a.opt == 'kronq' and a.batch_factors:
             if isinstance(L.nS, _Def): L.nS = (L.nS.F, L.nS.R)
         PEND.clear()
 
+QK_MODS = [m for n_, m in net.named_modules() if n_.endswith('attn.q') or n_.endswith('attn.k')]
+NP_LOG = []
+@torch.no_grad()
+def nullproj(old):
+    """TEST: for each q / k layer and head h, remove the step's component along N_h = head h's rows of the old [W | b] (QK-norm makes
+    the loss flat along N_h). Logs the removed share of the step's squared norm."""
+    rem = tot = 0.0
+    for m, (W0, b0) in zip(QK_MODS, old):
+        M0 = torch.cat([W0, b0[:, None]], 1); D = torch.cat([m.weight - W0, (m.bias - b0)[:, None]], 1); tot += float((D * D).sum())
+        Nh = M0.reshape(-1, HDIM, M0.shape[1]); Dh = D.reshape(-1, HDIM, D.shape[1])
+        c = (Dh * Nh).sum((1, 2)) / (Nh * Nh).sum((1, 2)).clamp_min(1e-30)                 # one coefficient per head
+        R = c[:, None, None] * Nh; rem += float((R * R).sum()); D = (Dh - R).reshape(D.shape)
+        m.weight.copy_(W0 + D[:, :-1]); m.bias.copy_(b0 + D[:, -1])
+    NP_LOG.append(rem / max(tot, 1e-30))
+HDIM = a.head_dim
+
 @torch.no_grad()
 def ceil_u(fr):
     """TEST (not in kronq_lm): ceiling on each mode's log-multiplier, applied after the step (it acts from the next step on), so the
@@ -221,7 +239,10 @@ for step in range(1, a.steps + 1):
         if split: opt.backward(l1, out); opt.backward(l2)
         else: opt.backward(loss, out)
         if PEND: resolve_factors()
+        if a.kq_nullproj:
+            with torch.no_grad(): QK_OLD = [(m.weight.detach().clone(), m.bias.detach().clone()) for m in QK_MODS]
         opt.step(lr); opt.zero_grad()
+        if a.kq_nullproj: nullproj(QK_OLD)
         if a.kq_ramp > 0 and step < a.kq_ramp * a.steps: ceil_u(step / (a.kq_ramp * a.steps))
     else:
         opt.zero_grad(set_to_none=True); loss.backward()
@@ -248,6 +269,7 @@ for step in range(1, a.steps + 1):
         v = val_mse(); emit('val', v, step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
+        if a.kq_nullproj and NP_LOG: emit('nullproj_share', sum(NP_LOG) / len(NP_LOG), step); NP_LOG.clear()
         print(f'step {step} val {v:.5g} train_batch {float(loss.detach()):.5g} wall {time.time() - T0:.0f}s', flush=True)
         if not math.isfinite(v): emit('diverged', 1, step); break
     if a.stop_at and step >= a.stop_at: break
