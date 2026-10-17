@@ -466,6 +466,8 @@ p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); 
 p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
 p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--kal_ramp', type=int, default=0, help='TEST (--soap_kal fixed): the gain follows a fixed log-linear schedule from 1 - --kal_b_start to 1 - --kal_b_end over this many steps (a beta1 warm-up, as AdEMAMix warms its slow beta), then stays'); p.add_argument('--kal_b_start', type=float, default=0.9); p.add_argument('--kal_b_end', type=float, default=0.995)
 p.add_argument('--soap_kal', default='', choices=['', 'adapt', 'fixed'], help='TEST: SOAP with only its first moment replaced by the Kalman momentum (gain flags --kal_*)'); p.add_argument('--soap_kal_permode', type=int, default=0, help='TEST: 1 = per-mode gain K_k = K_tensor exp(delta_k), delta <- clamp(delta + eta (rho - mean rho), -4, 4), rho = e_t e_t-1 / (e_t^2 + e_t-1^2); 2 = model-based per-mode gain (split-half noise, covariance-matched drift, optimal gain, shrunk toward the tensor gain by its own reliability; KALMAN_PLAN.md section 4); 2-D tensors'); p.add_argument('--kal_pm_eta', type=float, default=0.01); p.add_argument('--pm_h', type=float, default=100.0, help='--soap_kal_permode 3: horizon of the factored statistics (pooled over a matrix side: 100 x min(o, n) samples per row / column)'); p.add_argument('--pm_force_s0', type=int, default=0, help='--soap_kal_permode 2 check: shrinkage forced to 0 (every mode at the tensor gain; must reproduce --soap_kal adapt)'); p.add_argument('--soap_block', type=int, default=0, help='SOAP TEST: block-diagonal statistics of this size (0 = full)')
+p.add_argument('--kal_stiff', type=float, default=None, help='TEST (--soap_kal adapt): per-mode gain on 2-D tensors scaled by stiffness, K_i = K_T (v_i / v_ref) ** p, v = SOAP second moment, v_ref = geometric mean over live modes, clamped to [--kal_stiff_kmin, 1]; p = this flag. Off when unset; 0 runs the code path and reproduces the per-tensor gain (feature-off check)')
+p.add_argument('--kal_stiff_kmin', type=float, default=0.001, help='TEST: lower clamp of the stiffness-scaled per-mode gain')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
 p.add_argument('--stats_rows', type=int, default=0, help='KronQ: rows per factor update (0 = all tokens of the batch)')
 p.add_argument('--kq_exclude', default='', help='KronQ: comma list of layer names given to AdamW instead (e.g. patch_embed,pos_embed,head,q,k)')
@@ -670,6 +672,14 @@ else:                                   # baselines: torch-style decoupled decay
                                 phi = phiT * torch.exp(sh * ell); Kn = ((-phi + torch.sqrt(phi * phi + 4 * phi)) / 2).clamp(a.kal_kmin, 1.0)
                                 Km = torch.where(state["n"] >= 10, Kn, K.expand_as(Kn)); state["Km"] = Km; state["pm_s"] = sh.mean()
                                 if a.pm_force_s0: Km = K
+                            if a.kal_stiff is not None and exp_avg_sq.dim() == 2:   # ---- stiffness-scaled per-mode gain (TEST, 2026-10-17)
+                                live = exp_avg_sq > 0                                    # v from the previous step; step 1: all zero, Km = K
+                                if bool(live.any()):
+                                    lv = torch.log(exp_avg_sq.clamp_min(1e-30)); lref = (lv * live).sum() / live.sum()
+                                    Km = (K * torch.exp(a.kal_stiff * (lv - lref))).clamp(a.kal_stiff_kmin, 1.0)
+                                    Km = torch.where(live, Km, K.expand_as(Km))
+                                else: Km = K.expand_as(exp_avg_sq)
+                                state["Km_st"] = Km
                             exp_avg.add_(Km * e); state["kprod"].mul_(1 - K)                   # bias correction from the tensor gain
                             exp_avg_sq.mul_(beta2).add_(grad_projected.square(), alpha=(1.0 - beta2))
                             denom = exp_avg_sq.sqrt().add_(group["eps"])
@@ -970,7 +980,11 @@ for step in range(START, a.steps + 1):
                                   pm3=[dict(s=round(float(st['pm_s']), 4), ratio_mean_log=round(float((st['Km'] / st['K'].clamp_min(1e-12)).log().mean()), 4),
                                             ratio_med=round(float((st['Km'] / st['K'].clamp_min(1e-12)).median()), 4),
                                             frac_off=round(float(((st['Km'] / st['K'].clamp_min(1e-12)).log().abs() > 0.1).float().mean()), 4))
-                                       for st in _st if st.get('Le') is not None]), step)
+                                       for st in _st if st.get('Le') is not None],
+                                  stiff=[dict(q=[round(float(x), 3) for x in torch.quantile(torch.log10(st['Km_st'] / st['K']).flatten().float()[:2**24], torch.tensor([0.1, 0.5, 0.9], device=st['K'].device))],
+                                              at_min=round(float((st['Km_st'] <= a.kal_stiff_kmin * 1.0001).float().mean()), 4), at_1=round(float((st['Km_st'] >= 0.9999).float().mean()), 4),
+                                              lv=[round(float(x), 2) for x in torch.quantile(torch.log10(st['exp_avg_sq'].clamp_min(1e-30)).flatten().float()[:2**24], torch.tensor([0.1, 0.5, 0.9], device=st['K'].device))])
+                                         for st in _st if st.get('Km_st') is not None]), step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
         print(f'step {step} val {v:.5g} train_batch {float(loss.detach()):.5g} wall {time.time() - T0:.0f}s', flush=True)
