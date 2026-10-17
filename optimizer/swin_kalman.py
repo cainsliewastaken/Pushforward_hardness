@@ -464,7 +464,7 @@ p.add_argument('--kq_step', default='sign', choices=['sign', 'adam', 'adamu', 'l
 p.add_argument('--ckpt_dir', default=''); p.add_argument('--ckpt_at', default='0.1,0.2,0.3'); p.add_argument('--rewind', default='')
 p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); p.add_argument('--decay_cut', type=float, default=0.6667)
 p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
-p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--soap_kal', default='', choices=['', 'adapt', 'fixed'], help='TEST: SOAP with only its first moment replaced by the Kalman momentum (gain flags --kal_*)'); p.add_argument('--soap_kal_permode', type=int, default=0, help='TEST: 1 = per-mode gain K_k = K_tensor exp(delta_k), delta <- clamp(delta + eta (rho - mean rho), -4, 4), rho = e_t e_t-1 / (e_t^2 + e_t-1^2); 2 = model-based per-mode gain (split-half noise, covariance-matched drift, optimal gain, shrunk toward the tensor gain by its own reliability; KALMAN_PLAN.md section 4); 2-D tensors'); p.add_argument('--kal_pm_eta', type=float, default=0.01); p.add_argument('--pm_force_s0', type=int, default=0, help='--soap_kal_permode 2 check: shrinkage forced to 0 (every mode at the tensor gain; must reproduce --soap_kal adapt)'); p.add_argument('--soap_block', type=int, default=0, help='SOAP TEST: block-diagonal statistics of this size (0 = full)')
+p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--soap_kal', default='', choices=['', 'adapt', 'fixed'], help='TEST: SOAP with only its first moment replaced by the Kalman momentum (gain flags --kal_*)'); p.add_argument('--soap_kal_permode', type=int, default=0, help='TEST: 1 = per-mode gain K_k = K_tensor exp(delta_k), delta <- clamp(delta + eta (rho - mean rho), -4, 4), rho = e_t e_t-1 / (e_t^2 + e_t-1^2); 2 = model-based per-mode gain (split-half noise, covariance-matched drift, optimal gain, shrunk toward the tensor gain by its own reliability; KALMAN_PLAN.md section 4); 2-D tensors'); p.add_argument('--kal_pm_eta', type=float, default=0.01); p.add_argument('--pm_h', type=float, default=100.0, help='--soap_kal_permode 3: horizon of the factored statistics (pooled over a matrix side: 100 x min(o, n) samples per row / column)'); p.add_argument('--pm_force_s0', type=int, default=0, help='--soap_kal_permode 2 check: shrinkage forced to 0 (every mode at the tensor gain; must reproduce --soap_kal adapt)'); p.add_argument('--soap_block', type=int, default=0, help='SOAP TEST: block-diagonal statistics of this size (0 = full)')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
 p.add_argument('--stats_rows', type=int, default=0, help='KronQ: rows per factor update (0 = all tokens of the batch)')
 p.add_argument('--kq_exclude', default='', help='KronQ: comma list of layer names given to AdamW instead (e.g. patch_embed,pos_embed,head,q,k)')
@@ -591,6 +591,14 @@ else:                                   # baselines: torch-style decoupled decay
                                     state["c0"] = torch.zeros_like(grad); state["rr"] = torch.zeros_like(grad); state["Km"] = torch.full_like(grad, k0)
                                     state["bH"] = torch.full((), 1 - 1 / 20.0, device=grad.device); state["corr"] = torch.ones((), device=grad.device)
                                     state["n"] = torch.zeros((), device=grad.device); state["pm_s"] = torch.zeros((), device=grad.device)
+                                if a.soap_kal_permode == 3 and grad.dim() == 2 and max(grad.shape) <= group['max_precond_dim']:
+                                    # rotation-exact per-mode statistics (KALMAN_PLAN.md section 4, option A): the innovation E and the split-half
+                                    # noise N = 2 g1 - g kept as left / right Gram matrices in weight space (EMAs, horizon --pm_h); per-mode values
+                                    # c0_ij = a_i b_j / s with a = diag(Q_L^T L Q_L), b = diag(Q_R^T R Q_R), s = tr L (refreshed every 10 steps)
+                                    o_, n_ = grad.shape; dev_ = grad.device
+                                    for k_, d_ in (("Le", o_), ("Re", n_), ("Ln", o_), ("Rn", n_)): state[k_] = torch.zeros(d_, d_, device=dev_)
+                                    state["Km"] = torch.full_like(grad, k0); state["corr"] = torch.ones((), device=dev_); state["n"] = torch.zeros((), device=dev_)
+                                    state["pm_s"] = torch.zeros((), device=dev_); state["vecs"] = None
                             if 'Q' not in state:
                                 self.init_preconditioner(grad, state, precondition_frequency=group['precondition_frequency'], precondition_1d=group['precondition_1d'],
                                                          shampoo_beta=(group['shampoo_beta'] if group['shampoo_beta'] >= 0 else group["betas"][1]),
@@ -618,13 +626,12 @@ else:                                   # baselines: torch-style decoupled decay
                                 c0h = state["c0"] / den_; rh = (state["rr"] / den_).clamp_min(1e-30); Ku = state["Km"]
                                 qh = Ku * (2 - Ku) * c0h - 2 * Ku * rh                    # q by covariance matching (exact for a fixed gain)
                                 KT = K.clamp(max=1 - 1e-6); phiT = KT * KT / (1 - KT)     # drift / noise ratio implied by the tensor gain
-                                ve = (Ku * (2 - Ku) * c0h) ** 2 * 2 * (1 - bH)            # variance of q-hat from an H-step average
                                 ok_ = qh > 0                                              # q-hat <= 0: no usable estimate; the mode stays at K_T
                                 nok = ok_.sum().clamp_min(1)
                                 qf = torch.where(ok_, qh, phiT * rh)
                                 ell = torch.log(qf / rh / phiT)                           # log of the mode's ratio relative to the tensor's
                                 ell = torch.where(ok_, ell - (ell * ok_).sum() / nok, torch.zeros_like(ell))   # mean removed over usable modes
-                                vl = ve / (qf * qf)                                       # variance of ell (delta method)
+                                vl = ((Ku * (2 - Ku) * c0h) / qf) ** 2 * 2 * (1 - bH)     # variance of ell (delta method), as a ratio before squaring (fp32 underflow)
                                 vb = ((ell * ell * ok_).sum() / nok - (vl * ok_).sum() / nok).clamp_min(0)   # true spread across usable modes
                                 sh = torch.where(ok_, vb / (vb + vl), torch.zeros_like(vl))   # shrinkage weight from the mode's own reliability
                                 if a.pm_force_s0: sh = torch.zeros_like(sh)
@@ -632,6 +639,33 @@ else:                                   # baselines: torch-style decoupled decay
                                 Kn = ((-phi + torch.sqrt(phi * phi + 4 * phi)) / 2).clamp(a.kal_kmin, 1.0)
                                 Km = torch.where(state["n"] >= 10, Kn, K.expand_as(Kn)); state["Km"] = Km; state["pm_s"] = sh.mean()
                                 if a.pm_force_s0: Km = K                  # check: exactly the tensor gain (the formula above returns it only to rounding)
+                            if state.get("Le") is not None:            # ---- option A: per-mode gain from rotation-exact factored statistics
+                                bH = 1 - 1 / a.pm_h; mg = dict(merge_dims=group["merge_dims"], max_precond_dim=group['max_precond_dim'])
+                                Ew = self.project_back(e, state, **mg).float(); Nw = (2 * self.g1[id(p)] - grad).float()
+                                state["Le"].mul_(bH).add_(Ew @ Ew.T, alpha=1 - bH); state["Re"].mul_(bH).add_(Ew.T @ Ew, alpha=1 - bH)
+                                state["Ln"].mul_(bH).add_(Nw @ Nw.T, alpha=1 - bH); state["Rn"].mul_(bH).add_(Nw.T @ Nw, alpha=1 - bH)
+                                state["corr"].mul_(bH); state["n"].add_(1)
+                                if state["vecs"] is None or (state["step"] - 1) % state['precondition_frequency'] == 0:   # project onto the current basis
+                                    QL, QR = state['Q'][0].float(), state['Q'][1].float(); dg = lambda M, Q: ((M @ Q) * Q).sum(0).clamp_min(0)
+                                    state["vecs"] = (dg(state["Le"], QL), dg(state["Re"], QR), torch.trace(state["Le"]).clamp_min(1e-30),
+                                                     dg(state["Ln"], QL), dg(state["Rn"], QR), torch.trace(state["Ln"]).clamp_min(1e-30))
+                                ae, be, se, an, bn, sn = state["vecs"]; den_ = (1 - state["corr"]).clamp_min(1e-12)
+                                c0h = ae[:, None] * be[None, :] / se / den_; rh = (an[:, None] * bn[None, :] / sn / den_).clamp_min(1e-30)
+                                Ku = state["Km"]; o_, n_ = c0h.shape
+                                qh = Ku * (2 - Ku) * c0h - 2 * Ku * rh                    # covariance matching, per mode
+                                KT = K.clamp(max=1 - 1e-6); phiT = KT * KT / (1 - KT)
+                                pool = 2 * (1 / (a.pm_h * n_) + 1 / (a.pm_h * o_))       # rows pooled over n_ columns, columns over o_ rows
+                                ok_ = qh > 0; nok = ok_.sum().clamp_min(1); qf = torch.where(ok_, qh, phiT * rh)
+                                ell = torch.log(qf / rh / phiT)
+                                ell = torch.where(ok_, ell - (ell * ok_).sum() / nok, torch.zeros_like(ell))   # only differences between modes
+                                # variance of ell (delta method) as ratios before squaring: the raw variances (~1e-25 and below) underflow fp32
+                                vl = (((Ku * (2 - Ku) * c0h) / qf) ** 2 + ((2 * Ku * rh) / qf) ** 2) * pool
+                                vb = ((ell * ell * ok_).sum() / nok - (vl * ok_).sum() / nok).clamp_min(0)
+                                sh = torch.where(ok_, vb / (vb + vl), torch.zeros_like(vl))
+                                if a.pm_force_s0: sh = torch.zeros_like(sh)
+                                phi = phiT * torch.exp(sh * ell); Kn = ((-phi + torch.sqrt(phi * phi + 4 * phi)) / 2).clamp(a.kal_kmin, 1.0)
+                                Km = torch.where(state["n"] >= 10, Kn, K.expand_as(Kn)); state["Km"] = Km; state["pm_s"] = sh.mean()
+                                if a.pm_force_s0: Km = K
                             exp_avg.add_(Km * e); state["kprod"].mul_(1 - K)                   # bias correction from the tensor gain
                             exp_avg_sq.mul_(beta2).add_(grad_projected.square(), alpha=(1.0 - beta2))
                             denom = exp_avg_sq.sqrt().add_(group["eps"])
@@ -647,6 +681,11 @@ else:                                   # baselines: torch-style decoupled decay
                     return None
                 def get_orthogonal_matrix_QR(self, state, max_precond_dim=10000, merge_dims=False):
                     d = state.get("delta")                # permode 1: the deviation follows SOAP's own mode bookkeeping (the sort it applies to v)
+                    if state.get("Le") is not None:       # permode 3: only the cached per-mode gain is per mode; it follows the sort
+                        for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
+                            if len(m) == 0: continue
+                            m, o = m.float(), o.float(); state["Km"] = state["Km"].index_select(ind, torch.argsort(torch.diag(o.T @ m @ o), descending=True))
+                        state["vecs"] = None
                     if d is not None:
                         for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
                             if len(m) == 0: continue
@@ -815,7 +854,7 @@ for step in range(START, a.steps + 1):
     else:
         if a.opt == 'kronq' and (a.kal_transport or a.kq_swap):    # explicit capture (the transport's second forward must not record)
             with opt.capture(not a.kq_swap): out = net(xb)
-        elif a.opt == 'soap' and a.soap_kal_permode == 2: out = None      # forward and backward in two halves below
+        elif a.opt == 'soap' and a.soap_kal_permode in (2, 3): out = None # forward and backward in two halves below
         else: out = net(xb)
         loss = F.mse_loss(out, yb) if out is not None else None
         if WORLD > 1: loss = loss / WORLD                     # local mean x (local / global batch): per-row gradients as on one GPU
@@ -878,7 +917,7 @@ for step in range(START, a.steps + 1):
         if a.kq_ceil_late > 0 and step > a.kq_ceil_late * a.steps:
             _c = a.u_clamp * (1 - (step / a.steps - a.kq_ceil_late) / (1 - a.kq_ceil_late))
             for L in opt.layers: L.u.clamp_(max=_c)
-    elif a.opt == 'soap' and a.soap_kal_permode == 2:         # SOAP + model-based per-mode Kalman gain: split-half backward
+    elif a.opt == 'soap' and a.soap_kal_permode in (2, 3):    # SOAP + model-based per-mode Kalman gain: split-half backward
         assert WORLD == 1, 'soap_kal_permode 2: single GPU (the split-half noise is taken from two half-batch backwards)'
         opt.zero_grad(set_to_none=True); hb_ = xb.shape[0] // 2
         l1 = F.mse_loss(net(xb[:hb_]), yb[:hb_]) / 2; l1.backward()
@@ -923,7 +962,11 @@ for step in range(START, a.steps + 1):
                                   pm2=[dict(H=round(float(1 / (1 - st['bH'])), 1), s=round(float(st['pm_s']), 4), ratio_mean_log=round(float((st['Km'] / st['K'].clamp_min(1e-12)).log().mean()), 4),
                                             ratio_med=round(float((st['Km'] / st['K'].clamp_min(1e-12)).median()), 4),
                                             frac_off=round(float(((st['Km'] / st['K'].clamp_min(1e-12)).log().abs() > 0.1).float().mean()), 4))
-                                       for st in _st if st.get('c0') is not None]), step)
+                                       for st in _st if st.get('c0') is not None],
+                                  pm3=[dict(s=round(float(st['pm_s']), 4), ratio_mean_log=round(float((st['Km'] / st['K'].clamp_min(1e-12)).log().mean()), 4),
+                                            ratio_med=round(float((st['Km'] / st['K'].clamp_min(1e-12)).median()), 4),
+                                            frac_off=round(float(((st['Km'] / st['K'].clamp_min(1e-12)).log().abs() > 0.1).float().mean()), 4))
+                                       for st in _st if st.get('Le') is not None]), step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
         print(f'step {step} val {v:.5g} train_batch {float(loss.detach()):.5g} wall {time.time() - T0:.0f}s', flush=True)
