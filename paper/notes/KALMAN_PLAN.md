@@ -1,119 +1,98 @@
-# Kalman-filtered KronQ on the Swin: claims audit, per-mode filter design, experiment rules (2026-10-17)
+# Kalman-filtered momentum on the Swin: decisions, results, open work, experiment rules (updated 2026-10-17)
 
-Scope: the Swin on 2D turbulence (`optimizer/swin_rewind.py`, Shifter `nersc/pytorch:26.01.01`), 10,000 steps at batch 64 unless
-stated. MLP results are not used here (user rule). Every number below is a final validation MSE, seed 1 / seed 2.
+Scope: the Swin on 2D turbulence (Shifter `nersc/pytorch:26.01.01`). MLP results are not used here (user rule). Numbers are final
+validation MSE, seed 1 / seed 2, unless stated.
 
-## 1. What is measured and what is interpretation
+## 1. Decisions (user)
 
-Measured end to end (2 seeds; these stand):
+- **The method under test is SOAP with only its first moment replaced by the adaptive Kalman momentum** ("we are testing the kalman
+  gain, everything else needs to be the same", 2026-10-17, Swin chat). Code: `optimizer/swin_kalman.py --opt soap --soap_kal adapt`
+  (commit 279ef84). One gain per parameter tensor, adapted to whiten the innovations; everything else is SOAP's own code path.
+  Check: with a fixed gain of 0.05 it reproduces SOAP (beta1 0.95) to 4 digits; plain SOAP in that script reproduces the fork's runs
+  exactly at step 500.
+- **Schedule: warmup-stable-decay (WSD)**, decay over the last 20 % of the run (`--sched wsd --decay_frac 0.2`, commit c061ade).
+  The linear-to-zero schedule used before was inherited from the earlier harnesses, never chosen for the Swin, and held the Kalman
+  gain back. All new comparisons use WSD.
+- **Two branches run in parallel, each checking the other's work:** the Swin chat on SOAP + Kalman (the method), the fork on the
+  KronQ hybrid (section 3). Before proposing anything, each reads the other's latest results.
 
-| Result | Numbers |
-|---|---|
-| KronQ's learned multipliers hurt | u fixed at 0: 0.0043 / 0.0044 against KronQ 0.0053 / 0.0047, with or without warmup |
-| Residual-weighted / SOAP-style basis statistics help | Adam step, probe basis 0.0039 / 0.0041 -> per-token residual basis 0.0034 / 0.0035 |
-| An adaptive per-layer Kalman gain beats a fixed one | adaptive 0.0027 / 0.0027 (with exploration) against fixed K = 1/6 0.0036 / 0.0038 |
-| **Current base** (per-layer adaptive Kalman, SOAP's statistics in 256-blocks, selective decay 3e-4, no exploration) | **0.00250 / 0.00251**; SOAP 0.00263 / 0.00269; SOAP + Kalman (full) 0.00256 / 0.00258; SOAP + Kalman (256-blocks) 0.00287 / 0.00279 |
-| Variants that lost or tied *as implemented* | both per-mode gains; sign / momentum exploration; rotation-raised gain (3x worse); implicit prediction (+28 %); adaptive v (+10 %); uncertainty step (+2-6 %); q/k sphere; plain decay |
+## 2. Results for the method (Swin chat; re-checked against the raw result files on 2026-10-17)
 
-Interpretations (not tests; to be read with care):
-
-- "Per-mode gains cannot work at batch 64": NOT established. Both offline estimators used (gradient differences over a short
-  window; lag-1 innovation products) are the noisiest available; they show those estimators cannot resolve per-mode drift.
-- Gradient noise scale "in the thousands": biased upward (drift inside the window counts as noise). Upper bound only.
-- Mechanism readings (multipliers favour low-curvature modes; slow overshoot at the high-curvature end; early commitment) rest on
-  twin-dump measurements but are readings of them.
-
-## 2. The per-mode filter, derived
-
-Per mode k (a coordinate of KronQ's basis), local-level model: g_t = mu_t + n_t, mu_t = mu_{t-1} + w_t, Var n = r, Var w = q.
-Filter C <- C + K (g - C), innovation e = g - C_prev.
-
-**Optimal steady-state gain** from phi = q / r:  K*(phi) = (-phi + sqrt(phi^2 + 4 phi)) / 2. (K* ~ sqrt(phi) for small phi.)
-
-**r from inside the step (no history, no drift bias).** Split the batch into halves with mean gradients h1, h2 (g = (h1 + h2) / 2):
-r = E[(h1 - h2)^2] / 4. Verified numerically (B = 64: 0.04699 against 0.04688). With data parallelism the per-rank gradients give
-this for free.
-
-**q by covariance matching.** For a filter run with gain K (not necessarily optimal) the innovation variance c0 = E[e^2] satisfies
-c0 = P + q + r with P = ((1 - K)^2 q + K^2 r) / (K (2 - K)), hence
-
-    q = K (2 - K) c0 - 2 K r.
-
-Verified numerically for q / r = 0.001 ... 1 (e.g. q = 0.01, K = 0.1: q_hat 0.0097). Needs per mode: an average of e^2 (c0) and an
-average of the split noise (r); no stored previous innovation.
-
-**Hard limit (the reason earlier attempts could not work as built).** q is a small difference of two large numbers when q << r. With
-an average over H steps, std(c0) ~ c0 sqrt(2 / H), so std(q_hat) ~ K (2 - K) c0 sqrt(2 / H). Near the optimum (K ~ sqrt(q / r),
-c0 ~ r) a per-mode estimate is usable (std(q_hat) < q) only when
-
-    H > 8 r / q.
-
-So a mode with q / r = 0.01 needs about 800 steps of its own history, q / r = 0.001 about 8,000. A mode's identity only lasts while
-its eigenvector is stable (measured: subspace overlap 0.96-0.98 over 500 steps at the high-curvature end late in training; much
-lower elsewhere and early). Consequences:
-- for strongly noise-dominated modes, no estimator from the mode's own history can set its gain; this is a property of the data,
-  not of the method chosen;
-- a larger batch divides r by the batch factor and so divides the required H by it;
-- the estimate must be **shrunk toward the pooled (per-layer) value** with a weight set by its own reliability (empirical Bayes):
-  q_k_used = s_k q_hat_k + (1 - s_k) q_layer, s_k = var_between / (var_between + var_est_k), var_est_k = (K (2 - K) c0_k)^2 2 / H.
-  The per-mode gain then departs from the layer gain only where the mode's own evidence supports it, and equals the layer gain
-  (the current base) where it does not. No new constant.
-
-## 3. Every setting and how it is fixed
-
-| Setting | How it is set | Not set by |
-|---|---|---|
-| Per-mode gain K_k | K*(q_k_used / r_k), computed each step (no adaptation rate) | a learning rate on log K (removed) |
-| r_k (noise) | split-half estimate each step, averaged over H_r steps | the momentum's own history (drift-biased) |
-| c0_k | average of e^2 over H steps | - |
-| H (averaging horizon of c0, r) | from basis stability: per layer, the number of steps over which the measured subspace overlap stays > 0.9 (logged at refreshes); capped by the run length | a guess; a fixed 100 |
-| Shrinkage s_k | from the estimate's own variance (formula above) and the spread of q_hat across the layer's modes | a tuned constant |
-| K_min | 1 / H (no averaging horizon longer than a mode's lifetime) | a fixed 0.02 |
-| Start | K = 1 at step 1 (C = g, no bias correction); estimates start contributing after H_min = 10 steps, with the layer gain used until then | per-mode gains started at 1 and walked down slowly (the first per-mode version's flaw) |
-| Basis refresh | c0 and r moved by squared overlaps (as v); K recomputed | resetting the gain (rotation variant: 3x worse) |
-| Learning rate | 3e-3 at batch 64; scaled by sqrt(B / 64) for every method when the batch changes | per-method retuning (none for KronQ, by rule) |
-| Everything else | as the current base | - |
-
-State per weight: C, v, c0, r (4 tensors; bf16 C and v, fp32 c0 and r while testing) against the base's C, v, previous innovation.
-
-## 4. Order of work (each step decides whether the next is worth doing)
-
-1. **Logging-only diagnostic** (no change to training): the current base at batch 64, with the split backward on, logging per layer at
-   every 250 steps for a fixed sample of modes: r_k, c0_k, q_hat_k, var_est_k, the shrinkage s_k, K*, curvature rank, and the
-   subspace overlap at each refresh. One run per seed, 2 seeds.
-2. **Offline from (1):** (a) does q_hat repeat across seeds and across time where H > 8 r / q holds; (b) what fraction of modes
-   meets the bound at batch 64, and as a function of curvature rank and training time; (c) the distribution of K* after shrinkage
-   against the layer gain. If almost no mode departs from the layer gain after shrinkage, the per-mode filter cannot help at this
-   batch, and that is the result; stop there.
-3. **Only if (2) shows real departures:** the shrunk per-mode gain against the current base, 2 seeds (4 if the margin is near the
-   seed spread), same code version, same settings, one change.
-4. **Baseline firming in parallel:** 2 more seeds of the current base and of SOAP, and SOAP + Kalman + the same selective decay
-   (full), to separate what the decay and the blocked basis contribute.
-
-## 5. Experiment audit: what was badly set up so far, and the rules from now on
-
-| Flaw | Where | Effect | Fixed by |
+| Setting | SOAP | SOAP + Kalman | Rollout error, steps 1-20 (SOAP / + Kalman) |
 |---|---|---|---|
-| Learning rate not scaled when the batch changed | batch-128 run 1 | all methods looked worse; ours by more | rule: lr x sqrt(B / 64) for every method |
-| Samples vs steps not decided before running | batch 128 | had to be settled after the fact | rule: matched samples by default, stated up front |
-| Per-mode gain started at 1 with a slow rate | per-mode gain v1 | 4-6x worse at step 1000; finals 16-35 % worse | design in section 3 (layer gain until evidence exists) |
-| Weakest estimator chosen without listing alternatives | per-mode gains, offline q/r check | conclusions about per-mode gains overstated | section 2; claims in section 1 downgraded |
-| Fitted constant from one checkpoint (1500) | per-mode KronQ v1 | trust; it turned out not to bind | rule: no constants fitted on one checkpoint |
-| Hard or two-category splits by curvature | stiff / bulk, two-gain blend | assumption the user rejected | rule: continuous, time-varying quantities only |
-| No stability analysis of a feedback loop before running | explicit step prediction | NaN within 70 steps | rule: derive the loop's gain and its bound first |
-| Mixed baselines in one table (exploration on / off, our / SOAP statistics, different decays) | several summaries | comparisons not like for like | rule: every table lists every difference from its control |
-| Single-seed baselines | SOAP ablations (blocked SOAP 1 seed) | weak references | rule: >= 2 seeds; effects inside the seed spread are nulls |
-| Mid-run numbers read as results | many | leads repeatedly faded | rule: finals only; mid-run labelled as such |
-| Reimplementation not checked against the original first | Kalman reimplementation | a gain-ordering bug ran briefly | rule: feature-off must reproduce the control (bitwise or to rounding, explained) before any run |
-| Short training only (10k steps, ~1.6 passes) | all comparisons | rankings may change with longer training | planned: 20k-40k-step comparison of base vs SOAP |
-| SOAP lr not checked at a new batch | batch 128 | baseline possibly off its optimum | rule: same scaling rule for all; note it in the table |
+| Batch 64, 10k steps, linear (fork, full factors) | 0.00263 / 0.00269 | 0.00256 / 0.00258 | - |
+| Batch 64, 10k, linear, 256-blocks (fork) | 0.0030 (1 seed) | 0.00287 / 0.00279 | - |
+| Batch 128, 5k, linear, lr 4.24e-3 | 0.00314 / 0.00321 | 0.00305 / 0.00300 | 0.022 / 0.025 vs 0.027 / 0.024 |
+| **Batch 128, 15k, WSD, lr 4.24e-3** | 0.00212 / 0.00209 | **0.00194 / 0.00193** | **0.0170 / 0.0169 vs 0.0129 / 0.0126** |
+| Batch 128, 15k, cosine to 10 % | 0.00222 / 0.00215 | 0.00210 / 0.00196 | 0.032 / 0.024 vs 0.028 / 0.018 |
+
+- The lead is largest while the lr is high (13-28 % through the WSD stable phase) and shrinks in the decay (8-9 % at the end).
+- Cost: 0.142 against 0.124 s/step (x1.15). At equal wall-clock time the stable-phase lead is 9-18 %; the final lead extrapolated to
+  equal time is about 3-6 % (fit of SOAP's stable curve; real uncertainty). A 17.2k-step WSD SOAP run would measure it.
+- The median per-tensor gain sits at the 0.02 floor for most of training: in practice an adaptive averaging window of ~50 steps.
+- Per-mode gains inside SOAP (`--soap_kal_permode`): rate 0.01 ties the per-tensor gain (0.00297 / 0.00302); rate 0.05 loses the
+  gain (0.00320 / 0.00316). Same outcome as in the KronQ hybrid (section 3).
+
+## 3. The KronQ hybrid branch (fork; background for the method)
+
+The hybrid (`optimizer/swin_rewind.py --opt kronq --kq_step kal --kq_probe emp --kq_swap 1 --dec_sel 3e-4`) is SOAP's statistics in
+KronQ's 256-blocked basis with KronQ's refresh, biases inside the basis, AdamW gains, curvature-selective decay, no clipping, and the
+per-layer Kalman momentum. At batch 64, 10k steps, linear: 0.00250 / 0.00251. It differs from SOAP in seven places besides the
+momentum, so its lead cannot be put on any one of them; the decay is one part (0.00274 / 0.00282 without it).
+
+Measured in this branch (2 seeds each; "as implemented"):
+- KronQ's learned multipliers hurt (u fixed at 0: 0.0043 / 0.0044 against 0.0053 / 0.0047).
+- Residual-weighted / SOAP-style statistics beat the Gauss-Newton probe basis (0.0034 / 0.0035 against 0.0039 / 0.0041).
+- Adaptive per-layer gain beats a fixed gain (0.0027 against 0.0036 / 0.0038).
+- Lost or tied: per-mode gains (both versions), exploration (sign and momentum forms), rotation-raised gain (3x worse), implicit
+  step prediction (+28 %), gain-driven second moment (+10 %), uncertainty-sized step (+2-6 %), q/k sphere, plain decay.
+
+Interpretations, not tests: the per-mode estimators used were the noisiest available, so "per-mode gains cannot work" is not shown;
+the gradient noise-scale numbers are upward-biased; the mechanism readings rest on twin-dump measurements.
+
+## 4. Per-mode gains: why they tie, and the only version worth trying
+
+Local-level model per mode: g = mu + n, mu_t = mu_{t-1} + w, Var n = r, Var w = q; optimal gain K*(q/r) = (-phi + sqrt(phi^2 + 4 phi)) / 2.
+r can be measured inside a step from two half-batch gradients, r = E[(h1 - h2)^2] / 4 (checked numerically); q from the innovation
+variance, q = K (2 - K) E[e^2] - 2 K r (checked numerically). But q is a small difference of large numbers when q << r: a mode's own
+history can set its gain only after about **H > 8 r / q** steps (q / r = 0.01: ~800 steps; 0.001: ~8,000), longer than most modes
+keep their identity. This explains both per-mode results (they tie). A larger batch divides r and so H by the batch factor. The only
+principled per-mode version shrinks each mode's estimate toward the per-tensor value by its own reliability (empirical Bayes), which
+cannot do worse than the per-tensor gain. Low priority: the expected gain at this batch is small.
+
+## 5. Open work for the method (WSD from now on)
+
+1. Equal-wall-clock comparison: SOAP with WSD for 17.2k steps against SOAP + Kalman at 15k (proposed in the Swin chat).
+2. Scale-up: the method against SOAP on a larger Swin (cost estimate first).
+3. The per-tensor gain's floor (0.02) binds for most of training; whether a lower floor (a longer window) helps is a one-flag test.
+
+## 6. Experiment audit and rules
+
+Flawed setups so far:
+
+| Flaw | Where | Effect | Rule now |
+|---|---|---|---|
+| lr not scaled when the batch changed | batch-128 run 1 | all methods looked worse; ours more | lr x sqrt(B / 64) for every method |
+| Samples vs steps not fixed in advance | batch 128 | settled after the fact | matched samples by default, stated up front |
+| Untuned inherited schedule (linear to 0) | every run before WSD | held the momentum's effect back | schedule chosen deliberately (WSD now) |
+| Per-mode gain started at 1 with a slow rate | per-mode v1 | 4-6x worse at step 1000 | new feedback designs start from the working pooled version |
+| Weakest estimator chosen without listing alternatives | per-mode gains, offline q/r check | conclusions overstated | list the estimators and their limits first (section 4) |
+| Constant fitted on one checkpoint (1500) | per-mode KronQ v1 | trust | no constants fitted on one checkpoint |
+| Hard or two-category curvature splits | stiff / bulk, two-gain blend | rejected assumption | continuous, time-varying quantities only |
+| No stability analysis of a feedback loop | explicit step prediction | NaN within 70 steps | derive the loop gain and its bound first |
+| Mixed baselines in one table | several summaries | not like for like | every table lists each difference from its control |
+| Single-seed references | blocked SOAP | weak reference | >= 2 seeds; effects inside the seed spread are nulls |
+| Mid-run numbers read as results | many | leads repeatedly faded | finals only; mid-run labelled |
+| Reimplementation run before an equivalence check | Kalman reimplementation | gain-ordering bug ran briefly | feature-off must reproduce the control first |
+| Work proposed without reading the other branch | fork, 2026-10-17 | re-asked a settled question; hybrid differences discussed after the decision | read the other chat's latest results before proposing |
 
 Checklist before any run:
 1. The question, and what each outcome would change, written down first.
 2. A matched control in the same batch of runs: same code version, same settings, exactly one change.
-3. >= 2 seeds; the seed spread reported; differences inside it called nulls.
+3. >= 2 seeds; the seed spread reported; differences inside it are nulls.
 4. Feature-off equivalence check passes (bitwise, or to rounding with the reason).
-5. Any feedback loop (gain, prediction, decay) analysed for stability before it runs.
-6. Every setting derived from a measured quantity, with the derivation written down; no constant fitted on one checkpoint.
-7. Batch changes: lr x sqrt(B / 64) for every method, matched samples, stated in the table.
+5. Any feedback loop analysed for stability before it runs.
+6. Every setting derived from a measured quantity, with the derivation written down.
+7. Batch changes: lr x sqrt(B / 64) for every method, matched samples, stated in the table. Schedule: WSD.
 8. Finals only in conclusions; tables list every difference from the control.
+9. The other branch's latest results read first.
