@@ -454,6 +454,9 @@ p.add_argument('--kq_null', type=int, default=0, help='TEST: remove the per-head
 p.add_argument('--kq_hz', type=float, default=50.0, help='kq_step long: time constant of the step EMA')
 p.add_argument('--kq_log_mult', type=int, default=0); p.add_argument('--kq_log_modes', type=int, default=4096)
 p.add_argument('--kq_kalman', default='', choices=['', 'adapt', 'fixed', 'order2']); p.add_argument('--kal_trust', type=float, default=0.0); p.add_argument('--kal_beta', type=float, default=0.9); p.add_argument('--kal_start', type=int, default=500)
+p.add_argument('--decay_start', type=int, default=0, help='--sched wsd: explicit decay start step (0 = from --decay_frac); -1 = never (stable only)'); p.add_argument('--decay_len', type=int, default=0, help='--sched wsd with --decay_start: decay length in steps')
+p.add_argument('--save_state', default='', help='comma list of steps at which to save the FULL training state (weights, optimizer state, step, rng, data position) to --state_dir'); p.add_argument('--state_dir', default='')
+p.add_argument('--resume', default='', help='full-state file from --save_state: continue from that step exactly (same data stream; schedule from --sched / --decay_start / --decay_len)')
 p.add_argument('--sched', default='linear', choices=['linear', 'cosine', 'wsd'], help='after warmup: linear decay to 0 (the original), cosine to --lr_min, or warmup-stable-decay (constant, then linear to --lr_min over the last --decay_frac of the run)')
 p.add_argument('--decay_frac', type=float, default=0.2); p.add_argument('--lr_min', type=float, default=0.0, help='final lr as a fraction of the peak (cosine, wsd)')
 p.add_argument('--kal_pair', type=int, default=0, help='TEST: the filter observes non-overlapping pair averages (g_t + g_t-1) / 2 and updates every second step (slow part: the edge-of-stability component that flips sign each step cancels, and the pairs carry independent noise); v still from every g_t; one bf16 tensor per weight; pairs restart at basis refreshes')
@@ -864,11 +867,35 @@ if a.rewind:
     if a.opt == 'kronq': opt.t = _s
     print(f'rewound to W0 + {_al} (W_{_s} - W0), continuing from step {START}', flush=True)
 
+# ---------------- full-state checkpoints and exact resume (2026-10-17)
+SAVE = {int(x) for x in a.save_state.split(',') if x} if a.save_state else set()
+if SAVE: assert a.state_dir and WORLD == 1 and a.opt == 'soap', '--save_state: single-GPU SOAP runs'; os.makedirs(a.state_dir, exist_ok=True)
+def save_state(step):
+    torch.save(dict(step=step, net=net.state_dict(), opt=opt.state_dict(), calls=_calls[0], slot=_slot[0], gs=_gs.get_state(),
+                    cpu_rng=torch.get_rng_state(), cuda_rng=torch.cuda.get_rng_state(), args=vars(a)), f'{a.state_dir}/state_{step}.pt.tmp')
+    os.replace(f'{a.state_dir}/state_{step}.pt.tmp', f'{a.state_dir}/state_{step}.pt')
+if a.resume:
+    assert WORLD == 1 and a.opt == 'soap', '--resume: single-GPU SOAP runs'
+    _st = torch.load(os.path.expandvars(a.resume), weights_only=False, map_location=DEV)
+    net.load_state_dict(_st['net']); opt.load_state_dict(_st['opt'])
+    for _g, _b in zip(opt.param_groups, BASE): _g['lr'] = _b               # restored to the base lr; the loop sets lr x fac each step
+    while _calls[0] < _st['calls']:                                         # replay the data stream to the saved position: the loader
+        _calls[0] += 1                                                       # thread delivers the same chunks in the same order
+        if _calls[0] % REPL == 0:
+            x, y = _q.get(); s0 = _slot[0] * CH; XB[s0:s0 + CH] = x; YB[s0:s0 + CH] = y; _slot[0] = (_slot[0] + 1) % a.buffer; STAT['chunks'] += 1
+        torch.randint(0, a.buffer * CH, (a.batch,), generator=_gs)
+    assert _slot[0] == _st['slot'] and torch.equal(_gs.get_state(), _st['gs'].cpu()), 'data stream replay mismatch'
+    torch.set_rng_state(_st['cpu_rng'].cpu()); torch.cuda.set_rng_state(_st['cuda_rng'].cpu())
+    START = _st['step'] + 1; del _st
+    print(f'resumed full state from {a.resume}: continuing at step {START}', flush=True)
+
 # ---------------- training
 tw = 0.0
 for step in range(START, a.steps + 1):
     _p = (step - 1) / a.steps                                   # learning-rate schedule after warmup (--sched)
     if a.sched == 'cosine': _d = a.lr_min + (1 - a.lr_min) * 0.5 * (1 + math.cos(math.pi * _p))
+    elif a.sched == 'wsd' and a.decay_start != 0:            # explicit decay start / length (-1: stable only)
+        _d = 1.0 if (a.decay_start < 0 or step <= a.decay_start) else max(a.lr_min, 1 - (1 - a.lr_min) * (step - a.decay_start) / max(a.decay_len, 1))
     elif a.sched == 'wsd': _d = 1.0 if _p < 1 - a.decay_frac else 1 - (1 - a.lr_min) * (_p - (1 - a.decay_frac)) / a.decay_frac
     else: _d = (1 - _p) ** a.lr_pow
     fac = (min(1.0, step / a.warmup) if a.warmup else 1.0) * _d; lr = a.lr * fac
@@ -975,6 +1002,7 @@ for step in range(START, a.steps + 1):
         with torch.no_grad(): emit('rel_upd', {n_: float((q - W0[n_]).norm() / (W0[n_].norm() + 1e-30)) for n_, q in net.named_parameters()}, step)
         del W0
     if step % 50 == 0: emit('train_batch_loss', float(loss.detach()), step)
+    if step in SAVE: save_state(step)
     if step in CKPT:
         torch.save({n_: q.detach().cpu() for n_, q in net.named_parameters()}, f'{a.ckpt_dir}/W_{step}.pt'); open(f'{a.ckpt_dir}/W_{step}.pt.ok', 'w').close()
     if step % a.eval_every == 0 or step == a.steps:
