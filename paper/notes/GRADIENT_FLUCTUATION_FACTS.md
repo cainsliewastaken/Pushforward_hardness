@@ -10,8 +10,9 @@ reporting bins of a continuous quantity only.
   66-82 % of the fluctuation survives with the batch frozen.
 - A **short-period oscillation** (negative correlation at lag 2) is present in SOAP with momentum, in SOAP **without** momentum, and
   in the Kalman run; in the Kalman 12k window it carries most of the fluctuation energy (F11, model-dependent). Its origin is **not
-  established**: momentum is not required for it (it persists with b1 = 0), with momentum its cause is not identified, and it is not
-  independent batch noise (which has no lag structure; propagated batch noise is not tested).
+  established**. It is not independent batch noise (which has no lag structure; propagated batch noise is not tested), and the linear
+  heavy-ball formula does not describe it. In every arm measured the top directions are at or beyond their edge of stability (the
+  b1 = 0 arm far beyond it, F12), so the edge of stability is the common factor and the leading candidate; not yet tested below it.
 - No slow drift over 500 steps; in a fixed frame no mode has a detectable persistent mean gradient over 80-1,000 steps.
 - The fluctuation's leading directions are few, persistent, and lie largely along the top curvature eigenvectors (target block).
 
@@ -139,7 +140,10 @@ from 32 output probes) (`$SCRATCH/kx_tests/ring_test.py`, `$SCRATCH/swin_ring/ri
 | SOAP, b1 0 (no momentum), lr 4.24e-3 | -0.21 / -0.12 in the lowest decile; ~0 in deciles 3-10 | -0.22 to -0.30 in deciles 3-10 | +0.08 to +0.11 in deciles 3-10 | ~0 |
 
 - **Without momentum the short-period oscillation remains**, and is stronger at lag 2 than with momentum (lag 1 ~0, lag 2 ~ -0.25, lag
-  5 ~ +0.10). Momentum is therefore not required for it; with momentum its cause is not identified. The period is not determined from
+  5 ~ +0.10). **But this arm is far beyond its own edge of stability:** without momentum a direction is stable only for a < 2, and at
+  lr 4.24e-3 the top directions sit at a ~ 49-68 (F7). A plain step past its edge cannot converge along those directions; nonlinear
+  edge-of-stability dynamics give period-2 flips and period-doubled cycles. So this arm shows only that the linear heavy-ball formula
+  does not describe the oscillation; it does not separate the oscillation from the edge of stability. The period is not determined from
   lags 1, 2 and 5 (lags 3-4 were not stored; no single damped cosine fits all three), and lag 5 may be tied to SOAP's 10-step basis
   refresh.
 - For SOAP the heavy-ball prediction (a ~ 190, K = 0.02: theta ~ 157 deg, period ~ 2.3 steps) requires a strongly negative lag 1 and a
@@ -159,14 +163,16 @@ from 32 output probes) (`$SCRATCH/kx_tests/ring_test.py`, `$SCRATCH/swin_ring/ri
   batch noise only, and F9 finds no detectable persistent mean in a fixed frame.
 - "The fluctuation is batch noise propagated through the optimizer": wrong as the whole explanation (F3, F4); a propagated part is
   present at the smooth end (F4).
-- "The fluctuation is the top directions' heavy-ball momentum oscillation leaking into every mode" (this note's F10, earlier
-  revision): not supported. The short-period oscillation persists without momentum (F12), and the heavy-ball period is wrong for SOAP.
+- "The fluctuation is the top directions' heavy-ball momentum oscillation, at the period of the linear formula" (this note's F10,
+  earlier revision): not supported; the linear formula's period is wrong for SOAP (F12). Near or past the edge of stability the
+  dynamics are nonlinear, so the edge of stability itself is not ruled out (the b1 = 0 arm ran far past its own edge).
 
 ## Open
 
-- **Origin of the period-3-4 oscillation.** Candidates, not tested: a nonlinear edge-of-stability cycle of the top directions (period
-  doubling), the dynamics of SOAP's second-moment normalisation, structure in the data order. Discriminating runs: frozen batch with
-  b1 = 0; shuffled batch order; a plain gradient step without the second-moment normalisation.
+- **Origin of the short-period oscillation.** Leading candidate: the nonlinear edge-of-stability motion of the top directions (all
+  measured arms are at or past their edge). The decisive run: b1 = 0 with the lr lowered until the top a < 2 (about 30-100x lower),
+  tracking the top stiffness; the oscillation should vanish if it is the edge of stability. Other candidates: SOAP's second-moment
+  normalisation dynamics, structure in the data order (shuffled-order run).
 - The F2-F5 measurements on the per-tensor Kalman checkpoints.
 - Where the fluctuation outside the top-10 subspace lies: F7 covers only the top-10 subspace (28-42 % of V(1), target block), of which
   29-41 % is outside the top 20 curvature eigenvectors.
