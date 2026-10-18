@@ -526,16 +526,30 @@ _x0, _y0 = pairs(int(starts[0])); YSC = float(_y0.std()); del _x0, _y0
 NTR = len(starts) * CH
 XB = torch.empty(a.buffer * CH, *HW).pin_memory(); YB = torch.empty(a.buffer * CH, *HW).pin_memory()
 _q = queue.Queue(maxsize=4); STAT = {'chunks': 0, 'wait': 0.0}
-def _loader():
+def _order():                                                     # the chunk order (deterministic in the seed)
     rng = np.random.default_rng(2000 + a.seed)
     while True:
-        for c0 in rng.permutation(starts):
-            x, y = pairs(int(c0)); _q.put((x, y / YSC))
-threading.Thread(target=_loader, daemon=True).start()
-for k in range(a.buffer):
-    x, y = _q.get(); XB[k * CH:(k + 1) * CH] = x; YB[k * CH:(k + 1) * CH] = y
-STAT['chunks'] = a.buffer; REPL = max(1, int(round(CH / a.batch))); _slot = [0]; _calls = [0]
+        for c0 in rng.permutation(starts): yield int(c0)
+REPL = max(1, int(round(CH / a.batch)))
+_RES = torch.load(os.path.expandvars(a.resume), weights_only=False, map_location='cpu') if a.resume else None
+_nrep = _RES['calls'] // REPL if _RES else 0                      # buffer replacements done before the saved step
+def _loader(skip):
+    it = _order()
+    for _ in range(skip): next(it)                                  # chunks already consumed: skipped, not read
+    for c0 in it:
+        x, y = pairs(c0); _q.put((x, y / YSC))
+threading.Thread(target=_loader, args=(a.buffer + _nrep,), daemon=True).start()
+if _RES is None:
+    for k in range(a.buffer):
+        x, y = _q.get(); XB[k * CH:(k + 1) * CH] = x; YB[k * CH:(k + 1) * CH] = y
+else:                                                               # exact resume: rebuild the buffer from the chunk order directly
+    _it = _order(); _ord = [next(_it) for _ in range(a.buffer + _nrep)]
+    for k in range(a.buffer):                                       # slot k holds the last chunk assigned to it
+        last = [i for i in range(_nrep) if i % a.buffer == k]
+        x, y = pairs(_ord[a.buffer + last[-1]] if last else _ord[k]); XB[k * CH:(k + 1) * CH] = x; YB[k * CH:(k + 1) * CH] = y / YSC
+STAT['chunks'] = a.buffer + _nrep; _slot = [_nrep % a.buffer]; _calls = [_RES['calls'] if _RES else 0]
 _gs = torch.Generator(device='cpu'); _gs.manual_seed(1000 + a.seed)
+if _RES is not None: _gs.set_state(_RES['gs'])
 def draw(m):
     _calls[0] += 1
     if _calls[0] % REPL == 0:
@@ -924,17 +938,12 @@ def save_state(step):
     os.replace(f'{a.state_dir}/state_{step}.pt.tmp', f'{a.state_dir}/state_{step}.pt')
 if a.resume:
     assert WORLD == 1 and a.opt == 'soap', '--resume: single-GPU SOAP runs'
-    _st = torch.load(os.path.expandvars(a.resume), weights_only=False, map_location=DEV)
+    _st = _RES
     net.load_state_dict(_st['net']); opt.load_state_dict(_st['opt'])
     for _g, _b in zip(opt.param_groups, BASE): _g['lr'] = _b               # restored to the base lr; the loop sets lr x fac each step
-    while _calls[0] < _st['calls']:                                         # replay the data stream to the saved position: the loader
-        _calls[0] += 1                                                       # thread delivers the same chunks in the same order
-        if _calls[0] % REPL == 0:
-            x, y = _q.get(); s0 = _slot[0] * CH; XB[s0:s0 + CH] = x; YB[s0:s0 + CH] = y; _slot[0] = (_slot[0] + 1) % a.buffer; STAT['chunks'] += 1
-        torch.randint(0, a.buffer * CH, (a.batch,), generator=_gs)
-    assert _slot[0] == _st['slot'] and torch.equal(_gs.get_state(), _st['gs'].cpu()), 'data stream replay mismatch'
+    assert _slot[0] == _st['slot'] and _calls[0] == _st['calls'], 'data stream position mismatch'
     torch.set_rng_state(_st['cpu_rng'].cpu()); torch.cuda.set_rng_state(_st['cuda_rng'].cpu())
-    START = _st['step'] + 1; del _st
+    START = _st['step'] + 1; del _st, _RES
     print(f'resumed full state from {a.resume}: continuing at step {START}', flush=True)
 
 # ---------------- training
