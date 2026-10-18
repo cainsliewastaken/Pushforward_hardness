@@ -478,6 +478,9 @@ p.add_argument('--soap_v', default='adam', choices=['adam', 'adafactor', 'kron']
 p.add_argument('--kal_smooth', type=float, default=0.9, help='TEST (--soap_kal adapt): smoothing of the per-tensor sums of e_t e_t-1 and e_t^2 that drive the gain (0.9 = the inherited value)')
 p.add_argument('--pm4_beta', type=float, default=0.9, help='TEST (--soap_kal_permode 4): smoothing of the per-mode sums of e_t e_t-1 and e_t^2 (0.9 = the per-tensor rule)')
 p.add_argument('--pm4_split', type=int, default=0, help='TEST (--soap_kal_permode 4): reproducibility of the per-mode signal: at each evaluation, the across-mode correlation of the per-mode lag statistic rho = av / bv with its value at the previous evaluation (windows far apart in time; set --pm4_beta so the EMA window is much shorter than --eval_every). An even / odd split is not used: neighbouring products share an innovation and give a negative correlation on pure noise (checked)')
+p.add_argument('--pm4_pool', type=int, default=0, help='CHECK (--soap_kal_permode 4): every mode is fed the tensor sums ac / bc instead of its own; must reproduce --soap_kal adapt bit for bit (tests the per-mode state, ordering and application with a non-trivial gain path)')
+p.add_argument('--pm4_rel', type=int, default=0, help='TEST (--soap_kal_permode 4): diagnostic; per-mode gains rescaled to the tensor level, K_i = K_T exp(log Kv_i - mean log Kv), clamped to [--pm4_rel_kmin, 1]: keeps the per-mode assignment, removes the change of overall level')
+p.add_argument('--pm4_rel_kmin', type=float, default=0.001)
 p.add_argument('--pm4_shuffle', type=int, default=0, help='TEST (--soap_kal_permode 4): control; the per-mode gains are applied after a fresh random permutation across the modes of each tensor every step (same distribution of gains, no relation to the mode; own RNG)')
 p.add_argument('--kal_stiff_kmin', type=float, default=0.001, help='TEST: lower clamp of the stiffness-scaled per-mode gain')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
@@ -656,7 +659,8 @@ else:                                   # baselines: torch-style decoupled decay
                                 if state.get("Kv") is not None and state["eprev"] is not None and fresh:   # permode 4
                                     b4_ = a.pm4_beta; c4_ = 0.1 if b4_ == 0.9 else 1 - b4_     # default keeps the original arithmetic exactly
                                     state["av"].mul_(b4_).add_(c4_ * e * state["eprev"]); state["bv"].mul_(b4_).add_(c4_ * e * e)
-                                    state["Kv"] = (state["Kv"] * torch.exp(a.kal_eta * state["av"] / state["bv"])).clamp(a.kal_kmin, 1.0)
+                                    if a.pm4_pool: state["Kv"] = (state["Kv"] * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(a.kal_kmin, 1.0)   # check path
+                                    else: state["Kv"] = (state["Kv"] * torch.exp(a.kal_eta * state["av"] / state["bv"])).clamp(a.kal_kmin, 1.0)
                                 if state.get("delta") is not None and state["eprev"] is not None and fresh:
                                     ep = state["eprev"]; rho = e * ep / (e * e + ep * ep + 1e-30)     # per-mode lag signal, layer mean removed
                                     state["delta"].add_(a.kal_pm_eta * (rho - rho.mean())).clamp_(-4.0, 4.0)
@@ -664,6 +668,8 @@ else:                                   # baselines: torch-style decoupled decay
                             Km = (K * torch.exp(state["delta"])).clamp(a.kal_kmin, 1.0) if state.get("delta") is not None else K
                             if state.get("Kv") is not None:                          # permode 4
                                 Km = state["Kv"]
+                                if a.pm4_rel:                           # diagnostic: per-mode pattern only, overall level from the tensor rule
+                                    lg_ = torch.log(Km); Km = (K * torch.exp(lg_ - lg_.mean())).clamp(a.pm4_rel_kmin, 1.0)
                                 if a.pm4_shuffle:                       # control: same gains, assigned to random modes each step
                                     if not hasattr(self, "_g4"): self._g4 = torch.Generator(device=Km.device); self._g4.manual_seed(12345)
                                     Km = Km.flatten()[torch.randperm(Km.numel(), generator=self._g4, device=Km.device)].view_as(Km)
