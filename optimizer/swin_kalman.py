@@ -1056,8 +1056,8 @@ def dump_state(step, xb, yb, cf, keep=False):
             eA, QA = torch.linalg.eigh(Af.double()); eS, QS = torch.linalg.eigh(Sf.double())
             gn[n_ + '.weight'] = dict(QA=QA.flip(1).float().cpu(), eA=eA.flip(0).float().cpu(), QS=QS.flip(1).float().cpu(), eS=eS.flip(0).float().cpu())
         d_['gn'] = gn
-        if keep: _DUMP_PENDING[step] = d_
-        else: torch.save(d_, f'{a.dump_dir}/step_{step}.pt')
+    if keep: _DUMP_PENDING[step] = d_
+    else: torch.save(d_, f'{a.dump_dir}/step_{step}.pt')
 SH = None
 if a.twin:
     assert a.opt in ('kronq', 'soap') and a.twin_lr > 0 and a.twin_dir
