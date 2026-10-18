@@ -500,6 +500,11 @@ p.add_argument('--kfd_rank', type=int, default=0, help='TEST (--soap_kal adapt, 
                'fluctuation online (Oja on d_t = G_t - G_t-1, weight space, rate --kfd_beta) and give the innovation component along them its own gains K_U (one per direction, whitening rule). '
                'Update = per-tensor update + U [(K_U - K_T) * U^T E] mapped to SOAP basis; exactly 0 when K_U = K_T (--kfd_pool 1 check is bitwise)')
 p.add_argument('--kfd_beta', type=float, default=0.99); p.add_argument('--kfd_pool', type=int, default=0)
+p.add_argument('--pm5', type=int, default=0, help='TEST (--soap_kal adapt; 2-D tensors preconditioned on both sides): FACTORED per-mode gain K_ab = exp(alpha_a + beta_b) (o + n numbers per matrix) '
+               'in a stable frame reset to SOAP basis every --pm5_frame steps (alpha, beta, statistics carried by column-normalised squared overlaps). 1 = row / column lag-1 whitening '
+               '(the tensor rule pooled per row and per column, each at rate eta/2); 2 = direct drift-to-noise: half-batch noise r per step and covariance matching q = K(2-K) E[e^2] - 2 K r, '
+               'pooled per row / column (EMA --pm5_beta), log K_ab = log K*_row + log K*_col - log K*_all (split backward). Applied as a correction to the per-tensor update; --pm5_pool 1 = exact check')
+p.add_argument('--pm5_frame', type=int, default=200); p.add_argument('--pm5_beta', type=float, default=0.99); p.add_argument('--pm5_pool', type=int, default=0)
 p.add_argument('--pm4_shuffle', type=int, default=0, help='TEST (--soap_kal_permode 4): control; the per-mode gains are applied after a fresh random permutation across the modes of each tensor every step (same distribution of gains, no relation to the mode; own RNG)')
 p.add_argument('--kal_stiff_kmin', type=float, default=0.001, help='TEST: lower clamp of the stiffness-scaled per-mode gain')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
@@ -772,6 +777,48 @@ else:                                   # baselines: torch-style decoupled decay
                                 else: Km = K.expand_as(exp_avg_sq)
                                 state["Km_st"] = Km
                             exp_avg.add_(Km * e); state["kprod"].mul_(1 - K)                   # bias correction from the tensor gain
+                            if a.pm5 and a.soap_kal == 'adapt' and grad.dim() == 2 and len(state['Q']) == 2 and all(len(q_) for q_ in state['Q']):
+                                QL_, QR_ = state['Q'][0].float(), state['Q'][1].float(); o5_, n5_ = grad.shape; dv_ = grad.device
+                                if state.get("Qs5") is None or int(state["step"]) % a.pm5_frame == 1:     # (re)set the stable frame
+                                    Qn_ = [QL_.clone(), QR_.clone()]
+                                    if state.get("Qs5") is None:
+                                        state["al5"] = torch.zeros(o5_, device=dv_); state["be5"] = torch.zeros(n5_, device=dv_)
+                                        for k_, d_ in (("ar5", o5_), ("br5", o5_), ("ac5", n5_), ("bc5", n5_), ("cr5", o5_), ("rr5", o5_), ("cc5", n5_), ("rc5", n5_)): state[k_] = torch.zeros(d_, device=dv_)
+                                        state["n5"] = torch.zeros((), device=dv_)
+                                    else:                               # carry the row / column vectors into the new frame
+                                        for ind, (qo, qn) in enumerate(zip(state["Qs5"], Qn_)):
+                                            W = (qo.double().T @ qn.double()).pow(2); W = W / W.sum(0, keepdim=True).clamp_min(1e-30)
+                                            ks_ = ("al5", "ar5", "br5", "cr5", "rr5") if ind == 0 else ("be5", "ac5", "bc5", "cc5", "rc5")
+                                            for k_ in ks_: state[k_] = (state[k_].double() @ W).float()
+                                    state["Qs5"] = Qn_; state["es5_prev"] = None
+                                A5_ = state["Qs5"][0].T @ QL_; B5_ = QR_.T @ state["Qs5"][1]
+                                es5_ = A5_ @ e.float() @ B5_; bb_ = a.pm5_beta
+                                K5_ = torch.exp(state["al5"][:, None] + state["be5"][None, :]).clamp(a.kal_kmin, 1.0)
+                                if a.pm5 == 1 and state["es5_prev"] is not None and not a.pm5_pool:
+                                    pr_ = es5_ * state["es5_prev"]; sq_ = es5_ * es5_
+                                    state["ar5"].mul_(0.9).add_(0.1 * pr_.sum(1)); state["br5"].mul_(0.9).add_(0.1 * sq_.sum(1))
+                                    state["ac5"].mul_(0.9).add_(0.1 * pr_.sum(0)); state["bc5"].mul_(0.9).add_(0.1 * sq_.sum(0))
+                                    lo_ = 0.5 * math.log(a.kal_kmin)
+                                    state["al5"] = (state["al5"] + 0.5 * a.kal_eta * state["ar5"] / state["br5"].clamp_min(1e-30)).clamp(lo_, 0.0)
+                                    state["be5"] = (state["be5"] + 0.5 * a.kal_eta * state["ac5"] / state["bc5"].clamp_min(1e-30)).clamp(lo_, 0.0)
+                                if a.pm5 == 2 and not a.pm5_pool:       # direct drift-to-noise from the split backward
+                                    g1p5_ = self.project(self.g1[id(p)], state, merge_dims=group["merge_dims"], max_precond_dim=group['max_precond_dim']).float()
+                                    rs_ = (A5_ @ (2 * g1p5_ - grad_projected.float()) @ B5_) ** 2; sq_ = es5_ * es5_
+                                    wq_ = K5_ * (2 - K5_) * sq_; wr_ = 2 * K5_ * rs_                     # per mode: q = K(2-K) e^2 - 2 K r (covariance matching)
+                                    state["cr5"].mul_(bb_).add_((1 - bb_) * (wq_ - wr_).sum(1)); state["rr5"].mul_(bb_).add_((1 - bb_) * rs_.sum(1))
+                                    state["cc5"].mul_(bb_).add_((1 - bb_) * (wq_ - wr_).sum(0)); state["rc5"].mul_(bb_).add_((1 - bb_) * rs_.sum(0)); state["n5"].add_(1)
+                                    if float(state["n5"]) >= 20:
+                                        Ks_ = lambda ph: ((-ph + torch.sqrt(ph * ph + 4 * ph)) / 2).clamp(a.kal_kmin, 1.0)
+                                        kr_ = Ks_((state["cr5"] / state["rr5"].clamp_min(1e-30)).clamp_min(0)); kc_ = Ks_((state["cc5"] / state["rc5"].clamp_min(1e-30)).clamp_min(0))
+                                        ka_ = Ks_((state["cr5"].sum() / state["rr5"].sum().clamp_min(1e-30)).clamp_min(0))
+                                        state["al5"] = torch.log(kr_) - 0.5 * torch.log(ka_); state["be5"] = torch.log(kc_) - 0.5 * torch.log(ka_)
+                                if a.pm5_pool:                          # check path: every mode exactly at the tensor gain
+                                    state["al5"] = torch.full((o5_,), float(torch.log(K)), device=dv_); state["be5"] = torch.zeros(n5_, device=dv_)
+                                    K5_ = K.expand(o5_, n5_)
+                                else: K5_ = torch.exp(state["al5"][:, None] + state["be5"][None, :]).clamp(a.kal_kmin, 1.0)
+                                state["es5_prev"] = es5_; state["K5_stat"] = (float(K5_.min()), float(K5_.median()), float(K5_.max()), float((K5_ <= a.kal_kmin * 1.0001).float().mean()))
+                                Dk_ = K5_ - K
+                                if bool((Dk_ != 0).any()): exp_avg.add_((A5_.T @ (Dk_ * es5_) @ B5_.T).to(exp_avg.dtype))
                             if a.kfd_rank > 0 and a.soap_kal == 'adapt' and grad.dim() == 2 and len(state['Q']) == 2 and all(len(q_) for q_ in state['Q']):
                                 mg_ = dict(merge_dims=group["merge_dims"], max_precond_dim=group['max_precond_dim'])
                                 gw_ = grad.float().flatten(); r_ = a.kfd_rank
@@ -1108,7 +1155,7 @@ for step in range(START, a.steps + 1):
     else:
         if a.opt == 'kronq' and (a.kal_transport or a.kq_swap):    # explicit capture (the transport's second forward must not record)
             with opt.capture(not a.kq_swap): out = net(xb)
-        elif a.opt == 'soap' and a.soap_kal_permode in (2, 3): out = None # forward and backward in two halves below
+        elif a.opt == 'soap' and (a.soap_kal_permode in (2, 3) or a.pm5 == 2): out = None # forward and backward in two halves below
         else: out = net(xb)
         loss = F.mse_loss(out, yb) if out is not None else None
         if WORLD > 1: loss = loss / WORLD                     # local mean x (local / global batch): per-row gradients as on one GPU
@@ -1171,7 +1218,7 @@ for step in range(START, a.steps + 1):
         if a.kq_ceil_late > 0 and step > a.kq_ceil_late * a.steps:
             _c = a.u_clamp * (1 - (step / a.steps - a.kq_ceil_late) / (1 - a.kq_ceil_late))
             for L in opt.layers: L.u.clamp_(max=_c)
-    elif a.opt == 'soap' and a.soap_kal_permode in (2, 3):    # SOAP + model-based per-mode Kalman gain: split-half backward
+    elif a.opt == 'soap' and (a.soap_kal_permode in (2, 3) or a.pm5 == 2):    # SOAP + model-based per-mode Kalman gain: split-half backward
         assert WORLD == 1, 'soap_kal_permode 2: single GPU (the split-half noise is taken from two half-batch backwards)'
         opt.zero_grad(set_to_none=True); hb_ = xb.shape[0] // 2
         l1 = F.mse_loss(net(xb[:hb_]), yb[:hb_]) / 2; l1.backward()
@@ -1269,6 +1316,7 @@ for step in range(START, a.steps + 1):
                                          for st in _st if st.get('Km_st') is not None],
                                   v_cmp=[[round(x, 4) for x in st['v_cmp']] for st in _st if st.get('v_cmp') is not None],
                                   Kv2=[round(float(st['Kv2']), 5) for st in _st if st.get('Kv2') is not None],
+                                  pm5=[[round(x, 5) for x in st['K5_stat']] for st in _st if st.get('K5_stat') is not None],
                                   kfd=[dict(KU=[round(float(x), 4) for x in st['KU']], K_T=round(float(st['K']), 4)) for st in _st if st.get('KU') is not None],
                                   pm4=[dict(q=[round(float(x), 3) for x in torch.quantile(torch.log10(st['Kv'].flatten().float()[:2**24]), torch.tensor([0.1, 0.5, 0.9], device=st['Kv'].device))],
                                             at_floor=round(float((st['Kv'] <= a.kal_kmin * 1.0001).float().mean()), 4), K_T=round(float(st['K']), 4),
