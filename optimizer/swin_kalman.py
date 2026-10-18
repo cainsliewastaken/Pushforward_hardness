@@ -477,6 +477,7 @@ p.add_argument('--kq_step', default='sign', choices=['sign', 'adam', 'adamu', 'l
 p.add_argument('--ckpt_dir', default=''); p.add_argument('--ckpt_at', default='0.1,0.2,0.3'); p.add_argument('--rewind', default='')
 p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); p.add_argument('--decay_cut', type=float, default=0.6667)
 p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
+p.add_argument('--ema_half', default='', help='ANALYSIS: comma list of half-lives (steps) of weight EMAs, started at the first step of this run; each is evaluated at every eval as val_ema<H>')
 p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--kal_floor_lr', type=float, default=0.0, help='TEST (--soap_kal adapt): gain floor follows the lr schedule, floor_t = --kal_kmin x (lr_t / lr_peak)^(-p): p = 1 shortens the averaging horizon in proportion to the lr (horizon ~ lr), p < 0 lengthens it as the lr falls')
 p.add_argument('--kal_hold_decay', type=int, default=0, help='TEST (--soap_kal adapt, --sched wsd): from the decay start on, the gain is held at --kal_kmin instead of adapting (the rule otherwise releases it late in the decay)')
 p.add_argument('--kal_ramp', type=int, default=0, help='TEST (--soap_kal fixed): the gain follows a fixed log-linear schedule from 1 - --kal_b_start to 1 - --kal_b_end over this many steps (a beta1 warm-up, as AdEMAMix warms its slow beta), then stays'); p.add_argument('--kal_b_start', type=float, default=0.9); p.add_argument('--kal_b_end', type=float, default=0.995)
@@ -1027,6 +1028,8 @@ if a.resume:
     print(f'resumed full state from {a.resume}: continuing at step {START}', flush=True)
 
 # ---------------- training
+EMA_H = [int(x) for x in a.ema_half.split(',') if x]
+EMA = {h_: [q.detach().float().clone() for q in net.parameters()] for h_ in EMA_H}   # started at the (resumed) weights
 tw = 0.0
 for step in range(START, a.steps + 1):
     _p = (step - 1) / a.steps                                   # learning-rate schedule after warmup (--sched)
@@ -1154,6 +1157,11 @@ for step in range(START, a.steps + 1):
                 coef = (dW * W0m).sum((1, 2), keepdim=True) / (W0m * W0m).sum((1, 2), keepdim=True).clamp_min(1e-30); dW = (dW - coef * W0m).reshape(w0.shape[0], -1)
                 m_.weight.copy_(w0 + dW[:, :-1]); m_.bias.copy_(b0 + dW[:, -1])
     torch.cuda.synchronize(); tw += time.time() - t0
+    if EMA_H:                                                 # ANALYSIS: exponential moving averages of the weights (--ema_half)
+        with torch.no_grad():
+            for h_, E_ in EMA.items():
+                b_ = 0.5 ** (1.0 / h_)
+                for e_, q_ in zip(E_, net.parameters()): e_.mul_(b_).add_(q_.detach().float(), alpha=1 - b_)
     if upd_now:
         with torch.no_grad(): emit('rel_upd', {n_: float((q - W0[n_]).norm() / (W0[n_].norm() + 1e-30)) for n_, q in net.named_parameters()}, step)
         del W0
@@ -1163,6 +1171,14 @@ for step in range(START, a.steps + 1):
         torch.save({n_: q.detach().cpu() for n_, q in net.named_parameters()}, f'{a.ckpt_dir}/W_{step}.pt'); open(f'{a.ckpt_dir}/W_{step}.pt.ok', 'w').close()
     if step % a.eval_every == 0 or step == a.steps:
         v = val_mse(); emit('val', v, step)
+        if EMA_H:                                             # val of each weight EMA (weights swapped in, then restored)
+            with torch.no_grad():
+                keep = [q.detach().clone() for q in net.parameters()]
+                for h_, E_ in EMA.items():
+                    for e_, q_ in zip(E_, net.parameters()): q_.copy_(e_.to(q_.dtype))
+                    emit(f'val_ema{h_}', val_mse(), step)
+                for k_, q_ in zip(keep, net.parameters()): q_.copy_(k_)
+                del keep
         if WORLD > 1:                                         # the replicas must stay identical: log the spread of a weight checksum
             cs_ = torch.tensor([float(sum(q.double().abs().sum() for q in net.parameters()))], device=DEV, dtype=torch.float64)
             hi_, lo_ = cs_.clone(), cs_.clone(); dist.all_reduce(hi_, dist.ReduceOp.MAX); dist.all_reduce(lo_, dist.ReduceOp.MIN)
