@@ -1,4 +1,4 @@
-# Kalman-filtered momentum on the Swin: decisions, results, open work, experiment rules (updated 2026-10-17)
+# Kalman-filtered momentum on the Swin: decisions, results, open work, experiment rules (updated 2026-10-18)
 
 Scope: the Swin on 2D turbulence (Shifter `nersc/pytorch:26.01.01`). MLP results are not used here (user rule). Numbers are final
 validation MSE, seed 1 / seed 2, unless stated.
@@ -50,15 +50,44 @@ Measured in this branch (2 seeds each; "as implemented"):
 Interpretations, not tests: the per-mode estimators used were the noisiest available, so "per-mode gains cannot work" is not shown;
 the gradient noise-scale numbers are upward-biased; the mechanism readings rest on twin-dump measurements.
 
-## 4. Per-mode gains: why they tie, and the only version worth trying
+## 4. Per-mode gains (updated 2026-10-18; supersedes the 2026-10-17 text, which explained the ties wrongly)
 
-Local-level model per mode: g = mu + n, mu_t = mu_{t-1} + w, Var n = r, Var w = q; optimal gain K*(q/r) = (-phi + sqrt(phi^2 + 4 phi)) / 2.
-r can be measured inside a step from two half-batch gradients, r = E[(h1 - h2)^2] / 4 (checked numerically); q from the innovation
-variance, q = K (2 - K) E[e^2] - 2 K r (checked numerically). But q is a small difference of large numbers when q << r: a mode's own
-history can set its gain only after about **H > 8 r / q** steps (q / r = 0.01: ~800 steps; 0.001: ~8,000), longer than most modes
-keep their identity. This explains both per-mode results (they tie). A larger batch divides r and so H by the batch factor. The only
-principled per-mode version shrinks each mode's estimate toward the per-tensor value by its own reliability (empirical Bayes), which
-cannot do worse than the per-tensor gain. Low priority: the expected gain at this batch is small.
+**Result.** Per-mode gains beat the per-tensor gain once each mode's statistics follow its direction. 6k steps, constant lr after
+warmup, batch 128, lr 2.1e-3, floor 0.005, factor EMA (`--soap_shampoo_beta`) 0.99 in every arm; ratio of final val to the matched
+per-tensor control (same code path, same seed):
+
+| Version | Seed 3 | Seed 4 | Seed 5 | Mean | Extra memory per m x n matrix |
+|---|---|---|---|---|---|
+| Version 4 + transport (`--soap_kal_permode 4 --pm4_transport 1`) | 0.973 | 0.916 | 0.879 | **0.923** | 3mn |
+| Factored, row x column whitening (`--pm5 1 --pm5_frame 200`) | 0.985 | 0.964 | 0.929 | **0.959** | m + n |
+
+Both win on every seed at every evaluation; the lead is largest early (0.76 and 0.89 at step 500) and narrows. Full length with the
+WSD decay: running (`$SCRATCH/swin_full15`, 15k, seeds 3-5, all three arms). Commit 2509a27 for all of the above.
+
+**Noise floor.** Two per-tensor controls that differ only in floating-point path (plain vs split backward) end 2.9 % apart at 6k on
+the same seed. Single-seed differences below ~3 % at 6k are noise.
+
+**Why the earlier per-mode versions failed (measured from the twin dumps, `$SCRATCH/swin_twin2`, and the old SOAP dumps).**
+- SOAP's bulk eigenvectors spin inside near-degenerate bands (median relative eigenvalue gap 0.000-0.02 in the bulk): the
+  single-vector overlap with the basis 100 steps earlier is at chance, while the band SUBSPACE persists well above chance over
+  2,000 steps (subspace overlap 0.45-0.68 against 0.20-0.40 at random).
+- Version 4 kept its per-mode statistics by sort position, as SOAP keeps v, so after each refresh they described directions that
+  were gone: 33-48 % worse than the per-tensor gain at 24k (3 seeds). With overlap transport (column-normalised squared overlaps,
+  float64; TF32 matmuls err ~1e-4) the deficit becomes the lead above. Smoothing 0.99 instead of 0.9 made the old version worse
+  (a longer memory mixed more unrelated directions), which is how the cause was found.
+- In a fixed frame, per-mode drift relative to batch noise (~q/r) is reproducible between independent halves (+0.58 to +0.72 late,
+  rising over training) and row x column separable (the additive fit recovers 88-117 % of the reproducible structure); in SOAP's
+  rotating frame it is washed out (+0.02 to +0.30). Per-step noise from a half-batch gradient: the median mode beats its noise within
+  1-9 samples in a fixed frame late in training, against 17-46 in SOAP's frame. The earlier "140-285 samples" counted drift as noise.
+
+**Tried and failed (one seed each unless stated; all with exact pooled checks passing):** stiffness-scaled gains K_T (v/v_ref)^p, all
+p in [-0.5, 0.5] (both signs lose; -0.5 diverged); per-mode gains in a stable frame with single-mode lag-1 statistics (+9.7 %);
+fluctuation-direction filter, rank 10 per matrix (+27 %, and r x params memory); factored gains with direct drift-to-noise by
+covariance matching (x10.7: the optimizer's own fluctuation is read as drift, gains held near 1); SOAP's v transported instead of
+re-sorted (+2.8 %, within noise); frame + filter combined (diverged: the two corrections double-apply along the tracked directions).
+
+**Kalman vs SOAP on the same trajectory (twin, SOAP shadow b1 0.98 at lr 4.24e-3):** update cosine 0.65-0.86; the Kalman update is
+0.17-0.20 x SOAP's late in training at half its lr, i.e. about a third per unit lr: the longer average cancels more noise.
 
 ## 5. Open work for the method (WSD from now on)
 
@@ -85,6 +114,12 @@ Flawed setups so far:
 | Mid-run numbers read as results | many | leads repeatedly faded | finals only; mid-run labelled |
 | Reimplementation run before an equivalence check | Kalman reimplementation | gain-ordering bug ran briefly | feature-off must reproduce the control first |
 | Work proposed without reading the other branch | fork, 2026-10-17 | re-asked a settled question; hybrid differences discussed after the decision | read the other chat's latest results before proposing |
+| Per-mode state kept by sort position across basis refreshes | per-mode versions 1-4 | statistics described vanished directions; 33-48 % worse | carry per-mode state by overlap (transport) or keep it in a stable frame |
+| Per-mode statistics centred on the tensor gain without a reason | per-mode v2-3, stiffness rule | forced half the modes below the tensor gain; hid a 1.4-4x disagreement | no centring unless derived; report raw levels |
+| Reference run from before a data-order change | 2k checks, 2026-10-17 | false "bug" in an equivalence check | rerun the reference on the same commit |
+| TF32 matmuls in exactness checks | transport | 1e-4 errors broke bitwise checks | float64 (or fp32 with TF32 off) for transport and checks |
+| Two corrections applied to the same components | frame + filter arm | divergence | compose corrections explicitly; check the combination pooled |
+| Claimed sample requirements extrapolated from one case | "40,000 samples" | overgeneralised | state the case and scaling (~1/K*^2) with any count |
 
 Checklist before any run:
 1. The question, and what each outcome would change, written down first.
