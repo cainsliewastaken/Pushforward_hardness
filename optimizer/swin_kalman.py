@@ -454,6 +454,7 @@ p.add_argument('--kq_null', type=int, default=0, help='TEST: remove the per-head
 p.add_argument('--kq_hz', type=float, default=50.0, help='kq_step long: time constant of the step EMA')
 p.add_argument('--kq_log_mult', type=int, default=0); p.add_argument('--kq_log_modes', type=int, default=4096)
 p.add_argument('--kq_kalman', default='', choices=['', 'adapt', 'fixed', 'order2']); p.add_argument('--kal_trust', type=float, default=0.0); p.add_argument('--kal_beta', type=float, default=0.9); p.add_argument('--kal_start', type=int, default=500)
+p.add_argument('--decay_shape', default='linear', choices=['linear', 'sqrt', 'cos'], help='--decay_start cooldown shape: linear, 1 - sqrt (fast first drop, long tail at small lr), or cosine')
 p.add_argument('--decay_start', type=int, default=0, help='--sched wsd: explicit decay start step (0 = from --decay_frac); -1 = never (stable only)'); p.add_argument('--decay_len', type=int, default=0, help='--sched wsd with --decay_start: decay length in steps')
 p.add_argument('--save_state', default='', help='comma list of steps at which to save the FULL training state (weights, optimizer state, step, rng, data position) to --state_dir'); p.add_argument('--state_dir', default='')
 p.add_argument('--resume', default='', help='full-state file from --save_state: continue from that step exactly (same data stream; schedule from --sched / --decay_start / --decay_len)')
@@ -963,7 +964,9 @@ for step in range(START, a.steps + 1):
     _p = (step - 1) / a.steps                                   # learning-rate schedule after warmup (--sched)
     if a.sched == 'cosine': _d = a.lr_min + (1 - a.lr_min) * 0.5 * (1 + math.cos(math.pi * _p))
     elif a.sched == 'wsd' and a.decay_start != 0:            # explicit decay start / length (-1: stable only)
-        _d = 1.0 if (a.decay_start < 0 or step <= a.decay_start) else max(a.lr_min, 1 - (1 - a.lr_min) * (step - a.decay_start) / max(a.decay_len, 1))
+        _x = 0.0 if (a.decay_start < 0 or step <= a.decay_start) else min(1.0, (step - a.decay_start) / max(a.decay_len, 1))
+        _sh = {'linear': _x, 'sqrt': math.sqrt(_x), 'cos': 0.5 * (1 - math.cos(math.pi * _x))}[a.decay_shape]   # fraction of the way down
+        _d = 1 - (1 - a.lr_min) * _sh
     elif a.sched == 'wsd': _d = 1.0 if _p < 1 - a.decay_frac else 1 - (1 - a.lr_min) * (_p - (1 - a.decay_frac)) / a.decay_frac
     else: _d = (1 - _p) ** a.lr_pow
     fac = (min(1.0, step / a.warmup) if a.warmup else 1.0) * _d; lr = a.lr * fac
