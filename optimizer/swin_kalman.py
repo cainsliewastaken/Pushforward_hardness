@@ -470,6 +470,7 @@ p.add_argument('--decay_shape', default='linear', choices=['linear', 'sqrt', 'co
 p.add_argument('--decay_start', type=int, default=0, help='--sched wsd: explicit decay start step (0 = from --decay_frac); -1 = never (stable only)'); p.add_argument('--decay_len', type=int, default=0, help='--sched wsd with --decay_start: decay length in steps')
 p.add_argument('--save_state', default='', help='comma list of steps at which to save the FULL training state (weights, optimizer state, step, rng, data position) to --state_dir'); p.add_argument('--state_dir', default='')
 p.add_argument('--resume', default='', help='full-state file from --save_state: continue from that step exactly (same data stream; schedule from --sched / --decay_start / --decay_len)')
+p.add_argument('--osc_dir', default='', help='ANALYSIS (osc_probe.py): with --resume, measure the oscillation per mode over the run (fixed probe batch: 128 random training pairs, rng 4242, the same for every run) and save osc.pt there'); p.add_argument('--ring_dir', default='', help="ANALYSIS (osc_probe.RingProbe): with --resume, the facts note's F12 ring test inside the harness (block 1, SOAP basis fixed at the start, 50-step settle, ACF to lag 400)"); p.add_argument('--osc_top', type=int, default=64); p.add_argument('--osc_lanczos', type=int, default=120); p.add_argument('--osc_nz', type=int, default=32)
 p.add_argument('--sched', default='linear', choices=['linear', 'cosine', 'wsd'], help='after warmup: linear decay to 0 (the original), cosine to --lr_min, or warmup-stable-decay (constant, then linear to --lr_min over the last --decay_frac of the run)')
 p.add_argument('--decay_frac', type=float, default=0.2); p.add_argument('--lr_min', type=float, default=0.0, help='final lr as a fraction of the peak (cosine, wsd)')
 p.add_argument('--kal_pair', type=int, default=0, help='TEST: the filter observes non-overlapping pair averages (g_t + g_t-1) / 2 and updates every second step (slow part: the edge-of-stability component that flips sign each step cancels, and the pairs carry independent noise); v still from every g_t; one bf16 tensor per weight; pairs restart at basis refreshes')
@@ -1188,6 +1189,24 @@ if a.resume:
     START = _st['step'] + 1; del _st, _RES
     print(f'resumed full state from {a.resume}: continuing at step {START}', flush=True)
 if a.dump_dir and a.dump_dense: DUMP_STEPS |= set(range(START, START + a.dump_dense))
+OSC = None
+RING = None
+if a.ring_dir:                                                 # ANALYSIS: F12's ring test with the run's own optimizer (osc_probe.RingProbe)
+    assert a.resume and a.opt == 'soap' and WORLD == 1, '--ring_dir: single-GPU SOAP-family runs from --resume'
+    from osc_probe import RingProbe
+    os.makedirs(a.ring_dir, exist_ok=True); _pr = np.random.default_rng(4243); _xh = []
+    for _c, _o in zip(_pr.choice(starts, 64), _pr.integers(0, CH, 64)):
+        _xh.append((torch.from_numpy(np.asarray(_OM[int(_c) + int(_o)], dtype=np.float32)) - TM) / TS)
+    RING = RingProbe(net, opt, a, torch.stack(_xh)[:, None].to(DEV), drop=int(os.environ.get('RING_DROP', 50)), maxlag=int(os.environ.get('RING_MAXLAG', 400))); RING.start(a.lr, a.steps - START + 1)
+if a.osc_dir:                                                  # ANALYSIS: oscillation per mode (osc_probe.py); reads state, extra probe gradients only
+    assert a.resume and a.opt == 'soap' and WORLD == 1, '--osc_dir: single-GPU SOAP-family runs from --resume'
+    from osc_probe import OscProbe
+    os.makedirs(a.osc_dir, exist_ok=True); a.osc_T = a.steps - START + 1
+    _pr = np.random.default_rng(4242); _xp, _yp = [], []                 # fixed probe batch: 128 random training pairs, the same for every run
+    for _c, _o in zip(_pr.choice(starts, 128), _pr.integers(0, CH, 128)):
+        _f = (torch.from_numpy(np.asarray(_OM[int(_c) + int(_o):int(_c) + int(_o) + TL + 1:TL], dtype=np.float32)) - TM) / TS
+        _xp.append(_f[0]); _yp.append((_f[1] - _f[0]) / YSC)
+    OSC = OscProbe(net, opt, a, torch.stack(_xp)[:, None].to(DEV), torch.stack(_yp)[:, None].to(DEV)); OSC.start(START - 1, a.lr); OSC_CF = []
 
 # ---------------- training
 EMA_H = [int(x) for x in a.ema_half.split(',') if x]
@@ -1319,6 +1338,12 @@ for step in range(START, a.steps + 1):
                 coef = (dW * W0m).sum((1, 2), keepdim=True) / (W0m * W0m).sum((1, 2), keepdim=True).clamp_min(1e-30); dW = (dW - coef * W0m).reshape(w0.shape[0], -1)
                 m_.weight.copy_(w0 + dW[:, :-1]); m_.bias.copy_(b0 + dW[:, -1])
     torch.cuda.synchronize(); tw += time.time() - t0
+    if RING is not None:
+        RING.after_step()
+        if step == a.steps: RING.finish(f'{a.ring_dir}/ring_s{a.seed}.json', f'{a.opt} {"per-mode Kalman" if a.soap_kal_permode == 4 else "per-tensor Kalman" if a.soap_kal else "b1=" + str(a.soap_b1)} lr {a.lr:g} seed {a.seed}')
+    if OSC is not None:
+        OSC.after_step(step, lr, loss.detach(), cf_); OSC_CF.append(cf_)
+        if step == a.steps: OSC.finish(f'{a.osc_dir}/osc.pt', a.lr, float(np.median(OSC_CF)))
     if EMA_H:                                                 # ANALYSIS: exponential moving averages of the weights (--ema_half)
         with torch.no_grad():
             for h_, E_ in EMA.items():
