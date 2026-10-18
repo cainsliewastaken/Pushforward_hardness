@@ -87,6 +87,13 @@ cos theta = (2 - K - K a) / (2 sqrt(1 - K)); at K = 0.005 the measured periods c
 these Kalman runs measured in the Swin chat (~470-640). One run; the SOAP comparison (predicted period ~2.3 steps at K = 0.02, a ~ 190)
 is not yet measured with this script. The SOAP 24k V(D) of F6 has the same signature (V(2) > V(1), flat from D = 5).
 
+**F11. How much of the fluctuation the oscillation carries.** Same 80 steps (`$SCRATCH/kx_tests/modes/osc_share.py`): share of each
+mode's gradient variance at periods 2.5-7 steps (Hann taper); a flat (white) spectrum puts 0.53 there, so the oscillation's part is
+(share - 0.53) / 0.47. Energy-weighted over each matrix: 0.84 (q), 0.91 (k), 0.96 (v), 0.95 (proj), 0.95 (fc1), 0.94 (fc2), i.e. 66-91 %
+of the fluctuation energy is the oscillation. Per mode it falls continuously toward the rough end: median share in the highest-energy
+decile 0.68-0.85 (oscillation's part 32-68 %), in the lowest 0.56-0.71 (6-38 %); the remainder there is broadband, consistent with the
+18-34 % batch-noise share of F4. One run, one window; the excess-over-flat estimate assumes a white background.
+
 ## What these facts rule out
 
 - "The per-step gradient of a mode is mostly noise": wrong. Batch noise is about 18-34 % of the step-to-step fluctuation (1 - F4);
