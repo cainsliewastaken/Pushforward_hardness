@@ -61,8 +61,19 @@ per-tensor control (same code path, same seed):
 | Version 4 + transport (`--soap_kal_permode 4 --pm4_transport 1`) | 0.973 | 0.916 | 0.879 | **0.923** | 3mn |
 | Factored, row x column whitening (`--pm5 1 --pm5_frame 200`) | 0.985 | 0.964 | 0.929 | **0.959** | m + n |
 
-Both win on every seed at every evaluation; the lead is largest early (0.76 and 0.89 at step 500) and narrows. Full length with the
-WSD decay: running (`$SCRATCH/swin_full15`, 15k, seeds 3-5, all three arms). Commit 2509a27 for all of the above.
+Both win on every seed at every evaluation; the lead is largest early (0.76 and 0.89 at step 500) and narrows. Commit 2509a27.
+
+**Full length (15k, WSD 0.2 decay, same settings, seeds 3 / 4 / 5; `$SCRATCH/swin_full15`, 2026-10-18):**
+
+| Arm | Finals | Mean | Ratio to control per seed |
+|---|---|---|---|
+| Per-tensor Kalman, basis 0.99 (control) | 0.00170 / 0.00171 / 0.00192 | 0.00178 | - |
+| Factored row x column (`--pm5 1`) | 0.00169 / 0.00172 / 0.00180 | 0.00174 | 0.990 / 1.006 / 0.938 (mean -2.2 %) |
+| Version 4 + transport | 0.00165 / 0.00166 / 0.00173 | **0.00168** | 0.971 / 0.970 / 0.902 (mean -5.2 %) |
+
+Version 4 + transport keeps its lead through the decay on all seeds; the factored version mostly does not (one seed +0.6 %). For
+reference (other runs, standard basis 0.95, different commit and data order, so not like for like): per-tensor Kalman 0.00183,
+SOAP b1 0.98 0.00189. SOAP with basis 0.99 has not been run: the comparison with SOAP is open until it is.
 
 **Noise floor.** Two per-tensor controls that differ only in floating-point path (plain vs split backward) end 2.9 % apart at 6k on
 the same seed. Single-seed differences below ~3 % at 6k are noise.
