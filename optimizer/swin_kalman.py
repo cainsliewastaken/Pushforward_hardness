@@ -448,6 +448,11 @@ p.add_argument('--dump_dir', default='', help='ANALYSIS (--opt soap, plain path)
                'a half-batch gradient H1 (first half of the batch, same clip factor; per-mode noise of G = (H1 - G)^2), the clip factor and the full optimizer state (bases, v, gains) to DIR/step_N.pt. '
                'The extra half-batch backward uses torch.autograd.grad (does not touch .grad; no dropout in the model), so the trajectory is unchanged')
 p.add_argument('--dump_late', type=int, default=100)
+p.add_argument('--twin_soap', type=int, default=0, help='ANALYSIS (--opt soap --soap_kal ..., with --dump_dir): plain SOAP as a shadow on this trajectory. Each step the shadow updates from the same weights and '
+               'clipped gradient first (betas --twin_b1, 0.95; lr --twin_lr x schedule), its update dS is recorded and the weights restored; then the primary steps as usual. Same gradients, so '
+               'the shadow basis and v equal the primary (checked); only the momentum differs. Per step: |dK|, |dS|, cos per tensor (twin_cos.npy); dumps add dK, dS and the shadow momentum')
+p.add_argument('--twin_b1', type=float, default=0.98)
+p.add_argument('--soap_shampoo_beta', type=float, default=-1.0, help='TEST: EMA of SOAP factor statistics G G^T / G^T G that set the eigenbasis (-1 = SOAP default, = beta2 0.95)')
 p.add_argument('--dec_plain', type=float, default=0.0, help='TEST: decoupled decay per step at peak lr on KronQ weights except q, k (follows the lr schedule)')
 p.add_argument('--dec_sel', type=float, default=0.0, help='TEST: curvature-selective decay per step at peak lr, mode rate dec_sel / (1 + lam / lam_med), q, k excluded')
 p.add_argument('--dec_every', type=int, default=10)
@@ -839,7 +844,8 @@ else:                                   # baselines: torch-style decoupled decay
         # update on it grew ~10x per step (2026-10-16, any lr); that one tensor gets SOAP's unpreconditioned path (Adam)
         pe = [net.pos_embed.weight]; dec = [q for q in dec if q is not net.pos_embed.weight]
         opt = SOAP([dict(params=dec, weight_decay=a.wd), dict(params=pe, weight_decay=a.wd, max_precond_dim=1, merge_dims=False),
-                    dict(params=nod, weight_decay=0.0)], lr=a.lr, betas=(a.soap_b1, 0.95), precondition_frequency=10, merge_dims=True)
+                    dict(params=nod, weight_decay=0.0)], lr=a.lr, betas=(a.soap_b1, 0.95), precondition_frequency=10, merge_dims=True,
+                   **(dict(shampoo_beta=a.soap_shampoo_beta) if a.soap_shampoo_beta >= 0 else {}))
     else:                               # third_party/muon, unmodified: Muon on the block matrices, AdamW (--lr_adam) on embeddings, head, gains, biases
         from muon import SingleDeviceMuonWithAuxAdam
         hid = [q for n_, q in net.named_parameters() if q.dim() == 2 and n_.startswith('blocks.')]; hs = {id(q) for q in hid}
@@ -856,7 +862,28 @@ if a.dump_dir:
     os.makedirs(a.dump_dir, exist_ok=True)
     DUMP_STEPS = set(range(1, 101)) | set(range(110, 1001, 10)) | set(range(1100, a.steps + 1, a.dump_late))
     print(f'dump: {len(DUMP_STEPS)} steps -> {a.dump_dir}', flush=True)
-def dump_state(step, xb, yb, cf):
+TWS = None; TS_LOG = []
+if a.twin_soap:
+    assert a.opt == 'soap' and a.soap_kal and a.dump_dir and a.twin_lr > 0
+    from soap import SOAP as _SOAP0                           # the unmodified upstream SOAP
+    TS_P = [q for _, q in net.named_parameters()]
+    _pe = [net.pos_embed.weight]; _dec = [q for q in dec if q is not net.pos_embed.weight] if 'dec' in dir() else None
+    _dec = [q for q in net.parameters() if q.dim() >= 2 and q is not net.pos_embed.weight] if _dec is None else _dec
+    _nod = [q for q in net.parameters() if q.dim() < 2]
+    TWS = _SOAP0([dict(params=_dec, weight_decay=a.wd), dict(params=_pe, weight_decay=a.wd, max_precond_dim=1, merge_dims=False),
+                 dict(params=_nod, weight_decay=0.0)], lr=a.twin_lr, betas=(a.twin_b1, 0.95), precondition_frequency=10, merge_dims=True)
+    TS_BASE = [g['lr'] for g in TWS.param_groups]
+    assert [len(g['params']) for g in TWS.param_groups] == [len(g['params']) for g in opt.param_groups], 'twin: parameter groups differ from the primary'
+    print(f'twin: shadow SOAP (betas {a.twin_b1}, 0.95; lr {a.twin_lr:g}) on the {type(opt).__name__} trajectory', flush=True)
+_DUMP_PENDING = {}
+def dump_twin(step, dK, dS):
+    d = _DUMP_PENDING.pop(step); names = d['names']; P = TS_P
+    cpu = lambda x: x.detach().cpu().clone() if torch.is_tensor(x) else x
+    d['dK'] = [cpu(x) for x in dK]; d['dS'] = [cpu(x) for x in dS]
+    d['shadow_state'] = {names[i]: {k: cpu(v) for k, v in TWS.state[q].items() if k in ('exp_avg', 'exp_avg_sq', 'step')} for i, q in enumerate(P) if q in TWS.state}
+    d['shadow_Q'] = {names[i]: [cpu(x) for x in TWS.state[q]['Q']] for i, q in enumerate(P) if q in TWS.state and 'Q' in TWS.state[q] and i < 4}   # a few, to check equality
+    torch.save(d, f'{a.dump_dir}/step_{step}.pt')
+def dump_state(step, xb, yb, cf, keep=False):
     """ANALYSIS: weights, clipped batch gradient, half-batch gradient (same clip factor) and the optimizer state at this step, before the update."""
     names = [n_ for n_, _ in net.named_parameters()]; P = [q for _, q in net.named_parameters()]
     hb_ = xb.shape[0] // 2
@@ -865,8 +892,10 @@ def dump_state(step, xb, yb, cf):
     cpu = lambda x: x.detach().cpu().clone() if torch.is_tensor(x) else ([cpu(y) for y in x] if isinstance(x, (list, tuple)) else ({k: cpu(v) for k, v in x.items()} if isinstance(x, dict) else x))
     with torch.no_grad():
         st = {names[i]: {k: v for k, v in opt.state[q].items()} for i, q in enumerate(P) if q in opt.state}
-        torch.save(dict(step=step, names=names, W=cpu([q.detach() for q in P]), G=cpu([q.grad for q in P]), H1=cpu([None if g is None else g * cf for g in h1]),
-                        clip=cf, lr=[g_['lr'] for g_ in opt.param_groups], opt_state=cpu(st)), f'{a.dump_dir}/step_{step}.pt')
+        d_ = dict(step=step, names=names, W=cpu([q.detach() for q in P]), G=cpu([q.grad for q in P]), H1=cpu([None if g is None else g * cf for g in h1]),
+                  clip=cf, lr=[g_['lr'] for g_ in opt.param_groups], opt_state=cpu(st))
+        if keep: _DUMP_PENDING[step] = d_
+        else: torch.save(d_, f'{a.dump_dir}/step_{step}.pt')
 SH = None
 if a.twin:
     assert a.opt in ('kronq', 'soap') and a.twin_lr > 0 and a.twin_dir
@@ -1101,9 +1130,23 @@ for step in range(START, a.steps + 1):
         cf_ = 1.0
         if a.grad_clip > 0:
             tn_ = torch.nn.utils.clip_grad_norm_(net.parameters(), a.grad_clip); cf_ = float((a.grad_clip / (tn_ + 1e-6)).clamp(max=1.0))
-        if a.dump_dir and a.opt == 'soap' and step in DUMP_STEPS: dump_state(step, xb, yb, cf_)
+        if TWS is not None:                                    # twin: the shadow SOAP steps first from the same weights and gradient
+            with torch.no_grad(): Wt_ = [q.detach().clone() for q in TS_P]
+            for g, b in zip(TWS.param_groups, TS_BASE): g['lr'] = b * fac
+            TWS.step()
+            with torch.no_grad():
+                dS_ = [q.detach() - w for q, w in zip(TS_P, Wt_)]
+                for q, w in zip(TS_P, Wt_): q.copy_(w)
+        if a.dump_dir and a.opt == 'soap' and step in DUMP_STEPS and TWS is None: dump_state(step, xb, yb, cf_)
+        if TWS is not None and step in DUMP_STEPS: dump_state(step, xb, yb, cf_, keep=True)
         for g, b in zip(opt.param_groups, BASE): g['lr'] = b * fac
         opt.step()
+        if TWS is not None:
+            with torch.no_grad():
+                dK_ = [q.detach() - w for q, w in zip(TS_P, Wt_)]
+                TS_LOG.append(np.array([[float(x.norm()), float(y.norm()), float((x * y).sum() / (x.norm() * y.norm() + 1e-30))] for x, y in zip(dK_, dS_)], dtype=np.float32))
+                if step in DUMP_STEPS: dump_twin(step, dK_, dS_)
+                if step % 500 == 0 or step == a.steps: np.save(f'{a.dump_dir}/twin_cos.npy', np.stack(TS_LOG))
     if a.kq_null and a.opt == 'kronq':
         with torch.no_grad():                                 # per head: remove the step's component along the head's own rows of [W | b]
             for m_, (w0, b0) in zip(QK, QK0):
