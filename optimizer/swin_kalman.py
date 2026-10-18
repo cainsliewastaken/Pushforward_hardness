@@ -507,6 +507,9 @@ p.add_argument('--pm5', type=int, default=0, help='TEST (--soap_kal adapt; 2-D t
 p.add_argument('--pm5_frame', type=int, default=200); p.add_argument('--pm5_beta', type=float, default=0.99); p.add_argument('--pm5_pool', type=int, default=0)
 p.add_argument('--soap_v_transport', type=int, default=0, help='TEST (--opt soap): at each basis refresh, carry SOAP second moment v into the new basis by column-normalised squared overlaps '
                '(v_new = W_L^T v W_R, W = (Q_old^T Q_new)^2, float64) instead of SOAP re-sort by eigenvalue (2-D tensors preconditioned on both sides)')
+p.add_argument('--pm4_bulk', type=int, default=0, help='TEST (--soap_kal_permode 4): bulk model. Per matrix, the r directions of largest step-to-step gradient fluctuation are tracked online '
+               '(Oja, --kfd_beta; mostly the top curvature directions per the Swin chat). Their component is removed from the innovation before the per-mode statistics are formed, and the '
+               'per-mode gains act only on the remainder (the bulk); the top component keeps the per-tensor gain. r = this flag. Correction form: exactly 0 when every mode is at the tensor gain')
 p.add_argument('--pm4_shuffle', type=int, default=0, help='TEST (--soap_kal_permode 4): control; the per-mode gains are applied after a fresh random permutation across the modes of each tensor every step (same distribution of gains, no relation to the mode; own RNG)')
 p.add_argument('--kal_stiff_kmin', type=float, default=0.001, help='TEST: lower clamp of the stiffness-scaled per-mode gain')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
@@ -705,7 +708,30 @@ else:                                   # baselines: torch-style decoupled decay
                                     if a.pm4_pool and state["eprev"] is not None and fresh:    # check path: exactly in step with the tensor rule
                                         state["Kv"] = (state["Kv"] * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(a.kal_kmin, 1.0)
                                     state["es_prev"] = es_; state["es_now"] = es_
-                                elif state.get("Kv") is not None and state["eprev"] is not None and fresh:   # permode 4
+                                if state.get("Kv") is not None and a.pm4_bulk and not a.pm4_frame:   # bulk model: remove the tracked top directions
+                                    mgb_ = dict(merge_dims=group["merge_dims"], max_precond_dim=group['max_precond_dim'])
+                                    gwb_ = grad.float().flatten(); rb_ = a.pm4_bulk
+                                    if "Ub" not in state:
+                                        gb_ = torch.Generator(device=gwb_.device); gb_.manual_seed(991 + gwb_.numel())
+                                        state["Ub"] = torch.linalg.qr(torch.randn(gwb_.numel(), rb_, device=gwb_.device, generator=gb_))[0]
+                                        state["gbprev"] = None; state["dnb"] = torch.zeros((), device=gwb_.device); state["ebprev"] = None
+                                    if state["gbprev"] is not None:
+                                        db_ = gwb_ - state["gbprev"]; state["dnb"].mul_(a.kfd_beta).add_((1 - a.kfd_beta) * (db_ * db_).sum())
+                                        state["Ub"] = torch.linalg.qr(state["Ub"] + (1 - a.kfd_beta) * torch.outer(db_, db_ @ state["Ub"]) / state["dnb"].clamp_min(1e-30))[0]
+                                    state["gbprev"] = gwb_.clone()
+                                    Ewb_ = self.project_back(e, state, **mgb_).float().flatten()
+                                    etop_ = self.project((state["Ub"] @ (state["Ub"].T @ Ewb_)).view_as(grad).to(grad.dtype), state, **mgb_).float()
+                                    state["e_bulk"] = (e.float() - etop_).to(e.dtype)
+                                if state.get("Kv") is not None and a.pm4_bulk and not a.pm4_frame:
+                                    eb_, ebp_ = state["e_bulk"], state["ebprev"]
+                                    if ebp_ is not None and fresh:
+                                        b4_ = a.pm4_beta; c4_ = 0.1 if b4_ == 0.9 else 1 - b4_
+                                        state["av"].mul_(b4_).add_(c4_ * eb_ * ebp_); state["bv"].mul_(b4_).add_(c4_ * eb_ * eb_)
+                                        if not a.pm4_pool: state["Kv"] = (state["Kv"] * torch.exp(a.kal_eta * state["av"] / state["bv"])).clamp(a.kal_kmin, 1.0)
+                                    if a.pm4_pool and state["eprev"] is not None and fresh:
+                                        state["Kv"] = (state["Kv"] * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(a.kal_kmin, 1.0)
+                                    state["ebprev"] = eb_.clone()
+                                elif state.get("Kv") is not None and not a.pm4_frame and state["eprev"] is not None and fresh:   # permode 4
                                     b4_ = a.pm4_beta; c4_ = 0.1 if b4_ == 0.9 else 1 - b4_     # default keeps the original arithmetic exactly
                                     state["av"].mul_(b4_).add_(c4_ * e * state["eprev"]); state["bv"].mul_(b4_).add_(c4_ * e * e)
                                     if a.pm4_pool: state["Kv"] = (state["Kv"] * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(a.kal_kmin, 1.0)   # check path
@@ -715,7 +741,7 @@ else:                                   # baselines: torch-style decoupled decay
                                     state["delta"].add_(a.kal_pm_eta * (rho - rho.mean())).clamp_(-4.0, 4.0)
                                 state["eprev"] = e.clone()
                             Km = (K * torch.exp(state["delta"])).clamp(a.kal_kmin, 1.0) if state.get("delta") is not None else K
-                            if state.get("Kv") is not None and a.pm4_frame: Km = K      # permode 4 in a stable frame: correction added below
+                            if state.get("Kv") is not None and (a.pm4_frame or a.pm4_bulk): Km = K      # permode 4 in a stable frame / bulk model: correction added below
                             elif state.get("Kv") is not None:                          # permode 4
                                 Km = state["Kv"]
                                 if a.pm4_rel:                           # diagnostic: per-mode pattern only, overall level from the tensor rule
@@ -779,6 +805,9 @@ else:                                   # baselines: torch-style decoupled decay
                                 else: Km = K.expand_as(exp_avg_sq)
                                 state["Km_st"] = Km
                             exp_avg.add_(Km * e); state["kprod"].mul_(1 - K)                   # bias correction from the tensor gain
+                            if state.get("Kv") is not None and a.pm4_bulk and not a.pm4_frame and state.get("e_bulk") is not None:
+                                Dkb_ = state["Kv"] - K
+                                if bool((Dkb_ != 0).any()): exp_avg.add_((Dkb_ * state["e_bulk"]).to(exp_avg.dtype))   # per-mode gains on the bulk part only
                             if a.pm5 and a.soap_kal == 'adapt' and grad.dim() == 2 and len(state['Q']) == 2 and all(len(q_) for q_ in state['Q']):
                                 QL_, QR_ = state['Q'][0].float(), state['Q'][1].float(); o5_, n5_ = grad.shape; dv_ = grad.device
                                 if state.get("Qs5") is None or int(state["step"]) % a.pm5_frame == 1:     # (re)set the stable frame
