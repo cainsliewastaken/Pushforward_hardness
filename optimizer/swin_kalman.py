@@ -474,6 +474,10 @@ p.add_argument('--kal_stiff', type=float, default=None, help='TEST (--soap_kal a
 p.add_argument('--soap_v_gain', default='', choices=['', 'adapt'], help='TEST (--opt soap, tensors of dim <= 2): the second-moment EMA gain K_v (SOAP: 1 - beta2 fixed) adapted per tensor by whitening, like the momentum gain: u = (g~^2 - v_hat) / ref (ref = slow EMA of g~^2, --vg_ref), a, b = 0.9-smoothed sums of u_t u_t-1 and u_t^2, K_v <- clip(K_v exp(--vg_eta a / b), --vg_kmin, 1); starts at 1 - beta2; bias correction 1 - prod(1 - K_v). Synthetic check (scratch svf4.py): matches the best fixed beta2 at every drift rate tested')
 p.add_argument('--vg_eta', type=float, default=0.05); p.add_argument('--vg_kmin', type=float, default=1e-3); p.add_argument('--vg_ref', type=float, default=0.999)
 p.add_argument('--soap_v', default='adam', choices=['adam', 'adafactor', 'kron'], help='TEST (--opt soap, 2-D tensors preconditioned on both sides): the second moment in the denominator. adam = SOAP default (per-coordinate EMA of g~^2); adafactor = rank-1 (row / column EMAs of g~^2, v_ab = r_a c_b / sum r; SOAP paper sec. 7.2.1); kron = from SOAP own factor statistics, v_ab = diag(Q_L^T L Q_L)_a diag(Q_R^T R Q_R)_b / tr L (Shampoo / K-FAC eigenvalues), current g~ included')
+p.add_argument('--kal_smooth', type=float, default=0.9, help='TEST (--soap_kal adapt): smoothing of the per-tensor sums of e_t e_t-1 and e_t^2 that drive the gain (0.9 = the inherited value)')
+p.add_argument('--pm4_beta', type=float, default=0.9, help='TEST (--soap_kal_permode 4): smoothing of the per-mode sums of e_t e_t-1 and e_t^2 (0.9 = the per-tensor rule)')
+p.add_argument('--pm4_split', type=int, default=0, help='TEST (--soap_kal_permode 4): reproducibility of the per-mode signal: at each evaluation, the across-mode correlation of the per-mode lag statistic rho = av / bv with its value at the previous evaluation (windows far apart in time; set --pm4_beta so the EMA window is much shorter than --eval_every). An even / odd split is not used: neighbouring products share an innovation and give a negative correlation on pure noise (checked)')
+p.add_argument('--pm4_shuffle', type=int, default=0, help='TEST (--soap_kal_permode 4): control; the per-mode gains are applied after a fresh random permutation across the modes of each tensor every step (same distribution of gains, no relation to the mode; own RNG)')
 p.add_argument('--kal_stiff_kmin', type=float, default=0.001, help='TEST: lower clamp of the stiffness-scaled per-mode gain')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
 p.add_argument('--stats_rows', type=int, default=0, help='KronQ: rows per factor update (0 = all tokens of the batch)')
@@ -643,19 +647,25 @@ else:                                   # baselines: torch-style decoupled decay
                             if a.soap_kal == 'adapt':
                                 fresh = (state["step"] - 1) % state['precondition_frequency'] != 0 or state["step"] == 1
                                 if state["eprev"] is not None and fresh:
-                                    state["ac"].mul_(0.9).add_(0.1 * (e * state["eprev"]).sum()); state["bc"].mul_(0.9).add_(0.1 * (e * e).sum())
+                                    bt_ = a.kal_smooth; ct_ = 0.1 if bt_ == 0.9 else 1 - bt_     # default keeps the original arithmetic exactly
+                                    state["ac"].mul_(bt_).add_(ct_ * (e * state["eprev"]).sum()); state["bc"].mul_(bt_).add_(ct_ * (e * e).sum())
                                     K = (K * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(a.kal_kmin, 1.0); state["K"] = K
                                 if a.kal_hold_decay and state["step"] >= (1 - a.decay_frac) * a.steps:   # TEST: through the WSD decay
                                     K = torch.full((), a.kal_kmin, device=grad.device); state["K"] = K   # the gain is held at the floor
                                 if state.get("Kv") is not None and state["eprev"] is not None and fresh:   # permode 4
-                                    state["av"].mul_(0.9).add_(0.1 * e * state["eprev"]); state["bv"].mul_(0.9).add_(0.1 * e * e)
+                                    b4_ = a.pm4_beta; c4_ = 0.1 if b4_ == 0.9 else 1 - b4_     # default keeps the original arithmetic exactly
+                                    state["av"].mul_(b4_).add_(c4_ * e * state["eprev"]); state["bv"].mul_(b4_).add_(c4_ * e * e)
                                     state["Kv"] = (state["Kv"] * torch.exp(a.kal_eta * state["av"] / state["bv"])).clamp(a.kal_kmin, 1.0)
                                 if state.get("delta") is not None and state["eprev"] is not None and fresh:
                                     ep = state["eprev"]; rho = e * ep / (e * e + ep * ep + 1e-30)     # per-mode lag signal, layer mean removed
                                     state["delta"].add_(a.kal_pm_eta * (rho - rho.mean())).clamp_(-4.0, 4.0)
                                 state["eprev"] = e.clone()
                             Km = (K * torch.exp(state["delta"])).clamp(a.kal_kmin, 1.0) if state.get("delta") is not None else K
-                            if state.get("Kv") is not None: Km = state["Kv"]          # permode 4
+                            if state.get("Kv") is not None:                          # permode 4
+                                Km = state["Kv"]
+                                if a.pm4_shuffle:                       # control: same gains, assigned to random modes each step
+                                    if not hasattr(self, "_g4"): self._g4 = torch.Generator(device=Km.device); self._g4.manual_seed(12345)
+                                    Km = Km.flatten()[torch.randperm(Km.numel(), generator=self._g4, device=Km.device)].view_as(Km)
                             if state.get("c0") is not None:            # ---- model-based per-mode gain, shrunk toward the tensor gain
                                 g1p = self.project(self.g1[id(p)], state, merge_dims=group["merge_dims"], max_precond_dim=group['max_precond_dim'])
                                 bH = state["bH"]; state["corr"].mul_(bH); state["n"].add_(1); den_ = (1 - state["corr"]).clamp_min(1e-12)
@@ -780,7 +790,8 @@ else:                                   # baselines: torch-style decoupled decay
                         for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
                             if len(m) == 0: continue
                             m, o = m.float(), o.float(); si = torch.argsort(torch.diag(o.T @ m @ o), descending=True)
-                            for k_ in ("Kv", "av", "bv"): state[k_] = state[k_].index_select(ind, si)
+                            for k_ in ("Kv", "av", "bv", "rho_snap"):
+                                if k_ in state: state[k_] = state[k_].index_select(ind, si)
                     if d is not None:
                         for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
                             if len(m) == 0: continue
@@ -1070,6 +1081,11 @@ for step in range(START, a.steps + 1):
             emit('replica_spread', float((hi_ - lo_) / cs_), step)
         if KAL['mode'] in ('adapt', 'fixed') and a.opt == 'kronq' and hasattr(opt, '_kg'): emit('kalman_gain', [round(x, 4) for x in opt._kg], step)
         if KAL['mode'] == 'order2': emit('kal2_groups', opt.log_groups(), step)
+        def _rho_rep(st):                                     # --pm4_split: correlation of rho across modes with its previous snapshot
+            r_ = (st['av'] / st['bv']).flatten().float(); prev = st.get('rho_snap'); st['rho_snap'] = (st['av'] / st['bv']).clone()
+            out = dict(rho_sd=round(float(r_.std()), 4), rho_mean=round(float(r_.mean()), 4))
+            if prev is not None: out['rep'] = round(float(torch.corrcoef(torch.stack([r_, prev.flatten().float()]))[0, 1]), 4)
+            return out
         if a.opt == 'soap' and a.soap_kal:                    # per-tensor gains, and the spread of the per-mode deviations (std of delta)
             _st = [st for st in opt.state.values() if 'K' in st]
             emit('soap_kal', dict(K=[round(float(st['K']), 4) for st in _st],
@@ -1090,7 +1106,8 @@ for step in range(START, a.steps + 1):
                                   Kv2=[round(float(st['Kv2']), 5) for st in _st if st.get('Kv2') is not None],
                                   pm4=[dict(q=[round(float(x), 3) for x in torch.quantile(torch.log10(st['Kv'].flatten().float()[:2**24]), torch.tensor([0.1, 0.5, 0.9], device=st['Kv'].device))],
                                             at_floor=round(float((st['Kv'] <= a.kal_kmin * 1.0001).float().mean()), 4), K_T=round(float(st['K']), 4),
-                                            corr_lv=round(float(torch.corrcoef(torch.stack([torch.log(st['Kv'][st['exp_avg_sq'] > 0]), torch.log(st['exp_avg_sq'][st['exp_avg_sq'] > 0])]))[0, 1]), 4))
+                                            corr_lv=round(float(torch.corrcoef(torch.stack([torch.log(st['Kv'][st['exp_avg_sq'] > 0]), torch.log(st['exp_avg_sq'][st['exp_avg_sq'] > 0])]))[0, 1]), 4),
+                                            **(_rho_rep(st) if a.pm4_split else {}))
                                        for st in _st if st.get('Kv') is not None]), step)
         if a.opt == 'kronq' and step % (5 * a.eval_every) == 0: emit('u_stats', opt.u_stats(), step)
         if a.opt == 'kronq' and a.kq_ramp > 0 and CEIL['n']: emit('at_ceiling', CEIL['hit'] / CEIL['n'], step)
