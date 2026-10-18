@@ -65,9 +65,14 @@ block matrices, curvature lambda from 32 random output probes (`$SCRATCH/kx_test
 `vsgd_s*_*.json`). Raw share mean(g)^2 / mean(g^2), seed 3, bin 1 -> bin 10:
   80 steps 0.0030 -> 0.0005 (independent zero-mean samples would give ~0.0057); 250 steps 0.0005 -> 0.0000 (floor ~0.0018);
   1,000 steps 0.0001 -> 0.0000 (floor ~0.0005). Noise-corrected signal share 0.0000 in every bin at every window.
-  The share sits below the zero-mean floor and falls faster than 1/N: each mode's summed gradient stays bounded, i.e. the mode moves
-  back and forth around its own minimum. SOAP's per-mode eta.lambda = lr lambda / sqrt(v) runs from 0.0016 (bin 1) to 0.10 (bin 10):
-  far below any stability limit except for the extreme top directions.
+  The share sits below the zero-mean floor and falls faster than 1/N: each mode's summed gradient stays bounded. SOAP's per-mode
+  eta.lambda = lr lambda / sqrt(v) runs from 0.0016 (bin 1) to 0.10 (bin 10): far below any stability limit except for the extreme top
+  directions.
+  **Correction (2026-10-18):** an earlier reading of this fact, "each mode moves back and forth around its own minimum", is withdrawn.
+  With eta.lambda << 1 a mode cannot oscillate in its own well (a plain step converges monotonically; heavy-ball ringing at the mode's
+  own period was looked for and is absent, F12). The bounded sums come from the short-period oscillation of F10-F12, leaked into every
+  mode from the top directions: a negative autocorrelation at lag 1 or 2 cancels adjacent steps (a lag-1 autocorrelation rho shrinks the
+  variance of a sum by about 1 + 2 rho).
 
 ## Supporting measurement on the Kalman method (different run, different conditions)
 
@@ -93,6 +98,24 @@ mode's gradient variance at periods 2.5-7 steps (Hann taper); a flat (white) spe
 of the fluctuation energy is the oscillation. Per mode it falls continuously toward the rough end: median share in the highest-energy
 decile 0.68-0.85 (oscillation's part 32-68 %), in the lowest 0.56-0.71 (6-38 %); the remainder there is broadband, consistent with the
 18-34 % batch-noise share of F4. One run, one window; the excess-over-flat estimate assumes a white background.
+
+**F12. The short-period oscillation at step 24,000, SOAP and Kalman, and without momentum; no ringing at a mode's own period.**
+From the 24k checkpoints, seeds 3 and 4, constant lr, 1,000 steps (first 50 dropped), every mode of block 1's six weight matrices
+(786k modes) in SOAP's basis fixed at the start; autocorrelation of the centred gradient series to lag 400, per mode, reported in
+deciles of the mode's own a = lr lambda / sqrt(v) (lambda: Gauss-Newton diagonal from 32 random output probes)
+(`$SCRATCH/kx_tests/ring_test.py`, `$SCRATCH/swin_ring/ring_*.log`, `ring_*.json`). The three arms ran with these true settings:
+
+| Arm (true settings) | lag-1 autocorrelation, lowest -> highest a | lags 20-200 | ringing at the mode's own heavy-ball period (165-5,000 steps)? |
+|---|---|---|---|
+| SOAP, b1 0.98, b2 0.95, lr 4.24e-3 | -0.10 -> -0.07 (both seeds, -0.05 to -0.11 in between) | ~0 (+-0.01) | no |
+| SOAP + Kalman, each tensor at its own checkpoint gain (b = 1 - K, ~0.995 at the floor), b2 0.95, lr 2.1e-3 | -0.16 -> -0.28, rising with a | ~0 (-0.02 to +0.01) | no |
+| SOAP, b1 0 (no momentum), b2 0.95, lr 4.24e-3 | -0.12 to -0.21 in the lowest-a decile, ~0 elsewhere | ~0; lag 5 +0.08 to +0.11 at every a (unexplained; SOAP refreshes its basis every 10 steps) | - |
+
+With F10's formula and the top stiffness of each run (SOAP a ~ 190, K = 0.02: theta ~ 157 deg, period ~ 2.3 steps; Kalman a ~ 580 at
+24k, K = 0.005: theta ~ 117 deg, period ~ 3.1 steps) the leaked oscillation predicts a negative lag-1 autocorrelation in both, stronger
+for the Kalman run; that is what is measured. At 12k (F10) the Kalman top stiffness is lower (a ~ 310-490), the period ~4 steps, and
+lag 1 is positive with lag 2 negative. Removing momentum removes it outside the lowest-a decile. Not measured here: lags 2-4
+individually at 24k (only lags 1, 5, 20, 50, 100, 200 were printed).
 
 ## What these facts rule out
 
