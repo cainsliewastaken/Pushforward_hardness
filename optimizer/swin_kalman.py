@@ -444,6 +444,10 @@ p.add_argument('--lr', type=float, default=1e-4); p.add_argument('--lr_adam', ty
 p.add_argument('--wd_abs', type=float, default=0.0, help='decay per step at peak lr')
 p.add_argument('--twin', type=int, default=0, help='TEST: carry a shadow of the other optimizer (soap for kronq, kronq for soap) on this trajectory')
 p.add_argument('--twin_lr', type=float, default=0.0); p.add_argument('--twin_dir', default='')
+p.add_argument('--dump_dir', default='', help='ANALYSIS (--opt soap, plain path): at steps 1-100, every 10 to 1000, every --dump_late after, save weights W, the clipped batch gradient G, '
+               'a half-batch gradient H1 (first half of the batch, same clip factor; per-mode noise of G = (H1 - G)^2), the clip factor and the full optimizer state (bases, v, gains) to DIR/step_N.pt. '
+               'The extra half-batch backward uses torch.autograd.grad (does not touch .grad; no dropout in the model), so the trajectory is unchanged')
+p.add_argument('--dump_late', type=int, default=100)
 p.add_argument('--dec_plain', type=float, default=0.0, help='TEST: decoupled decay per step at peak lr on KronQ weights except q, k (follows the lr schedule)')
 p.add_argument('--dec_sel', type=float, default=0.0, help='TEST: curvature-selective decay per step at peak lr, mode rate dec_sel / (1 + lam / lam_med), q, k excluded')
 p.add_argument('--dec_every', type=int, default=10)
@@ -468,7 +472,8 @@ p.add_argument('--kq_step', default='sign', choices=['sign', 'adam', 'adamu', 'l
 p.add_argument('--ckpt_dir', default=''); p.add_argument('--ckpt_at', default='0.1,0.2,0.3'); p.add_argument('--rewind', default='')
 p.add_argument('--decay', choices=['tied', 'cut', 'constcut'], default='tied'); p.add_argument('--decay_cut', type=float, default=0.6667)
 p.add_argument('--grad_clip', type=float, default=1.0, help='baselines only (the source clips at 1)')
-p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--kal_hold_decay', type=int, default=0, help='TEST (--soap_kal adapt, --sched wsd): from the decay start on, the gain is held at --kal_kmin instead of adapting (the rule otherwise releases it late in the decay)')
+p.add_argument('--soap_b1', type=float, default=0.95, help='SOAP: first-moment beta (TEST ablation; source 0.95)'); p.add_argument('--kal_floor_lr', type=float, default=0.0, help='TEST (--soap_kal adapt): gain floor follows the lr schedule, floor_t = --kal_kmin x (lr_t / lr_peak)^(-p): p = 1 shortens the averaging horizon in proportion to the lr (horizon ~ lr), p < 0 lengthens it as the lr falls')
+p.add_argument('--kal_hold_decay', type=int, default=0, help='TEST (--soap_kal adapt, --sched wsd): from the decay start on, the gain is held at --kal_kmin instead of adapting (the rule otherwise releases it late in the decay)')
 p.add_argument('--kal_ramp', type=int, default=0, help='TEST (--soap_kal fixed): the gain follows a fixed log-linear schedule from 1 - --kal_b_start to 1 - --kal_b_end over this many steps (a beta1 warm-up, as AdEMAMix warms its slow beta), then stays'); p.add_argument('--kal_b_start', type=float, default=0.9); p.add_argument('--kal_b_end', type=float, default=0.995)
 p.add_argument('--soap_kal', default='', choices=['', 'adapt', 'fixed'], help='TEST: SOAP with only its first moment replaced by the Kalman momentum (gain flags --kal_*)'); p.add_argument('--soap_kal_permode', type=int, default=0, help='TEST: 1 = per-mode gain K_k = K_tensor exp(delta_k), delta <- clamp(delta + eta (rho - mean rho), -4, 4), rho = e_t e_t-1 / (e_t^2 + e_t-1^2); 2 = model-based per-mode gain (split-half noise, covariance-matched drift, optimal gain, shrunk toward the tensor gain by its own reliability; KALMAN_PLAN.md section 4); 2-D tensors'); p.add_argument('--kal_pm_eta', type=float, default=0.01); p.add_argument('--pm_h', type=float, default=100.0, help='--soap_kal_permode 3: horizon of the factored statistics (pooled over a matrix side: 100 x min(o, n) samples per row / column)'); p.add_argument('--pm_force_s0', type=int, default=0, help='--soap_kal_permode 2 check: shrinkage forced to 0 (every mode at the tensor gain; must reproduce --soap_kal adapt)'); p.add_argument('--soap_block', type=int, default=0, help='SOAP TEST: block-diagonal statistics of this size (0 = full)')
 p.add_argument('--kal_stiff', type=float, default=None, help='TEST (--soap_kal adapt): per-mode gain on 2-D tensors scaled by stiffness, K_i = K_T (v_i / v_ref) ** p, v = SOAP second moment, v_ref = geometric mean over live modes, clamped to [--kal_stiff_kmin, 1]; p = this flag. Off when unset; 0 runs the code path and reproduces the per-tensor gain (feature-off check)')
@@ -654,7 +659,9 @@ else:                                   # baselines: torch-style decoupled decay
                                 if state["eprev"] is not None and fresh:
                                     bt_ = a.kal_smooth; ct_ = 0.1 if bt_ == 0.9 else 1 - bt_     # default keeps the original arithmetic exactly
                                     state["ac"].mul_(bt_).add_(ct_ * (e * state["eprev"]).sum()); state["bc"].mul_(bt_).add_(ct_ * (e * e).sum())
-                                    K = (K * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(a.kal_kmin, 1.0); state["K"] = K
+                                    kmin_t = a.kal_kmin                # --kal_floor_lr p: floor x (lr_t / lr_peak)^(-p), at most 1
+                                    if a.kal_floor_lr != 0: kmin_t = min(1.0, a.kal_kmin * max(group["lr"] / a.lr, 1e-3) ** (-a.kal_floor_lr))
+                                    K = (K * torch.exp(a.kal_eta * state["ac"] / state["bc"])).clamp(kmin_t, 1.0); state["K"] = K
                                 if a.kal_hold_decay and state["step"] >= (1 - a.decay_frac) * a.steps:   # TEST: through the WSD decay
                                     K = torch.full((), a.kal_kmin, device=grad.device); state["K"] = K   # the gain is held at the floor
                                 if state.get("Kv") is not None and state["eprev"] is not None and fresh:   # permode 4
@@ -844,6 +851,22 @@ else:                                   # baselines: torch-style decoupled decay
 # ---------------- twin (2026-10-16): a shadow optimizer of the other kind follows this trajectory; each step both updates are computed
 # from the same weights and gradient, only the primary's is applied. Per parameter tensor and step: |d_kronq|, |d_soap|, cos; full
 # updates and weights at steps 1-10, every 25 to 1000, every 500 after (in --twin_dir).
+DUMP_STEPS = set()
+if a.dump_dir:
+    os.makedirs(a.dump_dir, exist_ok=True)
+    DUMP_STEPS = set(range(1, 101)) | set(range(110, 1001, 10)) | set(range(1100, a.steps + 1, a.dump_late))
+    print(f'dump: {len(DUMP_STEPS)} steps -> {a.dump_dir}', flush=True)
+def dump_state(step, xb, yb, cf):
+    """ANALYSIS: weights, clipped batch gradient, half-batch gradient (same clip factor) and the optimizer state at this step, before the update."""
+    names = [n_ for n_, _ in net.named_parameters()]; P = [q for _, q in net.named_parameters()]
+    hb_ = xb.shape[0] // 2
+    with torch.enable_grad():
+        h1 = torch.autograd.grad(F.mse_loss(net(xb[:hb_]), yb[:hb_]), P, allow_unused=True)
+    cpu = lambda x: x.detach().cpu().clone() if torch.is_tensor(x) else ([cpu(y) for y in x] if isinstance(x, (list, tuple)) else ({k: cpu(v) for k, v in x.items()} if isinstance(x, dict) else x))
+    with torch.no_grad():
+        st = {names[i]: {k: v for k, v in opt.state[q].items()} for i, q in enumerate(P) if q in opt.state}
+        torch.save(dict(step=step, names=names, W=cpu([q.detach() for q in P]), G=cpu([q.grad for q in P]), H1=cpu([None if g is None else g * cf for g in h1]),
+                        clip=cf, lr=[g_['lr'] for g_ in opt.param_groups], opt_state=cpu(st)), f'{a.dump_dir}/step_{step}.pt')
 SH = None
 if a.twin:
     assert a.opt in ('kronq', 'soap') and a.twin_lr > 0 and a.twin_dir
@@ -1075,7 +1098,10 @@ for step in range(START, a.steps + 1):
         opt.step(); opt.g1 = None
     else:
         opt.zero_grad(set_to_none=True); loss.backward()
-        if a.grad_clip > 0: torch.nn.utils.clip_grad_norm_(net.parameters(), a.grad_clip)
+        cf_ = 1.0
+        if a.grad_clip > 0:
+            tn_ = torch.nn.utils.clip_grad_norm_(net.parameters(), a.grad_clip); cf_ = float((a.grad_clip / (tn_ + 1e-6)).clamp(max=1.0))
+        if a.dump_dir and a.opt == 'soap' and step in DUMP_STEPS: dump_state(step, xb, yb, cf_)
         for g, b in zip(opt.param_groups, BASE): g['lr'] = b * fac
         opt.step()
     if a.kq_null and a.opt == 'kronq':
