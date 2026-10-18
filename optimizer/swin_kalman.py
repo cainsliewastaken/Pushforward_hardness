@@ -505,6 +505,8 @@ p.add_argument('--pm5', type=int, default=0, help='TEST (--soap_kal adapt; 2-D t
                '(the tensor rule pooled per row and per column, each at rate eta/2); 2 = direct drift-to-noise: half-batch noise r per step and covariance matching q = K(2-K) E[e^2] - 2 K r, '
                'pooled per row / column (EMA --pm5_beta), log K_ab = log K*_row + log K*_col - log K*_all (split backward). Applied as a correction to the per-tensor update; --pm5_pool 1 = exact check')
 p.add_argument('--pm5_frame', type=int, default=200); p.add_argument('--pm5_beta', type=float, default=0.99); p.add_argument('--pm5_pool', type=int, default=0)
+p.add_argument('--soap_v_transport', type=int, default=0, help='TEST (--opt soap): at each basis refresh, carry SOAP second moment v into the new basis by column-normalised squared overlaps '
+               '(v_new = W_L^T v W_R, W = (Q_old^T Q_new)^2, float64) instead of SOAP re-sort by eigenvalue (2-D tensors preconditioned on both sides)')
 p.add_argument('--pm4_shuffle', type=int, default=0, help='TEST (--soap_kal_permode 4): control; the per-mode gains are applied after a fresh random permutation across the modes of each tensor every step (same distribution of gains, no relation to the mode; own RNG)')
 p.add_argument('--kal_stiff_kmin', type=float, default=0.001, help='TEST: lower clamp of the stiffness-scaled per-mode gain')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
@@ -921,7 +923,15 @@ else:                                   # baselines: torch-style decoupled decay
                             m, o = m.float(), o.float(); d = d.index_select(ind, torch.argsort(torch.diag(o.T @ m @ o), descending=True))
                         state["delta"] = d
                     Qold = [q_.float().clone() if len(q_) else q_ for q_ in state['Q']] if (state.get("c0") is not None or (state.get("Kv") is not None and a.pm4_transport)) else None
+                    vt_ = a.soap_v_transport and state['exp_avg_sq'].dim() == 2 and len(state['Q']) == 2 and all(len(q_) for q_ in state['Q'])
+                    if vt_: Qv_ = [q_.double().clone() for q_ in state['Q']]; v0_ = state['exp_avg_sq'].double().clone()
                     out_ = super().get_orthogonal_matrix_QR(state, max_precond_dim, merge_dims)
+                    if vt_:                                   # --soap_v_transport: replace SOAP's re-sort of v by the overlap transport
+                        vv_ = v0_
+                        for ind, (qo, qn) in enumerate(zip(Qv_, out_)):
+                            W = (qo.T @ qn.double()).pow(2); W = W / W.sum(0, keepdim=True).clamp_min(1e-30)
+                            vv_ = torch.tensordot(vv_, W, dims=([ind], [0])).movedim(-1, ind)
+                        state['exp_avg_sq'] = vv_.to(state['exp_avg_sq'].dtype)
                     if Qold is not None and state.get("Kv") is not None and a.pm4_transport:   # permode 4 transport (TEST)
                         lK_ = torch.log(state["Kv"].double()); av_, bv_ = state["av"].double(), state["bv"].double()   # float64: TF32 matmuls (--tf32 1) err ~1e-4
                         for ind, (qo, qn) in enumerate(zip(Qold, out_)):
