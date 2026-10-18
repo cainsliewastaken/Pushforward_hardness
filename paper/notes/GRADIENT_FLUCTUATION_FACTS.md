@@ -12,7 +12,10 @@ reporting bins of a continuous quantity only.
   in the Kalman run; in the Kalman 12k window it carries most of the fluctuation energy (F11, model-dependent). Its origin is **not
   established**. It is not independent batch noise (which has no lag structure; propagated batch noise is not tested), and the linear
   heavy-ball formula does not describe it. In every arm measured the top directions are at or beyond their edge of stability (the
-  b1 = 0 arm far beyond it, F12), so the edge of stability is the common factor and the leading candidate; not yet tested below it.
+  b1 = 0 arm far beyond it, F12), so the edge of stability is the common factor and the leading candidate. **Without momentum (F13):
+  with the top a held below 2 there is no oscillation (|autocorrelation| <= 0.038 at every lag, decile and window); held near 3, every mode
+  of the block flips sign each step (lag 1 -0.52 to -0.71).** The lr differs ~190x between those arms, so lr is not yet separated from the
+  top a.
 - No slow drift over 500 steps; in a fixed frame no mode has a detectable persistent mean gradient over 80-1,000 steps.
 - The fluctuation's leading directions are few, persistent, and lie largely along the top curvature eigenvectors (target block).
 
@@ -154,6 +157,36 @@ from 32 output probes) (`$SCRATCH/kx_tests/ring_test.py`, `$SCRATCH/swin_ring/ri
   predicted periods (lowest deciles) cannot be tested in 950 steps.
 - The 12k (F10) and 24k figures use different averages (energy deciles vs a-deciles, uniform vs energy-weighted) and are not compared.
 
+**F13. Without momentum, below and above the edge of stability.** SOAP step-24,000 checkpoint, seed 3, b1 0, b2 0.95, 1,000 steps,
+batch 128, clipping 1.0. The top a (top eigenvalue of lr (2/N) J P J^T, P = SOAP's preconditioner frozen at the time of measurement,
+30 Lanczos steps on a fixed 32-sample probe batch) is measured every 20 steps and the lr is rescaled each time (factor clamped to
+[0.5, 2]) to hold it at a target of 0.5, 1.0, 1.5 or 3.0. Per mode: the autocorrelation of block 1's gradient in SOAP's basis fixed at the
+start, steps 100-1,000 and four 225-step windows, binned in deciles of the per-mode a = lr lambda / sqrt(v) at the median lr
+(`$SCRATCH/kx_tests/ring_lr.py`, `$SCRATCH/swin_ringlr/ringlr_t*.log`, `.json`; job 59966969). At the training lr 4.24e-3 the top a is
+182 (192 on a different probe batch), the quantity F12's "a ~ 190" refers to.
+
+| Target | top a measured, steps 100-1,000 | median lr | probe loss, step 0 -> 1,000 | lag 1, lowest -> highest decile | lag 2 | lags 3-10 |
+|---|---|---|---|---|---|---|
+| 0.5 | 0.45-0.72 | 5.2e-7 | 2.58e-3 -> 2.00e-3 | ~0 -> -0.004 | ~0 | within +-0.01 (+-0.015 per window) |
+| 1.0 | 0.91-1.43 | 1.1e-6 | 2.58e-3 -> 1.88e-3 | -0.004 -> -0.015 | ~0 -> -0.008 | within +-0.01 (+-0.018 per window) |
+| 1.5 | 1.34-2.12 | 1.9e-6 | 2.58e-3 -> 1.81e-3 | -0.004 -> -0.030 | -0.002 -> -0.014 | within +-0.01 (+-0.021 per window) |
+| 3.0 | 2.32-4.55 | 3.6e-4 | 2.58e-3 -> 5.06e-3 (4-12e-3 in between) | **-0.52 -> -0.71** | **+0.37 -> +0.52** | alternating sign, decaying: lag 3 -0.44 to -0.54, lag 10 +0.05 to +0.08 |
+
+- **Below 2 there is no oscillation; above 2 every mode oscillates with period 2.** With the top a held below 2, |autocorrelation| is at
+  most 0.038 at any lag, decile and window (0.030 over steps 100-1,000); lags 3-10 lie within +-0.021 in every window. The one systematic
+  trace is lag 1 in the highest decile, which grows with the target: -0.004 (0.5), -0.015 (1.0), -0.030 (1.5), and is the same (-0.031
+  to -0.035) in the later windows where the top a stayed at 1.34-1.71. The centring bias is -1/n ~ -0.004 per window. With the top a
+  held near 3, the gradient changes sign each step in every decile, including the lowest (per-mode a 1.6e-4); the four windows agree to
+  0.03.
+- The per-mode a is below 7e-3 in every decile of every arm, so the oscillation is not a mode's own instability: it is set by the top
+  direction of the whole operator and appears in every fixed-basis mode of the block.
+- **Confound: lr and top a are not separated.** The controller had to lower the lr 20-25x in the three arms below 2 (the top a rises at
+  fixed lr there) and raise it 5x in the arm at 3 (the top a falls at fixed lr there), so the median lrs differ ~190x across the threshold.
+  Within the arm at 3 the lr ranges 7e-5 to 5e-4 with the same autocorrelation. A fixed-lr bracket is needed to separate them.
+- The pattern differs from the training-lr arm (F12, top a ~ 182: lag 1 ~0, lag 2 ~ -0.25, lag 5 ~ +0.10). Near the threshold the
+  oscillation is the period-2 flip; far past it it is not. This run does not say what sets the period far past the threshold.
+- One seed, one run per arm.
+
 ## What these facts rule out
 
 - "The per-step gradient of a mode is mostly noise": wrong. Independent batch noise is 6-29 % of V(1) at batch 128 (F4).
@@ -169,10 +202,9 @@ from 32 output probes) (`$SCRATCH/kx_tests/ring_test.py`, `$SCRATCH/swin_ring/ri
 
 ## Open
 
-- **Origin of the short-period oscillation.** Leading candidate: the nonlinear edge-of-stability motion of the top directions (all
-  measured arms are at or past their edge). The decisive run: b1 = 0 with the lr lowered until the top a < 2 (about 30-100x lower),
-  tracking the top stiffness; the oscillation should vanish if it is the edge of stability. Other candidates: SOAP's second-moment
-  normalisation dynamics, structure in the data order (shuffled-order run).
+- **Origin of the short-period oscillation.** Without momentum it is absent with the top a held below 2 and present (period 2) near 3
+  (F13), but those arms' lrs differ ~190x. To separate lr from the top a: fixed-lr b1 = 0 arms bracketing the threshold (no controller),
+  recording the top a they settle to. Still open: what sets the 3-4 step period far past the threshold (F12) and with momentum.
 - The F2-F5 measurements on the per-tensor Kalman checkpoints.
 - Where the fluctuation outside the top-10 subspace lies: F7 covers only the top-10 subspace (28-42 % of V(1), target block), of which
   29-41 % is outside the top 20 curvature eigenvectors.
