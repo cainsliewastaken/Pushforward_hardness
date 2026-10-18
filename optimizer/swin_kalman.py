@@ -448,6 +448,9 @@ p.add_argument('--dump_dir', default='', help='ANALYSIS (--opt soap, plain path)
                'a half-batch gradient H1 (first half of the batch, same clip factor; per-mode noise of G = (H1 - G)^2), the clip factor and the full optimizer state (bases, v, gains) to DIR/step_N.pt. '
                'The extra half-batch backward uses torch.autograd.grad (does not touch .grad; no dropout in the model), so the trajectory is unchanged')
 p.add_argument('--dump_late', type=int, default=100)
+p.add_argument('--dump_dense', type=int, default=0, help='ANALYSIS: also dump at every one of the first N steps after the start (useful after --resume)')
+p.add_argument('--dump_gn', type=int, default=0, help='ANALYSIS: at the first dump, also save the Kronecker-factored Gauss-Newton eigenbases of every block Linear: input factor A = E[x x^T] '
+               'and output factor S = E[d d^T] from one probe backward on the half batch with standard-normal output cotangents (own RNG; trajectory unchanged)')
 p.add_argument('--twin_soap', type=int, default=0, help='ANALYSIS (--opt soap --soap_kal ..., with --dump_dir): plain SOAP as a shadow on this trajectory. Each step the shadow updates from the same weights and '
                'clipped gradient first (betas --twin_b1, 0.95; lr --twin_lr x schedule), its update dS is recorded and the weights restored; then the primary steps as usual. Same gradients, so '
                'the shadow basis and v equal the primary (checked); only the momentum differs. Per step: |dK|, |dS|, cos per tensor (twin_cos.npy); dumps add dK, dS and the shadow momentum')
@@ -1036,6 +1039,23 @@ def dump_state(step, xb, yb, cf, keep=False):
         st = {names[i]: {k: v for k, v in opt.state[q].items()} for i, q in enumerate(P) if q in opt.state}
         d_ = dict(step=step, names=names, W=cpu([q.detach() for q in P]), G=cpu([q.grad for q in P]), H1=cpu([None if g is None else g * cf for g in h1]),
                   clip=cf, lr=[g_['lr'] for g_ in opt.param_groups], opt_state=cpu(st))
+    if a.dump_gn and not getattr(dump_state, 'gn_done', False):    # Kronecker-factored Gauss-Newton eigenbases at the first dump
+        dump_state.gn_done = True; mods = {n_: m_ for n_, m_ in net.named_modules() if isinstance(m_, torch.nn.Linear) and n_.startswith("blocks.")}
+        Xs, Ds, hs = {}, {}, []
+        for n_, m_ in mods.items():
+            hs.append(m_.register_forward_hook(lambda mod, inp, out, n_=n_: Xs.__setitem__(n_, inp[0].detach().reshape(-1, inp[0].shape[-1]).float())))
+            hs.append(m_.register_full_backward_hook(lambda mod, gin, gout, n_=n_: Ds.__setitem__(n_, gout[0].detach().reshape(-1, gout[0].shape[-1]).float())))
+        gz_ = torch.Generator(device=xb.device); gz_.manual_seed(4242)
+        with torch.enable_grad():
+            out_ = net(xb[:hb_]); z_ = torch.randn(out_.shape, device=out_.device, generator=gz_)
+            torch.autograd.grad(out_, [q for q in P if q.requires_grad], grad_outputs=z_, allow_unused=True)
+        for h_ in hs: h_.remove()
+        gn = {}
+        for n_ in mods:
+            Af = Xs[n_].T @ Xs[n_] / Xs[n_].shape[0]; Sf = Ds[n_].T @ Ds[n_] / Ds[n_].shape[0]
+            eA, QA = torch.linalg.eigh(Af.double()); eS, QS = torch.linalg.eigh(Sf.double())
+            gn[n_ + '.weight'] = dict(QA=QA.flip(1).float().cpu(), eA=eA.flip(0).float().cpu(), QS=QS.flip(1).float().cpu(), eS=eS.flip(0).float().cpu())
+        d_['gn'] = gn
         if keep: _DUMP_PENDING[step] = d_
         else: torch.save(d_, f'{a.dump_dir}/step_{step}.pt')
 SH = None
@@ -1167,6 +1187,7 @@ if a.resume:
     torch.set_rng_state(_st['cpu_rng'].cpu()); torch.cuda.set_rng_state(_st['cuda_rng'].cpu())
     START = _st['step'] + 1; del _st, _RES
     print(f'resumed full state from {a.resume}: continuing at step {START}', flush=True)
+if a.dump_dir and a.dump_dense: DUMP_STEPS |= set(range(START, START + a.dump_dense))
 
 # ---------------- training
 EMA_H = [int(x) for x in a.ema_half.split(',') if x]
