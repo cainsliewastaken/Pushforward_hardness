@@ -481,6 +481,7 @@ p.add_argument('--pm4_split', type=int, default=0, help='TEST (--soap_kal_permod
 p.add_argument('--pm4_pool', type=int, default=0, help='CHECK (--soap_kal_permode 4): every mode is fed the tensor sums ac / bc instead of its own; must reproduce --soap_kal adapt bit for bit (tests the per-mode state, ordering and application with a non-trivial gain path)')
 p.add_argument('--pm4_rel', type=int, default=0, help='TEST (--soap_kal_permode 4): diagnostic; per-mode gains rescaled to the tensor level, K_i = K_T exp(log Kv_i - mean log Kv), clamped to [--pm4_rel_kmin, 1]: keeps the per-mode assignment, removes the change of overall level')
 p.add_argument('--pm4_rel_kmin', type=float, default=0.001)
+p.add_argument('--pm4_transport', type=int, default=0, help='TEST (--soap_kal_permode 4): at each basis refresh, carry the per-mode sums av / bv and log Kv into the new eigenbasis by the squared overlaps W = (Q_old^T Q_new)^2 on each side (each new mode a weighted mean of the old modes it overlaps), instead of keeping them by sort position as SOAP keeps v')
 p.add_argument('--pm4_shuffle', type=int, default=0, help='TEST (--soap_kal_permode 4): control; the per-mode gains are applied after a fresh random permutation across the modes of each tensor every step (same distribution of gains, no relation to the mode; own RNG)')
 p.add_argument('--kal_stiff_kmin', type=float, default=0.001, help='TEST: lower clamp of the stiffness-scaled per-mode gain')
 p.add_argument('--wd', type=float, default=0.01, help='baselines: decoupled decay coefficient (torch convention)')
@@ -793,7 +794,7 @@ else:                                   # baselines: torch-style decoupled decay
                             if len(m) == 0: continue
                             m, o = m.float(), o.float(); si = torch.argsort(torch.diag(o.T @ m @ o), descending=True)
                             k_ = "vr" if ind == 0 else "vc"; state[k_] = state[k_].index_select(0, si)
-                    if state.get("Kv") is not None:       # permode 4: per-mode gain and sums are per coordinate like v; same sort as v
+                    if state.get("Kv") is not None and not a.pm4_transport:   # permode 4: per-mode gain and sums are per coordinate like v; same sort as v
                         for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
                             if len(m) == 0: continue
                             m, o = m.float(), o.float(); si = torch.argsort(torch.diag(o.T @ m @ o), descending=True)
@@ -804,9 +805,18 @@ else:                                   # baselines: torch-style decoupled decay
                             if len(m) == 0: continue
                             m, o = m.float(), o.float(); d = d.index_select(ind, torch.argsort(torch.diag(o.T @ m @ o), descending=True))
                         state["delta"] = d
-                    Qold = [q_.float().clone() if len(q_) else q_ for q_ in state['Q']] if state.get("c0") is not None else None
+                    Qold = [q_.float().clone() if len(q_) else q_ for q_ in state['Q']] if (state.get("c0") is not None or (state.get("Kv") is not None and a.pm4_transport)) else None
                     out_ = super().get_orthogonal_matrix_QR(state, max_precond_dim, merge_dims)
-                    if Qold is not None:                  # permode 2: carry c0, rr, Km into the new basis by the squared overlaps
+                    if Qold is not None and state.get("Kv") is not None and a.pm4_transport:   # permode 4 transport (TEST)
+                        lK_ = torch.log(state["Kv"].double()); av_, bv_ = state["av"].double(), state["bv"].double()   # float64: TF32 matmuls (--tf32 1) err ~1e-4
+                        for ind, (qo, qn) in enumerate(zip(Qold, out_)):
+                            if len(qo) == 0: continue
+                            W = (qo.double().T @ qn.double()).pow(2)  # rows: old modes, columns: new modes
+                            W = W / W.sum(0, keepdim=True).clamp_min(1e-30)   # columns sum to 1 exactly (SOAP's Q is orthonormal only to ~1e-4)
+                            lK_, av_, bv_ = [torch.tensordot(t_, W, dims=([ind], [0])).movedim(-1, ind) for t_ in (lK_, av_, bv_)]
+                        state["Kv"] = torch.exp(lK_).clamp(a.kal_kmin, 1.0).to(state["Kv"].dtype); state["av"] = av_.to(state["av"].dtype); state["bv"] = bv_.to(state["bv"].dtype)
+                        for k_ in ("rho_snap", "lv_snap"): state.pop(k_, None)   # logging snapshots belong to the old basis
+                    if Qold is not None and state.get("c0") is not None:   # permode 2: carry c0, rr, Km into the new basis by the squared overlaps
                         ipr = torch.ones((), device=state["c0"].device)   # W = (Q_old^T Q_new)^2 (each new mode a weighted mean of old
                         for ind, (qo, qn) in enumerate(zip(Qold, out_)):  # ones); the information kept per refresh is the mean over new
                             if len(qo) == 0: continue                     # modes of sum_old W^2 (1 = permutation only, 1/k = mixed over k)
