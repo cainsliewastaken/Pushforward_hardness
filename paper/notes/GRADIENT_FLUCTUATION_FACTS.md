@@ -77,6 +77,16 @@ fixed at the window start: median +0.05 to +0.2 across the energy range; only 0.
 innovations give median -0.1 to -0.27 and 14-48 % of modes below -0.2. Not directly comparable with F5 (innovations vs gradients,
 Kalman vs SOAP, normal vs frozen batch); the identical SOAP-vs-Kalman comparison is being made in the Swin chat.
 
+**F10. The fluctuation carries a damped oscillation with a period of ~4 steps, in every energy range, at the frequency of the top
+directions' momentum oscillation.** Per-tensor Kalman run (gain mostly at its floor 0.005), seed 3, 80 consecutive steps from the
+step-12,000 checkpoint, gradient in SOAP's basis fixed at the start (`$SCRATCH/kx_tests/modes/osc_spec.py` on
+`$SCRATCH/kx_tests/gn12k_d`). Mode-averaged autocorrelation, lowest and highest energy decile: rho(1) +0.03 to +0.21, rho(2) -0.06 to
+-0.51, rho(4) +0.03 to +0.16 (v, proj, fc1, fc2, q); spectral peak at 3.3-4.7 steps (peak / median power 1.4-3.7 in the lowest decile,
+5-19 in the highest). Heavy-ball/EMA momentum with gain K on a mode of preconditioned stiffness a rotates by theta per step with
+cos theta = (2 - K - K a) / (2 sqrt(1 - K)); at K = 0.005 the measured periods correspond to a ~ 310-490, against the top stiffness of
+these Kalman runs measured in the Swin chat (~470-640). One run; the SOAP comparison (predicted period ~2.3 steps at K = 0.02, a ~ 190)
+is not yet measured with this script. The SOAP 24k V(D) of F6 has the same signature (V(2) > V(1), flat from D = 5).
+
 ## What these facts rule out
 
 - "The per-step gradient of a mode is mostly noise": wrong. Batch noise is about 18-34 % of the step-to-step fluctuation (1 - F4);
