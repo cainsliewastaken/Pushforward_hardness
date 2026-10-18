@@ -791,7 +791,7 @@ else:                                   # baselines: torch-style decoupled decay
                         for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
                             if len(m) == 0: continue
                             m, o = m.float(), o.float(); si = torch.argsort(torch.diag(o.T @ m @ o), descending=True)
-                            for k_ in ("Kv", "av", "bv", "rho_snap"):
+                            for k_ in ("Kv", "av", "bv", "rho_snap", "lv_snap"):
                                 if k_ in state: state[k_] = state[k_].index_select(ind, si)
                     if d is not None:
                         for ind, (m, o) in enumerate(zip(state['GG'], state['Q'])):
@@ -1084,10 +1084,16 @@ for step in range(START, a.steps + 1):
             emit('replica_spread', float((hi_ - lo_) / cs_), step)
         if KAL['mode'] in ('adapt', 'fixed') and a.opt == 'kronq' and hasattr(opt, '_kg'): emit('kalman_gain', [round(x, 4) for x in opt._kg], step)
         if KAL['mode'] == 'order2': emit('kal2_groups', opt.log_groups(), step)
-        def _rho_rep(st):                                     # --pm4_split: correlation of rho across modes with its previous snapshot
+        def _rho_rep(st):                                     # --pm4_split: persistence of the per-mode statistics between evaluations
             r_ = (st['av'] / st['bv']).flatten().float(); prev = st.get('rho_snap'); st['rho_snap'] = (st['av'] / st['bv']).clone()
+            lv2_ = torch.log(st['exp_avg_sq'].float().clamp_min(1e-30)); lvp = st.get('lv_snap'); st['lv_snap'] = lv2_.clone(); lv_ = lv2_.flatten()
             out = dict(rho_sd=round(float(r_.std()), 4), rho_mean=round(float(r_.mean()), 4))
-            if prev is not None: out['rep'] = round(float(torch.corrcoef(torch.stack([r_, prev.flatten().float()]))[0, 1]), 4)
+            cc = lambda x, y: round(float(torch.corrcoef(torch.stack([x, y]))[0, 1]), 4)
+            if prev is not None:
+                lk_ = torch.log(st['Kv'].float()).flatten()
+                out['rep'] = cc(r_, prev.flatten().float())                    # does a mode keep its lag statistic?
+                out['k_drho'] = cc(lk_, (r_ - prev.flatten().float()).abs())   # do low-gain modes change less? (> 0 if so)
+                if lvp is not None: out['k_dlv'] = cc(lk_, (lv_ - lvp.flatten()).abs())  # same, for the second moment
             return out
         if a.opt == 'soap' and a.soap_kal:                    # per-tensor gains, and the spread of the per-mode deviations (std of delta)
             _st = [st for st in opt.state.values() if 'K' in st]
