@@ -36,8 +36,10 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   filter is useful as a model of the deterministic per-mode dynamics is open (the unfiltered one-step prediction did worse than zero).
 - **The stall, open (NEEDS WORK).** (a) The damping mu = 0.01 Lambda ~ 2.9 freezes the rough end (a = c lambda / mu for lambda << mu;
   measured eigenvalues reach 1e-4). The stage error is far below its limit, and the fork's `stage_curv.py` (be99d2b) found 0.010 / 0.015 /
-  0.022 at mu = 0.01 / 0.003 / 0.001 Lambda (d 20 / 37 / 64): the kernel's change over a step does not bind. Next test: mu = 0.001 Lambda,
-  d ~ 60. (b) Too little lift: in this project feature learning is the growth of the eigenvalues (THEORY 8, 20(iv)); the top did not move
+  0.022 at mu = 0.01 / 0.003 / 0.001 Lambda (d 20 / 37 / 64): the kernel's change over a step does not bind. **Tested (13.2):** lowering
+  mu to 0.001 Lambda in training helps a little (validation 2.02 -> 1.87e-3 over 200 steps) but leaves ~89 % of the residual below
+  lambda ~ 0.01; SOAP's cheap steps drain that end faster per unit time. One fresh degree-342 step down to lambda ~ 0.01 lowers held-out
+  loss by 12 % at once (curvature on 256 pairs; on 32 pairs half of the gain is batch overfitting). (b) Too little lift: in this project feature learning is the growth of the eigenvalues (THEORY 8, 20(iv)); the top did not move
   in training (194-199), the rough end was not measured.
 - **Edge of stability** (section 11). Its speed benefit is a global-step effect, subsumed by the polynomial on the linear model of a stage
   (not shown in measured progress). The real risk is laziness: fitting the current kernel so efficiently that the residual driving the
@@ -52,9 +54,15 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   eigenvalue for P = I, diag(G)^-1/2 and diag(G)^-1 alike; a preconditioner cannot change the kernel's range. **Most of the remaining
   error is in directions the current kernel barely represents, so it can only be removed by the kernel changing (the lift, i.e.
   feature learning). Open question 9 (how the step grows the kernel along the residual) is now the central question.**
+- **Reaching the rough end within the kernel (13.2, fork).** Per unit time the cost has to follow where the residual is: the
+  degree-20 step spends its products on the stiff end (~7 % of the residual). Next test (built, `cachestep.py`): cache the Ritz pairs of
+  one big solve (256 pairs, 342 products) and reuse them for later steps at no product cost; measure how much of a fresh solve's held-out
+  gain survives, how fast it decays, and the kernel drift on the cached directions. This addresses only the part of the residual above
+  ~1e-5 x the top; 13.1's unreachable part needs the lift.
 - **Map.** Sections 0-8: the per-mode design with a stored basis (record; partly superseded). 9: representation fails, exact products.
   10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
-  literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit.
+  literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit. 13: EKF on the parameters; 13.1:
+  diagonal preconditioners; 13.2: the mu sweep, one big step, caching (fork).
 
 ## History
 
@@ -1006,3 +1014,53 @@ fixed coordinates.
   residual sits higher in the spectrum (fork: energy-weighted lambda ~ 5 against 0.3-0.5 for the polynomial arms).
 - Limits: one checkpoint and batch; 80 Lanczos steps lump the lowest end, so how the low energy is spread below 1e-5 is not resolved;
   per-layer Kronecker and low-rank P were not tried (Kronecker would bring back a rotating basis). The range argument applies to every P.
+
+### 13.2 Reaching the rough end within the current kernel: the mu sweep, one big step, SOAP (fork, 2026-10-18)
+
+All from SOAP 24k seed 3, exact products, `optimizer/polystep.py` and `optimizer/bigstep.py` (code c73b3d4, 737ae60). Residual
+spectral distribution: Lanczos on the probe batch's kernel K = (2/N) J J^T (32 pairs) started from its residual, 40 steps (the lowest end
+is lumped: "below 0.01" is reliable, its spread below is not).
+
+**Training, 200 steps, raw gradient, c = 0.5, Lambda = 1.5 x top** (job 59974269, `$SCRATCH/polymu/`). Rough-end energy = residual
+energy at lambda < 0.01 on the fixed probe batch (4,859 of 6,097 at the start, 80 %).
+
+| Arm | Wall | Validation (polystep's 256-pair set) | Residual energy | Rough-end energy | Energy-weighted lambda |
+|---|---|---|---|---|---|
+| start | - | 2.451e-3 | 6,097 | 4,859 | 1.57 |
+| poly mu 2.9 (0.01 Lambda), d 20 | 698 s | 2.020e-3 | 5,131 | 4,644 (-4 %) | 0.30 |
+| poly mu 0.88 (0.003 Lambda), d 37 | 1,138 s | 1.944e-3 | 4,946 | 4,496 (-7 %) | 0.27 |
+| poly mu 0.29 (0.001 Lambda), d 64 | 1,836 s | 1.873e-3 | 4,768 | 4,344 (-11 %) | 0.25 |
+| SOAP, linear cooldown over 8,000 steps (stopped at 2,800: data-buffer bug in polystep.py) | 1,163 s | 1.998e-3 | 4,988 | 4,145 (-15 %) | 2.63 |
+
+- Every polynomial arm clears the spectrum above ~0.3 within ~25 steps and then drains the rough end only at the edge of mu: lowering
+  mu helps a few % per step down. No guard rejection; stage error 0.005-0.011.
+- SOAP keeps energy at the stiff end (energy-weighted lambda 2.6; its edge-of-stability oscillation) but drains the rough end faster per
+  unit time (-15 % against -7 % at equal wall). Its per-step rate at the rough end is comparable to the polynomial's below mu (diagonal
+  a in its basis ~1e-3, against c lambda / mu ~ 5e-3 at lambda 0.003, mu 0.29); it takes ~14x more steps in the same time (0.036 s
+  against 3.5-9 s). Its EMA momentum gives no rate gain to slow modes (rate ~ a for small a).
+- So the polynomial step spends its products on exact steps at the stiff end, which holds ~7 % of the residual.
+
+**One fresh big step, no training** (`$SCRATCH/kx_tests/bigstep_soap24000_s3.json`, `bigstep_full.log`). Step on batch B (gradient and
+curvature on NC pairs), held-out loss on 256 pairs from other chunks; held-out probe residual energy 5,827 at the start.
+
+| Step (curvature pairs, mu, degree) | Products | Own-batch loss | Held-out loss | Held-out probe residual energy | Stage error |
+|---|---|---|---|---|---|
+| 32, 2.9, 20 (the current step) | 39 | -4.5 % | -3.5 % | 5,621 | 0.009 |
+| 32, 0.01, 342 | 361 | -21.6 % | -10.8 % | 5,183 | 0.053 |
+| 256, 0.1, 108 | 127 | -9.4 % | -8.5 % | 5,332 | 0.024 |
+| 256, 0.01, 342 | 361 (524 s) | -14.5 % | -12.1 % | 5,130 | 0.037 |
+
+- One step reaching lambda ~ 0.01 removes ~3x what the current step does on held-out data, and touches energy below lambda ~ 0.03.
+- With curvature on 32 pairs half of the gain is fitting that batch (-21.6 % own, -10.8 % held out); with 256 pairs the gap is 2.4
+  points. The rough-end curvature of a 32-pair batch is largely batch-specific; the rough-end step needs a larger curvature batch.
+- Consistent with 13.1: the step reaches down to ~5e-5 x the top, not the energy below 1e-5 x the top.
+
+**Amortising the cost (next, built).** A per-step factor that stays in [0, 1] cannot act below ~Lambda / d^2 (Markov's inequality), so
+splitting one high-degree polynomial over several steps requires large transient growth of other modes (a 342-degree residual split
+into 17 steps of degree 20: per-step factors up to 1e32 with an interleaved root order; `audit` scratch check), which a changing batch and
+kernel would not cancel. Spreading the cost instead: an occasional big solve whose Ritz pairs are cached and reused,
+Delta = -c sum_j y_j (y_j . g) / (theta_j + mu) over well-converged pairs (residual <= 0.1 (theta + mu)), at no product cost per step
+(Krylov subspace recycling). `optimizer/cachestep.py` measures, over 20 steps taken with the cached step: the held-out gain of the cached
+step against a fresh degree-20 step and a fresh big solve (steps 0, 10, 20), the guard ratio, the true top a of the cached operator, and
+the drift of the cached Ritz values on the fixed refresh batch. Smoke (32 pairs, 16 Lanczos steps) runs; the full run needs a node
+(a 256-pair refresh takes ~9 min and ~34 GB).
