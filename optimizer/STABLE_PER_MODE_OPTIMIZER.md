@@ -244,7 +244,8 @@ mu) << c), what binds is how far one step may move, which momentum does not loos
 sqrt(b_k) = (1 - a_k) / (1 + a_k) is the largest b_k without ringing: b_k small where a_k = c (0.012 at a = 0.8), b_k -> 1 only where a_k
 is tiny.
 
-**What momentum is for here is noise, and that is the Kalman filter's job.** Per mode, the state is the population gradient coordinate
+**What momentum is for here is noise, and that is the Kalman filter's job.** [Correction, section 12: batch noise turned out not to be the
+limit; the filter's value, if any, is in predicting the deterministic part, not in averaging noise.] Per mode, the state is the population gradient coordinate
 x_k = u_k . grad L_pop (in parameter space, so it persists across batches); the observation is the minibatch coordinate y_k = x_k + n_k,
 var n_k = R_k (measurable from a split batch); the step uses the estimate x_hat_k: Delta theta_k = - eta_k x_hat_k.
 
@@ -766,9 +767,10 @@ raw minibatch gradient (no filter), 600 steps.
   step. At equal time the SOAP cooldown is far ahead.
 - **Reading.** The residual gradient per mode is near white once the step has removed the predictable part. The fork's guarded run
   (login GPU, 300 steps) found the one-step prediction without a filter slightly worse than zero (innovation ratio 1.12-1.28). Both
-  point to the noise floor of an unfiltered step as the stall. A slower lift (section 11) is not excluded; the top eigenvalue did not
+  were read as the noise floor of an unfiltered step. **That reading was wrong: an 8x gradient batch left the stall unchanged (addendum
+  below; section 12).** A slower lift (section 11) is not excluded; the top eigenvalue did not
   move, the rough end was not measured.
-- **Next** (section 10.6, revised): arms that cut noise and cost while staying inside the stability radius. (a) A large gradient batch
+- **Next** (section 10.6, revised; superseded by the addendum and section 12: the noise arms are dropped): arms that cut noise and cost while staying inside the stability radius. (a) A large gradient batch
   (the gradient is ~1 of ~24 passes per step). (b) The step-aware filter with a scalar gain. (c) A hybrid: the polynomial every k
   steps, with plain steps at eta = 1/Lambda in between (a(lambda) = lambda / Lambda <= 1 for every mode, one pass). (d) The hybrid
   plus the filter. Plus the fork's norm guard.
@@ -779,3 +781,26 @@ raw minibatch gradient (no filter), 600 steps.
   with lambda << mu (a = c lambda / mu), and the measured spectrum reaches 1e-4; the stage error (0.006) is far below its limit (0.1), so
   mu is set much more conservatively than the stage-error rule of section 4 would; (b) a slower lift (section 11). Next test: delta =
   0.001 with d ~ 60.
+
+## 12. Batch noise is not the limit (consolidated, 2026-10-18)
+
+The same conclusion has come out of four separate measurements. It is stated here once, so that no design is built on noise again.
+
+| Measurement | What it shows | Source |
+|---|---|---|
+| Step-to-step gradient fluctuation per mode (SOAP 24k, seeds 3-4) | batch noise is the minority: 6-41 % of V(1) at batch 128 depending on the estimate and the bin; 66-82 % survives with the batch frozen; above batch 256 the fluctuation barely falls | facts note F2-F4 |
+| SOAP's basis rotation | batch 512 rotates the basis as much as batch 128 | facts note F8 |
+| Curvature between batches | the top eigenvalue of G varies by +-0.5 % across 8 batches of 32; one batch's top direction scores within 0.3 % of another's | fork, `$SCRATCH/polyfork/prereq_s*.json` |
+| Progress of the polynomial step | an 8x gradient batch (1,024 pairs) leaves validation unchanged to <1 % over 100 steps (0.00235 vs 0.00236) | section 10.8 addendum |
+
+**Statement.** At batch 128 on this problem, minibatch noise is a minority of the gradient's step-to-step fluctuation. It does not
+drive the basis rotation, does not change the curvature's top, and has no measurable effect on the polynomial step's progress. What
+remains is deterministic: the dynamics of the step and of the kernel.
+
+**What this changes in the method.**
+- The noise-injection argument of section 6 (a^2 R per step) is correct algebra but not the bottleneck.
+- The Kalman filter is not needed as a noise remedy. Its value, if any, is as a model of the deterministic per-mode dynamics (the
+  prediction step), which is the per-mode model of training the project wants. Its gain K(lambda) (10.5) is a secondary detail.
+- The stall of the polynomial step (10.8) has to be explained by the step rule or by the kernel: the damping mu freezing the rough end,
+  or a slower lift (section 11).
+- No further arm should be justified by noise reduction without a measurement that noise matters for it.
