@@ -69,7 +69,13 @@ conflicts with. Earlier sections are kept as the record of how the method was re
 - **Design under discussion (section 14).** Resolve the rough end as deep as is predictable and affordable: a smooth step-size function
   F_t(lambda) = min(c / lambda, delta / sigma_g(lambda)) (not hard bands; the clip rule itself is not a function of G), deflation of the
   stable top to move the resolution down, and refresh by measured staleness, with cost against cache accuracy as the deciding trade-off.
-- **Current target: the rough subspace (section 15).** As built it does not do what rule 0 asks. Ritz vectors are resolved
+- **Current target: per-mode steps set by measured response (section 17, design, nothing run).** No representation of the kernel
+  can carry stability: its error lands on whichever mode it represents worst (17.1), and the exact route of 15 does not scale. Each
+  mode's effective step size a_k is measured from its own gradient response (free from consecutive gradients, or exact from one extra
+  same-batch gradient), estimated by a per-mode Kalman filter, and steered to a_k = c: raised while below (rule 0, rough modes not
+  damped), cut on a flip, capped by the Taylor radius, with a power-iteration backstop for collective directions. Basis: cheap per-layer
+  Kronecker as in SOAP; cost about a SOAP step plus 8 bytes per parameter. First check (17.7 M1): does the measured a_k predict flips.
+- **Superseded as the target: the rough subspace (section 15).** As built it does not do what rule 0 asks. Ritz vectors are resolved
   (res <= 0.1 theta) only down to theta ~ 0.1-1 (342 Lanczos steps, 256 pairs), and below that each one is a lump; stepping a lump at
   c / theta is a hidden damping. Handing the rough end to a polynomial on the deflated operator was proposed and rejected (15.2: a floor
   again). The design (15.3, user): an adaptive frontier. Modes whose error is removed are kept and re-stepped every step, the search for
@@ -105,7 +111,7 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
   literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit. 13: EKF on the parameters; 13.1:
   diagonal preconditioners; 13.2: the mu sweep, one big step, caching (fork); 13.3 basis construction; 13.4 expanded step in
-  training. 14: rough-end design. 15: the rough subspace, adaptive frontier (current target). 16: lift directions (deferred).
+  training. 14: rough-end design. 15: the rough subspace, adaptive frontier (current target). 16: lift directions (deferred). 17: per-mode steps by measured response (current target).
 
 ## History
 
@@ -1254,7 +1260,7 @@ The fork's `basis_repro.py` (built, smoke passed) measures the reproducibility o
 3. Reproducibility of the rough end across batches (fork's basis_repro.py).
 4. sigma_g(lambda): the gradient's spectral measure, to see what F_t looks like.
 
-## 15. The rough subspace: an adaptive frontier (current target, 2026-10-18; analysis of existing data plus design; nothing run)
+## 15. The rough subspace: an adaptive frontier (2026-10-18; superseded as the target by section 17; analysis of existing data plus design)
 
 Comes before the curvature expansion (section 16, deferred until this works; user, 2026-10-18).
 
@@ -1539,3 +1545,106 @@ design has to answer.
 1 and 2 need one stored checkpoint and no training (a nested product per Ritz vector; one Lanczos with Hessian-vector products): login
 GPU, minutes. To be proposed only after the design is agreed.
 
+
+## 17. Per-mode steps set by measured response (design, 2026-10-18; the current target, replacing 15; nothing run)
+
+### 17.1 Why a representation of the kernel cannot carry stability
+
+- Any approximation of the kernel gives some direction the wrong step size, and the error lands where the representation is weakest.
+  Exact top modes plus a structured rest moves the problem to the mode underneath; it does not remove it (user, 2026-10-18). Measured
+  every time it was tried: every stored representation (9.1, true top a 25-51 against 1), the cached Ritz step (13.2: 0.61-0.79 against
+  0.5), the coupled top of inexact kept vectors (15.6 item 2).
+- The exact route of 15 (Lanczos runs per step, M x P workspace, k stored modes) costs hundreds of products per step and ~4M bytes per
+  parameter. It does not scale to large networks (discussion 2026-10-18), and the optimizer has to.
+- So stability has to come from **measuring the step's effect**, not from representing the kernel accurately enough. Section 15 and 16
+  stay as the record; the top-tracking of 15.3 remains an optional extra (17.3 item 4).
+
+### 17.2 The per-mode response model
+
+In any basis {u_k}, exact or not, a mode's gradient coordinate g_k = u_k . g evolves as
+
+    g_k(t+1) = (1 - a_k(t)) g_k(t) + w_k(t) ,
+
+with w_k the coupling the basis misses, batch noise and the kernel's change. **a_k is the step size the mode actually experiences**: it
+includes every coupling the basis does not represent. Stability and rule 0 are statements about a_k, not about any eigenvalue:
+- 0 < a_k <= c <= 1: the mode decays without flipping (below its own edge, section 1);
+- a_k > 1: it flips; a_k > 2: it grows;
+- a_k small: the mode is moving too slowly. Rule 0 says raise its step until a_k reaches c or the step reaches the Taylor radius.
+
+**Measuring a_k.** Two estimators:
+1. **Free, from consecutive training gradients.** Regress g_k(t+1) on g_k(t). Noisy, because consecutive batches differ; the noise is
+   largest at the rough end (15.4, batch noise per mode).
+2. **Same-batch, exact.** After the step, one extra gradient on the same batch at the new weights: a_k = 1 - g_k(after) / g_k(before).
+   No batch noise, and it includes coupling and the nonlinear part of the step. Cost: one forward and backward per step, roughly doubling
+   a step's compute, or every few steps.
+In both, a_k is observed with noise that grows as |g_k| shrinks; its observation noise scales as 1 / g_k^2.
+
+### 17.3 The design
+
+1. **A cheap basis that scales.** Per-layer Kronecker eigenbasis, refreshed every R steps, as SOAP refreshes its basis. Memory about
+   Adam's plus the factors; cost about a SOAP step. It does not need to be accurate: its errors appear in the measured a_k.
+2. **A per-mode filter on the response.** State: the mode's step size eta_k and its response gain; observation: the measured a_k from
+   17.2, weighted by g_k^2. A scalar Kalman filter per mode estimates a_k(t) and its uncertainty. **This is the Kalman filter's role from
+   the theory: estimating each mode's response, which must stay at or below c.** It replaces the earlier uses (averaging gradient noise,
+   section 6; gain from noise statistics, the per-mode Kalman run), which the theory did not predict.
+3. **Control law (rule 0 by feedback).** eta_k is moved so that the predicted a_k reaches c: raised while a_k < c, cut at once when
+   a_k > 1 (a flip). Growth is limited per step (the filter's uncertainty sets how far to trust a raise), and the step is capped by the
+   Taylor radius through the measured stage error, shared over all modes. Rough modes are not shrunk by their eigenvalue: their measured
+   a_k is small, so their step grows until a_k = c or the radius binds. Each mode stays below its own edge; a mode that starts to flip is
+   caught within a step or two, whether it is the top or the one underneath.
+4. **Step-aware prediction (section 6).** The filter predicts the effect of its own step on g_k. In the linear one-mode model this keeps
+   the closed loop's roots real and nonnegative, so the controller does not ring. No momentum: the earlier per-mode Kalman run (b
+   0.984-0.995) rang (lag 1 -0.18 to -0.23, OSCILLATION_BY_OPTIMIZER.md).
+5. **Backstop.** Every R steps, a few warm-started power-iteration products on the actual step operator check that its top a is below 2
+   with margin. This catches a collective direction whose flip is spread over many coordinates, each with too small a share for the
+   per-mode test. If it fires, the modes the power vector loads on are cut.
+6. **Optional: exact top tracking (15.3).** Where memory allows (k stored vectors), the stable top can be carried and stepped exactly.
+   Not required by the design.
+
+### 17.4 Issues
+
+- **Basis refresh.** When the basis is refreshed or re-sorted, the per-mode states (eta_k, filter variance) belong to the old modes.
+  SOAP's single vectors rotate unpredictably (1 - overlap 0.74 in 10 steps, F8), so the states cannot simply be copied by index. Candidate:
+  carry eta as a smooth function of each mode's curvature estimate within a tensor, which is gap-free (14.1), and re-seed per-mode states
+  from it after a refresh. Not worked out.
+- **Lag.** Feedback acts after the response is seen, so a mode can flip for a step or two before it is cut. The polynomial step's
+  one-step guarantee (10.2) is given up.
+- **A coordinate is not a mode.** In an inexact basis, controlling a coordinate's response is not controlling a true eigen-direction. The
+  backstop (item 5) covers what the per-coordinate test cannot see.
+- **Rough-end signal.** a_k is hardest to measure where g_k is smallest. The filter's uncertainty there limits how fast rough steps can
+  be raised; this is a depth limit set by measurement, not by design.
+- **Interaction through the Taylor radius.** Raising many rough steps at once spends the shared radius; how to share it among modes is
+  open.
+
+### 17.5 Cost at scale
+
+- Basis: as SOAP (per-layer factors and their eigenvectors).
+- Per-mode state: eta_k and the filter's variance, 2 numbers per parameter (8 bytes in fp32), against Adam's 2 moments.
+- Compute: about a SOAP step, plus 0-100 % for the same-batch estimator (17.2 item 2), plus a few products every R steps (backstop).
+- Nothing grows with the number of modes resolved, and nothing stores full-size vectors beyond what SOAP stores. It scales the way SOAP
+  does.
+
+### 17.6 Related methods (to check)
+
+Per-coordinate step-size adaptation from the sign of successive gradients is old: delta-bar-delta (Jacobs 1988) and Rprop (Riedmiller
+and Braun 1993). The differences here, to be checked against that literature: the adaptation is in a curvature basis, the controlled
+quantity is the measured response a_k with a target c, the response is estimated by a filter with a same-batch option, the step is capped
+by the Taylor radius, and a global backstop covers coupling. Also to check: hypergradient step-size methods, and per-coordinate secant
+(diagonal quasi-Newton) methods.
+
+### 17.7 First measurements (existing data checked)
+
+Existing: RingProbe saved decile autocorrelations only (`$SCRATCH/osc/ring/*/ring_s*.json`); OscProbe's per-mode lag-1 sums exist only
+for smoke runs (`$SCRATCH/osc/smoke*/osc.pt`), with stiffness from the biased central-difference product. **Per-mode gradient series are
+missing.**
+
+- **M1 (offline check of the estimator).** From SOAP 24k (seeds 3, 4), a short resumed SOAP run (~300 steps) that saves, for a sample
+  of ~4,096 modes spread over SOAP's eigenvalue deciles, the per-step gradient coordinates on the training batch and, on the same batch
+  after the step, the same-batch coordinates. Questions:
+  1. does the estimated a_k (both estimators) predict a mode's sign flips one or two steps ahead;
+  2. does a controller that sets eta_k from it, replayed on the recorded per-mode responses, hold a_k <= c without damping the rough
+     modes;
+  3. how noisy a_k is against |g_k| (the rough-end signal limit).
+  Cost: ~300 steps with one extra gradient each, a few minutes of one GPU.
+- **M2 (after M1).** The controller in training from SOAP 24k, against the SOAP cooldown at equal wall time, with the oscillation probe
+  and the backstop logged.
