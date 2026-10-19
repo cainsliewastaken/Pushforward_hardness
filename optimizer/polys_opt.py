@@ -8,7 +8,10 @@ training step inside swin_kalman.py (--polys BASIS_FILE). Per step, on the step'
      not precondition as a matrix); Lambda = MARGIN x a warm-started power estimate of the top of S (3 products per step);
      z = Chebyshev iteration on (S + mu) z = T (I - U U^T) g over [mu, Lambda + mu], mu = Lambda / --polys_mu, degree --polys_d;
      Delta_bulk = -(I - U U^T) T (C z / (1 + eps));
-  4. stage error rho on the curvature batch; the whole step halved while rho > --poly_rho (up to 6 times).
+  4. stage error rho on the curvature batch; the whole step halved while rho > --poly_rho (up to 6 times); if it is still above, the
+     bulk step is rejected (only the exact top step is taken) and Lambda is doubled.
+  Lambda = max(MARGIN x power estimate, --polys_lamdecay x previous Lambda): a running upper bound (power estimates are lower bounds;
+  an underestimated Lambda lets the Chebyshev polynomial amplify the directions above it, which blew up seed 4 at step 55, 17.16).
 SOAP itself is not stepped; its state only supplies the basis. Logs one 'polys' row per step."""
 import math, time
 import torch, torch.nn as nn, torch.nn.functional as F
@@ -97,7 +100,8 @@ class PolySStep:
             if self.v is None: self.v = torch.randn(self.n, device=g.device, generator=self.gen)
             v = self.v / self.v.norm()
             for _ in range(3 if self.t > 1 else 15): w = S(v); lam = float(v @ w); v = w / w.norm()
-            self.v = v; Lam = a.polys_margin * lam; mu = Lam / a.polys_mu
+            self.v = v                                               # Lambda must bound the top from ABOVE (10.7): a running bound that
+            Lam = max(a.polys_margin * lam, a.polys_lamdecay * getattr(self, 'Lam', 0.0)); self.Lam = Lam; mu = Lam / a.polys_mu   # decays slowly
             b = self.T(self.Pj(g)); al, be = mu, Lam + mu; th = (be + al) / 2; dl = (be - al) / 2; s1 = th / dl; rho_c = 1 / s1
             z = torch.zeros_like(b); r = b.clone(); dv = r / th
             for k in range(a.polys_d):
@@ -113,9 +117,14 @@ class PolySStep:
             for halv in range(7):
                 for p, x0, d_ in zip(self.P, w0, Du): p.copy_(x0 + s * d_)
                 f1 = self.net(Xc); rho = float((f1 - f0 - s * JD).norm() / (s * JD).norm().clamp_min(1e-30))
-                if rho <= a.poly_rho or halv == 6: break
+                if rho <= a.poly_rho: break
                 s *= 0.5
-        rec = dict(step=self.t, lamS=lam, Lam=Lam, mu=mu, rho=rho, scale=s, top_norm=float(top.norm()), bulk_norm=float(bulk.norm()),
+            rejected = rho > a.poly_rho                                  # still outside the Taylor radius: keep only the exact top step
+            if rejected:
+                Dt = self.unflat(top)
+                for p, x0, d_ in zip(self.P, w0, Dt): p.copy_(x0 + d_)
+                self.Lam = 2.0 * self.Lam; s = 0.0                       # a failed step means Lambda was too low: raise it
+        rec = dict(step=self.t, lamS=lam, Lam=Lam, mu=mu, rho=rho, scale=s, rejected=bool(rejected), top_norm=float(top.norm()), bulk_norm=float(bulk.norm()),
                    loss=float(loss), secs=time.time() - t0, refresh_secs=getattr(self, 'refresh_secs', 0.0) if self.t % a.polys_R == 1 else 0.0)
         self.emit('polys', rec, None)
         return loss.detach()
