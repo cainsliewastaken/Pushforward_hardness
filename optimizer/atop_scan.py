@@ -4,7 +4,10 @@ the largest step size any true direction experiences under the optimizer's own p
 SOAP's eigenbasis Q and second moment v from the saved state, momentum-free), with the top k Ritz vectors U_k of G (basis_repro.py,
 converged) projected out. G on NC pairs independent of the basis's own set; Lanczos, MS steps from a random start (lower bound, converges
 fast at the top). k = 0 is the optimizer as it is.
-  python atop_scan.py  (env SEED, CK soap:24000 | v4:24000, BDIR, KS, NC, MS, CS, OUT)"""
+MODE=count: instead of the top, stochastic Lanczos quadrature with NV Gaussian vectors x MS steps: the number of eigenvalues of the same
+operator above each of THR (n x mean over vectors of the Ritz weights above the threshold; relative error ~ sqrt(2 / (count x NV))
+plus the quadrature's resolution near each threshold).
+  python atop_scan.py  (env SEED, CK soap:24000 | v4:24000, BDIR, KS, NC, MS, CS, MODE top|count, NV, THR, OUT)"""
 import os, sys, math, json, time
 os.environ.setdefault('NCACHE', '2')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +20,8 @@ torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 =
 CK = E('CK', 'soap:24000'); KS = [int(x) for x in E('KS', '0,50,120,240,-1').split(',')]; NC = int(E('NC', 256)); MS = int(E('MS', 30)); CS = int(E('CS', 64))
 kind_, step = CK.split(':')
 BDIR = os.path.expandvars(E('BDIR', '$SCRATCH/basis_repro_v4' if kind_ == 'v4' else '$SCRATCH/basis_repro'))
-OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/atop_scan_{kind_}{step}_s{K.SEED}.json'))
+MODE = E('MODE', 'top'); NV = int(E('NV', 6)); THR = [float(x) for x in E('THR', '1,2,10,50,198').split(',')]
+OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/atop_{MODE}_{kind_}{step}_s{K.SEED}.json'))
 n = sum(q.numel() for q in params); flat = RR.flat; unflat = RR.unflat
 
 ckp = os.path.expandvars(f'$SCRATCH/swin_v4long/state/v4_s{K.SEED}/state_{step}.pt' if kind_ == 'v4' else f'$SCRATCH/swin_long24/state/L_{kind_}_s{K.SEED}/state_{step}.pt')
@@ -71,16 +75,27 @@ for k in KS:
     Pj = (lambda v: v - Uk.T @ (Uk @ v)) if k else (lambda v: v)
     def Op(v):
         y = Pj(flat(Phalf(unflat(v)))); y = Pj(Gv(y)); return flat(Phalf(unflat(y)))
-    v0 = torch.randn(n, device=DEV, generator=gen); t0 = time.time()
-    Vb = torch.zeros(MS, n, device=DEV); Vb[0] = v0 / v0.norm(); T = np.zeros((MS, MS)); m = MS
-    for j in range(MS):
-        w = Op(Vb[j]); T[j, j] = float(w @ Vb[j])
-        for _ in range(2): w = w - Vb[:j + 1].T @ (Vb[:j + 1] @ w)
-        b_ = float(w.norm())
-        if j + 1 < MS:
-            if b_ < 1e-12: m = j + 1; break
-            T[j, j + 1] = T[j + 1, j] = b_; Vb[j + 1] = w / b_
-    ev = np.linalg.eigvalsh(T[:m, :m])[::-1]; del Vb
+    def lanczos(v0):
+        Vb = torch.zeros(MS, n, device=DEV); Vb[0] = v0 / v0.norm(); T = np.zeros((MS, MS)); m = MS
+        for j in range(MS):
+            w = Op(Vb[j]); T[j, j] = float(w @ Vb[j])
+            for _ in range(2): w = w - Vb[:j + 1].T @ (Vb[:j + 1] @ w)
+            b_ = float(w.norm())
+            if j + 1 < MS:
+                if b_ < 1e-12: m = j + 1; break
+                T[j, j + 1] = T[j + 1, j] = b_; Vb[j + 1] = w / b_
+        del Vb; return np.linalg.eigh(T[:m, :m])
+    t0 = time.time()
+    if MODE == 'count':
+        nproj = n - k; cnt = {t: [] for t in THR}; tops = []
+        for i in range(NV):
+            th_, S_v = lanczos(Pj(torch.randn(n, device=DEV, generator=gen))); w_ = S_v[0] ** 2; tops.append(float(th_[-1]))
+            for t in THR: cnt[t].append(nproj * float(w_[th_ > t].sum()))
+        row = dict(k=k, counts={str(t): [float(np.mean(cnt[t])), float(np.std(cnt[t]) / math.sqrt(NV))] for t in THR}, top_ritz=tops, secs=time.time() - t0)
+        R['rows'].append(row); json.dump(R, open(OUT, 'w'))
+        log(f'   k = {k:4d}: eigenvalues above ' + ', '.join(f'{t:g}: {row["counts"][str(t)][0]:.0f} +- {row["counts"][str(t)][1]:.0f}' for t in THR) + f'; {row["secs"]:.0f}s')
+        continue
+    ev = lanczos(torch.randn(n, device=DEV, generator=gen))[0][::-1]
     row = dict(k=k, theta_next=float(thc[k]) if k < len(thc) else float('nan'), a_top=float(ev[0]), a_next=ev[1:5].tolist(), secs=time.time() - t0)
     R['rows'].append(row); json.dump(R, open(OUT, 'w'))
     log(f'   k = {k:4d} (next theta {row["theta_next"]:.3g}): a_top = {ev[0]:.4g}; next {", ".join(f"{x:.3g}" for x in ev[1:5])}; {row["secs"]:.0f}s')
