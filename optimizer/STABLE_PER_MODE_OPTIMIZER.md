@@ -2267,3 +2267,27 @@ included, M2 = C Lam_s^-1/2 (V^T G_2 V) Lam_s^-1/2. Smokes on the login GPU, s4,
   alone leaves 2-5x SOAP's top energy (19.4); top + Muon bounces in every test; top + SOAP was quiet at step 30 in run 2 (lag-1 -0.06,
   top energy 1.3e-5, 20x below SOAP) before the then-unguarded top step diverged. SOAP's curvature-scaled step is small exactly where
   the coupling is.
+
+### 17.23 The controlled test: SOAP with and without an exact top, same cooldown (2026-10-19; job 60015578, 4 GPUs)
+
+All four arms: SOAP's own settings (lr 4.24e-3, b1 0.98, wd 0.01, clip 1.0, TF32), the same linear cooldown over 1,000 steps from SOAP
+24k, the same data stream and validation set. Hybrid = SOAP fed the top-deflated gradient, 237/238 stored top vectors refreshed every 25
+steps by Rayleigh-Ritz at the current weights, the bulk's push on the top cancelled from the residuals (`hybrid_top.py --hyb_refresh 25`).
+Validation (x 1e-3) at equal steps:
+
+| step | 24,200 | 24,400 | 24,600 | 24,800 | 24,900 | 24,950 | 25,000 |
+|---|---|---|---|---|---|---|---|
+| SOAP minus the top, s3 | 2.606 | 2.326 | 2.131 | 1.912 | 1.832 | 1.743 | (time limit) |
+| SOAP, s3 | 2.728 | 2.386 | 2.155 | 1.931 | 1.853 | 1.765 | 1.713 |
+| SOAP minus the top, s4 | 2.737 | 2.524 | 2.274 | 2.027 | 1.909 | 1.837 | (time limit) |
+| SOAP, s4 | 2.733 | 2.492 | 2.291 | 2.031 | 1.929 | 1.848 | 1.806 |
+
+- **Stable on both seeds** with the refresh (no blow-up through ~990 steps).
+- **At equal steps the exact top is ~1 % ahead at the end** (24,950: -1.2 % s3, -0.6 % s4; 24,900: -1.1 / -1.0 %), up to -4.5 % early on
+  s3 and none on s4. The pre-set criterion was "clearly below SOAP on both seeds, more than the ~3 % seed noise": **not met.**
+- **Cost:** the hybrid did not finish 1,000 steps in 25 min (time limit at ~990 steps), against ~3 min for SOAP: ~8x per step, mostly the
+  238-product refresh every 25 steps. At equal wall-clock time it is far behind.
+- The oscillation probe finished for SOAP only (`$SCRATCH/ctrl_top/ring/soap_s*/ring_s*.json`); the hybrid arms hit the time limit before
+  writing theirs.
+- **Reading:** taking the top modes out of SOAP exactly, with everything else equal, buys ~1 % per step at ~8x the cost. The
+  stabilisation of the top is real (17.22 oscillation measurements, no blow-up), but it is not where SOAP's remaining loss is.
