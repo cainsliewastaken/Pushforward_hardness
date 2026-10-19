@@ -48,6 +48,10 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   coordinates) updated by the Kalman covariance recursion. Per mode a = lambda_P / (lambda_P + mu_R) in [0, 1); in steady state the rate
   goes from lambda to ~ sqrt(lambda) toward the rough end. The current polynomial step is the isotropic special case (P = p I), and its
   spectral-bias floor is that isotropy.
+- **First check of that direction (13.1): negative for a diagonal P.** 57-70 % of the batch residual's energy sits below 1e-5 x the top
+  eigenvalue for P = I, diag(G)^-1/2 and diag(G)^-1 alike; a preconditioner cannot change the kernel's range. **Most of the remaining
+  error is in directions the current kernel barely represents, so it can only be removed by the kernel changing (the lift, i.e.
+  feature learning). Open question 9 (how the step grows the kernel along the residual) is now the central question.**
 - **Map.** Sections 0-8: the per-mode design with a stored basis (record; partly superseded). 9: representation fails, exact products.
   10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
   literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit.
@@ -977,3 +981,28 @@ needed. It decides whether a diagonal P in fixed coordinates pulls the rough res
 Open: the scalar model's h, q, R against measurements; whether mu_R from kappa / (B p) and the steady-state P ~ diag(G)^-1/2 agree; the
 transient before steady state (initial P); Q from the measured kernel drift; the diagonal P's covariance update (decoupled EKF) in
 fixed coordinates.
+
+### 13.1 First check: a diagonal preconditioner does not pull the residual into reach (2026-10-18)
+
+`optimizer/precond_spectrum.py`, SOAP 24k seed 3, batch R (32 pairs, N = 2.1M outputs), exact products; diag(G) from 64 output probes
+(median 9.7e-5, 1-99 % 1.0e-6 .. 1.4e-2); Lanczos 60 steps on G_P, 80 steps from the residual in K_P = (2/N) J P J^T; 79 s.
+
+| P | Lambda_P | residual energy below 1e-2 / 1e-3 / 1e-4 / 1e-5 x top | energy-weighted eigenvalue / top |
+|---|---|---|---|
+| identity | 194 | 0.94 / 0.87 / 0.79 / 0.70 | 1.3e-2 |
+| diag(G)^-1/2 (steady-state diagonal EKF, ~ Adam) | 3.1e3 | 0.93 / 0.85 / 0.74 / 0.63 | 9.7e-3 |
+| diag(G)^-1 (Jacobi) | 1.1e5 | 0.91 / 0.80 / 0.57 / 0.57 | 1.1e-2 |
+
+- In every metric 57-70 % of the batch residual's energy sits below 1e-5 x the top eigenvalue, and 80-87 % below 1e-3. A diagonal
+  preconditioner in fixed coordinates moves at most ~10 % of the energy upward. Reaching 90 % of the energy would take a polynomial of
+  degree ~ 900-1500.
+- **Reading.** For any positive-definite P, K_P = J P J^T has the same range as J, so a residual component (nearly) orthogonal to J's
+  range stays (nearly) unreachable whatever the preconditioner. Here most of the residual is in directions the current kernel barely
+  represents. No step within the current kernel (exact Newton, EKF, any preconditioned polynomial) can remove it at this checkpoint. Only
+  a change of the kernel can: the lift, which in this project's theory is feature learning (THEORY 8, 20(iv)).
+- **Consequence.** The per-mode fitting machinery (sections 10, 13) is not where the remaining error is. The binding question is how the
+  step makes the kernel grow along the residual: open question 9, now central. A step that fits the current kernel efficiently (minimal
+  parameter motion per unit fit) is the opposite of what grows it. That is consistent with the stall (10.8) and with SOAP, whose
+  residual sits higher in the spectrum (fork: energy-weighted lambda ~ 5 against 0.3-0.5 for the polynomial arms).
+- Limits: one checkpoint and batch; 80 Lanczos steps lump the lowest end, so how the low energy is spread below 1e-5 is not resolved;
+  per-layer Kronecker and low-rank P were not tried (Kronecker would bring back a rotating basis). The range argument applies to every P.
