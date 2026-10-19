@@ -24,6 +24,11 @@ Every SPEC_EVERY steps: the residual's spectral distribution on the probe batch 
   products) started from the residual r = f(P) - y_P, MS steps; Ritz values theta_j with weights ||r||^2 (V_0j)^2 (Gauss quadrature of
   r's spectral measure, continuous in lambda); logged as the residual energy at lambda >= each of a grid of values, and the energy-weighted
   mean r^T K r / r^T r.
+PRECOND=soap (OPT=poly): the polynomial is applied to the preconditioned operator G_hat = P^1/2 G P^1/2, P = SOAP's preconditioner from the
+  checkpoint (its eigenbasis Q and second moment v, frozen): P^1/2 g = Q_L [(Q_L^T g Q_R) (sqrt(v) + eps)^-1/2] Q_R^T per matrix, elementwise
+  for the rest, eps = EPSREL x median sqrt(v); tensors without SOAP state get the median factor. Step Delta = -c P^1/2 q(G_hat) P^1/2 g;
+  Lambda from Lanczos on G_hat; the guard in the preconditioned coordinates. Every mode of G_hat gets a(lambda_hat) as before; since the
+  gradient noise follows lambda (slope 0.90-0.94), v ~ lambda and G_hat's spectrum is roughly lambda^1/2: the spread is compressed.
 OPT=soap with COOL > 0: lr 4.24e-3 x max(0, 1 - t / COOL) (linear cooldown); MEAS=0 skips the per-step product and stage measurements.
   python polystep.py  (env SEED, CK, OPT, STEPS, C, D, DELTA, MARGIN, KG, REFRESH, ML, BS, NS, SPEC_EVERY, MS, COOL, MEAS, OUT)"""
 import os, sys, math, json, time, copy
@@ -34,7 +39,7 @@ import numpy as np, torch, torch.nn.functional as F
 import repr_routes as RR
 K = RR.K; E = os.environ.get; DEV = K.DEV; log = K.log; net = K.net; params = K.params
 CK = E('CK', 'soap:24000'); OPT = E('OPT', 'poly'); STEPS = int(E('STEPS', 300)); C = float(E('C', 0.5)); D = int(E('D', 20))
-DELTA = float(E('DELTA', 0.01)); MARGIN = float(E('MARGIN', 1.5)); KG = float(E('KG', 1.0)); REFRESH = int(E('REFRESH', 10)); ML = int(E('ML', 20))
+PRECOND = E('PRECOND', ''); EPSREL = float(E('EPSREL', 1e-3)); DELTA = float(E('DELTA', 0.01)); MARGIN = float(E('MARGIN', 1.5)); KG = float(E('KG', 1.0)); REFRESH = int(E('REFRESH', 10)); ML = int(E('ML', 20))
 BS = int(E('BS', 128)); NS = int(E('NS', 32)); NBUF = int(E('NBUF', 8)); NVAL = int(E('NVAL', 256)); GUARD_TOL = float(E('GUARD_TOL', 1e-3))
 LIN_EVERY = int(E('LIN_EVERY', 10)); VAL_EVERY = int(E('VAL_EVERY', 25)); NTOP = int(E('NTOP', 32)); NRND = int(E('NRND', 32))
 SPEC_EVERY = int(E('SPEC_EVERY', 25)); MS = int(E('MS', 40)); COOL = int(E('COOL', 0)); MEAS = int(E('MEAS', 1))
@@ -77,6 +82,34 @@ def chebyshev(Gv, b, mu, Lam, d):                                    # y ~ (G + 
 kind_, step = CK.split(':')
 S0 = torch.load(os.path.expandvars(f'$SCRATCH/swin_long24/state/L_{kind_}_s{K.SEED}/state_{step}.pt'), weights_only=False, map_location='cpu')
 net.load_state_dict(S0['net'])
+def make_phalf(state_of):                                           # P^1/2 from SOAP's checkpoint state, frozen
+    ops = []
+    for q in params:
+        s_ = state_of(q); v = None if s_ is None else s_.get('exp_avg_sq')
+        if v is None: ops.append(None); continue
+        vh = v.float().to(DEV) / (1 - 0.95 ** max(int(s_.get('step', 1)), 1)); sq = vh.sqrt(); fac = (sq + EPSREL * float(sq.median()) + 1e-12) ** -0.5
+        Q = s_.get('Q', []); two = q.dim() == 2 and len(Q) == 2 and len(Q[0]) and len(Q[1]) and tuple(vh.shape) == tuple(q.shape)
+        if two: ops.append(('rot', Q[0].float().to(DEV), Q[1].float().to(DEV), fac))
+        elif tuple(vh.shape) == tuple(q.shape) and not (len(Q) and any(len(x) for x in Q)): ops.append(('ew', fac))
+        else: ops.append(None)
+    med = float(torch.cat([o[-1].flatten() for o in ops if o is not None]).median())
+    def Ph(V):
+        out = []
+        for v_, o in zip(V, ops):
+            if o is None: out.append(v_ * med)
+            elif o[0] == 'rot': out.append(o[1] @ ((o[1].T @ v_ @ o[2]) * o[3]) @ o[2].T)
+            else: out.append(v_ * o[1])
+        return out
+    return Ph, sum(o is None for o in ops), med
+
+Ph = None
+if PRECOND == 'soap':
+    from soap import SOAP as _SOAP
+    _dec = [q for q in net.parameters() if q.dim() >= 2 and q is not net.pos_embed.weight]; _nod = [q for q in net.parameters() if q.dim() < 2]
+    _o = _SOAP([dict(params=_dec, weight_decay=0.01), dict(params=[net.pos_embed.weight], weight_decay=0.01, max_precond_dim=1, merge_dims=False),
+                dict(params=_nod, weight_decay=0.0)], lr=4.24e-3, betas=(0.98, 0.95), precondition_frequency=10, merge_dims=True)
+    _o.load_state_dict(S0['opt']); Ph, _nn, _med = make_phalf(lambda q: _o.state.get(q)); del _o
+    log(f'   preconditioner: SOAP checkpoint state, {_nn} tensors without state use the median factor {_med:.3e}')
 if OPT == 'soap':
     from soap import SOAP
     dec = [q for q in net.parameters() if q.dim() >= 2 and q is not net.pos_embed.weight]; nod = [q for q in net.parameters() if q.dim() < 2]
@@ -128,11 +161,14 @@ for t in range(STEPS):
         Gv, cnt = RR.gn(XS)
         if xhat is None or KG >= 1: xhat = g
         else: xhat = RR.add(pred, RR.add(g, pred, -1.0), KG)       # x_hat = x_hat^- + KG (g - x_hat^-)
-        if Lam is None or t % REFRESH == 0: Lam = MARGIN * lanczos_top(Gv, ML, seed=1000 + t)
+        Gop = Gv if Ph is None else (lambda V, Gv=Gv: Ph(Gv(Ph(V))))   # the operator the polynomial sees
+        b = xhat if Ph is None else Ph(xhat)
+        if Lam is None or t % REFRESH == 0: Lam = MARGIN * lanczos_top(Gop, ML, seed=1000 + t)
         while True:
-            mu = DELTA * Lam; dlt, eps = chebyshev(Gv, xhat, mu, Lam, D); dlt = RR.scl(dlt, -C); u = Gv(dlt); pr = RR.add(xhat, u)
-            if RR.nrm(pr) <= (1 + GUARD_TOL) * RR.nrm(xhat): break
-            rejected += 1; Lam *= 2.0; log(f'   step {t}: guard tripped (||x_hat + G Delta|| / ||x_hat|| = {RR.nrm(pr) / RR.nrm(xhat):.3f}); Lambda -> {Lam:.1f}')
+            mu = DELTA * Lam; y, eps = chebyshev(Gop, b, mu, Lam, D); yh = RR.scl(y, -C); dlt = yh if Ph is None else Ph(yh)
+            u = Gv(dlt); pr = RR.add(xhat, u); prh = pr if Ph is None else Ph(pr)
+            if RR.nrm(prh) <= (1 + GUARD_TOL) * RR.nrm(b): break
+            rejected += 1; Lam *= 2.0; log(f'   step {t}: guard tripped (ratio {RR.nrm(prh) / RR.nrm(b):.3f}); Lambda -> {Lam:.1f}')
         rec['Lam'].append(Lam); rec['mu'].append(mu); rec['eps'].append(eps); rec['rej'].append(rejected); pred = pr
     else:                                                            # SOAP's step, then back to w for the products at w
         if COOL > 0:
@@ -171,6 +207,6 @@ for kind in ('top', 'random'):
     if v:
         log(f'   per-direction, {kind}: R^2 of the one-step prediction median {np.median([d_["r2"] for d_ in v]):.3f} (range {min(d_["r2"] for d_ in v):.3f} to {max(d_["r2"] for d_ in v):.3f}); '
             f'lag-1 correlation of g_j median {np.median([d_["lag1"] for d_ in v]):+.3f}')
-rec.update(cool=COOL, grid=GRID, opt=OPT, ck=CK, seed=K.SEED, steps=STEPS, c=C, degree=D, delta=DELTA, margin=MARGIN, kg=KG, refresh=REFRESH, bs=BS, ns=NS, probe_top=thP[0], secs=time.time() - t00)
+rec.update(precond=PRECOND, epsrel=EPSREL, cool=COOL, grid=GRID, opt=OPT, ck=CK, seed=K.SEED, steps=STEPS, c=C, degree=D, delta=DELTA, margin=MARGIN, kg=KG, refresh=REFRESH, bs=BS, ns=NS, probe_top=thP[0], secs=time.time() - t00)
 del rec['proj_g'], rec['proj_pred']
 json.dump(rec, open(OUT, 'w'), default=float); log(f'wrote {OUT} ({time.time() - t00:.0f}s)')
