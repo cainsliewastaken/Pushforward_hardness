@@ -27,6 +27,13 @@ conflicts with. Earlier sections are kept as the record of how the method was re
 4. **Exact products only** for curvature (section 9.1); **batch noise is not the limit** unless a measurement says otherwise (section 12).
 5. **Cost after correctness:** a cheap method that does not do what is designed is worth nothing.
 
+## DECISION (user, 2026-10-19): the per-mode optimizer line is stopped
+
+Training goes back to SOAP + Kalman (paper/notes/KALMAN_PLAN.md). The decisive measurement was 17.23: SOAP with the top modes taken
+exactly (refreshed every 25 steps), everything else identical including the cooldown, is stable but only ~1 % ahead per step on both
+seeds, at ~8x the cost per step; the criterion set before the run (> 3 % on both seeds) was not met. The established findings are
+collected for the paper in paper/notes/PER_MODE_OPTIMIZER_FINDINGS.md. The text below is the record.
+
 ## Current status (2026-10-18, revision 4; read first)
 
 - **Method.** The step is a fixed nonnegative-residual (shifted Chebyshev) polynomial in the true Gauss-Newton operator, applied by d
