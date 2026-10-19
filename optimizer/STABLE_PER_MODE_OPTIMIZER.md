@@ -1838,3 +1838,19 @@ held-out chunks, this runner's own set, not comparable in absolute value to the 
 - Next: the top step inside the stage-error control; the harness's clipping for SOAP; a SOAP-cooldown arm; then the basis comparison
   (b) against (c) and a second seed for each. One seed per arm for (a) and (c).
 
+
+### 17.11 How many directions SOAP's step overshoots, and which basis can be fixed (2026-10-19)
+
+**Count** (`atop_scan.py MODE=count`, SOAP 24k seed 3, SOAP's own step at its lr from the saved state, G on 128 independent pairs,
+stochastic Lanczos 6 x 60): eigenvalues of the step operator above 1 / 2 / 10 / 50 / 198:
+
+| Top modes removed | > 1 | > 2 | > 10 | > 50 | > 198 (momentum edge) |
+|---|---|---|---|---|---|
+| 0 | 22,041 +- 62 | 13,835 +- 70 | 1,601 +- 17 | 132 +- 7 | 0 |
+| 237 | 22,696 +- 71 | 12,652 +- 55 | 1,564 +- 18 | 10 +- 1 | 0 |
+
+(+- is the spread over the 6 vectors; the quadrature's resolution near each threshold is not included.) **SOAP's step overshoots ~22,000
+true directions, ~13,000 by more than 2x.** Removing the 237 resolvable top modes only removes the extreme ones (> 50: 132 -> 10). This
+is SOAP's basis together with its step-size rule (lr / sqrt(v) near its momentum edge), not a basis alone; far beyond what Lanczos can
+remove. Which basis, at a per-coordinate curvature scale eta = 1 / d, has few overshooting directions is measured next
+(`basis_compare.py`: SOAP's basis, deflated K-FAC, deflated Shampoo structure; fixability count and probe stability).
