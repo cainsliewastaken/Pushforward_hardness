@@ -7,7 +7,8 @@ the residual of the best M-term Krylov fit of the batch residual r (MINRES on th
   sigma_R^2   = r^_M^T K_P r^_M          (the kernel's strength on it, Thm 1 / Cor 1: its energy falls at most at this rate),
   Lambda      = top Ritz value of K_P,   ratio Lambda / sigma_R^2, and d_pred = 2 sqrt(ratio): the degree a nonnegative polynomial in K_P
                 needs to move that rough part at the full rate.
-Metrics: G (P = I), soap (SOAP's basis, 1 / d per coordinate, floor FLOOR x layer median), kfac[:F] (deflated K-FAC basis, floor F x top).
+Metrics: G (P = I), soap (SOAP's basis, 1 / d per coordinate, floor FLOOR x layer median), kfac[:F] (deflated K-FAC basis, floor F x top),
+soap^p (SOAP's basis with d^p: p = 0.5 compresses the log-spectrum by half), soapv (SOAP's own lr / sqrt(v) step metric).
 The self-consistent degree is the M at which d_pred(M) ~ M (the rough part of an M-term fit needs about M terms).
   python sigma_r.py  (env SEED, CK, METRICS, NCB, MS, FLOOR, FLOORTOP_KFAC, OUT; basis_compare's env for the probes)"""
 import os, sys, math, json, time
@@ -33,7 +34,21 @@ def Jv(v): V = unflat(v); return torch.cat([RR.Jv_exact(X[c:c + CS], V).detach()
 
 def metric(name):
     if name == 'G': return lambda v: Pj(v)
-    if name == 'soap': Qd = BC.build('soap', *P1)
+    if name.startswith('soapv'):                                     # SOAP's own step metric: lr / (sqrt(v) + eps) in its basis (saved state)
+        Qd = BC.build('soap', *P1); Q, d, ev, kind = Qd; lr = 4.24e-3
+        for li, (nm, m) in enumerate(BC.MODS):
+            if Q.get(li) is not None: d[li] = (BC.SST[BC.gi[id(m.weight)]]['exp_avg_sq'].float().to(DEV).reshape(d[li].shape).sqrt() + 1e-8) / lr
+        for key in list(d):
+            if isinstance(key, tuple):
+                v_ = BC.SST[BC.gi[id(params[key[1]])]]['exp_avg_sq'].float().to(DEV)
+                if v_.numel() == d[key].numel(): d[key] = (v_.reshape(d[key].shape).sqrt() + 1e-8) / lr
+        return lambda v: Pj(BC.Phalf(Qd, BC.Phalf(Qd, Pj(v))))
+    if name.startswith('soap'):                                      # soap or soap^p: per-coordinate curvature d raised to the power p
+        Qd = BC.build('soap', *P1); pw = float(name.split('^')[1]) if '^' in name else 1.0
+        if pw != 1.0:
+            Q, d, ev, kind = Qd
+            for k_ in d: d[k_] = d[k_] ** pw
+        return lambda v: Pj(BC.Phalf(Qd, BC.Phalf(Qd, Pj(v))))
     else:                                                            # kfac or kfac:FLOORTOP
         ft = float(name.split(':')[1]) if ':' in name else FT_KFAC; BC.FLOORTOP = ft; Qd = BC.build('kfac', *P1); BC.FLOORTOP = 0.0
     return lambda v: Pj(BC.Phalf(Qd, BC.Phalf(Qd, Pj(v))))
