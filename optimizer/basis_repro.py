@@ -9,7 +9,9 @@ reorthogonalisation, started from X's gradient (START=grad) or a random vector (
   overlapc : the same against B's converged Ritz vectors only;
   transfer : y_j^T G_B y_j / theta_j^A for NT of A's vectors spread over theta (1 = the curvature is the same on independent data).
 CTRL=1 also builds A again from the other start (same data), to separate the start from the data.
-  python basis_repro.py  (env SEED, CK, NC, M, CS, START, NT, CTRL, OUT)"""
+Split into independent jobs so GPUs balance: MODE=build SET=A|B START=grad|rand saves one basis (Ritz vectors, theta, residuals) to
+DIR; MODE=compare loads A and B (and A from the other start if present) and computes overlap, convergence and transfer (NT products on B).
+  python basis_repro.py  (env SEED, CK, NC, M, CS, MODE, SET, START, NT, DIR, OUT)"""
 import os, sys, math, json, time
 os.environ.setdefault('NCACHE', '2')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,11 +19,11 @@ import numpy as np, torch, torch.nn.functional as F
 import repr_routes as RR
 K = RR.K; E = os.environ.get; DEV = K.DEV; log = K.log; net = K.net; params = K.params
 CK = E('CK', 'soap:24000'); NC = int(E('NC', 256)); M = int(E('M', 342)); CS = int(E('CS', 64)); START = E('START', 'grad'); NT = int(E('NT', 48))
-CTRL = int(E('CTRL', 0)); TAU = 0.1
+MODE = E('MODE', 'build'); SET = E('SET', 'A'); TAU = 0.1
+DIR = os.path.expandvars(E('DIR', '$SCRATCH/basis_repro'))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/basis_repro_{CK.replace(":", "")}_s{K.SEED}_nc{NC}.json'))
-_r = np.random.default_rng(9191 + K.SEED)
-def pairs(m):
-    xs, ys = [], []
+def pairs(m, tag):                                                   # deterministic per (seed, set, size): build and compare jobs see the same data
+    _r = np.random.default_rng([9191, K.SEED, {'A': 0, 'B': 1}[tag], m]); xs, ys = [], []
     for c_, o_ in zip(_r.choice(K.starts, m), _r.integers(0, K.CH, m)):
         fr = (torch.from_numpy(np.asarray(K.om[int(c_) + int(o_):int(c_) + int(o_) + K.LEAD + 1:K.LEAD], dtype=np.float32)) - K.TM) / K.TS
         xs.append(fr[0]); ys.append((fr[1] - fr[0]) / K.YSC)
@@ -67,22 +69,26 @@ def basis(X, Y, start):
         f'{cnt[0]} products, {time.time() - t0:.0f}s')
     return V.cpu(), th, res, Gv
 
+
 kind_, step = CK.split(':')
 net.load_state_dict(torch.load(os.path.expandvars(f'$SCRATCH/swin_long24/state/L_{kind_}_s{K.SEED}/state_{step}.pt'), weights_only=False, map_location='cpu')['net'])
-XA, YA = pairs(NC); XB, YB = pairs(NC)
-log(f'== {CK} seed {K.SEED}: two independent curvature sets of {NC} pairs, {M} Lanczos steps each, {START} start')
-YAv, thA, resA, _ = basis(XA, YA, START)
-YBv, thB, resB, GvB = basis(XB, YB, START)
+tagf = lambda st, start: f'{DIR}/basis_s{K.SEED}_nc{NC}_{st}_{start}.pt'
+if MODE == 'build':
+    X, Y = pairs(NC, SET); log(f'== build {CK} seed {K.SEED}: set {SET}, {NC} pairs, {M} Lanczos steps, {START} start')
+    V, th, res, _ = basis(X, Y, START); torch.save(dict(V=V.half(), th=th, res=res), tagf(SET, START)); log('saved', tagf(SET, START))
+    sys.exit(0)
+log(f'== compare {CK} seed {K.SEED}: sets A and B of {NC} pairs, {START} start')
+dA = torch.load(tagf('A', START), weights_only=False); dB = torch.load(tagf('B', START), weights_only=False)
+YAv, thA, resA = dA['V'], dA['th'], dA['res']; YBv, thB, resB = dB['V'], dB['th'], dB['res']
 R = dict(nc=NC, M=M, start=START, thA=thA.tolist(), resA=resA.tolist(), thB=thB.tolist(), resB=resB.tolist())
-YBg = YBv.to(DEV); convB = torch.from_numpy(resB <= TAU * thB).to(DEV)
-ov, ovc = [], []
+YBg = YBv.to(DEV).float(); convB = torch.from_numpy(resB <= TAU * thB).to(DEV); ov, ovc = [], []
 for j0 in range(0, len(thA), 64):
-    P = YAv[j0:j0 + 64].to(DEV) @ YBg.T; ov += (P ** 2).sum(1).tolist(); ovc += (P[:, convB] ** 2).sum(1).tolist()
+    P = YAv[j0:j0 + 64].to(DEV).float() @ YBg.T; ov += (P ** 2).sum(1).tolist(); ovc += (P[:, convB] ** 2).sum(1).tolist()
 del YBg
-idx = np.unique(np.round(np.geomspace(1, len(thA), NT)).astype(int) - 1)  # spread over theta, denser toward the top
-tr = {}
+XB, YB = pairs(NC, 'B'); GvB, _ = gn_chunked(XB)
+idx = np.unique(np.round(np.geomspace(1, len(thA), NT)).astype(int) - 1); tr = {}
 for j in idx:
-    y = RR.unflat(YAv[j].to(DEV)); tr[int(j)] = RR.dot(y, GvB(y)) / thA[j]
+    y = RR.unflat(YAv[j].to(DEV).float()); y = RR.scl(y, 1 / RR.nrm(y)); tr[int(j)] = RR.dot(y, GvB(y)) / thA[j]
 R.update(overlap=ov, overlap_conv=ovc, transfer=tr)
 n = sum(q.numel() for q in params); log(f'   random-direction overlap would be ~{len(thB) / n:.1e}')
 edges = [0, 1e-4, 1e-3, 1e-2, 0.1, 1, 10, 100, 1e9]
@@ -90,15 +96,14 @@ log('   theta range        | pairs | converged (res <= 0.1 theta) | overlap with
 for lo, hi in zip(edges[:-1], edges[1:]):
     sel = [j for j in range(len(thA)) if lo <= thA[j] < hi]
     if not sel: continue
-    conv = np.mean([resA[j] <= TAU * thA[j] for j in sel]); o = np.median([ov[j] for j in sel]); oc = np.median([ovc[j] for j in sel])
-    t_ = [tr[j] for j in sel if j in tr]
+    conv = np.mean([resA[j] <= TAU * thA[j] for j in sel]); o = np.median([ov[j] for j in sel]); oc = np.median([ovc[j] for j in sel]); t_ = [tr[j] for j in sel if j in tr]
     log(f'   [{lo:7.0e}, {hi:7.0e}) | {len(sel):5d} | {conv:6.2f} | {o:.3f} / {oc:.3f} | ' + (f'{np.median(t_):.3f} ({len(t_)})' if t_ else '-'))
-if CTRL:
-    other = 'rand' if START == 'grad' else 'grad'; YA2, thA2, resA2, _ = basis(XA, YA, other); Yg = YA2.to(DEV)
-    oc2 = []
-    for j0 in range(0, len(thA), 64): oc2 += ((YAv[j0:j0 + 64].to(DEV) @ Yg.T) ** 2).sum(1).tolist()
-    R.update(ctrl_start=other, ctrl_overlap=oc2, thA2=thA2.tolist(), resA2=resA2.tolist())
-    log(f'   control: A from the {other} start, overlap with A from the {START} start, by theta:')
+other = 'rand' if START == 'grad' else 'grad'
+if os.path.exists(tagf('A', other)):
+    d2 = torch.load(tagf('A', other), weights_only=False); Yg = d2['V'].to(DEV).float(); oc2 = []
+    for j0 in range(0, len(thA), 64): oc2 += ((YAv[j0:j0 + 64].to(DEV).float() @ Yg.T) ** 2).sum(1).tolist()
+    R.update(ctrl_start=other, ctrl_overlap=oc2, thA2=d2['th'].tolist(), resA2=d2['res'].tolist())
+    log(f'   control: A from the {other} start ({int((d2["res"] <= TAU * d2["th"]).sum())} converged), overlap with A from the {START} start, by theta:')
     for lo, hi in zip(edges[:-1], edges[1:]):
         sel = [j for j in range(len(thA)) if lo <= thA[j] < hi]
         if sel: log(f'   [{lo:7.0e}, {hi:7.0e}) | {len(sel):5d} | {np.median([oc2[j] for j in sel]):.3f}')
