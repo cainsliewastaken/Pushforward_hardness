@@ -14,7 +14,9 @@ R2  re-injection and lifetime: kept set = A's Ritz pairs with theta >= THK. NSTE
 R3  per-direction Taylor radius: on a batch of N3 pairs, for NV of A's vectors log-spaced in theta plus NR random directions: s = ||J u||,
     kappa = ||f''[u, u]|| (forward over forward), the output error along J u, and the stage error of the linear and of the quadratic
     model on a log grid of step lengths t (radii at rho = 0.1), hence the steps a first-order step would need to clear the direction.
-  python frontier_probe.py  (env SEED, CK, NC, DIR, KGRID, MS, NF, NB, NE, NSTEP, THK, C, NL, N3, NV, NR, CS, PARTS, OUT)"""
+R4  regrowth after forgetting: clear the kept modes once, then N4 steps on the complement only, (I - U U^T) g, each sized to a stage
+    error ~RHO4; the kept coordinates on E after each step (how fast a dropped mode's error comes back).
+  python frontier_probe.py  (env SEED, CK, NC, DIR, KGRID, MS, NF, NB, NE, NSTEP, THK, C, NL, N3, NV, NR, CS, PARTS, N4, RHO4, OUT)"""
 import os, sys, math, json, time
 os.environ.setdefault('NCACHE', '2')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -217,4 +219,28 @@ if 'R2' in PARTS:
         sel = (th0[conv0] >= lo) & (th0[conv0] < hi)
         if sel.sum(): log(f'   frontier Ritz vectors converged at step 0, theta [{lo:7.0e}, {hi:7.0e}): {int(sel.sum())}, overlap with step {NSTEP}\'s converged set median {np.median(ov[sel]):.3f}, min {ov[sel].min():.3f}')
     R['R2'] = R2; set_w(w0); save()
+if 'R4' in PARTS:                                                    # regrowth after forgetting: clear once, then leave the kept modes alone
+    N4 = int(E('N4', 20)); RHO4 = float(E('RHO4', 0.03))
+    log(f'== R4: clear the {nkept} kept modes once, then {N4} steps on the complement only (stage error ~{RHO4}); fixed batch E of {NE}')
+    U = UA[:nkept]; thK = torch.from_numpy(thA[:nkept].copy()).float().to(DEV); Ufr = UA[nkept:]
+    XE, YE = pairs(NE, 2); gE, _ = grad_loss(XE, YE); cE0 = U @ gE; fE0 = Ufr @ gE
+    w = w0.clone(); set_w(w); XB, YB = pairs(NB, 200); g, _ = grad_loss(XB, YB); D = -(U.T @ (C * (U @ g) / thK)); w = w + D; set_w(w)
+    gE, LE = grad_loss(XE, YE); cE1 = U @ gE
+    R4 = dict(cE0=cE0.tolist(), cE_after_clear=cE1.tolist(), fE0=fE0.tolist(), steps=[]); eta = None
+    log(f'   after the clearing step: kept coordinates on E {float(cE1 @ cE1 / (cE0 @ cE0)):.3g} of start, loss E {LE:.5e}')
+    for t in range(1, N4 + 1):
+        XB, YB = pairs(NB, 300 + t); g, L = grad_loss(XB, YB); d = g - U.T @ (U @ g); fB = fwd(XB)
+        eta = eta or 1e-3 / float(d.norm())
+        for _ in range(8):                                           # size the complement step to the target stage error
+            D = -eta * d; JD = Jv(XB, D); set_w(w + D); fB1 = fwd(XB); set_w(w); rho = float((fB1 - fB - JD).norm() / JD.norm())
+            if 0.5 * RHO4 <= rho <= RHO4: break
+            eta *= (RHO4 / max(rho, 1e-12)) * 0.8
+        w = w + D; set_w(w); gE, LEt = grad_loss(XE, YE); cE = U @ gE; fE = Ufr @ gE
+        row = dict(t=t, rho=rho, step_norm=float(D.norm()), LE=LEt, kept_over_start=float(cE @ cE / (cE0 @ cE0)),
+                   kept_over_after_clear=float(cE @ cE / (cE1 @ cE1).clamp_min(1e-30)), kept_energy=float(cE @ cE), frontier_energy=float(fE @ fE), cE=cE.tolist())
+        R4['steps'].append(row)
+        log(f'   step {t}: stage error {rho:.4f}, |D| {row["step_norm"]:.3g}; kept on E {row["kept_over_start"]:.3g} of start '
+            f'({row["kept_over_after_clear"]:.3g} of after-clear), kept / frontier energy {row["kept_energy"]:.3g} / {row["frontier_energy"]:.3g}, loss E {LEt:.5e}')
+        R['R4'] = R4; save()
+    set_w(w0)
 log(f'wrote {OUT} ({time.time() - t00:.0f}s)')
