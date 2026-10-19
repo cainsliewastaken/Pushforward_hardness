@@ -81,7 +81,9 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   gain survives, how fast it decays, and the kernel drift on the cached directions. This addresses only the part of the residual above
   ~1e-5 x the top; 13.1's unreachable part needs the lift. **Result:** the cache does not go stale (Ritz drift <= 2.4 % over 20 steps);
   at mu = 0.1 one refresh plus 20 free cached steps gives -15.7 % held out, at mu = 0.01 only -8.2 % (the smallest Ritz values fit each
-  batch). Per unit of time level with the degree-20 step so far; refreshes every ~10 steps and a cheaper refresh are next.
+  batch). **[Rule 0: these arms use the damping c / (theta + mu) and so carry spectral bias by construction; the result is not a
+  recommendation. It shows the one-batch Krylov basis is batch-specific at its rough end, so the basis construction is being rechecked
+  first (13.3).]**
 - **Map.** Sections 0-8: the per-mode design with a stored basis (record; partly superseded). 9: representation fails, exact products.
   10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
   literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit. 13: EKF on the parameters; 13.1:
@@ -1104,7 +1106,11 @@ step only; held-out loss on 256 pairs of other chunks, 2.636e-3 at the start for
 - **What runs out is the reachable residual, not the cache's accuracy.** At mu = 0.01 the cached steps stop helping held-out data after
   ~3 steps while still lowering the own-batch loss by ~0.2 % per step (batch fitting along small Ritz values), and even a fresh big solve
   at step 10 gains only 0.2-0.3 %, no more than a degree-20 step.
-- **mu = 0.1 is the better setting:** it drains progressively over all 21 steps, ends 7.5 points lower than mu = 0.01 on the same seed,
+- **[Rule 0, fork correction: every arm here sets the step from c / (theta + mu), so below mu a mode moves at c theta / mu: spectral
+  bias by construction. "mu = 0.1 is better" is a comparison inside a setup that breaks the design goal and is not a recommendation for
+  the method. What it does show: the smallest Ritz values of a one-batch Krylov basis are batch-specific, so a rule-0 step (full size
+  on every mode) on this basis would fit each batch; the basis construction has to change first (13.3).]**
+  mu = 0.1 drains progressively over all 21 steps, ends 7.5 points lower than mu = 0.01 on the same seed,
   and a refresh at step 10 still finds 0.9 % (against 0.2 % for the cached step there), so a refresh every ~10 steps pays at this mu.
   The smaller damping overfits each batch through its smallest Ritz values.
 - **171 Lanczos steps are too few:** no Ritz value below 1.1 converges, so the rough end is not in the cache.
@@ -1114,3 +1120,19 @@ step only; held-out loss on 256 pairs of other chunks, 2.636e-3 at the start for
   scheme is so far level with the degree-20 step, not ahead.** One seed for mu 0.1; 20 steps.
 - **Next.** A training run with refreshes every ~10 steps at mu = 0.1, against the SOAP cooldown at equal wall time; a cheaper refresh
   (curvature on 128 pairs; warm-starting Lanczos from the previous cache, i.e. thick restart) is what can put it ahead.
+
+### 13.3 Basis construction under rule 0 (fork, 2026-10-18; check running)
+
+Under rule 0 every mode in the basis moves the full Taylor-radius size, so errors at the rough end are no longer suppressed by a damping.
+The construction used so far (Lanczos on one batch's G, 32-256 pairs, started from that batch's gradient) fails four requirements:
+(1) population-level directions: the smallest Ritz values of a one-batch G are largely that batch (13.2: 32-pair curvature gains -21.6 %
+on its own batch against -10.8 % held out; at mu = 0.01 the cached steps keep lowering the own-batch loss by ~0.2 % per step while held-out
+stops); (2) resolution: rough Ritz pairs were kept with residual <= 0.1 (theta + mu), which mu made look acceptable; against theta itself
+most fail; (3) contamination: an unconverged rough Ritz vector carries part of the stiff directions, and a full-size step along it moves
+the top (the cached operator's top a was already 0.61-0.79 against 0.5 with damping on); (4) stability: each batch's Krylov space is a new
+basis. The same holds for a k-step Lanczos box step started from g: with k ~ 20 the last Ritz vectors lump the whole rough end.
+
+Check (`optimizer/basis_repro.py`): Ritz pairs from two independent curvature sets A and B of the same size (256 and 1,024 pairs), as a
+function of theta: the fraction converged against theta (residual <= 0.1 theta), the overlap of A's Ritz vectors with B's Ritz subspace,
+and the curvature of A's vectors measured on B (y^T G_B y / theta_A); control: the same set from a random start against the gradient
+start. Where A and B agree, a rule-0 step can be trusted; below that the directions are batch artifacts.
