@@ -2087,3 +2087,33 @@ of the bulk only. Validation (x 1e-3) at wall-clock time:
   0.062): without the floor, the Taylor radius is the binding limit.
 - **Same end point as the damped 32-pair run at equal wall-clock time** (1.869 vs 1.868), reached in 260 steps instead of 560: more
   progress per step, the same per second. Both flatten while SOAP's cooldown keeps falling; it ends 35 % lower.
+
+### 17.21 Audit: what differs between the polys runs (17.16-17.20) and the SOAP baselines (user request, 2026-10-19)
+
+The user asked whether the only difference from SOAP is the exact removal of the top modes. **It is not.** The polys optimizer is a
+different optimizer that reuses SOAP's basis; every difference below was a design choice made in this note, none was a tuning of a
+shared hyperparameter, and none was agreed as "SOAP minus the top". Same in both: the harness, data stream, gradient batch (128),
+checkpoint (SOAP 24k), validation set (512 pairs), loss (MSE).
+
+| | SOAP baseline (10.8 cooldown, 17.18 s4) | polys (17.16-17.20) |
+|---|---|---|
+| Top ~236 modes | in SOAP's step like everything else | exact per-mode step at a = 0.5 |
+| Step size rule | lr 4.24e-3 x SOAP's Adam step in its basis | no lr: c = 0.5 with a Chebyshev polynomial in S; floor mu |
+| Curvature scale per coordinate | 1 / sqrt(v) (gradient second moment, beta2 0.95) | 1 / d (probe curvature, power -1; d floored at 1e-4 x layer median) |
+| Momentum | EMA beta1 0.98 | none (17.20: bulk averaging beta 0.5) |
+| Basis | refreshed every 10 steps from gradient factors (beta 0.95) | SOAP's basis frozen at step 24,000 |
+| Schedule | linear decay of lr to 0 over 8,000 steps (cooldown) | constant (no decay) |
+| Gradient clipping | global norm 1.0 | none |
+| Weight decay | decoupled, 0.01 x lr per step | none (17.16-17.18); 4.24e-5 per step (17.20) |
+| Step limit | none beyond lr | stage error <= 0.1, bulk halved / rejected |
+| Precision | TF32 matmuls | fp32 in the step |
+| Curvature data | none | 32 pairs of the step batch (17.20: 256 pairs, extra draws) |
+
+- **So 17.18's "35 % behind SOAP's cooldown" compares two different optimizers with different schedules, not SOAP with and without
+  the top.** The schedule difference alone (cooldown vs constant) is large: SOAP at constant lr stays at 2.8-3.0e-3 (10.8), the
+  cooldown reaches 1.39e-3.
+- The controlled comparison "SOAP minus the top" is M1b's arm d1 (`hybrid_top.py`): SOAP's own step, state and settings, fed the
+  top-deflated gradient, with the top stepped exactly. It ran 400 steps at constant lr (seed 3: 14 % ahead of plain SOAP; seed 4:
+  NaN after 350 steps, 17.10) and has never been run with the cooldown schedule.
+- **Oscillation of the polys runs is not measured.** The guarantee (a <= C on the curvature batch) and the absence of blow-ups are
+  established; per-mode sign alternation (OSCILLATION_BY_OPTIMIZER.md's probe) was not run on any polys run.
