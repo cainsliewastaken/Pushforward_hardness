@@ -1698,7 +1698,7 @@ modes while a_top > 1, drop them when it is well below. The remaining choice is 
 **Measurement.** a_top(k) for k = 0, 50, 120, 240 (and all converged) at the per-mode Kalman checkpoint (v4, 24k, seeds 3 and 4) and at
 SOAP 24k, from the saved optimizer state, ~20 products per k; ahead of the paired per-mode Kalman test.
 
-### 17.10 First results of the hybrid and of a_top(k) (2026-10-18; seed 3; seed 4 and k >= 240 still running)
+### 17.10 Results of the hybrid and of a_top(k) (2026-10-18; seeds 3 and 4)
 
 **M1b, hybrid** (`hybrid_top.py`, 237 top Ritz vectors of G, theta >= 1, fixed for the run, stepped exactly at a = 0.5; SOAP for the
 rest; 400 steps from SOAP 24k at constant lr; validation on 512 pairs at steps 100 / 200 / 300 / 400):
@@ -1712,14 +1712,20 @@ rest; 400 steps from SOAP 24k at constant lr; validation on 512 pairs at steps 1
 - d0 diverges because the projection is one-sided: SOAP's preconditioner turns the top's gradient (93 % of the gradient's energy) into
   steps outside the top, (I - U U^T) P g. d1 is the consistent form, (I - U U^T) P (I - U U^T) g: SOAP never sees the top. **SOAP must
   be fed the deflated gradient** (the user's suggestion).
-- d1 ends 14 % below plain SOAP on this seed (mid-run, constant lr, one seed: a lead to confirm, not a result). The bulk overshoots less
+- d1 ends 14 % below plain SOAP on seed 3 (mid-run, constant lr). **Seed 4: d0 diverges to NaN by step 200 (as seed 3, faster);
+  d1 runs smoothly to step 24,350 (validation 2.84 / 2.70 / 2.72e-3 at 100 / 200 / 300, train loss 2.4e-3) and then reaches NaN within
+  50 steps: a sudden blow-up, not a drift.** Candidate mechanism, not tested: with the top deflated, SOAP's second moment v starves in the
+  coordinates aligned with the top, so their step sizes 1 / sqrt(v) grow without bound; once the fixed U goes stale, gradient leaking back
+  into those coordinates gets an enormous step. A floor on v (or refreshing U) would test it. The hybrid as built is not stable. The bulk overshoots less
   (share > 1 down from 40-50 % to 31-42 %), but its coordinates are still not modes (self R^2 <= 0.04).
 
 **a_top(k) at SOAP 24k, seed 3** (`atop_scan.py`, G on 256 independent pairs, 30 Lanczos steps): 180 at k = 0 (SOAP's momentum edge at
 b1 0.98 is 198), 133 at k = 20, 104 at k = 50, 86 at k = 120; at every k the next eigenvalues are close behind (k = 0: 162, 157, 153,
 151; k = 120: 85, 83, 82, 75). **SOAP's step overshoots a broad band of true directions by 10-100x, not a few.** Removing the top of G
 lowers it slowly. Whether removing the top of the step operator itself can reach a_top <= 1 depends on how many of its eigenvalues
-exceed 1, which these 30 steps do not count (next measurement).
+exceed 1, which these 30 steps do not count (next measurement). **Completed for seed 3:** 58.9 at k = 240 and 58.0 with all 281
+converged vectors removed (next 57.4, 53.7, 53.1, 52.3); seed 4: 166 at k = 0, 113 at k = 20. Removing every resolvable top mode of G
+leaves SOAP's step 50-60x past a = 1: most of the overshoot is outside the modes Lanczos can resolve.
 
 ## 18. The basis for the bulk once the top is exact (fork, 2026-10-18; derivation plus a test, running)
 
