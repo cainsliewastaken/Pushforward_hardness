@@ -71,7 +71,9 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   degree-20 step spends its products on the stiff end (~7 % of the residual). Next test (built, `cachestep.py`): cache the Ritz pairs of
   one big solve (256 pairs, 342 products) and reuse them for later steps at no product cost; measure how much of a fresh solve's held-out
   gain survives, how fast it decays, and the kernel drift on the cached directions. This addresses only the part of the residual above
-  ~1e-5 x the top; 13.1's unreachable part needs the lift.
+  ~1e-5 x the top; 13.1's unreachable part needs the lift. **Result:** the cache does not go stale (Ritz drift <= 2.4 % over 20 steps);
+  at mu = 0.1 one refresh plus 20 free cached steps gives -15.7 % held out, at mu = 0.01 only -8.2 % (the smallest Ritz values fit each
+  batch). Per unit of time level with the degree-20 step so far; refreshes every ~10 steps and a cheaper refresh are next.
 - **Map.** Sections 0-8: the per-mode design with a stored basis (record; partly superseded). 9: representation fails, exact products.
   10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
   literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit. 13: EKF on the parameters; 13.1:
@@ -1078,3 +1080,29 @@ Delta = -c sum_j y_j (y_j . g) / (theta_j + mu) over well-converged pairs (resid
 step against a fresh degree-20 step and a fresh big solve (steps 0, 10, 20), the guard ratio, the true top a of the cached operator, and
 the drift of the cached Ritz values on the fixed refresh batch. Smoke (32 pairs, 16 Lanczos steps) runs; the full run needs a node
 (a 256-pair refresh takes ~9 min and ~34 GB).
+
+**Result of the cache test** (job 59976348, `$SCRATCH/cachestep/*.json`, `*.log`; refresh on 256 pairs; 20 steps taken with the cached
+step only; held-out loss on 256 pairs of other chunks, 2.636e-3 at the start for seed 3, 3.037e-3 for seed 4).
+
+| Arm | Refresh | Kept Ritz pairs (theta range) | Cached step 0 / 1 / 2 / 3 | Steps 4-20, per step | Total over 21 steps | Fresh big solve at step 0 / 10 / 20 | Fresh degree-20 step, per step (steps 3-20) |
+|---|---|---|---|---|---|---|---|
+| s3, M 342, mu 0.01 | 303 s | 280 (5.6e-5 .. 194) | -6.0 / -1.6 / -0.4 / -0.1 % | ~0 (own batch -0.2 %) | -8.2 % | -6.0 / -0.28 / -0.20 % | -0.33 % |
+| s4, M 342, mu 0.01 | 304 s | 281 (5.5e-5 .. 199) | -10.8 / -3.3 / -0.9 / -0.2 % | ~0 | -14.9 % | -10.8 / -0.23 / -0.20 % | -0.29 % |
+| s3, M 171, mu 0.01 | 154 s | 130 (1.1 .. 194) | -4.1 / -1.0 / -0.3 / -0.1 % | ~0 | -5.3 % | -4.1 / -0.30 / -0.32 % | -0.81 % |
+| s3, M 342, mu 0.1 | 303 s | 328 (5.6e-5 .. 194) | -7.7 / -3.0 / -1.4 / -0.8 % | -0.6 falling to -0.1 % | **-15.7 %** | -7.5 / -0.89 / -0.70 % | -0.16 % |
+
+- **The cache is not invalidated by the kernel changing.** The cached Ritz values drift by at most 2.4 % over 20 steps on the refresh
+  batch (most < 1 %), in line with the per-step stage error. Cached step 0 matches a fresh big solve on a different batch to 0.3 points.
+- **What runs out is the reachable residual, not the cache's accuracy.** At mu = 0.01 the cached steps stop helping held-out data after
+  ~3 steps while still lowering the own-batch loss by ~0.2 % per step (batch fitting along small Ritz values), and even a fresh big solve
+  at step 10 gains only 0.2-0.3 %, no more than a degree-20 step.
+- **mu = 0.1 is the better setting:** it drains progressively over all 21 steps, ends 7.5 points lower than mu = 0.01 on the same seed,
+  and a refresh at step 10 still finds 0.9 % (against 0.2 % for the cached step there), so a refresh every ~10 steps pays at this mu.
+  The smaller damping overfits each batch through its smallest Ritz values.
+- **171 Lanczos steps are too few:** no Ritz value below 1.1 converges, so the rough end is not in the cache.
+- The cached operator's true top a is 0.61-0.79 against the ideal 0.5 (Ritz contamination); no instability, guard ratio 0.50-0.79.
+- **Cost.** One refresh (342 products on 256 pairs, 303 s on an A100) plus free cached steps gave -15.7 % held out (mu 0.1). In the
+  200-step training sweep (different validation set), the degree-20 step reached about -15 % at ~270 s. **Per unit of time the cached
+  scheme is so far level with the degree-20 step, not ahead.** One seed for mu 0.1; 20 steps.
+- **Next.** A training run with refreshes every ~10 steps at mu = 0.1, against the SOAP cooldown at equal wall time; a cheaper refresh
+  (curvature on 128 pairs; warm-starting Lanczos from the previous cache, i.e. thick restart) is what can put it ahead.
