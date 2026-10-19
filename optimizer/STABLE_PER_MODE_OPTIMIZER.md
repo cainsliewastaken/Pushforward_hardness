@@ -97,6 +97,10 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   batch). **[Rule 0: these arms use the damping c / (theta + mu) and so carry spectral bias by construction; the result is not a
   recommendation. It shows the one-batch Krylov basis is batch-specific at its rough end, so the basis construction is being rechecked
   first (13.3).]**
+- **Basis construction under rule 0 (13.3, fork).** With 256 curvature pairs a 342-step Lanczos basis is reproducible across independent
+  data down to theta ~ 1 (~0.005 x the top: overlap 0.997-1.000, all converged); below it no pair converges and the basis is set by the
+  start vector (random against gradient start: overlap <= 0.06), though the curvature along those vectors transfers (within 6 %). Rule 0
+  can be carried by such a basis only down to ~0.005 x the top.
 - **Map.** Sections 0-8: the per-mode design with a stored basis (record; partly superseded). 9: representation fails, exact products.
   10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
   literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit. 13: EKF on the parameters; 13.1:
@@ -1150,6 +1154,31 @@ Check (`optimizer/basis_repro.py`): Ritz pairs from two independent curvature se
 function of theta: the fraction converged against theta (residual <= 0.1 theta), the overlap of A's Ritz vectors with B's Ritz subspace,
 and the curvature of A's vectors measured on B (y^T G_B y / theta_A); control: the same set from a random start against the gradient
 start. Where A and B agree, a rule-0 step can be trusted; below that the directions are batch artifacts.
+
+**Result** (job 59979273, `$SCRATCH/basis_repro/c_s*_nc*.json`, `*.log`; SOAP 24k seeds 3 and 4; 342 Lanczos steps per basis from the
+set's gradient; 277-282 of 342 Ritz pairs converged in every basis; a random direction would overlap ~1e-4):
+
+| theta range (top ~ 195) | pairs per basis | converged (res <= 0.1 theta) | overlap with the other set's basis, 256 / 1,024 pairs (seeds 3, 4) | curvature on the other set / own (256 and 1,024) | same set, random start against gradient start (256, seed 3) |
+|---|---|---|---|---|---|
+| >= 10 | 36-37 | 1.00 | 1.000 / 1.000 | 1.000 | 1.000 |
+| 1 - 10 | 199-202 | 1.00 | 0.997 / 0.999 | 0.995-1.000 | 1.000 |
+| 0.1 - 1 | 73-74 | 0.53-0.60 | 0.38-0.43 / 0.75-0.76 | 0.993-1.000 | 0.062 |
+| 0.01 - 0.1 | 21-22 | 0.00 | 0.33-0.36 / 0.73-0.74 | 0.991-1.000 | 0.002 |
+| < 0.01 | 10 | 0.00 | 0.09-0.23 / 0.28-0.64 | 0.94-1.02 | 0.000 |
+
+- **Down to theta ~ 1 (about 0.005 x the top) the basis is a property of the data, not of the batch:** every pair converges and two
+  independent 256-pair sets give the same subspace (overlap 0.997-1.000) with the same curvature. The batch-specificity of 13.2 was the
+  32-pair curvature batch; 256 pairs remove it at this resolution.
+- **Below theta ~ 1 the basis is set by the Krylov start, not by the data.** No pair below 0.1 converges in 342 steps; the same data from
+  a random start shares almost nothing with the gradient start below 1 (0.06 at 0.1-1, 0.000-0.002 below), while two different data sets
+  from their own gradients share 0.3-0.7 (more with 1,024 pairs: the gradients point the same way). So the "rough modes" of this basis are
+  mixtures chosen by the start vector: about 30 vectors for a part of the spectrum that holds most of the residual (13.1).
+- **Their curvature still transfers:** the Rayleigh quotient of A's vectors on B equals theta_A to within 6 % at every theta, so the
+  curvature along them is not a batch artifact, and a step sized from theta is sized correctly for independent data along those
+  directions. What they are not is modes: each mixes eigenvalues around theta.
+- **Consequence for rule 0.** A Krylov basis can carry rule 0 down to ~0.005 x the top with ~256 curvature pairs and a few hundred
+  products; below that it has no stable modes to give full-size steps to, only the gradient-chosen mixtures. Reaching further needs either
+  much more resolution (the sqrt(Lambda / lambda) cost of section 10) or a construction that is not a Krylov space of G (open).
 
 ### 13.4 The curvature-expanded step in training (2026-10-18; job in `$SCRATCH/poly/expand2/`, analysed 2026-10-18)
 
