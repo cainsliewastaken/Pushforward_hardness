@@ -2298,3 +2298,18 @@ Validation (x 1e-3) at equal steps:
   writing theirs.
 - **Reading:** taking the top modes out of SOAP exactly, with everything else equal, buys ~1 % per step at ~8x the cost. The
   stabilisation of the top is real (17.22 oscillation measurements, no blow-up), but it is not where SOAP's remaining loss is.
+
+### 19.8 Run 3: SOAP vs Muon bulk under the function-space top (2026-10-19; job 60015993, code 142466c; line stopped)
+Four arms, 1,000 s each from SOAP 24k: top (noise gain, streaming sweeps of 100 steps, transfer check, top safeguard, RESP=0) with a
+SOAP or a Muon bulk, seeds 3 / 4. Validation x 1e-3 at ~100 / 300 / 600 s / end; median of the second half:
+| Arm | validation | 2nd half | top energy held out, 1st / 2nd half | held-out lag-1, 1st / 2nd half | modes stepped start / mid / end |
+|---|---|---|---|---|---|
+| top + SOAP s3 | 2.49 / 4.24 / 4.26 / NaN at step 451 | 4.35 | 1.1e-4 / 1.9e-4 | -0.98 / - | 149 / 18 / 1 |
+| top + SOAP s4 | 3.38 / 4.85 / 2.92 / 2.14 | 2.33 | 2.4e-4 / 2.1e-5 | -0.96 / -0.75 | 154 / 6 / 26 |
+| top + Muon s3 | 2.62 / 2.41 / 2.89 / 2.58 | 2.61 | 5.2e-4 / 3.6e-4 | -1.03 / -1.00 | 149 / 34 / 29 |
+| top + Muon s4 | 2.20 / 2.41 / 3.24 / 2.90 | 2.87 | 7.3e-4 / 1.4e-3 | -0.98 / -1.01 | 154 / 32 / 13 |
+- The top bounces in every arm (lag-1 ~ -1, the period-2 signature) while its block is stable on its own (19.7): the bounce is driven
+  by the bulk's kicks through the imperfect deflation. No arm beats SOAP alone in this runner (2.48-2.58 on s4, 19.4).
+- The streaming Rayleigh-Ritz keeps the used modes current (median residual 0.05-0.08 lam) but its converged set collapses from ~150
+  to 1-34 modes after the first sweep: one power step per 100 steps does not keep a 270-block converged at the 0.1 lam criterion.
+- Not continued: the user stopped the per-mode line (decision at the top of this note). Summary in PER_MODE_OPTIMIZER_FINDINGS.md 3.

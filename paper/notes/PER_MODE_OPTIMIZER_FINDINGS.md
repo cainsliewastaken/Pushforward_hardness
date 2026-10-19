@@ -40,6 +40,15 @@ kernel K = (2/N) J J^T. Every number has its note section in brackets; the raw o
   oscillates (largest modes flip sign on 76-79 % of steps) and the run diverges after ~300 steps [17.22]. A Rayleigh-Ritz refresh of the
   top block every 25 steps, with the bulk's push cancelled from the residuals, removes the divergence and brings the top's sign flips
   to noise level (0.51; largest ten 0.63) [17.23 setup].
+- **A flat bulk step kicks the top harder, and an LLM-scale top representation does not yet hold it** [19, fork]. The top stored in
+  function space (sketched outputs of a 32-pair probe, no n x k basis), stepped at a = 0.5 with a per-mode Kalman gain, holds the top on
+  its own (realized a 0.48) and its block is stable on independent data with the coupling included (largest step size 0.91) [19.3, 19.7].
+  With a bulk step it bounces: held-out lag-1 of the top coordinates' changes -0.96 to -1.03 (the period-2 signature; SOAP alone
+  -0.32 to -0.45) in all four arms of run 3 (SOAP or Muon bulk, seeds 3 / 4, 1,000 s) [19.8]. Muon alone leaves 2-5x SOAP's top error
+  energy; with the top, Muon's top energy is 3.6e-4 to 1.4e-3 against SOAP-bulk's 2e-5 to 2e-4 [19.4, 19.8]. Two per-mode feedbacks
+  (an innovation-correlation gain, a measured-response step correction) misread the bulk's kicks as the mode's own overshoot and switch
+  the top off [19.4, 19.7]. The streaming refresh keeps the used modes current (residual 0.05-0.08 x lam) but the converged set shrinks
+  from ~150 to 1-34 modes within one sweep [19.8]. Top + SOAP diverged on s3 (step 451); none of the arms beat SOAP alone.
 - **Controlled result.** SOAP with the exact, refreshed top against SOAP, same settings and same 1,000-step cooldown: ~1 % lower
   validation per step at the end on both seeds (-1.2 % / -0.6 % at step 24,950), at ~8x the cost per step [17.23]. Removing the bounce
   in the top is real but is not where SOAP's remaining loss is.
