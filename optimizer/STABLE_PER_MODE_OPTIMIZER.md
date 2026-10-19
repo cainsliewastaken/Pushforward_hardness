@@ -1720,3 +1720,43 @@ b1 0.98 is 198), 133 at k = 20, 104 at k = 50, 86 at k = 120; at every k the nex
 151; k = 120: 85, 83, 82, 75). **SOAP's step overshoots a broad band of true directions by 10-100x, not a few.** Removing the top of G
 lowers it slowly. Whether removing the top of the step operator itself can reach a_top <= 1 depends on how many of its eigenvalues
 exceed 1, which these 30 steps do not count (next measurement).
+
+## 18. The basis for the bulk once the top is exact (fork, 2026-10-18; derivation plus a test, running)
+
+**Question (user).** Assume the top n modes of the true kernel are taken exactly (17.9-17.10). Which cheap, scalable per-layer basis
+(the SOAP / Muon class) is best for the rest, and can it beat SOAP's?
+
+**What removing the top does for the bulk.** (1) It lowers the operator's top from ~195 to theta_{n+1} (~1-2 at n ~ 240-280), so the
+bulk's dynamic range shrinks by ~100-200x. (2) It removes the directions that oscillate at the edge of stability; they carry ~93-98 % of
+the gradient's energy (17.10, frontier_probe R1) and dominate any statistic built from training gradients. (3) It removes the collective
+cross-layer directions: the directions that broke every per-layer representation were spread evenly over all 25 layers (kfac_exact:
+6-9 % each), which is what the top modes are. If the cross-layer coupling sits mostly in the top, the global exact part takes exactly
+what per-layer structure cannot represent. (Unmeasured: how much within-layer Kronecker error remains on the deflated operator.)
+
+**SOAP's two weaknesses that the removal does not fix by itself.** Its basis comes from the training gradient's running second moments,
+which see the top's oscillation unless fed the deflated gradient (17.10 d1) and then still change with the dynamics. Its scale 1/sqrt(v)
+gives a step rate ~ sqrt(lambda) under the measured noise ~ curvature relation (slope 0.90-0.94, 10.7b): milder than gradient descent's
+lambda, but still spectral bias, which rule 0 excludes.
+
+**Proposal: an eigenvalue-corrected Kronecker basis of the deflated kernel, built from the network, not from the training dynamics.**
+- Input factor A_l = sum a a^T from the forward activations: independent of the gradient, the residual and the oscillation.
+- Output factor S_l from NPR random output cotangents u with their component along span(J U) removed, backpropagated: since
+  U^T J^T (I - P_JU) u = 0, the probes sample the deflated kernel exactly (J U costs n forward products per refresh).
+- Per-coordinate curvature d in the basis eig(S_l) x eig(A_l) from the same probes (EKFAC structure, George et al. 2018), step
+  eta = c / d: every mode at a = c (rule 0), recomputed at each refresh so no per-coordinate state has to be transported (17.4).
+- Why power -1 is affordable: a mode stepped at a = c from the raw batch gradient gets a stationary loss floor of about
+  kappa c / (2 B (2 - c)) under noise variance kappa lambda / B, independent of lambda; equal rates down to the rough end cost no more
+  noise per mode than at the top (~8e-9 per mode at kappa ~ 6e-6, B 128).
+- The step-aware Kalman filter of section 6 on top: prediction x_hat^- = (1 - a_k) x_hat per coordinate, the per-tensor adaptive gain of
+  the Kalman runs on the innovation. The state lives in parameter space, so refreshing the basis needs no transport.
+- Muon (orthogonalised steps) matches rule 0's "equal size" half natively and never goes stale, but ignores curvature, so it cannot
+  stop a mode crossing its minimum and has no persistent coordinates for per-mode control; it is the baseline to beat, not the design.
+
+**Test (`optimizer/bulkstep.py`).** From SOAP 24k, 400 steps, the top modes (237 stored Ritz vectors, theta >= 1) exact at a = 0.5 in
+every arm, the bulk fed the deflated gradient: (a) SOAP (17.10's d1, reproduced in this runner); (b) the deflated eigenvalue-corrected
+K-FAC above; (c) the same scale and filter in SOAP's structure, eig E[G G^T] (x) eig E[G^T G], built from the same deflated probes (so the
+basis is the only difference from (b)). Every bulk step is capped per coordinate by one Taylor-radius scalar from the measured stage error
+(rho <= 0.1). Measured: validation and wall time, and each arm's per-coordinate response in its own basis (block 1): median a, share
+> 1 and > 2, self R^2, lag-1 of the gradient coordinate. A basis whose coordinates behave like modes shows self R^2 well above SOAP's
+0.01-0.07 (17.8) and few a > 1.
+
