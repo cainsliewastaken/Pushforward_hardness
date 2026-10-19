@@ -69,6 +69,12 @@ conflicts with. Earlier sections are kept as the record of how the method was re
 - **Design under discussion (section 14).** Resolve the rough end as deep as is predictable and affordable: a smooth step-size function
   F_t(lambda) = min(c / lambda, delta / sigma_g(lambda)) (not hard bands; the clip rule itself is not a function of G), deflation of the
   stable top to move the resolution down, and refresh by measured staleness, with cost against cache accuracy as the deciding trade-off.
+- **Design proposal (section 15, derivations, nothing run).** The linear model's own Taylor radius makes rough-end progress per step
+  ~ lambda / ||f''[u, u]|| (15.1), so removing mu is not enough. The method adds the second-order term as part of the step: lift directions
+  (negative curvature of the residual-curvature term H_r outside the resolved range) stepped to their quartic minimum or the third-order
+  radius, which create new resolved modes (the lift); a population basis maintained by a few products per step; the smooth rule-0
+  function on it; refresh by staleness. The curvature-expanded step of 13.4 gained ~4 % over 200 steps, all from re-weighting linear
+  directions: its subspace had no direction where f'' does work.
 - **Next direction (section 13, derivation, untested).** A Kalman filter on the parameters (EKF): the step is the polynomial step on
   the preconditioned operator P^1/2 G P^1/2 with the damping set by measured uncertainty, and P (diagonal in fixed parameter
   coordinates) updated by the Kalman covariance recursion. Per mode a = lambda_P / (lambda_P + mu_R) in [0, 1); in steady state the rate
@@ -90,7 +96,8 @@ conflicts with. Earlier sections are kept as the record of how the method was re
 - **Map.** Sections 0-8: the per-mode design with a stored basis (record; partly superseded). 9: representation fails, exact products.
   10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
   literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit. 13: EKF on the parameters; 13.1:
-  diagonal preconditioners; 13.2: the mu sweep, one big step, caching (fork).
+  diagonal preconditioners; 13.2: the mu sweep, one big step, caching (fork); 13.3 basis construction; 13.4 expanded step in
+  training. 14: rough-end design. 15: the method with lift directions.
 
 ## History
 
@@ -1140,6 +1147,27 @@ function of theta: the fraction converged against theta (residual <= 0.1 theta),
 and the curvature of A's vectors measured on B (y^T G_B y / theta_A); control: the same set from a random start against the gradient
 start. Where A and B agree, a rule-0 step can be trusted; below that the directions are batch artifacts.
 
+### 13.4 The curvature-expanded step in training (2026-10-18; job in `$SCRATCH/poly/expand2/`, analysed 2026-10-18)
+
+`swin_kalman.py --poly 20 --poly_c 1 --poly_expand 1` (plus `--poly_ekf 100` for the EKF arms), 200 steps from SOAP 24k, seeds 3 and 4,
+validation on 512 pairs. Each step minimises the expanded model ||r + J d + 1/2 f''[d, d]||^2 on the curvature batch over
+span{D, -g, H g, previous step} (D the polynomial or EKF step; exact J b and f''[b_i, b_j]; LBFGS), then halves until the third-order
+remainder is <= 0.1.
+
+| Arm | Validation at step 24,200 | Same arm without the expansion (seed 3) |
+|---|---|---|
+| poly, s3 / s4 | 2.216e-3 / 2.333e-3 | 2.311e-3 (10.8 run, c = 1) |
+| EKF, s3 / s4 | 2.107e-3 / 2.225e-3 | 2.183e-3 at 24,175 (13, H 100) |
+
+- The expanded model is exact in this subspace: model and measured loss after the step agree to ~1e-8; third-order remainder 0.001-0.007,
+  no halving in any step.
+- **The second-order term does no work here.** The model at the polynomial step and the linear model at it differ by ~1e-7 (of a loss
+  ~2e-3). The ~4 % gain over 200 steps comes from re-weighting the linear directions (D rescaled, -g and the previous step added), not
+  from f''.
+- Reason: the subspace holds only directions the linear model already reaches (D, g, H g), and the steps are short (remainder ~0.003).
+  f'' matters along directions with small first-order effect and long steps; none is in this subspace (section 15.1).
+- Cost: the expansion adds ~3.2 s per step (its own timer) to the 3.2 s step.
+
 ## 14. Resolving the rough end: what limits it, and the cost trade-off (design, 2026-10-18; nothing run)
 
 **Goal (rule 0).** Resolve as much of the rough spectrum as is predictable and affordable, so that every resolved part moves the full
@@ -1192,3 +1220,99 @@ The fork's `basis_repro.py` (built, smoke passed) measures the reproducibility o
 2. The spectrum counts with exact products (sets the cost of deflation).
 3. Reproducibility of the rough end across batches (fork's basis_repro.py).
 4. sigma_g(lambda): the gradient's spectral measure, to see what F_t looks like.
+
+## 15. A method that resolves the rough space (design proposal, 2026-10-18; derivations, nothing run)
+
+Builds on 14 (smooth step-size function, deflation, refresh by staleness) and adds what 14 did not have: the second-order term of the
+expansion as part of the step, not as its error. Rule 0 throughout: no damping parameter mu; every mode moves until it is cleared or
+reaches its Taylor radius.
+
+### 15.1 The linear model's own Taylor radius brings spectral bias back (derivation)
+
+Take a unit parameter direction u with u^T G u = lambda, so ||J u|| = s with lambda = (2/N) s^2, and a step t u. The output changes by
+s t at first order and by (1/2) t^2 f''[u, u] at second order, so the stage error is
+
+    rho(t) = t kappa_u / (2 s) ,     kappa_u = || f''[u, u] || .
+
+At the limit rho_max the step is t_max = 2 rho_max s / kappa_u and the first-order output change it buys is
+
+    s t_max = 2 rho_max s^2 / kappa_u = rho_max N lambda / kappa_u .
+
+So in the linear model the fit per step along a direction is proportional to lambda / kappa_u. Unless kappa_u falls with lambda as fast as
+lambda does, **the Taylor radius alone makes the rough end's progress per step proportional to its eigenvalue**: spectral bias without
+any damping. Rule 0's "full Taylor-radius size" in a linear model is then not enough at the rough end; removing mu (10.8, 13.2) moves the
+limit from mu to the radius, it does not remove it. (kappa_u against lambda is not measured: 13.4 and stage_curv measured f'' only along
+the step.) This also restates 13.1: the 57-70 % of the residual below 1e-5 x the top is where the first-order output change per unit
+parameter motion is smallest, so it is the part only the second-order term can move.
+
+In the second-order model, f(theta + d) ~ f + J d + (1/2) f''[d, d], the f'' term is part of the prediction, and the model's validity is
+set by the third-order remainder (13.4: the expanded model was exact to ~1e-8 in its subspace, remainder 0.001-0.007). Its radius is set
+by the third derivative, not by s.
+
+### 15.2 Lift directions (derivation)
+
+Along a direction d with J d ~ 0, the expanded loss of a step t d is
+
+    L(t) = (1/N) [ ||r||^2 + t^2 <r, f''[d, d]> + (t^4 / 4) ||f''[d, d]||^2 ] .
+
+- It descends iff <r, f''[d, d]> < 0, i.e. d^T H_r d < 0 with H_r = (2/N) sum_i r_i grad^2 f_i, the residual-curvature term that
+  Gauss-Newton drops (section 1, open question 8). Gradient and Gauss-Newton steps see nothing along d (g . d ~ 0, G d ~ 0).
+- The minimum is at t*^2 = -2 <r, f''[d, d]> / ||f''[d, d]||^2 and removes (1/N) ||r||^2 cos^2(r, f''[d, d]): the share of the residual
+  along f''[d, d]. f''[d, d] is not in J's range, so this is not limited by the range argument of 13.1.
+- Rule 0 for this mode: t = min(t*, t_3), with t_3 the third-order radius. t* plays the role of a = 1 (never past the minimum, so no
+  crossing and no bounce); otherwise the full radius.
+- For a general d the loss is a quartic in t with coefficients <r, J d>, ||J d||^2 + <r, f''[d, d]>, <J d, f''[d, d]>, ||f''[d, d]||^2 / 4;
+  the same rule applies to its first minimum.
+
+**This is the lift.** After the step, for any w, w^T G w changes by (2/N) [2 t <J w, f''[d, w]> + t^2 ||f''[d, w]||^2] (the stage
+identity in parameter space: Cross and Q terms). Along d itself the eigenvalue goes from ~0 to (2/N) t^2 kappa_d^2: a lift step creates a
+resolved mode that the range part (15.3 a) then fits at full size. Feature learning as eigenvalue growth (THEORY 8, 20(iv)) is then a
+step of the method, not something hoped for from the residual.
+
+Finding them: directions with the largest second-order gain per unit of first-order cost, the generalised problem -H_r d = sigma (G + tau I) d
+in the complement of the resolved basis (Lanczos with Hessian-vector products, `poly_step._hvp`, and G products), equivalently the
+negative curvature of the full Hessian H = G + H_r away from G's range.
+
+### 15.3 The method (proposal)
+
+State carried between steps: a basis U (k orthonormal parameter vectors) with Ritz values theta; q lift directions; a staleness monitor.
+
+(a) **Range part, every step, almost free.** Delta_R = -U F_t(theta) U^T g, with F_t the smooth rule-0 function of 14.1. Cost: one
+    gradient plus k inner products (k = 1,000: ~3 GFLOP). a <= c <= 1 on every cached mode while theta tracks.
+(b) **Basis maintenance, every step.** b products on that step's batch, carried across steps as a block (thick-restart) Krylov or
+    subspace iteration. Each step uses a different batch, so the basis converges to the population curvature, not one batch's: this
+    answers 14.2 without a separate large curvature batch. The depth lambda_min is where cached vectors stop being reproducible on
+    fresh batches (Ritz residual above a tolerance), capped by memory: 13 MB per vector in fp32 (3.26M parameters), 1,000 vectors 13 GB.
+    The top is in U (large gaps, stable), which deflates it; what lies between U and lambda_min is handled by a low-degree polynomial on
+    (I - U U^T) G (I - U U^T), or found to be negligible (to be measured).
+(c) **Lift part, at refresh.** q lift directions in the complement of U (15.2), then one joint expanded-model solve over
+    span{Delta_R, lift directions} (the 13.4 machinery; (q + 1)(q + 2) / 2 nested products), each direction stepped to min(t*, t_3),
+    third-order remainder <= epsilon.
+(d) **Refresh by staleness** (14.3). The b products of (b) also give the Ritz residual ||G_B u - theta u|| / theta of a rotating sample
+    of U on each batch; the lift part is redone when its predicted loss change disagrees with the measured one; U is extended when lift
+    steps create new eigenvalues above lambda_min.
+
+Parameters: c <= 1; epsilon (the Taylor radius, 0.1 from the theory); b, k and lambda_min (cost); q. No mu.
+
+Cost per ordinary step: ~(1 + b) products, i.e. ~(1 + b) SOAP steps (0.14 s per product against 0.145 s per SOAP step), plus the
+refreshes spread over their lifetime. The current polynomial step costs ~22 SOAP steps every step.
+
+### 15.4 The tension: lifting invalidates the cache
+
+A lift step is a kernel change by construction, so the more the method learns features, the faster U and theta go stale. The cache
+drift of 13.2 (<= 2.4 % over 20 steps) was measured under damped steps and is a lower bound for this method. The staleness-triggered
+refresh of (d) makes the cost follow the amount of feature learning; whether that leaves a net gain per unit time is the question the
+design has to answer.
+
+### 15.5 What decides it (missing; existing data checked)
+
+1. kappa_u = ||f''[u, u]|| against lambda along Ritz vectors: does the linear radius force progress ~ lambda (15.1)? Not measured
+   (13.4, stage_curv: f'' along the step only).
+2. Lift directions: how negative H_r is outside the resolved range, and what share cos^2(r, f''[d, d]) a few directions reach. Not
+   measured (THEORY 8 measured the Cross sign at n = 200 for gradient descent only).
+3. Population basis depth: `basis_repro.py`, running (fork, job 59979273).
+4. How long lift directions and theta persist under rule-0 steps (cache lifetime). Not measured.
+5. sigma_g(lambda) for F_t (14.4 item 4).
+
+1 and 2 need one stored checkpoint and no training (a nested product per Ritz vector; one Lanczos with Hessian-vector products): login
+GPU, minutes. To be proposed only after the design is agreed.
