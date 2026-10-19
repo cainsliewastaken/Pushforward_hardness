@@ -279,3 +279,67 @@ class RingProbe:
         out['b_quantiles_end'] = [float(x) for x in torch.quantile(b1[torch.randperm(M)[:500000]], torch.tensor([0.01, 0.1, 0.5, 0.9, 0.99]))]
         print(f'   momentum b = 1 - K over the modes, quantiles 1/10/50/90/99 %: start {out["b_quantiles_start"]}, end {out["b_quantiles_end"]}', flush=True)
         import json; json.dump(out, open(path, 'w')); print(f'ring: wrote {path}', flush=True)
+
+
+class RespProbe:
+    """STABLE_PER_MODE_OPTIMIZER.md 17.7 M1: the per-mode response a_k = 1 - g_k(after) / g_k(before) of the run's own steps. For NM modes
+    of the BLK block's 2-D weight matrices in SOAP's basis fixed at the start, sampled evenly over the deciles of a = lr lambda / sqrt(v)
+    (lambda: Gauss-Newton diagonal from NPR Gaussian output cotangents, as RingProbe), it records per step:
+      G0: the step's raw (unclipped) training-batch gradient coordinate (p.grad / clip factor),
+      G1: the gradient coordinate on the SAME batch at the weights after the step (one extra forward and backward),
+      D:  the weight change's coordinate.
+    Nothing else is changed; the optimizer runs its own code. Saved to --resp_dir/resp_s{seed}.pt; analysed by resp_report.py."""
+    def __init__(self, net, opt, a, xh, blk='blocks.1.', npr=32, nm=16384, seed=0):
+        self.net, self.opt, self.a, self.xh, self.blk, self.npr, self.nm, self.seed = net, opt, a, xh, blk, npr, nm, seed
+        self.t = 0
+
+    def start(self, lr, T):
+        t0 = time.time(); self.L = []
+        for n_, p in self.net.named_parameters():
+            if not (n_.startswith(self.blk) and p.dim() == 2): continue
+            s = self.opt.state[p]; Q = s.get('Q', [])
+            if len(Q) != 2 or not len(Q[0]) or not len(Q[1]): continue
+            v = s['exp_avg_sq'].float() / (1 - 0.95 ** s['step'])
+            self.L.append(dict(n=n_, p=p, QL=Q[0].float().clone(), QR=Q[1].float().clone(), v=v))
+        with torch.enable_grad(): f = self.net(self.xh)
+        gen = torch.Generator(device=f.device); gen.manual_seed(4243); lam = [torch.zeros_like(l['v']) for l in self.L]
+        for k in range(self.npr):
+            u = torch.randn(f.shape, device=f.device, generator=gen)
+            g = torch.autograd.grad(f, [l['p'] for l in self.L], grad_outputs=u, retain_graph=k < self.npr - 1)
+            for i, (l, gi) in enumerate(zip(self.L, g)): lam[i] += (l['QL'].T @ gi.float() @ l['QR']) ** 2
+        del f
+        lam_all = torch.cat([(x * (2 / self.xh[0].numel() / self.xh.shape[0]) / self.npr).flatten() for x in lam])
+        v_all = torch.cat([l['v'].flatten() for l in self.L]); a_all = lr * lam_all / (v_all.sqrt() + 1e-8)
+        owner = torch.cat([torch.full((l['v'].numel(),), i, device=v_all.device) for i, l in enumerate(self.L)])
+        local = torch.cat([torch.arange(l['v'].numel(), device=v_all.device) for l in self.L])
+        o_ = torch.argsort(a_all); M = a_all.numel(); per = self.nm // 10; gsel = torch.Generator(device='cpu'); gsel.manual_seed(77 + self.seed); idx = []
+        for j in range(10):
+            dec = o_[j * M // 10:(j + 1) * M // 10]; idx.append(dec[torch.randperm(dec.numel(), generator=gsel)[:per].to(dec.device)])
+        self.idx = torch.cat(idx); self.own, self.loc = owner[self.idx], local[self.idx]
+        self.sel = [(i, self.loc[self.own == i]) for i in range(len(self.L))]
+        order = torch.cat([torch.nonzero(self.own == i).flatten() for i in range(len(self.L))]); self.order = order
+        self.meta = dict(a=a_all[self.idx][order].cpu(), lam=lam_all[self.idx][order].cpu(), v=v_all[self.idx][order].cpu(),
+                         decile=(torch.arange(self.nm // 10 * 10, device=v_all.device) // per)[order].cpu(), lr=lr,
+                         names=[self.L[int(i)]['n'] for i in self.own[order]])
+        n = self.idx.numel(); dev = v_all.device
+        self.G0 = torch.empty(T, n, device=dev); self.G1 = torch.empty(T, n, device=dev); self.D = torch.empty(T, n, device=dev)
+        self.cf, self.L0, self.L1 = [], [], []
+        self.prev = [l['p'].detach().float().clone() for l in self.L]
+        print(f'resp: {len(self.L)} matrices of {self.blk} ({M} modes), {n} sampled over the deciles of a, {T} steps; setup {time.time() - t0:.0f} s', flush=True)
+
+    def coords(self, mats):
+        return torch.cat([(l['QL'].T @ m.float() @ l['QR']).flatten()[ix] for (i, ix), l, m in zip(self.sel, self.L, mats)])
+
+    def after_step(self, xb, yb, cf, loss):              # p.grad holds this step's clipped training gradient; weights are already updated
+        g0 = self.coords([l['p'].grad / max(cf, 1e-12) for l in self.L])
+        with torch.enable_grad():
+            l1 = F.mse_loss(self.net(xb), yb); g = torch.autograd.grad(l1, [l['p'] for l in self.L])
+        g1 = self.coords(g); d = self.coords([l['p'].detach().float() - pv for l, pv in zip(self.L, self.prev)])
+        self.prev = [l['p'].detach().float().clone() for l in self.L]
+        self.G0[self.t] = g0; self.G1[self.t] = g1; self.D[self.t] = d
+        self.cf.append(float(cf)); self.L0.append(float(loss)); self.L1.append(float(l1)); self.t += 1
+
+    def finish(self, path):
+        torch.save(dict(G0=self.G0[:self.t].cpu(), G1=self.G1[:self.t].cpu(), D=self.D[:self.t].cpu(), cf=self.cf, loss_before=self.L0,
+                        loss_after=self.L1, **self.meta), path)
+        print(f'resp: wrote {path} ({self.t} steps)', flush=True)
