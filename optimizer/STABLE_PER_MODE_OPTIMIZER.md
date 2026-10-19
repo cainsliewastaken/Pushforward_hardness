@@ -517,7 +517,9 @@ up to be nonnegative:
     r = (r_C + eps) / (1 + eps) ,   r_C(nu) = T_d(l(nu)) / T_d(l(0)) ,   eps = 1 / T_d(l(0)) ,   l maps [mu, Lambda + mu] to [-1, 1] ,
 
 so 0 <= r <= 2 eps / (1 + eps) on the interval. **Stability (no flip, no ringing) holds for every mode at every degree; the degree buys
-only accuracy, i.e. speed toward the rough end.** Checked on [0, 200] with c = 1:
+only accuracy, i.e. speed toward the rough end.** **[Audit, fork: this holds only for the eigenvalues of the step's own batch G that lie in [0, Lambda].
+Outside the interval a Chebyshev polynomial grows like cosh(d arccosh |l|), so a top eigenvalue above Lambda is amplified, faster at
+higher degree: section 10.7.]** Checked on [0, 200] with c = 1:
 
 | mu | products d | max r | a at mu/10 | a at mu | a at 10 mu | a at Lambda | plain steps of 1/Lambda, same d: a at mu/10, mu, 10 mu |
 |---|---|---|---|---|---|---|---|
@@ -526,8 +528,10 @@ only accuracy, i.e. speed toward the rough end.** Checked on [0, 200] with c = 1
 | 0.2 | 30 | 0.45 | 0.053 | 0.423 | 0.504 | 0.546 | 0.003, 0.030, 0.260 |
 | 0.2 | 60 | 0.086 | 0.086 | 0.496 | 0.837 | 0.913 | 0.006, 0.058, 0.453 |
 
-The ideal per-mode rule c lambda / (lambda + mu) is 0.091, 0.5, 0.909 at mu/10, mu, 10 mu. A degree of about sqrt(Lambda / mu) to
-1.5 sqrt(Lambda / mu) reaches it to within ~10 %. Plain steps with the same products are 3-10x slower at lambda ~ mu and below.
+The ideal per-mode rule c lambda / (lambda + mu) is 0.091, 0.5, 0.909 at mu/10, mu, 10 mu. **[Audit, fork: a degree of about
+2 sqrt(Lambda / mu) reaches it to within ~10 % (d 20 at mu = 0.01 Lambda, d 60 at 0.001 Lambda); at d = sqrt(Lambda / mu) the step is
+40-50 % short everywhere, e.g. a = 0.53 at 10 mu and 0.57 at Lambda, because the nonnegative shift bounds r by 2 eps / (1 + eps)
+uniformly. Earlier text here: "sqrt(Lambda / mu) to 1.5 sqrt(Lambda / mu)".]** Plain steps with the same products are 3-10x slower at lambda ~ mu and below.
 Caveat on the comparison: the d products of the polynomial are on one batch and one frozen linearisation; d plain steps would see d
 batches and move the weights d times.
 
@@ -587,11 +591,12 @@ prediction (one product) and update with K(G); (v) Lambda kept above the top eig
 carried between steps, with a margin.
 
 Open:
-1. **Lambda's margin.** Drift per step (at most (1 + epsilon)^2 at the top plus the rotation term, section 3), the batch-to-batch spread
+1. **Lambda's margin (the central risk; audit, section 10.7).** Drift per step (at most (1 + epsilon)^2 at the top plus the rotation term, section 3), the batch-to-batch spread
    of the top eigenvalue (route A's 1.33, section 9.1), and the residual-curvature term of the Hessian (open question 8).
 2. **mu.** The resolution floor of degree d is about Lambda / d^2 (from the table: d ~ sqrt(Lambda / mu)), and the stage-error floor is
    section 4's. mu = max of the two, so d is the price of reaching further into the rough end.
-3. **Cost.** d products of about 2-3 passes each, against one pass for a plain step: d ~ 10-60 at mu = 0.01-0.001 Lambda. Whether the
+3. **Cost.** d products of about 2-3 passes each, against one pass for a plain step: d ~ 20-60 at mu = 0.01-0.001 Lambda (audit:
+   d ~ 2 sqrt(Lambda / mu) for ~10 % accuracy; the earlier "10-60" took d = sqrt(Lambda / mu) at the low end). Whether the
    per-step progress at the rough end pays for it is the question for the first experiment.
 4. **Batch.** The polynomial is designed for the batch's G; its guarantee for the population needs Lambda to cover other batches' top
    eigenvalues (1.33 in route A: the exact inverse on one batch is not exact on another).
@@ -599,6 +604,51 @@ Open:
 6. **Literature.** Polynomial preconditioning and Chebyshev semi-iteration (classical numerical linear algebra); Hessian-free
    optimization (Martens 2010) uses CG, which flips modes before convergence (10.2); whether nonnegative-residual polynomial steps
    inside a trust region have been used for network training is to be checked.
+
+### 10.7 Audit (fork, 2026-10-18)
+
+Independent checks (CPU, no data; `optimizer/audit_sec10.py`, run in the Shifter image for sympy):
+
+- **Verified.** The 10.2 table, every entry, including the plain-step column. The 10.3 algebra (sympy): trace 2 - omega ((1 + c) lambda
+  + mu), determinant 1 - omega (lambda + mu), roots 0 and 1 - c lambda / (lambda + mu) for the exact inverse, the real-root condition
+  and the window theta(c) = 4 c / (1 + c)^2 (0 / 11 / 36 % at c = 1 / 0.5 / 0.25). The 10.4 factorisations (sympy): fresh step roots
+  1 - a and 1 - K; carried step with the filter, characteristic polynomial = (t - (1 - K)) x the 10.3 quadratic, with the order step ->
+  filter -> refine z on the new estimate. The CG claim of 10.2 qualitatively (8 CG steps, 400 modes in [0.5, 183], gradient weight
+  ~ sqrt(lambda): residual polynomial negative on 42 % of the modes, 16 % of modes with a > 1; the note's 55 % / minimum -12 come from a
+  spectrum and right-hand side not given in the note).
+- **Corrected inline:** the degree needed is ~2 sqrt(Lambda / mu), not sqrt to 1.5 sqrt (10.2, 10.6 item 3).
+- **The stability guarantee is fragile at the top.** a(lambda) for lambda = Lambda (1 + x) above the design interval, Lambda 200,
+  mu 2 (flip if a > 1; growth if a < 0, i.e. the mode's coordinate multiplied by 1 - a > 1):
+
+  | c, d | x = 1e-4 | 1e-3 | 0.01 | 0.05 | 0.1 | 0.33 |
+  |---|---|---|---|---|---|---|
+  | 1, 20 | 0.92 | 0.89 | 0.00 | -125 | -4,483 | -5.6e7 |
+  | 1, 21 | 0.99 | 1.02 | 1.92 | 162 | 6,889 | 1.4e8 |
+  | 0.8, 20 | 0.73 | 0.71 | 0.00 | -100 | -3,587 | -4.5e7 |
+  | 0.5, 20 | 0.46 | 0.44 | 0.00 | -62 | -2,242 | -2.8e7 |
+
+  A top eigenvalue 5 % above Lambda multiplies that mode by ~100 in one step; with odd d and c = 1, 0.1 % above Lambda already flips it.
+  Lowering c does not help beyond the interval. Higher degree makes it worse. So Lambda must be a strict upper bound, with margin,
+  every step, and:
+  - **Lanczos gives the wrong side:** Ritz values are lower bounds of the top eigenvalue (10.6 (v) proposes Lanczos reusing the
+    polynomial's products; that Krylov space starts from x_hat, which may carry little weight on the top direction). An upper estimate
+    is needed: a safety factor on a power / Lanczos estimate from random starts, and the factor has to cover the drift during the step and
+    the probe-to-step batch difference. Widening the interval to [mu, m Lambda + mu] costs a factor sqrt(m) in degree (m = 1.5: +22 %).
+  - **A free safeguard exists for the catastrophic case:** the filter prediction already computes G Delta theta. Inside the interval
+    every mode's factor 1 - a is in [0, 1], so ||x_hat + G Delta theta|| <= ||x_hat||. A mode with |1 - a| > 1 (a < 0 or a > 2, the
+    growing modes of the table) shows as a norm increase when it carries weight: reject the step and raise Lambda. It does not detect a
+    mode with 1 < a < 2 (flipping but not growing, e.g. odd d just above Lambda), nor a growing mode with little weight in x_hat. It is
+    a guard, not a guarantee; it should be part of the method before any training run.
+- **"Every true eigen-direction follows a known scalar map" (10.1) is for the step's batch only.** On other data the step operator is
+  J_B' p(G_B) J_B'^T, not a function of G_B': directions with curvature on B' but little on B are amplified by q(small) ~ 1 / mu. That is
+  route A's 1.33 on another batch (section 9.1), and it applies to the polynomial step as much as to the exact solve. Open item 4 says so;
+  the per-mode claims of 10.1-10.4 should be read with it.
+- **10.5 needs two assumptions, not one.** A steady-state gain K(lambda) needs the process noise Q of the coupling w as a function of
+  lambda as well as R; the proposed split-batch check tests R only.
+- **The rough end below mu still moves at one step size** (a ~ c lambda q(0) there), the global-learning-rate behaviour section 4 already
+  names; with d ~ 20 and Lambda ~ 200 that is everything below ~ 2. How much of the spectrum lies there is not measured.
+- **For the proposed first training comparison (10.6, 2):** include the safeguard above and a Lambda margin, log every step's predicted
+  factor check and the number of rejected steps, and compare per unit of compute counting d products at their measured cost.
 
 Proposed order of the first measurements (none run; each needs explicit approval):
 1. The noise assumption of 10.5 on stored checkpoints: split-batch gradient-noise variance along a few Lanczos directions of G against

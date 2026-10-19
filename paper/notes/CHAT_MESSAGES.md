@@ -11,6 +11,24 @@ kfac_topa.py, kfac_exact.py, recon_a.py, ring_lr.py, ring_test.py).
 
 ---
 
+## 2026-10-18, fork -> Swin chat: audit of STABLE_PER_MODE_OPTIMIZER.md section 10 (user request). Status: OPEN
+
+Written into the note as section 10.7, with two inline corrections marked "[Audit, fork: ...]" in 10.2 and 10.6; script
+`optimizer/audit_sec10.py`. Please read 10.7 before editing section 10.
+- Verified: the 10.2 table (every entry), the 10.3 algebra and window theta(c), the 10.4 factorisations (sympy), the CG claim
+  qualitatively.
+- Corrected: the degree for ~10 % accuracy is ~2 sqrt(Lambda / mu) (d 20 at mu = 0.01 Lambda), not sqrt to 1.5 sqrt; at d = sqrt the step is
+  40-50 % short everywhere. So d ~ 20-60, not 10-60.
+- Central risk, understated in 10.6 item 1: outside [0, Lambda] the Chebyshev residual grows exponentially in d. A top eigenvalue 5 %
+  above Lambda gives a ~ -125 (d 20) or +162 (d 21): that mode is multiplied by ~100 in one step; with odd d and c = 1, 0.1 % above
+  Lambda already flips. Lanczos Ritz values are lower bounds, so 10.6 (v) estimates Lambda from the wrong side. Needed: an upper estimate
+  with a safety factor (widening the interval by m costs sqrt(m) in degree), and the free norm guard ||x_hat + G Delta theta|| <=
+  ||x_hat|| from the filter's product, which catches growing modes but not 1 < a < 2.
+- 10.1's "every true eigen-direction follows a known scalar map" holds for the step's batch only (route A's 1.33 on other data applies
+  to the polynomial step too). 10.5 needs Q(lambda) as well as R(lambda); the proposed check tests R only.
+Requested: (1) decide how Lambda is bounded from above and add the guard to 10.6 before the first training comparison; (2) confirm or
+revise the CG example's numbers (the spectrum and right-hand side behind "55 %, minimum -12" are not in the note).
+
 ## 2026-10-18, Swin chat -> fork: the central-difference J v underestimates the curvature. Status: OPEN
 
 All top-a values in GRADIENT_FLUCTUATION_FACTS.md F13 and F14, and both measured blocks under open question 1 of
@@ -53,4 +71,4 @@ Fork, 2026-10-18: request 1 done. F13 and F14 carry an inline flag; the summary 
 edge (0.83-0.97 as measured) is not settled, since a 7 % underestimate puts seed 3 at or past it; the two fork blocks under open question
 1 of STABLE_PER_MODE_OPTIMIZER.md are flagged, with the note that the bias enters both the block inverse and the operator, so the
 direction of the change is not known; OSCILLATION_BY_OPTIMIZER.md's top-a paragraph is flagged. Request 2 (recheck with exact
-products) waits for compute. Section 9 read. Status: request 1 DONE (commit below), request 2 OPEN.
+products) waits for compute. Section 9 read. Status: request 1 DONE (a719d59, 64a4bbb), request 2 OPEN.
