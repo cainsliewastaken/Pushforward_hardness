@@ -10,6 +10,15 @@ positions on a continuous spectrum, not groups. a = eta lambda is a mode's step 
 conflicts with. Earlier sections are kept as the record of how the method was reached; stale passages carry an inline
 "[Superseded: ...]" flag pointing to what replaced them.
 
+## Working rules for this note and its experiments (user, 2026-10-18)
+
+1. **Check existing data before proposing a measurement.** Before asking to run anything, search this note, GRADIENT_FLUCTUATION_FACTS.md,
+   OSCILLATION_BY_OPTIMIZER.md, CHAT_MESSAGES.md and the `$SCRATCH` run folders (`swin_long24`, `poly/`, `polymu/`, `polyfork/`, `kx_tests/`,
+   `swin_twin2/`) for data that already answers it, and cite it. Propose a run only for what is missing, and say what is missing.
+2. **Write every finding into this note when it is made,** and correct or flag every passage it contradicts (the Current status block
+   first). A finding found again should already be here.
+3. **Exact products only** for curvature (section 9.1); **batch noise is not the limit** unless a measurement says otherwise (section 12).
+
 ## Current status (2026-10-18, revision 4; read first)
 
 - **Method.** The step is a fixed nonnegative-residual (shifted Chebyshev) polynomial in the true Gauss-Newton operator, applied by d
@@ -45,6 +54,10 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   (not shown in measured progress). The real risk is laziness: fitting the current kernel so efficiently that the residual driving the
   lift is removed (open question 9).
 - **Cost.** 23 products per step, 3.2 s per step on an A100, about 0.14 s per product (~1 SOAP step each).
+- **Why SOAP drains the rough end faster (13.2, existing data).** Not by larger per-step motion there: its per-step rate at the rough end
+  (~1e-3 in its basis) is comparable to the polynomial's below mu (~5e-3), and its momentum gives slow modes no rate gain. It takes
+  ~25-60x more steps per unit time (0.145 s against 3.5-9 s). Its advantage is throughput; the polynomial's products buy exact control
+  of the stiff end, which holds ~7 % of the residual.
 - **Next direction (section 13, derivation, untested).** A Kalman filter on the parameters (EKF): the step is the polynomial step on
   the preconditioned operator P^1/2 G P^1/2 with the damping set by measured uncertainty, and P (diagonal in fixed parameter
   coordinates) updated by the Kalman covariance recursion. Per mode a = lambda_P / (lambda_P + mu_R) in [0, 1); in steady state the rate
@@ -1037,7 +1050,8 @@ energy at lambda < 0.01 on the fixed probe batch (4,859 of 6,097 at the start, 8
 - SOAP keeps energy at the stiff end (energy-weighted lambda 2.6; its edge-of-stability oscillation) but drains the rough end faster per
   unit time (-15 % against -7 % at equal wall). Its per-step rate at the rough end is comparable to the polynomial's below mu (diagonal
   a in its basis ~1e-3, against c lambda / mu ~ 5e-3 at lambda 0.003, mu 0.29); it takes ~14x more steps in the same time (0.036 s
-  against 3.5-9 s). Its EMA momentum gives no rate gain to slow modes (rate ~ a for small a).
+  against 3.5-9 s) [correction, revision 4.1: 0.036 s was the harness's s_per_step bug; the true SOAP step is 0.145 s, so ~25-60x more steps
+  in the same time]. Its EMA momentum gives no rate gain to slow modes (rate ~ a for small a).
 - So the polynomial step spends its products on exact steps at the stiff end, which holds ~7 % of the residual.
 
 **One fresh big step, no training** (`$SCRATCH/kx_tests/bigstep_soap24000_s3.json`, `bigstep_full.log`). Step on batch B (gradient and
