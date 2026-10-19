@@ -2070,3 +2070,20 @@ the remaining top). Held-out loss after one step and the largest step size on in
 - **So the usable floor is set in absolute terms, at ~900-1,400 in S units (Lambda_0 / 8 for these checkpoints), by how well the
   32-pair curvature transfers to other data, not by the outliers at S's top.** Removing the preconditioner's outliers does not help;
   the limit is the curvature batch.
+
+### 17.20 The undamped run with 256 curvature pairs (2026-10-19; job 60008406, 4 GPUs data parallel, code 55bbeb1)
+
+Seed 3, from SOAP 24k, 260 steps: exact top + polynomial in S with the floor at Lambda/32 and no damping below it (eta 1), bulk-step
+averaging (beta 0.5), decoupled weight decay 4.24e-5 per step, curvature on 256 pairs (64 per GPU, extra draws), stage-error scaling
+of the bulk only. Validation (x 1e-3) at wall-clock time:
+
+| | ~300 s | ~600 s | ~850 s | ~1,140 s |
+|---|---|---|---|---|
+| undamped, 256 pairs (this run) | 2.03 | 1.97 | 1.89 | **1.869** |
+| damped (mu = Lambda/16), 32 pairs (17.18) | 2.06 | 1.95 | 1.90 | 1.868 |
+| SOAP cooldown (10.8) | 2.50 | 2.13 | 1.77 | **1.387** |
+
+- No rejected steps; 4.0 s per step. **The bulk was scaled back by the stage-error check on 73 % of the steps** (median stage error
+  0.062): without the floor, the Taylor radius is the binding limit.
+- **Same end point as the damped 32-pair run at equal wall-clock time** (1.869 vs 1.868), reached in 260 steps instead of 560: more
+  progress per step, the same per second. Both flatten while SOAP's cooldown keeps falling; it ends 35 % lower.
