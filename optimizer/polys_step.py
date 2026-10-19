@@ -86,7 +86,7 @@ def evaluate(name, Dl, prods, secs):
 
 R = dict(ck=BC.CK, seed=K.SEED, lamS=lamS, Lam=Lam, L0B=L0B, L0H=L0H, arms=[])
 R['arms'].append(evaluate('top only', top, 0, 0.0)); json.dump(R, open(OUT, 'w'))
-for D, mf in ([] if E('ARMS', '') else [(D_, m_) for D_ in DS for m_ in MUF]):
+for D, mf in ([] if (E('ARMS', '') or E('STOPK', '')) else [(D_, m_) for D_ in DS for m_ in MUF]):
     t0 = time.time(); c0 = cntB[0]; mu = mf * 4 * Lam / D ** 2; z, eps = cheb(D, mu, b); bulk = -Pj(T(C * z))
     row = evaluate(f'top + bulk d{D}' + (f' mu x{mf:g}' if mf != 1 else ''), top + bulk, cntB[0] - c0, time.time() - t0); row.update(mu=mu, muf=mf, eps=eps, bulk_norm=float(bulk.norm()))
     if D == DCHECK and mf in (MUF[0], MUF[-1]):                                                  # top step size of the bulk step operator: on B (guaranteed <= C) and on independent data
@@ -114,4 +114,48 @@ if ARMS:
                 w = Pj(T(apply(T(Pj(Gx(Pj(bq))))))); est = float(w.norm() / bq.norm()); bq = w / w.norm()
             row[f'a_top_{tag}'] = est; log(f'      largest step size on {tag}: {est:.3f}')
         R['arms'].append(row); json.dump(R, open(OUT, 'w'))
+STOPK = [int(x) for x in E('STOPK', '').split(',') if x]           # remove the top of S itself (the preconditioned operator), then the floor sweep
+if STOPK:
+    MSL = int(E('MSL', 400)); SFAC = [float(x) for x in E('SFAC', '8,16,32').split(',')]; D = DS[0]
+    def cheb2(op, Lm, Dg, mu, bb):
+        al, be = mu, Lm + mu; th = (be + al) / 2; dl = (be - al) / 2; s1 = th / dl; rho = 1 / s1
+        z = torch.zeros_like(bb); r = bb.clone(); dv = r / th
+        for k in range(Dg):
+            z = z + dv
+            if k + 1 == Dg: break
+            r = r - (op(dv) + mu * dv); rho1 = 1 / (2 * s1 - rho); dv = rho1 * rho * dv + (2 * rho1 / dl) * r; rho = rho1
+        return z / (1 + 1 / math.cosh(Dg * math.acosh(s1)))
+    t0 = time.time(); Vb = torch.zeros(MSL, n, device=DEV); v0 = torch.randn(n, device=DEV, generator=gen); Vb[0] = v0 / v0.norm(); Tm = np.zeros((MSL, MSL)); blast = 0.0
+    for j in range(MSL):                                             # Lanczos on S (full reorthogonalisation)
+        w = S(Vb[j]); Tm[j, j] = float(w @ Vb[j])
+        for _ in range(2): w = w - Vb[:j + 1].T @ (Vb[:j + 1] @ w)
+        bj = float(w.norm())
+        if j + 1 < MSL: Tm[j, j + 1] = Tm[j + 1, j] = bj; Vb[j + 1] = w / bj
+        else: blast = bj
+    thS, Ys = np.linalg.eigh(Tm); resS = np.abs(blast * Ys[-1]); order = np.argsort(-thS); thS, Ys, resS = thS[order], Ys[:, order], resS[order]
+    conv = resS <= 0.1 * thS; nconv = int(conv.sum())
+    log(f'== top of S: Lanczos {MSL} steps ({time.time() - t0:.0f}s), {nconv} Ritz pairs converged; top {thS[0]:.4g}; Ritz values above Lambda/8 / 16 / 32 / 64: '
+        + ' / '.join(str(int((thS > lamS / f).sum())) + f' ({int(((thS > lamS / f) & conv).sum())} conv)' for f in (8, 16, 32, 64)))
+    R['S_top'] = dict(theta=thS.tolist(), res=resS.tolist(), lamS=lamS)
+    for k in STOPK:
+        k = min(k, nconv); Vk = (torch.from_numpy(Ys[:, :k].T.copy()).float().to(DEV) @ Vb) if k else torch.zeros(0, n, device=DEV); thk = torch.from_numpy(thS[:k].copy()).float().to(DEV)
+        Pk = (lambda x: x - Vk.T @ (Vk @ x)) if k else (lambda x: x); Sk = lambda x: Pk(S(Pk(x)))
+        u = Pk(torch.randn(n, device=DEV, generator=gen)); u /= u.norm()
+        for _ in range(15): w = Sk(u); lk = float(u @ w); u = w / w.norm()
+        Lk = MARGIN * lk
+        log(f'   k = {k}: top of the remaining S {lk:.4g} (was {lamS:.4g}), next removed theta {thS[k - 1] if k else float("nan"):.4g}')
+        for f in SFAC:
+            mu = Lk / f; t1 = time.time(); c0 = cntB[0]
+            def apply(wv):
+                out = C * cheb2(Sk, Lk, D, mu, Pk(wv))
+                if k: out = out + Vk.T @ (C * (Vk @ wv) / thk)
+                return out
+            bulk = -Pj(T(apply(b)))
+            row = evaluate(f'S-top k{k} mu=L/{f:g}', top + bulk, cntB[0] - c0, time.time() - t1); row.update(k=k, f=f, mu=mu, Lk=Lk, lamS0=lamS)
+            for tag, X_ in (('B', XB[:NCB]), ('indep', XI)):
+                Gx, _ = Gop(X_); bq = torch.randn(n, device=DEV, generator=gen); bq /= bq.norm(); est = float('nan')
+                for _ in range(NPI):
+                    w = Pj(T(apply(T(Pj(Gx(Pj(bq))))))); est = float(w.norm() / bq.norm()); bq = w / w.norm()
+                row[f'a_top_{tag}'] = est; log(f'      largest step size on {tag}: {est:.3f}')
+            R['arms'].append(row); json.dump(R, open(OUT, 'w'))
 log(f'wrote {OUT} ({time.time() - t00:.0f}s)')
