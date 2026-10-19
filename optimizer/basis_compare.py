@@ -13,7 +13,9 @@ by Lanczos. Bases:
 Basis stability under the probes (estimation, not time): the basis built from a second, independent probe set; per layer and side, the
 share of each eigenvector inside the span of the other set's eigenvectors whose eigenvalues lie within a relative band BAND of its own
 (what a gauge fix within near-degenerate clusters can hold still) and the plain best single-vector overlap (what is held still without it).
-  python basis_compare.py  (env SEED, CK, BASES, NPR, NPB, NC, NV, MS, THR, FLOOR, BAND, THMIN, CS, OUT)"""
+FLOORTOP > 0 replaces the per-layer floor by d >= FLOORTOP x the top eigenvalue: per-mode rates down to that depth, one rate below it
+(the depth-against-removal-cost curve).
+  python basis_compare.py  (env SEED, CK, BASES, NPR, NPB, NC, NV, MS, THR, FLOOR, FLOORTOP, BAND, THMIN, CS, OUT)"""
 import os, sys, math, json, time
 os.environ.setdefault('NCACHE', '2')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +25,7 @@ K = RR.K; E = os.environ.get; DEV = K.DEV; log = K.log; net = K.net; params = K.
 torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False
 CK = E('CK', 'soap:24000'); BASES = E('BASES', 'soap,kfac,shampoo').split(','); NPR = int(E('NPR', 64)); NPB = int(E('NPB', 32))
 NC = int(E('NC', 128)); NV = int(E('NV', 6)); MS = int(E('MS', 60)); THR = [float(x) for x in E('THR', '1,2,5,10,50').split(',')]
-FLOOR = float(E('FLOOR', 1e-4)); BAND = float(E('BAND', 0.05)); THMIN = float(E('THMIN', 1.0)); CS = int(E('CS', 32))
+FLOOR = float(E('FLOOR', 1e-4)); FLOORTOP = float(E('FLOORTOP', 0)); BAND = float(E('BAND', 0.05)); THMIN = float(E('THMIN', 1.0)); CS = int(E('CS', 32))
 BASIS = os.path.expandvars(E('BASIS', f'$SCRATCH/basis_repro/basis_s{K.SEED}_nc1024_A_grad.pt'))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/basis_compare_s{K.SEED}.json'))
 n = sum(q.numel() for q in params); flat = RR.flat; unflat = RR.unflat; PIDX = {id(p): i for i, p in enumerate(params)}
@@ -109,7 +111,7 @@ def build(kind, A, Sm, Gs, N):
                 except Exception: e_, Q_ = torch.linalg.eigh(M_.cpu()); return e_.to(M_.device), Q_.to(M_.device)
             eL, QL = eig(Lm); eR, QR = eig(Rm); QL, QR = QL.float(), QR.float()
         dd = sum((QL.T @ g_ @ QR) ** 2 for g_ in Gm) * (2 / N) / NPR
-        Q[li] = (QL, QR); d[li] = dd.clamp_min(FLOOR * float(dd.median())); ev[li] = (eL, eR)
+        Q[li] = (QL, QR); d[li] = dd.clamp_min(FLOORTOP * float(TH.max()) if FLOORTOP > 0 else FLOOR * float(dd.median())); ev[li] = (eL, eR)
     covered = set()
     for li, (nm, m) in enumerate(MODS):
         if Q.get(li) is None: continue
@@ -117,7 +119,7 @@ def build(kind, A, Sm, Gs, N):
         if kind != 'soap' and m.bias is not None: covered.add(PIDX[id(m.bias)])
     for i in range(len(params)):                                     # everything not in a matrix basis: elementwise
         if i in covered: continue
-        de = sum(G_[i] ** 2 for G_ in Gs) * (2 / N) / NPR; d[('e', i)] = de.clamp_min(FLOOR * float(de.median()))
+        de = sum(G_[i] ** 2 for G_ in Gs) * (2 / N) / NPR; d[('e', i)] = de.clamp_min(FLOORTOP * float(TH.max()) if FLOORTOP > 0 else FLOOR * float(de.median()))
     return Q, d, ev, kind
 
 def Phalf(Qd, v):
