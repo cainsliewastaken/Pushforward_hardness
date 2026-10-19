@@ -8,13 +8,19 @@ training step inside swin_kalman.py (--polys BASIS_FILE). Per step, on the step'
      not precondition as a matrix); Lambda = MARGIN x a warm-started power estimate of the top of S (3 products per step);
      z = Chebyshev iteration on (S + mu) z = T (I - U U^T) g over [mu, Lambda + mu], mu = Lambda / --polys_mu, degree --polys_d;
      Delta_bulk = -(I - U U^T) T (C z / (1 + eps));
-  4. stage error rho on the curvature batch; the whole step halved while rho > --poly_rho (up to 6 times); if it is still above, the
+  4. stage error rho on the curvature batch; the bulk part halved while rho > --poly_rho (up to 6 times; the exact top is kept whole); if it is still above, the
      bulk step is rejected (only the exact top step is taken) and Lambda is doubled.
   Lambda = max(MARGIN x power estimate, --polys_lamdecay x previous Lambda): a running upper bound (power estimates are lower bounds;
   an underestimated Lambda lets the Chebyshev polynomial amplify the directions above it, which blew up seed 4 at step 55, 17.16).
-SOAP itself is not stepped; its state only supplies the basis. Logs one 'polys' row per step."""
+Options against overshoot (2026-10-19): --polys_eta k moves the part below the floor at a preconditioned-gradient rate
+(+ eta r(S), eta = k / mu: no damping below the floor); --polys_beta b averages the bulk step over steps (an overshooting direction
+alternates sign and cancels, a persistent one passes); --polys_wd w multiplies every weight matrix by (1 - w) after each step.
+Data parallel (torchrun): each rank holds its slice of the global batch; gradients, curvature products and the stage error are summed
+over ranks; the per-coordinate curvature d is computed on rank 0 and broadcast. SOAP itself is not stepped; its state only supplies
+the basis. Logs one 'polys' row per step."""
 import math, time
 import torch, torch.nn as nn, torch.nn.functional as F
+import torch.distributed as dist
 from torch.func import jvp, functional_call
 from torch.nn.attention import sdpa_kernel, SDPBackend
 
@@ -33,6 +39,7 @@ class PolySStep:
                 Q = opt.state[m.weight].get('Q', [])
                 if len(Q) == 2 and len(Q[0]) and len(Q[1]) and Q[0].shape[0] == m.weight.shape[0] and Q[1].shape[0] == m.weight.shape[1]:
                     self.M.append((self.idx[id(m.weight)], Q[0].float().clone(), Q[1].float().clone()))
+        self.W = dist.get_world_size() if dist.is_available() and dist.is_initialized() else 1; self.rank = dist.get_rank() if self.W > 1 else 0; self.mb = None
         self.inM = {i for i, _, _ in self.M}; self.v = None; self.gen = torch.Generator(device=dev); self.gen.manual_seed(7070 + a.seed)
         print(f'polys: {self.U.shape[0]} exact top modes (theta {float(self.TH.min()):.3g} .. {float(self.TH.max()):.4g}); SOAP basis on {len(self.M)} matrices, '
               f'{len(self.P) - len(self.M)} tensors elementwise; d {a.polys_d}, mu = Lambda / {a.polys_mu:g}, C {a.polys_c}', flush=True)
@@ -43,15 +50,18 @@ class PolySStep:
         for p in self.P: k = p.numel(); out.append(v[i:i + k].view_as(p)); i += k
         return out
     def Pj(self, v): return v - self.U.T @ (self.U @ v)
+    def ar(self, x):                                                     # sum over ranks
+        if self.W > 1: dist.all_reduce(x)
+        return x
     def jv(self, X, v):
         w = tuple(p.detach() for p in self.P)
         with sdpa_kernel(SDPBackend.MATH):
             return jvp(lambda *ps: functional_call(self.net, dict(zip(self.names, ps)), (X,)), w, tuple(self.unflat(v)))[1]
-    def Gop(self, X):
-        f = self.net(X); N = f.numel()
+    def Gop(self, X):                                                    # G of the global curvature batch (this rank's slice, summed)
+        f = self.net(X); N = f.numel() * self.W
         def Gv(v):
             u = self.jv(X, v); g = torch.autograd.grad(f, self.P, grad_outputs=u, retain_graph=True, allow_unused=True)
-            return (2 / N) * self.flat([torch.zeros_like(q) if gi is None else gi for gi, q in zip(g, self.P)])
+            return self.ar((2 / N) * self.flat([torch.zeros_like(q) if gi is None else gi for gi, q in zip(g, self.P)]))
         return Gv
 
     def refresh(self):                                                   # d per coordinate from deflated output probes
@@ -73,6 +83,8 @@ class PolySStep:
         for j in range(len(self.P)):
             if j in self.inM: continue
             dd = acc[j] * (2 / N) / a.polys_npr; self.d[j] = dd.clamp_min(a.polys_floor * float(dd.median()) + 1e-30)
+        if self.W > 1:                                                   # every rank uses rank 0's d (replicas must stay identical)
+            for k_ in sorted(self.d): dist.broadcast(self.d[k_], 0)
         self.refresh_secs = time.time() - t0
 
     def T(self, v):                                                      # P^1/2 v
@@ -93,9 +105,10 @@ class PolySStep:
     def _step(self, xb, yb):
         a = self.a; t0 = time.time(); C = a.polys_c
         if self.t % a.polys_R == 0: self.refresh()
-        self.t += 1; Xc = xb[:a.polys_cb]
+        self.t += 1; Xc = xb[:max(1, a.polys_cb // self.W)]
         with torch.enable_grad():
-            loss = F.mse_loss(self.net(xb), yb); g = self.flat(torch.autograd.grad(loss, self.P))
+            lloss = F.mse_loss(self.net(xb), yb)
+            g = self.ar(self.flat(torch.autograd.grad(lloss / self.W, self.P))); loss = self.ar(lloss.detach() / self.W)
             Gv = self.Gop(Xc); S = lambda v: self.T(self.Pj(Gv(self.Pj(self.T(v)))))
             if self.v is None: self.v = torch.randn(self.n, device=g.device, generator=self.gen)
             v = self.v / self.v.norm()
@@ -108,15 +121,20 @@ class PolySStep:
                 z = z + dv
                 if k + 1 == a.polys_d: break
                 r = r - (S(dv) + mu * dv); rho1 = 1 / (2 * s1 - rho_c); dv = rho1 * rho_c * dv + (2 * rho1 / dl) * r; rho_c = rho1
-            eps = 1 / math.cosh(a.polys_d * math.acosh(s1))
-            top = -(self.U.T @ (C * (self.U @ g) / self.TH)); bulk = -self.Pj(self.T(C * z / (1 + eps))); D = top + bulk
-            JD = self.jv(Xc, D).detach()
-        w0 = [p.detach().clone() for p in self.P]; Du = self.unflat(D); s = 1.0
+            eps = 1 / math.cosh(a.polys_d * math.acosh(s1)); z = z / (1 + eps); zs = C * z
+            if a.polys_eta > 0: zs = zs + (a.polys_eta / mu) * (b - S(z))      # no damping below the floor: + eta r(S) b
+            top = -(self.U.T @ (C * (self.U @ g) / self.TH)); bulk = -self.Pj(self.T(zs))
+            if a.polys_beta > 0:                                         # average the bulk step: alternating (overshooting) parts cancel
+                self.mb = bulk if self.mb is None else a.polys_beta * self.mb + (1 - a.polys_beta) * bulk; bulk = self.mb
+            JT_ = self.jv(Xc, top).detach(); JB_ = self.jv(Xc, bulk).detach()   # only the bulk is scaled back; the exact top is kept whole
+        w0 = [p.detach().clone() for p in self.P]; s = 1.0
         with torch.no_grad():
             f0 = self.net(Xc)
             for halv in range(7):
-                for p, x0, d_ in zip(self.P, w0, Du): p.copy_(x0 + s * d_)
-                f1 = self.net(Xc); rho = float((f1 - f0 - s * JD).norm() / (s * JD).norm().clamp_min(1e-30))
+                Du = self.unflat(top + s * bulk); JD = JT_ + s * JB_
+                for p, x0, d_ in zip(self.P, w0, Du): p.copy_(x0 + d_)
+                f1 = self.net(Xc); nd = self.ar(torch.stack([(f1 - f0 - JD).pow(2).sum(), JD.pow(2).sum()]))
+                rho = float(nd[0].sqrt() / nd[1].sqrt().clamp_min(1e-30))
                 if rho <= a.poly_rho: break
                 s *= 0.5
             rejected = rho > a.poly_rho                                  # still outside the Taylor radius: keep only the exact top step
@@ -124,6 +142,10 @@ class PolySStep:
                 Dt = self.unflat(top)
                 for p, x0, d_ in zip(self.P, w0, Dt): p.copy_(x0 + d_)
                 self.Lam = 2.0 * self.Lam; s = 0.0                       # a failed step means Lambda was too low: raise it
+                if self.mb is not None: self.mb = self.mb * 0.0
+            if a.polys_wd > 0:
+                for p in self.P:
+                    if p.dim() >= 2: p.mul_(1 - a.polys_wd)
         rec = dict(step=self.t, lamS=lam, Lam=Lam, mu=mu, rho=rho, scale=s, rejected=bool(rejected), top_norm=float(top.norm()), bulk_norm=float(bulk.norm()),
                    loss=float(loss), secs=time.time() - t0, refresh_secs=getattr(self, 'refresh_secs', 0.0) if self.t % a.polys_R == 1 else 0.0)
         self.emit('polys', rec, None)
