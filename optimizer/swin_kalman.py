@@ -470,7 +470,8 @@ p.add_argument('--decay_shape', default='linear', choices=['linear', 'sqrt', 'co
 p.add_argument('--decay_start', type=int, default=0, help='--sched wsd: explicit decay start step (0 = from --decay_frac); -1 = never (stable only)'); p.add_argument('--decay_len', type=int, default=0, help='--sched wsd with --decay_start: decay length in steps')
 p.add_argument('--save_state', default='', help='comma list of steps at which to save the FULL training state (weights, optimizer state, step, rng, data position) to --state_dir'); p.add_argument('--state_dir', default='')
 p.add_argument('--resume', default='', help='full-state file from --save_state: continue from that step exactly (same data stream; schedule from --sched / --decay_start / --decay_len)')
-p.add_argument('--osc_dir', default='', help='ANALYSIS (osc_probe.py): with --resume, measure the oscillation per mode over the run (fixed probe batch: 128 random training pairs, rng 4242, the same for every run) and save osc.pt there'); p.add_argument('--ring_dir', default='', help="ANALYSIS (osc_probe.RingProbe): with --resume, the facts note's F12 ring test inside the harness (block 1, SOAP basis fixed at the start, 50-step settle, ACF to lag 400)"); p.add_argument('--osc_top', type=int, default=64); p.add_argument('--osc_lanczos', type=int, default=120); p.add_argument('--osc_nz', type=int, default=32)
+p.add_argument('--osc_dir', default='', help='ANALYSIS (osc_probe.py): with --resume, measure the oscillation per mode over the run (fixed probe batch: 128 random training pairs, rng 4242, the same for every run) and save osc.pt there'); p.add_argument('--poly', type=int, default=0, help='TEST (poly_step.py; STABLE_PER_MODE_OPTIMIZER.md 10.2): with --opt soap, replace the SOAP step by the polynomial Gauss-Newton step of this degree (SOAP state is loaded and kept frozen, only as the analysis basis)'); p.add_argument('--poly_cb', type=int, default=32); p.add_argument('--poly_power', type=int, default=3); p.add_argument('--poly_margin', type=float, default=1.5); p.add_argument('--poly_delta', type=float, default=0.01); p.add_argument('--poly_c', type=float, default=0.5); p.add_argument('--poly_rho', type=float, default=0.1)
+p.add_argument('--ring_dir', default='', help="ANALYSIS (osc_probe.RingProbe): with --resume, the facts note's F12 ring test inside the harness (block 1, SOAP basis fixed at the start, 50-step settle, ACF to lag 400)"); p.add_argument('--osc_top', type=int, default=64); p.add_argument('--osc_lanczos', type=int, default=120); p.add_argument('--osc_nz', type=int, default=32)
 p.add_argument('--sched', default='linear', choices=['linear', 'cosine', 'wsd'], help='after warmup: linear decay to 0 (the original), cosine to --lr_min, or warmup-stable-decay (constant, then linear to --lr_min over the last --decay_frac of the run)')
 p.add_argument('--decay_frac', type=float, default=0.2); p.add_argument('--lr_min', type=float, default=0.0, help='final lr as a fraction of the peak (cosine, wsd)')
 p.add_argument('--kal_pair', type=int, default=0, help='TEST: the filter observes non-overlapping pair averages (g_t + g_t-1) / 2 and updates every second step (slow part: the edge-of-stability component that flips sign each step cancels, and the pairs carry independent noise); v still from every g_t; one bf16 tensor per weight; pairs restart at basis refreshes')
@@ -1190,6 +1191,11 @@ if a.resume:
     print(f'resumed full state from {a.resume}: continuing at step {START}', flush=True)
 if a.dump_dir and a.dump_dense: DUMP_STEPS |= set(range(START, START + a.dump_dense))
 OSC = None
+POLY = None
+if a.poly:                                                     # TEST: the polynomial Gauss-Newton step (poly_step.py) instead of SOAP's
+    assert a.opt == 'soap' and WORLD == 1, '--poly: single GPU, with --opt soap (its state only as the analysis basis)'
+    from poly_step import PolyStep
+    POLY = PolyStep(net, a, emit)
 RING = None
 if a.ring_dir:                                                 # ANALYSIS: F12's ring test with the run's own optimizer (osc_probe.RingProbe)
     assert a.resume and a.opt == 'soap' and WORLD == 1, '--ring_dir: single-GPU SOAP-family runs from --resume'
@@ -1234,7 +1240,7 @@ for step in range(START, a.steps + 1):
     else:
         if a.opt == 'kronq' and (a.kal_transport or a.kq_swap):    # explicit capture (the transport's second forward must not record)
             with opt.capture(not a.kq_swap): out = net(xb)
-        elif a.opt == 'soap' and (a.soap_kal_permode in (2, 3) or a.pm5 == 2): out = None # forward and backward in two halves below
+        elif (a.opt == 'soap' and (a.soap_kal_permode in (2, 3) or a.pm5 == 2)) or a.poly: out = None   # forward in the branch below # forward and backward in two halves below
         else: out = net(xb)
         loss = F.mse_loss(out, yb) if out is not None else None
         if WORLD > 1: loss = loss / WORLD                     # local mean x (local / global batch): per-row gradients as on one GPU
@@ -1309,6 +1315,8 @@ for step in range(START, a.steps + 1):
         opt.g1 = G1
         for g, b in zip(opt.param_groups, BASE): g['lr'] = b * fac
         opt.step(); opt.g1 = None
+    elif POLY is not None:                                    # TEST: polynomial Gauss-Newton step (no SOAP step, no clipping)
+        loss = POLY.step(xb, yb); cf_ = 1.0
     else:
         opt.zero_grad(set_to_none=True); loss.backward()
         cf_ = 1.0
@@ -1357,7 +1365,7 @@ for step in range(START, a.steps + 1):
     if step in CKPT:
         torch.save({n_: q.detach().cpu() for n_, q in net.named_parameters()}, f'{a.ckpt_dir}/W_{step}.pt'); open(f'{a.ckpt_dir}/W_{step}.pt.ok', 'w').close()
     if step % a.eval_every == 0 or step == a.steps:
-        v = val_mse(); emit('val', v, step)
+        v = val_mse(); emit('val', v, step); emit('train_wall', tw, step)
         if EMA_H:                                             # val of each weight EMA (weights swapped in, then restored)
             with torch.no_grad():
                 keep = [q.detach().clone() for q in net.parameters()]

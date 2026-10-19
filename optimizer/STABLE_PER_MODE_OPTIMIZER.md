@@ -656,3 +656,31 @@ Proposed order of the first measurements (none run; each needs explicit approval
 2. A short training comparison from a stored checkpoint: the fresh polynomial step at d ~ 20 (mu ~ 0.01 Lambda) against SOAP.
    Measured: per-mode monotonicity (no sign alternation; section 6), the stage error per step, the top eigenvalue against Lambda,
    and loss per unit of compute.
+
+### 10.7 Results of the first check (2026-10-18)
+
+**Noise against curvature (assumption of 10.5).** `optimizer/noise_vs_curv.py`, seed 3, step 24,000, exact products. 60 directions: 40
+Ritz vectors of G on 32 pairs, spreading down from the top, and 20 random. lambda_u = u^T G u on 64 other pairs; per-sample noise
+variance from 64 batches of 8.
+
+| Checkpoint | lambda_u range | slope of log var on log lambda | correlation | var / lambda, 5-95 % | random directions, 10-90 % | Ritz directions, 10-90 % |
+|---|---|---|---|---|---|---|
+| SOAP 24k | 3.7e-5 .. 194 | 0.90 | 0.97 | 5.7e-7 .. 3.4e-5 (60x) | 6.9e-6 .. 1.9e-5 (3x) | 6.1e-7 .. 3.0e-5 (50x) |
+| per-mode Kalman 24k | 1.7e-4 .. 1705 | 0.92 | 0.98 | 2.3e-7 .. 7.5e-6 (33x) | 1.9e-6 .. 4.4e-6 (2x) | 2.4e-7 .. 6.8e-6 (28x) |
+
+Over 6-7 orders of magnitude of lambda the noise follows the curvature with a slope a little below 1. Toward the rough end (random
+directions) the ratio is constant within 2-3x. Among the top directions it varies 30-50x, but those directions carry a persistent mean:
+mean^2 / noise variance of the batch mean is 1.5-205 there, against <= 1 elsewhere. So K(lambda) from lambda alone would misestimate the
+observation noise by up to ~10x along some top directions, where the signal is strong. Within 2-3x, the assumption holds toward the
+rough end, where the filter matters most.
+
+**The polynomial step in the training harness (smoke).** `optimizer/poly_step.py`, `swin_kalman.py --poly d`. From SOAP 24k seed 3,
+10 steps on the login GPU, d = 20, delta = 0.01, c = 0.5, margin 1.5, curvature on 32 of the 128 pairs:
+- 23 products per step, about 5 s per step on the shared login GPU.
+- Power-iteration top eigenvalue 141 -> 195 over the first steps; Lambda = 1.5x that.
+- Stage error 0.006-0.009, no halving.
+- Validation 0.00282 at the checkpoint, 0.00258 after 5 steps, 0.00253 after 10.
+
+The drop is of the size a SOAP cooldown also gives (the decay branches reached ~0.002), so the comparison needs a SOAP-cooldown arm,
+not only constant-lr SOAP. First version of the code: the harness's TF32 forward made the measured stage error ~15 at every step size
+(TF32 noise ~1e-3 swamps J Delta); the step now runs in fp32.
