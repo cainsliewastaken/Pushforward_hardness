@@ -100,6 +100,31 @@ re-sorted (+2.8 %, within noise); frame + filter combined (diverged: the two cor
 **Kalman vs SOAP on the same trajectory (twin, SOAP shadow b1 0.98 at lr 4.24e-3):** update cosine 0.65-0.86; the Kalman update is
 0.17-0.20 x SOAP's late in training at half its lr, i.e. about a third per unit lr: the longer average cancels more noise.
 
+## 4b. How close each optimizer runs to its momentum edge (measured 2026-10-19)
+
+`optimizer/atop_scan.py` (commit 249894d) on every saved checkpoint (seeds 3-5, steps 6k-24k; v4 seeds 3-4): the largest step size
+a_top of the optimizer's own step operator (its basis Q and second moment v from the saved state, lr, momentum-free; exact curvature
+products on 128 independent pairs, 30 Lanczos steps), against the momentum edge 2 (1 + b) / (1 - b) with b = 1 - K, K the momentum gain
+weighted by the top direction's energy per tensor (median per-mode gain per tensor for v4). Linear model, preconditioner frozen, gradient
+clipping not included. Raw: `$SCRATCH/kx_tests/edge_scan/*.json`.
+
+| Optimizer | a_top | edge | a_top / edge (median, range) |
+|---|---|---|---|
+| SOAP, b1 0.98 | 156-197 | 198 | 0.91 (0.79-0.99) |
+| SOAP + per-tensor Kalman (kmin 0.005) | 407-578 | 556-680 (K on the top ~0.006) | 0.78 (0.72-0.85) |
+| SOAP + per-mode Kalman v4 (no transport) | 347-463 | 320-435 (K on the top ~0.009-0.012) | 1.10 (0.85-1.39) |
+
+- SOAP sits at 80-99 % of its edge through training (the edge-of-stability regime).
+- The per-tensor Kalman gain runs ~20 % below its edge: its low gain raises the edge (~650) more than its larger step size (a_top ~500,
+  2.5-3x SOAP's) uses up.
+- **Per-mode Kalman v4 runs past its linear edge on 7 of 8 checkpoints.** Its per-mode gains rise on the top direction (0.009-0.012
+  against the 0.005 floor), lowering the edge below a_top. This fits its oscillation (lag 1 -0.18 to -0.23, lag 2 -0.35 to -0.48,
+  OSCILLATION_BY_OPTIMIZER.md), the strongest of the three. (These checkpoints are v4 without transport; v4 + transport, the best arm in
+  section 4, saved no checkpoints.)
+- **Theory-derived cap (proposal, untested):** the gain that keeps the top below its edge with margin m is K <= 4 / (m a_top + 2), about
+  0.007 at a_top ~ 470, m = 1.2. a_top can be tracked during training by a warm-started power iteration (a few curvature products every
+  R steps, one stored vector): a cap on the per-mode (or per-tensor) gains of the tensors the top direction loads on.
+
 ## 5. Open work for the method (WSD from now on)
 
 1. Equal-wall-clock comparison: SOAP with WSD for 17.2k steps against SOAP + Kalman at 15k (proposed in the Swin chat).
