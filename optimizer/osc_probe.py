@@ -252,7 +252,8 @@ class RingProbe:
         self.t += 1
 
     def finish(self, path, tag):
-        LAGS = tuple(k for k in (1, 2, 3, 4, 5, 10, 20, 50, 100, 200, 400) if k <= self.maxlag); A_, B0, B1, ACF = [], [], [], []
+        nT = self.t - self.drop                                # lags must be shorter than the series (a 200-step run crashed on lag 200, 2026-10-18)
+        LAGS = tuple(k for k in (1, 2, 3, 4, 5, 10, 20, 50, 100, 200, 400) if k <= self.maxlag and k < nT); A_, B0, B1, ACF = [], [], [], []
         for i, l in enumerate(self.L):
             X = self.H[i][self.drop:self.t]; X = X - X.mean(0); n = X.shape[0]
             for c0 in range(0, X.shape[1], 32768):
