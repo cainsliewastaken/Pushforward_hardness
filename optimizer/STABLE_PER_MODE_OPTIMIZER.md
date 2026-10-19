@@ -10,6 +10,9 @@ open question 1. Revision 3 applies an independent audit (2026-10-18): it correc
 Theorems 17 and 55, the trust-region claim, the norm of the gap-free bound, and several overstatements. **One finding is deferred and
 marked NEEDS WORK** (section 3): the one-step-ahead condition bounds each mode's own curvature, while stability is set by the top
 eigenvalue of the coupled step operator after the kernel changes.
+Section 9 (added after revision 3): the central-difference curvature products used so far underestimate the curvature; every stored
+representation of G tested fails because the breaking directions are cross-layer and collective; the proposed way forward is the step as
+a fixed polynomial in the true operator.
 
 ## 0. The idea
 
@@ -67,6 +70,9 @@ the edge. THEORY Theorem 54 reduces sharpening to the sign of one scalar per sta
 regime at the edge; both leave the decisive sign (sharpening, self-stabilisation) not derived.
 
 What is measured about the current runs (facts note F12, F13, F14; `paper/notes/OSCILLATION_BY_OPTIMIZER.md`):
+
+(**Caveat, 2026-10-18:** every top-a value below, and in F13, F14 and open question 1, was computed with a central-difference J v of step
+1e-3 x the weight norm, which underestimates the curvature: section 9.1. The values are to be rechecked with exact products.)
 
 - Every mode carries a short-period oscillation (lag 2 strongly negative; a cycle of about 4 steps in the per-mode Kalman run). At the
   level of decile medians it is not the modes' own momentum ringing (predicted own periods 164 steps or more; no ringing seen there).
@@ -323,6 +329,10 @@ Not guaranteed:
 1. **Representation of G.** Does a per-layer Kronecker representation, with eta_k = c / lambda_k set from it, give a step operator
    whose true top a (by Lanczos on the full operator) is at or below the intended threshold? If not, which layers or cross-layer
    directions carry the rest, and how are they represented?
+   **Caveat (2026-10-18): all numbers in this block use the 1e-3 central-difference J v (section 9.1), which underestimates the
+   curvature; with exact products the Kronecker rule's top a at delta 0.01 is 51.4 (one checkpoint, 'other' batch), against 25.5-26.7
+   below. The comparisons inside the block (Kronecker vs exact blocks, one layer vs all) are not expected to change sign, but every value
+   is to be rechecked.**
    **Measured (fork, 2026-10-18): no, for the per-layer Kronecker form.** SOAP checkpoints 24k seeds 3 and 4, 6k seed 3; nothing trained
    (`optimizer/kfac_topa.py`, `$SCRATCH/kx_tests/kfac_topa_s{3,4}.json`, `kfac_topa_full.log`). Per Linear / Conv2d layer, bias folded in:
    A = input second moment, S = output-cotangent second moment from 32 Gaussian output probes, modes = products of their eigenvectors;
@@ -348,7 +358,30 @@ Not guaranteed:
    - The top a grows as mu falls (about as mu^-0.6 to mu^-0.7): the errors that matter are in the modes with small represented lambda,
      whose steps 1 / (lambda + mu) are largest. So the representation has to be accurate at the rough end of each layer, not only at
      the top.
-   - Not checked: an exact layer block (rather than its Kronecker factorisation) as a reference; checkpoints of the Kalman runs.
+   - **Exact layer blocks (fork, 2026-10-18): which approximation breaks it.** The Kronecker form replaced by each layer's exact
+     Gauss-Newton block G_l = (2/N) J_l^T J_l on the curvature batch, F_l g = c (G_l + mu)^-1 g applied by conjugate gradient (residual
+     <= 1e-4, 10-67 iterations); everything else as above (`optimizer/kfac_exact.py`; single layers `$SCRATCH/kx_tests/kfac_exact_s3.json`,
+     `kfac_exact_full.log`; layer sets `$SCRATCH/kfac_set/*.json`, `*.log`, job 59970620). SOAP 24k seed 3 (seed 4 where marked):
+
+     | step on | delta 0.01, Kronecker | delta 0.01, exact blocks | delta 0.001, Kronecker | delta 0.001, exact blocks |
+     |---|---|---|---|---|
+     | one layer (8 layers tested) | 0.40-6.69 | 0.40-0.96 | 0.90-25.7 | 0.88-1.05 |
+     | one block's 6 matrices together: block 0 / 1 / 2 / 3 | 8.6 / 10.0 / 14.3 / 5.3 | 2.05 / 2.77 / 3.95 / 3.55 | 45 / 61 / 61 / 17 | 4.3 / 4.5 / 5.4 / 4.8 |
+     | block 1, seed 4 | 9.8 | 2.73 | 60 | 4.3 |
+     | all 25 layers together (seed 3 / seed 4) | 25.6 / 25.2 | 10.3 / 10.7 | 122 | 16.3 |
+
+     - **Both approximations matter, and they are separate.** (1) The Kronecker factorisation inside a layer: with the exact block a
+       single layer stays at or below 1.05 (the bound is c = 1; the excess is the curvature batch differing from the probe batch), where
+       the Kronecker form reaches 25.7. It is the larger error at small mu (122 against 16.3 for the whole network at delta 0.001).
+       (2) Treating layers separately (block-diagonal): with every block exact, stepping several layers together exceeds 2, at 2.05-3.95
+       for one Swin block's six matrices and 10.3-16.3 for all 25 layers. That is the coupling between layers, which no per-layer
+       representation contains.
+     - With exact blocks the top direction spreads evenly over the layers (each layer's share 0.06-0.09 for all 25 layers, 0.18-0.27 for
+       one block): a collective direction, not one layer's. Several directions are above 2 (the next four Ritz values for all layers are
+       6.5-15.0); how many is not counted.
+     - Coupling grows with the number of layers but less than their sum (25 layers: 10-16, against a sum of single-layer values ~ 25).
+       The mu dependence is much weaker with exact blocks (10.3 -> 16.3 from delta 0.01 to 0.001) than with the Kronecker form (25.6 -> 122).
+     - Not checked: checkpoints of the Kalman runs; how many directions exceed 2 under exact blocks.
 2. **NEEDS WORK: the coupled top after the kernel changes.** How the rule keeps lambda_max(G_hat^-1 G^+) below the threshold: a bound on
    sup_w ||dJ w|| / ||J w|| over the represented subspace, a power-iteration estimate of the top per step, or a rule that sets the step
    from the predicted coupled operator rather than per mode. Includes the choice between the bound and the Hellmann-Feynman prediction.
@@ -369,3 +402,82 @@ Not guaranteed:
    error and the gap-free carrying of the update from the step's own delta G.
 8. **The Hessian versus Gauss-Newton.** The residual-curvature term is left out of G; how large it is along the top directions at the
    loss levels of interest.
+
+## 9. Where the representation question stands, and a way forward (2026-10-18)
+
+### 9.1 What is now known
+
+- **Measurement: the central-difference J v underestimates the curvature.** All top-a values so far (F13's controller, F14, open
+  question 1, kfac_topa.py, kfac_exact.py, recon_a.py, ring_test.py, osc_probe.py) used J v ~ (f(w + h v) - f(w - h v)) / 2h with
+  h = 1e-3 x the weight norm. Against exact forward-mode products (`torch.func.jvp`), SOAP 24k, seed 3, one 32-pair batch
+  (`optimizer/fd_vs_exact_jvp.py`): the error is 0.04 % along a random direction but 67 % along the gradient and 20 % along the top
+  eigenvector; the top eigenvalue of (2/N) J^T J is 194.0 exact against 180.3, the next four 143 / 141 / 126 / 122 against
+  105 / 78 / 71 / 61. No single step works in fp32 (h_rel 1e-5 is accurate along the gradient and 2 % off along a random direction).
+  **Rule from now on: exact forward-mode J v for every curvature product.**
+- **Every stored representation of G tested fails, and the failure is cross-layer and collective.**
+  - Per-layer Kronecker factors: true top a 51.4 at mu = 0.01 x top (exact products; 25.5-26.7 with the central difference).
+  - Exact per-layer blocks (fork, central difference): one layer at or below 1.05; one Swin block's six matrices 2.05-3.95; all 25
+    layers 10.3-16.3. The top direction is spread evenly over the layers.
+  - Route B, the exact top-k directions of G plus the Kronecker rule for the rest (smoke size, k = 4, exact products): 32.3.
+  - Route C, the Kronecker rule corrected along its failing directions (smoke size, 10 of ~84 directions above 1): 25.2.
+- **Applying the inverse with the true operator works.** Route A, conjugate gradients on (G + mu) x = g with exact products (smoke
+  size, 15 iterations, mu = 0.01 x top): true top a 1.33 on another batch (ideal <= 1 on the batch the curvature came from; the
+  excess is curvature measured on one 32-sample batch and applied to another). CG reached a relative residual of 1e-1 in 7-9
+  iterations; the Kronecker preconditioner saved 1-2. The solved step's stage error was 0.024 at full length.
+- Status: one checkpoint (SOAP 24k, seed 3), smoke sizes for routes A-C; the full run (both mu, full Lanczos sizes, warm starts) was not
+  done (cost about 1-1.5 h of login GPU; decision 2026-10-18 not to spend it now).
+
+**What this says.** The per-mode rule cannot be implemented from a stored basis or factorisation of G, because the directions that
+break it are collective across layers and there are many of them (tens to hundreds above the threshold at these mu). What does
+implement it is the operator itself: products G v, which need no kernel and contain every coupling. So the question changes from
+"which basis represents G" to "how to apply a function of G, with a per-mode guarantee, using a few products per step".
+
+### 9.2 Proposed formulation: the step as a fixed polynomial in the true operator
+
+    Delta theta = - p(G) g ,      a(lambda) = lambda p(lambda) ,
+
+with p a fixed polynomial of degree k, evaluated with k products G v (exact J v) on the step's batch. Because p is fixed (not adapted
+to g, unlike CG), the step is linear in g and acts on **every** eigen-direction of the true G by the same scalar map, whatever the
+coupling: mode lambda gets a(lambda), exactly. No basis, no representation error. Design p so that
+
+1. 0 < a(lambda) <= 1 for every lambda in [0, Lambda] (no mode flips; Lambda an upper bound on the top eigenvalue);
+2. a(lambda) ~ c for lambda >= mu (the per-mode rule toward the smooth end);
+3. a(lambda) small and smooth below mu (the stage-error limit).
+
+This is the polynomial (Chebyshev-type) approximation of c / (lambda + mu) on [0, Lambda] under the constraint 0 < a <= 1, a
+classical design problem (polynomial preconditioning, Chebyshev semi-iteration).
+
+What it buys:
+- **The coupled top (open question 2) becomes one scalar.** The guarantee holds for the true operator as long as its top eigenvalue
+  stays below Lambda. Stability one step ahead needs Lambda >= lambda_max(G^+), i.e. an upper bound on the top eigenvalue after the step,
+  with a margin for the drift (section 3: at most (1 + epsilon)^2 at the top, plus the rotation term). The top eigenvalue can be tracked
+  by a few Lanczos or power steps that reuse the same products, carried from step to step.
+- **No per-mode state for the update.** The map a(lambda) is a function of G, so section 5's gap-free argument applies to the whole
+  update: nothing rotates inside clusters.
+- **The filter's prediction is known per mode as a function.** With the step -p(G) x_hat, the prediction x_hat^- = x_hat + G Delta theta
+  = (I - G p(G)) x_hat costs one product, and every mode's transition 1 - a(lambda) is known.
+
+What it costs and where it is limited:
+- **Resolution at the rough end.** A polynomial of degree k cannot follow 1 / lambda below about Lambda / k^2: below that a(lambda) ~
+  lambda p(0), one step size for all those modes (a global learning rate again, now below a resolution set by k). With Lambda ~ 200 and
+  mu = 0.01 x Lambda, holding a ~ c down to mu needs k of order 10; down to 0.001 x Lambda, of order 30.
+- **A preconditioner reduces k.** Apply the polynomial to P^1/2 G P^1/2 with P an approximate inverse (the per-layer Kronecker rule or
+  exact layer blocks): the guarantee still holds for the true operator, and k depends on the spread of the preconditioned spectrum, not
+  of G. The representations that failed as the step are candidates as preconditioners; how much they compress the spectrum is the
+  quantity to know (the route-A smoke suggests little for Kronecker: 1-2 CG iterations saved).
+- **k products per step**, each an exact forward-mode J v and a backward pass on the step's batch (roughly 2-3 training steps each).
+- **Curvature from one batch.** The guarantee is for the batch's G; on other data the top a was 1.33 for the exact solve. The margin
+  in Lambda has to cover the batch-to-batch spread of the top eigenvalue as well as the drift.
+
+### 9.3 Questions to think through before any run
+
+1. **Degree against the rough end.** Accept a global step below Lambda / k^2, or find a way to resolve the rough end cheaply (a
+   preconditioner that compresses the rough end specifically; a second, slower polynomial for the rough end; or carrying a partial
+   solve across steps).
+2. **Carrying across steps.** A fixed polynomial restarts each step. Can the solve be carried (warm start) without losing linearity,
+   e.g. a polynomial applied to the change of the filtered gradient, so that k per step can be small?
+3. **Lambda.** How to maintain an upper bound on the top eigenvalue with a guaranteed margin: drift per step (section 3), batch spread,
+   and the residual-curvature term of the Hessian (open question 8).
+4. **mu.** The stage-error limit as the polynomial's lower design point (section 4), per step.
+5. **Literature.** Chebyshev semi-iteration and polynomial preconditioning in optimization; Hessian-free optimization (Martens 2010)
+   with CG; K-FAC-preconditioned CG.
