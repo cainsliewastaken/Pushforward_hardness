@@ -13,8 +13,13 @@ kernel is logged (staleness) and the Kalman state is transported to the new mode
 Modes used: lam >= THMIN and residual <= 0.1 lam. INIT=stored starts the block from the stored Ritz vectors (basis_repro.py, 1,024
 pairs; a one-time shortcut), INIT=rand from a random block with NIT refreshes (the LLM-scale start).
   Step: Delta_top = - sum_k (C / lam_k) gamma_hat_k v_k ; per-mode step-aware Kalman filter: prediction gamma^- = (1 - C) gamma_hat,
-  innovation e = gamma - gamma^-, gamma_hat = gamma^- + K_k e, per-mode gain K_k <- clip(K_k exp(ETA_K <e_t e_t-1> / <e_t^2>), KMIN, 1)
-  on smoothed sums (0.9 / 0.1).
+  innovation e = gamma - gamma^-, gamma_hat = gamma^- + K_k e. Per-mode gain:
+    GAIN=noise (default, 19.5): K_k = 1 - R_k / S_k (the scalar Kalman gain P^- / (P^- + R)), R_k = the measurement-noise variance of
+      gamma_k from the two half batches, (gamma_k^(1) - gamma_k^(2))^2 / 4, S_k = the innovation variance, both smoothed (0.9 / 0.1);
+    GAIN=adapt (19.4, collapses): K_k <- clip(K_k exp(ETA_K <e_t e_t-1> / <e_t^2>), KMIN, 1);  KFIX > 0 holds K_k at KFIX.
+  SWEEP > 0 (default 100): streaming subspace iteration instead of refreshes: each step computes ceil(KB / SWEEP) columns of K_s U_next
+  on the step's probe graph; at the end of a sweep, Rayleigh-Ritz on the swept span (the modes used next, with their staleness = median
+  residual / lam) and one power step for the next span (KB products per sweep, spread over the steps, timed).
 BULK, fed g_b = g - P g (P = sum_k v_k v_k^T) and its step projected again, (I - P) step (two-sided, 17.10):
   muon: Nesterov momentum BETA on g_b, Newton-Schulz orthogonalisation of each tensor as a matrix (shape[0], -1) (a vector: g / |g|), no
     second moment, no division by a measured scale; per-tensor rate fixed at the start so that the update RMS equals SOAP's at the
@@ -25,9 +30,10 @@ BULK, fed g_b = g - P g (P = sum_k v_k v_k^T) and its step projected again, (I -
 USE_TOP=0 runs the bulk alone; the top is still built (untimed) for the held-out diagnostics unless DIAG=0. Validation on the bulkstep.py harness's 512 held-out pairs (same draw), wall time
 excluding validation and diagnostics (refreshes included); the top's realized response a_k = 1 - gamma_k(after) / gamma_k(before) every DIAGT seconds of training time,
 on the step's batch (includes the bulk's coupling through that batch's own curvature, zero on average) and on 128 fixed held-out pairs.
-  Diagnostics also log the top error energy on the held-out pairs, sum_k gamma_k^2 / (2 lam_k), and the share of top modes whose
+  Diagnostics also log the lag-1 correlation of consecutive changes of the held-out top coordinates (energy-weighted; for a mode with
+  step size a in the linear model it is -a / 2: 0 for a small step, -0.25 at a = 0.5, -1 for the period-2 bounce at a = 2), and the top error energy on the held-out pairs, sum_k gamma_k^2 / (2 lam_k), and the share of top modes whose
   held-out coordinate changes sign over the step: the comparison between arms for the goal (quiet large modes).
-  python topmuon.py  (env SEED, CK, BULK, STEPS, TMAX, C, THMIN, USE_TOP, NP, SK, KB, RT, INIT, NIT, BETA, RHO, SMAX, S0, ETA_K, KMIN, DIAGT, VAL_EVERY, OUT)"""
+  python topmuon.py  (env SEED, CK, BULK, STEPS, TMAX, C, THMIN, USE_TOP, GAIN, KFIX, SWEEP, NP, SK, KB, RT, INIT, NIT, BETA, RHO, SMAX, S0, ETA_K, KMIN, DIAGT, VAL_EVERY, OUT)"""
 import os, sys, math, json, time
 os.environ.setdefault('NCACHE', '2')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,7 +44,8 @@ K = RR.K; E = os.environ.get; DEV = K.DEV; log = K.log; net = K.net; params = K.
 CK = E('CK', 'soap:24000'); BULK = E('BULK', 'muon'); STEPS = int(E('STEPS', 100000)); TMAX = float(E('TMAX', 1100)); C = float(E('C', 0.5))
 THMIN = float(E('THMIN', 1.0)); USE_TOP = int(E('USE_TOP', 1)); NP = int(E('NP', 64)); SK = int(E('SK', 64)); RT = float(E('RT', 400)); INIT = E('INIT', 'stored'); NIT = int(E('NIT', 6))
 KBR = int(E('KB', 320)); BETA = float(E('BETA', 0.95)); RHO = float(E('RHO', 0.1)); SMAX = float(E('SMAX', 1.0)); ETA_K = float(E('ETA_K', 0.05))
-KMIN = float(E('KMIN', 0.02)); KFIX = float(E('KFIX', 0));   # KFIX > 0: per-mode gain held at KFIX (no adaptation; 1 = step on the raw top gradient) DIAGT = float(E('DIAGT', 15)); VAL_EVERY = int(E('VAL_EVERY', 50)); BS = int(E('BS', 128))
+KMIN = float(E('KMIN', 0.02)); KFIX = float(E('KFIX', 0)); GAIN = E('GAIN', 'noise'); SWEEP = int(E('SWEEP', 100))   # KFIX > 0: gain held at KFIX
+DIAGT = float(E('DIAGT', 15)); VAL_EVERY = int(E('VAL_EVERY', 50)); BS = int(E('BS', 128))
 BASIS = os.path.expandvars(E('BASIS', f'$SCRATCH/basis_repro/basis_s{K.SEED}_nc1024_A_grad.pt'))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/topmuon/{BULK}_top{USE_TOP}_s{K.SEED}.json'))
 torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False; torch.manual_seed(K.SEED)
@@ -112,15 +119,36 @@ class Top:
         Un = Q @ Y; res = (W2 @ Y - Un * ev).norm(dim=0); use = (ev >= THMIN) & (res <= 0.1 * ev.abs())
         if self.gh is not None and not first:                         # transport the Kalman state: V_new^T V_old = U_new^T K U_old / sqrt(lam lam')
             Tm = (Un[:, use].T @ W[:, self.use]) / torch.sqrt(ev[use][:, None] * self.lam[self.use][None, :])
-            self.gh = Tm @ self.gh; self.Kg = torch.ones(int(use.sum()), device=DEV); self.ac = torch.zeros_like(self.Kg); self.bc = torch.full_like(self.Kg, 1e-30); self.eprev = None
+            self.gh = Tm @ self.gh; self.reset_gain(int(use.sum()))
         self.U, self.lam, self.use = Un, ev, use; self.res = res; self.Uu = Un[:, use]; self.lu = ev[use]; self.nrm = torch.sqrt(NFULL * self.lu / 2)
-        self.secs.append(time.time() - t0)
+        self.Unext = torch.linalg.qr(W2 @ Y)[0]; self.Wn = torch.zeros_like(self.Unext); self.ptr = 0; self.ready = False   # next span: one power step
+        self.version = getattr(self, 'version', 0) + 1; self.secs.append(time.time() - t0)
+    def reset_gain(self, k):
+        self.Kg = torch.ones(k, device=DEV); self.ac = torch.zeros_like(self.Kg); self.bc = torch.full_like(self.Kg, 1e-30); self.eprev = None
+        self.Rn = torch.zeros_like(self.Kg); self.Sn = torch.zeros_like(self.Kg); self.nupd = 0
+    def stream(self, pr):                                             # streaming subspace iteration: a few columns of K U_next per step
+        c = math.ceil(self.Unext.shape[1] / SWEEP); j1 = min(self.ptr + c, self.Unext.shape[1])
+        for j in range(self.ptr, j1): self.Wn[:, j] = (2 / NFULL) * Av(pr.ATu(self.Unext[:, j]))
+        self.ptr = j1; self.ready = self.ptr >= self.Unext.shape[1]
+    def finalize(self):                                               # end of a sweep: Rayleigh-Ritz on the swept span, power step for the next
+        t0 = time.time(); H = self.Unext.T @ self.Wn; H = (H + H.T) / 2
+        ev, Y = torch.linalg.eigh(H.double()); ev, Y = ev.flip(0).float(), Y.flip(1).float()
+        Un = self.Unext @ Y; res = (self.Wn @ Y - Un * ev).norm(dim=0); use = (ev >= THMIN) & (res <= 0.1 * ev.abs())
+        self.stale.append(float((res[use] / ev[use]).median()) if use.any() else float('nan'))
+        if self.gh is not None:                                       # transport with K U_old ~ U_old Lam_old (exact Ritz pairs of the previous sweep)
+            Tm = (Un[:, use].T @ self.Uu) * torch.sqrt(self.lu[None, :] / ev[use][:, None]); self.gh = Tm @ self.gh; self.reset_gain(int(use.sum()))
+        self.U, self.lam, self.use = Un, ev, use; self.res = res; self.Uu = Un[:, use]; self.lu = ev[use]; self.nrm = torch.sqrt(NFULL * self.lu / 2)
+        self.Unext = torch.linalg.qr(self.Wn @ Y)[0]; self.Wn = torch.zeros_like(self.Unext); self.ptr = 0; self.ready = False
+        self.version += 1; self.secs.append(time.time() - t0)
     def coords(self, v): return (self.Uu.T @ Av(v)) / self.nrm         # v_k^T v
-    def filt(self, gam):
-        if self.gh is None:
-            self.gh = gam.clone(); self.Kg = torch.ones_like(gam); self.ac = torch.zeros_like(gam); self.bc = torch.full_like(gam, 1e-30); self.eprev = None; return
+    def filt(self, gam, g1=None, g2=None):
+        if self.gh is None: self.gh = gam.clone(); self.reset_gain(len(gam)); return
         pred = (1 - C) * self.gh; e = gam - pred
-        if self.eprev is not None:
+        if GAIN == 'noise':                                           # scalar Kalman: S = P^- + R, K = P^- / S = 1 - R / S, R from the two half batches
+            r_ = (g1 - g2) ** 2 / 4; w_ = 1.0 if self.nupd == 0 else 0.1
+            self.Rn = (1 - w_) * self.Rn + w_ * r_; self.Sn = (1 - w_) * self.Sn + w_ * e * e; self.nupd += 1
+            self.Kg = (1 - self.Rn / self.Sn.clamp_min(1e-30)).clamp(KMIN, 1.0)
+        elif self.eprev is not None:
             self.ac = 0.9 * self.ac + 0.1 * e * self.eprev; self.bc = 0.9 * self.bc + 0.1 * e * e
             self.Kg = (self.Kg * torch.exp(ETA_K * self.ac / self.bc)).clamp(KMIN, 1.0)
         if KFIX > 0: self.Kg = torch.full_like(self.Kg, KFIX)
@@ -150,7 +178,7 @@ def soap_step(gbf):                                                   # SOAP's u
         for q, q0 in zip(params, w0): q.copy_(q0)
     return d
 
-REC = dict(val=[], wall=[], loss=[], s=[], rho=[], ntop=[], gain=[], resp=[], arm=BULK, thmin=THMIN, init=INIT, np=NP, sk=SK, RT=RT, diagt=DIAGT, c=C)
+REC = dict(val=[], wall=[], loss=[], s=[], rho=[], ntop=[], gain=[], resp=[], lag=[], gain_mode=GAIN, kfix=KFIX, sweep=SWEEP, arm=BULK, thmin=THMIN, init=INIT, np=NP, sk=SK, RT=RT, diagt=DIAGT, c=C)
 X0, Y0 = draw(BS)
 if BULK == 'muon':                                                    # per-tensor rates: update RMS = SOAP's at the checkpoint (one SOAP step, undone)
     import copy; _st = copy.deepcopy(opt.state_dict()); d0 = unflat(soap_step(grad_of(X0, Y0)[0])); opt.load_state_dict(_st); del _st
@@ -159,15 +187,22 @@ if BULK == 'muon':                                                    # per-tens
 del S0
 log(f'== topmuon {BULK} {CK} seed {K.SEED}: top {"on" if TOP else "off"} (THMIN {THMIN:g}, C {C}, refresh every {RT:.0f}s of training), TMAX {TMAX:.0f}s, SMAX {SMAX}')
 tp = Top() if MEAS else None
-s_mul = float(E('S0', 1.0)); t_train = 0.0; next_ref = RT; next_dg = 0.0; REC['val'].append((0, 0.0, val_loss())); log(f'   step 0: val {REC["val"][-1][2]:.5e}')
+s_mul = float(E('S0', 1.0)); lagst = None; t_train = 0.0; next_ref = RT; next_dg = 0.0; REC['val'].append((0, 0.0, val_loss())); log(f'   step 0: val {REC["val"][-1][2]:.5e}')
 for t in range(STEPS):
-    if MEAS and t_train >= next_ref: next_ref += RT; _tr = time.time(); tp.refresh(); t_train += (time.time() - _tr) if TOP else 0.0   # timed only when the top is stepped
+    if TOP and SWEEP > 0 and tp.ready: tp.finalize()
+    if MEAS and t_train >= next_ref and not (TOP and SWEEP > 0): next_ref += RT; _tr = time.time(); tp.refresh(); t_train += (time.time() - _tr) if TOP else 0.0   # timed only when the top is stepped
     dg = MEAS and DIAGT > 0 and t_train >= next_dg
     if dg: next_dg += DIAGT
     if dg: gH0 = tp.coords(grad_of(XV[:128], YV[:128])[0])                # held-out response (not timed): before the step
-    t0 = time.time(); X, Y = draw(BS); gf, loss = grad_of(X, Y)
+    t0 = time.time(); X, Y = draw(BS)
+    if TOP and GAIN == 'noise':                                        # two half-batch gradients: the mean is the batch gradient, the difference measures R
+        g1_, l1_ = grad_of(X[:BS // 2], Y[:BS // 2]); g2_, l2_ = grad_of(X[BS // 2:], Y[BS // 2:]); gf = (g1_ + g2_) / 2; loss = (l1_ + l2_) / 2
+        c1_, c2_ = tp.coords(g1_), tp.coords(g2_); gam = (c1_ + c2_) / 2; tp.filt(gam, c1_, c2_); del g1_, g2_
+    else:
+        gf, loss = grad_of(X, Y)
+        if TOP: gam = tp.coords(gf); tp.filt(gam)
     if TOP:
-        gam = tp.coords(gf); tp.filt(gam); pr = Probe(); f0 = sk(pr.f.detach())
+        pr = Probe(); f0 = sk(pr.f.detach())
         zP = gam / tp.nrm; zT = -(C / tp.lu) * tp.gh / tp.nrm
         Pg = pr.ATu(tp.Uu @ zP); Dtop = pr.ATu(tp.Uu @ zT); gb = gf - Pg
     else: gb = gf
@@ -178,6 +213,7 @@ for t in range(STEPS):
     else: raw = soap_step(gb)
     if TOP:
         if BULK == 'soap': pr = Probe()                               # SOAP's step changed the weights in place (restored): rebuild the graph
+        if SWEEP > 0: tp.stream(pr)
         Araw = Av(raw); zB = (tp.Uu.T @ Araw) / tp.nrm / tp.nrm; Db = raw - pr.ATu(tp.Uu @ zB, keep=False); del pr
         jT = Av(Dtop); jB = Av(Db)                                    # A D_top, A D_b exactly (K_s u = lam u is only good to the residual)
     elif BULK == 'muon':                                              # the bulk alone: the same stage-error control (Muon is not stable without it)
@@ -205,6 +241,12 @@ for t in range(STEPS):
         eH = float((gH0 ** 2 / tp.lu).sum()) / 2                        # top error energy on held-out data, sum gamma^2 / (2 lam) (the top's share of the loss excess)
         REC['resp'].append((t, float(a_.median()), float((a_ > 1).float().mean()), float((a_ > 2).float().mean()),
                             float(aH.median()), float((aH > 1).float().mean()), float((aH > 2).float().mean()), eH, float((gH1 * gH0 < 0).float().mean())))
+    if lagst is not None:                                             # second step of a diagnostic: lag-1 of the held-out coordinate's changes
+        if lagst[2] == tp.version:
+            d1 = lagst[1] - lagst[0]; d2 = tp.coords(grad_of(XV[:128], YV[:128])[0]) - lagst[1]; lw = tp.lu
+            REC['lag'].append((t, float((d1 * d2 / lw).sum() / (d1 * d1 / lw).sum()), float((d1 * d2).sum() / (d1 * d1).sum())))
+        lagst = None
+    if dg: lagst = (gH0, gH1, tp.version)
     REC['loss'].append(loss); REC['wall'].append(t_train)
     if not math.isfinite(loss): log(f'   step {t}: loss not finite, stop'); break
     if (t + 1) % VAL_EVERY == 0 or t_train >= TMAX:
@@ -213,7 +255,8 @@ for t in range(STEPS):
         log(f'   step {t + 1}: val {REC["val"][-1][2]:.5e} train {np.mean(REC["loss"][-VAL_EVERY:]):.5e} | {t_train:.0f}s ({t_train / (t + 1):.2f} s/step) | s {s_mul:.3g}'
             + (f' rho {rho:.3f}' if REC['rho'] else '') + (f' top {REC["ntop"][-1]} gain median {REC["gain"][-1]:.3f}' if TOP else '')
             + (f' | top response a median / >1 / >2: same batch {rr[1]:.2f} / {rr[2]:.2f} / {rr[3]:.2f}, held out {rr[4]:.2f} / {rr[5]:.2f} / {rr[6]:.2f}; top energy held out {rr[7]:.3e}, sign flips {rr[8]:.2f}' if rr else '')
-            + (f' | refresh {len(tp.secs)} ({np.mean(tp.secs):.0f}s), staleness {tp.stale[-1]:.3f}' if TOP and tp.stale else ''))
+            + (f' | lag-1 of held-out changes (energy-weighted) median {np.median([x[1] for x in REC["lag"][-8:]]):+.2f}' if REC['lag'] else '')
+            + (f' | basis updates {len(tp.secs)}, staleness {tp.stale[-1]:.3f}' if TOP and tp.stale else ''))
     if t_train >= TMAX: break
 if MEAS: REC.update(refresh_secs=tp.secs, staleness=tp.stale)
 os.makedirs(os.path.dirname(OUT), exist_ok=True); json.dump(REC, open(OUT, 'w'), default=float); log(f'wrote {OUT}')

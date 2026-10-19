@@ -2217,3 +2217,18 @@ quarter of the run):
   a lead, not a result.
 - Muon alone kicks the top 2-5x more than SOAP (top energy 7.7-15e-4), as the smoke said: a flat bulk step needs the top removed.
 - Next (needs a run): the gain held at 1 (KFIX=1, the step on the raw top gradient) and refreshes every ~150 s; s3 and s4.
+
+### 19.5 Changes after 19.4 (2026-10-19; smoke passed)
+- **Per-mode gain from measured noise (GAIN=noise, default).** The scalar Kalman gain K_k = P^- / (P^- + R) = 1 - R_k / S_k, with R_k the
+  measurement-noise variance of the mode's coordinate from the two halves of the batch, (gamma^(1) - gamma^(2))^2 / 4, and S_k the
+  innovation variance (both smoothed). Kicks from the bulk raise S_k and so the gain; only batch noise lowers it. One extra JVP per step.
+  In the smoke the gain stays at 0.97-1.00: the measurement noise of the top coordinates is small against their innovations (consistent
+  with section 12), so a separate KFIX = 1 control is not needed.
+- **Streaming subspace iteration (SWEEP = 100 steps):** each step computes ceil(KB / SWEEP) columns of K_s U_next on the step's probe
+  graph; at the end of a sweep, Rayleigh-Ritz on the swept span gives the modes used next (staleness = median residual / lam of those),
+  and one power step gives the next span. KB products per sweep, spread over the steps: the LLM-scale form of the refresh.
+- **Bounce metric:** the lag-1 correlation of consecutive changes of the held-out top coordinates (fixed 128 held-out pairs, so batch
+  sampling does not enter), energy-weighted. In the linear model a mode with step size a gives -a / 2: ~0 for a small step, -0.25 at
+  a = 0.5, -1 for the period-2 bounce. In the smoke (23 modes, probe 8 pairs, THMIN 20) it reads -0.6 to -1.1: the bulk still kicks the
+  top into an a ~ 1-2 response. 19.3's sign-flip share is kept but is not a bounce measure.
+- Fix: the KFIX edit of 52dec4e swallowed the definitions of DIAGT, VAL_EVERY and BS into a comment (the script would not have run).
