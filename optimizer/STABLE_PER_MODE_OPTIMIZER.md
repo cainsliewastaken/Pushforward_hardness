@@ -1900,3 +1900,26 @@ on 32 pairs), S = P^1/2 (I - U U^T) G (I - U U^T) P^1/2 on 128 independent pairs
   bounded by the cross-front rotation rate rho = ||A_uf||. Oscillating steps (the edge-of-stability bounce) drive oscillating kernel
   changes and so rotation across the front; holding every true direction at a <= 1 removes that source. Measurable target: rho (or the
   leakage) per unit of loss decrease, polynomial-in-S step against SOAP.
+
+### 17.14 One step of the polynomial-in-S step, first results (2026-10-19; seed 3; seed 4, curvature 128 pairs and a mu sweep running)
+
+`polys_step.py` (1caae1e), SOAP 24k s3: exact top (236 modes, C 0.5) plus the bulk polynomial in S (SOAP's basis, 1 / d, S on 32 of the
+128 step pairs), loss on the step batch and on 256 held-out pairs, the step halved while the stage error > 0.1:
+
+| Arm | Step batch | Held-out | Stage error (scale) | Products |
+|---|---|---|---|---|
+| top only | -4.55 % | -4.15 % | 0.017 (1) | 0 |
+| top + bulk, d 8 | -9.56 % | **-6.58 %** | 0.033 (1) | 7 |
+| top + bulk, d 12 | -7.56 % | -4.67 % | 0.052 (0.5) | 11 |
+| top + bulk, d 16 | -5.36 % | -2.99 % | 0.064 (0.25) | 15 |
+| top + bulk, d 24 | -2.28 % | -1.06 % | 0.057 (0.0625) | 23 |
+
+- Degree 8 is best and higher degree is worse: the step grows (|step| ~2.5 against 0.005 for the top) and the stage error forces halving.
+- **The guarantee holds on the curvature batch but not on other data**: at d 16 the bulk step operator's top step size is 0.42 on B
+  (<= C = 0.5, as designed) and 11.6 on independent pairs. Directions weak on the 32-pair curvature batch get q(s) ~ 1 / mu.
+- Remedies being measured: curvature on 128 pairs (the whole step batch), and mu raised above the degree's resolution (a damping, which
+  rule 0 excludes; tried at the user's request).
+
+**Depth curve, first point** (`basis_compare.py FLOORTOP=1e-2`): the deflated K-FAC basis with d floored at 1 % of the top has only 3 +- 1
+step-operator eigenvalues above 1 (top 1.15), spread of the preconditioned gradient 29.6. The floor sets every coordinate with
+curvature below ~1.9 to one rate, so this is mostly a global rate in the bulk (sigma_r.py shows its roughness ratio equals plain G's).
