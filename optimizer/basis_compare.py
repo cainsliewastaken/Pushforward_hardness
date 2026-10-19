@@ -165,38 +165,39 @@ def stability(ev1, Q1, ev2, Q2):                                     # per side:
             band.append(float((O * (rel <= BAND)).sum(1).median()))
     return float(np.median(plain)), float(np.median(band))
 
-log(f'== basis_compare {CK} seed {K.SEED}: {U.shape[0]} exact top modes (theta {float(TH.min()):.3g} .. {float(TH.max()):.4g}); probes {NPR} x {NPB} pairs; '
-    f'G on {NC} pairs; SLQ {NV} x {MS}; d floor {FLOOR} x layer median')
-GMEAS = int(E('GMEAS', 1))
-def grad_full():
-    out = torch.zeros(n, device=DEV)
-    for c0 in range(0, len(XG), CS):
-        Xc, Yc = XG[c0:c0 + CS].to(DEV), YG[c0:c0 + CS].to(DEV); l = F.mse_loss(net(Xc), Yc) * (len(Xc) / len(XG))
-        g = torch.autograd.grad(l, params, allow_unused=True); out += flat([torch.zeros_like(q) if g_ is None else g_ for g_, q in zip(g, params)])
-    return out
-GRAD = grad_full() if GMEAS else None
-t00 = time.time(); P1 = probes(1); R = dict(ck=CK, seed=K.SEED, ntop=U.shape[0], rows=[])
-P2 = probes(2) if any(b != 'soap' for b in BASES) else None
-gen = torch.Generator(device=DEV); gen.manual_seed(55 + K.SEED)
-for b in BASES:
-    t0 = time.time(); Qd = build(b, *P1); nb = sum(1 for li in Qd[0] if Qd[0][li] is not None)
-    Op = lambda v: Phalf(Qd, Pj(Gv(Pj(Phalf(Qd, v)))))
-    cnt = {t: [] for t in THR}; tops = []
-    for i in range(NV):
-        thv, Sv = lanczos(Op, torch.randn(n, device=DEV, generator=gen)); w_ = Sv[0] ** 2; tops.append(float(thv[-1]))
-        for t in THR: cnt[t].append(n * float(w_[thv > t].sum()))
-    row = dict(basis=b, layers_in_basis=nb, layers=len(MODS), top=max(tops), counts={str(t): [float(np.mean(cnt[t])), float(np.std(cnt[t]) / math.sqrt(NV))] for t in THR})
-    if GMEAS:                                                        # where the step's own input sits in S: Lanczos from P^1/2 (I - U U^T) g
-        thg, Sg = lanczos(Op, Phalf(Qd, Pj(GRAD))); wg = Sg[0] ** 2; o_ = np.argsort(thg); cw = np.cumsum(wg[o_])
-        qv = {str(q): float(thg[o_][min(np.searchsorted(cw, q), len(cw) - 1)]) for q in (0.1, 0.25, 0.5, 0.75, 0.9)}
-        row['grad_measure'] = dict(theta=thg.tolist(), w=wg.tolist(), quantiles=qv, top=float(thg.max()))
-        log(f'      {b}: energy of the preconditioned deflated gradient by S value, quantiles 10/25/50/75/90 %: ' + ' / '.join(f'{qv[k]:.3g}' for k in qv) +
-            f'; top Ritz {thg.max():.4g}; spread top / 10 % quantile {thg.max() / max(qv["0.1"], 1e-30):.3g}')
-    if b != 'soap':
-        Qd2 = build(b, *P2); row['stab_plain'], row['stab_band'] = stability(Qd[2], Qd[0], Qd2[2], Qd2[0]); del Qd2
-    row['secs'] = time.time() - t0; R['rows'].append(row); json.dump(R, open(OUT, 'w'))
-    log(f'   {b:8s} ({nb} of {len(MODS)} layers in the basis): largest a/c {row["top"]:.4g}; eigenvalues above ' +
-        ', '.join(f'{t:g}: {row["counts"][str(t)][0]:.0f} +- {row["counts"][str(t)][1]:.0f}' for t in THR) +
-        (f'; basis stability across probe sets: best single-vector overlap {row["stab_plain"]:.3f}, within a {BAND:.0%} band {row["stab_band"]:.3f}' if 'stab_plain' in row else '') +
-        f'; {row["secs"]:.0f}s')
-log(f'wrote {OUT} ({time.time() - t00:.0f}s)')
+if __name__ == '__main__':
+    log(f'== basis_compare {CK} seed {K.SEED}: {U.shape[0]} exact top modes (theta {float(TH.min()):.3g} .. {float(TH.max()):.4g}); probes {NPR} x {NPB} pairs; '
+        f'G on {NC} pairs; SLQ {NV} x {MS}; d floor {FLOOR} x layer median')
+    GMEAS = int(E('GMEAS', 1))
+    def grad_full():
+        out = torch.zeros(n, device=DEV)
+        for c0 in range(0, len(XG), CS):
+            Xc, Yc = XG[c0:c0 + CS].to(DEV), YG[c0:c0 + CS].to(DEV); l = F.mse_loss(net(Xc), Yc) * (len(Xc) / len(XG))
+            g = torch.autograd.grad(l, params, allow_unused=True); out += flat([torch.zeros_like(q) if g_ is None else g_ for g_, q in zip(g, params)])
+        return out
+    GRAD = grad_full() if GMEAS else None
+    t00 = time.time(); P1 = probes(1); R = dict(ck=CK, seed=K.SEED, ntop=U.shape[0], rows=[])
+    P2 = probes(2) if any(b != 'soap' for b in BASES) else None
+    gen = torch.Generator(device=DEV); gen.manual_seed(55 + K.SEED)
+    for b in BASES:
+        t0 = time.time(); Qd = build(b, *P1); nb = sum(1 for li in Qd[0] if Qd[0][li] is not None)
+        Op = lambda v: Phalf(Qd, Pj(Gv(Pj(Phalf(Qd, v)))))
+        cnt = {t: [] for t in THR}; tops = []
+        for i in range(NV):
+            thv, Sv = lanczos(Op, torch.randn(n, device=DEV, generator=gen)); w_ = Sv[0] ** 2; tops.append(float(thv[-1]))
+            for t in THR: cnt[t].append(n * float(w_[thv > t].sum()))
+        row = dict(basis=b, layers_in_basis=nb, layers=len(MODS), top=max(tops), counts={str(t): [float(np.mean(cnt[t])), float(np.std(cnt[t]) / math.sqrt(NV))] for t in THR})
+        if GMEAS:                                                        # where the step's own input sits in S: Lanczos from P^1/2 (I - U U^T) g
+            thg, Sg = lanczos(Op, Phalf(Qd, Pj(GRAD))); wg = Sg[0] ** 2; o_ = np.argsort(thg); cw = np.cumsum(wg[o_])
+            qv = {str(q): float(thg[o_][min(np.searchsorted(cw, q), len(cw) - 1)]) for q in (0.1, 0.25, 0.5, 0.75, 0.9)}
+            row['grad_measure'] = dict(theta=thg.tolist(), w=wg.tolist(), quantiles=qv, top=float(thg.max()))
+            log(f'      {b}: energy of the preconditioned deflated gradient by S value, quantiles 10/25/50/75/90 %: ' + ' / '.join(f'{qv[k]:.3g}' for k in qv) +
+                f'; top Ritz {thg.max():.4g}; spread top / 10 % quantile {thg.max() / max(qv["0.1"], 1e-30):.3g}')
+        if b != 'soap':
+            Qd2 = build(b, *P2); row['stab_plain'], row['stab_band'] = stability(Qd[2], Qd[0], Qd2[2], Qd2[0]); del Qd2
+        row['secs'] = time.time() - t0; R['rows'].append(row); json.dump(R, open(OUT, 'w'))
+        log(f'   {b:8s} ({nb} of {len(MODS)} layers in the basis): largest a/c {row["top"]:.4g}; eigenvalues above ' +
+            ', '.join(f'{t:g}: {row["counts"][str(t)][0]:.0f} +- {row["counts"][str(t)][1]:.0f}' for t in THR) +
+            (f'; basis stability across probe sets: best single-vector overlap {row["stab_plain"]:.3f}, within a {BAND:.0%} band {row["stab_band"]:.3f}' if 'stab_plain' in row else '') +
+            f'; {row["secs"]:.0f}s')
+    log(f'wrote {OUT} ({time.time() - t00:.0f}s)')
