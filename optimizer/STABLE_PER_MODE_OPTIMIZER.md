@@ -2232,3 +2232,19 @@ quarter of the run):
   a = 0.5, -1 for the period-2 bounce. In the smoke (23 modes, probe 8 pairs, THMIN 20) it reads -0.6 to -1.1: the bulk still kicks the
   top into an a ~ 1-2 response. 19.3's sign-flip share is kept but is not a bounce measure.
 - Fix: the KFIX edit of 52dec4e swallowed the definitions of DIAGT, VAL_EVERY and BS into a comment (the script would not have run).
+
+### 19.6 Run 2: with the gain at ~1 the top step itself diverges (2026-10-19; job 60014149, code 75a12a9)
+All three arms that step the top reached NaN within 28-59 steps (top + Muon s3 / s4, top + SOAP s4); SOAP alone (s3) ran on.
+- **The divergence is in the top step, not the bulk.** Before each blow-up the stage error rises while the bulk multiplier s is halved to
+  1e-10, and the loss still grows ~10-100x per step: the top step is outside the stage-error control (only the bulk is halved).
+- **Mechanism:** with the noise-based gain at 0.98-1.00 the top step is -(C / lam_k) gamma_k v_k on the raw coordinate. A mode whose
+  curvature on the 32-pair sketched probe underestimates its curvature on the training data by more than 2 / C = 4 has a > 2 and grows
+  geometrically. The modes used reach down to lam ~ 1.3, where even 256 exact pairs only just resolve the basis (13.3). In 19.4 the
+  collapsed gain (0.02-0.2) throttled the top step, which is why that run did not diverge.
+- **Before the divergence the top is controlled as designed:** top + SOAP s4 at step 30 (36 s): validation 2.28e-3, top energy on
+  held-out data 1.3e-5 (SOAP alone: 2.4-3.7e-4), held-out lag-1 -0.06 (no bounce; SOAP alone -0.32 to -0.45, i.e. a ~ 0.6-0.9).
+- The same lesson as 17.17-17.19 and 19.1, now for the top: C / lam inverts a measured curvature, and a mode may only be inverted where
+  that measurement holds on other data. Fixes (not built): (1) admit a mode only if its curvature transfers (Rayleigh quotient on a
+  second probe set at each sweep, within a margin set by 2 / C); (2) per-mode step from the measured response: each mode's realized
+  a_k from consecutive coordinates (the innovation), its curvature estimate corrected toward lam_k a_k / C; (3) the top step inside the
+  stage-error control as a safeguard.
