@@ -69,7 +69,13 @@ conflicts with. Earlier sections are kept as the record of how the method was re
 - **Design under discussion (section 14).** Resolve the rough end as deep as is predictable and affordable: a smooth step-size function
   F_t(lambda) = min(c / lambda, delta / sigma_g(lambda)) (not hard bands; the clip rule itself is not a function of G), deflation of the
   stable top to move the resolution down, and refresh by measured staleness, with cost against cache accuracy as the deciding trade-off.
-- **Design proposal (section 15, derivations, nothing run).** The linear model's own Taylor radius makes rough-end progress per step
+- **Current target: the rough subspace (section 16).** As built it does not do what rule 0 asks. Ritz vectors are resolved
+  (res <= 0.1 theta) only down to theta ~ 0.1-1 (342 Lanczos steps, 256 pairs). Below that each Ritz vector is a lump spanning orders of
+  magnitude of eigenvalue, and a full step c / theta on a lump moves its small-eigenvalue content at a = c lambda / theta: hidden
+  damping. The box step's k = 20 basis lumps everything below theta ~ 0.2, and its delta never binds (doubled to 1.3e4 with no mode
+  clipped). Proposed fix: deflate the resolved vectors, then apply a smooth rule-0 polynomial on the deflated operator. Its top is
+  ~0.3-1 instead of ~290, so the same degree resolves ~300-1000x deeper (to be measured: 16.4).
+- **Design proposal (section 15, derivations, nothing run; lift part deferred).** The linear model's own Taylor radius makes rough-end progress per step
   ~ lambda / ||f''[u, u]|| (15.1), so removing mu is not enough. The method adds the second-order term as part of the step: lift directions
   (negative curvature of the residual-curvature term H_r outside the resolved range) stepped to their quartic minimum or the third-order
   radius, which create new resolved modes (the lift); a population basis maintained by a few products per step; the smooth rule-0
@@ -97,7 +103,7 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
   literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit. 13: EKF on the parameters; 13.1:
   diagonal preconditioners; 13.2: the mu sweep, one big step, caching (fork); 13.3 basis construction; 13.4 expanded step in
-  training. 14: rough-end design. 15: the method with lift directions.
+  training. 14: rough-end design. 15: the method with lift directions (deferred). 16: fixing the rough subspace (current target).
 
 ## History
 
@@ -1223,6 +1229,8 @@ The fork's `basis_repro.py` (built, smoke passed) measures the reproducibility o
 
 ## 15. A method that resolves the rough space (design proposal, 2026-10-18; derivations, nothing run)
 
+**Order (user, 2026-10-18): the rough subspace is fixed first (section 16); the lift directions (15.2, 15.3 c) wait until it works.**
+
 Builds on 14 (smooth step-size function, deflation, refresh by staleness) and adds what 14 did not have: the second-order term of the
 expansion as part of the step, not as its error. Rule 0 throughout: no damping parameter mu; every mode moves until it is cleared or
 reaches its Taylor radius.
@@ -1316,3 +1324,104 @@ design has to answer.
 
 1 and 2 need one stored checkpoint and no training (a nested product per Ritz vector; one Lanczos with Hessian-vector products): login
 GPU, minutes. To be proposed only after the design is agreed.
+
+## 16. Fixing the rough subspace (current target, 2026-10-18; analysis of existing data plus design; nothing run)
+
+### 16.1 How the rough subspace fails rule 0 (existing data)
+
+**Resolution against theta** (`$SCRATCH/cachestep/*.json`, `theta_all`, `res_all`; Lanczos with full reorthogonalisation on G of 256
+pairs, started from the gradient, SOAP 24k; residual = |beta_M s_Mj|, the Lanczos estimate of ||G y - theta y||):
+
+| theta | Ritz pairs, M 342 (s3 / s4) | median res / theta | share with res <= 0.1 theta | M 171 (s3): pairs, share |
+|---|---|---|---|---|
+| 1e-5 .. 1e-4 | 1 / 1 | 9 | 0 | 0, - |
+| 1e-4 .. 1e-3 | 2 / 2 | 3.9 | 0 | 1, 0 |
+| 1e-3 .. 1e-2 | 7 / 7 | 1.0 | 0 | 2, 0 |
+| 1e-2 .. 0.1 | 22 / 21 | 0.31-0.33 | 0 | 8, 0 |
+| 0.1 .. 1 | 73 / 74 | 0.09 | 0.53-0.55 | 25, 0 |
+| 1 .. 10 | 199 / 201 | ~0 | 1.00 | 97, 0.95 |
+| above 10 | 38 / 36 | 0 | 1.00 | 38, 1.00 |
+
+**What a large residual means (gap-free, exact).** For a unit Ritz vector y with weights w_i = (u_i . y)^2 on G's eigenvectors,
+theta = sum_i w_i lambda_i and ||G y - theta y||^2 = sum_i w_i (lambda_i - theta)^2. So y's spectral content has mean theta and standard
+deviation equal to its residual, and by Chebyshev's inequality its weight on eigenvalues below theta / 10 is at most
+1.23 (res / theta)^2. A full step c / theta along y moves its eigencomponent i at a_i = c lambda_i / theta. With res <= 0.1 theta, at most
+1.2 % of y's weight moves at less than a tenth of the intended rate. With res / theta ~ 1 the bound is empty: y is a lump spread over
+orders of magnitude, and **stepping a lump at c / theta is a hidden damping at mu ~ theta**, the spectral bias that rule 0 excludes,
+without any parameter called mu.
+
+- 342 steps on 256 pairs resolve Ritz pairs down to theta ~ 0.1-1. The ~10 Ritz values below 0.01, where ~80 % of the residual sits
+  (13.2), are lumps (res / theta 0.7-9). 171 steps resolve only theta >= 1.
+- **The box step's smoke** (`$SCRATCH/poly/box/smoke2.jsonl`, k = 20 Lanczos from g): Ritz values bottom out at 0.18-0.31. g lies in its
+  own Krylov space (rough remainder share 1e-13), so the whole rough end sits in a few lumps stepped at theta ~ 0.2. After step 1 no
+  mode is clipped (|c g_j / theta_j| < delta for all j, since theta >= 0.2 bounds the clear step), so delta has no effect on the step.
+  The stage error stays the same while delta doubles each trial (0.0512 -> 1.3e4 by step 6). The step is truncated Gauss-Newton on 20
+  Ritz modes with a floor at ~0.2.
+- **Individual rough modes cannot be resolved at any affordable size.** There are ~3M eigenvalues and most lie below 0.01. Lanczos
+  converges single pairs only where they are isolated at the extremes. This is why 14.1 replaced single vectors by smooth functions of G
+  toward the rough end. The basis has to stop where resolution stops, and the rough end has to be handled as a spectral function.
+
+### 16.2 The fix: deflate what is resolved, apply a smooth rule-0 function to the rest
+
+    Delta theta = - U diag(F_t(theta)) U^T g  -  q_D(G_D) (I - U U^T) g ,      G_D = (I - U U^T) G (I - U U^T) ,
+
+- **U: the resolved part only.** Ritz vectors with res <= tau theta (tau = 0.1: <= 1.2 % of each vector's weight under-stepped 10x).
+  At SOAP 24k that is everything above theta ~ 0.3, ~300 vectors (3.9 GB in fp32 at 3.26M parameters). Stepped per mode with the
+  rule-0 F_t of 14.1 (clear at c / theta, or the per-mode radius).
+- **Everything else: a nonnegative-residual polynomial on the deflated operator** (10.2's construction on [0, Lambda_D]). Its resolution
+  floor is ~4 Lambda_D / d^2, with Lambda_D the top of G_D, not of G. If Lambda_D ~ the largest unresolved theta (~0.3-1):
+
+  | degree d | floor now (Lambda ~ 290) | floor deflated (Lambda_D 0.5) |
+  |---|---|---|
+  | 20 | 2.9 | 5e-3 |
+  | 45 | 0.57 | 1e-3 |
+  | 140 | 0.06 | 1e-4 |
+
+  So at the current per-step cost (d ~ 20) the floor moves from 2.9 to ~5e-3. The rough end is resolved as a spectral function of G, which
+  is stable without gaps (14.1). It is not resolved as a set of vectors.
+- **Rule 0 inside the polynomial.** The target function is a_D(lambda) = lambda F_t(lambda) with F_t = min(c / lambda, delta(lambda) /
+  sigma_g(lambda)) (14.1). sigma_g(lambda) comes from the gradient's spectral measure in G_D, which the polynomial's own products give
+  (Lanczos quadrature from (I - U U^T) g). delta(lambda) is the per-mode radius (15.1: t_max = 2 rho s / kappa_u). Below the floor every
+  mode still moves at one rate. That floor is the depth limit of this method; what lies below it is for the lift (15.2).
+- **delta must bind or not exist.** It applies only where F_t is clipped. If no mode is clipped, delta is not adapted; this removes the
+  box step's runaway.
+- **Guard (one product per step).** If U is not exactly invariant, the two parts couple and a(lambda) in [0, 1] is not guaranteed.
+  Check: measured Delta^T G Delta against the predicted sum over both parts, plus 10.7's norm test. Reject and refresh U on failure.
+  This also catches a stale U.
+- **Where U comes from, and its cost.** One build (342 steps on 256 pairs: 303 s) is far too costly per step. 13.2 found the cached
+  Ritz values drift <= 2.4 % over 20 steps. Deflation needs U's angle to the true top subspace small enough that the leaked top
+  curvature eps^2 x 194 stays below Lambda_D (eps <= ~0.05). That angle drift is not measured. Maintenance by a few products per step
+  on each step's batch (15.3 b) is the cost-side option; it also averages the basis over batches (14.2).
+
+### 16.3 What this does not fix
+
+The residual energy below the deflated floor: 57-70 % lies below ~2e-3 (13.1). A floor of 5e-3 at d = 20 reaches only part of it,
+1e-4 at d = 140 more. How the energy is distributed between 1e-4 and 2e-3 is not resolved by 13.1's 80 Lanczos steps (R1 below measures
+it in the deflated operator, where it is resolvable).
+
+### 16.4 Measurements proposed (no training; checkpoint SOAP 24k, seeds 3 and 4; exact products)
+
+All three reuse the bases being built by `basis_repro.py` (job 59979273, saved as `$SCRATCH/basis_repro/*.pt`: Ritz vectors, theta,
+residuals for 1,024-pair sets A and B). No new basis has to be built.
+
+- **R1. The deflated spectrum (decides 16.2).** U = A's vectors with res <= 0.1 theta. On independent data (set B, and three 32-pair
+  step-size batches):
+  - Lambda_D = top of G_D (30 Lanczos steps from random starts);
+  - the residual's and the gradient's spectral measures in G_D (Lanczos from (I - U U^T) r and (I - U U^T) g, 80 steps), i.e. how much
+    energy lies above 1e-2 / 1e-3 / 1e-4 and sigma_g(lambda) for F_t;
+  - the leakage: the top of G_D against the largest unresolved theta (if Lambda_D >> 1, U does not deflate on other data).
+  ~200 products per case on 32 pairs.
+- **R2. One deflated step against the 13.2 big step.** The 16.2 step at d = 20 and d = 45 (the rough part scaled to rho = 0.1, rule 0
+  with a single delta for now) on a 32-pair batch. Measured:
+  - own-batch and held-out (256 pairs) loss change, against the big step's -12.1 % held out for 361 products;
+  - stage error;
+  - the guard's predicted-vs-measured Delta^T G Delta;
+  - which lambda range carries the step's parameter norm, i.e. where delta binds.
+- **R3. kappa_u against lambda.** On ~48 resolved vectors log-spaced in theta, plus 8 random directions as the deep-rough proxy:
+  - s = ||J u||, kappa_u = ||f''[u, u]|| (nested jvp);
+  - the measured single-direction radius from rho(t) on a log grid of t (8 forwards each) and the quadratic model's remainder on the
+    same grid.
+  This gives delta(lambda) for F_t and checks 15.1.
+
+Cost estimate: R1 ~4 x 200 products, R2 ~150, R3 ~56 x 12 passes per seed, i.e. ~10-15 min of one A100 for both seeds. Proposed on the login
+GPU after basis_repro has saved the bases, or on the fork's allocation if it is still held. Permission to be asked per run.
