@@ -1877,3 +1877,26 @@ on 32 pairs), S = P^1/2 (I - U U^T) G (I - U U^T) P^1/2 on 128 independent pairs
   scale in SOAP's basis compresses the step-relevant spectrum ~3,000x; the exact polynomial then removes the coupling the basis gets
   wrong. Caveats: one seed and checkpoint; the bottom 10 % of the energy is lumped by 60 Lanczos steps; this is the gradient's measure,
   not the residual's (13.1's out-of-range part is not touched by any step in G's range).
+
+### 17.13 The polynomial-in-S step in the theory's terms (derivation, 2026-10-19)
+
+- **What it acts on.** The step -T q(S) T (I - U U^T) g has, in output space, the kernel K_P = J T q(S) T J^T: a function of the
+  preconditioned kernel (THEORY Thm 17(i): any per-coordinate metric P is a choice of K_P; S = T G~ T has K_P's nonzero spectrum).
+  There is no explicit bulk basis: each eigen-direction of K_P (deflated) gets the rate a(s) = C s q(s). The "bulk modes" are K_P's
+  eigen-directions, used implicitly; as a function of K_P the step is stable without gaps (section 5, 14.1) even where single vectors
+  are not.
+- **What the degree has to resolve: the roughness ratio.** The rough part of the error (the Krylov functional of Part I: the slow part
+  of the current error under the current kernel) loses energy at a rate bounded by sigma_R^2 = the top of the kernel on it (Thm 1 / Cor 1).
+  Under the step's kernel K_P with the polynomial, that part moves at the full rate C iff sigma_R(K_P)^2 >= 4 Lambda / d^2, i.e.
+      d >= 2 sqrt( Lambda(K_P) / sigma_R(K_P)^2 ) .
+  So **the design objective for the basis and the per-coordinate scale is the ratio Lambda / sigma_R^2 of the preconditioned kernel**:
+  the smaller, the cheaper rule 0 is for the rough part. 17.12's spread (top / 10 % energy quantile of the preconditioned gradient,
+  33 for SOAP's basis) is an empirical proxy; with it, d ~ 12. Measuring sigma_R(K_P) directly (the Rayleigh quotient of K_P on the
+  slow part of the residual) is the theory's version of the same number.
+- **What no step in K_P's range reaches.** The held rough error outside J's range (13.1: 57-70 % below 1e-5 x the top) is untouched by
+  any P (same range). Only the kernel's growth reaches it; Thm 52 says lifts along the current residual never slow it, to all orders
+  (section 16, deferred).
+- **Why stabilising matters, in the theory.** Thm 48: the only coupling between the fit and unfit parts of the error is the leakage L,
+  bounded by the cross-front rotation rate rho = ||A_uf||. Oscillating steps (the edge-of-stability bounce) drive oscillating kernel
+  changes and so rotation across the front; holding every true direction at a <= 1 removes that source. Measurable target: rho (or the
+  leakage) per unit of loss decrease, polynomial-in-S step against SOAP.
