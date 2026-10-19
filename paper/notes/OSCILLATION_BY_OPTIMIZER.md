@@ -57,17 +57,24 @@ same to three decimals.
   cos(2 pi / period), is 160 steps or longer at these a and b (no ringing at all in the lowest SOAP decile); the autocorrelation is flat from lag 20 to lag 400 in every run. The
   short-period pattern is nearly the same across a factor of 50-100 in a and across the per-mode gains, so it does not come from the
   mode's own curvature or gain.
-- **Consistent with the top directions' oscillation leaking into every mode** (F7, F10 of the facts note): the period the momentum
-  formula gives at the top stiffness is ~2.3 steps for SOAP (a ~ 190, b 0.98), ~3.1 for per-tensor Kalman (a ~ 580, b 0.995) and ~4.3
-  for per-mode Kalman (a ~ 354 from a 40-step Lanczos smoke at this checkpoint, b 0.995; not a converged value). The measured shapes
-  are short-period in all three and longest for per-mode Kalman. The leak itself is shown by correlation (F7), not by an intervention.
+- **Possibly the top directions' ringing, leaked into every mode** (F7, F10, F14 of the facts note). At these checkpoints the top a
+  of the full operator (Lanczos, converged; facts note F14) is 164-192 for SOAP, 483-509 for per-tensor Kalman and 309-359 for per-mode
+  Kalman: all **below** the linear momentum edge (198 at b 0.98; 798 at b 0.995), so the top directions are stable and underdamped,
+  with predicted periods 2.2-2.8, 3.4-3.5 and 4.3-4.7 steps. The measured per-mode shapes are short-period in all three and longest for
+  per-mode Kalman, the same order; the lag signs do not match a single damped cosine at those periods (for per-mode Kalman a 4.3-step
+  cosine gives lags 1-5 signs +, -, -, +, + against the measured -, -, +, +, -). A per-mode autocorrelation mixes many directions, so
+  this is not a test of the top directions; the test is the autocorrelation of the gradient projected on the top eigenvectors. The leak
+  itself is shown by correlation (F7), not by an intervention. (Earlier values here, a ~ 190 / ~ 580 / ~ 354 and periods 2.3 / 3.1 /
+  4.3, were unconverged or unsourced.)
 - **The per-mode gains do not remove it.** Per-mode Kalman oscillates more than per-tensor Kalman at lag 1 in every decile
   (-0.18 to -0.23 against -0.05 to +0.01), with lag 2 about equal or stronger.
 - **Disagreement with F12 (reported as found).** F12 gives per-tensor Kalman a lag-1 of -0.16 (lowest a) to -0.28 (highest a), from
   the same checkpoints and the same statistic. Here, inside the harness, lag 1 is -0.05 to +0.01 while lag 2 is -0.22 to -0.44. SOAP
   differs less (F12 -0.10 to -0.07, here -0.07 to -0.02). The two measurements differ in two ways: F12's script rebuilds SOAP with each
   tensor's gain frozen at its checkpoint value, and draws batches from its own 16-chunk cache; the harness runs the real optimizer
-  (gains adapting) on the run's own data stream. Which difference causes it is not established.
+  (gains adapting) on the run's own data stream, and with TF32 matmuls (ring_test.py: fp32). The data differ in kind: ring_test.py
+  draws from one fixed 16-chunk cache for the whole run, the harness from a buffer that replaces a chunk every 8 steps (facts note
+  F14). Which difference causes it is not established.
 
 ## Limits
 
@@ -76,8 +83,9 @@ same to three decimals.
 - Block 1 only (six matrices, 786k of 3.16M modes); one 950-step window at step 24,000; two seeds.
 - SOAP's basis fixed at the start: single basis vectors rotate within 10 steps (F8), so a "mode" here is a fixed direction, not a
   tracked eigenvector; the same holds for all three optimizers, so the comparison is like for like.
-- The cause of the oscillation (edge of stability of the top directions, leaked) is supported by F7 and F10 but has not been tested by
-  intervention; see the facts note's open items.
+- The cause of the oscillation is not established. These arms are below their momentum edge (F14), so "edge of stability" is not
+  the description for them; underdamped ringing of the top directions, leaked by correlation (F7, F10), is the candidate, untested by
+  intervention. Without momentum, past the edge, the flip is shown by intervention (F13). See the facts note's open items.
 
 ## Sources
 
