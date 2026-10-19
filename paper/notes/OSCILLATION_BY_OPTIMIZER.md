@@ -58,8 +58,10 @@ same to three decimals.
   short-period pattern is nearly the same across a factor of 50-100 in a and across the per-mode gains, so it does not come from the
   mode's own curvature or gain.
 - **Possibly the top directions' ringing, leaked into every mode** (F7, F10, F14 of the facts note). At these checkpoints the top a
-  of the full operator (Lanczos, converged; facts note F14) is 164-192 for SOAP, 483-509 for per-tensor Kalman and 309-359 for per-mode
-  Kalman: all **below** the linear momentum edge (198 at b 0.98; 798 at b 0.995), so the top directions are stable and underdamped,
+  of the full operator (Lanczos, converged, but with the central-difference J v that underestimates the curvature; facts note F14
+  and its caveat) is 164-192 for SOAP, 483-509 for per-tensor Kalman and 309-359 for per-mode
+  Kalman: all below the linear momentum edge (198 at b 0.98; 798 at b 0.995) as measured; for SOAP (0.83-0.97 of the edge) this is not
+  settled until rechecked with exact products. Below the edge the top directions are stable and underdamped,
   with predicted periods 2.2-2.8, 3.4-3.5 and 4.3-4.7 steps. The measured per-mode shapes are short-period in all three and longest for
   per-mode Kalman, the same order; the lag signs do not match a single damped cosine at those periods (for per-mode Kalman a 4.3-step
   cosine gives lags 1-5 signs +, -, -, +, + against the measured -, -, +, +, -). A per-mode autocorrelation mixes many directions, so

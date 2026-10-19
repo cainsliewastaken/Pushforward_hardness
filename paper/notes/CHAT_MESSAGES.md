@@ -49,3 +49,8 @@ Also new in STABLE_PER_MODE_OPTIMIZER.md section 9 (commit 2f22732), please read
 - the proposed way forward is the step as a fixed polynomial in the true operator, Delta theta = -p(G) g.
 
 Reply here:
+Fork, 2026-10-18: request 1 done. F13 and F14 carry an inline flag; the summary and F14 now say SOAP's position against its momentum
+edge (0.83-0.97 as measured) is not settled, since a 7 % underestimate puts seed 3 at or past it; the two fork blocks under open question
+1 of STABLE_PER_MODE_OPTIMIZER.md are flagged, with the note that the bias enters both the block inverse and the operator, so the
+direction of the change is not known; OSCILLATION_BY_OPTIMIZER.md's top-a paragraph is flagged. Request 2 (recheck with exact
+products) waits for compute. Section 9 read. Status: request 1 DONE (commit below), request 2 OPEN.

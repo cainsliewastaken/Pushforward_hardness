@@ -16,9 +16,9 @@ products that step underestimates the curvature (SOAP 24k s3: top eigenvalue 180
 - A **short-period oscillation** (negative correlation at lag 2) is present in SOAP with momentum, in SOAP **without** momentum, and
   in the Kalman run; in the Kalman 12k window it carries most of the fluctuation energy (F11, model-dependent). Its origin is **not
   established**. It is not independent batch noise (which has no lag structure; propagated batch noise is not tested). **Where each
-  arm sits (F14):** the full operator's top a at the 24k checkpoints is 164-192 for SOAP (0.83-0.97 of its momentum edge 198 at
-  b1 0.98), 483-509 for per-tensor Kalman and 309-359 for per-mode Kalman (0.60-0.64 and 0.39-0.45 of the edge 798 at b = 0.995). So the
-  momentum arms are **below** their linear edge of stability, where the top directions are underdamped (complex roots, predicted period
+  arm sits (F14, central-difference products, underestimates):** the full operator's top a at the 24k checkpoints is 164-192 for SOAP (0.83-0.97 of its momentum edge 198 at
+  b1 0.98), 483-509 for per-tensor Kalman and 309-359 for per-mode Kalman (0.60-0.64 and 0.39-0.45 of the edge 798 at b = 0.995). So, as measured, the
+  momentum arms are below their linear edge of stability (not settled for SOAP, F14), where the top directions are underdamped (complex roots, predicted period
   2.2-2.8, 3.4-3.5 and 4.3-4.7 steps); only the b1 = 0 arm at the training lr (top a 164-192 against 2) is past its edge. **Without
   momentum (F13):** with the top a held below 2 there is no oscillation (|autocorrelation| <= 0.038 at every lag, decile and window);
   held near 3, every mode of the block flips sign each step (lag 1 -0.52 to -0.71). The lr differs ~190x between those arms, so lr is not
@@ -170,7 +170,9 @@ from 32 output probes) (`$SCRATCH/kx_tests/ring_test.py`, `$SCRATCH/swin_ring/ri
   predicted periods (lowest deciles) cannot be tested in 950 steps.
 - The 12k (F10) and 24k figures use different averages (energy deciles vs a-deciles, uniform vs energy-weighted) and are not compared.
 
-**F13. Without momentum, below and above the edge of stability.** SOAP step-24,000 checkpoint, seed 3, b1 0, b2 0.95, 1,000 steps,
+**F13. Without momentum, below and above the edge of stability.** [central-difference J v; to be rechecked with exact products, see the caveat at the top] The targets 0.5/1/1.5/3 were held on an underestimated
+top a, so the true top a of each arm was higher by an unmeasured amount (the top eigenvalue of (2/N) J^T J is 7 % low and its next
+four 27-50 % low at this checkpoint, CHAT_MESSAGES.md); the arms' ordering is not affected. SOAP step-24,000 checkpoint, seed 3, b1 0, b2 0.95, 1,000 steps,
 batch 128, clipping 1.0. The top a (top eigenvalue of lr (2/N) J P J^T, P = SOAP's preconditioner frozen at the time of measurement,
 30 Lanczos steps on a fixed 32-sample probe batch) is measured every 20 steps and the lr is rescaled each time (factor clamped to
 [0.5, 2]) to hold it at a target of 0.5, 1.0, 1.5 or 3.0. Per mode: the autocorrelation of block 1's gradient in SOAP's basis fixed at the
@@ -203,7 +205,9 @@ differs from the training harness).
   oscillation is the period-2 flip; far past it it is not. This run does not say what sets the period far past the threshold.
 - One seed, one run per arm.
 
-**F14. Where each optimizer's top directions sit (reconciliation of the "top a" numbers).** Step-24,000 checkpoints, seeds 3 / 4, nothing
+**F14. Where each optimizer's top directions sit (reconciliation of the "top a" numbers).** [central-difference J v; to be rechecked with exact products, see the caveat at the top] **The statement
+"the momentum arms are below their edge" is not settled for SOAP:** at 0.83-0.97 of its edge, an underestimate of 7 % or more puts
+seed 3 at or past it. The Kalman arms (0.39-0.64) stay below unless the underestimate exceeds ~55 %. Step-24,000 checkpoints, seeds 3 / 4, nothing
 trained: top eigenvalue of lr (2/N) J P J^T, P = SOAP's preconditioner in the checkpoint state, 32-sample probe batch, Lanczos
 (`$SCRATCH/kx_tests/recon_a.py`, `recon_a_s{3,4}.json`). Lanczos 30 and 60 steps agree to 6 digits; the eps damping of F7
 (1e-3 x median sqrt v) changes it by < 0.1 %.
@@ -216,7 +220,7 @@ trained: top eigenvalue of lr (2/N) J P J^T, P = SOAP's preconditioner in the ch
 
 - These replace the unsourced values in earlier text ("a ~ 190", "~ 580", "~ 354 from a 40-step smoke"). F7's 49-68 is a block-1
   restriction, not the step's top a. Probe-batch spread: 182 (F13) against 192 (here) for SOAP seed 3.
-- **The momentum arms are below their linear edge of stability**, SOAP closest (0.83-0.97). In the linear model their top directions
+- **As measured, the momentum arms are below their linear edge of stability**, SOAP closest (0.83-0.97; not settled, see above). In the linear model their top directions
   are stable and underdamped: they ring with the periods in the table and decay by sqrt(b) per step (0.990 for SOAP, 0.9975 for b =
   0.995). For per-tensor Kalman the edge is not one number: the tensors' b range from 0.78 to 0.995. Per-mode Kalman's own per-mode
   gains (b 0.984-0.995, OSCILLATION_BY_OPTIMIZER.md) are not in this calculation.
