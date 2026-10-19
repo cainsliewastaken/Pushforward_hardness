@@ -43,6 +43,11 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   (not shown in measured progress). The real risk is laziness: fitting the current kernel so efficiently that the residual driving the
   lift is removed (open question 9).
 - **Cost.** 23 products per step, 3.2 s per step on an A100, about 0.14 s per product (~1 SOAP step each).
+- **Next direction (section 13, derivation, untested).** A Kalman filter on the parameters (EKF): the step is the polynomial step on
+  the preconditioned operator P^1/2 G P^1/2 with the damping set by measured uncertainty, and P (diagonal in fixed parameter
+  coordinates) updated by the Kalman covariance recursion. Per mode a = lambda_P / (lambda_P + mu_R) in [0, 1); in steady state the rate
+  goes from lambda to ~ sqrt(lambda) toward the rough end. The current polynomial step is the isotropic special case (P = p I), and its
+  spectral-bias floor is that isotropy.
 - **Map.** Sections 0-8: the per-mode design with a stored basis (record; partly superseded). 9: representation fails, exact products.
   10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
   literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit.
@@ -900,3 +905,75 @@ remains is deterministic: the dynamics of the step and of the kernel.
 - The stall of the polynomial step (10.8) has to be explained by the step rule or by the kernel: the damping mu freezing the rough end,
   or a slower lift (section 11).
 - No further arm should be justified by noise reduction without a measurement that noise matters for it.
+
+## 13. A Kalman filter on the parameters: uncertainty-weighted steps that zero the error (2026-10-18; derivation, not yet tested)
+
+**Why this was not the first choice (record).** The filter of section 6 was designed as a filter on the gradient, to average batch noise.
+When batch noise turned out not to limit progress (section 12), the filter was dropped. That framing was too narrow. The uncertainty that
+matters is in what each step assumes about each mode: the curvature lambda_k and the residual along it, which are least reliable toward
+the rough end (tiny eigenvalues, directions partly specific to the 32-sample curvature batch). The polynomial step treats every lambda
+as exact and then damps everything below a hand-set mu. That damping is what brought spectral bias back (10.8: ~90 % of the residual
+sits below lambda ~ 0.01, 30-300x below mu). The earlier per-tensor Kalman runs were a filter on the gradient with a random-walk
+prediction, i.e. EMA momentum with an adaptive gain (section 6). The filter below is a different object: a Kalman filter on the
+parameters (extended Kalman filter, EKF).
+
+**The update.** State theta with covariance P; the batch outputs are an observation y = f(theta) + v, cov v = sigma^2 I. One Kalman
+correction per batch:
+
+    Delta theta = - P J^T (J P J^T + sigma^2 I)^-1 r = - P^1/2 (G_P + mu_R I)^-1 P^1/2 g ,   G_P = P^1/2 G P^1/2 ,   mu_R = 2 sigma^2 / N
+
+(push-through identity, with G = (2/N) J^T J, g = (2/N) J^T r). **This is the polynomial step of section 10 with c = 1, applied to the
+preconditioned operator G_P, with the damping mu set by the observation uncertainty instead of by hand.** All of 10.1-10.4 carries over:
+exact products, the nonnegative-residual polynomial, the stage-error check, the Lambda bound (now on G_P).
+
+**Per mode** (eigen-directions of G_P, eigenvalue lambda_P): a = lambda_P / (lambda_P + mu_R), always in [0, 1): no flip, no ringing.
+- well measured (lambda_P >> mu_R): a -> 1, the step zeros the residual along the mode;
+- uncertain (lambda_P << mu_R): the step shrinks in proportion to the uncertainty.
+
+**The covariance carries what the data has and has not measured.**
+
+    P+ = P - P J^T (J P J^T + sigma^2 I)^-1 J P + Q
+
+Per mode (scalar model, observation coefficient h with h^2 ~ lambda): p+ = p mu_R / (lambda p + mu_R) + q. Directions the data keeps
+measuring (the smooth end) shrink their p; directions it barely sees (the rough end) keep a large p, so their effective damping
+mu_R / p stays small and they are reached.
+
+**Steady state: the rate goes from lambda to sqrt(lambda).** For the scalar model the steady-state Riccati solution gives a per-mode
+rate a* = h^2 P- / (h^2 P- + R). With rho = h^2 q / R small, a* ~ sqrt(rho), i.e. **a* ~ sqrt(lambda q / R) toward the rough end, and
+a* -> 1 toward the smooth end.** Gradient descent fits mode lambda at a rate ~ lambda (spectral bias); the steady-state filter fits it at
+~ sqrt(lambda), with constants set by q and R, not tuned. A spread of 1e5 becomes an effective spread of ~ 300. To be checked:
+the scalar model's h, q and R against the real ones.
+
+**What sets R and Q (not tuned).**
+- **R, the measurement uncertainty.** Treating the 65,536 outputs per sample as independent observations overstates the information
+  (they are a spatially correlated field), which would make mu_R tiny and the step an exact Newton step on the batch, the
+  batch-overfitting of exact Gauss-Newton (section 11). The relevant uncertainty is how much a different batch would say otherwise. Per
+  mode in parameter space that is the batch-to-batch variance of the gradient coordinate, measured in 10.7b: var_k ~ kappa lambda_k / B
+  (slope 0.90-0.92, kappa ~ 6e-6 at the median for SOAP 24k). With R_k ~ kappa lambda_k / B the per-mode damping becomes
+  mu_k = kappa / (B p_k): uniform in lambda, so all the anisotropy comes from p_k. (Batch size enters through the damping, not through
+  noise injection; this is consistent with section 12, where mu was fixed.)
+- **Q, the drift.** How much the parameters' meaning changes per step: the kernel's change over a step, measured by the stage error and
+  by the second-order term (the fork's stage_curv.py: predicted to 1-2 %). Q is to be derived from that, not tuned.
+
+**Structure of P (the cost question).** The full P is 3M x 3M. Options:
+- **diagonal in the fixed parameter coordinates.** No basis to rotate (the coordinates do not move), cheap. The steady-state diagonal
+  approximately gives P ~ diag(G)^-1/2, which is Adam's 1/sqrt(v) when the noise is proportional to G (10.7b). So Adam is a crude steady-state
+  diagonal EKF without the solve: the literature says the same (Aitchison 2020: Bayesian filtering unifies adaptive and non-adaptive
+  methods; Ollivier 2018: online natural gradient is an EKF). Here the solve with exact products is kept, so cross-layer coupling is
+  handled exactly and only the uncertainty is approximated.
+- **per-layer Kronecker.** Closer to the true covariance, but its factor eigenbases rotate: it brings back a moving stored basis, which
+  the method left for that reason. Not first.
+- **low rank plus diagonal.** Possible later.
+
+**Relation to the current method.** With isotropic P = p I the update is the polynomial step with mu = mu_R / p: one damping for all
+modes. So the polynomial step of 10.8 is an isotropic EKF, and its spectral-bias floor is the isotropy. The fix is the anisotropy of P.
+
+**First check (no training).** On the stored SOAP 24k checkpoint, with exact products: build diag(G) by random-sign probes in the
+fixed coordinates; for P = I, P = diag(G)^-1/2 and P = diag(G)^-1, compute the spectrum of G_P (Lanczos) and the residual's spectral
+measure in the matching output-space kernel K_P = (2/N) J P J^T (Lanczos started from the residual: where the residual's energy sits). Report
+Lambda_P, the share of the residual's energy below mu = 0.01 Lambda_P and below 0.001 Lambda_P, and the degree d ~ 2 sqrt(Lambda_P / mu)
+needed. It decides whether a diagonal P in fixed coordinates pulls the rough residual into reach. About 5 minutes on a login GPU.
+
+Open: the scalar model's h, q, R against measurements; whether mu_R from kappa / (B p) and the steady-state P ~ diag(G)^-1/2 agree; the
+transient before steady state (initial P); Q from the measured kernel drift; the diagonal P's covariance update (decoupled EKF) in
+fixed coordinates.
