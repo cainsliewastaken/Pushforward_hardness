@@ -2167,3 +2167,24 @@ curvature is used only where it is measurable, the top.
 - The first stage-error version estimated A D_top from K_s U = U Lambda, wrong by up to the 10 % residual: rho stayed at 0.1-0.2 and
   the bulk multiplier collapsed to 2e-7. Fixed with exact JVPs.
 - Cost: 1.3 s per step at 32 probe pairs against SOAP's 0.145 s; a refresh of a 269-block 153 s.
+
+### 17.22 Why "SOAP minus the top" blows up on seed 4 (diagnosis, 2026-10-19; login GPU, per-step logs)
+
+`hybrid_top.py` (deflate 1: SOAP's own step, state and settings, fed the top-deflated gradient; 238 stored top vectors, theta >= 1,
+fixed from step 24,000, stepped exactly at a = 0.5). Seed 4 reproduces: validation 2.72e-3 at step 24,300, 9e24 at 24,400.
+
+- **Onset ~24,300, in the top, not in SOAP's bulk:** the gradient norm rises from its median 0.058 to ~1.0 within ten steps with 97 %
+  of it on the top vectors; SOAP's bulk step stays at norm ~0.45 with no outlier tensor.
+- **The top modes oscillate from the start:** the ten largest-curvature top modes flip sign on 76-79 % of steps (all 238: median 57 %;
+  random 50 %).
+- **Mechanism: SOAP's bulk step kicks the top through the imperfect deflation.** The bulk step is ~40x the top step (0.45 vs ~0.01).
+  It is Euclidean-orthogonal to U but not G-orthogonal: U^T G bulk = R^T bulk with R the Ritz residuals (up to 0.1 theta) and the drift
+  since step 24,000. Measured: this kick is 2x to >100x the top modes' own gradient. The fixed-theta top step corrects one step late, so
+  the top oscillates, and as U goes stale the kicks grow until it diverges.
+- **Step-aware correction (one product per step, U^T G bulk added to the top target) does not fix it:** with the kick weighted by c it
+  diverged sooner (NaN by 24,300; top flips 61 %); cancelling the kick in full (estimated on all 128 pairs) diverged within 100 steps.
+  Cancelling a kick 2x the gradient needs the curvature along U on the current batch (U^T G U), and the stored theta are from another
+  set and 300 steps earlier.
+- **Consequence:** "SOAP minus the top" is not stable unless U and its curvature are kept current (a block refresh of U^T G U: ~238
+  products per refresh) or the bulk step is made G-orthogonal to U (needs the same matrix). As built, the controlled comparison cannot
+  run on seed 4.
