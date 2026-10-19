@@ -57,11 +57,15 @@ class PolySStep:
         w = tuple(p.detach() for p in self.P)
         with sdpa_kernel(SDPBackend.MATH):
             return jvp(lambda *ps: functional_call(self.net, dict(zip(self.names, ps)), (X,)), w, tuple(self.unflat(v)))[1]
-    def Gop(self, X):                                                    # G of the global curvature batch (this rank's slice, summed)
-        f = self.net(X); N = f.numel() * self.W
+    def Gop(self, X, cs=32):                                             # G of the global curvature batch (this rank's slice, summed), in chunks
+        N = X[0].numel() * len(X) * self.W
         def Gv(v):
-            u = self.jv(X, v); g = torch.autograd.grad(f, self.P, grad_outputs=u, retain_graph=True, allow_unused=True)
-            return self.ar((2 / N) * self.flat([torch.zeros_like(q) if gi is None else gi for gi, q in zip(g, self.P)]))
+            out = torch.zeros(self.n, device=v.device)
+            for c0 in range(0, len(X), cs):
+                Xc = X[c0:c0 + cs]; f = self.net(Xc); u = self.jv(Xc, v)
+                g = torch.autograd.grad(f, self.P, grad_outputs=u, allow_unused=True)
+                out += self.flat([torch.zeros_like(q) if gi is None else gi for gi, q in zip(g, self.P)])
+            return self.ar((2 / N) * out)
         return Gv
 
     def refresh(self):                                                   # d per coordinate from deflated output probes
@@ -96,16 +100,16 @@ class PolySStep:
             else: out.append(x / self.d[j].sqrt())
         return self.flat(out)
 
-    def step(self, xb, yb):
+    def step(self, xb, yb, xc=None):
         keep = (torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32)
         torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False
-        try: return self._step(xb, yb)
+        try: return self._step(xb, yb, xc)
         finally: torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32 = keep
 
-    def _step(self, xb, yb):
+    def _step(self, xb, yb, xc=None):
         a = self.a; t0 = time.time(); C = a.polys_c
         if self.t % a.polys_R == 0: self.refresh()
-        self.t += 1; Xc = xb[:max(1, a.polys_cb // self.W)]
+        self.t += 1; Xall = xb if xc is None else torch.cat([xb, xc]); Xc = Xall[:max(1, a.polys_cb // self.W)]   # curvature batch: step batch + extra draws
         with torch.enable_grad():
             lloss = F.mse_loss(self.net(xb), yb)
             g = self.ar(self.flat(torch.autograd.grad(lloss / self.W, self.P))); loss = self.ar(lloss.detach() / self.W)

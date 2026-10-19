@@ -1340,7 +1340,8 @@ for step in range(START, a.steps + 1):
         for g, b in zip(opt.param_groups, BASE): g['lr'] = b * fac
         opt.step(); opt.g1 = None
     elif POLYS is not None:                                   # TEST: exact top + polynomial in the preconditioned kernel (no SOAP step)
-        loss = POLYS.step(xb, yb); cf_ = 1.0
+        _xc = torch.cat([draw(a.batch)[0] for _ in range(max(0, -(-a.polys_cb // a.batch) - 1))]) if a.polys_cb > a.batch else None   # extra pairs for the curvature
+        loss = POLYS.step(xb, yb, _xc); cf_ = 1.0
     elif POLY is not None:                                    # TEST: polynomial Gauss-Newton step (no SOAP step, no clipping)
         loss = POLY.step(xb, yb, [draw(a.batch) for _ in range(max(0, a.poly_gb // a.batch - 1))]); cf_ = 1.0
     else:
