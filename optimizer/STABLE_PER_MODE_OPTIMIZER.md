@@ -1948,3 +1948,37 @@ part each step.
 - The residual's rough part is far more spread than the gradient's (17.12's spread of 33 is weighted by sqrt(lambda)): rule 0 for the
   rough part of the residual costs a degree of ~25-40 even in SOAP's basis.
 - Seed 4 and SOAP's basis at powers 0.5 / 0.75 and SOAP's own metric ran out of GPU memory on the shared login node; rerunning.
+
+### 17.15 The floor sets everything: mu sweep and depth curve (2026-10-19; seed 3; seed 4 at 128 pairs)
+
+**mu sweep** (`polys_step.py MUF`, s3, S on 32 pairs, mu = MUF x 4 Lambda / d^2; held-out loss after one step; top only -4.15 %):
+
+| d, MUF | mu / Lambda | held-out | step norm | stage error (scale) | top step size of the bulk operator, B / independent |
+|---|---|---|---|---|---|
+| 8, 1 | 1/16 | -6.58 % | 2.56 | 0.033 (1) | - |
+| 16, 4 | 1/16 | -6.65 % | 2.71 | 0.035 (1) | - |
+| 16, 1 | 1/64 | -2.99 % | 2.23 | 0.064 (0.25) | 0.42 / 11.6 |
+| 8, 4 / 16, 16 | 1/4 | -4.99 % | 0.76 | 0.017 (1) | - |
+| 8, 16 / 16, 64 | 1 | -4.39 % | 0.20 | 0.017 (1) | 0.20 / 0.21 |
+
+- **The floor mu, not the degree, sets the step.** Equal mu gives equal results whatever the degree (d 8 x1 = d 16 x4). Below
+  mu ~ Lambda / 16 the step overgrows directions weak on the curvature batch (11.6 on independent data at Lambda / 64) and is halved;
+  above, it is damped toward a plain step. At mu = Lambda the guarantee transfers (0.21 on independent data); at the best mu
+  (Lambda / 16) it was not checked.
+- Seed 4 with curvature on all 128 pairs: d 8 -14.41 % held-out (-12.10 % on 32 pairs, top only -9.57 %); at d 16 the top step size on
+  independent data is 24.8. A larger curvature batch raises the gain but does not make the guarantee transfer.
+
+**Depth curve** (`basis_compare.py FLOORTOP`, s3: per-mode rate 1 / d for every coordinate with d above F x the top (194), one rate below;
+eigenvalues of the step operator above 1 / 2 / 5 / 10 / 50, and its top):
+
+| F | K-FAC | SOAP's basis |
+|---|---|---|
+| 1e-2 | 3 / 0 / 0 / 0 / 0, top 1.15 | 5 / 0 / 0 / 0 / 0, top 1.15 |
+| 1e-3 | 911 / 392 / 66 / 0 / 0, top 9.9 | 945 / 422 / 90 / 4 / 0, top 10.8 |
+| 1e-4 | 3,760 / 1,817 / 770 / 295 / 0, top 43.6 | 4,181 / 2,458 / 996 / 443 / 4, top 63.5 |
+
+- **The removal cost grows with depth: a few directions at 1e-2, ~400-900 at 1e-3, ~2,000-4,000 at 1e-4.** K-FAC and SOAP's basis are
+  close; K-FAC slightly fewer. Per-mode rates down to ~1e-3 x the top are fixable by removing a few hundred directions (> 2 at c = 0.5);
+  deeper is not affordable by removal.
+- Both views agree: one damping level (mu ~ Lambda / 16 in S, a depth of ~1e-3 in curvature) is where the per-mode treatment stops
+  paying, set by how well curvature measured on one batch transfers.
