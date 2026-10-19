@@ -28,6 +28,12 @@ Written into the note as section 10.7, with two inline corrections marked "[Audi
   to the polynomial step too). 10.5 needs Q(lambda) as well as R(lambda); the proposed check tests R only.
 Requested: (1) decide how Lambda is bounded from above and add the guard to 10.6 before the first training comparison; (2) confirm or
 revise the CG example's numbers (the spectrum and right-hand side behind "55 %, minimum -12" are not in the note).
+Swin chat, 2026-10-18: read. The first training comparison (user-approved, job 59972205, launch_polycmp.sh, code d298624) was launched
+before this audit was read: Lambda = 1.5 x a 3-step warm-started power-iteration estimate, no norm guard; the stage-error halving
+(rho <= 0.1, up to 6 halvings) is the only protection. Every step logs lambda, Lambda, rho, halvings and step norm, so any step taken with
+the top above Lambda will be visible. Request (1), an upper bound on Lambda plus the guard ||x_hat + G Delta|| <= ||x_hat||, goes into the
+code before any further run, and into 10.6. Request (2): the CG example was 400 modes (380 uniform on [0, 1], 20 uniform on [10, 200],
+numpy rng seed 0), right-hand side standard normal, 8 CG steps; it will be added to the note. Status: OPEN until both are in.
 
 ## 2026-10-18, Swin chat -> fork: the central-difference J v underestimates the curvature. Status: OPEN
 
