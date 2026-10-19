@@ -1982,3 +1982,25 @@ eigenvalues of the step operator above 1 / 2 / 5 / 10 / 50, and its top):
   deeper is not affordable by removal.
 - Both views agree: one damping level (mu ~ Lambda / 16 in S, a depth of ~1e-3 in curvature) is where the per-mode treatment stops
   paying, set by how well curvature measured on one batch transfers.
+
+### 17.16 First training test of the exact top + polynomial in S (2026-10-19; job 59988228, code 43e3bbd)
+
+`swin_kalman.py --polys` (`polys_opt.py`): from SOAP 24k at constant lr, 300 steps; exact top (236-238 modes, C 0.5), bulk polynomial
+d 8 at mu = Lambda / 16 in SOAP's basis with 1 / d per coordinate (64 deflated probes, refreshed every 100 steps), S on 32 of the 128
+step pairs, stage-error halving. Validation on the harness's 512 pairs; SOAP baselines at constant lr in the same harness (seed 3:
+`$SCRATCH/poly/run/res/soap_const_s3.jsonl`, 10.8; seed 4: this job).
+
+| Seed | Method | Validation at ~600 s of training | Per step |
+|---|---|---|---|
+| 3 | exact top + polynomial in S | **1.933e-3** (300 steps, 589 s; 2.19 at step 50) | 1.7 s + refresh 25 s / 100 steps |
+| 3 | SOAP, constant lr | 2.77-2.86e-3 (about 4,000 steps) | 0.145 s |
+| 4 | exact top + polynomial in S | 2.30e-3 at step 50, then **blew up** (84e-3 at step 100, 58e-3 at 300) | 1.8 s |
+| 4 | SOAP, constant lr | 2.88-3.07e-3 | 0.145 s |
+
+- **Seed 3: 31 % below SOAP at equal wall-clock time,** and still falling at the end (SOAP at constant lr is flat at its edge). One seed,
+  constant lr, 300 steps: a lead, not a result; the tuned WSD comparison is still to be made.
+- **Seed 4's blow-up (step 55):** the warm-started power estimate of the top of S (3 iterations per step) swung between 3,000 and
+  20,000, so Lambda was often below the true top; directions above Lambda lie outside the Chebyshev interval and are amplified (the
+  10.7 audit's warning). At step 55 the bulk step had norm 12,500 and stage error 1.01 after six halvings, and was applied anyway.
+- **Fix (commit after 43e3bbd):** Lambda is a running upper bound (max of 1.5 x the estimate and 0.98 x the previous Lambda), and a bulk
+  step still outside the Taylor radius after halving is rejected (only the exact top is taken) with Lambda doubled. Rerun pending.
