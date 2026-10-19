@@ -126,31 +126,36 @@ def shares(Fn, JT, q):                                                # each lay
         c[key] = c.get(key, 0.0) + float((gi * fi).sum())
     tot = sum(c.values()); return sorted(((k, v / tot) for k, v in c.items()), key=lambda t: -t[1])[:4]
 
-R = {}
-for ck in CKS:
-    kind_, step = ck.split(':'); path = os.path.expandvars(f'$SCRATCH/swin_long24/state/L_{kind_}_s{SEED}/state_{step}.pt')
-    net.load_state_dict(torch.load(path, weights_only=False, map_location='cpu')['net']); t0 = time.time()
-    Ad, JT, N = operator(lambda G: [g * C for g in G]); th, _ = lanczos(Ad, N, MA); ltop = float(th[0]) / C
-    rows = dict(lambda_top=ltop, runs=[]); log(f'== {ck} seed {SEED}: true top lambda of (2/N) J J^T = {ltop:.4e}; c = {C}')
-    cache = {}
-    for src, kind, delta in [('other', 'kron', 1.0), ('other', 'kron', 1e-1), ('other', 'kron', 1e-2), ('other', 'kron', 1e-3), ('other', 'kron', 1e-4), ('other', 'diag', 1e-2),
-                             ('other', 'diag', 1e-3), ('other', 'diag', 1e-4), ('same', 'kron', 1e-3), ('same', 'diag', 1e-3)]:
-        if src not in cache: cache[src] = curvature(XO if src == 'other' else XP)
-        L, EL = cache[src]; mu = delta * ltop; Fn = make_F(L, EL, kind, mu); Ad, JT, N = operator(Fn); th, q = lanczos(Ad, N, MA)
-        lmax = max(float(l[kind].max()) for l in L); sh = shares(Fn, JT, q)
-        r = dict(src=src, kind=kind, delta=delta, mu=mu, top_a=[float(x) for x in th[:5]], max_lambda_repr=lmax, shares=sh); rows['runs'].append(r)
-        log(f'   curvature {src:5s} lambda {kind:4s} mu {delta:.0e} x top: true top a {th[0]:8.3f} (next {th[1]:.2f}, {th[2]:.2f}, {th[3]:.2f}, {th[4]:.2f})'
-            f'  | largest represented lambda / true top {lmax / ltop:.3f} | top direction: ' + ', '.join(f'{k} {v:.2f}' for k, v in sh))
-    if int(E('PERLAYER', 1)):                                         # the same rule restricted to one layer at a time (kron, mu 1e-3, other)
-        L, EL = cache['other']; F0 = make_F(L, EL, 'kron', 1e-3 * ltop); per = []
-        for li, (n, m) in enumerate(MODS):
-            keep = {PIDX[id(m.weight)]} | ({PIDX[id(m.bias)]} if m.bias is not None else set())
-            Fl = lambda G, keep=keep: [y if i in keep else torch.zeros_like(y) for i, y in enumerate(F0(G))]
-            Ad, JT, N = operator(Fl); th, _ = lanczos(Ad, N, int(E('MAL', 20))); per.append((n, float(th[0])))
-        Fe = lambda G: [y if id(params[i]) not in OWN else torch.zeros_like(y) for i, y in enumerate(F0(G))]
-        Ad, JT, N = operator(Fe); th, _ = lanczos(Ad, N, int(E('MAL', 20))); per.append(('elementwise (norm gains)', float(th[0])))
-        rows['per_layer_kron_mu1e-3'] = per; v = np.array([x for _, x in per])
-        log(f'   one layer at a time (kron, mu 1e-3 x top): top a median {np.median(v):.3f}, max {v.max():.3f} ({per[int(v.argmax())][0]}), '
-            f'sum over layers {v.sum():.2f}; ' + ', '.join(f'{n} {x:.2f}' for n, x in sorted(per, key=lambda t: -t[1])[:6]))
-    log(f'   ({time.time() - t0:.0f}s)'); R[ck] = rows; del cache
-json.dump(R, open(OUT, 'w')); log('wrote', OUT)
+def main():
+    R = {}
+    for ck in CKS:
+        kind_, step = ck.split(':'); path = os.path.expandvars(f'$SCRATCH/swin_long24/state/L_{kind_}_s{SEED}/state_{step}.pt')
+        net.load_state_dict(torch.load(path, weights_only=False, map_location='cpu')['net']); t0 = time.time()
+        Ad, JT, N = operator(lambda G: [g * C for g in G]); th, _ = lanczos(Ad, N, MA); ltop = float(th[0]) / C
+        rows = dict(lambda_top=ltop, runs=[]); log(f'== {ck} seed {SEED}: true top lambda of (2/N) J J^T = {ltop:.4e}; c = {C}')
+        cache = {}
+        for src, kind, delta in [('other', 'kron', 1.0), ('other', 'kron', 1e-1), ('other', 'kron', 1e-2), ('other', 'kron', 1e-3), ('other', 'kron', 1e-4), ('other', 'diag', 1e-2),
+                                 ('other', 'diag', 1e-3), ('other', 'diag', 1e-4), ('same', 'kron', 1e-3), ('same', 'diag', 1e-3)]:
+            if src not in cache: cache[src] = curvature(XO if src == 'other' else XP)
+            L, EL = cache[src]; mu = delta * ltop; Fn = make_F(L, EL, kind, mu); Ad, JT, N = operator(Fn); th, q = lanczos(Ad, N, MA)
+            lmax = max(float(l[kind].max()) for l in L); sh = shares(Fn, JT, q)
+            r = dict(src=src, kind=kind, delta=delta, mu=mu, top_a=[float(x) for x in th[:5]], max_lambda_repr=lmax, shares=sh); rows['runs'].append(r)
+            log(f'   curvature {src:5s} lambda {kind:4s} mu {delta:.0e} x top: true top a {th[0]:8.3f} (next {th[1]:.2f}, {th[2]:.2f}, {th[3]:.2f}, {th[4]:.2f})'
+                f'  | largest represented lambda / true top {lmax / ltop:.3f} | top direction: ' + ', '.join(f'{k} {v:.2f}' for k, v in sh))
+        if int(E('PERLAYER', 1)):                                         # the same rule restricted to one layer at a time (kron, mu 1e-3, other)
+            L, EL = cache['other']; F0 = make_F(L, EL, 'kron', 1e-3 * ltop); per = []
+            for li, (n, m) in enumerate(MODS):
+                keep = {PIDX[id(m.weight)]} | ({PIDX[id(m.bias)]} if m.bias is not None else set())
+                Fl = lambda G, keep=keep: [y if i in keep else torch.zeros_like(y) for i, y in enumerate(F0(G))]
+                Ad, JT, N = operator(Fl); th, _ = lanczos(Ad, N, int(E('MAL', 20))); per.append((n, float(th[0])))
+            Fe = lambda G: [y if id(params[i]) not in OWN else torch.zeros_like(y) for i, y in enumerate(F0(G))]
+            Ad, JT, N = operator(Fe); th, _ = lanczos(Ad, N, int(E('MAL', 20))); per.append(('elementwise (norm gains)', float(th[0])))
+            rows['per_layer_kron_mu1e-3'] = per; v = np.array([x for _, x in per])
+            log(f'   one layer at a time (kron, mu 1e-3 x top): top a median {np.median(v):.3f}, max {v.max():.3f} ({per[int(v.argmax())][0]}), '
+                f'sum over layers {v.sum():.2f}; ' + ', '.join(f'{n} {x:.2f}' for n, x in sorted(per, key=lambda t: -t[1])[:6]))
+        log(f'   ({time.time() - t0:.0f}s)'); R[ck] = rows; del cache
+    json.dump(R, open(OUT, 'w')); log('wrote', OUT)
+
+
+if __name__ == '__main__':
+    main()
