@@ -5,6 +5,11 @@ every number from the raw files, reran the F10/F11 analyses and checked each scr
 here. Every fact is one run per seed and one window unless stated. Facts use different binnings, named in each fact: deciles are
 reporting bins of a continuous quantity only.
 
+**CAVEAT (2026-10-18, added by the Swin chat; see `CHAT_MESSAGES.md`).** Every top-a value here (F7's lr x top eigenvalues, F13's
+controller and table, F14) was computed with a central-difference J v of step 1e-3 x the weight norm. Against exact forward-mode
+products that step underestimates the curvature (SOAP 24k s3: top eigenvalue 180.3 vs 194.0 exact; the next four 105/78/71/61 vs
+143/141/126/122; `optimizer/fd_vs_exact_jvp.py`). The values are to be rechecked with exact products.
+
 **Summary.**
 - Batch noise exists and scales exactly as 1/B. Independent batch noise is 6-29 % of the step-to-step fluctuation at batch 128;
   66-82 % of the fluctuation survives with the batch frozen.
