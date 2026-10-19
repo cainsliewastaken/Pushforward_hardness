@@ -20,7 +20,12 @@ Measured every step: training loss; the innovation ||g_t+1 - x_hat^-_t|| / ||g_t
   ones; per direction: variance of g_j and of the innovation, so R^2 = 1 - var(innov_j) / var(g_j)); for poly: Lambda, mu, rejections.
 Every LIN_EVERY steps: stage linearity on the product batch, ||g_S(w + Delta) - g_S(w) - G_S Delta|| / ||G_S Delta||, and the stage
   error rho = ||f(w + Delta) - f(w) - J Delta|| / ||J Delta||.  Every VAL_EVERY steps: validation loss.  Wall time and product counts.
-  python polystep.py  (env SEED, CK, OPT, STEPS, C, D, DELTA, MARGIN, KG, REFRESH, ML, BS, NS, OUT)"""
+Every SPEC_EVERY steps: the residual's spectral distribution on the probe batch P: Lanczos on K = (2/N) J_P J_P^T (output space, exact
+  products) started from the residual r = f(P) - y_P, MS steps; Ritz values theta_j with weights ||r||^2 (V_0j)^2 (Gauss quadrature of
+  r's spectral measure, continuous in lambda); logged as the residual energy at lambda >= each of a grid of values, and the energy-weighted
+  mean r^T K r / r^T r.
+OPT=soap with COOL > 0: lr 4.24e-3 x max(0, 1 - t / COOL) (linear cooldown); MEAS=0 skips the per-step product and stage measurements.
+  python polystep.py  (env SEED, CK, OPT, STEPS, C, D, DELTA, MARGIN, KG, REFRESH, ML, BS, NS, SPEC_EVERY, MS, COOL, MEAS, OUT)"""
 import os, sys, math, json, time, copy
 os.environ.setdefault('NCACHE', '2')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -32,6 +37,8 @@ CK = E('CK', 'soap:24000'); OPT = E('OPT', 'poly'); STEPS = int(E('STEPS', 300))
 DELTA = float(E('DELTA', 0.01)); MARGIN = float(E('MARGIN', 1.5)); KG = float(E('KG', 1.0)); REFRESH = int(E('REFRESH', 10)); ML = int(E('ML', 20))
 BS = int(E('BS', 128)); NS = int(E('NS', 32)); NBUF = int(E('NBUF', 8)); NVAL = int(E('NVAL', 256)); GUARD_TOL = float(E('GUARD_TOL', 1e-3))
 LIN_EVERY = int(E('LIN_EVERY', 10)); VAL_EVERY = int(E('VAL_EVERY', 25)); NTOP = int(E('NTOP', 32)); NRND = int(E('NRND', 32))
+SPEC_EVERY = int(E('SPEC_EVERY', 25)); MS = int(E('MS', 40)); COOL = int(E('COOL', 0)); MEAS = int(E('MEAS', 1))
+GRID = [100, 30, 10, 3, 1, 0.3, 0.1, 0.03, 0.01, 0.001]
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/polystep_{OPT}_s{K.SEED}.json'))
 torch.manual_seed(K.SEED)
 
@@ -87,16 +94,36 @@ del UP, GvP
 log(f'== {OPT} {CK} seed {K.SEED}: {STEPS} steps' + (f', c {C}, degree {D}, mu {DELTA} x Lambda, margin {MARGIN}, filter gain {KG}, Lambda every {REFRESH} steps' if OPT == 'poly' else ', SOAP lr 4.24e-3 b1 0.98')
     + f'; batch {BS}, products on {NS}; probe-batch top eigenvalue {thP[0]:.2f}')
 
-rec = dict(loss=[], innov=[], gnorm=[], Lam=[], mu=[], rej=[], eps=[], lin=[], val=[], prods=[], wall=[], proj_g=[], proj_pred=[])
+def spectrum():                                                     # the residual's spectral measure on the probe batch
+    f0 = net(XP); N = f0.numel(); r = (f0 - YP).detach().flatten(); e2 = float(r @ r)
+    def Kv(v):
+        gq = torch.autograd.grad(f0, params, grad_outputs=v.view_as(f0), retain_graph=True, allow_unused=True)
+        return (2 / N) * RR.Jv_exact(XP, [torch.zeros_like(q) if gi is None else gi for gi, q in zip(gq, params)]).flatten()
+    Q = torch.zeros(MS, N, device=DEV); Q[0] = r / r.norm(); T = np.zeros((MS, MS)); mm = MS
+    for j in range(MS):
+        w = Kv(Q[j]); T[j, j] = float(w @ Q[j]); w = w - Q[:j + 1].T @ (Q[:j + 1] @ w); w = w - Q[:j + 1].T @ (Q[:j + 1] @ w)
+        if j + 1 < MS:
+            b_ = float(w.norm())
+            if b_ < 1e-12: mm = j + 1; break
+            T[j, j + 1] = T[j + 1, j] = b_; Q[j + 1] = w / b_
+    th, V = np.linalg.eigh(T[:mm, :mm]); wts = e2 * V[0] ** 2; del Q, f0
+    return dict(theta=th.tolist(), weight=wts.tolist(), energy=e2, mean_lambda=float(T[0, 0]),
+                above=[float(wts[th >= x].sum() / e2) for x in GRID])
+
+rec = dict(spec=[], loss=[], innov=[], gnorm=[], Lam=[], mu=[], rej=[], eps=[], lin=[], val=[], prods=[], wall=[], proj_g=[], proj_pred=[])
 xhat = None; pred = None; Lam = None; nprod = [0]; t00 = time.time(); rejected = 0
 rec['val'].append((0, val_loss())); log(f'   step 0: val {rec["val"][-1][1]:.5e}')
+def log_spec(t):
+    sp = spectrum(); rec['spec'].append((t, sp))
+    log(f'   step {t}: residual energy {sp["energy"]:.4e}, energy-weighted lambda {sp["mean_lambda"]:.3f}; share at lambda >= ' + ', '.join(f'{x:g}: {a:.3f}' for x, a in zip(GRID, sp['above'])))
+log_spec(0)
 for t in range(STEPS):
     X, Y = draw(BS); g = RR.grad(X, Y); loss = float(F.mse_loss(net(X).detach(), Y))
     gf = RR.flat(g); pg = (gf @ DIRS)
     if pred is not None:                                             # innovation of the previous step's prediction on this new batch
         pf = RR.flat(pred); rec['innov'].append(float((gf - pf).norm() / gf.norm())); rec['proj_g'].append(pg.tolist()); rec['proj_pred'].append((pf @ DIRS).tolist())
     rec['loss'].append(loss); rec['gnorm'].append(float(gf.norm()))
-    w0 = [q.detach().clone() for q in params]; XS, YS = X[:NS], Y[:NS]; lin_now = t % LIN_EVERY == 0
+    w0 = [q.detach().clone() for q in params]; XS, YS = X[:NS], Y[:NS]; lin_now = MEAS and t % LIN_EVERY == 0; cnt = [0]; Gv = None
     if OPT == 'poly':
         Gv, cnt = RR.gn(XS)
         if xhat is None or KG >= 1: xhat = g
@@ -108,12 +135,15 @@ for t in range(STEPS):
             rejected += 1; Lam *= 2.0; log(f'   step {t}: guard tripped (||x_hat + G Delta|| / ||x_hat|| = {RR.nrm(pr) / RR.nrm(xhat):.3f}); Lambda -> {Lam:.1f}')
         rec['Lam'].append(Lam); rec['mu'].append(mu); rec['eps'].append(eps); rec['rej'].append(rejected); pred = pr
     else:                                                            # SOAP's step, then back to w for the products at w
+        if COOL > 0:
+            for g_ in opt.param_groups: g_['lr'] = 4.24e-3 * max(0.0, 1 - t / COOL)
         for q, gi in zip(params, g): q.grad = gi.clone()
         torch.nn.utils.clip_grad_norm_(params, 1.0); opt.step(); net.zero_grad(set_to_none=True)
         dlt = [q.detach() - q0 for q, q0 in zip(params, w0)]
-        with torch.no_grad():
-            for q, q0 in zip(params, w0): q.copy_(q0)
-        Gv, cnt = RR.gn(XS); u = Gv(dlt); pred = RR.add(g, u)
+        if MEAS:
+            with torch.no_grad():
+                for q, q0 in zip(params, w0): q.copy_(q0)
+            Gv, cnt = RR.gn(XS); u = Gv(dlt); pred = RR.add(g, u)
     if lin_now:                                                      # at w: the stage's linear model on the product batch
         with torch.no_grad(): f0 = net(XS)
         gS0 = RR.grad(XS, YS); Jd = RR.Jv_exact(XS, dlt)
@@ -126,6 +156,7 @@ for t in range(STEPS):
         rho = float((f1 - f0 - Jd).norm() / Jd.norm()); rec['lin'].append((t, lin, rho)); del f0, f1, gS0, gS1, Jd
     del w0
     nprod[0] += cnt[0]; rec['prods'].append(nprod[0]); rec['wall'].append(time.time() - t00)
+    if (t + 1) % SPEC_EVERY == 0 or t == STEPS - 1: log_spec(t + 1)
     if (t + 1) % VAL_EVERY == 0 or t == STEPS - 1:
         rec['val'].append((t + 1, val_loss()))
         log(f'   step {t + 1}: val {rec["val"][-1][1]:.5e} train {np.mean(rec["loss"][-VAL_EVERY:]):.5e} | innovation {np.mean(rec["innov"][-VAL_EVERY:]) if rec["innov"] else float("nan"):.3f}'
@@ -136,10 +167,10 @@ Pg = np.array(rec['proj_g']); Pp = np.array(rec['proj_pred']); r2 = (1 - (Pg - P
 rec['dirs'] = [dict(kind='top' if j < NTOP else 'random', lam=float(LAMD[j]), r2=r2[j] if r2 else None, lag1=float(np.corrcoef(Pg[1:, j], Pg[:-1, j])[0, 1]) if len(Pg) > 3 else None)
                for j in range(DIRS.shape[1])]
 for kind in ('top', 'random'):
-    v = [d_ for d_ in rec['dirs'] if d_['kind'] == kind]
-    if v and v[0]['r2'] is not None:
+    v = [d_ for d_ in rec['dirs'] if d_['kind'] == kind and d_['r2'] is not None and d_['lag1'] is not None]
+    if v:
         log(f'   per-direction, {kind}: R^2 of the one-step prediction median {np.median([d_["r2"] for d_ in v]):.3f} (range {min(d_["r2"] for d_ in v):.3f} to {max(d_["r2"] for d_ in v):.3f}); '
             f'lag-1 correlation of g_j median {np.median([d_["lag1"] for d_ in v]):+.3f}')
-rec.update(opt=OPT, ck=CK, seed=K.SEED, steps=STEPS, c=C, degree=D, delta=DELTA, margin=MARGIN, kg=KG, refresh=REFRESH, bs=BS, ns=NS, probe_top=thP[0], secs=time.time() - t00)
+rec.update(cool=COOL, grid=GRID, opt=OPT, ck=CK, seed=K.SEED, steps=STEPS, c=C, degree=D, delta=DELTA, margin=MARGIN, kg=KG, refresh=REFRESH, bs=BS, ns=NS, probe_top=thP[0], secs=time.time() - t00)
 del rec['proj_g'], rec['proj_pred']
 json.dump(rec, open(OUT, 'w'), default=float); log(f'wrote {OUT} ({time.time() - t00:.0f}s)')
