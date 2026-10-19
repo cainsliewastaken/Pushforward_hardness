@@ -11,7 +11,7 @@ reorthogonalisation, started from X's gradient (START=grad) or a random vector (
 CTRL=1 also builds A again from the other start (same data), to separate the start from the data.
 Split into independent jobs so GPUs balance: MODE=build SET=A|B START=grad|rand saves one basis (Ritz vectors, theta, residuals) to
 DIR; MODE=compare loads A and B (and A from the other start if present) and computes overlap, convergence and transfer (NT products on B).
-  python basis_repro.py  (env SEED, CK, NC, M, CS, MODE, SET, START, NT, DIR, OUT)"""
+  python basis_repro.py  (env SEED, CK (soap:STEP | kal:STEP | v4:STEP), NC, M, CS, MODE, SET, START, NT, DIR (one per CK: file names omit it), OUT)"""
 import os, sys, math, json, time
 os.environ.setdefault('NCACHE', '2')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -71,7 +71,8 @@ def basis(X, Y, start):
 
 
 kind_, step = CK.split(':')
-net.load_state_dict(torch.load(os.path.expandvars(f'$SCRATCH/swin_long24/state/L_{kind_}_s{K.SEED}/state_{step}.pt'), weights_only=False, map_location='cpu')['net'])
+_ckp = f'$SCRATCH/swin_v4long/state/v4_s{K.SEED}/state_{step}.pt' if kind_ == 'v4' else f'$SCRATCH/swin_long24/state/L_{kind_}_s{K.SEED}/state_{step}.pt'
+net.load_state_dict(torch.load(os.path.expandvars(_ckp), weights_only=False, map_location='cpu')['net'])   # CK v4:STEP = per-mode Kalman run; use a separate DIR
 tagf = lambda st, start: f'{DIR}/basis_s{K.SEED}_nc{NC}_{st}_{start}.pt'
 if MODE == 'build':
     X, Y = pairs(NC, SET); log(f'== build {CK} seed {K.SEED}: set {SET}, {NC} pairs, {M} Lanczos steps, {START} start')

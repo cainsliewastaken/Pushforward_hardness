@@ -1672,3 +1672,28 @@ at the start. Measured per mode and step: a_k = 1 - g_k(after) / g_k(before) on 
 - **Consequence for 17.3 in SOAP's basis:** per-coordinate feedback has nothing stable to control. Either a basis whose coordinates
   behave like modes, or the coupling removed at its source. M1b (running) tests the second: the top ~237 modes taken exactly
   (`hybrid_top.py`), SOAP for the rest, with SOAP fed either the full or the top-deflated gradient.
+
+### 17.9 How many top modes to take exactly: the threshold k* (user confirmed, 2026-10-18)
+
+The hybrid of M1b (top k modes exact at a = c, a per-mode optimizer for the bulk) needs k. The criterion is measured, not picked:
+
+    a_top(k) = lr x lambda_max( P (I - U_k U_k^T) G (I - U_k U_k^T) ) ,
+
+the largest step size any true direction experiences under the bulk optimizer's per-coordinate step sizes P (SOAP's or per-mode
+Kalman's, from its own state), with the top k modes projected out. It is 9.1's "true top a" and the backstop quantity of 17.3 item 5.
+
+- a_top(k) <= 1: no true direction overshoots. A coordinate's response is then its own up to bounded coupling, the step-aware model
+  g_k(t+1) = (1 - a_k) g_k(t) holds, and per-mode feedback (17.3) is viable.
+- 1 < a_top(k) < 2: directions overshoot but do not grow; feedback can correct them.
+- a_top(k) > 2: some direction grows faster than feedback can react (the regime M1 measured in SOAP's basis, 17.8).
+
+**k\* = the smallest k with a_top(k) <= 1** (2 as the hard limit). The margin follows from c: with target a = c, coupling may add up to
+1 - c before a mode flips. Second check, from the M1 probe: the median self R^2 in the bulk should pass ~0.5 (the step-aware model
+explains more than it misses; 0.01-0.07 at k = 0 in SOAP's basis). With momentum the hard limit is 2 (1 + b) / (1 - b) instead of 2;
+the no-flip condition stays a_top <= 1 in the momentum-free step.
+
+**Adaptive k.** The backstop computes a_top every R steps (warm-started power iteration, ~20 products), so k follows training: add top
+modes while a_top > 1, drop them when it is well below. The remaining choice is the margin, which c sets.
+
+**Measurement.** a_top(k) for k = 0, 50, 120, 240 (and all converged) at the per-mode Kalman checkpoint (v4, 24k, seeds 3 and 4) and at
+SOAP 24k, from the saved optimizer state, ~20 products per k; ahead of the paired per-mode Kalman test.
