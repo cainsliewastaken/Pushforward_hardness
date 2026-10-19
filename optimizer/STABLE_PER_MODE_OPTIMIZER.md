@@ -1727,6 +1727,25 @@ exceed 1, which these 30 steps do not count (next measurement). **Completed for 
 converged vectors removed (next 57.4, 53.7, 53.1, 52.3); seed 4: 166 at k = 0, 113 at k = 20. Removing every resolvable top mode of G
 leaves SOAP's step 50-60x past a = 1: most of the overshoot is outside the modes Lanczos can resolve.
 
+### 17.11 How many directions SOAP's step overshoots (2026-10-19; seed 3)
+
+`atop_scan.py MODE=count` (6d02c34): stochastic Lanczos quadrature, 6 Gaussian vectors x 60 steps, on SOAP's own step operator
+lr P^1/2 G P^1/2 (state of SOAP 24k, seed 3; G on 128 independent pairs). Number of true directions whose step size exceeds a threshold
+(the +- is the spread over the 6 vectors only; the quadrature adds resolution error near each threshold):
+
+| Top modes of G removed | a > 1 | a > 2 | a > 10 | a > 50 | a > 198 (SOAP's momentum edge) |
+|---|---|---|---|---|---|
+| 0 | ~22,000 | ~13,800 | ~1,600 | ~130 | 0 |
+| 237 | ~22,700 | ~12,700 | ~1,560 | ~10 | 0 |
+
+- **SOAP overshoots ~2 x 10^4 true directions** (a > 1), ~1.6 x 10^3 of them by more than 10x; none past its momentum edge (stable, but
+  ringing). Removing the top 237 modes of G changes only the extreme tail (> 50: 130 -> 10); the bulk of the overshoot is elsewhere.
+- **Removing the step operator's own top directions is not affordable:** reaching a <= 1 would take ~22,000 exact vectors (~290 GB at
+  3.26M parameters). This closes 17.9's "remove until a_top <= 1" for SOAP's step: the overshoot is a property of SOAP's step-size rule
+  across the bulk, not of a few modes.
+- So the bulk's step-size rule has to change, which is what section 18 tests (per-coordinate c / d in a deflated, network-built basis).
+  The deciding measurement there is the same count on that arm's step operator.
+
 ## 18. The basis for the bulk once the top is exact (fork, 2026-10-18; derivation plus a test, running)
 
 **Question (user).** Assume the top n modes of the true kernel are taken exactly (17.9-17.10). Which cheap, scalable per-layer basis
