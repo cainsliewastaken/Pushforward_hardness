@@ -1,46 +1,91 @@
-# A per-mode optimizer that is stable with respect to its own movement (theory note, 2026-10-18, revision 3)
+# A per-mode optimizer that is stable with respect to its own movement (theory note, 2026-10-18, revision 4)
 
-Status: **theory for discussion. No experiments, nothing built.** Swin on 2D turbulence is the target setting, but nothing below
+Status: **theory plus first measurements.** The polynomial step (section 10) is built (`optimizer/poly_step.py`, `swin_kalman.py
+--poly`) and has been trained once from a stored checkpoint (10.8). Swin on 2D turbulence is the target setting, but nothing below
 depends on the architecture. Terms as in `paper/notes/THEORY.md` (training kernel, stage, stage identity, Taylor radius, chain, moving
 frame, rotation remainder, sharpening, edge of stability). "Toward the rough end" = small eigenvalue, "toward the smooth end" = large;
 positions on a continuous spectrum, not groups. a = eta lambda is a mode's step times its eigenvalue.
 
-History: revision 2 added section 6 (momentum and the Kalman gain) after the fork's review; the fork then added the measured result under
-open question 1. Revision 3 applies an independent audit (2026-10-18): it corrects the filter's prediction sign, the citations of
-Theorems 17 and 55, the trust-region claim, the norm of the gap-free bound, and several overstatements. **One finding is deferred and
-marked NEEDS WORK** (section 3): the one-step-ahead condition bounds each mode's own curvature, while stability is set by the top
-eigenvalue of the coupled step operator after the kernel changes.
-Section 9 (added after revision 3): the central-difference curvature products used so far underestimate the curvature; every stored
-representation of G tested fails because the breaking directions are cross-layer and collective; the proposed way forward is the step as
-a fixed polynomial in the true operator.
-Section 10: the basis-free formulation. Step, filter prediction and gain are all functions of G applied by products; a fixed
-nonnegative-residual polynomial step cannot flip or ring any mode at any degree; the closed loops are checked symbolically.
+**How to read this note.** The "Current status" block below is the state of the method now and supersedes any earlier text it
+conflicts with. Earlier sections are kept as the record of how the method was reached; stale passages carry an inline
+"[Superseded: ...]" flag pointing to what replaced them.
+
+## Current status (2026-10-18, revision 4; read first)
+
+- **Method.** The step is a fixed nonnegative-residual (shifted Chebyshev) polynomial in the true Gauss-Newton operator, applied by d
+  exact forward-mode products per step on the step's batch: Delta theta = -c q(G) g, with g the raw minibatch gradient (10.2, as run in
+  10.8). There is no basis, no stored curvature, no momentum and no filter.
+- **Stored curvature fails** (9.1). Every representation of G tested fails (per-layer Kronecker, exact layer blocks, exact top-k plus
+  Kronecker, corrected Kronecker); the directions that break it are cross-layer and collective. Sections 3 (per-mode condition), 5
+  (carried factors) and open questions 1 and 4 are about stored representations and are superseded by 9-10.
+- **Products must be exact** (9.1). The central-difference J v used before section 9 underestimates curvature (top eigenvalue 194 exact
+  vs 180; Kronecker top a 51.4 vs 25.5-26.7). Every top-a value from that product (sections 0-1, open question 1, facts note F13 and F14)
+  is biased low and waits for a recheck. SOAP's position against its momentum edge is not settled (F14).
+- **Guarantee** (10.2, 10.7). 0 <= a(lambda) <= 1 for every eigenvalue of the step's batch G in [0, Lambda]. Outside [0, Lambda] a mode
+  grows exponentially in d; on other data the map does not hold exactly (route A's 1.33). Lambda = 1.5 x a power-iteration estimate,
+  which is a lower bound. At these checkpoints the top's batch spread is +-0.5 % and the step's products find the top (fork), and in
+  training the top stayed at 194-199 against Lambda ~ 290, so the risk did not arise. **NEEDS WORK: the norm guard is not in
+  poly_step.py yet** (CHAT_MESSAGES, open).
+- **Degree.** About 2 sqrt(Lambda / mu) for ~10 % accuracy (d 20 at mu = 0.01 Lambda, d 60 at 0.001 Lambda). Below about 4 Lambda / d^2
+  every mode moves at one step size.
+- **Training (10.8, seed 3, 600 steps from SOAP 24k).** No sign alternation at lags 1-10 in any decile: **the per-mode oscillation is
+  gone, without a filter.** Stable: no halving, stage error median 0.006 (maximum 0.018) against a limit of 0.1. It stalls at validation
+  0.00223-0.00228 against the SOAP cooldown's 0.00139, at about 22x the cost of a SOAP step (3.2 s against 0.145 s).
+- **Batch noise is not the limit** (section 12). An 8x gradient batch left the stall unchanged. The noise-floor reading of 10.8 and the
+  motivation of the filter as a noise remedy (sections 0, 6, 10) are withdrawn. The filter is not part of the current method; whether a
+  filter is useful as a model of the deterministic per-mode dynamics is open (the unfiltered one-step prediction did worse than zero).
+- **The stall, open (NEEDS WORK).** (a) The damping mu = 0.01 Lambda ~ 2.9 freezes the rough end (a = c lambda / mu for lambda << mu;
+  measured eigenvalues reach 1e-4). The stage error is far below its limit, and the fork's `stage_curv.py` (be99d2b) found 0.010 / 0.015 /
+  0.022 at mu = 0.01 / 0.003 / 0.001 Lambda (d 20 / 37 / 64): the kernel's change over a step does not bind. Next test: mu = 0.001 Lambda,
+  d ~ 60. (b) Too little lift: in this project feature learning is the growth of the eigenvalues (THEORY 8, 20(iv)); the top did not move
+  in training (194-199), the rough end was not measured.
+- **Edge of stability** (section 11). Its speed benefit is a global-step effect, subsumed by the polynomial on the linear model of a stage
+  (not shown in measured progress). The real risk is laziness: fitting the current kernel so efficiently that the residual driving the
+  lift is removed (open question 9).
+- **Cost.** 23 products per step, 3.2 s per step on an A100, about 0.14 s per product (~1 SOAP step each).
+- **Map.** Sections 0-8: the per-mode design with a stored basis (record; partly superseded). 9: representation fails, exact products.
+  10.1-10.6: basis-free polynomial step. 10.7: fork's audit. 10.7b: noise-against-curvature check and smoke. 11: edge of stability,
+  literature. 10.8: first training comparison and the gradient-batch addendum. 12: batch noise is not the limit.
+
+## History
+
+Revision 2 added section 6 (momentum and the Kalman gain) after the fork's review; the fork then added the measured result under open
+question 1. Revision 3 applied an independent audit (prediction sign, citations of Theorems 17 and 55, trust-region claim, norm of the
+gap-free bound, overstatements) and flagged the coupled-top condition (section 3). Section 9: the central-difference products
+underestimate curvature; every stored representation fails. Section 10: the basis-free polynomial step (no flip or ringing for any mode of
+the step's batch inside [0, Lambda]). 10.7: the fork's audit of section 10 (degree, Lambda risk). 10.7b: the noise check and the harness
+smoke. Section 11: the edge-of-stability literature. 10.8: the first training comparison and the gradient-batch addendum. Section 12:
+batch noise consolidated. Revision 4 (2026-10-18): a second independent consistency audit of the whole note; current-status block,
+inline supersession flags, corrected numbers (cost ratio, degree, resolution floor, CG example inputs).
 
 ## 0. The idea
 
 1. Every mode gets its own step size, set from its own eigenvalue so that the mode moves toward its minimum without crossing it.
-2. The step size is meant to stay valid **after** the step, so that sharpening cannot carry the step to the edge of stability. Section 3
+2. [Superseded by 10.1: with a polynomial in the true operator, staying valid after the step reduces to keeping Lambda above the
+   top eigenvalue.] The step size is meant to stay valid **after** the step, so that sharpening cannot carry the step to the edge of stability. Section 3
    gives a per-mode version of this condition; it is not sufficient as it stands, because the change of the kernel couples the modes
    (NEEDS WORK, section 3).
 3. Toward the rough end the eigenvalue is small and the step it allows is large; the step is limited by its measured stage error along
    the step. This does not by itself bound the Jacobian change along every mode (section 3).
-4. The curvature is carried forward by the change the step itself causes. The curvature is still estimated from samples (a batch,
+4. [Superseded by 9-10: no stored curvature; a fresh polynomial in G by exact products each step.] The curvature is carried forward by the change the step itself causes. The curvature is still estimated from samples (a batch,
    random output probes), but its change between steps is predicted from the known step, not re-estimated.
-5. Momentum is replaced by a per-mode Kalman filter whose prediction includes the effect of its own step. In the linear one-mode model,
+5. [Superseded: no momentum and no filter in the current method; the polynomial step alone removed the oscillation (10.8), and batch
+   noise is not the limit (section 12).] Originally: momentum is replaced by a per-mode Kalman filter whose prediction includes the effect of its own step. In the linear one-mode model,
    with the step's effect predicted exactly and a <= 1, the step and the filter together have only real, nonnegative closed-loop roots:
    noise is averaged without sign alternation, at any gain (section 6 for the conditions).
 
 This is separate from SOAP. SOAP's basis is the eigenbasis of the gradient's second moment, re-estimated every few steps, and its single
-vectors rotate unpredictably (1 - overlap 0.74 in 10 steps; rotation correlates with 1 / gap, Spearman +0.32 to +0.39; facts note F8).
+vectors rotate unpredictably (1 - overlap 0.74 in 10 steps; rotation correlates with 1 / gap, Spearman +0.32 to +0.37; facts note F8).
 That is why it is not the basis here (the user's reason, 2026-10-18): a basis whose motion were predictable would be usable whatever the
 size of its eigenvalues. A separate measured fact, which applies to any candidate basis and is open question 1: SOAP's basis does not
-diagonalise the step operator (largest diagonal entry lr lambda_ii / sqrt(v) 30-147, top eigenvalue 164-509; facts note F14), so a
+diagonalise the step operator (largest diagonal entry lr lambda_ii / sqrt(v) 30-147, top eigenvalue 164-509 with the biased central-difference product, section 9.1; facts note F14), so a
 per-mode step set from a basis's diagonal keeps the top below its edge only if that basis contains the operator's large
 eigen-directions.
 
 The size of an eigenvalue is not an obstacle: the rule follows each eigenvalue wherever it is. That the small eigenvalues rise as
-training proceeds is an **assumption** here. The stage identity's Q term is positive semidefinite at every stage (exact, THEORY section 8),
-so the tail is lifted wherever the Cross term is not negative; the sign of Cross was measured on a gradient-descent reference run at
+training proceeds is, in this project's theory, what feature learning is (THEORY sections 8, 20(iv): sigma_R^2 lifted 6-50x), measured
+only at n = 200 and for gradient descent, not for this optimizer or the Swin. The stage identity's Q term is positive semidefinite at every stage (exact, THEORY section 8),
+so the rough end is lifted wherever the Cross term is not negative; the sign of Cross was measured on a gradient-descent reference run at
 n = 200 (THEORY section 8), which does not transfer to this optimizer's trajectory or to the Swin.
 
 ## 1. Setting
@@ -84,7 +129,8 @@ What is measured about the current runs (facts note F12, F13, F14; `paper/notes/
   run per arm, run in a reimplementation outside the training harness, and the lr differs ~190x between the arms, so lr is not
   separated from the top a. F12's no-momentum arm at the training lr (far past its edge) shows a different pattern (lag 1 ~ 0, lag 2 ~
   -0.25), not the period-2 flip.
-- **With momentum the runs are below their linear edge** (F14, converged Lanczos on the full operator at the 24k checkpoints): top a
+- **With momentum the runs are below their linear edge, as measured with the biased product; for SOAP this is not settled: the exact top is
+  ~7.6 % higher, which puts seed 3 at or past 198 (F14)** (F14, converged Lanczos on the full operator at the 24k checkpoints): top a
   164-192 for SOAP against 2 (1 + b) / (1 - b) = 198 at b = 0.98 (0.83-0.97 of it), 483-509 for per-tensor Kalman and 309-359 for per-mode
   Kalman against 798 at b = 0.995 (0.60-0.64 and 0.39-0.45). In the linear model, with the preconditioner frozen and no gradient
   clipping, their top directions are stable and underdamped, with predicted periods 2.2-2.8, 3.4-3.5 and 4.3-4.7 steps. Caveats: the
@@ -105,7 +151,7 @@ mode's eigenvalue rises (feature learning, sharpening), its step falls with it.
 
 This direction is the Gauss-Newton direction (natural gradient for the squared loss). What is specific here is not the direction but
 (i) the condition that keeps it valid one step ahead (section 3, incomplete), (ii) how its size is limited (section 4), (iii) how the
-curvature is carried (section 5) and (iv) how noise is handled without momentum (section 6).
+curvature is carried (section 5) and (iv) no momentum [noise is not the limit, section 12; section 6 is kept as the record of the filter design].
 
 How this relates to Adam (the project requires new theory to cover Adam): Adam is the special case of a fixed diagonal preconditioner
 P = 1 / (sqrt(v) + eps) with one global lr, so its per-direction a is set by lr and v, not by the curvature, and it runs at its own edge
@@ -113,6 +159,9 @@ P = 1 / (sqrt(v) + eps) with one global lr, so its per-direction a is set by lr 
 below are stated for G, the plain kernel; a preconditioned version would carry the dP term of the CORRECTION to Theorem 17.
 
 ## 3. Stable with respect to its own movement
+
+[Superseded in part by 9-10: the per-mode (diagonal) condition below belongs to the stored-basis design. With a polynomial in the true
+operator the coupled top reduces to keeping Lambda above the top eigenvalue (10.1, 10.6 item 1). The stage-identity bounds stay valid.]
 
 The step changes the curvature it was computed from. After the step, mode k sees lambda_k^+ = lambda_k + delta lambda_k, so its
 effective a in the next step, if eta_k were kept, is a_k^+ = c lambda_k^+ / lambda_k.
@@ -139,7 +188,7 @@ Three things enter the per-mode margin:
   zero; this can exceed one step's drift and enters the margin with it;
 - **the per-mode condition:** c (1 + epsilon_R)^2 / q_min <= 1 for no flip (< 2 for stability), with q_min the worst under-estimate.
 
-**NEEDS WORK: the change of the kernel couples the modes, and the per-mode condition does not control that (audit, 2026-10-18).** The
+**[Superseded by 10.1: reduces to the Lambda bound; what still needs work is the norm guard, 10.6 item 1.] NEEDS WORK: the change of the kernel couples the modes, and the per-mode condition does not control that (audit, 2026-10-18).** The
 bound above is on the diagonal of the kept step operator: each old mode's own curvature along its own old direction. Stability is set
 by the operator's **top eigenvalue**. With the step sizes P = sum_k (c / lambda_k) u_k u_k^T kept until the next refresh, the relevant
 quantity is c lambda_max(G_hat^-1 G^+) over the represented subspace, which is at most c (1 + ||D||_op)^2 with D the matrix whose
@@ -161,6 +210,9 @@ A sharper version uses the predicted eigenvalue instead of the bound: eta_k = c 
 Hellmann-Feynman term along the planned step. It has the same limitation: it predicts the diagonal, not the coupled top.
 
 ## 4. The rough end: the stage-error limit
+
+[As run (10.8): mu = 0.01 Lambda fixed, the stage error only halves the step; stage error 0.006 against a limit of 0.1, so mu was set far
+more conservatively than the rule below. The fork's stage_curv.py (be99d2b): 0.022 even at mu = 0.001 Lambda.]
 
 For small lambda_k the rule allows a large step: the parameter step along mode k is |Delta theta_k| = c |e_k| / s_k, which grows as
 1 / s_k. The linear model says the mode is cleared in one step; once the step is long enough that the second-order change of the outputs
@@ -186,9 +238,12 @@ a per-mode clip; `paper/notes/TRUST_REGION.md`; its measurements are from that s
 **A single mu turns the rough end back into a global learning rate:** for lambda_k << mu, eta_k ~ c / mu for every such mode, so they
 all move at a_k = c lambda_k / mu, one step size for the whole rough end. That is the end where the per-mode treatment is wanted, so a
 per-mode radius (open question 3) is central to the goal, not a refinement. The fork's measurement under open question 1 shows the same
-from the other side: with a per-layer Kronecker representation, the true top a stays near 1 only when mu is near the top eigenvalue.
+from the other side [central-difference result, biased low; moot as a design route after section 9]: with a per-layer Kronecker representation, the true top a stays near 1 only when mu is near the top eigenvalue.
 
 ## 5. Carrying the curvature by the step's own effect
+
+[Superseded by 9-10 for what is carried: no stored curvature and no refresh; the step is a fresh polynomial in G by exact products.
+The gap-free (resolvent, Daleckii-Krein) argument below still applies to the polynomial step.]
 
 The step is known, so the change of G it causes on a given batch is known to first order: delta G = DG[Delta theta]. First-order
 (Rayleigh-Schrodinger) perturbation theory gives
@@ -244,8 +299,9 @@ mu) << c), what binds is how far one step may move, which momentum does not loos
 sqrt(b_k) = (1 - a_k) / (1 + a_k) is the largest b_k without ringing: b_k small where a_k = c (0.012 at a = 0.8), b_k -> 1 only where a_k
 is tiny.
 
-**What momentum is for here is noise, and that is the Kalman filter's job.** [Correction, section 12: batch noise turned out not to be the
-limit; the filter's value, if any, is in predicting the deterministic part, not in averaging noise.] Per mode, the state is the population gradient coordinate
+**The filter, as first designed (record).** [Superseded: this paragraph motivated the filter as a noise remedy. Batch noise is not the
+limit (section 12), and the polynomial step without a filter already removed the oscillation (10.8). The filter is not part of the
+current method; its possible value is as a model of the deterministic per-mode dynamics.] Per mode, the state is the population gradient coordinate
 x_k = u_k . grad L_pop (in parameter space, so it persists across batches); the observation is the minibatch coordinate y_k = x_k + n_k,
 var n_k = R_k (measurable from a split batch); the step uses the estimate x_hat_k: Delta theta_k = - eta_k x_hat_k.
 
@@ -283,7 +339,7 @@ In the full model the prediction is x_hat^- = x_hat + [g(theta + Delta) - g(thet
 gradient, computed on the same batch (one extra gradient, or one G-product). With Delta theta = - eta x_hat this is (1 - a) x_hat per mode.
 The per-tensor run's `--kal_transport` (KronQ, commit 2c18e37) added this change to the momentum; its results are not reviewed here.
 
-**Noise injected by the step.** If the step used the raw minibatch gradient, each step would inject a n into the state:
+**Noise injected by the step.** [Correct algebra, not the bottleneck: section 12.] If the step used the raw minibatch gradient, each step would inject a n into the state:
 x(t+1) = (1 - a) x(t) - a n(t), a process noise of a^2 R per step for every mode (at a = c ~ 0.8 about 0.64 R), not a stage-error term.
 With the step on the estimate, the injected term is a e, the estimation error, which is what the closed-loop matrix above carries; the
 residual process noise w is the coupling and curvature-change part.
@@ -296,13 +352,20 @@ choice of b moves to the estimate of Q, it does not disappear.
 cluster of nearly equal eigenvalues the filter state rotates with the vectors, which brings back the gap division that section 5 avoids
 for the update. The filter state needs its own transport rule (open question 6).
 
-**Status of these statements.** Both closed loops are exact for the linear one-mode model. Whether the oscillation measured in the
+**Status of these statements.** [Answered since: a step with no momentum and a(lambda) in [0, 1] shows no sign alternation in training
+(10.8), so the filter is not needed to remove the oscillation.] Both closed loops are exact for the linear one-mode model. Whether the oscillation measured in the
 current runs is this linear ringing is not established (section 1), and the projection test that would decide it is not pursued. The
 current Kalman runs update C <- C + K (g - C), which is the random-walk prediction, i.e. EMA momentum with an adaptive gain; their
 per-mode gains cannot supply the missing prediction step, which is consistent with the measured independence of the oscillation from the
 per-mode gain, but does not prove that the prediction step would remove it.
 
 ## 7. What the theory guarantees and what it does not
+
+[Superseded in part. The guarantee of the current method is 10.2's: 0 <= a(lambda) <= 1 for every eigenvalue of the step's batch G in
+[0, Lambda], with two limits (10.7): modes above Lambda grow exponentially in d, and the map is for the step's batch only. The items below
+about per-mode refresh bounds, the represented G and the filter belong to the stored-basis design. Measured since: the cost (23 products,
+3.2 s per step, 10.8); a run without the edge regime did not reach a lower loss (10.8, one seed: 0.0023 against the SOAP cooldown's
+0.00139, cause open); the oscillation is gone without a filter (10.8).]
 
 In the linear model, for a step whose eigenvalue estimates are low by at most a factor q_min:
 - every represented mode's own a_k <= c / q_min, so no represented mode flips in this step if c <= q_min;
@@ -329,6 +392,10 @@ Not guaranteed:
 
 ## 8. Open questions for discussion
 
+[Status of each, 2026-10-18: 1 answered by 9.1 (stored representations fail; moot). 2 superseded by 10.1 (Lambda bound; norm guard NEEDS
+WORK). 3 open and central (the stall, 10.8 candidate (a)). 4 moot (no refresh). 5 partly answered (top spread +-0.5 %). 6 moot (no filter).
+7 open. 8 open. 9 (section 11, fitting rate against lift) open.]
+
 1. **Representation of G.** Does a per-layer Kronecker representation, with eta_k = c / lambda_k set from it, give a step operator
    whose true top a (by Lanczos on the full operator) is at or below the intended threshold? If not, which layers or cross-layer
    directions carry the rest, and how are they represented?
@@ -341,7 +408,7 @@ Not guaranteed:
    (`optimizer/kfac_topa.py`, `$SCRATCH/kx_tests/kfac_topa_s{3,4}.json`, `kfac_topa_full.log`). Per Linear / Conv2d layer, bias folded in:
    A = input second moment, S = output-cotangent second moment from 32 Gaussian output probes, modes = products of their eigenvectors;
    lambda per mode either sigma_i alpha_j (one scale per layer, trace-matched) or the measured Gauss-Newton diagonal in that basis; the
-   RMSNorm gains elementwise. eta_k = c / (lambda_k + mu), c = 1, mu = delta x the true top eigenvalue of (2/N) J J^T (183-236). True top
+   RMSNorm gains elementwise. eta_k = c / (lambda_k + mu), c = 1, mu = delta x the true top eigenvalue [central difference, biased low; note 10.8's delta is relative to Lambda = 1.5 x top] of (2/N) J J^T (183-236). True top
    a of (2/N) J F J^T on a 32-sample probe batch (Lanczos 40), curvature from a different batch:
 
    | delta | 1 | 0.1 | 0.01 | 0.001 | 0.0001 |
@@ -377,7 +444,7 @@ Not guaranteed:
      | all 25 layers together (seed 3 / seed 4) | 25.6 / 25.2 | 10.3 / 10.7 | 122 | 16.3 |
 
      - **Both approximations matter, and they are separate.** (1) The Kronecker factorisation inside a layer: with the exact block a
-       single layer stays at or below 1.05 (the bound is c = 1; the excess is the curvature batch differing from the probe batch), where
+       single layer stays at or below 1.05 (the bound is c = 1; the excess is the curvature batch differing from the probe batch and/or the biased product [the block CG used the same biased product]; was: the curvature batch differing from the probe batch), where
        the Kronecker form reaches 25.7. It is the larger error at small mu (122 against 16.3 for the whole network at delta 0.001).
        (2) Treating layers separately (block-diagonal): with every block exact, stepping several layers together exceeds 2, at 2.05-3.95
        for one Swin block's six matrices and 10.3-16.3 for all 25 layers. That is the coupling between layers, which no per-layer
@@ -408,6 +475,8 @@ Not guaranteed:
    error and the gap-free carrying of the update from the step's own delta G.
 8. **The Hessian versus Gauss-Newton.** The residual-curvature term is left out of G; how large it is along the top directions at the
    loss levels of interest.
+9. **Fitting rate against the lift** (section 11). Should a(lambda) toward the smooth end stay below c so the residual that drives the
+   lift is not removed faster than the features move, and can the rate come from the stage identity rather than be tuned?
 
 ## 9. Where the representation question stands, and a way forward (2026-10-18)
 
@@ -434,7 +503,7 @@ Not guaranteed:
   done (cost about 1-1.5 h of login GPU; decision 2026-10-18 not to spend it now).
 
 **What this says.** The per-mode rule cannot be implemented from a stored basis or factorisation of G, because the directions that
-break it are collective across layers and there are many of them (tens to hundreds above the threshold at these mu). What does
+break it are collective across layers and there are many of them (tens above the threshold at these mu (route C smoke: ~84 above 1; not counted otherwise)). What does
 implement it is the operator itself: products G v, which need no kernel and contain every coupling. So the question changes from
 "which basis represents G" to "how to apply a function of G, with a per-mode guarantee, using a few products per step".
 
@@ -457,25 +526,32 @@ What it buys:
 - **The coupled top (open question 2) becomes one scalar.** The guarantee holds for the true operator as long as its top eigenvalue
   stays below Lambda. Stability one step ahead needs Lambda >= lambda_max(G^+), i.e. an upper bound on the top eigenvalue after the step,
   with a margin for the drift (section 3: at most (1 + epsilon)^2 at the top, plus the rotation term). The top eigenvalue can be tracked
-  by a few Lanczos or power steps that reuse the same products, carried from step to step.
+  by a few Lanczos or power steps that reuse the same products, carried from step to step. [Those estimates are lower bounds (10.7);
+  as run, Lambda = 1.5 x a power estimate, which covered the measured +-0.5 % batch spread and the drift (fork, 10.8); no general
+  guarantee without the norm guard.]
 - **No per-mode state for the update.** The map a(lambda) is a function of G, so section 5's gap-free argument applies to the whole
   update: nothing rotates inside clusters.
-- **The filter's prediction is known per mode as a function.** With the step -p(G) x_hat, the prediction x_hat^- = x_hat + G Delta theta
+- [Moot: no filter in the current method.] **The filter's prediction is known per mode as a function.** With the step -p(G) x_hat, the prediction x_hat^- = x_hat + G Delta theta
   = (I - G p(G)) x_hat costs one product, and every mode's transition 1 - a(lambda) is known.
 
 What it costs and where it is limited:
-- **Resolution at the rough end.** A polynomial of degree k cannot follow 1 / lambda below about Lambda / k^2: below that a(lambda) ~
+- **Resolution at the rough end.** A polynomial of degree k cannot follow 1 / lambda below about 4 Lambda / k^2 [corrected, 10.7]: below that a(lambda) ~
   lambda p(0), one step size for all those modes (a global learning rate again, now below a resolution set by k). With Lambda ~ 200 and
-  mu = 0.01 x Lambda, holding a ~ c down to mu needs k of order 10; down to 0.001 x Lambda, of order 30.
+  mu = 0.01 x Lambda, holding a ~ c down to mu needs k of order 20; down to 0.001 x Lambda, of order 60 (~2 sqrt(Lambda / mu), 10.7).
 - **A preconditioner reduces k.** Apply the polynomial to P^1/2 G P^1/2 with P an approximate inverse (the per-layer Kronecker rule or
   exact layer blocks): the guarantee still holds for the true operator, and k depends on the spread of the preconditioned spectrum, not
   of G. The representations that failed as the step are candidates as preconditioners; how much they compress the spectrum is the
   quantity to know (the route-A smoke suggests little for Kronecker: 1-2 CG iterations saved).
-- **k products per step**, each an exact forward-mode J v and a backward pass on the step's batch (roughly 2-3 training steps each).
+- **k products per step**, each an exact forward-mode J v and a backward pass on the step's batch (measured: about 0.14 s each on an A100, ~1 SOAP step; 10.8).
 - **Curvature from one batch.** The guarantee is for the batch's G; on other data the top a was 1.33 for the exact solve. The margin
-  in Lambda has to cover the batch-to-batch spread of the top eigenvalue as well as the drift.
+  in Lambda has to cover the batch-to-batch spread of the top eigenvalue as well as the drift. [Measured: the top's spread is +-0.5 %
+  (fork); the remaining issue is directions weak on the curvature batch and strong on another (route A's 1.33).]
 
 ### 9.3 Questions to think through before any run
+
+[Status: 1 open (the stall, mu). 2 answered by 10.3 (the fresh polynomial is simpler and safer; carrying is worth it only inside its
+accuracy window). 3 partly answered (10.7 audit; fork: +-0.5 % spread, the step's products find the top). 4 open (10.8 candidate (a)).
+5 partly done (section 11).]
 
 1. **Degree against the rough end.** Accept a global step below Lambda / k^2, or find a way to resolve the rough end cheaply (a
    preconditioner that compresses the rough end specifically; a second, slower polynomial for the rough end; or carrying a partial
@@ -496,11 +572,12 @@ Section 9 found that no stored basis or factorisation represents G: the directio
 So nothing in the method uses a basis. Every operation is a function of G applied by exact products G v (forward-mode J v, then a
 backward pass; section 9.1):
 
-- the step: Delta theta = - c q(G) x_hat, with q(lambda) ~ 1 / (lambda + mu);
+- the step: Delta theta = - c q(G) x_hat, with q(lambda) ~ 1 / (lambda + mu) [as run: the raw minibatch gradient g in place of x_hat, 10.8];
 - the filter's prediction: x_hat^- = x_hat + G Delta theta (one product; section 6);
 - the filter's gain: K(G), under the assumption of section 10.5.
 
-Each true eigen-direction of G, whatever its spread over layers, then follows a known scalar map of its eigenvalue lambda. Per-mode
+Each true eigen-direction of G, whatever its spread over layers, then follows a known scalar map of its eigenvalue lambda [audit:
+for the step's batch only, and only inside [0, Lambda], 10.7]. Per-mode
 statements become statements about scalar functions on [0, Lambda], with Lambda an upper bound on the top eigenvalue. Lambda is the only
 global quantity to track, and keeping it above the top eigenvalue after each step replaces the coupled-top condition of section 3
 (NEEDS WORK there).
@@ -532,19 +609,21 @@ higher degree: section 10.7.]** Checked on [0, 200] with c = 1:
 The ideal per-mode rule c lambda / (lambda + mu) is 0.091, 0.5, 0.909 at mu/10, mu, 10 mu. **[Audit, fork: a degree of about
 2 sqrt(Lambda / mu) reaches it to within ~10 % (d 20 at mu = 0.01 Lambda, d 60 at 0.001 Lambda); at d = sqrt(Lambda / mu) the step is
 40-50 % short everywhere, e.g. a = 0.53 at 10 mu and 0.57 at Lambda, because the nonnegative shift bounds r by 2 eps / (1 + eps)
-uniformly. Earlier text here: "sqrt(Lambda / mu) to 1.5 sqrt(Lambda / mu)".]** Plain steps with the same products are 3-10x slower at lambda ~ mu and below.
+uniformly. Earlier text here: "sqrt(Lambda / mu) to 1.5 sqrt(Lambda / mu)".]** Plain steps with the same products are 3-18x slower at lambda ~ mu and below.
 Caveat on the comparison: the d products of the polynomial are on one batch and one frozen linearisation; d plain steps would see d
 batches and move the weights d times.
 
 **Acceleration without ringing.** Chebyshev acceleration oscillates, but here the oscillation happens inside the step, on the frozen
 linear model of the stage. Training only sees the final per-mode factor 1 - a(lambda), with a in [0, 1]: monotone for every mode. In the
 chain's terms, one step is one stage, the polynomial is an accelerated solve of that stage's linear model, and the stage-error limit
-(section 4) is what keeps that linear model valid. This answers the question of section 9.3 on acceleration against oscillation for this
-scheme: no per-mode oscillation in time at all, at a cost of d products per step.
+(section 4) is what keeps that linear model valid. For this scheme: no per-mode oscillation in time at all, at a cost of d products per step. Confirmed in training: no sign
+alternation at lags 1-10 in any decile (10.8).
 
 **Why not conjugate gradients (Hessian-free).** The CG residual polynomial has its roots at the Ritz values, inside the spectrum, so it
 is negative between them, and those modes are overshot (a > 1, a flip) until CG has converged. Example: 400 modes, 8 CG steps, residual
-polynomial negative on 55 % of the modes (minimum -12), at eigenvalues from 0.5 to 183. A fixed nonnegative residual polynomial
+polynomial negative on 55 % of the modes (minimum -12), at eigenvalues from 0.5 to 183 (spectrum: 380 eigenvalues uniform on [0, 1]
+and 20 uniform on [10, 200], numpy rng seed 0, right-hand side standard normal; the fork's audit got 42 % on its own spectrum, 10.7, so the
+share depends on the spectrum; the sign change between Ritz values does not). A fixed nonnegative residual polynomial
 avoids this by construction. It needs the interval [mu, Lambda + mu], not the right-hand side.
 
 ### 10.3 Carried solve: cheaper per step, with an accuracy window
@@ -579,29 +658,37 @@ complex-root window).
 
 ### 10.5 The gain as a function of G (assumption)
 
+[Moot for the current method (no filter). R(lambda) was checked (10.7b: slope 0.90-0.92); Q(lambda) was not.]
+
 Under the common approximation that the minibatch gradient-noise covariance is proportional to the Gauss-Newton matrix (noise along a
 mode ~ lambda / B), the observation noise R and the steady-state gain depend only on lambda, so K = K(G) is applied by products as
 well, and no per-mode filter state has to be stored or transported (section 6's open problem). **Not verified for these runs.** The
 check: split-batch noise variance of the gradient along a few Lanczos directions of G, against their eigenvalues. It needs no training.
 
-### 10.6 The method, as it now stands, and what is open
+### 10.6 The method, as it stood before training, and what was open
+
+[Superseded by the Current status block; the per-item status flags below record what has been measured since.]
 
 Per step: (i) one forward-mode and backward pass per product, d products; (ii) the step -c q(G) x_hat with the nonnegative-residual
-polynomial on [mu, Lambda + mu]; (iii) the stage-error check on the step (section 4), which sets mu; (iv) the step-aware filter
+polynomial on [mu, Lambda + mu]; (iii) the stage-error check on the step (section 4), which sets mu [as run: mu = 0.01 Lambda fixed and the check only halves; stage error
+0.006 against 0.1, so mu was not set by the rule, 10.8]; (iv) [moot: no filter in the current method] the step-aware filter
 prediction (one product) and update with K(G); (v) Lambda kept above the top eigenvalue by a few Lanczos steps reusing products,
 carried between steps, with a margin.
 
 Open:
-1. **Lambda's margin (the central risk; audit, section 10.7).** Drift per step (at most (1 + epsilon)^2 at the top plus the rotation term, section 3), the batch-to-batch spread
+1. **Lambda's margin (the central risk; audit, section 10.7).** [Measured: did not arise at these checkpoints (top spread +-0.5 %, the
+   step's products find the top; in training the top stayed at 194-199 against Lambda ~ 290). Remains a risk elsewhere; norm guard
+   NEEDS WORK.] Drift per step (at most (1 + epsilon)^2 at the top plus the rotation term, section 3), the batch-to-batch spread
    of the top eigenvalue (route A's 1.33, section 9.1), and the residual-curvature term of the Hessian (open question 8).
-2. **mu.** The resolution floor of degree d is about Lambda / d^2 (from the table: d ~ sqrt(Lambda / mu)), and the stage-error floor is
+2. **mu.** The resolution floor of degree d is about 4 Lambda / d^2 (d ~ 2 sqrt(Lambda / mu), 10.7), and the stage-error floor is
    section 4's. mu = max of the two, so d is the price of reaching further into the rough end.
-3. **Cost.** d products of about 2-3 passes each, against one pass for a plain step: d ~ 20-60 at mu = 0.01-0.001 Lambda (audit:
+3. **Cost.** [Measured: 23 products, 3.2 s per step, ~22x a SOAP step; at d 20, mu 0.01 Lambda the per-step progress did not pay for it
+   (10.8).] d products of about 2-3 passes each, against one pass for a plain step: d ~ 20-60 at mu = 0.01-0.001 Lambda (audit:
    d ~ 2 sqrt(Lambda / mu) for ~10 % accuracy; the earlier "10-60" took d = sqrt(Lambda / mu) at the low end). Whether the
    per-step progress at the rough end pays for it is the question for the first experiment.
 4. **Batch.** The polynomial is designed for the batch's G; its guarantee for the population needs Lambda to cover other batches' top
    eigenvalues (1.33 in route A: the exact inverse on one batch is not exact on another).
-5. **The noise assumption of 10.5.**
+5. **The noise assumption of 10.5.** [R(lambda) checked: slope 0.90-0.92 (10.7b); Q(lambda) not checked; moot without a filter.]
 6. **Literature.** Polynomial preconditioning and Chebyshev semi-iteration (classical numerical linear algebra); Hessian-free
    optimization (Martens 2010) uses CG, which flips modes before convergence (10.2); whether nonnegative-residual polynomial steps
    inside a trust region have been used for network training is to be checked.
@@ -648,17 +735,17 @@ Independent checks (CPU, no data; `optimizer/audit_sec10.py`, run in the Shifter
   lambda as well as R; the proposed split-batch check tests R only.
 - **The rough end below mu still moves at one step size** (a ~ c lambda q(0) there), the global-learning-rate behaviour section 4 already
   names; with d ~ 20 and Lambda ~ 200 that is everything below ~ 2. How much of the spectrum lies there is not measured.
-- **For the proposed first training comparison (10.6, 2):** include the safeguard above and a Lambda margin, log every step's predicted
+- **For the proposed first training comparison (proposed order, item 2, below):** include the safeguard above and a Lambda margin, log every step's predicted
   factor check and the number of rejected steps, and compare per unit of compute counting d products at their measured cost.
 
-Proposed order of the first measurements (none run; each needs explicit approval):
+Proposed order of the first measurements [both run since: results in 10.7b and 10.8]:
 1. The noise assumption of 10.5 on stored checkpoints: split-batch gradient-noise variance along a few Lanczos directions of G against
    their eigenvalues, with exact products. No training; a few minutes.
 2. A short training comparison from a stored checkpoint: the fresh polynomial step at d ~ 20 (mu ~ 0.01 Lambda) against SOAP.
    Measured: per-mode monotonicity (no sign alternation; section 6), the stage error per step, the top eigenvalue against Lambda,
    and loss per unit of compute.
 
-### 10.7 Results of the first check (2026-10-18)
+### 10.7b Results of the first check (2026-10-18)
 
 **Noise against curvature (assumption of 10.5).** `optimizer/noise_vs_curv.py`, seed 3, step 24,000, exact products. 60 directions: 40
 Ritz vectors of G on 32 pairs, spreading down from the top, and 20 random. lambda_u = u^T G u on 64 other pairs; per-sample noise
@@ -673,7 +760,7 @@ Over 6-7 orders of magnitude of lambda the noise follows the curvature with a sl
 directions) the ratio is constant within 2-3x. Among the top directions it varies 30-50x, but those directions carry a persistent mean:
 mean^2 / noise variance of the batch mean is 1.5-205 there, against <= 1 elsewhere. So K(lambda) from lambda alone would misestimate the
 observation noise by up to ~10x along some top directions, where the signal is strong. Within 2-3x, the assumption holds toward the
-rough end, where the filter matters most.
+rough end, where the filter would matter most [moot: no filter in the current method].
 
 **The polynomial step in the training harness (smoke).** `optimizer/poly_step.py`, `swin_kalman.py --poly d`. From SOAP 24k seed 3,
 10 steps on the login GPU, d = 20, delta = 0.01, c = 0.5, margin 1.5, curvature on 32 of the 128 pairs:
@@ -682,7 +769,7 @@ rough end, where the filter matters most.
 - Stage error 0.006-0.009, no halving.
 - Validation 0.00282 at the checkpoint, 0.00258 after 5 steps, 0.00253 after 10.
 
-The drop is of the size a SOAP cooldown also gives (the decay branches reached ~0.002), so the comparison needs a SOAP-cooldown arm,
+The drop is of the size a SOAP cooldown also gives (the 24k decay branches of the long runs reached ~0.002; the 8,000-step cooldown of 10.8 reached 0.00139), so the comparison needs a SOAP-cooldown arm,
 not only constant-lr SOAP. First version of the code: the harness's TF32 forward made the measured stage error ~15 at every step size
 (TF32 noise ~1e-3 swamps J Delta); the step now runs in fp32.
 
@@ -691,7 +778,8 @@ not only constant-lr SOAP. First version of the code: the harness's TF32 forward
 Question (user): is the edge of stability (EoS) only beneficial because of a single global learning rate, so that a per-mode method
 sidesteps it? Web literature search (Exa was not available; built-in web search). The answer splits into three effects.
 
-1. **Speed: yes, a global-step effect, and the per-mode method subsumes it.** Steps above 2/L help gradient descent because one scalar
+1. **Speed: yes, a global-step effect, and the per-mode method subsumes it on the linear model of a stage.** [Not shown in measured
+   progress: in training the polynomial step was slower per unit time and stalled (10.8).] Steps above 2/L help gradient descent because one scalar
    step size cannot fit a spread spectrum. Time-varying schedules with occasional steps above 2/L ("silver" stepsizes, Altschuler and
    Parrilo) accelerate gradient descent on convex problems, with an iteration count of about eps^-0.786 [1]. That is a scalar schedule
    approximating the acceleration a polynomial in the operator gives directly. The step of section 10.2 is such a polynomial (Chebyshev,
@@ -718,7 +806,7 @@ sidesteps it? Web literature search (Exa was not available; built-in web search)
    are c and mu (mu large is gradient-descent-like).
 
 Consequence for the method:
-- The comparison now running (section 10.6) measures training and validation loss against compute. It has to be read for laziness
+- The comparison (10.8) measures training and validation loss against compute. It has to be read for laziness
   too: if validation stalls while the batch loss keeps falling, or if the kernel stops changing, that is effect 3.
 - A measurable proxy: the change of the top eigenvalues and eigen-directions of G per unit of loss decrease, polynomial step against
   SOAP.
@@ -750,8 +838,8 @@ raw minibatch gradient (no filter), 600 steps.
 
 | Arm | Validation at the end | Training time | Per step |
 |---|---|---|---|
-| SOAP, linear cooldown to 0 over 8,000 steps | 0.00139 | 1,162 s | 0.036 s |
-| SOAP, constant lr, 8,000 steps | 0.00279 | 1,183 s | 0.036 s |
+| SOAP, linear cooldown to 0 over 8,000 steps | 0.00139 | 1,162 s | 0.145 s |
+| SOAP, constant lr, 8,000 steps | 0.00279 | 1,183 s | 0.148 s |
 | Polynomial, c = 1, 600 steps | 0.00223 | ~1,900 s | 3.2 s |
 | Polynomial, c = 0.5, 600 steps | 0.00228 | ~1,900 s | 3.2 s |
 
@@ -761,16 +849,20 @@ raw minibatch gradient (no filter), 600 steps.
   band of one mode's lag 1: about +-0.045. Against SOAP (lag 2 -0.13 to -0.25) and per-mode Kalman (lag 1 -0.18 to -0.23, lag 2 -0.35 to
   -0.48, 99-100 % negative): **no sign alternation at any lag in any decile.** The small flat positive correlation is a slowly varying
   mean plus noise, i.e. the monotone per-mode behaviour of section 10.2.
-- **Stability.** No step halved (stage error median 0.006, maximum 0.018). The tracked top eigenvalue went 141 (first step) -> 194-199
-  and stayed there; Lambda = 1.5x it at every step, so the top never came near Lambda. No sharpening.
-- **Progress.** A fast drop over the first ~50 steps (0.00282 -> 0.0024), then a stall near 0.0023. Per step about 80x the cost of a SOAP
-  step. At equal time the SOAP cooldown is far ahead.
+- **Stability.** No step halved (stage error median 0.006, maximum 0.018). The tracked top eigenvalue went 141 (the unconverged first power
+  estimate; exact at the checkpoint: 194) -> 194-199 and stayed there; Lambda = 1.5x it at every step, so the top never came near Lambda.
+  No sharpening. The run had no norm guard; stage-error halving was the only protection. **A flat top is also no lift at the top: consistent
+  with laziness (section 11, THEORY 20(iv)); the rough end was not measured (NEEDS WORK).**
+- **Progress.** A fast drop over the first ~50 steps (0.00282 -> 0.0024), then a stall near 0.0023. Per step about 22x the cost of a SOAP
+  step (3.2 s against 0.145 s; the harness's s_per_step divided by the absolute step number, which gave 0.036 s and "80x" before this
+  correction). At equal time the SOAP cooldown is far ahead.
 - **Reading.** The residual gradient per mode is near white once the step has removed the predictable part. The fork's guarded run
   (login GPU, 300 steps) found the one-step prediction without a filter slightly worse than zero (innovation ratio 1.12-1.28). Both
   were read as the noise floor of an unfiltered step. **That reading was wrong: an 8x gradient batch left the stall unchanged (addendum
   below; section 12).** A slower lift (section 11) is not excluded; the top eigenvalue did not
   move, the rough end was not measured.
-- **Next** (section 10.6, revised; superseded by the addendum and section 12: the noise arms are dropped): arms that cut noise and cost while staying inside the stability radius. (a) A large gradient batch
+- **Next** (section 10.6, revised) [Superseded by the addendum and section 12: (a), (b) and (d) are dropped (noise arms); (c), the
+  hybrid, stays as a cost option; the norm guard stays (NEEDS WORK)]: arms that cut noise and cost while staying inside the stability radius. (a) A large gradient batch
   (the gradient is ~1 of ~24 passes per step). (b) The step-aware filter with a scalar gain. (c) A hybrid: the polynomial every k
   steps, with plain steps at eta = 1/Lambda in between (a(lambda) = lambda / Lambda <= 1 for every mode, one pass). (d) The hybrid
   plus the filter. Plus the fork's norm guard.
@@ -780,7 +872,9 @@ raw minibatch gradient (no filter), 600 steps.
   so the noise was removed, but progress did not change. Remaining candidates: (a) the damping mu = 0.01 Lambda ~ 2.9 freezes every mode
   with lambda << mu (a = c lambda / mu), and the measured spectrum reaches 1e-4; the stage error (0.006) is far below its limit (0.1), so
   mu is set much more conservatively than the stage-error rule of section 4 would; (b) a slower lift (section 11). Next test: delta =
-  0.001 with d ~ 60.
+  0.001 with d ~ 60. Supporting this: the fork's `stage_curv.py` (commit be99d2b; SOAP 24k s3, 2 batches) found stage errors 0.010 /
+  0.015 / 0.022 at mu = 0.01 / 0.003 / 0.001 Lambda (d 20 / 37 / 64) and 0.087 at 4x the step at 0.001; the second-order term predicts it to
+  1-2 %; the kernel's change is not the binding limit at these step sizes.
 
 ## 12. Batch noise is not the limit (consolidated, 2026-10-18)
 
@@ -794,13 +888,15 @@ The same conclusion has come out of four separate measurements. It is stated her
 | Progress of the polynomial step | an 8x gradient batch (1,024 pairs) leaves validation unchanged to <1 % over 100 steps (0.00235 vs 0.00236) | section 10.8 addendum |
 
 **Statement.** At batch 128 on this problem, minibatch noise is a minority of the gradient's step-to-step fluctuation. It does not
-drive the basis rotation, does not change the curvature's top, and has no measurable effect on the polynomial step's progress. What
+drive the basis rotation, does not change the curvature's top, and has no measurable effect on the polynomial step's progress (one seed, 100 steps, c = 1). Some batch noise propagated through the
+optimizer is present at the smooth end (F4: ~17 %). What
 remains is deterministic: the dynamics of the step and of the kernel.
 
 **What this changes in the method.**
 - The noise-injection argument of section 6 (a^2 R per step) is correct algebra but not the bottleneck.
-- The Kalman filter is not needed as a noise remedy. Its value, if any, is as a model of the deterministic per-mode dynamics (the
-  prediction step), which is the per-mode model of training the project wants. Its gain K(lambda) (10.5) is a secondary detail.
+- The Kalman filter is not needed as a noise remedy and is not part of the current method. Whether a filter is useful as a model of the
+  deterministic per-mode dynamics is open: the unfiltered one-step prediction did worse than predicting zero (10.8, fork). (The earlier
+  per-tensor Kalman line was dropped for a different reason: too much work for the payoff, with no theory predicting it.)
 - The stall of the polynomial step (10.8) has to be explained by the step rule or by the kernel: the damping mu freezing the rough end,
   or a slower lift (section 11).
 - No further arm should be justified by noise reduction without a measurement that noise matters for it.

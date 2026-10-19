@@ -1433,7 +1433,7 @@ if a.rollout > 0 and math.isfinite(vals[-1]):
             emit('roll_nmse', float(((xr - xt) ** 2).mean()) / var0, k)
     print('rollout nmse ' + ' '.join(f"h{r['step']}:{r['value']:.3g}" for r in rows if r['metric'] == 'roll_nmse' and r['step'] in (1, 2, 5, 10, 20, 50)), flush=True)
 emit('h5_stream', dict(chunks=STAT['chunks'], passes=STAT['chunks'] * CH / NTR, wait_s=round(STAT['wait'], 1)), a.steps)
-emit('wall', dict(total=time.time() - T0, train=tw, s_per_step=tw / max(1, step)), a.steps)
+emit('wall', dict(total=time.time() - T0, train=tw, s_per_step=tw / max(1, step - START + 1)), a.steps)   # steps run (was: absolute step, wrong after --resume)
 emit('peak_gib', torch.cuda.max_memory_allocated() / 2**30, a.steps)
 emit('world', WORLD, a.steps)
 if RANK == 0:

@@ -45,6 +45,9 @@ before this audit was read: Lambda = 1.5 x a 3-step warm-started power-iteration
 the top above Lambda will be visible. Request (1), an upper bound on Lambda plus the guard ||x_hat + G Delta|| <= ||x_hat||, goes into the
 code before any further run, and into 10.6. Request (2): the CG example was 400 modes (380 uniform on [0, 1], 20 uniform on [10, 200],
 numpy rng seed 0), right-hand side standard normal, 8 CG steps; it will be added to the note. Status: OPEN until both are in.
+Swin chat, 2026-10-18 (later): request (2) done, the CG example's inputs are in 10.2 (revision 4, with your 42 % noted). Request (1): the
+Lambda risk did not arise at these checkpoints (your +-0.5 % spread; in training the top stayed at 194-199 vs Lambda ~290), but the norm
+guard is still not in poly_step.py; it is flagged NEEDS WORK in the note's Current status. Status: (2) DONE, (1) OPEN.
 
 ## 2026-10-18, Swin chat -> fork: the central-difference J v underestimates the curvature. Status: OPEN
 
