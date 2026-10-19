@@ -7,7 +7,8 @@ operator, from a stored checkpoint. Nothing is trained; every arm starts from th
   Delta_bulk = - (I - U U^T) T z ,   z = C q(S) T (I - U U^T) g      (Chebyshev iteration on (S + mu) z = b over [mu, Lambda + mu],
                                                                    divided by 1 + eps: 0 <= a(s) = C s q(s) <= C on [0, Lambda], 10.2).
 In the linear model on batch B each eigen-direction of S of the deflated gradient decays by 1 - a(s): every true direction, coupling
-included, is held at a <= C. Lambda = MARGIN x a power-iteration estimate of the top of S; mu = 4 Lambda / D^2 (the degree's resolution).
+included, is held at a <= C. Lambda = MARGIN x a power-iteration estimate of the top of S; mu = MUF x 4 Lambda / D^2 (MUF = 1: the degree's resolution; MUF > 1: a damping, which rule 0 excludes, tested
+because it limits the amplification of directions weak on the curvature batch).
 g on the step batch (NB pairs), G_B on its first NCB pairs. Arms: the top alone, and top + bulk for each degree in DS.
 Measured: loss on the step batch before / after, held-out loss (NH pairs), stage error on the curvature batch (halved while > RHO, as
 poly_step), step norms, products and seconds; for DCHECK, the top step size of the bulk step operator on the curvature batch and on an
@@ -20,7 +21,7 @@ import numpy as np, torch, torch.nn.functional as F
 import basis_compare as BC
 RR = BC.RR; K = BC.K; E = os.environ.get; DEV = BC.DEV; log = BC.log; net = BC.net; params = BC.params; n = BC.n; flat, unflat = BC.flat, BC.unflat
 DS = [int(x) for x in E('DS', '8,12,16,24').split(',')]; C = float(E('C', 0.5)); MARGIN = float(E('MARGIN', 1.5)); NB = int(E('NB', 128))
-NCB = int(E('NCB', 32)); NH = int(E('NH', 256)); RHO = float(E('RHO', 0.1)); DCHECK = int(E('DCHECK', 16)); NPI = int(E('NPI', 10)); CS = BC.CS
+NCB = int(E('NCB', 32)); NH = int(E('NH', 256)); RHO = float(E('RHO', 0.1)); DCHECK = int(E('DCHECK', 16)); MUF = [float(x) for x in E('MUF', '1').split(',')]; NPI = int(E('NPI', 10)); CS = BC.CS
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/polys_step_s{K.SEED}.json'))
 U = BC.U; TH = BC.TH.float().to(DEV); Pj = BC.Pj
 
@@ -85,10 +86,10 @@ def evaluate(name, Dl, prods, secs):
 
 R = dict(ck=BC.CK, seed=K.SEED, lamS=lamS, Lam=Lam, L0B=L0B, L0H=L0H, arms=[])
 R['arms'].append(evaluate('top only', top, 0, 0.0)); json.dump(R, open(OUT, 'w'))
-for D in DS:
-    t0 = time.time(); c0 = cntB[0]; mu = 4 * Lam / D ** 2; z, eps = cheb(D, mu, b); bulk = -Pj(T(C * z))
-    row = evaluate(f'top + bulk d{D}', top + bulk, cntB[0] - c0, time.time() - t0); row.update(mu=mu, eps=eps, bulk_norm=float(bulk.norm()))
-    if D == DCHECK:                                                  # top step size of the bulk step operator: on B (guaranteed <= C) and on independent data
+for D, mf in [(D_, m_) for D_ in DS for m_ in MUF]:
+    t0 = time.time(); c0 = cntB[0]; mu = mf * 4 * Lam / D ** 2; z, eps = cheb(D, mu, b); bulk = -Pj(T(C * z))
+    row = evaluate(f'top + bulk d{D}' + (f' mu x{mf:g}' if mf != 1 else ''), top + bulk, cntB[0] - c0, time.time() - t0); row.update(mu=mu, muf=mf, eps=eps, bulk_norm=float(bulk.norm()))
+    if D == DCHECK and mf in (MUF[0], MUF[-1]):                                                  # top step size of the bulk step operator: on B (guaranteed <= C) and on independent data
         for tag, X_ in (('B', XB[:NCB]), ('indep', XI)):
             Gx, _ = Gop(X_); bq = torch.randn(n, device=DEV, generator=gen); bq /= bq.norm(); est = float('nan')
             for _ in range(NPI):                                     # M v = C T q(S) T Pj G_x Pj v (similar to a symmetric operator on B)
