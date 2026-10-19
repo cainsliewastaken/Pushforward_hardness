@@ -36,6 +36,7 @@ import repr_routes as RR
 K = RR.K; E = os.environ.get; DEV = K.DEV; log = K.log; net = K.net; params = K.params; NAMES = [n for n, _ in net.named_parameters()]
 CK = E('CK', 'soap:24000'); BULK = E('BULK', 'kfac'); STEPS = int(E('STEPS', 400)); C = float(E('C', 0.5)); R = int(E('R', 50))
 NPR = int(E('NPR', 32)); NPB = int(E('NPB', 32)); NS = int(E('NS', 32)); RHO = float(E('RHO', 0.1)); THMIN = float(E('THMIN', 1.0))
+FILTER = int(E('FILTER', 1)); POWER = float(E('POWER', 1.0))   # ablation: FILTER=0 steps on the raw deflated gradient; POWER=0.5 scales by (d d_med)^-1/2
 NM = int(E('NM', 4096)); VAL_EVERY = int(E('VAL_EVERY', 50)); BS = int(E('BS', 128)); ETA_K = float(E('ETA_K', 0.05)); KMIN = float(E('KMIN', 0.02))
 BASIS = os.path.expandvars(E('BASIS', f'$SCRATCH/basis_repro/basis_s{K.SEED}_nc1024_A_grad.pt'))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/bulkstep/{BULK}_s{K.SEED}.json'))
@@ -72,7 +73,7 @@ S0 = torch.load(os.path.expandvars(f'$SCRATCH/swin_long24/state/L_{kind_}_s{K.SE
 net.load_state_dict(S0['net'])
 dU = torch.load(BASIS, weights_only=False); th = torch.as_tensor(dU['th']); res = torch.as_tensor(dU['res']); keep = (th >= THMIN) & (res <= 0.1 * th)
 U = dU['V'][torch.nonzero(keep).flatten()].to(DEV).float(); U /= U.norm(dim=1, keepdim=True); TH = th[keep].float().to(DEV); del dU
-log(f'== bulkstep {BULK} {CK} seed {K.SEED}: {U.shape[0]} exact top modes (theta {float(TH.min()):.3g} .. {float(TH.max()):.4g}), c {C}, {STEPS} steps')
+log(f'== bulkstep {BULK} {CK} seed {K.SEED}: {U.shape[0]} exact top modes' + (f' (theta {float(TH.min()):.3g} .. {float(TH.max()):.4g})' if len(TH) else '') + f', c {C}, {STEPS} steps, filter {FILTER}, power {POWER}')
 
 # ---- the per-layer bulk optimizer
 MODS = [(n, m) for n, m in net.named_modules() if isinstance(m, (nn.Linear, nn.Conv2d))]
@@ -101,8 +102,10 @@ class Bulk:
         self.eprev = None; self.refresh_secs = []
     def refresh(self):                                               # basis and per-coordinate curvature of the deflated kernel
         t0 = time.time(); X = XP; f0 = net(X).detach(); N = f0.numel()
-        JU = torch.stack([RR.Jv_exact(X, unflat(U[k])).flatten() for k in range(U.shape[0])], 1)   # (N, k)
-        Vo, _ = torch.linalg.qr(JU); del JU
+        if U.shape[0]:
+            JU = torch.stack([RR.Jv_exact(X, unflat(U[k])).flatten() for k in range(U.shape[0])], 1)   # (N, k)
+            Vo, _ = torch.linalg.qr(JU); del JU
+        else: Vo = torch.zeros(N, 0, device=DEV)
         ins, outs = {}, {}; hs = []
         for li, (n, m) in enumerate(MODS):
             def fh(mod, inp, out, li=li): ins[li] = layer_input(mod, inp[0].detach()); outs[li] = out
@@ -129,10 +132,13 @@ class Bulk:
             self.Q[li] = (QL, QR); self.d[li] = dd
         for i in EW: self.d[('e', i)] = sum(G_[i] ** 2 for G_ in Gs) * (2 / N) / NPR
         del Gs; self.refresh_secs.append(time.time() - t0)
+    def scale(self, d):                                              # the per-coordinate divisor: d (power -1) or sqrt(d d_median) (power -1/2)
+        d = d.clamp_min(1e-30)
+        return d if POWER == 1.0 else d ** POWER * d.median() ** (1 - POWER)
     def coords(self, li, M_): QL, QR = self.Q[li]; return QL.T @ M_ @ QR
     def back(self, li, Mc): QL, QR = self.Q[li]; return QL @ Mc @ QR.T
     def filt(self, gb):                                              # step-aware Kalman update in parameter space
-        if self.xh is None: self.xh = [g_.clone() for g_ in gb]; return
+        if self.xh is None or not FILTER: self.xh = [g_.clone() for g_ in gb]; return
         e = [g_ - p_ for g_, p_ in zip(gb, self.pred)]
         for i in range(len(params)):
             if self.eprev is not None and not self.just_refreshed:
@@ -143,11 +149,11 @@ class Bulk:
     def build(self, delta):                                          # step and planned per-coordinate response from x_hat
         dl = [torch.zeros_like(q) for q in params]; acoef = {}; self.nclip = 0; self.ntot = 0
         for li, (n, m) in enumerate(MODS):
-            xc = self.coords(li, to_mat(m, self.xh)); raw = -C * xc / self.d[li].clamp_min(1e-30); dc = raw.clamp(-delta, delta)
+            xc = self.coords(li, to_mat(m, self.xh)); raw = -C * xc / self.scale(self.d[li]); dc = raw.clamp(-delta, delta)
             self.nclip += int((raw.abs() > delta).sum()); self.ntot += raw.numel()
             acoef[li] = (self.d[li] * dc.abs() / xc.abs().clamp_min(1e-30)).clamp(0, 1); from_mat(m, self.back(li, dc), dl)
         for i in EW:
-            raw = -C * self.xh[i] / self.d[('e', i)].clamp_min(1e-30); dc = raw.clamp(-delta, delta)
+            raw = -C * self.xh[i] / self.scale(self.d[('e', i)]); dc = raw.clamp(-delta, delta)
             self.nclip += int((raw.abs() > delta).sum()); self.ntot += raw.numel()
             acoef[('e', i)] = (self.d[('e', i)] * dc.abs() / self.xh[i].abs().clamp_min(1e-30)).clamp(0, 1); dl[i] = dc
         return dl, acoef
@@ -239,7 +245,7 @@ for t in range(STEPS):
         REC['val'].append((t + 1, val_loss()))
         log(f'   step {t + 1}: val {REC["val"][-1][1]:.5e} train {np.mean(REC["loss"][-VAL_EVERY:]):.5e} | {time.time() - t00:.0f}s'
             + (f' | delta {B.delta:.2e} rho {rho:.3f} K median {REC["K"][-1]:.3f} clipped {np.mean(REC["clipped"][-VAL_EVERY:]):.4f} | refreshes {len(B.refresh_secs)} ({np.mean(B.refresh_secs):.0f}s each)' if BULK != 'soap' else ''))
-REC['resp'] = resp.report(); REC.update(steps=STEPS, c=C, R=R, npr=NPR, npb=NPB, ntop=int(U.shape[0]), secs=time.time() - t00)
+REC['resp'] = resp.report(); REC.update(filter=FILTER, power=POWER, steps=STEPS, c=C, R=R, npr=NPR, npb=NPB, ntop=int(U.shape[0]), secs=time.time() - t00)
 if BULK != 'soap': REC['refresh'] = B.refresh_secs
 r_ = REC['resp']; log(f'   response in own basis (block 1, {r_["n"]} coordinates): a median {r_["a_median"]:.3f} [{r_["a_q25"]:.2f}, {r_["a_q75"]:.2f}], share > 1 {r_["share_gt1"]:.3f}, '
                      f'> 2 {r_["share_gt2"]:.3f}, self R^2 median {r_["self_r2_median"]:.3f}, lag-1 of g median {r_["lag1_median"]:+.3f}')
