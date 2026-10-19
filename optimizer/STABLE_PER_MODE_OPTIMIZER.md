@@ -1648,3 +1648,27 @@ missing.**
   Cost: ~300 steps with one extra gradient each, a few minutes of one GPU.
 - **M2 (after M1).** The controller in training from SOAP 24k, against the SOAP cooldown at equal wall time, with the oscillation probe
   and the backstop logged.
+
+### 17.8 M1 result: in SOAP's basis a coordinate's response is not a property of the coordinate (2026-10-18)
+
+`osc_probe.RespProbe` (65f3564) in the harness, SOAP b1 0.98, lr 4.24e-3, constant, from SOAP 24k, seeds 3 and 4, 400 steps (first 20
+dropped), fp32; 16,380 modes of block 1 sampled evenly over the deciles of SOAP's diagonal stiffness a = lr lambda / sqrt(v), basis fixed
+at the start. Measured per mode and step: a_k = 1 - g_k(after) / g_k(before) on the same batch. `resp_report.py`; outputs
+`$SCRATCH/resp/m1/resp_s*.pt`, `resp_report_s*.json`. The two seeds agree to within ~0.02 in every entry.
+
+| Decile of diagonal a (1.7e-3 .. 7.8e-2) | measured a_k: median [IQR] | share > 1 / > 2 | variance explained by the mode's own mean | lag-1 ACF of a_k | own weight change explains the gradient change (median R^2) | AUC of the filtered estimate for a flip next step (free estimator) |
+|---|---|---|---|---|---|---|
+| lowest | 0.72-0.77 [-0.14, 1.68] | 0.40-0.42 / 0.19-0.20 | 0.005-0.006 | -0.01 | 0.010-0.011 | 0.54 (0.51) |
+| middle (5) | 0.83-0.86 [-0.10, 1.84] | 0.45-0.46 / 0.22 | 0.008-0.009 | -0.02 | 0.016-0.017 | 0.56 (0.52) |
+| highest | 0.96-0.99 [0.00, 1.98] | 0.49-0.50 / 0.24-0.25 | 0.008-0.009 | -0.03 | 0.067-0.070 | 0.55 (0.52) |
+
+- **a_k is not a property of the mode.** Its own time average explains < 1 % of its variance and it has no memory from step to step.
+  Each coordinate's same-batch response is ~0.8 on average with a spread from about -0.1 to 1.9: 40-50 % of mode-steps overshoot (a > 1)
+  and ~20 % would grow (a > 2) if it were a mode.
+- **Coupling sets the response.** The mode's own weight change explains 1-7 % of its gradient change; the rest comes from other modes
+  moving. The diagonal stiffness (1e-3 .. 1e-1) is 10-500x smaller than the measured response.
+- **Not predictable from the past.** A filtered estimate predicts the next step's flip at AUC 0.54-0.57, the free estimator at 0.51.
+- Noise: the spread grows as |g_k| falls (IQR -2.6 .. 4.1 in the smallest quintile), as expected.
+- **Consequence for 17.3 in SOAP's basis:** per-coordinate feedback has nothing stable to control. Either a basis whose coordinates
+  behave like modes, or the coupling removed at its source. M1b (running) tests the second: the top ~237 modes taken exactly
+  (`hybrid_top.py`), SOAP for the rest, with SOAP fed either the full or the top-deflated gradient.
