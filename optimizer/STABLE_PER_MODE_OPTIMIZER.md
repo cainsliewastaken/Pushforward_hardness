@@ -1323,7 +1323,8 @@ rough end. The basis grows downward as training removes error.
    **[Audit, fork: deflation removes the scale, not the crowding. Lanczos resolves a single pair by its relative gap,
    (lambda_j - lambda_{j+1}) / (lambda_{k+1} - lambda_min); toward the rough end the eigenvalues crowd (most of ~3M lie below 0.01), so
    relative gaps shrink with depth even after deflation. 13.3: below theta ~ 1 nothing converges or reproduces in 342 steps even on
-   1,024 pairs. R1 measures this; the expectation should be clusters, not pairs, below ~1. 15.6.]**
+   1,024 pairs (undeflated). R1 measures this; whether single pairs or only groups resolve depends on the unmeasured density below ~1.
+   15.6 item 3 (revised).]**
    Projection here is the eigensolver's locking (a search tool); nothing found is stepped by a polynomial.
 3. **The frontier moves down as error is removed.** A found mode is stepped at its own rate until its error is cleared, then joins the
    kept set. The method looks progressively further into the rough subspace. The order is top first, so there is a spectral bias in
@@ -1339,7 +1340,8 @@ set by the top eigenvalue of the step operator sum_k F_k u_k u_k^T G, not by eac
 eigenvectors of the current G (stale, rotated, found on different batches or deflated operators) the operator couples them, and its top
 exceeds max_k a_k: section 3's NEEDS WORK, measured here as top a 0.61-0.79 against c = 0.5 for a cached Ritz operator (13.2). A per-mode
 curvature check is the insufficient condition of section 3; the guard has to be the coupled top (a few power iterations on the step
-operator per step, or the norm guard). 15.6.]**
+operator per step, or the norm guard). 15.6. Revised: for converged, reproducible kept vectors the newer data put this coupling small
+(15.6 item 2); the risk that remains is unconverged vectors (item 1).]**
 
 ### 15.4 Issues to work out
 
@@ -1369,20 +1371,36 @@ Checked: the Chebyshev bound of 15.1 (1.23 (res / theta)^2, correct; Cantelli's 
 change -(g . y)^2 F (1 - F theta / 2) (correct for L = (1/N) ||r||^2, whose Gauss-Newton Hessian is G); the leak eps^2 lambda_k and
 eps ~ sqrt(frontier / lambda_k) (2.3e-3 at frontier 1e-3, lambda 194: correct); 16.1's rho(t) = t kappa / (2 s), t_max and the first-order
 fit rho_max N lambda / kappa (correct); 16.2's quartic, t*^2 and the removed share cos^2 (correct); the lift eigenvalue (2/N) t^2 kappa^2
-(correct). Issues, most serious first (each flagged inline):
+(correct). Issues, most serious first (each flagged inline). **Revised after review (user, 2026-10-18): items 2, 3, 5 and 6 below overstated what
+the data shows; the corrections are in square brackets.**
 
 1. **Lumps are a stability risk, not only a damping** (15.1). Their components above 2 theta / c are past their edge. Any design that
    steps a vector with res / theta >~ 1 at c / theta needs the coupled-top guard of item 2.
 2. **"The top is not special" is the insufficient condition of section 3** (15.3). Stability is the step operator's top, which exceeds
    every per-mode a_k once kept vectors are not exact eigenvectors of the current G (measured: 0.61-0.79 against 0.5). Guard: the coupled
-   top or the norm guard, every step.
+   top or the norm guard, every step. **[Revised: the newer data say coupling among converged, reproducible vectors is small. Above
+   theta ~ 1 the vectors converge and reproduce on independent data (13.3: overlap 0.997-1.000), their eigenvalues drift <= 2.4 % over 20
+   steps (13.2), and the top stayed flat in training (10.8); section 3's coherent-change example needs per-mode epsilon ~ 0.1, far above
+   that drift. The 0.61-0.79 came from an operator that also stepped unconverged vectors (residual filter loose by mu), so it is item 1,
+   not stale coupling. What remains: the guard is needed for lumps, and the coupled top should be measured once for a converged-only
+   kept set to confirm.]**
 3. **Deflation does not fix crowding** (15.3 item 2). Expect the frontier to resolve clusters, not pairs, below theta ~ 1 (13.3).
+   **[Revised: deflation does reach deeper with the same products (it lowers the operator's top from ~195 to theta_{k+1}); the open
+   question is whether, once there, neighbouring eigenvalues are separated by enough to resolve single pairs or only groups. That depends
+   on the eigenvalue density below ~1, which is not measured (14.3 counts reach only lambda >= 10, central difference). Groups are
+   usable under rule 0 (15.4: a near-degenerate group gets one step size). R1 measures it.]**
 4. **Capacity.** The kept set holds ~1,000 vectors (13 GB); the rough end has ~10^5-10^6 eigen-directions. The design works only if the
    rough residual is concentrated in few directions. Not measured: 13.1 and 13.2 give the residual's energy against lambda, not how many
    directions carry it. Needed before building: the effective number of directions carrying the residual below theta ~ 1 (e.g. the
    residual-started Lanczos weights of 13.2, or stochastic Lanczos counts of eigenvalues per band with the residual's weight).
-5. **Curvature batch size** (15.5 R1): 32 pairs is batch-specific; >= 256.
+5. **Curvature batch size** (15.5 R1): 32 pairs is batch-specific; >= 256. **[Revised: not shown for 32 pairs. basis_repro tested
+   256 and 1,024 (reproducible above theta ~ 1), not 32; the 32-pair evidence (13.2's own-batch -21.6 % against held-out -10.8 %) can
+   also be fitting that batch's targets (14.2). R1 is run on 256 pairs because that size is verified; `optimizer/r1_search.py`.]**
 6. **Lift directions on a batch's null space** (16.2): batch-specific by 13.3; need a population check before a long t* step.
+   **[Withdrawn: 13.3's transfer column shows the curvature along A's vectors on independent data B equals theta_A to within 6 % at every
+   theta, down to 5e-5, for 256 and 1,024 pairs. Directions nearly null on one such batch are nearly null on others, so a lift step's
+   first-order effect on other data is small by that measurement. A held-out loss check of the lift step stays a cheap sanity check, not a
+   requirement.]**
 7. **Carried basis across batches** (16.3 b, superseded but still stated): a block Krylov with a different operator each step is not a
    Krylov method; averaged subspace iteration converges at a rate set by relative gaps, so slowly at the low end. Unproven.
 8. Checked, not an issue: stepping k kept modes every step at a = c from the raw batch gradient injects a noise floor of roughly
@@ -1460,10 +1478,8 @@ identity in parameter space: Cross and Q terms). Along d itself the eigenvalue g
 resolved mode that the range part (16.3 a) then fits at full size. Feature learning as eigenvalue growth (THEORY 8, 20(iv)) is then a
 step of the method, not something hoped for from the residual.
 
-**[Audit, fork: J d ~ 0 on a curvature batch is the batch's null space, which 13.3 found to be largely batch-specific (below theta ~ 1
-nothing reproduces). A lift direction found on a batch may have J_pop d != 0, and t* is set by the second-order term, so it can be a
-long step whose first-order effect on other data is unchecked. Lift directions need a population check: J d small on >= 256 held-out
-pairs, and the held-out loss change of the lift step.]**
+**[Audit, fork, withdrawn (15.6 item 6): the concern was that J d ~ 0 on one batch might not hold on others; 13.3 measures the
+curvature along a batch's vectors on independent data to within 6 % at every theta (>= 256 pairs), so it does hold.]**
 Finding them: directions with the largest second-order gain per unit of first-order cost, the generalised problem -H_r d = sigma (G + tau I) d
 in the complement of the resolved basis (Lanczos with Hessian-vector products, `poly_step._hvp`, and G products), equivalently the
 negative curvature of the full Hessian H = G + H_r away from G's range.
