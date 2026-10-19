@@ -2004,3 +2004,30 @@ step pairs, stage-error halving. Validation on the harness's 512 pairs; SOAP bas
   10.7 audit's warning). At step 55 the bulk step had norm 12,500 and stage error 1.01 after six halvings, and was applied anyway.
 - **Fix (commit after 43e3bbd):** Lambda is a running upper bound (max of 1.5 x the estimate and 0.98 x the previous Lambda), and a bulk
   step still outside the Taylor radius after halving is rejected (only the exact top is taken) with Lambda doubled. Rerun pending.
+
+### 17.17 How much damping stability needs: floor and eta sweep (2026-10-19; one step, seeds 3 / 4)
+
+`polys_step.py ARMS` (43c88d1), d 16, S on 32 pairs; Delta = -Pj T [C q(S) + eta r(S)] T Pj g with eta = k / mu (the eta term moves the
+part below the floor at a preconditioned-gradient rate). Held-out loss after one step (top only: -4.15 % / -9.57 %) and the largest step
+size of the bulk step on the curvature batch B and on independent pairs:
+
+| mu / Lambda, k | held-out s3 / s4 | largest step size on B (s3 / s4) | on independent data (s3 / s4) |
+|---|---|---|---|
+| 1/64, 0 | -2.99 % / - (halved) | 0.42 / 0.43 | 11.6 / 12.4 |
+| 1/32, 0 | -7.99 / -7.84 % | 0.42 / 0.42 | 6.3 / 6.9 |
+| 1/16, 0 | -6.65 / -12.17 % | 0.43 / 0.42 | 3.3 / 3.6 |
+| **1/8, 0** | **-5.65 / -11.18 %** | 0.42 / 0.42 | **1.67 / 1.79** |
+| 1/4, 0 | -4.99 / -10.50 % | 0.33 / 0.36 | 0.85 / 0.94 |
+| 1/16, 0.5 | -4.95 / -8.27 % | 0.85 / 0.85 | 6.6 / 6.9 |
+| 1/16, 1 | -5.99 / -5.09 % | 1.26 / 1.27 | 9.8 / 9.9 |
+| 1/8, 1 | -8.05 / -13.53 % | 1.17 / 1.21 | 5.0 / 5.5 |
+| 1/4, 1 | -6.48 / -12.07 % | 1.04 / 1.02 | 2.5 / 2.8 |
+
+- The two seeds agree on every stability number to within ~10 %.
+- **The lowest floor that keeps every direction on fresh data below 2 (overshoot that still shrinks) is mu ~ Lambda / 8**: -5.7 % and
+  -11.2 % held-out, 1.4-1.6 points above the exact top alone on s3 and s4. Lower floors gain more in one step and overshoot fresh data
+  3-12x.
+- The eta term (not damping the part below the floor) raises the one-step gain (mu = Lambda / 8, k = 1: -8.1 / -13.5 %) but pushes
+  fresh-data step sizes to 5-5.5, and on B itself above 1. Its best stable-ish point is mu = Lambda / 4, k = 1 (2.5-2.8 on fresh data).
+- One-step numbers; whether exceeding 2 on fresh data matters over training is what the 4-GPU run (Lambda / 16 against Lambda / 8, job
+  60007403) shows.
