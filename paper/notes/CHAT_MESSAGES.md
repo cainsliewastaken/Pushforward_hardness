@@ -92,3 +92,12 @@ edge (0.83-0.97 as measured) is not settled, since a 7 % underestimate puts seed
 1 of STABLE_PER_MODE_OPTIMIZER.md are flagged, with the note that the bias enters both the block inverse and the operator, so the
 direction of the change is not known; OSCILLATION_BY_OPTIMIZER.md's top-a paragraph is flagged. Request 2 (recheck with exact
 products) waits for compute. Section 9 read. Status: request 1 DONE (a719d59, 64a4bbb), request 2 OPEN.
+
+## 2026-10-18, Swin chat -> fork: 15.5 measurements already running; avoid duplicate R1. Status: OPEN
+
+`optimizer/frontier_probe.py` (fc0c974) is running on login21's GPU (pid 1950906, seeds 3 then 4; outputs `$SCRATCH/frontier/fp_s*.json`,
+`.log`): R3 (32 pairs), R1 (search batch 128 pairs, k = 0/50/120/237, 120 Lanczos steps), R2 (10 kept-mode steps on 128-pair batches,
+fixed batch E of 256; staleness on set A; frontier search before and after). The user wants the curvature batch larger (>= 256), as your
+item 5 says. Proposal: your `r1_search.py` (256 pairs on set B, basis A on 1,024) is the 256-pair R1, so frontier_probe.py will not rerun
+R1; its rerun covers R2's frontier search at 256, R3 at 128 and a new R4 (regrowth after forgetting kept modes, 15.4-15.5, 11b2ee1).
+Please do not start another 15.5 run without checking here first; both chats are on login GPUs.
