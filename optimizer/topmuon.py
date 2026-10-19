@@ -1,0 +1,218 @@
+"""TEST (fork, 2026-10-19; STABLE_PER_MODE_OPTIMIZER.md 19): the exact top modes of G held at a = C with a per-mode Kalman gain, and a
+Muon bulk fed the top-deflated gradient. Built so that every part has an LLM-scale form (19.2); nothing stores an n x k basis.
+
+TOP, in function space. A fixed probe batch X_p (NP held-out pairs) and a fixed CountSketch S of its outputs (each output pixel to one of
+SK buckets with a random sign, E[S S^T] = I) give A = S^T J_p (NP SK rows) and the sketched Gauss-Newton operator
+    G_s = (2 / N) A^T A ,  N = all outputs of X_p (unbiased for G on X_p) ,   kernel K_s = (2 / N) A A^T  (NP SK x NP SK).
+Its top eigenvectors u_k (K_s u_k = lam_k u_k) are stored in output space (NP SK x KB, ~4k numbers per mode); the parameter-space modes
+are implicit, v_k = A^T u_k / sqrt(N lam_k / 2) (unit, G_s v_k = lam_k v_k), and move with the network because A is re-evaluated at
+the current weights every step. Per step, on the probe batch: one JVP of g (coordinates gamma_k = v_k^T g), one forward with graph and
+two backward passes (P g and the top step), one JVP of the bulk step and one backward (its top part removed), two JVPs and one forward per
+stage-error try. Refresh every RT seconds of training time: one power step and Rayleigh-Ritz on the current K_s (2 KB products); the old basis's residual on the new
+kernel is logged (staleness) and the Kalman state is transported to the new modes with V_new^T V_old = U_new^T K_s U_old / sqrt(lam lam').
+Modes used: lam >= THMIN and residual <= 0.1 lam. INIT=stored starts the block from the stored Ritz vectors (basis_repro.py, 1,024
+pairs; a one-time shortcut), INIT=rand from a random block with NIT refreshes (the LLM-scale start).
+  Step: Delta_top = - sum_k (C / lam_k) gamma_hat_k v_k ; per-mode step-aware Kalman filter: prediction gamma^- = (1 - C) gamma_hat,
+  innovation e = gamma - gamma^-, gamma_hat = gamma^- + K_k e, per-mode gain K_k <- clip(K_k exp(ETA_K <e_t e_t-1> / <e_t^2>), KMIN, 1)
+  on smoothed sums (0.9 / 0.1).
+BULK, fed g_b = g - P g (P = sum_k v_k v_k^T) and its step projected again, (I - P) step (two-sided, 17.10):
+  muon: Nesterov momentum BETA on g_b, Newton-Schulz orthogonalisation of each tensor as a matrix (shape[0], -1) (a vector: g / |g|), no
+    second moment, no division by a measured scale; per-tensor rate fixed at the start so that the update RMS equals SOAP's at the
+    checkpoint (no hand-set lr); one multiplier s for the whole bulk, halved while the stage error on the probe > RHO, raised x1.5 up to
+    SMAX when < RHO / 4.
+  soap: SOAP with the checkpoint's state (lr 4.24e-3, b1 0.98, clipping 1.0), the reference in the same runner (with the top: the same
+    stage-error multiplier on its bulk step; without: SOAP as it is). Muon alone keeps the stage-error control (it diverges without).
+USE_TOP=0 runs the bulk alone; the top is still built (untimed) for the held-out diagnostics unless DIAG=0. Validation on the bulkstep.py harness's 512 held-out pairs (same draw), wall time
+excluding validation and diagnostics (refreshes included); the top's realized response a_k = 1 - gamma_k(after) / gamma_k(before) every DIAGT seconds of training time,
+on the step's batch (includes the bulk's coupling through that batch's own curvature, zero on average) and on 128 fixed held-out pairs.
+  Diagnostics also log the top error energy on the held-out pairs, sum_k gamma_k^2 / (2 lam_k), and the share of top modes whose
+  held-out coordinate changes sign over the step: the comparison between arms for the goal (quiet large modes).
+  python topmuon.py  (env SEED, CK, BULK, STEPS, TMAX, C, THMIN, USE_TOP, NP, SK, KB, RT, INIT, NIT, BETA, RHO, SMAX, S0, ETA_K, KMIN, DIAGT, VAL_EVERY, OUT)"""
+import os, sys, math, json, time
+os.environ.setdefault('NCACHE', '2')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, '/global/u2/c/cainslie/Pushforward_hardness/optimizer/bench/third_party/soap')
+import numpy as np, torch, torch.nn.functional as F
+import repr_routes as RR
+K = RR.K; E = os.environ.get; DEV = K.DEV; log = K.log; net = K.net; params = K.params
+CK = E('CK', 'soap:24000'); BULK = E('BULK', 'muon'); STEPS = int(E('STEPS', 100000)); TMAX = float(E('TMAX', 1100)); C = float(E('C', 0.5))
+THMIN = float(E('THMIN', 1.0)); USE_TOP = int(E('USE_TOP', 1)); NP = int(E('NP', 64)); SK = int(E('SK', 64)); RT = float(E('RT', 400)); INIT = E('INIT', 'stored'); NIT = int(E('NIT', 6))
+KBR = int(E('KB', 320)); BETA = float(E('BETA', 0.95)); RHO = float(E('RHO', 0.1)); SMAX = float(E('SMAX', 1.0)); ETA_K = float(E('ETA_K', 0.05))
+KMIN = float(E('KMIN', 0.02)); DIAGT = float(E('DIAGT', 15)); VAL_EVERY = int(E('VAL_EVERY', 50)); BS = int(E('BS', 128))
+BASIS = os.path.expandvars(E('BASIS', f'$SCRATCH/basis_repro/basis_s{K.SEED}_nc1024_A_grad.pt'))
+OUT = os.path.expandvars(E('OUT', f'$SCRATCH/topmuon/{BULK}_top{USE_TOP}_s{K.SEED}.json'))
+torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False; torch.manual_seed(K.SEED)
+flat = RR.flat; unflat = RR.unflat; n = sum(q.numel() for q in params); TOP = bool(USE_TOP); MEAS = TOP or DIAGT > 0   # MEAS: the top is built for the held-out diagnostics even when not stepped
+
+# ---- data: identical to bulkstep.py (same buffer, same validation draw); the probe batch from the held-out chunks, disjoint from validation
+_r = np.random.default_rng(8181 + K.SEED); _perm = list(_r.permutation(K.starts)); _pos = [0]
+def next_chunk():
+    c0 = _perm[_pos[0] % len(_perm)]; _pos[0] += 1
+    fr = (torch.from_numpy(np.asarray(K.om[int(c0):int(c0) + K.CH + K.LEAD], dtype=np.float32)) - K.TM) / K.TS
+    return fr[:-K.LEAD], (fr[K.LEAD:] - fr[:-K.LEAD]) / K.YSC
+xv0, yv0 = next_chunk(); xv1, yv1 = next_chunk()
+iv = _r.choice(K.CH, 256 + 32 // 2 + 1, replace=False)
+XV = torch.cat([xv0[iv[:256]], xv1[iv[:256]]])[:, None].to(DEV); YV = torch.cat([yv0[iv[:256]], yv1[iv[:256]]])[:, None].to(DEV)
+_rest = np.setdiff1d(np.arange(K.CH), iv[:256]); _rp = np.random.default_rng(4242 + K.SEED).choice(_rest, NP, replace=False)
+XP = torch.cat([xv0[_rp[:NP // 2]], xv1[_rp[NP // 2:]]])[:, None].to(DEV); del xv0, yv0, xv1, yv1
+NBUF = 8; BX = torch.empty(NBUF, K.CH, 256, 256); BY = torch.empty(NBUF, K.CH, 256, 256)
+for k_ in range(NBUF): BX[k_], BY[k_] = next_chunk()
+_slot = [0]; _nd = [0]; _gs = torch.Generator(); _gs.manual_seed(9191 + K.SEED)
+def draw(m):
+    _nd[0] += 1
+    if _nd[0] % 8 == 0: BX[_slot[0]], BY[_slot[0]] = next_chunk(); _slot[0] = (_slot[0] + 1) % NBUF
+    j = torch.randint(0, NBUF, (m,), generator=_gs); i = torch.randint(0, K.CH, (m,), generator=_gs)
+    return BX[j, i][:, None].to(DEV), BY[j, i][:, None].to(DEV)
+@torch.no_grad()
+def val_loss(): return float(sum(F.mse_loss(net(XV[i:i + 64]), YV[i:i + 64]) for i in range(0, len(XV), 64)) / math.ceil(len(XV) / 64))
+def grad_of(X, Y):
+    l = F.mse_loss(net(X), Y); g = torch.autograd.grad(l, params, allow_unused=True)
+    return flat([torch.zeros_like(q) if gi is None else gi.detach() for gi, q in zip(g, params)]), float(l)
+
+kind_, step = CK.split(':')
+S0 = torch.load(os.path.expandvars(f'$SCRATCH/swin_long24/state/L_{kind_}_s{K.SEED}/state_{step}.pt'), weights_only=False, map_location='cpu')
+net.load_state_dict(S0['net'])
+
+# ---- the top in function space
+NO = XP[0].numel(); NFULL = NP * NO                                   # outputs per pair, all outputs of the probe batch
+_gk = torch.Generator(device=DEV); _gk.manual_seed(6060 + K.SEED)
+HB = torch.randint(0, SK, (NO,), device=DEV, generator=_gk)            # CountSketch: bucket per output pixel (shared), sign per (pair, pixel)
+SG = (torch.randint(0, 2, (NP, NO), device=DEV, generator=_gk) * 2 - 1).float()
+def sk(Y): return torch.zeros(NP, SK, device=DEV).index_add_(1, HB, Y.reshape(NP, NO) * SG).flatten()
+def unsk(u): return (u.view(NP, SK)[:, HB] * SG).view(NP, *XP.shape[1:])
+def Av(v): return sk(RR.Jv_exact(XP, unflat(v)))                       # A v, v flat
+class Probe:                                                          # forward graph on X_p at the current weights, for A^T u
+    def __init__(self): self.f = net(XP)
+    def ATu(self, u, keep=True):
+        g = torch.autograd.grad(self.f, params, grad_outputs=unsk(u), retain_graph=keep, allow_unused=True)
+        return flat([torch.zeros_like(q) if gi is None else gi for gi, q in zip(g, params)])
+def Kop(Ub):                                                          # K_s U, one VJP and one JVP per column
+    pr = Probe(); W = torch.empty_like(Ub)
+    for j in range(Ub.shape[1]): W[:, j] = (2 / NFULL) * Av(pr.ATu(Ub[:, j]))
+    del pr; return W
+
+class Top:
+    def __init__(self):
+        t0 = time.time(); self.secs = []; self.stale = []
+        if INIT == 'stored':
+            d = torch.load(BASIS, weights_only=False); th = torch.as_tensor(d['th']); sel = torch.argsort(th, descending=True)[:KBR]; sel = sel[th[sel] >= THMIN / 2]   # largest first
+            U0 = torch.stack([Av(d['V'][j].to(DEV).float()) for j in sel], 1); del d
+        else: U0 = torch.randn(NP * SK, KBR, device=DEV, generator=_gk)
+        self.U = torch.linalg.qr(U0)[0]; self.lam = None; self.gh = None
+        for it in range(1 if INIT == 'stored' else NIT): self.refresh(first=True)
+        log(f'   top: block {self.U.shape[1]} ({INIT} start), {int(self.use.sum())} modes used; lam {", ".join(f"{x:.3g}" for x in self.lam[:4].tolist())} .. '
+            f'{float(self.lam[-1]):.3g}; res / lam at 1st, 25 %, 50 %, last: ' + ", ".join(f"{float(self.res[j] / self.lam[j]):.3f}" for j in sorted({0, len(self.lam) // 4, len(self.lam) // 2, len(self.lam) - 1}))
+            + f'; sketch {NP} pairs x {SK}, {time.time() - t0:.0f}s')
+    def refresh(self, first=False):
+        t0 = time.time(); W = Kop(self.U)
+        if not first:                                                 # staleness: residual of the basis in use on the current kernel
+            r_ = (W[:, self.use] - self.U[:, self.use] * self.lam[self.use]).norm(dim=0) / self.lam[self.use]; self.stale.append(float(r_.median()))
+        Q = torch.linalg.qr(W)[0]; W2 = Kop(Q); H = Q.T @ W2; H = (H + H.T) / 2
+        ev, Y = torch.linalg.eigh(H.double()); ev, Y = ev.flip(0).float(), Y.flip(1).float()
+        Un = Q @ Y; res = (W2 @ Y - Un * ev).norm(dim=0); use = (ev >= THMIN) & (res <= 0.1 * ev.abs())
+        if self.gh is not None and not first:                         # transport the Kalman state: V_new^T V_old = U_new^T K U_old / sqrt(lam lam')
+            Tm = (Un[:, use].T @ W[:, self.use]) / torch.sqrt(ev[use][:, None] * self.lam[self.use][None, :])
+            self.gh = Tm @ self.gh; self.Kg = torch.ones(int(use.sum()), device=DEV); self.ac = torch.zeros_like(self.Kg); self.bc = torch.full_like(self.Kg, 1e-30); self.eprev = None
+        self.U, self.lam, self.use = Un, ev, use; self.res = res; self.Uu = Un[:, use]; self.lu = ev[use]; self.nrm = torch.sqrt(NFULL * self.lu / 2)
+        self.secs.append(time.time() - t0)
+    def coords(self, v): return (self.Uu.T @ Av(v)) / self.nrm         # v_k^T v
+    def filt(self, gam):
+        if self.gh is None:
+            self.gh = gam.clone(); self.Kg = torch.ones_like(gam); self.ac = torch.zeros_like(gam); self.bc = torch.full_like(gam, 1e-30); self.eprev = None; return
+        pred = (1 - C) * self.gh; e = gam - pred
+        if self.eprev is not None:
+            self.ac = 0.9 * self.ac + 0.1 * e * self.eprev; self.bc = 0.9 * self.bc + 0.1 * e * e
+            self.Kg = (self.Kg * torch.exp(ETA_K * self.ac / self.bc)).clamp(KMIN, 1.0)
+        self.gh = pred + self.Kg * e; self.eprev = e
+
+def ns(M):                                                            # Muon's quintic Newton-Schulz orthogonalisation
+    a, b, c = 3.4445, -4.7750, 2.0315; X = M / (M.norm() + 1e-7); tr = X.shape[0] > X.shape[1]
+    if tr: X = X.T
+    for _ in range(5): A_ = X @ X.T; X = a * X + (b * A_ + c * A_ @ A_) @ X
+    return X.T if tr else X
+def orth(G_):
+    if G_.dim() < 2: return G_ / (G_.norm() + 1e-30)
+    return ns(G_.reshape(G_.shape[0], -1)).reshape(G_.shape)
+def rms_scale(q): return math.sqrt(max(q.shape[0], q[0].numel())) if q.dim() >= 2 else math.sqrt(q.numel())   # 1 / RMS of orth(.)
+
+from soap import SOAP
+dec = [q for q in net.parameters() if q.dim() >= 2 and q is not net.pos_embed.weight]; nod = [q for q in net.parameters() if q.dim() < 2]
+opt = SOAP([dict(params=dec, weight_decay=0.01), dict(params=[net.pos_embed.weight], weight_decay=0.01, max_precond_dim=1, merge_dims=False),
+            dict(params=nod, weight_decay=0.0)], lr=4.24e-3, betas=(0.98, 0.95), precondition_frequency=10, merge_dims=True)
+opt.load_state_dict(S0['opt'])
+for g_ in opt.param_groups: g_['lr'] = 4.24e-3; g_['betas'] = (0.98, 0.95)
+def soap_step(gbf):                                                   # SOAP's update for the gradient gbf (applied, then undone)
+    w0 = [q.detach().clone() for q in params]; cf = min(1.0, 1.0 / max(float(gbf.norm()), 1e-12))
+    for q, gi in zip(params, unflat(gbf)): q.grad = (gi * cf).clone()
+    opt.step(); net.zero_grad(set_to_none=True); d = flat([q.detach() - q0 for q, q0 in zip(params, w0)])
+    with torch.no_grad():
+        for q, q0 in zip(params, w0): q.copy_(q0)
+    return d
+
+REC = dict(val=[], wall=[], loss=[], s=[], rho=[], ntop=[], gain=[], resp=[], arm=BULK, thmin=THMIN, init=INIT, np=NP, sk=SK, RT=RT, diagt=DIAGT, c=C)
+X0, Y0 = draw(BS)
+if BULK == 'muon':                                                    # per-tensor rates: update RMS = SOAP's at the checkpoint (one SOAP step, undone)
+    import copy; _st = copy.deepcopy(opt.state_dict()); d0 = unflat(soap_step(grad_of(X0, Y0)[0])); opt.load_state_dict(_st); del _st
+    ETA = [float(d_.pow(2).mean().sqrt()) * rms_scale(q) for d_, q in zip(d0, params)]; MB = [torch.zeros_like(q) for q in params]
+    log(f'   muon rates from SOAP update RMS: median {np.median([float(d_.pow(2).mean().sqrt()) for d_ in d0]):.3g}')
+del S0
+log(f'== topmuon {BULK} {CK} seed {K.SEED}: top {"on" if TOP else "off"} (THMIN {THMIN:g}, C {C}, refresh every {RT:.0f}s of training), TMAX {TMAX:.0f}s, SMAX {SMAX}')
+tp = Top() if MEAS else None
+s_mul = float(E('S0', 1.0)); t_train = 0.0; next_ref = RT; next_dg = 0.0; REC['val'].append((0, 0.0, val_loss())); log(f'   step 0: val {REC["val"][-1][2]:.5e}')
+for t in range(STEPS):
+    if MEAS and t_train >= next_ref: next_ref += RT; _tr = time.time(); tp.refresh(); t_train += (time.time() - _tr) if TOP else 0.0   # timed only when the top is stepped
+    dg = MEAS and DIAGT > 0 and t_train >= next_dg
+    if dg: next_dg += DIAGT
+    if dg: gH0 = tp.coords(grad_of(XV[:128], YV[:128])[0])                # held-out response (not timed): before the step
+    t0 = time.time(); X, Y = draw(BS); gf, loss = grad_of(X, Y)
+    if TOP:
+        gam = tp.coords(gf); tp.filt(gam); pr = Probe(); f0 = sk(pr.f.detach())
+        zP = gam / tp.nrm; zT = -(C / tp.lu) * tp.gh / tp.nrm
+        Pg = pr.ATu(tp.Uu @ zP); Dtop = pr.ATu(tp.Uu @ zT); gb = gf - Pg
+    else: gb = gf
+    if BULK == 'muon':
+        U_ = unflat(gb); raw = []
+        for i, (u_, q) in enumerate(zip(U_, params)): MB[i].mul_(BETA).add_(u_); raw.append(-ETA[i] * orth(u_ + BETA * MB[i]))
+        raw = flat(raw)
+    else: raw = soap_step(gb)
+    if TOP:
+        if BULK == 'soap': pr = Probe()                               # SOAP's step changed the weights in place (restored): rebuild the graph
+        Araw = Av(raw); zB = (tp.Uu.T @ Araw) / tp.nrm / tp.nrm; Db = raw - pr.ATu(tp.Uu @ zB, keep=False); del pr
+        jT = Av(Dtop); jB = Av(Db)                                    # A D_top, A D_b exactly (K_s u = lam u is only good to the residual)
+    elif BULK == 'muon':                                              # the bulk alone: the same stage-error control (Muon is not stable without it)
+        with torch.no_grad(): f0 = sk(net(XP))
+        Dtop = torch.zeros_like(raw); Db = raw; jT = torch.zeros_like(f0); jB = Av(raw)
+    if TOP or BULK == 'muon':
+        w0 = [q.detach().clone() for q in params]
+        for tr_ in range(6):
+            Dl = Dtop + s_mul * Db
+            with torch.no_grad():
+                for q, q0, d_ in zip(params, w0, unflat(Dl)): q.copy_(q0 + d_)
+                jd = jT + s_mul * jB; rho = float((sk(net(XP)) - f0 - jd).norm() / jd.norm().clamp_min(1e-30))
+            if rho <= RHO or tr_ == 5: break
+            s_mul *= 0.5
+        if rho < RHO / 4: s_mul = min(SMAX, s_mul * 1.5)
+        REC['rho'].append(rho)
+        if TOP: REC['ntop'].append(int(tp.use.sum())); REC['gain'].append(float(tp.Kg.median()))
+    else:
+        with torch.no_grad():
+            for q, d_ in zip(params, unflat(raw)): q.add_(d_)
+        rho = float('nan')
+    REC['s'].append(s_mul); t_train += time.time() - t0
+    if dg:                                                            # realized response of the top modes, same batch and held out (not timed)
+        gam_ = gam if TOP else tp.coords(gf); a_ = 1 - tp.coords(grad_of(X, Y)[0]) / gam_; gH1 = tp.coords(grad_of(XV[:128], YV[:128])[0]); aH = 1 - gH1 / gH0
+        eH = float((gH0 ** 2 / tp.lu).sum()) / 2                        # top error energy on held-out data, sum gamma^2 / (2 lam) (the top's share of the loss excess)
+        REC['resp'].append((t, float(a_.median()), float((a_ > 1).float().mean()), float((a_ > 2).float().mean()),
+                            float(aH.median()), float((aH > 1).float().mean()), float((aH > 2).float().mean()), eH, float((gH1 * gH0 < 0).float().mean())))
+    REC['loss'].append(loss); REC['wall'].append(t_train)
+    if not math.isfinite(loss): log(f'   step {t}: loss not finite, stop'); break
+    if (t + 1) % VAL_EVERY == 0 or t_train >= TMAX:
+        REC['val'].append((t + 1, t_train, val_loss()))
+        rr = REC['resp'][-1] if REC['resp'] else None
+        log(f'   step {t + 1}: val {REC["val"][-1][2]:.5e} train {np.mean(REC["loss"][-VAL_EVERY:]):.5e} | {t_train:.0f}s ({t_train / (t + 1):.2f} s/step) | s {s_mul:.3g}'
+            + (f' rho {rho:.3f}' if REC['rho'] else '') + (f' top {REC["ntop"][-1]} gain median {REC["gain"][-1]:.3f}' if TOP else '')
+            + (f' | top response a median / >1 / >2: same batch {rr[1]:.2f} / {rr[2]:.2f} / {rr[3]:.2f}, held out {rr[4]:.2f} / {rr[5]:.2f} / {rr[6]:.2f}; top energy held out {rr[7]:.3e}, sign flips {rr[8]:.2f}' if rr else '')
+            + (f' | refresh {len(tp.secs)} ({np.mean(tp.secs):.0f}s), staleness {tp.stale[-1]:.3f}' if TOP and tp.stale else ''))
+    if t_train >= TMAX: break
+if MEAS: REC.update(refresh_secs=tp.secs, staleness=tp.stale)
+os.makedirs(os.path.dirname(OUT), exist_ok=True); json.dump(REC, open(OUT, 'w'), default=float); log(f'wrote {OUT}')

@@ -2117,3 +2117,53 @@ checkpoint (SOAP 24k), validation set (512 pairs), loss (MSE).
   NaN after 350 steps, 17.10) and has never been run with the cooldown schedule.
 - **Oscillation of the polys runs is not measured.** The guarantee (a <= C on the curvature batch) and the absence of blow-ups are
   established; per-mode sign alternation (OSCILLATION_BY_OPTIMIZER.md's probe) was not run on any polys run.
+
+## 19. Exact top in function space plus a Muon bulk (fork, 2026-10-19; design, smoke passed, run pending)
+
+### 19.1 Why (user, 2026-10-19)
+The goal restated: remove the edge-of-stability bounce of the large modes; the small modes may bounce. Existing data say the top of G
+is the right basis for that: removing G's top lowers SOAP's top step size from 180 to 58 against its momentum edge 198 (17.10), the
+top is reproducible across data and transfers its curvature within 6 % (13.3), and its Ritz vectors drift <= 2.4 % over 20 steps
+(13.2). The top of SOAP's own step operator is not: its top-8 subspace turns to cosine 0.44 within 20 steps (facts note, OscProbe
+smoke). Every blow-up so far has one cause, a division by a small, badly measured scale: SOAP's 1 / sqrt(v) starving in the top-aligned
+coordinates (17.10 seed 4), the polynomial's 1 / d from 64 probes and the floor it forces (17.17, 17.19), an underestimated Lambda
+(17.16 seed 4). A larger curvature batch did not make the guarantee transfer (17.15: fresh-data step size 24.8 against 12.4 with 4x the
+pairs), and inverting a sampled operator down to a floor mu needs its sampling error below mu (pairs ~ d^4 for the undamped floor).
+So nothing is inverted at the rough end: the bulk takes a step that is flat in the spectrum and divides by nothing (Muon), and
+curvature is used only where it is measurable, the top.
+
+### 19.2 The method and its LLM-scale form (`topmuon.py`)
+- **Top, in function space.** A fixed probe batch (NP pairs) and a fixed CountSketch of its outputs (SK buckets per pair, random signs,
+  E[S S^T] = I) give A = S^T J_p and the sketched Gauss-Newton operator G_s = (2/N) A^T A (unbiased for G on the probe). Its top
+  eigenvectors are stored in output space, u_k (NP SK numbers each); the modes v_k = A^T u_k / sqrt(N lam_k / 2) are implicit and move
+  with the network (A is evaluated at the current weights). **No n x k basis is stored**; a refresh holds one parameter vector at a time.
+- **Top step:** -sum_k (C / lam_k) gamma_hat_k v_k, gamma_k = v_k^T g, with the per-mode step-aware Kalman filter (prediction
+  (1 - C) gamma_hat, per-mode adaptive gain on the innovation correlation). Modes used: lam >= THMIN (1) and residual <= 0.1 lam.
+- **Bulk:** Muon (Nesterov momentum 0.95, Newton-Schulz per tensor as a matrix, a vector normalised) on the deflated gradient
+  (I - P) g, its step projected again ((I - P) step, two-sided). Per-tensor rates fixed at the start so that the update RMS equals
+  SOAP's at the checkpoint; one bulk multiplier s set by the stage error on the probe (halved while > 0.1, x1.5 up to 1 when < 0.025).
+- **Refresh** every RT seconds of training: one power step and Rayleigh-Ritz on the current K_s (2 KB products); the old basis's residual
+  on the new kernel is logged (staleness); the Kalman state is transported with V_new^T V_old = U_new^T K_s U_old / sqrt(lam lam').
+- **LLM scale.** Memory: Muon's momentum (n) plus NP SK x KB numbers and the probe inputs; nothing of size n x k. Per step on the probe:
+  4 JVPs, 3 backward passes, >= 2 forwards (overhead ~ NP / batch); JVPs by forward mode or double backward. Refresh 2 KB products
+  per RT. For cross-entropy the sketch becomes one sampled-label cotangent per token (the Monte Carlo Fisher), so the output space is
+  tokens x samples. Data parallel: the probe and U shard together; the projections are all-reduces of length KB. The stored Ritz vectors
+  used to start the block here (INIT=stored) are a one-time shortcut; INIT=rand (subspace iteration from a random block) is the scalable
+  start and has not been tested at full size.
+
+### 19.3 Smoke (login GPU, from SOAP 24k, a few steps each; not results)
+| Arm (probe 32 pairs x 32 buckets unless noted) | validation x 1e-3 | top's response a, held out (median, share > 2) |
+|---|---|---|
+| top only, 23 modes (theta >= 20), probe 8 / 32 pairs, s3 | 2.854 -> 2.825 / 2.824 in 3 steps | same batch 0.37 / 0.48 (target 0.5) |
+| top (149 modes used, lam >= 1.29) + Muon, s3 | 2.854 -> 2.599 in 6 steps, s settles at 0.125 | 1.2-1.4, 0.25-0.38 |
+| Muon alone, no stage-error control, s3 | 2.854 -> 31.1 in one step | - |
+| Muon alone with the control, s4 | 2.86 -> 2.77-3.75 (fluctuating), s 0.25 | - |
+| top (22 modes) + SOAP, s4 | 2.86 -> 2.46 in 3 steps | 0.55-1.13 |
+- The function-space top holds the top at a ~ C on its own (0.48 at 32 probe pairs). With the Muon bulk the top's held-out coordinates
+  are kicked by the bulk step (median a 1.2-1.4): the implicit modes are eigenvectors of the probe's G_s, not of the population's, and
+  Muon's flat step is large along the residual. With the error in the top removed the ratio a = 1 - gamma_after / gamma_before is
+  ill-conditioned, so the run also logs the top error energy on 128 held-out pairs, sum gamma^2 / (2 lam), in every arm (the top is
+  built for diagnostics in the arms that do not step it): the comparison for the goal.
+- The first stage-error version estimated A D_top from K_s U = U Lambda, wrong by up to the 10 % residual: rho stayed at 0.1-0.2 and
+  the bulk multiplier collapsed to 2e-7. Fixed with exact JVPs.
+- Cost: 1.3 s per step at 32 probe pairs against SOAP's 0.145 s; a refresh of a 269-block 153 s.
