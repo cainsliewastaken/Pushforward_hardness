@@ -38,7 +38,7 @@ K = RR.K; E = os.environ.get; DEV = K.DEV; log = K.log; net = K.net; params = K.
 CK = E('CK', 'soap:24000'); BULK = E('BULK', 'muon'); STEPS = int(E('STEPS', 100000)); TMAX = float(E('TMAX', 1100)); C = float(E('C', 0.5))
 THMIN = float(E('THMIN', 1.0)); USE_TOP = int(E('USE_TOP', 1)); NP = int(E('NP', 64)); SK = int(E('SK', 64)); RT = float(E('RT', 400)); INIT = E('INIT', 'stored'); NIT = int(E('NIT', 6))
 KBR = int(E('KB', 320)); BETA = float(E('BETA', 0.95)); RHO = float(E('RHO', 0.1)); SMAX = float(E('SMAX', 1.0)); ETA_K = float(E('ETA_K', 0.05))
-KMIN = float(E('KMIN', 0.02)); DIAGT = float(E('DIAGT', 15)); VAL_EVERY = int(E('VAL_EVERY', 50)); BS = int(E('BS', 128))
+KMIN = float(E('KMIN', 0.02)); KFIX = float(E('KFIX', 0));   # KFIX > 0: per-mode gain held at KFIX (no adaptation; 1 = step on the raw top gradient) DIAGT = float(E('DIAGT', 15)); VAL_EVERY = int(E('VAL_EVERY', 50)); BS = int(E('BS', 128))
 BASIS = os.path.expandvars(E('BASIS', f'$SCRATCH/basis_repro/basis_s{K.SEED}_nc1024_A_grad.pt'))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/topmuon/{BULK}_top{USE_TOP}_s{K.SEED}.json'))
 torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False; torch.manual_seed(K.SEED)
@@ -123,6 +123,7 @@ class Top:
         if self.eprev is not None:
             self.ac = 0.9 * self.ac + 0.1 * e * self.eprev; self.bc = 0.9 * self.bc + 0.1 * e * e
             self.Kg = (self.Kg * torch.exp(ETA_K * self.ac / self.bc)).clamp(KMIN, 1.0)
+        if KFIX > 0: self.Kg = torch.full_like(self.Kg, KFIX)
         self.gh = pred + self.Kg * e; self.eprev = e
 
 def ns(M):                                                            # Muon's quintic Newton-Schulz orthogonalisation

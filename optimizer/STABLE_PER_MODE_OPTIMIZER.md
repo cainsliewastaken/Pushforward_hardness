@@ -2188,3 +2188,32 @@ fixed from step 24,000, stepped exactly at a = 0.5). Seed 4 reproduces: validati
 - **Consequence:** "SOAP minus the top" is not stable unless U and its curvature are kept current (a block refresh of U^T G U: ~238
   products per refresh) or the bulk step is made G-orthogonal to U (needs the same matrix). As built, the controlled comparison cannot
   run on seed 4.
+
+### 19.4 First run: the adaptive gain switches the top off (2026-10-19; job 60010584, code 5e72f64)
+From SOAP 24k, 1,000 s of training per arm on one node (4 arms, one GPU each), probe 32 pairs x 32 buckets, block 200, THMIN 1,
+refresh every 400 s. Validation x 1e-3 (bulkstep.py harness, 512 pairs) at the wall time shown; top error energy on 128 held-out pairs,
+sum gamma^2 / (2 lam), and the share of top modes whose held-out coordinate changes sign over a step (median over diagnostics in each
+quarter of the run):
+
+| Arm | val at 50 / 100 / 300 / 600 / 800 / 1000 s | median val, last 40 % | top energy by quarter | sign flips by quarter | s / step |
+|---|---|---|---|---|---|
+| SOAP as it is, s4 | ~2.7 / 2.67 / 2.64 / 2.52 / 2.58 / 2.14 (last point; 2.48-2.58 before) | 2.58 | 3.0 / 3.2 / 2.8 / 3.8e-4 | 0.47-0.57 | 0.32 |
+| Muon alone (stage-error control), s4 | 2.81 / 2.66 / 2.48 / 2.38 / 2.41 / 2.42 | 2.39 | 15 / 9.7 / 8.5 / 7.7e-4 | 0.56-0.63 | 0.42 |
+| top + Muon, s4 | 2.38 / 3.29 / 3.03 / 2.08 / 2.02 / 2.07 | 2.05 | 69 / 90 / 1.7 / 1.6e-4 | 0.88 / 0.90 / 0.56 / 0.64 | 0.90 |
+| top + Muon, s3 | 2.50 / 3.16 / 2.96 / 2.37 / 2.34 / 2.93 | 2.37 | 35 / 45 / 2.6 / 1.7e-4 | 0.83 / 0.84 / 0.77 / 0.72 | 0.91 |
+
+- **The per-mode adaptive Kalman gain switches the top off.** On s3 the median gain falls 1.0 -> 0.47 -> 0.19 -> 0.08 over the first 60
+  steps and sits at KMIN = 0.02 for most of the run. With the gain near zero the filtered coordinate follows the prediction
+  (1 - C) gamma_hat and decays, so the top is no longer stepped, while the bulk keeps kicking it: the top error energy rises ~40x
+  (1e-4 at step 0 to 4e-3 by step 92) and validation goes from 2.38-2.50 at ~50 s to 3.2. The refresh at 400 s resets the gains to 1
+  (transport): validation drops at once to 2.05 (s4) / 2.35 (s3) and the top energy falls below SOAP's (1.6-1.7e-4 against ~3e-4);
+  the gain decays again and s3 rises to 2.9-3.2 at ~930 s.
+- Why the rule fails here: it lowers the gain when consecutive innovations are anticorrelated, reading them as measurement noise. Here
+  they are kicks from the bulk step (process noise) followed by the correction, which is exactly when the gain must stay high.
+- **The top's basis goes stale within 400 s:** median residual of the modes in use on the new kernel 0.41-0.63 x lam in the top arms
+  (0.17-0.35 in the arms that do not step the top). A refresh costs 51 s (block 200, 400 products).
+- With the gains at 1 (after the refresh, before they decay) the hybrid is the best arm: 2.02-2.08 on s4 against SOAP's 2.48-2.58 and
+  Muon's 2.38-2.42 over the same wall time, and the lowest top energy. One seed of SOAP in this runner, constant settings, short runs:
+  a lead, not a result.
+- Muon alone kicks the top 2-5x more than SOAP (top energy 7.7-15e-4), as the smoke said: a flat bulk step needs the top removed.
+- Next (needs a run): the gain held at 1 (KFIX=1, the step on the raw top gradient) and refreshes every ~150 s; s3 and s4.
