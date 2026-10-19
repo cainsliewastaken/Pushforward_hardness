@@ -2050,3 +2050,23 @@ From SOAP 24k, ~1,160 s per arm, validation on the harness's 512 pairs (validati
 - The method ran at constant step settings (no decay); the schedules are not matched. But its flattening while SOAP keeps falling is
   the stall pattern of 10.8 again, at a lower level.
 - Lambda/16 (overshoots fresh data ~3x in the one-step test) ends slightly ahead of Lambda/8 (stable on fresh data): 1.967 vs 1.999.
+
+### 17.19 Removing the top of S itself does not lower the usable floor (2026-10-19; job 60007899; seeds 3 / 4)
+
+`polys_step.py STOPK` (fcbf789): Lanczos on the preconditioned operator S (400 steps, 320-322 converged Ritz pairs; 106 / 176 Ritz values
+above Lambda/8, 228 / 255 above Lambda/16), the top k removed and stepped exactly, then the floor sweep on the rest (mu relative to
+the remaining top). Held-out loss after one step and the largest step size on independent data:
+
+| k removed | top of the remaining S (s3 / s4) | mu = rest / 8: held-out, fresh-data step size | rest / 16 | rest / 32 |
+|---|---|---|---|---|
+| 0 | 7,447 / 5,784 | -5.65 / -11.16 %, 1.7 / 1.8 | -6.64 / -12.14 %, 3.2 / 3.5 | -7.93 / -13.29 %, 6.1 / 6.3 |
+| 50 | 1,196 / 1,231 | -5.24 / -8.05 %, 9.8 / 8.1 | -1.85 / -4.96 %, 18.8 / 15.3 | -1.22 / -1.56 %, 35 / 28 |
+| 100 | 930 / 926 | -3.05 / -4.58 %, 12.5 / 10.4 | -1.04 / -2.77 %, 24 / 20 | -0.69 / -0.86 %, 44 / 35 |
+| 200, 300 | ~790-835 | -3.2 / -4.7 %, 14.6 / 11.8 | ~ -1.1 / -2.9 %, 28 / 22 | ~ -0.8 / -0.9 %, 51 / 40 |
+
+- Removing 50 of S's top drops it ~5-6x, but the floor moves down with it and the fresh-data overshoot grows from ~1.7 to ~8-10 at
+  the same relative floor; the stage error then halves the bulk and the held-out gain falls. Beyond k ~ 100 the remaining top stays
+  at ~800-900 although the removed values fall to ~180-600: the Ritz vectors do not deflate S cleanly below that level.
+- **So the usable floor is set in absolute terms, at ~900-1,400 in S units (Lambda_0 / 8 for these checkpoints), by how well the
+  32-pair curvature transfers to other data, not by the outliers at S's top.** Removing the preconditioner's outliers does not help;
+  the limit is the curvature batch.
