@@ -73,7 +73,8 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   (res <= 0.1 theta) only down to theta ~ 0.1-1 (342 Lanczos steps, 256 pairs). Below that each Ritz vector is a lump spanning orders of
   magnitude of eigenvalue, and a full step c / theta on a lump moves its small-eigenvalue content at a = c lambda / theta: hidden
   damping. The box step's k = 20 basis lumps everything below theta ~ 0.2, and its delta never binds (doubled to 1.3e4 with no mode
-  clipped). Proposed fix: deflate the resolved vectors, then apply a smooth rule-0 polynomial on the deflated operator. Its top is
+  clipped). Proposed fix: deflate the leading Ritz vectors (as many as measurably lower the deflated top; no residual threshold), then apply a
+  smooth rule-0 polynomial on the deflated operator. Its top is
   ~0.3-1 instead of ~290, so the same degree resolves ~300-1000x deeper (to be measured: 16.4).
 - **Design proposal (section 15, derivations, nothing run; lift part deferred).** The linear model's own Taylor radius makes rough-end progress per step
   ~ lambda / ||f''[u, u]|| (15.1), so removing mu is not enough. The method adds the second-order term as part of the step: lift directions
@@ -1365,9 +1366,26 @@ without any parameter called mu.
 
     Delta theta = - U diag(F_t(theta)) U^T g  -  q_D(G_D) (I - U U^T) g ,      G_D = (I - U U^T) G (I - U U^T) ,
 
-- **U: the resolved part only.** Ritz vectors with res <= tau theta (tau = 0.1: <= 1.2 % of each vector's weight under-stepped 10x).
-  At SOAP 24k that is everything above theta ~ 0.3, ~300 vectors (3.9 GB in fp32 at 3.26M parameters). Stepped per mode with the
-  rule-0 F_t of 14.1 (clear at c / theta, or the per-mode radius).
+- **U is for deflation, not for resolving modes; which vectors go in is decided by whether they deflate (user question 2026-10-18:
+  is "resolved" a rule or a picked number? The tau = 0.1 of the first draft was a picked number; replaced by the following).**
+  - What is exact and what is not. Ritz vectors are G-orthogonal (y_i^T G y_j = 0) and a single-direction step's linear-model loss
+    change depends only on theta: Delta L = -(g . y)^2 F (1 - F theta / 2) for Delta = -F (g . y) y, whatever y's spectral spread. So
+    the U part is exact within U. The only inexact part is the coupling block R = (I - U U^T) G U, whose columns are the Ritz residuals.
+    A lump's harm (16.1) is the content it holds below theta that is not fit; the polynomial would fit that content per mode, down to
+    its floor, with no gap condition (10.2).
+  - So the only reason to put a vector in U is to lower the top Lambda_D of the operator the polynomial sees.
+  - **Stopping rule (no threshold).** By Cauchy interlacing, deflating any k orthonormal vectors leaves Lambda_D(k) >= lambda_{k+1}(G),
+    with equality only if U spans the exact top-k eigenspace. Lambda_D(k) is measured directly on independent data (a short Lanczos on
+    G_D). Add vectors while Lambda_D(k) tracks theta_{k+1}; stop where it stops falling. Past that point a vector is not accurate
+    enough to deflate, or it is batch-specific and does not deflate on other data, and it adds memory and coupling for nothing.
+    Vectors with theta below Lambda_D cannot lower it and never enter U.
+  - The coupling's effect on the step is first order in R, through F's divided differences across the split (Daleckii-Krein, section
+    5; gap-free for smooth F): relative rate error ~ |d log F / d log lambda| x ||R|| / theta. It is checked on every step by the guard
+    below, not assumed small.
+  - What remains a choice is depth against cost: d and the k reached set the floor 4 Lambda_D(k) / d^2 against products and memory
+    (13 MB per vector), decided by progress per unit compute (14.3). This is the cost decision, not a resolution threshold.
+  - U's vectors are stepped per mode with the rule-0 F_t of 14.1 (clear at c / theta, or the per-mode radius). At SOAP 24k the
+    cachestep residuals suggest the stop lies near theta ~ 0.3 (~300 vectors); R1 measures it.
 - **Everything else: a nonnegative-residual polynomial on the deflated operator** (10.2's construction on [0, Lambda_D]). Its resolution
   floor is ~4 Lambda_D / d^2, with Lambda_D the top of G_D, not of G. If Lambda_D ~ the largest unresolved theta (~0.3-1):
 
@@ -1404,13 +1422,14 @@ it in the deflated operator, where it is resolvable).
 All three reuse the bases being built by `basis_repro.py` (job 59979273, saved as `$SCRATCH/basis_repro/*.pt`: Ritz vectors, theta,
 residuals for 1,024-pair sets A and B). No new basis has to be built.
 
-- **R1. The deflated spectrum (decides 16.2).** U = A's vectors with res <= 0.1 theta. On independent data (set B, and three 32-pair
-  step-size batches):
-  - Lambda_D = top of G_D (30 Lanczos steps from random starts);
-  - the residual's and the gradient's spectral measures in G_D (Lanczos from (I - U U^T) r and (I - U U^T) g, 80 steps), i.e. how much
-    energy lies above 1e-2 / 1e-3 / 1e-4 and sigma_g(lambda) for F_t;
-  - the leakage: the top of G_D against the largest unresolved theta (if Lambda_D >> 1, U does not deflate on other data).
-  ~200 products per case on 32 pairs.
+- **R1. The deflation curve (decides 16.2 and sets k).** U_k = A's top-k Ritz vectors for k on a grid (e.g. 50, 100, 200, 300, all
+  converged). On independent data (set B, and three 32-pair step-size batches):
+  - Lambda_D(k) = top of G_D for each k (30 Lanczos steps from a random start), against theta_{k+1}: where the curve stops tracking
+    is the stopping rule of 16.2;
+  - at the chosen k, the residual's and the gradient's spectral measures in G_D (Lanczos from (I - U U^T) r and (I - U U^T) g, 80
+    steps): how much energy lies above 1e-2 / 1e-3 / 1e-4, and sigma_g(lambda) for F_t;
+  - ||R|| / theta at the split (the coupling).
+  ~300 products per case on 32 pairs.
 - **R2. One deflated step against the 13.2 big step.** The 16.2 step at d = 20 and d = 45 (the rough part scaled to rho = 0.1, rule 0
   with a single delta for now) on a 32-pair batch. Measured:
   - own-batch and held-out (256 pairs) loss change, against the big step's -12.1 % held out for 361 products;
@@ -1423,5 +1442,5 @@ residuals for 1,024-pair sets A and B). No new basis has to be built.
     same grid.
   This gives delta(lambda) for F_t and checks 15.1.
 
-Cost estimate: R1 ~4 x 200 products, R2 ~150, R3 ~56 x 12 passes per seed, i.e. ~10-15 min of one A100 for both seeds. Proposed on the login
+Cost estimate: R1 ~4 x 300 products, R2 ~150, R3 ~56 x 12 passes per seed, i.e. ~10-15 min of one A100 for both seeds. Proposed on the login
 GPU after basis_repro has saved the bases, or on the fork's allocation if it is still held. Permission to be asked per run.
