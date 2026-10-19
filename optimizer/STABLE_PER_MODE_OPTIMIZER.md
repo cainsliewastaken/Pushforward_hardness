@@ -740,3 +740,35 @@ Sources:
 [8] Buffelli et al., Exact, tractable Gauss-Newton optimization in deep reversible architectures reveal poor generalization, NeurIPS 2024;
     https://arxiv.org/abs/2411.07979
 [9] Amari et al., When does preconditioning help or hurt generalization?, ICLR 2021; https://arxiv.org/abs/2006.10732
+
+### 10.8 First training comparison: the polynomial step alone (2026-10-18; job 59972205, seed 3; seed 4 not run, user decision)
+
+From SOAP 24k seed 3, in the training harness (code d298624, `optimizer/launch_polycmp.sh`, relaunch with per-GPU pinning after a
+placement bug; outputs `$SCRATCH/poly/run/`). Polynomial step: d = 20, delta = 0.01, margin 1.5, curvature on 32 of the 128 pairs,
+raw minibatch gradient (no filter), 600 steps.
+
+| Arm | Validation at the end | Training time | Per step |
+|---|---|---|---|
+| SOAP, linear cooldown to 0 over 8,000 steps | 0.00139 | 1,162 s | 0.036 s |
+| SOAP, constant lr, 8,000 steps | 0.00279 | 1,183 s | 0.036 s |
+| Polynomial, c = 1, 600 steps | 0.00223 | ~1,900 s | 3.2 s |
+| Polynomial, c = 0.5, 600 steps | 0.00228 | ~1,900 s | 3.2 s |
+
+- **Oscillation.** Per-mode autocorrelation of block 1's gradient (786k modes, SOAP basis fixed at the start, 550 steps after a 50-step
+  settle; `osc_probe.RingProbe`, the measurement of OSCILLATION_BY_OPTIMIZER.md). c = 0.5: lags 1-10 between +0.03 and +0.05 in every
+  decile; 25-31 % of modes have lag 1 < 0. c = 1: lag 1 -0.02 to +0.03, lags 2-10 +0.02 to +0.04; 33-57 % negative at lag 1. White-noise
+  band of one mode's lag 1: about +-0.045. Against SOAP (lag 2 -0.13 to -0.25) and per-mode Kalman (lag 1 -0.18 to -0.23, lag 2 -0.35 to
+  -0.48, 99-100 % negative): **no sign alternation at any lag in any decile.** The small flat positive correlation is a slowly varying
+  mean plus noise, i.e. the monotone per-mode behaviour of section 10.2.
+- **Stability.** No step halved (stage error median 0.006, maximum 0.018). The tracked top eigenvalue went 141 (first step) -> 194-199
+  and stayed there; Lambda = 1.5x it at every step, so the top never came near Lambda. No sharpening.
+- **Progress.** A fast drop over the first ~50 steps (0.00282 -> 0.0024), then a stall near 0.0023. Per step about 80x the cost of a SOAP
+  step. At equal time the SOAP cooldown is far ahead.
+- **Reading.** The residual gradient per mode is near white once the step has removed the predictable part. The fork's guarded run
+  (login GPU, 300 steps) found the one-step prediction without a filter slightly worse than zero (innovation ratio 1.12-1.28). Both
+  point to the noise floor of an unfiltered step as the stall. A slower lift (section 11) is not excluded; the top eigenvalue did not
+  move, the rough end was not measured.
+- **Next** (section 10.6, revised): arms that cut noise and cost while staying inside the stability radius. (a) A large gradient batch
+  (the gradient is ~1 of ~24 passes per step). (b) The step-aware filter with a scalar gain. (c) A hybrid: the polynomial every k
+  steps, with plain steps at eta = 1/Lambda in between (a(lambda) = lambda / Lambda <= 1 for every mode, one pass). (d) The hybrid
+  plus the filter. Plus the fork's norm guard.
