@@ -12,12 +12,20 @@ conflicts with. Earlier sections are kept as the record of how the method was re
 
 ## Working rules for this note and its experiments (user, 2026-10-18)
 
-1. **Check existing data before proposing a measurement.** Before asking to run anything, search this note, GRADIENT_FLUCTUATION_FACTS.md,
+0. **The design goal (fixed; any implementation that breaks it must say so).** Each mode gets its own step size, set from its own
+   curvature, so that no mode crosses its minimum: the edge-of-stability bounce is removed and the basis the method works in is
+   stabilised, which the multi-mode model of training needs. Every mode moves the full Taylor-radius size unless its remaining error can
+   be cleared in less: rough modes are not shrunk by their eigenvalue (that is gradient descent's spectral bias, the reason this
+   optimizer exists). The hand-set damping mu of sections 4 and 10 broke the second half of this; the stiff-end control (10.8: no sign
+   alternation, top held below Lambda) satisfies the first half.
+1. **Understanding before running.** Every run answers a stated question, after checking existing data (rule 2).
+2. **Check existing data before proposing a measurement.** Before asking to run anything, search this note, GRADIENT_FLUCTUATION_FACTS.md,
    OSCILLATION_BY_OPTIMIZER.md, CHAT_MESSAGES.md and the `$SCRATCH` run folders (`swin_long24`, `poly/`, `polymu/`, `polyfork/`, `kx_tests/`,
    `swin_twin2/`) for data that already answers it, and cite it. Propose a run only for what is missing, and say what is missing.
-2. **Write every finding into this note when it is made,** and correct or flag every passage it contradicts (the Current status block
+3. **Write every finding into this note when it is made,** and correct or flag every passage it contradicts (the Current status block
    first). A finding found again should already be here.
-3. **Exact products only** for curvature (section 9.1); **batch noise is not the limit** unless a measurement says otherwise (section 12).
+4. **Exact products only** for curvature (section 9.1); **batch noise is not the limit** unless a measurement says otherwise (section 12).
+5. **Cost after correctness:** a cheap method that does not do what is designed is worth nothing.
 
 ## Current status (2026-10-18, revision 4; read first)
 
