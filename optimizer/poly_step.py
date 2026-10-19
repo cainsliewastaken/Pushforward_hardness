@@ -1,6 +1,7 @@
 """TEST (2026-10-18): the polynomial Gauss-Newton step of STABLE_PER_MODE_OPTIMIZER.md section 10.2, used by swin_kalman.py --poly d.
 
-Per step, on the step's batch (curvature on its first --poly_cb pairs, gradient on the whole batch):
+Per step, on the step's batch (curvature on its first --poly_cb pairs, gradient on the whole batch, or with --poly_gb on that many
+pairs: the step's batch plus further batches from the stream):
   1. G v = (2/N) J^T J v with exact forward-mode J v (torch.func.jvp, math attention backend) and J^T by autograd;
   2. lambda_hat = top eigenvalue of G by --poly_power power iterations, warm-started from the previous step's vector;
      Lambda = --poly_margin x lambda_hat, mu = --poly_delta x Lambda;
@@ -32,18 +33,23 @@ class PolyStep:
     @staticmethod
     def _dot(A, B): return sum((x * y).sum() for x, y in zip(A, B))
 
-    def step(self, xb, yb):
+    def step(self, xb, yb, extra=()):
         keep = (torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32)
         torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False   # fp32: TF32's ~1e-3 forward noise swamps J Delta
-        try: return self._step(xb, yb)
+        try: return self._step(xb, yb, extra)
         finally: torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32 = keep
 
-    def _step(self, xb, yb):
+    def _step(self, xb, yb, extra=()):
         t0 = time.time(); a = self.a; P = self.params; self.t += 1
         with torch.enable_grad():
             out = self.net(xb); loss = F.mse_loss(out, yb)
             g = torch.autograd.grad(loss, P, allow_unused=True)
         g = [torch.zeros_like(p) if gi is None else gi.detach() for gi, p in zip(g, P)]
+        for xe, ye in extra:                                                # --poly_gb: the gradient averaged over more batches
+            with torch.enable_grad():
+                ge = torch.autograd.grad(F.mse_loss(self.net(xe), ye), P, allow_unused=True)
+            g = [gi + (torch.zeros_like(p) if x is None else x.detach()) for gi, x, p in zip(g, ge, P)]
+        if extra: g = [gi / (1 + len(extra)) for gi in g]
         for p, gi in zip(P, g): p.grad = gi.clone()                         # for the analysis hooks
         Xc = xb[:a.poly_cb]
         with torch.enable_grad(): f0 = self.net(Xc)

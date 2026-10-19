@@ -772,3 +772,10 @@ raw minibatch gradient (no filter), 600 steps.
   (the gradient is ~1 of ~24 passes per step). (b) The step-aware filter with a scalar gain. (c) A hybrid: the polynomial every k
   steps, with plain steps at eta = 1/Lambda in between (a(lambda) = lambda / Lambda <= 1 for every mode, one pass). (d) The hybrid
   plus the filter. Plus the fork's norm guard.
+- **Addendum (2026-10-18): the stall is not gradient noise.** Same step (c = 1, d = 20, delta = 0.01) with the gradient on 1,024 pairs
+  (`--poly_gb 1024`; curvature still on 32), 100 steps from SOAP 24k seed 3, login GPU: validation 0.00244 / 0.00239 / 0.00237 / 0.00235
+  at steps 25 / 50 / 75 / 100, against 0.00244 / 0.00240 / 0.00237 / 0.00236 with 128 pairs. The late step norm fell (9.0e-4 vs 1.6e-3),
+  so the noise was removed, but progress did not change. Remaining candidates: (a) the damping mu = 0.01 Lambda ~ 2.9 freezes every mode
+  with lambda << mu (a = c lambda / mu), and the measured spectrum reaches 1e-4; the stage error (0.006) is far below its limit (0.1), so
+  mu is set much more conservatively than the stage-error rule of section 4 would; (b) a slower lift (section 11). Next test: delta =
+  0.001 with d ~ 60.
