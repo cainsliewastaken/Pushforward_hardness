@@ -1812,3 +1812,29 @@ of this runner; response measured in each arm's own basis, block 1, 4,092 coordi
   clipped share is now logged (`bulkstep.py`, after this run). `optimizer/atop_bulk.py` computes the unclipped a_top and counts.
 - One seed per arm except K-FAC; 400 steps; constant settings (c 0.5, R 50, NPR 32 on 32 probe pairs).
 
+**Result** (job 59984534, `$SCRATCH/bulkstep/*.json`, `*.log`; 236-238 exact top modes; 400 steps; validation on 512 pairs of two
+held-out chunks, this runner's own set, not comparable in absolute value to the harness's):
+
+| Arm | Validation, step 0 -> 100 -> 200 -> 300 -> 400 | Wall | Response in own basis (block 1): a median [IQR], share > 1 / > 2, self R^2, lag-1 of g |
+|---|---|---|---|
+| (a) SOAP fed g_b, s3 | 2.85 -> 3.33 -> 3.22 -> 3.26 -> 3.08e-3 | 220 s | 1.25 [0.29, 2.16], 0.58 / 0.29, 0.002, -0.41 |
+| (b) deflated K-FAC + step-aware Kalman, s3 | 2.85 -> 2.13 -> 2.07 -> 2.15 -> 1.99e-3 | 416 s | 1.23 [0.30, 2.16], 0.57 / 0.28, 0.048, -0.39 |
+| (b) same, s4 | 2.77 -> 1.80 -> 1.80 -> 1.93 -> 1.69e-3 | 425 s | 1.10 [0.19, 2.05], 0.53 / 0.26, 0.046, -0.31 |
+| (c) SOAP structure from deflated probes, s3 | 2.85 -> 2.18 -> 2.17 -> 2.11e-3 at 300, then NaN at 350 | - | - |
+
+- **The deflated K-FAC bulk makes the largest held-out progress seen from these checkpoints:** -30 % (s3) and -39 % (s4) in 400
+  steps and ~7 min, against the polynomial step's -18 % in 200 steps and 698 s and the SOAP cooldown's -18 % at 1,163 s (13.2; different
+  validation sets, so indicative only). Stage error 0.02-0.07 throughout; the Kalman gain fell from 1 to the floor 0.02 by step ~150.
+- **The SOAP reference (a) is not a faithful reproduction of 17.10 d1:** this runner clips the deflated gradient at norm 1, the harness
+  clips the full gradient first (the top is ~93-98 % of its norm), so here SOAP's bulk steps are far larger, and its validation rises.
+  It cannot be used to rank (a) against (b); needed: the harness's clipping, and a SOAP-cooldown arm in this runner.
+- **(c) matched (b) to step 300, then failed:** the Taylor-radius scalar collapsed (delta 1.7e-4 -> 3e-7 -> 1e-37) and the run went to
+  NaN. Likely cause: the halving loop controls only the bulk, so a stage error from the exact top step cannot be reduced by halving
+  delta, which then underflows. The same flaw is in (b), which did not hit it. The basis comparison (b) against (c) is therefore open.
+- **In no arm do the bulk coordinates behave like modes.** Median a 1.1-1.25 against the planned 0.5, half of the coordinate-steps
+  overshoot, a quarter would grow, self R^2 0.05 (K-FAC basis; 25x SOAP's 0.002 in this runner, below SOAP's 0.01-0.07 in the harness),
+  lag-1 of the gradient coordinate -0.31 to -0.41 (sign alternation). With the top exact and the bulk fed the deflated gradient, coupling
+  still sets each coordinate's response. The loss falls anyway, so the step's aggregate effect is better than its coordinates.
+- Next: the top step inside the stage-error control; the harness's clipping for SOAP; a SOAP-cooldown arm; then the basis comparison
+  (b) against (c) and a second seed for each. One seed per arm for (a) and (c).
+
