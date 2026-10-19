@@ -63,12 +63,14 @@ same to three decimals.
   with predicted periods 2.2-2.8, 3.4-3.5 and 4.3-4.7 steps. The measured per-mode shapes are short-period in all three and longest for
   per-mode Kalman, the same order; the lag signs do not match a single damped cosine at those periods (for per-mode Kalman a 4.3-step
   cosine gives lags 1-5 signs +, -, -, +, + against the measured -, -, +, +, -). A per-mode autocorrelation mixes many directions, so
-  this is not a test of the top directions; the test is the autocorrelation of the gradient projected on the top eigenvectors. The leak
+  this is not a test of the top directions. The projection test (the gradient's autocorrelation on the top eigenvectors) was
+  not pursued (decision 2026-10-18): SOAP's basis is re-sorted every 10 steps and the step operator's top directions turn too (top-8 subspace cosine 0.44 after 20 steps, harness smoke), and the per-mode method does not use SOAP's basis or momentum. The leak
   itself is shown by correlation (F7), not by an intervention. (Earlier values here, a ~ 190 / ~ 580 / ~ 354 and periods 2.3 / 3.1 /
   4.3, were unconverged or unsourced.)
 - **The per-mode gains do not remove it.** Per-mode Kalman oscillates more than per-tensor Kalman at lag 1 in every decile
   (-0.18 to -0.23 against -0.05 to +0.01), with lag 2 about equal or stronger.
-- **Disagreement with F12 (reported as found).** F12 gives per-tensor Kalman a lag-1 of -0.16 (lowest a) to -0.28 (highest a), from
+- **Disagreement with F12 (reported as found; this measurement supersedes F12 for SOAP and per-tensor Kalman, and the cause will not
+  be rerun, decision 2026-10-18).** F12 gives per-tensor Kalman a lag-1 of -0.16 (lowest a) to -0.28 (highest a), from
   the same checkpoints and the same statistic. Here, inside the harness, lag 1 is -0.05 to +0.01 while lag 2 is -0.22 to -0.44. SOAP
   differs less (F12 -0.10 to -0.07, here -0.07 to -0.02). The two measurements differ in two ways: F12's script rebuilds SOAP with each
   tensor's gain frozen at its checkpoint value, and draws batches from its own 16-chunk cache; the harness runs the real optimizer

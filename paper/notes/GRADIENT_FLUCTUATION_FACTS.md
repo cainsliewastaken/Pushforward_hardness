@@ -19,7 +19,8 @@ reporting bins of a continuous quantity only.
   held near 3, every mode of the block flips sign each step (lag 1 -0.52 to -0.71). The lr differs ~190x between those arms, so lr is not
   yet separated from the top a. Whether the momentum arms' oscillation is the underdamped ringing of the top directions is not
   established: per-mode autocorrelations mix many directions, and the per-tensor Kalman values disagree between F12 and the harness
-  measurement (OSCILLATION_BY_OPTIMIZER.md); the test is the autocorrelation of the gradient projected on the top eigenvectors.
+  measurement (OSCILLATION_BY_OPTIMIZER.md; the harness value supersedes F12's, F14). The projection test that would decide it is
+  not pursued (decision 2026-10-18): SOAP's basis is re-sorted every 10 steps and the step operator's top directions turn too (top-8 subspace cosine 0.44 after 20 steps, harness smoke), and the per-mode method does not use SOAP's basis or momentum.
 - No slow drift over 500 steps; in a fixed frame no mode has a detectable persistent mean gradient over 80-1,000 steps.
 - The fluctuation's leading directions are few, persistent, and lie largely along the top curvature eigenvectors (target block).
 
@@ -135,7 +136,9 @@ is 66-91 % of each matrix's fluctuation energy and 6-38 % in the lowest-energy d
 an oscillation fully inside the band (a damped oscillation at these periods puts 67-93 % there; a weakly correlated background moves
 the reference to ~0.50), so it is an estimate under that model.
 
-**F12. The short-period oscillation at step 24,000: SOAP, Kalman, and SOAP without momentum.** 24k checkpoints, seeds 3 and 4,
+**F12. The short-period oscillation at step 24,000: SOAP, Kalman, and SOAP without momentum.** (For SOAP b1 0.98 and per-tensor
+Kalman superseded by the harness measurement, OSCILLATION_BY_OPTIMIZER.md, which runs the real optimizer on the run's own data stream;
+see F14. The b1 = 0 row has no harness counterpart.) 24k checkpoints, seeds 3 and 4,
 constant lr, 1,000 steps (first 50 dropped), every mode of block 1's six weight matrices (786k modes) in SOAP's basis fixed at the start;
 autocorrelation of the centred gradient per mode, binned in deciles of the mode's a = lr lambda / sqrt(v) (lambda: Gauss-Newton diagonal
 from 32 output probes) (`$SCRATCH/kx_tests/ring_test.py`, `$SCRATCH/swin_ring/ring_*.log`, `ring_*.json`; the json stores lags 1, 2, 5,
@@ -221,7 +224,8 @@ trained: top eigenvalue of lr (2/N) J P J^T, P = SOAP's preconditioner in the ch
   fp32 matmuls; the harness default is TF32 (`--tf32 1`). (3) Kalman: ring_test.py freezes each tensor's gain at its checkpoint value;
   the harness adapts them (block 1's stay at the floor; the others may move). The per-mode statistic is computed by the same code in
   both. Which difference causes the lag-1 disagreement (per-tensor Kalman -0.16 to -0.28 in F12 against -0.05 to +0.01) is not
-  established.
+  established and will not be rerun (decision 2026-10-18): the harness value is the one to cite, F12's SOAP and Kalman rows are
+  superseded.
 
 ## What these facts rule out
 
@@ -235,17 +239,14 @@ trained: top eigenvalue of lr (2/N) J P J^T, P = SOAP's preconditioner in the ch
 - "The fluctuation is the top directions' heavy-ball momentum oscillation, at the period of the linear formula" (this note's F10,
   earlier revision): not supported as measured per mode (F12). The momentum arms are below their linear edge (F14), so the top
   directions' underdamped ringing is not ruled out either: a per-mode autocorrelation mixes many directions, and the direct test (the
-  autocorrelation of the gradient projected on the top eigenvectors) has not been run.
+  autocorrelation of the gradient projected on the top eigenvectors) was not pursued (decision 2026-10-18): SOAP's basis is re-sorted every 10 steps and the step operator's top directions turn too (top-8 subspace cosine 0.44 after 20 steps, harness smoke), and the per-mode method does not use SOAP's basis or momentum.
 
 ## Open
 
 - **Origin of the short-period oscillation.** Without momentum it is absent with the top a held below 2 and present (period 2) near 3
   (F13), but those arms' lrs differ ~190x. To separate lr from the top a: fixed-lr b1 = 0 arms bracketing the threshold (no controller),
-  recording the top a they settle to. With momentum the arms are below their edge (F14): is their oscillation the top directions'
-  underdamped ringing? Test: the autocorrelation and period of the gradient projected on the top Lanczos eigenvectors, against the
-  periods in F14's table. Still open: what sets the 3-4 step period of the b1 = 0 arm far past its edge (F12).
-- **F12 against the harness (F14):** fixed 16-chunk cache vs rotating buffer, fp32 vs TF32, frozen vs adapting gains. Test: ring_test's
-  SOAP and frozen-gain Kalman arms rerun with each difference switched on alone.
+  recording the top a they settle to. With momentum the arms are below their edge (F14); whether their oscillation is the top
+  directions' underdamped ringing is left open: the projection test and the F12-vs-harness reruns were not pursued (decision 2026-10-18): SOAP's basis is re-sorted every 10 steps and the step operator's top directions turn too (top-8 subspace cosine 0.44 after 20 steps, harness smoke), and the per-mode method does not use SOAP's basis or momentum.
 - The F2-F5 measurements on the per-tensor Kalman checkpoints.
 - Where the fluctuation outside the top-10 subspace lies: F7 covers only the top-10 subspace (28-42 % of V(1), target block), of which
   29-41 % is outside the top 20 curvature eigenvectors.
