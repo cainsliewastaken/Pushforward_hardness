@@ -86,7 +86,7 @@ def evaluate(name, Dl, prods, secs):
 
 R = dict(ck=BC.CK, seed=K.SEED, lamS=lamS, Lam=Lam, L0B=L0B, L0H=L0H, arms=[])
 R['arms'].append(evaluate('top only', top, 0, 0.0)); json.dump(R, open(OUT, 'w'))
-for D, mf in [(D_, m_) for D_ in DS for m_ in MUF]:
+for D, mf in ([] if E('ARMS', '') else [(D_, m_) for D_ in DS for m_ in MUF]):
     t0 = time.time(); c0 = cntB[0]; mu = mf * 4 * Lam / D ** 2; z, eps = cheb(D, mu, b); bulk = -Pj(T(C * z))
     row = evaluate(f'top + bulk d{D}' + (f' mu x{mf:g}' if mf != 1 else ''), top + bulk, cntB[0] - c0, time.time() - t0); row.update(mu=mu, muf=mf, eps=eps, bulk_norm=float(bulk.norm()))
     if D == DCHECK and mf in (MUF[0], MUF[-1]):                                                  # top step size of the bulk step operator: on B (guaranteed <= C) and on independent data
@@ -97,4 +97,21 @@ for D, mf in [(D_, m_) for D_ in DS for m_ in MUF]:
                 w = Pj(T(C * zz)); est = float(w.norm() / bq.norm()); bq = w / w.norm()
             row[f'a_top_{tag}'] = est; log(f'      bulk step operator, top step size on {tag}: {est:.3f} (power iteration, {NPI} steps)')
     R['arms'].append(row); json.dump(R, open(OUT, 'w'))
+ARMS = [tuple(float(y) for y in x.split(':')) for x in E('ARMS', '').split(',') if x]      # muf:etak, with the check on every arm
+if ARMS:
+    D = DS[0]
+    for mf, ek in ARMS:                                              # Delta = -Pj T [C q(S) + eta r(S)] T Pj g, eta = ek / mu, r(S) = I - S q(S)
+        t0 = time.time(); c0 = cntB[0]; mu = mf * 4 * Lam / D ** 2; eta = ek / mu
+        def apply(w):
+            zz, _ = cheb(D, mu, w); out = C * zz
+            if eta > 0: out = out + eta * (w - S(zz))
+            return out
+        bulk = -Pj(T(apply(b)))
+        row = evaluate(f'd{D} mu/L {mu / Lam:.3g} eta*mu {ek:g}', top + bulk, cntB[0] - c0, time.time() - t0); row.update(mu=mu, muf=mf, etak=ek, bulk_norm=float(bulk.norm()))
+        for tag, X_ in (('B', XB[:NCB]), ('indep', XI)):
+            Gx, _ = Gop(X_); bq = torch.randn(n, device=DEV, generator=gen); bq /= bq.norm(); est = float('nan')
+            for _ in range(NPI):
+                w = Pj(T(apply(T(Pj(Gx(Pj(bq))))))); est = float(w.norm() / bq.norm()); bq = w / w.norm()
+            row[f'a_top_{tag}'] = est; log(f'      largest step size on {tag}: {est:.3f}')
+        R['arms'].append(row); json.dump(R, open(OUT, 'w'))
 log(f'wrote {OUT} ({time.time() - t00:.0f}s)')
