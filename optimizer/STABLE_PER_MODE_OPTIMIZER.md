@@ -66,6 +66,9 @@ conflicts with. Earlier sections are kept as the record of how the method was re
   (~1e-3 in its basis) is comparable to the polynomial's below mu (~5e-3), and its momentum gives slow modes no rate gain. It takes
   ~25-60x more steps per unit time (0.145 s against 3.5-9 s). Its advantage is throughput; the polynomial's products buy exact control
   of the stiff end, which holds ~7 % of the residual.
+- **Design under discussion (section 14).** Resolve the rough end as deep as is predictable and affordable: a smooth step-size function
+  F_t(lambda) = min(c / lambda, delta / sigma_g(lambda)) (not hard bands; the clip rule itself is not a function of G), deflation of the
+  stable top to move the resolution down, and refresh by measured staleness, with cost against cache accuracy as the deciding trade-off.
 - **Next direction (section 13, derivation, untested).** A Kalman filter on the parameters (EKF): the step is the polynomial step on
   the preconditioned operator P^1/2 G P^1/2 with the damping set by measured uncertainty, and P (diagonal in fixed parameter
   coordinates) updated by the Kalman covariance recursion. Per mode a = lambda_P / (lambda_P + mu_R) in [0, 1); in steady state the rate
@@ -1136,3 +1139,56 @@ Check (`optimizer/basis_repro.py`): Ritz pairs from two independent curvature se
 function of theta: the fraction converged against theta (residual <= 0.1 theta), the overlap of A's Ritz vectors with B's Ritz subspace,
 and the curvature of A's vectors measured on B (y^T G_B y / theta_A); control: the same set from a random start against the gradient
 start. Where A and B agree, a rule-0 step can be trusted; below that the directions are batch artifacts.
+
+## 14. Resolving the rough end: what limits it, and the cost trade-off (design, 2026-10-18; nothing run)
+
+**Goal (rule 0).** Resolve as much of the rough spectrum as is predictable and affordable, so that every resolved part moves the full
+Taylor-radius size unless it can be cleared. Below the deepest resolvable level the modes are unpredictable anyway, and modelling them
+buys nothing. Giving up on resolving the rough end entirely is not acceptable: 57-70 % of the residual sits there (13.1).
+
+**14.1 Predictability: what stays valid over a cache lifetime of R steps.**
+- **Eigenvalues:** each moves by at most a relative 2 epsilon + epsilon^2 per step (stage identity, section 3), with epsilon the
+  step's relative Jacobian change (measured: the second-order term predicts the change to 1-2 %, fork's stage_curv.py).
+- **Single eigenvectors:** they rotate by about ||delta K u|| / gap (Davis-Kahan). They stay valid over R steps where the gap to their
+  neighbours exceeds the accumulated change delta K_R. The top has large gaps (consistent with the flat top in 10.8 and the persistent
+  leading subspace, F8); the rough end is crowded and its single vectors mix.
+- **Hard spectral bands are not the answer** (correction of a claim made in conversation): a band projector is stable only when its edges
+  lie in spectral gaps. In a dense spectrum eigenvalues cross the edges and the projector jumps. Bands are not used.
+- **Smooth functions of G are.** For a smooth F, ||F(G + delta G) - F(G)||_F <= sup |F'| ||delta G||_F whatever the gaps (Daleckii-Krein,
+  section 5). The smooth analogue of "resolution" is how fast F varies, measured in log lambda: a step-size function that is smooth in log
+  lambda and changes slowly between steps stays valid over a cache lifetime even where single eigenvectors do not.
+- **The rule-0 step is not a function of G** (second correction): "clear the mode, or move delta" depends on each mode's gradient
+  coordinate, so the gap-free bound does not cover it. Its smooth analogue is the spectral function
+
+      F_t(lambda) = min( c / lambda , delta / sigma_g(lambda) ) ,  smoothed in log lambda ,
+
+  with sigma_g(lambda) the gradient's typical coordinate size near lambda, measured each refresh from the gradient's spectral measure
+  (Lanczos quadrature started from g, products already made). Every part of the spectrum then moves about delta unless it can be
+  cleared, as a basis-free function of G; it is stable when F_t is smooth in log lambda and changes slowly in t. (If the noise-curvature
+  relation of 10.7b also holds for the signal, sigma_g ~ sqrt(lambda) and F_t ~ lambda^-1/2 toward the rough end: an inverse-square-root
+  law, as in Shampoo-type preconditioning. Not checked.)
+
+**14.2 Sampling.** Measured small: the gradient's batch noise (section 12) and the top eigenvalue's batch spread (+-0.5 %, fork).
+Not established: that the rough end of a 32-pair curvature batch is batch-specific. The only evidence is the fork's big step (13.2:
+own-batch -21.6 % vs held-out -10.8 % with 32 pairs, -14.5 % vs -12.1 % with 256), which can also be overfitting the batch's targets.
+The fork's `basis_repro.py` (built, smoke passed) measures the reproducibility of Ritz pairs across batches as a function of lambda.
+
+**14.3 Cost: the deciding trade-off.**
+- **Deflation moves the resolution down.** A degree-d polynomial resolves to about 4 x (top of the operator it acts on) / d^2. With the
+  top k modes modelled exactly and removed, the remaining operator's top is lambda_k+1, so the same degree resolves ~ Lambda / lambda_k+1
+  times deeper. Spectrum counts so far (central difference, biased low; per-mode Kalman 24k): ~150 eigenvalues above 100, ~830 above
+  30, ~3,000 above 10. Deflating ~150 gives ~3x finer resolution, ~830 (about 11 GB of vectors) ~10x finer.
+- **The objective.** Choose the model size k and the refresh policy to maximise progress per unit compute: build cost(k) spread over the
+  cache lifetime, plus the per-step cost, against the progress lost to staleness.
+- **Refresh by measured staleness, not a fixed interval.** Each step, a cheap check on the cached model (for example the residual
+  ||G u - lambda u|| of the cached modes, or the drift of F_t, reusing products); rebuild when it passes a threshold tied to the
+  Taylor-radius budget. Early in training the kernel moves fast and rebuilds are frequent; as the large-mode error drains the kernel
+  should slow (stage identity: the change is driven by the residual and the motion; measured stage increments shrink later, THEORY 8, at
+  n = 200), and the cache lives longer. The trade-off then follows training without a schedule.
+
+**14.4 Missing (to measure only after the design is agreed).**
+1. How fast the top-k eigenspace and F_t drift under the stabilised step, as a function of lambda, early against late in training (10.8
+   did not save Ritz vectors).
+2. The spectrum counts with exact products (sets the cost of deflation).
+3. Reproducibility of the rough end across batches (fork's basis_repro.py).
+4. sigma_g(lambda): the gradient's spectral measure, to see what F_t looks like.
