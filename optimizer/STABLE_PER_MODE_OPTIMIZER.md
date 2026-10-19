@@ -1901,7 +1901,7 @@ on 32 pairs), S = P^1/2 (I - U U^T) G (I - U U^T) P^1/2 on 128 independent pairs
   changes and so rotation across the front; holding every true direction at a <= 1 removes that source. Measurable target: rho (or the
   leakage) per unit of loss decrease, polynomial-in-S step against SOAP.
 
-### 17.14 One step of the polynomial-in-S step, first results (2026-10-19; seed 3; seed 4, curvature 128 pairs and a mu sweep running)
+### 17.14 One step of the polynomial-in-S step (2026-10-19; seeds 3 and 4; mu sweep and seed 4 at 128 pairs pending)
 
 `polys_step.py` (1caae1e), SOAP 24k s3: exact top (236 modes, C 0.5) plus the bulk polynomial in S (SOAP's basis, 1 / d, S on 32 of the
 128 step pairs), loss on the step batch and on 256 held-out pairs, the step halved while the stage error > 0.1:
@@ -1923,3 +1923,28 @@ on 32 pairs), S = P^1/2 (I - U U^T) G (I - U U^T) P^1/2 on 128 independent pairs
 **Depth curve, first point** (`basis_compare.py FLOORTOP=1e-2`): the deflated K-FAC basis with d floored at 1 % of the top has only 3 +- 1
 step-operator eigenvalues above 1 (top 1.15), spread of the preconditioned gradient 29.6. The floor sets every coordinate with
 curvature below ~1.9 to one rate, so this is mostly a global rate in the bulk (sigma_r.py shows its roughness ratio equals plain G's).
+
+**Seed 4** (same setup): top only -9.57 % held-out; + bulk d 8 -12.10 %; d 12 -7.93 %; d 16 -4.76 %; d 24 -1.55 %. Bulk step operator's
+top step size at d 16: 0.433 on B, 12.4 on independent data. Same pattern as seed 3.
+
+**Curvature on all 128 step pairs** (seed 3): + bulk d 8 -9.29 % held-out (-15.30 % own batch), d 12 -6.45 %, d 16 -7.34 %, against
+-6.58 / -4.67 / -2.99 % with 32 pairs; 16-23 s per arm against 3-6 s. A 4x larger curvature batch adds ~3-4 points held-out at d 8 and
+removes most of the degree penalty, for ~5x the time; the own-batch / held-out gap stays (~6 points).
+
+**The exact top alone** gives -4.2 % (s3) and -9.6 % (s4) held-out in one step at no product cost (projections only). At this checkpoint
+that is error SOAP's edge-of-stability bounce leaves in the top; in training it would be removed once and then only the re-injected
+part each step.
+
+**Roughness ratio of the step's kernel** (`sigma_r.py`, s3, residual on 32 pairs, top projected out; Krylov depth M):
+
+| Metric | Lambda / sigma_R^2 at M = 8 / 16 / 32 | degree needed 2 sqrt(ratio) at M = 16 / 32 | rough share of the residual at M = 16 / 32 |
+|---|---|---|---|
+| G (no preconditioner) | - / 338 / 543 | 37 / 47 | 0.65 / 0.55 |
+| SOAP's basis, 1 / d | 93 / 169 / 418 | 26 / 41 | 0.34 / 0.22 |
+| deflated K-FAC, floor 1e-2 / 1e-3 / 1e-4 x top | - / 338 / 329 / 275 (M 16) | 37 / 36 / 33 (M 16) | 0.58-0.65 |
+
+- SOAP's basis at 1 / d halves the roughness ratio of G and removes about twice as much of the residual at the same Krylov depth. The
+  deflated K-FAC basis is barely better than no preconditioner.
+- The residual's rough part is far more spread than the gradient's (17.12's spread of 33 is weighted by sqrt(lambda)): rule 0 for the
+  rough part of the residual costs a degree of ~25-40 even in SOAP's basis.
+- Seed 4 and SOAP's basis at powers 0.5 / 0.75 and SOAP's own metric ran out of GPU memory on the shared login node; rerunning.
