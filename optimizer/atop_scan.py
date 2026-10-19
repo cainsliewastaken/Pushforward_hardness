@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ben
 import numpy as np, torch, torch.nn.functional as F
 import repr_routes as RR
 from soap import SOAP
-K = RR.K; E = os.environ.get; DEV = K.DEV; log = K.log; net = K.net; params = K.params
+K = RR.K; E = os.environ.get; NAMES_ = [n_ for n_, _ in RR.net.named_parameters()]; DEV = K.DEV; log = K.log; net = K.net; params = K.params
 torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False
 CK = E('CK', 'soap:24000'); KS = [int(x) for x in E('KS', '0,50,120,240,-1').split(',')]; NC = int(E('NC', 256)); MS = int(E('MS', 30)); CS = int(E('CS', 64))
 kind_, step = CK.split(':')
@@ -36,7 +36,7 @@ def to_dev(x):
     if torch.is_tensor(x): return x.to(DEV)
     if isinstance(x, list): return [to_dev(y) for y in x]
     return x
-STATE = [dict(**{k_: to_dev(v_) for k_, v_ in st['opt']['state'][gi[id(q)]].items() if k_ in ('Q', 'exp_avg_sq')},
+STATE = [dict(**{k_: to_dev(v_) for k_, v_ in st['opt']['state'][gi[id(q)]].items() if k_ in ('Q', 'exp_avg_sq', 'K', 'Kv')},
               md=gsets[gi[id(q)]][0], mpd=gsets[gi[id(q)]][1]) for q in params]
 for q, s in zip(params, STATE): assert s['exp_avg_sq'].numel() == q.numel(), 'state order mismatch'
 del st
@@ -63,10 +63,13 @@ def Gv(v):
         out += (2 / N) * flat([torch.zeros_like(q) if gi is None else gi for gi, q in zip(g, params)])
     return out
 
-d = torch.load(f'{BDIR}/basis_s{K.SEED}_nc256_A_grad.pt', weights_only=False); th, res = np.asarray(d['th']), np.asarray(d['res'])
-conv = np.where(res <= 0.1 * th)[0]; conv = conv[np.argsort(-th[conv])]
-U = d['V'][torch.from_numpy(conv.copy())].to(DEV).float(); U /= U.norm(dim=1, keepdim=True); thc = th[conv]; del d
-log(f'== atop_scan {CK} seed {K.SEED}: lr {lr:g}; {len(conv)} converged top Ritz vectors (theta {thc.min():.3g} .. {thc.max():.4g}) from {BDIR}; '
+if all(k_ == 0 for k_ in KS) and not os.path.exists(f'{BDIR}/basis_s{K.SEED}_nc256_A_grad.pt'):   # no deflation needed: no basis file
+    d = dict(V=torch.zeros(0, n), th=np.zeros(0), res=np.zeros(0))
+else: d = torch.load(f'{BDIR}/basis_s{K.SEED}_nc256_A_grad.pt', weights_only=False)
+th, res = np.asarray(d['th']), np.asarray(d['res'])
+conv = np.where(res <= 0.1 * th)[0] if len(th) else np.zeros(0, dtype=int); conv = conv[np.argsort(-th[conv])]
+U = d['V'][torch.from_numpy(conv.copy())].to(DEV).float() if len(conv) else torch.zeros(0, n, device=DEV); U = U / U.norm(dim=1, keepdim=True).clamp_min(1e-30); thc = th[conv] if len(conv) else np.array([float('nan')]); del d
+log(f'== atop_scan {CK} seed {K.SEED}: lr {lr:g}; {len(conv)} converged top Ritz vectors from {BDIR}; '
     f'G on {NC} independent pairs; {MS} Lanczos steps per k')
 R = dict(ck=CK, seed=K.SEED, lr=lr, nconv=len(conv), theta=thc.tolist(), rows=[]); t00 = time.time()
 gen = torch.Generator(device=DEV); gen.manual_seed(99 + K.SEED)
@@ -84,18 +87,34 @@ for k in KS:
             if j + 1 < MS:
                 if b_ < 1e-12: m = j + 1; break
                 T[j, j + 1] = T[j + 1, j] = b_; Vb[j + 1] = w / b_
-        del Vb; return np.linalg.eigh(T[:m, :m])
+        ev_, S_ = np.linalg.eigh(T[:m, :m]); ytop = torch.from_numpy(S_[:, -1].copy()).float().to(DEV) @ Vb[:m]; del Vb
+        return ev_, S_, ytop
     t0 = time.time()
     if MODE == 'count':
         nproj = n - k; cnt = {t: [] for t in THR}; tops = []
         for i in range(NV):
-            th_, S_v = lanczos(Pj(torch.randn(n, device=DEV, generator=gen))); w_ = S_v[0] ** 2; tops.append(float(th_[-1]))
+            th_, S_v, _ = lanczos(Pj(torch.randn(n, device=DEV, generator=gen))); w_ = S_v[0] ** 2; tops.append(float(th_[-1]))
             for t in THR: cnt[t].append(nproj * float(w_[th_ > t].sum()))
         row = dict(k=k, counts={str(t): [float(np.mean(cnt[t])), float(np.std(cnt[t]) / math.sqrt(NV))] for t in THR}, top_ritz=tops, secs=time.time() - t0)
         R['rows'].append(row); json.dump(R, open(OUT, 'w'))
         log(f'   k = {k:4d}: eigenvalues above ' + ', '.join(f'{t:g}: {row["counts"][str(t)][0]:.0f} +- {row["counts"][str(t)][1]:.0f}' for t in THR) + f'; {row["secs"]:.0f}s')
         continue
-    ev = lanczos(torch.randn(n, device=DEV, generator=gen))[0][::-1]
+    ev_a, _, ytop = lanczos(torch.randn(n, device=DEV, generator=gen)); ev = ev_a[::-1]
+    Ks_, wts_ = [], []                                               # the momentum gains the top direction sees: energy-weighted per tensor
+    i0 = 0
+    for q, s_ in zip(params, STATE):
+        k_ = q.numel(); w_ = float((ytop[i0:i0 + k_] ** 2).sum()); i0 += k_
+        if 'Kv' in s_: Kt = float(s_['Kv'].float().median())
+        elif 'K' in s_: Kt = float(s_['K'])
+        else: Kt = float('nan')
+        Ks_.append(Kt); wts_.append(w_)
+    Ks_, wts_ = np.array(Ks_), np.array(wts_)
+    if np.isfinite(Ks_).any():
+        mk = np.isfinite(Ks_); Kw = float((Ks_[mk] * wts_[mk]).sum() / wts_[mk].sum()); edge = 2 * (2 - Kw) / Kw
+        top_t = [(NAMES_[j], float(wts_[j])) for j in np.argsort(-wts_)[:3]]
+        log(f'   momentum gains: per-tensor K median {np.nanmedian(Ks_):.4g}, energy-weighted on the top direction {Kw:.4g} -> edge 2(1+b)/(1-b) = {edge:.4g}; '
+            f'top direction mostly in {", ".join(f"{a} ({b:.2f})" for a, b in top_t)}')
+        R['momentum'] = dict(K_median=float(np.nanmedian(Ks_)), K_weighted=Kw, edge=edge, top_tensors=top_t)
     row = dict(k=k, theta_next=float(thc[k]) if k < len(thc) else float('nan'), a_top=float(ev[0]), a_next=ev[1:5].tolist(), secs=time.time() - t0)
     R['rows'].append(row); json.dump(R, open(OUT, 'w'))
     log(f'   k = {k:4d} (next theta {row["theta_next"]:.3g}): a_top = {ev[0]:.4g}; next {", ".join(f"{x:.3g}" for x in ev[1:5])}; {row["secs"]:.0f}s')
