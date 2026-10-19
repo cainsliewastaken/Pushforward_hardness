@@ -684,3 +684,59 @@ rough end, where the filter matters most.
 The drop is of the size a SOAP cooldown also gives (the decay branches reached ~0.002), so the comparison needs a SOAP-cooldown arm,
 not only constant-lr SOAP. First version of the code: the harness's TF32 forward made the measured stage error ~15 at every step size
 (TF32 noise ~1e-3 swamps J Delta); the step now runs in fp32.
+
+## 11. What a per-mode method gives up by leaving the edge of stability (literature, 2026-10-18)
+
+Question (user): is the edge of stability (EoS) only beneficial because of a single global learning rate, so that a per-mode method
+sidesteps it? Web literature search (Exa was not available; built-in web search). The answer splits into three effects.
+
+1. **Speed: yes, a global-step effect, and the per-mode method subsumes it.** Steps above 2/L help gradient descent because one scalar
+   step size cannot fit a spread spectrum. Time-varying schedules with occasional steps above 2/L ("silver" stepsizes, Altschuler and
+   Parrilo) accelerate gradient descent on convex problems, with an iteration count of about eps^-0.786 [1]. That is a scalar schedule
+   approximating the acceleration a polynomial in the operator gives directly. The step of section 10.2 is such a polynomial (Chebyshev,
+   with the oscillation kept inside the step), so this benefit is already in it. THEORY 21(b)4's "edge effect beat gradient flow at
+   equal rescaled time" was measured with a global learning rate and is this kind of effect.
+2. **Implicit regularization toward flat regions: tied to the global step's constraint, but not a speed effect.** At the EoS, gradient
+   descent follows projected gradient descent under the constraint sharpness <= 2 / eta (self-stabilization; Damian, Nichani and Lee
+   [2]). A per-mode step, whose size follows each eigenvalue, has no such constraint, so it does not bias the trajectory toward low
+   sharpness. Adaptive methods already lose part of it: full-batch Adam converges to higher-curvature solutions than full-batch gradient
+   descent [3]. Whether low sharpness helps test error is contested: larger learning rates lower the top Hessian eigenvalue at every batch
+   size, but the generalization benefit sometimes vanishes at larger batch sizes [4]; flatness implies generalization only under
+   conditions on the data [5]. If a flatness bias is wanted, it would have to be added explicitly (for example as a penalty), not
+   recovered by returning to the edge.
+3. **Feature learning: the real risk, and it is not about the global step.** Instabilities at large learning rates (catapults) push the
+   network into regions with smaller top Hessian and kernel eigenvalues and have been tied to feature learning and generalization [6, 7].
+   More directly: **exact Gauss-Newton, studied in deep reversible networks where it is tractable, generalizes poorly. In mini-batch
+   training its progress saturates quickly even on the training loss, it overfits each mini-batch, and the neural tangent kernel and the
+   representations hardly change: it stays in the lazy regime** [8]. In this project's terms (THEORY sections 7-8): the kernel is lifted
+   by the stage identity's Q term, which is driven by the residual. A step that removes the residual along the current kernel's modes
+   at the rate a = c in one stage removes the drive for the lift before the features have moved. That is a property of fitting too
+   efficiently in the current kernel, whatever the learning rate, and the polynomial step has it toward the smooth end by design.
+   Preconditioning can help or hurt generalization depending on label noise, misspecification and how the signal aligns with the
+   features, and interpolating between gradient descent and natural gradient can beat both [9]: in this method the interpolation knobs
+   are c and mu (mu large is gradient-descent-like).
+
+Consequence for the method:
+- The comparison now running (section 10.6) measures training and validation loss against compute. It has to be read for laziness
+  too: if validation stalls while the batch loss keeps falling, or if the kernel stops changing, that is effect 3.
+- A measurable proxy: the change of the top eigenvalues and eigen-directions of G per unit of loss decrease, polynomial step against
+  SOAP.
+- Design implication to think through: the rate a = c is the right per-mode rule for stability. It may be the wrong rule for learning,
+  if the residual along a mode is also what drives the feature change that lifts the rough end (open question 9).
+
+9. **(open question) Fitting rate against feature learning.** Should a(lambda) toward the smooth end be held below c, so that the residual
+   that drives the lift (THEORY sections 7-8) is not removed faster than the features can move? And how would the rate be set from the
+   theory rather than tuned?
+
+Sources:
+[1] Altschuler and Parrilo, silver stepsizes; https://arxiv.org/pdf/2412.05497 (proximal extension, states the rate),
+    https://www.researchgate.net/publication/387045408_Acceleration_by_Stepsize_Hedging_Multi-Step_Descent_and_the_Silver_Stepsize_Schedule
+[2] Damian, Nichani, Lee, Self-stabilization, ICLR 2023; https://arxiv.org/abs/2209.15594
+[3] Cohen et al., Adaptive gradient methods at the edge of stability; https://arxiv.org/pdf/2207.14484
+[4] Kaur et al., On the maximum Hessian eigenvalue and generalization; https://proceedings.mlr.press/v187/kaur23a/kaur23a.pdf
+[5] Generalization below the edge of stability: the role of data geometry; https://arxiv.org/pdf/2510.18120
+[6] Lewkowycz et al. 2020 (catapult phase), as summarised in https://arxiv.org/pdf/2310.17087
+[7] Catapults in SGD: spikes in the training loss and their impact on generalization through feature learning; https://arxiv.org/pdf/2306.04815
+[8] Buffelli et al., Exact, tractable Gauss-Newton optimization in deep reversible architectures reveal poor generalization, NeurIPS 2024;
+    https://arxiv.org/abs/2411.07979
+[9] Amari et al., When does preconditioning help or hurt generalization?, ICLR 2021; https://arxiv.org/abs/2006.10732
