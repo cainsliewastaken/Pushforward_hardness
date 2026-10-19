@@ -96,6 +96,60 @@ class PolyStep:
                     model_at_chosen=L_exp, actual_after=L_act, remainder3=rho3, scale=s, secs=time.time() - t0)
         return d, s, rho3, halv, info
 
+    def _box_step(self, Xc, f0, g, Gv, loss, t0, nprod):
+        """Every mode moves the same size delta (set by the stage-error budget) unless its error can be cleared in less:
+        smooth end = Ritz modes of G from a k-step Lanczos started at g (k = --poly), step -sign(g_j) min(|c g_j / lambda_j|, delta);
+        rough end = the remainder of g outside that subspace, step -delta sign(g_r) per parameter coordinate (fixed coordinates).
+        delta is doubled or halved (up to 6 trials) until the measured stage error lies in [rho/2, rho] and the batch loss falls."""
+        a = self.a; P = self.params
+        flat = lambda L: torch.cat([x.reshape(-1) for x in L]); n_ = [q.numel() for q in P]
+        def unflat(x):
+            out, i = [], 0
+            for q, m in zip(P, n_): out.append(x[i:i + m].view_as(q)); i += m
+            return out
+        gf = flat(g); n = gf.numel(); k = a.poly
+        Q = torch.zeros(k, n, device=gf.device); al = torch.zeros(k, dtype=torch.float64); be = torch.zeros(k, dtype=torch.float64)
+        Q[0] = gf / gf.norm(); m = k
+        for j in range(k):
+            w = flat(Gv(unflat(Q[j]))); al[j] = float(w @ Q[j])
+            w = w - Q[:j + 1].T @ (Q[:j + 1] @ w); w = w - Q[:j + 1].T @ (Q[:j + 1] @ w); b_ = float(w.norm())
+            if j + 1 < k:
+                if b_ < 1e-12: m = j + 1; break
+                be[j] = b_; Q[j + 1] = w / b_
+        T = torch.diag(al[:m]) + torch.diag(be[:m - 1], 1) + torch.diag(be[:m - 1], -1); th, Y = torch.linalg.eigh(T)
+        U = Q[:m].T @ Y.float().to(gf.device); th = th.float().to(gf.device); del Q
+        cg = U.T @ gf; gr = gf - U @ cg; keep = th > 1e-12
+        clear = torch.where(keep, a.poly_c * cg / th.clamp_min(1e-12), torch.zeros_like(cg))      # the step that clears mode j (scaled by c)
+        f0d = f0.detach(); fl0 = f0d.flatten(); w0 = [p.detach().clone() for p in P]
+        def build(dl):
+            coef = -torch.sign(cg) * torch.minimum(clear.abs(), torch.full_like(cg, dl)); coef = torch.where(keep, coef, torch.zeros_like(coef))
+            return U @ coef, coef                                            # g lies in the Krylov space started at g: no remainder (smoke 2026-10-18)
+        dl = getattr(self, 'delta_prev', None) or 1e-4; trials = []; best = None
+        lc0 = float(loss)
+        for tr in range(7):
+            Df, coef = build(dl); D = unflat(Df); JD = self._jv(Xc, D).flatten()
+            with torch.no_grad():
+                for p, x0, d in zip(P, w0, D): p.copy_(x0 + d)
+                f1 = self.net(Xc).flatten()
+                for p, x0 in zip(P, w0): p.copy_(x0)
+            rho = float((f1 - fl0 - JD).norm() / JD.norm().clamp_min(1e-30))
+            trials.append((dl, rho))
+            if rho > a.poly_rho: dl *= 0.5; continue
+            best = (dl, Df, coef, rho)
+            if rho >= 0.5 * a.poly_rho or tr == 6: break
+            dl *= 2.0
+        if best is None: best = (dl, *build(dl), float('nan'))
+        dl, Df, coef, rho = best[0], best[1], best[2], best[3]
+        with torch.no_grad():
+            for p, x0, d in zip(P, w0, unflat(Df)): p.copy_(x0 + d)
+        self.delta_prev = dl
+        nclip = int(((clear.abs() > dl) & keep).sum()); sm = float((U @ coef).norm()); rough = float(gr.norm())
+        rec = dict(step=self.t, delta=dl, rho=rho, trials=[(float(x), float(y)) for x, y in trials], ritz_top=float(th.max()), ritz_min=float(th.min()),
+                   modes_clipped=nclip, k=m, smooth_norm=sm, rough_norm=rough, rough_grad_share=float((gr @ gr) / (gf @ gf)), loss=lc0,
+                   products=nprod[0] + len(trials), secs=time.time() - t0, step_norm=float(Df.norm()))
+        self.log.append(rec); self.emit('poly', rec, None)
+        return loss.detach()
+
     @staticmethod
     def _dot(A, B): return sum((x * y).sum() for x, y in zip(A, B))
 
@@ -125,6 +179,8 @@ class PolyStep:
             nprod[0] += 1; u = self._jv(Xc, V)
             gg = torch.autograd.grad(f0, P, grad_outputs=u, retain_graph=True, allow_unused=True)
             return [(2 / N) * (torch.zeros_like(p) if x is None else x) for x, p in zip(gg, P)]
+        if a.poly_box:                                                      # --poly_box: equal-size Taylor-radius step (note section 14)
+            return self._box_step(Xc, f0, g, Gv, loss, t0, nprod)
         ekf = a.poly_ekf > 0
         if ekf:                                                             # --poly_ekf H: Kalman filter on the parameters (note section 13)
             dG = [torch.zeros_like(p) for p in P]                           # diag(G) on the curvature batch from output probes
