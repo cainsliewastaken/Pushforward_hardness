@@ -1361,6 +1361,11 @@ operator per step, or the norm guard). 15.6. Revised: for converged, reproducibl
 - **Batch noise at the rough modes (user).** Not the limit for the current method's progress (section 12), but it will be for frontier
   modes: existing data (10.7b) gives mean^2 / noise variance of the batch mean <= 1 outside the top directions, against 1.5-205 along
   them. A frontier mode's error has to be told apart from the batch's, so per-mode signal against noise is a second depth limit.
+- **Forgetting cleared modes (user, 2026-10-18): possibly the largest memory saving.** If a mode's error is removed in one step or a
+  few, the mode need not be stored afterwards: drop it, and let the search re-find it if its error grows back. The stored set is then a
+  working set (modes currently being cleared) rather than every mode ever cleared, and memory follows the modes that need upkeep. The
+  trade is memory against search products spent re-finding modes. It is decided by three numbers: the steps a mode needs to clear
+  (R2, R3), how fast a dropped mode's error regrows (R4), and the products to re-find it (R1).
 - **Shared step budget.** Kept-mode re-steps and frontier steps share one Taylor radius per step.
 - **Eigenvalues move.** Kept modes' eigenvalues change as features are learned; rough modes rising toward the frontier are the lift.
   The kept set has to follow them (refresh), and newly risen modes enter through the search.
@@ -1422,6 +1427,12 @@ All reuse the bases `basis_repro.py` is building (job 59979273, `$SCRATCH/basis_
 - **R3. Clearing time at the frontier.** On ~48 vectors log-spaced in theta plus 8 random directions: s = ||J u||, kappa_u =
   ||f''[u, u]|| (nested jvp), and the measured single-direction radius from rho(t) on a log grid of t. With each mode's error e_u this
   gives the steps needed to clear it (16.1), the clearing-time side of 15.4.
+- **R4. Regrowth after forgetting (proposed, not in frontier_probe.py yet).** Clear the kept modes once, then take N steps that do not
+  touch them (steps on the complement only, (I - U U^T) g, sized to the same stage error as R2's steps) and track the kept coordinates on
+  the fixed batch E: how many steps until a dropped mode's error is back to the size of the frontier's, by theta.
+- **Curvature batch size (user, 2026-10-18; also 15.6 item 5).** The first run (fc0c974) uses 128 pairs for R1's search batch and 32 for
+  R3. Rerun R1 and R2's frontier search at >= 256 pairs and R3 at >= 128; the 128-pair numbers then also show how batch-dependent the
+  frontier is.
 - **Batch noise per mode** needs no run: per-direction batch variance against signal is in 10.7b's data for 60 directions; R1's vectors
   give it at the frontier from the same batches.
 
