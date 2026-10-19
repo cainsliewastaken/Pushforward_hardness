@@ -333,7 +333,8 @@ Not guaranteed:
    curvature; with exact products the Kronecker rule's top a at delta 0.01 is 51.4 (one checkpoint, 'other' batch), against 25.5-26.7
    below. The comparisons inside the block (Kronecker vs exact blocks, one layer vs all) are not expected to change sign, but every value
    is to be rechecked.**
-   **Measured (fork, 2026-10-18): no, for the per-layer Kronecker form.** SOAP checkpoints 24k seeds 3 and 4, 6k seed 3; nothing trained
+   **Measured (fork, 2026-10-18): no, for the per-layer Kronecker form.** [central-difference J v; to be rechecked with exact products, see section 9.1] (with exact
+   products the Kronecker value at delta 0.01 is 51.4, section 9.1). SOAP checkpoints 24k seeds 3 and 4, 6k seed 3; nothing trained
    (`optimizer/kfac_topa.py`, `$SCRATCH/kx_tests/kfac_topa_s{3,4}.json`, `kfac_topa_full.log`). Per Linear / Conv2d layer, bias folded in:
    A = input second moment, S = output-cotangent second moment from 32 Gaussian output probes, modes = products of their eigenvectors;
    lambda per mode either sigma_i alpha_j (one scale per layer, trace-matched) or the measured Gauss-Newton diagonal in that basis; the
@@ -358,7 +359,9 @@ Not guaranteed:
    - The top a grows as mu falls (about as mu^-0.6 to mu^-0.7): the errors that matter are in the modes with small represented lambda,
      whose steps 1 / (lambda + mu) are largest. So the representation has to be accurate at the rough end of each layer, not only at
      the top.
-   - **Exact layer blocks (fork, 2026-10-18): which approximation breaks it.** The Kronecker form replaced by each layer's exact
+   - **Exact layer blocks (fork, 2026-10-18): which approximation breaks it.** [central-difference J v; to be rechecked with exact products, see section 9.1] The CG
+     inside each block used the same product, so the single-layer bound (<= c on the curvature batch) holds for that biased G; the
+     direction of the change in the layers-together values is not known (the bias enters both the block inverse and the operator). The Kronecker form replaced by each layer's exact
      Gauss-Newton block G_l = (2/N) J_l^T J_l on the curvature batch, F_l g = c (G_l + mu)^-1 g applied by conjugate gradient (residual
      <= 1e-4, 10-67 iterations); everything else as above (`optimizer/kfac_exact.py`; single layers `$SCRATCH/kx_tests/kfac_exact_s3.json`,
      `kfac_exact_full.log`; layer sets `$SCRATCH/kfac_set/*.json`, `*.log`, job 59970620). SOAP 24k seed 3 (seed 4 where marked):
