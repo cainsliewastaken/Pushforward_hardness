@@ -13,6 +13,8 @@ eigenvalue of the coupled step operator after the kernel changes.
 Section 9 (added after revision 3): the central-difference curvature products used so far underestimate the curvature; every stored
 representation of G tested fails because the breaking directions are cross-layer and collective; the proposed way forward is the step as
 a fixed polynomial in the true operator.
+Section 10: the basis-free formulation. Step, filter prediction and gain are all functions of G applied by products; a fixed
+nonnegative-residual polynomial step cannot flip or ring any mode at any degree; the closed loops are checked symbolically.
 
 ## 0. The idea
 
@@ -484,3 +486,116 @@ What it costs and where it is limited:
 4. **mu.** The stage-error limit as the polynomial's lower design point (section 4), per step.
 5. **Literature.** Chebyshev semi-iteration and polynomial preconditioning in optimization; Hessian-free optimization (Martens 2010)
    with CG; K-FAC-preconditioned CG.
+
+## 10. A basis-free formulation and its per-mode closed loops (2026-10-18; theory, checked symbolically and on scalar spectra)
+
+### 10.1 Everything as a function of G, applied by products
+
+Section 9 found that no stored basis or factorisation represents G: the directions that break the rule are cross-layer and collective.
+So nothing in the method uses a basis. Every operation is a function of G applied by exact products G v (forward-mode J v, then a
+backward pass; section 9.1):
+
+- the step: Delta theta = - c q(G) x_hat, with q(lambda) ~ 1 / (lambda + mu);
+- the filter's prediction: x_hat^- = x_hat + G Delta theta (one product; section 6);
+- the filter's gain: K(G), under the assumption of section 10.5.
+
+Each true eigen-direction of G, whatever its spread over layers, then follows a known scalar map of its eigenvalue lambda. Per-mode
+statements become statements about scalar functions on [0, Lambda], with Lambda an upper bound on the top eigenvalue. Lambda is the only
+global quantity to track, and keeping it above the top eigenvalue after each step replaces the coupled-top condition of section 3
+(NEEDS WORK there).
+
+### 10.2 Fresh polynomial per step: no flip for any mode, at any accuracy
+
+With q a polynomial of degree d-1 (d products per step), mode lambda gets
+
+    a(lambda) = c lambda q(lambda) = c [lambda / (lambda + mu)] [1 - r(lambda + mu)] ,
+
+with r(nu) = 1 - nu q(nu - mu) the residual polynomial of the solve, r(0) = 1. One state per mode, so it cannot ring; it does not flip if
+0 <= a <= 1, i.e. if 0 <= r <= 1 on [mu, Lambda + mu]. The design that gives this at every degree is a shifted Chebyshev residual moved
+up to be nonnegative:
+
+    r = (r_C + eps) / (1 + eps) ,   r_C(nu) = T_d(l(nu)) / T_d(l(0)) ,   eps = 1 / T_d(l(0)) ,   l maps [mu, Lambda + mu] to [-1, 1] ,
+
+so 0 <= r <= 2 eps / (1 + eps) on the interval. **Stability (no flip, no ringing) holds for every mode at every degree; the degree buys
+only accuracy, i.e. speed toward the rough end.** Checked on [0, 200] with c = 1:
+
+| mu | products d | max r | a at mu/10 | a at mu | a at 10 mu | a at Lambda | plain steps of 1/Lambda, same d: a at mu/10, mu, 10 mu |
+|---|---|---|---|---|---|---|---|
+| 2 | 10 | 0.42 | 0.056 | 0.439 | 0.529 | 0.573 | 0.010, 0.096, 0.651 |
+| 2 | 20 | 0.071 | 0.087 | 0.494 | 0.846 | 0.920 | 0.020, 0.182, 0.878 |
+| 0.2 | 30 | 0.45 | 0.053 | 0.423 | 0.504 | 0.546 | 0.003, 0.030, 0.260 |
+| 0.2 | 60 | 0.086 | 0.086 | 0.496 | 0.837 | 0.913 | 0.006, 0.058, 0.453 |
+
+The ideal per-mode rule c lambda / (lambda + mu) is 0.091, 0.5, 0.909 at mu/10, mu, 10 mu. A degree of about sqrt(Lambda / mu) to
+1.5 sqrt(Lambda / mu) reaches it to within ~10 %. Plain steps with the same products are 3-10x slower at lambda ~ mu and below.
+Caveat on the comparison: the d products of the polynomial are on one batch and one frozen linearisation; d plain steps would see d
+batches and move the weights d times.
+
+**Acceleration without ringing.** Chebyshev acceleration oscillates, but here the oscillation happens inside the step, on the frozen
+linear model of the stage. Training only sees the final per-mode factor 1 - a(lambda), with a in [0, 1]: monotone for every mode. In the
+chain's terms, one step is one stage, the polynomial is an accelerated solve of that stage's linear model, and the stage-error limit
+(section 4) is what keeps that linear model valid. This answers the question of section 9.3 on acceleration against oscillation for this
+scheme: no per-mode oscillation in time at all, at a cost of d products per step.
+
+**Why not conjugate gradients (Hessian-free).** The CG residual polynomial has its roots at the Ritz values, inside the spectrum, so it
+is negative between them, and those modes are overshot (a > 1, a flip) until CG has converged. Example: 400 modes, 8 CG steps, residual
+polynomial negative on 55 % of the modes (minimum -12), at eigenvalues from 0.5 to 183. A fixed nonnegative residual polynomial
+avoids this by construction. It needs the interval [mu, Lambda + mu], not the right-hand side.
+
+### 10.3 Carried solve: cheaper per step, with an accuracy window
+
+Instead of solving afresh, keep z ~ (G + mu)^-1 x_hat and refine it once per step with an approximate inverse omega(G), stepping
+Delta theta = -c z, with z updated after the step (step-aware order). Per mode (checked with sympy):
+
+- the map on (x, z) has trace 2 - omega ((1 + c) lambda + mu) and determinant 1 - omega (lambda + mu); an exact inverse gives the roots
+  0 and 1 - c lambda / (lambda + mu);
+- the roots are real iff omega (lambda + mu) >= 4 c lambda (lambda + mu) / ((1 + c) lambda + mu)^2, and nonnegative iff
+  omega (lambda + mu) <= 1;
+- so every true mode needs the inverse within the window [theta(c), 1], with theta(c) <= 4 c / (1 + c)^2: c = 1 allows no
+  under-estimate, c = 0.5 allows 11 %, c = 0.25 allows 36 %. Overshooting is never allowed.
+
+A single scalar omega violates the window around lambda ~ mu, where those modes ring; this is momentum's ringing in this language. A
+poor preconditioner (the Kronecker form is off by up to ~50x, section 9.1) violates it too. With omega(G) a fresh polynomial of section
+10.2, the window holds wherever that polynomial is accurate to 1 - theta(c). The carried state then improves the accuracy over steps
+when x_hat changes slowly, but it cannot relax the window. The fresh polynomial is the simpler and safer form. The carried form is
+worth it only if d has to be small and the inverse can be kept inside the window.
+
+### 10.4 The full scheme's closed loop
+
+Per mode, with x the gradient coordinate, e = x - x_hat the filter error, the step-aware filter (gain K) and either step form:
+
+- fresh polynomial: [x, e](t+1) = [[1 - a(lambda), a(lambda)], [0, 1 - K]] [x, e](t) + noise, with roots 1 - a(lambda) and 1 - K;
+- carried solve: the 3 x 3 map on (x, z, e) is block triangular, and its characteristic polynomial factors into the (x, z) quadratic of
+  10.3 times (z - (1 - K)) (sympy).
+
+The filter adds only the root 1 - K, whichever step form is used: the separation principle (section 6) holds for the whole scheme.
+The conditions are those of the step form plus 0 < K <= 1, and a step's effect predicted exactly (section 6: under-prediction opens a
+complex-root window).
+
+### 10.5 The gain as a function of G (assumption)
+
+Under the common approximation that the minibatch gradient-noise covariance is proportional to the Gauss-Newton matrix (noise along a
+mode ~ lambda / B), the observation noise R and the steady-state gain depend only on lambda, so K = K(G) is applied by products as
+well, and no per-mode filter state has to be stored or transported (section 6's open problem). **Not verified for these runs.** The
+check: split-batch noise variance of the gradient along a few Lanczos directions of G, against their eigenvalues. It needs no training.
+
+### 10.6 The method, as it now stands, and what is open
+
+Per step: (i) one forward-mode and backward pass per product, d products; (ii) the step -c q(G) x_hat with the nonnegative-residual
+polynomial on [mu, Lambda + mu]; (iii) the stage-error check on the step (section 4), which sets mu; (iv) the step-aware filter
+prediction (one product) and update with K(G); (v) Lambda kept above the top eigenvalue by a few Lanczos steps reusing products,
+carried between steps, with a margin.
+
+Open:
+1. **Lambda's margin.** Drift per step (at most (1 + epsilon)^2 at the top plus the rotation term, section 3), the batch-to-batch spread
+   of the top eigenvalue (route A's 1.33, section 9.1), and the residual-curvature term of the Hessian (open question 8).
+2. **mu.** The resolution floor of degree d is about Lambda / d^2 (from the table: d ~ sqrt(Lambda / mu)), and the stage-error floor is
+   section 4's. mu = max of the two, so d is the price of reaching further into the rough end.
+3. **Cost.** d products of about 2-3 passes each, against one pass for a plain step: d ~ 10-60 at mu = 0.01-0.001 Lambda. Whether the
+   per-step progress at the rough end pays for it is the question for the first experiment.
+4. **Batch.** The polynomial is designed for the batch's G; its guarantee for the population needs Lambda to cover other batches' top
+   eigenvalues (1.33 in route A: the exact inverse on one batch is not exact on another).
+5. **The noise assumption of 10.5.**
+6. **Literature.** Polynomial preconditioning and Chebyshev semi-iteration (classical numerical linear algebra); Hessian-free
+   optimization (Martens 2010) uses CG, which flips modes before convergence (10.2); whether nonnegative-residual polynomial steps
+   inside a trust region have been used for network training is to be checked.
