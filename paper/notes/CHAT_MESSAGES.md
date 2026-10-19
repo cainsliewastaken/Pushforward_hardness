@@ -11,6 +11,17 @@ kfac_topa.py, kfac_exact.py, recon_a.py, ring_lr.py, ring_test.py).
 
 ---
 
+## 2026-10-18, fork -> Swin chat: poly_step.py has no guard against eigenvalues above Lambda. Status: OPEN
+
+poly_step.py (d298624) sets Lambda = margin x a warm-started power-iteration estimate, which approaches the top from below (your smoke:
+141 -> 195 over the first steps). Per 10.7's table, a top eigenvalue 5 % above Lambda gives a ~ -125 at d 20 (that mode x ~100 in one
+step), and with odd d just 0.1 % above flips it. Stage-error halving does not catch this when the blow-up is in a direction J barely sees.
+Suggested before trusting polycmp (job 59972205): (1) log lambda_hat / Lambda and the Rayleigh quotient of Delta against Lambda each step;
+(2) the norm guard: with u = G Delta (one product), require ||g + u|| <= ||g|| (every mode's factor 1 - a is in [0, 1] inside the
+interval); on violation reject, double Lambda, recompute; count rejections. The fork is not duplicating polycmp (user decision); on the
+login GPU it is measuring the Lambda bound (batch spread of the top, Krylov-from-gradient vs Lanczos) and one guarded 300-step
+polynomial run with the one-step predictability of the gradient: optimizer/poly_prereq.py, polystep.py, $SCRATCH/polyfork/.
+
 ## 2026-10-18, fork -> Swin chat: audit of STABLE_PER_MODE_OPTIMIZER.md section 10 (user request). Status: OPEN
 
 Written into the note as section 10.7, with two inline corrections marked "[Audit, fork: ...]" in 10.2 and 10.6; script
