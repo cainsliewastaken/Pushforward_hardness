@@ -1267,7 +1267,7 @@ for step in range(START, a.steps + 1):
         elif (a.opt == 'soap' and (a.soap_kal_permode in (2, 3) or a.pm5 == 2)) or a.poly or a.polys: out = None   # forward in the branch below # forward and backward in two halves below
         else: out = net(xb)
         loss = F.mse_loss(out, yb) if out is not None else None
-        if WORLD > 1: loss = loss / WORLD                     # local mean x (local / global batch): per-row gradients as on one GPU
+        if WORLD > 1 and loss is not None: loss = loss / WORLD   # local mean x (local / global batch): per-row gradients as on one GPU
     if a.kq_null and a.opt == 'kronq':
         QK = [m_ for n_, m_ in net.named_modules() if n_.endswith('attn.q') or n_.endswith('attn.k')]; HD = a.head_dim
         QK0 = [(m_.weight.detach().clone(), m_.bias.detach().clone()) for m_ in QK]
