@@ -2031,3 +2031,22 @@ size of the bulk step on the curvature batch B and on independent pairs:
   fresh-data step sizes to 5-5.5, and on B itself above 1. Its best stable-ish point is mu = Lambda / 4, k = 1 (2.5-2.8 on fresh data).
 - One-step numbers; whether exceeding 2 on fresh data matters over training is what the 4-GPU run (Lambda / 16 against Lambda / 8, job
   60007403) shows.
+
+### 17.18 Training to SOAP's cooldown length (2026-10-19; job 60007403, 4 GPUs, code 43c88d1 + fix 8376fd0)
+
+From SOAP 24k, ~1,160 s per arm, validation on the harness's 512 pairs (validation loss x 1e-3 at the wall-clock time shown):
+
+| Arm | ~300 s | ~600 s | ~850 s | end (~1,160 s) | rejected steps |
+|---|---|---|---|---|---|
+| exact top + polynomial in S, s3, mu = Lambda/16 | 2.058 | 1.947 | 1.897 | 1.868 | 2 / 560 |
+| same, s4, mu = Lambda/16 | 2.184 | 2.046 | 2.006 | 1.967 | 4 / 560 |
+| same, s4, mu = Lambda/8 | 2.227 | 2.079 | 2.040 | 1.999 | 2 / 560 |
+| SOAP, linear cooldown over 8,000 steps, s3 (10.8) | 2.498 | 2.133 | 1.770 | **1.387** | - |
+| SOAP, same cooldown, s4 | 2.710 | 2.289 | 1.756 | **1.469** | - |
+
+- **The fix works:** seed 4 no longer blows up; 2-4 of 560 bulk steps were rejected.
+- **The method leads SOAP's cooldown for the first ~600 s (by 9-11 %) and loses it after ~800 s; at the end it is 35 % behind on both
+  seeds** (1.87 vs 1.39, 1.97 vs 1.47). Its own decrease slows: -4 % from 600 s to 1,160 s, against SOAP's -35 %.
+- The method ran at constant step settings (no decay); the schedules are not matched. But its flattening while SOAP keeps falling is
+  the stall pattern of 10.8 again, at a lower level.
+- Lambda/16 (overshoots fresh data ~3x in the one-step test) ends slightly ahead of Lambda/8 (stable on fresh data): 1.967 vs 1.999.
