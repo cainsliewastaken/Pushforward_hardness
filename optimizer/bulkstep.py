@@ -141,12 +141,14 @@ class Bulk:
             self.xh[i] = self.pred[i] + self.K[i] * e[i]
         self.eprev = e
     def build(self, delta):                                          # step and planned per-coordinate response from x_hat
-        dl = [torch.zeros_like(q) for q in params]; acoef = {}
+        dl = [torch.zeros_like(q) for q in params]; acoef = {}; self.nclip = 0; self.ntot = 0
         for li, (n, m) in enumerate(MODS):
-            xc = self.coords(li, to_mat(m, self.xh)); dc = (-C * xc / self.d[li].clamp_min(1e-30)).clamp(-delta, delta)
+            xc = self.coords(li, to_mat(m, self.xh)); raw = -C * xc / self.d[li].clamp_min(1e-30); dc = raw.clamp(-delta, delta)
+            self.nclip += int((raw.abs() > delta).sum()); self.ntot += raw.numel()
             acoef[li] = (self.d[li] * dc.abs() / xc.abs().clamp_min(1e-30)).clamp(0, 1); from_mat(m, self.back(li, dc), dl)
         for i in EW:
-            dc = (-C * self.xh[i] / self.d[('e', i)].clamp_min(1e-30)).clamp(-delta, delta)
+            raw = -C * self.xh[i] / self.d[('e', i)].clamp_min(1e-30); dc = raw.clamp(-delta, delta)
+            self.nclip += int((raw.abs() > delta).sum()); self.ntot += raw.numel()
             acoef[('e', i)] = (self.d[('e', i)] * dc.abs() / self.xh[i].abs().clamp_min(1e-30)).clamp(0, 1); dl[i] = dc
         return dl, acoef
     def predict(self, acoef):                                        # x_hat^- = Q (1 - a) Q^T x_hat, in the basis the step was taken in
@@ -185,7 +187,7 @@ class Resp:
                     share_gt2=float((am > 2).double().mean()), self_r2_median=float(r2.median()), lag1_median=float(lag1.median()), n=int(G0.shape[1]))
 
 # ---- run
-REC = dict(val=[], wall=[], loss=[], delta=[], rho=[], K=[], refresh=[], arm=BULK)
+REC = dict(val=[], wall=[], loss=[], delta=[], rho=[], K=[], clipped=[], bulk_norm=[], refresh=[], arm=BULK)
 if BULK == 'soap':
     from soap import SOAP
     dec = [q for q in net.parameters() if q.dim() >= 2 and q is not net.pos_embed.weight]; nod = [q for q in net.parameters() if q.dim() < 2]
@@ -201,6 +203,10 @@ if BULK == 'soap':
     resp = Resp(soap_basis)
 else:
     B = Bulk(BULK); B.refresh(); resp = Resp(lambda li, m: B.Q[li]); B.just_refreshed = True
+    if E('SAVE_BASIS'):                                              # the bulk's step rule at the start, for atop_bulk.py
+        torch.save(dict(Q={li: (q[0].cpu(), q[1].cpu()) for li, q in B.Q.items()}, d={str(k_): v.cpu() for k_, v in B.d.items()}, c=C, mode=BULK,
+                        thmin=THMIN, basis=BASIS), os.path.expandvars(E('SAVE_BASIS'))); log('saved bulk basis', E('SAVE_BASIS'))
+        if STEPS == 0: sys.exit(0)
 del S0
 t00 = time.time(); REC['val'].append((0, val_loss())); log(f'   step 0: val {REC["val"][-1][1]:.5e}')
 for t in range(STEPS):
@@ -224,6 +230,7 @@ for t in range(STEPS):
         if rho < RHO / 4: B.delta *= 1.5
         B.predict(acoef)
         REC['delta'].append(B.delta); REC['rho'].append(rho); REC['K'].append(float(np.median([B.K[i] for i in range(len(params))])))
+        REC['clipped'].append(B.nclip / max(B.ntot, 1)); REC['bulk_norm'].append(float(flat(bl).norm()))
     with torch.no_grad():
         for q, q0, d in zip(params, w0, Dl): q.copy_(q0 + d)
     g1, _ = grad_of(X, Y); g1b = unflat(flat(g1) - U.T @ (U @ flat(g1))); resp.rec(gb, g1b, Dl)
@@ -231,7 +238,7 @@ for t in range(STEPS):
     if (t + 1) % VAL_EVERY == 0 or t == STEPS - 1:
         REC['val'].append((t + 1, val_loss()))
         log(f'   step {t + 1}: val {REC["val"][-1][1]:.5e} train {np.mean(REC["loss"][-VAL_EVERY:]):.5e} | {time.time() - t00:.0f}s'
-            + (f' | delta {B.delta:.2e} rho {rho:.3f} K median {REC["K"][-1]:.3f} | refreshes {len(B.refresh_secs)} ({np.mean(B.refresh_secs):.0f}s each)' if BULK != 'soap' else ''))
+            + (f' | delta {B.delta:.2e} rho {rho:.3f} K median {REC["K"][-1]:.3f} clipped {np.mean(REC["clipped"][-VAL_EVERY:]):.4f} | refreshes {len(B.refresh_secs)} ({np.mean(B.refresh_secs):.0f}s each)' if BULK != 'soap' else ''))
 REC['resp'] = resp.report(); REC.update(steps=STEPS, c=C, R=R, npr=NPR, npb=NPB, ntop=int(U.shape[0]), secs=time.time() - t00)
 if BULK != 'soap': REC['refresh'] = B.refresh_secs
 r_ = REC['resp']; log(f'   response in own basis (block 1, {r_["n"]} coordinates): a median {r_["a_median"]:.3f} [{r_["a_q25"]:.2f}, {r_["a_q75"]:.2f}], share > 1 {r_["share_gt1"]:.3f}, '

@@ -1766,3 +1766,30 @@ basis is the only difference from (b)). Every bulk step is capped per coordinate
 > 1 and > 2, self R^2, lag-1 of the gradient coordinate. A basis whose coordinates behave like modes shows self R^2 well above SOAP's
 0.01-0.07 (17.8) and few a > 1.
 
+**Result** (job 59984534, `$SCRATCH/bulkstep/*.json`, `*.log`, code 5ed3b67; 236-238 exact top modes; validation on 512 held-out pairs
+of this runner; response measured in each arm's own basis, block 1, 4,092 coordinates, steps 6-400):
+
+| Arm | Validation, step 0 / 50 / 200 / 300 / 400 (x 1e-3) | Wall, 400 steps | Response: median a [IQR], share > 1 / > 2 | Self R^2 | Lag-1 of g |
+|---|---|---|---|---|---|
+| SOAP fed the deflated gradient, s3 | 2.85 / 3.30 / 3.22 / 3.27 / 3.08 | 220 s | 1.25 [0.29, 2.16], 0.58 / 0.29 | 0.002 | -0.41 |
+| deflated K-FAC, power -1, step-aware Kalman, s3 | 2.85 / 2.14 / 2.07 / 2.15 / 1.99 | 416 s | 1.23 [0.30, 2.16], 0.57 / 0.28 | 0.048 | -0.39 |
+| same, s4 | 2.78 / 1.87 / 1.80 / 1.93 / 1.69 | 425 s | 1.10 [0.19, 2.05], 0.53 / 0.26 | 0.046 | -0.31 |
+| SOAP's structure from the same probes, s3 | 2.85 / 2.16 / 2.17 / 2.11 / NaN by 350 | - | - | - | - |
+
+- **Same data, same top, same validation: the deflated K-FAC bulk ends 35 % below SOAP's bulk on seed 3** (1.99 against 3.08e-3), and
+  falls 39 % on seed 4. SOAP's bulk in this runner rose above its start; 17.10's d1 (the harness) fell 14 %. The runners differ in
+  clipping (here the deflated gradient is clipped at 1.0, there the full one) and validation set, so SOAP's row is this runner's
+  reference only. Per wall time K-FAC costs 1.9x (eight refreshes of 23 s each, 237 forward products for J U plus 32 probes).
+- **The hypothesis behind the design fails: the K-FAC coordinates do not behave like modes.** Their response is the same as SOAP's
+  (median a 1.1-1.2, 53-58 % overshoot, 26-29 % past 2), with self R^2 0.05 against 0.002 and a negative lag-1 of -0.31 to -0.39. The
+  validation curve is not monotone (s3: 2.02 at 250, 2.25 at 350, 1.99 at 400). Whatever the bulk gains, it is not per-coordinate
+  stability; candidates are the power -1 scale (larger rough-end steps) and the step-aware filter, which this test does not separate.
+- **The basis is the only difference between rows 2 and 4, and SOAP's structure diverged:** the Taylor-radius scalar collapsed from
+  1.7e-4 at step 250 to 3e-7 at 300 (the stage error stayed above 0.1 as the step shrank) and the run reached NaN by 350 (the refresh's
+  eigendecomposition then failed). Consistent with the Swin chat's concern (small d, step sizes c / d exploding where statistics are
+  starved); K-FAC's input factor does not depend on the gradient, which may be why it did not.
+- **a_top for this rule is not meaningful without the clip:** coordinates with a near-zero probe estimate of d get c / d without bound
+  (smoke: 1e15). The per-coordinate clip is what holds the rule; the measured response above is the direct stability check, and the
+  clipped share is now logged (`bulkstep.py`, after this run). `optimizer/atop_bulk.py` computes the unclipped a_top and counts.
+- One seed per arm except K-FAC; 400 steps; constant settings (c 0.5, R 50, NPR 32 on 32 probe pairs).
+
