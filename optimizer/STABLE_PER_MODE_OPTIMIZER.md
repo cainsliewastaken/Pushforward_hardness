@@ -599,3 +599,10 @@ Open:
 6. **Literature.** Polynomial preconditioning and Chebyshev semi-iteration (classical numerical linear algebra); Hessian-free
    optimization (Martens 2010) uses CG, which flips modes before convergence (10.2); whether nonnegative-residual polynomial steps
    inside a trust region have been used for network training is to be checked.
+
+Proposed order of the first measurements (none run; each needs explicit approval):
+1. The noise assumption of 10.5 on stored checkpoints: split-batch gradient-noise variance along a few Lanczos directions of G against
+   their eigenvalues, with exact products. No training; a few minutes.
+2. A short training comparison from a stored checkpoint: the fresh polynomial step at d ~ 20 (mu ~ 0.01 Lambda) against SOAP.
+   Measured: per-mode monotonicity (no sign alternation; section 6), the stage error per step, the top eigenvalue against Lambda,
+   and loss per unit of compute.
