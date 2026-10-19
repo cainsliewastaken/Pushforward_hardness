@@ -1854,3 +1854,26 @@ true directions, ~13,000 by more than 2x.** Removing the 237 resolvable top mode
 is SOAP's basis together with its step-size rule (lr / sqrt(v) near its momentum edge), not a basis alone; far beyond what Lanczos can
 remove. Which basis, at a per-coordinate curvature scale eta = 1 / d, has few overshooting directions is measured next
 (`basis_compare.py`: SOAP's basis, deflated K-FAC, deflated Shampoo structure; fixability count and probe stability).
+
+### 17.12 Basis comparison and the cost of removing coupling exactly (2026-10-19; seed 3; depth runs pending)
+
+`basis_compare.py` (12aea2d, 51621cc), SOAP 24k s3, exact top 236 removed, eta = 1 / d per coordinate (d from 64 deflated output probes
+on 32 pairs), S = P^1/2 (I - U U^T) G (I - U U^T) P^1/2 on 128 independent pairs. Floor on d as a multiple of each layer's median d.
+
+| Basis | floor 1e-3 / 1e-4 / 1e-5: eigenvalues of S above 1 | top of S | stability across probe sets (vector / within 5 % band) |
+|---|---|---|---|
+| SOAP's (from the saved state) | 431,052 / 431,048 / 431,051 | 1,758 | - |
+| deflated K-FAC (probes) | 122,004 / 756,872 / 774,753 (+- 50-55 %) | ~1.9e9 | 0.348 / 0.649 |
+| deflated Shampoo structure (probes) | 3,156 / 3,876 / - | ~2.0e9 | 0.068 / 0.044 |
+
+- Probe-built bases: the count is identical at every threshold and the top is ~1e9: a few coordinates with near-zero probe-estimated d
+  dominate, and the count follows the floor. For K-FAC the deflated gradient's energy itself sits at S ~ 1e8-2e9 (floor 1e-5): the
+  gradient lives where the probes see no curvature. Shampoo structure is not reproducible across probe sets (0.04 within bands): dropped.
+- **SOAP's basis does not depend on the floor**, so its numbers are the basis plus the per-mode scale, not an artefact.
+- **Where the step's input sits** (Lanczos from P^1/2 (I - U U^T) g, SOAP's basis, floor 1e-5): energy quantiles 10 / 25 / 50 / 75 / 90 %
+  at S = 52.6 / 138 / 347 / 642 / 991, top 1,758. **90 % of the preconditioned gradient's energy lies within a factor 33 of the top of S.**
+  A nonnegative-residual polynomial in S (section 10.2, a <= 1 for every true direction, coupling included) resolves down to ~4 top / d^2,
+  so reaching the 10 % quantile needs d ~ 2 sqrt(33) ~ 12 products. In G itself the same energy spans ~1e5 (13.1). The per-coordinate
+  scale in SOAP's basis compresses the step-relevant spectrum ~3,000x; the exact polynomial then removes the coupling the basis gets
+  wrong. Caveats: one seed and checkpoint; the bottom 10 % of the energy is lumped by 60 Lanczos steps; this is the gradient's measure,
+  not the residual's (13.1's out-of-range part is not touched by any step in G's range).
