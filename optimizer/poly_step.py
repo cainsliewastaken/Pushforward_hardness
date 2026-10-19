@@ -41,14 +41,14 @@ class PolyStep:
         with sdpa_kernel(SDPBackend.MATH):
             return jvp(jvu, w, tuple(V))[1]
 
-    def _hvp(self, X, Y, V):                                                # Hessian of the batch loss along V (forward over reverse)
-        w = tuple(p.detach() for p in self.params)
-        from torch.func import grad as fgrad
-        def lossf(*ps):
-            with sdpa_kernel(SDPBackend.MATH):
-                return F.mse_loss(functional_call(self.net, dict(zip(self.names, ps)), (X,)), Y)
-        gfun = fgrad(lossf, argnums=tuple(range(len(w))))
-        return list(jvp(gfun, w, tuple(V))[1])
+    def _hvp(self, X, Y, V):                                                # Hessian of the batch loss along V (reverse over reverse)
+        P = self.params
+        with torch.enable_grad(), sdpa_kernel(SDPBackend.MATH):
+            l = F.mse_loss(self.net(X), Y)
+            gg = torch.autograd.grad(l, P, create_graph=True, allow_unused=True)
+            dot = sum((x * v).sum() for x, v in zip(gg, V) if x is not None)
+            hv = torch.autograd.grad(dot, P, allow_unused=True)
+        return [torch.zeros_like(q) if h is None else h.detach() for h, q in zip(hv, P)]
 
     def _expand(self, Xc, Yc, f0, g, D):
         """Choose the step from f(theta + d) ~ f + J d + 1/2 f''[d, d] over span{D, -g, H g, previous step}: exact minimisation of the
