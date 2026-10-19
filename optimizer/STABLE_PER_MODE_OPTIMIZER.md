@@ -1279,7 +1279,11 @@ deviation equal to its residual, and by Chebyshev's inequality its weight on eig
 1.23 (res / theta)^2. A full step c / theta along y moves its eigencomponent i at a_i = c lambda_i / theta. With res <= 0.1 theta, at most
 1.2 % of y's weight moves at less than a tenth of the intended rate. With res / theta ~ 1 the bound is empty: y is a lump spread over
 orders of magnitude, and **stepping a lump at c / theta is a hidden damping at mu ~ theta**, the spectral bias that rule 0 excludes,
-without any parameter called mu.
+without any parameter called mu. **[Audit, fork: the lump is two-sided. Components above theta move at a_i = c lambda_i / theta > c, and
+those above 2 theta / c are past their edge (a_i > 2: they grow). Chebyshev bounds that weight by (res / theta)^2 / (2 / c - 1)^2, i.e.
+(res / theta)^2 / 9 at c = 0.5: empty for res / theta >= 3, which covers every Ritz value below 0.01 here. Measured: even with the residual
+filter the cached operator's true top a was 0.61-0.79 against c = 0.5 (13.2). Stepping lumps is a stability risk, not only a hidden
+damping. 15.6.]**
 
 - 342 steps on 256 pairs resolve Ritz pairs down to theta ~ 0.1-1. The ~10 Ritz values below 0.01, where ~80 % of the residual sits
   (13.2), are lumps (res / theta 0.7-9). 171 steps resolve only theta >= 1.
@@ -1316,6 +1320,10 @@ rough end. The basis grows downward as training removes error.
 2. **Search on what is left.** New modes are searched for on the operator with the kept modes projected out, (I - U U^T) G (I - U U^T),
    starting from the gradient with the kept modes projected out, (I - U U^T) g. The search finds the largest modes that still carry
    error, and its resolution is set by their size, not by the top (~194): the same products reach deeper as the frontier moves down.
+   **[Audit, fork: deflation removes the scale, not the crowding. Lanczos resolves a single pair by its relative gap,
+   (lambda_j - lambda_{j+1}) / (lambda_{k+1} - lambda_min); toward the rough end the eigenvalues crowd (most of ~3M lie below 0.01), so
+   relative gaps shrink with depth even after deflation. 13.3: below theta ~ 1 nothing converges or reproduces in 342 steps even on
+   1,024 pairs. R1 measures this; the expectation should be clusters, not pairs, below ~1. 15.6.]**
    Projection here is the eigensolver's locking (a search tool); nothing found is stepped by a polynomial.
 3. **The frontier moves down as error is removed.** A found mode is stepped at its own rate until its error is cleared, then joins the
    kept set. The method looks progressively further into the rough subspace. The order is top first, so there is a spectral bias in
@@ -1326,7 +1334,12 @@ rough end. The basis grows downward as training removes error.
 **Each mode has its own edge of stability.** A mode stepped at a_k = eta_k lambda_k <= c <= 1 from its own eigenvalue is below its own
 edge (a_k < 2) and does not flip (a_k <= 1). Once its error is removed it no longer oscillates, and it is done. The top is not special.
 What can put a mode past its edge is a stale eigenvalue: a theta below the mode's current lambda gives a > c. The per-step check of
-predicted against measured curvature along the step guards the eigenvalues' accuracy, not a global edge.
+predicted against measured curvature along the step guards the eigenvalues' accuracy, not a global edge. **[Audit, fork: stability is
+set by the top eigenvalue of the step operator sum_k F_k u_k u_k^T G, not by each mode's own a_k. Once the kept vectors are not exact
+eigenvectors of the current G (stale, rotated, found on different batches or deflated operators) the operator couples them, and its top
+exceeds max_k a_k: section 3's NEEDS WORK, measured here as top a 0.61-0.79 against c = 0.5 for a cached Ritz operator (13.2). A per-mode
+curvature check is the insufficient condition of section 3; the guard has to be the coupled top (a few power iterations on the step
+operator per step, or the norm guard). 15.6.]**
 
 ### 15.4 Issues to work out
 
@@ -1350,6 +1363,31 @@ predicted against measured curvature along the step guards the eigenvalues' accu
 - **Eigenvalues move.** Kept modes' eigenvalues change as features are learned; rough modes rising toward the frontier are the lift.
   The kept set has to follow them (refresh), and newly risen modes enter through the search.
 
+### 15.6 Audit of 15-16 (fork, 2026-10-18)
+
+Checked: the Chebyshev bound of 15.1 (1.23 (res / theta)^2, correct; Cantelli's one-sided form is tighter); the single-direction loss
+change -(g . y)^2 F (1 - F theta / 2) (correct for L = (1/N) ||r||^2, whose Gauss-Newton Hessian is G); the leak eps^2 lambda_k and
+eps ~ sqrt(frontier / lambda_k) (2.3e-3 at frontier 1e-3, lambda 194: correct); 16.1's rho(t) = t kappa / (2 s), t_max and the first-order
+fit rho_max N lambda / kappa (correct); 16.2's quartic, t*^2 and the removed share cos^2 (correct); the lift eigenvalue (2/N) t^2 kappa^2
+(correct). Issues, most serious first (each flagged inline):
+
+1. **Lumps are a stability risk, not only a damping** (15.1). Their components above 2 theta / c are past their edge. Any design that
+   steps a vector with res / theta >~ 1 at c / theta needs the coupled-top guard of item 2.
+2. **"The top is not special" is the insufficient condition of section 3** (15.3). Stability is the step operator's top, which exceeds
+   every per-mode a_k once kept vectors are not exact eigenvectors of the current G (measured: 0.61-0.79 against 0.5). Guard: the coupled
+   top or the norm guard, every step.
+3. **Deflation does not fix crowding** (15.3 item 2). Expect the frontier to resolve clusters, not pairs, below theta ~ 1 (13.3).
+4. **Capacity.** The kept set holds ~1,000 vectors (13 GB); the rough end has ~10^5-10^6 eigen-directions. The design works only if the
+   rough residual is concentrated in few directions. Not measured: 13.1 and 13.2 give the residual's energy against lambda, not how many
+   directions carry it. Needed before building: the effective number of directions carrying the residual below theta ~ 1 (e.g. the
+   residual-started Lanczos weights of 13.2, or stochastic Lanczos counts of eigenvalues per band with the residual's weight).
+5. **Curvature batch size** (15.5 R1): 32 pairs is batch-specific; >= 256.
+6. **Lift directions on a batch's null space** (16.2): batch-specific by 13.3; need a population check before a long t* step.
+7. **Carried basis across batches** (16.3 b, superseded but still stated): a block Krylov with a different operator each step is not a
+   Krylov method; averaged subspace iteration converges at a rate set by relative gaps, so slowly at the low end. Unproven.
+8. Checked, not an issue: stepping k kept modes every step at a = c from the raw batch gradient injects a noise floor of roughly
+   kappa c / (2 B (2 - c)) per mode in loss (kappa ~ 6e-6 from 10.7b, B 128): ~8e-9 per mode, ~8e-6 for k = 1,000, ~0.3 % of the loss.
+
 ### 15.5 Measurements that decide it (no long training; SOAP 24k, seeds 3 and 4; exact products)
 
 All reuse the bases `basis_repro.py` is building (job 59979273, `$SCRATCH/basis_repro/*.pt`, 1,024-pair sets A and B).
@@ -1357,7 +1395,8 @@ All reuse the bases `basis_repro.py` is building (job 59979273, `$SCRATCH/basis_
 - **R1. Search depth after removing the top.** With U = the top-k Ritz vectors of A (k on a grid, e.g. 50, 100, 200, 300), Lanczos on
   (I - U U^T) G_B (I - U U^T) from (I - U U^T) g_B, the same number of steps for each k: res / theta against theta (as in the 15.1 table),
   i.e. how much deeper the same products resolve once the top is projected out; and the leak, top of the projected operator against
-  theta_{k+1}. ~200 products per k on 32 pairs.
+  theta_{k+1}. ~200 products per k on 32 pairs. **[Audit, fork: 32 pairs is the batch size 13.2-13.3 found batch-specific; use >= 256
+  pairs (reproducible above theta ~ 1, 13.3), or the depth measured is a batch's.]**
 - **R2. Re-injection and lifetime over a few steps.** From the checkpoint, a few (~10) rule-0 steps that clear the top-k modes of A each
   step. After each step, on the next batch: the gradient coordinates on the kept modes (re-injection per step, against the frontier
   error) and the drift of kept and frontier vectors (angle to their refreshed version, against their gaps). This is the lifetime side of
@@ -1421,6 +1460,10 @@ identity in parameter space: Cross and Q terms). Along d itself the eigenvalue g
 resolved mode that the range part (16.3 a) then fits at full size. Feature learning as eigenvalue growth (THEORY 8, 20(iv)) is then a
 step of the method, not something hoped for from the residual.
 
+**[Audit, fork: J d ~ 0 on a curvature batch is the batch's null space, which 13.3 found to be largely batch-specific (below theta ~ 1
+nothing reproduces). A lift direction found on a batch may have J_pop d != 0, and t* is set by the second-order term, so it can be a
+long step whose first-order effect on other data is unchecked. Lift directions need a population check: J d small on >= 256 held-out
+pairs, and the held-out loss change of the lift step.]**
 Finding them: directions with the largest second-order gain per unit of first-order cost, the generalised problem -H_r d = sigma (G + tau I) d
 in the complement of the resolved basis (Lanczos with Hessian-vector products, `poly_step._hvp`, and G products), equivalently the
 negative curvature of the full Hessian H = G + H_r away from G's range.
