@@ -2248,3 +2248,22 @@ All three arms that step the top reached NaN within 28-59 steps (top + Muon s3 /
   second probe set at each sweep, within a margin set by 2 / C); (2) per-mode step from the measured response: each mode's realized
   a_k from consecutive coordinates (the innovation), its curvature estimate corrected toward lam_k a_k / C; (3) the top step inside the
   stage-error control as a safeguard.
+
+### 19.7 Transfer check, response feedback, top safeguard (2026-10-19; built, two smokes at full size; corrects 19.6)
+Built (`topmuon.py`): (1) a candidate mode is stepped only after its curvature is checked on a second probe set (32 pairs, own sketch;
+admitted if second / probe <= TRANS = 2); (2) per-mode step corrected from its measured response (RESP); (3) the top step alone kept
+inside the Taylor radius (RHOTOP, a safeguard); plus the spectrum of the whole top block's step operator on the second set, coupling
+included, M2 = C Lam_s^-1/2 (V^T G_2 V) Lam_s^-1/2. Smokes on the login GPU, s4, theta >= 1, block 270, probe 32 pairs:
+- **Every candidate passes the transfer check** (154 of 154; second / probe median 0.68, max 1.13), and **the top block is stable on
+  independent data with its coupling: largest step size 0.91 (diagonal 0.5), none above 1.** 19.6's mechanism (probe-underestimated
+  curvature of single modes) is therefore wrong as stated. More likely, run 2's divergence was the top step leaving the Taylor radius
+  (its stage error rose to 0.9-1.4 while the bulk multiplier went to 1e-10, and nothing limited the top step), which RHOTOP now guards.
+  In the 60-step smoke with the safeguard nothing diverged; the top multiplier stayed at 1.
+- **The response feedback switches the top off** (the 19.4 failure in another form): within 20 steps 99 % of modes hit the cap (step
+  cut 16x), yet the top kept bouncing (held-out lag-1 -0.6 to -1.3) and its energy rose 1e-4 -> 4e-3. The feedback reads motion driven
+  by the bulk as the mode's own overshoot. Not usable as built (RESP=0 in runs).
+- **The open problem is the bulk kicking the top.** The bulk step is orthogonal to the modes as the probe defines them, but on other data
+  a mode's curvature vector G v_k has a component outside the probe's span, and a flat step (Muon) is large along it. Evidence: Muon
+  alone leaves 2-5x SOAP's top energy (19.4); top + Muon bounces in every test; top + SOAP was quiet at step 30 in run 2 (lag-1 -0.06,
+  top energy 1.3e-5, 20x below SOAP) before the then-unguarded top step diverged. SOAP's curvature-scaled step is small exactly where
+  the coupling is.
