@@ -1697,3 +1697,26 @@ modes while a_top > 1, drop them when it is well below. The remaining choice is 
 
 **Measurement.** a_top(k) for k = 0, 50, 120, 240 (and all converged) at the per-mode Kalman checkpoint (v4, 24k, seeds 3 and 4) and at
 SOAP 24k, from the saved optimizer state, ~20 products per k; ahead of the paired per-mode Kalman test.
+
+### 17.10 First results of the hybrid and of a_top(k) (2026-10-18; seed 3; seed 4 and k >= 240 still running)
+
+**M1b, hybrid** (`hybrid_top.py`, 237 top Ritz vectors of G, theta >= 1, fixed for the run, stepped exactly at a = 0.5; SOAP for the
+rest; 400 steps from SOAP 24k at constant lr; validation on 512 pairs at steps 100 / 200 / 300 / 400):
+
+| Arm | Validation | Per-coordinate response (median a, share > 1, self R^2) |
+|---|---|---|
+| plain SOAP (M1) | 2.69 / 2.78 / 2.79 / 2.84e-3 | 0.77-0.99, 0.40-0.50, 0.01-0.07 |
+| hybrid, SOAP fed the full gradient (d0) | 2.62 / 2.74 / 3.94 / 4.51e-3: diverges | 1.04-1.16, 0.51-0.54, 0.001-0.007 |
+| hybrid, SOAP fed the top-deflated gradient (d1) | 2.58 / 2.69 / 2.56 / 2.44e-3 | 0.51-0.75, 0.31-0.42, 0.008-0.042 |
+
+- d0 diverges because the projection is one-sided: SOAP's preconditioner turns the top's gradient (93 % of the gradient's energy) into
+  steps outside the top, (I - U U^T) P g. d1 is the consistent form, (I - U U^T) P (I - U U^T) g: SOAP never sees the top. **SOAP must
+  be fed the deflated gradient** (the user's suggestion).
+- d1 ends 14 % below plain SOAP on this seed (mid-run, constant lr, one seed: a lead to confirm, not a result). The bulk overshoots less
+  (share > 1 down from 40-50 % to 31-42 %), but its coordinates are still not modes (self R^2 <= 0.04).
+
+**a_top(k) at SOAP 24k, seed 3** (`atop_scan.py`, G on 256 independent pairs, 30 Lanczos steps): 180 at k = 0 (SOAP's momentum edge at
+b1 0.98 is 198), 133 at k = 20, 104 at k = 50, 86 at k = 120; at every k the next eigenvalues are close behind (k = 0: 162, 157, 153,
+151; k = 120: 85, 83, 82, 75). **SOAP's step overshoots a broad band of true directions by 10-100x, not a few.** Removing the top of G
+lowers it slowly. Whether removing the top of the step operator itself can reach a_top <= 1 depends on how many of its eigenvalues
+exceed 1, which these 30 steps do not count (next measurement).
