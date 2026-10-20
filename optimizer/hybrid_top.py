@@ -14,10 +14,15 @@ from torch.nn.attention import sdpa_kernel, SDPBackend
 
 
 class HybridTop:
-    def __init__(self, net, path, thmin=1.0, c=0.5, emit=None, log=50, deflate=0, diag=0, aware=0, cb=32, refresh=0, rcb=32):
+    def __init__(self, net, path, thmin=1.0, c=0.5, emit=None, log=50, deflate=0, diag=0, aware=0, cb=32, refresh=0, rcb=32, mult=1.0, rho=0.0, gcb=16):
+        """mult: the bulk step (SOAP's step outside the top) multiplied by this factor, i.e. the bulk's lr raised while SOAP's own state is
+        untouched (LIFT_STEP.md 9: with the top exact, the bulk's linear edge allows ~3x at SOAP's tuned lr). rho > 0: stage-error guard,
+        the relative Taylor remainder ||f(w) - f(w0) - J d|| / ||J d|| of the whole step on gcb pairs of the batch (fp32), the bulk
+        multiplier halved while it exceeds rho (at most 4 times); logged as hyb_rho / hyb_mult_used."""
         d = torch.load(path, weights_only=False, map_location='cpu'); th = torch.as_tensor(d['th']); res = torch.as_tensor(d['res'])
         keep = (th >= thmin) & (res <= 0.1 * th)
         self.P = list(net.parameters()); dev = self.P[0].device; self.names = [n for n, _ in net.named_parameters()]; self.diag = diag; self.aware = aware; self.cb = cb; self.net = net; self.refresh = refresh; self.rcb = rcb; self.R = None; self.nref = 0
+        self.mult, self.rho, self.gcb = mult, rho, gcb; self.last_rho, self.last_mult, self.nhalf = float('nan'), mult, 0
         self.U = d['V'][torch.nonzero(keep).flatten()].to(dev).float(); self.U /= self.U.norm(dim=1, keepdim=True)
         self.th = th[keep].float().to(dev); self.c, self.emit, self.logk, self.t, self.deflate = c, emit, log, 0, deflate
         print(f'hybrid (deflate {deflate}): {self.U.shape[0]} top modes (theta {float(self.th.min()):.3g} .. {float(self.th.max()):.4g}) from {path}, c {c}', flush=True)
@@ -38,6 +43,13 @@ class HybridTop:
                 g = torch.autograd.grad(f, self.P, grad_outputs=u.detach(), allow_unused=True)
             return (2 / f.numel()) * self.flat([torch.zeros_like(q) if gi is None else gi for gi, q in zip(g, self.P)])
         finally: torch.backends.cuda.matmul.allow_tf32 = keep
+
+    def Gv_jv(self, X, v):                               # exact J v on X (forward mode, fp32), flat output
+        V = []; i = 0
+        for p in self.P: k = p.numel(); V.append(v[i:i + k].view_as(p)); i += k
+        w = tuple(p.detach() for p in self.P)
+        with torch.enable_grad(), sdpa_kernel(SDPBackend.MATH):
+            return jvp(lambda *ps: functional_call(self.net, dict(zip(self.names, ps)), (X,)), w, tuple(V))[1].detach().flatten()
 
     def refresh_top(self, X):                           # Rayleigh-Ritz in span(U) at the current weights: exact curvatures, the rotation
         k = self.U.shape[0]; W = torch.zeros_like(self.U)  # inside the span, and the residuals R = G U - Theta U (the coupling of the top
@@ -74,15 +86,35 @@ class HybridTop:
             for p in self.P: k = p.numel(); p.copy_(ws[i:i + k].view_as(p).to(p.dtype)); i += k
         else: kick = torch.zeros_like(cg)
         if self.R is None and not self.aware: kick = torch.zeros_like(cg)
-        top = -(self.U.T @ ((self.c * cg + kick) / self.th)); w = self.w0 + bulk + top; i = 0   # the kick cancelled in full, c on the own error
+        mult = self.mult; bulk0 = bulk
+        def place(w):
+            i = 0
+            for p in self.P: n = p.numel(); p.copy_(w[i:i + n].view_as(p).to(p.dtype)); i += n
+        def step_of(m):                                  # the whole step at bulk multiplier m (the kick scales with the bulk)
+            b = m * bulk0; k = (self.R @ b) if self.R is not None else kick * m
+            return b, -(self.U.T @ ((self.c * cg + k) / self.th))
+        bulk, top = step_of(mult)
+        if self.rho > 0 and self.xb is not None:         # stage-error guard on gcb pairs, fp32: halve the bulk multiplier while rho > self.rho
+            X = self.xb[:self.gcb]; keep = torch.backends.cuda.matmul.allow_tf32; torch.backends.cuda.matmul.allow_tf32 = False
+            try:
+                place(self.w0); f0 = self.net(X).flatten(); self.nhalf = 0
+                for _ in range(5):
+                    d = bulk + top; Jd = self.Gv_jv(X, d); place(self.w0 + d); f1 = self.net(X).flatten()
+                    self.last_rho = float((f1 - f0 - Jd).norm() / Jd.norm().clamp_min(1e-30))
+                    if self.last_rho <= self.rho or self.nhalf >= 4: break
+                    mult *= 0.5; self.nhalf += 1; bulk, top = step_of(mult)
+            finally: torch.backends.cuda.matmul.allow_tf32 = keep
+        self.last_mult = mult
+        w = self.w0 + bulk + top; i = 0                  # the kick cancelled in full, c on the own error
         for p in self.P:
             n = p.numel(); p.copy_(w[i:i + n].view_as(p).to(p.dtype))
             if self.deflate and p.grad is not None: p.grad.copy_(self.gc[i:i + n].view_as(p).to(p.grad.dtype))   # probes read the full gradient
             i += n
         self.t += 1
         if self.emit is not None and self.t % self.logk == 0:
-            rec = dict(top_norm=float(top.norm()), bulk_norm=float(bulk.norm()), soap_top_norm=float((dS - bulk).norm()),
-                       grad_top_share=float(cg @ cg / (self.g @ self.g)), kick_over_grad=float(kick.norm() / cg.norm().clamp_min(1e-30)), refreshes=self.nref, th_max=float(self.th.max()), bulk_max=float(bulk.abs().max()), g_norm=float(self.g.norm()))
+            rec = dict(top_norm=float(top.norm()), bulk_norm=float(bulk.norm()), soap_top_norm=float((dS - bulk0).norm()),
+                       grad_top_share=float(cg @ cg / (self.g @ self.g)), kick_over_grad=float(kick.norm() / cg.norm().clamp_min(1e-30)), refreshes=self.nref, th_max=float(self.th.max()), bulk_max=float(bulk.abs().max()), g_norm=float(self.g.norm()),
+                       hyb_rho=self.last_rho, hyb_mult_used=self.last_mult, hyb_halvings=self.nhalf)
             if self.diag > 1: rec['cg'] = cg.tolist()         # every top mode's gradient coordinate (sign flips = overshoot)
             if self.diag:                                    # per tensor: the largest element of SOAP's step (where a blow-up starts)
                 i = 0; worst = (0.0, '')
