@@ -1717,7 +1717,17 @@ Theorem 52 / Prop. 53 (section 23) are the statements that a lift along e is har
                          (LIFT_OBJECTIVE 5, the second-order term that LIFT_STEP 12 measured);
    flat subspace, output-invisible move   the eigenspace of G below gamma; a displacement v there has (2/N) ||J v||^2 < gamma;
    surviving lift share   r(theta) = ||P_{lambda < gamma} M_e J^T e|| / ||M_e J^T e||, the share of the held direction's leverage ascent in
-                         the flat subspace (LIFT_OBJECTIVE (7); not measured).
+                         the flat subspace (LIFT_OBJECTIVE (7); not measured);
+   cooldown propagator   U(t, s), dU/dt = -K(t) U, the exact propagation of the residual by the kernel along the cooldown; a contraction
+                         (COOLDOWN_SERIES 1);
+   kernel increment series   Delta K = (2/N) sum_{(m,m') != (0,0)} D^{m+1} f [Delta^m, .] (D^{m'+1} f [Delta^{m'}, .])^T / (m! m'!): Cross is the
+                         part with min(m, m') = 0, Q the part with m, m' >= 1, to every order (COOLDOWN_SERIES 3);
+   Dyson series of the cooldown   E(tau) = sum_n (-1)^n (iterated integrals of e^{-s K_0} and Delta K) E_0, absolutely convergent with the
+                         n-th term bounded by (tau ||Delta K||_inf)^n / n!; the held rough error is its n = 0 term (COOLDOWN_SERIES 2);
+   survival propagator   V(t, s), dV/dt = -grad^2 L V, grad^2 L = G + (2/N) M_E: the linearised cooldown; G contracts, M_E is indefinite
+                         (COOLDOWN_SERIES 5);
+   costate               lambda(s) = U(tau, s)^T E(tau); grad F = (2/N) J^T lambda(0) - (2/N)^2 integral V^T [M_lambda J^T E + M_E J^T lambda] ds, the
+                         error part and the lift part of the cooldown's error to all orders (COOLDOWN_SERIES 6).
 
 ## 27. Names for the RKHS reading of a multi-layer network (added 2026-10-20; definitions only; paper/notes/RKHS_MULTILAYER.md)
 

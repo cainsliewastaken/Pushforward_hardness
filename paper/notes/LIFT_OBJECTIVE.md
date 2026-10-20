@@ -1,6 +1,8 @@
 # An objective that cares about lift, derived from the chain (2026-10-20)
 
 Status: theory only. Nothing in this note has been run; the one measurement it calls for is stated in section 6 and not done.
+The "first order" statements of sections 2 and 5 are the leading terms of the exact series in COOLDOWN_SERIES.md (2026-10-20), which
+replaces them; the survival condition's all-orders form is the propagator of the full loss Hessian G + (2/N) M_E, not of G alone.
 Conventions as in the probes: loss L = (1/N) ||E||^2, kernel K = (2/N) J J^T on the batch, G = (2/N) J^T J, gradient g = grad L =
 (2/N) J^T E, leverage of a unit output direction e: ell^2(e) = e^T K e = (2/N) ||J^T e||^2, residual Hessian M_u = grad^2 <u, f> (THEORY 25),
 phi = <e, f(theta)> so that J^T e = grad phi and M_e = grad^2 phi.

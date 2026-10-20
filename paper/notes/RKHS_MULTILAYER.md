@@ -129,9 +129,9 @@ how uneven the held direction's layer profile is. That profile is one J^T produc
 
 What is exact: sections 1-3 (the finite-feature RKHS, the sum over layers, d psi = f''[., delta] and its identification with Cross and
 Q) are identities on the data for any differentiable network; the lift decomposition of section 4 is the stage identity restricted to
-e, exact when d psi is the actual feature change. What is first order: the survival condition and the held rough error as the
-cooldown's error (LIFT_OBJECTIVE 2, 5) are the first stage of the chain from theta_T with the loss quadratic along the displacement and
-M_e constant; the frame rotation over a long cooldown is the next term. What was wrong and is corrected above: "first-order feature
+e, exact when d psi is the actual feature change. What was first order and is now a series: the survival condition and the held rough
+error as the cooldown's error (LIFT_OBJECTIVE 2, 5) are the leading terms of the Dyson and variational series of COOLDOWN_SERIES.md,
+with the convergence bound (tau ||Delta K||_inf)^n / n! and the survival propagator built from the full Hessian G + (2/N) M_E. What was wrong and is corrected above: "first-order feature
 learning is proportional to leverage" (true in absolute, false in relative terms); the layer kernel written as a product for every layer
 (dense layers only); the gauge example stated as if it applied to every architecture (ReLU without biases; the Swin's symmetries come
 from its normalisations). What is unmeasured and must not be read as a result: cos(J^T e, M_e delta_fit) along the fit's own path, the
