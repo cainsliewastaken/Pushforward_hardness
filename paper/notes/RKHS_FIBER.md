@@ -337,3 +337,14 @@ the main phase; (c) the validation loss after the cooldown: NO PREDICTION (a dif
 seed spread of the control (measured by the two seeds).
 Cost: refresh ~30 s at 64 pairs without filter, 20 refreshes per arm (~10 min) plus 2,000 SOAP steps (~6 min) plus the cooldown (~3 min)
 and scoring (~2 min): ~20 min per arm, 6 arms on 4 GPUs in two waves: one GPU node, interactive QOS, ~1 h.
+
+**10.4, verdict before the run (smoke, 2026-10-20; `$SCRATCH/kx_tests/fg_smoke/l002,l005.jsonl`).** With the lift part alone on 64-pair probes,
+the directional check at every refresh gives, for a step of 0.02 along -m_hat: F_gamma predicted -2 %, realised +11 %; probe loss +75 %
+(2.9e-3 -> 5.1e-3); validation over 30 steps within noise at t = 0.02 and +6 % at t = 0.05. The lift part's output change on the fast modes
+dominates the step as soon as it leaves the linear regime, and its consistency across batches (0.90) does not make it a descent
+direction. The design of 10.4 is falsified by its own check and is not run. Standing after the smokes: the filtered full drive
+(error part + lift part, fast output change removed), which at its first refresh lowered F_gamma 3.6 % and the probe loss 4 % at 0.02 and
+over 30 steps at 16 pairs moved nothing on the rotating probe batches; its population consistency is 0.55 at 64 pairs. The harness now
+scores F_gamma on a fixed probe set (`--fgamma_score_every`), so a longer login-GPU smoke of that variant (300 steps, refresh every 50,
+64 pairs, control with mu = 0) can be read against a constant yardstick; prediction for it: F_gamma on the fixed set falls below the
+control's by 5-15 % over 6 refreshes at t = 0.02 if the first-refresh descent persists, and does not if the drive is batch fitting.
