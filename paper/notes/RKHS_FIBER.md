@@ -254,3 +254,51 @@ P4. Loss. Each move costs <= 2 % on B, I, H (section 9); the lift arm's held-out
     whatever extra drain P2 delivers. If P1 and P2 hold and P4 fails, the lift is on B's direction only (13.3's objection carried to the lift).
 Falsification: P1 fails if the returned fraction exceeds 0.5 or the ratio does not grow; P2 fails if the drain ratio stays near 1 while the
 leverage ratio grows; P3 fails if the held-out loss rises at the slow step.
+
+### 10.1 Result (2026-10-20; `$SCRATCH/kx_tests/lift_compound2_soap24000_s4_{lift,ctrl}.json`, logs `$SCRATCH/kx_tests/lift/lc2_*`; 362 s + 325 s on an A100)
+
+| cycle | move: leverage factor (first-order prediction) | returned fraction | leverage of e_0, lift / control (x start) | ratio | <e_0, r> lift / control | slow step's drain, lift / control (predicted at the step taken) | loss H, lift / control (start 2.97e-3) | loss B, lift / control (start 2.84e-3) |
+|---|---|---|---|---|---|---|---|---|
+| 0 | x3.54 (4.01) | 0.73 | 1.69 / 1.51 | 1.12 | 44.4 / 44.4 | -3.81 / -3.82 (-3.82 / -3.82) | 2.46 / 2.45e-3 | 1.99 / 1.98e-3 |
+| 2 | x2.27 (2.83) | 0.73 | 2.64 / 2.10 | 1.26 | 38.0 / 38.5 | -4.28 / -4.22 (-4.28 / -4.23) | 2.74 / 2.58e-3 | 1.78 / 1.70e-3 |
+| 5 | x1.57 (1.58) | 0.93 | 2.90 / 2.59 | 1.12 | 34.9 / 35.2 | -1.89 / -1.83 (-1.90 / -1.84) | 2.94 / 2.52e-3 | 1.75 / 1.50e-3 |
+| 9 | x1.58 (1.58) | 0.93 | 3.41 / 2.92 | 1.17 | 32.1 / 33.0 | -1.27 / -1.36 (-1.29 / -1.37) | 3.73 / 2.47e-3 | 2.05 / 1.39e-3 |
+
+Verdicts against section 10's predictions:
+- **P1 failed.** The returned fraction is 0.73-1.11 per cycle (predicted < 0.2) and the lift / control ratio is flat at 1.12-1.26, the x1.15 of
+  LIFT_STEP 12 again. The move's direction persisted (cos with the previous cycle's 1.00 except one flip at cycle 3) and its first-order
+  prediction held (12-15 % high at x3.5, exact at x1.6), so the move did what the stage identity says; the five fit steps took it back.
+  The flaw is in P1's derivation: it used the gradient-flow return rate exp(-lambda t) for a fitter that is a Gauss-Newton step, which
+  removes the whole component of a displacement on the subspace it fits regardless of curvature. The move's output change is small in norm
+  (2 c_2 = 2.8e-3) but sits on fast modes (89 % of it uncompensated), and a Gauss-Newton step on a fresh batch removes it. Corrected survival
+  condition for a regression of rate gamma: the spectral measure of J v_hat in K below gamma (one Lanczos from J v_hat), not the curvature.
+- **P2 failed.** The slow step's drain of <e_0, r> is the same in both arms at every cycle (-3.81 / -3.82, ..., -1.27 / -1.36); <e_0, J u> in the
+  lift arm fell to 0.42 of the control's by cycle 9 while its leverage was 1.17x: the lift rotated J^T e_0 away from the slow step's direction
+  rather than lengthening it along it.
+- **P3 half.** Every slow step's loss change and drain matched the quadratic model at the step taken to three digits in both arms (the log's
+  "predicted" column used the unhalved step; the comparison at the step taken is in the table). The held-out loss rose at every slow step of
+  the lift arm after the first; the control's held-out loss fell 17 % over the run while its probe-batch loss fell 51 %.
+- **P4 failed.** The lift arm's held-out loss ended 26 % above the start and 51 % above the control's.
+
+Reading. (i) Each step's effect is predicted by the theory to the digits shown; the scheme built from the steps fails, and the failure is the
+alternating structure: a lift move followed by a loss fit is a perturbation of the loss trajectory, and the fit returns it (the user's point
+of 2026-10-20: a main phase driven by a different objective is a different trajectory, which this test does not probe). (ii) The slow step,
+a consistent displacement along the held direction's own gradient, lifted the fixed e_0 x2.9 in the control by itself (the first-order Cross
+term of a consistent drive), more than the moves netted; but both arms fit the 16-pair probe batch (B down 30-51 %, H flat or up): 13.3's
+batch-specificity holds for the lift and for the twice-filtered slow step alike, so any objective built from a probe batch's slow residual
+must use a population-level slow direction (>= 256 pairs, or an average over rotating batches). (iii) The alternating lift-and-fit line is
+closed with this; the open design is a main phase that descends F_gamma itself (section 10.2).
+
+### 10.2 Design for the next run (not built, not run): a main phase driven by the held rough error
+
+Drive: SOAP fed d_t = (1 - mu) grad L + mu m_t, with m_t = beta m_{t-1} + (1 - beta) grad F_gamma(theta_t; B_t), grad F_gamma = error part + lift part
+(LIFT_OBJECTIVE (2)), computed on a fresh 32-pair probe batch B_t every R = 50 steps (Lanczos 48 for E_gamma and a; two J^T products; two
+residual-Hessian products), gamma = 1e-3 x the top of K. The EMA m_t is the estimator of the population-level gradient of F_gamma (its
+batch-specific component averages out; 13.3, section 10.1 (ii)) and the carrier of a consistent displacement (Theorem 12). mu in {0, 0.5, 1};
+beta set so that the EMA's memory (1 / (1 - beta) refreshes) is shorter than the rotation time of E_gamma along the run, measured as
+cos(E_gamma(t), E_gamma(t - Delta)) on a fixed probe set. Main phase: 2,000 steps from a stable-phase SOAP checkpoint; then the identical
+1,000-step loss cooldown for every arm.
+Predictions: (a) F_gamma at the end of the main phase, on a fixed 256-pair probe set, is lower for mu > 0 than for mu = 0 (it is what the drive
+descends); (b) the leverage of that probe set's held direction is higher for mu > 0; (c) the final loss after the cooldown: no prediction
+(the cooldown from a different region ends at a different minimum; THEORY 5, 6, 14). (c) is the result. Cost: ~3x a SOAP step while the
+lift part is evaluated; 3 arms x 2 seeds on one GPU node, ~30 min (an allocation; needs the user's yes with the account).
