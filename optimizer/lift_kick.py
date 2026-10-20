@@ -74,6 +74,7 @@ class LiftKick:
     @torch.no_grad()
     def after_step(self, xb, yb, step):
         if step <= self.start or step % self.every: return
+        if min(g['lr'] for g in self.opt.param_groups) <= 0: return   # end of a decay to 0: P^-1/2 undefined, nothing to scale against
         keep = (torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32)
         torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False
         try:

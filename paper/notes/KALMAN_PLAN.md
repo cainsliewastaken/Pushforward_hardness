@@ -231,6 +231,42 @@ and the decay's own gain 12k -> 15k:
   0.027, 10 % above 0.21, max 1.0). The gains shorten their averaging window by ~5x exactly when the lr falls, while SOAP keeps
   beta1 = 0.98 (gain 0.02) through the decay. One candidate for the decay deficit; not tested.
 
+## 4e. A first-order lift kick (2026-10-19; `optimizer/lift_check.py`, `optimizer/lift_kick.py`; rejected)
+
+Design (this chat, independent of LIFT_STEP.md by the user's instruction): the stage identity's cross term grows the kernel along the
+residual fastest along B_r g, B_r = the Hessian of (2/N) <r, f> with r held fixed (one double-backward product). The kick is P B g,
+with the residual filtered continuously (r - K r / lambda_top), preconditioned by the optimizer's own P, sized to a fraction eta of
+the whitened length of the optimizer's real step. No optimizer state.
+
+**Static check** (stored 24k checkpoints, seeds 3-5; 128 step pairs, 64 held-out pairs; `$SCRATCH/kx_tests/lift/`). Changes at eta = 0.3
+of one real step:
+
+| | Kernel along held-out residual, filtered | Held-out loss | a_top / edge |
+|---|---|---|---|
+| SOAP | +9 to +19 % | +2 to +4 % | 0.88-1.00 |
+| Per-tensor Kalman | +8 to +16 % | +8 to +13 % | 0.61-0.70 |
+
+- The optimizer's own real step changes the kernel by < 1 % (and costs SOAP +5 to +12 % at eta 0.3).
+- A random direction changes nothing.
+- The Hessian product agrees with finite differences to 2e-4.
+- The pre-stated payoff (the residual left after T steps of the linearised flow) could not be computed: Lanczos does not resolve the
+  part of the residual where the kernel is tiny. It was replaced by a training test.
+
+**Training test** (job 60021891; m5326, 4 GPUs, 12 min; `$SCRATCH/liftkick`, commit 0dbcdd8). SOAP from 24k with the 17.23 cooldown
+(1,000 steps, linear), seeds 3 / 4, with and without the kick (every 25 steps, eta 0.3, filtered, 32 pairs). The controls reproduce
+17.23 exactly (1.7134 / 1.8064e-3). The kick arms crashed at the last kick, at step 25,000 where the lr reaches 0 (fixed since), so
+the comparison is at step 24,950:
+
+| seed | control | + lift kick | change |
+|---|---|---|---|
+| 3 | 1.7650e-3 | 1.7776e-3 | +0.7 % |
+| 4 | 1.8478e-3 | 1.8691e-3 | +1.2 % |
+
+- The kick is behind on 16 of 20 evaluations: up to +6.7 % early on s4, +0.5 to +1.2 % late.
+- Cost: ~3.3 s per kick, so 0.13 s per step at R = 25 (about +60 % at this model size).
+- The criterion (more than 3 % lower on both seeds) is not met; the lift kick is dropped. The kernel growth it produces is real, but
+  the fit does not turn it into lower loss within the cooldown.
+
 ## 5. Open work for the method (WSD from now on)
 
 1. Equal-wall-clock comparison: SOAP with WSD for 17.2k steps against SOAP + Kalman at 15k (proposed in the Swin chat).
