@@ -124,6 +124,24 @@ clipping not included. Raw: `$SCRATCH/kx_tests/edge_scan/*.json`.
 - **Theory-derived cap (proposal, untested):** the gain that keeps the top below its edge with margin m is K <= 4 / (m a_top + 2), about
   0.007 at a_top ~ 470, m = 1.2. a_top can be tracked during training by a warm-started power iteration (a few curvature products every
   R steps, one stored vector): a cap on the per-mode (or per-tensor) gains of the tensors the top direction loads on.
+- **Test (2026-10-19, rejected).** `optimizer/edge_cap.py` + `swin_kalman.py --edge_cap 1.2 --edge_R 50` (commit f6c290d): v4 + transport,
+  15k WSD from scratch, tracking from step 200, power iteration on 32 pairs of the step batch every 50 steps; job 60018277 (m5326, 1 node,
+  4 GPUs, 53 min). Matched control: uncapped v4 + transport s3 on the same commit, identical to `swin_full15` v4tr_s3 (1.6527e-3, same
+  values at steps 500 and 1000), so the swin_full15 s4 / s5 finals serve as controls. Raw: `$SCRATCH/edgecap15/{res,log}`.
+
+  | seed | v4 + transport | + edge cap 1.2 | change |
+  |---|---|---|---|
+  | 3 | 1.6527e-3 | 1.8872e-3 | +14.2 % |
+  | 4 | 1.6596e-3 | 1.9037e-3 | +14.7 % |
+  | 5 | 1.7341e-3 | 2.0171e-3 | +16.3 % |
+
+  Rollout NMSE at h10: 0.0097-0.0106 capped against 0.0091 (s3 control). Cost 0.178 against 0.160 s/step (+11 %; 0.8 s per measurement).
+  a_top 190-360 for most of training, so K_cap ~0.010-0.014, and the cap bound on ~99 % of all per-mode gains at most measurements
+  (0 % only once the cooldown dropped a_top to ~15). **Why it lost:** as implemented the cap is global: one a_top, measured on the top
+  direction, clamps every mode's gain, so it turns the adaptive gain into a near-constant momentum b ~ 0.99 for all ~3 x 10^6 modes.
+  The edge argument holds only for the top direction; each mode's edge depends on its own step size. This differs from the proposal
+  above (cap only the tensors the top loads on), and that version was not tested. The run shows only that a single global cap is
+  harmful, by 14-16 % against a seed spread of ~5 %.
 
 ## 5. Open work for the method (WSD from now on)
 
