@@ -36,8 +36,10 @@ os.makedirs(os.path.dirname(OUT), exist_ok=True)
 BANDS = [(1, 4), (4, 16), (16, 48), (48, 129)]
 if E('ALL'): CKS = [f'{k}:{s}:{st}' for k in ('soap', 'kal', 'v4') for s in (3, 4, 5) for st in (6000, 12000, 18000, 24000)]
 else: CKS = E('CKS', 'soap:3:24000').split(',')
+# a checkpoint is 'kind:seed:step' (the stored runs) or 'label:seed:step:/path/to/state.pt' (an explicit state file, e.g. a --save_final output)
 
-def ck_path(kind, s, st):
+def ck_path(kind, s, st, path=None):
+    if path: return os.path.expandvars(path)
     return os.path.expandvars(f'$SCRATCH/swin_v4long/state/v4_s{s}/state_{st}.pt' if kind == 'v4' else f'$SCRATCH/swin_long24/state/L_{kind}_s{s}/state_{st}.pt')
 
 # ---- fields: NS starts spread over the validation region, each with NH leads of truth; NV validation pairs
@@ -95,7 +97,7 @@ def main():
     T = truth_tangents(); V = T['V'].to(DEV); tang = T['tang'].to(DEV); R['solver_check'] = T['solver_check']; R['truth_amp'] = T['amp'].tolist()
     R['truth_tangent_band_energy'] = [[band_energy(tang[i, j]) for j in range(ND)] for i in range(NS)]
     for ck in CKS:
-        kind, s, st = ck.split(':'); p = ck_path(kind, int(s), int(st))
+        parts = ck.split(':', 3); kind, s, st = parts[:3]; p = ck_path(kind, int(s), int(st), parts[3] if len(parts) > 3 else None)
         if not os.path.exists(p): log(f'   {ck}: no checkpoint'); continue
         t0 = time.time(); sd = torch.load(p, weights_only=False, map_location='cpu'); net.load_state_dict(sd['net']); del sd
         net.eval(); row = dict(ck=ck, kind=kind, seed=int(s), step=int(st)); torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False
