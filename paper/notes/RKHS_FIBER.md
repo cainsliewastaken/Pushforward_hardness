@@ -194,4 +194,7 @@ read, per the protocol adopted 2026-10-20): the plain gradient, predicted t* = 0
 leverage of e x1.02; a random unit direction, predicted -0.1 %, measured -0.1 % / -0.2 %, x1.00. The held direction's gradient (-25.8 % /
 -14.4 %) beats the gradient's best step 3.6x on B and 2.1x held-out, and the ratio is the ratio of curvatures (u^T G u / ell^2 = 78 against
 8,950 for the gradient): the same first-order reachable error per direction, c_1^2 / 4 c_2, with the gradient's length set by the top modes.
-Predicted, confirmed. Seed 3's reference rows: pending.
+Predicted, confirmed. **Seed 3** (`..._s3_dir2.json`, same protocol): the gradient, predicted t* = 0.0008 and -1.5 %, measured 0.001, -1.4 % on B,
+-1.0 % on H; random, predicted -0.2 %, measured 0.0 %; the held direction's gradient -20.9 % / -8.6 % (predicted -21.3 %). On seed 3 the ratio is
+15x on B and 9x held-out, with curvatures 41 against 11,900 x ell^2. Predicted, confirmed on both seeds. Nothing here compares with SOAP's own
+step, which is the next measurement.
