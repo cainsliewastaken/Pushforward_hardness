@@ -1,7 +1,9 @@
 # The lift step: growing the kernel along the held rough error on purpose (proposal, 2026-10-19; nothing run)
 
-Status: a design derived from the chain, with a one-checkpoint measurement built to decide it (`optimizer/lift_probe.py`; smoke
-passed on the login GPU at 4 pairs in 7 s, every consistency check at 1.0000; its numbers are not results). Nothing has been trained. Written after reading the whole optimizer record (PER_MODE_OPTIMIZER_FINDINGS.md, STABLE_PER_MODE_OPTIMIZER.md 9-19,
+Status: **tested and rejected at one checkpoint (2026-10-19, section 8).** The one-checkpoint measurement (`optimizer/lift_probe.py`,
+login20 GPU, seeds 3 and 4, ~85 s each) fails the kill readout: outside the resolvable top the residual Hessian of the held direction
+has no direction that lifts it appreciably better than the gradient direction does (lift efficiency 1.17 and 0.53 against a
+threshold of 10). Sections 1-7 are kept as the record of the design and its reasons. Nothing has been trained. Written after reading the whole optimizer record (PER_MODE_OPTIMIZER_FINDINGS.md, STABLE_PER_MODE_OPTIMIZER.md 9-19,
 KALMAN_PLAN.md, OPTIMIZER_THEORY.md, LIFT_GRADIENT.md, LOOKAHEAD_THEORY.md, COLLECTIVE_RULE.md, THEORY.md 8-24) and the raw
 frontier-probe output (`$SCRATCH/frontier/fp_s{3,4}.json`, whose R3 part was never written into a note). Terms as in THEORY.md;
 the new names are defined in THEORY.md section 25. Numbers are the Swin on 2D turbulence at the SOAP 24k checkpoints unless stated.
@@ -176,3 +178,49 @@ steps was not slow (leverage 0.22 at gamma x top = 0.2): the full run needs MS >
 m_1 against G's spectrum at the rough end is the one quantity the whole proposal rests on and it has not been measured (16.5
 item 2). If the residual Hessian of the held direction is as small along its own top direction as it is along the gradient
 (readout 1 near 1), the kernel can only be grown incidentally and the proposal reduces to drive steering.
+
+## 8. Result of the probe (2026-10-19; SOAP 24k, seeds 3 / 4; `$SCRATCH/kx_tests/lift_probe_soap24000_s{3,4}.json`, logs in `$SCRATCH/kx_tests/lift/`)
+
+Settings: B 32 pairs, I 32 independent pairs, H 128 held-out pairs; Lanczos 48 steps on K from the residual, 30 on M_e; gamma = 1e-3 x top;
+237 / 238 stored converged top modes projected out of M_e, the gradient projected out of w; fp32, exact products; 85 / 88 s on an
+otherwise empty A100 (a first attempt on a shared login GPU ran out of memory and was moved; the double-backward chunk is 4 pairs).
+Every consistency check (<e, f''[w, M w]> = ||M w||^2, the stage identity's prediction of a) came out at 1.0000 on both seeds.
+
+The held direction is held: the slow part at gamma = 1e-3 x top holds 0.83 / 0.77 of the batch residual's energy with leverage
+8.9e-3 / 8.5e-3 (4.5e-5 of the top, 194.5 / 199.8); 0.78 / 0.73 of the energy lies below 1e-5 x top (13.1 again, now from the
+residual's own Lanczos).
+
+| # | Readout | Threshold | Seed 3 | Seed 4 | Verdict |
+|---|---|---|---|---|---|
+| 1 | lift efficiency against the gradient / random / top eigenvector of G; w^T G w | >= 10; w^T G w well below theta ~ 1 | 1.17 / 6.7e4 / 3.0; 1.09 | 0.53 / 2.6e4 / 0.85; 1.06 | **fails** |
+| 2 | leverage of e after the lift, B (predicted) / I | x >= 4 on I, within 2x of B | x1.17 (x1.40) / x1.11 | x1.41 (x1.54) / x1.34 | **fails** (real, transfers, small) |
+| 3 | transverse fraction tau, lift / gradient step | tau(lift) <= tau(gradient) | 13.9 / 31.6 | 10.3 / 48.4 | passes |
+| 4 | top eigenvalue of G before -> after | change < 5 % | 194.2 -> 194.5 | 199.8 -> 199.5 | passes |
+| 5 | t_2 / t_1 along w; quartic minimiser | >= 3; a descending branch | 2.1-2.3; none (c_2 = 0.54 - 0.15 > 0) | 2.6; none (0.53 - 0.09 > 0) | fails |
+| 6 | energy below 1e-3 / 1e-5 x top, before -> after; slow share | reported | 0.854 -> 0.844 / 0.780 -> 0.772; 0.826 -> 0.816 | 0.825 -> 0.753 / 0.732 -> 0.694; 0.772 -> 0.732 | a few points, as expected |
+| 7 | held-out loss change: lift; lift + GN along p; p alone; -g alone; lift then -g | reported | +1.2 %; +0.8 %; -0.2 %; -1.3 %; +0.4 % | +6.8 %; +6.6 %; 0.0 %; -6.9 %; +0.3 % | the fit does not recover the lift's cost |
+
+What the numbers say.
+- **Outside the resolvable top the residual Hessian of the held direction offers no privileged direction.** Its extreme eigenvalue
+  there (|m_1| = 4,097 / 2,684, Lanczos converged to 1e-15 / 1e-8) gives ||M_e w|| = 6,369 / 3,289 against ||M_e g_hat|| = 5,901 / 4,508
+  along the gradient direction and ||M_e w|| / ||M_e u_rand|| ~ 160-260 for a random direction: the gradient direction already sits
+  among the best lift directions, and a search for a better one buys a factor of 1 (0.5-1.2). The lift a gradient-sized step
+  produces is the lift available per unit of path; Lemma 1 of LOOKAHEAD_THEORY's bound is nearly attained by the gradient itself.
+- **The large residual-Hessian directions are the top modes.** Without the deflation m_1 = 33,200 / 27,300 (8-10x larger), but that
+  direction has Gauss-Newton curvature 7.2 / 8.5 (inside the stored top, theta >= 1) and cos(w, g) of -0.10 / -0.06. The directions
+  along which the network bends most toward the held error are the ones the kernel already resolves, so stepping them is a fit,
+  not a lift. After deflation w^T G w = 1.09 / 1.06: the best remaining direction sits exactly at the deflation edge.
+- **A lift step costs loss at second order and is not recovered.** With the gradient projected out, c_2 = ||J w||^2 / N + <r, f''[w,w]> / N
+  = 0.54 - 0.15 / 0.53 - 0.09 > 0 on both seeds: the first-order output response of w (orthogonal to the residual, so pure cost)
+  exceeds the second-order descent. A step to the second-order radius raised held-out loss 1.2 / 6.8 %; a GN step along the lifted
+  parameter direction p afterwards recovered 0.4 / 0.2 points, and -g after the lift ended above -g alone by 1.6 / 7.2 points.
+- **The lift is real, transfers, and is small:** x1.17 / x1.41 on B against the stage identity's x1.40 / x1.54 (the third-order term),
+  x1.11 / x1.34 on independent data; the top eigenvalue did not move; tau is 2-5x smaller than a gradient step's.
+
+Consequence. The proposal's premise, that the kernel can be grown along the held rough error much faster by choosing the direction
+than by gradient steps of equal length, is false at these checkpoints. What remains true is weaker and worth one sentence in the
+paper: outside the top, Q_e(d) = (2/N) ||M_e d||^2 is nearly direction-independent among gradient-like and residual-Hessian
+directions and ~1e4-1e5 times larger than for a random direction, so the lift of the held error per step is set by the step's
+length, hence by the Taylor radius, not by its direction; a stable fitter that runs far inside the radius (the polynomial step at stage
+error 0.006 against a limit of 0.1, 10.8) forgoes the lift for that reason alone. Whether running a stable fitter at the radius
+recovers SOAP's lift is a question for a training run, not for this probe. The lift step as a method is dropped.

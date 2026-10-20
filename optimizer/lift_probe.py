@@ -38,7 +38,7 @@ K = RR.K; E = os.environ.get; DEV = K.DEV; log = K.log; net = K.net; params = K.
 torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False
 PROBE_SMOKE = int(E('PSMOKE', 0))
 CK = E('CK', 'soap:24000'); NB = int(E('NB', 32)); NI = int(E('NI', 32)); NH = int(E('NH', 128)); MS = int(E('MS', 48)); ML = int(E('ML', 30))
-GAM = [float(x) for x in E('GAM', '1e-3,1e-2').split(',')]; NPI = int(E('NPI', 15)); CS = int(E('CS', 16)); TS = int(E('TS', 14))
+GAM = [float(x) for x in E('GAM', '1e-3,1e-2').split(',')]; NPI = int(E('NPI', 15)); CS = int(E('CS', 16)); CSM = int(E('CSM', 4)); TS = int(E('TS', 14))
 TMAX = float(E('TMAX', 30)); RHO = float(E('RHO', 0.1)); SPEC = int(E('SPEC', 1)); PROJG = int(E('PROJG', 1)); DEFL = int(E('DEFL', 1))
 BASIS = os.path.expandvars(E('BASIS', f'$SCRATCH/basis_repro/basis_s{K.SEED}_nc256_A_grad.pt'))
 if PROBE_SMOKE: NB, NI, NH, MS, ML, NPI, CS, TS = 4, 4, 8, 6, 6, 4, 4, 6
@@ -72,8 +72,8 @@ def JT(X, u):                                                        # J^T u, fl
 def Jv(X, v): V = unflat(v); return torch.cat([RR.Jv_exact(X[c0:c0 + CS].to(DEV), V).detach().flatten() for c0 in range(0, len(X), CS)])
 def Mv(X, e, v):                                                     # residual Hessian product: grad_theta <grad_theta <e, f>, v>
     V = unflat(v); out = torch.zeros(n, device=DEV); i = 0
-    for c0 in range(0, len(X), CS):
-        Xc = X[c0:c0 + CS].to(DEV)
+    for c0 in range(0, len(X), CSM):                                 # double backward: smaller chunks (the login GPU is shared)
+        Xc = X[c0:c0 + CSM].to(DEV)
         with torch.enable_grad(), sdpa_kernel(SDPBackend.MATH):
             f = net(Xc); k = f.numel(); h = (f.flatten() * e[i:i + k]).sum(); i += k
             gh = torch.autograd.grad(h, params, create_graph=True, allow_unused=True)
@@ -83,8 +83,8 @@ def Mv(X, e, v):                                                     # residual 
     return out
 def f2(X, u, v):                                                     # f''[u, v] (forward over forward), flat output vector
     U = tuple(unflat(u)); V = tuple(unflat(v)); w = tuple(p.detach() for p in params); out = []
-    for c0 in range(0, len(X), CS):
-        Xc = X[c0:c0 + CS].to(DEV)
+    for c0 in range(0, len(X), CSM):
+        Xc = X[c0:c0 + CSM].to(DEV)
         def jvu(*ps):
             with sdpa_kernel(SDPBackend.MATH): return jvp(lambda *qs: functional_call(net, dict(zip(NAMES, qs)), (Xc,)), ps, U)[1]
         with sdpa_kernel(SDPBackend.MATH): out.append(jvp(jvu, w, V)[1].detach().flatten())
@@ -167,9 +167,11 @@ def main():
     U = None
     if DEFL and os.path.exists(BASIS):                                # the stored top modes of G (basis_repro set A): the lift is sought outside them
         dU = torch.load(BASIS, weights_only=False); thU = torch.as_tensor(dU['th']); resU = torch.as_tensor(dU['res']); keep = (thU >= 1.0) & (resU <= 0.1 * thU)
-        U = dU['V'][torch.nonzero(keep).flatten()].to(DEV).float(); U /= U.norm(dim=1, keepdim=True); del dU
+        U = dU['V'][torch.nonzero(keep).flatten()].float(); U /= U.norm(dim=1, keepdim=True); del dU      # kept on the CPU (3 GB; the GPU is shared)
         log(f'   deflation: {U.shape[0]} stored top modes of G (theta >= 1, converged) projected out of the lift direction')
-    Pd = (lambda v: v - U.T @ (U @ v)) if U is not None else (lambda v: v)
+    def Pd(v):
+        if U is None: return v
+        vc = v.cpu(); return v - (U.T @ (U @ vc)).to(DEV)
     Mop = (lambda v: Pd(Mraw(Pd(v)))) if U is not None else Mraw
     thM, SM, resM, QM = lanczos_par(Mop, ML, 11 + K.SEED)
     order = np.argsort(-np.abs(thM)); top5 = [(float(thM[i]), float(resM[i])) for i in order[:5]]
