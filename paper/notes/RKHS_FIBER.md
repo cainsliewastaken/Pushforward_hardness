@@ -209,3 +209,48 @@ from c_1, c_2) and the lift accounting (x1.27 / x1.28 on e's leverage per step),
 objective is the twice-filtered error part J^T a (no fast leakage, LIFT_OBJECTIVE (2)), the population-level slow direction (a probe set of
 >= 256 pairs, 13.2's own remedy), and, separately, the lift move of this section, which 13.2 did not have. The single-step comparison with the
 raw gradient proposed as "step 1" after this measurement is retired as a duplicate of 13.2.
+
+## 10. Test: does the surviving move compound under fitting, and does the drain follow? Definitions and predictions, written before the run (2026-10-20)
+
+Setting: SOAP 24k, seed 4; probe batch B of 16 pairs (N = 16 x 65536 outputs), independent batch I of 16, held-out H of 128; fresh 32-pair
+fit batches; fp32 exact products. All quantities are on B unless named otherwise. Script: `optimizer/lift_compound2.py`.
+
+Definitions (each symbol is one computable object):
+- r = f(theta) - Y on B, the residual; K = (2/N) J J^T; G = (2/N) J^T J; for a unit output vector e, J^T e = grad_theta <e, f>; M_e = grad_theta^2 <e, f>.
+- e_0 = E_gamma / ||E_gamma|| at cycle 0, E_gamma = gamma (K + gamma)^-1 r with gamma = 1e-3 x the top eigenvalue of K (Lanczos 48 from r). e_0 is
+  FIXED for the whole run. e_I: the same on I, fixed. The LEVERAGE of e_0 is ell^2 = (2/N) ||J^T e_0||^2. The HELD COMPONENT is <e_0, r>.
+- MOVE (lift arm only, once per cycle): the displacement t v_hat with v_hat = (delta + y) / ||delta + y||, where delta is the unit top eigenvector
+  of P M_{e_0}^2 P (P = the projector onto the parameters below the head; 8 warm-started power iterations), y is the least-squares head
+  compensation, y = argmin over head parameters of ||J_head y + J delta|| (30 CG iterations on the normal equations), the sign of t is the sign
+  of <M_{e_0} v_hat, J^T e_0> (continue the displacement of J^T e_0; quartic sign if that inner product is below 0.02 in cosine), and |t| = t_2,
+  the second-order radius: the largest t on a 12-point scan to 0.4 at which ||f(theta + t v_hat) - f(theta) - t J v_hat - (t^2/2) f''[v_hat, v_hat]|| / ||t J v_hat + (t^2/2) f''|| <= 0.1.
+  The move's PREDICTED LEVERAGE is (2/N) ||J^T e_0 + t M_{e_0} v_hat||^2 (the stage identity to first order in the feature change).
+- FIT STEP (both arms, 5 per cycle): d = the 10-iteration conjugate-gradient solution of G_f d = -g on a fresh 32-pair batch (the Gauss-Newton
+  step on that batch), scaled by s in {1, 1/2, ..., 1/16} so that the first-order stage error ||f(theta + s d) - f(theta) - s J d|| / ||s J d|| on 4
+  of its pairs is <= 0.1.
+- SLOW STEP (both arms, 1 per cycle, after the fit steps): -t u with u = J^T a / ||J^T a||, a = gamma (K + gamma)^-2 r (the error part of the held rough
+  error's gradient, LIFT_OBJECTIVE (2), computed from a fresh Lanczos 48 at the current state; "twice-filtered" because its output change
+  J J^T a has the spectral weight lambda gamma / (lambda + gamma)^2, which vanishes on the fast modes), with t = -c_1 / (2 c_2) from
+  c_1 = 2 <r, J u> / N and c_2 = (||J u||^2 + <r, f''[u, u]>) / N (the quadratic model's minimiser), halved while the first-order stage error exceeds 0.1.
+  Its PREDICTED LOSS CHANGE on B is -c_1^2 / (4 c_2); its PREDICTED CHANGE OF THE HELD COMPONENT is -t <e_0, J u>.
+- RETURNED FRACTION of a move: (ell^2 after the move - ell^2 after the cycle's fit and slow steps) / (ell^2 after the move - ell^2 before it).
+- Control arm: the same 5 fit steps and 1 slow step per cycle on the same batches, no move. 10 cycles per arm.
+
+Predictions (what the theory says the numbers will be; each is falsified by the stated measurement):
+P1. The fit does not return the move. The move's loss curvature along v_hat is 2 c_2 = 2.8e-3 (section 9); a 10-iteration conjugate-gradient step
+    on a 32-pair batch acts on directions of curvature above ~1 (its Krylov reach) and the slow step is along J^T a, nearly orthogonal to v_hat
+    (cos(v, g) = 0.00 in section 9). So the returned fraction is below 0.2 per cycle (section 12's move, curvature ~1, had 0.75-0.9), and the
+    leverage of e_0 in the lift arm after k cycles is at least 0.8^k x prod_j (realized factor of move j) times the control's; with the
+    realized factor 3.5 at k = 1 (predicted 4.0; the 12-15 % gap is the m >= 2 terms), the lift/control ratio exceeds 2.8 after one cycle
+    and grows geometrically while the move's direction persists, cos(delta_k, delta_{k-1}) >= 0.9.
+P2. The drain follows the leverage. The slow step lowers <e_0, r> by t <e_0, J u>, and <e_0, J u> scales as the leverage of e_0 to the power
+    one half when u has the same alignment with J^T e_0 in both arms (the equality case of the paper's Prop. rates: along J^T e_0 the rate is
+    sqrt(N ell^2 / 2) per unit path). So the slow step's drain of the held component in the lift arm is 1.9x the control's after one move
+    (sqrt(3.5)) and 3.5x after two.
+P3. The slow step's realised loss change on B is within 10 % of -c_1^2 / 4 c_2 and its held-out loss does not rise at the step taken
+    (the once-filtered step of section 9 rose on H at t = 0.081 because its output change J J^T E_gamma carries the fast components of E_gamma;
+    the twice-filtered step's output change carries lambda gamma / (lambda + gamma)^2 of each mode).
+P4. Loss. Each move costs <= 2 % on B, I, H (section 9); the lift arm's held-out loss after each cycle is within that of the control's plus
+    whatever extra drain P2 delivers. If P1 and P2 hold and P4 fails, the lift is on B's direction only (13.3's objection carried to the lift).
+Falsification: P1 fails if the returned fraction exceeds 0.5 or the ratio does not grow; P2 fails if the drain ratio stays near 1 while the
+leverage ratio grows; P3 fails if the held-out loss rises at the slow step.
