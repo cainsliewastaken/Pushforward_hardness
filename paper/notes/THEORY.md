@@ -1699,4 +1699,22 @@ On a batch with residual E (N outputs), kernel K = (2/N) J J^T and the Krylov-sl
    along-residual gain   a and transverse fraction tau of the stage increment on e, as in section 22, with Q e = (2/N) f''[d, M_e d].
 Theorem 52 / Prop. 53 (section 23) are the statements that a lift along e is harmless; Theorem 51 (section 22) gives the gain e^-A.
    fast residual energy  (1 - held share) ||E||^2, the energy of the residual outside its Krylov-slow part; measured to predict the
-                         rollout error of the emulator (ROLLOUT_QUALITY.md 4: R^2 0.90 for log h10 against 0.72 for the loss itself).
+                         multistep error of the trained map applied to its own output (ROLLOUT_QUALITY.md 4: R^2 0.90 for log h10
+                         against 0.72 for the loss itself).
+
+## 26. Names for the lift objective (added 2026-10-20; definitions only; derivations in paper/notes/LIFT_OBJECTIVE.md)
+
+   held rough error functional   F_gamma(theta) = (1/N) ||E_gamma||^2, E_gamma = gamma (K + gamma)^-1 E, the energy of the held rough
+                         error at the state theta: the error a cooldown of rate gamma leaves, to first order in the cooldown's own
+                         kernel change (LIFT_OBJECTIVE 2);
+   error part / lift part   of grad F_gamma: (2/N) gamma J^T a and -(2/N)^2 (M_a J^T E_gamma + M_{E_gamma} J^T a), a = (K + gamma)^-1 E_gamma
+                         (LIFT_OBJECTIVE (2)); in the held limit the lift part is -(2 ||E_gamma||^2 / N gamma) grad ell^2(e), the
+                         steepest ascent of the held direction's leverage, grad ell^2(e) = (4/N) M_e J^T e (the Cross term along e);
+   lift as a state function   ell^2(e) is a function of theta, so the lift over any window is ell^2 at its end minus at its start
+                         (Theorem 12 with the stage changes summed; LIFT_STEP 12 measures it);
+   survival condition    a displacement with loss curvature lambda_delta (Rayleigh quotient in G) is returned by the cooldown as
+                         exp(-lambda_delta t); its lift survives only if lambda_delta < gamma, and acts on e only if lambda_delta < ell^2(e)
+                         (LIFT_OBJECTIVE 5, the second-order term that LIFT_STEP 12 measured);
+   flat subspace, output-invisible move   the eigenspace of G below gamma; a displacement v there has (2/N) ||J v||^2 < gamma;
+   surviving lift share   r(theta) = ||P_{lambda < gamma} M_e J^T e|| / ||M_e J^T e||, the share of the held direction's leverage ascent in
+                         the flat subspace (LIFT_OBJECTIVE (7); not measured).
