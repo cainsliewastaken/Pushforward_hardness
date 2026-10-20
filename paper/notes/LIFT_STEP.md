@@ -277,3 +277,43 @@ part (the lift Q) and sign-odd part (Cross):
 - Consequence for the "better network" list: idea 1 (re-weighting the residual toward its held part) is closed at the checkpoint;
   idea 2 (ordering / sample selection) is not tested by this, since it changes which samples drive, not the weighting of the residual's
   spectrum on a given batch, but the same mechanism (Gram smoothing) says a sample whose error is rough on the data lifts little.
+
+## 11. The lift along SOAP's own run: the held residual's leverage does not grow (2026-10-19; `lift_rate.py`; `$SCRATCH/kx_tests/lift_rate_soap.json`)
+
+SOAP checkpoints at steps 6k / 12k / 18k / 24k (the constant-lr stable phase), seeds 3 / 4 / 5, one fixed probe batch of 32 pairs for every
+checkpoint, Lanczos 48 from the residual, exact products, 12 s per checkpoint on an empty login GPU. Held direction e = the Krylov-slow part at
+the ABSOLUTE rate gamma = 0.2 (about 1e-3 of the 24k top; absolute so that "held" means the same thing at every checkpoint).
+
+| seed | step | loss B / H (x1e-3) | top of K | energy below lambda = 0.01 / 1 | held share | held leverage e^T K e | (2/N)||M_e g_hat||^2 | along the top eigenvector |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 6k | 4.38 / 4.77 | 279 | 0.72 / 0.86 | 0.75 | 9.7e-3 | 92 | 166 |
+| 3 | 12k | 3.25 / 3.61 | 236 | 0.74 / 0.89 | 0.78 | 9.8e-3 | 48 | 37 |
+| 3 | 18k | 2.84 / 3.21 | 215 | 0.73 / 0.86 | 0.78 | 8.8e-3 | 82 | 13 |
+| 3 | 24k | 2.49 / 2.81 | 195 | 0.78 / 0.93 | 0.83 | 9.1e-3 | 33 | 35 |
+| 4 | 6k -> 24k | 5.13 -> 3.31 | 261 -> 200 | 0.62 -> 0.61 / 0.72 -> 0.73 | 0.64 -> 0.65 | 1.01e-2 -> 1.01e-2 | 31 -> 18 | 119 -> 11 |
+| 5 | 6k -> 24k | 4.48 -> 2.85 | 278 -> 198 | 0.71 -> 0.69 / 0.82 -> 0.82 | 0.73 -> 0.73 | 9.7e-3 -> 9.0e-3 | 126 -> 29 | 84 -> 5 |
+
+- **The kernel on the held residual does not grow during SOAP's stable phase.** The held direction's leverage is 0.9-1.0e-2 at every
+  checkpoint of every seed (within 10 % over 18,000 steps), its share of the residual is constant or rising, and the energy below any fixed
+  eigenvalue keeps its share while the total falls 1.6-1.8x. The top eigenvalue FALLS, 260-280 -> 195-200: no progressive sharpening at
+  constant lr in this phase (consistent with THEORY 8's "lambda_1 drifts down once its drive is spent" and with weight decay, OPEN_PROBLEMS A1).
+- **The per-step second-order lift is large and cancels.** At 24k a step of length 0.01 along the gradient drive changes e's leverage by
+  +3e-3 (realized, section 10), a third of its value, and the rate (2/N)||M_e g_hat||^2 is 18-126 per unit step squared; yet the net change
+  over 18,000 steps is nil. Theorem 12 says why the two are consistent: the kernel at T depends on the SUM of the stage Jacobian changes,
+  and consecutive steps at the edge of stability alternate, so their Jacobian changes cancel to first order in the step (THEORY Thm 55:
+  the odd orders cancel over a period). The incidental lift of a bouncing optimizer is not a net lift. This retracts section 1 item 3's
+  reading ("SOAP's large, oscillating steps produce a large Q every step and lift the kernel along whatever the residual drives"): the
+  per-step Q is real, the accumulated lift on the held residual is not.
+- **So the late stage is a frozen-kernel regime on the residual.** With the leverage of the slow part flat and the top falling, the
+  cooldown's gain (2.5 -> 1.71e-3 in 1,000 steps, -> 1.39e-3 in 8,000; 10.8, 17.23) is first-order fitting at a fixed kernel: the bounce
+  energy in the top, and the band 0.01 < lambda < 10 (15-20 % of the residual's energy here), which many cheap steps at a decaying lr fit
+  and which the per-mode fitters damped with their floor at Lambda/8-Lambda/16 (12-25 in these units). 13.2's "SOAP drains the rough end
+  by throughput" is this statement. The stall of the per-mode line and the gap to SOAP's cooldown are then both first-order facts about
+  the mid band, and none of the lift machinery of this note bears on them.
+- **What this gives the paper.** In the late stage the held-rough floor of Part I with the Krylov functional is not a bound but the value:
+  the kernel on the residual is frozen to 10 % over 18k steps, so the error at the end of a cooldown is a computation from the residual's
+  spectral measure at the decay start and the schedule (the fixed-basis case of Prop. 6 / Thm 36, now with its hypothesis measured rather
+  than assumed). That is a prediction of the late error from the current state, which the chain says is the only kind available, and it
+  is cheap to test: a gradient-descent cooldown from a checkpoint against sum_i tau_i ||r||^2 exp(-2 theta_i sum_t lr_t) from one Lanczos.
+- The lift rate along the gradient falls 2-4x over the stable phase and the rate along the top eigenvector 10-15x; with no net lift,
+  neither sets a schedule. The schedule question is the first-order one above.
