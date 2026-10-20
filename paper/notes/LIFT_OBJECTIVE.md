@@ -158,3 +158,40 @@ The claim to retire: "nothing else in the late stage is available to a step rule
 first-order steps on this network late in training, SOAP is within ~1 % of the per-stage optimum and no first-order direction
 choice helps; the stage order, the cooldown's gain A (section 6 of COOLDOWN_SERIES) and the gauge (RKHS_MULTILAYER 5) are the three
 late-stage levers the theory names, all untested.
+
+## 9. Momentum in the lift: the negative-curvature feature step (2026-10-20, from the user's thought experiment)
+
+Conventions THEORY's: L = (1/2n) ||E||^2, grad L = (1/n) J^T E, grad^2 L = (1/n) (J^T J + M_E), M_E = sum_k E_k grad^2 f_k.
+
+1. First-order methods have no velocity along output-invisible directions. The gradient's component along a unit v is
+   <E, J v> / n, which is zero whenever J v = 0 (and small whenever v lies on small eigenvalues of G). Momentum on the gradient
+   changes which displacement is consistent, not which subspace is reachable: with or without it, every first-order method and every
+   Gauss-Newton step (the exact kernel step, SOAP, Adam, the per-mode line) moves only through J^T J.
+2. The second-order loss along a unit direction splits into an output cost and a feature term,
+       L(theta + t v) = L + (t/n) <E, J v> + (t^2 / 2n) [ ||J v||^2 + <E, f''[v, v]> ] + O(t^3),
+   and the feature term is negative when the new functions f''[v, .] point against the residual: "lift in the correct direction".
+   MEASURED (LIFT_STEP 8, the lift quartic's c_2 in the probe's (1/N) units): along the lift direction w, ||J w||^2 / N = 0.54 / 0.53 and
+   <r, f''[w, w]> / N = -0.15 / -0.09 (seeds 3 / 4). The lift direction was error-reducing through its new functions on both seeds
+   and lost to its first-order output cost alone; the quartic's descending branch was absent because 0.54 > 0.15, not because the
+   feature term was absent. The probe's w was the most negative eigenvector of M_e with 237 modes deflated (m_1 = -4097 / -2685):
+   the right operator under the wrong constraint (w^T G w ~ 1 left).
+3. The direction that minimises output cost plus feature term jointly is the most negative eigenvector of the full Hessian
+   (1/n)(J^T J + M_E) (the held version: with M_{E_gamma}, the M part of the held rough error's Hessian). Its properties, from the
+   theory: (a) invisible to every method built on J^T J alone; (b) not returned by the cooldown but amplified, since Proposition 29's
+   linearised flow map expands along negative curvature (COOLDOWN_SERIES 5); (c) its lift on e is Q_e = ||M_e v||^2 / n, large because
+   v is chosen by M_E; (d) its loss change is second order and negative, so no fitter opposes it.
+4. Momentum belongs on this direction. The held residual persists, so M_{E_gamma} and its most negative direction persist across
+   steps; accumulate it sign-aligned, m <- beta m + v, and step along m to the second-order radius t_2. The displacement is consistent
+   (kept by Theorem 12), loss-decreasing (not opposed by the fit), and grown by the cooldown. This is the "momentum in the lift" that
+   survives all three mechanisms of this note. Cost: one Hessian-vector product (double backward of the loss, or of <E_gamma, f>) per
+   power iteration, warm-started, so a few per step; one extra parameter vector. Scales as momentum does; no stored modes.
+5. The training picture: a main phase of interleaved FIT steps (first order or exact; they drain what the current kernel reaches) and
+   FEATURE steps (negative curvature of the held rough error's Hessian, with momentum; they build what the kernel does not reach),
+   then a cooldown that fits at the lifted kernel and continues the feature displacements. Neighbours in the literature: negative-
+   curvature descent / saddle escape, held to be irrelevant late in training because the Hessian is nearly positive there; the chain
+   reads the negative directions as the places where new functions remove error, in the subspace first-order methods cannot enter,
+   selected by the held residual.
+6. Not known, in order: whether the Hessian at SOAP 24k has negative directions with large ||M_e v|| (the probe's c_2 numbers say the
+   feature term is there; the output cost after deflating further is the question); whether their second-order error reduction
+   transfers off the batch (the probe's lift transferred at x1.11-1.34 to an independent batch; the loss change with J w ~ 0 was never
+   measured); the worth of one feature step against one fit step. None of this has been run (user: develop the theory first).
