@@ -472,6 +472,9 @@ p.add_argument('--save_state', default='', help='comma list of steps at which to
 p.add_argument('--resume', default='', help='full-state file from --save_state: continue from that step exactly (same data stream; schedule from --sched / --decay_start / --decay_len)')
 p.add_argument('--osc_dir', default='', help='ANALYSIS (osc_probe.py): with --resume, measure the oscillation per mode over the run (fixed probe batch: 128 random training pairs, rng 4242, the same for every run) and save osc.pt there'); p.add_argument('--poly', type=int, default=0, help='TEST (poly_step.py; STABLE_PER_MODE_OPTIMIZER.md 10.2): with --opt soap, replace the SOAP step by the polynomial Gauss-Newton step of this degree (SOAP state is loaded and kept frozen, only as the analysis basis)'); p.add_argument('--poly_cb', type=int, default=32); p.add_argument('--poly_power', type=int, default=3); p.add_argument('--poly_margin', type=float, default=1.5); p.add_argument('--poly_delta', type=float, default=0.01); p.add_argument('--poly_c', type=float, default=0.5); p.add_argument('--poly_rho', type=float, default=0.1); p.add_argument('--poly_box', type=int, default=0, help='--poly: equal-size Taylor-radius step (poly_step._box_step): every mode moves delta unless it can be cleared in less; delta from the stage-error budget'); p.add_argument('--poly_expand', type=int, default=0, help='--poly: choose the step from the curvature-expanded model f + J d + 1/2 f[d,d] over span{poly step, -g, H g, previous step} (poly_step.py)'); p.add_argument('--poly_ekf', type=float, default=0.0, help='--poly: Kalman filter on the parameters (poly_step.py, note section 13) with fading-memory horizon H steps (0 = off)'); p.add_argument('--poly_kappa', type=float, default=6.3e-6, help='--poly_ekf: per-sample gradient-noise variance / curvature (measured, note 10.7b)'); p.add_argument('--poly_dprobes', type=int, default=8); p.add_argument('--poly_gb', type=int, default=0, help='--poly: gradient batch size (a multiple of --batch; 0 = --batch): further batches drawn from the stream for the gradient only')
 p.add_argument('--edge_cap', type=float, default=0.0, help='TEST (edge_cap.py; KALMAN_PLAN.md 4b): margin M > 0 caps every momentum gain at 4 / (M a_top + 2), a_top tracked by a warm-started power iteration on the step operator every --edge_R steps'); p.add_argument('--edge_R', type=int, default=50)
+p.add_argument('--edge_cap_w', type=int, default=0, help='TEST (fork 2026-10-19, with --edge_cap): the cap applied in proportion to each mode\'s share of the top direction (edge_cap.py weighted=True) instead of to every gain')
+p.add_argument('--dump_kv', default='', help='ANALYSIS (fork 2026-10-19): comma-separated steps at which the per-mode gains Kv, SOAP v and the eigenvalue estimates diag(Q^T GG Q) of every tensor are saved to --dump_kv_dir (low-rank check of log Kv)'); p.add_argument('--dump_kv_dir', default='')
+p.add_argument('--refresh_eps', type=float, default=0.0, help='TEST (fork 2026-10-19, --opt soap --soap_kal): refresh a tensor\'s eigenbasis when the off-diagonal energy share of Q^T GG Q (estimated each step from --refresh_cols sampled columns per side) has grown by more than this since its last refresh, instead of every 10 steps; at most every --refresh_max steps apart'); p.add_argument('--refresh_max', type=int, default=200); p.add_argument('--refresh_cols', type=int, default=16)
 p.add_argument('--polys', default='', help='TEST (polys_opt.py; STABLE_PER_MODE_OPTIMIZER.md 17.15): exact top modes (this stored basis file) + nonnegative polynomial in the SOAP-basis-preconditioned deflated kernel; SOAP state only supplies the basis'); p.add_argument('--polys_d', type=int, default=8); p.add_argument('--polys_mu', type=float, default=16.0); p.add_argument('--polys_c', type=float, default=0.5); p.add_argument('--polys_cb', type=int, default=32); p.add_argument('--polys_R', type=int, default=100); p.add_argument('--polys_npr', type=int, default=64); p.add_argument('--polys_floor', type=float, default=1e-4); p.add_argument('--polys_thmin', type=float, default=1.0); p.add_argument('--polys_margin', type=float, default=1.5); p.add_argument('--polys_lamdecay', type=float, default=0.98); p.add_argument('--polys_eta', type=float, default=0.0); p.add_argument('--polys_beta', type=float, default=0.0); p.add_argument('--polys_wd', type=float, default=0.0)
 p.add_argument('--hyb_basis', default='', help='TEST (hybrid_top.py; STABLE_PER_MODE_OPTIMIZER.md 17 M1b): with --opt soap, the stored top Ritz vectors (basis_repro.py) are stepped exactly at a = --hyb_c; SOAP keeps the rest'); p.add_argument('--hyb_thmin', type=float, default=1.0); p.add_argument('--hyb_c', type=float, default=0.5); p.add_argument('--hyb_refresh', type=int, default=0, help='--hyb_basis: every N steps, Rayleigh-Ritz of the top block at the current weights (k curvature products): exact curvatures and residuals; the bulk step\'s push on the top is cancelled every step from the residuals'); p.add_argument('--hyb_aware', type=int, default=0, help='--hyb_basis: step-aware top step (one curvature product per step: the bulk step\'s effect on the top modes, U^T G bulk, is included in their target)'); p.add_argument('--hyb_deflate', type=int, default=0, help='--hyb_basis: SOAP is given the gradient with the top projected out (its basis and moments describe the bulk)')
 p.add_argument('--resp_dir', default='', help='ANALYSIS (osc_probe.RespProbe; STABLE_PER_MODE_OPTIMIZER.md 17.7 M1): with --resume, per-mode response of the run own steps (block 1, SOAP basis fixed at the start): raw gradient, same-batch gradient after the step and weight change, for --resp_nm sampled modes'); p.add_argument('--resp_nm', type=int, default=16384)
@@ -687,7 +690,7 @@ else:                                   # baselines: torch-style decoupled decay
                                 fr_ = min(1.0, (state["step"] - 1) / a.kal_ramp)   # from 1 - beta_start to 1 - beta_end over --kal_ramp steps
                                 K = torch.full((), math.exp((1 - fr_) * math.log(1 - a.kal_b_start) + fr_ * math.log(1 - a.kal_b_end)), device=grad.device); state["K"] = K
                             if a.soap_kal == 'adapt':
-                                fresh = (state["step"] - 1) % state['precondition_frequency'] != 0 or state["step"] == 1
+                                fresh = (not state.get('refreshed_last', False)) if a.refresh_eps > 0 else ((state["step"] - 1) % state['precondition_frequency'] != 0 or state["step"] == 1)
                                 if state["eprev"] is not None and fresh:
                                     bt_ = a.kal_smooth; ct_ = 0.1 if bt_ == 0.9 else 1 - bt_     # default keeps the original arithmetic exactly
                                     state["ac"].mul_(bt_).add_(ct_ * (e * state["eprev"]).sum()); state["bc"].mul_(bt_).add_(ct_ * (e * e).sum())
@@ -784,7 +787,7 @@ else:                                   # baselines: torch-style decoupled decay
                                 state["Le"].mul_(bH).add_(Ew @ Ew.T, alpha=1 - bH); state["Re"].mul_(bH).add_(Ew.T @ Ew, alpha=1 - bH)
                                 state["Ln"].mul_(bH).add_(Nw @ Nw.T, alpha=1 - bH); state["Rn"].mul_(bH).add_(Nw.T @ Nw, alpha=1 - bH)
                                 state["corr"].mul_(bH); state["n"].add_(1)
-                                if state["vecs"] is None or (state["step"] - 1) % state['precondition_frequency'] == 0:   # project onto the current basis
+                                if state["vecs"] is None or (state.get('refreshed_last', False) if a.refresh_eps > 0 else (state["step"] - 1) % state['precondition_frequency'] == 0):   # project onto the current basis
                                     QL, QR = state['Q'][0].float(), state['Q'][1].float(); dg = lambda M, Q: ((M @ Q) * Q).sum(0).clamp_min(0)
                                     state["vecs"] = (dg(state["Le"], QL), dg(state["Re"], QR), torch.trace(state["Le"]).clamp_min(1e-30),
                                                      dg(state["Ln"], QL), dg(state["Rn"], QR), torch.trace(state["Ln"]).clamp_min(1e-30))
@@ -894,7 +897,7 @@ else:                                   # baselines: torch-style decoupled decay
                                 else: state["vref"].mul_(a.vg_ref).add_(g2v, alpha=1 - a.vg_ref)
                                 vhat_ = exp_avg_sq / (1 - state["vprod"]).clamp_min(1e-12) if bool(state["vprod"] < 1) else torch.zeros_like(exp_avg_sq)
                                 u_ = (g2v - vhat_) / state["vref"].clamp_min(1e-30)
-                                fresh_v = (state["step"] - 1) % state['precondition_frequency'] != 0 or state["step"] == 1
+                                fresh_v = (not state.get('refreshed_last', False)) if a.refresh_eps > 0 else ((state["step"] - 1) % state['precondition_frequency'] != 0 or state["step"] == 1)
                                 if state["uprev"] is not None and fresh_v and a.vg_eta != 0:
                                     state["ac2"].mul_(0.9).add_(0.1 * (u_ * state["uprev"]).sum()); state["bc2"].mul_(0.9).add_(0.1 * (u_ * u_).sum())
                                     state["Kv2"] = (state["Kv2"] * torch.exp(a.vg_eta * state["ac2"] / state["bc2"])).clamp(a.vg_kmin, 1.0)
@@ -931,6 +934,34 @@ else:                                   # baselines: torch-style decoupled decay
                             if group["weight_decay"] > 0.0: p.add_(p, alpha=(-group["lr"] * group["weight_decay"]))
                             self.update_preconditioner(grad, state, max_precond_dim=group['max_precond_dim'], merge_dims=group["merge_dims"], precondition_1d=group["precondition_1d"])
                     return None
+                REFRESH_N = [0, 0]                                 # --refresh_eps: refreshes, refresh checks
+                _rgen = None
+                def _offdiag(self, state):                         # off-diagonal energy share of Q^T GG Q, from sampled columns (largest side)
+                    if SOAPKal._rgen is None: SOAPKal._rgen = torch.Generator(device=state['exp_avg'].device); SOAPKal._rgen.manual_seed(5150)
+                    e_ = 0.0
+                    for m, o in zip(state['GG'], state['Q']):
+                        if len(m) == 0: continue
+                        m, o = m.float(), o.float(); idx = torch.randint(0, o.shape[1], (min(a.refresh_cols, o.shape[1]),), device=o.device, generator=SOAPKal._rgen)
+                        c_ = o[:, idx]; mc = m @ c_; d_ = (mc * c_).sum(0); r_ = mc.pow(2).sum(0)
+                        e_ = max(e_, float(1 - d_.pow(2).sum() / r_.sum().clamp_min(1e-30)))
+                    return e_
+                def update_preconditioner(self, grad, state, max_precond_dim=10000, merge_dims=False, precondition_1d=False):
+                    if a.refresh_eps <= 0 or state.get('Q') is None or state['step'] == 0:
+                        super().update_preconditioner(grad, state, max_precond_dim=max_precond_dim, merge_dims=merge_dims, precondition_1d=precondition_1d)
+                        if a.refresh_eps > 0 and state.get('Q') is not None and 'eps_post' not in state:
+                            state['eps_post'] = self._offdiag(state); state['last_ref'] = state['step']; state['refreshed_last'] = False
+                        return
+                    f0_ = state['precondition_frequency']; state['precondition_frequency'] = 10 ** 9   # factors updated, no fixed-clock refresh
+                    super().update_preconditioner(grad, state, max_precond_dim=max_precond_dim, merge_dims=merge_dims, precondition_1d=precondition_1d)
+                    state['precondition_frequency'] = f0_
+                    if not any(len(m) for m in state['GG']): state['refreshed_last'] = False; return
+                    eps_ = self._offdiag(state); since = state['step'] - state.get('last_ref', 0); SOAPKal.REFRESH_N[1] += 1
+                    if eps_ - state.get('eps_post', 0.0) > a.refresh_eps or since >= a.refresh_max:
+                        state['exp_avg'] = self.project_back(state['exp_avg'], state, merge_dims=merge_dims, max_precond_dim=max_precond_dim)
+                        state['Q'] = self.get_orthogonal_matrix_QR(state, max_precond_dim, merge_dims)
+                        state['exp_avg'] = self.project(state['exp_avg'], state, merge_dims=merge_dims, max_precond_dim=max_precond_dim)
+                        state['eps_post'] = self._offdiag(state); state['last_ref'] = state['step']; state['refreshed_last'] = True; SOAPKal.REFRESH_N[0] += 1
+                    else: state['refreshed_last'] = False
                 def get_orthogonal_matrix_QR(self, state, max_precond_dim=10000, merge_dims=False):
                     d = state.get("delta")                # permode 1: the deviation follows SOAP's own mode bookkeeping (the sort it applies to v)
                     if state.get("Le") is not None:       # permode 3: only the cached per-mode gain is per mode; it follows the sort
@@ -1009,6 +1040,16 @@ else:                                   # baselines: torch-style decoupled decay
 # from the same weights and gradient, only the primary's is applied. Per parameter tensor and step: |d_kronq|, |d_soap|, cos; full
 # updates and weights at steps 1-10, every 25 to 1000, every 500 after (in --twin_dir).
 DUMP_STEPS = set()
+DUMP_KV = set(int(x) for x in a.dump_kv.split(',') if x) if a.dump_kv else set()
+def dump_kv(step):                                                    # ANALYSIS (--dump_kv): per-mode gains, v and eigenvalue estimates per tensor
+    os.makedirs(a.dump_kv_dir, exist_ok=True); out = {}
+    with torch.no_grad():
+        for n_, q in net.named_parameters():
+            st = opt.state.get(q, {})
+            if st.get('Kv') is None: continue
+            ev = [torch.diag(o.float().T @ m.float() @ o.float()).cpu() if len(m) else None for m, o in zip(st['GG'], st['Q'])]
+            out[n_] = dict(Kv=st['Kv'].float().cpu(), v=st['exp_avg_sq'].float().cpu(), eig=ev)
+    torch.save(dict(step=step, state=out), f'{a.dump_kv_dir}/kv_{step}.pt')
 if a.dump_dir:
     os.makedirs(a.dump_dir, exist_ok=True)
     DUMP_STEPS = set(range(1, 101)) | set(range(110, 1001, 10)) | set(range(1100, a.steps + 1, a.dump_late))
@@ -1204,7 +1245,7 @@ ECAP = None
 if a.edge_cap > 0:                                             # TEST: momentum gains capped by the measured edge (edge_cap.py)
     assert a.opt == 'soap' and a.soap_kal and WORLD == 1, '--edge_cap: single-GPU SOAP + Kalman'
     from edge_cap import EdgeCap
-    ECAP = EdgeCap(net, opt, emit, margin=a.edge_cap, R=a.edge_R, start=2 * a.warmup)
+    ECAP = EdgeCap(net, opt, emit, margin=a.edge_cap, R=a.edge_R, start=2 * a.warmup, weighted=bool(a.edge_cap_w))
 POLYS = None
 if a.polys:                                                    # TEST: exact top + polynomial in the preconditioned kernel (polys_opt.py)
     assert a.opt == 'soap' and a.resume, '--polys: from a SOAP --resume (its state supplies the basis)'
@@ -1369,6 +1410,9 @@ for step in range(START, a.steps + 1):
         opt.step()
         if HYB is not None: HYB.after(step)
         if ECAP is not None: ECAP.after_step(xb, step)
+        if DUMP_KV and step in DUMP_KV: dump_kv(step)
+        if a.refresh_eps > 0 and (step % 500 == 0 or step == a.steps):
+            _rn = type(opt).REFRESH_N; emit('refresh', dict(refreshes=_rn[0], checks=_rn[1], share=_rn[0] / max(_rn[1], 1)), step)
         if TWS is not None:
             with torch.no_grad():
                 dK_ = [q.detach() - w for q, w in zip(TS_P, Wt_)]
