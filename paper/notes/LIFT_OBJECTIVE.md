@@ -195,3 +195,18 @@ Conventions THEORY's: L = (1/2n) ||E||^2, grad L = (1/n) J^T E, grad^2 L = (1/n)
    feature term is there; the output cost after deflating further is the question); whether their second-order error reduction
    transfers off the batch (the probe's lift transferred at x1.11-1.34 to an independent batch; the loss change with J w ~ 0 was never
    measured); the worth of one feature step against one fit step. None of this has been run (user: develop the theory first).
+
+CORRECTION to section 9 (2026-10-20, after the user's objection). Section 9 is not a lift direction and is not derived from the lift
+objective. Minimising ||J v||^2 + <E, f''[v, v]> over directions is Newton's method with the full Hessian in place of Gauss-Newton's
+J^T J, and following its negative directions is saddle-free Newton (Dauphin et al. 2014) / negative-curvature descent: the order-2 stage
+model of the loss, i.e. the same object as section 8's second-order fitter. The lift of e along v is ||M_e v||^2 / n; the feature term is
+v^T M_e v, the second-order change of the ERROR; a direction can have either without the other. Section 9 is therefore a second-order
+error step whose displacement changes the kernel as every displacement does; its survival of the fit is because it lowers the loss,
+which is the lift problem avoided, not solved. What section 9 keeps: items 1-2 (identities and the measured sign of the feature term)
+and the identification with section 8. What it loses: the reading of items 3-5 as "momentum in the lift" and as a new direction.
+What the theory derives about momentum in the lift (Theorem 12): a momentum carries lift exactly when it makes the stage feature
+changes M_e Delta theta_s along e add up; heavy-ball momentum on the error gradient does this (it keeps the persistent part of the step),
+SOAP already runs with beta_1 = 0.98, and 18,000 steps of it netted nothing on the held leverage (LIFT_STEP 11) because the persistent
+part of the gradient is the slow drive, whose lift is 20x the bounce's smaller (LIFT_STEP 10). The one lift-carrying velocity beyond
+that is the filtered gradient of the cooldown's gain A, equation (6) / COOLDOWN_SERIES (11), whose content is the unmeasured number r.
+There is no third derived direction.
