@@ -191,6 +191,46 @@ the optimizer's own step: the Rayleigh quotient of lr P^1/2 G P^1/2, G on 128 pa
 - Not shown: whether a feasible online window (much shorter than 6k steps) recovers D. Any such estimate needs a long-window state
   (+mn memory). Not pursued without a measured payoff (user, 2026-10-19: no extra state unless certain).
 
+## 4d. Weighted edge cap, drift-triggered refresh, low rank of the per-mode gains (fork, 2026-10-19; job 60020573, code 2d69dcf)
+
+v4 + transport, 15k WSD (settings of section 4), one GPU per arm on one node; raw: `$SCRATCH/kvcap15/{res,log,kv}`. Read against
+section 1: these target high-lr stability and memory, not the decay. Validation x 1e-3 at 3k / 6k / 9k / 12k (decay start) / 15k,
+and the decay's own gain 12k -> 15k:
+
+| Arm | 3k | 6k | 9k | 12k | 15k | decay gain |
+|---|---|---|---|---|---|---|
+| v4 + transport s3, control on this commit (identical to swin_full15 v4tr_s3) | 4.000 | 3.036 | 2.614 | 2.478 | 1.653 | 33.3 % |
+| + edge cap weighted by each mode's share of the top direction (margin 1.2), s3 | 3.979 | 3.011 | 2.574 | 2.478 | 1.674 (+1.3 %) | 32.4 % |
+| same, s4 (control: swin_full15 v4tr_s4 1.660, decay gain 31.0 %) | 3.823 | 2.894 | 2.568 | 2.493 | 1.667 (+0.4 %) | 33.1 % |
+| + drift-triggered basis refresh (tau 0.02), s3 | 5.013 | 3.673 | 3.046 | 2.840 | 2.073 (+25 %) | 27.0 % |
+| SOAP, basis 0.99, s3 / s4 (soap99_15) | 5.94 / 6.28 | 4.71 / 4.39 | 3.80 / 3.99 | 3.58 / 3.75 | 1.871 / 1.911 | 47.8 / 49.0 % |
+
+- **Weighted cap: neutral** (+0.4 / +1.3 % at the end, -1.5 % at 9k on s3; within the ~3 % single-seed noise). Unlike the global cap
+  (+14-16 %, section 4b) it touches almost nothing: the top direction's energy sits on an effective 2-230 modes (median ~60), the
+  energy-weighted gain along it (median 0.0064-0.0067) is at the cap (0.0067) and the cap binds at 32-45 % of measurements, on a
+  vanishing share of the gains. Removing the per-mode gains' excess on the top direction neither helps nor hurts; it does not change
+  the decay (decay gain 32-33 % with or without, against SOAP's 48-49 %). Consistent with the other chat's point that the edge is not
+  what limits v4 + transport.
+- **Drift-triggered refresh: harmful** (+25 %, behind from step 3k). With tau 0.02 it refreshed 14.7 % of tensor-steps, more often than
+  the fixed clock (10 %), not less. More refreshes mean more transports, each mixing the per-mode statistics; this run does not
+  separate that from the irregular timing. Not a cost saving at this threshold.
+- **The per-mode gains are low rank.** `kv_lowrank.py` on the dumps (log Kv per 2-D tensor, minus its mean; pooled over the 25 tensors):
+
+  | step | rank 1 | rank 2 | rank 4 | row + column (the --pm5 form) | quadratic in (log eig_L, log eig_R) | gains at the 0.005 floor |
+  |---|---|---|---|---|---|---|
+  | 3,000 | 0.786 | 0.970 | 0.988 | 0.908 | 0.502 | 57 % |
+  | 7,500 | 0.856 | 0.982 | 0.992 | 0.935 | 0.522 | - |
+  | 12,000 | 0.885 | 0.986 | 0.993 | 0.937 | 0.534 | 51 % |
+  | 15,000 | 0.800 | 0.966 | 0.972 | 0.921 | 0.681 | 0 % |
+
+  Rank 2 (1.2 % of the per-mode memory) carries 97-99 % of the gain structure, and the additive row + column form 91-94 %. So the
+  factored version's loss (section 4: -2.2 % against -5.2 %) is not a representation limit of the gains: it estimates them from its own
+  row x column statistics, not from v4's per-mode sums. The memory of v4 is in its per-mode sums (av, bv), not in the gains. Caveat: about
+  half the gains sit at the floor until the decay, which makes them easy to compress.
+- **During the decay the per-mode gains rise.** At 12k half the gains are at the 0.005 floor (median 0.005); at 15k none are (median
+  0.027, 10 % above 0.21, max 1.0). The gains shorten their averaging window by ~5x exactly when the lr falls, while SOAP keeps
+  beta1 = 0.98 (gain 0.02) through the decay. One candidate for the decay deficit; not tested.
+
 ## 5. Open work for the method (WSD from now on)
 
 1. Equal-wall-clock comparison: SOAP with WSD for 17.2k steps against SOAP + Kalman at 15k (proposed in the Swin chat).
