@@ -5,7 +5,9 @@ Objects (LIFT_OBJECTIVE.md (2); probe batch of NB pairs, N outputs, r = f - y, K
     grad F_gamma = ERROR PART + LIFT PART,
     ERROR PART = (2/N) gamma J^T a,
     LIFT PART  = -(2/N)^2 [ M_a J^T E_gamma + M_{E_gamma} J^T a ],   M_u v = grad_theta <grad_theta <u, f>, v>  (one double backward each).
-Every EVERY steps, on a FRESH probe batch drawn from the training stream, grad F_gamma is computed and folded into an EMA,
+PART selects what drives: 'full' = grad F_gamma, 'lift' = the lift part alone (the population-level component: cos 0.90 between
+64-pair batches against 0.58 for the error part, RKHS_FIBER 10.3), 'err' = the error part alone.
+Every EVERY steps, on a FRESH probe batch drawn from the training stream, the chosen part is computed and folded into an EMA,
     m <- beta m + (1 - beta) grad F_gamma     (m = grad F_gamma at the first refresh),
 the estimator of the population-level gradient of F_gamma (the batch-specific part averages out, STABLE_PER_MODE 13.3; RKHS_FIBER 10.1).
 MODE 'step' (default): after the optimizer's own step, a plain step  theta <- theta - (mu TDRIVE / EVERY) m / |m|, i.e. a displacement of
@@ -17,7 +19,8 @@ mu = 0.1 within 30 steps; kept for the record). CHECK (per refresh, optional): F
 first-order prediction F_gamma - t |grad F_gamma| cos(m, grad F_gamma); logged as 'fgamma_check'. gamma = GAMMA_REL x the top Ritz value of K on the probe batch.
 Logged per refresh ('fgamma'): F_gamma = |E_gamma|^2 / N, the slow share |E_gamma|^2 / |r|^2, the top, the leverage of e = E_gamma / |E_gamma|,
 the norms of the error and lift parts and their cosine, cos(grad F_gamma, previous grad F_gamma) (the consistency across probe batches
-that the EMA relies on), cos(m, g_c), seconds. Per LOG steps ('fgamma_mix'): |g_c|, |m|, cos(g_c, m).
+that the EMA relies on), cos(m, g_c), seconds. Per LOG steps ('fgamma_mix'): the step lengths. Every SCORE_EVERY steps ('fgamma_score'): F_gamma, the slow share, the loss and the
+leverage of e on a FIXED probe set of SCORE_NB pairs drawn once (the yardstick that does not rotate with the refresh batches).
 No optimizer state is read or changed; the module keeps one parameter vector (m)."""
 import math, time
 import numpy as np, torch
@@ -26,11 +29,12 @@ from torch.nn.attention import sdpa_kernel, SDPBackend
 
 
 class FGammaDrive:
-    def __init__(self, net, emit, draw, every=50, mu=1.0, beta=0.9, gamma_rel=1e-3, nb=16, ms=32, cs=8, csm=4, start=0, log=50, mode='step', check=0, tchk=0.02, filt=0, tdrive=0.02):
+    def __init__(self, net, emit, draw, every=50, mu=1.0, beta=0.9, gamma_rel=1e-3, nb=16, ms=32, cs=8, csm=4, start=0, log=50, mode='step', check=0, tchk=0.02, filt=0, tdrive=0.02, part='full', score_every=0, score_nb=64):
         self.net, self.emit, self.draw = net, emit, draw
         self.every, self.mu, self.beta, self.gamma_rel, self.nb, self.ms, self.cs, self.csm, self.start, self.logk = every, mu, beta, gamma_rel, nb, ms, cs, csm, start, log
         self.P = list(net.parameters()); self.names = [n for n, _ in net.named_parameters()]; self.n = sum(p.numel() for p in self.P)
-        self.mode, self.check, self.tchk, self.filt, self.tdrive = mode, check, tchk, filt, tdrive
+        self.mode, self.check, self.tchk, self.filt, self.tdrive, self.part = mode, check, tchk, filt, tdrive, part
+        self.score_every, self.score_nb, self.score_set = score_every, score_nb, None
         self.m = None; self.gF_prev = None; self.t = 0; self.nref = 0; self.w_before = None
 
     def flat(self, xs): return torch.cat([x.reshape(-1).float() for x in xs])
@@ -90,7 +94,7 @@ class FGammaDrive:
             JTEg = self._JT(X, Eg); JTa = self._JT(X, a)
             err = (2 / N) * gam * JTa
             lift = -(2 / N) ** 2 * (self._Mv(X, a, JTEg) + self._Mv(X, Eg, JTa))
-            gF = err + lift; filt_rec = {}
+            gF = (err + lift) if self.part == 'full' else (lift if self.part == 'lift' else err); filt_rec = {}   # PART: which part of grad F_gamma drives
             if self.filt:                                           # FILTER: remove the fast part (modes above gamma) of the drive's output change,
                 u = self._Jv(X, gF); thu, fKu = self._lanczos(X, u, N)   # least norm: gF <- gF - (2/N) J^T K^+ P_{>gamma} J gF (Ritz filter from u)
                 corr = (2 / N) * self._JT(X, fKu(np.where(thu > gam, 1.0 / np.maximum(thu, 1e-30), 0.0)))
@@ -117,7 +121,21 @@ class FGammaDrive:
         for p in self.P: k = p.numel(); p.copy_(w[i:i + k].view_as(p).to(p.dtype)); i += k
 
     @torch.no_grad()
+    def score(self, step):                                          # F_gamma, slow share and leverage on a FIXED probe set (drawn once, kept on the CPU)
+        keep = (torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32)
+        torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False
+        try:
+            t0 = time.time()
+            if self.score_set is None: X, Y = self.draw(self.score_nb); self.score_set = (X.cpu().clone(), Y.cpu().clone())
+            X, Y = self.score_set; X = X.to(self.P[0].device); Y = Y.to(self.P[0].device)
+            r = self._fwd(X) - Y.flatten(); N = r.numel(); th, fK = self._lanczos(X, r, N); top = float(th.max()); gam = self.gamma_rel * top
+            Eg = fK(gam / (th + gam)); nEg = float(Eg.norm()); JTEg = self._JT(X, Eg)
+            self.emit('fgamma_score', dict(F_gamma=nEg ** 2 / N, slow_share=nEg ** 2 / float(r @ r), loss_probe=float(r @ r) / N, top=top, ell2=(2 / N) * float(JTEg @ JTEg) / max(nEg ** 2, 1e-30), secs=time.time() - t0), step)
+        finally: torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32 = keep
+
+    @torch.no_grad()
     def before(self, step):                                         # p.grad holds the clipped loss gradient; called just before opt.step()
+        if self.score_every and (step - self.start) % self.score_every == 0: self.score(step)
         if step < self.start: return
         if (step - self.start) % self.every == 0: self.refresh(step)
         if self.mode == 'step': self.w_before = self.flat([p.detach() for p in self.P]); return
