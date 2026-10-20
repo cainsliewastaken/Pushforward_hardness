@@ -1698,3 +1698,5 @@ On a batch with residual E (N outputs), kernel K = (2/N) J J^T and the Krylov-sl
                          second-order Taylor radius t_2 (the order-2 stage criterion of Cor. 34: the quadratic model accurate to 10 %);
    along-residual gain   a and transverse fraction tau of the stage increment on e, as in section 22, with Q e = (2/N) f''[d, M_e d].
 Theorem 52 / Prop. 53 (section 23) are the statements that a lift along e is harmless; Theorem 51 (section 22) gives the gain e^-A.
+   fast residual energy  (1 - held share) ||E||^2, the energy of the residual outside its Krylov-slow part; measured to predict the
+                         rollout error of the emulator (ROLLOUT_QUALITY.md 4: R^2 0.90 for log h10 against 0.72 for the loss itself).
