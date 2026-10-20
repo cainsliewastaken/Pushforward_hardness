@@ -134,3 +134,27 @@ instruction to develop the theory first.
 | the cooldown returns displacement with curvature above its rate; the lift part must be filtered to the flat subspace, (5)-(6) | the second-order term, measured in LIFT_STEP 12, derived here |
 | the surviving lift is the Jacobian's change along output-invisible moves; whether it exists is r(theta) of (7) | derived; r not measured |
 | sections 8 and 12 steered along Q in an output-visible direction, which (5) says is returned | consistent with the record |
+
+## 8. What the late stage leaves open: the stage order (2026-10-20, after the user's objection to "SOAP is at the Taylor radius")
+
+The record's late-stage statements are about FIRST-ORDER steps under the FIRST-ORDER stage model: SOAP's bulk step has stage error
+0.02-0.05 at tolerance 0.1 and a doubled first-order step breaks it (LIFT_STEP 9); no step direction lifts the held direction beyond
+what fitting leaves (LIFT_STEP 8, 11, 12); removing the bounce is worth ~1 % (ROLLOUT_QUALITY 8). None of this bounds a step chosen on a
+higher-order stage model. The chain's own statements go the other way: Theorem 16's radius is the length at which the linear term
+alone is accurate, Cor. 34 is the order-2 criterion, and Theorems 26-28 say the chain converges for any stage length inside the
+analyticity radius if the orders are kept (infinite for GELU and softmax; finite, set by the normalisation's variance, for a layer
+norm). The one measurement: along the lift direction t_2 / t_1 = 2.1-2.6 (LIFT_STEP 8); along the fit direction, unmeasured.
+
+Late in training the residual sits on slow modes, where the error removed per stage is proportional to the displacement, so the
+late stage's throughput scales with the admissible displacement per stage, i.e. with the stage order kept. The method this motivates,
+untried: a SECOND-ORDER FITTER, the step d chosen so that f + J d + (1/2) f''[d, d] matches the target on the batch (in place of
+f + J d), solved by a few inner iterations on the slow Krylov subspace of the batch, at the cost of one forward-over-forward
+product per step beyond the gradient; the guard then measures the second-order stage error rho_2 (as lift_probe's scan does) and
+the step runs to t_2 instead of t_1. If the 2.1-2.6 carries over to the fit direction it halves the late stage's step count for the
+same held rough error. The chain's Euler-versus-direct distinction (THEORY 11) is separate: on the slow modes the two coincide to
+first order, and the gain here is from the nonlinearity of f in theta, not from the integrator.
+
+The claim to retire: "nothing else in the late stage is available to a step rule". What is established is narrower: among
+first-order steps on this network late in training, SOAP is within ~1 % of the per-stage optimum and no first-order direction
+choice helps; the stage order, the cooldown's gain A (section 6 of COOLDOWN_SERIES) and the gauge (RKHS_MULTILAYER 5) are the three
+late-stage levers the theory names, all untested.
