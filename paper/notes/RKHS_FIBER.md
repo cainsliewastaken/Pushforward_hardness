@@ -369,3 +369,25 @@ above the control's by up to 2 % per nudge IF the lift of the output-visible par
 control's by the unrepaired part. (d) the 0.005 arm: a quarter of (c). Falsification: the design has content only if some arm ends with
 BOTH lower F_gamma and higher e_S leverage than the control beyond cycle-to-cycle scatter; a lower F_gamma with equal leverage is the
 error part doing what the fit does, and the F_gamma-drive line closes.
+
+### 10.5 The drive under the exact kernel step, no SOAP (designed 2026-10-20; `lift_compound3.py`; not run)
+
+The user's rule for theory tests (no SOAP as the fitter) applies; the harness runs of 10.4 are superseded. Cycles from SOAP 24k, seed 4:
+five exact kernel steps (10-iteration CG Gauss-Newton on fresh 32-pair batches, stage-error guard), then in the drive arms a refresh of
+grad F_gamma on a fresh 64-pair probe batch into the EMA m (beta 0.7), the directional check at 0.02, and one nudge theta <- theta - T m / |m|.
+Scoring on one fixed 64-pair set (the same in every arm) after the fit steps and after the nudge: F_gamma, the slow share, the loss, the
+leverage of the fixed direction e_S, <e_S, r>; the losses on I (16) and H (128). Arms: control (fit only); the unmodified drive at T = 0.005
+and 0.02; the drive with its fast output change subtracted (d' = d - (2/N) J^T K^+ P_{>gamma} J d) at T = 0.02. 20 cycles; 86 s per cycle for
+the heaviest arm on an empty A100 (one full-size cycle run as the timing check).
+What the timing cycle measured (one cycle, the subtracted drive): the five fit steps take the fixed set's F_gamma x0.977 and its loss x0.84,
+and raise the leverage of e_S x1.45 (the fit's own consistent displacement, as in 10.1); the nudge of 0.02 takes F_gamma x0.991 and the loss
+x0.989; the check on the probe batch gave -2.6 % (predicted -3.0 %) with the probe loss -3.2 %.
+Predictions for 20 cycles, written before the run. (a) If the nudges' effect on F_gamma accumulates, the subtracted-drive arm ends with
+F_gamma on the fixed set at 0.991^20 ~ 0.83 of the control's; if the fit steps return it as they returned the moves of 10.1, the ratio is
+0.95-1.0. The test distinguishes the two at a ratio of 0.9. (b) The unmodified drive at 0.02: the check will show the probe loss rising
+(+20 % at 0.02 in the 16-pair smoke; the amount at 64 pairs is part of the measurement); by 10.1 the fit steps return its fast part, and
+the question the user asked, whether a small nudge with exact fitting in between accumulates lift that the subtraction would have
+removed, is answered by this arm against the subtracted one: the same ratio at the end, or a different one. At 0.005 the expectation is
+one quarter of the 0.02 effect. (c) The leverage of e_S rises in every arm from the fit's own displacement (x1.45 per cycle initially);
+the drive arms' excess over the control is the lift the drive adds and keeps.
+Cost: 4 arms x ~30 min: ~2 h sequential on a login GPU, or one GPU node (4 GPUs, one arm each) for ~40 min.
