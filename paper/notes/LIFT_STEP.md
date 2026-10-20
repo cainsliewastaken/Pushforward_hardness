@@ -317,3 +317,61 @@ the ABSOLUTE rate gamma = 0.2 (about 1e-3 of the 24k top; absolute so that "held
   is cheap to test: a gradient-descent cooldown from a checkpoint against sum_i tau_i ||r||^2 exp(-2 theta_i sum_t lr_t) from one Lanczos.
 - The lift rate along the gradient falls 2-4x over the stable phase and the rate along the top eigenvector 10-15x; with no net lift,
   neither sets a schedule. The schedule question is the first-order one above.
+
+## 12. Does the lift compound? The fit returns it (2026-10-20; `lift_compound.py`; `$SCRATCH/kx_tests/lift_compound_soap24000_s4_{lift,ctrl}.json`, logs in `$SCRATCH/kx_tests/lift/compound_*`)
+
+Section 8 tested one lift step against a x4 threshold meant for one step, and section 11 found that the gradient's own per-step lift
+(x1.3) sums to nothing over 18,000 SOAP steps because alternating steps cancel (Theorem 12: the net lift on e is M_e times the net
+displacement). Whether a lift direction held consistently across stages compounds (x1.2 per stage, uncancelled, would be x6 after ten)
+had not been tested. This run tests it, with no SOAP and no Euler overshoot anywhere.
+
+Setting: SOAP 24k seed 4 (the larger single-step lift of section 8, t_2 = 0.022). The held direction e = the Krylov-slow part of the
+32-pair probe batch's residual at gamma = 1e-3 x top (Lanczos 48), FIXED at the start, so that the leverage tracked is the length of the
+gradient of the one scalar phi = <e, f(theta)>. 30 cycles of: one lift step t w, with w the extreme eigenvector of P M_e P (P projecting
+out the 238 stored top modes, refreshed by Rayleigh-Ritz every 10 cycles; Lanczos 20 at cycle 0, then 8 warm-started power iterations),
+projected against the gradient, t = 0.02 halved while the second-order stage error exceeds 0.1, and the SIGN CHOSEN TO CONTINUE THE
+DISPLACEMENT of J^T e (sign <M_e w, J^T e>; the smoke showed the loss-preferred sign flips after the first lift and undoes it); then
+5 fit steps, each the exact kernel step of the stage on a fresh batch of 32 pairs (Gauss-Newton, G d = -g by 10 conjugate-gradient
+iterations), halved while its stage error exceeds 0.1. The control: the same 150 fit steps on the same batches without the lift steps.
+Per cycle: the leverage of e before / after the lift (and the stage identity's prediction) and after the fit, <e, r>, the loss on the
+probe batch, 32 independent and 128 held-out pairs, cos(w, w_0), the top of G and the slow share every 5 cycles. 30 s per cycle, 13 GB,
+fp32 exact products on an empty A100 (login20); 923 s lift arm, 668 s control. A first version with a plain gradient step on the
+deflated bulk diverged in the smoke (whatever the stored basis leaks of the top gets a step ~100x too large) and was replaced by the
+exact kernel step before any full run.
+
+| cycle | lift step on e's leverage (realized; predicted) | lift arm after the fit, x start | control after the fit, x start | lift / control | <e, r> lift / control (start 70.9) | held-out loss lift / control (start 2.97e-3) | cos(w, w_0) | cos(M_e w, J^T e) |
+|---|---|---|---|---|---|---|---|---|
+| 0 | x1.43 (x1.52) | x1.30 | x1.29 | 1.00 | 68.7 / 68.6 | 2.48 / 2.47e-3 | 1.00 | +0.02 |
+| 4 | x1.42 (x1.56) | x1.41 | x1.38 | 1.02 | 66.6 / 66.4 | 2.40 / 2.39e-3 | 0.99 | +0.16 |
+| 9 | x1.45 (x1.64) | x1.44 | x1.32 | 1.09 | 65.4 / 65.3 | 2.33 / 2.32e-3 | 0.99 | +0.29 |
+| 14 | x1.42 (x1.63) | x1.56 | x1.40 | 1.11 | 64.8 / 64.6 | 2.31 / 2.29e-3 | 0.98 | +0.34 |
+| 19 | x1.50 (x1.73) | x1.64 | x1.43 | 1.14 | 64.2 / 64.1 | 2.31 / 2.29e-3 | 0.98 | +0.35 |
+| 24 | x1.36 (x1.54) | x1.79 | x1.53 | 1.17 | 63.8 / 63.7 | 2.28 / 2.27e-3 | 0.98 | +0.32 |
+| 29 | x1.22 (x1.27) | x1.61 | x1.39 | 1.15 | 63.5 / 63.3 | 2.26 / 2.25e-3 | 0.98 | +0.39 |
+
+- **Each lift step works and the fit returns it.** Every one of the 30 lift steps raised e's leverage by x1.2-1.5 (the stage identity's
+  prediction within 7-15 %, the gap growing with the accumulated displacement), the direction persisted (cos(w, w_0) >= 0.97 over the run,
+  so the third derivative does not rotate it away), and the sign continued the displacement every cycle (cos(M_e w, J^T e) rose from
+  +0.02 to +0.39). The five exact fit steps that follow take back nearly all of it: the net gain of the lift arm over the control is
+  1.00 -> 1.09 (cycle 9) -> 1.14 (cycle 19) -> 1.15 (cycle 29), saturating from cycle ~13 at x1.15 after thirty lifts whose own product
+  is ~x10^4. Nothing compounds.
+- **The mechanism is the loss.** The lift direction is loss-neutral at first order and costs loss at second order (the probe batch loss
+  rises 6-8 % per lift step; the loss-preferred sign is the reverse of the lift's from cycle 1 on). The exact fit step minimises the
+  stage's quadratic model, whose minimum in the lifted direction is back where the step started, so it reverses the displacement, and
+  with it the lift (Theorem 12 once more: net lift = M_e x net displacement). What survives a fitter is the part of the displacement
+  the loss does not oppose, and a direction with w^T G w ~ 1 (section 8) is not flat. The x1.15 that survives is that part.
+- **The exact fit lifts e once, by the bounce's half-amplitude, and then not at all.** The control's leverage jumps x1.29 in the FIRST
+  five exact steps and is flat afterwards (x1.29 -> x1.39 over the next 145 steps, within the cycle-to-cycle scatter of +-0.07), while
+  its held-out loss falls 2.97e-3 -> 2.25e-3 and the probe batch's slow share rises 0.77 -> 0.93 (the fit drains the fast part). The
+  first exact step from a SOAP state takes the half-bounce displacement that SOAP's alternation never nets, which is section 11's
+  per-step x1.3 realised once and kept; after that, fitting at a frozen kernel moves the slow direction's gradient no further. The
+  held error along e fell 10 % in 150 exact steps in both arms (70.9 -> 63.5 / 63.3), at the rate its leverage allows, and the lift arm's
+  15 % extra leverage bought no extra drain within the run.
+- **Cost.** The lift arm's held-out loss is 0.5-1 % above the control's at every cycle (the unreturned part of the lift's loss cost).
+
+Consequence. The lift step is tested in all three forms now: the single step (section 8, x1.2-1.4), the gradient's own lift along SOAP's
+run (section 11, x1.3 per step cancelling to nothing), and a consistent direction with the Euler overshoot removed from everything
+(this section, x1.15 net after thirty steps, saturated). A displacement the loss opposes is returned by any fitter that reaches the
+stage minimum, and a displacement the loss does not oppose has no lift on e that is larger than the gradient's. The lift of the held
+direction is not a choice available to the step; it is set by the net displacement that fitting leaves behind, which is the
+network's. The line is closed on its own terms.
