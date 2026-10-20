@@ -5,12 +5,12 @@ validation MSE, seed 1 / seed 2, unless stated.
 
 ## 1. Decisions (user)
 
-- **2026-10-19: no Kalman variant is viable as a method; no further runs.** User's reading of the SOAP control at basis 0.99
-  (section 4): the Kalman gains (per-tensor and per-mode v4 + transport) win while the lr is high, where the per-mode adaptation
-  copes better with the basis instability and the edge of stability, but not through the decay: SOAP closes the gap as the lr falls
-  (v4 + transport against SOAP -31 % at the decay start, -11 % at the end of the 15k run; per-tensor -5.4 %, losing seed 5), and
-  with a tuned schedule would likely match or beat them. The late-stage (decay) behaviour is the unsolved part. Not tested: a longer
-  decay or a longer run (judged unnecessary).
+- **2026-10-19: the current Kalman variants are not ahead of SOAP once the decay is included; the decay is the open problem.**
+  User's reading of the SOAP control at basis 0.99 (section 4): the per-mode adaptation works at high lr (it copes better with the
+  basis instability and the edge of stability), but the methods cannot yet deal with a decay: SOAP closes the gap as the lr falls
+  (v4 + transport against SOAP -31 % at the decay start, -11 % at the end of the 15k run; per-tensor -5.4 %, losing seed 5) and with
+  a tuned schedule would likely match or beat them. No further confirmation runs of this pattern (a longer decay or run is judged
+  unnecessary). The line is not closed: what is needed is a version that keeps the high-lr advantage through the decay.
 
 - **The method under test is SOAP with only its first moment replaced by the adaptive Kalman momentum** ("we are testing the kalman
   gain, everything else needs to be the same", 2026-10-17, Swin chat). Code: `optimizer/swin_kalman.py --opt soap --soap_kal adapt`
