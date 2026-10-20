@@ -73,7 +73,23 @@ Both win on every seed at every evaluation; the lead is largest early (0.76 and 
 
 Version 4 + transport keeps its lead through the decay on all seeds; the factored version mostly does not (one seed +0.6 %). For
 reference (other runs, standard basis 0.95, different commit and data order, so not like for like): per-tensor Kalman 0.00183,
-SOAP b1 0.98 0.00189. SOAP with basis 0.99 has not been run: the comparison with SOAP is open until it is.
+SOAP b1 0.98 0.00189.
+
+**SOAP control at basis 0.99 (2026-10-19, `$SCRATCH/soap99_15`, job 60019892, commit f6c290d):** tuned SOAP (lr 4.24e-3, b1 0.98),
+`--soap_shampoo_beta 0.99`, otherwise the settings above; plus SOAP at lr 2.1e-3 on seed 3 as an lr check.
+
+| Arm | s3 | s4 | s5 | Mean | vs SOAP per seed |
+|---|---|---|---|---|---|
+| SOAP, lr 4.24e-3 | 0.00187 | 0.00191 | 0.00186 | 0.00188 | - |
+| SOAP, lr 2.1e-3 | 0.00184 | - | - | - | 0.984 (inside noise) |
+| Per-tensor Kalman | 0.00170 | 0.00171 | 0.00192 | 0.00178 | 0.910 / 0.895 / 1.033 (mean -5.4 %) |
+| Version 4 + transport | 0.00165 | 0.00166 | 0.00173 | 0.00168 | 0.883 / 0.868 / 0.932 (mean -10.6 %) |
+
+- v4 + transport beats SOAP on every seed; per-tensor Kalman loses on seed 5.
+- The lead shrinks through the decay: v4 + transport against SOAP is -31 % at step 12,000 (decay start), -20 % at 14,000, -11 % at
+  15,000; the lower-lr SOAP's 11 % mid-run lead over tuned SOAP shrinks to 1.6 % at the end. Whether a longer run closes the gap is
+  not shown.
+- Cost per step (same day, different nodes): SOAP 0.148 s, v4 + transport 0.160 s (x1.08); equal-wall-clock run not done.
 
 **Noise floor.** Two per-tensor controls that differ only in floating-point path (plain vs split backward) end 2.9 % apart at 6k on
 the same seed. Single-seed differences below ~3 % at 6k are noise.
