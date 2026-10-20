@@ -1,0 +1,178 @@
+# The lift step: growing the kernel along the held rough error on purpose (proposal, 2026-10-19; nothing run)
+
+Status: a design derived from the chain, with a one-checkpoint measurement built to decide it (`optimizer/lift_probe.py`; smoke
+passed on the login GPU at 4 pairs in 7 s, every consistency check at 1.0000; its numbers are not results). Nothing has been trained. Written after reading the whole optimizer record (PER_MODE_OPTIMIZER_FINDINGS.md, STABLE_PER_MODE_OPTIMIZER.md 9-19,
+KALMAN_PLAN.md, OPTIMIZER_THEORY.md, LIFT_GRADIENT.md, LOOKAHEAD_THEORY.md, COLLECTIVE_RULE.md, THEORY.md 8-24) and the raw
+frontier-probe output (`$SCRATCH/frontier/fp_s{3,4}.json`, whose R3 part was never written into a note). Terms as in THEORY.md;
+the new names are defined in THEORY.md section 25. Numbers are the Swin on 2D turbulence at the SOAP 24k checkpoints unless stated.
+
+## 1. What the record says, read as one statement
+
+Every optimizer tried so far is a first-order step: a function of the current Jacobian applied to the current residual (SOAP's
+step in its basis, the exact top, the polynomial in G or in S, the EKF, Muon, the Kalman momentum). The chain says what such a
+step can and cannot do, and the record confirms it point by point:
+
+1. **Most of the error is where no first-order step reaches.** 57-70 % of the residual's energy lies below 1e-5 x the top
+   eigenvalue of the kernel, for P = I, diag(G)^-1/2 and diag(G)^-1 alike (13.1). Any preconditioner P gives the kernel
+   K_P = J P J^T, whose range is J's range (THEORY Thm 17(i)); so this part is reachable only by a change of J, i.e. the lift.
+   This is the held rough error of the paper in its Krylov form (THEORY 20(viii)): the slow part E_gamma = gamma (K + gamma)^-1 E
+   of the current error under the current kernel.
+2. **The first-order machinery is close to its ceiling.** The exact top plus a polynomial in S removes the reachable part in
+   ~50 steps and then stalls (10.8, 17.18, 17.20: 1.87e-3 whether damped on 32 pairs or undamped on 256 pairs). SOAP with the top
+   taken exactly gains ~1 % per step (17.23). The per-mode line stopped there (decision 2026-10-19).
+3. **What SOAP's cooldown harvests, the stable methods never produce.** SOAP at constant lr sits at 0.91 of its momentum edge
+   (KALMAN_PLAN 4b) and reaches 2.79e-3; its 8,000-step cooldown reaches 1.39e-3 (10.8). The polynomial step reaches 2.2e-3 fast and
+   stays there, with the top eigenvalue flat at 194-199 for the whole run: no sharpening, no lift (10.8). In the chain's terms the
+   stage increment is Cross + Q with Q = dPsi dPsi^T / n second order in the step (THEORY 8): SOAP's large, oscillating steps at the
+   edge produce a large Q every step and lift the kernel along whatever the residual drives; its cooldown then fits what was
+   lifted. The stable per-mode steps are efficient at first order and produce almost no Q. Section 11's "laziness" risk is the
+   measured outcome.
+4. **The lift of gradient descent is mostly wasted.** On the n = 200 testbed the measured stage increments act on the residual
+   5x transversally for every 1x along it, and a quarter of the stages lower the kernel on the residual; a lift of the measured
+   strength made purely along the residual would beat the lazy error 3-10x more than the network does (THEORY 23.3). Theorem 52
+   proves that a lift along the current residual never slows it, to all orders, and Prop. 53 extends this to u = M e with M PSD
+   commuting with K, which is exactly the Krylov-slow part E_gamma (M = gamma (K + gamma)^-1).
+5. **The second-order regime is real exactly where the held error sits.** The frontier probe's R3 (fp_s3/s4.json; 46 directions
+   on 32 pairs, exact nested products) measured s = ||J u||, kappa_u = ||f''[u, u]|| and the radii of the linear and quadratic
+   models along Ritz vectors of G from theta 194 down to 5e-5 and along random directions:
+   - kappa_u ~ lambda^0.57-0.60, so kappa_u / s ~ lambda^0.07-0.10: the second derivative along a mode keeps pace with its
+     leverage all the way down (REPORT 57's s^0.14-0.19 at width 160, now on the Swin);
+   - for every resolved mode (theta >= 0.15) the quadratic model's radius is 1.0-3.1x the linear one, and the completion
+     distance |e| / s is 1e-4 .. 6e-3: these modes are fit to within the batch noise and the second order buys nothing there;
+   - **at the rough end (theta 5e-5) the quadratic radius is 14-18x the linear one, the completion distance is 1.43-1.47 (6.4 and
+     4.9 linear-radius steps, 0.35 of one quadratic-radius step), and at the quadratic radius the second-order output change
+     is 2.7-3.7x the first-order one**; the self-lift of that direction's eigenvalue at the quadratic radius is (1 + 3.7)^2 ~ 20x.
+   So the linear model under-uses the rough end by ~4x in output change per step and ignores a 20x eigenvalue growth, which is
+   16.1's "the linear radius brings spectral bias back" with its remedy attached: the second-order model does not.
+
+The missed piece is therefore not a better basis for J. It is that the step should contain a part whose purpose is to change J
+along the held rough error, chosen from the second derivative of the network, with the chain's stage identity as its objective.
+
+## 2. The objects (THEORY.md section 25)
+
+On a batch with residual E (N outputs), kernel K = (2/N) J J^T, G = (2/N) J^T J, and the Krylov-slow part E_gamma at rate gamma:
+- the **held direction** e = E_gamma / ||E_gamma||, with leverage ell(e)^2 = e^T K e = (2/N) ||J^T e||^2 (small by construction);
+- the **residual Hessian** M_e = grad_theta^2 <e, f(theta)> (P x P, symmetric, indefinite; the second derivative of the network
+  contracted with the held direction). M_e d is one reverse-over-reverse product; this is the "collective lift matrix" of
+  COLLECTIVE_RULE.md 1 and LIFT_GRADIENT.md 1, never measured on the Swin;
+- the **stage identity along e** for a step d (THEORY 8, exact to second order in d):
+      ell(e)^2  ->  (2/N) || J^T e + M_e d ||^2  =  ell^2 + (4/N) <J^T e, M_e d> + (2/N) ||M_e d||^2   (Cross + Q);
+  for a held direction Cross ~ 0 and the lift is Q_e(d) = (2/N) ||M_e d||^2, second order and sign-independent;
+- the **lift direction** w = the unit top singular vector of M_e (its eigenvector of largest |eigenvalue|, m_1): the direction
+  along which one unit of path lifts e most. Lemma 1 of LOOKAHEAD_THEORY.md states the bound and names this direction; nothing
+  in the record uses it as a step;
+- the **lift efficiency** of a direction u: ||M_e w||^2 / ||M_e u_hat||^2. For u = the gradient this is how much a targeted lift
+  step beats the incidental lift of a gradient step of equal length;
+- the **along-residual gain** a and **transverse fraction** tau of THEORY 22 for the stage increment Q_e: a = (2/N) ||M_e d||^2
+  on the held direction, and the increment's action on e is Q e = (2/N) f''[d, M_e d] (one nested forward-over-forward product),
+  tau = ||Q e - a e|| / a. Theorem 51's exact identity makes e^-A, A = int a, the gain over the lazy error; Thm 52 / Prop. 53 say
+  the lift is harmless when tau is small;
+- the **second-order Taylor radius** t_2 along w: the length at which the quadratic model f + t J w + 1/2 t^2 f''[w, w] departs
+  from f(theta + t w) by 10 % (the order-2 stage criterion of THEORY Cor. 34), against the linear radius t_1 (16.1's rho);
+- the **lift quartic**: with J d = t J w and f''[d, d] = t^2 f''[w, w], the model loss along w is
+      L(t) = (1/N) [ ||E||^2 + 2 t <E, J w> + t^2 (||J w||^2 + <E, f''[w, w]>) + t^3 <J w, f''[w, w]> + (t^4 / 4) ||f''[w, w]||^2 ]
+  (STABLE 16.2), four scalars from two products; its sign and first minimiser choose the sign and the length of the lift.
+
+## 3. The method: lift-and-fit
+
+One stage = one lift step + the fitting steps of any first-order optimizer (SOAP as it is; the exact top + polynomial; the EKF).
+
+1. **Target.** Every R steps, on a probe batch: the slow part E_gamma of the residual (Lanczos from E in output space, the
+   Krylov functional at gamma; ~MS products; the machinery of sigma_r.py), hence e.
+2. **Direction.** Lanczos on M_e in parameter space (ML products of one reverse-over-reverse each) for its extreme eigenpairs of
+   both signs; w = the largest |m|, projected against the gradient direction (free). The projection is not optional: the smoke of
+   the probe showed that a gradient component of cos 0.1 in w lets the lift quartic stop at a tiny first-order optimum
+   (t* ~ 0.4 t_2) and the step then measures a fit, not a lift. The stored top modes of G are projected out of M_e before the
+   Lanczos (DEFL=1 in the probe): the smoke's undeflated direction had w^T G w ~ 10 (top 194), i.e. a large first-order output
+   response that costs t^2 ||J w||^2 / N without reducing the residual; the lift is wanted where the kernel is weak. The exact
+   formulation is the generalised problem M_e^2 d = sigma (G + tau I) d (largest lift per unit first-order output change), of which
+   the deflation is the cheap first version.
+3. **Length and sign.** Two nested products give the lift quartic; t = the quartic's first minimiser, capped at the
+   second-order radius t_2 (a scan of forwards, or the third-order term from one more product). If the quartic has no descending
+   branch within t_2 the step is still taken at the length that keeps the model loss increase below a fraction of the first-order
+   fit's expected decrease (the lift is paid for by the fit that follows; Prop. 4 of LOOKAHEAD_THEORY: lift-then-reduce wins when
+   L Lambda_rem > ell_0, i.e. little leverage now and path left, which is the held error late in training).
+4. **Fit.** The ordinary steps. After the lift the held direction has leverage ell' ~ t m_1 sqrt(2/N) along the parameter
+   direction p = M_e w / ||M_e w||; a GN step along p (a one-dimensional ridge, one product) removes its reachable part at once,
+   and SOAP's basis picks it up as the gradient along p appears. The joint quartic over span{w, p, -g} (13.4's expanded-model
+   solve, with directions outside J's range this time) is the refinement.
+5. **Guards.** The top eigenvalue of G by a warm power iteration before and after each lift (the fit's edge, KALMAN_PLAN 4b); the
+   transverse fraction tau of each lift (reject if > 1); the realized lift of e on an independent probe set (transfer).
+
+Cost per lift: MS + ML + ~6 products, each 1-3 passes on the probe batch; at R = 25-100 that is 0.5-3 passes per training step on
+top of the fitter, comparable with a Kalman or polynomial step and far below the per-mode line's hundreds of products per step.
+Memory: w, p and the Lanczos workspace (a few parameter vectors); nothing of size n x k. It scales as SOAP does, and it can run
+as a late-stage addition to any optimizer, which is the user's fallback framing.
+
+## 4. Why this is not what was tried
+
+- **The lookahead gradient (LIFT_GRADIENT.md) is the Cross term, not Q.** S_v = 2 M_v J^T v is the gradient of the leverage of a
+  direction that already has leverage; added to the step it ascended the loss at first order (cos(g, S) = +0.1 to +0.3) and lost
+  at every kappa in a width-128 MLP where nothing learned on rough in 800 steps. The lift step acts where J^T e ~ 0, so S_e ~ 0
+  and the first-order cost is zero by construction; its cost is second order and chosen by the quartic.
+- **The concave-mode criterion (LOOKAHEAD Thm 7; "no concave modes", REPORT 61 item 14) is about the diagonal of M_E in a
+  Kronecker basis of in-range modes.** The lift needs the row norm ||M_e d||, not the diagonal: a direction with d^T M_e d = 0
+  can have ||M_e d|| = |m_1| ||d|| (two eigenvectors of opposite sign). "No concave modes" says nothing about the lift.
+- **13.4's expanded-model solve searched span{D, -g, H g, previous step}, all in J's range, with steps inside the linear
+  radius**, and found f'' did no work there. The lift directions are outside the range and the steps go to the second-order radius.
+- **Section 16 proposed lift directions with <r, f''[d, d]> < 0 and was deferred behind the frontier design**, which was then
+  stopped. The present proposal differs in the objective (the along-residual gain of the stage increment, Thm 51, rather than
+  second-order descent), the direction (the top singular vector of M_e rather than negative curvature of H_r), and the guards.
+- **The literature's closest relative is the tensor method for nonlinear least squares** (Schnabel and Frank 1984; Bouaricha
+  1997): a Gauss-Newton model augmented by a low-rank second-order term and minimised as a quartic. Those build the term from
+  secant information along past steps and aim at faster local convergence. Here the second-order term is chosen by the roughness
+  functional (the slow part of the error under the current kernel) and aimed at kernel growth, with the chain's accounting
+  (Thm 51's gain, Thm 52's safety, Cor. 38's side effect on the top) as its justification. Sharpness-aware methods go the other
+  way (they flatten). The edge-of-stability literature treats sharpening as a by-product; here it is the step.
+
+## 5. What decides it, from one checkpoint (`optimizer/lift_probe.py`; built, smoke only)
+
+Stored SOAP 24k checkpoints, seeds 3 and 4, exact products, fp32; probe batch B (NB pairs), independent batch B' (NI pairs),
+held-out loss on NH pairs. Readouts, in the order they can kill the idea:
+
+| # | Readout | Decides | Threshold stated before the run |
+|---|---|---|---|
+| 1 | lift efficiency ||M_e w||^2 / ||M_e g_hat||^2 (and against a random direction and the top eigenvector of G), with w^T G w against the top of G | whether a targeted lift beats the gradient's incidental lift, at a small first-order output response | >= 10, else the gradient already lifts as well as anything and the idea dies; w^T G w well below the stored top's theta ~ 1 |
+| 2 | leverage of e before / after a lift step at t = min(t*, t_2), on B and on the independent B' (its own slow part) | the lift exists and transfers | ell'^2 / ell^2 >= 4 on B', within 2x of B's |
+| 3 | transverse fraction tau of the lift, against tau of a step along the gradient | the lift is at least as much along the residual as GD's own increments (5x transverse at n = 200, THEORY 23.3) | tau(lift) <= tau(gradient step); an absolute tau <= 1 is not expected of any step |
+| 4 | top eigenvalue of G before / after the lift (power iteration) | the fit's stability | change < 5 % per lift |
+| 5 | second-order radius t_2 against the linear radius t_1 along w, and the quartic's first minimiser | the lift can be long enough to matter | t_2 / t_1 >= 3 (the R3 value at the rough end is 14-18) |
+| 6 | share of the residual's energy below 1e-3 and 1e-5 x the top on B, before / after the lift | the held part moves up the spectrum | reported; a fall of a few points is the expected size |
+| 7 | held-out loss: lift then a GN step along p, against a GN step along p without the lift and against a line search along -g | the fit can harvest what was lifted | reported, not a kill criterion at one step |
+
+Cost: about 32 + 32 + 32 output-space products, 30 residual-Hessian products, ~6 nested products, 2 x 15 power steps and ~30
+forwards on B and on the held-out set: a few minutes of one A100 per seed. Login GPU use of that size needs a yes.
+
+If 1-5 pass, the training test is the controlled one: SOAP with its own 1,000-step cooldown from SOAP 24k, with and without a lift
+step every R steps (R = 25 and 100), seeds 3 and 4, everything else identical (the 17.23 protocol); criterion > 3 % lower final
+validation on both seeds; diagnostics: the top eigenvalue, the held share of the held-out residual's energy along the run, and
+the oscillation probe. One node, 4 arms, ~30 min.
+
+## 6. Two cheaper cousins (lower confidence; stated for completeness)
+
+- **Drive steering.** The kernel at T is the squared accumulated feature change along the drive history (THEORY Thm 12-13), and
+  each stage's lift is targeted at the Gram-smoothed integrated residual of that stage's batch (Thm 11). Choosing the batch
+  composition by each sample's energy on the slow part of the residual steers which directions the incidental lift of an
+  ordinary optimizer goes to, at no product cost (E_gamma per sample from the probe set every R steps; selection within the
+  harness's 16-chunk buffer). OPEN_PROBLEMS.md C ("data ordering") names the identity; nothing has used it as a step. It does not
+  make the lift along the residual (tau stays whatever gradient steps give), so it is a smaller effect than the lift step.
+- **Longer steps along the unresolved rough lumps.** R3 says the completion distance of the theta ~ 5e-5 Ritz direction is inside
+  its quadratic radius and far outside its linear one; a quadratic-model line search along the gradient-started Krylov lumps of
+  the rough end would clear their first-order part in one step. But those lumps are set by the start vector, not the data (13.3),
+  so this is a batch-fitting risk; it folds into the lift step's quartic over span{w, p, -g} rather than standing alone.
+
+## 7. What this does not claim, and what the smoke already warns of
+
+No training has been run; every number above is either from the record or from the frontier probe's R3 output. The probe's smoke
+(seed 3, 4 pairs, 6 Lanczos steps on K and on M_e, `$SCRATCH/kx_tests/lift_probe_soap24000_s3_smoke.json`) is a code check, not a
+measurement, but its pattern is the one to watch for in the full run: the undeflated lift direction had lift efficiency 17 against
+the gradient with w^T G w ~ 10 (a large first-order output response), and after projecting out the 237 stored top modes the
+efficiency fell to ~1 with w^T G w ~ 1, the lift step at its second-order radius raised the batch loss 5 % and the held-out loss
+7 %, and a GN step along p did not recover it. If the full run (32 pairs, 30 Lanczos steps, converged extreme pair) reproduces
+that, then outside the resolvable top the network's second derivative lifts the held direction no better along its own best
+direction than along the gradient, and the proposal fails at readout 1 as stated. The consistency checks passed at 1.0000, the
+stage identity's prediction of the lifted leverage matched to 4 % (undeflated) and 4 % (deflated), and the slow part at 6 Lanczos
+steps was not slow (leverage 0.22 at gamma x top = 0.2): the full run needs MS >= 48 so that e is held. The size of
+m_1 against G's spectrum at the rough end is the one quantity the whole proposal rests on and it has not been measured (16.5
+item 2). If the residual Hessian of the held direction is as small along its own top direction as it is along the gradient
+(readout 1 near 1), the kernel can only be grown incidentally and the proposal reduces to drive steering.

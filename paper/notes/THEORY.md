@@ -1682,3 +1682,19 @@ numerics/eos runs. Caveat on the hypothesis: the period-2 form d_k = delta_k + (
 edge; the amplitude |d| grows while eta lambda_1 > 2 and shrinks after, so "small change of d over a period" holds near
 the turning points and the O(|d|^4) and drift terms carry the rest; the statement is exact as an inequality for any
 two steps once d is defined as half the difference of the two steps.
+
+## 25. Names for the lift step (added 2026-10-19; definitions only, no claims; see paper/notes/LIFT_STEP.md)
+
+On a batch with residual E (N outputs), kernel K = (2/N) J J^T and the Krylov-slow part E_gamma = gamma (K + gamma)^-1 E
+(the roughness function of Part I at rate gamma, section 20(viii)):
+   held direction        e = E_gamma / ||E_gamma||, leverage ell(e)^2 = e^T K e = (2/N) ||J^T e||^2;
+   residual Hessian      M_e = grad_theta^2 <e, f(theta)>  (P x P, symmetric, indefinite); M_e d is one reverse-over-reverse product;
+                         the stage identity along e for a step d reads ell^2 -> (2/N) ||J^T e + M_e d||^2 + O(d^3) = ell^2 + Cross + Q,
+                         Cross = (4/N) <J^T e, M_e d>, Q_e(d) = (2/N) ||M_e d||^2 (section 8 restricted to e; LOOKAHEAD_THEORY Lemma 6);
+   lift direction        w = unit eigenvector of M_e of largest |eigenvalue| m_1 (the direction of maximal lift per unit path,
+                         LOOKAHEAD_THEORY Lemma 1);
+   lift efficiency       of a direction u: ||M_e w||^2 / ||M_e u_hat||^2;
+   lift step             d = t w, t chosen by the lift quartic L(t) = (1/N) ||E + t J w + (t^2/2) f''[w, w]||^2 and capped by the
+                         second-order Taylor radius t_2 (the order-2 stage criterion of Cor. 34: the quadratic model accurate to 10 %);
+   along-residual gain   a and transverse fraction tau of the stage increment on e, as in section 22, with Q e = (2/N) f''[d, M_e d].
+Theorem 52 / Prop. 53 (section 23) are the statements that a lift along e is harmless; Theorem 51 (section 22) gives the gain e^-A.
