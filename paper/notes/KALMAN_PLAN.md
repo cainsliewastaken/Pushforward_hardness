@@ -166,6 +166,31 @@ clipping not included. Raw: `$SCRATCH/kx_tests/edge_scan/*.json`.
   above (cap only the tensors the top loads on), and that version was not tested. The run shows only that a single global cap is
   harmful, by 14-16 % against a seed spread of ~5 %.
 
+## 4c. Does the existing momentum point down the river? (measured 2026-10-19, `optimizer/river_check.py`)
+
+The question behind a proposed step along the river with no new optimizer state: does the stored first moment already point along the
+long-window displacement? Saved constant-lr states (`$SCRATCH/swin_long24`, steps 6k/12k/18k/24k, seeds 3-5). D_t is the 6,000-step
+displacement with weight decay's shrink removed. u_t is the momentum's descent direction. a(x) is the stiffness of direction x under
+the optimizer's own step: the Rayleigh quotient of lr P^1/2 G P^1/2, G on 128 pairs. Raw: `$SCRATCH/kx_tests/river/`.
+
+| | SOAP (lr 4.24e-3) | Per-tensor Kalman (lr 2.1e-3) |
+|---|---|---|
+| cos(D_t, D_t+6k), Euclidean / whitened | 0.44-0.56 / 0.71-0.81 | 0.33-0.42 / 0.54-0.66 |
+| cos(u_t, D_t), Euclidean (null ~5e-4) | 0.040-0.059 | 0.029-0.057 |
+| a_top | 155-196 | 414-586 |
+| a(u) | 20-35 | 7-17 |
+| a(D) | 0.08-0.29 | 0.09-0.29 |
+| a(random direction) | 0.04-0.05 | 0.06-0.08 |
+
+- **A river exists at the 6k scale.** Successive 6k displacements point the same way: whitened cosine 0.54-0.81, against a null of
+  ~5e-4.
+- **The existing momentum does not carry it.** Its cosine with D is 0.03-0.06. The momentum is dominated by stiff directions: a(u) is
+  7-35, which is 100x a(D). So the zero-memory step along the river is ruled out.
+- **The river direction is flat:** a(D) is 0.1-0.3, three orders of magnitude below a_top. Most directions are flat
+  (a(random) ~ 0.05), so this alone does not show that a large step along D would help. The slope of the loss along D was not measured.
+- Not shown: whether a feasible online window (much shorter than 6k steps) recovers D. Any such estimate needs a long-window state
+  (+mn memory). Not pursued without a measured payoff (user, 2026-10-19: no extra state unless certain).
+
 ## 5. Open work for the method (WSD from now on)
 
 1. Equal-wall-clock comparison: SOAP with WSD for 17.2k steps against SOAP + Kalman at 15k (proposed in the Swin chat).
