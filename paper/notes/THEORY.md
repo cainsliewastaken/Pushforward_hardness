@@ -1749,3 +1749,19 @@ Theorem 52 / Prop. 53 (section 23) are the statements that a lift along e is har
                          large for a held direction unless the cosine is small (RKHS_MULTILAYER 4, corrected);
    layer leverage profile   ell^2_l(e) = (2/N) ||d phi / d theta_l||^2; the gauge (W_l -> c W_l, W_{l+1} -> W_{l+1} / c) changes ell^2(e) by
                          (c^2 - 1) ell^2_{l+1}(e) + (1/c^2 - 1) ell^2_l(e): norm change of H_theta without new functions (RKHS_MULTILAYER 5).
+
+## 28. Names for depth-recursive roughness and the fibre move (added 2026-10-20; definitions only; paper/notes/RKHS_FIBER.md)
+
+   output fibre          f^{-1}(f(theta)) on the data (or on a batch), tangent space ker J: outputs, E and L fixed, the kernel free; on it
+                         the cooldown's linearised flow map has generator M_E / n alone (RKHS_FIBER 1);
+   backpropagated pattern   d_i^{(l)}(e) = B_l(x_i)^T e_i, the held direction carried to layer l's preactivation; the per-tensor blocks of
+                         J^T e are sum_i d_i a_i^T (RKHS_FIBER 2);
+   representation Jacobian   J^a_i = d a_{l-1}(x_i) / d theta_{<l}, the Jacobian of the sub-network below layer l;
+   layer-pair block of M_e   M_e[W_l, theta_{<l}] delta = sum_i d_i^{(l)} (J^a_i delta)^T + (slope term), Theorem 11's structure for an arbitrary
+                         displacement (RKHS_FIBER (1));
+   lift capacity         kappa_l(e) = lambda_max( J^{aT} (D^{(l)} (x) I) J^a ), D^{(l)} the Gram of the backpropagated pattern: the leverage of
+                         the pattern in the representation RKHS below l; the lift of e through layer l in a stage of length t is at most
+                         (t^2 / n) kappa_l(e) (RKHS_FIBER (2)-(3));
+   deeply / shallowly held   a direction whose pattern is held at every depth / reached by some layer's sub-network (RKHS_FIBER 3);
+   fibre move            v = (delta_{<l}, -J_{>=l}^+ J_{<l} delta_{<l}): a new representation function at layer l-1 with the layers above re-fitted so
+                         that the function on the batch is unchanged; a pure lift, kept by the cooldown iff <E, f''[v, v]> <= 0 (RKHS_FIBER 4).
