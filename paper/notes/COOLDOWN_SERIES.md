@@ -1,134 +1,157 @@
-# The cooldown to all orders: the held rough error as the leading term of a convergent series (2026-10-20)
+# The cooldown as a sub-chain: the held rough error to all orders, in the chain's terms (2026-10-20, rewritten the same day)
 
-Status: theory only; nothing run. Replaces the "first order" statements of LIFT_OBJECTIVE 2 and 5 and RKHS_MULTILAYER 7 by the full
-series. Conventions as in LIFT_OBJECTIVE: L = (1/N) ||E||^2, K = (2/N) J J^T, G = (2/N) J^T J, M_u = grad^2 <u, f>, phi = <e, f>.
-Every series below is infinite; where it is truncated elsewhere in the notes the truncation is named here as such. D^m f denotes the
-m-th derivative of f in theta, a symmetric m-linear map; D^m f [Delta^k, .] is its contraction with k copies of Delta.
+Status: theory only; nothing run. This replaces the first version of this note, which introduced its own symbols (U, V, the
+costate); every object below is one the chain already has (THEORY 8, 10, 14, 16, 20, 22, 23), with its theorem number. The
+normalisation is THEORY's: L = (1/2n) ||E||^2, Psi = J, K = Psi Psi^T / n, theta' = -grad L = -(1/n) Psi^T E, E' = -K E (the probes'
+(2/N) convention differs by a constant and nothing below depends on it). Stages t_s with increments dPsi_s = Psi(t_s) - Psi(t_{s-1}).
 
-## 1. The cooldown is an exact chain
+## 1. The cooldown is the chain on [T, T + tau]
 
-A cooldown is gradient flow on L from the state theta_T reached by the main phase (a decaying learning rate integrates to a flow time
-tau; the Euler form adds the bounce and nothing else to what follows). Along it
+The main phase ends at theta_T. A cooldown is gradient flow on L from there for a flow time tau (the Euler form adds the bounce,
+THEORY 11, and nothing else to what follows). Theorem 19 applies to it verbatim with T as the origin:
 
-    d theta / dt = -(2/N) J^T E,        d E / dt = J d theta / dt = -K(theta(t)) E .                                                 (1)
+    E(T + tau) = Texp( - int_T^{T+tau} K(s) ds ) E(T) ,          ||E(T + tau)|| <= ||E(T)||                                     (1)
 
-The second equation is exact: the residual is propagated by the kernel along the path, and the kernel along the path is what the
-chain expands. Write U(t, s) for the propagator, d U(t, s) / dt = -K(t) U(t, s), U(s, s) = I, so E(tau) = U(tau, 0) E_0. Since K(t)
-is positive semidefinite at every t, ||U(t, s)|| <= 1: the cooldown never increases the residual's norm, whatever the kernel does.
+(the contraction because K(s) >= 0 at every s). The cooldown is a chain with stages inside [T, T + tau], and the stage identity
+(THEORY 8) holds at each: K(t_s) - K(t_{s-1}) = Cross_s + Q_s. Nothing about the main phase enters except through theta_T.
 
-## 2. The series about the frozen kernel
+## 2. The Dyson series in the cooldown's stage increments (THEORY 16, restarted at T)
 
-Let K_0 = K(theta_T) and Delta K(t) = K(theta(t)) - K_0, the kernel increment along the cooldown. Then (Dyson's expansion of U)
+Write K_T = K(theta_T) and, for u in [T, T + tau], Delta(u) = sum_{s : t_s <= u} (Cross_s + Q_s), the accumulated stage increments of
+the cooldown (= K(u) - K_T in the limit of short stages). Section 16's expansion, with K_0 replaced by K_T and E_0 by E(T):
 
-    E(tau) = sum_{n >= 0} (-1)^n  integral_{tau > s_1 > ... > s_n > 0}  e^{-(tau - s_1) K_0} Delta K(s_1) e^{-(s_1 - s_2) K_0} ... Delta K(s_n) e^{-s_n K_0} E_0  ds_1 ... ds_n .   (2)
+    E(T + tau) = sum_{m >= 0} (-1)^m  int_{T+tau > u_1 > ... > u_m > T}  e^{-K_T (T + tau - u_1)} Delta(u_1) e^{-K_T (u_1 - u_2)} ... Delta(u_m) e^{-K_T (u_m - T)} E(T) .   (2)
 
-The n = 0 term is e^{-tau K_0} E_0: the roughness function of the residual at the end of the main phase, the held rough error at rate
-1/tau. The n-th term carries n kernel increments, each acting on the residual as drained by the frozen kernel up to that time and
-propagated by the frozen kernel afterwards. Because every e^{-s K_0} is a contraction,
+THEOREM 35(a) gives the convergence: ||term_m|| <= (int_T^{T+tau} ||Delta||)^m / m!  ||E(T)||, absolutely convergent for any bounded
+increments, so (2) IS the cooldown's error, an entire function of its stage increments. Its m = 0 term is the lazy solution from T,
 
-    || n-th term ||  <=  ( tau sup_t ||Delta K(t)|| )^n / n!  ||E_0|| ,                                                                (3)
+    E_lazy^{(T)}(tau) = e^{-K_T tau} E(T) ,                                                                                            (3)
 
-so (2) converges absolutely for every tau, and the error of keeping the terms up to n is at most sum_{k > n} (tau ||Delta K||_inf)^k / k!
-times ||E_0||. The held rough error is not an approximation to the cooldown's error; it is the leading term of a series whose terms
-are bounded by (3), and the whole series is what the main phase sets through theta_T.
+which is the held rough error at rate gamma ~ 1/tau in the sense of THEORY 20(viii): e^{-lambda tau} is the hard-threshold form of
+the Krylov weight gamma / (lambda + gamma), and the transported cutoff of Theorem 48 is its moving-frame version. So the held rough
+error at the end of the main phase is the m = 0 term of the cooldown's Dyson series, and the error of taking it for the whole is
+bounded by Theorem 35(a): at most (e^{D} - 1) ||E(T)|| with D = int_T^{T+tau} ||Delta||, the integrated size of the cooldown's own
+stage increments. Where LIFT_STEP 11-12 found the held leverage flat along fitting, they found D small on the held part; the
+LIFT_STEP 12 lift arm is the case D is not small, and its m = 1 term is the un-lift.
 
-## 3. The kernel increment to all orders in the displacement
+THEOREM 35(b) applies too: every term of (2) lies in the span generated by the lazy flow of E(T) and the cooldown's stage targets,
+so the cooldown's final error contains nothing that neither K_T nor the cooldown's own drives have produced.
 
-Along the cooldown theta(t) = theta_T + Delta(t). The Jacobian at a displaced state is its Taylor series,
+## 3. The stage increments to all orders in the displacement (THEORY 8 and Theorem 16 continued)
 
-    J(theta_T + Delta) = sum_{m >= 0} (1/m!) D^{m+1} f (theta_T) [Delta^m, .] ,                                                        (4)
+Theorem 16 writes dPsi_s = alpha_s Psi_dot(t_{s-1}) + R_s with ||R_s|| <= (alpha_s^2 / 2) sup ||Psi_ddot||, and the Taylor radius is the
+stage length within which the first term suffices. The full series behind it: with Delta theta_s = theta(t_s) - theta(t_{s-1}) the
+stage displacement and Psi^{(m)} = D^{m+1} f the (m+1)-th derivative of the map in theta,
 
-convergent for ||Delta|| below the radius of analyticity of f at theta_T (infinite for entire activations such as GELU and softmax;
-the distance to the next kink for a piecewise-linear one; set by the normalisation's variance for a layer norm). Hence
+    dPsi_s = sum_{m >= 1} (1/m!) Psi^{(m)}(t_{s-1}) [ Delta theta_s^m , . ] ,                                                               (4)
 
-    Delta K  =  (2/N) sum_{(m, m') != (0, 0)}  (1/(m! m'!))  D^{m+1} f [Delta^m, .]  ( D^{m'+1} f [Delta^{m'}, .] )^T .                      (5)
+convergent for ||Delta theta_s|| inside the analyticity radius of f at theta(t_{s-1}) (Prop. 27's radius at that expansion point; infinite
+for entire activations, the distance to the next kink for piecewise-linear ones, set by the normalisation's variance for a layer
+norm). Inserting (4) into the stage identity:
 
-The stage identity K(t + alpha) - K(t) = Cross + Q (THEORY 8) is (5) sorted by whether a factor is the unchanged Jacobian: Cross is the
-sum of the terms with min(m, m') = 0 (the existing features paired with the new ones, to every order in the displacement), Q is the sum
-with m, m' >= 1 (the new features paired with themselves, to every order). The lowest Cross term, (2/N) (J (M Delta)^T + (M Delta) J^T)
-with M Delta the first-order feature change, is what LIFT_OBJECTIVE 3 and RKHS_MULTILAYER 3 wrote as "Cross"; the lowest Q term,
-(2/N) (M Delta)(M Delta)^T, is what they wrote as "Q". The rest of (5) is the same two objects at higher order, and nothing else.
+    Cross_s = (1/n) sum_{m >= 1} (1/m!) [ Psi(t_{s-1}) (Psi^{(m)}[Delta theta_s^m])^T + Psi^{(m)}[Delta theta_s^m] Psi(t_{s-1})^T ] ,
+    Q_s     = (1/n) sum_{m, m' >= 1} (1/(m! m'!)) Psi^{(m)}[Delta theta_s^m] (Psi^{(m')}[Delta theta_s^{m'}])^T   >= 0 .                   (5)
 
-## 4. The leverage of a direction to all orders
+The m = 1 terms are the "Cross" and "Q" of LIFT_OBJECTIVE 3 and RKHS_MULTILAYER 3 (with Psi^{(1)}[Delta theta, .] the first-order feature
+change, whose contraction with an output direction e is M_e Delta theta). (5) says there is nothing else: the whole increment is the
+Jacobian's Taylor series paired with itself, sorted by whether one factor is the unchanged Psi. The chain's two names are complete
+to every order, and Q_s >= 0 at every order, as in section 8.
 
-For a unit output direction e, J^T e = grad phi and
+## 4. The leverage of a direction is Theorem 12
 
-    grad phi (theta_T + Delta) = sum_{m >= 0} (1/m!) D^{m+1} phi (theta_T) [Delta^m] ,       ell^2(theta_T + Delta) = (2/N) || grad phi (theta_T + Delta) ||^2 .   (6)
+For a unit output direction e, Theorem 12 restricted to the cooldown's stages gives, exactly,
 
-This is the exact statement that the lift is a state function (LIFT_OBJECTIVE 3): ell^2 is a function of the endpoint, expanded here
-in the displacement from theta_T. The m = 1 term is M_e Delta; "M_e constant" in the earlier notes meant keeping m <= 1 in (6).
+    e^T K(T + tau) e = (1/n) || Psi_T^T e + D_e ||^2 ,     D_e = sum_{s in cooldown} dPsi_s^T e ,                                           (6)
 
-## 5. An inserted displacement through the cooldown: the variational series
+and the proof (telescoping) is the statement that the lift is a state function: D_e = (Psi(T + tau) - Psi_T)^T e depends on the
+endpoint only, whatever the stages in between did. With (4), D_e = sum_s sum_m (1/m!) (Psi^{(m)}[Delta theta_s^m])^T e, and the
+LIFT_STEP 12 finding (thirty lifts of x1.2-1.5 leaving x1.15) is Theorem 12 with the stage changes of the lift steps cancelled by
+those of the fit steps in the sum. "M_e constant" in the earlier notes meant keeping m = 1 and summing the displacements.
 
-Let the main phase end at theta_T + delta instead of theta_T. Write Delta^0(t) for the cooldown from theta_T and Delta(t; delta) for the
-cooldown from theta_T + delta; their difference D(t) = Delta - Delta^0 obeys, by Taylor's expansion of grad L about the unperturbed path,
+## 5. An inserted displacement is a perturbation of the chain (THEORY 14)
 
-    d D / dt  =  - sum_{q >= 1} (1/q!) D^{q+1} L (theta(t)) [D^q] ,     D(0) = delta ,                                                      (7)
+Let the main phase end at theta_T + delta instead of theta_T. The two cooldowns are two chains from neighbouring states, and their
+difference is the finite-time sensitivity of Proposition 29: the linearised flow map of gradient flow, whose generator is the
+Hessian of the loss along the unperturbed chain,
 
-whose solution is a series in delta, D = sum_{q >= 1} D_q[delta^q], with
+    grad^2 L = Psi^T Psi / n + (1/n) sum_k E_k grad^2 f_k = G + M_E / n ,                                                                    (7)
 
-    D_1(t) = V(t, 0) delta ,     d V(t, s) / dt = - grad^2 L (theta(t)) V(t, s) ,     V(s, s) = I ,                                            (8)
-    D_2(t) = - integral_0^t V(t, s) (1/2) D^3 L (theta(s)) [D_1(s), D_1(s)] ds ,   and so on through the variational hierarchy.
+the kernel in parameter space plus the residual Hessian of the residual (THEORY 25). To all orders the difference of the two
+chains is the variational series of the flow in delta: the linear term is delta transported by the time-ordered exponential of
+-grad^2 L along the unperturbed cooldown, the quadratic term is driven by D^3 L on the linear term, and so on. Proposition 29
+already states what the linear term does: it contracts along the positive-curvature directions and has expansion factors
+exp( int -lambda_min(grad^2 L) ) along transiently negative-curvature ones. In the cooldown, G contracts every direction in its
+range at the rate of its eigenvalue (this is "the fit returns what the loss opposes", LIFT_OBJECTIVE 5, and e^{-lambda tau} is its
+frozen form), while M_E is indefinite and its negative directions are where the cooldown moves away from the unperturbed chain
+on its own. Section 14's perturbation test is the record of exactly this: a perturbation along the top feature was contracted
+16x while the top mode was fit and then regrew through the lift; one along a tail feature was amplified 21x. The lift step of
+LIFT_STEP 12 was a perturbation with a top-like Rayleigh quotient in G (w^T G w ~ 1), and it was contracted as section 14 says a
+top-feature perturbation is.
 
-The exact Hessian of the loss is
+The lift an inserted displacement still carries at the end of the cooldown is (6) with D_e evaluated on the perturbed chain,
+i.e. the difference of two Theorem 12 sums; its linear term in delta is (2/n) < Psi(T+tau)^T e , M_e(T+tau) [linearised flow map] delta >,
+every factor at the end of the unperturbed cooldown. The survival condition "lambda_delta < gamma" of LIFT_OBJECTIVE 5 is this
+with the flow map frozen to e^{-tau G} and the end-state factors taken at theta_T.
 
-    grad^2 L  =  G + (2/N) M_E ,     M_E = grad^2 <E, f> = sum_k E_k grad^2 f_k ,                                                        (9)
+## 6. The cooldown's error as a function of theta_T: Theorem 51's gain is the lift objective
 
-the Gauss-Newton term plus the residual Hessian of the residual itself. V is the time-ordered exponential of minus this along the
-unperturbed cooldown. G contracts every direction in its range at the rate of its eigenvalue: that is "the cooldown returns what the
-loss opposes" (LIFT_OBJECTIVE 5), and e^{-lambda t} is its frozen, first-order form. M_E is indefinite: along its negative directions
-the cooldown moves AWAY from the unperturbed path, so an inserted displacement there is amplified, not returned. The survival condition
-to all orders is therefore: a displacement survives the cooldown as the slowly-contracted or expanded part of V(tau, 0) delta, plus the
-higher D_q, and "flat" means flat for the propagator of the full Hessian along the cooldown, not for G at theta_T.
+The main phase's objective is the cooldown's error as a function of where the main phase stops,
 
-The lift the displacement carries at the end of the cooldown is (6) evaluated at Delta^0(tau) + D(tau; delta), a double series in the
-unperturbed displacement and in delta. Its first-order term in delta is (4/N) < grad phi (theta(tau)), M_e (theta(tau)) V(tau, 0) delta >,
-every factor evaluated at the END of the unperturbed cooldown. The first-order survival statement of LIFT_OBJECTIVE 5 is this with V
-replaced by e^{-tau G} and the end-state factors by their values at theta_T.
+    F(theta_T) = (1/2n) || E(T + tau; theta_T) ||^2 ,                                                                                  (8)
 
-## 6. The gradient of the cooldown's error to all orders: the costate
+with E(T + tau) given by (1) along the cooldown that starts at theta_T. Theorem 51 is the exact form in which the lift enters it. Along
+the cooldown split the action of the accumulated increment on the current residual, Delta(u) E(u) = a(u) E(u) + w(u) with
+a = <E, Delta E> / ||E||^2 and <w, E> = 0, and A(tau) = int_T^{T+tau} a. Then, exactly,
 
-The objective of the main phase is the cooldown's error as a function of its starting state,
+    E(T + tau) = e^{-A(tau)} [ E_lazy^{(T)}(tau)  -  int_T^{T+tau} e^{-K_T (T + tau - u)} e^{A(u)} w(u) du ] ,                                  (9)
 
-    F(theta_T) = (1/N) || U(tau, 0) E(theta_T) ||^2 ,                                                                                    (10)
+so when the cooldown's lift acts along the residual (w = 0, Theorem 51(a); Theorem 52 for the all-orders version with stagewise
+lifts along the residual; Proposition 53 for a lift along a direction whose overlap with the residual keeps its sign)
 
-with U built from the kernel along the cooldown that starts at theta_T. Its variation under theta_T -> theta_T + d theta is exact at first
-variation by Duhamel's formula for the propagator of a linear equation with a varying generator:
+    F(theta_T) = e^{-2 A(tau)} (1/2n) || e^{-K_T tau} E(T) ||^2 ,          log F = log (held rough error at theta_T) - 2 A(tau) .           (10)
 
-    d E(tau) = U(tau, 0) J d theta  -  integral_0^tau U(tau, s)  dK(s)  U(s, 0) E_0  ds ,                                                   (11)
+(10) is the all-orders statement of what LIFT_OBJECTIVE 3 called the error part and the lift part. The error part is the held
+rough error at theta_T, the m = 0 term of (2). The lift part is the along-residual gain of the cooldown, A(tau): the Rayleigh
+quotient of the cooldown's accumulated stage increments on its current residual, integrated over the cooldown. Its gradient in
+theta_T,
 
-where dK(s) is the variation of the kernel at time s, which is the first-order term of (5) at the state theta(s) applied to the
-transported displacement V(s, 0) d theta. With the COSTATE lambda(s) = U(tau, s)^T E(tau), which solves d lambda / ds = K(s) lambda backward
-from lambda(tau) = E(tau), and with the identity <u, dK v> = (2/N) [ (J^T v)^T M_u + (J^T u)^T M_v ] d Delta of LIFT_OBJECTIVE 3,
+    grad log F = grad log || e^{-K_T tau} E(T) ||^2  -  2 grad A(tau) ,                                                               (11)
 
-    grad F  =  (2/N) J^T lambda(0)   -   (2/N)^2  integral_0^tau  V(s, 0)^T [ M_{lambda(s)} J^T E(s)  +  M_{E(s)} J^T lambda(s) ]  ds .          (12)
+has as its lift part the sensitivity of the integrated gain to the starting state: how a displacement of theta_T changes the
+cooldown's stage increments on the residual the cooldown still has. In the frozen, first-order evaluation (Delta(u) replaced by
+its first variation at theta_T, E(u) by the lazy residual) this is the m = 1 pairing of Theorem 35(c),
+-int < E_lazy(2 tau - u), dDelta(u) E_lazy(u) > du, whose sign Theorem 36 ties to (S) positivity of the increment on the residual and
+(P) persistence of the residual's direction; and with the resolvent in place of the exponential it is equation (2) of
+LIFT_OBJECTIVE, the lift part M_a J^T E_gamma + M_{E_gamma} J^T a being the first variation of a(u) through the stage identity's Cross
+term (THEORY 25: Cross on e for a step d is (2/n) <Psi^T e, M_e d>). The transverse integral in (9) is what LIFT_OBJECTIVE and
+RKHS_MULTILAYER did not have; Theorem 51(b)-(d) bound it by the transverse fraction tau(u), and section 22's measurement says its
+smallness along a run is a cancellation, not a damping.
 
-The first term is the ERROR PART to all orders: the residual at the end of the cooldown, transported back through the whole cooldown and
-pulled back by the Jacobian. The second is the LIFT PART to all orders: at every time s of the cooldown, the sensitivity of the kernel
-to the displacement, tested against the costate and the residual at that time, transported back to theta_T by the adjoint of the
-flow's linearisation. LIFT_OBJECTIVE (2) is (12) with U and V frozen (lambda(s) = e^{-(tau - s) K_0} E(tau), E(s) = e^{-s K_0} E_0,
-V = I) and with the filter e^{-lambda tau} replaced by the resolvent gamma / (lambda + gamma); the resolvent is the exponential averaged
-over cooldown lengths, and the two differ only in the shape of the filter. (12) is the Pontryagin gradient of the cooldown viewed as
-a control problem in its initial state; the lift part is the integrated costate-weighted kernel sensitivity.
+## 7. Dictionary (the first version of this note -> the chain)
 
-## 7. What the series says that the truncation did not
+| first version | the chain |
+|---|---|
+| propagator U(t, s), contraction | Texp of Theorem 19 on the cooldown; ||E|| nonincreasing because K >= 0 |
+| Dyson series about K_0, bound (tau ||Delta K||)^n / n! | section 16 restarted at T; Theorem 35(a) with D = int ||Delta|| over the cooldown |
+| the held rough error as the n = 0 term | the lazy solution from T, e^{-K_T tau} E(T); THEORY 20(viii) (hard-threshold Krylov functional), Theorem 48 (transported cutoff) |
+| kernel increment series (5), Cross = min(m, m') = 0, Q = m, m' >= 1 | the stage identity (THEORY 8) with dPsi_s from Theorem 16's expansion carried to all orders, (4)-(5) |
+| leverage series (6), "lift is a state function" | Theorem 12 restricted to e, D_e the total feature change along e, telescoping |
+| variational series, survival propagator V, G + (2/N) M_E | Proposition 29's linearised flow map with generator grad^2 L = G + M_E / n; section 14's perturbation test |
+| costate lambda(s), gradient (12) | Theorem 51's gain A(tau), (10)-(11); at first order the pairing of Theorem 35(c) and the (S), (P) of Theorem 36 |
+| "the fit returns what the loss opposes" | the contraction of the linearised flow map along the range of G (Prop. 29); measured in section 14 (top-feature perturbation contracted 16x while fit) |
+| "lift that survives = output-invisible" | the part of delta the linearised flow map does not contract: the null directions of G and the non-positive directions of M_E / n |
 
-- **The held rough error is the leading term, with a bound, not an assumption.** By (3) the cooldown's error is within
-  (e^{tau ||Delta K||_inf} - 1) ||E_0|| of the frozen prediction, and tau ||Delta K|| is a measurable number along any cooldown. Where the
-  record found the frozen form accurate (LIFT_STEP 11, 12 control) it found tau ||Delta K|| small on the held part; where it found it
-  wrong (LIFT_STEP 12 lift arm) the first Dyson term was the un-lift.
-- **Cross and Q are all there is, to every order.** (5) contains no other object: the whole kernel increment is the Jacobian's Taylor
-  series paired with itself. The chain's two names are complete.
-- **What the cooldown returns is set by the full Hessian, which is indefinite.** (8)-(9): G returns, M_E can amplify. A displacement
-  along a negative-curvature direction of the residual Hessian of the residual is a displacement the cooldown continues on its own.
-  That is where the cooldown's own feature learning lives, and it is the one place a main-phase displacement is not merely kept but
-  grown. LIFT_OBJECTIVE 5-6 read "flat" as "small for G"; the all-orders reading is "slowly contracted by V", which includes the
-  negative directions of M_E.
-- **The objective's gradient is a costate integral, and the lift part is a transported Cross term.** (12): the lift enters the gradient
-  through the first-order kernel sensitivity at every time of the cooldown, weighted by how much of the residual is still there (E(s))
-  and how much of it will still be there at the end (lambda(s)). A lift that acts only after the residual it would help has drained,
-  or on a residual that drains anyway, is weighted to nothing. This is the all-orders form of "lift only the held part".
-- **Where the truncations sit.** LIFT_OBJECTIVE 2: n = 0 of (2). LIFT_OBJECTIVE 3 and RKHS_MULTILAYER 3-4: m <= 1 of (4) and (6),
-  the lowest term of each of Cross and Q in (5). LIFT_OBJECTIVE 5: q = 1 of (7) with V frozen to e^{-tau G}. LIFT_OBJECTIVE (2): (12) with
-  U, V frozen and the resolvent filter. None of these is needed for the statements of this note; they are what a measurement
-  evaluates first.
+## 8. What the chain's form says
+
+- The main phase's objective is the held rough error at theta_T times e^{-2A}, A the cooldown's along-residual gain (10), with the
+  transverse integral of (9) as the named remainder. Nothing is truncated: (2) converges (Theorem 35(a)), (5) is the complete
+  increment, (6) is exact, (9) is exact.
+- The lift part of the objective's gradient is the sensitivity of the cooldown's gain A to the starting state. It weights a kernel
+  change at time u by the residual present then and by how much of it survives to T + tau (Theorem 35(c)'s pairing at first order);
+  a lift that arrives after its residual has drained is weighted to nothing.
+- What an inserted displacement keeps through the cooldown is set by Proposition 29's linearised flow map, which contracts along
+  G and may expand along the negative directions of the residual Hessian of the residual; the chain's own record of this is
+  section 14's perturbation test. The LIFT_STEP 12 return is that contraction, measured on a top-like direction.
+- Sections 22-23 are the conditions under which the lift part helps to all orders: a lift along the residual (Theorem 52) or along a
+  direction whose overlap with the residual keeps its sign (Proposition 53); the counterexample of section 22 (a lift at 45 degrees
+  that rotates the slow eigenvector onto the residual) is the all-orders reason a lift step can be worse than none.

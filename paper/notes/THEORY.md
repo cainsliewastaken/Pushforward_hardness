@@ -1718,16 +1718,19 @@ Theorem 52 / Prop. 53 (section 23) are the statements that a lift along e is har
    flat subspace, output-invisible move   the eigenspace of G below gamma; a displacement v there has (2/N) ||J v||^2 < gamma;
    surviving lift share   r(theta) = ||P_{lambda < gamma} M_e J^T e|| / ||M_e J^T e||, the share of the held direction's leverage ascent in
                          the flat subspace (LIFT_OBJECTIVE (7); not measured);
-   cooldown propagator   U(t, s), dU/dt = -K(t) U, the exact propagation of the residual by the kernel along the cooldown; a contraction
-                         (COOLDOWN_SERIES 1);
-   kernel increment series   Delta K = (2/N) sum_{(m,m') != (0,0)} D^{m+1} f [Delta^m, .] (D^{m'+1} f [Delta^{m'}, .])^T / (m! m'!): Cross is the
-                         part with min(m, m') = 0, Q the part with m, m' >= 1, to every order (COOLDOWN_SERIES 3);
-   Dyson series of the cooldown   E(tau) = sum_n (-1)^n (iterated integrals of e^{-s K_0} and Delta K) E_0, absolutely convergent with the
-                         n-th term bounded by (tau ||Delta K||_inf)^n / n!; the held rough error is its n = 0 term (COOLDOWN_SERIES 2);
-   survival propagator   V(t, s), dV/dt = -grad^2 L V, grad^2 L = G + (2/N) M_E: the linearised cooldown; G contracts, M_E is indefinite
-                         (COOLDOWN_SERIES 5);
-   costate               lambda(s) = U(tau, s)^T E(tau); grad F = (2/N) J^T lambda(0) - (2/N)^2 integral V^T [M_lambda J^T E + M_E J^T lambda] ds, the
-                         error part and the lift part of the cooldown's error to all orders (COOLDOWN_SERIES 6).
+   the cooldown as a sub-chain   the chain on [T, T + tau] from theta_T: Theorem 19's Texp, section 16's Dyson series restarted at T
+                         with Theorem 35(a)'s bound (int ||Delta|| over the cooldown)^m / m!; the held rough error at theta_T is its
+                         lazy (m = 0) term e^{-K_T tau} E(T) (THEORY 20(viii), Theorem 48) (COOLDOWN_SERIES 1-2);
+   stage increments to all orders   dPsi_s = sum_{m >= 1} Psi^{(m)}[Delta theta_s^m, .] / m! (Theorem 16's expansion continued), so
+                         Cross_s and Q_s are the stage identity with this series, Q_s >= 0 at every order (COOLDOWN_SERIES 3);
+   lift as a state function   Theorem 12 restricted to e: e^T K e at the end = (1/n) ||Psi_T^T e + D_e||^2 with D_e the total feature
+                         change along e, a telescoping sum (COOLDOWN_SERIES 4; LIFT_STEP 12 measures it);
+   inserted displacement   a perturbation of the chain, Proposition 29's linearised flow map with generator grad^2 L = G + M_E / n:
+                         contracted along G, expanded along the negative directions of M_E / n (section 14's perturbation test is
+                         the record; LIFT_STEP 12's return is the contraction on a top-like direction) (COOLDOWN_SERIES 5);
+   the lift objective    Theorem 51's gain: F(theta_T) = e^{-2A(tau)} x (held rough error at theta_T) when the cooldown's lift acts along
+                         the residual (Theorem 52, Prop. 53), with the transverse integral of Theorem 51 as the remainder; the lift part
+                         of grad log F is -2 grad A(tau), at first order the pairing of Theorem 35(c) (COOLDOWN_SERIES 6).
 
 ## 27. Names for the RKHS reading of a multi-layer network (added 2026-10-20; definitions only; paper/notes/RKHS_MULTILAYER.md)
 
