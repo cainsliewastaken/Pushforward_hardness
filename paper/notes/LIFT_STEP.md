@@ -224,3 +224,56 @@ directions and ~1e4-1e5 times larger than for a random direction, so the lift of
 length, hence by the Taylor radius, not by its direction; a stable fitter that runs far inside the radius (the polynomial step at stage
 error 0.006 against a limit of 0.1, 10.8) forgoes the lift for that reason alone. Whether running a stable fitter at the radius
 recovers SOAP's lift is a question for a training run, not for this probe. The lift step as a method is dropped.
+
+## 9. The bulk step multiplied toward its edge: SOAP minus the exact top with the bulk x1 / x2 / x3 (2026-10-19; job 60021429)
+
+Question (user: "a lower error than SOAP, more FLOPs allowed"): with the top taken exactly, can the bulk step be run harder, toward the
+Taylor radius and the bulk's own linear edge (the deflated step operator's top is 58 against the momentum edge 198 at SOAP's lr, 17.10)?
+Setup: the 17.23 protocol (SOAP's settings, the same 1,000-step linear cooldown from SOAP 24k, seeds 3 / 4); hybrid = 237 / 238 stored top
+vectors refreshed every 50 steps, SOAP on the deflated gradient, the bulk's push on the top cancelled; the bulk step x MULT with the
+stage-error guard (the multiplier halved while the step's relative Taylor remainder on 16 pairs exceeds 0.1; `hybrid_top.py --hyb_mult
+--hyb_rho`, `launch_bulkmult.sh`). m5326, 1 node, 4 GPUs, interactive, 50 min used; `$SCRATCH/bulkmult/{res,log}`. Validation x 1e-3:
+
+| arm | s3 final | s4 final | stage error median / max | multiplier actually used (median, min) | steps with a halving | s/step |
+|---|---|---|---|---|---|---|
+| SOAP (rerun, this commit) | **1.713** | **1.806** | - | - | - | 0.137 |
+| hybrid x1 (the 17.23 arm at refresh 50) | 1.706 | 1.825 | 0.023 / 0.046, 0.026 / 0.049 | 1, 1 | 0 % | 0.89 |
+| hybrid x2 | 1.875 | diverged (NaN at step 24,600) | 0.036 / 0.092; 0.072 / 0.48 | 2, 0.25; 0.5, 0.125 | 25 %; 67 % | 0.92 |
+| hybrid x3 | 2.007 | 2.205 | 0.052 / 0.096; 0.070 / 0.098 | 0.75, 0.19; 1.9, 0.38 | 55 %; 50 % | 0.96 |
+
+- **Every multiplied arm ends above SOAP** (+9 % to +22 %, one divergence); the x1 control reproduces 17.23 (-0.4 % / +1.0 % against SOAP,
+  inside the noise) at 6.5x SOAP's cost per step.
+- **SOAP's own step is already at the Taylor radius.** The x1 hybrid's stage error is 0.02-0.05 per step; at x2 the guard had to halve
+  the bulk on 25-67 % of the logged steps and on seed 4 held it at 0.25-0.5 for the first 250 steps (below SOAP's step), and at x3 the
+  multiplier actually used had median 0.75 (s3) and 1.9 (s4). The divergence (m2_s4): the gradient norm rose 0.04 -> 6.7 within 50
+  steps while the guard was at 0.125 with the stage error still 0.48; the step had left the region where any multiplier is linear.
+- So the "run a stable fitter at the Taylor radius" lead of section 8 is closed: the radius is where SOAP runs, and nothing can be
+  multiplied up to it. The guard is a working safety (no arm with a halving budget below 4 blew up except through the mechanism
+  above), not a source of progress.
+
+## 10. Steering the drive toward the held error (2026-10-19; `drive_check.py`; seeds 3 / 4; closes idea 1 of the "better network" list)
+
+Does the drive built from the Krylov-slow part of the residual, J^T E_gamma, lift the held direction e more than the ordinary drive
+J^T E? One checkpoint, 32 pairs, exact products, both drives as unit parameter vectors; ||M_e d_hat|| and, independently of the
+Hessian machinery, the realized leverage of e after a step of t = 0.005 / 0.01 along each drive (fresh J^T e), split into its sign-even
+part (the lift Q) and sign-odd part (Cross):
+
+| seed | gamma / top | ||M_e d_hat||: J^T E / J^T E_gamma / J^T (E - E_gamma) | lift efficiency gamma / E | realized Q at t = 0.01, E / E_gamma (predicted) | cos(d_gamma, d) |
+|---|---|---|---|---|---|
+| 3 | 1e-3 | 5,901 / 1,244 / 5,929 | 0.044 | +3.04e-3 / +1.38e-4 (+3.32e-3 / +1.48e-4) | +0.21 |
+| 3 | 1e-2 | 5,650 / 3,659 / 5,612 | 0.42 | - | +0.39 |
+| 4 | 1e-3 | 4,508 / 901 / 4,520 | 0.040 | +1.64e-3 / +6.8e-5 (+1.94e-3 / +7.7e-5) | +0.18 |
+| 4 | 1e-2 | 5,402 / 2,737 / 5,453 | 0.26 | - | +0.43 |
+
+- **The slow-part drive lifts the held direction 20x less than the gradient drive at gamma = 1e-3 (2.5-4x less at 1e-2), and fits 2-5x
+  less at first order.** The realized leverage changes match the stage identity's Q and Cross terms to 5-15 % on both seeds and both
+  step lengths, so this is the network, not the machinery.
+- **The drive that lifts the held error is the fast part's drive**, indistinguishable from the full gradient (within 1 %). In the chain's
+  terms: J^T E_gamma is, up to scale, J^T e, the steepest direction for the first-order (Cross) change of e's leverage, which is not a
+  direction of large second-order (Q) change; and the stage lift is targeted at the activation-Gram-smoothed residual (Thm 11), so a
+  direction that is rough on the data is lifted weakly however hard it is driven. Together with section 8: neither the second
+  derivative's best direction nor the residual's own held part gives a drive that grows the kernel toward the held error faster than
+  the gradient already does. The held error is lifted as a by-product of fitting what is fittable.
+- Consequence for the "better network" list: idea 1 (re-weighting the residual toward its held part) is closed at the checkpoint;
+  idea 2 (ordering / sample selection) is not tested by this, since it changes which samples drive, not the weighting of the residual's
+  spectrum on a given batch, but the same mechanism (Gram smoothing) says a sample whose error is rough on the data lifts little.
