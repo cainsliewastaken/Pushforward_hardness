@@ -484,6 +484,7 @@ p.add_argument('--fgamma_mode', default='step', choices=['step', 'mix'], help="-
 p.add_argument('--fgamma_t', type=float, default=0.02, help='--fgamma_every: displacement along -m_hat per refresh interval (parameter-norm units; the directional check reports the radius), applied in equal per-step pieces times --fgamma_mu')
 p.add_argument('--fgamma_part', default='full', choices=['full', 'lift', 'err'], help="--fgamma_every: drive with grad F_gamma ('full'), its lift part alone ('lift'; the population-level component, RKHS_FIBER 10.3) or its error part alone ('err')")
 p.add_argument('--fgamma_score_every', type=int, default=0, help='--fgamma_every: every N steps score F_gamma / slow share / leverage on a fixed probe set of --fgamma_score_nb pairs (also with --fgamma_mu 0)'); p.add_argument('--fgamma_score_nb', type=int, default=64)
+p.add_argument('--fgamma_apply', default='pieces', choices=['pieces', 'once'], help="--fgamma_every: 'pieces' = the displacement spread over the interval's steps; 'once' = one nudge of --fgamma_t at each refresh")
 p.add_argument('--fgamma_filt', type=int, default=0, help='--fgamma_every: remove the fast part (modes above gamma) of the drive output change by a least-norm Krylov correction per refresh')
 p.add_argument('--fgamma_check', type=int, default=0, help='--fgamma_every: per refresh, F_gamma at theta - t m_hat against its first-order prediction (one extra Lanczos)')
 p.add_argument('--edge_cap_w', type=int, default=0, help='TEST (fork 2026-10-19, with --edge_cap): the cap applied in proportion to each mode\'s share of the top direction (edge_cap.py weighted=True) instead of to every gain')
@@ -1273,7 +1274,7 @@ if a.fgamma_every > 0:                                         # TEST: the held-
     _pg = torch.Generator(); _pg.manual_seed(3000 + a.seed)       # probe pairs from the live buffer, OWN generator: the data stream and the
     def probe_draw(m):                                            # training batches are untouched (mu = 0 reproduces the plain run exactly)
         idx = torch.randint(0, a.buffer * CH, (m,), generator=_pg); return XB[idx][:, None], YB[idx][:, None]
-    FG = FGammaDrive(net, emit, probe_draw, every=a.fgamma_every, mu=a.fgamma_mu, beta=a.fgamma_beta, gamma_rel=a.fgamma_gamma, nb=a.fgamma_nb, ms=a.fgamma_ms, start=(a.fgamma_start or START), mode=a.fgamma_mode, check=a.fgamma_check, filt=a.fgamma_filt, tdrive=a.fgamma_t, part=a.fgamma_part, score_every=a.fgamma_score_every, score_nb=a.fgamma_score_nb)
+    FG = FGammaDrive(net, emit, probe_draw, every=a.fgamma_every, mu=a.fgamma_mu, beta=a.fgamma_beta, gamma_rel=a.fgamma_gamma, nb=a.fgamma_nb, ms=a.fgamma_ms, start=(a.fgamma_start or START), mode=a.fgamma_mode, check=a.fgamma_check, filt=a.fgamma_filt, tdrive=a.fgamma_t, part=a.fgamma_part, score_every=a.fgamma_score_every, score_nb=a.fgamma_score_nb, apply=a.fgamma_apply)
 POLYS = None
 if a.polys:                                                    # TEST: exact top + polynomial in the preconditioned kernel (polys_opt.py)
     assert a.opt == 'soap' and a.resume, '--polys: from a SOAP --resume (its state supplies the basis)'

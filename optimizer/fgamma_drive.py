@@ -29,12 +29,12 @@ from torch.nn.attention import sdpa_kernel, SDPBackend
 
 
 class FGammaDrive:
-    def __init__(self, net, emit, draw, every=50, mu=1.0, beta=0.9, gamma_rel=1e-3, nb=16, ms=32, cs=8, csm=4, start=0, log=50, mode='step', check=0, tchk=0.02, filt=0, tdrive=0.02, part='full', score_every=0, score_nb=64):
+    def __init__(self, net, emit, draw, every=50, mu=1.0, beta=0.9, gamma_rel=1e-3, nb=16, ms=32, cs=8, csm=4, start=0, log=50, mode='step', check=0, tchk=0.02, filt=0, tdrive=0.02, part='full', score_every=0, score_nb=64, apply='pieces'):
         self.net, self.emit, self.draw = net, emit, draw
         self.every, self.mu, self.beta, self.gamma_rel, self.nb, self.ms, self.cs, self.csm, self.start, self.logk = every, mu, beta, gamma_rel, nb, ms, cs, csm, start, log
         self.P = list(net.parameters()); self.names = [n for n, _ in net.named_parameters()]; self.n = sum(p.numel() for p in self.P)
         self.mode, self.check, self.tchk, self.filt, self.tdrive, self.part = mode, check, tchk, filt, tdrive, part
-        self.score_every, self.score_nb, self.score_set = score_every, score_nb, None
+        self.score_every, self.score_nb, self.score_set, self.apply = score_every, score_nb, None, apply
         self.m = None; self.gF_prev = None; self.t = 0; self.nref = 0; self.w_before = None
 
     def flat(self, xs): return torch.cat([x.reshape(-1).float() for x in xs])
@@ -155,6 +155,9 @@ class FGammaDrive:
         if self.mode != 'step' or self.m is None or self.mu <= 0 or self.w_before is None or step < self.start: return
         w = self.flat([p.detach() for p in self.P]); L = float((w - self.w_before).norm()); nm = float(self.m.norm())
         if nm <= 0: return
-        tstep = self.mu * self.tdrive / self.every                    # the drive moves theta by mu x tdrive along -m_hat per refresh interval, in equal pieces
+        if self.apply == 'once':                                      # one nudge of mu x tdrive at the refresh step, nothing in between
+            if (step - self.start) % self.every != 0: return
+            tstep = self.mu * self.tdrive
+        else: tstep = self.mu * self.tdrive / self.every                # the drive moves theta by mu x tdrive along -m_hat per refresh interval, in equal pieces
         self._set(w - (tstep / nm) * self.m); self.t += 1
         if self.t % self.logk == 0: self.emit('fgamma_mix', dict(soap_step_len=L, drive_step_len=tstep, norm_m=nm, cos_step_m=float((w - self.w_before) @ self.m) / max(L * nm, 1e-30), mu=self.mu, mode='step'), step)
