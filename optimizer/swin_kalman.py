@@ -439,7 +439,8 @@ p.add_argument('--h5', default=os.path.expandvars('$SCRATCH/training_data/2d_tur
 p.add_argument('--train0', type=int, default=20000); p.add_argument('--train1', type=int, default=420000); p.add_argument('--test0', type=int, default=420000)
 p.add_argument('--lead', type=int, default=10); p.add_argument('--buffer', type=int, default=16)
 p.add_argument('--batch', type=int, default=64); p.add_argument('--steps', type=int, default=2000); p.add_argument('--eval_every', type=int, default=200)
-p.add_argument('--nval', type=int, default=512); p.add_argument('--rollout', type=int, default=50); p.add_argument('--rollout_starts', type=int, default=16)
+p.add_argument('--nval', type=int, default=512); p.add_argument('--rollout', type=int, default=50); p.add_argument('--rollout_starts', type=int, default=256, help='rollout starts (default 256 since 2026-10-19: 16 did not resolve 10 % differences between finished arms at 10-20 steps, ROLLOUT_QUALITY.md 7)')
+p.add_argument('--save_final', type=int, default=1, help='save the final weights (and the optimizer state when it has a state_dict) to --state_dir, or to <out>_final.pt, so that the fast residual energy (ROLLOUT_QUALITY.md) can be measured on finished runs')
 p.add_argument('--lr', type=float, default=1e-4); p.add_argument('--lr_adam', type=float, default=5e-4); p.add_argument('--warmup', type=int, default=0)
 p.add_argument('--wd_abs', type=float, default=0.0, help='decay per step at peak lr')
 p.add_argument('--twin', type=int, default=0, help='TEST: carry a shadow of the other optimizer (soap for kronq, kronq for soap) on this trajectory')
@@ -1520,9 +1521,16 @@ if a.rollout > 0 and math.isfinite(vals[-1]):
         span = TL * a.rollout; st0 = torch.linspace(0, XVA.shape[0] - 1 - span, a.rollout_starts, device=DEV).long()
         xr = XVA[st0].clone(); var0 = float(XVA.var())
         for k in range(1, a.rollout + 1):
-            xr = xr + YSC * net(xr); xt = XVA[st0 + TL * k]
+            xr = xr + YSC * torch.cat([net(xr[i:i + 64]) for i in range(0, xr.shape[0], 64)]); xt = XVA[st0 + TL * k]   # chunked: 256 starts
             emit('roll_nmse', float(((xr - xt) ** 2).mean()) / var0, k)
     print('rollout nmse ' + ' '.join(f"h{r['step']}:{r['value']:.3g}" for r in rows if r['metric'] == 'roll_nmse' and r['step'] in (1, 2, 5, 10, 20, 50)), flush=True)
+if a.save_final and RANK == 0:                                      # final weights for post-hoc measurements (fast residual energy, Jacobian checks)
+    fpath = f'{a.state_dir}/state_final.pt' if a.state_dir else os.path.splitext(a.out)[0] + '_final.pt'
+    os.makedirs(os.path.dirname(fpath) or '.', exist_ok=True)
+    fin = dict(step=step, net=net.state_dict(), args=vars(a), git=GIT)
+    try: fin['opt'] = opt.state_dict()
+    except Exception as e_: fin['opt_error'] = repr(e_)
+    torch.save(fin, fpath + '.tmp'); os.replace(fpath + '.tmp', fpath); emit('final_state', fpath, a.steps); print(f'final state saved to {fpath}', flush=True)
 emit('h5_stream', dict(chunks=STAT['chunks'], passes=STAT['chunks'] * CH / NTR, wait_s=round(STAT['wait'], 1)), a.steps)
 emit('wall', dict(total=time.time() - T0, train=tw, s_per_step=tw / max(1, step - START + 1)), a.steps)   # steps run (was: absolute step, wrong after --resume)
 emit('peak_gib', torch.cuda.max_memory_allocated() / 2**30, a.steps)
