@@ -302,3 +302,38 @@ Predictions: (a) F_gamma at the end of the main phase, on a fixed 256-pair probe
 descends); (b) the leverage of that probe set's held direction is higher for mu > 0; (c) the final loss after the cooldown: no prediction
 (the cooldown from a different region ends at a different minimum; THEORY 5, 6, 14). (c) is the result. Cost: ~3x a SOAP step while the
 lift part is evaluated; 3 arms x 2 seeds on one GPU node, ~30 min (an allocation; needs the user's yes with the account).
+
+### 10.3 The drive's consistency across probe batches (2026-10-20; `fgamma_consistency.py`; `$SCRATCH/kx_tests/fgamma_consistency_soap24000_s4.json`)
+
+Seed 4, SOAP 24k; two independent probe batches per size; Lanczos 32; gamma = 1e-3 x top. Cosine between the two batches' vectors:
+
+| pairs | grad F_gamma | error part (2/N) gamma J^T a | lift part | filtered drive | J^T E_gamma | loss gradient | ell^2 of e (per batch) | seconds per batch |
+|---|---|---|---|---|---|---|---|---|
+| 16 | 0.40 | 0.34 | 0.60 | 0.31 | 0.43 | 0.94 | 1.2e-2 | 15 |
+| 64 | 0.67 | 0.58 | 0.90 | 0.55 | 0.69 | 0.99 | 7.2e-3 | 50 (filter included) |
+| 256 | 0.83 | 0.80 | 0.96 | - | 0.88 | 0.99 | 5.8e-3 | 70 (no filter) |
+
+- The lift part is the population-level component of the drive (0.90 at 64 pairs, 0.96 at 256); the error part is the batch-specific one
+  (0.34 at 16 pairs: the slow residual of a small batch is that batch, STABLE_PER_MODE 13.3, section 10.1). The filter removes a
+  batch-dependent output change and lowers the consistency.
+- The held direction's leverage falls with the probe size (1.2e-2 -> 5.8e-3): a larger probe resolves a slower held direction.
+- Consequence for the drive: run the LIFT PART alone on 64-pair probes (c = 0.90; an EMA with beta = 0.9 is population-dominated within
+  two refreshes), leave the slow residual's fitting to the optimizer, and do not filter. The smoke's cos_gF_prev of 0.18 then negative
+  (16 pairs, full gradient, after the drive had moved theta) is consistent with this table.
+
+### 10.4 The run (proposed 2026-10-20; not run): a main phase driven by the lift part of grad F_gamma, then the standard cooldown
+
+Arms, seeds 3 and 4, from SOAP 24k: control (mu = 0, plain SOAP); drive with t = 0.02 and t = 0.05 per refresh (`--fgamma_every 100
+--fgamma_nb 64 --fgamma_part lift --fgamma_t T --fgamma_check 1`), 2,000 main-phase steps at the constant learning rate (steps 26000), the
+final state saved; then the identical cooldown for every arm (resume from the main phase's final state, decay over 1,000 steps, no
+drive). Scoring: F_gamma, the slow share and the leverage of the held direction on a FIXED 256-pair probe set (the keys of 10.3) at the end
+of the main phase and at the end of the cooldown; the validation loss along both stages.
+Predictions, written before the run: (a) F_gamma at the end of the main phase is lower in the drive arms than in the control, by a factor
+between 0.5 and 0.9 at t = 0.02 (per refresh the first-order change is -t |lift part| x c ~ -0.02 x 2.6e-3 x 0.9 relative to F_gamma ~ 2.3e-3,
+i.e. ~ -2 % per refresh over 20 refreshes, against the control's own drift), more at t = 0.05 unless the check shows the step past the
+direction's radius (realised / predicted dF below 0.5); (b) the 256-pair held direction's leverage is higher in the drive arms at the end of
+the main phase; (c) the validation loss after the cooldown: NO PREDICTION (a different trajectory ends at a different minimum; THEORY 5, 6,
+14); this is the result. Falsification of the design: (a) fails if F_gamma in the drive arms is not below the control's beyond the seed-to-
+seed spread of the control (measured by the two seeds).
+Cost: refresh ~30 s at 64 pairs without filter, 20 refreshes per arm (~10 min) plus 2,000 SOAP steps (~6 min) plus the cooldown (~3 min)
+and scoring (~2 min): ~20 min per arm, 6 arms on 4 GPUs in two waves: one GPU node, interactive QOS, ~1 h.
