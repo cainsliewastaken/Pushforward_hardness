@@ -74,3 +74,18 @@ energy 0.93 / 0.90 / 0.91; held share alone 0.24 / -0.20 / 0.35.
 Three seeds, 16 starts, horizons to 20 steps; one architecture and one data set. "Kernel-fast = large scale" is measured, not derived. The
 Krylov-slow part at one absolute gamma is a coarse split; a graded version (the residual's spectral measure against rollout growth rates per
 kernel eigenvalue band) is the next refinement. The validation loss here is on 256 pairs of the test region and differs from the harness's.
+
+## 7. The older runs that logged rollouts (user: "we have already run something similar"; checked 2026-10-19)
+Twenty finished 15k WSD arms at basis 0.99 logged rollouts (16 starts, 20 steps): SOAP (soap99_15), per-tensor Kalman, pm5 factored and
+v4 + transport (swin_full15), the edge-cap arms (edgecap15, kvcap15). Across them, log rollout against log final validation correlates
+0.85 at 5 steps, 0.45 at 10, 0.17 at 20; the validation range is 1.25x, the h10 range 1.5x, the h20 range 2.1x. Per seed, the Kalman arms'
+gains over SOAP: v4 + transport val -12 / -13 / -7 %, h5 -7 / -20 / -8 %, h10 -3 / -21 / +6 %, h20 +10 / -45 / +31 %; per-tensor Kalman
+val -9 / -10 / +3 %, h10 +2 / +2 / +26 %. (KALMAN_PLAN 2's -25 % rollout gain was a different protocol, batch 128 at basis 0.95, two seeds.)
+- At 5 steps the rollout gain is the validation gain; at 10-20 steps the differences between finished arms (10 % in validation) are inside
+  the rollout noise of 16 starts and the seed spread (SOAP's own h20 spans 3.6e-2 .. 5.6e-2 across seeds). These runs neither confirm nor
+  refute "less bounce -> better rollout": the effect, if present, is below what 16 starts and 3 seeds resolve at these validation differences.
+- Section 4's regression had its power from a 2-3x range of fast energy over training time and seeds, not from finished-arm differences of
+  10 %. A rollout comparison between finished optimizers that differ by a few percent in validation needs the fast residual energy measured
+  on their final weights (none of these runs saved them) and a rollout evaluation of several hundred starts, which is cheap (20 forward
+  passes per start) and should be the harness default for any future comparison. The proposed SOAP vs exact-top rerun is only worth running
+  with saved final states, >= 256 rollout starts and three seeds.
