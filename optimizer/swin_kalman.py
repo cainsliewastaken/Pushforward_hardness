@@ -474,6 +474,16 @@ p.add_argument('--resume', default='', help='full-state file from --save_state: 
 p.add_argument('--osc_dir', default='', help='ANALYSIS (osc_probe.py): with --resume, measure the oscillation per mode over the run (fixed probe batch: 128 random training pairs, rng 4242, the same for every run) and save osc.pt there'); p.add_argument('--poly', type=int, default=0, help='TEST (poly_step.py; STABLE_PER_MODE_OPTIMIZER.md 10.2): with --opt soap, replace the SOAP step by the polynomial Gauss-Newton step of this degree (SOAP state is loaded and kept frozen, only as the analysis basis)'); p.add_argument('--poly_cb', type=int, default=32); p.add_argument('--poly_power', type=int, default=3); p.add_argument('--poly_margin', type=float, default=1.5); p.add_argument('--poly_delta', type=float, default=0.01); p.add_argument('--poly_c', type=float, default=0.5); p.add_argument('--poly_rho', type=float, default=0.1); p.add_argument('--poly_box', type=int, default=0, help='--poly: equal-size Taylor-radius step (poly_step._box_step): every mode moves delta unless it can be cleared in less; delta from the stage-error budget'); p.add_argument('--poly_expand', type=int, default=0, help='--poly: choose the step from the curvature-expanded model f + J d + 1/2 f[d,d] over span{poly step, -g, H g, previous step} (poly_step.py)'); p.add_argument('--poly_ekf', type=float, default=0.0, help='--poly: Kalman filter on the parameters (poly_step.py, note section 13) with fading-memory horizon H steps (0 = off)'); p.add_argument('--poly_kappa', type=float, default=6.3e-6, help='--poly_ekf: per-sample gradient-noise variance / curvature (measured, note 10.7b)'); p.add_argument('--poly_dprobes', type=int, default=8); p.add_argument('--poly_gb', type=int, default=0, help='--poly: gradient batch size (a multiple of --batch; 0 = --batch): further batches drawn from the stream for the gradient only')
 p.add_argument('--edge_cap', type=float, default=0.0, help='TEST (edge_cap.py; KALMAN_PLAN.md 4b): margin M > 0 caps every momentum gain at 4 / (M a_top + 2), a_top tracked by a warm-started power iteration on the step operator every --edge_R steps'); p.add_argument('--edge_R', type=int, default=50)
 p.add_argument('--lift_every', type=int, default=0, help='TEST (lift_kick.py; KALMAN_PLAN.md 4e): every N steps a kick along the preconditioned steepest ascent of the kernel along the residual, P B_r g, sized --lift_eta x the whitened length of the optimizer step (0 = off)'); p.add_argument('--lift_eta', type=float, default=0.3); p.add_argument('--lift_filt', type=int, default=1, help='--lift_every: residual filtered continuously, r - K r / lambda_top'); p.add_argument('--lift_cb', type=int, default=32)
+p.add_argument('--fgamma_every', type=int, default=0, help='TEST (fgamma_drive.py; RKHS_FIBER.md 10.2): every N steps compute grad F_gamma (held rough error: error part + lift part) on a fresh probe batch, fold it into an EMA m, and drive the optimizer with (1 - mu) g + mu (|g|/|m|) m; 0 = off')
+p.add_argument('--fgamma_mu', type=float, default=1.0, help='--fgamma_every: mixing weight mu of the EMA drive against the clipped loss gradient (0 = the unchanged optimizer)')
+p.add_argument('--fgamma_beta', type=float, default=0.9, help='--fgamma_every: EMA factor of grad F_gamma across refreshes (memory 1/(1-beta) refreshes)')
+p.add_argument('--fgamma_gamma', type=float, default=1e-3, help='--fgamma_every: gamma as a fraction of the top Ritz value of K on the probe batch')
+p.add_argument('--fgamma_nb', type=int, default=16, help='--fgamma_every: probe batch size (pairs) per refresh'); p.add_argument('--fgamma_ms', type=int, default=32, help='--fgamma_every: Lanczos steps on K per refresh')
+p.add_argument('--fgamma_start', type=int, default=0, help='--fgamma_every: first step at which the drive acts (0 = from the first step of this run)')
+p.add_argument('--fgamma_mode', default='step', choices=['step', 'mix'], help="--fgamma_every: 'step' = a plain step -mu L m_hat after the optimizer step (L = its length); 'mix' = fold m into p.grad (diverges under SOAP's normalisation; record only)")
+p.add_argument('--fgamma_t', type=float, default=0.02, help='--fgamma_every: displacement along -m_hat per refresh interval (parameter-norm units; the directional check reports the radius), applied in equal per-step pieces times --fgamma_mu')
+p.add_argument('--fgamma_filt', type=int, default=0, help='--fgamma_every: remove the fast part (modes above gamma) of the drive output change by a least-norm Krylov correction per refresh')
+p.add_argument('--fgamma_check', type=int, default=0, help='--fgamma_every: per refresh, F_gamma at theta - t m_hat against its first-order prediction (one extra Lanczos)')
 p.add_argument('--edge_cap_w', type=int, default=0, help='TEST (fork 2026-10-19, with --edge_cap): the cap applied in proportion to each mode\'s share of the top direction (edge_cap.py weighted=True) instead of to every gain')
 p.add_argument('--dump_kv', default='', help='ANALYSIS (fork 2026-10-19): comma-separated steps at which the per-mode gains Kv, SOAP v and the eigenvalue estimates diag(Q^T GG Q) of every tensor are saved to --dump_kv_dir (low-rank check of log Kv)'); p.add_argument('--dump_kv_dir', default='')
 p.add_argument('--refresh_eps', type=float, default=0.0, help='TEST (fork 2026-10-19, --opt soap --soap_kal): refresh a tensor\'s eigenbasis when the off-diagonal energy share of Q^T GG Q (estimated each step from --refresh_cols sampled columns per side) has grown by more than this since its last refresh, instead of every 10 steps; at most every --refresh_max steps apart'); p.add_argument('--refresh_max', type=int, default=200); p.add_argument('--refresh_cols', type=int, default=16)
@@ -1254,6 +1264,14 @@ if a.lift_every > 0:                                           # TEST: first-ord
     assert a.opt == 'soap' and WORLD == 1, '--lift_every: single-GPU SOAP-family runs'
     from lift_kick import LiftKick
     LIFT = LiftKick(net, opt, emit, every=a.lift_every, eta=a.lift_eta, filt=bool(a.lift_filt), cb=a.lift_cb, start=2 * a.warmup)
+FG = None
+if a.fgamma_every > 0:                                         # TEST: the held-rough-error drive (fgamma_drive.py; RKHS_FIBER.md 10.2)
+    assert a.opt == 'soap' and WORLD == 1, '--fgamma_every: single-GPU SOAP-family runs'
+    from fgamma_drive import FGammaDrive
+    _pg = torch.Generator(); _pg.manual_seed(3000 + a.seed)       # probe pairs from the live buffer, OWN generator: the data stream and the
+    def probe_draw(m):                                            # training batches are untouched (mu = 0 reproduces the plain run exactly)
+        idx = torch.randint(0, a.buffer * CH, (m,), generator=_pg); return XB[idx][:, None], YB[idx][:, None]
+    FG = FGammaDrive(net, emit, probe_draw, every=a.fgamma_every, mu=a.fgamma_mu, beta=a.fgamma_beta, gamma_rel=a.fgamma_gamma, nb=a.fgamma_nb, ms=a.fgamma_ms, start=(a.fgamma_start or START), mode=a.fgamma_mode, check=a.fgamma_check, filt=a.fgamma_filt, tdrive=a.fgamma_t)
 POLYS = None
 if a.polys:                                                    # TEST: exact top + polynomial in the preconditioned kernel (polys_opt.py)
     assert a.opt == 'soap' and a.resume, '--polys: from a SOAP --resume (its state supplies the basis)'
@@ -1414,9 +1432,11 @@ for step in range(START, a.steps + 1):
         if a.dump_dir and a.opt == 'soap' and step in DUMP_STEPS and TWS is None: dump_state(step, xb, yb, cf_)
         if TWS is not None and step in DUMP_STEPS: dump_state(step, xb, yb, cf_, keep=True)
         for g, b in zip(opt.param_groups, BASE): g['lr'] = b * fac
+        if FG is not None: FG.before(step)
         if HYB is not None: HYB.before(cf_, xb)
         opt.step()
         if HYB is not None: HYB.after(step)
+        if FG is not None: FG.after(step)
         if ECAP is not None: ECAP.after_step(xb, step)
         if LIFT is not None: LIFT.after_step(xb, yb, step)
         if DUMP_KV and step in DUMP_KV: dump_kv(step)
