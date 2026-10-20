@@ -131,3 +131,60 @@ survival of the cooldown is the sign of <E, f''[v, v]>, which the lift quartic a
 direction (LIFT_STEP 8: <r, f''[w, w]> / N = -0.15 / -0.09). The gauge of RKHS_MULTILAYER 5 is the fibre move with delta_{<l} a rescaling
 (phi proportional to the existing representation): no new function, only a norm change. The second-order fitter of LIFT_OBJECTIVE 8
 is a different object (a better regression step, not a move of the RKHS).
+
+## 9. Measurement (2026-10-20; `fiber_probe.py`; `$SCRATCH/kx_tests/fiber_probe_soap24000_s{3,4}.json`, logs `$SCRATCH/kx_tests/lift/fiber_*`)
+
+Settings: SOAP 24k, seeds 4 and 3; probe batch B of 16 pairs (N = 1.05 M outputs), independent batch I of 16, held-out H of 128; the held
+direction e = the Krylov-slow part of B's residual at gamma = 1e-3 x top (Lanczos 48); e holds 0.75 / 0.81 of the residual's energy with
+leverage ell^2 = 1.06e-2 / 1.08e-2 (I's own: 1.21e-2 / 1.18e-2); <e, r> = 49.9 / 49.5. Splits after the embedding (4 tensors), after each
+block (20, 36, 52) and before the head (68). Lift capacity by 10 power iterations on P M_e^2 P; compensation by 30 CG iterations on the
+upper block's normal equations; scans of 12 points to t = 1 with stage error 0.1; fp32 exact products; 2-3.5 min per seed on an A100.
+
+**Layer leverage profile of e** (share of ell^2): embedding 0.05, block 0 0.34, block 1 0.24, block 2 0.22-0.24, block 3 0.10-0.12, head 0.03,
+the same on both seeds. The held direction's leverage sits in the early blocks.
+
+**Lift capacity and the fibre move**, seed 4 / seed 3 (one move at the second-order radius; "I" = the leverage of I's own slow direction):
+
+| below the split | kappa_s / unrestricted | compensation left ||Jv|| / ||J delta||, B / I | loss curvature v^T G v | t_2 | leverage of e after, B (predicted) / I | <e, r> | loss B / I / H |
+|---|---|---|---|---|---|---|---|---|
+| embedding | 0.10 / 0.05 | 0.017 / 0.020 (both) | 6.4e-3 | 0.60 / 0.45 | x1.25 (1.28) / x1.29; x1.19 (1.17) / x1.20 | 49.4 / 49.1 | +47 / +68 / +63 %; +27 / +33 / +32 % |
+| + block 0 | 0.39 / 0.45 | 0.28 / 0.41 (both) | 0.07-0.08 | 0.27 / 0.10 | x1.38 (1.70) / x1.61; x1.50 (1.67) / x1.47 | 49.6 / 49.1 | +92 / +191 / +172 %; +12 / +18 / +18 % |
+| + block 1 | 0.86 / 0.89 | 0.53 / 0.55; 0.54 / 0.59 | 0.13-0.17 | 0.059 / 0.062 | x3.35 (3.99) / x2.95; x3.74 (4.17) / x2.81 | 49.3 / 48.9 | +7 / +9 / +8 %; +7 / +8 / +8 % |
+| + block 2 | 0.97 / 0.98 | 0.83 / 0.85; 0.91 / 0.93 | 0.25-0.39 | 0.034 / 0.025 | x3.46 (3.98) / x3.13; x3.68 (4.02) / x3.21 | 49.5 / 49.1 | +3 / +3 / +4 %; +2 / +2 / +2 % |
+| all but the head | 1.00 / 1.00 | 0.89 / 0.93; 0.93 / 0.97 | 3.7e-3 / 5.2e-3 | 0.28 / 0.22 | x3.50 (3.97) / x3.15; x3.79 (4.18) / x3.32 | 49.5 / 49.1 | +1.6 / +1.8 / +2.5 %; +2.2 / +2.6 / +2.3 % |
+
+- **The held direction is not deeply held.** Its lift capacity is large below every split (Q_e per unit step 4e3-8e4 x ell^2) and 86-89 % of it
+  lies below block 2; the embedding alone carries 5-10 %. A single move lifts e's leverage x3.5-3.8 on B and x3.1-3.3 on the independent
+  batch at a loss cost of 2-3 % (the last two splits), with the stage identity's first-order prediction 12-15 % above the measurement
+  (the m >= 2 terms of COOLDOWN_SERIES 3). Against LIFT_STEP 8's x1.2-1.4 at 1-7 % cost, the transfer to I is the same and the lift is 2.5x.
+- **The feature term is negative at every split but the first** (<r, f''[v, v]> / N = -5.7e-4 ... -5.6e-2), and at the last split the loss
+  curvature along the move (2 c_2 = 2.8e-3 / 3.5e-3) is below ell^2(e) (1.06e-2 / 1.08e-2): by the survival condition of LIFT_OBJECTIVE 5 the
+  cooldown drains e faster than it returns this move.
+- **The compensation is exact at the embedding and fails above block 1**, as the parameter counts say it must (the layers above block 2
+  have ~1 M parameters against 1.05 M outputs; the head 16 k): the moves at the last two splits are not on the fibre; their small loss
+  cost comes from the solve inflating the head component 35-44x along near-null head directions, which is why their curvature is small.
+  The embedding move is on the fibre on B and on I alike (1.7 % / 2.0 % of the output change left), lifts x1.2-1.3 and transfers, but its
+  radius is long (0.45-0.60) and the loss cost at the radius is 27-47 %; within a 2 % loss budget it lifts x1.01. The fibre move at the
+  embedding is real and cheap in lift per unit loss only at tiny steps.
+
+**The held direction's own gradient**, u = J^T e / ||J^T e|| (the error part of grad F_gamma, LIFT_OBJECTIVE (3); first-order output change K e,
+small because e is held: u^T G u = 78 / 41 x ell^2 against the gradient's ~10^4 x ell^2), one step of -t u, the theory's predictions computed
+from the quartic's c_1, c_2 and from ell^2 BEFORE the step (the quadratic-model step t* = -c_1 / 2 c_2 and its loss change -c_1^2 / 4 c_2; the
+drain of e at the equality rate of the paper's Prop. rates (a), d<e, E>/dt = -sqrt(N ell^2 / 2) per unit path length):
+
+| seed | predicted t*, loss change on B | scan: best t, loss change on B / on H | leverage of e at that t | predicted <e, r> at t = 0.081 | measured |
+|---|---|---|---|---|---|
+| 4 | 0.042, -25.9 % | 0.043, -25.8 % / -14.4 % | x1.27 | 43.8 | 43.7 |
+| 3 | 0.050, -21.3 % | 0.043, -20.9 % / -8.6 % | x1.28 | 43.3 | 43.3 |
+
+- **Every number was predicted before the step**, to three digits for the drain and to 1 % for the loss. This is the equality case of the
+  paper's rate statement: a step along J^T e lowers <e, E> at exactly the rate ||e||_K per unit path length, the fastest any step can.
+- **What the 21-26 % is.** The held direction's own energy fell 9.5 / 9 points (exactly its leverage's worth); the rest is fast-mode error
+  removed because this direction's curvature (0.41 / 0.22) allows a step 20x longer than the raw gradient's exact step (LIFT_STEP 8's
+  line search: s = 2.1e-3 / 8.4e-4, held-out -7 % / -1.3 %). It is the per-mode idea in one direction: a greedy step whose length is set by
+  the slow part's stiffness. The fair comparison is SOAP's own preconditioned step from the same state, not the raw gradient; the
+  held-out gains (-14 % / -9 %) are an upper bound on what a one-direction slow step adds to a good preconditioned step.
+- **Overshoot.** Past t ~ 0.05 the fast components of J u overshoot (rho_1 = 0.12 at 0.081) and the held-out loss rises (+14 % / +6 % at 0.081
+  while B still falls): the step is one-dimensional and its fast leakage bounces like any Euler step.
+- The first-order lift along u is the Cross term, 2 cos ||M_e u|| / ||J^T e|| per unit path (RKHS_MULTILAYER 4): x1.27 / x1.28 at t = 0.043,
+  x1.8 at 0.081, x4 / x2.2 at the second-order radius 0.17 / 0.18 (predicted 5.1 / 3.4: the higher terms again).
