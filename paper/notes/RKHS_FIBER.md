@@ -198,3 +198,14 @@ Predicted, confirmed. **Seed 3** (`..._s3_dir2.json`, same protocol): the gradie
 -1.0 % on H; random, predicted -0.2 %, measured 0.0 %; the held direction's gradient -20.9 % / -8.6 % (predicted -21.3 %). On seed 3 the ratio is
 15x on B and 9x held-out, with curvatures 41 against 11,900 x ell^2. Predicted, confirmed on both seeds. Nothing here compares with SOAP's own
 step, which is the next measurement.
+
+**Already in the record (found 2026-10-20 on the user's check, before any rerun).** The slow step above is STABLE_PER_MODE 13.2's "one fresh big
+step" of 2026-10-18 in another parameterisation: a Krylov / polynomial step reaching lambda ~ 0.01 from SOAP 24k gave -21.6 % on its own 32-pair
+batch and -10.8 % held out (-14.5 % / -12.1 % with 256 curvature pairs, 361 products), against -4.5 % / -3.5 % for the per-mode line's own
+degree-20 step; its cached-step follow-up (`cachestep.py`) kept lowering the own-batch loss while the held-out loss stopped. Today's -26 % / -14 %
+and -21 % / -9 % on 16 pairs are the same step with the same two-to-one own-to-held-out ratio; 13.2's reading (the rough end of a small batch
+is largely that batch, 13.3) stands. What today adds to 13.2 is the prediction-first exactness (the drain of e at the equality rate, the loss
+from c_1, c_2) and the lift accounting (x1.27 / x1.28 on e's leverage per step), which 13.2 did not track; what remains untested from the
+objective is the twice-filtered error part J^T a (no fast leakage, LIFT_OBJECTIVE (2)), the population-level slow direction (a probe set of
+>= 256 pairs, 13.2's own remedy), and, separately, the lift move of this section, which 13.2 did not have. The single-step comparison with the
+raw gradient proposed as "step 1" after this measurement is retired as a duplicate of 13.2.
