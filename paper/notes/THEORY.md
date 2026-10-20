@@ -1724,14 +1724,15 @@ Theorem 52 / Prop. 53 (section 23) are the statements that a lift along e is har
    features, tangent space   psi_k = d f / d theta_k, one function per parameter; T_theta their span; the state's RKHS H_theta is T_theta
                          with the norm ||h||^2 = sum_j <h, u_j>^2 / lambda_j (the held rough error is the part of the residual that is
                          expensive in H_theta);
-   layer kernel          K^{(l)} = (2/N) (B_l^T B_l) (a_{l-1}^T a_{l-1}), the product of the backward and the forward kernel of layer l,
-                         K = sum_l K^{(l)}, H_theta the sum of the layer RKHSs;
+   layer kernel          K^{(l)}(x, x') = (2/N) B_l(x) B_l(x')^T (a_{l-1}(x)^T a_{l-1}(x')) for a dense layer (a sum of such terms over
+                         positions under weight sharing), K = sum_l K^{(l)}, H_theta the sum of the layer RKHSs;
    regression            the stage at a frozen state: kernel gradient descent in H_theta; the exact kernel step is its minimum-norm
                          interpolant (RKHS_MULTILAYER 2);
    new functions         d psi_k = f''[e_k, delta], the first-order change of the features under a displacement delta; Cross and Q are the
                          rotation/rescaling of the existing functions by them and their Gram matrix (RKHS_MULTILAYER 3); for a network
                          linear in theta they vanish; across layers they are the regression step of one layer seen from the others;
-   first-order feature learning is proportional to leverage   d ell^2(e) = (4/N) <J^T e, M_e delta> + (2/N) ||M_e delta||^2, the first term
-                         weighted by the current overlap <e, psi_k>; a held direction gets only the second (RKHS_MULTILAYER 4);
+   lift decomposition    d ell^2(e) = (4/N) <J^T e, M_e delta> + (2/N) ||M_e delta||^2 = Cross_e + Q_e; in absolute terms Cross_e is
+                         proportional to sqrt(ell^2(e)) (the spike), in relative terms Cross_e / ell^2 = 2 cos(J^T e, M_e delta) ||M_e delta|| / ||J^T e||,
+                         large for a held direction unless the cosine is small (RKHS_MULTILAYER 4, corrected);
    layer leverage profile   ell^2_l(e) = (2/N) ||d phi / d theta_l||^2; the gauge (W_l -> c W_l, W_{l+1} -> W_{l+1} / c) changes ell^2(e) by
                          (c^2 - 1) ell^2_{l+1}(e) + (1/c^2 - 1) ell^2_l(e): norm change of H_theta without new functions (RKHS_MULTILAYER 5).
