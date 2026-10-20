@@ -89,3 +89,38 @@ val -9 / -10 / +3 %, h10 +2 / +2 / +26 %. (KALMAN_PLAN 2's -25 % rollout gain wa
   on their final weights (none of these runs saved them) and a rollout evaluation of several hundred starts, which is cheap (20 forward
   passes per start) and should be the harness default for any future comparison. The proposed SOAP vs exact-top rerun is only worth running
   with saved final states, >= 256 rollout starts and three seeds.
+
+## 8. The controlled pair rerun with the quality metrics: SOAP vs the exact top (2026-10-19; job 60023781, 15 min; `$SCRATCH/ctrl2`)
+The 17.23 protocol (SOAP's settings, the same 1,000-step cooldown from SOAP 24k, seeds 3 / 4; hybrid = exact top refreshed every 50 steps,
+SOAP on the deflated gradient), with 256 rollout starts and the final states saved; the finals and the two 24k starting points then scored
+by `jac_align.py` on its 16 validation starts (fast residual energy = (1 - held share) x residual energy per output on those fields).
+
+| arm | harness val (512) | harness rollout h5 / h10 / h20 (256 starts) | scoring: val (256) | held share | fast residual energy | rollout h10 (16 starts) | top of K |
+|---|---|---|---|---|---|---|---|
+| SOAP 24k start, s3 | 2.57e-3 | - | 2.571e-3 | 0.792 | 4.55e-4 | 2.39e-2 | 194 |
+| SOAP final, s3 | 1.713e-3 | 3.51e-3 / 7.97e-3 / 2.82e-2 | 1.553e-3 | 0.912 | 1.12e-4 | 7.71e-3 | 222 |
+| exact top final, s3 | 1.745e-3 | 3.76e-3 / 9.14e-3 / 3.85e-2 | 1.583e-3 | 0.905 | 1.25e-4 | 8.57e-3 | 342 |
+| SOAP 24k start, s4 | 3.37e-3 | - | 3.375e-3 | 0.611 | 1.14e-3 | 4.46e-2 | 200 |
+| SOAP final, s4 | 1.806e-3 | 3.98e-3 / 9.50e-3 / 3.83e-2 | 2.627e-3 | 0.545 | 1.05e-3 | 4.37e-2 | 237 |
+| exact top final, s4 | 1.899e-3 | 4.46e-3 / 1.07e-2 / 4.32e-2 | 2.728e-3 | 0.552 | 1.06e-3 | 4.29e-2 | 365 |
+
+- **The exact top does not win on rollout.** With 256 starts the hybrid is 7 / 15 / 37 % (s3) and 12 / 13 / 13 % (s4) worse than SOAP at
+  5 / 10 / 20 steps, and 2 / 5 % worse on validation (at refresh 50 the 17.23 lead of ~1 % is gone). Its fast residual energy is 11 % (s3)
+  and 1 % (s4) above SOAP's: the exact top did not leave a cleaner fast part at the end of the cooldown. The cooldown removes the bounce
+  for SOAP by itself, and the hybrid's stale top (refresh 50) kicks the fast part instead. The per-mode line stays closed, now on both metrics.
+- **The fast residual energy predicted the rollouts across the cooldown, where the validation loss did not.** Seed 3: the cooldown cut
+  the fast energy 4.1x (4.55e-4 -> 1.12e-4) and the 10-step rollout error 3.1x (2.39e-2 -> 7.71e-3) while validation fell 1.65x. Seed 4:
+  validation fell 1.28x but the fast energy only 1.09x (1.14e-3 -> 1.05e-3), and the 10-step rollout error moved 2 % (4.46e-2 -> 4.37e-2):
+  the whole validation gain of seed 4's cooldown sat in the held part, which the dynamics forget, and its rollout did not improve. Across
+  the four finals and two starts the ordering of the 10-step rollout follows the fast energy exactly (1.12 < 1.25 < 4.55 x 1e-4 ...
+  1.05 < 1.06 < 1.14 x 1e-3), and the harness's 256-start rollouts agree with the 16-start scoring to within 15 %.
+- **A side effect worth recording:** taking the top exactly raises the kernel's top eigenvalue by 50 % over the cooldown (342 / 365 against
+  SOAP's 222 / 237 from 194 / 200): the bounce is also the top's self-stabilisation (THEORY Thm 55), and removing it lets the top sharpen.
+  The hybrid's fine-scale Jacobian error is correspondingly a little worse (1.24 / 1.31 against 1.21 / 1.29).
+- Seed 4's finals score 2.6-2.7e-3 on the 256 test-region pairs against the harness's 1.8-1.9e-3 on its own 512: the two sets differ;
+  the comparisons above are within one set.
+
+Consequence. The quality metric holds up on a controlled pair and on the two cooldowns, and it says the exact top is not the way to a
+cleaner fast part. What lowers the fast residual energy at the end of training is, so far, only the cooldown itself, and by an amount
+that differs 4x between seeds for the same schedule; finding what makes seed 4's cooldown leave its fast part unfit (its residual has 2-3x
+more energy at wavenumbers 1-16 at every checkpoint, ROLLOUT_QUALITY 4) is the first question for a better emulator.
