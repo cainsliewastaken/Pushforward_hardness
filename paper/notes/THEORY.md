@@ -1718,3 +1718,20 @@ Theorem 52 / Prop. 53 (section 23) are the statements that a lift along e is har
    flat subspace, output-invisible move   the eigenspace of G below gamma; a displacement v there has (2/N) ||J v||^2 < gamma;
    surviving lift share   r(theta) = ||P_{lambda < gamma} M_e J^T e|| / ||M_e J^T e||, the share of the held direction's leverage ascent in
                          the flat subspace (LIFT_OBJECTIVE (7); not measured).
+
+## 27. Names for the RKHS reading of a multi-layer network (added 2026-10-20; definitions only; paper/notes/RKHS_MULTILAYER.md)
+
+   features, tangent space   psi_k = d f / d theta_k, one function per parameter; T_theta their span; the state's RKHS H_theta is T_theta
+                         with the norm ||h||^2 = sum_j <h, u_j>^2 / lambda_j (the held rough error is the part of the residual that is
+                         expensive in H_theta);
+   layer kernel          K^{(l)} = (2/N) (B_l^T B_l) (a_{l-1}^T a_{l-1}), the product of the backward and the forward kernel of layer l,
+                         K = sum_l K^{(l)}, H_theta the sum of the layer RKHSs;
+   regression            the stage at a frozen state: kernel gradient descent in H_theta; the exact kernel step is its minimum-norm
+                         interpolant (RKHS_MULTILAYER 2);
+   new functions         d psi_k = f''[e_k, delta], the first-order change of the features under a displacement delta; Cross and Q are the
+                         rotation/rescaling of the existing functions by them and their Gram matrix (RKHS_MULTILAYER 3); for a network
+                         linear in theta they vanish; across layers they are the regression step of one layer seen from the others;
+   first-order feature learning is proportional to leverage   d ell^2(e) = (4/N) <J^T e, M_e delta> + (2/N) ||M_e delta||^2, the first term
+                         weighted by the current overlap <e, psi_k>; a held direction gets only the second (RKHS_MULTILAYER 4);
+   layer leverage profile   ell^2_l(e) = (2/N) ||d phi / d theta_l||^2; the gauge (W_l -> c W_l, W_{l+1} -> W_{l+1} / c) changes ell^2(e) by
+                         (c^2 - 1) ell^2_{l+1}(e) + (1/c^2 - 1) ell^2_l(e): norm change of H_theta without new functions (RKHS_MULTILAYER 5).
