@@ -348,3 +348,24 @@ over 30 steps at 16 pairs moved nothing on the rotating probe batches; its popul
 scores F_gamma on a fixed probe set (`--fgamma_score_every`), so a longer login-GPU smoke of that variant (300 steps, refresh every 50,
 64 pairs, control with mu = 0) can be read against a constant yardstick; prediction for it: F_gamma on the fixed set falls below the
 control's by 5-15 % over 6 refreshes at t = 0.02 if the first-refresh descent persists, and does not if the drive is batch fitting.
+
+### 10.5 The drive under the exact kernel step (built 2026-10-20; `lift_compound3.py`; predictions written before the run; NOT run)
+
+No SOAP anywhere (the user's rule): the fitter is the exact kernel step of the stage (10-iteration CG Gauss-Newton on fresh 32-pair batches,
+stage-error guard), 5 per cycle; the drive is refreshed once per cycle on a fresh 64-pair probe batch into an EMA (beta 0.7) and applied as
+one nudge of T along -m_hat; scoring after the fit and after the nudge on a FIXED 64-pair set S (the same in every arm): F_gamma, slow share,
+loss, the leverage of the fixed e_S and <e_S, r_S>; losses on I and H. Arms: control (fit only); the unmodified drive at T = 0.005 and 0.02;
+the drive with the fast part of its output change subtracted at T = 0.02. 20 cycles = 100 exact fit steps. Timing (one full cycle of the
+heaviest arm on an A100): 86 s; a drive arm ~30 min, the control ~17 min.
+One full-size cycle of the subtracted arm (`$SCRATCH/kx_tests/lc3_time1.json`): check at 0.02: dF predicted -3.0 %, realised -2.6 %, probe loss
+-3.2 %; the nudge on S: F_gamma x0.991, leverage of e_S x1.001, loss x0.989; the five fit steps: F_gamma on S x0.968, leverage of e_S x1.45
+(the half-bounce jump of LIFT_STEP 12), loss S x0.834.
+Predictions: (a) control: F_gamma on S falls 1-3 % per cycle from the fit alone; e_S's leverage jumps ~x1.45 in cycle 0 and is then flat
+within 10 % (LIFT_STEP 12). (b) subtracted drive at 0.02: F_gamma on S ends 10-20 % below the control's (20 nudges of ~-0.9 % if they stay
+consistent); e_S's leverage no higher than the control's (the subtraction removes the output-visible part, where the lift capacity is):
+this arm is a slow-residual fitter, not a lift. (c) unmodified drive at 0.02: F_gamma on S ends below the control's by a comparable amount
+if the five fit steps repair each nudge's fast error (the single-step check gave -1.7 % F_gamma, +20 % probe loss at 0.02); e_S's leverage
+above the control's by up to 2 % per nudge IF the lift of the output-visible part survives the fit, else equal; loss on H above the
+control's by the unrepaired part. (d) the 0.005 arm: a quarter of (c). Falsification: the design has content only if some arm ends with
+BOTH lower F_gamma and higher e_S leverage than the control beyond cycle-to-cycle scatter; a lower F_gamma with equal leverage is the
+error part doing what the fit does, and the F_gamma-drive line closes.
