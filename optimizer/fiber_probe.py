@@ -57,28 +57,8 @@ def main():
     lam_full, _ = power_top(lambda v: Mop(Mop(v)), v0, NPI); R['kappa_full'] = lam_full
     log(f'   unrestricted lambda_max(M_e^2) = {lam_full:.4g} (|m_1| = {math.sqrt(lam_full):.4g}; power {NPI}); {time.time() - t00:.0f}s'); save()
 
-    for s in SPLITS:
-        ts0 = time.time(); mb = mask_below(s); ma = 1.0 - mb; rec = dict(split=s, below_tensors=s, p_below=int(offs[s]), p_above=int(n - offs[s]),
-                                                                       ell2_below=float(sum(prof[:s])), ell2_above=float(sum(prof[s:])))
-        # (b) lift capacity below the split
-        Mop2 = lambda v: mb * Mop(Mop(mb * v)); vs = mb * v0; vs /= vs.norm(); kappa, delta = power_top(Mop2, vs, NPI); delta = mb * delta; delta /= delta.norm()
-        rec['kappa'] = kappa; rec['kappa_share'] = kappa / lam_full
-        Md = Mop(delta); rec['Q_e_unit'] = (2 / N) * float(Md @ Md); rec['cos_Mdelta_JTe'] = float(Md @ JTe) / float(Md.norm() * JTe.norm())
-        log(f'   split {s} ({NAMES[s] if s < len(NAMES) else "head only above"}; {offs[s]} params below): leverage of e below / above {rec["ell2_below"]:.3e} / {rec["ell2_above"]:.3e}; '
-            f'kappa_s {kappa:.4g} = {kappa / lam_full:.3f} of the unrestricted; Q_e per unit step (2/N)||M_e delta||^2 {rec["Q_e_unit"]:.3e} (= {rec["Q_e_unit"] / ell2:.3g} x ell^2); cos(M_e delta, J^T e) {rec["cos_Mdelta_JTe"]:+.3f}')
-        # (c) compensation above the split: y = argmin ||J_>= y + J_< delta||, CG on the normal equations
-        Jd = Jv(XB, delta); rhs = -(ma * JT(XB, Jd)); Gup = lambda y: ma * JT(XB, Jv(XB, ma * y))
-        y = torch.zeros_like(rhs); rr = rhs.clone(); pq = rr.clone(); rs = float(rr @ rr); rs0 = rs
-        for _ in range(NCG):
-            Gp = Gup(pq); a_ = rs / max(float(pq @ Gp), 1e-30); y += a_ * pq; rr -= a_ * Gp; rsn = float(rr @ rr); pq = rr + (rsn / rs) * pq; rs = rsn
-        v = delta + y; Jvv = Jv(XB, v); nv = float(v.norm()); vh = v / nv
-        JdI = Jv(XI, delta); JvI = Jv(XI, v)
-        rec['comp'] = dict(norm_y_over_delta=float(y.norm()), cg_residual=math.sqrt(rs / rs0), resid_B=float(Jvv.norm() / Jd.norm()), resid_I=float(JvI.norm() / JdI.norm()),
-                           out_change_I_over_B=float((JvI.norm() / math.sqrt(NI_)) / (Jvv.norm() / math.sqrt(N))), cos_v_g=float(vh @ ghat), vGv=(2 / N) * float(Jvv @ Jvv) / nv ** 2, dGd=(2 / N) * float(Jd @ Jd))
-        log(f'      compensation: |y|/|delta| {rec["comp"]["norm_y_over_delta"]:.3g}, CG residual {rec["comp"]["cg_residual"]:.3g}; output change left ||J v|| / ||J delta||: B {rec["comp"]["resid_B"]:.3g}, I {rec["comp"]["resid_I"]:.3g} '
-            f'(per-output change on I / on B {rec["comp"]["out_change_I_over_B"]:.3g}); v^T G v {rec["comp"]["vGv"]:.3e} (delta: {rec["comp"]["dGd"]:.3e}); cos(v, g) {rec["comp"]["cos_v_g"]:+.3f}')
-        # (d) along v_hat: quartic, predicted lift, scan, step, realised lift
-        Jw = Jvv / nv; fww = f2(XB, vh, vh); Mw = Mop(vh)
+    def evaluate(vh, Jw, rec):                                         # along the unit direction vh with J vh = Jw: quartic, scan, two steps
+        fww = f2(XB, vh, vh); Mw = Mop(vh)
         c1, c2, c3, c4 = 2 * float(r @ Jw) / N, (float(Jw @ Jw) + float(r @ fww)) / N, float(Jw @ fww) / N, float(fww @ fww) / 4 / N
         Lq = lambda t: c1 * t + c2 * t ** 2 + c3 * t ** 3 + c4 * t ** 4
         roots = np.roots([4 * c4, 3 * c3, 2 * c2, c1]); roots = [float(x.real) for x in roots if abs(x.imag) < 1e-9 * max(1, abs(x.real))]
@@ -113,7 +93,36 @@ def main():
             if ok and (best is None or ts[ok[-1]] > best[1]): best = (sg, float(ts[ok[-1]]))
         rec['step_budget'] = after(best[0], best[1], f'within a {BUD:.0%} loss budget on B') if best else None
         rec['quartic']['minimiser_step'] = (mins[0] if mins else None); rec['scan'] = {str(k): v for k, v in scan.items()}
+
+    for s in SPLITS:
+        ts0 = time.time(); mb = mask_below(s); ma = 1.0 - mb; rec = dict(split=s, below_tensors=s, p_below=int(offs[s]), p_above=int(n - offs[s]),
+                                                                       ell2_below=float(sum(prof[:s])), ell2_above=float(sum(prof[s:])))
+        # (b) lift capacity below the split
+        Mop2 = lambda v: mb * Mop(Mop(mb * v)); vs = mb * v0; vs /= vs.norm(); kappa, delta = power_top(Mop2, vs, NPI); delta = mb * delta; delta /= delta.norm()
+        rec['kappa'] = kappa; rec['kappa_share'] = kappa / lam_full
+        Md = Mop(delta); rec['Q_e_unit'] = (2 / N) * float(Md @ Md); rec['cos_Mdelta_JTe'] = float(Md @ JTe) / float(Md.norm() * JTe.norm())
+        log(f'   split {s} ({NAMES[s] if s < len(NAMES) else "head only above"}; {offs[s]} params below): leverage of e below / above {rec["ell2_below"]:.3e} / {rec["ell2_above"]:.3e}; '
+            f'kappa_s {kappa:.4g} = {kappa / lam_full:.3f} of the unrestricted; Q_e per unit step (2/N)||M_e delta||^2 {rec["Q_e_unit"]:.3e} (= {rec["Q_e_unit"] / ell2:.3g} x ell^2); cos(M_e delta, J^T e) {rec["cos_Mdelta_JTe"]:+.3f}')
+        # (c) compensation above the split: y = argmin ||J_>= y + J_< delta||, CG on the normal equations
+        Jd = Jv(XB, delta); rhs = -(ma * JT(XB, Jd)); Gup = lambda y: ma * JT(XB, Jv(XB, ma * y))
+        y = torch.zeros_like(rhs); rr = rhs.clone(); pq = rr.clone(); rs = float(rr @ rr); rs0 = rs
+        for _ in range(NCG):
+            Gp = Gup(pq); a_ = rs / max(float(pq @ Gp), 1e-30); y += a_ * pq; rr -= a_ * Gp; rsn = float(rr @ rr); pq = rr + (rsn / rs) * pq; rs = rsn
+        v = delta + y; Jvv = Jv(XB, v); nv = float(v.norm()); vh = v / nv
+        JdI = Jv(XI, delta); JvI = Jv(XI, v)
+        rec['comp'] = dict(norm_y_over_delta=float(y.norm()), cg_residual=math.sqrt(rs / rs0), resid_B=float(Jvv.norm() / Jd.norm()), resid_I=float(JvI.norm() / JdI.norm()),
+                           out_change_I_over_B=float((JvI.norm() / math.sqrt(NI_)) / (Jvv.norm() / math.sqrt(N))), cos_v_g=float(vh @ ghat), vGv=(2 / N) * float(Jvv @ Jvv) / nv ** 2, dGd=(2 / N) * float(Jd @ Jd))
+        log(f'      compensation: |y|/|delta| {rec["comp"]["norm_y_over_delta"]:.3g}, CG residual {rec["comp"]["cg_residual"]:.3g}; output change left ||J v|| / ||J delta||: B {rec["comp"]["resid_B"]:.3g}, I {rec["comp"]["resid_I"]:.3g} '
+            f'(per-output change on I / on B {rec["comp"]["out_change_I_over_B"]:.3g}); v^T G v {rec["comp"]["vGv"]:.3e} (delta: {rec["comp"]["dGd"]:.3e}); cos(v, g) {rec["comp"]["cos_v_g"]:+.3f}')
+        evaluate(vh, Jvv / nv, rec)
         R['per_split'][str(s)] = rec; save()
+    # the held direction's own gradient J^T e (first-order output change K e, small because e is held), in three forms; the plain gradient and a random direction as references
+    R['directions'] = {}
+    rnd = torch.randn(n, device=DEV, generator=gen); rnd /= rnd.norm()
+    for tag, m in (('JTe_full', torch.ones(n, device=DEV)), ('JTe_head', 1.0 - mask_below(len(sizes) - 1)), ('JTe_nohead', mask_below(len(sizes) - 1)), ('grad', None), ('random', None)):
+        ts0 = time.time(); u = (m * JTe) if m is not None else (ghat if tag == 'grad' else rnd); u = u / u.norm(); Ju = Jv(XB, u); rec = dict(direction=tag, uGu=(2 / N) * float(Ju @ Ju), cos_u_g=float(u @ ghat), share_of_JTe=(float((m * JTe).norm() ** 2 / JTe.norm() ** 2) if m is not None else float('nan')))
+        log(f'   direction {tag}: u^T G u {rec["uGu"]:.3e} (= {rec["uGu"] / ell2:.3g} x ell^2), cos(u, g) {rec["cos_u_g"]:+.3f}, share of ||J^T e||^2 {rec["share_of_JTe"]:.3f}')
+        evaluate(u, Ju, rec); rec['secs'] = time.time() - ts0; R['directions'][tag] = rec; save()
     log(f'wrote {OUT} ({time.time() - t00:.0f}s)')
 
 
