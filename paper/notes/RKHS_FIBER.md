@@ -941,3 +941,9 @@ scale-invariant groups is a learning-rate change and is to be compared with weig
 What the theory makes gauge-invariant: the function f and its changes; the kernel's action on functions, K as an operator on outputs, with
 lambda measured against the schedule's integrated lr (lambda A). A rescaling of a scale-invariant block by c multiplies its contribution to K
 by 1/c^2 and is exactly equivalent to multiplying that block's learning rate by 1/c^2.
+10.16, correction before reading (2026-10-20 22:35): the combined step delta = -lr g + tau m_perp has first-order lift (-20 + 34 rho) per unit
+of gradient step at the stored state (GD's own -20 plus rho times u_perp's +34), so rho = 0.5 is still anti-lift (-3 per step against GD's
+-20) and prediction (a)'s +30 % was arithmetic that ignored GD's own term. Positive first-order lift needs rho > 0.6; a second arm at rho =
+1.5 (+31 per step) runs on the same control, same prediction (a) for it. Also: the static numbers of `lw.json` are at the stored SOAP state,
+whose residual on S has kernel quotient 3.66; after 500 SGD steps the quotient is 0.12 (the fast error gone, 95-99 % of the residual's
+energy held), so the rates at the state where the run lives are not those numbers.
