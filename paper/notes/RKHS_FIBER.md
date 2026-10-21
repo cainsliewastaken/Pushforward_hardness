@@ -769,3 +769,25 @@ budgeted arm's steps shrank 0.027 -> 0.004 as the fitter's progress per interval
 - (d) the fixed arm +5.1 % on H (predicted 0-4 % above: worse by one point); the budgeted arm +0.1 % (predicted 0-2 % below: FAILED, nothing
   either way). The plain fitter does not convert the lift: at the exchange rate of 10.11 the fixed arm pays 5 % net and the budgeted arm,
   spending only what the fitter's own progress allows, has nothing to convert.
+
+### 10.13 Round 5: the turning point (designed 2026-10-20; `lift_sgd.py` LRC, PROJC; predictions before the run)
+
+The user's requirement: the comparison is meaningful only once the lift has been removed, spent or relaxed, so that the lifted arm is
+"just SGD again"; the turning point is where, if ever, its loss crosses below the control's. A decay to zero cannot reach that point:
+relaxation and removal both scale with the learning rate (Theorem 19, Prop. 29), so the integrated learning rate is the clock and a schedule
+ending at zero stops the clock with the stock unspent (round 2: stock x1.6 at the end, held-error ratio flat for the last 0.6 of
+integrated lr). Round 5 uses a constant-rate cooldown so the clock is uniform, long enough to spend or relax the stock, and reads the curves.
+Design: 18k, SGD 5e-3, batch 128; 1500 held steps with lift steps every 100 (v_tau, tau 0.5, T = 0.05, the projected fitter PU = 10), then
+6000 steps at the constant rate 2.5e-3 (A = 15; the stock's lifetime under the projected fitter is A ~ 20, under the plain fitter A ~ 1).
+Arms: control (plain SGD throughout, same schedule); control with the projected fitter throughout (to separate the projection's own effect
+over 7500 steps); lift with the projection kept ON through the cooldown (the stock is spent by removal only: the most the lift can convert);
+lift with the projection OFF in the cooldown (the stock relaxes as well as converts: the practical case, "just SGD again"). Scoring every 25
+(leverage, loss S), 250 (F_gamma, loss H).
+Predictions: (1) proj-ON cooldown: the stock ratio stays above 2 through A = 15; the held-error ratio, +10-15 % at the end of the held phase,
+falls below 1 by A ~ 2 (step ~2300; round 2's decay converted 9 % of the held error per unit A at a stock of 2) and reaches ~0.7 by A = 15;
+the loss-H ratio crosses 1 between A = 2 and 4 (steps 2300-3100), once the non-held residue (round 2: 3 points) is removed at the fast rate,
+and ends 5-15 % BELOW the control. (2) proj-OFF cooldown: the stock ratio is back to ~1.1 within 400 steps (A = 1); the loss ratio bottoms at
++2-5 % and never crosses 1: the turning point does not exist under the plain fitter at this exchange rate. (3) the projected control equals
+the plain control within 0.5 % throughout. Falsification: (1) fails if the loss-H ratio of the proj-ON arm is above 1 at A = 15 with the stock
+still above 1.5 (the lift converts held error but the loss penalty sits elsewhere, e.g. in the changed kernel's fast error); (2) fails in the
+useful direction if the proj-OFF arm crosses 1.
