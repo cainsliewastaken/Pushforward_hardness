@@ -561,3 +561,34 @@ converting at 1.5-2 times the control's rate for 3 cycles). Falsification: (b) f
 the cost model's error; (d) fails in the useful direction if F_gamma ends more than 3 % below the control's after cooldown, and in the
 useless direction if it ends above the control's. The written expectation is small and free, like the first-order floor drive of 10.5
 (F_gamma -3.3 %, loss -2.7 %): the budget caps the stock, and 10.6 says the stock is what the cooldown converts.
+
+### 10.8 Gradient descent on the loss with lift steps, then a decay, against gradient descent alone (designed 2026-10-20; `lift_sgd.py`, `launch_lsgd_node.sh`; predictions written before the run)
+
+Why: 10.6's test was 65 exact fit steps (2080 pairs; the SOAP run saw 3.07 million). The net effect of lift is an integral over the
+cooldown of the extra removal rate, Theorem 19's exp(-integral lambda dt), paid for by held error added up front; 65 steps cannot measure its
+sign. The user's question is whether lift steps plus a cooldown beat training on the loss alone, at training length, with the plain
+fitter. SOAP is not part of this test.
+Setting: the SOAP 18k state of seed 4 (its run: batch 128, lr 4.24e-3 held throughout, no decay); from it, plain SGD on fresh 128-pair
+batches, no momentum, no weight decay, lr 5e-3 (the top of K at 18k is 222, the edge of stability 2/222 = 9e-3; 60 steps at 5e-3 on the login
+GPU: loss H x0.913, no instability) held for 4800 steps, then linear to 0 over 1200 (the decay = the cooldown; integrated lr of the decay
+A = 3.0). LIFT STEP every KL steps during the held phase: a fresh 16-pair probe batch, its held direction e, the floor direction v* as in
+10.6 (fast share of J v* ~0.02-0.1), the SIGN chosen so that the first-order loss change t (2/N) <r, J v*> is negative (10.6's lift is 662
+ell^2 per unit squared step, second order and even in the sign; 10.6 continued the sign and so paid the linear loss term with a random
+sign), the weights displaced by T v*. Scoring on one fixed 64-pair set S in every arm: every 25 steps the leverage of the fixed e_S and
+<e_S, r> (one J^T product), every 100 steps F_gamma and the slow share; the held-out loss on H (256 pairs) every 500 steps and at the end.
+Arms: control; T 0.05 every 100 (48 lift steps); T 0.05 every 500 (9); T 0.02 every 100. The result is the end-of-decay loss on H.
+Predictions:
+(1) The leverage stock persists under SGD: the lift sits below gamma ~ 0.2 where SGD at 5e-3 removes at most 0.1 % per step, so one lift
+    step's leverage decays with a lifetime of order 1000 steps (10.6's exact fitter: x0.8 per 5 steps). In the 0.05-every-100 arm the leverage
+    of e_S measured just before each lift step grows across lift steps and is above twice the control's by step 2000.
+(2) The drive arm's loss on S during the held phase is above the control's by 3-10 %: the error each lift step adds is on the slow modes.
+    The sign choice cuts each lift step's added loss by between a third and all of it (measured: b T against a T^2 at each lift step; 10.6
+    had a T^2 = 3-5 % of the loss at T = 0.05).
+(3) The end: the decay removes held error as exp(-lambda A); a leverage ratio of 2 on the held direction doubles its lambda; if that lambda is
+    near gamma ~ 0.2 the drive arm's held error ends a factor exp(-0.2 x 3) ~ 0.55 below the control's relative to an added-error ratio of
+    1.05-1.10: held error -40 %, loss on H a few % below the control in the 0.05-every-100 arm; the 0.02 arm less; the every-500 arm much less.
+    Least certain: it assumes the held direction's lambda is near gamma; if it is well below, neither arm removes it in this decay and the
+    result is a wash (the 100-step F_gamma scores show which).
+(4) Failure reads: the leverage before each lift step not growing (the stock does not persist under SGD; (1) wrong); every drive arm's
+    end-of-decay loss on H at or above the control's ((3) wrong: no conversion at this A); a divergence (loss S > 10 x start stops the arm).
+Cost: an SGD step ~0.1 s at TF32 (the probe and scores stay fp32), a lift step ~1000 passes on 16 pairs; the every-100 arms are the slowest.
