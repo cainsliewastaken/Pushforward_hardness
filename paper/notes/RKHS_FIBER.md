@@ -874,3 +874,27 @@ cooldown at +5-10 % and falls toward 1 at the extra removal rate, 0.0034 x 0.3 x
 about 1 % of the loss; it does NOT cross 1 and ends +3-8 % above the control; the stop fires on the plateau, not on the stock. A crossing
 below 1 falsifies (c) in the useful direction and is the first positive result; the written expectation is that the correct run of the
 method as defined fails by the exchange rate, with the cross term now measured as the reason.
+Round 5 result (2026-10-20 21:55; `$SCRATCH/kx_tests/lhz_node/r5_*.json`; 16-pair probe, v_tau at tau 0.5, SIGN=2, projected fitter in the held phase;
+1500 held + 6000 at the constant rate 2.5e-3, A = 7.5 + 15). Arm / control through the cooldown:
+
+| step (A) | proj ON in the cooldown: stock, loss S, F_gamma, loss H | proj OFF: stock, loss S, F_gamma, loss H |
+|---|---|---|
+| 1475 (7.4), before the last lift step | 3.44, 1.147, -, - | 3.44, 1.147, -, - |
+| 2000 (8.8) | 1.72, 1.058, 1.021, 1.064 | 1.20, 1.052, 1.019, 1.057 |
+| 3000 (11.3) | 1.53, 1.027, 1.013, 1.032 | 0.97, 1.020, 1.010, 1.024 |
+| 5000 (16.3) | 1.56, 1.013, 1.007, 1.017 | 0.98, 1.009, 1.005, 1.011 |
+| 7500 (22.5) | 1.42, 1.009, 1.005, 1.012 | 0.99, 1.005, 1.003, 1.006 |
+
+Removal rate of the error along e_S by the training gradient, mean over the cooldown: -0.07 (proj ON), -0.08 (proj OFF), control +0.16.
+The projected control: loss equal to the plain control's within 0.1 % throughout, stock 1.1-1.2 (the projection alone lifts e_S by 20 %).
+- THERE IS NO TURNING POINT. With the projection off the arm is "just SGD again" by A ~ 2.5 (stock 1.0 at step 2500) and its loss converges to
+  the control's FROM ABOVE, +3.0 % at A = 10, +0.5 % at A = 22.5, still falling and never crossing: the excess is the error the lift steps added
+  being removed at the slow rate, and the lift they built removed nothing extra (the removal rate along e_S is below the control's throughout).
+  With the projection on, the stock is held at 1.4-1.6 and the loss converges more slowly (+0.9 % at the end): holding the lift costs more
+  than the lift returns.
+- Predictions of 10.13: (1) FAILED on every count (stock 1.5 not > 2: the projection could not hold a 15-step stock, only a 1.5x one; the
+  held-error ratio never below 1; loss H +1.2 % at the end, not 5-15 % below); (2) held (stock back at 1.0 within 1000 steps; never crosses;
+  the "bottom at +2-5 %" was instead a slow convergence to 1 from above); (3) held (0.1 %).
+- Together with 10.14: the leverage of a 16-pair probe's held direction is batch-specific, the lift step's output change is reversed by the
+  population and the raised leverage speeds the reversal; the population's held direction (probe 256) gains 11 % of removal rate per lift
+  step. The run as specified (10.15, probe 256) is the last test of the method as defined.
