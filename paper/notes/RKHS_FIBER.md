@@ -425,3 +425,32 @@ x1.05 and the loss on B by less than 2 % (floor: no fast output change), and tra
 first-order KKT residual ||Pi grad ell^2|| / ||grad ell^2|| is below 0.3. Falsification: a kappa_floor above 0.3 of the unconstrained value with
 a realised lift above x1.2 at 0.05 means the floor carries usable second-order lift that the first-order drive did not point at, and the
 second-order floor direction is the drive to use.
+
+### 10.5, results of the 20-cycle arms at 24k on the login GPU (2026-10-20; `$SCRATCH/kx_tests/lift_compound3_soap24000_s4_{ctrl,t0.02,t0.02_filt,t0.005}.json`)
+
+Each cycle = 5 exact fit steps (+ 1 nudge in the drive arms); scored on the fixed 64-pair set S; ratios are arm / control at the same cycle.
+
+| cycle | arm | F_gamma on S | <e_S, r> | leverage of e_S | loss on H | per-nudge on S: F_gamma, leverage, loss | check on the probe batch: dF predicted / realised, probe loss |
+|---|---|---|---|---|---|---|---|
+| 4 | unmodified 0.02 | 0.982 | 0.965 | 2.44 | 1.19 | x0.998, x2.29, x1.20 | -1.8 % / -1.2 %, +19 % |
+| 9 | unmodified 0.02 | 0.975 | 0.960 | 1.84 | 1.31 | x1.000, x1.66, x1.35 | -2.0 % / -1.4 %, +33 % |
+| 14 | unmodified 0.02 | 0.972 | 0.959 | 1.58 | 1.26 | x1.001, x1.60, x1.30 | -1.9 % / -1.4 %, +29 % |
+| 19 | unmodified 0.02 | 0.971 | 0.961 | 1.30 | 1.59 | x1.002, x1.19, x1.67 | -2.1 % / -1.3 %, +63 % |
+| 4 | floor (subtracted at gamma) 0.02 | 0.979 | 0.969 | 1.07 | 0.980 | x0.996, x1.011, x0.999 | -1.5 % / -1.3 %, -1.4 % |
+| 9 | floor 0.02 | 0.971 | 0.962 | 1.10 | 0.973 | x0.998, x0.996, x1.001 | -1.8 % / -1.6 %, -1.6 % |
+| 14 | floor 0.02 | 0.967 | 0.963 | 1.09 | 0.973 | x1.000, x1.001, x1.005 | -1.8 % / -1.5 %, -1.5 % |
+| 4 | unmodified 0.005 | 0.993 | 0.991 | 1.23 | 1.00 | x0.998, x1.22, x1.01 | -1.9 % / -1.4 %, +15 % |
+Control at cycle 19 (x start): F_gamma 0.915, <e_S, r> 0.907, leverage 1.64, loss H 0.773.
+
+- **The unmodified drive is not at a steady state.** Its per-nudge loss cost rises from 19 % to 63 % over 20 nudges, the held-out loss ends 59 %
+  above the control's, and its leverage advantage decays from x2.4 to x1.3: the fit stops repairing the fast error as the state degrades.
+  Prediction (c) fails on the loss and on accumulation; its F_gamma is 2.9 % below the control's.
+- **The floor drive (subtracted at gamma) is small, free and consistent**: F_gamma 3.3 % below the control's, the held component 3.7 points lower,
+  the loss 2.7 % lower, the leverage within the control's scatter (+9 %), at every cycle. Prediction (b) had the sign right and the size
+  three times too large: the per-nudge effect on S (-0.4 %) is a quarter of the effect on the nudge's own probe batch (-1.5 %), the
+  batch-specificity of the error part at 64 pairs (10.3: consistency 0.58).
+- **The quarter nudge** gives a quarter of the leverage advantage at no loss cost (prediction (d)).
+- Reading (the mathematics of the 2026-10-20 reset): at 24k the first-order KKT residual of the held leverage on the floor is small, so the
+  floor drive, the principled direction, is weak there, and the wall-climbing drive buys a transient lift at a loss cost the fit cannot
+  keep repairing. Whether the floor is wider at an earlier state is the 18k / 12k test (queued); whether momentum changes the unmodified
+  drive's decay is the node run.
