@@ -14,7 +14,8 @@ decay; against gradient descent alone. Predictions are written in the note befor
              end: the loss on the fixed held-out set H (NH pairs) and on I (NI pairs). Divergence guard: loss on S above 10 x start stops the run.
   MODE=tau (RKHS_FIBER 10.9/10.10): the FLOW-MAP DIRECTION v_tau = top eigenvector of Phi_tau M_e^2 Phi_tau, Phi_tau = exp(-tau H), H the full loss
              Hessian on the probe batch (ME-step Lanczos, negative Ritz values weighted 1), TAU = LR x KL unless set; EPS > 0: the loss budget of 10.7
-             on the persistent cost (the output change of Phi_tau v on S).
+             on the persistent cost (the output change of Phi_tau v on S). PROJ=1 (10.11): the lift-preserving fitter, g' = g - max(0, <g, u>) u,
+             u = grad ell^2(e) of the last probe batch's held direction, refreshed every PU steps (a probe drawn at the start when LIFT=0).
   python lift_sgd.py  (env SEED, CK, LR, NSTEP, NHOLD, BS, KL, T, LIFT, SIGN, MODE, TAU, ME, NPI, EPS, NB, NS, NI, NH, MS, MSP, ML, ML0, PASSES, GAM, SC, SL, VAL, TF32, PSMOKE, OUT)"""
 import os, sys, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,11 +24,11 @@ import lift_probe as LP
 from lift_probe import K, DEV, log, net, params, flat, unflat, pairs, fwd, loss_on, grad_on, JT, Jv, Mv, set_w, lanczos_out, slow_part, lanczos_par, ritz, n
 E = os.environ.get
 LR = float(E('LR', 5e-3)); NSTEP = int(E('NSTEP', 6000)); NHOLD = int(E('NHOLD', 4800)); BS = int(E('BS', 128)); KL = int(E('KL', 100)); T = float(E('T', 0.05))
-LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU = float(E('TAU', 0)); ME = int(E('ME', 20)); NPI = int(E('NPI', 6)); EPS = float(E('EPS', 0)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
+LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU = float(E('TAU', 0)); ME = int(E('ME', 20)); NPI = int(E('NPI', 6)); EPS = float(E('EPS', 0)); PROJ = int(E('PROJ', 0)); PU = int(E('PU', 10)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
 ML = int(E('ML', 5)); ML0 = int(E('ML0', 8)); PASSES = int(E('PASSES', 2)); GAM = float(E('GAM', 1e-3)); SC = int(E('SC', 100)); SL = int(E('SL', 25)); NBUF = int(E('NBUF', 8)); REPL = int(E('REPL', 100)); VAL = int(E('VAL', 500)); TF32 = int(E('TF32', 1)); SMK = int(E('PSMOKE', 0))
 if SMK: NSTEP, NHOLD, BS, KL, NB, NS, NI, NH, MS, MSP, ML, ML0, SC, SL, VAL, NBUF, REPL = 30, 20, 8, 10, 4, 8, 8, 8, 6, 8, 2, 3, 10, 5, 10, 2, 10
 if MODE == 'tau' and TAU <= 0: TAU = LR * KL                              # the horizon = the integrated lr to the next lift step
-CK = E('CK', 'soap:18000'); TAG = E('TAG', 'ctrl' if not LIFT else f'T{T:g}_k{KL}' + (f'_tau{TAU:g}' if MODE == 'tau' else '') + (f'_eps{EPS:g}' if EPS > 0 else '') + ('' if SIGN else '_cont'))
+CK = E('CK', 'soap:18000'); TAG = E('TAG', ('ctrl' + ('_proj' if PROJ else '')) if not LIFT else f'T{T:g}_k{KL}' + (f'_tau{TAU:g}' if MODE == 'tau' else '') + (f'_eps{EPS:g}' if EPS > 0 else '') + ('_proj' if PROJ else '') + ('' if SIGN else '_cont'))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/lift_sgd_{CK.replace(":", "")}_s{K.SEED}_{TAG}{"_smoke" if SMK else ""}.json'))
 
 
@@ -64,11 +65,11 @@ def main():
         idx = torch.randint(0, NBUF * CH, (BS,), generator=bgen); return XB[idx].to(DEV)[:, None], YB[idx].to(DEV)[:, None]
     log(f'   training stream: buffer of {NBUF} chunks x {CH} pairs, one replaced every {REPL} steps; {time.time() - t00:.0f}s')
 
-    state = dict(v_prev=None)
+    state = dict(v_prev=None, Xp=None, ep=None, u=None, removed=0.0, norm2=0.0, hits=0, nsteps=0)
     def lift_step(step, key, dL):
         X, Y = pairs(NB, key); X, Y = X.to(DEV), Y.to(DEV); N = X[0].numel() * NB; Kop = lambda u: (2 / N) * Jv(X, JT(X, u))
         r = fwd(X) - Y.flatten(); L = lanczos_out(Kop, r, MS); top = float(L['th'].max()); gam = GAM * top; Eg = slow_part(L, gam); e = Eg / Eg.norm()
-        JTe = JT(X, e); ell2 = (2 / N) * float(JTe @ JTe); Me = lambda v: Mv(X, e, v)
+        JTe = JT(X, e); ell2 = (2 / N) * float(JTe @ JTe); Me = lambda v: Mv(X, e, v); state['Xp'], state['ep'] = X, e; state['u'] = None
         def Kplus_fast(u):
             Lu = lanczos_out(Kop, u, MSP); th_ = Lu['th']; c = Lu['S'] @ (np.where(th_ > gam, 1.0 / np.maximum(th_, 1e-30), 0.0) * Lu['S'][0])
             return (2 / N) * JT(X, Lu['b0'] * (torch.from_numpy(c).float().to(DEV) @ Lu['Q']))
@@ -123,7 +124,7 @@ def main():
         return rec
 
     R = dict(ck=CK, seed=K.SEED, tag=TAG, lift=LIFT, sign=SIGN, lr=LR, nstep=NSTEP, nhold=NHOLD, bs=BS, kl=KL, T=T, nb=NB, ns=NS, ni=NI, nh=NH, ms=MS, msp=MSP, ml=ML, ml0=ML0, passes=PASSES, gam_rel=GAM, sc=SC, smoke=SMK,
-             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32, nbuf=NBUF, repl=REPL, mode=MODE, tau=TAU, me=ME, npi=NPI, eps=EPS)
+             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32, nbuf=NBUF, repl=REPL, mode=MODE, tau=TAU, me=ME, npi=NPI, eps=EPS, proj=PROJ, pu=PU)
     def save(): R['secs'] = time.time() - t00; json.dump(R, open(OUT, 'w'), default=float)
     s0 = score(0); R['scores'].append(s0); prev_loss_S = s0['loss_S']; v0 = dict(step=0, loss_H=loss_on(XH, YH), loss_I=loss_on(XI, YI)); R['vals'].append(v0)
     log(f'== lift_sgd {CK} seed {K.SEED} {TAG}: {NSTEP} SGD steps (lr {LR:g} held {NHOLD}, then linear to 0), batch {BS}' + (f'; lift step T {T:g} every {KL} steps, sign {"by first-order loss change" if SIGN else "continued"}' if LIFT else '') +
@@ -131,6 +132,13 @@ def main():
     for step in range(1, NSTEP + 1):
         lr = LR if step <= NHOLD else LR * (NSTEP - step) / (NSTEP - NHOLD)
         Xb, Yb = train_batch(step); g = sgd_grad(Xb, Yb)
+        if PROJ:                                                        # LIFT-PRESERVING FITTER (10.11): remove g's component along grad ell^2(e) when it would lower the leverage of the last probe's e
+            if state['Xp'] is None:
+                Xp, Yp = pairs(NB, 2 * 10 ** 6 + KL); Xp = Xp.to(DEV); Np = Xp[0].numel() * NB; rp = fwd(Xp) - Yp.to(DEV).flatten()
+                Lp = lanczos_out(lambda u: (2 / Np) * Jv(Xp, JT(Xp, u)), rp, MS); Egp = slow_part(Lp, GAM * float(Lp['th'].max())); state['Xp'], state['ep'] = Xp, Egp / Egp.norm(); del Lp
+            if state['u'] is None or step % PU == 0: u_ = Mv(state['Xp'], state['ep'], JT(state['Xp'], state['ep'])); state['u'] = u_ / u_.norm()
+            gu = float(g @ state['u']); state['nsteps'] += 1; state['norm2'] += float(g @ g)
+            if gu > 0: g = g - gu * state['u']; state['removed'] += gu * gu; state['hits'] += 1
         with torch.no_grad():
             for p, x in zip(params, unflat(g)): p.sub_(lr * x)
         if LIFT and step <= NHOLD and step % KL == 0:
@@ -142,6 +150,7 @@ def main():
                 log(f'   DIVERGED at step {step}: loss S {sc["loss_S"]:.3e}'); R['diverged'] = step; save(); return
         if step % VAL == 0 or step == NSTEP:
             vv = dict(step=step, loss_H=loss_on(XH, YH), loss_I=loss_on(XI, YI)); R['vals'].append(vv); sc = R['scores'][-1]
+            if PROJ: R['proj'] = dict(removed_share=state['removed'] / max(state['norm2'], 1e-30), hits=state['hits'], steps=state['nsteps']); vv['proj_removed_share'] = R['proj']['removed_share']
             log(f'   step {step} lr {lr:.2e}: loss H {vv["loss_H"]:.4e} (x{vv["loss_H"] / v0["loss_H"]:.3f}) I {vv["loss_I"]:.4e}; S: loss {sc["loss_S"]:.4e} (x{sc["loss_S"] / s0["loss_S"]:.3f}), F_gamma {sc["F_gamma"]:.3e} (x{sc["F_gamma"] / s0["F_gamma"]:.3f}), '
                 f'leverage of e_S {sc["ell2_eS"]:.3e} (x{sc["ell2_eS"] / s0["ell2_eS"]:.3f}), <e_S, r> {sc["eS_r"]:+.3e}; {time.time() - t00:.0f}s'); save()
     save(); log(f'wrote {OUT} ({time.time() - t00:.0f}s)')
