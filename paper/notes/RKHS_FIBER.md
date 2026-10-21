@@ -1027,3 +1027,10 @@ rate is not clean enough for the fast error to be free.
 - "A preconditioner widens the bounce and sums the lift over more modes" is unsupported after the correction (the drift, not Q, carries
   the lift); retracted to a conjecture.
 - THEORY.md Theorem 55's even-order expansion is withdrawn (correction inserted before section 25); its variational lower bound stands.
+10.18 measurement (2026-10-20 23:02; `$SCRATCH/kx_tests/lhz_node/wall.json`; SGD steady state 500 steps after 18k; probe 128, fast subspace 43
+Ritz modes above 1.0, residual energy on it 0.001; population e_P on 512): one-sided wall moves, output change on the fast subspace (slow
+share 0.000-0.044), sized by added fast error 0.1 x and 1 x the loss, designed (top of the mis-targeted operator, mu*/mu_g = 1.93) and GD's own
+direction: immediate lift of e x1.17 / x2.78 (designed), x1.11 / x1.92 (GD's); of e_P x1.20 / x2.85, x1.13 / x2.25; loss x1.09 / x1.98 at the
+move; after 200 SGD steps: loss / control 1.0000 (free error, Prop. A holds to 1e-4), survival of the lift 0.00-0.07 (the move's lift,
+first and second order, returned; <grad phi_e, delta_net> ~ 0 for these directions), <e_P, r> / control 1.0000. Consistent with the audit:
+free error exists and a one-sided move buys nothing with it.
