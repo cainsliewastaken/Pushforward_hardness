@@ -1034,3 +1034,10 @@ direction: immediate lift of e x1.17 / x2.78 (designed), x1.11 / x1.92 (GD's); o
 move; after 200 SGD steps: loss / control 1.0000 (free error, Prop. A holds to 1e-4), survival of the lift 0.00-0.07 (the move's lift,
 first and second order, returned; <grad phi_e, delta_net> ~ 0 for these directions), <e_P, r> / control 1.0000. Consistent with the audit:
 free error exists and a one-sided move buys nothing with it.
+10.15 result (2026-10-20 23:02; `$SCRATCH/kx_tests/lhz_node/r6_lift256.json`): probe 256, 10 lift steps of 0.05 along the unconstrained direction
+under the projected fitter; the loss reached x3.36 of its start at step 1000 (the unconstrained direction's fast error, which the projection
+forbids the fitter from removing while lift steps continue), recovered in the cooldown; against the control through the cooldown (A 6.2 ->
+20): stock 2.6 -> 2.1 (held by the projection), loss H 1.034 -> 1.012, F_gamma 1.011 -> 1.005, converging to the control from above, never
+below; the stopping rule never fired (the stock never relaxed). The run as the user specified ends +1.2 % on H. Closed, with 10.18's
+audit as the reason: the lift of the stock is a first-order quantity the training reverses, and the error it added was partly held.
+Node 60068955 released 23:04 after 3 h 15 min: rounds 1-7, the probe-size, whole-error and wall measurements.
