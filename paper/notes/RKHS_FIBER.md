@@ -756,3 +756,16 @@ e_S suggests, the slow error (0.8 of the loss) falls by ~15 % more than the cont
 +-5 % of the control, the budgeted arm 0-3 % below, the 0.02 arm 0-5 % below. Decision: any arm 3 % or more below the control on H at the end
 is the first positive result of the program and is rerun at 24k and with a second seed; every arm above the control means the held error
 does not convert at this lambda_e even with the stock held, and the program is closed at this learning rate.
+Round 2 result (2026-10-20, job 60068955; `$SCRATCH/kx_tests/lhz_node/r2_*.json`; the every-50 arm stopped at step 400 with its loss 20-25 %
+above the control's, to free the GPU). End of decay (step 3000), arm / control: fixed 0.05 every 100: loss H 1.051, loss I 1.052, F_gamma 1.020,
+leverage of e_S 1.63; budgeted (EPS 0.5): loss H 1.001, F_gamma 1.000, leverage 1.01. Control's loss H 2.60e-3 (x0.824 its start).
+Trajectory of the fixed arm just before each lift step (loss S / leverage of e_S vs control): step 475: 1.075 / 2.48; 975: 1.139 / 3.99; 1475:
+1.125 / 2.43; 1975: 1.083 / 1.62; 2375: 1.100 / 1.51; through the decay 2600: 1.081 / 2.27, 2800: 1.056 / 1.73, 3000: 1.051 / 1.63. The
+budgeted arm's steps shrank 0.027 -> 0.004 as the fitter's progress per interval shrank; its stock x1.44 at 475 -> x0.99 at 2375.
+- (a) FAILED: the stock peaked at x4.0 (step 975) and declined to x1.5 by the end of the held phase while the per-step lift on the probe
+  stayed x5.6-7.3: the lift of e_S by later steps fell (x4.5 -> x2.0 per step on S) as the state moved away from e_S's own probe, and the
+  plain fitter relaxed it in ~200 steps; the stock is a steady state of replenishment against relaxation, not an accumulation.
+- (b) held (loss S 7.5-14 % above). (c) held for the loss (within 0.8 %), the stock as predicted early (x1.4-1.8) then gone.
+- (d) the fixed arm +5.1 % on H (predicted 0-4 % above: worse by one point); the budgeted arm +0.1 % (predicted 0-2 % below: FAILED, nothing
+  either way). The plain fitter does not convert the lift: at the exchange rate of 10.11 the fixed arm pays 5 % net and the budgeted arm,
+  spending only what the fitter's own progress allows, has nothing to convert.
