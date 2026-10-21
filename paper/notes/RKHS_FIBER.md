@@ -808,3 +808,19 @@ Round 4, the 0.02 arm (2026-10-20; `$SCRATCH/kx_tests/lhz_node/r4_T02_proj.json`
   the slow directions are batch-specific), so the rate did not move. Lift as defined, the leverage of a batch's held direction, is not the
   removal rate under SGD; the removal rate is the cross term between the held direction's features and the residual's, across batches.
   `lift_sgd.py` now records it every 25 steps (rate_eS = <J_S^T e_S, g_B>, and its cosine); round 5 reports it in every arm.
+Round 4 complete (2026-10-20 21:09; `$SCRATCH/kx_tests/lhz_node/r4_*.json`). End of the 3000-step decay (A = 15 in all), arm / control:
+
+| arm (projected fitter) | loss H | F_gamma | stock through the decay | <e_S, r> | lift steps' share of ||g||^2 removed |
+|---|---|---|---|---|---|
+| 0.02 every 100 | 1.026 | 1.011 | 3.7 -> 3.3 | 0.992 | 0.48 |
+| 0.05 every 100 | 1.018 | 1.009 | 1.5 flat | 0.997 | 0.08 |
+| 0.05 every 100, budget 0.5 | 1.022 | 1.010 | 3.1 -> 2.6 | 0.994 | 0.42 |
+
+(The 0.05 arms ran with the alternating sign rule; the fixed 0.05 arm's stock had just been undone at 1475 (2.85 after 2.4 and 1.1 alternation).)
+- (a) failed (the stock alternated, the design error above), (b) held (loss S +14.5 % at 1475 for the fixed arm, +1.9 % budgeted, +2.1 %
+  for 0.02), (c) FAILED in the useless direction: every arm ends above the control on H by 1.8-2.6 %, with the stock held at 1.5-3.7 x
+  through a decay of A = 7.6 and the error along e_S removed no faster than the control's (ratio 0.992-0.997, flat from step 2000).
+- By 10.12's decision rule the held-phase lift program at this learning rate is CLOSED: the stock is held, the decay is long, and the
+  held error does not convert, because the leverage of a batch's held direction is not the removal rate under SGD (the cross term
+  <J_S^T e_S, J_B^T E_B> is; see the 0.02 arm's entry). Round 5 (the turning point, constant-rate cooldown, removal rate recorded) runs
+  to complete the record.
