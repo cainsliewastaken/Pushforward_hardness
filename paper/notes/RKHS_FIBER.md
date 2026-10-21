@@ -791,3 +791,20 @@ and ends 5-15 % BELOW the control. (2) proj-OFF cooldown: the stock ratio is bac
 the plain control within 0.5 % throughout. Falsification: (1) fails if the loss-H ratio of the proj-ON arm is above 1 at A = 15 with the stock
 still above 1.5 (the lift converts held error but the loss penalty sits elsewhere, e.g. in the changed kernel's fast error); (2) fails in the
 useful direction if the proj-OFF arm crosses 1.
+Round 4, the 0.02 arm (2026-10-20; `$SCRATCH/kx_tests/lhz_node/r4_T02_proj.json`; the 0.05 arms finish later):
+- DESIGN ERROR found and fixed: the sign rule "first-order loss change negative" (SIGN=1) flips the direction's orientation on alternate
+  lift steps, and the first-order lift term <M_e v, J^T e_S> t is odd in the sign, so each step undid the previous one's lift of e_S: the
+  stock just before each lift step alternated 4.9, 0.9, 4.7, 0.9, 4.4, 1.1, ... through the held phase. The loss sign term was 6-8 % of the
+  quadratic term and bought nothing. Replaced by SIGN=2, the sign with <M_e v, J^T e> > 0 (10.6's continuity, made exact). The 0.05 arms of
+  round 4 ran with the old rule; round 5 runs with the new one.
+- THE DECISIVE MEASUREMENT: the error along the lifted direction, <e_S, r>, through the decay. The projected fitter held the stock at
+  x3.2-3.7 the control's for the whole 3000-step decay (A = 7.6), and <e_S, r> fell by 0.6 % in the lift arm against 1.3 % in the control
+  over the same span (106.4 -> 105.7 vs 107.6 -> 106.5). Three times the leverage on e_S, no faster removal of the error along e_S. F_gamma
+  ratio 1.016 -> 1.011, loss H 1.042 -> 1.026: the arm ends +2.6 % on H.
+- Why, in the chain's terms: under SGD on fresh batches B the change of the residual on S is dE_S = -lr J_S J_B^T E_B, so the removal of the
+  error along e_S per unit lr is <J_S^T e_S, J_B^T E_B>: the inner product of the held direction's feature vector with the TRAINING
+  GRADIENT. The leverage (2/N)||J_S^T e_S||^2 = e_S^T K_S e_S is the rate only for gradient flow on S itself (Theorem 19 on one batch). The
+  lift raised ||J_S^T e_S|| x1.8 by adding feature directions M_e delta that do not overlap the training gradients of other batches (13.2:
+  the slow directions are batch-specific), so the rate did not move. Lift as defined, the leverage of a batch's held direction, is not the
+  removal rate under SGD; the removal rate is the cross term between the held direction's features and the residual's, across batches.
+  `lift_sgd.py` now records it every 25 steps (rate_eS = <J_S^T e_S, g_B>, and its cosine); round 5 reports it in every arm.
