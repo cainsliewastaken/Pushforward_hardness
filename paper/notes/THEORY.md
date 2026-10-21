@@ -1692,10 +1692,20 @@ and the -d^T grad^2 phi d cancels the two half-quadratics. Correct statement: th
       phi(theta_{k+2}) - phi(theta_k) = grad phi . (delta_k + delta_{k+1}) + O(|delta|^2),
 first order in the DRIFT; the oscillation acts on the kernel only through the drift it induces. Exactly, over two steps theta_{k+2} - theta_k = -eta [grad L(theta_k) + grad L(theta_{k+1})] and the change of any frozen kernel form
 is the stage identity (2/N)[2 <Psi^T v, D> + ||D||^2] with D the full change of Psi^T v between theta_k and theta_{k+2}: the oscillation acts
-on the kernel only through this two-step net displacement. Its leading Taylor coefficient under the period-2 hypothesis is the
-self-stabilisation drift of Damian-Nichani-Lee, -(eta/2) |d|^2 grad lambda_1 for d along v_1, whose leading effect on a fixed direction e
-is -(eta/2) |d|^2 <grad phi_e, grad lambda_1>: the edge lifts e, at that order, iff grad phi_e is anti-aligned with grad lambda_1. The exact
-statement is the two-step net displacement itself (RKHS_FIBER 10.22 (6)).
+on the kernel only through this two-step net displacement. Under the period-2 hypothesis with iterates at c -+ d/2 (d = one full step),
+grad L(c - d/2) + grad L(c + d/2) = 2 grad L(c) + (1/4) grad^3 L[d, d] + O(d^4), so the two-step displacement is
+      -2 eta grad L(c)  -  (eta/4) |d|^2 grad^3 L[d-hat, d-hat]  +  O(eta |d|^4),
+the ordinary descent plus the oscillation-induced drift (Damian-Nichani-Lee's per-step formula uses their half-amplitude; with the full
+step the factor is eta/4, checked numerically in the 2026-10-21 audit). The oscillation is along the top eigenvector u of grad^2 L =
+(2/N)(J^T J + M_E) in WEIGHT space, and grad^3 L[u, u] = grad lambda_max(grad^2 L) (Hellmann-Feynman for the Hessian); only in the Gauss-Newton
+approximation u = J^T v_1 / ||J^T v_1|| does this reduce to (4/N) M_{v_1} J^T v_1 = grad phi_{v_1}, the M_E part adding (2/N)(J^T f''[u,u] +
+T_E[u,u]) of the same order (its J^T f''[u,u] part is a row-space vector: the drift also creates fast error that the descent then removes).
+The effect on a fixed direction e over a period is grad phi_e . (that two-step displacement), whose oscillation part is, at this order and
+in the Gauss-Newton approximation, -(eta/4)|d|^2 <grad phi_e, grad phi_{v_1}>; the ordinary-descent part is the first-order term along the
+residual (RKHS_FIBER 10.16's "-20 per unit step"), not higher order. "The sharpness decreases over a period iff ..." holds only up to the
+rotation term O(eta^2 |d|^4) (the lower bound is one-sided). Normalisation inside Theorems 54-55: with phi_v = (1/n)||Psi^T v||^2 and g_v =
+Psi^T v / n, |g_v|^2 = phi_v / n, and d^T grad^2 phi d = (2/n)|S(v) d|^2 + 2 <g_v, T(v)[d, d]>, so Theorem 55's "Q = |S(v_1) d|^2" is |S(v_1) d|^2 / n
+(audit 2026-10-21). The exact statement is the two-step net displacement itself (RKHS_FIBER 10.22 (6)).
 The lower bound lambda_1(theta_{k+2}) - lambda_1(theta_k) >= [bracket] - rot_k stands (variational); the two-sided statement about the
 even-order terms does not. This is consistent with Theorem 12 (lift is a state function: net lift is set by net displacement), which
 the withdrawn claim contradicted. The self-stabilisation condition becomes: the sharpness decreases over a period iff grad lambda_1 .

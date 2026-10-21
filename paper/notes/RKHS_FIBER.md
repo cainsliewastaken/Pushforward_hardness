@@ -1231,3 +1231,49 @@ trajectory's displacement has a component in ker Jbar along grad-bar phi_e, by (
 own (1)); the coupling matrix is the leading coefficient of (5); the probe-256 cross term is (2) with the residual's change removed; the
 budget of 10.16 is (1) per step split by the origin of the displacement. The theory has no fast/slow split, no truncation and no projector;
 the exact fitter's projector is the instrument's.
+
+
+### 10.23 Independent audit of 10.16-10.22 (2026-10-21 00:30; an adversarial agent, numpy checks on a 2-layer toy net; corrections applied)
+
+WRONG, corrected:
+1. Series A's second-order term (10.19, 10.20 Claim 2, 10.20 series form; three mutually inconsistent signs). The fibre condition fixes only
+   the fast-row-space part of delta^{(2)}; the null-space part, which is the whole surviving displacement, is set by the FIT'S PATH. A
+   one-shot post-move pseudoinverse gives delta_net^{(2)} = -(I - P) M_u delta + J^T G^-1 (f''[delta, J^T u] - (1/2) f''[delta, delta]) (the variation of
+   (J J^T)^-1 contributes: it projects M_u delta onto the null space and flips the f'' sign), and that step is not a converged fit. A CONVERGED
+   Gauss-Newton fit of delta = T J^T u gives
+         delta_net = -T^2 (I - P_row,fast) M_u J^T u + O(T^3),   no f'' term;
+   a gradient-descent fit at step eta gives, per eigenmode u_j, the coefficient c_j = 1/(2 - eta lambda_j) (1/2 for gradient flow, 1 for one
+   Newton step; lambda_j/(lambda_j + lambda_k) on the (j, k) cross terms in the flow limit). Toy: GN ratio 0.99-1.00, cosine 0.9996+; flow
+   ratio 0.497; the notes' formula cosine 0.71-0.92 with the truth. In 10.22's language: the leading coefficient of (5) is
+   -c_u T^2 (I - P) M_u J^T u, path-dependent through c_u.
+2. Claim 2 / 10.19's coupling. Delta phi_e = -(4/N) c_u T^2 <(I - P) M_e J^T e, M_u J^T u>: the 4/N is right, the coupling must be PROJECTED off the
+   fast row space (toy: 4-13 % of the norm), and c_u = 1/(2 - eta lambda_u) is 0.50-1.1 at the measured eta lambda (lr 5e-3, Ritz 1-221), not
+   1. Rescored: mode 39's residue is 8 x the corrected prediction, not 4 x; the unfixed first-order part accounts for 63 % of the gap; (d) "within
+   a factor of 3" was NOT met. "C_uu > 0 hence fixing u flattens u" stands with the projected norm.
+3. The Theorem 55 correction's drift. Factor: with d the full step the oscillation-induced drift is -(eta/4)|d|^2 grad^3 L[d-hat, d-hat] (the
+   -(eta/2) was Damian-Nichani-Lee's per-step form with the half-amplitude replaced by the full step; numerically confirmed). Incomplete: the
+   per-period displacement also contains the ordinary descent -2 eta grad L(c), which is the "-20 per unit step" first-order term, not O(|d|^4).
+   Identification: the edge oscillates along the top eigenvector u of grad^2 L (weight space); grad^3 L[u,u] = grad lambda_max(grad^2 L), equal to
+   grad phi_{v_1} only in the Gauss-Newton approximation, the M_E part adding (2/N)(J^T f''[u,u] + T_E[u,u]) of the same order. "iff" holds only up
+   to the rotation term O(eta^2 |d|^4). The "-rot_k" in the lower bound is spurious. THEORY.md's block corrected accordingly.
+4. Claim 3's second order. Delta rho_e at fixed E has, at O(eta^2), also (1/2)<T_e[delta,delta], J^T E> + (1/2)<J^T e, T_E[delta,delta]> (third
+   derivatives), of the same order as <M_e delta, M_E delta>; "Q enters the removal rate only through <M_e delta, M_E delta>" is NOT established.
+   For e = E: Delta rho_E = -eta N g^T M_E g + O(eta^2); the "-20" is the lift of phi_{E/||E||} per unit step length, a different normalisation
+   (sign agrees). 10.22 (2) is the exact form and is unaffected.
+5. Theorem 54's normalisation: |g_v|^2 = phi_v / n (not phi_v); d^T grad^2 phi d = (2/n)|S(v) d|^2 + 2 <g_v, T(v)[d,d]>; Theorem 55's Q should be
+   |S(v_1) d|^2 / n. Corrected in THEORY.md.
+6. The sign of the first term of delta_net in the 10.18 AUDIT block (should be -M_u d); the three versions of delta_net are superseded by 1.
+7. Theorem 12 as used: "lift is a state function" is the definition of phi_v(theta) = v^T K(theta) v; Theorem 12 is that fact as a telescoping
+   sum. The uses are consistent with it FOR A FIXED e; the held direction e = E_gamma / ||E_gamma|| and v_1 move with theta, which nothing in
+   10.18-10.22 accounts for. (Open.)
+8. The edge term (16/N^2) C_{e v_1}: the arithmetic is right; it inherits 3 (eta/4, grad lambda_max(grad^2 L), the missing descent term).
+9. 10.19's C_uu should be the projected norm; prediction (b) applied an edge formula to an SGD control at eta lambda_1 ~ 1.1, not at the edge.
+VERIFIED: the Theorem 55 withdrawal (no d-dependence of the frozen form over a period; the variational lower bound); Prop. A's exp(-2 lambda A)
+(dE/dt = -K E with K = (2/N) J J^T; energies exp(-2 lambda A)); rho_e and its fresh-batch form <J_S^T e, g_B>; grad phi_u = (4/N) M_u J^T u, Cross
+and Q as in section 25; <M_e a, b> = <e, f''[a, b]> and Claim 3's first-order rewriting; Claim 1 (delta^{(1)} = the no-fast-output-change part);
+the exact state-function form; the 16/N^2 arithmetic; Prop. 29 as a Lyapunov statement.
+STATUS AFTER THE AUDIT. The exact framework of 10.22 stands with (5) and (6) read through corrections 1 and 3: the lasting displacement of a
+fixed move is -c_u T^2 (I - P) M_u J^T u + O(T^3) with c_u set by the fitter's path, which is 10.21's statement (the non-Gauss-Newton part of
+the averaged Hessian rotates displacement into ker J) with its coefficient now known; the measured couplings of 10.19 were unprojected and
+unscaled and are to be recomputed with (I - P) and c_u before any sign is read from them; the "which error learns" answer is unchanged in
+form (projected coupling, second order in the amplitude, free when fast) and weaker in evidence (the one quantitative check missed by 8 x).
