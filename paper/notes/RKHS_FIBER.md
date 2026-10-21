@@ -1277,3 +1277,27 @@ fixed move is -c_u T^2 (I - P) M_u J^T u + O(T^3) with c_u set by the fitter's p
 the averaged Hessian rotates displacement into ker J) with its coefficient now known; the measured couplings of 10.19 were unprojected and
 unscaled and are to be recomputed with (I - P) and c_u before any sign is read from them; the "which error learns" answer is unchanged in
 form (projected coupling, second order in the amplitude, free when fast) and weaker in evidence (the one quantitative check missed by 8 x).
+
+### 10.24 The tilt preconditioner: a test of the rotation mechanism (designed 2026-10-21 00:50; `lift_sgd.py` MODE=tilt; predictions before the run)
+
+From 10.21-10.23: a row-space displacement x present while the residual E is being fixed is rotated into the kernel of J by the residual
+Hessian, d_last = -c (I - P) M_E x (c the exposure, 1/(2 - eta lambda) per mode for a fit of its own error, ~1/lambda for a displacement the
+existing residual acts on), and only d_last outlives the error. Its effect on a direction e's kernel form is <grad phi_e, d_last> = -c (4/N)
+<a_e, (I - P) M_E x>, a_e = M_e J^T e. THE TILT: add to every step the row-space displacement
+      x = -s y,   y = P M_E (I - P) a_e,   s = rho eta ||g|| / ||y||,
+so that the lasting lift per unit exposure is +c s (4/N) ||y||^2, a norm: positive in sign by construction. No threshold: P and I - P are the
+smooth flow-map pair, (I - P) v := Phi_tau v = exp(-tau G) v with G = (2/N) J^T J on the batch and tau = eta x 100 (what survives 100 steps of
+removal), P v := v - Phi_tau v; Phi_tau by a 12-step Lanczos (series B's k = 1 operator). Two choices of e: the current batch residual's own
+direction (e = E / ||E||: the whole error, a_E = M_E J^T E, everything on the training batch, refreshed every 10 steps) and the FIXED scoring
+direction e_S (a_S = M_{e_S} J_S^T e_S on S: the cleanest test of the theory, since 10.22 is a statement about a fixed direction; "teaching to the
+test" on purpose). Cost ~6 passes per step. Kept on through the cooldown.
+Run: 18k, SGD 5e-3, 1500 held + 3000 at 2.5e-3, scoring as 10.8; arms: control; tilt e = E, rho 0.5; tilt e = E, rho 1; tilt e = e_S fixed, rho
+0.5. Diagnostics at the start of each tilt arm: ||y|| / ||g||, cos(y, g), ||(I - P) a_e|| / ||a_e|| (the kernel share of the leverage gradient),
+and GD's own first-order term <a_e, g>.
+Predictions: (a) the fixed-e_S arm's leverage of e_S exceeds the control's by x1.3 at step 1500 and keeps rising through the cooldown (the
+lasting lift is a sum of non-negative terms; the control's own growth is +30 % over 2200 steps); (b) the loss on S stays within 2 % of the
+control's at rho 0.5 and 5 % at rho 1 (the tilt's output change is removed within ~100 steps by construction of P); (c) the e = E arms raise the
+residual's kernel quotient above the control's by >= 10 % by step 1500 (weaker: e moves with theta, the audit's open item); (d) end of the
+cooldown: held-out loss 1-3 % below the control if (a) and (c) hold, within 1 % otherwise. Falsification: (a) fails if the e_S leverage ratio
+is below 1.1 at step 1500: then the rotation coefficient c is too small in practice (the tilt's displacement is removed before M_E has
+rotated it) or M_E's non-Gauss-Newton rotation is negligible at this state, and the mechanism, though derived, does not carry a method.
