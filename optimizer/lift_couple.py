@@ -25,6 +25,7 @@ def main():
         c0 = int(order[k % len(order)]); fr = (torch.from_numpy(np.asarray(K.om[c0:c0 + CH + K.LEAD], dtype=np.float32)) - K.TM) / K.TS
         XB[j * CH:(j + 1) * CH] = fr[:CH]; YB[j * CH:(j + 1) * CH] = (fr[K.LEAD:] - fr[:-K.LEAD]) / K.YSC
     for j in range(NBUF): load_chunk(j, j)
+    XB0, YB0 = XB.clone(), YB.clone()                                   # the initial buffer, restored before every scored run (the control and the lifted run must see the same stream)
     def sgd(nsteps, step0_, gen, nxt, slot):
         for step in range(step0_ + 1, step0_ + nsteps + 1):
             if step % REPL == 0: load_chunk(slot[0], nxt[0]); nxt[0] += 1; slot[0] = (slot[0] + 1) % NBUF
@@ -33,7 +34,7 @@ def main():
             with torch.no_grad():
                 for p, x in zip(params, unflat(g)): p.sub_(LR * x)
     gen = torch.Generator(device='cpu'); gen.manual_seed(1000 + K.SEED); nxt = [NBUF]; slot = [0]
-    sgd(NPRE, 0, gen, nxt, slot); w0 = flat([p.detach().clone() for p in params]); gstate = gen.get_state(); nxt0, slot0 = nxt[0], slot[0]
+    sgd(NPRE, 0, gen, nxt, slot); w0 = flat([p.detach().clone() for p in params]); gstate = gen.get_state(); nxt0, slot0 = nxt[0], slot[0]; XB0.copy_(XB); YB0.copy_(YB)
     log(f'== lift_couple {CK} seed {K.SEED} {MODE} {J_IDX}: {NPRE} SGD steps to the steady state; {time.time() - t00:.0f}s')
     X, Y = pairs(NB, 51); X, Y = X.to(DEV), Y.to(DEV); N = X[0].numel() * NB; Kop = lambda u: (2 / N) * Jv(X, JT(X, u))
     r = fwd(X) - Y.flatten(); Lr = lanczos_out(Kop, r, MS); top = float(Lr['th'].max()); gam = GAM * top; Eg = slow_part(Lr, gam); e = Eg / Eg.norm(); JTe = JT(X, e); ell2 = (2 / N) * float(JTe @ JTe)
@@ -67,7 +68,7 @@ def main():
         r_ = fwd(X) - Y.flatten(); J1 = JT(X, e); JP1 = JT(XP, eP); rP_ = fwd(XP) - YP.flatten()
         return dict(loss=float(r_ @ r_) / N, ell2_e=(2 / N) * float(J1 @ J1), loss_P=float(rP_ @ rP_) / NPo, ell2_eP=(2 / NPo) * float(JP1 @ JP1), eP_r=float(eP @ rP_))
     def run():
-        gen2 = torch.Generator(device='cpu'); gen2.set_state(gstate); nxt[0], slot[0] = nxt0, slot0; curve = [score()]
+        gen2 = torch.Generator(device='cpu'); gen2.set_state(gstate); nxt[0], slot[0] = nxt0, slot0; XB.copy_(XB0); YB.copy_(YB0); curve = [score()]
         for k in range(NCTRL // SL): sgd(SL, NPRE + k * SL, gen2, nxt, slot); curve.append(score())
         return curve
     set_w(w0); ctrl = run(); set_w(w0 + d); mv = score(); lifted = run(); set_w(w0)
