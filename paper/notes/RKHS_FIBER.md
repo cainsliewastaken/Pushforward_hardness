@@ -898,3 +898,29 @@ The projected control: loss equal to the plain control's within 0.1 % throughout
 - Together with 10.14: the leverage of a 16-pair probe's held direction is batch-specific, the lift step's output change is reversed by the
   population and the raised leverage speeds the reversal; the population's held direction (probe 256) gains 11 % of removal rate per lift
   step. The run as specified (10.15, probe 256) is the last test of the method as defined.
+
+### 10.16 The whole-error lift, per step, first-order free, with momentum (designed 2026-10-20 22:35; `lift_whole.py`, `lift_sgd.py` WHOLE; predictions before the run)
+
+The user's objective: raise the error-weighted average of K's spectrum, <E, K E> / <E, E> = sum lambda_j E_j^2 / sum E_j^2 (the residual's
+Rayleigh quotient on the kernel; the removal rate of the loss per unit integrated lr), over the whole error, in directions that do not
+change the error, with momentum. <E, K E> = (N/2) ||grad L||^2, so its gradient at fixed E is 2 (G + M_E) g: the Gauss-Newton part moves the
+outputs along the error's own modes (the part the fit returns); the LIFT PART u = M_E g is one residual-Hessian product per step.
+Static measurement at 18k (`$SCRATCH/kx_tests/lhz_node/lw.json`, four 128-pair batches): g^T G g / ||g||^2 = 113-120; g^T M_E g / ||g||^2 = +0.35
+to +0.43 (the first-order loss change of a step along u is 0.4 % of the descent per unit of GN curvature: the budget tau / lr = ||g||^2 /
+g^T M_E g = 2.3-2.9); cos(u, g) = +0.39 to +0.52; the lift of the whole residual's direction e = E / ||E|| per unit step: along u +39 to +46,
+along -g (GD's own step) -18 to -22 (GD is ANTI-lift on its own error: the sharpness-reduction drift measured directly; u counters it at
+twice the rate); cos(u_k, u_l) across batches 0.97-0.98 (every held-direction drive today was 0.58-0.90). Predictions scored: the budget
+loose (held), ||M_E g|| / ||g|| ~ 30 (FAILED: 0.82-0.88, a units error in the prediction).
+THE STEP: delta = -lr g + tau m_perp, m = EMA_beta of u, m_perp = m - <m, g-hat> g-hat (the Gram-Schmidt of 2026-10-20 against the gradient:
+first-order loss change zero exactly, ~3/4 of u's lift kept: 44 - 0.5 x 20 = 34 per unit step), tau = RHO lr ||g|| / ||m_perp|| (a fixed
+fraction RHO of the GD step's length). Second-order loss terms are not controlled by the rule; the realised loss measures them. Cost ~3
+passes per step. Kept on through the cooldown (it is first-order free).
+Predictions: (a) the Rayleigh quotient of the residual on S (recorded every 250 steps) in the lifted arm exceeds the control's by >= 30 %
+within 500 steps and stays above through the cooldown (per step at first order: +34 x RHO lr ||g|| ~ +0.027 RHO on ell^2(e) ~ 4, i.e.
++0.3 %/step at RHO = 0.5, against the control's own drift); (b) the loss on S stays within 1 % of the control's during the held phase
+(first-order neutral; RHO <= 0.5 keeps the added step inside GD's own second-order stability); (c) if (a) holds, the cooldown's loss on H
+ends 1-3 % BELOW the control's and F_gamma below by more (the quotient is the removal rate); (d) the removal rate along e_S, rate_eS, is
+above the control's. Falsification: (a) fails if the quotient does not separate from the control's within 500 steps (the lift is undone
+within the step, by the next step's GD anti-lift or the second-order terms), and the per-step whole-error lift is closed; (b) fails if
+the loss on S is 3 % above the control's, and RHO is too large (second-order cost).
+Run: 18k, SGD 5e-3, 1500 held + 3000 at 2.5e-3; control and the lifted arm (RHO = 0.5, beta = 0.9) on the two free GPUs of job 60068955.
