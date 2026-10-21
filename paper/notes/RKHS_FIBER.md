@@ -454,3 +454,29 @@ Control at cycle 19 (x start): F_gamma 0.915, <e_S, r> 0.907, leverage 1.64, los
   floor drive, the principled direction, is weak there, and the wall-climbing drive buys a transient lift at a loss cost the fit cannot
   keep repairing. Whether the floor is wider at an earlier state is the 18k / 12k test (queued); whether momentum changes the unmodified
   drive's decay is the node run.
+
+**10.6, result (2026-10-20; `$SCRATCH/kx_tests/floor_capacity_soap24000_s4.json`; 16 pairs, Lanczos 32 for the projector, 12 for the floor eigenproblem, 352 s).**
+
+| quantity | predicted | measured |
+|---|---|---|
+| first-order KKT residual ||Pi grad ell^2|| / ||grad ell^2|| | < 0.3 | 0.223 |
+| kappa_floor / lambda_max((4/N) M_e^2) | < 0.1 | 17.9 / 1516 = 0.012 (no-curvature value 18.8; Ritz residuals 1e-7) |
+| terms along v*: M_e^2 / third derivative / constraint curvature | comparable | +14.4 / -0.008 / -0.017 (|lambda| = 1.5e-4) |
+| step 0.02 along +-v*: ell^2(e) on B; loss B; loss H | - | x1.23, x1.29; x1.001, x1.009; x1.002, x1.009 |
+| step 0.05: ell^2(e) on B; I's slow direction; loss B; loss H | <= x1.05; -; < 2 % | x2.46, x2.65; x1.33, x1.44; x1.020, x1.039; x1.024, x1.041 |
+| step 0.1: ell^2(e) on B; I; loss B | - | x6.05, x6.62; x2.20, x2.54; x1.10, x1.14 |
+| fast share of J v* | ~0 | 0.574 (the Lanczos-truncated projector) |
+| cos(v*, grad ell^2) | - | -0.06 |
+
+- (a) and (d) held; (b) failed (the multipliers are tiny, so the curvature terms are negligible and the floor's second-order problem is
+  Pi M_e^2 Pi to 2 %); (c) failed in the direction that matters, and the failure is mine: I predicted the ratio and not the number it
+  implies. kappa_floor = 17.9 is Q_e = 662 x ell^2 per unit squared step, i.e. x1.26 at 0.02 and x2.66 at 0.05 (the second-order prediction,
+  exact to 5 %), at a loss cost of 0.1-0.9 % and 2-4 %, transferring to the independent batch at x1.04-1.08 and x1.33-1.44.
+- **The floor's second-order direction is nearly orthogonal to the first-order drive** (cos -0.06): the floor drive of 10.5 followed grad F_gamma
+  projected, whose floor component the KKT condition makes small (residual 0.22), and missed the second-order term, which is large.
+- **Against the wall drive**: the same lift (x2.5 per nudge at 0.05) for a tenth of the loss cost (2-4 % against 13-20 % at 0.02, which is
+  itself x1.8-3.3), with transfer. Whether the fit returns it is the open question: 57 % of v*'s output change is still on fast modes, so
+  the projector must be tightened (the K^+ P J solve at 64 Lanczos steps, or applied twice) and the return fraction measured under the
+  exact fit steps (lift_compound4.py, next). Prediction for that test, written here: with the projector tightened to a fast share below
+  0.2, the return fraction of a 0.05 nudge along v* under 5 exact fit steps is below 0.5 (the wall drive's was 0.75-0.9), the lift of the
+  fixed e_S per cycle is x1.3-1.4 (the transfer figure), and it accumulates across cycles if cos(v*_k, v*_{k-1}) stays above 0.9.
