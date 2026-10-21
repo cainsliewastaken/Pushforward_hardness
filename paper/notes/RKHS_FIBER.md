@@ -1119,3 +1119,28 @@ is therefore NOT the second-order residue of the fast error's removal; by elimin
 own path (sign for held e unmeasured: the bracket <e, f''[J^T E, J^T E]> + <E, f''[J^T e, J^T E]>) and the noise term eta^2 tr(grad^2 phi_e
 Sigma) of 10.16. Those two are the next static measurement (a few f'' products and ~8 batch gradients), and together with 10.19 they close
 the per-step budget for phi_e; nothing in 10.19 points to a fast mode whose bouncing would learn the held direction.
+
+### 10.20, the series form (2026-10-20 23:45, at the user's request: no truncations; the claims above are the first coefficients)
+
+STATE FUNCTION, exact. For any direction e and any net displacement delta_net,
+      phi_e(theta + delta_net) - phi_e(theta) = (2/N) [ 2 <J^T e, Delta J^T e> + ||Delta J^T e||^2 ],
+      Delta J^T e = sum_{k >= 1} (1/k!) grad^{k+1} <e, f> [delta_net^k, .]
+(the stage identity with the full feature change; Cross + Q exactly at all orders; M_e delta is the k = 1 term). Everything about "which
+error learns" is a statement about delta_net, which is itself a series in the move delta.
+SERIES A (exact fit). The fit returns the fast outputs: P_fast f(theta + delta_net) = P_fast f(theta), i.e.
+      sum_{k >= 1} (1/k!) P_fast f^{(k)} [delta_net^k] = 0,   delta_net = sum_{k >= 1} delta^{(k)},
+solved order by order with the pseudoinverse J^T (J J^T)^-1 on the fast subspace: delta^{(1)} = the part of delta with no fast output change
+(Claim 1); delta^{(2)} = -M_u delta - (1/2) J^T (J J^T)^-1 f''[delta, delta], u = (J J^T)^-1 J delta (Claim 2; C_eu is the coefficient of delta^{(2)} in the
+k = 1 term of the state-function series); delta^{(k)}: P_fast J delta^{(k)} = -(the products of f^{(2)}, ..., f^{(k)} with delta^{(j)}, j < k, at total order k).
+SERIES B (gradient descent; no exact fit). Phi_tau the training map over the next integrated lr tau:
+      phi_e(Phi_tau(theta + delta)) - phi_e(Phi_tau(theta)) = sum_{k >= 1} (1/k!) D^k (phi_e o Phi_tau) [delta^k],
+k = 1: grad phi_e . D Phi_tau delta, D Phi_tau = exp(-tau grad^2 L) with the Hessian frozen (Prop. 29; round 1's direction); k = 2:
+(1/2) delta^T grad^2 (phi_e o Phi_tau) delta, which contains the transported Q and third-derivative terms and grad phi_e . D^2 Phi_tau [delta, delta],
+the curvature of the flow along the move (at the edge: the self-stabilisation drift); k >= 3: the higher derivatives of the flow map, the
+Dyson series of THEORY section 16 applied to phi_e. Series A is the tau -> infinity limit of series B on the fast modes with the slow modes
+frozen. Along the control's own trajectory delta is GD's own step and series B is the per-step budget of 10.16 (flow, edge, noise terms)
+without truncation.
+MEASURED, in these terms: the k = 1 term of series A is reversed (93-100 % return); the leading coefficient of its k = 2 term, C_eu, is
+within +-0.22 in cosine for every fast mode and matches the resolvable residue (10.19); nothing in series A reachable with a move carrying
+30 % of the loss exceeds 1 % of phi_e. The +30 % of phi_e under plain SGD is in series B along the control's path: the first-order
+third-derivative contraction with the error and the second-order noise term, unmeasured.
