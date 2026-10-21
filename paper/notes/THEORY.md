@@ -1690,11 +1690,12 @@ bracket does not depend on d at any order. The "even orders add" bookkeeping dou
 step at the gradient of theta_k, whereas at theta_{k+1} = theta_k + delta_k + d that term is -grad phi(theta_k) . d - d^T grad^2 phi d - ...,
 and the -d^T grad^2 phi d cancels the two half-quadratics. Correct statement: the change of any frozen kernel form over a period is
       phi(theta_{k+2}) - phi(theta_k) = grad phi . (delta_k + delta_{k+1}) + O(|delta|^2),
-first order in the DRIFT; the oscillation acts on the kernel only through the drift it induces. At the edge the drift is the
-self-stabilisation drift (Damian-Nichani-Lee: the gradient field's curvature along the oscillation, delta ~ -(eta/2) |d|^2 grad^3 L[d-hat,
-d-hat] = -(eta/2) |d|^2 grad lambda_1 for d along v_1), so for any fixed direction e
-      lift of e per period = -(eta/2) |d|^2 <grad phi_e, grad lambda_1> + O(|d|^4),
-and the edge lifts the held direction e iff grad phi_e is anti-aligned with grad lambda_1 (reducing the top sharpness raises e's leverage).
+first order in the DRIFT; the oscillation acts on the kernel only through the drift it induces. Exactly, over two steps theta_{k+2} - theta_k = -eta [grad L(theta_k) + grad L(theta_{k+1})] and the change of any frozen kernel form
+is the stage identity (2/N)[2 <Psi^T v, D> + ||D||^2] with D the full change of Psi^T v between theta_k and theta_{k+2}: the oscillation acts
+on the kernel only through this two-step net displacement. Its leading Taylor coefficient under the period-2 hypothesis is the
+self-stabilisation drift of Damian-Nichani-Lee, -(eta/2) |d|^2 grad lambda_1 for d along v_1, whose leading effect on a fixed direction e
+is -(eta/2) |d|^2 <grad phi_e, grad lambda_1>: the edge lifts e, at that order, iff grad phi_e is anti-aligned with grad lambda_1. The exact
+statement is the two-step net displacement itself (RKHS_FIBER 10.22 (6)).
 The lower bound lambda_1(theta_{k+2}) - lambda_1(theta_k) >= [bracket] - rot_k stands (variational); the two-sided statement about the
 even-order terms does not. This is consistent with Theorem 12 (lift is a state function: net lift is set by net displacement), which
 the withdrawn claim contradicted. The self-stabilisation condition becomes: the sharpness decreases over a period iff grad lambda_1 .

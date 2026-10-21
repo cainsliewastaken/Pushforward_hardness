@@ -900,6 +900,7 @@ The projected control: loss equal to the plain control's within 0.1 % throughout
   step. The run as specified (10.15, probe 256) is the last test of the method as defined.
 
 ### 10.16 The whole-error lift, per step, first-order free, with momentum (designed 2026-10-20 22:35; `lift_whole.py`, `lift_sgd.py` WHOLE; predictions before the run)
+[Truncated forms (first/second/third order) appear below; the framework without any truncation is 10.22, which supersedes every order-limited claim here. The measured numbers stand.]
 
 The user's objective: raise the error-weighted average of K's spectrum, <E, K E> / <E, E> = sum lambda_j E_j^2 / sum E_j^2 (the residual's
 Rayleigh quotient on the kernel; the removal rate of the loss per unit integrated lr), over the whole error, in directions that do not
@@ -949,6 +950,7 @@ whose residual on S has kernel quotient 3.66; after 500 SGD steps the quotient i
 energy held), so the rates at the state where the run lives are not those numbers.
 
 ### 10.18 Theory: which added error is free, and why gradient descent's feature learning survives when the lift steps' did not (2026-10-20, written before any measurement)
+[Truncated forms (first/second/third order) appear below; the framework without any truncation is 10.22, which supersedes every order-limited claim here. The measured numbers stand.]
 
 Objects (one batch, N outputs): residual E, Jacobian J, kernel K = (2/N) J J^T with eigenpairs (lambda_j, u_j); a step delta changes the outputs
 by J delta + (1/2) f''[delta, delta] + ... and the feature vector of any output direction u by M_u delta + ..., M_u = grad^2 <u, f>; the kernel on u by
@@ -1011,6 +1013,7 @@ rate is not clean enough for the fast error to be free.
 - The probe-256 run (10.15) converges to the control from above (+1.4 % on H at step 5750 of 7000), as round 5 did: no turning point.
 
 ### 10.18, AUDIT (2026-10-20 23:05, at the user's request): Proposition B and the designed wall move are mis-stated
+[Truncated forms (first/second/third order) appear below; the framework without any truncation is 10.22, which supersedes every order-limited claim here. The measured numbers stand.]
 
 - Prop. B's "second-order Q survives the reversal" is wrong. phi_e(theta) = e^T K(theta) e is a function of theta; an exact reversal -d
   returns it exactly, Q included (Theorem 12). What survives a move followed by a reversal is the first-order lift of the second-order
@@ -1043,6 +1046,7 @@ audit as the reason: the lift of the stock is a first-order quantity the trainin
 Node 60068955 released 23:04 after 3 h 15 min: rounds 1-7, the probe-size, whole-error and wall measurements.
 
 ### 10.19 The coupling matrix: which error learns the held features (designed 2026-10-20 23:20; `lift_couple.py`; predictions before the run)
+[Truncated forms (first/second/third order) appear below; the framework without any truncation is 10.22, which supersedes every order-limited claim here. The measured numbers stand.]
 
 From the net-displacement identity (10.18 audit): a move delta that creates error along the output direction u (u = (J J^T)^-1 J delta) and is
 then fixed leaves, to second order, delta_net = delta_null - M_u delta - (1/2) J^T (J J^T)^-1 f''[delta, delta]; for a move along u's own feature
@@ -1068,6 +1072,7 @@ sign disagrees with -C_{ej} for either extreme mode: the second-order identity i
 no answer at this order; (b) failing is a result, not a failure of the theory.
 
 ### 10.20 The model: error that is removed and error that learns (2026-10-20 23:35; merges the side chat's point 3 with the net-displacement identity)
+[Truncated forms (first/second/third order) appear below; the framework without any truncation is 10.22, which supersedes every order-limited claim here. The measured numbers stand.]
 
 Objects: residual E; features J^T u; M_u = grad^2 <u, f>; for a held direction e its LEVERAGE phi_e = (2/N) ||J^T e||^2 and its REMOVAL RATE
 rho_e = <J^T e, J^T E> (the change of <e, E> per unit lr under -lr grad L, up to 2/N; the cross term of 10.12). A step delta creates error J delta
@@ -1121,6 +1126,7 @@ Sigma) of 10.16. Those two are the next static measurement (a few f'' products a
 the per-step budget for phi_e; nothing in 10.19 points to a fast mode whose bouncing would learn the held direction.
 
 ### 10.20, the series form (2026-10-20 23:45, at the user's request: no truncations; the claims above are the first coefficients)
+[Truncated forms (first/second/third order) appear below; the framework without any truncation is 10.22, which supersedes every order-limited claim here. The measured numbers stand.]
 
 STATE FUNCTION, exact. For any direction e and any net displacement delta_net,
       phi_e(theta + delta_net) - phi_e(theta) = (2/N) [ 2 <J^T e, Delta J^T e> + ||Delta J^T e||^2 ],
@@ -1173,3 +1179,55 @@ The frozen Gauss-Newton Hessian keeps the row space and the kernel of J separate
 exp(-lambda_j tau) picture, exact there); what moves displacement into ker Jbar is the non-Gauss-Newton part of Hbar (the residual Hessian
 and above, averaged along the path). That rotation is the exact mechanism of lasting feature change from a move; the flow-map direction
 of 10.9 exploits it; its size at this state is the measured survivals (0.35-0.81 for the flow-map directions, < 0.07 otherwise).
+
+
+### 10.22 The framework without truncation (2026-10-21 00:15; supersedes every order-limited statement in 10.16-10.21; nothing below is an approximation)
+
+Objects. Weights theta in R^P; outputs f(theta) in R^N on a batch; residual E = f - Y; J = df/dtheta; K = (2/N) J J^T; for a unit output
+direction u: its feature vector J^T u = grad <u, f>, its kernel form phi_u(theta) = (2/N) ||J^T u||^2, its removal rate rho_u(theta) = <J^T u, J^T E>;
+g = grad L = (2/N) J^T E. All statements hold for the actual network, every derivative included.
+
+(1) CHANGE OF A KERNEL FORM UNDER ANY DISPLACEMENT, exact. For any delta,
+      phi_e(theta + delta) - phi_e(theta) = (2/N) [ 2 <J^T e, D> + ||D||^2 ],   D = J^T e (theta + delta) - J^T e (theta),
+with D the full change of the feature vector (no series needed to state it; its Taylor series, if written, is sum_{k>=1} (1/k!) grad^{k+1}<e,f>[delta^k, .]).
+Along any path theta(t), phi_e(T) - phi_e(0) = int_0^T grad phi_e(theta(t)) . theta'(t) dt, exactly; under theta' = -eta P grad L this is
+-eta int <grad phi_e, P grad L> dt. Over discrete steps it is the sum of (1) per step. These two forms carry everything: reversal, drift, noise.
+
+(2) CHANGE OF A REMOVAL RATE, exact. rho_e' - rho_e = <J'^T e, J'^T E'> - <J^T e, J^T E> with J' = J(theta + delta), E' = E + f(theta + delta) - f(theta):
+      = <D_e, J^T E> + <J^T e, D_E> + <D_e, D_E> + <J'^T e, J'^T (f(theta + delta) - f(theta))>,   D_u = J'^T u - J^T u,
+the three feature terms at the old residual and the term from the residual's own change (the removal itself).
+
+(3) THE TRANSPORTED DISPLACEMENT, exact. Two trajectories of the same flow theta' = -grad L from theta and from theta + delta differ by
+Delta(t) with d Delta / dt = -Hbar(t) Delta, Hbar(t) = int_0^1 grad^2 L(theta(t) + s Delta(t)) ds (mean-value form), so
+      Delta(tau) = Texp( -int_0^tau Hbar(t) dt ) delta.
+The surviving error is Jbar Delta(tau), the surviving feature change is grad-bar phi_e . Delta(tau) (segment-averaged Jbar, grad-bar), and
+the feature change that outlives its error is grad-bar phi_e . P_{ker Jbar} Delta(tau). What moves displacement into ker Jbar is the part of
+Hbar beyond (2/N) J^T J (the residual Hessian and all higher derivatives, averaged along the path); with Hbar = (2/N) J^T J frozen, row space and
+kernel stay separate and nothing outlives its error. For discrete steps replace the flow by the composition of step maps; the statement is
+the same with Hbar the segment-averaged Hessian of each step.
+
+(4) COST OF CREATED ERROR, exact (Theorem 19). An output change c added at time t_0 contributes Texp(-int_{t_0}^T K(t) dt) c to the residual at T
+(the chain's time-ordered exponential with K along the path; the rotation remainder is the chain's correction to the frozen form), and its
+cost in the loss at T is the energy of that vector plus its cross term with the rest of the residual. With K frozen this is sum_j c_j^2
+exp(-2 lambda_j A); no classes of modes anywhere.
+
+(5) A MOVE, FIXED. Fixing by the flow is (3). Fixing by an exact fit of the outputs on a subspace S of output space (the instrument of
+10.6-10.8) is the fibre condition P_S f(theta + delta_net) = P_S f(theta), an exact implicit equation for delta_net; its Taylor coefficients
+are the delta^{(k)} of 10.20 and C_eu is the leading coefficient of (1) evaluated on delta_net; the exact object is (1) on the exact delta_net.
+
+(6) THE EDGE, exact. Over two steps theta_{k+2} - theta_k = -eta [grad L(theta_k) + grad L(theta_{k+1})]; the change of any kernel form is (1)
+with D taken between theta_k and theta_{k+2}. "The drift" is this two-step net displacement; the formula -(eta/2)|d|^2 grad lambda_1 is its
+leading Taylor coefficient under the period-2 hypothesis (Damian-Nichani-Lee), not the statement.
+
+(7) NOISE, exact. Over the batch distribution, E[phi_e(theta + delta) - phi_e(theta)] = E[(2/N)(2 <J^T e, D> + ||D||^2)] with D the full feature
+change of the batch step; eta^2 tr(grad^2 phi_e Sigma)/2 is its leading coefficient.
+
+(8) PRECONDITIONERS, exact. A metric P changes the step to -eta P g: the output change is f(theta - eta P g) - f(theta) (leading coefficient
+-eta K_P E, K_P = (2/N) J P J^T), the feature change is (1) with delta = -eta P g, and the run's feature learning is (1)'s path integral
+-eta int <grad phi_e, P grad L> dt along P's own trajectory. A metric improves lasting feature learning of e exactly to the extent that its
+trajectory's displacement has a component in ker Jbar along grad-bar phi_e, by (3).
+
+(9) WHAT IS MEASURED. Every number in 10.6-10.19 is a value of one of (1)-(8): the survivals are grad-bar phi_e . Delta(tau) / (the move's
+own (1)); the coupling matrix is the leading coefficient of (5); the probe-256 cross term is (2) with the residual's change removed; the
+budget of 10.16 is (1) per step split by the origin of the displacement. The theory has no fast/slow split, no truncation and no projector;
+the exact fitter's projector is the instrument's.
