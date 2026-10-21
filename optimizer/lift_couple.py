@@ -59,7 +59,7 @@ def main():
         log(f'   C with e_P: cos range {cp.min():+.3f}..{cp.max():+.3f}, mean {cp.mean():+.3f}; most anti-coupled mode {int(cp.argmin())}, most coupled {int(cp.argmax())}; top mode cos {cp[0]:+.3f}')
         save(); log(f'wrote {OUT} ({time.time() - t00:.0f}s)'); return
     # MODE == move: the wall move along mode J_IDX (or GD's own direction), then NCTRL SGD steps against the control
-    if J_IDX == 'gd': cr = Qf @ r; w = cr / cr.norm(); label = 'gd'
+    if J_IDX == 'gd': cr = Qf @ r; w = (cr / cr.norm()) @ Qf; label = 'gd'                                                              # GD's own direction as an output vector on the fast subspace
     else: w = Qf[int(J_IDX)]; label = f'mode{J_IDX}'
     JTw = JT(X, w); b = Mv(X, w, JTw); C_ew = float(a_e @ b); C_Pw = float(a_P @ b)
     Jd = Jv(X, JTw); dn = float((Qf @ Jd) @ (Qf @ Jd)) / N; loss0 = float(r @ r) / N; T = math.sqrt(EFRAC * loss0 / dn); d = T * JTw

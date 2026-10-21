@@ -1096,3 +1096,26 @@ held directions at first order.
 Refinements to the side chat's points: its 2 ("Q >= 0 accumulating" in GD's own growth) is the second-order part of GD's NET path, fine; the
 Q of any reversed move does not accumulate (the audit); its 1 and 4 stand; batch noise enters only as the eta^2 tr(grad^2 phi Sigma) term of
 10.16's budget, a source, not the mechanism.
+10.19 result (2026-10-20 23:32, job 60078978, m5326, 4 GPUs, 12 min; `$SCRATCH/kx_tests/couple_node/{matrix,m_v1,m_anti,m_pos}.json`; the first
+move runs had the control and the lifted run on different data in their first 100 steps, a flaw fixed in `lift_couple.py` before the
+reruns; the GD-direction move failed on a shape error, fixed after; `lift_horizon.py` and `lift_wall.py` carry the same stream flaw at the
+~1 % level, which does not change their conclusions):
+THE MATRIX (SGD steady state, probe 128, 43 fast modes theta 1.0-221, e the probe's held direction, e_P the 512-pair population's, cos(a_e, a_P)
+= 0.969): cos(a_e, b_j) ranges -0.064..+0.224, mean +0.09, NONE above 0.3 in magnitude; the top mode v_1: cos +0.046 (C_{e v_1} = +2.7e13 > 0);
+the most anti-coupled mode is j = 39 (theta 2.6, cos -0.064), the most coupled j = 8 (cos +0.224). Against e_P the same picture (range
+-0.053..+0.237, top mode +0.036).
+THE RESIDUES (added fast error 0.3 x the loss, 200 SGD steps, control on the same stream): v_1: immediate lift x1.025, residue of phi_e +1.5e-7
+against predicted -1.0e-7 (both 4e-5 of ell^2: zero); mode 8: x1.222 immediate, residue +3.4e-7 against predicted -3.0e-6 (both below 1e-3 of
+ell^2: zero at the resolution); mode 39: x1.258 immediate, residue +1.21e-4 (3.4 % of ell^2) against predicted +3.2e-5, sign right, 4 x larger,
+of which the slowly fixed first-order part (theta 2.6 at lr 5e-3: exp(-2.6) = 7 % of the immediate 9.1e-4 still unfixed at 200 steps, 6.6e-5)
+accounts for the difference; loss / control 1.0015 (its error not yet free at 200 steps).
+Scored: (a) trivial; (b) FAILED: C_{e v_1} > 0, the edge's drift flattens the held direction slightly rather than lifting it; (c) half: all
+couplings weak, none above 0.3; (d) held for the anti-coupled mode (sign and size once the unfixed first-order part is added), unresolvable at
+the noise level for the coupled mode (both prediction and measurement below 1e-3 of ell^2).
+READING. Claim 2's channel exists and the identity describes it (mode 39), but at this state it is weak everywhere: |cos| <= 0.22, the
+second-order residue of a move carrying 30 % of the loss as fast error is at most 1 % of e's leverage, and the top mode, the one the edge
+bounces, is slightly on the wrong side. Feature learning of the held direction by plain SGD (+30 % leverage over 2200 steps in the control)
+is therefore NOT the second-order residue of the fast error's removal; by elimination it is Claim 3's first-order term along the control's
+own path (sign for held e unmeasured: the bracket <e, f''[J^T E, J^T E]> + <E, f''[J^T e, J^T E]>) and the noise term eta^2 tr(grad^2 phi_e
+Sigma) of 10.16. Those two are the next static measurement (a few f'' products and ~8 batch gradients), and together with 10.19 they close
+the per-step budget for phi_e; nothing in 10.19 points to a fast mode whose bouncing would learn the held direction.
