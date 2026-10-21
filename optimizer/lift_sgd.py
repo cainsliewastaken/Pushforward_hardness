@@ -17,7 +17,9 @@ decay; against gradient descent alone. Predictions are written in the note befor
              on the persistent cost (the output change of Phi_tau v on S). PROJ=1 (10.11): the lift-preserving fitter, g' = g - max(0, <g, u>) u,
              u = grad ell^2(e) of the last probe batch's held direction, refreshed every PU steps (a probe drawn at the start when LIFT=0).
   LRC > 0 (10.13): after NHOLD the learning rate is the constant LRC (a cooldown with a uniform clock in integrated lr) instead of the linear
-             decay; PROJC = whether the lift-preserving fitter stays on during that cooldown (default = PROJ).
+             decay; PROJC = whether the lift-preserving fitter stays on during that cooldown (default = PROJ). CTRL = the control arm's json
+             (10.15): the cooldown stops once the stock ratio to the control is <= STOP_STOCK and the loss-S ratio changed by <= STOP_DL over
+             the last STOP_WIN steps (checked every SC steps after NHOLD + STOP_MIN); NSTEP is then a cap.
   python lift_sgd.py  (env SEED, CK, LR, NSTEP, NHOLD, BS, KL, T, LIFT, SIGN, MODE, TAU, ME, NPI, EPS, NB, NS, NI, NH, MS, MSP, ML, ML0, PASSES, GAM, SC, SL, VAL, TF32, PSMOKE, OUT)"""
 import os, sys, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +28,7 @@ import lift_probe as LP
 from lift_probe import K, DEV, log, net, params, flat, unflat, pairs, fwd, loss_on, grad_on, JT, Jv, Mv, set_w, lanczos_out, slow_part, lanczos_par, ritz, n
 E = os.environ.get
 LR = float(E('LR', 5e-3)); NSTEP = int(E('NSTEP', 6000)); NHOLD = int(E('NHOLD', 4800)); BS = int(E('BS', 128)); KL = int(E('KL', 100)); T = float(E('T', 0.05))
-LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU = float(E('TAU', 0)); ME = int(E('ME', 20)); NPI = int(E('NPI', 6)); EPS = float(E('EPS', 0)); PROJ = int(E('PROJ', 0)); PU = int(E('PU', 10)); LRC = float(E('LRC', 0)); PROJC = int(E('PROJC', PROJ)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
+LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU = float(E('TAU', 0)); ME = int(E('ME', 20)); NPI = int(E('NPI', 6)); EPS = float(E('EPS', 0)); PROJ = int(E('PROJ', 0)); PU = int(E('PU', 10)); LRC = float(E('LRC', 0)); PROJC = int(E('PROJC', PROJ)); CTRL = E('CTRL', ''); STOP_STOCK = float(E('STOP_STOCK', 1.05)); STOP_DL = float(E('STOP_DL', 0.002)); STOP_WIN = int(E('STOP_WIN', 1000)); STOP_MIN = int(E('STOP_MIN', 1000)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
 ML = int(E('ML', 5)); ML0 = int(E('ML0', 8)); PASSES = int(E('PASSES', 2)); GAM = float(E('GAM', 1e-3)); SC = int(E('SC', 100)); SL = int(E('SL', 25)); NBUF = int(E('NBUF', 8)); REPL = int(E('REPL', 100)); VAL = int(E('VAL', 500)); TF32 = int(E('TF32', 1)); SMK = int(E('PSMOKE', 0))
 if SMK: NSTEP, NHOLD, BS, KL, NB, NS, NI, NH, MS, MSP, ML, ML0, SC, SL, VAL, NBUF, REPL = 30, 20, 8, 10, 4, 8, 8, 8, 6, 8, 2, 3, 10, 5, 10, 2, 10
 if MODE == 'tau' and TAU <= 0: TAU = LR * KL                              # the horizon = the integrated lr to the next lift step
@@ -130,7 +132,7 @@ def main():
         return rec
 
     R = dict(ck=CK, seed=K.SEED, tag=TAG, lift=LIFT, sign=SIGN, lr=LR, nstep=NSTEP, nhold=NHOLD, bs=BS, kl=KL, T=T, nb=NB, ns=NS, ni=NI, nh=NH, ms=MS, msp=MSP, ml=ML, ml0=ML0, passes=PASSES, gam_rel=GAM, sc=SC, smoke=SMK,
-             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32, nbuf=NBUF, repl=REPL, mode=MODE, tau=TAU, me=ME, npi=NPI, eps=EPS, proj=PROJ, pu=PU, lrc=LRC, projc=PROJC)
+             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32, nbuf=NBUF, repl=REPL, mode=MODE, tau=TAU, me=ME, npi=NPI, eps=EPS, proj=PROJ, pu=PU, lrc=LRC, projc=PROJC, ctrl=CTRL, stop=dict(stock=STOP_STOCK, dl=STOP_DL, win=STOP_WIN, min=STOP_MIN))
     def save(): R['secs'] = time.time() - t00; json.dump(R, open(OUT, 'w'), default=float)
     s0 = score(0); R['scores'].append(s0); prev_loss_S = s0['loss_S']; v0 = dict(step=0, loss_H=loss_on(XH, YH), loss_I=loss_on(XI, YI)); R['vals'].append(v0)
     log(f'== lift_sgd {CK} seed {K.SEED} {TAG}: {NSTEP} SGD steps (lr {LR:g} held {NHOLD}, then linear to 0), batch {BS}' + (f'; lift step T {T:g} every {KL} steps, sign {"by first-order loss change" if SIGN else "continued"}' if LIFT else '') +
@@ -154,6 +156,17 @@ def main():
             sc = score(step); R['scores'].append(sc); lv = score_lev(step, g); sc['rate_eS'] = lv['rate_eS']; sc['cos_JTe_g'] = lv['cos_JTe_g']; R['levs'].append(lv); save()
             if not math.isfinite(sc['loss_S']) or sc['loss_S'] > 10 * s0['loss_S']:
                 log(f'   DIVERGED at step {step}: loss S {sc["loss_S"]:.3e}'); R['diverged'] = step; save(); return
+        if CTRL and step > NHOLD + STOP_MIN and step % SC == 0:         # STOPPING RULE (10.15): in the cooldown, stop once the stock is back at the control's AND the loss ratio has plateaued over STOP_WIN steps
+            try:
+                Cj = json.load(open(os.path.expandvars(CTRL))); cl = {l['step']: l for l in Cj['levs']}
+                me = {l['step']: l for l in R['levs']}; st_ = [t for t in (step, step - STOP_WIN) if t in cl and t in me]
+                if len(st_) == 2:
+                    stock = me[step]['ell2_eS'] / cl[step]['ell2_eS']; rat0 = me[step - STOP_WIN]['loss_S'] / cl[step - STOP_WIN]['loss_S']; rat1 = me[step]['loss_S'] / cl[step]['loss_S']
+                    R['stop_check'] = dict(step=step, stock=stock, loss_ratio=rat1, loss_ratio_prev=rat0)
+                    if stock <= STOP_STOCK and abs(rat1 - rat0) <= STOP_DL:
+                        log(f'   STOP at step {step}: stock {stock:.3f} <= {STOP_STOCK}, loss ratio {rat0:.4f} -> {rat1:.4f} over {STOP_WIN} steps'); R['stopped'] = step
+                        vv = dict(step=step, loss_H=loss_on(XH, YH), loss_I=loss_on(XI, YI)); R['vals'].append(vv); save(); return
+            except Exception as ex: log(f'   stop check skipped at {step}: {ex}')
         if step % VAL == 0 or step == NSTEP:
             vv = dict(step=step, loss_H=loss_on(XH, YH), loss_I=loss_on(XI, YI)); R['vals'].append(vv); sc = R['scores'][-1]
             if PROJ: R['proj'] = dict(removed_share=state['removed'] / max(state['norm2'], 1e-30), hits=state['hits'], steps=state['nsteps']); vv['proj_removed_share'] = R['proj']['removed_share']
