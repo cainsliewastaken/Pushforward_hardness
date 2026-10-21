@@ -391,3 +391,16 @@ removed, is answered by this arm against the subtracted one: the same ratio at t
 one quarter of the 0.02 effect. (c) The leverage of e_S rises in every arm from the fit's own displacement (x1.45 per cycle initially);
 the drive arms' excess over the control is the lift the drive adds and keeps.
 Cost: 4 arms x ~30 min: ~2 h sequential on a login GPU, or one GPU node (4 GPUs, one arm each) for ~40 min.
+
+**10.5, addendum (2026-10-20, before the arms finished): two momenta.** The one-EMA drive (beta 0.7 on the whole gradient) left the fixed
+direction's leverage at a steady x2 over the control through cycle 5 (3.4, 3.0, 3.1, 3.9, 3.1 against 1.5) with cos(grad F_gamma, previous)
+0.13 along the run: by Theorem 12 the survivors of successive nudges are not aligned and the sum inside the square does not build. Added
+arms (queued after the running ones, same fitter, same T = 0.02, unmodified drive): (e) two EMAs, beta_err = 0.5 on the error part and
+beta_lift = 0.95 on the lift part, nudge along -(m_err + m_lift); (f) one EMA with beta = 0.95 on the whole gradient (memory length alone).
+Logged: cos(m_k, m_{k-1}) for each momentum and cos(m_lift, the current lift part).
+Prediction: with cos(m_lift,k, m_lift,k-1) >= 0.95, the fixed direction's leverage in (e) rises above the x2 plateau and keeps rising with the
+cycle count (the aligned case of Theorem 12), visibly by cycle 20, if the survivors of aligned nudges are themselves aligned; if it stays
+at x2 the survival is batch-specific (each nudge's survivor is removed on the next batch regardless of alignment) and the ceiling is the
+batch (13.3). Arm (f) separates memory length from separation: if (f) matches (e), the separation is not what matters; if (f) lags
+(the error part's long memory tracks a residual the drive is draining), the separation is. Risk logged as cos(m_lift, current lift part):
+if it falls along the run the lift direction rotates faster than the memory.

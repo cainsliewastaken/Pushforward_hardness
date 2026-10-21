@@ -29,12 +29,13 @@ from torch.nn.attention import sdpa_kernel, SDPBackend
 
 
 class FGammaDrive:
-    def __init__(self, net, emit, draw, every=50, mu=1.0, beta=0.9, gamma_rel=1e-3, nb=16, ms=32, cs=8, csm=4, start=0, log=50, mode='step', check=0, tchk=0.02, filt=0, tdrive=0.02, part='full', score_every=0, score_nb=64, apply='pieces'):
+    def __init__(self, net, emit, draw, every=50, mu=1.0, beta=0.9, gamma_rel=1e-3, nb=16, ms=32, cs=8, csm=4, start=0, log=50, mode='step', check=0, tchk=0.02, filt=0, tdrive=0.02, part='full', score_every=0, score_nb=64, apply='pieces', ema2=0, beta_err=0.5, beta_lift=0.95):
         self.net, self.emit, self.draw = net, emit, draw
         self.every, self.mu, self.beta, self.gamma_rel, self.nb, self.ms, self.cs, self.csm, self.start, self.logk = every, mu, beta, gamma_rel, nb, ms, cs, csm, start, log
         self.P = list(net.parameters()); self.names = [n for n, _ in net.named_parameters()]; self.n = sum(p.numel() for p in self.P)
         self.mode, self.check, self.tchk, self.filt, self.tdrive, self.part = mode, check, tchk, filt, tdrive, part
         self.score_every, self.score_nb, self.score_set, self.apply = score_every, score_nb, None, apply
+        self.ema2, self.beta_err, self.beta_lift = ema2, beta_err, beta_lift; self.m_err = None; self.m_lift = None; self.m_prev = None; self.ml_prev = None; self.me_prev = None
         self.m = None; self.gF_prev = None; self.t = 0; self.nref = 0; self.w_before = None
 
     def flat(self, xs): return torch.cat([x.reshape(-1).float() for x in xs])
@@ -104,7 +105,16 @@ class FGammaDrive:
                 gF = gF_f
             nEg = float(Eg.norm()); ell2 = (2 / N) * float(JTEg @ JTEg) / max(nEg ** 2, 1e-30)
             cos_prev = float(gF @ self.gF_prev) / float(gF.norm() * self.gF_prev.norm()) if self.gF_prev is not None else float('nan'); self.gF_prev = gF.clone()
-            self.m = gF.clone() if self.m is None else self.beta * self.m + (1 - self.beta) * gF; self.nref += 1
+            cosf = lambda x, y: (float(x @ y) / float(x.norm() * y.norm())) if (x is not None and y is not None and float(x.norm()) > 0 and float(y.norm()) > 0) else float('nan')
+            if self.ema2:                                            # TWO EMAs: the error part with a short memory (tracks the current slow residual),
+                self.m_err = err.clone() if self.m_err is None else self.beta_err * self.m_err + (1 - self.beta_err) * err      # the lift part with a long one
+                self.m_lift = lift.clone() if self.m_lift is None else self.beta_lift * self.m_lift + (1 - self.beta_lift) * lift   # (its population direction is
+                m_new = self.m_err + self.m_lift                      # consistent; the aim is nudges aligned across cycles so that their survivors add, Theorem 12)
+                ema_rec = dict(cos_mlift_prev=cosf(self.m_lift, self.ml_prev), cos_merr_prev=cosf(self.m_err, self.me_prev), cos_mlift_lift=cosf(self.m_lift, lift), norm_m_err=float(self.m_err.norm()), norm_m_lift=float(self.m_lift.norm()))
+                self.ml_prev = self.m_lift.clone(); self.me_prev = self.m_err.clone()
+            else:
+                m_new = gF.clone() if self.m is None else self.beta * self.m + (1 - self.beta) * gF; ema_rec = {}
+            ema_rec['cos_m_prev'] = cosf(m_new, self.m_prev); ema_rec['cos_m_gF'] = cosf(m_new, gF); self.m_prev = m_new.clone(); self.m = m_new; self.nref += 1
             if self.check:                                          # directional check: F_gamma at theta - t m_hat against the first-order prediction
                 w0 = self.flat([p.detach() for p in self.P]); mh = self.m / self.m.norm(); t = self.tchk
                 self._set(w0 - t * mh); r1 = self._fwd(X) - Y.flatten(); th1, fK1 = self._lanczos(X, r1, N); Eg1 = fK1(gam / (th1 + gam)); self._set(w0)
@@ -113,7 +123,7 @@ class FGammaDrive:
                                                exchange=(float(r1 @ r1) - float(r @ r)) / N / (F1 - F0) if F1 != F0 else float('nan')), step)
             self.emit('fgamma', dict(F_gamma=nEg ** 2 / N, slow_share=nEg ** 2 / float(r @ r), top=top, gamma=gam, ell2=ell2, loss_probe=float(r @ r) / N,
                                      norm_err=float(err.norm()), norm_lift=float(lift.norm()), cos_err_lift=float(err @ lift) / float(err.norm() * lift.norm()),
-                                     cos_gF_prev=cos_prev, norm_m=float(self.m.norm()), refreshes=self.nref, secs=time.time() - t0, **filt_rec), step)
+                                     cos_gF_prev=cos_prev, norm_m=float(self.m.norm()), refreshes=self.nref, secs=time.time() - t0, **filt_rec, **ema_rec), step)
         finally: torch.backends.cuda.matmul.allow_tf32, torch.backends.cudnn.allow_tf32 = keep
 
     def _set(self, w):

@@ -19,9 +19,9 @@ from lift_probe import K, DEV, log, net, params, flat, pairs, fwd, loss_on, grad
 from fgamma_drive import FGammaDrive
 E = os.environ.get
 NC = int(E('NC', 20)); NF = int(E('NF', 5)); NCG = int(E('NCG', 10)); RHO = float(E('RHO', 0.1)); NB = int(E('NB', 64)); NS = int(E('NS', 64)); NI = int(E('NI', 16)); NH = int(E('NH', 128)); NFB = int(E('NFB', 32))
-MS = int(E('MS', 32)); GAM = float(E('GAM', 1e-3)); BETA = float(E('BETA', 0.7)); T = float(E('T', 0.02)); FILT = int(E('FILT', 0)); PART = E('PART', 'full'); TCHK = float(E('TCHK', 0.02)); LIFT = int(E('LIFT', 1)); SMK = int(E('PSMOKE', 0))
+MS = int(E('MS', 32)); GAM = float(E('GAM', 1e-3)); BETA = float(E('BETA', 0.7)); T = float(E('T', 0.02)); FILT = int(E('FILT', 0)); PART = E('PART', 'full'); TCHK = float(E('TCHK', 0.02)); LIFT = int(E('LIFT', 1)); SMK = int(E('PSMOKE', 0)); EMA2 = int(E('EMA2', 0)); BETA_ERR = float(E('BETA_ERR', 0.5)); BETA_LIFT = float(E('BETA_LIFT', 0.95))
 if SMK: NC, NF, NCG, NB, NS, NI, NH, NFB, MS = 2, 2, 4, 4, 4, 4, 8, 4, 6
-CK = LP.CK; TAG = 'ctrl' if not LIFT else f't{T:g}{"_filt" if FILT else ""}{"" if PART == "full" else "_" + PART}'
+CK = LP.CK; TAG = 'ctrl' if not LIFT else f't{T:g}{"_filt" if FILT else ""}{"" if PART == "full" else "_" + PART}{"_ema2" if EMA2 else ""}{"" if BETA == 0.7 else "_b" + str(BETA)}'
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/lift_compound3_{CK.replace(":", "")}_s{K.SEED}_{TAG}{"_smoke" if SMK else ""}.json'))
 
 
@@ -32,7 +32,7 @@ def main():
     w0 = flat([p.detach().clone() for p in params])
     XS, YS = pairs(NS, 41); XI, YI = pairs(NI, 22); XH, YH = pairs(NH, 23); XS, YS, XI, YI = XS.to(DEV), YS.to(DEV), XI.to(DEV), YI.to(DEV); NSo = XS[0].numel() * NS
     keys = iter(range(51, 51 + 10 * NC)); rows = []
-    D = FGammaDrive(net, lambda metric, value, step=None: rows.append((metric, step, value)), lambda m: pairs(m, next(keys)), every=1, mu=1.0, beta=BETA, gamma_rel=GAM, nb=NB, ms=MS, check=1, tchk=TCHK, filt=FILT, part=PART)
+    D = FGammaDrive(net, lambda metric, value, step=None: rows.append((metric, step, value)), lambda m: pairs(m, next(keys)), every=1, mu=1.0, beta=BETA, gamma_rel=GAM, nb=NB, ms=MS, check=1, tchk=TCHK, filt=FILT, part=PART, ema2=EMA2, beta_err=BETA_ERR, beta_lift=BETA_LIFT)
     Gop = lambda X: (lambda v: (2 / X[0].numel() / len(X)) * JT(X, Jv(X, v)))
     Kop = lambda X: (lambda u: (2 / X[0].numel() / len(X)) * Jv(X, JT(X, u)))
 
@@ -57,7 +57,7 @@ def main():
             s *= 0.5; nh += 1
         return dict(rho=rho, s=s, step_norm=float(s * d.norm()), cg_residual=math.sqrt(rs / rs0))
 
-    R = dict(ck=CK, seed=K.SEED, lift=LIFT, T=T, filt=FILT, part=PART, beta=BETA, nc=NC, nf=NF, ncg=NCG, nb=NB, ns=NS, ms=MS, gam_rel=GAM, smoke=SMK, cycles=[])
+    R = dict(ck=CK, seed=K.SEED, lift=LIFT, T=T, filt=FILT, part=PART, beta=BETA, ema2=EMA2, beta_err=BETA_ERR, beta_lift=BETA_LIFT, nc=NC, nf=NF, ncg=NCG, nb=NB, ns=NS, ms=MS, gam_rel=GAM, smoke=SMK, cycles=[])
     s0 = score('start'); R['start'] = s0
     def save(): R['secs'] = time.time() - t00; json.dump(R, open(OUT, 'w'), default=float)
     log(f'== lift_compound3 {CK} seed {K.SEED} {TAG}: {NC} cycles x ({NF} CG-{NCG} fit steps' + (f' + drive refresh on {NB} pairs, nudge {T} along -m_hat{", fast output change subtracted" if FILT else ""}, part {PART})' if LIFT else ')') +
@@ -73,7 +73,7 @@ def main():
                 w = flat([p.detach() for p in params]); nm = float(D.m.norm()); set_w(w - (T / nm) * D.m)
             rec['after_nudge'] = score('after_nudge'); a, b = rec['after_fit'], rec['after_nudge']
             chk = rec['drive'].get('fgamma_check', {}); fg = rec['drive'].get('fgamma', {})
-            log(f'   cycle {cyc} drive: |err| {fg.get("norm_err", float("nan")):.2e} |lift| {fg.get("norm_lift", float("nan")):.2e} cos_prev {fg.get("cos_gF_prev", float("nan")):+.2f}' + (f' filter norm {fg.get("filt_norm_ratio", float("nan")):.2f} out-change {fg.get("out_change_ratio", float("nan")):.2f}' if FILT else '') +
+            log(f'   cycle {cyc} drive: |err| {fg.get("norm_err", float("nan")):.2e} |lift| {fg.get("norm_lift", float("nan")):.2e} cos_prev {fg.get("cos_gF_prev", float("nan")):+.2f} cos(m, m_prev) {fg.get("cos_m_prev", float("nan")):+.2f} cos(m, gF) {fg.get("cos_m_gF", float("nan")):+.2f}' + (f' | m_lift: cos prev {fg.get("cos_mlift_prev", float("nan")):+.2f}, cos lift {fg.get("cos_mlift_lift", float("nan")):+.2f}; m_err: cos prev {fg.get("cos_merr_prev", float("nan")):+.2f}' if EMA2 else '') + (f' filter norm {fg.get("filt_norm_ratio", float("nan")):.2f} out-change {fg.get("out_change_ratio", float("nan")):.2f}' if FILT else '') +
                 f'; check at {TCHK}: dF pred {chk.get("dF_pred", float("nan")) / chk.get("F_before", 1):+.3f} real {chk.get("dF_real", float("nan")) / chk.get("F_before", 1):+.3f}, probe loss {(chk.get("loss_probe_after", float("nan")) / chk.get("loss_probe_before", 1) - 1):+.3f}; '
                 f'nudge {T}: S F_gamma x{b["F_gamma"] / a["F_gamma"]:.3f}, leverage of e_S x{b["ell2_eS"] / a["ell2_eS"]:.3f}, loss S x{b["loss_S"] / a["loss_S"]:.3f} H x{b["loss_H"] / a["loss_H"]:.3f}')
         fin = rec.get('after_nudge', rec['after_fit']); rec['secs'] = time.time() - tc; R['cycles'].append(rec); save()
