@@ -1144,3 +1144,21 @@ MEASURED, in these terms: the k = 1 term of series A is reversed (93-100 % retur
 within +-0.22 in cosine for every fast mode and matches the resolvable residue (10.19); nothing in series A reachable with a move carrying
 30 % of the loss exceeds 1 % of phi_e. The +30 % of phi_e under plain SGD is in series B along the control's path: the first-order
 third-derivative contraction with the error and the second-order noise term, unmeasured.
+
+### 10.21 No fast/slow split (2026-10-20 23:55, the user's objection): the continuous forms of Prop. A and series A
+
+The theory has no threshold: Theorem 19 weights mode j by exp(-lambda_j A), Prop. 29's linearised flow is exp(-tau grad^2 L). The split
+("walls / floor", P_fast, "free / held") entered in 10.18 as shorthand and in series A's fibre condition as the model of the exact fitter,
+whose Krylov reach is a property of the instrument, not of training. Continuous forms, which replace them:
+- COST of created error: output change of energy c_j on mode j costs c_j exp(-2 lambda_j A_rem) at the end of the schedule: one weight per mode
+  from 1 to 0, no classes.
+- REVERSAL of its feature change: under the linearised flow with the Gauss-Newton Hessian G = (2/N) J^T J (same nonzero spectrum as K), a move's
+  component on mode j decays as exp(-lambda_j tau), so the first-order feature change it carried survives with the weight exp(-lambda_j tau):
+  THE SAME weight the error itself survives with. Hence, at first order, the feature change attached to created error outlives the error by
+  exactly nothing, mode by mode, at every lambda; what outlives the error is only the kernel-of-J part (the lambda = 0 end of the continuum;
+  its capacity, measured at a threshold in 10.6, is a tail integral). The residual Hessian M_E in grad^2 L couples modes and is the one
+  quantitative correction (round 1: the flow-map direction's survival against the kernel-only prediction).
+- Series A with P_fast is the exact-fitter instrument; series B (the flow map at every tau) is the continuous statement and contains it as a
+  limit. The coupling matrix C_eu is per mode and unchanged; "free" for a mode u means exp(-2 lambda_u A_rem) small, a number, not a class.
+The model of 10.20 reads, without the split: error that is removed and error that learns are not two kinds but the two ends of one weight on
+each mode's share of the same displacement.
