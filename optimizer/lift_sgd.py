@@ -30,7 +30,7 @@ import lift_probe as LP
 from lift_probe import K, DEV, log, net, params, NAMES, flat, unflat, pairs, fwd, loss_on, grad_on, JT, Jv, Mv, set_w, lanczos_out, slow_part, lanczos_par, ritz, n
 E = os.environ.get
 LR = float(E('LR', 5e-3)); NSTEP = int(E('NSTEP', 6000)); NHOLD = int(E('NHOLD', 4800)); BS = int(E('BS', 128)); KL = int(E('KL', 100)); T = float(E('T', 0.05))
-LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU = float(E('TAU', 0)); ME = int(E('ME', 20)); NPI = int(E('NPI', 6)); EPS = float(E('EPS', 0)); PROJ = int(E('PROJ', 0)); PU = int(E('PU', 10)); LRC = float(E('LRC', 0)); PROJC = int(E('PROJC', PROJ)); CTRL = E('CTRL', ''); STOP_STOCK = float(E('STOP_STOCK', 1.05)); STOP_DL = float(E('STOP_DL', 0.002)); STOP_WIN = int(E('STOP_WIN', 1000)); STOP_MIN = int(E('STOP_MIN', 1000)); WHOLE = int(E('WHOLE', 0)); RHO = float(E('RHO', 0.5)); BETA = float(E('BETA', 0.9)); WHOLEC = int(E('WHOLEC', 1)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
+LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU = float(E('TAU', 0)); ME = int(E('ME', 20)); NPI = int(E('NPI', 6)); EPS = float(E('EPS', 0)); PROJ = int(E('PROJ', 0)); PU = int(E('PU', 10)); LRC = float(E('LRC', 0)); PROJC = int(E('PROJC', PROJ)); CTRL = E('CTRL', ''); STOP_STOCK = float(E('STOP_STOCK', 1.05)); STOP_DL = float(E('STOP_DL', 0.002)); STOP_WIN = int(E('STOP_WIN', 1000)); STOP_MIN = int(E('STOP_MIN', 1000)); WHOLE = int(E('WHOLE', 0)); RHO = float(E('RHO', 0.5)); BETA = float(E('BETA', 0.9)); WHOLEC = int(E('WHOLEC', 1)); WEVERY = int(E('WEVERY', 1)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
 ML = int(E('ML', 5)); ML0 = int(E('ML0', 8)); PASSES = int(E('PASSES', 2)); GAM = float(E('GAM', 1e-3)); SC = int(E('SC', 100)); SL = int(E('SL', 25)); NBUF = int(E('NBUF', 8)); REPL = int(E('REPL', 100)); VAL = int(E('VAL', 500)); TF32 = int(E('TF32', 1)); SMK = int(E('PSMOKE', 0))
 if SMK: NSTEP, NHOLD, BS, KL, NB, NS, NI, NH, MS, MSP, ML, ML0, SC, SL, VAL, NBUF, REPL = 30, 20, 8, 10, 4, 8, 8, 8, 6, 8, 2, 3, 10, 5, 10, 2, 10
 if MODE == 'tau' and TAU <= 0: TAU = LR * KL                              # the horizon = the integrated lr to the next lift step
@@ -160,7 +160,7 @@ def main():
         return rec
 
     R = dict(ck=CK, seed=K.SEED, tag=TAG, lift=LIFT, sign=SIGN, lr=LR, nstep=NSTEP, nhold=NHOLD, bs=BS, kl=KL, T=T, nb=NB, ns=NS, ni=NI, nh=NH, ms=MS, msp=MSP, ml=ML, ml0=ML0, passes=PASSES, gam_rel=GAM, sc=SC, smoke=SMK,
-             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32, nbuf=NBUF, repl=REPL, mode=MODE, tau=TAU, me=ME, npi=NPI, eps=EPS, proj=PROJ, pu=PU, lrc=LRC, projc=PROJC, whole=WHOLE, rho=RHO, beta=BETA, wholec=WHOLEC, ctrl=CTRL, stop=dict(stock=STOP_STOCK, dl=STOP_DL, win=STOP_WIN, min=STOP_MIN))
+             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32, nbuf=NBUF, repl=REPL, mode=MODE, tau=TAU, me=ME, npi=NPI, eps=EPS, proj=PROJ, pu=PU, lrc=LRC, projc=PROJC, whole=WHOLE, rho=RHO, beta=BETA, wholec=WHOLEC, wevery=WEVERY, ctrl=CTRL, stop=dict(stock=STOP_STOCK, dl=STOP_DL, win=STOP_WIN, min=STOP_MIN))
     def save(): R['secs'] = time.time() - t00; json.dump(R, open(OUT, 'w'), default=float)
     s0 = score(0); R['scores'].append(s0); prev_loss_S = s0['loss_S']; v0 = dict(step=0, loss_H=loss_on(XH, YH), loss_I=loss_on(XI, YI)); R['vals'].append(v0)
     log(f'== lift_sgd {CK} seed {K.SEED} {TAG}: {NSTEP} SGD steps (lr {LR:g} held {NHOLD}, then linear to 0), batch {BS}' + (f'; lift step T {T:g} every {KL} steps, sign {"by first-order loss change" if SIGN else "continued"}' if LIFT else '') +
@@ -169,8 +169,10 @@ def main():
         lr = LR if step <= NHOLD else (LRC if LRC > 0 else LR * (NSTEP - step) / (NSTEP - NHOLD))     # LRC > 0: a constant-rate cooldown instead of the linear decay (10.13)
         Xb, Yb = train_batch(step); g = sgd_grad(Xb, Yb)
         if WHOLE and (step <= NHOLD or WHOLEC):                         # WHOLE-ERROR LIFT (10.16): u = (2/N) M_E g; m = EMA(u); m_perp = m - <m, g-hat> g-hat; step tau m_perp with tau = RHO lr ||g|| / ||m_perp||
-            Nb = Xb[0].numel() * len(Xb); rb = (fwd(Xb) - Yb.flatten()); u = (2 / Nb) * Mv(Xb, rb, g)
-            state['m'] = u if state.get('m') is None else BETA * state['m'] + (1 - BETA) * u
+            if step % WEVERY == 1 or WEVERY == 1 or state.get('m') is None:            # u recomputed every WEVERY steps (its consistency across batches is 0.98); the EMA and the step use the latest
+                Nb = Xb[0].numel() * len(Xb); rb = (fwd(Xb) - Yb.flatten()); u = (2 / Nb) * Mv(Xb, rb, g)
+                state['m'] = u if state.get('m') is None else BETA * state['m'] + (1 - BETA) * u; state['u_last'] = u
+            u = state['u_last']
             gh = g / g.norm(); mp = state['m'] - float(state['m'] @ gh) * gh; nmp = float(mp.norm()); tau = RHO * lr * float(g.norm()) / max(nmp, 1e-30)
             state['whole'] = dict(cos_u_m=float(u @ state['m']) / (float(u.norm()) * float(state['m'].norm()) + 1e-30), cos_u_g=float(u @ g) / (float(u.norm()) * float(g.norm()) + 1e-30), perp_share=nmp ** 2 / (float(state['m'] @ state['m']) + 1e-30), tau=tau)
             with torch.no_grad():
