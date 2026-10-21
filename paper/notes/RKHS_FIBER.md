@@ -1162,3 +1162,14 @@ whose Krylov reach is a property of the instrument, not of training. Continuous 
   limit. The coupling matrix C_eu is per mode and unchanged; "free" for a mode u means exp(-2 lambda_u A_rem) small, a number, not a class.
 The model of 10.20 reads, without the split: error that is removed and error that learns are not two kinds but the two ends of one weight on
 each mode's share of the same displacement.
+10.21, exact form (2026-10-21 00:05; replaces "at first order" above). Delta(t) = the difference between the trajectories from theta + delta and
+from theta under the same flow theta' = -grad L. By the mean-value form of the gradient, exactly,
+      d Delta / dt = -Hbar(t) Delta,   Hbar(t) = int_0^1 grad^2 L(theta(t) + s Delta(t)) ds,   Delta(tau) = Texp(-int_0^tau Hbar dt) delta,
+all orders in delta and in the network; likewise the surviving error is Jbar Delta(tau) and the surviving feature change is grad-bar phi_e .
+Delta(tau), with Jbar and grad-bar phi_e the segment-averaged Jacobian and kernel-form gradient. Hence the error and the feature change a
+move carries are two linear images of ONE transported displacement, and the feature change that outlives its error is exactly
+      grad-bar phi_e . P_{ker Jbar} Delta(tau).
+The frozen Gauss-Newton Hessian keeps the row space and the kernel of J separate, so in that model nothing outlives its error (the per-mode
+exp(-lambda_j tau) picture, exact there); what moves displacement into ker Jbar is the non-Gauss-Newton part of Hbar (the residual Hessian
+and above, averaged along the path). That rotation is the exact mechanism of lasting feature change from a move; the flow-map direction
+of 10.9 exploits it; its size at this state is the measured survivals (0.35-0.81 for the flow-map directions, < 0.07 otherwise).
