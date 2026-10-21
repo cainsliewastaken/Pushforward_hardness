@@ -1301,3 +1301,28 @@ residual's kernel quotient above the control's by >= 10 % by step 1500 (weaker: 
 cooldown: held-out loss 1-3 % below the control if (a) and (c) hold, within 1 % otherwise. Falsification: (a) fails if the e_S leverage ratio
 is below 1.1 at step 1500: then the rotation coefficient c is too small in practice (the tilt's displacement is removed before M_E has
 rotated it) or M_E's non-Gauss-Newton rotation is negligible at this state, and the mechanism, though derived, does not carry a method.
+10.24 result (2026-10-21 01:02, job 60080-series tilt_node, m5326, 4 GPUs; the tilt arms ran at 3 s/step, four times my estimate, so the
+held phase finished and the cooldown did not; node released at step 1500; `$SCRATCH/kx_tests/tilt_node/*.json`). Arm / control at step 1500
+(end of the held phase), with the trajectory of the fixed-e_S arm's leverage at 250-1500: 1.75, 1.80, 1.79, 1.76, 1.66, 1.58:
+
+| arm | leverage of e_S | loss S | loss H | F_gamma | <e_S, r> | removal rate of e_S error, arm / control | residual's kernel quotient, arm / control |
+|---|---|---|---|---|---|---|---|
+| tilt, fixed e_S, rho 0.5 | 1.579 | 1.0040 | 1.0055 | 1.0014 | 0.998 | -1.03 / +0.36 | 0.180 / 0.173 |
+| tilt, whole error, rho 0.5 | 1.010 | 1.0007 | 1.0011 | 1.0000 | 1.000 | +0.43 / +0.36 | 0.221 / 0.173 |
+| tilt, whole error, rho 1 | 1.024 | 1.0008 | 1.0015 | 1.0000 | 1.000 | +0.41 / +0.36 | 0.254 / 0.173 |
+
+Diagnostics at the first refresh: kernel share of a_e 0.17-0.21; cos(y, g) +0.50 / +0.62 (whole error) and -0.12 (fixed e_S).
+- (a): the number held (1.58-1.80 > 1.3) and "keeps rising" FAILED: the stock reached 1.8 by step 500 and declined to 1.58 by 1500: a steady
+  state of the tilt's per-step rotation against SGD's own flow term, which grows with the stock (the measured removal rate along e_S,
+  -1.0 against +0.4, is that term: the lifted feature vector points against the training gradient). (b) held (loss within 0.6 %). (c) FAILED
+  through step 1250 (quotient at or below the control's); at step 1500 the whole-error arms' quotient is above the control's (0.22-0.25 vs
+  0.17), one point, after five at or below: not a separation. (d) not reached; by the removal rate it would not have been met.
+- The guaranteed sign of 10.24 (positive lasting lift of the fixed direction) is confirmed; the link from that quantity to the loss is where
+  the proposal was wrong: phi_e is the removal rate only for gradient flow on the batch that defines e; under SGD on fresh data the rate is
+  the cross term <J^T e, J^T E_B>, which the tilt LOWERED. This was known from 10.12 before the tilt was proposed; the proposal's guarantee was
+  true and about the wrong quantity. The whole-error arms are inert because the target direction moves with every batch (the audit's open
+  item 7) and the deposits do not add.
+- A guarantee of the same kind for the removal rate itself exists on paper (a_e -> grad rho_e = M_e J^T E + M_E J^T e gives a lasting change
+  of rho_e of +c s ||P M_E (I - P) grad rho_e||^2 on the batch where E is measured) and does not settle the two things that decided today's
+  runs, the batch residual against the population's and the size against SGD's own flow term; both are measurements to make before any
+  proposal, as the user required.
