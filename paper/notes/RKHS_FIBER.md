@@ -597,3 +597,54 @@ every-100 arms take 24 lift steps and the every-500 arm 4; prediction (3) scales
 0.05-every-100 arm, the loss on H 1-3 % below the control. Login timing on a shared GPU: one real-size lift step at 18k ~100 s, lift on
 the probe x2.2 (predicted x2.35), cost 4.0 % of the probe loss, of which the sign term was 8 % of the quadratic term (prediction (2)'s
 "a third to all" already doubtful); on S after it: leverage of e_S x1.345, F_gamma x1.015.
+Result (2026-10-20, job 60067871; the first 10 min lost to a data-stream fault, fixed in `lift_sgd.py` as the SOAP script's chunk
+buffer; relaunched in the same allocation; cancelled by the user at step 600 of the every-100 arms once (1) had failed;
+`$SCRATCH/kx_tests/lsgd_node/*.json`):
+- (1) FAILED. The leverage of e_S jumps to x1.6-1.7 the control's at each 0.05 lift step and is back to x1.0 within 25-100 SGD steps
+  (0.05 every 100: x1.58 at step 100 -> x1.00 at step 200, x1.43 at 300 -> x1.11 at 400, x1.68 at 500 -> x1.06 at 600; 0.05 every 500:
+  x0.91-0.96 for the 400 steps after its first lift step, x1.00 after the second; 0.02 every 100: the same at a third of the size). The
+  lifetime of the lift under SGD at 5e-3 is ~50 steps, not ~1000. The control's own leverage of e_S grew x1.30 by step 2200.
+- (2) held in size: each 0.05 lift step costs 1-4 % of the probe loss; the sign choice cancels 6-68 % of the quadratic term (alternating
+  with the direction's orientation, cos(v*_k, v*_{k-1}) = 0.2-0.3), not the third-to-all written. The 0.05-every-100 arm's loss on S
+  is 7-9 % above the control's, its F_gamma +2.8-3.8 %, loss H +9 % at step 600; the 0.02 arm +1.7 % / +0.7 % / +1.6 %; the every-500
+  arm +2-3 % throughout.
+- (3) not reached; with the stock gone between lift steps there is nothing for the decay to convert.
+- The lift step itself does what 10.6 measured: x2.4-3.0 on the probe at 0.05 (predicted within 7 %), x1.23-1.32 at 0.02, fast share of
+  J v* 0.03-0.13.
+WHY THE STOCK DIES, from the chain: a weight displacement delta under gradient descent evolves, to first order, by the linearised flow
+map, delta(k) = exp(-lr k grad^2 L) delta(0) (Prop. 29; generator the full loss Hessian G + M_E, G = (2/N) J^T J the Gauss-Newton part, M_E
+the residual Hessian). The floor projector Pi removed only the component in the row space of P_{>gamma} J, i.e. the part of G above
+gamma = 0.22, which is the threshold for an integrated learning rate 1/gamma = 4.5. Fifty SGD steps at 5e-3 are an integrated learning
+rate of 0.25 and remove every Hessian eigencomponent above mu ~ 4; the observed lifetime says v* has most of its weight on Hessian
+eigenvalues of that order, which G alone (0.085 along v*: the quadratic cost a = ||J v*||^2 / N = 0.042) cannot supply: it is M_E, the
+residual Hessian, which the floor projector does not see. Lift is a state function (Theorem 12), so the lift of the relaxing component
+relaxes with it.
+
+### 10.9 The lift that outlives gradient descent: the flow-map direction (designed 2026-10-20; `lift_horizon.py`; predictions written before the run)
+
+The object. Under gradient descent a weight displacement delta relaxes, to first order, by the linearised flow map (Prop. 29):
+delta(tau) = Phi_tau delta(0), Phi_tau = exp(-tau H), tau the integrated learning rate, H = grad^2 L = (2/N)(J^T J + M_r) the full loss
+Hessian on the batch (Gauss-Newton part and residual Hessian M_r v = grad <grad <r, f>, v>). Lift is a state function (Theorem 12), so the
+lift that remains after tau is that of Phi_tau delta, and the direction whose lift outlives the next tau of training is
+   v_tau = top eigenvector of Phi_tau M_e^2 Phi_tau,   surviving lift capacity kappa_tau = lambda_max(Phi_tau M_e^2 Phi_tau) = (4/N) ||M_e Phi_tau v_tau||^2.
+tau = 0 is the unconstrained lift direction (10.6: everything returned at once); the floor direction of 10.6 is the limit in which H is
+replaced by its Gauss-Newton part with a hard cut at gamma. There is no threshold: the weight on each Hessian eigencomponent mu is
+exp(-tau mu), and tau is the schedule's remaining integrated learning rate, read off the schedule. Phi_tau v is computed by a 20-step
+Lanczos of H from v (Phi_tau v = ||v|| Q exp(-tau T) e_1); Ritz values below 0 (transient negative curvature, Prop. 29) are given weight 1,
+not growth. Cost: one Hessian-vector product is ~5 passes (J^T J v and M_r v), one Phi_tau ~100 passes, the power iteration for v_tau
+(6 steps, 2 Phi + 2 M_e each) ~1300 passes on 16 pairs.
+The test (one node, 4 GPUs, 18k, the same probe batch and the same training stream in every arm): per GPU one direction (the floor
+direction Pi of 10.6 as reference; v_tau at tau = 0.25, 1, 4 = 50, 200, 800 SGD steps at 5e-3), the quadratic form v^T H v split into its
+Gauss-Newton and residual-Hessian parts, kappa_0 and kappa_tau, then a 0.05 step along the direction followed by 200 SGD steps on the
+stream, scoring the leverage of e_S and the loss on S every 10 steps, against a control of 200 SGD steps from the same state.
+Predictions:
+(P1) The relaxation of the floor direction's lift is the Hessian's: v*^T H v* = 3-6 at 18k, of which the Gauss-Newton part is below 0.1
+     (a = 0.042 measured in 10.8) and the residual Hessian the rest; the survival curve of its lift, lift(k) / lift(0), is close to
+     exp(-lr k v*^T H v*): half-life 25-50 steps, matching 10.8.
+(P2) kappa_tau falls with tau: below 0.3 kappa_0 at tau = 0.25, below 0.1 kappa_0 at tau = 1, below 0.02 kappa_0 at tau = 4 (a guess from
+     the floor's 0.012 of the unconstrained value in 10.6, which is a tau ~ 4.5 cut on G alone).
+(P3) v_tau's lift survives its horizon: lift(k) / lift(0) >= 0.5 at k = 200 for tau >= 1, against <= 0.1 for the floor direction; its loss
+     cost at 0.05 is at most the floor direction's (the output change of a direction in the slow Hessian space is small).
+(P4) Decision rule, written now: if kappa_tau at tau = 4 is at least 0.05 kappa_0 and (P3) holds, the training-length arms of 10.8 are rerun
+     with v_tau (tau = the remaining held-phase integrated lr) and the loss budget; if kappa_4 is below 0.01 kappa_0, the lift that gradient
+     descent at this rate does not undo is too small to matter, and the held-phase lift program under plain GD is closed at this state.
