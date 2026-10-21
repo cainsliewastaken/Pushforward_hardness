@@ -30,7 +30,7 @@ LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU 
 ML = int(E('ML', 5)); ML0 = int(E('ML0', 8)); PASSES = int(E('PASSES', 2)); GAM = float(E('GAM', 1e-3)); SC = int(E('SC', 100)); SL = int(E('SL', 25)); NBUF = int(E('NBUF', 8)); REPL = int(E('REPL', 100)); VAL = int(E('VAL', 500)); TF32 = int(E('TF32', 1)); SMK = int(E('PSMOKE', 0))
 if SMK: NSTEP, NHOLD, BS, KL, NB, NS, NI, NH, MS, MSP, ML, ML0, SC, SL, VAL, NBUF, REPL = 30, 20, 8, 10, 4, 8, 8, 8, 6, 8, 2, 3, 10, 5, 10, 2, 10
 if MODE == 'tau' and TAU <= 0: TAU = LR * KL                              # the horizon = the integrated lr to the next lift step
-CK = E('CK', 'soap:18000'); TAG = E('TAG', ('ctrl' + ('_proj' if PROJ else '')) if not LIFT else f'T{T:g}_k{KL}' + (f'_tau{TAU:g}' if MODE == 'tau' else '') + (f'_eps{EPS:g}' if EPS > 0 else '') + ('_proj' if PROJ else '') + (f'_cool{LRC:g}' + ('p' if PROJC else '') if LRC > 0 else '') + ('' if SIGN else '_cont'))
+CK = E('CK', 'soap:18000'); TAG = E('TAG', ('ctrl' + ('_proj' if PROJ else '')) if not LIFT else f'T{T:g}_k{KL}' + (f'_tau{TAU:g}' if MODE == 'tau' else '') + (f'_eps{EPS:g}' if EPS > 0 else '') + ('_proj' if PROJ else '') + (f'_cool{LRC:g}' + ('p' if PROJC else '') if LRC > 0 else '') + ('' if SIGN == 1 else ('_cont' if SIGN == 0 else '_lsign')))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/lift_sgd_{CK.replace(":", "")}_s{K.SEED}_{TAG}{"_smoke" if SMK else ""}.json'))
 
 
@@ -109,7 +109,9 @@ def main():
         if state['v_prev'] is not None and float(v @ state['v_prev']) < 0: v = -v
         cos_prev = float(v @ state['v_prev']) if state['v_prev'] is not None else 1.0; state['v_prev'] = v.clone()
         Jv_ = Jv(X, v); b = (2 / N) * float(r @ Jv_); a = float(Jv_ @ Jv_) / N            # loss change along t v: b t + a t^2 (exact to second order)
-        if SIGN and b > 0: v = -v; pv = -pv; b = -b                                     # the lift is even in the sign; take the sign whose first-order loss change is negative
+        if SIGN == 2:                                                   # sign by the FIRST-ORDER LIFT of the probe's e: <M_e v, J^T e> > 0 (10.12's alternation: the loss sign flips the orientation on alternate steps and undoes the previous lift)
+            if float(Me(v) @ JTe) < 0: v = -v; pv = -pv; b = -b
+        elif SIGN and b > 0: v = -v; pv = -pv; b = -b                                   # SIGN=1: the sign whose first-order loss change is negative
         t = T; gate = {}
         if EPS > 0:                                                     # LOSS BUDGET (10.7) on the PERSISTENT cost (10.10): the output change of Phi v on S, at most EPS x the loss drop on S over the last interval
             JvS = Jv(XS, pv); rS = fwd(XS) - YS.flatten(); a_ = float(JvS @ JvS) / NSo; b_ = (2 / NSo) * float(rS @ JvS); budget = EPS * dL
