@@ -592,3 +592,8 @@ Predictions:
 (4) Failure reads: the leverage before each lift step not growing (the stock does not persist under SGD; (1) wrong); every drive arm's
     end-of-decay loss on H at or above the control's ((3) wrong: no conversion at this A); a divergence (loss S > 10 x start stops the arm).
 Cost: an SGD step ~0.1 s at TF32 (the probe and scores stay fp32), a lift step ~1000 passes on 16 pairs; the every-100 arms are the slowest.
+Run as approved (2026-10-20, m5326, 1 node, 4 GPUs, interactive, 1 h): NSTEP = 3000, NHOLD = 2400 (decay 600 steps, A = 1.5), so the
+every-100 arms take 24 lift steps and the every-500 arm 4; prediction (3) scales to exp(-0.2 x 1.5) ~ 0.74: held error -25 % in the
+0.05-every-100 arm, the loss on H 1-3 % below the control. Login timing on a shared GPU: one real-size lift step at 18k ~100 s, lift on
+the probe x2.2 (predicted x2.35), cost 4.0 % of the probe loss, of which the sign term was 8 % of the quadratic term (prediction (2)'s
+"a third to all" already doubtful); on S after it: leverage of e_S x1.345, F_gamma x1.015.
