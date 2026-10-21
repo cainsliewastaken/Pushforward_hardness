@@ -824,3 +824,22 @@ Round 4 complete (2026-10-20 21:09; `$SCRATCH/kx_tests/lhz_node/r4_*.json`). End
   held error does not convert, because the leverage of a batch's held direction is not the removal rate under SGD (the cross term
   <J_S^T e_S, J_B^T E_B> is; see the 0.02 arm's entry). Round 5 (the turning point, constant-rate cooldown, removal rate recorded) runs
   to complete the record.
+
+### 10.14 The cross term and the probe size (designed 2026-10-20 during round 5; `lift_cross.py`; predictions before the run)
+
+Round 5 at step 1250 (`r5_lift_proj*.json`): the removal rate of the error along e_S by the training gradient, <J_S^T e_S, g_B>, is +0.13-0.5
+in the control and -1.5 to -4.7 in the lift arms between lift steps, with the stock x2-4.7: in the lifted state SGD puts error BACK along
+e_S, faster the larger the stock. Each lift step lowers <e_S, r> by ~5 % and the next 100 SGD steps restore it to within 1 %. Reading: a
+16-pair probe's held direction is batch-specific (13.2: error-part consistency 0.58 across 64-pair batches); its lift is an output change
+the population's residual contradicts, and the raised leverage is what the population uses to undo it. The cross term, not the leverage,
+is the removal rate (10.12), and the lift of a batch-specific direction makes it negative.
+Test (static, one GPU, 18k): the POPULATION held direction e_P = the Krylov-slow part of the residual on a 512-pair batch P; for probe size
+NB in {16, 64, 256}: e_NB and the unconstrained lift direction v_NB (top eigenvector of M_e^2, 8 power steps; the flow map matters for
+survival, not for this sign); step 0.05 along v_NB (sign by the first-order lift); measured before and after the step: the leverage of e_P,
+the cross term <J_P^T e_P, g_B> averaged over 8 fresh 128-pair training batches B, and the same cross term for e_NB itself.
+Predictions: (a) the leverage of e_P rises with every NB (x1.2-2 at 16, more at 256: the transfer of 10.6 and round 1); (b) the change of
+the cross term of e_P is NEGATIVE at NB = 16 (round 5), near zero at 64, POSITIVE at 256 if the batch-specificity reading is right; (c) the
+cross term of e_NB itself turns negative after the step at NB = 16 and 64. Decision: (b) positive at 256 means the program continues with
+the population's held direction (probe 256+, cost x16 per lift step) and the predictions of 10.13 rewritten for it; (b) negative or zero at
+256 means lifting a held direction adds leverage the population uses against it at any probe size, and the lift program is closed as a
+whole, the cross term <J^T e, J^T E> across batches being the objective that remains.
