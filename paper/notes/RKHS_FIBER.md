@@ -947,3 +947,56 @@ of gradient step at the stored state (GD's own -20 plus rho times u_perp's +34),
 1.5 (+31 per step) runs on the same control, same prediction (a) for it. Also: the static numbers of `lw.json` are at the stored SOAP state,
 whose residual on S has kernel quotient 3.66; after 500 SGD steps the quotient is 0.12 (the fast error gone, 95-99 % of the residual's
 energy held), so the rates at the state where the run lives are not those numbers.
+
+### 10.18 Theory: which added error is free, and why gradient descent's feature learning survives when the lift steps' did not (2026-10-20, written before any measurement)
+
+Objects (one batch, N outputs): residual E, Jacobian J, kernel K = (2/N) J J^T with eigenpairs (lambda_j, u_j); a step delta changes the outputs
+by J delta + (1/2) f''[delta, delta] + ... and the feature vector of any output direction u by M_u delta + ..., M_u = grad^2 <u, f>; the kernel on u by
+Cross_u(delta) + Q_u(delta) = (4/N) <M_u delta, J^T u> + (2/N) ||M_u delta||^2 (the stage identity; Q >= 0). The remaining schedule has integrated
+learning rate A_rem. Split weight space by what the step does to the outputs: the WALL part delta_w, whose output change lies on the modes the
+remaining schedule removes (lambda_j A_rem >> 1: the row space of P_fast J), and the FLOOR part delta_f, whose output change lies on the modes it
+does not (lambda_j A_rem << 1) or is zero. (The names are the ones used today; the content is lambda against 1/A_rem, Theorem 19, nothing
+geometric.)
+
+PROPOSITION A (the cost of added error is its spectral location). An output change of energy c_j on mode j costs c_j exp(-2 lambda_j A_rem) in the
+loss at the end of the schedule (Theorem 19, frozen kernel; the chain's correction is the rotation remainder). So the error a wall move adds is
+free, exp(-2 lambda_fast A_rem) ~ 0 within tens of steps at any rate, and the error a floor move adds is held: a fraction exp(-2 lambda_slow
+A_rem) of it, 0.5-1 for the schedules run today, is still there at the end. The measured persistent costs: GD's step adds output change
+-lr K E, whose slow share is ~lambda_slow / lambda_fast ~ 1e-4 (free); the floor direction's output change was 98 % slow (3-5 % of the loss,
+all persistent); the flow-map directions' was 90-100 % fast (removed within 200 steps at no lasting cost) with a 5-10 % slow share of an
+output change of 120 % of the loss (the 3-5 % persistent cost). The user's "error involved in feature learning" and "the error we were
+adding" differ by WHERE the error sits, not by how much: GD's is wall error, ours had a floor part.
+
+PROPOSITION B (what the fit returns is first order; what survives is second order). The next fit steps remove the output change of delta_w by
+the displacement -J'^T (J' J'^T)^+ P_fast J delta_w with J' the Jacobian AFTER the move; this reverses delta_w to first order, so Cross_u(delta_w) is
+returned, and leaves a net displacement of second order in delta, whose lift is of the order of Q_u(delta_w). So the lift of a wall move that
+survives the fit is its Q, second order, plus the Cross of the second-order net displacement; the lift of a floor move is not reversed by the
+fit (the fit does not see it) but relaxes by the linearised flow (round 1) and by the population's gradients (round 5). This is LIFT_STEP 12's
+"returned fraction" (0.75-0.9 for the first-order wall drive; its Cross) and 10.6's 0.4-0.5 surviving (its Q), read correctly.
+
+COROLLARY (gradient descent's feature learning). GD's step is a pure wall move, delta = -lr g: its error is free (A), its first-order lift of the
+error it removes is negative (Cross_e < 0, -20 per unit step measured, 10.16) and is in any case returned (B), and what it keeps is Q_e =
+lr^2 (2/N) ||M_e g||^2: feature learning by GD is second order in the step, which is why it needs large steps, the edge of stability, the
+bounce: the bounce is a wall oscillation whose Q accumulates while its error is free. That is the user's picture of this morning in the
+chain's terms, and it says why the lift program failed: every direction built today either removed the wall part (the floor projector: no
+free lift, held error) or carried a floor part (the flow map: free wall lift with a held-error tax), and in both the Cross we aimed at was
+the part the fit returns.
+
+THE DIRECTION THE THEORY GIVES. A wall move chosen for Q, not for Cross: delta = T J^T w with w an output vector on the fast modes, so that the
+added error is free by construction, and w chosen to maximise the surviving lift per unit of added (free) error:
+   w* = argmax ||M_e J^T w||^2  s.t.  w^T K w = 1   (the generalised eigenproblem (J M_e^2 J^T) w = mu K w on the fast subspace),
+with the step size T set by stability (T ||J w*|| at most the bounce amplitude the schedule tolerates, the analogue of lr lambda <= 2) and the
+Taylor radius, not by a loss budget: there is no persistent cost to budget. GD's own g = (2/N) J^T E is one such w (w = E on the fast modes); the
+gain of the designed move over GD's is the ratio of the two Rayleigh quotients, mu* / mu_g. Cost: w lives on the fast subspace (tens of
+modes), each operator application is J^T, M_e twice, J (~8 passes); a 30-step Lanczos is ~250 passes, less than the floor projector.
+Batch-specificity of e is harmless here: a wall move whose lift is batch noise costs nothing lasting.
+
+PREDICTIONS, before the measurement (static, at the SGD steady state 500 steps after 18k, not at the stored SOAP state whose residual is
+fast-rich): (a) mu* / mu_g >= 3 (GD's direction is set by the error, not by M_e; the top of M_e^2 on the wall subspace is elsewhere); (b) the
+designed move's output change has slow share < 1e-2 and its persistent cost after 200 SGD steps is below 0.3 % of the loss (free error); (c)
+its lift of the population held direction e_P survives 200 SGD steps at a fraction comparable to GD's own Q (not measured yet; the
+comparison is with the first-order wall drive's 0.1-0.25); (d) the first-order loss change of the move is of either sign and small (it is
+orthogonal to g to the extent w* is orthogonal to E on the fast modes). Falsification: (a) fails if mu* / mu_g < 1.5: GD's bounce is already
+within a factor of the best wall move and the edge of stability is, to that factor, the optimal feature learner per unit of free error, which
+closes the program with a theorem-shaped statement; (b) fails if the persistent cost exceeds 1 %: the wall/floor split at the schedule's
+rate is not clean enough for the fast error to be free.
