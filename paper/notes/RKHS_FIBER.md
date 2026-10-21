@@ -1000,3 +1000,12 @@ orthogonal to g to the extent w* is orthogonal to E on the fast modes). Falsific
 within a factor of the best wall move and the edge of stability is, to that factor, the optimal feature learner per unit of free error, which
 closes the program with a theorem-shaped statement; (b) fails if the persistent cost exceeds 1 %: the wall/floor split at the schedule's
 rate is not clean enough for the fast error to be free.
+10.16 results (2026-10-20 22:45; `$SCRATCH/kx_tests/lhz_node/r7_*.json`; 1500 held + 3000 at 2.5e-3, against the same control):
+- rho = 0.5: NOTHING. Loss S / control 1.000-1.003 throughout, loss H 0.999-1.004, F_gamma 0.998-0.999, the residual's kernel quotient equal to or
+  below the control's (0.076 vs 0.096 at the end; 0.06-0.18 vs 0.10-0.18 along the way), leverage of e_S x1.0-1.09. (a) FAILED (no separation);
+  (b) held (the loss unchanged). At the SGD steady state cos(u_t, m_t) is 0.45-0.65 per step (the 0.98 consistency was measured at the stored
+  SOAP state, whose residual is fast-rich): the direction is far noisier where the run lives. Read with Prop. B of 10.18: u_perp's lift is first
+  order (Cross), which the next steps return; a per-step first-order lift at a size below GD's own anti-lift leaves no trace, as measured.
+- rho = 1.5: DIVERGED at step 250 (loss nan). The step 1.5 x the GD step along u_perp has fast-mode output change beyond the stability limit:
+  the second-order cost, (b)'s failure mode. The per-step whole-error lift is closed: neutral at 0.5, unstable at 1.5.
+- The probe-256 run (10.15) converges to the control from above (+1.4 % on H at step 5750 of 7000), as round 5 did: no turning point.
