@@ -696,3 +696,28 @@ x1.3-1.8; (d) the end-of-decay loss on H: the fixed-T arm ends 0-4 % ABOVE the c
 A = 1.5), the budgeted arm 0-2 % BELOW; the every-50 arm like the fixed-T every-100 arm with twice the stock and twice the cost.
 Falsification: (a) fails if the pre-lift-step leverage ratio is below 1.5 at step 1000 (the stock does not accumulate under repeated steps,
 as the aligned first-order nudges in 10.5 did not); (d) fails in the useless direction if every drive arm ends above the control on H.
+
+### 10.11 The exchange rate, and the lift-preserving fitter (designed 2026-10-20 during round 2; `lift_horizon.py` PROJ=1; predictions before the run)
+
+The exchange rate of a lift step, from the measured rates at 18k: it REMOVES, over its lifetime, (held error along e) x lambda_e x (rate
+increase) x (lifetime in integrated lr) = 2.8e-3 x 0.0084 x (3-6) x 1 ~ 2-3 % of the loss; it ADDS persistently 3-5 % (round 1). Break-even,
+and independent of the step size, since lift and cost are both second order in t. The budget ratio eps sets the amount, not the rate. The
+rate moves only with the persistent cost per step, lambda_e, or the LIFETIME: the lift relaxes at ~1 per unit integrated lr (round 1) while
+it works at lambda_e ~ 0.03 (lifted), thirty times slower.
+The lifetime is the fitter's doing: SGD's step delta = -lr g changes the leverage by <grad ell^2(e), delta> to first order, with grad ell^2(e) =
+(4/N) M_e J^T e at the current state; the relaxation is the negative part of that. LIFT-PRESERVING FITTER: g' = g - max(0, <g, u>) u, u =
+grad ell^2(e) / ||grad ell^2(e)|| refreshed every PU steps, e the held direction of the lift step's probe batch. To first order the leverage of
+e is non-decreasing under the projected fitter; the fitter loses the loss progress along one direction nearly orthogonal to the gradient
+(cos(grad ell^2, grad L) = -0.06 to -0.10, LIFT_STEP 8). This is the Gram-Schmidt of 2026-10-20 applied to the fit instead of the lift step:
+the fit is orthogonalised against the lift's gradient, not the lift against the fit's subspace (which killed the lift, 10.6, round 1). Cost:
+one M_e product per PU steps (~3 passes), ~30 % overhead at PU = 10.
+Round 3 (survival, as round 1, PROJ=1, PU=10; 4 arms: projected control, v_tau at tau 0.25 / 1 / 4 under the projected fitter; compared with
+round 1's unprojected curves and plain control). Predictions: (a) the lift's survival at 200 steps is above 0.9 for every tau (round 1: 0.35-0.73),
+and the floor direction's would be too (not run); (b) the projected control's loss on S at 200 steps is within 1 % of the plain control's (the
+removed component carries under 5 % of ||g||^2); (c) the lifted arms' loss at 200 steps is 3-5 % above the projected control's, the persistent
+cost unchanged (the projection changes what the fitter removes along one direction, not the error the lift step added). Falsification: (a)
+fails if any tau's survival at 200 steps is below 0.6: the relaxation is not first order in grad ell^2(e) at the current state; (b) fails if the
+projected control loses more than 3 % of the loss progress: the lift's gradient is not nearly orthogonal to the loss gradient along the
+training path, and the projection is a tax on fitting.
+If (a) and (b) hold: round 4 = round 2's arms under the projected fitter with the budget, and the exchange rate recomputed with the new
+lifetime; the budget ratio is then set where marginal removed = marginal added, not chosen.
