@@ -404,3 +404,24 @@ at x2 the survival is batch-specific (each nudge's survivor is removed on the ne
 batch (13.3). Arm (f) separates memory length from separation: if (f) matches (e), the separation is not what matters; if (f) lags
 (the error part's long memory tracks a residual the drive is draining), the separation is. Risk logged as cos(m_lift, current lift part):
 if it falls along the run the lift direction rotates faster than the memory.
+
+### 10.6 The floor's second-order lift capacity at 24k, with the constraint curvature (predictions written before the run; `floor_capacity.py`)
+
+Setting (the mathematics of 2026-10-20's reset): near a low-loss state the weight space splits into WALLS (the row space of P_{>gamma} J, the
+parameter images of the fast output modes, large loss curvature) and the FLOOR (its orthogonal complement, Pi = I - (2/N) J^T K^+ P_{>gamma} J,
+plus ker J), with gamma the cooldown's rate. Gradient descent at the edge of stability bounces across the walls (fitting) and drifts along
+the floor in the direction that reduces sharpness (Damian, Nichani, Lee 2022; Arora, Li, Panigrahi 2022; our LIFT_STEP 11: the top of K
+280 -> 195 at constant lr with the held leverage flat). The user's program is the floor drift with a different objective: the error the
+cooldown leaves. Its first-order direction is -Pi grad F_gamma, the subtracted drive at gamma (the threshold is the cooldown's rate by
+definition, not a tuning); its all-orders form is COOLDOWN_SERIES (13). The first-order KKT condition for the held leverage on the floor is
+Pi grad ell^2(e) = 0; measured near zero at 24k by the cut's removal of the lift. The second-order content is the Lagrangian Hessian on
+the floor, H_L = (4/N)(M_e^2 + grad^3 phi[., ., J^T e]) - M_{P lambda}, lambda = (2/N) K^+ P J grad ell^2 the multipliers, and the FLOOR CAPACITY is
+kappa_floor = lambda_max(Pi H_L Pi): the lift per unit squared step available to a feasible second-order move.
+Predictions: (a) kappa_floor / lambda_max((4/N) M_e^2) < 0.1 at 24k (the fibre probe's compensable move lifted x1.2 at the embedding and the
+cut at gamma removed the lift; the floor carries little of M_e's weight); (b) the constraint curvature term along the floor's top direction
+is of the same order as the M_e^2 term (both second order in the step; no reason for either to dominate) and the third-derivative term is
+smaller by the ratio ||J^T e|| ||grad^3 phi|| / ||M_e||^2; (c) a step of 0.05 along the floor's top direction changes ell^2(e) on B by at most
+x1.05 and the loss on B by less than 2 % (floor: no fast output change), and transfers to I's slow direction at the same order; (d) the
+first-order KKT residual ||Pi grad ell^2|| / ||grad ell^2|| is below 0.3. Falsification: a kappa_floor above 0.3 of the unconstrained value with
+a realised lift above x1.2 at 0.05 means the floor carries usable second-order lift that the first-order drive did not point at, and the
+second-order floor direction is the drive to use.
