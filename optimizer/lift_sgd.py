@@ -107,7 +107,7 @@ def main():
             R['lifts'].append(lift_step(step, 2 * 10 ** 6 + step))
         if step % SL == 0 and step % SC != 0: R['levs'].append(score_lev(step))
         if step % SC == 0:
-            sc = score(step); R['scores'].append(sc); R['levs'].append({k: sc[k] for k in ('step', 'loss_S', 'ell2_eS', 'eS_r')})
+            sc = score(step); R['scores'].append(sc); R['levs'].append({k: sc[k] for k in ('step', 'loss_S', 'ell2_eS', 'eS_r')}); save()
             if not math.isfinite(sc['loss_S']) or sc['loss_S'] > 10 * s0['loss_S']:
                 log(f'   DIVERGED at step {step}: loss S {sc["loss_S"]:.3e}'); R['diverged'] = step; save(); return
         if step % VAL == 0 or step == NSTEP:

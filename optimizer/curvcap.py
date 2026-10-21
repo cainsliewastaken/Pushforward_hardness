@@ -32,6 +32,7 @@ p.add_argument('--wd', type=float, default=0.01); p.add_argument('--lam_floor', 
 p.add_argument('--eval_every', type=int, default=250); p.add_argument('--nval', type=int, default=512); p.add_argument('--frozen_at', default='2500,4500')
 p.add_argument('--ncache', type=int, default=96); p.add_argument('--chunkcols', type=int, default=64)
 p.add_argument('--embed', type=int, default=32); p.add_argument('--depth', type=int, default=2); p.add_argument('--head_dim', type=int, default=16)
+p.add_argument('--trust_eps', type=float, default=0.1, help='E1 / E2 / P1 after the warm phase: Taylor-radius trust region, the measured nonlinear remainder of the predicted gradient change on C, |g(w - D) - g(w) + G D| / |G D|, is kept <= this by a step scale (THEORY.md Theorem 16)')
 p.add_argument('--warm', type=int, default=500, help='E1 / E2 / P1: the first WARM steps use the Adam rule of E0 / P0 (Gauss-Newton is degenerate at initialisation)')
 p.add_argument('--calib', type=int, default=0, help='P arms: compare lam_ij with the exact Rayleigh quotients at each rebuild')
 p.add_argument('--out', required=True)
@@ -250,6 +251,18 @@ for t in range(1, a.steps + 1):
     g1 = grad_on(x[:h], y[:h]); g2 = grad_on(x[h:], y[h:]); g = 0.5 * (g1 + g2); d = 0.5 * (g1 - g2)
     win['g'].append(U.T @ g); win['d'].append(U.T @ d)
     Dw, mspec = step_update(w, g, d, t, U, lam, PROBE)
+    if a.arm in ('E1', 'E2', 'P1') and t > a.warm:                     # Taylor-radius trust region (stage error of the predicted change)
+        sc = ST.get('trust', 1.0); gcur = grad_on(XCB, YCB); tries = 0
+        while True:
+            Dt = sc * Dw; GD = G @ Dt; set_w(w - Dt); gnew = grad_on(XCB, YCB); set_w(w)
+            rr = float(((gnew - gcur) + GD).norm() / (GD.norm() + 1e-30)); tries += 1
+            if rr <= a.trust_eps or tries >= 8: break
+            sc *= max(0.1, 0.9 * a.trust_eps / rr)
+        ST['trust'] = min(1.0, sc * 1.25); Dw = Dt
+        if mspec[0] == 'E': mspec = ('E', mspec[1] * sc)
+        else: mspec = ('P', {k: v * sc for k, v in mspec[1].items()}, mspec[2])
+        if t % 50 == 0: emit('trust', dict(scale=sc, rem=rr, tries=tries), t)
+        if t % a.eval_every == 0: log(f'  trust at {t}: scale {sc:.3g}, remainder {rr:.3f}, tries {tries}')
     if t - 1 == win['t0']: win['tse'] = top_step_eig(G, mspec, U)
     w = w - Dw - (a.lr * f_sched(t) * a.wd) * DECAY * w; set_w(w)
     for D_ in (1, 5, 20):                                                 # predictability of the same-batch change on C
