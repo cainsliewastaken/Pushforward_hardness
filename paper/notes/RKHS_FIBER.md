@@ -654,3 +654,45 @@ Predictions:
 Floor drive / control at cycle 19 (fixed set S): 18k: F_gamma 0.965, leverage of e_S 1.09, <e_S, r> 0.960, loss S 0.967, loss H 0.964;
 12k: 0.964, 1.12, 0.959, 0.971, 0.967. The same as 24k (0.967, loss 0.973): the first-order floor drive is a 3.5 % gain in held error
 and 3.3-3.6 % in loss at every stored state, under the exact fitter, 65-100 fit steps. Small and repeatable; not the lift program.
+Round 1 result (2026-10-20, job 60068955, 18k, probe 16 pairs, 0.05 step, 200 SGD steps at 5e-3; `$SCRATCH/kx_tests/lhz_node/r1_*.json`):
+
+| direction | kappa / kappa_0 | v^T H v (GN, M_r) | fast share of J v | lift of e_S on S at the step | survival of that lift at 50 / 100 / 200 steps | loss S lifted / control at 200 |
+|---|---|---|---|---|---|---|
+| floor (Pi, 10.6) | 0.015 | 0.085 (0.095, -0.010) | 0.12 | x1.28 | 0.31 / 0.02 / -0.05 | 1.028 |
+| v_tau, tau 0.25 | 0.201 | 1.85 (3.29, -1.44) | 0.997 | x3.10 | 2.84 / 1.79 / 0.73 | 1.029 |
+| v_tau, tau 1 | 0.065 | 0.25 (0.71, -0.46) | 0.958 | x7.05 | 0.78 / 0.57 / 0.35 | 1.047 |
+| v_tau, tau 4 | 0.032 | 0.10 (0.33, -0.23) | 0.903 | x5.56 | 0.68 / 0.53 / 0.37 | 1.041 |
+
+(kappa_0 = 1217, the unconstrained lift capacity; survival = (lifted - control leverage of e_S) / the gain at the step.)
+- (P1) FAILED. The floor direction's quadratic form v^T H v = 0.085 predicts a lifetime of 2400 steps; the lift is half gone at 30 steps.
+  The relaxation of the lift is not the relaxation of the displacement's norm along v: the lift is carried by the component of Phi delta
+  in M_e's large directions, and the average curvature along v says nothing about it. The residual-Hessian part is negative along every
+  direction here (-0.01 to -1.4): these are transient negative-curvature directions in Prop. 29's sense, not positive ones.
+- (P2) held at tau 0.25 and 1 (0.20 < 0.3, 0.065 < 0.1), failed at tau 4 (0.032 > 0.02): the surviving capacity falls as roughly tau^-0.7, not
+  exponentially.
+- (P3) failed by the number (0.35-0.37 at 200 steps for tau >= 1, not >= 0.5), held in the comparison (the floor direction: -0.05). The
+  tau = 0.25 direction's lift GROWS for 40 steps after the step (to 2.96 x the gain) before relaxing, 0.73 at 200: SGD's own response to the
+  fast error the step added has positive lift, the opposite of the exact fit's return in 10.6 (0.5-0.9); the mechanism that returned the
+  lift under one Gauss-Newton step is not what 50 small steps do, and this is not understood.
+- The loss cost that persists is 3-5 % for every direction, the floor one included: it is the slow part of the output change, the same
+  held error added as in 10.6. The flow-map directions buy 3-7 x the lift of the floor direction for the same persistent cost, with the
+  fast part of their output change (0.9-1.0 of it) removed by SGD within the 200 steps at no lasting cost.
+- (P4): kappa_4 / kappa_0 = 0.032 sits between the rule's two thresholds; the surviving lift (x2.5-3.1 on S at 200 steps for 3-5 % loss)
+  is the largest measured under any fitter, so the training-length arms are rerun with v_tau.
+
+### 10.10 Round 2: training length with the flow-map direction and the persistent-cost budget (designed 2026-10-20; `lift_sgd.py` MODE=tau; predictions before the run)
+
+Design: as 10.8 (18k, SGD 5e-3, batch 128, 3000 steps, 2400 held then linear decay; lift steps every KL during the held phase; the same stream
+and scoring), with the direction v_tau at tau = lr x KL (the lift that survives until the next lift step; the horizon is the schedule's, not a
+tuning), warm-started from the previous v_tau, sign by the first-order loss change, and the LOSS BUDGET of 10.7 applied to the PERSISTENT
+cost: c(t) = t (2/N_S) <r_S, J_S Phi v> + t^2 ||J_S Phi v||^2 / N_S (the output change that survives tau; the fast part SGD removes at no
+lasting cost), at most EPS x the loss drop on S over the previous interval; t <= T. Arms: control; tau 0.5 every 100 at fixed T = 0.05;
+the same with EPS = 0.5; tau 0.25 every 50 at fixed T = 0.05.
+Predictions: (a) the leverage of e_S in the fixed-T every-100 arm, read just before each lift step, is above x2 the control's by step 1000
+and keeps growing (round 1: 0.73 of each step's gain survives 200 steps, so the stock accumulates, Theorem 12); (b) that arm's loss on S
+during the held phase is 5-15 % above the control's (24 steps x 3-5 % persistent cost, partly removed by the 100 steps between); (c) the
+budgeted arm's loss on S is non-increasing cycle to cycle and ends within 1 % of the control's, with t_k = 0.01-0.03 and a stock of
+x1.3-1.8; (d) the end-of-decay loss on H: the fixed-T arm ends 0-4 % ABOVE the control (its added error is not converted in a 600-step decay,
+A = 1.5), the budgeted arm 0-2 % BELOW; the every-50 arm like the fixed-T every-100 arm with twice the stock and twice the cost.
+Falsification: (a) fails if the pre-lift-step leverage ratio is below 1.5 at step 1000 (the stock does not accumulate under repeated steps,
+as the aligned first-order nudges in 10.5 did not); (d) fails in the useless direction if every drive arm ends above the control on H.
