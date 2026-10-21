@@ -1,6 +1,7 @@
 """TEST (2026-10-20; RKHS_FIBER.md 10.8): plain gradient descent on the loss, with lift steps during the held-learning-rate phase, then a
 decay; against gradient descent alone. Predictions are written in the note before this runs.
-  TRAINING   from the stored state CK: NSTEP SGD steps on fresh BS-pair batches (no momentum, no weight decay), learning rate LR held for
+  TRAINING   from the stored state CK: NSTEP SGD steps on BS-pair batches drawn from a buffer of NBUF data chunks, one chunk replaced
+             every REPL steps (swin_kalman.py's stream; no momentum, no weight decay), learning rate LR held for
              NHOLD steps then linear to 0 over the remaining NSTEP - NHOLD (the decay = the cooldown);
   LIFT STEP  (LIFT=1) every KL steps while step < NHOLD: on a fresh NB-pair probe batch, e = its held direction (Krylov-slow part of the
              residual at gamma = GAM x top of K), the FLOOR DIRECTION v* = top eigenvector of Pi (4/N) M_e^2 Pi (Pi = I - (2/N) J^T K^+ P_{>gamma} J,
@@ -20,8 +21,8 @@ from lift_probe import K, DEV, log, net, params, flat, unflat, pairs, fwd, loss_
 E = os.environ.get
 LR = float(E('LR', 5e-3)); NSTEP = int(E('NSTEP', 6000)); NHOLD = int(E('NHOLD', 4800)); BS = int(E('BS', 128)); KL = int(E('KL', 100)); T = float(E('T', 0.05))
 LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
-ML = int(E('ML', 5)); ML0 = int(E('ML0', 8)); PASSES = int(E('PASSES', 2)); GAM = float(E('GAM', 1e-3)); SC = int(E('SC', 100)); SL = int(E('SL', 25)); VAL = int(E('VAL', 500)); TF32 = int(E('TF32', 1)); SMK = int(E('PSMOKE', 0))
-if SMK: NSTEP, NHOLD, BS, KL, NB, NS, NI, NH, MS, MSP, ML, ML0, SC, SL, VAL = 30, 20, 8, 10, 4, 8, 8, 8, 6, 8, 2, 3, 10, 5, 10
+ML = int(E('ML', 5)); ML0 = int(E('ML0', 8)); PASSES = int(E('PASSES', 2)); GAM = float(E('GAM', 1e-3)); SC = int(E('SC', 100)); SL = int(E('SL', 25)); NBUF = int(E('NBUF', 8)); REPL = int(E('REPL', 100)); VAL = int(E('VAL', 500)); TF32 = int(E('TF32', 1)); SMK = int(E('PSMOKE', 0))
+if SMK: NSTEP, NHOLD, BS, KL, NB, NS, NI, NH, MS, MSP, ML, ML0, SC, SL, VAL, NBUF, REPL = 30, 20, 8, 10, 4, 8, 8, 8, 6, 8, 2, 3, 10, 5, 10, 2, 10
 CK = E('CK', 'soap:18000'); TAG = E('TAG', 'ctrl' if not LIFT else f'T{T:g}_k{KL}' + ('' if SIGN else '_cont'))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/lift_sgd_{CK.replace(":", "")}_s{K.SEED}_{TAG}{"_smoke" if SMK else ""}.json'))
 
@@ -45,6 +46,19 @@ def main():
         torch.backends.cuda.matmul.allow_tf32 = bool(TF32); torch.backends.cudnn.allow_tf32 = bool(TF32)
         try: return grad_on(X, Y)
         finally: torch.backends.cuda.matmul.allow_tf32 = False; torch.backends.cudnn.allow_tf32 = False
+
+    # TRAINING STREAM as swin_kalman.py's: a buffer of NBUF data chunks (K.CH frames each) in CPU memory, one chunk replaced every REPL steps,
+    # batches drawn uniformly from the buffer (the h5 file is 152 GB in 256 MB chunks; drawing pairs one at a time reads two chunks per pair)
+    CH = K.CH; XB = torch.empty(NBUF * CH, 256, 256); YB = torch.empty(NBUF * CH, 256, 256); crng = np.random.default_rng([4242, K.SEED]); order = crng.permutation(K.starts); slot = [0]; nxt = [0]
+    def load_chunk(j):
+        c0 = int(order[nxt[0] % len(order)]); nxt[0] += 1; fr = (torch.from_numpy(np.asarray(K.om[c0:c0 + CH + K.LEAD], dtype=np.float32)) - K.TM) / K.TS
+        XB[j * CH:(j + 1) * CH] = fr[:CH]; YB[j * CH:(j + 1) * CH] = (fr[K.LEAD:] - fr[:-K.LEAD]) / K.YSC
+    for j in range(NBUF): load_chunk(j)
+    bgen = torch.Generator(device='cpu'); bgen.manual_seed(1000 + K.SEED)
+    def train_batch(step):
+        if step % REPL == 0: load_chunk(slot[0]); slot[0] = (slot[0] + 1) % NBUF
+        idx = torch.randint(0, NBUF * CH, (BS,), generator=bgen); return XB[idx].to(DEV)[:, None], YB[idx].to(DEV)[:, None]
+    log(f'   training stream: buffer of {NBUF} chunks x {CH} pairs, one replaced every {REPL} steps; {time.time() - t00:.0f}s')
 
     state = dict(v_prev=None)
     def lift_step(step, key):
@@ -79,14 +93,14 @@ def main():
         return rec
 
     R = dict(ck=CK, seed=K.SEED, tag=TAG, lift=LIFT, sign=SIGN, lr=LR, nstep=NSTEP, nhold=NHOLD, bs=BS, kl=KL, T=T, nb=NB, ns=NS, ni=NI, nh=NH, ms=MS, msp=MSP, ml=ML, ml0=ML0, passes=PASSES, gam_rel=GAM, sc=SC, smoke=SMK,
-             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32)
+             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32, nbuf=NBUF, repl=REPL)
     def save(): R['secs'] = time.time() - t00; json.dump(R, open(OUT, 'w'), default=float)
     s0 = score(0); R['scores'].append(s0); v0 = dict(step=0, loss_H=loss_on(XH, YH), loss_I=loss_on(XI, YI)); R['vals'].append(v0)
     log(f'== lift_sgd {CK} seed {K.SEED} {TAG}: {NSTEP} SGD steps (lr {LR:g} held {NHOLD}, then linear to 0), batch {BS}' + (f'; lift step T {T:g} every {KL} steps, sign {"by first-order loss change" if SIGN else "continued"}' if LIFT else '') +
         f'; start: loss S {s0["loss_S"]:.4e} H {v0["loss_H"]:.4e} I {v0["loss_I"]:.4e}, F_gamma {s0["F_gamma"]:.3e}, slow share {s0["slow_share"]:.3f}, leverage of e_S {s0["ell2_eS"]:.3e}, top {s0["top"]:.4g}; {time.time() - t00:.0f}s'); save()
     for step in range(1, NSTEP + 1):
         lr = LR if step <= NHOLD else LR * (NSTEP - step) / (NSTEP - NHOLD)
-        Xb, Yb = pairs(BS, 10 ** 6 + step); g = sgd_grad(Xb.to(DEV), Yb.to(DEV))
+        Xb, Yb = train_batch(step); g = sgd_grad(Xb, Yb)
         with torch.no_grad():
             for p, x in zip(params, unflat(g)): p.sub_(lr * x)
         if LIFT and step <= NHOLD and step % KL == 0:
