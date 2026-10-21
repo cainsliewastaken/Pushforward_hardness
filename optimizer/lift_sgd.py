@@ -27,7 +27,7 @@ import os, sys, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, torch, torch.nn.functional as F
 import lift_probe as LP
-from lift_probe import K, DEV, log, net, params, flat, unflat, pairs, fwd, loss_on, grad_on, JT, Jv, Mv, set_w, lanczos_out, slow_part, lanczos_par, ritz, n
+from lift_probe import K, DEV, log, net, params, NAMES, flat, unflat, pairs, fwd, loss_on, grad_on, JT, Jv, Mv, set_w, lanczos_out, slow_part, lanczos_par, ritz, n
 E = os.environ.get
 LR = float(E('LR', 5e-3)); NSTEP = int(E('NSTEP', 6000)); NHOLD = int(E('NHOLD', 4800)); BS = int(E('BS', 128)); KL = int(E('KL', 100)); T = float(E('T', 0.05))
 LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU = float(E('TAU', 0)); ME = int(E('ME', 20)); NPI = int(E('NPI', 6)); EPS = float(E('EPS', 0)); PROJ = int(E('PROJ', 0)); PU = int(E('PU', 10)); LRC = float(E('LRC', 0)); PROJC = int(E('PROJC', PROJ)); CTRL = E('CTRL', ''); STOP_STOCK = float(E('STOP_STOCK', 1.05)); STOP_DL = float(E('STOP_DL', 0.002)); STOP_WIN = int(E('STOP_WIN', 1000)); STOP_MIN = int(E('STOP_MIN', 1000)); WHOLE = int(E('WHOLE', 0)); RHO = float(E('RHO', 0.5)); BETA = float(E('BETA', 0.9)); WHOLEC = int(E('WHOLEC', 1)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
@@ -55,6 +55,18 @@ def main():
         A_rem = (LR * (NHOLD - step) if step < NHOLD else 0.0) + (LRC * (NSTEP - max(step, NHOLD)) if LRC > 0 else LR * (NSTEP - max(step, NHOLD)) / 2)
         th_, tau_ = L['th'], L['tau']; out['rayleigh'] = float((th_ * tau_).sum()); out['A_rem'] = A_rem
         out['held_share_rem'] = float(tau_[th_ * max(A_rem, 1e-12) < 1].sum()); out['pred_removable_rem'] = float((tau_ * (1 - np.exp(-2 * th_ * A_rem))).sum())
+        # GAUGE DIAGNOSTIC (10.17): the squared norms of the parameter groups whose scale is a symmetry of the function (q/k projections under QK-norm;
+        # RMSNorm gains against their following linear): tr K changes along these at zero change of the error, so a "lift" along them is a
+        # learning-rate change, not feature learning
+        with torch.no_grad():
+            grp = {'qk': 0.0, 'gain': 0.0, 'v_proj_mlp': 0.0, 'head_embed': 0.0, 'all': 0.0}
+            for nm, p_ in zip(NAMES, params):
+                v_ = float((p_ * p_).sum()); grp['all'] += v_
+                if '.q.' in nm or '.k.' in nm: grp['qk'] += v_
+                elif 'norm' in nm: grp['gain'] += v_
+                elif 'head' in nm or 'embed' in nm: grp['head_embed'] += v_
+                else: grp['v_proj_mlp'] += v_
+            out['wnorm2'] = grp
         if score.e is None: score.e = Eg / nEg
         Je = JT(XS, score.e); out['ell2_eS'] = (2 / NSo) * float(Je @ Je); out['eS_r'] = float(score.e @ r); out['cos_eS_slow'] = float(abs(score.e @ Eg) / nEg); return out
     score.e = None

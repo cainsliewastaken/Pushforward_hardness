@@ -924,3 +924,20 @@ above the control's. Falsification: (a) fails if the quotient does not separate 
 within the step, by the next step's GD anti-lift or the second-order terms), and the per-step whole-error lift is closed; (b) fails if
 the loss on S is 3 % above the control's, and RHO is too large (second-order cost).
 Run: 18k, SGD 5e-3, 1500 held + 3000 at 2.5e-3; control and the lifted arm (RHO = 0.5, beta = 0.9) on the two free GPUs of job 60068955.
+
+### 10.17 The gauge objection (2026-10-20 22:20): "raise the spectrum of K at zero change of the error" has non-learning solutions
+
+In this Swin (swin_turb.py): the q and k projections are followed by RMSNorm (QK-norm), so W_q -> c W_q and W_k -> c W_k leave the function
+unchanged and scale their blocks of J by 1/c: tr K rises by 1/c^2 - 1 at exactly zero change of the error, with no feature learned. In every
+block the RMSNorm gain g and the linear that follows it can trade scale (g -> c g, W -> W / c) at zero change of the function, and tr K changes by
+(c^2 + 1/c^2)/2 - 1 >= 0 along that line. There is no final norm before the head, so the residual stream as a whole is not scale-invariant.
+Consequences: (i) an objective of the form "raise <E, K E> (or tr K) in directions that do not change the error" is maximised along these
+gauge lines, which is a change of effective learning rate on those blocks, not feature learning; (ii) gradient descent is orthogonal to the
+scale-invariant weights, so their norms grow monotonically without weight decay and K's quotient on the error falls for that reason alone
+(our SGD controls have no weight decay; the SOAP run had 0.01); (iii) the anti-lift of GD's own step (-20 per unit step, 10.16) and the lift of
+M_E g (+44) are each an unmeasured mixture of feature change and this bookkeeping. The score now records the squared norms of the q/k
+projections, the norm gains, the other linears and the head/embedding, so the next run separates them: a lift that is a norm change in the
+scale-invariant groups is a learning-rate change and is to be compared with weight decay, not claimed as feature learning.
+What the theory makes gauge-invariant: the function f and its changes; the kernel's action on functions, K as an operator on outputs, with
+lambda measured against the schedule's integrated lr (lambda A). A rescaling of a scale-invariant block by c multiplies its contribution to K
+by 1/c^2 and is exactly equivalent to multiplying that block's learning rate by 1/c^2.
