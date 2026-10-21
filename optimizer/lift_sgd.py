@@ -46,6 +46,13 @@ def main():
     def score(step):
         r = fwd(XS) - YS.flatten(); L = lanczos_out(KopS, r, MS); top = float(L['th'].max()); gam = GAM * top; Eg = slow_part(L, gam); nEg = float(Eg.norm())
         out = dict(step=step, loss_S=float(r @ r) / NSo, F_gamma=nEg ** 2 / NSo, slow_share=nEg ** 2 / float(r @ r), top=top)
+        # REGIME DIAGNOSTIC (10.16): from the residual's spectral measure on K (Ritz values th, weights tau): the Rayleigh quotient r^T K r / r^T r = the
+        # instantaneous removal rate of the loss per unit integrated lr under gradient flow on S; the share of the residual's energy the REMAINING
+        # schedule cannot remove (theta A_rem < 1, the held share for the remaining budget); and Theorem 19's frozen-kernel prediction of the share
+        # the remaining schedule removes, sum tau (1 - exp(-2 theta A_rem)).
+        A_rem = (LR * (NHOLD - step) if step < NHOLD else 0.0) + (LRC * (NSTEP - max(step, NHOLD)) if LRC > 0 else LR * (NSTEP - max(step, NHOLD)) / 2)
+        th_, tau_ = L['th'], L['tau']; out['rayleigh'] = float((th_ * tau_).sum()); out['A_rem'] = A_rem
+        out['held_share_rem'] = float(tau_[th_ * max(A_rem, 1e-12) < 1].sum()); out['pred_removable_rem'] = float((tau_ * (1 - np.exp(-2 * th_ * A_rem))).sum())
         if score.e is None: score.e = Eg / nEg
         Je = JT(XS, score.e); out['ell2_eS'] = (2 / NSo) * float(Je @ Je); out['eS_r'] = float(score.e @ r); out['cos_eS_slow'] = float(abs(score.e @ Eg) / nEg); return out
     score.e = None
