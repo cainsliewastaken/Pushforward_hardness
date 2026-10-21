@@ -648,3 +648,9 @@ Predictions:
 (P4) Decision rule, written now: if kappa_tau at tau = 4 is at least 0.05 kappa_0 and (P3) holds, the training-length arms of 10.8 are rerun
      with v_tau (tau = the remaining held-phase integrated lr) and the loss budget; if kappa_4 is below 0.01 kappa_0, the lift that gradient
      descent at this rate does not undo is too small to matter, and the held-phase lift program under plain GD is closed at this state.
+
+### 10.5, the floor drive at 18k and 12k (2026-10-20, login GPU, `lift_compound3.py` FILT=1 T=0.02, 20 cycles of 5 exact fit steps; `$SCRATCH/kx_tests/lift_compound3_soap{18000,12000}_s4_{ctrl,t0.02_filt}.json`)
+
+Floor drive / control at cycle 19 (fixed set S): 18k: F_gamma 0.965, leverage of e_S 1.09, <e_S, r> 0.960, loss S 0.967, loss H 0.964;
+12k: 0.964, 1.12, 0.959, 0.971, 0.967. The same as 24k (0.967, loss 0.973): the first-order floor drive is a 3.5 % gain in held error
+and 3.3-3.6 % in loss at every stored state, under the exact fitter, 65-100 fit steps. Small and repeatable; not the lift program.
