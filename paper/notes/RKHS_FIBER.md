@@ -480,3 +480,23 @@ Control at cycle 19 (x start): F_gamma 0.915, <e_S, r> 0.907, leverage 1.64, los
   exact fit steps (lift_compound4.py, next). Prediction for that test, written here: with the projector tightened to a fast share below
   0.2, the return fraction of a 0.05 nudge along v* under 5 exact fit steps is below 0.5 (the wall drive's was 0.75-0.9), the lift of the
   fixed e_S per cycle is x1.3-1.4 (the transfer figure), and it accumulates across cycles if cos(v*_k, v*_{k-1}) stays above 0.9.
+
+### 10.5, the node run (2026-10-20, job 60062752, m5326, 1 node, cancelled at cycle 48 of 120 once the answer was fixed; `$SCRATCH/kx_tests/lc3node/*.json`)
+
+Control, one-EMA drive (beta 0.7), two-EMA drive (beta_err 0.5, beta_lift 0.95), one-EMA drive (beta 0.95); T = 0.02, unmodified first-order drive;
+5 exact fit steps per cycle; 100 drive cycles + 20 cooldown cycles planned. Arm / control at equal cycles on the fixed set S:
+
+| cycle | arm | F_gamma | leverage of e_S | <e_S, r> | loss H | per-nudge lift of e_S | cos(m_k, m_{k-1}) (lift momentum for the two-EMA arm) |
+|---|---|---|---|---|---|---|---|
+| 9 | one EMA 0.7 / two EMAs / one EMA 0.95 | 0.975 / 0.984 / 1.000 | 1.86 / 3.91 / 3.16 | 0.960 / 0.962 / 0.947 | 1.28 / 1.35 / 1.23 | x1.69 / x3.26 / x2.60 | 0.77 / 1.00 / 1.00 |
+| 19 | " | 0.970 / 0.972 / 0.999 | 1.39 / 1.91 / 2.45 | 0.961 / 0.965 / 0.927 | 1.54 / 1.28 / 1.53 | x1.27 / x1.70 / x1.98 | 0.72 / 1.00 / 0.99 |
+| 29 | " | 0.964 / 0.969 / 0.983 | 1.20 / 1.23 / 1.50 | 0.957 / 0.963 / 0.924 | 1.22 / 1.15 / 1.70 | x1.07 / x1.11 / x1.25 | 0.65 / 0.99 / 0.98 |
+| 39 | " | 0.969 / 0.967 / 0.970 | 1.00 / 0.97 / 1.04 | 0.955 / 0.963 / 0.929 | 1.22 / 1.09 / 1.64 | x0.96 / x0.90 / x0.90 | 0.68 / 0.99 / 0.98 |
+| 47 | " | 0.968 / 0.967 / 0.968 | 1.10 / 0.99 / 1.28 | 0.952 / 0.961 / 0.927 | 1.16 / 1.07 / 1.62 | x1.00 / x0.90 / x1.11 | 0.69 / 0.99 / 0.98 |
+
+- Momentum in the lift, with the nudges aligned at cosine 0.99 cycle after cycle, accumulates nothing: every variant's leverage advantage
+  decays to the control's by cycle 40, and the nudge itself stops lifting (x0.9-1.1 per nudge at cycle 47, from x1.7-3.3 at cycle 9) as the
+  state moves. F_gamma ends 3 % below the control's in every arm (the error part's slow fit), the loss 7-62 % above. The addendum's prediction
+  (the aligned case of Theorem 12 builds) fails: the survivors of aligned nudges are not aligned, because what survives is batch-specific
+  and the fit removes it on the next batches regardless of alignment (13.3). The first-order drive is closed in its one-EMA, two-EMA and
+  long-memory forms. Cancelled at cycle 48 to stop spending the node on a fixed answer.
