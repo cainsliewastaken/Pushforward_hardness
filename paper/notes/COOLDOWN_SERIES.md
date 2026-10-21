@@ -155,3 +155,48 @@ smallness along a run is a cancellation, not a damping.
 - Sections 22-23 are the conditions under which the lift part helps to all orders: a lift along the residual (Theorem 52) or along a
   direction whose overlap with the residual keeps its sign (Proposition 53); the counterexample of section 22 (a lift at 45 degrees
   that rotates the slow eigenvector onto the residual) is the all-orders reason a lift step can be worse than none.
+
+## 9. The exact drive: the gradient of the loss after the cooldown (2026-10-20; written before anything is built; replaces the truncated drives)
+
+Setting. The cooldown is a definite sequence of k fitting steps, step_i(theta) a smooth map of the weights (a gradient step on a given
+batch, theta - eta grad L_i(theta); or an exact kernel step), and Phi_k = step_k o ... o step_1 is the COOLDOWN MAP. The error after the
+cooldown is F(theta) = L(Phi_k(theta)). The object the main phase should descend is grad F, and by the chain rule, with no approximation,
+
+    grad F(theta) = (D Phi_k(theta))^T grad L(Phi_k(theta)),     D Phi_k = D step_k ... D step_1,     D step_i = I - eta grad^2 L_i   (gradient step).   (13)
+
+Reverse-mode differentiation computes (13) exactly for the discrete cooldown: k steps forward, then the final gradient pulled back
+through each step's Jacobian, one Hessian-vector product per gradient step. The only choice is which cooldown; when the drive's
+cooldown and the run's cooldown are the same k steps on the same batches, the drive is exact for the cooldown that runs.
+
+What (13) is in the chain. In the continuous form D Phi is the linearised flow map of Proposition 29 along the cooldown, the time-ordered
+exponential of -grad^2 L = -(G + M_E / n) along the trajectory (section 5), whose Dyson series in the Hessian's increments converges
+(Theorem 35(a) applied to it); and (13) is equation (12), the costate form, with lambda(s) = U(tau, s)^T E(tau): the ERROR PART is the final
+residual pulled back to the start through the whole cooldown, the LIFT PART is the integrated costate-weighted kernel sensitivity,
+transported back by the adjoint of the linearised flow. Theorem 51 gives the same object split into the along-residual gain and the
+transverse integral. Nothing is truncated: (13) is exact for the discrete cooldown and (12) is its first variation in the continuous one.
+
+The earlier drives as truncations of (13):
+  - F_gamma = the held rough error (LIFT_OBJECTIVE 2): D Phi replaced by the frozen-kernel map exp(-tau K) (the m = 0 Dyson term); its lift part
+    is the Cross term of the held direction. The fit's return of a nudge's output-visible part is the m = 1 term it drops.
+  - the loss-neutral projection (LIFT_STEP 8): D Phi^T replaced by the projector against grad L.
+  - the subtraction of the fast output change at gamma, and the shallower cut at the fit's reach (RKHS_FIBER 10.4-10.5): D Phi^T replaced by
+    the projector onto the complement of the row space of P_{>gamma} J, i.e. the frozen-kernel map's contraction set to exactly 0 above
+    the threshold and exactly 1 below it.
+  - the constrained problem "maximise ell^2(e) subject to constrained outputs fixed" and its KKT conditions (2026-10-20): Phi replaced by an
+    exact projection onto the constraint; its first-order conditions are the projected gradient above, its second-order conditions need the
+    constraint curvature lambda^T P_C f''[v, v]; a linearisation of a limiting case, not a theory of what the cooldown keeps.
+  Each is the leading term of a series whose next term is what then had to be patched by hand. (13) has no next term.
+
+What (13) contains by construction: zero component along directions the cooldown reverses (D Phi contracts them); the lift, through the
+dependence of Phi on the features, to all orders of the cooldown's own kernel motion; the fitting of the held residual, weighted by what
+the cooldown leaves of it. "Which nudges need not be used" is answered by (13) itself: those on which it vanishes.
+
+Cost (k gradient steps on a probe set of NB pairs): k forward-backward passes forward, k Hessian-vector products backward, ~3k passes per
+refresh; k weight vectors of memory or recomputation; no stored basis, no Lanczos, no gamma. With an exact-kernel-step cooldown the backward
+pass needs third derivatives through the solve, so the surrogate cooldown is gradient steps and the run's cooldown the same.
+
+Predictions for the drive built on (13), written before the build: (i) its cosine with the subtracted drive's removed part is near zero
+(nothing to cut); (ii) a nudge along -grad F is not returned by the following cooldown steps, return fraction near zero to the order the
+surrogate matches the fitter; (iii) its norm along the held direction's leverage ascent is the lift the cooldown keeps, and at the 24k
+state the theory of sections 5-6 and RKHS_FIBER 9-10 expects it small, with the same gradient at an earlier state, where the fit's own
+displacements are large, expected larger. (iii) is the number the whole lift question reduces to, and it is exact.
