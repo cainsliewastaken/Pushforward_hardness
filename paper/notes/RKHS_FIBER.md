@@ -843,3 +843,34 @@ cross term of e_NB itself turns negative after the step at NB = 16 and 64. Decis
 the population's held direction (probe 256+, cost x16 per lift step) and the predictions of 10.13 rewritten for it; (b) negative or zero at
 256 means lifting a held direction adds leverage the population uses against it at any probe size, and the lift program is closed as a
 whole, the cross term <J^T e, J^T E> across batches being the objective that remains.
+Result of 10.14 (2026-10-20, `$SCRATCH/kx_tests/lhz_node/lc.json`; population held direction e_P on 512 pairs, 8 training batches of 128; one 0.05
+step along the unconstrained lift direction of an NB-pair probe):
+
+| probe NB | leverage of e_P after the step | cross term <J_P^T e_P, g_B> against the pre-step gradients (the features' change alone), 10.02 before | cos(J_P^T e_P, g_B), 0.198 before |
+|---|---|---|---|
+| 16 | x3.07 | 7.02 (-30 %) | 0.079 |
+| 64 | x3.01 | 7.60 (-24 %) | 0.087 |
+| 256 | x3.06 | 11.17 (+11 %) | 0.126 |
+
+- (a) held: the lift transfers fully to the population direction at every probe size. (b) held in sign: the removal rate of the population's
+  held error FALLS by a quarter to a third for probes of 16 and 64 pairs and RISES by 11 % at 256; the sign flips between 64 and 256. The
+  added feature directions are mostly orthogonal to the training gradient at every size (the cosine falls from 0.198 to 0.08-0.13); at 256
+  the norm's growth outweighs the lost alignment, at 16 and 64 it does not. (c) not separable (the post-step cross term is dominated by the
+  step's own added fast error being removed: +280-320).
+- Decision by the written rule: the program continues with the population's held direction, probe 256, and the gain available per lift
+  step is +11 % of the removal rate, not the x3 the leverage suggests. Every training run today used 16 pairs (a cost choice carried from
+  the measurement scripts into the tests: wrong for a test, as the user said).
+
+### 10.15 The run as specified by the user (designed 2026-10-20 22:00; predictions before the run)
+
+Probe 256 pairs; the unconstrained lift direction (10.14's; the flow-map direction at 256 pairs costs ~20 min per step and the projected
+fitter keeps even the floor direction's lift, round 3); sign by the first-order lift; the projected fitter (PU = 10) throughout; 1000 held
+steps at 5e-3 with a 0.05 lift step every 100 (10 steps); then a constant-rate cooldown at 2.5e-3 that STOPS when the stock ratio to the
+control is <= 1.05 and the loss-S ratio has changed by <= 0.2 % over 1000 steps, cap 6000 steps (A = 15); the control runs the same
+schedule to the cap. Scoring every 25 steps with the cross term.
+Predictions: (a) the stock accumulates to x3-6 by step 1000 and does not relax in the cooldown (projection on); (b) the lift arm's cross
+term (rate_eS) during the cooldown is 10-40 % above the control's (the +11 % per step partly adding); (c) the loss-S ratio enters the
+cooldown at +5-10 % and falls toward 1 at the extra removal rate, 0.0034 x 0.3 x A of the held error: ~1.5 % of the held error over A = 15,
+about 1 % of the loss; it does NOT cross 1 and ends +3-8 % above the control; the stop fires on the plateau, not on the stock. A crossing
+below 1 falsifies (c) in the useful direction and is the first positive result; the written expectation is that the correct run of the
+method as defined fails by the exchange rate, with the cross term now measured as the reason.

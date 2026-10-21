@@ -32,7 +32,7 @@ LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU 
 ML = int(E('ML', 5)); ML0 = int(E('ML0', 8)); PASSES = int(E('PASSES', 2)); GAM = float(E('GAM', 1e-3)); SC = int(E('SC', 100)); SL = int(E('SL', 25)); NBUF = int(E('NBUF', 8)); REPL = int(E('REPL', 100)); VAL = int(E('VAL', 500)); TF32 = int(E('TF32', 1)); SMK = int(E('PSMOKE', 0))
 if SMK: NSTEP, NHOLD, BS, KL, NB, NS, NI, NH, MS, MSP, ML, ML0, SC, SL, VAL, NBUF, REPL = 30, 20, 8, 10, 4, 8, 8, 8, 6, 8, 2, 3, 10, 5, 10, 2, 10
 if MODE == 'tau' and TAU <= 0: TAU = LR * KL                              # the horizon = the integrated lr to the next lift step
-CK = E('CK', 'soap:18000'); TAG = E('TAG', ('ctrl' + ('_proj' if PROJ else '')) if not LIFT else f'T{T:g}_k{KL}' + (f'_tau{TAU:g}' if MODE == 'tau' else '') + (f'_eps{EPS:g}' if EPS > 0 else '') + ('_proj' if PROJ else '') + (f'_cool{LRC:g}' + ('p' if PROJC else '') if LRC > 0 else '') + ('' if SIGN == 1 else ('_cont' if SIGN == 0 else '_lsign')))
+CK = E('CK', 'soap:18000'); TAG = E('TAG', ('ctrl' + ('_proj' if PROJ else '')) if not LIFT else f'T{T:g}_k{KL}' + (f'_tau{TAU:g}' if MODE == 'tau' else ('_free' if MODE == 'free' else '')) + (f'_eps{EPS:g}' if EPS > 0 else '') + ('_proj' if PROJ else '') + (f'_cool{LRC:g}' + ('p' if PROJC else '') if LRC > 0 else '') + ('' if SIGN == 1 else ('_cont' if SIGN == 0 else '_lsign')))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/lift_sgd_{CK.replace(":", "")}_s{K.SEED}_{TAG}{"_smoke" if SMK else ""}.json'))
 
 
@@ -81,7 +81,14 @@ def main():
             return (2 / N) * JT(X, Lu['b0'] * (torch.from_numpy(c).float().to(DEV) @ Lu['Q']))
         def Pi(v): return v - Kplus_fast(Jv(X, v))
         def fast_share(u): Lu = lanczos_out(Kop, u, MS); return float(Lu['tau'][Lu['th'] > gam].sum())
-        if MODE == 'tau':                                               # RKHS_FIBER 10.9: v_tau = top eigenvector of Phi_tau M_e^2 Phi_tau, Phi_tau = exp(-tau H), H the full loss Hessian on the probe batch
+        if MODE == 'free':                                              # the unconstrained lift direction: top eigenvector of M_e^2 (10.14's test used it at probe 256), warm-started
+            if state['v_prev'] is None:
+                gen = torch.Generator(device=DEV); gen.manual_seed(5 + K.SEED); v = torch.randn(n, device=DEV, generator=gen); v /= v.norm()
+            else: v = state['v_prev'].clone()
+            kap = float('nan')
+            for _ in range(NPI): w_ = Me(Me(v)); kap = (4 / N) * float(v @ w_); v = w_ / w_.norm()
+            pv = v; fs = fast_share(Jv(X, v))
+        elif MODE == 'tau':                                             # RKHS_FIBER 10.9: v_tau = top eigenvector of Phi_tau M_e^2 Phi_tau, Phi_tau = exp(-tau H), H the full loss Hessian on the probe batch
             Gv = lambda v: (2 / N) * JT(X, Jv(X, v)); Mr = lambda v: (2 / N) * Mv(X, r, v); Hv = lambda v: Gv(v) + Mr(v)
             def Phi(v):
                 nv = float(v.norm()); Q = torch.zeros(ME, n, device=DEV); Q[0] = v / nv; Tm = np.zeros((ME, ME)); mm = ME
