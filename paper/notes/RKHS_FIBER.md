@@ -1066,3 +1066,33 @@ extreme modes and within a factor of 3 in size (the f'' term and SGD's inexact f
 residue was 0-5 % of the immediate lift, had |C_{ew}| T^2 (4/N) below 0.05 of their first-order lift. Falsification: (d) fails if the residue's
 sign disagrees with -C_{ej} for either extreme mode: the second-order identity is then not the mechanism and the "which error" question has
 no answer at this order; (b) failing is a result, not a failure of the theory.
+
+### 10.20 The model: error that is removed and error that learns (2026-10-20 23:35; merges the side chat's point 3 with the net-displacement identity)
+
+Objects: residual E; features J^T u; M_u = grad^2 <u, f>; for a held direction e its LEVERAGE phi_e = (2/N) ||J^T e||^2 and its REMOVAL RATE
+rho_e = <J^T e, J^T E> (the change of <e, E> per unit lr under -lr grad L, up to 2/N; the cross term of 10.12). A step delta creates error J delta
+and changes features by M_u delta for every u.
+CLAIM 1 (first order: created error learns nothing). The fit reverses the row-space part of delta exactly to first order, so every first-order
+feature change that came with created error is undone; what survives at first order is grad phi_e . delta_null (output-free moves: capacity
+0.012 of the unconstrained, 10.6; relaxed by the flow term, round 1). This is "error that just gets removed", all of it at this order.
+CLAIM 2 (second order: fixed error learns by level repulsion). Error created along u by delta = T J^T u and fixed leaves delta_net = -T^2 M_u J^T u +
+(1/2) J^T (J J^T)^-1 f''[delta, delta] + O(T^3); it flattens u (C_uu = ||M_u J^T u||^2 > 0) and changes phi_e by -(4/N) T^2 C_eu, C_eu = <M_e J^T e, M_u J^T u>.
+Error along u LEARNS e iff C_eu < 0; second order in the amplitude; free iff u is fast (Prop. A). The edge's self-stabilisation is u = v_1 and
+its action on e is -(eta/2)|d|^2 (16/N^2) C_{e v_1}. C is the complete description at this order and is measured in 10.19.
+CLAIM 3 (gradient descent's own first-order term; the side chat's point 3). GD's step delta = -eta g is the fix, not a created error, so its
+feature change is first order and enters rho_e directly:
+      Delta rho_e = <M_e delta, J^T E> + <J^T e, M_E delta> + <M_e delta, M_E delta>
+                  = -eta (2/N) [ <e, f''[J^T E, J^T E]> + <E, f''[J^T e, J^T E]> ] + eta^2 (2/N)^2 <M_e J^T E, M_E J^T E>.
+For e = E the first bracket is the measured -20 per unit step (g^T M_E g > 0, 10.16): GD lowers its own removal rate at first order; the last
+term is ||M_E delta||^2 >= 0 when e is the residual and ~0 when e is the slow part and the gradient is dominated by fast features. Q enters
+the removal rate ONLY through <M_e delta, M_E delta>: that is why every designed lift raised phi_e without raising rho_e (probe 256: phi x3,
+rho +11 %; the stock of rounds 2-6: leverage x2-5, removal rate of e_S below the control's), and why the whole-error direction is the one in
+which second-order lift is removal rate.
+CONSEQUENCES. (i) The quantity to target is rho_e summed over the error's directions, <E, K E> = sum_e rho_e (the side chat's point 4), not
+phi_e; (ii) a preconditioner raises <E, (2/N) J P J^T E> at zero added error, so the bar for any feature-route method is SGD + preconditioner,
+tuned against tuned; (iii) "unweighted" tr K rewards the gauge directions (10.17); (iv) the open signs: C_{e u} for the fast modes (10.19,
+running) and the third-derivative bracket of Claim 3 for held e (two f'' products), which decides whether GD's own flow learns or unlearns the
+held directions at first order.
+Refinements to the side chat's points: its 2 ("Q >= 0 accumulating" in GD's own growth) is the second-order part of GD's NET path, fine; the
+Q of any reversed move does not accumulate (the audit); its 1 and 4 stand; batch noise enters only as the eta^2 tr(grad^2 phi Sigma) term of
+10.16's budget, a source, not the mechanism.
