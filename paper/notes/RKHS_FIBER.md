@@ -721,3 +721,38 @@ projected control loses more than 3 % of the loss progress: the lift's gradient 
 training path, and the projection is a tax on fitting.
 If (a) and (b) hold: round 4 = round 2's arms under the projected fitter with the budget, and the exchange rate recomputed with the new
 lifetime; the budget ratio is then set where marginal removed = marginal added, not chosen.
+Round 3 result (2026-10-20, job 60068955; `$SCRATCH/kx_tests/lhz_node/r3_*.json`; PU = 10, one GPU, sequential):
+
+| direction | survival at 50 / 100 / 200 steps, projected fitter | same, plain fitter (round 1) | share of ||g||^2 removed, lifted run | loss S lifted / control at 200 |
+|---|---|---|---|---|
+| floor (Pi) | 0.77 / 0.59 / 0.58 | 0.31 / 0.02 / -0.05 | 0.035 | 1.029 |
+| v_tau, 0.25 | 2.84 / 2.35 / 2.06 | 2.84 / 1.79 / 0.73 | 0.062 | 1.058 |
+| v_tau, 1 | 0.83 / 0.76 / 0.70 | 0.78 / 0.57 / 0.35 | 0.193 | 1.067 |
+| v_tau, 4 | 0.89 / 0.85 / 0.81 | 0.68 / 0.53 / 0.37 | 0.224 | 1.056 |
+
+The projected control: 0.12 % of ||g||^2 removed, loss S at 200 steps equal to the plain control's to 1e-4, leverage of e_S +2.5 %.
+- (a) failed by the number (0.58-0.81, not > 0.9; 2.06 for tau 0.25), held in kind: the survival doubled for every direction and the
+  remaining relaxation is slow (tau 4: 0.85 at 100 -> 0.81 at 200, a lifetime of ~4000 steps, A ~ 20, from ~200). The relaxation is
+  mostly first order in grad ell^2(e) at the current state; the rest is second order or along other probes' held directions.
+- (b) held: the projection is free for the control (0.12 % of ||g||^2).
+- (c) failed: the lifted runs' loss is 5.6-6.7 % above the control, not 3-5 %, because in the LIFTED state the gradient has a large
+  component along grad ell^2(e): 6-22 % of ||g||^2, removed on nearly every step. That is the fight between error and lift made explicit:
+  keeping the lift forbids a fifth of the fitter's descent in the lifted state. The exchange rate moves by the lifetime ratio (~10-20 x)
+  and against it by the forbidden descent (~20 % of the fitter's rate while lifted).
+
+### 10.12 Round 4: training length, projected fitter, long decay (designed 2026-10-20; predictions before the run)
+
+Design: 18k, SGD 5e-3, batch 128; 1500 held steps with lift steps every 100 (tau = 0.5, 15 lift steps), then a 3000-step linear decay
+(A = 7.5; the user's requirement that the decay run until the lift is spent or gone: the stock's lifetime under the projected fitter is
+A ~ 20, the held direction's removal 1 - exp(-lambda_e A) with lambda_e 0.0084 x the stock); the projected fitter (PU = 10) in every drive arm.
+Arms: control (plain SGD; round 3: the projected control is the same to 1e-4); T = 0.05 fixed; T = 0.05 with the budget EPS = 0.5 on the
+persistent cost; T = 0.02 fixed. Scoring as 10.8. The result is the end-of-decay loss on H.
+Predictions: (a) the stock accumulates under the projected fitter: the leverage of e_S just before each lift step is above x3 the control's
+by step 1000 and x4-6 at 1500 in the 0.05 arm (round 2's plain-fitter steady state was x2-4, not growing); it is still above x2 at the end of
+the decay; (b) the 0.05 arm's loss on S just before each lift step is 8-15 % above the control's at step 1500 (the persistent cost plus the
+forbidden descent), the budgeted arm's within 2 %, the 0.02 arm's 3-6 %; (c) the end-of-decay loss on H: a stock of x4 held over A = 7.5
+removes 1 - exp(-0.0084 x 4 x 7.5) = 22 % of the held error along e against the control's 6 %; if the lift is as broad as its transfer to
+e_S suggests, the slow error (0.8 of the loss) falls by ~15 % more than the control's, against the 8-15 % added: the 0.05 arm ends within
++-5 % of the control, the budgeted arm 0-3 % below, the 0.02 arm 0-5 % below. Decision: any arm 3 % or more below the control on H at the end
+is the first positive result of the program and is rerun at 24k and with a second seed; every arm above the control means the held error
+does not convert at this lambda_e even with the stock held, and the program is closed at this learning rate.
