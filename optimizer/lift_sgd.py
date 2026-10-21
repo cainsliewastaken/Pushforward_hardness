@@ -12,7 +12,10 @@ decay; against gradient descent alone. Predictions are written in the note befor
   SCORING    every SL steps the leverage of the fixed e_S, <e_S, r> and the loss on S (one J^T product); every SC steps on one fixed NS-pair set S (same in every arm): loss, F_gamma = ||E_gamma||^2 / N, slow share, the leverage
              (2/N) ||J^T e_S||^2 of the FIXED held direction e_S (S's held direction at the start), <e_S, r>; every VAL steps and at the
              end: the loss on the fixed held-out set H (NH pairs) and on I (NI pairs). Divergence guard: loss on S above 10 x start stops the run.
-  python lift_sgd.py  (env SEED, CK, LR, NSTEP, NHOLD, BS, KL, T, LIFT, SIGN, NB, NS, NI, NH, MS, MSP, ML, ML0, PASSES, GAM, SC, SL, VAL, TF32, PSMOKE, OUT)"""
+  MODE=tau (RKHS_FIBER 10.9/10.10): the FLOW-MAP DIRECTION v_tau = top eigenvector of Phi_tau M_e^2 Phi_tau, Phi_tau = exp(-tau H), H the full loss
+             Hessian on the probe batch (ME-step Lanczos, negative Ritz values weighted 1), TAU = LR x KL unless set; EPS > 0: the loss budget of 10.7
+             on the persistent cost (the output change of Phi_tau v on S).
+  python lift_sgd.py  (env SEED, CK, LR, NSTEP, NHOLD, BS, KL, T, LIFT, SIGN, MODE, TAU, ME, NPI, EPS, NB, NS, NI, NH, MS, MSP, ML, ML0, PASSES, GAM, SC, SL, VAL, TF32, PSMOKE, OUT)"""
 import os, sys, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, torch, torch.nn.functional as F
@@ -20,10 +23,11 @@ import lift_probe as LP
 from lift_probe import K, DEV, log, net, params, flat, unflat, pairs, fwd, loss_on, grad_on, JT, Jv, Mv, set_w, lanczos_out, slow_part, lanczos_par, ritz, n
 E = os.environ.get
 LR = float(E('LR', 5e-3)); NSTEP = int(E('NSTEP', 6000)); NHOLD = int(E('NHOLD', 4800)); BS = int(E('BS', 128)); KL = int(E('KL', 100)); T = float(E('T', 0.05))
-LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
+LIFT = int(E('LIFT', 1)); SIGN = int(E('SIGN', 1)); MODE = E('MODE', 'pi'); TAU = float(E('TAU', 0)); ME = int(E('ME', 20)); NPI = int(E('NPI', 6)); EPS = float(E('EPS', 0)); NB = int(E('NB', 16)); NS = int(E('NS', 64)); NI = int(E('NI', 64)); NH = int(E('NH', 256)); MS = int(E('MS', 32)); MSP = int(E('MSP', 48))
 ML = int(E('ML', 5)); ML0 = int(E('ML0', 8)); PASSES = int(E('PASSES', 2)); GAM = float(E('GAM', 1e-3)); SC = int(E('SC', 100)); SL = int(E('SL', 25)); NBUF = int(E('NBUF', 8)); REPL = int(E('REPL', 100)); VAL = int(E('VAL', 500)); TF32 = int(E('TF32', 1)); SMK = int(E('PSMOKE', 0))
 if SMK: NSTEP, NHOLD, BS, KL, NB, NS, NI, NH, MS, MSP, ML, ML0, SC, SL, VAL, NBUF, REPL = 30, 20, 8, 10, 4, 8, 8, 8, 6, 8, 2, 3, 10, 5, 10, 2, 10
-CK = E('CK', 'soap:18000'); TAG = E('TAG', 'ctrl' if not LIFT else f'T{T:g}_k{KL}' + ('' if SIGN else '_cont'))
+if MODE == 'tau' and TAU <= 0: TAU = LR * KL                              # the horizon = the integrated lr to the next lift step
+CK = E('CK', 'soap:18000'); TAG = E('TAG', 'ctrl' if not LIFT else f'T{T:g}_k{KL}' + (f'_tau{TAU:g}' if MODE == 'tau' else '') + (f'_eps{EPS:g}' if EPS > 0 else '') + ('' if SIGN else '_cont'))
 OUT = os.path.expandvars(E('OUT', f'$SCRATCH/kx_tests/lift_sgd_{CK.replace(":", "")}_s{K.SEED}_{TAG}{"_smoke" if SMK else ""}.json'))
 
 
@@ -61,7 +65,7 @@ def main():
     log(f'   training stream: buffer of {NBUF} chunks x {CH} pairs, one replaced every {REPL} steps; {time.time() - t00:.0f}s')
 
     state = dict(v_prev=None)
-    def lift_step(step, key):
+    def lift_step(step, key, dL):
         X, Y = pairs(NB, key); X, Y = X.to(DEV), Y.to(DEV); N = X[0].numel() * NB; Kop = lambda u: (2 / N) * Jv(X, JT(X, u))
         r = fwd(X) - Y.flatten(); L = lanczos_out(Kop, r, MS); top = float(L['th'].max()); gam = GAM * top; Eg = slow_part(L, gam); e = Eg / Eg.norm()
         JTe = JT(X, e); ell2 = (2 / N) * float(JTe @ JTe); Me = lambda v: Mv(X, e, v)
@@ -70,32 +74,58 @@ def main():
             return (2 / N) * JT(X, Lu['b0'] * (torch.from_numpy(c).float().to(DEV) @ Lu['Q']))
         def Pi(v): return v - Kplus_fast(Jv(X, v))
         def fast_share(u): Lu = lanczos_out(Kop, u, MS); return float(Lu['tau'][Lu['th'] > gam].sum())
-        A = lambda v: Pi((4 / N) * Me(Me(Pi(v))))
-        if state['v_prev'] is None:
-            thA, SA, resA, QA = lanczos_par(A, ML0, 11 + K.SEED); i = int(np.argmax(thA)); v = ritz(QA, SA, i); kap = float(thA[i]); del QA
+        if MODE == 'tau':                                               # RKHS_FIBER 10.9: v_tau = top eigenvector of Phi_tau M_e^2 Phi_tau, Phi_tau = exp(-tau H), H the full loss Hessian on the probe batch
+            Gv = lambda v: (2 / N) * JT(X, Jv(X, v)); Mr = lambda v: (2 / N) * Mv(X, r, v); Hv = lambda v: Gv(v) + Mr(v)
+            def Phi(v):
+                nv = float(v.norm()); Q = torch.zeros(ME, n, device=DEV); Q[0] = v / nv; Tm = np.zeros((ME, ME)); mm = ME
+                for j in range(ME):
+                    w = Hv(Q[j]); Tm[j, j] = float(w @ Q[j])
+                    for _ in range(2): w = w - Q[:j + 1].T @ (Q[:j + 1] @ w)
+                    b_ = float(w.norm())
+                    if j + 1 < ME:
+                        if b_ < 1e-12: mm = j + 1; break
+                        Tm[j, j + 1] = Tm[j + 1, j] = b_; Q[j + 1] = w / b_
+                th, S_ = np.linalg.eigh(Tm[:mm, :mm]); c = S_ @ (np.exp(-TAU * np.maximum(th, 0.0)) * S_[0]); return nv * (torch.from_numpy(c).float().to(DEV) @ Q[:mm])
+            A = lambda v: Phi((4 / N) * Me(Me(Phi(v))))
+            if state['v_prev'] is None:
+                gen = torch.Generator(device=DEV); gen.manual_seed(5 + K.SEED); v = torch.randn(n, device=DEV, generator=gen); v /= v.norm()
+                for _ in range(NPI): w_ = Me(Me(v)); v = w_ / w_.norm()                     # start from the unconstrained lift direction
+            else: v = state['v_prev'].clone()
+            kap = float('nan')
+            for _ in range(NPI): w_ = A(v); kap = float(v @ w_); v = w_ / w_.norm()
+            v /= v.norm(); pv = Phi(v); fs = fast_share(Jv(X, v))
         else:
-            v = state['v_prev'].clone(); kap = float('nan')
-            for _ in range(ML): w_ = A(v); kap = float(v @ w_); v = w_ / w_.norm()
-        for _ in range(PASSES): v = Pi(v)
-        v /= v.norm(); fs = fast_share(Jv(X, v))
+            A = lambda v: Pi((4 / N) * Me(Me(Pi(v))))
+            if state['v_prev'] is None:
+                thA, SA, resA, QA = lanczos_par(A, ML0, 11 + K.SEED); i = int(np.argmax(thA)); v = ritz(QA, SA, i); kap = float(thA[i]); del QA
+            else:
+                v = state['v_prev'].clone(); kap = float('nan')
+                for _ in range(ML): w_ = A(v); kap = float(v @ w_); v = w_ / w_.norm()
+            for _ in range(PASSES): v = Pi(v)
+            v /= v.norm(); pv = v; fs = fast_share(Jv(X, v))
         if state['v_prev'] is not None and float(v @ state['v_prev']) < 0: v = -v
         cos_prev = float(v @ state['v_prev']) if state['v_prev'] is not None else 1.0; state['v_prev'] = v.clone()
         Jv_ = Jv(X, v); b = (2 / N) * float(r @ Jv_); a = float(Jv_ @ Jv_) / N            # loss change along t v: b t + a t^2 (exact to second order)
-        if SIGN and b > 0: v = -v; b = -b                                               # the lift is even in the sign; take the sign whose first-order loss change is negative
-        Mw = Me(v); pred = (2 / N) * float((JTe + T * Mw) @ (JTe + T * Mw)) / ell2; LB0 = float(r @ r) / N
+        if SIGN and b > 0: v = -v; pv = -pv; b = -b                                     # the lift is even in the sign; take the sign whose first-order loss change is negative
+        t = T; gate = {}
+        if EPS > 0:                                                     # LOSS BUDGET (10.7) on the PERSISTENT cost (10.10): the output change of Phi v on S, at most EPS x the loss drop on S over the last interval
+            JvS = Jv(XS, pv); rS = fwd(XS) - YS.flatten(); a_ = float(JvS @ JvS) / NSo; b_ = (2 / NSo) * float(rS @ JvS); budget = EPS * dL
+            t = min(T, (-b_ + math.sqrt(b_ * b_ + 4 * a_ * budget)) / (2 * a_)) if (budget > 0 and a_ > 0) else 0.0
+            gate = dict(dL=dL, budget=budget, a=a_, b=b_, t=t, cost_pred=b_ * t + a_ * t * t)
+        Mw = Me(v); pred = (2 / N) * float((JTe + t * Mw) @ (JTe + t * Mw)) / ell2; LB0 = float(r @ r) / N
         with torch.no_grad():
-            for p, x in zip(params, unflat(v)): p.add_(T * x)
+            for p, x in zip(params, unflat(v)): p.add_(t * x)
         J1 = JT(X, e); real = (2 / N) * float(J1 @ J1) / ell2; LB1 = float(F.mse_loss(fwd(X), Y.flatten()))
-        rec = dict(step=step, kappa=kap, fast_share_Jv=fs, cos_v_prev=cos_prev, ell2_probe=ell2, slow_share_probe=float(Eg @ Eg) / float(r @ r), top_probe=top, a=a, b=b,
-                   cost_pred=b * T + a * T * T, cost_quad=a * T * T, lift_pred_probe=pred, lift_real_probe=real, loss_probe_before=LB0, loss_probe_after=LB1)
-        log(f'   step {step} lift step: kappa {kap:.4g}, fast share of J v* {fs:.3f}, cos(v*, prev) {cos_prev:+.3f}; sign term b T {b * T:+.3e}, quadratic a T^2 {a * T * T:.3e} (loss {LB0:.4e}); '
-            f'lift on the probe predicted x{pred:.3f} realised x{real:.3f}; probe loss {LB0:.4e} -> {LB1:.4e} (x{LB1 / LB0:.4f}); {time.time() - t00:.0f}s')
+        rec = dict(step=step, t=t, gate=gate, kappa=kap, fast_share_Jv=fs, cos_v_prev=cos_prev, ell2_probe=ell2, slow_share_probe=float(Eg @ Eg) / float(r @ r), top_probe=top, a=a, b=b,
+                   cost_pred=b * t + a * t * t, cost_quad=a * t * t, phi_norm=float(pv.norm()), lift_pred_probe=pred, lift_real_probe=real, loss_probe_before=LB0, loss_probe_after=LB1)
+        log(f'   step {step} lift step: kappa {kap:.4g}, fast share of J v {fs:.3f}, |Phi v| {float(pv.norm()):.3f}, cos(v, prev) {cos_prev:+.3f}; t {t:.4f}' + (f' (budget {gate["budget"]:.2e} of dL {dL:.2e}, persistent cost pred {gate["cost_pred"]:.2e})' if gate else '') +
+            f'; sign term b t {b * t:+.3e}, quadratic a t^2 {a * t * t:.3e} (loss {LB0:.4e}); lift on the probe predicted x{pred:.3f} realised x{real:.3f}; probe loss {LB0:.4e} -> {LB1:.4e} (x{LB1 / LB0:.4f}); {time.time() - t00:.0f}s')
         return rec
 
     R = dict(ck=CK, seed=K.SEED, tag=TAG, lift=LIFT, sign=SIGN, lr=LR, nstep=NSTEP, nhold=NHOLD, bs=BS, kl=KL, T=T, nb=NB, ns=NS, ni=NI, nh=NH, ms=MS, msp=MSP, ml=ML, ml0=ML0, passes=PASSES, gam_rel=GAM, sc=SC, smoke=SMK,
-             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32, nbuf=NBUF, repl=REPL)
+             scores=[], levs=[], lifts=[], vals=[], sl=SL, tf32=TF32, nbuf=NBUF, repl=REPL, mode=MODE, tau=TAU, me=ME, npi=NPI, eps=EPS)
     def save(): R['secs'] = time.time() - t00; json.dump(R, open(OUT, 'w'), default=float)
-    s0 = score(0); R['scores'].append(s0); v0 = dict(step=0, loss_H=loss_on(XH, YH), loss_I=loss_on(XI, YI)); R['vals'].append(v0)
+    s0 = score(0); R['scores'].append(s0); prev_loss_S = s0['loss_S']; v0 = dict(step=0, loss_H=loss_on(XH, YH), loss_I=loss_on(XI, YI)); R['vals'].append(v0)
     log(f'== lift_sgd {CK} seed {K.SEED} {TAG}: {NSTEP} SGD steps (lr {LR:g} held {NHOLD}, then linear to 0), batch {BS}' + (f'; lift step T {T:g} every {KL} steps, sign {"by first-order loss change" if SIGN else "continued"}' if LIFT else '') +
         f'; start: loss S {s0["loss_S"]:.4e} H {v0["loss_H"]:.4e} I {v0["loss_I"]:.4e}, F_gamma {s0["F_gamma"]:.3e}, slow share {s0["slow_share"]:.3f}, leverage of e_S {s0["ell2_eS"]:.3e}, top {s0["top"]:.4g}; {time.time() - t00:.0f}s'); save()
     for step in range(1, NSTEP + 1):
@@ -104,7 +134,7 @@ def main():
         with torch.no_grad():
             for p, x in zip(params, unflat(g)): p.sub_(lr * x)
         if LIFT and step <= NHOLD and step % KL == 0:
-            R['lifts'].append(lift_step(step, 2 * 10 ** 6 + step))
+            R['lifts'].append(lift_step(step, 2 * 10 ** 6 + step, prev_loss_S - R['levs'][-1]['loss_S'] if R['levs'] else 0.0)); prev_loss_S = R['levs'][-1]['loss_S'] if R['levs'] else prev_loss_S
         if step % SL == 0 and step % SC != 0: R['levs'].append(score_lev(step))
         if step % SC == 0:
             sc = score(step); R['scores'].append(sc); R['levs'].append({k: sc[k] for k in ('step', 'loss_S', 'ell2_eS', 'eS_r')}); save()
