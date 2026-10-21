@@ -500,3 +500,64 @@ Control, one-EMA drive (beta 0.7), two-EMA drive (beta_err 0.5, beta_lift 0.95),
   (the aligned case of Theorem 12 builds) fails: the survivors of aligned nudges are not aligned, because what survives is batch-specific
   and the fit removes it on the next batches regardless of alignment (13.3). The first-order drive is closed in its one-EMA, two-EMA and
   long-memory forms. Cancelled at cycle 48 to stop spending the node on a fixed answer.
+
+### 10.6, the return test on the node (2026-10-20, job 60065945, m5326, 1 node, 4 arms, 15 min; `lift_compound4.py`; `$SCRATCH/kx_tests/lc4node/{ctrl24,v24,ctrl18,v18}.json`)
+
+Per cycle 5 exact fit steps (CG-10 Gauss-Newton, 32 fresh pairs each, stage guard rho <= 0.1), then on the drive arm the floor's
+second-order direction v* (top Ritz vector of Pi (4/N) M_e^2 Pi on a fresh 16-pair probe, 48-step Lanczos in Pi, warm-started, two more
+projector passes, sign continued) nudged by T = 0.05; 10 drive cycles, 3 cooldown cycles (fit only); scoring on the fixed 64-pair set S.
+The projector tightened as planned: the fast share of J v* is 0.02-0.12 (was 0.57 in 10.6). Drive arm / control at equal cycles:
+
+| state | cycle | F_gamma | leverage of e_S | <e_S, r> | loss S | loss H | per-nudge lift of e_S on S | returned fraction | cos(v*_k, v*_{k-1}) |
+|---|---|---|---|---|---|---|---|---|---|
+| 24k | 4 | 1.053 | 1.75 | 0.995 | 1.092 | 1.096 | x1.51 | 0.45 | 0.34 |
+| 24k | 9 (last drive) | 1.106 | 3.28 | 0.986 | 1.147 | 1.158 | x1.25 | 0.52 | 0.57 |
+| 24k | 12 (after cooldown) | 1.043 | 1.71 | 0.996 | 1.052 | 1.055 | - | - | - |
+| 18k | 4 | 1.047 | 1.71 | 0.997 | 1.084 | 1.089 | x1.42 | 0.98 | 0.33 |
+| 18k | 9 (last drive) | 1.094 | 2.62 | 0.993 | 1.140 | 1.138 | x1.24 | 0.80 | 0.50 |
+| 18k | 12 (after cooldown) | 1.035 | 1.79 | 0.997 | 1.044 | 1.042 | - | - | - |
+
+Absolute, x start, 24k: control loss H 0.831 -> 0.774 and F_gamma 0.977 -> 0.926 over 13 cycles, leverage of e_S 1.45-1.67 throughout;
+drive arm loss H 0.858 -> 0.905 over the 10 drive cycles (rising), F_gamma 0.990 -> 1.031 (rising), leverage of e_S 1.16 -> 4.80; in the
+3 cooldown cycles loss H 0.905 -> 0.816, F_gamma 1.031 -> 0.966 (decrements 0.032, 0.019, 0.014), leverage 4.80 -> 2.70 (x0.8 per fit-only cycle).
+- Predictions scored. Returned fraction below 0.5: FAILED (0.36-0.98, median 0.6). Lift of e_S per cycle x1.3-1.4: held early (x1.4-1.6),
+  decaying to x1.25 by cycle 9. Accumulation only if cos(v*_k, v*_{k-1}) > 0.9: WRONG CONDITION; cos is 0.2-0.6 and the leverage
+  accumulates anyway (x3.3 the control's at cycle 9), because Theorem 12 makes the lift a state function of the net displacement and the
+  surviving halves of the nudges add whatever their mutual angle.
+- The nudge's cost is held error by construction. The nudge's output change t J v* has fast share 0.02, so its energy t^2 ||J v*||^2 / N lands
+  on the slow modes: on S it raises the loss and F_gamma by the same absolute amount (loss x1.03-1.07, F_gamma x1.01-1.04 per nudge, the
+  ratio of the two being the slow share 0.8). Gram-Schmidt against the fit's subspace makes the nudge's error invisible to the fit, which is
+  the same statement as: it adds error the fit cannot remove at its rate. The fit's 5 steps recover part of it; the net drift is +0.5 % of
+  the loss and +0.4 points of F_gamma per cycle.
+- The cooldown converts. With the leverage stock x3 the control's, the drive arm's F_gamma fell 0.065 in 3 fit-only cycles against the
+  control's 0.006, ten times the control's rate, while the stock decayed x0.8 per cycle. The decrements fall geometrically (ratio ~0.7);
+  their sum, 0.032 / 0.3 ~ 0.11, equals the 0.105 deficit the drive built. At this budget the drive is break-even at best: the held error
+  it adds is the held error the lift later removes, within the measurement. Not an identity; a number at 24k and 18k.
+- Verdict. The direction is right (lift accumulates through the fit, transfers, costs no fast error); the amount per cycle is wrong: 0.05
+  per cycle adds held error faster than the fit removes it, so the loss rises during the drive and the cooldown only pays the debt back.
+
+### 10.7 The loss-budgeted floor drive (designed 2026-10-20; `lift_compound4.py` with EPS > 0; predictions written before any run; NOT run)
+
+The user's requirement: the loss stays low or decreasing during the drive; lift is taken only as much as the loss allows; the direction
+estimate keeps being updated when the nudge is small or zero. In the objects of this note:
+- BUDGET. Cycle k's fit steps take the loss on S from L_{k-1} (end of cycle k-1) to L_k^fit; the fit's progress is Delta_k = L_{k-1} - L_k^fit.
+  The nudge may spend at most eps Delta_k of it, 0 < eps < 1. Then L_k = L_k^fit + c_k <= L_{k-1} - (1 - eps) Delta_k < L_{k-1}: the loss on S is
+  non-increasing every cycle by construction, up to the error of the cost model below. When the fit makes no progress (Delta_k <= 0) the nudge is
+  zero. When the fit only recovers the previous nudge (Delta_k ~ c_{k-1}) the budget shrinks geometrically: the gate is self-limiting.
+- COST MODEL (exact on S to second order in t, the loss being quadratic in the output change): along the unit floor direction v with step t,
+  c(t) = t (2/N_S) <r_S, J_S v> + t^2 (1/N_S) ||J_S v||^2, one Jacobian-vector product on S. The step is the larger root of c(t) = eps Delta_k,
+  clipped to [0, T]: t_k = min(T, (-b + sqrt(b^2 + 4 a eps Delta_k)) / (2 a)), a = ||J_S v||^2 / N_S, b = (2/N_S) <r_S, J_S v>.
+- DIRECTION. v* as in 10.6, warm-started from the previous cycle's v* with ML power steps on Pi (4/N) M_e^2 Pi every cycle, whether or not
+  t_k > 0. This is the "momentum for the lift" of the user's description: a running estimate of the direction, not a momentum on the step
+  (no EMA of displacements; 10.5 closed those).
+- One parameter, eps; T remains the cap. Control: eps = 0 with LIFT = 0 (fit only).
+Predictions (from 10.6's numbers at 24k: the control's Delta_k is 0.3-1.5 % of the loss per cycle, the nudge's cost at 0.05 is 3-7 %, the
+cost quadratic in t, the lift ratio (1 + 4.1 t)^2 per nudge, the returned fraction ~0.6, the stock's decay x0.8 per fit-only cycle):
+(a) with eps = 0.5, t_k = 0.009-0.016, one third to one sixth of the cap; (b) the loss on S is non-increasing every drive cycle (the cost
+model's error is below 3 %: 10.6's predicted and realised probe lifts agree to 3 %) and the loss on H ends within 1 % of the control's;
+(c) the per-nudge lift of e_S is x1.07-1.13 and the leverage of e_S at cycle 9 is x1.3-1.6 the control's (ungated: x3.3); (d) F_gamma
+tracks the control within 1.5 points during the drive and, after 3 cooldown cycles, ends 0-2 % below the control's (the x1.3-1.6 stock
+converting at 1.5-2 times the control's rate for 3 cycles). Falsification: (b) fails if the loss on S rises in any drive cycle by more than
+the cost model's error; (d) fails in the useful direction if F_gamma ends more than 3 % below the control's after cooldown, and in the
+useless direction if it ends above the control's. The written expectation is small and free, like the first-order floor drive of 10.5
+(F_gamma -3.3 %, loss -2.7 %): the budget caps the stock, and 10.6 says the stock is what the cooldown converts.
