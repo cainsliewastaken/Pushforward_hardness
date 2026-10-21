@@ -47,8 +47,10 @@ def main():
         if score.e is None: score.e = Eg / nEg
         Je = JT(XS, score.e); out['ell2_eS'] = (2 / NSo) * float(Je @ Je); out['eS_r'] = float(score.e @ r); out['cos_eS_slow'] = float(abs(score.e @ Eg) / nEg); return out
     score.e = None
-    def score_lev(step):                                             # the cheap score: the leverage of the fixed e_S and <e_S, r> (one J^T product on S)
-        r = fwd(XS) - YS.flatten(); Je = JT(XS, score.e); return dict(step=step, loss_S=float(r @ r) / NSo, ell2_eS=(2 / NSo) * float(Je @ Je), eS_r=float(score.e @ r))
+    def score_lev(step, g=None):                                     # the cheap score: the leverage of the fixed e_S, <e_S, r>, and the REMOVAL RATE of the error along e_S by the training gradient, <J_S^T e_S, g_B> (the change of <e_S, r> per unit lr under the step -lr g_B)
+        r = fwd(XS) - YS.flatten(); Je = JT(XS, score.e); out = dict(step=step, loss_S=float(r @ r) / NSo, ell2_eS=(2 / NSo) * float(Je @ Je), eS_r=float(score.e @ r))
+        if g is not None: out['rate_eS'] = float(Je @ g); out['cos_JTe_g'] = float(Je @ g) / (float(Je.norm()) * float(g.norm()) + 1e-30)
+        return out
     def sgd_grad(X, Y):                                              # the training gradient, TF32 allowed (the probe and the scores stay fp32)
         torch.backends.cuda.matmul.allow_tf32 = bool(TF32); torch.backends.cudnn.allow_tf32 = bool(TF32)
         try: return grad_on(X, Y)
@@ -147,9 +149,9 @@ def main():
             for p, x in zip(params, unflat(g)): p.sub_(lr * x)
         if LIFT and step <= NHOLD and step % KL == 0:
             R['lifts'].append(lift_step(step, 2 * 10 ** 6 + step, prev_loss_S - R['levs'][-1]['loss_S'] if R['levs'] else 0.0)); prev_loss_S = R['levs'][-1]['loss_S'] if R['levs'] else prev_loss_S
-        if step % SL == 0 and step % SC != 0: R['levs'].append(score_lev(step))
+        if step % SL == 0 and step % SC != 0: R['levs'].append(score_lev(step, g))
         if step % SC == 0:
-            sc = score(step); R['scores'].append(sc); R['levs'].append({k: sc[k] for k in ('step', 'loss_S', 'ell2_eS', 'eS_r')}); save()
+            sc = score(step); R['scores'].append(sc); lv = score_lev(step, g); sc['rate_eS'] = lv['rate_eS']; sc['cos_JTe_g'] = lv['cos_JTe_g']; R['levs'].append(lv); save()
             if not math.isfinite(sc['loss_S']) or sc['loss_S'] > 10 * s0['loss_S']:
                 log(f'   DIVERGED at step {step}: loss S {sc["loss_S"]:.3e}'); R['diverged'] = step; save(); return
         if step % VAL == 0 or step == NSTEP:
