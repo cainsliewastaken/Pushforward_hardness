@@ -1683,6 +1683,28 @@ edge; the amplitude |d| grows while eta lambda_1 > 2 and shrinks after, so "smal
 the turning points and the O(|d|^4) and drift terms carry the rest; the statement is exact as an inequality for any
 two steps once d is defined as half the difference of the two steps.
 
+CORRECTION TO THEOREM 55 (2026-10-20, found in an audit requested by the user; the theorem's expansion claim is withdrawn).
+phi_{v_1}(theta) with v_1 frozen is a function of theta alone, so over a period with steps d_k = delta_k + d and d_{k+1} = delta_{k+1} - d
+the bracket is phi(theta_k + delta_k + delta_{k+1}) - phi(theta_k): the alternating part +-d cancels in the NET DISPLACEMENT and the
+bracket does not depend on d at any order. The "even orders add" bookkeeping double-counted: it took the first-order term of the second
+step at the gradient of theta_k, whereas at theta_{k+1} = theta_k + delta_k + d that term is -grad phi(theta_k) . d - d^T grad^2 phi d - ...,
+and the -d^T grad^2 phi d cancels the two half-quadratics. Correct statement: the change of any frozen kernel form over a period is
+      phi(theta_{k+2}) - phi(theta_k) = grad phi . (delta_k + delta_{k+1}) + O(|delta|^2),
+first order in the DRIFT; the oscillation acts on the kernel only through the drift it induces. At the edge the drift is the
+self-stabilisation drift (Damian-Nichani-Lee: the gradient field's curvature along the oscillation, delta ~ -(eta/2) |d|^2 grad^3 L[d-hat,
+d-hat] = -(eta/2) |d|^2 grad lambda_1 for d along v_1), so for any fixed direction e
+      lift of e per period = -(eta/2) |d|^2 <grad phi_e, grad lambda_1> + O(|d|^4),
+and the edge lifts the held direction e iff grad phi_e is anti-aligned with grad lambda_1 (reducing the top sharpness raises e's leverage).
+The lower bound lambda_1(theta_{k+2}) - lambda_1(theta_k) >= [bracket] - rot_k stands (variational); the two-sided statement about the
+even-order terms does not. This is consistent with Theorem 12 (lift is a state function: net lift is set by net displacement), which
+the withdrawn claim contradicted. The self-stabilisation condition becomes: the sharpness decreases over a period iff grad lambda_1 .
+(delta_k + delta_{k+1}) < -rot_k + O(delta^2), i.e. iff the drift has a negative component along grad lambda_1, which with the
+Damian-Nichani-Lee drift is -(eta/2) |d|^2 |grad lambda_1|^2 < 0 automatically at leading order; the third-derivative term of the
+withdrawn statement is this drift seen correctly: grad^3 L[d, d] is the gradient of the sharpness along d, not an addition to Q.
+What this changes for the lift program (RKHS_FIBER 10.18): Q_e(d) of a single move does not survive the move's reversal, exactly;
+what survives a move followed by its reversal (by a fit, or by the next half of an oscillation) is the first-order lift of the
+second-order net displacement; the measured 0.4-0.6 surviving fractions under exact fits are that, not Q.
+
 ## 25. Names for the lift step (added 2026-10-19; definitions only, no claims; see paper/notes/LIFT_STEP.md)
 
 On a batch with residual E (N outputs), kernel K = (2/N) J J^T and the Krylov-slow part E_gamma = gamma (K + gamma)^-1 E

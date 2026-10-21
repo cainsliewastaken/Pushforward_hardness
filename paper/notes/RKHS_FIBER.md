@@ -1009,3 +1009,21 @@ rate is not clean enough for the fast error to be free.
 - rho = 1.5: DIVERGED at step 250 (loss nan). The step 1.5 x the GD step along u_perp has fast-mode output change beyond the stability limit:
   the second-order cost, (b)'s failure mode. The per-step whole-error lift is closed: neutral at 0.5, unstable at 1.5.
 - The probe-256 run (10.15) converges to the control from above (+1.4 % on H at step 5750 of 7000), as round 5 did: no turning point.
+
+### 10.18, AUDIT (2026-10-20 23:05, at the user's request): Proposition B and the designed wall move are mis-stated
+
+- Prop. B's "second-order Q survives the reversal" is wrong. phi_e(theta) = e^T K(theta) e is a function of theta; an exact reversal -d
+  returns it exactly, Q included (Theorem 12). What survives a move followed by a reversal is the first-order lift of the second-order
+  NET displacement delta_net (for a fit: (J'^T - J^T)(J J^T)^-1 J d - J^T (J J^T)^-1 f''[d, d] / 2 + ..., second order in d, direction set by f'';
+  for a period of the edge oscillation: the self-stabilisation drift -(eta/2) |d|^2 grad lambda_1). The exact-fit survivals of 0.4-0.6 (10.6)
+  are <grad phi_e, delta_net> / (Cross + Q), not Q / (Cross + Q).
+- Hence "GD's feature learning is Q from the bounce" (the corollary) is wrong: it is grad phi_e . drift, and at the edge the drift is
+  -(eta/2) |d|^2 grad lambda_1, so the edge lifts e iff <grad phi_e, grad lambda_1> < 0. That inner product is two products
+  ((4/N) M_e J^T e against (4/N) M_{v_1} J^T v_1) and is the measurement that says whether the edge learns the held directions at all.
+- Hence the designed wall move's objective (max ||M_e J^T w||^2 per unit free error) targets a quantity that is returned with the move;
+  the right objective is <grad phi_e, delta_net(w)> with delta_net quadratic in w, a different operator (it contains f'' and the reversal).
+  The ratio mu* / mu_g of `lift_wall.py` therefore does not measure what 10.18 said; its 200-step survivals under SGD are still a direct
+  measurement of what a one-sided wall move leaves behind, which under an inexact (SGD) reversal includes a decaying first-order part.
+- "A preconditioner widens the bounce and sums the lift over more modes" is unsupported after the correction (the drift, not Q, carries
+  the lift); retracted to a conjecture.
+- THEORY.md Theorem 55's even-order expansion is withdrawn (correction inserted before section 25); its variational lower bound stands.
