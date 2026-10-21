@@ -1041,3 +1041,28 @@ forbids the fitter from removing while lift steps continue), recovered in the co
 below; the stopping rule never fired (the stock never relaxed). The run as the user specified ends +1.2 % on H. Closed, with 10.18's
 audit as the reason: the lift of the stock is a first-order quantity the training reverses, and the error it added was partly held.
 Node 60068955 released 23:04 after 3 h 15 min: rounds 1-7, the probe-size, whole-error and wall measurements.
+
+### 10.19 The coupling matrix: which error learns the held features (designed 2026-10-20 23:20; `lift_couple.py`; predictions before the run)
+
+From the net-displacement identity (10.18 audit): a move delta that creates error along the output direction u (u = (J J^T)^-1 J delta) and is
+then fixed leaves, to second order, delta_net = delta_null - M_u delta - (1/2) J^T (J J^T)^-1 f''[delta, delta]; for a move along u's own feature
+vector, delta = T J^T u, the surviving change of the kernel form of a direction e is
+      Delta phi_e = -(4/N) T^2 <M_e J^T e, M_u J^T u> + (f'' term) = -(4/N) T^2 C_{eu} + ...,   C_{eu} = <M_e J^T e, M_u J^T u>.
+C_{uu} = ||M_u J^T u||^2 > 0: fixing an error along u flattens u (the self-stabilisation at the edge is u = v_1, the first-order flow term -20
+per unit step along the residual is the same flattening at first order); e is LIFTED by fixing u's error iff C_{eu} < 0 (level repulsion of
+kernel forms; Cor. 38 is the eigenvalue version). The edge's action on e is -(eta/2)|d|^2 <grad phi_e, grad lambda_1> = -(eta/2)|d|^2 (16/N^2)
+C_{e v_1}.
+Measurement (one node; m5326, 4 GPUs, 1 h; the SGD steady state 500 steps after 18k, deterministic): probe X of 128 pairs; the fast Ritz
+modes u_j of K (Lanczos from a random start, theta_j > 1, ~40 modes); held directions e (the probe's Krylov-slow part) and e_P (512-pair
+population); a_e = M_e J^T e, b_j = M_{u_j} J^T u_j; the matrix C_{ej} = <a_e, b_j> and its cosines; then, on the 4 GPUs, wall moves delta = T J^T u_j
+with the added fast error 0.3 x the loss for j = v_1, the most anti-coupled mode, the most positively coupled mode, and GD's own direction
+(w = P_fast E), each followed by 200 SGD steps against the same control: the measured residue Delta phi_e (lifted - control at 200) against
+the prediction -(4/N) T^2 C_{ej}, and e_P's response.
+Predictions: (a) C_{jj} > 0 for every j (a norm; trivial, a check of the code); (b) C_{e v_1} < 0: the control's phi_e was flat over 3000 steps
+while the first-order flow term along the residual is negative, so the second-order terms are net positive, which needs the edge term
+positive, i.e. the top mode anti-coupled to e (a guess from the sign bookkeeping, not derived); (c) |cos(a_e, b_j)| < 0.3 for most j and
+above 0.3 for a few (weak generic coupling); (d) the measured residue after 200 SGD steps matches -(4/N) T^2 C_{ej} in sign for the two
+extreme modes and within a factor of 3 in size (the f'' term and SGD's inexact fix are the slop); the wall moves of 10.18, for which the
+residue was 0-5 % of the immediate lift, had |C_{ew}| T^2 (4/N) below 0.05 of their first-order lift. Falsification: (d) fails if the residue's
+sign disagrees with -C_{ej} for either extreme mode: the second-order identity is then not the mechanism and the "which error" question has
+no answer at this order; (b) failing is a result, not a failure of the theory.
