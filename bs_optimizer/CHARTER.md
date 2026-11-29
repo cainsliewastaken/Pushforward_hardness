@@ -209,7 +209,7 @@ Never push without the owner's yes.
 
 **Brief template.** Every delegation to an agent contains these fields; a brief missing any field is not sent.
 - **Objective:** one sentence, and the charter stage it belongs to.
-- **Read first:** the exact files and sections.
+- **Read first:** the exact files and sections. For a worker on an active task this always includes `WORKER_GUIDE.md`: how to check proposed mathematics in `theory/`, look up measurements in `knowledge/`, and find out whether an approach was tried before (`closed/`, on-hold, `STATUS.json` histories).
 - **Inputs:** states, scripts, logs (paths).
 - **Output:** what to produce, in which file, in which format; and what to return (paths and a verdict, nothing else).
 - **Boundaries:** what not to do (no new methods, no closing directions, no Slurm, no edits outside the named files), and what other agents are doing, so work is not duplicated.
@@ -217,6 +217,7 @@ Never push without the owner's yes.
 - **Compute:** whether runs are allowed, and only through `bench/runq.sh`.
 
 **Contract before work.** Before any run or derivation, the worker writes into the direction's file:
+- the **Lookups** section of `WORKER_GUIDE.md` §4: the theory relied on, the facts used, what was tried before, and the movement history checked;
 - what "done" means;
 - how it will be verified;
 - its own numeric expectations.
@@ -295,3 +296,5 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **Admin agents and the audit of new tasks:** "I want every new active task to be audited by the 4 prime auditors. Closed needs to check if this has already been done. the only one that might not be needed is active, but that can be kept to manage the responses from the other 3 and do any auditing that the other 3, directory specific auditors, don't do. When the prime auditors get a new audit task, they have the choice between making a sub audit, or doing it themselves. Frankly, calling them the 4 prime auditors is a little confusing, as they exist to manage each directory. call them admin agents instead."
 
 **Predictions and sub-agents:** "the theory admin is also trying to guess what the result will be, if this is a task that produces knowledge. All of the admin agents need the freedom to create sub agents for any part of their tasks. The goal here is to lower token usage where possible, while still thoroughly checking everything."
+
+**Worker briefing:** "We need to make sure that agents doing active tasks know what do to with the other 3 directories. There needs to be a clear way to check the theory, for proposed mathematics. Also they need to be able to look up measurements about tasks, and to see if an approach has already been tried before (and failed). This needs to be included in the briefing given to agents doing active tasks"

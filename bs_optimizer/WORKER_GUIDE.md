@@ -1,0 +1,83 @@
+# Worker guide: using the other three directories (part of every active-task brief)
+
+You work on a task in `active/`. You may read `theory/`, `knowledge/` and `closed/` at will. You never edit them; you submit to their `inbox/`. Use them as below, and record what you consulted in your contract (section "Lookups", at the end of this guide). A contract without that section is returned unaudited.
+
+Always start with the summaries:
+- `knowledge/SUMMARY.md`, then `knowledge/<optimizer>/SUMMARY.md`;
+- `closed/SUMMARY.md`.
+
+Every summary line cites ids, for example `[F1c]`. **Take every number from the cited fact section, never from the summary.**
+
+## 1. Checking proposed mathematics (`theory/`)
+
+Any mathematics your task relies on (a formula, a bound, a stability condition, a claim that some step is optimal) must be one of these:
+- **(a)** already a statement in `../best_step/BEST_STEP.md` or `theory/`, marked [exact], or [truncation] with its parameter;
+- **(b)** submitted and audited before it is used.
+
+**How to check (a):**
+1. Search `theory/README.md`, which indexes the files, then:
+   - `theory/DESIGN.md` (M1–M4, O1–O6);
+   - `theory/TOOLS.md` (T1: the derivative of the gap; T2: other applications, listed and **not** derived);
+   - BEST_STEP.md (Theorems 1–13, §5.1 ties, §8 "Not proved").
+2. Cite the statement by its id ("BEST_STEP Theorem 8.2", "DESIGN O4", "TOOLS T1 item 3") and check its hypotheses against your setting.
+3. A statement marked [open] or [not proved], or listed in BEST_STEP §8, **cannot** support a design or a prediction. A statement whose hypotheses fail in your setting cannot either. Examples: a statement that needs (U) when ties exist (BEST_STEP §5.1); a statement for squared error used on cross-entropy.
+4. Check whether a truncation is involved: order 1, a diagonal, a linearised rate, a batch estimate. If so, name it and give its parameter (USER_RULES B2). A truncation is never the target.
+
+**How to do (b):**
+1. Write the statement, its proof, its hypotheses and its mark ([exact] / [truncation: what, parameter] / [open]).
+2. Submit it to `theory/inbox/`.
+3. The theory admin audits it. Until it is merged into `theory/`, nothing may rest on it.
+4. If you need it before then, say so in your contract and mark the dependency.
+
+**What not to do:**
+- combine a derived quantity with an underived constant (charter §5.4);
+- call any object "the best step" unless it is the theory's object, with its check passed (rubric R-H1);
+- question the owner's definitions (R and the best step) because an estimate disagrees with them (R-H2).
+
+## 2. Looking up measurements (`knowledge/`)
+
+**Facts:** `knowledge/<optimizer>/FACTS.md`, one section per id:
+- `F#` for SOAP, `AF#` for Adam;
+- `F1c` supersedes `F1b`;
+- a section marked "superseded" is history.
+
+**What each fact gives you:**
+- the measured numbers;
+- the script and its md5;
+- the settings, seeds and states;
+- the log path (`$SCRATCH/hn_logs/...`);
+- its status: measured, interpretation, open, preliminary.
+
+**Use it:**
+- Cite fact ids.
+- Respect the labels: a one-seed or one-state fact is **preliminary**. It may motivate a task, but no explanation or design may rest on it alone (USER_RULES D2).
+- Interpretations are hypotheses.
+- Need the raw data? Use the log path in the fact. Do not rerun what a fact already measured unless you state what is different and why that can change the answer (rubric R-H5).
+
+**Which task produced a measurement, or is producing one:** `STATUS.json` (each entry's `file`, `status`, `history`) and the task files in `active/`.
+
+**When you produce a measurement:** submit it to `knowledge/inbox/` as a fact, with full provenance (as in `bench/sweep0b.sh`: md5s, commit, clean tree, start and end blocks). The knowledge admin checks it before merging.
+
+## 3. Has this been tried before, and how did it end? (`closed/`, on-hold, history)
+
+1. **`closed/SUMMARY.md`:** what was closed, what was learned, and "what must not be repeated". Then `closed/README.md` for the entries (scope, why closed, code and logs).
+2. **`active/ON_HOLD_2026-11-28.md` (OH1–OH6):** these were **not** settled. They are inconclusive (one seed, a re-implemented baseline, bugs). "Tried and failed" is not the same as "on hold". Each entry says **what would settle it**; a task that touches one must meet or address those conditions.
+3. **`STATUS.json` histories:** where an item has been, and why. Before proposing to move anything between directories, check the stuck-loop rule (charter §8, rubric R-H14). A return that brings nothing new is not made; a return with new evidence is normal.
+4. **`active/` tasks A1–A6 and their files:** is someone already doing it? If so, coordinate through the main agent; do not duplicate it.
+
+**If your approach was tried before:**
+- state which entry it is;
+- say what is different (seeds, size, a fixed bug, the proposed object instead of a crippled version, the root-test R instead of an estimate);
+- say why that difference can change the answer.
+
+Otherwise the closed admin blocks the task.
+
+## 4. Lookups: the section every contract must contain
+
+```
+## Lookups
+- Theory relied on: <statement ids, with hypotheses checked>; new mathematics submitted: <theory/inbox file or none>
+- Facts used: <fact ids, with labels (preliminary or not)>; facts this task will produce: <planned ids/description>
+- Tried before: <closed entries, on-hold entries, active tasks consulted>; what is different and why it can change the answer: <...>
+- Movement history checked: <ids> (stuck loop: no / yes)
+```

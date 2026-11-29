@@ -35,7 +35,7 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 - Arms are compared at the same total flop budget (accuracy per flop), with one flop-counting method for all arms. Cost per step may differ ("If the old version was over 3.5 times faster at learning than soap was, its 3.5x cost woudn't be an issue").
 - **Worked example (FAIL):** a re-implementation 27% off published SOAP at rate 0.02 was used as the baseline at one rate.
 
-**R-H5. Not a repeat.** Checked against `knowledge/`, `active/` and `closed/`. A repeat states what is different **and why that difference can change the answer**.
+**R-H5. Not a repeat.** Checked against `knowledge/`, `active/` and `closed/`. A repeat states what is different **and why that difference can change the answer**. The contract's **Lookups** section (`WORKER_GUIDE.md` §4) is present and accurate; a contract without it is a FAIL.
 
 **R-H6. Theory-backed reason.** A proposed design, change or theory application cites:
 - the statement of BEST_STEP.md or `theory/` it relies on;
