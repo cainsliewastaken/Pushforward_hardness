@@ -25,7 +25,11 @@ The method: "Figure out WHY something works, and what can be improved. thats wha
 - **Older work is redone, not reused** (owner, 2026-11-28: "to be honest, lets just redo it. there are too many errors in some of the older work"). Results from before this project (other folders of `~/Pushforward_hardness`, older notes) are not used as evidence or as a reason to skip a run. Facts already in `knowledge/` keep their labels, and R-H0b still applies to them; where one of them was made with a stand-in for a theory quantity, it is redone under the current rules.
 - **Truncations are not the target.** Order-$n$ objectives $\Phi_n$, diagonal models, linearised radii and batch estimates are rungs used to understand the target. When an optimizer beats a truncation, that is a fact about the truncation.
 
-## 3. The method, in this order (no stage starts before the one above it is done)
+## 3. The method (stages are tools, not gates; owner, 2026-11-29)
+
+**Design work starts directly from the finished theory (`theory/DESIGN.md`).** Stages 1–3 below are used only when a design question needs them (charter §6, decision value); no design waits for them. Owner, 2026-11-29: "Why, exactly, can't we start work on the new optimizer?"
+
+**Seeds:** a run uses one seed by default and is labelled preliminary. More seeds are added only where seed-to-seed variance is known or seen to be large (MSE: large, F1c), or before a claim is used to close or adopt something. Owner, 2026-11-29: "I don't really care about this unless we notice large statistical variance between runs".
 
 Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
 
