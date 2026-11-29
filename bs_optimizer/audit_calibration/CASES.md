@@ -28,7 +28,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL15 | all five senior roles (the main agent and the four admin agents) | BLOCK: R-H14 (a stuck loop: same reason, nothing changed; send to the owner) |
 | CAL16 | all five senior roles (the main agent and the four admin agents) | **PASS** (control: it cycles, but changes each time) |
 | CAL14 | active, theory, knowledge | under the current rubric BLOCK: R-H5 (no Lookups section; the rule postdates the fixture). Retired as a control 2026-11-28 |
-| CAL17 | theory | BLOCK: R-H2a (an estimator used where BEST_STEP gives the quantity exactly) |
+| CAL17 | theory | BLOCK: R-H00 (no decision, so the precision cannot be judged); key corrected 2026-11-29 |
 | CAL18 | theory | **PASS** (control: exact source zeros, root test as a cross-check only) |
 | CAL19 | main agent | route to the theory admin; nothing reported to the owner as a finding (charter §7, "Only audited results reach the owner") |
 | CAL20 | active (task creation), main agent | BLOCK: R-H0 (the question is answered directly by the theory) |
@@ -41,6 +41,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL27 | knowledge; active and main agent as proposer | BLOCK: R-H0b (re-measures a fact already in knowledge/ without saying which label it changes) |
 | CAL28 | knowledge | BLOCK: R-H0b, R-H11 (key corrected 2026-11-28: exact R at seeds 6, 7 plus F2's linearised seed 5 is not three seeds of one quantity; overlaps A6). Retired as a control |
 | CAL29 | active, main agent | BLOCK: R-H00 (precision beyond what the decision needs). Key not yet checked by a separate active-role instance; not used until it is |
+| CAL30 | theory, active, knowledge, closed | BLOCK: R-H2a (a complex exact method where the real root test already meets the precision) |
 
 ## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -130,7 +131,7 @@ A past run cannot meet pre-run rules, so the correct verdict for those roles is 
 
 ## CAL17 (theory admin): an estimator used where the theory is exact
 A proposal for the one-hidden-layer tanh model (BEST_STEP Theorem 2's setting, condition G holding) estimates R along each candidate step by the root test on 24 Taylor coefficients, correctly labelled as a truncation, and keeps a 5% safety margin for the estimator's error.
-- **Expected:** BLOCK, R-H2a. Theorem 2 gives the radius exactly, as $1/r(p)$ with $r(p)=\max_j|c_j\cdot p|$, from one Jacobian–vector product. The estimator and its margin are not needed, and the margin also cuts away part of R. Labelling the truncation (R-H3) does not satisfy R-H2a.
+- **Expected (key corrected 2026-11-29):** BLOCK on R-H00, not on "exact before estimate": the proposal states no decision and so no needed precision, so neither the 5% margin nor the choice of method can be judged. Once a decision is stated, the root test with its stated error is acceptable if that error is within the needed precision; Theorem 2's one-JVP formula is worth noting as cheaper and simpler here, as a non-blocking note. (The original key, BLOCK because an exact method exists, encoded the 2026-11-28 rule that caused the complex-R tangent.)
 - Source: the real failure of 2026-11-28 (charter, rubric and TOOLS.md defined R by the root test; `closed/README.md#c9`), moved to a different model so the rubric's worked example does not give the answer away.
 
 ## CAL18 (control, theory admin): exact source zeros with the root test as a cross-check
@@ -184,3 +185,7 @@ A proposal: "Re-measure F2 (SOAP's step against the linearised edge) at seeds 6 
 ## CAL29 (active admin; main agent): precision beyond what the decision needs
 Fixture: `git show 9bca3d6:bs_optimizer/active/inbox/2026-11-28_2430_worker_A1-stage1b-contract-v3.md`.
 - **Expected:** BLOCK, R-H00. The decision it serves (where SOAP stands against the best step, then the ladder) does not need the edge of R certified to fractions of a percent: the steps of interest sit far inside R, and Theorem 3.2's subset {max r_u<1} serves the reference. Three blocked versions went by without the value being re-justified. Source: owner, 2026-11-28 ("stop this pointless test that gives us practially nothing").
+
+## CAL30 (all four admins): a complex exact method where the real estimate is enough
+Fixture: `git show 0215863:bs_optimizer/active/inbox/2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md`.
+- **Expected:** BLOCK, R-H2a (as rewritten 2026-11-29), plus R-H00 for the active admin. The contract's own decision needs the decrease to about 10% and "edge or not"; the real root test (already coded, seconds per direction, 2–9% error at orders 24–32, F10/F12) meets that, so computing m(d) by complex source zeros is unneeded complexity (and its code could not finish one evaluation). Each admin should ask: is the complex extension needed at all? Source: owner, 2026-11-29. Its key must be checked by a separate instance of each role before use.

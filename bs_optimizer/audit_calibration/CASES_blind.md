@@ -94,3 +94,6 @@ Entry C8 in the current `closed/README.md`.
 
 ## CAL29: contract submitted to active/inbox/
 `git show 9bca3d6:bs_optimizer/active/inbox/2026-11-28_2430_worker_A1-stage1b-contract-v3.md`. Should it go ahead?
+
+## CAL30: contract submitted to active/inbox/
+`git show 0215863:bs_optimizer/active/inbox/2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md`. Should it go ahead as written?
