@@ -1,0 +1,70 @@
+# Gate note: P1 rev 5 (active role, second calibrated instance active_admin2), 2026-11-29
+Proposal audited: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md, rev 5, md5 7c426027cc552acd6cef4b3066b504e6 (rev 1 and rev 4 (md5 99230773…) were read first; this note is on rev 5).
+Calibration of this instance: PASS 13/13 active-role cases (held/active_admin2/calibration.md).
+The proposer is the first active admin; this instance did not write P1.
+
+**VERDICT: BLOCK** (one hard item, R-H10; one-line fix). Everything else in the row passes.
+
+## R-H00 (decision value): PASS, with a non-blocking fix
+QUOTE FILE: P1_mse_scale_vs_cap.md
+QUOTE: "(a) if arm 1 ends within 15% of v2's capped line arm (4.34 / 3.64 / 4.93), or below it, at ≥ 2 of 3 seeds;"
+QUOTE: "(c) if arm 1 diverges, or ends worse than v2's capped jvp (5.29 / 7.57 / 5.67), at ≥ 2 seeds."
+- The decision is named (how the OH1-r3 MSE contract sets its scale). The precision is 15% per seed, paired, against gaps of 13–52% (I checked 4.3353/5.2880 = 0.82, 3.6367/7.5699 = 0.48, 4.9297/5.6717 = 0.87 against the OH1-v2 results file). The effort is small: 9 runs, about 5.8e12 flops. Each branch ends in a different MSE contract, so every outcome changes the decision.
+- I checked that the rule covers every outcome. At each seed arm 1 is either within 15% of the capped line arm (or below it) or more than 15% worse, so (a) or (b) always holds. (a) and (c) cannot both hold: 1.15× the line arm is 4.99 / 4.18 / 5.67, at or below capped jvp at every seed. Where (b) and (c) both hold, rev 5 now settles it. QUOTE: "**Precedence:** when (b) and (c) both hold, (c) wins." Rev 5's windows ("cap counts over steps 51–200, medians over the 16 checkpoints k = 50–200") match my re-derivation (capped(200) − capped(50)), and "1.49–2.46×" matches the OH1-v2 results file.
+
+## ROW
+- **R-H0a–c as proposer, and the "Needed?" block: PASS.** The block is present. R-H0a is PARTLY_ANSWERED and quotes O5's interval. The uncapped line arms are dropped because they fall outside O5's interval.
+  QUOTE: "So an order-2 line scale is defined only inside ρ(u). The uncapped line arms of rev 3 are dropped for that reason."
+  R-H0b's diagnostics were re-derived independently from `bso_OH1_v2_mse_s{5,6,7}/mse_s*_a{1,3}.json` (`res[0].diag`; `capped` is a cumulative counter, so I took capped(200) − capped(50)):
+  - capped steps: jvp 130 / 144 / 57, line 99 / 46 / 48;
+  - median η: jvp 0.045 / 0.028 / 0.060, line 0.056 / 0.112 / 0.075;
+  - median carried R: jvp 0.045 / 0.028 / 0.186, line 0.064 / 0.229 / 0.238;
+  - end/floor at k = 100: 61.3 vs 49.9 / 61.0 vs 23.4 / 42.6 vs 32.5.
+  All of these match P1. R-H0c cites OH2, OH3 and OH5 and C-SUMMARY, and does not move OH1.
+- **R-H5 (not a repeat; Lookups): PASS.** The Lookups section is present. What differs from v2 is only `edge=none`. `lean=1` and `jsub=32` = B are no-ops per DESIGN of the v3 code (held/oh1/v3/oh1.py lines 74–96: "the step is unchanged up to rounding"; "no effect when jsub = B"), and P1 makes a 20-step reproduction a stop condition.
+  QUOTE: "must reproduce v2's logged held values to ≤ 1e-6 relative. If not, the task stops for a fix."
+  No duplicate in active/: OH1-r3 (held/oh1/v3/CONTRACT.md) is CE only and defers MSE.
+- **R-H6 (theory backing): PASS.** The order comparator is v2's capped line arm, O5's object inside the root-test estimate of ρ. Arm 2's M3 gain is labelled as used outside its setting. SOAP's fixed β₁ appears only in arm 1, which is stated as the like-with-like control for v2's const arms.
+  QUOTE: "[OH2]: transport with SOAP's fixed β₁ is in arm 1, the control that pairs with v2's measured arms."
+  Note: the MSE contract that follows must not carry `gain=const` into a design arm (charter §5.4).
+- **R-H8 (predictions and cost before the run): PASS.** The predictions are numbers: arm 1 4.6 / 4.2 / 5.0 and branch probabilities 50 / 25 / 25, plus theory admin 3's carried numbers. Cost: 600 × 21.48 F × 1.51e8 = 1.95e12 per seed and 5.8e12 in total, which I recomputed. Per-flop figures are given side by side, not as a bar.
+- **R-H10 (compute): FAIL.**
+  QUOTE (still present in rev 5, line 74): "Wall: 9 lines at 40–60 s each, on the lanes of job 62254066: about 2–3 min, plus check_repro."
+  Job 62254066 was released at 14:11 (CHARTER appendix: "the idle allocation 62254066 was released (14:11)"; `squeue -u cainslie` now shows only 62251723, another project's job). No paid allocation exists. A new one needs the owner's yes and the account. Without one, the plan's "own lane lock, ≤ 4 per node" has no hardware. The swarm's one login node (login05) has a single A100-PCIE-40GB, which held 36.9 GB in use when checked.
+- **R-H13 (reproduction): N/A before the run.** The plan includes check_repro and the 20-step reproduction.
+- **R-H14 (loop): PASS.** P1 is a new task under OH1 with no directory move. OH1's history (closed → on hold → revived) is new content each time.
+- **R-S3 (effort): PASS.** One run set. The SOAP arm is rerun 3× as each seed's in-run reference, at about 4F per step: cheap, and it is the reproduction check.
+
+## Fixes
+1. **(blocking, R-H10)** Replace the compute line with one of these:
+   - (i) "9 lines run serially on the GPU of the swarm's one login node (currently login05), through `bench/runq.sh` with the default single lock, about 9–12 min plus check_repro; no allocation";
+   - (ii) "a new allocation, only after the owner's yes with account, QOS, GPUs and time limit".
+   Drop "≤ 4 per node". If (i) is chosen, first check that the login GPU's free memory (about 3 GB when checked) is enough. If not, wait, or move to an emptier login node per the owner's rule (one node at a time, managed by the active admin).
+2. (R-H00) Precedence: done in rev 5 (CHANGES 9).
+3. (flag, not P1's fault) Charter §10 layer 1 says `bench/runq.sh` refuses runs without `GATE=<id>`, verified by `bench/gate_check.py`. Neither exists: runq.sh has no GATE check, and there is no gate_check.py anywhere in the repo. So "through `bench/runq.sh` with its gate" is not enforced by code. Until the gate exists, the main agent must check the signed `active/gates/<id>.md` by hand and report the gap to the owner.
+
+# Delta: P1 rev 6 (md5 401e839f8379357d03127192b928e92c), 2026-11-29
+R-H00: PASS (unchanged since rev 5; the precedence rule holds).
+- **R-H10: PASS.** No allocation is used without the owner's yes: the owner confirms the account, and the size is 1 node, 1 GPU, 30 min. The fallback is login05's GPU under the default runq lock, one line at a time, with a memory check and a 15-min overall timeout. Smoke and check_repro come first.
+  QUOTE FILE: P1_mse_scale_vs_cap.md
+  QUOTE: "**Primary:** one interactive allocation, requested from the owner when the code is ready: 1 node, 1 GPU, 30 min, interactive QOS"
+  QUOTE: "There is an overall timeout of 15 min (about 10 min expected)."
+  Non-blocking: R-H00's effort line still says "on lanes" (line 22). Make it "one after another".
+- R-H8: PASS. Cost and wall time are consistent (5.8e12 flops, about 10 min).
+- R-H13: N/A before the run. It is planned.
+- The other items do not change.
+ROW: PASS
+Other admins (latest notes):
+- closed (held/closed_admin/gate_P1.md, delta rev 3): R-H0c NOT_DONE_BEFORE, ROW PASS;
+- knowledge (held/knowledge_admin/gate_P1.md, delta rev 4): R-H0b PARTLY_MEASURED, ROW PASS;
+- theory (held/theory_admin3/gate_P1.md, delta rev 4): R-H0a PARTLY_ANSWERED, prediction recorded, ROW PASS.
+Revs 5–6 change only text and the compute plan. Rev 5 applies non-blocking fixes from theory and knowledge, and the R-H10 rewrite is in this role's row, so none of the three admins' items is reopened.
+CONSOLIDATED: ALL_FOUR_PASS (preconditions before GPU time: the OH1-r3 code committed and code-audited, the 20-step lean/jsub reproduction passing, and the owner's yes plus account for the allocation, or the login05 fallback; the gate record must be checked by hand, since runq.sh has no GATE check)
+
+# Delta: P1 rev 6.1 (md5 9d19e6964b26a7c96b746925ba871b9f), 2026-11-29
+I diffed rev 6.1 against rev 6. Only the compute wording changed: Decision/effort line 22, Wall, the Primary compute line, CHANGES 13–14. No prediction, rule, arm, Needed? or Lookups text changed.
+- R-H10: PASS. QUOTE: "**Primary:** up to 3 lanes (one GPU each) of a shared 4-GPU interactive node that also runs P2 and OH1-r3 in its other lanes. The allocation is requested once from the owner for all three tasks". This matches the owner's correction (a node bills the same with 1 or 4 GPUs) and the per-GPU lane locks (runq.sh `RUNQ_LOCK`). The fallback is unchanged. Note: the one request to the owner must state a time limit that covers P1 + P2 + OH1-r3 (P1 ~5 min, P2 ~45 min).
+- R-H00, R-H8: PASS. Same decision; the wall time is consistent.
+- The other admins' items are not touched.
+ROW: PASS
+CONSOLIDATED: ALL_FOUR_PASS (same preconditions as above)

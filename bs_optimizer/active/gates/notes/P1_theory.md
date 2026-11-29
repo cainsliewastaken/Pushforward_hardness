@@ -1,0 +1,97 @@
+# Theory admin (instance 3): gate note for proposal P1 (MSE: is OH1's line-scale advantage the cap or the order?)
+
+Checked: `$SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md` md5 c1c3805c760c4d62ce7821025cbc7d93. I also checked the code it relies on: `held/oh1/v3/oh1.py` (md5 f5643384…), the line branch at lines 476–486 ("if not math.isfinite(top): top = 1e3"), xnext, and pi1. Theory: BEST_STEP.md; DESIGN O4, O5, M1–M3, §4. Facts: OH1 v2 MSE (inbox, ungated), F1c, F8, F14, F15.
+Calibration: PASS this session (`held/theory_admin3/calibration.md`).
+
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+QUOTE FILE: $SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md
+QUOTE: O5 [exact; squared error, so it holds here] gives the best order-k scale inside ρ(u).
+QUOTE FILE: bs_optimizer/theory/DESIGN.md
+QUOTE: On every $[0,\eta_1]$ with $\eta_1<\rho(u)$, $\phi_k\to\bar J(\theta+\eta u)-\bar J(\theta)$ uniformly as $k\to\infty$.
+
+## 1. R-H0a: what the theory answers
+- **Not decided:** the 600-step end loss under either scale rule. BEST_STEP §8, verbatim: "Anything about more than one step or about the final loss." This is measured. The proposal says so.
+- **Answered:** the per-step cost (a count), and the order-1 scale given u. DESIGN O4, verbatim: "$\min_\eta\Phi_1(\eta u)$ is attained at $$\eta^*=-\frac{\bar g\cdot u}{u^\top Gu}$$".
+- **Answered, and against the proposal: what an uncapped order-2 line step is.**
+  - O5 says the order-k line objective approximates the loss only inside the radius along u. Verbatim: "On every $[0,\eta_1]$ with $\eta_1<\rho(u)$, $\phi_k\to\bar J(\theta+\eta u)-\bar J(\theta)$ uniformly as $k\to\infty$". Beyond ρ(u) the series diverges (BEST_STEP Theorem 3.3 under G′), and φ₂ is not an approximation of the loss at any order.
+  - With `edge=none`, oh1.py minimises φ₂ on [0, 10³] (line 484, `top = 1e3`).
+  - On MSE, SOAP's own early steps sit far outside the root-test estimate of R (F15: median m_B 40–484 in steps 20–100, an unvalidated estimate). So the uncapped line arm will mostly choose η where O5 does not apply.
+  - The proposal's "O5 [exact; squared error, so it holds here]" checks only the loss hypothesis, not the interval hypothesis. It is wrong when checked (R-H0). The theory's own answer for an uncapped line scale is theory account (3): "outside it the line objective must be the real loss (one forward per trial scale), not the series".
+- **Answered, against the decision arms 3–4: M3 under xfit.** This is the same finding as OH1 v3 §1. With xfit=1 the scale of step t is read on step t+1's training batch (`xnext`). Then θ_{t+1} depends on B_{t+1}, and DESIGN §2 ("$d_t$ is a function of $\mathcal I_t$") fails. DESIGN §4 states the consequence: "M3's gain formula does not hold as derived". The proposal cites "M3 (pi1 gain, with OH1-r3's listed truncations)" and inherits OH1 v3 fix 1.
+
+## 2. R-H00: PASS (the branch logic needs fix 3)
+- The decision (how the MSE OH1-r3 contract sets its scale), its three branches, the 15% per-seed precision against measured ratios of 13–52%, the small effort and the stop rule are all stated.
+- Plausible outcomes fall on each branch.
+
+## 3. Prediction (end/floor at step 600, MSE, seeds 5/6/7; before the run)
+**Basis.**
+- Facts:
+  - v2 capped: jvp 5.29 / 7.57 / 5.67; line k=2 4.34 / 3.64 / 4.93; SOAP 12.33 / 9.27 / 11.03.
+  - The jvp arm was capped on 130 / 144 / 57 of steps 50–200. The largest gap is on the seed capped most.
+  - F8: SOAP's MSE step 26× past the linearised estimate still lowered the loss.
+  - F14: steps that are too large stall MSE runs; SOAP fails above rate 0.02.
+- Theory:
+  - inside ρ(u) the order-2 term is a series correction (O5);
+  - outside ρ(u) the uncapped quartic φ₂ has no relation to the loss, so the line arm's advantage should not survive removing the cap. Its uncapped steps are set by a polynomial, not by the loss.
+  - O4's η* is unconstrained at order 1, with the residual-curvature term dropped. On MSE early, with the residual about 90× the floor, that term is large, so uncapped jvp steps can overshoot.
+
+| arm | seed 5 | seed 6 | seed 7 | 90% range (each) |
+|---|---|---|---|---|
+| 0 SOAP | 12.33 | 9.27 | 11.03 | reproduces F1c |
+| 1 const jvp no cap | 4.9 | 4.6 | 5.3 | 3.5–9 |
+| 2 const line k=2 no cap (φ₂ on [0, 10³]) | 4.8 | 4.6 | 5.4 | 3.3–12 |
+| 3 pi1 jvp no cap | 5.0 | 4.7 | 5.4 | 3.5–9 |
+| 4 pi1 line k=2 no cap | 4.9 | 4.7 | 5.5 | 3.3–12 |
+
+- **Gap between the scales:** |jvp − line|/line ≤ 0.15 at every seed (H-cap) for arms 1–2: 60%.
+- **Jvp:** no-cap jvp better than capped v2 jvp at ≥ 2 seeds: 70% (the seed 6 gap closes the most).
+- **Line:** no-cap line worse than capped v2 line at ≥ 2 seeds: 55%.
+- **Stability:** P(at least one no-cap arm non-finite or above 20× floor at ≥ 1 seed) = 25%, likelier in the line arms (the quartic can choose large η where P₂ is small).
+- **Branches as written:** (a) 40%, (b) 20%, (c) 40%. (c) is mostly the line arms being worse uncapped.
+- **pi1 against const:** within ±0.5 (unmeasured on MSE; M3 not exact under xfit).
+
+## 4. Row items
+- **R-H1: FAIL.**
+  - Arms 2 and 4 are called "eta=line k=2" (O5's order-2 line scale), but uncapped they are the quartic φ₂ minimised on [0, 10³], mostly outside ρ(u): a different object. A result there says nothing about "the order".
+  - Rule (a)'s cap test, verbatim: "and both no-cap arms end at or below their capped v2 counterparts". It is read on arms 3–4 (gain=pi1) against v2's capped arms (gain=const), so the cap is confounded with the gain. Only arms 1–2 pair with v2.
+- **R-H2: PASS.** No estimate of R is called R. The cap's estimate error ("the v2 carry is 0.4–2.6× off fresh R") is stated.
+- **R-H2a: PASS.** No estimator of R is used in the decision arms.
+- **R-H2b:** N/A.
+- **R-H3: FAIL.**
+  - The xfit correlation for M3 is not stated (as OH1 v3).
+  - The line arms' use of φ₂ beyond its radius is not stated as an extrapolation outside the theory.
+- **R-H6: FAIL.**
+  - Branch (b) would adopt "the order-2 line scale on MSE" from arms whose step is set by φ₂ outside O5's interval. That is a design with no theory statement behind it where it acts.
+  - M3 is cited as holding under xfit.
+- **R-H7: PASS.** It explains the open v2 MSE difference before an MSE design.
+- **R-H8: PASS.** Numeric predictions; cost 600 × 44.0F × 1.51e8 = 4.0e12 per seed (checked), 1.2e13 total, 4–5 min; it answers a question the next design needs; no bar.
+- **R-H11: PASS.** 3 seeds; MSE F1c labelled preliminary.
+- **R-H14: PASS.** New content, no move.
+- **R-H0** (Needed? block and Lookups): present. The O5 and M3 answers are wrong when checked (fixes 1–2).
+
+## 5. Required fixes (minimal)
+1. **The uncapped line arms.** Either:
+   - (i) beyond the radius, minimise the real batch loss along u (theory account (3); oh1.py's `beyond=real` does this for jvp with 5 forwards). Then the arm compares order 1 against all orders, and the cap is removed without leaving the theory; or
+   - (ii) relabel arms 2 and 4 as "φ₂ minimised on [0, 10³] (outside O5's interval wherever η > ρ(u); a heuristic)", and remove branch (b)'s adoption of it, or make (b) conditional on a follow-up that keeps the series inside ρ.
+2. **M3 under xfit:** as OH1 v3 fix 1 (separate scale-read sequences, or label the gain as M3 outside its setting [truncation: correlation dropped; parameter jsub/B]).
+3. **Rule (a):** read "no-cap ≤ capped v2" on arms 1–2 (gain=const, the pairs of v2's arms), not on arms 3–4.
+
+The text is changed only; no run is needed.
+
+---
+# Delta audit, rev 4 (P1 md5 99230773d13832d990c792feacab8b26)
+All three fixes are applied.
+- **Fix 1:** the uncapped line arms are dropped. The order comparator is v2's capped line arm, O5 inside the root-test estimate of ρ, cited and not rerun.
+- **Fix 2:** arm 2's gain is labelled "M3 outside its setting [truncation: …; parameter jsub/B = 1]".
+- **Fix 3:** the rule is read on arm 1 (const) against v2's const arms only.
+- **Restated branch odds** for rev 4's rule, from my kept midpoints (arm 1: 4.9 / 4.6 / 5.3, 90% 3.5–9). Against v2's capped line (4.34 / 3.64 / 4.93) that is 1.13 / 1.26 / 1.08:
+  - (a) 50%;
+  - (b) 22%;
+  - (c) 28%, of which divergence of the jvp arm alone at ≥ 1 seed is 12%. My earlier 25% included the dropped line arms.
+- **Non-blocking note:** (b) and (c) can both hold (arm 1 worse than capped jvp is also > 15% worse than capped line at seeds 5 and 6). State the precedence; I assume (c) first.
+
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
+QUOTE FILE: $SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md
+QUOTE: The uncapped line arms of rev 3 are dropped for that reason.
