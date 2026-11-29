@@ -8,6 +8,8 @@ Every agent working in `~/Pushforward_hardness/bs_optimizer/` reads this file, `
 - **Memory:** "We need some way to guess the kernel and the uncertainty. these are the two, perfect memory things... find the cheapest way to do it well."
 - **Operator:** "how to take the gauss newton step without actually computing the kernel eigenmodes... We need to find a way to get as close to this as possible, while staying cheap."
 
+**The target is the best option, not SOAP** (owner, 2026-11-28: "I don't just want to beat soap, I want to find the best option. that is the highest accuracy divided by flops. soap is just a currently used optimizer"). The aim is the highest accuracy per flop attainable, as close as possible to what the best step allows. Tuned published SOAP is the reference point: the baseline every run is compared with, and the bar a new design has to clear first. Beating it is not the end point.
+
 The criterion: "I care about accuracy/flops." An expensive step is fine if it learns proportionally faster. Memory is the second concern: assume the network is massive.
 
 Which runs to make: "either you think it has a chance to beat soap, or it will teach you something that lets you get closer to an optimizer that beats soap. Dont waste my time and compute."

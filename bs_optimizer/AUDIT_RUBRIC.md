@@ -62,7 +62,7 @@ An underived constant in a design is a FAIL unless the owner approved it explici
 
 **R-H8. Predictions and cost written before the run.**
 - The predictions are numbers. The cost is in flops and wall time.
-- The run either has a stated chance to beat SOAP on accuracy per flop, or answers a stated question that gets closer to one ("Dont waste my time and compute").
+- The run either has a stated chance to improve on the best accuracy per flop known so far (today tuned published SOAP; the aim is the best option, charter §1), or answers a stated question that gets closer to one ("Dont waste my time and compute").
 - **Worked example (FAIL):** a 40-arm grid costing 3.7× SOAP per step, with no prediction of a per-step gain that large.
 
 **R-H9. Closing.**
