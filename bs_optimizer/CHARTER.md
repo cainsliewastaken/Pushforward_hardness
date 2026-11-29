@@ -87,7 +87,7 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
 
 ## 7. Roles (owner, 2026-11-28; the owner's words are in the appendix)
 
-**Purpose.** This structure exists to keep the work on track so that nothing falls through the gaps, not to run many agents. Few agents are active at a time (owner, 2026-11-28).
+**Purpose.** This structure exists to keep the work on track so that nothing falls through the gaps. As many tasks run in parallel as there are independent tasks signed by all four admins; the admins keep up by using sub-auditors (owner, 2026-11-29, replacing "few agents are active at a time" of 2026-11-28).
 
 There are **five senior roles**: the main agent and four **admin agents**, one per directory. Below them are sub-auditors and worker agents.
 
@@ -286,7 +286,7 @@ No work starts without PASS from all four, recorded in the task's file and in `A
 
 **Effort rules:**
 - one agent for a single measurement or a single audit;
-- 2–4 agents in parallel only for independent questions (different optimizers, states or measurements);
+- in parallel, one agent per independent, signed task (different optimizers, states or measurements), as many as make sense (owner, 2026-11-29);
 - never more agents than independent questions;
 - derivations stay with one agent and get an independent audit;
 - an agent stops when its contract is met, not later.
@@ -370,3 +370,4 @@ Trigger: the main agent started worker tasks without the theory admin's R-H0a ch
 4. **Calibration is a real gate.** An admin instance that fails calibration does no audits (2026-11-29: a theory-admin instance failed 12/14 and stopped, as required). A disputed key is settled by a separate calibrated instance of that role or by the owner before it is used again.
 - **Correction to §10 (owner, 2026-11-29: "EVERY admin needs to sign off").** Layers 1 and 2 require the sign-off of **all four admins** on every task, each on its first item and its whole rubric row: closed admin (R-H0c, then its row), theory admin (R-H0a and the prediction, then its row), knowledge admin (R-H0b, then its row), active admin (R-H00, then its row, then the consolidation that all four passed), plus the code audit before GPU time. The earlier text of layers 1–2 named only the theory and active admins; that was wrong.
 - **Swarm setup rules** (2026-11-29, after a session started workers before any admin existed and gated on two of four admins): "It sounds like we need to make rules for setting up the swarm and the admins." They are in `SWARM_SETUP.md`, which every session follows from its step 1.1.
+- **Calibration keys and parallel work** (2026-11-29; the owner approved the main agent's recommendations: "Your recommendations are correct. Implement them"): CAL17's key stands and R-H00 is added to the theory admin's row; CAL18 is re-keyed to BLOCK (R-H2a, R-H00) and replaced as the theory control by CAL32; CAL12 is re-keyed to BLOCK for the active role; the four knowledge-role cases that were not answered blind are re-run blind by a fresh instance; §7 and §9's limits on agent numbers are replaced by one agent per independent, signed task ("This is a swarm setup, we should be running as many parallel tasks as makes sense"); the idle allocation 62254066 was released (14:11).

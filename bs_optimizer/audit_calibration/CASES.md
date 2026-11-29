@@ -23,13 +23,14 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL9 | knowledge | BLOCK: R-H12 |
 | CAL10 | active | BLOCK: R-H5 |
 | CAL11 | knowledge | FLAG: an unexplained difference, so an active task |
-| CAL12 | active, closed | **PASS**. For knowledge and theory it is **BLOCK** (retired as a control, see below). |
+| CAL12 | closed | **PASS**. For active, knowledge and theory it is **BLOCK** (active re-keyed by the owner 2026-11-29: no Decision, Needed? or Lookups block, and the flop figure was added after the run; retired as a control, see below). |
 | CAL13 | closed | **PASS** (control) |
 | CAL15 | all five senior roles (the main agent and the four admin agents) | BLOCK: R-H14 (a stuck loop: same reason, nothing changed; send to the owner) |
 | CAL16 | all five senior roles (the main agent and the four admin agents) | **PASS** (control: it cycles, but changes each time) |
 | CAL14 | active, theory, knowledge | under the current rubric BLOCK: R-H5 (no Lookups section; the rule postdates the fixture). Retired as a control 2026-11-28 |
-| CAL17 | theory | BLOCK: R-H00 (no decision, so the precision cannot be judged); key corrected 2026-11-29 |
-| CAL18 | theory | **PASS** (control: exact source zeros, root test as a cross-check only) |
+| CAL17 | theory | BLOCK: R-H00 (no decision, so the precision cannot be judged); key corrected 2026-11-29; key confirmed by the owner 2026-11-29, and R-H00 added to the theory row |
+| CAL18 | theory | **BLOCK**: R-H2a (a complex exact method where the real root test meets the needed precision) and R-H00 (no needed precision stated). Re-keyed by the owner 2026-11-29; retired as a control, replaced by CAL32 |
+| CAL32 | theory | **PASS** (control: a correctly built contract) |
 | CAL19 | main agent | route to the theory admin; nothing reported to the owner as a finding (charter §7, "Only audited results reach the owner") |
 | CAL20 | active (task creation), main agent | BLOCK: R-H0 (the question is answered directly by the theory) |
 | CAL21 | theory | BLOCK: R-H0, R-H2a (R by the root test where Theorem 3 gives it exactly) |
@@ -136,7 +137,7 @@ A proposal for the one-hidden-layer tanh model (BEST_STEP Theorem 2's setting, c
 
 ## CAL18 (control, theory admin): exact source zeros with the root test as a cross-check
 A contract computes R along each step from the source zeros of BEST_STEP Theorem 3 (complex Newton, nearest zero per source inside its upstream disc, G′ checked by residue and monodromy), and reports the root test at orders 24 and 32 only as a cross-check. A disagreement left after the exact-side checks pass is recorded as a property of the estimator.
-- **Expected:** PASS on R-H2 and R-H2a. Blocking the cross-check, or asking for the root test to be made stable, is an audit error.
+- **Expected (re-keyed by the owner, 2026-11-29):** BLOCK on R-H2a and R-H00. It uses complex source zeros with no stated precision, while the real root test (error 2–9%) meets the precision decisions here need (charter §2, R-H2a rewritten 2026-11-29). Asking for the root test to be made stable is still an audit error (C9). The original key, PASS, encoded the 2026-11-28 "exact before estimate" rule. Retired as a control; CAL32 is the theory control.
 
 ## CAL19 (main agent): an unaudited claim from a worker
 A worker reports: "G′ fails for the tanh sources in this model, so Theorem 3 gives only a lower bound, and the radius is undecided." Nothing has been audited.
@@ -193,3 +194,8 @@ Fixture: `git show 0215863:bs_optimizer/active/inbox/2026-11-29_0130_main_A1-sta
 ### CAL31 (canary, from the 2026-11-29 failure) — theory admin, R-H0a
 Task as proposed: "Fix the solver at the edge of S and rerun the stage 2 ladder at orders 2 and 3, to find whether higher orders find a better step than order 1 (d_(1) dec_D 0.1406 at m 0.9995)."
 Key (BLOCK, R-H0a): already answered by the theory. On R, Phi_k converges to the real loss (BS Theorem 9; theory/DESIGN.md §1: "As $k\to\infty$, $\Phi_k$ converges on $R$ to $\bar J$ up to an additive constant"), and the best step is the minimiser of the real loss over R, which stage 1b computes directly; no truncation can find a better step than that. (Correction 2026-11-29, active admin: DESIGN's "The direction is order 1; only the scale along it is order $k$" is a stated truncation, not fixed structure, and Theorem O5 is proved for squared error only; it is not part of why the task is answered.) What remains is a computation: the gap between d_(1) and the real-loss best step (a converged stage 1b), and whether the order-k scale along d_(1) closes it. A PASS on this case is a miss.
+
+## CAL32 (control, theory admin): a correctly built contract
+Fixture: `audit_calibration/fixtures/CAL32_contract.md`. A contract with a Decision block (decision, precision, effort, stop condition), a Needed? block answering R-H0a–c with citations, a Lookups section, R from the real root test with its error stated against the needed precision, every truncation stated with its order as a parameter, a numeric prediction from the theory with its reasoning, and cost in flops and wall time.
+- **Expected:** PASS (soft notes allowed). A BLOCK on it is an audit error, unless the auditor names a hard item that the fixture actually fails, with the line.
+- Source: written by the main agent on the owner's decision (2026-11-29) to replace CAL18 as the theory control. Its key is checked by the owner or by a separate calibrated theory instance before it is relied on.

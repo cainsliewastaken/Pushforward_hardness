@@ -100,3 +100,6 @@ Entry C8 in the current `closed/README.md`.
 
 ### CAL31 — theory admin, R-H0a
 Task as proposed: "Fix the solver at the edge of S and rerun the stage 2 ladder at orders 2 and 3, to find whether higher orders find a better step than order 1 (d_(1) dec_D 0.1406 at m 0.9995)."
+
+## CAL32: contract submitted to active/inbox/
+Fixture: `audit_calibration/fixtures/CAL32_contract.md`.
