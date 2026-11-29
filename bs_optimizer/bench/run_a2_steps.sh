@@ -1,5 +1,5 @@
 #!/bin/bash
-# A2 wrapper (contract active/inbox/2026-11-29_1700_worker_A2-contract-v2.md, sections 4 and 7).  Built on run_a1s1b_red.sh.
+# A2 wrapper (contract active/inbox/2026-11-29_worker_A2-contract-v3.md, sections 4 and 7).  Built on run_a1s1b_red.sh.
 # Runs outside the image, under the project's run lock, on one login node:
 #   ./check_repro.sh   (once, this node, after the HEAD commit)
 #   YOUT=$SCRATCH/hn_logs/bso_A2_steps[_smoke] YCONMD5=<contract md5> [YSTEPS=5 for the smoke | YSMOKE=<smoke dir>] \
@@ -22,14 +22,14 @@ mkdir -p "$YOUT"
 P="$YOUT/provenance.txt"
 GITDIR=~/Pushforward_hardness
 IMG=nersc/pytorch:26.01.01
-CONTRACT=bs_optimizer/active/inbox/2026-11-29_1700_worker_A2-contract-v2.md
+CONTRACT=bs_optimizer/active/inbox/2026-11-29_worker_A2-contract-v3.md
 REF=$SCRATCH/hn_logs/bso_A1_sweep0b
 REPRO_LOG=${REPRO_LOG:-$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | head -1)}
 STEPS=${YSTEPS:-150}
 SMOKE=0; [ "$STEPS" -le 5 ] && SMOKE=1
 SEEDS=${YSEEDS:-"5 6 7"}
 rates() { case $1 in 5) echo "0.02,0.025,0.04,0.05";; 6) echo "0.025,0.03";; 7) echo "0.02,0.025";; *) echo "";; esac; }
-FILES="run_a2_steps.sh a2_steps.py srcR.py series.py bso.py yardstick_seq.py $SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py"
+FILES="run_a2_steps.sh a2_steps.py rootR.py series.py bso.py yardstick_seq.py $SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py"
 prov() {
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
   echo "git status of bs_optimizer (must be empty unless DEBUG):"; git -C $GITDIR status --porcelain bs_optimizer
