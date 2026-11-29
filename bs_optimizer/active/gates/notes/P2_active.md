@@ -79,3 +79,14 @@ RUN: none recorded yet. The P2 script does not exist; RUN lines are to be added 
 R-H00: PASS
 ROW: PASS
 CONSOLIDATED: PENDING (waiting for the theory admin's delta on rev 5.2; closed and knowledge ROW PASS, untouched by this change)
+
+# Consolidation: P2 rev 5.2 (md5 d40099b3a7e38f27ab4fcbf8df7f9fa2), 2026-11-29
+Checked in the notes themselves:
+- P2_theory.md line 98: delta on rev 5.2, then "R-H0a: PARTLY_ANSWERED" and "ROW: PASS" (lines 110–111).
+- P2_closed.md line 41: delta on rev 5.2, then "R-H0c: NOT_DONE_BEFORE" and "ROW: PASS" (lines 43–44).
+- P2_knowledge.md: R-H0b PARTLY_MEASURED, ROW PASS, on rev 4. Revs 5–5.2 change only compute, check_repro, citation text and the decision rule, none of which is in the knowledge row.
+- Active (this note): R-H00 PASS, ROW PASS.
+RUN: to be added after the code audit, from the committed command.
+R-H00: PASS
+ROW: PASS
+CONSOLIDATED: ALL_FOUR_PASS (preconditions before GPU time: the new script is code-audited and committed; the late-state code is committed, with the θ_500 md5s pinned; the owner says yes and gives the account for the shared 4-GPU allocation, or the login05 fallback is used; the gate record is checked by hand, since runq.sh has no GATE check)
