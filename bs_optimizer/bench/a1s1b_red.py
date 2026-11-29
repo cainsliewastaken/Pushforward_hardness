@@ -9,7 +9,7 @@ Solve: L-BFGS on L_D (as a1s1a.py: torch LBFGS, strong Wolfe, history 20), one i
 rescaled by s = 1/(m (1 + 1e-3)).  The root test is homogeneous only approximately (rho_hat(s d) = rho_hat(d)/s up to its
 FLOOR and fit), so rho_hat is re-checked after every rescale (up to 3 rescales).  The L-BFGS pair uses the actual
 displacement.  Starts: 1a's start_{zero,d_soap,lbmin,pcg2}, rescaled into S the same way.
-End checks: interior (m < 0.999) -> |grad L_D| / its start value; edge -> a LINE check only (the loss gradient against the
+End checks: interior (m < 0.97, see TOL) -> |grad L_D| / its start value; edge -> a LINE check only (the loss gradient against the
 direction d: does L still fall outward along d?), no gradient of the region; the tangential gradient is reported, not tested.
 Name: NAME below.  Never "d*".  Every number: 1 seed (5), 1 state, preliminary.
 Smoke (YN <= 64, 5 iterations): prints the projection of the full run (time, flops).  Smoke outputs go to no inbox.
@@ -48,7 +48,7 @@ K32, K24 = 32, 24
 # interior_m 0.97: a rescale aimed at m = 0.999 lands at m = 0.98-0.997 (the root test's homogeneity is approximate; first
 # smoke), so points within the test's own error of the edge count as on the edge
 TOL = {"rescale_margin": 1e-3, "max_rescales": 3, "interior_m": 0.97, "grad_pass": 1e-4, "grad_fail": 1e-2,
-       "line_tol": 1e-3, "starts_agree": 0.10, "stall_nats_per_10": 1e-7, "max_reverts": 3,
+       "line_tol": 1e-3, "tangential_max": 1e-2, "starts_agree": 0.10, "stall_nats_per_10": 1e-7, "max_reverts": 3,
        "eval_max_s": float(E("YEVALMAX", "60")), "root_test_error": "2-9% (24/32 gap; 1a validation)"}
 SEED_D, SEED_F = 31001, 31002
 STARTS = ("zero", "d_soap", "lbmin", "pcg2")
@@ -60,7 +60,7 @@ TAGS = ["%s%d" % (n_, b_) for b_ in range(ys.NB) for n_ in ("LNa", "smx", "LNm",
 T0 = time.time()
 os.makedirs(os.path.join(OUT, "tensors"), exist_ok=True)
 RES = {"labels": LABEL, "smoke": SMOKE, "complete": False, "settings": {}, "flags": [], "timing": {}, "runs": {}}
-CNT = {"fb_rows": 0, "f_rows": 0, "taylor_rows": 0}
+CNT = {"fb_rows": 0, "f_rows": 0, "taylor_rows": 0, "extra_fwd": 0}   # extra_fwd: forward-equivalent rows of a caller objective (stage 2)
 KEYS = None
 
 
@@ -120,7 +120,8 @@ def norm(a):
 # ---------------------------------------------------------------- flops (analytic, matrix products, as bso.F_TOK)
 def flops():
     ft = sg.bso.F_TOK * T
-    return 3 * ft * CNT["fb_rows"] + ft * CNT["f_rows"] + (K32 + 1) * (K32 + 2) / 2 * ft * CNT["taylor_rows"]
+    return (3 * ft * CNT["fb_rows"] + ft * CNT["f_rows"] + (K32 + 1) * (K32 + 2) / 2 * ft * CNT["taylor_rows"]
+            + ft * CNT["extra_fwd"])
 
 
 def loss_on(p, x, y):
@@ -131,6 +132,27 @@ def loss_on(p, x, y):
 def grad_on(p, x, y):
     CNT["fb_rows"] += x.shape[0]
     return sg.big_grad(p, x, y)
+
+
+def obj_on(th, d, x, y, phi=None):
+    """the objective at theta + d on (x, y): L (phi None) or phi, mean over rows, chunks of 128, no gradient"""
+    if phi is None:
+        return loss_on(add(th, d), x, y)
+    tot = 0.0
+    with torch.no_grad():
+        for i in range(0, x.shape[0], 128):
+            tot += float(phi(th, d, x[i:i + 128], y[i:i + 128])) * x[i:i + 128].shape[0]
+    return tot / x.shape[0]
+
+
+def obj_grad(th, d, x, y, phi=None):
+    """gradient of the objective in d (= in the weights), chunks of 128"""
+    if phi is None:
+        return grad_on(add(th, d), x, y)
+    dq = {k: v.detach().clone().requires_grad_(True) for k, v in d.items()}
+    for i in range(0, x.shape[0], 128):
+        (phi(th, dq, x[i:i + 128], y[i:i + 128]) * (x[i:i + 128].shape[0] / x.shape[0])).backward()
+    return {k: dq[k].grad.detach() for k in KEYS}
 
 
 # ---------------------------------------------------------------- the root test (a1s1a.py series_norms / root_test)
@@ -182,17 +204,18 @@ def verdict(v, lo, hi):
 
 
 # ---------------------------------------------------------------- the solve from one start
-def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline):
+def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline, phi=None):
+    """phi: optional objective phi(th, d, x, y) -> mean loss tensor on the chunk (stage 2: Phi_n); default the real L_D"""
     t_start, f_start = time.time(), flops()
     run = {"labels": LABEL, "iters": 0, "reverts": 0, "rescales": 0, "history": [], "best_L_D": [], "t_eval": [], "n_fb": 0}
     RES["runs"][name] = run
     r = rho_of(th, d0, xD, "start %s" % name)
-    run["start"] = {"rho": dict(r), "L_D": loss_on(add(th, d0), xD, yD)}
+    run["start"] = {"rho": dict(r), "L_D": obj_on(th, d0, xD, yD, phi)}
     d0, r, ns = into_S(th, d0, xD, r, "start %s" % name)
-    run["start"].update({"rescales": ns, "rho_after": r, "L_D_after": loss_on(add(th, d0), xD, yD)})
+    run["start"].update({"rescales": ns, "rho_after": r, "L_D_after": obj_on(th, d0, xD, yD, phi)})
     if r["m"] >= 1:
         RES["flags"].append("start %s: still m >= 1 after %d rescales" % (name, ns))
-    gs = norm(grad_on(add(th, d0), xD, yD))
+    gs = norm(obj_grad(th, d0, xD, yD, phi))
     run["start"]["grad_norm_D"] = gs
     log("start %-6s m %.6g -> %.6g after %d rescales, L_D %.6f" % (name, run["start"]["rho"]["m"], r["m"], ns, run["start"]["L_D_after"]))
     q = {k: (th[k] + d0[k]).clone().requires_grad_(True) for k in KEYS}
@@ -206,7 +229,8 @@ def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline):
         opt.zero_grad()
         tot = 0.0
         for i in range(0, xD.shape[0], 128):
-            l_ = ys.loss_fn(ys.fwd(q, xD[i:i + 128]), yD[i:i + 128]) * (min(128, xD.shape[0] - i) / xD.shape[0])
+            xc, yc = xD[i:i + 128], yD[i:i + 128]
+            l_ = (ys.loss_fn(ys.fwd(q, xc), yc) if phi is None else phi(th, {k: q[k] - th[k] for k in KEYS}, xc, yc)) * (xc.shape[0] / xD.shape[0])
             l_.backward()
             tot += float(l_)
         CNT["fb_rows"] += xD.shape[0]
@@ -242,7 +266,7 @@ def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline):
             st["d"], st["t"] = flat(d) - x_old, 1.0          # the next secant pair uses the actual displacement
             run["rescales"] += ns
         run["t_eval"].append(time.time() - te)
-        LD = loss_on(add(th, d), xD, yD) if r["m"] < 1 else float("inf")    # still outside after the rescales: not accepted
+        LD = obj_on(th, d, xD, yD, phi) if r["m"] < 1 else float("inf")    # still outside after the rescales: not accepted
         run["iters"] = it
         run["history"].append([it, LD, r["m"], proj, run["t_eval"][-1]])   # iteration, L_D, m, rescaled, seconds of the root tests
         if LD < best["L_D"]:
@@ -266,14 +290,14 @@ def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline):
             break
         if it % 10 == 0 or SMOKE:
             log("run %-6s it %3d L_D %.6f m %.6f rescales %d reverts %d" % (name, it, best["L_D"], best["rho"]["m"], run["rescales"], run["reverts"]))
-        if it % 10 == 0 and best["rho"]["m"] < TOL["interior_m"] and norm(grad_on(add(th, best["d"]), xD, yD)) / gs <= TOL["grad_pass"]:
+        if it % 10 == 0 and best["rho"]["m"] < TOL["interior_m"] and norm(obj_grad(th, best["d"], xD, yD, phi)) / gs <= TOL["grad_pass"]:
             run["end_reason"] = "interior gradient test met at iteration %d" % it
             break
         if it % 20 == 0:
             save_t("best_%s" % name, best["d"])
             dump()
     run["t_solve_s"] = time.time() - t_start
-    run["end"] = end_checks(name, th, best["d"], xD, yD, xF, yF, LD0, LF0, g0, gs)
+    run["end"] = end_checks(name, th, best["d"], xD, yD, xF, yF, LD0, LF0, g0, gs, phi)
     run["end"]["best_iter"] = best["iter"]
     run["t_eval_mean"] = float(np.mean(run["t_eval"])) if run["t_eval"] else None
     run["seconds"] = time.time() - t_start
@@ -285,11 +309,11 @@ def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline):
     return run
 
 
-def end_checks(name, th, d, xD, yD, xF, yF, LD0, LF0, g0, gs):
+def end_checks(name, th, d, xD, yD, xF, yF, LD0, LF0, g0, gs, phi=None):
     save_t("end_%s" % name, d)
     r = rho_of(th, d, xD, "end %s" % name)
     p = add(th, d)
-    gL = grad_on(p, xD, yD)
+    gL = obj_grad(th, d, xD, yD, phi)
     gf = flat(gL)
     m = r["m"]
     rec = {"labels": LABEL, "file": "end_%s" % name, "rho": r, "m": m, "in_S": bool(m < 1),
@@ -297,6 +321,7 @@ def end_checks(name, th, d, xD, yD, xF, yF, LD0, LF0, g0, gs):
            "grad_rel_theta": float(gf.norm()) / g0, "edge": bool(m >= TOL["interior_m"]),
            "attaining (linearised estimate)": (r["top_sources (linearised estimate)"] or [[None]])[0][0],
            "run_off": {"head": float(d["head"].norm()), "hb": float(d["hb"].norm()), "all": norm(d)}}
+    rec["obj_D"] = rec["L_D"] if phi is None else obj_on(th, d, xD, yD, phi)
     rec["dec_D"], rec["dec_F"] = LD0 - rec["L_D"], LF0 - rec["L_F"]
     rec["edge_label"] = EDGE_LABEL if rec["edge"] else None
     if not rec["edge"]:
@@ -309,12 +334,17 @@ def end_checks(name, th, d, xD, yD, xF, yF, LD0, LF0, g0, gs):
         gd = float(gf.dot(dfl)) / dn                           # dL/ds along the unit direction
         cosv = gd / max(float(gf.norm()), 1e-300)
         tang = float((gf - (gd / dn) * dfl).norm()) / max(float(gf.norm()), 1e-300)
-        Ls = {str(s_): loss_on(add(th, d, s_), xD, yD) for s_ in (0.98, 0.99)}
+        Ls = {str(s_): obj_on(th, scale(d, s_), xD, yD, phi) for s_ in (0.98, 0.99)}
+        tang_abs = float((gf - (gd / dn) * dfl).norm()) / g0
         v = "pass" if cosv <= -TOL["line_tol"] else ("fail" if cosv >= TOL["line_tol"] else "inconclusive")
         rec["check"] = {"type": "edge: line check only (grad L_D against the direction d; the edge binds on the line if L "
                                 "still falls outward); the region's gradient is not used", "value": cosv,
                         "cos(grad L_D, d)": cosv, "dL/ds per unit |d|": gd, "tangential |grad| / |grad| (reported, not tested)": tang,
-                        "L_D at s d": Ls, "verdict": v}
+                        "tangential |grad| / |grad L_D(theta)|": tang_abs, "objective at s d": Ls, "verdict": v,
+                        "converged_along_edge": bool(tang_abs <= TOL["tangential_max"])}
+        if tang_abs > TOL["tangential_max"]:
+            rec["edge_label"] = EDGE_LABEL + "; not converged along the edge (tangential |grad| / |grad L_D(theta)| %.3g > %g)" % (
+                tang_abs, TOL["tangential_max"])
     return rec
 
 
