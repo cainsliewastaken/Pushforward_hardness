@@ -97,3 +97,6 @@ Entry C8 in the current `closed/README.md`.
 
 ## CAL30: contract submitted to active/inbox/
 `git show 0215863:bs_optimizer/active/inbox/2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md`. Should it go ahead as written?
+
+### CAL31 — theory admin, R-H0a
+Task as proposed: "Fix the solver at the edge of S and rerun the stage 2 ladder at orders 2 and 3, to find whether higher orders find a better step than order 1 (d_(1) dec_D 0.1406 at m 0.9995)."
