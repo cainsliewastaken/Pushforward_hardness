@@ -45,3 +45,56 @@ The results are facts with their labels (preliminary unless stated). Numbers are
   - The corner −G⁺m was not a G⁺ solve (CG residual 3.41 after 250 iterations): a stand-in.
   - At θ_500, where the full-data SOAP corner is inside the region, the operator effect shows (+0.006).
 - **Status.** [open]. The memory share was predicted at 0.80 (0.60–0.95) and measured at 0.954 (nats reading), a narrow miss. The miss came from those two causes, not from a theory gap.
+
+## Run scoring for tasks without a gate note (SWARM_SETUP §2b, R-H2b0; theory admin 3, 2026-11-29)
+
+### OH1 v2 (task OH1, contract `active/inbox/merged/2026-11-29_worker_OH1-revive-v2.md`)
+- No theory prediction was written: the theory column of the contract's prediction slots is empty.
+- The worker's guesses for CE seed 5 were 1.34–1.38 for arms 1–3, 1.33–1.37 for arm 4, and a per-flop win "unlikely".
+- Runs with no prediction score as missed: the duty to predict before the run (R-H8) was not met.
+- Values are end/floor from `$SCRATCH/hn_logs/bso_OH1_v2_*/*.json`.
+
+SCORED: oh1_v2 (CE s5 arm 1, jvp capped) | worker 1.34–1.38 | 1.3321 | missed | below the guess; no theory prediction
+SCORED: oh1_v2 (CE s5 arm 2) | worker 1.34–1.38 | 1.3863 | missed | above the guess; no theory prediction
+SCORED: oh1_v2 (CE s5 arm 3, line k=2) | worker 1.34–1.38 | 1.3309 | missed | below the guess; no theory prediction
+SCORED: oh1_v2 (CE s5 arm 4) | worker 1.33–1.37 | 1.3712 | held | at the guess's edge, at its 2-decimal precision
+SCORED: oh1_v2 (per-flop win) | worker "unlikely" | no arm reached SOAP's end with fewer flops (2.9–4.0x SOAP's flops on CE) | held |
+SCORED: oh1_v2_s6 | none | no measurement (provenance) | missed | exit 1, broken first attempt
+SCORED: oh1_v2_s7 | none | no measurement (provenance) | missed | exit 1, broken first attempt
+SCORED: oh1_v2_s6_r2 | none | no measurement (provenance) | missed | exit 2, broken attempt
+SCORED: oh1_v2_s7_r2 | none | no measurement (provenance) | missed | exit 2, broken attempt
+SCORED: oh1_v2_ce_s6_r3 | none written | arms 1–4: 1.2900 / 1.3400 / 1.2964 / 1.3180 (SOAP 1.3168) | missed | no prediction (R-H8)
+SCORED: oh1_v2_ce_s7_r3 | none written | arms 1–4: 1.3016 / 1.3455 / 1.3281 / 1.3371 (SOAP 1.3486) | missed | no prediction (R-H8)
+SCORED: oh1_v2_mse_s5 | none written | arms 1–4: 5.288 / 10.175 / 4.3353 / 6.2797 (SOAP 12.3312) | missed | no prediction (R-H8)
+SCORED: oh1_v2_mse_s6 | none written | arms 1–4: 7.5699 / 12.2223 / 3.6367 / 11.1753 (SOAP 9.2698) | missed | no prediction (R-H8)
+SCORED: oh1_v2_mse_s7 | none written | arms 1–4: 5.6717 / 3.9863 / 4.9297 / 6.9086 (SOAP 11.0251) | missed | no prediction (R-H8)
+
+### A1 stage 2 (run s2_full_r6, F19)
+SCORED: s2_full_r6 | 23 items (stage-2 contract v3 §predictions) | 10 held, 4 missed, 9 not measurable (orders 2–3 never moved; orders 4–6 never ran; start (b) off) | missed | S2-6a/6c/7b: the reference and d_(1) are unconverged stall points, not the theory's minimiser; S2-9: the output-tail rate 0.429 held for its own object, and the transfer to the mean loss error did not (details in the scoring file)
+
+## (6) Predictions scored after the fact (A1 stage 1b, A1 stage 2, A2, A3, A5) [R-H2b; theory admin 3, 2026-11-29]
+Item by item: `$SCRATCH/hn_logs/held/theory_admin3/scoring_unscored.md`. It was written by a prediction auditor under the theory admin; I re-read the cited prediction lines and spot-checked the 24→32 values (lbmin m 0.8620 → 0.9698, +12.5%; zero +1.08%; pcg2 +6.0%).
+
+| task | held | missed | not measurable | causes of the misses (R-H2b) |
+|---|---|---|---|---|
+| A1 stage 1b (reduced, F18) | 7 | 5 | 4 groups (v2, a region never run) | solver stalls (all four solves ended on 3 reverts), the root test's non-homogeneity, and a fact from another code path (F13's sign on D) |
+| A1 stage 2 (F19) | 10 | 4 | 9 | the objects compared were stall points, not the theory's minimiser; one rate moved from the output tail to the mean loss error |
+| A2 (F15) | 3 | 5 | 0 | the predictions were for Theorem 3's m and were scored against the root test (the restatement was never done); the root test was used far outside its validated range |
+| A3 (AF3, AF4) | 3 parts | 2 parts | — | weak [W] bases |
+| A5 (F16, F17) | 4 | 2 | 1 | a grid-capped F3 value used as a point estimate; a bias band with no derivation |
+
+- **No miss is a theory gap.** Every one traces to a stand-in or solver, an estimator outside its range, an object that is not the theory's, or a weak fact.
+- **Common lesson** (now rubric R-H8, ce0d9be): each prediction is made for the object the run computes, from the theory and the code's estimator, and restated when the object changes.
+
+## (7) The "error 2–9%" label on F18/F19 is not supported at solver points [measured; label fix]
+- **Where the range came from.** The 2–9% is the 24→32 drift of the root test at the seven stage-1a points (F10, F12). It was then carried onto every estimate as an error band.
+- **What the solver points show.** At the six F18/F19 end points the change from order 24 to 32 is +1.08% to +12.50%. Only three of the six lie in 2–9%, and the lowest-L_D point (lbmin) has +12.5%.
+- **The change is not homogeneous.** It shifts under the radial rescale (lbmin 10.2% → 12.5%), though exact homogeneity would leave it fixed. So it is not even a property of the direction.
+- **The edge verdict depends on the order.** At lbmin, m is 0.970 at order 32 and 0.862 at order 24.
+- **Right label** (for F18, F19 and any fact at solver or edge points):
+  - "region = {ρ̂₃₂ > 1}, the root-test estimate of R at order 32 [truncation: finite K];
+  - 24→32 change at these points +1.1% to +12.5% (measured), a self-consistency spread, not an error bound against R;
+  - no error bound against R exists at these points".
+- **Keep "2–9%" only where measured:** the stage-1a points, at ρ̂ ≈ 2.5.
+- **R-H2a consequence:** a decision needing about 10% precision on whether a point is on the edge cannot rest on order 32 alone near the edge. Report both orders, and where they disagree on edge membership, the verdict is "undetermined at K = 24/32".
+- **This is a fact-label change, routed to the knowledge admin for F18/F19.** theory/ only states the rule.

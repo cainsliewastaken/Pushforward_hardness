@@ -95,3 +95,42 @@ R-H0a: PARTLY_ANSWERED
 ROW: PASS
 QUOTE FILE: $SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md
 QUOTE: The uncapped line arms of rev 3 are dropped for that reason.
+
+---
+# Theory admin instance 5 (theory_admin:t5): delta audit of P1 rev 7.1. SUPERSEDES instance 3's notes above on revs 1-6 of P1.
+Checked: `$SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md` rev 7.1, md5 6e02f8a44913b68cef90f09b427f08a2. Code: `bench/oh1.py` md5 14479047485b9a949d81a3a9d996a0f4 (= `held/P1/oh1.py`), `held/P1/run_oh1.diff` (arm 1 X line 29: `"eta":"jvp","xfit":1,"lean":0,"jsub":32`, edge none), `held/P1/CODE_AUDIT.md`. Calibration: PASS this session (`held/theory_admin5/calibration.md`).
+DECISION: how the MSE contract for OH1-r3 sets its scale.
+QUOTE: bs_optimizer/theory/DESIGN.md | Computable version **[batch estimate]**: $|\Psi_Bu|^2/(|B|\cdot\text{points per sample})$ for $u^\top Gu$, which is unbiased
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | If step t's scale (O4's $\eta^*$, or a line search) uses the targets of $B_{t+1}$, then $\theta_{t+1}$ is not a function of $\mathcal I_t$.
+
+## Hard rules first
+- R-H0: Decision block, Needed? block (R-H0a-c with citations) and Lookups are present. The R-H0a answer is right when checked: O4 gives the order-1 scale given u; O5's interval makes an order-2 line scale defined only inside ρ(u), so the uncapped line arms are rightly dropped; the 600-step end is not decided (BEST_STEP §8). PASS.
+- R-H2: every R is "the root-test estimate of R (order 24)"; no estimate is called R. PASS.
+- R-H2a: no estimator of R is in the decision arm (edge=none). The cited v2 capped line arm is inside the root-test estimate, whose carry error (0.4-2.6x off fresh) is stated. The scale estimator itself (below) is part of the design being measured and is identical to v2 arm 1's, so its error does not enter the decision's measurement error; the decision's precision (15% per seed, paired) is against gaps of 13-52%. PASS.
+
+## R-H1 / R-H1b: theory-to-code trace (arm 1)
+- O4's η* = −ḡ·u/(uᵀGu). Code (oh1.py 424-445, 461-473): with xfit=1, num = −a1h, a1h = Σ resid0(z,y)·dz / N on pool batch k+1 (the next training batch), den = Σ dz²/N on nj = jsub = 32 = B sequences of that batch (MSE output Hessian I/N: agrees with O4 for MSE); eta = c·num/den·dec with c = 1, decay = 0 (dec = 1); edge none gives Rv = inf (line 455-456), top = inf, so no cap and no `beyond` branch. Agrees with O4 as a named stand-in: a one-batch reading of ḡ·u (unfiltered) and a batch reading of uᵀGu; the ratio is biased (DESIGN O4), small here because den sums 32·32·256 outputs; the next-batch read breaks DESIGN §2's setting (ESTIMATORS E2), now labelled in the contract. η < 0 is possible when the next-batch a1h has the other sign; uncapped, its size is unbounded by any cap (relevant to divergence risk, below).
+- λ, basis, transport: as CODE_AUDIT rows 1-7 (I re-read rows 3, 5, 7 against DESIGN O1, M2): named truncations (diagonal in the basis, order-1 GN transport with ktr = 1), lamavg=pi1 an inherited underived stand-in held equal. PASS.
+- R-H1: PASS (stand-ins named: xfit read, lamavg pi1, gain=const).
+
+## R-H0a: PARTLY_ANSWERED (as instance 3, checked again on rev 7.1).
+
+## Prediction (end/floor at step 600, MSE, arm 1 = const jvp, no cap; derived, R-H8)
+- Basis in theory: removing the cap changes only the steps where c·η* > carried R. v2's diagnostics show those were most steps of k = 51-200 for the jvp arm (130/144/57 of 150), and the order-2 line arm, which O5 makes the better model inside ρ(u), chose larger η there (median 0.056/0.112/0.075 against jvp's capped 0.045/0.028/0.060) while capped less often. So inside ρ the loss-optimal scale lies above the jvp cap, and the uncapped O4 scale moves toward it; the gap should close most on seed 6 (capped most). Against that: no theorem says a step outside R raises the loss (ACCOUNTS (3)), but O4 drops the residual-curvature term, which is large early on MSE, and the uncapped next-batch ratio has no limit when the a1 reading is noisy late.
+- Basis in facts: v2 capped line 4.34/3.64/4.93, capped jvp 5.29/7.57/5.67 (OH1 v2 MSE, ungated).
+- Arm 1: 4.6 / 4.1 / 5.1 (seeds 5/6/7), 90% range 3.4-9 each.
+- Branches (with (c) precedence): (a) 55%, (b) 20%, (c) 25%. P(arm 1 non-finite or above 20x floor at >= 1 seed) = 10%.
+- Arm 0 reproduces F1c's SOAP MSE 0.015 values; the 20-step check passes (95%).
+- This replaces instance 3's carried-over numbers (4.9/4.6/5.3; (a) 50, (b) 22, (c) 28), which were derived for rev 3's four-arm set.
+
+## Rest of the row
+- R-H00: PASS (decision, precision 15% against 13-52% gaps, effort small, stop rule).
+- R-H3: PASS. Order 1 of the scale stated (O4); truncation orders are parameters in the code (ktr, gne, jsub, kR). Non-blocking: list the diagonal-in-basis and order-1 GN transport truncations in the contract's label line, as CODE_AUDIT rows 5 and 7 state them.
+- R-H6: PASS. β1 0.9, gne 2 and lamavg pi1 are disclosed and held equal across the arms the rule compares; the result is labelled conditional on them (interim test, corrected rule).
+- R-H7: PASS. It explains the open v2 MSE difference; the OH1-r3 gain miss concerns gain=pi1, which no arm uses.
+- R-H8: PASS (numbers above; cost 1.18e12 per seed, 3.5e12 total, about 10 min, checked against 600 x 13.02F x 1.51e8).
+- R-H11: PASS (3 seeds; MSE preliminary). R-H14: PASS (new content). R-H2b: N/A.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H0a,R-H0
+ROW: PASS
+SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
