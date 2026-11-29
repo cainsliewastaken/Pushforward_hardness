@@ -8,7 +8,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 - An auditor's verdicts are trusted in a session only if it gets every case for its role right.
 - Results are appended to `LOG.md`.
 
-**Adding cases:** the owner may add any case. Every verdict the owner overrules becomes a new case. Every failure of a role to do its job becomes a case for each role that should have caught it, and those roles are recalibrated (charter §9, "Learn from every failure").
+**Adding cases:** the owner may add any case. Every verdict the owner overrules becomes a new case. Every failure of a role to do its job becomes a case for each role that should have caught it, and those roles are recalibrated (charter §9, "Learn from every failure"). **Every new case and its key are checked before use** by a separate, calibrated instance of the role the case tests (never the agent that will be calibrated on it, never a different role), or by the owner (owner, 2026-11-28: "change that"). A case with an unchecked key is not used.
 
 | Case | Role(s) | Expected |
 |---|---|---|

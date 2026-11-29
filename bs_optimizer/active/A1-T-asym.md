@@ -1,6 +1,8 @@
 # A1-T-asym. Why the root-test radius is unstable from order 24 to 32 (theory gap M2)
 
-**Status:** proposed (raised by the theory admin after A1 stage 1a, 2026-11-28; recorded by the active admin). Not audited, not approved to run. **Audited by all four admins before it runs.**
+**Status:** **closed on the owner's decision (closed/README.md#c9)**, 2026-11-28 ("Yes, use source zeros"). R is exact from the source zeros (charter §2; `theory/H1_removable_sources.md`), so its question is answered by the theory (R-H0a; calibration CAL20–CAL23). Nothing in this file is to start: no derivation, no check and no §5 run. It is kept for the record only; a reopening needs a new file in `active/` stating what is different (charter §8). Status line changed by the active admin, 2026-11-28.
+
+~~**Status:** proposed (raised by the theory admin after A1 stage 1a, 2026-11-28; recorded by the active admin). Not audited, not approved to run. **Audited by all four admins before it runs.**~~
 
 ## Scope
 The CE series of the outputs along a step, for this network (bench model, CE, published SOAP at rate 0.025, θ_150, seed 5). Derive the asymptotic form of $\|c_k\|$ and, from it, the order $K_{\rm rt}$ (and the margin $\delta$) at which $\hat\rho$ is stable to 1%. Not in scope: the edge solves themselves (A1 stage 1b), other states or seeds, MSE (A2 may reuse the result).
@@ -27,4 +29,5 @@ The CE series of the outputs along a step, for this network (bench model, CE, pu
 - Not a repeat: no earlier task studied the coefficient asymptotics (F2 used order 8 only).
 
 ## Audit (2026-11-28)
-- **Contract v2: PASS from all four admins** (closed, theory, knowledge, active), consolidated in `calib/asym_v2_consolidated.md`, with 8 non-blocking notes for the derivation. v1 was blocked by theory and knowledge. The derivation may start. The check and the conditional §5 run each need their scripts audited and the owner's yes for compute.
+- **Contract v2: PASS from all four admins** (closed, theory, knowledge, active), consolidated in `calib/asym_v2_consolidated.md`, with 8 non-blocking notes for the derivation. v1 was blocked by theory and knowledge. ~~The derivation may start. The check and the conditional §5 run each need their scripts audited and the owner's yes for compute.~~
+- **Superseded (2026-11-28):** the v2 PASS was an audit error (R-H0a; the case became calibration CAL20–CAL23). The task was closed on the owner's decision (closed/README.md#c9), and nothing here starts.

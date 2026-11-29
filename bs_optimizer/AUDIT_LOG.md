@@ -49,3 +49,4 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | owner | rule: admins split into parallel sub-audits under load; calibrated extra instances; one writer per directory (charter 7) | approved (owner instruction) | - | CHARTER.md
 2026-11-28 | owner | rule: everything new in active/ is audited before it is relied on, never by its writer (charter 7) | approved (owner instruction) | - | CHARTER.md
 2026-11-28 | owner | goal: the best option (highest accuracy per flop), SOAP is the reference point, not the target (charter 1, R-H8) | owner statement | - | CHARTER.md, AUDIT_RUBRIC.md
+2026-11-28 | owner | rules: delta audits go to every admin whose items are touched, by role; fixes return to the admin that raised them; self-edits checked by a separate instance of the same role; case keys checked by a separate instance of the tested role or the owner | approved (owner instruction) | - | CHARTER.md 9, audit_calibration/CASES.md
