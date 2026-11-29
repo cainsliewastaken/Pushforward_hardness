@@ -87,6 +87,20 @@ There are **five senior roles**: the main agent and four **admin agents**, one p
 
 It is the only writer of `STATUS.json`, `PROGRESS.md` and `AUDIT_LOG.md`, and the only agent that makes git commits (one at a time).
 
+**Hybrid operation and token use** (owner, 2026-11-28). The setup is a hybrid between a single, well-audited agent and a swarm. Moving between the two, piece by piece, is one of the main agent's jobs. Its aim is the fewest tokens for work that is still fully audited.
+- **Do it itself** when its own context already holds what the work needs (it wrote the contract or the code, or has read the files), or when the work is a handful of steps. A fresh agent would have to read all of that again: each admin audit of A1 stage 1a cost about 90–170k tokens, most of it reading.
+- **Delegate** when:
+  - the work needs a lot of reading that the main agent does not otherwise need (a new task or direction, a wide search, a long log), so that only the conclusion comes back;
+  - pieces are independent and can run in parallel;
+  - the main agent's context is long and the details can be dropped.
+- **Mix:** it may do part of a task itself and delegate the rest, for example write a contract itself and delegate a wide lookup, or delegate the reading of logs and write the summary itself.
+- **Reuse context:** a follow-up goes to the agent that already holds the context (a message to it), not to a fresh agent. A revised contract gets a delta audit (what changed, and the fixes asked for), not a full one.
+- **When it does worker work,** it follows the worker's rules: the contract with its Lookups section (§9, `WORKER_GUIDE.md`), and submissions to the inboxes.
+- **What never changes:**
+  - **Evaluator separation.** Whatever the main agent writes is audited by the admin agents, never by itself, and the main agent does no admin's audit.
+  - **Issues are handled by the admins.** Audit findings, conflicts between admins, and problems in a directory go to the admin agent whose job it is, and are settled there or by the owner. The main agent routes them and checks them against the files; it does not settle them itself.
+- **Record:** each `PROGRESS.md` entry says which work the main agent did itself and which it delegated.
+
 **An admin agent** (one each for `knowledge/`, `active/`, `closed/` and `theory/`) manages its directory and audits for it.
 - It is the **only writer** of its directory's canonical files: it merges the submissions in its `inbox/` (§9) and keeps the directory's summary.
 - It reports to the main agent.
@@ -297,5 +311,7 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **Admin agents and the audit of new tasks:** "I want every new active task to be audited by the 4 prime auditors. Closed needs to check if this has already been done. the only one that might not be needed is active, but that can be kept to manage the responses from the other 3 and do any auditing that the other 3, directory specific auditors, don't do. When the prime auditors get a new audit task, they have the choice between making a sub audit, or doing it themselves. Frankly, calling them the 4 prime auditors is a little confusing, as they exist to manage each directory. call them admin agents instead."
 
 **Predictions and sub-agents:** "the theory admin is also trying to guess what the result will be, if this is a task that produces knowledge. All of the admin agents need the freedom to create sub agents for any part of their tasks. The goal here is to lower token usage where possible, while still thoroughly checking everything."
+
+**Hybrid operation and token use:** "make a rule for the main agent about managing token usage in setups like this. You can do some work yourself, but also feel free to delate where appropriate. Feel free to do some work yourself while delagating the rest. the admins should handle any issues. This is a hybrid between a single, well audited agent and a swarm, go from one to the other where appropriate. That is one of the main agents jobs"
 
 **Worker briefing:** "We need to make sure that agents doing active tasks know what do to with the other 3 directories. There needs to be a clear way to check the theory, for proposed mathematics. Also they need to be able to look up measurements about tasks, and to see if an approach has already been tried before (and failed). This needs to be included in the briefing given to agents doing active tasks"

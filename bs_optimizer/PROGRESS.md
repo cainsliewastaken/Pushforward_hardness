@@ -31,3 +31,10 @@ Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**
 **Next:** apply the auditors' non-blocking improvements to `sweep0b.sh` (enforce the stop rule, save the completion line, count matches, record the Y* environment, image id, GPU and reference md5s, check_repro before the smoke test, keep the "MSE preliminary" label in F1c). Then commit and run stage 0b, with the owner's go-ahead.
 
 **Open:** as before. Also: the closed auditor's notes on OH3 (MSE compared at mismatched rates) and OH5 (positive result closed without a theory account) are to be added to `active/ON_HOLD_2026-11-28.md`.
+
+## 2026-11-28 (main agent): A1 stage 1a contracts v3–v5; charter rule on hybrid operation
+- Done by the main agent itself: contracts v3, v4, v5 (worker role); the drafts of `bench/a1s1a.py`, `rootR.py`, `validate_rootR.py`, `run_a1s1a.sh` (not yet committed, under code audit); the records.
+- Delegated: closed, theory, knowledge and active audits of v3, v4 and v5 (delta audits for v5); the code audit.
+- Result: v3 and v4 were blocked; v5 has PASS from all four admins (`active/audits/v5_consolidated.md`, 10-item code checklist).
+- Charter §7: new rule "Hybrid operation and token use" (owner, 2026-11-28; verbatim in the appendix).
+- Next: fix the code-audit findings, commit, `check_repro.sh`, the smoke test, then the pilot if the worst-case projection is ≤ 3 h.

@@ -108,3 +108,10 @@ Written before each later stage runs.
 - **MALA cross-check of the best step.** Removed from the stage-1 contract and pending its own contract. Criterion: BEST_STEP Theorem 5.2 on $\mathbb E_{\mu_\beta}J$ and on the outputs $\hat Y$, not on the mean of $d$, because (U) fails under ties (§5.1). It has its own cost (about 2.5e16 flops at 1e4 proposals, theory audit v1) and needs the owner's decision.
 - **OH4 against stage 3.** The calibrated closed admin found (CAL6) that OH4, the diagonal account of SOAP, would be settled by A1 stage 3. This must be decided before the stage-3 contract.
 - **Stage 1b (edge solves) and the other 7 states:** after the owner has seen stage 1a.
+
+## Stage 1a: contract and audit (2026-11-28)
+
+- **Contract:** `active/inbox/2026-11-28_2200_worker_A1-stage1a-contract-v5.md` (v3 and v4 were blocked; see `AUDIT_LOG.md`).
+- **Consolidated verdict:** PASS from all four admins (`active/audits/v5_consolidated.md`), with a 10-item code checklist (C1–C10).
+- **Code:** `bench/a1s1a.py`, `bench/rootR.py`, `bench/validate_rootR.py`, `bench/run_a1s1a.sh`; under code audit before the smoke test.
+- **Owner's decision covering the run:** "Cheap parts first": the ~1 h cheap parts on one login node; the edge solves (1b) are decided after the results.

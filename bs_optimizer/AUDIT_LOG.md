@@ -16,3 +16,10 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | closed | A1 stage 1a contract v3 | PASS (notes: record MALA; branch (b) label; STATUS cites F1c; applied) | - | active/audits/v3_closed.md
 2026-11-28 | theory | A1 stage 1a contract v3 | BLOCK (2 fixes: no d* label without the edge; exit rule and recount) | R-H1, R-H8 | active/audits/v3_theory.md
 2026-11-28 | knowledge | A1 stage 1a contract v3 | BLOCK (4 fixes: validation provenance, ceiling RNG, log capture, lbmin fact definition) | R-H12 | active/audits/v3_knowledge.md
+2026-11-28 | closed | A1 stage 1a contract v4 | PASS (condition raised on a stale copy; already met on Perlmutter, 56334ee) | - | active/audits/v4_closed.md
+2026-11-28 | theory | A1 stage 1a contract v4 | BLOCK (exit rule contradicts the feasible-point definition) | R-H1 | active/audits/v4_theory.md
+2026-11-28 | knowledge | A1 stage 1a contract v4 | BLOCK (validation must check the run's saved radii; ceiling settings misdescribed) | R-H12 | active/audits/v4_knowledge.md
+2026-11-28 | closed | A1 stage 1a contract v5 | PASS | - | active/audits/v5_closed.md
+2026-11-28 | theory | A1 stage 1a contract v5 | PASS | - | active/audits/v5_theory.md
+2026-11-28 | knowledge | A1 stage 1a contract v5 | PASS | - | active/audits/v5_knowledge.md
+2026-11-28 | active (consolidated) | A1 stage 1a contract v5 | PASS from all four (10-item code checklist) | - | active/audits/v5_consolidated.md
