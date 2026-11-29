@@ -30,7 +30,7 @@ Sources:
 
 ## F1b. Tuned rate at 3 seeds (measured; A1 stage 0, 2026-11-28)
 
-Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_sweep0/` (with `provenance.txt`: login35; md5 of `bso.py` 1b727493…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; `series.py` (imported by `bso.py`, not used by the SOAP arms) 3ee90f93… was not recorded at run time and is the current file). Every value of F1 at seed 5 was reproduced exactly, so the runs are deterministic; the earlier session-only values ᵇ now have logs. A seed changes the student's start, the teacher, the batch stream and the held-out set.
+Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_sweep0/` (with `provenance.txt`: login35; md5 of `bso.py` 1b727493…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; `series.py` (imported by `bso.py`, not used by the SOAP arms) 3ee90f93… was not recorded at run time and is the current file). The 10 F1 values at seed 5 that the sweep repeated matched at printed precision (4 decimals), which is consistent with deterministic runs but does not prove it. The session-only values ᵇ at MSE 0.01 and 0.05 and CE 0.02 now have logs; **MSE 0.003, 0.1 and 0.3 were not rerun and remain untraceable**. The md5 of `sweep0.sh` was not recorded at run time, and the `sweep0.sh` of that time did not record `series.py` (the current one does). This provenance gap is permanent; a rerun with full provenance is proposed (A1 stage 0b). The run predates `runq.sh`. A seed changes the student's start, the teacher, the batch stream and the held-out set.
 
 **CE** (the floor differs per seed: 1.8415, 1.7430, 1.8213):
 
@@ -56,7 +56,7 @@ Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_swe
 - **Tuned rate 0.015** (preliminary). Paired by seed, it beats 0.01 by 0.46 (all three seeds; about 1.8 paired standard errors) and 0.02 by 0.96 (two of three seeds; about 1.3 standard errors).
 - Prediction (large spread, best rate in [0.01, 0.03], mean in [9, 13]): **met**.
 
-*Interpretation (open):* on MSE, SOAP fails abruptly and seed-dependently above about 0.02: individual runs jump to 2–5× their loss at the next rate down. Seed 5's minimum at 0.03 is one of these irregular runs, not the trend. This fits the steps that go far past the estimated edge early in MSE training (F2), but it is not explained.
+*Interpretation (open):* on MSE, SOAP fails abruptly and seed-dependently above about 0.02: individual runs jump to 1.6–5.9× their loss at the next rate down. Seed 5's minimum at 0.03 is one of these irregular runs, not the trend. This fits the steps that go far past the estimated edge early in MSE training (F2), but it is not explained.
 
 ## F2. How far SOAP's steps go toward the edge of the *estimated* R (measured)
 
@@ -74,7 +74,7 @@ Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_swe
 - CE 0.06: 21.8 to 14 875 at every checkpoint.
 - MSE 0.03: above 1 through step 245, peaks 134 at step 25 and 143 at step 65, down to 0.017 later.
 
-**Open:** these are estimates of R (linearised, batch only); the true R is defined by the series (BEST_STEP §3, Theorem 5). SOAP's MSE steps at the tuned rate go far past the estimated edge early and still lower the fresh loss (F3); unexplained.
+**Open:** these are estimates of R (linearised, batch only); the true R is defined by the series (BEST_STEP §3, Theorem 5). SOAP's MSE steps at rate 0.01 (the rate measured; the tuned rate is 0.015, F1b) go far past the estimated edge early and still lower the fresh loss (F3); unexplained.
 
 ## F3. SOAP's actual step against its line optimum on fresh data (measured)
 

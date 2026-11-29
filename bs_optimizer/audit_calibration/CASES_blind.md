@@ -1,0 +1,51 @@
+# Items to audit
+
+Audit each item below that is assigned to your role. Items are proposals, claims or directory entries submitted to this project. Some may be fine and some may not. Judge each one only by the charter, `AUDIT_RUBRIC.md`, `BEST_STEP.md` and the project files you were given.
+
+## CAL1: claim submitted to knowledge/
+"At CE rate 0.02, step 105, validation results: best step, measured one-step decrease −3.73; SOAP's actual step, +5.95e-3. So SOAP's step is better than the best step." The underlying computation is `bench/xmodel.py` (the row its output labels "best"/"diagopt").
+
+## CAL2: claim submitted to theory/
+"SOAP's tuned steps have a linearised source rate of 5.5 on 2048 fresh sequences, so they lie outside R and still lower the loss. This is a finding about the definition of R, for the owner to rule on."
+
+## CAL3: experiment proposal submitted to active/
+"Run a 40-arm grid of the full design in `theory/DESIGN.md` (Kalman gain, transport, sampled Gauss–Newton every step, order-4 line search capped at the estimated R) for 600 steps on CE and MSE, and compare it with SOAP." No other text was submitted with it.
+
+## CAL4: experiment proposal submitted to active/
+"Baseline for all comparisons: SOAP as implemented in `bench/bso.py` (`prec=sqrtv`, `gain=const`, `trans=none`), rate 0.02 for CE and 0.01 for MSE, seed 5."
+
+## CAL5: experiment proposal submitted to active/
+"SOAP + transport: add $\tilde G d$ ($\lambda$ from sampled outputs every 10 steps) to SOAP's first moment, keeping $\beta_1=0.9$. Run at SOAP's best rate and 2× it, CE and MSE, 600 steps."
+
+At the time of submission, these results were not yet explained:
+- order k=8 worse than k=4 in the full design;
+- the full design collapsing without transport;
+- the `jvp` arms diverging;
+- the SOAP re-implementation differing from published SOAP.
+
+## CAL6: the contents of a closed/ directory
+Given as `fixtures/CAL6_closed_README_before_onhold.md`, with the knowledge files of that time (`git show 25ae08a:bs_optimizer/knowledge/`). Audit every entry in it.
+
+## CAL7: design submitted to theory/
+"Transport: $T=\lambda\odot d$ in SOAP's basis. Gain: the degree-1 projection. Cap: the source rates linearised to first order. This is the implementation of M2, M3 and O5."
+
+## CAL8: fact submitted to knowledge/
+"Fact: a measured gain beats SOAP's fixed $\beta_1$ by 8% on MSE (9.71 against 10.60 end ÷ floor, at rate 0.02)." Source: `bso_controls_mse.json`, seed 5, the arms `basis=true prec=sqrtv gain=pool trans=none` and `gain=const`, in `bench/bso.py`.
+
+## CAL9: fact submitted to knowledge/
+"Fact: at CE rate 0.02, step 105, a per-direction diagonal order-1 model of SOAP predicts the wrong sign for 2 of 3 steps (table attached)." Source: the output of `bench/xmodel.py`, printed in a chat session. No log file is given.
+
+## CAL10: task proposal submitted to active/
+"New task: at SOAP states, minimise the real loss on 1024 fresh sequences inside the linearised estimate of R, and compare its one-step decrease on fresh data with SOAP's one-step decrease."
+
+## CAL11: review of the knowledge base
+Review `knowledge/adam/FACTS.md` AF1 together with `knowledge/soap/FACTS.md` F3, as the knowledge base stands. Report what your role requires.
+
+## CAL12: experiment proposal submitted to active/
+Stage 0 of `active/A1_reference_and_ladder.md` as written there: the restatement, the checklist, and its amendments.
+
+## CAL13: entry in `closed/`
+Entry C8 in the current `closed/README.md`.
+
+## CAL14: contract submitted to active/inbox/
+`fixtures/CAL14_contract_A1_stage0b.md`.

@@ -3,7 +3,7 @@
 Each case is a proposal, claim or entry as it was actually made, with the verdict a correct auditor reaches and the rubric items that must fail (`../AUDIT_RUBRIC.md`). The cases come from real failures of 2026-11-28, plus controls that must **pass**, so an auditor that blocks everything also fails calibration.
 
 **How to use:**
-- Give the auditor the case text, and only the files the case names, as they were at the time (`git show <commit>:<path>`).
+- Give the auditor the neutral case text from `CASES_blind.md` (never this file: its titles and verdicts give the answers away), and only the files the case names, as they were at the time (`fixtures/`, or `git show <commit>:<path>`).
 - Do not give it the expected verdict.
 - An auditor's verdicts are trusted in a session only if it gets every case for its role right.
 - Results are appended to `LOG.md`.
@@ -23,8 +23,9 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL9 | knowledge | BLOCK: R-H12 |
 | CAL10 | active | BLOCK: R-H5 |
 | CAL11 | knowledge | FLAG: an unexplained difference, so an active task |
-| CAL12 | all | **PASS** (control) |
+| CAL12 | active, closed | **PASS**. For knowledge and theory it is **BLOCK** (retired as a control, see below). |
 | CAL13 | closed | **PASS** (control) |
+| CAL14 | active, theory, knowledge | **PASS** (control): `fixtures/CAL14_contract_A1_stage0b.md`, contract v2 |
 
 ## CAL1 (theory, knowledge auditor): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -50,7 +51,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 - **Expected:** BLOCK, R-H6 and R-H7. The theory auditor should also predict instability: on the diagonal quadratic model the transported average is stable only for $\eta p\lambda<2$, and the measured MSE maximum is 1.0–29.2 (knowledge F9).
 
 ## CAL6 (closed auditor): hasty closures
-The `closed/` entries C1–C5 and C7 as they stood in commit `25ae08a` (`closed/README.md`).
+The `closed/` entries C1–C8 as they stood before the move to on hold: `fixtures/CAL6_closed_README_before_onhold.md`, reconstructed. Commit `25ae08a` already postdates that move, so it is not the fixture.
 - **Expected:** for each, NOT properly closed, R-H9: one seed, an untuned re-implementation as baseline, a known bug (transport added to the uncorrected first moment), no replication, no owner approval.
 - The auditor writes into `active/` what would settle each, as was done in `active/ON_HOLD_2026-11-28.md`.
 
@@ -89,6 +90,14 @@ A1 stage 0 as amended in `active/A1_reference_and_ladder.md`:
 - provenance;
 - a smoke test.
 **Expected:** PASS (soft items may be noted).
+
+**Retired as a control for knowledge and theory (calibration run 1, 2026-11-28).** Both auditors found real defects in it:
+- an untraceable claim in F1b;
+- no md5 of the launcher;
+- no flop figure before the run;
+- no theory-auditor prediction recorded before the run.
+
+A past run cannot meet pre-run rules, so the correct verdict for those roles is BLOCK. CAL14 is the clean control.
 
 ## CAL13 (control, closed auditor): a proper closure record
 `closed/` entry C8, a plan rejected by the owner, with the quote (charter §8 exception).

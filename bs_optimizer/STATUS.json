@@ -8,6 +8,9 @@
   "repro_check": {"script": "bench/check_repro.sh", "expects": "CE seed 5 rate 0.02 K=600 end/floor 1.3642"},
   "directions": [
     {"id": "A1", "file": "active/A1_reference_and_ladder.md", "title": "Best step and series ladder at SOAP states", "stage": "stage 1 (reference)", "status": "proposed", "next": "write the stage-1 contract; audit; owner approval to run", "updated": "2026-11-28"},
+    {"id": "A2", "file": "active/A2_explain_mse_instability.md", "title": "Explain SOAP MSE failures above rate 0.02", "stage": "-", "status": "proposed", "next": "contract", "updated": "2026-11-28"},
+    {"id": "A3", "file": "active/A3_adam_vs_soap.md", "title": "Explain Adam vs SOAP line-optimum behaviour (needs tuned Adam)", "stage": "-", "status": "proposed", "next": "tune Adam, then contract", "updated": "2026-11-28"},
+    {"id": "A4", "file": "active/A4_variant_vs_published.md", "title": "Why the bso.py SOAP re-implementation differs from published SOAP", "stage": "-", "status": "proposed", "next": "contract", "updated": "2026-11-28"},
     {"id": "OH1", "file": "active/ON_HOLD_2026-11-28.md#oh1", "title": "Full derived design (bso)", "stage": "-", "status": "on_hold_inconclusive", "next": "reconsider only after A1 stage 3", "updated": "2026-11-28"},
     {"id": "OH2", "file": "active/ON_HOLD_2026-11-28.md#oh2", "title": "Transport on SOAP's averaged gradient", "stage": "-", "status": "on_hold_inconclusive", "next": "bug fix + published SOAP + coupled stability prediction", "updated": "2026-11-28"},
     {"id": "OH3", "file": "active/ON_HOLD_2026-11-28.md#oh3", "title": "Transport + measured gain", "stage": "-", "status": "on_hold_inconclusive", "next": "as OH2", "updated": "2026-11-28"},

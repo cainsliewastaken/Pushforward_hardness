@@ -15,3 +15,19 @@ Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**
 **Open:**
 - F4, F6 and F7 have no saved logs; a rerun is needed.
 - MSE: SOAP's abrupt failures above rate 0.02 and its early steps past the estimated edge (F1b, F2) are unexplained.
+
+## 2026-11-28 — main lead — auditor calibration and setup
+
+**Done:**
+- Main lead and one lead per directory; single-writer inboxes; fact-cited summaries with `bench/check_summaries.py`; `audit_calibration/` cases CAL1–CAL14; `AUDIT_LOG.md`.
+- All four auditors calibrated (`audit_calibration/LOG.md`). Real defects they found were fixed:
+  - F1b traceability and wording;
+  - F2's "tuned rate";
+  - the A1 stage-0 flop figure;
+  - the CAL6 fixture.
+- Opened tasks A2 (MSE failures), A3 (Adam vs SOAP; tune Adam first) and A4 (re-implementation vs published SOAP).
+- A1 stage 0b contract v3 passed active, theory and knowledge audits.
+
+**Next:** apply the auditors' non-blocking improvements to `sweep0b.sh` (enforce the stop rule, save the completion line, count matches, record the Y* environment, image id, GPU and reference md5s, check_repro before the smoke test, keep the "MSE preliminary" label in F1c). Then commit and run stage 0b, with the owner's go-ahead.
+
+**Open:** as before. Also: the closed auditor's notes on OH3 (MSE compared at mismatched rates) and OH5 (positive result closed without a theory account) are to be added to `active/ON_HOLD_2026-11-28.md`.
