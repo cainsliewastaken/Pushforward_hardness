@@ -80,3 +80,54 @@ Fix 2 adds one corner per state, a few minutes.
 
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
+
+---
+# Theory admin instance 5 (theory_admin:t5): audit of P4 rev 2. SUPERSEDES instance 3's notes above on rev 1.
+Checked: `$SCRATCH/hn_logs/held/active_admin/proposals/P4_memory_horizon.md` rev 2, md5 47856bfc0aeb69f86d2d5456bb2c3b89. Theory: BEST_STEP Theorems 9, 11, 12; DESIGN M1, M2 (transport series and its radius), O4; theory/ESTIMATORS.md E5, E6. Facts: F10 (m = 1/ρ̂ of SOAP's step at θ_150), F18, F20. Calibration: PASS this session.
+DECISION: the memory horizon K, chosen for the memory design by the per-flop trade-off, with no threshold.
+QUOTE: bs_optimizer/theory/DESIGN.md | The series converges at $\tau=1$ when $d$ is inside the radius of $\tau\mapsto\nabla\bar L_{t-1}(\theta_{t-1}+\tau d)$.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | A finite reference set of $|D|$ sequences is the case $K=|D|/|B|$.
+
+## Hard rules first
+- R-H0: Decision, Needed? and Lookups blocks are present. The R-H0a answer is right in substance: the 1/K shape holds for fresh, independent readings and fails for seen batches. Non-blocking: cite ESTIMATORS E5 (re-evaluated past-batch gradients are not unbiased [exact; size open]) and E6 (the C/(1 + r/K) law [truncation: order 1, O4 scale, fixed weights]), both merged at 15:27, just before rev 2.
+- R-H2: the region is the root-test estimate of R, labelled. PASS.
+- R-H2a: FAIL. The estimator of R is fine (root test, 2–9%, within the ±20% need). The failing item is a stand-in whose error is not stated against the decision: the decision is Δ(K)/cost(K), where Δ(K) is measured for **re-evaluation** of the K seen batches at θ_k (I_K), while cost(K) is charged for **order-1 Gauss–Newton transport** of K stored readings (about K × 1F, memory K × P). Transport is a truncation of that re-evaluation (DESIGN M2, order-k Taylor in τ, residual-curvature term dropped), and its error is not stated. From the theory it is not small at the K this task is about: M2's series converges only when the displacement is inside the radius of τ ↦ ∇L̄(θ + τd). F10 measures m = 1/ρ̂ ≈ 0.41 for one SOAP step at θ_150 (root-test estimate). The displacement θ_k − θ_{k−K} then has m ≈ 0.41 K if the steps are aligned (above 1 from K = 3) and about 0.41 √K if they are not (above 1 from K ≈ 6). So for most of the K grid, order-1 transport of the oldest readings is outside the series' radius, and Δ(K) is not what the charged cost buys.
+
+## R-H1: FAIL (same finding seen as object identity)
+The object measured (I_K, named a stand-in, good) and the object costed (transported readings) are different objects, and the decision divides one by the other. Everything else in the naming is right after rev 2 (no "exact", "unbiased" or "upper bound").
+
+## R-H0a: PARTLY_ANSWERED
+Given: E6's law for fresh readings (variance ς²/K, decrease C/(1 + r/K) at the O4 scale), E5's sign of the seen-batch bias. Not given: dec(K) at these states for seen batches; r; the size of E5's bias. Measured.
+
+## Prediction (derived from E6 and E5; R-H8)
+- E6 gives dec(K)/dec(32) = (1 + r/32)/(1 + r/K). For r ≫ 32 this is K/32 for every K in the grid, so R(K) tracks K/32; for r = 32 it is 2/(1 + 32/K) (0.06, 0.22, 0.40, 0.67 at K = 1, 4, 8, 16). E5 lowers the seen-batch values below the fresh law, most where θ_k fitted the batches most (the most recent ones).
+- Side reading (against b), θ_150: R(1) 0.03 (0.00–0.08), R(4) 0.13 (0.07–0.25), R(8) 0.26 (0.17–0.42), R(16) 0.52 (0.38–0.70), R(32) 0.92 (0.75–1.0). θ_500: about 0.8× those at K ≤ 16 (more fitting of seen batches late), R(32) 0.85 (0.65–1.0).
+- r: the fit over K ≤ 32 gives only a lower bound when r ≫ 32, since dec(K) ≈ (C/r)·K is linear there and C and r are not separately identified. P(fitted r > 64 at both states) = 70%. The 4096 corner identifies r only if r ≲ 500: dec(4096)/dec(1024) = (1 + r/32)/(1 + r/128), between 1 and 4; predicted 2.5–4 (60%).
+- Consequence for the decision (non-blocking for R-H00): in the linear regime Δ(K)/cost(K) is flat in K, so K is set by the memory budget, not by r (60%). The "r to a factor of 2" precision is then not reachable and not needed.
+- Window spread at K = 1 above ±20% of Δ(1) (80%), as the proposer says.
+- The 4096 corner is fresh and I_K is seen, so a miss of the K = 128 prediction mixes E6's law with E5's bias; it is to be read that way (R-H2b order), not as "the 1/K model rejected" alone.
+
+## Rest of the row
+- R-H00: PASS as to decision, precision, effort and stop rule (with the identifiability note above).
+- R-H1b: N/A until the code change in `a1s3_split.py` exists; at the code audit the I_K corner must be traced to "mean of the K replayed batch gradients at θ_k, through P0".
+- R-H3: PASS (K a parameter; truncations named except transport's, see fix). R-H6: PASS (no constant the decision depends on). R-H7: PASS (P0 corners only; corner c not reused). R-H8: PASS with the numbers above; cost about 8e13 flops, about 10 min. R-H11: PASS (1 seed, 2 states, preliminary). R-H14: PASS.
+
+## Required fix (text only)
+1. R-H1 / R-H2a: cost what is measured. Either charge Δ(K) at re-evaluation cost (K gradient passes on the stored batches per step, about K × 3F, memory K batches of inputs rather than K × P), or keep the transport cost and label the chosen K "conditional on order-1 transport reaching Δ(K) [truncation: order 1 in τ, residual curvature dropped; valid only while the K-step displacement is inside the radius of DESIGN M2's series]", with the K beyond which F10's m makes that fail stated (about 3–6).
+2. Non-blocking: cite E5 and E6; state how a miss of the 4096 corner is read (E5 bias vs E6 law).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H0a
+ROW: FAIL
+SIGN gate=P4 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H1,R-H2a,R-H00,R-H8
+
+---
+# Theory admin instance 5 (theory_admin:t5): addendum to my P4 rev 2 audit above, after the code-trace sub-auditor's report (`held/theory_admin3/codetrace_P1_P4_P5_P6.md`, checked by me against a1s3_split.py 155-172 and F20's results.json flag for corner b at θ_150). ROW stays FAIL, with two more items.
+DECISION: the memory horizon K, chosen for the memory design by the per-flop trade-off, with no threshold.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | their decreases compare how far each ray can go inside the region
+- **R-H1 (added): the fitted r is not E6's object.** E6 is derived at O4's scale, order 1, unconstrained, for independent readings. The code's dec(K) is the real-loss decrease at a grid line optimum capped at 0.999 ρ̂₃₂ (a1s3_split.py 156-158; stepgap.py 137-141). At θ_150 F20's corner b is already on that edge (grid end "hi", m 0.996). Where the cap binds, E8 applies: the decreases measure how far each ray goes inside the region, so dec(K) saturates for reasons unrelated to 1/K, and the fit's r and C are biased toward small r. Contract text calls r "the theory's quantity" and cites O4 for the scale. Fix: fit only corners whose line optimum is interior (no grid end, m < 0.97), or add per corner an O4-scale readout (uncapped order-1 model decrease, one JVP) and fit E6 to that, with the capped real-loss decrease reported beside it.
+- **I_K's batch convention:** state whether K = 1 is the fresh batch of the current call (unseen at θ_k) or the last seen batch; E5's bias applies only to the latter, and R(1) and r change with it.
+- These join my fix 1 above (cost what is measured; transport conditional on M2's radius).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H0a
+ROW: FAIL
+SIGN gate=P4 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H1,R-H2a,R-H00,R-H8

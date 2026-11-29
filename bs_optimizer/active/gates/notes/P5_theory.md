@@ -66,3 +66,54 @@ Text, plus one small code check.
 
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
+
+---
+# Theory admin instance 5 (theory_admin:t5): audit of P5 rev 2. SUPERSEDES instance 3's notes above on rev 1.
+Checked: `$SCRATCH/hn_logs/held/active_admin/proposals/P5_split_on_mse.md` rev 2, md5 59fca974d5d59bc3522360adbbaa1fcf. Theory: DESIGN O1, O3, O4; theory/ESTIMATORS.md E7, E8; ACCOUNTS (1), (5). Facts: F8 (MSE rows, stand-in), F14, F15, F20. Calibration: PASS this session.
+DECISION: whether the effort split between memory and operator is set per loss.
+QUOTE: bs_optimizer/theory/DESIGN.md | Errors in a direction cost in proportion to that direction's eigenvalue
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | their decreases compare how far each ray can go inside the region
+
+## Hard rules first
+- R-H0: Decision, Needed? and Lookups blocks are present; the R-H0a answer is right when checked (O3 gives the direction of the CE/MSE difference, not its size). PASS.
+- R-H2: the region is the root-test estimate, labelled; F15's caveat is carried. PASS.
+- R-H2a: the root test (2–9%) is within the ±0.1 share precision. PASS for R. The CG exclusion rule fails, below (R-H6/R-H1).
+
+## R-H6 / R-H1: FAIL (the 0.5 residual rule is not derived as claimed)
+The contract says: "a residual of 0.5 bounds the solve's error to within a factor of about 2 in the G-norm". That is false in general. With solve error e = u − u*, Ge = r (on range G), the G-norm error is eᵀGe = rᵀG⁺r, while the target is u*ᵀGu* = gᵀG⁺g. For |r|/|g| = 0.5 the ratio rᵀG⁺r / gᵀG⁺g can lie anywhere in [0.25/κ, 0.25κ], with κ the condition number of G on its range: unbounded for the near-null directions a pseudo-inverse keeps. CG makes the residual small first in the large-eigenvalue directions, so a Euclidean residual of 0.5 is compatible with a large G-norm error in the small-eigenvalue ones, which by O3 are cheap to err in, but the step's size there is what the line optimum then scales. The decision depends on this constant (it decides whether corner c enters O), so under R-H6(c) it must be derived or the decision made independent of it.
+Also: corner d (−G⁺g_D) is a CG solve too. Rule (ii) excludes any corner over the threshold, but then "O from d − b alone" is undefined if d fails; the contract does not say what happens.
+
+## R-H0a: PARTLY_ANSWERED (corner sizes measured; O3 gives only the direction).
+
+## Prediction (derived where the theory reaches; R-H8)
+- O3 and ACCOUNTS (1): on MSE the residual is ill-conditioned across kernel modes and errors cost in proportion to eigenvalue, so with free scaling the operator share is larger than on CE.
+- E8 and F15 pull the other way: SOAP's MSE steps sit far outside the root-test estimate (F15), so at θ_150 most corners are scaled to the region's edge, where their decreases compare how far each ray goes inside the region, not the operators. That shrinks the measured O there.
+- Memory share I/(I + max(O, 0)): θ_150 0.65 (0.35–0.9), with b and d both edge-bound at ≥ 2 of 3 seeds (60%); θ_500 0.45 (0.2–0.8), fewer edge flags (35%).
+- P(MSE split differs from CE's 0.954 by more than its seed spread) = 70%. Seed spread of the share ±0.1–0.2 (60%).
+- P(corner c over the residual threshold at ≥ 1 seed-state) = 45%; P(corner d over it at ≥ 1) = 25%.
+- m(d_SOAP) at s = 1 above 1 (outside the estimate) at θ_150 at ≥ 2 seeds: 45%.
+
+## Rest of the row
+- R-H00: PASS (proportional split, ±0.1, seeds 3, effort, stop rule).
+- R-H1b: N/A until the MSE wrapper and the CG check exist; at the code audit, trace corners c and d to −G_D⁺(·) by CG with the residual logged.
+- R-H3: PASS (order 1 of the operator corners stated through P2). R-H7: PASS for the CG-first ordering itself. R-H8: PASS with the numbers above; cost ≤ 7e13 flops, 15–20 min. R-H11: PASS (3 seeds, MSE preliminary). R-H14: PASS.
+
+## Required fix (text only)
+1. R-H6 / R-H1: drop "derived" for the 0.5. Either (a) report O with and without each CG corner, and let the decision use only the versions whose conclusion (same split or not, against CE's 0.954 and the seed spread) does not change; or (b) use a criterion tied to the G-norm, e.g. accept a CG corner only when the order-1 model decrease −g·u − ½uᵀG_Du has stopped increasing over the last iterations (CG's G-norm error is monotone), stated as a truncation.
+2. State the rule when corner d fails (O not reported for that seed-state, and the share read from the others).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H0a
+ROW: FAIL
+SIGN gate=P5 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H6,R-H1,R-H00,R-H8
+
+---
+# Theory admin instance 5 (theory_admin:t5): addendum to my P5 rev 2 audit above, after theory/ESTIMATORS.md E9 and the code-trace report (`held/theory_admin3/codetrace_P1_P4_P5_P6.md`). ROW stays FAIL, with one more item; the 0.5-threshold finding is confirmed independently by the sub-auditor.
+DECISION: whether the effort split between memory and operator is set per loss.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | So "CG on m" is not $-G^+m$.
+- **R-H1 (added): corner c is not the theory's object.** E9 [exact]: SOAP's m, built from gradients at earlier weights, need not lie in range(G_D(θ)), and CG on Gu = −m with singular G does not converge to −G⁺m; the theory's object is −G⁺P_range m. The code (a1s3_split.py 255-260 → stepgap.py 94-121) runs CG on m directly. The sub-auditor's measurement (m has a 2e-2 component along the exact null directions; corner c's iterate 0.13 along them; spot-check pending, not relied on for the verdict) is consistent with F20's residual growing 1.05 → 3.41. So P5's rule (ii) would exclude corner c for a structural reason, at every state and seed, and "O from d − b" becomes the only operator reading.
+- Fix (adds to fixes 1-2 above): project m onto range(G_D) before the solve (remove the known exact null directions: attention q/k and v/o symmetries, LayerNorm scale), or solve the least-squares problem (CG on G² d = −G m, or MINRES-QLP, which return G⁺m). Check d's right-hand side the same way (E9's last line; g_D is computed at θ, so it should pass).
+- Prediction update: P(corner c over the threshold at ≥ 1 seed-state) rises from 45% to 90% if the code is unchanged; with the projection, 25%.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H0a
+ROW: FAIL
+SIGN gate=P5 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H6,R-H1,R-H1b,R-H00,R-H8

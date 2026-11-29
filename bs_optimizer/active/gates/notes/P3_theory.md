@@ -83,3 +83,40 @@ ROW: FAIL
 
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+---
+# Theory admin instance 5 (theory_admin:t5): audit of P3 rev 2. SUPERSEDES instance 3's notes above (rev 1, and the rev 2 delta whose ROW: PASS treated the E3/E4 overlap as non-blocking).
+Checked: `$SCRATCH/hn_logs/held/active_admin/proposals/P3_theory_memory_estimator.md` rev 2, md5 22c7367cecfa580a7571443aa9f86aa3. Theory: BEST_STEP Theorems 11-13; DESIGN M3, M3a, M4, §0 item 3; theory/ESTIMATORS.md (committed 4a440d6, 15:27, before rev 2 at 15:28). Calibration: PASS this session.
+DECISION: which gain and second-moment averaging the memory direction's design uses. That covers OH1-r3's step 2 and any memory design after it. The options:
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | Where the true gain is 0, the clipped single-reading estimate makes the step follow the batch reading with weight about 0.48–0.64.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | It gives the energy-weighted mean gain $\sum P^-_q/\sum(P^-_q+\varsigma_q^2)$, exact as the gain of the summed reading [exact].
+
+## Hard rules first
+- R-H0: Decision, Needed? and Lookups blocks are present. But the R-H0a answer is incomplete when checked against theory/ as it stands, which R-H0 counts as a FAIL ("whose answers are wrong when checked"), and charter §10 requires what is already answered to be removed from the task:
+  - Item 1 at χ = 0 is answered: ESTIMATORS E3 [exact under a Gaussian model] gives E[χ̂] and w for both readings: exact ς̂² 0.151 / 0.484, two halves 1 − 2/π / 2/π.
+  - Item 3 is answered in its main part: ESTIMATORS E4 says the per-tensor pool is "exact as the gain of the summed reading" (the energy-weighted mean gain), and that per direction it is a truncation under equal SNR within the tensor, over-gaining low-SNR directions. That is item 3's "under a stated assumption (equal SNR within a tensor), and what it drops", which the contract orders to be done first.
+  - Item 2's ratio-of-sums clip bias of order √(2/T), with T ≳ 130 for bias < 0.05, is E4's truncation statement. What is open is E4's [open] line, which names this task: "An estimator with bias below a stated level at low χ, per direction or per kernel mode, with its averaging horizon as a parameter and a drift condition".
+  - So the Needed? block's "Not given: how to estimate E[ν²] and the ratio from one innovation per step without the bias of a ratio of noisy estimates" is partly wrong now.
+- R-H2, R-H2a: N/A (no estimate of R; a derivation, with no estimator used for a decision inside the task).
+
+## R-H0a: PARTLY_ANSWERED
+Answered: E3 (single reading at χ = 0, both readings) and E4 (the pool identity and its per-direction truncation; the √(2/T) order). Not answered: χ > 0 and the variances of item 1; the bias after pi1's time averaging (E3 [open]); item 2's estimator with its horizon and drift condition (E4 [open]); what pooling drops beyond equal SNR (basis rotation between refreshes, drift of σ_k²).
+
+## Prediction (derived; R-H8)
+- Item 1, clipped, checked by a 2e6-draw simulation this session (Gaussian innovation, ς̂² independent of ν): two halves E[χ̂]/w = 0.364/0.638 (χ = 0), 0.377/0.655 (0.1), 0.413/0.700 (0.3); 31 dof 0.158/0.491, 0.177/0.524, 0.222/0.596. Instance 3's table holds.
+- Item 1, unclipped, exact (stronger than instance 3's "unbiased only to first order"): with χ̂ = 1 − ς̂²/ν², χ̂ν² = ν² − ς̂², so w = E[χ̂ν²]/E[ν²] = 1 − E[ς̂²]/E[ν²] = χ whenever ς̂² is unbiased for ς² (Theorem 11, E1). No Gaussian assumption is needed. The simulation gives w = 0.002 / 0.098 / 0.301 at χ = 0 / 0.1 / 0.3. The price is variance: the step's term −ς̂²/ν has infinite variance whenever ν has a positive density at 0. So I expect the derivation to find that the clip trades an unbiased w for a w biased by +0.48 to +0.64 at χ = 0, and that the decision's bound (bias of w below 0.05) is met exactly by the unclipped single reading but with unbounded step variance: the averaging question becomes one of variance, not bias (80%).
+- Item 2: averaging ν² and ς̂² separately over T_avg readings before taking the ratio gives a w bias of order 1/T_avg under a drift condition (σ_k² slow against T_avg) (75%). Per weight-basis direction, the needed T_avg exceeds the refresh interval at the measured χ (F5's pooled 0.05-0.22 on CE), which forces pooling or shrinkage toward the pool (70%).
+- Item 3 beyond E4: P(the derivation names a second dropped term, basis rotation at refresh or σ_k² drift) = 55%.
+
+## Rest of the row
+- R-H00: PASS (decision, precision on w, effort medium, stop rule with the fallback).
+- R-H1: PASS (pi1 and pool named as estimators, not χ). R-H1b: N/A for code in this task (no code computes a theory quantity); the estimators studied are traced in E3-E4.
+- R-H3: PASS (T_avg, horizon and degree as parameters). R-H6: PASS. R-H7: PASS (it is the explanation the OH1-r3 miss asks for). R-H8: PASS (numbers above; no GPU). R-H11: PASS (inputs labelled preliminary or unaudited). R-H14: PASS.
+
+## Required fix (text only)
+1. R-H0a / R-H0: cite ESTIMATORS E3 and E4. Remove from the stop condition what they already give (item 1 at χ = 0 for both readings; item 3's pool identity and its equal-SNR truncation). Keep item 1 at χ > 0 with variances and the effect of pi1's time averaging, item 2 (E4's [open] estimator), and item 3's residual (what pooling drops beyond equal SNR). Order of work then: item 2 first.
+2. Non-blocking: add the exact unclipped result above as a reference point item 1 must reproduce.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H0a,R-H0
+ROW: FAIL
+SIGN gate=P3 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H0,R-H0a,R-H00,R-H1,R-H8

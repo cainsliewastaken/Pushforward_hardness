@@ -43,3 +43,17 @@ SIGN gate=P3 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5
 ROW: FAIL
 SIGN gate=P3 role=active rule=ROW verdict=FAIL by=active_admin:a3 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H00,R-H6,R-H14
 CONSOLIDATED: BLOCKED (active: one-line fix, the OH1-r3 step-2 sentence contradicts the owner's option 2; the closed, knowledge and theory notes on rev 2 are not yet in)
+
+# Delta audit: P3 rev 2.1 (active_admin:a3), 2026-11-29
+CONTRACT: held/active_admin/proposals/P3_theory_memory_estimator.md (not yet committed; md5 7eb042e1ceb511b695578ca076c244df)
+DECISION: which gain and second-moment averaging the memory direction's design uses. That is the memory direction's next design (OH1 v4 and later); OH1 stays on hold until this derivation is audited (owner, 2026-11-29, option 2). The options:
+AUTHOR: active_admin (instance 1, proposer); rev 2.1 edited by the main agent
+QUOTE: held/active_admin/proposals/P3_theory_memory_estimator.md | OH1 stays on hold until this derivation is audited (owner, 2026-11-29, option 2)
+My round-2 finding is fixed. Line 7 now names OH1 v4 and later and keeps OH1 on hold until the derivation is audited (owner, option 2). A grep finds no remaining "does not wait" or step-2 line, and CHANGES rev 2.1 says nothing else changed. That item now PASSes.
+A new finding I missed in round 2, which I record against myself. The Needed? block's R-H0a answer (my row: R-H0a–c as proposer and the Needed? block) does not cite theory/ESTIMATORS.md, merged at 4a440d6, before rev 2 was written. ESTIMATORS gives E3, "The clipped single-reading gain [exact under the stated model]", and E4, "Ratios of sums [truncation: pooling over T steps or over the directions of a tensor]". These cover stop item 1 at χ = 0 for the readings and item 3's pool identity with its equal-SNR truncation. So the block says "not given" for parts the merged theory gives. A wrong answer in the block is a FAIL for every admin that finds it (R-H0). This agrees with theory_admin:t5's required fix 1 (P3_theory.md). Required fix: cite E3–E4, remove from the stop condition what they give, and keep item 1 at χ > 0 (variances, pi1's time averaging), item 2 (E4's open estimator) and item 3's residual. Item 2 then goes first.
+Consolidation. The coordinator's premise is wrong. On rev 2 the latest theory note is ROW FAIL (t5, R-H0/R-H0a/R-H00/R-H1/R-H8). The latest closed note is ROW FAIL (c3: R-H14, now fixed by rev 2.1; R-H5 Lookups miss the merged theory, and the 0.11 figure is unsourced, its source gives 0.15; R-H3, M3's truncations are not stated; R-H11, the one-seed diagnostics are used as explanation without a preliminary label). Only knowledge is ROW PASS. Rev 2.1 fixes only the step-2 line, so P3 cannot start. One revision should batch theory fix 1, closed R-H5/R-H3/R-H11 and this item, then go to a delta round.
+R-H00: PASS
+SIGN gate=P3 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=7eb042e1ceb511b695578ca076c244df runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: FAIL
+SIGN gate=P3 role=active rule=ROW verdict=FAIL by=active_admin:a3 contract_md5=7eb042e1ceb511b695578ca076c244df items=R-H0a,R-H0,R-H5
+CONSOLIDATED: BLOCKED (theory ROW FAIL t5 fix 1; closed ROW FAIL c3 R-H5, R-H3, R-H11, with R-H14 fixed by rev 2.1; active ROW FAIL, the Needed? block omits ESTIMATORS E3-E4; knowledge PASS; batch these into one revision)

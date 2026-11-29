@@ -134,3 +134,16 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H0a,R-H0
 ROW: PASS
 SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Theory admin instance 5 (theory_admin:t5): addendum to my P1 rev 7.1 audit above, after the code-trace sub-auditor's report (`held/theory_admin3/codetrace_P1_P4_P5_P6.md`, checked by me). This addendum supersedes my ROW: PASS above.
+DECISION: how the MSE contract for OH1-r3 sets its scale.
+QUOTE: bs_optimizer/theory/DESIGN.md | Computable version **[batch estimate]**: $|\Psi_Bu|^2/(|B|\cdot\text{points per sample})$ for $u^\top Gu$, which is unbiased
+- Wrapper traced: the audited revision `held/P1/run_oh1.sh` (md5 82d40aaef0d6cd06aad3c7aede94caae), not the committed bench copy, which has no p1 branch. Lines 57-80: the p1 block is MSE only, pins the contract and YCONMD5, and requires P1REPRO for full runs; arm 1 is v2 arm 1 plus lean 0, jsub 32, edge none. It agrees with the contract. Code note, non-blocking for theory: an unknown ARMSET still falls through to the v1 list silently (lines 30-57); the code auditor should make it exit.
+- **R-H2a: FAIL (my PASS above withdrawn).** I wrote that η*'s error does not enter the decision's measurement error. That is wrong for this decision. The cap's role is to bound the tail of the scale estimate, so what arm 1 measures is "O4's scale as estimated by this code, uncapped". η* here is a ratio of two 32-sequence readings on B_{t+1} (oh1.py 437-438, 450, 461-463): an unfiltered numerator â₁, the ratio biased (DESIGN O4: "a biased estimate"), no sign constraint (η < 0 when â₁ has the other sign), and nothing bounding |η| at edge=none (455-459). If arm 1 lands in (c), the cause could be this estimator's tail rather than O4's scale, and branch (c) would then keep a cap where a better reading of the same O4 scale (filtered or within-batch-variance-aware numerator, a sign rule, more sequences) might not need one. The contract states only the xfit correlation. A better method is affordable (a1 filtered by the gain already computed, or E1's |B|−1-dof noise reading, at no extra pass).
+- Required fix (text): state the η* estimator's error against the 15% precision: its relative noise from the per-sequence spread of â₁ (E1) at a few logged steps (the smoke can print it), the possibility of η < 0, and that edge=none leaves |η| unbounded. Then label the decision "conditional on the 32-sequence next-batch ratio estimate of O4's η*", and say that a (c) outcome is read as "this estimator needs a bound", not "O4's scale needs a cap", unless the logged noise is below 15%.
+- Prediction unchanged; it is conditional on the same estimator. My P(non-finite or > 20× floor at ≥ 1 seed) = 10% already includes its tail.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H0a
+ROW: FAIL
+SIGN gate=P1 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H2a,R-H1b

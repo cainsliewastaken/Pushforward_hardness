@@ -37,3 +37,18 @@ SIGN gate=P3 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 c
 SIGN gate=P3 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Closed admin c3 (closed_admin:c3): delta re-check of P3 rev 2.1 (md5 7eb042e1ceb511b695578ca076c244df), 2026-11-29. Supersedes my rev-2 verdict above for the items named here.
+Checked the diff against rev 2 (22c7367c…). Per its CHANGES, only line 7 and the two removed lines changed.
+- **Fixed, R-H0c (b) and R-H14: PASS.** The lines planning OH1-r3 step 2 on gain=pool before the derivation are gone (grep: no "does not wait", no "step 2"). Line 7 now reads "the memory direction's next design (OH1 v4 and later); OH1 stays on hold until this derivation is audited (owner, 2026-11-29, option 2)". That agrees with the charter appendix ("OH1 waits for P3's derived memory gain estimator") and with STATUS.json OH1 next. P3 now moves nothing out of hold, and OH1 v4 on the audited gain would be new content, not an unchanged return.
+- **R-H11: now PASS.** Line 11's blanket label ("all inputs unaudited or preliminary, labelled") plus "seed 5, unaudited" on the diagnostics meets the label rule. Their reading ("about 0.12 of the 0.16 miss") stays a preliminary input for "why now", not an explanation the derivation rests on.
+- **Still FAIL (unchanged in rev 2.1; text-only fixes, no effect on the derivation's method):**
+  - R-H0c (a) / R-H5: line 83 still says the pi1 and pool estimators were "never derived". The Needed?/Lookups blocks still omit theory/ESTIMATORS.md E1/E3/E4 and ACCOUNTS.md (4), which already give χ̂'s bias at χ = 0 (E[χ̂] ≈ 0.363, w ≈ 2/π) and pooling's equal-SNR truncation. Fix: cite them, and say the task derives only what they do not (χ > 0, the unclipped and finite-dof cases, the variances, the averaging horizon and drift).
+  - R-H3: M3's truncations are not stated: one scalar reading per direction, degree m (a parameter, OH5 note 3), off-diagonal covariance dropped, basis fixed between refreshes (DESIGN M3). Fix: one line in the stop condition, and say whether item 2 is derived for m = 1 only.
+- My items do not need a GPU or a run, and nothing is at risk of repetition or closure. These are the only two remaining closed-row items, each one line.
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | **Current status: on hold, held by the owner until P3**
+SIGN gate=P3 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=7eb042e1ceb511b695578ca076c244df items=R-H0c
+SIGN gate=P3 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=7eb042e1ceb511b695578ca076c244df items=R-H14,R-H5,R-H3,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL
