@@ -41,3 +41,13 @@ ROW: PASS.
 - **F18 reuse holds.** The four starts' dec_F 0.09118 / 0.10249 / 0.10045 / 0.10638 match F18.
 - **The order remainder is unchanged.** It is 0.01065 (lbmin rule), labelled INCONCLUSIVE.
 - **The labels hold.** They are as in rev 3.
+
+---
+## Delta, rev 5–5.2 (CHANGES 11–16; the pinned contract md5 is d40099b3a7e38f27ab4fcbf8df7f9fa2), checked after the run, 2026-11-29
+This is a handful of lines, so I checked it myself rather than splitting it into sub-audits.
+- **Items 11, 12 and 15 (compute, check_repro) and item 14 (the OH4 ruling)** are other admins' items and do not touch mine.
+- **Item 13 is correct.** QUOTE: "All four corners are measured under one scaling rule. F18's SOAP step and F19's d_(1) are side by side only."
+- **Item 16 changes no fact, label or citation.** It turns the decision into a proportional split, with the threshold kept only as a descriptive label.
+- **The result is merged as F20.** Its labels are: 1 seed, 2 states, CE, preliminary; root-test region; CG truncation; flags for corner c's residual (3.41 / 0.77) and the θ_500 $L_D$ code-path difference.
+R-H0b: PARTLY_MEASURED
+ROW: PASS

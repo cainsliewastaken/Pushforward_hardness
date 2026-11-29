@@ -421,7 +421,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 
 - SOAP's decrease on F ÷ that of the lowest-$L_D$ point: 0.0032.
 - Every solve stopped on "3 reverts in a row" (8, 19, 3 and 7 iterations).
-- **Unexplained difference with F13 (same state, same set seeds):** here θ's $L_D$ / $L_F$ are 3.040952 / 3.045070 and SOAP's decrease on F is 3.2356e-4 and on D 2.97e-6 (a decrease); F13 has 3.041658 / 3.045327, 3.616e-4, and an increase of 1.3e-5 on D. The root-test values along SOAP's step agree with F10 to 5 digits (2.56028 / 2.44652). Until this is explained (different set draw, cast or evaluation path), F13 and F18 are not to be read as the same measurement. Also seen in F19 (same code path).
+- **Unexplained difference with F13 (same state, same set seeds):** here θ's $L_D$ / $L_F$ are 3.040952 / 3.045070 and SOAP's decrease on F is 3.2356e-4 and on D 2.97e-6 (a decrease); F13 has 3.041658 / 3.045327, 3.616e-4, and an increase of 1.3e-5 on D. The root-test values along SOAP's step agree with F10 to 5 digits (2.56028 / 2.44652). Until this is explained (different set draw, cast or evaluation path), F13 and F18 are not to be read as the same measurement. Also seen in F19 (same code path). *Note (2026-11-29):* F20 reproduces F18's θ_150 values in the same code path (θ $L_D$ 3.040952, $L_F$ 3.045070; SOAP's decrease on F 3.2356e-4).
 
 ## F19. The order-n series at SOAP's own step, and the order-1 rung of the ladder, at CE θ_150 (measured; A1 stage 2, reference-free run)
 
@@ -444,3 +444,38 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 - SOAP's decrease on F ÷ $d_{(1)}$'s: 0.0036. Series check at SOAP's step and at the rescaled F18 point: pass; at the F18 point itself the gate does not apply (rate 0.937).
 
 *Interpretation (open, one state):* at SOAP's own step the order-1 series misses the real loss by 3.21e-4 nats, about the size of SOAP's decrease on F, while order 2 is within 3.2e-6. The theory admin compares this with its v3 notes.
+
+## F20. SOAP's one-step decrease split into information and operator at CE θ_150 and θ_500 (measured; A1 stage 3, P2)
+
+**Labels:** measured; **1 seed (5), 2 states (CE θ_150 and θ_500, published SOAP, rate 0.025), CE only, preliminary**. The four corners are directions scaled to their line optimum $s_A$ on set A (1024 fresh sequences, seed 31021), inside $\{\hat\rho_{32}>1\}$, the **root-test estimate of R** (order 32, error 2–9%), and scored on F (2048 sequences, seed 31002). They are stand-ins, never $d^*$. P1 is order-1 Gauss–Newton on D, $-G_D^+v$, by CG [truncation: order 1; CG, 250 iterations]. The decision reading (memory share) belongs to the active admin. "Nats" is the primary reading; the contract does not say which reading to use, and the run flags that.
+
+**Provenance** (`$SCRATCH/hn_logs/bso_A1s3_r1/provenance.txt`): host nid003973; commit 94f1d63 (bench last changed at c429151); scoped clean tree (`bs_optimizer/bench` + pinned files) at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_150642_nid003973.log`); `SMOKE OK`; every step exit 0; `PROVENANCE UNCHANGED`; `A1S3 OK`.
+- md5s: `run_a1s3.sh` e87d66ca…, `a1s3_split.py` dd0ce4ed…, `a1late_state.py` c823921c…, `a1s1b_red.py` 974d947d…, `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `bso.py` 567a977a…, `diag.py` e8510814…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2….
+- Pinned inputs: contract `active/inbox/2026-11-29_1434_active-admin_P2-stage3-decomposition.md` (rev 5.2) d40099b3…; F10–F13's `bso_A1s1a_pilot` results.json b4d03042…, theta_150.pt 9fd7c960…, d_soap.pt 6c6fbf1a…; F18's results.json bf58409f…; F19's results.json 552b1131….
+- θ_500 (`state500/`, `a1late_state.py`), checked against the manifest: `theta_500.pt` abecb63c0f48c130eec4fb0405605ad8, `d_soap.pt` 76869d38a2a48430850006cc36e6c4e8, `dlo_standin.pt` 50443195…. Its held-out loss 2.5505597591400146 equals F1c's at that state exactly.
+- Outputs: `combined.json` f70a8d3e012b7a1f4aa044e0ed154ef1; `s150/results.json` 4a822ed3…; `s500/results.json` 10aea5cc…; corner tensors in `s{150,500}/tensors/` (md5s in each manifest).
+
+**Corners** (decrease on F, in nats, at $s_A$; "edge" = the line optimum sits on the edge of the region):
+
+| State | a = (I0,P0) SOAP's direction | b = (I1,P0) SOAP's P on $g_D$ | c = (I0,P1) $-G_D^+m$ | d = (I1,P1) $-G_D^+g_D$ |
+|---|---|---|---|---|
+| θ_150 | 0.001883 ($s_A$ 0.527) | 0.06896 ($s_A$ 1.063, edge) | 0.006499 ($s_A$ 0.001, edge) | 0.06659 ($s_A$ 0.0732, edge) |
+| θ_500 | 0.000984 ($s_A$ 1.894) | 0.01709 ($s_A$ 4.313) | 0.000622 ($s_A$ 0.0025) | 0.02314 ($s_A$ 0.0745, edge) |
+
+- **SOAP's actual step at s = 1 (side by side only):** decrease on F 3.2356e-4 at θ_150 (= F18) and 8.715e-4 at θ_500.
+- **Order-averaged effects:** I = ½[(b−a)+(d−c)] and O = ½[(c−a)+(d−b)].
+  - θ_150: I 0.06358, O 0.001126.
+  - θ_500: I 0.01931, O 0.002847.
+  - Interaction X: −0.00698 (θ_150) and +0.00642 (θ_500).
+- **Memory share I : max(O, 0):** 0.954 in nats (means over the states), 0.927 in shares (per state 0.983 and 0.872).
+- **Fixed-order readings (stated, not resolved):** I at P0 with O at I0 gives 0.947 (nats). I at P1 with O at I1 gives 0.932. Every reading puts the information part above the operator part at both states.
+- **The gradient SOAP's memory reads:** cos(m, $g_D$) is 0.049 at θ_150 and 0.075 at θ_500.
+- **CG:** the relative residual after 250 iterations is 3.41 (θ_150) and 0.77 (θ_500) for corner c, against 0.053 and 0.072 for corner d. **Corner c is not a converged $G_D^+m$.** At θ_150 its edge is reached at $s_A$ 0.001. Read c, and the O built from it, as the operator applied to an unfiltered reading at this CG depth (truncation parameter 250).
+- **Series at the corners (θ_500 only):**
+  - At SOAP's step (s = 1): $\Phi_1-L_D$ 8.0e-6 and $\Phi_2-L_D$ 9.8e-10.
+  - At corner d: $\Phi_1-L_D$ −0.00602 and $\Phi_2-L_D$ −0.00487, against a decrease on D of 0.1663.
+- **Order remainder (θ_150, side by side, INCONCLUSIVE 1b, stand-ins, order of magnitude only):** 0.10045 (F18's lowest-$L_D$ start) − 0.08980 (F19's $d_{(1)}$) = 0.01066.
+- **Contract delta:** the run pinned P2 rev 5.2; the knowledge admin's delta check of rev 5–5.2 (CHANGES 11–16) found nothing in its items (`active/gates/notes/P2_knowledge.md`).
+- **Open consistency flag:** at θ_500 the stage-3 code gives $L_D(\theta)$ 2.548147 and SOAP's decrease on D at s = 1 6.56e-4. `a1late_state.py` gives 2.549817 and 6.07e-4 at the same state and D seed. This is the same kind of code-path difference as F13 against F18; it is not explained.
+
+*Interpretation (open, 1 seed, 2 states):* at both states, most of what the step could gain over SOAP's one-step decrease comes from replacing its first moment with the full-data gradient (the information part). Replacing SOAP's preconditioner with an order-1 Gauss–Newton solve adds little at SOAP's own information, and somewhat more at θ_500 once the information is good (X > 0 there). Both full-data corners reach the region's edge or stay near it. F17's caution applies: one-step gains do not predict end-loss effects.
