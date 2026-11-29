@@ -6,7 +6,7 @@
 #     [YN=64 for the smoke | YSMOKE=<smoke dir>] [YORDERS="1 2 3"] [YITERS=100] [YSTARTB=0] ./runq.sh a1s2_ladder ./run_a1s2_ladder.sh
 # Full run: the 1b run must be complete, end with A1S1B_RED OK and have a verdict that is not INCONCLUSIVE (contract
 # "Dependency"); d_lo = its lowest start's end point, md5 from its manifest.  The smoke may take a 1b smoke as YIN1B.
-# Order: required env; never mix runs; runq check; provenance START; aborts; timeout 2h15m a1s2_ladder.py > run.log;
+# Order: required env; never mix runs; runq check; provenance START; aborts; timeout 135m a1s2_ladder.py > run.log;
 # import subset check; END block, PROVENANCE UNCHANGED, A1S2_LADDER OK.
 set -u
 cd ~/Pushforward_hardness/bs_optimizer/bench || exit 1
@@ -40,7 +40,7 @@ START=$(prov)
   echo "gpu $(nvidia-smi --query-gpu=name,uuid,driver_version --format=csv,noheader 2>/dev/null)"
   echo "image $(shifterimg lookup $IMG 2>/dev/null) ($IMG)"
   echo "env Y*: $(env | grep '^Y' | sort | tr '\n' ' ')"
-  echo "dtype float64; data seeds D 31001 F 31002; smoke $SMOKE; d_lo = $YDLO (1b lowest start '$LOW'); hard stop timeout 2h15m"
+  echo "dtype float64; data seeds D 31001 F 31002; smoke $SMOKE; d_lo = $YDLO (1b lowest start '$LOW'); hard stop timeout 135m"
   echo "check_repro log: ${REPRO_LOG:-none found on $(hostname)}; its ARM line: $(grep -h '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | tail -1)"
   echo "== START"; echo "$START"; } > "$P"
 abort() { echo "ABORT: $*" | tee -a "$P"; exit 3; }
@@ -77,7 +77,7 @@ echo "1B OK: $YIN1B ($YIN1BMD5); d_lo $YDLO ($YDLOMD5)" | tee -a "$P"
 
 timeout --signal=TERM --kill-after=120 2h15m shifter --image=$IMG python -u a1s2_ladder.py > "$YOUT/run.log" 2>&1
 RC1=$?
-echo "a1s2_ladder.py exit $RC1$([ $RC1 -eq 124 ] && echo ' (timeout 2h15m: partial results per order in results.json)')" | tee -a "$P"
+echo "a1s2_ladder.py exit $RC1$([ $RC1 -eq 124 ] && echo ' (timeout 135m: partial results per order in results.json)')" | tee -a "$P"
 
 RC3=0                                                            # import subset check (run_a1s1a.sh)
 LIST=$(md5sum $(for f in $FILES; do readlink -f $f; done))

@@ -39,6 +39,7 @@ import sys
 import time
 
 import torch
+from torch.func import jvp
 
 import yardstick_seq as ys
 import series
@@ -55,7 +56,19 @@ F_FWD, rot_flops = bso.F_FWD, bso.rot_flops
 Bh = B // 2
 ATT = NB * 4 * T * D / bso.F_TOK          # attention share of a forward pass (as bso.py)
 ARM0 = dict(opt="oh1", basis="true", prec="sqrtv", gain="const", lamavg="pi1", trans="none", eta="sched", lr0=0.025, c=1.0,
-            b1=0.9, b2=0.95, eps=1e-8, vema=0.95, pf=10, k=4, kR=24, rsub=B, rcap=0.999, decay=0, aj="filt", bugT=0)
+            b1=0.9, b2=0.95, eps=1e-8, vema=0.95, pf=10, k=4, kR=24, rsub=B, rcap=0.999, decay=0, aj="filt", bugT=0,
+            rint=1, xfit=0, a1="filt", gne=1, ngrid=61, beyond="cap")
+# v2 options (defaults = v1 behaviour):
+#   rint n   root test every n steps; in between the cap is carried as an output-space radius, eta <= R_last |z_1(u_last)| / |z_1(u)|
+#            [truncation: radius moved to a new direction]
+#   xfit 1   scale (line objective or jvp's a_1 and u^T G u) read on the NEXT pool batch, independent of u; its raw residual is
+#            used (unbiased for those points; no filter).  The last step uses one extra batch from its own generator.
+#   a1 'shrink'  control: a_1 = m.u + sum_k chi_k^2 sig_k^2 / lambda_k (removes this reading's noise from m.u; gn prec only)
+#   gne n    sampled-output gradients (lambda reading; 'samp' GG) every n steps; on other steps lambda is kept and GG is decayed
+#            by its own weight with no reading
+#   ngrid    log-grid points of the line search (61 = v1)
+#   beyond 'real'  jvp arms: when c eta* > R, take the best REAL batch loss among 5 points from R to c eta* (no cap; 5 forwards)
+#   decay 1  linear decay multiplies the line step too (v1: jvp only)
 
 
 def series_flops(k, frac=1.0):
@@ -89,7 +102,7 @@ class OH1(SOAP):
         fl, chis = 0.0, []
         for i, p in enumerate(self.params):
             st = self.state[p]
-            gbas = g[i] if a["basis"] == "true" else s[i]
+            gbas = g[i] if a["basis"] == "true" else (s[i] if s is not None else torch.zeros_like(g[i]))
             if "Q" not in st:                                 # published first step: initialise, no move
                 st["step"] = 0
                 st["exp_avg"], st["exp_avg_sq"] = torch.zeros_like(g[i]), torch.zeros_like(g[i])
@@ -151,6 +164,14 @@ class OH1(SOAP):
                 ea.copy_(prior + chi * nu)
                 chis.append(float(chi.mean()) if torch.is_tensor(chi) else chi)
                 mh = ea
+            if a["a1"] == "shrink" and a["prec"] == "gn" and ga is not None:   # v2: sum_k chi_k^2 sig_k^2 / lambda_k
+                sg2 = (P(ga[i]) - P(gb[i])) ** 2 / 4
+                lam_ = st["lam"]
+                tol_ = max(p.shape) * torch.finfo(lam_.dtype).eps * float(lam_.max())
+                pre_ = torch.where(lam_ > tol_, 1 / lam_.clamp_min(1e-300), torch.zeros_like(lam_))
+                chi_ = chis[-1]
+                st["shr"] = float((torch.as_tensor(chi_) ** 2 * sg2 * pre_).sum())
+                nrot += 2
             eas.mul_(b2).add_(gp.square(), alpha=(1.0 - b2))  # SOAP's second moment (also orders the basis at refresh)
             if a["prec"] == "sqrtv":
                 denom = eas.sqrt().add_(a["eps"])
@@ -234,7 +255,7 @@ def line_terms(zs, y, mu_dot):
     return ah, chi, dl
 
 
-def line_min(zs, y, dl, top):
+def line_min(zs, y, dl, top, ngrid=61):
     """minimise batch_loss(z(eta)) - L0 + sum_j eta^j dl_j on (0, top): 61 log points, then 25 golden-section steps"""
     L0 = float(batch_loss_grid(zs, y, torch.zeros(1, 1, 1, 1, dtype=zs[0].dtype, device=DEV))[0])
     nphi = [0]
@@ -245,7 +266,7 @@ def line_min(zs, y, dl, top):
         nphi[0] += len(es_list)
         return [float(lv[i]) - L0 + sum(e ** (j + 1) * dl[j] for j in range(len(dl))) for i, e in enumerate(es_list)]
 
-    grid = [top * 10 ** (-6 + 6 * i / 60) for i in range(61)]
+    grid = [top * 10 ** (-6 + 6 * i / (ngrid - 1)) for i in range(ngrid)]
     v = []
     for g0 in range(0, len(grid), 8):
         v += vals(grid[g0:g0 + 8])
@@ -274,12 +295,20 @@ def run_oh1(arm, K, pool, label):
     mem = 2 + (1 if need_s and (a["prec"] == "gn" or a["trans"] == "gnd") else 0) + (2 if a["gain"] in ("pi1", "ema") else 0) \
         + (1 if a["trans"] != "none" else 0) + (1 if a["trans"] == "exact" else 0)
     chk = int(E("YCHK", "0"))
+    Rst = dict(k=None, n1=None, Rout=None)
+    gx = torch.Generator(device=DEV).manual_seed(9090 + ys.SEED)
+
+    def xnext(k):
+        if k * B + B <= pool[0].shape[0]:
+            return pool[0][k * B:(k + 1) * B], pool[1][k * B:(k + 1) * B]
+        return ys.draw(B, gx)
     flops, hl, diag, pold, ncap, nstep, tsec = 0.0, [], [], None, 0, 0, time.time()
     for k in range(1, K + 1):
         x, y = pool[0][(k - 1) * B:k * B], pool[1][(k - 1) * B:k * B]
         q = [v.detach().requires_grad_(True) for v in plist]
         qd = dict(zip(names, q))
         ga = gb = s = sa = sb = gold = None
+        do_s = need_s and ((k - 1) % a["gne"] == 0 or k <= 2)      # steps 1-2: SOAP init, then the first lambda
         if not need_h:                                       # exactly run_soap's gradient
             L = ys.loss_fn(ys.fwd(qd, x), y)
             if not math.isfinite(float(L)):
@@ -292,15 +321,15 @@ def run_oh1(arm, K, pool, label):
                 L = ys.loss_fn(z, yh)
                 if not math.isfinite(float(L)):
                     break
-                gh.append(torch.autograd.grad(L, q, retain_graph=need_s))
-                if need_s:
+                gh.append(torch.autograd.grad(L, q, retain_graph=do_s))
+                if do_s:
                     sv = bso.sampled_vector(z.detach(), gen)
                     shh.append(torch.autograd.grad((z * sv).sum() / (Bh * T), q))
             if len(gh) < 2:
                 hl.append((k, flops, float("nan"))); break
             ga, gb = gh
             g = [0.5 * (u_ + v_) for u_, v_ in zip(ga, gb)]
-            if need_s:
+            if do_s:
                 sa, sb = shh
                 s = [0.5 * (u_ + v_) for u_, v_ in zip(sa, sb)]
                 flops += 2 * F_FWD
@@ -323,52 +352,92 @@ def run_oh1(arm, K, pool, label):
         else:
             u = opt.us()
             mdot = sum(float((opt.state[v]["mf"] * uu).sum()) for v, uu in zip(plist, u))
+            if a["a1"] == "shrink":                       # v2 control: remove this reading's noise from m.u (M3 posterior)
+                mdot += sum(opt.state[v].get("shr", 0.0) for v in plist)
+            xe, ye = (xnext(k) if a["xfit"] else (x, y))  # v2 xfit: the step's scale read on a batch independent of u
             p64 = {kk: v.detach().double() for kk, v in zip(names, plist)}
             u64 = {kk: uu.double() for kk, uu in zip(names, u)}
+            line = a["eta"] == "line"
+            zs, z1n = None, None
+            fresh = Rst["k"] is None or (k - Rst["k"]) >= a["rint"]
             with torch.no_grad():
-                if a["rsub"] >= B and a["eta"] == "line":
-                    Rv, zR = root_R(p64, u64, x, max(a["kR"], a["k"]))
-                    zs = zR[:a["k"] + 1]
-                    flops += series_flops(max(a["kR"], a["k"]))
-                else:
-                    Rv, _ = root_R(p64, u64, x[:a["rsub"]], a["kR"])
-                    flops += series_flops(a["kR"], a["rsub"] / B)
-                    zs = None
-            top = a["rcap"] * Rv if math.isfinite(Rv) else float("inf")
+                if fresh:
+                    if a["rsub"] >= B:
+                        Rv, zR = root_R(p64, u64, xe, max(a["kR"], a["k"]) if line else a["kR"])
+                        flops += series_flops(max(a["kR"], a["k"]) if line else a["kR"])
+                        if line:
+                            zs = zR[:a["k"] + 1]
+                    else:
+                        Rv, zR = root_R(p64, u64, xe[:a["rsub"]], a["kR"])
+                        flops += series_flops(a["kR"], a["rsub"] / B)
+                    Rst["k"], Rst["n1"] = k, float(zR[1].double().norm()) * (B / zR[1].shape[0]) ** 0.5
+                    Rst["Rout"] = Rv * Rst["n1"] if math.isfinite(Rv) else float("inf")
+                if line and zs is None:
+                    zs, _ = series.taylor(p64, u64, xe, a["k"])
+                    flops += series_flops(a["k"])
             if a["eta"] == "jvp":
-                den = bso.uGu({kk: v.detach() for kk, v in zip(names, plist)}, x, dict(zip(names, u)))
+                z_, dz_ = jvp(lambda q_: ys.fwd(q_, xe), ({kk: v.detach() for kk, v in zip(names, plist)},),
+                              (dict(zip(names, u)),))
                 flops += 3 * F_FWD
-                es = -mdot / den if den > 0 else 0.0
-                eta = a["c"] * es * ((1 - (k - 1) / K) if a["decay"] else 1.0)
+                N_ = z_.shape[0] * z_.shape[1]
+                if LOSS == "mse":
+                    den = float((dz_ ** 2).sum()) / N_
+                else:
+                    pr_ = torch.softmax(z_, -1)
+                    den = float(((pr_ * dz_ ** 2).sum(-1) - (pr_ * dz_).sum(-1) ** 2).sum()) / N_
+                z1n = float(dz_.double().norm())
+                num = -(float((resid0(z_, ye) * dz_).sum()) / N_ if a["xfit"] else mdot)   # xfit: fresh-batch a_1
+            else:
+                z1n = float(zs[1].norm())
+            if not fresh:                                 # v2 rint: carried cap, output-space radius / |z_1(u)|
+                Rv = Rst["Rout"] / max(z1n, 1e-300)
+            top = a["rcap"] * Rv if math.isfinite(Rv) else float("inf")
+            dec = (1 - (k - 1) / K) if a["decay"] else 1.0
+            if a["eta"] == "jvp":
+                es = num / den if den > 0 else 0.0
+                eta = a["c"] * es * dec
                 if eta > top:
-                    eta, capped = top, 1
+                    capped = 1
+                    if a["beyond"] == "real":             # v2 (theory admin c): real loss beyond R, no cap
+                        cands = [top * (eta / top) ** (i / 4) for i in range(5)]
+                        with torch.no_grad():
+                            lv = [float(ys.loss_fn(ys.fwd({kk: (v + e_ * uu).detach() for kk, v, uu in zip(names, plist, u)}, xe), ye))
+                                  for e_ in cands]
+                        flops += 5 * F_FWD
+                        eta = cands[min(range(5), key=lambda i: lv[i])]
+                    else:
+                        eta = top
             else:
                 with torch.no_grad():
-                    if zs is None:
-                        zs, _ = series.taylor(p64, u64, x, a["k"])
-                        flops += series_flops(a["k"])
-                    ah, chij, dl = line_terms(zs, y, mdot)
-                    if a["aj"] == "batch":
+                    ah, chij, dl = line_terms(zs, ye, mdot)
+                    if a["xfit"]:                         # fresh batch: its raw residual is unbiased for these points
+                        dl = [0.0] * len(dl)
+                    elif a["aj"] == "batch":
                         dl = [dl[0]] + [0.0] * (len(dl) - 1)
                     if not math.isfinite(top):
                         top = 1e3
-                    eta, phi_e, nphi = line_min(zs, y, dl, top)
+                    eta, phi_e, nphi = line_min(zs, ye, dl, top, a["ngrid"])
                     flops += nphi * (a["k"] + 5) * B * T * O
                     capped = int(eta > 0.98 * top)
+                    eta *= dec
                     extra = dict(chij=chij, ah=ah, phi=phi_e)
-                    if chk and k % chk == 0:              # debug: predicted (old, fixed objectives) vs held-out change
-                        dl_old = [dl[0]] + [0.0] * (len(dl) - 1)
-                        _, chi_, dl_new = line_terms(zs, y, mdot)
-                        eo, po, _ = line_min(zs, y, dl_old, top)
-                        en, pn, _ = line_min(zs, y, dl_new, top)
-                        h0 = ys.held({kk: v.detach() for kk, v in zip(names, plist)})
-                        meas = lambda e_: ys.held({kk: (v + e_ * uu).detach() for kk, v, uu in zip(names, plist, u)}) - h0
-                        gdot = sum(float((gg * uu).sum()) for gg, uu in zip(g, u))
-                        if a["rsub"] < B:
-                            print("  CHK k=%d R(rsub=%d)=%.4g R(full batch)=%.4g" % (k, a["rsub"], Rv, root_R(p64, u64, x, a["kR"])[0]))
-                        print("  CHK k=%d R=%.4g | old: eta %.4g pred %.4g meas %.4g | fixed: eta %.4g pred %.4g meas %.4g | chi_j %s"
-                              " | g.u %.4g a^_1 %.4g" % (k, Rv, eo, po, meas(eo), en, pn, meas(en),
-                                                       " ".join("%.3f" % c_ for c_ in chi_), gdot, ah[0]), flush=True)
+            if chk and k % chk == 0:                      # debug readouts
+                with torch.no_grad():
+                    R24, zc = root_R(p64, u64, x, 24)
+                    R12 = rootR.radius(torch.stack(zc[:13]))
+                h0 = ys.held({kk: v.detach() for kk, v in zip(names, plist)})
+                meas = ys.held({kk: (v + eta * uu).detach() for kk, v, uu in zip(names, plist, u)}) - h0
+                print("  CHK k=%d R used %.4g (%s) | fresh R24 %.4g R12 %.4g (R12/R24 %.3f) | eta %.4g capped %d | held change %.4g"
+                      % (k, Rv, "fresh" if fresh else "carried %d steps" % (k - Rst["k"]), R24, R12, R12 / R24, eta, capped, meas),
+                      flush=True)
+                if line and not a["xfit"]:
+                    dl_old = [dl[0]] + [0.0] * (len(dl) - 1)
+                    eo, po, _ = line_min(zs, ye, dl_old, top, a["ngrid"])
+                    _, _, dl_new = line_terms(zs, ye, mdot)
+                    en, pn, _ = line_min(zs, ye, dl_new, top, a["ngrid"])
+                    mm = lambda e_: ys.held({kk: (v + e_ * uu).detach() for kk, v, uu in zip(names, plist, u)}) - h0
+                    print("  CHK k=%d old: eta %.4g pred %.4g meas %.4g | fixed: eta %.4g pred %.4g meas %.4g" % (
+                        k, eo, po, mm(eo), en, pn, mm(en)), flush=True)
         nstep += 1
         ncap += capped
         opt.apply(eta)

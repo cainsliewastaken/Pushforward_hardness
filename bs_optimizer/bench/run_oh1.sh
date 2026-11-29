@@ -3,7 +3,7 @@
 # derived design arms on top of it, CE, seed 5, K steps.  Order: check_repro.sh, then a smoke run (SMOKE steps), then the full run;
 # the runs go through runq.sh.  Provenance as sweep0b.sh: clean bs_optimizer tree, check_repro log, md5 of every file the result
 # depends on, recorded at start and end and compared.
-# Usage: run_oh1.sh [K]   (K=600)   env: SMOKE=n (only the smoke run, n steps), YSEEDS (default "5"), OUT (default below)
+# Usage: run_oh1.sh [K]   (K=600)   env: ARMSET=v1|v2, SMOKE=n (only the smoke run, n steps), YSEEDS (default "5"), OUT (default below)
 set -u
 CODE=$(cd "$(dirname "$0")" && pwd)                     # where oh1.py lives (held/oh1 now; bench/ once committed)
 BENCH=~/Pushforward_hardness/bs_optimizer/bench
@@ -20,25 +20,52 @@ ARMS='[{"opt":"soap","lr0":0.025},
  {"basis":"samp","prec":"gn","gain":"pi1","trans":"exact","eta":"line"},
  {"basis":"samp","prec":"gn","gain":"pi1","trans":"gnd","eta":"jvp","c":1}]'
 NARMS=7
+if [ "${ARMSET:-v1}" = v2 ]; then   # OH1 v2 (contract held/oh1/2026-11-29_worker_OH1-revive-v2.md), provisional list
+  C='"basis":"samp","prec":"gn","trans":"gnd","gne":2,"rint":10,"gain":"const"'
+  ARMS="[{\"opt\":\"soap\",\"lr0\":0.025},{$C,\"eta\":\"jvp\",\"xfit\":1},{$C,\"eta\":\"jvp\",\"xfit\":1,\"beyond\":\"real\"},{$C,\"eta\":\"line\",\"k\":2,\"xfit\":1},{$C,\"eta\":\"jvp\",\"xfit\":1,\"decay\":1}]"
+  NARMS=5
+  OUT=${OUT_V2:-$OUT}
+fi
 prov() {
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
   echo "git status of bs_optimizer (must be empty):"; git -C $GITDIR status --porcelain bs_optimizer
   md5sum $CODE/run_oh1.sh $CODE/oh1.py $CODE/test_oh1.py $BENCH/bso.py $BENCH/series.py $BENCH/rootR.py $BENCH/yardstick_seq.py \
          $BENCH/runq.sh $BENCH/check_repro.sh $SOAPPY
 }
+# Nested-lock guard (fix 2026-11-29: the node ran this script under runq.sh, and the inner runq calls waited for the lock their
+# own parent held).  If the lock in use (RUNQ_LOCK or the global one) is owned by an ancestor of this shell, we are already
+# inside it: run commands directly and honour REPRO_LOG (the lane's completed check_repro log) instead of calling check_repro.sh.
+LOCKDIR=${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}
+INSIDE=0
+OWNPID=$(awk '{print $2}' "$LOCKDIR/owner" 2>/dev/null)
+if [ -n "$OWNPID" ] && [ "$(awk '{print $1}' "$LOCKDIR/owner" 2>/dev/null)" = "$(hostname)" ]; then
+  P=$$; while [ -n "$P" ] && [ "$P" -gt 1 ]; do [ "$P" = "$OWNPID" ] && { INSIDE=1; break; }; P=$(awk '{print $4}' /proc/$P/stat 2>/dev/null); done
+fi
+RQ() { if [ $INSIDE = 1 ]; then shift; "$@"; else $BENCH/runq.sh "$@"; fi; }
+repro() {
+  if [ -n "${REPRO_LOG:-}" ] && [ -f "$REPRO_LOG" ]; then
+    G=$(grep '^ARM' "$REPRO_LOG" | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
+    [ "$G" = "1.3642" ] && echo "REPRO OK ($G from the lane's log; log $REPRO_LOG)" || echo "REPRO FAIL: REPRO_LOG $REPRO_LOG gives '$G'"
+  elif [ $INSIDE = 1 ]; then      # check_repro.sh's own check, run directly (we already hold the lock)
+    L=$OUT/check_repro_inline.log
+    env YSEED=5 YLOSS=ce YARMS='[{"opt":"soap","lr0":0.02}]' shifter --image=nersc/pytorch:26.01.01 python -u $BENCH/bso.py 600 > $L 2>&1
+    G=$(grep '^ARM' "$L" | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
+    [ "$G" = "1.3642" ] && echo "REPRO OK ($G inline under the held lock; log $L)" || echo "REPRO FAIL: expected 1.3642, got '$G' (log $L)"
+  else $BENCH/check_repro.sh; fi
+}
 START=$(prov)
 if [ -n "$(git -C $GITDIR status --porcelain bs_optimizer)" ]; then echo "ABORT: bs_optimizer has uncommitted changes"; exit 3; fi
-if [ -n "${SMOKE:-}" ] && [ -n "${SKIP_REPRO:-}" ]; then R="REPRO OK (skipped: debug smoke; log none)"; else R=$($BENCH/check_repro.sh); fi; echo "$R"
+if [ -n "${SMOKE:-}" ] && [ -n "${SKIP_REPRO:-}" ]; then R="REPRO OK (skipped: debug smoke; log none)"; else R=$(repro); fi; echo "$R"
 case "$R" in "REPRO OK"*) ;; *) echo "STOP: reproduction check failed"; exit 1;; esac
 REPRO_LOG=$(echo "$R" | sed -n 's/.*log \(.*\))$/\1/p')
 { echo "host $(hostname) pid $$ start $(date -Is)"
   echo "gpu $(nvidia-smi --query-gpu=name,uuid,driver_version --format=csv,noheader 2>/dev/null)"
   echo "image $(shifterimg lookup nersc/pytorch:26.01.01 2>/dev/null) (nersc/pytorch:26.01.01)"
-  echo "check_repro log: $REPRO_LOG"
+  echo "check_repro log: $REPRO_LOG ; inside an outer lock: $INSIDE ($LOCKDIR)"
   echo "arms: $ARMS"
   echo "== START"; echo "$START"; } > $OUT/provenance.txt
 run() {   # run LABEL STEPS SEED FILE ARMJSON   (one process per arm: each well under 10 min at K=600)
-  $BENCH/runq.sh $1 env YSEED=$3 YLOSS=ce YARMS="$5" YOUT=$OUT/$4.json \
+  RQ $1 env YSEED=$3 YLOSS=ce YARMS="$5" YOUT=$OUT/$4.json \
     timeout 15m shifter --image=nersc/pytorch:26.01.01 python -u $CODE/oh1.py $2 > $OUT/$4.log 2>&1
 }
 arm() { shifter --image=nersc/pytorch:26.01.01 python -c "import json,sys; print(json.dumps([json.loads(sys.argv[1])[int(sys.argv[2])]]))" "$ARMS" $1 2>/dev/null; }
