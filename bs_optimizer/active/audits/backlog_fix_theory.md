@@ -28,3 +28,19 @@ VERDICT: FIX (one item, new: a stale line that my backlog audit missed because i
 - **F2 at MSE (rate 0.01):** ratio (top linearised rate) × $1/\hat m$ = 0.90–1.00 (70%). Per source, linearised against exact tanh1 $r_u$ within 0.95–1.05 (65%). F2's order-8 root-test reading above the linearised edge is again the estimator's upward bias (70%).
 - **F8's MSE capped points:** outside $\{\hat m<1\}$ on $D$ at most points (80%).
 - **θ_150:** my backlog values (0.93 / 0.81 / 0.89; both capped starts outside, 95%) are scored against 1b Phase A's fact once it is merged.
+
+## Recheck 2 (HEAD 5709606): M2 at A1 l.135, and the whole A1 file read for theory statements
+
+**VERDICT: PASS** (two non-blocking wording notes).
+
+- **M2 (now l.135): PASS.** The old sentence is struck. The new one says the drift is "the estimator's drift, cause (1) of R-H2b: an estimator used where the theory is exact (calibration CAL22). It is not a theory gap". The "Tasks raised" line for A1-T-asym carries the same reclassification. Both match R-H2b and C9.
+- **The rest of the 1a outcome (l.130–134), changed in 5709606: PASS.** "Left R", "inside R" and "outside R" now read "the root-test estimate of R" or "the root-test estimate", all citing F10/F12/F13. l.131 is correct as a theory statement: R is open, and $\{\hat m<1\}$ contains a neighbourhood of 0, since $\hat m$ is homogeneous of degree 1 (H1 §3.2) and $\nabla L_D(\theta)\ne0$, so the constrained infimum is strictly below $L_D(\theta)$.
+- **The full file (l.1–164), every theory statement:**
+  - l.17 (best step, BEST_STEP §4, Theorem 5), l.21 (`lbmin` labelled "inside the *linearised estimate*"), l.31 and l.41 (R from $\hat m$, H1, G′ checked, root test as a cross-check): no misstatement.
+  - l.45 (orders $n=1..6$ as a parameter): no misstatement.
+  - l.112 (MALA criterion on $\mathbb E_{\mu_\beta}J$ and on $\hat Y$, not on the mean of $d$, because (U) fails under ties): correct. Tied best steps share their outputs under the §5.1 symmetries, and Theorem 5.2 gives concentration in $J$.
+  - l.139–145 and l.159–163 (feasibility $\hat m<1$; certification with H1's sampling criterion labelled not exact; per-iterate certification unaffordable; homogeneity exact; (S) checked per point; boundary branch points undecided): no misstatement.
+  - No line uses an estimate where the theory is exact.
+- **Non-blocking notes:**
+  - (w1) l.31 and l.159 say "the radius is $1/\hat m$". Strictly, the radius is at least $1/\hat m$ (E1), and equal when G′ holds at the attaining LayerNorm (E2; inner LN [open]). l.159 states this in the same bullet, so it is precision only.
+  - (w2) l.48 uses $m$ for the memory's estimate ("$\bar g$ in place of $m$"), which collides with Theorem 3's $m=\max_ur_u$ used elsewhere in the file. Rename one when stage 3's contract is written.

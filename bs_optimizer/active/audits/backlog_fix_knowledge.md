@@ -62,3 +62,32 @@ VERDICT:
 Fix: replace "R" with "the root-test estimate" in those three places, in place, with no new lines.
 
 Not mine, noted only: l.130 still records "M2 … is a theory gap". That is the R-H2b worked example (its cause was (1), an estimator), and it is for the theory admin.
+
+## Recheck 2 (commit 5709606, `git diff HEAD~1 HEAD -- bs_optimizer/active`; full A1 file read)
+
+VERDICT: **PASS** on my items, for both files.
+
+### A1_reference_and_ladder.md
+
+The three lines I flagged have moved: old l.128, 129 and 146 are now l.132, 133 and 150, after line shifts. All are fixed in place:
+- l.132: "SOAP's step is inside the root-test estimate on $D$ and $F$ [F10]". Matches F10.
+- l.133: "position relative to the root-test estimate is undetermined … the pcg2 start is outside the root-test estimate, stably [F12]". Matches F12 l.307–308.
+- l.150: "raised $L_F$ above θ's outside the root-test estimate [F13]". Matches F13 l.321.
+
+Other lines checked:
+- l.130 reads "left the root-test estimate of R within its first 25-iteration block [F12]". It is labelled an estimate, so it passes R-H2. It could match F12's exact wording ("left the root-test estimate"), but that is optional.
+- l.135: M2 is reclassified as the estimator's drift (R-H2b cause (1), CAL22). It is the theory admin's item, but it is consistent with F10 l.278.
+- l.136: 73–95% is still correct (1.731 and 1.955).
+- **F1b → F1c:** l.9 and l.90 cite F1b as "superseded by F1c", and l.104 and l.154 cite F1c. That is correct (F1b's heading says "superseded by F1c").
+- **A full-file grep** of every other mention of R (l.17, 21, 31, 41, 56) finds the exact object or a labelled estimate ("the *linearised estimate* of R", l.21, which matches F8). No line calls an estimate R. The use of 1/m̂ in l.31 is the theory admin's.
+
+### A6_remeasure_soap_facts.md
+
+My three points from §3 are all in:
+1. The F8 cap is the exact $\{\hat m<1\}$ from `theory/H1_removable_sources.md`, with G′ at the attaining source. The linearised edge and the root test are cross-checks only, and a G′-inconclusive point is named "a subset of R" (l.13–16).
+2. The F8 part, and the F2 R readouts, wait on the 1b code passing Phase A's exact-side checks (l.17).
+3. The tuned rates are from F1c, "CE 0.025, MSE 0.015" (l.6, l.11). F1b is cited only as superseded.
+
+The overlap with A1-T-rootlin (l.18–21) matches rootlin's own section: A6 re-measures decreases at the tuned rates, rootlin computes $\hat m$ at the old states, and neither repeats the other. The facts are labelled preliminary (l.6), and the cited rates match F1c and F2. **PASS.**
+
+Note: A6 was opened by the knowledge admin and edited by the active admin. The edits match what I asked for, so I accept them as A6's content.
