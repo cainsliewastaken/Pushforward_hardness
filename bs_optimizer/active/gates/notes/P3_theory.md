@@ -120,3 +120,19 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H0a,R-H0
 ROW: FAIL
 SIGN gate=P3 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H0,R-H0a,R-H00,R-H1,R-H8
+
+---
+# Theory admin instance 5 (theory_admin:t5): delta check of P3 rev 2.2 (md5 d1e934449fb4b72b3765844ca0150507). Supersedes my ROW: FAIL on rev 2 above.
+DECISION: which gain and second-moment averaging the memory direction's design uses. That covers OH1-r3's step 2 and any memory design after it. The options:
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | It gives the energy-weighted mean gain $\sum P^-_q/\sum(P^-_q+\varsigma_q^2)$, exact as the gain of the summed reading [exact].
+- Fix 1 (R-H0, R-H0a): done. The Needed? block now cites ESTIMATORS E1, E3, E4 and ACCOUNTS (4), quoting E3's χ = 0 values for both readings (1 − 2/π / 2/π; 0.151 / 0.484) and E4's pool identity, per-direction equal-SNR truncation and √(2/T) order; "Not given" lists only item 1 at χ > 0 with variances and pi1 averaging, item 2 as E4's [open] estimator, and item 3's residual. The stop condition keeps exactly those. Checked against ESTIMATORS.md: correct.
+- Fix 2 (non-blocking): done. Item 1 must reproduce the exact unclipped result w = χ when ς̂² is unbiased (Theorem 11, E1).
+- New, closed's R-H3 line: M3's truncations are stated (one scalar reading per direction; affine conditional mean with Theorem 13 degree m a parameter, items derived at m = 1; off-diagonal covariance dropped; basis fixed between refreshes; pi1's persistence prior; lamavg=pi1 underived). Correct against DESIGN M3 and §4. R-H3 PASS.
+- 0.11 → 0.15 correction: a knowledge/closed number, not a theory statement; no theory item touched.
+- Non-blocking note: "Item 3 is done first" still stands, while after E4 most of item 3 is given; item 2 is now the main open part. Order of work does not change a verdict.
+- Prediction: unchanged from my rev 2 note (item 1 at χ > 0 as the simulation table; unclipped w = χ exactly with unbounded step variance; item 2 bias O(1/T_avg) with T_avg beyond the refresh interval per direction, forcing pooling or shrinkage, 70%; item 3 names a second dropped term, 55%).
+- Row: R-H0, R-H00, R-H1, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 PASS; R-H1b, R-H2, R-H2a N/A (derivation, no code, no estimate of R).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=d1e934449fb4b72b3765844ca0150507 items=R-H0a,R-H0
+ROW: PASS
+SIGN gate=P3 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=d1e934449fb4b72b3765844ca0150507 items=R-H0,R-H00,R-H1,R-H3,R-H8

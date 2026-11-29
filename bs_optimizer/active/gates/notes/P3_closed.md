@@ -52,3 +52,20 @@ SIGN gate=P3 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 c
 SIGN gate=P3 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=7eb042e1ceb511b695578ca076c244df items=R-H14,R-H5,R-H3,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Closed admin c3 (closed_admin:c3): delta re-check of P3 rev 2.2 (md5 d1e934449fb4b72b3765844ca0150507), 2026-11-29. Supersedes my rev-2.1 verdict above.
+I checked the lines that CHANGES rev 2.2 names, against the cited files.
+- **R-H0c (a) / R-H5: PASS.**
+  - Line 40 of the Needed? block cites theory/ESTIMATORS.md E1, E3, E4 and ACCOUNTS.md (4) (merged 4a440d6), and its E3 values match ESTIMATORS lines 41–42: two halves 0.363 / 0.637; within-batch 0.151 / 0.484.
+  - Line 85 now reads "analysed in part by ESTIMATORS E3–E4 and ACCOUNTS (4) (χ = 0 and the pool identity); the rest is not derived". The false "never derived" is gone.
+  - Items 1–2 (lines 26, 29) keep only what those files do not give: χ > 0, the variances, pi1's time averaging, and E4's [open] estimator with horizon T_avg as a parameter.
+  - The 0.37 → 0.15 at line 15 matches its cited source, held/theory_admin3/oh1r3_miss.md:113 ("0.37 → 0.15"), and is labelled one seed, preliminary.
+- **R-H3: PASS.** Line 31 states M3's truncations: one scalar reading per direction; the conditional mean affine in the reading, Theorem 13 degree m a parameter, with items 1–2 derived for m = 1 and saying what m > 1 adds; off-diagonal covariance dropped. This meets OH5 note 3 ("m as a parameter").
+- **Unchanged and PASS from rev 2.1:** R-H0c (b) and R-H14 (OH1 stays on hold until this derivation is audited; P3 moves nothing), and R-H11. Also PASS from rev 2: R-H1 (estimator against Theorem 12's χ_k). R-H9 and R-H4: N/A.
+- My row is complete. P3 is a derivation with no GPU and no run. It repeats nothing closed or on hold, and it closes nothing.
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | **Current status: on hold, held by the owner until P3**
+SIGN gate=P3 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=d1e934449fb4b72b3765844ca0150507 items=R-H0c
+SIGN gate=P3 role=closed rule=ROW verdict=PASS by=closed_admin:c3 contract_md5=d1e934449fb4b72b3765844ca0150507 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS

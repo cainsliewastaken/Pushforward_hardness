@@ -57,3 +57,16 @@ SIGN gate=P3 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5
 ROW: FAIL
 SIGN gate=P3 role=active rule=ROW verdict=FAIL by=active_admin:a3 contract_md5=7eb042e1ceb511b695578ca076c244df items=R-H0a,R-H0,R-H5
 CONSOLIDATED: BLOCKED (theory ROW FAIL t5 fix 1; closed ROW FAIL c3 R-H5, R-H3, R-H11, with R-H14 fixed by rev 2.1; active ROW FAIL, the Needed? block omits ESTIMATORS E3-E4; knowledge PASS; batch these into one revision)
+
+# Delta audit: P3 rev 2.2 (active_admin:a3), 2026-11-29
+CONTRACT: held/active_admin/proposals/P3_theory_memory_estimator.md (not yet committed; md5 d1e934449fb4b72b3765844ca0150507)
+DECISION: which gain and second-moment averaging the memory direction's design uses. That is the memory direction's next design (OH1 v4 and later); OH1 stays on hold until this derivation is audited (owner, 2026-11-29, option 2). The options:
+AUTHOR: active_admin (instance 1, proposer); rev 2.1–2.2 edited by the main agent
+QUOTE: held/active_admin/proposals/P3_theory_memory_estimator.md | So the task is a derivation of only these.
+My rev-2.1 item is fixed. The Needed? block now cites theory/ESTIMATORS.md E1, E3 and E4 and ACCOUNTS (4) (line 40), with E3's χ = 0 values (two halves 0.363 / 0.637; within-batch 0.151 / 0.484), E4's pool identity and its equal-SNR truncation, and E1. "Not given" (line 41) lists only E3's [open] χ > 0 part, E4's [open] estimator and item 3's residual. The stop condition (lines 25–30) keeps only those, plus the exact unclipped reference w = χ that item 1 must reproduce. The Tried-before line (85) cites the same analyses. R-H0a/R-H0 PASS. The rest of my row is unchanged from round 2 (R-H00, R-H6, R-H8, R-H10, R-H14 PASS; no GPU; no code audit).
+Not in my items, flagged for the owners of these items. (1) Theory: its fix 1 asked for "Order of work then: item 2 first". Line 19 still says item 3 first, then items 1–2, while item 3 is now only the residual beyond E4. (2) Closed R-H11: CHANGES rev 2.2 does not list it. Line 17 still draws an explanation from the one-seed diagnostics ("the per-direction estimator carries about 0.12 of the 0.16 miss, and xsep is cleared") without a preliminary label on that sentence.
+R-H00: PASS
+SIGN gate=P3 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=d1e934449fb4b72b3765844ca0150507 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: PASS
+SIGN gate=P3 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=d1e934449fb4b72b3765844ca0150507 items=R-H0a,R-H0,R-H5,R-H6,R-H8,R-H10,R-H14
+CONSOLIDATED: PENDING (active PASS and knowledge PASS on rev 2.2; the theory and closed delta notes on rev 2.2 have not landed, the latest are FAIL on rev 2 and 2.1; watch line 19's order of work (theory) and line 17's R-H11 label (closed))
