@@ -67,4 +67,19 @@ Candidate causes, not verified:
 
 The mergeable parts of the derivation are not merged into `theory/`, since they describe the estimator only.
 
+<a id="c10"></a>
+## C10. A1 stage 1b: certifying the exact edge of R for the reference step
+
+**Done:**
+- contracts v1, v2, v3 and v3.1 (`../active/inbox/2026-11-28_2330_worker_A1-stage1b-contract-v1.md`, `..._2400_..._v2.md`, `..._2430_..._v3.md`, `..._2500_..._v3.1.md`), with their predictions files and audits (`../active/audits/s1b_*`);
+- the stage 1b code at commit 9bca3d6 (unexecuted, under code audit). It was never run.
+
+**Scope:** only the certification of the exact edge of R (argument-principle counts, G′ tests, the edge solve on $\{\hat m<1\}$) for the reference step in A1 stage 1b. `../theory/H1_removable_sources.md` stays merged theory. The reference step itself is not closed: it continues in a reduced form (minimum on Theorem 3.2's guaranteed subset $\{\max_ur_u<1\}$ of R).
+
+**Why closed:** rejected by the owner (charter §8: an owner-rejected plan is closed on the owner's decision alone), 2026-11-28: "stop this pointless test that gives us practially nothing."
+- The steps of interest sit far inside R (SOAP at about 0.4 of the estimated edge).
+- Theorem 3.2's $\{\max_ur_u<1\}$ is a guaranteed subset of R, and it is enough for the reference.
+
+Merged by the closed admin from `inbox/merged/2026-11-28_main_C10_exactR_stage1b.md`.
+
 `C1_bench_snapshot/` and `logs/` hold code and logs that the OH entries cite.
