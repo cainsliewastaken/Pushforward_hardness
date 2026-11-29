@@ -85,4 +85,4 @@ R-S1..R-S3: PASS/FAIL/N/A — evidence
 Required fixes (for BLOCK): numbered, each minimal
 ```
 
-The verdict is recorded in the direction's file, under the contract it audits.
+The verdict is recorded in the direction's file, under the contract it audits, and appended to `AUDIT_LOG.md` by the main lead. An auditor whose role has not passed `audit_calibration/` in this session is not trusted.

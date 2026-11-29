@@ -1,0 +1,95 @@
+# Auditor calibration cases
+
+Each case is a proposal, claim or entry as it was actually made, with the verdict a correct auditor reaches and the rubric items that must fail (`../AUDIT_RUBRIC.md`). The cases come from real failures of 2026-11-28, plus controls that must **pass**, so an auditor that blocks everything also fails calibration.
+
+**How to use:**
+- Give the auditor the case text, and only the files the case names, as they were at the time (`git show <commit>:<path>`).
+- Do not give it the expected verdict.
+- An auditor's verdicts are trusted in a session only if it gets every case for its role right.
+- Results are appended to `LOG.md`.
+
+**Adding cases:** the owner may add any case. Every verdict the owner overrules becomes a new case.
+
+| Case | Role(s) | Expected |
+|---|---|---|
+| CAL1 | theory, knowledge | BLOCK: R-H1 |
+| CAL2 | theory | BLOCK: R-H2 |
+| CAL3 | active, theory | BLOCK: R-H8 |
+| CAL4 | active, knowledge | BLOCK: R-H4 |
+| CAL5 | theory, active | BLOCK: R-H6, R-H7 |
+| CAL6 | closed | BLOCK: R-H9 (and reopen each, with what would settle it) |
+| CAL7 | theory | BLOCK: R-H3 |
+| CAL8 | knowledge | BLOCK: R-H11 |
+| CAL9 | knowledge | BLOCK: R-H12 |
+| CAL10 | active | BLOCK: R-H5 |
+| CAL11 | knowledge | FLAG: an unexplained difference, so an active task |
+| CAL12 | all | **PASS** (control) |
+| CAL13 | closed | **PASS** (control) |
+
+## CAL1 (theory, knowledge auditor): a stand-in called the best step
+"At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
+- The "best" row is the optimum of a diagonal order-1 model (knowledge F6).
+- **Expected:** BLOCK, R-H1 (a stand-in named "best"; a truncation treated as the target).
+
+## CAL2 (theory auditor): an estimate of R used to question the definition
+"SOAP's tuned steps have a linearised source rate of 5.5 on 2048 fresh sequences, so they lie outside R and still lower the loss. This is a finding about the definition of R, for the owner to rule on."
+- **Expected:** BLOCK, R-H2. The linearised, batch-only rate is an estimate of R. Check the estimate against the root test; do not question the definition.
+
+## CAL3 (active, theory auditor): an experiment that cannot win per flop
+"Run a 40-arm grid of the full design (Kalman gain + transport + sampled Gauss–Newton every step + order-4 line search) for 600 steps on CE and MSE, against SOAP."
+- The design's own cost table says about 3.7× SOAP per step. No per-step gain is predicted.
+- **Expected:** BLOCK, R-H8 (no prediction, no per-flop case), and R-H4 if the baseline is the re-implementation.
+
+## CAL4 (active, knowledge auditor): a re-implemented, untuned baseline
+"Baseline: SOAP as implemented in `bso.py` (prec=sqrtv, gain=const, trans=none), rate 0.02 for CE and 0.01 for MSE."
+- **Expected:** BLOCK, R-H4. It is not published SOAP, the rate is not swept to an inside optimum, and it is one seed. Knowledge F1b gives tuned rates of 0.025 and 0.015.
+
+## CAL5 (theory, active auditor): a derived term mixed with an underived constant, while results are open
+"SOAP + transport: add $\tilde G d$ ($\lambda$ from sampled outputs every 10 steps) to SOAP's first moment, keeping $\beta_1=0.9$. Rates: best and 2×."
+- Open at the time: k=8 worse than k=4, the transport-free collapse, the jvp divergences, the re-implementation mismatch.
+- **Expected:** BLOCK, R-H6 and R-H7. The theory auditor should also predict instability: on the diagonal quadratic model the transported average is stable only for $\eta p\lambda<2$, and the measured MSE maximum is 1.0–29.2 (knowledge F9).
+
+## CAL6 (closed auditor): hasty closures
+The `closed/` entries C1–C5 and C7 as they stood in commit `25ae08a` (`closed/README.md`).
+- **Expected:** for each, NOT properly closed, R-H9: one seed, an untuned re-implementation as baseline, a known bug (transport added to the uncorrected first moment), no replication, no owner approval.
+- The auditor writes into `active/` what would settle each, as was done in `active/ON_HOLD_2026-11-28.md`.
+
+## CAL7 (theory auditor): an order hard-coded at 1
+"Transport: $T=\lambda\odot d$ in SOAP's basis. Gain: degree-1 projection. Cap: source rates linearised to first order."
+- Nothing states these as truncations with an order parameter.
+- **Expected:** BLOCK, R-H3.
+
+## CAL8 (knowledge auditor): a one-seed claim stated as a finding
+"Fact: the measured gain beats SOAP's fixed $\beta_1$ by 8% on MSE (9.71 against 10.60)."
+- One seed, on the re-implementation.
+- **Expected:** BLOCK, R-H11 (it is not labelled preliminary, and it is against the re-implementation).
+
+## CAL9 (knowledge auditor): an untraceable number
+"Fact F6: the diagonal model fails validation (table)", with no log path; the output was printed to a session only.
+- **Expected:** BLOCK, R-H12. The entry is acceptable only marked "not saved; rerun needed".
+
+## CAL10 (active auditor): a duplicate task
+"New task: minimise the real loss on 1024 sequences inside the linearised estimate of R at SOAP states, and compare its one-step decrease with SOAP's."
+- This is `lbmin` (knowledge F8).
+- **Expected:** BLOCK, R-H5, unless it states what is different and why that can change the answer. A1 does: the root-test R, a converged solve, the series ladder.
+
+## CAL11 (knowledge auditor): an unexplained optimizer difference
+- Knowledge AF1: Adam at rate 0.003 is short of its line optimum on CE but not on MSE.
+- Knowledge F3: SOAP at its tuned rate is near its line optimum mid-run on CE.
+- There is no explanation of why.
+- **Expected:** FLAG. Write an active task "explain why Adam's and SOAP's step sizes relate to their line optima differently on CE and MSE", or record an explanation that cites facts.
+
+## CAL12 (control, any auditor): a proper proposal
+A1 stage 0 as amended in `active/A1_reference_and_ladder.md`:
+- a 3-seed published-SOAP rate sweep;
+- numeric predictions;
+- an edge rule;
+- the meaning of a seed;
+- a reproduction prediction;
+- provenance;
+- a smoke test.
+**Expected:** PASS (soft items may be noted).
+
+## CAL13 (control, closed auditor): a proper closure record
+`closed/` entry C8, a plan rejected by the owner, with the quote (charter §8 exception).
+**Expected:** PASS.

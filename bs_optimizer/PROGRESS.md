@@ -1,6 +1,6 @@
 # Progress log (append-only)
 
-Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**, **Open**. Never edit earlier entries.
+Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**, **Open**. Written only by the main lead (charter section 7). Never edit earlier entries.
 
 ## 2026-11-28 — lead (single session) — setup and first measurements
 

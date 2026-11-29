@@ -64,7 +64,7 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
   - The predicted result, as a number.
   - The cost.
   - Which result would change the next step.
-- **After a run:** every fact about an existing optimizer goes into `knowledge/<optimizer>/`, even when it was measured inside an active direction. Facts about a direction's own design go into its file in `active/` (§8), with status explained / open. A result that disagrees with its prediction is explained before anything else runs.
+- **After a run:** every fact about an existing optimizer is submitted to `knowledge/inbox/` (merged into `knowledge/<optimizer>/` by the knowledge lead), even when it was measured inside an active direction. Facts about a direction's own design are submitted to `active/inbox/` (§8, §9), with status explained / open. A result that disagrees with its prediction is explained before anything else runs.
 - **Compute:**
   - one login node at a time;
   - any Slurm job needs the owner's explicit yes and the account;
@@ -72,7 +72,21 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
 
 ## 7. Roles (owner, 2026-11-28; the owner's words are in the appendix)
 
-There are four kinds of auditor, one per directory, each with its own job, and worker agents. No auditor does the work it audits. Every auditor also checks charter compliance, using `AUDIT_RUBRIC.md` for the items that concern its job.
+**Purpose.** This structure exists to keep the work on track so that nothing falls through the gaps, not to run many agents. Few agents are active at a time (owner, 2026-11-28).
+
+**Leads (orchestration).**
+- **The main lead** (one) manages the four directory leads and the worker agents. It:
+  - reads `STATUS.json` and `PROGRESS.md`;
+  - decides which tasks run, and in what order;
+  - writes every brief (§9);
+  - sends each contract to its auditors in parallel, and sequences the steps after that;
+  - synthesises the results;
+  - reports to the owner.
+
+  It is the only writer of `STATUS.json`, `PROGRESS.md` and `AUDIT_LOG.md`, and the only agent that makes git commits (one at a time).
+- **A directory lead** (one each for `knowledge/`, `active/`, `closed/` and `theory/`) manages that directory's auditor(s). It is the **only writer** of the canonical files in its directory: it merges the submissions in its `inbox/` (§9), keeps the directory's summary, and reports to the main lead.
+
+Under the leads there are four kinds of auditor, one per directory, each with its own job, and worker agents. No auditor does the work it audits. Every auditor also checks charter compliance, using `AUDIT_RUBRIC.md` for the items that concern its job.
 
 **Closed-directory auditor.**
 - Checks that every item in `closed/` is properly closed: it meets §8's closure standard, and its experiments were not flawed by design and explored all the options.
@@ -141,12 +155,24 @@ Each agent gets only the inputs its task needs (the brief of §9), and returns p
 **One unit of work per session.** A unit is one stage of one direction, or one audit.
 
 **Clean exit:**
-- Facts go into `knowledge/` or `active/`.
-- `STATUS.json` is updated, in the status fields only.
-- One entry is appended to `PROGRESS.md`: date, agent role, what was done, what is next, open items.
-- A local git commit of `bs_optimizer/` with a descriptive message. Never push without the owner's yes.
+- **Worker or auditor:** its submission is in the right `inbox/`, and it returns the path and a verdict.
+- **Directory lead:** the submissions are merged, the summary is regenerated, and `bench/check_summaries.py` passes.
+- **Main lead:**
+  - updates `STATUS.json` (status fields only);
+  - appends to `PROGRESS.md` (date, roles, what was done, what is next, open items) and to `AUDIT_LOG.md`;
+  - makes one local git commit with a descriptive message.
 
-**Results go to files.** An agent writes its results into the direction's or optimizer's file and returns only the paths and a short verdict. The lead never relays results second-hand.
+Never push without the owner's yes.
+
+**Results go to files, one writer per file** (Anthropic: subagents write artifacts and pass references back; state kept in JSON with only some fields editable; git for every change).
+- **Submissions.** A worker or auditor never edits a canonical file. It writes a **new** file into the inbox of the directory concerned:
+  - `knowledge/inbox/`, `active/inbox/`, `closed/inbox/` or `theory/inbox/`;
+  - named `YYYY-MM-DD_HHMM_<role>_<topic>.md`.
+
+  It returns only that path and a short verdict. New files never collide.
+- **Merging.** The directory lead merges each submission into the canonical files, citing its path, then moves it to `inbox/merged/`. The main lead never relays results second-hand.
+- **State.** `STATUS.json` is written only by the main lead, and only in its status fields. `PROGRESS.md` and `AUDIT_LOG.md` are append-only and written only by the main lead.
+- **Commits.** Only the main lead commits, one commit at a time, after each merge. A bad change is reverted through git.
 
 **Brief template.** Every delegation to an agent contains these fields; a brief missing any field is not sent.
 - **Objective:** one sentence, and the charter stage it belongs to.
@@ -169,6 +195,19 @@ Then:
 Both record PASS or BLOCK in the same file. No work starts without both PASSes recorded. After the run the theory auditor records whether the prediction held.
 
 **Evaluator separation.** Audits are done by the auditor of §7 whose job it is, never by the agent that did the work, and are scored against `AUDIT_RUBRIC.md` with its hard thresholds. A worker never grades its own work.
+
+**Summaries never drift from the facts:**
+- **Facts carry stable ids** (`F#`, `AF#`, ...). An id is never reused or renumbered; a changed fact is superseded by a new id.
+- **Every claim in a summary cites the ids it rests on,** in square brackets, for example `[F1b]`. Any number in a summary must appear verbatim in a cited fact.
+- **Summaries are regenerated from the facts** by their directory lead after every change to the facts, never patched by hand.
+- **`bench/check_summaries.py` must pass before a summary is committed.** It checks that every cited id exists and that every number in each summary line appears in a cited fact.
+- **Agents use summaries to find things,** and take numbers from the fact itself.
+
+**Auditor calibration** (Anthropic: tune evaluators against real cases, starting from about 20, and read their logs):
+- `audit_calibration/` holds cases built from real failures, plus control cases that must pass.
+- Before an auditor's verdicts are trusted in a session, it is run on the calibration cases for its role. It must reach the expected verdict on every one, and the result is appended to `audit_calibration/LOG.md`.
+- Every audit verdict is appended to `AUDIT_LOG.md` (date, auditor role, item, verdict, the rubric items that failed), so the owner can spot-check them.
+- When the owner disagrees with a verdict, that case is added to the calibration set.
 
 **Effort rules:**
 - one agent for a single measurement or a single audit;
@@ -206,3 +245,5 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **About R:** "R is not a term I asked you to define." (Said when an estimate of R was treated as a question about the definition. R is the owner's region of convergence, BEST_STEP §3.)
 
 **The auditors and the workers:** "So we need a few types of auditor, that each have separate jobs. The auditor for the closed directory needs to make sure item is properly closed, it needs to highlight experiments that were flawed by design, or didn't properly explore all the options. When it finds one, it goes to the active directory and writes what needs to be done in order to properly close out that avenue of research. This group of auditors is also responsible for making useful summaries for other agents to read instead of them just reading everything. The theory section needs to be able to audit new experiments, and should make predictions about what the result will be, using the theory and the current information in the knowledge directory. This is a guess, backed by the theory, for each experiment. If our guess is wrong, that means our theory is lacking, and figuring out why we were wrong needs to go into the active directory. The job of this auditor is to make sure our current theory is still applicable. There can be no guessing here, just trying random stuff isn't a winning strategy. The knowledge auditor needs to be able to explain the behavior of every optimizer. why one optimizer is better than another for a particular problem or set of hyperparameters needs to be explained. If we do not know, that needs to be added to the active directory. There should also be summaries of each optimizer and its strengths and weaknesses. The active directory auditor needs to make sure that all current open tasks are not duplicates of themselves, or things in the closed directory. It should also pushback on any task that doesn't seem backed by any theory, as that is a waste of compute. Non auditor agents work on tasks in the active directory, and can pull results from the other 3 directories at will. Their task is to find out how to improve the optimizer, using the theory. This can be a derivative trick, defining optimal hyperparameters, or modifying existing optimizers to be more accuracy/flops efficient."
+
+**Leads and agent numbers:** "ok we need to make sure that is defined. it should be one per directory, and a main one that manages them and also the non auditors" — on concurrent writes: "do what anthropic reccomends here, just copy what works" — on summaries: "how should we fix this? this sounds like an actual issue" — on calibration: "yes, this is a good idea" — on scale: "this setup is partially for just making sure that we stay on track. the number of active agents doesn't need to be high, this is to make sure nothing falls through the gaps."

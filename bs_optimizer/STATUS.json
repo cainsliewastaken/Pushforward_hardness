@@ -1,5 +1,5 @@
 {
-  "_rules": "Machine-readable state of bs_optimizer. Agents may change ONLY the fields 'stage', 'status', 'next', 'updated' of an existing entry, and may append new entries. Never delete or rename entries. Allowed status values: proposed | contract_pending_audit | approved_to_run | running | done | on_hold_inconclusive | closed. Details live in the file named in 'file'.",
+  "_rules": "Machine-readable state of bs_optimizer. Written ONLY by the main lead (charter section 7), which may change ONLY the fields 'stage', 'status', 'next', 'updated' of an existing entry, and may append new entries. Never delete or rename entries. Allowed status values: proposed | contract_pending_audit | approved_to_run | running | done | on_hold_inconclusive | closed. Details live in the file named in 'file'.",
   "baseline": {
     "optimizer": "published SOAP ($SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py, md5 d90c23e2...), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay",
     "tuned_rate": {"ce": 0.025, "mse": 0.015},
