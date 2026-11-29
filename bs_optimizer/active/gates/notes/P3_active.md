@@ -70,3 +70,9 @@ SIGN gate=P3 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5
 ROW: PASS
 SIGN gate=P3 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=d1e934449fb4b72b3765844ca0150507 items=R-H0a,R-H0,R-H5,R-H6,R-H8,R-H10,R-H14
 CONSOLIDATED: PENDING (active PASS and knowledge PASS on rev 2.2; the theory and closed delta notes on rev 2.2 have not landed, the latest are FAIL on rev 2 and 2.1; watch line 19's order of work (theory) and line 17's R-H11 label (closed))
+
+# Consolidation: P3 rev 2.2 (active_admin:a3), 2026-11-29
+All four notes are signed on contract md5 d1e934449fb4b72b3765844ca0150507 (checked against the file; committed in 094d198). Closed (c3): R-H0c NOT_DONE_BEFORE, ROW PASS; R-H11 was passed at rev 2.1, per its note, line 65. Theory (t5): R-H0a PARTLY_ANSWERED, ROW PASS; fix 1 checked against ESTIMATORS.md. Knowledge: R-H0b PARTLY_MEASURED, ROW PASS; rev 2.1–2.2 change no knowledge item (Needed? citations, stop-condition scope, M3 truncation labels, a sourced 0.15). Active (a3): R-H00 PASS, ROW PASS. No conflict between admins remains. The two items I flagged as leftovers were ruled on by their owners: line 19's order of work is non-blocking (theory), and R-H11 is PASS (closed). I accept both: neither is in my row, and a derivation with no runs is not changed by the order of its items. Recommendation, not a condition: the derivation agent takes item 2 first. P3 has no GPU and no code audit, and the theory admin audits the derivation in theory/inbox before anything rests on it. OH1 stays on hold until then.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P3 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a3 contract_md5=d1e934449fb4b72b3765844ca0150507 items=R-H00
+CONSOLIDATED: ALL_FOUR_PASS
