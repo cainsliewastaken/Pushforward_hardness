@@ -261,6 +261,8 @@ The only change from v3 is this block and the "Tried before" line below.
     - F8's 1a note (the last note of F8) and F12 show that at CE θ_150 its kind of capped point lies outside the root-test estimate along pcg2 (0.839 / 0.839), or is undetermined along `ceiling` (1.0125 / 0.9184). So it is not known to be inside R.
   - **The stage 1a pilot** (F10–F13, preliminary) found no interior candidate, and the lowest feasible point was the zero step. The edge was not searched (A1 stage 1a result, branch (b)).
   - So no fact gives $\hat m$ from exact source zeros, nor a checked minimum on $\{\hat m<1\}$. What 1b changes: an estimate of R becomes the exact R (H1 E1), and an unconverged capped solve becomes a solve checked by E1–E3.
+  - **The owner's decision** (charter §2, line 25, "Older work is redone, not reused"; owner, 2026-11-28: "to be honest, lets just redo it. there are too many errors in some of the older work"). F8 and the 1a pilot used stand-ins for theory quantities: the linearised or root-test estimate of R, and an unconverged solve. So they are redone under the current rules, not reused. Results from outside `bs_optimizer/` are not used as evidence.
+  - The 1a pilot's tensors and saved root-test values still enter 1b, as **inputs only**: the state $\theta_{150}$ and the start directions, and the cross-check of the Darboux prediction. They are not evidence about R or about the best step.
 - **R-H0c, closed.**
   - C9 closed only the root test as the edge, and 1b uses it only as a cross-check.
   - `closed/SUMMARY.md` lines 21 and 25 forbid the linearised estimate as R and calling `lbmin` "best". 1b uses neither.
@@ -278,7 +280,7 @@ The only change from v3 is this block and the "Tried before" line below.
 - **Facts:** F10–F13 (FACTS lines 252–321), preliminary. To be produced: a new exact-$\hat r$ fact to `knowledge/inbox/`; G′ and the solve outcome to `active/inbox/`.
 - **Tried before:**
   - F8 `lbmin`: the real loss on 1024 sequences, inner Adam, capped at the linearised estimate of R, unconverged, scored at the line optimum on fresh data, rate 0.02. Here R comes from exact source zeros, every end point is certified, the solve is checked by E1–E3, and the state is the tuned rate 0.025. This can change the answer, because F12 shows that such capped points can lie outside the root-test estimate;
-  - C9 (the root test as a cross-check only); 1a branch (b); l2bar on the BEST_STEP §9 transformer (a prior for P3a and P7); OH6 (depends on this stage's candidate); A1-T-rootlin (coordinated).
+  - C9 (the root test as a cross-check only); 1a branch (b); l2bar on the BEST_STEP §9 transformer (cited for its code only; not used as evidence, charter §2 line 25); OH6 (depends on this stage's candidate); A1-T-rootlin (coordinated).
 - **Movement history:** A1 (STATUS.json line 10), A1-T-asym (line 11). New content; not a stuck loop.
 - **Rules:** charter §2 (lines 17–24), §7; AUDIT_RUBRIC R-H0, R-H1, R-H2a, R-H2b, R-H7, R-H8, R-H10, R-H12, R-S2 (md5 b4eb247e…); USER_RULES B2, D2.
 - **Left for the active admin** (stale root-test wording, not edited by this contract; the citation is corrected from v2's "A1 line 156", which is already fixed):
