@@ -1,4 +1,4 @@
-# Audit log (append-only; written by the main lead)
+# Audit log (append-only; written by the main agent)
 
 One entry per audit: `date | auditor role | item audited | verdict | rubric items failed | file where the verdict is recorded`.
 

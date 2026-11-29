@@ -1,6 +1,6 @@
 # Closed directions: summary
 
-Kept by the closed-directory lead (charter §7). Read this page instead of every file in `closed/`, and take every number from the cited section, not from here [C6, C8].
+Kept by the closed-admin agent (charter §7). Read this page instead of every file in `closed/`, and take every number from the cited section, not from here [C6, C8].
 
 ## What is closed (two entries; neither is a research closure)
 
@@ -46,4 +46,4 @@ Kept by the closed-directory lead (charter §7). Read this page instead of every
 - **OH4 (was C4), the diagonal order-1 account of SOAP:** the same validation at several states, both losses, 3 seeds, with the logs saved [OH4].
 - **OH5 (was C5), a measured gain in place of SOAP's fixed β1:** a theory-backed account of why it helps (charter stage 3) first, then published SOAP at 3 seeds [OH5].
 - **OH6 (was C7), the derivative-of-the-gap solve of SOAP's settings:** R from the series by the root test, a proper constrained solve, and the owner's view of where it fits in the method [OH6, T1].
-- The closed auditor's further findings on each (calibration case CAL6) are submitted to the active lead in `../active/inbox/2026-11-28_1800_closed-lead_onhold-notes.md` and are not yet merged [OH1, OH2, OH3, OH4, OH5, OH6].
+- The closed auditor's further findings on each (calibration case CAL6) are submitted to the active admin in `../active/inbox/2026-11-28_1800_closed-lead_onhold-notes.md` and are not yet merged [OH1, OH2, OH3, OH4, OH5, OH6].

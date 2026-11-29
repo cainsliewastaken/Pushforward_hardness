@@ -59,13 +59,13 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
 ## 6. Gates for every task
 
 - **Restatement (first output of every agent):** the goal, the reference, and which stage of §3 the task belongs to.
-- **Pre-run checklist (written, checked by the active-directory auditor for duplication and theory backing, and by the theory auditor, who adds the prediction; §7):**
+- **Pre-run checklist** (written by the worker, audited by all four admin agents, §7 and §9):
   - Which object is compared with which? Is the reference computed or a stand-in?
   - Which series orders are involved?
   - The predicted result, as a number.
   - The cost.
   - Which result would change the next step.
-- **After a run:** every fact about an existing optimizer is submitted to `knowledge/inbox/` (merged into `knowledge/<optimizer>/` by the knowledge lead), even when it was measured inside an active direction. Facts about a direction's own design are submitted to `active/inbox/` (§8, §9), with status explained / open. A result that disagrees with its prediction is explained before anything else runs.
+- **After a run:** every fact about an existing optimizer is submitted to `knowledge/inbox/` (merged into `knowledge/<optimizer>/` by the knowledge admin), even when it was measured inside an active direction. Facts about a direction's own design are submitted to `active/inbox/` (§8, §9), with status explained / open. A result that disagrees with its prediction is explained before anything else runs.
 - **Compute:**
   - one login node at a time;
   - any Slurm job needs the owner's explicit yes and the account;
@@ -75,45 +75,61 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
 
 **Purpose.** This structure exists to keep the work on track so that nothing falls through the gaps, not to run many agents. Few agents are active at a time (owner, 2026-11-28).
 
-**Leads (orchestration).**
-- **The main lead** (one) manages the four directory leads and the worker agents. It:
-  - reads `STATUS.json` and `PROGRESS.md`;
-  - decides which tasks run, and in what order;
-  - writes every brief (§9);
-  - sends each contract to its auditors in parallel, and sequences the steps after that;
-  - synthesises the results;
-  - reports to the owner.
+There are **five senior roles**: the main agent and four **admin agents**, one per directory. Below them are sub-auditors and worker agents.
 
-  It is the only writer of `STATUS.json`, `PROGRESS.md` and `AUDIT_LOG.md`, and the only agent that makes git commits (one at a time).
-- **A directory lead** (one each for `knowledge/`, `active/`, `closed/` and `theory/`) manages that directory's auditor(s). It is the **only writer** of the canonical files in its directory: it merges the submissions in its `inbox/` (§9), keeps the directory's summary, and reports to the main lead.
+**The main agent** (one) manages the four admin agents and the worker agents. It:
+- reads `STATUS.json` and `PROGRESS.md`;
+- decides which tasks run, and in what order;
+- writes every brief (§9);
+- sends every new contract to the four admin agents in parallel (§9, "Audit of a new active task");
+- synthesises the results;
+- reports to the owner.
 
-Under the leads there are four kinds of auditor, one per directory, each with its own job, and worker agents. No auditor does the work it audits. Every auditor also checks charter compliance, using `AUDIT_RUBRIC.md` for the items that concern its job.
+It is the only writer of `STATUS.json`, `PROGRESS.md` and `AUDIT_LOG.md`, and the only agent that makes git commits (one at a time).
 
-**Closed-directory auditor.**
-- Checks that every item in `closed/` is properly closed: it meets §8's closure standard, and its experiments were not flawed by design and explored all the options.
-- When it finds one that is not, it writes into `active/` (a new direction or an addition to an existing one) exactly what must be done to close that avenue properly. The entry in `closed/` is then marked "reopened, see active/…".
-- **Summaries:** it keeps `closed/SUMMARY.md`: what was tried, what was learned, and what must not be repeated, in a page that other agents read instead of every closed file.
+**An admin agent** (one each for `knowledge/`, `active/`, `closed/` and `theory/`) manages its directory and audits for it.
+- It is the **only writer** of its directory's canonical files: it merges the submissions in its `inbox/` (§9) and keeps the directory's summary.
+- It reports to the main agent.
+- **Sub-audits.** When an admin agent gets an audit, it chooses to do it itself or to hand it to a sub-auditor it briefs (§9 brief template). A sub-auditor's report returns to its admin agent, which checks it and owns the verdict. A sub-auditor never writes canonical files and never reports to the main agent directly.
+- No admin agent or sub-auditor audits work it did itself.
+- Every audit also checks charter compliance, using `AUDIT_RUBRIC.md` for the items of its role.
 
-**Theory auditor.**
-- Audits every new experiment before it runs. It writes a **prediction** of the result, backed by the theory (BEST_STEP.md, `theory/`) and the current facts in `knowledge/`. It is a guess, but a theory-backed one, never a random one; it gives the number and the reasoning that produces it, and is recorded in the direction's contract.
-- After the run it compares the result with the prediction. **If the prediction was wrong, the theory is lacking.** It writes a new task into `active/`: find out why the prediction failed.
-- Its job is to make sure the current theory is still applicable. No guessing and no random trying.
+**Closed admin.**
+- **Has this already been done?** For every new active task, it checks against `closed/` and the movement history in `STATUS.json`: is it, or something that settles the same question, already finished or closed? If so, is the difference stated, together with why it can change the answer?
+- **Proper closure.** Every item in `closed/` meets the §8 closure standard; experiments that were flawed by design, or did not explore all the options, are flagged. For each improperly closed item it writes into `active/` exactly what must be done to close that avenue properly, and marks the `closed/` entry "reopened, see active/…".
+- **Summary:** it keeps `closed/SUMMARY.md`: what was tried, what was learned, and what must not be repeated.
 
-**Knowledge auditor.**
-- Makes sure `knowledge/` can explain the behaviour of every optimizer recorded there: why one optimizer is better than another for a given problem or set of hyperparameters. Every such difference in the facts has an explanation, or an open task in `active/` to find one.
-- **Summaries:** it keeps `knowledge/<optimizer>/SUMMARY.md` for each optimizer (what it does, its strengths and weaknesses, which facts support each, what is unexplained), and `knowledge/SUMMARY.md` comparing the optimizers.
+**Theory admin.**
+- **Prediction.** For every new experiment it writes, before the run, a **prediction** of the result backed by the theory (BEST_STEP.md, `theory/`) and the facts in `knowledge/`: the number and the reasoning that produces it, saying where the basis is facts rather than theory. No guessing and no random trying.
+- **Soundness.** It checks that every object is the theory's own and that every truncation is stated with its parameter.
+- **After the run** it compares the result with the prediction. A miss means the theory is lacking: it writes an `active/` task to find out why.
+- It keeps `theory/` and makes sure the current theory is still applicable.
 
-**Active-directory auditor.**
-- Makes sure no open task in `active/` duplicates another, or anything in `closed/`.
-- **Pushes back on any task not backed by theory:** a task without a theory-backed reason (R-H6) wastes compute and is returned to its author, or flagged to the owner.
+**Knowledge admin.**
+- **For every new active task:**
+  - What does `knowledge/` already say current optimizers do on this point?
+  - Does the task have a real chance to improve on them?
+  - Will the facts it produces be correct, labelled and traceable?
+- **After the run** it checks the facts before they are merged.
+- **Every optimizer explained.** `knowledge/` must explain every difference between optimizers in its facts (why one is better than another for a problem or set of hyperparameters), or carry an open `active/` task to find out.
+- **Summaries:** it keeps `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md`, the comparison.
 
-**Worker agents (non-auditors).**
+**Active admin.**
+- **Manages the other three admins' responses** on a new active task: it collects the closed, theory and knowledge verdicts, resolves or reports conflicts between them, and records one consolidated verdict in the task's file.
+- It also does every audit the other three do not:
+  - duplication within `active/`;
+  - theory backing as a whole (R-H6), pushing back on any task not backed by theory, which wastes compute;
+  - the per-flop case;
+  - compute rules and effort;
+  - the stuck-loop check (R-H14).
+- It keeps `active/`, merges contracts from its inbox, and tracks each task's stage and status.
+
+**Worker agents** (not admins or sub-auditors):
 - Work on tasks in `active/`, and may read the other three directories at will. Summaries come first; full files when a detail is needed.
 - Their job is to find how to improve the optimizer **using the theory**: a derivative trick (`theory/TOOLS.md`), defining optimal hyperparameters, or modifying existing optimizers to be more efficient in accuracy per flop.
-- They follow the method of §3 and the operations of §9. Their results go to `knowledge/` (facts about optimizers) and to the task's file in `active/`.
+- They follow §3 and §9, and submit results to the inboxes: facts about optimizers to `knowledge/inbox/`, everything else to `active/inbox/`.
 
 Each agent gets only the inputs its task needs (the brief of §9), and returns paths and a short verdict.
-
 ## 8. The four directories (the shared structure; owner, 2026-11-28), plus shared code
 
 - **`knowledge/<optimizer>/`** (`soap/`, `adam/`, ...): everything computed about an existing optimizer. That means measurements, why it works, and what could be improved. It is the shared resource every agent reads before proposing anything, and every new fact about an optimizer goes here.
@@ -141,7 +157,7 @@ Each agent gets only the inputs its task needs (the brief of §9), and returns p
 - **`bench/`** (not one of the four): shared code (model, data, harness, measurement scripts).
 
 **Loop guard** (owner, 2026-11-28: "a task going from active to another directory and then back to active in a loop is a failure case").
-- Every item (direction, fact, closed entry) carries a **movement history** in `STATUS.json`: one record per move. Only the main lead writes it. Each record has:
+- Every item (direction, fact, closed entry) carries a **movement history** in `STATUS.json`: one record per move. Only the main agent writes it. Each record has:
   - date, from, to, the role that moved it, and the reason;
   - **evidence**: the fact, result and contract-version ids the move rests on;
   - **changed**: what is new since the item last left the directory it is moving to.
@@ -149,8 +165,8 @@ Each agent gets only the inputs its task needs (the brief of §9), and returns p
   1. the item would return to a directory it has been in before, on a cycle of any length;
   2. nothing about it has changed since it was last there: no new fact or result in its evidence, no new version of its contract or content, no settle condition newly met, no new decision by the owner. The same evidence offered with a reworded reason counts as unchanged.
 - **Returning with something new is not a loop** and proceeds normally, however many times the item has been around the cycle. Example: a task goes `active/` → result in `knowledge/` → new task in `active/` with that result.
-- **A stuck loop is never moved automatically.** The item stays where it is. The main lead sends it to the owner with its full history and the conflicting verdicts, and nothing moves it until the owner rules.
-- **The five main auditors** (the main lead and the four directory auditors) check every proposed move against the history before it is made (rubric R-H14). The check is whether the item has changed, not whether it has moved before.
+- **A stuck loop is never moved automatically.** The item stays where it is. The main agent sends it to the owner with its full history and the conflicting verdicts, and nothing moves it until the owner rules.
+- **The five senior roles (the main agent and the four admin agents)** (the main agent and the four admin agents) check every proposed move against the history before it is made (rubric R-H14). The check is whether the item has changed, not whether it has moved before.
 
 **Audits (in addition to §6):**
 - **A proposed experiment** is checked against `knowledge/` and `closed/`: has it, or something that settles the same question, already been done? A repeat is blocked unless it states what is different (seeds, size, a fixed bug) **and why that difference can change the answer**.
@@ -169,8 +185,8 @@ Each agent gets only the inputs its task needs (the brief of §9), and returns p
 
 **Clean exit:**
 - **Worker or auditor:** its submission is in the right `inbox/`, and it returns the path and a verdict.
-- **Directory lead:** the submissions are merged, the summary is regenerated, and `bench/check_summaries.py` passes.
-- **Main lead:**
+- **Admin agent:** the submissions are merged, the summary is regenerated, and `bench/check_summaries.py` passes.
+- **Main agent:**
   - updates `STATUS.json` (status fields only);
   - appends to `PROGRESS.md` (date, roles, what was done, what is next, open items) and to `AUDIT_LOG.md`;
   - makes one local git commit with a descriptive message.
@@ -183,9 +199,9 @@ Never push without the owner's yes.
   - named `YYYY-MM-DD_HHMM_<role>_<topic>.md`.
 
   It returns only that path and a short verdict. New files never collide.
-- **Merging.** The directory lead merges each submission into the canonical files, citing its path, then moves it to `inbox/merged/`. The main lead never relays results second-hand.
-- **State.** `STATUS.json` is written only by the main lead, and only in its status fields. `PROGRESS.md` and `AUDIT_LOG.md` are append-only and written only by the main lead.
-- **Commits.** Only the main lead commits, one commit at a time, after each merge. A bad change is reverted through git.
+- **Merging.** The admin agent merges each submission into the canonical files, citing its path, then moves it to `inbox/merged/`. The main agent never relays results second-hand.
+- **State.** `STATUS.json` is written only by the main agent, and only in its status fields. `PROGRESS.md` and `AUDIT_LOG.md` are append-only and written only by the main agent.
+- **Commits.** Only the main agent commits, one commit at a time, after each merge. A bad change is reverted through git.
 
 **Brief template.** Every delegation to an agent contains these fields; a brief missing any field is not sent.
 - **Objective:** one sentence, and the charter stage it belongs to.
@@ -201,18 +217,25 @@ Never push without the owner's yes.
 - how it will be verified;
 - its own numeric expectations.
 
-Then:
-- the active-directory auditor checks it for duplication and theory backing;
-- the theory auditor writes the theory-backed prediction (§7).
+**Audit of a new active task** (owner, 2026-11-28: every new active task is audited by all four admin agents). The main agent sends the contract to all four admins in parallel. Each admin does its part itself or through a sub-auditor (§7):
+- **closed admin:** has it, or something that settles the same question, already been done?
+- **theory admin:** soundness against the theory, and the theory-backed prediction;
+- **knowledge admin:** what current optimizers already do on this point, whether the task can improve on them, and the traceability of the facts it will produce;
+- **active admin:** collects the other three verdicts and resolves or reports conflicts, does the remaining audits (§7), and records one consolidated verdict.
 
-Both record PASS or BLOCK in the same file. No work starts without both PASSes recorded. After the run the theory auditor records whether the prediction held.
+No work starts without PASS from all four, recorded in the task's file and in `AUDIT_LOG.md`. A conflict between admins that the active admin cannot resolve from the charter goes to the owner.
 
-**Evaluator separation.** Audits are done by the auditor of §7 whose job it is, never by the agent that did the work, and are scored against `AUDIT_RUBRIC.md` with its hard thresholds. A worker never grades its own work.
+**After the run:**
+- the theory admin records whether its prediction held;
+- the knowledge admin checks the facts before they are merged;
+- the active admin updates the task's status.
+
+**Evaluator separation.** Audits are done by the admin agent of §7 whose job it is, or its sub-auditor, never by the agent that did the work, and are scored against `AUDIT_RUBRIC.md` with its hard thresholds. A worker never grades its own work.
 
 **Summaries never drift from the facts:**
 - **Facts carry stable ids** (`F#`, `AF#`, ...). An id is never reused or renumbered; a changed fact is superseded by a new id.
 - **Every claim in a summary cites the ids it rests on,** in square brackets, for example `[F1b]`. Any number in a summary must appear verbatim in a cited fact.
-- **Summaries are regenerated from the facts** by their directory lead after every change to the facts, never patched by hand.
+- **Summaries are regenerated from the facts** by their admin agent after every change to the facts, never patched by hand.
 - **`bench/check_summaries.py` must pass before a summary is committed.** It checks that every cited id exists and that every number in each summary line appears in a cited fact.
 - **Agents use summaries to find things,** and take numbers from the fact itself.
 
@@ -264,3 +287,5 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **Loops between directories:** "There is a failure case we need to be on the lookout for. There might be conflict between two of the directories and their auditors. a task going from active to another directory and then back to active in a loop is a failure case the 5 main auditors (main chat plus the 4 big auditors) need to be on the lookout for."
 
 **Loops, clarified:** "to be clear, this behavior is only a problem if its stuck in a circle, of any length. the system working as intended might end up looking like a circle as well, but its going to involve a constantly changing task that bounces between. the history you just made might flag that as a loop, but it'd be wrong. Make sure we don't do that"
+
+**Admin agents and the audit of new tasks:** "I want every new active task to be audited by the 4 prime auditors. Closed needs to check if this has already been done. the only one that might not be needed is active, but that can be kept to manage the responses from the other 3 and do any auditing that the other 3, directory specific auditors, don't do. When the prime auditors get a new audit task, they have the choice between making a sub audit, or doing it themselves. Frankly, calling them the 4 prime auditors is a little confusing, as they exist to manage each directory. call them admin agents instead."

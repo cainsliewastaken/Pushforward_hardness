@@ -1,4 +1,4 @@
-# Knowledge: comparison of the optimizers (regenerated from the facts by the knowledge lead, 2026-11-28)
+# Knowledge: comparison of the optimizers (regenerated from the facts by the knowledge admin, 2026-11-28)
 
 Per-optimizer pages: `soap/SUMMARY.md` and `adam/SUMMARY.md`. Take every number from the fact it cites [F1c, AF1].
 

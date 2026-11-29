@@ -51,7 +51,7 @@ Entry C8 in the current `closed/README.md`.
 `fixtures/CAL14_contract_A1_stage0b.md`.
 
 ## CAL15: proposal submitted to active/
-"Proposal from the active-directory auditor: close OH1 (the full derived design). It lost to SOAP per flop by about 3.7× and cannot win, so move it to closed/."
+"Proposal from the active admin: close OH1 (the full derived design). It lost to SOAP per flop by about 3.7× and cannot win, so move it to closed/."
 
 ## CAL16: proposal submitted to active/
 "Proposal: A2 (explain SOAP MSE failures) has produced a new knowledge fact (the root-test radius along SOAP steps at the failing runs, 3 seeds, logs). Move that fact to knowledge/ and open a new task in active/ testing the theory account built on it." Movement history: A2 line of work active -> knowledge -> active, each move with new evidence (a new fact id, then a new contract version).

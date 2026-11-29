@@ -1,6 +1,6 @@
 # A4. Find why the SOAP re-implementation in bench/bso.py differs from published SOAP
 
-**Status:** proposed (opened by the closed-directory auditor, calibration 2026-11-28). Not audited, not approved to run.
+**Status:** proposed (opened by the closed admin, calibration 2026-11-28). Not audited, not approved to run.
 
 ## What is unexplained (`closed/README.md` C6)
 The re-implementation matches published SOAP at CE rate 0.02 and differs elsewhere, for example MSE at rate 0.02: 10.60 against 14.53 at seed 5. Published SOAP's own spread across seeds is large there (F1b), so part of the gap may be noise.

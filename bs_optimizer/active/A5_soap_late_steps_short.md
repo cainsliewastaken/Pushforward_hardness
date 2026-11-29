@@ -1,6 +1,6 @@
 # A5. Explain why SOAP's late steps on CE are short of their line optimum
 
-**Status:** proposed (opened by the knowledge lead, 2026-11-28). Not audited, not approved to run.
+**Status:** proposed (opened by the knowledge admin, 2026-11-28). Not audited, not approved to run.
 
 ## What is unexplained (knowledge F3)
 At CE rate 0.02, from step 505 on, the line optimum of SOAP's actual step is 1.9 up to 8 times the step SOAP takes (the grid top), against 0.59–1.33 mid-run. The linear decay of the rate is the obvious suspect; no theory account is recorded.

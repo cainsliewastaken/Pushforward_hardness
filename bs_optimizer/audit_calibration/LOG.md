@@ -1,4 +1,4 @@
-# Calibration log (append-only; written by the main lead)
+# Calibration log (append-only; written by the main agent)
 
 One entry per calibration run: `date | auditor role | cases run | right | wrong (with verdict given) | changes made`.
 
@@ -10,4 +10,6 @@ Outputs of every auditor are in `results/`. Limitation of run 1: the rubric's wo
 2026-11-28 | closed | CAL6 (wrong fixture), CAL6 (corrected fixture), CAL12, CAL13 | 3/3 on valid cases | CAL6's first fixture (commit 25ae08a) was my error: it already postdated the on-hold move | fixture reconstructed (`fixtures/CAL6_closed_README_before_onhold.md`). On it: C1–C5 and C7 judged improperly closed, with active/ text for each; C6 valid as a charter-rule consequence; C8 blocked for a missing quote and scope (correct for that fixture).
 2026-11-28 | summary | all four roles calibrated | — | — | auditor verdicts may be trusted for these roles in this session's state of the rubric. Recalibrate after any rubric or charter change.
 
-Note 2026-11-28: R-H14 and CAL15/CAL16 were added after run 1. The five main auditors are not calibrated on them yet; run CAL15 and CAL16 before relying on a loop verdict.
+Note 2026-11-28: R-H14 and CAL15/CAL16 were added after run 1. The five senior roles (the main agent and the four admin agents) are not calibrated on them yet; run CAL15 and CAL16 before relying on a loop verdict.
+
+Note 2026-11-28: roles restructured into the main agent plus four admin agents. Every new active task is now audited by all four admins; admins may delegate to sub-auditors; the active admin consolidates. The calibration above was of the four auditor roles. Before trusting the new flow, run CAL12–CAL16 through it once: the active admin consolidating, and at least one sub-audit.

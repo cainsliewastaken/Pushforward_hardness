@@ -1,1 +1,1 @@
-Submissions to this directory (charter section 9). One new file per submission: YYYY-MM-DD_HHMM_<role>_<topic>.md. Never edit canonical files directly; the directory lead merges and moves merged files to merged/.
+Submissions to this directory (charter section 9). One new file per submission: YYYY-MM-DD_HHMM_<role>_<topic>.md. Never edit canonical files directly; the admin agent merges and moves merged files to merged/.

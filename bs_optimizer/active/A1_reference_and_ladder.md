@@ -63,7 +63,7 @@ At MSE step 300 the ratio is meaningless because SOAP's own decrease was negativ
 - **Reproduction prediction (alignment audit 2c):** seed 5 reproduces the logged F1 values exactly, since the code is unchanged (`bso.py` md5 1b727493…). Examples: CE 0.01 → 1.4157, 0.03 → 1.3680, 0.04 → 1.4699; MSE 0.015 → 12.33, 0.02 → 14.53, 0.025 → 23.21, 0.03 → 10.95. A mismatch, for example from GPU nondeterminism, is explained before stage 1.
 - **What a seed changes (alignment audit 2b):** YSEED sets the student's start, the teacher, the batch stream and the held-out set. The CE floor is recomputed per seed; the MSE floor is the same. So the spread across seeds includes problem-to-problem variation, not only noise.
 - **Settings:** the published SOAP code unmodified, with betas (0.9, 0.95), weight decay 0 and precondition frequency 10. These are not the class defaults (0.95, 0.95, 0.01); they match F1.
-- **Cost:** 42 runs of published SOAP for 600 steps on one idle login-node GPU, about 20 s each plus data generation: about 15–20 minutes. No Slurm. In flops: 42 × 3.75e11 ≈ 1.6e13 (the run_soap count). *(Flop figure added after the run, 2026-11-28, at the theory auditor's calibration finding.)*
+- **Cost:** 42 runs of published SOAP for 600 steps on one idle login-node GPU, about 20 s each plus data generation: about 15–20 minutes. No Slurm. In flops: 42 × 3.75e11 ≈ 1.6e13 (the run_soap count). *(Flop figure added after the run, 2026-11-28, at the theory admin's calibration finding.)*
   - CE rates 0.01, 0.015, 0.02, 0.025, 0.03, 0.04.
   - MSE rates 0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05.
   - Seeds 5, 6, 7.

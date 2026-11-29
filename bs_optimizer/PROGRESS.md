@@ -1,6 +1,6 @@
 # Progress log (append-only)
 
-Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**, **Open**. Written only by the main lead (charter section 7). Never edit earlier entries.
+Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**, **Open**. Written only by the main agent (charter section 7). Never edit earlier entries.
 
 ## 2026-11-28 — lead (single session) — setup and first measurements
 
@@ -16,10 +16,10 @@ Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**
 - F4, F6 and F7 have no saved logs; a rerun is needed.
 - MSE: SOAP's abrupt failures above rate 0.02 and its early steps past the estimated edge (F1b, F2) are unexplained.
 
-## 2026-11-28 — main lead — auditor calibration and setup
+## 2026-11-28 — main agent — auditor calibration and setup
 
 **Done:**
-- Main lead and one lead per directory; single-writer inboxes; fact-cited summaries with `bench/check_summaries.py`; `audit_calibration/` cases CAL1–CAL14; `AUDIT_LOG.md`.
+- Main agent and one lead per directory; single-writer inboxes; fact-cited summaries with `bench/check_summaries.py`; `audit_calibration/` cases CAL1–CAL14; `AUDIT_LOG.md`.
 - All four auditors calibrated (`audit_calibration/LOG.md`). Real defects they found were fixed:
   - F1b traceability and wording;
   - F2's "tuned rate";

@@ -1,17 +1,17 @@
 # Audit rubric
 
-The auditor did not do the work it audits. Score every item **PASS / FAIL / N/A** with evidence (file, line, number). **Any FAIL on a hard item (R-H) means BLOCK.** Soft items (R-S) are reported, and the owner decides. Be skeptical: when a problem is found, do not talk yourself into accepting it. A finding you would excuse is still a finding.
+The admin agent (or its sub-auditor) did not do the work it audits. Score every item **PASS / FAIL / N/A** with evidence (file, line, number). **Any FAIL on a hard item (R-H) means BLOCK.** Soft items (R-S) are reported, and the owner decides. Be skeptical: when a problem is found, do not talk yourself into accepting it. A finding you would excuse is still a finding.
 
 Item ids start with `R-` so they never collide with direction ids (A#, OH#) or fact ids (F#, AF#).
 
-## Which auditor scores what (charter §7)
+## Which admin agent scores what (charter §7; each may use a sub-auditor)
 
-| Auditor | Items | Also produces |
+| Admin agent | Items | Also produces |
 |---|---|---|
-| Closed-directory | R-H9, R-H14, R-H5, R-H1, R-H3, R-H4, R-H11 (for each closed item: was it closed properly; was the experiment flawed by design or incomplete) | an `active/` entry saying what would close each improperly closed avenue; `closed/SUMMARY.md` |
-| Theory | R-H1, R-H2, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 | the theory-backed **prediction** for every experiment (number + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
-| Knowledge | R-H11, R-H12, R-H14, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
-| Active-directory | R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3 (no duplicate tasks, none duplicating `closed/`, none without theory backing) | pushback to the task's author, or a flag to the owner |
+| Closed admin (has it been done before? closures proper?) | R-H9, R-H14, R-H5, R-H1, R-H3, R-H4, R-H11 (for each closed item: was it closed properly; was the experiment flawed by design or incomplete) | an `active/` entry saying what would close each improperly closed avenue; `closed/SUMMARY.md` |
+| Theory admin | R-H1, R-H2, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 | the theory-backed **prediction** for every experiment (number + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
+| Knowledge admin | R-H11, R-H12, R-H14, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
+| Active admin (consolidates the other three; does what they do not) | R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3 (no duplicate tasks, none duplicating `closed/`, none without theory backing) | pushback to the task's author, or a flag to the owner |
 
 ## Hard items (any FAIL = BLOCK)
 
@@ -93,4 +93,4 @@ R-S1..R-S3: PASS/FAIL/N/A — evidence
 Required fixes (for BLOCK): numbered, each minimal
 ```
 
-The verdict is recorded in the direction's file, under the contract it audits, and appended to `AUDIT_LOG.md` by the main lead. An auditor whose role has not passed `audit_calibration/` in this session is not trusted.
+The verdict is recorded in the direction's file, under the contract it audits, and appended to `AUDIT_LOG.md` by the main agent. An auditor whose role has not passed `audit_calibration/` in this session is not trusted.

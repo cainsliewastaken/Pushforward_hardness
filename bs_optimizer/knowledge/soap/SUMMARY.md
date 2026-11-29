@@ -1,4 +1,4 @@
-# SOAP: summary (regenerated from `FACTS.md` by the knowledge lead, 2026-11-28)
+# SOAP: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-28)
 
 Use this page to find things; take every number from the fact it cites [F1c].
 

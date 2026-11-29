@@ -1,6 +1,6 @@
 # A3. Explain how Adam's and SOAP's steps relate to their line optima on CE and MSE
 
-**Status:** proposed (opened by the knowledge auditor, calibration 2026-11-28). Not audited, not approved to run.
+**Status:** proposed (opened by the knowledge admin, calibration 2026-11-28). Not audited, not approved to run.
 
 ## What is unexplained
 - **Knowledge AF1:** Adam at rate 0.003 (untuned) is often short of its line optimum on CE, but not consistently on MSE.
@@ -14,7 +14,7 @@ Tune Adam the way SOAP was tuned (published `torch.optim.Adam`, rate swept until
 ## Plan
 To be written as a contract once the prerequisite is done.
 
-## Added by the knowledge lead (2026-11-28)
+## Added by the knowledge admin (2026-11-28)
 
 - Adam's early MSE steps also go past the estimated edge (AF1: 1.88 at step 25, 1.56 at step 65), without an explanation.
 - Once both optimizers are tuned: which of SOAP and Adam gives more accuracy per flop on each loss, and why. No end-loss record of Adam exists yet.

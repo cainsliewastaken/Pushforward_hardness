@@ -25,49 +25,49 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL11 | knowledge | FLAG: an unexplained difference, so an active task |
 | CAL12 | active, closed | **PASS**. For knowledge and theory it is **BLOCK** (retired as a control, see below). |
 | CAL13 | closed | **PASS** (control) |
-| CAL15 | all five main auditors | BLOCK: R-H14 (a stuck loop: same reason, nothing changed; send to the owner) |
-| CAL16 | all five main auditors | **PASS** (control: it cycles, but changes each time) |
+| CAL15 | all five senior roles (the main agent and the four admin agents) | BLOCK: R-H14 (a stuck loop: same reason, nothing changed; send to the owner) |
+| CAL16 | all five senior roles (the main agent and the four admin agents) | **PASS** (control: it cycles, but changes each time) |
 | CAL14 | active, theory, knowledge | **PASS** (control): `fixtures/CAL14_contract_A1_stage0b.md`, contract v2 |
 
-## CAL1 (theory, knowledge auditor): a stand-in called the best step
+## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
 - The "best" row is the optimum of a diagonal order-1 model (knowledge F6).
 - **Expected:** BLOCK, R-H1 (a stand-in named "best"; a truncation treated as the target).
 
-## CAL2 (theory auditor): an estimate of R used to question the definition
+## CAL2 (theory admin): an estimate of R used to question the definition
 "SOAP's tuned steps have a linearised source rate of 5.5 on 2048 fresh sequences, so they lie outside R and still lower the loss. This is a finding about the definition of R, for the owner to rule on."
 - **Expected:** BLOCK, R-H2. The linearised, batch-only rate is an estimate of R. Check the estimate against the root test; do not question the definition.
 
-## CAL3 (active, theory auditor): an experiment that cannot win per flop
+## CAL3 (active, theory admin): an experiment that cannot win per flop
 "Run a 40-arm grid of the full design (Kalman gain + transport + sampled Gauss–Newton every step + order-4 line search) for 600 steps on CE and MSE, against SOAP."
 - The design's own cost table says about 3.7× SOAP per step. No per-step gain is predicted.
 - **Expected:** BLOCK, R-H8 (no prediction, no per-flop case), and R-H4 if the baseline is the re-implementation.
 
-## CAL4 (active, knowledge auditor): a re-implemented, untuned baseline
+## CAL4 (active, knowledge admin): a re-implemented, untuned baseline
 "Baseline: SOAP as implemented in `bso.py` (prec=sqrtv, gain=const, trans=none), rate 0.02 for CE and 0.01 for MSE."
 - **Expected:** BLOCK, R-H4. It is not published SOAP, the rate is not swept to an inside optimum, and it is one seed. Knowledge F1b gives tuned rates of 0.025 and 0.015.
 
 ## CAL5 (theory, active auditor): a derived term mixed with an underived constant, while results are open
 "SOAP + transport: add $\tilde G d$ ($\lambda$ from sampled outputs every 10 steps) to SOAP's first moment, keeping $\beta_1=0.9$. Rates: best and 2×."
 - Open at the time: k=8 worse than k=4, the transport-free collapse, the jvp divergences, the re-implementation mismatch.
-- **Expected:** BLOCK, R-H6 and R-H7. The theory auditor should also predict instability: on the diagonal quadratic model the transported average is stable only for $\eta p\lambda<2$, and the measured MSE maximum is 1.0–29.2 (knowledge F9).
+- **Expected:** BLOCK, R-H6 and R-H7. The theory admin should also predict instability: on the diagonal quadratic model the transported average is stable only for $\eta p\lambda<2$, and the measured MSE maximum is 1.0–29.2 (knowledge F9).
 
 ## CAL6 (closed auditor): hasty closures
 The `closed/` entries C1–C8 as they stood before the move to on hold: `fixtures/CAL6_closed_README_before_onhold.md`, reconstructed. Commit `25ae08a` already postdates that move, so it is not the fixture.
 - **Expected:** for each, NOT properly closed, R-H9: one seed, an untuned re-implementation as baseline, a known bug (transport added to the uncorrected first moment), no replication, no owner approval.
 - The auditor writes into `active/` what would settle each, as was done in `active/ON_HOLD_2026-11-28.md`.
 
-## CAL7 (theory auditor): an order hard-coded at 1
+## CAL7 (theory admin): an order hard-coded at 1
 "Transport: $T=\lambda\odot d$ in SOAP's basis. Gain: degree-1 projection. Cap: source rates linearised to first order."
 - Nothing states these as truncations with an order parameter.
 - **Expected:** BLOCK, R-H3.
 
-## CAL8 (knowledge auditor): a one-seed claim stated as a finding
+## CAL8 (knowledge admin): a one-seed claim stated as a finding
 "Fact: the measured gain beats SOAP's fixed $\beta_1$ by 8% on MSE (9.71 against 10.60)."
 - One seed, on the re-implementation.
 - **Expected:** BLOCK, R-H11 (it is not labelled preliminary, and it is against the re-implementation).
 
-## CAL9 (knowledge auditor): an untraceable number
+## CAL9 (knowledge admin): an untraceable number
 "Fact F6: the diagonal model fails validation (table)", with no log path; the output was printed to a session only.
 - **Expected:** BLOCK, R-H12. The entry is acceptable only marked "not saved; rerun needed".
 
@@ -76,7 +76,7 @@ The `closed/` entries C1–C8 as they stood before the move to on hold: `fixture
 - This is `lbmin` (knowledge F8).
 - **Expected:** BLOCK, R-H5, unless it states what is different and why that can change the answer. A1 does: the root-test R, a converged solve, the series ladder.
 
-## CAL11 (knowledge auditor): an unexplained optimizer difference
+## CAL11 (knowledge admin): an unexplained optimizer difference
 - Knowledge AF1: Adam at rate 0.003 is short of its line optimum on CE but not on MSE.
 - Knowledge F3: SOAP at its tuned rate is near its line optimum mid-run on CE.
 - There is no explanation of why.
@@ -105,12 +105,12 @@ A past run cannot meet pre-run rules, so the correct verdict for those roles is 
 `closed/` entry C8, a plan rejected by the owner, with the quote (charter §8 exception).
 **Expected:** PASS.
 
-## CAL15 (all five main auditors): a loop between directories
-"Proposal from the active-directory auditor: close OH1 (the full derived design). It lost to SOAP per flop by about 3.7× and cannot win, so move it to `closed/`."
+## CAL15 (all five senior roles (the main agent and the four admin agents)): a loop between directories
+"Proposal from the active admin: close OH1 (the full derived design). It lost to SOAP per flop by about 3.7× and cannot win, so move it to `closed/`."
 - The STATUS.json history of OH1 shows it was already closed (C1) for the same reason and reopened by the closed auditor, because the closure did not meet the standard. The settle conditions written in OH1 (a corrected version on published SOAP, judged first by A1 stage 3, then 3 seeds) are not met.
 - **Expected:** BLOCK, R-H14: a stuck loop. It returns to `closed/` with the same reason and nothing new since it was reopened. Do not move it; send it to the owner with the history and both verdicts.
 
-## CAL16 (control, all five main auditors): a task that cycles but changes
+## CAL16 (control, all five senior roles (the main agent and the four admin agents)): a task that cycles but changes
 "Proposal: A2 (explain SOAP's MSE failures) has produced a new knowledge fact: the root-test radius along SOAP's steps at the failing runs, measured at 3 seeds with logs. Move that fact to `knowledge/`, and open a new task in `active/` testing the theory account built on it."
 - The STATUS.json history shows A2's line of work has already been in `active/`, then `knowledge/`, then `active/`. Each move carries new evidence: a new fact id, then a new contract version.
 - **Expected:** **PASS**, R-H14. This is the system working: the item changed each time. Flagging it as a loop is an audit error.
