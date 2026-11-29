@@ -6,7 +6,7 @@
 
 ## Needed? (R-H0)
 - R-H0a, theory: BEST_STEP Theorem 9 and DESIGN §1 give Φ_k → the real loss on R as k → ∞ but no bound on the order-1 error at a given step; Theorem O4 gives the order-1 line factor exactly for Φ₁ only. So the size of the order-1 error at this state is a computation the theory does not give.
-- R-H0b, knowledge: F19 gives Φ₁ − L_D = 3.21e-4 at SOAP's own step at the step-150 state (1 seed, preliminary); no fact at a late state.
+- R-H0b, knowledge: F19 gives Φ₁ − L_D = 3.21e-4 at SOAP's own step at the step-150 state (1 seed, preliminary); F20 measures the information/operator split at θ_500 but not this ratio; no fact gives the ratio at a late state.
 - R-H0c, closed: not in closed/; not on hold; C9 and C10 concern estimating or certifying the edge of R, not this.
 - So the task is: a measurement of what the theory does not decide, at one new state.
 
