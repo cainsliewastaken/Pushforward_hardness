@@ -50,3 +50,9 @@ Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**
 - Owner's decision: "Yes, use source zeros". R comes from BEST_STEP Theorem 3 (exact source zeros, condition S), not the finite-order root test. A1-T-asym is closed as C9. The order-128 run was never made.
 - Next: stage 1b contract (worker), adapting `best_step/verification/l2bar.py` `sources()` to the bench model; four-admin audit; the owner's decision on compute. A1-T-rootlin to be rescoped against exact source zeros.
 - Rule fix (owner: "Yes, fix all three"): the charter, R-H2 and TOOLS.md had defined R as "computed by the root test", so every audit enforced a stand-in. Now R comes from exact source zeros; new charter rule "Exact before estimate"; new rubric items R-H2a (cite the exact computation for every estimator, FAIL if one exists and is affordable) and R-H2b (rule out stand-in, wrong object, bug before calling a miss a gap in the theory).
+
+## 2026-11-28 (main agent): exact-R certification for stage 1b stopped (owner)
+- Owner: "yes, do that. stop this pointless test that gives us practially nothing."
+- Stopped: the stage 1b code audits (theory audit cancelled mid-run), the certification code (bench/srcR.py, a1s1b.py, validate_srcR.py, run_a1s1b.sh stay committed at 9bca3d6, never run, not to be used), and the edge-solve plan of contract v3/v3.1.
+- New plan for the reference: the lowest loss inside Theorem 3's guaranteed region {max_u r_u < 1} (Theorem 3.2; a subset of R, no certification), with an ordinary optimality check, labelled "found inside a guaranteed subset of R". Then stages 2-3 (ladder, SOAP on the ladder).
+- Cost of the tangent (A1-T-asym, stage 1b contracts v1-v3.1, H1, code): most of 2026-11-28 after stage 1a, well over 2M agent tokens.

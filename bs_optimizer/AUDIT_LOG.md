@@ -51,3 +51,4 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | owner | goal: the best option (highest accuracy per flop), SOAP is the reference point, not the target (charter 1, R-H8) | owner statement | - | CHARTER.md, AUDIT_RUBRIC.md
 2026-11-28 | owner | rules: delta audits go to every admin whose items are touched, by role; fixes return to the admin that raised them; self-edits checked by a separate instance of the same role; case keys checked by a separate instance of the tested role or the owner | approved (owner instruction) | - | CHARTER.md 9, audit_calibration/CASES.md
 2026-11-28 | owner | decision: older work is redone, not reused (charter 2) | owner statement | - | CHARTER.md
+2026-11-28 | owner | stage 1b exact-R certification stopped; reference from Theorem 3.2 subset; C10 submitted to closed/inbox | owner decision | - | PROGRESS.md
