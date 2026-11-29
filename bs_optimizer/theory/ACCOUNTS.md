@@ -98,3 +98,8 @@ Item by item: `$SCRATCH/hn_logs/held/theory_admin3/scoring_unscored.md`. It was 
 - **Keep "2–9%" only where measured:** the stage-1a points, at ρ̂ ≈ 2.5.
 - **R-H2a consequence:** a decision needing about 10% precision on whether a point is on the edge cannot rest on order 32 alone near the edge. Report both orders, and where they disagree on edge membership, the verdict is "undetermined at K = 24/32".
 - **This is a fact-label change, routed to the knowledge admin for F18/F19.** theory/ only states the rule.
+
+## (5, addendum) Why corner c is not a G⁺ solve [code-trace finding; spot-check pending]
+SOAP's m has components along G's exact null directions at θ, which g_D does not have (ESTIMATORS E9). So CG on m does not converge, and corner c (F20, θ_150) is not −G_D⁺m. This changes F20's operator effect O through its c − a half, which comes from an unconverged iterate.
+- **Fix before reuse (P5, and any rerun of F20):** project m onto range(G), or remove the null directions, before the CG solve.
+- **For the knowledge admin:** F20's O at θ_150 is to be labelled "corner c not a G⁺ solve (null-space component of m)".

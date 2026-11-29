@@ -73,3 +73,13 @@ Theory admin, 2026-11-29. This file was written after the OH1-r3 miss, so that e
 - **Statement.** When several directions are each scaled to their line optimum inside a region and the region binds, their decreases compare how far each ray can go inside the region. They do not compare the operators that produced the rays.
 - At the edge, the best step is fixed by BEST_STEP Theorem 8's multipliers on the active sources' gradients.
 - **Fact, not theory:** A1 stage 3 (P2), CE θ_150. Corners b, c and d were on the edge of the root-test estimate, and the operator effect there was 0.0011 against 0.0636 for information (1 seed, preliminary).
+
+## E9. CG on a right-hand side outside range(G) [exact; finding from the code trace, 2026-11-29]
+- **Statement.** DESIGN O1: "$\bar g\in\mathrm{range}(\Psi^\top)=\mathrm{range}(G)$". O2: every exact form of $G^+$ acts on the range. A first moment built from gradients at earlier weights, such as SOAP's m, need not lie in range(G(θ)): G's null directions move with θ.
+- **Consequence.** CG on $Gu=-m$ (singular G, m with a null-space part) does not converge. The null-space component of the residual stays, and the iterates' null components can grow through rounding. So "CG on m" is not $-G^+m$.
+- **The theory's object** is $-G^+P_{\mathrm{range}}m$: project m onto range(G), or remove the known exact null directions, before the solve. Apply the same check to any right-hand side not computed at θ.
+- **Code-trace finding** (`$SCRATCH/hn_logs/held/theory_admin3/codetrace_P1_P4_P5_P6.md`, a sub-auditor's measurement on the saved tensors; spot-check pending):
+  - g_D and corner d are orthogonal to the network's exact null directions (the attention q/k and v/o symmetries, and the LayerNorm scale) to 1e-14;
+  - m is not: a 2e-2 component;
+  - corner c's CG iterate is 0.13 along them, 0.33 of it along the LayerNorm direction.
+  - This accounts for corner c's residual growing from 1.05 to 3.41 (F20).
