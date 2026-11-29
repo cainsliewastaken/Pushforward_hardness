@@ -60,3 +60,14 @@ R-H11: PASS — 1 seed, 1 state, preliminary
 - **SOAP's step as a fraction of the lowest decrease:** on F about 0.3% (0.2–0.6%; SOAP's F decrease is 3.6e-4 [F13]); on D negative (SOAP raises $L_D$).
 - **Starts agree on $L_D$ within 0.05 nats:** 55%.
 - **Optimality check:** with the cone check of F2, it passes at 2 or more of the 4 starts (55%). With the single-gradient angle test as written, it fails at most starts (70%) because of near-tied active sources.
+
+## Delta check of v2 (`2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md`, md5 ec5da57a1851184b592102040dde4463), F1, F2 and the quoted prediction only
+
+**VERDICT: PASS** (F1 and F2 applied; the quote is correct; two notes).
+- **F1: PASS.** A tanh or attention-softmax attaining source is labelled "on the edge of S only; R is larger there" (H1 Corollary). The decision line now reads the result as a lower bound on the attainable decrease, since S is a subset of R.
+- **F2: PASS.** At the edge, $-\nabla L_D$ is fitted on the active $\nabla r_u$ by non-negative least squares, with the residual and multipliers reported, as in `a1s1b.py` `nnls`. The single angle is dropped, with the reason given.
+  - Note (d1): the active set "within $10^{-3}$ of $m$" is looser than my $10^{-5}$. Extra generators can only lower the residual, so a non-KKT point could pass using a source that is not active. Keep $10^{-3}$ (it matches the $10^{-3}$ rescale margin), but report the multipliers on sources below $m(1-10^{-5})$ separately. A pass that needs them is labelled "near-active".
+  - Note (d2): state the pass threshold for the relative residual ($10^{-3}$, as in my F2).
+- **Prediction quote: correct.** Edge 95%; an LNf zero next to tanh1 at 75%; $L_D$ about 2.78 (decrease 0.26); F about 0.11; SOAP about 0.3%; check passes at 2 or more of 4 starts (55%).
+  - The note that the earlier 2.78 was for $\{\hat m<1\}$ and is restated for S is right.
+  - The quote leaves out my ranges (2.70–2.88; 0.06–0.16) and the 20% pole-attaining case, in which the decrease on S is lower by up to about 10%. They are scored from this file regardless.

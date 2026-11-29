@@ -36,3 +36,12 @@ VERDICT: BLOCK. One hard item (R-H11); the fix is a single line.
 - **N2. Rescaling into S at every infeasible iterate.** This is a projection along the ray, not the KKT treatment. OH6's note 1 flagged rescaling as the defect of that solve. Here the optimality check makes it acceptable, provided a failed check is reported as "not a constrained minimum", not as a property of the step.
 - **N3. Predictions.** The v2 numbers (2.78, 0.26 nats) were made for $\{\hat m<1\}$, which is larger than $S$. On the smaller $S$ the lowest $L_D$ can only be equal or higher, and the frozen predictions should say so (theory admin).
 - **N4. closed/SUMMARY.md is stale.** It is missing C9 and C10, says "two entries", and its OH6 line still reads "R from the series by the root test". I tried to regenerate it, but the update went beyond the C10-merge permission of this brief and was denied, so it is left as it was. It needs the main agent's go-ahead for the closed admin to regenerate it, and then `bench/check_summaries.py`.
+
+## Delta check of v2 (`active/inbox/2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md`, md5 ec5da57a1851184b592102040dde4463, checked), R-H11 only
+
+```
+VERDICT (closed, delta): PASS
+```
+- **R-H11: FIXED.** v2 line 25 gives the name as "lowest found in {m<1} (Theorem 3.2 subset of R; zeros by Newton, not certified; stand-in for the best step; **1 seed, 1 state, preliminary**)", and adds "Every fact it produces carries '1 seed, 1 state, preliminary'. Never 'd*'."
+- **In passing (C10):** the new end-point check is "one argument-principle count on the circle |τ|=1" at each reported end point, explicitly "not a certification of the region". It checks one point only, so it stays within C10's closed scope. No objection.
+- N1 (active-set NNLS) and N3 (the predictions restated for S) are applied in v2. **N4 is done:** `closed/SUMMARY.md` was regenerated in this session, adding C9 and C10, correcting the OH6 line and recording that the CAL6 notes are merged. `bench/check_summaries.py` was not run (no programs). The main agent runs it before the commit.

@@ -44,3 +44,24 @@ l.34 ("as in `run_a1s1a.sh`: clean tree, check_repro 1.3642 from the current ses
 - **N6.** "attains $m$: which source type" (l.22): with no G′ test, a tanh or softmax attaining source may be removable here (H1 Corollary). Then $\{m<1\}$ is strictly smaller than R along that direction. The edge yes/no answer is then "on the edge of $S$", not "of R". l.6 already distinguishes the two, so this is only a wording reminder for the report.
 - **R-H14:** PASS. This is a new contract after the owner's stop (C10), with new content.
 - **R-S1:** PASS.
+
+## Delta check: v2 (`active/inbox/2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md`, md5 ec5da57a1851184b592102040dde4463, checked; HEAD 9d7dfdd)
+
+VERDICT: **PASS** (K-B1 is fixed; the notes are applied or carried below).
+
+- **K-B1, name and labels: fixed.**
+  - The name is now "lowest found in {m<1} (Theorem 3.2 subset of R; zeros by Newton, not certified; stand-in for the best step; 1 seed, 1 state, preliminary)".
+  - "Every fact it produces carries '1 seed, 1 state, preliminary'".
+  - "Guaranteed" is gone. The decision line calls the result a **lower bound**, since S ⊆ R.
+  - The edge label "on the edge of S only; R is larger there" covers N6.
+  - The added end-point count is described as "a check of the one reported point, not a certification of the region". The label is correct.
+- **N4, SOAP's decrease: fixed.** It is reported "on D and on F as absolute numbers (on D it was an increase, F13)", with the fraction given on F only.
+- **N5, predictions: fixed.** They are cited to `active/audits/s1b_reduced_theory.md`, restated for S. The unlabelled F10 phrase is removed.
+- **Pins (N1–N3): applied.**
+  - The 1a `results.json` b4d0304246309797baa13dc571fe59bc and this contract's md5 are pinned, with an abort.
+  - The check_repro log must be newer than the HEAD commit.
+  - The predictions live in this file, so they are covered by the contract pin.
+- **Carried to the short code audit** (not blocking):
+  - load θ_150 and the starts through the 1a manifest;
+  - write an outputs manifest in `results.json` and name the log directory;
+  - resolve the contract path in `inbox/` or `inbox/merged/` before checking its md5.

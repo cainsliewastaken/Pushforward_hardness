@@ -2,7 +2,7 @@
 
 Kept by the closed-admin agent (charter §7). Read this page instead of every file in `closed/`, and take every number from the cited section, not from here [C6, C8].
 
-## What is closed (two entries; neither is a research closure)
+## What is closed (four entries; none is a research closure)
 
 - **C6, the SOAP re-implementation inside `bso.py` as a baseline:** a consequence of charter §4 (re-implementations are not baselines). Its scope is only that use as the baseline; nothing about any optimizer direction is closed [C6].
 - It matches published SOAP only at CE rate 0.02 (1.3652 against 1.3642); elsewhere it differs, e.g. MSE 0.02: 10.60 against 14.53, and MSE 0.03: 16.92 against 10.95, all at seed 5 [C6].
@@ -10,6 +10,8 @@ Kept by the closed-admin agent (charter §7). Read this page instead of every fi
 - The cause is not verified; the candidates are an `eigh` refresh instead of QR, stepping at k=1, the basis during the first 10 steps, and eps added after the bias correction (the open question is in `../active/A4_variant_vs_published.md`) [C6].
 - **C8, Plan v2 ("tune SOAP's settings by the derivative, then design"):** rejected by the owner and recorded on the owner's decision alone. Its scope is only that plan as the project's method [C8].
 - The derivative of the gap is not closed: it remains a tool and may be used in a direction, which is OH6 [C8, T1, OH6].
+- **C9, A1-T-asym (making the finite-order root test stable enough to serve as the edge of R):** rejected by the owner ("Yes, use source zeros") and recorded on the owner's decision alone. Its scope is only the use of the root test on K terms as the edge of R. The root test stays available as a cross-check, and the record that it is unstable here stays too [C9].
+- **C10, certifying the exact edge of R in A1 stage 1b:** rejected by the owner ("stop this pointless test that gives us practially nothing") and recorded on the owner's decision alone. Its scope is only that certification for the reference step. The reference step continues on Theorem 3.2's guaranteed subset of R, and `theory/H1_removable_sources.md` stays merged theory [C10].
 
 ## What must not be repeated
 
@@ -23,6 +25,8 @@ Kept by the closed-admin agent (charter §7). Read this page instead of every fi
 - No measurement left as session output only: OH4 and OH6 have no saved output, so they cannot be re-audited [OH4, OH6].
 - No comparison of arms at different rates: OH3's MSE comparison is 9.70 at rate 0.025 against 9.71 at 0.02 [OH3].
 - No stand-in called "best": `s_line`, the diagonal model's optimum and `lbmin` are stand-ins [F3, F6, F8].
+- No root test used as the edge of R, and no study of its stability for that purpose [C9].
+- No certification of the exact edge of R for the reference step [C10].
 
 ## What was learned (facts with caveats, all one seed; not verdicts)
 
@@ -45,5 +49,5 @@ Kept by the closed-admin agent (charter §7). Read this page instead of every fi
 - **OH3 (was C3), transport + measured gain:** as OH2 [OH3, OH2].
 - **OH4 (was C4), the diagonal order-1 account of SOAP:** the same validation at several states, both losses, 3 seeds, with the logs saved [OH4].
 - **OH5 (was C5), a measured gain in place of SOAP's fixed β1:** a theory-backed account of why it helps (charter stage 3) first, then published SOAP at 3 seeds [OH5].
-- **OH6 (was C7), the derivative-of-the-gap solve of SOAP's settings:** R from the series by the root test, a proper constrained solve, and the owner's view of where it fits in the method [OH6, T1].
-- The closed auditor's further findings on each (calibration case CAL6) are submitted to the active admin in `../active/inbox/2026-11-28_1800_closed-lead_onhold-notes.md` and are not yet merged [OH1, OH2, OH3, OH4, OH5, OH6].
+- **OH6 (was C7), the derivative-of-the-gap solve of SOAP's settings:** R from the exact source zeros of BEST_STEP Theorem 3, as refined by `theory/H1_removable_sources.md`, with the root test as a cross-check only, a proper constrained solve, and the owner's view of where it fits in the method [OH6, T1].
+- The closed auditor's further findings on each (calibration case CAL6) are merged into `../active/ON_HOLD_2026-11-28.md` ("Notes from the closed admin", from `../active/inbox/merged/2026-11-28_1800_closed-lead_onhold-notes.md`) [OH1, OH2, OH3, OH4, OH5, OH6].
