@@ -32,7 +32,7 @@ Audited: P3 rev 2 (md5 22c7367c…).
 - R-H3: FAIL. M3's truncations are not stated: one scalar reading per direction, degree m (a parameter, OH5 note 3), off-diagonal covariance dropped, basis fixed between refreshes (DESIGN M3).
 - R-H11: FAIL. The one-seed diagnostics (arms 9/10) are used as explanation (P3:13–17, :83) without a preliminary label.
 - R-H1: PASS (estimator against Theorem 12's χ_k; pooling named a truncation). R-H9, R-H4: N/A.
-QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | held by the owner until P3
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | **Current status: on hold, held by the owner until P3**
 SIGN gate=P3 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H0c
 SIGN gate=P3 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE

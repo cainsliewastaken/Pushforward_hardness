@@ -35,6 +35,8 @@ Candidate causes, not verified:
 
 **Why recorded here:** the charter (§4), approved by the owner, makes published SOAP the only baseline (charter §8: a consequence of a charter rule).
 
+**See also C11** (A4, the diagnostic of why the two codes differ: not created under §6, the owner's confirmation pending). The flop difference above is partly a counting-rule difference (A4 v1; C11).
+
 <a id="c8"></a>
 ## C8. Plan v2 ("tune SOAP's settings by the derivative, then design")
 
@@ -83,5 +85,43 @@ The mergeable parts of the derivation are not merged into `theory/`, since they 
 - Theorem 3.2's $\{\max_ur_u<1\}$ is a guaranteed subset of R, and it is enough for the reference.
 
 Merged by the closed admin from `inbox/merged/2026-11-28_main_C10_exactR_stage1b.md`.
+
+<a id="c11"></a>
+## C11. A4 (why the `bso.py` SOAP re-implementation differs from published SOAP): not created under charter §6; **the owner's confirmation is pending** (not a research closure)
+
+**Status: owner's open question.** Recorded here at the request of the A4 v1 audits (closed admin, Condition 2). It is **not** a closure under the §8 standard, which A4 does not meet (it was never run). The owner may reopen it at any time. Until the owner answers, nothing about A4 is settled beyond "no contract is written now".
+
+**The question for the owner:** should A4 stay not created on decision value (charter §6: "If no plausible outcome changes the next decision, the task is not created"), with the reopen conditions below? Or should it be run now as a diagnostic? Drafted by the closed admin (instance c3), 2026-11-29. The main agent puts it to the owner, labelled "recorded as a §6 consequence; the owner may reopen" (`../active/audits/a4_v1_closed.md`, Condition 1).
+
+**Done:**
+- proposal `../active/inbox/merged/2026-11-29_worker_A4-v1.md` (md5 31adc3920d6a2ed83f6087a9b672657e): do not write the contract;
+- audits `../active/audits/a4_v1_*.md`: active PASS, closed PASS with conditions, knowledge PASS. **No theory audit was asked for.**
+- No run, no fact.
+
+**Ground (charter §6, a judgement of decision value; quoted for that reason, since it is closer to a priority judgement than C6's mechanical rule).** The proposal checked five decisions, and none would change:
+1. Reading OH1–OH5: every settle condition already asks for published SOAP at 3 seeds.
+2. A1: it already uses the published class.
+3. The baseline: fixed by charter §4 and C6.
+4. A design hint from the four switches: it would have no theory statement behind it (§5.8, R-H6) and would skip stages 1–3.
+5. A2: a switch ablation helps only once A2 names a mechanism.
+
+**Scope (if confirmed):** only the stand-alone diagnostic "why `bso.py`'s SOAP differs from published SOAP", as of 2026-11-29. Not closed: the four switches as design ideas, and OH1–OH5.
+
+**Reopen when any one holds:**
+- (a) A2's theory-backed account names a mechanism that one of the four switches tests. The switch then runs inside A2, on published SOAP plus that one change.
+- (b) A1 stage 3 finds the operator part of SOAP's gap large, with basis staleness as the candidate. F20 (P2) does not decide this at θ_150: O there is undetermined in sign, because corner c is a CG(250) stand-in. Re-check after the corner-c redo.
+- (c) a design is to be built on `bso.py`'s SOAP code (the OH settle conditions already rule this out).
+- (d) the variant's seed-5 lead over published SOAP is replicated at 3 seeds by any later run (CE best 1.3459 against 1.3604; MSE 0.02: 10.60 against 14.53).
+
+**Open, not mine to decide:**
+- the knowledge admin's confirmation that the variant is outside `knowledge/`'s optimizer scope (charter §7: every difference between optimizers is explained or has an open task). If it is inside that scope, A4 stays in `active/` on hold instead.
+- The unlinked lead (merge triage G3 F-7): the variant does not fail at MSE 0.02 and 0.025 at seed 5 (10.60 and 10.67 against 14.53 and 23.21). That may bear on A2, whose run ended without a mechanism.
+
+**Kept for whoever reopens it:**
+- the C6 table and its logs;
+- the four candidate causes;
+- the flop-count difference, which is partly a counting rule: `bso.py` line 192 charges 10(m³+n³)+4(m³+n³) per refresh, against `run_soap` lines 401–402.
+
+Code: `../bench/bso.py`. Task file: `../active/A4_variant_vs_published.md`.
 
 `C1_bench_snapshot/` and `logs/` hold code and logs that the OH entries cite.

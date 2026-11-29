@@ -40,7 +40,7 @@ Audited: P4 rev 2 (md5 47856bfc…). The rev-1 R-H1 FAIL ("an upper bound for an
 - R-H3: PASS (K a parameter; equal weights a named stand-in; P0 fixed). Note: the cost model should carry cost(K, k) with k a parameter.
 - R-H4: N/A. R-H11: PASS (1 seed, 2 states, CE, preliminary).
 - Outside my row, for the theory admin: the region's error is not stated (2–9% at SOAP-sized steps, 5–12% at edge points).
-QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | ## OH3. Transport + measured gain
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | **Why it is not settled:** one seed, on the variant, with the OH2 bug.
 SIGN gate=P4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H0c
 SIGN gate=P4 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
