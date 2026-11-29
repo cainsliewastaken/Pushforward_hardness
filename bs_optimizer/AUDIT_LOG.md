@@ -41,3 +41,4 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | theory | A1-T-asym contract v3 | BLOCK (covered-beat bound misapplied at solver points; gate (ii) on E4w stability, T2(f') 2x loose; D0 m*=6 not blind); prediction E4w pass ~20%, likeliest option (i) delta ~1.5-2.5% | R-H8, R-H3 | active/audits/asym_v3_theory.md
 2026-11-28 | knowledge | A1-T-asym contract v3 | BLOCK (pin predictions md5 for D0 and section 5) | R-H12 | active/audits/asym_v3_knowledge.md
 2026-11-28 | owner | A1-T-asym | closed on the owner's decision ("Yes, use source zeros"); stage 1b R from Theorem 3 source zeros | - | closed/README.md#c9
+2026-11-28 | owner | rules: R from exact source zeros (charter §2, R-H2, TOOLS T1); new R-H2a exact before estimate, R-H2b diagnosing a miss | approved ("Yes, fix all three") | - | CHARTER.md §2, AUDIT_RUBRIC.md

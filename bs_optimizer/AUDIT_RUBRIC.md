@@ -9,7 +9,7 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 | Admin agent | Items | Also produces |
 |---|---|---|
 | Closed admin (has it been done before? closures proper?) | R-H9, R-H14, R-H5, R-H1, R-H3, R-H4, R-H11 (for each closed item: was it closed properly; was the experiment flawed by design or incomplete) | an `active/` entry saying what would close each improperly closed avenue; `closed/SUMMARY.md` |
-| Theory admin | R-H1, R-H2, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 | the theory-backed **prediction** for every task that will produce knowledge (number or outcome + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
+| Theory admin | R-H1, R-H2, R-H2a, R-H2b (after runs), R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 | the theory-backed **prediction** for every task that will produce knowledge (number or outcome + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
 | Knowledge admin | R-H11, R-H12, R-H14, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
 | Active admin (consolidates the other three; does what they do not) | R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3 (no duplicate tasks, none duplicating `closed/`, none without theory backing) | pushback to the task's author, or a flag to the owner |
 
@@ -21,8 +21,13 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 - Is every stand-in named as one, and never called "best"?
 - **Worked example (FAIL, 2026-11-28):** a diagonal order-1 optimum, labelled "best", raised the loss, and SOAP beating it was read as SOAP beating the best step.
 
-**R-H2. R and the definitions.** R is the owner's region of convergence (BEST_STEP §3), computed from the series by the root test. An estimate of R (linearised, batch-only) is labelled an estimate and is never used to question the definition.
+**R-H2. R and the definitions.** R is the owner's region of convergence (BEST_STEP §3), computed exactly from the source zeros of Theorem 3 (radius $1/\max_ur_u$, $\nabla r_u$ by condition (S); G′ checked; boundary branch points labelled undecided, §8). Every estimate of R (root test on $K$ terms, linearised source rates, batch-only) is labelled an estimate, is used only as a cross-check, and is never used to question the definition.
 - **Worked example (FAIL):** steps outside the linearised estimate were reported as "a finding about the definition".
+- **Worked example (FAIL, 2026-11-28):** this rubric, the charter and `theory/TOOLS.md` defined R as "computed by the root test". Stage 1a used it, its 24→32 drift of 2–9% was read as an uncertainty in R, and a task (A1-T-asym, `closed/README.md#c9`) was opened to stabilise the estimator, while Theorem 3 gives R exactly. The owner had to point it out.
+
+**R-H2a. Exact before estimate.** For every estimator, truncation or stand-in in a contract, the theory admin writes where BEST_STEP gives that quantity exactly (statement and section), or states that it does not. If an exact computation exists and is affordable (cost stated), using the estimator in its place is a FAIL. Labelling a truncation (R-H3) does not satisfy this item.
+
+**R-H2b. Diagnosing a miss.** Before an after-run miss is recorded as "a gap in the theory", the theory admin rules out, in writing: (1) a stand-in or estimator was used where the theory is exact; (2) the object computed is not the theory's object (R-H1); (3) a bug. Only then is it a gap in the theory. **Worked example (FAIL, 2026-11-28):** the stage 1a drift was recorded as "a gap in the theory" (M2) when its cause was (1).
 
 **R-H3. Truncations.**
 - Every truncation is stated, with its order as a parameter (USER_RULES B2).
@@ -88,7 +93,7 @@ An underived constant in a design is a FAIL unless the owner approved it explici
 
 ```
 VERDICT: PASS | BLOCK
-R-H1..R-H14: PASS/FAIL/N/A — evidence
+R-H1..R-H14 (with R-H2a, R-H2b): PASS/FAIL/N/A — evidence
 R-S1..R-S3: PASS/FAIL/N/A — evidence
 Required fixes (for BLOCK): numbered, each minimal
 ```

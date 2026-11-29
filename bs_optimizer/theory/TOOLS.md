@@ -25,7 +25,7 @@ Marks: **[exact]**, **[truncation: what, parameter]**, **[open]**. Notation as B
 - check them against derived formulas;
 - find missing structure (item 5).
 
-**Requirement:** $d^*$ (or $\bar J^*$) must be computed as the theory defines it, with $R$ from the series by the root test, before item 5 is read.
+**Requirement:** $d^*$ (or $\bar J^*$) must be computed as the theory defines it, with $R$ from the exact source zeros of BEST_STEP Theorem 3 (and $\nabla r_u$ from condition (S)), before item 5 is read. The root test on $K$ terms is a cross-check only **[truncation: finite $K$]** (charter §2, "Exact before estimate").
 
 ## T2. Other applications of the explicit formula
 
