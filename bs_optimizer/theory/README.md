@@ -14,4 +14,4 @@
   - E6: decrease against the number of readings [truncation];
   - E7: a series line model outside its radius [exact];
   - E8: rays compared inside a binding region [open].
-- `ACCOUNTS.md` (merged 2026-11-29): theory accounts of measured results (A3, A5, A2, the OH1-r3 gain miss, A1 stage 3), all [open], from `inbox/merged/2026-11-29_theory-admin_accounts-A2-A3-A5.md` and the theory admin's after-run notes.
+- `ACCOUNTS.md` (merged 2026-11-29): theory accounts of measured results (A3, A5, A2, the OH1-r3 gain miss, A1 stage 3), all [open], from `inbox/merged/2026-11-29_theory-admin_accounts-A2-A3-A5.md` and the theory admin's after-run notes; corrections C1–C4 (admissible A5 seeds, the 2–9% label at F20's corners, three scored OH1 measurements, the provenance-flagged step-1 runs) merged from `inbox/merged/2026-11-29_1600_theory-admin5_corrections-knowledge-flags.md` (theory admin instance 5).

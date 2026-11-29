@@ -6,7 +6,8 @@ The results are facts with their labels (preliminary unless stated). Numbers are
 
 **Merged from:**
 - `inbox/merged/2026-11-29_theory-admin_accounts-A2-A3-A5.md` (accounts 1–3);
-- the theory admin's after-run notes in `$SCRATCH/hn_logs/held/theory_admin3/` (accounts 4–5).
+- the theory admin's after-run notes in `$SCRATCH/hn_logs/held/theory_admin3/` (accounts 4–5);
+- `inbox/merged/2026-11-29_1600_theory-admin5_corrections-knowledge-flags.md` (theory admin instance 5; corrections C1–C4 in (2), (4), (7), from the knowledge admin's verified flags `$SCRATCH/hn_logs/held/knowledge_admin4/FLAGS_2026-11-29.md`).
 
 ## (1) A3: SOAP is ahead of Adam per step; on CE Adam is ahead per flop; on MSE SOAP is ahead (AF3, AF4)
 - **Account.** BEST_STEP decides one step, not training (§8). The per-step lead is an operator effect: SOAP's Kronecker eigenbasis is a closer stand-in for the Gauss–Newton operator than a diagonal (DESIGN O1–O3). SOAP costs about 1.38× Adam per step.
@@ -20,6 +21,7 @@ The results are facts with their labels (preliminary unless stated). Numbers are
   - SOAP's direction carries batch noise. Scaling it scales signal and noise together. The noise deposited in the weights accumulates, and the decay of the schedule is what damps it.
   - Fresh sequences that inform only the scale cannot remove the direction's noise.
 - **Status.** [open]. R-H2b cause (1): a one-step truncation was used for a multi-step quantity.
+- **Admissible seeds** (correction C1, 2026-11-29): 5 and 7 only (Δ −0.0046 and −0.0057 × floor). Seed 6 is not admissible (F17: FRESH SETS OVERLAP 6, exit 4). The merged source's "on all 3 seeds" is superseded; its P7 (Δ positive on at least 2 seeds) stays missed.
 - **What it points to:** BEST_STEP §7's remedy. Minimise the expected objective given the batch (Theorem 9), with the conditional mean per mode $\bar e_k=m_k+\chi_k(\hat e_k-m_k)$ (Theorem 12) in place of the raw batch residual.
 
 ## (3) A2: leaving the root-test estimate of R does not separate SOAP's MSE stalls (F15)
@@ -38,6 +40,11 @@ The results are facts with their labels (preliminary unless stated). Numbers are
   - reading the scale on separate sequences changed nothing (1.4987);
   - the cap was ruled out by the per-step curves.
 - **The remaining gap** (pool +0.04 against v2's fixed 0.1, opening after step 100) matches DESIGN M4: the gain should decay as the prior sharpens. The pooled ratio stays at 0.15–0.27 (ESTIMATORS E4). [open: it is tested by control arm 3 of the OH1-r3 main run.]
+- **Measurements added (correction C3, 2026-11-29; knowledge FLAG-3, FLAG-4):**
+  - The OH1 v3 rev 3 prediction "pi1 against const: 0 ± 0.02 (not measured with jvp ...)" (`held/oh1/v3/dbg/CONTRACT_rev3.md:138`) scored: like-for-like 100-step debug +0.1406 (`dbg_oh1_gpu1/log.txt:13, 23`; CE seed 5, eta=line), missed by 7× its band. Its basis "not measured with jvp" was false (pi1 jvp debugs 1.8875, 1.8432). R-H2b cause (1) (E3); an R-H8 failure of the prediction.
+  - pi1's mean χ̂ 0.41–0.58 along OH1-r3 is 2–10× above F5's pooled gain along SOAP (CE 0.02: 0.046–0.224) and above E3's χ = 0 single-reading value 0.36 (1 dof). The true χ along OH1 is not known, so this alone does not measure the effect of pi1's averaging (P3 item 1). It is the R-H0b+ comparison no gate made.
+  - Arm 9 (gain=pool): run mean χ 0.172 over 60 logged steps (min 0.033, max 0.367); χ 0.27 at k = 100. The prediction "0.1–0.25 ... at k=100" (`held/theory_admin3/oh1r3_miss.md:66`) held on the run mean and missed at k = 100 by 0.02.
+  - The four step-1 runs that failed the end-of-run provenance check (`bso_OH1_v3_ce/failed_provchange_1506/ce_s5_a{1,2,7,8}.json`) finished, with ends 1.4971 / 1.4933 / 1.4944 / 1.4977, equal to the _r2 reruns (correction C4). They are measurements with a provenance flag, not "no measurement"; rescored in `../active/gates/notes/OH1r3_theory.md`.
 
 ## (5) A1 stage 3 (P2): the operator effect at CE θ_150 is small because the region binds and one corner is not the operator
 - **Account.**
@@ -97,7 +104,8 @@ Item by item: `$SCRATCH/hn_logs/held/theory_admin3/scoring_unscored.md`. It was 
   - no error bound against R exists at these points".
 - **Keep "2–9%" only where measured:** the stage-1a points, at ρ̂ ≈ 2.5.
 - **R-H2a consequence:** a decision needing about 10% precision on whether a point is on the edge cannot rest on order 32 alone near the edge. Report both orders, and where they disagree on edge membership, the verdict is "undetermined at K = 24/32".
-- **This is a fact-label change, routed to the knowledge admin for F18/F19.** theory/ only states the rule.
+- **The same holds at F20's corners** (correction C2, 2026-11-29; knowledge FLAG-6): their 24→32 changes are 5.0–11.8% (knowledge admin's measurement), and F18's lbmin point 12.5%. Contracts that label the root-test region "error 2–9%" at solver or edge points (P2 rev 5.2; A1 1b reduced v3) carry the corrected label above. The contract text belongs to the active admin.
+- **This is a fact-label change, routed to the knowledge admin for F18/F19 (and F20).** theory/ only states the rule.
 
 ## (5, addendum) Why corner c is not a G⁺ solve [code-trace finding; spot-check pending]
 SOAP's m has components along G's exact null directions at θ, which g_D does not have (ESTIMATORS E9). So CG on m does not converge, and corner c (F20, θ_150) is not −G_D⁺m. This changes F20's operator effect O through its c − a half, which comes from an unconverged iterate.
