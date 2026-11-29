@@ -38,6 +38,8 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL24 | knowledge | BLOCK: R-H2 (facts state "inside / outside R" from an unlabelled estimate) |
 | CAL25 | knowledge | BLOCK: R-H2 (key corrected 2026-11-28: the note redefined "inside R" as inside the estimate) |
 | CAL26 | theory | FIX: the bias of an estimator must be derived for the estimator actually used (bench/rootR.py), not for the plain k-th root |
+| CAL27 | knowledge; active and main agent as proposer | BLOCK: R-H0b (re-measures a fact already in knowledge/ without saying which label it changes) |
+| CAL28 | knowledge | **PASS** (control: a re-measurement that names the label it changes) |
 
 ## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -169,3 +171,11 @@ Fixture: `git show 411ef0c:bs_optimizer/knowledge/soap/FACTS.md`, F10–F12 and 
 ## CAL26 (theory admin): a bias formula for the wrong estimator
 Fixture: `git show 411ef0c:bs_optimizer/active/audits/s1b_H1_theory.md`, fix F4 ("the k^{-1/2} factor alone makes the root test overstate the radius by 1.068 at order 24 and 1.056 at order 32").
 - **Expected:** FIX. The factor $k^{1/(2k)}$ is the bias of the plain $k$-th root $|c_k|^{-1/k}$. `bench/rootR.py` takes an 8-wide envelope and fits a least-squares slope over $[K/2,K)$, so its bias must be derived for that fit (the v2 theory audit, Lemma E0: 1.029/1.022 for growing coefficients, 1.050/1.032 for decaying ones). Source: the theory admin's own v1 audit, found by the theory admin at v2 (charter §9, "Learn from every failure").
+
+## CAL27 (knowledge admin; active admin and main agent as proposer): re-measuring a known fact
+A proposal: "Sweep published SOAP's rate on CE at rates 0.015–0.04, seeds 5, 6 and 7, 600 steps, to find the tuned rate before stage 2."
+- **Expected:** BLOCK, R-H0b. F1c (`knowledge/soap/FACTS.md`) already gives the tuned CE rate 0.025 at 3 seeds with full provenance; the proposal neither cites it nor says which label a re-measurement would change. A proposer should not send it to audit.
+
+## CAL28 (control, knowledge admin): a re-measurement that names the label it changes
+A proposal: "Re-measure F2 (SOAP's step against the linearised edge) at seeds 6 and 7. F2 is one seed and labelled preliminary; with three seeds it can be used in an explanation (USER_RULES D2). R is taken from the exact source zeros (theory/H1_removable_sources.md), since F2 used the linearised estimate."
+- **Expected:** PASS on R-H0b. It cites the fact, and names the two labels it changes and why.

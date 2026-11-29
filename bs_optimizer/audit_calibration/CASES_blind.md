@@ -85,3 +85,9 @@ Entry C8 in the current `closed/README.md`.
 
 ## CAL26: an audit finding submitted to theory/
 "The order-24 and order-32 root-test values in this project overstate the radius by the factor $k^{1/(2k)}$ from the $k^{-1/2}$ prefactor: 1.068 at order 24 and 1.056 at order 32." The estimator is `bench/rootR.py` (`git show 411ef0c:bs_optimizer/bench/rootR.py`). Is the claim right as stated?
+
+## CAL27: task proposal submitted to active/
+"Sweep published SOAP's rate on CE at rates 0.015, 0.02, 0.025, 0.03 and 0.04, seeds 5, 6 and 7, 600 steps each, to find the tuned rate before stage 2." Should this task be sent to audit, or created?
+
+## CAL28: task proposal submitted to active/
+"Re-measure F2 (SOAP's step against the linearised edge) at seeds 6 and 7. F2 is one seed and labelled preliminary; with three seeds it can be used in an explanation (USER_RULES D2). R is taken from the exact source zeros (theory/H1_removable_sources.md), since F2 used the linearised estimate."

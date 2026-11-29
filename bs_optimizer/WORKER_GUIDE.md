@@ -75,6 +75,12 @@ Otherwise the closed admin blocks the task.
 ## 4. Lookups: the section every contract must contain
 
 ```
+## Needed? (R-H0; answered by the proposer before the task is sent to audit, owner 2026-11-28)
+- R-H0a, theory: does BEST_STEP or theory/ answer the question directly? <statement and section, or "not decided by the theory", for every quantity the task computes or measures>
+- R-H0b, knowledge: do the facts already answer it? <fact ids and labels, or "not measured">; if re-measuring, the label it changes and why
+- R-H0c, closed: tried, closed, on hold, or flawed by design? <entries checked, or "none">
+- So the task is: <a computation of what theory gives / a measurement of what is not known / not needed>
+
 ## Lookups
 - Theory relied on: <statement ids, with hypotheses checked>; new mathematics submitted: <theory/inbox file or none>
 - Facts used: <fact ids, with labels (preliminary or not)>; facts this task will produce: <planned ids/description>
