@@ -97,3 +97,9 @@ DIAG arm 10 (arm 1, xsep=0, so the scale is read on the NEXT training batch via 
 
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+---
+DIAG scored (seed 5, step 600): arm 10 (xsep=0) 1.4987, my prediction 1.490 (1.45–1.52): held; xsep has no effect (arm 10 equals arm 1 within σ_r). Arm 9 (gain=pool) 1.3741, my prediction 1.345 (1.33–1.37): missed narrowly; direction held (it recovers 75% of the gap). Reading: "the gain estimator" (1.374 is about 1.3 σ_r above the 1.37 cut and about 40 σ_r below arm 10). Remaining +0.042 against v2: opens after k≈100, so not the cap. It points to the pooled gain staying at 0.15–0.27 against an effective 0.1 for const (M4: the gain should decay). Step 2: gain=pool [stated truncation], edge=none, xsep=1, control arm 3 (const) kept. Details in held/theory_admin3/oh1r3_miss.md.
+
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
