@@ -107,3 +107,20 @@ Every key not named must keep oh1.py's v2 default (xsep 0, ktr/gdeg/kedge as in 
 2. smoke, `SMOKE=20 ARMI=1 ...`;
 3. then `ARMI=0|1|2 YSEEDS=5|6|7 ... ./run_oh1.sh 600`, 9 lines.
 RUN: none recorded. The committed run_oh1.sh cannot run P1's contract; the code change and code audit come first.
+
+# Re-check: P1 rev 6.2 under 218653c (R-H1b, R-H0b+) and the OH1-r3 hold, 2026-11-29
+**Does P1's decision depend on the pi1 arm? No.**
+- QUOTE (contract line 18): "Arm 2 (pi1) is reported side by side, labelled; the rule does not rest on it."
+- QUOTE (line 105): "the rule is read on arm 1 (gain=const) against v2's const arms only."
+- Arm 1 and v2's arms 1 and 3 all use gain=const, so pi1 enters no number the rule reads. P1 is **not** blocked behind P3 on the decision.
+
+**Arm 2 must leave P1 (required fix 6). It no longer serves a decision, and its label is wrong.**
+- **Purpose gone.** Its stated purpose was "Arm 2 (pi1) carries the result over to OH1-r3" (line 44). OH1-r3 is held by the owner until P3 derives the gain estimator, so the carry-over has no decision to serve (R-H8: a run must answer a question the next design needs; R-S3).
+- **Wrong label (R-H1 / R-H1b, CAL33).** Its label covers only the xfit correlation ("M3 outside its setting [truncation: the correlation of the scale read with the next batch is dropped]", line 31). The estimator is the per-direction 1-dof clipped stand-in, about 0.36 at true χ = 0 per CAL33's key, and the cause of the OH1-r3 miss. It is not M3's object.
+- **Prediction contradicted (R-H0b+).** "Arm 2: arm 1 ± 0.5" (line 69) rested on pi1 ≈ const on CE. The OH1-r3 miss contradicts that.
+- **Fix:** drop arm 2, its predictions, and its OH3/OH5 side-by-side lines (lines 45–46). The cost falls to 600 × 12.57 F × 1.51e8 ≈ 1.14e12 per seed (3.4e12 total), 6 lines. Alternatively, keep it only after P3, with P3's estimator, in a new revision.
+- **The other open precondition stands.** The committed run_oh1.sh cannot run P1 (see the RUN section above). An ARMSET=p1 is needed, now with arms 0, 1 and the 20-step check only, plus a code audit.
+- **No runs today** (node released). P1 is not blocked on P3 once arm 2 is removed.
+R-H00: PASS
+ROW: FAIL (fix 6: drop arm 2, the mislabelled pi1 stand-in with no decision left to serve; R-H8, R-H1)
+CONSOLIDATED: BLOCKED (active: fix 6; also the run_oh1.sh ARMSET=p1 code change and its audit before any GPU time)
