@@ -60,3 +60,15 @@ CODE: PASS
 - **Condition:** arms 9 and 10 must be in the committed, pinned contract (rev 6.4, YCONMD5).
 
 CODE: PASS
+
+## Re-audit under the new R-H1 (ce0d9be): estimator inventory, 2026-11-29
+- **The earlier PASS is withdrawn for the decision arms.** The full inventory is in `$SCRATCH/hn_logs/held/oh1/v3/CODE_AUDIT.md` (the "Estimator inventory" section). The following are stand-ins with errors not measured, and the contract does not name them as such:
+  - the per-direction gain χ̂ = clip(1 − s2/n2) built from 1-degree-of-freedom two-halves and innovation readings (the CAL33 stand-in);
+  - 1/λ̂ used as G⁺;
+  - SOAP's Kronecker basis used for G's eigenbasis;
+  - the scale ratio η̂ = −â₁/ûᵀGu on nj sequences.
+- QUOTE oh1.py: `chi = (1 - st["s2"] / st["n2"].clamp_min(1e-30)).clamp(0, 1)`
+- **The arm 9 and 10 diagnostics** (gain=pool, xsep=0) measure exactly these effects. Running them is the main agent's and the admins' call; they are not decision runs.
+- **Calibration:** CAL33, answered blind, MATCH (`held/oh1/v3/cal33_code.md`). This role's original OH1-r3 audit missed the stand-in.
+
+CODE: FAIL
