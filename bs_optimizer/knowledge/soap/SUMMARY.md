@@ -56,7 +56,7 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - Taking each step from 495 on at its one-step line optimum on fresh data raised the end loss: 1.3650 against 1.3604 (seed 5) and 1.3543 against 1.3486 (seed 7); seed 6 is not admissible [F17].
 - At SOAP's own step at θ_150, the order-1 series misses the real loss by 3.21e-4 and order 2 by 3.20e-6 [F19].
 - The ladder's order-1 rung lowers $L_F$ by 0.08980; orders 2 and 3 accepted no step from it, so the stop rule was not met [F19].
-- At CE θ_150 and θ_500 (1 seed), the information part of the one-step split is 0.06358 and 0.01931 nats against an operator part of 0.001126 and 0.002847; the memory share is 0.954 in nats [F20].
+- At CE θ_150 and θ_500 (1 seed), the information part of the one-step split is 0.06358 and 0.01931 nats against an operator part of 0.001126 (undetermined in sign; corner c is a stand-in) and 0.002847; the memory share is 0.954 in nats, 0.92–0.97 over corner c's uncertainty [F20].
 
 ## Interpretations (open; marked as interpretations in the facts)
 
@@ -85,5 +85,5 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - Why the one-step tail estimate (0.0353 mean ÷ floor) and the end-loss effect of greedy tail steps (−0.0046 and −0.0057) disagree in sign: no task yet; BEST_STEP §8 covers nothing beyond one step [F16, F17].
 - Why θ_150's $L_F$ is 3.045070 in F18 and 3.045327 in F13 at the same set seeds: no task yet (knowledge admin flag) [F13, F18].
 - Whether orders 2–3 change the ladder's rung at θ_150: A1 stage 2 (orders 2 and 3 did not move) [F19].
-- Why corner c's CG does not converge (residual 3.41 at θ_150, 0.77 at θ_500), and whether O changes with a converged solve: no task yet [F20].
+- Corner c (residual 3.41 at θ_150, 0.77 at θ_500; m partly in the null directions of $G_D$) is a stand-in; O with a null-projected, converged solve is not yet measured: no task yet [F20].
 - Why the stage-3 and late-state code paths give θ_500's $L_D$ as 2.548147 and 2.549817 at the same D seed: no task yet [F20].

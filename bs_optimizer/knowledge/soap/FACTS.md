@@ -457,7 +457,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 
 **Corners** (decrease on F, in nats, at $s_A$; "edge" = the line optimum sits on the edge of the region):
 
-| State | a = (I0,P0) SOAP's direction | b = (I1,P0) SOAP's P on $g_D$ | c = (I0,P1) $-G_D^+m$ | d = (I1,P1) $-G_D^+g_D$ |
+| State | a = (I0,P0) SOAP's direction | b = (I1,P0) SOAP's P on $g_D$ | c = (I0,P1) stand-in: CG(250) iterate on m (not $-G_D^+m$) | d = (I1,P1) $-G_D^+g_D$ |
 |---|---|---|---|---|
 | θ_150 | 0.001883 ($s_A$ 0.527) | 0.06896 ($s_A$ 1.063, edge) | 0.006499 ($s_A$ 0.001, edge) | 0.06659 ($s_A$ 0.0732, edge) |
 | θ_500 | 0.000984 ($s_A$ 1.894) | 0.01709 ($s_A$ 4.313) | 0.000622 ($s_A$ 0.0025) | 0.02314 ($s_A$ 0.0745, edge) |
@@ -470,7 +470,10 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 - **Memory share I : max(O, 0):** 0.954 in nats (means over the states), 0.927 in shares (per state 0.983 and 0.872).
 - **Fixed-order readings (stated, not resolved):** I at P0 with O at I0 gives 0.947 (nats). I at P1 with O at I1 gives 0.932. Every reading puts the information part above the operator part at both states.
 - **The gradient SOAP's memory reads:** cos(m, $g_D$) is 0.049 at θ_150 and 0.075 at θ_500.
-- **CG:** the relative residual after 250 iterations is 3.41 (θ_150) and 0.77 (θ_500) for corner c, against 0.053 and 0.072 for corner d. **Corner c is not a converged $G_D^+m$.** At θ_150 its edge is reached at $s_A$ 0.001. Read c, and the O built from it, as the operator applied to an unfiltered reading at this CG depth (truncation parameter 250).
+- **CG and corner c (code audit `$SCRATCH/hn_logs/held/P2/CODE_AUDIT.md`, no code bug):** the relative residual after 250 iterations is 3.41 (θ_150) and 0.77 (θ_500) for corner c, against 0.053 and 0.072 for corner d. m has 8.1% (θ_150) and 2.5% (θ_500) of its norm in the exact symmetry null directions of $G_D$, and the system is badly conditioned. So **corner c is a stand-in, a CG(250) iterate on m, not $-G_D^+m$**; corners a, b and d are unaffected ($g_D$ and d converge with the same operator).
+- **O at θ_150 (0.001126) is undetermined in sign:** it is smaller than corner c's own uncertainty (c = 0.006499 enters O with weight ½). I moves by at most about 5%. At θ_500, c (0.000622) is small against I and O.
+- **The memory share holds:** 0.954 as measured; with c at θ_150 anywhere from 0 to 2× its value it is 0.92–0.97.
+- **Before corner c or O at θ_150 is cited as an operator effect,** c is redone: m projected onto range($G_D$) (the `project` of `cgchk.py`), MINRES or the best-residual iterate, residuals reported at 64, 250 and 1000 iterations (about 30 s of GPU per state).
 - **Series at the corners (θ_500 only):**
   - At SOAP's step (s = 1): $\Phi_1-L_D$ 8.0e-6 and $\Phi_2-L_D$ 9.8e-10.
   - At corner d: $\Phi_1-L_D$ −0.00602 and $\Phi_2-L_D$ −0.00487, against a decrease on D of 0.1663.
@@ -478,4 +481,4 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 - **Contract delta:** the run pinned P2 rev 5.2; the knowledge admin's delta check of rev 5–5.2 (CHANGES 11–16) found nothing in its items (`active/gates/notes/P2_knowledge.md`).
 - **Open consistency flag:** at θ_500 the stage-3 code gives $L_D(\theta)$ 2.548147 and SOAP's decrease on D at s = 1 6.56e-4. `a1late_state.py` gives 2.549817 and 6.07e-4 at the same state and D seed. This is the same kind of code-path difference as F13 against F18; it is not explained.
 
-*Interpretation (open, 1 seed, 2 states):* at both states, most of what the step could gain over SOAP's one-step decrease comes from replacing its first moment with the full-data gradient (the information part). Replacing SOAP's preconditioner with an order-1 Gauss–Newton solve adds little at SOAP's own information, and somewhat more at θ_500 once the information is good (X > 0 there). Both full-data corners reach the region's edge or stay near it. F17's caution applies: one-step gains do not predict end-loss effects.
+*Interpretation (open, 1 seed, 2 states):* at both states, most of what the step could gain over SOAP's one-step decrease comes from replacing its first moment with the full-data gradient (the information part). Replacing SOAP's preconditioner with an order-1 Gauss–Newton solve adds little at SOAP's own information (read through corner c, a stand-in, so not yet established), and somewhat more at θ_500 once the information is good (X > 0 there). Both full-data corners reach the region's edge or stay near it. F17's caution applies: one-step gains do not predict end-loss effects.
