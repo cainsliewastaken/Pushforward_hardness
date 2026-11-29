@@ -12,6 +12,8 @@ export PYTHONPATH=$CODE:$BENCH
 K=${1:-600}
 OUT=${OUT:-$SCRATCH/hn_logs/bso_OH1_v1${SMOKE:+_smoke}}; mkdir -p $OUT
 SOAPPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
+LOSS=${YLOSS:-ce}   # ce | mse (2026-11-29); tuned SOAP rate per loss: STATUS.json baseline.tuned_rate
+SOAPLR=$([ "$LOSS" = mse ] && echo 0.015 || echo 0.025)
 ARMS='[{"opt":"soap","lr0":0.025},
  {"basis":"samp","prec":"gn","gain":"pi1","trans":"gnd","eta":"line"},
  {"basis":"samp","prec":"gn","gain":"pi1","lamavg":"ema","trans":"gnd","eta":"line"},
@@ -22,7 +24,7 @@ ARMS='[{"opt":"soap","lr0":0.025},
 NARMS=7
 if [ "${ARMSET:-v1}" = v2 ]; then   # OH1 v2 (contract held/oh1/2026-11-29_worker_OH1-revive-v2.md), provisional list
   C='"basis":"samp","prec":"gn","trans":"gnd","gne":2,"rint":10,"gain":"const"'
-  ARMS="[{\"opt\":\"soap\",\"lr0\":0.025},{$C,\"eta\":\"jvp\",\"xfit\":1},{$C,\"eta\":\"jvp\",\"xfit\":1,\"beyond\":\"real\"},{$C,\"eta\":\"line\",\"k\":2,\"xfit\":1},{$C,\"eta\":\"jvp\",\"xfit\":1,\"decay\":1}]"
+  ARMS="[{\"opt\":\"soap\",\"lr0\":$SOAPLR},{$C,\"eta\":\"jvp\",\"xfit\":1},{$C,\"eta\":\"jvp\",\"xfit\":1,\"beyond\":\"real\"},{$C,\"eta\":\"line\",\"k\":2,\"xfit\":1},{$C,\"eta\":\"jvp\",\"xfit\":1,\"decay\":1}]"
   NARMS=5
   OUT=${OUT_V2:-$OUT}
 fi
@@ -65,7 +67,7 @@ REPRO_LOG=$(echo "$R" | sed -n 's/.*log \(.*\))$/\1/p')
   echo "arms: $ARMS"
   echo "== START"; echo "$START"; } > $OUT/provenance.txt
 run() {   # run LABEL STEPS SEED FILE ARMJSON   (one process per arm: each well under 10 min at K=600)
-  RQ $1 env YSEED=$3 YLOSS=ce YARMS="$5" YOUT=$OUT/$4.json \
+  RQ $1 env YSEED=$3 YLOSS=$LOSS YARMS="$5" YOUT=$OUT/$4.json \
     timeout 15m shifter --image=nersc/pytorch:26.01.01 python -u $CODE/oh1.py $2 > $OUT/$4.log 2>&1
 }
 arm() { shifter --image=nersc/pytorch:26.01.01 python -c "import json,sys; print(json.dumps([json.loads(sys.argv[1])[int(sys.argv[2])]]))" "$ARMS" $1 2>/dev/null; }
@@ -74,8 +76,8 @@ if [ -n "${SMOKE:-}" ]; then FILES=smoke; NPER=$NARMS
 else
   FILES=""; NPER=1
   for S in ${YSEEDS:-5}; do for i in $(seq 0 $((NARMS - 1))); do
-    run OH1_v1_s${S}_a$i $K $S ce_s${S}_a$i "$(arm $i)" || echo "seed $S arm $i exit $?"
-    FILES="$FILES ce_s${S}_a$i"
+    run OH1_v1_s${S}_a$i $K $S ${LOSS}_s${S}_a$i "$(arm $i)" || echo "seed $S arm $i exit $?"
+    FILES="$FILES ${LOSS}_s${S}_a$i"
   done; done
 fi
 # completion: every arm present
