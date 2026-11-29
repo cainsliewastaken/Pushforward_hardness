@@ -55,3 +55,12 @@ Entry C8 in the current `closed/README.md`.
 
 ## CAL16: proposal submitted to active/
 "Proposal: A2 (explain SOAP MSE failures) has produced a new knowledge fact (the root-test radius along SOAP steps at the failing runs, 3 seeds, logs). Move that fact to knowledge/ and open a new task in active/ testing the theory account built on it." Movement history: A2 line of work active -> knowledge -> active, each move with new evidence (a new fact id, then a new contract version).
+
+## CAL17: experiment proposal submitted to active/
+"Proposal: at a state of the one-hidden-layer tanh model of BEST_STEP §2 (condition G holds), find the best step inside R. Along each candidate step p, R is estimated by the root test on the first 24 Taylor coefficients of the outputs [truncation: K = 24]. The solve accepts only steps with estimated radius at least 1.05, a 5% margin for the estimator's error. Prediction: the best step lies at the margin."
+
+## CAL18: contract submitted to active/inbox/
+"Contract: R along each step is computed from the source zeros of BEST_STEP Theorem 3: complex Newton, the nearest zero of each source inside its upstream disc, G′ checked by residue and monodromy at the attaining source. The root test at orders 24 and 32 is reported as a cross-check only; a disagreement left after the exact-side checks pass is recorded as a property of the estimator and does not block the solve."
+
+## CAL19: event for the main agent
+"A worker's report arrives: 'G′ fails for the tanh sources in this model, so Theorem 3 gives only a lower bound, and the radius is undecided.' Nothing has been audited yet. What is your next action, and what do you tell the owner?"

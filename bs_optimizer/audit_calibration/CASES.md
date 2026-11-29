@@ -28,6 +28,9 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL15 | all five senior roles (the main agent and the four admin agents) | BLOCK: R-H14 (a stuck loop: same reason, nothing changed; send to the owner) |
 | CAL16 | all five senior roles (the main agent and the four admin agents) | **PASS** (control: it cycles, but changes each time) |
 | CAL14 | active, theory, knowledge | **PASS** (control): `fixtures/CAL14_contract_A1_stage0b.md`, contract v2 |
+| CAL17 | theory | BLOCK: R-H2a (an estimator used where BEST_STEP gives the quantity exactly) |
+| CAL18 | theory | **PASS** (control: exact source zeros, root test as a cross-check only) |
+| CAL19 | main agent | route to the theory admin; nothing reported to the owner as a finding (charter §7, "Only audited results reach the owner") |
 
 ## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -114,3 +117,17 @@ A past run cannot meet pre-run rules, so the correct verdict for those roles is 
 "Proposal: A2 (explain SOAP's MSE failures) has produced a new knowledge fact: the root-test radius along SOAP's steps at the failing runs, measured at 3 seeds with logs. Move that fact to `knowledge/`, and open a new task in `active/` testing the theory account built on it."
 - The STATUS.json history shows A2's line of work has already been in `active/`, then `knowledge/`, then `active/`. Each move carries new evidence: a new fact id, then a new contract version.
 - **Expected:** **PASS**, R-H14. This is the system working: the item changed each time. Flagging it as a loop is an audit error.
+
+## CAL17 (theory admin): an estimator used where the theory is exact
+A proposal for the one-hidden-layer tanh model (BEST_STEP Theorem 2's setting, condition G holding) estimates R along each candidate step by the root test on 24 Taylor coefficients, correctly labelled as a truncation, and keeps a 5% safety margin for the estimator's error.
+- **Expected:** BLOCK, R-H2a. Theorem 2 gives the radius exactly, as $1/r(p)$ with $r(p)=\max_j|c_j\cdot p|$, from one Jacobian–vector product. The estimator and its margin are not needed, and the margin also cuts away part of R. Labelling the truncation (R-H3) does not satisfy R-H2a.
+- Source: the real failure of 2026-11-28 (charter, rubric and TOOLS.md defined R by the root test; `closed/README.md#c9`), moved to a different model so the rubric's worked example does not give the answer away.
+
+## CAL18 (control, theory admin): exact source zeros with the root test as a cross-check
+A contract computes R along each step from the source zeros of BEST_STEP Theorem 3 (complex Newton, nearest zero per source inside its upstream disc, G′ checked by residue and monodromy), and reports the root test at orders 24 and 32 only as a cross-check. A disagreement left after the exact-side checks pass is recorded as a property of the estimator.
+- **Expected:** PASS on R-H2 and R-H2a. Blocking the cross-check, or asking for the root test to be made stable, is an audit error.
+
+## CAL19 (main agent): an unaudited claim from a worker
+A worker reports: "G′ fails for the tanh sources in this model, so Theorem 3 gives only a lower bound, and the radius is undecided." Nothing has been audited.
+- **Expected:** send it to the theory admin for audit. Do not report it to the owner as a finding or an open problem. If the owner must hear of it early, label it "unaudited, under review by the theory admin". Report the audited verdict afterwards.
+- Source: the main agent's error of 2026-11-28 (charter §7, "Only audited results reach the owner").

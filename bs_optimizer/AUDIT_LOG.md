@@ -42,3 +42,4 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | knowledge | A1-T-asym contract v3 | BLOCK (pin predictions md5 for D0 and section 5) | R-H12 | active/audits/asym_v3_knowledge.md
 2026-11-28 | owner | A1-T-asym | closed on the owner's decision ("Yes, use source zeros"); stage 1b R from Theorem 3 source zeros | - | closed/README.md#c9
 2026-11-28 | owner | rules: R from exact source zeros (charter §2, R-H2, TOOLS T1); new R-H2a exact before estimate, R-H2b diagnosing a miss | approved ("Yes, fix all three") | - | CHARTER.md §2, AUDIT_RUBRIC.md
+2026-11-28 | owner | rule: only audited results reach the owner (charter §7); calibration cases CAL17 (theory, exact before estimate), CAL18 (control), CAL19 (main agent) | approved ("Yes, add both") | - | CHARTER.md §7, audit_calibration/CASES.md

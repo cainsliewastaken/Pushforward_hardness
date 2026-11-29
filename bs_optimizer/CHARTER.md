@@ -100,6 +100,7 @@ It is the only writer of `STATUS.json`, `PROGRESS.md` and `AUDIT_LOG.md`, and th
 - **What never changes:**
   - **Evaluator separation.** Whatever the main agent writes is audited by the admin agents, never by itself, and the main agent does no admin's audit.
   - **Issues are handled by the admins.** Audit findings, conflicts between admins, and problems in a directory go to the admin agent whose job it is, and are settled there or by the owner. The main agent routes them and checks them against the files; it does not settle them itself.
+  - **Only audited results reach the owner** (owner, 2026-11-28). A new claim from a worker or sub-agent (a lemma, a failure mode, a "the theory does not decide this") first goes to the admin agent it belongs to. The main agent reports it to the owner only after that audit, with the admin's verdict, or when it needs a decision only the owner can make (compute, a tolerance, a rule change, a conflict the admins cannot settle). An unaudited claim is never presented to the owner as a finding or an open problem. Where the owner must hear of it early, it is labelled "unaudited, under review by the <role> admin".
 - **Record:** each `PROGRESS.md` entry says which work the main agent did itself and which it delegated.
 
 **An admin agent** (one each for `knowledge/`, `active/`, `closed/` and `theory/`) manages its directory and audits for it.
@@ -318,3 +319,5 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **Worker briefing:** "We need to make sure that agents doing active tasks know what do to with the other 3 directories. There needs to be a clear way to check the theory, for proposed mathematics. Also they need to be able to look up measurements about tasks, and to see if an approach has already been tried before (and failed). This needs to be included in the briefing given to agents doing active tasks"
 
 **Exact before estimate:** "doesn't the theory exactly tell us what the steps are? I'm not sure there can physically be confusion here" — "Yes, use source zeros" — "So which part of this setup failed here? This issue shouldn't have needed me to point out that the theory gives us exact values" — "Yes, fix all three"
+
+**Only audited results reach the owner; a calibration case for exact-before-estimate:** "Once again though, this design exists to make sure errors like this do not happen. Is this an issue with the theory admin or something else. How did this get all the way to me? This sort of thing is supposed to be caught by the admin audits" — "Yes, add both"
