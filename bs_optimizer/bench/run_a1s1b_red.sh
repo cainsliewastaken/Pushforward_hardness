@@ -1,5 +1,5 @@
 #!/bin/bash
-# A1 stage 1b reduced wrapper (contract active/inbox/2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md, "Cost and compute",
+# A1 stage 1b reduced wrapper (contract active/inbox/2026-11-29_1900_main_A1-stage1b-reduced-contract-v3.md, "Cost and compute",
 # "Provenance").  Built on run_a1s1a.sh.  Runs outside the image.  One login node, under the project's run lock:
 #   ./check_repro.sh   (once, this node, after the HEAD commit)
 #   YOUT=... YIN=$SCRATCH/hn_logs/bso_A1s1a_pilot YCONMD5=<contract md5> [YN=64 for the smoke | YSMOKE=<smoke dir>] \
@@ -17,10 +17,10 @@ mkdir -p "$YOUT"
 P="$YOUT/provenance.txt"
 GITDIR=~/Pushforward_hardness
 IMG=nersc/pytorch:26.01.01
-CONTRACT=bs_optimizer/active/inbox/2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md
+CONTRACT=bs_optimizer/active/inbox/2026-11-29_1900_main_A1-stage1b-reduced-contract-v3.md
 REPRO_LOG=${REPRO_LOG:-$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | head -1)}
 SMOKE=0; [ "${YN:-1024}" -le 64 ] && SMOKE=1
-FILES="run_a1s1b_red.sh a1s1b_red.py srcR.py series.py stepgap.py bso.py diag.py yardstick_seq.py"
+FILES="run_a1s1b_red.sh a1s1b_red.py rootR.py series.py stepgap.py bso.py diag.py yardstick_seq.py"
 INPUTS="$YIN/results.json $YIN/tensors/theta_150.pt $YIN/tensors/d_soap.pt $YIN/tensors/start_zero.pt $YIN/tensors/start_d_soap.pt
         $YIN/tensors/start_lbmin.pt $YIN/tensors/start_pcg2.pt"
 prov() {
