@@ -57,7 +57,9 @@ Bh = B // 2
 ATT = NB * 4 * T * D / bso.F_TOK          # attention share of a forward pass (as bso.py)
 ARM0 = dict(opt="oh1", basis="true", prec="sqrtv", gain="const", lamavg="pi1", trans="none", eta="sched", lr0=0.025, c=1.0,
             b1=0.9, b2=0.95, eps=1e-8, vema=0.95, pf=10, k=4, kR=24, rsub=B, rcap=0.999, decay=0, aj="filt", bugT=0,
-            rint=1, xfit=0, a1="filt", gne=1, ngrid=61, beyond="cap")
+            rint=1, xfit=0, a1="filt", gne=1, ngrid=61, beyond="cap", lean=0, jsub=B, ashr=0,
+            edge="R", etol=0.25, nback=4, xsep=0,
+            ktr=1, gdeg=1, kedge=1)
 # v2 options (defaults = v1 behaviour):
 #   rint n   root test every n steps; in between the cap is carried as an output-space radius, eta <= R_last |z_1(u_last)| / |z_1(u)|
 #            [truncation: radius moved to a new direction]
@@ -69,6 +71,33 @@ ARM0 = dict(opt="oh1", basis="true", prec="sqrtv", gain="const", lamavg="pi1", t
 #   ngrid    log-grid points of the line search (61 = v1)
 #   beyond 'real'  jvp arms: when c eta* > R, take the best REAL batch loss among 5 points from R to c eta* (no cap; 5 forwards)
 #   decay 1  linear decay multiplies the line step too (v1: jvp only)
+# v3 options (defaults = v2 behaviour; plan held/oh1/2026-11-29_worker_OH1-v3-plan.md):
+#   lean 1   exact cost cuts, the step is unchanged up to rounding: (E1) with xfit, m.u is never used, so the filtered mean is not
+#            rotated back (mf); (E2) gn prec: the transport reads P(d_prev) from the stored basis-space step when SOAP's basis has
+#            not been refreshed since (P(project_back(X)) = X, Q orthogonal); one rotation only on refresh steps
+#   jsub n   jvp (a_1 and u^T G u, xfit) on the first n sequences of the fresh batch [truncation: n of B sequences]
+#   ashr 1   jvp + xfit: a_1 shrunk by the M3a rule already used for a_j, j >= 2 (FIX 3; BS Theorem 12 per scalar, prior mean 0,
+#            noise from the two halves of the jvp batch): a_1 = chi a^_1, chi = clip(1 - sig^2 / a^_1^2, 0, 1).  u^T G u is
+#            target-free (Theorem 9: the targets enter only through a_j) and is not shrunk
+#            ashr 2   the same, with the noise of a^_1 from the spread of the nj per-sequence contributions (nj-1 degrees of
+#            freedom; v3 worker 2: the two-halves reading has 1 degree of freedom)
+# v3 worker 2 (plan v3/PLAN.md; stage-2 finding: the order-1 model is accurate inside R, the edge of R is the binding limit):
+#   edge 'R'      v2 behaviour: root test (kR, rsub, rint) and the cap min(c eta*, rcap R)
+#        'none'   no root test and no cap (control: what edge handling buys)
+#        'ratio'  no root test.  The edge is detected where the order-1 model fails: after eta is chosen, one forward on the
+#                 jvp sequences gives the real loss L(eta); the order-1 model is Lmod(eta) = loss(z0 + eta z1) (exact loss of the
+#                 linearised outputs, the stage-2 object).  If |L(eta) - Lmod(eta)| > etol |Lmod(eta) - L(0)|, eta is halved and
+#                 checked again, at most nback times (then eta = 0).  [truncation: edge located to a factor 2 by the model error
+#                 at one point on one batch subset; etol, nback are control settings]
+#   xsep 1   (rev 4, theory admin 3) the scale (jvp a_1, u^T G u, edge check) is read on min(jsub, B) SEPARATE sequences drawn each
+#            step from their own generator, never used for training, so theta_{t+1} does not depend on B_{t+1} (DESIGN §2's
+#            setting for M3; with xfit's next-batch read, M3 "does not hold as derived", DESIGN §4).  Flops unchanged (the jvp is
+#            counted as before); data: + min(jsub, B) sequences per step
+#   ktr, gdeg, kedge  (rev 6, code audit F5; USER_RULES B2, R-H3) the orders of three truncations, as parameters: gnd transport order
+#            (DESIGN M2, T^(k)), gain degree m (DESIGN M3, affine = 1), order of the edge=ratio model (the linearised outputs).  Only 1 is
+#            implemented; any other value raises, so every result records its orders and no other order is run silently
+#   fix: the carried cap (rint > 1) divides by |z_1(u)| scaled to the full batch, sqrt(B/nj) (was unscaled: with jsub < B the
+#        carried R was overstated by sqrt(B/jsub); no effect when jsub = B, i.e. v2)
 
 
 def series_flops(k, frac=1.0):
@@ -119,8 +148,11 @@ class OH1(SOAP):
             # transport (DESIGN M2), in the current basis, from the prior lambda (before this batch)
             Tr = None
             if a["trans"] == "gnd" and st.get("dprev") is not None and st.get("lam") is not None:
-                Tr = st["lam"] * P(st["dprev"])
-                nrot += 1
+                if a["lean"] and st.get("dprev_b") is not None and st.get("qref") is st["Q"]:   # v3 E2: basis unchanged
+                    Tr = st["lam"] * st["dprev_b"]
+                else:
+                    Tr = st["lam"] * P(st["dprev"])
+                    nrot += 1
             elif a["trans"] == "exact" and gold is not None:
                 Tr = P(g[i] - gold[i])
                 nrot += 1
@@ -181,10 +213,13 @@ class OH1(SOAP):
                 lam = st["lam"]
                 tol = max(p.shape) * torch.finfo(lam.dtype).eps * float(lam.max())
                 pre = torch.where(lam > tol, 1 / lam.clamp_min(1e-300), torch.zeros_like(lam))
-                st["u"] = -self.project_back(pre * mh, st)
+                st["ub"] = -(pre * mh)                       # v3 E2: the direction in the current basis
+                st["u"] = self.project_back(st["ub"], st)
                 st["fac"] = None
-            st["mf"] = self.project_back(mh, st) if a["eta"] != "sched" else None
-            nrot += 1 if a["eta"] != "sched" else 0
+            need_mf = a["eta"] != "sched" and not (a["lean"] and a["xfit"])          # v3 E1: unused under xfit
+            st["mf"] = self.project_back(mh, st) if need_mf else None
+            nrot += 1 if need_mf else 0
+            st["qref"] = st["Q"]                            # the basis u was built in (update_preconditioner may refresh it)
             if two:
                 fl += nrot * rot_flops(p.shape)
             self.update_preconditioner(gbas, st)            # published: after the step's direction
@@ -205,6 +240,7 @@ class OH1(SOAP):
             else:
                 p.add_(st["u"], alpha=eta)
                 st["dprev"] = eta * st["u"]
+                st["dprev_b"] = eta * st["ub"] if st.get("ub") is not None else None
 
     def us(self):
         """the step direction per parameter in the units the rate multiplies (sqrtv: SOAP's bias factor folded in)"""
@@ -285,6 +321,12 @@ def line_min(zs, y, dl, top, ngrid=61):
 
 def run_oh1(arm, K, pool, label):
     a = dict(ARM0, **arm)
+    if a["trans"] == "gnd" and a["ktr"] != 1:              # rev 6 F5: orders are parameters; only order 1 is implemented
+        raise NotImplementedError("trans=gnd: transport order ktr=%r; only 1 is implemented" % a["ktr"])
+    if a["gain"] in ("pool", "pi1", "ema") and a["gdeg"] != 1:
+        raise NotImplementedError("gain=%s: gain degree gdeg=%r; only 1 (affine, M3) is implemented" % (a["gain"], a["gdeg"]))
+    if a["edge"] == "ratio" and a["kedge"] != 1:
+        raise NotImplementedError("edge=ratio: model order kedge=%r; only 1 (linearised outputs) is implemented" % a["kedge"])
     p = {k: v.clone() for k, v in ys.init(ys.SEED).items()}
     names = list(p.keys())
     plist = [p[k] for k in names]
@@ -297,6 +339,7 @@ def run_oh1(arm, K, pool, label):
     chk = int(E("YCHK", "0"))
     Rst = dict(k=None, n1=None, Rout=None)
     gx = torch.Generator(device=DEV).manual_seed(9090 + ys.SEED)
+    gsep = torch.Generator(device=DEV).manual_seed(7070 + ys.SEED)     # rev 4 xsep: the scale's own sequences
 
     def xnext(k):
         if k * B + B <= pool[0].shape[0]:
@@ -351,15 +394,18 @@ def run_oh1(arm, K, pool, label):
             eta = 0.0
         else:
             u = opt.us()
-            mdot = sum(float((opt.state[v]["mf"] * uu).sum()) for v, uu in zip(plist, u))
+            mdot = 0.0 if (a["lean"] and a["xfit"]) else sum(float((opt.state[v]["mf"] * uu).sum()) for v, uu in zip(plist, u))
             if a["a1"] == "shrink":                       # v2 control: remove this reading's noise from m.u (M3 posterior)
                 mdot += sum(opt.state[v].get("shr", 0.0) for v in plist)
-            xe, ye = (xnext(k) if a["xfit"] else (x, y))  # v2 xfit: the step's scale read on a batch independent of u
+            if a["xsep"]:                                 # rev 4: separate sequences, independent of every training batch
+                xe, ye = ys.draw(min(a["jsub"], B), gsep)
+            else:
+                xe, ye = (xnext(k) if a["xfit"] else (x, y))  # v2 xfit: the step's scale read on a batch independent of u
             p64 = {kk: v.detach().double() for kk, v in zip(names, plist)}
             u64 = {kk: uu.double() for kk, uu in zip(names, u)}
             line = a["eta"] == "line"
             zs, z1n = None, None
-            fresh = Rst["k"] is None or (k - Rst["k"]) >= a["rint"]
+            fresh = a["edge"] == "R" and (Rst["k"] is None or (k - Rst["k"]) >= a["rint"])
             with torch.no_grad():
                 if fresh:
                     if a["rsub"] >= B:
@@ -376,20 +422,39 @@ def run_oh1(arm, K, pool, label):
                     zs, _ = series.taylor(p64, u64, xe, a["k"])
                     flops += series_flops(a["k"])
             if a["eta"] == "jvp":
-                z_, dz_ = jvp(lambda q_: ys.fwd(q_, xe), ({kk: v.detach() for kk, v in zip(names, plist)},),
+                nj = min(a["jsub"], xe.shape[0])              # v3 jsub: jvp on the first nj sequences of the fresh batch
+                xj, yj = xe[:nj], ye[:nj]
+                z_, dz_ = jvp(lambda q_: ys.fwd(q_, xj), ({kk: v.detach() for kk, v in zip(names, plist)},),
                               (dict(zip(names, u)),))
-                flops += 3 * F_FWD
+                flops += 3 * F_FWD * nj / B
                 N_ = z_.shape[0] * z_.shape[1]
                 if LOSS == "mse":
                     den = float((dz_ ** 2).sum()) / N_
                 else:
                     pr_ = torch.softmax(z_, -1)
                     den = float(((pr_ * dz_ ** 2).sum(-1) - (pr_ * dz_).sum(-1) ** 2).sum()) / N_
-                z1n = float(dz_.double().norm())
-                num = -(float((resid0(z_, ye) * dz_).sum()) / N_ if a["xfit"] else mdot)   # xfit: fresh-batch a_1
+                z1n = float(dz_.double().norm()) * (B / nj) ** 0.5   # scaled to the full batch, as Rst["n1"]
+                if a["xfit"]:                             # xfit: fresh-batch a_1
+                    a1h = float((resid0(z_, yj) * dz_).sum()) / N_   # same arithmetic as v2
+                    if a["ashr"] and nj >= 2:             # v3 ashr: M3a / Theorem 12 shrink of the scalar a_1, prior mean 0
+                        pr1 = (resid0(z_, yj) * dz_).sum(-1)   # (nj, T)
+                        h_ = nj // 2
+                        if a["ashr"] == 2:                # per-sequence spread: var of the mean of nj sequence contributions
+                            cs_ = pr1.double().sum(-1) / pr1.shape[1]
+                            s2_ = float(cs_.var(unbiased=True)) / nj
+                        else:
+                            s2_ = (float(pr1[:h_].mean()) - float(pr1[h_:2 * h_].mean())) ** 2 / 4
+                        chi1 = min(max(1 - s2_ / max(a1h * a1h, 1e-300), 0.0), 1.0)
+                        extra["chi1"] = chi1
+                        a1h *= chi1
+                    num = -a1h
+                else:
+                    num = -mdot
             else:
                 z1n = float(zs[1].norm())
-            if not fresh:                                 # v2 rint: carried cap, output-space radius / |z_1(u)|
+            if a["edge"] != "R":
+                Rv = float("inf")
+            elif not fresh:                               # v2 rint: carried cap, output-space radius / |z_1(u)|
                 Rv = Rst["Rout"] / max(z1n, 1e-300)
             top = a["rcap"] * Rv if math.isfinite(Rv) else float("inf")
             dec = (1 - (k - 1) / K) if a["decay"] else 1.0
@@ -407,6 +472,25 @@ def run_oh1(arm, K, pool, label):
                         eta = cands[min(range(5), key=lambda i: lv[i])]
                     else:
                         eta = top
+                if a["edge"] == "ratio" and eta != 0:      # worker 2: edge where the order-1 model fails (one forward per check)
+                    with torch.no_grad():
+                        L0_ = float(ys.loss_fn(z_, yj))
+                        nb_ = 0
+                        while True:
+                            Lm_ = float(ys.loss_fn(z_ + eta * dz_, yj))
+                            Lr_ = float(ys.loss_fn(ys.fwd({kk: (v + eta * uu).detach() for kk, v, uu in zip(names, plist, u)}, xj), yj))
+                            flops += F_FWD * nj / B
+                            err_ = abs(Lr_ - Lm_) / max(abs(Lm_ - L0_), 1e-30) if math.isfinite(Lr_) else float("inf")
+                            if err_ <= a["etol"]:
+                                break
+                            if nb_ >= a["nback"]:
+                                eta = 0.0
+                                break
+                            eta *= 0.5
+                            nb_ += 1
+                            capped = 1
+                        extra["nback"] = nb_
+                        extra["merr"] = err_
             else:
                 with torch.no_grad():
                     ah, chij, dl = line_terms(zs, ye, mdot)
@@ -448,7 +532,9 @@ def run_oh1(arm, K, pool, label):
             if E("YDBG", ""):
                 print("  dbg k=%d held/floor %.4f eta %.4g R %.4g capped %d/%d chi %.3g %s" % (
                     k, h / ys.FLOOR, eta, Rv, ncap, nstep, chi_m,
-                    ("chi_j " + " ".join("%.3f" % c_ for c_ in extra["chij"])) if extra else ""), flush=True)
+                    ("chi_j " + " ".join("%.3f" % c_ for c_ in extra["chij"])) if "chij" in extra else
+                    ("chi1 %.3f" % extra["chi1"] if "chi1" in extra else "") +
+                    (" nback %d merr %.3g" % (extra["nback"], extra["merr"]) if "nback" in extra else "")), flush=True)
             if not math.isfinite(h):
                 break
     if DEV == "cuda":
@@ -481,7 +567,9 @@ def main():
             info["steps"], time.time() - T0), flush=True)
         res.append(dict(arm=arm, hl=hl, diag=diag, mem=mem, end=end, info=info))
         if out:
-            json.dump(dict(floor=ys.FLOOR, P=P, F=F_FWD, res=res), open(out, "w"))
+            with open(out + ".tmp", "w") as fh:            # rev 6 F8: atomic write (a reader never sees a partial file)
+                json.dump(dict(floor=ys.FLOOR, P=P, F=F_FWD, B=B, res=res), fh)
+            os.replace(out + ".tmp", out)
     print("DONE %.0fs" % (time.time() - T0), flush=True)
 
 
