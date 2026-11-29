@@ -16,6 +16,7 @@ Status: proposal. Audited by closed, knowledge and theory (instance 3); revised 
   - (c) if arm 1 diverges, or ends worse than v2's capped jvp (5.29 / 7.57 / 5.67), at ≥ 2 seeds.
   - **Precedence:** when (b) and (c) both hold, (c) wins. A no-cap arm that diverges or loses to its capped self says the cap is needed, whatever the order comparison shows. When (a) and (c) both hold, (c) also wins.
   - Arm 2 (pi1) is reported side by side, labelled; the rule does not rest on it.
+  - **Constants** (R-H6 as corrected 2026-11-29): SOAP's β₁ = 0.9 (gain=const), gne=2 and the 15% band. β₁ and gne are held equal across every arm the rule compares (arm 1 and v2's arms 1 and 3), so the decision does not depend on their values; results are labelled "conditional on gain=const (β₁ 0.9), gne 2". The 15% band is set from the precision the decision needs: the gaps to separate are 13–52%.
 - **Precision that decision needs:** 15% relative end per seed, paired. The gaps to explain are 13–52% (v2 line/jvp 0.82 / 0.48 / 0.87).
 - **Expected effort: small.**
   - Code: none new (`edge=none`, `gain=pi1` from the OH1-r3 commit).
@@ -113,3 +114,4 @@ Status: proposal. Audited by closed, knowledge and theory (instance 3); revised 
 ## CHANGES (rev 6, 2026-11-29, after the second active instance's audit, held/active_admin2/gate_P1.md)
 13. **R-H10:** the compute plan is rewritten. No allocation exists. Primary: one interactive allocation from the owner (see rev 6.1). Fallback: the login05 GPU through runq.sh's default lock, one line at a time, with a memory check in the smoke and a 15-min overall timeout.
 14. **Rev 6.1** (owner correction: a node always comes with 4 GPUs and costs the same whether 1 or 4 are used): the primary is up to 3 lanes of a shared 4-GPU interactive node that also runs P2 and OH1-r3, requested once from the owner for all three. Text only; R-H10 wording.
+15. **Rev 6.2** (constants rule as corrected 2026-11-29): the constants are listed, with why the decision does not depend on β₁ or gne (held equal across the arms compared); results are labelled conditional on them.

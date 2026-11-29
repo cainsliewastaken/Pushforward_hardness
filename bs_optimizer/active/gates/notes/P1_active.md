@@ -68,3 +68,15 @@ I diffed rev 6.1 against rev 6. Only the compute wording changed: Decision/effor
 - The other admins' items are not touched.
 ROW: PASS
 CONSOLIDATED: ALL_FOUR_PASS (same preconditions as above)
+
+# Delta: P1 rev 6.2 (md5 80e0284b0df8aad376085a1556e1f965), 2026-11-29
+I diffed rev 6.2 against rev 6.1. Two lines are added: a "Constants" bullet under the Rule, and CHANGES 15. Nothing else changed.
+- R-H6: PASS. QUOTE: "β₁ and gne are held equal across every arm the rule compares (arm 1 and v2's arms 1 and 3), so the decision does not depend on their values; results are labelled \"conditional on gain=const (β₁ 0.9), gne 2\"."
+  - The constants sit in the stated like-with-like control and are labelled.
+  - The 15% band is tied to the needed precision (gaps of 13–52%).
+  - The design follow-up must not adopt gain=const (note kept).
+- R-H5, R-H8, R-H10: unchanged, PASS.
+RUN: none recorded yet. There is no exact command in the contract, and the OH1-r3 code (`run_oh1.sh` ARMSET for P1) is not committed or code-audited. RUN lines are to be added after the code audit from the committed command; I do not invent them.
+R-H00: PASS
+ROW: PASS
+CONSOLIDATED: ALL_FOUR_PASS (closed, knowledge and theory ROW PASS in their latest notes; rev 6.2 adds labels only, which touch no item of theirs. Preconditions as above)

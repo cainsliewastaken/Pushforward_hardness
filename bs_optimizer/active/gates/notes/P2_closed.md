@@ -36,3 +36,9 @@ ROW: PASS. R-H5 is now PASS: A1's pending item is decided and cited (lines 41–
 - Housekeeping (R-S3): CAL6 found that OH4 duplicates A1 stage 3 in purpose. The active admin should cross-reference OH4 ↔ A1 stage 3, so that OH4's settlement is later done as an A1 stage-3 extension, not as a separate direction.
 QUOTE FILE: bs_optimizer/active/ON_HOLD_2026-11-28.md
 QUOTE: **What would settle it:** the same validation at several states, both losses, 3 seeds, with the logs saved.
+
+---
+Delta rev 5.2 (md5 d40099b3a7e38f27ab4fcbf8df7f9fa2): the decision now uses a proportional I : max(O, 0) split with order-averaged main effects, in place of the threshold of 3. This changes only the decision rule (R-H00/R-H6, not my row). No closed or on-hold entry is newly touched. The OH4 ruling still holds (lines 44–49 unchanged; P2 still does not settle OH4). Corners, labels and Lookups are as in the rev 3 delta. My row is unchanged.
+
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS

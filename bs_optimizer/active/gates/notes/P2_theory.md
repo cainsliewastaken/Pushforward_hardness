@@ -93,3 +93,19 @@ R-H0a: PARTLY_ANSWERED
 ROW: PASS
 QUOTE FILE: $SCRATCH/hn_logs/held/active_admin/proposals/P2_stage3_decomposition.md
 QUOTE: information effect I = ½[(b − a) + (d − c)];
+
+---
+# Delta audit, rev 5.2 (P2 md5 d40099b3a7e38f27ab4fcbf8df7f9fa2; theory admin 3)
+- **R-H00: PASS.** The decision is now the effort split I : max(O, 0), from the order-averaged I and O, averaged over the two states. No decision rests on the 3. QUOTE: "No threshold constant is involved." The order-averaged split, the reported interaction and the two fixed-order verdicts are kept. Rev 5's items 11–15 are compute and text, outside my row.
+- **Non-blocking:**
+  - (i) State whether "averaged over the two states" averages I and O in nats or averages each state's share. In nats, θ_150 dominates, since its decreases are about 4× larger. With my numbers both give about the same split.
+  - (ii) The precision line still says "near the threshold ... the third branch". Reword it to the proportional split: a factor of 2 on I and O moves the memory share by about ±0.1 at a ratio of about 4.
+- **Prediction restated for the new rule** (corners unchanged, see the first audit):
+  - order-averaged I/O: 3.9 at θ_150, 4.1 at θ_500;
+  - memory share I/(I + O) ≈ 0.80, 90% range 0.6–0.95, by either averaging;
+  - P(O ≤ 0 at both states, so all effort to memory) = 10%;
+  - P(I ≤ 0 at both) < 2%.
+- **Other row items:** unchanged (PASS).
+
+R-H0a: PARTLY_ANSWERED
+ROW: PASS

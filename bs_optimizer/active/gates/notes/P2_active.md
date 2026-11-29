@@ -67,3 +67,15 @@ I diffed rev 5.1 against rev 5. Only the compute wording changed: the effort lin
 - The other items are not touched.
 ROW: PASS
 CONSOLIDATED: ALL_FOUR_PASS (same preconditions as above)
+
+# Delta: P2 rev 5.2 (md5 d40099b3a7e38f27ab4fcbf8df7f9fa2), 2026-11-29
+I diffed rev 5.2 against rev 5.1. The decision bullet is rewritten, and CHANGES 16 is added.
+- R-H00: PASS. QUOTE: "design effort is split between memory and operator in the ratio I : max(O, 0), averaged over the two states."
+  - Every outcome maps to a split, so the decision value stands. A factor 2 on I and O is enough for an effort split. No underived constant is decided on; the 3 is now a label.
+  - Non-blocking: say what happens if I ≤ 0 and O ≤ 0 at both states (both clauses then apply), and how a state with I ≤ 0 enters the average.
+- R-H6: PASS. The underived threshold has been removed from the decision.
+- R-H8, R-H10: unchanged, PASS. The predictions are unchanged, now read as splits of about 2.3–4 : 1.
+RUN: none recorded yet. The P2 script does not exist; RUN lines are to be added from the committed, code-audited command.
+R-H00: PASS
+ROW: PASS
+CONSOLIDATED: PENDING (waiting for the theory admin's delta on rev 5.2; closed and knowledge ROW PASS, untouched by this change)
