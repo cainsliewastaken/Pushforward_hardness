@@ -19,8 +19,8 @@ import sys
 import numpy as np
 import torch
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TF_DIR = os.path.expanduser("~/Pushforward_hardness/best_step/verification")
+HERE = os.path.dirname(os.path.realpath(__file__))
+TF_DIR = os.path.realpath(os.path.expanduser("~/Pushforward_hardness/best_step/verification"))
 TOL_R, TOL_NK = 1e-10, 1e-12
 OUT = sys.argv[1]
 RES = json.load(open(os.path.join(OUT, "results.json")))
@@ -42,8 +42,15 @@ def agree(a, b, tol):
 
 
 def imported_md5s():
-    return {os.path.abspath(m.__file__): md5(m.__file__) for m in list(sys.modules.values())
-            if getattr(m, "__file__", None) and (os.path.abspath(m.__file__).startswith(HERE) or os.path.abspath(m.__file__).startswith(TF_DIR))}
+    out = {}
+    for m in list(sys.modules.values()):
+        f = getattr(m, "__file__", None)
+        if not f or not os.path.isabs(f) or not os.path.isfile(f):   # skip relative or missing __file__ (e.g. torch "_ops.py")
+            continue
+        rp = os.path.realpath(f)                                      # real paths: /global/homes is a symlink to /global/u2
+        if rp.startswith(HERE + os.sep) or rp.startswith(TF_DIR + os.sep):
+            out[rp] = md5(rp)
+    return out
 
 
 print("default dtype here %s; run's default dtype %s" % (torch.get_default_dtype(), RES["settings"]["default_dtype"]), flush=True)

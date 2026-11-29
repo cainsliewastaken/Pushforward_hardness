@@ -208,3 +208,14 @@ New minor notes:
 - **n1.** The m1 abort (wrapper :8-9) is not written to `provenance.txt`. That is correct here, because it must not touch an earlier run's provenance. But `ls -A dir1 dir2` prints `dir:` headers, so a `$YOUT` left with *empty* `coeffs/`/`tensors/` (a run that crashed early) also aborts. This is conservative; use a new `YOUT`.
 - **n2.** B3 accepts the newest passing check_repro log on this node however old it is. Charter §9 asks for one per session. Optional: also require that the log is from today (`find "$REPRO_LOG" -mmin -720`).
 - **n3.** m13 and m17-m19 are unchanged, as stated.
+
+### Delta check 2: imported_md5s fix after the smoke crash (commit 9ea58fe, login39)
+
+**READY. 0 blocking.**
+
+- **What changed:** `imported_md5s` in a1s1a.py:80-90 and validate_rootR.py:44-54 now skips any `__file__` that is missing, relative or not a file. This is what caused the `_ops.py` crash. It then uses `realpath` and matches `DIR + os.sep`. `HERE`, `SOAP_DIR` and `TF_DIR` are now real paths too.
+- **Paths match the wrapper:**
+  - The modules are imported through the real-path `sys.path` entries, so the logged paths are real paths.
+  - The wrapper's `readlink -f` gives the same paths on both sides (FILES and the logged path), so `$2 == path` matches.
+- **Nothing else breaks:** `imports_start` and `imports_end` are built by the same function, so comparing them still works.
+- **Residual note:** if `__main__.__file__` were relative, a1s1a.py would only drop out of the import list. It is still md5-pinned in provenance. Python ≥3.9 makes that path absolute anyway.

@@ -26,7 +26,7 @@ import time
 import numpy as np
 import torch
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 for _v in ("YLR", "YK", "YOUT"):
     if _v not in os.environ:
@@ -37,7 +37,7 @@ import stepgap as sg  # noqa: E402
 import rootR  # noqa: E402
 from diag import soap_rot  # noqa: E402
 
-SOAP_DIR = os.path.join(os.environ["SCRATCH"], "swin_long24/code/optimizer/bench/third_party/soap")
+SOAP_DIR = os.path.realpath(os.path.join(os.environ["SCRATCH"], "swin_long24/code/optimizer/bench/third_party/soap"))
 sys.path.insert(0, SOAP_DIR)
 from soap import SOAP  # noqa: E402
 
@@ -81,8 +81,11 @@ def imported_md5s():
     out = {}
     for m in list(sys.modules.values()):
         f = getattr(m, "__file__", None)
-        if f and (os.path.abspath(f).startswith(HERE) or os.path.abspath(f).startswith(SOAP_DIR)):
-            out[os.path.abspath(f)] = md5(f)
+        if not f or not os.path.isabs(f) or not os.path.isfile(f):   # skip relative or missing __file__ (e.g. torch "_ops.py")
+            continue
+        rp = os.path.realpath(f)                                      # real paths: /global/homes is a symlink to /global/u2
+        if rp.startswith(HERE + os.sep) or rp.startswith(SOAP_DIR + os.sep):
+            out[rp] = md5(rp)
     return out
 
 
