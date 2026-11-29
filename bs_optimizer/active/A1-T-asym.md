@@ -25,3 +25,6 @@ The CE series of the outputs along a step, for this network (bench model, CE, pu
 - Uses: F10, F12 (preliminary); BEST_STEP Theorem 5 (root test), Theorems 3.1–3.3 (homogeneity, max over sources).
 - **Blocks the A1 stage 1b contract** (its $K_{\rm rt}$, $\delta$ and edge certification; R-H7). Bears on OH6 (needs the same root test) and A2 (root test along MSE steps).
 - Not a repeat: no earlier task studied the coefficient asymptotics (F2 used order 8 only).
+
+## Audit (2026-11-28)
+- **Contract v2: PASS from all four admins** (closed, theory, knowledge, active), consolidated in `calib/asym_v2_consolidated.md`, with 8 non-blocking notes for the derivation. v1 was blocked by theory and knowledge. The derivation may start. The check and the conditional §5 run each need their scripts audited and the owner's yes for compute.

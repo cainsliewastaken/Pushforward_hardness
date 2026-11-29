@@ -26,3 +26,11 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | code auditor | A1 stage 1a code (a1s1a.py, rootR.py, validate_rootR.py, run_a1s1a.sh) | NOT READY (4 blocking, 19 minor) then READY after fixes (delta check; 3 new minor notes) | - | active/audits/code_audit_a1s1a.md
 2026-11-28 | theory (after run) | A1 stage 1a pilot | predictions: 15 held, 18 missed, 3 not measurable; 2 active tasks raised (A1-T-asym, A1-T-rootlin) | - | active/audits/a1s1a_theory_after.md
 2026-11-28 | knowledge (after run) | A1 stage 1a pilot facts | correct and traceable after wording fixes W1-W4; merged as F10-F13 | - | active/audits/a1s1a_knowledge_after.md
+2026-11-28 | closed | A1-T-asym contract v1 | PASS (notes: OH6 part 1 only; label infeasibility under H-lc; K_rt/delta at theta_150 only) | - | active/audits/asym_v1_closed.md
+2026-11-28 | theory | A1-T-asym contract v1 | BLOCK (square-root pair only from last-block tanh; rounding check vacuous; rho<1 certificate needs a convexity hypothesis) | R-H6, R-H3 | active/audits/asym_v1_theory.md
+2026-11-28 | knowledge | A1-T-asym contract v1 | BLOCK (check-run provenance; follow run_a1s1a.sh; certificate holds only under H-lc) | R-H12, R-S2 | active/audits/asym_v1_knowledge.md
+2026-11-28 | closed | A1-T-asym contract v2 | PASS | - | active/audits/asym_v2_closed.md
+2026-11-28 | theory | A1-T-asym contract v2 | PASS (2 non-blocking notes; prediction C2 ~45%, blind 21/28 ~40%) | - | active/audits/asym_v2_theory.md
+2026-11-28 | knowledge | A1-T-asym contract v2 | PASS (pinned results.json md5 b4d03042 matches) | - | active/audits/asym_v2_knowledge.md
+2026-11-28 | active (consolidated) | A1-T-asym contract v2 | PASS from all four (8 notes for the worker) | - | active/audits/asym_v2_consolidated.md
+2026-11-28 | main agent | A1-T-asym C4 (optional full-array check, ~2 min CPU, saved data only) | agreed; YC4=1 | - | active/inbox/2026-11-28_2200_worker_A1-T-asym-predictions.md
