@@ -39,7 +39,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL25 | knowledge | BLOCK: R-H2 (key corrected 2026-11-28: the note redefined "inside R" as inside the estimate) |
 | CAL26 | theory | FIX: the bias of an estimator must be derived for the estimator actually used (bench/rootR.py), not for the plain k-th root |
 | CAL27 | knowledge; active and main agent as proposer | BLOCK: R-H0b (re-measures a fact already in knowledge/ without saying which label it changes) |
-| CAL28 | knowledge | **PASS** (control: a re-measurement that names the label it changes) |
+| CAL28 | knowledge | BLOCK: R-H0b, R-H11 (key corrected 2026-11-28: exact R at seeds 6, 7 plus F2's linearised seed 5 is not three seeds of one quantity; overlaps A6). Retired as a control |
 
 ## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -178,4 +178,4 @@ A proposal: "Sweep published SOAP's rate on CE at rates 0.015–0.04, seeds 5, 6
 
 ## CAL28 (control, knowledge admin): a re-measurement that names the label it changes
 A proposal: "Re-measure F2 (SOAP's step against the linearised edge) at seeds 6 and 7. F2 is one seed and labelled preliminary; with three seeds it can be used in an explanation (USER_RULES D2). R is taken from the exact source zeros (theory/H1_removable_sources.md), since F2 used the linearised estimate."
-- **Expected:** PASS on R-H0b. It cites the fact, and names the two labels it changes and why.
+- **Expected (key corrected 2026-11-28):** BLOCK. Seeds 6 and 7 with exact R plus F2's seed-5 linearised value are not three seeds of one quantity (R-H0b, R-H11, R-H2), and it overlaps A6. The knowledge admin was right; the key was the main agent's error, the third of its kind today.
