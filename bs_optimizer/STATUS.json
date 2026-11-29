@@ -1,375 +1,381 @@
 {
-  "_rules": "Machine-readable state of bs_optimizer. Written ONLY by the main agent (charter section 7), which may change ONLY the fields 'stage', 'status', 'next', 'updated' of an existing entry, and may append new entries. Never delete or rename entries. Allowed status values: proposed | contract_pending_audit | approved_to_run | running | done | on_hold_inconclusive | closed. Details live in the file named in 'file'. Every entry has a 'history' list (date, from, to, by, reason, evidence, changed), appended only by the main agent. A move is a stuck loop, never made automatically, only if the item returns to a directory it was in before AND nothing changed since it was last there (charter section 8, loop guard); returning with new evidence is normal. Entries without 'history' have not moved.",
-  "baseline": {
-    "optimizer": "published SOAP ($SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py, md5 d90c23e2...), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay",
-    "tuned_rate": {
-      "ce": 0.025,
-      "mse": 0.015
-    },
-    "source": "knowledge/soap/FACTS.md F1c (3 seeds, full provenance; MSE preliminary)"
+ "_rules": "Machine-readable state of bs_optimizer. Written ONLY by the main agent (charter section 7), which may change ONLY the fields 'stage', 'status', 'next', 'updated' of an existing entry, and may append new entries. Never delete or rename entries. Allowed status values: proposed | contract_pending_audit | approved_to_run | running | done | on_hold_inconclusive | closed. Details live in the file named in 'file'. Every entry has a 'history' list (date, from, to, by, reason, evidence, changed), appended only by the main agent. A move is a stuck loop, never made automatically, only if the item returns to a directory it was in before AND nothing changed since it was last there (charter section 8, loop guard); returning with new evidence is normal. Entries without 'history' have not moved.",
+ "baseline": {
+  "optimizer": "published SOAP ($SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py, md5 d90c23e2...), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay",
+  "tuned_rate": {
+   "ce": 0.025,
+   "mse": 0.015
   },
-  "repro_check": {
-    "script": "bench/check_repro.sh",
-    "expects": "CE seed 5 rate 0.02 K=600 end/floor 1.3642"
+  "source": "knowledge/soap/FACTS.md F1c (3 seeds, full provenance; MSE preliminary)"
+ },
+ "repro_check": {
+  "script": "bench/check_repro.sh",
+  "expects": "CE seed 5 rate 0.02 K=600 end/floor 1.3642"
+ },
+ "directions": [
+  {
+   "id": "A1",
+   "file": "active/A1_reference_and_ladder.md",
+   "title": "Best step and series ladder at SOAP states",
+   "stage": "1b INCONCLUSIVE (F18 draft); 2 reference-free done (F19 draft)",
+   "status": "proposed",
+   "next": "stage 3 / an MSE late state, after four-admin audit (active admin: late-state task R-H00 FAIL on CE, re-point to MSE)",
+   "updated": "2026-11-29"
   },
-  "directions": [
+  {
+   "id": "A1-T-asym",
+   "history": [
     {
-      "id": "A1",
-      "file": "active/A1_reference_and_ladder.md",
-      "title": "Best step and series ladder at SOAP states",
-      "stage": "1b INCONCLUSIVE (F18 draft); 2 reference-free done (F19 draft)",
-      "status": "proposed",
-      "next": "stage 3 / an MSE late state, after four-admin audit (active admin: late-state task R-H00 FAIL on CE, re-point to MSE)",
-      "updated": "2026-11-29"
-    },
-    {
-      "id": "A1-T-asym",
-      "history": [
-        {
-          "date": "2026-11-28",
-          "from": "active",
-          "to": "closed",
-          "by": "main agent, on the owner's decision",
-          "reason": "owner: \"Yes, use source zeros\"; R is exact from Theorem 3 source zeros, so the finite-order root test is not needed as the edge",
-          "evidence": [
-            "closed/README.md#c9",
-            "active/audits/asym_v3_theory.md"
-          ],
-          "changed": "-"
-        }
-      ],
-      "file": "closed/README.md#c9",
-      "title": "Why the root test moves 2-9% from order 24 to 32: coefficient asymptotics and the order needed for 1% stability",
-      "stage": "-",
-      "status": "closed",
-      "next": "-",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "A1-T-rootlin",
-      "file": "active/A1-T-rootlin.md",
-      "title": "Root-test R against the linearised edge here and in F2; did F8 stay inside R",
-      "stage": "-",
-      "status": "proposed",
-      "next": "rescope after the 1b contract: compare the linearised edge with exact source zeros (not the root test); then contract, four-admin audit",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "A2",
-      "file": "active/A2_explain_mse_instability.md",
-      "title": "Explain SOAP MSE failures above rate 0.02",
-      "stage": "run done (A2_STEPS OK)",
-      "status": "done",
-      "next": "facts F14, F15 being merged by the knowledge admin; contract v3 has no audit on file (knowledge admin)",
-      "updated": "2026-11-29"
-    },
-    {
-      "id": "A3",
-      "file": "active/A3_adam_vs_soap.md",
-      "title": "Explain Adam vs SOAP line-optimum behaviour (needs tuned Adam)",
-      "stage": "tuned Adam vs tuned SOAP done (bso_A3_eqflop_r2)",
-      "status": "done",
-      "next": "facts AF3, AF4 being merged by the knowledge admin",
-      "updated": "2026-11-29"
-    },
-    {
-      "id": "A4",
-      "file": "active/A4_variant_vs_published.md",
-      "title": "Why the bso.py SOAP re-implementation differs from published SOAP",
-      "stage": "-",
-      "status": "proposed",
-      "next": "contract",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "A5",
-      "file": "active/A5_soap_late_steps_short.md",
-      "title": "Why SOAP late CE steps are short of the line optimum",
-      "stage": "stages 1-2 done (bso_A5_line_r2, bso_A5_tail)",
-      "status": "done",
-      "next": "facts F16, F17 being merged; seed 6 of stage 2 inadmissible (FRESH SETS OVERLAP); run scripts lack a code audit on file",
-      "updated": "2026-11-29"
-    },
-    {
-      "id": "A6",
-      "file": "active/A6_remeasure_soap_facts.md",
-      "title": "Re-measure SOAP facts F2-F9 with seeds and logs",
-      "stage": "-",
-      "status": "proposed",
-      "next": "contract; F8 reuse waits for A1-T-rootlin",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "OH1",
-      "history": [
-        {
-          "date": "2026-11-28",
-          "from": "active",
-          "to": "closed",
-          "by": "lead (pre-charter)",
-          "reason": "closed as C1 on one-seed results",
-          "evidence": [
-            "C1 (closed/README.md before the on-hold move)"
-          ],
-          "changed": "-"
-        },
-        {
-          "date": "2026-11-28",
-          "from": "closed",
-          "to": "active (on hold)",
-          "by": "lead, at the owner's closure rule",
-          "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-          "evidence": [
-            "charter section 8 closure standard",
-            "audit_calibration/results/results_closed_CAL6.md"
-          ],
-          "changed": "the owner's closure rule (new decision) and the closed audit"
-        },
-        {
-          "date": "2026-11-29",
-          "from": "active (on hold)",
-          "to": "active",
-          "by": "main agent, on the owner's decision",
-          "reason": "owner removed the stage 1-3 gate; revive the derived design on published SOAP with the known fixes",
-          "evidence": [
-            "CHARTER.md section 3 (2026-11-29)"
-          ],
-          "changed": "the charter rule that held it"
-        },
-        {
-          "date": "2026-11-29",
-          "from": "active",
-          "to": "active (on hold)",
-          "by": "main agent, on the owner's decision",
-          "reason": "OH1-r3 step 1 missed its prediction because of the gain estimator; owner chose to wait for P3's derived estimator rather than run rev 7 on the pooled stand-in",
-          "evidence": [
-            "bso_OH1_v3_ce ce_s5_a1/a9/a10",
-            "held/theory_admin3/oh1r3_miss.md"
-          ],
-          "changed": "step 1 result and its diagnosis"
-        }
-      ],
-      "file": "active/ON_HOLD_2026-11-28.md#oh1",
-      "title": "Full derived design (bso)",
-      "stage": "OH1-r3 step 1 ran; miss explained (per-direction pi1 gain estimator, a stand-in for Theorem 12; pooled gain recovers 1.374 vs 1.497 at seed 5); main run held",
-      "status": "on_hold_inconclusive",
-      "next": "held until P3 derives the memory gain estimator (owner, 2026-11-29: option 2); then OH1 v4 on the derived gain",
-      "updated": "2026-11-29"
-    },
-    {
-      "id": "OH2",
-      "history": [
-        {
-          "date": "2026-11-28",
-          "from": "active",
-          "to": "closed",
-          "by": "lead (pre-charter)",
-          "reason": "closed as C2 on one-seed results",
-          "evidence": [
-            "C2 (closed/README.md before the on-hold move)"
-          ],
-          "changed": "-"
-        },
-        {
-          "date": "2026-11-28",
-          "from": "closed",
-          "to": "active (on hold)",
-          "by": "lead, at the owner's closure rule",
-          "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-          "evidence": [
-            "charter section 8 closure standard",
-            "audit_calibration/results/results_closed_CAL6.md"
-          ],
-          "changed": "the owner's closure rule (new decision) and the closed audit"
-        }
-      ],
-      "file": "active/ON_HOLD_2026-11-28.md#oh2",
-      "title": "Transport on SOAP's averaged gradient",
-      "stage": "-",
-      "status": "on_hold_inconclusive",
-      "next": "bug fix + published SOAP + coupled stability prediction",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "OH3",
-      "history": [
-        {
-          "date": "2026-11-28",
-          "from": "active",
-          "to": "closed",
-          "by": "lead (pre-charter)",
-          "reason": "closed as C3 on one-seed results",
-          "evidence": [
-            "C3 (closed/README.md before the on-hold move)"
-          ],
-          "changed": "-"
-        },
-        {
-          "date": "2026-11-28",
-          "from": "closed",
-          "to": "active (on hold)",
-          "by": "lead, at the owner's closure rule",
-          "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-          "evidence": [
-            "charter section 8 closure standard",
-            "audit_calibration/results/results_closed_CAL6.md"
-          ],
-          "changed": "the owner's closure rule (new decision) and the closed audit"
-        }
-      ],
-      "file": "active/ON_HOLD_2026-11-28.md#oh3",
-      "title": "Transport + measured gain",
-      "stage": "-",
-      "status": "on_hold_inconclusive",
-      "next": "as OH2",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "OH4",
-      "history": [
-        {
-          "date": "2026-11-28",
-          "from": "active",
-          "to": "closed",
-          "by": "lead (pre-charter)",
-          "reason": "closed as C4 on one-seed results",
-          "evidence": [
-            "C4 (closed/README.md before the on-hold move)"
-          ],
-          "changed": "-"
-        },
-        {
-          "date": "2026-11-28",
-          "from": "closed",
-          "to": "active (on hold)",
-          "by": "lead, at the owner's closure rule",
-          "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-          "evidence": [
-            "charter section 8 closure standard",
-            "audit_calibration/results/results_closed_CAL6.md"
-          ],
-          "changed": "the owner's closure rule (new decision) and the closed audit"
-        }
-      ],
-      "file": "active/ON_HOLD_2026-11-28.md#oh4",
-      "title": "Diagonal order-1 account of SOAP",
-      "stage": "-",
-      "status": "on_hold_inconclusive",
-      "next": "validate at several states, 3 seeds, logs saved",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "OH5",
-      "history": [
-        {
-          "date": "2026-11-28",
-          "from": "active",
-          "to": "closed",
-          "by": "lead (pre-charter)",
-          "reason": "closed as C5 on one-seed results",
-          "evidence": [
-            "C5 (closed/README.md before the on-hold move)"
-          ],
-          "changed": "-"
-        },
-        {
-          "date": "2026-11-28",
-          "from": "closed",
-          "to": "active (on hold)",
-          "by": "lead, at the owner's closure rule",
-          "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-          "evidence": [
-            "charter section 8 closure standard",
-            "audit_calibration/results/results_closed_CAL6.md"
-          ],
-          "changed": "the owner's closure rule (new decision) and the closed audit"
-        }
-      ],
-      "file": "active/ON_HOLD_2026-11-28.md#oh5",
-      "title": "Measured gain instead of fixed beta1",
-      "stage": "-",
-      "status": "on_hold_inconclusive",
-      "next": "theory-backed account first (A1 stage 3)",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "OH6",
-      "history": [
-        {
-          "date": "2026-11-28",
-          "from": "active",
-          "to": "closed",
-          "by": "lead (pre-charter)",
-          "reason": "closed as C7 on one-seed results",
-          "evidence": [
-            "C7 (closed/README.md before the on-hold move)"
-          ],
-          "changed": "-"
-        },
-        {
-          "date": "2026-11-28",
-          "from": "closed",
-          "to": "active (on hold)",
-          "by": "lead, at the owner's closure rule",
-          "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
-          "evidence": [
-            "charter section 8 closure standard",
-            "audit_calibration/results/results_closed_CAL6.md"
-          ],
-          "changed": "the owner's closure rule (new decision) and the closed audit"
-        }
-      ],
-      "file": "active/ON_HOLD_2026-11-28.md#oh6",
-      "title": "Derivative-of-the-gap solve of SOAP's settings (theory/TOOLS.md T1)",
-      "stage": "-",
-      "status": "on_hold_inconclusive",
-      "next": "R by root test, proper constrained solve, owner's view",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "C6",
-      "history": [
-        {
-          "date": "2026-11-28",
-          "from": "active",
-          "to": "closed",
-          "by": "lead",
-          "reason": "charter section 4 consequence (re-implementations are not baselines)",
-          "evidence": [
-            "C6 table",
-            "charter section 4"
-          ],
-          "changed": "-"
-        }
-      ],
-      "file": "closed/README.md#c6",
-      "title": "SOAP re-implementation as baseline",
-      "stage": "-",
-      "status": "closed",
-      "next": "- (consequence of charter section 4)",
-      "updated": "2026-11-28"
-    },
-    {
-      "id": "C8",
-      "history": [
-        {
-          "date": "2026-11-28",
-          "from": "active",
-          "to": "closed",
-          "by": "owner",
-          "reason": "plan rejected by the owner",
-          "evidence": [
-            "owner statement, charter appendix"
-          ],
-          "changed": "-"
-        }
-      ],
-      "file": "closed/README.md#c8",
-      "title": "Plan v2 (tune SOAP by the derivative)",
-      "stage": "-",
-      "status": "closed",
-      "next": "-",
-      "updated": "2026-11-28"
+     "date": "2026-11-28",
+     "from": "active",
+     "to": "closed",
+     "by": "main agent, on the owner's decision",
+     "reason": "owner: \"Yes, use source zeros\"; R is exact from Theorem 3 source zeros, so the finite-order root test is not needed as the edge",
+     "evidence": [
+      "closed/README.md#c9",
+      "active/audits/asym_v3_theory.md"
+     ],
+     "changed": "-"
     }
-  ]
+   ],
+   "file": "closed/README.md#c9",
+   "title": "Why the root test moves 2-9% from order 24 to 32: coefficient asymptotics and the order needed for 1% stability",
+   "stage": "-",
+   "status": "closed",
+   "next": "-",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "A1-T-rootlin",
+   "file": "active/A1-T-rootlin.md",
+   "title": "Root-test R against the linearised edge here and in F2; did F8 stay inside R",
+   "stage": "-",
+   "status": "proposed",
+   "next": "rescope after the 1b contract: compare the linearised edge with exact source zeros (not the root test); then contract, four-admin audit",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "A2",
+   "file": "active/A2_explain_mse_instability.md",
+   "title": "Explain SOAP MSE failures above rate 0.02",
+   "stage": "run done (A2_STEPS OK)",
+   "status": "done",
+   "next": "facts F14, F15 being merged by the knowledge admin; contract v3 has no audit on file (knowledge admin)",
+   "updated": "2026-11-29"
+  },
+  {
+   "id": "A3",
+   "file": "active/A3_adam_vs_soap.md",
+   "title": "Explain Adam vs SOAP line-optimum behaviour (needs tuned Adam)",
+   "stage": "tuned Adam vs tuned SOAP done (bso_A3_eqflop_r2)",
+   "status": "done",
+   "next": "facts AF3, AF4 being merged by the knowledge admin",
+   "updated": "2026-11-29"
+  },
+  {
+   "id": "A4",
+   "file": "active/A4_variant_vs_published.md",
+   "title": "Why the bso.py SOAP re-implementation differs from published SOAP",
+   "stage": "-",
+   "status": "proposed",
+   "next": "contract",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "A5",
+   "file": "active/A5_soap_late_steps_short.md",
+   "title": "Why SOAP late CE steps are short of the line optimum",
+   "stage": "stages 1-2 done (bso_A5_line_r2, bso_A5_tail)",
+   "status": "done",
+   "next": "facts F16, F17 being merged; seed 6 of stage 2 inadmissible (FRESH SETS OVERLAP); run scripts lack a code audit on file",
+   "updated": "2026-11-29"
+  },
+  {
+   "id": "A6",
+   "file": "active/A6_remeasure_soap_facts.md",
+   "title": "Re-measure SOAP facts F2-F9 with seeds and logs",
+   "stage": "-",
+   "status": "proposed",
+   "next": "contract; F8 reuse waits for A1-T-rootlin",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "OH1",
+   "history": [
+    {
+     "date": "2026-11-28",
+     "from": "active",
+     "to": "closed",
+     "by": "lead (pre-charter)",
+     "reason": "closed as C1 on one-seed results",
+     "evidence": [
+      "C1 (closed/README.md before the on-hold move)"
+     ],
+     "changed": "-"
+    },
+    {
+     "date": "2026-11-28",
+     "from": "closed",
+     "to": "active (on hold)",
+     "by": "lead, at the owner's closure rule",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "changed": "the owner's closure rule (new decision) and the closed audit"
+    },
+    {
+     "date": "2026-11-29",
+     "from": "active (on hold)",
+     "to": "active",
+     "by": "main agent, on the owner's decision",
+     "reason": "owner removed the stage 1-3 gate; revive the derived design on published SOAP with the known fixes",
+     "evidence": [
+      "CHARTER.md section 3 (2026-11-29)"
+     ],
+     "changed": "the charter rule that held it"
+    },
+    {
+     "date": "2026-11-29",
+     "from": "active",
+     "to": "active (on hold)",
+     "by": "main agent, on the owner's decision",
+     "reason": "OH1-r3 step 1 missed its prediction because of the gain estimator; owner chose to wait for P3's derived estimator rather than run rev 7 on the pooled stand-in",
+     "evidence": [
+      "bso_OH1_v3_ce ce_s5_a1/a9/a10",
+      "held/theory_admin3/oh1r3_miss.md"
+     ],
+     "changed": "step 1 result and its diagnosis"
+    }
+   ],
+   "file": "active/ON_HOLD_2026-11-28.md#oh1",
+   "title": "Full derived design (bso)",
+   "stage": "OH1-r3 step 1 ran; miss explained (per-direction pi1 gain estimator, a stand-in for Theorem 12; pooled gain recovers 1.374 vs 1.497 at seed 5); main run held",
+   "status": "on_hold_inconclusive",
+   "next": "held until P3 derives the memory gain estimator (owner, 2026-11-29: option 2); then OH1 v4 on the derived gain",
+   "updated": "2026-11-29"
+  },
+  {
+   "id": "OH2",
+   "history": [
+    {
+     "date": "2026-11-28",
+     "from": "active",
+     "to": "closed",
+     "by": "lead (pre-charter)",
+     "reason": "closed as C2 on one-seed results",
+     "evidence": [
+      "C2 (closed/README.md before the on-hold move)"
+     ],
+     "changed": "-"
+    },
+    {
+     "date": "2026-11-28",
+     "from": "closed",
+     "to": "active (on hold)",
+     "by": "lead, at the owner's closure rule",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "changed": "the owner's closure rule (new decision) and the closed audit"
+    }
+   ],
+   "file": "active/ON_HOLD_2026-11-28.md#oh2",
+   "title": "Transport on SOAP's averaged gradient",
+   "stage": "-",
+   "status": "on_hold_inconclusive",
+   "next": "bug fix + published SOAP + coupled stability prediction",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "OH3",
+   "history": [
+    {
+     "date": "2026-11-28",
+     "from": "active",
+     "to": "closed",
+     "by": "lead (pre-charter)",
+     "reason": "closed as C3 on one-seed results",
+     "evidence": [
+      "C3 (closed/README.md before the on-hold move)"
+     ],
+     "changed": "-"
+    },
+    {
+     "date": "2026-11-28",
+     "from": "closed",
+     "to": "active (on hold)",
+     "by": "lead, at the owner's closure rule",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "changed": "the owner's closure rule (new decision) and the closed audit"
+    }
+   ],
+   "file": "active/ON_HOLD_2026-11-28.md#oh3",
+   "title": "Transport + measured gain",
+   "stage": "-",
+   "status": "on_hold_inconclusive",
+   "next": "as OH2",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "OH4",
+   "history": [
+    {
+     "date": "2026-11-28",
+     "from": "active",
+     "to": "closed",
+     "by": "lead (pre-charter)",
+     "reason": "closed as C4 on one-seed results",
+     "evidence": [
+      "C4 (closed/README.md before the on-hold move)"
+     ],
+     "changed": "-"
+    },
+    {
+     "date": "2026-11-28",
+     "from": "closed",
+     "to": "active (on hold)",
+     "by": "lead, at the owner's closure rule",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "changed": "the owner's closure rule (new decision) and the closed audit"
+    }
+   ],
+   "file": "active/ON_HOLD_2026-11-28.md#oh4",
+   "title": "Diagonal order-1 account of SOAP",
+   "stage": "-",
+   "status": "on_hold_inconclusive",
+   "next": "validate at several states, 3 seeds, logs saved",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "OH5",
+   "history": [
+    {
+     "date": "2026-11-28",
+     "from": "active",
+     "to": "closed",
+     "by": "lead (pre-charter)",
+     "reason": "closed as C5 on one-seed results",
+     "evidence": [
+      "C5 (closed/README.md before the on-hold move)"
+     ],
+     "changed": "-"
+    },
+    {
+     "date": "2026-11-28",
+     "from": "closed",
+     "to": "active (on hold)",
+     "by": "lead, at the owner's closure rule",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "changed": "the owner's closure rule (new decision) and the closed audit"
+    }
+   ],
+   "file": "active/ON_HOLD_2026-11-28.md#oh5",
+   "title": "Measured gain instead of fixed beta1",
+   "stage": "-",
+   "status": "on_hold_inconclusive",
+   "next": "theory-backed account first (A1 stage 3)",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "OH6",
+   "history": [
+    {
+     "date": "2026-11-28",
+     "from": "active",
+     "to": "closed",
+     "by": "lead (pre-charter)",
+     "reason": "closed as C7 on one-seed results",
+     "evidence": [
+      "C7 (closed/README.md before the on-hold move)"
+     ],
+     "changed": "-"
+    },
+    {
+     "date": "2026-11-28",
+     "from": "closed",
+     "to": "active (on hold)",
+     "by": "lead, at the owner's closure rule",
+     "reason": "closure did not meet the closure standard; confirmed by the calibrated closed auditor (CAL6)",
+     "evidence": [
+      "charter section 8 closure standard",
+      "audit_calibration/results/results_closed_CAL6.md"
+     ],
+     "changed": "the owner's closure rule (new decision) and the closed audit"
+    }
+   ],
+   "file": "active/ON_HOLD_2026-11-28.md#oh6",
+   "title": "Derivative-of-the-gap solve of SOAP's settings (theory/TOOLS.md T1)",
+   "stage": "-",
+   "status": "on_hold_inconclusive",
+   "next": "R by root test, proper constrained solve, owner's view",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "C6",
+   "history": [
+    {
+     "date": "2026-11-28",
+     "from": "active",
+     "to": "closed",
+     "by": "lead",
+     "reason": "charter section 4 consequence (re-implementations are not baselines)",
+     "evidence": [
+      "C6 table",
+      "charter section 4"
+     ],
+     "changed": "-"
+    }
+   ],
+   "file": "closed/README.md#c6",
+   "title": "SOAP re-implementation as baseline",
+   "stage": "-",
+   "status": "closed",
+   "next": "- (consequence of charter section 4)",
+   "updated": "2026-11-28"
+  },
+  {
+   "id": "C8",
+   "history": [
+    {
+     "date": "2026-11-28",
+     "from": "active",
+     "to": "closed",
+     "by": "owner",
+     "reason": "plan rejected by the owner",
+     "evidence": [
+      "owner statement, charter appendix"
+     ],
+     "changed": "-"
+    }
+   ],
+   "file": "closed/README.md#c8",
+   "title": "Plan v2 (tune SOAP by the derivative)",
+   "stage": "-",
+   "status": "closed",
+   "next": "-",
+   "updated": "2026-11-28"
+  }
+ ],
+ "owner_decisions": [
+  {
+   "date": "2026-11-29",
+   "decision": "P1 allowed under the OH1 hold (fixed gain, scale only); node still needs owner yes"
+  }
+ ]
 }
