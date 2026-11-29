@@ -14,6 +14,12 @@ Owner, 2026-11-29: "It sounds like we need to make rules for setting up the swar
 - **The main agent never signs, never audits, and never starts a worker or a GPU run on an unsigned task.** It writes task drafts, forwards them to all four admins at once, and commits signed results.
 - **No task skips the gate**, including small debug runs that will be relied on, reruns with a changed seed or loss, and the main agent's own ideas. A run that produces knowledge is a task.
 
+## 2a. Audit speed (owner, 2026-11-29: "Why so slow for the audits? You are using multiple sub agents for each admin right?")
+- **Admins split every audit into parallel sub-audits** (charter §7): one sub-auditor per part (the first item's lookups, number checks against logs, the proof or theory check, the code), started together; the admin reads the cited lines it relies on and owns the verdict. An admin never does a long audit alone and in series.
+- **One revision per round.** All four admins audit a contract at the same time; the author gets every finding from all four in one batch and makes one revision; the next round is a delta check on that revision only. Never one admin's fixes at a time.
+- **Fresh admin instances per task once an admin's context is large** (above about 200k tokens): start a new calibrated instance of the role for the next task (charter §7 allows one per contract); only the designated admin writes its directory's canonical files.
+- **Notes go straight into `active/gates/notes/`** in the gate's line format, so the main agent only commits and the gate reads them; findings go to the author directly in the note, and the main agent forwards the batch once.
+
 ## 3. Prompts come from templates, never improvised
 Each agent's prompt is built from its template below, with only the task-specific part filled in. Each template names the role's full row from the role table, so no item can be left out.
 - **Admin (any role):** "You are the <ROLE> admin. Read CLAUDE.md, CHARTER.md (all), AUDIT_RUBRIC.md (all), WORKER_GUIDE.md, SWARM_SETUP.md. Step 1: calibration on your cases in CASES_blind.md without reading CASES.md or results/; grade; PASS or stop. Step 2: for each task, your first item (<FIRST>), then every item of your row (<ROW>), each with its verdict and the verbatim text you checked, in one note per task. Write only to your held/ folder. No repo edits, no GPU."
