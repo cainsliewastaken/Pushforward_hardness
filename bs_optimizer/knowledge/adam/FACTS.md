@@ -18,7 +18,7 @@
 | `s_line` | 0.75–8 (8 is the grid top at steps 25, 45, 565, 585) | 0.22–5.9 |
 | `frac` (Adam's decrease ÷ decrease at `s_line`) | 0.17–1.00 | −32.6 to 1.49 (one value nan) |
 
-*Interpretation (open):* on CE, Adam's step is often short of its line optimum at this rate. On MSE it is not consistently short: `s_line` is below 1 at steps 25, 65, 145, 285, 345 and 365.
+*Interpretation (open):* on CE, Adam's step is often short of its line optimum at this rate. On MSE it is not consistently short: `s_line` is below 1 at steps 25, 65, 145, 225, 285, 325, 345, 365, 385, 425 and 565 (*corrected 2026-11-29 from `mse-adam-0.003.log`, md5 19f25791…: the list omitted 225, 325, 385, 425 and 565*).
 
 ## AF2. Measured gain (pooled per tensor; prior = Adam's first moment; from step 105 on)
 

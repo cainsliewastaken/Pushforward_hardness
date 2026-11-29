@@ -3,7 +3,7 @@
 **Optimizer.** Published SOAP (`$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py`, class `SOAP`, unmodified): betas (0.9, 0.95), precondition frequency 10, no weight decay, rate with linear decay to 0.
 
 **Bench** (`bench/yardstick_seq.py`, md5 4e4526aa…): a transformer, 2 blocks, $D=48$, $T=32$ positions, vocabulary and outputs 256, 82 144 weights, tanh MLP, parameter-free LayerNorm, single-head causal attention. The teacher is the same architecture. Each step gets a fresh batch of 32 sequences (streaming), 600 steps. Seed 5 throughout.
-- Cross-entropy (CE): floor 1.8415.
+- Cross-entropy (CE): floor 1.8415 (seed 5, on the GPU). *Note (knowledge admin, 2026-11-29, run ledger):* CPU debug runs at seed 5 print CE floors 1.7920 and 1.8440 (`$SCRATCH/hn_logs/held/oh1/v3/dbg/t7*.log`, `t3c*.log`), so the teacher draw, and with it the floor, depends on the device and code path (the kind of effect KG2 describes). CPU numbers are not compared with GPU facts.
 - Squared error (MSE): floor 1.28.
 
 **Labels:** *measured*: the number as computed. *interpretation*: a reading, a hypothesis until explained. Everything below is **one seed** unless its section says otherwise (F1b, F1c, F14–F17 have three), so preliminary (USER_RULES D2), and kept out of explanations until repeated.
@@ -19,18 +19,19 @@ Mean of the last 3 held-out evaluations (512 held-out sequences). Script `bench/
 | Rate | 0.003 | 0.01 | 0.015 | 0.02 | 0.025 | 0.03 | 0.04 | 0.05 | 0.06 | 0.1 | 0.3 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | CE | 1.6686ᵃ | 1.4157ᵃ | – | 1.3642ᵇ | – | 1.3680ᵃᶜ | 1.4699ᶜ | 1.4719ᶜ | 1.8007ᶜ | 2.0118ᵃ | – |
-| MSE | 18.46ᵇ | 12.34ᵇ | 12.33ᶜ | 14.53ᶜ | 23.21ᶜ | 10.95ᶜ | – | 65.3ᵇ | – | 61.3ᵇ | 92.8ᵇ |
+| MSE | 18.46ᵈ | 12.34ᵈ | 12.33ᶜ | 14.53ᶜᵈ | 23.21ᶜ | 10.95ᶜ | – | 65.3ᵈ | – | 61.3ᵈ | 92.8ᵈ |
 
 Sources:
 - ᵃ `$SCRATCH/hn_logs/bso_soap_ce.log`.
 - ᵇ An earlier sweep printed to the session output only; the log was not saved, so these are **not traceable to a file**.
 - ᶜ `$SCRATCH/hn_logs/bso_controls_{ce,mse}.json`.
+- ᵈ `$SCRATCH/hn_logs/bso_soap_mse.json` (2026-11-28 13:33, md5 b7c89cb7cc0ef204fdfe53caeeaf1e36), mean of the last 3 held-out values ÷ floor: 18.458, 12.3372, 14.5319, 65.3068, 61.3461, 92.7876 at rates 0.003, 0.01, 0.02, 0.05, 0.1, 0.3. *(Correction, knowledge admin, 2026-11-29, from the run ledger: these MSE cells were marked ᵇ, "not traceable", but the file exists and matches. Only CE 0.02 (ᵇ) has no file of its own; F1c reruns it.)*
 
 *Interpretation (superseded by F1b):* MSE is not monotone in the rate, which suggested a large seed-to-seed spread.
 
 ## F1b. Tuned rate at 3 seeds (measured; A1 stage 0, 2026-11-28) — **superseded by F1c**
 
-Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_sweep0/` (with `provenance.txt`: login35; md5 of `bso.py` 1b727493…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; `series.py` (imported by `bso.py`, not used by the SOAP arms) 3ee90f93… was not recorded at run time and is the current file). The 10 F1 values at seed 5 that the sweep repeated matched at printed precision (4 decimals), which is consistent with deterministic runs but does not prove it. The session-only values ᵇ at MSE 0.01 and 0.05 and CE 0.02 now have logs; **MSE 0.003, 0.1 and 0.3 were not rerun and remain untraceable**. The md5 of `sweep0.sh` was not recorded at run time, and the `sweep0.sh` of that time did not record `series.py` (the current one does). This provenance gap is permanent; a rerun with full provenance is proposed (A1 stage 0b). The run predates `runq.sh`. A seed changes the student's start, the teacher, the batch stream and the held-out set.
+Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_sweep0/` (with `provenance.txt`: login35; md5 of `bso.py` 1b727493…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; `series.py` (imported by `bso.py`, not used by the SOAP arms) 3ee90f93… was not recorded at run time and is the current file). The 10 F1 values at seed 5 that the sweep repeated matched at printed precision (4 decimals), which is consistent with deterministic runs but does not prove it. The session-only values ᵇ at MSE 0.01 and 0.05 and CE 0.02 now have logs; **MSE 0.003, 0.1 and 0.3 were not rerun** (*correction 2026-11-29:* they are not untraceable; their seed-5 values are in `bso_soap_mse.json`, F1 source ᵈ). The md5 of `sweep0.sh` was not recorded at run time, and the `sweep0.sh` of that time did not record `series.py` (the current one does). This provenance gap is permanent; a rerun with full provenance is proposed (A1 stage 0b). The run predates `runq.sh`. A seed changes the student's start, the teacher, the batch stream and the held-out set.
 
 **CE** (the floor differs per seed: 1.8415, 1.7430, 1.8213):
 
@@ -87,7 +88,8 @@ Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_swe
 - **MSE, rate 0.01:**
   - steps 25–105: `s_line` 0.017–0.47, with `frac` above 1 (e.g. 52) because the grid excluded $s=1$. SOAP's step was 2–60× too long there, yet it lowered the loss.
   - steps 125–185: `s_line` 1.1–2.2.
-  - from step 205: `s_line` 0.45–1.0.
+  - steps 205–505: `s_line` 0.445–1.0;
+  - steps 525–585: `s_line` 1.13, 1.38, 1.89, 3.5, so SOAP's late MSE steps are also short. *(Correction, knowledge admin, 2026-11-29: the fact said "from step 205: 0.45–1.0"; `bso_diag/mse-soap-0.01.log` (md5 735ce904…) lines 30–33 give the last four.)*
 - **Caveat (diag audit S3):** the grid could pin `s_line` at its ends.
 
 *Note (2026-11-29):* F16 measures SOAP's CE line optimum at the tuned rate 0.025, 3 seeds, scored on an independent set, with an uncapped grid. Different rate and states, so it complements F3 and does not supersede it.
@@ -242,7 +244,7 @@ Rounded, for summaries: CE tuned mean 1.3419; MSE means 10.88 at 0.015, 19.67 at
 
 **Reproduction.**
 - `sweep_summary.py` counts 42 match, 0 mismatch against the F1b json files at 4 decimals.
-- Seed 5 at the three rates never logged before matches F1's session-only figures (18.46, 61.3 and 92.8) at their printed precision. That comparison was made by hand, since those figures have no json.
+- Seed 5 at the three rates not rerun in F1b matches F1's figures (18.46, 61.3 and 92.8) at their printed precision. That comparison was made by hand. *Correction (2026-11-29):* those figures do have a json, `bso_soap_mse.json` (F1 source ᵈ), which matches F1c's seed-5 values 18.4580, 61.3461, 92.7876 to 4 decimals.
 - These 4-decimal matches are consistent with deterministic runs; they do not prove it.
 
 **Predictions** (A1 stage 0b contract), all met:
@@ -270,7 +272,7 @@ Rounded, for summaries: CE tuned mean 1.3419; MSE means 10.88 at 0.015, 19.67 at
 
 ## F10. SOAP's own step against the root-test estimate ρ̂ (measured; CE θ_150, rate 0.025)
 
-$\hat\rho$ is the root-test radius along SOAP's actual step $d_{\rm SOAP}=\theta_{151}-\theta_{150}$ (the step is at $\tau=1$), from the read-out coefficients at orders $K_{\rm rt}$ = 24 and 32 on the set. Above 1 means the step is inside the root-test estimate. $1/\hat\rho$ uses F2's `edge_rt` convention. *Note (knowledge admin, 2026-11-28; values unchanged, wording revised):* every $\hat\rho$ in F10–F12 is the root-test estimate [truncation: finite $K_{\rm rt}$], a cross-check only, and is never R. R itself comes from the exact source zeros (BEST_STEP Theorem 3; charter §2; `closed/README.md#c9`), extended to this pre-LN model by the theory note `theory/inbox/2026-11-28_2345_worker_A1-1b-H1-removable-sources.md` (theory audit `active/audits/s1b_H1_theory.md`; not yet merged). R has not yet been computed at any point in F10–F12.
+$\hat\rho$ is the root-test radius along SOAP's actual step $d_{\rm SOAP}=\theta_{151}-\theta_{150}$ (the step is at $\tau=1$), from the read-out coefficients at orders $K_{\rm rt}$ = 24 and 32 on the set. Above 1 means the step is inside the root-test estimate. $1/\hat\rho$ uses F2's `edge_rt` convention. *Note (knowledge admin, 2026-11-28; values unchanged, wording revised):* every $\hat\rho$ in F10–F12 is the root-test estimate [truncation: finite $K_{\rm rt}$], a cross-check only, and is never R. R itself comes from the exact source zeros (BEST_STEP Theorem 3; charter §2; `closed/README.md#c9`), extended to this pre-LN model by the theory note `theory/inbox/2026-11-28_2345_worker_A1-1b-H1-removable-sources.md` (theory audit `active/audits/s1b_H1_theory.md`; not yet merged). R has not yet been computed at any point in F10–F12. *Set label (2026-11-29, KG2):* the sets of F10–F13 were drawn with TF32 on; F18 reproduces the ρ̂ values along $d_{\rm SOAP}$ (ρ̂32 to 5 digits, ρ̂24 to 4) on its own (TF32-off) sets.
 
 | Set | ρ̂ at 24 | ρ̂ at 32 | 1/ρ̂ at 24 | 1/ρ̂ at 32 | Change 24→32 |
 |---|---|---|---|---|---|
@@ -300,6 +302,7 @@ Scope:
 - F8 takes the line optimum on fresh data, with stepgap's own draws, at rate 0.02. F8's CE-150 value of 107 is a different quantity, so it is not a change.
 - A6 may reuse F11 only if A6 adopts this definition.
 - The denominator is small (F13).
+- **Set label (knowledge admin, 2026-11-29; KG2):** D and F here were drawn with TF32 on (the F13 path). Every loss and decrease in F11, and the ratio 297.7, belong to that path; none is divided by or compared with an F18–F20 number until KG2 is settled.
 
 ## F12. Root-test estimate ρ̂ against the linearised edge (measured; CE θ_150, rate 0.025, on $D$)
 
@@ -312,7 +315,7 @@ The rows are the points. The columns are the largest linearised per-source rate 
 | pcg2 start (0.999 of the linearised edge) | 0.999 | 0.8389 | 0.8394 | 1.19 / 1.19 | **outside** the root-test estimate, stable: the estimate ends at about 0.84 of the linearised edge along this direction |
 
 - The pcg2 start used 2 PCG iterations with SOAP's Gauss–Newton diagonal on the $D$ gradient (relative residual 1.03, so in effect a preconditioned gradient direction). The line search on $D$ ended at the top of its grid, s = smax = 0.355.
-- Decreases at the pcg2 start: 0.0940 nats on $F$ (260.0× SOAP's) and 0.1627 on $D$.
+- Decreases at the pcg2 start: 0.0940 nats on $F$ (260.0× SOAP's) and 0.1627 on $D$. *Set label (KG2):* the F13 path (D and F drawn with TF32 on); these decreases and the ratio 260.0 are not comparable with F18–F20 numbers until KG2 is settled.
 - L-BFGS on $L_D$ from 0, from $d_{\rm SOAP}$ and from the `ceiling` start left the root-test estimate within its first 25 iterations at every run: $\hat\rho_D$ 0.20–0.21 at both orders, with $L_D$ 2.265 / 2.269 / 2.159 and the gradient at 0.54–0.71 of its start.
 - The lowest point inside the root-test estimate among those tested is the zero step. That is an artefact of checking only every 25 iterations, not a fact about the best step.
 - *Interpretation (open, one state, task A1-T-rootlin):* the linearised estimate tracks the root test at SOAP-sized steps and lies beyond the root-test estimate near the edge along pcg2. F2's order-8 batch values went the other way.
@@ -320,7 +323,7 @@ The rows are the points. The columns are the largest linearised per-source rate 
 ## F13. SOAP's one-step decrease at CE θ_150, rate 0.025 (measured)
 
 - **On F:** $L_F$ 3.045327 → 3.044965, a decrease of **3.616e-4 nats**.
-- **On D:** $L_D$ 3.041658 → 3.041670, an **increase of 1.3e-5**. The sign rests on float64 evaluation: the float32/float64 gap is about 1.4e-5 at the pcg2 point.
+- **On D:** $L_D$ 3.041658 → 3.041670, an **increase of 1.3e-5** (no reliable sign: below the set-to-set difference, KG2; F10–F13's sets were drawn under TF32 on). The sign rests on float64 evaluation: the float32/float64 gap is about 1.4e-5 at the pcg2 point.
 - The step is from a 32-sequence batch. The ÷ SOAP ratios at this state (F11: 297.7; pcg2: 260.0) are large partly because this denominator is small, so absolute decreases in nats are the headline numbers.
 - After the first L-BFGS block, which is outside the root-test estimate, $L_F$ was 3.0143 from 0, 3.0030 from $d_{\rm SOAP}$ and 3.0601 from the `ceiling` start (worse than θ's 3.045327), while $L_D$ fell to 2.159–2.269.
 - *Note (2026-11-29):* F18 and F19, at the same state and set seeds but a different code path, give θ's $L_F$ 3.045070 and SOAP's decrease on F 3.2356e-4; the difference from F13 is not yet explained (F18).
@@ -399,14 +402,14 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 | 7 | 1.3543 | 1.3486 | −0.0057 | 2.02 | 2 of 106 | 49 values ≤ 1e-6 |
 
 - Flops: training 2.72e11 per seed; line search 2.41e13 per seed (89× the training flops).
-- Contract decision rule ($\Delta\ge0.0063$ on all three seeds → design target): not met; $\Delta$ is negative on both admissible seeds (and on seed 6).
+- Contract decision rule ($\Delta\ge0.0063$ on all three seeds → design target): not met; $\Delta$ is negative on both admissible seeds (seed 6, not admissible, is also negative; it is not counted).
 - Side by side: the one-step estimate $G_{\rm tail}$ ÷ floor was 0.0342 / 0.0382 (seeds 5 / 7, F16); the measured end-loss change is −0.0046 / −0.0057 ÷ floor in the other direction.
 
 *Interpretation (open):* a greedy one-step line optimum in the tail raises the end loss at this rate and schedule; the one-step, additive estimate of F16 does not predict the end-loss effect, not even its sign. BEST_STEP §8 covers nothing about more than one step. The prediction comparison (worker P7, P8) is the theory admin's.
 
 ## F18. SOAP's one-step decrease at CE θ_150 against the lowest loss found inside the root-test estimate of R (measured; A1 reduced stage 1b, verdict INCONCLUSIVE)
 
-**Labels:** measured; **1 seed (5), 1 state (CE θ_150, published SOAP, rate 0.025), preliminary**. The region is $\{\hat\rho_{32}>1\}$, the **root-test estimate of R at order 32** (order 24 reported; error 2–9%), not R. "Lowest found" is a stand-in for the best step, never "best". The run's own verdict: **INCONCLUSIVE** (starts in the region 4/4; spread of the decrease on D across starts 0.251 > 0.10; the lowest start's check failed).
+**Labels:** measured; **1 seed (5), 1 state (CE θ_150, published SOAP, rate 0.025), preliminary**. The region is $\{\hat\rho_{32}>1\}$, the **root-test estimate of R at order 32** (order 24 reported), not R. Its "error 2–9%" is the 24→32 drift at the seven 1a points (SOAP's step, and the `ceiling` and pcg2 starts at 0.999 of the linearised edge), not a bound; at this fact's end points the 24→32 gap is 1.1% (from 0), 4.5% (from $d_{\rm SOAP}$), 12.5% (`lbmin`) and 6.0% (pcg2), so no validated error holds at the edge [KG3]. "Lowest found" is a stand-in for the best step, never "best". The run's own verdict: **INCONCLUSIVE** (starts in the region 4/4; spread of the decrease on D across starts 0.251 > 0.10; the lowest start's check failed).
 
 **Provenance** (`$SCRATCH/hn_logs/bso_A1s1b_rt/provenance.txt`): host nid200345; commit cfd9594, clean tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_113004_nid200345.log`); `PROVENANCE UNCHANGED`; `A1S1B_RED OK`. md5s: `run_a1s1b_red.sh` 30840582…, `a1s1b_red.py` cb81eb88…, `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `bso.py` 567a977a…, `diag.py` e8510814…, `yardstick_seq.py` 4e4526aa…; contract `active/inbox/2026-11-29_1900_main_A1-stage1b-reduced-contract-v3.md` f69c1ec1…; inputs from `bso_A1s1a_pilot` (results.json b4d03042…, theta_150.pt 9fd7c960…, d_soap.pt 6c6fbf1a…, the four start tensors). Output `results.json` bf58409fcc9263e3613557a8d301bd2b (re-checked); end tensors in `tensors/`. Float64; D 1024 fresh sequences (seed 31001), F 2048 (seed 31002).
 
@@ -421,11 +424,11 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 
 - SOAP's decrease on F ÷ that of the lowest-$L_D$ point: 0.0032.
 - Every solve stopped on "3 reverts in a row" (8, 19, 3 and 7 iterations).
-- **Unexplained difference with F13 (same state, same set seeds):** here θ's $L_D$ / $L_F$ are 3.040952 / 3.045070 and SOAP's decrease on F is 3.2356e-4 and on D 2.97e-6 (a decrease); F13 has 3.041658 / 3.045327, 3.616e-4, and an increase of 1.3e-5 on D. The root-test values along SOAP's step agree with F10 to 5 digits (2.56028 / 2.44652). Until this is explained (different set draw, cast or evaluation path), F13 and F18 are not to be read as the same measurement. Also seen in F19 (same code path). *Note (2026-11-29):* F20 reproduces F18's θ_150 values in the same code path (θ $L_D$ 3.040952, $L_F$ 3.045070; SOAP's decrease on F 3.2356e-4).
+- **Difference with F13 (same state, same set seeds; probable cause in KG2: TF32 off at F18's draws, on at F13's):** here θ's $L_D$ / $L_F$ are 3.040952 / 3.045070 and SOAP's decrease on F is 3.2356e-4 and on D 2.97e-6 (a decrease); F13 has 3.041658 / 3.045327, 3.616e-4, and an increase of 1.3e-5 on D. The root-test values along SOAP's step agree with F10: ρ̂32 to 5 digits (2.44652 against 2.44649), ρ̂24 to 4 (2.56028 against 2.56017). Until this is explained (different set draw, cast or evaluation path), F13 and F18 are not to be read as the same measurement. Also seen in F19 (same code path). *Note (2026-11-29):* F20 reproduces F18's θ_150 values in the same code path (θ $L_D$ 3.040952, $L_F$ 3.045070; SOAP's decrease on F 3.2356e-4).
 
 ## F19. The order-n series at SOAP's own step, and the order-1 rung of the ladder, at CE θ_150 (measured; A1 stage 2, reference-free run)
 
-**Labels:** measured; **1 seed, 1 state (CE θ_150, rate 0.025), preliminary; no 1b reference (1b inconclusive, F18)**. $d_{(n)}$ is "the lowest found of $\Phi_n$ in $\{\hat\rho_{32}>1\}$" [truncation: order n; region = root-test estimate of R at order 32, error 2–9%]; a stand-in, never $d^*$.
+**Labels:** measured; **1 seed, 1 state (CE θ_150, rate 0.025), preliminary; no 1b reference (1b inconclusive, F18)**. $d_{(n)}$ is "the lowest found of $\Phi_n$ in $\{\hat\rho_{32}>1\}$" [truncation: order n; region = root-test estimate of R at order 32; the 24→32 gap at $d_{(1)}$ is 2.3%, and the 2–9% error of 1a is not validated at edge points, KG3]; a stand-in, never $d^*$.
 
 **Provenance** (`$SCRATCH/hn_logs/bso_A1s2_full_r6/provenance.txt`): host nid001005 (A100-SXM4-40GB); commit d55805d, clean tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_133501_nid001005.log`); `PROVENANCE UNCHANGED`; `A1S2_LADDER OK`; `YNOREF=1` (owner option 2). md5s: `run_a1s2_ladder.sh` f9c3c1ba…, `a1s2_ladder.py` 11efddf3…, `a1s1b_red.py` 974d947d… (**differs from the cb81eb88… that produced F18**; committed at d55805d), `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `bso.py` 567a977a…, `diag.py` e8510814…, `yardstick_seq.py` 4e4526aa…; contract v4 `active/inbox/2026-11-29_1400_main_A1-stage2-ladder-contract-v4.md` 8faab252…; inputs F18's results.json bf58409f… and `end_lbmin.pt` 86e222ac…. Output `results.json` 552b11314c8d87d7bd951d4c51668687.
 
@@ -447,7 +450,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 
 ## F20. SOAP's one-step decrease split into information and operator at CE θ_150 and θ_500 (measured; A1 stage 3, P2)
 
-**Labels:** measured; **1 seed (5), 2 states (CE θ_150 and θ_500, published SOAP, rate 0.025), CE only, preliminary**. The four corners are directions scaled to their line optimum $s_A$ on set A (1024 fresh sequences, seed 31021), inside $\{\hat\rho_{32}>1\}$, the **root-test estimate of R** (order 32, error 2–9%), and scored on F (2048 sequences, seed 31002). They are stand-ins, never $d^*$. P1 is order-1 Gauss–Newton on D, $-G_D^+v$, by CG [truncation: order 1; CG, 250 iterations]. The decision reading (memory share) belongs to the active admin. "Nats" is the primary reading; the contract does not say which reading to use, and the run flags that.
+**Labels:** measured; **1 seed (5), 2 states (CE θ_150 and θ_500, published SOAP, rate 0.025), CE only, preliminary**. The four corners are directions scaled to their line optimum $s_A$ on set A (1024 fresh sequences, seed 31021), inside $\{\hat\rho_{32}>1\}$, the **root-test estimate of R** (order 32; the 24→32 gap at the corners is 5.0–11.8%, so the 2–9% of 1a is not validated here, KG3), and scored on F (2048 sequences, seed 31002). They are stand-ins, never $d^*$. P1 is order-1 Gauss–Newton on D, $-G_D^+v$, by CG [truncation: order 1; CG, 250 iterations]. The decision reading (memory share) belongs to the active admin. "Nats" is the primary reading; the contract does not say which reading to use, and the run flags that.
 
 **Provenance** (`$SCRATCH/hn_logs/bso_A1s3_r1/provenance.txt`): host nid003973; commit 94f1d63 (bench last changed at c429151); scoped clean tree (`bs_optimizer/bench` + pinned files) at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_150642_nid003973.log`); `SMOKE OK`; every step exit 0; `PROVENANCE UNCHANGED`; `A1S3 OK`.
 - md5s: `run_a1s3.sh` e87d66ca…, `a1s3_split.py` dd0ce4ed…, `a1late_state.py` c823921c…, `a1s1b_red.py` 974d947d…, `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `bso.py` 567a977a…, `diag.py` e8510814…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2….
@@ -470,8 +473,9 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 - **Memory share I : max(O, 0):** 0.954 in nats (means over the states), 0.927 in shares (per state 0.983 and 0.872).
 - **Fixed-order readings (stated, not resolved):** I at P0 with O at I0 gives 0.947 (nats). I at P1 with O at I1 gives 0.932. Every reading puts the information part above the operator part at both states.
 - **The gradient SOAP's memory reads:** cos(m, $g_D$) is 0.049 at θ_150 and 0.075 at θ_500.
-- **CG and corner c (code audit `$SCRATCH/hn_logs/held/P2/CODE_AUDIT.md`, no code bug):** the relative residual after 250 iterations is 3.41 (θ_150) and 0.77 (θ_500) for corner c, against 0.053 and 0.072 for corner d. m has 8.1% (θ_150) and 2.5% (θ_500) of its norm in the exact symmetry null directions of $G_D$, and the system is badly conditioned. So **corner c is a stand-in, a CG(250) iterate on m, not $-G_D^+m$**; corners a, b and d are unaffected ($g_D$ and d converge with the same operator).
+- **CG and corner c (code audit `$SCRATCH/hn_logs/held/P2/CODE_AUDIT.md`, no code bug):** the relative residual after 250 iterations is 3.41 (θ_150) and 0.77 (θ_500) for corner c, against 0.053 and 0.072 for corner d. m has 8.1% (θ_150) and 2.5% (θ_500) of its norm in the exact symmetry null directions of $G_D$, and the system is badly conditioned. So **corner c is a stand-in, a CG(250) iterate on m, not $-G_D^+m$**; corners a, b and d are unaffected ($g_D$ and d converge with the same operator). **Label (2026-11-29): O at both states rests on corner c, which is not a $G^+$ solve (theory/ESTIMATORS.md E9):** $m$ has components along $G$'s exact null directions (attention q/k and v/o symmetries, LayerNorm scale) that $g_D$ does not, so CG on $m$ does not converge. The fix (project $m$ onto range($G$) before the solve) is required before any F20 rerun or P5 uses O.
 - **O at θ_150 (0.001126) is undetermined in sign:** it is smaller than corner c's own uncertainty (c = 0.006499 enters O with weight ½). I moves by at most about 5%. At θ_500, c (0.000622) is small against I and O.
+- **Edge binding (P2 after-run, theory admin):** at θ_150, corners b, c and d are on the region's edge ($m$ 0.9965 / 0.9765 / 0.9764), and at θ_500 corner d is ($m$ 0.9857). So O at θ_150 (d − b = −0.0024 at fixed I1) compares which ray reaches lower inside the region estimate, not the operator's value alone, and I at θ_150 is also set by the region estimate. Label: **O and I at θ_150 are edge-bound** [KG3].
 - **The memory share holds:** 0.954 as measured; with c at θ_150 anywhere from 0 to 2× its value it is 0.92–0.97.
 - **Before corner c or O at θ_150 is cited as an operator effect,** c is redone: m projected onto range($G_D$) (the `project` of `cgchk.py`), MINRES or the best-residual iterate, residuals reported at 64, 250 and 1000 iterations (about 30 s of GPU per state).
 - **Series at the corners (θ_500 only):**
@@ -479,6 +483,20 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
   - At corner d: $\Phi_1-L_D$ −0.00602 and $\Phi_2-L_D$ −0.00487, against a decrease on D of 0.1663.
 - **Order remainder (θ_150, side by side, INCONCLUSIVE 1b, stand-ins, order of magnitude only):** 0.10045 (F18's lowest-$L_D$ start) − 0.08980 (F19's $d_{(1)}$) = 0.01066.
 - **Contract delta:** the run pinned P2 rev 5.2; the knowledge admin's delta check of rev 5–5.2 (CHANGES 11–16) found nothing in its items (`active/gates/notes/P2_knowledge.md`).
-- **Open consistency flag:** at θ_500 the stage-3 code gives $L_D(\theta)$ 2.548147 and SOAP's decrease on D at s = 1 6.56e-4. `a1late_state.py` gives 2.549817 and 6.07e-4 at the same state and D seed. This is the same kind of code-path difference as F13 against F18; it is not explained.
+- **Consistency flag (probable cause in KG2: TF32 on in `a1late_state.py`'s draws, off in the stage-3 path):** at θ_500 the stage-3 code gives $L_D(\theta)$ 2.548147 and SOAP's decrease on D at s = 1 6.56e-4. `a1late_state.py` gives 2.549817 and 6.07e-4 at the same state and D seed. This is the same kind of code-path difference as F13 against F18; it is not explained.
 
-*Interpretation (open, 1 seed, 2 states):* at both states, most of what the step could gain over SOAP's one-step decrease comes from replacing its first moment with the full-data gradient (the information part). Replacing SOAP's preconditioner with an order-1 Gauss–Newton solve adds little at SOAP's own information (read through corner c, a stand-in, so not yet established), and somewhat more at θ_500 once the information is good (X > 0 there). Both full-data corners reach the region's edge or stay near it. F17's caution applies: one-step gains do not predict end-loss effects.
+*Interpretation (open, 1 seed, 2 states):* at both states, most of what the step could gain over SOAP's one-step decrease comes from replacing its first moment with the full-data gradient (the information part). Whether replacing SOAP's preconditioner with an order-1 Gauss–Newton solve adds anything is not established here: at θ_150 the operator comparison is edge-bound and read through corner c, a stand-in; at θ_500, with good information, d − b is 0.00606 (X > 0). Both full-data corners reach the region's edge or stay near it. F17's caution applies: one-step gains do not predict end-loss effects.
+
+## Known gaps in the facts (open; each cited by id where it applies)
+
+## KG1. The 1024-sequence set D is used as "the data" and has never been checked as such (open)
+
+F10–F13 and F18–F20 minimise or evaluate on $D$, 1024 fresh sequences (seed 31001), and score on $F$, 2048 (seed 31002); F8's `lbmin` and `soapP_L` use 1024 sequences. Charter §2 lets "a large fixed set stand for the data", but no fact measures how much the decreases change with another draw of D or F. Signs at the 1e-5 level differ between code paths (F13: $L_D$ rises by 1.3e-5 at SOAP's step; F18: it falls by 2.97e-6), so the sampling floor is at least that size. **What would settle it:** the same quantities with 2–3 other draws of D and F (or a per-sequence bootstrap of the saved losses), reported as a spread beside each number. Until then, differences below about 1e-4 nats in F10–F13 and F18–F20 are not read.
+
+## KG2. The F13 path and the F18/F19/F20 path give different losses at the same state and set seeds (open)
+
+At θ_150: $L_D$ 3.041658 / 3.040952, $L_F$ 3.045327 / 3.045070, SOAP's decrease on F 3.616e-4 / 3.2356e-4 (F13 / F18). At θ_500: $L_D(\theta)$ 2.548147 in the stage-3 path against 2.549817 in `a1late_state.py` (F20). The root-test values along $d_{\rm SOAP}$ agree (ρ̂32 to 5 digits, ρ̂24 to 4). **Probable cause (knowledge number audit, code reading; not yet confirmed by a run):** the TF32 matmul flag differs when `ys.draw` samples the sets. `ys.draw` samples each next token from the float32 teacher by `softmax` then `multinomial` (`yardstick_seq.py`), so TF32 against full-FP32 teacher matmuls flips some sampled tokens and the rest of those sequences. TF32 is **on** at the draws in `a1s1a.py` (dccb369; F10–F13) and `a1late_state.py` (c429151; its θ_500 check). It is set **off** before the draws in `a1s1b_red.py` (cfd9594, line 392; F18, F19) and `a1s3_split.py` (c429151; F20). The θ cast, the loss (`sg.loss_on`, float64) and the generator seeds are the same in every path. The root test uses outputs only, not targets, which is why it agrees. *(Knowledge admin knowledge_admin4, 2026-11-29: checked by reading the code and the image, not by a run. The image `nersc/pytorch:26.01.01` reports `torch.backends.cuda.matmul.allow_tf32` True by default, and F20's results.json records `matmul_allow_tf32_in_state_loop: true`, so "on" in the paths that never set it is the image default. In `ys.draw` the first token `x[:, 0]` is uniform from the generator, independent of the teacher, so it is the same in both paths; later tokens can differ. The inputs, and so the outputs, differ too, so the agreement of ρ̂ needs a reason beyond "outputs only": it fits ρ̂ along $d_{\rm SOAP}$ being set by position-0 functions (the A1-T-asym check, `bso_A1Tasym_check/`), but that is not shown.)* **So "seed 31001/31002" does not name a set:** the TF32-on and TF32-off paths evaluate different sets of 1024/2048 teacher sequences. Both are real losses, on different sets. **Label on F13, F18, F19, F20 and every fact citing them:** "D/F drawn under TF32 on (F10–F13, a1late_state) / off (F18–F20); L values from different paths are not comparable, and SOAP's change of $L_D$ at θ_150 (|Δ| ≤ 1.3e-5) has no reliable sign." **To confirm:** one seconds-long GPU call, `ys.draw(1024, Generator(31001))` with `allow_tf32` True and False, counting the differing tokens. Until then, no number from one path is divided by or compared with a number from the other.
+
+## KG3. The root test's error at edge and solver points is not validated (open)
+
+The "2–9%" (orders 24 against 32) is the drift at the seven stage-1a points (F10/F12: SOAP's step, and the `ceiling` and pcg2 starts at 0.999 of the linearised edge; 9.3% at `ceiling`), not a validated bound. *Convention:* 1a states $(\hat\rho_{24}-\hat\rho_{32})/\hat\rho_{24}$; the gaps below are $\hat\rho_{24}/\hat\rho_{32}-1$ (on 1a's convention F18's 12.5% is 11.1%, and 1a's top 9.3% is 10.2% on this one); the conflict holds either way. At edge and solver points the 24→32 gap is: F18 end points 1.1% / 4.5% / 12.5% / 6.0%; F19's $d_{(1)}$ 2.3%; F20's corners 5.0–11.8%. A theory note (`active/audits/check_theory.md` n3, not merged into theory/) expects $\{\hat\rho_{32}>1\}$ to reach a few percent past R at the edge (up to about 3–10% in step size). So a "lowest found in the region" may lie outside R, and is not a guaranteed lower bound on the attainable decrease inside R.

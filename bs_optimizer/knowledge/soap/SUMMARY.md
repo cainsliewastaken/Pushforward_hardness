@@ -8,7 +8,7 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - Its step uses a bias-corrected first moment $m$ of the batch gradients [F4], averaged with $\beta_1=0.9$ [F9], and a per-direction step size $\eta p$ in its own basis, whose directions are weight-basis modes [F6, F9].
 - Tuned rates at 3 seeds: CE 0.025 (mean 1.3419); MSE 0.015 (mean 10.88), which F1c labels preliminary [F1c].
 - The tuned rates have full provenance (start and end blocks identical) [F1c].
-- The seed-5 MSE values at rates 0.003, 0.1 and 0.3 were never rerun and have no saved log [F1, F1c].
+- The seed-5 MSE values at rates 0.003, 0.1 and 0.3 were not rerun in F1b; they are saved in `bso_soap_mse.json` and match F1c [F1, F1c].
 - Every fact except F1c and F14–F17 is from one seed (seed 5), so it is preliminary; F4, F6 and F7 are also from one state, and F8 from one draw per state [F4, F6, F7, F8, F14, F16].
 - F18 and F19 are from one seed and one state (CE θ_150, rate 0.025), and F20 from one seed and two states (θ_150, θ_500), preliminary; their region is the root-test estimate of R at order 32, not R [F18, F19, F20].
 - F10–F13 are from one seed and one state (CE θ_150, the tuned rate 0.025), so they are preliminary; they are the first root-test facts [F10, F11, F12, F13].
@@ -32,7 +32,7 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - MSE 300 (one draw, preliminary): SOAP's own one-step decrease was negative [F8].
 - At CE states, directions that use more data get many times SOAP's one-step decrease (one draw per state, preliminary): `soapP_L` 6.1 / 70 / 21 / 29 and the stand-in `lbmin` 9.3 / 107 / 37 / 46 at CE 50 / 150 / 300 / 500 [F8].
 - Caveat on that line: the 1024-sequence gradient behind `soapP_L` and `lbmin` uses 32× the data, which memory does not give, and `lbmin` is capped by the linearised estimate of R, so it is not the best step [F8].
-- At CE θ_150, rate 0.025 (preliminary): SOAP's one-step decrease is 3.616e-4 nats on F, and on D the loss rises by 1.3e-5 [F13].
+- At CE θ_150, rate 0.025 (preliminary): SOAP's one-step decrease is 3.616e-4 nats on F on the TF32-drawn sets of F13, and 3.2356e-4 on the FP32-drawn sets of F18; its change on D (+1.3e-5 / −2.97e-6) has no reliable sign [F13, F18, KG2].
 - At that state, directions on 1024 sequences capped at 0.999 of the linearised edge lower $L_F$ far more. The capped `ceiling` step lowers it by 0.10764 nats (297.7× SOAP's, the A1 K4 definition, not the F8 quantity) and pcg2 by 0.0940 (260.0×). Neither point has been checked against R (exact source zeros), and both use 32× the data [F11, F12, F8].
 - Those ratios are large partly because SOAP's decrease at this state is small; the absolute decreases are the headline numbers [F13].
 - One state (preliminary, log not saved): the component of $m-\bar g$ along $\bar g$ is −1% to −8% of $|\bar g|$ per tensor, which F4 reads as staleness [F4].
@@ -78,12 +78,13 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - F4, F6 and F7 have no saved log, and F2–F9 have one seed: no task yet re-measures them as such [F4, F6, F7, F9].
 - Why the root test at orders 24 / 32 is unstable along some directions (6.4% for SOAP's step on F, 9.3% at the capped `ceiling` step) and stable along pcg2 (a property of the estimator): task A1-T-asym was closed on the owner's decision, because R comes from the exact source zeros and the root test is a cross-check only; where R lies along these directions is for A1 stage 1b (R from the exact source zeros) and the rescoped A1-T-rootlin [F10, F12, C9].
 - Why the root-test estimate is at or below the linearised estimate at CE θ_150 (ratio 1.19 along pcg2), while F2's order-8 batch values put it above, and whether F8's capped steps were inside R at F8's own states: task A1-T-rootlin (proposed; to be rescoped to compare the linearised edge with the exact source zeros) [F12, F2, F8].
-- Why SOAP's step lowers $L_F$ by 3.616e-4 but raises $L_D$ by 1.3e-5 at the same state: no task yet; repeating at seeds 6 and 7 (A1) would show whether this is sampling noise [F13].
+- SOAP's change of $L_D$ at θ_150 differs in sign between the two set draws (+1.3e-5 in F13, −2.97e-6 in F18): it is below the set-to-set difference, so it is not read [F13, F18, KG2].
 - Why fitting D outside the root-test estimate lowers $L_F$ much less than $L_D$, or raises it: the capped `ceiling` step lowers $L_D$ by 0.2104 and $L_F$ by 0.10764, and L-BFGS from it ends at $L_F$ 3.0601, against θ's 3.045327. No task yet [F11, F13].
 - Why SOAP at its tuned rate stops at about 0.4 of the root-test estimate's edge along its own direction, while capped directions on more data get many times its decrease: A1 stage 3, after a point of R is located (stage 1b) [F10, F11, F12].
 - Why the MSE failures are delayed plateau escapes with seed- and rate-dependent timing: task A2 (its root-test result gave branch C, so no design task) [F14, F15].
 - Why the one-step tail estimate (0.0353 mean ÷ floor) and the end-loss effect of greedy tail steps (−0.0046 and −0.0057) disagree in sign: no task yet; BEST_STEP §8 covers nothing beyond one step [F16, F17].
-- Why θ_150's $L_F$ is 3.045070 in F18 and 3.045327 in F13 at the same set seeds: no task yet (knowledge admin flag) [F13, F18].
+- Why θ_150's $L_F$ is 3.045070 in F18 and 3.045327 in F13 at the same set seeds, and θ_500's $L_D$ 2.548147 against 2.549817: known gap KG2; until it is recorded, numbers from the two paths are not compared [KG2, F13, F18, F20].
+- Whether the 1024-sequence set D stands for the data: never checked; differences below about 1e-4 nats are not read [KG1].
+- The root test's error at edge and solver points is not validated: the 24→32 gap is up to 12.5% there, against 2–9% at SOAP-sized steps [KG3, F18].
 - Whether orders 2–3 change the ladder's rung at θ_150: A1 stage 2 (orders 2 and 3 did not move) [F19].
 - Corner c (residual 3.41 at θ_150, 0.77 at θ_500; m partly in the null directions of $G_D$) is a stand-in; O with a null-projected, converged solve is not yet measured: no task yet [F20].
-- Why the stage-3 and late-state code paths give θ_500's $L_D$ as 2.548147 and 2.549817 at the same D seed: no task yet [F20].
