@@ -90,7 +90,11 @@ It is the only writer of `STATUS.json`, `PROGRESS.md` and `AUDIT_LOG.md`, and th
 **An admin agent** (one each for `knowledge/`, `active/`, `closed/` and `theory/`) manages its directory and audits for it.
 - It is the **only writer** of its directory's canonical files: it merges the submissions in its `inbox/` (§9) and keeps the directory's summary.
 - It reports to the main agent.
-- **Sub-audits.** When an admin agent gets an audit, it chooses to do it itself or to hand it to a sub-auditor it briefs (§9 brief template). A sub-auditor's report returns to its admin agent, which checks it and owns the verdict. A sub-auditor never writes canonical files and never reports to the main agent directly.
+- **Sub-agents, for any part of its work** (owner, 2026-11-28). An admin agent may create sub-agents for any part of its tasks: an audit or part of one, a prediction, a check of facts against logs, drafting a summary, preparing a merge. The aim is to **lower token usage while still checking everything thoroughly**.
+  - **Brief:** each sub-agent gets the brief template of §9, narrowed to its part: only the files it needs, an exact output and a short return (paths and a verdict). So the admin's own context holds conclusions, not file dumps.
+  - **Ownership:** the admin agent stays responsible for the result. It checks what comes back (re-reads the cited lines for any finding it relies on, and spot-checks the rest) and owns the verdict.
+  - **Limits:** a sub-agent never writes canonical files, never reports to the main agent directly, never audits work it did, and never creates further sub-agents unless its brief allows it.
+  - **When not to delegate:** a part that is a handful of steps, or that needs the admin's whole picture, the admin does itself.
 - No admin agent or sub-auditor audits work it did itself.
 - Every audit also checks charter compliance, using `AUDIT_RUBRIC.md` for the items of its role.
 
@@ -100,7 +104,7 @@ It is the only writer of `STATUS.json`, `PROGRESS.md` and `AUDIT_LOG.md`, and th
 - **Summary:** it keeps `closed/SUMMARY.md`: what was tried, what was learned, and what must not be repeated.
 
 **Theory admin.**
-- **Prediction.** For every new experiment it writes, before the run, a **prediction** of the result backed by the theory (BEST_STEP.md, `theory/`) and the facts in `knowledge/`: the number and the reasoning that produces it, saying where the basis is facts rather than theory. No guessing and no random trying.
+- **Prediction.** For every new task that will produce knowledge (an experiment, a measurement, or a derivation that yields a fact), it writes a **prediction** of the result before the task runs: backed by the theory (BEST_STEP.md, `theory/`) and the facts in `knowledge/`. The prediction gives the number (or the outcome) and the reasoning that produces it, and says where the basis is facts rather than theory. No guessing and no random trying.
 - **Soundness.** It checks that every object is the theory's own and that every truncation is stated with its parameter.
 - **After the run** it compares the result with the prediction. A miss means the theory is lacking: it writes an `active/` task to find out why.
 - It keeps `theory/` and makes sure the current theory is still applicable.
@@ -226,7 +230,7 @@ Never push without the owner's yes.
 No work starts without PASS from all four, recorded in the task's file and in `AUDIT_LOG.md`. A conflict between admins that the active admin cannot resolve from the charter goes to the owner.
 
 **After the run:**
-- the theory admin records whether its prediction held;
+- the theory admin records whether its prediction held (for every task that produced knowledge);
 - the knowledge admin checks the facts before they are merged;
 - the active admin updates the task's status.
 
@@ -289,3 +293,5 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **Loops, clarified:** "to be clear, this behavior is only a problem if its stuck in a circle, of any length. the system working as intended might end up looking like a circle as well, but its going to involve a constantly changing task that bounces between. the history you just made might flag that as a loop, but it'd be wrong. Make sure we don't do that"
 
 **Admin agents and the audit of new tasks:** "I want every new active task to be audited by the 4 prime auditors. Closed needs to check if this has already been done. the only one that might not be needed is active, but that can be kept to manage the responses from the other 3 and do any auditing that the other 3, directory specific auditors, don't do. When the prime auditors get a new audit task, they have the choice between making a sub audit, or doing it themselves. Frankly, calling them the 4 prime auditors is a little confusing, as they exist to manage each directory. call them admin agents instead."
+
+**Predictions and sub-agents:** "the theory admin is also trying to guess what the result will be, if this is a task that produces knowledge. All of the admin agents need the freedom to create sub agents for any part of their tasks. The goal here is to lower token usage where possible, while still thoroughly checking everything."
