@@ -34,3 +34,5 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | knowledge | A1-T-asym contract v2 | PASS (pinned results.json md5 b4d03042 matches) | - | active/audits/asym_v2_knowledge.md
 2026-11-28 | active (consolidated) | A1-T-asym contract v2 | PASS from all four (8 notes for the worker) | - | active/audits/asym_v2_consolidated.md
 2026-11-28 | main agent | A1-T-asym C4 (optional full-array check, ~2 min CPU, saved data only) | agreed; YC4=1 | - | active/inbox/2026-11-28_2200_worker_A1-T-asym-predictions.md
+2026-11-28 | theory | A1-T-asym derivation (theory/inbox) | partial: L1, L2.1-2.3, L2.5-2.6, L2', T1 (minus row 3), T2(a-e') mergeable; 3 fixes (row 3/L3; complex zeta; "K_rt>32 implied" only from the drift); check may run | R-H6 | active/audits/asym_derivation_theory.md
+2026-11-28 | code auditor | A1-T-asym scripts | NOT READY (B1 NNLS) then READY after fixes (B1, m3, m4) | - | active/audits/code_audit_a1tasym.md
