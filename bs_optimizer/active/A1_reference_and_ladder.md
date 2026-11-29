@@ -1,8 +1,12 @@
 # A1. The best step and its series ladder at SOAP states (charter stages 1–3)
 
-**Status:** proposed. Not built, not audited, not approved to run.
+**Status:** in progress (updated by the active admin, 2026-11-28).
+- Stages 0, 0b and 1a are done.
+- The stage 1b contract v3 has PASS from all four admins (`audits/s1b_v3_consolidated.md`) and waits for the owner's decisions.
+- Stages 2 and 3 are not built, not audited and not approved to run.
+- ~~proposed. Not built, not audited, not approved to run.~~
 
-**Stage 0b done** (knowledge F1c, full provenance, all predictions met). **Stage 0 done** (knowledge F1b): tuned rates CE 0.025, MSE 0.015 (preliminary).
+**Stage 0b done** (knowledge F1c, full provenance, all predictions met): tuned rates CE 0.025, MSE 0.015 (MSE preliminary). **Stage 0 done** (knowledge F1b, superseded by F1c).
 
 ## Goal
 
@@ -83,7 +87,7 @@ The run predates charter §9; the verdict is recorded here afterwards.
 
 ## Stage 0: result (2026-11-28)
 
-Recorded as knowledge F1b.
+Recorded as knowledge F1b (superseded by F1c, stage 0b, which reproduced it with full provenance).
 - **Tuned rates:** CE 0.025; MSE 0.015 (preliminary).
 - **Predictions:** all met.
 - **Seed 5:** reproduced F1 exactly.
@@ -107,7 +111,7 @@ Written before each later stage runs.
 
 - **MALA cross-check of the best step.** Removed from the stage-1 contract and pending its own contract. Criterion: BEST_STEP Theorem 5.2 on $\mathbb E_{\mu_\beta}J$ and on the outputs $\hat Y$, not on the mean of $d$, because (U) fails under ties (§5.1). It has its own cost (about 2.5e16 flops at 1e4 proposals, theory audit v1) and needs the owner's decision.
 - **OH4 against stage 3.** The calibrated closed admin found (CAL6) that OH4, the diagonal account of SOAP, would be settled by A1 stage 3. This must be decided before the stage-3 contract.
-- **Stage 1b (edge solves) and the other 7 states:** after the owner has seen stage 1a.
+- **Stage 1b (edge solves):** contract v3 has PASS from all four admins, and the owner's decisions are listed in `audits/s1b_v3_consolidated.md`. **The other 7 states:** after 1b.
 
 ## Stage 1a: contract and audit (2026-11-28)
 
@@ -123,12 +127,12 @@ Written before each later stage runs.
 **Run:** pilot of contract v5, `$SCRATCH/hn_logs/bso_A1s1a_pilot/`, commit dccb369, clean tree, `PROVENANCE UNCHANGED`, `A1S1A OK`, `VALIDATION PASSED`; `check_repro` on the same node (login39) before the run. Traceable (knowledge admin).
 
 **Outcome.**
-- **Branch (b):** no interior candidate. Every L-BFGS run left R within its first 25-iteration block, with the gradient far from the 1e-4 test.
+- **Branch (b):** no interior candidate. Every L-BFGS run left the root-test estimate of R within its first 25-iteration block [F12], with the gradient far from the 1e-4 test.
 - **Lowest found (stand-in): the zero step.** This is an artefact of the search, not a statement about the best step: $\nabla L_D(\theta)\ne0$ and R contains a neighbourhood of 0, so the constrained infimum is strictly below $L_D(\theta)$ (theory admin). **The best step at this state is still not computed.**
-- **Branch (c) not triggered:** SOAP's step is inside R on $D$ and $F$ [F10].
-- **Branch (e) flagged twice:** SOAP's step on $F$, and the `lbmin` start [F10, F12]. The `lbmin` start's position relative to R is undetermined at orders 24/32; the pcg2 start is outside R, stably [F12]. Neither start is feasible, so the step-back reached the zero start or SOAP's step.
+- **Branch (c) not triggered:** SOAP's step is inside the root-test estimate on $D$ and $F$ [F10].
+- **Branch (e) flagged twice:** SOAP's step on $F$, and the `lbmin` start [F10, F12]. The `lbmin` start's position relative to the root-test estimate is undetermined at orders 24/32; the pcg2 start is outside the root-test estimate, stably [F12]. Neither start is feasible, so the step-back reached the zero start or SOAP's step.
 - **`lbmin` fact** under the K4 definition, not the F8 quantity [F11]. SOAP's own decrease at this state is small (it raises $L_D$) [F13], so the ÷-SOAP ratios are inflated by the denominator; headline numbers are absolute decreases in nats.
-- **Predictions** (theory admin): 15 held, 18 missed, 3 not measurable. Causes: M1 (SOAP's decrease taken from F6), M3 (root-test/linearised ratio taken from F2), M4 (classical estimates: L-BFGS speed, throughput; the pilot took 94 s against 0.5–1.1 h predicted) are weak facts or estimates, not theory; **M2 (ρ̂ unstable from 24 to 32, depending on the direction) is a theory gap.**
+- **Predictions** (theory admin): 15 held, 18 missed, 3 not measurable. Causes: M1 (SOAP's decrease taken from F6), M3 (root-test/linearised ratio taken from F2), M4 (classical estimates: L-BFGS speed, throughput; the pilot took 94 s against 0.5–1.1 h predicted) are weak facts or estimates, not theory; ~~**M2 (ρ̂ unstable from 24 to 32, depending on the direction) is a theory gap.**~~ **M2 (ρ̂ unstable from 24 to 32, depending on the direction) is the estimator's drift, cause (1) of R-H2b: an estimator used where the theory is exact (calibration CAL22). It is not a theory gap** (reclassified by the active admin, 2026-11-28; C9).
 - **Not shown:** "pcg2" is not a solved Gauss–Newton step (relative residual 1.03 after 2 iterations); it is a preconditioned gradient direction capped at the linearised edge. Decreases on $D$ overstate those on $F$ by 73–95% for the capped starts [F11, F12] (corrected from "73–96%" by the active admin, 2026-11-28: pcg2 0.1627/0.0940 = 1.73, `lbmin` 0.2104/0.10764 = 1.95).
 
 **What it means for stage 1b** (theory admin §3; to be written into the 1b contract, which the owner decides on):
@@ -141,9 +145,9 @@ Written before each later stage runs.
 4. Naming stays as in 1a: no $d^*$ label without the edge searched.
 
 **Tasks raised** (each audited by all four admins before it runs):
-- `active/A1-T-asym.md` (M2): the asymptotic form of the coefficients; the $K_{\rm rt}$ for 1b. ~~**Blocks the 1b contract** (R-H7).~~ **Closed, C9 (owner, 2026-11-28); it blocks nothing.**
+- `active/A1-T-asym.md` (M2, reclassified as the estimator's drift, C9): the asymptotic form of the coefficients; the $K_{\rm rt}$ for 1b. ~~**Blocks the 1b contract** (R-H7).~~ **Closed, C9 (owner, 2026-11-28); it blocks nothing.**
 - `active/A1-T-rootlin.md` (M3), rescoped 2026-11-28: were F2's steps and F8's capped steps inside $\{\hat m<1\}$ (the exact source zeros, not the root test)? **Blocks reuse of F8's numbers** (A6, A5).
-- Open in `knowledge/` (knowledge admin §4, not tasks yet): SOAP lowers $L_F$ but raises $L_D$ (needs seeds 6, 7); the `lbmin`-start run raised $L_F$ above θ's outside R.
+- Open in `knowledge/` (knowledge admin §4, not tasks yet): SOAP lowers $L_F$ but raises $L_D$ (needs seeds 6, 7); the `lbmin`-start run raised $L_F$ above θ's outside the root-test estimate [F13].
 
 **Provenance suggestions for the next run** (knowledge, theory): write `REPRO OK/FAIL` and the series/solve dtype (float64) into `provenance.txt` or `results.json`; log the actual `rootR`/`radius` discrepancy, not only pass at 1e-10.
 
