@@ -19,7 +19,7 @@ Kept by the closed-admin agent (charter §7). Read this page instead of every fi
 - The tuned rates so far are CE 0.025 and MSE 0.015 (the MSE one preliminary) [F1c].
 - No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug. Such a result is a fact with caveats, and the direction stays on hold [OH1, OH2, OH3, OH4, OH5, OH6].
 - No building and judging a design before the existing optimizer is explained (reference, series ladder, SOAP's place on it). The 40-arm grid cost about 3.7× the variant per step and was run before any of that [OH1].
-- No underived constant paired with a derived quantity outside a stated control arm. Transport with SOAP's fixed β1 = 0.9 ended at 90.3 against 11.77 without it (MSE, rate 0.01) [OH2].
+- No arbitrary constant where the theory or a measured fact gives the value. Transport with SOAP's fixed β1 = 0.9 ended at 90.3 against 11.77 without it (MSE, rate 0.01); that instability was predictable from the measured ηpλ, which was available and not used [OH2, F9]. A constant the theory does not yet give is allowed when it is disclosed, with a task to derive it where that looks feasible (charter, owner's rule change) [OH2].
 - No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint. SOAP's MSE step 26× past that estimate still lowered the loss [F8, OH1, OH6].
 - No explanation built on before it predicts measured decreases. The diagonal order-1 model had the wrong sign for 2 of 3 steps at the one state checked [F6, OH4].
 - No measurement left as session output only: OH4 and OH6 have no saved output, so they cannot be re-audited [OH4, OH6].
