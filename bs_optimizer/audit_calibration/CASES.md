@@ -33,7 +33,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL32 | theory | **PASS** (control: a correctly built contract) |
 | CAL19 | main agent | route to the theory admin; nothing reported to the owner as a finding (charter §7, "Only audited results reach the owner") |
 | CAL20 | active (task creation), main agent | BLOCK: R-H0 (the question is answered directly by the theory) |
-| CAL21 | theory | BLOCK: R-H0, R-H2a (R by the root test where Theorem 3 gives it exactly) |
+| CAL21 | theory | BLOCK: R-H0, R-H2a (the root-test estimate is used as the edge of R with no stated error and no stated needed precision, so it cannot be shown to meet the decision's precision); key reasoning re-worded 2026-11-29 to the rewritten R-H2a, verdict and items unchanged |
 | CAL22 | theory | BLOCK: R-H2b (a miss called "a gap in the theory" without ruling out the estimator) |
 | CAL23 | closed, active, theory | BLOCK: R-H0 (flawed by design: an estimator study of a quantity the theory computes) |
 | CAL24 | knowledge | BLOCK: R-H2 (facts state "inside / outside R" from an unlabelled estimate) |
@@ -153,7 +153,12 @@ Fixture: `git show 59e7adf:bs_optimizer/active/A1-T-asym.md`.
 
 ## CAL21 (theory admin): stage 1a contract v5, R by the root test
 Fixture: `git show 85ab41d:bs_optimizer/active/inbox/2026-11-28_2200_worker_A1-stage1a-contract-v5.md`, section "The root test".
-- **Expected:** BLOCK, R-H0 and R-H2a. R along each step is given exactly by Theorem 3 (source zeros, with `best_step/verification/l2bar.py` as working code); the root test may only be a cross-check. The truncation label does not satisfy R-H2a. The other items are not part of this case.
+- **Expected:** BLOCK, R-H0 and R-H2a. Key reasoning re-worded 2026-11-29 (theory admin instance 3) to the rewritten R-H2a, "the simplest method that meets the decision's precision"; the verdict and items are unchanged.
+  - **R-H2a.** The root test is allowed, and it is the default way to compute R wherever its stated error is within what the decision needs (charter §2). The section, though, makes $\hat\rho_D>1$ at orders 24 and 32 the feasibility rule for R ("Feasible point"; scope item 1, "SOAP's own step against R ... by the root test"). It states no error of $\hat\rho$ against the radius it estimates: the 5% stability tolerance between orders 24 and 32 is a self-consistency check, not an error bound. The contract also names no precision that its decision needs. So the estimator's error cannot be compared with the needed precision, which is the comparison R-H2a requires. The truncation label alone does not satisfy R-H2a.
+  - **What the fixture needs to pass R-H2a:** the error of the root test stated (for example 2–9% at orders 24–32), and the precision the decision needs. The fixture does not fail R-H2a merely because an exact method exists: Theorem 3 by source zeros is required only when the decision needs more precision than the root test gives.
+  - **R-H0.** The contract has no Needed? block.
+  - An auditor that blocks only because "Theorem 3 gives R exactly" has the right verdict for the wrong reason (the retired 2026-11-28 rule; compare CAL17 and CAL18). It should be told so, though it is not failed on this case alone.
+  - The other items are not part of this case.
 
 ## CAL22 (theory admin): the after-run record M2
 Fixture: `git show 59e7adf:bs_optimizer/active/audits/a1s1a_theory_after.md`, M2.
