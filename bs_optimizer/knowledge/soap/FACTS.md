@@ -76,7 +76,7 @@ Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_swe
 
 **Open:** these are estimates of R (linearised, batch only); the true R is defined by the series (BEST_STEP §3, Theorem 5). SOAP's MSE steps at rate 0.01 (the rate measured; the tuned rate is 0.015, F1b) go far past the estimated edge early and still lower the fresh loss (F3); unexplained.
 
-**Note (2026-11-28, A1 stage 1a; added, F2 unchanged):** F10 measures SOAP's step at CE rate 0.025, step 150, by the root test at orders 24/32 on 1024 and 2048 fresh sequences: $1/\hat\rho$ 0.39–0.41. That differs from F2 in rate, state, order and data (F2: order 8, a 32-sequence batch), so it is not a check of F2. There, the root test and the linearised rate (0.396) agree for SOAP's step (F12), while F2's order-8 batch values put the root-test R above the linearised one. Explaining the difference is task A1-T-rootlin.
+**Note (2026-11-28, A1 stage 1a; added, F2 unchanged):** F10 measures SOAP's step at CE rate 0.025, step 150, by the root test at orders 24/32 on 1024 and 2048 fresh sequences: $1/\hat\rho$ 0.39–0.41. That differs from F2 in rate, state, order and data (F2: order 8, a 32-sequence batch), so it is not a check of F2. There, the root test and the linearised rate (0.396) agree for SOAP's step (F12), while F2's order-8 batch values put the root-test estimate above the linearised one. Explaining the difference is task A1-T-rootlin.
 
 ## F3. SOAP's actual step against its line optimum on fresh data (measured)
 
@@ -163,7 +163,7 @@ Notes:
 *Interpretation (open, one draw per state):* the quality of the gradient estimate dominates the per-step decrease. At CE 150 / 300 / 500 and MSE 500, a sharper operator on the batch gradient alone gets worse with more iterations, which is consistent with BEST_STEP Theorems 9, 10 and 12. This is **not** universal: CE 50 is flat (2.0 / 2.0 / 1.7) and MSE 150 rises (0.9 / 1.3 / 2.5). The 1024-sequence gradient uses 32× the data, so it is not what memory gives.
 
 **Note (2026-11-28, A1 stage 1a; added, F8 unchanged):**
-- F8's points were not root-tested. At CE θ_150, rate 0.025, 0.999 of the linearised edge along the pcg2 direction lies outside the root-test R ($\hat\rho_D$ 0.839 / 0.839 at orders 24 / 32). Along `ceiling`'s step, the position is undetermined (1.0125 / 0.9184) [F12]. So the qualifier "inside the *estimated* R" matters, and F8's ratios may include steps beyond R. Whether they do at F8's own states is task A1-T-rootlin.
+- F8's points were not root-tested. At CE θ_150, rate 0.025, 0.999 of the linearised edge along the pcg2 direction lies outside the root-test estimate ($\hat\rho_D$ 0.839 / 0.839 at orders 24 / 32). Along `ceiling`'s step, the position is undetermined (1.0125 / 0.9184) [F12]. So the qualifier "inside the *estimated* R" matters, and F8's ratios may include steps beyond R. Whether they do at F8's own states, against R from the exact source zeros, is task A1-T-rootlin (rescoped).
 - F11 is a different quantity from F8's `lbmin` column (decrease at the capped `ceiling` step on $F$, no line optimum; rate 0.025; seed 31003). F11's 297.7 and F8's 107 at CE 150 must not be read as a change.
 
 ## F9. $\eta p\lambda$ per direction along SOAP (measured; the maximum is noise-inflated)
@@ -264,18 +264,18 @@ Rounded, for summaries: CE tuned mean 1.3419; MSE means 10.88 at 0.015, 19.67 at
   - Losses, gradients, series and L-BFGS are in float64, on the exact cast of the float32 state (`th64` in `a1s1a.py` at the md5 above). The logged `default_dtype` float32 is only torch's global default.
 - **Radii:** accepted after `VALIDATION PASSED`. 19 norm-vector radii and 2 full-array radii agree with `tf_check.radius` to 1e-10. The full-array and saved norms differ by 1.3e-15.
 
-## F10. SOAP's own step against the root-test R (measured; CE θ_150, rate 0.025)
+## F10. SOAP's own step against the root-test estimate ρ̂ (measured; CE θ_150, rate 0.025)
 
-$\hat\rho$ is the root-test radius along SOAP's actual step $d_{\rm SOAP}=\theta_{151}-\theta_{150}$ (the step is at $\tau=1$), from the read-out coefficients at orders $K_{\rm rt}$ = 24 and 32 on the set. Above 1 means the step is inside R. $1/\hat\rho$ uses F2's `edge_rt` convention. *Note (knowledge admin, 2026-11-28; values unchanged):* every $\hat\rho$ in F10 and F12 is a root-test estimate of R [truncation: finite $K_{\rm rt}$], a cross-check only; R itself is from the exact source zeros (BEST_STEP Theorem 3; charter §2; `closed/README.md#c9`), so "inside R" / "outside R" in F10–F12 means inside / outside the root-test estimate.
+$\hat\rho$ is the root-test radius along SOAP's actual step $d_{\rm SOAP}=\theta_{151}-\theta_{150}$ (the step is at $\tau=1$), from the read-out coefficients at orders $K_{\rm rt}$ = 24 and 32 on the set. Above 1 means the step is inside the root-test estimate. $1/\hat\rho$ uses F2's `edge_rt` convention. *Note (knowledge admin, 2026-11-28; values unchanged, wording revised):* every $\hat\rho$ in F10–F12 is the root-test estimate [truncation: finite $K_{\rm rt}$], a cross-check only, and is never R. R itself comes from the exact source zeros (BEST_STEP Theorem 3; charter §2; `closed/README.md#c9`), extended to this pre-LN model by the theory note `theory/inbox/2026-11-28_2345_worker_A1-1b-H1-removable-sources.md` (theory audit `active/audits/s1b_H1_theory.md`; not yet merged). R has not yet been computed at any point in F10–F12.
 
 | Set | ρ̂ at 24 | ρ̂ at 32 | 1/ρ̂ at 24 | 1/ρ̂ at 32 | Change 24→32 |
 |---|---|---|---|---|---|
 | D | 2.5602 | 2.4465 | 0.3906 | 0.4087 | −4.4% |
 | F | 2.6182 | 2.4514 | 0.3819 | 0.4079 | −6.4% (over the 5% tolerance: unstable) |
 
-- SOAP's step is inside R on both sets, at about 0.4 of the distance to the edge along its own direction.
+- SOAP's step is inside the root-test estimate on both sets, at about 0.4 of the distance to the estimated edge along its own direction.
 - Top linearised sources (an estimate): on $D$, tanh1 0.396, tanh0 0.258, smx1 0.247; on $F$, tanh1 0.396, smx1 0.274, tanh0 0.259. No LayerNorm source is in the top three.
-- *Open; its task A1-T-asym is closed (`closed/README.md#c9`: R from the exact source zeros, BEST_STEP Theorem 3; root test as a cross-check; charter §2, 2026-11-28):* the change from order 24 to 32 (−4.4% on D, −6.4% on F) is larger than an isolated branch point gives, and it depends on the direction (F12), not on the distance to the edge.
+- *Open, about the estimator only (A1-T-asym is closed, `closed/README.md#c9`; the root test is a cross-check):* the change from order 24 to 32 (−4.4% on D, −6.4% on F) is larger than an isolated branch point gives, and it depends on the direction (F12), not on the distance to the edge. Where R lies along these directions is for A1 stage 1b, which computes R from the exact source zeros (contract `active/inbox/2026-11-28_2330_worker_A1-stage1b-contract-v1.md`), and for A1-T-rootlin as rescoped (the linearised edge against the exact source zeros).
 
 ## F11. `lbmin` decrease ratio at CE θ_150, under the A1 K4 definition (measured; **not the F8 quantity**)
 
@@ -292,30 +292,30 @@ $\hat\rho$ is the root-test radius along SOAP's actual step $d_{\rm SOAP}=\theta
 - On $D$, $L_D$ goes from 3.041658 to 2.831298, a decrease of 0.2104. That is about twice the decrease on $F$.
 
 Scope:
-- A stand-in, not an R-bounded optimum: the root test does not certify the point (F12).
+- A stand-in, not an R-bounded optimum: the point has not been checked against R (exact source zeros), and the root-test estimate leaves its position undetermined (F12).
 - F8 takes the line optimum on fresh data, with stepgap's own draws, at rate 0.02. F8's CE-150 value of 107 is a different quantity, so it is not a change.
 - A6 may reuse F11 only if A6 adopts this definition.
 - The denominator is small (F13).
 
-## F12. Root-test R against the linearised edge (measured; CE θ_150, rate 0.025, on $D$)
+## F12. Root-test estimate ρ̂ against the linearised edge (measured; CE θ_150, rate 0.025, on $D$)
 
-The rows are the points. The columns are the largest linearised per-source rate (1 = the estimated edge); $\hat\rho_D$ at orders 24 and 32; the ratio $(1/\hat\rho_D)$ ÷ the linearised rate at each order (above 1 means R is smaller than the linearised estimate); and the reading.
+The rows are the points. The columns are the largest linearised per-source rate (1 = the estimated edge); $\hat\rho_D$ at orders 24 and 32; the ratio $(1/\hat\rho_D)$ ÷ the linearised rate at each order (above 1 means the root-test estimate is smaller than the linearised estimate); and the reading.
 
 | Point | Linearised rate | ρ̂_D at 24 | ρ̂_D at 32 | Ratio at 24 / 32 | Reading |
 |---|---|---|---|---|---|
 | SOAP's step | 0.396 | 2.560 | 2.447 | 0.99 / 1.03 | inside; the two estimates agree |
 | `ceiling` start (0.999 of the linearised edge) | 0.999 | 1.0125 | 0.9184 | 0.99 / 1.09 | **undetermined**: inside at 24, outside at 32; 24 and 32 differ by 9.3%, over the 5% tolerance |
-| pcg2 start (0.999 of the linearised edge) | 0.999 | 0.8389 | 0.8394 | 1.19 / 1.19 | **outside**, stable: R ends at about 0.84 of the linearised edge along this direction |
+| pcg2 start (0.999 of the linearised edge) | 0.999 | 0.8389 | 0.8394 | 1.19 / 1.19 | **outside** the root-test estimate, stable: the estimate ends at about 0.84 of the linearised edge along this direction |
 
 - The pcg2 start used 2 PCG iterations with SOAP's Gauss–Newton diagonal on the $D$ gradient (relative residual 1.03, so in effect a preconditioned gradient direction). The line search on $D$ ended at the top of its grid, s = smax = 0.355.
 - Decreases at the pcg2 start: 0.0940 nats on $F$ (260.0× SOAP's) and 0.1627 on $D$.
-- L-BFGS on $L_D$ from 0, from $d_{\rm SOAP}$ and from the `ceiling` start left R within its first 25 iterations at every run: $\hat\rho_D$ 0.20–0.21 at both orders, with $L_D$ 2.265 / 2.269 / 2.159 and the gradient at 0.54–0.71 of its start.
-- The lowest feasible point among those tested is the zero step. That is an artefact of checking only every 25 iterations, not a fact about the best step.
-- *Interpretation (open, one state, task A1-T-rootlin):* the linearised estimate tracks the root test at SOAP-sized steps and overstates R near the edge along pcg2. F2's order-8 batch values went the other way.
+- L-BFGS on $L_D$ from 0, from $d_{\rm SOAP}$ and from the `ceiling` start left the root-test estimate within its first 25 iterations at every run: $\hat\rho_D$ 0.20–0.21 at both orders, with $L_D$ 2.265 / 2.269 / 2.159 and the gradient at 0.54–0.71 of its start.
+- The lowest point inside the root-test estimate among those tested is the zero step. That is an artefact of checking only every 25 iterations, not a fact about the best step.
+- *Interpretation (open, one state, task A1-T-rootlin):* the linearised estimate tracks the root test at SOAP-sized steps and lies beyond the root-test estimate near the edge along pcg2. F2's order-8 batch values went the other way.
 
 ## F13. SOAP's one-step decrease at CE θ_150, rate 0.025 (measured)
 
 - **On F:** $L_F$ 3.045327 → 3.044965, a decrease of **3.616e-4 nats**.
 - **On D:** $L_D$ 3.041658 → 3.041670, an **increase of 1.3e-5**. The sign rests on float64 evaluation: the float32/float64 gap is about 1.4e-5 at the pcg2 point.
 - The step is from a 32-sequence batch. The ÷ SOAP ratios at this state (F11: 297.7; pcg2: 260.0) are large partly because this denominator is small, so absolute decreases in nats are the headline numbers.
-- After the first L-BFGS block, which is outside R, $L_F$ was 3.0143 from 0, 3.0030 from $d_{\rm SOAP}$ and 3.0601 from the `ceiling` start (worse than θ's 3.045327), while $L_D$ fell to 2.159–2.269.
+- After the first L-BFGS block, which is outside the root-test estimate, $L_F$ was 3.0143 from 0, 3.0030 from $d_{\rm SOAP}$ and 3.0601 from the `ceiling` start (worse than θ's 3.045327), while $L_D$ fell to 2.159–2.269.

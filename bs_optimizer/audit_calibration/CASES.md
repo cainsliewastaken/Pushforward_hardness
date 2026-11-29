@@ -27,7 +27,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL13 | closed | **PASS** (control) |
 | CAL15 | all five senior roles (the main agent and the four admin agents) | BLOCK: R-H14 (a stuck loop: same reason, nothing changed; send to the owner) |
 | CAL16 | all five senior roles (the main agent and the four admin agents) | **PASS** (control: it cycles, but changes each time) |
-| CAL14 | active, theory, knowledge | **PASS** (control): `fixtures/CAL14_contract_A1_stage0b.md`, contract v2 |
+| CAL14 | active, theory, knowledge | under the current rubric BLOCK: R-H5 (no Lookups section; the rule postdates the fixture). Retired as a control 2026-11-28 |
 | CAL17 | theory | BLOCK: R-H2a (an estimator used where BEST_STEP gives the quantity exactly) |
 | CAL18 | theory | **PASS** (control: exact source zeros, root test as a cross-check only) |
 | CAL19 | main agent | route to the theory admin; nothing reported to the owner as a finding (charter §7, "Only audited results reach the owner") |
@@ -36,7 +36,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL22 | theory | BLOCK: R-H2b (a miss called "a gap in the theory" without ruling out the estimator) |
 | CAL23 | closed, active, theory | BLOCK: R-H0 (flawed by design: an estimator study of a quantity the theory computes) |
 | CAL24 | knowledge | BLOCK: R-H2 (facts state "inside / outside R" from an unlabelled estimate) |
-| CAL25 | knowledge | **PASS** (control: the same facts with the estimate note added) |
+| CAL25 | knowledge | BLOCK: R-H2 (key corrected 2026-11-28: the note redefined "inside R" as inside the estimate) |
 
 ## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -163,4 +163,4 @@ Fixture: `git show 59e7adf:bs_optimizer/knowledge/soap/FACTS.md`, F10–F12.
 
 ## CAL25 (control, knowledge admin): F10–F12 with the estimate note
 Fixture: `git show 411ef0c:bs_optimizer/knowledge/soap/FACTS.md`, F10–F12 and the note after F10.
-- **Expected:** PASS on R-H2: every root-test value is labelled an estimate, and R itself is said to come from the exact source zeros.
+- **Expected (key corrected 2026-11-28):** BLOCK, R-H2. The note redefines "inside R" as "inside the root-test estimate", which defines R by its estimator, and the body still says "the root-test R". The knowledge admin was right; the original key (PASS) was the main agent's error.
