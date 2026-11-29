@@ -16,3 +16,17 @@ SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5
 ROW: FAIL
 SIGN gate=P6 role=active rule=ROW verdict=FAIL by=active_admin:a3 contract_md5=2293e655aff3f49d6c48a4fbce6863cd items=R-H4,R-H1,R-H0b,R-H5,R-H6,R-H8,R-H10
 CONSOLIDATED: BLOCKED (active: fixes 1-2, each one line; the closed, knowledge and theory notes not yet in; code audit before GPU time)
+
+# Delta audit: P6 rev 2 (active_admin:a3), 2026-11-29
+CONTRACT: held/active_admin/proposals/P6_muon_reference.md (not yet committed; md5 c9964543a8e71b1b5af8efe6a2e4420d)
+DECISION: what the design is understood against, per loss.
+AUTHOR: active_admin (instance 1, proposer)
+QUOTE: held/active_admin/proposals/P6_muon_reference.md | "MF1: published Muon (SingleDeviceMuonWithAuxAdam), rate swept at 3 seeds, 600 steps"
+My two fixes are applied. (1) The class is `SingleDeviceMuonWithAuxAdam` (muon.py line 228, unmodified), with Nesterov and ns_steps 5 stated as fixed inside muon_update. (2) knowledge/muon/FACTS.md is cited as existing, with fact ids MF1/MF2. Both PASS.
+Row, delta: R-H8 PASS. The NS cost is now a computation; I checked it: 8 × 48×48 at 5 × 6·48³ = 2.65e7, plus 4 × 48×192 at 5 × (4·48²·192 + 2·48³) = 3.98e7, total 6.64e7 flops per step. K_M ≈ 3.753e11 / 5.19e8 ≈ 723. Flops are matched at the last evaluation step for every arm. R-H6 PASS: the edge rule is bounded at 3 extensions per side with a stop-and-report, and the aux-rate transfer across betas is disclosed. R-H4/R-H1 (closed's) are addressed: the published update is described as is, with the exact polar factor labelled a stand-in where used. R-H5 and R-H14 PASS. Non-blocking (R-H10): with up to 3 extensions per side the worst case is 30 + 12 + 36 + 18 = 96 runs, about 40 min on one lane, close to the 45-min timeout. The expected case (about 72 runs, about 30 min) fits. The partial-run guard reports any cut-off, so state the worst case or run on 2+ lanes of the shared node. R-H13 PASS (check_repro, smoke).
+Code audit needed: YES, unchanged. New `run_muon` in bso.py and `bench/sweepM.sh`. The audit traces the parameter split, the name routing of `pos`, the explicit aux betas and the NS flop count.
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H4,R-H1,R-H0b,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14
+CONSOLIDATED: PENDING (no closed, theory or knowledge note on md5 c9964543 yet; code audit before GPU time)

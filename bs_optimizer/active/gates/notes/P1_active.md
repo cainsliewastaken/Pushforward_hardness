@@ -139,3 +139,18 @@ SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5
 ROW: PASS
 SIGN gate=P1 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14
 CONSOLIDATED: PENDING (rev 7.1: closed and knowledge ROW PASS stand, since rev 7/7.1 touch none of their items; the theory delta on the rev 7.1 labels is not yet in; the ARMSET=p1 code and a CODE PASS are needed before any GPU time; no RUN lines until the code is committed)
+
+# Delta audit: P1 rev 8 (active_admin:a3), 2026-11-29
+CONTRACT: held/active_admin/proposals/P1_mse_scale_vs_cap.md (not yet committed; md5 53702b7c4e442e6a400e3b1ed9368ab8)
+DECISION: how the next MSE design in the OH1 line sets its scale: OH1 v4's MSE contract, which waits for P3's audited derivation. OH1 is held by the owner. Verbatim (ON_HOLD:36): "derive the memory gain estimator before any further OH1 run".
+AUTHOR: active_admin (instance 1, proposer)
+QUOTE: held/active_admin/proposals/P1_mse_scale_vs_cap.md | So **the decision is conditional on the 32-sequence next-batch ratio estimate of O4's η\***.
+OH1 hold: satisfied by the owner's decision. CHARTER appendix line 385: "P1 allowed under the OH1 hold (2026-11-29): the owner chose "Allow P1": P1 uses the fixed gain (gain=const) and tests only the MSE scale, so the hold on OH1 ... does not stop it. It still needs all four admins, the code audit, and the owner's yes for the node." Rev 8's status line and stop condition ("needs the owner's explicit yes under the hold") are now out of date. In its next delta the proposer should replace them with a citation of that decision. This is not a blocking item.
+R-H00 PASS. The decision is repointed to OH1 v4's MSE contract after P3, with a stated carry-over. (c) carries over to any gain. (a) and (b) carry over under a stated assumption, to be checked in OH1 v4. Theory t5's R-H2a reading of (c) is applied. η* is the 32-sequence next-batch ratio, and its relative noise and η < 0 count are logged at six checkpoints. A (c) outcome reads as "the estimator needs a bound" unless the noise is below the 15% precision. So every branch still changes what the OH1 v4 contract does, and the effort is small (3.5e12 flops, about 10 min).
+Row, delta only: R-H6 PASS. lamavg=pi1 is added to the disclosed constants and is equal across the compared arms. R-H8 PASS. t5's predictions replace instance 3's, the proposer adds η*-noise (60%) and sign (70%) predictions, and the per-flop side by side is recomputed at 8.88F (0.9–1.4×). R-H10 PASS: the next owner-approved allocation, with login05 fallback, memory check and 15-min timeout. Small citation slip, non-blocking: the 36949 MiB login05 figure came from this instance (a3), not "the second active instance". R-H13 (check_repro), R-H5 (ON_HOLD:36 now in Tried before) and R-H14 (OH1 not moved; the owner's decision is new) PASS. R-H2b0: P1 has no earlier runs.
+Code audit: still needed before GPU time. The contract cites CODE PASS on held/P1/run_oh1.sh md5 82d40aae…, to be re-pinned at commit; P1_code.md must carry that verdict on the committed file.
+R-H00: PASS
+SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=53702b7c4e442e6a400e3b1ed9368ab8 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: PASS
+SIGN gate=P1 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=53702b7c4e442e6a400e3b1ed9368ab8 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14
+CONSOLIDATED: PENDING (no closed, theory or knowledge note on md5 53702b7c yet; their latest are ROW FAIL on earlier revisions; CODE PASS on the committed ARMSET=p1 needed)

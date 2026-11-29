@@ -45,3 +45,17 @@ SIGN gate=P4 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5
 ROW: PASS
 SIGN gate=P4 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14
 CONSOLIDATED: PENDING (closed, knowledge and theory notes on rev 2 not yet in; the closed and theory round-1 notes were ROW FAIL; code audit before GPU time)
+
+# Delta audit: P4 rev 3 (active_admin:a3), 2026-11-29
+CONTRACT: held/active_admin/proposals/P4_memory_horizon.md (not yet committed; md5 1480161e10711b60a3e6703a9d7376b2)
+DECISION: the memory horizon K, chosen for the memory design by the per-flop trade-off, with no threshold.
+AUTHOR: active_admin (instance 1, proposer)
+QUOTE: held/active_admin/proposals/P4_memory_horizon.md | **Then the decision reduces to the memory budget, not to a fitted r**, and is stated so.
+My round-2 notes are applied. (a) Identifiability: if r ≫ 32, only C/r is identified, and the decision reduces to the memory budget. The 4096 corner identifies r only for r ≲ 500. Checked: Δ/cost = C/(3rF) − a/(3KF) rises in K. (b) Window spreads are reported by age. (c) The cost is now that of the measured object, re-evaluation at about K × 3F with memory of K token batches (AF4 convention). Order-1 transport is a conditional reading valid only for K ≤ 3–6 (M2's radius, F10's m ≈ 0.41). This is the per-flop case done correctly: the decision divides by the cost of what was measured.
+Row, delta: R-H00 PASS. Precision is restated: r to a factor of 2 only when identified, Δ(K) to ±20%. R-H6 PASS: E6 is cited as a truncation with its parameters, and E5's bias is read before any fit (seen against fresh at K = 32). R-H8 PASS: t5's predictions are in, and the cost is recomputed from counted series flops, about 8e13 total and about 10 min, consistent with the logged 1.63–1.75 s root tests. R-H10 and R-H13 PASS, unchanged: next owner-approved lane, runq gate, check_repro, smoke, 30-min timeout. R-H5 and R-H14 PASS. R-S3: no added runs beyond the corners the readout needs.
+Code audit needed: YES, unchanged. There is a new I_K corner with its O4 readout, a 4096 corner, a make_pool index return and its own pinned wrapper, with TF32 off before the draws.
+R-H00: PASS
+SIGN gate=P4 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=1480161e10711b60a3e6703a9d7376b2 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: PASS
+SIGN gate=P4 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=1480161e10711b60a3e6703a9d7376b2 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14
+CONSOLIDATED: PENDING (no closed, theory or knowledge note on md5 1480161e yet; code audit before GPU time)

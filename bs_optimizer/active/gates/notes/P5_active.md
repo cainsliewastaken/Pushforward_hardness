@@ -45,3 +45,16 @@ SIGN gate=P5 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5
 ROW: PASS
 SIGN gate=P5 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H5,R-H6,R-H7,R-H8,R-H10,R-H13,R-H14
 CONSOLIDATED: PENDING (closed, knowledge and theory notes on rev 2 not yet in; the theory round-1 note was ROW FAIL; code audit before GPU time)
+
+# Delta audit: P5 rev 3 (active_admin:a3), 2026-11-29
+CONTRACT: held/active_admin/proposals/P5_split_on_mse.md (not yet committed; md5 ffe7f3f74ecd737a7e86b2b82913d7b6)
+DECISION: whether the effort split between memory and operator is set per loss.
+AUTHOR: active_admin (instance 1, proposer)
+QUOTE: held/active_admin/proposals/P5_split_on_mse.md | The decision uses only conclusions that do not change between the versions
+My round-2 note is applied: the CE comparator is 1 seed, treated as exact, and CE seeds are added only if the MSE share falls within ±0.1 (CHANGES 19). R-H6, delta: the underived 0.5 residual cut is dropped. Its replacement is a G-norm stall criterion with disclosed 1% and 10% settings, plus robustness (a): O and the split are reported with and without each CG corner, and the decision uses only conclusions that are the same in both versions. So the decision does not depend on those settings' values. That is an interim disclosed constant, PASS under the corrected rule. R-H7 PASS: CG validity comes first, m is projected onto range(G_D) or a least-squares solve is used (E9), and the rule for a failed corner d is stated. The CE comparator is recomputed the same way (0.932 without c, 0.954 with c), so the comparison is like for like. R-H8 PASS: t5's predictions are in, and the cost is recomputed for CG to 1000 iterations (≤ 1e14 flops, 25–30 min). R-H10 PASS: the 45-min timeout still covers it, on the next owner-approved lane. R-H13 PASS (check_repro). R-H5 and R-H14 PASS.
+Code audit needed: YES, unchanged. An MSE wrapper (YLOSS, YLR, YSEED), MSE states for seeds 5–7, the range projection or MINRES path and residual logging at 64/250/1000.
+R-H00: PASS
+SIGN gate=P5 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: PASS
+SIGN gate=P5 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 items=R-H5,R-H6,R-H7,R-H8,R-H10,R-H13,R-H14
+CONSOLIDATED: PENDING (no closed, theory or knowledge note on md5 ffe7f3f7 yet; code audit before GPU time)
