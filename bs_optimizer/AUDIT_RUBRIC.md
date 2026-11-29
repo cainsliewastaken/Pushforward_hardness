@@ -4,6 +4,15 @@ The auditor did not do the work it audits. Score every item **PASS / FAIL / N/A*
 
 Item ids start with `R-` so they never collide with direction ids (A#, OH#) or fact ids (F#, AF#).
 
+## Which auditor scores what (charter §7)
+
+| Auditor | Items | Also produces |
+|---|---|---|
+| Closed-directory | R-H9, R-H5, R-H1, R-H3, R-H4, R-H11 (for each closed item: was it closed properly; was the experiment flawed by design or incomplete) | an `active/` entry saying what would close each improperly closed avenue; `closed/SUMMARY.md` |
+| Theory | R-H1, R-H2, R-H3, R-H6, R-H7, R-H8, R-H11 | the theory-backed **prediction** for every experiment (number + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
+| Knowledge | R-H11, R-H12, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
+| Active-directory | R-H5, R-H6, R-H8, R-H10, R-H13, R-S3 (no duplicate tasks, none duplicating `closed/`, none without theory backing) | pushback to the task's author, or a flag to the owner |
+
 ## Hard items (any FAIL = BLOCK)
 
 **R-H1. Object identity.**

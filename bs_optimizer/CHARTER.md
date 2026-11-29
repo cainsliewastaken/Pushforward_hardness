@@ -58,7 +58,7 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
 ## 6. Gates for every task
 
 - **Restatement (first output of every agent):** the goal, the reference, and which stage of §3 the task belongs to.
-- **Pre-run checklist (written, checked by the alignment auditor):**
+- **Pre-run checklist (written, checked by the active-directory auditor for duplication and theory backing, and by the theory auditor, who adds the prediction; §7):**
   - Which object is compared with which? Is the reference computed or a stand-in?
   - Which series orders are involved?
   - The predicted result, as a number.
@@ -70,14 +70,34 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
   - any Slurm job needs the owner's explicit yes and the account;
   - interactive allocations, not sbatch (USER_RULES A9).
 
-## 7. Roles (when several agents work at once)
+## 7. Roles (owner, 2026-11-28; the owner's words are in the appendix)
 
-- **Reference agent:** stages 1–2.
-- **Analysis agent:** stage 3.
-- **Design agent:** stage 4, only from stage 3's outputs.
-- **Alignment auditor:** checks every plan and result against this charter and BEST_STEP.md. It never does the work it audits.
+There are four kinds of auditor, one per directory, each with its own job, and worker agents. No auditor does the work it audits. Every auditor also checks charter compliance, using `AUDIT_RUBRIC.md` for the items that concern its job.
 
-Each agent gets only the inputs its stage needs, and returns facts in the format of §8.
+**Closed-directory auditor.**
+- Checks that every item in `closed/` is properly closed: it meets §8's closure standard, and its experiments were not flawed by design and explored all the options.
+- When it finds one that is not, it writes into `active/` (a new direction or an addition to an existing one) exactly what must be done to close that avenue properly. The entry in `closed/` is then marked "reopened, see active/…".
+- **Summaries:** it keeps `closed/SUMMARY.md`: what was tried, what was learned, and what must not be repeated, in a page that other agents read instead of every closed file.
+
+**Theory auditor.**
+- Audits every new experiment before it runs. It writes a **prediction** of the result, backed by the theory (BEST_STEP.md, `theory/`) and the current facts in `knowledge/`. It is a guess, but a theory-backed one, never a random one; it gives the number and the reasoning that produces it, and is recorded in the direction's contract.
+- After the run it compares the result with the prediction. **If the prediction was wrong, the theory is lacking.** It writes a new task into `active/`: find out why the prediction failed.
+- Its job is to make sure the current theory is still applicable. No guessing and no random trying.
+
+**Knowledge auditor.**
+- Makes sure `knowledge/` can explain the behaviour of every optimizer recorded there: why one optimizer is better than another for a given problem or set of hyperparameters. Every such difference in the facts has an explanation, or an open task in `active/` to find one.
+- **Summaries:** it keeps `knowledge/<optimizer>/SUMMARY.md` for each optimizer (what it does, its strengths and weaknesses, which facts support each, what is unexplained), and `knowledge/SUMMARY.md` comparing the optimizers.
+
+**Active-directory auditor.**
+- Makes sure no open task in `active/` duplicates another, or anything in `closed/`.
+- **Pushes back on any task not backed by theory:** a task without a theory-backed reason (R-H6) wastes compute and is returned to its author, or flagged to the owner.
+
+**Worker agents (non-auditors).**
+- Work on tasks in `active/`, and may read the other three directories at will. Summaries come first; full files when a detail is needed.
+- Their job is to find how to improve the optimizer **using the theory**: a derivative trick (`theory/TOOLS.md`), defining optimal hyperparameters, or modifying existing optimizers to be more efficient in accuracy per flop.
+- They follow the method of §3 and the operations of §9. Their results go to `knowledge/` (facts about optimizers) and to the task's file in `active/`.
+
+Each agent gets only the inputs its task needs (the brief of §9), and returns paths and a short verdict.
 
 ## 8. The four directories (the shared structure; owner, 2026-11-28), plus shared code
 
@@ -114,7 +134,7 @@ Each agent gets only the inputs its stage needs, and returns facts in the format
 ## 9. Agent operations (from Anthropic's published practice for multi-agent and long-running agents, 2026-11-28)
 
 **Startup routine (every session, every agent; the same order as the header and `CLAUDE.md`):**
-1. Read `CHARTER.md`, `../best_step/BEST_STEP.md`, `USER_RULES.md`, `STATUS.json`, the last entries of `PROGRESS.md`, and the files of the task's direction.
+1. Read `closed/SUMMARY.md`, `knowledge/SUMMARY.md` and the summaries of the optimizers the task touches, then `CHARTER.md`, `../best_step/BEST_STEP.md`, `USER_RULES.md`, `STATUS.json`, the last entries of `PROGRESS.md`, and the files of the task's direction.
 2. Write the restatement (§6) and wait for it to be checked.
 3. Before the session's first GPU run, run `bench/check_repro.sh`. It must print `REPRO OK`; anything else is explained first.
 
@@ -140,11 +160,15 @@ Each agent gets only the inputs its stage needs, and returns facts in the format
 **Contract before work.** Before any run or derivation, the worker writes into the direction's file:
 - what "done" means;
 - how it will be verified;
-- the numeric predictions.
+- its own numeric expectations.
 
-The auditor checks it against `AUDIT_RUBRIC.md` and records PASS or BLOCK in the same file. No work starts without a recorded PASS.
+Then:
+- the active-directory auditor checks it for duplication and theory backing;
+- the theory auditor writes the theory-backed prediction (§7).
 
-**Evaluator separation.** Audits are done by an agent that did not do the work, scored against `AUDIT_RUBRIC.md` with its hard thresholds. A worker never grades its own work.
+Both record PASS or BLOCK in the same file. No work starts without both PASSes recorded. After the run the theory auditor records whether the prediction held.
+
+**Evaluator separation.** Audits are done by the auditor of §7 whose job it is, never by the agent that did the work, and are scored against `AUDIT_RUBRIC.md` with its hard thresholds. A worker never grades its own work.
 
 **Effort rules:**
 - one agent for a single measurement or a single audit;
@@ -180,3 +204,5 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **Closing:** "one thing I really want to make sure doesn't happen is too liberally assigning directions of research to the closed directory. Often times, llm's are too hasty to write off an entire direction after a single experiment, especially when there is no consensus as to if that experiment was even properly set up. Putting things in the closed direction needs to be very dilligently done, as a hastly closure of a potential avenue of research is a very bad thing"
 
 **About R:** "R is not a term I asked you to define." (Said when an estimate of R was treated as a question about the definition. R is the owner's region of convergence, BEST_STEP §3.)
+
+**The auditors and the workers:** "So we need a few types of auditor, that each have separate jobs. The auditor for the closed directory needs to make sure item is properly closed, it needs to highlight experiments that were flawed by design, or didn't properly explore all the options. When it finds one, it goes to the active directory and writes what needs to be done in order to properly close out that avenue of research. This group of auditors is also responsible for making useful summaries for other agents to read instead of them just reading everything. The theory section needs to be able to audit new experiments, and should make predictions about what the result will be, using the theory and the current information in the knowledge directory. This is a guess, backed by the theory, for each experiment. If our guess is wrong, that means our theory is lacking, and figuring out why we were wrong needs to go into the active directory. The job of this auditor is to make sure our current theory is still applicable. There can be no guessing here, just trying random stuff isn't a winning strategy. The knowledge auditor needs to be able to explain the behavior of every optimizer. why one optimizer is better than another for a particular problem or set of hyperparameters needs to be explained. If we do not know, that needs to be added to the active directory. There should also be summaries of each optimizer and its strengths and weaknesses. The active directory auditor needs to make sure that all current open tasks are not duplicates of themselves, or things in the closed directory. It should also pushback on any task that doesn't seem backed by any theory, as that is a waste of compute. Non auditor agents work on tasks in the active directory, and can pull results from the other 3 directories at will. Their task is to find out how to improve the optimizer, using the theory. This can be a derivative trick, defining optimal hyperparameters, or modifying existing optimizers to be more accuracy/flops efficient."
