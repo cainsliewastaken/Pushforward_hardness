@@ -91,3 +91,9 @@ ROW: PASS
 
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+---
+DIAG arm 10 (arm 1, xsep=0, so the scale is read on the NEXT training batch via xfit, as v2; gain=pi1 kept; seed 5, 600 steps): predicted 1.490 (90% 1.45–1.52), P(≤ 1.37) = 10%. Reasoning: R-H2b cause (1) is the per-direction clipped pi1 gain (mean χ ≈ 0.47, so u is noise-filled and η* shrinks 3–10× from k≈50). xsep only changes where â₁ and uᵀGu are read, and both reads are unbiased and independent of u, so the curve should track arm 1 (1.4971). The xfit pre-fit of the next reading along u touches one direction per step: a few 1e-3 either way. Reading rule (rev 6.4 appendix) checked: sound, with σ_r ≈ 0.003, far below the 1.37 cut. Wording fix: arm 10 reads on the NEXT training batch (xfit), not "the training batch". The cap is tested by neither arm (T4 ruled it out to k=100).
+
+R-H0a: PARTLY_ANSWERED
+ROW: PASS

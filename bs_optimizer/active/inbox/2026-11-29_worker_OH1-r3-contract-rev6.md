@@ -251,3 +251,9 @@ Arm 6 is index 6 in `ARMSET=v3` (appended, so indices 0–5 keep their meaning).
   5. **Step 1 (noise):** 12 lines `YCONMD5=<md5> ARMSET=v3 ARMI=$i YSEEDS=$S YLOSS=ce bench/run_oh1.sh 600` for i in 1, 2, 7, 8 and S in 5, 6, 7. Then compute σ_r and n.
   6. **Step 2:** 15 lines, the same command for i in 0, 3, 4, 5, 6 and S in 5, 6, 7. If n > 3, add lines for arms 0, 1, 2 and 6 at seeds 8 … (n + 4).
 - MSE is a later contract.
+
+## Appendix (rev 6.4, 2026-11-29 15:20): diagnostics for the step-1 miss (R-H2b; active admin delta, DIAG lines in OH1r3_active.md)
+Step 1 missed the theory admin's prediction (arm 1, seed 5, step 600: 1.4971 against 1.337). The theory admin's R-H2b (held/theory_admin3/oh1r3_miss.md) names the per-direction clipped pi1 gain estimator as the likely cause and the separate-sequence read (xsep) as the open alternative. The main run (step 2) stays held until this is explained. Two diagnostic arms, run in parallel, seed 5, CE, 600 steps, each ~8e11 flops and ~70 s on one lane, each after a SMOKE=20 of the same command:
+- **arm 9** = arm 1 with gain=pool (the pooled gain estimate). Theory prediction: 1.345 (1.33–1.37), P(≤ 1.37) = 75%.
+- **arm 10** = arm 1 with xsep=0 (scale read on the next training batch, xfit, as v2). Theory prediction: 1.490 (1.45–1.52), P(≤ 1.37) = 10%: the pi1 estimator is still in it and xsep should be near neutral.
+Reading: arm 9 recovering (≤ 1.37) and arm 10 not → the gain estimator; arm 10 recovering and arm 9 not → xsep; both → both matter (a 2×2 follows only then); neither → neither, R-H2b continues. These are diagnostics: they change nothing in the method and decide only what step 2 runs. Labels: 1 seed, preliminary, conditional on SOAP's memory constants.

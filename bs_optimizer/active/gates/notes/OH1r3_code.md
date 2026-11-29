@@ -40,3 +40,23 @@ The first audit failed on six hard findings:
 - Seeds added when n > 3 get no automatic summary file (remaining note R1).
 
 CODE: PASS
+
+## Delta: arm 9 (gain=pool diagnostic), 2026-11-29 ~15:20
+- **Change:** `held/oh1/v3/arm9.diff` (md5 52b439e3…) turns bench/run_oh1.sh into md5 e06aabfca5395db6762115cfc5180040.
+- **What it adds:**
+  - QUOTE `{$C,\"gain\":\"pool\",\"gne\":2,\"edge\":\"none\"}]"`
+  - QUOTE `NARMS=10; NSUM=9`
+- **Checks:** the ARMI=9 CPU dry run exits 0; flops equal arm 1's; ARMI=10 is refused.
+- **Condition:** arm 9 must be in the committed, pinned contract (YCONMD5).
+
+CODE: PASS
+
+## Delta: arms 9 and 10, combined (supersedes the arm-9-only delta), 2026-11-29 ~15:30
+- **Change:** `held/oh1/v3/arm9_10.diff` (md5 2b55e63a…) turns bench/run_oh1.sh into md5 7dfd0455d55fb0cb49b2f18382b4e187.
+- **What it adds:**
+  - QUOTE `{${C/,\"xsep\":1/,\"xsep\":0},\"gain\":\"pi1\",\"gne\":2,\"edge\":\"none\"}]"`
+  - QUOTE `NARMS=11; NSUM=9`
+- **Checks:** the ARMI=9 and ARMI=10 CPU dry runs exit 0, are finite, and have flops equal to arm 1's. ARMI=11 is refused. Arms 0–8 are unchanged.
+- **Condition:** arms 9 and 10 must be in the committed, pinned contract (rev 6.4, YCONMD5).
+
+CODE: PASS

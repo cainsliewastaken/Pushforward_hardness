@@ -117,3 +117,66 @@ CONSOLIDATED: BLOCKED (knowledge and closed: confirmation against 4de83f9c… pe
 R-H00: PASS
 ROW: PASS
 CONSOLIDATED: ALL_FOUR_PASS
+
+---
+## Delta: diagnostic run after the step-1 miss (2026-11-29 ~15:15)
+Audited: `$SCRATCH/hn_logs/held/theory_admin3/oh1r3_miss.md` (the theory admin's R-H2b and its proposed diagnostic) and the main agent's request. Not written by this auditor.
+QUOTE FILE: $SCRATCH/hn_logs/held/theory_admin3/oh1r3_miss.md
+QUOTE: - **Prediction for the diagnostic:** P(pool ≤ 1.37) = 75%, at 1.345 (1.33–1.37).
+
+- **R-H00: PASS.**
+  - The run decides what happens next.
+    - pool at or below 1.37: the per-direction clipped pi1 estimator is the cause. The contract's gain is revised (pooled ratios, or shrink toward the pooled value, as a stated truncation) before step 2, and the held main run proceeds on the revised gain.
+    - pool about 1.45–1.50: the gain estimator is cleared, and the xsep run is next.
+  - Precision: the two outcomes are about 0.1 apart, against σ_r ≈ 0.003 (step 1), so one seed separates them.
+  - Effort: about 70 s.
+  - The main run stays held until this is settled (R-H7, USER_RULES A16). Step 1's arm 2 − arm 1 is not to be read as (a) meanwhile.
+- **R-H8: PASS.**
+  - Numeric prediction above. Cost about 8e11 flops (arm 1 measured 8.05e11) and about 70 s on one lane.
+  - It answers the question the next step needs: which gain estimator the design uses.
+- **R-H6: PASS.**
+  - `gain=pool` is DESIGN M3 with per-tensor ratios of sums (bso.py: "chi = 1 - sum(sigma2)/sum(nu2) per tensor at this step"), F5's estimator. Pooling per tensor is a truncation, stated.
+  - The diagnostic's reading does not depend on an underived constant's value: all other settings are equal to arm 1's.
+- **R-H5: PASS.**
+  - It differs from v2's 100-step `pool` debug (xfit, capped, 100 steps) by xsep, no cap and 600 steps. Those can change the answer, because the miss opens after k ≈ 30–50.
+- **R-H10: PASS, conditional on the code auditor.**
+  - One lane of job 62256514 (m5326, owner-approved; ends 16:36). Through runq.sh under that lane's lock.
+  - ARMI has no pool arm. The code auditor specifies the change, e.g. arm 9 = arm 1 with gain=pool, committed to bench/. If the runner's contract pin needs it, a contract delta goes with it, with YCONMD5 set to that md5.
+  - A SMOKE=20 of the exact command first (seconds).
+  - The RUN lines below are provisional until the code auditor confirms the form.
+- **R-H13: PASS.** check_repro runs in the runner.
+- **R-H14: PASS.** No move.
+- **R-S3: PASS.** One run for one question.
+- **Follow-up:** if the xsep run is needed, it is a new one-line delta here before it runs. It is not pre-approved by this note.
+- **Request:** log the per-direction χ quantiles and clipped fractions in any later pi1 run, as the theory admin asks.
+
+RUN: OH1r3_diag_pool_s5_smoke | RUNQ_LOCK=<lane lock> SMOKE=20 YCONMD5=<md5 of the contract version that defines arm 9, per the code auditor> ARMSET=v3 ARMI=9 YSEEDS=5 YLOSS=ce bs_optimizer/bench/run_oh1.sh 600
+RUN: OH1r3_diag_pool_s5 | RUNQ_LOCK=<lane lock> YCONMD5=<md5 of the contract version that defines arm 9, per the code auditor> ARMSET=v3 ARMI=9 YSEEDS=5 YLOSS=ce bs_optimizer/bench/run_oh1.sh 600
+(Arm 9 = arm 1's settings with gain=pool: samp / gn / gnd, eta=jvp, xsep=1, edge=none, lean=1, gne=2, jsub=32, CE, seed 5, 600 steps. Provisional until the code auditor confirms the form.)
+
+DIAG R-H00: PASS
+DIAG ROW: PASS (R-H10 conditional on the code auditor's command form)
+
+---
+## Delta 2: xsep diagnostic in parallel with the pool run (2026-11-29 ~15:25)
+Request (main agent): arm 1 with xsep=0, otherwise identical (gain=pi1, xfit=1, so the scale is read on B_{t+1} as in v2), seed 5, CE, 600 steps, one lane, alongside the pool run.
+- **R-H00: PASS.**
+  - Together with the pool run, this gives the two single-factor cells around the measured (pi1, xsep) = 1.4971:
+    - pool ≤ 1.37 and xfit ≈ 1.45–1.50: the gain estimator is the cause, and the contract's gain is revised before step 2;
+    - pool ≈ 1.45–1.50 and xfit ≤ 1.37: xsep is the cause. Then M3's setting (xsep) and the design's accuracy conflict, which goes to the theory admin before step 2;
+    - both ≤ 1.37: the effects interact. Only then is the (pool, xfit) cell run, as its own delta;
+    - neither: both are cleared, and R-H2b looks further (the level-2 pooling, the clipped fractions).
+  - Running it in parallel costs one lane for about 70 s on a node that is already allocated (billed whole) and has idle GPUs. In series it would cost the same flops and add a round trip. So the parallel run serves the same decision sooner, at equal cost.
+- **R-H8: PASS.**
+  - Cost about 8e11 flops, about 70 s.
+  - **Proposer's prediction** (the theory admin to add or confirm its own): xfit ends at 1.47 (1.43–1.50); P(≤ 1.37) = 15%. The theory admin's R-H2b calls xsep "a weaker candidate" that "should not shrink η 10×".
+- **R-H6: PASS.** No new constant. xfit is v2's read and is disclosed; under xfit M3 is outside its setting, and this cell is labelled so.
+- **R-H10: PASS, conditional** as in delta 1: arm 10 is to be committed by the code auditor, a SMOKE=20 of the exact command first, one lane of job 62256514 under its lane lock.
+- **R-H5, R-H13, R-H14, R-S3: PASS.** One run, one stated question.
+
+RUN: OH1r3_diag_xfit_s5_smoke | RUNQ_LOCK=<lane lock> SMOKE=20 YCONMD5=<md5 of the contract version that defines arms 9 and 10, per the code auditor> ARMSET=v3 ARMI=10 YSEEDS=5 YLOSS=ce bs_optimizer/bench/run_oh1.sh 600
+RUN: OH1r3_diag_xfit_s5 | RUNQ_LOCK=<lane lock> YCONMD5=<md5 of the contract version that defines arms 9 and 10, per the code auditor> ARMSET=v3 ARMI=10 YSEEDS=5 YLOSS=ce bs_optimizer/bench/run_oh1.sh 600
+(Arm 10 = arm 1's settings with xsep=0: samp / gn / gnd, gain=pi1, eta=jvp, xfit=1, edge=none, lean=1, gne=2, jsub=32, CE, seed 5, 600 steps. Provisional until the code auditor confirms the form.)
+
+DIAG2 R-H00: PASS
+DIAG2 ROW: PASS (R-H10 conditional on the code auditor's command form)

@@ -43,8 +43,10 @@ if [ "${ARMSET:-v1}" = v3 ]; then   # OH1-r3 (contract rev 6): decision arms 1, 
  {$C,\"gain\":\"pi1\",\"gne\":4,\"edge\":\"none\",\"jsub\":8,\"ashr\":2},
  {$C,\"gain\":\"pi1\",\"gne\":2,\"edge\":\"none\",\"jsub\":8},
  {${C%,\"lean\":1},\"lean\":0,\"gain\":\"pi1\",\"gne\":2,\"edge\":\"none\"},
- {${C%,\"lean\":1},\"lean\":0,\"gain\":\"pi1\",\"gne\":4,\"edge\":\"none\",\"jsub\":8}]"
-  NARMS=9
+ {${C%,\"lean\":1},\"lean\":0,\"gain\":\"pi1\",\"gne\":4,\"edge\":\"none\",\"jsub\":8},
+ {$C,\"gain\":\"pool\",\"gne\":2,\"edge\":\"none\"},
+ {${C/,\"xsep\":1/,\"xsep\":0},\"gain\":\"pi1\",\"gne\":2,\"edge\":\"none\"}]"
+  NARMS=11; NSUM=9   # diagnostics: arm 9 = arm 1 with gain=pool, arm 10 = arm 1 with xsep=0; per-seed summaries stay on arms 0-8
   OUT=${OUT_V3:-$SCRATCH/hn_logs/bso_OH1_v3_${LOSS}${SMOKE:+_smoke}}; mkdir -p $OUT
   CONTRACT=bs_optimizer/active/inbox/2026-11-29_worker_OH1-r3-contract-rev6.md   # pinned (F2), as run_a2_steps.sh
   : "${YCONMD5:?YCONMD5 (contract md5) must be set for ARMSET=v3}"
@@ -161,8 +163,8 @@ elif [ -z "${SMOKE:-}" ]; then
   # one summary per seed (test_oh1.py takes the seed's opt=soap arm as the reference), written once all NARMS arms are present,
   # atomically (F8: tmp + mv; with ARMI, by whichever queue line finishes last)
   for S in ${YSEEDS:-5}; do
-    fs=$(for i in $(seq 0 $((NARMS - 1))); do [ -f $OUT/${LOSS}_s${S}_a$i.json ] && echo $OUT/${LOSS}_s${S}_a$i.json; done)
-    [ $(echo $fs | wc -w) -eq $NARMS ] || continue
+    fs=$(for i in $(seq 0 $((${NSUM:-$NARMS} - 1))); do [ -f $OUT/${LOSS}_s${S}_a$i.json ] && echo $OUT/${LOSS}_s${S}_a$i.json; done)
+    [ $(echo $fs | wc -w) -eq ${NSUM:-$NARMS} ] || continue
     { echo "== seed $S"; echo "LABEL: conditional on SOAP's memory constants (b2=0.95, pf=10, zero-reading GG decay; underived; DESIGN §1 item 3 open); arm 4 also on etol=0.25, nback=4; interim, not a finalized statement about the design"; shifter --image=nersc/pytorch:26.01.01 python $CODE/test_oh1.py summary $fs 2>&1 | grep -v -e pynvml -e FutureWarning; } \
       > $OUT/summary_s$S.txt.tmp.$$ && mv $OUT/summary_s$S.txt.tmp.$$ $OUT/summary_s$S.txt
   done
