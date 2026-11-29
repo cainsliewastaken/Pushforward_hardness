@@ -65,7 +65,8 @@ An underived constant in a design is a FAIL unless the owner approved it explici
 
 **R-H8. Predictions and cost written before the run.**
 - The predictions are numbers. The cost is in flops and wall time.
-- The run either has a stated chance to improve on the best accuracy per flop known so far (today tuned published SOAP; the aim is the best option, charter §1), or answers a stated question that gets closer to one ("Dont waste my time and compute").
+- The run either has a stated, theory-backed chance to improve accuracy per flop over our own current best design, or answers a stated question the next design needs ("Dont waste my time and compute"). Published optimizers (SOAP, Adam) are measured alongside as reference points to understand, never as a bar a run must clear (owner, 2026-11-29; charter §1).
+- **Worked example (FAIL, 2026-11-29):** a plan whose decision was "can the design beat tuned SOAP and tuned Adam at equal flops", and a summary calling tuned Adam "the bar". The question is how far per-flop accuracy can be improved and what limits it.
 - **Worked example (FAIL):** a 40-arm grid costing 3.7× SOAP per step, with no prediction of a per-step gain that large.
 
 **R-H9. Closing.**

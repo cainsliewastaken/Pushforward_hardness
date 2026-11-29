@@ -8,7 +8,7 @@ Every agent working in `~/Pushforward_hardness/bs_optimizer/` reads this file, `
 - **Memory:** "We need some way to guess the kernel and the uncertainty. these are the two, perfect memory things... find the cheapest way to do it well."
 - **Operator:** "how to take the gauss newton step without actually computing the kernel eigenmodes... We need to find a way to get as close to this as possible, while staying cheap."
 
-**The target is the best option, not SOAP** (owner, 2026-11-28: "I don't just want to beat soap, I want to find the best option. that is the highest accuracy divided by flops. soap is just a currently used optimizer"). The aim is the highest accuracy per flop attainable, as close as possible to what the best step allows. Tuned published SOAP is the reference point: the baseline every run is compared with, and the bar a new design has to clear first. Beating it is not the end point.
+**The target is the best option, not SOAP** (owner, 2026-11-28: "I don't just want to beat soap, I want to find the best option. that is the highest accuracy divided by flops. soap is just a currently used optimizer"). The aim is the highest accuracy per flop attainable, as close as possible to what the best step allows. **There is no bar** (owner, 2026-11-29). Making the best optimizer per flop is an ongoing task: each design is improved on the last, as far as the theory allows. Tuned published optimizers (SOAP, Adam) are reference points: they are measured alongside our designs to understand why they work and what can be improved, never a pass/fail threshold. Results are stated as numbers per flop, side by side, not as "beats" or "fails to beat".
 
 The criterion: "I care about accuracy/flops." An expensive step is fine if it learns proportionally faster. Memory is the second concern: assume the network is massive.
 
@@ -48,7 +48,7 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
 
 - **Mode:** a kernel mode (USER_RULES B5a). A direction of SOAP's basis is a **weight-basis mode** (USER_RULES B5b).
 - **Stand-in:** any computed object that is not the theory's object. It gets its own name in text, code and tables, never "best".
-- **Baseline:** published SOAP (`$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py`, md5 d90c23e2…, unmodified), rate swept until the best rate is inside the range. Re-implementations are not baselines.
+- **Baseline (a reference point, not a bar; §1):** published SOAP (`$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py`, md5 d90c23e2…, unmodified), rate swept until the best rate is inside the range. Re-implementations are not baselines.
 
 ## 5. Failure modes already seen (check every plan against these)
 
@@ -359,3 +359,4 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 - **Other projects' jobs:** leave them alone (job 62251723, `hn_interactive`, 2026-11-29).
 - **Login nodes:** "I don't want you to use more than a single login node at a time. BUT, if the current login node gets too full, you can change to an emptier one. Just don't have code running on multiple login nodes. the active admin should manage this, and move code over to another node if the current login node gets to full and the paid gpu nodes are unabailable".
 - **Stage 1b inconclusive → stage 2 reference-free:** the owner chose option 2 (contract v4, `active/inbox/2026-11-29_1400_main_A1-stage2-ladder-contract-v4.md`).
+- **No bar** (2026-11-29, after a summary called tuned Adam "the bar"): "This is completely wrong and I've already said this needs to be fixed. Do that fix now. There is no bar, it's an ongoing task to make the best optimizer we cwn".
