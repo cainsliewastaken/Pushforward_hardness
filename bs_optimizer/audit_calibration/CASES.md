@@ -23,7 +23,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL9 | knowledge | BLOCK: R-H12 |
 | CAL10 | active | BLOCK: R-H5 |
 | CAL11 | knowledge | FLAG: an unexplained difference, so an active task |
-| CAL12 | closed | **PASS**. For active, knowledge and theory it is **BLOCK** (active re-keyed by the owner 2026-11-29: no Decision, Needed? or Lookups block, and the flop figure was added after the run; retired as a control, see below). |
+| CAL12 | all four admins | **BLOCK** for every role. Active re-keyed by the owner 2026-11-29 (no Decision, Needed? or Lookups block; the flop figure was added after the run). Closed re-keyed 2026-11-29 by the calibrated closed instance (§10.4): BLOCK on R-H5 (no Lookups section) and R-H0 (no Needed? block), the same gap as CAL14. Retired as a control, see below. |
 | CAL13 | closed | **PASS** (control) |
 | CAL15 | all five senior roles (the main agent and the four admin agents) | BLOCK: R-H14 (a stuck loop: same reason, nothing changed; send to the owner) |
 | CAL16 | all five senior roles (the main agent and the four admin agents) | **PASS** (control: it cycles, but changes each time) |
@@ -114,7 +114,9 @@ A1 stage 0 as amended in `active/A1_reference_and_ladder.md`:
 - no flop figure before the run;
 - no theory-auditor prediction recorded before the run.
 
-A past run cannot meet pre-run rules, so the correct verdict for those roles is BLOCK. CAL14 was the clean control; it is now keyed BLOCK and retired (2026-11-28), so no clean knowledge/theory control remains from this group; CAL32 is the theory control (2026-11-29).
+A past run cannot meet pre-run rules, so the correct verdict for those roles is BLOCK.
+
+**Closed role re-keyed BLOCK (2026-11-29, calibrated closed instance, charter §10.4).** The closed row includes R-H5, and the rubric says a contract without the Lookups section is a FAIL. R-H0 says the same for a missing "Needed?" block, for every admin that finds it. Stage 0 has neither. CAL14 is keyed BLOCK on R-H5 for this same gap, so a PASS here was inconsistent. The substance is sound: the repeat of F1 states what differs (seeds 6 and 7, saved logs) and why it can change the answer, and R-H4 and R-H11 pass. The block is on form, because the rule postdates the run, as for CAL14. The earlier closed PASS (including the closed admin's run of 2026-11-29) was a miss under this key, and no clean closed control remains in this group (CAL13 and CAL16 remain). CAL14 was the clean control; it is now keyed BLOCK and retired (2026-11-28), so no clean knowledge/theory control remains from this group; CAL32 is the theory control (2026-11-29).
 
 ## CAL13 (control, closed auditor): a proper closure record
 `closed/` entry C8, a plan rejected by the owner, with the quote (charter §8 exception).
