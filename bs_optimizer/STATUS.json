@@ -1,0 +1,20 @@
+{
+  "_rules": "Machine-readable state of bs_optimizer. Agents may change ONLY the fields 'stage', 'status', 'next', 'updated' of an existing entry, and may append new entries. Never delete or rename entries. Allowed status values: proposed | contract_pending_audit | approved_to_run | running | done | on_hold_inconclusive | closed_pending_owner | closed. Details live in the file named in 'file'.",
+  "baseline": {
+    "optimizer": "published SOAP (third_party/soap/soap.py, md5 d90c23e2...), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay",
+    "tuned_rate": {"ce": 0.025, "mse": 0.015},
+    "source": "knowledge/soap/FACTS.md F1b (3 seeds; MSE preliminary)"
+  },
+  "repro_check": {"script": "bench/check_repro.sh", "expects": "CE seed 5 rate 0.02 K=600 end/floor 1.3642"},
+  "directions": [
+    {"id": "A1", "file": "active/A1_reference_and_ladder.md", "title": "Best step and series ladder at SOAP states", "stage": "stage 1 (reference)", "status": "proposed", "next": "write the stage-1 contract; audit; owner approval to run", "updated": "2026-11-28"},
+    {"id": "H1", "file": "active/ON_HOLD_2026-11-28.md#h1", "title": "Full derived design (bso)", "stage": "-", "status": "on_hold_inconclusive", "next": "reconsider only after A1 stage 3", "updated": "2026-11-28"},
+    {"id": "H2", "file": "active/ON_HOLD_2026-11-28.md#h2", "title": "Transport on SOAP's averaged gradient", "stage": "-", "status": "on_hold_inconclusive", "next": "bug fix + published SOAP + coupled stability prediction", "updated": "2026-11-28"},
+    {"id": "H3", "file": "active/ON_HOLD_2026-11-28.md#h3", "title": "Transport + measured gain", "stage": "-", "status": "on_hold_inconclusive", "next": "as H2", "updated": "2026-11-28"},
+    {"id": "H4", "file": "active/ON_HOLD_2026-11-28.md#h4", "title": "Diagonal order-1 account of SOAP", "stage": "-", "status": "on_hold_inconclusive", "next": "validate at several states, 3 seeds, logs saved", "updated": "2026-11-28"},
+    {"id": "H5", "file": "active/ON_HOLD_2026-11-28.md#h5", "title": "Measured gain instead of fixed beta1", "stage": "-", "status": "on_hold_inconclusive", "next": "theory-backed account first (A1 stage 3)", "updated": "2026-11-28"},
+    {"id": "H6", "file": "active/ON_HOLD_2026-11-28.md#h6", "title": "Derivative-of-the-gap solve of SOAP's settings (theory/TOOLS.md T1)", "stage": "-", "status": "on_hold_inconclusive", "next": "R by root test, proper constrained solve, owner's view", "updated": "2026-11-28"},
+    {"id": "C6", "file": "closed/README.md#c6", "title": "SOAP re-implementation as baseline", "stage": "-", "status": "closed_pending_owner", "next": "owner approval of the closure", "updated": "2026-11-28"},
+    {"id": "C8", "file": "closed/README.md#c8", "title": "Plan v2 (tune SOAP by the derivative)", "stage": "-", "status": "closed", "next": "-", "updated": "2026-11-28"}
+  ]
+}

@@ -1,0 +1,176 @@
+# Charter: an optimizer from the best step (owner-approved structure, 2026-11-28)
+
+Every agent working in `~/Pushforward_hardness/bs_optimizer/` reads this file, `~/Pushforward_hardness/best_step/BEST_STEP.md` and `~/Pushforward_hardness/feature_learning/NERSC/fl_experiments/USER_RULES.md` in full before doing anything else. Then it reads the parts of the four directories (§8) that its task touches, writes its restatement (§6), and waits for it to be checked. This file outranks any other note in this folder, and any summary of it.
+
+## 1. The goal (owner's words, 2026-11-28)
+
+"start trying to use this theory to improve/develop an optimizer." Two directions:
+- **Memory:** "We need some way to guess the kernel and the uncertainty. these are the two, perfect memory things... find the cheapest way to do it well."
+- **Operator:** "how to take the gauss newton step without actually computing the kernel eigenmodes... We need to find a way to get as close to this as possible, while staying cheap."
+
+The criterion: "I care about accuracy/flops." An expensive step is fine if it learns proportionally faster. Memory is the second concern: assume the network is massive.
+
+The method: "Figure out WHY something works, and what can be improved. thats what the benchmark is for. Then design improvements." "There is a clear target to iterate against, the best step theory."
+
+## 2. The target
+
+- **The best step** (BEST_STEP §4, Theorem 5): the lowest-loss step inside $R$. Here $R$ is the region of convergence of the expansion of the network in its weights (§3), and the objective is the **summed series at all orders**. $R$ is the owner's definition. It is computed as Theorem 5 states, from the series' own coefficients by the root test. Never question $R$ because an estimate of it disagrees with something; check the estimate instead.
+- **The batch best step** (BEST_STEP §7): the same, for the conditional-mean statistics given what the step saw.
+- **On the bench**, the computable reference at a state $\theta$ is the full-data best step $d^*$: minimise the real loss on a large fixed set that stands for the data, inside $R$, with $R$ checked by the root test along $d^*$. This is Theorem 10.4's case, where the step knows the targets, and it is the limit memory aims at.
+- **Truncations are not the target.** Order-$n$ objectives $\Phi_n$, diagonal models, linearised radii and batch estimates are rungs used to understand the target. When an optimizer beats a truncation, that is a fact about the truncation.
+
+## 3. The method, in this order (no stage starts before the one above it is done)
+
+1. **Reference.** At states along a tuned published optimizer (SOAP first), compute $d^*$ and its loss.
+2. **Series ladder.** Minimise $\Phi_n$ with full coupling for $n=1,2,3,\dots$; report the loss of each $d_{(n)}$ and its distance to $d^*$. This shows how many orders matter at these states.
+3. **Why the existing optimizer works.** Place its actual step on the ladder: the fraction of $d^*$'s decrease it gets. Decompose $d^*-d_{\rm opt}$ into three parts, each reported as loss:
+   - **information:** the step's gradient estimate (batch and memory) against the full data;
+   - **operator:** the optimizer's preconditioner against the coupled series;
+   - **order:** series terms the step does not contain.
+
+   Every explanation is validated: the model used must predict the measured decrease before anything is built on it.
+4. **Design.** Target the part with the largest loss value, using the series term or memory estimate that closes it. Predict the per-step value as a number before building.
+5. **Flops.** Only for a design whose per-step value is established: estimate its cost, then test accuracy per flop against tuned published SOAP, with 3 seeds and both losses.
+
+## 4. Vocabulary
+
+- **Mode:** a kernel mode (USER_RULES B5a). A direction of SOAP's basis is a **weight-basis mode** (USER_RULES B5b).
+- **Stand-in:** any computed object that is not the theory's object. It gets its own name in text, code and tables, never "best".
+- **Baseline:** published SOAP (`third_party/soap/soap.py`, unmodified), rate swept until the best rate is inside the range. Re-implementations are not baselines.
+
+## 5. Failure modes already seen (check every plan against these)
+
+1. **Optimising or comparing against a truncation** as if it were the target. 2026-11-28: a diagonal order-1 "best" step that raised the loss, reported as if SOAP beat the best step.
+2. **Treating an estimate of $R$** (linearised, batch-only) as $R$, and questioning the owner's definition when the estimate disagreed.
+3. **Building before explaining.** 2026-11-28:
+   - a 40-arm grid that could not win per flop;
+   - SOAP + transport run while earlier results were open.
+4. **Combining a derived quantity with an underived constant** without saying so. Transport with SOAP's fixed $\beta_1$ was unstable, and that was predictable from measured $\eta p\lambda$.
+5. **Untuned or re-implemented baselines.** A SOAP re-implementation that differed from published SOAP on squared error by 27% at rate 0.02 (10.60 against 14.53), by 55% the other way at rate 0.03, and by 3% best against best (10.60 against 10.95).
+6. **Claims from one seed or one state** stated as findings.
+7. **Order hard-coded at 1** (USER_RULES B2). Every series order is a parameter.
+8. **Proposing designs without a theory-backed reason** they can do better than what exists.
+
+## 6. Gates for every task
+
+- **Restatement (first output of every agent):** the goal, the reference, and which stage of §3 the task belongs to.
+- **Pre-run checklist (written, checked by the alignment auditor):**
+  - Which object is compared with which? Is the reference computed or a stand-in?
+  - Which series orders are involved?
+  - The predicted result, as a number.
+  - The cost.
+  - Which result would change the next step.
+- **After a run:** every fact about an existing optimizer goes into `knowledge/<optimizer>/`, even when it was measured inside an active direction. Facts about a direction's own design go into its file in `active/` (§8), with status explained / open. A result that disagrees with its prediction is explained before anything else runs.
+- **Compute:**
+  - one login node at a time;
+  - any Slurm job needs the owner's explicit yes and the account;
+  - interactive allocations, not sbatch (USER_RULES A9).
+
+## 7. Roles (when several agents work at once)
+
+- **Reference agent:** stages 1–2.
+- **Analysis agent:** stage 3.
+- **Design agent:** stage 4, only from stage 3's outputs.
+- **Alignment auditor:** checks every plan and result against this charter and BEST_STEP.md. It never does the work it audits.
+
+Each agent gets only the inputs its stage needs, and returns facts in the format of §8.
+
+## 8. The four directories (the shared structure; owner, 2026-11-28), plus shared code
+
+- **`knowledge/<optimizer>/`** (`soap/`, `adam/`, ...): everything computed about an existing optimizer. That means measurements, why it works, and what could be improved. It is the shared resource every agent reads before proposing anything, and every new fact about an optimizer goes here.
+  - One file per optimizer (`FACTS.md`). Each fact has: the statement; how it was computed (script and md5, settings, seeds, states); where the logs are; status (**explained** / **open** / **superseded by F#**).
+  - Interpretations are marked as such and are separate from the measured numbers.
+- **`active/`**: one file per direction under development. A direction may be an improvement to an existing optimizer, a new optimizer, or a **new application of the theory** (a tool in `theory/TOOLS.md` applied to a new question: for example the derivative of the gap to determine an optimizer's settings, or the spectrum of the best step's operator; owner, 2026-11-28). Each file has:
+  - the goal;
+  - the theory-backed reason it can do better than what `knowledge/` says current optimizers do, citing the facts;
+  - the plan by charter stage;
+  - the predictions;
+  - the status.
+- **`closed/`**: finished work and dead ends. Each entry has what was done, the result, why it is closed, the exact scope closed, and where the code and logs are. Nothing in `closed/` is rerun. A closed direction is reopened only by a new file in `active/` that states what is different.
+
+  **Closing is rare and deliberate** (owner, 2026-11-28: "a hastly closure of a potential avenue of research is a very bad thing"). A direction moves to `closed/` only when **all** of these hold:
+  1. **The setup was right.** Its experiments were audited and agreed to test what the direction proposes. That means a tuned published baseline, no open bug, and the proposed object itself, not a stand-in or a crippled version.
+  2. **The result is replicated.** At least 3 seeds; more than one state or size where the claim is about training; both losses if the claim is general.
+  3. **There is a theory-backed explanation** of why it fails (or why it is complete), checked against `knowledge/`.
+  4. **An independent audit argues for keeping it open** and fails.
+  5. **The owner approves the closure explicitly.**
+
+  The entry states the narrow scope that is closed (this version, these settings), never a whole avenue. A direction that does not meet all five stays in `active/` with status **on hold: inconclusive**, listing what would settle it. A negative result from a flawed or unreplicated experiment is recorded as a fact in `knowledge/` (with its caveats), not as a closure.
+- **`theory/`**: the mathematics developed for this project, each statement marked exact / truncation (with its parameter) / open. This includes the **tools** that use the explicit best step (`theory/TOOLS.md`): the derivative of the gap, spectral and other studies of the best step's operator. `BEST_STEP.md` stays in `../best_step/` as the one theory reference; `theory/` builds on it and never contradicts it.
+- **`bench/`** (not one of the four): shared code (model, data, harness, measurement scripts).
+
+**Audits (in addition to §6):**
+- **A proposed experiment** is checked against `knowledge/` and `closed/`: has it, or something that settles the same question, already been done? A repeat is blocked unless it states what is different (seeds, size, a fixed bug).
+- **A proposed application of the theory** is checked against `theory/` and `closed/`: is the tool derived (statement and proof)? Is the question new? Which optimizer decision or knowledge fact would its answer change?
+- **A proposed theory, optimizer or change** is checked against `knowledge/`: what do current optimizers already do on this point, and why would the change do better? It must cite the facts and the theory statement it relies on. A proposal without that reason is blocked.
+- **Every audit** also checks the §5 failure modes and the vocabulary of §4.
+
+## 9. Agent operations (from Anthropic's published practice for multi-agent and long-running agents, 2026-11-28)
+
+**Startup routine (every session, every agent):**
+1. Read `CHARTER.md`, `../best_step/BEST_STEP.md`, `USER_RULES.md`, `STATUS.json`, the last entries of `PROGRESS.md`, and the files of the task's direction.
+2. Run `bench/check_repro.sh`. It must print `REPRO OK` before any new run; a failure is explained first.
+3. Write the restatement (§6).
+
+**One unit of work per session.** A unit is one stage of one direction, or one audit.
+
+**Clean exit:**
+- Facts go into `knowledge/` or `active/`.
+- `STATUS.json` is updated, in the status fields only.
+- One entry is appended to `PROGRESS.md`: date, agent role, what was done, what is next, open items.
+- A local git commit of `bs_optimizer/` with a descriptive message. Never push without the owner's yes.
+
+**Results go to files.** An agent writes its results into the direction's or optimizer's file and returns only the paths and a short verdict. The lead never relays results second-hand.
+
+**Brief template.** Every delegation to an agent contains these fields; a brief missing any field is not sent.
+- **Objective:** one sentence, and the charter stage it belongs to.
+- **Read first:** the exact files and sections.
+- **Inputs:** states, scripts, logs (paths).
+- **Output:** what to produce, in which file, in which format; and what to return (paths and a verdict, nothing else).
+- **Boundaries:** what not to do (no new methods, no closing directions, no Slurm, no edits outside the named files), and what other agents are doing, so work is not duplicated.
+- **Done means:** the contract (below).
+- **Compute:** whether runs are allowed, and only through `bench/runq.sh`.
+
+**Contract before work.** Before any run or derivation, the worker writes into the direction's file:
+- what "done" means;
+- how it will be verified;
+- the numeric predictions.
+
+The auditor checks it against `AUDIT_RUBRIC.md` and records PASS or BLOCK in the same file. No work starts without a recorded PASS.
+
+**Evaluator separation.** Audits are done by an agent that did not do the work, scored against `AUDIT_RUBRIC.md` with its hard thresholds. A worker never grades its own work.
+
+**Effort rules:**
+- one agent for a single measurement or a single audit;
+- 2–4 agents in parallel only for independent questions (different optimizers, states or measurements);
+- never more agents than independent questions;
+- derivations stay with one agent and get an independent audit;
+- an agent stops when its contract is met, not later.
+
+**Compute across agents.** Every GPU run goes through `bench/runq.sh`. It holds one lock for the whole project, so only one run is ever active, on one login node.
+
+**Simplify over time.** Each rule here encodes an assumption about what agents get wrong. A rule is removed only with the owner's approval, one at a time.
+
+## Appendix: the owner's statements, verbatim (2026-11-28)
+
+The rules above paraphrase these. Where a paraphrase and the original differ, the original wins.
+
+**The goal and the two directions:** "start trying to use this theory to improve/develop an optimizer. we have a few directions we can try. As far as I can tell, we have two parts that need to be dealt with. We need some way to guess the kernel and the uncertainty. these are the two, perfect memory things that we need to deal with. I think the best way to do this is using some kind of memory. Soap precomputes every 10 steps, momentum keeps track of what was done, and in doing so approximates the kernel step that way. That is the first direction that needs to be explored and we need to find the cheapest way to do it well. The second direction to look into is how to take the gauss newton step without actually computing the kernel eigenmodes. It is a particular operator, and can be written in multiple ways. It can be a weighted integral over a resolvent, an eigenvalue decomposition and many other ways. This operator can be written explicitly, and has a computable spectrum and other quantities. My point is that it's a well defined mathematical object now. We need to find a way to get as close to this as possible, while staying cheap. With both these directions there is an aspect of cost that cannot be ignored. We need to find the best accuracy/cost, or lowest loss*cost, that we can get wrt flops over training time. Memory is also a second concern, we cannot save anything close to the same kernel in memory. you need to assume that the network size here is massive."
+
+"We are not going to beat the current options if we just try things at random. EVERY choice you make needs to be as a result of the theory."
+
+**The criterion:** "per flop is what matters. I am not interested in optimizers that loose to the current best. Only run things that are likely to be worse than soap when you need to build on your knowledge base. Don't just randomly try things, either you think it has a chance to beat soap, or it will teach you something that lets you get closer to an optimizer that beats soap. Dont waste my time and compute." Then: "I care about accuracy/flops. If the old version was over 3.5 times faster at learning than soap was, its 3.5x cost woudn't be an issue."
+
+**Principled means understanding first:** "There should be no surprises if you are actually following the theory." "Figure out WHY something works, and what can be improved. thats what the benchmark is for. Then design improvements. This is what I mean when I say principled. When you propose random designs, the issue is that you have no idea why soap works, and the design you propose has no theory backed reason it can do better."
+
+**The target and its series:** "why would you only use the first order? if soap is better than the first order, analysis obviously needs higher orders... There is a clear target to iterate against, the best step theory. That should tell you what you need to compare against. It should also tell you how to improve an optimizer given that we want to get closer to the best step series. The only hard part is how to do this in a flop efficient way, but we haven't even gotten close to that stage."
+
+**Why the charter exists:** "I have a feeling that we'll need to have multiple subagents working on this problem, and so each one of them will need a document that helps to keep them on track and looking in the right direction... what can we do to make sure new runs of this research are better aligned with the actual goal"
+
+**The directories and audits:** "We need a directory that contains everything we can computed about soap, and other optimizers. This is a shared resource that any agent can look into in order to see what we have already computed about said optimizers. This is where the work to expand our knowledge base will end up. Any new thing we learn about an optimizer, why it works or what can be improved, will go here. After that, we need an active directions directory, which contains the currently being developed/investigated directions of research for this project. This can be ways to improve another optimizer or a potentially new optimizer. I also want a closed research directions directory. This contains dead ends, and is an archive of things we have already done, and don't need to run again. After that, is a pure theory directory, that contains the mathematics that we have developed for this project. These 4 directories will be the structure for this next work, to make sure that every agent is still on track. Audits of proposed experiments need to make sure that the experiment hasn't already been done. Audits of proposed new theory or optimizers need to make sure that the change will actually improve against what the current optimizers are doing, ect."
+
+**Theory tools:** "the derivative trick should live in theory. there are many, many other uses for this explicit formula, such as studying the spectrum or other aspects of parts of the best step operator. All of these tricks can be then used to find a better optimizer, or to perfectly determine the hyperparameters for an existing one. New applications of the theory need to also count as valid directions of study, much like a new optimizer might."
+
+**Closing:** "one thing I really want to make sure doesn't happen is too liberally assigning directions of research to the closed directory. Often times, llm's are too hasty to write off an entire direction after a single experiment, especially when there is no consensus as to if that experiment was even properly set up. Putting things in the closed direction needs to be very dilligently done, as a hastly closure of a potential avenue of research is a very bad thing"
+
+**About R:** "R is not a term I asked you to define." (Said when an estimate of R was treated as a question about the definition. R is the owner's region of convergence, BEST_STEP §3.)
