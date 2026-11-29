@@ -10,7 +10,7 @@ Kept by the closed-admin agent (charter §7). Read this page instead of every fi
 - The cause is not verified; the candidates are an `eigh` refresh instead of QR, stepping at k=1, the basis during the first 10 steps, and eps added after the bias correction (the open question is in `../active/A4_variant_vs_published.md`) [C6].
 - **C8, Plan v2 ("tune SOAP's settings by the derivative, then design"):** rejected by the owner and recorded on the owner's decision alone. Its scope is only that plan as the project's method [C8].
 - The derivative of the gap is not closed: it remains a tool and may be used in a direction, which is OH6 [C8, T1, OH6].
-- **C9, A1-T-asym (making the finite-order root test stable enough to serve as the edge of R):** rejected by the owner ("Yes, use source zeros") and recorded on the owner's decision alone. Its scope is only the use of the root test on K terms as the edge of R. The root test stays available as a cross-check, and the record that it is unstable here stays too [C9].
+- **C9, A1-T-asym (making the finite-order root test stable enough to serve as the edge of R):** rejected by the owner ("Yes, use source zeros") and recorded on the owner's decision alone. Its scope is only the use of the root test on K terms as the edge of R. The root test stays available as a cross-check, and the record that it is unstable here stays too [C9]. Superseded in part by charter §2 / R-H2a (owner, 2026-11-29): the root test is again the default way to compute R where its stated error meets the decision's precision; only the estimator-stability task stays closed [C9].
 - **C10, certifying the exact edge of R in A1 stage 1b:** rejected by the owner ("stop this pointless test that gives us practially nothing") and recorded on the owner's decision alone. Its scope is only that certification for the reference step. The reference step continues on Theorem 3.2's guaranteed subset of R, and `theory/H1_removable_sources.md` stays merged theory [C10].
 
 ## What must not be repeated
@@ -25,7 +25,7 @@ Kept by the closed-admin agent (charter §7). Read this page instead of every fi
 - No measurement left as session output only: OH4 and OH6 have no saved output, so they cannot be re-audited [OH4, OH6].
 - No comparison of arms at different rates: OH3's MSE comparison is 9.70 at rate 0.025 against 9.71 at 0.02 [OH3].
 - No stand-in called "best": `s_line`, the diagonal model's optimum and `lbmin` are stand-ins [F3, F6, F8].
-- No root test used as the edge of R, and no study of its stability for that purpose [C9].
+- No study of the root test's stability to make it serve as the edge of R (using it as R with its stated error is allowed since 2026-11-29, charter §2) [C9].
 - No certification of the exact edge of R for the reference step [C10].
 
 ## What was learned (facts with caveats, all one seed; not verdicts)

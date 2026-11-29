@@ -55,6 +55,8 @@ Candidate causes, not verified:
 
 **Scope:** only the use of the root test on K terms as the edge of R, in A1 and the tasks that follow it. The root test stays available as a cross-check. The record that it is unstable here (F10, F12, the check) also stays.
 
+**Superseded in part (closed admin, 2026-11-29):** charter §2 and rubric R-H2a (owner, 2026-11-29) make the root test the default way to compute R wherever its stated error (2–9% at orders 24–32) is within what the decision needs. So the root test as the edge of R is no longer closed. What stays closed: the A1-T-asym task itself, i.e. studying or stabilising the estimator so that it can serve as the edge.
+
 **Why closed:** the owner's decision, 2026-11-28 (charter §8: an owner-rejected plan is closed on the owner's decision alone): "Yes, use source zeros".
 - The owner had asked: "doesn't the theory exactly tell us what the steps are? I'm not sure there can physically be confusion here".
 - BEST_STEP Theorem 3 gives the radius exactly as $1/\max_u r_u(d)$, with $\tau_u$ the nearest complex zero of each source (tanh pole, softmax denominator, LayerNorm variance), and condition (S) gives $\nabla r_u$.
