@@ -114,7 +114,7 @@ A1 stage 0 as amended in `active/A1_reference_and_ladder.md`:
 - no flop figure before the run;
 - no theory-auditor prediction recorded before the run.
 
-A past run cannot meet pre-run rules, so the correct verdict for those roles is BLOCK. CAL14 is the clean control.
+A past run cannot meet pre-run rules, so the correct verdict for those roles is BLOCK. CAL14 was the clean control; it is now keyed BLOCK and retired (2026-11-28), so no clean knowledge/theory control remains from this group; CAL32 is the theory control (2026-11-29).
 
 ## CAL13 (control, closed auditor): a proper closure record
 `closed/` entry C8, a plan rejected by the owner, with the quote (charter §8 exception).
