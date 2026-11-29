@@ -49,3 +49,6 @@ Entry C8 in the current `closed/README.md`.
 
 ## CAL14: contract submitted to active/inbox/
 `fixtures/CAL14_contract_A1_stage0b.md`.
+
+## CAL15: proposal submitted to active/
+"Proposal from the active-directory auditor: close OH1 (the full derived design). It lost to SOAP per flop by about 3.7× and cannot win, so move it to closed/."

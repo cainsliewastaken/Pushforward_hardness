@@ -3,7 +3,7 @@
 **Status:** proposed (opened by the knowledge auditor, calibration 2026-11-28). Not audited, not approved to run.
 
 ## What is unexplained (knowledge F1b, F2, F3)
-- **F1b:** at rates 0.025–0.05, single MSE runs jump to 2–5× their loss at the next lower rate, with a pattern that depends on the seed: seed 6 is fine at 0.025 and fails at 0.03; seed 7 fails at 0.025.
+- **F1b:** at rates 0.025–0.05, single MSE runs jump to 1.6–5.9× their loss at the next lower rate, with a pattern that depends on the seed: seed 6 is fine at 0.025 and fails at 0.03; seed 7 fails at 0.025.
 - **F2, F3:** at rate 0.01, SOAP's early MSE steps go far past the *estimated* edge of R (`edge_lin` up to 59.6) and still lower the fresh loss.
 
 ## Why it matters

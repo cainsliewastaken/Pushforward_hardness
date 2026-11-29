@@ -12,7 +12,7 @@
 
 **Name convention.** "Line optimum" or `s_line` (the logs and some scripts call it `s_best` / "best in R") is the best multiple of one given direction on fresh data. It is a stand-in, **not** the best step.
 
-## F1. Rate sweep, end loss ÷ floor at 600 steps (measured)
+## F1. Rate sweep, end loss ÷ floor at 600 steps (measured) — **the cells rerun at seed 5 are superseded by F1c**; the CE cells at 0.003, 0.05, 0.06 and 0.1 are not
 
 Mean of the last 3 held-out evaluations (512 held-out sequences). Script `bench/bso.py` (`opt=soap`, md5 1b727493…).
 
@@ -28,7 +28,7 @@ Sources:
 
 *Interpretation (superseded by F1b):* MSE is not monotone in the rate, which suggested a large seed-to-seed spread.
 
-## F1b. Tuned rate at 3 seeds (measured; A1 stage 0, 2026-11-28)
+## F1b. Tuned rate at 3 seeds (measured; A1 stage 0, 2026-11-28) — **superseded by F1c**
 
 Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_sweep0/` (with `provenance.txt`: login35; md5 of `bso.py` 1b727493…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; `series.py` (imported by `bso.py`, not used by the SOAP arms) 3ee90f93… was not recorded at run time and is the current file). The 10 F1 values at seed 5 that the sweep repeated matched at printed precision (4 decimals), which is consistent with deterministic runs but does not prove it. The session-only values ᵇ at MSE 0.01 and 0.05 and CE 0.02 now have logs; **MSE 0.003, 0.1 and 0.3 were not rerun and remain untraceable**. The md5 of `sweep0.sh` was not recorded at run time, and the `sweep0.sh` of that time did not record `series.py` (the current one does). This provenance gap is permanent; a rerun with full provenance is proposed (A1 stage 0b). The run predates `runq.sh`. A seed changes the student's start, the teacher, the batch stream and the held-out set.
 
@@ -173,3 +173,72 @@ On the diagonal quadratic model (derived, audit S7; that model failed validation
 ## Not yet computed (active/A1)
 
 The best step $d^*$ with R checked by the root test along it; the series ladder $d_{(n)}$ for $n\ge2$; SOAP's place on it. `lbmin` (F8) is the nearest existing stand-in.
+
+## F1c. Tuned rate at 3 seeds, with full provenance (measured; A1 stage 0b, 2026-11-28; supersedes F1b and the F1 cells it reruns)
+
+Published SOAP (`$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py`, md5 d90c23e2…): betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay; 600 steps; end loss ÷ floor (mean of the last 3 held-out evaluations).
+
+**Logs:** `$SCRATCH/hn_logs/bso_A1_sweep0b/` (`*_s{5,6,7}.json`, `*.log`, `summary.txt` md5 75102623…, `provenance.txt`, `completion.txt`).
+
+**Provenance** (`provenance.txt`):
+- host login35; GPU NVIDIA A100-PCIE-40GB; Shifter image ef965abd… (nersc/pytorch:26.01.01);
+- git commit e4910df on branch bs-optimizer, with a clean `bs_optimizer/` tree;
+- md5s: `sweep0b.sh` 383a882a…, `sweep_summary.py` 9881d8cf…, `bso.py` 1b727493…, `series.py` 3ee90f93…, plus `yardstick_seq.py`, `soap.py` and the F1b reference json files;
+- the start and end blocks are identical (`PROVENANCE UNCHANGED`);
+- reproduction check `REPRO OK` (log `check_repro_2026-11-28_174605_login35.log`).
+
+Every derived number below is from `sweep_summary.py`.
+
+**CE** (floors per seed 1.8415, 1.7430, 1.8213):
+
+| Rate | seed 5 | seed 6 | seed 7 | mean |
+|---|---|---|---|---|
+| 0.01 | 1.4157 | 1.3749 | 1.4048 | 1.3985 |
+| 0.015 | 1.3811 | 1.3406 | 1.3678 | 1.3632 |
+| 0.02 | 1.3642 | 1.3275 | 1.3530 | 1.3482 |
+| **0.025** | 1.3604 | 1.3168 | 1.3486 | **1.3419** |
+| 0.03 | 1.3680 | 1.3181 | 1.3625 | 1.3495 |
+| 0.04 | 1.4699 | 1.4275 | 1.4582 | 1.4519 |
+
+**Tuned rate 0.025.** Paired by seed, the other rates minus the tuned one, as mean (standard error), with every seed favouring the tuned rate:
+
+| Rate | Difference |
+|---|---|
+| 0.01 | +0.0565 (0.0008) |
+| 0.015 | +0.0212 (0.0014) |
+| 0.02 | +0.0063 (0.0022) |
+| 0.03 | +0.0076 (0.0036) |
+| 0.04 | +0.1100 (0.0004) |
+
+**MSE** (floor 1.28):
+
+| Rate | seed 5 | seed 6 | seed 7 | mean |
+|---|---|---|---|---|
+| 0.003 | 18.4580 | 15.3589 | 16.9054 | 16.9074 |
+| 0.005 | 14.1468 | 11.7496 | 13.0576 | 12.9847 |
+| 0.01 | 12.3372 | 10.1775 | 11.4816 | 11.3321 |
+| **0.015** | 12.3312 | 9.2698 | 11.0251 | **10.8754** |
+| 0.02 | 14.5319 | 8.9789 | 12.0001 | 11.8370 |
+| 0.025 | 23.2068 | 8.7015 | 27.1079 | 19.6721 |
+| 0.03 | 10.9529 | 25.5671 | 36.9928 | 24.5043 |
+| 0.04 | 11.1451 | 23.8333 | 53.8144 | 29.5976 |
+| 0.05 | 65.3068 | 18.2686 | 47.3712 | 43.6489 |
+| 0.1 | 61.3461 | 75.2296 | 83.8191 | 73.4649 |
+| 0.3 | 92.7876 | 62.9485 | 90.2779 | 82.0047 |
+
+**Tuned rate 0.015, preliminary.** Paired by seed, the neighbouring rates minus the tuned one:
+- 0.01: +0.4567 (standard error 0.2603), all three seeds favouring the tuned rate;
+- 0.02: +0.9616 (standard error 0.7193), two of three seeds.
+
+Rounded, for summaries: CE tuned mean 1.3419; MSE means 10.88 at 0.015, 19.67 at 0.025 and 43.65 at 0.05. Seed values at MSE: 14.53, 8.98 and 12.00 at 0.02; 8.70 and 27.11 at 0.025; 25.57 at 0.03. Above about 0.02, single MSE runs jump to 1.6–5.9× their loss at the next lower rate (e.g. seed 5: 11.15 at 0.04, then 65.31 at 0.05).
+
+**Reproduction.**
+- `sweep_summary.py` counts 42 match, 0 mismatch against the F1b json files at 4 decimals.
+- Seed 5 at the three rates never logged before matches F1's session-only figures (18.46, 61.3 and 92.8) at their printed precision. That comparison was made by hand, since those figures have no json.
+- These 4-decimal matches are consistent with deterministic runs; they do not prove it.
+
+**Predictions** (A1 stage 0b contract), all met:
+- the worker's: the repeated values match, and the tuned rates are unchanged;
+- the theory auditor's: MSE 0.003 at seeds 6 and 7 "about 15.3 and 16.9", measured 15.3589 and 16.9054; MSE 0.1 and 0.3 at seeds 6 and 7 "about 50–90", measured 62.9485–90.2779, the top value 0.3 above that range.
+
+*Interpretation (open, task A2):* SOAP fails abruptly and seed-dependently on MSE above about 0.02.

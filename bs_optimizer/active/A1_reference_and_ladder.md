@@ -2,7 +2,7 @@
 
 **Status:** proposed. Not built, not audited, not approved to run.
 
-**Stage 0 done** (knowledge F1b): tuned rates CE 0.025, MSE 0.015 (preliminary).
+**Stage 0b done** (knowledge F1c, full provenance, all predictions met). **Stage 0 done** (knowledge F1b): tuned rates CE 0.025, MSE 0.015 (preliminary).
 
 ## Goal
 

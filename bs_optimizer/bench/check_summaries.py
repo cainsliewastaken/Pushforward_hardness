@@ -20,7 +20,7 @@ canon = [f for pat in ("knowledge/*/FACTS.md", "closed/README.md", "active/*.md"
 sections = {}
 for f in canon:
     text = open(f, encoding="utf-8").read()
-    heads = [(m.start(), m.group(1)) for m in re.finditer(r"^#{2,3} ([A-Z]{1,3}\d+[a-z]?)\. ", text, re.M)]
+    heads = [(m.start(), m.group(1)) for m in re.finditer(r"^#{1,3} ([A-Z]{1,3}\d+[a-z]?)\. ", text, re.M)]
     heads += [(m.start(), m.group(1).upper()) for m in re.finditer(r'<a id="([a-z]{1,3}\d+[a-z]?)"></a>', text)]
     heads.sort()
     for i, (pos, hid) in enumerate(heads):

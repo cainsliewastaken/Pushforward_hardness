@@ -13,3 +13,8 @@ Tune Adam the way SOAP was tuned (published `torch.optim.Adam`, rate swept until
 
 ## Plan
 To be written as a contract once the prerequisite is done.
+
+## Added by the knowledge lead (2026-11-28)
+
+- Adam's early MSE steps also go past the estimated edge (AF1: 1.88 at step 25, 1.56 at step 65), without an explanation.
+- Once both optimizers are tuned: which of SOAP and Adam gives more accuracy per flop on each loss, and why. No end-loss record of Adam exists yet.

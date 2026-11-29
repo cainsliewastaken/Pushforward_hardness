@@ -1,3 +1,49 @@
-# Summary
+# Closed directions: summary
 
-**Not yet written.** This page is kept by the closed-directory auditor (charter section 7). Until it exists, read the full files in this folder.
+Kept by the closed-directory lead (charter §7). Read this page instead of every file in `closed/`, and take every number from the cited section, not from here [C6, C8].
+
+## What is closed (two entries; neither is a research closure)
+
+- **C6, the SOAP re-implementation inside `bso.py` as a baseline:** a consequence of charter §4 (re-implementations are not baselines). Its scope is only that use as the baseline; nothing about any optimizer direction is closed [C6].
+- It matches published SOAP only at CE rate 0.02 (1.3652 against 1.3642); elsewhere it differs, e.g. MSE 0.02: 10.60 against 14.53, and MSE 0.03: 16.92 against 10.95, all at seed 5 [C6].
+- Its flop count also differs: 4.78e11 against 3.75e11 for 600 steps [C6].
+- The cause is not verified; the candidates are an `eigh` refresh instead of QR, stepping at k=1, the basis during the first 10 steps, and eps added after the bias correction (the open question is in `../active/A4_variant_vs_published.md`) [C6].
+- **C8, Plan v2 ("tune SOAP's settings by the derivative, then design"):** rejected by the owner and recorded on the owner's decision alone. Its scope is only that plan as the project's method [C8].
+- The derivative of the gap is not closed: it remains a tool and may be used in a direction, which is OH6 [C8, T1, OH6].
+
+## What must not be repeated
+
+- No re-implementation of SOAP as a baseline. The baseline is published SOAP with its rate swept, at 3 seeds [C6, F1c].
+- The tuned rates so far are CE 0.025 and MSE 0.015 (the MSE one preliminary) [F1c].
+- No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug. Such a result is a fact with caveats, and the direction stays on hold [OH1, OH2, OH3, OH4, OH5, OH6].
+- No building and judging a design before the existing optimizer is explained (reference, series ladder, SOAP's place on it). The 40-arm grid cost about 3.7× the variant per step and was run before any of that [OH1].
+- No underived constant paired with a derived quantity outside a stated control arm. Transport with SOAP's fixed β1 = 0.9 ended at 90.3 against 11.77 without it (MSE, rate 0.01) [OH2].
+- No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint. SOAP's MSE step 26× past that estimate still lowered the loss [F8, OH1, OH6].
+- No explanation built on before it predicts measured decreases. The diagonal order-1 model had the wrong sign for 2 of 3 steps at the one state checked [F6, OH4].
+- No measurement left as session output only: OH4 and OH6 have no saved output, so they cannot be re-audited [OH4, OH6].
+- No comparison of arms at different rates: OH3's MSE comparison is 9.70 at rate 0.025 against 9.71 at 0.02 [OH3].
+- No stand-in called "best": `s_line`, the diagonal model's optimum and `lbmin` are stand-ins [F3, F6, F8].
+
+## What was learned (facts with caveats, all one seed; not verdicts)
+
+- **OH1:** per step, the best arm reached 1.3451 × floor (with a fixed-weight λ average) against the variant's 1.3652 at rate 0.02; the derived default reached 1.3961 [OH1].
+- **OH1:** per flop, 1.56–2.34 × floor at the variant's 600-step budget; cost about 3.7× the variant per step and 4.8× published SOAP [OH1].
+- **OH1 against published SOAP:** seed 5 of published SOAP at its tuned CE rate 0.025 is 1.3604, so the 1.3451 per-step result is not a negative one [OH1, F1c].
+- **OH2:** with transport (and the bug), end ÷ floor was 1.3663 against 1.3652 at CE 0.02, 2.83 against 1.3502 at CE 0.04, and 62.6 against 10.60 at MSE 0.02 [OH2].
+- **OH3:** at CE rate 0.03, transport + measured gain reached 1.3535 against 1.3453 for the gain alone [OH3].
+- **OH4:** the full Gauss–Newton quadratic is within about 7% at SOAP-sized steps and off by a factor of 2 for the large step, while the diagonal model fails [F6, OH4].
+- **OH5:** the measured per-tensor gain gave 9.71 against the variant's 10.60 on MSE at rate 0.02 with the same flops, and 1.3453 against 1.3459 on CE at rate 0.03 [OH5].
+- **OH5:** the measured gain along SOAP is 0.046–0.224 (CE) and 0.077–0.681 (MSE), against SOAP's fixed 0.1 [F5, OH5].
+- **OH6:** the reproduction of SOAP's step passed (relative error 2.6e-4); the solve went past the estimated R, and rescaling onto the estimated edge collapsed the rates [OH6].
+- Across candidate directions at SOAP states, the quality of the gradient estimate appears to dominate the per-step decrease (interpretation, one draw per state, not universal) [F8].
+
+## On hold from the hasty closures, and what would settle each
+
+- C1–C5 and C7 were closed too quickly and moved back to `../active/ON_HOLD_2026-11-28.md` as **on hold: inconclusive**; none met the closure standard of charter §8 [OH1, OH2, OH3, OH4, OH5, OH6].
+- **OH1 (was C1), the full derived design:** a corrected version built on published SOAP, judged first by charter stage 3 against the best step, then accuracy per flop at 3 seeds on both losses [OH1].
+- **OH2 (was C2), transport on SOAP's averaged gradient:** the bug fixed, on published SOAP, with a stability prediction from the coupled picture tested at 3 seeds [OH2].
+- **OH3 (was C3), transport + measured gain:** as OH2 [OH3, OH2].
+- **OH4 (was C4), the diagonal order-1 account of SOAP:** the same validation at several states, both losses, 3 seeds, with the logs saved [OH4].
+- **OH5 (was C5), a measured gain in place of SOAP's fixed β1:** a theory-backed account of why it helps (charter stage 3) first, then published SOAP at 3 seeds [OH5].
+- **OH6 (was C7), the derivative-of-the-gap solve of SOAP's settings:** R from the series by the root test, a proper constrained solve, and the owner's view of where it fits in the method [OH6, T1].
+- The closed auditor's further findings on each (calibration case CAL6) are submitted to the active lead in `../active/inbox/2026-11-28_1800_closed-lead_onhold-notes.md` and are not yet merged [OH1, OH2, OH3, OH4, OH5, OH6].

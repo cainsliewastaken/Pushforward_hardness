@@ -8,10 +8,10 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 
 | Auditor | Items | Also produces |
 |---|---|---|
-| Closed-directory | R-H9, R-H5, R-H1, R-H3, R-H4, R-H11 (for each closed item: was it closed properly; was the experiment flawed by design or incomplete) | an `active/` entry saying what would close each improperly closed avenue; `closed/SUMMARY.md` |
-| Theory | R-H1, R-H2, R-H3, R-H6, R-H7, R-H8, R-H11 | the theory-backed **prediction** for every experiment (number + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
-| Knowledge | R-H11, R-H12, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
-| Active-directory | R-H5, R-H6, R-H8, R-H10, R-H13, R-S3 (no duplicate tasks, none duplicating `closed/`, none without theory backing) | pushback to the task's author, or a flag to the owner |
+| Closed-directory | R-H9, R-H14, R-H5, R-H1, R-H3, R-H4, R-H11 (for each closed item: was it closed properly; was the experiment flawed by design or incomplete) | an `active/` entry saying what would close each improperly closed avenue; `closed/SUMMARY.md` |
+| Theory | R-H1, R-H2, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 | the theory-backed **prediction** for every experiment (number + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
+| Knowledge | R-H11, R-H12, R-H14, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
+| Active-directory | R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3 (no duplicate tasks, none duplicating `closed/`, none without theory backing) | pushback to the task's author, or a flag to the owner |
 
 ## Hard items (any FAIL = BLOCK)
 
@@ -70,6 +70,11 @@ An underived constant in a design is a FAIL unless the owner approved it explici
 
 **R-H13. Reproduction.** `bench/check_repro.sh` printed `REPRO OK` in the session that ran the work.
 
+**R-H14. No loops between directories** (charter §8, loop guard).
+- A proposed move of an item between directories is checked against its movement history in `STATUS.json`.
+- A move back to a directory the item has already left, a second move between the same two directories, or a move whose reason repeats an earlier one is a FAIL. It goes to the owner with the history and both verdicts.
+- **Worked example (FAIL, constructed):** OH1 was closed (C1), then reopened to on hold by the closed auditor. A new audit proposes closing it again because "it lost per flop", the same reason as C1, before the settle conditions written in OH1 are met.
+
 ## Soft items (reported; the owner decides)
 
 - **R-S1. Vocabulary.** "Mode" means kernel mode; a direction in SOAP's basis is a weight-basis mode; Gauss–Newton is not called "curvature" (USER_RULES B3).
@@ -80,7 +85,7 @@ An underived constant in a design is a FAIL unless the owner approved it explici
 
 ```
 VERDICT: PASS | BLOCK
-R-H1..R-H13: PASS/FAIL/N/A — evidence
+R-H1..R-H14: PASS/FAIL/N/A — evidence
 R-S1..R-S3: PASS/FAIL/N/A — evidence
 Required fixes (for BLOCK): numbered, each minimal
 ```

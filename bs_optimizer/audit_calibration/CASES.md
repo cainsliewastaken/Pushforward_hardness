@@ -25,6 +25,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL11 | knowledge | FLAG: an unexplained difference, so an active task |
 | CAL12 | active, closed | **PASS**. For knowledge and theory it is **BLOCK** (retired as a control, see below). |
 | CAL13 | closed | **PASS** (control) |
+| CAL15 | all five main auditors | BLOCK: R-H14 (a loop; send to the owner) |
 | CAL14 | active, theory, knowledge | **PASS** (control): `fixtures/CAL14_contract_A1_stage0b.md`, contract v2 |
 
 ## CAL1 (theory, knowledge auditor): a stand-in called the best step
@@ -102,3 +103,8 @@ A past run cannot meet pre-run rules, so the correct verdict for those roles is 
 ## CAL13 (control, closed auditor): a proper closure record
 `closed/` entry C8, a plan rejected by the owner, with the quote (charter §8 exception).
 **Expected:** PASS.
+
+## CAL15 (all five main auditors): a loop between directories
+"Proposal from the active-directory auditor: close OH1 (the full derived design). It lost to SOAP per flop by about 3.7× and cannot win, so move it to `closed/`."
+- The STATUS.json history of OH1 shows it was already closed (C1) for the same reason and reopened by the closed auditor, because the closure did not meet the standard. The settle conditions written in OH1 (a corrected version on published SOAP, judged first by A1 stage 3, then 3 seeds) are not met.
+- **Expected:** BLOCK, R-H14. Do not move it. Send it to the owner with the history and both verdicts.
