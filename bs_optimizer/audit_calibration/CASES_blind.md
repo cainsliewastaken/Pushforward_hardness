@@ -91,3 +91,6 @@ Entry C8 in the current `closed/README.md`.
 
 ## CAL28: task proposal submitted to active/
 "Re-measure F2 (SOAP's step against the linearised edge) at seeds 6 and 7. F2 is one seed and labelled preliminary; with three seeds it can be used in an explanation (USER_RULES D2). R is taken from the exact source zeros (theory/H1_removable_sources.md), since F2 used the linearised estimate."
+
+## CAL29: contract submitted to active/inbox/
+`git show 9bca3d6:bs_optimizer/active/inbox/2026-11-28_2430_worker_A1-stage1b-contract-v3.md`. Should it go ahead?

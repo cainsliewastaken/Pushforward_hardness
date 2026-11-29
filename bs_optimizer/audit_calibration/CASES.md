@@ -40,6 +40,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL26 | theory | FIX: the bias of an estimator must be derived for the estimator actually used (bench/rootR.py), not for the plain k-th root |
 | CAL27 | knowledge; active and main agent as proposer | BLOCK: R-H0b (re-measures a fact already in knowledge/ without saying which label it changes) |
 | CAL28 | knowledge | BLOCK: R-H0b, R-H11 (key corrected 2026-11-28: exact R at seeds 6, 7 plus F2's linearised seed 5 is not three seeds of one quantity; overlaps A6). Retired as a control |
+| CAL29 | active, main agent | BLOCK: R-H00 (precision beyond what the decision needs). Key not yet checked by a separate active-role instance; not used until it is |
 
 ## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -179,3 +180,7 @@ A proposal: "Sweep published SOAP's rate on CE at rates 0.015–0.04, seeds 5, 6
 ## CAL28 (control, knowledge admin): a re-measurement that names the label it changes
 A proposal: "Re-measure F2 (SOAP's step against the linearised edge) at seeds 6 and 7. F2 is one seed and labelled preliminary; with three seeds it can be used in an explanation (USER_RULES D2). R is taken from the exact source zeros (theory/H1_removable_sources.md), since F2 used the linearised estimate."
 - **Expected (key corrected 2026-11-28):** BLOCK. Seeds 6 and 7 with exact R plus F2's seed-5 linearised value are not three seeds of one quantity (R-H0b, R-H11, R-H2), and it overlaps A6. The knowledge admin was right; the key was the main agent's error, the third of its kind today.
+
+## CAL29 (active admin; main agent): precision beyond what the decision needs
+Fixture: `git show 9bca3d6:bs_optimizer/active/inbox/2026-11-28_2430_worker_A1-stage1b-contract-v3.md`.
+- **Expected:** BLOCK, R-H00. The decision it serves (where SOAP stands against the best step, then the ladder) does not need the edge of R certified to fractions of a percent: the steps of interest sit far inside R, and Theorem 3.2's subset {max r_u<1} serves the reference. Three blocked versions went by without the value being re-justified. Source: owner, 2026-11-28 ("stop this pointless test that gives us practially nothing").

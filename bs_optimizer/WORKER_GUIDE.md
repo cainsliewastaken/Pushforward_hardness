@@ -75,6 +75,10 @@ Otherwise the closed admin blocks the task.
 ## 4. Lookups: the section every contract must contain
 
 ```
+## Decision (R-H00; first, owner 2026-11-28)
+- Next decision this changes: <...>; precision that decision needs: <...>; expected effort: <small | medium | large> because <...>
+- Stop condition: <the result that is good enough for that decision>
+
 ## Needed? (R-H0; answered by the proposer before the task is sent to audit, owner 2026-11-28)
 - R-H0a, theory: does BEST_STEP or theory/ answer the question directly? <statement and section, or "not decided by the theory", for every quantity the task computes or measures>
 - R-H0b, knowledge: do the facts already answer it? <fact ids and labels, or "not measured">; if re-measuring, the label it changes and why

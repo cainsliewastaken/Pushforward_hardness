@@ -62,6 +62,12 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
 
 ## 6. Gates for every task
 
+**Against tangents** (owner, 2026-11-28, after a day spent certifying the exact edge of R: "how can we design this swarm system to not follow these stupid tangents"; modelled on Anthropic's practice of scaling effort to the task and telling agents when to stop):
+- **Decision value first.** Every task and contract opens with: the next decision toward the goal (charter §1) that its result changes; the precision that decision needs; and the expected effort (small, medium or large, with a one-line reason). If no plausible outcome changes the next decision, the task is not created. Effort is scaled to the decision's importance; there is no fixed budget.
+- **Stop when it is enough.** A task stops as soon as its result is good enough for the decision it serves. Tightening a result further needs a decision that requires it.
+- **Two blocked versions, then step back.** When a contract has been blocked twice, the main agent stops and re-justifies its value to the owner in a few lines before a third version is written.
+- **A surprise first asks what it changes.** A result that misses its prediction is first answered by the main agent with "does this change what we do next?". Only a yes opens a task; otherwise the miss is recorded (R-H2b) and work goes on.
+
 - **Restatement (first output of every agent):** the goal, the reference, and which stage of §3 the task belongs to.
 - **Pre-run checklist** (written by the worker, audited by all four admin agents, §7 and §9):
   - Which object is compared with which? Is the reference computed or a stand-in?
@@ -338,3 +344,5 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **Everything new in active/ is audited:** "every new thing in the active directory should be audited."
 
 **Audits by role, not by any other admin:** "at least one other admin needs to be tightened" — on calibration keys: "change that"
+
+**Against tangents:** "yes, do that. stop this pointless test that gives us practially nothing. Also, we need to make sure this sort of thing doesn't happen. How can we design this swarm system to not follow these stupid tangents that waste so much time" — on budgets: "not sure a fixed budget is worth it. What does anthropic do here?" — "sounds good"
