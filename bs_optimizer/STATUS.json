@@ -135,13 +135,25 @@
             "CHARTER.md section 3 (2026-11-29)"
           ],
           "changed": "the charter rule that held it"
+        },
+        {
+          "date": "2026-11-29",
+          "from": "active",
+          "to": "active (on hold)",
+          "by": "main agent, on the owner's decision",
+          "reason": "OH1-r3 step 1 missed its prediction because of the gain estimator; owner chose to wait for P3's derived estimator rather than run rev 7 on the pooled stand-in",
+          "evidence": [
+            "bso_OH1_v3_ce ce_s5_a1/a9/a10",
+            "held/theory_admin3/oh1r3_miss.md"
+          ],
+          "changed": "step 1 result and its diagnosis"
         }
       ],
       "file": "active/ON_HOLD_2026-11-28.md#oh1",
       "title": "Full derived design (bso)",
-      "stage": "v2 measured, 3 seeds CE + 3 seeds MSE (ungated; active admin retroactive FAIL R-H00/R-H8/R-H6, numbers kept as labelled facts)",
-      "status": "contract_pending_audit",
-      "next": "OH1 v3 (cost per step) contract to all four admins; active admin: R-H6 (underived etol, nback), R-H10 (6 GPUs on a 4-GPU node) to fix",
+      "stage": "OH1-r3 step 1 ran; miss explained (per-direction pi1 gain estimator, a stand-in for Theorem 12; pooled gain recovers 1.374 vs 1.497 at seed 5); main run held",
+      "status": "on_hold_inconclusive",
+      "next": "held until P3 derives the memory gain estimator (owner, 2026-11-29: option 2); then OH1 v4 on the derived gain",
       "updated": "2026-11-29"
     },
     {

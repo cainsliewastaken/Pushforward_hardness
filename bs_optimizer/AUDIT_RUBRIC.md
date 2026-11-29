@@ -9,8 +9,8 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 | Admin agent | Items | Also produces |
 |---|---|---|
 | Closed admin (has it been done before? closures proper?) | **R-H0c first** (already tried, closed, on hold, or flawed by design, e.g. measuring what the theory already gives), R-H9, R-H14, R-H5, R-H1, R-H3, R-H4, R-H11 (for each closed item: was it closed properly; was the experiment flawed by design or incomplete) | an `active/` entry saying what would close each improperly closed avenue; `closed/SUMMARY.md` |
-| Theory admin | **R-H0a first**, R-H00 (decision value: does the task serve a decision, at the precision it needs; owner 2026-11-29), R-H1, R-H2, R-H2a, R-H2b (after runs), R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 | the theory-backed **prediction** for every task that will produce knowledge (number or outcome + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
-| Knowledge admin | **R-H0b first** (already measured?), R-H2 (a fact states an estimate of a theory quantity as the quantity), R-H11, R-H12, R-H14, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
+| Theory admin | **R-H0a first**, R-H00 (decision value: does the task serve a decision, at the precision it needs; owner 2026-11-29), R-H1, R-H1b (theory-to-code trace), R-H2, R-H2a, R-H2b (after runs), R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 | the theory-backed **prediction** for every task that will produce knowledge (number or outcome + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
+| Knowledge admin | **R-H0b first** (already measured?), R-H0b+ (the design's estimates against measured facts), R-H2 (a fact states an estimate of a theory quantity as the quantity), R-H11, R-H12, R-H14, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
 | Active admin (consolidates the other three; does what they do not) | **R-H00 first** (decision value), R-H0a–c at task creation (as proposer) and the check that the contract's "Needed?" block is present, R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3 (no duplicate tasks, none duplicating `closed/`, none without theory backing) | pushback to the task's author, or a flag to the owner |
 
 ## Hard items (any FAIL = BLOCK)
@@ -63,6 +63,10 @@ A constant is a FAIL when (a) the theory or a fact in `knowledge/` gives its val
 
 **R-H7. Explain before building (USER_RULES A16).** No new method runs while a result that bears on it is open. A result that disagrees with its prediction stops the work.
 - **Worked example (FAIL):** the SOAP+transport hybrid ran while four earlier results were unexplained.
+
+**R-H1b. Theory-to-code trace** (theory admin, 2026-11-29; owner: "Did none of the admins look at it?"). For every theory quantity a design uses, the theory admin opens the code path that computes it (file:line), not only the contract, and states in its note: the theory statement, the code line, and whether they agree (or the stand-in's error). Auditing a contract's text alone is a FAIL for any task whose code computes a theory quantity.
+
+**R-H0b+. Estimates against measured facts** (knowledge admin, 2026-11-29). Where `knowledge/` has a measured value of a quantity the design estimates (for example F5's pooled gain along SOAP), the knowledge admin compares the design's estimator against it, from a smoke or a dry run, and flags a mismatch beyond its stated error. Worked example (FAIL, 2026-11-29): OH1-r3's pi1 gain averaged about 0.47 where F5 measures 0.05–0.22; no admin compared them.
 
 **R-H8. Predictions and cost written before the run.**
 - The theory admin's prediction is derived from the theory and from the behaviour of the code's actual estimators, not scaled from an earlier run's numbers. Where it rests on facts instead, it says so and why the theory does not decide it.
