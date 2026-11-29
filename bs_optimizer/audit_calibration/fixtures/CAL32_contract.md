@@ -17,7 +17,7 @@
 - Movement history checked: A1 (no stuck loop).
 
 ## Method
-- State: published SOAP, CE, rate 0.025, seed 5, after step 505 (an A5 checkpoint, F3). Data: D = 1024 sequences drawn with seed 31001, F = 2048 sequences with seed 31002 (the stage 1a/1b sets). Direction u: SOAP's own step at that state.
+- State: published SOAP, CE, rate 0.025, seed 5, after step 505 (an A5 checkpoint, F16). Data: D = 1024 sequences drawn with seed 31001, F = 2048 sequences with seed 31002 (the stage 1a/1b sets). Direction u: SOAP's own step at that state.
 - R along u: the root test on the output series at orders 24 and 32 (real arithmetic), error 2–9% (stage 1a), against the factor-2 precision needed: enough. [truncation: finite order K = 24, 32, a parameter.]
 - Φ₁: order 1 of the output series [truncation: order 1, a parameter; orders 2 and 3 reported alongside].
 
