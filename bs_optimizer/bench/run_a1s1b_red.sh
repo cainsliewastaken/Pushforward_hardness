@@ -1,7 +1,7 @@
 #!/bin/bash
 # A1 stage 1b reduced wrapper (contract active/inbox/2026-11-29_1900_main_A1-stage1b-reduced-contract-v3.md, "Cost and compute",
 # "Provenance").  Built on run_a1s1a.sh.  Runs outside the image.  One login node, under the project's run lock:
-#   ./check_repro.sh   (once, this node, after the HEAD commit)
+#   ./check_repro.sh   (once, this node, after the last bs_optimizer/bench commit)
 #   YOUT=... YIN=$SCRATCH/hn_logs/bso_A1s1a_pilot YCONMD5=<contract md5> [YN=64 for the smoke | YSMOKE=<smoke dir>] \
 #     ./runq.sh a1s1b_red ./run_a1s1b_red.sh
 # Order: required env; never mix runs; runq check; provenance START; aborts (clean tree, repro, pins, smoke gate);
@@ -23,9 +23,20 @@ SMOKE=0; [ "${YN:-1024}" -le 64 ] && SMOKE=1
 FILES="run_a1s1b_red.sh a1s1b_red.py rootR.py series.py stepgap.py bso.py diag.py yardstick_seq.py"
 INPUTS="$YIN/results.json $YIN/tensors/theta_150.pt $YIN/tensors/d_soap.pt $YIN/tensors/start_zero.pt $YIN/tensors/start_d_soap.pt
         $YIN/tensors/start_lbmin.pt $YIN/tensors/start_pcg2.pt"
+SCOPE="bs_optimizer/bench $CONTRACT"   # what a run uses: the bench code and its pinned files (owner rule, charter appendix)
+provcmp() {   # owner rule: only bs_optimizer/bench and the pinned files count; doc-only commits never fail a run
+  local sh eh sb eb n
+  read -r _ sh _ sb <<< "$(echo "$START" | head -1)"; read -r _ eh _ eb <<< "$(echo "$END" | head -1)"
+  n=$(git -C $GITDIR rev-list --count $sh..$eh -- $SCOPE 2>/dev/null || echo ERR)
+  echo "HEAD start $sh end $eh; branch start $sb end $eb"
+  if [ "${START#*$'\n'}" != "${END#*$'\n'}" ] || [ "$sb" != "$eb" ] || [ "$n" != 0 ] || ! git -C $GITDIR diff --quiet $sh $eh -- $SCOPE; then
+    echo "PROVENANCE CHANGED (bench/pinned commits since start: $n)"; return 1; fi
+  if [ "$sh" = "$eh" ]; then echo "PROVENANCE UNCHANGED"
+  else echo "PROVENANCE UNCHANGED (doc-only commits since start: $(git -C $GITDIR rev-list --count $sh..$eh))"; fi
+}
 prov() {
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
-  echo "git status of bs_optimizer (must be empty):"; git -C $GITDIR status --porcelain bs_optimizer
+  echo "git status of bs_optimizer/bench + pinned files (must be empty):"; git -C $GITDIR status --porcelain -- $SCOPE
   md5sum $FILES
   echo "pinned / inputs (not imported):"; md5sum $GITDIR/$CONTRACT $INPUTS
 }
@@ -43,12 +54,12 @@ OWN=""; for i in 1 2 3 4 5 6 7 8 9 10; do OWN=$(cat ${RUNQ_LOCK:-$SCRATCH/hn_log
   read -r H_ _ _ _ C_ <<< "$OWN"; [ "${H_:-}" = "$(hostname)" ] && [ "${C_:-}" = "$$" ] && break; OWN=""; sleep 1; done
 [ -n "$OWN" ] || abort "not launched by runq.sh on this node (lock owner: $(cat ${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}/owner 2>/dev/null))"
 echo "RUNQ OK ($OWN)" | tee -a "$P"
-[ -z "$(git -C $GITDIR status --porcelain bs_optimizer)" ] || abort "bs_optimizer has uncommitted changes"
+[ -z "$(git -C $GITDIR status --porcelain -- $SCOPE)" ] || abort "bs_optimizer/bench or a pinned file has uncommitted changes"
 REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
 [ "$REPRO_GOT" = "1.3642" ] || abort "the check_repro log of this node (${REPRO_LOG:-none}) does not show end/floor 1.3642 (got '$REPRO_GOT')"
-HEAD_T=$(git -C $GITDIR log -1 --format=%ct)
-[ "$(stat -c %Y "$REPRO_LOG")" -gt "$HEAD_T" ] || abort "check_repro log $REPRO_LOG is older than the HEAD commit"
-echo "REPRO OK ($REPRO_GOT on $(hostname); log $REPRO_LOG, newer than HEAD)" | tee -a "$P"
+HEAD_T=$(git -C $GITDIR log -1 --format=%ct -- bs_optimizer/bench)
+[ "$(stat -c %Y "$REPRO_LOG")" -gt "$HEAD_T" ] || abort "check_repro log $REPRO_LOG is older than the last bs_optimizer/bench commit"
+echo "REPRO OK ($REPRO_GOT on $(hostname); log $REPRO_LOG, newer than the last bench commit)" | tee -a "$P"
 git -C $GITDIR ls-files --error-unmatch "$CONTRACT" >/dev/null 2>&1 || abort "contract $CONTRACT not committed"
 git -C $GITDIR diff --quiet HEAD -- "$CONTRACT" || abort "contract $CONTRACT differs from HEAD"
 [ "$(md5sum < $GITDIR/$CONTRACT | cut -c1-32)" = "$YCONMD5" ] || abort "contract md5 is not YCONMD5 $YCONMD5"
@@ -76,7 +87,6 @@ echo "import subset check exit $RC3" | tee -a "$P"
 
 END=$(prov)
 { echo "== END $(date -Is)"; echo "$END"; } >> "$P"
-if [ "$START" != "$END" ]; then echo "PROVENANCE CHANGED" | tee -a "$P"; exit 5; fi
-echo "PROVENANCE UNCHANGED" | tee -a "$P"
+provcmp | tee -a "$P"; [ ${PIPESTATUS[0]} -eq 0 ] || exit 5
 [ $RC1 -eq 0 ] && [ $RC3 -eq 0 ] || exit 6
 echo "A1S1B_RED OK" | tee -a "$P"

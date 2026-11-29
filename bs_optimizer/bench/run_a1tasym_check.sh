@@ -19,9 +19,20 @@ REPRO_LOG=$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | h
 REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p' | tail -1)
 if [ "$REPRO_GOT" = "1.3642" ]; then REPRO="REPRO OK"; else REPRO="REPRO FAIL (log ${REPRO_LOG:-none}, got '$REPRO_GOT')"; fi
 FILES="run_a1tasym_check.sh a1tasym_check.py rootR.py $PRED_ABS $YIN/results.json"
+SCOPE="bs_optimizer/bench $PRED_ABS"   # what a run uses: the bench code and its pinned files (owner rule, charter appendix)
+provcmp() {   # owner rule: only bs_optimizer/bench and the pinned files count; doc-only commits never fail a run
+  local sh eh sb eb n
+  read -r _ sh _ sb <<< "$(echo "$START" | head -1)"; read -r _ eh _ eb <<< "$(echo "$END" | head -1)"
+  n=$(git -C $GITDIR rev-list --count $sh..$eh -- $SCOPE 2>/dev/null || echo ERR)
+  echo "HEAD start $sh end $eh; branch start $sb end $eb"
+  if [ "${START#*$'\n'}" != "${END#*$'\n'}" ] || [ "$sb" != "$eb" ] || [ "$n" != 0 ] || ! git -C $GITDIR diff --quiet $sh $eh -- $SCOPE; then
+    echo "PROVENANCE CHANGED (bench/pinned commits since start: $n)"; return 1; fi
+  if [ "$sh" = "$eh" ]; then echo "PROVENANCE UNCHANGED"
+  else echo "PROVENANCE UNCHANGED (doc-only commits since start: $(git -C $GITDIR rev-list --count $sh..$eh))"; fi
+}
 prov() {
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
-  echo "git status of bs_optimizer (must be empty):"; git -C $GITDIR status --porcelain bs_optimizer
+  echo "git status of bs_optimizer/bench + pinned files (must be empty):"; git -C $GITDIR status --porcelain -- $SCOPE
   md5sum $FILES
 }
 START=$(prov)
@@ -31,7 +42,7 @@ START=$(prov)
   echo "check_repro: $REPRO (recorded; not required for this CPU-only check)"
   echo "predictions file: $PRED_ABS"
   echo "== START"; echo "$START"; } > "$P"
-if [ -n "$(git -C $GITDIR status --porcelain bs_optimizer)" ]; then echo "ABORT: bs_optimizer has uncommitted changes" | tee -a "$P"; exit 3; fi
+if [ -n "$(git -C $GITDIR status --porcelain -- $SCOPE)" ]; then echo "ABORT: bs_optimizer/bench or a pinned file has uncommitted changes" | tee -a "$P"; exit 3; fi
 PRED_MD5=7a0a52be881942fafb7315f76df3bf0c   # frozen at commit 4d7c950 (code audit m3)
 if [ "$(md5sum < "$PRED_ABS" | cut -c1-32)" != "$PRED_MD5" ]; then echo "ABORT: predictions file md5 is not the frozen $PRED_MD5" | tee -a "$P"; exit 3; fi
 if ! git -C $GITDIR ls-files --error-unmatch "$PRED_ABS" >/dev/null 2>&1; then echo "ABORT: predictions file not tracked by git" | tee -a "$P"; exit 3; fi
@@ -59,7 +70,6 @@ echo "$REPRO" | tee -a "$P"
 
 END=$(prov)
 { echo "== END $(date -Is)"; echo "$END"; } >> "$P"
-if [ "$START" != "$END" ]; then echo "PROVENANCE CHANGED" | tee -a "$P"; exit 5; fi
-echo "PROVENANCE UNCHANGED" | tee -a "$P"
+provcmp | tee -a "$P"; [ ${PIPESTATUS[0]} -eq 0 ] || exit 5
 [ $RC1 -eq 0 ] && [ $RC3 -eq 0 ] || exit 6
 echo "A1TASYM CHECK OK" | tee -a "$P"

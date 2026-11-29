@@ -9,8 +9,8 @@
 #   A3_DEBUG=1: allowed only with A3_OUT under $SCRATCH/hn_logs/dbg_a3_*; skips the clean-tree abort and marks the run
 #     "DEBUG RUN, NOT ADMISSIBLE" in provenance.txt.  Never for results.  It also skips the check_repro gate.
 #   A3_TMAX: timeout of each python process (default 15m); a timed-out process aborts the sweep.
-# Launch through runq.sh, after check_repro.sh on this node and after the HEAD commit (gate copied from run_a1s1b_red.sh: the
-# newest check_repro_*_$(hostname).log must show ARM end/floor 1.3642 and be newer than HEAD; REPRO_LOG overrides the choice).
+# Launch through runq.sh, after check_repro.sh on this node and after the last bs_optimizer/bench commit (gate copied from run_a1s1b_red.sh: the
+# newest check_repro_*_$(hostname).log must show ARM end/floor 1.3642 and be newer than the last bench commit; REPRO_LOG overrides the choice).
 # A3_OUT must be new or empty: a folder holding a finished OR partial run is never rerun into (use a new A3_OUT).
 set -u
 cd ~/Pushforward_hardness/bs_optimizer/bench || exit 1
@@ -43,9 +43,20 @@ GITDIR=~/Pushforward_hardness
 TMAX=${A3_TMAX:-15m}
 REPRO_LOG=${REPRO_LOG:-$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | head -1)}
 ADAMPY=$(shifter --image=$IMG python -c "import torch.optim.adam as a; print(a.__file__)" 2>/dev/null)
+SCOPE="bs_optimizer/bench"   # what a run uses: the bench code and its pinned files (owner rule, charter appendix)
+provcmp() {   # owner rule: only bs_optimizer/bench and the pinned files count; doc-only commits never fail a run
+  local sh eh sb eb n
+  read -r _ sh _ sb <<< "$(echo "$START" | head -1)"; read -r _ eh _ eb <<< "$(echo "$END" | head -1)"
+  n=$(git -C $GITDIR rev-list --count $sh..$eh -- $SCOPE 2>/dev/null || echo ERR)
+  echo "HEAD start $sh end $eh; branch start $sb end $eb"
+  if [ "${START#*$'\n'}" != "${END#*$'\n'}" ] || [ "$sb" != "$eb" ] || [ "$n" != 0 ] || ! git -C $GITDIR diff --quiet $sh $eh -- $SCOPE; then
+    echo "PROVENANCE CHANGED (bench/pinned commits since start: $n)"; return 1; fi
+  if [ "$sh" = "$eh" ]; then echo "PROVENANCE UNCHANGED"
+  else echo "PROVENANCE UNCHANGED (doc-only commits since start: $(git -C $GITDIR rev-list --count $sh..$eh))"; fi
+}
 prov() {  # commit, uncommitted changes (must be none), md5 of every file the result depends on, and of the F1c reference
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
-  echo "git status of bs_optimizer (must be empty):"; git -C $GITDIR status --porcelain bs_optimizer
+  echo "git status of bs_optimizer/bench + pinned files (must be empty):"; git -C $GITDIR status --porcelain -- $SCOPE
   md5sum sweepA3.sh a3_summary.py bso.py series.py yardstick_seq.py
   echo "torch $(shifter --image=$IMG python -c 'import torch; print(torch.__version__)' 2>/dev/null)"
   echo "adam.py $(shifter --image=$IMG md5sum $ADAMPY 2>/dev/null)"
@@ -62,19 +73,19 @@ START=$(prov)
   echo "check_repro log: ${REPRO_LOG:-none found on $(hostname)}; its ARM line: $(grep -h '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | tail -1)"
   echo "timeout per process: $TMAX"
   echo "== START"; echo "$START"; } > $OUT/provenance.txt
-if [ -z "${A3_DEBUG:-}" ] && [ -n "$(git -C $GITDIR status --porcelain bs_optimizer)" ]; then
-  echo "ABORT: bs_optimizer has uncommitted changes (see $OUT/provenance.txt)"; exit 3
+if [ -z "${A3_DEBUG:-}" ] && [ -n "$(git -C $GITDIR status --porcelain -- $SCOPE)" ]; then
+  echo "ABORT: bs_optimizer/bench or a pinned file has uncommitted changes (see $OUT/provenance.txt)"; exit 3
 fi
 if [ -z "${A3_DEBUG:-}" ]; then   # check_repro gate (run_a1s1b_red.sh l.21, 47-51)
   REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
   if [ "$REPRO_GOT" != "1.3642" ]; then
     echo "ABORT: the check_repro log of this node (${REPRO_LOG:-none}) does not show end/floor 1.3642 (got '$REPRO_GOT')" | tee -a $OUT/provenance.txt; exit 3
   fi
-  HEAD_T=$(git -C $GITDIR log -1 --format=%ct)
+  HEAD_T=$(git -C $GITDIR log -1 --format=%ct -- bs_optimizer/bench)
   if [ "$(stat -c %Y "$REPRO_LOG")" -le "$HEAD_T" ]; then
-    echo "ABORT: check_repro log $REPRO_LOG is older than the HEAD commit" | tee -a $OUT/provenance.txt; exit 3
+    echo "ABORT: check_repro log $REPRO_LOG is older than the last bs_optimizer/bench commit" | tee -a $OUT/provenance.txt; exit 3
   fi
-  echo "REPRO OK ($REPRO_GOT on $(hostname); log $REPRO_LOG, newer than HEAD)" | tee -a $OUT/provenance.txt
+  echo "REPRO OK ($REPRO_GOT on $(hostname); log $REPRO_LOG, newer than the last bench commit)" | tee -a $OUT/provenance.txt
 else
   echo "check_repro gate skipped (DEBUG RUN)" >> $OUT/provenance.txt
 fi
@@ -126,8 +137,7 @@ EOF
 fi
 END=$(prov)
 { echo "== END $(date -Is)"; echo "$END"; } >> $OUT/provenance.txt
-if [ "$START" != "$END" ]; then echo "PROVENANCE CHANGED during the run: the results are not traceable (see $OUT/provenance.txt)" | tee -a $OUT/provenance.txt; exit 4; fi
-echo "PROVENANCE UNCHANGED" >> $OUT/provenance.txt
+provcmp >> $OUT/provenance.txt || { echo "PROVENANCE CHANGED during the run: the results are not traceable (see $OUT/provenance.txt)" | tee -a $OUT/provenance.txt; exit 4; }
 if [ -z "${SMOKE:-}" ] && grep -q "REFERENCE MD5 MISMATCH" $OUT/summary.txt; then echo "F1c reference changed: stop and explain"; exit 6; fi
 echo "SWEEPA3 OK ($MODE, K=$K)"
 exit 0

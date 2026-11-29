@@ -15,9 +15,20 @@ GITDIR=~/Pushforward_hardness
 IMG=nersc/pytorch:26.01.01
 PRED_ABS=$(readlink -f "$YPRED")
 FILES="run_a1tasym_hi.sh a1tasym_hi.py a1tasym_check.py rootR.py series.py yardstick_seq.py $PRED_ABS $YIN/results.json"
+SCOPE="bs_optimizer/bench $PRED_ABS"   # what a run uses: the bench code and its pinned files (owner rule, charter appendix)
+provcmp() {   # owner rule: only bs_optimizer/bench and the pinned files count; doc-only commits never fail a run
+  local sh eh sb eb n
+  read -r _ sh _ sb <<< "$(echo "$START" | head -1)"; read -r _ eh _ eb <<< "$(echo "$END" | head -1)"
+  n=$(git -C $GITDIR rev-list --count $sh..$eh -- $SCOPE 2>/dev/null || echo ERR)
+  echo "HEAD start $sh end $eh; branch start $sb end $eb"
+  if [ "${START#*$'\n'}" != "${END#*$'\n'}" ] || [ "$sb" != "$eb" ] || [ "$n" != 0 ] || ! git -C $GITDIR diff --quiet $sh $eh -- $SCOPE; then
+    echo "PROVENANCE CHANGED (bench/pinned commits since start: $n)"; return 1; fi
+  if [ "$sh" = "$eh" ]; then echo "PROVENANCE UNCHANGED"
+  else echo "PROVENANCE UNCHANGED (doc-only commits since start: $(git -C $GITDIR rev-list --count $sh..$eh))"; fi
+}
 prov() {
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
-  echo "git status of bs_optimizer (must be empty):"; git -C $GITDIR status --porcelain bs_optimizer
+  echo "git status of bs_optimizer/bench + pinned files (must be empty):"; git -C $GITDIR status --porcelain -- $SCOPE
   md5sum $FILES
 }
 START=$(prov)
@@ -29,7 +40,7 @@ REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\
   echo "data seeds D 31001 (1024 sequences) F 31002 (2048 sequences); series dtype float64; default dtype left at float32 (as 1a)"
   echo "check_repro log: ${REPRO_LOG:-none found on $(hostname)}; its ARM line: $(grep -h '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | tail -1)"
   echo "== START"; echo "$START"; } > "$P"
-if [ -n "$(git -C $GITDIR status --porcelain bs_optimizer)" ]; then echo "ABORT: bs_optimizer has uncommitted changes" | tee -a "$P"; exit 3; fi
+if [ -n "$(git -C $GITDIR status --porcelain -- $SCOPE)" ]; then echo "ABORT: bs_optimizer/bench or a pinned file has uncommitted changes" | tee -a "$P"; exit 3; fi
 if [ "$REPRO_GOT" != "1.3642" ]; then echo "REPRO FAIL" | tee -a "$P"
   echo "ABORT: the check_repro log of this node (${REPRO_LOG:-none}) does not show end/floor 1.3642 (got '$REPRO_GOT')" | tee -a "$P"; exit 3; fi
 echo "REPRO OK" | tee -a "$P"
@@ -60,7 +71,6 @@ echo "import subset check exit $RC3" | tee -a "$P"
 
 END=$(prov)
 { echo "== END $(date -Is)"; echo "$END"; } >> "$P"
-if [ "$START" != "$END" ]; then echo "PROVENANCE CHANGED" | tee -a "$P"; exit 5; fi
-echo "PROVENANCE UNCHANGED" | tee -a "$P"
+provcmp | tee -a "$P"; [ ${PIPESTATUS[0]} -eq 0 ] || exit 5
 [ $RC1 -eq 0 ] && [ $RC3 -eq 0 ] || exit 6
 echo "A1TASYM HI OK" | tee -a "$P"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # A2 wrapper (contract active/inbox/2026-11-29_worker_A2-contract-v3.md, sections 4 and 7).  Built on run_a1s1b_red.sh.
 # Runs outside the image, under the project's run lock, on one login node:
-#   ./check_repro.sh   (once, this node, after the HEAD commit)
+#   ./check_repro.sh   (once, this node, after the last bs_optimizer/bench commit)
 #   YOUT=$SCRATCH/hn_logs/bso_A2_steps[_smoke] YCONMD5=<contract md5> [YSTEPS=5 for the smoke | YSMOKE=<smoke dir>] \
 #     ./runq.sh a2_steps ./run_a2_steps.sh
 # Debug (no measurement kept; outputs only in $SCRATCH/hn_logs/dbg_a2_*): YDEBUG=1 skips the clean-tree, repro, contract and
@@ -30,9 +30,20 @@ SMOKE=0; [ "$STEPS" -le 5 ] && SMOKE=1
 SEEDS=${YSEEDS:-"5 6 7"}
 rates() { case $1 in 5) echo "0.02,0.025,0.04,0.05";; 6) echo "0.025,0.03";; 7) echo "0.02,0.025";; *) echo "";; esac; }
 FILES="run_a2_steps.sh a2_steps.py rootR.py series.py bso.py yardstick_seq.py $SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py"
+SCOPE="bs_optimizer/bench $CONTRACT"   # what a run uses: the bench code and its pinned files (owner rule, charter appendix)
+provcmp() {   # owner rule: only bs_optimizer/bench and the pinned files count; doc-only commits never fail a run
+  local sh eh sb eb n
+  read -r _ sh _ sb <<< "$(echo "$START" | head -1)"; read -r _ eh _ eb <<< "$(echo "$END" | head -1)"
+  n=$(git -C $GITDIR rev-list --count $sh..$eh -- $SCOPE 2>/dev/null || echo ERR)
+  echo "HEAD start $sh end $eh; branch start $sb end $eb"
+  if [ "${START#*$'\n'}" != "${END#*$'\n'}" ] || [ "$sb" != "$eb" ] || [ "$n" != 0 ] || ! git -C $GITDIR diff --quiet $sh $eh -- $SCOPE; then
+    echo "PROVENANCE CHANGED (bench/pinned commits since start: $n)"; return 1; fi
+  if [ "$sh" = "$eh" ]; then echo "PROVENANCE UNCHANGED"
+  else echo "PROVENANCE UNCHANGED (doc-only commits since start: $(git -C $GITDIR rev-list --count $sh..$eh))"; fi
+}
 prov() {
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
-  echo "git status of bs_optimizer (must be empty unless DEBUG):"; git -C $GITDIR status --porcelain bs_optimizer
+  echo "git status of bs_optimizer/bench + pinned files (must be empty unless DEBUG):"; git -C $GITDIR status --porcelain -- $SCOPE
   md5sum $FILES
   echo "pinned / inputs (not imported):"; md5sum $REF/mse_s5.json $REF/mse_s6.json $REF/mse_s7.json $GITDIR/$CONTRACT 2>&1
 }
@@ -55,10 +66,10 @@ for s in 5 6 7; do
 done
 echo "F1C JSON OK" | tee -a "$P"
 if [ "$DEBUG" != 1 ]; then
-  [ -z "$(git -C $GITDIR status --porcelain bs_optimizer)" ] || abort "bs_optimizer has uncommitted changes"
+  [ -z "$(git -C $GITDIR status --porcelain -- $SCOPE)" ] || abort "bs_optimizer/bench or a pinned file has uncommitted changes"
   REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
   [ "$REPRO_GOT" = "1.3642" ] || abort "the check_repro log of this node (${REPRO_LOG:-none}) does not show 1.3642 (got '$REPRO_GOT')"
-  [ "$(stat -c %Y "$REPRO_LOG")" -gt "$(git -C $GITDIR log -1 --format=%ct)" ] || abort "check_repro log is older than HEAD"
+  [ "$(stat -c %Y "$REPRO_LOG")" -gt "$(git -C $GITDIR log -1 --format=%ct -- bs_optimizer/bench)" ] || abort "check_repro log is older than the last bs_optimizer/bench commit"
   echo "REPRO OK ($REPRO_GOT; $REPRO_LOG)" | tee -a "$P"
   git -C $GITDIR ls-files --error-unmatch "$CONTRACT" >/dev/null 2>&1 || abort "contract $CONTRACT not committed"
   [ "$(md5sum < $GITDIR/$CONTRACT | cut -c1-32)" = "$YCONMD5" ] || abort "contract md5 is not YCONMD5 $YCONMD5"
@@ -93,7 +104,6 @@ done
 echo "import subset check exit $RC3" | tee -a "$P"
 END=$(prov)
 { echo "== END $(date -Is)"; echo "$END"; } >> "$P"
-if [ "$START" != "$END" ]; then echo "PROVENANCE CHANGED" | tee -a "$P"; exit 5; fi
-echo "PROVENANCE UNCHANGED" | tee -a "$P"
+provcmp | tee -a "$P"; [ ${PIPESTATUS[0]} -eq 0 ] || exit 5
 [ $RC1 -eq 0 ] && [ $RC3 -eq 0 ] || exit 6
 echo "A2_STEPS OK$([ "$DEBUG" = 1 ] && echo ' (DEBUG)')" | tee -a "$P"

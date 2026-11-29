@@ -28,9 +28,20 @@ if [ "${ARMSET:-v1}" = v2 ]; then   # OH1 v2 (contract held/oh1/2026-11-29_worke
   NARMS=5
   OUT=${OUT_V2:-$OUT}
 fi
+SCOPE="bs_optimizer/bench"   # what a run uses: the bench code and its pinned files (owner rule, charter appendix)
+provcmp() {   # owner rule: only bs_optimizer/bench and the pinned files count; doc-only commits never fail a run
+  local sh eh sb eb n
+  read -r _ sh _ sb <<< "$(echo "$START" | head -1)"; read -r _ eh _ eb <<< "$(echo "$END" | head -1)"
+  n=$(git -C $GITDIR rev-list --count $sh..$eh -- $SCOPE 2>/dev/null || echo ERR)
+  echo "HEAD start $sh end $eh; branch start $sb end $eb"
+  if [ "${START#*$'\n'}" != "${END#*$'\n'}" ] || [ "$sb" != "$eb" ] || [ "$n" != 0 ] || ! git -C $GITDIR diff --quiet $sh $eh -- $SCOPE; then
+    echo "PROVENANCE CHANGED (bench/pinned commits since start: $n)"; return 1; fi
+  if [ "$sh" = "$eh" ]; then echo "PROVENANCE UNCHANGED"
+  else echo "PROVENANCE UNCHANGED (doc-only commits since start: $(git -C $GITDIR rev-list --count $sh..$eh))"; fi
+}
 prov() {
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
-  echo "git status of bs_optimizer (must be empty):"; git -C $GITDIR status --porcelain bs_optimizer
+  echo "git status of bs_optimizer/bench + pinned files (must be empty):"; git -C $GITDIR status --porcelain -- $SCOPE
   md5sum $CODE/run_oh1.sh $CODE/oh1.py $CODE/test_oh1.py $BENCH/bso.py $BENCH/series.py $BENCH/rootR.py $BENCH/yardstick_seq.py \
          $BENCH/runq.sh $BENCH/check_repro.sh $SOAPPY
 }
@@ -56,7 +67,7 @@ repro() {
   else $BENCH/check_repro.sh; fi
 }
 START=$(prov)
-if [ -n "$(git -C $GITDIR status --porcelain bs_optimizer)" ]; then echo "ABORT: bs_optimizer has uncommitted changes"; exit 3; fi
+if [ -n "$(git -C $GITDIR status --porcelain -- $SCOPE)" ]; then echo "ABORT: bs_optimizer/bench or a pinned file has uncommitted changes"; exit 3; fi
 if [ -n "${SMOKE:-}" ] && [ -n "${SKIP_REPRO:-}" ]; then R="REPRO OK (skipped: debug smoke; log none)"; else R=$(repro); fi; echo "$R"
 case "$R" in "REPRO OK"*) ;; *) echo "STOP: reproduction check failed"; exit 1;; esac
 REPRO_LOG=$(echo "$R" | sed -n 's/.*log \(.*\))$/\1/p')
@@ -100,6 +111,5 @@ echo ALLDONE > $OUT/completion.txt
 [ -z "${SMOKE:-}" ] && shifter --image=nersc/pytorch:26.01.01 python $CODE/test_oh1.py summary $(for f in $FILES; do echo $OUT/$f.json; done) > $OUT/summary.txt 2>&1
 END=$(prov)
 { echo "== END $(date -Is)"; echo "$END"; } >> $OUT/provenance.txt
-if [ "$START" != "$END" ]; then echo "PROVENANCE CHANGED during the run" | tee -a $OUT/provenance.txt; exit 4; fi
-echo "PROVENANCE UNCHANGED" >> $OUT/provenance.txt
+provcmp >> $OUT/provenance.txt || { echo "PROVENANCE CHANGED during the run (see $OUT/provenance.txt)"; exit 4; }
 echo "OH1_v1 OK"
