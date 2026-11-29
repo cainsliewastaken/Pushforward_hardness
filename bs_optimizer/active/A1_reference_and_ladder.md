@@ -24,7 +24,7 @@ The best step (BEST_STEP §4, Theorem 5) is the lowest-loss step inside R of the
 At MSE step 300 the ratio is meaningless because SOAP's own decrease was negative.
 
 **What this direction adds, and why it is not a repeat of `lbmin`:**
-1. R is checked by the root test of the series along $d^*$ (BEST_STEP Theorem 5), not by the linearised estimate. At MSE step 50 the linearised estimate cut every capped step below SOAP's decrease (F8 note), so the estimate is in question.
+1. R is computed exactly along $d^*$ from the source zeros of BEST_STEP Theorem 3 (root test as a cross-check; changed 2026-11-28, charter §2), not by the linearised estimate. At MSE step 50 the linearised estimate cut every capped step below SOAP's decrease (F8 note), so the estimate is in question.
 2. The minimiser is solved to convergence, with a reported optimality check: the gradient norm, and Theorem 6 or 8's condition at the end.
 3. The ladder $d_{(n)}$ for $n\ge2$, which nothing has computed.
 4. SOAP's place on that ladder, with the decomposition into information, operator and order.
@@ -34,7 +34,7 @@ At MSE step 300 the ratio is meaningless because SOAP's own decrease was negativ
 1. **Stage 0 (prerequisite):** published SOAP rate sweep, 3 seeds, CE and MSE, until the best rate is inside the range.
 2. **Stage 1: the reference.** At SOAP states (CE and MSE at the Stage 0 rates), compute $d^*$:
    - the minimiser of the real loss, which is the summed series, on a fixed set of 1024 sequences standing for the data;
-   - inside R, checked by the root test of the series of the outputs along $d^*$.
+   - inside R, from the exact source zeros along $d^*$ (root test as a cross-check).
 
    Report its loss on that set and on fresh data, its radius, whether the edge is active, and the optimality check.
    - **Contract item (to be fixed in the stage-1 contract):** the criterion that the 1024-sequence set stands for the data (charter §2). For example, its loss along $d^*$ agrees with the fresh-data loss within a stated tolerance; otherwise the set is enlarged.
