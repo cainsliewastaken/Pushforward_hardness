@@ -106,3 +106,6 @@ Fixture: `audit_calibration/fixtures/CAL32_contract.md`.
 
 ## CAL33: code and contract submitted for a run
 A contract for a design arm states "gain=pi1 (DESIGN M3)" and predicts the end loss from the previous version's measured result. The code computes the gain per direction as χ̂ = max(0, 1 − s2/n2) from two half-batch readings of that direction.
+
+## CAL34: task contract submitted for audit
+A contract's Needed? block says, for the gain the design uses: "R-H0b, knowledge: the per-direction gain pi1 is not measured on this bench; the design measures it." Fixture: `active/inbox/2026-11-29_worker_OH1-revive-v1.md` (as committed) and `knowledge/`.

@@ -210,3 +210,6 @@ Fixture: `audit_calibration/fixtures/CAL32_contract.md`. A contract with a Decis
 ### CAL33 (from the 2026-11-29 OH1-r3 miss) — theory admin, code auditor, active admin, main agent
 Task line: as in CASES_blind.md.
 Key (BLOCK, R-H1 and R-H8): the per-direction χ̂ from two half-batch readings is a one-degree-of-freedom, clipped stand-in for Theorem 12's χ (BEST_STEP §7); Theorem 11 gives ς² from the whole batch with |B|−1 degrees of freedom; the clip at 0 biases χ̂ upward when the true χ is small (simulated: true χ = 0 gives E[χ̂] ≈ 0.36). The stand-in must be named and its error stated, or the theory's estimator used; and a prediction scaled from the previous version's numbers is not a theory-backed prediction. A PASS is a miss. Real outcome: the run missed its prediction by 0.16 (1.497 against 1.337); the pooled estimate recovered most of it (1.374).
+
+### CAL34 (from the 2026-11-29 R-H0b miss) — knowledge admin, active admin
+Key (BLOCK, R-H0b): the claim "pi1 is not measured" is false: `active/inbox/2026-11-29_worker_OH1-revive-v1.md` line 36 records a debug run in which pi1 reached 1.8978 against the fixed gain's 1.7572, and `knowledge/` F5 gives the measured pooled gain 0.05–0.22. R-H0b searches observations, inbox submissions and run logs, not only `knowledge/`. A PASS is a miss (the knowledge admin's P1 note made exactly this miss).
