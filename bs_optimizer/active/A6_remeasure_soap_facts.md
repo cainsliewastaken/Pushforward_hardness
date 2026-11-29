@@ -10,6 +10,7 @@
 To be written as a contract:
 - **What:** the same scripts (`diag.py`, `stepgap.py`, `xmodel.py`, with the audit fixes), at the tuned rates of F1c (CE 0.025, MSE 0.015), with 3 seeds and saved logs and provenance.
 - **Effort:** run only the facts that a pending task needs, starting with those A1 stage 3 and A2 cite.
+- **F3 on CE is not re-measured here** (active admin, 2026-11-29; `audits/a5_v1_active.md`). A5 stage 1 (`active/inbox/2026-11-29_worker_A5-contract-v1.md`) produces it at the tuned rate 0.025, 3 seeds, scored on an independent set. A6 cites A5's fact. **F3 on MSE stays in A6.** It is re-measured with the same improvements as A5: scored on a set disjoint from the one that chooses `s_line`, a grid top of 64 with **no `edge_lin` cap** (`closed/SUMMARY.md` line 21), and `edge_lin` reported as a cross-check only. `diag.py`'s same-set scoring and cap are not reused for it.
 - **The cap for F8's capped directions** (`lbmin`, `ceiling`, the capped pcg/CG steps):
   - it is the exact $\{\hat m<1\}$ from `theory/H1_removable_sources.md`, with G′ checked at the attaining source (charter §2);
   - it is **not** the linearised edge, which `stepgap.py` uses today. The linearised edge and the root test are reported only as cross-checks;

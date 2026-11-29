@@ -57,3 +57,27 @@ Non-blocking notes:
   - The "Needed?" block could cite F2's "unexplained" open item as the reason the untuned-state answer stays needed after A6.
   - STATUS.json A1-T-rootlin still has the old title ("Root-test R against the linearised edge…") and next ("rescope after the 1b contract…"); the main agent updates them.
 ```
+
+## Step 3 (2026-11-29). Delta check of the active admin's uncommitted edits to A2, A3, A5 and A6
+
+Scope: `git diff -- bs_optimizer/active/A*.md` at HEAD 380f024 (uncommitted). The writer is the active admin; this instance checks its role's items: duplicates, whether overlaps are stated correctly, and status accuracy. Read-only. The facts behind each claim were checked against the cited contracts and audits.
+
+```
+VERDICT: FIX (three wording fixes; no duplicate task created, nothing that would make a run wrong)
+```
+
+What holds:
+- **A6.** F3 on CE moves to A5, and F3 on MSE stays in A6 with A5's improvements: a disjoint scoring set, a grid top of 64, no `edge_lin` cap. That is a correct de-duplication. No measurement is done twice.
+- **A2.**
+  - The root-test plan is struck, correctly (C9; `closed/SUMMARY.md` line 21).
+  - "F1b cells unchanged in F1c" matches FACTS F1c line 57 (1.6–5.9×; the seed 6 and seed 7 pattern).
+  - The A2 contract v1 (line 142) now states the overlaps with A1-T-rootlin, A6, A5 and A1. That settles the R-H5 fix of Step 2.
+- **A5 ↔ A6, and A5's scope** (explanation only, no tuning, a tail-rate design left to stage 4 and OH6): correct.
+
+Required fixes:
+1. **The A2 status reports only the active PASS.** The four-admin audit of A2 contract v1 is: closed **BLOCK** (`audits/a2_v1_closed.md`, a one-line reading-rule fix), theory PASS, knowledge PASS, active PASS. Write the consolidated state ("closed BLOCK, fix pending"). As written, the file reads as cleared. Similarly, A3's line should give the four verdicts (theory **FIX**, wording F1; closed, knowledge and active PASS), not only the active audit.
+2. **"Both use a grid top with no `edge_lin` cap" (A3) is not yet true for A5.** A5 contract v1 line 75 still has `top = min(64, 0.999/edge_lin)`. A5's own file records the BLOCK on exactly that, and A6's "same improvements as A5" leans on it too. Write "after A5 v2 removes the cap", or make the statement once v2 is in.
+3. **"Whichever runs first supplies SOAP-CE to the other" holds in one direction only.**
+   - A5 → A3 works. A5's fact (3 seeds, rate 0.025, an independent scoring set, denser checkpoints) covers A3's stage 2a `s_line` and `frac` for SOAP-CE. But A3 also evaluates m(d) once per checkpoint for the guaranteed segment 1/m(d) (A3 contract lines 52–54), and A5 defers m(d) to an addendum. So A3, citing A5, still adds its m(d) evaluations at A5's saved checkpoints.
+   - A3 → A5 does not work unless A3 adopts A5's protocol: its scoring set disjoint from the set that picks `s_line`, A5's checkpoint spacing, and A5's grid.
+   - Reword both files to: "A5 supplies SOAP-CE line optima to A3; A3 adds m(d) at those checkpoints. If A3 runs first, it supplies A5 only if it uses A5's protocol."
