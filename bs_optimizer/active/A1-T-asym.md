@@ -29,5 +29,13 @@ The CE series of the outputs along a step, for this network (bench model, CE, pu
 - Not a repeat: no earlier task studied the coefficient asymptotics (F2 used order 8 only).
 
 ## Audit (2026-11-28)
-- **Contract v2: PASS from all four admins** (closed, theory, knowledge, active), consolidated in `calib/asym_v2_consolidated.md`, with 8 non-blocking notes for the derivation. v1 was blocked by theory and knowledge. ~~The derivation may start. The check and the conditional §5 run each need their scripts audited and the owner's yes for compute.~~
+- **Contract v2: PASS from all four admins** (closed, theory, knowledge, active), consolidated in `audits/asym_v2_consolidated.md`, with 8 non-blocking notes for the derivation. v1 was blocked by theory and knowledge. ~~The derivation may start. The check and the conditional §5 run each need their scripts audited and the owner's yes for compute.~~
 - **Superseded (2026-11-28):** the v2 PASS was an audit error (R-H0a; the case became calibration CAL20–CAL23). The task was closed on the owner's decision (closed/README.md#c9), and nothing here starts.
+
+### Merged from inbox (active admin, 2026-11-29; files now in `active/inbox/merged/`; record only, task closed C9)
+- **Contract v1** `2026-11-28_2000_worker_A1-T-asym-contract.md` (md5 17d6e6616db50739c8bd2e599480f011): closed PASS, theory BLOCK, knowledge BLOCK (`audits/asym_v1_*.md`). Not run.
+- **Contract v2** `2026-11-28_2100_worker_A1-T-asym-contract-v2.md` (md5 083137d6da316f2411441da27231c14e): PASS from all four (`audits/asym_v2_consolidated.md`; later called an audit error, R-H0a, CAL20-23). Code `audits/code_audit_a1tasym.md`; derivation `theory/inbox/2026-11-28_2200_worker_A1-T-asym-derivation.md`, audited `audits/asym_derivation_theory.md`. **§3 check ran:** `$SCRATCH/hn_logs/bso_A1Tasym_check/` (commit a358ee1, A1TASYM CHECK OK; C1 3/5, C2 FAIL, C3 FAIL, C4 PASS; branch D3), scored in `audits/asym_after_theory.md` (11 held, 14 missed). §5 (order 128) never run.
+- **Predictions** `2026-11-28_2200_worker_A1-T-asym-predictions.md` (md5 7a0a52be881942fafb7315f76df3bf0c, frozen at 4d7c950, md5 logged by the check): §1-§4 and the branch scored in `audits/asym_after_theory.md`; §5 not scored (not run).
+- **Contract v3** `2026-11-28_2300_worker_A1-T-asym-contract-v3.md` (md5 bb92daabddbb53fb048102b1358b7e16): closed PASS, theory BLOCK, knowledge BLOCK (`audits/asym_v3_*.md`). Not run (D0, §5); closed on the owner's decision (`closed/README.md#c9`).
+
+_Pinned contracts (paths referenced by bench/ wrappers) stay in `active/inbox/`; the others moved to `active/inbox/merged/`. See inbox/README.md. Merge triage: `$SCRATCH/hn_logs/held/active_admin/merge/G1–G4.md` (merge auditors; flags reported to the main agent)._

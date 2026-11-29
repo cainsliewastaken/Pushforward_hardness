@@ -1,5 +1,7 @@
 # A3. Explain how Adam's and SOAP's steps relate to their line optima on CE and MSE
 
+**Status (active admin, merge of 2026-11-29; supersedes the line below):** stage 1 done (Adam tuned AF3; equal flops AF4; contract v2 has no delta audit on file). Stage 2a (line optima) not run; A5 saved no checkpoints, so the planned reuse needs a rerun or a reword.
+
 **Status:** proposed (opened by the knowledge admin, calibration 2026-11-28). Not audited, not approved to run.
 
 ## What is unexplained
@@ -27,3 +29,10 @@ To be written as a contract once the prerequisite is done.
 
 - Adam's early MSE steps also go past the estimated edge (AF1: 1.88 at step 25, 1.56 at step 65), without an explanation.
 - Once both optimizers are tuned: which of SOAP and Adam gives more accuracy per flop on each loss, and why. No end-loss record of Adam exists yet.
+
+## Merged from inbox (active admin, 2026-11-29)
+- **Contract v1**, `inbox/merged/2026-11-29_worker_A3-contract-v1.md`, md5 12f81ad0a159b9a6b9e4386f5c916a2a. Superseded. Audits: theory FIX F1 (frac identity) with P1–P6, closed/knowledge/active PASS (`audits/a3_v1_*.md`). Not run.
+- **Contract v2**, `inbox/merged/2026-11-29_worker_A3-contract-v2.md`, md5 202eb6a8f280548d4573a43aa0b78721. It applies F1 and the other notes. **No delta audit on file.** Code: active PASS; knowledge NOT READY (K-C1), fixed in ac220ff, not re-audited (`audits/a3_code_*.md`). Stage 1 ran: `bso_A3_sweep_r2`, `bso_A3_ext1`, `bso_A3_eqflop_r2` (all ALLDONE, PROVENANCE UNCHANGED). Void: `bso_A3_sweep` (dirty tree) and `bso_A3_eqflop` (PROVENANCE CHANGED). Facts AF3 (rate sweep; CE 0.02, MSE 0.01 preliminary) and AF4 (equal flops: CE Adam lower by 0.0194, se 0.0028, 3/3; MSE SOAP lower by 1.0396, se 0.476, 0/3). Predictions P1 (rate), P2 (mean) and P3 (both losses) missed (AF3:37, AF4); R-H2b covered only P3 (theory/ACCOUNTS.md (1)). **Stage 2a/2b: not run.**
+- A5 v2 removed the cap and ran (F16), so lines 20–24's condition "once A5 v2 removes the cap" is met. But A5 saved no checkpoints (`bso_A5_line_r2` has only jsons and logs) and dropped m(d). So line 21's "A3 adds its own m(d) evaluations at A5's saved checkpoints" cannot be done as written.
+
+_Pinned contracts (paths referenced by bench/ wrappers) stay in `active/inbox/`; the others moved to `active/inbox/merged/`. See inbox/README.md. Merge triage: `$SCRATCH/hn_logs/held/active_admin/merge/G1–G4.md` (merge auditors; flags reported to the main agent)._

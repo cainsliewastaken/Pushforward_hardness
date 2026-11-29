@@ -1,5 +1,7 @@
 # A1. The best step and its series ladder at SOAP states (charter stages 1–3)
 
+**Status (active admin, merge of 2026-11-29; supersedes the status block below):** stage 0/0b done (F1c); stage 1a done (F10–F13); stage 1b exact-edge contracts v1–v3.1 stopped by the owner (C10), never run; stage 1b reduced v3 ran, INCONCLUSIVE (F18); edge-aware solver v4 BLOCKED, not run; stage 2 ran reference-free (F19: d_(1) on the edge, unconverged; orders 2–3 never moved; stop rule not met); stage 3 = P2 ran (F20). The pending item "OH4 against stage 3" is decided: P2 does not settle OH4 (closed admin, held/closed_admin/gate_P2.md). Open: corner-c redo (CG residual 3.41), the θ_500 L_D code-path difference, the F13/F18 discrepancy, stage 1b/2 predictions never scored (see flags).
+
 **Status:** in progress (updated by the active admin, 2026-11-28).
 - Stages 0, 0b and 1a are done.
 - The stage 1b contract v3 has PASS from all four admins (`audits/s1b_v3_consolidated.md`) and waits for the owner's decisions.
@@ -162,3 +164,47 @@ Written before each later stage runs.
 - **Still open, to be handled in the contract:**
   - G′: an attaining source must give a genuine output singularity; check it by the residue and monodromy tests only, never by agreement with the root test (closed admin, s1b_v1_closed.md).
   - Steps on the boundary where the singularity is a branch point (BEST_STEP §8).
+
+### Merged from inbox (active admin, 2026-11-29; files now in `active/inbox/merged/`)
+- **Stage 1 contract v1** `2026-11-28_1810_worker_A1-stage1-contract.md` (md5 104144b61032e35dddb8ae56d10b12fb): BLOCK (active `audits/audit_active_A1s1.md`, theory `audits/audit_theory_A1s1.md`). Not run. Superseded by v2.
+- **Stage 1 contract v2** `2026-11-28_1900_worker_A1-stage1-contract-v2.md` (md5 7986b492822b1b452f35f4c6670d97d1): BLOCK from closed, theory, knowledge (`audits/v2_{closed,theory,knowledge}.md`); consolidated `audits/v2_consolidated.md` (11 fixes; owner: cheap parts first, 4 GPUs allowed, tolerances approved). Not run. Rescoped to stage 1a as v3.
+- **Stage 1a contract v3** `2026-11-28_2000_worker_A1-stage1a-contract-v3.md` (md5 3f6daba67cf70919aad3b21d0d330ca8): closed PASS, theory BLOCK, knowledge BLOCK (`audits/v3_*.md`). Not run.
+- **Stage 1a contract v4** `2026-11-28_2100_worker_A1-stage1a-contract-v4.md` (md5 895bdbcddac5b2be687d500f1a1a79df): closed PASS, theory BLOCK, knowledge BLOCK (`audits/v4_*.md`). Not run.
+- **Stage 1a contract v5** `2026-11-28_2200_worker_A1-stage1a-contract-v5.md` (md5 e611a0473421075e1ae16d1db500e1f6): PASS from all four (`audits/v5_consolidated.md`); code `audits/code_audit_a1s1a.md`. **Ran:** `$SCRATCH/hn_logs/bso_A1s1a_pilot/` (A1S1A OK, VALIDATION PASSED); result above (F10-F13), after-run audits `audits/a1s1a_theory_after.md`, `audits/a1s1a_knowledge_after.md`.
+
+## Merged from inbox (active admin, 2026-11-29)
+
+Moved to `active/inbox/merged/`. md5s are as merged.
+
+**Stage 1b, exact-edge contracts (stopped by the owner, C10; none ran):**
+- `2026-11-28_2330_worker_A1-stage1b-contract-v1.md` (v1), md5 819f70b0b268c32a4c42e7caa32ddc9e. Superseded by v2. Not run. Audits: `audits/s1b_v1_closed.md`, `audits/s1b_v1_knowledge.md`, `audits/s1b_H1_theory.md`.
+- `2026-11-28_2400_worker_A1-stage1b-contract-v2.md` (v2), md5 a938de923faf3385f075fbdfaeac201b. Superseded by v3. Not run. Audits: `audits/s1b_v2_{theory,knowledge,active,closed}.md`.
+- `2026-11-28_2400_worker_A1-stage1b-predictions.md` (predictions for v2), md5 c3228b8ab0cc4d61bbb97d52e1ebc988. Frozen (ed26a2b). Never scored, because the contract never ran.
+- `2026-11-28_2430_worker_A1-stage1b-contract-v3.md` (v3), md5 75be2b1b7e27eea15f9ce8dc6ab55a7a. Four-admin PASS (`audits/s1b_v3_consolidated.md`). Stopped by the owner before any run (C10, PROGRESS 2026-11-28). The code (`bench/srcR.py`, `a1s1b.py`, `validate_srcR.py`, `run_a1s1b.sh`, 9bca3d6) was never run and is not to be used. Code audits: `audits/s1b_code_active.md` BLOCK, `audits/s1b_code_knowledge.md` NOT READY; the theory code audit was cancelled.
+- `2026-11-28_2430_worker_A1-stage1b-predictions-v3.md` (predictions v3), md5 c24a892894da9eecec3a8afa121d8db0. Committed 3b224df. Never scored (not run).
+- `2026-11-28_2500_worker_A1-stage1b-contract-v3.1.md` (v3.1: v3 plus Needed? and F8), md5 0c0e379dc9a3ad78bedee363bdc9f6c4. Stopped (C10). Not run. The code audit `audits/s1b_code_active.md` was against v3.1.
+
+**Stage 1b reduced (the lowest loss found inside a region; stand-in, never d*):**
+- `2026-11-29_0100_main_A1-stage1b-reduced-contract.md` (v1, {max_u r_u<1}), md5 301658acd436ba1e3d1d4db626d341bc. Not run. Audits: `audits/s1b_reduced_active.md` PASS, `_closed.md` BLOCK (R-H11), `_knowledge.md` BLOCK (K-B1), `_theory.md` FIX (F1, F2); all applied in v2.
+- `2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md` (v2, srcR path), md5 ec5da57a1851184b592102040dde4463. Debug runs only (`$SCRATCH/hn_logs/dbg_s1bred_{1,2,3}`): EvalTimeout, one m(d) took over 120 s. Dropped for the root test (owner's R-H2a, 2026-11-29). Code audits: `audits/s1b_red_code_{active,knowledge,theory}.md` (PASS/READY/READY).
+- `2026-11-29_1900_main_A1-stage1b-reduced-contract-v3.md` (v3, S = {ρ̂32>1}, root test, error 2–9%), md5 now 5ba97a39927ade1431511322eaf73130. **The run pinned f69c1ec1949d7ad6001dff4d1caeb80c (4bec5b8).** The file was edited after the run started (f8d312d, 11:56): the "not converged along the edge" label was added. Ran as `$SCRATCH/hn_logs/bso_A1s1b_rt` (cfd9594, `a1s1b_red.py` cb81eb88…, `A1S1B_RED OK`): **INCONCLUSIVE**, with the starts in S 4/4, a dec_D spread of 0.251 > 0.10, and the lowest start's (`lbmin`) check failing because it accepted no step. Result: **F18** (1 seed, 1 state, preliminary). Checks: `audits/check_theory.md` PASS (notes n1–n3 and restated predictions), `audits/check_knowledge.md` READY. There is no active-admin or closed-admin check of v3.
+- Follow-up, not in the inbox: the edge-aware solver delta v4 (`$SCRATCH/hn_logs/held/edge_solver/…contract-v4-edge.md`, md5 c4a589672eabb03af9f72c51f22f8229). BLOCKED (active R-H00, R-H8, R-H10 FAIL; closed and theory notes missing; `$SCRATCH/hn_logs/held/active_admin/gate_edge_solver.md`). The task was stopped and nothing ran on a GPU.
+
+**Stage 2, the ladder (stand-ins d_(n) in S, never d*):**
+- `2026-11-29_main_A1-stage2-ladder-contract-v1.md` (v1), md5 0eba50815d20fd70bebe0ac29cb67f5c. Not run. Audits: `audits/s2_v1_{active,closed,knowledge,theory}.md` (PASS with the cost condition / PASS / PASS / FIX F1).
+- `2026-11-29_main_A1-stage2-ladder-contract-v2.md` (v2), md5 d2693c7810470a4f851519afa0e6fd2f. Not run. AUDIT_LOG: theory PASS on v2 (no separate file).
+- `2026-11-29_1900_main_A1-stage2-ladder-contract-v3.md` (v3, root-test S), md5 63b78d849be39a0de3d1479c54b00f3f (the theory check was on ba2bb1a6…; S2 was applied in f8d312d). `bso_A1s2_full_r4` ABORTED on the 1b dependency (1b INCONCLUSIVE). Checks: `audits/check_theory.md` §4 (FIX S2, applied), `audits/check_closed.md` (C9 supersession confirmed).
+- `2026-11-29_1400_main_A1-stage2-ladder-contract-v4.md` (v4 delta, YNOREF=1, owner option 2), md5 8faab252b7f49bc8dbdcfa3efbac7c5d. `bso_A1s2_full_r5` died of OOM on a shared GPU; ran as **`$SCRATCH/hn_logs/bso_A1s2_full_r6`** (d55805d, `a1s2_ladder.py` 11efddf3…, `a1s1b_red.py` 974d947d…, `A1S2_LADDER OK`). Result: **F19**. d_(1) dec_D 0.1406 and dec_F 0.0898, on the edge, not converged along it (tangential 0.58). **Orders 2 and 3 accepted no step, so the stop rule was not met.** No four-admin contract audit before the run (AUDIT_LOG self-report).
+- `2026-11-29_1400_audit_A1-stage2-v4.md` (code+contract audit of v4, copy of `$SCRATCH/hn_logs/held/s2_v4/AUDIT.md`), md5 dacef3f95e5b758515044f4c044a7252. FAIL (H1, H2), then FAIL (H3). The PASS that AUDIT_LOG.md:54 records is not in this file.
+
+## Stage 3: SOAP's step split into information and operator (P2; merged by the active admin, 2026-11-29)
+
+- **Contract:** `active/inbox/merged/2026-11-29_1434_active-admin_P2-stage3-decomposition.md`, rev 5.2, md5 d40099b3a7e38f27ab4fcbf8df7f9fa2 (its line 2 "Not audited" is stale). Decision rule: effort split memory : operator = I : max(O, 0), order-averaged main effects, averaged over θ_150 and θ_500.
+- **Audits:** gates/notes/P2_active.md ALL_FOUR_PASS (closed, knowledge, theory, active on rev 5.2); P2_code.md CODE PASS. Closed admin ruling: P2 does not settle OH4 (OH4 stays on hold; cross-referenced here).
+- **Run:** `$SCRATCH/hn_logs/bso_A1s3_r1` (nid003973, commit 94f1d63, REPRO OK, SMOKE OK, PROVENANCE UNCHANGED, A1S3 OK; combined.json f70a8d3e…).
+- **Result: F20** (knowledge/soap/FACTS.md, amended c5d758b). I 0.0636 / 0.0193, O 0.0011 / 0.0028 (θ_150 / θ_500); memory share 0.954 (nats) / 0.927 (shares); fixed orders 0.947 / 0.932 (nats). cos(m, g_D) 0.049 / 0.075. Corner c is a stand-in (CG(250) residual 3.41 / 0.77; m has 8.1% / 2.5% of its norm in G_D's null directions); O at θ_150 is undetermined in sign; at θ_150 corners b, c, d sit on the edge of {ρ̂₃₂ > 1}. 1 seed, 2 states, CE only, preliminary.
+- **After-run** (`held/theory_admin3/P2_after_run.md`): 6 of 8 corners held; missed: memory share (nats) 0.954 vs 0.80 (0.60–0.95), I/O at θ_150 56 vs 3.9, corner a θ_150 4× high (SOAP's step at s=1 gets 0.17 of its line optimum here, not F3's 0.5–1.0), corner c θ_150 just above range, X>0 at both (X = −0.0070 at θ_150), −G_D⁺g_D within ±20% of d_(1) (−26%). R-H2b: (1) corner c an unconverged CG iterate; (2) edge binding at θ_150 makes d − b "which ray reaches lower inside the region", not the operator's value. No theory gap.
+- **Decision as computed:** memory direction gets ~93–95% of design effort (descriptive label "memory first" at both states). It fed P3 (memory gain estimator) and the owner's OH1 hold.
+- **Open:** redo corner c (m projected onto range(G_D), MINRES/best iterate, residuals at 64/250/1000) before O at θ_150 is cited; the θ_500 L_D code-path difference (2.548147 vs 2.549817); which averaging reading is primary (contract silent).
+
+_Pinned contracts (paths referenced by bench/ wrappers) stay in `active/inbox/`; the others moved to `active/inbox/merged/`. See inbox/README.md. Merge triage: `$SCRATCH/hn_logs/held/active_admin/merge/G1–G4.md` (merge auditors; flags reported to the main agent)._
