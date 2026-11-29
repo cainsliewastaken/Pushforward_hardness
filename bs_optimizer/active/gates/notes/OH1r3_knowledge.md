@@ -29,3 +29,7 @@ QUOTE: "| CE | **0.02** | 1.3396 / 1.3026 / 1.3252 | **1.3225** | 0.025, 1.3419 
 
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+Confirmed 2026-11-29 against rev 6.3.1, CONTRACT.md md5 4de83f9c62304830a4e2fa91e042bb4e (md5 re-checked). CHANGES 41–48 touch no knowledge item, and the F18, F19, AF4, _r3 and active/inbox citations are unchanged.
+R-H0b: PARTLY_MEASURED
+ROW: PASS

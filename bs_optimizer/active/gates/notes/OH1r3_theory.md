@@ -72,3 +72,22 @@ QUOTE: **Its setting holds only with `xsep=1`** (rev 4): each training batch B_t
 
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+---
+# Delta audit, rev 6.3.1 (CONTRACT.md md5 4de83f9c62304830a4e2fa91e042bb4e; theory admin 3)
+- **The decision now rests on (a) against (b1) only (arm 6 − arm 1).** Rule: (b1) if D > θ; (a) if D < θ − 2·SE; otherwise "not resolved"; θ = max(0.01, 2·SE).
+  - Sound: every outcome is distinct and noise-aware, and "not resolved" routes no effort.
+  - (b2) is now a conditional number that opens the GG-averaging task if it exceeds θ. That is consistent with my rev 6.1 point that (b2) depends on the underived decay rule. PASS.
+- **Both wording notes are folded in.**
+  - QUOTE: "σ_r = sd(lean=1 − lean=0 end differences over the 6 pairs: arms 1 and 2 × 3 seeds) / √2, since each run carries noise σ_r." This is correct and matches the n formula.
+  - "Measured at SOAP's values" is used for (a) and (b1).
+- **Restated odds for the new rule.** D = arm 6 − arm 1 is predicted at +0.008, with sd 0.006 for the prediction and SE about 0.004 for the measurement once n is set by step 1. So θ = 0.01 and (a) needs D < 0.002.
+  - P(b1) = 40%;
+  - P(a) = 20%;
+  - P(not resolved) = 40%.
+- **The reported (b2), arm 2 − arm 6:** +0.010 ± 0.010, with gne tying the λ and samp-basis cadences. So P(> θ, which opens the GG-averaging task) = 45%.
+  - The contract's line 206 carries the worker's 35% from my earlier λ-only figure (+0.007). My figure for the tied cadence is +0.010.
+- **Other row items:** unchanged (PASS).
+
+R-H0a: PARTLY_ANSWERED
+ROW: PASS

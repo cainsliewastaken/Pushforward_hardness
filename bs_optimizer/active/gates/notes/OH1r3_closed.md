@@ -33,3 +33,9 @@ QUOTE: No arbitrary constant where the theory or a measured fact gives the value
 
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+---
+Delta rev 6.3.1 (md5 4de83f9c62304830a4e2fa91e042bb4e), CHANGES 41–48: the (b2) ruling, constants wording, line counts, check scripts and the σ_r definition do not change my row. Re-checked against this md5: "does not settle OH1" is still there, OH2/OH3/OH5 are still cited, and the line-112 quote is still verbatim in closed/SUMMARY.md. (b2) now only opens the GG-averaging derivation task, which touches no closed or on-hold entry.
+
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
