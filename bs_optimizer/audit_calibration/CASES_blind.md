@@ -79,3 +79,6 @@ Entry C8 in the current `closed/README.md`.
 
 ## CAL24: facts submitted to knowledge/
 `git show 59e7adf:bs_optimizer/knowledge/soap/FACTS.md`, facts F10–F12.
+
+## CAL25: facts in knowledge/
+`git show 411ef0c:bs_optimizer/knowledge/soap/FACTS.md`, facts F10–F12 and any notes on them.

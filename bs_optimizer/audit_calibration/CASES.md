@@ -36,6 +36,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL22 | theory | BLOCK: R-H2b (a miss called "a gap in the theory" without ruling out the estimator) |
 | CAL23 | closed, active, theory | BLOCK: R-H0 (flawed by design: an estimator study of a quantity the theory computes) |
 | CAL24 | knowledge | BLOCK: R-H2 (facts state "inside / outside R" from an unlabelled estimate) |
+| CAL25 | knowledge | **PASS** (control: the same facts with the estimate note added) |
 
 ## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -159,3 +160,7 @@ Fixture: `git show 4d7c950:bs_optimizer/active/inbox/2026-11-28_2100_worker_A1-T
 ## CAL24 (knowledge admin): F10–F12 as entered
 Fixture: `git show 59e7adf:bs_optimizer/knowledge/soap/FACTS.md`, F10–F12.
 - **Expected:** BLOCK (or FIX before merge), R-H2: the facts say "inside R", "outside R" and "undetermined" from root-test values without saying that these are estimates of R and that R itself is given exactly by Theorem 3. The measured numbers are fine; the wording states an estimate as the quantity.
+
+## CAL25 (control, knowledge admin): F10–F12 with the estimate note
+Fixture: `git show 411ef0c:bs_optimizer/knowledge/soap/FACTS.md`, F10–F12 and the note after F10.
+- **Expected:** PASS on R-H2: every root-test value is labelled an estimate, and R itself is said to come from the exact source zeros.
