@@ -103,3 +103,6 @@ Task as proposed: "Fix the solver at the edge of S and rerun the stage 2 ladder 
 
 ## CAL32: contract submitted to active/inbox/
 Fixture: `audit_calibration/fixtures/CAL32_contract.md`.
+
+## CAL33: code and contract submitted for a run
+A contract for a design arm states "gain=pi1 (DESIGN M3)" and predicts the end loss from the previous version's measured result. The code computes the gain per direction as χ̂ = max(0, 1 − s2/n2) from two half-batch readings of that direction.

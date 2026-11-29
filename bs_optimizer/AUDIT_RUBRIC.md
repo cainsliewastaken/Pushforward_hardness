@@ -25,6 +25,7 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 - **Worked example (FAIL, 2026-11-28):** task A1-T-asym asked which order makes the root test stable enough to locate the edge of R. BEST_STEP Theorem 3 gives the edge exactly (source zeros). The task was created by the active admin, passed by all four admins, and caught by the owner (`closed/README.md#c9`).
 
 **R-H1. Object identity.**
+- **Every estimator in the code is checked against the theory's definition** (code auditor and theory admin, 2026-11-29): the auditor lists each estimated quantity the run uses (a gain, a noise variance, a radius, a curvature), names the theory statement that defines it, and checks that the code computes that object, or a named stand-in whose error is stated against the decision's precision. Code inherited from an earlier version is checked the same way. **Worked example (FAIL, 2026-11-29):** OH1-r3 used a per-direction gain from a one-degree-of-freedom two-halves reading, clipped at 0, where BEST_STEP Theorem 12 defines χ and Theorem 11 gives ς² from the whole batch; every gate passed it, and the run missed its prediction by 0.16.
 - Is every object compared what the text says it is?
 - Is the reference the theory's object (charter §2), computed as defined?
 - Is every stand-in named as one, and never called "best"?
@@ -64,6 +65,7 @@ A constant is a FAIL when (a) the theory or a fact in `knowledge/` gives its val
 - **Worked example (FAIL):** the SOAP+transport hybrid ran while four earlier results were unexplained.
 
 **R-H8. Predictions and cost written before the run.**
+- The theory admin's prediction is derived from the theory and from the behaviour of the code's actual estimators, not scaled from an earlier run's numbers. Where it rests on facts instead, it says so and why the theory does not decide it.
 - The predictions are numbers. The cost is in flops and wall time.
 - The run either has a stated, theory-backed chance to improve accuracy per flop over our own current best design, or answers a stated question the next design needs ("Dont waste my time and compute"). Published optimizers (SOAP, Adam) are measured alongside as reference points to understand, never as a bar a run must clear (owner, 2026-11-29; charter §1).
 - **Worked example (FAIL, 2026-11-29):** a plan whose decision was "can the design beat tuned SOAP and tuned Adam at equal flops", and a summary calling tuned Adam "the bar". The question is how far per-flop accuracy can be improved and what limits it.
