@@ -47,3 +47,4 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | main agent | calibration case CAL26 (theory admin own v1 error: bias for the wrong estimator) | added per Learn from every failure | - | audit_calibration/CASES.md
 2026-11-28 | owner | rules: R-H0 split into R-H0a theory / R-H0b knowledge (already measured?) / R-H0c closed; the proposer answers all three in a Needed? block before audit (charter, WORKER_GUIDE section 4); cases CAL27, CAL28 | approved (owner's instruction) | - | AUDIT_RUBRIC.md, CHARTER.md, WORKER_GUIDE.md
 2026-11-28 | owner | rule: admins split into parallel sub-audits under load; calibrated extra instances; one writer per directory (charter 7) | approved (owner instruction) | - | CHARTER.md
+2026-11-28 | owner | rule: everything new in active/ is audited before it is relied on, never by its writer (charter 7) | approved (owner instruction) | - | CHARTER.md
