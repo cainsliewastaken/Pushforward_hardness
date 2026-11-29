@@ -91,7 +91,7 @@ if [ -n "${SMOKE:-}" ]; then
   done
   E1=$(grep '^ARM' $OUT/smoke1.log | sed -n 's/.*end\/floor \([0-9.a-z]*\).*/\1/p')
   E2=$(grep '^ARM' $OUT/smoke2.log | sed -n 's/.*end\/floor \([0-9.a-z]*\).*/\1/p')
-  if [ -n "$E1" ] && [ "$E1" = "$E2" ]; then echo "SMOKE DETERMINISTIC $E1 = $E2" | tee $OUT/completion.txt
+  if [ -n "$E1" ] && [ "$E1" != nan ] && [ "$E1" = "$E2" ]; then echo "SMOKE DETERMINISTIC $E1 = $E2" | tee $OUT/completion.txt
   else echo "SMOKE FAILED: '$E1' vs '$E2'" | tee $OUT/completion.txt; exit 5; fi
 else
   for S in 5 6 7; do
