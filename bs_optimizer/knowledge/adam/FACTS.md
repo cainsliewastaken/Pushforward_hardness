@@ -10,7 +10,7 @@
 
 "Line optimum" / `s_line` (`s_best` in the logs) is the best multiple of Adam's own step on fresh data. It is a stand-in, not the best step.
 
-## A1. Edge of the estimated R and line optimum (measured)
+## AF1. Edge of the estimated R and line optimum (measured)
 
 | Quantity | CE | MSE |
 |---|---|---|
@@ -20,7 +20,7 @@
 
 *Interpretation (open):* on CE, Adam's step is often short of its line optimum at this rate. On MSE it is not consistently short: `s_line` is below 1 at steps 25, 65, 145, 285, 345 and 365.
 
-## A2. Measured gain (pooled per tensor; prior = Adam's first moment; from step 105 on)
+## AF2. Measured gain (pooled per tensor; prior = Adam's first moment; from step 105 on)
 
 - **CE:** 0.038–0.241.
 - **MSE:** 0.016–0.741.

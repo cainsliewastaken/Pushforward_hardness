@@ -1,7 +1,7 @@
 > **Status (2026-11-28, after the full audit):**
 > - The statements M1–M4 and O1–O6 stand as mathematics, with the marks given. They are derivations for this project that build on BEST_STEP.md, and go beyond its single-step scope where memory over steps is involved (BEST_STEP §8).
 > - M3's per-direction gain uses weight-basis directions. It is a truncation of BEST_STEP Theorem 12, which is per kernel mode, and must not be cited as Theorem 12's $\chi$.
-> - §4 (hyperparameter table), §7 (test plan) and §8 (implementation choices) belong to the design now on hold as H1 (`../active/ON_HOLD_2026-11-28.md`). Several choices there were found unjustified by the audit: the pseudo-inverse tolerance on noisy $\lambda$; 'emp'; the pooling rules; fixed constants; the missing cap on `jvp`.
+> - §4 (hyperparameter table), §7 (test plan) and §8 (implementation choices) belong to the design now on hold as OH1 (`../active/ON_HOLD_2026-11-28.md`). Several choices there were found unjustified by the audit: the pseudo-inverse tolerance on noisy $\lambda$; 'emp'; the pooling rules; fixed constants; the missing cap on `jvp`.
 > - Measured facts: knowledge F6 shows that a diagonal-in-basis truncation (O1–O4 with $\tilde G$ diagonal) fails to predict SOAP's decrease at the state measured, while the full Gauss–Newton quadratic passes.
 
 # An optimizer from the best step: design derivation (draft 2, 2026-11-28; audit 1 applied)

@@ -37,6 +37,7 @@ At MSE step 300 the ratio is meaningless because SOAP's own decrease was negativ
    - inside R, checked by the root test of the series of the outputs along $d^*$.
 
    Report its loss on that set and on fresh data, its radius, whether the edge is active, and the optimality check.
+   - **Contract item (to be fixed in the stage-1 contract):** the criterion that the 1024-sequence set stands for the data (charter §2). For example, its loss along $d^*$ agrees with the fresh-data loss within a stated tolerance; otherwise the set is enlarged.
 3. **Stage 2: the ladder.** Minimise $\Phi_n$ (order-$n$ outputs, full coupling) for $n=1,\dots,6$ on the same set. Report each $d_{(n)}$'s loss and its distance to $d^*$.
 4. **Stage 3: SOAP on the ladder.**
    - The fraction of $d^*$'s decrease that SOAP's actual step gets.
@@ -70,6 +71,15 @@ At MSE step 300 the ratio is meaningless because SOAP's own decrease was negativ
 - **Edge rule:** if the best mean rate is at an end of the range, extend by one rate on that side, at all 3 seeds, before stage 1.
 - **What would change the next step:** the stage-1 rate for each loss is the tuned rate, the best mean over seeds. Rates are compared by differences paired by seed: all rates within one (loss, seed) run share the batches and the held-out set. If the top rates are within one paired standard error, the lower rate is used, the choice is labelled preliminary (USER_RULES D2), and it is stated.
 - **Provenance:** md5 of `bso.py`, `yardstick_seq.py` and `soap.py`, the hostname and the PID are written into the output folder. The launcher checks every .json before printing done.
+
+## Stage 0: audit verdict
+
+Alignment audit (charter §7), 2026-11-28: **PASS** on three conditions, all applied before the run:
+1. MSE bracketed at the top (0.05 added) and an edge rule.
+2. The meaning of a seed stated, with seed-paired comparisons.
+3. A seed-5 reproduction prediction.
+
+The run predates charter §9; the verdict is recorded here afterwards.
 
 ## Stage 0: result (2026-11-28)
 

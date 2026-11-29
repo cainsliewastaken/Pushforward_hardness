@@ -4,7 +4,7 @@
 cd ~/Pushforward_hardness/bs_optimizer/bench
 K=${1:-600}
 OUT=$SCRATCH/hn_logs/bso_A1_sweep0${SMOKE:+_smoke}; mkdir -p $OUT
-{ echo "host $(hostname) pid $$ start $(date -Is)"; md5sum bso.py yardstick_seq.py $SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py; } > $OUT/provenance.txt
+{ echo "host $(hostname) pid $$ start $(date -Is)"; md5sum bso.py series.py yardstick_seq.py $SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py; } > $OUT/provenance.txt
 for S in 5 6 7; do
   for L in ce mse; do
     if [ $L = ce ]; then R="0.01 0.015 0.02 0.025 0.03 0.04"; else R="0.005 0.01 0.015 0.02 0.025 0.03 0.04 0.05"; fi

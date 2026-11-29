@@ -30,7 +30,7 @@ Sources:
 
 ## F1b. Tuned rate at 3 seeds (measured; A1 stage 0, 2026-11-28)
 
-Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_sweep0/` (with `provenance.txt`: login35; md5 of `bso.py` 1b727493…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…). Every value of F1 at seed 5 was reproduced exactly, so the runs are deterministic; the earlier session-only values ᵇ now have logs. A seed changes the student's start, the teacher, the batch stream and the held-out set.
+Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_sweep0/` (with `provenance.txt`: login35; md5 of `bso.py` 1b727493…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; `series.py` (imported by `bso.py`, not used by the SOAP arms) 3ee90f93… was not recorded at run time and is the current file). Every value of F1 at seed 5 was reproduced exactly, so the runs are deterministic; the earlier session-only values ᵇ now have logs. A seed changes the student's start, the teacher, the batch stream and the held-out set.
 
 **CE** (the floor differs per seed: 1.8415, 1.7430, 1.8213):
 
@@ -121,7 +121,7 @@ Predicted against measured one-step decrease on 2048 fresh sequences:
 
 Script `bench/xmodel.py` (as F4). **Session output only, not saved.**
 
-## F7. Within the diagonal model, which failed validation at one state (on hold, H4), SOAP's per-direction step is far shorter than that model's optimum (measured; same state)
+## F7. Within the diagonal model, which failed validation at one state (on hold, OH4), SOAP's per-direction step is far shorter than that model's optimum (measured; same state)
 
 $x_k=a_k\lambda_k/\chi_k$, weighted by attainable decrease, has quantiles 0.0125 / 0.023 / 0.044 / 0.081 / 0.14 (10/25/50/75/90%).
 
@@ -166,7 +166,7 @@ Here $\eta p$ is SOAP's per-direction step size and $\lambda$ the Gauss–Newton
 - **CE, rate 0.02:** max 0.015–4.04.
 - **MSE, rate 0.01:** max 1.0–29.2 (29.2 at step 125).
 
-On the diagonal quadratic model (derived, audit S7; that model failed validation at one state, H4):
+On the diagonal quadratic model (derived, audit S7; that model failed validation at one state, OH4):
 - SOAP's average with $\beta_1=0.9$ is stable for $\eta p\lambda<2(1+\beta_1)/(1-\beta_1)=38$.
 - With transport added, it is stable only for $\eta p\lambda<2$.
 

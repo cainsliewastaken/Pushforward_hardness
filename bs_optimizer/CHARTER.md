@@ -1,6 +1,6 @@
 # Charter: an optimizer from the best step (owner-approved structure, 2026-11-28)
 
-Every agent working in `~/Pushforward_hardness/bs_optimizer/` reads this file, `~/Pushforward_hardness/best_step/BEST_STEP.md` and `~/Pushforward_hardness/feature_learning/NERSC/fl_experiments/USER_RULES.md` in full before doing anything else. Then it reads the parts of the four directories (§8) that its task touches, writes its restatement (§6), and waits for it to be checked. This file outranks any other note in this folder, and any summary of it.
+Every agent working in `~/Pushforward_hardness/bs_optimizer/` reads this file, `~/Pushforward_hardness/best_step/BEST_STEP.md` and `~/Pushforward_hardness/feature_learning/NERSC/fl_experiments/USER_RULES.md` in full before doing anything else. It also reads `STATUS.json`, the last entries of `PROGRESS.md`, and the parts of the four directories (§8) that its task touches. Then it writes its restatement (§6) and waits for it to be checked. Before its first GPU run it runs `bench/check_repro.sh` (§9). This file outranks any other note in this folder, and any summary of it.
 
 ## 1. The goal (owner's words, 2026-11-28)
 
@@ -9,6 +9,8 @@ Every agent working in `~/Pushforward_hardness/bs_optimizer/` reads this file, `
 - **Operator:** "how to take the gauss newton step without actually computing the kernel eigenmodes... We need to find a way to get as close to this as possible, while staying cheap."
 
 The criterion: "I care about accuracy/flops." An expensive step is fine if it learns proportionally faster. Memory is the second concern: assume the network is massive.
+
+Which runs to make: "either you think it has a chance to beat soap, or it will teach you something that lets you get closer to an optimizer that beats soap. Dont waste my time and compute."
 
 The method: "Figure out WHY something works, and what can be improved. thats what the benchmark is for. Then design improvements." "There is a clear target to iterate against, the best step theory."
 
@@ -21,6 +23,8 @@ The method: "Figure out WHY something works, and what can be improved. thats wha
 
 ## 3. The method, in this order (no stage starts before the one above it is done)
 
+Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
+
 1. **Reference.** At states along a tuned published optimizer (SOAP first), compute $d^*$ and its loss.
 2. **Series ladder.** Minimise $\Phi_n$ with full coupling for $n=1,2,3,\dots$; report the loss of each $d_{(n)}$ and its distance to $d^*$. This shows how many orders matter at these states.
 3. **Why the existing optimizer works.** Place its actual step on the ladder: the fraction of $d^*$'s decrease it gets. Decompose $d^*-d_{\rm opt}$ into three parts, each reported as loss:
@@ -29,14 +33,14 @@ The method: "Figure out WHY something works, and what can be improved. thats wha
    - **order:** series terms the step does not contain.
 
    Every explanation is validated: the model used must predict the measured decrease before anything is built on it.
-4. **Design.** Target the part with the largest loss value, using the series term or memory estimate that closes it. Predict the per-step value as a number before building.
+4. **Design.** Prioritise by loss value; neither of the owner's two directions (memory, operator) is dropped without the owner. Target the gap using the series term or memory estimate that closes it. Predict the per-step value as a number before building.
 5. **Flops.** Only for a design whose per-step value is established: estimate its cost, then test accuracy per flop against tuned published SOAP, with 3 seeds and both losses.
 
 ## 4. Vocabulary
 
 - **Mode:** a kernel mode (USER_RULES B5a). A direction of SOAP's basis is a **weight-basis mode** (USER_RULES B5b).
 - **Stand-in:** any computed object that is not the theory's object. It gets its own name in text, code and tables, never "best".
-- **Baseline:** published SOAP (`third_party/soap/soap.py`, unmodified), rate swept until the best rate is inside the range. Re-implementations are not baselines.
+- **Baseline:** published SOAP (`$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py`, md5 d90c23e2…, unmodified), rate swept until the best rate is inside the range. Re-implementations are not baselines.
 
 ## 5. Failure modes already seen (check every plan against these)
 
@@ -45,7 +49,7 @@ The method: "Figure out WHY something works, and what can be improved. thats wha
 3. **Building before explaining.** 2026-11-28:
    - a 40-arm grid that could not win per flop;
    - SOAP + transport run while earlier results were open.
-4. **Combining a derived quantity with an underived constant** without saying so. Transport with SOAP's fixed $\beta_1$ was unstable, and that was predictable from measured $\eta p\lambda$.
+4. **Combining a derived quantity with an underived constant.** A design with an underived constant is blocked unless the owner approves it explicitly. A disclosed constant is allowed only in a stated control arm ("EVERY choice you make needs to be as a result of the theory"). Transport with SOAP's fixed $\beta_1$ was unstable, and that was predictable from measured $\eta p\lambda$.
 5. **Untuned or re-implemented baselines.** A SOAP re-implementation that differed from published SOAP on squared error by 27% at rate 0.02 (10.60 against 14.53), by 55% the other way at rate 0.03, and by 3% best against best (10.60 against 10.95).
 6. **Claims from one seed or one state** stated as findings.
 7. **Order hard-coded at 1** (USER_RULES B2). Every series order is a parameter.
@@ -80,7 +84,7 @@ Each agent gets only the inputs its stage needs, and returns facts in the format
 - **`knowledge/<optimizer>/`** (`soap/`, `adam/`, ...): everything computed about an existing optimizer. That means measurements, why it works, and what could be improved. It is the shared resource every agent reads before proposing anything, and every new fact about an optimizer goes here.
   - One file per optimizer (`FACTS.md`). Each fact has: the statement; how it was computed (script and md5, settings, seeds, states); where the logs are; status (**explained** / **open** / **superseded by F#**).
   - Interpretations are marked as such and are separate from the measured numbers.
-- **`active/`**: one file per direction under development. A direction may be an improvement to an existing optimizer, a new optimizer, or a **new application of the theory** (a tool in `theory/TOOLS.md` applied to a new question: for example the derivative of the gap to determine an optimizer's settings, or the spectrum of the best step's operator; owner, 2026-11-28). Each file has:
+- **`active/`**: one file per direction under development. (Exception: the directions put on hold together on 2026-11-28 share `active/ON_HOLD_2026-11-28.md`, one anchored section each.) A direction may be an improvement to an existing optimizer, a new optimizer, or a **new application of the theory** (a tool in `theory/TOOLS.md` applied to a new question: for example the derivative of the gap to determine an optimizer's settings, or the spectrum of the best step's operator; owner, 2026-11-28). Each file has:
   - the goal;
   - the theory-backed reason it can do better than what `knowledge/` says current optimizers do, citing the facts;
   - the plan by charter stage;
@@ -95,22 +99,24 @@ Each agent gets only the inputs its stage needs, and returns facts in the format
   4. **An independent audit argues for keeping it open** and fails.
   5. **The owner approves the closure explicitly.**
 
+  A plan the owner explicitly rejects is recorded in `closed/` on the owner's decision alone, with the quote. A consequence of a charter rule (for example §4: re-implementations are not baselines) is recorded there as such, not as a research closure.
+
   The entry states the narrow scope that is closed (this version, these settings), never a whole avenue. A direction that does not meet all five stays in `active/` with status **on hold: inconclusive**, listing what would settle it. A negative result from a flawed or unreplicated experiment is recorded as a fact in `knowledge/` (with its caveats), not as a closure.
 - **`theory/`**: the mathematics developed for this project, each statement marked exact / truncation (with its parameter) / open. This includes the **tools** that use the explicit best step (`theory/TOOLS.md`): the derivative of the gap, spectral and other studies of the best step's operator. `BEST_STEP.md` stays in `../best_step/` as the one theory reference; `theory/` builds on it and never contradicts it.
 - **`bench/`** (not one of the four): shared code (model, data, harness, measurement scripts).
 
 **Audits (in addition to §6):**
-- **A proposed experiment** is checked against `knowledge/` and `closed/`: has it, or something that settles the same question, already been done? A repeat is blocked unless it states what is different (seeds, size, a fixed bug).
+- **A proposed experiment** is checked against `knowledge/` and `closed/`: has it, or something that settles the same question, already been done? A repeat is blocked unless it states what is different (seeds, size, a fixed bug) **and why that difference can change the answer**.
 - **A proposed application of the theory** is checked against `theory/` and `closed/`: is the tool derived (statement and proof)? Is the question new? Which optimizer decision or knowledge fact would its answer change?
 - **A proposed theory, optimizer or change** is checked against `knowledge/`: what do current optimizers already do on this point, and why would the change do better? It must cite the facts and the theory statement it relies on. A proposal without that reason is blocked.
 - **Every audit** also checks the §5 failure modes and the vocabulary of §4.
 
 ## 9. Agent operations (from Anthropic's published practice for multi-agent and long-running agents, 2026-11-28)
 
-**Startup routine (every session, every agent):**
+**Startup routine (every session, every agent; the same order as the header and `CLAUDE.md`):**
 1. Read `CHARTER.md`, `../best_step/BEST_STEP.md`, `USER_RULES.md`, `STATUS.json`, the last entries of `PROGRESS.md`, and the files of the task's direction.
-2. Run `bench/check_repro.sh`. It must print `REPRO OK` before any new run; a failure is explained first.
-3. Write the restatement (§6).
+2. Write the restatement (§6) and wait for it to be checked.
+3. Before the session's first GPU run, run `bench/check_repro.sh`. It must print `REPRO OK`; anything else is explained first.
 
 **One unit of work per session.** A unit is one stage of one direction, or one audit.
 
