@@ -141,6 +141,7 @@ It is the only writer of `STATUS.json`, `PROGRESS.md` and `AUDIT_LOG.md`, and th
 - It keeps `theory/` and makes sure the current theory is still applicable.
 
 **Knowledge admin.**
+- **Keeps the run ledger** (owner, 2026-11-29: "So keeping track of experiments is the knowledge admins job right? How did it miss this"): `knowledge/RUNS.md`, one row for every run of any kind (debug, smoke, check, real; any task, our designs included): label, task, date, log path, its key numbers, the prediction it tests, its SCORED status, and where its numbers went (a fact id, an active/ result, an observation, or "not used"). After every run the knowledge admin adds the row and compares its numbers against the facts in the same round; a number that contradicts a fact or a contract's "not measured" is flagged to the active and theory admins at once. The ledger is built from `node/done.txt`, `runq.log` and the debug folders, so a run nobody submitted is still seen.
 - **For every new active task:**
   - What does `knowledge/` already say current optimizers do on this point?
   - Does the task have a real chance to improve on them?
@@ -379,3 +380,4 @@ Trigger: the main agent started worker tasks without the theory admin's R-H0a ch
 - **OH1-r3 held for P3** (2026-11-29): owner chose option 2 ("Do option 2"): OH1 waits for P3's derived memory gain estimator. **Admins audit the code, not only the contract** (owner: "Did none of the admins look at it?"): R-H1b theory-to-code trace for the theory admin; R-H0b+ design estimates against measured facts for the knowledge admin.
 - **Muon added** (2026-11-29): "Also, muon needs to be added to the optimizers we concider". Published Muon is a reference point next to SOAP and Adam (§1, §4); `knowledge/muon/` is created by the knowledge admin; tuning it (3 seeds, both losses) is a task for the active admin to propose (P6).
 - **Results looked at, predictions scored** (2026-11-29): "So this needs to be fixed. We can't keep making these mistakes. How did these happen?" Rules in SWARM_SETUP.md §2b and rubric R-H2b0 / R-H0b: no next run on a task until its last run is scored; pre-run checks print values against predictions; debug and smoke numbers become observations that R-H0b must search; session start lists unscored runs and unread observations; gate v5 refuses runs on tasks with unscored runs.
+- **Run ledger** (2026-11-29): the knowledge admin keeps `knowledge/RUNS.md`, every run of any kind, checked against the facts each round (charter §7).
