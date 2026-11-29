@@ -44,4 +44,27 @@ Candidate causes, not verified:
 
 **Why closed:** rejected by the owner (charter §8: an owner-rejected plan is closed on the owner's decision alone), 2026-11-28: "Figure out WHY something works, and what can be improved... Then design improvements."
 
+<a id="c9"></a>
+## C9. A1-T-asym: making the finite-order root test stable enough to serve as the edge of R
+
+**Done:**
+- contracts v1–v3, with the v3 audits filed (closed PASS, theory BLOCK, knowledge BLOCK);
+- the blind check (`../active/audits/asym_after_theory.md`: 11 held, 14 missed, branch D3);
+- the derivation (`../theory/inbox/2026-11-28_2200_worker_A1-T-asym-derivation.md`);
+- the order-128 scripts (`../bench/a1tasym_hi.py`, `run_a1tasym_hi.sh`; code audit READY, never run).
+
+**Scope:** only the use of the root test on K terms as the edge of R, in A1 and the tasks that follow it. The root test stays available as a cross-check. The record that it is unstable here (F10, F12, the check) also stays.
+
+**Why closed:** the owner's decision, 2026-11-28 (charter §8: an owner-rejected plan is closed on the owner's decision alone): "Yes, use source zeros".
+- The owner had asked: "doesn't the theory exactly tell us what the steps are? I'm not sure there can physically be confusion here".
+- BEST_STEP Theorem 3 gives the radius exactly as $1/\max_u r_u(d)$, with $\tau_u$ the nearest complex zero of each source (tanh pole, softmax denominator, LayerNorm variance), and condition (S) gives $\nabla r_u$.
+- The Cauchy–Hadamard limsup read off K terms is a truncation (`../theory/DESIGN.md`), so its 2–9% drift was a property of the estimator, not an uncertainty in R.
+- The project already has this computation for the 2-block transformer (`best_step/verification/l2bar.py`, `sources()`).
+
+**Left open (theory, not estimator):**
+- G′: an attaining source must give a genuine singularity of the output.
+- Whether a step on the boundary is in R when the singularity on the circle is a branch point (BEST_STEP §8).
+
+The mergeable parts of the derivation are not merged into `theory/`, since they describe the estimator only.
+
 `C1_bench_snapshot/` and `logs/` hold code and logs that the OH entries cite.

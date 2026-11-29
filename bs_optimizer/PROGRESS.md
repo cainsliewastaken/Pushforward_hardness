@@ -44,3 +44,8 @@ Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**
 - Result: branch (b); SOAP's step at about 0.4 of the way to the edge of R [F10]; pcg2 start outside R, lbmin undetermined (24/32 unstable) [F12]; every L-BFGS run left R within 25 iterations; lowest found (stand-in) is the zero step.
 - Done by the main agent itself: the code fixes, the runs, the result submission, the STATUS changes. Delegated: code audits (same auditor, delta checks), theory after-run record, knowledge fact check and merge (F10-F13), active record (A1 result section, tasks A1-T-asym and A1-T-rootlin).
 - Next: the owner decides on stage 1b; the theory admin recommends A1-T-asym first (no compute).
+
+## 2026-11-28 (main agent): A1-T-asym closed; stage 1b uses exact source zeros
+- A1-T-asym check ran (A1TASYM CHECK OK, branch D3). Contract v3: closed PASS, theory BLOCK, knowledge BLOCK (audits filed).
+- Owner's decision: "Yes, use source zeros". R comes from BEST_STEP Theorem 3 (exact source zeros, condition S), not the finite-order root test. A1-T-asym is closed as C9. The order-128 run was never made.
+- Next: stage 1b contract (worker), adapting `best_step/verification/l2bar.py` `sources()` to the bench model; four-admin audit; the owner's decision on compute. A1-T-rootlin to be rescoped against exact source zeros.

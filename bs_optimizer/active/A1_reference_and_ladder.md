@@ -145,3 +145,13 @@ Written before each later stage runs.
 **Provenance suggestions for the next run** (knowledge, theory): write `REPRO OK/FAIL` and the series/solve dtype (float64) into `provenance.txt` or `results.json`; log the actual `rootR`/`radius` discrepancy, not only pass at 1e-10.
 
 **Status:** stage 1a done. Next: A1-T-asym, then the 1b contract and the owner's decision on 1b. The other 7 states, N = 2048 and MALA remain pending as above.
+
+## Stage 1b: the edge from exact source zeros (owner's decision, 2026-11-28)
+
+- **Owner:** "Yes, use source zeros". The owner had asked: "doesn't the theory exactly tell us what the steps are?"
+- **R in stage 1b:** BEST_STEP Theorem 3 gives the radius exactly as $1/\max_u r_u(d)$, with $\tau_u$ the nearest complex zero of each source's input (tanh pole, softmax denominator, LayerNorm variance), found layer by layer. Condition (S) gives $\nabla r_u$, so the edge solve can be posed as a constrained minimisation, like the interior-point method in `best_step/verification/l2bar.py`.
+- **The root test** stays only as a cross-check. Its 24→32 drift is a property of the estimator [F10, F12]; A1-T-asym is closed (`closed/README.md#c9`).
+- **What this replaces in "What it means for stage 1b" above:** item 2 (the order and margin wait for A1-T-asym) is void. Items 1, 3 and 4 still apply, with $r_u$ in place of $\hat\rho$.
+- **Still open, to be handled in the contract:**
+  - G′: an attaining source must give a genuine output singularity; check it, for example by the residue, or by the root test agreeing.
+  - Steps on the boundary where the singularity is a branch point (BEST_STEP §8).

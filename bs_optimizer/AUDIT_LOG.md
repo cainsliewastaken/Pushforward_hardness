@@ -36,3 +36,8 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | main agent | A1-T-asym C4 (optional full-array check, ~2 min CPU, saved data only) | agreed; YC4=1 | - | active/inbox/2026-11-28_2200_worker_A1-T-asym-predictions.md
 2026-11-28 | theory | A1-T-asym derivation (theory/inbox) | partial: L1, L2.1-2.3, L2.5-2.6, L2', T1 (minus row 3), T2(a-e') mergeable; 3 fixes (row 3/L3; complex zeta; "K_rt>32 implied" only from the drift); check may run | R-H6 | active/audits/asym_derivation_theory.md
 2026-11-28 | code auditor | A1-T-asym scripts | NOT READY (B1 NNLS) then READY after fixes (B1, m3, m4) | - | active/audits/code_audit_a1tasym.md
+2026-11-28 | theory (after run) | A1-T-asym blind check (a358ee1, A1TASYM CHECK OK) | 11 held, 14 missed; branch D3 (C2, C3 fail); cause: one coherent position-0 term shared by first-token duplicates, fast L1 oscillation, slow complex-zeta beats (k* 2-6); v3 required | - | active/audits/asym_after_theory.md
+2026-11-28 | closed | A1-T-asym contract v3 | PASS (a second D3 goes to the owner first) | - | active/audits/asym_v3_closed.md
+2026-11-28 | theory | A1-T-asym contract v3 | BLOCK (covered-beat bound misapplied at solver points; gate (ii) on E4w stability, T2(f') 2x loose; D0 m*=6 not blind); prediction E4w pass ~20%, likeliest option (i) delta ~1.5-2.5% | R-H8, R-H3 | active/audits/asym_v3_theory.md
+2026-11-28 | knowledge | A1-T-asym contract v3 | BLOCK (pin predictions md5 for D0 and section 5) | R-H12 | active/audits/asym_v3_knowledge.md
+2026-11-28 | owner | A1-T-asym | closed on the owner's decision ("Yes, use source zeros"); stage 1b R from Theorem 3 source zeros | - | closed/README.md#c9
