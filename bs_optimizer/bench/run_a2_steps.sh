@@ -45,9 +45,9 @@ START=$(prov)
   echo "check_repro log: ${REPRO_LOG:-none found on $(hostname)}; its ARM line: $(grep -h '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | tail -1)"
   echo "== START"; echo "$START"; } > "$P"
 abort() { echo "ABORT: $*" | tee -a "$P"; exit 3; }
-OWN=""; for i in 1 2 3 4 5 6 7 8 9 10; do OWN=$(cat $SCRATCH/hn_logs/bso_runlock/owner 2>/dev/null)
+OWN=""; for i in 1 2 3 4 5 6 7 8 9 10; do OWN=$(cat ${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}/owner 2>/dev/null)
   read -r H_ _ _ _ C_ <<< "$OWN"; [ "${H_:-}" = "$(hostname)" ] && [ "${C_:-}" = "$$" ] && break; OWN=""; sleep 1; done
-[ -n "$OWN" ] || abort "not launched by runq.sh on this node (lock owner: $(cat $SCRATCH/hn_logs/bso_runlock/owner 2>/dev/null))"
+[ -n "$OWN" ] || abort "not launched by runq.sh on this node (lock owner: $(cat ${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}/owner 2>/dev/null))"
 echo "RUNQ OK ($OWN)" | tee -a "$P"
 for s in 5 6 7; do
   want=$(case $s in 5) echo a9c0fb6cf1e25e3021ed3687fa3335ba;; 6) echo f255250964aaf4cf1ff6ee0b38ca76f1;; 7) echo 70bcfd390e445f7d4005707c4acf4dac;; esac)

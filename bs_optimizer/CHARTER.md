@@ -291,7 +291,7 @@ No work starts without PASS from all four, recorded in the task's file and in `A
 - derivations stay with one agent and get an independent audit;
 - an agent stops when its contract is met, not later.
 
-**Compute across agents.** Every GPU run goes through `bench/runq.sh`. It holds one lock for the whole project, so only one run is ever active, on one login node.
+**Compute across agents.** Every GPU run goes through `bench/runq.sh`. It holds one lock for the whole project, so one run per lane lock (the interactive node has one lock per GPU, `RUNQ_LOCK`; owner, 2026-11-29: keep both GPUs busy), on one login node.
 
 **Simplify over time.** Each rule here encodes an assumption about what agents get wrong. A rule is removed only with the owner's approval, one at a time.
 

@@ -39,9 +39,9 @@ START=$(prov)
   echo "== START"; echo "$START"; } > "$P"
 abort() { echo "ABORT: $*" | tee -a "$P"; exit 3; }
 # one login node: this wrapper must be the child recorded in the run lock (runq.sh writes it just after the launch)
-OWN=""; for i in 1 2 3 4 5 6 7 8 9 10; do OWN=$(cat $SCRATCH/hn_logs/bso_runlock/owner 2>/dev/null)
+OWN=""; for i in 1 2 3 4 5 6 7 8 9 10; do OWN=$(cat ${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}/owner 2>/dev/null)
   read -r H_ _ _ _ C_ <<< "$OWN"; [ "${H_:-}" = "$(hostname)" ] && [ "${C_:-}" = "$$" ] && break; OWN=""; sleep 1; done
-[ -n "$OWN" ] || abort "not launched by runq.sh on this node (lock owner: $(cat $SCRATCH/hn_logs/bso_runlock/owner 2>/dev/null))"
+[ -n "$OWN" ] || abort "not launched by runq.sh on this node (lock owner: $(cat ${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}/owner 2>/dev/null))"
 echo "RUNQ OK ($OWN)" | tee -a "$P"
 [ -z "$(git -C $GITDIR status --porcelain bs_optimizer)" ] || abort "bs_optimizer has uncommitted changes"
 REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')

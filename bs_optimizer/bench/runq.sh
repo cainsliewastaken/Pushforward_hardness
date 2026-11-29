@@ -7,7 +7,7 @@
 set -u
 LABEL=$1; shift
 case "$LABEL" in *[[:space:]]*|"") echo "runq: label must be non-empty and contain no whitespace"; exit 2;; esac
-LOCK=$SCRATCH/hn_logs/bso_runlock
+LOCK=${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}   # per-lane locks on the interactive node (owner, 2026-11-29: keep both GPUs busy)
 LOG=$SCRATCH/hn_logs/runq.log
 ME=$(hostname)
 mkdir -p $SCRATCH/hn_logs

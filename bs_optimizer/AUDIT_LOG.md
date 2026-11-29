@@ -50,3 +50,4 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-29 | all four | A1 stage 2 ladder contract v1 (v2 applies all) | closed PASS, knowledge PASS, active PASS (cost slots to fill), theory FIX then PASS on v2 | - | active/audits/s2_v1_*.md
 2026-11-29 | owner | rules: R-H2a rewritten (simplest method meeting the decision's precision; complex exact methods only when needed); charter 2 likewise; root test is the default for R; CAL17 key corrected; CAL30 added | approved ("Yes, fix all three") | - | CHARTER.md 2, AUDIT_RUBRIC.md, audit_calibration/CASES.md
 2026-11-29 | owner | charter 3: stages 1-3 are tools, not gates; design starts from theory/DESIGN.md; one seed by default; OH1 revived (fixes 1-4) | owner decision | - | CHARTER.md 3, STATUS.json
+2026-11-29 | owner | per-GPU lane locks on the interactive node (runq.sh RUNQ_LOCK); A2 run done (A2_STEPS OK) | owner instruction | - | bench/runq.sh, CHARTER.md 9
