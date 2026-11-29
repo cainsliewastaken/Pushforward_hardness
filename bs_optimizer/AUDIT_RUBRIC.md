@@ -57,7 +57,7 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 - the facts in `knowledge/` that say what current optimizers do on this point;
 - why the change does better.
 
-An underived constant in a design is a FAIL unless the owner approved it explicitly. A disclosed constant is allowed only in a stated control arm.
+A constant is a FAIL only when the theory or a fact in `knowledge/` gives its value and the design uses another value instead, or when it is not disclosed. A constant the theory does not yet give is allowed when it is disclosed (name, value, source) and, where a derivation looks feasible, a task to derive it is cited or opened (owner, 2026-11-29: "we shouldn't be blocking underived constants when we don't know how to derive them").
 - **Worked example (FAIL):** transport added to SOAP's fixed $\beta_1$. The instability was predictable from measured $\eta p\lambda$.
 
 **R-H7. Explain before building (USER_RULES A16).** No new method runs while a result that bears on it is open. A result that disagrees with its prediction stops the work.

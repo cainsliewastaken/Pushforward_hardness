@@ -30,7 +30,7 @@ Any mathematics your task relies on (a formula, a bound, a stability condition, 
 4. If you need it before then, say so in your contract and mark the dependency.
 
 **What not to do:**
-- combine a derived quantity with an underived constant (charter §5.4);
+- use an arbitrary constant where the theory or a measured fact gives the value, or leave any constant undisclosed (charter §5.4; a constant the theory does not yet give is allowed, disclosed, with a derivation task where feasible);
 - call any object "the best step" unless it is the theory's object, with its check passed (rubric R-H1);
 - question the owner's definitions (R and the best step) because an estimate disagrees with them (R-H2).
 
