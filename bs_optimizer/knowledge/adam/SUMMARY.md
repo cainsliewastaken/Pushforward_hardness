@@ -1,20 +1,23 @@
-# Adam: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-28)
+# Adam: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-29)
 
-Use this page to find things; take every number from the fact it cites [AF1, AF2].
+Use this page to find things; take every number from the fact it cites [AF1, AF2, AF3, AF4].
 
 ## What it is and what it does on the bench
 
-- `torch.optim.Adam` at one rate that was never tuned (header of `FACTS.md`), measured at one seed with one run per loss, so every Adam fact is preliminary [AF1, AF2].
+- `torch.optim.Adam`, published defaults; AF1 and AF2 were measured at one rate that was never tuned, one seed, one run per loss, so they are preliminary [AF1, AF2].
 - Its step is built on its first moment, averaged with $1-\beta_1=0.1$ [AF2].
-- No end loss of Adam is recorded, so its accuracy on the bench is not known [AF1, AF2].
+- Published Adam, tuned at 3 seeds at 600 steps: CE 0.02 (mean 1.3748); MSE 0.01 (mean 16.2942), preliminary [AF3].
+- AF1 and AF2 are at the untuned rate 0.003, one seed; AF3 sweeps 0.003 among its rates [AF1, AF2, AF3].
 
 ## Strengths
 
-- None can be stated: the rate is untuned and there is no end loss [AF1, AF2].
+- At equal training flops (828 Adam steps against SOAP's 600), CE: Adam 1.3225 and SOAP 1.3419, a difference of −0.0194 (se 0.0028) with all 3 seeds lower for Adam [AF4].
 
 ## Weaknesses
 
-- None can be stated as a property of Adam for the same reasons; the measurements below are at the untuned rate [AF1, AF2].
+- At equal flops, MSE (preliminary): Adam 11.9150 and SOAP 10.8754, a difference of +1.0396 (se 0.4762), no seed lower for Adam [AF4].
+- Per step (600 each), Adam's end loss is above SOAP's on both losses: CE 1.3748 against 1.3419, MSE 16.2942 against 10.8754 [AF3].
+- MSE is not monotone in the rate above 0.01 at single seeds (seed 6: 53.0756 at 0.015, 14.1603 at 0.02) [AF3].
 
 ## Measurements (preliminary)
 
@@ -30,7 +33,8 @@ Use this page to find things; take every number from the fact it cites [AF1, AF2
 
 ## Unexplained, and the open task that covers it
 
-- Why Adam's step is often short of its line optimum on CE but not consistently on MSE: active task A3, whose prerequisite is tuning Adam (rate swept until the best rate is inside the range, 3 seeds, both losses) [AF1].
-- Adam's end loss and tuned rate: the A3 prerequisite [AF1, AF2].
+- Why Adam's step is often short of its line optimum on CE but not consistently on MSE: active task A3 stage 2a, now at the tuned rates [AF1, AF3].
 - Why Adam's early MSE steps go past the estimated edge (`edge_lin` 1.88 at step 25): no task yet (A2 covers this for SOAP only) [AF1].
 - Why the measured gain differs from the fixed $1-\beta_1$ for Adam: no task yet (OH5 concerns SOAP) [AF2, OH5].
+- Why Adam's end loss at equal flops is below SOAP's on CE and above it on MSE: no task explains it; A3 stage 2a (line optima at the tuned rates) covers one part [AF4].
+- Whether Adam's non-monotone MSE rates have the cause of SOAP's: no task (A2 covers SOAP only) [AF3, F14].

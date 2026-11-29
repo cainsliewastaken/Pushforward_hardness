@@ -1,6 +1,6 @@
-# SOAP: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-28)
+# SOAP: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-29)
 
-Use this page to find things; take every number from the fact it cites [F1c].
+Use this page to find things; take every number from the fact it cites [F1c, F16].
 
 ## What it is and what it does on the bench
 
@@ -9,7 +9,8 @@ Use this page to find things; take every number from the fact it cites [F1c].
 - Tuned rates at 3 seeds: CE 0.025 (mean 1.3419); MSE 0.015 (mean 10.88), which F1c labels preliminary [F1c].
 - The tuned rates have full provenance (start and end blocks identical) [F1c].
 - The seed-5 MSE values at rates 0.003, 0.1 and 0.3 were never rerun and have no saved log [F1, F1c].
-- Every fact below except F1c is from one seed (seed 5), so it is preliminary; F4, F6 and F7 are also from one state, and F8 from one draw per state [F4, F6, F7, F8].
+- Every fact except F1c and F14–F17 is from one seed (seed 5), so it is preliminary; F4, F6 and F7 are also from one state, and F8 from one draw per state [F4, F6, F7, F8, F14, F16].
+- F18 and F19 are from one seed and one state (CE θ_150, rate 0.025), preliminary; their region is the root-test estimate of R at order 32, not R [F18, F19].
 - F10–F13 are from one seed and one state (CE θ_150, the tuned rate 0.025), so they are preliminary; they are the first root-test facts [F10, F11, F12, F13].
 
 ## Strengths (measured)
@@ -35,6 +36,8 @@ Use this page to find things; take every number from the fact it cites [F1c].
 - At that state, directions on 1024 sequences capped at 0.999 of the linearised edge lower $L_F$ far more. The capped `ceiling` step lowers it by 0.10764 nats (297.7× SOAP's, the A1 K4 definition, not the F8 quantity) and pcg2 by 0.0940 (260.0×). Neither point has been checked against R (exact source zeros), and both use 32× the data [F11, F12, F8].
 - Those ratios are large partly because SOAP's decrease at this state is small; the absolute decreases are the headline numbers [F13].
 - One state (preliminary, log not saved): the component of $m-\bar g$ along $\bar g$ is −1% to −8% of $|\bar g|$ per tensor, which F4 reads as staleness [F4].
+- MSE failures in time (one seed per pair, preliminary): the failing run stays on the early plateau, for example seed 6 at 100.04 against 36.07 at step 100, with no upward move in steps 10–150, and the failure is not monotone in the rate (seed 5: 10.9529 at 0.03, 14.5319 at 0.02) [F14].
+- At CE θ_150 (preliminary), SOAP's one-step decrease on F is 3.2356e-4 against 0.10045 at the lowest-$L_D$ point found inside the root-test estimate, a ratio of 0.0032; that run was INCONCLUSIVE [F18].
 
 ## Other measurements (preliminary)
 
@@ -48,6 +51,11 @@ Use this page to find things; take every number from the fact it cites [F1c].
 - For SOAP's own step on F, the root-test radius changes by 6.4% from order 24 to 32, over the 5% tolerance [F10].
 - L-BFGS on $L_D$ from 0, from SOAP's step and from the capped `ceiling` step left the root-test estimate within its first 25 iterations in every run ($\hat\rho_D$ 0.20–0.21); R itself was not computed, so no interior or edge point of R was located [F12].
 - `pcgB` with 1 / 2 / 8 iterations on the batch gradient gets less with more iterations at CE 150 / 300 / 500 and MSE 500, but is flat at CE 50 (2.0 / 2.0 / 1.7) and rises at MSE 150 (0.9 / 1.3 / 2.5) [F8].
+- In the MSE failure pairs, SOAP's steps are outside the root-test estimate (an estimate of R, not validated this far out) on 0.993 of steps in both runs of 3 of 4 pairs; only at seed 6 is the fine run's median $m_B$ 0.837 [F15].
+- CE, tuned rate, 3 seeds: the line optimum along SOAP's own step (a stand-in, membership in R not checked) exceeds the step from $k_x$ 495 on at every seed; the summed one-step estimate $G_{\rm tail}$ ÷ floor is 0.0342 / 0.0336 / 0.0382 [F16].
+- Taking each step from 495 on at its one-step line optimum on fresh data raised the end loss: 1.3650 against 1.3604 (seed 5) and 1.3543 against 1.3486 (seed 7); seed 6 is not admissible [F17].
+- At SOAP's own step at θ_150, the order-1 series misses the real loss by 3.21e-4 and order 2 by 3.20e-6 [F19].
+- The ladder's order-1 rung lowers $L_F$ by 0.08980; orders 2 and 3 accepted no step from it, so the stop rule was not met [F19].
 
 ## Interpretations (open; marked as interpretations in the facts)
 
@@ -65,10 +73,14 @@ Use this page to find things; take every number from the fact it cites [F1c].
 - How much of the attainable one-step decrease SOAP gets, split into information, operator and order: A1 stage 3; the best step $d^*$ has not been computed yet [F8, F9].
 - Why the diagonal model fails, and how much the coupling matters at other states: on hold as OH4 [F6, OH4].
 - Why the measured gain differs from the fixed $1-\beta_1$, and whether that matters: on hold as OH5 [F5, OH5].
-- Why CE steps are too short late in training (from step 505): no task yet [F3].
+- Why CE steps are too short late in training (from step 505): A5 explains the shortfall as the schedule's tail below the line-optimal rate ($k_x$ 495 at the tuned rate) [F3, F16].
 - F4, F6 and F7 have no saved log, and F2–F9 have one seed: no task yet re-measures them as such [F4, F6, F7, F9].
 - Why the root test at orders 24 / 32 is unstable along some directions (6.4% for SOAP's step on F, 9.3% at the capped `ceiling` step) and stable along pcg2 (a property of the estimator): task A1-T-asym was closed on the owner's decision, because R comes from the exact source zeros and the root test is a cross-check only; where R lies along these directions is for A1 stage 1b (R from the exact source zeros) and the rescoped A1-T-rootlin [F10, F12, C9].
 - Why the root-test estimate is at or below the linearised estimate at CE θ_150 (ratio 1.19 along pcg2), while F2's order-8 batch values put it above, and whether F8's capped steps were inside R at F8's own states: task A1-T-rootlin (proposed; to be rescoped to compare the linearised edge with the exact source zeros) [F12, F2, F8].
 - Why SOAP's step lowers $L_F$ by 3.616e-4 but raises $L_D$ by 1.3e-5 at the same state: no task yet; repeating at seeds 6 and 7 (A1) would show whether this is sampling noise [F13].
 - Why fitting D outside the root-test estimate lowers $L_F$ much less than $L_D$, or raises it: the capped `ceiling` step lowers $L_D$ by 0.2104 and $L_F$ by 0.10764, and L-BFGS from it ends at $L_F$ 3.0601, against θ's 3.045327. No task yet [F11, F13].
 - Why SOAP at its tuned rate stops at about 0.4 of the root-test estimate's edge along its own direction, while capped directions on more data get many times its decrease: A1 stage 3, after a point of R is located (stage 1b) [F10, F11, F12].
+- Why the MSE failures are delayed plateau escapes with seed- and rate-dependent timing: task A2 (its root-test result gave branch C, so no design task) [F14, F15].
+- Why the one-step tail estimate (0.0353 mean ÷ floor) and the end-loss effect of greedy tail steps (−0.0046 and −0.0057) disagree in sign: no task yet; BEST_STEP §8 covers nothing beyond one step [F16, F17].
+- Why θ_150's $L_F$ is 3.045070 in F18 and 3.045327 in F13 at the same set seeds: no task yet (knowledge admin flag) [F13, F18].
+- Whether orders 2–3 change the ladder's rung at θ_150: A1 stage 2 (orders 2 and 3 did not move) [F19].

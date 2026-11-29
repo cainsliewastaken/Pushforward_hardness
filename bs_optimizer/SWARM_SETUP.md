@@ -21,7 +21,9 @@ Each agent's prompt is built from its template below, with only the task-specifi
   - theory: FIRST R-H0a (+ prediction); ROW R-H1, R-H2, R-H2a, R-H2b (after runs), R-H3, R-H6, R-H7, R-H8, R-H11, R-H14
   - knowledge: FIRST R-H0b; ROW R-H2, R-H11, R-H12, R-H14, R-S1, R-S2
   - active: FIRST R-H00; ROW R-H0a–c (as proposer) and the "Needed?" block, R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3; then CONSOLIDATED
-- **Worker:** "You are a worker on task <ID> (signed gate: active/gates/<ID>.md). Read CHARTER.md, WORKER_GUIDE.md, AUDIT_RUBRIC.md, the signed contract. Write only to held/<ID>/. No repo edits. Debug only within <compute>. Deliver code + TESTED.md for the code auditor."
+- **Worker:** must contain every field of the charter §9 brief template, or it is not sent: a line `GATE: <ID>` (the hook checks it), then **Objective** (one sentence and its charter §3 stage), **Read first** (CHARTER.md, WORKER_GUIDE.md, AUDIT_RUBRIC.md, the signed contract, and the exact files and sections), **Inputs** (states, scripts, logs), **Output** (files and format in `held/<ID>/`, plus what to return: paths and a verdict only), **Boundaries** (no repo edits, no new methods, no closing directions, no Slurm, what other agents are doing), **Done means** (the contract's stop condition), and **Compute** (whether runs are allowed; only through `bench/runq.sh` with the gate, debug limits, the one login node). Workers submit results through the main agent's commit or the inboxes (charter §9); they never edit canonical files.
+- **Admin briefs** carry the same fields. Admins and their sub-auditors write their notes in `held/<role>_admin/`, and canonical files only in their own directory.
+- **Every report and audit is labelled.** A result reaches the owner only after the audit of the admin whose job it is. Anything earlier is labelled "unaudited, under review by the <role> admin" (charter §7).
 - If the role table in `AUDIT_RUBRIC.md` changes, these templates are updated in the same commit.
 
 ## 4. Keeping it true

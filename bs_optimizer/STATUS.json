@@ -17,10 +17,10 @@
       "id": "A1",
       "file": "active/A1_reference_and_ladder.md",
       "title": "Best step and series ladder at SOAP states",
-      "stage": "stage 1b (edge solves)",
+      "stage": "1b INCONCLUSIVE (F18 draft); 2 reference-free done (F19 draft)",
       "status": "proposed",
-      "next": "reference inside Theorem 3.2 subset {max r_u<1} (owner 2026-11-28: exact-R certification stopped, C10); then stages 2-3",
-      "updated": "2026-11-28"
+      "next": "stage 3 / an MSE late state, after four-admin audit (active admin: late-state task R-H00 FAIL on CE, re-point to MSE)",
+      "updated": "2026-11-29"
     },
     {
       "id": "A1-T-asym",
@@ -58,19 +58,19 @@
       "id": "A2",
       "file": "active/A2_explain_mse_instability.md",
       "title": "Explain SOAP MSE failures above rate 0.02",
-      "stage": "-",
-      "status": "proposed",
-      "next": "contract",
-      "updated": "2026-11-28"
+      "stage": "run done (A2_STEPS OK)",
+      "status": "done",
+      "next": "facts F14, F15 being merged by the knowledge admin; contract v3 has no audit on file (knowledge admin)",
+      "updated": "2026-11-29"
     },
     {
       "id": "A3",
       "file": "active/A3_adam_vs_soap.md",
       "title": "Explain Adam vs SOAP line-optimum behaviour (needs tuned Adam)",
-      "stage": "-",
-      "status": "proposed",
-      "next": "tune Adam, then contract",
-      "updated": "2026-11-28"
+      "stage": "tuned Adam vs tuned SOAP done (bso_A3_eqflop_r2)",
+      "status": "done",
+      "next": "facts AF3, AF4 being merged by the knowledge admin",
+      "updated": "2026-11-29"
     },
     {
       "id": "A4",
@@ -85,10 +85,10 @@
       "id": "A5",
       "file": "active/A5_soap_late_steps_short.md",
       "title": "Why SOAP late CE steps are short of the line optimum",
-      "stage": "-",
-      "status": "proposed",
-      "next": "contract (re-measure F3 first)",
-      "updated": "2026-11-28"
+      "stage": "stages 1-2 done (bso_A5_line_r2, bso_A5_tail)",
+      "status": "done",
+      "next": "facts F16, F17 being merged; seed 6 of stage 2 inadmissible (FRESH SETS OVERLAP); run scripts lack a code audit on file",
+      "updated": "2026-11-29"
     },
     {
       "id": "A6",
@@ -139,9 +139,9 @@
       ],
       "file": "active/ON_HOLD_2026-11-28.md#oh1",
       "title": "Full derived design (bso)",
-      "stage": "-",
-      "status": "proposed",
-      "next": "revive on published SOAP: fixes 1-4 (published SOAP base, transport bug, line-step terms of order 2+, jvp arms capped by the root-test R); CE, 1 seed; constants later",
+      "stage": "v2 measured, 3 seeds CE + 3 seeds MSE (ungated; active admin retroactive FAIL R-H00/R-H8/R-H6, numbers kept as labelled facts)",
+      "status": "contract_pending_audit",
+      "next": "OH1 v3 (cost per step) contract to all four admins; active admin: R-H6 (underived etol, nback), R-H10 (6 GPUs on a 4-GPU node) to fix",
       "updated": "2026-11-29"
     },
     {

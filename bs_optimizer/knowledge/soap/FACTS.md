@@ -6,7 +6,7 @@
 - Cross-entropy (CE): floor 1.8415.
 - Squared error (MSE): floor 1.28.
 
-**Labels:** *measured*: the number as computed. *interpretation*: a reading, a hypothesis until explained. Everything below is **one seed**, so preliminary (USER_RULES D2), and kept out of explanations until repeated.
+**Labels:** *measured*: the number as computed. *interpretation*: a reading, a hypothesis until explained. Everything below is **one seed** unless its section says otherwise (F1b, F1c, F14–F17 have three), so preliminary (USER_RULES D2), and kept out of explanations until repeated.
 
 **Code location at run time.** The runs below used `bs_optimizer/bench_dev/`, now `bench/`. `diag.py` ran **before** its audit fixes. The pre-fix file was not kept; the current `bench/diag.py` (md5 e851081…) is the fixed version.
 
@@ -89,6 +89,8 @@ Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_swe
   - steps 125–185: `s_line` 1.1–2.2.
   - from step 205: `s_line` 0.45–1.0.
 - **Caveat (diag audit S3):** the grid could pin `s_line` at its ends.
+
+*Note (2026-11-29):* F16 measures SOAP's CE line optimum at the tuned rate 0.025, 3 seeds, scored on an independent set, with an uncapped grid. Different rate and states, so it complements F3 and does not supersede it.
 
 ## F4. SOAP's averaged gradient against the full-data gradient (measured; one state: CE, rate 0.02, step 105)
 
@@ -178,7 +180,7 @@ On the diagonal quadratic model (derived, audit S7; that model failed validation
 
 ## Not yet computed (active/A1)
 
-The best step $d^*$ with R from the exact source zeros along it (BEST_STEP Theorem 3; root test as a cross-check; charter §2, 2026-11-28); the series ladder $d_{(n)}$ for $n\ge2$; SOAP's place on it. `lbmin` (F8) is the nearest existing stand-in.
+The best step $d^*$ (R by the root test where its error is within what the decision needs, charter §2 as of 2026-11-29); a converged series ladder $d_{(n)}$ for $n\ge2$ (F19's orders 2 and 3 did not move); SOAP's place on it. F18's lowest found point is the nearest stand-in, and its run was INCONCLUSIVE.
 
 ## F1c. Tuned rate at 3 seeds, with full provenance (measured; A1 stage 0b, 2026-11-28; supersedes F1b and the F1 cells it reruns)
 
@@ -248,6 +250,8 @@ Rounded, for summaries: CE tuned mean 1.3419; MSE means 10.88 at 0.015, 19.67 at
 - the theory auditor's: MSE 0.003 at seeds 6 and 7 "about 15.3 and 16.9", measured 15.3589 and 16.9054; MSE 0.1 and 0.3 at seeds 6 and 7 "about 50–90", measured 62.9485–90.2779, the top value 0.3 above that range.
 
 *Interpretation (open, task A2):* SOAP fails abruptly and seed-dependently on MSE above about 0.02.
+
+*Note (2026-11-29, F14):* in time, the failing MSE runs stall on the early plateau and then fall slowly, with no upward move of the held-out loss in steps 10–150, and the failure is not monotone in the rate at seeds 5 and 6 [F14]. *Reproductions (2026-11-29):* the published-SOAP arm at rate 0.025 in OH1 v2 gave 1.3604 (seed 5, `bso_OH1_v2_ce`), 1.3168 (seed 6, `bso_OH1_v2_ce_s6_r3`) and 1.3486 (seed 7, `bso_OH1_v2_ce_s7_r3`), and at MSE rate 0.015 gave 12.3312, 9.2698 and 11.0251 (`bso_OH1_v2_mse_s{5,6,7}`), equal to F1c at 4 decimals; A3's `a3_summary.py` pinned all seven F1c files by md5 (`reference pinned: all 7 files match`).
 
 ## Common provenance of F10–F13 (A1 stage 1a pilot, 2026-11-28)
 
@@ -319,3 +323,124 @@ The rows are the points. The columns are the largest linearised per-source rate 
 - **On D:** $L_D$ 3.041658 → 3.041670, an **increase of 1.3e-5**. The sign rests on float64 evaluation: the float32/float64 gap is about 1.4e-5 at the pcg2 point.
 - The step is from a 32-sequence batch. The ÷ SOAP ratios at this state (F11: 297.7; pcg2: 260.0) are large partly because this denominator is small, so absolute decreases in nats are the headline numbers.
 - After the first L-BFGS block, which is outside the root-test estimate, $L_F$ was 3.0143 from 0, 3.0030 from $d_{\rm SOAP}$ and 3.0601 from the `ceiling` start (worse than θ's 3.045327), while $L_D$ fell to 2.159–2.269.
+- *Note (2026-11-29):* F18 and F19, at the same state and set seeds but a different code path, give θ's $L_F$ 3.045070 and SOAP's decrease on F 3.2356e-4; the difference from F13 is not yet explained (F18).
+
+## F14. SOAP's MSE failures above rate 0.02, in time: early-plateau stalls, no upward moves in steps 10–150 (measured; from F1c logs, nothing rerun)
+
+**Source:** worker A2 submission `knowledge/inbox/2026-11-29_1700_worker_A2-mse-plateau-fact.md`. **Labels:** measured; 3 seeds but one run per (seed, rate) cell, so each pair below is one seed: **preliminary** (USER_RULES D2). Interpretation separate.
+
+**Provenance.**
+- Logs: `$SCRATCH/hn_logs/bso_A1_sweep0b/mse_s{5,6,7}.json` (F1c; commit e4910df, clean tree, `PROVENANCE UNCHANGED`, `REPRO OK`); md5s a9c0fb6c…, f2552509…, 70bcfd39… (re-checked 2026-11-29).
+- Extraction: `$SCRATCH/hn_logs/bso_A2_plateau/extract.sh`, md5 788cc68dcd3b1b045d72d054fc0ce10c (read-only `tr`/`grep`/`awk`; outside the repo, md5 recorded); output `extract_out.txt`, md5 41968a7f0af0b1bbb98833a18e300b01 (both re-checked).
+- Field `hl`: [step, cumulative flops, held-out MSE] every 10 steps on 512 held-out sequences; floor 1.28.
+
+**Held-out MSE (raw), fine rate → failing rate, same seed:**
+
+| Pair | step 20 | step 50 | step 100 | step 300 | step 600 | F1c end ÷ floor |
+|---|---|---|---|---|---|---|
+| seed 6: 0.025 → 0.03 | 117.49 → 120.25 | 83.08 → 114.28 | 36.07 → 100.04 | 13.98 → 42.09 | 11.11 → 32.69 | 8.7015 → 25.5671 |
+| seed 7: 0.02 → 0.025 | 121.05 → 121.64 | 109.99 → 115.38 | 81.36 → 98.06 | 22.25 → 45.55 | 15.33 → 34.64 | 12.0001 → 27.1079 |
+| seed 5: 0.04 → 0.05 | 125.16 → 129.49 | 102.75 → 126.87 | 55.04 → 123.62 | 26.23 → 103.62 | 14.22 → 83.51 | 11.1451 → 65.3068 |
+| seed 5: 0.02 → 0.025 (milder) | 126.79 → 126.09 | 116.70 → 116.61 | 87.82 → 93.55 | 29.58 → 39.10 | 18.56 → 29.65 | 14.5319 → 23.2068 |
+
+**Upward 10-step moves of the held-out loss, steps 10–150:** none in any of the four failing runs. Over all MSE cells they occur only at rate 0.3 (all three seeds), at rate 0.1 at seeds 6 and 7 (not seed 5), and at seed 7, rate 0.04 (step 60, +0.2822). *(Corrected by the knowledge admin from `extract_out.txt`: the submission said "rates 0.1 and 0.3, at every seed"; seed 5 at rate 0.1 has none.)*
+
+**Not monotone in the rate** (end ÷ floor, F1c): seed 5 is at 14.5319 (0.02) and 23.2068 (0.025), against 10.9529 (0.03) and 11.1451 (0.04), then 65.3068 (0.05). Seed 6 is at 18.2686 at 0.05, against 25.5671 (0.03) and 23.8333 (0.04).
+
+*Interpretation (open, one seed per pair):* in the three clear pairs the failing run stays on the early plateau (held-out about 100–125) longer than the fine run, the gap opening between steps 20 and 100, and then falls slowly to step 600 without closing it; the milder pair has no early stall. Read with the non-monotone rates, this is consistent with a delayed, seed- and rate-dependent escape from the early plateau, not with a rate threshold or a blow-up. Task A2.
+
+## F15. SOAP's steps in the MSE failure pairs against the root-test estimate of R (measured; A2, steps 1–150)
+
+**Source:** `active/inbox/2026-11-29_worker_A2-result.md`. **Labels:** measured; each pair is one seed: **preliminary**. $m_B=1/\hat\rho_{24}$ is the **root-test estimate** of where R ends along SOAP's step [truncation: finite $K=24$], on the batch. Its 2–9% error was measured at a step inside the estimate ($\hat\rho\approx2.5$, F10/F12); it is **not validated** at the radii here ($\hat\rho$ down to about 1e-3), so values in the hundreds are orders of magnitude, not numbers. Never "R".
+
+**Provenance** (`$SCRATCH/hn_logs/bso_A2_steps/provenance.txt`): host nid200345; commit 4bec5b8 on bs-optimizer, clean `bs_optimizer/` tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_112043_nid200345.log`); `F1C JSON OK`; `PROVENANCE UNCHANGED`; `A2_STEPS OK`. md5s: `run_a2_steps.sh` 2941ce24…, `a2_steps.py` 1af79b5a…, `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `bso.py` 567a977a…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; contract v3 `active/inbox/2026-11-29_worker_A2-contract-v3.md` c6ad8864…. Results `results_s{5,6,7}.json` 6c0e624e…, 72cff280…, 7977863b… (re-checked). Analysis `$SCRATCH/hn_logs/held/a2/analyze_a2.py` 38e2f2f8732e77f9e29caaf25a094a07 (outside the repo; md5 recorded), output `analyze_a2_out.txt` 51266b5fe00b33bf88205da93e5a7d13 (re-checked). Reproduction gate: held-out at steps 10–150 equal to F1c (relative 0.0) in all 8 runs. **Audit status:** no audit of contract v3 is on file in `active/audits/` (the worker says so too).
+
+| Pair (seed: fine → failing) | share of steps 1–150 with $m_B\ge1.1$, fine / failing | median $m_B$ (steps 20–100), fine / failing | q (contract v3 §6) | fine steps with $m_B<0.9$ | failing steps with $\Delta L_P\ge0$ | pair branch |
+|---|---|---|---|---|---|---|
+| seed 6: 0.025 → 0.03 | 0.360 / 0.993 | 0.837 / 484 | 440.6 | 43 of 81 | 0.07 | A |
+| seed 7: 0.02 → 0.025 | 0.993 / 0.993 | 148 / 312 | 1.655 | 0 | 0.05 | C |
+| seed 5: 0.04 → 0.05 | 0.993 / 0.993 | 40.9 / 157 | 3.247 | 0 | 0.16 | C |
+| seed 5: 0.02 → 0.025 | 0.993 / 0.993 | 171 / 239 | 1.157 | 0 | 0.02 | B |
+
+- The only step inside the estimate in every run is step 1 (zero).
+- $m_P/m_B$ (median, a set four times larger): 0.918, 0.650, 1.720, 0.458; at least 1 at only 30–60% of steps — one sign that the estimator is unreliable this far out.
+- Pre-written rule (contract v3 §6): pairs A, C, C, B → overall **C** (mixed).
+
+*Interpretation (open, preliminary):* in 3 of 4 pairs the fine runs are also outside the root-test estimate on 99% of steps (median $m_B$ 40.9–171) and still leave the plateau, so these numbers give no support for "steps outside the estimate cause the stall"; seed 6 is the one pair where the fine run stays near or inside the estimate. The theory admin's v1 predictions (made for Theorem 3's $m$, a different object) missed on P1 (seed 6), P3 and P5; that comparison is R-H2b work for the theory admin.
+
+## F16. SOAP's late CE steps against the real-loss line optimum along its own step, at the tuned rate (measured; A5 stage 1; complements F3, does not supersede it)
+
+**Labels:** measured; **3 seeds (5, 6, 7), one state sequence per seed, CE only, preliminary** for any explanation (one run per seed). Every line optimum here is "the real-loss line optimum along SOAP's step (membership in R not checked)" — a stand-in, never "best". $G_{\rm tail}$ is **[truncation: one step at a time, additive over steps, interpolated over 10-step gaps]**.
+
+**Setting:** published SOAP (`soap.py` d90c23e2…), CE, $\eta_0$ 0.025 (F1c tuned), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay, K 600. Checkpoints every $k\equiv5 \pmod{10}$ (60 per run). Line grid $s\in[0.064,64]$ (45 log points plus $s=1$), **no cap**. $s_A$ chosen on set A (1024 fresh sequences, generator 41000+seed), scored on set B (42000+seed), disjoint from each other, the pool and the held-out set.
+
+**Provenance** (`$SCRATCH/hn_logs/bso_A5_line_r2/provenance.txt`): host login31, A100-PCIE-40GB, image ef965abd…; commit ac220ff, clean tree at start and end; `PROVENANCE UNCHANGED`; `A5 STAGE1 OK`; all seeds exit 0. md5s: `run_a5_line.sh` 4e13c147… (the contract v2 listed 0096dc86…; the committed file at ac220ff is the one run), `a5_line.py` b8847d2c…, `series.py` 3ee90f93…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…, F1c `ce_s{5,6,7}.json` a9cde7cf…, e07255da…, f386912d…. Per-seed reproduction: 60 held-out values match F1c to ≤ 1e-6 (`REPRO OK` in each log). The wrapper's `check_repro` gate is the log `check_repro_2026-11-29_105932_login31.log` (ARM line 1.3642); **the provenance file itself has no `REPRO OK` line**. Results `ce_s{5,6,7}.json` 85436eb1…, 0ab8f6ba…, 32c2adc6….
+
+| Seed | $k_x$ (first checkpoint after which $s_A>1$ throughout) | $G_{\rm tail}$ on B (nats) | $G_{\rm tail}$ ÷ floor | $G_{\rm tail,A}$ (same set) | bias A − B |
+|---|---|---|---|---|---|
+| 5 | 495 | 0.06293 | 0.0342 | 0.07523 | 0.01230 |
+| 6 | 495 | 0.05849 | 0.0336 | 0.07288 | 0.01439 |
+| 7 | 495 | 0.06963 | 0.0382 | 0.07307 | 0.00344 |
+
+Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the three SUMMARY lines). It is above the contract's stage-2 trigger 0.0063, so stage 2 ran (F17). The trigger compares a summed one-step estimate with an end-loss difference; no end-loss conclusion rests on F16.
+
+## F17. Taking each tail step at its one-step line optimum (an oracle using 1024 fresh sequences per step) gives a *higher* end loss than published SOAP (measured; A5 stage 2)
+
+**Labels:** measured; CE, rate 0.025; seeds 5 and 7 admissible, **seed 6 not admissible** (below); **preliminary**. An oracle diagnostic, not a design. Line optima: "membership in R not checked".
+
+**Setting:** identical to F16 up to $k_x=495$; from step 495 to 600 (106 steps), after each `opt.step()` the step is rescaled to $s_C$ chosen on a new fresh set C (1024 sequences, generator 43000+seed) on the same uncapped grid. Reported: end ÷ floor (mean of the last 3 held-out evaluations) and $\Delta$ = F1c tuned − stage 2, paired per seed.
+
+**Provenance** (`$SCRATCH/hn_logs/bso_A5_tail/provenance.txt`): host nid200345, A100-SXM4-80GB; commit f8d312d, clean tree at start and end; `PROVENANCE UNCHANGED`. md5s: `run_a5_tail.sh` 3a334cec…, `a5_tail.py` 6caf1f32…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…, F1c and F16 jsons. **Flags:** (i) the two scripts live in `$SCRATCH/hn_logs/held/a5/`, outside the repo, so the clean-tree check does not cover them (md5s recorded); no code audit of `a5_tail.py` is on file, though contract v2 required one before stage 2; (ii) no `REPRO OK` line in the provenance (the `check_repro_2026-11-29_115652_nid200345.log` ARM line shows 1.3642) and no wrapper OK line; (iii) **seed 6 exited 4**: `FRESH SETS OVERLAP 6` (6 sequences of C shared with the pool or held-out set, 8 duplicates within C), so its own gate failed and it printed no `REPRO OK`. Results `ce_s{5,6,7}.json` 33ae3f18…, eb11a7e6…, f50f370b….
+
+| Seed | end ÷ floor, stage 2 | F1c tuned (0.025) | $\Delta$ (F1c − stage 2) | median $s_C$ | $s_C$ at grid top | reproduction before $k_x$ |
+|---|---|---|---|---|---|---|
+| 5 | 1.3650 | 1.3604 | −0.0046 | 2.02 | 1 of 106 | 49 values ≤ 1e-6 |
+| 6 (not admissible) | 1.3227 | 1.3168 | −0.0059 | 1.73 | 1 of 106 | not printed (exit 4) |
+| 7 | 1.3543 | 1.3486 | −0.0057 | 2.02 | 2 of 106 | 49 values ≤ 1e-6 |
+
+- Flops: training 2.72e11 per seed; line search 2.41e13 per seed (89× the training flops).
+- Contract decision rule ($\Delta\ge0.0063$ on all three seeds → design target): not met; $\Delta$ is negative on both admissible seeds (and on seed 6).
+- Side by side: the one-step estimate $G_{\rm tail}$ ÷ floor was 0.0342 / 0.0382 (seeds 5 / 7, F16); the measured end-loss change is −0.0046 / −0.0057 ÷ floor in the other direction.
+
+*Interpretation (open):* a greedy one-step line optimum in the tail raises the end loss at this rate and schedule; the one-step, additive estimate of F16 does not predict the end-loss effect, not even its sign. BEST_STEP §8 covers nothing about more than one step. The prediction comparison (worker P7, P8) is the theory admin's.
+
+## F18. SOAP's one-step decrease at CE θ_150 against the lowest loss found inside the root-test estimate of R (measured; A1 reduced stage 1b, verdict INCONCLUSIVE)
+
+**Labels:** measured; **1 seed (5), 1 state (CE θ_150, published SOAP, rate 0.025), preliminary**. The region is $\{\hat\rho_{32}>1\}$, the **root-test estimate of R at order 32** (order 24 reported; error 2–9%), not R. "Lowest found" is a stand-in for the best step, never "best". The run's own verdict: **INCONCLUSIVE** (starts in the region 4/4; spread of the decrease on D across starts 0.251 > 0.10; the lowest start's check failed).
+
+**Provenance** (`$SCRATCH/hn_logs/bso_A1s1b_rt/provenance.txt`): host nid200345; commit cfd9594, clean tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_113004_nid200345.log`); `PROVENANCE UNCHANGED`; `A1S1B_RED OK`. md5s: `run_a1s1b_red.sh` 30840582…, `a1s1b_red.py` cb81eb88…, `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `bso.py` 567a977a…, `diag.py` e8510814…, `yardstick_seq.py` 4e4526aa…; contract `active/inbox/2026-11-29_1900_main_A1-stage1b-reduced-contract-v3.md` f69c1ec1…; inputs from `bso_A1s1a_pilot` (results.json b4d03042…, theta_150.pt 9fd7c960…, d_soap.pt 6c6fbf1a…, the four start tensors). Output `results.json` bf58409fcc9263e3613557a8d301bd2b (re-checked); end tensors in `tensors/`. Float64; D 1024 fresh sequences (seed 31001), F 2048 (seed 31002).
+
+| Point | $L_D$ | $L_F$ | decrease on D | decrease on F | $m=1/\hat\rho_{32}$ | $\hat\rho_{24}$ | on the region's edge | check |
+|---|---|---|---|---|---|---|---|---|
+| θ_150 | 3.040952 | 3.045070 | — | — | — | — | — | — |
+| SOAP's step | 3.040949 | 3.044746 | 2.97e-6 | 3.2356e-4 | 0.4087 | 2.5603 | no | — |
+| end from 0 | 2.896997 | 2.953885 | 0.1440 | 0.09118 | 0.9766 | 1.0350 | yes | pass |
+| end from $d_{\rm SOAP}$ | 2.872371 | 2.942582 | 0.1686 | 0.10249 | 0.9961 | 1.0493 | yes | pass |
+| end from `lbmin` (lowest $L_D$) | 2.848693 | 2.944617 | 0.1923 | 0.10045 | 0.9698 | 1.1601 | no | **fail** |
+| end from pcg2 | 2.867569 | 2.938689 | 0.1734 | 0.10638 | 0.99998 | 1.0601 | yes | pass |
+
+- SOAP's decrease on F ÷ that of the lowest-$L_D$ point: 0.0032.
+- Every solve stopped on "3 reverts in a row" (8, 19, 3 and 7 iterations).
+- **Unexplained difference with F13 (same state, same set seeds):** here θ's $L_D$ / $L_F$ are 3.040952 / 3.045070 and SOAP's decrease on F is 3.2356e-4 and on D 2.97e-6 (a decrease); F13 has 3.041658 / 3.045327, 3.616e-4, and an increase of 1.3e-5 on D. The root-test values along SOAP's step agree with F10 to 5 digits (2.56028 / 2.44652). Until this is explained (different set draw, cast or evaluation path), F13 and F18 are not to be read as the same measurement. Also seen in F19 (same code path).
+
+## F19. The order-n series at SOAP's own step, and the order-1 rung of the ladder, at CE θ_150 (measured; A1 stage 2, reference-free run)
+
+**Labels:** measured; **1 seed, 1 state (CE θ_150, rate 0.025), preliminary; no 1b reference (1b inconclusive, F18)**. $d_{(n)}$ is "the lowest found of $\Phi_n$ in $\{\hat\rho_{32}>1\}$" [truncation: order n; region = root-test estimate of R at order 32, error 2–9%]; a stand-in, never $d^*$.
+
+**Provenance** (`$SCRATCH/hn_logs/bso_A1s2_full_r6/provenance.txt`): host nid001005 (A100-SXM4-40GB); commit d55805d, clean tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_133501_nid001005.log`); `PROVENANCE UNCHANGED`; `A1S2_LADDER OK`; `YNOREF=1` (owner option 2). md5s: `run_a1s2_ladder.sh` f9c3c1ba…, `a1s2_ladder.py` 11efddf3…, `a1s1b_red.py` 974d947d… (**differs from the cb81eb88… that produced F18**; committed at d55805d), `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `bso.py` 567a977a…, `diag.py` e8510814…, `yardstick_seq.py` 4e4526aa…; contract v4 `active/inbox/2026-11-29_1400_main_A1-stage2-ladder-contract-v4.md` 8faab252…; inputs F18's results.json bf58409f… and `end_lbmin.pt` 86e222ac…. Output `results.json` 552b11314c8d87d7bd951d4c51668687.
+
+**The series at SOAP's own step** ($\Phi_n(d_{\rm SOAP})-L_D(\theta+d_{\rm SOAP})$): n = 1: 3.21e-4; n = 2: 3.20e-6; n = 3: −1.26e-6; n = 4: 1.30e-7; n = 5: 6.19e-8; n = 6: −3.30e-9. Side by side: SOAP's own decrease is 2.97e-6 on D and 3.2356e-4 on F (F18's code path).
+
+**Ladder** (orders 1, 2, 3; start (a) = the previous rung):
+
+| n | $\Phi_n$ at $d_{(n)}$ | $L_D$ | $L_F$ | decrease on D | decrease on F | $m$ | accepted steps | eligible for the stop rule |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2.899801 | 2.900360 | 2.955274 | 0.14059 | 0.08980 | 0.99953 | yes (best iteration 5 of 8) | yes |
+| 2 | 2.899474 | 2.900360 | 2.955274 | 0.14059 | 0.08980 | 0.99953 | **none** (3 reverts at iteration 3) | no |
+| 3 | 2.900408 | 2.900360 | 2.955274 | 0.14059 | 0.08980 | 0.99953 | **none** | no |
+
+- $d_{(1)}$ is on the edge of the region and not converged along it (tangential |grad| / |grad| 0.582 > 0.01); check pass.
+- Orders 2 and 3 never moved from $d_{(1)}$, so the stop rule (two consecutive eligible orders within 10%) was **not met**; the run says nothing yet about whether orders 2–3 change the rung. It is not "orders 1–3 agree".
+- SOAP's decrease on F ÷ $d_{(1)}$'s: 0.0036. Series check at SOAP's step and at the rescaled F18 point: pass; at the F18 point itself the gate does not apply (rate 0.937).
+
+*Interpretation (open, one state):* at SOAP's own step the order-1 series misses the real loss by 3.21e-4 nats, about the size of SOAP's decrease on F, while order 2 is within 3.2e-6. The theory admin compares this with its v3 notes.
