@@ -57,7 +57,7 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 - the facts in `knowledge/` that say what current optimizers do on this point;
 - why the change does better.
 
-A constant is a FAIL only when the theory or a fact in `knowledge/` gives its value and the design uses another value instead, or when it is not disclosed. A constant the theory does not yet give is allowed when it is disclosed (name, value, source) and, where a derivation looks feasible, a task to derive it is cited or opened (owner, 2026-11-29: "we shouldn't be blocking underived constants when we don't know how to derive them").
+A constant is a FAIL when (a) the theory or a fact in `knowledge/` gives its value and the design uses another value; (b) it is not disclosed; (c) the task's decision depends on its value and it is not derived; or (d) a statement is given as final (a design adopted, a closing or explanatory claim) while it rests on an underived constant. In an interim test whose decision does not depend on the constant's value (for example, it is held equal across the arms compared), a disclosed underived constant is a PASS; the result is labelled as conditional on it, and a derivation task is cited or opened where feasible (owner, 2026-11-29).
 - **Worked example (FAIL):** transport added to SOAP's fixed $\beta_1$. The instability was predictable from measured $\eta p\lambda$.
 
 **R-H7. Explain before building (USER_RULES A16).** No new method runs while a result that bears on it is open. A result that disagrees with its prediction stops the work.

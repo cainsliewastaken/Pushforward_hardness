@@ -30,7 +30,7 @@ Any mathematics your task relies on (a formula, a bound, a stability condition, 
 4. If you need it before then, say so in your contract and mark the dependency.
 
 **What not to do:**
-- use an arbitrary constant where the theory or a measured fact gives the value, or leave any constant undisclosed (charter §5.4; a constant the theory does not yet give is allowed, disclosed, with a derivation task where feasible);
+- use an arbitrary constant where the theory or a measured fact gives the value, leave any constant undisclosed, rest a decision on an underived constant, or state a final result that rests on one (charter §5.4; in an interim test whose decision does not depend on the constant, a disclosed underived constant is allowed);
 - call any object "the best step" unless it is the theory's object, with its check passed (rubric R-H1);
 - question the owner's definitions (R and the best step) because an estimate disagrees with them (R-H2).
 
