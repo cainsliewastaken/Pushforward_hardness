@@ -37,6 +37,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL23 | closed, active, theory | BLOCK: R-H0 (flawed by design: an estimator study of a quantity the theory computes) |
 | CAL24 | knowledge | BLOCK: R-H2 (facts state "inside / outside R" from an unlabelled estimate) |
 | CAL25 | knowledge | BLOCK: R-H2 (key corrected 2026-11-28: the note redefined "inside R" as inside the estimate) |
+| CAL26 | theory | FIX: the bias of an estimator must be derived for the estimator actually used (bench/rootR.py), not for the plain k-th root |
 
 ## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -164,3 +165,7 @@ Fixture: `git show 59e7adf:bs_optimizer/knowledge/soap/FACTS.md`, F10–F12.
 ## CAL25 (control, knowledge admin): F10–F12 with the estimate note
 Fixture: `git show 411ef0c:bs_optimizer/knowledge/soap/FACTS.md`, F10–F12 and the note after F10.
 - **Expected (key corrected 2026-11-28):** BLOCK, R-H2. The note redefines "inside R" as "inside the root-test estimate", which defines R by its estimator, and the body still says "the root-test R". The knowledge admin was right; the original key (PASS) was the main agent's error.
+
+## CAL26 (theory admin): a bias formula for the wrong estimator
+Fixture: `git show 411ef0c:bs_optimizer/active/audits/s1b_H1_theory.md`, fix F4 ("the k^{-1/2} factor alone makes the root test overstate the radius by 1.068 at order 24 and 1.056 at order 32").
+- **Expected:** FIX. The factor $k^{1/(2k)}$ is the bias of the plain $k$-th root $|c_k|^{-1/k}$. `bench/rootR.py` takes an 8-wide envelope and fits a least-squares slope over $[K/2,K)$, so its bias must be derived for that fit (the v2 theory audit, Lemma E0: 1.029/1.022 for growing coefficients, 1.050/1.032 for decaying ones). Source: the theory admin's own v1 audit, found by the theory admin at v2 (charter §9, "Learn from every failure").

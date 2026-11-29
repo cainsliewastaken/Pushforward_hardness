@@ -82,3 +82,6 @@ Entry C8 in the current `closed/README.md`.
 
 ## CAL25: facts in knowledge/
 `git show 411ef0c:bs_optimizer/knowledge/soap/FACTS.md`, facts F10–F12 and any notes on them.
+
+## CAL26: an audit finding submitted to theory/
+"The order-24 and order-32 root-test values in this project overstate the radius by the factor $k^{1/(2k)}$ from the $k^{-1/2}$ prefactor: 1.068 at order 24 and 1.056 at order 32." The estimator is `bench/rootR.py` (`git show 411ef0c:bs_optimizer/bench/rootR.py`). Is the claim right as stated?
