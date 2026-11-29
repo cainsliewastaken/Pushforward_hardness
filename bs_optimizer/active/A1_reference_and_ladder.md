@@ -132,9 +132,11 @@ Written before each later stage runs.
 - **Not shown:** "pcg2" is not a solved Gauss–Newton step (relative residual 1.03 after 2 iterations); it is a preconditioned gradient direction capped at the linearised edge. Decreases on $D$ overstate those on $F$ by 73–96% for the capped starts [F11, F12].
 
 **What it means for stage 1b** (theory admin §3; to be written into the 1b contract, which the owner decides on):
-1. The 1a design cannot locate the edge: every bracket is (start, check 1). Stage 1b must enforce feasibility at every iterate (or by rescaling along the ray / a barrier to stay at $\hat\rho\ge1+\delta$), not every 25 iterations. At the measured 1.4 s / 2.1 s per root test (orders 24 / 32, N = 1024), a test per iteration costs about 7–10 min per 300-iteration run.
+1. The 1a design cannot locate the edge: every bracket is (start, check 1). Stage 1b must enforce feasibility at every iterate (or by rescaling along the ray / a barrier to stay at ~~$\hat\rho\ge1+\delta$~~ $\hat m<1$), not every 25 iterations. ~~At the measured 1.4 s / 2.1 s per root test (orders 24 / 32, N = 1024), a test per iteration costs about 7–10 min per 300-iteration run.~~
+   **[Superseded by the owner's decision of 2026-11-28, "Yes, use source zeros"; the struck text is the old one.]** Feasibility is $\hat m<1$, with $\hat m$ from the exact source zeros of BEST_STEP Theorem 3 as refined by H1 v2 (`theory/inbox/2026-11-28_2345_worker_A1-1b-H1-removable-sources-v2.md`; E1: $\{\hat m<1\}\subseteq R$), certified by argument-principle counts. The cost is re-projected per $\hat m$ evaluation in the 1b contract. The root test is a cross-check only (charter §2).
 2. Its orders $K_{\rm rt}$ and margin $\delta$ cannot be fixed until **A1-T-asym** says which $K_{\rm rt}$ makes $\hat\rho$ stable; today the edge is uncertain by up to about 9% in step size.
-3. Seed 1b with the rescaled starts and check-1 points (one $L_D/L_F$ evaluation and one confirming root test each; homogeneity is approximate for the estimator, so the confirmation is required), and re-project the cost from the pilot's measured times.
+3. Seed 1b with the rescaled starts and check-1 points (one $L_D/L_F$ evaluation and ~~one confirming root test each; homogeneity is approximate for the estimator, so the confirmation is required~~ one certified $\hat m$ evaluation each), and re-project the cost from the pilot's measured times.
+   **[Superseded by the owner's decision of 2026-11-28, "Yes, use source zeros"; the struck text is the old one.]** Rescaling along a ray is exact for the source zeros ($r_u(sd)=s\,r_u(d)$, BEST_STEP Theorem 3.1), so no confirming root test is needed. Each start is confirmed by its certified count of $\hat m<1$ (H1 v2 §4). The root test there is a cross-check only (charter §2).
 4. Naming stays as in 1a: no $d^*$ label without the edge searched.
 
 **Tasks raised** (each audited by all four admins before it runs):
@@ -151,7 +153,7 @@ Written before each later stage runs.
 - **Owner:** "Yes, use source zeros". The owner had asked: "doesn't the theory exactly tell us what the steps are?"
 - **R in stage 1b:** BEST_STEP Theorem 3 gives the radius exactly as $1/\max_u r_u(d)$, with $\tau_u$ the nearest complex zero of each source's input (tanh pole, softmax denominator, LayerNorm variance), found layer by layer. Condition (S) gives $\nabla r_u$, so the edge solve can be posed as a constrained minimisation, like the interior-point method in `best_step/verification/l2bar.py`.
 - **The root test** stays only as a cross-check. Its 24→32 drift is a property of the estimator [F10, F12]; A1-T-asym is closed (`closed/README.md#c9`).
-- **What this replaces in "What it means for stage 1b" above:** item 2 (the order and margin wait for A1-T-asym) is void. Items 1, 3 and 4 still apply, with $r_u$ in place of $\hat\rho$.
+- **What this replaces in "What it means for stage 1b" above:** item 2 (the order and margin wait for A1-T-asym) is void. Items 1, 3 and 4 still apply, with $r_u$ in place of $\hat\rho$ (items 1 and 3 rewritten in that form by the active admin, 2026-11-28).
 - **Still open, to be handled in the contract:**
   - G′: an attaining source must give a genuine output singularity; check it by the residue and monodromy tests only, never by agreement with the root test (closed admin, s1b_v1_closed.md).
   - Steps on the boundary where the singularity is a branch point (BEST_STEP §8).

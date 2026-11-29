@@ -1,26 +1,48 @@
-# A1-T-rootlin. Root-test R against the linearised R (weak fact M3; F8 depends on it)
+# A1-T-rootlin. The linearised edge against R from the exact source zeros, at F2's state and F8's capped points (weak fact M3; F8 depends on it)
 
-**Status:** proposed (raised by the theory admin after A1 stage 1a, 2026-11-28; recorded by the active admin). Not audited, not approved to run. **Audited by all four admins before it runs.**
+**Status:** proposed (raised by the theory admin after A1 stage 1a, 2026-11-28; recorded by the active admin; retitled and rescoped by the active admin, 2026-11-28, after the owner's decision "Yes, use source zeros"). Not audited, not approved to run. **Audited by all four admins before it runs.**
+
+**Previous title (superseded 2026-11-28):** "Root-test R against the linearised R (weak fact M3; F8 depends on it)". Its scope compared the root test with the linearised estimate. Under charter §2, R is computed from the exact source zeros, and the root test is a cross-check only. That comparison was between two estimators, so the task is rescoped to compare the linearised edge with the exact one.
 
 ## Scope
-Explain why, at CE θ_150 (rate 0.025, seed 5), the root-test R is at or below the linearised R near the edge [F12], while F2 found it above (about 1.15–1.3×, one state, order 8, batch of 32). Separate the three differences: the state (step 105 at rate 0.02 against step 150 at 0.025), the order (8 against 24/32), and the data (a 32-sequence batch against $D$ of 1024). Then say whether F8's capped steps, at their own states, were inside the root-test R. Not in scope: re-measuring F8's decreases (that is A6), the edge solves (A1 1b).
+- **Question:** do the linearised source rates (the cap of F2, F8 and `stepgap.py` `ceiling`) put the edge inside or outside R?
+- **R** is computed exactly: $\hat m$ from the source zeros of BEST_STEP Theorem 3, as refined by H1 v2 (`theory/inbox/2026-11-28_2345_worker_A1-1b-H1-removable-sources-v2.md`; E1: $\{\hat m<1\}\subseteq R$), certified by argument-principle counts, with G′ checked by residue and monodromy.
+- **Where:**
+  - (a) at F2's own state (step 105, rate 0.02), along F2's steps;
+  - (b) at F8's capped points, at their own states;
+  - (c) at the A1 1a points at θ_150 (SOAP's step and the pcg2/`lbmin` starts), where the 1a pilot logged the linearised rates.
+- **Report:** at each point, the ratio of the top linearised rate to $\hat m$, and whether the capped step lies in $\{\hat m<1\}$.
+- **The data difference** (a 32-sequence batch against $D$ of 1024) is kept as a parameter.
+- **The root test** (orders 8, 24, 32) is reported only as a cross-check. A disagreement with $\hat m$ is a property of the estimator (C9) and blocks nothing.
+- **Not in scope:** re-measuring F8's decreases (that is A6); the edge solves (A1 1b); any study of the root-test estimator (closed, C9).
 
 ## Why the theory missed (`audits/a1s1a_theory_after.md`, M3)
 - The prediction used F2's ratio as a constant. Measured, the ratio of $1/\hat\rho_{\rm root}$ to the top linearised rate is 0.99–1.03 at SOAP's step, 0.99–1.09 at the `lbmin` start and 1.19 at pcg2 [F10, F12]: the opposite sign to F2's.
-- The theory gives no sign for this ratio, so the miss lies in the fact used (one state, preliminary), not in the theory.
-- It matters because F8 and `stepgap.py` `ceiling` both cap steps at the linearised edge; if that edge is outside R, F8's ratios may include steps beyond R (F8 note, knowledge admin).
+- **Restated 2026-11-28 (R-H2b cause (1)):** both sides of that ratio are estimates: the root test at finite order, and the source inputs linearised. The theory gives the edge exactly (Theorem 3 source zeros). So the question the theory leaves open is not a ratio of estimators. It is how far the linearised cap lies from the exact edge, which is a computation.
+- It matters because F8 and `stepgap.py` `ceiling` both cap steps at the linearised edge. If that edge is outside R, F8's ratios may include steps beyond R (F8 note, knowledge admin).
 
 ## What would settle it
-1. A written prediction of the ratio at F2's own state for each of the three differences, before any run (theory admin).
-2. Root tests, at orders 8, 24 and 32, on a 32-sequence batch and on $D$, along: F2's steps at its state; SOAP's step and the pcg2/`lbmin` points at θ_150 (saved in the 1a `tensors/`). This isolates order and data from state.
-3. Root tests of F8's capped points at their states, if they can be rebuilt from logged inputs (F8's provenance decides; otherwise rebuilt under A6's definitions).
-4. Labels: 1 seed, preliminary, unless repeated at seeds 6 and 7; the result goes to `knowledge/inbox/` as a fact, with notes on F2 and F8.
+1. A written prediction, before any run (theory admin), of the ratio of the top linearised rate to $\hat m$ and of the in/out status of each capped step. It covers F2's state, F8's points and the 1a points, on the batch and on $D$.
+2. $\hat m$, with certified counts and G′ at the attaining source, along:
+   - F2's steps at its state;
+   - SOAP's step and the pcg2/`lbmin` points at θ_150 (saved in the 1a `tensors/`);
+   - each on a 32-sequence batch and on $D$.
+
+   The linearised rates are reported next to $\hat m$, and the root test at orders 8/24/32 as a cross-check only.
+3. $\hat m$ at F8's capped points at their states, if they can be rebuilt from logged inputs (F8's provenance decides; otherwise rebuilt under A6's definitions).
+4. **Labels:** 1 seed, preliminary, unless repeated at seeds 6 and 7. The result goes to `knowledge/inbox/` as a fact, with notes on F2 and F8. A G′-inconclusive point is labelled "in $\{\hat m<1\}$ (a subset of R)", not "inside R".
 
 ## Compute
-- Root tests only, at the pilot's measured 1.4 s (order 24) / 2.1 s (order 32) per test at N = 1024 (less at order 8 and on 32 sequences); on the order of 10–40 tests plus rebuilding states (published SOAP runs of 150 steps, about 20 s each). Minutes on one login node, through `bench/runq.sh`, under the owner's compute rules. Re-projected from a smoke test in the contract.
+- **Per point:** $\hat m$ evaluations with certified counts, using the 1b code (`srcR.py`), whose projected cost is in the A1 stage 1b contract v2 §9: about 4 s per $\hat m$ evaluation and about 90 s per certified count on $D$, expected. The cost is less on 32 sequences.
+- **Points:** on the order of 10–40, plus the states to rebuild (published SOAP runs of 150 steps, about 20 s each).
+- **Where and how:** on one login node, through `bench/runq.sh`, under the owner's compute rules. The cost is re-projected from a smoke test in the contract, and stated in flops and wall time.
 
 ## Depends on / blocks
-- Uses: F2, F8 (preliminary), F10, F12; BEST_STEP Theorem 5; the 1a code (`rootR.py`, `validate_rootR.py`).
-- Its order choice should follow A1-T-asym where that is settled first; if it runs first, it states orders 24/32 as a truncation and flags (e) as in 1a.
+- **Uses:**
+  - F2, F8 (preliminary), F10, F12;
+  - BEST_STEP Theorem 3 and condition (S), and H1 v2 (it must be merged first);
+  - the 1b code (`srcR.py`, `validate_srcR.py`). That code must have passed its exact-side checks in A1 1b Phase A (outcome O3 not triggered);
+  - `rootR.py` for the cross-check only.
+- **Order of work:** it runs after the A1 1b code is validated. The earlier dependence on A1-T-asym is void, since A1-T-asym is closed (`closed/README.md#c9`).
 - **Blocks reuse of F8's numbers** (A6, A5), and the use of `ceiling`'s linearised cap as a stand-in for R anywhere.
-- Coordinate with A6 (F2 and F8 re-measurement at the tuned rates): this task tests R only; A6 must not repeat the same root tests.
+- **Coordinate with A6** (the F2 and F8 re-measurement at the tuned rates): this task tests R only, and A6 must not repeat the same $\hat m$ evaluations.
