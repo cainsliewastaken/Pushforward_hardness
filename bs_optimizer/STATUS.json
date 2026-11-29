@@ -3,7 +3,7 @@
   "baseline": {
     "optimizer": "published SOAP ($SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py, md5 d90c23e2...), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay",
     "tuned_rate": {"ce": 0.025, "mse": 0.015},
-    "source": "knowledge/soap/FACTS.md F1b (3 seeds; MSE preliminary)"
+    "source": "knowledge/soap/FACTS.md F1c (3 seeds, full provenance; MSE preliminary)"
   },
   "repro_check": {"script": "bench/check_repro.sh", "expects": "CE seed 5 rate 0.02 K=600 end/floor 1.3642"},
   "directions": [

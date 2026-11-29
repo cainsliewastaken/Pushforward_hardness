@@ -9,3 +9,10 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | theory | A1 stage 0b result | prediction HELD (MSE 0.003 s6/s7 15.36/16.91 vs about 15.3/16.9; 0.1-0.3 within 50-90 except 90.28) | - | knowledge/soap/FACTS.md F1c
 2026-11-28 | active | A1 stage 1 contract v1 | BLOCK | R-H6, R-H8, R-H10 | active/audits/audit_active_A1s1.md
 2026-11-28 | theory | A1 stage 1 contract v1 | BLOCK | R-H1, R-H2, R-H11 | active/audits/audit_theory_A1s1.md
+2026-11-28 | closed | A1 stage 1 contract v2 | BLOCK | R-H4 | active/audits/v2_closed.md
+2026-11-28 | theory | A1 stage 1 contract v2 | BLOCK | R-H1, R-H3, R-H8 | active/audits/v2_theory.md
+2026-11-28 | knowledge | A1 stage 1 contract v2 | BLOCK | R-H12 | active/audits/v2_knowledge.md
+2026-11-28 | active (consolidated) | A1 stage 1 contract v2 | BLOCK (11 required fixes; 5 owner questions answered: cheap parts first, 4 GPUs allowed, tolerances approved) | R-H1, R-H3, R-H4, R-H8, R-H10, R-H12 | active/audits/v2_consolidated.md
+2026-11-28 | closed | A1 stage 1a contract v3 | PASS (notes: record MALA; branch (b) label; STATUS cites F1c; applied) | - | active/audits/v3_closed.md
+2026-11-28 | theory | A1 stage 1a contract v3 | BLOCK (2 fixes: no d* label without the edge; exit rule and recount) | R-H1, R-H8 | active/audits/v3_theory.md
+2026-11-28 | knowledge | A1 stage 1a contract v3 | BLOCK (4 fixes: validation provenance, ceiling RNG, log capture, lbmin fact definition) | R-H12 | active/audits/v3_knowledge.md
