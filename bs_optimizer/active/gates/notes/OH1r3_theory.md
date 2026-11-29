@@ -138,3 +138,23 @@ SCORED: OH1r3_diag_a10_s5 | 1.490 (1.45–1.52) | 1.4987 | held | xsep has no ef
 
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+---
+# Scoring corrections (theory admin instance 5, theory_admin:t5, 2026-11-29 15:55), on the knowledge admin's verified flags (`held/knowledge_admin4/FLAGS_2026-11-29.md` FLAG-3, FLAG-4; ledger `held/knowledge_admin4/ledger/OH1.md` lines 37, 49). Each SCORED line below supersedes the line with the same label above.
+Decision (OH1r3_active.md, R-H00): the decision is a single identified cut (scale read, arm 1 → 6); no DECISION key line exists in that older-format note, so none is copied here.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | Where the true gain is 0, the clipped single-reading estimate makes the step follow the batch reading with weight about 0.48–0.64.
+- (a) The four provenance-failed step-1 runs finished: `bso_OH1_v3_ce/failed_provchange_1506/ce_s5_a{1,2,7,8}.json` hold full 600-step ends (read by me: 1.497139, 1.493328, 1.494369, 1.497724), equal to the _r2 reruns. Exit 4 was the end-of-run PROVENANCE CHANGED check (one bench commit mid-run). So "no measurement" was wrong: they are measurements with a provenance flag, and they confirm the _r2 values (rerun equal to 6 digits).
+- (b) The rev 3 prediction "pi1 against const: 0 ± 0.02 (not measured with jvp; pool was +0.01 at k=100)" (`held/oh1/v3/dbg/CONTRACT_rev3.md:138`) was never scored. Like-for-like debug (CE seed 5, 100 steps, both eta=line, `dbg_oh1_gpu1/log.txt:13, 23`): pi1 − const = +0.1406. "Not measured with jvp" was also false (pi1 jvp debugs 1.8875, 1.8432). The prediction is missed by 7× its band. R-H2b: cause (1), the per-direction clipped single-reading estimator (E3); the prediction failed R-H8, because it was not derived from the measured behaviour of the code's estimator that existed at the time.
+- (c) Arm 9 (gain=pool) χ, predicted "Mean pooled χ is about 0.1–0.25, as in F5 with transport, and η is about 0.01–0.02 at k=100" (`held/theory_admin3/oh1r3_miss.md:66`): run mean of the 60 logged χ = 0.172 (min 0.033, max 0.367), held; at k = 100 χ = 0.27, 0.02 above the band, missed narrowly; η at k = 100 = 0.0128, held. Against F5 (pooled along SOAP, CE 0.02: 0.046–0.224): inside on the run mean and late (0.15–0.20 from k = 400), above early (0.34–0.37 at k ≤ 30). Different optimizer state (OH1 with transport), so a comparison, not a contradiction.
+- (d) FLAG-4, pi1's χ against F5: the pi1 means 0.41–0.58 (0.43–0.50 in the T6 print) lie 2–10× above F5's 0.046–0.224, and also above the single-reading 1-dof value E[χ̂] = 0.36 at χ = 0 (E3). So pi1's time averaging and kurtosis rule raise χ̂'s bias further, rather than lowering it. That is a new, scoreable statement for P3's item 1 (the effect of pi1's averaging): predicted sign "raises the bias", now measured.
+SCORED: OH1r3_s1_a1_s5 | 1.337 (1.315–1.36) | 1.4971 (provenance flag: one mid-run bench commit; equal to _r2) | missed | as _r2: cause (1), per-direction clipped chi (ESTIMATORS E3)
+SCORED: OH1r3_s1_a2_s5 | 1.352 (1.33–1.375) | 1.4933 (provenance flag; equal to _r2) | missed | as arm 1
+SCORED: OH1r3_s1_a7_s5 | equal to arm 1 within sigma_r (absolute 1.337) | 1.4944 (provenance flag; twin difference 0.0027) | held | twin criterion held; absolute missed as arm 1
+SCORED: OH1r3_s1_a8_s5 | equal to arm 2 within sigma_r (absolute 1.352) | 1.4977 (provenance flag; twin difference 0.0044) | held | twin criterion held; absolute missed as arm 2
+SCORED: OH1_v3_rev3_pi1_vs_const | 0 ± 0.02 | +0.1406 (100-step debug, eta=line, like for like) | missed | cause (1) per-direction clipped chi (E3); R-H8: the basis "not measured with jvp" was false
+SCORED: OH1r3_diag_a9_s5 (chi) | mean pooled chi 0.1–0.25; eta 0.01–0.02 at k=100 | run mean 0.172; chi 0.27 at k=100; eta 0.0128 at k=100 | held | run mean and eta held; k=100 chi 0.02 above the band
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
+- Erratum to (d) above (theory_admin:t5): the true χ along OH1 is not known to be 0, so pi1's 0.41–0.58 above the 1-dof single-reading value 0.36 at χ = 0 does not by itself show that pi1's averaging raises the bias; it shows pi1 sits above E3's χ = 0 values and 2–10× above F5's pooled values. No sign was predicted beforehand; the averaging effect stays P3 item 1's question.
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
