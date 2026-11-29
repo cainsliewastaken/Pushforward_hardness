@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """a1s1b_red.py -- A1 stage 1b, reduced (contract active/inbox/2026-11-29_0130_main_A1-stage1b-reduced-contract-v2.md, md5
-ec5da57a1851184b592102040dde4463; plus the theory admin's note: the NNLS edge check passes at relative residual <= 0.05, fails
+ec5da57a1851184b592102040dde4463; plus thresholds set by the main agent and endorsed by the theory admin (active/audits/s1b_red_code_theory.md): the NNLS edge check passes at relative residual <= 0.05, fails
 at >= 0.2, is inconclusive in between; reported at active windows 1e-3 (the decision) and 1e-5).  MEASURE-ONLY.
 
 Region S = {d : m(d) < 1}, m(d) = max_u 1/|tau_u| over all sources (tanh, softmax denominators, LayerNorm variances) =
