@@ -49,9 +49,13 @@ for L in ("ce", "mse"):
         else:
             print("  %-6g minus tuned: non-finite at some seed" % r)
     if ref:
+        nm = nx = 0
         for s in (5, 6, 7):
             rt = load(ref, L, s)
             for r, v in tab[s].items():
                 if r in rt:
                     a, b = "%.4f" % v, "%.4f" % rt[r]
+                    nm += a == b
+                    nx += a != b
                     print(("  match " if a == b else "  MISMATCH ") + "%s seed %d rate %g: %s vs reference %s" % (L, s, r, a, b))
+        print("  reproduction against reference: %d match, %d mismatch" % (nm, nx))

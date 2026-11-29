@@ -13,9 +13,16 @@ prov() {  # the provenance block: commit, uncommitted changes (must be none), md
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
   echo "git status of bs_optimizer (must be empty):"; git -C $GITDIR status --porcelain bs_optimizer
   md5sum sweep0b.sh sweep_summary.py bso.py series.py yardstick_seq.py $SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
+  md5sum $SCRATCH/hn_logs/bso_A1_sweep0/*.json
 }
 START=$(prov)
-{ echo "host $(hostname) pid $$ start $(date -Is)"; echo "== START"; echo "$START"; } > $OUT/provenance.txt
+{ echo "host $(hostname) pid $$ start $(date -Is)"
+  echo "gpu $(nvidia-smi --query-gpu=name,uuid,driver_version --format=csv,noheader 2>/dev/null)"
+  echo "image $(shifterimg lookup nersc/pytorch:26.01.01 2>/dev/null) (nersc/pytorch:26.01.01)"
+  echo "env Y*: $(env | grep '^Y' | tr '
+' ' ')"
+  echo "check_repro log: ${REPRO_LOG:-not given}"
+  echo "== START"; echo "$START"; } > $OUT/provenance.txt
 if [ -n "$(git -C $GITDIR status --porcelain bs_optimizer)" ]; then echo "ABORT: bs_optimizer has uncommitted changes (see $OUT/provenance.txt)"; exit 3; fi
 for S in 5 6 7; do
   for L in ce mse; do
@@ -42,10 +49,17 @@ for L, s, n in need:
     except Exception as e:
         bad.append("%s: %s" % (f, e))
 print("FAILED: " + "; ".join(bad) if bad else "ALLDONE")
+sys.exit(1 if bad else 0)
 EOF
+CRC=$?
+
+if [ $CRC -ne 0 ]; then echo "COMPLETION FAILED (see above)" | tee $OUT/completion.txt; exit 5; fi
+echo "ALLDONE" > $OUT/completion.txt
 [ -z "${SMOKE:-}" ] && shifter --image=nersc/pytorch:26.01.01 python sweep_summary.py $OUT $SCRATCH/hn_logs/bso_A1_sweep0 > $OUT/summary.txt 2>&1
 END=$(prov)
 { echo "== END $(date -Is)"; echo "$END"; } >> $OUT/provenance.txt
 if [ "$START" != "$END" ]; then echo "PROVENANCE CHANGED during the run: the results are not traceable (see $OUT/provenance.txt)" | tee -a $OUT/provenance.txt; exit 4; fi
 echo "PROVENANCE UNCHANGED" >> $OUT/provenance.txt
+if [ -z "${SMOKE:-}" ] && grep -q MISMATCH $OUT/summary.txt; then echo "MISMATCH against F1b: stop and explain (see $OUT/summary.txt)"; exit 6; fi
+echo "SWEEP0B OK"
 exit 0
