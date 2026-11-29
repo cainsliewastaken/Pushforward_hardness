@@ -75,7 +75,7 @@ if [ $SMOKE = 0 ]; then
 fi
 echo "1B OK: $YIN1B ($YIN1BMD5); d_lo $YDLO ($YDLOMD5)" | tee -a "$P"
 
-timeout --signal=TERM --kill-after=120 2h15m shifter --image=$IMG python -u a1s2_ladder.py > "$YOUT/run.log" 2>&1
+timeout --signal=TERM --kill-after=120 135m shifter --image=$IMG python -u a1s2_ladder.py > "$YOUT/run.log" 2>&1
 RC1=$?
 echo "a1s2_ladder.py exit $RC1$([ $RC1 -eq 124 ] && echo ' (timeout 135m: partial results per order in results.json)')" | tee -a "$P"
 
