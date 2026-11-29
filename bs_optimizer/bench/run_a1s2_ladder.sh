@@ -1,5 +1,5 @@
 #!/bin/bash
-# A1 stage 2 ladder wrapper (contract active/inbox/2026-11-29_1900_main_A1-stage2-ladder-contract-v3.md, "Cost and compute",
+# A1 stage 2 ladder wrapper (contract active/inbox/2026-11-29_1400_main_A1-stage2-ladder-contract-v4.md (delta on v3; YNOREF=1 for the reference-free run), "Cost and compute",
 # "Provenance").  Built on run_a1s1b_red.sh.  Runs outside the image, under the project's run lock (RUNQ_LOCK lanes):
 #   ./check_repro.sh   (once, this node, after the HEAD commit)
 #   YOUT=... YIN=$SCRATCH/hn_logs/bso_A1s1a_pilot YIN1B=<1b run dir>/results.json YIN1BMD5=<its md5> YCONMD5=<contract md5> \
@@ -20,7 +20,7 @@ mkdir -p "$YOUT"
 P="$YOUT/provenance.txt"
 GITDIR=~/Pushforward_hardness
 IMG=nersc/pytorch:26.01.01
-CONTRACT=bs_optimizer/active/inbox/2026-11-29_1900_main_A1-stage2-ladder-contract-v3.md
+CONTRACT=bs_optimizer/active/inbox/2026-11-29_1400_main_A1-stage2-ladder-contract-v4.md
 REPRO_LOG=${REPRO_LOG:-$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | head -1)}
 SMOKE=0; [ "${YN:-1024}" -le 64 ] && SMOKE=1
 B1=$(dirname "$YIN1B")
@@ -66,7 +66,12 @@ if [ $SMOKE = 0 ]; then
   grep -q '"complete": true' "$YIN1B" || abort "1b run not complete"
   grep -q 'A1S1B_RED OK' "$B1/provenance.txt" 2>/dev/null || abort "1b provenance does not end with A1S1B_RED OK"
   VER=$(grep -o '"verdict": "\(STOP CONDITION MET\|INCONCLUSIVE\)[^"]*"' "$YIN1B" | tail -1)     # result.verdict, not the per-start checks
-  case "$VER" in *'"INCONCLUSIVE'*|"") abort "1b verdict is inconclusive or missing ($VER): the contract returns to the main agent";; esac
+  if [ "${YNOREF:-0}" = 1 ]; then                                  # owner option 2, 2026-11-29 (contract v4)
+    case "$VER" in "") abort "1b verdict missing";; esac
+    echo "YNOREF=1: 1b verdict accepted as reference-free run ($VER)" | tee -a "$P"
+  else
+    case "$VER" in *'"INCONCLUSIVE'*|"") abort "1b verdict is inconclusive or missing ($VER): the contract returns to the main agent";; esac
+  fi
   : "${YSMOKE:?YSMOKE (the stage 2 smoke run directory) must be set for the full run}"
   PROJ=$(grep -o '"worst_s": [0-9.eE+-]*' "$YSMOKE/results.json" 2>/dev/null | head -1 | awk '{print $2}')
   [ -n "$PROJ" ] || abort "no worst_s projection in $YSMOKE/results.json"

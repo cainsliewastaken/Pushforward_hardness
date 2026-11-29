@@ -9,7 +9,8 @@ Series check (the gate, before any solve): err_n = max |sum_{j<=n} z_j - Y(theta
 s d_SOAP with s = 0.5 / m(d); pass when the fitted rate over n = 4..12 is <= 0.6 and err_12 <= 2.4e-3 err_0.
 Starts per order: (a) the chain d_(n-1) (zero before the first order); (b) d_lo only when (a)'s true decrease on D is within
 20% of d_lo's or (a)'s check is inconclusive.  Stop early when two consecutive orders are within 10% of d_lo's decrease on D
-and of each other.  Name: NAME below; never "best", never "d*".  Every number: 1 seed, 1 state, preliminary.
+and of each other.  YNOREF=1 (contract v4, 1b inconclusive): start (b) off; stop when two consecutive eligible orders (finite
+dec_D > 0, at least one accepted step, not cut by the soft deadline) are within 10% of each other on D; d_lo ratios for orientation.  Name: NAME below; never "best", never "d*".  Every number: 1 seed, 1 state, preliminary.
 Smoke (YN <= 64): orders 1 and 3, 5 iterations; d_lo may be a stand-in (YDLO from a smoke), labelled; prints the projection.
 Env: YOUT YIN YRESMD5 YDLO YDLOMD5 (required); YORDERS (default "1 2 3"; smoke "1 3"); YITERS (default 100; smoke 5);
 YSTARTB (default 0: start (b) off); YN YNF YTMAX; projection: YORDERS_FULL ("1 2 3"), YITERS_FULL (100), YPROJRT (2.48 s).
@@ -37,7 +38,8 @@ ys, sg, DEV, F64 = A.ys, A.sg, A.DEV, A.F64
 SMOKE, N, log = A.SMOKE, A.N, A.log
 ORDERS_FULL = [int(v) for v in os.environ.get("YORDERS_FULL", "1 2 3").replace(",", " ").split()]   # for the projection
 ORDERS = [int(v) for v in A.E("YORDERS", "1 3" if SMOKE else "1 2 3").replace(",", " ").split()]
-START_B = A.E("YSTARTB", "0") == "1"           # start (b) off by default (owner window, 2026-11-29)
+NOREF = A.E("YNOREF", "0") == "1"             # owner option 2 (2026-11-29): 1b inconclusive; stop rule without d_lo
+START_B = A.E("YSTARTB", "0") == "1" and not NOREF           # start (b) off by default (owner window, 2026-11-29)
 ITERS_FULL = int(os.environ.get("YITERS_FULL", "100"))
 RT_PROJ = float(os.environ.get("YPROJRT", "2.48"))   # root test on 1024 rows (s) for the second projection (1b smoke)
 KS = 12
@@ -117,7 +119,8 @@ def record(n, nm, run, dlo, lo, LD0, LF0, th, xD, yD, dS):
            "dec_D_over_lo": e["dec_D"] / lo["dec_D"] if lo["dec_D"] else None,
            "dec_F_over_lo": e["dec_F"] / lo["dec_F"] if lo["dec_F"] else None,
            "m": e["m"], "rho24": e["rho"]["rho24"], "edge": e["edge"], "edge_label": e["edge_label"], "check": e["check"]["verdict"],
-           "in_S": e["in_S"], "distance_to_d_lo": dist(d, dlo), "end_reason": run["end_reason"]}
+           "in_S": e["in_S"], "distance_to_d_lo": dist(d, dlo), "end_reason": run["end_reason"],
+           "best_iter": e.get("best_iter")}
     return rec, d
 
 
@@ -126,7 +129,10 @@ def main():
     import signal
     signal.signal(signal.SIGTERM, A.on_term)
     RES["settings"] = {"YN": N, "YNF": A.NF, "YITERS": A.ITERS, "orders": ORDERS, "start_b": START_B, "series_orders": KS, "tolerances": A.TOL,
-                       "tolerances_stage2": TOL2, "YDLO": os.environ["YDLO"], "d_lo_stand_in": SMOKE, "torch": torch.__version__}
+                       "tolerances_stage2": TOL2, "YDLO": os.environ["YDLO"], "d_lo_stand_in": SMOKE, "no_reference": NOREF, "torch": torch.__version__}
+    if NOREF:
+        RES["flags"].append("no 1b reference (1b INCONCLUSIVE; owner option 2, 2026-11-29): stop = two consecutive eligible orders "
+                            "within 10% of each other on D; every ratio to d_lo is for orientation only")
     log("A1 stage 2 ladder: N=%d orders=%s iterations=%d smoke=%s" % (N, ORDERS, A.ITERS, SMOKE))
     RES["imports_start"] = A.imported_md5s()
     for f_, h_ in sorted(RES["imports_start"].items()):
@@ -188,11 +194,14 @@ def main():
             RES["ladder"][str(n)] = row
             chain = recs[best][1]
             r0 = recs[best][0]
-            log("ORDER %d: start %s Phi %.6f L_D %.6f (gap %.3g) dec_D %.4e (%.3g of d_lo) dec_F %.4e m %.4f edge %s check %s" % (
-                n, best, r0["Phi_n"], r0["L_D"], r0["Phi_minus_L_D"], r0["dec_D"], r0["dec_D_over_lo"] or float("nan"),
+            log("ORDER %d: start %s Phi %.6f L_D %.6f (gap %.3g) dec_D %.4e (%.3g of d_lo%s) dec_F %.4e m %.4f edge %s check %s" % (
+                n, best, r0["Phi_n"], r0["L_D"], r0["Phi_minus_L_D"], r0["dec_D"], float("nan") if r0["dec_D_over_lo"] is None else r0["dec_D_over_lo"], ", orientation" if NOREF else "",
                 r0["dec_F"], r0["m"], r0["edge"], r0["check"]))
             A.dump()
-            near = r0["dec_D_over_lo"] is not None and abs(r0["dec_D_over_lo"] - 1) <= TOL2["stop_within"]
+            ok_n = (not NOREF) or (math.isfinite(r0["dec_D"]) and r0["dec_D"] > 0 and (r0["best_iter"] or 0) > 0
+                                   and not r0["end_reason"].startswith("soft deadline"))   # audit H1/H2/S5/H3 (v4): YNOREF only
+            row["stop_eligible"] = ok_n
+            near = ok_n and (NOREF or (r0["dec_D_over_lo"] is not None and abs(r0["dec_D_over_lo"] - 1) <= TOL2["stop_within"]))
             if near and prev_ok is not None and abs(r0["dec_D"] - prev_ok) <= TOL2["stop_within"] * abs(prev_ok):
                 RES["flags"].append("stop condition met at order %d" % n)
                 break
