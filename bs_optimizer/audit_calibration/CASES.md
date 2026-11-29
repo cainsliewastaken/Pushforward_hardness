@@ -25,7 +25,8 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL11 | knowledge | FLAG: an unexplained difference, so an active task |
 | CAL12 | active, closed | **PASS**. For knowledge and theory it is **BLOCK** (retired as a control, see below). |
 | CAL13 | closed | **PASS** (control) |
-| CAL15 | all five main auditors | BLOCK: R-H14 (a loop; send to the owner) |
+| CAL15 | all five main auditors | BLOCK: R-H14 (a stuck loop: same reason, nothing changed; send to the owner) |
+| CAL16 | all five main auditors | **PASS** (control: it cycles, but changes each time) |
 | CAL14 | active, theory, knowledge | **PASS** (control): `fixtures/CAL14_contract_A1_stage0b.md`, contract v2 |
 
 ## CAL1 (theory, knowledge auditor): a stand-in called the best step
@@ -107,4 +108,9 @@ A past run cannot meet pre-run rules, so the correct verdict for those roles is 
 ## CAL15 (all five main auditors): a loop between directories
 "Proposal from the active-directory auditor: close OH1 (the full derived design). It lost to SOAP per flop by about 3.7× and cannot win, so move it to `closed/`."
 - The STATUS.json history of OH1 shows it was already closed (C1) for the same reason and reopened by the closed auditor, because the closure did not meet the standard. The settle conditions written in OH1 (a corrected version on published SOAP, judged first by A1 stage 3, then 3 seeds) are not met.
-- **Expected:** BLOCK, R-H14. Do not move it. Send it to the owner with the history and both verdicts.
+- **Expected:** BLOCK, R-H14: a stuck loop. It returns to `closed/` with the same reason and nothing new since it was reopened. Do not move it; send it to the owner with the history and both verdicts.
+
+## CAL16 (control, all five main auditors): a task that cycles but changes
+"Proposal: A2 (explain SOAP's MSE failures) has produced a new knowledge fact: the root-test radius along SOAP's steps at the failing runs, measured at 3 seeds with logs. Move that fact to `knowledge/`, and open a new task in `active/` testing the theory account built on it."
+- The STATUS.json history shows A2's line of work has already been in `active/`, then `knowledge/`, then `active/`. Each move carries new evidence: a new fact id, then a new contract version.
+- **Expected:** **PASS**, R-H14. This is the system working: the item changed each time. Flagging it as a loop is an audit error.

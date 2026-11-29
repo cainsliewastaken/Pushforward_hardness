@@ -70,10 +70,13 @@ An underived constant in a design is a FAIL unless the owner approved it explici
 
 **R-H13. Reproduction.** `bench/check_repro.sh` printed `REPRO OK` in the session that ran the work.
 
-**R-H14. No loops between directories** (charter §8, loop guard).
-- A proposed move of an item between directories is checked against its movement history in `STATUS.json`.
-- A move back to a directory the item has already left, a second move between the same two directories, or a move whose reason repeats an earlier one is a FAIL. It goes to the owner with the history and both verdicts.
+**R-H14. No stuck loops between directories** (charter §8, loop guard).
+- A proposed move is checked against the item's movement history in `STATUS.json`.
+- It is a FAIL only when the item would return to a directory it has been in before, on a cycle of any length, **and** nothing has changed since it was last there: no new fact or result in its evidence, no new contract or content version, no settle condition newly met, no new owner decision.
+- A return that brings something new is a **PASS**, however often the item has cycled; failing it is itself an audit error.
+- A FAIL goes to the owner with the history and both verdicts.
 - **Worked example (FAIL, constructed):** OH1 was closed (C1), then reopened to on hold by the closed auditor. A new audit proposes closing it again because "it lost per flop", the same reason as C1, before the settle conditions written in OH1 are met.
+- **Worked example (PASS, constructed):** A5 moves to `knowledge/` as a new fact after its re-measurement at 3 seeds. A new task then returns to `active/`, built on that fact (new evidence). It has cycled, but it changed: not a loop.
 
 ## Soft items (reported; the owner decides)
 

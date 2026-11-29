@@ -54,7 +54,7 @@ Prerequisite of stage 1: the baseline is tuned (published SOAP, 3 seeds; §4).
 6. **Claims from one seed or one state** stated as findings.
 7. **Order hard-coded at 1** (USER_RULES B2). Every series order is a parameter.
 8. **Proposing designs without a theory-backed reason** they can do better than what exists.
-9. **Loops between directories.** A task that moves from `active/` to another directory and back again (for example, closed, then reopened, then closed again; or a fact that spawns a task whose result moves the fact back) is a conflict between two directories or their auditors, not progress (owner, 2026-11-28).
+9. **Stuck loops between directories.** A task that keeps returning to the same place in the same state, on a cycle of any length, is a conflict between directories or their auditors, not progress. A task that moves around a cycle but **changes** each time (new results, new facts, a new version, settle conditions met) is the system working, and is not a loop (owner, 2026-11-28).
 
 ## 6. Gates for every task
 
@@ -141,10 +141,16 @@ Each agent gets only the inputs its task needs (the brief of §9), and returns p
 - **`bench/`** (not one of the four): shared code (model, data, harness, measurement scripts).
 
 **Loop guard** (owner, 2026-11-28: "a task going from active to another directory and then back to active in a loop is a failure case").
-- Every item (direction, fact, closed entry) carries a **movement history** in `STATUS.json`: one record per move, with date, from, to, the role that moved it, and the reason. Only the main lead writes it.
-- **A move back to a directory the item has already left is never made automatically.** The item stays where it is. The main lead sends it to the owner with its full history and the two conflicting verdicts, and nothing moves it until the owner rules.
-- The same applies to a second move between the same two directories in either direction, and to an item whose stated reason for moving repeats an earlier one.
-- **The five main auditors** (the main lead and the four directory auditors) check every proposed move against the history before it is made (rubric R-H14).
+- Every item (direction, fact, closed entry) carries a **movement history** in `STATUS.json`: one record per move. Only the main lead writes it. Each record has:
+  - date, from, to, the role that moved it, and the reason;
+  - **evidence**: the fact, result and contract-version ids the move rests on;
+  - **changed**: what is new since the item last left the directory it is moving to.
+- **A move is a stuck loop only when both hold:**
+  1. the item would return to a directory it has been in before, on a cycle of any length;
+  2. nothing about it has changed since it was last there: no new fact or result in its evidence, no new version of its contract or content, no settle condition newly met, no new decision by the owner. The same evidence offered with a reworded reason counts as unchanged.
+- **Returning with something new is not a loop** and proceeds normally, however many times the item has been around the cycle. Example: a task goes `active/` → result in `knowledge/` → new task in `active/` with that result.
+- **A stuck loop is never moved automatically.** The item stays where it is. The main lead sends it to the owner with its full history and the conflicting verdicts, and nothing moves it until the owner rules.
+- **The five main auditors** (the main lead and the four directory auditors) check every proposed move against the history before it is made (rubric R-H14). The check is whether the item has changed, not whether it has moved before.
 
 **Audits (in addition to §6):**
 - **A proposed experiment** is checked against `knowledge/` and `closed/`: has it, or something that settles the same question, already been done? A repeat is blocked unless it states what is different (seeds, size, a fixed bug) **and why that difference can change the answer**.
@@ -256,3 +262,5 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **Leads and agent numbers:** "ok we need to make sure that is defined. it should be one per directory, and a main one that manages them and also the non auditors" — on concurrent writes: "do what anthropic reccomends here, just copy what works" — on summaries: "how should we fix this? this sounds like an actual issue" — on calibration: "yes, this is a good idea" — on scale: "this setup is partially for just making sure that we stay on track. the number of active agents doesn't need to be high, this is to make sure nothing falls through the gaps."
 
 **Loops between directories:** "There is a failure case we need to be on the lookout for. There might be conflict between two of the directories and their auditors. a task going from active to another directory and then back to active in a loop is a failure case the 5 main auditors (main chat plus the 4 big auditors) need to be on the lookout for."
+
+**Loops, clarified:** "to be clear, this behavior is only a problem if its stuck in a circle, of any length. the system working as intended might end up looking like a circle as well, but its going to involve a constantly changing task that bounces between. the history you just made might flag that as a loop, but it'd be wrong. Make sure we don't do that"
