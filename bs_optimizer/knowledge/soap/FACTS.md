@@ -178,7 +178,7 @@ On the diagonal quadratic model (derived, audit S7; that model failed validation
 
 ## Not yet computed (active/A1)
 
-The best step $d^*$ with R checked by the root test along it; the series ladder $d_{(n)}$ for $n\ge2$; SOAP's place on it. `lbmin` (F8) is the nearest existing stand-in.
+The best step $d^*$ with R from the exact source zeros along it (BEST_STEP Theorem 3; root test as a cross-check; charter §2, 2026-11-28); the series ladder $d_{(n)}$ for $n\ge2$; SOAP's place on it. `lbmin` (F8) is the nearest existing stand-in.
 
 ## F1c. Tuned rate at 3 seeds, with full provenance (measured; A1 stage 0b, 2026-11-28; supersedes F1b and the F1 cells it reruns)
 
@@ -266,7 +266,7 @@ Rounded, for summaries: CE tuned mean 1.3419; MSE means 10.88 at 0.015, 19.67 at
 
 ## F10. SOAP's own step against the root-test R (measured; CE θ_150, rate 0.025)
 
-$\hat\rho$ is the root-test radius along SOAP's actual step $d_{\rm SOAP}=\theta_{151}-\theta_{150}$ (the step is at $\tau=1$), from the read-out coefficients at orders $K_{\rm rt}$ = 24 and 32 on the set. Above 1 means the step is inside R. $1/\hat\rho$ uses F2's `edge_rt` convention.
+$\hat\rho$ is the root-test radius along SOAP's actual step $d_{\rm SOAP}=\theta_{151}-\theta_{150}$ (the step is at $\tau=1$), from the read-out coefficients at orders $K_{\rm rt}$ = 24 and 32 on the set. Above 1 means the step is inside R. $1/\hat\rho$ uses F2's `edge_rt` convention. *Note (knowledge admin, 2026-11-28; values unchanged):* every $\hat\rho$ in F10 and F12 is a root-test estimate of R [truncation: finite $K_{\rm rt}$], a cross-check only; R itself is from the exact source zeros (BEST_STEP Theorem 3; charter §2; `closed/README.md#c9`), so "inside R" / "outside R" in F10–F12 means inside / outside the root-test estimate.
 
 | Set | ρ̂ at 24 | ρ̂ at 32 | 1/ρ̂ at 24 | 1/ρ̂ at 32 | Change 24→32 |
 |---|---|---|---|---|---|
@@ -275,7 +275,7 @@ $\hat\rho$ is the root-test radius along SOAP's actual step $d_{\rm SOAP}=\theta
 
 - SOAP's step is inside R on both sets, at about 0.4 of the distance to the edge along its own direction.
 - Top linearised sources (an estimate): on $D$, tanh1 0.396, tanh0 0.258, smx1 0.247; on $F$, tanh1 0.396, smx1 0.274, tanh0 0.259. No LayerNorm source is in the top three.
-- *Open (task A1-T-asym):* the change from order 24 to 32 (−4.4% on D, −6.4% on F) is larger than an isolated branch point gives, and it depends on the direction (F12), not on the distance to the edge.
+- *Open; its task A1-T-asym is closed (`closed/README.md#c9`: R from the exact source zeros, BEST_STEP Theorem 3; root test as a cross-check; charter §2, 2026-11-28):* the change from order 24 to 32 (−4.4% on D, −6.4% on F) is larger than an isolated branch point gives, and it depends on the direction (F12), not on the distance to the edge.
 
 ## F11. `lbmin` decrease ratio at CE θ_150, under the A1 K4 definition (measured; **not the F8 quantity**)
 

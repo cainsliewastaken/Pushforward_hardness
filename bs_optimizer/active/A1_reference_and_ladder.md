@@ -153,5 +153,5 @@ Written before each later stage runs.
 - **The root test** stays only as a cross-check. Its 24→32 drift is a property of the estimator [F10, F12]; A1-T-asym is closed (`closed/README.md#c9`).
 - **What this replaces in "What it means for stage 1b" above:** item 2 (the order and margin wait for A1-T-asym) is void. Items 1, 3 and 4 still apply, with $r_u$ in place of $\hat\rho$.
 - **Still open, to be handled in the contract:**
-  - G′: an attaining source must give a genuine output singularity; check it, for example by the residue, or by the root test agreeing.
+  - G′: an attaining source must give a genuine output singularity; check it by the residue and monodromy tests only, never by agreement with the root test (closed admin, s1b_v1_closed.md).
   - Steps on the boundary where the singularity is a branch point (BEST_STEP §8).

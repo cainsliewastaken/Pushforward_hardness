@@ -67,7 +67,7 @@ Any mathematics your task relies on (a formula, a bound, a stability condition, 
 
 **If your approach was tried before:**
 - state which entry it is;
-- say what is different (seeds, size, a fixed bug, the proposed object instead of a crippled version, the root-test R instead of an estimate);
+- say what is different (seeds, size, a fixed bug, the proposed object instead of a crippled version, R from the exact source zeros (BEST_STEP Theorem 3) instead of an estimate);
 - say why that difference can change the answer.
 
 Otherwise the closed admin blocks the task.

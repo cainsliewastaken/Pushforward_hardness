@@ -12,7 +12,7 @@ Per-optimizer pages: `soap/SUMMARY.md` and `adam/SUMMARY.md`. Take every number 
 
 - Not known for SOAP against Adam: Adam has no end loss and no tuned rate, and nothing compares the two at the same flop budget [AF1, AF2, F1c].
 - SOAP's diagnostics (F2–F9) were measured at CE rate 0.02 and MSE rate 0.01, not at the tuned rates; Adam's at its untuned rate; so the comparisons below are between untuned runs at one seed and are preliminary [F2, F1c, AF1].
-- SOAP alone has root-test facts, at its tuned CE rate 0.025 and one state: its step is inside R ($1/\hat\rho$ 0.3906 on D at order 24), and its one-step decrease there is 3.616e-4 nats on F. Adam has no root-test fact, so nothing compares the two against R [F10, F13, AF1].
+- SOAP alone has root-test facts, at its tuned CE rate 0.025 and one state: its step is inside the root-test estimate of R ($1/\hat\rho$ 0.3906 on D at order 24), and its one-step decrease there is 3.616e-4 nats on F. Adam has no root-test fact, so nothing compares the two against R [F10, F13, AF1].
 
 ## Side by side (preliminary; one seed, different rates)
 
