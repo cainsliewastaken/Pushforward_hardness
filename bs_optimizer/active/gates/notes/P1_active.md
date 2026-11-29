@@ -80,3 +80,30 @@ RUN: none recorded yet. There is no exact command in the contract, and the OH1-r
 R-H00: PASS
 ROW: PASS
 CONSOLIDATED: ALL_FOUR_PASS (closed, knowledge and theory ROW PASS in their latest notes; rev 6.2 adds labels only, which touch no item of theirs. Preconditions as above)
+
+# RUN lines for P1 (checked against bench/run_oh1.sh at commit 5cef8c9), 2026-11-29
+**Result: `run_oh1.sh` at 5cef8c9 cannot run P1 as contracted. A code change and a code audit are needed, so no RUN line is recorded.** Reasons, all read from the committed script:
+1. **The pinned contract is hard-coded.** With `ARMSET=v3`, `CONTRACT=bs_optimizer/active/inbox/2026-11-29_worker_OH1-r3-contract-rev6.md`, and `YCONMD5` is compared with that file, not with P1's. Setting `YCONMD5=80e0284b0df8aad376085a1556e1f965` would abort with "contract md5 is not YCONMD5". No env variable selects another contract.
+2. **No arm set matches P1's arms.** The `ARMS` list is not overridable from the environment.
+   - P1 arm 1 is `samp/gn/gnd, gne 2, xfit 1, lean 1, jsub 32, gain const, eta jvp, edge none`, and per P1 nothing else differs from v2 arm 1.
+   - v3's common settings add `"xsep":1,"ktr":1,"gdeg":1,"kedge":1`. v3 arm 3 is gain=const but uses gne 4, jsub 8 and xsep 1.
+   - v3 arm 1 (pi1, gne 2, edge none) also carries xsep 1, so it is not P1 arm 2 either.
+   - `ARMSET=v2` has P1's base settings but no lean, jsub or edge=none.
+   - xsep=1 reads the scale on separate sequences. That changes the step, so with v3 arms the "cap only" pairing against v2 that P1's rule relies on would not hold.
+3. **The required first check has no mode.** No set has v2 arm 1 + `lean=1, jsub=32, edge=R` (20 MSE steps, seed 5). The script also has no comparison of the logged held values against `bso_OH1_v2_mse_s5/mse_s5_a1.json` to ≤ 1e-6 relative.
+
+**Minimal change, for the code auditor to check:** an `ARMSET=p1` in run_oh1.sh with:
+- `CONTRACT=bs_optimizer/active/inbox/2026-11-29_1434_active-admin_P1-mse-scale-vs-cap.md` (committed, md5 80e0284b0df8aad376085a1556e1f965), requiring `YLOSS=mse`;
+- the arms (B = 32):
+  - a0 `{"opt":"soap","lr0":0.015}`;
+  - a1 `{basis samp, prec gn, trans gnd, gne 2, rint 10, xfit 1, lean 1, jsub 32, gain const, eta jvp, edge none}`;
+  - a2 = a1 with `gain pi1`;
+  - a3 (check only) = v2 arm 1 + `lean 1, jsub 32, edge R`;
+- a 20-step check that compares a3's held values with v2's json and stops on mismatch.
+Every key not named must keep oh1.py's v2 default (xsep 0, ktr/gdeg/kedge as in v2). The code auditor should confirm the defaults in oh1.py at 5cef8c9 reproduce v2's arm 1.
+
+**After that change (expected form, to be confirmed against the committed code):** run from `bench/` on one lane each. `ARMSET=p1 YLOSS=mse YCONMD5=80e0284b0df8aad376085a1556e1f965 OUT_V3=$SCRATCH/hn_logs/bso_P1_mse`, with:
+1. the 20-step check, `ARMI=3 YSEEDS=5 ... ./run_oh1.sh 20` (it must pass before anything else);
+2. smoke, `SMOKE=20 ARMI=1 ...`;
+3. then `ARMI=0|1|2 YSEEDS=5|6|7 ... ./run_oh1.sh 600`, 9 lines.
+RUN: none recorded. The committed run_oh1.sh cannot run P1's contract; the code change and code audit come first.
