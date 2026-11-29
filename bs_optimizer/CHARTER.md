@@ -97,6 +97,7 @@ It is the only writer of `STATUS.json`, `PROGRESS.md` and `AUDIT_LOG.md`, and th
   - **When not to delegate:** a part that is a handful of steps, or that needs the admin's whole picture, the admin does itself.
 - No admin agent or sub-auditor audits work it did itself.
 - Every audit also checks charter compliance, using `AUDIT_RUBRIC.md` for the items of its role.
+- **Overlap is intended.** Admins may check the same item from different sides, and a block from any admin stands (owner, 2026-11-28: "redundency isn't a problem").
 
 **Closed admin.**
 - **Has this already been done?** For every new active task, it checks against `closed/` and the movement history in `STATUS.json`: is it, or something that settles the same question, already finished or closed? If so, is the difference stated, together with why it can change the answer?
