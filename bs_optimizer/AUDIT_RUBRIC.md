@@ -47,7 +47,7 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 - **Worked example (FAIL):** code hard-coded at order 1 in transport, gain degree and source rates.
 
 **R-H4. Baseline.**
-- The baseline is published SOAP, unmodified, with its rate swept until the best rate is inside the range, at 3 seeds (knowledge F1b).
+- The baseline is published SOAP, unmodified, with its rate swept until the best rate is inside the range, at 3 seeds (knowledge F1b). Published Muon and tuned Adam are reference points measured the same way (published code unmodified, rate swept, 3 seeds); no re-implementation of either is a reference (owner, 2026-11-29).
 - Arms are compared at the same total flop budget (accuracy per flop), with one flop-counting method for all arms. Cost per step may differ ("If the old version was over 3.5 times faster at learning than soap was, its 3.5x cost woudn't be an issue").
 - **Worked example (FAIL):** a re-implementation 27% off published SOAP at rate 0.02 was used as the baseline at one rate.
 
