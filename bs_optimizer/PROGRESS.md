@@ -38,3 +38,9 @@ Entry format: `## YYYY-MM-DD — role — unit of work`, then **Done**, **Next**
 - Result: v3 and v4 were blocked; v5 has PASS from all four admins (`active/audits/v5_consolidated.md`, 10-item code checklist).
 - Charter §7: new rule "Hybrid operation and token use" (owner, 2026-11-28; verbatim in the appendix).
 - Next: fix the code-audit findings, commit, `check_repro.sh`, the smoke test, then the pilot if the worst-case projection is ≤ 3 h.
+
+## 2026-11-28 (main agent): A1 stage 1a run and merge
+- Runs (login39, one lock): check_repro REPRO OK (1.3642); smoke (crashed at the import listing, nothing measured, fixed in dccb369 after a delta code audit); smoke2 A1S1A OK; pilot A1S1A OK, VALIDATION PASSED, 94 s (`$SCRATCH/hn_logs/bso_A1s1a_pilot/`).
+- Result: branch (b); SOAP's step at about 0.4 of the way to the edge of R [F10]; pcg2 start outside R, lbmin undetermined (24/32 unstable) [F12]; every L-BFGS run left R within 25 iterations; lowest found (stand-in) is the zero step.
+- Done by the main agent itself: the code fixes, the runs, the result submission, the STATUS changes. Delegated: code audits (same auditor, delta checks), theory after-run record, knowledge fact check and merge (F10-F13), active record (A1 result section, tasks A1-T-asym and A1-T-rootlin).
+- Next: the owner decides on stage 1b; the theory admin recommends A1-T-asym first (no compute).

@@ -115,3 +115,33 @@ Written before each later stage runs.
 - **Consolidated verdict:** PASS from all four admins (`active/audits/v5_consolidated.md`), with a 10-item code checklist (C1–C10).
 - **Code:** `bench/a1s1a.py`, `bench/rootR.py`, `bench/validate_rootR.py`, `bench/run_a1s1a.sh`; under code audit before the smoke test.
 - **Owner's decision covering the run:** "Cheap parts first": the ~1 h cheap parts on one login node; the edge solves (1b) are decided after the results.
+
+## Stage 1a: result (recorded by the active admin, 2026-11-28)
+
+**Sources:** the worker's submission `active/inbox/merged/2026-11-28_1920_worker_A1-stage1a-result.md` (knowledge W1–W4 applied; the worker's point 3 withdrawn); the theory admin's after-run record `active/audits/a1s1a_theory_after.md`; the knowledge admin's check `active/audits/a1s1a_knowledge_after.md`. Numbers are in facts **F10–F13** (drafted by the knowledge admin for `knowledge/soap/FACTS.md`), not restated here. **All of it: 1 seed (5), 1 state (CE θ_150, published SOAP, rate 0.025), preliminary.**
+
+**Run:** pilot of contract v5, `$SCRATCH/hn_logs/bso_A1s1a_pilot/`, commit dccb369, clean tree, `PROVENANCE UNCHANGED`, `A1S1A OK`, `VALIDATION PASSED`; `check_repro` on the same node (login39) before the run. Traceable (knowledge admin).
+
+**Outcome.**
+- **Branch (b):** no interior candidate. Every L-BFGS run left R within its first 25-iteration block, with the gradient far from the 1e-4 test.
+- **Lowest found (stand-in): the zero step.** This is an artefact of the search, not a statement about the best step: $\nabla L_D(\theta)\ne0$ and R contains a neighbourhood of 0, so the constrained infimum is strictly below $L_D(\theta)$ (theory admin). **The best step at this state is still not computed.**
+- **Branch (c) not triggered:** SOAP's step is inside R on $D$ and $F$ [F10].
+- **Branch (e) flagged twice:** SOAP's step on $F$, and the `lbmin` start [F10, F12]. The `lbmin` start's position relative to R is undetermined at orders 24/32; the pcg2 start is outside R, stably [F12]. Neither start is feasible, so the step-back reached the zero start or SOAP's step.
+- **`lbmin` fact** under the K4 definition, not the F8 quantity [F11]. SOAP's own decrease at this state is small (it raises $L_D$) [F13], so the ÷-SOAP ratios are inflated by the denominator; headline numbers are absolute decreases in nats.
+- **Predictions** (theory admin): 15 held, 18 missed, 3 not measurable. Causes: M1 (SOAP's decrease taken from F6), M3 (root-test/linearised ratio taken from F2), M4 (classical estimates: L-BFGS speed, throughput; the pilot took 94 s against 0.5–1.1 h predicted) are weak facts or estimates, not theory; **M2 (ρ̂ unstable from 24 to 32, depending on the direction) is a theory gap.**
+- **Not shown:** "pcg2" is not a solved Gauss–Newton step (relative residual 1.03 after 2 iterations); it is a preconditioned gradient direction capped at the linearised edge. Decreases on $D$ overstate those on $F$ by 73–96% for the capped starts [F11, F12].
+
+**What it means for stage 1b** (theory admin §3; to be written into the 1b contract, which the owner decides on):
+1. The 1a design cannot locate the edge: every bracket is (start, check 1). Stage 1b must enforce feasibility at every iterate (or by rescaling along the ray / a barrier to stay at $\hat\rho\ge1+\delta$), not every 25 iterations. At the measured 1.4 s / 2.1 s per root test (orders 24 / 32, N = 1024), a test per iteration costs about 7–10 min per 300-iteration run.
+2. Its orders $K_{\rm rt}$ and margin $\delta$ cannot be fixed until **A1-T-asym** says which $K_{\rm rt}$ makes $\hat\rho$ stable; today the edge is uncertain by up to about 9% in step size.
+3. Seed 1b with the rescaled starts and check-1 points (one $L_D/L_F$ evaluation and one confirming root test each; homogeneity is approximate for the estimator, so the confirmation is required), and re-project the cost from the pilot's measured times.
+4. Naming stays as in 1a: no $d^*$ label without the edge searched.
+
+**Tasks raised** (each audited by all four admins before it runs):
+- `active/A1-T-asym.md` (M2): the asymptotic form of the coefficients; the $K_{\rm rt}$ for 1b. **Blocks the 1b contract** (R-H7).
+- `active/A1-T-rootlin.md` (M3): root-test R against the linearised R; whether F8's capped steps were inside R. **Blocks reuse of F8's numbers** (A6, A5).
+- Open in `knowledge/` (knowledge admin §4, not tasks yet): SOAP lowers $L_F$ but raises $L_D$ (needs seeds 6, 7); the `lbmin`-start run raised $L_F$ above θ's outside R.
+
+**Provenance suggestions for the next run** (knowledge, theory): write `REPRO OK/FAIL` and the series/solve dtype (float64) into `provenance.txt` or `results.json`; log the actual `rootR`/`radius` discrepancy, not only pass at 1e-10.
+
+**Status:** stage 1a done. Next: A1-T-asym, then the 1b contract and the owner's decision on 1b. The other 7 states, N = 2048 and MALA remain pending as above.

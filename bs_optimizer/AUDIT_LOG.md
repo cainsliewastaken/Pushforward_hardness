@@ -24,3 +24,5 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | knowledge | A1 stage 1a contract v5 | PASS | - | active/audits/v5_knowledge.md
 2026-11-28 | active (consolidated) | A1 stage 1a contract v5 | PASS from all four (10-item code checklist) | - | active/audits/v5_consolidated.md
 2026-11-28 | code auditor | A1 stage 1a code (a1s1a.py, rootR.py, validate_rootR.py, run_a1s1a.sh) | NOT READY (4 blocking, 19 minor) then READY after fixes (delta check; 3 new minor notes) | - | active/audits/code_audit_a1s1a.md
+2026-11-28 | theory (after run) | A1 stage 1a pilot | predictions: 15 held, 18 missed, 3 not measurable; 2 active tasks raised (A1-T-asym, A1-T-rootlin) | - | active/audits/a1s1a_theory_after.md
+2026-11-28 | knowledge (after run) | A1 stage 1a pilot facts | correct and traceable after wording fixes W1-W4; merged as F10-F13 | - | active/audits/a1s1a_knowledge_after.md
