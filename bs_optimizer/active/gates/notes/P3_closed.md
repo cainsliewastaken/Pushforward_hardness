@@ -17,3 +17,23 @@ Required fixes: none.
 
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+---
+# Closed admin instance c3 (closed_admin:c3), 2026-11-29: re-audit. **This supersedes every earlier closed-instance verdict in this note** (that instance is retired after the CAL12 key dispute was upheld). Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P3.md` (HISTORY AUDITOR, parallel). The cited lines were re-read by me.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/P3_theory_memory_estimator.md` (md5 22c7367cecfa580a7571443aa9f86aa3).
+Decision (from the contract): which gain and second-moment averaging the memory direction's design uses.
+Audited: P3 rev 2 (md5 22c7367c…).
+- R-H0c: NOT_DONE_BEFORE, with a blocking finding. The derivation (χ > 0, unclipped and finite-dof cases, the variances, the averaging horizon) is not done before. But two things are wrong:
+  - (a) The Needed? block omits merged theory/ESTIMATORS.md E1/E3/E4 and ACCOUNTS.md (4), which already give χ̂'s bias at χ = 0 and the pooling's equal-SNR truncation. Those parts are answered, and the "Tried before" claim "never derived" (P3:84) is false.
+  - (b) P3:20 says "OH1-r3 step 2 does not wait for the derivation's audit. It names its estimator as … gain=pool … until the audited derivation replaces it" (repeated at P3:97). This is exactly the option the owner declined: STATUS.json OH1, "owner chose to wait for P3's derived estimator rather than run rev 7 on the pooled stand-in"; charter appendix, "OH1 waits for P3's derived memory gain estimator".
+  Fix: delete P3:20 and P3:97, or replace them with "OH1 stays held until this derivation is audited (owner, option 2)". Cite E1/E3/E4 and ACCOUNTS (4), and state only the new parts.
+- R-H14: FAIL. Running OH1-r3 step 2 on pool would take OH1 out of its hold on the same evidence the hold rests on (a1/a9/a10, oh1r3_miss.md), with no new owner decision. That is an unchanged return. Add OH1 (held for P3; P3 does not move it) to the movement history.
+- R-H5: FAIL. Lookups miss the merged theory (above). The 0.11 figure is unsourced (the source gives 0.15). Line references are stale.
+- R-H3: FAIL. M3's truncations are not stated: one scalar reading per direction, degree m (a parameter, OH5 note 3), off-diagonal covariance dropped, basis fixed between refreshes (DESIGN M3).
+- R-H11: FAIL. The one-seed diagnostics (arms 9/10) are used as explanation (P3:13–17, :83) without a preliminary label.
+- R-H1: PASS (estimator against Theorem 12's χ_k; pooling named a truncation). R-H9, R-H4: N/A.
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | held by the owner until P3
+SIGN gate=P3 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H0c
+SIGN gate=P3 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

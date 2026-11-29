@@ -28,3 +28,18 @@ QUOTE: "Precision that decision needs: an estimator whose bias in χ is below ab
 - Fix 3 (non-blocking): Lookups should name the pool diagnostic's run (label and log) as the measured input that this derivation's item 3 will be checked against.
 ROW: PASS
 CONSOLIDATED: PENDING (closed note in; knowledge and theory notes not yet in)
+
+# Round 2: P3 rev 2 (active_admin:a3, calibrated 13/13; not the proposer), 2026-11-29
+CONTRACT: held/active_admin/proposals/P3_theory_memory_estimator.md (not yet committed; md5 22c7367cecfa580a7571443aa9f86aa3)
+DECISION: which gain and second-moment averaging the memory direction's design uses. That covers OH1-r3's step 2 and any memory design after it. The options:
+AUTHOR: active_admin (instance 1, proposer)
+QUOTE: held/active_admin/proposals/P3_theory_memory_estimator.md | OH1-r3 step 2 does not wait for the derivation's audit. It names its estimator as a stated truncation
+Hard rules first. This is a derivation with no GPU and no allocation. The optional CPU simulation takes seconds on login05, the node this session already uses, so R-H10 passes and R-H13 does not apply (no GPU run).
+R-H00 PASS on the derivation itself. The decision is the memory design's gain and averaging, options (i)–(iii). The precision is stated on the quantity that sets the step, the effective weight w = E[χ̂ν²]/E[ν²], with bias below 0.05 at χ ≈ 0. Effort is medium, one session plus the theory audit. The stop condition covers items 1–3, with a fallback if item 2 cannot be derived. Theory backing (R-H6) is BEST_STEP Theorems 11–12, M3/M3a and DESIGN §0 item 3. R-H8: predictions are numeric (the theory admin's simulation table, the proposer's ranges). R-H5: Lookups present; OH5 and OH3 are cited and not moved (R-H14). The Needed? block is present.
+ROW FAIL on one line, the quoted "Order of work" sentence. The charter appendix (2026-11-29, "OH1-r3 held for P3") records the owner's choice: "OH1 waits for P3's derived memory gain estimator." P3 rev 2 says OH1-r3 step 2 "does not wait for the derivation's audit" and may run with gain=pool as a stated truncation. That contradicts an owner decision, and an admin note cannot override it. My predecessor's non-blocking fix 7 introduced the sentence; that fix was itself the error. Required fix: strike it, or replace it with "OH1-r3 step 2 waits for the audited derivation (owner, option 2); running it earlier with gain=pool needs the owner's yes". It goes to the owner through the main agent if the proposer wants it kept. Nothing else changes.
+Code audit needed: NO for P3 itself (no GPU). If the CPU simulation's numbers enter the theory/inbox submission, the theory admin checks them as part of the derivation.
+R-H00: PASS
+SIGN gate=P3 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=22c7367cecfa580a7571443aa9f86aa3 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: FAIL
+SIGN gate=P3 role=active rule=ROW verdict=FAIL by=active_admin:a3 contract_md5=22c7367cecfa580a7571443aa9f86aa3 items=R-H00,R-H6,R-H14
+CONSOLIDATED: BLOCKED (active: one-line fix, the OH1-r3 step-2 sentence contradicts the owner's option 2; the closed, knowledge and theory notes on rev 2 are not yet in)

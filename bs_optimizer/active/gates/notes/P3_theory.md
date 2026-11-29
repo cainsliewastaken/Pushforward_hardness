@@ -64,3 +64,22 @@ Text only.
 
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
+
+---
+# Delta audit, rev 2 (P3 md5 22c7367cecfa580a7571443aa9f86aa3; theory admin 3; one round with the other admins, SWARM_SETUP §2a)
+- **R-H0 hard rules:** the Decision, Needed? and Lookups blocks are present.
+- **Fix 1 (R-H00): done.** QUOTE: "the quantity that sets the step is **the effective weight of the reading, w = E[χ̂ν²]/E[ν²]**". The bias of w below about 0.05 at χ ≈ 0 is the requirement; E[χ̂] is reported alongside. PASS.
+- **Fix 2 (R-H0a): done.** Theorem 11's within-batch ς² with |B| − 1 dof is in R-H0a and in item 1 (a)/(b).
+- **New since rev 1:** theory/ESTIMATORS.md E3 now holds exact Gaussian single-reading values at χ = 0:
+  - exact ς²: E[χ̂] ≈ 0.151, w ≈ 0.484;
+  - two halves: E[χ̂] = 1 − 2/π, w = 2/π.
+  - Item 1 should cite E3 and extend it to χ > 0 and to the code's time-averaging, rather than re-derive it.
+  - Non-blocking.
+- **R-H1b (theory-to-code trace):** P3 is a derivation, so no code computes a theory quantity in this task. The estimators it studies (`bso.pi1_update`, `gain=pool`) are traced in ESTIMATORS E3–E4 against M3 and Theorems 11–12. PASS.
+- **Prediction:** unchanged from rev 1, with item 1's single-reading values now exact (E3).
+  - Item 3 first: the pool is the gain of the summed reading, exact for the energy-weighted mean gain (E4), and over-gains low-SNR directions when used per direction (70%).
+  - Item 2: a bias in w below 0.05 needs a time window of about 130 readings, or pooling (80%).
+- **Row:** R-H00, R-H1, R-H1b, R-H3, R-H6, R-H7, R-H8, R-H11 and R-H14 all PASS. R-H2 and R-H2a are N/A.
+
+R-H0a: PARTLY_ANSWERED
+ROW: PASS

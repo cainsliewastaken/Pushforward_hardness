@@ -17,4 +17,10 @@ QUOTE: X='"eta":"jvp","xfit":1,"lean":1,"jsub":32'
   - Non-blocking labels: E2 for arm 1; lamavg=pi1.
 - v3 path unchanged: PASS (base = HEAD, label byte-identical, guarded lines, harness IDENTICAL).
 - Repro design run_oh1(arm, 20, make_pool(600)): PASS. It is correct and needed, because make_pool(20) changes y.
-CODE: FAIL
+# Delta: revision 3 (run_oh1.sh 82d40aaef0d6cd06aad3c7aede94caae, check_p1_repro.sh 3342504eea0a18cb639f471d34139061); CODE_AUDIT.md md5 now 600be4dd81a2a571ce322ab9bec2c508
+QUOTE FILE: $SCRATCH/hn_logs/held/P1/run_oh1.sh
+QUOTE: X='"eta":"jvp","xfit":1,"lean":0,"jsub":32'
+- F1 fixed. On CPU, PCHK and arm 1 are BITWISE equal to v2 arm 1's keys (arm 1 with edge none), checked by held/code_auditor2/rev3.py.
+- The E2 and lamavg=pi1 labels are in SUMLBL. The v1/v2/v3 paths are unchanged.
+- At commit: re-pin YCONMD5 and the "rev 6.2" text to the contract's rev 7.1 (on disk it is still 80e0284b…).
+CODE: PASS

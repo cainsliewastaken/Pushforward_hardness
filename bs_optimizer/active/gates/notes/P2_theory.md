@@ -109,3 +109,17 @@ QUOTE: information effect I = ½[(b − a) + (d − c)];
 
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+---
+# Run scoring (SWARM_SETUP §2b, R-H2b0; theory admin 3)
+Details in `$SCRATCH/hn_logs/held/theory_admin3/P2_after_run.md`.
+
+SCORED: a1s3_smoke | smoke passes; one root test ≤ 60 s | A1S3 OK; root test 1.70 s; peak 3.0 GB | held | smoke criteria
+SCORED: a1s3 (memory share, nats) | 0.80 (0.60–0.95) | 0.954 | missed | narrow; O at θ_150 is edge-bound (ESTIMATORS E8) and corner c is not a G⁺ solve (CG residual 3.41)
+SCORED: a1s3 (memory share, shares reading) | 0.80 (0.60–0.95) | 0.927 | held |
+SCORED: a1s3 (P(O ≤ 0 at both states)) | 10% | O > 0 at both | held |
+SCORED: a1s3 (corners) | 8 corner ranges (P2_after_run.md §1) | 6 of 8 in range | missed | corner a θ_150 4x high (SOAP gets 0.17 of its line optimum there; F3 was a weak basis); corner c θ_150 just above its range (stand-in)
+SCORED: a1s3 (interaction X > 0 at both states) | 85% | θ_150 −0.0070, θ_500 +0.0064 | missed | edge binding at θ_150
+
+R-H0a: PARTLY_ANSWERED
+ROW: PASS

@@ -124,3 +124,18 @@ RUN: none recorded. The committed run_oh1.sh cannot run P1's contract; the code 
 R-H00: PASS
 ROW: FAIL (fix 6: drop arm 2, the mislabelled pi1 stand-in with no decision left to serve; R-H8, R-H1)
 CONSOLIDATED: BLOCKED (active: fix 6; also the run_oh1.sh ARMSET=p1 code change and its audit before any GPU time)
+
+# Delta audit: P1 rev 7.1 (active_admin:a3, calibrated 13/13; separate instance from the proposer), 2026-11-29
+CONTRACT: held/active_admin/proposals/P1_mse_scale_vs_cap.md (not yet committed to active/; md5 6e02f8a44913b68cef90f09b427f08a2, to be re-signed against the committed copy)
+DECISION: how the MSE contract for OH1-r3 sets its scale.
+AUTHOR: active_admin (instance 1, proposer)
+QUOTE: held/active_admin/proposals/P1_mse_scale_vs_cap.md | arm 1 and the reproduction-check arm use **`lean=0`** (v2's full path)
+Hard rules first. No GPU time is asked for now. No allocation exists. The primary plan is one lane of the next owner-approved shared 4-GPU node, with account, QOS and time limit stated at request. The fallback is login05's GPU through runq.sh's default lock. This session runs on login05 (hostname checked), so the fallback keeps all code on one login node. runq.sh line 10 gives per-lane locks via RUNQ_LOCK, so packing P1 onto a shared node is supported. The fallback has a memory check: login05 shows 36949 of 40960 MiB in use now, and the check makes the run wait rather than squeeze in.
+R-H00 is unchanged from my predecessor's PASS. The decision is (a)/(b)/(c) on the MSE scale, with a 15% band tied to gaps of 13–52%, and the effort is small (about 3.5e12 flops, about 10 min). Arithmetic checked: 600 × 13.02 F × 1.51e8 = 1.18e12 per seed. One note: every result is conditional on gain=const. OH1-r3 now waits for P3's gain (owner, option 2), so the MSE contract that uses P1 must say whether the cap result carries over to the derived gain. Outcome (c), a no-cap divergence, carries regardless, so R-H00 stays PASS.
+Fix 6 is applied. Arm 2 (pi1) is gone with its predictions and side-by-side lines, and the rule never rested on it, so R-H8 and R-H1 now PASS. Rev 7.1 sets lean=0, after the code auditor found 2.4e-4 at step 3. With that, arm 1 differs from v2 arm 1 only in edge=none, and a 20-step ≤1e-6 reproduction check stops the task if not. The R-H1 labels for xfit and lamavg=pi1 are disclosed and held equal across the compared arms, which passes R-H6 as corrected. R-H5: Lookups present. R-H14: OH1 is on hold, nothing is moved, not a loop. R-H13: check_repro is in the run order. R-S3: 2 arms × 3 seeds, no more than the question needs. R-H2b0: there are no prior runs of this task to score.
+Code audit needed: YES. run_oh1.sh has ARMSET v1/v2/v3 only (lines 28 and 34), with no p1. P1_code.md's last verdict is CODE: FAIL (15:36). Theory must delta-check the rev 7.1 labels (xfit, lamavg) against its rev-3 predictions, since those predictions were for arms run at lean=1.
+R-H00: PASS
+SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=6e02f8a44913b68cef90f09b427f08a2 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: PASS
+SIGN gate=P1 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14
+CONSOLIDATED: PENDING (rev 7.1: closed and knowledge ROW PASS stand, since rev 7/7.1 touch none of their items; the theory delta on the rev 7.1 labels is not yet in; the ARMSET=p1 code and a CODE PASS are needed before any GPU time; no RUN lines until the code is committed)

@@ -42,3 +42,21 @@ Delta rev 5.2 (md5 d40099b3a7e38f27ab4fcbf8df7f9fa2): the decision now uses a pr
 
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+---
+# Closed admin instance c3 (closed_admin:c3), 2026-11-29: re-audit. **This supersedes every earlier closed-instance verdict in this note** (that instance is retired after the CAL12 key dispute was upheld). Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P2.md` (HISTORY AUDITOR, parallel). The cited lines were re-read by me.
+Contract: `bs_optimizer/active/inbox/2026-11-29_1434_active-admin_P2-stage3-decomposition.md` (md5 d40099b3a7e38f27ab4fcbf8df7f9fa2).
+Decision (from the contract): which of the owner's two directions gets the next design effort (charter §3.4, "Prioritise by loss value").
+Audited: rev 5.2 (md5 d40099b3…), the version that ran (result F20). This is a post-run re-check. The run is done and nothing here stops it retroactively.
+- R-H0c: NOT_DONE_BEFORE. Stage 3 had not been run. The OH4 ruling of the earlier instance is upheld: P2 does not settle OH4 (1 seed, 2 states, CE only, no diagonal model), and no owner decision is needed.
+- R-H9: N/A. R-H14: PASS. R-H5: PASS (the A1 pending item was decided, P2:43–49).
+- R-H1: FAIL (post-run). The contract named corner c as −G_D⁺m and gave the CG iteration count as a truncation parameter. It stated no error for that stand-in against its own factor-2 precision on O, and set no residual acceptance rule. m (an average of past gradients) is not in range(G_D), so CG does not give the least-norm solution. The result (FACTS F20): residual 3.41 at θ_150, "O at θ_150 (0.001126) is undetermined in sign". The decision survives (memory share 0.92–0.97 for c in [0, 2×]), but the named object was not computed. The earlier PASSes at rev 3 and 5.2 missed this, which was foreseeable by design.
+  Fix: annotate A1 stage 3 that corner c is a CG(250) stand-in and the allocation is conditional on it. Open the corner-c redo as an active/ task with an acceptance rule (projected RHS or MINRES; residuals at 64/250/1000; accept at about 0.1 or below) before O at θ_150 or any operator claim is cited.
+- R-H3: PASS (order-1 GN, CG count and region with its 2–9% error stated). R-H4: PASS (published SOAP CE 0.025). R-H11: PASS (fact labelled 1 seed, 2 states, CE only, preliminary).
+- Closed housekeeping done here: C11 reopen condition (b) now records that F20 does not decide the operator part at θ_150.
+- For the main agent: STATUS.json A1 is stale and has no P2/F20 record. The ON_HOLD:95 cross-reference sits under the #oh5 anchor.
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | **What would settle it:** the same validation at several states, both losses, 3 seeds, with the logs saved.
+SIGN gate=P2 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=d40099b3a7e38f27ab4fcbf8df7f9fa2 items=R-H0c
+SIGN gate=P2 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=d40099b3a7e38f27ab4fcbf8df7f9fa2 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

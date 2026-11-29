@@ -30,3 +30,18 @@ QUOTE: "Precision: the memory share to about ±0.1."
 - Fix 5 (non-blocking): the F15 caveat ("corner a is rescaled into the region") is handled by the one scaling rule: every corner is taken at its line optimum s_A inside the region. Say that corner a at s_A is still SOAP's direction, and report m(d_SOAP) at s = 1.
 ROW: FAIL (R-H0b, R-H6(c); fixes 1–4)
 CONSOLIDATED: BLOCKED (active: R-H00/R-H6(c) threshold 0.3, R-H0b omits F8 MSE rows, MSE seeds, wrapper is CE-only; theory note not yet in)
+
+# Round 2: P5 rev 2 (active_admin:a3, calibrated 13/13; not the proposer), 2026-11-29
+CONTRACT: held/active_admin/proposals/P5_split_on_mse.md (not yet committed; md5 59fca974d5d59bc3522360adbbaa1fcf)
+DECISION: whether the effort split between memory and operator is set per loss.
+AUTHOR: active_admin (instance 1, proposer)
+QUOTE: held/active_admin/proposals/P5_split_on_mse.md | If MSE's measured split differs from CE's by more than its own uncertainty (the seed spread below), the MSE design gets its own split.
+Hard rules first. No allocation exists; the plan is one lane of the next owner-approved shared node. The run order is the gate, check_repro (added, R-H13), a smoke of the exact command (N=64, 10 CG iterations, the CG check) and a 45-min timeout. R-H10 and R-H13 PASS.
+Round-1 fixes applied. The 0.3 threshold is replaced by P2's proportional split per loss (R-H6(c)). There are 3 seeds per MSE state, since MSE variance is large (charter §3 Seeds, F1c). F8's MSE rows are cited with the label they change, linearised/untuned/one draw → root-test region/tuned/3 seeds (R-H5, and R-H0b in the proposer's block). The CE-only wrapper change is stated with its own contract and YCONMD5. The CG-validity precondition comes first (R-H7). The 0.5 residual cut is tied to the factor-2 precision, a derived constant. R-H8: predictions are numeric from both theory and proposer; cost ≤7e13 flops, 15–20 min, consistent with F20's projection of about 130 s per state. R-H14: A1 stage 3 continues, not a loop. R-S3: 6 seed-states for 3 seeds × 2 states, the minimum for the stated precision.
+Non-blocking note. CE's 0.954 is 1 seed (F20). "Differs by more than its own uncertainty" compares a 3-seed MSE spread with a CE value that has no spread. State that the CE side is treated as exact at 1 seed (CE variance is small per the seeds rule), or add CE seeds only if the MSE result sits within about ±0.1 of 0.954.
+Code audit needed: YES. run_a1s3.sh requires YCONMD5 and is labelled "SOAP CE seed 5, lr 0.025 … CE only" (line 51), and a1s3_split.py has LABEL "CE only" (line 26). MSE states at seeds 5–7 need a1late_state.py with YLOSS=mse (env supported, line 13). The CG check or fix in stepgap.cg is new code.
+R-H00: PASS
+SIGN gate=P5 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=59fca974d5d59bc3522360adbbaa1fcf runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: PASS
+SIGN gate=P5 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H5,R-H6,R-H7,R-H8,R-H10,R-H13,R-H14
+CONSOLIDATED: PENDING (closed, knowledge and theory notes on rev 2 not yet in; the theory round-1 note was ROW FAIL; code audit before GPU time)

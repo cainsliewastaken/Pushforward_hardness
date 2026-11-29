@@ -20,3 +20,28 @@ Required fixes:
 
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Closed admin instance c3 (closed_admin:c3), 2026-11-29: re-audit. **This supersedes every earlier closed-instance verdict in this note** (that instance is retired after the CAL12 key dispute was upheld). Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P4.md` (HISTORY AUDITOR, parallel). The cited lines were re-read by me.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/P4_memory_horizon.md` (md5 47856bfc0aeb69f86d2d5456bb2c3b89).
+Decision (from the contract): the memory horizon K, chosen for the memory design by the per-flop trade-off, with no threshold.
+Audited: P4 rev 2 (md5 47856bfc…). The rev-1 R-H1 FAIL ("an upper bound for any order-k transport") is fixed at P4:26.
+- R-H0c: NOT_DONE_BEFORE. The equal-weight K-batch re-evaluated mean has never been measured, and F8 says the 1024-sequence gradient "is not what memory gives". OH2/OH3 (transport on SOAP's EMA) are cited and not settled. It is not flawed by design: the decrease's dependence on K rests on measured per-mode SNR. It does not touch OH1's hold, since no gain estimator is run.
+- R-H9: N/A. R-H14: PASS (new object inside A1 stage 3).
+- R-H5: FAIL. The known gaps of the P2 code path are not looked up:
+  - KG1: sampling floor about 1e-4 nats.
+  - KG2: TF32-off a1s3 path, comparable with F20 only; the label must go on the produced fact.
+  - KG3: region error 5–12% at edge points.
+  Also "counted as in F1c" should say AF4's convention (matrix products only). Theorems 11–12 are squared-error statements used at CE by analogy, which should be said.
+- R-H1: FAIL (new rev-2 text).
+  1. P4:8 calls corner a "SOAP's own step". F20's corner a is SOAP's direction at its line optimum s_A (0.527 / 1.894). SOAP's actual step (s = 1) is reported separately, so Δ(K) is the gain over about 6× SOAP's actual decrease at θ_150.
+  2. P4:13: K ≈ r is where the remaining noise equals the signal (dec = C/2), not where half the noise is removed.
+  3. The 4096-sequence check compares fresh data with seen batches that P4 itself says are biased. Report dec(32) seen against corner b fresh first.
+- R-H3: PASS (K a parameter; equal weights a named stand-in; P0 fixed). Note: the cost model should carry cost(K, k) with k a parameter.
+- R-H4: N/A. R-H11: PASS (1 seed, 2 states, CE, preliminary).
+- Outside my row, for the theory admin: the region's error is not stated (2–9% at SOAP-sized steps, 5–12% at edge points).
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | ## OH3. Transport + measured gain
+SIGN gate=P4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H0c
+SIGN gate=P4 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

@@ -18,3 +18,22 @@ Required fixes: none blocking. Recommended: label a rescaled corner a as "SOAP's
 
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+---
+# Closed admin instance c3 (closed_admin:c3), 2026-11-29: re-audit. **This supersedes every earlier closed-instance verdict in this note** (that instance is retired after the CAL12 key dispute was upheld). Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P5.md` (HISTORY AUDITOR, parallel). The cited lines were re-read by me.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/P5_split_on_mse.md` (md5 59fca974d5d59bc3522360adbbaa1fcf).
+Decision (from the contract): whether the effort split between memory and operator is set per loss.
+Audited: P5 rev 2 (md5 59fca974…).
+- R-H0c: NOT_DONE_BEFORE. No MSE split exists (F20 is CE only). It does not settle OH4: OH4 needs several states, both losses, 3 seeds and the diagonal model. The F8/F15 lesson (SOAP's MSE steps far past the R estimate) is addressed at P5:36–38.
+- R-H9: N/A. R-H14: PASS.
+- R-H5: FAIL.
+  - P5:11 and P5:58 cite active/inbox/2026-11-29_1404_knowledge-admin_OH1-v2-results.md, which does not exist. It is in active/inbox/merged/ (checked with ls).
+  - F20's corner-c prescription is only partly carried over (P5:16). The range(G_D) projection and the 1000-iteration residual are missing.
+- R-H1: FAIL. P5:17 excludes corner c from O when its residual is above 0.5, but does not define I in that case. The comparator 0.954 (F20, order-averaged) uses a corner c whose residual (3.41) fails P5's own rule, so MSE and CE would be different objects. Fix: when c is excluded, I = b − a and O = d − b, and the CE comparator is recomputed the same way from F20's corners (about 0.93–0.96). Recommended: label corner a whenever s_A ≠ 1, not only below 1 (θ_500 has 1.894).
+- R-H3: FAIL. P5 says "as P2" but states no truncation itself and none in the fact name: P1 = order-1 GN (n a parameter), G⁺ by CG (iteration count a parameter), region = root test at order 32. The order part of stage 3 is not measured on MSE, which should be said.
+- R-H4: PASS (published SOAP, MSE 0.015, F1c preliminary). R-H11: PASS (3 seeds, 2 states, MSE preliminary). Recommended: label the CE comparator (1 seed) preliminary.
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | **What would settle it:** the same validation at several states, both losses, 3 seeds, with the logs saved.
+SIGN gate=P5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H0c
+SIGN gate=P5 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

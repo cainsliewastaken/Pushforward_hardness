@@ -29,3 +29,20 @@ R-H0c: NOT_DONE_BEFORE.
 ROW: PASS. R-H5 is now PASS: OH3 and OH5 are cited in R-H0c (lines 40–41) and in Lookups (line 78), with why P1 settles neither. The arms 1 vs 3 number is labelled side-by-side, not an OH5 result. R-H1 is PASS: the lean/jsub reproduction check (20 MSE steps, ≤1e-6 relative, stop if it fails) is now a precondition. The other items are unchanged and PASS.
 QUOTE FILE: $SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md
 QUOTE: This settles neither.
+
+---
+# Closed admin instance c3 (closed_admin:c3), 2026-11-29: re-audit. **This supersedes every earlier closed-instance verdict in this note** (that instance is retired after the CAL12 key dispute was upheld). Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P1.md` (HISTORY AUDITOR, parallel). The cited lines were re-read by me.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md` (md5 6e02f8a44913b68cef90f09b427f08a2).
+Decision (from the contract): how the MSE contract for OH1-r3 sets its scale.
+Audited: P1 rev 7.1 (proposals copy, md5 6e02f8a4…). The inbox copy (80e0284b…, rev 6.x) was used only for the diff. Arm 2 (gain=pi1) is dropped, and arm 1 and the reproduction arm run lean=0. Both are confirmed.
+- R-H0c: NOT_DONE_BEFORE, with findings. No cap-free OH1 v2 MSE arm has been run. But OH1 is now held by the owner until P3 (ON_HOLD:36: "derive the memory gain estimator before any further OH1 run"; STATUS.json OH1 next). P1's decision is "how the MSE contract for OH1-r3 sets its scale" (F:9), i.e. it feeds an OH1 run, and P1 does not mention the hold (grep: no "P3", no ON_HOLD:36). Fix: quote the hold, and either say why a gain=const cap test is outside "any further OH1 run" or get the owner's yes. Repoint the decision to OH1 v4's MSE contract after P3, with one line on why the result carries over under a derived gain. Also F:42 understates the cap. It is a batch root-test value carried between refreshes by the order-1 rescale R_last|z_1(u_last)|/|z_1(u)| (bench/oh1.py), so say so. F:23 should say "until ARMSET=p1 is committed and code-audited".
+- R-H9: PASS (no closure; "does not settle OH1"). R-H14: FAIL (stale history). F:88 says "OH1 (on hold → revived; new content each time)" and omits the owner's hold for P3. Fix: give the current OH1 history.
+- R-H5: FAIL. F:86 still says that OH3/OH5 "objects and comparison appear here", which contradicts F:44 now that arm 2 is dropped. Add ON_HOLD:36 to "Tried before".
+- R-H1: FAIL. The arm-1 estimators SOAP's Kronecker basis as G's eigenbasis and 1/λ̂ as G⁺ are not named as stand-ins. The carried root-test cap is given with no error. If the v2 line arm often stepped past the fresh estimate, the comparator is "φ₂ under a carried batch estimate of ρ", not O5's object.
+- R-H3: FAIL. ktr=1 (gnd transport), direction order 1 (DESIGN §1), G diagonal in SOAP's basis and kR=24 are not stated as parameters (only line order k is).
+- R-H4: PASS (published SOAP at MSE 0.015, F1c, preliminary; one flop count). R-H11: PASS (3 seeds, paired, labelled preliminary).
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | derive the memory gain estimator before any further OH1 run
+SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H0c
+SIGN gate=P1 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

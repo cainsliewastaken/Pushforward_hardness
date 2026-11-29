@@ -30,3 +30,25 @@ Note for the main agent: the other contracts that cite "DESIGN §1 item 3" (OH1-
 
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+---
+## Rev 2 audit (2026-11-29, md5 22c7367cecfa580a7571443aa9f86aa3)
+A knowledge NUMBER AUDITOR checked the numbers and the R-H0b+ search (part-audit). I re-checked `dbg_oh1_gpu1/log.txt` lines 13 and 28 and `bso_OH1_v3_ce/ce_s5_a9.json` χ myself. 30 numbers match, including the F20 values, +0.16, the χ ranges for all three seeds, F5 (recomputed from `bso_diag`), 1.3741 and the quotes.
+
+**R-H0b: partly measured.** The per-direction χ distribution and any estimator bias remain unmeasured: only mean χ is logged anywhere. Not cited (R-H0b+): pi1 against pool was measured before OH1-r3, which bears on the derivation's starting point.
+- 100-step CE debug, seed 5, eta=line: pi1 1.8978, pool 1.7699, const 1.7572 (`$SCRATCH/hn_logs/dbg_oh1_gpu1/log.txt:13,28`; `active/inbox/2026-11-29_worker_OH1-revive-v1.md:36`).
+- Mean χ in that debug: pi1 0.429–0.476, pool 0.145–0.431 (`dbg_oh1_gpu1/out.json`).
+- pool with jvp and xfit: 1.7761 against const 1.7666 (`inbox/merged/…OH1-revive-v2.md:18–19`).
+
+QUOTE FILE: held/active_admin/proposals/P3_theory_memory_estimator.md
+QUOTE: "    - gain=pool ends at 1.3741 (end/floor), with mean χ falling 0.37 → 0.11. Predicted 1.345 (1.33–1.37); just outsid"
+
+**ROW: PASS** (with required fixes)
+1. **Fix the end of the χ fall.** "0.37 → 0.11" should read 0.37 → 0.15: `ce_s5_a9.json` gives 0.367 → 0.153, and `oh1r3_miss.md:113` says "0.37 → 0.15".
+2. **Cite the earlier pi1/pool/const measurements** listed above (R-H0b+).
+3. **Fix the ON_HOLD line numbers.** The OH5 quotes are at lines 107 and 109, not 89 and 91 (the file moved), and CAL6 is at 181. The quote texts match.
+4. **Say whose prediction each one is.** "Predicted 1.47 (1.43–1.50)" is the proposer's (`OH1r3_active.md:172`); the theory admin's was 1.490 (1.45–1.52). 1.345 for pool is the theory admin's.
+5. **Fixes 3 and 4 of rev 1 are applied.**
+
+R-H0b: PARTLY_MEASURED
+ROW: PASS

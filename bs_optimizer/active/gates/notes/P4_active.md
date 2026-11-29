@@ -30,3 +30,18 @@ QUOTE: "it is a descriptive break-point for naming the horizon; the design reads
 - Fix 5 (non-blocking): the caveat that b is on the region's edge at θ_150 (grid end "hi") means R(K) normalised by b − a can saturate early. Report R(K) also against the unsaturated θ_500 normaliser, and flag every corner on the edge (as stated).
 ROW: FAIL (R-H00, R-H6(c); fixes 1–4)
 CONSOLIDATED: BLOCKED (active: R-H00, R-H6(c), R-H0 Needed? claim, code-audit and pinning fixes 1-4; theory note not yet in)
+
+# Round 2: P4 rev 2 (active_admin:a3, calibrated 13/13; not the proposer), 2026-11-29
+CONTRACT: held/active_admin/proposals/P4_memory_horizon.md (not yet committed; md5 47856bfc0aeb69f86d2d5456bb2c3b89)
+DECISION: the memory horizon K, chosen for the memory design by the per-flop trade-off, with no threshold.
+AUTHOR: active_admin (instance 1, proposer)
+QUOTE: held/active_admin/proposals/P4_memory_horizon.md | The design takes K at the largest Δ(K)/cost(K) within the memory budget, read from the fitted curve below.
+Hard rules first. No allocation exists; the plan is one lane of the next owner-approved shared node. The run order is the gate, check_repro, a smoke of the exact command (N=64, K≤4) and a 30-min timeout. Lanes are supported (runq.sh RUNQ_LOCK, line 10). R-H10 and R-H13 PASS.
+Round-1 fixes 1–4 are applied. (1) The decision is the per-flop trade-off Δ(K)/cost(K) with no cut-off, so R-H6(c) passes. (2) Reachability: per-window R(K) spreads, with the decision limited where the spread exceeds ±20%. (3) The stand-in is named. I_K is the equal-weight mean of seen-batch gradients re-evaluated at θ_k. It is biased toward fitted directions, and "upper bound" and "unbiased" are removed (R-H1). (4) The code change is in a1s3_split.py's stage-3 path, with its own pinned contract and YCONMD5. Duplicates: none in active/. OH2 and OH3 are a different object, and P2/F20 supply the corners and are not repeated (R-H5). R-H8: predictions are numeric from both theory and proposer; cost about 8e13 flops, about 10 min. Plausible against F20 (about 1.7 s per root test, about 2 s per line): 69 × 3.7 s ≈ 4.3 min per state.
+Non-blocking notes. (a) The theory admin predicts r ≫ 32 at 70%. In that regime dec(K) ≈ C·K/r on K ≤ 32, so only C/r is identified, and only the 4096 corner can separate C from r. The decision should say that it then reduces to the memory budget (Δ/cost increases with K), not to a fitted r. (b) The per-window spread at small K mixes batch age (staleness) with reading noise. Report it by window age. (c) The cost model counts the design's order-1 transport (≈K·1F per step, memory K·P). The measured I_K uses exact re-evaluation, so the per-flop reading is conditional on that cost model; this is stated.
+Code audit needed: YES. a1s3_split.py has no I_K corner, window or 4096 corner. run_a1s3.sh pins P2's contract and CE seed 5 (lines 12–13 and 51), and the replay of SOAP's batches via make_pool (a1s3_split.py:107) has to be extended to return the batch indices pinned by the fact.
+R-H00: PASS
+SIGN gate=P4 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: PASS
+SIGN gate=P4 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14
+CONSOLIDATED: PENDING (closed, knowledge and theory notes on rev 2 not yet in; the closed and theory round-1 notes were ROW FAIL; code audit before GPU time)

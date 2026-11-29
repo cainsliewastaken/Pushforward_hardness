@@ -23,3 +23,20 @@ QUOTE: "The 1024-sequence gradient uses 32× the data, so it is not what memory 
 
 R-H0b: NOT_MEASURED
 ROW: PASS
+
+---
+## Rev 2 audit (2026-11-29, md5 47856bfc0aeb69f86d2d5456bb2c3b89)
+A knowledge NUMBER AUDITOR checked the numbers and the R-H0b+ search (part-audit). 25 numbers match: F20 corner a, the KG2 flag values, the state md5s, F4's 0.20 with its label, the F8 quote and the cost arithmetic. My rev-1 fixes are applied.
+
+**R-H0b: not measured.** No replayed or windowed K-batch mean appears in any log or inbox. Partly related, and to be cited (R-H0b+): F8 gives the two fresh-data ends of the curve at CE 50/150/300/500. These are soapP_b (one fresh batch) 1.9 / 14.8 / 5.1 / 4.0 and soapP_L (1024 fresh sequences) 6.1 / 70 / 21 / 29, at rate 0.02, one draw, as multiples of SOAP's own decrease. F4's ḡ is a mean of 32 fresh batches.
+QUOTE FILE: knowledge/soap/FACTS.md
+QUOTE: "| CE 150 | 14.8 | 70 | 108 | 93 | 13.6 / 10.7 / 7.3 | 107 |"
+
+**ROW: PASS** (with required fixes)
+1. **Cite F8's soapP_b and soapP_L columns** as the fresh-batch ends of the dec(K) curve: different rate, linearised cap, one draw.
+2. **Fix the root-test time source.** "about 1.7 s each, F20" is not in F20's text; it comes from `bso_A1s3_r1/s150.log` and `s500.log` (1.63–1.75 s). Cite those.
+3. **Source or recompute the "5e11 root test" flop figure.** It was not found in any source checked.
+4. **Draw the sets under F20's TF32 setting** (off before the draws, as `a1s3_split.py` does), so that R(K) shares its denominator with F20 (KG2).
+
+R-H0b: NOT_MEASURED
+ROW: PASS
