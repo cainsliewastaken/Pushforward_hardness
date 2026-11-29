@@ -6,7 +6,8 @@ from the same start on the same K batches (fresh batch each step, drawn from the
 loss and cumulative flops.  Flops are counted analytically (see FLOPS below); memory is reported as weight-sized vectors of state.
 
 Arms (env YARMS: a JSON list of dicts; every key optional, defaults in ARM0):
-  opt      'bso' (this design) | 'soap' (the published SOAP class, unmodified)
+  opt      'bso' (this design) | 'soap' (the published SOAP class, unmodified) | 'adam' (torch.optim.Adam, unmodified, at its
+           published defaults betas (0.9, 0.999), eps 1e-8, weight decay 0; only lr0 is read; A3 stage 1)
   basis    'true'  factors from the true-label batch gradient (SOAP's statistics)
            'samp'  factors from the sampled-output gradient (unbiased for the Gauss-Newton matrix G, DESIGN Theorem O1)
   prec     'sqrtv' SOAP's 1/(sqrt(v)+eps)       'emp'  1/lambda, lambda from the true-label reading noise (free, biased: DESIGN 4)
@@ -409,6 +410,30 @@ def run_soap(arm, K, pool, label):
     return hl, [], 2
 
 
+def run_adam(arm, K, pool, label):
+    """Published torch.optim.Adam (A3 stage 1), in the same loop as run_soap: same start, batches, linear decay and evaluation.
+    Flops by run_soap's convention (matrix products only; elementwise optimizer arithmetic and evaluation not counted): 3 F_FWD
+    per step.  State: exp_avg and exp_avg_sq, 2P."""
+    p = {k: v.clone().requires_grad_(True) for k, v in ys.init(ys.SEED).items()}
+    opt = torch.optim.Adam(list(p.values()), lr=arm["lr0"], betas=(0.9, 0.999), eps=1e-8, weight_decay=0.0)
+    hl, flops = [], 0.0
+    for k in range(1, K + 1):
+        x, y = pool[0][(k - 1) * B:k * B], pool[1][(k - 1) * B:k * B]
+        for g in opt.param_groups:
+            g["lr"] = arm["lr0"] * (1 - (k - 1) / K)
+        opt.zero_grad()
+        ys.loss_fn(ys.fwd(p, x), y).backward()
+        opt.step()
+        flops += 3 * F_FWD
+        if k % EVAL == 0:
+            with torch.no_grad():
+                h = ys.held({kk: v.detach() for kk, v in p.items()})
+            hl.append((k, flops, h))
+            if not math.isfinite(h):
+                break
+    return hl, [], 2
+
+
 def main():
     K = int(sys.argv[1])
     pool = make_pool(K)
@@ -420,7 +445,7 @@ def main():
     res = []
     for arm in arms:
         label = " ".join("%s=%s" % (kk, vv) for kk, vv in arm.items())
-        fn = run_soap if arm.get("opt") == "soap" else run_bso
+        fn = {"soap": run_soap, "adam": run_adam}.get(arm.get("opt"), run_bso)
         hl, diag, mem = fn(arm, K, pool, label)
         end = sum(h for _, _, h in hl[-3:]) / max(len(hl[-3:]), 1) / ys.FLOOR if hl else float("nan")
         print("ARM %-90s : end/floor %.4f ; flops %.3g ; state %dP  [%.0fs]" % (label, end, hl[-1][1] if hl else 0, mem, time.time() - T0), flush=True)
