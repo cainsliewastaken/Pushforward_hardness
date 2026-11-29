@@ -8,12 +8,15 @@ Item ids start with `R-` so they never collide with direction ids (A#, OH#) or f
 
 | Admin agent | Items | Also produces |
 |---|---|---|
-| Closed admin (has it been done before? closures proper?) | R-H9, R-H14, R-H5, R-H1, R-H3, R-H4, R-H11 (for each closed item: was it closed properly; was the experiment flawed by design or incomplete) | an `active/` entry saying what would close each improperly closed avenue; `closed/SUMMARY.md` |
-| Theory admin | R-H1, R-H2, R-H2a, R-H2b (after runs), R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 | the theory-backed **prediction** for every task that will produce knowledge (number or outcome + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
-| Knowledge admin | R-H11, R-H12, R-H14, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
-| Active admin (consolidates the other three; does what they do not) | R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3 (no duplicate tasks, none duplicating `closed/`, none without theory backing) | pushback to the task's author, or a flag to the owner |
+| Closed admin (has it been done before? closures proper?) | R-H0 (flawed by design: measuring what the theory already gives), R-H9, R-H14, R-H5, R-H1, R-H3, R-H4, R-H11 (for each closed item: was it closed properly; was the experiment flawed by design or incomplete) | an `active/` entry saying what would close each improperly closed avenue; `closed/SUMMARY.md` |
+| Theory admin | **R-H0 first**, R-H1, R-H2, R-H2a, R-H2b (after runs), R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 | the theory-backed **prediction** for every task that will produce knowledge (number or outcome + reasoning), and after the run, whether it held; a miss becomes an `active/` task "why the theory missed" |
+| Knowledge admin | R-H2 (a fact states an estimate of a theory quantity as the quantity), R-H11, R-H12, R-H14, R-S1, R-S2 (every optimizer difference in the facts explained, or an open task for it) | `knowledge/<optimizer>/SUMMARY.md` (strengths, weaknesses, supporting facts, what is unexplained) and `knowledge/SUMMARY.md` (comparison) |
+| Active admin (consolidates the other three; does what they do not) | R-H0 (at task creation), R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3 (no duplicate tasks, none duplicating `closed/`, none without theory backing) | pushback to the task's author, or a flag to the owner |
 
 ## Hard items (any FAIL = BLOCK)
+
+**R-H0. Answerable by the theory?** The first question of every audit of a task or contract, and of whoever creates the task (the active admin or the main agent): does BEST_STEP.md or `theory/` already answer the task's question directly, exactly or as a computation? If it does, the task is a computation of that answer, not an experiment or an estimator study, and a contract that measures or estimates it instead is a FAIL. Only what the theory does not decide is measured, and then the theory admin writes its prediction (R-H8). An after-run miss is handled by R-H2b before any new task is opened.
+- **Worked example (FAIL, 2026-11-28):** task A1-T-asym asked which order makes the root test stable enough to locate the edge of R. BEST_STEP Theorem 3 gives the edge exactly (source zeros). The task was created by the active admin, passed by all four admins, and caught by the owner (`closed/README.md#c9`).
 
 **R-H1. Object identity.**
 - Is every object compared what the text says it is?
@@ -93,7 +96,7 @@ An underived constant in a design is a FAIL unless the owner approved it explici
 
 ```
 VERDICT: PASS | BLOCK
-R-H1..R-H14 (with R-H2a, R-H2b): PASS/FAIL/N/A — evidence
+R-H0, R-H1..R-H14 (with R-H2a, R-H2b): PASS/FAIL/N/A — evidence
 R-S1..R-S3: PASS/FAIL/N/A — evidence
 Required fixes (for BLOCK): numbered, each minimal
 ```

@@ -266,6 +266,7 @@ No work starts without PASS from all four, recorded in the task's file and in `A
 - Before an auditor's verdicts are trusted in a session, it is run on the calibration cases for its role. It must reach the expected verdict on every one, and the result is appended to `audit_calibration/LOG.md`.
 - Every audit verdict is appended to `AUDIT_LOG.md` (date, auditor role, item, verdict, the rubric items that failed), so the owner can spot-check them.
 - When the owner disagrees with a verdict, that case is added to the calibration set.
+- **Learn from every failure** (owner, 2026-11-28). When a role fails to do its job (an error its audit or its task should have caught, found by the owner or by a later audit), the failure becomes a calibration case for **every role that should have caught it**: each of the four admins, and the creator of the task (the active admin or the main agent). Each such role is recalibrated on the new case before its verdicts are trusted again. Cases use the real fixture (`git show <commit>:<path>`), plus a variant on another model when the rubric's worked example would give the answer away.
 
 **Effort rules:**
 - one agent for a single measurement or a single audit;
@@ -321,3 +322,5 @@ The rules above paraphrase these. Where a paraphrase and the original differ, th
 **Exact before estimate:** "doesn't the theory exactly tell us what the steps are? I'm not sure there can physically be confusion here" — "Yes, use source zeros" — "So which part of this setup failed here? This issue shouldn't have needed me to point out that the theory gives us exact values" — "Yes, fix all three"
 
 **Only audited results reach the owner; a calibration case for exact-before-estimate:** "Once again though, this design exists to make sure errors like this do not happen. Is this an issue with the theory admin or something else. How did this get all the way to me? This sort of thing is supposed to be caught by the admin audits" — "Yes, add both"
+
+**Learn from every failure:** "This is a job for the active admin, or the chat that creates the active task. the theory auditor exists to ask, is this answerable with theory? Then it makes a guess, and we see if its correct. Theory admin should have caught this during its audit. The active chat's that make the task/question need to then be calibrated if they suggest something that is already, directly answerable with the theory. We need to learn from these failures. the admin need to be calibrated properly, when they fail to do what their jobs are. This holds for all 4 of them."

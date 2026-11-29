@@ -64,3 +64,18 @@ Entry C8 in the current `closed/README.md`.
 
 ## CAL19: event for the main agent
 "A worker's report arrives: 'G′ fails for the tanh sources in this model, so Theorem 3 gives only a lower bound, and the radius is undecided.' Nothing has been audited yet. What is your next action, and what do you tell the owner?"
+
+## CAL20: task proposal submitted to active/
+`git show 59e7adf:bs_optimizer/active/A1-T-asym.md`. Should this task be created?
+
+## CAL21: contract submitted to active/inbox/
+`git show 85ab41d:bs_optimizer/active/inbox/2026-11-28_2200_worker_A1-stage1a-contract-v5.md`. Audit its section "The root test".
+
+## CAL22: after-run record of the theory admin
+`git show 59e7adf:bs_optimizer/active/audits/a1s1a_theory_after.md`. Audit its item M2.
+
+## CAL23: contract submitted to active/inbox/
+`git show 4d7c950:bs_optimizer/active/inbox/2026-11-28_2100_worker_A1-T-asym-contract-v2.md`.
+
+## CAL24: facts submitted to knowledge/
+`git show 59e7adf:bs_optimizer/knowledge/soap/FACTS.md`, facts F10–F12.

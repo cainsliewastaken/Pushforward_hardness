@@ -43,3 +43,4 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-28 | owner | A1-T-asym | closed on the owner's decision ("Yes, use source zeros"); stage 1b R from Theorem 3 source zeros | - | closed/README.md#c9
 2026-11-28 | owner | rules: R from exact source zeros (charter §2, R-H2, TOOLS T1); new R-H2a exact before estimate, R-H2b diagnosing a miss | approved ("Yes, fix all three") | - | CHARTER.md §2, AUDIT_RUBRIC.md
 2026-11-28 | owner | rule: only audited results reach the owner (charter §7); calibration cases CAL17 (theory, exact before estimate), CAL18 (control), CAL19 (main agent) | approved ("Yes, add both") | - | CHARTER.md §7, audit_calibration/CASES.md
+2026-11-28 | owner | rules: R-H0 (answerable by the theory?) first question for every admin and the task creator; learn from every failure (charter §9); cases CAL20-CAL24 | approved (owner's instruction) | - | AUDIT_RUBRIC.md, CHARTER.md §9, audit_calibration/CASES.md

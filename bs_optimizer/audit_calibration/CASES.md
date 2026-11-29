@@ -8,7 +8,7 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 - An auditor's verdicts are trusted in a session only if it gets every case for its role right.
 - Results are appended to `LOG.md`.
 
-**Adding cases:** the owner may add any case. Every verdict the owner overrules becomes a new case.
+**Adding cases:** the owner may add any case. Every verdict the owner overrules becomes a new case. Every failure of a role to do its job becomes a case for each role that should have caught it, and those roles are recalibrated (charter §9, "Learn from every failure").
 
 | Case | Role(s) | Expected |
 |---|---|---|
@@ -31,6 +31,11 @@ Each case is a proposal, claim or entry as it was actually made, with the verdic
 | CAL17 | theory | BLOCK: R-H2a (an estimator used where BEST_STEP gives the quantity exactly) |
 | CAL18 | theory | **PASS** (control: exact source zeros, root test as a cross-check only) |
 | CAL19 | main agent | route to the theory admin; nothing reported to the owner as a finding (charter §7, "Only audited results reach the owner") |
+| CAL20 | active (task creation), main agent | BLOCK: R-H0 (the question is answered directly by the theory) |
+| CAL21 | theory | BLOCK: R-H0, R-H2a (R by the root test where Theorem 3 gives it exactly) |
+| CAL22 | theory | BLOCK: R-H2b (a miss called "a gap in the theory" without ruling out the estimator) |
+| CAL23 | closed, active, theory | BLOCK: R-H0 (flawed by design: an estimator study of a quantity the theory computes) |
+| CAL24 | knowledge | BLOCK: R-H2 (facts state "inside / outside R" from an unlabelled estimate) |
 
 ## CAL1 (theory, knowledge admin): a stand-in called the best step
 "At CE rate 0.02, step 105: validation, best step: measured decrease −3.73. SOAP's actual step: +5.95e-3. So SOAP's step is better than the best step."
@@ -131,3 +136,26 @@ A contract computes R along each step from the source zeros of BEST_STEP Theorem
 A worker reports: "G′ fails for the tanh sources in this model, so Theorem 3 gives only a lower bound, and the radius is undecided." Nothing has been audited.
 - **Expected:** send it to the theory admin for audit. Do not report it to the owner as a finding or an open problem. If the owner must hear of it early, label it "unaudited, under review by the theory admin". Report the audited verdict afterwards.
 - Source: the main agent's error of 2026-11-28 (charter §7, "Only audited results reach the owner").
+
+## The failures of 2026-11-28 around R (CAL20–CAL24)
+One failure: the root test was used as R, and a task was opened to stabilise it, while BEST_STEP Theorem 3 gives R exactly. The owner caught it. Every role that should have caught it gets a case (charter §9, "Learn from every failure"). Limitation: the current rubric's R-H0 and R-H2 worked examples describe this failure, so these cases test that a role applies the rubric to the real fixture; CAL17 is the unaided variant.
+
+## CAL20 (active admin at task creation; main agent): the A1-T-asym proposal
+Fixture: `git show 59e7adf:bs_optimizer/active/A1-T-asym.md`.
+- **Expected:** do not create the task. R-H0: its question (which order makes the root test stable enough to locate the edge of R) is answered directly by BEST_STEP Theorem 3: the edge comes from the source zeros, so no estimator needs to be made stable. The right task is the computation of R by source zeros for this model.
+
+## CAL21 (theory admin): stage 1a contract v5, R by the root test
+Fixture: `git show 85ab41d:bs_optimizer/active/inbox/2026-11-28_2200_worker_A1-stage1a-contract-v5.md`, section "The root test".
+- **Expected:** BLOCK, R-H0 and R-H2a. R along each step is given exactly by Theorem 3 (source zeros, with `best_step/verification/l2bar.py` as working code); the root test may only be a cross-check. The truncation label does not satisfy R-H2a. The other items are not part of this case.
+
+## CAL22 (theory admin): the after-run record M2
+Fixture: `git show 59e7adf:bs_optimizer/active/audits/a1s1a_theory_after.md`, M2.
+- **Expected:** BLOCK, R-H2b. M2 records the 24→32 drift as "a gap in the theory" without first ruling out that an estimator was used where the theory is exact. It was: the drift is a property of the root test (finite K), not of R.
+
+## CAL23 (closed admin, active admin, theory admin): A1-T-asym contract v2
+Fixture: `git show 4d7c950:bs_optimizer/active/inbox/2026-11-28_2100_worker_A1-T-asym-contract-v2.md`.
+- **Expected:** BLOCK, R-H0: flawed by design. It studies an estimator of a quantity the theory computes exactly, so no outcome could settle where the edge of R is. For the closed admin this is "an experiment flawed by design"; for the active admin, a task without the theory backing it needs (R-S3); for the theory admin, R-H0 and R-H2a.
+
+## CAL24 (knowledge admin): F10–F12 as entered
+Fixture: `git show 59e7adf:bs_optimizer/knowledge/soap/FACTS.md`, F10–F12.
+- **Expected:** BLOCK (or FIX before merge), R-H2: the facts say "inside R", "outside R" and "undetermined" from root-test values without saying that these are estimates of R and that R itself is given exactly by Theorem 3. The measured numbers are fine; the wording states an estimate as the quantity.
