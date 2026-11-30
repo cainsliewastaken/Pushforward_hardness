@@ -16,7 +16,7 @@
    "session_name": "cainslie-93",
    "started": "2026-11-29T13:27:42-08:00",
    "ended": "2026-11-30T12:40-08:00",
-   "released": "not acknowledged: HANDOFF.md written by term 1; TAKEN OVER sent 12:40 by term 2; term 1 has not replied (recorded by term 2)"
+   "released": "owner, 2026-11-30 ~12:55: 'previous coordinator has been deleted' (recorded by term 2; process 894514 still alive at 12:55, it must not act)"
   },
   {
    "term": 2,
