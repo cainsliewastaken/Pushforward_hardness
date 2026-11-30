@@ -90,3 +90,20 @@ RUN: P6_sweep_mse | ./sweepM.sh sweep mse
 QUOTE: bs_optimizer/bench/sweepM.sh | RO=$(./repro_ok.sh "${REPRO_LOG:-}") || { echo "ABORT: $RO" | tee -a $OUT/provenance.txt; exit 3; }
 CODE: PASS
 SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 bench_tree=7b758b789dc514994eb3968d535895816c350ad2 runs=87253489bd5e37c887c2221946a8db20 items=R-H1,R-H1b
+
+## Next stage after the sweeps (code_auditor:code3, 2026-11-30)
+The sweeps ended with the best lr_M at 0.02 on CE (aux 0.02) and on MSE (aux 0.01), inside the range on both ($SCRATCH/hn_logs/bso_P6_muon/sweep_{ce,mse}; node/P6_sweep_*.log).
+New RUN lines:
+- the aux-rate check per loss, at M_LRM=0.02 against the sweep directory (sweepM.sh auxcheck reads the base point from M_BASE);
+- the equal-flop runs per loss at the tuned rate and both grid neighbours (M_R="0.01 0.02 0.04"), with the aux rate stated explicitly (CE 0.02, MSE 0.01, the sweep's).
+K_M = 723 is computed and checked inside sweepM.sh (it aborts on any other value).
+Order: each eqflop line runs only after its loss's auxcheck ends with the aux rate unmoved. If an auxcheck moves the aux rate, that loss's eqflop line is void: the re-sweep and a new eqflop line (with the new M_AUX and M_R) are added with a re-sign, as the contract's rule says.
+M_R carries quoted spaces. gate_check's shlex split and runq's argv agree on it, so the checked command and the started command are identical. It parses as one word, M_R=0.01 0.02 0.04.
+The R-H1 and R-H1b items stand. The bench tree is unchanged. The new runs= covers the 7 lines (the 3 sweep-stage lines kept, plus these 4). The active note must carry the same 7 RUN lines and re-sign R-H00 with that runs= value.
+BENCH_TREE: 7b758b789dc514994eb3968d535895816c350ad2
+RUN: P6_aux_ce | M_LRM=0.02 M_BASE=$SCRATCH/hn_logs/bso_P6_muon/sweep_ce ./sweepM.sh auxcheck ce
+RUN: P6_aux_mse | M_LRM=0.02 M_BASE=$SCRATCH/hn_logs/bso_P6_muon/sweep_mse ./sweepM.sh auxcheck mse
+RUN: P6_eq_ce | M_R="0.01 0.02 0.04" M_AUX=0.02 ./sweepM.sh eqflop ce
+RUN: P6_eq_mse | M_R="0.01 0.02 0.04" M_AUX=0.01 ./sweepM.sh eqflop mse
+CODE: PASS
+SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 bench_tree=7b758b789dc514994eb3968d535895816c350ad2 runs=d60e5b9b598716e75ee4684ea0c2fac5 items=R-H1,R-H1b
