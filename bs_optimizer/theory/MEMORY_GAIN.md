@@ -233,7 +233,7 @@ $$|\dot\chi_t|\le\frac{2\varepsilon}{T_{\min}+1}.$$
 - The kurtosis enters $T_{\min}$ through v at χ > 0, and through the cross-direction 4th moments in $N_{\rm eff}$ (§5).
 - The MSE-optimal horizon is $T^*=(2a/\dot\chi^2)^{1/3}$, with $a=(1-\chi)^2v/N_{\rm eff}$.
 
-**The current reading must be excluded.** Including it adds $w-\mathbb E\hat\chi\approx(1-\chi)(k_\nu-1)a_0$, where $a_0$ is its weight [first order]. ~~In the Gaussian illustration this is +0.05 at T = 30.~~ [struck, header A4: first order $(1-\chi)((k_\nu-1)-c)a_0$, $2a_0$ at χ = 0; the 0.05 is not reproduced]
+**The current reading must be excluded.** Including it adds $w-\mathbb E\hat\chi\approx(1-\chi)\big((k_\nu-1)-c\big)a_0$ (corrected per header A4), where $a_0$ is its weight [first order]. ~~In the Gaussian illustration this is +0.05 at T = 30.~~ [struck, header A4: first order $(1-\chi)((k_\nu-1)-c)a_0$, $2a_0$ at χ = 0; the 0.05 is not reproduced]
 
 **Corollary 4 (pooling is forced under M4's decay) [first order; law-free at χ ≈ 0].**
 - With $\chi\approx1/t$, one needs $TN_{\rm eff}>v/\chi^2$ and $T<2t$. Together these give $N_{\rm eff}>(1+1/f)t$.
