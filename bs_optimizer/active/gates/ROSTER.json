@@ -38,7 +38,7 @@
    "session_name": "THEORY master session cainslie-93 (label only; the name is misleading, it is NOT the term-1 coordinator)",
    "started": "2026-11-30T12:24:53-08:00",
    "calibrated": "audit_calibration/LOG.md line 51 (PC1-PC12 blind, PASS)",
-   "rules_at": "5fc9866"
+   "rules_at": "1919c28"
   },
   "closed": {
    "signer": "closed_admin:cm",
@@ -82,11 +82,35 @@
   }
  },
  "retired": [
-  {"signer": "closed_admin:c4", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by closed_admin:cm"},
-  {"signer": "theory_admin:t6", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm"},
-  {"signer": "theory_admin:t7", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm"},
-  {"signer": "knowledge_admin:k5", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by knowledge_admin:km"},
-  {"signer": "active_admin:a4", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by active_admin:am"},
-  {"signer": "code_auditor:code3", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by code_auditor:cam"}
+  {
+   "signer": "closed_admin:c4",
+   "retired": "2026-11-30T12:40-08:00",
+   "reason": "in-session agent of the term-1 coordinator; replaced by closed_admin:cm"
+  },
+  {
+   "signer": "theory_admin:t6",
+   "retired": "2026-11-30T12:40-08:00",
+   "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm"
+  },
+  {
+   "signer": "theory_admin:t7",
+   "retired": "2026-11-30T12:40-08:00",
+   "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm"
+  },
+  {
+   "signer": "knowledge_admin:k5",
+   "retired": "2026-11-30T12:40-08:00",
+   "reason": "in-session agent of the term-1 coordinator; replaced by knowledge_admin:km"
+  },
+  {
+   "signer": "active_admin:a4",
+   "retired": "2026-11-30T12:40-08:00",
+   "reason": "in-session agent of the term-1 coordinator; replaced by active_admin:am"
+  },
+  {
+   "signer": "code_auditor:code3",
+   "retired": "2026-11-30T12:40-08:00",
+   "reason": "in-session agent of the term-1 coordinator; replaced by code_auditor:cam"
+  }
  ]
 }
