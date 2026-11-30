@@ -51,24 +51,24 @@
    "rules_at": "1919c28"
   },
   "knowledge": {
-   "signer": "knowledge_admin:km",
-   "socket": "uds:/run/user/105826/cc-socks/530860.sock",
-   "pid": 530860,
-   "tmux": "nersc-remote:0.0",
-   "session_name": "KNOWLEDGE master setup",
-   "started": "2026-11-30T12:25:10-08:00",
-   "calibrated": "audit_calibration/LOG.md line 53 (PC1-PC12 blind, PASS)",
-   "rules_at": "1919c28"
+   "signer": "knowledge_admin:km2",
+   "socket": "uds:/run/user/105826/cc-socks/13869.sock",
+   "pid": 13869,
+   "tmux": "km2:0.0",
+   "session_name": "KNOWLEDGE master km2",
+   "started": "2026-11-30T13:49-08:00",
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 knowledge_admin:km2 line, PC1-PC12 blind, PASS 12/12)",
+   "rules_at": "1a605cf"
   },
   "active": {
-   "signer": "active_admin:am",
-   "socket": "uds:/run/user/105826/cc-socks/560079.sock",
-   "pid": 560079,
-   "tmux": "nersc-remote:0.0",
-   "session_name": "ACTIVE master prompts",
-   "started": "2026-11-30T12:25:26-08:00",
-   "calibrated": "audit_calibration/LOG.md line 50 (PC1-PC12 blind, PASS)",
-   "rules_at": "1919c28"
+   "signer": "active_admin:am2",
+   "socket": "uds:/run/user/105826/cc-socks/13880.sock",
+   "pid": 13880,
+   "tmux": "am2:0.0",
+   "session_name": "ACTIVE master am2",
+   "started": "2026-11-30T13:49-08:00",
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 active_admin:am2 line, PC1-PC12 blind, PASS 12/12)",
+   "rules_at": "1a605cf"
   },
   "code": {
    "signer": "code_auditor:cam",
@@ -111,6 +111,16 @@
    "signer": "code_auditor:code3",
    "retired": "2026-11-30T12:40-08:00",
    "reason": "in-session agent of the term-1 coordinator; replaced by code_auditor:cam"
+  },
+  {
+   "signer": "active_admin:am",
+   "retired": "2026-11-30T14:00-08:00",
+   "reason": "context limit; replaced by active_admin:am2 (owner-approved restart, coordinator-started)"
+  },
+  {
+   "signer": "knowledge_admin:km",
+   "retired": "2026-11-30T14:00-08:00",
+   "reason": "context limit; replaced by knowledge_admin:km2 (owner-approved restart, coordinator-started)"
   }
  ]
 }
