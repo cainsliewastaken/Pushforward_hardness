@@ -445,3 +445,17 @@ RULES_AT: 18340db HEAD: 56ef815 FRAME_DIFF: read
 - Against the earlier smoke 2.5771 (P6_smoke_ce): not comparable. That arm was lr0 0.005 / lr_aux 0.02 (bso_P6_muon/smoke_ce/smoke1.log); this one is lr0 0.02 / lr_aux 0.16. A 20-step end/floor is not a result (L198).
 SCORED: P6_agsmoke_ce | runs to completion, finite, deterministic at 4 decimals, wrapper OK; flops 1.039e10 at k = 20 (computation) | SMOKE DETERMINISTIC 2.3332 = 2.3332; flops 1.04e+10; 0 diverged; REUSE OK 12 cells; PROVENANCE UNCHANGED (node/P6_agsmoke_ce.log, bso_P6_muon/auxgrid_smoke_ce/) | held | smoke and flop computation only; the 20-step end/floor is not a result
 - R-H7: nothing stops the task. The next run in the contract's order (L40, L44) is the reproduction check (CE 1.2187, MSE 3.5741 at lr_M 0.02 / aux 0.08 or 0.04 per its pin), which is to be scored before step A. No miss, so there is nothing to route.
+
+## Scoring: P6_agrepro_ce (theory_admin:tm3, fork, 2026-11-30 15:20)
+RULES_AT: 18340db HEAD: 91ce957 FRAME_DIFF: read
+- Criterion: the contract's own text, rev 7.1 L17 (md5 d4ff631f83d03ab74f47189bc7ed56d9): "AUXGRID reruns CE (lr_M 0.02, aux 0.08, seed 5) and MSE (lr_M 0.02, aux 0.04, seed 5); pass = equal to 4 decimals (1.2187, 3.5741). A fail stops the task (code fault, R-H7)." The coordinator's criterion matches it. The reference 1.2187 is confirmed in the cited cell $SCRATCH/hn_logs/bso_P6_muon/auxcheck_ce/ce_s5_a1_2.json (end/floor 1.2187110137761483).
+- Numbers read: node/P6_agrepro_ce.log (GATE OK, signers cm, tm3, km2, am2, cam, 57 prose-format warnings, none an error; REPRO OK 1.3642 on nid001989; replays 0 of 0). Output dir $SCRATCH/hn_logs/bso_P6_muon/auxgrid_repro_ce/:
+  - ce_s5_repro.log: ARM muon lr0 0.02, lr_aux 0.08, end/floor 1.2187, flops 3.12e+11, state 1P, 15 s.
+  - repro_check.txt / summary.txt / completion.txt: REPRODUCTION PASS. Rerun 1.2187110137761483 against cited 1.2187110137761483, difference 0. Held-out curve: 60 evaluations, largest |difference| 0. Logged flops 3.11604e+11 in both.
+  - completion_checks.txt: OK. decisions.txt agrees.
+  - provenance.txt: "PROVENANCE UNCHANGED (doc-only commits since start: 1)".
+  - The JSON compared field by field against the cited cell: identical except res[0].state_dir (the output path, as expected).
+- Against the predictions: the reproduction prediction (this note, tm3: "CE 1.2187 and MSE 3.5741 reproduce to 4 decimals (90%)") held for CE, bitwise. The computation prediction of 3.116e11 flops per 600-step run held (3.11604e+11).
+- No INVESTIGATE line; no value out of range.
+SCORED: P6_agrepro_ce | CE rerun equal to 1.2187 at 4 decimals (contract L17; tm3 90%); 3.116e11 flops/run (computation) | 1.2187110137761483 = cited 1.2187110137761483 (difference 0; 60-point held-out curve identical); flops 3.11604e+11; provenance unchanged | held | bitwise reproduction of the cited sweep/auxcheck cell through the new AUXGRID path
+- R-H7: nothing stops the task. Next in order (L17, L40, L44): the MSE reproduction check (lr_M 0.02, aux 0.04, seed 5; pass = 3.5741 at 4 decimals), to be scored before step A. No miss; nothing to route.
