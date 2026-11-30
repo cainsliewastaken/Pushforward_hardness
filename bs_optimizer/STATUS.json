@@ -49,10 +49,10 @@
    "id": "A1-T-rootlin",
    "file": "active/A1-T-rootlin.md",
    "title": "Root-test R against the linearised edge here and in F2; did F8 stay inside R",
-   "stage": "-",
-   "status": "proposed",
-   "next": "rescope after the 1b contract: compare the linearised edge with exact source zeros (not the root test); then contract, four-admin audit",
-   "updated": "2026-11-28"
+   "stage": "T-a rev 2 blocked by all four; second blocked version: stepped back (charter §6), no rev 3",
+   "status": "on_hold_inconclusive",
+   "next": "not scheduled: no affordable outcome changes a pending decision (active/inbox/2026-11-30_A1-T-rootlin-stepback.md, 3 revive triggers)",
+   "updated": "2026-11-30"
   },
   {
    "id": "A2",
