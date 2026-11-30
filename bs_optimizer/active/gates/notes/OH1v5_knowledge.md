@@ -52,3 +52,36 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=936d44f28a5d6c180abad61d2491c88a items=R-H0b
 ROW: FAIL
 SIGN gate=OH1v5 role=knowledge rule=ROW verdict=FAIL by=knowledge_admin:km contract_md5=936d44f28a5d6c180abad61d2491c88a items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round 2 (delta), rev 2 — knowledge_admin:km (fork of the knowledge master), 2026-11-30
+Contract: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.md, md5 65b2c0ea4ad952744b2b15e8a41f7607 (verified); diffed against rev 1 (936d44f28a5d6c180abad61d2491c88a). SWARM_SETUP §2a: R-H0p on the whole revision, then each round-1 finding against the diff.
+RULES_AT: 1919c28 HEAD: 0a17ea7 FRAME_DIFF: read
+(Frame diff 1919c28..HEAD: CHARTER +3 (node approval / release when idle) and SWARM_SETUP +17 (§0a–§0c), both already read; nothing else.)
+
+RULINGS (touched; verbatim from held/masters/knowledge/RULINGS.md):
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — cap "0.999·ρ̂₃₂, the labelled guard on the estimate (CH L391, L395)"; "inside the estimates" is never "inside R". Obeyed.
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — the gain is the OH1 v4 ppool (one per tensor); SEs from block means, no distribution assumed. Obeyed.
+- L21: "The infinite series is the result; no partial sum is a result." — transport "[truncation: transport order 1, ktr a parameter; GN part only …]", Ŝ_T "[first order]". Obeyed.
+- L191: "Anything about more than one step or about the final loss." — "No end-loss number (fact-based only, BEST_STEP §8 L191)". Obeyed.
+
+R-H0p (whole revision): PASS. Options (T)/(H)/"not resolved" are named truncations of the memory to target next, read through plug-ins that are labelled as such ("q̂, D̂, N̂_T and Ŝ_T are plug-ins, never M4's q"); option (B) (basis refresh) is dropped on MEMORY_GAIN Theorem 5's basis invariance (theory admin's item); no theory object is offered as a design choice; the 2-SE thresholds are "disclosed interim rules"; no reference optimizer appears as a bar; estimator (b) left to the owner's plan, not decided here.
+
+Round-1 findings against the diff:
+- (a) item 0's prediction cannot miss — FIXED. Rev 2: "Item 0 decides what is worth running; it is not a test of q's size. Its q̂ equals g·P̂⁻ up to a telescoping term (OH1v5_knowledge: equal to 2–3 digits on all 20 tensors), so g²/(1 − g) holds by construction. Item 0 checks only (a) q > 0 … and (b) the pooled block SE of q̂." The old "q̂/ς² late ≈ g²/(1 − g) = 0.010–0.016" prediction is gone; the new item-0 prediction ("late |Δln P̂⁻| < 0.01 ≪ ḡ (80%)"; "pooled block SE ≤ 0.1 of the mean at 3 seeds (55%)") can miss.
+- (b) SEs from 300 independent steps — FIXED. Rev 2: "SEs come from non-overlapping blocks of 60 steps (≥ the logged window T, median 56)"; decision tree step 2: "If item 0's pooled block SE of q̂ (3 seeds) exceeds 0.1 of its mean: no run, recorded as 'not resolvable at this cost'"; CE moved to 3 seeds. The R-H0b line quotes round 1 correctly: "lag 10 0.24–0.76; 50-step block SE of the late mean 0.058–0.188 of the mean per tensor-seed (OH1v5_knowledge)" (round 1 L37). Block 60 ≥ median T 56 but T ≥ 150 on 12% of tensor-steps (OH1v4_theory, round-1 QUOTE): text-only — say the block SE may be somewhat low on those tensors, or use blocks ≥ each tensor's own T. Not blocking (it is checked by item 0 before any GPU time).
+- (c) text: cite p7_item1, F6, the MSE T6 rows — FIXED. Checked against the sources: p7_item1 "G drift at Δ = 1 is 0.135 / 0.0818 / 0.0535 / 0.0184 at k = 50/150/300/500; plug-in g_next 0.0878 at k = 500" = RUNS.md L380 (G drift; "(e) g_next (trS-weighted) … 0.0878"); MSE T6 "cap-set on 90–91 of 100 steps; batch ÷ pool ρ̂ > 2 on 26 of 99" = RUNS.md L383 (arm 1: 91 / 90 at orders 32 / 24; 26 of 99); F6 cited "(one state, preliminary)" as in knowledge/soap/FACTS.md F6.
+- Soft R-S2 (√q): FIXED ("since M4 makes the late error scale with √q").
+
+New numbers in rev 2, checked: late gain "0.0955 / 0.120 / 0.0949 (CE s5/6/7, OH1v4_theory L219ff)" = OH1v4_theory.md L219 (median 0.0955), L228–233 (0.120, 0.0949); "OH1 v1 arm 5 and the 40-arm grid used trans=exact … (grid end/floor 1.3872; v1 debug 1.9047, ON_HOLD L42)" = RUNS bso_slurm/arm6 "end 1.3872 … (trans=exact)" and ON_HOLD L42 "exact 1.9047" (100-step debug, `dbg_oh1_gpu1`). All match.
+
+New findings: none that change the decision, method or a hard item. Text-only (to the author, no re-audit): the block-length caveat above; the 1.9047 is a 100-step debug end and the 1.3872 a 600-step grid end on the re-implementation (C6) — say so where both are quoted, so they are not read as comparable.
+
+Rest of the row (delta): R-H0b+ PASS (item 0 now measures the SE before any run; no design estimate is stated as a measured value); R-H2 PASS; R-H11 PASS (CE 3 seeds, MSE 3 seeds, "interim"); R-H12 PASS (every new number traces, above); R-H14 PASS ("OH1 v5 is a new entry on OH1v4's results"; new transport arm and new readings); R-S1 PASS; R-S2 PASS. SUMMARY coverage unchanged: none of the 9 bullets (our design's memory, not an optimizer difference).
+
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.md | Item 0 decides what is worth running; it is not a test of q's size.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.md | SEs come from non-overlapping blocks of 60 steps
+R-H0b: PARTLY_MEASURED
+SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0b
+ROW: PASS
+SIGN gate=OH1v5 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
