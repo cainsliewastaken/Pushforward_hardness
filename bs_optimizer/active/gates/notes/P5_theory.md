@@ -144,3 +144,31 @@ QUOTE: bs_optimizer/theory/ESTIMATORS.md | So an arm that removes the cap does n
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
 SIGN gate=P5 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 items=R-H0a,R-H3
+
+---
+# theory_admin:t6, full audit of P5 rev 4 (2026-11-29; R-H0p on the whole contract; sub-audit `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P5_theory_draft.md`; blocking lines re-checked by me against the contract)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P5_split_on_mse.md`, md5 4d93240b14ad39dc27b0eaee5250da80. Calibration: PASS 12/12 this session. Not the author.
+RULINGS:
+- BEST_STEP line 9 "There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." and line 21 "No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — VIOLATED in wording: an order-1, current-kernel, R-dropped stand-in is called "the theory's object" (it was copied from ESTIMATORS E9's old wording, corrected today).
+- BEST_STEP line 22 "the kernel is the one at the end of the step." — the range projection uses G_D(θ); fine as a solver fix for the stand-in, not as the theory's null-space rule.
+- BEST_STEP line 191 — obeyed (one-step split; no end-loss claim), except that the recorded theory prediction leans on ACCOUNTS (1), a facts-based per-flop account.
+OWNER QUESTION: none (no design choice uses an excluded object; the faults are misstatements).
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | The theory's object is −G⁺P_range m.
+- (1) Corner c is the stand-in −G_D⁺m [truncation: order 1, kernel at θ, R dropped]. Since G_D⁺ annihilates the null space, −G_D⁺m = −G_D⁺P_range m exactly (DESIGN O2), so the projection or least-squares solve is a solver fix for the stand-in, not a theory object.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | DESIGN O3 gives the direction of the CE/MSE difference, not its size.
+- (2) O3 is a statement about Φ₁ with R dropped at one state. It compares nothing across losses, so the theory gives neither the sign nor the size of the CE/MSE difference. R-H0a is NOT_ANSWERED (the contract says PARTLY_ANSWERED), and the Needed? block lacks its "So the task is:" line (R-H0).
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | every corner is scaled inside the root-test region (no reading from outside R)
+- (3) The root-test estimate is equated with R. At edge-bound corners no error bound against R exists (ACCOUNTS (7); edge membership "undetermined at K = 24/32"); ACCOUNTS (5), which P5 builds on, is now labelled the same way.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | This is earlier, different-rate evidence that the region binds the operator corners on MSE.
+- (4) F8's values are against a linearised estimate [truncation: linearised source rates; no error stated]: evidence about that estimate, not about R.
+- (5) CG acceptance: the "stopped increasing" rule is a self-consistency check, not a bound on the G-norm error (a stall gives only a lower bound on what remains). Its 1% / 10% settings still decide whether corner d is excluded, and the robustness rule (a) covers corner c only (R-H2a, R-H6).
+- (6) The contract quotes E8 (edge-bound decreases "do not compare the operators") and still reads O = d − b at edge-bound corners as the operator share. The estimate's error there (about ±0.09–0.13 on the share, from ACCOUNTS (7)'s spreads) is comparable to the ±0.1 the decision needs. Affordable fix: report the share with the edge-bound corners capped at ρ̂₂₄ and at ρ̂₃₂, and call it "not resolved" where they differ by more than 0.1.
+- Row: R-H00 PASS; R-H1 FAIL (6); R-H1b FAIL (no P5 code yet; the current a1s3_split.py runs CG on raw m at lines 255–257, flags edges from order 32 alone at line 164, and attaches CE F18/F19 numbers at θ_150 at lines 282–283, which must change); R-H2 FAIL (3, 4); R-H2a FAIL (5, 6); R-H3 FAIL (1; O3 unlabelled); R-H6 FAIL (5); R-H7 PASS; R-H8 FAIL (the recorded theory prediction rests on O3 and ACCOUNTS (1)); R-H11 PASS (3 seeds; CE comparator labelled preliminary); R-H14 PASS.
+- Theory admin's prediction (replaces t5's; theory parts marked, the rest rests on facts because the theory does not decide the split's size at a state): [exact, O2] with a least-squares solver, corner c is −G_D⁺m and its residual does not increase from 64 → 250 → 1000 iterations; [exact, O1] corner d's system is consistent; [truncation: order 1, O4] along u_d, η* = 1, so s_A(d) ≈ 1 where d is not edge-bound (in [0.5, 1.5], 70%). Facts-based: memory share (without c, nats) 0.45 at θ_150 (0.25–0.70), 0.20 at θ_500 (0.10–0.40), averaged 0.35 (0.15–0.60); differs from CE's 0.932 by more than the MSE seed spread: 85%; seed spread > 0.1 at ≥ 1 state: 55%; edge membership undetermined at ≥ 1 corner per state: 60%.
+- Required fixes: (1) the corner c wording as above; (2) drop the O3 "direction" claim and the "(theory admin) … should matter more" line, set R-H0a to NOT_ANSWERED, and add "So the task is:"; (3)–(4) estimate wording; (5) accept CG corners by their dec_F change between the 250 and 1000 iterates (|Δdec| ≤ 0.02·(d − a), derived from ±0.1), and apply (a) to corner d too; (6) the edge-bound reading, with both caps; make the least-squares route primary (or report the remaining null-space norm); replace the prediction block; and the code changes listed for R-H1b before the code audit.
+R-H0a: NOT_ANSWERED
+SIGN gate=P5 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=4d93240b14ad39dc27b0eaee5250da80 items=R-H0a
+ROW: FAIL
+SIGN gate=P5 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=4d93240b14ad39dc27b0eaee5250da80 items=R-H0p,R-H0,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H8
+VERDICT: BLOCK
