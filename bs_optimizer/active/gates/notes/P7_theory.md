@@ -487,3 +487,26 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0a
 ROW: PASS
 SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14,R-H1b-precondition
+
+---
+# theory_admin:tm (fork), delta check: P7 rev 5.1 (md5 eb711c5321869b3ab7f76327a2af0af6, 61 lines, 2026-11-30), text-only revision of rev 5 (b6e52d3f…)
+RULES_AT: 1919c28 HEAD: 1a41f3c FRAME_DIFF: read
+- I diffed rev 5 against rev 5.1 in full and ran R-H0p on the whole of rev 5.1: PASS, unchanged from my rev-5 reading. No option or reading rule treats a theory object as a design choice. Labels as before. No end loss.
+- T1: FIXED. "paired-bootstrap q95 (the upper end of the two-sided 90% interval, a one-sided 95% bound)"; precision restated as the half-width of the two-sided 90% interval.
+- T2: FIXED. "It is F-sampling only, given the steps fixed on A: conditional on A (seed 31021), ḡ, one state per k and one seed (preliminary)."
+- T3: FIXED. The A line search is labelled "[stand-in for the design's scale rule]". That is the label option I offered, and it is acceptable.
+- T4: FIXED. "r < 0 within its half-width is not resolved; r < 0 beyond it is a result to explain (R-H7: which of why (i)–(iii)), not by itself a reason to prefer stale operators."
+- T5: FIXED. "ê ≤ e by O4 …, exact for an exact u_0; with the converged u_0, up to the δ₀ estimate."
+- T6: FIXED. "ESTIMATORS E11, committed 31d8cd8; for the ê diagnostic only, L does not rest on it" (R-H0a), and the same in Lookups.
+- The 12 CHANGES do not alter the method or the decision.
+  - 1–6 are my T1–T6.
+  - 8 states (H1) for each solve's G, consistent with E11 and E9. It is the hypothesis my round-1 R-H1 asked for.
+  - 9 is status text.
+  - 10–12 are numbers I checked against `bso_P7_item2/out/results.json` (cap 32, k = 500/550, L ≤ 30): m32 0.449–0.675; s_A 0.00263–0.00518; CG-250 residual 0.117–0.253, and 0.399 at k = 400, L = 30. All match.
+  - 7 completes the stability test's definition: it compares the last checkpoint before the final iterate (1000, else 250, else 64) with the final iterate. Rev 5 left the test undefined when a solve ends before iteration 1000. Thresholds, rule, decision and cost are unchanged.
+- Nit (not blocking): the ê line still says "1000→final spread" and "δ₀ = Φ₁(u_0^(1000)) − Φ₁(u_0^final)". Under change 7 these should read "last checkpoint before final → final". The author can fix this at the next touch.
+- The row is as for rev 5: PASS. R-H1b stays a precondition: the trace of the changed `bench/a1late.py` lines comes before GPU. The prediction for rev 5 stands.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0a
+ROW: PASS
+SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14,R-H1b-precondition
