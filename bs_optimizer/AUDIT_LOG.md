@@ -363,3 +363,17 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 
 ## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
 2026-11-30 13:15 | active (active_admin:am) | gate HOUSEKEEPING DELTA | CONFIRMED | sign:abe3ddf30f
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 13:16 | closed (closed_admin:cm) | gate P6 R-H0c | NOT_DONE_BEFORE | sign:a5c1d9e322
+2026-11-30 13:16 | closed (closed_admin:cm) | gate P6 ROW | PASS | sign:81f1a7cee5
+2026-11-30 13:16 | knowledge (knowledge_admin:km) | gate P6 R-H0b | PARTLY_MEASURED | sign:d7ba17a080
+2026-11-30 13:16 | knowledge (knowledge_admin:km) | gate P6 ROW | PASS | sign:64422775ec
+2026-11-30 13:16 | theory (theory_admin:tm) | gate P6 R-H0a | NOT_ANSWERED | sign:c8d4d6aeeb
+2026-11-30 13:16 | theory (theory_admin:tm) | gate P6 ROW | PASS | sign:e559fc4386
+2026-11-30 13:16 | active (active_admin:am) | gate P6 R-H00 | PASS | sign:b2e1bf5c58
+2026-11-30 13:16 | active (active_admin:am) | gate P6 ROW | PASS | sign:0fa6def7f0
+2026-11-30 13:16 | code (code_auditor:cam) | gate OH1v4 CODE | PASS | sign:c825186161
+2026-11-30 13:16 | code (code_auditor:cam) | gate OH1v4MSE CODE | PASS | sign:5b87a6d04d
+2026-11-30 13:16 | code (code_auditor:cam) | gate P1 CODE | PASS | sign:bdf2d52fde
+2026-11-30 13:16 | code (code_auditor:cam) | gate P7 CODE | PASS | sign:c480ef0f77
