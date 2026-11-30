@@ -393,9 +393,9 @@
    "id": "P6",
    "file": "active/gates/notes/P6_active.md",
    "title": "Published Muon as a reference point (3 seeds, both losses)",
-   "stage": "rev 7.1 written (d4ff631f), four-master delta round",
+   "stage": "rev 7.1 signed ALL_FOUR_PASS (df61b7f); AUXGRID code being written",
    "status": "contract_pending_audit",
-   "next": "gated worker revises rev 7 from the fix list; masters' delta check; AUXGRID code; code audit",
+   "next": "code audit, theory R-H1b trace, RUN lines, then a node lane",
    "updated": "2026-11-30"
   },
   {

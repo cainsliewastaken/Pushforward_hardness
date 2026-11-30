@@ -377,3 +377,8 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 13:16 | code (code_auditor:cam) | gate OH1v4MSE CODE | PASS | sign:5b87a6d04d
 2026-11-30 13:16 | code (code_auditor:cam) | gate P1 CODE | PASS | sign:bdf2d52fde
 2026-11-30 13:16 | code (code_auditor:cam) | gate P7 CODE | PASS | sign:c480ef0f77
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 13:17 | active (active_admin:am) | gate HOUSEKEEPING DELTA | FIX | sign:a72c485d77
+2026-11-30 13:17 | active (active_admin:am) | gate P6 CONSOLIDATED | ALL_FOUR_PASS | sign:2a238c33f4
+2026-11-30 13:17 | active (active_admin:am) | gate P6 R-H00 | PASS | sign:72fd828130

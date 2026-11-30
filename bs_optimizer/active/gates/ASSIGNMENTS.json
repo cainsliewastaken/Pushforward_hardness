@@ -5,9 +5,9 @@
    "items": [
     "P6"
    ],
-   "what": "P6 rev 7.1 written (d4ff631f, held/active_admin/proposals/P6_muon_rev7.1.md); four-master delta round under way (active row by a non-writer fork)",
-   "agent": "theory, closed, knowledge, active masters (forks)",
-   "started": "2026-11-30T13:30-08:00"
+   "what": "P6 rev 7.1 ALL_FOUR_PASS (df61b7f); AUXGRID code by a gated worker (staged held/P6/code_auxgrid), then code audit, theory R-H1b, RUN lines",
+   "agent": "gated worker (GATE: P6), started by the coordinator",
+   "started": "2026-11-30T14:05-08:00"
   },
   {
    "items": [
