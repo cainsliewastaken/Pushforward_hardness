@@ -660,7 +660,7 @@ FIX:
 2. Text, 4(a): for W = G⁺, "w_q = 1/λ_q for λ_q > 0 and w_q = 0 on null(G)"; define χ_q only where S_qq > 0.
 3. Text, §5: mark "the same first-order error structure as MEMORY_GAIN Theorem 3(ii), with S replaced by WS" as [not derived here], or derive it.
 Statements 2(a)–(d), 3(a)–(c) and 4(a), the proofs' algebra and the mark are unchanged.
-SIGN gate=MSEgap role=theory rule=IDENTITY verdict=FIX by=theory_admin:tm
+VOIDED-SIGN (theory-check record, not a gate verdict; relabelled by the coordinator at tm's request 2026-11-30) gate=MSEgap role=theory rule=IDENTITY verdict=FIX by=theory_admin:tm
 RULES_AT: 1919c28 HEAD: 2e9774b FRAME_DIFF: read
 - Diff-confirm on the revised submission md5=8cf8999f13ac25fec7970b4a68f2e4c5 (was be0516ef…; 131 lines).
 - Fix 1, line 73: the proof now reads "x̃ and ξ mean zero given 𝓘_{t−1} and uncorrelated (§1, DESIGN M3)". The proof still holds: E[aᵀGa] uses only the second moments. With E[x̃ξᵀ] = 0 and μ predictable, the cross terms vanish, so the expansion and the minimiser tr(ΠG̃⁺P)/tr(G̃⁺GG̃⁺S) are unchanged.
@@ -668,7 +668,7 @@ RULES_AT: 1919c28 HEAD: 2e9774b FRAME_DIFF: read
 - Fix 3, line 103: "[not derived here]" is added. Matches.
 - Spot-checked the statement, mark and key lines (5, 27, 30, 34, 61, 63, 70, 76, 85, 93, 101, 105) against my earlier read: unchanged. The mark and all statements are unchanged in meaning.
 CONFIRMED
-SIGN gate=MSEgap role=theory rule=IDENTITY verdict=CONFIRMED by=theory_admin:tm
+VOIDED-SIGN (theory-check record, not a gate verdict; relabelled by the coordinator at tm's request 2026-11-30) gate=MSEgap role=theory rule=IDENTITY verdict=CONFIRMED by=theory_admin:tm
 
 ---
 # theory_admin:tm (fork), §2a confirmation: MSEgap rev 5.1 (md5 c8c90794d2c7d437a50ff3c42ef194c6, 42 lines) against rev 5 (dbefbfe3…), 2026-11-30
@@ -733,14 +733,14 @@ FIX:
 1. MEMORY_GAIN §10.4(b): replace "That could explain why ppool's S-weighted target is too high on MSE but not on CE." with the confirmed sentence: "If on MSE the noisy directions lie at small λ, g*_{G⁺} can sit far below the S-weighted target that ppool estimates, even with no heterogeneity visible under S-weighting."
 2. MEMORY_GAIN §10.3(b) proof: add "with μ = (A − B)m⁻".
 Both are text only. Statements, marks and README are unchanged.
-SIGN gate=MSEgap role=theory rule=MERGE verdict=FIX by=theory_admin:tm
+VOIDED-SIGN (theory-check record, not a gate verdict; relabelled by the coordinator at tm's request 2026-11-30) gate=MSEgap role=theory rule=MERGE verdict=FIX by=theory_admin:tm
 RULES_AT: 1919c28 HEAD: fdad843 FRAME_DIFF: read
 - Merge-fix confirm: MEMORY_GAIN.md md5 c8a0c49c6258afa2994c9d45096c2293; merged source 8cf8999f… unchanged.
 - Line 465: the unmeasured sentence ("too high on MSE but not on CE") is gone (0 matches). It is replaced by the confirmed sentence, verbatim: "If on MSE the noisy directions lie at small λ, g*_{G⁺} can sit far below the S-weighted target that ppool estimates, even with no heterogeneity visible under S-weighting." Matches fix 1.
 - Line 451: "with μ = (A − B)m⁻" is added. Matches fix 2.
 - Diff stat as before the fixes: MEMORY_GAIN +92, README +1, inbox file moved. No other theory/ line changed.
 MERGE CHECK Theorem 5W: CONFIRMED
-SIGN gate=MSEgap role=theory rule=MERGE verdict=CONFIRMED by=theory_admin:tm
+VOIDED-SIGN (theory-check record, not a gate verdict; relabelled by the coordinator at tm's request 2026-11-30) gate=MSEgap role=theory rule=MERGE verdict=CONFIRMED by=theory_admin:tm
 
 ---
 # theory_admin:tm (fork), MSEgap rev 5.2 (md5 090e6bf1b5dbd359a3621ebb8bed9a23, 45 lines): arm A's method changed; full check of A, confirmation of the rest against rev 5.1 (c8c90794…), 2026-11-30
@@ -808,3 +808,7 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0a
 ROW: PASS
 SIGN gate=MSEgap role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+RULES_AT: 1919c28 HEAD: ed3daa3 FRAME_DIFF: read
+VOID: lines 663, 671, 736, 743 ("SIGN gate=MSEgap role=theory rule=IDENTITY verdict=FIX|CONFIRMED by=theory_admin:tm" and "SIGN gate=MSEgap role=theory rule=MERGE verdict=FIX|CONFIRMED by=theory_admin:tm") | not gate-format: gate_check.py SIGN4 needs contract_md5= and items=, and the gate has no IDENTITY or MERGE rule. The checks they record stand as text, not as gate signatures.
+IDENTITY CHECK g*_W (theory/inbox/merged/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md, md5 8cf8999f…): CONFIRMED (theory_admin:tm)
+MERGE CHECK Theorem 5W (MEMORY_GAIN.md §10, md5 c8a0c49c…): CONFIRMED (theory_admin:tm)

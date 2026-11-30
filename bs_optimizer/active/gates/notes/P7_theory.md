@@ -365,14 +365,14 @@ IDENTITY CHECK: bs_optimizer/theory/inbox/2026-11-30_1333_theory-admin-tm_scaled
   - 0 violations of ê ≤ e. 0 violations of ê_c ≤ ê with u₀ a truncated CG solve (1–5 iterations).
 FIX:
 1. Text only, for CE use: state the setting for any symmetric PSD G (squared error: G = ΨᵀΨ/n; cross-entropy: G = ΨᵀH_ℓΨ/n, the loss to order 2 [truncation], DESIGN §3), and write (H3) as uᵀGu > 0, not "Ψu ≠ 0, i.e. uᵀGu > 0". Statements, proof and mark are unchanged.
-SIGN gate=P7 role=theory rule=IDENTITY verdict=FIX by=theory_admin:tm
+VOIDED-SIGN (theory-check record, not a gate verdict; relabelled by the coordinator at tm's request 2026-11-30) gate=P7 role=theory rule=IDENTITY verdict=FIX by=theory_admin:tm
 RULES_AT: 1919c28 HEAD: fe695f5 FRAME_DIFF: read
 IDENTITY CHECK (diff-confirm): bs_optimizer/theory/inbox/2026-11-30_1333_theory-admin-tm_scaled-excess-identity.md md5=9cf46e0ab92435033ef04787f6429128 (was 6b15caf6e92adbc1b2278d35705ee8a5)
 - Line 8 was "- G = ΨᵀΨ/n is symmetric positive semi-definite, and ḡ is the gradient used in the step." It now states any symmetric PSD G (SE ΨᵀΨ/n; CE ΨᵀH_ℓΨ/n, loss to order 2 [truncation], DESIGN §3). This matches FIX 1.
 - Line 16 was "- (H3) Ψu ≠ 0, i.e. uᵀGu > 0, which is O4's hypothesis." It now reads "(H3) uᵀGu > 0, O4's hypothesis", with the CE note. This matches FIX 1.
 - Lines 1–7, 9–15 and 17–78 were checked against my earlier read: unchanged (statements 1–4, the L2 variant, the proof, "What it is not", the numerical check, the line count 78). The mark is unchanged.
 CONFIRMED
-SIGN gate=P7 role=theory rule=IDENTITY verdict=CONFIRMED by=theory_admin:tm
+VOIDED-SIGN (theory-check record, not a gate verdict; relabelled by the coordinator at tm's request 2026-11-30) gate=P7 role=theory rule=IDENTITY verdict=CONFIRMED by=theory_admin:tm
 RULES_AT: 1919c28 HEAD: b7ff7d4 FRAME_DIFF: read
 - Merge check by the separate tm checker fork. Diff: ESTIMATORS.md +E11 (lines 121–163); README.md +1 index line (E11); the inbox file was moved to inbox/merged/ (md5 9cf46e0ab92435033ef04787f6429128, unchanged).
 - No other theory/ line differs from HEAD. The earlier housekeeping edits are already committed.
@@ -382,7 +382,7 @@ RULES_AT: 1919c28 HEAD: b7ff7d4 FRAME_DIFF: read
 - "Not the best step's excess" is kept. The quoted phrase "the kernel … at the end of the step" is BEST_STEP L22, under the cited L21–22. Correct.
 - The README E11 line matches E11, with its mark and "not the best step's excess".
 MERGE CHECK E11: CONFIRMED
-SIGN gate=P7 role=theory rule=MERGE verdict=CONFIRMED by=theory_admin:tm
+VOIDED-SIGN (theory-check record, not a gate verdict; relabelled by the coordinator at tm's request 2026-11-30) gate=P7 role=theory rule=MERGE verdict=CONFIRMED by=theory_admin:tm
 
 ---
 # Gate note: P7 rev 5 (T-c), delta round, method changed: theory_admin:tm (fork), 2026-11-30
