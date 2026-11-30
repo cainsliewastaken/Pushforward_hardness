@@ -143,3 +143,113 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OH1v5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=936d44f28a5d6c180abad61d2491c88a items=R-H0a
 ROW: FAIL
 SIGN gate=OH1v5 role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=936d44f28a5d6c180abad61d2491c88a items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Gate note: OH1 v5 rev 2, delta round (SWARM_SETUP §2a): theory_admin:tm (fork), not the author, 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.md`, md5 65b2c0ea4ad952744b2b15e8a41f7607 (78 lines). Rev 1: 936d44f2…. Diff read in full; R-H0p on the whole revision.
+RULES_AT: 1919c28 HEAD: 056df23 FRAME_DIFF: read
+- **Frame diff:** CHARTER gains the node-62316800 rule, "signed work moves at once" and the OH1v4_MSE node approval. SWARM_SETUP gains §0c. None changes a theory statement or this row. Note the rev 2 cost line: "A new node needs the owner's explicit yes for that allocation (CH appendix, 2026-11-30)". This matches the new CHARTER line.
+DECISION: whether the next memory task targets (T) the transport, carrying gnf into the interim design, or (H) the rest (order ≥ 2 drift, p7_item1).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.md | - **Next decision:** whether the next memory task targets (T) the transport, carrying gnf into the interim design, or (H) the rest (order ≥ 2 drift, p7_item1).
+
+RULINGS:
+- L9/L19 "The only cap is the edge of $R$.": obeyed. QUOTE (L35): "Cap: 0.999·ρ̂₃₂, the labelled guard on the estimate (CH L391, L395)."
+- L21 "No frozen-kernel statements. The infinite series is the result; no partial sum is a result.": obeyed. The transport is labelled "[truncation: transport order 1, ktr a parameter; GN part only, residual curvature dropped; CE loss to order 2 in the output change, DESIGN §3; batch estimate of G.]". Ĝd is evaluated at θ_{t−1} and stated, and is not called the theory's kernel.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels.": obeyed. The pooled gain is per tensor, from moments; no shrinkage; block SEs are distribution-free.
+- L191 "Anything about more than one step or about the final loss.": obeyed. QUOTE (L41): "No end-loss number (fact-based only, BEST_STEP §8 L191)."
+OWNER QUESTION: none. The contract keeps estimator (b) as the owner's open test item (DESIGN §7), untested here. No design choice uses an excluded object.
+
+R-H0p: PASS
+- The options, in BEST_STEP / DESIGN terms:
+  - (T) and (H) are two parts of the scalar-pooled filter's propagation error q (DESIGN M4), read through plug-in estimates.
+  - The transport is M2's order-1 GN truncation.
+  - Neither option is a theory object offered as a design choice.
+- Reading rules:
+  - QUOTE (L53): "q̂, D̂, N̂_T and Ŝ_T are plug-ins, never M4's q." Estimates are named as estimates.
+  - QUOTE (L35): "inside the estimates" is never "inside R". The E10 classes apply.
+- QUOTE (L4): "The pool is basis-invariant (MEMORY_GAIN Theorem 5: "drops no basis rotation, needs no transport at a refresh")".
+  - The quote is verbatim from MEMORY_GAIN L253, without the A6-struck "no averaging lag".
+  - The reading is right: tr P and tr S are invariant under an orthogonal basis change, so a pure rotation adds nothing to the pooled filter's q.
+  - The non-orthogonal part, gnd's λ̂ permuted at a refresh, is assigned to (T) (L30). Correct.
+- QUOTE (L8): "Its q̂ equals g·P̂⁻ up to a telescoping term (OH1v5_knowledge: equal to 2–3 digits on all 20 tensors), so g²/(1 − g) holds by construction."
+  - Checked algebraically.
+  - With g = P̂⁻/S̄ (the ppool gain without its O(b) correction) and Σ̄ = S̄ − P̂⁻: (1 − g)²P̂⁻ + g²Σ̄ = (1 − g)P̂⁻.
+  - So q̂_t = P̂⁻_{t+1} − (1 − g_t)P̂⁻_t = g_tP̂⁻_t + ΔP̂⁻ exactly, up to the b_T term.
+  - The statement is right, and so is "q > 0, i.e. late Δln P̂⁻ per step > −ḡ" (first order in Δln).
+  - Consequence for my round-1 prediction: q/ς² ≈ g²/(1 − g) is an identity of the plug-in at level P̂⁻, not a falsifiable prediction. It is restated as such below.
+
+## Round-1 findings against the diff
+1. MSE branch, plus a CE branch, on item 0's q̂, never the gain's shape: FIXED (L9–L10: "Decision tree, per loss … If late q̂ is not > 0 by 2 block SEs: no arm-5 run on that loss"). "gain not level" no longer occurs.
+2. Item 0's q̂ from the predictable-gain posterior: FIXED (L29: "q̂_t = P̂⁻_{t+1} − (1 − g_t)²P̂⁻_t − g_t²Ssig_bar_t"). By the identity above, this coincides with the rev-1 form for the plug-in gain. The general form is still the right one to state.
+3. Refresh share: FIXED. It is now a diagnostic only, with pf in the denominator, on raw per-step nu2 − sig2, refresh steps from pf (L30); no decision rests on it.
+4. T share: FIXED (L12, L33: "D̂ − 2N̂_T is bias-corrected for both estimates' noise, with the residual-transport cross term dropped [first order]"; q̂₁ named).
+   - Re-derived: E D̂ = |Δ|² + N_f, and switching to gnf adds N_f, so the net first-order reduction of q is |Δ|² − N_f, estimated by D̂ − 2N̂_T.
+   - This is correct when gnd's own noise N_d is negligible. gnd is a function of the λ̂ moments, smoothed over T, so N_d ≪ N_f is plausible. That is not shown: see finding N2.
+5. SEs corrected for autocorrelation: PARTLY FIXED.
+   - Blocks of 60 ≥ T (median 56) are adequate for the EMA's correlation time, about T/2.
+   - Open as N1: the precision check does not test the quantity the decision reads.
+6. Labels: FIXED (L31: CE loss order 2; θ_{t−1}).
+7. "0.4–0.5 of the fresh law": FIXED. The premises block was removed, and the phrase no longer appears.
+- R-H1b: still a precondition. QUOTE (L49): "Code precondition: trans=gnf does not exist yet (oh1.py L15 lists none/gnd/exact)." Checked: bench/oh1.py L15 and L427–L436 have only none / gnd / exact.
+
+## New findings (delta)
+- **N1 (R-H2a; formula/text, blocking).**
+  - QUOTE (L13): "Item 0 measures whether that is reachable before any GPU time is spent."
+  - QUOTE (L11): "If item 0's pooled block SE of q̂ (3 seeds) exceeds 0.1 of its mean: no run".
+  - Branch 2 checks the relative SE of q̂ pooled over 3 seeds. Branch 3 decides on Ŝ_T and on arm 5 − arm 1 late q̂ per seed ("at ≥ 2 of 3 seeds").
+  - Ŝ_T's error has three parts: (i) q̂₁'s relative SE times Ŝ_T; (ii) D̂'s and N̂_T's own noise; (iii) the different-trajectory denominator. Item 0 measures only (i). A per-seed SE is about √3 × the pooled one.
+  - So item 0 bounds only the denominator's share: at a relative SE of 0.1 and Ŝ_T ≤ 0.6, that is ≤ 0.06. It does not show that ±0.1 on Ŝ_T is reachable.
+  - Fix:
+    - (a) Restate L13: item 0 bounds the denominator's contribution only.
+    - (b) Make branch 2 use the per-seed SE, since the decision is per seed. Alternatively, read branch 3 on the 3-seed pooled estimates and state which.
+    - (c) Add a check on the 20-step arm-5 smoke: the block-free spread of D̂ − 2N̂_T against ±0.1·q̂₁, or say that the first arm-5 seed's late block SE of Ŝ_T is checked against ±0.1 before seeds 6–7 run.
+    - (d) State the dof: 5 blocks of 60 in k 301–600 per seed gives 4 dof, so "2 SE" is about a 94% two-sided t level (t₄ 0.94 ≈ 2.13). Disclose it as an interim rule; L53 already labels the 2-SE thresholds interim.
+- **N2 (R-H3; text).**
+  - D̂ − 2N̂_T drops gnd's noise N_d. State it: "[first order; gnd's own noise N_d dropped, gnd being a function of T-smoothed λ̂]".
+  - Or log N̂_d from the spread of gnd's T_d across the 32 xsep sequences, which is a no-cost per-sequence readout if λ̂ is held.
+- **N3 (text nit).** Ŝ_T is predicted "0.1–0.6" at L13 and "0.1–0.5" at L40. Make them one band.
+
+## Row
+- R-H0: PASS. Decision, Needed? and Lookups are present.
+- R-H00: PASS. The next memory target is (T) or (H). Effort is medium, with a reason. Item 0 gates the GPU spend. N1 concerns how precision is checked, not the decision's value.
+- R-H1: PASS for the definitions.
+  - T_f is M2's order-1 GN transport, a batch estimate at θ_{t−1}.
+  - T_d is gnd (oh1.py L429–434, checked: `if a["trans"] == "gnd" and st.get("dprev") is not None and st.get("lam") is not None:`).
+  - q̂ is a plug-in, never M4's q.
+- R-H1b: precondition, unchanged. trans=gnf is to be traced before GPU: Ĝd at θ_{t−1} on xsep, D̂ in q̂'s basis and units, N̂_T with c_B, and the refresh steps (oh1.py L821).
+- R-H2: PASS.
+- R-H2a: FAIL (N1).
+- R-H2b0: PASS. All CE OH1v4 runs are scored. The MSE arms are running and are scored by a separate fork; this task's MSE leg waits for them (L34).
+- R-H3: PASS with N2 (text). ktr is a parameter; CE order 2, first order and the residual curvature are labelled.
+- R-H6: PASS. OH1 v4's constants are disclosed and held equal; the 2-SE rules are interim.
+- R-H7: PASS. This task explains the open OH1 v4 reading (level gain; T* and N_eff misses) before building on it. It builds nothing new into a design unless (T) holds, and then only as interim.
+- R-H8: PASS on numbers and cost. The theory admin's prediction is below.
+- R-H11: PASS. 3 seeds per loss; interim.
+- R-H14: PASS. A new entry on OH1v4's results.
+
+## Theory admin's prediction (revised decision)
+- **Theory and computation (item 0).**
+  - q̂ = gP̂⁻ + ΔP̂⁻ by the plug-in identity, so q̂/Σ̄ ≈ g²/(1 − g) at level P̂⁻. That is 0.0101 / 0.0164 / 0.0100 at late g_ew 0.0955 / 0.120 / 0.0949. This is an identity, not a test.
+  - What item 0 tests is (a): Δln P̂⁻ > −ḡ.
+  - The level gain is not the estimator's floor. MEMORY_GAIN Prop. 6's clip floor ½√(v_pool/T), with v = 2(1 + 1/31) = 2.06, N̂_eff late median 203 and T 56, is 0.0067 (0.0137 at N̂_eff's q10 of 49). M4's first case gives g ≈ 1/t ≈ 0.002 at t ≈ 450. The measured 0.095–0.120 is 7–18× the floor and about 50× 1/t, which is consistent with q > 0 [computation, first order].
+- **Fact-based (logged level g; OH1v5_knowledge's block SEs 0.058–0.188 per tensor-seed).**
+  - Item 0 (a) passes on CE at 3/3 seeds, with late |Δln P̂⁻| < 0.01 per step (80%).
+  - Branch 2 as written (pooled 3-seed SE ≤ 0.1 of the mean) passes (70%). A per-seed version passes (45%).
+- **Theory (first order, M2/M4).**
+  - gnf removes only the GN-diagonal defect of the coded transport (diagonal truncation, λ̂ error, λ̂ permutation) and adds its own batch noise N_f. Δq ≈ −(|Δ|² − N_f) − N_d.
+  - The residual curvature (M2's second term of H̄), the transport orders ≥ 2 and the drift beyond order 1 stay in q.
+  - Then g′ ≈ g·√(q′/q) [M4 case 2, q ≪ ς²], and the posterior error falls by the same factor.
+- **Fact-based (F6 one state; no fact measures D̂).**
+  - Ŝ_T 0.1–0.6 at CE (50%); N̂_T/q̂₁ < 0.2 (55%).
+  - Arm 5's late ḡ 0.07–0.10 (55%).
+  - Branch: (T) 30%, (H) 30%, not resolved 40%. This leans to "not resolved" because the decision needs both conditions at ≥ 2 of 3 seeds with about 4 dof per seed.
+  - MSE: no number until item 0 runs on the OH1v4 MSE arm-1 logs.
+- **Computation (cost; the contract's arithmetic checks).**
+  - CE: 600 × 262F × 1.51e8 = 2.374e13 per seed, 7.12e13 for 3; about 7.7 min each (262/253 × 446 s = 462 s).
+  - MSE: 600 × 1083F × 1.51e8 = 9.812e13 per seed, 2.944e14 for 3; 31–32 min each at 3.09–3.16 s/step (OH1v4MSE T6).
+  - Total 3.66e14.
+- **Not decided by the theory:** any end loss (§8 L191).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0a
+ROW: FAIL
+SIGN gate=OH1v5 role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
