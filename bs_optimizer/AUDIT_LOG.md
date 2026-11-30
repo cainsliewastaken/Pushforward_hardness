@@ -432,3 +432,10 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 13:39 | theory (theory_admin:tm) | gate P7 IDENTITY | CONFIRMED | sign:a48c28e110
 2026-11-30 13:39 | theory (theory_admin:tm) | gate Tb R-H0a | NOT_ANSWERED | sign:4697d36214
 2026-11-30 13:39 | theory (theory_admin:tm) | gate Tb ROW | FAIL | sign:23e21e5cac
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 13:41 | active (active_admin:am) | gate Tb R-H00 | FAIL | sign:35bf5ebec5
+2026-11-30 13:41 | active (active_admin:am) | gate Tb ROW | BLOCK | sign:c93e77813d
+2026-11-30 13:41 | closed (closed_admin:cm) | gate Tb R-H0c | NOT_DONE_BEFORE | sign:6239d40261
+2026-11-30 13:41 | closed (closed_admin:cm) | gate Tb ROW | FAIL | sign:a7a6a522be
+2026-11-30 13:41 | theory (theory_admin:tm) | gate P7 MERGE | CONFIRMED | sign:c53591614a

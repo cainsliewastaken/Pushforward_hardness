@@ -174,7 +174,7 @@ for p in glob.glob(os.path.join(notes_dir, "*.md")):
     if tid != "HOUSEKEEPING":
         tasks[tid] = max(tasks.get(tid, 0), git_time(p))
 sids = {x["id"]: x for x in status["directions"]}
-alias = {"OH1r3": "OH1", "OH1v4MSE": "OH1v4_MSE", "P2": "A1", "P4": "P7", "P5": "P5"}
+alias = {"OH1r3": "OH1", "OH1v4MSE": "OH1v4_MSE", "A1Trootlin": "A1-T-rootlin", "P2": "A1", "P4": "P7", "P5": "P5"}
 for tid, t in sorted(tasks.items()):
     sid = tid if tid in sids else alias.get(tid)
     if sid not in sids:
