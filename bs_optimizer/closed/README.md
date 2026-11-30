@@ -52,12 +52,12 @@ Candidate causes, not verified:
 **Done:**
 - contracts v1–v3, with the v3 audits filed (closed PASS, theory BLOCK, knowledge BLOCK);
 - the blind check (`../active/audits/asym_after_theory.md`: 11 held, 14 missed, branch D3);
-- the derivation (`../theory/inbox/2026-11-28_2200_worker_A1-T-asym-derivation.md`);
+- the derivation (`../theory/inbox/merged/2026-11-28_2200_worker_A1-T-asym-derivation.md`; path updated by the closed admin (c4), 2026-11-29, after the theory admin moved it to merged/);
 - the order-128 scripts (`../bench/a1tasym_hi.py`, `run_a1tasym_hi.sh`; code audit READY, never run).
 
 **Scope:** only the use of the root test on K terms as the edge of R, in A1 and the tasks that follow it. The root test stays available as a cross-check. The record that it is unstable here (F10, F12, the check) also stays.
 
-**Superseded in part (closed admin, 2026-11-29):** charter §2 and rubric R-H2a (owner, 2026-11-29) make the root test the default way to compute R wherever its stated error (2–9% at orders 24–32) is within what the decision needs. So the root test as the edge of R is no longer closed. What stays closed: the A1-T-asym task itself, i.e. studying or stabilising the estimator so that it can serve as the edge.
+**Superseded in part (closed admin, 2026-11-29):** charter §2 and rubric R-H2a (owner, 2026-11-29) make the root test the default way to compute R wherever its stated error is within what the decision needs. (Relabel, closed admin c4, 2026-11-29: the 2–9% is the root test's 24→32 self-consistency spread at the seven stage-1a points only (F10, F12), not an error bound against R; at solver and edge points the spread is 1.1–12.5% (`../theory/ACCOUNTS.md` (7)). An error against R needs a reference radius such as 1/m̂.) So the root test as the edge of R is no longer closed. What stays closed: the A1-T-asym task itself, i.e. studying or stabilising the estimator so that it can serve as the edge.
 
 **Why closed:** the owner's decision, 2026-11-28 (charter §8: an owner-rejected plan is closed on the owner's decision alone): "Yes, use source zeros".
 - The owner had asked: "doesn't the theory exactly tell us what the steps are? I'm not sure there can physically be confusion here".
@@ -75,7 +75,7 @@ The mergeable parts of the derivation are not merged into `theory/`, since they 
 ## C10. A1 stage 1b: certifying the exact edge of R for the reference step
 
 **Done:**
-- contracts v1, v2, v3 and v3.1 (`../active/inbox/2026-11-28_2330_worker_A1-stage1b-contract-v1.md`, `..._2400_..._v2.md`, `..._2430_..._v3.md`, `..._2500_..._v3.1.md`), with their predictions files and audits (`../active/audits/s1b_*`);
+- contracts v1, v2, v3 and v3.1 (`../active/inbox/merged/2026-11-28_2330_worker_A1-stage1b-contract-v1.md`, `../active/inbox/merged/2026-11-28_2400_worker_A1-stage1b-contract-v2.md`, `../active/inbox/2026-11-28_2430_worker_A1-stage1b-contract-v3.md`, `../active/inbox/2026-11-28_2500_worker_A1-stage1b-contract-v3.1.md`; v1, v2 paths updated by the closed admin (c4), 2026-11-29), with their predictions files and audits (`../active/audits/s1b_*`);
 - the stage 1b code at commit 9bca3d6 (unexecuted, under code audit). It was never run.
 
 **Scope:** only the certification of the exact edge of R (argument-principle counts, G′ tests, the edge solve on $\{\hat m<1\}$) for the reference step in A1 stage 1b. `../theory/H1_removable_sources.md` stays merged theory. The reference step itself is not closed: it continues in a reduced form (minimum on Theorem 3.2's guaranteed subset $\{\max_ur_u<1\}$ of R).

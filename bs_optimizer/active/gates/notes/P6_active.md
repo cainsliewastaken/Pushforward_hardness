@@ -1,32 +1,40 @@
-# active admin audit of P6 rev 1 (published Muon as a reference point) (active_admin:a3, calibrated 13/13; not the proposer), 2026-11-29
-CONTRACT: held/active_admin/proposals/P6_muon_reference.md (not yet committed; md5 2293e655aff3f49d6c48a4fbce6863cd)
-DECISION: what the design is understood against, per loss.
-AUTHOR: active_admin (instance 1, proposer)
-QUOTE: held/active_admin/proposals/P6_muon_reference.md | `run_muon` in `bench/bso.py`, about 60 lines, calling the published `MuonWithAuxAdam` unmodified
-QUOTE: held/active_admin/proposals/P6_muon_reference.md | There is no Muon fact; `knowledge/muon/` does not exist yet.
-Hard rules first. Owner basis: charter §4 and the appendix, "Muon added" (2026-11-29; commit baa1cce), make published Muon a reference point tuned like SOAP. P6 is the task the charter assigns to the active admin to propose. No allocation exists. The plan is one shared 4-GPU node requested once from the owner for P1/P4/P5/P6, with account, QOS and time limit stated at the request. The account is the owner's choice; "m5326 used so far" is a suggestion only. Then one run line per lane (runq.sh RUNQ_LOCK, line 10), check_repro, a smoke of the exact command (K=20) and a 45-min timeout. The fallback is the login GPU, one run at a time, with a memory check; this session runs on login05, so that is one login node. R-H10 and R-H13 PASS.
-R-H00 PASS. The decision is which published optimizers' steps stage 3 must explain, per loss, with branches (a)/(b) read at 2 paired SE. The 2 SE is the comparison's measured resolution, not a tuned constant. Precision: AF4's paired SE (0.003 on CE); MSE stays preliminary. Effort is small to medium. This is a reference measurement, not a bar: charter §1 and the R-H8 worked example are respected, and the branches say "lower", not "beats".
-R-H5: Lookups present; A3/AF3/AF4 protocol copied; C6 respected. Not a duplicate of A3 (Adam) in active/. R-H6: the auxiliary Adam rate is not given by theory or a fact. It is disclosed, set to AF3's tuned Adam rates (checked: CE 0.02, MSE 0.01), and checked at ×0.5 and ×2 over 3 seeds. That is an interim choice whose decision does not rest on its value beyond the check, so PASS under the corrected rule. R-H8: predictions are numeric (rates, end/floor, equal-flop differences, branch odds, NS share). Cost is about 2.7e13 flops, about 30 min on one lane; consistent at about 72 runs × 3.7e11. Flop convention: matrix products only, NS counted, as knowledge/muon/FACTS.md requires. R-H14: new task. R-S3: 5 rates × 3 seeds × 2 losses plus the checks is the protocol minimum.
-ROW FAIL, two required fixes, each one line:
-1. **Object (R-H4/R-H1; code would not run as written).** muon.py (md5 94073fa1508c12445c0ffe369281d84b, checked) has `MuonWithAuxAdam` at line 138. Its step calls `dist.get_world_size()`, `dist.get_rank()` and `dist.all_gather` (lines 195–208), so it needs an initialised torch.distributed process group. The same unmodified file has `SingleDeviceMuonWithAuxAdam` (line 228) for one device. Name that class, or state that a 1-rank group is initialised. Either keeps "published, unmodified". The published Muon group defaults (momentum 0.95, Nesterov, ns_steps 5) and aux betas (0.8, 0.95) with eps 1e-10 (line 159) match the contract.
-2. **Stale lookup (R-H0b in the Needed? block).** `knowledge/muon/FACTS.md` now exists (created with baa1cce). It says "Fact ids for Muon start at **MF1**" and requires the published path, md5, settings, tuning protocol and flop convention in the first fact. Rename the planned facts "M1"/"M2" to MF1/MF2 and cite that file. R-H0b's answer stays NOT_MEASURED ("No facts yet").
-Code audit needed: YES. bso.py has no run_muon (grep), and bench/sweepM.sh does not exist. Both are new code with their own pinned contract. The code audit should also check the NS flop count per m×n matrix and that the parameter split (Muon on 2-D hidden matrices; aux Adam on emb, pos, head and non-2-D) matches charter §4.
-R-H00: PASS
-SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=2293e655aff3f49d6c48a4fbce6863cd runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
-ROW: FAIL
-SIGN gate=P6 role=active rule=ROW verdict=FAIL by=active_admin:a3 contract_md5=2293e655aff3f49d6c48a4fbce6863cd items=R-H4,R-H1,R-H0b,R-H5,R-H6,R-H8,R-H10
-CONSOLIDATED: BLOCKED (active: fixes 1-2, each one line; the closed, knowledge and theory notes not yet in; code audit before GPU time)
+# active admin audit of P6 rev 3 (published Muon as a reference point: sweep at 3 seeds, CE and MSE, then equal flops) (active_admin:a4, calibrated PC1–PC12 2026-11-29; not the proposer), 2026-11-29
+SUPERSEDES: every earlier active note on P6 in this file (instance a3, revs ≤ 2). Those verdicts are void; this note is a full audit of rev 3.
+CONTRACT: held/active_admin/proposals/P6_muon_reference.md, md5 1713ed2593ac4a51754cc22a4a3f13c5 (rev 3, 122 lines)
+DECISION (L10): "which published optimizers' steps the stage-3 analysis must explain, per loss. It is not a pass/fail."
 
-# Delta audit: P6 rev 2 (active_admin:a3), 2026-11-29
-CONTRACT: held/active_admin/proposals/P6_muon_reference.md (not yet committed; md5 c9964543a8e71b1b5af8efe6a2e4420d)
-DECISION: what the design is understood against, per loss.
-AUTHOR: active_admin (instance 1, proposer)
-QUOTE: held/active_admin/proposals/P6_muon_reference.md | "MF1: published Muon (SingleDeviceMuonWithAuxAdam), rate swept at 3 seeds, 600 steps"
-My two fixes are applied. (1) The class is `SingleDeviceMuonWithAuxAdam` (muon.py line 228, unmodified), with Nesterov and ns_steps 5 stated as fixed inside muon_update. (2) knowledge/muon/FACTS.md is cited as existing, with fact ids MF1/MF2. Both PASS.
-Row, delta: R-H8 PASS. The NS cost is now a computation; I checked it: 8 × 48×48 at 5 × 6·48³ = 2.65e7, plus 4 × 48×192 at 5 × (4·48²·192 + 2·48³) = 3.98e7, total 6.64e7 flops per step. K_M ≈ 3.753e11 / 5.19e8 ≈ 723. Flops are matched at the last evaluation step for every arm. R-H6 PASS: the edge rule is bounded at 3 extensions per side with a stop-and-report, and the aux-rate transfer across betas is disclosed. R-H4/R-H1 (closed's) are addressed: the published update is described as is, with the exact polar factor labelled a stand-in where used. R-H5 and R-H14 PASS. Non-blocking (R-H10): with up to 3 extensions per side the worst case is 30 + 12 + 36 + 18 = 96 runs, about 40 min on one lane, close to the 45-min timeout. The expected case (about 72 runs, about 30 min) fits. The partial-run guard reports any cut-off, so state the worst case or run on 2+ lanes of the shared node. R-H13 PASS (check_repro, smoke).
-Code audit needed: YES, unchanged. New `run_muon` in bso.py and `bench/sweepM.sh`. The audit traces the parameter split, the name routing of `pos`, the explicit aux betas and the NS flop count.
+## RULINGS (BEST_STEP.md, read in full; full list in held/active_admin4/RULINGS.md)
+- L191 (§8) "Anything about more than one step or about the final loss." — L49 "End losses over many steps are not decided (BEST_STEP §8). Measured.": OBEYED.
+- L9 cap — Muon runs unconstrained as published; "Muon's steps are not constrained to R; that is a property of the published optimizer, measured, not a design choice" (L92): OBEYED (no theory object is a design option).
+- Charter C387 divergence classified — per-step update norm logged so a divergence is classified (L92): OBEYED.
+- Charter C11 no bar — "references to understand, never a bar ("lower", not "beats")" (L69): OBEYED.
+- Charter C51/C381 Muon published, unmodified, rate swept to an interior best, 3 seeds, both losses: OBEYED (L26, L33–L35). C51 "Muon on the 2-D weight matrices and its published auxiliary Adam on the rest": the embedding, `pos` and head (2-D) go to the auxiliary Adam "as the published example" (L18), disclosed; consistent with the published usage.
+- Charter C60/C376–C377 underived constants in interim tests: the auxiliary Adam rate is disclosed with a ×0.5/×2 check (L36–L39): OBEYED.
+
+## R-H0p (whole contract) — PASS
+- Options (a)/(b) (L12–L13) choose which optimizers' steps stage 3 explains; the 2 paired SE is "the measured resolution of this comparison, not a constant the decision tunes" (L14). Neither branch makes Muon a pass/fail for a design.
+- L48 "In DESIGN §4's terms it is a stand-in for the operator further from G⁺ than SOAP's. That is an interpretation (theory admin), not an answer." — labelled, allowed. The exact polar factor is a named stand-in for the published update (L27).
+
+## Row
+- **R-H00: PASS** — decision named; precision to AF4's paired SE (0.003 CE; MSE preliminary) (L15); effort small–medium with a code audit (L16–L22); stop condition L23.
+- **R-H0a–c / Needed? block: PASS** — R-H0a NOT_ANSWERED (§8; DESIGN O2.6 is a different object); R-H0b NOT_MEASURED (`knowledge/muon/FACTS.md` has no facts; `knowledge/RUNS.md` has no Muon row, checked); R-H0c NOT_DONE_BEFORE, C6 respected.
+- **R-H5: PASS** — Lookups L85–L96 (A3 protocol, A1 stage 0b edge rule, C6).
+- **R-H6: PASS** — published settings kept; auxiliary rate disclosed with its check; results labelled "aux Adam rate as stated".
+- **R-H8: PASS** — theory t5 and proposer predictions numeric; NS flops a count, not a prediction; cost: 54 × 3.7e11 ≈ 2e13, 18 × 3.74e11 ≈ 7e12, worst case 96 runs ≈ 3.6e13 flops, ~40 min on one lane — checked.
+- **R-H10: PASS** — shared node lane (owner's yes and account at request), check_repro, smoke of the exact command, 60 min timeout, login-GPU fallback through runq.sh.
+- **R-H13: PASS** as planned.
+- **R-H14: PASS** — new task.
+- **R-S3: PASS** — run count follows the tuning protocol.
+
+## Non-blocking fix
+- Branch (a) (L12) records Muon "as a measured reference, and stage 3 stays on SOAP". Add: in either branch, any per-loss difference from SOAP or Adam beyond 2 paired SE is entered as unexplained in knowledge/ with an open active/ task, as the owner requires ("why one optimizer is better than another ... needs to be explained. If we do not know, that needs to be added to the active directory", charter appendix C323; charter §7 knowledge admin).
+
+## Owner questions
+None for this contract. Compute: the shared 4-GPU node needs the owner's yes and account.
+
+R-H0p: PASS
 R-H00: PASS
-SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a3 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=1713ed2593ac4a51754cc22a4a3f13c5 items=R-H0p,R-H00
 ROW: PASS
-SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a3 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H4,R-H1,R-H0b,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14
-CONSOLIDATED: PENDING (no closed, theory or knowledge note on md5 c9964543 yet; code audit before GPU time)
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=1713ed2593ac4a51754cc22a4a3f13c5 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory t6, closed c4, knowledge k5 notes on md5 1713ed25 not yet seen; code audit needed before GPU time)

@@ -134,3 +134,13 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 items=R-H0a
 ROW: PASS
 SIGN gate=P5 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 items=R-H6,R-H1,R-H00,R-H8
+
+---
+# theory_admin:t5, re-check of P5 rev 3 for the P1 error (ESTIMATORS E10)
+DECISION: whether the effort split between memory and operator is set per loss.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | So an arm that removes the cap does not test whether a cap is needed.
+- No option or rule treats staying inside R as optional: every corner, corner a included, is scaled to its line optimum inside the root-test region, a rescaled SOAP direction is labelled as such, and edge-bound corners are flagged (E8). m(d_SOAP) at s = 1 is reported as a measurement of where SOAP's own step lies, not used as an arm. F8's uncapped one-step values (line 51) are cited only as evidence that the region binds the operator corners on MSE, which is E10 item 2's binding question, correctly read.
+- Verdict unchanged.
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
+SIGN gate=P5 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 items=R-H0a,R-H3

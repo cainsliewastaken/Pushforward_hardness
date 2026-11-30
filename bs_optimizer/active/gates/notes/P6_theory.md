@@ -60,3 +60,40 @@ R-H0a: NOT_ANSWERED
 SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t5 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H0a
 ROW: PASS
 SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H00,R-H1,R-H6,R-H8,R-H11,R-H14
+
+---
+# theory_admin:t5, re-check of P6 rev 2 for the P1 error (ESTIMATORS E10)
+DECISION: what the design is understood against, per loss.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | So whether a step is capped is not a choice: a reference step, or a design that approximates it, stays in R by definition.
+- P6 measures published Muon unmodified as a reference point; no option, rule or design arm concerns a cap or leaving R. Muon's steps are not constrained to R; that is a property of the published optimizer, measured, not a design choice of ours. If a Muon run diverges, E10 item 5 applies: it is class (i) or (ii-b), and the run should log the per-step update norm so that the class can be read; non-blocking.
+- Verdict unchanged.
+R-H0a: NOT_ANSWERED
+ROW: PASS
+SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H0a,R-H8
+
+---
+# theory_admin:t6, full audit of P6 rev 3 (2026-11-29; R-H0p on the whole contract; sub-audit `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P6_theory_draft.md`, spot-checked against the contract and ESTIMATORS E10)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_reference.md`, md5 1713ed2593ac4a51754cc22a4a3f13c5. Calibration: PASS 12/12 (PC1–PC12) this session. Not the author.
+RULINGS:
+- BEST_STEP line 191 "Anything about more than one step or about the final loss." — VIOLATED in wording: the theory-admin prediction block (contract line 55) says "the loss part rests on facts plus O3"; O3 is a one-step order-1 statement and cannot support an end-loss prediction.
+- Charter §1 "There is no bar" — obeyed ("lower", not "beats").
+- Owner, 2026-11-29 (charter appendix): "If an analytic function diverges, that's a problem with the theory." / ESTIMATORS E10 item 5 — the classification rule is not workable as written (below).
+- BEST_STEP line 21 "No frozen-kernel statements." — line 48 uses G⁺ (the order-1, current-kernel operator) without its truncation label, in an unproved ordering claim.
+OWNER QUESTION: none (Muon is a published reference; no design choice of ours uses an excluded object).
+R-H0p: FAIL
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | A run's logs can separate (i) from (ii) only if they record, per step, the scale and an estimate of $\rho(u)$ with its error (or a check that the step was inside). Contracts that can diverge log both.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | **Per-step log** (theory t5, E10 item 5): the update norm per step, so that any divergence can be classified (i) or (ii-b).
+- (1) An update norm does not place a step inside or outside R (R is not a ball; BEST_STEP §0 line 9, Theorem 3), and class (ii-a) is left out (a Muon step inside R that raises the loss is (ii-a): its direction is a stand-in). That advice was t5's; it is withdrawn here.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | the cost part is a count, the loss part rests on facts plus O3
+- (2) End-loss predictions are labelled as partly theory-backed (BEST_STEP line 191). "P(NS share < 10%) = 10%" puts a probability on a computed number.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | In DESIGN §4's terms it is a stand-in for the operator further from G⁺ than SOAP's.
+- (3) theory/ has no such ordering, and no O3 distance has been computed: this misstates theory/ (R-H0p). "With no curvature information" is also not right: the exact polar factor (MMᵀ)^{-1/2}M is Shampoo's form built from the momentum alone.
+- R-H0: the blocks are present and R-H0a/b/c are correct; the Lookups line "Theory relied on: none" is inaccurate (E10 item 5 and O2.6 are used).
+- Row: R-H00 PASS; R-H1 PASS (published update described, the exact polar factor named a stand-in); R-H1b: flop counter traced by the sub-auditor (bso.py, muon.py), see prediction; R-H2/R-H2a FAIL through (1) (the inside-R check needs the root test with its error: ACCOUNTS (7) — 2–9% only at stage-1a points, no bound at edge points); R-H3 FAIL (O3 and G⁺ unlabelled); R-H4 PASS (published, unmodified, swept, 3 seeds); R-H6 PASS (auxiliary rate disclosed, checked); R-H7 PASS; R-H8 FAIL (2); R-H11 PASS; R-H14 PASS.
+- Theory admin's prediction (replaces t5's): the theory decides no end loss (§8 line 191). Computations only, from the code: Muon step 5.193e8 flops, Newton–Schulz 6.64e7 (12.8%); K_M = 723; at step 720 training flops 3.739e11, ratio 0.9963 to SOAP's 3.753e11; smoke 5.193e9 flops at k = 10, 1.039e10 at k = 20. The end/floor expectations stay with the proposer, labelled fact-based.
+- Required fixes: (1) a divergence rule that can classify: on a non-finite or blown-up loss, save the last states and steps and check with the root test (order K stated, error per ACCOUNTS (7)) whether each step was inside R; list (i), (ii-a), (ii-b), (ii-c); (2) replace the t5 prediction block with the one above, drop "plus O3" and the P(NS) line; (3) delete the line-48 ordering claim, or say theory/ has no statement on Muon's operator and its O3 distance to −G⁺ [truncation: order 1, kernel at θ, R dropped] is not computed; (4) correct the Lookups theory line. Non-blocking: w1 is 192×48 and w2 48×192 (scale 2 and 1); sweep runs 3.12e11 flops each; 3.739e11 / 0.9963; S′ range is the authors' empirical description; RUNS.md rows and SCORED lines for check_repro and the smoke.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=1713ed2593ac4a51754cc22a4a3f13c5 items=R-H0a
+ROW: FAIL
+SIGN gate=P6 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=1713ed2593ac4a51754cc22a4a3f13c5 items=R-H0p,R-H2,R-H2a,R-H3,R-H8
+VERDICT: BLOCK

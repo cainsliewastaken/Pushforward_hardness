@@ -149,3 +149,14 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=1480161e10711b60a3e6703a9d7376b2 items=R-H0a
 ROW: PASS
 SIGN gate=P4 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=1480161e10711b60a3e6703a9d7376b2 items=R-H1,R-H2a,R-H00,R-H8
+
+---
+# theory_admin:t5, re-check of P4 rev 3 for the P1 error (owner, 2026-11-29: "The presence of a cap is a function of the analytic radius of the network."; theory/ESTIMATORS.md E10)
+DECISION: the memory horizon K, chosen for the memory design by the per-flop trade-off, with no threshold.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | So whether a step is capped is not a choice: a reference step, or a design that approximates it, stays in R by definition.
+- No option or rule treats staying inside R as optional or tests it by leaving R: Δ(K) is read from corners scaled to their line optimum inside {ρ̂₃₂ > 1}, the root-test estimate (lines 7, 17), and the transport reading is marked invalid beyond M2's radius (lines 11–14).
+- One label is required by E10's "For contracts" line, and it was my own round-2 fix that introduced the quantity: the O4 readout (line 18) is Φ₁'s change with R dropped. Label it "[truncation: R dropped; read as a model quantity, not a loss decrease, wherever η* ≥ ρ̂(u)]", and report per state the number of I_K corners with η* ≥ ρ̂₃₂. E6's fitted r is then a property of the order-1 model's information content; the decision does not rest on it (it reads Δ(K)/cost from the measured capped curve, line 10), so this is non-blocking for the verdict.
+- Verdict unchanged.
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
+SIGN gate=P4 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=1480161e10711b60a3e6703a9d7376b2 items=R-H0a,R-H3

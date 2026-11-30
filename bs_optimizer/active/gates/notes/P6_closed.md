@@ -1,41 +1,51 @@
-# Closed admin audit of P6 (published Muon reference)
+# P6 rev 3 — closed admin c4 (closed_admin:c4), full audit on the closed row, 2026-11-29
+Contract: `/pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md` (md5 1713ed2593ac4a51754cc22a4a3f13c5). Calibrated: PC1–PC12 passed. Earlier rounds by closed_admin:c3 are in git (commit 33517ea); this note covers the whole of rev 3.
 
----
-# Closed admin instance c3 (closed_admin:c3), 2026-11-29: first audit of P6. Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P6.md` (HISTORY AUDITOR, parallel). The cited lines were re-read by me.
-Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_reference.md` (md5 2293e655aff3f49d6c48a4fbce6863cd).
-Decision (from the contract): what the design is understood against, per loss.
-Audited: P6 rev 1 (md5 2293e655…). Published muon.py md5 94073fa1… (commit f98f1cacc026) was checked against the file.
-- R-H0c: NOT_DONE_BEFORE. There is no Muon entry in closed/, ON_HOLD, knowledge/ or STATUS.json. It is a new reference point on the owner's decision (charter appendix). C6 is respected: the published file is used unmodified. It is not flawed by design: end loss is not given by the theory (BEST_STEP §8).
-- R-H9: N/A. R-H14: PASS (first entry, no history). There is no "bar"/"beats" language (charter §1).
-- R-H5: FAIL (minor). The AF3 Lookup (P6:73) omits "MSE preliminary", although P6 uses AF3's MSE rate. The "F1c's edge rule" is A1 stage 0b's rule, which should be cited as such.
-- R-H1: FAIL. P6:13 and P6:40 call Muon's step "the polar factor of the momentum". The published code applies 5 quintic Newton–Schulz steps in bf16 to the Nesterov-blended momentum. That gives about US'V^T with S' in about [0.5, 1.5] (muon.py:11–12), scaled by max(1, m/n)^½. Fix: describe the published update, and name the exact polar factor a stand-in wherever it is used.
-- R-H4: FAIL.
-  1. P6:17 names MuonWithAuxAdam, the distributed variant (muon.py:140; it calls dist.get_world_size). The bench has no process group. Pin SingleDeviceMuonWithAuxAdam (muon.py:228), or a world-size-1 group with no code change.
-  2. The edge rule allows one extension. It must continue until the best rate is inside the range (with a bounded cost and a stop-and-report).
-  3. Two flop methods: P6:21 counts Muon's elementwise momentum while AF4's convention excludes elementwise work for SOAP and Adam. Drop it, or count elementwise work for all arms.
-- R-H3: PASS (ns_steps, K_M and the flop convention stated). R-H11: PASS (3 seeds; MSE preliminary). Suggested: name seeds 5, 6, 7 for the pairing with F1c/AF4.
-QUOTE: bs_optimizer/closed/README.md | **Why recorded here:** the charter (§4), approved by the owner, makes published SOAP the only baseline
-SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=2293e655aff3f49d6c48a4fbce6863cd items=R-H0c
-SIGN gate=P6 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=2293e655aff3f49d6c48a4fbce6863cd items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
-R-H0c: NOT_DONE_BEFORE
-ROW: FAIL
+RULINGS:
+- L24 "practical optimizers are compared with the expansion truncated where appropriate" — OBEYED. Muon is a reference point measured to be understood (L4, L10).
+- L191 (§8) "Anything about more than one step or about the final loss" — OBEYED.
+  - R-H0a: "End losses over many steps are not decided (BEST_STEP §8). Measured." (L49)
+  - The theory admin's loss predictions are labelled as resting on facts plus O3 (L55).
+- L9 / L19 (cap = edge of R) — not applicable to a published optimizer run as published. It is stated as a property of that optimizer, not as a design choice (L70, L92).
+- Owner decisions:
+  - no bar — OBEYED. The branches choose which steps stage 3 must explain, and "lower", not "beats", is used (L10–13, L69).
+  - Muon added as a reference point (charter §4, appendix L381) — OBEYED.
+  - C6 (no re-implementation) — OBEYED. The published file is used, unmodified.
 
----
-# Closed admin c3 (closed_admin:c3): delta re-check of P6 rev 2 (md5 c9964543a8e71b1b5af8efe6a2e4420d), 2026-11-29. Supersedes my rev-1 verdict above. Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P6_r2.md`. I re-read lines 34, 47, 68 and 70.
+## R-H0p (whole contract) — PASS
+1. The options are whether stage 3 adds Muon's step as a corner on a loss where Muon is lower by more than 2 paired SE. The paired SE is the comparison's measured resolution (L14), not a tuned threshold. This is a priority rule, not a pass/fail for any design.
+2. Each part checked against the theory:
+   - The exact polar factor is labelled a stand-in for the published update (L27).
+   - The DESIGN O2.6 contrast is labelled an interpretation (L48).
+   - No theory object is made a choice. No estimator is taken for a theory quantity. No §8 claim is called theory.
+3. Non-blocking finding. L92 says the per-step update norm is logged "so that any divergence can be classified (i) or (ii-b)". The update norm alone cannot separate (i) from (ii). E10 item 5 needs ρ̂ with its error, or an inside check. No decision reads a Muon divergence, so this does not block. But the fact should say a diverged line is "recorded, unclassified (no ρ̂ logged); not evidence about the theory".
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** No closed or on-hold entry concerns Muon (grep of closed/ and ON_HOLD: none). knowledge/muon/FACTS.md says "No facts yet." C6 is respected.
+- **R-H9: N/A.**
+- **R-H14: PASS.** New task; rev 3 changed content.
+- **R-H5: PASS.** Decision, Needed? and Lookups are present and accurate. Spot checks on muon.py (md5 94073fa1508c12445c0ffe369281d84b, verified this session):
+  - `MuonWithAuxAdam` is at L138 and `SingleDeviceMuonWithAuxAdam` at L228;
+  - `dist.get_world_size` and `dist.all_gather` are in L195–208;
+  - L11–12 has "US'V^T ... S_{ii}' ~ Uniform(0.5, 1.5)";
+  - the auxiliary betas (0.8, 0.95) appear at L159 (the default in the single-device class is (0.9, 0.95) at L244, so passing them explicitly as stated matters).
+  - Arithmetic checked:
+    - Newton–Schulz 5 × (4m²n + 2m³) over 8 × (48×48) and 4 × (48×192) is 2.654e7 + 3.981e7 = 6.64e7 flops;
+    - K_M = 3.753e11 / 5.194e8 = 722.6;
+    - 720 × 5.194e8 = 3.740e11;
+    - the run counts and flop totals in Cost match.
+- **R-H1: PASS.** The reference is the published object, with the class, settings and parameter split stated, and the update described as published.
+- **R-H3: N/A.** No truncation. The auxiliary Adam rate is a disclosed choice with a ×0.5 / ×2 check, and results are labelled "aux Adam rate as stated".
 - **R-H4: PASS.**
-  - Class: P6:17 now names `SingleDeviceMuonWithAuxAdam` (muon.py:228).
-  - Flops: one method, with elementwise work excluded for every arm as in AF4. The Newton–Schulz count was recomputed: 6.64e7 flops per step, K_M ≈ 723.
-  - Edge rule: P6:34 extends until the best rate is inside the range, "Bounded at 3 extensions per side. If the best is still at an end, the run stops and reports "best rate not located"."
-- **R-H5: PASS.** AF3 now carries "MSE preliminary", and the edge rule is cited as A1 stage 0b's.
-- **R-H1: FAIL (one line).**
-  - The rev-1 finding is fixed at P6:13 and P6:27, which now describe the published update.
-  - New text at P6:47 contradicts that: "Muon uses the momentum's own singular values". The published update keeps the singular vectors of the Nesterov-blended momentum and replaces its singular values with S′ ≈ 1, in about [0.5, 1.5] (muon.py:11–12). Labelling the sentence an interpretation does not excuse misnaming the object.
-  - Fix: "keeps the singular vectors of the Nesterov-blended momentum and replaces its singular values by S′ ≈ 1 (muon.py:11–12)". Also P6:27's max(1, m/n)^½ should read rows/cols, since P6:21 defines m ≤ n.
-- **Not my row, for the active admin (R-H8/R-H10):** the cost lines P6:68 and :70 still say "edge extensions (up to 12)" and "about 72 runs". The new bound allows 18 extension runs at one end, or 36 at both, so the worst case is about 90 runs, roughly 38 min on one lane or 10 min on 4. The owner's compute request is sized from these lines.
-- **Remark:** P6:49 says knowledge/muon/FACTS.md was created in baa1cce; git shows 8c3f87a.
-- **R-H0c, R-H14, R-H3, R-H11: PASS** (unchanged). There is no "bar" language (charter §1).
+  - Published and unmodified; rate swept with the edge rule bounded at 3 extensions and a stop-and-report; 3 seeds; both losses.
+  - Equal flops by one convention for all arms (matrix products only, NS counted, elementwise work excluded for every arm), each arm read at its last evaluation step.
+- **R-H11: PASS.** 3 seeds, both losses; MSE preliminary as for SOAP and Adam.
+
+Non-blocking: R-H0p item 3 (the label for a diverged line).
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | The decision is **which published optimizers' steps the stage-3 analysis must explain, per loss**. It is not a pass/fail.
 QUOTE: bs_optimizer/closed/README.md | **Why recorded here:** the charter (§4), approved by the owner, makes published SOAP the only baseline
-SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H0c
-SIGN gate=P6 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=1713ed2593ac4a51754cc22a4a3f13c5 items=R-H0c
+SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=1713ed2593ac4a51754cc22a4a3f13c5 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
-ROW: FAIL
+ROW: PASS
