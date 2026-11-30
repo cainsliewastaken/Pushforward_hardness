@@ -383,3 +383,56 @@ R-H0a: NOT_ANSWERED
 SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0a
 ROW: PASS
 SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0p,R-H0,R-H00,R-H1,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Gate note: P6 rev 7.1 — theory_admin:tm3 (fork of the calibrated theory master), re-sign, 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md`, md5 d4ff631f83d03ab74f47189bc7ed56d9 (66 lines; md5 verified; same bytes as the held/ proposal tm audited). Not the author (AUTHOR active_admin:am). Sender of the brief: COORD term 2, socket 1946880, checked against ROSTER.json at b68d9c3, which names theory_admin:tm3 as the theory signer (tm retired). Why this note: the retired tm's signs cannot carry the gate after its retirement, so tm3 re-audits the whole contract on the theory row and signs it itself.
+RULES_AT: 18340db HEAD: 5ecb991 FRAME_DIFF: read
+- The frame diff 18340db..5ecb991 has two lines: CHARTER appendix "R is not the focus" (a rough R is enough unless a decision needs more; never a stop or an owner question), and the SWARM_SETUP rule that keeps calibration results out of startup reading. Neither touches this contract, which uses no R.
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+- The coordinator proposed this text. I checked it against the contract's own Decision block (L15, "**Next decision this changes:** the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair."), and it is identical. It is also the active note's DECISION line (P6_active.md L378).
+QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md | If the pair is not settled or not located, MF2 is not run
+
+RULINGS (verbatim from $SCRATCH/hn_logs/held/masters/theory3/RULINGS.md; only those the contract touches):
+- L191 "- Anything about more than one step or about the final loss." Obeyed. Contract L26: "No theory sets optimizer rates; end losses are §8 (L191)". Every end-loss number in L31–33 is a proposer's fact-based prediction.
+- L24 "the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions"". Obeyed. The why question (L3) places Muon against the computable reference d* (charter §2 L23), which is not computed in this task, and calls nothing "best step".
+- L9, L21, L22, L23 (no ball, damping, radius, fraction, trust level; no partial sum as a result; the end kernel; no distributional form): not touched. No R, damping, partial sum, distributional model or per-mode weight enters the options or the readings.
+- Owner design decisions: no bar (charter L11, L363) is obeyed. L11: "MF2 is numbers side by side". The divergence classes (L390, ESTIMATORS E10 item 5) are carried from rev 6.1 (L4). The rule that each new allocation needs the owner's yes (L398) is obeyed by L40. "R is not the focus" is not touched.
+OWNER QUESTION: none.
+
+R-H0p: PASS (whole contract, not a delta)
+- **Options, in BEST_STEP terms:** the two constructor rates (lr_M, auxiliary Adam rate) of a published reference optimizer, which stays unmodified (L12, L15–20). No theory object (R or its edge, d*, d_B, Φ_k, χ_k or the gain, an estimate's error) is an option. The auxiliary betas and eps are the published example's values, not options (L12).
+- **Reading rules:** best = lowest seed-mean held-out end/floor (L21). "Settled" means neither ×0.5 nor ×2 is lower by more than 2 paired SE (L20). The edge rule allows ≤ 3 ×2 extensions, then "not located" (L18). "Not settled / not located" stops before MF2 (L22). A neighbour within 1 paired SE makes the result "preliminary" (L21). Each is a measurement rule about end losses of a reference point. None is read as theory, and the 2-paired-SE resolution is a measured resolution, not an error bound on a theory object.
+- No estimate stands for a theory quantity. No divergence is left unclassified (the rev 6.1 classes, L4). No reference is a bar: "an unsettled pair is not a tuned reference" (L22) restates R-H4's definition of a reference point, not a threshold. Nothing in §8 is presented as theory.
+
+## Row
+- R-H0: PASS. Decision (L14–23), Needed? (L25–28) and Lookups (L46–50) are present. The Needed? answers check out: R-H0a below, MF1 labelled "not a tuned Muon", and P6 not closed.
+- R-H0a: NOT_ANSWERED. No statement of BEST_STEP or theory/ sets a published optimizer's rates, and the decided quantity is an end loss (L191). The flop count is a computation, checked below.
+- R-H00: PASS. The decision is the MF3 rate pair, then MF2 only at a settled pair (L15, L22). The precision is 2 paired SE, the measured resolution. "**Expected effort: small**, because the code change is one sweepM.sh mode (about 20 lines) and the expected runs are about 44 + 18 of about 10 s each" (L23). The stop condition is stated (L23). The cost is proportional: 2.0e13 flops expected, worst 6.3e13. The 18 already-logged cells are reused by citation, not rerun (L16). Only two are rerun, as a labelled reproduction check of a new code path (L17), with a stated reason. That is not a repeat of a settled measurement.
+- R-H1: PASS. The objects are end/floor values of the published composite optimizer (Muon group + auxiliary Adam group) at stated rate pairs. The label names the composite and "tuned on this bench" (L15). No stand-in is called best or called a theory object.
+- R-H1b: PASS (re-confirmed). Installed bench/sweepM.sh md5 a941ccfc665bb1030b1c6bf70f58e7ff and bench/sweepM_summary.py md5 5040c920ef043ea93157b78830303abb equal the code_bc files traced and passed above (tm, "steps B and C into the staged code_bc"; installed at e22c34b). bench/bso.py md5 6e264a0425cda9a5668c4898c0541e1c is unchanged from the AUXGRID trace. bso.py:447/:488 pass the published betas/eps, and end/floor is bso.py:592. The code computes no theory quantity (no R, ρ̂, d*, χ, gain), only means, paired SEs and edge/settle decisions on two constructor rates.
+- R-H2: N/A. No R and no estimate of R.
+- R-H2a: PASS. There is no estimator of a theory quantity. The precision is the measured paired-SE resolution, which is the decision's own precision.
+- R-H2b0: PASS. Every earlier P6 run is scored (this note, SCORED lines for P6_smoke_ce, P6_sweep_ce, P6_sweep_mse, P6_aux_ce, P6_aux_mse). $SCRATCH/hn_logs/node/ holds no P6 log beyond those five, and $SCRATCH/hn_logs/bso_P6_muon/ holds no AUXGRID output. The two aux misses are routed: P6 rev 7.1 is itself the task that settles the aux rate (MISS-ROUTED in the active note). The reproduction check is to be scored before step A (L44).
+- R-H2b: N/A (no new result in this round).
+- R-H3: PASS. No truncation of a theory object.
+- R-H6: PASS. The constants (2 paired SE; ×2 steps; ≤ 3 extensions; 4-decimal reproduction) are disclosed settings of an interim tuning of a reference point. The published betas (0.8, 0.95) and eps 1e-10 are disclosed as the published values (L12). Nothing final rests on an underived constant.
+- R-H7: PASS. The open result (aux rate not settled) is this task's subject, and no new method is built on it. A failed reproduction stops the task as a code fault (L17).
+- R-H8: PASS. The predictions are numbers with probabilities, labelled fact-based (L30–33). Cost in flops and wall time is given (L35–39) and checked below. The task answers a question the next design step needs (stage 3 needs a tuned reference point); no bar is involved.
+- R-H11: PASS. 3 seeds per cell. A neighbour within 1 paired SE → "preliminary"; MSE settled values are labelled preliminary (L33).
+- R-H14: PASS. P6 is in active/ with no move (L50). The contract changed from rev 6.1 (aux sweep, reuse rule), so it is not a loop.
+
+## Theory admin's prediction (R-H8; tm3)
+- **Computation:** 5.193e8 flops per Muon step (logged), so 3.116e11 per 600-step run and 3.754e11 per MF2 run (K_M 723). Expected 44 × 3.116e11 = 1.371e13, plus 18 × 3.754e11 = 6.757e12, total 2.05e13 (contract ≈ 2.0e13: agrees). Worst 182 runs: 5.671e13 + 6.757e12 = 6.35e13 (contract ≈ 6.3e13: agrees). At about 10 s per run the wall time is about 11 min expected and about 33 min worst (contract 11 / 35: agrees). The flop count does not depend on either rate.
+- **Reproduction check (fact-based; P6_smoke_ce determinism 2.5771 = 2.5771):** CE 1.2187 and MSE 3.5741 reproduce to 4 decimals (90%). The only likely failure is a keying or ordering difference in the AUXGRID path.
+- **Fact-based, not theory (L191), from the logged seed means at lr_M 0.02:**
+  - CE gains per doubling shrink: −0.071, −0.073, −0.048. Best aux 0.16 (45%); 0.08 stays best (25%); an extension beyond 0.16 is needed (30%).
+  - MSE gains per doubling do not shrink: −2.43, −4.05, −3.53. An extension beyond 0.08 is needed (60%); "best aux rate not located" after 3 extensions (25%).
+  - lr_M stays 0.02 at the new aux rate (50%). The pair settles within one repeat on both losses (45%). 0 diverged runs at aux ≤ 0.08 (90%). Any divergence is classified per E10 item 5.
+  - If settled: CE end/floor 1.18–1.21; MSE 2–3.5 (preliminary).
+- These match the retired tm's rev 7.1 prediction above. I re-derived them from the same logged means and adopt them as tm3's.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm3 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0a
+ROW: PASS
+SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:tm3 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
