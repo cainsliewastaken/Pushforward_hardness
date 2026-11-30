@@ -291,3 +291,50 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H0c
 ROW: FAIL
 SIGN gate=MSEgap role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+---
+# Rev 5.1 delta (closed admin cm fork, 2026-11-30): bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1v4-MSE-gain-gap-rev5.1.md, md5 c8c90794d2c7d437a50ff3c42ef194c6 (diff against rev 5, md5 dbefbfe35bfcf47f9c23cd4c90b4c07c)
+RULES_AT: 1919c28 HEAD: c167b31 FRAME_DIFF: read
+(Frame diff since 1919c28: CHARTER appendix +3 lines (node 62316800 approval, "Signed work moves at once", node for OH1v4_MSE); SWARM_SETUP §0c (standing jobs, debt_check, miss routing, failure-series calibration). None changes the closed row's items for this check.)
+
+## Rev 5 finding (R-H0p, R-H1: arm C "window lag alone" confounded lag with spread and clip bias): RESOLVED
+- Rev 5.1 L6: "Arm C DROPPED (tm; cm; am2 D1): the logged lag bias −(T+1)/2·ġ moves g by < 0.04 against a 0.2–0.6 gap, so the lag cannot carry a factor-2 share; and a fixed T = 10 is not the lag alone (it also changes the estimate's spread and clip bias ½√(v_pool/T)). Its cost, RUN label, OUT_V4 and `Tfix` code are removed."
+- No live text still claims a lag-alone test. Why question L2: "(The window lag is no longer tested; see CHANGES.)". Method lists only A and B: L34 "run_oh1.sh `ARMSET=gap` (A, B; …)", Tfix gone; cost L39 "A: … B: …", 2 lanes. The one remaining "isolating the lag" is in the rev 5 change history (L12, under "## CHANGES (rev 5)"), superseded by L6; see text note 1.
+
+## Reasons for dropping C (R-H9, R-H0p): PASS
+- The lag is not read as closed. It is answered as a computation the theory gives (MEMORY_GAIN Theorem 3(iv), first order, with the run's logged plug-in ġ), the R-H0a route: compute what the theory gives, do not measure it. This agrees with MSEgap_theory.md L572: "whether the lag could move g toward 0.1 is decided, as a computation from Theorem 3(iv) and the logged lagbias: it cannot, at first order." Rev 5.1 L6 labels it "plug-in, preliminary". Nothing moves to closed/ and no on-hold entry changes, so R-H9 has no closure to judge.
+- The window's other channel (spread and clip bias) stays under test: arm A's reading "with arm 2 → the per-step fluctuation or per-tensor dispersion of ppool's estimate carries it" (L30) covers it. The window question is therefore not left untested by omission.
+- Decision (2), L18: "do not run oh1v4mse_a3_s5 (three confounded differences from ppool; the lag it would add is below the gap, rev 5.1)". This is a stated change of plan with its reason, not a result. The rev 5 block's non-blocking note stands: the coordinator records the a3_s5 RUN line (OH1v4MSE_active.md L114) as withdrawn with this reason when decision (2) is taken.
+
+## Changed items (rev 5 → 5.1)
+- L1–4 header, status, why question: bookkeeping and the lag sentence above. PASS.
+- L6 arm C dropped: PASS (above).
+- L7 arm A schedule: 50-step blocks of arm 1's logged per-step g medians in place of three phase medians; script bench/mse_gap_sched.py (new, read-only, md5 at commit); residual deviations stated. This refines the level schedule ablation, so its object is unchanged: a level schedule without the estimator. R-H0c: a block schedule of logged gains has never been run. Earlier fixed-gain arms are g = 0.1 (RUNS L19 (CE, now labelled so: "OH1 grid (gain=const) CE"), L389–390). Not a repeat. The cited phase values match summary_v4.txt (md5 c356eea4…): L9 0.7127, L38 0.626, L67 0.4102, L99 0.6999, L128 0.6024, L157 0.2995, i.e. "s5 0.71 / 0.63 / 0.41, s6 0.70 / 0.60 / 0.30" (L28). PASS.
+- L8 / L29 arm A bias correction: "the const path's effective gain is (1 − b1)/(1 − b1^t) (oh1.py L454)" matches oh1.py L454 `chis.append((1 - b1) / (1 - b1 ** t))`. The per-tensor b1 is disclosed as new code, and the shared betas are at oh1.py L271/L408 as cited. The k ≤ 100 reading is labelled "bias-corrected level". A code-trace item for the code auditor and the theory admin. PASS on my row.
+- L18 decision (2) wording: PASS (above).
+- L34–39 code, pre-run, labels, cost: C removed consistently (2 smokes, 2 lanes; total 1.9e14 flops = 9.8e13 + 8.2e13 + 2.3e12 + 6.6e12, which checks). Labels L36: "existing results 2 seeds, MSE preliminary; every new arm 1 seed, preliminary; A's schedule, B's shadow disclosed interim settings". PASS.
+- L42 Lookups: "RUNS L19 (CE)" label added; "Tried before" as rev 5. PASS.
+
+## R-H0p (changed lines): PASS
+- No theory object is treated as a design option. No estimator is taken for χ_k: ppool and the schedule are DESIGN M3 / MEMORY_GAIN §7 weight-basis per-tensor gains, and A tests "the level schedule without the estimator". No distributional model, no reference used as a bar, no §8 claim as theory. The lag reading is a first-order theory computation labelled preliminary.
+
+## Row (changed parts)
+- R-H0c: NOT_DONE_BEFORE (arm A's block schedule is new; B unchanged from rev 5, not a repeat; C removed).
+- R-H9: PASS (nothing closed; a1_s7/a2_s7 "a hold, not an adoption", L18).
+- R-H14: PASS (new item, no move; L42).
+- R-H5: PASS (Lookups accurate at HEAD; RUNS L19 now labelled CE).
+- R-H1: PASS (C's misnamed object removed; A and B named as what they are).
+- R-H3: PASS (m = 1 per tensor; O4 order 1; first-order lag computation).
+- R-H4: N/A (internal arms; no per-flop or published-SOAP comparison).
+- R-H11: PASS (L36 labels; L24 "1-seed timing run"; L20 seeds rule, one seed per arm, labelled preliminary).
+
+## Text-only notes (not blocking)
+1. L12 (rev 5 change history) still reads "C is now ppool with a fixed short window, isolating the lag". Append "(superseded by rev 5.1 L6: C dropped)" so a reader of the history does not take it as live.
+2. L6: label the lag reading "[first order]" next to "plug-in, preliminary", as Theorem 3(iv) is first order (MEMORY_GAIN §4 (iv)).
+
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop a1_s7/a2_s7 and do not run oh1v4mse_a3_s5; (3) whether a design task on the gain's target or on O4's scale under a noisy memory is opened
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1v4-MSE-gain-gap-rev5.1.md | Arm C DROPPED (tm; cm; am2 D1)
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0c
+ROW: PASS
+SIGN gate=MSEgap role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
