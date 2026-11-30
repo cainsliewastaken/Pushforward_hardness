@@ -282,3 +282,56 @@ Non-blocking:
 The next round is a delta check on the revision: R-H0p on the whole contract, then each finding above against the diff (SWARM_SETUP §2a).
 CONSOLIDATED: BLOCKED (closed, knowledge, active)
 SIGN gate=P6 role=active rule=CONSOLIDATED verdict=BLOCKED by=active_admin:am contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H00
+
+---
+# Delta round: P6 rev 7.1, md5 d4ff631f83d03ab74f47189bc7ed56d9 (active admin am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: ffc3f65 FRAME_DIFF: read
+CONTRACT: $SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_rev7.1.md
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: $SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_rev7.1.md | If the pair is not settled or not located, MF2 is not run
+Frame diff read (1919c28..ffc3f65): CHARTER L398 (every new allocation needs the owner's explicit yes; release when idle) and SWARM_SETUP §0c (standing jobs by forks). Neither changes this row's items; L40 of rev 7.1 already cites L398.
+md5 confirmed d4ff631f…; diffed against rev 7 (0b27731e…) and checked against the round-7 fix list (this file, consolidation on 0b27731e) and the cited files. Judged from the files only; I did not write rev 7.1.
+
+## R-H00 — PASS
+Why question L3 (why Muon's step does as well or badly as it does against d*; this contract only locates the pair, Non-goals L53). Decision L15. Precision L23 (2 paired SE; 1 SE → preliminary, L21). Expected effort L23: small, one ~20-line sweepM.sh mode and ~44 + 18 runs of ~10 s. Stop condition L23 incl. "not located" / "not settled".
+
+## R-H0p — PASS (whole revision)
+Options are two constructor rates of a published optimizer (L12, L15–L20); no theory object is an option. References side by side, no bar (L11, L22: "an unsettled pair is not a tuned reference"). End losses fact-based (L11, L30–L33 labelled proposer/fact-based). MF3 is a new id superseding MF1 (L15, L48), as charter §9 requires; MF1's "not a tuned Muon" label is respected (L27). d* cited as charter §2 L23's computable reference. Allocation wording follows CHARTER L398 (L40). Divergence classes as rev 6.1 (L4, L11).
+
+## The 9 round-7 fixes against the diff
+1. Repeated cells — FIXED. L16 cites the 18 measured cells by RUNS row and summary md5 (sweep_ce b8b07ff2…, sweep_mse a3efecfa…, auxcheck_ce 2dc728de…, auxcheck_mse 90e72280…; checked against knowledge/RUNS.md L365–366, 375–376); step A runs only CE aux 0.16 and MSE aux 0.08 (L18). L17's 2-cell reproduction check is justified (new AUXGRID path mixed with sweep/auxcheck cells) with pass values 1.2187 and 3.5741, which are the seed-5 values in RUNS.md L375–376; a fail stops the task (R-H7). Counted in cost (L37).
+2. Fact id — FIXED. MF3 supersedes MF1; MF2 stays the equal-flop numbers (L15, L22, L48).
+3. MF1 cited with its label — FIXED. L27 and L48 "not a tuned Muon" (knowledge/muon/FACTS.md L24).
+4. Lookups lines — FIXED. L49 tried-before / what is different and why; L50 movement history (P6 has no STATUS.json entry at all — true at HEAD; a coordinator record item, not the author's).
+5. Betas/eps wording — FIXED. L12 matches bench/bso.py L447 (AUX_BETAS (0.8, 0.95), AUX_EPS 1e-10, "published example (muon.py:159) ... overrides the class default betas (:244)") and L488.
+6. Expected effort — FIXED (L23).
+7. MF2 when not settled; rule after 3 extensions — FIXED. L22 (MF2 not run; MF3 records the grids with that label; next step to the coordinator) and L18 ("best aux rate not located", stop, no step B, no MF2), consistent with rev 6.1 L44–45.
+8. AUXGRID smoke / "no code change" — FIXED. L41 code change, code-audited first, md5 in provenance; L44 smoke of the exact command after the code audit. The M_A variable is an interface the code change defines (L41 says the mode takes the swept aux rate); left to the code audit, as the brief allows.
+9. Aux-rate effect size — FIXED. L8: CE 0.19 (1.4028→1.2105 = 0.1923) and MSE ×3.9 (13.4774/3.4709 = 3.88), against lr_M's 0.1045 (1.4359−1.3314) and 3.26 (14.3109−11.0513); all match RUNS.md L365–366, 375–376.
+Non-blocking items: done (L3/L53 locate-not-explain and T-b; L11 charter §2 L23; L4 P6_eq withdrawn; L54 stage-3 split by group, composite label).
+Fixes confirmed: 9/9.
+
+## Rest of the row, on what changed
+- Needed? block (L25–L28): present and right when checked. R-H0a NOT_ANSWERED (no theory sets rates; §8 L191). R-H0b PARTLY_MEASURED with the measured cells and MF1's label; "not measured" (aux above CE 0.08 / MSE 0.04; lr_M at other aux) is true against RUNS.md. R-H0c NOT_DONE_BEFORE.
+- R-H5: PASS (repeats removed; the reproduction check states what is different and why).
+- R-H6: PASS. Aux betas/eps disclosed as the published example's values; 2-SE settle, 1-SE preliminary, ×2 extensions, 3-extension bound all disclosed; MF3/MF2 labelled conditional on them where unsettled.
+- R-H8: PASS. Recomputed: B = 5 lr_M × 3 seeds × 2 losses − 6 reused = 24; expected 2+6+6+24+6 = 44 runs × 3.116e11 = 1.37e13, MF2 18 × 3.754e11 = 6.76e12, total 2.05e13 (L37 "≈ 2.0e13"). Worst: 80 + 102 (one repeat, no reuse: 42+48+12) = 182 runs × 3.116e11 = 5.67e13, + MF2 6.76e12 = 6.35e13 (L38 "≈ 6.3e13"). Wall: P6_sweep_ce ran 20:08:19–20:10:52 (153 s for 15 runs, node/done.txt L78), ~10 s/run; 62 runs ≈ 11 min, 182 + 18 ≈ 35 min (L39). Non-blocking: the worst case omits replays (rev 7 L53: ≤ 5.4e12 each, expected 0); add one clause.
+- R-H10: PASS (one lane of an owner-approved allocation, CHARTER L398; gate, check_repro, AUXGRID smoke, reproduction check scored before step A; timeout 90 min).
+- R-H13: PASS (REPRO OK, L44). R-H14: PASS (P6 in active/, no move). R-S3: PASS.
+
+## Record for the coordinator (not a contract fix)
+Rev 7.1 L4 withdraws rev 6.1's signed RUN lines P6_eq_ce / P6_eq_mse (this file, the RUN block signed on eb7b0b3a). They stay in the note as history; they must not be queued. New RUN lines come only after the code audit of AUXGRID at the new bench tree.
+
+## Required fixes
+None blocking. Non-blocking: add the replay bound to L38's worst case.
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Consolidation (active admin am), md5 d4ff631f83d03ab74f47189bc7ed56d9
+Checked at HEAD ffc3f65: P6_theory.md, P6_closed.md and P6_knowledge.md hold no note on md5 d4ff631f… (grep empty; their last commits are the rev-7 notes e551499, 8f234c5, 9035585).
+CONSOLIDATED: PENDING (theory_admin:tm, closed_admin:cm, knowledge_admin:km notes on d4ff631f… not yet in)
