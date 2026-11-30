@@ -339,3 +339,39 @@ Finding for the author (text, non-blocking):
 ROW: PASS
 SIGN gate=MSEgap role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (closed, knowledge: no SIGN on c8c90794… at HEAD 2e9774b; theory: R-H0a PARTLY_ANSWERED and ROW PASS by tm on c8c90794…, present in MSEgap_theory.md but not committed)
+
+# active_admin:am2 (signing fork; not the author), round on MSEgap rev 5.2 (arm A in substance; text fixes confirmed), 2026-11-30
+RULES_AT: 1a605cf HEAD: 6874afa FRAME_DIFF: read (no frame change since 2e9774b)
+RULINGS: unchanged from the rev 5 block: §8 L191 obeyed; L23 obeyed (one scalar gain per tensor); L21 obeyed; L9/L19 obeyed (cap = edge of R at 0.999·ρ̂₃₂, labelled).
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop oh1v4mse_a1_s7 / a2_s7 and do not run oh1v4mse_a3_s5; (3) whether a design task on the gain's target under the step map (g*_W) or on O4's scale under a noisy memory is opened.
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md | A then differs from arm 1 only in where g comes from
+R-H0p (whole rev 5.2): PASS.
+- Arm A's scheduled g is named a logged level of arm 1's ppool estimate, a stand-in for M3's gain, not χ_k, applied as a predetermined input.
+- The lag account is labelled "[first order, MEMORY_GAIN Theorem 3(iv)]; plug-in, preliminary; indicative only, since the drift condition fails on MSE", and its p95 is stated (0.241 / 0.213). It says the lag can carry a share on a minority of tensor-steps. Nothing is called theory beyond its mark.
+- No §8 claim, no bar.
+- The cap is labelled an estimate.
+R-H00 and R-H6 on arm A, in substance: PASS.
+- What arm A changes. bench/oh1.py (md5 e45a02ca…, unchanged) L459–471 is the Kalman path: prior = ea + Tr, ν = gp − prior, then the branch on gain. ppool's init is L308–310 (n = 0 → g = 1). A new `sched` branch beside L470 that sets χ from the schedule gives arm A the same prior, transport, innovation and update as arm 1. Only the source of χ differs: the logged block median of arm 1's own g, against ppool_gain's per-step value.
+- A against arm 1 therefore isolates the gain level schedule from the estimator's per-step fluctuation and per-tensor dispersion within blocks, which is what the reading needs.
+- A against arm 2 (const path L450–455: an EMA on the same transported prior, χ = 1 − b1, plus the bias correction ea/(1 − b1^t)) differs in the level and in the bias correction. The bias correction matters only for b1^t not small, i.e. the first few steps at g = 0.1 (0.9^t < 0.05 after t ≈ 29). So the "with arm 2 ≤ 6 / with arm 1 ≥ 9" reading at 600 steps, a factor-2 placement, is not decided by it.
+- g = 0 is now defined (no division, no floor): it holds the transported prior. This removes the 0/0 of rev 5.1 (km2 N4: b0.q 29/50 and b0.k 36/50 steps at 0 in s5 k 51–100).
+- R-H6 interim rule: the schedule is a measured input whose source is the logs: mse_s{5,6}_a1.json steps_log gain.<tensor> field g, with input md5s a0bf2041…, 18d2a1a1… and the script and schedule files' md5s at commit. It is not an underived constant. B's shadow is disclosed. PASS.
+- Decision (1) is still served by A, and (1) and (3) by B. The reading is decisive at the factor-2 placement. PASS.
+SIGN gate=MSEgap role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+Row:
+- The code-trace item names file and lines: oh1.py L458–471 (Kalman path), the new branch at L470, L308–310 (init g = 1). The trace checks that the sched branch is ppool's update with χ = the schedule, that g = 0 is defined, and that the logged g equals the schedule exactly. Shadow L450–455, η* per O4 and the line-search set stay in the R-H1b list (L37). PASS.
+- Cost: unchanged from rev 5.1 (L39–40). A 9.79e13, B 8.20e13 + 2.3e12, smokes 6.55e12; total 1.89e14; ~31 min on 2 lanes; +9.8e13 per conditional s6 arm. PASS.
+- Text fixes confirmed:
+  - Lag median and p95, with the [first order] and indicative label: L9–10 (E1 resolved).
+  - RUNS L19 "CE, on the bso.py re-implementation, transport bug flagged": L45.
+  - Input-json md5s listed: L31.
+  - L12 history annotated "(superseded by rev 5.1: C dropped)": L15.
+  - The rev 5.1 bias-correction item is moot and replaced.
+- R-H0a–c, R-H5, R-H8, R-H10, R-H13, R-H14, R-S3: PASS, unchanged from rev 5.1. Gate MSEgap; check_repro REPRO OK; 2 smokes; B's read-only proof; the owner's yes for the node. RUN: none yet; RUN lines come from the code note after the code audit and the theory trace.
+Finding for the author (text, non-blocking):
+- E2: g*_W was merged into theory/MEMORY_GAIN.md §10 as Theorem 5W (f7ce376), but the contract still says "g*_W PENDING" (L45) and "(g*_W, once merged)" (L19). Update the citation. Nothing in the method rests on it.
+ROW: PASS
+SIGN gate=MSEgap role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory, closed, knowledge: no SIGN on 090e6bf1… at HEAD 6874afa)
