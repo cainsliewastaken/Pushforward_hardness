@@ -52,3 +52,13 @@ VERDICT: FIX
 2. INDEX.md L2: "25 contracts plus README.md" → "23 contracts/errata, README.md and INDEX.md (25 files)".
 3. INDEX.md L29 and L39: p7_item2's RUNS.md row is committed (b8ea95f); only its SCORED line is pending.
 SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=FIX by=active_admin:am items=2,5
+
+## Fix check (active_admin:am, separate fork, did not write the fixes), HEAD c4ca41b
+RULES_AT: 1919c28 HEAD: c4ca41b FRAME_DIFF: read
+(Frame diff read: CHARTER +1 line, node 62316800 approval record; SWARM_SETUP §0c, standing jobs by housekeeping forks. Neither changes this check.) Text-only check per SWARM_SETUP §2a; R-H0p on the changed lines: PASS (dates, order and file facts only; no theory object, estimate or end-loss claim).
+- Fix 1, ON_HOLD L37 executed order: CONFIRMED. Every time matches node/done.txt: smoke L53 12:02:32–12:03:14; T6/T3c refused exit 77 at 12:03:44–47 (L61–63, L69; reason: smoke unscored); T6 a1–a3 L72–75 12:06:19–12:08:20; CE a1_s5 L87, a2_s5 L89, a3_s5 L91, a1_s6 L96, a2_s6 L102, a2_s7 L110, a1_s7 L112 (7 runs, last 12:41:30); T3c L114 12:46:38–12:47:46. "L209 pre-run check: no record" holds: bso_OH1_v4_T6/ce_s5_a*.log and bso_OH1_v4_ce_smoke/smoke_a1_s5.log are 9-line logs whose only gain mention is the ARM config line (gain=ppool); nothing prints g_t against the contract's bands (rev 3.1 L105–107: arm 9 0.033–0.270, F5 0.046–0.224). Non-blocking: the T6 JSONs (res[0].diag, 10 entries: k, eta, chi, rho_hat_rt, capped) hold a chi series, so the comparison can still be made after the fact; the text's "no record" refers to the check, not the values, which is correct.
+- Fix 2, INDEX.md L2: CONFIRMED. active/inbox has 25 files: 23 contracts/errata, README.md, INDEX.md.
+- Fix 3, INDEX.md L29/L39: CONFIRMED. RUNS row for p7_item2 at knowledge/RUNS.md L382 (b8ea95f); SCORED line at P7_theory.md L245 (71664c4): "(o) edge-bound late missed" with R-H2b cause (1) not ruled out (CG iterate); INDEX's "(o) interior late" is the measured outcome, consistent.
+- Scope: git status shows only ON_HOLD (M), the two moves (byte-identical, b848cf3a…, d1e93444…) and INDEX.md (new); no pinned file touched. Every non-empty line of HEAD's ON_HOLD survives in the new file (script; old L36 kept verbatim after the "Earlier status" label, as audited). debt_check lists no non-pinned active debt.
+VERDICT: CONFIRMED
+SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=CONFIRMED by=active_admin:am items=fix1,fix2,fix3

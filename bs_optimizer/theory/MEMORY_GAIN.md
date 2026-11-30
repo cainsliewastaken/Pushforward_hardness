@@ -1,6 +1,6 @@
 # The memory direction's gain estimator (P3): χ and its time averaging, distribution-free
 
-Merged by theory admin instance t6, 2026-11-29, from `inbox/merged/2026-11-29_P3-worker_memory-gain-derivation-rev2.md` (md5 40f4edb71cadcb3b6a4463a3eb086494; worker for P3, contract `../active/inbox/2026-11-29_active-admin_P3-memory-estimator-rev2.2.md`). Checks: `$SCRATCH/hn_logs/held/P3/p3_sim2.py` (md5 7fb84ed29b195b902af9bf2d98ba7c14), output `p3_sim2_output.txt` (md5 e0c8e238b99f4fe7bc9edb9bd2452d62). Its tables match the output, and `pi1_update` and `kurt` are taken from `bench/bso.py` by `ast`, so they are verbatim. Audit: `$SCRATCH/hn_logs/held/theory_admin6/P3_derivation_audit.md`.
+Merged by theory admin instance t6, 2026-11-29, from `inbox/merged/2026-11-29_P3-worker_memory-gain-derivation-rev2.md` (md5 40f4edb71cadcb3b6a4463a3eb086494; worker for P3, contract `../active/inbox/merged/2026-11-29_active-admin_P3-memory-estimator-rev2.2.md`). Checks: `$SCRATCH/hn_logs/held/P3/p3_sim2.py` (md5 7fb84ed29b195b902af9bf2d98ba7c14), output `p3_sim2_output.txt` (md5 e0c8e238b99f4fe7bc9edb9bd2452d62). Its tables match the output, and `pi1_update` and `kurt` are taken from `bench/bso.py` by `ast`, so they are verbatim. Audit: `$SCRATCH/hn_logs/held/theory_admin6/P3_derivation_audit.md`.
 
 **This header outranks the text below.** The admin corrections below are themselves to be checked by a separate calibrated theory instance (charter §9: the admin wrote them).
 
@@ -30,7 +30,7 @@ Merged by theory admin instance t6, 2026-11-29, from `inbox/merged/2026-11-29_P3
 
 # P3 rev 2: the memory direction's gain estimator (χ and its time averaging), distribution-free
 
-Worker for P3, 2026-11-29. Contract: `active/inbox/2026-11-29_active-admin_P3-memory-estimator-rev2.2.md`, md5 d1e934449fb4b72b3765844ca0150507. For `theory/inbox/`; **nothing may rest on it until the theory admin has audited it**.
+Worker for P3, 2026-11-29. Contract: `active/inbox/merged/2026-11-29_active-admin_P3-memory-estimator-rev2.2.md`, md5 d1e934449fb4b72b3765844ca0150507. For `theory/inbox/`; **nothing may rest on it until the theory admin has audited it**.
 
 **Why rev 2.** BEST_STEP §1 (owner's ruling): "No distributional form (no Gaussian) is assumed. No per-mode trust levels."
 - Rev 1, kept as `DERIVATION_rev1.md` (md5 fc5e309d9a45ed2e1f5506b1fd944cdd), rested several results on a Gaussian model.
@@ -261,6 +261,7 @@ $$g^*=\mathrm{tr}\mathbf P/\mathrm{tr}\mathbf S=1-\mathbb E\sum\hat\varsigma^2_q
 - Define $N_{\rm eff}:=v/v_{\rm pool}$, which can be estimated from the run's sums.
 - This floor is the second term the pool drops. Rev 1's table of floor values is [illustration: Gaussian].
 - [open] $N_{\rm eff}$ is not logged. So arm 9's late 0.15–0.27, and its 0.04 gap to v2, are not attributed.
+  - Scope note (theory_admin:tm, 2026-11-30, from `../active/gates/notes/OH1v4_theory.md` SCORED: oh1v4_ce_a1_s5_Neff): $\hat N_{\rm eff}$ is now logged by OH1 v4 (gain=ppool, CE seed 5): late median 203 (q10 49, q90 923), a plug-in estimate, 1 seed, preliminary. The proposition is unchanged; arm 9's numbers remain unattributed (a different run).
 
 ---
 
