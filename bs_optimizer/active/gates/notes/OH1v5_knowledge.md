@@ -159,3 +159,21 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0b
 ROW: BLOCK
 SIGN gate=OH1v5 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km2 contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## RUNS rows: item-0 debug runs (CPU) — knowledge_admin:km2 (fork of the calibrated knowledge master km2), 2026-11-30
+RULES_AT: 1a605cf HEAD: f7ce376 FRAME_DIFF: read
+(The frame diff is SWARM_SETUP §0c additions: misses routed, node requests list the gate's pauses, run summaries read in full, failure cases join calibration. None changes this logging job.)
+- Four rows written to knowledge/RUNS.md (lines 391–394). All are DEBUG, CPU on login05, not results, 1 seed per cell, preliminary; gains are weight-basis stand-ins.
+- oh1v5_item0_ce_debug (first run, pooling `bound`): SE/q̂ bound 0.107/0.130/0.079 (indep 0.059/0.061/0.038; common 0.070/0.126/0.041); branch 1 yes 3/3; branch 2 > 0.1 at 2/3 under bound (no run), 0/3 under indep and 1/3 under common (may run). The coordinator's reading is confirmed: q̂ > 0 at 3 seeds, q̂ ≈ g·P̂⁻ per tensor to 2–3 digits (worst seen 3%), and branch 2 depended on the pooling rule.
+- oh1v5_item0_mse_debug (first run, s5–s6): SE/q̂ bound 0.089/0.236.
+- oh1v5_item0_ce_debug_r24 (rev 2.4 pooling): common has 2 blocks at every seed, so the bound decides: 0.107/0.130/0.079. "No CE arm-5 run (branch 2: not resolvable at this cost)". Excluded ΣS̄ share 0.490/0.224/0.366.
+- oh1v5_item0_mse_debug_r24 (s5–s6): SE/q̂ 0.089/0.236; prints "arm 5 may run" from 2 seeds.
+FLAG (R-H12, to the coordinator and active): the first runs' outputs were overwritten or removed in place. item0_ce_debug.out c2bf5c17… and item0_mse_debug_s5s6.out a2a09707… are named in MD5SUMS but are no longer on disk, and the oh1v5_q.py they ran (69586e73…) has been replaced by 3466737b…. MD5SUMS (14:37) is stale against the staged scripts. The first runs' numbers survive only in TRACE.md (md5 47635e41…). From now on each debug run writes to a new file name, and MD5SUMS is regenerated after each run. The worker folder was still changing while this was logged (check_item0.out rewritten at 14:46; item0_tiny_common.out appeared and was removed), so these rows cite md5s as of about 14:46.
+FLAG (R-H11): the MSE "arm 5 may run" is from 2 of 3 seeds (mse_s7_a1.json does not exist); TRACE line 99 requires 3. It is not an item-0 decision.
+No contradiction with facts: MSE ḡ 0.41/0.32 is inside F5's MSE range 0.077–0.681 and AF2's 0.016–0.741, and matches the late medians of the oh1v4mse a1 rows.
+RUNS: oh1v5_item0_ce_debug oh1v5_item0_mse_debug oh1v5_item0_ce_debug_r24 oh1v5_item0_mse_debug_r24 ROWS WRITTEN SIGN by=knowledge_admin:km2
+(rev 2.4 binding lines repeated verbatim so they stay last:)
+R-H0b: PARTLY_MEASURED
+SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0b
+ROW: BLOCK
+SIGN gate=OH1v5 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km2 contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
