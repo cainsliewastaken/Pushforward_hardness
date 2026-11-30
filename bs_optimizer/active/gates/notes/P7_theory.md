@@ -562,3 +562,52 @@ SIGN gate=P7 role=theory rule=R-H1b verdict=PRECONDITION by=theory_admin:tm cont
   7. The grid L ∈ {0, 5, 10, 30, 100} at k ∈ {400, 500, 550}, with θ_150 dropped. Check the Y2STATES / Y2LAGS defaults (settings S2 [150, 400, 500, 550], LAGS [0, 5, 10, 30, 100]).
   8. The flop count from the actual iterations.
   9. The labels: [stand-in for the design's scale rule]; the conditional label (A, ḡ, one state per k, one seed); "conditional on the cap estimate".
+
+---
+# theory_admin:tm (fork): R-H1b trace for P7 rev 5.1 on the staged code (contract md5 eb711c5321869b3ab7f76327a2af0af6), 2026-11-30
+RULES_AT: 1919c28 HEAD: 9c61951 FRAME_DIFF: read
+- Traced files (staged, $SCRATCH/hn_logs/held/P7/code_rev5):
+  - bs_optimizer/bench/a1late.py, md5 b4d53f1f9131366477d7b2d454050f2f (verified);
+  - bs_optimizer/bench/run_a1late.sh, md5 5e833f980ebae6e46a59b44aa76a2ee0;
+  - checks/unit_r5.py, md5 bbc8f4c2589fb43c31f87e9b457ec549 (log: UNIT R5 OK);
+  - TRACE.md, md5 8aec682a8dece0042b8be4ab4791b335 (used only to find the lines; every claim was checked in the code);
+  - helpers as installed: bench/stepgap.py 8d3971133a4abc8e48aa605d5b76af11 (sg.line, dot, axpy, Gv).
+R-H1b: 1 solver | CG … to relative residual ‖G_{k−L}u + ḡ‖₂/‖ḡ‖₂ < 0.05 …, hard cap 2000 | a1late.py:1251–1300 cg_r5; constants :115–118; LAB_SOLVE :131 | agree
+- It is CG on G from u = 0. The update q ← (rn/rz)q + r is stepgap.cg unpreconditioned. r = −b − Gd, so √(r·r/b·b) is the contract's residual (:1279).
+- The stop is at < 0.05 or 2000. It keeps 64/250/1000 plus the final iterate, with the true residual ‖Gu + b‖/‖b‖ at each kept iterate.
+- "converged" = tol-stop and true residual < 0.05 (:1295). Iterations are recorded.
+- The relabel reads "CG on the normal-equations operator G_{k−L} (= CGLS in exact arithmetic)".
+R-H1b: 2 (H1) check | Φ₁(u^(j)) and |u^(j)| logged at iterates 64, 250, 1000 and final; a solve whose Φ₁ still falls at a steady rate with |u| growing at the cap is flagged "(H1) not shown" | a1late.py:1290–1292 (Phi1_own = b·u + ½uᵀGu with the solve's own G and b; ‖u‖); h1_check :1303–1325 | agree with the contract's check; stand-in as a test of (H1) (ruling N3)
+R-H1b: 3 Δ_F at two iterates and 0.04 stability | Δ_F(u_L), Δ_F(u_0) at the last checkpoint before the final iterate (1000, else 250, else 64) and at the final iterate | a1late.py:1294; :1477–1490 (corner at "final" and "kept"); :1529–1535 (STAB_TOL 0.04 on r_final − r_kept, cap 32) | agree
+- Each solve uses its own iterates (ruling N4).
+R-H1b: 4 r(L), q95 bound, rule | r(L) = 1 − Δ_F(u_L)/Δ_F(u_0) … paired-bootstrap q95 … below 0.2; half-width … ≤ 0.10 (1000 resamples of F's sequences, the same sequences for every L at a k) | a1late.py:1328–1334 r_of; :161–178 boot_idx/boot_ratio (unchanged); :1494–1497; :1522–1545; l_rule :1366–1390; NBOOT guard :140–148 | agree
+- r_q95 = 1 − ratio_q05, and half-width = (q95 − q05)/2. Unit-checked to 1e-15.
+- Pairing: one cached index set per n, so every L, both iterates and both caps at a k use the same 1000 F resamples (paired).
+- The rule is the largest resolved lag with q95(r) < 0.2 (L = 0 qualifies). Fallback is L = 10. k = 400 has used_for_L false. e(L) < 0.2 is no longer a rule in this path.
+R-H1b: 5 scale quantization | u rescaled to its real-loss line optimum on A … within [0, 0.999·ρ̂₃₂(u)) [stand-in for the design's scale rule] | a1late.py:1212–1248 line_refined; :580–581 corner(refine=True); LAB_SCALE :121 | agree
+- Golden section in log s on the grid neighbours, with the upper end ≤ smax. The update steps are correct. The best of all evaluations is kept.
+- With 10 evaluations the final log-width is 0.7675·0.618⁸ = 0.0163, so s is within a factor of 1.016. Under a quadratic line that costs about 3e-4 of a decrease, against about 4–5% for the grid alone.
+- Unimodality is assumed and stated in error_note.
+R-H1b: 6 ê via E11, spread, δ₀ | ê(L) = [Φ₁(η*_L u_L) − Φ₁(u_0)]/(−Φ₁(u_0)), η*_L = −gb0·u_L/(u_Lᵀ G_k u_L), gb0 … in both η* and Φ₁; … spread and the δ₀ estimate; e(L) beside | a1late.py:1337–1351 ehat_of; :1500–1519 | agree
+- η* and Φ₁(η*u) use gb0 = proj_k(ḡ) and G_k. (H3) uᵀG_k u > 0 is checked.
+- Φ₁(u_0) comes from the L = 0 solve (operator G_k, right-hand side gb0). δ₀ = Φ₁(u_0^kept) − Φ₁(u_0^final).
+- LAB_EHAT (:134) cites E11 item 4, "diagnostic only, does not set L". ê does not enter l_rule.
+R-H1b: 7 grid | k ∈ {400, 500, 550} × L ∈ {0, 5, 10, 30, 100}; θ_150 dropped | a1late.py:68–72; :138–148 (θ_150 refused; a non-smoke run exits unless the grid, CG constants, NBOOT 1000 and NGS 10 equal the contract's) | agree
+R-H1b: 8 flop count | 15 × iterations × 1.44e10 + line, scoring, root tests | a1late.py:259 (Av adds the rows of every G product); :1299–1300 (per-solve G_products from the actual count); golden-section rows counted; :184 series_flops_total | agree
+- It counts every actual product: the CG iterations, the true-residual and Φ₁ products at kept iterates, and the ê products.
+R-H1b: 9 labels | [stand-in for the design's scale rule]; conditional on A (seed 31021), ḡ, one state per k and one seed (preliminary); "conditional on the cap estimate" | a1late.py:121–135 (LAB_SCALE, LAB_COND, LAB_CAPEST, LAB_SOLVE, LAB_EHAT), stored at RES["labels_rev5"]; cap-estimate label in l_rule (:1384–1386); precision label on each k's rule and on L_design | agree
+RULING N1 (converged = tol-stop and true residual < 0.05): agree. The contract's residual is the true one, and requiring both is stricter.
+RULING N2 (a (k, L) is unresolved if u_0's solve is unconverged or flagged): agree. r(L) depends on both directions.
+RULING N3 ((H1) "steady rate", 0.5 at the cap): a labelled DIAGNOSTIC, a stand-in, not a test that shows (H1).
+- What shows (H1) is convergence, exactly: the CG residual is r_j = −b − G d_j, and P_null G = 0, so P_null r_j = −P_null b for every j. Hence ‖P_null b‖/‖b‖ ≤ the true residual. Every resolved solve (true residual < 0.05) has (H1) shown to 5% [exact; null space of the G used].
+- The flag acts only at the cap, i.e. on unconverged solves, which N2 already leaves unresolved. So the flag and its 0.5 constant cannot change L.
+- Text fix, non-blocking: add to LAB_SOLVE or the h1 rule string "(H1) is shown to the true residual by convergence (‖P_null ḡ‖/‖ḡ‖ ≤ residual); the steady-rate flag is a diagnostic for unconverged solves".
+RULING N4 (stability not applicable when a solve kept no iterate before its final one): agree. Such a solve converged in under 64 iterations.
+RULING N5 (readable iff u_0 is resolved and ≥ 1 L > 0 is resolved; L = 0 if none qualifies; non-monotone readings labelled): agree with the contract's rule. The theory says nothing about monotonicity in L, and labelling is right.
+RULING N6 (ḡ by rev 3's rule, unrefined, checked against item 2): agree. Rev 3's ḡ rule stays signed.
+RULING N7 (ê pairs and δ₀ from each solve's own iterates): agree.
+RULING N8 (golden section: 10 evaluations, interior optima only, best of): agree. "hi" stays cap-set at the guard, and "lo" is labelled.
+RULING N9 (state order 500, 550, 400): no theory quantity; N/A.
+RULING N10 (r0, r1, ref, δ_G, per-flop and ratios to ref not run): agree. They are not in rev 5.1's method, and per-flop is regenerable from the stored dec_F and iteration counts.
+R-H1b: PASS
+SIGN gate=P7 role=theory rule=R-H1b verdict=PASS by=theory_admin:tm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H1b
