@@ -175,3 +175,27 @@ SIGN gate=OH1v5 role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_
 ROW: BLOCK
 SIGN gate=OH1v5 role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=f784767ad43a81e6db51dbc946dbbf36 items=R-H00
 CONSOLIDATED: PENDING (on f784767a: theory must confirm N1(b)–(d), N2, N3 and the two rule changes, and correct its own N1(d) level; closed and knowledge must re-sign, since the gate counts a role only if its last SIGN carries the current md5; active blocks on F1, a one-line text fix, after which a rev 2.2 needs one text check and all four re-signs)
+
+---
+# Text check: OH1 v5 rev 2.2, md5 f5a52fd2b91af7107f45d1cd1ce969fa (active_admin:am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: 1a605cf FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md
+DECISION: whether the next memory task targets (T) the transport, carrying gnf into the interim design, or (H) the rest (order ≥ 2 drift, p7_item1).
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md | "2 SE" is about an 88% two-sided t level (t₄; 94% one-sided)
+
+Frame diff 1919c28..1a605cf read: SWARM_SETUP §0a/§0b (master protocol) and CHARTER L398–400 (node approvals; signed work moves at once; node for OH1v4_MSE). None changes this row's items.
+md5 of the working file confirmed f5a52fd2…. `diff` rev 2.1 (f784767a…) → rev 2.2: 12 lines, in four places only — title/header/RULES_AT (L1–L3), L13, L85, and a new CHANGES section (L92–L93). Decision, method, cost, arms and thresholds unchanged.
+- L13: FIXED. Recomputed independently (numerical integration of the t₄ density): P(|t|<2) = 0.8839, P(t<2) = 0.9419. L13 now reads "about an 88% two-sided t level (t₄; 94% one-sided)". Correct.
+- L85 (rev 2.1's CHANGES item 4, the only other copy of the 94% figure): FIXED ("≈ 88% two-sided t level (94% one-sided; corrected in rev 2.2)"). `grep 94` finds no other occurrence of the wrong reading.
+- New CHANGES line (L93): accurate; cites the active check and theory N1(d).
+- Theory's N1(d) slip (OH1v5_theory.md L206): already corrected by tm in a CORRECTION paragraph at OH1v5_theory.md L259 (0.8839 / 0.9419, computed at a0d812c), so no item for the theory master remains.
+- R-H0p on the whole revision: PASS (unchanged content; the change is a disclosure label of an interim rule; the one-sided 94% applies to the one-sided "> 0 by 2 SE" tests).
+- Row on what changed: R-H00 PASS (the rev 2.1 R-H00 FAIL was this slip alone); R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3 unchanged from rev 2/2.1: PASS.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v5 role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=OH1v5 role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+No re-sign on f5a52fd2 exists yet in OH1v5_theory.md, OH1v5_closed.md or OH1v5_knowledge.md (grep at 1a605cf).
+CONSOLIDATED: PENDING (tm, cm, km signs on f5a52fd2 needed; tm also confirms the two N1(b)/(c) rule changes)
