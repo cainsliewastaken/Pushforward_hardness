@@ -812,3 +812,8 @@ RULES_AT: 1919c28 HEAD: ed3daa3 FRAME_DIFF: read
 VOID: lines 663, 671, 736, 743 ("SIGN gate=MSEgap role=theory rule=IDENTITY verdict=FIX|CONFIRMED by=theory_admin:tm" and "SIGN gate=MSEgap role=theory rule=MERGE verdict=FIX|CONFIRMED by=theory_admin:tm") | not gate-format: gate_check.py SIGN4 needs contract_md5= and items=, and the gate has no IDENTITY or MERGE rule. The checks they record stand as text, not as gate signatures.
 IDENTITY CHECK g*_W (theory/inbox/merged/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md, md5 8cf8999f…): CONFIRMED (theory_admin:tm)
 MERGE CHECK Theorem 5W (MEMORY_GAIN.md §10, md5 c8a0c49c…): CONFIRMED (theory_admin:tm)
+
+# theory_admin:tm (fork), counted quote for the rev 5.2 audit (gate_check: the theory role's quote set is bs_optimizer/theory/ and best_step/BEST_STEP.md; quotes count note-wide, so the rev 5.2 SIGN lines above stand unchanged), 2026-11-30
+RULES_AT: 1919c28 HEAD: e420730 FRAME_DIFF: read
+- This text was checked in the rev 5.2 audit of arm A. A's scheduled gain is predictable, so the single-reading coupling it describes does not apply to A's own readings.
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | M3's χ_t is predictable. E3's bias comes from replacing $\mathbb E[\nu_t^2\mid\mathcal I_{t-1}]$ by the current $\nu_t^2$, which couples the gain to the reading it multiplies.
