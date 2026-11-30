@@ -79,3 +79,76 @@ R-H0a: NOT_ANSWERED
 SIGN gate=Tb role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=6da1cc4c877c053c2d11e3b60f79380d items=R-H0a
 ROW: FAIL
 SIGN gate=Tb role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=6da1cc4c877c053c2d11e3b60f79380d items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Tb rev 2, delta round (SWARM_SETUP §2a): theory_admin:tm (fork), 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md`, md5 fbb1131ab1f110f97ac02cb526b528a6, 64 lines (rev 1: 6da1cc4c877c053c2d11e3b60f79380d). Not the author.
+RULES_AT: 1919c28 HEAD: fe695f5 FRAME_DIFF: read (CHARTER: node approvals, "signed work moves at once", OH1v4_MSE node; SWARM_SETUP §0c standing jobs; none changes this row)
+DECISION: whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule, or R8's step-level part is closed with one rule kept.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | - **Next decision:** whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule in our design (OH1 v4 and later apply one per-tensor rule to all tensors), or R8's step-level part is closed with one rule kept.
+
+RULINGS (verbatim, BEST_STEP):
+- L191 "Anything about more than one step or about the final loss.": obeyed. QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | it explains the step at one pair; the rate dependence over training stays open (F17: one-step decreases do not predict end-loss effects here).
+- L9 "The only cap is the edge of $R$.": obeyed. The line-searched values are capped at 0.999·ρ̂₃₂, labelled cap-set (E8). The s = 1 shares are a real-loss reading of Muon's actual step, not a theory step.
+- L21 "No frozen-kernel statements. The infinite series is the result; no partial sum is a result.": obeyed. The restricted rays are labelled "[stand-in: order 1; block restriction]" and are never called d*.
+OWNER QUESTION: none.
+
+R-H0p: PASS (whole revision)
+- The options (a), (b) and (c) are readings of one measured step about a design question. None treats a theory object as a design choice, and none calls an end loss theory or Muon a bar.
+- QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | The split is a measurement of one step, not a theory result.
+- Estimates carry their labels: ρ̂₃₂ "[truncation: finite K = 32, root-test estimate of R]"; rays are stand-ins; "cap-set, E8: ray length inside the estimate, not operator quality".
+
+## Round-1 findings against the diff
+1. R-H1 (shares at Muon's own scale): **fixed.**
+   - QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | - **Shares at Muon's scale (s = 1):** share_μ = dec(d_μ)/dec(d), share_a = dec(d_a)/dec(d), interaction = dec(d) − dec(d_μ) − dec(d_a), all on F (2048 sequences, seed 31002); errors from F's per-sequence bootstrap.
+   - d = θ_{k+1} − θ_k is captured from `run_muon` (`bench/bso.py` L521, md5 6e264a04… at HEAD), with d_μ + d_a = d checked to 1e-6.
+2. R-H1/E8 (bind flags): **fixed** for the line-searched directions (s_line against 0.999·ρ̂₃₂, with the E8 label).
+3. R-H2a (solve error against ±20%): **partly fixed, one text fix (finding N1).**
+   - The bias direction is stated and correct at order 1: CG from 0 on PSD (G_D)_xx minimises Φ₁ over the Krylov space, so the iterate's order-1 decrease is at most the ray's.
+   - The 64/250 snapshots are in `stepgap.cg`'s default snaps (`bench/stepgap.py` L94, md5 8d397113…), and the "unconverged ray" label is added.
+   - E9 is a no-op, correctly: P_x g_D = P_x Jᵀ E/n lies in range(P_x Jᵀ) = range((G_D)_xx) exactly.
+4. Cost: **fixed.**
+   - Per state, 2 × 3.6e12 + 5 × (1.65e12 + 1.2e11) + 2.9e10 = 1.6079e13; × 4 = 6.43e13; + 6.2e11 replays = 6.49e13 ≈ 6.5e13. At 5.6e-12 s/flop that is 364 s. The arithmetic checks.
+   - The theory note's 6.4e13 omitted the replays; the author is right.
+5. R-H1b: **still a precondition before GPU.**
+   - `stepgap.cg` calls `Gv(p, x, q)` on the full G_D (L106), and no group mask exists in `bench/a1s3_split.py` (dd0ce4ed…).
+   - The rev 2 pre-run check lists exactly what the trace must confirm: P_x G_D P_x on input and output, g_{D,x} = P_x g_D, and d_μ + d_a = d.
+
+## New findings (text only; diff-confirm)
+- **N1 (R-H2a; blocking until fixed).** Outcome (a) uses the ray fraction, so the ray's solve error does enter the decision, against the contract's own sentence.
+  - QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | (a) aux share ≥ 0.5 at both states **and** d_a's fraction of r_a (scale removed) ≥ 0.5: the non-matrix group carries Muon's decrease with a good direction.
+  - QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | the s = 1 shares, which decide (a)–(c), do not use the rays.
+  - The two are inconsistent. The fraction against an unconverged ray is biased upward (the contract's own statement), so it can only push wrongly toward (a), and the 64→250 change is "a convergence indicator, not an error bound".
+  - Fix: "(a)'s fraction condition is read only where r_a is not labelled 'against an unconverged ray'; otherwise the condition is undecided and the outcome is (c)". Correct the sentence to "the s = 1 shares decide (b); (a) also uses the fraction of r_a".
+- **N2 (label; non-blocking).** Muon's actual step at s = 1 may lie outside the root-test estimate.
+  - The three root tests per direction already give ρ̂₃₂(d), ρ̂₃₂(d_μ) and ρ̂₃₂(d_a) at no extra cost.
+  - Log whether 1 < 0.999·ρ̂₃₂ for each, and label any s = 1 share whose direction has ρ̂₃₂ ≤ 1 as "Muon's step left the estimate (E10 class (i) unclassified)", a reading of the real loss outside the region. It is a fact about Muon's step, not about the theory.
+
+## Row (delta)
+- R-H0: PASS. Decision (with the outcome → decision map), Needed? and Lookups are present.
+- R-H00: PASS (my row; active's fix): the (a)/(b)/(c) map names the decision, the precision is ±20%, the effort is small to medium.
+- R-H1: PASS (fix 1); N2 is a label.
+- R-H1b: precondition before GPU (unchanged).
+- R-H2: PASS.
+- R-H2a: FAIL (N1, text-only).
+- R-H3: PASS (iteration count and K = 32 are labelled truncations).
+- R-H6: PASS. No new constants; ±20%, 0.5 and 0.3 are disclosed thresholds of an interim reading, with no design adopted from T-b alone ("no per-group rule is adopted from T-b alone (1 seed; F17)").
+- R-H7: PASS.
+- R-H8: PASS (cost checked); the prediction is below.
+- R-H11: PASS (1 seed, preliminary).
+- R-H14: PASS.
+
+## Theory admin's prediction (rev 2)
+- [exact, order 1 (DESIGN O1/O3; CG minimises Φ₁ on its Krylov space)] Each restricted iterate's order-1 decrease ≤ its ray's. Each direction's order-1 line-optimum fraction against its own ray is ≤ 1 when both are scaled by O4.
+- [exact, identity] share_μ + share_a + interaction/dec(d) = 1 by construction. The check is the logged d_μ + d_a = d to 1e-6.
+- Fact-based, not theory (MF1 and P6 aux sensitivity; F20's information-dominated split for SOAP), unchanged from round 1:
+  - MSE k = 150 aux share ≥ 0.5 (55%);
+  - CE 0.2–0.5 (50%);
+  - |interaction| < 0.2·dec(d) (55%).
+- Fact-based: at least one of the four ray solves is labelled "unconverged" at 250 iterations (60%; P7 item 2's CGLS residuals 0.12–0.21 on full G at L = 0). So N1's rule is likely to bind.
+- Fact-based: Muon's s = 1 step lies outside {ρ̂₃₂ > 1} at k = 150 on MSE (50%), from MSE's early edge_lin.
+- Cost: 6.5e13 flops (computation), about 6 min.
+R-H0a: NOT_ANSWERED
+SIGN gate=Tb role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0a
+ROW: FAIL
+SIGN gate=Tb role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
