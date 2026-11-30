@@ -113,3 +113,39 @@ RUN: oh1v4_ce_a2_s7 | ARMSET=v4 ARMI=2 YSEEDS=7 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97
 RUN: oh1v4_ce_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
 CODE: PASS
 SIGN gate=OH1v4 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 bench_tree=7b758b789dc514994eb3968d535895816c350ad2 runs=35e05f4f3d599965f58b6e142d28fcf8 items=R-H1,R-H1b
+
+## Post-install re-sign at bench tree c5dd2e7a (code_auditor:cam, fork of the code master, 2026-11-30)
+Brief: COORD term 2 (sender and term checked against the committed ROSTER.json). Commit 9d2e525 installed the OH1v4_MSE code: bench/oh1.py da34adee… → e45a02ca8ce7dd9e3ea1c383ad80ead7, bench/run_oh1.sh 7e84bd1b… → 2777ac4cdb21b7dc9ef1fd684fd0a31d; HEAD:bs_optimizer/bench 7b758b78… → c5dd2e7a…. No other bench file changed (git show --stat 9d2e525: only these two).
+RULES_AT: 1919c28 HEAD: a5300f5 FRAME_DIFF: read
+(Frame diff 1919c28..a5300f5: CHARTER appendix line on node 62316800 and owner permission for future nodes; SWARM_SETUP §0c, standing housekeeping jobs. Neither touches the code audit of a task.)
+
+Question: does the install change the behaviour of OH1v4's CE code path, i.e. of the 12 RUN lines below (ARMSET=v4, YLOSS=ce, ARMI 1–4, smoke/T6/T3c/600-step arms)? Every hunk of `git diff 9d2e525^ 9d2e525 -- bs_optimizer/bench`, read in full:
+- oh1.py:35 `import hashlib` — no effect.
+- oh1.py:68 new ARM0 defaults `capset="batch", p1k=0, n1k=1024`; oh1.py:128–143 comment ("Default capset='batch' is the installed v4 path, unchanged"). The CE arm strings in run_oh1.sh (C at line 61, C2) carry no capset key; CM (run_oh1.sh:63) is added only inside `if [ "$LOSS" = mse ]` (run_oh1.sh:72–88). So for every CE RUN line `cps` (oh1.py:740) is False.
+- oh1.py:164–235 new constants and functions (CAP_F, K1_F, REDRAW_MAX, _rat, seq_hashes, draw_disjoint, pool_norms): called only under cps (oh1.py:744, 881, 997).
+- oh1.py:631–661 pool_check gains `ns2pre=None`; with None (oh1.py:1023 passes `ns2P if cps else None`, and the conditional never evaluates ns2P when cps is False) the series loop (643) and the flop count (661) are the old ones.
+- oh1.py:740–770 capset validation and the pool draws: only the check `capset in ("batch","pool")` runs on CE; no generator is drawn, so the RNG streams are unchanged.
+- oh1.py:881–896, 997–1021, 1082–1088, 1135–1155, 1193–1211: all inside `if cps` / `if "capset" in info`.
+- oh1.py:1060 the `left` list gains left24_b/left32_b/left24_1k/left32_1k: these keys exist only under cps, so `rec.get` is None on CE and the cls label is unchanged.
+- run_oh1.sh:3 usage comment; 63 CM (MSE only); 72–88 MSE block (P1_FILE/P1_MD5 fixed, F21 check, arm-4 refusal, CM arms, CONTRACT0) — not entered for YLOSS=ce; 96 `CONTRACT0=${CONTRACT0:-}` (empty under runq's env -i), so SCOPE (111), prov (128–129, P1_FILE unset) and the base-contract check (151–154) are the old ones; 172–174 run() keeps the RQ command's exit code in rc and returns it (same status as before) and appends POOLS lines, which oh1.py prints only under cps (none on CE).
+Evidence (staged, not stale: held/OH1v4MSE/code/MD5SUMS lists bs_optimizer/bench/oh1.py e45a02ca… and run_oh1.sh 2777ac4c…, equal to the installed files; the "old" side was da34adee…, = 9d2e525^):
+- $SCRATCH/hn_logs/held/OH1v4MSE/code/smoke/run_same.sh (6618d90d…), output smoke/same.out lines 35–46: "UNCHANGED PATHS PASS" — the whole result JSON (every field, steps_log included, seconds excluded) identical between old and new oh1.py for (A) OH1v4's five old arm dicts incl. T3c's v2 arm-1 dict, CE, 12 steps, and (B) the three v4 arms (ppool, const, pool) without capset, CE and MSE, 8 steps (CPU, tiny model, same code paths as the RUN lines; jsub/pchk/npool scaled down).
+- smoke/wrapper_tests.out test 3: "CE ARMS / SCOPE, staged vs installed": identical md5 d999990c… for both.
+Not rerun: the evidence is on the installed md5s and conclusive. Under the CE settings the installed code computes exactly what was signed at 7b758b78; the R-H1 and R-H1b items of the earlier sections stand unchanged (no estimator on the CE path changed). contract_md5 8a2fa97a… rechecked (2026-11-30_OH1-v4-rev3.1.md, as the active note's CONTRACT line); runs= recomputed with gate_check.runs_md5 over the active note's RUN lines: 35e05f4f3d599965f58b6e142d28fcf8, and the code note's RUN-line set equals the active note's (True).
+The decision text stands as in the active note's DECISION line (unchanged by this install).
+QUOTE: bs_optimizer/bench/run_oh1.sh | CM='"capset":"pool","p1k":50,"n1k":1024'   # OH1v4_MSE: added to arms 1-3 for YLOSS=mse only (below)
+RUN: oh1v4_smoke | SMOKE=20 ARMSET=v4 ARMI=1 T6=1 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh
+RUN: oh1v4_T6_a1 | ARMSET=v4 ARMI=1 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a2 | ARMSET=v4 ARMI=2 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a3 | ARMSET=v4 ARMI=3 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T3c | ARMSET=v4 ARMI=4 SPS=8 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T3c YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s5 | ARMSET=v4 ARMI=1 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s6 | ARMSET=v4 ARMI=1 YSEEDS=6 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s7 | ARMSET=v4 ARMI=1 YSEEDS=7 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s5 | ARMSET=v4 ARMI=2 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s6 | ARMSET=v4 ARMI=2 YSEEDS=6 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s7 | ARMSET=v4 ARMI=2 YSEEDS=7 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+BENCH_TREE: c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff
+CODE: PASS
+SIGN gate=OH1v4 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 bench_tree=c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff runs=35e05f4f3d599965f58b6e142d28fcf8 items=R-H1,R-H1b

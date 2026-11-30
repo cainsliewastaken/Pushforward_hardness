@@ -73,3 +73,18 @@ The bench tree moved from c317fda5… to 7b758b789dc514994eb3968d535895816c350ad
 BENCH_TREE: 7b758b789dc514994eb3968d535895816c350ad2
 CODE: PASS
 SIGN gate=P7 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=ecec34f603af61446a84ef417b4a3f8d bench_tree=7b758b789dc514994eb3968d535895816c350ad2 runs=2e7a39d45061c8e55f921171914bef2f items=R-H1,R-H1b
+
+## Re-sign after the OH1v4_MSE install (code_auditor:cam, fork of the code master, 2026-11-30)
+RULES_AT: 1919c28 HEAD: ffc3f65 FRAME_DIFF: read
+Frame diff 1919c28..ffc3f65 read: CHARTER appendix adds the node-approval rule for 62316800 and future allocations; SWARM_SETUP adds §0c (standing jobs by housekeeping forks, debt_check.py, ASSIGNMENTS.json). Neither changes this task's code items (R-H1, R-H1b) or its RUN lines.
+Install commit 9d2e525 changed exactly two bench files, bench/oh1.py (now e45a02ca) and bench/run_oh1.sh (now 2777ac4c); the gate machinery (gate_check.py, runq.sh, node/runner_v4.sh), repro_ok.sh and check_repro.sh are untouched. Every RUN line of this task enters ./run_a1late.sh. Its bench closure, computed with gate_check.import_state's own rule (python imports plus file names in shell code), is a1late.py, a1late_state.py, a1s1b_red.py, a1s3_split.py, bso.py, check_repro.sh, diag.py, gate_check.py, repro_ok.sh, rootR.py, run_a1late.sh, runq.sh, series.py, stepgap.py, yardstick_seq.py. It contains neither oh1.py nor run_oh1.sh; the only mentions of oh1 in it are two comments in a1late.py (L94 "attention share (oh1.py:57)", L129 "FLOP_RULING ... oh1.py:103-105"), which execute nothing. run_a1late.sh's own provenance list (L35) does not name either changed file. So every file this task runs or imports is byte-identical to the tree 7b758b78 that code_auditor:code3 signed, and the R-H1 and R-H1b items of the earlier sign stand unchanged. The RUN lines are unchanged (runs= recomputed with gate_check.runs_md5 on the active note: 2e7a39d45061c8e55f921171914bef2f); the contract is bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev3.md, md5 ecec34f603af61446a84ef417b4a3f8d (recomputed now). HEAD:bs_optimizer/bench is c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff.
+QUOTE: bs_optimizer/bench/run_a1late.sh | FILES="run_a1late.sh repro_ok.sh gate_check.py check_repro.sh a1late.py a1s3_split.py a1late_state.py a1s1b_red.py rootR.py series.py stepgap.py diag.py bso.py yardstick_seq.py runq.sh"
+RUN: p7_item1_smoke | YITEM=1 YN=64 Y1STATES=500 Y1DELTAS=1 Y1PROBES=5 YOUT=$SCRATCH/hn_logs/bso_P7_item1_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item3_smoke | YITEM=3 YN=64 Y3KS=1,2,4 YOUT=$SCRATCH/hn_logs/bso_P7_item3_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item2_smoke | YITEM=2 YN=64 Y2LAGS=0,10 YK3JSON=$SCRATCH/hn_logs/bso_P7_item3_smoke/out/results.json YOUT=$SCRATCH/hn_logs/bso_P7_item2_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item1 | YITEM=1 YOUT=$SCRATCH/hn_logs/bso_P7_item1 YSMOKE=$SCRATCH/hn_logs/bso_P7_item1_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item3 | YITEM=3 YOUT=$SCRATCH/hn_logs/bso_P7_item3 YSMOKE=$SCRATCH/hn_logs/bso_P7_item3_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item2 | YITEM=2 YK3JSON=$SCRATCH/hn_logs/bso_P7_item3/out/results.json YOUT=$SCRATCH/hn_logs/bso_P7_item2 YSMOKE=$SCRATCH/hn_logs/bso_P7_item2_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+BENCH_TREE: c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff
+CODE: PASS
+SIGN gate=P7 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=ecec34f603af61446a84ef417b4a3f8d bench_tree=c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff runs=2e7a39d45061c8e55f921171914bef2f items=R-H1,R-H1b

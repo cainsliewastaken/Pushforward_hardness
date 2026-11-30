@@ -56,3 +56,13 @@ I read the TRACE in full and both diffs hunk by hunk (oh1.py: 11 changed or remo
 e45a02ca8ce7dd9e3ea1c383ad80ead7  bs_optimizer/bench/oh1.py (held/OH1v4MSE/code)
 2777ac4cdb21b7dc9ef1fd684fd0a31d  bs_optimizer/bench/run_oh1.sh (held/OH1v4MSE/code)
 CODE: PASS
+
+## Post-install re-sign at the installed tree — code_auditor:cam (fork of the calibrated code master), 2026-11-30
+RULES_AT: 1919c28 HEAD: ffc3f65 FRAME_DIFF: read
+Frame diff 1919c28..ffc3f65 read: CHARTER appendix "Node 62316800 and future nodes" (every new allocation needs the owner's yes; release an idle node) and SWARM_SETUP §0c (standing jobs by forks, debt_check.py, ASSIGNMENTS.json). Neither changes a code check of this note.
+DECISION: the cap the MSE design step uses in OH1 v4, and in later MSE design work.
+Evidence (R-H1, R-H1b carried from the staged audit above; R-H13 below). Commit 9d2e525 installed exactly the two staged files: `git show --stat 9d2e525` lists only bs_optimizer/bench/oh1.py and bs_optimizer/bench/run_oh1.sh. Both are byte-identical (cmp) to the audited copies in $SCRATCH/hn_logs/held/OH1v4MSE/code/bs_optimizer/bench/, md5 e45a02ca8ce7dd9e3ea1c383ad80ead7 and 2777ac4cdb21b7dc9ef1fd684fd0a31d, matching that folder's MD5SUMS and the "md5s covered" list above; both are mode 100755 at HEAD. git rev-parse HEAD:bs_optimizer/bench = c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff, and the bench working tree equals HEAD (git diff --quiet). The contract in the active note's last CONTRACT line, bs_optimizer/active/inbox/2026-11-30_OH1v4-MSE-rev2.md, still has md5 fa272f218e0563c44ea6325b95e44c96. The capset guard is in place at the installed oh1.py lines 741-748: capset=pool is refused unless the arm is v4, the loss is MSE and pchk, p1k, n1k are > 0, so the CE paths are the installed ones (the staged run_same.sh result, UNCHANGED PATHS PASS, applies unchanged to identical bytes). The active note has no RUN lines yet (runs= is the md5 of the empty list, d41d8cd9...); the MSE T6, smoke and arm RUN lines are not part of this pass and need their own code sign after the MSE T6 measures s/step. The earlier PASS above (by the retired code_auditor:code3) carried no SIGN or BENCH_TREE line; this section supplies them under the active code signer.
+QUOTE: bs_optimizer/bench/oh1.py | raise ValueError("capset=pool needs " + ", ".join(bad))
+BENCH_TREE: c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff
+CODE: PASS
+SIGN gate=OH1v4MSE role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=fa272f218e0563c44ea6325b95e44c96 bench_tree=c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff runs=d41d8cd98f00b204e9800998ecf8427e items=R-H1,R-H1b,R-H13
