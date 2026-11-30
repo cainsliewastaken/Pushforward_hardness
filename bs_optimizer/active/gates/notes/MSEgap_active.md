@@ -162,3 +162,78 @@ Findings for the author (one revision):
 ROW: BLOCK
 SIGN gate=MSEgap role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract_md5=4afa633202febfe3239d4855600f46a2 items=R-H0p,R-H00
 CONSOLIDATED: PENDING (theory, closed, knowledge: no SIGN on 4afa6332… at HEAD 791af03; active BLOCKS on B1)
+
+# active_admin:am2 (signing fork; not the author), full round on MSEgap rev 4, 2026-11-30
+RULES_AT: 1a605cf HEAD: 85d522e FRAME_DIFF: read (no frame change since 791af03)
+RULINGS:
+- BEST_STEP L191 (§8): "Anything about more than one step or about the final loss." Obeyed. Every end-loss prediction is fact-based (L10, L23–25), and readings attribute the gap by ablation, not by theory.
+- BEST_STEP L23 (§1): "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed. All gains are one scalar per tensor; no law is assumed (L10).
+- BEST_STEP L21 (§1): "no partial sum is a result." Obeyed. ppool is a named stand-in, and arm A's level is a disclosed interim constant (L10).
+- BEST_STEP L9/L19 (the only cap is the edge of R): obeyed. Every step and every one-step test is capped at 0.999·ρ̂₃₂ of its own u, labelled as a root-test estimate. Non-finite values are classified "left R or unclassified, never inside R; inside R would be a bug" (L10, L24).
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop oh1v4mse_a1_s7 / a2_s7; (3) whether a separate design task on the step scale under a noisy memory is opened.
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md | gain=const with b1 = 0.59 (fixed g = 0.41, the logged s5 k > 300 energy-weighted median, summary L67; disclosed interim constant)
+R-H0p (adversarial, whole contract):
+- Gains:
+  - ppool is MEMORY_GAIN Theorem 5's per-tensor target, estimated over a window, a stand-in for M3's gain and not χ_k (L10). OK.
+  - Arm A's g = 0.41 is a disclosed constant (see R-H6 below).
+  - B's shadow const memory (g = 0.1) is the same update, oh1.py L450–455, on the same readings and transport. It is read-only and disclosed (L24). Checked: oh1.py:270 passes betas=(b1, b2) to SOAP, and b1 enters the update only through exp_avg, oh1.py:451–453 (SOAP's first moment is the memory). So changing b1 in A changes only the memory, with no hidden preconditioner change.
+- O4 η* is used as cited (exact for Φ₁), with no new formula (L24 "No new formula"). The line optimum is a computation of the real loss on [0, 0.999·ρ̂₃₂(u)) (E7). OK.
+- MEMORY_GAIN Theorem 5 is cited as the ppool target (L2, L18). Correct.
+- R-H0a (L18) says "decided, not measured: the const arm's gradient-estimation error exceeds ppool's ~30× early and 4–10× late". This rests on the plug-in χ̄_S ≈ ĝ_t (MSEgap_theory.md L302–303, "χ̄_S estimated by ĝ_t (sd 0.06–0.08)").
+  - Early the ratio is robust to that sd: (0.1 − 0.62)² against (0.71 − 0.62)².
+  - Late it is not: g − ĝ is 0.06–0.09 against an sd of 0.06–0.08, so the 4–10× could be about 1.
+  - No decision rule uses it now, since (e) is dropped. Text finding C3.
+- §8: not violated. Bar: none. Divergence: classified (L10).
+- Verdict: PASS on premise, apart from the R-H6 issue below. That issue is about the constant's value, not a theory object misread.
+R-H00: FAIL, through arm A.
+- Arm A is meant to separate the gain's LEVEL from the derived ESTIMATOR (L23). Its reading: "with arm 2 → the estimator carries it".
+- The arms separate at k = 50–100 (held-out ratio 1.24 / 1.90 at k = 70 / 100, s5). Arm 1's level there is not 0.41. Its energy-weighted g_t median is 0.7127 at k ≤ 100 and 0.626 at 100 < k ≤ 300 (bso_OH1_v4_mse/summary_v4.txt L32, L61; contract L19 "k ≤ 100 0.71, k 101–300 0.63"). 0.41 is only the k > 300 median (L67).
+- ppool also uses one level per tensor, while A uses one global b1.
+- So an A result "with arm 2" is equally explained by A's lower level in the separation window. It does not show that the estimator carries the gap, and the outcome cannot settle decision (1) in the direction it is meant to.
+- Arms B and C have outcomes that change the decisions as stated:
+  - B separates the direction from O4's scale at shared states, which bears on (3).
+  - C separates windowed from per-step pooling late; T6 already covers it to k = 100.
+- Seeds: one seed, paired to the logged arms at the same seed, batches and start, with seed 6 for "between". This is justified (L15): the paired gap is stable (+7.36 / +6.69, SE 0.34), and charter §3 allows one seed for a preliminary label. OK.
+SIGN gate=MSEgap role=active rule=R-H00 verdict=FAIL by=active_admin:am2 contract_md5=7db557aca2642b96ab1c9fa25bea8051 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+Row:
+- R-H0a–c as proposer / Needed?: PASS. The block is present (L17–20). OH5 is reconciled, with A and C as its nearest analogues. OH1-r3 is superseded. R-H0b notes that T6 answers the window question to k = 100, and that both arms are cap-set in the separation window (91/99, 90/99). C3 is noted above.
+- R-H5: PASS. Lookups are present (L39–40). B repeats arm 1 (mse_s5_a1). The difference is stated: the shadow plus state saves, with a read-only proof that every held-out point equals mse_s5_a1.json to k = 500, ≤ 1e-6 relative (L31). Why it can change the answer: shared states remove the trajectory confound.
+- **R-H6: FAIL.**
+  - Arm A's constant 0.41 is disclosed with its source (L23), but the arm's decision depends on its value (R-H6(c)).
+  - It is not the measured level for the window the reading concerns: it is the k > 300 value, global rather than per tensor, while the gap forms at k = 50–100 at 0.63–0.71.
+  - The interim rule allows an underived constant only when the decision does not depend on it. Here it does.
+  - Required fix C1.
+- R-H8: PASS.
+  - Predictions are numbers per arm with probabilities (L23–25), all labelled fact-based.
+  - Cost arithmetic checked:
+    - A: 600 × 1081 × 1.51e8 = 9.79e13.
+    - B: 500 × 1086 × 1.51e8 = 8.20e13.
+    - One-step tests: 4 × 2 × 60 × 32 F = 1.54e4 F, i.e. 2.32e12.
+    - C: 9.7e13.
+    - Smokes: 2 × 20 × 1085 × 1.51e8 = 6.55e12.
+    - Total 2.86e14 ≈ 2.9e14. Wall 600 × 3.1 s = 31 min on 3 lanes. Conditional seed 6 is +9.8e13. All OK.
+- R-H10: PASS. Runs go through runq with a GATE; check_repro prints REPRO OK; 2 smokes of SMOKE = 20 come first; OUT_V4 is set to $SCRATCH/hn_logs/bso_MSEgap; the node needs the owner's yes (L22, L30–31, L37). Text fix C2 concerns C's gate and label.
+- R-H13: PASS (L31).
+- R-H14: PASS. The item is new; the method changed after the charter §6 step-back, which the owner was told of (L3, L6).
+- R-S3: PASS. Three runs for three questions (level, direction vs scale, window), plus a conditional seed.
+- Earlier findings checked against the diff:
+  - am2 B1 (τ̂ drift error): moot, the readout was dropped (L7).
+  - B2: moot, (e) was dropped (L8).
+  - B3: fixed (L31 check_repro, smokes in cost).
+  - tm rev 3 (Theorem 5 decides (e)'s first conjunct; one-step test at a shared state): adopted as B, with (e) dropped.
+  - cm rev 3 (labels line): fixed (L33–34).
+  - km2 rev 3 (R-H11 labels, OUT_V4, new code md5s): fixed (L30, L33–34).
+  - The new code (ARMSET=gap, shadowc, save, bench/mse_gap_onestep.py) does not exist yet. The code audit and the theory master's R-H1b trace remain preconditions (L30). RUN lines: none yet; they come from the code note.
+Findings for the author (one revision):
+- C1 (blocking; R-H00, R-H6): make arm A's level the measured level of arm 1 where the gap forms. Two ways:
+  - Arm 1's per-tensor phase medians (k ≤ 100, 101–300, > 300) from the logged gain fields, as a predetermined schedule. This is "the same levels without the per-step estimator". Cite its source lines.
+  - Or justify from the logs that A's reading does not depend on the level within 0.41–0.71, for example a second constant at 0.71, costed.
+  - Then restate A's reading: "with arm 2" means the level schedule does not carry the gap, so the per-step fluctuation or the per-tensor dispersion of the estimate does.
+- C2 (text; R-H10): say which gate and RUN line arm C runs under. The signed oh1v4mse_a3_s5 is an OH1v4MSE RUN line pinned to that contract's YCONMD5 (fa272f21…), not MSEgap's. Also say where its SCORED line goes.
+- C3 (text): label the R-H0a "30× early, 4–10× late" as a ĝ plug-in result. Its late value is within ĝ's sd (0.06–0.08), so "≈ 1–10×" late.
+ROW: BLOCK
+SIGN gate=MSEgap role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract_md5=7db557aca2642b96ab1c9fa25bea8051 items=R-H00,R-H6
+RUN: none yet (from the code note after the code audit)
+CONSOLIDATED: PENDING (theory, closed, knowledge: no SIGN on 7db557ac… at HEAD 85d522e; active BLOCKS on C1)
