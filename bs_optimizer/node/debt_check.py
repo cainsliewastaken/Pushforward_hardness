@@ -202,6 +202,9 @@ for code_dir in glob.glob(os.path.join(held, "*/code")):
         h = hashlib.md5(open(f, "rb").read()).hexdigest()
         if h == hashlib.md5(open(inst, "rb").read()).hexdigest() or h not in note_txt:
             continue
+        _codes = re.findall(r"^CODE: (\S+)", note_txt, re.M)
+        if not _codes or not _codes[-1].startswith("PASS"):
+            continue   # staged but its code audit has not passed (yet): not installable
         if os.path.getmtime(f) > git_time(inst):
             debt.append(("coordinator", "signed staged code %s/%s (%s) not installed%s" % (tid, os.path.basename(f), h[:8],
                          " (a node session is running: install when it ends)" if _busy else ": install now")))

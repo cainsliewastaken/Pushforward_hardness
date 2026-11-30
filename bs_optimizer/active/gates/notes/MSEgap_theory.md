@@ -741,3 +741,70 @@ RULES_AT: 1919c28 HEAD: fdad843 FRAME_DIFF: read
 - Diff stat as before the fixes: MEMORY_GAIN +92, README +1, inbox file moved. No other theory/ line changed.
 MERGE CHECK Theorem 5W: CONFIRMED
 SIGN gate=MSEgap role=theory rule=MERGE verdict=CONFIRMED by=theory_admin:tm
+
+---
+# theory_admin:tm (fork), MSEgap rev 5.2 (md5 090e6bf1b5dbd359a3621ebb8bed9a23, 45 lines): arm A's method changed; full check of A, confirmation of the rest against rev 5.1 (c8c90794…), 2026-11-30
+RULES_AT: 1919c28 HEAD: 6874afa FRAME_DIFF: read
+R-H0p: PASS (on the whole revision)
+- In BEST_STEP / MEMORY_GAIN / ESTIMATORS terms:
+  - arm A's gain is a disclosed exogenous schedule, a stand-in level, not χ_k;
+  - B is as signed in rev 5.1, with E11 cited;
+  - the lag statement is labelled first order, plug-in, preliminary, and indicative;
+  - no end loss is called theory;
+  - the cap is the edge of R.
+
+## Arm A, full check
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md | applied through the Kalman path with χ = the scheduled g (oh1.py L458–471; a new `gain=sched` branch beside `ppool` at L470, reading the schedule instead of calling ppool_gain); g = 0 holds the transported prior.
+- **What A isolates.** A uses ppool's own update (oh1.py:458–482: prior = ea + Tr, ν = gp − prior, ea = prior + χν), with χ read from a fixed schedule. Against arm 1 it removes exactly two things:
+  - (i) ppool's step-to-step fluctuation within a 50-step block (MEMORY_GAIN Theorem 3(ii): sd 0.06–0.09 logged);
+  - (ii) feedback: A's gain does not respond to A's own readings or trajectory (open loop).
+  The prior, the transport, the init (g = 1 at the first reading, as ppool) and the step map are unchanged. So A separates the LEVEL path from the estimator's noise plus feedback. The reading "with arm 2 → fluctuation or dispersion of ppool's estimate" is now attributable, with "and its feedback" added (text, non-blocking).
+- **g = 0 is M1–M2's prior, not "no memory": CORRECT.** With χ = 0 the update gives ea = prior = (previous filtered estimate) + Tr. That is DESIGN M2's transported prior mean E[∇L(θ_t) | 𝓘_{t−1}] = ḡ_{t−1} + T_{t−1}, the Kalman update with zero gain. The memory is kept and transported; the reading is ignored.
+- **No current-reading or window coupling re-enters: CORRECT.** The schedule is fixed before the run and does not depend on A's readings, so it is predictable in MEMORY_GAIN Lemma 0(ii)'s sense. Neither §4's current-reading coupling nor Theorem 1's single-reading bias applies to A's own readings.
+  - It does carry arm 1's level as arm 1 had it, including arm 1's window lag and clip bias (lag ≤ 0.04 median; clip about 0.03–0.04). That is intended: those are part of arm 1's level path.
+- **The 0/0 fix: CORRECT.** The Kalman path has no division (no 1/(1 − b1^t)). With χ = 0 the arithmetic is an exact copy, and the logged g equals the schedule (code-trace item).
+- **Level statistic (text; not blocking): the block MEDIAN against the theory's effective level.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md | the fixed gain is the median of arm 1's logged per-step gain field g
+  - For a predictable gain, MEMORY_GAIN Lemma 0(ii) gives the effective weight of the reading as w = E[gS]/ES, a Σν²-weighted mean, not a median.
+  - Computed this round from mse_s5_a1.json (per tensor and 50-step block; median g against the Σν²-weighted mean):
+    - they differ by more than 0.05 only in block k 1–50, on 13 tensors carrying 77% of that block's Σν² (for example emb 0.315 against 0.435, b0.o 0.601 against 0.669);
+    - in every block from k 51 they agree within 0.05 on every tensor.
+  - Because the arms are within ±6% through k = 50, this is unlikely to move the reading. Use the Σν²-weighted mean for block 1 (or every block, which is equivalent from k 51), or label block 1 "median, below the effective weight by 0.06–0.12".
+
+## Theorem 5W citation (text finding)
+- Theorem 5W is merged (f7ce376; MEMORY_GAIN §10), but rev 5.2 still says "g*_W PENDING" (Lookups L45) and keeps "(g*_W, once merged)" in Decision (3).
+- Text: cite "MEMORY_GAIN §10, Theorem 5W (merged f7ce376)". Where the design's preconditioner is meant, cite its 3(b) target tr(ΠG̃⁺P)/tr(G̃⁺GG̃⁺S), not tr(WP)/tr(WS). B's g*_W computation at the saved states may now proceed under it, labelled with §10's truncations; its bench claims stay hypotheses (§10.4(b)).
+
+## Confirmations against rev 5.1
+CONFIRMED: no other change in meaning.
+- The lag statement now gives median 0.038 / 0.035 and p95 0.241 / 0.213 (s5 / s6), labelled [first order, MEMORY_GAIN Theorem 3(iv); plug-in, preliminary; indicative, since the drift condition fails on MSE]. That is consistent with my rev-5 numbers, which I gave as q90, and honest about the p95 tail.
+- RUNS L19 is relabelled (CE, re-implementation, transport bug flagged).
+- The input md5s are listed.
+- The superseded C line is annotated.
+- B is unchanged.
+- The cost is unchanged at 1.9e14 flops.
+
+## Arm A prediction
+- **Theory (Lemma 0(ii); Theorem 3(ii), first order):** at matched states, A's S-weighted estimation error is arm 1's minus ppool's fluctuation term S·sd² (about 0.004–0.008 S per step). That is small against arm 2's 0.04–0.27 S. A's per-step gradient error is therefore about arm 1's, not arm 2's.
+- **Fact-based (end loss, §8 L191):** with arm 1 (≥ 9) 55%, between 30%, with arm 2 (≤ 6) 15%. If A lands with arm 1, the level path carries the gap (in line with the step-map account that B tests); with arm 2, ppool's fluctuation or feedback carries it.
+- **Computation:** A's logged per-step g equals the schedule exactly; g = 0 blocks hold ea = prior exactly (code trace).
+
+ROW items:
+- R-H0: PASS.
+- R-H00: PASS.
+- R-H1: PASS, with the text on the level statistic.
+- R-H1b: precondition before GPU. Trace the `gain=sched` branch against oh1.py:458–482 (prior, transport, ν, update; no ppool_gain call; no clip changed); the schedule file against the logged per-step g block statistics; g = 0 holding the prior; the init g = 1 at the first reading (L308–310).
+- R-H2: PASS.
+- R-H2a: PASS.
+- R-H2b0: PASS.
+- R-H2b: PASS.
+- R-H3: PASS.
+- R-H6: PASS.
+- R-H7: PASS.
+- R-H8: PASS.
+- R-H11: PASS.
+- R-H14: PASS.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0a
+ROW: PASS
+SIGN gate=MSEgap role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14

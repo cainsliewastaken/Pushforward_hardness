@@ -547,3 +547,34 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 ## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
 2026-11-30 14:40 | active (active_admin:am2) | gate MSEgap R-H00 | FAIL | sign:8edb724d1e
 2026-11-30 14:40 | active (active_admin:am2) | gate MSEgap ROW | BLOCK | sign:0ffca63b39
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 14:41 | closed (closed_admin:cm) | gate MSEgap R-H0c | NOT_DONE_BEFORE | sign:df5a626321
+2026-11-30 14:41 | closed (closed_admin:cm) | gate MSEgap ROW | FAIL | sign:11cb8e7a1c
+2026-11-30 14:41 | theory (theory_admin:tm) | gate MSEgap R-H0a | PARTLY_ANSWERED | sign:ab047fa2fe
+2026-11-30 14:41 | theory (theory_admin:tm) | gate MSEgap ROW | FAIL | sign:8c44ef88b2
+2026-11-30 14:41 | theory (theory_admin:tm) | gate OH1v5 R-H1b | FAIL | sign:6f7c0bf5a7
+2026-11-30 14:42 | theory (theory_admin:tm) | gate MSEgap IDENTITY | FIX | sign:8ddb6a855f
+2026-11-30 14:42 | theory (theory_admin:tm) | gate MSEgap IDENTITY | CONFIRMED | sign:3a98e03ac0
+2026-11-30 14:43 | closed (closed_admin:cm) | gate OH1v5 R-H0c | NOT_DONE_BEFORE | sign:71a74f0a93
+2026-11-30 14:43 | closed (closed_admin:cm) | gate OH1v5 ROW | PASS | sign:8b8b2b4380
+2026-11-30 14:43 | active (active_admin:am2) | gate MSEgap R-H00 | PASS | sign:923cf2537e
+2026-11-30 14:43 | active (active_admin:am2) | gate MSEgap ROW | PASS | sign:9fda73cc02
+2026-11-30 14:43 | theory (theory_admin:tm) | gate MSEgap R-H0a | PARTLY_ANSWERED | sign:c65cfb37f6
+2026-11-30 14:43 | theory (theory_admin:tm) | gate MSEgap ROW | PASS | sign:4a1f36e95d
+2026-11-30 14:43 | theory (theory_admin:tm) | gate OH1v5 R-H0a | PARTLY_ANSWERED | sign:79d7df9d3e
+2026-11-30 14:43 | theory (theory_admin:tm) | gate OH1v5 R-H0a | PARTLY_ANSWERED | sign:938312cec9
+2026-11-30 14:43 | theory (theory_admin:tm) | gate OH1v5 ROW | FAIL | sign:e33e2a0d0a
+2026-11-30 14:43 | theory (theory_admin:tm) | gate OH1v5 ROW | PASS | sign:1ae73cfa9d
+2026-11-30 14:44 | closed (closed_admin:cm) | gate OH1v5 R-H0c | NOT_DONE_BEFORE | sign:865b1109a3
+2026-11-30 14:44 | closed (closed_admin:cm) | gate OH1v5 ROW | PASS | sign:00118d1c4a
+2026-11-30 14:44 | closed (closed_admin:cm) | gate MSEgap R-H0c | NOT_DONE_BEFORE | sign:5bfa82765e
+2026-11-30 14:44 | closed (closed_admin:cm) | gate MSEgap ROW | PASS | sign:c935375ba3
+2026-11-30 14:45 | knowledge (knowledge_admin:km2) | gate OH1v5 R-H0b | PARTLY_MEASURED | sign:0b067c0a14
+2026-11-30 14:45 | knowledge (knowledge_admin:km2) | gate OH1v5 ROW | BLOCK | sign:89fd1b712b
+2026-11-30 14:45 | theory (theory_admin:tm) | gate MSEgap MERGE | CONFIRMED | sign:982bd51e7f
+2026-11-30 14:45 | theory (theory_admin:tm) | gate MSEgap MERGE | FIX | sign:fe65dcd305
+2026-11-30 14:46 | active (active_admin:am2) | gate MSEgap R-H00 | PASS | sign:0712d1fe06
+2026-11-30 14:46 | active (active_admin:am2) | gate MSEgap ROW | PASS | sign:69d063d1e3
+2026-11-30 14:47 | closed (closed_admin:cm) | gate MSEgap R-H0c | NOT_DONE_BEFORE | sign:7aea037fd6
+2026-11-30 14:47 | closed (closed_admin:cm) | gate MSEgap ROW | PASS | sign:7bc1c7c7c9
