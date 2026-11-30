@@ -677,3 +677,9 @@ VERDICT: PASS (knowledge row)
 
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+---
+## P1 rev 12.2 (md5 294b7e5388…): knowledge admin k5, 2026-11-30. My PASS stands. Line 21: "Candidate 1 (r_lin) is reported but excluded from the choice: closed/SUMMARY:24 forbids it as a cap", which resolves my off-row flag. The change touches no fact or label.
+
+R-H0b: PARTLY_MEASURED
+ROW: PASS

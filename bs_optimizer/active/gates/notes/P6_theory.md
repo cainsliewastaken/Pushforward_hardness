@@ -177,3 +177,12 @@ R-H0a: NOT_ANSWERED
 SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0a
 ROW: FAIL
 SIGN gate=P6 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0p
+
+---
+# theory_admin:t6, diff-confirm: P6 rev 6.1 (md5 eb7b0b3a8ac0f24b181b84647cd3afb4, 2026-11-30)
+- Confirmed: the why question (L2) now reads "approximately the polar factor of the momentum; no estimate of G enters the update … against the computable reference d*", as asked (CHANGES 35). Nothing else changed in meaning.
+- Non-blocking: the next sentence still says "place Muon's step against the best step"; "against d* (charter §2)" would match. R-H0p PASS; ROW PASS.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0a
+ROW: PASS
+SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0p

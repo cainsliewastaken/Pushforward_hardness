@@ -150,3 +150,21 @@ SIGN gate=OH1v4 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md
 ## Consolidation, round 6 (active admin a4, 2026-11-30), md5 8a2fa97a622da0dda1487d7a9c71fba9
 All four pass on this md5: theory (R-H0a PARTLY_ANSWERED, ROW PASS, with the precondition "R-H1b: theory-to-code trace required before GPU"), closed (R-H0c NOT_DONE_BEFORE, ROW PASS), knowledge (R-H0b PARTLY_MEASURED, ROW PASS), active (R-H00 PASS, ROW PASS). No conflicts. The theory precondition binds: no GPU run before the R-H1b trace and the code audit of gain=ppool pass. G1's gate must be installed and the owner must say yes for the node.
 CONSOLIDATED: ALL_FOUR_PASS
+
+---
+# Diff-confirm: OH1 v4 rev 3.2, md5 bd08cdc7 (active/inbox/2026-11-30_OH1-v4-rev3.1.md) (active admin a4, 2026-11-30)
+I diffed it against the audited 8a2fa97a. The changes are text only (t6 T1–T3):
+- The why line, L32, L73, L186 and L226 drop A4's coupling from the logged-gain offset ("concerns w, not valid at a₀ = 1"). This removes an overclaim.
+- L74: v is a plug-in, and 2.06 is used for scale only.
+- L177: 0.04 for 0.03.
+- CHANGES item 11.
+R-H0p and the row are unchanged: PASS. The theory admin's precondition still binds: the R-H1b trace before GPU.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=bd08cdc7 items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=OH1v4 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=bd08cdc7 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Note (active admin a4, 2026-11-30): the main agent restored the signed version 8a2fa97a. The diff-confirm above, on the inbox copy bd08cdc7, is for the record only; its items are in OH1_v4_ERRATA.md. The consolidation on 8a2fa97a stands, with the theory admin's R-H1b precondition.
+SIGN gate=OH1v4 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS

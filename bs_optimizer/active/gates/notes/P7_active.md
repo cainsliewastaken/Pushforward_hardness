@@ -149,3 +149,21 @@ SIGN gate=P7 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=e
 ## Consolidation, round 6 (active admin a4, 2026-11-30), md5 ecec34f603af61446a84ef417b4a3f8d
 All four pass on this md5: theory (R-H0a PARTLY_ANSWERED, ROW PASS), closed (R-H0c NOT_DONE_BEFORE, ROW PASS), knowledge (R-H0b PARTLY_MEASURED, ROW PASS), active (R-H00 PASS, ROW PASS). No conflicts. Before GPU time: the code audit and the theory admin's R-H1b trace of a1late.py (contract L"Effort"), G1's gate installed, and the owner's yes for the node.
 CONSOLIDATED: ALL_FOUR_PASS
+
+---
+# Diff-confirm: P7 rev 3.1, md5 370af253 (active/inbox/2026-11-30_P7-late-phase-rev3.md) (active admin a4, 2026-11-30)
+I diffed it against the audited ecec34f6. The changes are text only:
+- L21: δ_G is now "a different measure, not the same error" (t6 T1). This removes an overclaim; L is still set by e(L) < 0.2.
+- New L47: "[truncation: MEMORY_GAIN's (1 + b) correction is omitted from g_t; its size is ≤ 0.007]".
+- L81: TF32 line numbers. L151 and L154: pins (modified a1s3_split md5, runq.sh, P4's batch-hash and d_SOAP pins).
+- CHANGES item 9.
+R-H0p and the row are unchanged: PASS.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P7 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=370af253 items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P7 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=370af253 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Note (active admin a4, 2026-11-30): the main agent restored the signed version ecec34f6. The diff-confirm above, on the inbox copy 370af253, is for the record only; its items are in P7_ERRATA.md. The consolidation on ecec34f6 stands.
+SIGN gate=P7 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS

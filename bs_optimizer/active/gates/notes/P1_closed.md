@@ -149,3 +149,10 @@ SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P1 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+Rev 12.2 confirm (md5 294b7e53884f96d1b11de82705ce623c, checked; closed_admin:c4, 2026-11-30). L21 now excludes r_lin from the choice, per closed/SUMMARY:24; adopting it would need a reopening under closed/. L22 states the factor-2 over-side as E10 class (i) material, disclosed under the owner's tolerance. L41's prediction changed. Nothing touches my row; R-H0p is still PASS and the row PASS stands.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | Candidate 1 (r_lin) is reported but excluded from the choice
+SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0c
+SIGN gate=P1 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS

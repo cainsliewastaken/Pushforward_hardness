@@ -430,3 +430,9 @@ VERDICT: PASS
 
 R-H0b: NOT_MEASURED
 ROW: PASS
+
+---
+## P6 rev 6.1 (md5 eb7b0b3a8a…): knowledge admin k5, 2026-11-30. My PASS stands. The why question (line 2) describes Muon's update as "approximately the polar factor", consistent with line 37 (S' in about [0.5, 1.5]). d* is called "computable", not computed. No fact or label changes.
+
+R-H0b: NOT_MEASURED
+ROW: PASS

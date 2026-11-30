@@ -177,3 +177,17 @@ R-H00: PASS
 SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0p,R-H00
 ROW: PASS
 SIGN gate=P1 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+---
+# Confirm: P1 rev 12.2, md5 294b7e53884f96d1b11de82705ce623c (active admin a4, 2026-11-30)
+The changes, checked at the lines named in CHANGES L60:
+- L21: "among candidates 2–5 ... Candidate 1 (r_lin) is reported but excluded from the choice: closed/SUMMARY:24 forbids it as a cap".
+- L22: "on the over side, a factor 2 lets a step go up to 2× past the estimated edge, so outside R as estimated. That is E10 class (i) material, covered by the owner's tolerance".
+- L41: the order-24 prediction is tied to F15's batch-vs-pool gap.
+R-H0p: PASS. L22 states openly what the tolerance allows, and the owner's "a relatively accurate guess on R is more than enough" (265735c) covers a rough cap. For the main agent's next report to the owner (not blocking): the factor 2 is the proposer's reading of that phrase, and on the over side it allows design steps up to 2× past the estimated edge.
+The row is unchanged: PASS.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P1 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3

@@ -347,3 +347,11 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0a
 ROW: PASS
 SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0p,R-H00
+
+---
+# theory_admin:t6, diff-confirm: P1 rev 12.2 (md5 294b7e53884f96d1b11de82705ce623c, 2026-11-30)
+- Confirmed as asked: r_lin is excluded from the choice (L21, closed/SUMMARY:24); the factor-2 over-side is stated as E10 class (i) material (L22); the order-24 prediction is tied to F15's batch-vs-pool gap (L41). Nothing else changed in meaning. PASS stands.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0a
+ROW: PASS
+SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H00,R-H8

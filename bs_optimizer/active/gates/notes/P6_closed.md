@@ -121,3 +121,10 @@ SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+Rev 6.1 confirm (md5 eb7b0b3a8ac0f24b181b84647cd3afb4, checked; closed_admin:c4, 2026-11-30). The only change is the why question in t6's wording (L2, CHANGES 35). It ranks nothing and claims no theory, so the row PASS stands.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | The rank does not gate anything.
+SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0c
+SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS

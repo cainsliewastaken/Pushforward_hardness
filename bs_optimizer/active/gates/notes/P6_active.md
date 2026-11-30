@@ -123,3 +123,12 @@ R-H00: PASS
 SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0p,R-H00
 ROW: PASS
 SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+---
+# Confirm: P6 rev 6.1, md5 eb7b0b3a8ac0f24b181b84647cd3afb4 (active admin a4, 2026-11-30)
+The change is the why question (L2, CHANGES 35): "why does Muon's step (approximately the polar factor of the momentum; no estimate of G enters the update) do as well or as badly as it does against the computable reference d*?". "Computable reference d*" follows charter §2 (the bench's full-data best step, computed inside R), not BEST_STEP L24's general d*. R-H0p and the row are unchanged: PASS.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
