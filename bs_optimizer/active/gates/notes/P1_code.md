@@ -123,3 +123,13 @@ RUN: P1_rough | YOUT=$SCRATCH/hn_logs/bso_P1_rough YSMOKE=$SCRATCH/hn_logs/bso_P
 BENCH_TREE: c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff
 CODE: PASS
 SIGN gate=P1 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=294b7e53884f96d1b11de82705ce623c bench_tree=c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff runs=c1013a5e5a94bb04a627368a7fd0e413 items=R-H1,R-H1b
+
+## Post-install re-sign at bench tree 257b8239 (code_auditor:cam fork, 2026-11-30, after e22c34b + 9c61951)
+RULES_AT: 1919c28 HEAD: 5ed134c FRAME_DIFF: read
+Frame diff 1919c28..HEAD read: CHARTER appendix (node approvals: every new allocation needs the owner's yes; signed work moves at once; the OH1v4_MSE node) and SWARM_SETUP §0c (standing jobs by housekeeping forks, debt_check.py). Neither changes the code-audit criteria for P1. Evidence: the tree diff c5dd2e7a..257b8239 adds or changes only run_tb.sh, sweepM.sh, sweepM_summary.py and tb_split.py (P6 steps A-C and Tb installs). P1's RUN-command closure, computed as gate_check.import_state walks it from run_p1.sh, is a1s1b_red.py, a1s3_split.py, bso.py, check_repro.sh, diag.py, gate_check.py, p1_rough.py, repro_ok.sh, rootR.py, run_p1.sh, runq.sh, series.py, stepgap.py, yardstick_seq.py: none of the four changed files is in it, and none of its files changed. The contract 2026-11-30_P1-cheap-R-rev12.2.md still has md5 294b7e53884f96d1b11de82705ce623c, and the runs= md5 of the active note's RUN lines equals the code note's (c1013a5e5a94bb04a627368a7fd0e413). The earlier R-H1 and R-H1b findings stand unchanged; this section only rebinds the sign to the new tree.
+QUOTE: bs_optimizer/bench/p1_rough.py | Env: YOUT and YDEV (required; YDEV must equal the device yardstick_seq picks)
+RUN: P1_rough_smoke | YMODE=smoke YOUT=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh
+RUN: P1_rough | YOUT=$SCRATCH/hn_logs/bso_P1_rough YSMOKE=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh
+BENCH_TREE: 257b823929b26e54ed81652b124f3aa139475a1e
+CODE: PASS
+SIGN gate=P1 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=294b7e53884f96d1b11de82705ce623c bench_tree=257b823929b26e54ed81652b124f3aa139475a1e runs=c1013a5e5a94bb04a627368a7fd0e413 items=R-H1,R-H1b

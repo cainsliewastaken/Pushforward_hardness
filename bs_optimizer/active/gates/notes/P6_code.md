@@ -211,3 +211,34 @@ QUOTE: bs_optimizer/bench/sweepM_summary.py | if pr and pr[0] < 0 and abs(pr[0])
 - No BENCH_TREE and no SIGN line here: the bench tree changes at install. The sign (bench_tree, runs=) is written after install, when the active note holds the RUN lines. Each placeholder RUN line (M_AUX, M_LRM, step md5s, round-2 M_A) is signed once its values are known.
 
 CODE: PASS
+
+## 2026-11-30 — first CODE SIGN for the installed steps A–C pair (code auditor master cam, fork; COORD term 2)
+RULES_AT: 1919c28 HEAD: 7bf0179 FRAME_DIFF: read
+Frame diff 1919c28..HEAD read: CHARTER appendix (node 62316800 approval; "signed work moves at once"; the OH1v4_MSE node approval) and SWARM_SETUP §0c (standing jobs by forks, debt_check). None changes the code items below.
+
+Install check. Commits e22c34b and 9c61951 installed bs_optimizer/bench/sweepM.sh (md5 a941ccfc665bb1030b1c6bf70f58e7ff) and bs_optimizer/bench/sweepM_summary.py (md5 5040c920ef043ea93157b78830303abb). Both are byte-identical (cmp) to the staged pair at $SCRATCH/hn_logs/held/P6/code_bc/bs_optimizer/bench/, which the two preceding sections of this note passed (AUXGRID pair superseded by this superset; auxgrid behaviour byte-identical, code_bc TRACE §10). HEAD:bs_optimizer/bench is 257b823929b26e54ed81652b124f3aa139475a1e. gate_check's own bench_state() at that tree and external_state() (pinned muon.py 94073fa1…, soap.py) return no problem.
+
+RUN lines that can be filled now (code_auxgrid TRACE §10; every value traced to the contract bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md, md5 d4ff631f83d03ab74f47189bc7ed56d9):
+- P6_agsmoke_ce: SMOKE=1, the existing smoke branch (first grid rate, K = 20, run twice); lr_M 0.02 and the new CE aux rate 0.16 from contract L18 ("Step A (aux grid) at lr_M 0.02: new cells CE aux 0.16"). The TRACE wrote M_A="0.16"; the quotes are dropped here (shlex gives the same argv, and an unquoted line is safer to copy into the queue).
+- P6_agrepro_ce / P6_agrepro_mse: M_REPRO=1 with the cell of contract L17 (CE lr_M 0.02 aux 0.08 seed 5 → 1.2187; MSE lr_M 0.02 aux 0.04 seed 5 → 3.5741). sweepM.sh L119/L121 pin exactly these cells and values (PIN_REPRO), and L107–L110 refuse a different cell, SMOKE with M_REPRO, or M_REPRO_OUT outside debug.
+- P6_auxgrid_ce / P6_auxgrid_mse: step A at lr_M 0.02, new cells CE aux 0.16 and MSE aux 0.08 (L18); the reuse list of L16 is the code's default (no M_REUSE override); the edge rule (×2 at 3 seeds, at most 3 extensions, "best aux rate not located") is the passed auxgrid code; step A refuses without its loss's passed reproduction record made by these md5s.
+Order (R-H2b0, code_auxgrid TRACE §10, code_bc TRACE §12 item 1): smoke, then both reproduction checks, each scored before either step-A line is queued (queue step A with after=<its repro label>). Steps B and C (lrgrid, settle) and round 2 are not signed here: their arguments (step A's aux rate, the summary md5s) are known only after step A; the gate refuses the placeholders.
+
+Shape, imports and pins (gate_check's own parse_cmd, strip_env, cmd_shape, entry_of, import_state, run on these five commands): every command is "VAR=x ... ./sweepM.sh <mode> <loss>" with sweepM.sh a committed bench script; no forbidden variable (SMOKE, M_REPRO, M_LRM, M_A are not in BAD_VAR); no sys.path problem; no command variable is one a bench sys.path line reads. The command-line gate_check refuses today only on other roles' notes (see below), not on any code item.
+
+Findings outside the code role, for the coordinator (not code items; the gate refuses on them now): (1) the active note's author is active_admin:am and its signer is active_admin:am, so the gate refuses every active SIGN ("the author never signs"); (2) the theory note's ROW SIGN lists items=...R-H1b-precondition..., not a rubric id; (3) the closed, theory and knowledge notes do not contain the active note's last DECISION text; (4) the active R-H00 SIGN carries runs=d41d8cd9 while the active note's run_lines() gives d60e5b9b (its 7 old lines).
+
+Withdrawn lines still counted. run_lines() counts every column-0 RUN line of the whole note, so this note's set after this section is the 7 older lines (P6_smoke_ce, P6_sweep_ce, P6_sweep_mse, P6_aux_ce, P6_aux_mse, P6_eq_ce, P6_eq_mse; earlier sections, not edited) plus the 5 below: 12 lines. The active note must hold exactly the same 12 for the gate to open; once both carry them and are signed, the withdrawn P6_eq_ce and P6_eq_mse lines (rev 6.1 equal-flop runs at an untuned pair; rev 7.1 runs MF2 only at a settled pair, contract L22) would be gate-openable, and P6_smoke_ce/P6_sweep_*/P6_aux_* would be openable as reruns of finished runs. The gate cannot refuse them; they must never be queued. That is a coordinator decision (a gate change, or a note-format rule for withdrawn lines); this note does not edit earlier lines.
+
+QUOTE: bs_optimizer/bench/sweepM.sh | PIN_REPRO="0.02 0.08 5 1.2187"        # contract rev 7.1, Decision "Reproduction check" (RUNS.md P6_aux_ce, seed 5)
+
+RUN: P6_agsmoke_ce | SMOKE=1 M_LRM=0.02 M_A=0.16 ./sweepM.sh auxgrid ce
+RUN: P6_agrepro_ce | M_REPRO=1 M_LRM=0.02 M_A=0.08 ./sweepM.sh auxgrid ce
+RUN: P6_agrepro_mse | M_REPRO=1 M_LRM=0.02 M_A=0.04 ./sweepM.sh auxgrid mse
+RUN: P6_auxgrid_ce | M_LRM=0.02 M_A=0.16 ./sweepM.sh auxgrid ce
+RUN: P6_auxgrid_mse | M_LRM=0.02 M_A=0.08 ./sweepM.sh auxgrid mse
+
+The active master must hold exactly the same RUN-line set (all 12 lines counted by run_lines) in P6_active.md and re-sign R-H00 with the runs= value below; any change to either set needs a new code SIGN.
+BENCH_TREE: 257b823929b26e54ed81652b124f3aa139475a1e
+CODE: PASS
+SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 bench_tree=257b823929b26e54ed81652b124f3aa139475a1e runs=cc43f3d78ff3a22201224ef1a4d638f0 items=R-H1,R-H1b

@@ -42,3 +42,25 @@ For the coordinator:
 4. A new allocation needs the owner's yes (contract L43).
 
 CODE: PASS
+
+## 2026-11-30 (after install, 9c61951) — install check; SIGN waits for MF3 (fork of the code master, signer code_auditor:cam; brief COORD term 2)
+RULES_AT: 1919c28 HEAD: 5ed134c FRAME_DIFF: read
+
+Frame diff read: CHARTER appendix (node 62316800 and future nodes need the owner's explicit yes; signed work moves at once; node for OH1v4_MSE) and SWARM_SETUP §0c (standing jobs by forks, debt_check.py). Nothing in it changes this audit.
+
+**Install check.** Commits e22c34b and 9c61951 installed the pair passed in the section above. Byte comparison (cmp) of the installed files against the staged files in `$SCRATCH/hn_logs/held/Tb/code/bs_optimizer/bench/`: `bench/tb_split.py` md5 196477a583a30e22bcecc20940777a7e, identical; `bench/run_tb.sh` md5 4450e577c5efc795dc0cee10a7b193d5, identical. Mode: run_tb.sh is 755 in the working tree and 100755 in HEAD's tree (git ls-tree); tb_split.py 100644 (it is imported, not executed). The bench tree at HEAD is 257b823929b26e54ed81652b124f3aa139475a1e; the bench has no uncommitted changes.
+
+**MF3.** `knowledge/muon/FACTS.md` (last commit 192718b) has no MF3 section, and no file under `knowledge/` mentions MF3. So the rate pair, run json and md5 that the RUN lines need do not exist; no RUN lines and no sign are written now (the gate refuses the `<…>` placeholders as metacharacters, earlier section).
+
+**RUN-line template** (TRACE §10, indented here so the gate does not count it; fields from MF3 in angle brackets, per loss: the tuned Muon rate LRM, the auxiliary-Adam rate AUX, the MF3 run json path and its md5):
+
+    tb_smoke_ce   | YLOSS=ce  YTB_LRM=<LRM_CE>  YTB_LRAUX=<AUX_CE>  YTB_MF3=<MF3_CE>  YTB_MF3MD5=<MF3MD5_CE>  YN=64 YOUT=$SCRATCH/hn_logs/bso_Tb/smoke_ce  YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+    tb_smoke_mse  | YLOSS=mse YTB_LRM=<LRM_MSE> YTB_LRAUX=<AUX_MSE> YTB_MF3=<MF3_MSE> YTB_MF3MD5=<MF3MD5_MSE> YN=64 YOUT=$SCRATCH/hn_logs/bso_Tb/smoke_mse YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+    tb_ce         | YLOSS=ce  (MF3 CE fields) YSMOKE=$SCRATCH/hn_logs/bso_Tb/smoke_ce  YOUT=$SCRATCH/hn_logs/bso_Tb/ce  YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+    tb_mse        | YLOSS=mse (MF3 MSE fields) YSMOKE=$SCRATCH/hn_logs/bso_Tb/smoke_mse YOUT=$SCRATCH/hn_logs/bso_Tb/mse YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+    tb_ce_k300    | as tb_ce plus YTB_FIRST=$SCRATCH/hn_logs/bso_Tb/ce  YTB_ANALYSE=300 YOUT=$SCRATCH/hn_logs/bso_Tb/ce_k300
+    tb_mse_k300   | as tb_mse plus YTB_FIRST=$SCRATCH/hn_logs/bso_Tb/mse YTB_ANALYSE=300 YOUT=$SCRATCH/hn_logs/bso_Tb/mse_k300
+
+The sign is written when MF3 is committed: the fields are filled from the MF3 fact lines (cited), each line is checked with `gate_check.py Tb <label> --cmdstr`, the column-0 RUN lines go in, then the bench-tree line, the code verdict and the sign with runs= over those lines, at the bench tree current then.
+
+QUOTE: bs_optimizer/bench/gate_check.py | if re.search(r"[;&|`<>\\\n\r*?]|\$\(", s):
