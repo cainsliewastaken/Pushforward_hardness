@@ -221,3 +221,9 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0c
 ROW: PASS
 SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## rev 7.1 DECISION line (gate format), 2026-11-30 (closed_admin:cm fork)
+RULES_AT: 1919c28 HEAD: 5ecb991 FRAME_DIFF: read
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+The text is verbatim from P6_muon_rev7.1.md L15 (md5 d4ff631f83d03ab74f47189bc7ed56d9, re-checked) and equals P6_active.md's last DECISION line (L378). R-H0p on the decision: it records a tuned reference pair and the side-by-side numbers; there is no bar, no closure and no §8 claim. PASS.
+The verdicts on d4ff631f (R-H0c NOT_DONE_BEFORE, ROW PASS, L179–223) are unchanged. No re-sign: gate_check.py takes the last column-0 R-H0c/ROW/SIGN lines wherever they stand and only needs the decision text somewhere in the note (L771–772), so the earlier signatures still count.
