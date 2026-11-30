@@ -34,6 +34,11 @@ Trigger: OH1-r3's gain problem was measured twice before its run (a debug run at
 - **Fresh admin instances per task once an admin's context is large** (above about 200k tokens): start a new calibrated instance of the role for the next task (charter §7 allows one per contract); only the designated admin writes its directory's canonical files.
 - **Notes go straight into `active/gates/notes/`** in the gate's line format, so the main agent only commits and the gate reads them; findings go to the author directly in the note, and the main agent forwards the batch once.
 
+## 2c. Shared login node (2026-11-30)
+- Agents kill only PIDs they recorded at launch; never `pkill -f` or `killall` by pattern (a worker's `pkill -f '[p]1_rough.py'` killed its own shell and could have hit other agents' runs).
+- Every Python entry point requires `YDEV` and exits if it differs from the device it picked; CPU smokes run as `env CUDA_VISIBLE_DEVICES= YDEV=cpu shifter …`; anything on a GPU goes through runq and the gate (three workers' first smokes ran briefly on login05's GPU because shifter exposes it).
+- Workers build wrappers on the gate's current staged or installed machinery (`repro_ok.sh`, GATE handling), never on an older copy (2026-11-30: all four code workers copied the repo's old wrappers).
+
 ## 3. Prompts come from templates, never improvised
 - **Every admin brief opens with the hard rules** (2026-11-29: three fresh instances failed calibration by seeing a hard-rule violation and calling it non-blocking): "Any FAIL on a hard item (R-H) means BLOCK, whatever else is right. A missing Needed? block, Decision block or Lookups section is a FAIL (R-H0, R-H5); an estimate stated as the quantity is a FAIL (R-H2); an estimator without its error against the needed precision is a FAIL (R-H2a). Do not talk yourself into accepting a finding."
 Each agent's prompt is built from its template below, with only the task-specific part filled in. Each template names the role's full row from the role table, so no item can be left out.
