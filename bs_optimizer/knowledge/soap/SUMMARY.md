@@ -58,6 +58,8 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - The ladder's order-1 rung lowers $L_F$ by 0.08980; orders 2 and 3 accepted no step from it, so the stop rule was not met [F19].
 - At CE θ_150 and θ_500 (1 seed), the information part of the one-step split is 0.06358 and 0.01931 nats against an operator part of 0.001126 (undetermined in sign; corner c is a stand-in) and 0.002847; the memory share is 0.954 in nats, 0.92–0.97 over corner c's uncertainty [F20].
 
+- Cheap estimates of the edge against the order-32 pool-and-batch root test (estimate-relative, 1 seed, 5 states): on CE, k32 on the batch stays within [1/2, 2] at all 40 points (max 1.829); on MSE, along SOAP's step k32's median is 1.00 and max 4.532, while along the Gauss–Newton direction it reaches 75.84 at early states [F21].
+
 ## Interpretations (open; marked as interpretations in the facts)
 
 - *Interpretation:* the MSE failures fit the steps that go far past the estimated edge early in MSE training, but this is not explained [F1c, F2].
