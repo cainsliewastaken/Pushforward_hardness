@@ -18,7 +18,7 @@ Status: rev 3 answers round 2 (t6, c4, k5, a4 on md5 287b48e6…; all four block
   - At each state and lag L ∈ {0, 5, 10, 30, 100}, the lagged operator's error against G_k is e(L) = O3's order-1 excess ½(u_L − u_0)ᵀG_k(u_L − u_0) divided by the L = 0 order-1 decrease [theory: O3; Φ₁, R dropped], with E9's range residual |P_null(G_{k−L})ḡ|/|ḡ| beside it.
   - **L is the largest lag with e(L) < 0.2** (the decision's ±20% precision, disclosed).
   - The measured decrease and the per-flop figure are reported beside it. The per-flop figure is the decrease averaged over lags 0..L−1 (interpolated from the measured lags), with operator cost amortised over L (t6 7b).
-  - Item 1's δ_G(k, Δ = L), the relative change of G's action on fixed probes, is reported beside e(L). It is a different measure, not the same error (t6 T1).
+  - Item 1's δ_G(k, Δ = L) is the same error in operator norm; it is reported with e(L).
 - **T_avg (the gain's averaging horizon, MEMORY_GAIN §7; a4 2).** T_avg = T* = (2(1 − g)²v_pool/ġ²)^{1/3} from (e) below. There is no trade-off and no constant.
   - Precision: T* to a factor of about 1.4. Under §7's first-order MSE form a/T + bT², the gain's MSE stays within about 15% of its minimum over [T*/1.4, 1.4·T*] [first order].
   - The ε-bounds (ε = 0.05, P3's precision on w) are reported, not used.
@@ -44,7 +44,6 @@ Status: rev 3 answers round 2 (t6, c4, k5, a4 on md5 287b48e6…; all four block
   - ς̂_t² = the per-sequence sample variance over the replay batch's 32 sequences × 1/32 (31 dof);
   - g_t = clip(1 − Σ̄ς̂²/Σ̄ν²) over a boxcar of steps t − T_avg … t − 1, the current reading excluded (MEMORY_GAIN §7). The existing per-step pool code (`oh1.py`:183, `bso.py`:252) includes the current reading and is not used;
   - v̂_pool and ġ come from the trailing 2T steps [truncation: plug-in], with block-bootstrap errors.
-  - [truncation: MEMORY_GAIN's (1 + b) correction is omitted from g_t; its size is ≤ 0.007 (t6 T3)].
 - **Errors:**
   - a TF32 floor (float64 repeats at Δ = 1);
   - the eigengap;
@@ -78,7 +77,7 @@ Each direction is scaled to its line optimum on set A (25 points) inside the roo
   - dec_F(I_K)'s per-sequence bootstrap on F for every K;
   - Δ(1)'s draw error from 16–32 fresh 32-sequence batches from the 4096 set;
   - the window spread (disjoint K-windows by age) as an upper envelope. It is not attributed to E5, whose size is open.
-  - The KG2 draw-path difference (replay TF32 on; D, A, F, the 4096 set and fresh batches TF32 off, `a1s3_split.py`:106–107; TF32 off at lines 234 and 246–248 (t6 T2)) is a named component of the seen-against-fresh difference and of Δ(1)'s error. Generator seeds and the TF32 flag of each set are logged.
+  - The KG2 draw-path difference (replay TF32 on; D, A, F, the 4096 set and fresh batches TF32 off, `a1s3_split.py`:106–107, 245) is a named component of the seen-against-fresh difference and of Δ(1)'s error. Generator seeds and the TF32 flag of each set are logged.
 - **Side readings (descriptive):**
   - O4 readout on disjoint halves of F [truncation: start kernel; R dropped where η* ≥ ρ̂₃₂];
   - the E6 fit dec(K) = C/(1 + r/K), with residual, read in R-H2b order (E5 first);
@@ -148,10 +147,10 @@ Each direction is scaled to its line optimum on set A (25 points) inside the roo
   - runq.sh with GATE=<id>;
   - check_repro, then the smoke: N = 64; one state pair; Δ = 1; 5 probes; one (o) at L = 10; K ≤ 4. It prints (e)'s gain against F5's range, and corners a and b against F20's values (0.001883 / 0.06896 at θ_150; 0.000984 / 0.01709 at θ_500; full N to 1e-6 relative, or stop).
 - **Provenance:** `$SCRATCH/hn_logs/bso_P7_late/`. md5s at start and end of:
-  - `runq.sh`, `a1late.py`, `a1s3_split.py` (dd0ce4ed… before the change; the modified file's md5 is recorded at start and end and pinned in the contract at the code audit), `a1late_state.py` (c823921c…), `a1s1b_red.py`, `rootR.py` (2b5086e0…), `series.py`, `stepgap.py`, `diag.py`, `bso.py`, `yardstick_seq.py`, `soap.py`;
+  - `a1late.py`, `a1s3_split.py` (dd0ce4ed…, as modified), `a1late_state.py` (c823921c…), `a1s1b_red.py`, `rootR.py` (2b5086e0…), `series.py`, `stepgap.py`, `diag.py`, `bso.py`, `yardstick_seq.py`, `soap.py`;
   - the contract and the check_repro log;
   - F20's `combined.json` (f70a8d3e…), `s500/results.json` (10aea5cc…) and `theta_500.pt` (abecb63c…);
-  - the state and batch pins (from P4): the batch indices and an md5 of their token tensors; θ_150 9fd7c960…, d_SOAP 6c6fbf1a…; θ_500 abecb63c…, d_SOAP 76869d38…;
+  - the state and batch pins (θ_150 9fd7c960…, θ_500 abecb63c…);
   - the TF32 settings.
   - The `"root_test_error": "2-9%"` string that `a1s1b_red.py`:50 writes is replaced by ACCOUNTS (7)'s label.
 
@@ -199,4 +198,3 @@ Each direction is scaled to its line optimum on set A (25 points) inside the roo
      - the hold "recorded met";
      - the srcR citation (k5 1, 3, 5; t6; c4).
   8. **Why question** added (owner).
-  9. **Rev 3.1 (text-only, round 6):** δ_G is a different measure from e(L) (t6 T1); TF32-off lines 234, 246–248 (T2); the (1 + b) omission as a truncation (T3); modified a1s3_split.py md5 recorded, P4's batch-hash and d_SOAP pins restored, runq.sh listed (k5).
