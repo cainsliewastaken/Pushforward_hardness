@@ -355,3 +355,26 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0a
 ROW: PASS
 SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H00,R-H8
+
+---
+# theory_admin:t6, R-H1b theory-to-code trace: P1 rev 12.2 code (2026-11-30; done directly)
+Traced: `$SCRATCH/hn_logs/held/P1/code/bs_optimizer/bench/p1_rough.py` (md5 d9a390ea1abfb4eaaeea23d4458b5608) and `run_p1.sh` (md5 53fd78b412a96bd679e9674d59f6348e), against contract md5 294b7e53884f96d1b11de82705ce623c, with the worker's TRACE.md.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/P1/code/bs_optimizer/bench/p1_rough.py | CHOOSABLE = ["k12", "k24", "carry", "k32"]
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/P1/code/bs_optimizer/bench/p1_rough.py |     sqR = sqP + sq[32]
+- **Root test (candidates 2, 3, 5).** sq_norms (lines 258–270) sums squared per-order output-coefficient norms from series.taylor in float64. rho (273–275) passes their square roots to rootR.radius_from_norms on the prefix of orders 0..k. This is BEST_STEP §5's Cauchy–Hadamard root test on finitely many terms, an estimate [truncation: finite K; envelope fit], labelled batch-only. It agrees with the definition, as a1s1b_red.rho_of.
+- **Candidate 1, r_lin.** 1/max of the per-source linearised rates from the order-1 pass (lines 401–406): F2's edge_lin object [truncation: linearised; batch-only]. It is excluded from the choice (CHOOSABLE, line 51), as closed/SUMMARY:24 requires. Note: it includes the bench's removable tanh/softmax sources (H1), so it is expected to under-state the radius; this is reported, not used.
+- **Candidate 4, carry.** ρ̂₃₂(s)·|z₁(u_s)|/|z₁(u_j)| (lines 416–419) is the contract's formula and oh1.py's [truncation: carry order 1; batch-only]. Open choice: the lag 6–9 is the late half of a 10-step window, so the carry is read at its oldest. That is a conservative reading of "every 10 steps"; label the result "carry at lags 6–9 (worst half of the window)". Non-blocking.
+- **Reference (TRACE item 5).** Summing squared norms over pool and batch, then the root test (lines 423–428), is the root test on the union of the two input sets. Its limsup is the larger of the two sets' rates, so it estimates the union's radius, which is exactly min(radius_pool, radius_batch) (BEST_STEP line 40; Theorem 1.1, the outputs of all points). That is the object the contract names ("on 256 held-out sequences plus the step's batch"): not "roughly" the smaller radius, but the union radius by definition. Consequence, already in my round-6 prediction: in exact terms every batch-only candidate's ratio is ≥ 1. The pool-only ρ̂₃₂ is logged, which suffices to read it.
+- **Ratios and rule.** ratio = est/ρ̂_ref32 (lines 436–446); the rule is the cheapest choosable candidate inside [1/2, 2] at all 80 points, ordered by series_flops (carry 10.6F < k12 30.5F < k24 72F < k32 106F). This matches the contract's "cheapest"; the contract's list order is printed too. Non-blocking: make the contract's "cheapest first" list match the series_flops order.
+- **Divergence classes.** A non-finite value anywhere is labelled "(i) left R or unclassified", checked as a software or arithmetic bug before use, and the choice is withheld (lines 282–287, 114–115). This agrees with ESTIMATORS E10 item 5 and the owner's ruling.
+- **Directions.** d_SOAP from the replay; u_GN = −G_B⁺g_B by CG from 0 (64 iterations) with g_B at θ_j on B_j, so it lies in range(G_B) (E9 met) and the true residual is logged. A labelled stand-in, never "the step".
+- **Open choices:**
+  - 4 consecutive replay steps per state: sound (SOAP's step exists only for its own batch);
+  - the new held-out pool draw (seed 31041), with its token md5 logged: sound;
+  - flops by series_flops only, per the ruling: sound.
+- **Replay check:** bit-exact against F1c's logged held-out loss, and against pinned tensors where they exist (CE θ_150, θ_500). Equal to what is available.
+R-H1b: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0a
+ROW: PASS
+SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H1,R-H1b,R-H2,R-H8
