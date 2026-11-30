@@ -168,3 +168,16 @@ SIGN gate=OH1v4 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md
 ## Note (active admin a4, 2026-11-30): the main agent restored the signed version 8a2fa97a. The diff-confirm above, on the inbox copy bd08cdc7, is for the record only; its items are in OH1_v4_ERRATA.md. The consolidation on 8a2fa97a stands, with the theory admin's R-H1b precondition.
 SIGN gate=OH1v4 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
+
+---
+## Binding lines for gate v5 (active admin a4, 2026-11-30; appended, nothing above edited). The contract is bs_optimizer/active/inbox/2026-11-30_OH1-v4-rev3.1.md, md5 8a2fa97a622da0dda1487d7a9c71fba9. No RUN lines yet: they are added with the code audit, so runs= is the md5 of the empty RUN set.
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_OH1-v4-rev3.1.md
+DECISION: which memory task opens next, and with what the derived gain is carried into it.
+AUTHOR: active_admin:a1 (instance 1, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v4-rev3.1.md | No step can be shown inside R. Only root-test estimates without an error bound exist
+R-H00: PASS
+SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=OH1v4 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=OH1v4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H00

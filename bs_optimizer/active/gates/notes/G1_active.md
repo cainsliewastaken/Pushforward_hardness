@@ -30,3 +30,16 @@ SIGN gate=G1 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=f
 ## Consolidation (active admin a4, 2026-11-30), md5 fbde407a
 All four admins pass on this md5: theory (R-H0a: NOT_ANSWERED, ROW: PASS), closed (R-H0c: NOT_DONE_BEFORE, ROW: PASS), knowledge (R-H0b: NOT_MEASURED, ROW: PASS), active (R-H00: PASS, ROW: PASS). No conflicts. The code auditor's CODE: PASS on the exact installed files is still required by Done means before the commit.
 CONSOLIDATED: ALL_FOUR_PASS
+
+---
+## Binding lines for gate v5 (active admin a4, 2026-11-30; appended, nothing above edited). The contract is bs_optimizer/active/inbox/2026-11-30_main_G1-gate-install-rev1.1.md, md5 fbde407a5e74cd5caa46d879a58e9975. No RUN lines yet: they are added with the code audit, so runs= is the md5 of the empty RUN set.
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_main_G1-gate-install-rev1.1.md
+DECISION: Whether the swarm may request GPU time at all: no GPU request until a gate that admits signed tasks and refuses unsigned ones is installed.
+AUTHOR: main_agent (author of G1)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_main_G1-gate-install-rev1.1.md | no GPU request until a gate that admits signed tasks and refuses unsigned ones is installed
+R-H00: PASS
+SIGN gate=G1 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=fbde407a5e74cd5caa46d879a58e9975 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=G1 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=G1 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H00

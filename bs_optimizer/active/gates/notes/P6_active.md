@@ -136,3 +136,16 @@ SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=e
 ## Consolidation, round 6 (active admin a4, 2026-11-30), md5 eb7b0b3a8ac0f24b181b84647cd3afb4
 All four pass on this md5: theory (R-H0a NOT_ANSWERED, ROW PASS), closed (R-H0c NOT_DONE_BEFORE, ROW PASS), knowledge (R-H0b NOT_MEASURED, ROW PASS), active (R-H00 PASS, ROW PASS). No conflicts. Before GPU time: the code audit of run_muon/sweepM.sh, G1's gate installed, and the owner's yes for the node.
 CONSOLIDATED: ALL_FOUR_PASS
+
+---
+## Binding lines for gate v5 (active admin a4, 2026-11-30; appended, nothing above edited). The contract is bs_optimizer/active/inbox/2026-11-30_P6-muon-rev6.1.md, md5 eb7b0b3a8ac0f24b181b84647cd3afb4. No RUN lines yet: they are added with the code audit, so runs= is the md5 of the empty RUN set.
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev6.1.md
+DECISION: the published Muon settings at which stage 3 places Muon's step: its tuned rate per loss, MF1.
+AUTHOR: active_admin:a1 (instance 1, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev6.1.md | Muon's step is placed as a stage-3 corner on both losses, whatever its equal-flop position
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H00

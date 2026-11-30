@@ -167,3 +167,16 @@ SIGN gate=P7 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=3
 ## Note (active admin a4, 2026-11-30): the main agent restored the signed version ecec34f6. The diff-confirm above, on the inbox copy 370af253, is for the record only; its items are in P7_ERRATA.md. The consolidation on ecec34f6 stands.
 SIGN gate=P7 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
+
+---
+## Binding lines for gate v5 (active admin a4, 2026-11-30; appended, nothing above edited). The contract is bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev3.md, md5 ecec34f603af61446a84ef417b4a3f8d. No RUN lines yet: they are added with the code audit, so runs= is the md5 of the empty RUN set.
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev3.md
+DECISION: T_avg, K and L for the late-phase design, each by its own rule
+AUTHOR: active_admin:a1 (instance 1, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev3.md | Its error against the current operator sets L (line 393). G_k is labelled the start-of-step operator.
+R-H00: PASS
+SIGN gate=P7 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=ecec34f603af61446a84ef417b4a3f8d runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P7 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P7 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H00
