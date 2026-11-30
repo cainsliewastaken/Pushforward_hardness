@@ -118,3 +118,37 @@ SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c
 ROW: PASS
 SIGN gate=OH1v5 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 VERDICT: PASS
+
+# OH1v5 rev 2.2 — closed admin (closed_admin:cm, fork of the calibrated closed master), delta check (SWARM_SETUP §2a), 2026-11-30 13:52
+Contract: active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md, md5 f5a52fd2b91af7107f45d1cd1ce969fa (verified). Diff read: rev 2 (65b2c0ea…) → rev 2.2; rev 2.1 (f784767a…) intermediate. Brief: COORD term 2 (socket 1946880), checked against ROSTER.json at HEAD 8e7ae97.
+RULES_AT: 1919c28 HEAD: 3a8bd09 FRAME_DIFF: read
+Frame diff 1919c28..HEAD: CHARTER +3 (node 62316800 approval record; "signed work moves at once"; node for OH1v4_MSE) and SWARM_SETUP §0c (standing jobs, debt_check). Neither bears on this contract's closed row.
+
+## Changed lines (rev 2 → rev 2.2), one verdict each
+1. L1–3 header (rev 2.2, supersedes rev 2.1, RULES_AT) — bookkeeping. PASS.
+2. L8 "pooled block SE" → "per-seed block SE" (theory N1(b)) — text, consistent with branch 3 reading per seed. PASS.
+3. L11 branch 2: "per-seed block SE of q̂ exceeds 0.1 of its mean at 2 or more of the 3 seeds ... no run, recorded as 'not resolvable at this cost'" — a decision-rule change (pooled → per seed, 2 of 3). Substance on the closed row: it records "no run" on CPU item 0 over 3 existing seeds; it closes nothing (OH2/OH3 untouched, L26 "not settled here"). R-H9 PASS, R-H11 PASS (3 seeds).
+4. L12 seed-5-first rule: "Seed 5 runs first; if its late block SE of Ŝ_T exceeds 0.1, seeds 6–7 do not run and the reading is 'not resolved'." — a decision-rule change. Substance: on one seed it can only stop for imprecision, and its outcome is the existing "not resolved" branch ("both go forward to the next memory task", L12). It never adopts (T) or (H) and never stops or shelves a direction on a one-seed negative. R-H9 PASS. R-H11 PASS with a text-only note: the recorded reading should carry "1 seed, preliminary" with the SE that stopped it.
+5. L13 SE convention: 5 blocks of 60, 4 dof, "2 SE ≈ 88% two-sided (t₄; 94% one-sided)", disclosed interim rule (the 88% fix; P(|t₄|<2) = 0.884 checked). PASS.
+6. L14 precision: item 0 bounds only the denominator's part of Ŝ_T's error; numerator SE only after arm 5, else "not resolved"; band 0.1–0.5 — text. PASS.
+7. L26 R-H0c: 1.3872 labelled "a 600-step end on the re-implementation, C6" and 1.9047 "a 100-step end, ON_HOLD L42; the two are not comparable" — checked: RUNS.md L18 "bso_slurm/arm6 | OH1 | … | end 1.3872 | OH1 grid (trans=exact) CE"; ON_HOLD L42 holds 1.9047 (v1 debug, 100 steps). Accurate. PASS.
+8. L30 block length B_j = max(60, late max T), "12% of late tensor-steps with T ≥ 150 (OH1v4_theory L221)" — checked: OH1v4_theory.md L221 "T ≥ 150 on 12% of tensor-steps". PASS.
+9. L34 "gnd's own noise N_d dropped, gnd being a function of T-smoothed λ̂" — truncation labelled (R-H3). PASS.
+10. L40 proposer's SE prediction restated per seed (45%) — text. PASS.
+11. L54 "2-SE thresholds (about 4 dof per seed) are disclosed interim rules" — text. PASS.
+12. L80–93 CHANGES lists — bookkeeping; they say "decision, method and cost unchanged". The two seed rules (items 2, 3 above) do change decision rules, but only toward "not resolved / no run". Judged above: no hard-item effect.
+- Earlier non-blocking note (rev 2 block, L109: L30 "on raw per-step nu2 − sig2" vs a formula in q̂): NOT addressed (now rev 2.2 L31, unchanged). Still non-blocking, since "No decision rests on it" (L31).
+
+## R-H0p (changed lines) — PASS
+No changed line treats a theory object as an option, reads a divergence or a spread as an error bound, uses a reference as a bar, or presents a §8 item as theory. The 2-SE level is a disclosed interim rule (t₄ ≈ 88%), not a theory claim. q̂, D̂, N̂_T, Ŝ_T stay "plug-ins, never M4's q" (L54).
+
+## Row on the changed parts
+- R-H0c: NOT_DONE_BEFORE (unchanged; L26 now labels both earlier exact-transport numbers correctly).
+- R-H9 PASS (no closure; both seed rules end in "not resolved" or "no run"). R-H14 PASS (L62 unchanged). R-H5 PASS (Lookups L58–62 unchanged and accurate). R-H1 PASS. R-H3 PASS (N_d drop labelled). R-H4 N/A (no per-flop comparison; arm 5 vs arm 1 with OH1 v4's constants held equal, L35). R-H11 PASS (3 seeds for any target; the one-seed stop reads "not resolved"; text note in item 4).
+- Text-only, non-blocking: (a) item 4's label; (b) the L31 note carried from rev 2.
+
+QUOTE: bs_optimizer/closed/README.md | `oh1.py` follows published SOAP for its own diagonal states (λ, ς̂², ν̂²; `oh1.py` 114–124, md5 14479047…), so it inherits D1.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0c
+ROW: PASS
+SIGN gate=OH1v5 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
