@@ -127,6 +127,21 @@ for m_ in re.finditer(r"^SCORED: (\S+) \|[^\n]*\|\s*missed\b", _notes_txt, re.M)
         continue
     debt.append(("coordinator", "missed prediction %s has no active task and no MISS-ROUTED line" % lab))
 
+# pre-run checks that printed INVESTIGATE (owner-visible failure 2026-11-30: the OH1v4MSE T6 summary said
+# "INVESTIGATE before the runs" and the arms ran anyway). Each such line in a run's output needs an
+# "INVESTIGATED: <file path> | <outcome>" line in a gate note.
+_scr = os.path.join(os.environ.get("SCRATCH", ""), "hn_logs")
+for f_ in glob.glob(os.path.join(_scr, "bso_*/summary*.txt")) + glob.glob(os.path.join(_scr, "bso_*/*.log")):
+    try:
+        if time.time() - os.path.getmtime(f_) > 3 * 86400:
+            continue
+        if "INVESTIGATE" not in open(f_, errors="replace").read():
+            continue
+    except OSError:
+        continue
+    if ("INVESTIGATED: " + f_) not in _notes_txt and ("INVESTIGATED: " + f_.replace(_scr, "$SCRATCH/hn_logs")) not in _notes_txt:
+        debt.append(("coordinator", "run output %s printed INVESTIGATE; no INVESTIGATED line in a gate note" % f_.replace(_scr, "$SCRATCH/hn_logs")))
+
 # summaries older than what they summarise
 for facts in glob.glob(os.path.join(BSO, "knowledge/*/FACTS.md")):
     summ = os.path.join(os.path.dirname(facts), "SUMMARY.md")

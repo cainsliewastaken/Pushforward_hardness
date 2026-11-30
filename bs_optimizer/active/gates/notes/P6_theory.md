@@ -375,3 +375,11 @@ R-H1b: item 4 (a step-C neighbour lower than the pair but within 2 paired SE; TR
 R-H1b: no theory quantity computed (no R, ρ̂, d*, χ, gain): means, paired SEs and edge/settle decisions on two constructor rates; end/floor is bso.py:592 (mean of the last 3 held-out / floor), unchanged.
 R-H1b: PASS
 SIGN gate=P6 role=theory rule=R-H1b verdict=PASS by=theory_admin:tm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H1b
+
+# theory_admin:tm (fork), label fix on P6 rev 7.1 (md5 d4ff631f83d03ab74f47189bc7ed56d9), 2026-11-30
+RULES_AT: 1919c28 HEAD: a5300f5 FRAME_DIFF: read
+- Label fix only: the rev-7.1 ROW SIGN line carried items=…,R-H1b-precondition,…, which is not a rubric id (gate_check item_ok). Dropped from the ROW items. R-H1b is signed on its own lines after the AUXGRID and code_bc traces (items=R-H1b, both valid). No verdict changed.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0a
+ROW: PASS
+SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0p,R-H0,R-H00,R-H1,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
