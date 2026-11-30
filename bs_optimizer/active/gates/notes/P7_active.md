@@ -241,3 +241,61 @@ SIGN gate=P7 role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_md5
 ROW: BLOCK
 SIGN gate=P7 role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0p,R-H00,R-H0a-c,R-H5
 CONSOLIDATED: PENDING (theory note on ee09516d… not in; closed note P7_closed.md has uncommitted edits at HEAD 28ce752; knowledge note k on ee09516d… is in, PASS)
+
+---
+# Delta round: P7 rev 5, md5 b6e52d3fed5673cf167afe6d48c54f4f (active_admin:am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: 056df23 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md
+DECISION: L for the late-phase design.
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md | L = the largest grid lag whose shortfall r(L) = 1 − Δ_F(u_L)/Δ_F(u_0) has its 90% paired-bootstrap upper bound below 0.2.
+Frame diff read (CHARTER: node 62316800 and future nodes; signed work moves at once; node for OH1v4_MSE, "T-c or P6 may use idle GPUs within the same node time if signed by then"; SWARM_SETUP §0c). md5 confirmed b6e52d3f…. Audited by `diff` rev 4 (ee09516d…) → rev 5 and the four round-1 notes on ee09516d….
+
+## RULINGS (from held/masters/active/RULINGS.md)
+- BS L9 "The only cap is the edge of $R$": OBEYED. L11 the step is the real-loss line optimum on [0, 0.999·ρ̂₃₂(u)); L25 every (k, L) reaching 0.999·ρ̂₃₂ "is labelled cap-set and read at that scale"; L14 "An L that rests on a cap-set reading is 'conditional on the cap estimate'". No result is read from the 0.999 factor itself (CH L391, L395).
+- CH L393 (lagged-kernel reuse, "its error measured against the current kernel at each lag; that error sets L"): OBEYED. L24 u_L "[stand-in: kernel lag L]"; L7 "G_k, the CE Gauss–Newton stand-in (rev 3), never the theory's kernel".
+- BS L21 "no partial sum is a result": OBEYED. ê is order 1, labelled "[O3 + O4; Φ₁, R dropped; at η*_L ≈ 0.1–1, outside ρ̂₃₂ ≈ 0.007]" and "ê does not set L" (L26).
+- BS L191 (§8, one step only): OBEYED. r(L) is a one-step real-loss quantity; no end loss.
+- CH L24 (spread ≠ error bound): OBEYED for ρ̂; the bootstrap half-width is called a precision of r, see R-H00 fix 2.
+- CH L394 (late phase): the grid is late k only, θ_150 off with that reason (L23).
+
+## R-H0p — PASS (whole revision)
+- The option is the rule for L. r(L) is a measured real-loss shortfall of the capped line-optimal step along the lagged stand-in direction against the current-operator stand-in direction (L11). It is not called a theory object, an error bound against R, or the theory's kernel error; it is labelled 1 seed, preliminary (L18, L42).
+- No decision rests on ê: "ê does not set L" (L26); R-H0a L17 says ê is O3+O4's closed form, not relied on. The cap is the edge of R (estimate labelled, cap-set readings conditional). The fallback "L = 10 stands" is labelled preliminary, conservative (L14). No bar, no ranking (2.85× per flop is the reason it can change the answer, L43, not a threshold).
+
+## Round-1 findings on rev 4, against the diff
+Active (P7_active.md, am, ee09516d…):
+1. Read L from an error of the step the design takes, not ê at O4's η*: FIXED (L10–L11, L26 "ê does not set L").
+2. "Resolved" depends on stability across iterates: FIXED (L14: "r moves by > 0.04 between the 1000th and the final iterate" → not resolved; also half-width, solve cap, (H1) flag).
+3. L = 100 and θ_150: FIXED (L23: L = 100 kept with per-flop reason; θ_150 off, decision is late-phase L, CH L394).
+4. Text (ê ≤ e cited to O4; k = 400 cap-set at both caps; rev 3's RUN lines spent): FIXED (L26; L25 "at L = 0, 5, 10 at cap 32 (m32 0.989/0.981/0.983) and at L = 0, 5 at cap 24 (L = 10: m24 0.628)" — checked against bso_P7_item2/out/results.json item2/400/dirs/o L=*/caps/{32,24}: cap_set True/True/True at 32; True/True/False at 24, m24 0.6284 ✓; my round-1 note's "m24-cap 0.676" was m32 at cap 24, the contract is right; L4 RUN lines spent).
+Theory (P7_theory.md, tm, ee09516d…):
+5. Fix 1 — state (H1); Φ₁ and |u| at 64/250/1000/final; "(H1) not shown" flag → not resolved; gb0 in η* and Φ₁: FIXED in substance (L24, L26, L14), but (H1) is named, not stated (see fix 4 below).
+6. Fix 2 — residual defined; bias direction (a); 1000→final spread and δ₀ estimate (b); not resolved past 0.04: FIXED (L24 residual defined, "it does not bound the G⁺-norm error"; L26 bias low, spread, δ₀; the 0.04 stability now applies to r, which sets L, L14).
+7. Text — ê = 1 − cos²_G only for exact u_0; Φ₁(0) = 0: FIXED (L26).
+Knowledge (P7_knowledge.md, ee09516d…): e(L) per k, "+24% within about one bootstrap sd", 2.85×, "about 400–800", a1late.py md5 at commit: FIXED (L3, L43, L34, L38).
+Closed (P7_closed.md, ee09516d…): "inside the order-32 root-test estimate (m32 …)", "current G_k (the CE GN stand-in)", cap-set at every (k, L) "conditional on the cap estimate", movement vs STATUS "done": FIXED (L3, L7, L14/L25, L44).
+
+## Row (on what changed)
+- **R-H00: FAIL (text, one revision).** Decision (L10), rule (L11), effort with reason (L13), stop condition with fallback (L14) are present. But:
+  - (a) L12: "so a reading resolves which side of 0.2 it lies on whenever |r − 0.2| > 0.10". The half-width is a paired bootstrap over F's 2048 sequences only (L12). The line optimum is chosen on the fixed set A (1024, seed 31021), with one ḡ, one state replay and one seed; their variability is not in the interval. State that the half-width is F's scoring noise only, conditional on A, ḡ and the seed, and drop "resolves which side" or qualify it. (Not a method change.)
+  - (b) L14 / L25: "between the 1000th and the final iterate". With ~400–800 iterations per solve (L34), most solves stop before iterate 1000; say what the stability check compares then (e.g. iterate 250 and final, or the last two checkpoints).
+- **R-H0a–c / Needed?: PASS** with one text fix: L17 and L41 say E11 is "in the working copy, pending its commit: not relied on"; E11 is committed (31d8cd8, theory/ESTIMATORS.md L122). Write "E11 (committed 31d8cd8); ê is a diagnostic, not used for L". R-H0b correct (item 2, RUNS.md L382; out/tensors empty; label change stated). §2b: all six P7 runs (p7_item1/2/3 and smokes) have exact SCORED lines and RUNS rows (RUNS L359, 368, 369, 377, 380, 382; node/done.txt has no other p7_ label). PASS.
+- **R-H5: PASS.** Lookups: theory, facts, tried before (rev 3 item 2; rev 4 blocked), what is different and why it can change the answer (2.85× per flop, L43), movement (STATUS "done", reopened, L44). Rev 3's signed parts identified (L4); its six RUN lines spent; rev 5 needs its own from the code audit.
+- **R-H6: PASS.** 0.2 (rev 3's disclosed interim precision), 0.10, 0.04, 0.05, 2000, 1000 resamples: disclosed; interim; fallback stated.
+- **R-H8: PASS.** Recomputed: 15 × 800 × 1.44e10 = 1.73e14; 15 × 2 × 1.77e12 = 5.31e13; total 2.26e14 ≈ 2.3e14. Wall: 12000 × 0.08 s = 16 min + 5.31e13 at 1.8e11 flops/s ≈ 4.9 min ≈ 21 min ✓. Cap: 15 × 2000 × 1.44e10 = 4.32e14 + 5.3e13 = 4.85e14 ≈ 4.9e14; 40 + 4.9 ≈ 45 min ✓. Predictions are numbers, labelled fact-based (L28).
+- **R-H10: PASS.** One lane; the OH1v4_MSE node only if signed while it runs (CHARTER: "T-c or P6 may use idle GPUs within the same node time if signed by then"), else an owner request (L35); REPRO OK, smoke of the exact command, replay check, code audit + R-H1b trace (L38).
+- **R-H13: PASS** (REPRO OK required, L38). **R-H14: PASS** (P7 stays in active/, reopened from "done" with a new rule after item 2's scored miss; a change, not a loop). **R-S3: PASS** (one lane, one script change).
+
+## Required fixes (text only; §2a: confirm against the diff)
+1. L12: the bootstrap half-width covers F's scoring noise only, conditional on A, ḡ, the state and the seed; qualify "resolves which side of 0.2".
+2. L14/L25: define the stability comparison for solves that stop before iterate 1000.
+3. L17, L41 (and CHANGES 6): E11 is committed (31d8cd8); keep "not used for L".
+4. L24: state (H1) as "ḡ ∈ range(G) for the G of each solve (E11 (H1); E9)", not only its flag.
+
+R-H0p: PASS
+R-H00: FAIL
+SIGN gate=P7 role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_md5=b6e52d3fed5673cf167afe6d48c54f4f runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: BLOCK
+SIGN gate=P7 role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H00,R-H0a-c
+CONSOLIDATED: PENDING (no theory, closed or knowledge note on b6e52d3f… at HEAD 056df23)
