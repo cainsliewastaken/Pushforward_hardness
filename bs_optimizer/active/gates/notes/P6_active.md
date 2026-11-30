@@ -335,3 +335,32 @@ SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=d
 ## Consolidation (active admin am), md5 d4ff631f83d03ab74f47189bc7ed56d9
 Checked at HEAD ffc3f65: P6_theory.md, P6_closed.md and P6_knowledge.md hold no note on md5 d4ff631f… (grep empty; their last commits are the rev-7 notes e551499, 8f234c5, 9035585).
 CONSOLIDATED: PENDING (theory_admin:tm, closed_admin:cm, knowledge_admin:km notes on d4ff631f… not yet in)
+
+---
+## Consolidation (active admin am, 2026-11-30), md5 d4ff631f83d03ab74f47189bc7ed56d9
+Contract: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md, committed unchanged in 556caf9 (md5 checked = the audited held copy). This section supersedes the PENDING line above.
+Verified at HEAD e31e07e (each note on this md5, its signer and its commit):
+- theory: P6_theory.md L278–349, theory_admin:tm, commit 73a6f2f: R-H0a NOT_ANSWERED, ROW PASS (items incl. R-H1b-precondition); prediction written (reproduction cells CE 1.2187, MSE 3.5741 exactly, 90%).
+- closed: P6_closed.md L182–223, closed_admin:cm, commit 1840679: R-H0c NOT_DONE_BEFORE, ROW PASS (R-H5 fixed: the 18 cells cited, two rerun as a labelled reproduction check).
+- knowledge: P6_knowledge.md L496–531, knowledge_admin:km, commit 1840679: R-H0b PARTLY_MEASURED, ROW PASS (MF3 new id, MF1 label cited, ledger debt cleared before the round).
+- active: this file L287–333, active_admin:am (a fork that did not write rev 7.1), commit 467a456: R-H0p PASS, R-H00 PASS, ROW PASS (9/9 round-7 fixes).
+Conflicts: none. The rev-7 conflict (theory passed the decision block and the betas/eps wording that active blocked) is resolved by rev 7.1's L14–L15 and L12, which all four now pass.
+On closed's non-blocking note (rev 6.1's eq lines "may not run by its own rule (L50)"): confirmed. Rev 6.1 L50: "If the check moves the auxiliary rate, lr_M is re-swept at the new auxiliary rate ..."; the aux check moved the best aux rate to the top of its range, so the eq lines' settings are no longer the tuned pair, and the withdrawal stands (rev 7.1 L4).
+Preconditions before GPU time (signed work moves at once, CHARTER 2026-11-30):
+1. The AUXGRID mode in bench/sweepM.sh (the `M_A` interface is defined there), written by a gated worker on the installed machinery.
+2. Its code audit at the current bench tree (code_auditor:cam) and the theory admin's R-H1b trace of the AUXGRID path (theory's ROW item R-H1b-precondition).
+3. RUN lines copied word for word from the code note into this file, with R-H00 re-signed with the runs md5; the reproduction check (CE lr_M 0.02 aux 0.08 seed 5 = 1.2187; MSE lr_M 0.02 aux 0.04 seed 5 = 3.5741) runs first and is scored before step A's new cells.
+4. Compute: the owner's explicit yes for any new allocation (CHARTER, "Node 62316800 and future nodes"); otherwise one login-node GPU lane through runq.
+Non-blocking items for the author (none changes the decision): the worst case (L38) omits the replay bound (≤ 5.4e12 each, expected 0; active, theory); stage 3 judges the Muon-group and auxiliary-group updates against d* separately, MF2 names the composite (theory; already noted at L54).
+
+RULES_AT: 1919c28 HEAD: e31e07e FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md | the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H00
