@@ -433,6 +433,15 @@
    "status": "done",
    "next": "pending gate changes (ROSTER signers, RULES_AT, PRE order) at the next idle window",
    "updated": "2026-11-30"
+  },
+  {
+   "id": "P5",
+   "file": "active/gates/notes/P5_active.md",
+   "title": "Split of SOAP's MSE gap (measures without a why)",
+   "stage": "-",
+   "status": "on_hold_inconclusive",
+   "next": "on hold by the owner 2026-11-30: a task must ask why, not re-measure",
+   "updated": "2026-11-30"
   }
  ],
  "owner_decisions": [
