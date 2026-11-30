@@ -317,3 +317,43 @@ Required fixes (all text/command; a delta confirmation is enough, no full round)
 
 R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
 ROW: BLOCK SIGN by=knowledge_admin:km2
+
+---
+## Round 5.1 (rev 5.1, c8c90794) — knowledge admin, delta confirmation (fork of km2), 2026-11-30
+
+Contract: active/inbox/2026-11-30_1442_active-admin_OH1v4-MSE-gain-gap-rev5.1.md, md5 c8c90794d2c7d437a50ff3c42ef194c6 (verified). Diffed against rev 5 (2026-11-30_1436_…-rev5.md).
+RULES_AT: 1a605cf HEAD: 83a911f FRAME_DIFF: read
+Frame diff read: SWARM_SETUP +5 bullets (misses routed by the theory admin; node requests include gate pauses; run summaries read in full, INVESTIGATE resolved first; failure series in calibration). None changes this row's items.
+
+RULINGS:
+- BEST_STEP l.191 (§8): "Anything about more than one step or about the final loss." — obeyed: "every end-loss prediction is fact-based, none is theory"; predictions labelled "(fact-based)".
+- BEST_STEP l.23 (§1): "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: one scalar gain per tensor in every arm; A's schedule is per tensor and per 50-step block, not per direction; no distributional model.
+- BEST_STEP l.9 (§0): "The only cap is the edge of R. There is no ball, damping, radius, fraction or trust level" — obeyed: cap = edge of R estimated at 0.999·ρ̂₃₂ (the owner-allowed numerical guard), cap-set steps labelled.
+- BEST_STEP l.189 (§8): "The per-mode form of the expected residual for cross-entropy." — not touched (MSE); ppool named "a stand-in for DESIGN M3's gain, not Theorem 12's χ_k".
+
+R-H0p (whole rev 5.1): PASS. Options restated: A = a fixed per-tensor, per-block gain schedule taken from arm 1's log (a design stand-in, labelled interim setting), B = one-step comparison of arm 1's direction against a shadow const direction at O4's η* and at the real-loss line optimum inside 0.999·ρ̂₃₂ (stand-ins, estimate labelled), C dropped. No theory object is a design option; no estimator is called Theorem 11/12's object; end loss fact-based; divergences to be classified ("left R or unclassified; inside R would be a bug").
+
+Round-5 findings against the diff:
+1. R-H0b+ (arm A schedule fit): FIXED. QUOTE: "per tensor and per 50-step block (k 1–50, 51–100, …, 551–600), the fixed gain is the median of arm 1's logged per-step gain field g (mse_s5_a1.json steps_log `gain.<tensor>`…)". Checked from the logs (steps_log[].gain[t][schema.gain.index('g')]): energy-weighted g by block, s5: 0.697, 0.735, 0.767, 0.674, 0.569, 0.514, 0.468, 0.422, 0.403, 0.353, 0.399, 0.386; s6: 0.736, 0.569, 0.821, 0.662, 0.560, 0.493, 0.367, 0.399, 0.291, 0.280, 0.287, 0.268. The 50-step blocks follow s6 k 51–100 (0.569) and s5's k 101–300 drift (0.767 → 0.514), which the phases missed. Within-block per-tensor median absolute deviation of g: median over tensors 0.009–0.074, max 0.174 (s6); the script prints it and the deviation is "reported, not removed" — PASS.
+2. R-H12 (generator script): FIXED as a plan. QUOTE: "written to bench/mse_gap_sched_s{5,6}.json by bench/mse_gap_sched.py (new, read-only; md5s of script and files at commit)". The script does not exist yet (new); its md5 and the schedule files' md5s go into provenance at commit. Inputs: mse_s{5,6}_a1.json md5s should be listed too (text).
+3. Text, RUNS L19: FIXED in part. QUOTE: "RUNS L19 (CE)". RUNS.md L19 is bso_slurm/arm7, OH1 grid gain=const, CE, on the bso.py re-implementation, flag "transport bug in gain=const arms"; round 5 asked "CE / re-implementation". Text-only.
+
+New findings
+- **N4 (R-H0b+, decision-changing for arm A's code): the schedule contains exact zeros, and the const path cannot take g = 0.** At s5, k 51–100, the block median of g is 0.000 for b0.q (29 of 50 steps exactly 0; max 0.043) and b0.k (36 of 50 exactly 0; max 0.024). A's rule "per-tensor b1 = 1 − g" then gives b1 = 1, and the const path at oh1.py (md5 e45a02ca…) L454–455 computes `(1 - b1) / (1 - b1 ** t)` and `mh = ea / (1.0 - b1 ** t)`: 0/0 and division by zero. The run would be non-finite on those tensors (a bug, not a theory fact), or the code would add an undisclosed clamp (a new constant). The contract's own example of low-gain tensors, "g ≈ 0.02–0.03, b1 ≈ 0.97: b0.q, b0.k, b1.q", does not match the log: b0.q/b0.k are 0 in that block, and b1.q is 0.26–0.41 there (median 0.308) and is never at or below 0.05 in any block at s5 or s6. Fix: state what A does at g = 0 (for example: memory frozen at its prior with the corrected mean defined as the prior, or a floor with its value disclosed and the reading labelled conditional on it), make it a code-trace item, and correct the example.
+- **N5 (R-H0b+ / R-S2, text-only but it changes how decision (2) is recorded): the lag bound is a median.** QUOTE: "the logged lag bias −(T+1)/2·ġ moves g by < 0.04 against a 0.2–0.6 gap". From the logs, |(T*+1)/2·ġ| over all tensor-steps: s5 median 0.038, p90 0.158, p95 0.241, max 1.04; s6 median 0.035, p90 0.141, p95 0.213, max 1.27 (theory note MSEgap_theory.md L564 gives 0.035 [0.16] at s5, k ≤ 100). "< 0.04" holds at the median, not as a bound; the upper tail reaches the gap's lower end. Fix: state the statistic ("median 0.035–0.038; p95 0.21–0.24 per tensor-step") and record the lag as "median shift below the gap; tails not excluded; preliminary", not "not carrying the gap".
+
+R-H0b: PARTLY_MEASURED — unchanged: rows 383–390, T6 (1-seed timing run, not a result), logged g by phase and now by block; no arm separating level, fluctuation or scale is measured.
+R-H2: PASS (ρ̂₃₂ a root-test estimate; ppool a stand-in).
+R-H11: PASS (QUOTE: "existing results 2 seeds, MSE preliminary; every new arm 1 seed, preliminary"; C's lag account "preliminary").
+R-H12: PASS as a plan (script and schedule md5s at commit); add the input jsons' md5s.
+R-H14: PASS (new item; arm C dropped, not moved).
+R-S1: PASS. R-S2: FAIL (soft), see N5.
+
+Required fixes:
+1. N4 (decision-changing for arm A's code): define A at g = 0 (b1 = 1), disclose any floor, add a code-trace item; correct the low-gain example (b0.q/b0.k 0 at s5 k 51–100; drop b1.q).
+2. N5 (text-only): state the lag-bias statistic with its tail; reword the arm-C record.
+3. Text: RUNS L19 "(CE, re-implementation, transport bug flagged)"; list the input jsons' md5s for the schedule.
+A delta check of fix 1 is enough.
+
+R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
+ROW: BLOCK SIGN by=knowledge_admin:km2
