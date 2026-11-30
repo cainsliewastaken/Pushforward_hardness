@@ -578,3 +578,7 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 14:46 | active (active_admin:am2) | gate MSEgap ROW | PASS | sign:69d063d1e3
 2026-11-30 14:47 | closed (closed_admin:cm) | gate MSEgap R-H0c | NOT_DONE_BEFORE | sign:7aea037fd6
 2026-11-30 14:47 | closed (closed_admin:cm) | gate MSEgap ROW | PASS | sign:7bc1c7c7c9
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 14:47 | theory (theory_admin:tm) | gate MSEgap R-H0a | PARTLY_ANSWERED | sign:8fd2fe6143
+2026-11-30 14:47 | theory (theory_admin:tm) | gate MSEgap ROW | PASS | sign:dad2c9b9ab
