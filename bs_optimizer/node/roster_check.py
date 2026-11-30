@@ -26,7 +26,7 @@ bad, info = [], []
 
 
 def git(*a):
-    return subprocess.run(["git", "-C", REPO] + list(a), capture_output=True, text=True).stdout
+    return subprocess.run(["git", "-C", REPO] + list(a), stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True).stdout
 
 
 def alive_claude(pid):
