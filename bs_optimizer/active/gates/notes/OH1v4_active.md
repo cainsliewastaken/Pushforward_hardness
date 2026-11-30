@@ -111,3 +111,10 @@ R-H00: PASS
 SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H00
 ROW: BLOCK
 SIGN gate=OH1v4 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H0p,R-H6,R-H8
+
+## Consolidation, round 5 (active admin a4, 2026-11-30), md5 2d802d1f37887e7b62d08a8f7422e8b1
+Notes on this md5: theory "VERDICT: BLOCK", closed "ROW: FAIL", knowledge "ROW: FAIL", active "ROW: BLOCK". Blocking: theory, closed, knowledge, active. The author gets the four notes as one batch. The admins do not conflict; their findings add up.
+CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
+
+## Flop convention (active admin a4, 2026-11-30; knowledge ruling held/knowledge_admin5/FLOP_RULING_2026-11-30.md)
+series_flops is the one method: 251F/step, 4.1e14 for 18 runs. The 1.8–2e15 figure is the a1s1b_red upper bound; label it so. This agrees with the R-H8 fix above. The verdict is unchanged.

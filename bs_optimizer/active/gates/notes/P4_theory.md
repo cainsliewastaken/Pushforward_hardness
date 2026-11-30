@@ -246,3 +246,14 @@ SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 c
 ROW: FAIL
 SIGN gate=P4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0p,R-H00
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, addendum (2026-11-30): cost findings re-checked against the project's flop method
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md | **Ruling: the project's one method is matrix products only**
+- The knowledge admin's ruling: the project counts flops with series_flops (oh1.py lines 103–105, bso.py lines 356–357). a1s1b_red.py's flops() is an upper bound, about 4.9× at K = 32.
+- My round-4 R-H8 finding ("flops understated 5–7×; a root test on 1024 rows costs about 2.71e12") used that upper bound, so it is withdrawn. By series_flops a root test at K = 32 on 1024 rows is 32 × series_flops(32) ≈ 32 × 115 F ≈ 5.5e11 flops, close to rev 4's original 4.8e11.
+- Contract rev 6 line 136 and fix 6 now restate the total "by the code's own counter" as 0.7–1.1e15. That must be restated by series_flops, about 1.5–2e14 (rev 4's 1.45e14 plus the second cap). Mixing the counters in one comparison is a FAIL under R-H4 (ruling).
+- This is a cost-label fix carried into the next round. It does not change the round-5 verdict, which rests on R-H0p and R-H00.
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK

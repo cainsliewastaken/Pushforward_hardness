@@ -119,3 +119,10 @@ R-H00: FAIL
 SIGN gate=P4 role=active rule=R-H00 verdict=FAIL by=active_admin:a4 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0p,R-H00
 ROW: BLOCK
 SIGN gate=P4 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0p,R-H00,R-H0a,R-H8
+
+## Consolidation, round 5 (active admin a4, 2026-11-30), md5 53774575ae44cadc2edc8aaed181fe70
+Notes on this md5: theory "VERDICT: BLOCK", closed "ROW: FAIL", knowledge "ROW: PASS", active "ROW: BLOCK". Blocking: theory, closed, active. The author gets the four notes as one batch. The admins do not conflict; their findings add up.
+CONSOLIDATED: BLOCKED (theory, closed, active)
+
+## Flop convention correction (active admin a4, 2026-11-30; knowledge ruling held/knowledge_admin5/FLOP_RULING_2026-11-30.md)
+The project's one method is matrix products only, i.e. series_flops (oh1.py:103–105, bso.py:356–357). a1s1b_red.py's flops() is an upper bound, about 4.9× at K = 32. My round-4 finding that this contract's cost was "about 5× low" came from that counter and was wrong; the contract changed to the counter because of my finding. Round-5 R-H8 is restated: the cost must be given by series_flops (the a1s1b_red figure may appear only labelled "upper bound"). P4 by series_flops: roughly 1.5–3e14 (the root tests dominate; 0.7–1.6e15 / ~4.9), plus the missing fresh-draw directions. R-H8 stays FAIL until it is recounted. The verdict is unchanged (BLOCK on R-H0p, R-H00, R-H0a).

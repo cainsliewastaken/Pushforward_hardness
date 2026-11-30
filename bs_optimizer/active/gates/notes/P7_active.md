@@ -107,3 +107,10 @@ R-H00: FAIL
 SIGN gate=P7 role=active rule=R-H00 verdict=FAIL by=active_admin:a4 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H0p,R-H00
 ROW: BLOCK
 SIGN gate=P7 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H0p,R-H00,R-H8,R-S3
+
+## Consolidation, round 5 (active admin a4, 2026-11-30), md5 287b48e67919a63b9bce83fce6af2baf
+Notes on this md5: theory "VERDICT: BLOCK", closed "ROW: FAIL", knowledge "ROW: FAIL", active "ROW: BLOCK". Blocking: theory, closed, knowledge, active. The author gets the four notes as one batch. The admins do not conflict; their findings add up.
+CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
+
+## Flop convention correction (active admin a4, 2026-11-30; knowledge ruling held/knowledge_admin5/FLOP_RULING_2026-11-30.md)
+As in P4_active.md: my round-4 "about 5× low" came from a1s1b_red.py's upper-bound counter and was wrong. Rev 2's 6.5e14 must be restated by series_flops (about 1.9e14 for the costed items, plus the (m-K) non-reuse branch and the (ref) solves, both by series_flops). R-H8 stays FAIL for the missing items. The verdict is unchanged.

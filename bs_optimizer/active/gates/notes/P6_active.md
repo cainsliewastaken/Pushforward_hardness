@@ -106,3 +106,7 @@ R-H00: PASS
 SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0p,R-H00
 ROW: PASS
 SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Consolidation, round 5 (active admin a4, 2026-11-30), md5 83d22438c58b08d1350a10bf12c912ca
+Notes on this md5: theory "VERDICT: PASS", closed "ROW: PASS", knowledge "ROW: FAIL", active "ROW: PASS". Blocking: knowledge. The author gets the four notes as one batch. The admins do not conflict; their findings add up.
+CONSOLIDATED: BLOCKED (knowledge)

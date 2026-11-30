@@ -253,3 +253,18 @@ SIGN gate=P5 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 cont
 ROW: FAIL
 SIGN gate=P5 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=83b4d3bb23506c6e92e40acb6b5eb417 items=R-H0p,R-H2,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, addendum (2026-11-30): cost finding re-checked against the project's flop method
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md | **Ruling: the project's one method is matrix products only**
+- My round-5 R-H8 figure (about 8.5e13 per seed-state, 5–6e14 in total) used F20's logged totals and a1s1b_red.py's counter, which is an upper bound (about 4.9× at K = 32) by the knowledge admin's ruling.
+- Re-counted by series_flops:
+  - P2's part is about 1.4e13 per seed-state (its root tests about 4.5e12 instead of about 2.2e13; CG and the rest about 0.9e13);
+  - CG to 1000 on c and d is about 2.2e13 (matrix products, unchanged);
+  - the F-row root tests are about 4.5e12;
+  - so about 4e13 per seed-state, about 2.5e14 for 6.
+- The contract's 1.2e14 is still about 2× low, mostly from CG to 1000. The R-H8 finding stands in reduced form: restate the cost by series_flops at about 2.5e14. My earlier 5–6e14 is withdrawn.
+- The round-5 verdict is unchanged: it also rests on R-H0p (L95) and R-H2 (the input set).
+R-H0a: NOT_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK
