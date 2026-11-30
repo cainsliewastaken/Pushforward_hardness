@@ -131,3 +131,33 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=Tb role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=bd6935287df87ace04aeed5c4978969c items=R-H0c
 ROW: PASS
 SIGN gate=Tb role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=bd6935287df87ace04aeed5c4978969c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# Tb rev 2.2 (text-only confirmation, SWARM_SETUP §2a) — closed admin master fork (closed_admin:cm), 2026-11-30
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md, md5 8d32940bed856ac2b553a5ff10d6c772 (checked); rev 2.1 bd6935287df87ace04aeed5c4978969c; diff rev 2.1 → rev 2.2 read in full. Brief: COORD term 2 (socket 1946880, checked against ROSTER.json at HEAD d139462).
+RULES_AT: 1919c28 HEAD: d139462 FRAME_DIFF: read
+(Frame diff 1919c28..HEAD: CHARTER +3 (node 62316800 approval, signed work moves at once, node for OH1v4_MSE), SWARM_SETUP +17 (§0c); nothing changes the closed row or a BEST_STEP ruling.)
+
+## Diff rev 2.1 → rev 2.2: as stated (two substantive text changes plus bookkeeping)
+- L1–2 (title rev 2.2; RULES_AT HEAD f4e00a4): bookkeeping. OK.
+- L4 (status names rev 2.1 bd693528… as predecessor): bookkeeping. OK.
+- L12 (Decision (a)) reordered: (a)'s reading and action first ("the non-matrix group carries Muon's decrease with a good direction. Open a design task ..."), the convergence/cap-set gating and the fallback "the outcome on that loss is (c)" last. Same conditions as rev 2.1 (aux share ≥ 0.5 at both states and fraction ≥ 0.5, fraction read only where r_a is converged and d_a's line optimum is not cap-set). The reorder removes rev 2.1's reading in which "Open a design task" could attach to (c); L14 "(c) otherwise: recorded as a fact; no task." now agrees. OK.
+- L33 cite "E10 L101" → "E10 L102": checked at HEAD, theory/ESTIMATORS.md L102 is the [exact] item-5 statement ("For d∈R the outputs on the whole segment are the convergent series ... On real weights the bench network has no real singularity"). Correct; my rev 2.1 note is satisfied.
+- L75–78 CHANGES (7, 8): records the two changes above. OK.
+- Nothing else changed.
+
+## R-H0p on the changed lines: PASS
+1. L12: a gating rule on the stand-in ray r_a (labelled); (a) opens a task whose first step is a measurement, "no per-group rule is adopted from T-b alone (1 seed; F17)". No reference used as a bar, no theory object offered as an option, no §8 claim. Allowed.
+2. L33: unchanged content (E10 class (i) "left R or unclassified"); only the line cite. Allowed.
+3. L1–4, L75–78: no claim.
+
+## R-H0c and the row on the changed parts
+- R-H0c: NOT_DONE_BEFORE, unchanged (text only; MF3 still the start condition, L4).
+- R-H9: PASS (L10 "a fact with caveats, not a closure"; `grep -i clos` finds L10, L23 "Nothing closed or on hold" (the R-H0c lookup, correct) and the CHANGES list; no closure language). R-H14: PASS (new item). R-H5: PASS (Lookups unchanged, accurate). R-H1: PASS. R-H3: PASS. R-H4: PASS (published Muon, charter §4 split). R-H11: PASS (1 seed, preliminary).
+
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md | answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9)
+QUOTE: bs_optimizer/closed/SUMMARY.md | No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=Tb role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0c
+ROW: PASS
+SIGN gate=Tb role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
