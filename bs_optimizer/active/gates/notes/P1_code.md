@@ -73,3 +73,26 @@ d9a390ea1abfb4eaaeea23d4458b5608  bs_optimizer/bench/p1_rough.py (held/P1/code)
 - The run tree exists only after G1 (with its F1/F2 fixes) and P1 (C1, C2 fixed) are committed. The code auditor then re-signs with that BENCH_TREE, the RUN lines and a SIGN line.
 - The G1-clone tree faa1de60… is a clone with a patched REPO line, for testing only.
 CODE: FAIL
+
+## Re-check (code_auditor:code3, 2026-11-30): my findings C1, C2 and the device item only
+Files: held/P1/code/bs_optimizer/bench/p1_rough.py 17d03d052f4663b9e357c35138b0a49c and run_p1.sh 7fb7afd486502a18a9668a04fb7ce43e.
+- **C1 fixed.**
+  - run_p1.sh:19 requires `GATE` in the environment, and G1's round-2 runq.sh (94194ea1…, audited PASS in G1_code.md) exports exactly that validated id to the gated child, never for check_repro.
+  - A command still cannot set GATE (BAD_VAR).
+  - run_p1.sh records the id (line 68) and leaves the decision to runq/gate_check.
+- **C2 fixed.** run_p1.sh:70 is `RO=$(./repro_ok.sh "${REPRO_LOG:-}") || abort …`. The inline grep and mtime check are gone; repro_ok.sh and runq.sh are added to FILES for provenance.
+  - Lines 33–34, choosing the newest log by name and checking the host from the name, remain only as the default for REPRO_LOG. The runner passes the lane's own log. The verification is repro_ok.sh's, which reads the host from the content.
+- **Device (SWARM_SETUP §2c):** p1_rough.py:173 exits unless `YDEV` ∈ {cpu, cuda} and equals ys.DEV. run_p1.sh exports YDEV=cuda for both modes. PASS.
+  - Limit, non-blocking: yardstick_seq allocates on DEV at import (MASK, the teacher, the held-out draw; yardstick_seq.py:40–98). The check therefore stops a wrong-device run but cannot prevent the seconds of GPU contact on a mis-launched CPU smoke.
+  - Fully preventing it needs `CUDA_VISIBLE_DEVICES=` at launch, as §2c says, or a check of `torch.cuda.is_available()` against YDEV *before* importing yardstick_seq. Recommended for all entry scripts.
+- **RUN lines:** as in my earlier section (v5.1 shape; no GATE= or RUNQ_LOCK= words).
+- Bench tree: re-sign with BENCH_TREE, the RUN lines and a SIGN line once G1 and P1 are committed.
+CODE: PASS
+
+### Addendum: run_p1.sh 8d2a3376df7e2d3603f081fa5c0af4d6 (code_auditor:code3, 2026-11-30)
+- Diff in effect from 7fb7afd4: repro_ok.sh's output is now captured with 2>&1 and passed into the abort message.
+- GATE is still required from the environment (line 19) and recorded (lines 55, 68). repro_ok.sh remains the only repro check (line 70). YDEV=cuda is still exported (line 79).
+- p1_rough.py is unchanged at 17d03d052f4663b9e357c35138b0a49c. run_p1.sh is executable (770); G1's repro_ok.sh is now 755.
+- The worker reports a clone test up to the first GPU-only step; not rerun by me.
+- Files: p1_rough.py 17d03d052f4663b9e357c35138b0a49c, run_p1.sh 8d2a3376df7e2d3603f081fa5c0af4d6.
+CODE: PASS

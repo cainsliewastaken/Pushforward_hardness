@@ -50,3 +50,21 @@ c2ab86761ee53986d3c56ed6b305a394  bs_optimizer/bench/muon_replay.py
 643cd5241db983bf93a16b095c8f9dcb  bs_optimizer/bench/smoke_P6_cpu.sh (debug only)
 Bench tree: not signable until G1, then P6 (fixed), are committed.
 CODE: FAIL
+
+## Re-check (code_auditor:code3, 2026-11-30): my findings P6-1, P6-2, the device item, the replay window and the diff only
+Files: held/P6/code/bench/bso.py 6e264a0425cda9a5668c4898c0541e1c, sweepM.sh 7f108fa9a85faf6ca4464c99b9e947a4, muon_replay.py 7d39189ddd1774c3cb4531d4ae1aecf3, sweepM_summary.py 3d29d51bfc9fa1801d2adb0dad932c1d (unchanged).
+- **P6-1 fixed.** bso.py:444 is `MUON_DIR = os.path.join(os.environ["SCRATCH"], ".../third_party/muon")`. In my clone (G1 round-2 staged files plus these files, committed in the clone only), `gate_check.py --repro` is GATE OK. sweepM.sh's import closure has no gate problem. `./sweepM.sh sweep ce` passes cmd_shape.
+- **P6-2 fixed.** sweepM.sh:121–122 is `RO=$(./repro_ok.sh "${REPRO_LOG:-}") || { … exit 3; }`. The end block restates RO, labelled "repro_ok.sh at start, restated after the replays; no bench commit since: see provcmp" (line 207). PASS.
+- **Device.**
+  - bso.py exits at import on a stated YDEV that differs from ys.DEV.
+  - run_muon requires YDEV (SOAP and Adam arms do not, so check_repro is unaffected).
+  - muon_replay.py requires YDEV.
+  - sweepM.sh exports YDEV=cuda (M_DEBUG requires it explicitly). runq v5.1 passes no YDEV, so the wrapper must export it, and it does.
+  - PASS, with P1_code.md's import-time limit.
+- **Replay window, sampled root tests.** Root tests run on every step of the last 20 and every 10th before (YRT_ALL=1 tests all). The window size and the root-test count are printed with an estimate before starting (muon_replay.py:128). This is the active admin's accepted form.
+  - **Its condition, that skipped steps are labelled unclassified and never "inside the estimate", is only half met:**
+    - Met: skipped steps are never put among the tested steps. Their per-step verdict is "not root-tested (sparse: every 10th step before the last 20)", never "inside both". The class text speaks of "every tested step". The replay json lists them in `sparse_skipped_steps`.
+    - **Missing (FAIL item, minimal):**
+      - (a) the per-step label does not say "unclassified". Make it `(i) unclassified: not root-tested (sparse: every 10th step before the last 20)`, and keep the `startswith` tests (muon_replay.py:210, 259–260) consistent;
+      - (b) the CLASS log line and `cls` name only the `untested` steps, not the sparse ones (muon_replay.py:267–268, 289). Append "; steps <list> not root-tested (sparse): (i) unclassified" whenever `sparse` is non-empty, so the class read from provenance.txt and summary.txt carries it.
+CODE: FAIL

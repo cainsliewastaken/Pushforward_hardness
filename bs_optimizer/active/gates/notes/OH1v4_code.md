@@ -56,3 +56,21 @@ a4f089c249869032f396e8273f3c9b10  bs_optimizer/bench/run_oh1.sh (held/OH1v4/code
 e3b7abef15ad5fe1004d3096e18ad181  bs_optimizer/bench/oh1v4_summary.py (held/OH1v4/code)
 Bench tree: not signable yet. G1 is not installed, and run_oh1.sh must be rebased on it. Re-sign with BENCH_TREE, RUN lines and SIGN once G1 and OH1v4 are committed.
 CODE: FAIL
+
+## Re-check, rev 2 (code_auditor:code3, 2026-11-30): my findings and the diff only
+Files: held/OH1v4/code/bs_optimizer/bench/oh1.py da34adee8bac561fd47f4bec35676057, run_oh1.sh 7e84bd1bd82b3a7b9cb185dfd396f1d3, oh1v4_summary.py e3b7abef15ad5fe1004d3096e18ad181 (unchanged).
+- **O1 fixed.** run_oh1.sh is rebased on G1's staged run_oh1.sh (861585b4). Diffed against it, the only changes are the v4 block, tmo(), run()'s `YDEV=cuda` and the v4 summary. repro() is G1's: every path goes through `repro_ok.sh`, the inline run is gone, and the caller stops unless the output starts with "REPRO OK".
+- **MSE guard hardened.** LOSS=mse needs P1_FILE committed, clean and with md5 P1_MD5 (git ls-files, status --porcelain, md5). PASS.
+- **T6 timeout.** T6=1 uses SPS=8 (1800 s per 100-step T6 run); other v4 runs require the measured SPS. PASS.
+- **Device.** oh1.py:45–47 exits unless YDEV equals ys.DEV. run_oh1.sh's run() passes YDEV=cuda for every armset, so the v1/v2/v3 paths still run through the wrapper. PASS.
+  - The same limit as in P1_code.md: yardstick_seq allocates on DEV at import, before the check. A mis-launched CPU smoke must also use `CUDA_VISIBLE_DEVICES=` at launch (§2c).
+- **χ̂ shadow every xchi = 10 steps.** It applies to v4 arms only. The κ̂_u directions still run every step; sig2_bas and dq2 are nan off the χ̂ steps, and v̂_pool,unc averages over max(T, xchi). The estimator g_t is untouched. PASS (the theory admin judges the estimator).
+- **Unchanged paths.** The worker reran run_same.sh against rev 2 (smoke/same.out, 11:50): UNCHANGED PATHS PASS on the same 5 old dicts. The xsep+edge=R old-arm gap is unchanged.
+- **The coordinator's question: test_oh1.py, check_t6.sh and check_t3c.sh were NOT updated or staged.** The staged folder holds only oh1.py, run_oh1.sh and oh1v4_summary.py.
+  - **test_oh1.py:** its `summary` and `same` modes exit before `import oh1` (test_oh1.py lines 13–48), so run_oh1.sh's v1/v2/v3 summaries are unaffected. Only its debug checks import oh1, and they would exit without YDEV.
+  - **check_t6.sh and check_t3c.sh** are OH1-r3's checks. They call `python -u $CODE/oh1.py` with no YDEV, so they would exit at once with oh1.py's YDEV message. That fails closed, but uselessly.
+  - **OH1 v4 does not need them:** T6 is `ARMSET=v4 T6=1` through run_oh1.sh, and T3c is `ARMI=4` through run_oh1.sh, both under YDEV=cuda.
+  - Required for the install commit (non-blocking for OH1 v4's runs): either add `YDEV=cuda` to their oh1.py calls (`env YDEV=cuda … shifter … python -u …oh1.py` in check_t6.sh:18 and check_t3c.sh:18; check_t3c runs the 1d697ef oh1.py too, which ignores YDEV), or delete them with G1's ungated wrappers. Add YDEV to test_oh1.py's debug usage line.
+  - The signed RUN lines must name run_oh1.sh for T6 and T3c, not these scripts.
+- Bench tree: re-sign with BENCH_TREE, RUN lines and SIGN after G1 and OH1v4 are committed.
+CODE: PASS

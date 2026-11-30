@@ -68,3 +68,30 @@ b7ff6b96fcf2687cfc38b227d0477370  bs_optimizer/bench/sweep0b.sh
 dd4863a18edca4b03dfb91b7954487ad  bs_optimizer/node/runner_v4.sh
 Re-audit after the fixes: gate_check.py (F1, F2) and attack5 (new cases, RUNS.md in the fixture); every other md5 above may stay as is.
 CODE: FAIL
+
+## Round 2 re-check (code_auditor:code3, 2026-11-30): my findings F1, F2 and the diff only
+- Staged md5s checked: gate_check.py f892bad1bbe07bc40c0c12bc44609eb9, runq.sh 94194ea17f357e956df8be5dfc14fc0a, node/DIGEST.sh 8094e4dfa294a2718fdca5ea68311fc0. `md5sum -c held/G1/MD5SUMS`: every line OK. The diff against the round-1 gate_check.py has exactly the three hunks below.
+- **F1 fixed.** The rubric-id pattern is `\bR-[HS][0-9][0-9A-Za-z]*\+?`. In my clone (G1 round-2 files installed, real notes at d2a4ee9), `--task-start` opens G1, P1, P6, P7 and OH1v4. P3 is refused (CONTRACT in held/). `--repro` is GATE OK.
+- **F2 fixed.** The decorated-key match is case-insensitive (`(?i:KEY)`, supported by the gate's /usr/bin/python3 3.6.15); a column-0 lower-case key now counts too; a negative value in any case (NEGWORDS) refuses. Clone probes, each appended after P1_closed's column-0 `ROW: PASS`:
+  - `- Row: FAIL` → REFUSED;
+  - `**Row: fail**` → REFUSED;
+  - `Row: BLOCKED` → REFUSED;
+  - `- Row: R-H00 and R-H8 PASS` → opens (prose).
+  - Minor, fails closed: a later prose line such as `- Row: measured against F5` would also refuse ("measured" is in NEGWORDS). Admins write verdicts at column 0.
+- **GATE export.** runq.sh adds `GATE=<id>` to the gated child's env, never for check_repro. The value must match the id pattern and is only reached after gate_check.py opened that id for this exact label and command. A command still cannot set GATE: BAD_VAR is unchanged in gate_check.py and still includes `GATE$`, and the export comes from runq's own validated variable. PASS.
+- **DIGEST §8** (non-blocking item) is present: SCORED lines and RUNS rows first committed before their gate-tagged run ended. PASS.
+- **Still open, non-blocking:** N1 (runq START without gate=, so a SIGKILLed run owes no score).
+- **Suites:** the worker reports attack2 135/135, attack3 28/28, attack4 26/27 (V5 artefact), attack4b 3/3, attack5 75/75, digest rc 0. I re-checked F1 and F2 by the clone probes above, not by rerunning the suites.
+
+Files covered (held/G1/MD5SUMS as of this round; the unchanged lines of round 1 stand):
+f892bad1bbe07bc40c0c12bc44609eb9  bs_optimizer/bench/gate_check.py
+94194ea17f357e956df8be5dfc14fc0a  bs_optimizer/bench/runq.sh
+8094e4dfa294a2718fdca5ea68311fc0  bs_optimizer/node/DIGEST.sh
+CODE: PASS
+
+### Addendum (modes; code_auditor:code3, 2026-11-30)
+- The P1 worker found that staged repro_ok.sh was mode 660, so `./repro_ok.sh` would fail.
+- After the G1 worker's update, every staged bench script and node file is mode 755: check_repro.sh, gate_check.py, repro_ok.sh, runq.sh, the 14 wrappers, node/runner_v4.sh and node/DIGEST.sh (stat checked).
+- `md5sum -c held/G1/MD5SUMS` is still all OK; mode changes do not touch the contents.
+- INSTALL's `cp -p` keeps the modes, and its chmod line covers the machinery. After the commit, confirm with `git ls-files -s bs_optimizer/bench bs_optimizer/node | grep -v 100755` that every script is committed as 100755 (NOTE_FORMAT step 4).
+CODE: PASS

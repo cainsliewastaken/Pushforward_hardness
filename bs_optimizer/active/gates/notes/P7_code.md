@@ -42,3 +42,15 @@ Staged code: held/P7/code/bs_optimizer/bench/a1late.py 61d646c422d2345a29411984b
 c4d2afab36ae153eca3a3cf33870e74b  bs_optimizer/bench/run_a1late.sh (held/P7/code)
 Bench tree: not signable until G1 and P7 (fixed) are committed.
 CODE: FAIL
+
+## Re-check (code_auditor:code3, 2026-11-30): my findings P7-1, the device item and the diff only
+Files: held/P7/code/bs_optimizer/bench/a1late.py 138bbc03fa8ab6357ea661d35fecbcfc, run_a1late.sh b3af7bea90ce6382d48d77b514c04c34.
+- **P7-1 fixed.** run_a1late.sh:69 is `RO=$(./repro_ok.sh "${REPRO_LOG:-}") || abort …`. The inline grep and mtime test are gone. repro_ok.sh, gate_check.py, check_repro.sh and runq.sh are in the provenance FILES list.
+- **Device fixed (required here because of N16).**
+  - a1late.py requires YDEV (line 30) and exits if YDEV ≠ the device picked (lines 42–43; the worker reports rc 1 on CPU with YDEV=cuda).
+  - run_a1late.sh:89 forces `YDEV=cuda` for every non-smoke run, and records it. A full run therefore cannot fall back to CPU with the relaxed P(m) check.
+  - P1_code.md's import-time limit applies.
+- GATE is still only recorded (`${GATE:-unset}`), with no requirement. runq v5.1 now exports it.
+- **Install step (required, not a code change):** both staged files are mode 660. The RUN shape `./run_a1late.sh` needs the executable bit. Run `chmod 755 bs_optimizer/bench/run_a1late.sh` before the commit, and check `git ls-files -s` shows 100755. A missed chmod fails closed: runq cannot exec it.
+- The theory labels and smoke reruns are the theory admin's and the worker's; not re-audited here.
+CODE: PASS
