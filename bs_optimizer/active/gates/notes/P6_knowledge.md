@@ -584,3 +584,18 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b
 ROW: PASS
 SIGN gate=P6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## km2: RUNS row for the reproduction check P6_agrepro_ce (2026-11-30)
+
+RULES_AT: 1a605cf HEAD: 2492a14 FRAME_DIFF: read
+
+Frame diff since 1a605cf: CHARTER +3 lines, SWARM_SETUP +7 lines; none bears on this row.
+- P6_agrepro_ce (knowledge/RUNS.md L439): reproduction check of the AUXGRID path, not a new result. CE lr_M 0.02, aux 0.08, seed 5, K 600: rerun 1.2187110137761483, cited 1.2187110137761483 (auxcheck_ce/ce_s5_a1_2.json), contract 1.2187: PASS (difference 0; held-out curve identical at 60 evaluations; flops 3.11604e+11 both). REPRO OK 1.3642; PROVENANCE UNCHANGED (b7b68354 to 251cab1e, doc-only); every script md5 recorded and equal to HEAD. The MSE leg (aux 0.04, contract 3.5741) is still to run. No flag; no R-H7 stop.
+RUNS: P6_agrepro_ce ROW WRITTEN SIGN by=knowledge_admin:km2
+
+QUOTE: bs_optimizer/knowledge/muon/FACTS.md | The auxiliary Adam rate, fixed above, moves the end loss far more than lr_M does, and the aux check did not settle it.
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+R-H0b: PARTLY_MEASURED
+SIGN gate=P6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b
+ROW: PASS
+SIGN gate=P6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
