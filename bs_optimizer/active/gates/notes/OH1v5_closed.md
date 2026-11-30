@@ -187,3 +187,39 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=88d8162d9f341866471725a1c3847a97 items=R-H0c
 ROW: PASS
 SIGN gate=OH1v5 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=88d8162d9f341866471725a1c3847a97 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# OH1v5 rev 2.4 — closed admin (closed_admin:cm, fork of the calibrated closed master), delta check (SWARM_SETUP §2a), 2026-11-30
+Contract: active/inbox/2026-11-30_1442_active-admin_OH1-v5-contract-rev2.4.md, md5 2afcd1dfb617b2f2068a1b1d54edc1fe (verified). Diff read: rev 2.3 (88d8162d…) → rev 2.4; rev 2.4 supersedes rev 2.2 and rev 2.3. Brief: COORD term 2 (socket 1946880), checked against ROSTER.json at HEAD 83a911f.
+RULES_AT: 1919c28 HEAD: 83a911f FRAME_DIFF: read
+Frame diff 1919c28..HEAD: CHARTER +3 (node approvals; signed work moves at once), SWARM_SETUP §0c (+22: standing jobs, debt_check, miss routing, failure series in calibration). None bears on this contract's closed row.
+Note on ids: rev 2.4's "F1–F3" are the theory admin's R-H1b rulings (gates/notes/OH1v5_theory.md L288–315), not knowledge facts; "F3" is the refresh-step set of the diagnostic, not knowledge/soap/FACTS.md F3. Context read (read-only): OH1v5_theory.md rev 2.3 check (L324–359: R-H1, R-H2a, R-H6, R-H8 FAIL, R-H1b FAIL pending oh1v5_q.py) and OH1v5_code.md (item-0 pooling-default FAIL); both are other rows.
+
+## Changed items (rev 2.3 → rev 2.4), one verdict each
+1. L1–3 header (rev 2.4, AUTHOR am2-proposer, supersedes 2.2 and 2.3) — bookkeeping. PASS.
+2. L13 SE convention: "block SE of the pooled series over the included set I ... fewer blocks where the block is longer, dof printed per seed; below 3 blocks the sum bound decides. A disclosed interim rule." — a decision-rule change (which SE decides). Substance below (item 4). PASS.
+3. L30 item 0, included set (ruling F1): "A tensor with fewer than 2 late blocks (window = all steps) is excluded; item 0, Ŝ_T and branches 1–3 read the trace over the included set I, labelled with the excluded share of ΣS̄ (CE debug: 0.49 / 0.22 / 0.37 at s5/6/7, TRACE L93), and every result line says "over I (excluded share x)". ... No threshold is set on the share; a reading at 0.49 is labelled as resting on half the network." — alters the method. Closed-row substance: the excluded part stays visible on every result line, with its share and the reason (cumulative-mean lag, MEMORY_GAIN Theorem 3(iv)); no reading treats I as the whole network. The decisions it feeds are (T)/(H)/"not resolved"/"no run" for the NEXT memory task's target; none is a closure, and OH2/OH3 stay open (L19: "OH2/OH3 ... are not settled here"). PASS. Non-blocking: a later citation of an (H) reading must keep "over I (excluded share x)"; the excluded tensors' transport is not assessed by this task (say so once in the Labels section).
+4. L30 per-seed SE (ruling F2): the decision SE is the block SE of the pooled series over I in blocks of max_{j∈I} B_j ("common", cross-tensor covariances kept); below 3 blocks the conservative sum bound decides; the anti-conservative quadrature "is printed only, never decides". Substance: pooling is over tensors within one seed, never across seeds; every branch reads per seed, 2 of 3; the fallback is the conservative bound. It cannot hide seed or block variance in a way that licenses adopting or closing: (T) carries gnf "as interim", (H) and "not resolved" close nothing, and the one-seed stop reads "not resolved" (L12). R-H9 PASS, R-H11 PASS. The post-hoc fix is disclosed ("fixed after the CE item-0 debug values ... were seen"); whether the estimator is right is the theory admin's (R-H1b, R-H8), not this row.
+5. L31 refresh diagnostic (ruling F3): refresh = "the end of steps k with (k − 1) % pf = 0, k > 1 (k = 11, 21, …, 591)"; the flop-count set "is off by one and is not used". Diagnostic only ("No decision rests on it"). Touches no knowledge fact, no measured cell, no OH4/OH6 settle condition. PASS.
+6. L102–105 CHANGES (rev 2.3 → 2.4) — record of items 3–5; states "arm 5, its decision and cost unchanged". PASS.
+
+## Earlier notes (rev 2.2 / 2.3 blocks)
+- (a) seed-5 stop labelled "1 seed, preliminary": NOT addressed (L12 unchanged: "seeds 6–7 do not run and the reading is 'not resolved'"). Non-blocking: that outcome adopts and closes nothing.
+- (b) L31 "on raw per-step nu2 − sig2" vs a formula in q̂: NOT addressed (L31 still: "the refresh excess on raw per-step nu2 − sig2, (mean q̂ at refresh steps − elsewhere)/(pf · mean q̂)"). Non-blocking, diagnostic only.
+- (c) Cost L46–47 ("1083F", "Total at most 3.66e14") vs CHANGES item 4 (3.67e14, 1085.6F): NOT addressed in the Cost section; deferred to the RUN lines (L100). Non-blocking; cost is R-H8/R-H10 (active).
+- (d) RUNS.md rows for the CPU item-0 debug runs (TRACE L85–L91): still none at HEAD (grep "item0" / "item 0" / "oh1v5" in knowledge/RUNS.md: none). Not a contract text item; for the coordinator / knowledge master (SWARM_SETUP §2b, §0c debt).
+
+## R-H0c on the changed parts — NOT_DONE_BEFORE (unchanged)
+Item 0 still reads only the existing OH1 v4 arm-1 logs (L21, RUNS L370–378); no measured cell is re-run. The included-set rule and the common SE touch no OH5, OH1-history or closed/ entry. The R-H0c paragraph (L19) is unchanged from rev 2.3: OH1 v1 arm 5 / grid trans=exact cited and distinguished (gnf target-free; M3's setting holds), OH2/OH3 left open.
+
+## R-H0p (changed lines) — PASS
+Restated: item 0 is a computation on logs, now over the included set I with the excluded share on every line; its decision SE is a disclosed interim rule, conservative where dof are few; the refresh diagnostic is re-indexed and decides nothing. No theory object is made a design option, no estimate is called M4's q, no divergence reading, no bar, no §8 claim. "Divergence classes per E10 item 5; 'inside the estimates' is never 'inside R'" (L36) unchanged. BEST_STEP L191 obeyed; L21, L23 not touched by the changed lines.
+
+## Row on the changed parts
+R-H9 PASS (no closure; OH2/OH3 not settled here). R-H14 PASS (movement line unchanged). R-H5 PASS (Lookups L59–63 unchanged and accurate). R-H1 PASS on this row (included-set statistic labelled "over I"; estimator correctness is R-H1b, theory). R-H3 PASS (exclusion and SE rules stated with their reasons). R-H4 N/A (arm 5 vs arm 1, OH1 v4 constants held equal; no per-flop comparison). R-H11 PASS (3 seeds per loss; per-seed 2-of-3; one-seed stop "not resolved"; note (a) carried).
+Text-only, non-blocking: items 3 (Labels line on the excluded tensors), (a), (b), (c); (d) to the coordinator.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1-v5-contract-rev2.4.md | OH2/OH3 (transport on SOAP's fixed-β₁ average) are a different object and are not settled here.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0c
+ROW: PASS
+SIGN gate=OH1v5 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
