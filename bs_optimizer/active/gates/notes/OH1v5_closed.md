@@ -223,3 +223,42 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0c
 ROW: PASS
 SIGN gate=OH1v5 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# OH1v5 rev 2.5 — closed admin (closed_admin:cm, fork of the calibrated closed master), text-only confirmation (SWARM_SETUP §2a), 2026-11-30
+Contract: active/inbox/2026-11-30_1445_active-admin_OH1-v5-contract-rev2.5.md, md5 56b454932f1b1301ea320f9b5e8334f4 (verified). Diff read: rev 2.4 (2afcd1df…) → rev 2.5. Brief: COORD term 2 (socket 1946880), checked against ROSTER.json at HEAD d5beea5.
+RULES_AT: 1919c28 HEAD: ed3daa3 FRAME_DIFF: read
+Frame diff 1919c28..HEAD: CHARTER +3 (node approvals; signed work moves at once), SWARM_SETUP §0c +22 (standing jobs, debt_check, miss routing, failure-series calibration). None bears on this contract's closed row.
+
+## Diff (rev 2.4 → 2.5): only the stated items — verified
+1. L1–3 header (rev 2.5; "Text-only revision ... decision, method and rules unchanged"; RULES_AT/HEAD line) — bookkeeping. PASS.
+2. L13 dof wording: "On every logged seed of both losses max_{j∈I} B_j = 134–147, so the pooled series has 2 blocks (1 dof) and the sum bound (a Cauchy–Schwarz upper bound, no t level) decides; the 4-dof / ≈ 88% two-sided level of 5 blocks of 60 steps applies to no logged seed." Rule unchanged (rev 2.4 already: "below 3 blocks the sum bound decides"); the text now states which branch applies. Checked: blocks of 134/147/144 (CE) and 134/138 (MSE s5/s6), "2 blocks", in item0_ce_debug.out L25/L53/L81 and item0_mse_debug_s5s6.out L25/L53. PASS.
+3. L25 item-0 debug values, labelled "DEBUG, worker CPU check, unaudited": CE excluded share 0.490/0.224/0.366, bound SE/q̂ 0.107/0.130/0.079, branch 1 yes 3/3, branch 2 at 2 of 3; MSE s5/s6 share 0.493/0.133, SE/q̂ 0.089/0.236, s7 not logged. All match the outputs on disk verbatim (ce L25/28/53/56/81/84/87; mse L25/53) and RUNS.md L393–394. R-H11 PASS: labelled debug/unaudited, 1 seed per cell; MSE is 2 of 3 seeds and drives nothing.
+4. L26 "Expected reading (from debug data already seen, not a result): under this contract's rule CE item 0 gives branch 2, "not resolvable at this cost", and no CE arm-5 run, unless the audited item 0 differs." R-H9 PASS: an expectation, not a decision; the decision is the audited item 0's, and "not resolvable at this cost" is the rule's existing outcome (signed at rev 2.2–2.4), which closes, shelves and settles nothing (OH2/OH3 still "not settled here", L19).
+5. L107–112 CHANGES (rev 2.4 → 2.5) — record of items 2–4 and the md5 fix. PASS as a record; see FLAG.
+
+## R-H0p (changed lines) — PASS
+Restated: the dof sentence states that the conservative sum bound decides at every logged seed; the debug values are cited as observations with their labels and an expectation of the signed rule's outcome. No debug run is read as a result, no theory object becomes an option, no estimate is called M4's q or Theorem 12's χ_k (RUNS L393 labels them weight-basis plug-ins), no bar, no §8 claim, no divergence reading. BEST_STEP L191 obeyed; L21, L23 not touched.
+
+## Debug provenance — FLAG (non-blocking on this row; R-H12 is the knowledge admin's)
+The md5s rev 2.5 quotes were right when written (RUNS.md L393–394: item0_ce_debug.out b1708b8b… at 14:44:58, item0_mse_debug.out ad4ebe97… at 14:45:01), but the worker rewrote held/OH1v5/code at 14:50:18, after rev 2.5:
+- smoke/item0_ce_debug.out is now c2bf5c17d2845540af103f3f40a1c5e5 (the FIRST-run output, header "pooled SE: bound ...", L88 "the contract does not fix the pooling"), not b1708b8b;
+- smoke/item0_mse_debug.out (ad4ebe97) no longer exists; smoke/item0_mse_debug_s5s6.out (a2a097075960512bf49bdeb31e022e62), which rev 2.5 calls "since replaced", is back;
+- TRACE.md is now 52d13e6c0e…, not 47635e41;
+- bs_optimizer/bench/oh1v5_q.py is 3466737b6c5bffffbdb4cbe299303367, as quoted (matches).
+The decision-bound values (bound SE/q̂, shares, block counts) are identical in both versions, so no reading changes. But the files the contract cites by md5 are not on disk; the knowledge master should re-pin the debug outputs (or the worker restore them) before rev 2.5's R-H0b citation is relied on, and the coordinator should stop further writes in held/OH1v5/code without a new md5 record.
+
+## Earlier notes
+- Labels line "the excluded tensors' transport is not assessed" (rev 2.4 note): NOT addressed. Non-blocking.
+- (a) seed-5 stop labelled "1 seed, preliminary": NOT addressed (L12/L86 unchanged). Non-blocking; that outcome adopts and closes nothing.
+- (b) L31 raw nu2 − sig2 vs a formula in q̂: NOT addressed (L33 unchanged). Non-blocking, diagnostic only.
+- (c) Cost "at most 3.66e14" / 1083F (L48–49) vs the measured 3.67e14 (L102): NOT addressed. Non-blocking (R-H8/R-H10, active).
+- (d) RUNS.md rows for the CPU item-0 debug runs: ADDRESSED (knowledge/RUNS.md L391–394, with FLAGs).
+
+## Row on the changed parts
+R-H0c NOT_DONE_BEFORE (unchanged; item 0 reads existing OH1 v4 arm-1 logs; no measured cell re-run). R-H9 PASS (expectation only; no closure). R-H14 PASS (movement line unchanged). R-H5 PASS (Lookups unchanged; the R-H0b citation's md5 drift is the FLAG above, caused after writing). R-H1 PASS (debug statistics labelled plug-ins). R-H3 PASS. R-H4 N/A (no per-flop comparison). R-H11 PASS (debug labelled; MSE 2 of 3 seeds drives nothing).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1-v5-contract-rev2.5.md | OH2/OH3 (transport on SOAP's fixed-β₁ average) are a different object and are not settled here.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=56b454932f1b1301ea320f9b5e8334f4 items=R-H0c
+ROW: PASS
+SIGN gate=OH1v5 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=56b454932f1b1301ea320f9b5e8334f4 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
