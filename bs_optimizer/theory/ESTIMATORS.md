@@ -60,6 +60,7 @@ Theory admin, 2026-11-29. This file was written after the OH1-r3 miss, so that e
 - **Statement.** Theorem 11's unbiasedness is "for fixed targets", for a batch read at weights that do not depend on it. A batch $B_j$, $j\le k$, that training used is not such a batch at $\theta_k$, since $\theta_k$ depends on $B_j$'s targets.
 - So the equal-weight mean of re-evaluated past-batch gradients is not an unbiased reading of $\nabla L(\theta_k)$. It is not the M1–M2 prior either: that prior is the gradient of $\bar L_{t-1}$, with the conditional-mean residual on all n points.
 - **[open]** The size of the bias (the seen-against-fresh gap along the fitted directions).
+  - Scope note (theory_admin:tm, 2026-11-30, from `../active/gates/notes/P7_theory.md` SCORED: p7_item3_shape, p7_item3_r): a first measurement of the seen-against-fresh gap, as one-step decreases at CE θ_500 for K = 8–32 seen batches: about 0.4–0.5 of E6's fresh-law curve at r ≈ 12 [truncation: E6], at θ_500 only; measured directly, seen I_32 ÷ fresh full-data corner b = 0.39 (θ_500) and 0.72 (θ_150) (1 seed, CE, preliminary). The size stays [open] as a statement.
 
 ## E6. The decrease against the number of independent readings [truncation: order-1 model, O4 scale, fixed weights]
 - **Statement.** For a mean of K independent fresh batch readings at fixed weights, the reading variance is $\varsigma^2/K$ (E1).

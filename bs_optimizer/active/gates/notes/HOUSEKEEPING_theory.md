@@ -35,3 +35,13 @@ FIX:
 2. DESIGN.md:209: "up to 76×" → "up to 75.84× (k32)". Add: "12 of the 13 along the order-1 GN direction at early states (k = 10, 50, 150); along SOAP's step 1 of 20, max 4.53×". Change "caps at a held-out pool instead" → "is signed to cap at a held-out pool instead (not yet run)".
 Both are text-only; they confirm against the diff with no re-audit. ACCOUNTS.md:44 and 85d82ce's MEMORY_GAIN lines stand as CONFIRMED.
 SIGN gate=HOUSEKEEPING role=theory rule=DELTA verdict=FIX by=theory_admin:tm
+
+## theory_admin:tm checker fork, text-only confirmation of the 2 fixes (SWARM_SETUP §2a), 2026-11-30
+RULES_AT: 1919c28 HEAD: c94a04a FRAME_DIFF: read
+- **Diff scope.** The uncommitted `git diff -- bs_optimizer/theory/` touches only 3 lines: ACCOUNTS.md:44 (already confirmed, unchanged since), DESIGN.md:209 and ESTIMATORS.md:63. No other line changed, and no mark changed.
+- **FIX 1, ESTIMATORS.md:63.** The note now reads "about 0.4–0.5 of E6's fresh-law curve at r ≈ 12 [truncation: E6], at θ_500 only; measured directly, seen I_32 ÷ fresh full-data corner b = 0.39 (θ_500) and 0.72 (θ_150) (1 seed, CE, preliminary)". This matches the item.
+  - 0.39 is 0.00662/0.01709 and 0.72 is 0.0496/0.0690, from results.json `seen_I32_vs_fresh_b`.
+  - r ≈ 12 is from `SCORED: p7_item3_r`.
+- **FIX 2, DESIGN.md:209.** "up to 75.84× (k32)", "12 of the 13 along the order-1 GN direction at early states (k = 10, 50, 150)", "along SOAP's step 1 of 20, max 4.53×" and "is signed to cap at a held-out pool instead (not yet run)" all match the item. The numbers are verbatim from F21 (FACTS.md lines 525, 531).
+CONFIRMED
+SIGN gate=HOUSEKEEPING role=theory rule=DELTA verdict=CONFIRMED by=theory_admin:tm
