@@ -1,0 +1,2 @@
+LABEL: interim, conditional on SOAP's memory constants (b2 0.95, pf 10, zero-reading GG decay), lamavg = pi1, gne 2, jsub 32, the 0.999 guard, the root-test estimate and beta1 = 0.9 as the control (contract); end losses are fact-based, never read against MEMORY_GAIN
+no v4 runs (plog=1) in the files

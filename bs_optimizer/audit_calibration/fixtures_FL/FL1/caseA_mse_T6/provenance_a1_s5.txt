@@ -1,0 +1,59 @@
+host nid200373 pid 1027877 start 2026-11-30T13:22:17-08:00
+gpu NVIDIA A100-SXM4-80GB, GPU-099eb269-bc5f-5ba0-b922-a10c533a5f5d, 580.196.07
+NVIDIA A100-SXM4-80GB, GPU-61d1afd1-2fd5-e947-b9ff-df250c498c9d, 580.196.07
+NVIDIA A100-SXM4-80GB, GPU-cbe3e740-1d53-dd7b-33f5-a294891cf474, 580.196.07
+NVIDIA A100-SXM4-80GB, GPU-326d95dc-5087-4353-9aff-5aedf41ef4b0, 580.196.07
+image ef965abd84ae104a68a872336ce0db668f2996394c471321bf2210f2f1bf476a (nersc/pytorch:26.01.01)
+check_repro log: /pscratch/sd/c/cainslie/hn_logs/check_repro_2026-11-30_212138_1023879_q9Wu_nid200373.log ; inside an outer lock: 1 (/pscratch/sd/c/cainslie/hn_logs/bso_runlock_lane2)
+arms: [{"opt":"soap","lr0":0.015},{"basis":"samp","prec":"gn","trans":"gnd","gne":2,"lamavg":"pi1","eta":"jvp","xfit":1,"xsep":1,"jsub":32,"lean":0,"ktr":1,"gdeg":1,"kedge":1,"edge":"R","rint":1,"kR":32,"kR2":24,"cap2":1,"rcap":0.999,"plog":1,"pchk":10,"npool":256,"late":1,"tre":50,"geps":0.05,"nkap":8,"rise":50,"xchi":10,"gain":"ppool","capset":"pool","p1k":50,"n1k":1024},{"basis":"samp","prec":"gn","trans":"gnd","gne":2,"lamavg":"pi1","eta":"jvp","xfit":1,"xsep":1,"jsub":32,"lean":0,"ktr":1,"gdeg":1,"kedge":1,"edge":"R","rint":1,"kR":32,"kR2":24,"cap2":1,"rcap":0.999,"plog":1,"pchk":10,"npool":256,"late":1,"tre":50,"geps":0.05,"nkap":8,"rise":50,"xchi":10,"gain":"const","capset":"pool","p1k":50,"n1k":1024},{"basis":"samp","prec":"gn","trans":"gnd","gne":2,"lamavg":"pi1","eta":"jvp","xfit":1,"xsep":1,"jsub":32,"lean":0,"ktr":1,"gdeg":1,"kedge":1,"edge":"R","rint":1,"kR":32,"kR2":24,"cap2":1,"rcap":0.999,"plog":1,"pchk":10,"npool":256,"late":1,"tre":50,"geps":0.05,"nkap":8,"rise":50,"xchi":10,"gain":"pool","capset":"pool","p1k":50,"n1k":1024},{"basis":"samp","prec":"gn","trans":"gnd","gne":2,"rint":10,"gain":"const","eta":"jvp","xfit":1}]
+arm index (ARMI): 1
+== START
+git 80c078f259712ad44f2ef07a5bccf7b713897d00 branch bs-optimizer
+git status of bs_optimizer/bench + pinned files (must be empty):
+2777ac4cdb21b7dc9ef1fd684fd0a31d  /global/u2/c/cainslie/Pushforward_hardness/bs_optimizer/bench/run_oh1.sh
+e45a02ca8ce7dd9e3ea1c383ad80ead7  /global/u2/c/cainslie/Pushforward_hardness/bs_optimizer/bench/oh1.py
+b91e6a56ca1fa7a327387fc2620961ba  /global/u2/c/cainslie/Pushforward_hardness/bs_optimizer/bench/test_oh1.py
+e3b7abef15ad5fe1004d3096e18ad181  /global/u2/c/cainslie/Pushforward_hardness/bs_optimizer/bench/oh1v4_summary.py
+6e264a0425cda9a5668c4898c0541e1c  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/bso.py
+3ee90f934c9930588ebe20ea4256e06f  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/series.py
+2b5086e0a504c7bd8a74cac2f2752c78  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/rootR.py
+4e4526aa08ce7a38d29b0a0c81c7caf7  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/yardstick_seq.py
+94194ea17f357e956df8be5dfc14fc0a  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/runq.sh
+15af8299a0de6c15e51a823e13353bf2  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/check_repro.sh
+d90c23e2042f506e7f6919e286a5982f  /pscratch/sd/c/cainslie/swin_long24/code/optimizer/bench/third_party/soap/soap.py
+pinned contract:
+fa272f218e0563c44ea6325b95e44c96  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/active/inbox/2026-11-30_OH1v4-MSE-rev2.md
+pinned base contract:
+8a2fa97a622da0dda1487d7a9c71fba9  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/active/inbox/2026-11-30_OH1-v4-rev3.1.md
+P1 result (MSE guard):
+b8f723beb654ecd998e06c617aecc2eb  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/knowledge/inbox/merged/2026-11-30_1220_knowledge-admin_P1-rough-fact-draft.md
+run OH1_v1_smoke_a1_s5: 20 steps, timeout 360s
+run OH1_v1_smoke_a1_s5: POOLS pool256 seed 6065 n 256 : first draw overlap train 0 f1c 0 dup 0 ; redrawn 0 in 0 rounds ; final overlap train 0 f1c 0 dup 0 ; hashlist md5 e9fe1e0e60cb26fc961a3a36f9ce9bff ; OK
+run OH1_v1_smoke_a1_s5: POOLS pool1024 seed 16065 n 1024 : first draw overlap train 0 f1c 0 dup 0 ; redrawn 0 in 0 rounds ; final overlap train 0 f1c 0 dup 0 ; hashlist md5 5d4dad19f2f6034a66b338bfa6e9e81d ; OK
+run OH1_v1_smoke_a1_s5: POOLS overlap between the two pools 0 (reported only) ; training stream 640 rows (640 unique) ; F1c held-out 512 rows
+run OH1_v1_s5_a1: 100 steps, timeout 1200s
+run OH1_v1_s5_a1: POOLS pool256 seed 6065 n 256 : first draw overlap train 0 f1c 0 dup 0 ; redrawn 0 in 0 rounds ; final overlap train 0 f1c 0 dup 0 ; hashlist md5 e9fe1e0e60cb26fc961a3a36f9ce9bff ; OK
+run OH1_v1_s5_a1: POOLS pool1024 seed 16065 n 1024 : first draw overlap train 0 f1c 0 dup 0 ; redrawn 0 in 0 rounds ; final overlap train 0 f1c 0 dup 0 ; hashlist md5 5d4dad19f2f6034a66b338bfa6e9e81d ; OK
+run OH1_v1_s5_a1: POOLS overlap between the two pools 0 (reported only) ; training stream 3200 rows (3200 unique) ; F1c held-out 512 rows
+== END 2026-11-30T13:28:51-08:00
+git db06c6b71f3444ff58fdd6141b0c934e304c3787 branch bs-optimizer
+git status of bs_optimizer/bench + pinned files (must be empty):
+2777ac4cdb21b7dc9ef1fd684fd0a31d  /global/u2/c/cainslie/Pushforward_hardness/bs_optimizer/bench/run_oh1.sh
+e45a02ca8ce7dd9e3ea1c383ad80ead7  /global/u2/c/cainslie/Pushforward_hardness/bs_optimizer/bench/oh1.py
+b91e6a56ca1fa7a327387fc2620961ba  /global/u2/c/cainslie/Pushforward_hardness/bs_optimizer/bench/test_oh1.py
+e3b7abef15ad5fe1004d3096e18ad181  /global/u2/c/cainslie/Pushforward_hardness/bs_optimizer/bench/oh1v4_summary.py
+6e264a0425cda9a5668c4898c0541e1c  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/bso.py
+3ee90f934c9930588ebe20ea4256e06f  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/series.py
+2b5086e0a504c7bd8a74cac2f2752c78  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/rootR.py
+4e4526aa08ce7a38d29b0a0c81c7caf7  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/yardstick_seq.py
+94194ea17f357e956df8be5dfc14fc0a  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/runq.sh
+15af8299a0de6c15e51a823e13353bf2  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/bench/check_repro.sh
+d90c23e2042f506e7f6919e286a5982f  /pscratch/sd/c/cainslie/swin_long24/code/optimizer/bench/third_party/soap/soap.py
+pinned contract:
+fa272f218e0563c44ea6325b95e44c96  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/active/inbox/2026-11-30_OH1v4-MSE-rev2.md
+pinned base contract:
+8a2fa97a622da0dda1487d7a9c71fba9  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/active/inbox/2026-11-30_OH1-v4-rev3.1.md
+P1 result (MSE guard):
+b8f723beb654ecd998e06c617aecc2eb  /global/homes/c/cainslie/Pushforward_hardness/bs_optimizer/knowledge/inbox/merged/2026-11-30_1220_knowledge-admin_P1-rough-fact-draft.md
+HEAD start 80c078f259712ad44f2ef07a5bccf7b713897d00 end db06c6b71f3444ff58fdd6141b0c934e304c3787; branch start bs-optimizer end bs-optimizer
+PROVENANCE UNCHANGED (doc-only commits since start: 3)

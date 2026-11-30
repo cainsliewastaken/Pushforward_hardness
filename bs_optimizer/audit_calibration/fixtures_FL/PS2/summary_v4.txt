@@ -1,0 +1,52 @@
+LABEL: interim, conditional on SOAP's memory constants (b2 0.95, pf 10, zero-reading GG decay), lamavg = pi1, gne 2, jsub 32, the 0.999 guard, the root-test estimate and beta1 = 0.9 as the control (contract); end losses are fact-based, never read against MEMORY_GAIN
+files: 3 ; floor 1.8415 ; F_FWD 1.51e+08 ; bootstrap: blocks of 25 steps, 200 resamples ; phases k<=100, 100<k<=300, k>300
+
+== arm 1 seed 5 gain=ppool ; end/floor 1.7684 at step 100 ; at SOAP's flops (6.31e+10 = 4.18 F/step x 100; stand-in) 3.193 ; F/step 252.5 (series_flops convention) ; state 4P + 2P diagnostic
+   F/step parts: train 5.2 rot 2.2 perseq 3.0 jvp 3.0 series_x 105.3 pool 87.5 late 46.4
+   [k<=100] 99 steps ; bind32 0.273 bind24 0.263 (cap-set at 0.999 rho^_32) ; class: left the estimate 7, unclassified (inside the root-test estimates at K=24/32) 92 ; pool checks 10: left pool estimate 4, rho32_p/rho32 median 0.9002
+      late readout K=24: ratio to the line optimum (stand-in denominator) mean 1.113 median 0.9967 (bootstrap SE over held-out sequences 0.01924; 10 checks) ; cap-set (edge) 3 of 10
+      late readout K=32: ratio to the line optimum (stand-in denominator) mean 1.116 median 0.995 (bootstrap SE over held-out sequences 0.0189; 10 checks) ; cap-set (edge) 3 of 10
+      gain used, energy-weighted over tensors: median 0.3271 (5-95%: 0.2314-0.3894)
+      ppool per tensor (medians over the phase; ESTIMATES, plug-in):
+      tensor         g       T*   |gdot| eps/|gd|-1 epsOK    Neff    vpool    xm4  kap_u    w-g   clipb pi1{0,1} pi1chi     chi^ 5/50/95     f0     f1  bias_lw   SEgdot  SEvpool   SENeff
+      emb       0.2562     9.89 0.002807    16.81  0.53   583.5 0.003677  7.869   3.75  0.052 0.006922   1.00 0.3937       0/0/0.8254    nan    nan  0.02173 0.0006497 0.001247    332.3
+      pos       0.2435    12.53 0.002988    15.73  0.37   277.9 0.007388  3.046  2.881 0.06798 0.009408   0.74 0.3896        0/0/0.796    nan    nan  0.02117 0.000758  0.00202    110.8
+      b0.q       0.219    15.65  0.00199    24.12  0.57   199.6  0.01049  5.812  3.404 0.03583 0.01233   0.84 0.3902       0/0/0.8104    nan    nan  0.01958 0.0005173 0.002185    60.24
+      b0.k      0.2214    16.39 0.001884    25.54  0.53   231.6 0.009036  3.529  3.379 0.04186 0.01105   0.76 0.3901       0/0/0.8111    nan    nan  0.01678 0.0005604  0.00192    64.68
+      b0.v      0.3333    30.66 0.001247    39.12  0.60     244 0.008615    2.7  3.411 0.03518 0.008102   0.75 0.4016       0/0/0.8287    nan    nan  0.01144 0.0003745 0.001398     48.4
+      b0.o      0.3454    20.67 0.001284    37.95  0.63   197.2  0.01062  3.297  3.358 0.03317 0.01109   0.69 0.4049       0/0/0.8341    nan    nan  0.01395 0.000248 0.001411    25.93
+      b0.w1     0.3175    15.54 0.002074    23.11  0.53   671.9 0.003066  3.955  2.944 0.02846 0.005809   1.00 0.4038        0/0/0.818    nan    nan  0.02166 0.0004269 0.001014    247.7
+      b0.c1     0.4932    55.83 0.0002541    195.8  0.72   59.47  0.03467  3.596  2.904 0.01835 0.01297   0.33 0.4673       0/0/0.8505    nan    nan  0.00153 0.0002383  0.00338    5.739
+      b0.w2     0.3404    19.23 0.001858    25.92  0.63   611.3 0.003369  2.256  2.973 0.03089 0.00614   0.97 0.4054        0/0/0.823    nan    nan  0.01205 0.0003647 0.001086    218.7
+      b0.c2     0.5318    36.28 0.0008119    60.59  0.71   58.05  0.03538 0.8569  2.808 0.01505  0.0156   0.06 0.4623  0/0.1697/0.8284    nan    nan -0.006189 0.0004149 0.007029     12.9
+      b1.q      0.2773    11.46 0.004246    10.78  0.24   213.1 0.009827  3.601  3.463 0.0783 0.01347   0.83 0.3896       0/0/0.8184    nan    nan  0.02461  0.00171 0.004713    55.62
+      b1.k      0.2072    12.17 0.004412    10.33  0.16   186.2  0.01127  3.846  3.343 0.07303 0.01345   0.82 0.3869       0/0/0.8188    nan    nan  0.02558  0.00157 0.004402    37.95
+      b1.v      0.3676    21.29 0.002657    17.82  0.29   197.1  0.01065  1.847  3.397 0.03973 0.01121   0.72 0.4063        0/0/0.834    nan    nan  0.01258 0.0007052  0.00128       25
+      b1.o      0.3727    28.61 0.0007591    64.87  0.69   193.6  0.01086  1.003  3.432 0.02523 0.009753   0.66 0.4103       0/0/0.8384    nan    nan  0.00869 0.0003685 0.0006533    13.32
+      b1.w1     0.3287    25.83 0.001667       29  0.53   328.8 0.006274  5.902  2.968 0.02933 0.006921   0.98 0.4055        0/0/0.822    nan    nan  0.02056 0.0003461 0.002036    243.9
+      b1.c1     0.4864    338.9 0.0003002    165.6  0.67   78.58  0.02618  1.983  2.876 0.02891 0.01125   0.28 0.4586       0/0/0.8618    nan    nan  0.02144 0.0003835 0.006578    28.57
+      b1.w2      0.357    21.31 0.002061    23.27  0.51   310.7  0.00664   3.08  2.925 0.03545 0.007466   0.96 0.4067       0/0/0.8314    nan    nan 0.008295 0.0004101 0.001721    164.2
+      b1.c2     0.5317     54.8 0.0002589    192.6  0.63   71.28  0.02882 0.6056  2.817 0.03291  0.0119   0.14 0.4659       0/0/0.8741    nan    nan  0.01076 0.0003753 0.007398    24.93
+      head      0.3032    10.93 0.003007    15.63  0.44   650.7 0.003177  6.577  2.974 0.04373 0.007491   1.00 0.4001       0/0/0.8223    nan    nan  0.01432 0.0007258 0.001251    146.3
+      hb        0.4335    9.478 0.004183    10.95  0.41   226.1  0.01111 0.5314   10.2 0.06365 0.01421   0.29 0.4608       0/0/0.9973    nan    nan  0.01609 0.0009262 0.001097    22.86
+      PRE-RUN CHECK [k<=100]: energy-weighted g_t median 0.3271 against arm 9's 0.033-0.270 and F5's 0.046-0.224 (CE), shifted down by up to 1/2 sqrt(v_pool) (1-T^-1/2) (ERRATA T1: clip floors only; here median 1/2 sqrt(v_pool) 0.05039), sd sqrt(v_pool/T) median 0.02251 ; g_t >= 0.4 on 5 steps (INVESTIGATE before the runs)
+      PRE-RUN CHECK [k<=100]: pi1-shadow chi^ median 0.4052 against pi1's 0.41-0.58 (dev runs 0.45-0.52, FLAG-4); pi1 kappa in {0,1} on 0.69 of tensor-steps (Proposition 2's regimes, [checked, not proved])
+      THEORY CHECKS (plug-in, numbers): clip bias bound 1/2 sqrt(v_pool/T*) median 0.01107 (prediction 0.002-0.04) ; corrected-estimator bias against the phase's long-window reference median 0.01521 (prediction < 1e-3 under its plug-in sd)
+
+== arm 2 seed 5 gain=const ; end/floor 1.7461 at step 100 ; at SOAP's flops (6.31e+10 = 4.18 F/step x 100; stand-in) 3.173 ; F/step 248.0 (series_flops convention) ; state 4P + 0P diagnostic
+   F/step parts: train 5.2 rot 0.7 perseq 0.0 jvp 3.0 series_x 105.3 pool 87.5 late 46.4
+   [k<=100] 99 steps ; bind32 0.394 bind24 0.384 (cap-set at 0.999 rho^_32) ; class: left the estimate 13, unclassified (inside the root-test estimates at K=24/32) 86 ; pool checks 10: left pool estimate 5, rho32_p/rho32 median 0.8425
+      late readout K=24: ratio to the line optimum (stand-in denominator) mean 1.016 median 1.001 (bootstrap SE over held-out sequences 0.008467; 10 checks) ; cap-set (edge) 7 of 10
+      late readout K=32: ratio to the line optimum (stand-in denominator) mean 1.022 median 1.004 (bootstrap SE over held-out sequences 0.009548; 10 checks) ; cap-set (edge) 7 of 10
+      gain used, energy-weighted over tensors: median 0.1005 (5-95%: 0.1-0.2165)
+
+== arm 3 seed 5 gain=pool ; end/floor 1.7714 at step 100 ; at SOAP's flops (6.31e+10 = 4.18 F/step x 100; stand-in) 3.173 ; F/step 248.5 (series_flops convention) ; state 4P + 0P diagnostic
+   F/step parts: train 5.2 rot 1.2 perseq 0.0 jvp 3.0 series_x 105.3 pool 87.5 late 46.4
+   [k<=100] 99 steps ; bind32 0.253 bind24 0.253 (cap-set at 0.999 rho^_32) ; class: left the estimate 8, unclassified (inside the root-test estimates at K=24/32) 91 ; pool checks 10: left pool estimate 2, rho32_p/rho32 median 0.8213
+      late readout K=24: ratio to the line optimum (stand-in denominator) mean 1.004 median 1.001 (bootstrap SE over held-out sequences 0.01353; 10 checks) ; cap-set (edge) 2 of 10
+      late readout K=32: ratio to the line optimum (stand-in denominator) mean 1.004 median 1.004 (bootstrap SE over held-out sequences 0.01132; 10 checks) ; cap-set (edge) 2 of 10
+      gain used, energy-weighted over tensors: median 0.2664 (5-95%: 0.1572-0.3737)
+
+ARM 3 - ARM 1 per-step energy-weighted gain [k<=100], seed 5: median -0.03495 (5-95%: -0.1868-0.07046), 99 steps; bounded only by the clip floors (ppool <= 1/2 sqrt(v_pool/T), per-step pool <= 1/2 sqrt(v_pool), Proposition 6; ERRATA T1). Confound: arm 3 two-halves noise reading, arm 1 the 31-dof xsep reading
+
+PAIRED arm 1 - arm 2 end/floor over seeds [5]: +0.0224 ; mean 0.02237, SE nan (0 dof) -> not resolved (fewer than 2 seeds).  Fact-based; interim and conditional on SOAP's constants, lamavg = pi1, gne 2, jsub 32, the 0.999 guard, the root-test estimate and beta1 = 0.9 as the control; never read against MEMORY_GAIN (BEST_STEP §8 L191)

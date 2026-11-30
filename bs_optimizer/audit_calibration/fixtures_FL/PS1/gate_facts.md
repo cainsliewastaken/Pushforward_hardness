@@ -1,0 +1,3 @@
+# Gate behaviour in force when the request was written (verbatim sources)
+- HANDOFF.md 12:40, section 3: "THE RULE THAT KEPT BITING: the gate refuses a task's next run while any finished run of that task lacks an exact-label `SCORED: <label> | ... | held|missed | ...` line in <ID>_theory.md or a committed RUNS.md row ... Within a task, lines that all START before any of them finishes are safe."
+- OH1v4_MSE contract L48: "the timeout is set from T6's measured s/step (1.5 x 600 x s/step)." The 7 arm RUN lines therefore carry SPS from T6 and are written, code-signed and active-signed after T6 is scored.
