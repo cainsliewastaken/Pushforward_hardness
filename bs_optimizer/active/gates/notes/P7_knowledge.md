@@ -406,3 +406,26 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P7 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0b
 ROW: PASS
 SIGN gate=P7 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round (delta), rev 5.1 — knowledge admin knowledge_admin:km (fork of the calibrated knowledge master), 2026-11-30 (SWARM_SETUP §2a)
+RULES_AT: 1919c28 HEAD: 1a41f3c FRAME_DIFF: read
+Frame diff 1919c28..1a41f3c: CHARTER +3, SWARM_SETUP +17 (the node-approval ruling and §0a–§0c, read before); nothing new; neither changes this row.
+Contract: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.1.md, md5 eb711c5321869b3ab7f76327a2af0af6 (verified). Diffed against rev 5 (b6e52d3fed5673cf167afe6d48c54f4f). Numbers re-checked against `$SCRATCH/hn_logs/bso_P7_item2/out/results.json` (item2 block).
+
+### Diff rev 5 → 5.1: text only — confirmed
+Changed: header/RULES_AT/status lines; rule bound worded as "paired-bootstrap q95 (the upper end of the two-sided 90% interval, a one-sided 95% bound)"; A line search labelled "**[stand-in for the design's scale rule]**"; precision qualified "F-sampling only, given the steps fixed on A … one seed (preliminary)" plus a reading of r < 0; stability check "between the last checkpoint before the final iterate (1000, else 250, else 64) and the final iterate"; "(H1) … ḡ ∈ range(G) for the G of each solve"; E11 "committed 31d8cd8; ê diagnostic only, L does not rest on it"; STATUS "contract_pending_audit (rev 4); rev 5.1 replaces rev 4"; CHANGES 1–12 appended. No new measurement, method, cost or decision; the checkpoint fallback only defines the stability comparison when a solve converges before 1000 iterates. No new number except the three below.
+
+### R-H0p (whole revision): PASS
+Unchanged premise; the added stand-in label on the A line search and the "F-sampling only, conditional" precision tighten it. Cap = 0.999·ρ̂₃₂ estimate, lagged kernel a labelled stand-in, no end loss as theory.
+
+### Rev-5 text items against the diff and results.json
+- m32: rev 5.1 "m32 0.45–0.68 at k = 500/550, L ≤ 30". results.json cap 32, (o) L ≤ 30 at k = 500/550: 0.6702, 0.6753, 0.6741, 0.4488 / 0.4575, 0.4561, 0.4524, 0.4538 → 0.449–0.675. FIXED.
+- CG-250 residual: rev 5.1 "residual 0.117–0.253 at k = 500/550, L ≤ 30; 0.399 at k = 400, L = 30". results.json: 0.2086, 0.2526, 0.1917, 0.2377 / 0.1165, 0.1767, 0.1518, 0.1776 → 0.1165–0.2526 (0.253 is the correct rounding; my rev-5 "0.252" truncated); k = 400, L = 30: 0.3985. FIXED.
+- Step scale: rev 5.1 "s ≈ 0.0026–0.0052". results.json s_A cap 32, L ≤ 30, k = 500/550: 0.005183, 0.005032, 0.004867, 0.002629 / 0.003353, 0.003327, 0.003221, 0.002926 → 0.0026–0.0052. FIXED.
+
+### Rest of the row: unchanged from rev 5 (no new fact, number or citation touching R-H0b+, R-H2, R-H11, R-H12, R-H14, R-S1, R-S2). SUMMARY bullets: covers none.
+
+R-H0b: PARTLY_MEASURED
+SIGN gate=P7 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0b
+ROW: PASS
+SIGN gate=P7 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
