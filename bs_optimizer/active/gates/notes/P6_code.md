@@ -281,3 +281,34 @@ The RUN set of this note is now 14 lines (the 12 above, still counted, plus thes
 BENCH_TREE: f15cb84c54181d4f809527de8357b095662128cf
 CODE: PASS
 SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 bench_tree=f15cb84c54181d4f809527de8357b095662128cf runs=2e275a96cfff5f4b86f8fb201a2723db items=R-H1,R-H1b
+
+## Code auditor (code_auditor:cam, fork of the calibrated code master), 2026-11-30: P6 step C RUN lines (settle, round 1)
+RULES_AT: 1919c28 HEAD: 24f6348 FRAME_DIFF: read
+
+Brief (COORD term 2): step B ended; write the step C lines. Frame diff 1919c28..HEAD read (CHARTER appendix "Structural vs wording vs code", "Approval before the node"; SWARM_SETUP §0c and the lane-plan rule); nothing in it changes these lines.
+
+Step-B evidence, read from the outputs themselves (not from the brief):
+- done.txt L147–L150: P6_lrgrid_mse and P6_lrgrid_ce exit=0, gate=P6 (via=runq and the lane lines), host nid001989. They are the signed RUN lines P6_lrgrid_ce / P6_lrgrid_mse (this note, the previous section; P6_active L424–L425).
+- node/P6_lrgrid_ce.log L62: "SWEEPM OK (lrgrid ce, K=600): BEST LR_M 0.04 INSIDE the range (aux 0.16): next is step C, the check at the pair (lr_M 0.04, aux 0.16)"; node/P6_lrgrid_mse.log L62: the same with aux 0.08. Both logs: REPRO OK (1.3642 on nid001989); "replays: 0 of 0 diverged runs replayed".
+- bso_P6_muon/lrgrid_ce/completion.txt and lrgrid_mse/completion.txt start "BEST LR_M 0.04 INSIDE the range (aux 0.16)" / "(aux 0.08)", which is exactly the prefix stepok requires for M_STEPB (sweepM.sh:274). Provenance first lines: "mode lrgrid loss ce K 600" / "mode lrgrid loss mse K 600"; no "DEBUG RUN" line (stepok, :266).
+- summary.txt: lr_M 0.04 cell at 3 seeds, CE mean 1.1957 (1.2038, 1.1899, 1.1934), MSE mean 2.5458 (2.6551, 2.4973, 2.4851), both "[new]"; "best lr_M not preliminary (no neighbour within 1 paired SE)"; no nan, inf, INVESTIGATE, FAIL or divergence in either summary. So the base cell (0.04, aux) is cited at 3 seeds through M_STEPB, as settle requires (:400–401).
+- md5s computed here: lrgrid_ce/summary.txt 776b643ddcbbe90d99138156248dfab1; lrgrid_mse/summary.txt 3aae2725a133285ab22d6e5e99ac9aa0; auxgrid_ce/summary.txt 9022ff19f91a35e9468c624cf9cf10ba and auxgrid_mse/summary.txt 1b011cad81d6451e9e3053288c1403dd (equal to the M_STEPA values already signed in the step-B lines).
+
+Each value of the two lines, traced:
+- mode settle, loss ce / mse: contract rev 7.1 (d4ff631f…) L20, step C "aux x0.5 and x2 at the pair"; sweepM.sh:49–58.
+- M_ROUND=1: round 1 cites no settle run (sweepM.sh:279; there is no bso_P6_muon/settle_* directory); round 2 only after a "PAIR NOT SETTLED (round 1" result (:280–281).
+- M_LRM=0.04: step B's best lr_M (completion lines above), checked again by stepok against M_STEPB's completion prefix (:274).
+- M_AUX=0.16 (CE) / 0.08 (MSE): step A's best aux rates, already signed in the step-B lines; checked by stepok on M_STEPA (:271) and by step B's completion "(aux 0.16)" / "(aux 0.08)".
+- M_STEPA / M_STEPB = DIR@md5 of DIR/summary.txt: the md5s above; sweepM_summary.py reuse verifies every cited directory's summary.txt md5 against the stated one and every result json against its own provenance record (sweepM.sh:25–27, :258), and aborts on a mismatch (:259, exit 3).
+- No M_REUSE and no M_OUT: the defaults (the contract's reuse list as auxgrid; OUT bso_P6_muon/settle_<L>), exactly as the worker's template (TRACE §10 L139–L140, code_bc/TRACE.md); the settle decision is the installed auxcheck rule (sweepM_summary.py aux; TRACE L59, L83), not a value in the line.
+- Shape: the template's exact shape with the placeholders <lB>, <aA>, <mA>, <mB> filled. No smoke line was asked for (P6_stsmoke_ce, TRACE L138, is not written).
+gate_check P6 <label> --cmdstr on both lines: command shape, env words, imports, bench tree f15cb84c and pins pass; the only refusals are the expected ones: the active note lacks these two lines, P6_lrgrid_ce and P6_lrgrid_mse have no SCORED line (theory) and no RUNS.md row (knowledge), and knowledge/RUNS.md differs from HEAD (uncommitted edits).
+The active master must hold the same RUN-line set in P6_active.md (these two added) and re-sign R-H00 with the runs= below.
+
+QUOTE: bs_optimizer/bench/sweepM.sh | aux (the auxcheck rule): settled iff neither is lower by more than 2 paired SE.
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+RUN: P6_settle_ce | M_ROUND=1 M_LRM=0.04 M_AUX=0.16 M_STEPA=$SCRATCH/hn_logs/bso_P6_muon/auxgrid_ce@9022ff19f91a35e9468c624cf9cf10ba M_STEPB=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce@776b643ddcbbe90d99138156248dfab1 ./sweepM.sh settle ce
+RUN: P6_settle_mse | M_ROUND=1 M_LRM=0.04 M_AUX=0.08 M_STEPA=$SCRATCH/hn_logs/bso_P6_muon/auxgrid_mse@1b011cad81d6451e9e3053288c1403dd M_STEPB=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_mse@3aae2725a133285ab22d6e5e99ac9aa0 ./sweepM.sh settle mse
+BENCH_TREE: f15cb84c54181d4f809527de8357b095662128cf
+CODE: PASS
+SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 bench_tree=f15cb84c54181d4f809527de8357b095662128cf runs=c871c570b14f25b545a733351d084010 items=R-H1,R-H1b
