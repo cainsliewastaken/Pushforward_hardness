@@ -102,3 +102,32 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=Tb role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0c
 ROW: FAIL
 SIGN gate=Tb role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# Tb rev 2.1 (text-only confirmation, SWARM_SETUP §2a) — closed admin master fork (closed_admin:cm), 2026-11-30
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.1.md, md5 bd6935287df87ace04aeed5c4978969c (checked); rev 2 fbb1131ab1f110f97ac02cb526b528a6; diff rev 2 → rev 2.1 read in full (L1–2, L4, L10, L12, L15–16, L32–34, L51, L67–74). Brief: COORD term 2 (socket 1946880, checked against ROSTER.json at HEAD 0a17ea7).
+RULES_AT: 1919c28 HEAD: 0a17ea7 FRAME_DIFF: read
+(Frame diff 1919c28..HEAD: CHARTER +3 (node approvals, signed work moves at once), SWARM_SETUP +17 (§0c); nothing changes the closed row or a BEST_STEP ruling.)
+
+## The two rev 2 fixes
+- Fix 1 (R-H9, "closed"/"closes" for outcome (b)): CONFIRMED. rev 2.1 L10 "or R8's step-level part is answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9)"; L51 "(b) answers R8's step-level part provisionally (1 seed; a fact with caveats)". `grep -i clos` on rev 2.1: only L10 "not a closure" and the CHANGES list (L66, L69–70); no closure language remains.
+- Fix 2 (E10 class of a non-finite value): CONFIRMED. rev 2.1 L33 "Non-finite values are classified per ESTIMATORS E10 item 5: class (i) "left R or unclassified" unless the step is shown inside R (inside {ρ̂₃₂ > 1} is not shown inside R; Muon's s = 1 step is not capped). A non-finite value after a finite real step is arithmetic on this bench (E10 L101), and the fault is found and fixed before any result of that code is used." Matches theory/ESTIMATORS.md L104 (class (i), "never "inside"") and the [exact] no-real-singularity statement. Text-only, non-blocking: that statement is at ESTIMATORS L102 at HEAD (file changed at 31d8cd8), not L101.
+
+## R-H0p on the changed lines: PASS
+1. L12 (a): the ray fraction read only where r_a is converged and d_a's line optimum is not cap-set, else (c). A gating rule on a stand-in (r_a, labelled at L30); it removes the case where a cap-set or unconverged value would decide (E8). Allowed.
+2. L15–16 thresholds/precision: a share whose 90% per-sequence bootstrap interval on F straddles 0.5 or 0.3 reads as (c). This is a sampling interval of a measured share on F, used only to keep the outcome undecided; it is not called an error bound on a theory quantity. Allowed.
+3. L32: the solve-error sentence now says (a) uses the rays only when converged; "a convergence indicator, not an error bound" kept. Allowed.
+4. L33: per fix 2. Allowed.
+5. L34: per-direction log of 1 < 0.999·ρ̂₃₂ at s = 1, labelled "Muon's step left the estimate (E10 class (i), unclassified): a reading of the real loss outside the estimated region, a fact about Muon's step, not about the theory". Consistent with E10 class (i) and charter appendix 2026-11-29 (never called inside R); the 0.999 guard is the owner-allowed labelled guard. Allowed.
+6. L1–4, L67–74: version and status lines and the CHANGES list; no claim. No reference is a bar, no §8 claim, no theory object offered as an option.
+
+## R-H0c and the row on the changed parts
+- R-H0c: NOT_DONE_BEFORE, unchanged (only text changed; MF3 still the start condition, L4).
+- R-H9: PASS (fix 1). R-H14: PASS (L52 unchanged, new item). R-H5: PASS (Lookups L48–52 accurate; L51 rewritten per fix 1). R-H1: PASS (r_a, d_a as in rev 2; stand-ins labelled). R-H3: PASS (finite K = 32, 64/250 iterations). R-H4: PASS (published Muon, charter §4 split, unchanged). R-H11: PASS (1 seed, preliminary; (b) a fact with caveats).
+
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.1.md | answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9)
+QUOTE: bs_optimizer/closed/SUMMARY.md | No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=Tb role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=bd6935287df87ace04aeed5c4978969c items=R-H0c
+ROW: PASS
+SIGN gate=Tb role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=bd6935287df87ace04aeed5c4978969c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
