@@ -188,3 +188,21 @@ R-H7 (supersedes the T6 scoring's "Nothing stops the arms"): the MSE arms should
 R-H2b (refinement of the MSE diagnosis, not a reversal): late (k>300) cause (2), the common per-tensor gain over-gaining heterogeneous directions, stands (g resolved above its floor 0.085–0.115). Early (k≤100) estimator cause (1), clip-floor bias up to ½√v_pool 0.58 (s5) / 0.21 (s6), is not excluded and may add to (2) there. The why-task should separate the phases.
 MISS-ROUTED: oh1v4mse_T6_a1 | active/inbox/2026-11-30_1417_active-admin_OH1v4-MSE-gain-gap-rev1.md (active admin am2, the MSE gain-gap task) | the early-phase part (k≤100 gain at its clip floor) is to be added to that task's questions
 ROLE MISS: theory_admin:tm T6 SCORED lines did not read summary_v4.txt L32; R-H7 should have stopped the MSE arms (oh1v4mse_a1_s5, a1_s6, a2_s5, a2_s6) at T6 for the contract's pre-run investigation. The T6 brief listed the summary's directory; the fork read the .log/.json T6 criteria only. Calibration case requested (coordinator's second fork).
+
+---
+# theory_admin:tm (fork), superseding the MSE gain diagnosis, 2026-11-30 (from the MSEgap round-1 audit, active/gates/notes/MSEgap_theory.md)
+RULES_AT: 1919c28 HEAD: 395f33d FRAME_DIFF: read
+R-H2b SUPERSEDED (MSE gain diagnosis): the earlier "cause (2): the pooled gain over-gains most directions" (item 2 of the R-H2b diagnosis above, "cause found, preliminary") overclaimed.
+- **Why the evidence fails.** It rested on the per-direction shadow χ̂ having median 0 while the pool is 0.31–0.35. The shadow is a clipped single current reading per direction (bench/oh1.py:383–386, md5 e45a02ca…; MEMORY_GAIN Theorem 1). Its median is 0 whenever P(ν² ≤ ς̂²) ≥ ½ (exact, any law). At f = 31 and near-Gaussian ν, that holds for every true χ up to about 0.55, so the median says nothing about heterogeneity.
+- **What the logs show** (logged steps_log gain fields, medians over tensor-steps, compared with a homogeneous χ [illustration: Gaussian, f = 31]):
+  - MSE s5 a1: k ≤ 100: f0/q50/q95 0.478/0.100/0.902 ≈ homogeneous χ 0.6 (pool g 0.711, ĝ 0.620). k 101–300: 0.567/0/0.849 ≈ χ 0.35–0.4 (g 0.548). k > 300: 0.607/0/0.823 ≈ χ 0.3 (null 0.591/0/0.831; g 0.352, ĝ 0.292).
+  - MSE s6 a1, k > 300: 0.618/0/0.815 ≈ χ 0.25–0.3 (g 0.310).
+  - CE s5 a1, k > 300: 0.651/0/0.789 ≈ χ 0.1 (null 0.650/0/0.782; g 0.099).
+  - So the shadows are consistent with one common gain near the pool's own unclipped value, on both losses and in every phase. Heterogeneity is not shown, though not excluded.
+- **Open causes, untested:**
+  - the gain's optimality for this design's step map rather than for its own error measure (Lemma 0 and Theorem 5 minimise the filtered gradient's error; the realised decrease runs through O4's η*, with noise in u entering uᵀGu, and through the cap-set steps at k ≤ 100, where the arms separate);
+  - the window lag and upward bias (g exceeds the step's own ĝ by 0.05–0.09 in every phase; ε-bounds are met on 0% of MSE tensor-steps);
+  - estimator bias early (k ≤ 100: N̂_eff 12–20, short windows).
+- **Status.** The SCORED lines oh1v4mse_a1_s5, a1_s6, a2_s5, a2_s6 and paired_s5/s6 stay **missed**. Their cause is now **unexplained** (not a theory gap: R-H2b's (1)–(3) are not all ruled out). The R-H7 ruling above stands: nothing is built on the MSE gain, and OH1 v5's MSE leg waits. The miss is routed to task MSEgap.
+ROLE MISS: theory_admin:tm R-H2b diagnosis of oh1v4mse_a* overclaimed (heterogeneity asserted from a shadow median that is 0 for any χ ≤ ~0.55)
+WITHDRAWN (THEORY ALREADY DECIDES, item 2): "Var_S(χ) is large on MSE and that excess is the predicted per-step loss of the common gain" is withdrawn. It is not decided; the logged shadows are consistent with Var_S(χ) ≈ 0. Only the formulas stand: Lemma 0(ii)'s S(ĝ − χ)² and Theorem 5's tr S·Var_S(χ), both [exact]. Their size on MSE is open (MSEgap F1).
