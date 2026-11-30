@@ -32,6 +32,7 @@ Flops: run_soap's convention (bso.py) for SOAP's own work, plus bso.py's counts 
 Usage: oh1.py K   env as bso.py (YLOSS YSEED YARMS YOUT); arms with "opt":"soap" run bso.run_soap unchanged.  YCHK=n: every n
 steps on design arms, measure the held-out change of the chosen step against the old and the fixed line objectives (debug).
 """
+import hashlib
 import json
 import math
 import os
@@ -63,7 +64,8 @@ ARM0 = dict(opt="oh1", basis="true", prec="sqrtv", gain="const", lamavg="pi1", t
             rint=1, xfit=0, a1="filt", gne=1, ngrid=61, beyond="cap", lean=0, jsub=B, ashr=0,
             edge="R", etol=0.25, nback=4, xsep=0,
             ktr=1, gdeg=1, kedge=1,
-            kR2=0, cap2=0, plog=0, pchk=0, npool=256, late=0, tre=50, geps=0.05, nkap=8, rise=50, xchi=10)
+            kR2=0, cap2=0, plog=0, pchk=0, npool=256, late=0, tre=50, geps=0.05, nkap=8, rise=50, xchi=10,
+            capset="batch", p1k=0, n1k=1024)
 # v2 options (defaults = v1 behaviour):
 #   rint n   root test every n steps; in between the cap is carried as an output-space radius, eta <= R_last |z_1(u_last)| / |z_1(u)|
 #            [truncation: radius moved to a new direction]
@@ -123,6 +125,22 @@ ARM0 = dict(opt="oh1", basis="true", prec="sqrtv", gain="const", lamavg="pi1", t
 #   xchi n   ppool: the per-direction chi^ shadow (full rotation of the nj per-sequence deviations; sig2_bas, dq2) every n steps
 #            (10; theory admin's non-blocking item: about 7.7F/step if every step); kappa_u's nkap directions every step
 #   rise n   reporting window for held-out rises with every step inside the estimates (50; a disclosed reporting setting)
+# v4 MSE leg (contract active/inbox/2026-11-30_OH1v4-MSE-rev2.md, md5 fa272f21...; replaces only the MSE leg of OH1_v4.md).  Default
+# capset='batch' is the installed v4 path, unchanged (TRACE "unchanged paths").
+#   capset 'pool'  the cap's point set is the fixed npool-sequence held-out pool TOGETHER WITH the step's xsep sequences (F21's
+#            reference): every step, one order-kR series on the pool (chunks of B; per-order squared 2-norms add over chunks, as
+#            pool_check) plus the xsep series already computed; rho^_kR2 and rho^_kR from the union's norms (one series); the cap is
+#            eta = sign(eta*) min(|eta*|, rcap rho^_kR(union)), "cap-set (at 0.999 rho^_32)".  The pool is a stand-in for the data's
+#            inputs (BEST_STEP L40, §2); only its inputs enter (outputs along u), never its targets (L145: R is target-free).
+#            Logged, never used: the batch-only rho^ of the same xsep series (OH1 v4's cap: the 2-norm root test over the xsep rows)
+#            and the minimum over the per-row (per-sequence) root tests of those rows.  Refused unless v4, mse, pchk > 0, p1k > 0.
+#   p1k n    capset=pool: every n steps (50) the same root test on a separate n1k-sequence (1024) held-out pool plus the xsep set;
+#            the 256-pool cap overstating it by > 2x (factor 2, owner cd6af47) at either order is flagged "pool size not sufficient"
+#   pools    capset=pool: both pools are drawn once per seed (own generators 6060 + seed (as pchk) and 16060 + seed) and checked by
+#            sequence-content hash (md5 of each input-token row) against the seed's training stream (bso.make_pool(K), the K x B
+#            rows trained on) and F1c's held-out scoring set (ys.XH); overlapping or within-pool duplicate rows are redrawn from the
+#            same generator (deterministic); overlap counts, redraws and the md5 of the hash list are printed (POOLS lines) and
+#            logged; any overlap left after REDRAW_MAX rounds stops the run
 
 
 def series_flops(k, frac=1.0):
@@ -143,6 +161,78 @@ STEP_F = ["k", "eta_star", "eta", "top", "rho24", "rho32", "bind24", "bind32", "
           "flops"]
 POOL_F = ["eta_star_p", "rho24_p", "rho32_p", "bind24_p", "bind32_p", "left24_p", "left32_p", "rho24_u", "rho32_u"]
 LATE_F = ["h0", "dh_taken", "eta_opt24", "eta_opt32", "edge24", "edge32", "dh_opt24", "dh_opt32", "ratio24", "ratio32"]
+# capset=pool: per step (rho24/rho32 in STEP_F are then the pool+xsep union, the cap's estimates); _b the batch-only (xsep) root test
+# of the same series (OH1 v4's cap), _bmin the minimum of the per-row root tests, _po the pool alone; r_bp = batch / pool ratio
+CAP_F = ["rho24_b", "rho32_b", "rho24_bmin", "rho32_bmin", "rho24_po", "rho32_po", "r_bp24", "r_bp32", "eta_b", "bind24_b",
+         "bind32_b", "left24_b", "left32_b", "xsep_in_pools"]
+# every p1k steps: the n1k pool plus the xsep set (union), the n1k pool alone, the 256-union / 1024-union ratios, the flag
+K1_F = ["rho24_1k", "rho32_1k", "rho24_1kp", "rho32_1kp", "r_2561k24", "r_2561k32", "psize_bad", "left24_1k", "left32_1k"]
+REDRAW_MAX = 20
+
+
+def _rat(x, y):
+    """x / y for two estimates; 1 when equal (both inf included), nan when undefined"""
+    if x == y:
+        return 1.0
+    if not (x == x and y == y) or y <= 0:
+        return float("nan")
+    return x / y          # inf / finite = inf (overstates), finite / inf = 0
+
+
+def seq_hashes(x):
+    """sequence-content hash: md5 of each row of input tokens (int64 bytes).  Inputs only: R and the cap are target-free (L40),
+    and for MSE the targets carry fresh noise, so a hash of (x, y) would hide a shared input sequence"""
+    xn = x.detach().to("cpu", torch.int64).numpy()
+    return [hashlib.md5(r.tobytes()).hexdigest() for r in xn]
+
+
+def draw_disjoint(n, seed, forbid, label):
+    """capset=pool: n held-out sequences from their own generator, disjoint by content hash from forbid (name -> set of hashes)
+    and free of duplicates; offending rows are replaced by further draws of the same generator (deterministic).  Returns
+    ((x, y), report); report["ok"] is False if overlap is left after REDRAW_MAX rounds (the caller stops the run)"""
+    gen = torch.Generator(device=DEV).manual_seed(seed)
+    x, y = ys.draw(n, gen)
+    rep = dict(label=label, n=n, seed=seed, rounds=0, redrawn=0)
+    for rnd in range(REDRAW_MAX + 1):
+        hs = seq_hashes(x)
+        seen, badi, cnt = set(), [], {nm: 0 for nm in forbid}
+        cnt["dup_within"] = 0
+        for i, h in enumerate(hs):
+            hit = [nm for nm, S in forbid.items() if h in S]
+            for nm in hit:
+                cnt[nm] += 1
+            if h in seen:
+                cnt["dup_within"] += 1
+            if hit or h in seen:
+                badi.append(i)
+            seen.add(h)
+        if rnd == 0:
+            rep["first_draw"] = dict(cnt)
+        rep["final"] = dict(cnt)
+        if not badi:
+            break
+        if rnd == REDRAW_MAX:
+            break
+        xr, yr = ys.draw(len(badi), gen)
+        ix = torch.tensor(badi, device=x.device)
+        x, y = x.clone(), y.clone()
+        x[ix], y[ix] = xr, yr
+        rep["rounds"] += 1
+        rep["redrawn"] += len(badi)
+    rep["ok"] = not badi
+    rep["hashlist_md5"] = hashlib.md5("".join(hs).encode()).hexdigest()
+    return (x, y), rep, set(hs)
+
+
+def pool_norms(p64, u64, xp, kR):
+    """per-order squared 2-norms (orders 0..kR) of the output series along u on xp, in chunks of B (adds exactly over chunks)"""
+    ns2 = None
+    with torch.no_grad():
+        for c0, c1 in _chunks(xp.shape[0]):
+            zs, _ = series.taylor(p64, u64, xp[c0:c1], kR)
+            nc = rootR.norms(torch.stack(zs)) ** 2
+            ns2 = nc if ns2 is None else ns2 + nc
+    return ns2
 
 
 def _var(x):
@@ -538,21 +628,23 @@ def _chunks(n):
     return [(c0, min(c0 + B, n)) for c0 in range(0, n, B)]
 
 
-def pool_check(p64, u64, names, plist, u, XP, a, nx2):
+def pool_check(p64, u64, names, plist, u, XP, a, nx2, ns2pre=None):
     """v4, every pchk steps: the root test along the same u at orders kR2 and kR from one series on the fixed pool (chunks of B
     sequences; the root test uses the 2-norm over all outputs, so per-order squared norms add over chunks: identical to one pass),
-    the same test on the union pool + xsep set (for the late readout's cap), and O4's eta* on the pool."""
+    the same test on the union pool + xsep set (for the late readout's cap), and O4's eta* on the pool.
+    capset=pool: ns2pre = this step's pool norms (already computed for the cap); no second series, only eta*_p is computed."""
     xp, yp = XP
     n = xp.shape[0]
-    ns2, a1s, dns, Nt = None, 0.0, 0.0, 0
+    ns2, a1s, dns, Nt = ns2pre, 0.0, 0.0, 0
     pd = {kk: v.detach() for kk, v in zip(names, plist)}
     ud = dict(zip(names, u))
     for c0, c1 in _chunks(n):
         xc, yc = xp[c0:c1], yp[c0:c1]
-        with torch.no_grad():
-            zs, _ = series.taylor(p64, u64, xc, a["kR"])
-            nc = rootR.norms(torch.stack(zs)) ** 2
-            ns2 = nc if ns2 is None else ns2 + nc
+        if ns2pre is None:
+            with torch.no_grad():
+                zs, _ = series.taylor(p64, u64, xc, a["kR"])
+                nc = rootR.norms(torch.stack(zs)) ** 2
+                ns2 = nc if ns2 is None else ns2 + nc
         z_, dz_ = jvp(lambda q_: ys.fwd(q_, xc), (pd,), (ud,))
         a1s += float((resid0(z_, yc) * dz_).sum())
         if LOSS == "mse":
@@ -566,7 +658,7 @@ def pool_check(p64, u64, names, plist, u, XP, a, nx2):
     return dict(rho24_p=rootR.radius_from_norms(ns2[:k2].sqrt()), rho32_p=rootR.radius_from_norms(ns2.sqrt()),
                 rho24_u=rootR.radius_from_norms(nu2[:k2].sqrt()), rho32_u=rootR.radius_from_norms(nu2.sqrt()),
                 eta_star_p=(-(a1s / Nt) / (dns / Nt)) if dns > 0 else 0.0,
-                _flops=series_flops(a["kR"], n / B) + 3 * F_FWD * n / B)
+                _flops=(series_flops(a["kR"], n / B) if ns2pre is None else 0.0) + 3 * F_FWD * n / B)
 
 
 def held_seq(pd):
@@ -645,8 +737,38 @@ def run_oh1(arm, K, pool, label):
     gsep = torch.Generator(device=DEV).manual_seed(7070 + ys.SEED)     # rev 4 xsep: the scale's own sequences
     # v4: the fixed held-out pool for the every-pchk-steps check and the late-phase readout (own generator; never trained on)
     XP = ys.draw(a["npool"], torch.Generator(device=DEV).manual_seed(6060 + ys.SEED)) if a["pchk"] else None
+    cps = a["capset"] == "pool"
+    if a["capset"] not in ("batch", "pool"):
+        raise ValueError("capset must be 'batch' or 'pool'")
+    X1K, pools, HP, ncheck, nbad1k, xin = None, None, set(), 0, 0, 0
+    if cps:   # v4 MSE leg: the contract's configuration only
+        bad = [kk for kk, ok in (("a v4 arm", v4), ("loss=mse", LOSS == "mse"), ("pchk>0", a["pchk"] > 0), ("p1k>0", a["p1k"] > 0),
+                                 ("n1k>0", a["n1k"] > 0)) if not ok]
+        if bad:
+            raise ValueError("capset=pool needs " + ", ".join(bad))
+        forbid = dict(train=set(seq_hashes(pool[0][:K * B])), f1c=set(seq_hashes(ys.XH)))
+        XP, rp, HP = draw_disjoint(a["npool"], 6060 + ys.SEED, forbid, "pool%d" % a["npool"])
+        X1K, r1, H1 = draw_disjoint(a["n1k"], 16060 + ys.SEED, forbid, "pool%d" % a["n1k"])
+        HP = HP | H1                                   # for the per-step count of xsep rows found in either pool (logged only)
+        pools = dict(pool=rp, check=r1, overlap_pool_check=len(set(seq_hashes(XP[0])) & H1),
+                     forbid=dict(train_rows=K * B, train_unique=len(forbid["train"]), f1c_rows=int(ys.XH.shape[0]),
+                                 f1c_unique=len(forbid["f1c"])),
+                     hash="md5 of each input-token row (int64 bytes); hashlist_md5 = md5 of the concatenated hex digests in pool order")
+        for r_ in (rp, r1):
+            print("POOLS %s seed %d n %d : first draw overlap train %d f1c %d dup %d ; redrawn %d in %d rounds ; final overlap train "
+                  "%d f1c %d dup %d ; hashlist md5 %s ; %s" % (
+                      r_["label"], r_["seed"], r_["n"], r_["first_draw"]["train"], r_["first_draw"]["f1c"],
+                      r_["first_draw"]["dup_within"], r_["redrawn"], r_["rounds"], r_["final"]["train"], r_["final"]["f1c"],
+                      r_["final"]["dup_within"], r_["hashlist_md5"], "OK" if r_["ok"] else "STOP"), flush=True)
+        print("POOLS overlap between the two pools %d (reported only) ; training stream %d rows (%d unique) ; F1c held-out %d rows"
+              % (pools["overlap_pool_check"], K * B, len(forbid["train"]), ys.XH.shape[0]), flush=True)
+        if not (rp["ok"] and r1["ok"]):
+            sys.exit("oh1.py: POOLS STOP: a held-out pool still overlaps the training stream or F1c's set after %d redraw rounds"
+                     % REDRAW_MAX)
     h_init = ys.held({kk: v.detach() for kk, v in zip(names, plist)}) if v4 else None   # v4: held-out loss at step 0 (no flops)
     steps, nonfinite, rises, fparts = [], None, [], dict(train=0.0, rot=0.0, perseq=0.0, jvp=0.0, series_x=0.0, pool=0.0, late=0.0)
+    if cps:
+        fparts["chk1k"] = 0.0                                # v4 MSE: the n1k check (pool series every step goes to "pool")
     sprint = bool(E("YSTEPPRINT", ""))
 
     def xnext(k):
@@ -756,6 +878,24 @@ def run_oh1(arm, K, pool, label):
                         flops += series_flops(a["kR"], a["rsub"] / B)
                     Rst["k"], Rst["n1"] = k, float(zR[1].double().norm()) * (B / zR[1].shape[0]) ** 0.5
                     Rst["Rout"] = Rv * Rst["n1"] if math.isfinite(Rv) else float("inf")
+                if cps and fresh:                         # v4 MSE: the cap's point set is the pool plus the xsep set
+                    fp0 = flops
+                    ns2P = pool_norms(p64, u64, XP[0], a["kR"])       # this step's pool norms (also used by pool_check)
+                    flops += series_flops(a["kR"], XP[0].shape[0] / B)
+                    fparts["pool"] += flops - fp0
+                    k2 = a["kR2"] + 1
+                    nu2 = ns2P + nx2                      # the union's per-order squared norms (one series per set)
+                    rr = torch.stack([z.double().pow(2).reshape(z.shape[0], -1).sum(1) for z in zR])   # (kR+1, nj) per row
+                    rmin = [min(rootR.radius_from_norms(rr[:kk_, j].sqrt()) for j in range(rr.shape[1])) for kk_ in (k2, rr.shape[0])]
+                    hx = seq_hashes(xe)
+                    xin += sum(h_ in HP for h_ in hx)
+                    capx = dict(rho24_b=Rv2, rho32_b=Rv, rho24_bmin=rmin[0], rho32_bmin=rmin[1],
+                                rho24_po=rootR.radius_from_norms(ns2P[:k2].sqrt()), rho32_po=rootR.radius_from_norms(ns2P.sqrt()),
+                                xsep_in_pools=sum(h_ in HP for h_ in hx))
+                    Rv2 = rootR.radius_from_norms(nu2[:k2].sqrt())    # the cap's estimates: rho^_24, rho^_32 on pool + xsep
+                    Rv = rootR.radius_from_norms(nu2.sqrt())
+                    capx["r_bp24"] = _rat(capx["rho24_b"], Rv2)
+                    capx["r_bp32"] = _rat(capx["rho32_b"], Rv)
                 if line and zs is None:
                     zs, _ = series.taylor(p64, u64, xe, a["k"])
                     flops += series_flops(a["k"])
@@ -854,9 +994,33 @@ def run_oh1(arm, K, pool, label):
                 rec = dict(eta_star=eta_star, eta=eta, top=top, rho24=Rv2, rho32=Rv,
                            bind24=int(abs(eta_star) >= a["rcap"] * Rv2), bind32=int(abs(eta_star) >= a["rcap"] * Rv),
                            capped=capped, left24=int(abs(eta) >= Rv2), left32=int(abs(eta) >= Rv))
+                if cps:                                   # v4 MSE: the batch-only readout (never used) and the 1024 check
+                    rec.update(capx)
+                    tb_ = a["rcap"] * capx["rho32_b"] if math.isfinite(capx["rho32_b"]) else float("inf")
+                    rec["eta_b"] = math.copysign(min(abs(eta_star), tb_), eta_star)   # the step OH1 v4's batch cap would take
+                    rec["bind24_b"] = int(abs(eta_star) >= a["rcap"] * capx["rho24_b"])
+                    rec["bind32_b"] = int(abs(eta_star) >= a["rcap"] * capx["rho32_b"])
+                    rec["left24_b"], rec["left32_b"] = int(abs(eta) >= capx["rho24_b"]), int(abs(eta) >= capx["rho32_b"])
+                    if k % a["p1k"] == 0:
+                        fp0 = flops
+                        ns2K = pool_norms(p64, u64, X1K[0], a["kR"])
+                        flops += series_flops(a["kR"], X1K[0].shape[0] / B)
+                        fparts["chk1k"] += flops - fp0
+                        nuK = ns2K + nx2
+                        k2 = a["kR2"] + 1
+                        c1k = dict(rho24_1k=rootR.radius_from_norms(nuK[:k2].sqrt()), rho32_1k=rootR.radius_from_norms(nuK.sqrt()),
+                                   rho24_1kp=rootR.radius_from_norms(ns2K[:k2].sqrt()),
+                                   rho32_1kp=rootR.radius_from_norms(ns2K.sqrt()))
+                        c1k["r_2561k24"] = _rat(Rv2, c1k["rho24_1k"])
+                        c1k["r_2561k32"] = _rat(Rv, c1k["rho32_1k"])
+                        c1k["psize_bad"] = int(not (c1k["r_2561k24"] <= 2.0 and c1k["r_2561k32"] <= 2.0))   # nan counts as bad
+                        c1k["left24_1k"], c1k["left32_1k"] = int(abs(eta) >= c1k["rho24_1k"]), int(abs(eta) >= c1k["rho32_1k"])
+                        rec.update(c1k)
+                        ncheck += 1
+                        nbad1k += c1k["psize_bad"]
                 if a["pchk"] and k % a["pchk"] == 0:      # the same on the fixed npool-sequence pool; then the late readout
                     fp0 = flops
-                    pc = pool_check(p64, u64, names, plist, u, XP, a, nx2)
+                    pc = pool_check(p64, u64, names, plist, u, XP, a, nx2, ns2P if cps else None)
                     flops += pc.pop("_flops")
                     fparts["pool"] += flops - fp0
                     rec.update(pc)
@@ -893,7 +1057,8 @@ def run_oh1(arm, K, pool, label):
             if k == 1 or opt.state[plist[0]]["u"] is None:   # SOAP's skipped first step: no move, nothing read
                 rec = dict(eta_star=float("nan"), eta=0.0, top=float("nan"), rho24=float("nan"), rho32=float("nan"), bind24=0,
                            bind32=0, capped=0, left24=0, left32=0)
-            left = [kk for kk in ("left24", "left32", "left24_p", "left32_p") if rec.get(kk)]
+            left = [kk for kk in ("left24", "left32", "left24_p", "left32_p", "left24_b", "left32_b", "left24_1k", "left32_1k")
+                    if rec.get(kk)]                  # capset=pool: also the batch-only and 1024 estimates (conservative)
             rec["cls"] = "L" if left else "U"       # L: "left the estimate" (|eta| >= a rho^); U: "unclassified: inside the
             rec["k"], rec["Lb"] = k, (sum(Lb) / len(Lb) if Lb else float("nan"))   # root-test estimates at K = 24/32 on <set>"
             ew_ = "Snu_bar" if a["gain"] == "ppool" else ("nu2" if a["gain"] == "pool" else None)   # const: one common weight
@@ -914,6 +1079,12 @@ def run_oh1(arm, K, pool, label):
                     k, rec["eta_star"], rec["eta"], rec["rho24"], rec["rho32"], rec["bind24"], rec["bind32"], rec["cls"],
                     rec["g_ew"], (" | pool rho24 %.4g rho32 %.4g eta*_p %.4g" % (rec["rho24_p"], rec["rho32_p"], rec["eta_star_p"])
                                   if "rho24_p" in rec else "")), flush=True)
+                if cps and "rho32_b" in rec:
+                    print("  capset k=%d rho32 pool+xsep %.4g batch %.4g (batch/pool %.3g) bmin %.4g pool-only %.4g ; eta_b %.4g bind32_b %d%s"
+                          % (k, rec["rho32"], rec["rho32_b"], rec["r_bp32"], rec["rho32_bmin"], rec["rho32_po"], rec["eta_b"],
+                             rec["bind32_b"], (" | 1024: rho32 %.4g ratio256/1024 %.3g/%.3g (24/32) flag %d" % (
+                                 rec["rho32_1k"], rec["r_2561k24"], rec["r_2561k32"], rec["psize_bad"]) if "rho32_1k" in rec else "")),
+                          flush=True)
             bad_ = [nm for nm, v in zip(names, plist) if not bool(torch.isfinite(v).all())]
             if bad_ or not math.isfinite(eta):       # stop: name the first non-finite tensor (E10 item 5, class (i); possible bug)
                 nonfinite = nf_report(opt, names, plist, g, k, "parameters after step %d" % k)
@@ -961,6 +1132,27 @@ def run_oh1(arm, K, pool, label):
                                             late="line optimum on 25 points in [-top, top] (top = %g rho^_u at each order) on the "
                                                  "pool; a one-direction stand-in, not the room in R and not the best step; "
                                                  "edge24/32 = 1: cap-set" % a["rcap"])))
+    if cps:                                                  # v4 MSE leg: the cap's point set, the pools, the 1024 checks
+        bp = [r_ for r_ in steps if math.isfinite(r_.get("r_bp32", float("nan")))]
+        info.update(capset=dict(
+            pools=pools, xsep_in_pools=xin, checks=ncheck, checks_bad=nbad1k,
+            pool_size="pool size not sufficient" if nbad1k else "256 pool within 2x of the 1024 pool at every check",
+            n_bp=len(bp)))
+        info["schema"].update(capset=CAP_F, check1k=K1_F)
+        info["schema"]["labels"].update(
+            rho="root-test ESTIMATE along u (rootR.py, finite K); rho24/rho32 (the cap's): the fixed %d-sequence held-out pool plus "
+                "the xsep set of %d sequences (union of per-order squared norms, one series per set); _b: the xsep set alone (OH1 v4's "
+                "batch cap; logged, never used); _bmin: the minimum of the per-row root tests on the xsep rows; _po and _p: the pool "
+                "alone; _u: pool plus xsep (= the cap's); _1k: the %d-sequence check pool plus xsep, _1kp: that pool alone; never R"
+                % (a["npool"], min(a["jsub"], B), a["n1k"]),
+            capset="capset=pool: the pool is a stand-in for the data's inputs (BEST_STEP L40, §2); only its inputs enter, never "
+                   "its targets; the batch / pool and 256 / 1024 ratios are spreads between estimates, not error bounds",
+            cls="L = left the estimate (|eta| >= a logged rho^: the union's, the batch-only, the pool's on check steps, the 1024 "
+                "union's on check steps); U = unclassified: inside the root-test estimates at K = %d/%d on those sets. Never "
+                "'inside R' (E10 item 5)" % (a["kR2"], a["kR"]),
+            psize="every %d steps: r_2561k = rho^(256 + xsep) / rho^(1024 + xsep) at each order; psize_bad = 1 when either is "
+                  "> 2 (factor 2, owner cd6af47) or undefined: the run's reading is then 'conditional on pool size not sufficient'"
+                  % a["p1k"])
     return hl, diag, mem, info
 
 
@@ -998,6 +1190,25 @@ def main():
                       (sl[-1]["flops"] if sl else 0) / F_FWD / ns_,
                       " ".join("%s %.1f" % (k_, v_ / F_FWD / ns_) for k_, v_ in info["flops_parts"].items()), mem, info["mem_diag"]),
                   flush=True)
+        if "capset" in info:                               # v4 MSE leg: batch / pool rho^ by phase, binds, the 1024 checks
+            cs = info["capset"]
+            for lo_, hi_ in ((1, 100), (100, 300), (300, 10 ** 9)):
+                ph = [r_ for r_ in info["steps_log"] if lo_ < r_["k"] <= hi_ and "r_bp32" in r_]
+                for o_ in (24, 32):
+                    v_ = sorted(r_["r_bp%d" % o_] for r_ in ph if r_["r_bp%d" % o_] == r_["r_bp%d" % o_])
+                    print("CAPSET phase %d<k<=%s order %d: steps %d ; batch/pool rho^ median %.4g max %.4g, >2 on %d (%.3f) ; "
+                          "bind (pool cap) %d ; bind (batch cap, not used) %d" % (
+                              lo_, hi_ if hi_ < 10 ** 9 else "K", o_, len(ph), v_[len(v_) // 2] if v_ else float("nan"),
+                              v_[-1] if v_ else float("nan"), sum(x_ > 2 for x_ in v_), sum(x_ > 2 for x_ in v_) / max(len(v_), 1),
+                              sum(r_["bind%d" % o_] for r_ in ph), sum(r_["bind%d_b" % o_] for r_ in ph)), flush=True)
+            for r_ in info["steps_log"]:
+                if "rho32_1k" in r_:
+                    print("CAPSET 1024 check k=%d: rho^ 256+xsep / 1024+xsep = %.4g (24) %.4g (32) ; flag %d" % (
+                        r_["k"], r_["r_2561k24"], r_["r_2561k32"], r_["psize_bad"]), flush=True)
+            print("CAPSET checks %d, over 2x %d: %s ; xsep rows found in a pool %d ; pools: %s" % (
+                cs["checks"], cs["checks_bad"], cs["pool_size"], cs["xsep_in_pools"],
+                " ".join("%s seed %d redrawn %d hashlist %s" % (r_["label"], r_["seed"], r_["redrawn"], r_["hashlist_md5"])
+                         for r_ in (cs["pools"]["pool"], cs["pools"]["check"]))), flush=True)
         res.append(dict(arm=arm, hl=hl, diag=diag, mem=mem, end=end, info=info))
         if out:
             with open(out + ".tmp", "w") as fh:            # rev 6 F8: atomic write (a reader never sees a partial file)

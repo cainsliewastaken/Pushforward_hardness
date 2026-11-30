@@ -3,7 +3,7 @@
 # derived design arms on top of it, CE, seed 5, K steps.  Order: check_repro.sh, then a smoke run (SMOKE steps), then the full run;
 # the runs go through runq.sh.  Provenance as sweep0b.sh: clean bs_optimizer tree, check_repro log, md5 of every file the result
 # depends on, recorded at start and end and compared.
-# Usage: run_oh1.sh [K]   (K=600)   env: ARMSET=v1|v2|v3|v4 (v4: also SPS or T6=1, ARMI, YCONMD5, for mse P1_FILE/P1_MD5; see the v4 block), SMOKE=n (only the smoke run, n steps), YSEEDS (default "5"), OUT (default below),
+# Usage: run_oh1.sh [K]   (K=600)   env: ARMSET=v1|v2|v3|v4 (v4: also SPS or T6=1, ARMI, YCONMD5 (mse: the OH1v4_MSE contract md5; P1/F21 file fixed in the script); see the v4 block), SMOKE=n (only the smoke run, n steps), YSEEDS (default "5"), OUT (default below),
 #   YLOSS=ce|mse, ARMI=i (v3: only arm i of the set -- one queue line per arm and seed, each under its own lane lock RUNQ_LOCK),
 #   YCONMD5 (v3: md5 of the pinned, committed contract; required)
 set -u
@@ -60,6 +60,7 @@ if [ "${ARMSET:-v1}" = v4 ]; then   # OH1 v4 (contract active/inbox/2026-11-30_O
   # at 0.999 rho^_32 (owner's guard); per-step log; every 10 steps the 256-sequence pool check and the late-phase readout.
   C='"basis":"samp","prec":"gn","trans":"gnd","gne":2,"lamavg":"pi1","eta":"jvp","xfit":1,"xsep":1,"jsub":32,"lean":0,"ktr":1,"gdeg":1,"kedge":1,"edge":"R","rint":1,"kR":32,"kR2":24,"cap2":1,"rcap":0.999,"plog":1,"pchk":10,"npool":256,"late":1,"tre":50,"geps":0.05,"nkap":8,"rise":50,"xchi":10'
   C2='"basis":"samp","prec":"gn","trans":"gnd","gne":2,"rint":10,"gain":"const"'
+  CM='"capset":"pool","p1k":50,"n1k":1024'   # OH1v4_MSE: added to arms 1-3 for YLOSS=mse only (below)
   ARMS="[{\"opt\":\"soap\",\"lr0\":$SOAPLR},{$C,\"gain\":\"ppool\"},{$C,\"gain\":\"const\"},{$C,\"gain\":\"pool\"},{$C2,\"eta\":\"jvp\",\"xfit\":1}]"
   NARMS=5
   OUT=${OUT_V4:-$SCRATCH/hn_logs/bso_OH1_v4_${LOSS}${SMOKE:+_smoke}}; mkdir -p $OUT
@@ -68,12 +69,22 @@ if [ "${ARMSET:-v1}" = v4 ]; then   # OH1 v4 (contract active/inbox/2026-11-30_O
   [ -n "${ARMI:-}" ] || { echo "ARMSET=v4 runs one arm per call: set ARMI (1, 2, 3 or 4)"; exit 2; }
   [ "$ARMI" != 0 ] || { echo "ARMSET=v4: arm 0 is published SOAP (F1c), the reference; it is not rerun (contract)"; exit 2; }
   if [ "$ARMI" = 3 ] && [ "${YSEEDS:-5}" != 5 ]; then echo "ARMSET=v4: arm 3 runs at seed 5 only (contract, a4 R-S3)"; exit 2; fi
-  if [ "$LOSS" = mse ]; then   # the MSE leg waits for P1's result (contract): a COMMITTED file naming it, checked by path and md5
-    : "${P1_FILE:?ARMSET=v4 YLOSS=mse: the MSE leg waits for P1 (contract); set P1_FILE (repo-relative path of the committed P1 result) and P1_MD5}"
-    : "${P1_MD5:?ARMSET=v4 YLOSS=mse: set P1_MD5 (md5 of P1_FILE as committed)}"
+  if [ "$LOSS" = mse ]; then   # the MSE leg waits for P1's result (contract): a COMMITTED file naming it, checked by path and md5.
+    # OH1v4_MSE (contract active/inbox/2026-11-30_OH1v4-MSE-rev2.md, md5 fa272f21..., signed ALL_FOUR_PASS): P1's result is F21,
+    # committed as the merged fact draft below (immutable once merged; knowledge/soap/FACTS.md is not pinned because later merges
+    # change its md5).  Fixed here, not taken from the environment.
+    P1_FILE=bs_optimizer/knowledge/inbox/merged/2026-11-30_1220_knowledge-admin_P1-rough-fact-draft.md
+    P1_MD5=b8f723beb654ecd998e06c617aecc2eb
     git -C $GITDIR ls-files --error-unmatch "$P1_FILE" >/dev/null 2>&1 || { echo "ARMSET=v4: P1 result $P1_FILE is not committed"; exit 2; }
     [ -z "$(git -C $GITDIR status --porcelain -- "$P1_FILE")" ] || { echo "ARMSET=v4: P1 result $P1_FILE has uncommitted changes"; exit 2; }
     [ "$(md5sum < $GITDIR/$P1_FILE | cut -c1-32)" = "$P1_MD5" ] || { echo "ARMSET=v4: P1 result $P1_FILE md5 is not P1_MD5 $P1_MD5"; exit 2; }
+    grep -q '^## F21' $GITDIR/$P1_FILE || { echo "ARMSET=v4: P1 result $P1_FILE does not hold F21"; exit 2; }
+    # The MSE leg's cap: the root test on the 256-sequence held-out pool plus the xsep set every step (capset=pool), the 1024 check
+    # every 50 steps, content-hash disjoint pools (oh1.py).  Arms 1-3 only (the contract's runs); T3c (arm 4) is CE only.
+    [ "$ARMI" != 4 ] || { echo "ARMSET=v4 YLOSS=mse: arm 4 (T3c) is not in the MSE contract's runs"; exit 2; }
+    ARMS="[{\"opt\":\"soap\",\"lr0\":$SOAPLR},{$C,\"gain\":\"ppool\",$CM},{$C,\"gain\":\"const\",$CM},{$C,\"gain\":\"pool\",$CM},{$C2,\"eta\":\"jvp\",\"xfit\":1}]"
+    CONTRACT0=$CONTRACT; CONTRACT0_MD5=8a2fa97a622da0dda1487d7a9c71fba9   # OH1_v4.md: everything the MSE contract does not state
+    CONTRACT=bs_optimizer/active/inbox/2026-11-30_OH1v4-MSE-rev2.md       # pinned (F2); YCONMD5 is this file's md5 (fa272f21...)
   fi
   # Timeout (contract: "set from T6's measured s/step (1.5 x 600 x s/step per run)"): SPS = T6's measured seconds per step.
   # For T6 itself (before any measurement) set T6=1: SPS = 8 (code audit: generous, so T6 cannot time out before it measures;
@@ -82,6 +93,7 @@ if [ "${ARMSET:-v1}" = v4 ]; then   # OH1 v4 (contract active/inbox/2026-11-30_O
   : "${SPS:?ARMSET=v4: SPS (seconds per step measured in T6) must be set; T6=1 for the T6 runs themselves}"
 fi
 CONTRACT=${CONTRACT:-}
+CONTRACT0=${CONTRACT0:-}
 tmo() {   # tmo STEPS: the run's timeout in seconds; v4: ceil(1.5 x STEPS x SPS) (+ TSTART: 0 for runs of 100 steps or more, as
           # the contract; 120 s for shorter smoke-sized runs, a start-up allowance (imports, the batch pool, the first series),
           # disclosed, not in the contract; TSTART overrides)
@@ -96,7 +108,7 @@ if [ -n "${ARMI:-}" ]; then
   [ "$ARMI" -lt "$NARMS" ] || { echo "ARMI=$ARMI: the set has $NARMS arms"; exit 2; }
   TAG=_a${ARMI}_s$(echo ${YSEEDS:-5} | tr ' ' '-')
 fi
-SCOPE="bs_optimizer/bench${CONTRACT:+ $CONTRACT}"   # what a run uses: the bench code and its pinned files (owner rule, charter appendix)
+SCOPE="bs_optimizer/bench${CONTRACT:+ $CONTRACT}${CONTRACT0:+ $CONTRACT0}"   # what a run uses: the bench code and its pinned files (owner rule, charter appendix)
 provcmp() {   # owner rule: only bs_optimizer/bench and the pinned files count; doc-only commits never fail a run
   local sh eh sb eb n
   read -r _ sh _ sb <<< "$(echo "$START" | head -1)"; read -r _ eh _ eb <<< "$(echo "$END" | head -1)"
@@ -113,6 +125,8 @@ prov() {
   md5sum $CODE/run_oh1.sh $CODE/oh1.py $CODE/test_oh1.py $([ "${ARMSET:-v1}" = v4 ] && echo $CODE/oh1v4_summary.py) $BENCH/bso.py $BENCH/series.py $BENCH/rootR.py $BENCH/yardstick_seq.py \
          $BENCH/runq.sh $BENCH/check_repro.sh $SOAPPY
   [ -n "$CONTRACT" ] && { echo "pinned contract:"; md5sum $GITDIR/$CONTRACT 2>&1; }
+  [ -n "$CONTRACT0" ] && { echo "pinned base contract:"; md5sum $GITDIR/$CONTRACT0 2>&1; }
+  [ -n "${P1_FILE:-}" ] && { echo "P1 result (MSE guard):"; md5sum $GITDIR/$P1_FILE 2>&1; }
 }
 # Nested-lock guard (fix 2026-11-29: the node ran this script under runq.sh, and the inner runq calls waited for the lock their
 # own parent held).  If the lock in use (RUNQ_LOCK or the global one) is owned by an ancestor of this shell, we are already
@@ -134,6 +148,10 @@ if [ -n "$CONTRACT" ]; then   # F2: the contract is committed and is the audited
   git -C $GITDIR ls-files --error-unmatch "$CONTRACT" >/dev/null 2>&1 || { echo "ABORT: contract $CONTRACT not committed"; exit 3; }
   [ "$(md5sum < $GITDIR/$CONTRACT | cut -c1-32)" = "$YCONMD5" ] || { echo "ABORT: contract md5 is not YCONMD5 $YCONMD5"; exit 3; }
 fi
+if [ -n "$CONTRACT0" ]; then  # OH1v4_MSE: the base contract (OH1_v4.md) is also committed and unchanged
+  git -C $GITDIR ls-files --error-unmatch "$CONTRACT0" >/dev/null 2>&1 || { echo "ABORT: base contract $CONTRACT0 not committed"; exit 3; }
+  [ "$(md5sum < $GITDIR/$CONTRACT0 | cut -c1-32)" = "$CONTRACT0_MD5" ] || { echo "ABORT: base contract md5 is not $CONTRACT0_MD5"; exit 3; }
+fi
 START=$(prov)
 if [ -n "$(git -C $GITDIR status --porcelain -- $SCOPE)" ]; then echo "ABORT: bs_optimizer/bench or a pinned file has uncommitted changes"; exit 3; fi
 if [ -n "${SMOKE:-}" ] && [ -n "${SKIP_REPRO:-}" ]; then R="REPRO OK (skipped: debug smoke; log none)"; else R=$(repro); fi; echo "$R"
@@ -151,6 +169,9 @@ run() {   # run LABEL STEPS SEED FILE ARMJSON   (one process per arm: each well 
   echo "run $1: $2 steps, timeout $TM" >> $OUT/provenance$TAG.txt
   RQ $1 env YDEV=cuda YSEED=$3 YLOSS=$LOSS YARMS="$5" YOUT=$OUT/$4.json \
     timeout $TM shifter --image=nersc/pytorch:26.01.01 python -u $CODE/oh1.py $2 > $OUT/$4.log 2>&1
+  local rc=$?
+  grep -h '^POOLS' $OUT/$4.log 2>/dev/null | sed "s/^/run $1: /" >> $OUT/provenance$TAG.txt   # OH1v4_MSE: pool draws, overlap counts, hash-list md5s
+  return $rc
 }
 arm() { shifter --image=nersc/pytorch:26.01.01 python -c "import json,sys; print(json.dumps([json.loads(sys.argv[1])[int(sys.argv[2])]]))" "$ARMS" $1 2>/dev/null; }
 if [ -n "${ARMI:-}" ]; then ARMLIST=$ARMI; SARMS=$(arm $ARMI); SN=1; else ARMLIST=$(seq 0 $((NARMS - 1))); SARMS=$ARMS; SN=$NARMS; fi
