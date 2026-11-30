@@ -136,3 +136,19 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=d1e934449fb4b72b3765844ca0150507 items=R-H0a,R-H0
 ROW: PASS
 SIGN gate=P3 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=d1e934449fb4b72b3765844ca0150507 items=R-H0,R-H00,R-H1,R-H3,R-H8
+
+---
+# theory_admin:t6, after-result audit of the P3 rev 2 derivation (2026-11-29)
+RULINGS: BEST_STEP line 23 "No distributional form (no Gaussian) is assumed." obeyed (Gaussian numbers are [illustration: Gaussian] only); line 23 "No per-mode trust levels." Theorem 7's computed λ is an OWNER QUESTION deferred to any design that adopts it; line 21 "no partial sum is a result" obeyed (m = 1 labelled a truncation); line 189 (CE per-mode) and line 191 (end loss) obeyed.
+QUOTE: bs_optimizer/theory/inbox/merged/2026-11-29_P3-worker_memory-gain-derivation-rev2.md | **The gain itself is a truncation.** χ is BEST_STEP Theorem 12's shrinkage under its hypothesis that the conditional mean is affine in the one reading.
+- R-H0p: PASS with correction A1 (that sentence is read as DESIGN M3's per-direction gain, not Theorem 12's χ_k; DESIGN.md line 3).
+- Proofs checked line by line; corrections A2–A6 (k_D > 206; drift condition sufficient with ε/2 each, not "iff"; current-reading coupling (1−χ)((k_ν−1)−c)a₀ and its 0.05 not reproduced; Corollary 4's criterion; Theorem 5 "no averaging lag" struck) and Theorem 7's hypotheses. Details: `$SCRATCH/hn_logs/held/theory_admin6/P3_derivation_audit.md`.
+- Merged to `theory/MEMORY_GAIN.md` with an audit header; the admin's corrections await a separate calibrated theory instance.
+SCORED: P3 derivation | t5: unclipped w = χ exactly | w = χ (Lemma 0(i)); sims ±0.008 | held | exact identity
+SCORED: P3 derivation | t5: unbounded step variance unclipped | infinite with a density at 0; moment-unbounded with finite data | held | Theorem 1 remark
+SCORED: P3 derivation | t5: item 2 bias O(1/T_avg), T_avg beyond refresh, pooling or shrinkage forced (70%) | O(T⁻²) corrected; T_min 206–400 > pf 10; pooling forced (Cor. 4) | held | first order, predictable estimator
+SCORED: P3 derivation | t5: item 3 names a second dropped term (55%) | floor v_pool, not rotation or σ² drift | missed | named candidates were not the term
+SCORED: P3 derivation | t3: item-1 Gaussian table | Gaussian illustration only; sparse law 0.34 | missed | Gaussian-based
+SCORED: P3 derivation | t3: T ≳ 130 | 206 / 400 distribution-free; 131 Gaussian | missed | Gaussian moment
+SCORED: P3 derivation | t3: pooling forced; item 3 | held | held |
+VERDICT (derivation): PASS for merge with corrections A1–A6.

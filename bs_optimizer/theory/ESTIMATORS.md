@@ -8,6 +8,7 @@ Theory admin, 2026-11-29. This file was written after the OH1-r3 miss, so that e
 **Conventions:**
 - Notation as BEST_STEP §2 and `DESIGN.md`.
 - Marks: **[exact]**, **[truncation: what, parameter]**, **[open]**.
+- **[model: what]** (added by theory admin t6, 2026-11-29): a statement that holds only under an assumed law or noise model. It is an illustration, not a theory result (BEST_STEP §1 line 23); a design that relies on it raises an `OWNER QUESTION:` (R-H0p).
 - Numbers from runs are facts with their labels, not theory. They are cited, not proved.
 
 ## E1. The batch-reading noise from one batch [exact]
@@ -26,9 +27,10 @@ Theory admin, 2026-11-29. This file was written after the OH1-r3 miss, so that e
 - **Remedy [exact]:** read the scale on sequences that no later step trains on (`xsep=1` in `bench/oh1.py`). Then the setting holds, with those sequences' targets in $\mathcal I_t$.
 - **Fact, not theory:** at CE, seed 5, OH1-r3 arm 10 against arm 1, this changed the end loss by less than the run noise (1.4987 against 1.4971; σ_r ≈ 0.003). The setting matters for the derivation; its numerical effect was small there.
 
-## E3. The clipped single-reading gain [exact under the stated model]
+## E3. The clipped single-reading gain: a Gaussian illustration [model: Gaussian innovation; not a theory result]
+**Status (theory admin t6, 2026-11-29; `$SCRATCH/hn_logs/held/theory_admin6/RULINGS.md` Part D items 1–4).** BEST_STEP §1 (line 23): "No distributional form (no Gaussian) is assumed." Every number in this section holds only under the Gaussian model below. It illustrates how the clip and a single ν² bias the gain. It is not a theory result, and it is not a bound for other laws. A design that uses these numbers as constants is an `OWNER QUESTION:` under R-H0p (owner, 2026-11-29: the rulings bind the theory; a design choice that uses an excluded model goes to the owner).
 **Model.**
-- One direction; true gain χ (BEST_STEP Theorem 12, DESIGN M3).
+- One direction; true gain χ of DESIGN M3's scalar reading. This is a weight-basis truncation. It is not BEST_STEP Theorem 12's per-kernel-mode χ_k (DESIGN.md line 3). Theorem 12's affine form is the degree-1 (m = 1) truncation of Theorem 13's series, and it is exact only under Theorem 12's hypothesis (squared error; for cross-entropy the per-mode form is not proved, BEST_STEP §8 line 189).
 - Gaussian innovation ν with E[ν²] = P⁻ + ς², read once per step.
 - The estimate is $\hat\chi=\max(0,1-\hat\varsigma^2/\nu^2)$, with no averaging over time.
 
@@ -46,12 +48,12 @@ Theory admin, 2026-11-29. This file was written after the OH1-r3 miss, so that e
 - Two halves: with $a,b$ independent $N(0,1)$, $\hat\varsigma^2/\nu^2=C^2$ with $C$ standard Cauchy, so $\mathbb E(1-C^2)_+=\frac1\pi\int_{-1}^1\frac{1-c^2}{1+c^2}dc=1-\frac2\pi$. Also $\nu^2-\hat\varsigma^2=(a^2-b^2)\varsigma^2$ with $a^2-b^2=UV$, where $U,V$ are independent $N(0,2)$, so $\mathbb E(a^2-b^2)_+=\frac12\mathbb E|UV|=\frac2\pi$.
 - Checked by 2e6-draw simulation (0.363/0.636 and 0.158/0.491 at 31 degrees of freedom).
 
-**Meaning.** Where the true gain is 0, the clipped single-reading estimate makes the step follow the batch reading with weight about 0.48–0.64. This holds even with the exact noise variance, because the single ν² is the problem.
+**Meaning (under the Gaussian model only; label by t6).** Where the true gain is 0, the clipped single-reading estimate makes the step follow the batch reading with weight about 0.48–0.64. This holds even with the exact noise variance, because the single ν² is the problem. [model: these sizes are for the Gaussian model above; for a general law the sign of the effect holds, since $(1-\hat\varsigma^2/\nu^2)_+\ge0$ with positive probability of being $>0$, and the sizes do not carry over; see `MEMORY_GAIN.md` Theorem 1 for the distribution-free values (e.g. 0.34 for a sparse law).]
 - **[open]** The bias after the code's time-averaging (`bso.pi1_update`, level-2 gain with a kurtosis rule) is not derived. The measured mean χ̂ along OH1-r3 was 0.44–0.49 (fact, 3 seeds, preliminary).
 
 ## E4. Ratios of sums [truncation: pooling over T steps or over the directions of a tensor]
-- **Statement.** $\hat\chi=1-\sum\hat\varsigma^2/\sum\nu^2$ over T independent readings with constant moments has relative error of order $\sqrt{2/T}$ in the denominator. The clip bias at χ = 0 falls like $\sqrt{2/T}$, so a bias below 0.05 needs about $T\gtrsim130$ readings [truncation: constant moments over the window; first-order in $1/\sqrt T$].
-- **Pooling across the directions of a tensor** (`gain=pool`) uses directions in place of time. It gives the energy-weighted mean gain $\sum P^-_q/\sum(P^-_q+\varsigma_q^2)$, exact as the gain of the summed reading [exact]. Used per direction, it over-gains the low-SNR directions [truncation: equal SNR within the tensor assumed].
+- **Statement.** $\hat\chi=1-\sum\hat\varsigma^2/\sum\nu^2$ over T independent readings with constant moments has relative error of order $\sqrt{(\kappa-1)/T}$ in the denominator, with $\kappa=\mathbb E\nu^4/(\mathbb E\nu^2)^2$ the kurtosis of the reading (a moment, measurable from the readings; no distributional form). The clip bias at χ = 0 falls like the same factor [truncation: constant moments over the window; first-order in $1/\sqrt T$]. **The earlier $\sqrt{2/T}$ and "$T\gtrsim130$ for a bias below 0.05" are the Gaussian case $\kappa=3$** (corrected by theory admin t6, 2026-11-29; RULINGS Part D item 5): a design that takes them as its horizon is an `OWNER QUESTION:`; otherwise κ is measured.
+- **Pooling across the directions of a tensor** (`gain=pool`) uses directions in place of time. It gives the energy-weighted mean gain $\sum P^-_q/\sum(P^-_q+\varsigma_q^2)$, exact as the gain of the summed reading [exact]. (Label, t6: in the affine (degree-1) form; that form is the m = 1 truncation of BEST_STEP Theorem 13 unless Theorem 12's hypothesis holds.) Used per direction, it over-gains the low-SNR directions [truncation: equal SNR within the tensor assumed].
 - **[open]** An estimator with bias below a stated level at low χ, per direction or per kernel mode, with its averaging horizon as a parameter and a drift condition on $\sigma_k^2$. This is the task P3.
 
 ## E5. Past-batch gradients re-evaluated at the current weights [exact in sign of the dependence; size open]
@@ -77,7 +79,7 @@ Theory admin, 2026-11-29. This file was written after the OH1-r3 miss, so that e
 ## E9. CG on a right-hand side outside range(G) [exact; finding from the code trace, 2026-11-29]
 - **Statement.** DESIGN O1: "$\bar g\in\mathrm{range}(\Psi^\top)=\mathrm{range}(G)$". O2: every exact form of $G^+$ acts on the range. A first moment built from gradients at earlier weights, such as SOAP's m, need not lie in range(G(θ)): G's null directions move with θ.
 - **Consequence.** CG on $Gu=-m$ (singular G, m with a null-space part) does not converge. The null-space component of the residual stays, and the iterates' null components can grow through rounding. So "CG on m" is not $-G^+m$.
-- **The theory's object** is $-G^+P_{\mathrm{range}}m$: project m onto range(G), or remove the known exact null directions, before the solve. Apply the same check to any right-hand side not computed at θ.
+- **The order-1 stand-in's object** is $-G^+P_{\mathrm{range}}m$ [truncation: order 1, kernel at the current θ, R dropped; DESIGN O1: "a stand-in, not the best step"]: project m onto range(G), or remove the known exact null directions, before the solve. (Corrected by theory admin t6, 2026-11-29, RULINGS Part D item 6: the earlier "the theory's object" conflicted with BEST_STEP §0 line 9 "no frozen kernel; nothing is truncated" and §1 line 22 "the kernel is the one at the end of the step". The theory's own null-space rule is BEST_STEP Theorem 6.1, with the end-of-step kernel $K(\theta')$.) Apply the same check to any right-hand side not computed at θ.
 - **Code-trace finding** (`$SCRATCH/hn_logs/held/theory_admin3/codetrace_P1_P4_P5_P6.md`, a sub-auditor's measurement on the saved tensors; spot-check pending):
   - g_D and corner d are orthogonal to the network's exact null directions (the attention q/k and v/o symmetries, and the LayerNorm scale) to 1e-14;
   - m is not: a 2e-2 component;

@@ -4,44 +4,46 @@ Theory admin, 2026-11-29. Each account says which statement of BEST_STEP or `DES
 
 The results are facts with their labels (preliminary unless stated). Numbers are from the cited logs.
 
+**Scope (theory admin t6, 2026-11-29; `$SCRATCH/hn_logs/held/theory_admin6/RULINGS.md` Part D items 9–14).** BEST_STEP §8 (line 191) lists as not proved: "Anything about more than one step or about the final loss." Where an account below explains an end loss, a per-flop outcome over training, or a mechanism over many steps, that part is a **facts-based model, not theory**, and is marked so. Theory statements cited inside it (Theorems 5, 9, 10, 12; DESIGN O1–O5) are one-step statements about one state; they do not by themselves predict the end of a run. Predictions of end loss are facts-based predictions; their misses are not theory misses.
+
 **Merged from:**
 - `inbox/merged/2026-11-29_theory-admin_accounts-A2-A3-A5.md` (accounts 1–3);
 - the theory admin's after-run notes in `$SCRATCH/hn_logs/held/theory_admin3/` (accounts 4–5);
 - `inbox/merged/2026-11-29_1600_theory-admin5_corrections-knowledge-flags.md` (theory admin instance 5; corrections C1–C4 in (2), (4), (7), from the knowledge admin's verified flags `$SCRATCH/hn_logs/held/knowledge_admin4/FLAGS_2026-11-29.md`).
 
 ## (1) A3: SOAP is ahead of Adam per step; on CE Adam is ahead per flop; on MSE SOAP is ahead (AF3, AF4)
-- **Account.** BEST_STEP decides one step, not training (§8). The per-step lead is an operator effect: SOAP's Kronecker eigenbasis is a closer stand-in for the Gauss–Newton operator than a diagonal (DESIGN O1–O3). SOAP costs about 1.38× Adam per step.
-  - **On CE**, late steps are limited by information. With batch 32, the batch best step follows conditional means, and Theorem 12 shrinks noisy modes. A better operator on a noisy gradient gains less than its cost.
-  - **On MSE**, the residual is ill-conditioned across kernel modes. Errors cost in proportion to the eigenvalue (DESIGN O3), so the operator matters more.
-- **Status.** [open]. The direction was not predicted from the theory: the prediction rested on weak facts, which is R-H2b cause (1), not a theory gap.
+- **Account [facts-based model, not theory; §8 line 191].** BEST_STEP decides one step, not training (§8). The per-step lead is read as an operator effect: SOAP's Kronecker eigenbasis is a closer stand-in for the Gauss–Newton operator than a diagonal (DESIGN O1–O3). SOAP costs about 1.38× Adam per step.
+  - **On CE**, late steps are limited by information. With batch 32, the batch best step follows conditional means. Theorem 12 shrinks noisy modes in its affine (m = 1) form, which is exact only under its hypothesis (squared error). For cross-entropy the per-mode form is not proved (BEST_STEP §8 line 189). A better operator on a noisy gradient gains less than its cost.
+  - **On MSE**, the residual is ill-conditioned across kernel modes. Errors cost in proportion to the eigenvalue (DESIGN O3 [truncation: order 1, kernel at θ, R dropped]), so the operator matters more.
+- **Status.** [open]. The theory gives no prediction of per-flop outcomes over training (§8 line 191). The prediction was a facts-based prediction resting on weak facts, and its miss is a miss of that prediction, not of the theory. (Corrected by t6: the earlier text called it "R-H2b cause (1), not a theory gap".)
 - **Consistent with:** A1 stage 3 (P2) on CE, with information about 0.95 of the order-averaged one-step split at θ_150 and θ_500 (1 seed, preliminary).
 
 ## (2) A5: line-optimal tail steps raise the end loss (F16, F17)
-- **Account.** The line optimum is a one-step quantity (Theorems 5 and 9 at fixed $\mathcal I$). The end loss involves every later step (§8).
+- **Account [facts-based model, not theory; §8 line 191].** The line optimum is a one-step quantity (Theorems 5 and 9 at fixed $\mathcal I$). The end loss involves every later step (§8).
   - SOAP's direction carries batch noise. Scaling it scales signal and noise together. The noise deposited in the weights accumulates, and the decay of the schedule is what damps it.
   - Fresh sequences that inform only the scale cannot remove the direction's noise.
 - **Status.** [open]. R-H2b cause (1): a one-step truncation was used for a multi-step quantity.
 - **Admissible seeds** (correction C1, 2026-11-29): 5 and 7 only (Δ −0.0046 and −0.0057 × floor). Seed 6 is not admissible (F17: FRESH SETS OVERLAP 6, exit 4). The merged source's "on all 3 seeds" is superseded; its P7 (Δ positive on at least 2 seeds) stays missed.
-- **What it points to:** BEST_STEP §7's remedy. Minimise the expected objective given the batch (Theorem 9), with the conditional mean per mode $\bar e_k=m_k+\chi_k(\hat e_k-m_k)$ (Theorem 12) in place of the raw batch residual.
+- **What it suggests (a design hypothesis, not a theory consequence for the end loss):** minimise the expected objective given the batch (Theorem 9), with the conditional mean of Theorem 13 (the infinite series in the moments) in place of the raw batch residual. The per-mode form $\bar e_k=m_k+\chi_k(\hat e_k-m_k)$ (Theorem 12) is that series' m = 1 truncation, exact only under Theorem 12's hypothesis (squared error). Whether this lowers the end loss is not decided by the theory (§8).
 
 ## (3) A2: leaving the root-test estimate of R does not separate SOAP's MSE stalls (F15)
 - **Account.** R bounds where the best step is sought (Theorem 5). No theorem says that a step outside R raises the loss. The stall is a multi-step plateau (§8).
   - Fine and failing runs are both far outside the estimate at almost every step. The estimator is also not validated at $m\gg1$.
 - **Status.** [open]. The prediction (branch C at 20%, with B the most likely) held in its mixed outcome.
-- **For designs:** do not cap steps at an estimate of R. R matters where a truncated series stands in for the loss, and there only inside the radius (ESTIMATORS E7).
+- **For designs:** the step's cap is the edge of R (BEST_STEP §0 line 9: "The only cap is the edge of $R$"; ESTIMATORS E10). An estimate of R too inaccurate for a decision is replaced by a better estimate (R-H2a), never by dropping the cap. A truncated series stands in for the loss only inside the radius (ESTIMATORS E7). (Corrected by theory admin t6, 2026-11-29, RULINGS Part D item 11: the earlier line "do not cap steps at an estimate of R. R matters where a truncated series stands in for the loss" contradicted the cap ruling and E10 item 1.)
 
 ## (4) OH1-r3 step 1: the per-direction clipped gain made the design worse than v2 (CE, 3 seeds; diagnostics at seed 5)
 - **Account.** The gain estimator `gain=pi1` is a stand-in for M3's χ: one reading per direction per step, clipped at 0 (ESTIMATORS E3).
-  - It made the step follow batch noise with weight about 0.5, where the true gain is about 0.
+  - Under E3's Gaussian illustration [model], a true gain of 0 would make the step follow batch noise with effective weight about 0.48–0.64 (E3 table, w column). The true χ along OH1 is not known (below), so this is a model reading, not a measurement of the effect.
   - Noise in the direction lowers O4's $\eta^*$, because noise adds to $u^\top Gu$ and not to $\bar g\cdot u$. The measured η was 3–10× below v2's from step 50.
-  - The descent slowed once the signal stopped dominating.
+  - The descent slowed once the signal stopped dominating [facts-based model of a multi-step outcome, not theory; §8 line 191].
 - **Status.** [open], with the diagnostic held in direction:
   - pooled gain 1.3741 against pi1's 1.4971 and v2's 1.3320 (seed 5);
   - reading the scale on separate sequences changed nothing (1.4987);
   - the cap was ruled out by the per-step curves.
-- **The remaining gap** (pool +0.04 against v2's fixed 0.1, opening after step 100) matches DESIGN M4: the gain should decay as the prior sharpens. The pooled ratio stays at 0.15–0.27 (ESTIMATORS E4). [open: it is tested by control arm 3 of the OH1-r3 main run.]
+- **The remaining gap** (pool +0.04 against v2's fixed 0.1, opening after step 100; an end-loss gap, so this reading is a facts-based model, not theory) is consistent with DESIGN M4: the gain should decay as the prior sharpens. The pooled ratio stays at 0.15–0.27 (ESTIMATORS E4). [open: it is tested by control arm 3 of the OH1-r3 main run.]
 - **Measurements added (correction C3, 2026-11-29; knowledge FLAG-3, FLAG-4):**
-  - The OH1 v3 rev 3 prediction "pi1 against const: 0 ± 0.02 (not measured with jvp ...)" (`held/oh1/v3/dbg/CONTRACT_rev3.md:138`) scored: like-for-like 100-step debug +0.1406 (`dbg_oh1_gpu1/log.txt:13, 23`; CE seed 5, eta=line), missed by 7× its band. Its basis "not measured with jvp" was false (pi1 jvp debugs 1.8875, 1.8432). R-H2b cause (1) (E3); an R-H8 failure of the prediction.
+  - The OH1 v3 rev 3 prediction "pi1 against const: 0 ± 0.02 (not measured with jvp ...)" (`held/oh1/v3/dbg/CONTRACT_rev3.md:138`) scored: like-for-like 100-step debug +0.1406 (`dbg_oh1_gpu1/log.txt:13, 23`; CE seed 5, eta=line), missed by 7× its band. Its basis "not measured with jvp" was false (pi1 jvp debugs 1.8875, 1.8432). This was an end-loss prediction, so a facts-based prediction (the theory decides no end loss, §8 line 191); it missed on a false fact (an R-H0b failure of its basis), not as a theory miss.
   - pi1's mean χ̂ 0.41–0.58 along OH1-r3 is 2–10× above F5's pooled gain along SOAP (CE 0.02: 0.046–0.224) and above E3's χ = 0 single-reading value 0.36 (1 dof). The true χ along OH1 is not known, so this alone does not measure the effect of pi1's averaging (P3 item 1). It is the R-H0b+ comparison no gate made.
   - Arm 9 (gain=pool): run mean χ 0.172 over 60 logged steps (min 0.033, max 0.367); χ 0.27 at k = 100. The prediction "0.1–0.25 ... at k=100" (`held/theory_admin3/oh1r3_miss.md:66`) held on the run mean and missed at k = 100 by 0.02.
   - The four step-1 runs that failed the end-of-run provenance check (`bso_OH1_v3_ce/failed_provchange_1506/ce_s5_a{1,2,7,8}.json`) finished, with ends 1.4971 / 1.4933 / 1.4944 / 1.4977, equal to the _r2 reruns (correction C4). They are measurements with a provenance flag, not "no measurement"; rescored in `../active/gates/notes/OH1r3_theory.md`.
@@ -59,6 +61,7 @@ The results are facts with their labels (preliminary unless stated). Numbers are
 - No theory prediction was written: the theory column of the contract's prediction slots is empty.
 - The worker's guesses for CE seed 5 were 1.34–1.38 for arms 1–3, 1.33–1.37 for arm 4, and a per-flop win "unlikely".
 - Runs with no prediction score as missed: the duty to predict before the run (R-H8) was not met.
+- **Scope (t6, 2026-11-29):** these lines score end losses and per-flop outcomes. The theory decides no end loss (BEST_STEP §8 line 191), so a prediction owed here is one labelled as resting on facts (R-H8: "Where it rests on facts instead, it says so and why the theory does not decide it"), and a miss is not a theory miss.
 - Values are end/floor from `$SCRATCH/hn_logs/bso_OH1_v2_*/*.json`.
 
 SCORED: oh1_v2 (CE s5 arm 1, jvp capped) | worker 1.34–1.38 | 1.3321 | missed | below the guess; no theory prediction
@@ -90,7 +93,7 @@ Item by item: `$SCRATCH/hn_logs/held/theory_admin3/scoring_unscored.md`. It was 
 | A3 (AF3, AF4) | 3 parts | 2 parts | — | weak [W] bases |
 | A5 (F16, F17) | 4 | 2 | 1 | a grid-capped F3 value used as a point estimate; a bias band with no derivation |
 
-- **No miss is a theory gap.** Every one traces to a stand-in or solver, an estimator outside its range, an object that is not the theory's, or a weak fact.
+- **No miss is a theory gap.** Every one traces to a stand-in or solver, an estimator outside its range, an object that is not the theory's, or a weak fact. For A3 and A5 (end-loss and per-flop predictions) the theory decides nothing (§8 line 191): those were facts-based predictions, outside the theory's scope (t6, 2026-11-29).
 - **Common lesson** (now rubric R-H8, ce0d9be): each prediction is made for the object the run computes, from the theory and the code's estimator, and restated when the object changes.
 
 ## (7) The "error 2–9%" label on F18/F19 is not supported at solver points [measured; label fix]
