@@ -24,3 +24,52 @@ QUOTE: X='"eta":"jvp","xfit":1,"lean":0,"jsub":32'
 - The E2 and lamavg=pi1 labels are in SUMLBL. The v1/v2/v3 paths are unchanged.
 - At commit: re-pin YCONMD5 and the "rev 6.2" text to the contract's rev 7.1 (on disk it is still 80e0284b…).
 CODE: PASS
+
+# Code audit, P1 rev 12.2 (cheap R estimates) — code_auditor:code3, 2026-11-30 (supersedes everything above; last line counts)
+Contract: bs_optimizer/active/inbox/2026-11-30_P1-cheap-R-rev12.2.md, md5 294b7e53884f96d1b11de82705ce623c.
+Code: held/P1/code/bs_optimizer/bench/p1_rough.py d9a390ea1abfb4eaaeea23d4458b5608 and run_p1.sh 53fd78b412a96bd679e9674d59f6348e (both new); TRACE.md ba7b66a9…; INPUT_MD5S.txt. Read in full. Bench files it imports are unchanged: rootR 2b5086e0, series 3ee90f93, bso 567a977a, stepgap 8d397113, diag e8510814, yardstick_seq 4e4526aa, a1s1b_red 974d947d, a1s3_split dd0ce4ed. Theory admin's R-H1b trace: P1_theory.md, committed.
+
+## R-H1 / R-H1b: the estimator against its definition. PASS
+- Every quantity is an estimate of ρ(u) and labelled so (CAND_LABEL, ref.label); nothing is called R.
+- The root test is `rootR.radius_from_norms` on per-order norms summed over the point set. For "order K" it uses K+1 entries, as the rootR docstring says and as `a1s1b_red.rho_of` does.
+- r_lin is measured but excluded from the choice (CHOOSABLE omits it; closed/SUMMARY:24). The carry is r·|z₁(u_s)|/|z₁(u_j)|, the formula of oh1.py:419–420 and 457–458.
+- u_GN is `stepgap.cg` for G d = −g from 0, with G_B and g_B on the same B_j, so it stays in range(G_B) and is the least-norm solution (E9). Its true residual |Gu+g|/|g| is logged.
+- The replay follows `a1s3_split.py`'s loop. d_SOAP is a float32 difference, as a1s3_split.py:124, so the pinned torch.equal checks at CE θ_150/θ_500 are like for like.
+- The reference (contract-defined) is the pool plus the batch. Summing norms makes it ≈ min(pool, batch radius). Batch candidates therefore read ≥ ~1 wherever the batch radius is the smaller one; the TRACE states this and logs pool_only_rho32. A property of the contract's reference, not a code fault.
+- Divergence logging (E10.5): any non-finite coefficient, radius, ratio or loss is recorded as "(i) left R or unclassified", and the choice is withheld. No step is taken. PASS.
+- Flops: series_flops is the oh1.py:103–105 formula. The contract's per-step costs are reproduced (3.0 / 30.5 / 72 / 10.6 / 106.3 F).
+- CPU smoke (K=20, smoke labels): 4 points, nonfinite 0, and the choice is printed as "PARTIAL or SMOKE: not a result". Correct.
+
+## Blocking (CODE: FAIL)
+- **C1. run_p1.sh line 18 requires `GATE` in its environment. The staged gate v5.1 never gives it.**
+  - runq.sh runs the child under `env -i` with KEEP = PATH, HOME, SCRATCH, LANG, LC_ALL, PYTHONPYCACHEPREFIX, CUDA_VISIBLE_DEVICES, NODE_LANE, REPRO_LOG, RUNQ_LOCK, plus the command's own VAR= words (G1 stage runq.sh:114–118).
+  - gate_check refuses `GATE=` as a command word (BAD_VAR; checked in my G1 clone: "command sets GATE (not allowed in a gated command)").
+  - So after G1 the wrapper aborts on every run.
+  - Fix: drop the requirement. Record the gate from runq.log's own line for this run: runq.sh writes `… GATE OK <ID> label=<LABEL> … host=<h> pid=<runq pid>`, and the runq pid is field 2 of the lock owner the wrapper already reads at line 63. Abort if that line is absent.
+- **C2. run_p1.sh keeps the old inline repro check** (lines 32–33, 68–72: newest log by name, one grep, mtime). G1 replaces it in every wrapper with the one verifier.
+  - Fix: `RO=$(./repro_ok.sh "${REPRO_LOG:-}") || abort "${RO#REPRO NOT OK: }"; echo "$RO" | tee -a "$P"`, as run_a1s3.sh in the G1 stage.
+  - With the old check, a log without the trailer, or another node's renamed log, passes.
+
+## Required wording for the RUN lines (not a code change)
+- The active and code notes' RUN lines must be the v5.1 shape, started in bench by runq or the runner, for example:
+  - `RUN: P1_rough_smoke | YMODE=smoke YOUT=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh`
+  - `RUN: P1_rough | YOUT=$SCRATCH/hn_logs/bso_P1_rough YSMOKE=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh`
+- These shapes pass gate v5.1's cmd_shape in the clone. Note: no GATE= or RUNQ_LOCK= words (the runner sets those).
+- The contract's "Command" line (`bs_optimizer/bench/runq.sh P1_rough bs_optimizer/bench/run_p1.sh`) is not the runq form v5.1 accepts: runq.sh must run as ./runq.sh in bench.
+- In the clone (G1 stage plus these two files committed), gate v5.1 reports no import, pin or bench problem for run_p1.sh.
+
+## Device (worker's flag): recommended, non-blocking
+- yardstick_seq picks cuda whenever one is visible (yardstick_seq.py:32). Through runq/runner the lane's CUDA_VISIBLE_DEVICES selects the GPU, which is intended.
+- The 7 s ungated use of login05's GPU came from a hand-run smoke outside runq. That is a process issue (smokes that touch a GPU go through runq), not a wrapper bug.
+- Recommended: p1_rough.py aborts if `YDEV` is set and differs from ys.DEV. run_p1.sh passes `YDEV=cuda` and records DEV. A CPU smoke sets `CUDA_VISIBLE_DEVICES= YDEV=cpu`.
+
+## Minor
+- TRACE cites a1s3_split.py:84–103 for the replay; the loop is at about lines 110–125 of a1s3_split.py (dd0ce4ed). Documentation only.
+
+## md5s covered, and the bench tree
+d9a390ea1abfb4eaaeea23d4458b5608  bs_optimizer/bench/p1_rough.py (held/P1/code)
+53fd78b412a96bd679e9674d59f6348e  bs_optimizer/bench/run_p1.sh (held/P1/code)
+- Bench tree: not yet signable. Real HEAD d2a4ee9 has bench tree be5381fd1790cfccaabd6f89848aeb4f6558959b, which has neither G1 nor P1 installed.
+- The run tree exists only after G1 (with its F1/F2 fixes) and P1 (C1, C2 fixed) are committed. The code auditor then re-signs with that BENCH_TREE, the RUN lines and a SIGN line.
+- The G1-clone tree faa1de60… is a clone with a patched REPO line, for testing only.
+CODE: FAIL
