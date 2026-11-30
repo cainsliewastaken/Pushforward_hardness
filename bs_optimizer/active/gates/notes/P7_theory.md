@@ -335,3 +335,34 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0a
 ROW: FAIL
 SIGN gate=P7 role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# theory_admin:tm, separate checker fork (not the writer): identity check before P7 rev 4's verdict relies on it, 2026-11-30
+RULES_AT: 1919c28 HEAD: 9d75f89 FRAME_DIFF: read
+IDENTITY CHECK: bs_optimizer/theory/inbox/2026-11-30_1333_theory-admin-tm_scaled-excess-identity.md md5=6b15caf6e92adbc1b2278d35705ee8a5
+- Item 1 (scaled excess = ½dᵀGd(1 − cos²_G)): CONFIRMED by my own derivation.
+  - Under (H1), Gd = −ḡ, since GG⁺ḡ = ḡ for ḡ ∈ range(G).
+  - O3 then gives Φ₁(x) − Φ₁(d) = ½‖x − d‖²_G, with Φ₁(d) = −½dᵀGd.
+  - Minimising ½(η²a − 2ηb + c) gives η* = b/a = −ḡ·u/uᵀGu and the minimum ½(c − b²/a).
+  - The sign of b is free: η* < 0 occurred in 1223 of my trials and the identity held.
+- (H2): CONFIRMED. d = −G⁺ḡ ∈ range(G) and dᵀGd = ḡᵀG⁺ḡ > 0 for ḡ ≠ 0 in range(G).
+- Item 2 (ê = 1 − cos²_G ∈ [0, 1]) and item 3 (ê ≤ e, with equality iff η* = 1): CONFIRMED.
+- Item 4 (inexact u₀ gives ê_c ≤ ê): CONFIRMED, with a proof and not only the simulation.
+  - −Φ₁(u₀) = D − δ₀ and Φ₁(η*u) − Φ₁(u₀) = A − δ₀, so ê_c − ê = δ₀(A − D)/(D(D − δ₀)).
+  - A − D = Φ₁(η*u) ≤ Φ₁(0) = 0. δ₀ ≥ 0 needs (H1) through O3.
+  - ê − ê_c = δ₀(1 − ê)/(D − δ₀) checks.
+  - This ê_c is exactly the contract's ê(L) (P7 rev 4 line 11: "[Φ₁(η*_L u_L) − Φ₁(u_0)] / (−Φ₁(u_0))"). So the bias statement applies to the object the rule reads.
+- L2 variant: CONFIRMED. ḡ·x + ½xᵀGx + ½λ|θ + x|² − ½λ|θ|² = ḡ_λ·x + ½xᵀG_λx, with G_λ ≻ 0, so (H1) is not needed. η*'s L2 form matches DESIGN O4.
+- Mark [exact for Φ₁ on ℝ^P, Ω = 0; and for the L2 variant] with [truncation: order 1; R dropped]: CONFIRMED.
+  - The "What it is not" section keeps it apart from the best step (BEST_STEP L21–22, §4) and from the capped step.
+- Scope for cross-entropy (P7 reads CE states): text fix 1.
+  - The setting writes G = ΨᵀΨ/n and (H3) "Ψu ≠ 0, i.e. uᵀGu > 0".
+  - For CE, DESIGN §3's G is ΨᵀH_ℓΨ/n [truncation: loss to order 2 in the output change]. H_ℓ is singular (the constant direction per point), so Ψu ≠ 0 does not imply uᵀGu > 0.
+  - The proof uses only "G symmetric PSD" and uᵀGu > 0, so the identity holds there (CE-like subset of my check: 6.9e-13).
+- Numerical check, independent (my own script, scratchpad idcheck/check2.py; CPU, Shifter nersc/pytorch:26.01.01, seconds):
+  - 3000 trials, P = 30, rank 1–29, one third with CE-like G = ΨᵀHΨ (softmax-Hessian blocks), ḡ ∈ range(G), u with null-space components and both signs of uᵀGd.
+  - Max relative error of the identity 1.9e-8 (largest at the most ill-conditioned G; CE-like subset 6.9e-13); L2 variant 2.5e-13.
+  - 0 violations of ê ≤ e. 0 violations of ê_c ≤ ê with u₀ a truncated CG solve (1–5 iterations).
+FIX:
+1. Text only, for CE use: state the setting for any symmetric PSD G (squared error: G = ΨᵀΨ/n; cross-entropy: G = ΨᵀH_ℓΨ/n, the loss to order 2 [truncation], DESIGN §3), and write (H3) as uᵀGu > 0, not "Ψu ≠ 0, i.e. uᵀGu > 0". Statements, proof and mark are unchanged.
+SIGN gate=P7 role=theory rule=IDENTITY verdict=FIX by=theory_admin:tm
