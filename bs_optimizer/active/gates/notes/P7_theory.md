@@ -658,3 +658,31 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm3 contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0a
 ROW: PASS
 SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:tm3 contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# theory_admin:tm3 (fork), after-run scoring: p7r5_item2_smoke (P7 rev 5.1, md5 eb711c5321869b3ab7f76327a2af0af6), 2026-11-30 15:14
+RULES_AT: 18340db HEAD: b7b6835 FRAME_DIFF: read (CHARTER: R not the focus, structural vs wording vs code, node for P6+P7; SWARM_SETUP: calibration results, structural vs wording; none bears on this scoring)
+- **Read:** `$SCRATCH/hn_logs/node/p7r5_item2_smoke.log` (68 lines), `$SCRATCH/hn_logs/bso_P7r5_item2_smoke/item2.log` (104 lines), `provenance.txt`, `out/results.json` (settings, sets, L_design, solves_summary, flops, nonfinite_paths), `out/tensors/r5_k500_dseq_F.pt` (present). Code: `bench/a1late.py` b4d53f1f (unchanged; import md5 in item2.log L5). No INVESTIGATE line in either log (grep count 0).
+- **Smoke size:** N=64 (D), NA=64, NF=128, NBOOT 200, CG tol 0.05 cap 2000 kept [64, 250, 1000], k=500, L ∈ {0, 10} (results.json settings; item2.log L4). The main run is at item 2's sizes: N=1024, NA=1024, NF=2048 (`bso_P7_item2/item2.log` L3).
+- **Prediction for this smoke** (contract L38, the note's smoke practice L190–200): it runs to completion; outputs are finite; the wrapper is OK; and it prints the residual every 100 iterations, Φ₁ and |u| at the checkpoints, r and its half-width, and ê and e. The theory part, from rev 5 (L472–475), re-confirmed for rev 5.1: 0 ≤ ê_true ≤ 1; ê ≤ e (O4).
+- **Measured, every printed number checked:**
+  - exit 0; NONFINITE 0; nonfinite_paths []; PROVENANCE UNCHANGED; A1LATE OK; PINS OK; REPRO OK 1.3642; complete=True; 95 s; series_flops 4.82e12.
+  - The residual printed every 100 iterations for L=0 and L=10. Checkpoints: L=0 true residual 2.713 / 1.177 / 0.8448 / 1.262, Φ₁ −113 / −415 / −1045 / −1760, |u| 1.78e3 / 1.18e4 / 5.87e4 / 1.71e5. L=10: 1.701 / 1.395 / 1.78 / 1.163, Φ₁ −114 / −419 / −1065 / −1841, |u| 1.77e3 / 1.18e4 / 5.93e4 / 1.80e5.
+  - Both solves hit the cap at 2000 without converging; (H1) ratios: L=0 phi 0.850, |u| 1.80; L=10 0.902, 1.90; flag True for both.
+  - E9 ‖P_null ḡ‖/‖ḡ‖ 5.5e-10 (L=0) and 0.028 (L=10).
+  - r: L=0 r = 0 (trivial). L=10 r −0.073, q05 −0.514, q95 0.780, hw 0.647, r(kept) 0.250, move −0.323. Unresolved on every criterion; the rule is not readable, so L = 10 stands (L_design).
+  - ê: L=0 −1.2e-12 (= 0 to rounding, u_L = u_0, as it must be). L=10 0.951 (kept 0.857), e 21.25; so ê ≤ e holds and ê ∈ [0, 1]. δ₀ = 714.5 against −Φ₁(u_0) ≈ 1760.
+  - Cap-set False at caps 32 and 24 for both lags. Line optima: s_A 1.70e-5 / 2.17e-5 (final), inside smax 8.69e-5 / 8.37e-5.
+  - Memory gradient m-K chosen (dec_A 1.94e-3 against m-T 4.12e-4).
+  - Replay check "not applied (sizes differ from item 2's)" (item2.log L14). In a full run it is enforced: a1late.py:1360–1361 exits without YI2JSON, and :1421–1424 aborts if L_D differs from item 2's by more than 1e-6.
+- **(H1) flags, ruling.**
+  - (H1) is E11's ḡ ∈ range(G) for each solve's G. Convergence is what shows it: the CG residual's null-space part is −P_null b at every iterate, so a converged solve (true residual < 0.05) shows (H1) to 5% (RULING N3, this note, rev 5.1 R-H1b section, L86–88).
+  - The flag (a1late.py:1303–1321, H1_RATE 0.5 at :122) acts only at the cap, i.e. on unconverged solves. The contract (L14) already counts those as "not resolved", which falls back to L = 10.
+  - The known exact null directions are removed (E9 5.5e-10 / 0.028). A sample-rank deficiency is excluded by counting: P = 82144 weights (check_repro SETTINGS), against rank(G_D) ≤ N·T·(V−1) = 64·32·255 = 522,240.
+  - So the smoke's failure to converge is G_D's conditioning at N=64 against a memory ḡ built from other batches, not a demonstrated (H1) failure. The size effect is measured: at the same k = 500 and CG 250, item 2 at N=1024 reached a relative residual of 0.117–0.253 (contract L18), while the smoke at N=64 is at 1.18 / 1.40 at iterate 250.
+  - **Expected at smoke size; not a stop.** In the main run the flag can recur; the contract predicts it (≥ 1 flagged, 30%, L30), and the code makes such a (k, L) unresolved (L = 10 fallback). It does not invalidate E11's ratio at converged points.
+  - **Reading rule:** at a flagged or unconverged (k, L), ê is not read. Its u_0 is far from the minimiser: here δ₀ = 714 is 0.41 of −Φ₁(u_0), so E11 item 4's low bias is uncontrolled. Its r is "not resolved" by the contract. Only converged, unflagged points carry ê or r. The smoke's ê 0.951 and r −0.073 carry no information about L.
+- **R-H7:** nothing disagrees with a prediction. The smoke checks code paths, finiteness and what it prints. Every item the contract lists for the smoke is printed. The replay check is enforced in the main run by code. The main run (p7r5_item2) may be queued. Cost stands: an upper bound of 4.9e14 flops / 45 min at the cap (contract L34). The smoke's 1000 iterations per solve at about 1.47 s per 100 iterations at N=64 does not scale the main run's time, since that cost scales with N.
+
+SCORED: p7r5_item2_smoke | completes, all outputs finite, wrapper OK; prints residual/100 it, Φ₁ and |u| at checkpoints, r and half-width, ê and e (contract L38); ê ∈ [0,1], ê ≤ e (rev-5 theory part) | exit 0; NONFINITE 0; PROVENANCE UNCHANGED; A1LATE OK; all listed prints present; 0/2 solves converged at N=64 (true residual 1.26/1.16 at 2000), (H1) flagged at k=500 L=0 and L=10; L=10 ê 0.951 ≤ e 21.25; r(10) −0.073 hw 0.647 unresolved → L = 10 fallback; replay check deferred to the full run by code | held | smoke criteria met; flags are the smoke-size conditioning of G_D (N=64 vs 1024), handled by the contract's "not resolved" rule; no number read for L
+R-H7: PASS (p7r5_item2 may be queued; flags expected at smoke size; flagged/unconverged points' ê and r are not read)
