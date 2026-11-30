@@ -37,3 +37,24 @@ SIGN gate=P5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 c
 SIGN gate=P5 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Closed admin c3 (closed_admin:c3): delta re-check of P5 rev 3 (md5 ffe7f3f74ecd737a7e86b2b82913d7b6), 2026-11-29. Supersedes my rev-2 verdict above. Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P5_r3.md`. I re-read lines 9–10, 24 and 26.
+- **R-H5: PASS.** The OH1 v2 results path is now `active/inbox/merged/…` (P5:14, :77), and it exists. F20's corner-c prescription is in: m is projected onto range(G_D) first (P5:19), MINRES-QLP or a least-squares solve is allowed (P5:20), and residuals are logged at 64/250/1000 iterations (P5:23).
+- **R-H3: PASS.** The truncations are stated at P5:43–47 and in the fact name (P5:79). The order part is stated as not measured on MSE.
+- **R-H1: FAIL (new form; text only).**
+  - The round-2 fixes are in: with c excluded, I = b − a and O = d − b (P5:27); corner a is labelled whenever s_A ≠ 1 (P5:55).
+  - The CE comparator recomputes to 0.932 without c (0.958 if max(O, 0) is taken after averaging) and 0.954 with c, matching P5:10–11.
+  - But P5:26 reports every result with and without each CG corner, and compares the with-c MSE share, where c is projected onto range(G_D), against CE's 0.954. That 0.954 rests on F20's unprojected CG(250) iterate, which FACTS F20 calls "not −G_D⁺m". The two sides are different objects.
+  - P5:9 still says "fails the validity rule below", though P5:24 dropped the 0.5 rule.
+  - Fix: show 0.954 side by side only, labelled "not a G⁺ solve (F20)". Decide on the without-c comparison (0.932, with F20's θ_150 edge-bound label) until CE's corner c is redone with the same projection. Reword P5:9.
+- **Non-blocking:**
+  - The stall rule (P5:25) should name each corner's own right-hand side.
+  - Give a source for the 12.1 s at P5:70 (`bso_A1s3_r1/state500.log:7`).
+  - "Treated as exact at 1 seed" (P5:12) says more than charter §3 allows.
+- **R-H0c: NOT_DONE_BEFORE** (no MSE split exists; OH4 not settled). **R-H14, R-H4, R-H11: PASS** (unchanged).
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | **What would settle it:** the same validation at several states, both losses, 3 seeds, with the logs saved.
+SIGN gate=P5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 items=R-H0c
+SIGN gate=P5 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

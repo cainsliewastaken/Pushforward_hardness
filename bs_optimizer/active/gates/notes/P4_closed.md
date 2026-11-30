@@ -45,3 +45,21 @@ SIGN gate=P4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 c
 SIGN gate=P4 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Closed admin c3 (closed_admin:c3): delta re-check of P4 rev 3 (md5 1480161e10711b60a3e6703a9d7376b2), 2026-11-29. Supersedes my rev-2 verdict above. Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P4_r3.md`. I re-read lines 18, 25 and 84.
+- **Round-2 items fixed:**
+  - R-H1: corner a is named as SOAP's direction at s_A (P4:8); K ≈ r is correctly described (P4:21); the seen/fresh reading comes first (P4:25–26).
+  - R-H5: AF4's flop convention replaces F1c (P4:9); Theorems 11–12 are marked as squared-error statements used at CE (P4:42); KG1–KG3 are looked up (P4:46).
+- Note: CHANGES item 9 (P4:120) says my row items are "unchanged". That is wrong, since round 2 failed R-H5 and R-H1.
+- **R-H0c: NOT_DONE_BEFORE.** The new transport text is a conditional cost reading with no measurement, so it settles nothing in OH2 or OH3. **R-H14: PASS. R-H3: PASS** (cost(K, k) at P4:9). **R-H4: N/A. R-H11: PASS.**
+- **R-H5: FAIL (one line).** P4:46 says the KG1 and KG2 labels "go on the produced fact", but the fact label at P4:84 carries neither. Fix: append "; D/F drawn under TF32 off (F18–F20 path), not comparable with TF32-on paths (KG2); differences below about 1e-4 nats, including Δ(K) at small K, not read (KG1)". F8 at P4:47 should be marked context only (other rate, cap and code path).
+- **R-H1: FAIL (new rev-3 text).**
+  1. P4:25 reads "Their difference is E5's bias at K = 32". This is a single-draw difference, so it includes scatter. At θ_150 corner b is edge-bound, so a capped comparison measures how far each ray reaches inside the region (E8), not information. And I_32 is 31 seen batches plus the unseen current one. Fix: call it "an estimate of E5's bias plus scatter", compare on the O4 readout as well as capped (computing b's readout too), and read it under E8 at θ_150.
+  2. P4:18's O4 readout uses ḡ and G without naming which stand-ins (the gradient and set used), yet E6 is fitted to it. Fix: name them.
+- For the theory admin (not my row): P4:84 drops ACCOUNTS (7)'s clause "no error bound against R exists at these points".
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | **Why it is not settled:** one seed, on the variant, with the OH2 bug.
+SIGN gate=P4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=1480161e10711b60a3e6703a9d7376b2 items=R-H0c
+SIGN gate=P4 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=1480161e10711b60a3e6703a9d7376b2 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

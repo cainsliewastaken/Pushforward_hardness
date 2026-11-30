@@ -19,3 +19,23 @@ SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 c
 SIGN gate=P6 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=2293e655aff3f49d6c48a4fbce6863cd items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Closed admin c3 (closed_admin:c3): delta re-check of P6 rev 2 (md5 c9964543a8e71b1b5af8efe6a2e4420d), 2026-11-29. Supersedes my rev-1 verdict above. Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P6_r2.md`. I re-read lines 34, 47, 68 and 70.
+- **R-H4: PASS.**
+  - Class: P6:17 now names `SingleDeviceMuonWithAuxAdam` (muon.py:228).
+  - Flops: one method, with elementwise work excluded for every arm as in AF4. The Newton–Schulz count was recomputed: 6.64e7 flops per step, K_M ≈ 723.
+  - Edge rule: P6:34 extends until the best rate is inside the range, "Bounded at 3 extensions per side. If the best is still at an end, the run stops and reports "best rate not located"."
+- **R-H5: PASS.** AF3 now carries "MSE preliminary", and the edge rule is cited as A1 stage 0b's.
+- **R-H1: FAIL (one line).**
+  - The rev-1 finding is fixed at P6:13 and P6:27, which now describe the published update.
+  - New text at P6:47 contradicts that: "Muon uses the momentum's own singular values". The published update keeps the singular vectors of the Nesterov-blended momentum and replaces its singular values with S′ ≈ 1, in about [0.5, 1.5] (muon.py:11–12). Labelling the sentence an interpretation does not excuse misnaming the object.
+  - Fix: "keeps the singular vectors of the Nesterov-blended momentum and replaces its singular values by S′ ≈ 1 (muon.py:11–12)". Also P6:27's max(1, m/n)^½ should read rows/cols, since P6:21 defines m ≤ n.
+- **Not my row, for the active admin (R-H8/R-H10):** the cost lines P6:68 and :70 still say "edge extensions (up to 12)" and "about 72 runs". The new bound allows 18 extension runs at one end, or 36 at both, so the worst case is about 90 runs, roughly 38 min on one lane or 10 min on 4. The owner's compute request is sized from these lines.
+- **Remark:** P6:49 says knowledge/muon/FACTS.md was created in baa1cce; git shows 8c3f87a.
+- **R-H0c, R-H14, R-H3, R-H11: PASS** (unchanged). There is no "bar" language (charter §1).
+QUOTE: bs_optimizer/closed/README.md | **Why recorded here:** the charter (§4), approved by the owner, makes published SOAP the only baseline
+SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H0c
+SIGN gate=P6 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL
