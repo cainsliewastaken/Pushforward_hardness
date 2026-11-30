@@ -92,3 +92,24 @@ The bench tree moved from c317fda5… to 7b758b789dc514994eb3968d535895816c350ad
 BENCH_TREE: 7b758b789dc514994eb3968d535895816c350ad2
 CODE: PASS
 SIGN gate=OH1v4 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 bench_tree=7b758b789dc514994eb3968d535895816c350ad2 runs=dde5b3b3f439e5f8351fd00a9999492e items=R-H1,R-H1b
+
+## CE design runs after T6 (code_auditor:code3, 2026-11-30)
+T6 measured 100 steps in 68–75 s per arm ($SCRATCH/hn_logs/bso_OH1_v4_T6/ce_s5_a{1,2,3}.log, DONE 68s/68s/75s), about 0.7 s/step including start-up. That is far below the TRACE's expectation and below the T6 guard of SPS=8.
+SPS=1.5, about 2× the measured value, gives each 600-step run a timeout of 1350 s. The contract's rule is 1.5 × 600 × s/step; 1.5 × 600 × 0.75 = 675 s, so 1350 s is the contract's figure with a factor-2 margin on s/step. It is disclosed; it only bounds waste and does not affect any result.
+The new RUN lines are the contract's CE arms for this session:
+- arm 1 (ppool, the design) at seeds 5, 6, 7;
+- arm 2 (const, β₁ 0.9, the paired control) at seeds 5, 6, 7;
+- arm 3 (per-step pool) at seed 5 only, which run_oh1.sh enforces.
+Each is one run_oh1.sh call (ARMI, YSEEDS) into the default $SCRATCH/hn_logs/bso_OH1_v4_ce. Its per-arm files are tagged, and stale files are refused (F8).
+The smoke, T6 and T3c lines stay (T3c is still wanted by the contract). MSE still waits for P1's committed result (P1_FILE, P1_MD5); no MSE line is signed.
+The R-H1 and R-H1b items stand. The bench tree is unchanged. The new runs= covers all 12 lines; the active note must carry the same 12 RUN lines and re-sign R-H00 with that runs= value.
+BENCH_TREE: 7b758b789dc514994eb3968d535895816c350ad2
+RUN: oh1v4_ce_a1_s5 | ARMSET=v4 ARMI=1 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s6 | ARMSET=v4 ARMI=1 YSEEDS=6 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s7 | ARMSET=v4 ARMI=1 YSEEDS=7 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s5 | ARMSET=v4 ARMI=2 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s6 | ARMSET=v4 ARMI=2 YSEEDS=6 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s7 | ARMSET=v4 ARMI=2 YSEEDS=7 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+CODE: PASS
+SIGN gate=OH1v4 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 bench_tree=7b758b789dc514994eb3968d535895816c350ad2 runs=35e05f4f3d599965f58b6e142d28fcf8 items=R-H1,R-H1b
