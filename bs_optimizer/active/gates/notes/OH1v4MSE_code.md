@@ -1,0 +1,58 @@
+# code audit of OH1v4MSE (the MSE leg, capset=pool) — code_auditor:code3, 2026-11-30
+DECISION: the cap the MSE design step uses in OH1 v4, and in later MSE design work.
+Contract: bs_optimizer/active/inbox/2026-11-30_OH1v4-MSE-rev2.md (md5 fa272f218e0563c44ea6325b95e44c96), which replaces only the MSE leg of OH1_v4.md (8a2fa97a…).
+
+Staged code in $SCRATCH/hn_logs/held/OH1v4MSE/code/:
+- bs_optimizer/bench/oh1.py e45a02ca8ce7dd9e3ea1c383ad80ead7, built on the installed da34adee…;
+- bs_optimizer/bench/run_oh1.sh 2777ac4cdb21b7dc9ef1fd684fd0a31d, built on the installed 7e84bd1b…, mode 100755.
+
+I read the TRACE in full and both diffs hunk by hunk (oh1.py: 11 changed or removed lines, all in the ARM0 dict, pool_check's signature and its reuse path, and the class list).
+
+## Checked (R-H1, R-H1b: each estimate against its definition, code line by line)
+- **The cap's point set is the pool plus xsep union, using inputs only.** With capset=pool, at every fresh step (rint=1 is enforced for v4 arms), `pool_norms` runs one order-32 series on the 256-pool's token rows `XP[0]` in chunks of B.
+  - Per-order squared norms add over chunks and over sets, so `nu2 = ns2P + nx2` is the union's norm, as in p1_rough's `sqP + sq[32]`.
+  - ρ̂₂₄ and ρ̂₃₂ come from one series, `Rv2`/`Rv`. They replace the xsep-only values before the installed `top = rcap·Rv` and the two-sided cap2 clip, so the step is capped by the union.
+  - The pool's targets are never touched by the cap. They enter only the installed late readout and η*_p, as on CE.
+  - BEST_STEP L40/L145: the cap is target-free and its point set is a stand-in for the data's inputs. This is labelled in `schema.labels.capset`.
+  - The worker's check: union ρ̂₃₂ / min(batch, pool-alone) = 1.000–1.008, so the union behaves as the minimum over its inputs.
+- **The batch-only readouts are never used for the step.**
+  - `rho*_b` (OH1 v4's xsep cap), `rho*_bmin` (the per-row minimum, which needs no extra series), `rho*_po`, `r_bp*`, and `eta_b` (the step the batch cap would have taken) are logged only.
+  - The batch-only estimates enter only the classification: `left*_b`, `left*_1k` make a step "L". That is conservative, so a step is never counted as inside when any logged estimate is exceeded.
+  - Classes stay L/U, never "inside R".
+- **The 1024 check every p1k=50 steps.**
+  - The 1024-pool series plus the same step's xsep norms gives ρ̂₂₄ and ρ̂₃₂ of that union and of the pool alone.
+  - `r_2561k* = ρ̂(256+xsep)/ρ̂(1024+xsep)`. `psize_bad` is set if either order exceeds 2 or is undefined (the conservative reading).
+  - The run-level "pool size not sufficient" label and the CAPSET lines report it.
+  - Understating (ratio < 1/2) is not flagged. That is correct: only an overstating cap risks leaving R.
+- **Content-hash disjointness, deterministic redraw, POOLS STOP.**
+  - `seq_hashes` is the md5 of each input-token row (inputs only: for MSE the targets carry fresh noise, so a hash on (x, y) could hide a shared input). This is stricter than a5_tail.
+  - The forbidden sets are the K×B training rows of `bso.make_pool(K)` and F1c's `ys.XH`.
+  - `draw_disjoint` replaces offending and duplicate rows from the same generator, up to 20 rounds, and re-checks every round. Overlap left after that gives `sys.exit("POOLS STOP …")`.
+  - First-draw and final counts, redraws and the hash-list md5 are printed (POOLS lines), stored in `info.capset.pools`, and copied into provenance by run_oh1.sh's `run()`.
+  - The 256 pool uses the installed generator (6060+seed), so with no redraw it is bit-identical to OH1 v4's 10-step pool. The 1024 pool is 16060+seed. The 256∩1024 overlap is reported, not removed; nesting does not bias the size check.
+  - Worker tests: test_draw DRAW TEST PASS (forced overlaps replaced exactly; a duplicate replaced; no rounds allowed → STOP). check_capset recomputes both hash lists independently and gets equal results.
+- **The F21 guard path.** For YLOSS=mse, run_oh1.sh fixes P1_FILE (`knowledge/inbox/merged/2026-11-30_1220_knowledge-admin_P1-rough-fact-draft.md`) and P1_MD5 b8f723be…, with no environment override.
+  - The installed ls-files, status and md5 checks are kept, plus a `^## F21` grep.
+  - Verified on the repo: the file is committed with md5 b8f723beb654ecd998e06c617aecc2eb, and its line 5 is "## F21 (draft)".
+  - Both contracts are pinned: the MSE one by YCONMD5 (fa272f21…) and the base OH1_v4.md by a fixed md5. Both are in SCOPE and in the provenance.
+  - For MSE, arm 4 (T3c) is refused, and capset is added only to arms 1–3 and only for MSE.
+- **CE and old paths unchanged.**
+  - oh1.py refuses capset=pool unless the arm is v4, the loss is MSE, and pchk, p1k and n1k are all > 0. Default `capset="batch"` is the installed path.
+  - run_same.sh (worker, CPU, installed against staged oh1.py): the whole result JSON (seconds excluded) is identical for (A) OH1 v4's five old arm dicts, including T3c's v2 dict, and (B) the three v4 arms without capset on CE and on MSE. UNCHANGED PATHS PASS. The union cross-check at k=2 also passes.
+  - Wrapper test: the CE ARMS and SCOPE trace lines are identical between the installed and staged run_oh1.sh.
+  - Not rerun by me (my earlier rerun request was refused by the session's permission check). I read the diff instead: no line on the CE path changes behaviour. pool_check's `ns2pre=None` default keeps its installed series, and the changed `left` list adds keys that exist only under capset.
+- **Device:** the YDEV pin (oh1.py 46–48) is untouched. The worker's smokes ran with `env CUDA_VISIBLE_DEVICES= YDEV=cpu`.
+- **Cost:** about 1085F per step against the contract's 1073F (counting differences in the 1024 check and the late readout; the 850F pool series is the same). T6 on MSE measures the wall time; the timeout comes from that via the installed tmo().
+
+## Install condition (not a code fault)
+- Installing these two files changes HEAD:bs_optimizer/bench (now 7b758b78…). Every code SIGN that binds the tree (P1, P7, OH1v4 incl. its CE design lines, P6) must then be re-signed at the new tree, with the same RUN lines and runs= values. The CE behaviour itself does not change (above).
+- So: install only between node sessions, when no gated run is queued or running. Re-sign all code notes in one pass right after, and run `gate_check.py --repro` again.
+- RUN lines for the MSE T6, smoke and arms are not signed here. They need the MSE T6's measured s/step and come with the post-install re-sign.
+
+## Minor (non-blocking)
+- oh1v4_summary.py (unchanged) does not tabulate the capset fields. Its "pool checks rho32_p/rho32" line reads pool-alone ÷ union under capset (a different ratio from CE). The CAPSET lines in each run log and the steps_log carry the MSE readings; the knowledge admin should be told.
+
+## md5s covered
+e45a02ca8ce7dd9e3ea1c383ad80ead7  bs_optimizer/bench/oh1.py (held/OH1v4MSE/code)
+2777ac4cdb21b7dc9ef1fd684fd0a31d  bs_optimizer/bench/run_oh1.sh (held/OH1v4MSE/code)
+CODE: PASS
