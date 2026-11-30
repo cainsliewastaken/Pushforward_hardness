@@ -221,3 +221,35 @@ SIGN gate=P5 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 cont
 ROW: FAIL
 SIGN gate=P5 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0p,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 5: P5 rev 6 (2026-11-30; R-H0p on the whole contract, then my round-4 fixes, then new text; the round-4 sub-auditor re-ran: `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P5_r5_draft.md`; blocking lines and the counter arithmetic re-read by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P5_split_on_mse.md`, md5 83b4d3bb23506c6e92e40acb6b5eb417.
+RULINGS: BEST_STEP line 40 (R depends on the inputs; R for D ∪ F ⊆ R for D): the region's input set is not named in the fact (finding 2). BEST_STEP line 191: obeyed.
+OWNER QUESTION: none.
+- Round-4 fixes:
+  - (1) labels: done at L40–41, but contradicted at L95 (finding 1).
+  - (2) prediction block: done (T1 correctly marked).
+  - (3) wording: done.
+  - (4) F-row root test: on the code list; the fact label still lacks it (finding 2).
+  - (5)–(7): done.
+  - (8) cost: still low (finding 3).
+  - (9) code list: done (R-H1b conditional on the code audit).
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | CG corners are accepted by their effect on the scored decrease (derived from the ±0.1 precision), with robustness for both c and d
+- (1) The self-check (L95) restates what L40–41 removed. "Derived from the ±0.1 precision" turns the 250→1000 self-consistency change into an error budget, and "robustness for both c and d" contradicts L41 ("Corner d cannot be covered this way").
+- (2) R-H2 FAIL: L93 and the fact name (L134) give "{ρ̂₃₂ > 1}" with no input set. Name it "on D's 1024 inputs", with the F-row root test and its classification.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | 6 seed-states: about 1.2e14 by that count; t6's range is 2–3e14 flops.
+- (3) R-H8 FAIL: by the code's own counter (a1s1b_red.py lines 121–124; F20's flops_total 3.18e13 and 2.93e13), P2's part alone is about 3e13 per seed-state. CG to 1000 adds about 2.2e13, and the F-row root tests about 2.2e13. That totals about 8.5e13 per seed-state (about 1e14 with CG on G²), so about 5–6e14 for 6 seed-states. My round-4 range of 2–3e14 was too low; corrected here.
+- Row: R-H00, R-H1, R-H1b (conditional; no P5 code yet), R-H2a, R-H3, R-H6, R-H7, R-H11, R-H14 PASS. R-H2 FAIL (2). R-H8 FAIL (3).
+- Prediction: unchanged from round 4.
+- Required fixes:
+  1. L95 as "accepted by a stated setting on the 250→1000 change (a self-consistency check, not derived and not a bound); robustness (a) covers c only; the decision is conditional on d's 1000-iterate".
+  2. The input set in L93 and L134, with the F-row check.
+  3. The flops as above.
+  Non-blocking: the "order-averaged" wording at L16/L68; reproduce F20's dec_F before bootstrapping (L20).
+R-H0a: NOT_ANSWERED
+SIGN gate=P5 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=83b4d3bb23506c6e92e40acb6b5eb417 items=R-H0a
+ROW: FAIL
+SIGN gate=P5 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=83b4d3bb23506c6e92e40acb6b5eb417 items=R-H0p,R-H2,R-H8
+VERDICT: BLOCK

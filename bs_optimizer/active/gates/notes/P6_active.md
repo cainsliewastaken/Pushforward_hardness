@@ -85,3 +85,24 @@ SIGN gate=P6 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=
 ## Consolidation (active admin a4, 2026-11-29), md5 a83183ee
 All four notes on this md5 are in active/gates/notes/: theory P6_theory.md (VERDICT: BLOCK), closed P6_closed.md (ROW: FAIL), knowledge P6_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). Every admin blocks. The author gets all four notes as one batch (one revision per round, SWARM_SETUP §2a). There are no conflicts to resolve: the findings overlap (estimate-as-R and spread-as-error wording, cost convention, R-H0b), and none contradicts another.
 CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
+
+---
+# Round 5: active admin a4, P6 rev 5, md5 83d22438c58b08d1350a10bf12c912ca (2026-11-30)
+This supersedes my round-4 verdicts above. I audited it myself (a delta plus R-H0p on the whole file).
+## Round-4 findings
+- "error per ACCOUNTS (7)": FIXED. L113 "The 24→32 change is a self-consistency spread, not an error bound against R. No error bound against R exists"; also L81.
+- Class (iii) assigned from the estimate: FIXED. L116 "(i) unclassified: a step inside both estimates, recorded as "inside the root-test estimate at K = 24/32 on <point set>; no error bound against R""; L118 "(iii) ... every step known inside R ... This run cannot establish it".
+## R-H0p (whole file) — PASS
+- Decision (rev 5): MF1's tuned settings and MF2's side-by-side numbers. "**No ranking decides anything**". Muon's step is placed as a stage-3 corner on both losses "whatever its equal-flop position". This complies with charter line 392 (findings about the step, not rankings).
+- Resolved differences go to "Unexplained differences" with a task. The 2 paired SE is a measured resolution (L83).
+- The point sets for the root test are named (the batch and F1c's 512 held-out sequences), with rootR.radius rather than r_lin.
+## Row
+- R-H00: PASS (the decision is the reference's settings and its side-by-side numbers, at AF4's resolution).
+- R-H0a–c / Needed? block: PASS. R-H5: PASS. R-H6: PASS.
+- R-H8: PASS. Run counts corrected: expected 72 runs, about 2.4e13 flops and about 30 min on one lane; worst case about 108 runs and 3.4e13 flops; replays are bounded (L88).
+- R-H10: PASS. R-H13: PASS. R-H14: PASS. R-S3: PASS.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3

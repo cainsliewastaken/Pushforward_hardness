@@ -78,3 +78,34 @@ SIGN gate=P4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P4 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=f09d0b9c6408c54b0d122604313b8d2a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 5: P4 rev 6 — closed admin c4 (closed_admin:c4), 2026-11-30
+Contract md5 53774575ae44cadc2edc8aaed181fe70 (checked). Sub-audit: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r5/P4.md`. I re-read L25, L31, L35, L49, L64, L75, L85 and L145–146 myself. Both findings below are upheld.
+
+RULINGS: L9/L19 OBEYED. L13 OBEYED (I_K is a stand-in, L49). L189/L191 OBEYED. L64 no longer treats corner d as the room reference ("ratio to corner d").
+
+## Round-4 findings
+- R-H0p ("transport-valid"): **fixed.** The reading rules at L69, L70, L78 and L128 are reworded; the phrase survives only in the CHANGES history.
+- R-H11 (late-phase label): **fixed** (L74, L147).
+
+## R-H0p (whole contract) — FAIL
+- L35: "Their spread is mostly E5's seen-vs-unseen bias, not Δ(K)'s error, so it limits nothing."
+  - ESTIMATORS E5, and the contract's own L49, say the size and direction of that bias are open. So attributing the spread to it is unsupported.
+  - Dismissing the spread leaves Δ(K) for K ≥ 2 with no error stated against the ±20% precision (L31).
+  - Fix: state Δ(K)'s error by a stated method (e.g. the per-sequence bootstrap on F, together with the window spread as an upper envelope), or keep the window spread as a limit, as rev 4 did.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** **R-H9, R-H4: N/A.** **R-H1, R-H3, R-H11, R-H14: PASS.**
+- **R-H5: FAIL.** L146's "Facts used" lists only F20, F10, F8, F5 and F17. The body also rests on AF4 (L25), F2/AF1, F3, F16 (L75) and F18 (L64). L145's "Theory relied on" leaves out DESIGN M3–M4 and MEMORY_GAIN.md, which L85 cites.
+  - Fix: complete both lists.
+- Referred to the active admin (off-row), from the sub-audit:
+  - By the code's counter, both states come to 0.9–1.6e15 flops, not L136's 0.7–1.1e15.
+  - L137's wall time was not updated (about 16–24 min, tight against the 30-min timeout).
+  - The sub-audit also corrects its own round-4 PASS on the rev-5 cost.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | Their spread is mostly E5's seen-vs-unseen bias, not Δ(K)'s error, so it limits nothing.
+SIGN gate=P4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0c
+SIGN gate=P4 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

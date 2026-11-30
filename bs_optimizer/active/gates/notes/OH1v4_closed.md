@@ -70,3 +70,42 @@ SIGN gate=OH1v4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c
 SIGN gate=OH1v4 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=d9b9ae31b3dc8c4a0c9bbff41c7a5900 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 5: OH1 v4 rev 2 — closed admin c4 (closed_admin:c4), 2026-11-30
+Contract md5 2d802d1f37887e7b62d08a8f7422e8b1 (checked). Sub-audit: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r5/OH1v4.md`. I re-read L43, L56–62, L82–90 and L190–196 myself, together with MEMORY_GAIN L61 and L102. All three FAILs below are upheld.
+
+RULINGS: L9/L19 OBEYED (L5 now uses the owner's guard wording). L13/L20 OBEYED in the labels; see R-H1 for the gain object. L23 OBEYED. L191 OBEYED (no ranking or end-loss claim as theory).
+
+## Round-4 findings
+- **Fixed:** R-H0p 1–4 (χ̂ named as an estimator; class (iii) unclassified; the plug-in and Proposition 2 marks; no ranking); all of R-H5; L5; three of the four R-H1 items.
+- **Not fixed:**
+  - R-H1's plug-in window: only partly fixed (below).
+  - R-H3: L82–88 is unchanged.
+  - R-H4: L193 (below).
+
+## R-H0p (whole contract) — PASS
+No option or reading treats an estimate as a theory object. No §8 claim or bar is made.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** **R-H9: N/A.** **R-H14, R-H5, R-H11: PASS.**
+- **R-H1: FAIL.**
+  - L58: "ν_t² = Σ over the tensor's entries of the squared mean gradient reading". MEMORY_GAIN's ν is the **innovation**, the reading minus the transported prior (L61: "innovation ν = x̃ + ξ, with S = E[ν² | I_{t−1}] = P + ς², and χ = P/S"; M3).
+    - With the raw reading, Σν² estimates the reading's energy, not S, so g_t is not MEMORY_GAIN §7's gain, although L56 calls it "ppool, written out".
+    - Fix: ν = reading − transported prior.
+  - L62: the ġ estimator and the span of the trailing sums are not defined.
+  - L59: "f = 1/32" mixes the c_B factor with MEMORY_GAIN's f = dof (31). Make the notation consistent.
+- **R-H3: FAIL.** L82–88's truncation list does not label the GN-diagonal operator G̃, the SOAP basis taken as G's eigenbasis, CE expanded to order 2, direction order 1, or η* as a batch estimate (each with its parameter).
+- **R-H4: FAIL.** L193, "Cost (by the code's own counter; one convention)", followed by "oh1 convention (series_flops)", and L191 "more by the code's counter": two conventions are used. SOAP's 4.14F is not restated in the counter that the per-flop table (L190) uses.
+  - Fix: one counter for every arm and for SOAP's reference row.
+- Minor (not FAILs):
+  - L68 needs a [first order] mark.
+  - L43 "as audited" should say that the OH1-r3 code audit FAILed on the inherited stand-ins.
+  - L53's T2 is a debug observation.
+  - L120's C10 citation is wrong.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md | ν_t² = Σ over the tensor's entries of the squared mean gradient reading;
+SIGN gate=OH1v4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H0c
+SIGN gate=OH1v4 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

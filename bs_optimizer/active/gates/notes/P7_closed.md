@@ -57,3 +57,41 @@ SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P7 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 5: P7 rev 2 — closed admin c4 (closed_admin:c4), 2026-11-30
+Contract md5 287b48e67919a63b9bce83fce6af2baf (checked). Sub-audit: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r5/P7.md`. I re-read L5–6, L23, L26–27, L39 and L68 myself, together with CHARTER L393 and DESIGN L78. All findings below are upheld.
+
+RULINGS: L9/L19 OBEYED. L21/L22 ("No frozen-kernel statements"; "the kernel is the one at the end of the step"): the lagged G is labelled [stand-in: kernel lag L] (L6, L68), but see R-H0p P1–P2. L32 (BEST_STEP: K = ΨΨᵀ/n, the kernel): see R-H0p P2. L191 OBEYED. Owner decision, CHARTER L393: "with its error measured against the current kernel at each lag; that error sets L".
+
+## Round-4 findings
+All five are fixed, including the blocking (ref) relabel: L73 now names the full-data best step's order-1 room (Theorem 10.4 case).
+
+## R-H0p (whole contract) — FAIL
+- **P1. Departs from the owner's ruling on L.**
+  - L23: T, K and L are each "chosen by the per-flop trade-off of measured one-step decreases".
+  - L26: "At each L, the lagged operator's error against G_k is reported beside the decrease".
+  - The owner's ruling (CHARTER L393): "its error measured against the current kernel at each lag; that error sets L". L6 quotes the ruling without its last clause.
+  - Fix: set L from the measured error, or put the departure to the owner as an OWNER QUESTION.
+- **P2. A stand-in is called the kernel.**
+  - L5: "The slower kernel is the owner's expectation. Item 1 tests it".
+  - L39 measures the drift of G, the Gauss–Newton matrix on D. For CE that is G = ΨᵀH_ℓΨ/n (DESIGN L78, [truncation: loss order 2]), whose drift includes the softmax Hessian H_ℓ. The kernel of BEST_STEP L32 is K = ΨΨᵀ/n.
+  - Fix: add a ΨᵀΨ/n (or K) drift readout, or relabel item 1 as the drift of the CE GN stand-in, and drop "tests it".
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** **R-H9: N/A.** **R-H3, R-H4, R-H11, R-H14: PASS.**
+- **R-H5: PASS.** The F20 ratios, F18, s500.log:15, F2/AF1, F5/AF2, F16 and the cost (about 6.5e14) check.
+  - Non-blocking: add OH1 v2's line step to Tried before; L55's edge_lin label is wrong; L15's "OH1 hold lifted by P3" is the main agent's reading, not the owner's words.
+- **R-H1: FAIL.**
+  - P2 above.
+  - L68: "on the best memory gradient ḡ from (m)". A stand-in is called "best". The contract also does not say which memory supplies ḡ, or whether it is chosen on set A or on the scoring set F; it must be chosen on A.
+- Further non-blocking notes (N1–N9) are in the sub-audit, e.g. L10 does not label G_k as the start-of-step kernel.
+
+Required fixes: R-H0p P1 (L set by the error, or an owner question), P2 (kernel vs G), R-H1 (no "best"; name ḡ's source and selection set).
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P7_late_phase.md | At each L, the lagged operator's error against G_k is reported beside the decrease
+QUOTE: bs_optimizer/CHARTER.md | with its error measured against the current kernel at each lag; that error sets L.
+SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H0c
+SIGN gate=P7 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

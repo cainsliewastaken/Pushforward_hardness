@@ -78,3 +78,30 @@ VERDICT: BLOCK
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 5: P7 rev 2 (2026-11-30; R-H0p on the whole contract, then my round-4 fixes, then new text; the round-4 sub-auditor re-ran: `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P7_r5_draft.md`; the blocking line re-read by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P7_late_phase.md`, md5 287b48e67919a63b9bce83fce6af2baf.
+RULINGS:
+- BEST_STEP line 191, "Anything about more than one step or about the final loss.": obeyed.
+- BEST_STEP lines 9, 21 and 22 (frozen kernel), with the owner's answer "Allow, labelled" (charter line 393): obeyed. The lagged operator is a labelled stand-in, and its error against G_k is reported at each L.
+- BEST_STEP line 23: obeyed.
+OWNER QUESTION: none.
+R-H0p: PASS
+- Round-4 R-H0p findings P0a, P0b and P0c are fixed. T* is primary with no constant; ġ and v_pool come from SOAP's replay; (ref) is relabelled. Fixes 1–13 are made, except 7b (below) and 11b (a knowledge label, non-blocking).
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P7_late_phase.md | - **The per-flop choice:** decrease per added F per step, with operator cost amortised over L.
+- R-H00 FAIL (carried fix 7b). The cost is amortised over L, but lag L is scored by its decrease at lag exactly L (line 68), the worst step of the cycle, not the mean over lags 0..L−1. That leans the choice toward small L by about the reuse loss (0–30% at L = 30), comparable to the ±20% the decision needs. CHANGES item 7 changed only the cost side.
+- Row: R-H0, R-H1, R-H1b (contract stage), R-H2, R-H2a, R-H3, R-H6, R-H7, R-H8, R-H11 and R-H14 PASS; R-H00 FAIL.
+- Non-blocking:
+  - Line 55 calls edge_lin "order 8"; it is linearised.
+  - "checked by t7" (line 25) is unverified.
+  - (ref) is still called a "room" in one place.
+  - (e)'s ς̂² reading is not named.
+  - Optionally add the loss-softmax source to 1(d) (DESIGN M2 scope note).
+- Prediction: unchanged from round 4. F20's θ_500 values (r0 0.0377, r1 0.0425) are now carried in the contract.
+- Required fix: average the decrease over lags 0..L−1 (interpolated from the measured lags), or label the rule "worst lag of the cycle; biased toward small L".
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H0a
+ROW: FAIL
+SIGN gate=P7 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H00
+VERDICT: BLOCK

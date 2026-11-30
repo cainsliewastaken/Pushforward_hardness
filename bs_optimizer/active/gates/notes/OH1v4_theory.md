@@ -76,3 +76,34 @@ SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t
 ROW: FAIL
 SIGN gate=OH1v4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=d9b9ae31b3dc8c4a0c9bbff41c7a5900 items=R-H0p,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 5: OH1 v4 rev 2 (2026-11-30; R-H0p on the whole contract, then my round-4 fixes, then new text and §7 conformance; the round-4 sub-auditor re-ran: `$SCRATCH/hn_logs/held/theory_admin6/subaudit/OH1v4_r5_draft.md`; lines 30, 58 and 182 and oh1.py lines 176–179 re-read by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/OH1_v4.md`, md5 2d802d1f37887e7b62d08a8f7422e8b1.
+RULINGS: BEST_STEP line 191, "Anything about more than one step or about the final loss.": violated at line 30 (finding 2). The owner's divergence classes (E10 item 5) are now obeyed. BEST_STEP line 9 (the cap): obeyed in the text; the code is unchanged (finding 4).
+OWNER QUESTION: none.
+- Round-4 fixes:
+  - Fixed: 1, 3, 4, 5, 7, 8, 9 and 13, plus fix 2's text.
+  - Not fixed: 10 (arm 3's branch, now with a reading that is itself wrong, finding 2), 11 (code) and part of 12 (measurable theory parts).
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md | A resolved difference is read against MEMORY_GAIN Theorem 1 / Proposition 2 (current-reading inclusion biases the gain).
+- (2) An end-loss difference between arms is read against one-step results. MEMORY_GAIN Theorem 1 and Proposition 2 are about a step's gain, and §8 line 191 forbids reading end losses against theory. The comparison is also confounded: arm 3 uses the two-halves noise reading, arm 1 the 31-dof xsep reading. Report arm 3's logged gain against Theorem 1's one-step prediction instead, or drop the reading.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md | The derivation above puts ppool at or below the per-step pool, within √(v_pool/T) of it.
+- (3) The contract's own floors (line 69) allow a gap up to ½√v_pool (the per-step pool's clip bias), not √(v_pool/T). Header A4 concerns w, not the logged g. Lines 174 and 175 are not numbers, and the unclipped ĝ needed to check them is not logged.
+- Row:
+  - R-H1 FAIL (1): line 58 defines ν² as the squared gradient reading. MEMORY_GAIN §1 and Theorem 5 use the innovation ν = reading − prior (as oh1.py line 179 computes it). With the raw reading, 1 − Σς̂²/Σν² is not an estimate of g* = trP/trS.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md |   - ν_t² = Σ over the tensor's entries of the squared mean gradient reading;
+  - R-H1b FAIL (4): no code is written. oh1.py and run_oh1.sh are unchanged: a one-sided cap at line 464, one order, logging every 10 steps, `timeout 15m`. So line 50's "The code is changed to match" is not yet true; state it as a requirement.
+  - R-H8 FAIL (3).
+  - R-H00, R-H2, R-H2a, R-H3, R-H6, R-H7, R-H11, R-H14 PASS.
+- Prediction: unchanged from round 4, except that the late g_t band is read with the innovation as defined in MEMORY_GAIN (CE 0.06, 0.02–0.15).
+- Required fixes:
+  1. ν = reading − prior (the transported prior), as in MEMORY_GAIN §1 and oh1.py line 179.
+  2. Arm 3: report its logged gain against Theorem 1's one-step prediction, with the noise-reading confound stated, or drop the end-loss reading.
+  3. Line 182's bound as ≤ ½√v_pool; log the unclipped ĝ; make lines 174 and 175 numbers.
+  4. Write the code (two-sided cap, both orders, per-step logging, timeout) and present it for the R-H1b trace before the gate.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H0a
+ROW: FAIL
+SIGN gate=OH1v4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H0p,R-H1,R-H1b,R-H8
+VERDICT: BLOCK

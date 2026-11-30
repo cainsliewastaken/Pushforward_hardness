@@ -223,3 +223,26 @@ SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 c
 ROW: FAIL
 SIGN gate=P4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=f09d0b9c6408c54b0d122604313b8d2a items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 5: P4 rev 6 (2026-11-30; R-H0p on the whole contract, then my round-4 fixes, then new text; the sub-auditor of round 4 re-ran: `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P4_r5_draft.md`; both blocking lines re-read by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P4_memory_horizon.md`, md5 53774575ae44cadc2edc8aaed181fe70.
+RULINGS: BEST_STEP line 9, "The only cap is the edge of $R$.", and owner, charter line 395 (cap-set corners readable, labelled): obeyed in substance; the rule's wording conflicts (finding 2). BEST_STEP line 191: obeyed (the per-flop rule is now a decrease per step-flop).
+OWNER QUESTION: none.
+- Round-4 fixes: (1) rank by dec/cost: done (L27). (2) the spread clause is replaced in the decision (L34–35), but not in the self-check (finding 1). (3) transport labels: done. (4) the corner d label and the split-half readout: done. (5) flops: done.
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | **No spread is used as a bound:** window spreads limit the decision's reach; the 24→32 change and the cap dependence are reported as spreads.
+- (1) The self-check (L106) still says window spreads limit the decision. L35 says "it limits nothing". Replace the clause.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | **Rule:** K at the largest measured dec_F(I_K)/cost(K) within that budget, on corners that are not edge-bound. No threshold.
+- (2) L27 reads only corners that are not edge-bound, while L28 lets the chosen K rest on a cap-set corner, labelled. "Edge-bound" (code: hi or m ≥ 0.97) and "cap-set" (hi only) are different sets. State the rule once, with one term and its code definition.
+- Row: R-H00 FAIL (2). R-H1, R-H1b (traced at the code audit), R-H2, R-H2a, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 PASS.
+- Non-blocking:
+  - L118 says "the imprint model's r, not E6's r". The quantity scored is the r of the E6 fit on K ≤ 4; name it so.
+  - Wall time is about 16–20 min for both states, not 10 (inside the 30-min timeout).
+- Prediction changes: P(K ≤ 2) is 70% under dec/cost. New: the relative s.d. of dec_F(I_1) over 16–32 fresh single batches is 0.10–0.40 at both states (50%; not decided by the theory). With the rule stated once, the chosen K rests on an interior corner at both states (70%). Other items are as in round 4.
+- Required fixes: (1) replace L106's clause; (2) one rule term with its code definition, reconciling L27 and L28.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0a
+ROW: FAIL
+SIGN gate=P4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0p,R-H00
+VERDICT: BLOCK

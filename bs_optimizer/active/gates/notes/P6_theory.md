@@ -132,3 +132,30 @@ SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 cont
 ROW: FAIL
 SIGN gate=P6 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0p,R-H2,R-H2a,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 5: P6 rev 5 (2026-11-30; R-H0p on the whole contract, then my round-4 fixes, then new text; the round-4 sub-auditor re-ran: `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P6_r5_draft.md`; fixes re-read by me at lines 88 and 113–121)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_reference.md`, md5 83d22438c58b08d1350a10bf12c912ca.
+RULINGS: owner, 2026-11-29, "Yes, if it diverges inside the radius of convergence, it's a software bug." — obeyed: class (iii) needs steps known inside R, and steps inside the estimates are "(i) unclassified". BEST_STEP line 191 — obeyed (computations only). Charter §1, "There is no bar" — obeyed.
+OWNER QUESTION: none.
+R-H0p: PASS
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | **(iii) a multi-step rise with every step known inside R:** a property of Muon's steps, a finding to explain (§8 L191).
+- Round-4 fixes:
+  - (a) "self-consistency spread, not an error bound", at L113: done.
+  - (b) classes, L115–118: done.
+  - (c) arithmetic check, L119–121: done.
+  - (d) point sets and rootR.radius, L113: done.
+  - (e) replay cost and bound, L88: done.
+- Row: R-H00, R-H1, R-H1b (flop convention traced; run_muon and the replay code at the code audit), R-H2, R-H2a, R-H3, R-H4, R-H6, R-H7, R-H8, R-H11, R-H14 PASS.
+- Non-blocking:
+  - The muon.py asserts are at lines 240 and 247, not 239 and 246.
+  - Give the replay cost per replayed step (about 2.7e11 on both point sets), since the window can exceed 20 steps.
+  - The replay's saved state must include the optimizer state and the batch index.
+  - Charter §4's "Muon on the 2-D weight matrices" against the published split (emb, pos and head on the auxiliary Adam) is for the main agent to align.
+  - Round-4 wording items N3 and N6 remain.
+- Prediction (computations only; the theory decides no end loss), unchanged: Muon step 5.193e8 flops, Newton–Schulz 6.64e7; K_M = 723; 3.739e11 at step 720, ratio 0.9963; smoke 5.193e9 at k = 10 and 1.039e10 at k = 20.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0a
+ROW: PASS
+SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0p,R-H2,R-H2a,R-H8,R-H4
+VERDICT: PASS

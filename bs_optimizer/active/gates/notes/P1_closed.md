@@ -74,3 +74,39 @@ SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P1 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=b2cd54c2722473fa18b04c320c8166a6 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 5: P1 rev 11 — closed admin c4 (closed_admin:c4), 2026-11-30
+Contract md5 70f4e956bce81bf64643e4c894692c19 (checked). Sub-audit: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r5/P1.md`. I re-read L44, L90, L161, L163 and L178 myself, together with CHARTER L395. All three findings below are upheld.
+
+RULINGS: L9/L19 OBEYED, but see R-H0p C on charter L395's guard label. L21 OBEYED (the carry order is now a parameter). L23, L191 OBEYED.
+
+## Round-4 findings
+- **Fixed:** R-H0p A (overshoot scoring), R-H0p B ("at most" the gap), R-H1 (no "best"), both R-H3 items, and the F8 ranges.
+- RUNS.md:379 is fixed at L113 but **not** at L178 (below).
+
+## R-H0p (whole contract) — FAIL
+- **C.** L44: "loss lost = held-out loss at min(η*, 0.999 cap_m) minus held-out loss at min(η*, 0.999 cap_ref)", also L90.
+  - These are decreases at steps capped at the guard, and the decision reads them.
+  - CHARTER L395 (the guard's scope, recorded before rev 11) requires them to be labelled "cap-set (at 0.999·ρ̂₃₂)".
+  - Fix: add the label at L44, L90, and in the fact name.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** **R-H9: N/A.** **R-H1, R-H3, R-H4, R-H11, R-H14: PASS.**
+- **R-H5: FAIL.**
+  - (a) L178: "RUNS.md:376." should be RUNS.md:379 (as at L113).
+  - (b) L161 prices the per-point pool root test at 256 sequences, "8 × 106F = 850F". It was not updated for rev 11's reference set (256 + B_t) or for the 1024-input check at every fifth point.
+    - The sub-audit's count is about 492F per step against 410F: 4.5e13 per run, 2.7e14 in total, 24–68 min per run.
+    - Two rounds then take 49–136 min, which can exceed L163's "Overall timeout 120 min".
+    - Fix: recompute the cost, wall time and timeout.
+- Off-row notes for the theory and active admins, from the sub-audit:
+  - L148's "0–0.42 later" is against the json cap counts (0.54 / 0.61 at k = 100–300).
+  - L157 still predicts "class (iii)", which L71 rules out.
+  - L84 and L179 omit B_t from the reference.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | **loss lost** = held-out loss at min(η*, 0.999 cap_m) minus held-out loss at min(η*, 0.999 cap_ref);
+QUOTE: bs_optimizer/CHARTER.md | decreases at a step or corner capped at the guard may be read, labelled "cap-set (at 0.999·ρ̂₃₂)"
+SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=70f4e956bce81bf64643e4c894692c19 items=R-H0c
+SIGN gate=P1 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=70f4e956bce81bf64643e4c894692c19 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

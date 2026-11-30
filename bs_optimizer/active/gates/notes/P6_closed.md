@@ -83,3 +83,31 @@ SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P6 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 5: P6 rev 5 — closed admin c4 (closed_admin:c4), 2026-11-30
+Contract md5 83d22438c58b08d1350a10bf12c912ca (checked). Sub-audit: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r5/P6.md`. I re-read L9, L16–20 and L113–119 myself.
+
+RULINGS: L9/L19 not applicable to a published optimizer run as published (stated). L191 OBEYED. Owner decisions OBEYED: no bar; no rankings (L16 "No ranking decides anything"); divergence classes (L115–118).
+
+## R-H0p (whole contract) — PASS
+- Round-4 R-H0p 1: **fixed.** L18: "Muon's step is placed as a stage-3 corner on both losses, whatever its equal-flop position". L20: "The rank does not gate anything."
+- Round-4 R-H0p 2: **fixed.** L118 requires "every step known inside R" and adds "This run cannot establish it". So a rise with every step only inside the estimates is "(i) unclassified; recorded, not evidence about the theory".
+- Nothing new that fails.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** **R-H9: N/A.** **R-H14, R-H1, R-H3, R-H4, R-H11: PASS.** **R-H5: PASS.** N1 is fixed (9 extensions per side per loss).
+- Non-blocking, for the next revision:
+  - L27 cites muon.py "lines 239, 246"; they are L240 and L247.
+  - L115 "(i) left R (by the estimate)" should use E10's wording, "left R or may have".
+  - L9 "('lower', not 'beats')" is stale.
+  - L39 and L40 duplicate each other.
+  - G⁺ is unlabelled at L58 and L97.
+  - No stop-and-report after the aux-rate check repeats (L47).
+  - 3.4e13 at L88 should be about 3.5e13.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | The rank does not gate anything.
+SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0c
+SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS

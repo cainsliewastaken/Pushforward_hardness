@@ -78,3 +78,35 @@ SIGN gate=P5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P5 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 5: P5 rev 6 — closed admin c4 (closed_admin:c4), 2026-11-30
+Contract md5 83b4d3bb23506c6e92e40acb6b5eb417 (checked). Sub-audit: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r5/P5.md`. I re-read L20, L40–41 and L95 myself, together with `bench/a1s3_split.py` L156–168. Both findings below are upheld.
+
+RULINGS: L9/L19 OBEYED; L6 now uses the owner's guard wording. L21, L23 and L191 OBEYED.
+
+## Round-4 findings
+- R-H0p 1 (an iterate difference used as an error bound): **fixed** at L40–41 ("a stated acceptance setting ... not an error bound ... not derived from the precision"; the decision is conditional on corner d's 1000-iterate). A leftover remains at L95 (below).
+- R-H0p 2 (the guard wording): **fixed** (L6).
+- R-H5 (missing per-sequence F losses): the gap is admitted, and a re-evaluation is added to the run order and the cost, but it is misdescribed (below).
+- Non-blocking: C11 (b) is cited (fixed); the 1.02e14 total is fixed; F8's seed source is not fixed (mse.log prints no seed; it is yardstick_seq.py's YSEED default).
+
+## R-H0p (whole contract) — FAIL
+- L95, the proposer's self-check: "CG corners are accepted by their effect on the scored decrease (derived from the ±0.1 precision), with robustness for both c and d".
+  - This contradicts L40 ("not derived from the precision") and L41 ("Corner d cannot be covered this way").
+  - The self-check restates a reading rule that the round-4 fix removed.
+  - Fix: make L95 match L40–41.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** **R-H9: N/A.** **R-H14, R-H1, R-H3, R-H11: PASS.** **R-H4: N/A.**
+- **R-H5: FAIL.** L20: "a re-evaluation of those saved corner directions on F ... at their logged s_A".
+  - The saved `corner_*.pt` are `du`, already scaled by s_A and by any `into_S` rescales (a1s3_split.py L159–161, L165 `A.save_t("corner_%s" % key, du)`).
+  - Scaling them again would bootstrap a different point from F20's dec_F.
+  - Fix: evaluate the saved tensors as they are (θ + du).
+- Referred to the theory admin, from the sub-audit: L107's η* = 1 holds for plain CG iterates, not for least-squares iterates, which L34 makes primary.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | CG corners are accepted by their effect on the scored decrease (derived from the ±0.1 precision), with robustness for both c and d
+SIGN gate=P5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=83b4d3bb23506c6e92e40acb6b5eb417 items=R-H0c
+SIGN gate=P5 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=83b4d3bb23506c6e92e40acb6b5eb417 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

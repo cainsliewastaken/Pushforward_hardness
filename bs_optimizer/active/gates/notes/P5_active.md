@@ -100,3 +100,24 @@ CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
 
 ## OQ-G settled (CHARTER line 395, commit 27df4f2)
 Decreases at a step or corner capped at the guard may be read, labelled "cap-set (at 0.999·ρ̂₃₂)". My fix 1 stands as written (the cap-set label). The separate point, that agreement of the two caps is a spread and not a bound, is unchanged.
+
+---
+# Round 5: active admin a4, P5 rev 6, md5 83b4d3bb23506c6e92e40acb6b5eb417 (2026-11-30)
+This supersedes my round-4 verdicts above. I audited it myself (a delta plus R-H0p on the whole file).
+## Round-4 findings
+- Two caps read as a bound: FIXED. L47 "Edge-bound I and O are labelled "cap-set: fixed by the root-test estimate, no bound against R""; L48 "The share at the ρ̂₂₄ cap beside the ρ̂₃₂ cap is **a sensitivity check only**. Their agreement is a self-consistency spread, not an error bound, and it decides nothing."; L49 "The per-loss verdict states whether it holds on the non-edge-bound state alone. Otherwise it is "conditional on the root-test estimate"."
+- CE comparator "at the ρ̂₃₂ cap only": FIXED (CHANGES 44).
+## R-H0p (whole file) — PASS
+- The guard is labelled as charter lines 391 and 395 require (L6). "A few percent past R" is removed (CHANGES 41), and L93 now says "no error bound against R at these points".
+- The CG acceptance rule (b) is "a stated acceptance setting ... a self-consistency check, not an error bound" (L40). The decision rests on robustness (a) and is labelled conditional. Allowed.
+- L29: "the theory decides neither the sign nor the size of the CE/MSE difference". Correct.
+## Row
+- R-H00: PASS. R-H0a–c / Needed? block: PASS. R-H5: PASS (the F20 corner re-evaluation replaces the non-existent per-sequence losses, CHANGES 45).
+- R-H6: PASS. The setting (b) is disclosed and the decision does not rest on it.
+- R-H8: PASS. Cost by the code's counter: about 2e13 per seed-state, about 1.2e14 for 6 (t6's range is 2–3e14), 45–60 min on one lane or 25–30 min on two; timeout 90 min.
+- R-H10: PASS. R-H13: PASS. R-H14: PASS. R-S3: PASS.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P5 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=83b4d3bb23506c6e92e40acb6b5eb417 items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P5 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=83b4d3bb23506c6e92e40acb6b5eb417 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
