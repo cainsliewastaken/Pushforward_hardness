@@ -383,3 +383,107 @@ RULES_AT: 1919c28 HEAD: b7ff7d4 FRAME_DIFF: read
 - The README E11 line matches E11, with its mark and "not the best step's excess".
 MERGE CHECK E11: CONFIRMED
 SIGN gate=P7 role=theory rule=MERGE verdict=CONFIRMED by=theory_admin:tm
+
+---
+# Gate note: P7 rev 5 (T-c), delta round, method changed: theory_admin:tm (fork), 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md`, md5 b6e52d3fed5673cf167afe6d48c54f4f, 47 lines. Rev 4: ee09516d…. Not the author. Diff rev 4 → rev 5 read in full. R-H0p on the whole revision. Full check of the changed rule (r(L), paired bootstrap); round-1 findings confirmed against the diff.
+RULES_AT: 1919c28 HEAD: f4e00a4 FRAME_DIFF: read
+DECISION: L for the late-phase design, read from the real-loss shortfall r(L) of the capped lagged step against the current-operator step.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md | L = the largest grid lag whose shortfall r(L) = 1 − Δ_F(u_L)/Δ_F(u_0) has its 90% paired-bootstrap upper bound below 0.2.
+
+RULINGS:
+- BEST_STEP L9/L19 ("The only cap is the edge of $R$"): obeyed. The scale is the line optimum on [0, 0.999·ρ̂₃₂(u)), every (k, L) is cap-set-flagged, and k = 400 is reported but not used.
+- L21–L22 (no frozen kernel; the kernel at the end of the step), with CHARTER L393 (lagged reuse "Allow, labelled"; "its error measured against the current kernel at each lag; that error sets L"): obeyed. u_L carries "[stand-in: kernel lag L]"; G_k is "the CE Gauss–Newton stand-in … never the theory's kernel"; r(L) is the lagged step's error against the current-operator step.
+- L191 ("Anything about more than one step or about the final loss"): obeyed. One-step quantities only.
+- L23 (no distributional form): obeyed. The bootstrap is nonparametric over F's sequences.
+OWNER QUESTION: none.
+
+R-H0p: PASS
+- In BEST_STEP terms, the rule's object is a measured property of two stand-in steps. Both are labelled stand-in directions (u_0 = −G_k⁺ḡ, u_L = −G_{k−L}⁺ḡ) at their real-loss line optima inside the order-32 root-test estimate, scored on fresh F.
+  - It makes no claim that the theory decides it (R-H0a cites E7).
+  - No cap is optional.
+  - No estimate is called R or the best step.
+  - ê is kept as a labelled order-1 diagnostic "[O3 + O4; Φ₁, R dropped; at η*_L ≈ 0.1–1, outside ρ̂₃₂ ≈ 0.007]" that does not set L.
+  - No end loss.
+- Item 2's data (results.json, cap 32) put every (o, L) at k = 500/550 inside the estimate: cap_set False, m32 0.21–0.68. So the rays are compared at interior line optima, and ESTIMATORS E8 (rays inside a binding region) does not apply there.
+
+## Round-1 findings against the diff
+- R-H1 (ḡ ∈ range(G_k) not stated or checked; gb0 in η*, Φ₁): FIXED as a check. It now matters only for the ê diagnostic and for u_L being the named object.
+  - (H1) checkpoints and the "(H1) not shown" flag are added, which marks a (k, L) unresolved.
+  - gb0 is used in η* and Φ₁.
+  - For the rule itself (a real-loss ratio of whatever directions the solves return), (H1) is moot: r(L) needs no range hypothesis, only the label on u_L.
+- R-H2a (ê's error against ±20%): FIXED. ê's 1000→final spread and the δ₀ estimate are reported, and ê no longer sets L. For r(L): the paired half-width ≤ 0.10, r stable to 0.04 between iterate 1000 and final, and the solve converged; otherwise "not resolved", and L = 10 stands.
+
+## Full check of the new rule
+- **r(L) is a ratio of real-loss one-step decreases on fresh F** (2048 sequences, seed 31002).
+  - Each step is scaled on a separate set A (1024, seed 31021), so no step is graded on the data that set its scale, and F is disjoint from A and the training batches (item 2's sets).
+  - The solver iterate u_L is labelled ("[stand-in: kernel lag L]"; "residual < 0.05 (Euclidean; it does not bound the G⁺-norm error)").
+  - A real-loss ratio is not biased in the way E11 item 4 biases ê, but r still depends on the iterate. The 1000→final stability test of 0.04 is the right guard, and it is present.
+- **Paired bootstrap:** valid as specified.
+  - Resampling unit: F's sequences.
+  - The same resample indices are used for every L at a k.
+  - 1000 resamples.
+  - The statistic is a ratio of means.
+  - Code: `bench/a1late.py` `boot_ratio` (L173–178) does exactly this and returns q05/q95.
+- Finding T1 (text, R-H2a wording): "90% paired-bootstrap upper bound" with "half-width" reads as the q95 of a two-sided 90% interval, which is a one-sided 95% bound. State it so: "q95 of the paired bootstrap (upper end of the two-sided 90% interval)". The decision is one-sided (r < 0.2), and the bound used is the conservative one.
+- Finding T2 (text, R-H2a scope): the half-width covers F's sampling only.
+  - It excludes the sampling of A, which sets the scale. That enters at second order, since the decrease is flat in s at the line optimum.
+  - It excludes the single state and seed.
+  - Add "conditional on A (seed 31021), one state per k, one seed (preliminary)".
+- Finding T3 (text, R-H1 label): "the step the design takes" applies only if the late design's scale rule is a real-loss line search on separate sequences.
+  - State which design rule it stands for (OH1's line scale on xsep sequences), or label the A-line-search "[stand-in for the design's scale rule]".
+- Finding T4 (text, reading rule): r(L) < 0 means the lagged step decreases the real loss more than the current-operator step. Item 2 shows this at L = 5–30: CG-250 point estimates r(10) = −0.24 at k = 500 and r(30) = −0.24 at k = 550.
+  - Add: "r < 0 within its half-width is not resolved. r < 0 beyond it is a result to explain (R-H7: which of why (i)–(iii)), not a reason by itself to prefer stale operators."
+  - The rule (an upper bound < 0.2) is unaffected.
+- Finding T5 (text, theory statement): QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md | ê ≤ e by O4 ("also minimises the error of O3 over η")
+  - This holds when u_0 is the exact minimiser of Φ₁, which is what O3 needs.
+  - With an inexact u_0, Φ₁(x) − Φ₁(u_0) = ½‖x − u_0‖²_G + ∇Φ₁(u_0)·(x − u_0), and the linear term can break the inequality.
+  - Add "(exact for an exact u_0; with the converged u_0, up to the δ₀ estimate)".
+- Finding T6 (text, E11 citation): QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md | (ESTIMATORS E11, in the working copy, pending its commit: not relied on)
+  - E11 is merged and committed (31d8cd8; checked CONFIRMED by a separate tm fork, MERGE CHECK E11 in this note).
+  - Cite "theory/ESTIMATORS.md E11 (merged 31d8cd8)" where the contract uses it: ê = 1 − cos²_G for an exact u_0, and item 4's bias direction ("an inexact u_0 biases it low (E11 item 4)").
+  - L does not rest on it, so "for the ê diagnostic only; L does not rest on it" replaces "not relied on".
+  - Also update the same in Lookups.
+
+## Row
+- R-H0: PASS. Decision, Needed? and Lookups are present.
+- R-H00: PASS. L for the late design; precision: half-width 0.10 against the 0.2 threshold; effort small–medium (21–45 min).
+- R-H1: PASS, with the text labels T2–T3.
+- R-H1b: PRECONDITION. `bench/a1late.py` (md5 138bbc03fa8ab6357ea661d35fecbcfc at HEAD) still has item 2's solver: `sg.cg(..., iters=CGIT, snaps=…)` at L1087, with fixed iterations and snaps at 64/CGIT. Not yet in the code:
+  - the residual target 0.05 and cap 2000;
+  - the 1000/final checkpoints with Φ₁ and |u|;
+  - r(L) by `boot_ratio` against L = 0;
+  - η*_L under G_k with gb0 at the scaled point.
+  `boot_ratio` (L173–178) exists and fits. The trace of the changed lines goes before GPU, as the contract lists.
+- R-H2: PASS. Every ρ̂ is an estimate; cap-set is labelled "conditional on the cap estimate".
+- R-H2a: PASS, with text fixes T1–T2. Each estimator has its error: r has the paired half-width plus the iterate stability; ê has its spread plus δ₀.
+- R-H2b0: PASS. Every finished P7 run has a SCORED line: p7_item1, p7_item1_smoke, p7_item2, p7_item2_smoke, p7_item3 (+ parts), p7_item3_smoke.
+  - The two exit-77 lines in node/done.txt at 12:31 (p7_item2_smoke, p7_item1) are gate refusals that never ran. If the gate counts them, they need "SCORED … | no measurement (gate refusal)"; this is for the coordinator.
+- R-H3: PASS. Order 1, R dropped for ê; K = 32 / 24 caps; lag grid as parameters.
+- R-H6: PASS. 0.2, 0.10, 0.04, 2000 and 1000 resamples are disclosed interim constants (§5.4); L = 10 is the fallback.
+- R-H7: PASS. Item 2's miss is explained in the why question ((i) the scale gap η* ≈ 1 against s ≈ 0.003–0.005; (ii) solver; (iii) noise), and rev 5 is designed to separate them.
+- R-H8: PASS. Flops are checked:
+  - 15 × 800 × 1.44e10 + 15 × 2 × 1.77e12 = 1.73e14 + 5.3e13 = 2.26e14 (contract 2.3e14);
+  - at the cap, 4.32e14 + 5.3e13 = 4.85e14 (contract 4.9e14);
+  - wall 21 / 45 min against a 60 min timeout.
+- R-H11: PASS. 1 seed, preliminary.
+- R-H14: PASS. P7 is reopened with a new rule and solver after the scored miss.
+
+## Theory admin's prediction (rev 5)
+- **Theory (exact, E11 + O3/O4):** for exact u_0, 0 ≤ ê_true(L) = 1 − cos²_{G_k}(u_L, u_0) ≤ 1. The computed ê ≤ ê_true for an inexact u_0 (E11 item 4). The theory does not decide r(L) (E7: the real-loss line optimum is outside what Φ₁ models).
+- **Fact-based, not theory** (item 2, CG-250 point estimates, results.json cap 32):
+  - k = 500: dec_F L0/5/10/30/100 = 1.446/1.621/1.796/1.646/0.754 e-3, so r = 0 / −0.12 / −0.24 / −0.14 / +0.48.
+  - k = 550: 0.708/0.722/0.744/0.877/0.445 e-3, so r = 0 / −0.02 / −0.05 / −0.24 / +0.37.
+  - Unpaired relative sd per decrease is 16–22%. A paired half-width ≤ 0.10 needs a per-sequence correlation ≥ about 0.94–0.96 between the L and L = 0 decreases (computation from those sds).
+  - Expected outcomes, with converged solves:
+    - r(5), r(10) resolved, with upper bound < 0.2 at both k (75%);
+    - r(30) resolved with upper bound < 0.2 at 550 (55%), at 500 (50%);
+    - r(100) > 0.2 point estimate at both k (80%), but half-width > 0.10, "not resolved" (55%);
+    - so L = 30 at 550 (50%) and at 500 (45%), else L = 10;
+    - ≥ 1 solve flagged "(H1) not shown" (30%);
+    - ≥ 8/15 solves converge before 2000 iterations (40%).
+- **Computation:** 2.26e14 flops expected, 4.85e14 at the iteration cap.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0a
+ROW: PASS
+SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14,R-H1b-precondition
