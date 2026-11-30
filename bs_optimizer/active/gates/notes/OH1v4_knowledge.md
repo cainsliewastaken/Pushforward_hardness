@@ -310,3 +310,12 @@ VERDICT: PASS
 
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+---
+## Gate binding lines (knowledge admin k5, 2026-11-30; NOTE_FORMAT.md, G1 INSTALL.md §3). Contract md5 8a2fa97a622da0dda1487d7a9c71fba9; this appends to my last audit of this contract and changes no verdict.
+DECISION: which memory task opens next, and with what the derived gain is carried into it.
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | pooled per tensor, weighted by gradient energy across tensors. The prior is SOAP's $m$, with no transport.
+R-H0b: PARTLY_MEASURED
+SIGN gate=OH1v4 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:k5 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0b
+ROW: PASS
+SIGN gate=OH1v4 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2

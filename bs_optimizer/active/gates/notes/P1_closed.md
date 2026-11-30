@@ -156,3 +156,11 @@ SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P1 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+Binding lines (gate v5, NOTE_FORMAT.md; G1 INSTALL.md §3), closed_admin:c4, 2026-11-30. The contract is the committed inbox copy, md5 294b7e53884f96d1b11de82705ce623c; the verdicts are unchanged from my last round above.
+DECISION: which estimate of ρ(u) the design's cap uses, on both losses (OH1 v4 and later design steps).
+QUOTE: bs_optimizer/closed/SUMMARY.md | No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0c
+ROW: PASS
+SIGN gate=P1 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11

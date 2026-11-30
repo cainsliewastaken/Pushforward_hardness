@@ -129,3 +129,12 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0a
 ROW: PASS
 SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H3,R-H8
+
+---
+# theory_admin:t6, gate v5 binding lines (2026-11-30; append only, per NOTE_FORMAT.md and G1 INSTALL.md §3)
+DECISION: T_avg, K and L for the late-phase design, each by its own rule
+QUOTE: best_step/BEST_STEP.md | No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0a
+ROW: PASS
+SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0p,R-H00,R-H1,R-H2,R-H3,R-H8

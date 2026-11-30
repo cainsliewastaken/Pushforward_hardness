@@ -683,3 +683,12 @@ ROW: PASS
 
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+---
+## Gate binding lines (knowledge admin k5, 2026-11-30; NOTE_FORMAT.md, G1 INSTALL.md §3). Contract md5 294b7e53884f96d1b11de82705ce623c; this appends to my last audit of this contract and changes no verdict.
+DECISION: which estimate of ρ(u) the design's cap uses, on both losses (OH1 v4 and later design steps).
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | So a "lowest found in the region" may lie outside R, and is not a guaranteed lower bound on the attainable decrease inside R.
+R-H0b: PARTLY_MEASURED
+SIGN gate=P1 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:k5 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0b
+ROW: PASS
+SIGN gate=P1 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2

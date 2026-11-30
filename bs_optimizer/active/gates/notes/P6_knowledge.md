@@ -436,3 +436,12 @@ ROW: PASS
 
 R-H0b: NOT_MEASURED
 ROW: PASS
+
+---
+## Gate binding lines (knowledge admin k5, 2026-11-30; NOTE_FORMAT.md, G1 INSTALL.md §3). Contract md5 eb7b0b3a8ac0f24b181b84647cd3afb4; this appends to my last audit of this contract and changes no verdict.
+DECISION: the published Muon settings at which stage 3 places Muon's step: its tuned rate per loss, MF1.
+QUOTE: bs_optimizer/knowledge/muon/FACTS.md | Using the single-device class of the same file is not a modification.
+R-H0b: NOT_MEASURED
+SIGN gate=P6 role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:k5 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0b
+ROW: PASS
+SIGN gate=P6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2

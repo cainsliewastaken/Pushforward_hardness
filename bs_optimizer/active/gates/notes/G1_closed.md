@@ -29,3 +29,11 @@ SIGN gate=G1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=G1 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+Binding lines (gate v5, NOTE_FORMAT.md; G1 INSTALL.md §3), closed_admin:c4, 2026-11-30. The contract is the committed inbox copy, md5 fbde407a5e74cd5caa46d879a58e9975; the verdicts are unchanged from my last round above.
+DECISION: Whether the swarm may request GPU time at all: no GPU request until a gate that admits signed tasks and refuses unsigned ones is installed.
+QUOTE: bs_optimizer/closed/README.md | Nothing here is rerun. Closing is rare and deliberate
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=G1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H0c
+ROW: PASS
+SIGN gate=G1 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11

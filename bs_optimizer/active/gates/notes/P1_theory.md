@@ -378,3 +378,12 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0a
 ROW: PASS
 SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H1,R-H1b,R-H2,R-H8
+
+---
+# theory_admin:t6, gate v5 binding lines (2026-11-30; append only, per NOTE_FORMAT.md and G1 INSTALL.md §3)
+DECISION: which estimate of ρ(u) the design's cap uses, on both losses (OH1 v4 and later design steps).
+QUOTE: best_step/BEST_STEP.md | The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0a
+ROW: PASS
+SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H1,R-H1b,R-H2,R-H8

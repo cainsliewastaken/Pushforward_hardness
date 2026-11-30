@@ -39,3 +39,12 @@ VERDICT: PASS
 
 R-H0b: NOT_MEASURED
 ROW: PASS
+
+---
+## Gate binding lines (knowledge admin k5, 2026-11-30; NOTE_FORMAT.md, G1 INSTALL.md §3). Contract md5 fbde407a5e74cd5caa46d879a58e9975; this appends to my last audit of this contract and changes no verdict.
+DECISION: Whether the swarm may request GPU time at all: no GPU request until a gate that admits signed tasks and refuses unsigned ones is installed.
+QUOTE: bs_optimizer/knowledge/RUNS.md | A row is an observation; a number enters `knowledge/` only through a fact.
+R-H0b: NOT_MEASURED
+SIGN gate=G1 role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:k5 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H0b
+ROW: PASS
+SIGN gate=G1 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H0b+,R-H2,R-H11,R-H12,R-H14

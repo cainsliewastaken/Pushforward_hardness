@@ -186,3 +186,12 @@ R-H0a: NOT_ANSWERED
 SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0a
 ROW: PASS
 SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0p
+
+---
+# theory_admin:t6, gate v5 binding lines (2026-11-30; append only, per NOTE_FORMAT.md and G1 INSTALL.md §3)
+DECISION: the published Muon settings at which stage 3 places Muon's step: its tuned rate per loss, MF1.
+QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0a
+ROW: PASS
+SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0p,R-H4,R-H8

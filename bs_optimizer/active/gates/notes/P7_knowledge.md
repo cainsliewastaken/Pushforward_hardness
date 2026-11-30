@@ -290,3 +290,12 @@ Required fixes (minimal; none is a hard-item FAIL on this row):
 
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+---
+## Gate binding lines (knowledge admin k5, 2026-11-30; NOTE_FORMAT.md, G1 INSTALL.md §3). Contract md5 ecec34f603af61446a84ef417b4a3f8d; this appends to my last audit of this contract and changes no verdict.
+DECISION: T_avg, K and L for the late-phase design, each by its own rule
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | SOAP's step is inside the root-test estimate on both sets, at about 0.4 of the distance to the estimated edge along its own direction.
+R-H0b: PARTLY_MEASURED
+SIGN gate=P7 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:k5 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0b
+ROW: PASS
+SIGN gate=P7 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2

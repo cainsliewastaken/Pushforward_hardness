@@ -151,3 +151,11 @@ SIGN gate=OH1v4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c
 SIGN gate=OH1v4 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+Binding lines (gate v5, NOTE_FORMAT.md; G1 INSTALL.md §3), closed_admin:c4, 2026-11-30. The contract is the committed inbox copy, md5 8a2fa97a622da0dda1487d7a9c71fba9; the verdicts are unchanged from my last round above.
+DECISION: which memory task opens next, and with what the derived gain is carried into it.
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | **What would settle it:** a corrected version, built on published SOAP, judged first by charter stage 3
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=OH1v4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0c
+ROW: PASS
+SIGN gate=OH1v4 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11

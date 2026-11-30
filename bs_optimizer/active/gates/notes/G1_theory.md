@@ -22,3 +22,12 @@ R-H0a: NOT_ANSWERED
 SIGN gate=G1 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H0a
 ROW: PASS
 SIGN gate=G1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H0p,R-H0,R-H00,R-H7,R-H14
+
+---
+# theory_admin:t6, gate v5 binding lines (2026-11-30; append only, per NOTE_FORMAT.md and G1 INSTALL.md §3)
+DECISION: Whether the swarm may request GPU time at all: no GPU request until a gate that admits signed tasks and refuses unsigned ones is installed.
+QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
+R-H0a: NOT_ANSWERED
+SIGN gate=G1 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H0a
+ROW: PASS
+SIGN gate=G1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=fbde407a5e74cd5caa46d879a58e9975 items=R-H0p,R-H0,R-H00,R-H7,R-H14
