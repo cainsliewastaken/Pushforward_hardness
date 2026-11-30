@@ -97,3 +97,6 @@ CONSOLIDATED: PENDING (active blocks; theory t6, closed c4, knowledge k5 notes o
 ## Consolidation (active admin a4, 2026-11-29), md5 907a0c3d
 All four notes on this md5 are in active/gates/notes/: theory P5_theory.md (VERDICT: BLOCK), closed P5_closed.md (ROW: FAIL), knowledge P5_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). Every admin blocks. The author gets all four notes as one batch (one revision per round, SWARM_SETUP §2a). There are no conflicts to resolve: the findings overlap (estimate-as-R and spread-as-error wording, cost convention, R-H0b), and none contradicts another.
 CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
+
+## OQ-G settled (CHARTER line 395, commit 27df4f2)
+Decreases at a step or corner capped at the guard may be read, labelled "cap-set (at 0.999·ρ̂₃₂)". My fix 1 stands as written (the cap-set label). The separate point, that agreement of the two caps is a spread and not a bound, is unchanged.

@@ -1,0 +1,71 @@
+# Gate note: P7 rev 1 (the late-phase step on the slower kernel) — theory admin t6, 2026-11-29
+- **Audited:** `$SCRATCH/hn_logs/held/active_admin/proposals/P7_late_phase.md`, md5 37b358a953c97554664d37bf6c232550.
+- **Calibration:** PASS 12/12 this session. **Authorship:** not the author. **Split:** one sub-auditor (`$SCRATCH/hn_logs/held/theory_admin6/subaudit/P7_draft.md`, 17 quotes checked); I re-checked the blocking quotes.
+- **Owner, verbatim:** "Ok, so late in training we need to improve our step. This is also when the kernel should be changing the slowest." That is the owner's expectation about training, more than one step (BEST_STEP §8 line 191). It is measurable, not a theory statement; P7 treats it as a measurement, which is allowed.
+
+RULINGS:
+- BEST_STEP line 9, "The only cap is the edge of $R$.": obeyed (0.999·ρ̂ guard; the estimate is not called R).
+- BEST_STEP line 9, "… and no frozen kernel …", line 21, "No frozen-kernel statements.", and line 22, "the kernel is the one at the end of the step.": item 2 (o) reuses the kernel at θ_{k−L}. That is a design choice, not called theory, so it is OQ1, not a FAIL. The contract's "Obeyed", and its calling it a "truncation", are wrong. It is a stand-in (kernel lag L), not a partial sum.
+- BEST_STEP line 191: obeyed (one-step decreases at late states; F17 cited).
+- BEST_STEP line 23, "The metric is the expected loss on all the data.": obeyed (held-out F).
+OWNER QUESTION OQ1: ruling: BEST_STEP lines 9, 21 and 22 ("no frozen kernel"; "the kernel is the one at the end of the step"). Design choice: P7 item 2 (o) steps at θ_k with the Gauss–Newton operator computed at θ_{k−L}, L ∈ {0, 10, 30, 100}, and the per-flop rule amortises one operator over L steps. What depends on it: direction (o), the choice of L, and the per-flop choice. Context: the owner's memory direction names "Soap precomputes every 10 steps" (charter appendix), so a lagged kernel estimate is close to what the owner described; the question is whether a frozen GN operator for up to 100 steps is admissible. Until answered, (o) at L > 0 waits; L = 0 (the current-kernel order-1 stand-in, DESIGN O1) does not.
+
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P7_late_phase.md | All three are set by **the drift rate**, so the first item measures it.
+- (P0a) Misstates theory/. MEMORY_GAIN §7 bounds T by the gain's own drift ġ and by v_pool, and the contract drops the lower bound T ≥ v_pool/ε². No statement in theory/ maps the kernel's drift to K or L, and L is swept directly in item 2 anyway. So the factor-2 precision and the gate holding item 2 behind item 1 are not derived.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P7_late_phase.md | It cannot be measured at saved states, since it needs a run's sums, so it is read from OH1 v4's logs when they exist (late-phase readout, below).
+- (P0c) This takes an estimator of another quantity for the theory's quantity. OH1 v4's ġ is a different estimator on a different trajectory, from an unaudited, unrun contract. The replay P7 already runs gives SOAP's per-tensor sums (F5 measured exactly this pool along SOAP). Compute ġ and v_pool there with MEMORY_GAIN §7's predictable estimator, the current reading excluded. The existing per-step pool code (oh1.py line 183, bso.py line 252) includes the current reading.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P7_late_phase.md | [stand-in for the batch best step's room; not d*]
+- (P0b) (ref) is the full-information order-1 ray at its line optimum inside the estimate (the Theorem 10.4 case), not "the room". F20's corner b/d is 1.036 at θ_150 and F18's pcg2 end is 1.60× corner d, so ratios above 1 occur. Call it "ratio to (ref)".
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P7_late_phase.md | operator reuse applies a kernel computed at an earlier state.
+- (OQ1 above.)
+
+## Row
+- R-H0 FAIL: the blocks are present, but the answers are wrong when checked. F5 is missed, and F20 already measured (r0), (r1) and (ref) at θ_500 (r1 0.0425 there, against the contract's 0.05–0.3).
+- R-H0a: PARTLY_ANSWERED. R-H00 FAIL (P0a; the gate is not derived).
+- R-H1 FAIL (P0b, P0c; the (m-T) object is undefined; item 1(c)'s λ is SOAP's v, not the GN diagonal).
+- R-H1b: the contract stage is traced; new code is to be traced at the code audit. Required: project ḡ onto range(G_{k−L}) for every (o) solve (E9), and do not reuse the unprojected stepgap.cg.
+- R-H2 FAIL: K's "transport validity" is read from the outputs-only root test along the displacement, but DESIGN M2 guarantees convergence only below 1/max_u r_u. For CE the loss's own softmax is also a source; see the open item below. The object measured for K (P4's I_K) uses no transport at all.
+- R-H2a FAIL: no errors are stated against the precisions: the TF32 floor of δ_G, the eigengap for the subspace angles, the single D redraw, the (m-T) plug-in.
+- R-H3 FAIL: MEMORY_GAIN §7 item 5's truncations are not listed for (m-T), and "truncation" is used for the lagged-kernel stand-in.
+- R-H6 FAIL (ε undisclosed; use T* as primary). R-H7 PASS. R-H8 PASS with the notes in the fixes (the neighbour Lanczos runs are missing from the cost). R-H11 FAIL (item-1 fact label lacks "preliminary"). R-H14 PASS.
+
+## Theory admin's prediction
+- [theory] Any non-finite value at a real finite scale is a software or arithmetic bug (E10 (ii), H1 §3.2).
+- [theory] No theorem bounds the ratio to (ref) by 1.
+- [theory, O3; Φ₁, R dropped] Reuse's order-1 excess ½(u_L − u_0)ᵀG_k(u_L − u_0) ≥ 0, zero at L = 0.
+- [theory, E9] A solve with G_{k−L} has relative residual ≥ |P_null(G_{k−L}) ḡ|/|ḡ|. I_K (gradients at θ_k) has no exact-symmetry obstruction at L = 0.
+- [theory, first order] δ_G(k, 1) is of degree 1 in the step.
+- Fact-based (one seed, CE):
+  - δ_G per step at Δ = 1 falls 4–12× from k = 50 to k = 500 (65%; linear decay 5.5×; root-test m 0.4087 → 0.1136; edge_lin 0.30 → 0.05 at rate 0.02);
+  - m along the 10-step displacement at k = 500 is 0.35–0.8 (55%);
+  - SOAP's basis rotation is exactly 0 between refreshes (code-determined);
+  - the upper T bound from F5's drift is 50–300 (50%);
+  - (r0) 0.038 and (r1) 0.0425 at θ_500 reproduce F20 (90%);
+  - the best (m) through SOAP's P at θ_500 reaches 0.10–0.45 of (ref) (55%; model E6 with r ≈ 8–9);
+  - (o) at L = 0 does no better than (m) at θ_500 (55%);
+  - (o) and (ref) are edge-bound at θ_500 and θ_550 (70%), so E8 applies;
+  - reuse at L = 30 loses 0–30% at θ_500 (50%), more at θ_150 (65%).
+- No end-loss or per-flop-over-training prediction (line 191).
+
+## Required fixes
+1. Replace the "drift rate sets all three" line with what sets each (T: ġ and v_pool by MEMORY_GAIN §7; K: transport only for a transported memory; L: item 2's sweep with O3's excess beside it). Tie 1(a)–(c) to a named decision with a derived precision, or label them descriptive and drop the factor-2 gate.
+2. ġ and v_pool from SOAP's replay with the predictable estimator.
+3. Relabel (ref) and the "captured fraction".
+4. Name the objects: 1(c)'s λ (SOAP's v, or diag(QᵀG_kQ)) and the 10-step refresh; report 1(a)'s random-probe and top-8 parts separately; define (m-T).
+5. Label the transport readings and the CE loss-softmax point.
+6. The range projection and residual logs for every (o) solve.
+7. E8 labels and the per-flop lag averaging.
+8. The error statements.
+9. The truncation list; rename the lag a stand-in.
+10. Disclose ε, or use T*.
+11. The facts: F20's values, the corrected (r1) prediction, the edge_lin label, and the cost.
+12. "Preliminary" on the item-1 label.
+13. OQ1 in place of "Obeyed".
+
+**Open theory item (for the theory admin; not a blocker for this note):** DESIGN M2's radius for cross-entropy may omit the singularities of the loss's own softmax (zeros of Σ_c e^{z_c} along τ). P4's and P7's sub-auditors both flagged it. Checked: the omission is real. DESIGN M2 now carries a scope correction (t6): the bound is for squared error; for cross-entropy the loss softmax's zeros are one more source per point. The outputs-only root test is not an estimate of the CE transport radius. The correction awaits a separate theory instance's check.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H0a
+ROW: FAIL
+SIGN gate=P7 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H3,R-H6,R-H11
+VERDICT: BLOCK

@@ -67,3 +67,6 @@ CONSOLIDATED: PENDING
 ## Consolidation (active admin a4, 2026-11-29), md5 37b358a9
 Notes so far: closed P7_closed.md (ROW: FAIL), knowledge P7_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). The theory note P7_theory.md is not yet on file. Three admins already block, so the verdict cannot be ALL_FOUR_PASS. I will finalize it when the theory note lands.
 CONSOLIDATED: BLOCKED (closed, knowledge, active; theory pending)
+
+## OQ-G settled (CHARTER line 395, commit 27df4f2)
+Decreases at a step or corner capped at the guard may be read, labelled "cap-set (at 0.999·ρ̂₃₂)". My fix 1 stands as written (the cap-set label). The separate point, that agreement of the two caps is a spread and not a bound, is unchanged.
