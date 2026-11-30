@@ -39,9 +39,12 @@ import sys
 import time
 
 import torch
-from torch.func import jvp
+from torch.func import grad, jvp, vmap
 
 import yardstick_seq as ys
+if os.environ.get("YDEV") != ys.DEV:   # device pinning (code audit OH1v4, Device): YDEV (cpu|cuda) is required and must be the device
+    sys.exit("oh1.py: YDEV=%r but yardstick_seq picked %r; set YDEV (CPU smokes: env CUDA_VISIBLE_DEVICES= YDEV=cpu shifter ...)"
+             % (os.environ.get("YDEV"), ys.DEV))   # yardstick_seq picked, checked before any tensor of this script is made
 import series
 import rootR
 import bso
@@ -59,7 +62,8 @@ ARM0 = dict(opt="oh1", basis="true", prec="sqrtv", gain="const", lamavg="pi1", t
             b1=0.9, b2=0.95, eps=1e-8, vema=0.95, pf=10, k=4, kR=24, rsub=B, rcap=0.999, decay=0, aj="filt", bugT=0,
             rint=1, xfit=0, a1="filt", gne=1, ngrid=61, beyond="cap", lean=0, jsub=B, ashr=0,
             edge="R", etol=0.25, nback=4, xsep=0,
-            ktr=1, gdeg=1, kedge=1)
+            ktr=1, gdeg=1, kedge=1,
+            kR2=0, cap2=0, plog=0, pchk=0, npool=256, late=0, tre=50, geps=0.05, nkap=8, rise=50, xchi=10)
 # v2 options (defaults = v1 behaviour):
 #   rint n   root test every n steps; in between the cap is carried as an output-space radius, eta <= R_last |z_1(u_last)| / |z_1(u)|
 #            [truncation: radius moved to a new direction]
@@ -98,6 +102,27 @@ ARM0 = dict(opt="oh1", basis="true", prec="sqrtv", gain="const", lamavg="pi1", t
 #            implemented; any other value raises, so every result records its orders and no other order is run silently
 #   fix: the carried cap (rint > 1) divides by |z_1(u)| scaled to the full batch, sqrt(B/nj) (was unscaled: with jsub < B the
 #        carried R was overstated by sqrt(B/jsub); no effect when jsub = B, i.e. v2)
+# v4 options (contract active/inbox/2026-11-30_OH1-v4-rev3.1.md, md5 8a2fa97a...; ERRATA 2026-11-30_OH1-v4-ERRATA.md).  Every new key
+# defaults to OFF, so v1/v2/v3 arms take exactly the old path (checked: identical outputs, TRACE.md "unchanged paths").
+#   gain 'ppool'  MEMORY_GAIN §7's predictable, time-averaged per-tensor pool (OH1.ppool_gain before the readings, OH1.ppool_record
+#            after): nu = reading - transported prior ("nu = gp - prior"); sig2 = c_B x the per-sequence sample variance over the nj
+#            xsep sequences (E1; c_B = 1/B, f = nj - 1 = 31); boxcar window over steps t-T..t-1 (the current reading EXCLUDED; the
+#            window is updated after g_t is used); g_t = clip(1 - mean sig / [mean nu (1 + b)], 0, 1); b = Theorem 3's b_T from the
+#            window's plug-in moments; T re-set every 'tre' steps to T* = (2 (1 - g)^2 v_pool / gdot^2)^(1/3) [plug-in], clipped to
+#            the steps available.  Shadows (logged, never used): pi1 (two halves, as gain='pi1'), the per-direction
+#            chi^ = clip(1 - sig2_q / nu_q^2), kappa_u along 'nkap' fixed basis directions.  [truncation: m = 1 (affine gain); one
+#            common gain per tensor; first order in T^-1/2 and in the drift; plug-in v_pool, gdot; the window spans refreshes]
+#   kR2 n    a second root-test order read from the SAME series as kR (kR = 32, kR2 = 24): rho^_24 and rho^_32 every step
+#   cap2 1   the cap is two-sided: eta = sign(eta*) min(|eta*|, rcap rho^_kR) (membership is |eta| < rho(u) whatever the sign).
+#            rcap = 0.999 is the owner's labelled numerical guard on the ESTIMATE (charter appendix); the estimate is never R
+#   plog 1   per-step log (res[i]["steps"]; schema in res[i]["schema"]): eta*, eta, both rho^, bind flags, class (E10 item 5),
+#            per-tensor gain fields; a non-finite value stops the run and names the first non-finite tensor
+#   pchk n   every n steps: the same root test (both orders) and eta* on a fixed 'npool'-sequence held-out pool (own generator,
+#            never trained on); with late 1 also the late-phase line readout: the line optimum along u on 25 points in [-top, top],
+#            top = rcap x the root test on that pool plus the xsep set, at both orders, scored on F1c's held-out set
+#   xchi n   ppool: the per-direction chi^ shadow (full rotation of the nj per-sequence deviations; sig2_bas, dq2) every n steps
+#            (10; theory admin's non-blocking item: about 7.7F/step if every step); kappa_u's nkap directions every step
+#   rise n   reporting window for held-out rises with every step inside the estimates (50; a disclosed reporting setting)
 
 
 def series_flops(k, frac=1.0):
@@ -105,30 +130,194 @@ def series_flops(k, frac=1.0):
     return ((1 + 2 * k) * F_FWD * (1 - ATT) + (k + 1) * (k + 2) / 2 * F_FWD * ATT) * frac
 
 
+# ---- v4 helpers (plain python on the per-step sums; nan-safe) ----
+# Per-tensor gain fields of gain='ppool' (per step; schema in the output).  Window fields (Snu_bar ... b_alt) are computed from steps
+# t-T..t-1 BEFORE step t's readings; reading fields (nu2 ... pi1_chi) are step t's own, entered into the window AFTER g_t is used.
+GF_PP = ["n", "T", "Tstar", "nreset", "Snu_bar", "Ssig_bar", "b", "b_alt", "gw", "g", "vpool", "gdot", "lag", "lagbias", "w", "sd",
+         "clipb", "Tlo", "Thi", "epsmet", "kap_bar", "vhat", "Neff", "vpool_unc", "xm4", "Neff_unc",
+         "nu2", "sig2", "sig2_bas", "nu4", "ghat", "kap_u", "chi_q05", "chi_q50", "chi_q95", "chi_f0", "chi_f1",
+         "pi1_kap_s", "pi1_kap_n", "pi1_chi"]
+GF_POOL = ["nu2", "sig2h", "ghat", "g"]
+GF_CONST = ["g"]
+STEP_F = ["k", "eta_star", "eta", "top", "rho24", "rho32", "bind24", "bind32", "capped", "left24", "left32", "cls", "Lb", "g_ew",
+          "flops"]
+POOL_F = ["eta_star_p", "rho24_p", "rho32_p", "bind24_p", "bind32_p", "left24_p", "left32_p", "rho24_u", "rho32_u"]
+LATE_F = ["h0", "dh_taken", "eta_opt24", "eta_opt32", "edge24", "edge32", "dh_opt24", "dh_opt32", "ratio24", "ratio32"]
+
+
+def _var(x):
+    x = [v for v in x if math.isfinite(v)]
+    if len(x) < 2:
+        return float("nan")
+    m = sum(x) / len(x)
+    return sum((v - m) ** 2 for v in x) / (len(x) - 1)
+
+
+def _cov(x, y):
+    n = len(x)
+    if n < 2:
+        return float("nan")
+    mx, my = sum(x) / n, sum(y) / n
+    return sum((a - mx) * (b - my) for a, b in zip(x, y)) / (n - 1)
+
+
+def _slope(y):
+    """least-squares slope per step of the finite entries of y (index = step)"""
+    pts = [(j, v) for j, v in enumerate(y) if math.isfinite(v)]
+    if len(pts) < 2:
+        return float("nan")
+    mj, mv = sum(j for j, _ in pts) / len(pts), sum(v for _, v in pts) / len(pts)
+    den = sum((j - mj) ** 2 for j, _ in pts)
+    return sum((j - mj) * (v - mv) for j, v in pts) / den
+
+
+def _tint(Ts, n):
+    """T* as a window length: rounded, at least 1; inf (no drift estimate yet) -> all n steps available"""
+    return n if not math.isfinite(Ts) else max(1, int(round(Ts)))
+
+
 class OH1(SOAP):
     def __init__(self, params, a):
         super().__init__(params, lr=a["lr0"], betas=(a["b1"], a["b2"]), weight_decay=0.0, precondition_frequency=a["pf"])
         self.a = a
         self.params = [p for g in self.param_groups for p in g["params"]]
+        self.win = {}                 # v4 ppool: per parameter index, the per-step readings of steps 1..t-1 (python floats)
+        self.chi_now = True           # v4 ppool: full per-sequence rotation (chi^ shadow) at this step; set per step by run_oh1
+        self.glog = {}                # v4 plog: per parameter index, this step's gain fields (GF_PP for ppool; GF_POOL / GF_CONST)
 
     def get_orthogonal_matrix_QR(self, state, max_precond_dim=10000, merge_dims=False):
-        """Published refresh, unchanged; before it, OH1's diagonal states get the same re-ordering SOAP applies to exp_avg_sq."""
+        """Published refresh, unchanged; before it, OH1's diagonal states get the same re-ordering SOAP applies to exp_avg_sq.
+        [truncation: per-direction states permuted, not rotated, at a refresh (code auditor 3, INVENTORY C).  v4: ppool's own
+        readings are per-tensor sums, basis-invariant for orthogonal Q, so ppool's gain carries no such truncation; the pi1 shadow
+        states s2_sh/n2_sh (logged only) do.]"""
         for ind, (m, o) in enumerate(zip(state["GG"], state["Q"])):
             if len(m) == 0:
                 continue
             o_ = o.data.float()
             idx = torch.argsort(torch.diag(o_.T @ m.data.float() @ o_), descending=True)
-            for key in ("lam", "s2", "n2"):
+            for key in ("lam", "s2", "n2", "s2_sh", "n2_sh"):
                 if state.get(key) is not None:
                     state[key] = state[key].index_select(ind, idx)
         return super().get_orthogonal_matrix_QR(state, max_precond_dim, merge_dims)
 
+    def projn(self, X, st):
+        """SOAP's project applied to each of a stack X (n, *shape): Q_L^T X_i Q_R for 2-D tensors (as SOAP.project), else per item"""
+        Q = st["Q"]
+        if X.dim() == 3 and len(Q) == 2 and len(Q[0]) > 0 and len(Q[1]) > 0:
+            return torch.einsum("pa,ipd,db->iab", Q[0], X, Q[1])
+        return torch.stack([self.project(x, st) for x in X])
+
+    def ppool_gain(self, i):
+        """MEMORY_GAIN §7 item 1: g_t from the window of steps t-T..t-1 ONLY (called before step t's readings exist).
+        Returns (g_t, fields).  Every plug-in below uses readings through t-1 only."""
+        a = self.a
+        W = self.win.setdefault(i, dict(nu=[], sig=[], ghat=[], gw=[], g=[], dq2=[], kap=[], Tstar=float("inf"), nreset=0, nj=0))
+        f = dict.fromkeys(GF_PP, float("nan"))
+        n = len(W["nu"])
+        f["n"] = n
+        if n == 0:   # no past reading: g = 1, so m_1 = the first reading (SOAP's bias-corrected first mean); disclosed init
+            f.update(g=1.0, T=0, Tstar=W["Tstar"])
+            return 1.0, f
+        if n % a["tre"] == 0 and n >= 2:               # re-set T every tre steps: T* = (2 (1 - g)^2 v_pool / gdot^2)^(1/3)
+            Tc = int(min(_tint(W["Tstar"], n), n))
+            L = min(2 * Tc, n)
+            vp_, gd_ = _var(W["ghat"][-L:]), _slope(W["gw"][-L:])
+            gl = W["g"][-1]
+            W["Tstar"] = (2 * (1 - gl) ** 2 * vp_ / gd_ ** 2) ** (1 / 3) if (gd_ != 0 and math.isfinite(gd_) and math.isfinite(vp_)) \
+                else float("inf")
+            W["nreset"] += 1
+        T = int(min(_tint(W["Tstar"], n), n))           # T* clipped to the steps available (before the first re-set: all of them)
+        X, Y = W["sig"][-T:], W["nu"][-T:]
+        Xb, Yb = sum(X) / T, sum(Y) / T
+        if T >= 2:                                      # Theorem 3's b_T = ((k_nu - 1) - c) / T, plug-in moments of the window's sums
+            vy, cxy = _var(Y), _cov(X, Y)
+            b = (vy / Yb ** 2 - cxy / (Xb * Yb)) / T
+        else:
+            b = 0.0                                     # one step: no plug-in moment (disclosed)
+        gw = 1.0 - Xb / (Yb * (1.0 + b))
+        g = min(max(gw, 0.0), 1.0)
+        L = min(2 * T, n)                               # plug-ins over the trailing 2T steps (contract: v_pool, gdot)
+        vp, gd = _var(W["ghat"][-L:]), _slope(W["gw"][-L:])
+        w = sum(gs * ys_ for gs, ys_ in zip(W["g"][-T:], Y)) / sum(Y)      # w = E[g trS] / E trS, trS by sum nu^2 [plug-in]
+        kw = [x for x in W["kap"][-T:] if math.isfinite(x)]
+        kap = sum(kw) / len(kw) if kw else float("nan")
+        nj = W["nj"]
+        vhat = 2 + (kap - 3) / B + (kap - 1) / nj + 2 / (nj * (nj - 1))  # v = (k_nu - 1) + v_sig, c = 0 (xsep; ERRATA T2) [plug-in, chi ~ 0]
+        dqw = [x for x in W["dq2"][-max(T, a["xchi"]):] if math.isfinite(x)]   # dq2 exists on chi^ steps only (every xchi
+        # steps), so it is averaged over the trailing max(T, xchi) steps: at least one chi^ step once n >= xchi (disclosed)
+        vpu = (sum(dqw) / len(dqw)) / Yb ** 2 if dqw else float("nan")   # v_pool if directions were uncorrelated at 4th order
+                                                        # (Prop. 6) [plug-in, chi ~ 0]
+        eps = a["geps"]
+        f.update(Snu_bar=Yb, Ssig_bar=Xb, b=b, T=T, Tstar=W["Tstar"], nreset=W["nreset"], vpool=vp, gdot=gd, gw=gw, g=g,
+                 lag=(T + 1) / 2, lagbias=-(T + 1) / 2 * gd, w=w, sd=math.sqrt(vp / T) if vp >= 0 else float("nan"),
+                 Tlo=vp / eps ** 2, Thi=(eps / abs(gd) - 1) if gd != 0 else float("inf"), vhat=vhat, kap_bar=kap,
+                 Neff=vhat / vp if vp > 0 else float("nan"), vpool_unc=vpu, xm4=vp / vpu if vpu > 0 else float("nan"),
+                 Neff_unc=vhat / vpu if vpu > 0 else float("nan"))
+        f["clipb"] = 0.5 * f["sd"]
+        f["epsmet"] = float(f["Tlo"] <= T <= f["Thi"])
+        f["b_alt"] = 2.0 / (T * f["Neff"]) if f["Neff"] > 0 else float("nan")    # 2/(T N_eff): logged, NOT used (no uncorrelation shown)
+        return g, f
+
+    def ppool_record(self, i, st, nu, sqi, ra, rb, g, f):
+        """After g_t is used: step t's readings (nu, sig2 from the nj xsep per-sequence gradients sqi), the shadows, then the
+        window update.  Returns the flops of the per-sequence projections: the nkap kappa_u directions every step (cheap), and
+        the full rotation of the nj deviations (per-direction sig2_q: the chi^ shadow, sig2_bas, dq2) only when self.chi_now
+        (every xchi steps; theory admin's non-blocking item); on other steps those fields are nan."""
+        a, W = self.a, self.win[i]
+        nj = sqi.shape[0]
+        W["nj"] = nj
+        dev = sqi - sqi.mean(0, keepdim=True)
+        cB = 1.0 / B                                    # c_B for the training mean of B sequences, n infinite (E1); f = nj - 1
+        Ssig = float((dev.double() ** 2).sum()) / (nj - 1) * cB          # sum over entries: basis-invariant
+        nu2q = nu ** 2
+        Snu, Snu4 = float(nu2q.double().sum()), float((nu2q.double() ** 2).sum())
+        ghat = 1.0 - Ssig / max(Snu, 1e-300)           # per-step unclipped gain (logged; enters v_pool only)
+        nel = nu.numel()
+        idx = torch.unique(torch.linspace(0, nel - 1, a["nkap"], device=nu.device).round().long())   # nkap fixed basis directions
+        Q = st["Q"]                                     # (fixed rank in SOAP's ordering)
+        two_ = dev.dim() == 3 and len(Q) == 2 and len(Q[0]) > 0 and len(Q[1]) > 0
+        fl = 0.0
+        if self.chi_now or not two_:                    # full rotation (always for 1-D tensors: the identity basis, no cost)
+            Pd = self.projn(dev, st)                    # per-sequence deviations in SOAP's basis (the basis nu is in)
+            sig2q = (Pd ** 2).sum(0) / (nj - 1) * cB
+            dd = Pd.reshape(nj, -1)[:, idx].double()
+            fl += nj * rot_flops(nu.shape)
+        else:                                           # only the nkap directions: Q_L[:, r]^T dev_i Q_R[:, c] (contract: ~0.3F)
+            r_, c_ = idx // nu.shape[1], idx % nu.shape[1]
+            dd = torch.einsum("pk,ipd,dk->ik", Q[0][:, r_], dev, Q[1][:, c_]).double()
+            fl += nj * len(idx) * 2 * (nu.shape[0] * nu.shape[1] + nu.shape[1])
+            sig2q = None
+        dq2 = float(((nu2q - sig2q).double() ** 2).sum()) if (sig2q is not None and self.chi_now) else float("nan")
+        m2, m4 = (dd ** 2).mean(0), (dd ** 4).mean(0)
+        kq = torch.where(m2 > 0, m4 / m2.clamp_min(1e-300) ** 2, torch.full_like(m2, float("nan")))
+        if self.chi_now:
+            chiq = (1 - sig2q / nu2q.clamp_min(1e-30)).clamp(0, 1).flatten().double()
+            qs = [float(x) for x in torch.quantile(chiq, torch.tensor([0.05, 0.5, 0.95], dtype=chiq.dtype, device=chiq.device))]
+            cf0, cf1, sb_ = float((chiq == 0).double().mean()), float((chiq == 1).double().mean()), float(sig2q.double().sum())
+        else:
+            qs, cf0, cf1, sb_ = [float("nan")] * 3, float("nan"), float("nan"), float("nan")
+        sh2 = (ra - rb) ** 2 / 4                        # pi1 shadow: exactly gain='pi1' (two halves); computed, never used
+        st["s2_sh"], k1 = bso.pi1_update(st.get("s2_sh"), sh2, max(bso.kurt(ra - rb) - 1, 0.0))
+        st["n2_sh"], k2 = bso.pi1_update(st.get("n2_sh"), nu2q, max(bso.kurt(nu) - 1, 0.0))
+        chp = float((1 - st["s2_sh"] / st["n2_sh"].clamp_min(1e-30)).clamp(0, 1).mean())
+        kf = kq[torch.isfinite(kq)]                     # a direction with zero per-sequence spread has no kurtosis (nan): excluded
+        kapm = float(kf.mean()) if kf.numel() else float("nan")
+        W["nu"].append(Snu); W["sig"].append(Ssig); W["ghat"].append(ghat); W["g"].append(g); W["dq2"].append(dq2)
+        W["kap"].append(kapm); W["gw"].append(f["gw"])  # window updated AFTER g_t was used
+        f.update(nu2=Snu, sig2=Ssig, sig2_bas=sb_, nu4=Snu4, ghat=ghat, kap_u=kapm,
+                 chi_q05=qs[0], chi_q50=qs[1], chi_q95=qs[2], chi_f0=cf0, chi_f1=cf1,
+                 pi1_kap_s=float(k1), pi1_kap_n=float(k2), pi1_chi=chp)
+        f["kap_dirs"] = [float(x) for x in kq]
+        return fl
+
     @torch.no_grad()
-    def direction(self, g, ga=None, gb=None, s=None, sa=None, sb=None, gold=None):
+    def direction(self, g, ga=None, gb=None, s=None, sa=None, sb=None, gold=None, sq=None):
         """One step's direction per parameter.  Returns (flops of extra rotations, mean chi).  Sets per state: 'u' (direction in
-        weight space; None on SOAP's skipped first step), 'mf' (filtered gradient, original space), 'fac' (SOAP's bias factor)."""
+        weight space; None on SOAP's skipped first step), 'mf' (filtered gradient, original space), 'fac' (SOAP's bias factor).
+        v4: sq = per-parameter per-sequence gradients (nj, *shape) on the xsep sequences (gain='ppool' only)."""
         a, (b1, b2) = self.a, self.param_groups[0]["betas"]
         fl, chis = 0.0, []
+        self.glog = {}
         for i, p in enumerate(self.params):
             st = self.state[p]
             gbas = g[i] if a["basis"] == "true" else (s[i] if s is not None else torch.zeros_like(g[i]))
@@ -174,14 +363,22 @@ class OH1(SOAP):
                 ea.mul_(b1).add_(gp, alpha=(1.0 - b1))
                 chis.append((1 - b1) / (1 - b1 ** t))
                 mh = ea / (1.0 - b1 ** t)
+                if a["plog"]:
+                    self.glog[i] = dict(g=chis[-1])          # the effective weight of the reading in SOAP's corrected mean
             else:                                           # Kalman gain (M3); exp_avg holds the corrected filtered mean
                 prior = ea + Tr if Tr is not None else ea.clone()
                 nu = gp - prior
                 ra, rb = P(ga[i]), P(gb[i])
                 nrot += 2
                 sig2 = (ra - rb) ** 2 / 4
+                gf = None
                 if a["gain"] == "pool":
                     chi = float((1 - sig2.sum() / (nu ** 2).sum().clamp_min(1e-30)).clamp(0, 1))
+                    if a["plog"]:                           # arm 3: per-step pool, current reading included, two-halves noise
+                        Sn_, Ss_ = float((nu ** 2).sum()), float(sig2.sum())
+                        self.glog[i] = dict(nu2=Sn_, sig2h=Ss_, ghat=1 - Ss_ / max(Sn_, 1e-300), g=chi)
+                elif a["gain"] == "ppool":                  # v4: from steps t-T..t-1 only, BEFORE this step's readings enter
+                    chi, gf = self.ppool_gain(i)
                 elif a["gain"] == "ema":
                     if st.get("s2") is None:
                         st["s2"], st["n2"] = sig2.clone(), (nu ** 2).clone()
@@ -196,6 +393,9 @@ class OH1(SOAP):
                 ea.copy_(prior + chi * nu)
                 chis.append(float(chi.mean()) if torch.is_tensor(chi) else chi)
                 mh = ea
+                if gf is not None:                          # v4: step t's readings enter the window only now (after use)
+                    fl += self.ppool_record(i, st, nu, sq[i], ra, rb, chi, gf)
+                    self.glog[i] = gf
             if a["a1"] == "shrink" and a["prec"] == "gn" and ga is not None:   # v2: sum_k chi_k^2 sig_k^2 / lambda_k
                 sg2 = (P(ga[i]) - P(gb[i])) ** 2 / 4
                 lam_ = st["lam"]
@@ -319,14 +519,116 @@ def line_min(zs, y, dl, top, ngrid=61):
     return eta, (vals([eta])[0] if eta > 0 else 0.0), nphi[0]
 
 
+def nf_report(opt, names, plist, g, k, where):
+    """E10 item 5: a non-finite value stops the run; name the first non-finite tensor, in the order parameters, gradient, lambda,
+    update.  Class (i): no step here is known inside R, so it is "left R or unclassified"; it is still checked as a possible bug."""
+    fin = lambda t: t is None or bool(torch.isfinite(t).all())
+    found = [("parameters", nm) for nm, v in zip(names, plist) if not fin(v)]
+    found += [("gradient", nm) for nm, gg in zip(names, g or []) if not fin(gg)]
+    found += [("lambda", nm) for nm, v in zip(names, plist) if not fin(opt.state[v].get("lam"))]
+    found += [("update", nm) for nm, v in zip(names, plist) if not fin(opt.state[v].get("dprev"))]
+    rep = dict(k=k, where=where, first=list(found[0]) if found else None, all=[list(f_) for f_ in found[:40]],
+               cls="(i) left R or unclassified (non-finite; no step here is known inside R); run stopped as a possible bug: "
+                   "the code is checked before its results are used")
+    print("NONFINITE k=%d at %s; first non-finite tensor: %s" % (k, where, rep["first"]), flush=True)
+    return rep
+
+
+def _chunks(n):
+    return [(c0, min(c0 + B, n)) for c0 in range(0, n, B)]
+
+
+def pool_check(p64, u64, names, plist, u, XP, a, nx2):
+    """v4, every pchk steps: the root test along the same u at orders kR2 and kR from one series on the fixed pool (chunks of B
+    sequences; the root test uses the 2-norm over all outputs, so per-order squared norms add over chunks: identical to one pass),
+    the same test on the union pool + xsep set (for the late readout's cap), and O4's eta* on the pool."""
+    xp, yp = XP
+    n = xp.shape[0]
+    ns2, a1s, dns, Nt = None, 0.0, 0.0, 0
+    pd = {kk: v.detach() for kk, v in zip(names, plist)}
+    ud = dict(zip(names, u))
+    for c0, c1 in _chunks(n):
+        xc, yc = xp[c0:c1], yp[c0:c1]
+        with torch.no_grad():
+            zs, _ = series.taylor(p64, u64, xc, a["kR"])
+            nc = rootR.norms(torch.stack(zs)) ** 2
+            ns2 = nc if ns2 is None else ns2 + nc
+        z_, dz_ = jvp(lambda q_: ys.fwd(q_, xc), (pd,), (ud,))
+        a1s += float((resid0(z_, yc) * dz_).sum())
+        if LOSS == "mse":
+            dns += float((dz_ ** 2).sum())
+        else:
+            pr_ = torch.softmax(z_, -1)
+            dns += float(((pr_ * dz_ ** 2).sum(-1) - (pr_ * dz_).sum(-1) ** 2).sum())
+        Nt += z_.shape[0] * z_.shape[1]
+    k2 = a["kR2"] + 1
+    nu2 = ns2 + nx2
+    return dict(rho24_p=rootR.radius_from_norms(ns2[:k2].sqrt()), rho32_p=rootR.radius_from_norms(ns2.sqrt()),
+                rho24_u=rootR.radius_from_norms(nu2[:k2].sqrt()), rho32_u=rootR.radius_from_norms(nu2.sqrt()),
+                eta_star_p=(-(a1s / Nt) / (dns / Nt)) if dns > 0 else 0.0,
+                _flops=series_flops(a["kR"], n / B) + 3 * F_FWD * n / B)
+
+
+def held_seq(pd):
+    """per-sequence held-out losses on F1c's held-out set (ys.XH, ys.YH); their mean is ys.held(pd)"""
+    with torch.no_grad():
+        z = ys.fwd(pd, ys.XH)
+        if LOSS == "mse":
+            return 0.5 * ((z - ys.YH) ** 2).sum(-1).mean(-1)
+        return torch.nn.functional.cross_entropy(z.reshape(-1, O), ys.YH.reshape(-1), reduction="none").view(z.shape[0], -1).mean(-1)
+
+
+def late_readout(names, plist, u, XP, eta, a, r24u, r32u, npts=25):
+    """v4 late-phase readout (contract): the held-out decrease of the taken step divided by the decrease at the line optimum
+    along the same u inside rcap x rho^ (rho^ = the root test on the pool plus the xsep set), at both orders.  The line optimum is
+    the lowest real pool loss on npts points evenly spaced on [-top, top] (0 included); an optimum at +-top is "cap-set".  Scored
+    on F1c's held-out set; the per-sequence decreases are logged for the bootstrap.  A stand-in denominator: a one-direction line
+    optimum inside the estimate, not the room in R and not the best step."""
+    xp, yp = XP
+    n, nfw, nho = xp.shape[0], 0, 0
+    at = lambda e: {kk: (v + e * uu).detach() for kk, v, uu in zip(names, plist, u)}
+    h0 = held_seq(at(0.0))
+    ht = held_seq(at(eta))
+    nho += 2
+    out = dict(h0=float(h0.mean()), dh_taken=float((ht - h0).mean()), seq_dh_taken=[float(x) for x in (ht - h0)])
+    for K_, r in ((24, r24u), (32, r32u)):
+        if not math.isfinite(r):
+            out.update({"eta_opt%d" % K_: float("nan"), "edge%d" % K_: -1, "dh_opt%d" % K_: float("nan"),
+                        "ratio%d" % K_: float("nan"), "seq_dh_opt%d" % K_: []})
+            continue
+        top = a["rcap"] * r
+        half = (npts - 1) // 2
+        grid = [top * (j - half) / half for j in range(npts)]
+        with torch.no_grad():
+            lv = [float(ys.loss_fn(ys.fwd(at(e), xp), yp)) for e in grid]
+        nfw += npts
+        j = min(range(npts), key=lambda i: lv[i] if math.isfinite(lv[i]) else float("inf"))
+        hs = held_seq(at(grid[j]))
+        nho += 1
+        dh = float((hs - h0).mean())
+        out.update({"eta_opt%d" % K_: grid[j], "edge%d" % K_: int(j in (0, npts - 1)), "dh_opt%d" % K_: dh,
+                    "ratio%d" % K_: out["dh_taken"] / dh if dh != 0 else float("nan"),
+                    "seq_dh_opt%d" % K_: [float(x) for x in (hs - h0)]})
+    out["_flops"] = nfw * F_FWD * n / B + nho * F_FWD * ys.XH.shape[0] / B
+    return out
+
+
 def run_oh1(arm, K, pool, label):
     a = dict(ARM0, **arm)
     if a["trans"] == "gnd" and a["ktr"] != 1:              # rev 6 F5: orders are parameters; only order 1 is implemented
         raise NotImplementedError("trans=gnd: transport order ktr=%r; only 1 is implemented" % a["ktr"])
-    if a["gain"] in ("pool", "pi1", "ema") and a["gdeg"] != 1:
+    if a["gain"] in ("pool", "pi1", "ema", "ppool") and a["gdeg"] != 1:
         raise NotImplementedError("gain=%s: gain degree gdeg=%r; only 1 (affine, M3) is implemented" % (a["gain"], a["gdeg"]))
     if a["edge"] == "ratio" and a["kedge"] != 1:
         raise NotImplementedError("edge=ratio: model order kedge=%r; only 1 (linearised outputs) is implemented" % a["kedge"])
+    v4 = bool(a["plog"] or a["cap2"] or a["kR2"] or a["pchk"] or a["gain"] == "ppool")
+    if v4:   # v4 arms: the contract's configuration only (no uncapped or beyond-R arm: E10 items 1-4; code audit INVENTORY E)
+        bad = [kk for kk, ok in (("eta=jvp", a["eta"] == "jvp"), ("edge=R", a["edge"] == "R"), ("beyond=cap", a["beyond"] == "cap"),
+                                 ("rint=1", a["rint"] == 1), ("rsub>=B", a["rsub"] >= B), ("xsep=1", a["xsep"] == 1),
+                                 ("cap2=1", a["cap2"] == 1), ("plog=1", a["plog"] == 1), ("0<kR2<kR", 0 < a["kR2"] < a["kR"]),
+                                 ("decay=0", a["decay"] == 0), ("c=1", a["c"] == 1.0)) if not ok]
+        if bad:
+            raise ValueError("v4 arm needs " + ", ".join(bad))
     p = {k: v.clone() for k, v in ys.init(ys.SEED).items()}
     names = list(p.keys())
     plist = [p[k] for k in names]
@@ -336,10 +638,16 @@ def run_oh1(arm, K, pool, label):
     need_h = need_s or a["gain"] != "const"
     mem = 2 + (1 if need_s and (a["prec"] == "gn" or a["trans"] == "gnd") else 0) + (2 if a["gain"] in ("pi1", "ema") else 0) \
         + (1 if a["trans"] != "none" else 0) + (1 if a["trans"] == "exact" else 0)
+    mem_diag = 2 if a["gain"] == "ppool" else 0      # v4: the pi1 shadow's s2_sh, n2_sh (logged only; ppool's own state is scalars)
     chk = int(E("YCHK", "0"))
     Rst = dict(k=None, n1=None, Rout=None)
     gx = torch.Generator(device=DEV).manual_seed(9090 + ys.SEED)
     gsep = torch.Generator(device=DEV).manual_seed(7070 + ys.SEED)     # rev 4 xsep: the scale's own sequences
+    # v4: the fixed held-out pool for the every-pchk-steps check and the late-phase readout (own generator; never trained on)
+    XP = ys.draw(a["npool"], torch.Generator(device=DEV).manual_seed(6060 + ys.SEED)) if a["pchk"] else None
+    h_init = ys.held({kk: v.detach() for kk, v in zip(names, plist)}) if v4 else None   # v4: held-out loss at step 0 (no flops)
+    steps, nonfinite, rises, fparts = [], None, [], dict(train=0.0, rot=0.0, perseq=0.0, jvp=0.0, series_x=0.0, pool=0.0, late=0.0)
+    sprint = bool(E("YSTEPPRINT", ""))
 
     def xnext(k):
         if k * B + B <= pool[0].shape[0]:
@@ -347,14 +655,18 @@ def run_oh1(arm, K, pool, label):
         return ys.draw(B, gx)
     flops, hl, diag, pold, ncap, nstep, tsec = 0.0, [], [], None, 0, 0, time.time()
     for k in range(1, K + 1):
+        fl_k0 = flops
         x, y = pool[0][(k - 1) * B:k * B], pool[1][(k - 1) * B:k * B]
         q = [v.detach().requires_grad_(True) for v in plist]
         qd = dict(zip(names, q))
         ga = gb = s = sa = sb = gold = None
         do_s = need_s and ((k - 1) % a["gne"] == 0 or k <= 2)      # steps 1-2: SOAP init, then the first lambda
+        Lb = []                                              # v4 log: the training batch loss before the step (free)
         if not need_h:                                       # exactly run_soap's gradient
             L = ys.loss_fn(ys.fwd(qd, x), y)
             if not math.isfinite(float(L)):
+                if v4:
+                    nonfinite = nf_report(opt, names, plist, None, k, "training batch loss before step %d" % k)
                 hl.append((k, flops, float("nan"))); break
             g = list(torch.autograd.grad(L, q))
         else:
@@ -364,11 +676,14 @@ def run_oh1(arm, K, pool, label):
                 L = ys.loss_fn(z, yh)
                 if not math.isfinite(float(L)):
                     break
+                Lb.append(float(L))
                 gh.append(torch.autograd.grad(L, q, retain_graph=do_s))
                 if do_s:
                     sv = bso.sampled_vector(z.detach(), gen)
                     shh.append(torch.autograd.grad((z * sv).sum() / (Bh * T), q))
             if len(gh) < 2:
+                if v4:
+                    nonfinite = nf_report(opt, names, plist, None, k, "training batch loss before step %d" % k)
                 hl.append((k, flops, float("nan"))); break
             ga, gb = gh
             g = [0.5 * (u_ + v_) for u_, v_ in zip(ga, gb)]
@@ -383,8 +698,26 @@ def run_oh1(arm, K, pool, label):
         flops += 3 * F_FWD + sum(4 * rot_flops(v.shape) for v in plist)          # run_soap's count
         if k == 1 or k % a["pf"] == 0:
             flops += sum((10 if k == 1 else 4) * (v.shape[0] ** 3 + v.shape[1] ** 3) for v in plist if v.dim() == 2)
-        fl_rot, chi_m = opt.direction(g, ga, gb, s, sa, sb, gold)
+        fparts["train"] += flops - fl_k0
+        if v4 and not all(bool(torch.isfinite(gg).all()) for gg in g):
+            nonfinite = nf_report(opt, names, plist, g, k, "gradient at step %d" % k)
+            hl.append((k, flops, float("nan"))); break
+        xe = ye = sq = None
+        if a["xsep"] and a["eta"] != "sched" and k >= 2:   # rev 4 xsep sequences, drawn here (same gsep stream as before: one
+            xe, ye = ys.draw(min(a["jsub"], B), gsep)       # draw per step from step 2, when u exists) so ppool can read them
+            if a["gain"] == "ppool":                        # v4: per-sequence gradients at theta_t on the xsep sequences (E1)
+                pd_ = {kk: v.detach() for kk, v in zip(names, plist)}
+                fq_ = lambda q_, xi, yi: ys.loss_fn(ys.fwd(q_, xi[None]), yi[None])
+                Gq = vmap(grad(fq_), in_dims=(None, 0, 0))(pd_, xe, ye)
+                sq = [Gq[kk].detach() for kk in names]
+                flops += 3 * F_FWD * xe.shape[0] / B
+                fparts["perseq"] += 3 * F_FWD * xe.shape[0] / B
+        if a["gain"] == "ppool" and k >= 2 and sq is None:
+            raise ValueError("gain=ppool needs xsep=1 and eta != sched (its noise reading is the xsep per-sequence variance)")
+        opt.chi_now = a["xchi"] > 0 and k % a["xchi"] == 0     # v4 ppool: the chi^ shadow every xchi steps
+        fl_rot, chi_m = opt.direction(g, ga, gb, s, sa, sb, gold, sq)
         flops += fl_rot
+        fparts["rot"] += fl_rot
         if a["trans"] == "exact":
             pold = [v.detach().clone() for v in plist]
         Rv, capped, extra = float("nan"), 0, {}
@@ -398,7 +731,7 @@ def run_oh1(arm, K, pool, label):
             if a["a1"] == "shrink":                       # v2 control: remove this reading's noise from m.u (M3 posterior)
                 mdot += sum(opt.state[v].get("shr", 0.0) for v in plist)
             if a["xsep"]:                                 # rev 4: separate sequences, independent of every training batch
-                xe, ye = ys.draw(min(a["jsub"], B), gsep)
+                pass                                      # (drawn above, before the direction; v4)
             else:
                 xe, ye = (xnext(k) if a["xfit"] else (x, y))  # v2 xfit: the step's scale read on a batch independent of u
             p64 = {kk: v.detach().double() for kk, v in zip(names, plist)}
@@ -410,9 +743,14 @@ def run_oh1(arm, K, pool, label):
                 if fresh:
                     if a["rsub"] >= B:
                         Rv, zR = root_R(p64, u64, xe, max(a["kR"], a["k"]) if line else a["kR"])
-                        flops += series_flops(max(a["kR"], a["k"]) if line else a["kR"])
+                        fs_ = series_flops(max(a["kR"], a["k"]) if line else a["kR"], xe.shape[0] / B if v4 else 1.0)
+                        flops += fs_
+                        fparts["series_x"] += fs_
                         if line:
                             zs = zR[:a["k"] + 1]
+                        if a["kR2"]:                      # v4: the second order from the SAME series (kR2 + 1 coefficients)
+                            Rv2 = rootR.radius(torch.stack(zR[:a["kR2"] + 1]))
+                            nx2 = rootR.norms(torch.stack(zR)) ** 2      # per-order squared norms, xsep set (for the union test)
                     else:
                         Rv, zR = root_R(p64, u64, xe[:a["rsub"]], a["kR"])
                         flops += series_flops(a["kR"], a["rsub"] / B)
@@ -427,6 +765,7 @@ def run_oh1(arm, K, pool, label):
                 z_, dz_ = jvp(lambda q_: ys.fwd(q_, xj), ({kk: v.detach() for kk, v in zip(names, plist)},),
                               (dict(zip(names, u)),))
                 flops += 3 * F_FWD * nj / B
+                fparts["jvp"] += 3 * F_FWD * nj / B
                 N_ = z_.shape[0] * z_.shape[1]
                 if LOSS == "mse":
                     den = float((dz_ ** 2).sum()) / N_
@@ -461,9 +800,15 @@ def run_oh1(arm, K, pool, label):
             if a["eta"] == "jvp":
                 es = num / den if den > 0 else 0.0
                 eta = a["c"] * es * dec
-                if eta > top:
+                eta_star = eta                            # v4 log: O4's eta* (xsep), before the cap
+                if v4 and not math.isfinite(eta):         # a non-finite scale: stop (E10 item 5; possible bug)
+                    nonfinite = nf_report(opt, names, plist, g, k, "scale eta* at step %d (num %r, den %r)" % (k, num, den))
+                    hl.append((k, flops, float("nan"))); break
+                if (abs(eta) > top) if a["cap2"] else (eta > top):   # v4 cap2: two-sided, |eta| < rho(u) whatever the sign
                     capped = 1
-                    if a["beyond"] == "real":             # v2 (theory admin c): real loss beyond R, no cap
+                    if a["cap2"]:
+                        eta = math.copysign(top, eta)     # "cap-set (at 0.999 rho^_32)"
+                    elif a["beyond"] == "real":           # v2 (theory admin c): real loss beyond R, no cap
                         cands = [top * (eta / top) ** (i / 4) for i in range(5)]
                         with torch.no_grad():
                             lv = [float(ys.loss_fn(ys.fwd({kk: (v + e_ * uu).detach() for kk, v, uu in zip(names, plist, u)}, xe), ye))
@@ -505,6 +850,25 @@ def run_oh1(arm, K, pool, label):
                     capped = int(eta > 0.98 * top)
                     eta *= dec
                     extra = dict(chij=chij, ah=ah, phi=phi_e)
+            if v4:                                        # per-step record (E10 item 5; contract "Logging, every step")
+                rec = dict(eta_star=eta_star, eta=eta, top=top, rho24=Rv2, rho32=Rv,
+                           bind24=int(abs(eta_star) >= a["rcap"] * Rv2), bind32=int(abs(eta_star) >= a["rcap"] * Rv),
+                           capped=capped, left24=int(abs(eta) >= Rv2), left32=int(abs(eta) >= Rv))
+                if a["pchk"] and k % a["pchk"] == 0:      # the same on the fixed npool-sequence pool; then the late readout
+                    fp0 = flops
+                    pc = pool_check(p64, u64, names, plist, u, XP, a, nx2)
+                    flops += pc.pop("_flops")
+                    fparts["pool"] += flops - fp0
+                    rec.update(pc)
+                    rec["left24_p"], rec["left32_p"] = int(abs(eta) >= pc["rho24_p"]), int(abs(eta) >= pc["rho32_p"])
+                    rec["bind24_p"] = int(abs(eta_star) >= a["rcap"] * pc["rho24_p"])
+                    rec["bind32_p"] = int(abs(eta_star) >= a["rcap"] * pc["rho32_p"])
+                    if a["late"]:
+                        fl0 = flops
+                        lr_ = late_readout(names, plist, u, XP, eta, a, pc["rho24_u"], pc["rho32_u"])
+                        flops += lr_.pop("_flops")
+                        fparts["late"] += flops - fl0
+                        rec.update(lr_)
             if chk and k % chk == 0:                      # debug readouts
                 with torch.no_grad():
                     R24, zc = root_R(p64, u64, x, 24)
@@ -525,10 +889,47 @@ def run_oh1(arm, K, pool, label):
         nstep += 1
         ncap += capped
         opt.apply(eta)
+        if v4:
+            if k == 1 or opt.state[plist[0]]["u"] is None:   # SOAP's skipped first step: no move, nothing read
+                rec = dict(eta_star=float("nan"), eta=0.0, top=float("nan"), rho24=float("nan"), rho32=float("nan"), bind24=0,
+                           bind32=0, capped=0, left24=0, left32=0)
+            left = [kk for kk in ("left24", "left32", "left24_p", "left32_p") if rec.get(kk)]
+            rec["cls"] = "L" if left else "U"       # L: "left the estimate" (|eta| >= a rho^); U: "unclassified: inside the
+            rec["k"], rec["Lb"] = k, (sum(Lb) / len(Lb) if Lb else float("nan"))   # root-test estimates at K = 24/32 on <set>"
+            ew_ = "Snu_bar" if a["gain"] == "ppool" else ("nu2" if a["gain"] == "pool" else None)   # const: one common weight
+            gw_ = [(opt.glog[i].get("g", float("nan")), opt.glog[i].get(ew_, float("nan")) if ew_ else 1.0) for i in sorted(opt.glog)]
+            if ew_ == "Snu_bar" and not any(math.isfinite(e_) for _, e_ in gw_):    # first gain step (empty window): weight by
+                gw_ = [(opt.glog[i]["g"], opt.glog[i]["nu2"]) for i in sorted(opt.glog)]   # the step's own sum nu^2 (log only)
+            gw_ = [(g_, e_) for g_, e_ in gw_ if math.isfinite(g_) and math.isfinite(e_)]
+            rec["g_ew"] = sum(g_ * e_ for g_, e_ in gw_) / sum(e_ for _, e_ in gw_) if gw_ and sum(e_ for _, e_ in gw_) > 0 \
+                else float("nan")                    # energy-weighted aggregate gain (by the window's sum nu^2; F5's pooled ratio)
+            rec["flops"] = flops
+            gf_names = GF_PP if a["gain"] == "ppool" else (GF_POOL if a["gain"] == "pool" else GF_CONST)
+            rec["gain"] = {names[i]: [opt.glog[i].get(f_, float("nan")) for f_ in gf_names] for i in sorted(opt.glog)}
+            if a["gain"] == "ppool":
+                rec["kap_dirs"] = {names[i]: opt.glog[i].get("kap_dirs", []) for i in sorted(opt.glog)}
+            steps.append(rec)
+            if sprint:
+                print("  step k=%d eta* %.4g eta %.4g rho24 %.4g rho32 %.4g bind %d/%d cls %s g_ew %.4g%s" % (
+                    k, rec["eta_star"], rec["eta"], rec["rho24"], rec["rho32"], rec["bind24"], rec["bind32"], rec["cls"],
+                    rec["g_ew"], (" | pool rho24 %.4g rho32 %.4g eta*_p %.4g" % (rec["rho24_p"], rec["rho32_p"], rec["eta_star_p"])
+                                  if "rho24_p" in rec else "")), flush=True)
+            bad_ = [nm for nm, v in zip(names, plist) if not bool(torch.isfinite(v).all())]
+            if bad_ or not math.isfinite(eta):       # stop: name the first non-finite tensor (E10 item 5, class (i); possible bug)
+                nonfinite = nf_report(opt, names, plist, g, k, "parameters after step %d" % k)
+                hl.append((k, flops, float("nan"))); break
         if k % EVAL == 0:
             h = ys.held({kk: v.detach() for kk, v in zip(names, plist)})
             hl.append((k, flops, h))
-            diag.append(dict(k=k, eta=eta, chi=chi_m, R=Rv, capped=ncap, **extra))
+            if v4:
+                diag.append(dict(k=k, eta=eta, chi=chi_m, rho_hat_rt=Rv, capped=ncap, **extra))   # rho^_kR, the ESTIMATE (not R)
+                kk0 = [h_ for k_, _, h_ in hl if k_ == k - a["rise"]]
+                if kk0 and h > kk0[0] and all(r_["cls"] == "U" for r_ in steps if k - a["rise"] < r_["k"] <= k):
+                    rises.append(dict(k0=k - a["rise"], k1=k, h0=kk0[0], h1=h,
+                                      label="(i) unclassified as to R: held-out rise over %d steps, every step inside the "
+                                            "root-test estimates" % a["rise"]))
+            else:
+                diag.append(dict(k=k, eta=eta, chi=chi_m, R=Rv, capped=ncap, **extra))
             if E("YDBG", ""):
                 print("  dbg k=%d held/floor %.4f eta %.4g R %.4g capped %d/%d chi %.3g %s" % (
                     k, h / ys.FLOOR, eta, Rv, ncap, nstep, chi_m,
@@ -536,10 +937,31 @@ def run_oh1(arm, K, pool, label):
                     ("chi1 %.3f" % extra["chi1"] if "chi1" in extra else "") +
                     (" nback %d merr %.3g" % (extra["nback"], extra["merr"]) if "nback" in extra else "")), flush=True)
             if not math.isfinite(h):
+                if v4 and nonfinite is None:
+                    nonfinite = nf_report(opt, names, plist, g, k, "held-out loss after step %d" % k)
                 break
     if DEV == "cuda":
         torch.cuda.synchronize()
-    return hl, diag, mem, dict(seconds=time.time() - tsec, steps=nstep, capped=ncap)
+    info = dict(seconds=time.time() - tsec, steps=nstep, capped=ncap)
+    if v4:
+        info.update(h_init=h_init, steps_log=steps, nonfinite=nonfinite, rises=rises, flops_parts=fparts, mem_diag=mem_diag,
+                    schema=dict(step=STEP_F, pool=POOL_F, late=LATE_F,
+                                gain=GF_PP if a["gain"] == "ppool" else (GF_POOL if a["gain"] == "pool" else GF_CONST),
+                                tensors=names, shapes=[list(v.shape) for v in plist], F_FWD=F_FWD,
+                                labels=dict(rho="root-test ESTIMATE along u (rootR.py, finite K; xsep set of %d sequences; _p: the "
+                                                "fixed %d-sequence pool; _u: pool plus xsep); never R" % (min(a["jsub"], B), a["npool"]),
+                                            cap="eta = sign(eta*) min(|eta*|, %g rho^_%d): cap-set (at %g rho^_%d) when capped=1; "
+                                                "a labelled numerical guard on the estimate" % (a["rcap"], a["kR"], a["rcap"], a["kR"]),
+                                            cls="L = left the estimate (|eta| >= a logged rho^); U = unclassified: inside the "
+                                                "root-test estimates at K = %d/%d on the xsep set (and the pool on check steps). "
+                                                "Never 'inside R' (E10 item 5)" % (a["kR2"], a["kR"]),
+                                            gain="window fields from steps t-T..t-1 (before step t's readings); reading fields are "
+                                                 "step t's own, entered after g_t was used; N_eff, kap_u, chi^ and pi1 are "
+                                                 "ESTIMATES (plug-in), never the theory's quantities",
+                                            late="line optimum on 25 points in [-top, top] (top = %g rho^_u at each order) on the "
+                                                 "pool; a one-direction stand-in, not the room in R and not the best step; "
+                                                 "edge24/32 = 1: cap-set" % a["rcap"])))
+    return hl, diag, mem, info
 
 
 def main():
@@ -565,6 +987,17 @@ def main():
         print("ARM %-80s : end/floor %.4f ; flops %.3g ; state %dP ; %.1fs per 100 steps ; capped %d/%d  [%.0fs]" % (
             label, end, hl[-1][1] if hl else 0, mem, 100 * info["seconds"] / max(info["steps"], 1), info["capped"],
             info["steps"], time.time() - T0), flush=True)
+        if "steps_log" in info:                            # v4 summary line (counts over the logged steps; F in units of F_FWD)
+            sl = info["steps_log"]
+            ns_ = max(len(sl), 1)
+            print("V4 bind32 %d bind24 %d of %d steps (cap-set at %g rho^_32) ; class L %d U %d ; nonfinite %s ; rises %d ; "
+                  "F/step %.1f (parts/step: %s) ; state %dP + %dP diagnostic" % (
+                      sum(r_["bind32"] for r_ in sl), sum(r_["bind24"] for r_ in sl), len(sl), dict(ARM0, **arm)["rcap"],
+                      sum(r_["cls"] == "L" for r_ in sl), sum(r_["cls"] == "U" for r_ in sl),
+                      info["nonfinite"]["first"] if info["nonfinite"] else "none", len(info["rises"]),
+                      (sl[-1]["flops"] if sl else 0) / F_FWD / ns_,
+                      " ".join("%s %.1f" % (k_, v_ / F_FWD / ns_) for k_, v_ in info["flops_parts"].items()), mem, info["mem_diag"]),
+                  flush=True)
         res.append(dict(arm=arm, hl=hl, diag=diag, mem=mem, end=end, info=info))
         if out:
             with open(out + ".tmp", "w") as fh:            # rev 6 F8: atomic write (a reader never sees a partial file)

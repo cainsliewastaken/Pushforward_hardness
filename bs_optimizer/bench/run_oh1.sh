@@ -3,7 +3,7 @@
 # derived design arms on top of it, CE, seed 5, K steps.  Order: check_repro.sh, then a smoke run (SMOKE steps), then the full run;
 # the runs go through runq.sh.  Provenance as sweep0b.sh: clean bs_optimizer tree, check_repro log, md5 of every file the result
 # depends on, recorded at start and end and compared.
-# Usage: run_oh1.sh [K]   (K=600)   env: ARMSET=v1|v2|v3, SMOKE=n (only the smoke run, n steps), YSEEDS (default "5"), OUT (default below),
+# Usage: run_oh1.sh [K]   (K=600)   env: ARMSET=v1|v2|v3|v4 (v4: also SPS or T6=1, ARMI, YCONMD5, for mse P1_FILE/P1_MD5; see the v4 block), SMOKE=n (only the smoke run, n steps), YSEEDS (default "5"), OUT (default below),
 #   YLOSS=ce|mse, ARMI=i (v3: only arm i of the set -- one queue line per arm and seed, each under its own lane lock RUNQ_LOCK),
 #   YCONMD5 (v3: md5 of the pinned, committed contract; required)
 set -u
@@ -51,7 +51,44 @@ if [ "${ARMSET:-v1}" = v3 ]; then   # OH1-r3 (contract rev 6): decision arms 1, 
   CONTRACT=bs_optimizer/active/inbox/2026-11-29_worker_OH1-r3-contract-rev6.md   # pinned (F2), as run_a2_steps.sh
   : "${YCONMD5:?YCONMD5 (contract md5) must be set for ARMSET=v3}"
 fi
+if [ "${ARMSET:-v1}" = v4 ]; then   # OH1 v4 (contract active/inbox/2026-11-30_OH1-v4-rev3.1.md, md5 8a2fa97a..., signed ALL_FOUR_PASS):
+  # index i = the contract's arm i.  0: published SOAP (F1c), the reference, NOT rerun (refused below); 1: design, gain=ppool;
+  # 2: control, gain=const (SOAP's beta1 0.9); 3: control, gain=pool (per step, current reading included), seed 5 only;
+  # 4: T3c, arm 2 at v2's settings (xfit=1, edge=R with carry rint=10, kR 24; the v2 arm-1 dict, unchanged), against v2's logs.
+  # Common (1-3): SOAP basis from sampled outputs, gn prec, gnd transport (ktr 1), gne 2, lamavg pi1, jvp scale on 32 separate
+  # sequences (xsep, jsub 32), lean 0; root test every step at K = 24 and 32 from one series on those sequences; two-sided cap
+  # at 0.999 rho^_32 (owner's guard); per-step log; every 10 steps the 256-sequence pool check and the late-phase readout.
+  C='"basis":"samp","prec":"gn","trans":"gnd","gne":2,"lamavg":"pi1","eta":"jvp","xfit":1,"xsep":1,"jsub":32,"lean":0,"ktr":1,"gdeg":1,"kedge":1,"edge":"R","rint":1,"kR":32,"kR2":24,"cap2":1,"rcap":0.999,"plog":1,"pchk":10,"npool":256,"late":1,"tre":50,"geps":0.05,"nkap":8,"rise":50,"xchi":10'
+  C2='"basis":"samp","prec":"gn","trans":"gnd","gne":2,"rint":10,"gain":"const"'
+  ARMS="[{\"opt\":\"soap\",\"lr0\":$SOAPLR},{$C,\"gain\":\"ppool\"},{$C,\"gain\":\"const\"},{$C,\"gain\":\"pool\"},{$C2,\"eta\":\"jvp\",\"xfit\":1}]"
+  NARMS=5
+  OUT=${OUT_V4:-$SCRATCH/hn_logs/bso_OH1_v4_${LOSS}${SMOKE:+_smoke}}; mkdir -p $OUT
+  CONTRACT=bs_optimizer/active/inbox/2026-11-30_OH1-v4-rev3.1.md   # pinned (F2)
+  : "${YCONMD5:?YCONMD5 (contract md5) must be set for ARMSET=v4}"
+  [ -n "${ARMI:-}" ] || { echo "ARMSET=v4 runs one arm per call: set ARMI (1, 2, 3 or 4)"; exit 2; }
+  [ "$ARMI" != 0 ] || { echo "ARMSET=v4: arm 0 is published SOAP (F1c), the reference; it is not rerun (contract)"; exit 2; }
+  if [ "$ARMI" = 3 ] && [ "${YSEEDS:-5}" != 5 ]; then echo "ARMSET=v4: arm 3 runs at seed 5 only (contract, a4 R-S3)"; exit 2; fi
+  if [ "$LOSS" = mse ]; then   # the MSE leg waits for P1's result (contract): a COMMITTED file naming it, checked by path and md5
+    : "${P1_FILE:?ARMSET=v4 YLOSS=mse: the MSE leg waits for P1 (contract); set P1_FILE (repo-relative path of the committed P1 result) and P1_MD5}"
+    : "${P1_MD5:?ARMSET=v4 YLOSS=mse: set P1_MD5 (md5 of P1_FILE as committed)}"
+    git -C $GITDIR ls-files --error-unmatch "$P1_FILE" >/dev/null 2>&1 || { echo "ARMSET=v4: P1 result $P1_FILE is not committed"; exit 2; }
+    [ -z "$(git -C $GITDIR status --porcelain -- "$P1_FILE")" ] || { echo "ARMSET=v4: P1 result $P1_FILE has uncommitted changes"; exit 2; }
+    [ "$(md5sum < $GITDIR/$P1_FILE | cut -c1-32)" = "$P1_MD5" ] || { echo "ARMSET=v4: P1 result $P1_FILE md5 is not P1_MD5 $P1_MD5"; exit 2; }
+  fi
+  # Timeout (contract: "set from T6's measured s/step (1.5 x 600 x s/step per run)"): SPS = T6's measured seconds per step.
+  # For T6 itself (before any measurement) set T6=1: SPS = 8 (code audit: generous, so T6 cannot time out before it measures;
+  # the order-32 series and the pool check are expected above the r3 logs' 2.0-3.1 s/step; the limit only caps waste)
+  [ "${T6:-}" = 1 ] && SPS=${SPS:-8}
+  : "${SPS:?ARMSET=v4: SPS (seconds per step measured in T6) must be set; T6=1 for the T6 runs themselves}"
+fi
 CONTRACT=${CONTRACT:-}
+tmo() {   # tmo STEPS: the run's timeout in seconds; v4: ceil(1.5 x STEPS x SPS) (+ TSTART: 0 for runs of 100 steps or more, as
+          # the contract; 120 s for shorter smoke-sized runs, a start-up allowance (imports, the batch pool, the first series),
+          # disclosed, not in the contract; TSTART overrides)
+  if [ "${ARMSET:-v1}" = v4 ]; then
+    awk -v k=$1 -v s=$SPS -v t=${TSTART:-$([ "$1" -lt 100 ] && echo 120 || echo 0)} 'BEGIN{x=1.5*k*s; printf "%ds", (x==int(x)?x:int(x)+1)+t}'
+  else echo 15m; fi
+}
 # ARMI (v3): run only arm ARMI; every per-run file gets the tag _a<i>_s<seeds> so parallel queue lines do not collide
 TAG=""
 if [ -n "${ARMI:-}" ]; then
@@ -73,7 +110,7 @@ provcmp() {   # owner rule: only bs_optimizer/bench and the pinned files count; 
 prov() {
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
   echo "git status of bs_optimizer/bench + pinned files (must be empty):"; git -C $GITDIR status --porcelain -- $SCOPE
-  md5sum $CODE/run_oh1.sh $CODE/oh1.py $CODE/test_oh1.py $BENCH/bso.py $BENCH/series.py $BENCH/rootR.py $BENCH/yardstick_seq.py \
+  md5sum $CODE/run_oh1.sh $CODE/oh1.py $CODE/test_oh1.py $([ "${ARMSET:-v1}" = v4 ] && echo $CODE/oh1v4_summary.py) $BENCH/bso.py $BENCH/series.py $BENCH/rootR.py $BENCH/yardstick_seq.py \
          $BENCH/runq.sh $BENCH/check_repro.sh $SOAPPY
   [ -n "$CONTRACT" ] && { echo "pinned contract:"; md5sum $GITDIR/$CONTRACT 2>&1; }
 }
@@ -110,8 +147,10 @@ REPRO_LOG=$(echo "$R" | sed -n 's/.*log \(.*\))$/\1/p')
   echo "arm index (ARMI): ${ARMI:-all}"
   echo "== START"; echo "$START"; } > $OUT/provenance$TAG.txt
 run() {   # run LABEL STEPS SEED FILE ARMJSON   (one process per arm: each well under 10 min at K=600)
-  RQ $1 env YSEED=$3 YLOSS=$LOSS YARMS="$5" YOUT=$OUT/$4.json \
-    timeout 15m shifter --image=nersc/pytorch:26.01.01 python -u $CODE/oh1.py $2 > $OUT/$4.log 2>&1
+  local TM; TM=$(tmo $2)
+  echo "run $1: $2 steps, timeout $TM" >> $OUT/provenance$TAG.txt
+  RQ $1 env YDEV=cuda YSEED=$3 YLOSS=$LOSS YARMS="$5" YOUT=$OUT/$4.json \
+    timeout $TM shifter --image=nersc/pytorch:26.01.01 python -u $CODE/oh1.py $2 > $OUT/$4.log 2>&1
 }
 arm() { shifter --image=nersc/pytorch:26.01.01 python -c "import json,sys; print(json.dumps([json.loads(sys.argv[1])[int(sys.argv[2])]]))" "$ARMS" $1 2>/dev/null; }
 if [ -n "${ARMI:-}" ]; then ARMLIST=$ARMI; SARMS=$(arm $ARMI); SN=1; else ARMLIST=$(seq 0 $((NARMS - 1))); SARMS=$ARMS; SN=$NARMS; fi
@@ -147,7 +186,13 @@ sys.exit(1 if bad else 0)
 EOF
 [ $? -ne 0 ] && { echo "COMPLETION FAILED" | tee $OUT/completion$TAG.txt; exit 5; }
 echo ALLDONE > $OUT/completion$TAG.txt
-if [ -z "${SMOKE:-}" ] && [ "${ARMSET:-v1}" != v3 ]; then   # v1/v2: the bench behaviour, unchanged
+if [ -z "${SMOKE:-}" ] && [ "${ARMSET:-v1}" = v4 ]; then   # v4: one summary over every v4 file of this loss present in OUT
+  # (per arm, seed and phase: end/floor, F/step, binds, classes, gain estimates with block-bootstrap errors, late readout, the
+  # paired arm-1 - arm-2 SE over seeds, the pre-run check lines); atomic; whichever queue line finishes last writes the full one
+  { echo "LABEL: interim, conditional on SOAP's memory constants (b2 0.95, pf 10, zero-reading GG decay), lamavg = pi1, gne 2, jsub 32, the 0.999 guard, the root-test estimate and beta1 = 0.9 as the control (contract); end losses are fact-based, never read against MEMORY_GAIN"
+    shifter --image=nersc/pytorch:26.01.01 python $CODE/oh1v4_summary.py $OUT/${LOSS}_s*_a*.json 2>&1 | grep -v -e pynvml -e FutureWarning; } \
+    > $OUT/summary_v4.txt.tmp.$$ && mv $OUT/summary_v4.txt.tmp.$$ $OUT/summary_v4.txt
+elif [ -z "${SMOKE:-}" ] && [ "${ARMSET:-v1}" != v3 ]; then   # v1/v2: the bench behaviour, unchanged
   shifter --image=nersc/pytorch:26.01.01 python $CODE/test_oh1.py summary $(for f in $FILES; do echo $OUT/$f.json; done) > $OUT/summary.txt 2>&1
 elif [ -z "${SMOKE:-}" ]; then
   # per-seed completion: which arms of each seed are present in OUT so far (other queue lines may still be running)
