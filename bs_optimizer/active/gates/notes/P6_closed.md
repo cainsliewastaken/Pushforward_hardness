@@ -176,3 +176,48 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0c
 ROW: FAIL
 SIGN gate=P6 role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+---
+# Round 7.1: P6 rev 7.1 — closed admin master fork (closed_admin:cm), 2026-11-30, delta round (SWARM_SETUP §2a: R-H0p on the whole revision, then each earlier finding against the diff)
+Contract: $SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_rev7.1.md, md5 d4ff631f83d03ab74f47189bc7ed56d9 (checked, 66 lines). Previous: P6_muon_rev7.md, md5 0b27731edcc125273364dcef1ae6d44b (checked); diff read in full. Earlier closed verdict: round 7 above (commit 8f234c5), BLOCK on R-H5.
+RULES_AT: 1919c28 HEAD: a5300f5 FRAME_DIFF: read
+(Frame diff 1919c28..a5300f5: CHARTER +1 line (L398, node approvals: every new allocation needs the owner's explicit yes); SWARM_SETUP +16 (§0c standing jobs). Neither changes the closed row's items; rev 7.1 L40 cites the new L398.)
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim; $SCRATCH/hn_logs/held/masters/closed/RULINGS.md)
+- L191: "- Anything about more than one step or about the final loss." OBEYED: rev 7.1 L11 "BEST_STEP L191: end losses are fact-based; the theory decides none"; L26 "end losses are §8 (L191)"; predictions L30 "(proposer, fact-based ...)".
+- L24: "- Status: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions". ..." OBEYED: d* is named the computable reference via charter §2 L23 (L3, L11, L47), not the best step; no stand-in is called best step.
+- L9 / L21 (no ball, damping, radius, fraction or trust level; none as an input): not touched; the swept quantities are two constructor rates of a published optimizer (L12, L15).
+- Owner decisions (charter): no bar, no rankings (L11 "MF2 is numbers side by side") OBEYED; published Muon unmodified (L12) OBEYED; divergence classes as rev 6.1 (L11) OBEYED; new allocations need the owner's yes (L40, charter L398) OBEYED.
+
+## R-H0p (whole revision): PASS
+- Decision (L15): the rate pair per loss at which stage 3 places Muon's step (MF3, superseding MF1) and MF2 side by side. Tuning two rates of a published optimizer; no theory object is an option. Allowed.
+- Reuse rule (L16): measured cells cited, not rerun. Allowed (charter §8 repeats; R-H5).
+- Reproduction check (L17): two cells rerun "why: AUXGRID is a new code path ...; pass = equal to 4 decimals (1.2187, 3.5741). A fail stops the task (code fault, R-H7)". It is a code check, not read as a new measurement; the pass values are the logged seed-5 values (RUNS.md L375 "seeds 1.2187, 1.2029, 1.2099 at 0.08"; L376 "seeds 3.5741, 3.4829, 3.3557 at 0.04"). Allowed.
+- Steps A–C (L18–20) and "Best" (L21): the tuning criterion for one optimizer's own rates, not a comparison with SOAP/Adam; no reference is a bar. Allowed.
+- MF2 (L22): "If the pair is not settled or not located, MF2 is not run ... an unsettled pair is not a tuned reference." Consistent with R-H4 (an untuned reference is not a reference). Allowed.
+- Label (L15): "published Muon (composite: Muon group + auxiliary Adam group), unmodified; lr_M and aux rate tuned on this bench" discloses the aux sweep; L12 discloses the explicit betas/eps. No undisclosed modification.
+- §8: no end-loss or multi-step statement is called theory (L11, L26, L30).
+
+## Earlier findings (round 7) against the diff
+1. R-H5 item 1 (step A's 18 repeated cells): FIXED. L16 "a cell (loss, lr_M, aux, seed, 600 steps) already in RUNS.md under P6 is cited, not rerun: CE lr_M 0.02 × aux {0.01, 0.02, 0.04, 0.08} and MSE lr_M 0.02 × aux {0.005, 0.01, 0.02, 0.04} (sweep_ce b8b07ff2…, sweep_mse a3efecfa…, auxcheck_ce 2dc728de…, auxcheck_mse 90e72280…)". Checked at HEAD: knowledge/RUNS.md L365 P6_sweep_ce (summary md5 b8b07ff2…, aux 0.02), L366 P6_sweep_mse (a3efecfa…, aux 0.01), L375 P6_aux_ce (2dc728de…, aux 0.01/0.04/0.08), L376 P6_aux_mse (90e72280…, aux 0.005/0.02/0.04): exactly the 18 cells. Only two are rerun, as the labelled reproduction check (L17), with the reason stated. Step A's new cells are CE aux 0.16 and MSE aux 0.08 only (L18).
+2. R-H5 item 1, step C: FIXED. L20 "aux ×0.5 and ×2, 3 seeds (cells reused where measured)"; with lr_M 0.02 kept, those cells come under L16's reuse rule. Step B L19 "(lr_M 0.02 reused from A)".
+3. R-H5 item 2 (Lookups): FIXED. L49 "**Tried before:** rev 6.1's lr_M sweeps and aux checks (cells above, reused). **What is different, and why it can change the answer:** the aux rate is swept beyond the range tried, and lr_M is re-swept at the new aux rate; MF1's own label says no Muon number is a reference until the two are tuned jointly." L50 "**Movement history checked:** P6 in active/ since 2026-11-29, no move (no STATUS.json history entry). Stuck loop: no." Checked: STATUS.json entry P6 has no 'history' list.
+4. R-H1 text note (betas/eps): FIXED. L12 "the two rates (lr_M, aux lr) are tuned; the auxiliary betas (0.8, 0.95) and eps 1e-10 are the published example's values, passed explicitly as in rev 6.1 (`bench/bso.py` L447, L488; they override the class default betas)". Checked: bench/bso.py L447 `AUX_BETAS, AUX_EPS = (0.8, 0.95), 1e-10    # published example (muon.py:159), passed explicitly: overrides the class default betas (:244)`; L488 passes `betas=AUX_BETAS, eps=AUX_EPS`.
+
+## Row (changed parts)
+- **R-H0c: NOT_DONE_BEFORE (PASS).** Not in closed/ (README C6, C8–C11; SUMMARY), not on hold (ON_HOLD OH1–OH6, P5), no STATUS.json history for P6. Earlier P6 runs (rev 6.1: P6_smoke_ce, P6_sweep_ce/_mse, P6_aux_ce/_mse; RUNS.md L361, L365–366, L375–376) are reused, not repeated; what remains is the unmeasured part: aux above CE 0.08 / MSE 0.04 and lr_M at any other aux rate (L27). The unsettled checks stay facts with caveats: knowledge/muon/FACTS.md L24 "MF1 is **not a tuned Muon**"; nothing closed.
+- **R-H9: N/A (PASS).** No closure. The stop outcomes ("best aux rate not located" L18; "rates interact; pair not settled" L20; MF2 not run L22) are reports, with the next step going to the coordinator; none closes the Muon reference.
+- **R-H14: PASS.** P6 stays in active/ with new evidence; no move.
+- **R-H5: PASS.** Lookups present and accurate (L46–50); repeats removed (findings 1–3); the reproduction check states what differs (a new code path) and why it can change the answer (a code fault stops the task).
+- **R-H1: PASS.** Objects named: published `SingleDeviceMuonWithAuxAdam`, muon.py 94073fa1…, unmodified (L3); composite label (L15); d* named as the computable reference (charter §2 L23), not computed here.
+- **R-H3: N/A.** No truncation of a theory quantity.
+- **R-H4: PASS.** Published code unmodified; both rates swept with rev 6.1's edge rule (L44–45 of rev 6.1, checked: "Bounded at 3 extensions per side ... reports "best rate not located""); 3 seeds; both losses; one flop count (AF4's convention, FLOP_RULING 2026-11-30, 5.193e8 per step logged; L33–35); MF2 only at a settled pair.
+- **R-H11: PASS.** 3 seeds; "preliminary" for a neighbour within 1 paired SE (L21); the MSE settled-value prediction labelled preliminary (L32); MF3 supersedes MF1 by a new id (L15, L48).
+Non-blocking note (not my row, text only): L3 says rev 6.1's eq lines may not run "by its own rule (L50)"; rev 6.1 L50 states the re-sweep rule when the aux rate moves, and the "may not run" reading is the active admin's to confirm.
+
+VERDICT: PASS
+QUOTE: bs_optimizer/closed/SUMMARY.md | No re-implementation of SOAP as a baseline. The baseline is published SOAP with its rate swept
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0c
+ROW: PASS
+SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11

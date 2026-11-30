@@ -492,3 +492,40 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0b
 ROW: FAIL
 SIGN gate=P6 role=knowledge rule=ROW verdict=FAIL by=knowledge_admin:km contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round 2 (delta), rev 7.1 (md5 d4ff631f83d03ab74f47189bc7ed56d9): knowledge admin km (fork of the calibrated knowledge master), 2026-11-30
+Brief: COORD term 2 (socket 1946880, checked against committed ROSTER.json). SWARM_SETUP §2a: R-H0p on the whole revision, then each round-1 finding against the diff (rev 7 0b27731e… → rev 7.1, `diff` read in full), then the row.
+RULES_AT: 1919c28 HEAD: a5300f5 FRAME_DIFF: read
+(Frame diff read: CHARTER node-approval / release-when-idle ruling; SWARM_SETUP §0c standing jobs. Neither changes this audit's items.)
+
+**RULINGS touched** (verbatim from `held/masters/knowledge/RULINGS.md`):
+- L191: "- Anything about more than one step or about the final loss." — contract: "R-H0a: NOT_ANSWERED. No theory sets optimizer rates; end losses are §8 (L191)"; predictions labelled "proposer, fact-based". OBEYED.
+- L24: "- Status: the best step is \"a theoretical object that can't ever be computed. its just the guide for design decisions\"." — contract: "d* is the computable reference (not computed here)", charter §2 L23. OBEYED.
+- Owner "no bar" (charter §1 / L392): "no bar, no rankings; MF2 is numbers side by side". OBEYED.
+
+**R-H0p (whole revision): PASS.** The options are two constructor rates of a published, unmodified optimizer (muon.py 94073fa1…; aux betas (0.8, 0.95) and eps 1e-10 disclosed as the published example's values passed explicitly, `bench/bso.py` L447, L488 checked). No theory object is an option; nothing is called the best step; Muon is a reference point, side by side; end losses are fact-based; divergences keep rev 6.1's classes. The why question now says the contract "locates that rate pair; it does not explain why the auxiliary rate's best lies so high (see Non-goals)" — no overclaim.
+
+**Round-1 findings against the diff:**
+1. R-H0b (18 of Step A's 24 cells repeat measured cells, no label change): **FIXED.** Rev 7.1: "a cell (loss, lr_M, aux, seed, 600 steps) already in RUNS.md under P6 is cited, not rerun"; Step A's new cells are "CE aux 0.16, MSE aux 0.08, 3 seeds". Two cells rerun only as a labelled "Reproduction check (why: AUXGRID is a new code path …)": "pass = equal to 4 decimals (1.2187, 3.5741). A fail stops the task". Checked: 1.2187 is CE seed 5 at lr_M 0.02, aux 0.08 and 3.5741 is MSE seed 5 at aux 0.04 (`bso_P6_muon/auxcheck_ce/summary.txt`, `auxcheck_mse/summary.txt`); runs are deterministic (P6_smoke_ce "2.5771 = 2.5771"), so 4 decimals is a fair tolerance.
+2. R-H12 (result filed as "MF1" though MF1 exists): **FIXED.** "the rate pair per loss … (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers". MF2 is the id MF1 itself reserves ("not an equal-flop comparison, which is MF2", `knowledge/muon/FACTS.md` L92); MF3 is unused. No id reused or wrongly skipped.
+3. MF1's label cited: **FIXED.** "MF1 (`knowledge/muon/FACTS.md`), labelled \"not a tuned Muon\" (k5, 2026-11-30)" — matches FACTS.md L24.
+4. Soft (no task on why the aux rate matters): **still open, acknowledged.** Non-goals: "it is an explanation question for active/ (knowledge R-S2; routing proposal T-b, unopened)". It stays REQUESTED as R8 of `active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md` until the active admin opens or declines a task. Not blocking for this contract.
+5. Ledger debt (P6 scored cells): fixed before this round (RUNS.md L365–366, L375–376 now carry the SCORED verdicts; P6_theory.md L199–202).
+
+**R-H0b: PARTLY_MEASURED, PASS.** Every cited cell checked against the logs: reuse list md5s `sweep_ce` b8b07ff2…, `sweep_mse` a3efecfa…, `auxcheck_ce` 2dc728de…, `auxcheck_mse` 90e72280… match the files; CE aux 0.01 / 0.04 / 0.08 = 1.4028 / 1.2581 / 1.2105 and MSE aux 0.005 / 0.02 / 0.04 = 13.4774 / 7.0011 / 3.4709 match the summaries, with aux 0.02 (CE) and 0.01 (MSE) = 1.3314 / 11.0513 from MF1. Effect sizes: "0.19 on CE" (1.4028 − 1.2105 = 0.1923) and "a factor of about 3.9 on MSE" (13.4774 / 3.4709 = 3.88); lr_M "0.1045 on CE" (1.4359 − 1.3314) and "3.26 on MSE" (MF1 +3.2596) — all correct. "Not measured: aux above CE 0.08 / MSE 0.04, and lr_M at any aux other than CE 0.02 / MSE 0.01" — true (the aux check ran only at lr_M 0.02). Pointers checked: RUNS.md L361, L365–366, L375–376 are P6_smoke_ce, P6_sweep_ce/_mse, P6_aux_ce/_mse; P6_theory.md L198–202 are the five SCORED lines.
+**R-H0b+: N/A** (no design estimator; the rates are swept, not estimated).
+**R-H2: PASS** (no estimate stated as a theory quantity; d* not computed).
+**R-H11: PASS.** 3 seeds; "a neighbour within 1 paired SE → \"preliminary\" (AF3 precedent)"; "an unsettled pair is not a tuned reference"; predictions "fact-based".
+**R-H12: PASS.** MF3 / MF2 with rev 6.1's provenance; AUXGRID md5 "joins the provenance blocks"; reused cells cited by summary md5. Cost arithmetic checked: 44 × 3.116e11 ≈ 1.37e13; 18 × 3.754e11 ≈ 6.76e12; 182 × 3.116e11 ≈ 5.67e13; K_M 723 = 3.753e11 / 5.193e8.
+**R-H14: PASS.** "P6 in active/ since 2026-11-29, no move"; stuck loop: no.
+**R-S1: PASS.** **R-S2: PASS** (side by side, no ranking; the why question is narrowed to locating the pair).
+New findings: none.
+
+VERDICT: PASS (knowledge row). Both round-1 blocks fixed in the plan text; the R-S2 question on the aux rate stays open as R8.
+
+QUOTE: bs_optimizer/knowledge/muon/FACTS.md | The auxiliary Adam rate, fixed above, moves the end loss far more than lr_M does, and the aux check did not settle it.
+QUOTE: bs_optimizer/knowledge/RUNS.md | Best at the top of the range, so the aux rate is **not settled after one repeat**
+R-H0b: PARTLY_MEASURED
+SIGN gate=P6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b
+ROW: PASS
+SIGN gate=P6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
