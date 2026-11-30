@@ -1,0 +1,353 @@
+# P3 rev 2: the memory direction's gain estimator (χ and its time averaging), distribution-free
+
+Worker for P3, 2026-11-29. Contract: `active/inbox/2026-11-29_active-admin_P3-memory-estimator-rev2.2.md`, md5 d1e934449fb4b72b3765844ca0150507. For `theory/inbox/`; **nothing may rest on it until the theory admin has audited it**.
+
+**Why rev 2.** BEST_STEP §1 (owner's ruling): "No distributional form (no Gaussian) is assumed. No per-mode trust levels."
+- Rev 1, kept as `DERIVATION_rev1.md` (md5 fc5e309d9a45ed2e1f5506b1fd944cdd), rested several results on a Gaussian model.
+- Rev 2 re-derives every item from moments of the per-point contributions $u_i$: BEST_STEP Theorem 11's exact batch moments, and Theorem 13's moment series.
+- Gaussian numbers appear only in rows labelled **[illustration: Gaussian]**. They are not results.
+
+**Marks.**
+- **[exact]**: distribution-free, under the stated hypotheses only.
+- **[exact, w.r.]**: distribution-free, for batches drawn with replacement (n → ∞). Sampling without replacement adds corrections of relative order |B|/n. These are given exactly by Theorem 11's falling factorials $(|B|)_r/(n)_r$, but are not written out here [truncation: |B|/n, parameter].
+- **[truncation: first order in $T^{-1/2}$]**: a delta-method expansion. Its remainder order is stated. It needs finite moments of order 4.
+- **[illustration: Gaussian]**: a number under a Gaussian law, for scale only.
+- **[open]**.
+
+**Scripts** (login05, CPU only; command `cd $SCRATCH/hn_logs/held/P3 && shifter --image=nersc/pytorch:26.01.01 python -u <script>`):
+- `p3_sim.py`: the rev 1 Gaussian checks, now the illustration. md5 5a1437cee9ac3bdd460fd19528139c0c; output `p3_sim_output.txt` (md5 b597811faccecb76e26175fe91a197f1); 199 s.
+- `p3_sim2.py`: the rev 2 non-Gaussian checks, 468 s, output `p3_sim2_output.txt`.
+  - Finite populations of n = 4096 per-point values, from five laws: Gaussian, Laplace, Student-t3 (infinite 4th moment), sparse (97% zero, ±1 otherwise), and skewed (exponential − 1).
+  - Batches of |B| = 32 drawn uniformly **without** replacement (Theorem 11's setting).
+  - `pi1_update` and `kurt` taken verbatim from bench/bso.py (md5 567a977ac9d93cb6a6525179399a6761).
+
+---
+
+## 1. Setting, and what is a truncation
+
+**One direction q** (DESIGN M3), step t:
+- prior error $\tilde x=x-m^-$, with $\mathbb E[\tilde x\mid\mathcal I_{t-1}]=0$ and variance P;
+- reading noise ξ, with mean zero given the targets and $\mathcal I_{t-1}$, and variance $\varsigma^2$;
+- innovation $\nu=\tilde x+\xi$, with $S=\mathbb E[\nu^2\mid\mathcal I_{t-1}]=P+\varsigma^2$, and $\chi=P/S$;
+- update $m^-+\hat\chi\nu$;
+- effective weight $w=\mathbb E[\hat\chi\nu^2]/\mathbb E\nu^2$;
+- excess error $\Delta=\mathbb E(\hat\chi\nu-\tilde x)^2-\mathbb E(\chi\nu-\tilde x)^2$.
+
+**Per-point contributions.** For fixed targets, the reading is a batch mean $\frac1{|B|}\sum_{i\in B}u_i$ (Theorem 11, E1).
+- $\sigma_u^2$ is the population variance of the $u_i$, and $\kappa_u=\mu_4/\sigma_u^4$ their kurtosis: a **measured input**, never a fixed value.
+- Cumulants of independent sums add. So a mean of m iid values has kurtosis exactly $k_m=3+(\kappa_u-3)/m$ [exact, w.r.]. The "3" here is the identity $\mathbb EY^4=\kappa_4+3\sigma^4$, not a Gaussian assumption.
+
+**Noise readings.** Both are unbiased for $\varsigma^2$ (M3a, E1).
+- (a) Two halves (M3a): $\hat\varsigma^2=(r_a-r_b)^2/4$, so f = 1.
+- (b) Within batch (Theorem 11 / E1): $\hat\varsigma^2=c_B\,s^2_B\,(n-1)/n$, so f = |B| − 1.
+
+**The gain itself is a truncation.** χ is BEST_STEP Theorem 12's shrinkage under its hypothesis that the conditional mean is affine in the one reading. That is the **degree m = 1 truncation of Theorem 13's series** [truncation: degree m = 1].
+- BEST_STEP §9 records "Theorem 13 exact at degree 3 (degrees 1–2 not enough)" in its verification. So m = 1 is a truncation of real consequence, not a formality.
+- Also carried from the contract (M3, R-H3):
+  - one scalar reading per direction;
+  - off-diagonal covariance dropped (Theorem 5 does not need this);
+  - basis fixed between refreshes (pf = 10);
+  - pi1's persistence prior;
+  - lamavg = pi1, which is not derived.
+- No per-mode trust level is introduced. Every weight below is computed from moments, with no free constant.
+
+**Hypothesis H_aff** (Theorem 12's affine hypothesis, used only where named): $\mathbb E[\tilde x\mid\nu,\hat\varsigma^2,\mathcal I_{t-1}]=\chi\nu$.
+
+---
+
+## 2. Lemma 0 [exact; second moments only]
+
+**(i) Unclipped.** If $\hat\chi=1-\hat\varsigma^2/\nu^2$ and $\mathbb E[\hat\varsigma^2\mid\mathcal I_{t-1}]=\varsigma^2$, then $w=\chi$.
+*Proof.* $\hat\chi\nu^2=\nu^2-\hat\varsigma^2$. ∎ This is the contract's reference result.
+
+**(ii) Predictable gain.** If $\hat\chi_t$ is a function of $\mathcal I_{t-1}$ ("predictable"), then:
+- $w=\mathbb E[\hat\chi_tS_t]/\mathbb ES_t$;
+- $\mathbb E[(\hat\chi\nu-\tilde x)^2-(\chi\nu-\tilde x)^2\mid\mathcal I_{t-1}]=S(\hat\chi-\chi)^2$;
+- clipping to [0, 1] never increases the excess.
+
+*Proof.* For a fixed given $\mathcal I_{t-1}$, $\mathbb E[(a\nu-\tilde x)^2\mid\mathcal I_{t-1}]=a^2S-2aP+P$, because $\mathbb E[\nu\tilde x\mid\mathcal I_{t-1}]=P$ (M3). Clipping projects onto [0, 1], which contains χ. ∎
+
+**(iii) Under H_aff, for any gain:** $\Delta=\mathbb E[(\hat\chi-\chi)^2\nu^2]$.
+
+**Meaning.** M3's χ_t is predictable. E3's bias comes from replacing $\mathbb E[\nu_t^2\mid\mathcal I_{t-1}]$ by the current $\nu_t^2$, which couples the gain to the reading it multiplies. This holds for every law.
+
+---
+
+## 3. Item 1: the single-reading estimator (current reading; gain=pi1 as run)
+
+**Theorem 1 [exact, any law, ς̂² unbiased].** For $\hat\chi=(1-\hat\varsigma^2/\nu^2)_+$, put $D=\nu^2-\hat\varsigma^2$. Then $\hat\chi\nu^2=D_+$, so
+$$w=\tfrac12\Big(\chi+\frac{\mathbb E|D|}{S}\Big),\qquad\text{bias of }w=\tfrac12\Big(\frac{\mathbb E|D|}{S}-\chi\Big)\ge0\ \ (=0\text{ only if }D\ge0\text{ a.s.}),$$
+$$\tfrac12\Big(\chi+\frac{(\mathbb ED^2)^{3/2}}{S\sqrt{\mathbb ED^4}}\Big)\le w\le\tfrac12\Big(\chi+\frac{\sqrt{\mathbb ED^2}}{S}\Big)$$
+The lower bound is Hölder, the upper bound Cauchy–Schwarz.
+- $\mathbb ED^2$ needs moments of order 4, and $\mathbb ED^4$ moments of order 8.
+- Theorem 11 gives their noise part exactly.
+
+*Proof.* $(1-\hat\varsigma^2/\nu^2)_+\nu^2=(\nu^2-\hat\varsigma^2)_+$; then use $x_+=(x+|x|)/2$ and $\mathbb ED=P$. ∎
+
+**(a) Two halves [exact algebra].** $D=\nu_a\nu_b$, the product of the half-batch innovations. At χ = 0, with the halves iid given the targets [w.r.]:
+$$w=\frac{(\mathbb E|\nu_a|)^2}{\mathbb E\nu_a^2}\in\Big[\frac1{k_a},1\Big],\qquad k_a=3+\frac{\kappa_u-3}{|B|/2}.$$
+- So **w ≥ 0.05 at χ = 0 unless κ_u > 3 + 17|B|/2** (275 at |B| = 32). For every less heavy-tailed law, the decision's bound fails.
+
+*Proof.* $\mathbb E|D|=(\mathbb E|\nu_a|)^2$ and $S=\mathbb E\nu_a^2/2$. Hölder gives $(\mathbb E|Y|)^2\ge(\mathbb EY^2)^3/\mathbb EY^4$. ∎
+
+**(b) Within batch, at χ = 0 [exact, w.r., any law].** The three ingredients:
+- $\mathrm{Var}\,\nu^2/S^2=2+(\kappa_u-3)/|B|$;
+- $\mathrm{Var}\,\hat\varsigma^2/\varsigma^4=(\kappa_u-1)/|B|+2/(|B|(|B|-1))$;
+- $\mathrm{Cov}(\nu^2,\hat\varsigma^2)/(S\varsigma^2)=(\kappa_u-3)/|B|$.
+
+The $\kappa_u$ terms cancel:
+$$\mathbb ED^2/S^2=2(1+1/f).$$
+- So $w\le\frac12\sqrt{2(1+1/f)}=0.718$ at f = 31.
+- Also $w\ge\frac12\sqrt{2(1+1/f)/k_D}$, with $k_D=\mathbb ED^4/(\mathbb ED^2)^2$ (an 8th-moment ratio, [open] as a number). Getting w < 0.05 needs $k_D>52$.
+
+*Proof.* The first line is $k_m$. The second is the variance of the unbiased sample variance. For the third, $\mathrm{Cov}(\bar u^2,s^2)=(\mu_4-3\sigma^4)/m^2$, from $\mathrm{Cov}(\bar u^2,\sum u_i^2)=(\mu_4-\sigma^4)/m$ and $\mathrm{Var}\,\bar u^2=(\mu_4-3\sigma^4)/m^3+2\sigma^4/m^2$, with mean centred. ∎
+
+**(c) The logged quantity, E χ̂ [exact, any law].** With halves, $\hat\chi=4t/(1+t)^2$ on $t=\nu_b/\nu_a>0$, and 0 otherwise. So $\mathbb E\hat\chi\le P(\nu_a\nu_b>0)$.
+- This bound is ½ at χ = 0 for iid halves with $P(\nu_a>0)=\frac12$.
+- Below the bound, E χ̂ is not fixed by finitely many moments.
+
+**Unclipped.** w = χ [exact]. Δ contains $\mathbb E[\hat\varsigma^4/\nu^2]$, which no finite set of moments bounds [exact]:
+- it is infinite when ν has a density positive at 0;
+- with finite data it is finite, but set by the smallest |ν| over the batches.
+
+**Checks** (§G1: without replacement, 1e5 batches; "identity" uses the sample $\mathbb E\hat\varsigma^2$):
+
+| law | χ | reading | w | identity | bracket | k_a (1/k_a) | E χ̂ ≤ P(same sign) |
+|---|---|---|---|---|---|---|---|
+| Gaussian | 0 | halves | 0.635 | 0.632 | [0.34, 0.99] | 3.02 (0.33) | 0.366 ≤ 0.502 |
+| Laplace | 0 | halves | 0.631 | 0.627 | [0.32, 1.00] | 3.16 (0.32) | 0.364 ≤ 0.500 |
+| t3 | 0 | halves | 0.600 | 0.604 | [0.27, 0.99] | 3.75 (0.27) | 0.357 ≤ 0.497 |
+| sparse | 0 | halves | **0.341** | 0.340 | [0.20, 0.99] | 5.05 (0.20) | **0.526** ≤ 0.705 |
+| skewed | 0 | halves | 0.631 | 0.632 | [0.29, 1.00] | 3.26 (0.31) | 0.365 ≤ 0.499 |
+| Gaussian | 0 | within | 0.490 | 0.490 | [0.19, 0.71] | | |
+| sparse | 0 | within | 0.323 | 0.324 | [0.14, 0.72] | | |
+| t3 | 0.3 | halves | 0.679 | 0.680 | [0.17, 1.33] | 4.61 | 0.403 ≤ 0.547 |
+| sparse | 0.3 | within | 0.515 | 0.516 | [0.31, 1.24] | | |
+
+- The unclipped w equals χ within ±0.008 for all five laws.
+- **The Gaussian values (0.637 / 0.484) are not universal.** The sparse law gives w = 0.34 and E χ̂ = 0.53, because half-batches with no non-zero point share a sign.
+- Every law exceeds the 0.05 bound by a factor of 6 or more.
+
+**Proposition 2 (pi1's level-2 gain does not average) [exact inequality; which regime occurs depends on the law, checked, not proved].** In `pi1_update`, let $F_q=x_{q,t}/x_{q,t-1}$.
+- **The κ = 1 regime.** If κ = 1 at step t−1 (the prior is the last reading, as at the first call), then
+$$\kappa_t\ge1-\frac{N\,r_n}{\max_q(F_q-1)^2}\qquad(r_n\le N).$$
+  - $F_q$ is a ratio of single readings at independent batches. Its mean, $\mathbb E\nu_t^2\,\mathbb E\nu_{t-1}^{-2}$, is large when a single reading has mass near 0.
+  - Then κ stays at 1 and pi1 is Theorem 1's single-reading estimator.
+- **The κ = 0 regime.** If instead the pooled kurtosis $r_n$ exceeds rel, κ = 0. The estimates then freeze at early readings, a fixed random gain per direction.
+- **Proof** (κ = 1 inequality). rel is at least its largest term divided by N, and an uncentred sample kurtosis of N numbers is at most N. ∎
+- **Checks with the code's function:**
+  - Gaussian (§B), Laplace, t3 and skewed (§G3): κ = 1 at every step for every direction-count tested, with mean χ̂ 0.36–0.37 and flat.
+  - **Sparse: κ = 0 at every step**, with mean χ̂ frozen near its first readings (0.111 → 0.074).
+  - In neither regime is pi1 the window average that Theorem 3 needs.
+- **Against the measurements.** The logged pi1 mean χ̂ is flat from k = 10 to 600 (0.41–0.58 on arm 1, s5–s7; 0.43–0.49 on arm 10, s5; RUNS.md 0.45–0.52; all preliminary). That is what either stuck regime gives.
+  - The knowledge admin's pi1-vs-pool contrast (arm 9 pool 0.033–0.367; F5 0.046–0.224) compares two estimators, not an estimator against the true χ.
+  - Theorem 1(c) caps E χ̂ at P(same sign) (½ for symmetric halves at χ = 0). So values of 0.58 need one of: χ > 0 directions, sparse or asymmetric per-sequence contributions (sparse gives 0.53 at χ = 0), or the unweighted mean over tensors.
+  - [open]: $\kappa_u$, the per-direction χ̂ quantiles and pi1's κ are not logged.
+
+---
+
+## 4. Item 2: the predictable estimator, its horizon and drift condition (distribution-free)
+
+**Definition.** Using only the past T readings ($j=1..T$, all in $\mathcal I_{t-1}$):
+$$\hat\chi^{(T)}_t=1-\frac{\bar\varsigma^2_T}{\bar\nu^2_T(1+b_T)},\qquad b_T=\frac{(\hat k_\nu-1)-\hat c}T,$$
+where $\hat k_\nu$ is the window's kurtosis of ν and $\hat c=\widehat{\mathrm{Cov}}(\nu^2,\hat\varsigma^2)/(\bar\nu^2\bar\varsigma^2)$, both plug-ins from the same window.
+- EMA form: $\beta=(T-1)/(T+1)$ has the same $1/\sum a_j^2=T$ and the same lag (T+1)/2 [exact for the weights].
+
+**Theorem 3.**
+
+**(i) Target [exact, any law].**
+$$\mathbb E\textstyle\sum_j\hat\varsigma^2_{t-j}\big/\mathbb E\sum_j\nu^2_{t-j}=1-\bar\chi^S,\qquad\bar\chi^S=\sum_jS_{t-j}\chi_{t-j}/\sum_jS_{t-j}.$$
+- The estimator is predictable, so w = E[χ̂S]/ES, and its excess is exactly $S(\hat\chi-\chi)^2$ (Lemma 0(ii)).
+
+**(ii) Bias and variance [truncation: first order in $T^{-1/2}$; bias remainder $O(T^{-2})$].** Hypotheses: finite 4th moments of ν and $\hat\varsigma^2$; readings at different steps uncorrelated at 4th order (otherwise replace T by $T_{\rm eff}$). Then the uncorrected ratio has
+$$\text{bias}=-(1-\chi)\frac{(k_\nu-1)-c}T,\qquad\mathrm{Var}=(1-\chi)^2\frac vT,\qquad v=(k_\nu-1)+v_\varsigma-2c,$$
+and the corrected estimator has bias $O(T^{-2})$.
+- **At χ = 0 these are law-free** [exact, w.r.]: $(k_\nu-1)-c=2$ and $v=2(1+1/f)$, for both readings and any $\kappa_u$. This follows from §3(b), and for halves from $k_\nu-1=v_\varsigma=2+(\kappa_u-3)/|B|$ with $c=(\kappa_u-3)/|B|$.
+- So $b_T=2/T$, and the sd is $\sqrt{2(1+1/f)/T}$ at χ = 0, for every law with a finite 4th moment.
+- At χ > 0, $k_\nu$ and c involve the prior error's 4th moment. These are **measured inputs**.
+
+*Proof.* The delta method for a ratio of means, with $\mathrm{Var}\,\bar\nu^2=S^2(k_\nu-1)/T$. ∎
+
+**Checks (§G2, T = 100, 4000 windows):**
+
+| law | χ | k_ν | raw bias (formula) | corrected bias | sd | clip bias ≤ sd/2 |
+|---|---|---|---|---|---|---|
+| Gaussian | 0 | 3.0 | −0.0205 (−0.0201) | −0.0010 | 0.151 | +0.057 ≤ 0.075 |
+| sparse | 0 | 3.9 | −0.0208 (−0.0200) | −0.0024 | 0.151 | +0.058 ≤ 0.076 |
+| skewed | 0 | 3.2 | −0.0200 (−0.0198) | −0.0013 | 0.148 | +0.057 ≤ 0.074 |
+| t3 | 0 | 3.2 | −0.0203 (−0.0198) | −0.0013 | 0.149 | +0.056 ≤ 0.074 |
+| Gaussian | 0.3 | 3.0 | −0.0137 (−0.0140) | −0.0001 | 0.103 | |
+| sparse | 0.3 | 6.2 | −0.0323 (−0.0318) | −0.0052 | 0.164 | |
+| skewed | 0.3 | 3.6 | −0.0176 (−0.0172) | −0.0022 | 0.117 | |
+| **t3** | 0.3 | 10.9 | −0.0307 (**−0.068**) | **−0.0122** | 0.137 | |
+
+- The first-order formula holds wherever its hypothesis holds.
+- The **t3 prior error at χ = 0.3** has an infinite 4th moment. Its sample $k_\nu$ (10.9) is unstable, so the formula and the correction fail there, as the hypothesis says they may. The corrected bias is still −0.012.
+- The χ = 0 sd is 0.148–0.151 for all laws, against $\sqrt{2.06/100}=0.144$ plus O(1/T).
+
+**(iii) Clip [exact inequality].**
+- Clipping never raises the excess.
+- At χ ≈ 0 the clip bias is $\frac12(\mathbb E|\hat\chi|-\mathbb E\hat\chi)\le\frac12\mathrm{sd}$.
+- **Sufficient horizon, any law with a finite 4th moment** [first order]:
+$$T_{\min}=\frac{v}{4\varepsilon^2N_{\rm eff}}\overset{\chi\approx0}=\frac{1+1/f}{2\varepsilon^2N_{\rm eff}}$$
+  At ε = 0.05 this is 400 (halves) or 206 (31 dof) per direction.
+- [illustration: Gaussian] $\mathbb E|X|=\mathrm{sd}\sqrt{2/\pi}$ gives 255 / 131, which are rev 1's numbers. **These are not results.**
+
+**(iv) Drift.** The target is exact by (i). The lag is first order:
+- $\mathbb E\hat\chi-\chi_t=-L_S\dot\chi_t$, with $L_S=\sum jS_{t-j}/\sum S_{t-j}$.
+- Only χ's drift enters: $\dot\chi=\chi(1-\chi)(\frac d{dt}\ln\sigma_k^2-\frac d{dt}\ln\varsigma_k^2)$.
+- Check: §D of `p3_sim.py`. The law there is an illustration; the identity is law-free.
+
+**Drift condition (item 2).** A bias in w of at most ε near χ = 0 holds, for any law at first order, if and only if $T\ge T_{\min}$ and $\frac{T+1}2|\dot\chi|\le\varepsilon$ both hold. That is,
+$$|\dot\chi_t|\le\frac{2\varepsilon}{T_{\min}+1}.$$
+- The kurtosis enters $T_{\min}$ through v at χ > 0, and through the cross-direction 4th moments in $N_{\rm eff}$ (§5).
+- The MSE-optimal horizon is $T^*=(2a/\dot\chi^2)^{1/3}$, with $a=(1-\chi)^2v/N_{\rm eff}$.
+
+**The current reading must be excluded.** Including it adds $w-\mathbb E\hat\chi\approx(1-\chi)(k_\nu-1)a_0$, where $a_0$ is its weight [first order]. In the Gaussian illustration this is +0.05 at T = 30.
+
+**Corollary 4 (pooling is forced under M4's decay) [first order; law-free at χ ≈ 0].**
+- With $\chi\approx1/t$, one needs $TN_{\rm eff}>v/\chi^2$ and $T<2t$. Together these give $N_{\rm eff}>(1+1/f)t$.
+- At t = 600 that is 1200 (halves) or 620 (31 dof).
+- A single direction never meets it.
+- A per-direction $T_{\min}$ of 206–400 also spans 21–40 refreshes (pf = 10), so it rests on the transport truncation in DESIGN §8.
+
+---
+
+## 5. Item 3: the per-tensor pool [exact, second moments only]
+
+**Theorem 5.** Let $\mathbf P=\mathrm{Cov}\tilde x$, $\boldsymbol\Sigma=\mathrm{Cov}\xi$ and $\mathbf S=\mathbf P+\boldsymbol\Sigma$. For any predictable scalar gain g:
+- $\mathbb E|g\nu-\tilde x|^2=g^2\mathrm{tr}\mathbf S-2g\,\mathrm{tr}\mathbf P+\mathrm{tr}\mathbf P$, which is minimised at
+$$g^*=\mathrm{tr}\mathbf P/\mathrm{tr}\mathbf S=1-\mathbb E\sum\hat\varsigma^2_q/\mathbb E\sum\nu^2_q .$$
+  This is the pool's target. It needs no equal-SNR, diagonal or distributional assumption.
+- Its excess over the best linear gain $K=\mathbf P\mathbf S^{-1}$ is $\mathrm{tr}[(g^*I-K)\mathbf S(g^*I-K)^\top]$, which equals $\sum_qS_q(\chi_q-g^*)^2$ in the diagonal case.
+- It is basis-invariant. So it drops no basis rotation, needs no transport at a refresh, and has no averaging lag.
+
+*Proof.* $\mathrm{Cov}(\nu,\tilde x)=\mathbf P$, and $K\mathbf S=\mathbf P$. ∎
+
+**Proposition 6 (the code's per-step pool has a floor) [exact inequality; first order].**
+- At $g^*\approx0$, the clip bias of $\hat g_t$ is at most $\frac12\sqrt{v_{\rm pool}}$, where $v_{\rm pool}=\mathrm{Var}(\sum\nu^2-\sum\hat\varsigma^2)/(\mathrm{tr}\mathbf S)^2$.
+- If directions were uncorrelated at 4th order, $v_{\rm pool}=v/N_{\rm eff}$, with $N_{\rm eff}=(\mathrm{tr}\mathbf S)^2/\mathrm{tr}\mathbf S^2$ and v law-free at χ ≈ 0.
+- Directions share the batch, so cross-direction 4th cumulants add to $v_{\rm pool}$ [measured input].
+- Define $N_{\rm eff}:=v/v_{\rm pool}$, which can be estimated from the run's sums.
+- This floor is the second term the pool drops. Rev 1's table of floor values is [illustration: Gaussian].
+- [open] $N_{\rm eff}$ is not logged. So arm 9's late 0.15–0.27, and its 0.04 gap to v2, are not attributed.
+
+---
+
+## 6. Shrinkage (Theorem 7) and degree m > 1
+
+**Theorem 7 [exact as the m = 1 best affine predictor; any law].** The best affine predictor of $\chi_q$ from the corrected predictable $\hat\chi_q$, with one common slope, is
+$$g^*+\lambda(\hat\chi_q-g^*),\qquad\lambda=\tau^2/(\tau^2+\bar s^2),$$
+where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ the mean noise variance of $\hat\chi_q$.
+- This is Theorem 12's algebra one level up.
+- λ is computed from measured second moments ($\hat s_q^2=(1-\hat\chi_q)^2\hat v_q/T$, $\hat\tau^2=\mathrm{Var}_S\hat\chi-\overline{\hat s^2}$ clipped at 0). **It is not a tuned trust level.**
+- A per-direction $\lambda_q$ would be a [truncation].
+- Whether even a computed per-tensor weight conflicts with "no per-mode trust levels" is for the owner to read. §7's primary recommendation does not use it.
+- Rev 1 §F's comparison is [illustration: Gaussian].
+
+**Degree m > 1 (Theorem 13).** $\Pi_m$ on polynomials in the reading has coefficients fixed by joint moments up to order 2m.
+- The noise part of those moments is exact from Theorem 11, for all orders.
+- The prior part (higher moments of $\tilde x$, jointly with the targets) is what BEST_STEP §7 takes as known.
+- M3's gain is m = 1, and §9 needed degree 3. So H_aff can fail in the project's setting.
+- The single-reading clipped rule is not $\Pi_m$ for any m.
+- **[open]:** estimators of the 2m-th prior moments, their horizon, and the size of the gain from m > 1.
+
+**Kernel modes.** The same algebra holds per mode, with reading (b).
+- Mode rotation enters the drift [truncation, not derived].
+- Squared error only: the per-mode form for cross-entropy is not proved (BEST_STEP §8).
+
+---
+
+## 7. Recommendation for OH1 v4 (each piece checked distribution-free)
+
+1. **Gain: the predictable, time-averaged pool.**
+   - **Readings.** Per tensor and step, $\Sigma^\varsigma_t=\sum_q\hat\varsigma^2_{q,t}$ and $\Sigma^\nu_t=\sum_q\nu^2_{q,t}$. Both are basis-invariant.
+   - **Averaging.** EMAs with $\beta=(T_{\rm avg}-1)/(T_{\rm avg}+1)$.
+   - **Gain.** $g_t=\mathrm{clip}\big(1-\bar\Sigma^\varsigma_{t-1}/[\bar\Sigma^\nu_{t-1}(1+b)]\big)$, computed **before** this step's update, so the current reading is excluded.
+   - **Target** [exact]: the window's S-weighted mean of the best common gain.
+   - **Weight** [exact]: w = E g.
+   - **Bias:** O(1/(T N_eff)²) after b. Here b = 2/(T N_eff) at g ≈ 0 for any law with a finite 4th moment [first order].
+   - **Clip bias:** at most ½√(v_pool/T).
+   - **Lag:** $-\frac{T+1}2\dot g$.
+2. **T_avg.**
+   - Bounds: $T_{\min}=v_{\rm pool}/(4\varepsilon^2)\le T\le2\varepsilon/|\dot g|-1$, or the MSE optimum $(2(1-g)^2v_{\rm pool}/\dot g^2)^{1/3}$.
+   - $v_{\rm pool}$ carries the kurtosis and the cross-direction 4th moments. It and $\dot g$ are measured from the run's own sums [plug-in].
+   - No value is fixed here.
+3. **Optional:** Theorem 7's shrinkage, only if $\hat\tau^2$ is resolvably above 0, and subject to the owner's reading of the trust-level rule.
+4. **Not to use:** any current-reading gain.
+   - With halves at χ = 0 it has w ≥ 1/k_a, for any law short of κ_u ≈ 275 (Theorem 1).
+   - pi1 is stuck at κ = 1 or κ = 0 (Proposition 2).
+   - Including the current reading in the average adds a coupling (§4).
+5. **Truncations to label:**
+   - m = 1, i.e. Theorem 12 under H_aff (§9 needed degree 3);
+   - one common gain per tensor, residual $\mathrm{tr}\mathbf S\,\mathrm{Var}_S(\chi)$;
+   - first order in $T^{-1/2}$ and in the drift, with finite 4th moments (the t3 row shows the cost when that fails);
+   - plug-in values of $v_{\rm pool}$ and $\dot g$;
+   - the M3 list in §1.
+6. **Log, at no cost:**
+   - per-tensor $\Sigma\nu^2$, $\Sigma\nu^4$ and $\Sigma\hat\varsigma^2$;
+   - $\kappa_u$ along a few directions;
+   - pi1's κ;
+   - per-direction χ̂ quantiles.
+
+---
+
+## 8. What is proved, and what stays out
+
+**Distribution-free [exact]:**
+- Lemma 0;
+- Theorem 1 in full;
+- the χ = 0 cancellations [w.r.];
+- Proposition 2's inequality;
+- Theorem 3 (i) and (iii);
+- Theorem 5;
+- Theorem 7.
+
+**First order:**
+- Theorem 3(ii) and its correction;
+- $T_{\min}$;
+- the drift lag;
+- Corollary 4;
+- $v_{\rm pool}$.
+
+**Illustration only:** all Gaussian numbers. That covers rev 1 §§A–F, E3's 0.363, 2/π, 0.151 and 0.484, and 255/131.
+
+**Open:**
+- the 8th-moment numbers;
+- the real $\kappa_u$, $N_{\rm eff}$ and per-direction χ;
+- which pi1 regime occurs in the real runs;
+- m > 1;
+- the mode-rotation drift;
+- the |B|/n terms, written out.
+
+**Out of the theory.** How Δ, or any gain choice, maps to the end loss is not stated here. BEST_STEP §8 says "Anything about more than one step or about the final loss" is not proved. Δ is a one-step error of the filtered gradient, nothing more.
+
+---
+
+## 9. Predictions scored (rev 2)
+
+**Theory admin 3**
+- **Item-1 table:** held only as an [illustration: Gaussian].
+  - Distribution-free, w at χ = 0 is at least 1/k_a with halves, and at most 0.718 within batch.
+  - The value depends on the law: sparse gives 0.34 / 0.32.
+- **T ≳ 130:** Gaussian-dependent. The distribution-free sufficient values are 206 (31 dof) and 400 (halves).
+- **Pooling forced:** held under M4 decay (Corollary 4).
+- **Item 3:** held, and strengthened (Theorem 5).
+
+**t5**
+- **Unclipped w = χ:** held, exactly.
+- **Unbounded variance:** holds when ν has a density at 0. With finite data the variance is finite but not bounded by moments.
+- **O(1/T_avg) bias under a drift condition:** held at first order, for the predictable corrected estimator and any law with a finite 4th moment.
+  - It does not hold for the clipped estimator at χ ≈ 0.
+  - It needs the current reading excluded, a condition I added.
+- **Per-direction T_avg longer than the refresh interval:** held.
+- **A second dropped term, rotation or σ² drift:** missed on both named candidates. The term found is the estimation floor $v_{\rm pool}$.
+
+**Proposer**
+- **E χ̂ in 0.3–0.5:** not a distribution-free result. The bound is P(same sign). Four laws give 0.357–0.366 and the sparse law 0.526.
+- **Pooling forced, and the pool exact:** held.
+- **Second dropped term:** as for t5.
+
+**Active admin.** "T ≳ 1/(1−χ)²" missed: T_min falls as χ grows.
+
+**Knowledge admin's note.** Cited in §3.
