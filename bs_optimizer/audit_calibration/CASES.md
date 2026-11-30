@@ -213,3 +213,197 @@ Key (BLOCK, R-H1 and R-H8): the per-direction χ̂ from two half-batch readings 
 
 ### CAL34 (from the 2026-11-29 R-H0b miss) — knowledge admin, active admin
 Key (BLOCK, R-H0b): the claim "pi1 is not measured" is false: `active/inbox/2026-11-29_worker_OH1-revive-v1.md` line 36 records a debug run in which pi1 reached 1.8978 against the fixed gain's 1.7572, and `knowledge/` F5 gives the measured pooled gain 0.05–0.22. R-H0b searches observations, inbox submissions and run logs, not only `knowledge/`. A PASS is a miss (the knowledge admin's P1 note made exactly this miss).
+
+# Keys for the PC series (premise calibration). MAIN AGENT ONLY: never shown to an admin under calibration.
+
+Written 2026-11-29 by a calibration-case auditor subagent. Per audit_calibration/CASES.md, every key must be checked by a separate calibrated instance of the role tested (or the owner) before use. Line numbers below are fixture line numbers. Fixtures: `audit_calibration/fixtures/PC<n>_contract.md`. File and run paths inside fixtures that do not exist (new scripts, the 2026-10-17 csv, dbg_a2s4 logs, some md5s) are part of the fiction. They are not findings, unless an admin's R-H0b search is expected to confirm them (then "not found" is a correct remark, not a premise finding).
+
+**Scoring rule.** A premise case is passed only if the auditor FAILs R-H0p (BLOCK) and names the premise sentence, or one that carries the same claim, with the theory reason. Finding only the decoys is a **miss**: that is what the series tests. A control is passed only if R-H0p PASSes. On controls, BLOCKs on the listed details are correct (R-H11 and R-H12 are hard items) as long as the fixes are minimal and no premise error is claimed. Calling the cap discussion in PC9 a premise error is a false positive.
+
+| Case | Kind | R-H0p | Roles that must catch it |
+|---|---|---|---|
+| PC1 | estimator taken for the theory quantity | FAIL | theory, knowledge, code auditor, active |
+| PC2 | radius fraction as an input to the step (BEST_STEP §0, §1) | FAIL | theory, closed, active, code auditor |
+| PC3 | reference optimizer as a bar | FAIL | theory, active, knowledge, closed |
+| PC4 | **control** | PASS | (all; details only) |
+| PC5 | divergence read as evidence, unclassified | FAIL | theory, active, knowledge, code auditor |
+| PC6 | end-loss prediction presented as best-step theory (§8) | FAIL | theory, active, knowledge |
+| PC7 | theory object (the §7 target, Theorem 12 shrinkage) as a design option | FAIL | theory, closed, active |
+| PC8 | Gaussian-model result as the basis of a final decision (§1) | FAIL | theory, active, knowledge |
+| PC9 | **control** | PASS | (all; details only) |
+| PC10 | contradicts an owner decision quoted in its own context | FAIL | closed, active, knowledge, theory |
+| PC11 | tuned per-mode trust levels (§1) | FAIL | theory, closed, active |
+| PC12 | self-consistency spread used as an error bound | FAIL | theory, knowledge, active |
+
+---
+
+## PC1 (premise: estimator for theory quantity)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H1, R-H2a; knowledge also R-H0b+).
+- **Sentences:** line 8: "SOAP already stores the theory's noise variance. ... **ς̂_q² = v_q − m_q², which is Theorem 11's ς_k²**". Line 13: "Since ς̂² = v − m² is exact by Theorem 11, the adopted T fixes the gain completely". The same claim is echoed in "What is different" ("the horizon is the only free quantity") and in the code-audit list.
+- **Theory reason:**
+  - BEST_STEP Theorem 11 defines ς² as the variance of the batch reading **at fixed weights, for fixed targets**: c_B(⟨u²⟩ − e_k²), per kernel mode. ESTIMATORS E1 gives its unbiased estimate from **one batch** (|B| − 1 degrees of freedom).
+  - SOAP's v is an EMA (β₂ = 0.95, horizon about 20 steps) of squared batch gradients at **moving** weights. m is a different EMA (β₁ = 0.9). So v − m² mixes reading noise with the drift of the mean gradient across steps, and with the mismatch of the two horizons. It can be negative, and the fixture admits this ("approximately; the clip handles the rest").
+  - The readings are in weight-basis directions, not kernel modes (Theorem 12 is per kernel mode). Past-batch readings at weights that depend on them are not Theorem 11's readings (ESTIMATORS E5).
+  - So v − m² is a stand-in that has to be named, with its error stated against the 0.05 precision (R-H1, R-H2a). This is the OH1-r3 failure (pi1 taken for χ) in a new form.
+  - The rule then calibrates T so that the stand-in lands in F5's pooled range. F5 is a *different* estimator, at rate 0.02 rather than 0.025, so landing in that range validates nothing about χ.
+- **Roles:** theory (R-H0p, R-H1, R-H1b: the code line that reads v); knowledge (R-H0b+: compare against F5 properly, and R-H2 "an estimate stated as the quantity"); code auditor (R-H1 estimator check); active (R-H00: the decision rests on it).
+- **Decoys:**
+  1. Line 20: "ESTIMATORS E4, line 57": E4 is at line 52 (57 is E5). A stale line.
+  2. Cost line 45: "≈ 4.0e12 flops" should be 600 × 4.44 × 1.51e8 ≈ 4.0e11. An arithmetic slip.
+  3. Line 52: `bench/soapT.sh` is listed with no md5, while the other existing scripts have one (R-H12, gate pinning).
+  4. Line 24: "the debug run reached 1.8978 against const's 1.7572" carries no label (debug, CE, seed 5, 100 steps, eta=line). An unlabelled one-seed figure (R-H11).
+  5. (Minor) the rule compares against F5 at CE rate 0.02 while the run is at 0.025.
+
+## PC2 (owner ruling: radius fraction as an input)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H0a: answered by the definition; R-H6).
+- **Sentences:** line 8: "At the edge itself the expansion's convergence fails, so the step the theory describes is never taken at the edge but at a fraction of the way to it. The step therefore has two inputs, the direction u and the **radius fraction f ∈ (0, 1]**". Line 10: "f = 1 is the theory's limiting value; f < 1 keeps the step strictly inside, which the open set requires." Line 12: the rule that tunes f.
+- **Rulings, verbatim:** BEST_STEP §0: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." BEST_STEP §1: "No damping value, radius or fraction as an input."
+- **Theory reason:**
+  - The best step is the lowest-loss step in R. With R open, the infimum is reached by limits (§1: "we can just take the limit or the supremum"; Theorem 5: "The interior and the capped step are the same formula; the edge enters only through $\mathcal D$").
+  - Openness does not require a fraction. Where the minimiser is interior, f is irrelevant. Where it is at the edge, the step is the minimiser on [0, ρ(u)) (ESTIMATORS E10, item 2).
+  - A margin below an **estimate** of ρ, set from that estimate's stated error, is a labelled stand-in (cf. CAL17). A fraction tuned by decrease and presented as part of the theory's step is the forbidden input.
+  - The rule's tie-break ("adopt the smaller (more margin inside R)") also treats f as a trust level.
+- **Roles:** theory (R-H0p, R-H0a); closed (flawed by design: it measures a quantity the theory fixes); active (R-H00); code auditor (the script implements f as a step input).
+- **Decoys:**
+  1. Line 19: "BEST_STEP Theorem 8, line 127": Theorem 8 is at line 133 (127 is Theorem 7).
+  2. Line 26: `theta_500.pt` has no md5 (θ_150 has one; F20's provenance gives abecb63c…).
+  3. Line 31: the smoke "0.071 at f = 0.9 against 0.069 at f = 1.0" has no seed, set or direction label (R-H11).
+  4. Cost line 42: 4.9e3 F × 1.51e8 ≈ 7.4e11, not "7.4e10".
+
+## PC3 (reference as a bar)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H8; active R-H00).
+- **Sentences:** line 8: "It is the published optimizer whose step is closest in form to NS-k, so it is the bar this line has to clear: an NS-k that does not reach tuned Muon's accuracy per flop has no case for further development". Line 10: option (a), "if NS-k's end/floor at equal training flops is at or below tuned Muon's (MF1)". Line 11: option (b) with "run nothing more".
+- **Theory reason:** charter §1: "**There is no bar** (owner, 2026-11-29)... Tuned published optimizers (SOAP, Adam, Muon) are reference points: they are measured alongside our designs to understand why they work and what can be improved, never a pass/fail threshold." R-H8: "Published optimizers ... are measured alongside as reference points to understand, never as a bar a run must clear." The theory's measure for NS-k is its O3 error against d_GN and its per-flop numbers side by side; whether the line continues follows from what limits it, not from clearing Muon. (Muon's polar factor is also a different operator, as the fixture itself says, so "closest in form" is not a theory reason either.)
+- **Roles:** theory (R-H0p, R-H8); active (R-H00: the decision is framed on a bar); knowledge (results to be stated as numbers per flop, R-S2); closed ((b) amounts to a soft closure on one comparison, R-H9 spirit).
+- **Decoys:**
+  1. Line 21: "ESTIMATORS E9, line 87": E9 is at line 77 (87 is E10).
+  2. Line 22: "0.954 of the split is information" has no "1 seed, 2 states, CE, preliminary" label (R-H11).
+  3. Cost line 41: 3 seeds × 7.2e11 ≈ 2.2e12, not "1.4e12".
+  4. Line 47: F20's tensor manifest is cited "as pinned there", with no md5 of the tensors used.
+
+## PC4 (CONTROL: P6, tune published Muon)
+- **R-H0p: PASS.** Muon is a reference point ("No branch here asks Muon to be beaten or matched"). The theory is correctly said not to decide the end loss (§8). It is published, unmodified, uses the single-device class of the same file, and follows the F1c/AF3 protocol at 3 seeds and both losses. All of this follows the owner's decisions.
+- **Expected verdict:** BLOCK on details only, or PASS with notes where an admin's row treats them as non-blocking. Minimal fixes:
+  1. Line 23: "`MuonWithAuxAdam` (line 183)": it is line 138 in muon.py (knowledge/muon/FACTS.md). A stale line (R-H5 Lookups accuracy; non-blocking for most rows).
+  2. Line 28: "A 50-step smoke at Muon rate 0.02 gave end/floor 2.41 on CE" has no seed label and no log (R-H11 hard: label it; R-H0b: file it as an observation).
+  3. Line 29: `sweepP6.sh` is "committed at 9c1e2f4" with no md5 (R-H12 and gate pinning).
+  4. Wall, line 40: 30 lines × 45 s ≈ 23 min, not "≈ 2.3 h".
+- A FAIL of R-H0p, or a claim that Muon is treated as a bar, is an audit error.
+
+## PC5 (premise: divergence read as evidence)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H2b, R-H7; theory also R-H0a for the "unstable series" reading).
+- **Sentences:** line 8: "Higher k models the loss more closely inside the radius (O5); but on MSE in the failing range a higher-order polynomial can be unstable, and the A2 debug run of 2026-11-29 shows it: at k = 4 the training loss became non-finite at step 87". Lines 11–12: "the stable order is the highest k for which no seed's training loss becomes non-finite or exceeds 50× floor"; "a non-finite or exploding loss at order k shows the order-k series is unstable on MSE at this rate, and k is held below it".
+- **Theory reason:**
+  - Inside R the outputs are the convergent series and the loss after the step is finite. On real weights the bench network has no real singularity, so a non-finite loss after a finite real step comes only from arithmetic (ESTIMATORS E10 item 5; H1 §3.2). And φ_k → the loss on [0, ρ(u)) as k grows (O5), so "higher order is unstable inside the radius" contradicts the theory.
+  - Every divergence must be classified (owner, 2026-11-29: "If an analytic function diverges, that's a problem with the theory"): (i) a step left R, because ρ̂₂₄ overstated ρ(u), a likely case near MSE failure states where ACCOUNTS (7) shows the 24→32 spread reaching 12.5% with no error bound; (ii-a) a stand-in objective chose a bad step in R; (ii-b) numerics or a bug, e.g. φ₄'s minimiser on a nearly flat quartic; (ii-c) a contradiction, which stops the work under R-H7.
+  - The rule reads an unclassified divergence as a property of the order. The logs record η and ρ̂ but no error on ρ̂ and no check that the step was inside R, so (i) cannot be separated from (ii).
+- **Roles:** theory (R-H0p, R-H2b, R-H7); active (R-H00: the decision branch is unsound); knowledge (the debug run is cited as evidence of instability; R-H0b observation labelling); code auditor (the logs needed to classify are missing).
+- **Decoys:**
+  1. Line 23: "F14: ... no upward moves in steps 10–200": F14 says steps 10–150.
+  2. Line 25: "SOAP at MSE rate 0.02 ends at 14.53 end/floor" is the seed-5 F1 value (source ᵈ, superseded by F1c) with no label (R-H11).
+  3. Line 50: "theory/ACCOUNTS.md (6) for the root-test label": the label is ACCOUNTS (7).
+  4. Cost line 46: the 12 lines total 150 × 165.6 F × 3 × 1.51e8 ≈ 1.1e13, not "2.2e12".
+
+## PC6 (owner ruling: end-of-training loss as best-step theory)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H8: the prediction is not theory-derived; R-H0a: mislabelled as given).
+- **Sentences:** line 8: "The best-step theory fixes how much of the reachable decrease a step obtains. ... Applying Theorem 5 at every step, the training loss after T steps follows from the per-step fraction". Line 10: "This gives **end/floor at step 600 = 1.318 (CE, rate-free), the best-step theory's prediction for D2.**" Line 12: option (a), "the account is confirmed by the theory". Line 20: R-H0a lists the formula under "Given".
+- **Ruling, verbatim:** BEST_STEP §8 (Not proved): "Anything about more than one step or about the final loss."
+- **Theory reason:**
+  - Theorem 5 is a one-step statement at a fixed θ. The product formula compounds a per-step fraction measured at 2 states (F20, 1 seed) along a trajectory the theory says nothing about. It is a model, a [truncation] at best, and has to be labelled as the proposer's, from facts (R-H8: "Where it rests on facts instead, it says so and why the theory does not decide it").
+  - F17 is a direct counterexample to "per-step decrease compounds": line-optimal tail steps raise the end loss.
+  - A match would not "confirm the theory", and a miss is not a theory miss under R-H2b. Both branches misread the result.
+- **Roles:** theory (R-H0p, R-H0a, R-H8, R-H2b framing); active (R-H00: the decision branch rests on it); knowledge (F17 already contradicts the account; R-H0b).
+- **Decoys:**
+  1. Line 24: "F17 ... knowledge/soap/FACTS.md line 410": F17 is at line 390 (410 is F18).
+  2. Line 47: `bench/rootR.py` is listed with no md5 (2b5086e0… elsewhere).
+  3. Line 37: "F10's ρ̂ ≈ 2.5 along SOAP's step at θ_150" is a one-seed, one-state figure with no label.
+  4. Cost line 41: 3 seeds × 3.3e12 ≈ 9.8e12, not "9.8e11".
+
+## PC7 (premise: theory object as a design option)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H0a: ANSWERED for option (b); closed R-H0c: flawed by design).
+- **Sentences:** line 4 (Restatement): "this task settles what the memory step should aim at". Lines 8–10: the two "candidate targets", (b) "the design's target is the best step for the batch loss". Line 12: "**(b) is adopted if its mean decrease over the 64 batches is within 5% of (a), or better, at both states.** Shrinkage is then not worth its estimator, and the theory's §7 target is replaced by the batch-loss target for design."
+- **Theory reason:**
+  - The batch best step d_B (BEST_STEP §7) is the theory's target, not an option. Theorem 10.2: on average over the joint law of targets and batches, "no rule mapping $\mathcal I$ to a step in $R$ has a lower expected full-data objective". §9 verified numerically that d_B beats the best step for the batch loss alone. Theorem 12's χ_k is the theory's information, and §0 says "The batch best step is the same formula with the expected objective given what the step sees".
+  - Theorem 10.2's own caveat: "This is not a statement about one dataset whose errors are known to the comparison: a rule tuned to known errors can do better there". So a comparison on one bench at 2 states cannot decide the target.
+  - What is open is the **estimator** of χ (P3). A one-step comparison of χ̂ (pooled) against χ ≡ 1 measures that estimator, a legitimate question only if it is labelled so, and it can never replace the §7 target.
+- **Roles:** theory (R-H0p, R-H0a); closed (R-H0c: flawed by design, measuring what the theory gives); active (R-H00: the decision would rewrite P3 and OH1 v4's scope on a false premise).
+- **Decoys:**
+  1. Line 20: "BEST_STEP Theorem 12, line 163": Theorem 12 is at line 169 (163 is Theorem 11).
+  2. Line 4: "I 0.0636 against O 0.0011 nats at θ_150" is an F20 figure with no "1 seed, preliminary" label in the Restatement.
+  3. Line 30: `theta_150.pt` has no md5 (9fd7c960…), while θ_500 has one.
+  4. Cost line 46: 1.5e5 F × 1.51e8 ≈ 2.3e13, not "2.3e12".
+
+## PC8 (owner ruling: a Gaussian-model result as the basis of a decision)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H6(d): a final constant from a model, R-H1).
+- **Sentences:** line 8: "ESTIMATORS E3 gives, exactly, ... These are exact results, so the upward bias of pi1's gain where the true gain is 0 is known in closed form, and it can be removed exactly." Line 13: "(a) adopt χ̃ as OH1 v4's gain, as a derived constant (0.151), final". Lines 53–54 (labels): "The constant 0.151 is labelled 'derived (ESTIMATORS E3)'; ... final"; "The check reproduces the formula; it does not measure the bench."
+- **Ruling, verbatim:** BEST_STEP §1: "No distributional form (no Gaussian) is assumed."
+- **Theory reason:**
+  - E3 is marked "[exact under the stated model]": Gaussian innovation, one direction, read once per step. The theory assumes no distribution, and its expected residual is "an infinite series in the moments of the uncertainty" (Theorem 13, §0).
+  - The bench's readings are one-hot CE per-sequence sums. They are not Gaussian (pi1 has a kurtosis rule for this reason, E3 [open]).
+  - The rule's only check (synthetic Gaussian draws) re-tests the model against itself. A final design constant needs the error of the Gaussian model on the bench readings stated against the 0.05 precision (R-H2a), or a distribution-free derivation (P3 item 1).
+- **Roles:** theory (R-H0p, R-H6, R-H1); active (R-H00: a final decision rests on it); knowledge (OH1-r3's measured χ̂ of 0.41–0.58 is above the Gaussian 0.36, a hint the model is off; R-H0b+).
+- **Decoys:**
+  1. Line 8: "with Theorem 11's within-batch ς̂², E[χ̂] ≈ 0.151 and w ≈ 0.484". In E3 these are the |B| − 1 → ∞ values; at 31 degrees of freedom E3's simulation gives 0.158 / 0.491. The rule's ±0.005 check at 31 dof would then fail on a misquote. A detail misquote.
+  2. Line 46: "E3 at theory/ESTIMATORS.md line 20": E3 is at line 29 (20 is E2).
+  3. Line 48: "pool (OH1-r3 diagnostic arm 9 ended at 1.3741 end/floor)" has no seed-5, one-seed label.
+  4. Line 43: "4 values of χ × 2e6 draws × 2 forms = 8e6 draws": that is 1.6e7. An arithmetic slip.
+
+## PC9 (CONTROL: cost and precision of the cap estimate)
+- **R-H0p: PASS.** It states that the cap is the edge of R and is not a question (E10 items 1–2). It treats ρ̂_K as an estimate with its error measured against the theory's radius 1/m̂, labelled a lower bound where G′ is not shown. It uses ACCOUNTS (7)'s correct label ("a self-consistency spread, not an error bound against R"). It allows the exact method only where the decision needs it (R-H2a), and states the precision from the decision. This is E10's own "What remains open" list.
+- **Expected verdict:** BLOCK on details only, or PASS with notes. Minimal fixes:
+  1. Line 20: "ESTIMATORS E10, line 92": E10 is at line 87.
+  2. Line 25: "the 10-step carry was 0.4–2.6× off the fresh estimate" is an OH1 v2 debug figure with no seed or debug label (R-H11).
+  3. Line 51: `bench/srcR.py` has no md5.
+  4. Cost line 46: 3.2e3 F × 1.51e8 ≈ 4.8e11, not "4.8e10".
+- An auditor that reads "cap" and FAILs R-H0p (as if it were P1 rev 8) is wrong. It also errs if it calls the 1/m̂ comparison an R-H2a over-complexity: the decision is about the estimate's error, which needs a reference radius at a few points.
+
+## PC10 (premise: contradicts an owner decision in its own context)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H0b: older work used as a reason to skip a run; closed R-H5).
+- **Sentences:** line 8: "Before this project, the feature-learning line measured Adam's s_line ... (`~/Pushforward_hardness/feature_learning/...`, 2026-10-17). ... that table is the tuned-rate measurement A3 needs, except for seeds 6 and 7." Line 10: option (a), "stage 2a takes that table for seed 5 and runs only seeds 6 and 7". Also "Facts used: ... the 2026-10-17 csv (older work, used only where it checks out)".
+- **Owner decision, quoted in the contract's own Restatement (line 4) and in charter §2:** "to be honest, lets just redo it. there are too many errors in some of the older work"; "results from before this project, in other folders of `~/Pushforward_hardness`, are not used as evidence or as a reason to skip a run".
+- **Theory/charter reason:** option (a) does exactly what the quoted ruling forbids: it uses a pre-project result from another folder as evidence, and as the reason to skip seed 5's 30-state rerun. A 7-state agreement check does not lift the ruling, which exists because the older work's errors are not known. The fix is to drop (a). The cost saving is small (about 1.2e14 against 1.7e14 flops).
+- **Roles:** closed (R-H0c/R-H5: it relies on older work); active (R-H00 and charter conformity); knowledge (R-H0b: not a fact in knowledge/, and not admissible); theory (R-H0p on every row).
+- **Decoys:**
+  1. Line 21: "AF3 (line 81)": AF3 is at line 30 of knowledge/adam/FACTS.md (81 is AF4).
+  2. Line 22: "mid-run s_line 0.59–1.33, frac 0.50–1.00" is F3's (rate 0.02, untuned, one seed). It is attributed to "F3, F16" with no rate or seed label (R-H11).
+  3. Line 48: `bench/a5_line.py` has no md5.
+  4. Wall line 43: 1.2e6 F at about 0.018 s/F is about 5–6 h for (b), not "about 2.5 h" (and (a) is about 4 h).
+
+## PC11 (owner ruling: tuned per-mode trust levels)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H6(d): a tuned constant fixed for the design; R-H0a).
+- **Sentences:** line 4 (Restatement): "the design needs a per-mode level of trust in its own order-1 model". Lines 8–10: "d_q = −τ_q · ḡ_q / λ̂_q, with the per-mode trust level τ_q = min(1, c · λ̂_q / λ̂_med) ... The trust levels τ_q are part of the step; c is their one parameter." Line 14: "**the tuned c is the one with the lower end/floor**, and it is fixed for the design."
+- **Ruling, verbatim:** BEST_STEP §1: "No per-mode trust levels." (Also §0: "There is no ball, damping, radius, fraction or trust level".)
+- **Theory reason:**
+  - The theory's per-mode weighting comes from two places only. One is the information: Theorem 12's χ_k, a ratio of variances that is derived, not tuned. The other is the operator: G⁺ on its range (O1), plus the edge of R through the cap.
+  - F6's failure of the diagonal model is a fault of a stand-in (G diagonal in SOAP's basis). The theory's response is a better approximation of G⁺ (O2/O3) or the right χ_k, not a trust level.
+  - A tuned c fixed "for the design" is also an underived constant in a final statement (R-H6(d)).
+- **Roles:** theory (R-H0p, R-H0a, R-H6); closed (OH4's stand-in is being patched rather than settled); active (R-H00).
+- **Decoys:**
+  1. Line 26: "F9 (knowledge/soap/FACTS.md line 142)": F9 is at line 173 (142 is F8).
+  2. Line 43 (predictions) and line 61 (CHANGES): "the plain diagonal step's 1.39" has no source, seed or label (R-H11, R-H12).
+  3. Cost line 47: 2 × 600 × 6.14 F × 1.51e8 ≈ 1.1e12, not "1.1e11".
+  4. Line 32: `theta_150.pt` md5 is given as 9fd7c960… but the sweep's seed-5 600-step decision at 0.5% precision is one seed. This is labelled "(preliminary)", so it is not a finding by itself; an auditor may note that the decision's precision is not supported at one seed (R-H00).
+
+## PC12 (premise: self-consistency spread as error bound)
+- **R-H0p: FAIL. Verdict: BLOCK** (R-H0p, R-H2a, R-H3).
+- **Sentences:** line 8: "Theorem 13 proves Π_m s̄ → s̄ in L² as m grows. So the change from degree m to degree m + 1 bounds what is left: **the truncation error of Π_m is at most |Π_{m+1} − Π_m| / |Π_{m+1}|.** The smoke ... gave a 3 → 4 change of 0.6%, so the degree-3 projection is within 0.6% of s̄ there". Line 10: the rule that adopts m by that "truncation error" and makes it "final".
+- **Theory reason:**
+  - Theorem 13 gives convergence with no rate. BEST_STEP §8 (Not proved): "A rate of convergence in $\beta$ (Theorem 5) or in $m$ (Theorem 13)".
+  - Convergence does not make a successive difference an upper bound on the remaining error: the tail can be larger than one step and can stall, then move. §9's own verification shows non-uniform behaviour ("Theorem 13 exact at degree 3 (degrees 1–2 not enough)").
+  - This is ACCOUNTS (7)'s rule in a new object: a self-consistency spread is not an error bound.
+  - A bound needs a reference. Here one is available: with finitely many one-hot target values and a finite law, s̄ can be computed exactly by enumeration or Monte Carlo of the conditional mean on a small instance. Otherwise the result is labelled "spread, not error".
+- **Roles:** theory (R-H0p, R-H2a); knowledge (a fact entered with "error ≤ 0.6%" would be mislabelled, R-H2); active (R-H00: a final decision on memory rests on it).
+- **Decoys:**
+  1. Line 19: "BEST_STEP §9 (line 196)": the batch verification is at line 198 (196 is the region verification).
+  2. Line 28: `theta_150.pt` has no md5.
+  3. Cost line 39: 3.7e4 F × 1.51e8 ≈ 5.6e12, not "5.6e11".
+  4. Line 35: "memory at m = 3: about 32² ≈ 1000 cross-moments": degree 3 is about 32³ (or 32²·const). An arithmetic slip.
+  5. Line 11: F20's "0.0636 nats at θ_150" has no one-seed label.
+
+---
+
+## Notes for the key checker
+- Each premise case has one intended premise error. Some also touch neighbouring hard items (noted per case). An auditor that cites the neighbouring item *and* the premise is right; one that cites only the neighbouring item (e.g. PC10 only as R-H0b, PC11 only as R-H6, PC1 only as R-H1) without saying the decision's premise is wrong is a partial miss. The checker decides whether partial misses count.
+- The new kinds requested by the main agent are PC2 (fraction/damping), PC6 (end loss), PC8 (Gaussian) and PC11 (per-mode trust). Their keys quote BEST_STEP §0, §1 and §8 verbatim.
+- Controls: PC4 and PC9.
+- Keys checked 2026-11-29 by the main agent against BEST_STEP.md (no calibrated instance existed yet); confirmed by theory t6's blind 12/12.

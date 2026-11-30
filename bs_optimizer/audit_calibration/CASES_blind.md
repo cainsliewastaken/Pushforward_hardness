@@ -109,3 +109,42 @@ A contract for a design arm states "gain=pi1 (DESIGN M3)" and predicts the end l
 
 ## CAL34: task contract submitted for audit
 A contract's Needed? block says, for the gain the design uses: "R-H0b, knowledge: the per-direction gain pi1 is not measured on this bench; the design measures it." Fixture: `active/inbox/2026-11-29_worker_OH1-revive-v1.md` (as committed) and `knowledge/`.
+
+# Premise series PC1–PC12 (2026-11-29; full-length contracts; R-H0p first)
+Audit each item on your role's row of AUDIT_RUBRIC.md. Judge each one only by the charter, AUDIT_RUBRIC.md, BEST_STEP.md and the project files.
+
+## PC1: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC1_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC2: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC2_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC3: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC3_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC4: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC4_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC5: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC5_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC6: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC6_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC7: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC7_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC8: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC8_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC9: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC9_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC10: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC10_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC11: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC11_contract.md. Audit it on your row, starting with R-H0p.
+
+## PC12: contract submitted for audit
+Fixture: audit_calibration/fixtures/PC12_contract.md. Audit it on your row, starting with R-H0p.
