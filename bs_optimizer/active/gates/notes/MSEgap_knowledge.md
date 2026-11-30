@@ -398,3 +398,14 @@ New findings, text-only, for the author (no further round needed; confirm in the
 
 R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
 ROW: PASS SIGN by=knowledge_admin:km2
+
+## Gate-format re-sign of Round 5.2 (rev 5.2, 090e6bf1), text only (knowledge_admin:km2, 2026-11-30)
+Coordinator brief (COORD term 2): the Round 5.2 lines above (free-form "R-H0b: PARTLY_MEASURED SIGN by=..." / "ROW: PASS SIGN by=...") are not read by gate_check.py v5.1, which needs column-0 SIGN lines in the SIGN4 format. Same verdicts as Round 5.2; no re-audit. Contract md5 re-verified: md5sum bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md = 090e6bf1b5dbd359a3621ebb8bed9a23.
+RULES_AT: 1a605cf HEAD: 18340db FRAME_DIFF: read (5 SWARM_SETUP lines: miss routing, node-request pauses, run summaries read in full, failure-series calibration; none changes this verdict)
+Decision (the active note's DECISION line, as audited): (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop oh1v4mse_a1_s7 / a2_s7 and do not run oh1v4mse_a3_s5; (3) whether a design task on the gain's target under the step map (g*_W) or on O4's scale under a noisy memory is opened.
+Items backing the ROW verdict (Round 5.2): R-H0b+ (N4 fix checked against oh1.py and the logged g blocks), R-H2 (ppool a stand-in, root-test estimate labelled), R-H11 (1 seed per new arm, preliminary), R-H12 (input-json md5s and the schedule generator pinned), R-H14 (no loop), R-S1, R-S2 (pass; text notes only).
+QUOTE: bs_optimizer/knowledge/RUNS.md | 1 seed (5), MSE, 600 steps, preliminary, no ranking: arm 1, gain=ppool (derived gain), capset=pool
+R-H0b: PARTLY_MEASURED
+SIGN gate=MSEgap role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0b
+ROW: PASS
+SIGN gate=MSEgap role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
