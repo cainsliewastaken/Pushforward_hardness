@@ -69,3 +69,12 @@ SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 c
 ROW: FAIL
 SIGN gate=P7 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H3,R-H6,R-H11
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, addendum (2026-11-29): OQ1 answered by the owner
+- The owner chose "Allow, labelled" (CHARTER appendix, commit 6e8c730). A design may reuse G from θ_{k−L} as a labelled stand-in [stand-in: kernel lag L], with its error against the current kernel measured at each lag L.
+- For P7: direction (o) at L > 0 no longer waits. The contract must label it "[stand-in: kernel lag L]", not "truncation" and not "Obeyed". It must measure, at each L, the error of the lagged operator against G_k beside the decrease, for example O3's order-1 excess ½(u_L − u_0)ᵀG_k(u_L − u_0) and the range residual of E9.
+- The rest of the verdict stands.
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK
