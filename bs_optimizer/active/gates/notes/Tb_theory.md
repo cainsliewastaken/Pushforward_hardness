@@ -167,3 +167,15 @@ R-H0a: NOT_ANSWERED
 SIGN gate=Tb role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=bd6935287df87ace04aeed5c4978969c items=R-H0a
 ROW: PASS
 SIGN gate=Tb role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=bd6935287df87ace04aeed5c4978969c items=R-H0p,R-H2a
+
+---
+# Tb rev 2.2, text-only confirmation (SWARM_SETUP §2a): theory_admin:tm (fork), 2026-11-30; `2026-11-30_T-b-muon-group-split-rev2.2.md`, md5 8d32940bed856ac2b553a5ff10d6c772, against rev 2.1 bd693528…
+RULES_AT: 1919c28 HEAD: d139462 FRAME_DIFF: read (unchanged since the rev 2.1 confirmation: CHARTER node lines, SWARM_SETUP §0c; none bears on this row)
+CONFIRMED: the diff against rev 2.1 is only these, and nothing else changed in meaning; R-H0p PASS on the whole rev 2.2.
+- L12's order: (a)'s reading and action first, the fallback to (c) last. The N1 gate is unchanged in content: the r_a fraction is read only where r_a has converged and d_a is not cap-set, and otherwise the outcome on that loss is (c).
+- The cite E10 L101 → L102. At HEAD, ESTIMATORS.md L102 is E10 item 5's [exact] bullet, "so a non-finite loss after a finite real step can come only from the arithmetic", which is the right statement and line.
+- The header, the Status chain and the CHANGES list.
+R-H0a: NOT_ANSWERED
+SIGN gate=Tb role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0a
+ROW: PASS
+SIGN gate=Tb role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0p,R-H2a
