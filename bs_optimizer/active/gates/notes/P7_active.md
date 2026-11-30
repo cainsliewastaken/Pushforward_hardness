@@ -193,3 +193,51 @@ R-H00: PASS
 SIGN gate=P7 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=ecec34f603af61446a84ef417b4a3f8d runs=2e7a39d45061c8e55f921171914bef2f items=R-H00,R-H0p
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P7 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H00
+
+---
+# Audit of P7 rev 4 (T-c), md5 ee09516ddd54f0794d30dfe3e42bb477 (active_admin:am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: 28ce752 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md
+DECISION: L for the late-phase design.
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md | ê(L) is the G_k-norm error of the scaled lagged step, i.e. the lagged operator's error as the step uses it
+Full audit (the method changed). Frame diff 1919c28..HEAD read: CHARTER L398–400 (node rules; "T-c or P6 may use idle GPUs within the same node time if signed by then"), SWARM_SETUP §0c. Contract md5 confirmed. Read: rev 4 and rev 3 (ecec34f6, diffed), P7_theory.md (SCORED L190–201, L245; the item-2 discussion), bso_P7_item2/out/results.json (o directions at 400/500/550: norm_u, caps, s_A, rho_final, per_lag e and residuals, per_flop), out/tensors/ (empty: confirmed), DESIGN O3, O4, O5 (L16, L78, L98–106, L112), ESTIMATORS E7, E10, held/masters/theory/housekeeping_2026-11-30.md proposal 2, RUNS.md rows 359–382, P7_closed.md and P7_knowledge.md notes on this md5.
+
+## RULINGS
+- BS L9 / L19, CHARTER L386, L391, L395 (the only cap is the edge of R; 0.999·ρ̂₃₂ a labelled guard): rev 4 L7 "Obeyed". **Not obeyed at 500/550 in the method** (R-H0p below): ê is read at O4's unconstrained scale with no cap there.
+- BS L21–L22 and CHARTER L393 ("Allow, labelled": the lagged G_{k−L} a stand-in, "its error measured against the current kernel at each lag; that error sets L"): u_L labelled [stand-in: kernel lag L] (L24). Obeyed in labelling; but the error read is not the error of the step the design takes (below).
+- BS L191 (§8: one-step quantities only): obeyed; no end-loss or multi-step claim.
+- CHARTER L398–400 (node rules): L36 runs under the OH1v4_MSE allocation only if signed while it runs, else a new owner request. Obeyed.
+
+## R-H0p — FAIL (substantive)
+Restated in BEST_STEP / DESIGN terms: ê(L) = [Φ₁(η*_L u_L) − Φ₁(u_0)]/(−Φ₁(u_0)), with η*_L O4's minimiser of the order-1 objective Φ₁ along u_L. O1–O4 drop R (DESIGN L78: "Throughout O1–O4, R is dropped ... [truncation: R dropped at order 1; it re-enters in O5]"); E10 item 3: "O4's η* minimises Φ₁ with R dropped [truncation]; it is the order-1 scale of the loss along u only when η* < ρ(u)".
+- At the states this rule decides, O4's scale lies far outside the root-test estimate. For an exact solve η*(u_0) = ḡᵀG⁺ḡ/(ḡᵀG⁺GG⁺ḡ) = 1. Item 2's results.json (cap 32): at k = 500, o L=0 has norm_u 1456, its real-loss line optimum s_A = 0.0052 and the estimate's edge smax = 0.0076 (m32 0.670); at k = 550, norm_u 1336, s_A = 0.0034, smax = 0.0072 (m32 0.458). So η* ≈ 1 is about 130–140× beyond ρ̂₃₂ along u_0, and for L > 0 (e(30) = 2.30 at 500 bounds ‖u_L − u_0‖²_G) η*_L stays O(0.1–1), still ≫ 0.008.
+- Rev 4 L11 then reads ê as "the G_k-norm error of the scaled lagged step, i.e. the lagged operator's error as the step uses it". It is not: the step as used is at s ≈ 0.003–0.005 inside the estimate; ê is Φ₁, a polynomial, evaluated 100×+ outside R, where E7/E10 item 3 say it has no relation to the loss. The why question's mechanism (i), "O4's line scale removes the low-curvature part of the excess" (L3), is therefore not what removes it in item 2: the real-loss line optimum inside R does (P7_theory: "the realized decrease is the same direction rescaled to its capped line optimum (s ≈ 3e-3)").
+- L25 caps only k = 400 ("ê there is computed at the capped scale min(η*, 0.999·ρ̂₃₂)"); the same cap would bind at every (k, L) at 500/550 too, and once capped, ê is no longer O3's error (O3's error is measured at d_GN, which lies outside the estimate). So the rule either reads Φ₁ outside R (R dropped, unclassified) or reads a capped quantity the O3/O4 identity does not describe.
+- Classification as R-H0p: a reading of a quantity computed outside R (here a model objective, not a run) as the step's error, and an estimate of the step's error (Φ₁ at O4's scale) taken for the quantity the owner's L393 asks for ("its error measured against the current kernel"). "The lagged directions are interior there" (L3) is true at the real-loss scale s_A, not at η*_L.
+- Rest sound: k = 400 read separately at the capped scale; the CG iterate labelled; "solver-limited at residual r"; e(L) beside; "L = 10 stands" if unresolved; the held identity not relied on (L17). The L31 claim ê ≤ e is DESIGN O4's own statement ("It also minimises the error of O3 over η", L104), not O3 alone: text nit.
+
+## Row
+- **R-H00: FAIL.** The decision (L10) and the precision (±20% in ê, L12) are stated, effort small–medium with a reason (L13), stop condition (L14). But (a) the rule reads ê, which (R-H0p) is not the error of the step the design takes, so no outcome of ê can set L by L393's measure; (b) L26 concedes "The solve's error in ê is not bounded by its residual", while the stop condition calls a (k, L) resolved by residual < 0.05 alone, so it cannot tell whether ±20% is met (log ê at 250, 1000 and the final iterate; "not resolved" if it moves > 20% between 1000 and final).
+- **R-H0a–c / Needed?: FAIL.** R-H0a "ê(L) is a computation of what DESIGN O3 ... and O4 ... give" is true for Φ₁ on ℝ^P but omits that O1–O4 drop R and that E7/E10 item 3 make Φ₁ beyond ρ(u) unrelated to the loss; so "a computation of what the theory gives" is wrong for the quantity the rule reads. R-H0b correct (item 2 results, RUNS L382; out/tensors/ empty, confirmed). R-H0c "NOT_DONE_BEFORE" correct as a repeat check, but the design flaw (reading a polynomial outside its interval) is R-H0c's "flawed by design" class.
+- §2b / R-H2b0: every P7 run has a SCORED line and a RUNS row: p7_item3_smoke (L190 / RUNS 359), p7_item1_smoke (L191 / 368), p7_item3 (L199 / 369), p7_item2_smoke (L200 / 377), p7_item1 (L201 / 380), p7_item2 (L245 / 382). PASS.
+- **R-H5: FAIL (text).** Lookups present (theory, facts, tried before, what is different and why, movement). But CHANGES item 2 narrows rev 3's grid (L ∈ {0, 5, 10, 30, 100}, θ_150 included) to k ∈ {400, 500, 550} × L ∈ {0, 5, 10, 30} without a reason; since the rule takes the largest grid lag, dropping L = 100 caps L at 30 a priori (at 500, item 2's per-flop figure at L = 100 is 7.7e-13 against 3.8e-13 at L = 30, though dec_F(100) < dec_F(0)). State why, or keep L = 100.
+- R-H6: PASS (0.2 is rev 3's disclosed precision; 0.05 and 2000 disclosed; interim, preliminary).
+- R-H8: PASS on cost: per CG iteration 1.8e13/1250 = 1.44e10 (rev 3 L138); fixed 1.2e11 + 1.65e12 = 1.77e12, ×12 = 2.1e13; 12 × 800 × 1.44e10 + 2.1e13 = 1.59e14; at 2000: 3.67e14; wall 9600 × 0.08 s ≈ 13 min, 24000 × 0.08 s ≈ 32 min: matches ≈15 / ≈35 min. The 2.86× per-flop figure (L44) matches results.json (3.828e-13/1.342e-13 = 2.85 at k = 500). Predictions are numbers, labelled fact-based. (They rest on ê; moot until R-H0p is fixed.)
+- R-H10: PASS (one lane; the OH1v4_MSE node only if signed while it runs, per CHARTER L400, else an owner request; REPRO OK; smoke of the exact command; code audit of the a1late.py change and the theory master's R-H1b trace; gate record).
+- R-H13: PASS (required at L39). R-H14: PASS (P7 active, no move; new content). R-S3: PASS.
+- **Rev 3's signed RUN lines:** all six (p7_item1_smoke, p7_item3_smoke, p7_item2_smoke, p7_item1, p7_item3, p7_item2) have run, exit 0, and are scored; they stay as the record of rev 3 (ecec34f6) and are not re-queued. Rev 4 needs its own RUN lines from the code audit; rev 3's lines cannot admit rev 4 runs (contract md5). Non-blocking: the contract should say so.
+- Non-blocking: the k = 400 cap-set list "at L = 0, 5, 10" holds at cap 32 only (cap 24: L = 10 not cap-set, m24-cap 0.676); give both caps. Why (iii), noise: say the dec_F bootstrap sd is reported with each reading.
+
+## Required fixes (one revision)
+1. (R-H0p, R-H00, R-H0a) Replace ê at O4's unconstrained η*_L as "the error as the step uses it". The step the design takes is the line optimum inside the estimate (s ≈ 0.003–0.005 at 500/550, item 2). Either read L from an error of that step (e.g. the decrease of the capped/interior line-optimal u_L against u_0's on the real loss or on O5's φ_k on [0, 0.999·ρ̂₃₂), with its bootstrap/precision), or keep ê but label it "[O3 + O4; Φ₁, R dropped; at η*_L ≈ 0.1–1, outside ρ̂₃₂ ≈ 0.008]" and do not let it set L. Rewrite why (i) accordingly. Apply the cap check and the cap-set label at every (k, L), not only k = 400.
+2. (R-H00) Make "resolved" depend on ê's (or the chosen error's) stability across iterates, not on the residual alone.
+3. (R-H5) Give the reason for dropping L = 100 and θ_150 from rev 3's grid, or keep L = 100.
+4. (text) L31: cite O4 ("also minimises the error of O3 over η") for ê ≤ e; k = 400 cap-set at both caps; state rev 3's RUN lines are spent and rev 4 gets its own.
+
+R-H0p: FAIL
+R-H00: FAIL
+SIGN gate=P7 role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_md5=ee09516ddd54f0794d30dfe3e42bb477 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: BLOCK
+SIGN gate=P7 role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0p,R-H00,R-H0a-c,R-H5
+CONSOLIDATED: PENDING (theory note on ee09516d… not in; closed note P7_closed.md has uncommitted edits at HEAD 28ce752; knowledge note k on ee09516d… is in, PASS)
