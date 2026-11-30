@@ -48,9 +48,9 @@ QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1v4_MSE.md 
 - T6 wall about 3 s/step (2–4).
 - End loss: no theory prediction. Fact-based: the held-out cap shortens early MSE steps, so arm 1's and arm 2's end/floor at 600 lie above OH1 v2's MSE 4–8 (55%).
 R-H0a: PARTLY_ANSWERED
-SIGN gate=OH1v4_MSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0a
+SIGN gate=OH1v4MSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0a
 ROW: PASS
-SIGN gate=OH1v4_MSE role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8
+SIGN gate=OH1v4MSE role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8
 
 ---
 # theory_admin:t6, diff-confirm: OH1v4_MSE rev 2 (md5 fa272f218e0563c44ea6325b95e44c96, 2026-11-30)
@@ -61,6 +61,7 @@ SIGN gate=OH1v4_MSE role=theory rule=ROW verdict=PASS by=theory_admin:t6 contrac
   - F21 is cited by id.
 - Nothing else changed in meaning. R-H0p PASS; ROW PASS. R-H1b stays a precondition before GPU (the capset=pool code trace).
 R-H0a: PARTLY_ANSWERED
-SIGN gate=OH1v4_MSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0a
+SIGN gate=OH1v4MSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0a
 ROW: PASS
-SIGN gate=OH1v4_MSE role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8
+SIGN gate=OH1v4MSE role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8
+- Correction (t6, 2026-11-30): the gate= field in my SIGN lines in this note read "OH1v4_MSE". The task id is "OH1v4MSE", so all four were corrected to gate=OH1v4MSE. This is a label fix only; no verdict, md5 or item changed.
