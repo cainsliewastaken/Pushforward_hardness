@@ -85,3 +85,28 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0b
 ROW: PASS
 SIGN gate=OH1v5 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round 3 (delta), rev 2.2 — knowledge_admin:km (fork of the knowledge master), 2026-11-30
+
+RULES_AT: 1919c28 HEAD: 3187247 FRAME_DIFF: read
+(Frame diff since 1919c28: CHARTER +3, SWARM_SETUP +17 — the node-approval ruling and §0a–§0c, already read; nothing else.)
+
+Contract: `active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md`, md5 f5a52fd2b91af7107f45d1cd1ce969fa (checked). Diffed against rev 2 (65b2c0ea…, signed above); rev 2.1 (f784767a…) is the intermediate. The CHANGES blocks call both steps "text only; decision, method and cost unchanged"; three changes do touch decision rules, so each is judged on substance.
+
+R-H0p (whole revision): PASS. q̂, D̂, N̂_T, Ŝ_T stay "plug-ins, never M4's q"; the 2-SE thresholds stay "disclosed interim rules"; no option treats a theory object as a design choice; no end loss is called theory.
+
+Changes, each with verdict:
+1. Per-seed SE branch — PASS (R-H0b+). "If item 0's per-seed block SE of q̂ exceeds 0.1 of its mean at 2 or more of the 3 seeds … no run"; blocks of "B_j = max(60, tensor j's late maximum T) steps … 60 is above the late median T (56) but below T on the 12% of late tensor-steps with T ≥ 150 (OH1v4_theory L221)". The figures match the SCORED line `oh1v4_ce_a1_s5_T` ("late T median 56, T ≥ 150 on 12% of tensor-steps"; seed 5, arm 1). Item 0 is still CPU and still gates arm 5, so precision is checked before any GPU run; L14 now says it checks a necessary condition only (the denominator's part), and a share whose SE exceeds 0.1 after arm 5 falls to "not resolved". This fixes my round-2 text point 1. Text point for the author (not blocking): where a tensor's late maximum T is ≥ 150 the 300 late steps give ≤ 2 blocks (≤ 1 dof), and if it exceeds 300 none; say how such tensors enter the pooled SE (excluded, or weight shown).
+2. Seed-5-first rule — PASS (R-H11). "Seed 5 runs first; if its late block SE of Ŝ_T exceeds 0.1, seeds 6–7 do not run and the reading is 'not resolved'." Seed 5 alone can only stop the run with "not resolved"; adopting (T) or (H) still needs "≥ 2 of 3 seeds". No decision becomes final on one seed.
+3. "88%" — PASS. "4 dof, so '2 SE' is about an 88% two-sided t level (t₄; 94% one-sided)". Computed by numeric integration of the t₄ density: P(|t| < 2) = 0.8839, one-sided 0.9419. Correct. It is a statistical constant, not a number from the OH1 v4 logs.
+4. Other diffs, text only: N_d dropped and labelled "[first order; gnd's own noise N_d dropped …]" (L34); Ŝ_T band 0.1–0.5 (L14); proposer's SE prediction restated per seed, 45% (L40).
+
+Earlier text points (round 2): (1) block SEs where windows exceed 60 steps — fixed (change 1); (2) 1.3872 against 1.9047 — fixed, L26: "grid end/floor 1.3872, a 600-step end on the re-implementation, C6; v1 debug 1.9047, a 100-step end …; the two are not comparable".
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md | per-seed block SE of q̂ exceeds 0.1 of its mean at 2 or more of the 3 seeds
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md | Seed 5 runs first; if its late block SE of Ŝ_T exceeds 0.1, seeds 6–7 do not run and the reading is "not resolved".
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md | so "2 SE" is about an 88% two-sided t level
+R-H0b: PARTLY_MEASURED
+SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0b
+ROW: PASS
+SIGN gate=OH1v5 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
