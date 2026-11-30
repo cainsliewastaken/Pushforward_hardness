@@ -4,7 +4,7 @@ Use this page to find things; take every number from the fact it cites [MF1].
 
 ## What it is and what it does on the bench
 
-- Published Muon (`SingleDeviceMuonWithAuxAdam`, unmodified) is a reference point, tuned at 3 seeds at 600 steps: CE 0.02 (mean 1.3314); MSE 0.02 (mean 11.0513), preliminary [MF1].
+- Published Muon (`SingleDeviceMuonWithAuxAdam`, unmodified), lr_M swept at 3 seeds at 600 steps with the auxiliary Adam rate fixed: CE 0.02 (mean 1.3314); MSE 0.02 (mean 11.0513), preliminary. It is **not a tuned Muon**: the auxiliary rate moves the end loss far more (CE 1.2105 at aux 0.08; MSE 3.4709 at aux 0.04) and is not settled [MF1].
 - Its auxiliary Adam rate is fixed per loss (CE 0.02, MSE 0.01) and not swept, so MF1 is conditional on it [MF1].
 - Training flops per 600-step run are 3.116e11, against SOAP's 3.753e11 (ratio 0.8303), matrix products only [MF1].
 
@@ -16,4 +16,4 @@ Use this page to find things; take every number from the fact it cites [MF1].
 
 ## Unexplained, and the open task that covers it
 
-- Why Muon's CE end loss per step is below SOAP's: an active/ task is needed (P6's equal-flop stage, MF2, covers only the comparison) [MF1].
+- Muon is not tuned until its auxiliary Adam rate is swept jointly with lr_M; no comparison with SOAP or Adam is read until then [MF1].

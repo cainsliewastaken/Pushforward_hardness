@@ -20,6 +20,9 @@
 - Schedule: linear decay over 600 steps.
 - Harness: `bench/bso.py` `run_muon`, with the same start, batches, held-out set and end ÷ floor as F1c.
 
+
+**Label added 2026-11-30 (knowledge admin k5, from P6_aux_ce / P6_aux_mse):** MF1 is **not a tuned Muon**. The auxiliary Adam rate, fixed above, moves the end loss far more than lr_M does, and the aux check did not settle it. At lr_M 0.02, CE gives 1.4028 / 1.2581 / 1.2105 at aux 0.01 / 0.04 / 0.08, and MSE gives 13.4774 / 7.0011 / 3.4709 at aux 0.005 / 0.02 / 0.04. Both best values are at the top of the range (`$SCRATCH/hn_logs/bso_P6_muon/auxcheck_{ce,mse}/summary.txt`, md5 2dc728de… / 90e72280…). The lr_M tables below hold only at aux 0.02 (CE) and 0.01 (MSE). No Muon number here is a reference point until the aux rate is tuned jointly with lr_M.
+
 **Labels**
 - 3 seeds (5, 6, 7); one bench, one size.
 - CE: the tuned rate is located.
