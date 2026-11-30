@@ -208,3 +208,12 @@ ROW: PASS
 SIGN gate=P1 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P1 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H00
+
+---
+## RUN lines for gate v5 (active admin a4, 2026-11-30), copied word for word from P1_code.md (commit 58dc4c3, bench tree 7b758b78…). I checked that each run is in the contract's run order (smokes, then the main runs; for OH1v4 the smoke, T6 and T3c come before the design runs, which are re-signed after T6). R-H00 is re-signed with the runs md5.
+RUN: P1_rough_smoke | YMODE=smoke YOUT=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh
+RUN: P1_rough | YOUT=$SCRATCH/hn_logs/bso_P1_rough YSMOKE=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh
+R-H00: PASS
+SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c runs=c1013a5e5a94bb04a627368a7fd0e413 items=R-H00,R-H0p
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P1 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H00
