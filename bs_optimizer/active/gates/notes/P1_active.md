@@ -191,3 +191,7 @@ R-H00: PASS
 SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H00
 ROW: PASS
 SIGN gate=P1 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Consolidation, round 6 (active admin a4, 2026-11-30), md5 294b7e53884f96d1b11de82705ce623c
+All four pass on this md5: theory (R-H0a PARTLY_ANSWERED, ROW PASS), closed (R-H0c NOT_DONE_BEFORE, ROW PASS), knowledge (R-H0b PARTLY_MEASURED, ROW PASS), active (R-H00 PASS, ROW PASS). No conflicts. Before GPU time: the code audit and the theory admin's R-H1b trace of p1_rough.py, G1's gate installed, and the owner's yes for the node. For the owner report: the factor-2 over-side note above.
+CONSOLIDATED: ALL_FOUR_PASS

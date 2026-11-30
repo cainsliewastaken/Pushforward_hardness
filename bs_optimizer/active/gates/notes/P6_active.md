@@ -132,3 +132,7 @@ R-H00: PASS
 SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0p,R-H00
 ROW: PASS
 SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Consolidation, round 6 (active admin a4, 2026-11-30), md5 eb7b0b3a8ac0f24b181b84647cd3afb4
+All four pass on this md5: theory (R-H0a NOT_ANSWERED, ROW PASS), closed (R-H0c NOT_DONE_BEFORE, ROW PASS), knowledge (R-H0b NOT_MEASURED, ROW PASS), active (R-H00 PASS, ROW PASS). No conflicts. Before GPU time: the code audit of run_muon/sweepM.sh, G1's gate installed, and the owner's yes for the node.
+CONSOLIDATED: ALL_FOUR_PASS
