@@ -243,3 +243,42 @@ SIGN gate=P6 role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_md5
 ROW: BLOCK
 SIGN gate=P6 role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H00,R-H0a-c,R-H5,R-H6,R-H10
 CONSOLIDATED: PENDING (no theory_admin:tm, closed_admin:cm or knowledge_admin:km note on md5 0b27731e… in P6_theory.md, P6_closed.md, P6_knowledge.md; none committed)
+
+## Consolidation (active admin am, 2026-11-30), md5 0b27731edcc125273364dcef1ae6d44b
+Checked against the notes themselves, not the summary: all four rev-7 notes are on md5 0b27731e… (the contract's md5 re-checked: 0b27731edcc125273364dcef1ae6d44b) and committed, and the working tree is clean for P6_*.md. Commits: closed 8f234c5, theory e551499, knowledge 9035585, active 152df21.
+- **theory_admin:tm** (P6_theory.md:205–274): R-H0p PASS; R-H0a NOT_ANSWERED; ROW PASS. Non-blocking: judge the Muon-group and auxiliary-group updates against d* separately in stage 3, and name the composite in MF2's label; step A repeats logged cells (left to knowledge and active).
+- **closed_admin:cm** (P6_closed.md:141–178): R-H0p PASS; R-H0c NOT_DONE_BEFORE; ROW FAIL (R-H5: 18 of step A's 24 runs repeat measured cells with no stated difference; Lookups lack the tried-before and movement lines; R-H1 text correction at L14).
+- **knowledge_admin:km** (P6_knowledge.md:450–494): R-H0p PASS; R-H0b PARTLY_MEASURED; ROW FAIL (R-H0b: re-measurement of the same 18 cells; R-H12: L61 reuses the id MF1; MF1 not cited with its label). The soft item R-S2 is reported.
+- **active_admin:am** (this file, first-round audit above): R-H0p PASS; R-H00 FAIL; ROW BLOCK (R-H00, R-H0a–c, R-H5, R-H6, R-H10).
+
+**Mismatches with the coordinator's summary:**
+1. The "ledger debt" is not one of km's blocking items, and it is not a fix for the author. km addresses it to the coordinator: RUNS.md rows P6_sweep_ce/_mse and P6_aux_ce/_mse still say "scored: not yet" while P6_theory.md:198–202 carry their SCORED lines. Action: the knowledge admin updates RUNS.md at its next ledger edit. It is not a contract fix.
+2. km also asks L7 to state the measured sizes of the aux-rate effect (text, within its R-H0b finding). That item is added below.
+
+**Conflicts, and how each is resolved:**
+- **R-H00 (expected effort).** tm says "Effort and stop condition are given"; am FAILs it. Checked against the contract: L16–L28 state no expected effort (run counts appear only in Cost, L46–L56). R-H00 is the active row's first item, and a block from any admin stands (charter §7, "Overlap is intended"). The FAIL stands; no owner question.
+- **L14 betas/eps.** tm passes R-H6 ("disclosed, as rev 6.1"); cm passes R-H1 with a text correction; am FAILs R-H6. All three read the same fact: L14 says only the two rates are set, while bso.py:447 passes the auxiliary betas (0.8, 0.95) and eps 1e-10 explicitly, as rev 6.1 does. The disagreement is over severity, not substance. Fixed by one text change; the am block stands until then.
+- **The repeated cells.** cm (R-H5) and km (R-H0b) FAIL; tm reports it as non-blocking and not its item. am's first round missed it under R-H5. I confirmed it here: L19's grid against knowledge/RUNS.md:365–366 and 375–376 (CE aux 0.02/0.04/0.08 and MSE 0.01/0.02/0.04 at lr_M 0.02, seeds 5–7, 600 steps) and P6_smoke_ce's determinism. am's R-H5 now also FAILs on this ground. No conflict remains.
+None goes to the owner.
+
+**Fix list for the author: one revision, all text and plan changes; the premise is sound in all four notes.**
+1. **Repeated cells** (cm R-H5, km R-H0b; am R-H5 on confirmation). Step A (L18–L19, cost L48) and step C (whenever step B keeps lr_M 0.02) run only the cells not yet measured: CE aux 0.16, MSE aux 0.08, edge extensions, and step B's lr_M ≠ 0.02 cells. Cite the measured cells by RUNS.md row and summary md5 (sweep_ce b8b07ff2…, sweep_mse a3efecfa…, auxcheck_ce 2dc728de…, auxcheck_mse 90e72280…). If AUXGRID reruns them anyway, label those runs a reproduction check (pass = equal to 4 decimals) and count them in Cost. Redo the cost and wall totals (L48, L53–L54).
+2. **Fact id** (km R-H12, am R-H5). L61: the produced tuned-pair fact gets a new id (km proposes MF3; MF2 is reserved for the equal-flop numbers), and MF1 is marked "superseded by" it. No id is reused (CH L273).
+3. **Cite MF1 with its label** (km, am). In R-H0b (L32) and Lookups (L60): MF1 by id, labelled "not a tuned Muon" (knowledge/muon/FACTS.md).
+4. **Lookups lines** (cm, am). Add to L58–L61 "Tried before / what is different and why it can change the answer" (rev 6.1's sweeps and aux checks, with the cells reused) and "Movement history checked: P6 in active/, no move; stuck loop: no".
+5. **L14 wording** (am R-H6, cm R-H1, tm agrees in substance). "The two rates are tuned; the auxiliary betas (0.8, 0.95) and eps 1e-10 are the published example's values, passed explicitly as in rev 6.1."
+6. **Expected effort** (am R-H00). In the Decision block: "Expected effort: <small|medium> because <...>".
+7. **MF2 when not settled** (am R-H00). L25 against L27–L28: say whether MF2 runs in the "pair not settled" branch, and at which pair. Also state the rule if the best is still at an edge after 3 extensions (L20).
+8. **AUXGRID smoke** (am R-H10). L55–L56: remove "no code change", and add a SMOKE=1 run of the exact AUXGRID command (one loss, one rate) after its code audit, before the runs.
+9. **Measured sizes at L7** (km R-H0b). State that the aux rate moves the end loss by 0.19 on CE (0.01→0.08) and by about 3.9× on MSE (0.005→0.04), against MF1's lr_M effects (CE 0.1045, MSE 3.26). This bears on the prediction at L42.
+
+Non-blocking:
+- (tm) Stage 3 judges the Muon-group and auxiliary-Adam-group updates against d* separately, and MF2's label names the composite optimizer.
+- (am, km R-S2) L2's "why does the auxiliary Adam's rate keep moving up": steps A–C locate the rate, they do not explain it. Name it as an open active/ explanation task (charter §7), or reword.
+- (am) L12 cites BS L24 for d*; the bench reference is charter §2 L23.
+- (am) Say that rev 6.1's signed P6_eq_ce / P6_eq_mse lines are withdrawn (aux rate not settled).
+- (km, for the knowledge admin, not the author) RUNS.md SCORED status for P6_sweep_* and P6_aux_*.
+
+The next round is a delta check on the revision: R-H0p on the whole contract, then each finding above against the diff (SWARM_SETUP §2a).
+CONSOLIDATED: BLOCKED (closed, knowledge, active)
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=BLOCKED by=active_admin:am contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H00
