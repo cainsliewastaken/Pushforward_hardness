@@ -369,3 +369,47 @@ SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin
 RULES_AT: 1a605cf HEAD: 48d1dec FRAME_DIFF: read (SWARM_SETUP §0c "every missed prediction is routed", cf0c6c7; no change to R-H0p or the active row)
 ROUTED by=active_admin:am2
 MISS-ROUTED: P6_aux_mse | P6 rev 7.1 (AUXGRID, active/inbox/2026-11-30_P6-muon-rev7.1.md) and Tb rev 2.2 | the auxiliary Adam rate did not settle on MSE (would move to 0.04); P6 rev 7.1 sweeps the aux rate (MF3) and Tb asks why the end loss depends on it
+
+## Active re-sign as am2 (active admin am2, a fork that did not write P6), 2026-11-30, md5 d4ff631f83d03ab74f47189bc7ed56d9
+Why this block: gate_check refuses P6 because the active SIGNs above are by active_admin:am, the author of rev 7.1, and the author never signs (charter §9, gate_check L596–598, L699–700). This block is a full re-audit of the active row by a separate calibrated active instance (am2), then the RUN lines of the code note copied word for word, re-signed with runs=.
+RULES_AT: 1a605cf HEAD: 959e81a FRAME_DIFF: read (CHARTER: "R is not the focus" — P6 involves no R; SWARM_SETUP §0c: miss routing, node requests include the gate's pauses, summaries read in full, calibration on the failure series — none changes the active row for P6)
+RULINGS (BEST_STEP, verbatim, touched): L191 "Anything about more than one step or about the final loss." — obeyed: end losses are fact-based (contract L11, L30 "fact-based"). L9 "The only cap is the edge of $R$" — not touched (no step of ours; published Muon's own step). Charter §1 "There is no bar" — obeyed (L11, L22 "an unsettled pair is not a tuned reference", MF2 side by side).
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+AUTHOR: active_admin:am-proposer (fork, proposer of rev 7.1; the contract header names it "active_admin:am (fork, proposer)"; am is retired 14:00. Recorded under the proposer-fork id convention the coordinator set for proposer forks, since the gate refuses an author id listed in AUDITORS.json; the author is the same proposer fork, and no signature below is by it.)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md | Reproduction check** (why: AUXGRID is a new code path, and step A mixes its cells with cells from the sweep/auxcheck modes)
+
+Re-audit (am2), whole contract at HEAD (md5 verified d4ff631f83d03ab74f47189bc7ed56d9):
+- R-H0p: PASS. Options are the two constructor rates of a published optimizer (L12, L15–L20); no theory object is a design option; no estimate is taken for a theory quantity; references side by side, no bar (L11, L22); end losses fact-based (§8 L191); d* named only as charter §2's computable reference, not computed here (L3, L11).
+- R-H00: PASS. The decision (L15) is the tuned rate pair that stage 3 needs before it can ask why Muon's step works; precision 2 paired SE, the measured resolution (L23); effort small with a reason (L23); stop condition stated (L23), including "not located"/"not settled" outcomes that skip MF2 (L18, L22).
+- R-H0a–c as proposer / Needed?: PASS. R-H0a NOT_ANSWERED (no theory sets rates; L191); R-H0b PARTLY_MEASURED with MF1's "not a tuned Muon" label and the reused cells (L16, L27); R-H0c NOT_DONE_BEFORE (L28).
+- R-H5: PASS. Lookups L46–50; the 18 measured cells are reused by citation (L16); the two reruns are a labelled reproduction check of a new code path with pass values (L17).
+- R-H6: PASS. Tuning rates of a published, unmodified optimizer; auxiliary betas/eps are the published example's values, disclosed (L12); settle/edge constants disclosed (L18, L20, L21).
+- R-H8: PASS. Proposer predictions are numbers (L31–L33); theory's are in its note. Cost per run 3.116e11 flops (L36). The five new RUN lines: smoke (one arm, K = 20, run twice; negligible), two reproduction cells (2 × 3.116e11), step A CE aux 0.16 and MSE aux 0.08 at 3 seeds (6 × 3.116e11) plus up to 3 edge extensions per loss inside the same mode (≤ 18 × 3.116e11): 2.5e12 flops expected, ≤ 8.1e12 worst, about 1.5–5 min of one lane at ~10 s per run (L39); inside the contract's expected 2.0e13 and worst 6.3e13 (L37–L38).
+- R-H10: PASS. Through runq with GATE=P6; check_repro, the AUXGRID smoke, then the reproduction checks scored before step A (L40, L44; code note order "smoke, then both reproduction checks, each scored before either step-A line is queued"); one lane of an allocation the owner approved for this work, and any new allocation needs the owner's explicit yes (L40). Node requests list the gate's scoring pauses (SWARM_SETUP §0c).
+- R-H13: PASS. REPRO OK required in the session (L44).
+- R-H14: PASS. P6 in active/ since 2026-11-29, no move (L50). R-S3: PASS (runs ≤ the questions: one grid per step).
+- Code side checked: the code master's re-sign at bench tree f15cb84c54181d4f809527de8357b095662128cf is committed (2e68e43), CODE PASS on this md5, runs=cc43f3d78ff3a22201224ef1a4d638f0. Other roles' last gate-format SIGNs on d4ff631f: theory_admin:tm (R-H0a NOT_ANSWERED, ROW PASS, R-H1b PASS; commit 48d1dec 14:17, before tm's 15:10 retirement), closed_admin:cm (R-H0c NOT_DONE_BEFORE, ROW PASS; 1840679), knowledge_admin:km (R-H0b PARTLY_MEASURED, ROW PASS; 1840679 13:16, before km's 14:00 retirement).
+
+RUN lines, copied word for word from P6_code.md (L87–L89, L104–L107, L235–L239). P6_eq_ce and P6_eq_mse are WITHDRAWN by rev 7.1 L4 (rev 6.1's own rule L50); they stay here only because the code note's signed set (runs=cc43f3d7…) counts them; they are never queued, and a queue line for either is a breach to report to the owner.
+RUN: P6_smoke_ce | SMOKE=1 M_OUT=$SCRATCH/hn_logs/bso_P6_muon/smoke_ce ./sweepM.sh sweep ce
+RUN: P6_sweep_ce | ./sweepM.sh sweep ce
+RUN: P6_sweep_mse | ./sweepM.sh sweep mse
+RUN: P6_aux_ce | M_LRM=0.02 M_BASE=$SCRATCH/hn_logs/bso_P6_muon/sweep_ce ./sweepM.sh auxcheck ce
+RUN: P6_aux_mse | M_LRM=0.02 M_BASE=$SCRATCH/hn_logs/bso_P6_muon/sweep_mse ./sweepM.sh auxcheck mse
+RUN: P6_eq_ce | M_R="0.01 0.02 0.04" M_AUX=0.02 ./sweepM.sh eqflop ce
+RUN: P6_eq_mse | M_R="0.01 0.02 0.04" M_AUX=0.01 ./sweepM.sh eqflop mse
+RUN: P6_agsmoke_ce | SMOKE=1 M_LRM=0.02 M_A=0.16 ./sweepM.sh auxgrid ce
+RUN: P6_agrepro_ce | M_REPRO=1 M_LRM=0.02 M_A=0.08 ./sweepM.sh auxgrid ce
+RUN: P6_agrepro_mse | M_REPRO=1 M_LRM=0.02 M_A=0.04 ./sweepM.sh auxgrid mse
+RUN: P6_auxgrid_ce | M_LRM=0.02 M_A=0.16 ./sweepM.sh auxgrid ce
+RUN: P6_auxgrid_mse | M_LRM=0.02 M_A=0.08 ./sweepM.sh auxgrid mse
+Queue order (code note): P6_agsmoke_ce; then P6_agrepro_ce and P6_agrepro_mse, each scored (SCORED + RUNS row) before its loss's step-A line; P6_auxgrid_* with after=<its repro label>. The old lines P6_smoke_ce … P6_aux_mse have run and are scored (P6_theory.md L198–202).
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=cc43f3d78ff3a22201224ef1a4d638f0 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H00
