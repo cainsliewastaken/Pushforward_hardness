@@ -515,3 +515,31 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 14:18 | code (code_auditor:cam) | gate P1 CODE | PASS | sign:087c0134ec
 2026-11-30 14:18 | code (code_auditor:cam) | gate P6 CODE | PASS | sign:dda83d10f4
 2026-11-30 14:18 | code (code_auditor:cam) | gate P7 CODE | PASS | sign:deaf33d30f
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 14:20 | closed (closed_admin:cm) | gate MSEgap R-H0c | NOT_DONE_BEFORE | sign:7dea871837
+2026-11-30 14:20 | closed (closed_admin:cm) | gate MSEgap ROW | FAIL | sign:c0e44b4eb7
+2026-11-30 14:22 | theory (theory_admin:tm) | gate MSEgap R-H0a | PARTLY_ANSWERED | sign:2c635338dc
+2026-11-30 14:22 | theory (theory_admin:tm) | gate MSEgap ROW | FAIL | sign:41c2d08236
+2026-11-30 14:22 | active (active_admin:am2) | gate MSEgap R-H00 | FAIL | sign:75a595d1e6
+2026-11-30 14:22 | active (active_admin:am2) | gate MSEgap R-H00 | PASS | sign:30d07a7083
+2026-11-30 14:22 | active (active_admin:am2) | gate MSEgap ROW | BLOCK | sign:5e05f1881f
+2026-11-30 14:22 | active (active_admin:am2) | gate MSEgap ROW | PASS | sign:ebc84b7b07
+2026-11-30 14:25 | active (active_admin:am2) | gate MSEgap R-H00 | FAIL | sign:3b7a871431
+2026-11-30 14:25 | active (active_admin:am2) | gate MSEgap ROW | BLOCK | sign:9e70cf13fb
+2026-11-30 14:26 | closed (closed_admin:cm) | gate MSEgap R-H0c | NOT_DONE_BEFORE | sign:b036cd855b
+2026-11-30 14:26 | closed (closed_admin:cm) | gate MSEgap ROW | PASS | sign:0195355b71
+2026-11-30 14:26 | theory (theory_admin:tm) | gate MSEgap R-H0a | PARTLY_ANSWERED | sign:f4106df65e
+2026-11-30 14:26 | theory (theory_admin:tm) | gate MSEgap ROW | FAIL | sign:6517346467
+2026-11-30 14:30 | active (active_admin:am2) | gate MSEgap R-H00 | FAIL | sign:4342203b20
+2026-11-30 14:30 | active (active_admin:am2) | gate MSEgap ROW | BLOCK | sign:400aad5443
+2026-11-30 14:30 | closed (closed_admin:cm) | gate MSEgap R-H0c | NOT_DONE_BEFORE | sign:42835a0934
+2026-11-30 14:30 | closed (closed_admin:cm) | gate MSEgap ROW | FAIL | sign:8308410795
+2026-11-30 14:31 | theory (theory_admin:tm) | gate MSEgap R-H0a | PARTLY_ANSWERED | sign:932d75bd7e
+2026-11-30 14:31 | theory (theory_admin:tm) | gate MSEgap ROW | FAIL | sign:d2cefbbf83
+2026-11-30 14:34 | active (active_admin:am2) | gate MSEgap R-H00 | FAIL | sign:6bff0f40fe
+2026-11-30 14:34 | active (active_admin:am2) | gate MSEgap ROW | BLOCK | sign:e743ba1cd5
+2026-11-30 14:35 | closed (closed_admin:cm) | gate MSEgap R-H0c | NOT_DONE_BEFORE | sign:4eca427add
+2026-11-30 14:35 | closed (closed_admin:cm) | gate MSEgap ROW | FAIL | sign:27fbd9ff5c
+2026-11-30 14:35 | theory (theory_admin:tm) | gate MSEgap R-H0a | PARTLY_ANSWERED | sign:c5cb326ae6
+2026-11-30 14:35 | theory (theory_admin:tm) | gate MSEgap ROW | FAIL | sign:0e330e2f92

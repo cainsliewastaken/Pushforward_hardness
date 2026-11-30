@@ -493,9 +493,18 @@
    "id": "OH1v5",
    "file": "active/inbox/2026-11-30_OH1-v5-contract-rev1.md",
    "title": "Next design iteration: reduce the memory filter's propagation error q (full GN transport arm)",
-   "stage": "rev 2.2 signed ALL_FOUR_PASS (f5a52fd2); code round",
+   "stage": "rev 2.2 signed; code staged (held/OH1v5/code), CE item 0 debug: q̂>0 at 3 seeds; MSE leg on hold (R-H7, MSEgap)",
    "status": "contract_pending_audit",
-   "next": "staged code, code audit, R-H1b, item 0 (CPU), RUN lines, node",
+   "next": "code audit + R-H1b; contract rulings F1/F2/F3/F5",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "MSEgap",
+   "file": "active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md",
+   "title": "Why OH1 v4's derived gain ends ~2.7x worse than the fixed gain on MSE (ablations A gain schedule, B shared-state one-step tests, C window)",
+   "stage": "rev 5 (ablations), after 4 blocked versions and a step-back the owner has",
+   "status": "contract_pending_audit",
+   "next": "rev 5 round; code; node",
    "updated": "2026-11-30"
   }
  ],
