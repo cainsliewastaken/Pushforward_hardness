@@ -108,3 +108,131 @@ SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:
 ROW: FAIL
 SIGN gate=MSEgap role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=64eb1dc31028302c891d652167af6883 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
 - **Role note (for the coordinator):** the earlier tm fork's OH1v4MSE_theory.md "R-H2b diagnosis" item 2 ("cause found") and its THEORY ALREADY DECIDES item 2 ("Var_S(χ) is large on MSE") overclaim, for the reason above. They should get a superseding line in OH1v4MSE_theory.md from a theory fork. Record this as a theory-role miss (an estimate read as the quantity, R-H2).
+
+---
+# Gate note: MSEgap rev 2 (full round, method changed): theory_admin:tm (fork), 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md`, md5 475ff2cb3409f5b88338a149cb67d4df (43 lines). Proposer am2-proposer; not the author.
+- **Stance:** adversarial to every diagnosis, the open ones and this master's own earlier ones included.
+RULES_AT: 1919c28 HEAD: 1ce9609 FRAME_DIFF: read
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop oh1v4mse_a1_s7 / a2_s7; (3) whether any run is needed (a3_s5; a predictable per-direction χ̂ readout).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md | (1) whether OH1 v5's MSE leg may build on the derived pooled gain
+
+RULINGS:
+- BEST_STEP L191 (§8): obeyed. The end-loss gap is fact-based.
+- BEST_STEP L23 ("No distributional form (no Gaussian) is assumed. No per-mode trust levels."): obeyed. The null is a labelled [illustration]; no per-direction gain is proposed. (b)'s verdict rests on the illustration, though, so it must carry that label (N5).
+- BEST_STEP L21: obeyed. ppool is the m = 1 per-tensor truncation, not χ_k.
+- BEST_STEP L9 / L19: obeyed. Steps are cap-set, class L/U is kept, none is read "inside R".
+OWNER QUESTION: none. Decision (3)'s readout would estimate Theorem 7's τ² as a diagnostic only, which is no design use of a per-mode weight.
+
+R-H0p: PASS (on the whole contract)
+- Each option and reading rule, in BEST_STEP / MEMORY_GAIN terms:
+  - the shadow is named Theorem 1's clipped single reading, "never χ";
+  - the pool is a stand-in, not χ_k;
+  - the end loss is fact-based;
+  - O4's η* is cited exactly;
+  - a "why" is asked, from logged quantities only;
+  - the cap is the edge of R, as cap-set estimates;
+  - no reference is a bar.
+- No reading treats an estimate as the quantity. Two remaining faults are method-specification faults (R-H2a), not premise faults:
+  - (b) cannot return "not supported";
+  - (e)'s criterion holds by construction.
+- Text: the R-H0a "Decided" list mixes logged facts with theory.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md | drift condition fails on MSE (ε-bounds 0% of tensor-steps vs CE 100%); κ̂_u 3.15–3.31.
+  - These are measurements (preliminary), not theory. List them under R-H0b (N4).
+
+## F1–F4 against the diff with rev 1
+- **F1: PARTLY FIXED.** The bracket is replaced by a single-common-gain null, and the (g − χ̂)² comparison is deleted. But the null test has no power at the size that matters (N1).
+- **F2: FIXED in form.** (v) the step map / η* coupling and (vi) the window lag are added. (e)'s criterion for (v) is not refutable (N2).
+- **F3: FIXED.** Heterogeneity is listed as "withdrawn, L195" under "Not decided".
+- **F4: FIXED.** a3_s5 only adds k > 100 for the per-step against the windowed pool; separating heterogeneity needs a new readout, stated with its cost.
+
+## Full check of the new method
+- **N1 (R-H2a; blocking): (b) has no power at the decision's precision, so "not supported" is not an available outcome.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md | Heterogeneity supported only where the logged spread exceeds the null's by more than that error; otherwise "not supported" or "not resolved".
+  - **What matters.** The decision needs each cause's per-step size to a factor 2. Under Lemma 0(ii) and Theorem 5 [exact], heterogeneity carries the excess tr S·Var_S(χ) over a common gain. Arm 2's excess under a homogeneous χ ≈ ĝ is S(0.1 − ĝ)². Late (ĝ ≈ 0.29) that is ≈ 0.036 S. So heterogeneity matters at factor 2 once Var_S(χ) ≳ 0.018–0.036, i.e. sd_S(χ) ≳ 0.13–0.19. Early (ĝ ≈ 0.6) it matters once sd ≳ 0.35–0.5.
+  - **What (b) can see** (computation, [illustration: Gaussian, f = 31], 3e4 draws, shadow f0 / q50 / q95):
+
+    | true χ distribution | f0 / q50 / q95 |
+    |---|---|
+    | homogeneous χ = 0.30 | 0.593 / 0 / 0.833 |
+    | two-point {0.15, 0.45} (sd 0.15) | 0.588 / 0 / 0.838 |
+    | {0, 0.6} (sd 0.30) | 0.574 / 0 / 0.864 |
+    | 60% at 0, 40% at 0.75 (sd 0.37) | 0.558 / 0 / 0.901 |
+
+    At the sd that matters late (≈ 0.15), f0 and q95 move by about 0.005. That is far inside the null's own modelling error: the law of the prior error x̃ is not logged, so the moment-matched law is a model, and its error is at least the 0.02 seen between the homogeneous null and the logged values.
+  - **Consequence.** (b) can return "supported" only for sd ≳ 0.35, and otherwise "not resolved". It can never legitimately return "not supported" at the precision the decision needs.
+  - **Fix.**
+    - State (b)'s minimum detectable sd_S(χ) against the sd that matters, per phase.
+    - Remove "not supported" as an outcome unless the detectable sd is below the sd that matters.
+    - Route "not resolved" directly to Decision (3)'s readout.
+    - The earlier tm note's "consistent with homogeneous χ" (OH1v4MSE_theory.md L195 block) is likewise weak evidence. It removed the over-gain evidence; it does not show homogeneity.
+- **N2 (R-H2a, R-H2b; blocking): (e)'s criterion for cause (v) holds by construction, and the per-step comparison is confounded.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md | (e) supported: arm 1's noise share larger and η* ratio arm 1/arm 2 ≈ 0.29 within ×1.5 (50%).
+  - "Arm 1's noise share larger" is implied by g₁ > g₂: the filtered gradient's noise energy grows like g²Σς̂².
+  - "η* ratio ≈ 0.29" is the measured value (0.013 / 0.045) restated, not derived.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md | arm 2 logs only g, so its share uses arm 1's Σς̂² as a labelled stand-in; per-step held-out decrease at k 50–100 against g.
+  - After k ≈ 50 the arms are on different trajectories. A per-step decrease at the same k compares different states, and arm 1's Σς̂² stands in for arm 2's at a different state, with no error stated.
+  - **Fix.** State a refutable criterion. Cause (v) is the claim "the gain is about right for its own error measure but not for this step map". It is supported only if, at matched phases:
+    - arm 1's estimation error, S(g − χ)² with χ bracketed by ĝ, is smaller than arm 2's; AND
+    - arm 1's realised per-step decrease is smaller.
+    It is refuted if the decreases order with the estimation errors.
+  - Derive the η* ratio from the logged Σν², Σς̂² and g before reading the logged ratio.
+  - Label the trajectory confound. If (e) stays "not resolved", the separating test is a one-step comparison of both gains at the same saved state; name it as the follow-up task with its cost.
+- **N3 (R-H1, text): (c)'s early-phase bound is the wrong object.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md | early phase separately, where ½√v_pool ≈ g (0.5755 vs 0.71).
+  - ½√v_pool is Prop. 6's floor for the per-step pool. ppool's bound is ½√(v_pool/T) (MEMORY_GAIN Theorem 3(iii), §7). Early, use the logged T and clipb, as in late phases.
+- **N4 (text):** move "ε-bounds 0%" and "κ̂_u 3.15–3.31" from "Decided" (theory) to R-H0b (measured, preliminary).
+- **N5 (R-H2a, text):**
+  - (b)'s verdict is "conditional on the moment-matched [illustration] law".
+  - The shadow quantiles are unweighted over directions, while ĝ is S-weighted. State that, and say how the null accounts for it.
+  - Shadows are logged every xchi = 10 steps from windowed, autocorrelated runs, so the bootstrap must be a block bootstrap over steps, with the block length stated.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md | null sampling error by bootstrap over steps
+- **N6 (text): Decision (3)'s readout.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md | Separating heterogeneity from a homogeneous high gain needs a predictable per-direction χ̂ readout (MEMORY_GAIN Theorem 3 per direction)
+  - A 100-step run cannot give per-direction χ to useful precision: MEMORY_GAIN Theorem 3(iii) gives T_min 206–400 per direction at ε = 0.05, and Corollary 4 says a single direction never meets it.
+  - It can give Theorem 7's across-direction τ̂² = Var_S(χ̂_T) − mean s², with s² from Theorem 3(ii) and per-direction sd ≈ √(2(1+1/f)/T) ≈ 0.14 at T = 100 and χ ≈ 0. Over thousands of directions that resolves sd_S(χ) ≈ 0.13–0.19, the size that matters.
+  - Say it estimates τ², not per-direction χ. The window must exclude the current reading, and the drift lag must be reported (the ε-bounds fail on MSE).
+
+## Row
+- **R-H0: PASS.** The Decision, Needed? and Lookups sections are present.
+- **R-H0a: PARTLY_ANSWERED.**
+  - Decided by the theory, cited:
+    - Lemma 0(ii)'s S(ĝ − χ)²;
+    - Theorem 5's target and tr S·Var_S(χ);
+    - Theorem 1's "median shadow = 0 iff P(ν² ≤ ς̂²) ≥ ½";
+    - O4's coupling;
+    - §8 L191.
+  - (b)'s power is a computation from Theorem 1's estimator, done above as an illustration. It is not something to measure.
+  - Not decided: heterogeneity; the per-direction χ; the step-map optimality of the gain; the multi-step gap.
+- **R-H00: PASS.** The decisions, factor-2 precision, small effort and stop condition are sound. Decision (1) holds either way: OH1 v5's MSE leg waits.
+- **R-H1: PASS** with N3. The shadow and pool are named as estimators; (c) late uses ½√(v_pool/T*).
+- **R-H1b:** precondition. `bench/mse_gap_logs.py` is new and must be traced before it runs: fields, weighting, the null law, block bootstrap, (e)'s criterion. Checked here: the shadow (oh1.py:383–386) and xchi (oh1.py:839).
+- **R-H2: PASS.** No estimate is stated as the quantity.
+- **R-H2a: FAIL.** N1: (b)'s power against the needed sd is not stated, and "not supported" is unavailable. N2: (e) cannot refute, and its comparison is confounded. N5: block bootstrap and weighting.
+- **R-H2b0: PASS.** Every OH1v4MSE run is scored.
+- **R-H3: PASS.** m = 1, per tensor, stand-ins, 2 seeds, illustration law.
+- **R-H6: PASS.** The disclosed thresholds are interim.
+- **R-H7: PASS.** Nothing is built; OH1 v5's MSE leg waits.
+- **R-H8: PASS.** Theory prediction below; cost is CPU seconds.
+- **R-H11: PASS.** 2 seeds, preliminary.
+- **R-H14: PASS.** It returns with new content (rev 2).
+
+## Theory admin's prediction
+- **Computation, [illustration: Gaussian]:** (b)'s minimum detectable sd_S(χ) ≈ 0.35, against the 0.13–0.19 that matters late. Outcome: "not resolved" 80%, "supported" 10%. "Not supported" is not legitimately reachable as written.
+- **Theory (exact):**
+  - If χ were homogeneous at ĝ, arm 2's per-step estimation excess S(0.1 − ĝ)² would exceed arm 1's S(g − ĝ)² by about 4–10× late (0.036 S against 0.004–0.008 S, with g − ĝ = 0.06–0.09).
+  - So a lower realised decrease for arm 1 would point to cause (v), the step map, or to multi-step effects (§8), not to the gain's estimation error.
+  - Heterogeneity of sd ≥ 0.15 would add ≥ 0.02 S to arm 1's excess and could reverse that.
+- **Fact-based (§8 L191; 2 seeds, preliminary):**
+  - (a) separation at k 50–100 (80%);
+  - (c) late clipb 0.035–0.067 < half of g − 0.1 (85%);
+  - (f) g − ĝ 0.05–0.09 explains < half of g − 0.1 late (90%);
+  - (d) no bug (85%);
+  - (e), with N2's criterion: (v) supported 50%, not resolved (trajectory confound) 40%;
+  - the η* ratio derived from the logged noise shares lands within ×1.5 of the measured 0.29 (45%).
+- **Routing:** nothing is scored in this round, so no miss is routed.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=475ff2cb3409f5b88338a149cb67d4df items=R-H0a
+ROW: FAIL
+SIGN gate=MSEgap role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=475ff2cb3409f5b88338a149cb67d4df items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
