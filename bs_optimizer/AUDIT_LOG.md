@@ -502,3 +502,16 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 14:09 | theory (theory_admin:tm) | gate Tb R-H1b | PASS | sign:73622c38fd
 
 2026-11-30 14:20 | coordinator term 2 (self-report) | OH1v4MSE T6 pre-run check | MISSED: $SCRATCH/hn_logs/bso_OH1_v4_mse_T6/summary_v4.txt printed "g_t median 0.7127 against 0.033-0.270 ... (INVESTIGATE before the runs)"; the coordinator read the per-run logs, not the summary, and queued the 4 arms (SWARM_SETUP §2b: the main agent reads every printed number; a value outside its predicted range stops the task, R-H7). The theory scoring of T6 (SCORED lines, R-H7 clear) also missed it. Caught by km2 after the arms. Fix: debt_check flags any INVESTIGATE in run outputs without an INVESTIGATED line; calibration case for the coordinator and the theory role (charter §9 learn from every failure).
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 14:15 | theory (theory_admin:tm) | gate P7 R-H1b | PASS | sign:cb94096508
+2026-11-30 14:16 | code (code_auditor:cam) | gate OH1v4 CODE | PASS | sign:bf669f7197
+2026-11-30 14:16 | code (code_auditor:cam) | gate OH1v4MSE CODE | PASS | sign:28afb4923f
+2026-11-30 14:16 | code (code_auditor:cam) | gate P1 CODE | PASS | sign:9a52314ef1
+2026-11-30 14:16 | code (code_auditor:cam) | gate P6 CODE | PASS | sign:03c942f062
+2026-11-30 14:17 | theory (theory_admin:tm) | gate P6 ROW | PASS | sign:3db4bf7713
+2026-11-30 14:18 | code (code_auditor:cam) | gate OH1v4 CODE | PASS | sign:535a4c633a
+2026-11-30 14:18 | code (code_auditor:cam) | gate OH1v4MSE CODE | PASS | sign:99973e3187
+2026-11-30 14:18 | code (code_auditor:cam) | gate P1 CODE | PASS | sign:087c0134ec
+2026-11-30 14:18 | code (code_auditor:cam) | gate P6 CODE | PASS | sign:dda83d10f4
+2026-11-30 14:18 | code (code_auditor:cam) | gate P7 CODE | PASS | sign:deaf33d30f
