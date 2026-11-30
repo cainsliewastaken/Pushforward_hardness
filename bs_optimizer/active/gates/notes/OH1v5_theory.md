@@ -386,3 +386,30 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OH1v5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0a
 ROW: PASS
 SIGN gate=OH1v5 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+# theory_admin:tm (fork): OH1 v5 rev 2.5 text check and re-sign; R-H1b on the round-2 code (CE leg), 2026-11-30
+RULES_AT: 1919c28 HEAD: ed3daa3 FRAME_DIFF: read
+REV2.5: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1-v5-contract-rev2.5.md md5=56b454932f1b1301ea320f9b5e8334f4 (111 lines). Diffed against rev 2.4 (2afcd1df…). Changed: header L1–L3, L13, new L25–L26 (R-H0b debug item-0 citation and expected reading), and the rev 2.5 CHANGES block. Nothing else changed.
+CONFIRMED (km2 fix 1, L13): "max_{j∈I} B_j = 134–147, so the pooled series has 2 blocks (1 dof) and **the sum bound (a Cauchy–Schwarz upper bound, no t level) decides**". This states what my F2 ruling gives on these data; the rule itself is unchanged. "No t level" is right: the bound carries no t distribution.
+CONFIRMED (km2 fix 2, L25–L26): the debug item-0 values are cited "DEBUG … unaudited", with the expected reading "from debug data already seen, not a result". This matches my rev 2.4 expectation line and changes no rule.
+CONFIRMED (km2 fix 3, CHANGES item 3): md5s are added. Non-blocking path slip, for the author and the knowledge admin (R-H12):
+- L25 cites "`$SCRATCH/hn_logs/held/OH1v5/code/smoke/item0_ce_debug.out` (md5 b1708b8b…)". The file at that path is md5 c2bf5c17… (a 14:50:18 copy of debug_run1, the earlier pooling).
+- The b1708b8b file is `code/debug_run2/item0_ce_debug.out`, and `item0_mse_debug.out` (ad4ebe97…) is in `code/debug_run2/`, not `smoke/`.
+- The numbers L25 quotes match debug_run2 (read below). Only the path is wrong.
+R-H0p (whole rev 2.5): PASS. It is unchanged from rev 2.4, and the added lines label debug values as debug and the reading as an expectation, not a result. My F1–F3 rulings are untouched (L30, L31 unchanged).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=56b454932f1b1301ea320f9b5e8334f4 items=R-H0a
+ROW: PASS
+SIGN gate=OH1v5 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=56b454932f1b1301ea320f9b5e8334f4 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+R-H1b: decision SE (F2) | L30: "the block SE of that pooled series ("common"), in blocks of max_{j∈I} B_j, with its dof printed … Where it has fewer than 3 blocks (≤ 1 dof), the sum of per-tensor SEs ("bound" …) decides" | oh1v5_q.py (md5 3466737b6c5bffffbdb4cbe299303367) L125–136 pool_se: common = block SE of ser = Σ_{j∈I} q̂_{j,t} in blocks of Bc = max B_j (L129–132); `rule = "common" if nbc >= 3 else "bound"` (L134); se and dof returned (L135–136); quadrature computed (L128) and printed only (L237–240); the `--pool` switch removed (argparse L204–207) | agree
+R-H1b: F1 exclusion and label | L30: excluded if < 2 late blocks, "every result line says "over I (excluded share x)"" | L141 `I = [r for r in rows if r["nb"] >= 2 and math.isfinite(r["qse"])]`; xshare L145; label on every line L223 `ov = "over I (excluded share %.3f)"`, and on the loss line L287; per-tensor "EXCLUDED (< 2 blocks)"; B_j = max(bmin, late max T) L113 | agree
+R-H1b: debug item-0 output, read from the log itself | debug_run2/item0_ce_debug.out (b1708b8b…) | CE over I, excluded share 0.490 / 0.224 / 0.366, I = 6 / 10 / 7 of 20. Common in blocks of 134 / 147 / 144, 2 blocks, 1 dof, so "DECIDES: bound". SE/q̂ 0.107 / 0.130 / 0.079. Branch 1 yes at 3/3 (q̂/SE 9.35 / 7.66 / 12.63). Branch 2 > 0.1 at 2 of 3. Loss line (L90): "item 0 says: no arm-5 run". MSE (debug_run2/item0_mse_debug.out, ad4ebe97…, s5–s6 only): shares 0.493 / 0.133, bound SE/q̂ 0.089 / 0.236 | consistent with the contract's expectation (L26) and with the coordinator's report
+R-H1b: dof versus the excluded set and the B_j rule (power) | — | consistent, and a design finding for the active master:
+- I keeps exactly the tensors with B_j = max(60, late max T) ≤ 150. Every logged seed has some included tensor with late max T between 134 and 147 > 100, so max_{j∈I} B_j > 100 and ⌊300/B⌋ = 2. Common then always has 2 blocks, and the bound always decides.
+- Under this rule common can reach 3 blocks only if every included tensor has late max T ≤ 100. With late medians 15–126 and windows that grow, no logged seed comes close.
+- So the bound decides at every seed, and it is the sum of per-tensor SEs. Each of those has 1 dof wherever B_j > 100 (2 blocks), so it is itself a 1-dof estimate (relative sd about 71% under a normal-block model, [model]).
+- Branch 2's "SE ≤ 0.1 of q̂" then has little power to pass. The rule tends to read "not resolvable at this cost" whatever the true q precision.
+- FINDING (design power, for the active master, not a code fault): with a 300-step late window and B_j up to 150, item 0's gate cannot resolve ±0.1 in general. Ways to raise power, none decided here: a longer late window (e.g. k 201–600 gives ⌊400/B⌋ ≥ 3 for B ≤ 133); pooling the SE across seeds; or reading item 0 on a non-windowed per-step quantity.
+- Any change is a contract change with its own forking-paths disclosure (the CE debug values are seen).
+R-H1b: PASS
+SIGN gate=OH1v5 role=theory rule=R-H1b verdict=PASS by=theory_admin:tm contract_md5=56b454932f1b1301ea320f9b5e8334f4 items=R-H1b
