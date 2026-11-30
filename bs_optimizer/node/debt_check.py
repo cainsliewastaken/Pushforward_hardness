@@ -142,6 +142,14 @@ for f_ in glob.glob(os.path.join(_scr, "bso_*/summary*.txt")) + glob.glob(os.pat
     if ("INVESTIGATED: " + f_) not in _notes_txt and ("INVESTIGATED: " + f_.replace(_scr, "$SCRATCH/hn_logs")) not in _notes_txt:
         debt.append(("coordinator", "run output %s printed INVESTIGATE; no INVESTIGATED line in a gate note" % f_.replace(_scr, "$SCRATCH/hn_logs")))
 
+# failure ledger: every failure becomes a calibration case (charter §9; owner 2026-11-30)
+_fl = os.path.join(BSO, "audit_calibration/FAILURES.md")
+if os.path.exists(_fl):
+    for line in open(_fl, errors="replace"):
+        m_ = re.match(r"^\| (FL\d+) \|.*\| ([^|]*)\|\s*$", line)
+        if m_ and not m_.group(2).strip().startswith("in set"):
+            debt.append(("coordinator", "failure %s has no calibration case in the set yet (%s)" % (m_.group(1), m_.group(2).strip()[:40])))
+
 # summaries older than what they summarise
 for facts in glob.glob(os.path.join(BSO, "knowledge/*/FACTS.md")):
     summ = os.path.join(os.path.dirname(facts), "SUMMARY.md")
