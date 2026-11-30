@@ -272,3 +272,51 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OH1v5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0a
 ROW: PASS
 SIGN gate=OH1v5 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+# theory_admin:tm (fork): OH1v5 R-H1b, theory-to-code trace of the staged code (CE leg; MSE leg held, R-H7 MSEgap), 2026-11-30
+RULES_AT: 1919c28 HEAD: 8e7ae97 FRAME_DIFF: read
+- Staged code: $SCRATCH/hn_logs/held/OH1v5/code/. md5s checked: bs_optimizer/bench/oh1.py 8e2faef473fcfbe4a7f9f7da1a159edf, run_oh1.sh e0be4a619cf047eedfadd7b8bbabfc03, oh1v5_q.py 69586e73ad0df69fe81913f2c588be0c, oh1v5_repro.py f57dbb004f0cc75d92c66e0a7d29933d, TRACE.md 47635e41d0ba1ab45529ee273bbb930c. Contract: rev 2.2, f5a52fd2b91af7107f45d1cd1ce969fa.
+- Every line below was read in the code; TRACE.md was not relied on. The worker's dense check, smoke/test_gnf.out (test_gnf.py a8ea4256…), reads |mean gn_perseq − dense G d|/|G d| = 2.07e-07 (ce) and 1.67e-07 (mse). Seen, not re-run.
+R-H1b: GN transport T^(1) = G d (M2, residual curvature dropped) at θ_{t−1} | contract L32: "Ĝd = Ψ_xᵀH_ℓΨ_x d/|x| on the 32 xsep sequences, at θ_{t−1}, where d_prev was taken" | oh1.py L254–271 gn_perseq: one jvp (z, J d) and one vjp of w = H_ℓ J d / (tokens); H_ℓ = I (mse) or diag p − p pᵀ (ce), outputs only, so target-free. The per-token normalisation matches yardstick_seq.loss_fn L91–93 (0.5 Σ_out, mean over tokens). L904–908: at pold = θ_{t−1} (set L915–916 after the previous step's direction), along dprev = θ_t − θ_{t−1} (L585, L588). L477–480: Tr = P(mean over nj) enters prior = ea + Tr (L515; M2: prior mean ḡ_{t−1} + T). L780–785: refused unless v4, xsep=1, prec=gn, gain=ppool, lean=0 | agree
+R-H1b: q̂ = P⁻_{t+1} − (1 − g)²P⁻_t − g²ς² (predictable-gain posterior) | contract L30: "q̂_t = P̂⁻_{t+1} − (1 − g_t)²P̂⁻_t − g_t²Ssig_bar_t" | oh1v5_q.py L96 Pm = Snu_bar − Ssig_bar; L104 `v = Pm[t + 1] - (1 - g[t]) ** 2 * Pm[t] - g[t] ** 2 * Ss[t]`; re-set pairs excluded L101 (contract "nreset excluded") | agree
+R-H1b: refresh share with its 1/pf (diagnostic only) | contract L31: "(mean q̂ at refresh steps − elsewhere)/(pf · mean q̂)" on raw nu2 − sig2 | oh1v5_q.py L151–169: raw per-step recursion L158; excess = (mean at refresh − elsewhere)/(pf·mean) L167; both refresh sets printed (see F3) | agree; the refresh set is ruled under F3
+R-H1b: adoption D̂ − 2N̂_T, Ŝ_T = (D̂ − 2N̂_T)/q̂₁ | contract L12, L33 | oh1.py L481–492: D = |Tr − Td|² in SOAP's basis, with Td = λ̂·P(dprev) computed and not applied. NT = Σ entries of the per-sequence sample variance / nj (ddof 1; E1 with c = 1/nj, without the with-replacement correction since xsep draws are fresh). oh1v5_q.py L183 num = Σ_j(D − 2NT); L261 Ŝ_T = num/q̂₁ over I with the first-order ratio SE L192–194; L265 (T) iff Ŝ_T > 2 SE and q̂₅ − q̂₁ < −2 SE; L266 (H) | agree. Note: num uses 60-step blocks (L188), which fits a per-step, non-windowed quantity
+R-H1b: per-seed SE with autocorrelation correction, about 4 dof, "2 SE" | contract L13, L30 | oh1v5_q.py L75–90 non-overlapping block means, ddof=1, SE = sd/√n_b; L111–112 B_j = max(60, late max T) as L30; L237 branch 1 q̂ > 2 SE; L238 branch 2 SE/q̂ > 0.1, per seed, at ≥ 2 of 3 (L279–281) | agree with the contract text. How tensors pool, and tensors with fewer than 2 blocks, are not decided by the contract (F1, F2)
+R-H1b: N_d label | contract L34: "[first order; gnd's own noise N_d dropped, gnd being a function of T-smoothed λ̂]" | no code object: N_d is not logged; oh1.py's schema label L1214–1222 says "ESTIMATES (plug-ins), never M4's q or the theory's transport T" | agree (the label lives in the contract; nothing in the code contradicts it)
+R-H1b: gain path (ppool, predictable, current reading excluded) | contract L35, L30; MEMORY_GAIN §7 | oh1.py L527–528 `chi, gf = self.ppool_gain(i)` "from steps t-T..t-1 only, BEFORE this step's readings enter"; L540–543 the reading enters the window only after use (ppool_record) | agree, unchanged from OH1v4 arm 1 (traced at OH1v4's R-H1b)
+R-H1b: O4 scale and cap | contract L36: "Cap: 0.999·ρ̂₃₂, the labelled guard on the estimate" | oh1.py L1012–1015 es = num/den (O4's η*, before the cap); L1010 top = rcap·Rv (rcap 0.999, ARM0 L63); L1019–1022 two-sided cap2 "cap-set (at 0.999 rho^_32)"; L1016–1018 a non-finite η* stops the run (E10 item 5) | agree, unchanged v4 path
+RULING F1 (B_j = max(60, late max T) leaves 6/10/7 of 20 tensors with ≥ 2 blocks; excluded ΣS̄ share 0.49/0.22/0.37):
+- Late max T reaches 598 where ppool's window became all steps after a re-set (TRACE F1). For such a tensor P̂⁻ is a cumulative mean with lag ≈ (T+1)/2, up to about 300 steps (MEMORY_GAIN Theorem 3(iv)). Its "late" q̂ is therefore not a late quantity, and no block SE is valid for it at 300 late steps.
+- Excluding these tensors (oh1v5_q.py L136, set I) is the right choice. No other estimator gives a valid late SE for them without a new derivation.
+- But it is a stand-in the contract does not state: L30 "fewer blocks where a tensor's block is longer" does not decide n_b < 2. The decision then reads q̂ and Ŝ_T as traces over I, not over the network. The script restricts numerator and denominator consistently to I (L260–261).
+- The per-seed SE over I can meet N1's ±0.1 and branch 2's 0.1, but only for the subset I.
+- Required:
+  - (a) contract rev 2.3, one line at L30: "a tensor with fewer than 2 late blocks (window = all steps) is excluded; item 0, Ŝ_T and branches 1–3 read the trace over the included set I, labelled with the excluded share of ΣS̄";
+  - (b) every result line labelled "over I (excluded share x)", as the script prints at L229–232.
+- No new threshold is set on the excluded share. The share is reported, and a reading at share 0.49 is labelled as resting on half the network.
+RULING F2 (sum versus quadrature):
+- The statistic is q̂_seed = Σ_{j∈I} q̂_j, Theorem 5's trace; the tr S weights are implicit in the sum.
+- Var(Σ_j q̂_j) = Σ_j Var_j + Σ_{j≠l} Cov_jl. All tensors share every batch and the xsep sequences, so Cov ≠ 0 and is generally positive (MEMORY_GAIN Prop. 6: "Directions share the batch, so cross-direction 4th cumulants add").
+- Quadrature (indep) drops Cov. It is anti-conservative under positive correlation and is not admissible for the decision.
+- The sum of SEs (bound) is the Cauchy–Schwarz upper bound, exact at correlation 1. It is valid but conservative.
+- The estimator of the statistic as defined is the block SE of the pooled series itself (common: L127–130). It keeps Cov, at the cost of blocks of max_{j∈I} B_j and so fewer dof.
+- The contract's text implies it. L30: "the per-seed SE pools tensors with Theorem 5's tr S weights" pools the quantity, then takes its SE. It does not say a sum or a quadrature of per-tensor SEs.
+- Ruling: branches 1–2 (and arm 5's q̂ SEs, L259) use common, with its dof printed. Where common has fewer than 3 blocks (≤ 1 dof), bound decides. Indep is printed only, never decides.
+- The script's default `--pool bound` (L203) is not the contract's implied choice. Fix: set the default to the ruling, or pin `--pool common` with the fallback in the run line, and state the rule in rev 2.3's line at L30.
+RULING F3 (refresh set):
+- Published SOAP (soap.py md5 d90c23e2…): state["step"] += 1 at L163, only from the second call on (the first call initialises and `continue`s, L152). update_preconditioner then refreshes Q by QR when state['step'] > 0 and state['step'] % precondition_frequency == 0 (L302–303), after the step's update.
+- oh1.py does the same: st["step"] = 0 at init (L454), += 1 at L464, so st["step"] = k − 1 at step k; update_preconditioner after the direction (L571).
+- So the basis is refreshed at the end of steps k with (k − 1) % pf = 0, k > 1 (k = 11, 21, …, 591). The first reading in the new basis is at k + 1. The pair (k, k+1) straddles it: oh1v5_q.py's "SOAP timing" set (L164).
+- The contract's set "k = 1 or k % pf = 0" comes from installed oh1.py's flop count (staged L885, `if k == 1 or k % a["pf"] == 0:`). It is off by one: pairs (k, k+1) with k % 10 = 0 lie wholly inside one basis. So it mislabels the refresh-share steps.
+- The diagnostic must use the SOAP-timing set. The contract's L31 text is corrected to "(k − 1) % pf = 0, k > 1 (SOAP's st["step"] = k − 1)", a text fix in rev 2.3.
+- The same off-by-one in the flop count moves each refresh's 4(m³ + n³) charge one step earlier. It counts 60 refreshes (k = 10…600) where 59 occur (k = 11…591) plus the k = 1 eigh, a difference of one refresh's cost in 600 steps: negligible, noted for the code auditor.
+- No decision rests on F3 (L31: "No decision rests on it").
+R-H1b: FAIL
+SIGN gate=OH1v5 role=theory rule=R-H1b verdict=FAIL by=theory_admin:tm contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H1b
+- Why FAIL, though every traced code path agrees with the contract's text: the run/no-run decision (branch 2) depends on two choices the contract does not make and the code fills with a default (`--pool bound`) that is not the contract's implied estimator (F2), plus the unstated restriction to I (F1).
+- Minimal fixes:
+  1. rev 2.3, one line at L30, stating I, its label and the pooled-SE rule (common; bound if < 3 blocks);
+  2. oh1v5_q.py's decision SE set to that rule (default or pinned in the run line);
+  3. the L31 refresh set text changed to SOAP's timing (diagnostic; text only).
+- After these, a text-only re-check of the diff, then PASS. oh1.py itself needs no change.
+RULES_AT: 1919c28 HEAD: e533941 FRAME_DIFF: read (correction: the R-H1b section above was checked at HEAD e533941, not 8e7ae97. The frame diff 8e7ae97..e533941 adds 5 SWARM_SETUP lines, read; they do not change this trace)
