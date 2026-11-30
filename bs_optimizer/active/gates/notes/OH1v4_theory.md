@@ -165,3 +165,48 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0a
 ROW: PASS
 SIGN gate=OH1v4 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0p,R-H1,R-H2,R-H8
+
+---
+# theory_admin:t6, R-H1b precondition trace: OH1 v4 code (2026-11-30; done directly; the code read at the lines below, the worker's TRACE.md and smoke results used)
+Traced: `$SCRATCH/hn_logs/held/OH1v4/code/bs_optimizer/bench/oh1.py` (md5 c42358b65f52e157038d297bfc50fddf), `run_oh1.sh` (md5 a4f089c249869032f396e8273f3c9b10) and `oh1v4_summary.py` (md5 e3b7abef15ad5fe1004d3096e18ad181), against `theory/MEMORY_GAIN.md` §§1, 3–5, 7 (header corrections included) and the signed contract (md5 8a2fa97a622da0dda1487d7a9c71fba9).
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | **Theorem 5.** Let $\mathbf P=\mathrm{Cov}\tilde x$, $\boldsymbol\Sigma=\mathrm{Cov}\xi$ and $\mathbf S=\mathbf P+\boldsymbol\Sigma$.
+
+**Checked against MEMORY_GAIN, line by line:**
+- **ν = reading − transported prior** (lines 345–346: prior = ea + Tr, nu = gp − prior). This is §1's innovation, with gnd transport [order 1].
+- **ς̂²** (lines 258–260): Σ of per-entry sample variances of the 32 xsep per-sequence gradients at θ_t, divided by nj − 1 = 31, times c_B = 1/B. That is E1's unbiased within-batch estimate with f = 31, at n = ∞ [w.r.]. It is independent of ν's batch, so c = 0 (ERRATA T2), and Σ over entries is basis-invariant (smoke ratio 1.000000). Agrees.
+- **Predictable window** (ppool_gain lines 204–250, called at line 357 before ppool_record at line 373, which appends after `ea.copy_` at line 369). The current reading is excluded, as §7 item 1 and header A4 require. The smoke's recomputation from steps < t matches on 120/120 tensor-steps, and including step t changes it on 120/120, so the test has power. Agrees.
+- **Gain**: g = clip(1 − X̄/(Ȳ(1 + b))) (lines 224–232), as §7 item 1.
+- **b**: `b = (vy/Yb² − cxy/(Xb·Yb))/T` (line 227). This is Theorem 3(ii)'s b_T = ((k_ν − 1) − c)/T, with the window's plug-in moments of the tensor sums (the delta method for X̄/Ȳ). It is the general form; it needs no 4th-order uncorrelation, so it is the right default (§7 item 1, as corrected). Agrees.
+- **T\*** = (2(1 − g)²v_pool/ġ²)^{1/3}, re-set every 50 steps from the trailing min(2T, n) steps and clipped to the steps available (lines 215–223), as §7 item 2.
+- **v̂_pool** = the variance of the per-step unclipped ĝ, the first-order v_pool of Proposition 6. Agrees.
+- **w = E[g trS]/E trS** with trS read as Σν² [plug-in] (line 235): Lemma 0(ii) as corrected after t7's check. Agrees.
+- **Lag, sd, clip-bias bound ½√(v_pool/T), ε-bounds** (lines 243–248): reported, not used. Agrees with §7 and the contract.
+- **The two-sided cap**: η = sign(η\*)·min(|η\*|, 0.999·ρ̂₃₂), with the 0.999 a numerical guard (owner), at lines 773 and 782–785. ρ̂₂₄ and ρ̂₃₂ come from one series on the xsep set (lines 718–727; rootR's K + 1 entries). Bind flags at both orders (lines 829–831).
+- **E10 classes**: "left the estimate" or "unclassified as to R" per step, never "inside R" (lines 869–872). A non-finite value stops the run and names the first non-finite tensor (nf_report at 498–510, called at every listed point). The 50-step held-out rise is labelled "(i) unclassified as to R". Agrees with E10 item 5 and the owner's ruling.
+
+**Rulings on the worker's choices:**
+1. g = 1 at the first gain step (empty window, so m₁ is the first reading): accepted. No window exists, and §7 gives no value; disclose it.
+2. An expanding boxcar before the first re-set (T\* = ∞, "clipped to the steps available"): accepted. It is the literal reading of §7 item 2.
+3. ġ from the unclipped window gain: accepted, and correct. The clipped g has zero slope at the clip and would make T\* infinite there.
+4. (1 − g) from g_{t−1}: accepted. T\* is set before g_t exists.
+5. T\* rounded with a floor of 1, and b = 0 at T = 1: accepted. One reading has no variance.
+6. The χ ≈ 0 plug-ins for N̂_eff and xm4: accepted as labelled estimates. At χ > 0, k_ν carries the prior error's 4th moment (MEMORY_GAIN "Open"). The raw sums are logged, so another plug-in can be applied after the run.
+7. κ̂_u (8 fixed basis indices, biased sample kurtosis of 32 values): accepted as an estimate. With 32 values the kurtosis is biased low for heavy tails; label it so.
+8. Late readout on the same fixed held-out pool, scored on F1c's set: accepted. The pool is never trained on.
+9. One fixed pool, evaluated in chunks: accepted. The summed squared norms equal one pass, the same union-set object as P1's reference.
+10. The pi1 shadow with two-halves noise: accepted. It is comparable with the measured 0.41–0.58.
+11. The +120 s start-up for runs under 100 steps: accepted.
+12. The χ̂-shadow rotation cost (about 7.7F/step, not in the contract's cost): non-blocking. Computing the shadow every 10 steps keeps its purpose, which is to log quantiles, and drops most of the cost. Either way, T6's measured F/step goes into the cost.
+13. Bootstrap settings: accepted as disclosed settings.
+
+**"Not implemented":**
+- No automatic switch of b to 2/(T N_eff): correct. b_T is valid without the uncorrelation hypothesis, and §7 offers 2/(T N_eff) only under it; b_alt is logged.
+- The "re-check (106F)" in the contract's pool cost: the code runs the pool test plus η\*_p. That is a cost-text mismatch for the author (non-blocking); T6 measures it.
+- No script compares T3c with v2's logs, and the batch loss after the step is not logged: non-blocking. Classification uses the held-out rise.
+
+**Non-blocking, to the author:** label κ̂_u's small-sample bias; the χ̂-shadow cadence; the pool-cost text.
+R-H1b: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0a
+ROW: PASS
+SIGN gate=OH1v4 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0p,R-H1,R-H1b,R-H2,R-H8
