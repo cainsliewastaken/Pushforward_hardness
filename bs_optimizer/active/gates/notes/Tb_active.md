@@ -103,3 +103,36 @@ SIGN gate=Tb role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=
 ## Consolidation (active admin am, 2026-11-30), md5 fbb1131ab1f110f97ac02cb526b528a6
 Notes on this md5 at HEAD fe695f5: theory none; closed none; knowledge present in the working copy but not committed; active this note.
 CONSOLIDATED: PENDING (theory and closed notes on fbb1131a… missing; knowledge note uncommitted)
+
+---
+# Text check: Tb rev 2.1, md5 bd6935287df87ace04aeed5c4978969c (active_admin:am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: 683a814 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.1.md
+DECISION: whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule in our design (OH1 v4 and later apply one per-tensor rule to all tensors), or R8's step-level part is answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9).
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.1.md | a share whose 90% bootstrap interval (F's per-sequence bootstrap) contains 0.5 (for (a)) or 0.3 (for (b)) is not placed on either side; the outcome on that loss is (c).
+Frame diff 1919c28..683a814 read: CHARTER (node 62316800 approval; "signed work moves at once"; OH1v4_MSE node), SWARM_SETUP §0c (standing jobs, debt_check). None bears on this check.
+Method: md5 confirmed (bd693528…, uncommitted; rev 2 fbb1131a…); `diff rev2 rev2.1`; SWARM_SETUP §2a text-only check.
+
+## Checks (rev 2.1 line numbers)
+- R-H0p on the whole revision: PASS. Outcome (b) is "answered provisionally (1 seed ... not a closure, R-H9)" (L10, L51); non-finite values are E10 class (i) "left R or unclassified" unless shown inside R, "inside {ρ̂₃₂ > 1} is not shown inside R" (L33); s = 1 shares outside the estimate are "a fact about Muon's step, not about the theory" (L34); no bar, no end-loss theory.
+- Fix 1 (closed, R-H9 "closed"): FIXED, L10 and L51.
+- Fix 2 (closed, E10 L104 classification): FIXED, L33.
+- Fix 3 (theory N1, (a) reads as (c) where r_a unconverged): FIXED in substance, L12 and L32 ((a)'s fraction read only where r_a is converged; "rays do not decide" corrected at L32).
+- Fix 4 (active, (a) wording vs old L31): FIXED, L32 now says (a) also uses the fraction of r_a. The added gate "d_a's line optimum is not cap-set" (L12, L32) narrows (a); consistent with rev 2's bind flags; accepted as text.
+- Fix 5 (active, interval straddling 0.5/0.3): FIXED, L15 (Thresholds) and L16 (Precision).
+- Change 6 (theory N2, label): text only, L34. Nothing else changed: cost, states, method, stop condition identical to rev 2 apart from the lines above and the CHANGES list (L67–74).
+- **New text slip, L12 (FIX):** the inserted clause ends "...; otherwise the fraction condition is undecided and the outcome is (c): the non-matrix group carries Muon's decrease with a good direction. Open a design task whose first step measures OH1 v4's step ...". The colon now attaches (a)'s reading and its action ("Open a design task") to (c), which L14 defines as "recorded as a fact; no task". The decision mapping reads two ways (R-H00).
+
+## Required fix (text only)
+1. L12: put (a)'s reading and action right after its condition, and the fallback last, e.g. "(a) aux share ≥ 0.5 at both states and d_a's fraction of r_a (scale removed) ≥ 0.5: the non-matrix group carries Muon's decrease with a good direction. Open a design task ... (1 seed; F17). The fraction is read only where r_a is converged (...) and d_a's line optimum is not cap-set; where it cannot be read, the fraction condition is undecided and the outcome is (c)."
+
+R-H0p: PASS
+R-H00: FAIL
+SIGN gate=Tb role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_md5=bd6935287df87ace04aeed5c4978969c runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: BLOCK
+SIGN gate=Tb role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=bd6935287df87ace04aeed5c4978969c items=R-H00
+
+## Consolidation (active admin am, 2026-11-30), md5 bd6935287df87ace04aeed5c4978969c
+Rev 2 verdicts (fbb1131a…): knowledge PASS; closed ROW FAIL (2 text, Tb_closed.md L103); theory ROW FAIL (1 text, Tb_theory.md L153); active BLOCK (2 text). Rev 2.1 fixes all five (checks above), but by role each fix goes back to the admin that raised it (charter §9): Tb_closed.md and Tb_theory.md hold no confirmation on bd693528… at HEAD 683a814. Active: one new text fix (L12) open.
+CONSOLIDATED: PENDING (closed and theory confirmations of their fixes on bd693528… missing; active text fix L12 open)
