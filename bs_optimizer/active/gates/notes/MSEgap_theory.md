@@ -364,3 +364,152 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=4afa633202febfe3239d4855600f46a2 items=R-H0a
 ROW: FAIL
 SIGN gate=MSEgap role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=4afa633202febfe3239d4855600f46a2 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Gate note: MSEgap rev 4 (method changed to ablations A/B/C; full round): theory_admin:tm (fork), 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md`, md5 7db557aca2642b96ab1c9fa25bea8051 (40 lines). Proposer am2-proposer; not the author. The owner has the step-back (charter §6).
+- **Stance:** adversarial to every diagnosis.
+RULES_AT: 1919c28 HEAD: 85d522e FRAME_DIFF: read
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop a1_s7 / a2_s7; (3) whether a design task on the step scale under a noisy memory is opened.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md | (1) whether OH1 v5's MSE leg may build on the derived pooled gain
+
+RULINGS:
+- BEST_STEP L191 (§8): obeyed. Every end-loss prediction is fact-based.
+- BEST_STEP L23: obeyed. All gains are one scalar per tensor, and there is no distributional form.
+- BEST_STEP L21: obeyed. ppool is the m = 1 per-tensor stand-in, not χ_k; arm A's level is a disclosed interim constant.
+- BEST_STEP L9 / L19: obeyed. The caps are at 0.999·ρ̂₃₂ of each u (labelled estimate); a non-finite value is classified per E10.
+OWNER QUESTION: none.
+
+R-H0p: PASS (on the whole contract)
+- Each arm and reading is stated in BEST_STEP / MEMORY_GAIN terms:
+  - the gains are stand-ins;
+  - O4's η* and E7's line optimum are cited as computations;
+  - no end loss is called theory;
+  - no estimate is called the quantity;
+  - "why" is asked by ablation;
+  - the cap is the edge of R.
+- The defects are in what two arms isolate. That is cause attribution (R-H1, R-H2b), not the premise.
+
+## Per arm
+
+### A: level, gain=const at 0.41
+- **What it isolates.** It is meant to separate the gain's LEVEL from the derived ESTIMATOR.
+- **Does it isolate it? Partly.** Arm A is close to arm 1's update form at a fixed g = 0.41:
+  - the const branch is ea ← b1·(ea + Tr·(1 − b1^(t−1))) + (1 − b1)·gp, with SOAP's bias correction (oh1.py:450–456, :500–501);
+  - ppool's branch is ea ← (1 − χ)(ea + Tr) + χ·gp (oh1.py:461–482);
+  - the two differ only in the bias correction and the transport factor, which are negligible after about 10 steps at b1 = 0.59.
+- **The confound: the level path differs.** Arm 1's logged g is 0.71 at k ≤ 100, 0.63 at k 101–300 and 0.41 at k > 300 (s5). A at 0.41 is at a lower level exactly in the separation window (k 50–100).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md | Reading: with arm 1 → level carries the gap (estimator refuted); with arm 2 → the estimator carries it.
+  - The "with arm 2" branch does not follow. A landing with arm 2 is equally explained by the early level (0.71 against 0.41) carrying the gap. It does not show the estimator does.
+  - Fix (one of):
+    - (a) set A's level to arm 1's per-phase median per tensor: a deterministic schedule 0.71 / 0.63 / 0.41, one scalar per tensor, not feedback;
+    - (b) keep 0.41 and read "with arm 2" as "a constant 0.41 does not reproduce the gap; early level OR estimator; not resolved between them".
+- **Does the theory decide it? Per step only.**
+  - MEMORY_GAIN Lemma 0(ii) / Theorem 5's algebra fixes the per-step estimation excess relative to ppool from the logged ĝ:
+    - early (ĝ ≈ 0.62): (0.41 − 0.62)² against (0.71 − 0.62)², about 5× more for A;
+    - late (ĝ ≈ 0.29): (0.12)² against (0.06–0.09)², about 2–4×.
+  - Not the end loss (§8), so the arm is a measurement.
+
+### B: one-step tests at shared states (shadow const memory, saves at k = 60, 100, 300, 500)
+- **What it isolates.** Direction quality ((iii): u₁ against u_c at their line optima) versus O4's scale under a noisier u ((i) against (iii) per direction). That is cause (v), the step map / η* coupling.
+- **Does it isolate it? Yes, at shared states.** Both memories are built from the same readings and transport along arm 1's trajectory; the preconditioner and state are identical, so the cross-arm confound is removed. The replay check against mse_s5_a1.json to k = 500 is sound.
+- **Defect (R-H2a): selection bias in (iii).**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md | (iii) u₁ and u_c each at its line optimum of the real loss on [0, 0.999·ρ̂₃₂(u)) (ESTIMATORS E7, a computation)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md | held-out one-step decrease on the 1024-sequence pool
+  - The line search's data set is not named. If the line optimum is chosen on the same 1024 pool it is scored on, the decrease is optimistically biased, and the bias differs between a noisier and a cleaner direction.
+  - Name a disjoint line-search set (as P7 rev 5: set A for the scale, F for the score), or state the bias.
+- **Does the theory decide it? Partly, at order 1. This is the theory's main contribution here.**
+  - **E11 [exact for Φ₁, Ω = 0; merged 31d8cd8].** The O4-scaled one-step decrease along u is ½ d_GNᵀG d_GN·cos²_G(u, d_GN). So (i)'s order-1 part is a computation from cos²_G, not a measurement. E11 cites DESIGN O3 and O4 directly.
+  - **Which gain makes u closest to d_GN in the G-metric?** With u = −G̃⁺m and G̃ ≈ G, the G-error of u is (m − ḡ)ᵀG⁺(m − ḡ). Errors are weighted by 1/λ, not by the S-weighting (energy) of MEMORY_GAIN Theorem 5.
+  - **Theorem 5 with a weight matrix W (one-line corollary, same proof).** E|W^{1/2}(gν − x̃)|² = g² tr(WS) − 2g tr(WP) + tr(WP) is minimised at
+    g*_W = tr(WP)/tr(WS),
+    [exact for the W-weighted second moment; truncation: order 1, G̃ ≈ G, W = G⁺ ≈ diag(1/λ̂) in SOAP's basis].
+  - **When it bites.** g*_W < g*_S (Theorem 5's ppool target) exactly when, under S-weighting, χ_q is positively correlated with λ_q: the low-λ directions are the noisier ones.
+    - On MSE the operator is ill-conditioned (DESIGN O3, ACCOUNTS (1)), so 1/λ amplification is large. On CE it is milder. This gives a theory-backed reason why the gap appears on MSE and ties on CE.
+    - It needs no heterogeneity in the S-weighted sense the shadow tests could see: only the χ–λ correlation.
+  - **Proposal (not a theory/ edit).** At B's four saved states, compute g*_W per tensor = Σ_q(ν²_q − ς̂²_q)/λ̂_q ÷ Σ_q ν²_q/λ̂_q:
+    - a ratio of sums like ĝ;
+    - one full rotation per state (about 7.7F, so B1's xchi concern applies only at those 4 steps);
+    - compared with 0.1, ĝ and ppool's g.
+  - The corollary must go to theory/inbox (a theory fork writes it; a separate fork checks it) before B's reading relies on it. Until then, label it "pending theory/inbox check".
+
+### C: window, the signed oh1v4mse_a3_s5 (gain=pool)
+- **What it isolates.** Meant to be the window lag, cause (vi).
+- **Does it isolate it? No: it changes three things.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md | **C: window.** No new code: the signed oh1v4mse_a3_s5 (gain=pool, per step, no window).
+  - At oh1.py:465–469, gain=pool computes χ from the CURRENT step's ν (the current reading included) and uses the two-halves noise sig2 = (ra − rb)²/4 (f = 1). ppool excludes the current reading and uses within-batch ς̂² (f = 31).
+  - So C differs from arm 1 in window, current-reading coupling, and noise estimator.
+- **Does the theory decide it? Partly.**
+  - MEMORY_GAIN Theorem 1(a) [exact, any law]: the current-reading clipped gain with halves has effective weight w ≥ 1/k_a ≈ 0.3 at χ = 0.
+  - §4: including the current reading adds ≈ (1 − χ)((k_ν − 1) − c)a₀ with a₀ = 1.
+  - So C's effective gain is biased UP relative to its target. C "with arm 1" is expected whatever the window does, and cannot refute the window as a cause.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md | Reading: with arm 2 → the window lag carries the late gap.
+  - Its "with arm 1" outcome is uninformative about the window. Its "with arm 2" outcome cannot be attributed to the window alone.
+  - Fix: relabel C as "per-step pool with current reading and two-halves noise (three differences)". If the window is to be isolated, use ppool with a short fixed window (T = 5): predictable, current reading excluded, within-batch noise, only the lag changed. Same cost.
+
+### Carry-over from rev 3
+- B1 (xchi, unclipped χ̂, weights): moot, since there is no per-direction readout. It applies only to the proposed g*_W computation at the 4 saved states (full rotation there).
+- B2: moot.
+- B3 (the η* formula): moot. Only O4's η* is used. E11's cos²_G form is the cited order-1 statement.
+
+## Row
+- **R-H0: PASS.**
+- **R-H0a: PARTLY_ANSWERED.**
+  - Decided and cited:
+    - Lemma 0(ii) and Theorem 5's per-step excesses, from the logged ĝ (A's and the const arm's estimation errors relative to ppool);
+    - E11's order-1 decrease ½|d_GN|²_G cos²_G for B(i);
+    - Theorem 1(a) and §4's upward bias of C's gain;
+    - the W-weighted corollary of Theorem 5 (pending theory/inbox), which gives the per-step gain target for the step's G-metric.
+  - Not decided: any arm's end loss (§8 L191); which cause carries the multi-step gap.
+- **R-H00: PASS.** Decisions (1)–(3), factor-2 placement with one seed justified by the stable paired gap, medium effort, and the stop rule are sound. Note: the g*_W computation at B's states (about 4 × 7.7F) may answer decision (3) without A's full run.
+- **R-H1: FAIL.** C is not "the window": three differences (oh1.py:465–469 against ppool_gain). A's level path is not arm 1's.
+- **R-H1b:** precondition. `shadowc`, `save`, ARMSET=gap and bench/mse_gap_onestep.py are new; trace them before any run. Checked here:
+  - b1's path: oh1.py:271 (SOAP betas), :408 (read), :450–456 (const memory with bias correction and transport factor), :500–501 (fac);
+  - the pool branch at :465–469 (current reading, halves);
+  - ppool at :461–482 via ppool_gain/ppool_record.
+- **R-H2: PASS.**
+- **R-H2a: FAIL.** B(iii)'s line search is not on a set disjoint from the scoring pool; state the set or the bias.
+- **R-H2b0: PASS.** All OH1v4MSE runs are scored.
+- **R-H2b: FAIL.** A's "with arm 2 → estimator" and C's "window" readings misattribute: they rule out a cause the arm does not isolate.
+- **R-H3: PASS.** The truncations are labelled. The proposed corollary carries "order 1, G̃ ≈ G diagonal".
+- **R-H6: PASS.** A's 0.41 and B's shadow g = 0.1 are disclosed interim constants, held to their arms.
+- **R-H7: PASS.** Nothing is built; OH1 v5's MSE leg waits.
+- **R-H8: PASS.** The cost checks:
+  - A 600 × 1081 F × 1.51e8 = 9.8e13;
+  - B 500 × 1086 F × 1.51e8 = 8.2e13, plus one-step 1.5e4 F ≈ 2.3e12;
+  - C 9.7e13;
+  - smokes 6.6e12;
+  - total ≈ 2.9e14 (checked).
+  - The g*_W addition is about 4 × 7.7F ≈ 5e9.
+- **R-H11: PASS.** 1 seed per new arm, preliminary; seed 6 only for "between".
+- **R-H14: PASS.** New method, new content; not a loop.
+
+## Required fixes (one revision)
+1. **A:** either a per-phase level schedule (0.71 / 0.63 / 0.41 per tensor), or the "with arm 2" reading weakened to "early level or estimator, not resolved".
+2. **B:** name a line-search set disjoint from the 1024 scoring pool. Cite E11 for (i)'s order-1 part. Optionally add the g*_W computation at the 4 saved states, labelled "pending theory/inbox check" (a theory fork submits the corollary).
+3. **C:** relabel as three differences, citing MEMORY_GAIN Theorem 1(a) and §4 for its expected upward bias; or replace it with ppool at a short fixed window to isolate the lag.
+
+## Theory admin's predictions
+- **A (fact-based; per-step excess from theory and logs: about 5× ppool's early, 2–4× late):**
+  - with arm 1 (≥ 9) 35%;
+  - between 45%;
+  - with arm 2 (≤ 6) 20%.
+- **B:**
+  - Theory, E11 (order 1): at η*, the decrease ratio u_c / u₁ = cos²_G(u_c, d) / cos²_G(u₁, d). Its sign is set by the G⁺-weighted, not the S-weighted, memory errors.
+  - Fact-based:
+    - u_c gives the larger held-out one-step decrease at η* at k = 60: 65%;
+    - the same at k = 300 and 500: 60%;
+    - at the line optimum (iii), with a disjoint line-search set: 55%.
+  - Fact-based, from the proposed g*_W at the saved states:
+    - g*_W ≤ 0.15 on the tensors carrying most G⁺-weighted energy at k ≥ 100 on MSE: 55%;
+    - with ĝ (S-weighted) about 0.3–0.6 there, g*_W < ĝ at every saved state: 65%.
+  - On CE, by analogy (not in this task), g*_W lies within 0.05 of ĝ: 50%.
+- **C:**
+  - Theory (Theorem 1(a), §4): C's effective gain is at least its target, biased up.
+  - Fact-based: "with arm 1" or worse: 75%. As the T6 run showed through k = 100 (pool 52.78 against ppool 50.83).
+- **Routing:** nothing is scored, so no miss is routed (§0c). The W-weighted corollary is a submission for a theory fork, flagged to the coordinator.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=7db557aca2642b96ab1c9fa25bea8051 items=R-H0a
+ROW: FAIL
+SIGN gate=MSEgap role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=7db557aca2642b96ab1c9fa25bea8051 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
