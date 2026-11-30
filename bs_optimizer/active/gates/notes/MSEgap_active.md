@@ -389,3 +389,25 @@ CONTRACT: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-
   - So the gate sees no knowledge signature on 090e6bf1. Compare km's P7 lines (P7_knowledge.md L429, L431), which are in gate format.
 CONSOLIDATED: PENDING (knowledge: km2's PASS on 090e6bf1… is committed but has no gate-format SIGN lines. km2 must append `SIGN gate=MSEgap role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0b` and `SIGN gate=MSEgap role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2`, a text-only re-sign, and commit. Then ALL_FOUR_PASS follows with no new round.)
 Preconditions before GPU time: code for arms A and B written, code-audited, theory R-H1b trace; RUN lines from the code note; node needs the owner's yes.
+
+# active_admin:am2, consolidation of MSEgap rev 5.2 (md5 090e6bf1…), HEAD e420730, 2026-11-30
+RULES_AT: 1a605cf HEAD: e420730 FRAME_DIFF: read (no change to R-H0p or the active row)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md | applied through the Kalman path with χ = the scheduled g
+- The DECISION line is a verbatim substring of the rev 5.2 contract (L18), at least 40 characters. It is found verbatim in MSEgap_theory.md, MSEgap_closed.md and MSEgap_knowledge.md (checked with gate_check's norm()). The earlier DECISION lines in this note paraphrased the contract; this one replaces them, since the gate reads the last DECISION line.
+- The verdicts are those of the rev 5.2 round above, re-issued after this DECISION line: R-H00 PASS (arm A isolates level from estimator on ppool's own update path; B separates direction from O4 scale; decisions (1) and (3) served), ROW PASS (R-H6 schedule from logs with md5s; R-H8 cost 1.89e14; R-H10 gate, smokes, owner's yes).
+R-H00: PASS
+SIGN gate=MSEgap role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=MSEgap role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+Consolidation, each role's last gate-format SIGN lines on 090e6bf1…, verified committed at HEAD e420730:
+- theory: R-H0a PARTLY_ANSWERED and ROW PASS by theory_admin:tm (MSEgap_theory.md L808, L810; last commit of the note e420730). tm's IDENTITY/MERGE check lines were relabelled VOIDED-SIGN in e420730, so no indented or non-gate SIGN line remains for the gate to trip on.
+- closed: R-H0c NOT_DONE_BEFORE and ROW PASS by closed_admin:cm (MSEgap_closed.md L381, L383; 0ca191b).
+- knowledge: R-H0b PARTLY_MEASURED and ROW PASS by knowledge_admin:km2 (MSEgap_knowledge.md L409, L411; ed3daa3).
+- active: R-H00 PASS and ROW PASS by active_admin:am2 (this block).
+- All signers are the ROSTER-active ones (tm, cm, km2, am2). There is no conflict between the four notes. The non-blocking text items are carried in the CARRY-TO-RUN-NOTE lines above.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=MSEgap role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H00
+Preconditions before GPU time: code for arms A and B written, code-audited, theory R-H1b trace; RUN lines from the code note; node needs the owner's yes.

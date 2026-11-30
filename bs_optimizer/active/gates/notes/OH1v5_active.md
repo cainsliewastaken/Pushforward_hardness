@@ -262,3 +262,56 @@ CODE-POINT F3: RULING NOTE — the refresh excess is a diagnostic on which no de
 CODE-POINT F5: RULING NOTE — 3.67e14 against L47's "at most 3.66e14" (+0.35%, MSE arm-1 base measured 1085.6F, not 1083F; L45 makes the smoke's count authoritative). Immaterial to every branch; restate the measured cost with the RUN lines (R-H8, R-H10). Roles: active.
 CODE-POINT F6: TEXT REVISION (not in the brief; TRACE L97) — branch 1 reads "per loss" (L9–L10) while the script reads "≥ 2 of 3 seeds"; the loss-level rule must be in the contract, not the script. Fold into rev 2.3. Roles: theory, active.
 CONSOLIDATED: PENDING (rev 2.3 needed: F1, F2, F6; F3 wording; four-admin delta on rev 2.3. The ALL_FOUR_PASS on f5a52fd2 does not cover item 0's code readings)
+
+# active_admin:am2 (signing fork; not the author of rev 2.3–2.5), round on OH1v5 rev 2.5 and the R-H00 decision, 2026-11-30
+RULES_AT: 1a605cf HEAD: f1d7053 FRAME_DIFF: read (SWARM_SETUP §0c additions only; no change to R-H0p or the active row)
+RULINGS:
+- BEST_STEP L191 (§8): "Anything about more than one step or about the final loss." Obeyed (L44: no end-loss number).
+- BEST_STEP L21 (§1): "no partial sum is a result." Obeyed. q̂, D̂, N̂_T and Ŝ_T are plug-ins, "never M4's q" (L56); the transport is labelled an order-1 GN truncation (L34).
+- BEST_STEP L23 (§1): "No distributional form ... No per-mode trust levels." Obeyed. Moments and block SEs only; the 1-dof bound carries no t level (L13).
+- BEST_STEP L9/L19 (the only cap is the edge of R): obeyed. The cap is the labelled 0.999·ρ̂₃₂ guard, and "inside the estimates" is never "inside R" (L38).
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1-v5-contract-rev2.5.md
+DECISION: whether the next memory task targets (T) the transport, carrying gnf into the interim design, or (H) the rest
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1-v5-contract-rev2.5.md | so the pooled series has 2 blocks (1 dof) and **the sum bound (a Cauchy–Schwarz upper bound, no t level) decides**
+R-H0p (whole rev 2.5): PASS.
+- (T) and (H) are parts of M4's q, read through labelled plug-ins. Item 0 is stated as a necessary-condition check, not a test of q's size (L8).
+- Theorem 5's basis invariance is cited correctly (L4, L19).
+- The rule fixed after the debug data was seen is disclosed (L32), and the debug values are labelled "debug, unaudited" and an "expectation, not a result" (L25–26).
+- No bar, no §8 claim, no divergence read.
+R-H00: FAIL. No reachable outcome of rev 2.5 changes the decision, so the task goes on hold. Evidence:
+1. **Item 0 cannot pass its own precision gate on these logs.** Theory's R-H1b on the round-2 code (OH1v5_theory.md, dba5b68, "dof versus the excluded set and the B_j rule"):
+   - Every logged seed has an included tensor with late max T 134–147, so max_{j∈I} B_j > 100 and ⌊300/B⌋ = 2. The common SE always has 2 blocks (1 dof), and the 1-dof sum bound always decides. Its own relative sd is about 71% [model].
+   - So branch 2 reads "not resolvable at this cost" whatever q's true precision.
+   - The audited debug output (debug_run2/item0_ce_debug.out, b1708b8b…) gives CE SE/q̂ 0.107 / 0.130 / 0.079: branch 2 at 2 of 3 seeds, so no CE arm-5 run (contract L25–26; theory's expectation line).
+2. **The MSE leg cannot run as written.**
+   - It builds on the derived MSE gain ("OH1 v4 arm 1 exactly, except trans=gnf", L34, run on MSE per L37). The R-H7 ruling stands (OH1v4MSE_theory.md, 0fc713e: "nothing is built on the MSE gain, and OH1 v5's MSE leg waits"), and MSEgap's decision (1) is exactly that question; MSEgap rev 5.2 was signed ALL_FOUR_PASS this session.
+   - The MSE leg also needs "MSE seeds 5–7 after the OH1v4 MSE arm-1 logs exist" (L37), but mse_s7_a1.json does not exist (km2 FLAG, OH1v5_knowledge.md) and MSEgap recommends dropping the s7 arms.
+3. **The expected product of rev 2.5** is therefore one CPU reading, "not resolvable at this cost", on CE and none on MSE, after about 60 lines of trans=gnf code and a code audit (L15, L52; trans=gnf is not yet in bench/oh1.py: 0 matches). The (T)/(H) decision stays open in every branch reachable on these logs. Effort is out of proportion to the decision (R-H00; charter §6 "stop when it is enough").
+4. **Raising item 0's power is a redesign of the statistic**, and every option is a contract change with a forking-paths disclosure, since the CE values have been seen. Theory's options: a longer late window k 201–600, pooling the SE across seeds, a non-windowed statistic.
+   - Two new things bear on that redesign. Theorem 5W (weighted pool gain g*_W, merged in theory/MEMORY_GAIN.md §10, f7ce376) may change the gain target, and by M4 q depends on the gain. MSEgap will say whether the derived gain's MSE failure is level, estimator or scale.
+   - Redesigning item 0 before those land would fix a statistic against a gain that may change.
+5. **Charter §6.** OH1 v5 has had rev 1 blocked by all four and rev 2.3–2.4 blocked, and is now at rev 2.5. "Two blocked versions, then step back" applies: the step-back here is to hold, not to write rev 2.6.
+Decision: HOLD, not proceed. If it were to proceed, the finding for rev 2.6 would be theory's longer late window, k 201–600 (⌊400/B⌋ ≥ 3 for B ≤ 133). But with B_j up to 147 even that leaves some seeds at 2 blocks, and it does not address points 2 and 4. So no option for rev 2.6 is chosen now.
+SIGN gate=OH1v5 role=active rule=R-H00 verdict=FAIL by=active_admin:am2 contract_md5=56b454932f1b1301ea320f9b5e8334f4 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+R-H00: FAIL
+Row:
+- R-H0a–c as proposer / Needed?: PASS on presence and content (L18–29).
+- R-H5: PASS (Lookups L61–66).
+- R-H6: PASS. The 2-SE and block rules are disclosed interim rules.
+- R-H8: PASS on form. Cost: CE 7.1e13, MSE 2.94e14, total ≤ 3.66e14 (measured 3.67e14, F5 ruling). The post-hoc rule is disclosed.
+- R-H10: PASS. Runs go through runq with a gate, after smokes and a repro check; a node needs the owner's yes.
+- R-H13: PASS (L53).
+- R-S3: PASS.
+- R-H14, moving active → on hold: PASS, not a stuck loop. The history in STATUS.json is: OH1 went active → closed → on hold → active → on hold, and was then superseded by OH1v4. OH1v5 is a new entry (status contract_pending_audit) that has never been on hold. Its first move to on hold brings new evidence:
+  - theory's power finding (dba5b68);
+  - Theorem 5W (f7ce376);
+  - MSEgap's signed contract (rev 5.2, ALL_FOUR_PASS);
+  - the R-H7 hold on the MSE leg (0fc713e).
+- Earlier findings: my rev 2.2 points stand, and F1–F3, F5 and F6 are folded into rev 2.3–2.4. The text slip flagged by tm and cm (the rev 2.5 L25 debug md5s are in code/debug_run2/, not code/smoke/) is non-blocking and goes with the hold.
+- Gate note for the other roles: OH1v5_knowledge.md does not yet contain this DECISION text (a gate requirement for every role's note), and km2's last ROW on 56b45493 is BLOCK. Neither matters while the task is on hold.
+ROW: BLOCK
+SIGN gate=OH1v5 role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract_md5=56b454932f1b1301ea320f9b5e8334f4 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+RUN: none (RUN lines would come from the code note; none while on hold)
+CONSOLIDATED: BLOCKED (active R-H00: on hold pending (a) MSEgap's result on the derived MSE gain, (b) a ruling on whether Theorem 5W's g*_W changes the memory gain target, then (c) a redesign of item 0's statistic with power to resolve ±0.1, with forking-paths disclosure)
+STATUS-PROPOSAL: on_hold_inconclusive | settle: (a) MSEgap arms A/B read and decision (1) answered; (b) theory admin's ruling whether Theorem 5W (g*_W) changes the gain target the memory uses; (c) a new item-0 statistic with power to resolve ±0.1 (e.g. k 201–600 window, cross-seed pooling or a non-windowed statistic), disclosed as post-hoc on seen CE values; then a new contract version | evidence: dba5b68 (theory R-H1b power finding), f7ce376 (Theorem 5W), 0fc713e (R-H7 MSE hold), MSEgap rev 5.2 ALL_FOUR_PASS (this session), 4712a79 (rev 2.5) | changed: new theory (Theorem 5W), a new signed task bearing on the MSE leg (MSEgap), theory's power finding on item 0; no closure, nothing settled (charter §8)
