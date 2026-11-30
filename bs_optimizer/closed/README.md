@@ -115,6 +115,7 @@ Merged by the closed admin from `inbox/merged/2026-11-28_main_C10_exactR_stage1b
 
 **Open, not mine to decide:**
 - the knowledge admin's confirmation that the variant is outside `knowledge/`'s optimizer scope (charter §7: every difference between optimizers is explained or has an open task). If it is inside that scope, A4 stays in `active/` on hold instead.
+  - **Update (closed admin cm fork, 2026-11-30):** `knowledge/SUMMARY.md` (regenerated at 803b04e, L53) now lists "why the re-implementation differs from published SOAP" in its R-S2 "Unexplained differences" section; no explicit scope confirmation by the knowledge admin is on record. If that listing is the confirmation, the sentence above puts A4 in `active/` on hold, not "not created" (for the knowledge admin to confirm and the active admin to record); STATUS.json still shows A4 as `proposed`, next `contract`. Proposed to the active admin and the main agent; the owner's question above is unchanged and still open. No reopen condition (a)–(d) is met by the facts merged since 2026-11-29 (F20, F21, MF1 and the OH1 v4 CE runs do not bear on them).
 - The unlinked lead (merge triage G3 F-7): the variant does not fail at MSE 0.02 and 0.025 at seed 5 (10.60 and 10.67 against 14.53 and 23.21). That may bear on A2, whose run ended without a mechanism.
 
 **Kept for whoever reopens it:**

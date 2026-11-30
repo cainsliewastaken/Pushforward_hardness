@@ -33,3 +33,20 @@ CLOSED_DELTA: FIX
 3. closed/SUMMARY.md, OH1 line: separate the hold from the settle conditions. For example: "the owner's hold (P3's derived gain) is met; of the settle conditions, the CE leg has run at 3 seeds; still missing: ...".
 4. closed/REVIEW_2026-11-30.md C9 row: "CHARTER L398" → "CHARTER L397" (text-only).
 SIGN role=closed by=closed_admin:cm scope=closed_housekeeping_2026-11-30 diff_md5=0779118636a1361812e60f09b7476464
+
+## Confirmation of the four text fixes (closed admin cm, confirming fork; did not write them), 2026-11-30
+RULES_AT: 1919c28 HEAD: f312723 FRAME_DIFF: read
+(Frame diff read: CHARTER +1 line, node 62316800 approval and the future-node rule; SWARM_SETUP §0c. Neither bears on these fixes.)
+- Fix 1 applied: yes. closed/SUMMARY.md, C9/F21 line: "(F21: 1 seed, preliminary; ratios relative to the order-32 root test, itself an estimate, never R) [C9, F21]".
+- Fix 2 applied: yes, in both places.
+  - closed/README.md L118: "no explicit scope confirmation by the knowledge admin is on record. If that listing is the confirmation, the sentence above puts A4 in `active/` on hold ... the owner's question above is unchanged and still open".
+  - closed/SUMMARY.md, C11 line: "no explicit scope confirmation by the knowledge admin is on record. If that listing is the confirmation, ... the owner's question stays open".
+  - Both are conditional; the owner question is left open; A4 is not moved (only proposed).
+- Fix 3 applied: yes. closed/SUMMARY.md, OH1 line: "the owner's hold (P3's derived gain estimator, now merged theory) is met; that is not a settle condition. Of the settle conditions, OH1 v4 ran its CE leg at 3 seeds ...; Still missing: the MSE leg, the stage-3 placement against the best step, and the per-flop reading".
+- Fix 4 applied: yes. closed/REVIEW_2026-11-30.md L17: "CHARTER L397". CHARTER.md L397 is "**P1 tolerance** (2026-11-30): owner chose "Factor 2 is fine"", which is correct.
+  - REVIEW L10's range "CHARTER appendix L396–L398" now also spans the new L398 (node rule). It is a range citation, harmless, and not a fix.
+- R-H0p on the changed lines: PASS. No theory claim, no bar, no §8 non-result; the estimate is labelled as never R; the owner decisions are restated with their sources.
+- check_summaries.py: SUMMARIES OK (5 files, 62 ids known).
+- REVIEW_2026-11-30.md md5 6f3bac7c07edb97b9a8c54c91bdff26a.
+CLOSED_DELTA: CONFIRMED
+SIGN role=closed by=closed_admin:cm scope=closed_housekeeping_2026-11-30 diff_md5=2dc6a6e0085eb099b37f56075bca5f6f
