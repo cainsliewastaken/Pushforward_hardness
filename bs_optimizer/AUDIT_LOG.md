@@ -543,3 +543,7 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 14:35 | closed (closed_admin:cm) | gate MSEgap ROW | FAIL | sign:27fbd9ff5c
 2026-11-30 14:35 | theory (theory_admin:tm) | gate MSEgap R-H0a | PARTLY_ANSWERED | sign:c5cb326ae6
 2026-11-30 14:35 | theory (theory_admin:tm) | gate MSEgap ROW | FAIL | sign:0e330e2f92
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 14:40 | active (active_admin:am2) | gate MSEgap R-H00 | FAIL | sign:8edb724d1e
+2026-11-30 14:40 | active (active_admin:am2) | gate MSEgap ROW | BLOCK | sign:0ffca63b39

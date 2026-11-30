@@ -269,3 +269,51 @@ Fix 1 needs a delta round on A's design; fixes 2–5 are text/command and need o
 
 R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
 ROW: BLOCK SIGN by=knowledge_admin:km2
+
+---
+## Round 5 (rev 5, dbefbfe3) — knowledge admin km2 (fork), delta round, 2026-11-30
+Contract: active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md, md5 dbefbfe35bfcf47f9c23cd4c90b4c07c (verified). Diffed against rev 4 (…_1431_…-rev4.md).
+RULES_AT: 1a605cf HEAD: e71f0c8 FRAME_DIFF: read
+(Frame diff: SWARM_SETUP.md +5 lines — misses routed by the theory fork; node requests include gate pauses; run summaries read in full, INVESTIGATE resolved first; failure series in calibration. None changes this row's items for this contract.)
+
+RULINGS:
+- BEST_STEP L9 (§0): "The only cap is the edge of R. There is no ball, damping, radius, fraction or trust level" — obeyed: cap at 0.999·ρ̂₃₂ "(root-test estimate)", the guard labelled; B's line search on [0, 0.999·ρ̂₃₂(u)) is a numerical guard on an estimate, no result read from 0.999.
+- BEST_STEP L23 (§1): "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: "one scalar gain per tensor in every arm; A's schedule is per tensor, not per direction".
+- BEST_STEP L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: E11 "order-1 value … cited", truncation named; ppool "a stand-in for DESIGN M3's gain, not Theorem 12's χ_k".
+- BEST_STEP L191 (§8): "Anything about more than one step or about the final loss." — obeyed: "every end-loss prediction is fact-based, none is theory"; predictions labelled "(fact-based)".
+
+R-H0p (whole revision): PASS. A: fixed per-tensor gain schedule copied from arm 1's log = a disclosed interim setting, not a theory object. B: one-step decreases at η* (O4/E11, order 1 cited) and at the real-loss line optimum (E7, a computation) — stand-ins named; g*_W "PENDING … nothing rests on it before merge". C: ppool with T = 10 fixed, disclosed. Non-finite values "classified (left R or unclassified; inside R would be a bug)". No reference optimizer used as a bar; no estimator called Theorem 11/12's object.
+
+Round-4 findings against the diff:
+1. R-H0b+ arm A level (decision-changing in r4): FIXED in kind — "constant 0.41 replaced by arm 1's logged per-tensor phase-median schedule (summary_v4.txt s5 tables L12–31, L41–60, L70–89, column g; s6 L102–121, L131–150, L160–179)". Checked: those line ranges are exactly the per-tensor tables for the three phases of each seed (header lines 11/40/69/101/130/159; emb … hb rows); summary_v4.txt md5 c356eea40f7d259b421d5666f96d33e0 matches the contract's c356eea4…. Energy-weighted phase medians quoted (s5 0.71 / 0.63 / 0.41; s6 0.70 / 0.60 / 0.30) match summary L21/L50/L79 (0.7127, 0.626, 0.4102) and L122/L151/L180 (0.6999, 0.6024, 0.2995). But see new finding N1 (within-phase match).
+2. R-H12 arm C OUT_V4: FIXED — "OUT_V4=$SCRATCH/hn_logs/bso_MSEgap_<arm>" per arm (new folders; none is bso_OH1_v4_mse; run_oh1.sh L66 honours OUT_V4); C "own RUN label, gate MSEgap, own OUT_V4".
+3. η medians: FIXED — "late η medians 0.0138 vs 0.0417 (mse_s5_a{1,2}.json diag, k > 300)".
+4. T6 "indicated": FIXED — "T6 numbers 'indicated by a 1-seed timing run' (held-out at k = 100 ÷ floor 50.83 / 26.82 / 52.78; T6 end/floor 60.16 / 36.50 / 61.30 …; RUNS.md 383–385: not a result)". Checked: held-out at k = 100 ÷ 1.28 from bso_OH1_v4_mse_T6/mse_s5_a{1,2,3}.json = 50.83 / 26.82 / 52.78; RUNS 383–385 give 60.1560 / 36.5039 / 61.2987.
+5. s6 level: FIXED — "A at s6 uses the s6 schedule"; s6 levels 0.70 / 0.60 / 0.30 stated.
+6. Labels (R-H11): FIXED — "existing results 2 seeds, MSE preliminary; every new arm 1 seed, preliminary; A's schedule, C's T = 10, B's shadow disclosed interim settings; ρ̂ a root-test estimate."
+
+New findings:
+- **N1, R-H0b+: FAIL (text/schedule-file fix; not decision-changing for the seed-5 run).** The contract says the schedule "matches the level in every phase (incl. k 50–100, where the arms separate)". The schedule is constant within each phase, at the phase median. Computed from the per-step energy-weighted gain in the run logs (mse_s{5,6}_a1.json info.steps_log g_ew), the sub-phase medians are:
+  - s5: k 1–50 0.697, k 51–100 0.735 (phase value 0.713: matches where the gap opens); k 101–200 0.731, k 201–300 0.538 (phase value 0.626: −0.10 / +0.09, about ±15%); k > 300 0.410.
+  - s6: k 1–50 0.736, **k 51–100 0.569** against the phase value 0.700 (+0.13, +23%), in exactly the window where s6's held-out ratio a1/a2 rises 1.06 → 2.68 (k 50 → 100; diag); k 101–200 0.774, k 201–300 0.517 (phase 0.602); k > 300 0.299.
+  So the claim holds for s5's separation window and fails for s6's. Since A at s6 runs only if s5 lands "between", this changes no s5 reading, but the s6 reading as written would be confounded. Fix: either build the schedule on finer phases (at least k 1–50 / 51–100 / 101–200 / 201–300 / >300) from the per-step logs, or keep phase medians and state the within-phase deviations above and that A(s6) does not match arm 1 at k 51–100. (The per-tensor values within those sub-phases are not in the summary; the steps_log has g_ew per step.)
+- **N2, R-H12: FAIL (text fix).** "a schedule file bench/mse_gap_sched_s{5,6}.json generated from those lines (md5 at commit)": the generating script (or the hand-transcription procedure and its check) is not named, and its md5 is not in the provenance plan ("New code md5s in provenance" lists run_oh1.sh, oh1.py options and mse_gap_onestep.py). Name the generator and pin its md5, plus the input summary md5 (c356eea4…) and the steps_log jsons' md5s if N1 uses them.
+- **N3, text (R-H0b, Lookups):** "RUNS L19" among the "g = 0.1 fixed-gain arms" is the OH1 grid arm 7, CE, re-implementation era ("bso_slurm/arm7 … gain=const CE … end 1.3600"); label it CE / re-implementation, or drop it from the MSE comparison context.
+- Checked, no finding: B's pools — "line search on the 256 pool (seed 6065), scored on the 1024 pool (seed 16065), overlap 0 (mse_s5_a1.log L4–6)" matches the log (overlap 0, hashlist md5s). ESTIMATORS E11 exists (L122, "[exact for Φ₁ …; truncation: order 1, R dropped]"). MEMORY_GAIN Theorem 1(a) merged. g*_W is theory/inbox/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md, PENDING as stated.
+
+Item verdicts:
+- R-H0b: PARTLY_MEASURED — PASS (search: RUNS 383–390, T6, summary_v4.txt, steps_log; "No arm separating level, fluctuation, scale or lag is measured" is true; nothing in knowledge/ or held/ answers the ablations).
+- R-H0b+: FAIL (N1).
+- R-H2: PASS ("ρ̂ a root-test estimate"; "cap-set steps labelled").
+- R-H11: PASS (labels restored; new arms 1 seed, preliminary).
+- R-H12: FAIL (N2).
+- R-H14: PASS (new item; method changed in rev 4; no move proposed).
+- R-S1: PASS ("per tensor, not per direction"; no "mode" for weight-basis directions). R-S2: PASS except N1's "matches the level in every phase" (overstated for s6).
+
+Required fixes (all text/command; a delta confirmation is enough, no full round):
+1. N1: finer-phase schedule from the per-step logs, or state the within-phase deviations (s5 101–300 ±0.10; s6 51–100 +0.13) and drop "matches … in every phase" for s6.
+2. N2: name the schedule-file generator and pin its md5 (and its inputs' md5s) in provenance.
+3. N3: label RUNS L19 as CE / re-implementation.
+
+R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
+ROW: BLOCK SIGN by=knowledge_admin:km2

@@ -241,3 +241,53 @@ SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:
 ROW: FAIL
 SIGN gate=MSEgap role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=7db557aca2642b96ab1c9fa25bea8051 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 VERDICT: BLOCK (R-H11; one text fix)
+
+# MSEgap rev 5 — closed admin (closed_admin:cm fork), delta round (SWARM_SETUP §2a), 2026-11-30
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md, md5 dbefbfe35bfcf47f9c23cd4c90b4c07c (checked); previous rev 4 md5 7db557aca2642b96ab1c9fa25bea8051
+Brief: COORD term 2 (socket 1946880, checked against ROSTER.json at HEAD e71f0c8). R-H0p on the whole revision; the rev 4 label fix; R-H0c for the changed arm C (ppool, T = 10, replacing the signed oh1v4mse_a3_s5); the row on the changed parts.
+
+RULES_AT: 1919c28 HEAD: e71f0c8 FRAME_DIFF: read
+(Frame diff 1919c28..e71f0c8: CHARTER +3 appendix lines (node 62316800 scope; signed work moves at once; node for OH1v4_MSE), SWARM_SETUP §0c. Nothing touches the closed row's items or the BEST_STEP rulings.)
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+- L191: - Anything about more than one step or about the final loss.
+- Obeyed? L9/L21: obeyed. The cap is the edge of R, estimated at 0.999·ρ̂₃₂; non-finite values are "left R or unclassified; inside R would be a bug" (rev 5 L11). L23: obeyed. "one scalar gain per tensor in every arm; A's schedule is per tensor, not per direction" (L11). L191: obeyed. "every end-loss prediction is fact-based, none is theory" (L11).
+
+## R-H0p (whole rev 5): FAIL (arm C's reading)
+- A (L24): a per-tensor gain schedule taken from arm 1's logged phase medians, applied through the const memory (b1 = 1 − g), disclosed as an interim setting (L31). Its readings are about the design's gain. Allowed.
+- B (L25): (i) O4's η* (order 1, value cited from E11, not measured); (ii) the real-loss line optimum on [0, 0.999·ρ̂₃₂(u)) searched on a disjoint 256 pool (E7). Neither is called the best step; g*_W is cited as PENDING with nothing resting on it before merge (L19). Allowed.
+- ppool is "MEMORY_GAIN's m = 1 per-tensor truncation, a stand-in for DESIGN M3's gain, not Theorem 12's χ_k" (L11). No gain is taken for χ_k. Allowed.
+- **C (L26): "C: window lag alone. ppool with a fixed window T = 10 (new `Tfix`; same estimator, current reading excluded, within-batch noise), against arm 1's T* (logged per tensor)."** Arm 1's window is T* = (2(1−g)²v_pool/ġ²)^{1/3}, re-set every `tre` steps (bench/oh1.py L113, L311–319; MEMORY_GAIN Theorem 3(iv) and §7 item 2's MSE optimum). It is logged at 7.4–223.6 per tensor for s5 k ≤ 100, and up to ~1100 later ($SCRATCH/hn_logs/bso_OH1_v4_mse/summary_v4.txt L12–31, L41–45, L70–74). By MEMORY_GAIN Theorem 3(ii) (L193: "Var=(1−χ)² v/T") and (iii) (L218–220: clip bias ≤ ½ sd), cutting the window from T* to 10 also raises the estimate's sd and its upward clip bias by about √(T*/10): about 1–5× at the k ≤ 100 T* values and up to ~10× late. The logged clip-bias bound at T* is already median 0.067 (summary_v4.txt L34). So C changes the lag AND the gain's fluctuation and upward clip bias. The upward bias is the over-gain cause the task tests (A's "with arm 2" reading names "per-step fluctuation" as a cause, L24). Calling C "window lag alone" misstates a merged theory statement (theory/MEMORY_GAIN.md Theorem 3(ii)–(iii)). Its prediction, "between or with arm 1", cannot be read as lag, since a rise in fluctuation or clip bias gives the same outcome. Not allowed as labelled.
+- No reference is used as a bar; no §8 claim is made as theory; no distributional model is used.
+
+## Rev 4 label fix (R-H11): confirmed
+- L20: "T6 indicated (1-seed timing run) that the per-step pool tracks ppool to k = 100; cap-set 91/99 vs 90/99 (s5, k ≤ 100)". The two rev 4 conclusions ("answered to k = 100 (window not the cause there)", "η* does not set the step there") are gone.
+- L31: "Labels: existing results 2 seeds, MSE preliminary; every new arm 1 seed, preliminary; A's schedule, C's T = 10, B's shadow disclosed interim settings; ρ̂ a root-test estimate." "2 seeds" now covers only the a1/a2 runs at s5/s6 (RUNS L387–390); T6 is labelled separately at L20. Fixed.
+- The non-blocking rev 4 notes are also fixed: C now runs under its own RUN label, gate MSEgap and its own OUT_V4 (CHANGES L8: "own RUN label, gate MSEgap, own OUT_V4"; L23), and "Tried before" (L37) names the g = 0.1 fixed-gain arms (RUNS L19, L389–390) and arm 1's trajectory (RUNS L387).
+
+## R-H0c, changed arm C: NOT_DONE_BEFORE
+- ppool at a fixed window T = 10 has not been measured. knowledge/RUNS.md at HEAD has no Tfix or fixed-window run. Ppool runs (oh1v4_ce_a1_*, oh1v4mse_a1_*, T6 a1) all use T*. Per-step pool runs (OH1-r3 arm 9 1.3741, RUNS L348; oh1v4_ce_a3_s5 L372; T6 a3 L385) have no window and include the current reading. F5 is a pooled stand-in along SOAP. So C is not a repeat; the differences from arm 1 are stated (L26).
+- **Dropping the signed oh1v4mse_a3_s5** (L14: "do not run oh1v4mse_a3_s5 (C replaces it; three confounded differences)"). This is decision (2) of a contract with a reason: a3_s5's gain=pool differs from ppool in three ways (current reading, two-halves noise, per step; CHANGES L8, citing MEMORY_GAIN Theorem 1(a), §4). It is a change of plan, not a result and not a closure: the window question stays open through C. STATUS.json L440 (OH1v4_MSE next: "R-H7 decision on a1_s7, a2_s7, a3_s5") is consistent with a pending decision. Not R-H9. Non-blocking: the a3_s5 RUN line stays signed in OH1v4MSE_active.md L114. When the decision is taken, the coordinator records it there and in STATUS (withdrawn, with this reason) so the line does not remain pending.
+
+## Row (changed parts)
+- R-H9 (closing): PASS. Nothing is closed. a3_s5 and a1_s7/a2_s7 are "a hold, not an adoption" (L14), and OH5 is "nothing settles OH5" (L21).
+- R-H14 (loops): PASS. New item, no move (L37: "Movement: new item; stuck loop: no").
+- R-H5 (repeat; Lookups): PASS. Lookups present and accurate at HEAD (L37); C is not a repeat (above).
+- R-H1 (object identity): FAIL. Arm C is labelled "window lag alone" (L26), but changing T from T* (7–1100) to 10 also changes the gain estimate's variance and upward clip bias (MEMORY_GAIN Theorem 3(ii)–(iii)). The arm compared is not what the text says it is.
+- R-H3 (truncations): PASS. m = 1 per tensor, O4 order 1, cap at root-test order 32; T = 10 is a disclosed setting (L31).
+- R-H4 (baseline): N/A. Internal arms on the same code and seed; no per-flop or published-SOAP comparison.
+- R-H11 (seeds and states): PASS. Labels at L31, T6 labelled at L20, and arm "between" gets seed 6 (L16).
+- Note for the theory and active admins (not my row): T = 10 is a disclosed underived constant whose value the C reading depends on (R-H6(c)). MEMORY_GAIN §7 item 2 gives the bounds T ≥ v_pool/ε², T ≤ ε/|ġ| − 1 from the run's own plug-ins.
+
+## Required fix
+1. Arm C (L26, and L8 "isolating the lag"): relabel it as "short window: less lag, larger gain fluctuation and upward clip bias (MEMORY_GAIN Theorem 3(ii)–(iii); clip-bias bound ½√(v_pool/10), against the logged 0.067 at T*)". Make the reading two-sided: "with arm 2" means lag carries the gap even though fluctuation rose; "with arm 1 / between" is not attributed to lag. Or change the arm so only the lag moves, for example T* with Theorem 3(iv)'s lag term −L_S ġ removed. Log the per-tensor sd and clip-bias bound at T = 10 next to arm 1's. This changes the method of arm C, so the theory admin re-checks it.
+
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop a1_s7/a2_s7 and do not run oh1v4mse_a3_s5; (3) whether a design task on the gain's target or on O4's scale under a noisy memory is opened
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md | **C: window lag alone.** ppool with a fixed window T = 10
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H0c
+ROW: FAIL
+SIGN gate=MSEgap role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11

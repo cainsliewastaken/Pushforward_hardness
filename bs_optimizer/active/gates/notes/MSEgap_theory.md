@@ -513,3 +513,113 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=7db557aca2642b96ab1c9fa25bea8051 items=R-H0a
 ROW: FAIL
 SIGN gate=MSEgap role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=7db557aca2642b96ab1c9fa25bea8051 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Gate note: MSEgap rev 5 (delta on rev 4's ablations): theory_admin:tm (fork), 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md`, md5 dbefbfe35bfcf47f9c23cd4c90b4c07c (37 lines). Proposer am2-proposer; not the author.
+- **Stance:** adversarial.
+- This fork also wrote the PENDING g*_W submission (theory/inbox/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md, md5 be0516ef1d1735f373cb021fb14853cf). It checks only that rev 5 cites that submission as pending; the statement's check belongs to a separate fork.
+RULES_AT: 1919c28 HEAD: e71f0c8 FRAME_DIFF: read
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop a1_s7 / a2_s7 and do not run a3_s5; (3) whether a design task on the gain's target under the step map (g*_W, once merged) or on O4's scale is opened.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md | (1) whether OH1 v5's MSE leg may build on the derived pooled gain
+
+RULINGS:
+- BEST_STEP L191: obeyed.
+- BEST_STEP L23: obeyed. A's schedule is per tensor, not per direction; there is no distributional form.
+- BEST_STEP L21: obeyed.
+- BEST_STEP L9 / L19: obeyed.
+OWNER QUESTION: none.
+
+R-H0p: PASS (on the whole revision)
+- Every arm and reading is stated in BEST_STEP / MEMORY_GAIN / ESTIMATORS terms:
+  - E11 is cited for B(i)'s order-1 part;
+  - no estimate is called the quantity;
+  - no end loss is called theory;
+  - the cap is the edge of R.
+- g*_W is cited as PENDING and nothing rests on it:
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md | PENDING (theory/inbox, tm, 2026-11-30; nothing rests on it before merge): g*_W = tr(WP)/tr(WS).
+  - Also "g*_W at these states only after its merge" in B, and "(g*_W, once merged)" in Decision (3).
+  - Note for the author (text, non-blocking): the submission's item 3(b) shows that with the design's G̃ ≠ G the target is tr(ΠG̃⁺P)/tr(G̃⁺GG̃⁺S), not tr(WP)/tr(WS). When it is merged, cite the form for G̃.
+
+## Rev-4 findings against the diff
+- **A: FIXED.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md | Reading: "with arm 1" → the level schedule carries the gap; "with arm 2" → the per-step fluctuation or per-tensor dispersion of ppool's estimate carries it, not the level.
+  - The level is now arm 1's per-tensor phase median in every phase (0.71 / 0.63 / 0.41 at s5), including the separation window, so the "with arm 2" reading now follows.
+  - Text (non-blocking):
+    - Label "phase-median schedule; within-phase drift of g not reproduced".
+    - Per-tensor dispersion of the LEVEL across tensors is kept by a per-tensor schedule. What A removes is ppool's step-to-step fluctuation and its within-phase trend, so reword "per-tensor dispersion".
+- **B: FIXED.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md | searched on the 256 pool (seed 6065, disjoint: overlap 0, mse_s5_a1.log L4–6) (ESTIMATORS E7)
+  - The line search is on the 256 pool, disjoint from the 1024 scoring pool.
+  - E11 is cited for (i)'s order-1 value.
+- **C: NOT FIXED in substance (R-H2b, R-H0a).**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md | - **C: window lag alone.** ppool with a fixed window T = 10 (new `Tfix`; same estimator, current reading excluded, within-batch noise), against arm 1's T* (logged per tensor).
+  - **The current-reading and two-halves points are resolved.** C now uses ppool's own estimator: within-batch ς̂², current reading excluded.
+  - **But a fixed T changes three things at once, not the lag alone** (MEMORY_GAIN Theorem 3, first order):
+    - the lag bias −(T+1)/2·ġ (3(iv));
+    - the sd √((1−χ)²v/T) (3(ii));
+    - the clip bias ≤ ½ sd (3(iii)).
+    Shorter T lowers the first and raises the other two, so "lag alone" does not hold. C is a window-LENGTH arm: lag traded against noise.
+  - **Theory plus logs already bound the lag's effect on g.** Computed this round from the logged fields (mse_s{5,6}_a1.json, per tensor-step medians [q90]):
+    - lag bias: 0.035 [0.16] (k ≤ 100), 0.013 [0.09] (k 101–300), 0.025 [0.08] (k > 300) at s5; 0.024 / 0.005 / 0.014 at s6;
+    - T: 34 / 18 / 39 at s5; 28 / 8 / 12 at s6;
+    - clip bias: 0.044 / 0.044 / 0.039 at s5.
+  - The lag shifts g by ≲ 0.035 at the median, against a level gap g − 0.1 of 0.2–0.6. At T = 10:
+    - the late lag bias falls to about 0.007 (s5);
+    - the clip bias rises to about 0.076 (×√(39/10));
+    - the net g shift is about +0.02 to +0.04 (C's late gain slightly higher, not lower);
+    - at s6 late, T* ≈ 12 ≈ 10, so C ≈ arm 1.
+  - So whether the lag could move g toward 0.1 is decided, as a computation from Theorem 3(iv) and the logged lagbias: it cannot, at first order. C can only test whether a ±0.04 change in g crosses the end-loss midpoint, and A's schedule already covers level effects.
+  - **Fix, one of:**
+    - (a) drop C and cite the logged lag-bias bound as the answer for cause (vi) (R-H0a computation), saving 9.8e13 flops;
+    - (b) relabel C "window length (lag against noise, MEMORY_GAIN Theorem 3(ii)–(iv))", read "with arm 2" as "window length carries it", and state the theory-plus-logs prediction above.
+
+## Row
+- **R-H0: PASS.**
+- **R-H0a: PARTLY_ANSWERED.**
+  - Decided and cited:
+    - Lemma 0(ii) and Theorem 5's per-step excesses (the ĝ plug-in, ≈ 30× early, ≈ 1–10× late);
+    - E11 for B(i);
+    - Theorem 3(ii)–(iv) with the logged lagbias, clipb and sd, which fix the size of the window's effect on g (C).
+  - Pending: g*_W.
+  - Not decided: any arm's end loss (§8).
+- **R-H00: PASS.** Text: C as written has low decision value (above).
+- **R-H1: PASS.** A's schedule, B's shadow and sets, and C's estimator are the named objects.
+- **R-H1b:** precondition. `gain=sched`, `Tfix`, `shadowc`, `save`, the schedule files and bench/mse_gap_onestep.py are new. Points to check:
+  - for `gain=sched`, b1 is set per step in param_groups' betas (oh1.py:271 sets it once at init; :408 reads it per step);
+  - the const-path bias correction 1 − b1^t (:451–456, :501) assumes a constant b1; this is negligible for t ≥ 100 at b1 ≤ 0.6, but must be stated;
+  - the schedule lines must match summary_v4.txt.
+- **R-H2: PASS.**
+- **R-H2a: PASS.** B's line-search and score sets are disjoint.
+- **R-H2b0: PASS.**
+- **R-H2b: FAIL.** C's "lag alone" misattributes: it changes three terms of Theorem 3.
+- **R-H3: PASS.**
+- **R-H6: PASS.** The schedule, T = 10 and g = 0.1 are disclosed interim settings.
+- **R-H7: PASS.**
+- **R-H8: PASS.** Cost checked:
+  - A and C: 600 × 1081 F × 1.51e8 = 9.8e13 each;
+  - B: 8.2e13 + 2.3e12;
+  - smokes: 3 × 20 × 1085 F × 1.51e8 = 9.8e12;
+  - total ≈ 2.9e14 (checked).
+- **R-H11: PASS.**
+- **R-H14: PASS.**
+
+## Theory admin's predictions
+- **A.**
+  - Theory, per step (Lemma 0(ii); Theorem 3(ii) sd 0.06–0.09): A's S-weighted estimation error is about arm 1's minus ppool's fluctuation term S·sd², about 0.004–0.008 S. That is small against arm 2's 0.04–0.27 S.
+  - Fact-based: with arm 1 50%, between 35%, with arm 2 15%.
+- **B.**
+  - Theory: (i)'s order-1 value is ½|d_GN|²_G cos²_G (E11).
+  - Fact-based:
+    - u_c larger at η* at k = 60: 65%;
+    - u_c larger late: 60%;
+    - u_c larger at the line optimum (disjoint search set): 55%.
+- **C.**
+  - Theory plus logs (Theorem 3(ii)–(iv), first order): C's late g lies within +0.02 to +0.04 of arm 1's at s5, and ≈ arm 1's at s6.
+  - Fact-based: "with arm 1" 80%, "between" 15%, "with arm 2" 5%.
+- **Routing:** nothing has run, so no SCORED miss is routed.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H0a
+ROW: FAIL
+SIGN gate=MSEgap role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
