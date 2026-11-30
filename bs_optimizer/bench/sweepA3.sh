@@ -77,15 +77,8 @@ if [ -z "${A3_DEBUG:-}" ] && [ -n "$(git -C $GITDIR status --porcelain -- $SCOPE
   echo "ABORT: bs_optimizer/bench or a pinned file has uncommitted changes (see $OUT/provenance.txt)"; exit 3
 fi
 if [ -z "${A3_DEBUG:-}" ]; then   # check_repro gate (run_a1s1b_red.sh l.21, 47-51)
-  REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
-  if [ "$REPRO_GOT" != "1.3642" ]; then
-    echo "ABORT: the check_repro log of this node (${REPRO_LOG:-none}) does not show end/floor 1.3642 (got '$REPRO_GOT')" | tee -a $OUT/provenance.txt; exit 3
-  fi
-  HEAD_T=$(git -C $GITDIR log -1 --format=%ct -- bs_optimizer/bench)
-  if [ "$(stat -c %Y "$REPRO_LOG")" -le "$HEAD_T" ]; then
-    echo "ABORT: check_repro log $REPRO_LOG is older than the last bs_optimizer/bench commit" | tee -a $OUT/provenance.txt; exit 3
-  fi
-  echo "REPRO OK ($REPRO_GOT on $(hostname); log $REPRO_LOG, newer than the last bench commit)" | tee -a $OUT/provenance.txt
+  RO=$(./repro_ok.sh "${REPRO_LOG:-}") || { echo "ABORT: $RO" | tee -a $OUT/provenance.txt; exit 3; }  # v5.1 (G1): one verifier, repro_ok.sh
+  echo "$RO" | tee -a $OUT/provenance.txt
 else
   echo "check_repro gate skipped (DEBUG RUN)" >> $OUT/provenance.txt
 fi

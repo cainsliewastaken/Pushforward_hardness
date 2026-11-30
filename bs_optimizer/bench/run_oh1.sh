@@ -87,16 +87,11 @@ if [ -n "$OWNPID" ] && [ "$(awk '{print $1}' "$LOCKDIR/owner" 2>/dev/null)" = "$
   P=$$; while [ -n "$P" ] && [ "$P" -gt 1 ]; do [ "$P" = "$OWNPID" ] && { INSIDE=1; break; }; P=$(awk '{print $4}' /proc/$P/stat 2>/dev/null); done
 fi
 RQ() { if [ $INSIDE = 1 ]; then shift; "$@"; else $BENCH/runq.sh "$@"; fi; }
-repro() {
-  if [ -n "${REPRO_LOG:-}" ] && [ -f "$REPRO_LOG" ]; then
-    G=$(grep '^ARM' "$REPRO_LOG" | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
-    [ "$G" = "1.3642" ] && echo "REPRO OK ($G from the lane's log; log $REPRO_LOG)" || echo "REPRO FAIL: REPRO_LOG $REPRO_LOG gives '$G'"
-  elif [ $INSIDE = 1 ]; then      # check_repro.sh's own check, run directly (we already hold the lock)
-    L=$OUT/check_repro_inline.log
-    env YSEED=5 YLOSS=ce YARMS='[{"opt":"soap","lr0":0.02}]' shifter --image=nersc/pytorch:26.01.01 python -u $BENCH/bso.py 600 > $L 2>&1
-    G=$(grep '^ARM' "$L" | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
-    [ "$G" = "1.3642" ] && echo "REPRO OK ($G inline under the held lock; log $L)" || echo "REPRO FAIL: expected 1.3642, got '$G' (log $L)"
-  else $BENCH/check_repro.sh; fi
+repro() {   # v5.1 (G1): every path goes through repro_ok.sh; the old inline run under the held lock wrote a log without
+            # the check_repro trailer, so it is gone: inside the lock, the lane's REPRO_LOG is required
+  local L="${REPRO_LOG:-}"
+  if [ -z "$L" ] && [ $INSIDE = 0 ]; then L=$($BENCH/check_repro.sh | sed -n 's/^REPRO OK (.*; log \(.*\))$/\1/p'); fi
+  $BENCH/repro_ok.sh "$L" || true
 }
 if [ -n "$CONTRACT" ]; then   # F2: the contract is committed and is the audited one
   git -C $GITDIR ls-files --error-unmatch "$CONTRACT" >/dev/null 2>&1 || { echo "ABORT: contract $CONTRACT not committed"; exit 3; }

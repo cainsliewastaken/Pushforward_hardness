@@ -35,6 +35,8 @@ START=$(prov)
   echo "check_repro log: ${REPRO_LOG:-not given}"
   echo "== START"; echo "$START"; } > $OUT/provenance.txt
 if [ -n "$(git -C $GITDIR status --porcelain -- $SCOPE)" ]; then echo "ABORT: bs_optimizer/bench or a pinned file has uncommitted changes (see $OUT/provenance.txt)"; exit 3; fi
+RO=$(./repro_ok.sh "${REPRO_LOG:-}") || { echo "ABORT: $RO" | tee -a $OUT/provenance.txt; exit 3; }  # v5.1 (G1): one verifier, repro_ok.sh
+echo "$RO" | tee -a $OUT/provenance.txt
 for S in 5 6 7; do
   for L in ce mse; do
     if [ $L = ce ]; then R=$CE_R; else R=$MSE_R; fi

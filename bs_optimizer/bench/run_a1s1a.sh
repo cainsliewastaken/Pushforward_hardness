@@ -44,8 +44,8 @@ START=$(prov)
   echo "== START"; echo "$START"; } > "$P"
 if [ -n "$(git -C $GITDIR status --porcelain -- $SCOPE)" ]; then echo "ABORT: bs_optimizer/bench or a pinned file has uncommitted changes" | tee -a "$P"; exit 3; fi
 if [ "$(md5sum < $TFC | cut -c1-32)" != "$TFC_MD5" ]; then echo "ABORT: tf_check.py md5 is not the audited $TFC_MD5" | tee -a "$P"; exit 3; fi
-REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
-if [ "$REPRO_GOT" != "1.3642" ]; then echo "ABORT: the check_repro log of this node (${REPRO_LOG:-none}) does not show end/floor 1.3642 (got '$REPRO_GOT')" | tee -a "$P"; exit 3; fi
+RO=$(./repro_ok.sh "${REPRO_LOG:-}") || { echo "ABORT: $RO" | tee -a "$P"; exit 3; }  # v5.1 (G1): one verifier, repro_ok.sh
+echo "$RO" | tee -a "$P"
 
 shifter --image=$IMG python -u a1s1a.py > "$YOUT/run.log" 2>&1
 RC1=$?

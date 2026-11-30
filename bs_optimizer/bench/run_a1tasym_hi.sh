@@ -32,7 +32,7 @@ prov() {
   md5sum $FILES
 }
 START=$(prov)
-REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p' | tail -1)
+RO=$(./repro_ok.sh "${REPRO_LOG:-}"); RO_RC=$?  # v5.1 (G1): one verifier, repro_ok.sh
 { echo "host $(hostname) pid $$ start $(date -Is)"
   echo "gpu $(nvidia-smi --query-gpu=name,uuid,driver_version --format=csv,noheader 2>/dev/null)"
   echo "image $(shifterimg lookup $IMG 2>/dev/null) ($IMG)"
@@ -41,9 +41,9 @@ REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\
   echo "check_repro log: ${REPRO_LOG:-none found on $(hostname)}; its ARM line: $(grep -h '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | tail -1)"
   echo "== START"; echo "$START"; } > "$P"
 if [ -n "$(git -C $GITDIR status --porcelain -- $SCOPE)" ]; then echo "ABORT: bs_optimizer/bench or a pinned file has uncommitted changes" | tee -a "$P"; exit 3; fi
-if [ "$REPRO_GOT" != "1.3642" ]; then echo "REPRO FAIL" | tee -a "$P"
-  echo "ABORT: the check_repro log of this node (${REPRO_LOG:-none}) does not show end/floor 1.3642 (got '$REPRO_GOT')" | tee -a "$P"; exit 3; fi
-echo "REPRO OK" | tee -a "$P"
+if [ $RO_RC -ne 0 ]; then echo "REPRO FAIL" | tee -a "$P"
+  echo "ABORT: $RO" | tee -a "$P"; exit 3; fi
+echo "$RO" | tee -a "$P"
 PRED_MD5=7a0a52be881942fafb7315f76df3bf0c   # frozen at commit 4d7c950 (code audit m3)
 if [ "$(md5sum < "$PRED_ABS" | cut -c1-32)" != "$PRED_MD5" ]; then echo "ABORT: predictions file md5 is not the frozen $PRED_MD5" | tee -a "$P"; exit 3; fi
 if ! git -C $GITDIR ls-files --error-unmatch "$PRED_ABS" >/dev/null 2>&1 || ! git -C $GITDIR diff --quiet HEAD -- "$PRED_ABS"; then

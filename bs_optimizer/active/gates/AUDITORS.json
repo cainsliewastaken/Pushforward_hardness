@@ -1,0 +1,7 @@
+{
+ "closed": ["closed_admin:c4"],
+ "theory": ["theory_admin:t6", "theory_admin:t7"],
+ "knowledge": ["knowledge_admin:k5"],
+ "active": ["active_admin:a4"],
+ "code": ["code_auditor:code3"]
+}

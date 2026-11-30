@@ -16,8 +16,7 @@ GITDIR=~/Pushforward_hardness
 IMG=nersc/pytorch:26.01.01
 PRED_ABS=$(readlink -f "$YPRED")
 REPRO_LOG=$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | head -1)
-REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p' | tail -1)
-if [ "$REPRO_GOT" = "1.3642" ]; then REPRO="REPRO OK"; else REPRO="REPRO FAIL (log ${REPRO_LOG:-none}, got '$REPRO_GOT')"; fi
+if RO=$(./repro_ok.sh "${REPRO_LOG:-}"); then REPRO="$RO"; else REPRO="REPRO FAIL ($RO)"; fi  # v5.1 (G1): one verifier, repro_ok.sh
 FILES="run_a1tasym_check.sh a1tasym_check.py rootR.py $PRED_ABS $YIN/results.json"
 SCOPE="bs_optimizer/bench $PRED_ABS"   # what a run uses: the bench code and its pinned files (owner rule, charter appendix)
 provcmp() {   # owner rule: only bs_optimizer/bench and the pinned files count; doc-only commits never fail a run

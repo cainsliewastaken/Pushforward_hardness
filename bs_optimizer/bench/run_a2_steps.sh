@@ -67,10 +67,8 @@ done
 echo "F1C JSON OK" | tee -a "$P"
 if [ "$DEBUG" != 1 ]; then
   [ -z "$(git -C $GITDIR status --porcelain -- $SCOPE)" ] || abort "bs_optimizer/bench or a pinned file has uncommitted changes"
-  REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')
-  [ "$REPRO_GOT" = "1.3642" ] || abort "the check_repro log of this node (${REPRO_LOG:-none}) does not show 1.3642 (got '$REPRO_GOT')"
-  [ "$(stat -c %Y "$REPRO_LOG")" -gt "$(git -C $GITDIR log -1 --format=%ct -- bs_optimizer/bench)" ] || abort "check_repro log is older than the last bs_optimizer/bench commit"
-  echo "REPRO OK ($REPRO_GOT; $REPRO_LOG)" | tee -a "$P"
+  RO=$(./repro_ok.sh "${REPRO_LOG:-}") || abort "${RO#REPRO NOT OK: }"  # v5.1 (G1): one verifier, repro_ok.sh
+  echo "$RO" | tee -a "$P"
   git -C $GITDIR ls-files --error-unmatch "$CONTRACT" >/dev/null 2>&1 || abort "contract $CONTRACT not committed"
   [ "$(md5sum < $GITDIR/$CONTRACT | cut -c1-32)" = "$YCONMD5" ] || abort "contract md5 is not YCONMD5 $YCONMD5"
   if [ $SMOKE = 0 ]; then

@@ -58,9 +58,8 @@ START=$(prov)
   echo "== START"; echo "$START"; } > "$P"
 abort() { echo "ABORT: $*" | tee -a "$P"; exit 3; }
 [ -z "$(git -C $GITDIR status --porcelain -- $SCOPE)" ] || abort "bs_optimizer/bench or a pinned file has uncommitted changes"           # [34]
-REPRO_GOT=$(grep '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | sed -n 's/.*end\/floor \([0-9.]*\).*/\1/p')          # [36-37]
-[ "$REPRO_GOT" = "1.3642" ] || abort "the check_repro log of this node (${REPRO_LOG:-none}) does not show end/floor 1.3642 (got '$REPRO_GOT')"
-echo "REPRO OK ($REPRO_GOT on $(hostname); log $REPRO_LOG)" | tee -a "$P"
+RO=$(./repro_ok.sh "${REPRO_LOG:-}") || abort "${RO#REPRO NOT OK: }"          # [36-37]  # v5.1 (G1): one verifier, repro_ok.sh
+echo "$RO" | tee -a "$P"
 # predictions pinned: committed at HEAD, unchanged, md5 (R-H12a)
 git -C $GITDIR ls-files --error-unmatch "$PRED" >/dev/null 2>&1 || abort "predictions $PRED not committed"
 git -C $GITDIR diff --quiet HEAD -- "$PRED" || abort "predictions $PRED differ from HEAD"
