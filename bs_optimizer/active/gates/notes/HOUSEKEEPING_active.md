@@ -184,3 +184,61 @@ Non-blocking:
 - SUMMARY line range L47–L55;
 - A4's STATUS.json status field, for the coordinator.
 SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=FIX by=active_admin:am items=2,3,5
+
+## Check of routing proposals rev 3 (active_admin:am, separate fork, did not write it), HEAD a5300f5
+File: bs_optimizer/active/inbox/2026-11-30_1301_active-admin-am_routing-proposals.md, rev 3 (136 lines, untracked). Fix list: section "Check of routing proposals rev 2" above (items 1–5). Text-only check, except T-c's Needed? block and cost, which are checked in full. A check of proposals before they go to the owner, not a four-admin audit.
+RULES_AT: 1919c28 HEAD: a5300f5 FRAME_DIFF: read
+(Frame diff read: CHARTER node rule; SWARM_SETUP §0c, the standing jobs and R-S2 coverage. Nothing in it touches this check beyond §0c's "the active admin answers each request".)
+
+### R-H0p on the changed lines — PASS
+- L101–L102: the scaled excess is "[truncation: order 1; Φ₁, R dropped]", measured against the current kernel (CHARTER L393). At k = 400 the capped scale is labelled "cap-set" and reported apart from the cap-free reading.
+- L104: the held identity is "not relied on until merged into theory/" (WORKER_GUIDE §1(b)).
+- L117: the cap stays the edge-of-R estimate. L118: L = 10 is labelled preliminary. No end-loss or multi-step claim; no bar.
+
+### Fix 1, T-c Needed? block (full) — PASS
+- R-H0a (L104): DESIGN O3 (the G-norm error equals the excess of the order-1 objective) plus O4 (the closed-form scale along u) give Φ₁(η*u) at any u, so the scaled excess is a computation, as stated. What the theory does not decide, which of readings (i)–(iii) holds, is said.
+- R-H0b (L105): results.json item2 holds, per lag, e, O3_excess (unscaled), cg_residuals at 64/250, caps.{24,32}.{m32,cap_set} and dec_F. No Φ₁ at the scaled point is stored. RUNS.md L382 is the row.
+- `$SCRATCH/hn_logs/bso_P7_item2/out/tensors/` exists and is empty (`ls -A`: nothing), so u_L must be recomputed, as stated.
+- R-H0c (L106): none in closed/ or on hold; predecessors P7 items 1–3. Correct.
+
+### Fix 2, grid, stop condition and cost (full) — PASS
+- L108 and L116 now name the same grid: k ∈ {400, 500, 550} × L ∈ {0, 5, 10, 30}, 12 solves, with L = 5 at 400 included.
+- Unit costs, from contract ecec34f6 L136–L138:
+  - a G product on 1024 sequences ≈ 1.45e10 flops; the file's 1.44e10 = 1.8e13 / (5 × 250) agrees;
+  - fixed cost per direction 1.2e11 + 1.65e12 = 1.77e12; × 12 = 2.1e13.
+- Flops: 12 × 800 × 1.44e10 + 2.1e13 = 1.59e14 (written 1.6e14). At the 2000-iteration cap: 12 × 2000 × 1.44e10 + 2.1e13 = 3.67e14 (written 3.7e14).
+- Wall: results.json item2 seconds 229.6 / 238.1 / 225.1 at k = 400 / 500 / 550 for ≈ 4.1e13 each gives 5.6e-12 s per flop. So 1.59e14 → 890 s ≈ 15 min, and 3.67e14 → 2060 s ≈ 34 min (written 35). Item 2's total 4 × 4.1e13 = 1.64e14, so the ratio is 1–2.3×. All correct.
+- Iteration count (L109): recomputed from cg_residuals.64/.250.
+  - Geometric: k = 500, L = 5: 0.5564 → 0.2526 gives 633 iterations to 0.05. k = 400, L = 30: 0.8275 → 0.3985 gives 780.
+  - Power law: the same pairs give ≈ 4100 and ≈ 12000.
+  - Both ranges match "630–800" and "4000–12000". The uncertainty is stated, not resolved, and the 2000-iteration cap bounds the cost.
+- A solve that hits the cap is reported with its residual as "not resolved", and nothing is tightened past the cap (L109, L116). Honest.
+- Non-blocking: under the power-law case most solves end "not resolved"; the file leaves what follows to L118 (L = 10 stands). One clause in the stop condition ("if no (k, L) at 500/550 resolves, L = 10 stands and the rule is unchanged") would make it explicit.
+- Non-blocking: L99 says "T-c (small)" and L115 "small to medium"; one wording.
+
+### Fix 3, k = 400 — PASS
+- results.json item2.400.dirs, "o L=0/5/10": caps.32.cap_set True, m32 0.9893 / 0.9811 / 0.9827. "o L=30/100": False, 0.6724 / 0.3077. L91 and L102 match.
+- At 500 and 550 every "o L" is cap_set False (m32 0.670–0.675 and 0.449 at 500; 0.452–0.458 and 0.209 at 550), and (ref) is True. L91 matches.
+
+### Fix 4, T-a — PASS
+- L42: AF1 is out of scope ("no Adam states are saved"). `$SCRATCH/hn_logs/bso_diag/` holds only the 0.003 Adam logs/jsons and SOAP logs/jsons, no states.
+- The stop condition fires "when that verdict is recorded, either way"; F2 and F8 are each marked stands or falls. It matches the method (L41).
+
+### Fix 5, INDEX.md — PASS at rev 3; one count is now stale (not this revision's)
+- At rev 3, the header (L2, recounted at 47aa61e) said 27 files.
+- Since then the Job 3 fork added `2026-11-30_1313_active-admin-am_A1-A6-review.md` (13:14) with its own INDEX row, so the directory now holds 28 files (26 + README.md + INDEX.md). Every file has exactly one row.
+- The header needs 28 when Job 3's work is checked. That is the Job 3 checker's item, not a fix to rev 3.
+- The rev 3 row (L30) is right.
+
+### Nothing else changed
+- No rev-2 copy was kept (untracked file), so this was checked against the CHANGES list (L131–L136) and the rev-2 check's line references. Every line rev 2's check cited outside the five fixes reads as that check quoted it (L34, L36, L39, L42–L43, L74, L81, L91–L93, L95, L99–L101). No other change was found.
+
+### Index line set (on CONFIRMED, as briefed)
+- active/inbox/INDEX.md L31: `2026-11-30_1303_knowledge-admin-km_R-S2-requests.md` status set to "answered by 2026-11-30_1301_active-admin-am_routing-proposals.md (rev 3)", replacing "proposals for the owner, unopened; answered of record by …".
+
+VERDICT: CONFIRMED
+Non-blocking:
+1. T-c stop condition: one clause for the all-"not resolved" case (L = 10 stands).
+2. T-c effort: "small" (L99) vs "small to medium" (L115).
+3. INDEX.md header count 27 → 28, after Job 3's file (for the Job 3 check).
+SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=CONFIRMED by=active_admin:am items=1,2,3,4,5
