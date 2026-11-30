@@ -54,3 +54,63 @@ SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:
 ROW: FAIL
 SIGN gate=MSEgap role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=64eb1dc31028302c891d652167af6883 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 VERDICT: BLOCK
+
+# MSEgap rev 2 — closed admin (closed_admin:cm fork), full round (method changed), 2026-11-30
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md, md5 475ff2cb3409f5b88338a149cb67d4df (checked); previous rev 1 md5 64eb1dc31028302c891d652167af6883
+Brief: COORD term 2 (socket 1946880, checked against ROSTER.json at HEAD 1ce9609). Row: R-H0p, R-H0c first, then R-H9, R-H14, R-H5, R-H1, R-H3, R-H4, R-H11.
+
+RULES_AT: 1919c28 HEAD: 1ce9609 FRAME_DIFF: read
+(Frame diff 1919c28..1ce9609: CHARTER +3 appendix lines (node approvals; signed work moves at once; node for OH1v4_MSE), SWARM_SETUP §0c (+21: standing jobs, debt_check, misses routed to why-tasks). None changes the closed row or R-H0p.)
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+- L189: - The per-mode form of the expected residual for cross-entropy.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed? L191: obeyed. The end-loss gap is "fact-based" (contract L12), and "the multi-step gap (§8)" is listed under "Not decided" (L19). L189: obeyed, since the contract is MSE only. L21: obeyed: "ppool is MEMORY_GAIN's m = 1 per-tensor truncation, a stand-in for DESIGN M3's gain, not BEST_STEP Theorem 12's χ_k" (L12). L9: obeyed: "the cap is the edge of R, estimated at 0.999·ρ̂₃₂, steps labelled cap-set, class L/U kept, none read 'inside R'" (L12). L23: obeyed as theory (no per-direction gain is proposed, and no law is called a result). Method (b), however, uses "moment-matched law [illustration]" (L26) to form a null; see R-H0p item 3.
+
+## R-H0p (premise, whole rev 2): PASS
+Options and reading rules, restated in BEST_STEP terms:
+1. Why question (L2): why the derived, time-averaged per-tensor pool (a stand-in for M3's weight-basis gain) ends 11.35 / 10.63 × floor on MSE against 3.99 / 3.93 for g = 0.1 (seeds 5, 6), while CE ties. This is a fact-based multi-step question, labelled as such. Allowed. Checked: bso_OH1_v4_mse/summary_v4.txt (md5 c356eea4…) L4 "end/floor 11.3533", L94 "10.6270", L184 "3.9891", L199 "3.9337"; bso_OH1_v4_ce/summary_v4.txt L340 "mean 0.004346, SE 0.01626 (2 dof)".
+2. The shadow χ̂ is "named MEMORY_GAIN Theorem 1's clipped single reading, never χ" (L6). The (g − χ̂)² comparison that read the shadow as χ is deleted (L6). This removes the estimator-for-χ reading. Allowed.
+3. (b) "Single-common-gain null (heterogeneity)": "one common χ = the pool's unclipped ĝ_t, f = 31, logged κ_u, moment-matched law [illustration]; null sampling error by bootstrap over steps. Heterogeneity supported only where the logged spread exceeds the null's by more than that error; otherwise 'not supported' or 'not resolved'" (L26). The null is a modelled law, labelled an illustration, used in a diagnostic reading rule, not as theory. The quantiles q50/q95 of a clipped single reading depend on the law beyond its matched moments, so a "not supported" reading is conditional on the illustration. On the closed row this does not block: no outcome of (b) closes, adopts or shelves anything (Decision (3), L15, only proposes a new task if (b) is unresolved). NOTE for the theory admin, whose row owns this: if the null is judged a design choice under L23, it is an OWNER QUESTION. Either way, label (b)'s outcomes "conditional on the moment-matched illustration", and read "not supported" as "not resolved" wherever the decision in (3) would turn on it.
+4. (a) cap: "supported only if bind / class-L differences track the per-step held-out gap" (L25). Steps are cap-set, and none is read as inside R. Allowed.
+5. (c)–(f): clip bias, a bug traced against MEMORY_GAIN §7 / Theorem 3, step map (v) with arm 2's Σς̂² "a labelled stand-in" (L29), and lag (vi). Each names its deciding quantity and keeps "not resolved" as an outcome (L16). Allowed. A miss is not called a theory gap: (d) is the bug check of R-H2b, and causes (v)/(vi) are stand-in and estimator causes. Allowed.
+6. Decision (2), "drop oh1v4mse_a1_s7 / a2_s7 ... 2-seed preliminary, a hold not an adoption" (L15), is run scheduling, not a closure. Allowed. "OH1 v5's MSE leg holds until (b) and (e) are resolved (R-H7)" (L35) is a hold. Allowed.
+No reference is used as a bar. No §8 claim is made as theory. No new GPU run (L3, L38).
+
+## R-H0c (FIRST): NOT_DONE_BEFORE
+- OH5, now cited and reconciled. Contract L21: "OH5 (ON_HOLD L113–119, L195–198; closed/SUMMARY L43): a measured per-tensor gain gave 9.71 vs 10.60 on MSE (1 seed, re-implemented variant, C6 caveat) — the opposite sign. Reconciled in (b)/(e): OH5 used no transport, a per-step gain and SOAP's moments ... Nothing here settles or closes OH5; a cause found here is input to OH5's settle step 1." Checked at HEAD: ON_HOLD L113 "## OH5. A measured per-tensor gain in place of SOAP's fixed $\beta_1$", L119 "MSE, rate 0.02: 9.71 against the variant's 10.60, the same flops", L198 "Settlement step 1 (R-H7)"; closed/SUMMARY L43 matches. Addressed.
+- OH1-r3 miss (STATUS.json L156 "superseded by the OH1v4 entry ... OH1-r3 RUN lines are not to be run"): a different estimator (pi1) and loss (CE); not a repeat.
+- P3 / MEMORY_GAIN.md: gives the per-step excess (Lemma 0(ii), Theorem 5), not the multi-step gap. Cited as decided where it is (L19).
+- OH1 v4 runs and SCORED lines: RUNS.md L383–390 (T6 a1–a3, smoke, the four MSE arms; checked) and OH1v4MSE_theory.md L114–131. The new method reads logged JSONs only (L24), for a split by cause that no fact or note has (L20 "Split by cause: not measured"). Not a repeat. The only further run named, a3_s5, is already signed (L15) and is not run by this contract.
+- OH1v4MSE_theory.md L195 "R-H2b SUPERSEDED (MSE gain diagnosis)" is cited (L7), so heterogeneity is under test, not decided. Consistent.
+- closed/README C6, C8–C11 and closed/SUMMARY: no entry covers ppool on MSE.
+- STATUS.json: the item is new; no move. It asks a why question (L2).
+
+## Rev 1 findings, against the diff
+1. Cite and reconcile OH5: FIXED (L8 "closed 1–2 → OH5 cited and reconciled (R-H0c, Lookups)"; L21; L43 "Tried before: OH5 (on hold; opposite MSE sign, reconciled above)"). Text-only remainder (non-blocking): the stop condition (L16) lists "(a)–(f) ... and (1)–(3) answered" but not the OH5 applicability check that L21 promises. Add "and, for the cause(s) found, whether it applies to OH5's setting (no transport, per-step gain, variant, rate 0.02)". L21 omits the rate (OH5 is at MSE rate 0.02) and that OH5 ran on the bso.py variant, not OH1's design. Add both to the listed differences.
+2. "OH1-r3 ... closed" → "superseded": FIXED (L21 "OH1-r3: superseded, RUN lines not to be run (STATUS.json L156)"; L43 "OH1-r3 (superseded)"). No remaining use of "closed" for OH1-r3.
+
+## Row
+- R-H9 (closing): PASS. Nothing is closed. L21 says "Nothing here settles or closes OH5". Dropping s7 is scheduling, labelled "a hold not an adoption" (L15).
+- R-H14 (loop): PASS. "Movement history: OH1v4, OH1v4_MSE; new item. Stuck loop: no." (L43). No move proposed.
+- R-H5 (not a repeat; Lookups present and accurate): PASS. Lookups are present (L40–43). Cited lines check: summary_v4 L4/L9/L67/L94/L99/L157/L184/L199; T6 summary L32 "g_t >= 0.4 on 99 steps (INVESTIGATE before the runs)"; OH1v4MSE_knowledge.md L84 "The clip bias bound at s5, k ≤ 100 is 0.06684"; OH1v4MSE_theory.md L195; AF2 MSE "0.016–0.741" (knowledge/adam/FACTS.md L26); RUNS.md 383–390; ON_HOLD and closed/SUMMARY lines above. One text-only, non-blocking fix: "clipb = ½√(v_pool/T*) (0.035–0.067)" (L27, L9). The arm-1 THEORY CHECKS medians are 0.06684, 0.03355, 0.03896 (s5) and 0.03473, 0.03225, 0.03272 (s6) (summary_v4.txt L34, L63, L92, L124, L153, L182), so the range is 0.032–0.067.
+- R-H1 (object identity): PASS. ppool is a stand-in (L12). The shadow is Theorem 1's clipped single reading, "never χ" (L6). Arm 2's noise share is computed with "arm 1's Σς̂² as a labelled stand-in" (L29). The cap is estimated and labelled cap-set (L12).
+- R-H3 (truncations): PASS. m = 1, per-tensor pooling (L12); phases as a stated split (L24); the illustration null is labelled (L26); "every bracket with its width" (L31).
+- R-H4 (baseline): N/A. No per-flop or reference claim; the design arm is compared with its own const arm on the same code (F/step 1085.6 vs 1081.1, summary L4, L184).
+- R-H11 (seeds and states): PASS, labelled "2 seeds, 1 bench, MSE preliminary" (L31). Dropping s7 keeps any found cause a 2-seed preliminary account: a hold, not an adoption (L15, L35).
+
+## Non-blocking text fixes (to the author, with the next revision)
+1. L16 / L21: add OH5 applicability to the stop condition; list the rate 0.02 and the bso.py variant among OH5's differences.
+2. L9 / L27: clip-bias range 0.032–0.067 (summary L34–L182 medians).
+3. L26: label (b)'s outcomes "conditional on the moment-matched illustration" (theory admin to rule whether it is an OWNER QUESTION).
+
+DECISION: whether OH1 v5's MSE leg may build on the derived pooled gain; whether oh1v4mse_a1_s7 / a2_s7 run; whether any further run is needed
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md | Nothing here settles or closes OH5; a cause found here is input to OH5's settle step 1.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=475ff2cb3409f5b88338a149cb67d4df items=R-H0c
+ROW: PASS
+SIGN gate=MSEgap role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=475ff2cb3409f5b88338a149cb67d4df items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+VERDICT: PASS
