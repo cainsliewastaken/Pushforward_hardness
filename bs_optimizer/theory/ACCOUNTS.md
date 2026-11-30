@@ -106,7 +106,7 @@ Item by item: `$SCRATCH/hn_logs/held/theory_admin3/scoring_unscored.md`. It was 
   - "region = {ρ̂₃₂ > 1}, the root-test estimate of R at order 32 [truncation: finite K];
   - 24→32 change at these points +1.1% to +12.5% (measured), a self-consistency spread, not an error bound against R;
   - no error bound against R exists at these points".
-- **Keep "2–9%" only where measured:** the stage-1a points, at ρ̂ ≈ 2.5.
+- **Keep "2–9%" only where measured:** the stage-1a points, at ρ̂ ≈ 2.5, as the stage-1a self-consistency spread, not an error (owner, 2026-11-29: the 24→32 change is a spread; charter §2).
 - **R-H2a consequence:** a decision needing about 10% precision on whether a point is on the edge cannot rest on order 32 alone near the edge. Report both orders, and where they disagree on edge membership, the verdict is "undetermined at K = 24/32".
 - **The same holds at F20's corners** (correction C2, 2026-11-29; knowledge FLAG-6): their 24→32 changes are 5.0–11.8% (knowledge admin's measurement), and F18's lbmin point 12.5%. Contracts that label the root-test region "error 2–9%" at solver or edge points (P2 rev 5.2; A1 1b reduced v3) carry the corrected label above. The contract text belongs to the active admin.
 - **This is a fact-label change, routed to the knowledge admin for F18/F19 (and F20).** theory/ only states the rule.

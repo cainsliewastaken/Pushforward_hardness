@@ -14,7 +14,7 @@ Merged by theory admin instance t6, 2026-11-29, from `inbox/merged/2026-11-29_P3
 | Proposition 2 | merged: the inequality is [exact] for the calls at `bench/bso.py` lines 264–265 ($r_n=\max(\mathrm{kurt}-1,0)\le N$); the regimes are [checked, not proved] |
 | Theorem 3 (i), (ii), (iii) | merged: (i) [exact]; (ii) [truncation: first order in $T^{-1/2}$, finite 4th moments; readings uncorrelated across steps at 4th order]; (iii) clip inequality [exact], $T_{\min}$ [first order]. The law-free values at χ = 0 are checked for both readings. |
 | Theorem 3 (iv), drift | merged [first order]; $\dot\chi=\chi(1-\chi)(\dot{\ln\sigma^2}-\dot{\ln\varsigma^2})$ checked |
-| Drift condition (item 2) | **Correction A3:** "if and only if" is replaced by "it suffices that" with the budget split, $T\ge T_{\min}(\varepsilon/2)$ and $\frac{T+1}2|\dot\chi|\le\varepsilon/2$. The clip term is an upper bound, and the two biases add, so the worker's "iff" with ε on each part is not proved. A horizon exists only if $|\dot\chi|\le\varepsilon/(T_{\min}(\varepsilon/2)+1)$. $T^*$ [first order] is merged. |
+| Drift condition (item 2) | **Correction A3:** "if and only if" is replaced by "it suffices that" with the budget split, $T\ge T_{\min}(\varepsilon/2)$ and $\frac{T+1}2|\dot\chi|\le\varepsilon/2$. The clip term is an upper bound, and the two biases add, so the worker's "iff" with ε on each part is not proved. The split condition can be met only if $|\dot\chi|\le\varepsilon/(T_{\min}(\varepsilon/2)+1)$. $T^*$ [first order] is merged. |
 | Current-reading coupling | **Correction A4:** to first order it is $(1-\chi)\big((k_\nu-1)-c\big)a_0$, since the worker's formula drops the $\hat\varsigma^2_t$ term; at χ = 0 that is $2a_0$ for any law. The "+0.05 at T = 30" is not reproduced (EMA $a_0=2/31$ gives 0.13; $a_0=1/30$ gives 0.067) and is not merged. The conclusion stands: exclude the current reading. |
 | Corollary 4 | merged [first order], with **Correction A5:** the criterion is "resolve χ to relative error 1" (sd $<\chi$) and lag $<\chi$; other criteria scale $N_{\rm eff}$ accordingly |
 | Theorem 5 | merged [exact, second moments, predictable scalar g]. **Correction A6:** strike "and has no averaging lag". The target $g^*$ is per step, but its estimate is time-averaged (§7 lists the lag). Basis invariance holds for an orthogonal basis. |
@@ -228,12 +228,12 @@ $$T_{\min}=\frac{v}{4\varepsilon^2N_{\rm eff}}\overset{\chi\approx0}=\frac{1+1/f
 - Only χ's drift enters: $\dot\chi=\chi(1-\chi)(\frac d{dt}\ln\sigma_k^2-\frac d{dt}\ln\varsigma_k^2)$.
 - Check: §D of `p3_sim.py`. The law there is an illustration; the identity is law-free.
 
-**Drift condition (item 2).** A bias in w of at most ε near χ = 0 holds, for any law at first order, if and only if $T\ge T_{\min}$ and $\frac{T+1}2|\dot\chi|\le\varepsilon$ both hold. That is,
+**Drift condition (item 2).** A bias in w of at most ε near χ = 0 holds, for any law at first order, ~~if and only if $T\ge T_{\min}$ and $\frac{T+1}2|\dot\chi|\le\varepsilon$ both hold~~ [struck, header A3: it suffices that $T\ge T_{\min}(\varepsilon/2)$ and $\frac{T+1}2|\dot\chi|\le\varepsilon/2$]. The worker's condition, kept for the record, was
 $$|\dot\chi_t|\le\frac{2\varepsilon}{T_{\min}+1}.$$
 - The kurtosis enters $T_{\min}$ through v at χ > 0, and through the cross-direction 4th moments in $N_{\rm eff}$ (§5).
 - The MSE-optimal horizon is $T^*=(2a/\dot\chi^2)^{1/3}$, with $a=(1-\chi)^2v/N_{\rm eff}$.
 
-**The current reading must be excluded.** Including it adds $w-\mathbb E\hat\chi\approx(1-\chi)(k_\nu-1)a_0$, where $a_0$ is its weight [first order]. In the Gaussian illustration this is +0.05 at T = 30.
+**The current reading must be excluded.** Including it adds $w-\mathbb E\hat\chi\approx(1-\chi)(k_\nu-1)a_0$, where $a_0$ is its weight [first order]. ~~In the Gaussian illustration this is +0.05 at T = 30.~~ [struck, header A4: first order $(1-\chi)((k_\nu-1)-c)a_0$, $2a_0$ at χ = 0; the 0.05 is not reproduced]
 
 **Corollary 4 (pooling is forced under M4's decay) [first order; law-free at χ ≈ 0].**
 - With $\chi\approx1/t$, one needs $TN_{\rm eff}>v/\chi^2$ and $T<2t$. Together these give $N_{\rm eff}>(1+1/f)t$.
@@ -278,7 +278,7 @@ where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ t
 **Degree m > 1 (Theorem 13).** $\Pi_m$ on polynomials in the reading has coefficients fixed by joint moments up to order 2m.
 - The noise part of those moments is exact from Theorem 11, for all orders.
 - The prior part (higher moments of $\tilde x$, jointly with the targets) is what BEST_STEP §7 takes as known.
-- M3's gain is m = 1, and §9 needed degree 3. So H_aff can fail in the project's setting.
+- M3's gain is m = 1, and BEST_STEP §9's verification case (a toy) needed degree 3. So H_aff can fail; in the project's setting it is not known.
 - The single-reading clipped rule is not $\Pi_m$ for any m.
 - **[open]:** estimators of the 2m-th prior moments, their horizon, and the size of the gain from m > 1.
 
@@ -295,12 +295,12 @@ where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ t
    - **Averaging.** EMAs with $\beta=(T_{\rm avg}-1)/(T_{\rm avg}+1)$.
    - **Gain.** $g_t=\mathrm{clip}\big(1-\bar\Sigma^\varsigma_{t-1}/[\bar\Sigma^\nu_{t-1}(1+b)]\big)$, computed **before** this step's update, so the current reading is excluded.
    - **Target** [exact]: the window's S-weighted mean of the best common gain.
-   - **Weight** [exact]: w = E g.
-   - **Bias:** O(1/(T N_eff)²) after b. Here b = 2/(T N_eff) at g ≈ 0 for any law with a finite 4th moment [first order].
+   - **Weight** [exact, Lemma 0(ii)]: $w=\mathbb E[g\,\mathrm{tr}\mathbf S]/\mathbb E\,\mathrm{tr}\mathbf S$; it equals E g only when tr S is constant over the window or uncorrelated with g (corrected by t6 after t7's check).
+   - **Bias:** O(1/(T N_eff)²) after b. Here b = 2/(T N_eff) at g ≈ 0 for any law with a finite 4th moment **if directions are uncorrelated at 4th order** (Prop. 6's hypothesis) [first order]; otherwise b is computed with its own plug-in moments of $\Sigma^\nu$ and $\Sigma^\varsigma$, as Theorem 3's $b_T$ (corrected by t6 after t7's check).
    - **Clip bias:** at most ½√(v_pool/T).
    - **Lag:** $-\frac{T+1}2\dot g$.
 2. **T_avg.**
-   - Bounds: $T_{\min}=v_{\rm pool}/(4\varepsilon^2)\le T\le2\varepsilon/|\dot g|-1$, or the MSE optimum $(2(1-g)^2v_{\rm pool}/\dot g^2)^{1/3}$.
+   - Bounds (sufficient, with header A3's split): $T\ge v_{\rm pool}/\varepsilon^2$ and $T\le\varepsilon/|\dot g|-1$ (corrected by t6 after t7's check; the worker's $v_{\rm pool}/(4\varepsilon^2)\le T\le2\varepsilon/|\dot g|-1$ was the pre-A3 budget), or the MSE optimum $(2(1-g)^2v_{\rm pool}/\dot g^2)^{1/3}$.
    - $v_{\rm pool}$ carries the kurtosis and the cross-direction 4th moments. It and $\dot g$ are measured from the run's own sums [plug-in].
    - No value is fixed here.
 3. **Optional:** Theorem 7's shrinkage, only if $\hat\tau^2$ is resolvably above 0, and subject to the owner's reading of the trust-level rule.
