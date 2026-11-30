@@ -79,3 +79,23 @@ ROW: PASS
 SIGN gate=OH1v4MSE role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=OH1v4MSE role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H00
+
+---
+## RUN lines for gate v5 (active admin am, 2026-11-30), copied word for word from OH1v4MSE_code.md (commit 2499139, bench tree c5dd2e7a…)
+RULES_AT: 1919c28 HEAD: 2499139 FRAME_DIFF: read
+Frame diff 1919c28..2499139 read: CHARTER appendix "Node 62316800 and future nodes" (every new allocation needs the owner's yes; release an idle node) and "Signed work moves at once"; SWARM_SETUP §0c. None changes this re-sign.
+Contract bs_optimizer/active/inbox/2026-11-30_OH1v4-MSE-rev2.md, md5 fa272f218e0563c44ea6325b95e44c96 (md5sum today), unchanged since the consolidation above. The four consolidated verdicts on fa272f21… still stand: the last theory SIGNs (R-H0a PARTLY_ANSWERED, ROW PASS, OH1v4MSE_theory.md L106–108), closed (R-H0c NOT_DONE_BEFORE, ROW PASS, OH1v4MSE_closed.md L60–62) and knowledge (R-H0b PARTLY_MEASURED, ROW PASS, OH1v4MSE_knowledge.md L71–73) are all on fa272f21…; no later BLOCK or FAIL on that md5 in any of the three notes. Their signers (t6, c4, k5) are retired since 12:40; their lines were committed before that time, so they stay valid (ROSTER.json _rules).
+Order check (R-H10): the contract's order (L52) is "the gate, check_repro, T6, the smoke (20 steps, printing the pool and batch ρ̂ every step), then the runs". The four lines are the three T6 arms (100 steps, OUT_V4 a new folder) and the 20-step smoke; no arm (design) run is among them, and the arm RUN lines wait for T6's measured s/step (contract L48, timeout 1.5 × 600 × s/step), as the code note states. On the node they go in the contract's order: check_repro, oh1v4mse_T6_a1..a3, then oh1v4mse_smoke. (The brief said "smoke, then T6"; the contract says T6, then the smoke. The contract governs.) Each line carries YCONMD5=fa272f218e0563c44ea6325b95e44c96. runs= recomputed with gate_check.runs_md5 over the code note's RUN lines: d96bbfdb718cee1328c50d9b92a637a0, equal to the code SIGN.
+R-H0p on the RUN lines: they run the signed MSE leg as contracted (cap from the 256 pool plus xsep, a labelled stand-in for R's edge, never R); T6 and the smoke are timing and readout checks, read against the contract's predicted ranges, not against theory. PASS.
+Row re-checked on the unchanged contract plus these RUN lines, so that one active signer holds all three active items: R-H5, R-H6, R-H8, R-H13, R-H14, R-S3 unchanged from the a4 consolidation above (no contract change); R-H10: every line goes through runq.sh under the gate, a smoke of the exact command precedes the arm runs, one shared node needs the owner's yes (CHARTER "Node 62316800 and future nodes"). PASS.
+RUN: oh1v4mse_smoke | SMOKE=20 ARMSET=v4 ARMI=1 T6=1 YLOSS=mse YSTEPPRINT=1 YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh
+RUN: oh1v4mse_T6_a1 | ARMSET=v4 ARMI=1 T6=1 YLOSS=mse OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_mse_T6 YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 100
+RUN: oh1v4mse_T6_a2 | ARMSET=v4 ARMI=2 T6=1 YLOSS=mse OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_mse_T6 YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 100
+RUN: oh1v4mse_T6_a3 | ARMSET=v4 ARMI=3 T6=1 YLOSS=mse OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_mse_T6 YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 100
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v4MSE role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=fa272f218e0563c44ea6325b95e44c96 runs=d96bbfdb718cee1328c50d9b92a637a0 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=OH1v4MSE role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=OH1v4MSE role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H00
