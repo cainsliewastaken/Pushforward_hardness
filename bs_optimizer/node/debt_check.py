@@ -66,6 +66,11 @@ for f, p, old in inbox("active"):
         line = next((l for l in index_txt.splitlines() if f in l), "")
         if "answered" not in line.lower() and f not in assigned:
             debt.append(("active", "request %s is unanswered and no fork is assigned" % f))
+# proposals sitting unopened (owner 2026-11-30: settle inside the swarm; only compute goes to the owner)
+for line in index_txt.splitlines():
+    m_ = re.match(r"^(\S+\.md) \|", line)
+    if m_ and re.search(r"proposal", line, re.I) and re.search(r"unopened", line, re.I) and m_.group(1) not in assigned:
+        debt.append(("active", "proposals in %s are unopened and not sent to audit" % m_.group(1)))
 _st = json.load(open(os.path.join(BSO, "STATUS.json")))
 for x in _st["directions"]:
     tid, stt, nxt = x["id"], x.get("status"), x.get("next", "")
