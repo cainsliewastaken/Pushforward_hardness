@@ -1,0 +1,44 @@
+# code audit of P7 (late-phase readout) — code_auditor:code3, 2026-11-30
+DECISION: T_avg, K and L for the late-phase design, each by its own rule
+Contract: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev3.md (md5 ecec34f603af61446a84ef417b4a3f8d) and 2026-11-30_P7-ERRATA.md (d94292499c86f2f11e8ac0753d93ba5f).
+Staged code: held/P7/code/bs_optimizer/bench/a1late.py 61d646c422d2345a29411984be3eb1c2 and run_a1late.sh c4d2afab36ae153eca3a3cf33870e74b (both new; no existing file modified). I read TRACE.md (N1–N17), run_a1late.sh and the a1late.py parts cited below. The theory admin traces the estimators in parallel; this note covers the machinery and the named items.
+
+## Checked
+- **Against G1's staged gate (my clone, G1 stage plus these two files committed in the clone only): PASS.**
+  - import_state on run_a1late.sh → a1late.py reports no problem. The soap path line uses `os.environ["SCRATCH"]` and is pinned.
+  - `sys.path.insert(1, os.environ.get("YBENCH", HERE))` resolves to the bench, and the gate then forbids `YBENCH=` in a RUN command (correct: a staged-copy override must not reach a gated run).
+  - `gate_check.py --repro` is GATE OK with this code present.
+  - The RUN shape `YITEM=1 YN=64 YOUT=$SCRATCH/hn_logs/… YCONMD5=ecec34f6… ./run_a1late.sh` passes cmd_shape.
+- **GATE in the environment (P1's C1): not present.** run_a1late.sh only records `GATE=${GATE:-unset}`. PASS.
+  - Its usage line (line 5) shows `GATE=P7 RUNQ_LOCK=…` before runq. That is fine for a hand runq call, but the signed RUN lines must not contain GATE= or RUNQ_LOCK=.
+- **Timeouts vs the 90-min contract: PASS.** Item 1 and item 3 get 30 min each, in parallel on two lanes, then item 2 gets 45 min: 75 min worst case ≤ 90. Each process is killed with TERM then KILL, keeping partial results (exit 124). The contract's estimate is about 55 min.
+- **N16, the CPU-only relaxation of the a1s3 P(m) check: acceptable.**
+  - On GPU both checks abort as in a1s3_split.py (step rel 1e-4, P(m) rel 1e-3), and so does the pin check.
+  - On CPU only the P(m) part becomes a logged flag. That is a smoke-only path, since the pins are GPU/TF32 and the CPU trajectory differs anyway.
+  - Condition: a full run must never be on CPU. See the device item below (required with the YDEV pin).
+- **N1b, CG on G u = −Pḡ with G applied as Aᵀ(Av): PASS.** In exact arithmetic this gives the CGLS iterates. A CGLS on A u = b would need a b with Aᵀb = ḡ, which a memory gradient does not provide, so CG on the PSD G with the right-hand side cleared of the known null directions (E9) is the meaningful reading.
+  - The residuals at 64 and 250 and the removed null share are logged.
+  - The projection removes only the known exact null directions, not all of null(G_{k−L}). The residual floor this leaves is logged, not hidden.
+- **N1:** a1s3_split.py is not modified; its parts are copied verbatim, so its md5 stays dd0ce4ed. PASS.
+- **N3–N13 (choices the contract leaves open):** each is disclosed with a parameter or a label. None makes an estimate the theory's quantity, and none conflicts with BEST_STEP §0–§1 as a design choice.
+  - N8 (item 1's cost about 6e13 against the contract's 3.7e13; total about 4.3e14 against 4e14) is within the contract's order but should be stated to the active admin with the node request.
+- **N5, a flag for the knowledge admin:** diag.py:79 (F5's code) bias-corrects SOAP's exp_avg with step − 1. a1late.py uses SOAP's own step count. If diag.py is off by one, F5's prior is one correction step off. Only the comparison with F5 is affected.
+
+## Blocking (CODE: FAIL)
+- **P7-1. run_a1late.sh keeps the inline repro check** (lines 33–34 and 70–74: newest log by name, a host check on the file name, a grep of the ARM line, an mtime test). It is built on the repo's run_a1s3.sh, and G1's staged run_a1s3.sh replaces exactly that block with the one verifier.
+  - Fix: `RO=$(./repro_ok.sh "${REPRO_LOG:-}") || abort "${RO#REPRO NOT OK: }"; echo "$RO" | tee -a "$P"`, as G1's run_a1s3.sh.
+  - Keep REPRO_LOG in the provenance inputs.
+
+## Device (N17; same as P1, OH1v4, P6)
+- The first smoke ran with login05's GPU visible: yardstick_seq picks cuda when torch sees one.
+- **Required here (not only recommended), because N16 relaxes a check on CPU:**
+  - a1late.py exits right after `import yardstick_seq` if `YDEV` is set and differs from ys.DEV;
+  - run_a1late.sh sets `YDEV=cuda` for every non-smoke run, so a full run can never silently fall back to CPU with relaxed checks;
+  - CPU smokes use `env CUDA_VISIBLE_DEVICES= YDEV=cpu shifter …`.
+- Include this in the same revision as P7-1.
+
+## md5s covered
+61d646c422d2345a29411984be3eb1c2  bs_optimizer/bench/a1late.py (held/P7/code)
+c4d2afab36ae153eca3a3cf33870e74b  bs_optimizer/bench/run_a1late.sh (held/P7/code)
+Bench tree: not signable until G1 and P7 (fixed) are committed.
+CODE: FAIL

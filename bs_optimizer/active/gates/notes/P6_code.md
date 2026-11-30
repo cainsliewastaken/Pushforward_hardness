@@ -1,0 +1,52 @@
+# code audit of P6 (published Muon) — code_auditor:code3, 2026-11-30
+DECISION: the published Muon settings at which stage 3 places Muon's step: its tuned rate per loss, MF1.
+Contract: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev6.1.md (md5 eb7b0b3a8ac0f24b181b84647cd3afb4). Staged code: held/P6/code/bench/. I read TRACE.md, bso.py.diff in full, and sweepM.sh, muon_replay.py and sweepM_summary.py where the items below are checked. Gate tests used my scratch clone with G1's staged files installed (held/code_auditor3/g1clone, commits in the clone only).
+
+## Checked
+- **Published Muon, unmodified, via SingleDeviceMuonWithAuxAdam: PASS.**
+  - `import_muon` checks muon.py's md5 against 94073fa1508c12445c0ffe369281d84b and asserts that the imported module is that file. `MuonWithAuxAdam` is never used.
+  - The group keys are exactly the asserted ones (muon.py:240, 247): momentum 0.95, wd 0; aux betas (0.8, 0.95) and eps 1e-10 passed explicitly; wd 0.
+  - The split asserts the 12 hidden block matrices; emb, pos and head go to aux Adam by name.
+  - The decayed rate is set on both groups every step.
+  - Newton–Schulz flops are 5·(4m²n+2m³) with m≤n, matching zeropower_via_newtonschulz5's three products.
+- **SOAP, Adam and bso arms untouched: PASS.** The diff only adds code after run_adam, plus one dispatch entry and a `res[-1].update(MUON_EXTRA.pop(label, {}))` that is a no-op for other arms. run_soap, run_adam, run_bso and main's arithmetic are unchanged. bso.py's md5 changes (567a977a → 2375393f), so check_repro must be rerun after the install, as the gate requires.
+- **K_M = 723 (round, not floor): PASS, per the contract.** The contract and t6 state K_M = 723 (round(722.67)), and sweepM.sh aborts on any other value. AF4 used floor (828 from 828.5). The difference is one step of decay length; the last evaluation is 720 either way. Disclosed in the TRACE; recommended to note the rounding in MF2's label.
+- **End-block "REPRO OK": acceptable.** It restates the start gate and labels itself so ("the gate passed at start, no bench commit since: see provcmp"). It is not a second check_repro run, which the contract's cost does not include. After fix P6-2 it must restate repro_ok.sh's line.
+- **Replay window: follows the contract, unbounded; non-blocking.** k0 = the largest saved step ≤ min(k_div−20, k_min), the "start of the rise".
+  - For a 3×-rise divergence whose minimum is long before k_div, the window can be hundreds of steps at about 2.7e11 flops each. The contract costs about 5.4e12 per replay, i.e. about 20 steps.
+  - The 30-min replay-phase timeout bounds the wall time.
+  - Recommended: print the window length and its series_flops before starting. Root-test every step only in the last 20 steps and every 10th step before; the replay itself stays exact.
+- **No ranking: PASS.** sweepM_summary prints "numbers per flop, not a ranking", and "RESOLVED DIFFERENCE … to knowledge/ … an open task" or "within 2 paired SE". "Worse" appears only in the rate-tuning edge rule, which is tuning, not a ranking of optimizers.
+- **Divergence detection and replay classes:** E10 (i) labels only. (ii) and (iii) are never assigned with root tests alone, per the contract. The arithmetic check runs on copies (muon.py:35–36). PASS.
+- **GATE in the environment (P1's C1): not present.** sweepM.sh does not require GATE. PASS.
+
+## Blocking (CODE: FAIL)
+- **P6-1. Installing this bso.py makes gate v5.1 refuse every run, check_repro included.**
+  - `MUON_DIR = os.path.join(os.environ.get("SCRATCH", ""), "…/muon")` with `sys.path.insert(0, MUON_DIR)` (bso.py:457) is not a pattern the gate can resolve.
+  - In the clone, `gate_check.py --repro` (the check_repro exemption; check_repro imports bso.py) says: `GATE REFUSED --repro: bso.py:457 sys.path line not recognised (MUON_DIR)`. Every task whose entry imports bso.py would be refused the same way.
+  - Fix: `MUON_DIR = os.path.join(os.environ["SCRATCH"], "swin_long24/code/optimizer/bench/third_party/muon")`. That is the form the gate resolves, and G1's EXTERNAL.json pins the directory. Then rerun `--repro` in the clone; it must print GATE OK.
+- **P6-2. sweepM.sh keeps the inline repro check** (lines 78, 117–126: newest log by name, a grep of the ARM line, an mtime test). G1 replaces this in every wrapper (sweepA3.sh included) with the one verifier.
+  - Fix: `RO=$(./repro_ok.sh "${REPRO_LOG:-}") || { echo "ABORT: $RO" | tee -a $OUT/provenance.txt; exit 3; }; echo "$RO" | tee -a $OUT/provenance.txt`, as G1's sweepA3.sh.
+  - Rebase on G1's sweepA3.sh pattern.
+
+## Required for the RUN lines (procedure, not code)
+- The TRACE's commands (`bench/runq.sh P6_sweep_ce bash bench/sweepM.sh sweep ce`) are not the shape gate v5.1 accepts. It needs `./<committed bench script>` started in bench by runq or the runner, with no `bash` and no GATE= or RUNQ_LOCK= words. Use, e.g., `RUN: P6_sweep_ce | ./sweepM.sh sweep ce` and `RUN: P6_smoke_ce | SMOKE=1 M_OUT=$SCRATCH/hn_logs/bso_P6_muon/smoke_ce ./sweepM.sh sweep ce`.
+- sweepM.sh is executable (mode 770), so the `./` form works once committed with that mode.
+- The TRACE's later stages (`auxcheck`, the re-sweep, `eqflop`) are shown without runq. They are GPU runs, so each one goes through runq and the gate.
+- Their arguments (best lr_M, M_AUX, M_R) are known only after the sweep, so each stage needs new RUN lines and a re-sign of the active and code notes (the runs= md5). Plan for that round trip.
+
+## Device (all bench scripts)
+- yardstick_seq picks cuda whenever it is visible. bso.py and muon_replay.py use ys.DEV. Same recommendation as in OH1v4_code.md:
+  - every entry script requires `YDEV` and exits if `YDEV != ys.DEV` right after import;
+  - runner lanes pass YDEV=cuda;
+  - CPU smokes use `env CUDA_VISIBLE_DEVICES= YDEV=cpu shifter …`.
+- The P6 CPU smoke ran with no GPU (TRACE §5).
+
+## md5s covered
+2375393f664f0cd1a05f3c49c6b990a0  bs_optimizer/bench/bso.py (held/P6/code/bench)
+8904d33fc6654dda07bf625b5170547a  bs_optimizer/bench/sweepM.sh
+3d29d51bfc9fa1801d2adb0dad932c1d  bs_optimizer/bench/sweepM_summary.py
+c2ab86761ee53986d3c56ed6b305a394  bs_optimizer/bench/muon_replay.py
+643cd5241db983bf93a16b095c8f9dcb  bs_optimizer/bench/smoke_P6_cpu.sh (debug only)
+Bench tree: not signable until G1, then P6 (fixed), are committed.
+CODE: FAIL
