@@ -48,7 +48,7 @@
    "session_name": "CLOSED master prompt execution",
    "started": "2026-11-30T12:25:10-08:00",
    "calibrated": "audit_calibration/LOG.md line 52 (PC1-PC12 blind, PASS)",
-   "rules_at": "5fc9866"
+   "rules_at": "1919c28"
   },
   "knowledge": {
    "signer": "knowledge_admin:km",
@@ -58,7 +58,7 @@
    "session_name": "KNOWLEDGE master setup",
    "started": "2026-11-30T12:25:10-08:00",
    "calibrated": "audit_calibration/LOG.md line 53 (PC1-PC12 blind, PASS)",
-   "rules_at": "5fc9866"
+   "rules_at": "1919c28"
   },
   "active": {
    "signer": "active_admin:am",
@@ -68,7 +68,7 @@
    "session_name": "ACTIVE master prompts",
    "started": "2026-11-30T12:25:26-08:00",
    "calibrated": "audit_calibration/LOG.md line 50 (PC1-PC12 blind, PASS)",
-   "rules_at": "5fc9866"
+   "rules_at": "1919c28"
   },
   "code": {
    "signer": "code_auditor:cam",
@@ -78,7 +78,7 @@
    "session_name": "Code auditor master session",
    "started": "2026-11-30T12:25:27-08:00",
    "calibrated": "audit_calibration/LOG.md line 54 (PC1-PC12 blind, PASS); that line names the id 'code_auditor:cm', a slip for cam (AUDITORS.json and HANDOFF.md say cam; cm is the closed master) - correction appended to LOG.md 2026-11-30",
-   "rules_at": "5fc9866"
+   "rules_at": "1919c28"
   }
  },
  "retired": [
