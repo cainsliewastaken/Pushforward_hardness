@@ -484,9 +484,9 @@
    "id": "Tb",
    "file": "active/inbox/2026-11-30_T-b-muon-group-split-rev2.md",
    "title": "Why Muon's end loss depends on its auxiliary Adam rate: one-step decrease split by parameter group (knowledge R8)",
-   "stage": "rev 2 delta round: 3 text-only fixes (theory N1, closed R-H9 wording + E10 class, active (a) wording + straddle rule)",
+   "stage": "rev 2.2 signed ALL_FOUR_PASS (8d32940b)",
    "status": "contract_pending_audit",
-   "next": "rev 2.1 text fixes, confirmed against the diff; runs only after P6's MF3",
+   "next": "group-mask code (gated worker), code audit, R-H1b; runs after P6's MF3 settles a pair",
    "updated": "2026-11-30"
   },
   {

@@ -164,3 +164,23 @@ SIGN gate=Tb role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=8
 Latest verdicts: closed PASS (R-H0c NOT_DONE_BEFORE, ROW PASS) on bd693528… (Tb_closed.md, fd07b01); theory PASS (R-H0a NOT_ANSWERED, ROW PASS) on bd693528… (Tb_theory.md, 9ebe68c); knowledge PASS (R-H0b PARTLY_MEASURED, ROW PASS) on fbb1131a… (Tb_knowledge.md, aa6a2bb); active PASS here on 8d32940b…. No conflicts. On substance all four pass: the rev 2.1 → 2.2 change is text only (active's own finding and closed's non-blocking cite), confirmed against the diff above (SWARM_SETUP §2a).
 But the gate counts a role only when that role's last SIGN carries the current contract md5 (bench/gate_check.py L727–729: "SIGN for %s has contract_md5 %s, contract is %s now (re-audit needed)"). So the closed, theory and knowledge notes each need a one-line text confirmation on 8d32940b… (knowledge also has not yet signed bd693528…). No new finding for any of them; the diff is 14 lines.
 CONSOLIDATED: PENDING (closed, theory, knowledge confirmations on 8d32940b needed by the gate)
+
+## Consolidation (active admin am, 2026-11-30), md5 8d32940bed856ac2b553a5ff10d6c772
+Verified at HEAD 73dd9b7 (all four notes committed, clean): each role's last SIGN lines carry contract_md5=8d32940b….
+- theory_admin:tm (Tb_theory.md, last commit fabdf72): R-H0a NOT_ANSWERED, ROW PASS (L178–181).
+- closed_admin:cm (Tb_closed.md, 73dd9b7): R-H0c NOT_DONE_BEFORE, ROW PASS (L160–163).
+- knowledge_admin:km (Tb_knowledge.md, 4e90ab6): R-H0b PARTLY_MEASURED, ROW PASS (L88–91).
+- active_admin:am (this note, d139462): R-H00 PASS, ROW PASS (text check of rev 2.2 above).
+Conflicts: none. The PENDING line above (gate needed the three confirmations on 8d32940b) is superseded by this consolidation.
+Preconditions before GPU time: (1) P6's MF3 exists with a settled rate pair (Tb starts only after it); (2) the group-mask code, its code audit (code master) and the theory master's R-H1b trace; (3) RUN lines copied from the code audit into this note with R-H00 re-signed with their runs md5. Node: CHARTER 2026-11-30, every new allocation needs the owner's explicit yes.
+RULES_AT: 1919c28 HEAD: 73dd9b7 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md
+DECISION: whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule in our design (OH1 v4 and later apply one per-tensor rule to all tensors), or R8's step-level part is answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9).
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md | where it cannot be read, the fraction condition is undecided and the outcome on that loss is (c).
+R-H00: PASS
+SIGN gate=Tb role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=8d32940bed856ac2b553a5ff10d6c772 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=Tb role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=Tb role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H00

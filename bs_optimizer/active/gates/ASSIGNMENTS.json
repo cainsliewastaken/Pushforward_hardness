@@ -42,6 +42,14 @@
    "what": "draft the next design iteration (memory change for the information part; F20, P7 items 2-3, OH1v4 CE) as a task contract; theory prediction; four-admin audit",
    "agent": "active master (am) as proposer",
    "started": "2026-11-30T13:30-08:00"
+  },
+  {
+   "items": [
+    "Tb"
+   ],
+   "what": "group-split code (gated worker, staged held/Tb/code), then code audit + theory R-H1b; runs wait for MF3",
+   "agent": "gated worker (GATE: Tb)",
+   "started": "2026-11-30T13:50-08:00"
   }
  ],
  "done": [
