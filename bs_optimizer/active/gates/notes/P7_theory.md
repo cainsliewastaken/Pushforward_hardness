@@ -243,3 +243,95 @@ RULES_AT: 1919c28 HEAD: 0cfb562 FRAME_DIFF: read
   - So the late-phase value L = 10 (k ≥ 500) is decided on the grid at k = 550 and solver-marginal at k = 500. L at k ≤ 400 is 0 or 5 within solver error.
   - All of this is one seed and preliminary: a property of a labelled stand-in, not a theory result.
 SCORED: p7_item2 | t6 (contract rev 3 ecec34f6… lines 110–133; this note lines 33–49): [theory] nonfinite → bug, e(L) ≥ 0 with e(0) = 0, CG residual ≥ |P_null ḡ|/|ḡ|; fact-based: (r0)/(r1) reproduce F20 at θ_500 (90%); (o) L=0 ≤ memory at θ_500 (55%); (o) and (ref) edge-bound late (70%); reuse at L=30 loses 0–30% at θ_500 (50%); best (m) at θ_500 0.10–0.45 of (ref) (55%); proposer: L ≥ 30 at θ_500 and ≤ 10 at θ_150 (50%), (m-T) 1.5–4× (r1) at θ_500 (50%) | NONFINITE 0; e(0) = 0 and e > 0 at all 4 states; residual ≥ null share at every lag; r0 0.0377 / r1 0.0425 at θ_500 (= F20); o L=0 0.0625 < m-K 0.0886; (ref) edge-bound at 400/500/550, (o) interior at 500/550 (m32 0.67/0.46); L=30 +14% at θ_500 (±1 sd); m-K/ref 0.0886±0.011; L = 0/0/10/10 at k = 150/400/500/550; m-T/r1 0.67 (bso_P7_item2/out/results.json item2.*, cap 32) | missed | the theory parts and three fact-based parts held; (o) edge-bound late missed with R-H2b cause (1) not ruled out (CG iterate with residual 0.12–0.21 is a stand-in for −G_k⁺ḡ); the L=30 reuse and best-(m) parts are within one sd of their bands (not resolved); both proposer parts missed (e(30) = 2.3 at θ_500 is 11× the threshold, not solver error). L is decided on the grid (10 late) but solver-marginal at k = 400 (0 vs 5) and k = 500 (10 vs 5); one seed, preliminary
+
+---
+# Gate note: P7 rev 4 (= T-c; L read by ê(L), with a converged solve): theory_admin:tm (fork of the calibrated master), first full round, 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md`, md5 ee09516ddd54f0794d30dfe3e42bb477 (48 lines). Not the author.
+- **Calibration:** PC1–PC12 blind PASS (audit_calibration/LOG.md line 51).
+- **Brief:** COORD term 2. The sender was checked against the committed ROSTER (socket 1946880).
+RULES_AT: 1919c28 HEAD: d4e5702 FRAME_DIFF: read
+DECISION: L for the late-phase design.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md | By O3 applied to the approximation η*_L u_L, ê(L) is the G_k-norm error of the scaled lagged step
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md | The solve's error in ê is not bounded by its residual (G is ill-conditioned); readings are labelled "solver-limited at residual r".
+
+RULINGS:
+- BEST_STEP L21 "No frozen-kernel statements.", and L22 "the kernel is the one at the end of the step": obeyed. u_L is labelled "[stand-in: kernel lag L]" under the owner's labelled-reuse decision (CHARTER line 393). ê is read as that stand-in's error against G_k, never as the theory's kernel.
+- L9 "The only cap is the edge of $R$.": obeyed.
+  - ê is an R-dropped order-1 quantity, labelled "[O3; Φ₁, R dropped]".
+  - k = 400 is cap-set and kept out of the cap-free reading.
+  - "Nothing is tightened past the cap."
+- L21 "no partial sum is a result": obeyed. Φ₁ is order 1, labelled, and L is an interim design setting.
+- L191 "Anything about more than one step or about the final loss.": obeyed. One-step quantities only.
+- L23 (no distributional form; no per-mode trust levels): not touched.
+OWNER QUESTION: none.
+
+R-H0p: PASS (premise sound)
+- The option is the rule that sets L. It reads ê(L), the order-1, R-dropped excess of the O4-scaled lagged direction, measured against the current-kernel solve. That is an error of a labelled stand-in, not of the theory's object.
+- No estimate stands for a theory quantity. The 2000-iteration fallback "L = 10 stands" is conservative and preliminary. No end loss is involved, and no reference is a bar.
+- Text 1 (to the author, with the row fixes):
+  - "ê(L) is the G_k-norm error of the scaled lagged step" holds by O3 only when u₀ is the exact minimiser of Φ₁ under G_k. The contract says so only in its prediction ("up to the solve's residual here"); say it in the rule's line too.
+  - State the convention Φ₁(0) = 0, which is needed for −Φ₁(u₀) to be the order-1 decrease.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md | CGLS to relative residual < 0.05, hard cap 2000 iterations; residuals logged at 64, 250, 1000, final.
+
+## Row
+- R-H0: PASS. Decision, Needed? and Lookups are present.
+- R-H0a: PARTLY_ANSWERED.
+  - Part (i) of the "why" question is a computation by O3 + O4: with an exact u₀, the scaled excess is the G_k-angle term. The identity is submitted as `theory/inbox/2026-11-30_1333_theory-admin-tm_scaled-excess-identity.md`, pending its separate check.
+  - The contract does not rely on it: QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md | The theory master's held identity for the scaled excess. Correct, so nothing here waits on the check.
+  - Not decided by the theory: (ii) the solver's share, (iii) noise, and the value of L. Those are measured.
+- R-H00: PASS. The next decision is L late; precision ±20% in ê; effort small to medium; the stop condition and fallback are stated.
+- R-H1: FAIL (minimal fix 1).
+  - ê, O3 and O4 are defined only when ḡ ∈ range(G_k) on the product set D (DESIGN O1: "ḡ ∈ range(Ψᵀ) = range(G)"). Otherwise Φ₁ has no minimum and ê does not exist (ESTIMATORS E9).
+  - The contract removes only the known symmetry null directions (E9). ḡ = I_K is a mean of batch gradients that are not taken on D. So whether G_D has further null directions that ḡ reaches is unchecked.
+  - Item 2 shows what to look for: at L = 0 the symmetry share is 5.4e-10 to 1.6e-9, while the 250-iteration residual stays at 0.117–0.209 (bso_P7_item2/out/results.json, per_lag/0). A floor of that size is either ill-conditioning or a range defect, and the contract does not tell them apart.
+  - Fix 1:
+    - state (H1);
+    - log Φ₁(u₀⁽ʲ⁾) and |u₀⁽ʲ⁾| at the 64/250/1000/final checkpoints;
+    - a (k, L) whose Φ₁ is still falling at a steady rate with |u| growing at the cap is flagged "(H1) not shown" and is "not resolved";
+    - in Φ₁ at θ_k use ḡ projected for G_k (gb0, as in bench/a1late.py lines 1084–1090 and 1105–1107), for both η*_L and Φ₁. The lagged solve's projection (prj for G_{k−L}) is used only in the solve for u_L.
+- R-H1b: precondition before GPU.
+  - The current path is `bench/a1late.py` 1073–1112: fixed CGIT, e(L) at 1105–1108 (correct: gb0, u0, Gk). The rev-4 change is not written.
+  - Trace before GPU:
+    - the CG stop on the stated residual and its cap;
+    - η*_L = −gb0·u_L/(u_Lᵀ G_k u_L) under G_k (not G_{k−L});
+    - Φ₁(η*_L u_L) − Φ₁(u₀);
+    - the checkpoint logging of fix 1 and fix 2;
+    - the k = 400 capped branch.
+- R-H2: PASS. The root-test cap is labelled; k = 400 is "cap-set", kept apart.
+- R-H2a: FAIL (minimal fix 2).
+  - No error of ê is stated against the ±20% precision, although:
+    - (a) its bias direction is exact. By the submitted identity's item 4, and also directly from O3 since Φ₁(η*u) ≤ Φ₁(0): with δ₀ = Φ₁(u₀) − Φ₁(d_GN) ≥ 0, the computed ê is ≤ the true ê. An inexact u₀ makes the rule accept larger L, the non-conservative side.
+    - (b) An affordable lower estimate of δ₀ exists from the run's own logs. CG minimises Φ₁ over nested Krylov spaces, so Φ₁(u₀⁽ʲ⁾) is non-increasing, and Φ₁(u₀⁽¹⁰⁰⁰⁾) − Φ₁(u₀^final) ≤ δ₀ at the 1000th iterate. It is a labelled estimate, not a bound.
+  - "Relative residual" is also undefined: a Euclidean normal-equation residual does not control the G⁺-norm error that enters ê.
+  - Fix 2:
+    - define the residual;
+    - state (a);
+    - report beside each ê the change of ê between the 1000 and final checkpoints, as a spread, and the δ₀ estimate of (b);
+    - a (k, L) where that spread exceeds 0.04 (a fifth of the 0.2 rule, the contract's ±20%) is "not resolved", and "L = 10 stands" applies.
+- R-H2b0: PASS. All six P7 runs in node/ have exact SCORED lines: p7_item1_smoke, p7_item3_smoke, p7_item2_smoke, p7_item1, p7_item3, p7_item2.
+- R-H3: PASS. Order 1 and R dropped, the lag stand-in, and the CG cap as a parameter are labelled.
+- R-H6: PASS. 0.2, 0.05 and 2000 are disclosed; this is an interim setting with a stated fallback.
+- R-H7: PASS. Rev 4 is the explanation of item 2's open miss ("(o) edge-bound late" with cause (1) not excluded) before anything is built on L.
+- R-H8: PASS on cost, checked: 1.8e13/1250 = 1.44e10 per iteration; 12 × 800 × 1.44e10 + 2.1e13 = 1.59e14, about 15 min at 0.08 s per iteration; at the cap 3.67e14, about 35 min. My prediction is below.
+- R-H11: PASS. 1 seed, preliminary, labelled.
+- R-H14: PASS. P7 stays in active/ with a new version.
+
+## Theory admin's prediction (written before the run)
+- [exact, O3/O4; holds for the true quantities] 0 ≤ ê(L) ≤ min(1, e(L)) at every cap-free (k, L), and ê(0) = 0.
+  - Computed values may sit below the true ones by the bias of fix 2(a), and ê(0) may be slightly negative.
+  - Measured: ê(0) ∈ [−0.02, 0] (90%). Any ê(L) > e(L) beyond the 1000→final spread is a code check (R-H7) (95% none).
+- Fact-based, not theory (item 2's e(L), which bounds ê from above if it carries over to converged solves; item 2's flat realised decreases up to L = 30 at k = 500/550):
+  - ê(10) < 0.2 at both k = 500 and 550 (80%);
+  - ê(30) < 0.2 at 550 (60%) and at 500 (45%);
+  - so rev 4's L ≥ 30 at 550 (55%).
+  - The gap e(L) − ê(L) is mostly length error, so it is large where e is large (k = 500, L = 30: e = 2.30, ê ≤ 1) (75%).
+- Fact-based: at least 8 of 12 solves reach residual 0.05 before 2000 iterations: 35%.
+  - Basis: at L = 0 the residual sits at 0.117–0.209 after 250 iterations with no symmetry share, which fits either a slow tail or a range defect (fix 1).
+  - At least one (k, L) is flagged "(H1) not shown" (30%).
+- Computation: cost 1.6e14 flops, about 15 min, at 800 iterations per solve; 3.7e14, about 35 min, at the cap.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0a
+ROW: FAIL
+SIGN gate=P7 role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
