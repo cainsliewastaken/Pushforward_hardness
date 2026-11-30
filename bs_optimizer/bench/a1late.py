@@ -10,11 +10,18 @@ YITEM=3  item 3: the memory horizon K (I_K corners through SOAP's P0, dec_F / co
 YITEM=2  item 2: one-step decreases at late states: (r0) (r1) (m-T) (m-K) (o: u_L = -G_{k-L}^+ gbar, L in the lag grid) (ref),
          each scaled on A inside the root-test estimate at both caps and scored on F; e(L) (DESIGN O3) and L; ratios to (ref).
          Needs item 3's results (YK3JSON) for (m-K); without it the fallback K is used and labelled.
+YITEM=2 runs P7 rev 5.1 (contract active/inbox/2026-11-30_P7-late-phase-rev5.1.md, md5 eb711c53...; Y2REV=5.1, the
+         default): L read from the shortfall r(L) = 1 - Delta_F(u_L) / Delta_F(u_0) of the step the design takes, with u_L, u_0 solved
+         by CG to relative residual 0.05 (cap 2000, iterates kept at 64 / 250 / 1000 and final), (H1) check, golden-section scale
+         on A, paired bootstrap on F, the L rule (largest grid lag with q95(r) < 0.2 among resolved lags; L = 10 where it cannot be
+         read; k = 400 reported, not used), e-hat (ESTIMATORS E11) and e(L) beside.  item2r5() below.  Y2REV=3 keeps rev 3's item 2
+         (spent; kept unchanged for regeneration; the wrapper never selects it).
 Labels: every number 1 seed (5), CE only, preliminary and interim (charter §5.4).  No "best"; every computed object is a stand-in
 and is named as one.  Root-test region: ACCOUNTS (7) label (ACC7 below).  Decreases at the 0.999 guard are "cap-set".
 Env (required): YITEM YOUT YIN YRESMD5 (YIN/YRESMD5 are a1s1b_red.py's import checks: the 1a dir holding theta_150).
 Env (optional): YLR YK YN YNA YNF YNBOOT YCGIT Y1STATES Y1DELTAS Y1PROBES Y1LANCZOS Y1OPS Y1TF32 Y2STATES Y2LAGS Y3STATES Y3KS
   Y3FRESH Y3WIN YK3JSON Y2KFALLBACK YMTGAIN (own|soap) YPIN150 YPIN500 YCHKPROJ.
+  Rev 5.1 (YITEM=2): Y2REV YI2JSON (item 2's rev-3 results.json, the replay check); smoke-only overrides YCGTOL YCGMAX YCGCK YCGLOG YNGS.
 """
 import copy
 import hashlib
@@ -58,7 +65,11 @@ NLZ = int(E("Y1LANCZOS", "30"))
 NTOP = 8                                                     # top-8 eigenspace (contract item 1(a), (b))
 OPS = E("Y1OPS", "K,G").replace(" ", "").split(",")
 Y1TF32 = E("Y1TF32", "1") == "1"                              # TF32 at the float32 item-1 products (the floor is read at Delta=1)
-S2 = ints(E("Y2STATES", "150 400 500 550"))
+REV2 = E("Y2REV", "5.1")                                     # item 2: rev 5.1 (default) or rev 3 (spent; regeneration only)
+if ITEM == 2 and REV2 not in ("5.1", "3"):
+    sys.exit("a1late.py: Y2REV must be 5.1 or 3")
+R5 = (ITEM == 2 and REV2 == "5.1")
+S2 = ints(E("Y2STATES", "500 550 400" if R5 else "150 400 500 550"))   # rev 5.1: no theta_150; decision states first
 LAGS = sorted(ints(E("Y2LAGS", "0 5 10 30 100")))
 if LAGS[0] != 0:
     sys.exit("a1late.py: Y2LAGS must contain 0 (e(L) is read against L = 0)")
@@ -97,6 +108,44 @@ CNTX = {"gprod_rows": 0, "line_rows": 0, "perseq_rows": 0, "replay_calls": 0}
 RES = A.RES
 RES.update({"labels": LABEL, "script": "a1late.py", "item": ITEM, "contract": "P7 rev 3 ecec34f603af61446a84ef417b4a3f8d",
             "errata": "P7-ERRATA.md (T1 T2 T3, pins)", "acc7": ACC7, "nonfinite_rule": NONFINITE, "flags": [], "complete": False})
+
+# ---- rev 5.1 constants (contract eb711c53...: Decision, Precision, Stop condition, Method).  The contract's values are required
+# for every non-smoke run; YCGTOL / YCGMAX / YCGCK / YCGLOG / YNGS may differ only in a smoke (YN <= 64).
+CON51 = "P7 rev 5.1 eb711c5321869b3ab7f76327a2af0af6"
+CG_TOL = float(E("YCGTOL", "0.05"))          # relative residual ||G u + b||_2 / ||b||_2 < 0.05 (b = gbar projected for this G)
+CG_MAX = int(E("YCGMAX", "2000"))            # hard cap
+CG_CK = tuple(sorted(ints(E("YCGCK", "64 250 1000"))))      # kept iterates (plus the final one)
+CG_LOG = int(E("YCGLOG", "100"))             # residual printed every 100 iterations (contract pre-run smoke)
+R_TOL, HW_TOL, STAB_TOL, L_FALLBACK = 0.2, 0.10, 0.04, 10   # rule bound on q95(r); half-width; iterate stability; fallback L
+L_DECIDE = (500, 550)                        # k = 400 is reported, not used for L (cap-set at L = 0, 5, 10 in item 2)
+NGS = int(E("YNGS", "10"))                   # golden-section evaluations after the 25-point grid (theory R-H1b item 5)
+H1_RATE = 0.5                                # (H1) flag: at the cap, Phi_1's fall and |u|'s growth per iteration over the last
+                                             # stretch >= 0.5 x those over the stretch before ("a steady rate") [disclosed constant]
+REPLAY_TOL = 1e-6                            # L_D against item 2's logged value (contract Method)
+LAB_SCALE = ("[stand-in for the design's scale rule] u rescaled to its real-loss line optimum on A (1024 sequences, seed 31021) "
+             "within [0, 0.999 rho_hat_cap(u)): stepgap.line's 25-point grid, then golden-section refinement in log s on the grid "
+             "neighbours (an interior optimum only; 'hi' = cap-set, read at the guard)")
+LAB_COND = ("F-sampling only, given the steps fixed on A: conditional on A (seed 31021), gbar, one state per k and one seed "
+            "(preliminary)")
+LAB_CAPEST = "conditional on the cap estimate"
+LAB_SOLVE = ("CG on the normal-equations operator G_{k-L} (= CGLS in exact arithmetic), from u = 0, on D; each product A^T(A v) by "
+             "JVP / VJP (stepgap.Gv); stop at recursive relative residual < %g or %d iterations; 'converged' = stopped by the "
+             "tolerance and true residual < %g at the final iterate" % (CG_TOL, CG_MAX, CG_TOL))
+LAB_EHAT = ("e-hat(L) = [Phi_1(eta*_L u_L) - Phi_1(u_0)] / (-Phi_1(u_0)), eta*_L = -gb0.u_L / (u_L^T G_k u_L), Phi_1(0) = 0, gb0 = gbar "
+            "projected for G_k in eta* and Phi_1 [O3 + O4; Phi_1, R dropped; at eta*_L ~ 0.1-1, outside rho_hat_32 ~ 0.007]; "
+            "= 1 - cos^2_G only for an exact u_0; an inexact u_0 biases it low (ESTIMATORS E11 item 4); e-hat <= e by O4, exact "
+            "for an exact u_0, with the converged u_0 up to the delta_0 estimate; diagnostic only, does not set L")
+if R5:
+    RES["contract"] = CON51
+    RES["contract_rev3_still_signed"] = "P7 rev 3 ecec34f603af61446a84ef417b4a3f8d (items 1-3 as run; rules for T_avg, K, gbar)"
+    if 150 in S2:
+        sys.exit("a1late.py: rev 5.1 has no theta_150 (CHARTER L394)")
+    want = {"states": [400, 500, 550], "lags": [0, 5, 10, 30, 100], "CG_TOL": 0.05, "CG_MAX": 2000, "CG_CK": (64, 250, 1000),
+            "CG_LOG": 100, "NBOOT": 1000, "NGS": 10}
+    have = {"states": sorted(S2), "lags": LAGS, "CG_TOL": CG_TOL, "CG_MAX": CG_MAX, "CG_CK": CG_CK, "CG_LOG": CG_LOG,
+            "NBOOT": NBOOT, "NGS": NGS}
+    if not SMOKE and have != want:
+        sys.exit("a1late.py: a rev 5.1 full run needs the contract's grid and constants: %s, got %s" % (want, have))
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -504,9 +553,11 @@ def into_region(th, d, xD, r, order):
     return d, r, n
 
 
-def corner(tag, th, u, S, L0, Fseq0, caps=(32, 24), extra=None):
+def corner(tag, th, u, S, L0, Fseq0, caps=(32, 24), extra=None, refine=False):
     """a1s3_split.py corner() at each cap: smax = 0.999 rho_hat_cap(u) on D; line on A (stepgap.line, 25 points); rescale into
-    {rho_hat_cap > 1}; scored on F (and A, D).  cap-set = the line optimum at the guard (flag "hi"); edge-bound = hi or m >= 0.97."""
+    {rho_hat_cap > 1}; scored on F (and A, D).  cap-set = the line optimum at the guard (flag "hi"); edge-bound = hi or m >= 0.97.
+    refine=True (rev 5.1 only): golden-section refinement of the grid optimum on A (line_refined); items 1, 3 and rev 3's item 2
+    call it with refine=False, which is the earlier code path unchanged."""
     (xD, yD), (xA, yA), (xF, yF) = S["D"], S["A"], S["F"]
     rec = {"tag": tag, "norm_u": A.norm(u), "caps": {}}
     if extra:
@@ -526,6 +577,8 @@ def corner(tag, th, u, S, L0, Fseq0, caps=(32, 24), extra=None):
         smax = 0.999 * rc
         sA, LA, flag = sg.line(th, u, xA, yA, smax)
         CNTX["line_rows"] += 25 * xA.shape[0]
+        if refine:
+            sA, LA, ginfo = line_refined(th, u, xA, yA, smax, sA, LA, flag)
         du = A.scale(u, sA)
         r2 = A.rho_of(th, du, xD, "%s cap%d at s_A" % (tag, c))
         du, r2, nres = into_region(th, du, xD, r2, c)
@@ -541,6 +594,12 @@ def corner(tag, th, u, S, L0, Fseq0, caps=(32, 24), extra=None):
               "in_S32": bool(m32 < 1), "dec_A": L0["A"] - loss_on(p, xA, yA), "dec_D": L0["D"] - loss_on(p, xD, yD),
               "dec_F": L0["F"] - loss_on(p, xF, yF), "dec_F_perseq_mean": float(dseq.mean()), "dec_F_boot_sd": boot_sd(dseq),
               "s_final": A.norm(du) / rec["norm_u"]}
+        if refine:
+            cr["line_refine"] = ginfo
+            cr["scale_label"] = LAB_SCALE
+            log("  %s cap%d line refine: grid s %.6g -> s %.6g (%d evaluations, bracket log-width %s, A loss %.8g -> %.8g)%s" % (
+                tag, c, ginfo["grid_s"], sA, ginfo["evaluations"], ginfo.get("bracket_log_width"), ginfo["grid_value"], LA,
+                "" if ginfo["refined"] else " [" + ginfo["note"] + "]"))
         if c == 32 and cr["cap_set"]:
             cr["label"] = "cap-set (at 0.999 rho_hat_32)"
         if c == 24:
@@ -1148,6 +1207,376 @@ def item2():
         A.dump()
 
 
+# ------------------------------------------------------------------------------------------------ item 2, rev 5.1
+# Contract active/inbox/2026-11-30_P7-late-phase-rev5.1.md (md5 eb711c53...), R-H1b list in active/gates/notes/P7_theory.md.
+def line_refined(th, u, x, y, smax, s0, v0, flag):
+    """Golden-section refinement in log s of stepgap.line's grid optimum s0 (theory R-H1b item 5): bracket = the two grid
+    neighbours of s0 (grid ratio 10^(1/6)); NGS evaluations of the loss on A (stepgap.loss_on, the grid's own arithmetic); the
+    lowest of the grid value and every evaluated point is kept.  Not applied at a grid end: 'hi' is the guard (cap-set, read at
+    that scale), 'lo' is labelled as before.  Returns (s, value, info); info has the final bracket and its log-width."""
+    info = {"grid_s": s0, "grid_value": v0, "grid_end": flag or None, "evaluations": 0}
+    if flag in ("hi", "lo") or NGS <= 0:
+        info["refined"] = False
+        info["note"] = "grid end '%s': not refined" % flag if flag else "NGS = 0"
+        return s0, v0, info
+    rr = 10 ** (1.0 / 6)                                         # stepgap.line: 25 points over 4 decades
+    a, b = math.log(s0 / rr), math.log(min(s0 * rr, smax))
+    f = lambda ls: sg.loss_on({k: th[k] + math.exp(ls) * u[k] for k in th}, x, y)  # noqa: E731
+    gr = (math.sqrt(5) - 1) / 2
+    c, d = b - gr * (b - a), a + gr * (b - a)
+    fc, fd = f(c), f(d)
+    n, best = 2, [(v0, s0)]
+    best += [(fc, math.exp(c)), (fd, math.exp(d))]
+    while n < NGS:
+        if fc < fd:
+            b, d, fd = d, c, fc
+            c = b - gr * (b - a)
+            fc = f(c)
+            best.append((fc, math.exp(c)))
+        else:
+            a, c, fc = c, d, fd
+            d = a + gr * (b - a)
+            fd = f(d)
+            best.append((fd, math.exp(d)))
+        n += 1
+    CNTX["line_rows"] += n * x.shape[0]
+    v, s = min(best)
+    info.update({"refined": True, "evaluations": n, "s": s, "value": v, "bracket_s": [math.exp(a), math.exp(b)],
+                 "bracket_log_width": b - a, "s_over_grid_s": s / s0,
+                 "error_note": "s within the final bracket of the evaluated function's minimum (log-width above) if A's loss "
+                               "is unimodal on the grid bracket; grid alone: up to a factor 10^(1/12) = 1.21"})
+    return s, v, info
+
+
+def cg_r5(thL, x, b, tag):
+    """CG on G u = -b from u = 0 (G = the CE GN stand-in of thL on x; stepgap.cg's arithmetic without preconditioner: sg.dot,
+    sg.axpy, the product through Av(.., "G") = stepgap.Gv, counted in CNTX).  Stops when the recursive relative residual
+    sqrt(r.r / b.b) < CG_TOL, or at CG_MAX iterations.  Keeps the iterates at CG_CK and the final one; at each kept iterate one
+    more product gives the true residual ||G u + b|| / ||b||, Phi_1(u) = b.u + 1/2 u^T G u under this solve's own G and b ((H1)
+    check) and |u|.  Prints the residual every CG_LOG iterations."""
+    rows0 = CNTX["gprod_rows"]
+    d = {k: torch.zeros_like(v) for k, v in b.items()}
+    r = {k: -v for k, v in b.items()}
+    q = {k: v.clone() for k, v in r.items()}
+    rz = r0 = sg.dot(r, r)
+    keep, hist, done, rel, stop = {}, [], 0, 1.0, "cap"
+    for it in range(1, CG_MAX + 1):
+        Gq = Av(thL, x, q, "G")
+        qGq = sg.dot(q, Gq)
+        if qGq <= 0:
+            stop = "q^T G q <= 0 at iteration %d (iterate %d kept)" % (it, done)
+            break
+        al = rz / qGq
+        d = sg.axpy(al, q, d)
+        r = sg.axpy(-al, Gq, r)
+        rn = sg.dot(r, r)
+        done, rel = it, math.sqrt(rn / r0)
+        if it in CG_CK:
+            keep[it] = {k: v.clone() for k, v in d.items()}
+        if CG_LOG > 0 and it % CG_LOG == 0:
+            hist.append([it, rel])
+            log("    %s CG it %d residual %.4g" % (tag, it, rel))
+        if rel < CG_TOL:
+            stop = "tol"
+            break
+        q = sg.axpy(rn / rz, q, r)
+        rz = rn
+    keep[done] = {k: v.clone() for k, v in d.items()}
+    pts = {}
+    for it in sorted(keep):
+        u = keep[it]
+        Gu = Av(thL, x, u, "G")
+        tr = A.norm(A.add(Gu, b)) / A.norm(b)
+        phi = dotd(b, u) + 0.5 * dotd(u, Gu)
+        pts[it] = {"true_residual": tr, "Phi1_own": phi, "norm_u": A.norm(u)}
+        log("    %s CG kept iterate %d: true residual %.4g Phi1(own G, own b) %.6e |u| %.6e%s" % (
+            tag, it, tr, phi, pts[it]["norm_u"], " (final)" if it == done else ""))
+    before = [it for it in keep if it < done]
+    conv = stop == "tol" and pts[done]["true_residual"] < CG_TOL
+    return {"iterations": done, "stop": stop, "converged": conv, "residual_recursive_final": rel,
+            "kept": {str(i): v for i, v in pts.items()}, "residual_every_%d" % CG_LOG: hist,
+            "last_kept_before_final": max(before) if before else None,
+            "G_products": (CNTX["gprod_rows"] - rows0) // max(x.shape[0], 1),
+            "flops_3F_per_row": 3 * FT * (CNTX["gprod_rows"] - rows0)}, keep
+
+
+def h1_check(sol):
+    """(H1) check (contract Method): a solve that ends at the cap with Phi_1 still falling at a steady rate and |u| growing is
+    flagged "(H1) not shown".  'Steady' = the per-iteration fall of Phi_1 (and growth of |u|) over the last stretch (last kept
+    iterate before the final -> final) is >= H1_RATE x that over the stretch before (the kept iterate before it -> the last kept);
+    under (H1) CG converges and the later rate shrinks, without it Phi_1 falls without bound.  Ratios are logged for every solve."""
+    its = sorted(int(i) for i in sol["kept"])
+    out = {"at_cap": sol["stop"] == "cap", "phi_rate_ratio": None, "norm_rate_ratio": None, "flag": False, "rule":
+           "flag iff at the cap and both ratios >= %g [disclosed constant]" % H1_RATE}
+    if len(its) >= 3:
+        a, b_, c = its[-3], its[-2], its[-1]
+        P = {i: sol["kept"][str(i)] for i in (a, b_, c)}
+        f1 = (P[a]["Phi1_own"] - P[b_]["Phi1_own"]) / (b_ - a)
+        f2 = (P[b_]["Phi1_own"] - P[c]["Phi1_own"]) / (c - b_)
+        g1 = (P[b_]["norm_u"] - P[a]["norm_u"]) / (b_ - a)
+        g2 = (P[c]["norm_u"] - P[b_]["norm_u"]) / (c - b_)
+        out.update({"stretches": [[a, b_], [b_, c]], "phi_fall_per_it": [f1, f2], "norm_growth_per_it": [g1, g2],
+                    "phi_rate_ratio": f2 / f1 if f1 > 0 else None, "norm_rate_ratio": g2 / g1 if g1 > 0 else None})
+        out["flag"] = bool(out["at_cap"] and f2 > 0 and g2 > 0 and (out["phi_rate_ratio"] is None or out["phi_rate_ratio"] >= H1_RATE)
+                           and (out["norm_rate_ratio"] is None or out["norm_rate_ratio"] >= H1_RATE))
+    elif out["at_cap"]:
+        out["note"] = "fewer than three kept iterates: the rate test cannot be read; flagged at the cap"
+        out["flag"] = True
+    return out
+
+
+def r_of(num, den):
+    """r = 1 - mean(num)/mean(den), paired per-sequence bootstrap (boot_ratio: the same F resamples for every L at a k);
+    q95(r) = 1 - q05(ratio), q05(r) = 1 - q95(ratio); half-width of the two-sided 90% interval = (q95 - q05) / 2."""
+    b = boot_ratio(num, den)
+    q05, q95 = b["boot_q05_q95"]
+    return {"r": 1 - b["ratio"], "r_q05": 1 - q95, "r_q95": 1 - q05, "half_width": (q95 - q05) / 2, "boot_sd": b["boot_sd"],
+            "ratio": b["ratio"], "ratio_q05_q95": [q05, q95]}
+
+
+def ehat_of(Gk, gb0, uL, u0, phi0):
+    """E11 at one pair of iterates: eta*_L, Phi_1(eta*_L u_L) with gb0 and G_k, e-hat; e(L) = 1/2 ||u_L - u_0||^2_{G_k} / (-Phi_1(u_0))
+    (rev 3's e) beside.  (H3) u^T G_k u > 0 is checked."""
+    Gu = Gk(uL)
+    uGu, gu = dotd(uL, Gu), dotd(gb0, uL)
+    dec0 = -phi0
+    out = {"uGku": uGu, "gb0_u": gu, "Phi1_u0": phi0, "H3": uGu > 0}
+    if uGu > 0:
+        eta = -gu / uGu
+        pe = eta * gu + 0.5 * eta * eta * uGu
+        out.update({"eta_star": eta, "Phi1_eta_u": pe, "e_hat": (pe - phi0) / dec0 if dec0 > 0 else None})
+    dl = A.add(uL, u0, -1.0)
+    exc = 0.5 * dotd(dl, Gk(dl))
+    out.update({"O3_excess": exc, "e": exc / dec0 if dec0 > 0 else None})
+    return out
+
+
+def item2_rev3_ref():
+    """item 2's rev-3 results (YI2JSON) for the replay check; required for a full run"""
+    p = E("YI2JSON", "")
+    if p and os.path.exists(p):
+        RES["item2_rev3_input"] = {"file": p, "md5": A.md5(p)}
+        return json.load(open(p)).get("item2", {})
+    if not SMOKE:
+        sys.exit("a1late.py: YI2JSON (item 2's rev-3 results.json) is required for the rev 5.1 run (replay check)")
+    RES["flags"].append("smoke: YI2JSON not given; replay check against item 2 not applied")
+    return {}
+
+
+def l_rule(k, lag):
+    """The rule (contract Decision): L = the largest grid lag whose r(L) has q95 < 0.2, among resolved lags (L = 0 has r = 0).
+    A lag is resolved iff its half-width <= 0.10, |r_final - r_kept| <= 0.04 (n/a when a solve kept no iterate before its
+    final one), its solve and u_0's converged, and neither is flagged "(H1) not shown".  The rule can be read iff u_0's solve
+    is resolved and at least one L > 0 is resolved; otherwise L = 10 stands.  Read from cap 32, final iterates."""
+    res = {L: v for L, v in lag.items() if v.get("resolved")}
+    readable = (0 in res) and any(L > 0 for L in res)
+    out = {"k": k, "used_for_L": k in L_DECIDE, "resolved_lags": sorted(res), "readable": readable}
+    if readable:
+        cands = [L for L, v in res.items() if L == 0 or (v.get("r_final_c32") or {}).get("r_q95", 1e9) < R_TOL]
+        Lr = max(cands)
+        out["L"] = Lr
+        out["candidates_q95_below_0.2"] = sorted(cands)
+        above = [L for L, v in res.items() if L > 0 and L < Lr and (v.get("r_final_c32") or {}).get("r_q95", -1e9) >= R_TOL]
+        if above:
+            out["non_monotone"] = "resolved lags %s below L = %d have q95(r) >= 0.2" % (above, Lr)
+        cs = [L_ for L_ in {0, Lr} if lag[L_].get("cap_set_c32_final")]
+        if cs:
+            out["label"] = "%s (cap-set cap-32 reading at L = %s)" % (LAB_CAPEST, sorted(cs))
+    else:
+        out["L"] = L_FALLBACK
+        out["label"] = "rule not readable at this k: L = 10 stands (rev 3's result, preliminary, conservative)"
+    if k not in L_DECIDE:
+        out["note"] = "k = %d is reported, not used for L (contract Method)" % k
+    return out
+
+
+def item2r5():
+    states = S2
+    k3, fb = k_from_item3()
+    ref2 = item2_rev3_ref()
+    snap, pre_ = set(), set(states)
+    for k in states:
+        snap |= {k, k + 1} | {k - L for L in LAGS if k - L >= 0}
+    snaps, pre, _, rd, pool = replay(snap, pre_, set(), readings=True)
+    tf32 = torch.backends.cuda.matmul.allow_tf32
+    torch.backends.cuda.matmul.allow_tf32 = False
+    S, info = draw_sets([("D", SEED_D, A.N), ("F", SEED_F, A.NF), ("A", SEED_A, NA)])
+    RES["sets"] = info
+    RES["labels_rev5"] = {"scale": LAB_SCALE, "precision": LAB_COND, "cap": LAB_CAPEST, "solver": LAB_SOLVE, "e_hat": LAB_EHAT,
+                          "o": LAB_O}
+    out, design = {}, {}
+    for k in states:
+        t0 = time.time()
+        th, dS, m, P, sinfo = soap_call(k, pre, snaps, tf32)
+        L0 = {nm: loss_on(th, *S[nm]) for nm in ("D", "A", "F")}
+        F0 = seq_losses(th, *S["F"])
+        rec = {"k": k, "soap_call": sinfo, "L0": L0, "dirs": {}}
+        # replay check against item 2's logged L_D (contract Method), at item 2's set sizes
+        r2 = ref2.get(str(k))
+        if r2 is not None and F20_FULL:
+            rel = {nm: abs(L0[nm] / r2["L0"][nm] - 1) for nm in ("D", "A", "F")}
+            rec["replay_check"] = {"item2_L0": r2["L0"], "rel": rel, "tol_L_D": REPLAY_TOL, "pass": rel["D"] <= REPLAY_TOL}
+            log("replay check k=%d: L_D %.10f item 2 %.10f rel %.3g (tol %g); rel A %.3g F %.3g" % (
+                k, L0["D"], r2["L0"]["D"], rel["D"], REPLAY_TOL, rel["A"], rel["F"]))
+            if rel["D"] > REPLAY_TOL:
+                RES["item2"] = dict(out, **{str(k): rec})
+                A.dump()
+                raise SystemExit("ABORT: replay check failed at k=%d (L_D rel %.3g > %g)" % (k, rel["D"], REPLAY_TOL))
+        else:
+            rec["replay_check"] = "not applied (%s)" % ("sizes differ from item 2's" if r2 is not None else "k not in item 2's results")
+            log("replay check k=%d: %s" % (k, rec["replay_check"]))
+        # gbar by rev 3's rule (stays signed): (m-T) and (m-K), larger decrease on A at cap 32, chosen on A, never on F
+        e = e_item(rd, k)
+        Tvec = e["T_avg_per_tensor"]
+        mT, mTinfo = mT_filter(rd, Tvec, k + 1)
+        mTd = unflat(mT.to(DEV), th)
+        c, _ = corner("m-T", th, P(mTd), S, L0, F0, caps=(32,), extra={"T_avg_per_tensor": Tvec, "filter": mTinfo})
+        rec["dirs"]["m-T"] = c
+        if k3:
+            kn = min(sorted(k3), key=lambda s: abs(s - k))
+            K, ksrc = k3[kn], "item 3 at theta_%d" % kn
+        else:
+            K, ksrc = fb, "fallback (no item-3 results; labelled)"
+        idx = list(range(k, k - K, -1))
+        IK = {kk: sum(A.grad_on(th, pool[0][j * ys.B:(j + 1) * ys.B], pool[1][j * ys.B:(j + 1) * ys.B])[kk] for j in idx) / K for kk in th}
+        c, _ = corner("m-K", th, P(IK), S, L0, F0, caps=(32,), extra={"K": K, "K_source": ksrc, "batches": idx})
+        rec["dirs"]["m-K"] = c
+        dA = {nm: rec["dirs"][nm]["caps"].get("32", {}).get("dec_A", -float("inf")) for nm in ("m-T", "m-K")}
+        gname = max(dA, key=dA.get)
+        gbar = to64({kk: v for kk, v in (mTd if gname == "m-T" else IK).items()})
+        rec["gbar"] = {"chosen": gname, "dec_A_cap32": dA, "rule": "larger decrease on A (rev 3, c4 R-H1)"}
+        if r2 is not None and F20_FULL:
+            g2 = r2["gbar"]
+            rec["gbar"]["item2_check"] = {"item2_chosen": g2["chosen"], "same_choice": g2["chosen"] == gname,
+                                          "dec_A_rel": {nm: abs(dA[nm] / g2["dec_A_cap32"][nm] - 1) for nm in dA}}
+            if g2["chosen"] != gname:
+                RES["flags"].append("k=%d: gbar choice %s differs from item 2's %s" % (k, gname, g2["chosen"]))
+        log("k=%d gbar %s (dec_A cap32 m-T %.4e m-K %.4e)" % (k, gname, dA["m-T"], dA["m-K"]))
+        Gk = lambda v: Av(th, S["D"][0], v, "G")  # noqa: E731
+        proj_k = make_project(th)
+        u0k, gb0, sol0 = None, None, None
+        lag, dseq_save = {}, {}
+        for L in LAGS:
+            if k - L < 0:
+                continue
+            tl = time.time()
+            thL = to64(snaps[k - L])
+            prj = proj_k if L == 0 else make_project(thL)
+            gp = prj(gbar)
+            e9 = A.norm(A.add(gbar, gp, -1.0)) / A.norm(gbar)
+            sol, keep = cg_r5(thL, S["D"][0], gp, "k=%d L=%d" % (k, L))
+            sol["h1"] = h1_check(sol)
+            if sol["h1"]["flag"]:
+                RES["flags"].append("k=%d L=%d: (H1) not shown" % (k, L))
+            fin, ck = sol["iterations"], sol["last_kept_before_final"]
+            log("  k=%d L=%d solve: %d iterations, stop %s, converged %s, true residual %.4g, (H1) ratios phi %s |u| %s flag %s" % (
+                k, L, fin, sol["stop"], sol["converged"], sol["kept"][str(fin)]["true_residual"], sol["h1"]["phi_rate_ratio"],
+                sol["h1"]["norm_rate_ratio"], sol["h1"]["flag"]))
+            if L == 0:
+                u0k, gb0, sol0 = keep, gp, sol
+            it_sc = [("final", fin)] + ([("kept", ck)] if ck is not None else [])
+            lr = {"L": L, "theta": "k-L = %d" % (k - L), "E9_P_null_gbar_rel": e9, "solve": sol, "scored": {}}
+            if str(k) in ref2 and "o L=%d" % L in ref2[str(k)]["dirs"]:
+                cr2 = ref2[str(k)]["dirs"]["o L=%d" % L].get("cg_residuals", {})
+                lr["item2_cg_residuals"] = cr2   # rev 3's CG-250 residuals: same arithmetic for the first 250 iterations
+            seqs_it = {}
+            for nm_it, it in it_sc:
+                c, sq = corner("o L=%d it%d" % (L, it), th, keep[it], S, L0, F0, refine=True,
+                               extra={"label": LAB_O, "L": L, "iterate": it, "which": nm_it})
+                lr["scored"][nm_it] = c
+                seqs_it[nm_it] = sq
+                for cap, v in sq.items():
+                    dseq_save["L%d_%s_it%d_c%d" % (L, nm_it, it, cap)] = v
+            lr["_seqs"] = seqs_it
+            lag[L] = lr
+            # r(L) at the final iterates and at the last kept iterates (each solve's own), cap 32 primary, cap 24 beside
+            s0 = lag[0]["_seqs"] if 0 in lag else None
+            for cap in (32, 24):
+                for nm_it in ("final", "kept"):
+                    if s0 and nm_it in seqs_it and nm_it in s0 and cap in seqs_it[nm_it] and cap in s0[nm_it]:
+                        lr["r_%s_c%d" % (nm_it, cap)] = r_of(seqs_it[nm_it][cap], s0[nm_it][cap])
+            cf = lr["scored"]["final"]["caps"]
+            lr["cap_set_c32_final"] = bool(cf.get("32", {}).get("cap_set"))
+            lr["cap_set_c24_final"] = bool(cf.get("24", {}).get("cap_set"))
+            if "kept" in lr["scored"]:
+                ckc = lr["scored"]["kept"]["caps"]
+                lr["cap_set_c32_kept"] = bool(ckc.get("32", {}).get("cap_set"))
+                lr["cap_set_c24_kept"] = bool(ckc.get("24", {}).get("cap_set"))
+            # e-hat and e(L) at both iterates (u_0's own iterates); spread and delta_0
+            if u0k is not None:
+                eh = {}
+                pairs = [("final", fin, sol0["iterations"])]
+                if ck is not None and sol0["last_kept_before_final"] is not None:
+                    pairs.append(("kept", ck, sol0["last_kept_before_final"]))
+                for nm_it, iL, i0 in pairs:
+                    eh[nm_it] = ehat_of(Gk, gb0, keep[iL], u0k[i0], sol0["kept"][str(i0)]["Phi1_own"])
+                    eh[nm_it].update({"iterate_L": iL, "iterate_0": i0})
+                if "kept" in eh and eh["final"].get("e_hat") is not None and eh["kept"].get("e_hat") is not None:
+                    eh["e_hat_spread_kept_to_final"] = eh["final"]["e_hat"] - eh["kept"]["e_hat"]
+                i0k = sol0["last_kept_before_final"]
+                if i0k is not None:
+                    eh["delta0_est"] = sol0["kept"][str(i0k)]["Phi1_own"] - sol0["kept"][str(sol0["iterations"])]["Phi1_own"]
+                eh["label"] = LAB_EHAT
+                lr["e_hat"] = eh
+            # resolved?
+            why = []
+            rf, rk = lr.get("r_final_c32"), lr.get("r_kept_c32")
+            if L > 0:
+                if rf is None:
+                    why.append("no r at cap 32")
+                elif rf["half_width"] > HW_TOL:
+                    why.append("half-width %.3g > %g" % (rf["half_width"], HW_TOL))
+                if rf is not None and rk is not None:
+                    lr["r_move_kept_to_final"] = rf["r"] - rk["r"]
+                    if abs(lr["r_move_kept_to_final"]) > STAB_TOL:
+                        why.append("r moves %.3g > %g between iterates" % (lr["r_move_kept_to_final"], STAB_TOL))
+                else:
+                    lr["r_move_kept_to_final"] = None
+                    lr["stability_note"] = "not applicable: a solve kept no iterate before its final one"
+            for nm_s, s_ in (("u_L", sol), ("u_0", sol0)):
+                if s_ is None or (L == 0 and nm_s == "u_0"):
+                    continue
+                if not s_["converged"]:
+                    why.append("%s solve not converged (%s, true residual %.3g)" % (nm_s, s_["stop"],
+                                                                                    s_["kept"][str(s_["iterations"])]["true_residual"]))
+                if s_["h1"]["flag"]:
+                    why.append("%s: (H1) not shown" % nm_s)
+            why = sorted(set(why), key=why.index)
+            lr["resolved"], lr["not_resolved_because"] = not why, why
+            eh = lr.get("e_hat", {})
+            log("  k=%d L=%d r(final, cap32) %s q05 %s q95 %s hw %s | r(kept) %s move %s | resolved %s %s | e-hat %s (kept %s, "
+                "delta0 %s) e %s | cap-set c32 %s c24 %s [%.0fs]" % (
+                    k, L, *(("%.4g" % rf[x_]) if rf else None for x_ in ("r", "r_q05", "r_q95", "half_width")),
+                    ("%.4g" % rk["r"]) if rk else None, lr.get("r_move_kept_to_final"), lr["resolved"], why,
+                    eh.get("final", {}).get("e_hat"), eh.get("kept", {}).get("e_hat"), eh.get("delta0_est"),
+                    eh.get("final", {}).get("e"), lr["cap_set_c32_final"], lr["cap_set_c24_final"], time.time() - tl))
+            rec["lags"] = {str(a_): {kk: vv for kk, vv in b_.items() if kk != "_seqs"} for a_, b_ in lag.items()}
+            out[str(k)] = rec
+            RES["item2"] = out
+            A.dump()
+        A.save_t("r5_k%d_dseq_F" % k, dseq_save)
+        rec["dseq_F_file"] = "tensors/r5_k%d_dseq_F.pt (per-sequence decreases on F, per L, iterate and cap)" % k
+        rec["rule"] = l_rule(k, lag)
+        rec["rule"]["precision_label"] = LAB_COND
+        if k in L_DECIDE:
+            design[str(k)] = {"L": rec["rule"]["L"], "label": rec["rule"].get("label")}
+        rec["lags"] = {str(a_): {kk: vv for kk, vv in b_.items() if kk != "_seqs"} for a_, b_ in lag.items()}
+        rec["seconds"] = time.time() - t0
+        out[str(k)] = rec
+        RES["item2"] = out
+        RES["L_design"] = {"per_k": design, "rule": "largest grid lag with q95(r) < 0.2 among resolved lags; L = 10 where "
+                           "the rule cannot be read; k = 400 reported, not used", "precision_label": LAB_COND}
+        log("L rule k=%d: L = %s readable %s resolved %s%s%s" % (
+            k, rec["rule"]["L"], rec["rule"]["readable"], rec["rule"]["resolved_lags"],
+            " | " + rec["rule"]["label"] if rec["rule"].get("label") else "",
+            " | " + rec["rule"]["note"] if rec["rule"].get("note") else ""))
+        A.dump()
+    nsolve = [(k_, L_, v["solve"]["iterations"], v["solve"]["converged"]) for k_, r_ in out.items() for L_, v in r_["lags"].items()]
+    RES["solves_summary"] = {"solves": nsolve, "converged": sum(1 for x_ in nsolve if x_[3]), "total": len(nsolve),
+                             "iterations_total": sum(x_[2] for x_ in nsolve)}
+    log("solves: %d of %d converged; iterations %s" % (RES["solves_summary"]["converged"], len(nsolve), [x_[2] for x_ in nsolve]))
+
+
 # ------------------------------------------------------------------------------------------------ main
 def main():
     import signal
@@ -1161,11 +1590,18 @@ def main():
                        "tf32_default_at_start": torch.backends.cuda.matmul.allow_tf32, "device": DEV, "smoke": SMOKE,
                        "torch": torch.__version__, "tolerances": A.TOL}
     log("a1late item %d: N=%d NA=%d NF=%d CG %d smoke=%s dev=%s" % (ITEM, A.N, NA, A.NF, CGIT, SMOKE, DEV))
+    if R5:
+        RES["settings"].update({"Y2REV": REV2, "CG_TOL": CG_TOL, "CG_MAX": CG_MAX, "CG_CK": list(CG_CK), "CG_LOG": CG_LOG,
+                                "R_TOL": R_TOL, "HW_TOL": HW_TOL, "STAB_TOL": STAB_TOL, "L_FALLBACK": L_FALLBACK,
+                                "L_DECIDE": list(L_DECIDE), "NGS": NGS, "H1_RATE": H1_RATE, "REPLAY_TOL": REPLAY_TOL})
+        log("rev 5.1 (%s): states %s lags %s; CG tol %g cap %d kept %s; NBOOT %d; golden-section %d; rule q95(r) < %g, "
+            "half-width <= %g, stability %g, fallback L = %d, decision states %s" % (
+                CON51, S2, LAGS, CG_TOL, CG_MAX, list(CG_CK), NBOOT, NGS, R_TOL, HW_TOL, STAB_TOL, L_FALLBACK, list(L_DECIDE)))
     RES["imports_start"] = A.imported_md5s()
     for f_, h_ in sorted(RES["imports_start"].items()):
         log("import md5 %s  %s" % (h_, f_))
     try:
-        {1: item1, 2: item2, 3: item3}[ITEM]()
+        {1: item1, 2: item2r5 if R5 else item2, 3: item3}[ITEM]()
         bad = check_finite({k: RES[k] for k in ("item1", "item2", "item3") if k in RES})
         RES["nonfinite_paths"] = bad
         if bad:

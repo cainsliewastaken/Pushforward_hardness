@@ -7,14 +7,21 @@
 #   ... YITEM=3 ...                                                          (lane 2)
 #   ... YITEM=2 YK3JSON=<item-3 dir>/out/results.json ...                    (after item 3 ends with A1LATE OK)
 # Hard limits (contract: ~55 min, timeout 90 min overall): item 1 30m, item 3 30m (parallel), item 2 45m -> 75 min worst case.
+# Rev 5.1 (contract 2026-11-30_P7-late-phase-rev5.1.md, md5 eb711c53...): YITEM=2 now runs rev 5.1 only (Y2REV=5.1 is forced;
+# rev 3's item 2 is spent).  It needs YK3JSON (item 3's results, the K of (m-K)) and YI2JSON (item 2's rev-3 results, the
+# replay check); for the full run both are pinned by md5.  Timeout 60 min (contract).  Items 1 and 3 are unchanged (rev 3).
 # Order: required env; never mix runs; runq check; provenance START; aborts; a1late.py; import subset check; END block,
 # PROVENANCE UNCHANGED, A1LATE OK.  Every output: 1 seed, CE only, preliminary and interim.  Results go to the inboxes
 # (main agent), never from here.
 set -u
 cd ~/Pushforward_hardness/bs_optimizer/bench || exit 1
 : "${YOUT:?YOUT must be set}" "${YCONMD5:?YCONMD5 (contract md5) must be set}" "${YITEM:?YITEM (1|2|3) must be set}"
-case "$YITEM" in 1) TMIN=30;; 3) TMIN=30;; 2) TMIN=45; : "${YK3JSON:?YK3JSON (item 3 results.json) must be set for item 2}";; *) echo "YITEM must be 1, 2 or 3"; exit 2;; esac
+case "$YITEM" in 1) TMIN=30;; 3) TMIN=30;; 2) TMIN=60; : "${YK3JSON:?YK3JSON (item 3 results.json) must be set for item 2}" "${YI2JSON:?YI2JSON (item 2 rev-3 results.json, replay check) must be set for item 2}"
+  [ -z "${Y2REV:-}" ] || [ "$Y2REV" = 5.1 ] || { echo "ABORT: item 2 runs rev 5.1 only (Y2REV=$Y2REV)"; exit 3; };; *) echo "YITEM must be 1, 2 or 3"; exit 2;; esac
 CONMD5=ecec34f603af61446a84ef417b4a3f8d; ERRMD5=d94292499c86f2f11e8ac0753d93ba5f
+CONTRACT=bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev3.md; TAG="P7 item $YITEM:"
+if [ "$YITEM" = 2 ]; then CONMD5=eb711c5321869b3ab7f76327a2af0af6; CONTRACT=bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.1.md
+  TAG="P7 item 2 (rev 5.1):"; K3MD5=c34ff5b53204abf645236a63cc4ec135; I2MD5=3c2cd0b7536d76dcc74e6ca4fa82f8d4; fi
 [ "$YCONMD5" = "$CONMD5" ] || { echo "ABORT: YCONMD5 is not the signed contract md5 $CONMD5"; exit 3; }
 YIN150=$SCRATCH/hn_logs/bso_A1s1a_pilot;          RESMD5=b4d0304246309797baa13dc571fe59bc
 T150=9fd7c9601cce8b81fea396943c7a8da1;            D150=6c6fbf1ac84672432e815d5111702b1c
@@ -27,14 +34,13 @@ mkdir -p "$YOUT"
 P="$YOUT/provenance.txt"
 GITDIR=~/Pushforward_hardness
 IMG=nersc/pytorch:26.01.01
-CONTRACT=bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev3.md
 ERRATA=bs_optimizer/active/inbox/2026-11-30_P7-ERRATA.md
 SOAPPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
 REPRO_LOG=${REPRO_LOG:-$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | head -1)}
 SMOKE=0; [ "${YN:-1024}" -le 64 ] && SMOKE=1
 FILES="run_a1late.sh repro_ok.sh gate_check.py check_repro.sh a1late.py a1s3_split.py a1late_state.py a1s1b_red.py rootR.py series.py stepgap.py diag.py bso.py yardstick_seq.py runq.sh"
 INPUTS="$YIN150/results.json $YIN150/tensors/theta_150.pt $YIN150/tensors/d_soap.pt $S500/tensors/theta_500.pt $S500/tensors/d_soap.pt $F20C $F20S $SOAPPY $REPRO_LOG"
-[ "$YITEM" = 2 ] && INPUTS="$INPUTS $YK3JSON"
+[ "$YITEM" = 2 ] && INPUTS="$INPUTS $YK3JSON $YI2JSON"
 SCOPE="bs_optimizer/bench $CONTRACT $ERRATA"
 provcmp() {
   local sh eh sb eb n
@@ -57,7 +63,7 @@ START=$(prov)
   echo "gpu $(nvidia-smi --query-gpu=name,uuid,driver_version,memory.used,memory.total --format=csv,noheader 2>/dev/null | tr '\n' ' ')"
   echo "image $(shifterimg lookup $IMG 2>/dev/null) ($IMG)"
   echo "env Y*: $(env | grep '^Y' | sort | tr '\n' ' ')"
-  echo "P7 item $YITEM: SOAP CE seed 5, lr 0.025, K 600 (replay TF32 at the image default); sets D 31001 F 31002 A 31021 D2 31003 S4096 31041 drawn TF32 off; smoke $SMOKE; label: 1 seed, CE only, preliminary and interim"
+  echo "$TAG SOAP CE seed 5, lr 0.025, K 600 (replay TF32 at the image default); sets D 31001 F 31002 A 31021 D2 31003 S4096 31041 drawn TF32 off; smoke $SMOKE; label: 1 seed, CE only, preliminary and interim"
   echo "check_repro log: ${REPRO_LOG:-none found on $(hostname)}; its ARM line: $(grep -h '^ARM' "${REPRO_LOG:-/dev/null}" 2>/dev/null | tail -1)"
   echo "== START"; echo "$START"; } > "$P"
 abort() { echo "ABORT: $*" | tee -a "$P"; exit 3; }
@@ -82,9 +88,16 @@ echo "PINS OK (theta_150 $T150, d_SOAP_150 $D150, theta_500 $T500, d_SOAP_500 $D
 if [ $SMOKE = 0 ]; then
   : "${YSMOKE:?YSMOKE (the smoke run directory of this item) must be set for the full run}"
   grep -q 'A1LATE OK' "$YSMOKE/provenance.txt" 2>/dev/null || abort "smoke $YSMOKE does not end with A1LATE OK"
-  grep -q "^P7 item $YITEM:" "$YSMOKE/provenance.txt" || abort "smoke $YSMOKE is not item $YITEM"
+  grep -q "^$TAG" "$YSMOKE/provenance.txt" || abort "smoke $YSMOKE is not item $YITEM ($TAG)"
+  if [ "$YITEM" = 2 ]; then
+    grep -q "YCONMD5=$CONMD5" "$YSMOKE/provenance.txt" || abort "smoke $YSMOKE was not run under contract $CONMD5"
+    [ "$(md5sum < $YK3JSON | cut -c1-32)" = "$K3MD5" ] || abort "YK3JSON md5 is not item 3's $K3MD5"
+    [ "$(md5sum < $YI2JSON | cut -c1-32)" = "$I2MD5" ] || abort "YI2JSON md5 is not item 2's $I2MD5"
+    echo "ITEM INPUTS OK (item 3 $K3MD5, item 2 rev 3 $I2MD5)" | tee -a "$P"
+  fi
   echo "SMOKE OK ($YSMOKE)" | tee -a "$P"
 fi
+[ "$YITEM" = 2 ] && export Y2REV=5.1
 export YLOSS=ce YSEED=5
 if [ $SMOKE = 0 ]; then export YDEV=cuda; else export YDEV=${YDEV:-cuda}; fi   # a1late.py exits if the device differs (code audit P7)
 echo "YDEV $YDEV" | tee -a "$P"
