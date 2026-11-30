@@ -376,6 +376,10 @@
   {
    "date": "2026-11-29",
    "decision": "P1 allowed under the OH1 hold (fixed gain, scale only); node still needs owner yes"
+  },
+  {
+   "date": "2026-11-29",
+   "decision": "OH1 hold condition met: P3 derivation audited (t6) and checked (t7) as theory/MEMORY_GAIN.md; OH1 v4 contract to be drafted and gated"
   }
  ]
 }
