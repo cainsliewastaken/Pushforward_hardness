@@ -114,3 +114,60 @@ SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:
 ROW: PASS
 SIGN gate=MSEgap role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=475ff2cb3409f5b88338a149cb67d4df items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 VERDICT: PASS
+
+# MSEgap rev 3 — closed admin (closed_admin:cm fork), delta round (SWARM_SETUP §2a), 2026-11-30
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md, md5 4afa633202febfe3239d4855600f46a2 (checked); previous rev 2 md5 475ff2cb3409f5b88338a149cb67d4df
+Brief: COORD term 2 (socket 1946880, checked against ROSTER.json at HEAD 791af03). R-H0p on the whole revision; rev 2 text notes 1–3 against the diff; R-H0c for the new readout runs R1/R2; the row on the changed parts.
+
+RULES_AT: 1919c28 HEAD: 791af03 FRAME_DIFF: read
+(Frame diff 1919c28..791af03: CHARTER +3 appendix lines (node 62316800 approval scope, signed work moves at once, node for OH1v4_MSE); SWARM_SETUP §0c +21 (standing jobs, debt_check, misses routed to why-tasks, node requests list gate pauses, run summaries read in full). Nothing touches the closed row's items or this audit.)
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+- L189: - The per-mode form of the expected residual for cross-entropy.
+- L191: - Anything about more than one step or about the final loss.
+- Obeyed? L9/L21: obeyed (cap = edge of R, estimated at 0.999·ρ̂₃₂, steps "cap-set", none called "inside R", rev 3 L9). L23: obeyed. The null laws are "[illustration]", "outcomes conditional on them" (L9, L22). τ̂² is "a diagnostic only, no per-direction gain proposed" (L9), so MEMORY_GAIN Theorem 7's deferred OWNER QUESTION (trust-level reading) is not triggered. L189: obeyed (MSE only). L191: obeyed (the multi-step gap is "fact-based", L9; "the multi-step gap (§8)" is listed as not decided, L16).
+
+## R-H0p (whole rev 3): PASS
+- Options and readings, in BEST_STEP terms:
+  - (a)–(f) are per-phase causes read from logs, each "supported / refuted / not resolved" (L13). None reads a run outside R as theory evidence.
+  - (b) can only be "supported" or "not resolved", and "not resolved" leads to R1 (L22). There is no refutation from an underpowered null.
+  - (e) has a stated refutable criterion and a derived η* ratio with its truncation "[truncation: G-weighting of the noise dropped]" (L25).
+- The per-direction readout: "MEMORY_GAIN Theorem 3's predictable corrected χ̂_T … a stand-in for DESIGN M3's per-direction gain, not Theorem 12's χ_k" (L29). The weight-basis estimator is named a stand-in and not taken for χ_k. Its error is given: "block-bootstrap error, minimum detectable sd_S(χ) stated (target ≤ 0.13 at k 50–100)" (L29). It is predictable ("readings through t − 1 only", L29), so it is not the current-reading gain MEMORY_GAIN §7 item 4 rules out.
+- The shadow stays "Theorem 1's clipped single reading" via R-H0a (L16) and rev 2's change list.
+- No reference used as a bar; no §8 claim as theory; no distributional form as a result.
+
+## Rev 2 text notes against the diff
+1. CONFIRMED: rev 3 L13 "for each cause found, whether it applies to OH5's setting"; L18 "rate 0.02, bso.py variant, no transport, per-step gain, 1 seed, C6 caveat".
+2. CONFIRMED: rev 3 L23 "(0.035–0.067 k ≤ 100; 0.032–0.067 all phases)". Checked against bso_OH1_v4_mse/summary_v4.txt (md5 c356eea4…): "clip bias bound" medians at L34, 63, 92, 124, 153, 182 = 0.06684, 0.03355, 0.03896, 0.03473, 0.03225, 0.03272, giving 0.032–0.067 over all.
+3. CONFIRMED: rev 3 L22 "Conditional on the null laws."; L9 "outcomes conditional on them".
+
+## R-H0c on the new readout runs R1/R2: NOT_DONE_BEFORE
+- R1 = arm 1 (ppool), MSE, seed 5, 100 steps; R2 = arm 2, same shape (L30). These retrace the trajectories of oh1v4mse_T6_a1 / _a2 (knowledge/RUNS.md L383–384; also a1_s5 / a2_s5, L387, L389). The contract makes this explicit: the smoke "checks held-out at k = 10, 20 equal T6 mse_s5_a{1,2}.json to ≤ 1e-6 relative (read-only proof)" (L30).
+- What is new and why it can change the answer: τ̂² and the predictable per-direction χ̂_T were never logged ("Split by cause, τ² and arm 2's noise: not measured", L17), and arm 2 logs "only g" (L25). R1 decides (b) when (b) is "not resolved" (L22); R2 removes the arm-2 noise stand-in in (e) (L25, L29).
+- Earlier per-direction readings exist: OH1-r3's pi1 (RUNS L288, L298; CE; a current-reading clipped estimator) and the v4 shadow quantiles chi_f0/q50/q95 (Theorem 1, already logged and used in (b)). R1's estimator differs from both: it is predictable, corrected, and per MEMORY_GAIN Theorem 3. So R1 is not a repeat.
+- OH5 is still reconciled (L18, L13). Nothing in closed/ (C6, C8–C11) or ON_HOLD is a readout of τ². The conditional R2 and the follow-up named outside the task (L32) are not runs of closed items.
+
+## Row on the changed parts
+- R-H9 (closing): PASS. Nothing closed or shelved. a3_s5 "not run" gives its reason (L12). Dropping s7 is "a hold, not an adoption" (L12).
+- R-H14 (loop): PASS. New item; "Movement: OH1v4, OH1v4_MSE; new item; stuck loop: no" (L39).
+- R-H5 (not a repeat; Lookups): PASS, with a text note. The Lookups are present (L38–39) and the R-H0c answer is right when checked. "Tried before" (L39) does not name the trajectories R1/R2 retrace (RUNS L383–384) or the earlier per-direction readings (pi1, RUNS L288/L298). Both differences are stated elsewhere (L17, L29–30).
+- R-H1 (object identity): PASS. The χ̂_T stand-in is named (L29); ppool is "a stand-in for DESIGN M3's gain, not BEST_STEP Theorem 12's χ_k" (L9); arm 2's Σς̂² is bracketed (L25).
+- R-H3 (truncations): PASS. T = 50, a parameter; EMA form; "[truncation: G-weighting of the noise dropped]" (L25); m = 1 per-tensor (L9).
+- R-H4 (baseline): N/A. The design arm is compared with its own const arm on the same code; no per-flop claim.
+- R-H11 (seeds and states): FAIL. Rev 2's labels line ("- Labels: 2 seeds, 1 bench, MSE preliminary; shadow and pool are stand-ins; every bracket with its width.", rev 2 L31) was deleted in rev 3, and no replacement labels the result. The causes (a)–(f) are to be marked "supported" from 2 seeds of logs (L13), and R1/R2 are 1 seed (seed 5), 100 steps (L30). Their outcome feeds decision (1) on OH1 v5's MSE leg (L12). The only label left covers the s7 drop ("2-seed preliminary", L12). Under R-H11 an unlabelled claim from fewer than 3 seeds is a FAIL.
+
+## Required fix (text-only, SWARM_SETUP §2a: confirm against the diff, no full round)
+1. Restore a labels line: "Labels: logs 2 seeds (5, 6), R1/R2 1 seed (5), 100 steps, 1 bench, MSE: preliminary; causes found are kept out of a final account until replicated; shadow, pool and χ̂_T are stand-ins; every bracket with its width."
+## Non-blocking text note
+2. L39 "Tried before": add "R1/R2 retrace oh1v4mse_T6_a1/_a2 (RUNS L383–384) with a read-only τ hook; earlier per-direction readings: OH1-r3 pi1 (RUNS L288, L298), the v4 shadow quantiles (Theorem 1)".
+
+DECISION: whether OH1 v5's MSE leg may build on the derived pooled gain; whether oh1v4mse_a1_s7 / a2_s7 run; R1 when (b) is not resolved, R2 when (e) is not resolved
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md | nothing here settles or closes OH5; a cause found is input to its settle step 1.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=4afa633202febfe3239d4855600f46a2 items=R-H0c
+ROW: FAIL
+SIGN gate=MSEgap role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=4afa633202febfe3239d4855600f46a2 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+VERDICT: BLOCK (R-H11; one text fix)
