@@ -320,3 +320,69 @@ SIGN gate=OH1v5 role=theory rule=R-H1b verdict=FAIL by=theory_admin:tm contract_
   3. the L31 refresh set text changed to SOAP's timing (diagnostic; text only).
 - After these, a text-only re-check of the diff, then PASS. oh1.py itself needs no change.
 RULES_AT: 1919c28 HEAD: e533941 FRAME_DIFF: read (correction: the R-H1b section above was checked at HEAD e533941, not 8e7ae97. The frame diff 8e7ae97..e533941 adds 5 SWARM_SETUP lines, read; they do not change this trace)
+
+# theory_admin:tm (fork): OH1 v5 rev 2.3, full check of F1/F2 (item 0's estimator), R-H0p on the whole revision, F3 text, 2026-11-30
+RULES_AT: 1919c28 HEAD: 57f398c FRAME_DIFF: read
+- **Audited:** bs_optimizer/active/inbox/2026-11-30_1440_active-admin_OH1-v5-contract-rev2.3.md, md5 88d8162d9f341866471725a1c3847a97 (99 lines). Diffed against rev 2.2 (f5a52fd2…).
+- Changed: header L1–L3; branch 1 at L10; the SE convention at L13; item 0's estimator at L30; the refresh set at L31; the labels at L54; the rev 2.3 CHANGES (L95–L100). Nothing else changed. There is no frame change since e533941.
+F3 CHECK: CONFIRMED. L31: "at published SOAP's refresh steps, the end of steps with (k − 1) % 10 = 0 (oh1.py sets st["step"] = k − 1); the set k = 1 or k % 10 = 0 of oh1.py L821 is a flop-count convention, printed beside and labelled so". This matches the F3 ruling; diagnostic only.
+F6 CHECK (branch 1 per seed, 2 of 3, L10): CONFIRMED. It is consistent with branches 2–3 and with the script's reading (oh1v5_q.py L278–281).
+F2 CHECK (pooling): CONFIRMED in principle. L30: "The decision quantity is the pooled q̂_t = Σ_j q̂_{j,t} … its per-seed SE is estimated on that pooled series", with bound and indep "printed beside, unused by the branches". That is the F2 ruling's estimator (common). It DEPARTS from the ruling at one point: the ruling's fallback "Where common has fewer than 3 blocks (≤ 1 dof), bound decides" is dropped. L30 allows "⌊300/B⌋ ≥ 2 blocks", i.e. a 1-dof SE deciding branch 2. At ν = 1 the contract's own figure gives the SE a relative sd of 71% (L30: "71% at ν = 1"). An SE that uncertain cannot certify branch 2's "SE ≤ 0.1 of the mean" (R-H2a).
+F1 CHECK (block rule; tensors with < 2 blocks): DEPARTS from the F1 ruling.
+- L30: "B = max(60, the ΣS̄-weighted late median of T over tensors) … every tensor enters, none is excluded". With "[truncation: on late tensor-steps with T > B the block means are correlated and the SE is understated; … above 0.25 the seed reads branch 2 "not resolvable".]"
+- (i) This answers only the SE side. The ruling's reason for exclusion was the object: where ppool's window is all steps (T* = ∞), P̂⁻ is a cumulative mean with lag ≈ (T+1)/2, up to about 300 steps (MEMORY_GAIN Theorem 3(iv)). That tensor's "late" q̂ estimates an average reaching back before k 301. Summing it into the late trace biases the late statistic, which an SE label does not cover (R-H1: the object is not late q).
+- (ii) The 0.25 cut-off is a new constant, not derived, and branch 2's run/no-run depends on it (R-H6 (c)). L54 discloses item 0's block rule as interim, but a disclosed constant on which the decision depends is not admissible (charter §5.4: "If the decision does depend on the constant, the constant is derived first").
+- (iii) "about 1/√(2ν)" (L30) is the normal-theory relative sd of a sample SD; for block means of ≥ 60 steps it is a CLT approximation. It needs the label "[model: normal block means]" (BEST_STEP L23 binds labels; text).
+FORKING PATHS RULING:
+- The disclosure (L30, "this rule is fixed after the CE item-0 debug values under the three pooling rules and rev 2.2's block rule were seen (TRACE L85–L91: bound "no run", indep and common "may run")") is present and honest.
+- The pooled-series estimator itself (common) follows from the statistic's definition, as ruled before the rev 2.3 choice, independent of the numbers. On that point the disclosure suffices.
+- The two departures do not follow from the definition: tensors with an all-steps window now enter, and the bound fallback below 3 blocks is dropped. Both move the seen CE outcome the same way:
+  - under the ruling, rev 2.2's I has common blocks of max B_j ≤ 150, at most 2 blocks, so bound decides, and the debug values give bound "no run" (TRACE L89: 2 of 3 seeds > 0.1);
+  - rev 2.3's rule leads to "may run" ("common 1 of 3").
+- A rule changed after the data were seen, at exactly the point that flips the seen decision, is a FAIL (R-H2a / R-H8), whatever its stated reason.
+- Either:
+  - (A) apply the earlier ruling, which is data-independent: late statistic over I = tensors whose late window is never all steps, labelled with the excluded ΣS̄ share; common on the pooled series over I with B = max(60, the ΣS̄-weighted late median T over I) (rev 2.3's block length is acceptable once the all-steps tensors are out); bound if ⌊300/B⌋ < 3. Or
+  - (B) keep rev 2.3's rule and label every CE item-0 line "rule fixed after the CE item-0 debug values were seen", and re-decide branch 2 on fresh CE arm-1 seeds (e.g. 8–10) before arm 5 runs.
+- (A) is the minimal fix and needs no new runs. Both apply to MSE as well, whose debug values were also seen (TRACE L91).
+R-H1b NOTE (separate sign, unchanged): the staged oh1v5_q.py is still md5 69586e73 (rev 2.2's per-tensor max-T blocks, exclusion, default `--pool bound`). It implements neither rev 2.3's rule nor ruling (A), so R-H1b stays FAIL until the script and its run line match the signed rule.
+R-H0p: PASS on the whole revision.
+- The options are unchanged: (T) and (H) are parts of M4's q read through plug-ins named "never M4's q" (L54).
+- "Theorem 5's pool is a trace over the network" is right.
+- The transport is labelled M2 order 1, GN part, at θ_{t−1}; the cap is the 0.999·ρ̂₃₂ guard; no end loss is called theory.
+- The faults above are estimator and constant faults on this row, not premise faults. The 1/√(2ν) label is a text fix.
+## Row (rev 2.3)
+- R-H0: PASS. R-H00: PASS. R-H1: FAIL (F1 (i): all-steps-window tensors' q̂ is not late q). R-H2: PASS. R-H2a: FAIL (a 1-dof SE decides branch 2; forking paths). R-H2b0: PASS (no OH1v5 run yet; OH1v4 CE scored). R-H3: PASS with the 1/√(2ν) label to add. R-H6: FAIL (the 0.25 cut-off is underived and decision-bearing). R-H7: PASS. R-H8: FAIL (forking paths: the rule was revised after the seen data, at the point that flips them). R-H11: PASS. R-H14: PASS.
+- Minimal fixes (one revision, no runs if (A) is taken):
+  1. take (A);
+  2. drop the 0.25 constant, or derive it (with (A) it is not needed);
+  3. label 1/√(2ν) "[model: normal block means]";
+  4. oh1v5_q.py and its run line implement the signed rule (R-H1b).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=88d8162d9f341866471725a1c3847a97 items=R-H0a
+ROW: FAIL
+SIGN gate=OH1v5 role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=88d8162d9f341866471725a1c3847a97 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+SUPERSEDED (tm, 2026-11-30): the rev 2.3 block above (contract_md5 88d8162d…), its R-H0a and ROW SIGN lines included, is superseded by rev 2.4 (2afcd1df…) on the coordinator's redirect. Those 2.3 lines were appended before the redirect arrived. They are void for the gate and are not to be counted; the rev 2.4 lines below govern.
+
+# theory_admin:tm (fork): OH1 v5 rev 2.4, check of the R-H1b rulings as written, forking paths, R-H0p, 2026-11-30
+RULES_AT: 1919c28 HEAD: 83a911f FRAME_DIFF: read
+- **Audited:** bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1-v5-contract-rev2.4.md, md5 2afcd1dfb617b2f2068a1b1d54edc1fe (104 lines). Diffed against rev 2.3 and rev 2.2.
+- Changed against the signed rev 2.2: header; L10 (branch 1 per seed, 2 of 3); L13 (SE convention); L30 (item 0's set and SE); L31 (refresh set); L54 (labels); CHANGES. Nothing else changed.
+F1 CONFIRMED (L30): "A tensor with fewer than 2 late blocks (window = all steps) is excluded; item 0, Ŝ_T and branches 1–3 read the trace over the included set I, labelled with the excluded share of ΣS̄". The reason cited is the ruling's (MEMORY_GAIN Theorem 3(iv) lag; "not a late quantity"). The rule is B_j = max(60, late max T). It adds "No threshold is set on the share; a reading at 0.49 is labelled as resting on half the network". Rev 2.3's 0.25 cut-off is withdrawn (CHANGES 2.3→2.4 item 1).
+F2 CONFIRMED (L30, L13): "Its SE is the block SE of that pooled series ("common"), in blocks of max_{j∈I} B_j, with its dof printed"; "Where it has fewer than 3 blocks (≤ 1 dof), the sum of per-tensor SEs ("bound" …) decides"; "The quadrature √Σ SE_j² drops the covariances (anti-conservative) and is printed only, never decides"; the same rule gives arm 5's q̂ SEs. This matches the ruling word for word in substance. Rev 2.3's 1/√(2ν) line is gone.
+F2 CODE: not yet. L100–L104 (CHANGES item 2): "Code: oh1v5_q.py's decision SE set to this rule (default or pinned in the RUN line), for the code auditor". The staged oh1v5_q.py is still md5 69586e73 (default `--pool bound` at L203; common's blocks of max B_j at L127–130; no fewer-than-3-blocks fallback). So the R-H1b sign stays FAIL until the script or its RUN line implements L30, a precondition before item 0's decision is read. This is not a fault of the contract.
+F3 CONFIRMED (L31): "at published SOAP's refresh steps: the end of steps k with (k − 1) % pf = 0, k > 1 (k = 11, 21, …, 591; SOAP's st["step"] = k − 1), so the pair (k, k + 1) straddles the refresh. The set k = 1 or k % pf = 0 of oh1.py's flop count is off by one and is not used."
+FORKING PATHS RULING: the disclosure suffices.
+- Rev 2.4's rule is the R-H1b ruling written before rev 2.3: exclusion of all-steps-window tensors, common on the pooled series over I, bound below 3 blocks, quadrature never deciding. It follows from the statistic's definition (Theorem 5's trace; shared-batch covariances, MEMORY_GAIN Prop. 6; Theorem 3(iv)'s lag), not from the debug values.
+- Applied to the seen CE debug values, it does not pick the permissive outcome. Common over I has blocks of max_{j∈I} B_j ≤ 150, so at most 2 blocks, so bound decides, so "no run" at 2 of 3 seeds (TRACE L89). That is the opposite of the reading that would favour running arm 5.
+- So the rule was not chosen to change run/no-run in the favoured direction. The CE item-0 lines carry the disclosure (L30) and need no fresh-seed re-decision. The same holds for MSE (debug s5–s6 seen, TRACE L91).
+R-H0p: PASS on the whole rev 2.4.
+- The options are (T) and (H), parts of M4's q read through plug-ins "never M4's q" (L54).
+- "Theorem 5's trace" is right. The transport is labelled M2 order 1, GN part, at θ_{t−1}. The cap is the labelled 0.999·ρ̂₃₂ guard. No end loss is called theory. "2 SE" is labelled ≈ 88% two-sided at 4 dof. No distributional figure remains unlabelled.
+## Row (rev 2.4)
+- R-H0: PASS. R-H00: PASS. R-H1: PASS (all-steps-window tensors excluded; the statistic is labelled over I). R-H2: PASS. R-H2a: PASS (common with dof printed; bound below 3 blocks; precision check per seed). R-H2b0: PASS. R-H3: PASS. R-H6: PASS (no underived decision-bearing constant left; the 2-SE rules are disclosed interim). R-H7: PASS. R-H8: PASS (forking-paths ruling above). R-H11: PASS. R-H14: PASS.
+- R-H1b: separate sign, still FAIL until oh1v5_q.py or its RUN line implements L30 (above).
+- Theory admin's fact-based expectation, from TRACE L85–L89, already seen and so not a prediction: on CE, item 0 branch 2 reads "not resolvable at this cost" (bound decides at ≤ 2 common blocks; 2 of 3 seeds > 0.1). Arm 5 would then not run on CE.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0a
+ROW: PASS
+SIGN gate=OH1v5 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14

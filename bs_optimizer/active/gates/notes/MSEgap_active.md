@@ -304,3 +304,38 @@ Findings for the author (one revision):
 ROW: BLOCK
 SIGN gate=MSEgap role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H00,R-H6
 CONSOLIDATED: PENDING (theory, closed, knowledge: no SIGN on dbefbfe3… at HEAD e71f0c8; active BLOCKS on D1)
+
+# active_admin:am2 (signing fork; not the author), confirmation round on MSEgap rev 5.1 (SWARM_SETUP §2a, check not hunt), 2026-11-30
+RULES_AT: 1a605cf HEAD: 2e9774b FRAME_DIFF: read (no change to R-H0p or the active row since e71f0c8)
+RULINGS: unchanged from the rev 5 block: §8 L191 obeyed, L23 obeyed, L21 obeyed, and L9/L19 obeyed (the cap is the edge of R at 0.999·ρ̂₃₂, labelled).
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1v4-MSE-gain-gap-rev5.1.md
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop oh1v4mse_a1_s7 / a2_s7 and do not run oh1v4mse_a3_s5; (3) whether a design task on the gain's target under the step map (g*_W, once merged) or on O4's scale under a noisy memory is opened.
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1v4-MSE-gain-gap-rev5.1.md | Arm C DROPPED
+R-H0p (whole rev 5.1): PASS. Every reading is unchanged from rev 5 except the following.
+- The window lag is now recorded as not carrying the gap "on the logged lag bias (MEMORY_GAIN Theorem 3(iv), plug-in), preliminary". It is labelled plug-in and preliminary, not called a theory result. See text finding E1.
+- A's schedule source is now the per-step field. Checked: mse_s5_a1.json res[0].info.steps_log (600 entries) carries gain.<tensor> with schema "g" (info.schema.gain). Unweighted block medians: k 51–100 0.706 (s5) and 0.643 (s6). That is consistent with the stated energy-weighted deviation (s6 0.569 vs the phase value 0.70).
+- The bias correction is stated, with no claim about the theory.
+R-H00: PASS.
+- Without C, A and B still serve the decisions: A answers level vs the estimator's fluctuation and dispersion, for (1); B answers direction vs O4 scale at shared states, for (1) and (3).
+- Decision (2) now rests on the recorded lag account. That account has two logged indications below the 0.2–0.6 gap: lag bias < 0.04, and g − ĝ_t 0.05–0.09 (rev 2–3).
+- Effort is reduced to two lanes.
+SIGN gate=MSEgap role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+Row (confirmation against the diff from rev 5):
+- D1: resolved by dropping C. The reason is recorded (L6). C's cost, RUN label, OUT_V4 and Tfix code are removed (L34, L39), and the diff shows no other reference to C.
+- km2's arm A fixes: resolved.
+  - A uses 50-step blocks from the per-step field.
+  - The deviations are stated (s6 k 51–100 0.569 vs 0.70; s5 ±0.10 within k 101–300).
+  - The script bench/mse_gap_sched.py is named, with its md5 at commit.
+  - RUNS L19 is labelled CE.
+- D2: resolved. It is stated, and it is a code-trace item (t is the memory's own step count; a block change in b1 does not reset it).
+- R-H6: PASS. A's schedule is measured, with its source; B's shadow is disclosed.
+- R-H8: PASS. Cost arithmetic checked: A 600 × 1081 × 1.51e8 = 9.79e13; B 8.20e13 + 2.3e12; smokes 2 × 20 × 1085 × 1.51e8 = 6.55e12; total 1.89e14 ≈ 1.9e14; ~31 min on 2 lanes; +9.8e13 per conditional s6 arm.
+- R-H10: PASS. Gate MSEgap, check_repro REPRO OK, 2 smokes, B's read-only proof, and the owner's yes for the node.
+- R-H0a–c, R-H5, R-H13, R-H14, R-S3: PASS, unchanged from rev 5. Two runs for two questions.
+- RUN: none yet. RUN lines come from the code note after the code audit and the theory R-H1b trace.
+Finding for the author (text, non-blocking):
+- E1: the lag account uses Theorem 3(iv)'s first-order lag. The contract's own R-H0b records that the drift condition fails on MSE (ε-bounds met on 0% of tensor-steps), so label the < 0.04 as first order and indicative, and cite the second logged indication (g − ĝ_t 0.05–0.09) beside it.
+ROW: PASS
+SIGN gate=MSEgap role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (closed, knowledge: no SIGN on c8c90794… at HEAD 2e9774b; theory: R-H0a PARTLY_ANSWERED and ROW PASS by tm on c8c90794…, present in MSEgap_theory.md but not committed)

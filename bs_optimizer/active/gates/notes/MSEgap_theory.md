@@ -669,3 +669,44 @@ RULES_AT: 1919c28 HEAD: 2e9774b FRAME_DIFF: read
 - Spot-checked the statement, mark and key lines (5, 27, 30, 34, 61, 63, 70, 76, 85, 93, 101, 105) against my earlier read: unchanged. The mark and all statements are unchanged in meaning.
 CONFIRMED
 SIGN gate=MSEgap role=theory rule=IDENTITY verdict=CONFIRMED by=theory_admin:tm
+
+---
+# theory_admin:tm (fork), §2a confirmation: MSEgap rev 5.1 (md5 c8c90794d2c7d437a50ff3c42ef194c6, 42 lines) against rev 5 (dbefbfe3…), 2026-11-30
+RULES_AT: 1919c28 HEAD: 2e9774b FRAME_DIFF: read
+R-H0p: PASS (on the whole revision)
+- The readings of arms A and B are as audited in rev 5. Every estimator is named as one; E11 is cited for B(i); no end loss is called theory; the cap is the edge of R.
+- g*_W is still cited as PENDING: "g*_W PENDING" in Lookups, and "(g*_W, once merged)" in Decision (3). It is not merged.
+- The rev-5 non-blocking note stands for when it is merged: with G̃ ≠ G, cite the form for G̃.
+CONFIRMED (C): arm C is dropped. Its cost, RUN label, OUT_V4 and `Tfix` code are removed.
+- The remaining lag statement is not a test. It is recorded as a plug-in computation (MEMORY_GAIN Theorem 3(iv)), labelled preliminary, as my rev-5 fix (a) asked:
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1v4-MSE-gain-gap-rev5.1.md | The window lag is recorded as not carrying the gap on the logged lag bias (MEMORY_GAIN Theorem 3(iv), plug-in), preliminary.
+- The reason given matches my rev-5 note: the shift is < 0.04 against a 0.2–0.6 gap, and a fixed T also changes the spread and the clip bias.
+CONFIRMED (A): the schedule is now per tensor and per 50-step block, from the median of arm 1's logged per-step g.
+- This closes my rev-5 text note on within-phase drift, which is now reduced to the within-block deviation. That deviation is reported, not removed.
+- The known deviations are stated: s6 k 51–100 is 0.569 against 0.70, and s5 varies ±0.10 within k 101–300.
+- The bias correction (1 − b1)/(1 − b1^t) at oh1.py:454 is stated, with its effect on low-gain tensors, and is labelled "bias-corrected level".
+- The per-tensor b1 is new code, while the shared param-group betas (L271/L408) are unchanged. That matches my rev-5 R-H1b point; it stays a precondition.
+CONFIRMED (rest): no other change in meaning. Decision (2) now says a3_s5 is not run, with the reason; the RUNS L19 (CE) label is added; the smokes are 2; the cost is 1.9e14 flops (A 9.8e13, B 8.2e13 + 2.3e12, smokes 6.6e12: checked).
+ROW items:
+- R-H0: PASS.
+- R-H00: PASS.
+- R-H1: PASS.
+- R-H1b: precondition before GPU. Trace `gain=sched` with per-tensor b1, mse_gap_sched.py and its files, `shadowc`, `save`, and mse_gap_onestep.py. The memory's step t must not reset when b1 changes between blocks.
+- R-H2: PASS.
+- R-H2a: PASS.
+- R-H2b0: PASS.
+- R-H2b: PASS (C dropped; A and B isolate what they claim).
+- R-H3: PASS.
+- R-H6: PASS.
+- R-H7: PASS.
+- R-H8: PASS.
+- R-H11: PASS.
+- R-H14: PASS.
+Prediction, A only (changed):
+- Theory, per step (Lemma 0(ii); Theorem 3(ii)): A's S-weighted estimation error is about arm 1's minus ppool's step-to-step fluctuation term, now with a closer level match.
+- Fact-based: with arm 1 55%, between 30%, with arm 2 15%.
+- B is unchanged from rev 5.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0a
+ROW: PASS
+SIGN gate=MSEgap role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
