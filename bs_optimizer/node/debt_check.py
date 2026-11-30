@@ -109,6 +109,24 @@ if os.path.exists(done):
         if not re.search(r"^\| *%s *\|" % re.escape(lab), runs_md, re.M):
             debt.append(("knowledge", "run %s (task %s) has no RUNS.md row" % (lab, task)))
 
+# a missed prediction must be routed (owner 2026-11-30, after the OH1v4 MSE gain miss sat with no task): every
+# "SCORED: <label> | ... | missed |" line needs its label in an active/inbox contract, in ASSIGNMENTS.json, or a
+# "MISS-ROUTED: <label> | <task id or 'no task: reason'>" line in a gate note (charter §6: "does this change what we do next?").
+_routed_txt = ""
+for p_ in glob.glob(os.path.join(BSO, "active/inbox/*.md")) + [os.path.join(BSO, "active/gates/ASSIGNMENTS.json")]:
+    try:
+        _routed_txt += open(p_, errors="replace").read()
+    except OSError:
+        pass
+_notes_txt = ""
+for p_ in glob.glob(os.path.join(BSO, "active/gates/notes/*.md")):
+    _notes_txt += open(p_, errors="replace").read()
+for m_ in re.finditer(r"^SCORED: (\S+) \|[^\n]*\|\s*missed\b", _notes_txt, re.M):
+    lab = m_.group(1)
+    if lab in _routed_txt or re.search(r"^MISS-ROUTED: %s \|" % re.escape(lab), _notes_txt, re.M):
+        continue
+    debt.append(("coordinator", "missed prediction %s has no active task and no MISS-ROUTED line" % lab))
+
 # summaries older than what they summarise
 for facts in glob.glob(os.path.join(BSO, "knowledge/*/FACTS.md")):
     summ = os.path.join(os.path.dirname(facts), "SUMMARY.md")
