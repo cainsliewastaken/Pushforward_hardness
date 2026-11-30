@@ -48,3 +48,31 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=Tb role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=6da1cc4c877c053c2d11e3b60f79380d items=R-H0b
 ROW: PASS
 SIGN gate=Tb role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=6da1cc4c877c053c2d11e3b60f79380d items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round 2 (delta), rev 2 — knowledge_admin:km (fork of the knowledge master), 2026-11-30 ~13:45
+RULES_AT: 1919c28 HEAD: fe695f5 FRAME_DIFF: read
+(Frame diff 1919c28..fe695f5: CHARTER +3 (node-approval ruling) and SWARM_SETUP +17 (§0a–§0c), both read earlier; nothing else.)
+Contract: `bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md`, md5 fbb1131ab1f110f97ac02cb526b528a6 (verified); diffed against rev 1 (6da1cc4c…). Delta round per SWARM_SETUP §2a.
+
+RULINGS (touched, from `$SCRATCH/hn_logs/held/masters/knowledge/RULINGS.md`): L191 "Anything about more than one step or about the final loss." — rev 2 L7 "The split is a measurement of one step, not a theory result", L20 "nothing about the end loss (L191)"; OBEYED. L24 best step never computed — "a stand-in for the order-1 part of the full-data best step, never d*" (L7); OBEYED. Owner "no bar" / no rankings — L7 "Muon is a reference point … no rankings"; OBEYED.
+
+R-H0p (whole revision): PASS. Published Muon unmodified (L26 "`muon.py` 94073fa1…, unmodified"); the group split is applied to the captured step only (L27 "d_μ = P_μ d, d_a = P_a d"). The new outcome map (a)/(b)/(c) decides only whether a design task is opened, and (a) says "no per-group rule is adopted from T-b alone (1 seed; F17)" — no theory object treated as an option; ρ̂₃₂ labelled "[truncation: finite K = 32, root-test estimate of R]" with cap-set/E8 labels (L29); rays labelled stand-ins (L30); non-finite classified per E10 item 5 (L32).
+
+Earlier findings against the diff:
+- **K1 (soft, R-S2): FIXED.** rev 2 L3: "This is a partial answer to R8: it explains the step at one pair; the rate dependence over training stays open (F17: one-step decreases do not predict end-loss effects here)"; F17 added to Lookups (L48) and "a partial answer to R8" to Labels (L53); outcome (b) keeps "R8's end-loss part stays open".
+- **T1 (text): FIXED.** rev 2 L3: "by 0.19 on CE (1.4028 → 1.2105) and 10.01 on MSE (13.4774 → 3.4709), against at most 0.1045 and 3.26 for lr_M; the two grids differ in span". Checked: 1.4028, 1.2105, 13.4774, 3.4709 appear in MF1's 2026-11-30 label (`knowledge/muon/FACTS.md` L24); 13.4774 − 3.4709 = 10.0065; lr_M spans: CE 1.4359 − 1.3314 = 0.1045, MSE 14.3109 − 11.0513 = 3.2596 (MF1 tables). All differences now, one unit; grid spans noted.
+
+New numbers / references checked: `run_muon` at `bench/bso.py` L521 (matches); `stepgap.cg` at `bench/stepgap.py` L94 (matches); cost arithmetic 7.2e12 + 8.85e12 + 2.9e10 ≈ 1.61e13 per state, ×4 = 6.43e13, + 6.2e11 ≈ 6.5e13 (consistent). R-H0b answer unchanged and still true: no per-group measurement in knowledge/, RUNS.md (P6_aux rows are end losses against the aux rate) or held/.
+
+New findings: none. No finding changes the decision, the method or a hard item, so no full re-audit (§2a).
+
+Coverage (§0c): unchanged from round 1 — once open, the R8 bullet may be marked `COVERED: Tb` for its one-step part only; the end-loss part stays REQUESTED.
+
+VERDICT: PASS (knowledge row, delta).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | This is a partial answer to R8: it explains the step at one pair; the rate dependence over training stays open (F17: one-step decreases do not predict end-loss effects here).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | No per-group row in knowledge/, RUNS.md or held/.
+R-H0b: PARTLY_MEASURED
+SIGN gate=Tb role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0b
+ROW: PASS
+SIGN gate=Tb role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
