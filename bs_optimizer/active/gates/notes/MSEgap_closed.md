@@ -338,3 +338,46 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0c
 ROW: PASS
 SIGN gate=MSEgap role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# Rev 5.2 delta (closed admin cm fork, 2026-11-30): bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md, md5 090e6bf1b5dbd359a3621ebb8bed9a23 (diff against rev 5.1, md5 c8c90794d2c7d437a50ff3c42ef194c6)
+RULES_AT: 1919c28 HEAD: 6874afa FRAME_DIFF: read
+(Frame diff 1919c28..6874afa read: CHARTER +3 owner node decisions (62316800 approved once; signed work moves at once; node for OH1v4_MSE); SWARM_SETUP §0c standing jobs and debt rules. Nothing touches BEST_STEP, R-H0p or the closed row's items.)
+
+## Rev 5.1 text notes
+- (a) L12 rev 5 history "isolating the lag": CONFIRMED. Rev 5.2 L15: "C is now ppool with a fixed short window, isolating the lag (superseded by rev 5.1: C dropped)".
+- (b) lag reading labelled "[first order]": CONFIRMED. Rev 5.2 L9: "[first order, MEMORY_GAIN Theorem 3(iv); plug-in, preliminary; indicative only, since the drift condition fails on MSE]"; also L7. The added p95 (0.241 / 0.213, "at p95 it can on a minority of tensor-steps") reports the tail and keeps the window question open; it is not read as answered. PASS.
+
+## Changed items (rev 5.1 → 5.2)
+- L1, L3: rev number and status line. Bookkeeping. PASS.
+- L5–7 CHANGES (rev 5.2): states the km2 N4 reason (block medians of g exactly 0 for b0.q, b0.k at s5 k 51–100 → 0/0 in the const path at oh1.py L454–455). Checked: oh1.py (md5 e45a02ca, HEAD) L452–455 const path: `ea.add_(Tr, alpha=... 1.0 - b1 ** (t - 1))`, `ea.mul_(b1).add_(gp, alpha=(1.0 - b1))`, `chis.append((1 - b1) / (1 - b1 ** t))`, `mh = ea / (1.0 - b1 ** t)`: with b1 = 1 both denominators are 0. The stated defect is real. PASS.
+- L31 arm A method: from the const path with per-tensor b1 = 1 − g (bias-corrected) to the Kalman path with χ = the scheduled g (oh1.py L458–471: `prior = ea + Tr`, `nu = gp - prior`; ppool branch L470). This changes arm A's method; judged on substance:
+  - Object: A now differs from arm 1 only in where g comes from (same prior, transport, update, init g = 1 at the first reading, L308–310 `return 1.0, f`). That is a cleaner ablation of "the level schedule without the estimator"; the decision rule (L22, unchanged) still reads A against arms 1 and 2. The decision is unchanged.
+  - Constant (charter §5.4, R-H6 for the other roles): the schedule is not a free constant. It is the per-tensor 50-step block median of arm 1's logged g (inputs mse_s5_a1.json md5 a0bf2041…, mse_s6_a1.json md5 18d2a1a1…, both matching RUNS.md L387–388), with deviations reported (L31) and labelled a "disclosed interim setting" (L39). PASS.
+  - χ naming (R-H0p, R-H1): "χ = the scheduled g" names the code's Kalman-path gain variable. L18 states: "ppool is MEMORY_GAIN's m = 1 per-tensor truncation, a stand-in for DESIGN M3's gain, not Theorem 12's χ_k", and "one scalar gain per tensor in every arm; A's schedule is per tensor, not per direction". It is not taken for χ_k. PASS.
+  - g = 0 holds the transported prior: a defined, disclosed behaviour of the M3 update (memory = prior; reading ignored), with no floor. No theory object is changed. PASS.
+  - R-H0c: no Kalman-path arm with a scheduled gain exists in RUNS.md at HEAD (no `sched` row; ppool rows are arm 1 at L387–388 and the CE v4 rows L370–378). Earlier fixed-gain arms are g = 0.1 on the const path (L45: OH1 grid, v2, r3, v4 arm 2; RUNS L19 (CE, re-implementation, transport bug flagged), L389–390). OH5 is still cited and reported against (L28). Not a repeat.
+  - The bias-correction item is replaced by a code-trace item (L32: same prior, transport and update as ppool; g = 0 valid; logged g equals the schedule exactly). This is consistent with the new path; there is no bias correction in the Kalman path to trace. PASS.
+- L37 code list and R-H1b trace text: updated to the Kalman-path branch. Consistent with L31. PASS.
+- L45 Lookups: RUNS L19 now "(CE, on the bso.py re-implementation, transport bug flagged)". Matches the rev 5.1 request. PASS.
+
+## R-H0p (changed lines): PASS
+- No theory object is treated as a design option, and no estimator is taken for χ_k (L18). No distributional model; the per-tensor schedule is not a per-mode trust level (L18). No reference is used as a bar, and no §8 claim is presented as theory (L18 L191). The lag reading is a first-order, plug-in, preliminary computation, flagged indicative where its drift condition fails.
+
+## Row (changed parts)
+- R-H0c: NOT_DONE_BEFORE. Arm A's Kalman-path schedule is new; B is unchanged; C stays removed.
+- R-H9: PASS. Nothing is closed; decision (2)'s drops are a hold, as stated and unchanged from 5.1.
+- R-H14: PASS. New item, no move.
+- R-H5: PASS. Lookups are present and accurate (L45).
+- R-H1: PASS. The arm A object is stated (L31); the gain is named a stand-in (L18).
+- R-H3: PASS. The truncations are labelled (m = 1, per tensor, first order).
+- R-H4: N/A. No per-flop comparison with a published optimizer.
+- R-H11: PASS. L39: "existing results 2 seeds, MSE preliminary; every new arm 1 seed, preliminary".
+
+## Text-only notes (not blocking)
+- None new.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md | applied through the Kalman path with χ = the scheduled g
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0c
+ROW: PASS
+SIGN gate=MSEgap role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
