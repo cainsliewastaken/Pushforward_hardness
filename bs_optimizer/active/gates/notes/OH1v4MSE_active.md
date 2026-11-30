@@ -99,3 +99,23 @@ ROW: PASS
 SIGN gate=OH1v4MSE role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=OH1v4MSE role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H00
+
+---
+## Arm RUN lines for gate v5 (active admin am, 2026-11-30), copied word for word from OH1v4MSE_code.md (commit 6c0e133, bench tree c5dd2e7a…)
+Order check (R-H10): the contract (L52) orders "the gate, check_repro, T6, the smoke (20 steps, printing the pool and batch ρ̂ every step), then the runs"; T6 a1–a3 have run and are scored (OH1v4MSE_theory.md L114–116, exact labels) with RUNS.md rows (L383–385); the smoke comes next, then these 7 arm runs, which are exactly the contract's arm set (L45: arms 1 and 2 × seeds 5, 6, 7 + arm 3 at seed 5), each with YCONMD5=fa272f21…; SPS per arm from T6's measured s/step. The runs md5 over all 11 RUN lines of the code note, recomputed with gate_check.run_lines/runs_md5, is 6654129e2dbb9da9e0252b99160ddcbe, as on the code SIGN (L115). The 4 earlier lines are unchanged byte for byte. No later BLOCK on fa272f21… in the theory, closed or knowledge notes (their FAILs are on rev 1, 8abd360f…). R-H0p on the arm lines: they run the signed MSE leg as contracted; end losses are fact-based readings, not theory. PASS.
+Frame diff 1919c28..28ce752 read: CHARTER appendix (node 62316800 and future nodes; signed work moves at once; node for OH1v4_MSE approved by the owner, m5326, 1 node × 4 GPUs, 1.5 h, for the smoke, T6 and the 7 arm runs) and SWARM_SETUP §0c. None changes this re-sign; the owner's node approval covers exactly these runs.
+RULES_AT: 1919c28 HEAD: 28ce752 FRAME_DIFF: read
+RUN: oh1v4mse_a1_s5 | ARMSET=v4 ARMI=1 YSEEDS=5 SPS=3.156 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a1_s6 | ARMSET=v4 ARMI=1 YSEEDS=6 SPS=3.156 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a1_s7 | ARMSET=v4 ARMI=1 YSEEDS=7 SPS=3.156 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a2_s5 | ARMSET=v4 ARMI=2 YSEEDS=5 SPS=3.087 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a2_s6 | ARMSET=v4 ARMI=2 YSEEDS=6 SPS=3.087 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a2_s7 | ARMSET=v4 ARMI=2 YSEEDS=7 SPS=3.087 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=3.091 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v4MSE role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=fa272f218e0563c44ea6325b95e44c96 runs=6654129e2dbb9da9e0252b99160ddcbe items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=OH1v4MSE role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=OH1v4MSE role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H00
