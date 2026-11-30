@@ -202,3 +202,70 @@ Fix: set `OUT_V4=$SCRATCH/hn_logs/bso_MSEgap_R1` (R2: `…_R2`) in the exact lin
 
 R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
 ROW: BLOCK SIGN by=knowledge_admin:km2
+
+## Round 4 (rev 4, 7db557ac) — knowledge admin km2 (fork), full round
+Contract: active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md, md5 7db557aca2642b96ab1c9fa25bea8051 (verified).
+RULES_AT: 1a605cf HEAD: 85d522e FRAME_DIFF: read
+Frame diff: SWARM_SETUP.md +4 lines (missed predictions routed; theory admin routes misses; node requests include gate pauses; run summaries read in full, INVESTIGATE resolved first). Nothing in it changes this row; noted that the T6 INVESTIGATE line now needs an `INVESTIGATED:` line in a gate note (coordinator's item).
+
+RULINGS:
+- BEST_STEP l.9 (§0): "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." — OBEYED: caps at "0.999·ρ̂₃₂ (root-test estimate, labelled)" (rev 4 L10), the owner-allowed labelled guard; no fraction swept.
+- BEST_STEP l.21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — OBEYED: "ppool is MEMORY_GAIN's m = 1 per-tensor truncation, a stand-in for DESIGN M3's gain, not Theorem 12's χ_k" (L10).
+- BEST_STEP l.23 (§1): "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — OBEYED: "all gains are one scalar per tensor" (L10); arm A's g = 0.41 is "a disclosed interim constant" (L23), a design constant, not a theory object.
+- BEST_STEP l.191 (§8): "Anything about more than one step or about the final loss." — OBEYED: "every end-loss prediction below is fact-based" (L10); arm predictions marked "(fact-based)" (L23–25).
+- BEST_STEP l.189 (§8): "The per-mode form of the expected residual for cross-entropy." — not touched (MSE only).
+
+### R-H0p: PASS
+- Arm A (L23): gain=const at b1 0.59 (g 0.41): a fixed per-tensor scalar memory rate, a design constant disclosed as interim; claims nothing about Theorem 12's χ_k. Allowed.
+- Arm B (L24): one-step decreases at shared saved states of a deterministic replay: (i)/(ii) O4's η* (DESIGN O4, order-1, "exact for Φ₁" — a truncation, named), (iii) "line optimum of the real loss on [0, 0.999·ρ̂₃₂(u))" (ESTIMATORS E7, a stand-in computation, not d*); caps on each u's own estimate. One-step statements, no end-loss theory claim. Allowed.
+- Arm C (L25): the signed per-step pool arm; no theory claim. Allowed.
+- Divergence/non-finite handling: "classified (left R or unclassified, never 'inside R'; inside R would be a bug)" (L10). Obeys the owner's 2026-11-29 rulings.
+- Decision readings (L14, "with arm 1" ≥ 9 / "with arm 2" ≤ 6) are fact-based thresholds at seed 5, not theory. No reference optimizer as a bar.
+
+### Round-3 findings against rev 4
+1. R-H11 labels: FIXED. L34 "Existing results '2 seeds, MSE preliminary'; every new arm '1 seed, preliminary'".
+2. R-H12 OUT_V4 and hook md5: FIXED for the new ARMSET=gap block — L30 "OUT_V4 set explicitly to $SCRATCH/hn_logs/bso_MSEgap … new code md5s listed in provenance". NOT FIXED for arm C — see R-H12 below.
+3. Text (Lb bracket crossing k≈77 / k≈227): MOOT — (e) and the Lb bracket are dropped (L7).
+
+### R-H0b: PARTLY_MEASURED — PASS on the verdict, two citation fixes
+Checked against $SCRATCH/hn_logs/bso_OH1_v4_mse/summary_v4.txt (md5 c356eea40f7d259b421d5666f96d33e0, as cited) and the run JSONs:
+- "end at 11.35 / 10.63 × floor against 3.99 / 3.93" (L2): summary L4 11.3533, L94 10.6270, L184 3.9891, L199 3.9337 — correct.
+- CE tie "paired +0.0043, SE 0.016; bso_OH1_v4_ce/summary_v4.txt L340": L340 "-0.0229 +0.0333 +0.0026 ; mean 0.004346, SE 0.01626 (2 dof)" — correct (CE 3 seeds).
+- "paired SE 0.34" (L13): summary L214 "SE 0.3355 (1 dof)" — correct.
+- **"the 0.41 late level"**: "Logged g: k ≤ 100 0.71, k 101–300 0.63, k > 300 0.41 (s5)" (L19) and "the logged s5 k > 300 energy-weighted median, summary L67" (L23): summary L9 0.7127, L38 0.626, L67 0.4102 (5–95% 0.3106–0.494) — correct and seed-labelled. Seed 6's are 0.6999 / 0.6024 / 0.2995 (L99, L128, L157): the contract does not claim 0.41 for both seeds, but its conditional seed-6 rerun of an arm landing "between" (L15) would run A at 0.41, which is not s6's late level (0.30). Text fix 2.
+- "Cap-set on 91/99 vs 90/99 steps (s5, k ≤ 100)" (L19): summary bind32 0.919 / 0.909 of 99 — correct.
+- **"Late η 0.013 vs 0.045 (k > 300)"** (L19): from mse_s5_a{1,2}.json diag (every 10 steps, k > 300, 30 points): arm 1 median 0.0138 (mean 0.0140), arm 2 median 0.0417 (mean 0.0405). 0.045 is neither; s6 gives 0.0150 / 0.0434. Text fix 3 (source and statistic).
+- **T6 "held-out: pool 52.78, ppool 50.83, const 26.82 × floor … so per-step pooling vs windowed is answered to k = 100"** (L19): the numbers are the single held-out point at k = 100 ÷ 1.28 (T6 JSONs: a3 52.78, a1 50.83, a2 26.82), not T6's end/floor (summary ab149401… L4/L36/L43: 60.1560 / 36.5039 / 61.2987, mean of last 3). And RUNS.md rows 383–385 label each T6 run "timing run, not a result", 1 seed, K = 100. "Answered" overstates a timing run's single point (R-H11 / R-S2): label it "indicated (T6 timing run, 1 seed, k = 100 single point; not a result per RUNS.md 383–385)". Text fix 4. It does not change the decision, since arm C runs anyway.
+- OH5 "9.71 vs 10.60, MSE rate 0.02" (L20): ON_HOLD L119 "MSE, rate 0.02: 9.71 against the variant's 10.60" — correct.
+- Prior measurement of what the arms measure: searched RUNS.md (b1/β₁ variants, shadow, MSE const/ppool rows), knowledge/ (F5, AF2, F14, F15, F21), bso_OH1_v4_mse*, T6, held/ via the ledger. No fixed-gain run at a level other than 0.1 on MSE in OH1 v4, no shadow memory, no one-step direction-vs-scale test at shared states. Not measured: confirmed.
+
+### R-H0b+: FAIL (decision-changing)
+Arm A's constant against the measured level it stands for: the arm "Isolates the gain LEVEL from the derived estimator" (L23), with reading "with arm 2 → the estimator carries it". But arm 1's logged level is not 0.41 over the run: s5 0.7127 (k ≤ 100, 5–95% 0.5513–0.8179), 0.626 (100 < k ≤ 300, 0.4925–0.8064), 0.4102 (k > 300) (summary L9, L38, L67). The fixed 0.41 lies below the 5% point of both early phases, i.e. it matches arm 1's level only in the late phase. The held-out ratio arm 1 ÷ arm 2 is already 1.895 at k = 100 and 2.314 at k = 300 (s5, mse_s5_a{1,2}.json hl; 2.679 / 2.213 at s6), so most of the gap opens while arm 1's level is 0.63–0.71, not 0.41. An A result "with arm 2" would then not separate "the estimator" from "the early high level"; the reading rule attributes it to the estimator. Fix (either): (a) A uses arm 1's logged level schedule (the per-phase or per-10-step energy-weighted median of g from mse_s5_a1.json, fixed, no estimator), so A matches arm 1's level throughout; or (b) keep g = 0.41 and change A's reading to "with arm 2 → the estimator or the early level (0.63–0.71) carries it; not separated", and state which cause is then left open for decision (1).
+Other estimators: B's shadow uses "oh1.py L450–455's update on the same readings" with g = 0.1 (arm 2's constant) — consistent with arm 2's logged "gain used … median 0.1" (L193, L197). B's η* and line optimum are computations at saved states; no measured value to compare. No other mismatch.
+
+### R-H2: PASS
+"estimated at 0.999·ρ̂₃₂ (root-test estimate, labelled)" (L10); "ρ̂ a root-test estimate" (L34); line optimum on [0, 0.999·ρ̂₃₂(u)) is a stand-in by E7. No estimate called R.
+
+### R-H11: FAIL (text-only)
+Labels present (L34). But the T6 reading "answered to k = 100 (window not the cause there)" (L19) rests on a 1-seed timing run that RUNS.md labels "timing run, not a result"; and "One seed (5) suffices" (L15) is argued from pairing (stable gap 7.36 / 6.69) — acceptable as a stated design choice for "with arm 1 / with arm 2", provided every arm result is labelled 1 seed, preliminary, which L34 does. Fix: text fix 4.
+
+### R-H12: FAIL (text/command, not decision-changing)
+Arm C: "No new code: the signed oh1v4mse_a3_s5" (L25) is not in the ARMSET=gap block, so no OUT_V4 is set for it (L30 sets it for "arm A; arm B's replay"). Run as signed (ARMSET=v4, ARMI=3), run_oh1.sh:66 gives OUT=$SCRATCH/hn_logs/bso_OH1_v4_mse, and run_oh1.sh:208–215 then rewrites $OUT/summary_v4.txt over all mse_s*_a*.json present. That replaces summary_v4.txt md5 c356eea4…, which this contract (L2) and RUNS.md rows 387–390 cite. Fix: give arm C its own OUT_V4 (e.g. $SCRATCH/hn_logs/bso_MSEgap_C), or copy and md5-pin summary_v4.txt before C runs; and state C's gate and ledger label (task OH1v4MSE vs MSEgap: L22 says every arm runs "with GATE=MSEgap").
+New code (oh1.py shadowc/save, bench/mse_gap_onestep.py, the gap block): md5s "listed in provenance" (L30) — PASS as planned; the code auditor checks the recording.
+
+### R-H14: PASS
+"Movement: new item; stuck loop: no (method changed)" (L40); STATUS.json has no MSEgap entry yet; rev 4 brings a changed method (ablations) and new evidence since rev 1–3. Not a loop.
+
+### R-S1: PASS — "one scalar per tensor", "per-tensor truncation", "direction" used for u; no "mode" misuse.
+### R-S2: FAIL (soft) — "separate the causes by construction" (L6) overstates A (see R-H0b+); "answered to k = 100" overstates T6.
+
+### Required fixes
+1. (decision-changing, R-H0b+) Arm A: match arm 1's logged level over the whole run (logged schedule), or narrow A's reading so "with arm 2" does not name the estimator alone.
+2. (text) Seed-6 conditional run of A: state the level used (s6's logged late level is 0.2995, L157) or why 0.41 is kept.
+3. (text) "Late η 0.013 vs 0.045": medians are 0.0138 vs 0.0417 (s5, mse_s5_a{1,2}.json diag, k > 300); give source and statistic.
+4. (text, R-H11) T6: state the numbers are held-out at k = 100 ÷ floor (end/floor 60.16 / 36.50 / 61.30) and label the reading "indicated by a 1-seed timing run (RUNS.md 383–385: not a result)", not "answered".
+5. (command, R-H12) Arm C: own OUT_V4 (or md5-pinned copy of summary_v4.txt before it runs), and its gate and ledger label.
+Fix 1 needs a delta round on A's design; fixes 2–5 are text/command and need only confirmation against the diff.
+
+R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
+ROW: BLOCK SIGN by=knowledge_admin:km2
