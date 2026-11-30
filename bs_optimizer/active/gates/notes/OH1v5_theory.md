@@ -253,3 +253,8 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OH1v5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0a
 ROW: FAIL
 SIGN gate=OH1v5 role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+# theory_admin:tm (fork), correction and rev 2.1 record, 2026-11-30
+RULES_AT: 1919c28 HEAD: a0d812c FRAME_DIFF: read
+CORRECTION (tm, N1(d) of the rev 2 delta note above): for t with 4 dof, P(|T| < 2) = 0.8839 and P(T < 2) = 0.9419 (scipy.stats.t(4), computed at a0d812c). So "2 SE" is about an 88% two-sided level, or about 94% one-sided, which is the level that applies to the one-sided "> 0 by 2 SE" tests of branches 1 and 3. My note's "about a 94% two-sided t level (t₄ 0.94 ≈ 2.13)" was wrong. This is a disclosure label of an interim rule, so it changes no verdict. The rev 2 R-H0a PARTLY_ANSWERED and ROW FAIL stand. Rev 2.1 L13 copied the wrong figure ("about a 94% two-sided t level"); rev 2.2's one-line fix should read "about 88% two-sided (94% one-sided) t level (t₄)".
+REV2.1 RECORD: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.1.md md5=f784767ad43a81e6db51dbc946dbbf36 (91 lines). N1(b): CONFIRMED; L8 and L11 now use the per-seed block SE ("at 2 or more of the 3 seeds (branch 3 reads per seed)"). N1(c): CONFIRMED; L12 "Seed 5 runs first; if its late block SE of Ŝ_T exceeds 0.1, seeds 6–7 do not run and the reading is "not resolved"". N1(a), N2 and N3 also read as applied (L14 bounds the denominator's part ≤ 0.05 at Ŝ_T ≤ 0.5; L34 labels N_d; one band 0.1–0.5). The only open item is the t-level wording at L13, for rev 2.2. Not re-signed.
