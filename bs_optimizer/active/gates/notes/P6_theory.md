@@ -272,3 +272,78 @@ R-H0a: NOT_ANSWERED
 SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0a
 ROW: PASS
 SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Gate note: P6 rev 7.1 (Muon aux rate tuned jointly with lr_M): theory_admin:tm (fork), delta round, 2026-11-30
+- **Audited:** `$SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_rev7.1.md`, md5 d4ff631f83d03ab74f47189bc7ed56d9 (66 lines); diffed against rev 7 (md5 0b27731e…). Not the author. Sender: COORD term 2 (committed ROSTER).
+RULES_AT: 1919c28 HEAD: a5300f5 FRAME_DIFF: read
+- The frame diff is CHARTER's line on new nodes (owner yes for each node) and SWARM_SETUP §0a–§0c. Neither changes a theory item here.
+DECISION: the rate pair (lr_M, aux) per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's equal-flop numbers only at a settled pair.
+QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_rev7.1.md | an unsettled pair is not a tuned reference.
+
+RULINGS:
+- BEST_STEP L191 "Anything about more than one step or about the final loss.": obeyed. R-H0a cites it, and every end-loss expectation is fact-based.
+- Charter §1 / appendix (no bar, no rankings): obeyed. MF2 is numbers side by side, and nothing must be beaten.
+- Charter §2 L23 (d* is the computable reference): cited correctly, replacing rev 7's BS L24. d* is not computed here.
+- Owner divergence classes (ESTIMATORS E10 item 5): as rev 6.1, unchanged.
+- Charter §4 (published optimizer, unmodified, rate swept): obeyed. Only the two constructor rates are tuned.
+  - The auxiliary betas (0.8, 0.95) and eps 1e-10 are verified as the published example's values (muon.py:159), passed explicitly at bench/bso.py:447 and :488 over the class default (0.9, 0.95) (muon.py:244).
+OWNER QUESTION: none.
+
+R-H0p: PASS (the whole revision, not only the diff)
+- In BEST_STEP terms, the options are two constructor rates of a published reference optimizer. No theory object (R, its edge, d*, χ, the gain, Φ_k) is an option or a reading rule.
+- The reading rules are a paired-SE settlement rule, an edge rule with at most 3 extensions, and "not located" / "not settled" outcomes, which do not run MF2.
+  - These read end losses as facts about a reference. They are not theory, and are not taken for a theory quantity.
+  - The 2-paired-SE rule is a measurement resolution, not an error bound on a theory object.
+- No reference is a bar. QUOTE (above): "an unsettled pair is not a tuned reference" keeps R-H4's tuned-reference rule without turning Muon into a threshold.
+- The why question is reworded to "locates … does not explain", and the explanation is routed to active/ (T-b). There is no misstated theory.
+
+## Earlier findings, against the diff
+- tm non-blocking 1 (stage 3 judges the Muon-group and auxiliary-group updates against d* separately; MF2 names the composite): CONFIRMED.
+  - New L54, and the Decision label "composite: Muon group + auxiliary Adam group".
+- tm non-blocking 2 (Step A re-ran 18 logged cells): CONFIRMED resolved by the reuse rule (L17).
+  - The reproduction values check against RUNS.md P6_aux_ce/_mse, seed 5: CE aux 0.08 1.2187; MSE aux 0.04 3.5741 (verbatim).
+- Active fix list items on my row:
+  - fix 5 (L14 wording; my rev-7 R-H6 PASS called it "disclosed, as rev 6.1"): CONFIRMED, verified in code as above;
+  - fix 6 (expected effort): CONFIRMED, "Expected effort: small" with its reason;
+  - fix 7 (MF2 when not settled; rule after 3 extensions): CONFIRMED;
+  - fix 9 (measured sizes): CONFIRMED. CE seed means 1.4028 / 1.3314 / 1.2581 / 1.2105 and MSE 13.4774 / 11.0513 / 7.0011 / 3.4709 match RUNS.md verbatim.
+- **Correction to my rev-7 note (L205–274):** my R-H00 PASS ("Effort and stop condition are given") was wrong. Rev 7 stated no expected effort, and am's R-H00 FAIL was right.
+  - This is recorded as a miss of this role, for the coordinator to file as a calibration case if wanted (charter §9, "Learn from every failure").
+
+## Row (full only where the method or the decision changed: the MF3 pair, the AUXGRID mode, the 2 reproduction cells)
+- R-H0: PASS. Decision, Needed? and Lookups are present; the Lookups now have the tried-before/different lines and the movement history.
+- R-H0a: NOT_ANSWERED. No theory sets optimizer rates, and end losses are §8 L191.
+- R-H00: PASS. Decision: MF3 pair, then MF2 only if settled. Precision: 2 paired SE, measured. Effort: small, with reason. Stop conditions: "not located" / "not settled" stop before MF2.
+- R-H1: PASS. Muon is published and unmodified; no stand-in for a theory object. MF3's label names the composite and "tuned on this bench".
+- R-H1b: PRECONDITION before GPU.
+  - The AUXGRID mode does not exist yet: no 'auxgrid' in bench/sweepM.sh or held/P6/code.
+  - Before any run, the trace must show: aux swept at fixed lr_M; the betas/eps pass-through unchanged (bso.py:447, :488); the reuse list read as input; cells keyed by (loss, lr_M, aux, seed, 600) identical to the sweep/auxcheck modes.
+  - Its code audit and the 4-decimal reproduction check are the contract's own pre-run checks.
+- R-H2, R-H2a: N/A. No R estimate is used.
+- R-H2b0: PASS. Every earlier P6 run is scored (P6_theory.md L198–202: smoke, sweep_ce/mse, aux_ce/mse). The reproduction check is to be scored before step A (contract L52).
+- R-H2b: N/A.
+- R-H3: PASS. No truncation.
+- R-H6: PASS. The constants (2 paired SE, ×2 extensions, ≤ 3 extensions, 4-decimal pass) are disclosed settings of an interim tuning; the betas/eps are the published values.
+- R-H7: PASS. A failed reproduction stops the task as a code fault (L18).
+- R-H8: PASS. Numbers and cost are given; the arithmetic is checked below. The theory admin's prediction follows.
+- R-H11: PASS. 3 seeds; neighbour within 1 paired SE → preliminary (AF3 precedent).
+- R-H14: PASS. P6 is in active/, with no move.
+
+## Theory admin's prediction (R-H8)
+- **Computation (cost, checked):** 5.193e8 flops/step (logged) gives 3.116e11 per 600-step run and 3.754e11 per MF2 run (K_M 723).
+  - Expected 44 runs = 1.371e13, plus MF2 18 = 6.76e12, total 2.05e13 (contract ≈ 2.0e13): agrees.
+  - Worst case 182 runs = 5.671e13, plus 6.76e12 = 6.35e13 (contract ≈ 6.3e13): agrees.
+  - Wall at about 10 s/run: expected about 11 min, worst about 33 min (contract 11 / 35): agrees.
+- **Reproduction cells (fact-based: P6_smoke_ce determinism 2.5771 = 2.5771; T3c exact reproduction precedent):** CE 1.2187 and MSE 3.5741 reproduced exactly (90%). The only expected failure source is an AUXGRID keying or ordering difference (seed, batch pool, arm dict), which R-H1b's trace targets.
+- **Fact-based, not theory (BEST_STEP §8 L191), from the measured seed-mean gradients:**
+  - CE: the gains per doubling shrink (−0.071, −0.073, −0.048). Best aux 0.16 (45%); 0.08 stays best (25%); an extension beyond 0.16 is needed (30%).
+  - MSE: the gains per doubling accelerate (×0.82, ×0.63, ×0.50). An extension beyond 0.08 is needed (60%); "best aux rate not located" after 3 extensions (25%).
+  - ≥ 1 diverged run at aux ≥ 0.16 on MSE or ≥ 0.32 on CE (40%). Each is classified per E10 item 5 ("left R or unclassified" for a published optimizer without per-step ρ̂).
+  - lr_M stays 0.02 at the new aux (50%). The pair settles within one repeat on both losses (45%).
+  - If settled: CE end/floor 1.18–1.21; MSE 2–3.5 (preliminary).
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0a
+ROW: PASS
+SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0p,R-H0,R-H00,R-H1,R-H1b-precondition,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
