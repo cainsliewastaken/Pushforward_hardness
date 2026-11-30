@@ -430,3 +430,19 @@ ROW: PASS
 SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=2e275a96cfff5f4b86f8fb201a2723db items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=2e275a96cfff5f4b86f8fb201a2723db items=R-H00
+
+## Step C RUN lines (active admin am2), 2026-11-30, md5 d4ff631f83d03ab74f47189bc7ed56d9
+RULES_AT: 1a605cf HEAD: f3a8264 FRAME_DIFF: read (unchanged since the previous block)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+AUTHOR: active_admin:am-proposer (fork) (per the coordinator's ruling; the contract header names "active_admin:am (fork, proposer)")
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md | at step B's lr_M: aux ×0.5 and ×2, 3 seeds (cells reused where measured). Settled if neither is lower by more than 2 paired SE
+Check (R-H00, R-H8): step C is the contract's consistency step (L20). Step B moved lr_M to 0.04 on both losses (SCORED P6_lrgrid_ce/_mse, P6_theory.md L531–532, committed 7404241), so whether aux 0.16 (CE) / 0.08 (MSE) still holds at lr_M 0.04 decides whether MF3's pair is settled or A–C repeat once (L20, L22) — decision value as signed. Cost: aux ×0.5 and ×2 at lr_M 0.04, 3 seeds, 2 losses, at most 12 runs × 3.116e11 ≈ 3.7e12 flops (fewer where cells are reused), ~2 min at ~10 s/run; inside the contract's totals (L37–L38). PASS. The two lines below join the 14 above (run_lines reads the whole note): 16 lines, runs=c871c570b14f25b545a733351d084010, equal to the code note's CODE SIGN (f3a8264). P6_eq_ce / P6_eq_mse stay withdrawn and never queued.
+RUN: P6_settle_ce | M_ROUND=1 M_LRM=0.04 M_AUX=0.16 M_STEPA=$SCRATCH/hn_logs/bso_P6_muon/auxgrid_ce@9022ff19f91a35e9468c624cf9cf10ba M_STEPB=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce@776b643ddcbbe90d99138156248dfab1 ./sweepM.sh settle ce
+RUN: P6_settle_mse | M_ROUND=1 M_LRM=0.04 M_AUX=0.08 M_STEPA=$SCRATCH/hn_logs/bso_P6_muon/auxgrid_mse@1b011cad81d6451e9e3053288c1403dd M_STEPB=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_mse@3aae2725a133285ab22d6e5e99ac9aa0 ./sweepM.sh settle mse
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=c871c570b14f25b545a733351d084010 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=c871c570b14f25b545a733351d084010 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=c871c570b14f25b545a733351d084010 items=R-H00
