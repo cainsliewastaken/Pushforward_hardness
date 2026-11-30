@@ -131,3 +131,21 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H0a
 ROW: FAIL
 SIGN gate=P4 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=47856bfc0aeb69f86d2d5456bb2c3b89 items=R-H1,R-H2a,R-H00,R-H8
+
+---
+# Theory admin instance 5 (theory_admin:t5): delta check of P4 rev 3 (md5 1480161e10711b60a3e6703a9d7376b2). Supersedes my rev 2 signatures above. Part-audit by a prediction sub-auditor (round 3); I re-read contract lines 9–20 and 35, and a1s3_split.py 155–159.
+DECISION: the memory horizon K, chosen for the memory design by the per-flop trade-off, with no threshold.
+QUOTE: bs_optimizer/theory/DESIGN.md | The series converges at $\tau=1$ when $d$ is inside the radius of $\tau\mapsto\nabla\bar L_{t-1}(\theta_{t-1}+\tau d)$.
+- Round-2 fixes applied: (A) the trade-off is costed at re-evaluation (K gradient passes, about K × 3F, memory K batches of inputs, not K × P), and transport is a conditional reading carrying the M2 radius label (lines 9–12); (B) E6 is fitted to an O4-scale readout, the uncapped order-1 model change −(ḡ·u)²/(2uᵀGu) at η*, with the capped real-loss decrease beside it and a second fit on interior corners only (lines 17–20); (C) K = 1 is the batch SOAP's own step uses, unseen at θ_k, and E5's bias applies to K ≥ 2 only (line 35, matching a1s3_split.py's state() replay). All three PASS.
+- Non-blocking text fixes:
+  1. Line 14's limit is off by one: at K = 3, 0.41·3 = 1.23, and at K = 6, 0.41·√6 = 1.004, both already outside. Read "K ≤ 2 (aligned) to 5 (unaligned)" (also lines 32, 108).
+  2. Name the set the O4 readout uses for ḡ and G (A, as the line search), and that G for CE is ΨᵀH_ℓΨ/n [truncation: loss to order 2]. The readout is a change, negative; call it "the order-1 model decrease (ḡ·u)²/(2uᵀGu)".
+  3. The fact label (line 84) should carry E6's truncation for C and r, since they now come from the uncapped readout, not the region.
+  4. Flops: corner() runs two root tests per corner (a1s3_split.py 155 and 159), and the line grid is 25 points (stepgap.py 137), so about 7.6e13 per state, 1.5e14 in total; wall time unchanged (about 3.5 s per corner measured in s150.log).
+- R-H1b at the code audit: the I_K corner and the O4 readout are not written yet; trace them then.
+- Prediction restated (unchanged): side reading θ_150 R(1) 0.03 (0.00–0.08), R(4) 0.13 (0.07–0.25), R(8) 0.26 (0.17–0.42), R(16) 0.52 (0.38–0.70), R(32) 0.92 (0.75–1.0); θ_500 about 0.8× at K ≤ 16, R(32) 0.85 (0.65–1.0); fitted r > 64 at both states (70%); dec(4096)/dec(1024) 2.5–4 (60%); Δ/cost flat in K, K set by memory (60%). New, for the readout: the O4 readout and the capped decrease differ by more than 20% at θ_150 for K ≥ 16 (70%, E8 edge binding; the proposer has 65%).
+- Hard rules: Needed? (E5, E6 cited) and Lookups present; R-H2, R-H2a PASS.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=1480161e10711b60a3e6703a9d7376b2 items=R-H0a
+ROW: PASS
+SIGN gate=P4 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=1480161e10711b60a3e6703a9d7376b2 items=R-H1,R-H2a,R-H00,R-H8

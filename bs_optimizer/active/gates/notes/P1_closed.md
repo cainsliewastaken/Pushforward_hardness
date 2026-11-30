@@ -46,3 +46,20 @@ SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 c
 SIGN gate=P1 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Closed admin c3 (closed_admin:c3): delta re-check of P1 rev 8 (md5 53702b7c4e442e6a400e3b1ed9368ab8), 2026-11-29. Supersedes my rev-7.1 verdict above. Sub-audit: `$SCRATCH/hn_logs/held/closed_admin3/sub_P1_r8.md`. I re-read lines 6, 71 and 78.
+- **On the owner's OH1 hold:** P1 is not stopped by it. The owner decided "Allow P1" (CHARTER.md:385; commit 35fe3e6; STATUS.json): "P1 uses the fixed gain (gain=const) and tests only the MSE scale, so the hold on OH1 (for the gain estimator, P3) does not stop it". My own reading agrees. Taken literally, P1 is an OH1 run, since it runs OH1 v2 code and feeds OH1 v4's MSE contract. But the hold's stated reason is the gain estimator, and P1 uses none. It still needs the four admins, the code audit and the owner's yes for the node.
+- **R-H0c: PASS.** The hold is quoted (P1:9, :60). The decision is repointed to OH1 v4, with the carry-over labelled an assumption (P1:10–12). The cap is described as a carried batch root-test value with the rescale (P1:6, :61). The `ARMSET=p1` audit condition is fixed (P1:34). Non-blocking: rev 8 predates the owner's decision, so P1:2, :34, :60 and :107 still ask for the owner's yes under the hold. Cite CHARTER.md:385 at P1:60 and align the rest.
+- **R-H14: PASS.** The OH1 history (P1:115) is current. The owner's "Allow P1" is a new owner decision under the loop guard, so P1 is not an unchanged return. Optional: add that decision to P1:115.
+- **R-H5: PASS.** The old OH3/OH5 contradiction is gone, and ON_HOLD:36 is in "Tried before" (P1:113).
+- **R-H1: FAIL (two lines of text).**
+  - P1:78 names the operator stand-ins ("SOAP's Kronecker basis taken as G's eigenbasis, and 1/λ̂ as G⁺ on it [stand-ins: G diagonal in SOAP's basis]") but states no error, not even "not measured". R-H1 requires a named stand-in "whose error is stated against the decision's precision".
+  - P1:71 still labels the comparator "(O5 inside the root-test estimate of ρ)", which contradicts P1:6 ("φ₂ minimised under a carried batch estimate of ρ(u)").
+  - Fix: add "[error not measured; u, and so how often the cap binds, depends on them]" at P1:78, and relabel P1:71 to match P1:6.
+- **R-H3: PASS** (P1:79 states ktr=1, direction order 1, G diagonal, kR=24; line order k=2 at P1:14, :71). **R-H9, R-H4, R-H11: PASS** (unchanged).
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | derive the memory gain estimator before any further OH1 run
+SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c3 contract_md5=53702b7c4e442e6a400e3b1ed9368ab8 items=R-H0c
+SIGN gate=P1 role=closed rule=ROW verdict=FAIL by=closed_admin:c3 contract_md5=53702b7c4e442e6a400e3b1ed9368ab8 items=R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

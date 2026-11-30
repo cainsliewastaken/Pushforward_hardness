@@ -44,3 +44,19 @@ R-H0a: NOT_ANSWERED
 SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t5 contract_md5=2293e655aff3f49d6c48a4fbce6863cd items=R-H0a
 ROW: PASS
 SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=2293e655aff3f49d6c48a4fbce6863cd items=R-H00,R-H1,R-H6,R-H8,R-H11,R-H14
+
+---
+# Theory admin instance 5 (theory_admin:t5): delta check of P6 rev 2 (md5 c9964543a8e71b1b5af8efe6a2e4420d). Supersedes my rev 1 signatures above (md5 2293e655…). Part-audit by a prediction sub-auditor (round 3), its cited lines spot-checked by me (muon.py 228/138/195–208/244; the NS count and K_M recomputed).
+DECISION: what the design is understood against, per loss.
+QUOTE: bs_optimizer/theory/DESIGN.md | Errors in a direction cost in proportion to that direction's eigenvalue
+- Round-2 items, all fixed: `SingleDeviceMuonWithAuxAdam` named (contract L17); flop count is matrix products only, momentum and Nesterov blend excluded for every arm (L21); `pos` routed to the auxiliary Adam by name (L18); decayed rate set on both groups each step (L19); auxiliary betas (0.8, 0.95) and eps 1e-10 passed explicitly (L19; the class default is (0.9, 0.95), muon.py 244, so this matters); the rate transfer from AF3's torch Adam (0.9, 0.999, 1e-8) disclosed (L36).
+- Count confirmed: Newton–Schulz 6.636e7 flops per step, 12.8% of a Muon step (5.193e8), K_M = 722.7 ≈ 723 at SOAP's 3.7531e11 (L21, L40, L55 match).
+- Correction to my own rev 1 note: with the head (48×256) under Muon, NS adds 1.29e7 per step and K_M ≈ 705, not 680. The contract quotes my 680 (L55) and should carry 705.
+- Non-blocking: "match" at equal flops is within 0.4% (the last evaluation at step 720 is 3.739e11; Adam's at 820 is 3.714e11, the same pattern), so state the logged total; the 600-step sweep runs cost 3.12e11 each, not 3.7e11 (the total is overstated slightly, harmless); "two 192×48" should read one 192×48 and one 48×192 per block (same flops); add F20 and DESIGN O3 to Lookups as prediction-only sources; my "P(NS share < 10%) = 10%" is now a computed number, not a prediction, and is withdrawn.
+- Hard rules: Needed? (L44–51) and Lookups (L78–87) present. R-H2/R-H2a N/A.
+- Prediction restated (unchanged in substance): tuned lr_M CE 0.02–0.04 (60%), MSE 0.01–0.02 (55%), inside the first grid on both (70%); equal flops (K_M 723), Muon − SOAP CE −0.005 (−0.03 to +0.02), Muon − Adam CE +0.01 (−0.01 to +0.03), MSE Muon − SOAP +1.5 (−1 to +5), preliminary; branches (a) 65%, (b) CE 30%, (b) MSE 5%; the auxiliary-rate check moves the rate on at least one loss 30%.
+- Row: R-H00, R-H1, R-H6, R-H7, R-H8, R-H11, R-H14 PASS; R-H1b at the code audit (run_muon not written); R-H3 N/A.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t5 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H0a
+ROW: PASS
+SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=c9964543a8e71b1b5af8efe6a2e4420d items=R-H00,R-H1,R-H6,R-H8,R-H11,R-H14

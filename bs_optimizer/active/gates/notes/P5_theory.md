@@ -117,3 +117,20 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H0a
 ROW: FAIL
 SIGN gate=P5 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=59fca974d5d59bc3522360adbbaa1fcf items=R-H6,R-H1,R-H1b,R-H00,R-H8
+
+---
+# Theory admin instance 5 (theory_admin:t5): delta check of P5 rev 3 (md5 ffe7f3f74ecd737a7e86b2b82913d7b6). Supersedes my rev 2 signatures above. Part-audit by a prediction sub-auditor (round 3); I re-read contract lines 19–28.
+DECISION: whether the effort split between memory and operator is set per loss.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | So "CG on m" is not $-G^+m$.
+- Round-2 fixes applied: (A) the 0.5 residual rule is dropped as underived (line 100, with the [0.25/κ, 0.25κ] ratio at line 24); the decision uses only conclusions that hold with and without each CG corner, else "not resolved" (line 26), which makes it independent of any acceptance constant; a stall criterion on the order-1 model decrease is stated as a truncation with its settings disclosed (line 25). (B) Corner d excluded: O not reported for that seed-state (line 28). (C) E9: project the right-hand side onto range(G_D) by removing the known exact null directions, or solve least squares (CG on G²d = −Gm, MINRES-QLP), with d's right-hand side checked too and a direct-solve check on a subset (lines 19–23). All PASS.
+- Non-blocking text fixes:
+  1. The stall rule is monotone only when g is the solve's own right-hand side (for c, the projected m; for d, g_D): CG's G-norm error is non-increasing, so ½gᵀG⁺g − ½‖u − u*‖²_G is non-decreasing. Say so. And "a stalled model decrease means ..." should read "is taken as ...": CG can plateau, then drop. Line 9 still calls c's 3.41 a failure of "the validity rule below", which is no longer a residual rule.
+  2. Euclidean removal of null-space directions gives G⁺(m − P_S m) = G⁺m exactly (G symmetric, range ⟂ null), but CG converges only if S covers m's whole null part. The symmetries span only part of null(G_D) on a finite D, and the LayerNorm scale direction is near-null (ε = 1e-6), not exactly null. List the projection under Truncations; the least-squares route is the exact one. Name the option used in the fact label (line 79).
+  3. If d is excluded at every seed-state of a state, the share is not reported for that state.
+- R-H1b at the code audit: no P5 code exists yet; bench/a1s3_split.py 255–260 still runs CG on m without projection. Check the projection or least-squares solve, the snapshots at 1000, the model decrease logged often enough for the last-10% window, and the subset direct solve.
+- Prediction restated: memory share θ_150 0.65 (0.35–0.9), b and d edge-bound at ≥ 2 of 3 seeds (60%); θ_500 0.45 (0.2–0.8), edge flags at fewer (35%); split differs from CE's beyond its seed spread (70%); seed spread ±0.1–0.2 (60%); m(d_SOAP) > 1 at θ_150 at ≥ 2 seeds (45%). Re-read under the stall rule: corner c rejected at ≥ 1 seed-state 25% with the projection (90% without it); corner d rejected at ≥ 1 seed-state 20%; with-c and without-c versions agree on the per-loss verdict (70%).
+- Hard rules: Needed? and Lookups present (E8, E9, F20 cited); R-H2 PASS; R-H2a PASS (the 24→32 change labelled "+1.1% to +12.5% (measured)", a spread, not a bound, per ACCOUNTS (7)).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P5 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 items=R-H0a
+ROW: PASS
+SIGN gate=P5 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=ffe7f3f74ecd737a7e86b2b82913d7b6 items=R-H6,R-H1,R-H00,R-H8

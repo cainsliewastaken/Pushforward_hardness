@@ -147,3 +147,19 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H0a
 ROW: FAIL
 SIGN gate=P1 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=6e02f8a44913b68cef90f09b427f08a2 items=R-H2a,R-H1b
+
+---
+# Theory admin instance 5 (theory_admin:t5): delta check of P1 rev 8 (md5 53702b7c4e442e6a400e3b1ed9368ab8). Supersedes my rev 7.1 signatures above. Part-audit by a prediction sub-auditor (round 3); I re-read contract lines 14–34 and oh1.py 437–449, 60.
+DECISION: how the MSE contract for OH1-r3 sets its scale.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | It is estimated without bias from the one batch by $c_B\cdot\frac{|B|}{|B|-1}\cdot\widehat{\rm var}_{i\in B}(u_i)\cdot\frac{n-1}{n}$, which has $|B|-1$ degrees of freedom.
+- My round-2 R-H2a fix is applied in text (lines 21–28): η*'s unfiltered numerator, the ratio bias (DESIGN O4), η < 0 (seen by k = 20 in the code auditor's run), unbounded |η| at edge=none; the decision is labelled conditional on "the 32-sequence next-batch ratio estimate of O4's η*"; the noise is to be logged at k = 10, 50, 100, 200, 400, 600 from the per-sequence spread of â₁ (E1) with the count of η < 0 steps; and (c) is read as "this estimator needs a bound" unless the logged noise is below 15%. Correct.
+- **Still FAIL (R-H2a), two small items:**
+  1. Line 20, the precedence rule, keeps the reading I rejected: "A no-cap arm that diverges or loses to its capped self says the cap is needed, whatever the order comparison shows." It contradicts line 28. Fix: "... says the cap or a bound on the η* estimator is needed (line 28 decides which), whatever ...". Also say at which k the 15% test applies (I suggest: the median over the logged k ≥ 50, since the cap acted at k ≈ 50–200).
+  2. The promised noise readout does not exist in the audited code: the only per-sequence spread of â₁ is under `ashr=2` (oh1.py 442–444; it matches E1 up to the (n−1)/n and finite-population factors, negligible here), `ashr` defaults to 0 (line 60), and turning it on also applies `a1h *= chi1` (line 449), which changes arm 1's step and breaks the pairing with v2. So the readout must be a log-only computation outside the step (the same formula, written to diag; plus an η < 0 counter), with a code re-audit; the stop condition's "CODE PASS on held/P1/run_oh1.sh md5 82d40aae…" (line 34) cannot deliver it. Non-blocking for theory: run_oh1.sh's SUMLBL still pins rev 6.2 and lacks the η* label.
+- Other changes checked, no new theory error: the comparator "φ₂ minimised under a carried batch estimate of ρ(u)" is O5's object only where that estimate is below the true ρ(u) (stated correctly); stand-ins and truncations listed with parameters (ktr = 1, direction order 1, G diagonal, kR = 24); the O4 quote is verbatim; the owner's OH1 hold is stated.
+- Prediction restated (unchanged): arm 1 4.6 / 4.1 / 5.1 (90% 3.4–9 each); (a) 55%, (b) 20%, (c) 25%; P(non-finite or > 20× floor at ≥ 1 seed) 10%. New, for the readout: η* relative noise (E1) below 15% at k ≤ 100 (75%) and above 15% at k ≥ 400 (60%), since the signal falls late while the per-sequence spread does not; η < 0 on 5–20% of steps after k = 200 (60%).
+- Hard rules: Needed? and Lookups present (Lookups cites E1, E2); R-H2 PASS (no estimate called R).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t5 contract_md5=53702b7c4e442e6a400e3b1ed9368ab8 items=R-H0a
+ROW: FAIL
+SIGN gate=P1 role=theory rule=ROW verdict=FAIL by=theory_admin:t5 contract_md5=53702b7c4e442e6a400e3b1ed9368ab8 items=R-H2a,R-H1b
