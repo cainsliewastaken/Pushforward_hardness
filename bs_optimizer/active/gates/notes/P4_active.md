@@ -38,3 +38,51 @@ SIGN gate=P4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5
 ROW: PASS
 SIGN gate=P4 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=f6e815315bbfa787c8ddf25b2ed1d756 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory t6, closed c4, knowledge k5 notes on md5 f6e81531 not yet seen; theory t6's revised prediction (knowledge N1) and the code audit needed before GPU time)
+
+---
+# Round 4: active admin a4, P4 rev 5 (2026-11-29)
+CONTRACTS: e49d4c2c29fbcbb8770654ebcff548b9 (rev 5, audited by the part-auditor held/active_admin4/r4/P4_sub.md), then f09d0b9c6408c54b0d122604313b8d2a (rev 5 plus the "Late-phase readout" section L69–L75, changed on disk at 16:55). This verdict is on f09d0b9c: the sub-audit covers every other line, and I audited the added section myself. It supersedes the rev-4 verdict above.
+
+## RULINGS added this round
+C390, C391 and charter line 24 ("the 24→32 change is a self-consistency spread, not an error"); see RULINGS.md "Added round 4".
+
+## My rev-4 referral
+Partly fixed. Rev 5 reports both caps and reads Δ(K) only where the caps agree (CHANGES 9).
+
+## R-H0p (whole contract, incl. the late-phase readout) — FAIL
+- Reading Δ(K) "where the caps agree" (both caps, 0.999·ρ̂₂₄ and 0.999·ρ̂₃₂) uses the agreement of two estimates of R, the 24→32 self-consistency spread, as if it bounded the error against R. ACCOUNTS (7) says "no error bound against R exists at these points", and charter line 24 calls the change a spread, not an error. At θ_150, corner b has ρ̂₃₂ 1.0639 against ρ̂₂₄ 1.1397 (7%), so the check nearly always passes, and the θ_150 decision reads values set by the estimate's edge. This is "treats a self-consistency spread as an error bound" (R-H0p).
+- Fix: edge-bound Δ(K) values are labelled "cap-set: fixed by the root-test estimate, no bound against R" and are not read for the decision. The decision states whether it holds on corners that are not edge-bound (θ_500) alone, and is otherwise "conditional on the root-test estimate". The certified inner bound 1/m̂ is not usable (C10), so labelling is the route.
+- Transport validity "shown valid" from a root test of Ŷ (sub-audit). DESIGN M2's radius is that of ∇L̄ along the displacement, not of Ŷ (the contract itself notes the CE softmax caveat, L66). Word it "not shown invalid by the Ŷ root test", not "shown valid".
+- Late-phase readout (L69–L75): ratios of existing corners, one-step, L191/F17 labels. Allowed. The same cap-set label applies to its captured fractions at θ_150.
+
+## Row
+- **R-H00: PASS** apart from the "memory budget" in the rule, which is never stated (sub-audit). State it, or drop "within the memory budget".
+- **R-H0a–c / Needed? block: FAIL (R-H0a).** DESIGN M3–M4 and theory/MEMORY_GAIN.md are not cited. M4 gives equal weights (gain 1/t) only when q_t = 0, which is the hypothesis Δ(K) bears on. Cite them and say what they give.
+- **R-H5: PASS.**
+- **R-H6: PASS on constants** (disclosed). Fix: the K grid {1, 2, 4, 8, 16, 32} is only implicit; write it.
+- **R-H8: FAIL, cost.** The contract scales the root-test cost from oh1.py's series_flops (72F per 32 sequences at K = 24). The code path P4 runs (a1s3_split.py / a1s1b_red.py `flops()`) counts an order-32 root test on 1024 rows at 561 forward-equivalents, 2.69e12 flops, which agrees with F20's logged flops_total of 3.18e13 / 2.93e13 per state. So P4 is about 7.3e14 flops, not 1.45e14. The wall time (about 10–20 min) is measured and stands. One flop convention must be used across contracts (R-H4). Referred to the knowledge admin: oh1.py and a1s1b_red.py count the same root test differently.
+- **R-H10: PASS. R-H13: PASS. R-H14: PASS. R-S3: PASS** (P7 should reuse P4's θ_500 corners).
+
+## Required fixes
+1. Cap-set labelling of edge-bound Δ(K) (and of the late-phase fractions at θ_150); the decision on non-edge-bound corners, or conditional.
+2. "Shown valid" → "not shown invalid by the Ŷ root test".
+3. R-H0a: cite M3–M4 and MEMORY_GAIN.
+4. The cost by the code's own counter (≈7.3e14).
+5. State the memory budget and the K grid.
+
+## Owner question
+- OQ-G (also P5, P7): the charter's answer allows the 0.999 × ρ̂₃₂ guard "as a labelled numerical guard on the estimate (never part of the theory's step; no result read from it)". Corners whose line optimum sits at the guard (edge-bound corners) give decreases fixed by the estimate. Does "no result read from it" forbid reading those decreases at all, or only reading the 0.999 factor's own effect? My fixes assume the second, plus a "cap-set" label.
+
+## Compute
+4 serial runs on one lane, about 15–20 min. About 7.3e14 flops by the a1s1b_red convention (1.45e14 by the oh1 convention).
+
+R-H0p: FAIL
+R-H00: PASS
+SIGN gate=P4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=f09d0b9c6408c54b0d122604313b8d2a items=R-H00
+ROW: BLOCK
+SIGN gate=P4 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=f09d0b9c6408c54b0d122604313b8d2a items=R-H0p,R-H0a,R-H8
+CONSOLIDATED: PENDING (active blocks; theory t6, closed c4, knowledge k5 notes on f09d0b9c not yet seen)
+
+## Consolidation (active admin a4, 2026-11-29), md5 f09d0b9c
+All four notes on this md5 are in active/gates/notes/: theory P4_theory.md (VERDICT: BLOCK), closed P4_closed.md (ROW: FAIL), knowledge P4_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). Every admin blocks. The author gets all four notes as one batch (one revision per round, SWARM_SETUP §2a). There are no conflicts to resolve: the findings overlap (estimate-as-R and spread-as-error wording, cost convention, R-H0b), and none contradicts another.
+CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)

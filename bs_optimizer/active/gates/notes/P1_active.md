@@ -51,3 +51,58 @@ SIGN gate=P1 role=active rule=R-H00 verdict=FAIL by=active_admin:a4 contract_md5
 ROW: BLOCK
 SIGN gate=P1 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=e28c0d891de6ac5ef9a8653f52743561 items=R-H0p,R-H00,R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (active blocks; theory t6, closed c4, knowledge k5 notes on md5 e28c0d89 not yet seen)
+
+---
+# Round 4: active admin a4, P1 rev 10 (2026-11-29)
+CONTRACT: held/active_admin/proposals/P1_mse_scale_vs_cap.md, md5 b2cd54c2722473fa18b04c320c8166a6 (rev 10, 192 lines). This section supersedes the rev-9.1 verdict above. Sub-audit: held/active_admin4/r4/P1_sub.md (an ACTIVE AUDITOR part-audit, md5 checked). I re-read every line cited below in the contract myself.
+
+## RULINGS added this round
+- C385 "P1 allowed under the OH1 hold" (main agent: covers rev 10). My earlier OQ-2 is closed.
+- C391 (the 0.999 guard is allowed as a labelled numerical guard). OQ-1 is closed.
+- C390: "A step that may have left R (R known only by estimate, with no error bound) is classified "left R or unclassified", never "inside"."
+
+## My rev-9.1 findings
+(a) Classes decided by estimates: fixed in substance (C390 wording adopted; sub-audit §2). (c) "The theory's step": fixed (P1:28 "It is not the theory's step."). (d) The class-(i) inconsistency: reworked. (b) R-H00: the decision changed to a scored choice of R method (P1:35–P1:50), with a new problem (below).
+
+## R-H0p (whole contract) — FAIL
+- P1:74: "ρ̂₂₄ and ρ̂₃₂ on the batch (labelled **batch-only**: it can only overstate the full-data radius, BEST_STEP L40)". This is true of the exact radius: a batch has a subset of the singular sources. It is not true of the estimate ρ̂. F15's pool-against-batch m ratios run both ways (P1:36 itself quotes m_P/m_B medians 0.46–1.72; since m = 1/ρ̂, the pool estimate is above the batch estimate in some cases). This states a property of R as a property of its estimate (R-H2). Fix: "the exact batch radius can only overstate the full-data radius; the batch estimate is not shown to".
+- P1:64 and P1:91: "any rise of the batch loss equals a positive truncation gap L_B(η_t) − φ_k(η_t)". Since φ_k(η_t) ≤ 0, a rise implies gap ≥ rise, not equality. This misstates a derived identity (R-H0p: misstates what the theory says). Fix: "is bounded above by the truncation gap".
+
+## Row
+- **R-H00: FAIL.**
+  - P1:40: an overshoot (cap_m > cap_ref) is "scored at the reference's loss, and never credited for any extra decrease". Together with P1:43 (score = mean loss lost + λ·Δcost), a method that overshoots the reference estimate is charged no loss lost, while one that under-estimates is charged its full loss. The rule then favours cheap methods that overshoot. This works against the owner's design decision that the cap is the edge of R (C386).
+  - Fix: score overshoots as a constraint (a stated maximum overshoot rate, or the loss at the method's own cap where it is past the reference, labelled outside the reference estimate), not as zero loss.
+  - P1:50, "resolved by the 3-seed spread of score_m", does not say how resolution is tested. State it (for example, paired difference > 2 SE across seeds).
+- **R-H0a–c / Needed? block:** present. R-H0b FAIL (sub-audit, checked):
+  - P1:36 and P1:140 read F15's m ratios as radius ratios. They are 1/ρ̂, so they are inverted.
+  - The bind-frequency prediction is not reconciled with F2/AF1 edge_lin, which falls to 0.03–0.05 by step 505 (linearised, order 8, 32-sequence batch, untuned rate, one seed), nor with OH1 v2's MSE cap hits (15–55% of steps).
+  - No per-phase prediction is given, although the stop condition reports by phase.
+- **R-H5: PASS.**
+- **R-H6: FAIL** (sub-audit, accepted). The 256-input reference pool sets the reference estimate and is neither derived nor shown to be held equal in effect across the methods compared, and the decision depends on it.
+- **R-H8: FAIL.** Fixed by the R-H0b items above (inverted ratios, no per-phase bind prediction). Cost re-checked: 411F per step (306F step + 105F diagnostics) × 600 × 1.51e8 = 3.7e13 per run, 2.2e14 for 6. Wall: the contract takes v2's fastest arm; v2.log's other arms give 2.0–5.6 s per step, so 20–56 min per run. Use the range.
+- **R-H10: FAIL.** No exact run or smoke command is given, and runq.sh is not named. Add both.
+- **R-H13: PASS** (planned). **R-H14: PASS.** **R-S3: PASS.**
+
+## Required fixes (one revision)
+1. P1:74: the batch estimate's "can only overstate" holds for R, not ρ̂.
+2. P1:64 and P1:91: "≤ gap", not "equals".
+3. P1:40 and P1:43: score overshoots as a constraint, not as zero loss. Define the resolution test at P1:50.
+4. F15's ratios inverted at P1:36 and P1:140. Reconcile the bind prediction with F2/AF1 and v2's MSE cap hits, and give per-phase predictions.
+5. Justify or hold the 256-input reference pool; add the exact command and runq.sh; give the wall range 20–56 min per run.
+
+## Owner questions
+None new (OQ-1 and OQ-2 are answered: C385, C391).
+
+## Compute (for packing)
+6 runs, about 2.2e14 flops by oh1.py's series_flops convention, 20–56 min each, one GPU lane each.
+
+R-H0p: FAIL
+R-H00: FAIL
+SIGN gate=P1 role=active rule=R-H00 verdict=FAIL by=active_admin:a4 contract_md5=b2cd54c2722473fa18b04c320c8166a6 items=R-H0p,R-H00
+ROW: BLOCK
+SIGN gate=P1 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=b2cd54c2722473fa18b04c320c8166a6 items=R-H0p,R-H00,R-H0b,R-H6,R-H8,R-H10
+CONSOLIDATED: PENDING (active blocks; theory t6, closed c4, knowledge k5 notes on b2cd54c2 not yet seen)
+
+## Consolidation (active admin a4, 2026-11-29), md5 b2cd54c2
+All four notes on this md5 are in active/gates/notes/: theory P1_theory.md (VERDICT: BLOCK), closed P1_closed.md (ROW: FAIL), knowledge P1_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). Every admin blocks. The author gets all four notes as one batch (one revision per round, SWARM_SETUP §2a). There are no conflicts to resolve: the findings overlap (estimate-as-R and spread-as-error wording, cost convention, R-H0b), and none contradicts another.
+CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)

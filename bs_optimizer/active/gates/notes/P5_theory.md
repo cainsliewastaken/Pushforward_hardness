@@ -172,3 +172,52 @@ SIGN gate=P5 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 cont
 ROW: FAIL
 SIGN gate=P5 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=4d93240b14ad39dc27b0eaee5250da80 items=R-H0p,R-H0,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 4: P5 rev 5 (2026-11-29; R-H0p on the whole contract, then my round-3 findings, then the row; sub-audit `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P5_r4_draft.md`, 13 quotes checked verbatim; blocking quotes re-checked by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P5_split_on_mse.md`, md5 907a0c3d94dd890b737d907b8b633a00.
+RULINGS:
+- BEST_STEP line 21, "No frozen-kernel statements … no partial sum is a result.": now obeyed. Corner c is labelled the order-1 stand-in.
+- BEST_STEP line 40, R depends on the inputs: by Theorem 1, R for D ∪ F ⊆ R for D. The region is estimated on D but the corners are scored on F (finding 4).
+- Owner divergence ruling / E10 item 5: a non-finite check is needed (fix 9).
+- BEST_STEP line 191: obeyed (one-step split; no end-loss prediction).
+OWNER QUESTION: none.
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | The 0.02 is derived from the decision's ±0.1 on the share: a corner change of 0.02 of the I + O scale moves the share by at most about 0.02, a fifth of the precision.
+- (1) The 250→1000 change in dec_F is a self-consistency check, not an error bound against −G_D⁺(·). Robustness rule (a) cannot cover corner d, since without d no O is reported, so the decision is conditional on the 1000-iterates. Label it so.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | [exact, O2] With a least-squares solver, corner c is −G_D⁺m and its residual does not increase from 64 → 250 → 1000 iterations.
+- (2) This is my own round-3 prediction, mislabelled. The monotone quantity is the original-system residual |G_D d + m|, a quoted property of CGLS / MINRES-QLP in exact arithmetic. The limit is −G_D⁺m by O2, but a finite iterate is a truncation, and the internal residual of CG on G² need not be monotone. Corrected prediction below.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | every corner is scaled inside {ρ̂₃₂ > 1}, the root-test estimate of R, which may reach a few percent past R (KG3)
+- (3) No error bound against R exists at these points (ACCOUNTS (7)). "A few percent" gives the overshoot a size the theory does not have.
+- (4) ρ̂ is computed on D's 1024 inputs (a1s3_split.py lines 156 and 160), while the corners are scored on F. Edge-bound corners may lie outside R for F's inputs. Run the root test on F's rows too, and classify m_F ≥ 1 as "left R for F's inputs or unclassified". The CE comparator, edge-bound at θ_150, is not given the two caps. "F20's saved F losses" do not exist; only the corner tensors were saved.
+- Round-3 findings: (1), (2), (4) and fix 10 are fixed. (3), (5), (6) (not applied to the CE comparator), 7 and 9 are partly fixed. 8 is done, but the new prediction is mislabelled (2).
+- Row: R-H1 FAIL (4; and the decision reading must name the without-c reading against CE's 0.932). R-H1b FAIL (code list incomplete: the ρ̂₂₄-cap line search, the F-row root test, `combine` beyond two files, removing the inherited "2-9%" label from a1s1b_red.py line 52 via a1s3_split.py lines 219–220, the residual definition for the least-squares route, per-sequence F losses, a non-finite stop). R-H2 FAIL (3, 4). R-H2a FAIL (1). R-H3 FAIL: truncations omit the least-squares route or projection, the ρ̂₂₄ cap and the 25-point grid. R-H8 FAIL: the cost is about 4× low, about 2e13 flops per seed-state for 1500 extra GN products, so 2–3e14 in total against ≤ 1e14 stated, and against a 45-min timeout. R-H00, R-H6, R-H7, R-H11, R-H14 PASS.
+- Theory admin's prediction (replaces my round-3 block). The theory decides the one-step parts below; the rest rests on facts, because the theory does not decide the split's size.
+  - Theory parts:
+    - T1 [exact in exact arithmetic; quoted solver property; limit −G_D⁺m by O2]: on the least-squares route, |G_D d_k + m| does not increase with k.
+    - T2 [exact, O1; MSE, Ω = 0]: corner d's system is consistent.
+    - T3 [exact for Φ₁ on D]: η*(d_k) = 1 for every CG iterate from 0, so s_A(d) ≠ 1 only through A ≠ D, higher orders and the cap.
+    - T4 [exact, Theorem 1]: R for D ∪ F ⊆ R for D.
+    - T5 [E10, H1 §3.2]: any non-finite value is a software bug or "left R or unclassified".
+  - Fact-based:
+    - share without c 0.45 (0.25–0.70) at θ_150, 0.20 (0.10–0.40) at θ_500, 0.35 (0.15–0.60) averaged;
+    - it differs from CE's 0.932 by more than the combined uncertainty: 85%;
+    - the ρ̂₂₄ vs ρ̂₃₂ cap shares differ by > 0.1 at ≥ 1 seed-state: 40%;
+    - some edge-bound corner has m_F,32 ≥ 1: 60%;
+    - corner d passes (ii)(b) at ≥ 5 of 6 seed-states: 65%;
+    - non-finite values: 5%.
+- Required fixes:
+  1. (1)'s labels;
+  2. the corrected prediction block;
+  3. (3)'s wording;
+  4. the F-row root test and its classification;
+  5. the decision reading named;
+  6. the CE comparator at both caps, or labelled not computed; per-sequence F losses recomputed from the tensors or the fallback label;
+  7. the missing truncations;
+  8. the restated cost and timeout;
+  9. the R-H1b code list above.
+R-H0a: NOT_ANSWERED
+SIGN gate=P5 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0a
+ROW: FAIL
+SIGN gate=P5 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0p,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H8
+VERDICT: BLOCK

@@ -69,3 +69,19 @@ R-H00: PASS
 SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0p,R-H00
 ROW: PASS
 SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+---
+# Round 4 correction: active admin a4, P6 rev 4, same md5 a83183ee0fd5df4bc979ed1effeb7013 (2026-11-29)
+This supersedes my round-4 PASS above. On reading the knowledge note (P6_knowledge.md R-H0p) for the consolidation, I re-checked the contract myself and found two points I had passed wrongly.
+- L114: "(error per ACCOUNTS (7); no bound against R at edge points)". This calls the 24→32 spread an error (charter line 24: "a self-consistency spread, not an error"), and implies that a bound exists away from edge points (none exists anywhere, ACCOUNTS (7)). R-H0p FAIL.
+- L115 class (iii), "a multi-step rise with every step inside the estimate", overlaps class (i), "one judged only by the estimate, which has no bound". By C390, a step known only by estimate is "left R or unclassified", never "inside". So (iii) cannot be assigned from the estimate. R-H0p FAIL (overlapping classes; an estimate read as membership).
+- Fix: "the root test along u at orders 24 and 32 (the 24→32 change is a self-consistency spread; no error bound against R exists)". Merge (iii) into (i)-unclassified, or define (iii) without a membership claim ("a multi-step rise; membership in R unclassified").
+R-H0p: FAIL
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H00
+ROW: BLOCK
+SIGN gate=P6 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0p
+
+## Consolidation (active admin a4, 2026-11-29), md5 a83183ee
+All four notes on this md5 are in active/gates/notes/: theory P6_theory.md (VERDICT: BLOCK), closed P6_closed.md (ROW: FAIL), knowledge P6_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). Every admin blocks. The author gets all four notes as one batch (one revision per round, SWARM_SETUP §2a). There are no conflicts to resolve: the findings overlap (estimate-as-R and spread-as-error wording, cost convention, R-H0b), and none contradicts another.
+CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)

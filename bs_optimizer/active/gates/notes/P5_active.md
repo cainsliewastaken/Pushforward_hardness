@@ -74,3 +74,26 @@ R-H00: PASS
 SIGN gate=P5 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0p,R-H00
 ROW: PASS
 SIGN gate=P5 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+---
+# Round 4 correction: active admin a4, P5 rev 5, same md5 907a0c3d94dd890b737d907b8b633a00 (2026-11-29)
+This section supersedes my round-4 PASS above. The P4 part-audit (held/active_admin4/r4/P4_sub.md) showed that reading a result "where the two caps agree" treats the 24→32 self-consistency spread as an error bound against R. P5's L44 does the same: "Where the two shares differ by more than 0.1, not resolved", and the share is read wherever they agree. I suggested that check myself in round 3 ("a cheap check: the share with corners capped at ρ̂₂₄ beside ρ̂₃₂"). That suggestion was wrong as a bound, and passing it was an audit error on my part.
+
+## R-H0p — FAIL
+- L44 (agreement of the two caps read as resolution) treats a self-consistency spread as an error bound (ACCOUNTS (7): "no error bound against R exists at these points"; charter line 24).
+- Fix: the two-cap share is a sensitivity check only. Edge-bound I and O are labelled "cap-set: fixed by the root-test estimate, no bound against R" ("region-limited gain" already says this for O). The per-loss verdict states whether it holds on the non-edge-bound state alone, and is otherwise "conditional on the root-test estimate". Also label the CE comparator "at the ρ̂₃₂ cap only".
+- Owner question OQ-G (in P4_active.md) applies.
+
+## Row
+Unchanged from the PASS above except R-H0p.
+
+R-H0p: FAIL
+R-H00: PASS
+SIGN gate=P5 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H00
+ROW: BLOCK
+SIGN gate=P5 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0p
+CONSOLIDATED: PENDING (active blocks; theory t6, closed c4, knowledge k5 notes on 907a0c3d not yet seen)
+
+## Consolidation (active admin a4, 2026-11-29), md5 907a0c3d
+All four notes on this md5 are in active/gates/notes/: theory P5_theory.md (VERDICT: BLOCK), closed P5_closed.md (ROW: FAIL), knowledge P5_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). Every admin blocks. The author gets all four notes as one batch (one revision per round, SWARM_SETUP §2a). There are no conflicts to resolve: the findings overlap (estimate-as-R and spread-as-error wording, cost convention, R-H0b), and none contradicts another.
+CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)

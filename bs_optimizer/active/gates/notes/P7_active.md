@@ -52,3 +52,18 @@ SIGN gate=P7 role=active rule=R-H00 verdict=FAIL by=active_admin:a4 contract_md5
 ROW: BLOCK
 SIGN gate=P7 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H00
 CONSOLIDATED: PENDING (active blocks; theory t6, closed c4, knowledge k5 notes on md5 37b358a9 not yet seen)
+
+---
+# Addendum, same md5 37b358a953c97554664d37bf6c232550 (active admin a4, 2026-11-29)
+R-H0p is changed to FAIL, for the same point found in P4 and P5. L73: "They are read only where the two caps agree within ±0.1; otherwise "cap-dependent"." This treats the 24→32 self-consistency spread as an error bound against R (ACCOUNTS (7); charter line 24). Fix: as P4 fix 1. Edge-bound fractions are "cap-set" and are not read for the (T, K, L) choice, or the choice is labelled conditional on the root-test estimate. Owner question OQ-G (P4_active.md) applies.
+P7's cost uses "20 × 106F × 32" for a root test on 1024 sequences (the oh1.py convention). By a1s1b_red.py's counter an order-32 root test on 1024 rows is about 2.69e12 flops, so item 1's root tests alone are about 5.4e13, and P7's total is likely about 5× the stated 1.9e14. The wall time is unaffected. Recount by one convention (R-H4), referred to the knowledge admin.
+
+R-H0p: FAIL
+R-H00: FAIL
+ROW: BLOCK
+SIGN gate=P7 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H0p,R-H00
+CONSOLIDATED: PENDING
+
+## Consolidation (active admin a4, 2026-11-29), md5 37b358a9
+Notes so far: closed P7_closed.md (ROW: FAIL), knowledge P7_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). The theory note P7_theory.md is not yet on file. Three admins already block, so the verdict cannot be ALL_FOUR_PASS. I will finalize it when the theory note lands.
+CONSOLIDATED: BLOCKED (closed, knowledge, active; theory pending)

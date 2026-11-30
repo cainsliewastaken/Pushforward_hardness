@@ -68,3 +68,13 @@ SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_
 ROW: BLOCK
 SIGN gate=OH1v4 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=d9b9ae31b3dc8c4a0c9bbff41c7a5900 items=R-H6
 CONSOLIDATED: PENDING (active blocks on R-H6; theory t6, closed c4, knowledge k5 notes on md5 d9b9ae31 not yet seen)
+
+---
+# Addendum, md5 d9b9ae31 (active admin a4, 2026-11-29)
+Correction to my R-H0p above. L49, "ρ̂ on the batch can only overstate the full-data radius (BEST_STEP L40)", is true of the exact radius but not of the estimate ρ̂ (F15's pool-against-batch ratios run both ways; see P1_active.md round 4). I wrongly passed it as a statement about the exact radius. Fix: "the exact batch radius can only overstate the full-data radius; the batch estimate is not shown to". This is an R-H2 wording fix, added to the required fixes. The verdict stays BLOCK (R-H6).
+ROW: BLOCK
+CONSOLIDATED: PENDING
+
+## Consolidation (active admin a4, 2026-11-29), md5 d9b9ae31
+All four notes on this md5 are in active/gates/notes/: theory OH1v4_theory.md (VERDICT: BLOCK), closed OH1v4_closed.md (ROW: FAIL), knowledge OH1v4_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). Every admin blocks. The author gets all four notes as one batch (one revision per round, SWARM_SETUP §2a). There are no conflicts to resolve: the findings overlap (estimate-as-R and spread-as-error wording, cost convention, R-H0b), and none contradicts another.
+CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)

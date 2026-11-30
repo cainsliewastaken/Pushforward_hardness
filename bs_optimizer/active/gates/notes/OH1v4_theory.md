@@ -1,0 +1,78 @@
+# Gate note: OH1 v4 rev 1 (the memory direction on MEMORY_GAIN §7's gain) — theory admin t6, 2026-11-29
+- **Audited:** `$SCRATCH/hn_logs/held/active_admin/proposals/OH1_v4.md`, md5 d9b9ae31b3dc8c4a0c9bbff41c7a5900 (the revision that adds the late-phase readout; first read at 8d232aa7…, diffed).
+- **Calibration:** PASS 12/12 (PC1–PC12) this session. **Authorship:** not the author. **Split:** one sub-auditor (`$SCRATCH/hn_logs/held/theory_admin6/subaudit/OH1v4_draft.md`). I re-checked the blocking quotes, the code lines oh1.py 180–184 and 458–468 and run_oh1.sh line 119, and the sub-auditor's halves arithmetic.
+
+RULINGS:
+- BEST_STEP line 9, "The only cap is the edge of $R$.": obeyed (0.999·ρ̂₃₂ guard, owner-allowed; the estimate is not called R).
+- BEST_STEP line 23, "No distributional form (no Gaussian) is assumed. No per-mode trust levels.": obeyed (moment-based gain; Theorem 7 not used, so no owner question).
+- BEST_STEP line 21, "no partial sum is a result": obeyed (m = 1, order 1 labelled).
+- BEST_STEP line 191, "Anything about more than one step or about the final loss.": obeyed in the predictions (labelled fact-based); branch (b) needs the label (fix 4).
+- Owner, 2026-11-29, "Yes, if it diverges inside the radius of convergence, it's a software bug." / ESTIMATORS E10 item 5: violated at rule (iii) (finding 1).
+- Owner, OH1 hold "until P3 derives the memory gain estimator": P3 is merged (theory/MEMORY_GAIN.md); the main agent confirms with the owner.
+OWNER QUESTION: none.
+
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md | with every step inside the estimates is a fault of the design's steps, a finding to explain (BEST_STEP L191).
+- (1) Steps inside the root-test estimates are "unclassified as to R" (E10 (i)); the contract says so itself at lines 90–91. Class (iii) needs R membership shown.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md | ρ̂ on the batch can only overstate the full-data radius (BEST_STEP L40).
+- (2) This holds for the exact radii, not for a finite-K root test (ACCOUNTS (7); F15). The wording came from my own P1 round-3 note; it is corrected in P1's round-4 note. The code runs the root test on the xsep sequences (kR = 24), not on "the step's batch": name the point set and make the code match.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md | the logged clip bias of g_t at g ≈ 0 does not exceed ½√(v_pool/T*) [exact inequality];
+- (3) The bound is first order, with a plug-in v_pool, and one run cannot measure an expected bias. The "theory parts" of the prediction are not measurable as written (line 137 is an O(·) term; line 138 says "most tensors").
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md | Bind frequency (ρ̂₃₂ binds): 0.3–0.7 of steps on CE, higher on MSE (50%).
+- (4) v2's logs show 37–41 of 600 binding steps on CE (about 0.06). The prediction ignores a measured fact (R-H8). This is also consistent with edge_lin: SOAP's late steps sit 20–30× inside the estimated radius.
+
+## §7 conformance (MEMORY_GAIN, as merged; md5 ba2ff1b2… plus the line-236 fix)
+- Predictable time-averaged per-tensor pool, the current reading excluded, the clip, b from its own plug-in moments: conform in the contract text. Not yet written in code (`gain=ppool` missing).
+- The noise reading and its f are unnamed. The code uses two halves, f = 1 (oh1.py line 182), which doubles v_pool against within-batch (f = 31) and changes T* and the sd.
+- w = E[g trS]/E trS and the lag −(T+1)/2·ġ: absent; to be logged as predicted quantities.
+- EMA β = (T* − 1)/(T* + 1) with T* varying over time: an unstated truncation (§4's lag and 1/Σa_j² = T hold at fixed T).
+- T bounds: the sufficient ε-bounds are reported, not used, and T* is primary. This conforms.
+
+## Row
+- R-H0 PASS (blocks present). R-H0a: PARTLY_ANSWERED (the contract's own answer is correct).
+- R-H00 FAIL: arm 3 is a third of the 18 runs and enters no branch (r3 arm 9 already gives a per-step pool on the same base). The late-phase readout serves P7's decision, which is not named.
+- R-H1 FAIL (the noise reading unnamed; the χ̂ shadow undefined; N_eff, κ_u and v_pool not labelled "estimate of"; κ_u's per-sequence pass is not "no extra pass").
+- R-H1b FAIL: the cap in the existing code is one-sided (oh1.py line 464 caps only η > top), one order only, logged every 10 steps; ppool is not written; the run estimate of 10–18 min exceeds run_oh1.sh line 119's `timeout 15m`.
+- R-H2 FAIL (1, 2). R-H2a FAIL: no stated error for ġ, v_pool, N_eff, the 3-seed paired SE (2 dof) or the captured fraction against their uses, and no reason why a per-step order-32 test is needed given v2's bind rate.
+- R-H3 FAIL (the EMA truncation). R-H6 FAIL: branch (a) "adopted" rests on underived constants; lamavg = pi1 for λ and gne = 2 are undisclosed (charter §5.4: interim use only, disclosed).
+- R-H7 FAIL for the MSE leg: P1's MSE line-over-jvp gap is unexplained.
+- R-H8 FAIL (3, 4; the cost totals disagree, 210F vs 250F per step).
+- R-H11 PASS (3 seeds; MSE preliminary). R-H14 PASS (each move carried new content).
+
+## Theory admin's prediction
+The theory decides the one-step quantities, marked; the rest is fact-based (BEST_STEP §8 line 191). Numbers are for the code's two-halves reading.
+- [exact, Theorem 5] Target: the window's S-weighted mean of g* = trP/trS per tensor; its value is not decided.
+- [first order] At g ≈ 0: b = 2/(T N_eff) ≈ 5e-5 to 5e-3; sd √(v_pool/T); clip bias ≤ ½ sd.
+  - Unaudited arithmetic, checked by me: with independent halves at g* = 0, D = ξ₁·ξ₂ gives v_pool = 4/N_eff with N_eff = (tr C_h)²/tr C_h² for any law. So the 4th-order uncorrelation condition is not needed at g ≈ 0 with halves. To theory/inbox through a worker if used.
+- Fact-based (|ġ| ≈ 3.5e-4 mid-run from F5):
+  - T* ≈ 40–175 mid-run (N_eff 1000–10), sd 0.01–0.05, lag 0.007–0.03;
+  - late T* ≥ 150 on ≥ 60% of tensors (70%);
+  - the ε = 0.05 bounds are met on ≥ 70% of tensors late (65%; the proposer says unmet on ≥ half);
+  - if g* decays like 1/t (M4), late g_t sits at its clip floor 0.005–0.03;
+  - late energy-weighted g_t: CE 0.06 (0.02–0.15), MSE 0.15 (0.05–0.45), below arm 3's on ≥ 80% of tensor-steps (75%);
+  - |w − mean g_t| < 0.01 late (70%);
+  - pi1 shadow κ ∈ {0, 1} on ≥ 90% of tensor-steps;
+  - N_eff 5–200, median about 30 (50%);
+  - bind frequency CE 0.02–0.15, MSE 0.2–0.6 (65%);
+  - non-finite losses 0 (any would be a bug).
+- End loss (fact-based): CE seed 5, arm 2 1.34 (1.32–1.36), arm 1 1.335 (1.31–1.37), arm 3 1.37 (1.355–1.39); paired arm 1 − arm 2 −0.005 (−0.02 to +0.015); branches (a) 30%, (b) 55%, (c) 15%. MSE arm 2 5–8, arm 1 4.5–7.5, mostly "not resolved".
+
+## Required fixes
+1. Rule (iii) under E10's classes (inside the estimates = unclassified); disclose the 50-step window as a reporting setting.
+2. Line 49 as in finding 2; name the root test's point set and make the code match.
+3. State the errors for ġ, v_pool, N_eff, the paired SE and the captured fraction; justify the per-step order-32 test against v2's bind rate.
+4. Label branch (b) fact-based (an end-loss tie says nothing about the per-step limit, §8).
+5. Branch (a) is "interim, conditional on b2, pf, GG decay, lamavg = pi1, gne, jsub and the 0.999 guard"; disclose lamavg and gne.
+6. Name the ς̂² reading and f; define the χ̂ shadow; label the estimates; cost κ_u's pass.
+7. The EMA-weights truncation, or a fixed T over a stated span.
+8. Log w and the lag beside g_t.
+9. Late-phase readout: name its denominator as a stand-in, label the owner's sentence as an expectation, and name P7's decision (or drop it).
+10. Arm 3: give it a branch or drop it.
+11. Code: a two-sided cap; ρ̂ at K = 24 and 32 from one series; per-step logging; the EMA update after use; the timeout.
+12. Measurable "theory parts"; the bind prediction consistent with v2; one cost total; pin MEMORY_GAIN's md5.
+13. The MSE leg waits for, or is argued independent of, P1's explanation.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=d9b9ae31b3dc8c4a0c9bbff41c7a5900 items=R-H0a
+ROW: FAIL
+SIGN gate=OH1v4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=d9b9ae31b3dc8c4a0c9bbff41c7a5900 items=R-H0p,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8
+VERDICT: BLOCK
