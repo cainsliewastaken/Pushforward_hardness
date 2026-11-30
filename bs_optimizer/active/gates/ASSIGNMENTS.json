@@ -12,9 +12,10 @@
   {
    "items": [
     "A1",
-    "A6"
+    "A6",
+    "2026-11-30_1313_active-admin-am_A1-A6-review.md"
    ],
-   "what": "R-H00 review: next step, on hold, or not needed now (for the owner batch)",
+   "what": "settled in the swarm: A1 continues (next stage-3 task drafted), A6 not needed now; review text fixes",
    "agent": "active master (active_admin:am) writer + checker forks",
    "started": "2026-11-30T13:30-08:00"
   },
