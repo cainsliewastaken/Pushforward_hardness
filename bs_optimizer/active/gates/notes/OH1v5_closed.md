@@ -61,3 +61,60 @@ SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c
 ROW: FAIL
 SIGN gate=OH1v5 role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=936d44f28a5d6c180abad61d2491c88a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 VERDICT: BLOCK
+
+# OH1v5 rev 2 — closed admin (closed_admin:cm, fork of the calibrated closed master), delta round (SWARM_SETUP §2a), 2026-11-30 13:44
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.md, md5 65b2c0ea4ad952744b2b15e8a41f7607 (checked); supersedes rev 1 936d44f2… (diffed)
+Brief: COORD term 2 (socket 1946880, ROSTER.json checked at HEAD 683a814). R-H0p on the whole revision, then the rev 1 findings against the diff, then R-H0c and the row on the changed parts.
+
+RULES_AT: 1919c28 HEAD: 0a17ea7 FRAME_DIFF: read
+(Frame diff 1919c28..0a17ea7: CHARTER +3 lines (node approvals, signed work moves at once), SWARM_SETUP §0c; no frame commit since 4c80307. Nothing touches this row.)
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L13: - **Batch (§7).** The batch best step is the same formula with the expected objective given what the step sees: the batch, the full kernel, and the uncertainty on each true kernel mode (what a method with perfect memory could track). It has the lowest expected full-data loss given the batch and on average over batches. The expected residual given the batch is an infinite series in the moments of the uncertainty (Theorem 13).
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+- L189: - The per-mode form of the expected residual for cross-entropy.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed?
+- L9: obeyed. Cap is the owner's labelled guard 0.999·ρ̂₃₂ (rev 2 L35, "the labelled guard on the estimate (CH L391, L395)"); no fraction or trust level as a step input.
+- L13/L23: obeyed. Gain is MEMORY_GAIN §7's per-tensor pool (OH1 v4 arm 1's constants, L34); no distributional form; no per-mode trust; the 2-SE thresholds are "disclosed interim rules" (L53), not trust levels.
+- L21: obeyed. Transport order "ktr a parameter" (L31); every truncation labelled (L31, L33).
+- L189: obeyed. "q̂, D̂, N̂_T and Ŝ_T are plug-ins, never M4's q" (L53); M4 is DESIGN's weight-basis model.
+- L191: obeyed. "No end-loss number (fact-based only, BEST_STEP §8 L191)" (L41).
+
+## R-H0p (premise, whole revision) — PASS
+1. Why question (L4): which part of the memory's propagation error q (transport vs the rest) sets the late level of the pooled gain, and does gnf lower it. A question about the design's truncations (M2 order 1, diagonal), not a theory object made a choice. Allowed.
+2. Item 0 (L8): "it is not a test of q's size … checks only (a) q > 0 … and (b) the pooled block SE". Correctly reads q̂ ≡ g·P̂⁻ by construction; no estimate stated as the quantity. Allowed.
+3. Decision tree (L9–12): no-run branches are recorded readings ("not resolvable at this cost"), not closures; (T)/(H)/"not resolved" on plug-in shares at 2 block SEs, ≥ 2 of 3 seeds; "not resolved: both go forward". Allowed.
+4. Refresh excess (L30): "Diagnostic only … No decision rests on it"; permuted λ̂ assigned to (T). Theorem 5's basis invariance used to drop option (B) (L18; MEMORY_GAIN L253 "drops no basis rotation, needs no transport at a refresh" — quote verified). Whether invariance of the pooled gain rules out every refresh contribution to q is the theory admin's call; no decision rests on the diagnostic either way.
+5. Ŝ_T's denominator from arm 1's trajectory, "a different trajectory, labelled" (L33). Allowed.
+6. Divergence: "Divergence classes per E10 item 5; 'inside the estimates' is never 'inside R'" (L35). No bar; arm 1 is the control. Estimator (b) left in the owner's plan, untested (L63). Allowed.
+
+## Rev 1 findings against the diff
+1. R-H0c / Tried before omitted OH1 v1's trans=exact arm — FIXED. L25: "A non-diagonal transport was tried: OH1 v1 arm 5 and the 40-arm grid used trans=exact, estimator (b) (grid end/floor 1.3872; v1 debug 1.9047, ON_HOLD L42). gnf differs: it is target-free … so M3's setting holds, where (b) breaks it (DESIGN §4). That can change the answer." L61 likewise. Checked: v1 contract L46 "| 5 | pi1, trans=exact, line | old 1.3872; the other transport estimator |"; ON_HOLD L42 at HEAD carries "exact 1.9047".
+2. Movement line contradicted STATUS.json — FIXED. L62: "OH1 on hold since 11-29, superseded by the OH1v4 entry; OH1v4 done (MSE leg OH1v4_MSE). OH1 v5 is a new entry on OH1v4's results". STATUS.json at HEAD: OH1 on_hold_inconclusive "superseded by the OH1v4 entry"; OH1v4 done "MSE leg = OH1v4_MSE"; OH1v5 contract_pending_audit. Matches.
+3. Refresh share also carries gnd's permuted λ (R-H1) — FIXED. Option (B) dropped; L30: "In arm 1 it contains gnd's λ̂ permuted (not rotated) at a refresh (oh1.py L279–290; closed C11 D1), which is part of (T)"; L32 D̂ = "diagonal truncation + λ̂ error + λ̂ permutation"; L56 "T_d: gnd (oh1.py L429–434: λ̂ · P(d_prev))"; C11 D1 in Lookups (L60). Checked: oh1.py L279–290 docstring "[truncation: per-direction states permuted, not rotated, at a refresh …]" and index_select on "lam"; L429–434 `Tr = st["lam"] * P(st["dprev"])`; L821 `if k == 1 or k % a["pf"] == 0:`.
+4. Non-blocking (OH2 items 2, 6): sign-flip count — ADDRESSED. L32: "The count of directions where T_f and T_d differ in sign (DESIGN O1 remark; OH2 items 2, 6)".
+
+## R-H0c — NOT_DONE_BEFORE
+- OH2/OH3 (ON_HOLD, held): a different object (transport on SOAP's fixed-β₁ average); "not settled here" (L25). The sign-flip log bears on OH2's settle reading but the contract claims nothing for it. Correct.
+- OH1 history: arm 1 reused (CE logs exist; 20-step exact reproduction smoke at the new tree, L50); arm 5 (gnf) is new; CE moved to 3 seeds on arm 5 only. No measured arm repeated. Non-diagonal transport (b) tried before, difference and why stated (above).
+- C-entries: C6 respected (published SOAP subclass); C8 n/a; C9/C10 (root-test guard allowed by charter §2 / R-H2a; no certification); C11 D1 cited and handled.
+
+## Row
+- **R-H9: PASS (N/A in substance).** No closure. The no-run branches record readings; "(H)" redirects the next memory task, it does not close transport (OH2/OH3 untouched, estimator (b) kept in the owner's plan, L63).
+- **R-H14: PASS.** OH1 → OH1v4 (11-30, P3's derived gain) → OH1v5 on OH1v4's SCORED results (new evidence; STATUS entry OH1v5 exists). Changed each time; not a loop.
+- **R-H5: PASS.** Lookups present (L58–63): theory, facts (F6 preliminary; OH1v4 SCORED; RUNS L380, L383–385; C11 D1), tried before with the difference and why, movement per STATUS. Accurate where checked.
+- **R-H1: PASS.** T_f "M2's order-1 GN transport, a batch estimate on xsep, target-free, at θ_{t−1}"; T_d named as the coded gnd; D̂ named as the coded defect incl. λ̂ permutation; q̂ etc. "plug-ins, never M4's q". Text-only, non-blocking: L30 says "on raw per-step nu2 − sig2" but the formula is written in q̂ — state which quantity the diagnostic averages.
+- **R-H3: PASS.** "transport order 1, ktr a parameter; GN part only, residual curvature dropped; CE loss to order 2 in the output change, DESIGN §3; batch estimate of G" (L31); first-order bias correction labelled (L33).
+- **R-H4: PASS.** No baseline or per-flop claim; arm 1 (OH1 v4 on published SOAP) is the control; cost in flops by one method (series_flops, L44).
+- **R-H11: PASS.** CE 3 seeds, MSE 3 seeds, one bench, "interim" (L53); F6 and p7_item1 labelled preliminary / 1 seed (L21–22); the decision needs ≥ 2 of 3 seeds.
+
+DECISION: whether the next memory task targets (T) the transport, carrying gnf into the interim design, or (H) the rest
+QUOTE: bs_optimizer/closed/README.md | `oh1.py` follows published SOAP for its own diagonal states (λ, ς̂², ν̂²; `oh1.py` 114–124, md5 14479047…), so it inherits D1.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0c
+ROW: PASS
+SIGN gate=OH1v5 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+VERDICT: PASS
