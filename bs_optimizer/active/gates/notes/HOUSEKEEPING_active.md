@@ -279,3 +279,18 @@ VERDICT: FIX
 5. L24: F17 has 2 admissible seeds (5, 7), preliminary (FACTS L398).
 6. For the coordinator, no change to this file: INDEX.md header count 27 → 28; the three stale records in check 4.
 SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=FIX by=active_admin:am items=R-H0p,A1-reasons,A6-reasons,INDEX-count
+
+## Text check of A1/A6 review rev 2 (active_admin:am, separate fork, did not write it), HEAD db06c6b
+RULES_AT: 1919c28 HEAD: db06c6b FRAME_DIFF: read (CHARTER +3 lines node approval; SWARM_SETUP §0a–§0c; no change to R-H0p or the active row)
+SWARM_SETUP §2a text-only check of `git diff 23ecdc9 db06c6b -- active/inbox/2026-11-30_1313_active-admin-am_A1-A6-review.md` against the fix list of "Check of A1/A6 review 2026-11-30_1313" (items 1–5 above).
+- R-H0p on changed lines: PASS. The new A1 section quotes CHARTER §3 L28–30 and drops the hold (no owner ruling set aside); P5 stays on hold (CHARTER L396); OH1 v4's end differences are labelled fact-based (BEST_STEP §8 L191); the cap is the edge of R, estimate labelled; stand-ins stay stand-ins. Non-blocking: "the vector OH1 v4's operator acts on is near SOAP's first moment" is an inference from g ≈ 0.1, not a measurement; it is hedged ("not expected to move") and decides nothing.
+- Fix 1 (A1 hold, OWNER QUESTION): FIXED by the coordinator's settlement; hold and settle conditions withdrawn (rev 2 A1 heading and "Settlement" line).
+- Fix 2 (factor-2 carry-over in settle condition 1): FIXED; dropped with the settle conditions; text says a reopened stage carries its own decision's R precision (R-H00, R-H2a).
+- Fix 3 (old L11): FIXED. "OH1 v4 rev 3.1 uses DESIGN O4's order-1 scale η* capped at 0.999·ρ̂₃₂, L48, L51" matches bs_optimizer/active/inbox/2026-11-30_OH1-v4-rev3.1.md L48 (O4 jvp scale) and L51 (two-sided cap); OH1v4_MSE rev 2 L13 is the cap's point set only; P7 rev 3 a measurement contract. "No signed contract chooses a series order": consistent with the checked contracts.
+- Fix 4 (old L23): FIXED. F20 replaces F4's role only; O at θ_150 undetermined in sign (FACTS L483); F6/F7 stay with OH4.
+- Fix 5 (old L24): FIXED. F17: seeds 5 and 7 admissible, seed 6 not, preliminary (FACTS L398).
+- A6 "not needed now": unchanged in substance. CHANGES list (7 items) and RULES_AT line present.
+- New A1 paragraph numbers: late g_ew median 0.096 at seed 5 (OH1v4_theory.md L219: 0.0955) and 0.120 at seed 6 (L228); 3-seed paired arm 1 − arm 2 +0.0043, SE 0.016 (L233: −0.0229/+0.0333/+0.0026, mean +0.0043, paired SE 0.016, 2 dof); F20 memory share 0.954, 0.92–0.97 (FACTS L485); corner-c redo trigger (L486). All match. Trigger (draft the stage-3 contract the turn OH1 v5 names a choice resting on the split) and the oh1.py state export as a gated code change: stated, no decision changed.
+- INDEX header count (fix 6): applied in INDEX.md, outside this file; not re-checked here.
+VERDICT: CONFIRMED
+SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=CONFIRMED by=active_admin:am items=R-H0p,fix1,fix2,fix3,fix4,fix5,A1-numbers
