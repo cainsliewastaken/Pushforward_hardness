@@ -380,6 +380,10 @@
   {
    "date": "2026-11-29",
    "decision": "OH1 hold condition met: P3 derivation audited (t6) and checked (t7) as theory/MEMORY_GAIN.md; OH1 v4 contract to be drafted and gated"
+  },
+  {
+   "date": "2026-11-30",
+   "decision": "P1 kept, simplified (rough R is enough for design guidance); P4 merged into P7; P5 on hold (measures without a why)"
   }
  ]
 }
