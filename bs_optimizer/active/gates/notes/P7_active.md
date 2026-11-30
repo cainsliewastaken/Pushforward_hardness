@@ -70,3 +70,7 @@ CONSOLIDATED: BLOCKED (closed, knowledge, active; theory pending)
 
 ## OQ-G settled (CHARTER line 395, commit 27df4f2)
 Decreases at a step or corner capped at the guard may be read, labelled "cap-set (at 0.999·ρ̂₃₂)". My fix 1 stands as written (the cap-set label). The separate point, that agreement of the two caps is a spread and not a bound, is unchanged.
+
+## Consolidation final (active admin a4, 2026-11-29), md5 37b358a9
+The theory note P7_theory.md is now on file (md5 37b358a9, VERDICT: BLOCK, R-H0a: PARTLY_ANSWERED). All four admins block. The author gets the four notes as one batch. The findings do not conflict.
+CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
