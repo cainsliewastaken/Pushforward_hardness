@@ -529,3 +529,43 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b
 ROW: PASS
 SIGN gate=P6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## km2 audit of rev 7.1 (d4ff631f83d03ab74f47189bc7ed56d9): knowledge admin km2 (fork of the calibrated knowledge master), 2026-11-30
+Brief: COORD term 2 (socket 1946880, checked against committed ROSTER.json fd981f1, where knowledge_admin:km2 is the active knowledge signer and km is retired 14:00). The knowledge SIGN lines above are the retired km's. This is km2's own audit of the contract as it stands (an audit, not a re-stamp), on its first item and whole row; km's lines are left unchanged.
+RULES_AT: 1a605cf HEAD: bc44d8f FRAME_DIFF: read
+(Frame diff 1a605cf..HEAD read: CHARTER "R is not the focus" ruling; SWARM_SETUP lines on miss routing, node-request pauses, reading run summaries in full, failure-series calibration, calibration results kept out of startup files. None bears on this contract: P6 involves no estimate of R and no scored miss.)
+Contract md5 verified: md5sum bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md = d4ff631f83d03ab74f47189bc7ed56d9.
+
+**RULINGS** (verbatim BEST_STEP.md, line numbers at 1a605cf):
+- L191: "- Anything about more than one step or about the final loss." (§8, not proved). Contract L26: "R-H0a: NOT_ANSWERED. No theory sets optimizer rates; end losses are §8 (L191)"; L30 predictions "proposer, fact-based". OBEYED.
+- L24: "- Status: the best step is \"a theoretical object that can't ever be computed. its just the guide for design decisions\". ..." Contract L11: "Charter §2 L23: d* is the computable reference (not computed here)". OBEYED (the bench reference d* of charter §2, not the theory's object; nothing in P6 computes or names a best step).
+- L21: "- No damping value, radius or fraction as an input. ..." Not touched (the options are two constructor rates of a published optimizer). OBEYED.
+- Owner "no bar" (charter §1): contract L11 "no bar, no rankings; MF2 is numbers side by side". OBEYED.
+
+**R-H0p (whole revision): PASS.** Restated: the options are the two rates of published, unmodified Muon (muon.py 94073fa1508c12445c0ffe369281d84b, checked); the auxiliary betas (0.8, 0.95) and eps 1e-10 are the published example's values (muon.py:159), passed explicitly (bench/bso.py L447 "AUX_BETAS, AUX_EPS = (0.8, 0.95), 1e-10" and L488, checked), overriding the class default (0.9, 0.95) (muon.py:244); disclosed, not a modification. No theory object is a design option; Muon is a reference point measured side by side (L11, L22 "an unsettled pair is not a tuned reference"); end losses are fact-based (L26); divergences keep rev 6.1's classes (L4, L11). The why-question (L3) is narrowed: the contract "locates that rate pair; it does not explain why the auxiliary rate's best lies so high". No premise fault.
+
+**R-H0b: PARTLY_MEASURED, PASS.** Searched knowledge/muon/FACTS.md (MF1 only; no MF2 or MF3 exists), knowledge/RUNS.md (P6 rows L361, L365–366, L375–376 only), $SCRATCH/hn_logs/bso_P6_muon/ (smoke_ce, sweep_ce, sweep_mse, auxcheck_ce, auxcheck_mse, replay: no other Muon grid), $SCRATCH/hn_logs/node/P6_*.log (the same five runs), held/P6/code, code_auxgrid, code_bc (code work; dryrun/ uses stub_bso.py, synthetic numbers, not measurements). Checked against the logs:
+- Reuse-list md5s (L16): sweep_ce b8b07ff239c398fff6d252e13386bd5b, sweep_mse a3efecfaa2c936dba1b0a8aefc53404e, auxcheck_ce 2dc728de497ff6fdcdea72022861e024, auxcheck_mse 90e7228070fea2e2679206a69a8ecddc: all four match md5sum of the summary.txt files. The installed bench/sweepM.sh (a941ccfc…) defaults its reuse list to these same four dir@md5 pairs.
+- L8 numbers: CE 1.4028 / 1.2581 / 1.2105 at aux 0.01 / 0.04 / 0.08 and MSE 13.4774 / 7.0011 / 3.4709 at aux 0.005 / 0.02 / 0.04 match auxcheck summaries; CE 1.3314 (aux 0.02) and MSE 11.0513 (aux 0.01) are MF1's sweep cells. Effect sizes: 1.4028 − 1.2105 = 0.1923 ("0.19"); 13.4774 / 3.4709 = 3.88 ("about 3.9"); lr_M 1.4359 − 1.3314 = 0.1045 and MF1 +3.2596 ("3.26"). Correct.
+- Reproduction-check targets (L17): 1.2187 = CE seed 5, lr_M 0.02, aux 0.08 (auxcheck_ce summary line "lr_M 0.02     1.2187  1.2029  1.2099  mean 1.2105"); 3.5741 = MSE seed 5, aux 0.04 ("lr_M 0.02     3.5741  3.4829  3.3557  mean 3.4709"). Correct.
+- "Not measured: aux above CE 0.08 / MSE 0.04, and lr_M at any aux other than CE 0.02 / MSE 0.01" (L27): true after the search above.
+- The task states the label it changes (L48–49): MF1 "not a tuned Muon" → MF3 (tuned pair with grids; MF1 marked superseded), MF2 only at a settled pair. A re-measurement is not proposed: measured cells are cited, two are rerun only as a labelled reproduction check of a new code path.
+- Text-only (non-blocking): L8 calls all eight values the "Aux check", but CE 1.3314 and MSE 11.0513 are the sweep's cells (MF1), not the auxcheck's; the reuse rule (L16) already cites both directories, so nothing depends on it.
+**R-H0b+: N/A.** No estimator of a measured quantity; the rates are swept, and the only predicted values (L33, "fact-based") are labelled as such. The reproduction targets equal the logged values (above).
+**R-H2: N/A / PASS.** No R, no theory quantity estimated; d* is not computed here.
+**R-H11: PASS.** 3 seeds per cell; "a neighbour within 1 paired SE → \"preliminary\" (AF3 precedent)" (L21); "an unsettled pair is not a tuned reference" (L22); the reproduction check is seed 5 only and labelled a check of the code path, not a result.
+**R-H12: PASS.** Provenance as rev 6.1 (commit, clean tree, md5s, REPRO OK, PROVENANCE UNCHANGED); AUXGRID's md5 "joins the provenance blocks" (L41); reused cells cited by summary md5 and verified by sweepM_summary.py reuse (sweepM.sh header L24–27). OUT paths: the installed sweepM.sh defaults auxgrid to bso_P6_muon/auxgrid_<L>, auxgrid_repro_<L>, auxgrid_smoke_<L> (new folders), so no cited summary.txt is rewritten. Produced facts MF3 / MF2 go to knowledge/inbox/ with that provenance (L48). (Whether sweepM.sh refuses an existing OUT folder is the code auditor's item, not checked here.)
+**R-H14: PASS.** "P6 in active/ since 2026-11-29, no move (no STATUS.json history entry)" (L50); STATUS.json P6: status contract_pending_audit, no move proposed. Stuck loop: no.
+**R-S1: PASS.** No mode/curvature vocabulary misuse.
+**R-S2: PASS.** Numbers side by side, no ranking (L11); the why-question is narrowed to locating the pair. Bearing on knowledge R-S2 requests: R8 (why the aux rate dominates) stays REQUESTED; the contract says so (L53). R9 (active/inbox/2026-11-30_1445_knowledge-admin-km2_R-S2-request-R9.md: why Muon's per-step CE differs from SOAP's, MF1 −0.0105) is touched only partly: MF3 decides whether a tuned Muon still differs from SOAP and by how much (the auxcheck summaries already print Muon minus SOAP −0.0838 and −0.1314 on CE at aux 0.04 and 0.08), but no step asks why; R9 stays REQUESTED. MF3, once filed, will change the numbers R9 cites; the knowledge fork that merges MF3 updates R9's bullet.
+
+New findings: one text-only (L8 attribution of the two sweep cells); no blocking finding. km's round-2 verdict (PASS) is consistent with this independent check.
+
+VERDICT: PASS (knowledge row).
+
+QUOTE: bs_optimizer/knowledge/muon/FACTS.md | The auxiliary Adam rate, fixed above, moves the end loss far more than lr_M does, and the aux check did not settle it.
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+R-H0b: PARTLY_MEASURED
+SIGN gate=P6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b
+ROW: PASS
+SIGN gate=P6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
