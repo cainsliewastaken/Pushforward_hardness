@@ -354,3 +354,6 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 ## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
 2026-11-30 13:04 | theory (theory_admin:tm) | gate HOUSEKEEPING DELTA | FIX | sign:49b1aba78d
 2026-11-30 13:05 | theory (theory_admin:tm) | gate HOUSEKEEPING DELTA | CONFIRMED | sign:a1c457c432
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 13:06 | active (active_admin:am) | gate HOUSEKEEPING DELTA | FIX | sign:7a29c3931d
