@@ -49,3 +49,37 @@ SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=1713ed2593ac4a51754cc22a4a3f13c5 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+---
+# Round 4: P6 rev 4 — closed admin c4 (closed_admin:c4), 2026-11-29
+Contract md5 a83183ee0fd5df4bc979ed1effeb7013 (checked). Sub-audit: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r4/P6.md`. I re-read the cited lines myself (L18–24, L108–117) and the charter's newest line (L392). Both findings are upheld. This reverses my round-3 PASS, because the owner's 2026-11-29 reporting rule postdates it, and the class (iii) text is new in rev 4.
+
+RULINGS: L9/L19 not applicable to a published optimizer run as published (OBEYED, as stated). L191 OBEYED (end-loss expectations are labelled fact-based, not theory). Owner decisions: no bar (L11, L363) and "What the owner wants reported ... not which optimizer ranks higher" (L392) — see R-H0p 1. Divergence classes (E10 item 5; L387–390) — see R-H0p 2.
+
+## R-H0p (whole contract) — FAIL
+1. **The decision is gated on a ranking.** L21: "(a) Muon is not lower than the lowest of SOAP and Adam on either loss, within 2 paired SE. Muon is recorded as a measured reference, and stage 3 stays on SOAP". L23: "(b) Muon is lower on a loss by more than 2 paired SE. That loss's stage-3 analysis adds Muon's step ... as a corner."
+   - Whether Muon's step is studied against the best step depends on Muon out-ranking SOAP and Adam. SOAP and Adam are used as a threshold for Muon's relevance. That is a reference used as a bar, against the owner's design decision (L11, L363) and the reporting rule (L392). Replacing "beats" with "lower" does not change it.
+   - What Muon's step teaches about the step and the theory (it orthogonalises the momentum, with no curvature) does not depend on its rank.
+   - Fix: make the stage-3 inclusion independent of rank. For example, place Muon's tuned step as a stage-3 corner on both losses (one corner per state, cheap), or choose by a theory-side criterion. Report MF2 as numbers per flop, side by side.
+2. **An estimate is read as R.** L116: "(iii) a multi-step rise with every step inside the estimate is a property of Muon's steps, a finding to explain".
+   - The owner's ruling puts "every step inside R" in that class. "Inside the estimate" without an error bound is "unclassified as to R" (E10 item 5).
+   - The contract's own L117 says "no step is 'known inside R'".
+   - Fix: "(iii) a multi-step rise with every step inside the estimate: unclassified as to R; recorded, not evidence about the theory".
+
+## Earlier findings (round 3)
+- Non-blocking, the update norm: addressed (L108–117 replace it with a replay that logs the scale and ρ̂). That replay's class (iii) wording is the new FAIL in R-H0p 2.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** No closed or on-hold entry concerns Muon; C6 is respected.
+- **R-H9: N/A.** **R-H14: PASS.** **R-H1: PASS.** **R-H3: PASS.** **R-H11: PASS.**
+- **R-H4: PASS** for the protocol: published and unmodified; rate swept with a bounded edge rule; 3 seeds; one flop convention, with NS counted and elementwise work excluded for every arm. The use of the result as a bar is counted under R-H0p 1.
+- **R-H5: PASS.** Checked: muon.py L138, L228 and L195–208; NS 6.635e7; K_M 723; 720·5.193e8 = 3.739e11.
+  - Non-blocking N1: the Cost line's edge extensions are 3 rates × 3 seeds = 9 runs per side per loss, not "18 per loss at one end". Correct the worst-case count.
+
+Required fixes: R-H0p 1 (rank-independent stage-3 inclusion) and R-H0p 2 (class (iii) wording).
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | (iii) a multi-step rise with every step inside the estimate is a property of Muon's steps, a finding to explain (§8 L191).
+SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0c
+SIGN gate=P6 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

@@ -38,3 +38,39 @@ SIGN gate=P5 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5
 ROW: PASS
 SIGN gate=P5 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=4d93240b14ad39dc27b0eaee5250da80 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory t6, closed c4, knowledge k5 notes on md5 4d93240b not yet seen; code audit needed before GPU time)
+
+---
+# Round 4: active admin a4, delta plus full R-H0p, P5 rev 5 (2026-11-29)
+CONTRACT: held/active_admin/proposals/P5_split_on_mse.md, md5 907a0c3d94dd890b737d907b8b633a00 (rev 5, 179 lines). This section supersedes the rev-4 verdict above. The sub-auditor slot was unavailable (the session's agent limit), so I did this audit myself.
+
+## RULINGS added this round (CHARTER.md, 392 lines; held/active_admin4/RULINGS.md "Added round 4")
+- C390: "A step that may have left R (R known only by estimate, with no error bound) is classified "left R or unclassified", never "inside"." P5 L9–L14: "a non-finite corner value is a software or arithmetic bug, or "left R or unclassified"". OBEYED.
+- C391: "the 0.999 × ρ̂₃₂ guard is allowed in design code as a labelled numerical guard on the estimate (never part of the theory's step; no result read from it)." P5 L6: "corners are capped at 0.999·ρ̂, a numerical stand-in for the supremum at the open edge. The owner allows the guard. ρ̂ is an estimate, never R." OBEYED. The 0.999 owner question is closed.
+- C392 (report findings about the step, not rankings): the decision is an effort split, not a ranking. OBEYED.
+
+## R-H0p (whole revision) — PASS
+- Option: per-loss effort split, read as I : max(O, 0) (L17). This is a design priority, not a theory object.
+- Corners are "order-1, kernel-at-θ, R-dropped stand-in[s], named so" (L5). Rev 4's "the theory's object" is removed.
+- L29: "the theory decides neither the sign nor the size of the CE/MSE difference". This is correct: O3 is an order-1 statement at one state.
+- Edge-bound corners are read at both caps, with "undetermined at K = 24/32" (L44). Region wording L78: "{ρ̂₃₂ > 1}, the root-test estimate of R, which may reach a few percent past R (KG3)". The estimate is not stated as R.
+- CE comparator recomputed again: I = (0.06708 + 0.01611)/2 = 0.0416; O = (0 + 0.00605)/2 = 0.0030; share 0.932. It matches L19.
+
+## My rev-4 referral
+FIXED: L44 computes "The share ... with the edge-bound corners capped at ρ̂₂₄ and at ρ̂₃₂"; where the two differ by more than 0.1 the result is "not resolved" (CHANGES 32).
+Non-blocking remainder: the CE comparator's corners exist only at the ρ̂₃₂ cap (F20), so its edge sensitivity is not computed. Label the per-loss verdict "CE comparator at the ρ̂₃₂ cap only".
+
+## Row (delta on rev 4's PASS, re-checked)
+- R-H00: PASS. Precision ±0.1. The rule now includes the CE comparator's bootstrap spread (L20, L24).
+- R-H0a–c / Needed?: PASS. R-H0a is now NOT_ANSWERED, which is correct after O3 was removed. "So the task is:" is present (CHANGES 29).
+- R-H5: PASS. R-H6: PASS. The CG acceptance |Δdec_F(250→1000)| ≤ 0.02·(d − a) is derived from ±0.1 (CHANGES 31).
+- R-H8: PASS. t6's predictions replace t5's (CHANGES 37); the proposer's numbers are on file (L102). Cost ≤ 1e14 flops, 25–30 min on one lane, unchanged.
+- R-H10: PASS. R-H13: PASS (planned). R-H14: PASS. R-S3: PASS.
+
+## Compute (for packing)
+6 seed-states, ≤ 1e14 flops, about 130 s + CG per state (about 4–5 min each), 25–30 min serial on one lane. Lanes are separate GPUs; the runs can split over 2 lanes (about 15 min).
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P5 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P5 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3

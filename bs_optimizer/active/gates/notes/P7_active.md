@@ -1,0 +1,54 @@
+# active admin audit of P7 rev 1 (the late-phase step on the slower kernel: drift rate, then captured room) (active_admin:a4, calibrated PC1–PC12 2026-11-29; not the proposer), 2026-11-29
+CONTRACT: held/active_admin/proposals/P7_late_phase.md, md5 37b358a953c97554664d37bf6c232550 (rev 1, 145 lines). Full first-round audit, done by me (no sub-auditor slot free: the session's agent limit).
+OWNER STATEMENT (L4, relayed by the main agent; not yet in CHARTER.md or STATUS.json, so I could not check it against a file): "Ok, so late in training we need to improve our step. This is also when the kernel should be changing the slowest."
+DECISION (L24): "whether the design gets a late-phase step that uses the slower kernel, and with which memory window T, memory horizon K and operator-reuse lag L, chosen by the per-flop trade-off of measured decreases against cost."
+
+## RULINGS (BEST_STEP.md, read in full; CHARTER.md 392 lines; held/active_admin4/RULINGS.md)
+- L9 "The only cap is the edge of $R$ ... no frozen kernel" and L21 "No frozen-kernel statements": operator reuse u = −G_{k−L}⁺ḡ (L70) is a design truncation, labelled "[truncation: kernel from θ_{k−L}]", with its error measured (L120). It is not stated as theory, so OBEYED as a statement. As a design use of a lagged kernel it falls under L24, "practical optimizers are compared with the expansion truncated where appropriate, since no momentum or preconditioner models all the higher-order terms" (SOAP itself refreshes its basis every 10 steps). I raise no owner question; the owner's own statement (L4) motivates it.
+- L22 "the kernel is the one at the end of the step": the reused kernel is from θ_{k−L}, labelled a truncation. OBEYED as labelling.
+- The owner's "should be changing the slowest" is treated as a hypothesis that item 1 measures (L39–L59), not as a theory result. OBEYED.
+- L191 (§8): L11 "Any multi-step reading is labelled fact-based"; L75 "a one-step decrease per step-flop; the theory decides nothing about training per flop (L191); F17". OBEYED.
+- C390 / C391 (inside R by estimate is never "inside"; the 0.999 guard is labelled): L7 ""Room inside R" is measured as room inside the estimate, labelled so"; both caps (L64, L73). OBEYED.
+- C11 / C392 (no bar; findings, not rankings): SOAP's step and the line optimum are references (L15). OBEYED.
+
+## R-H0p (whole contract) — PASS
+- Options T, K and L are design parameters set from measured drift and decreases. The cap is the edge, by estimate, at both orders.
+- (ref) L71: "−G_k⁺ g_D (F20's corner d object) [stand-in for the batch best step's room; not d*]". The stand-in is named.
+- The captured fraction is read only where the two caps agree within ±0.1, otherwise "cap-dependent" (L73). Drift errors are bootstrap spreads, not bounds (L105). The 24→32 change is a spread (L55).
+- Gain: MEMORY_GAIN's pooled gain, "named stand-ins" (L8). No χ claim.
+
+## Row
+- **R-H00: FAIL.** T is to be set "at the bounds item 1 sets" (L68) from MEMORY_GAIN's T ≤ ε/|ġ| − 1 or T* (L25), with "All three are set by **the drift rate**" (L28). L49 then says: "(e) The gain drift ġ ... cannot be measured at saved states, since it needs a run's sums, so it is read from OH1 v4's logs when they exist". Two problems:
+  1. **Object.** OH1 v4's ġ is the gain drift along OH1 v4's own trajectory (its design steps, its gain). P7's states are on published SOAP's trajectory. The ġ that sets T for (m-T) at θ_400–θ_550 is the drift of the pooled gain along SOAP's trajectory. Nothing states that the two agree, so the factor-2 precision on the drift (L30) is not shown reachable for T.
+  2. **The claim that it cannot be measured is contradicted by the method.** (m-T) is "computed from the replay over the last T steps" (L68), which gives the per-step readings, and hence the per-tensor sums that ġ and v_pool are made of, along SOAP's trajectory.
+  The gate also makes P7 item 2 depend on OH1 v4, which is not signed (active ROW BLOCK on the other contract).
+  Fix: compute ġ and v_pool from the SOAP replay's own sums (the same readings (m-T) uses), with their error; or state why OH1 v4's ġ applies to SOAP's states, and add a gate "item 2 (m-T) waits for OH1 v4's logs".
+  The rest of R-H00 passes: the decision is named; precision is the drift to a factor 2 and the captured fraction ±0.1; effort is medium with a code audit; the stop condition and internal gate are at L33–L37.
+- **R-H0a–c / Needed? block: PASS.** R-H0a is PARTLY_ANSWERED: MEMORY_GAIN bounds, M2, E5 and §8 are given; the drift rate and captured fractions are measured. R-H0b is PARTLY_MEASURED: F2, AF1, F3, F16, F17, F20 and F10 are cited with labels. R-H0c is NOT_DONE_BEFORE: A5 (F16, F17) was a scale-only test, and P7 builds different directions, which is stated (L94). Decision block, Needed? block and Lookups are present.
+- **R-H5: PASS.** Lookups L138–L145; "Tried before: A5 (F16, F17; scale only); P4 (horizon, not late-specific); OH1 v4 (ġ logs)".
+- **R-H6: PASS.** The settings are disclosed: Δ ∈ {1, 5, 10, 30}, 16 + 8 probes, Lanczos 30, L ∈ {0, 10, 30, 100}, the 25-point grid and the 0.999 guard. The per-flop choice is labelled interim and one-step.
+- **R-H8: PASS.** The proposer's predictions are numeric (L112–L120); the theory admin adds its own. Cost re-checked:
+  - item 1: 4 × 30 × 96 + 20 × 24 × 96 + 20 × 106 × 32 = 1.25e5 F ≈ 1.9e13 flops;
+  - item 2: 14 × 1.1e12 + 4 × 7e12 ≈ 4.3e13 per state, 1.7e14 for 4 states;
+  - total ≈ 1.9e14 flops, about 40 min on one lane. This is consistent with P4's measured rate (about 1.5e11 flops/s).
+- **R-H10: PASS.** One lane of the owner-approved node, the gate, check_repro, a smoke of the exact command, and a 60 min timeout.
+- **R-H13: PASS** (planned).
+- **R-H14: PASS** (new task).
+- **R-S3: PASS with a note (soft).** (m-K) at θ_500 repeats P4's I_K corners at the same state, path and set draw (P4's late-phase readout, L69–L75 of P4 rev 5). Reuse P4's θ_500 corners, or state what differs.
+
+## Required fixes
+1. R-H00: ġ (and v_pool) for (m-T) from the SOAP replay's sums, with error; or a justification plus a gate on OH1 v4's logs.
+Non-blocking: reuse P4's θ_500 I_K corners (R-S3).
+
+## Owner questions
+None. Lagged-kernel operator reuse is a labelled truncation of the kind L24 covers. If the owner wants lagged kernels in a design asked about explicitly, this is the point to ask.
+
+## Compute (for packing)
+One script, two items in series: item 1 about 15 min, item 2 about 25 min. One lane, about 40 min, 1.9e14 flops.
+
+R-H0p: PASS
+R-H00: FAIL
+SIGN gate=P7 role=active rule=R-H00 verdict=FAIL by=active_admin:a4 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H00
+ROW: BLOCK
+SIGN gate=P7 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H00
+CONSOLIDATED: PENDING (active blocks; theory t6, closed c4, knowledge k5 notes on md5 37b358a9 not yet seen)

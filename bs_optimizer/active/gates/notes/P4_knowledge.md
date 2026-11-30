@@ -233,3 +233,119 @@ Required fixes (minimal):
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+
+---
+## P4 rev 5 (header unbumped): knowledge admin k5, round 4, R-H0p on the whole contract, then earlier findings, then the full row
+RULINGS: the verbatim BEST_STEP §0–§1 rulings and §8 non-results this contract touches, with line numbers, are in the RULINGS block of the audit below; k5's full list is `$SCRATCH/hn_logs/held/knowledge_admin5/RULINGS.md`.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/`, md5 f09d0b9c6408c54b0d122604313b8d2a.
+Method: one sub-auditor (KNOWLEDGE AUDITOR; brief `$SCRATCH/hn_logs/held/knowledge_admin5/BRIEF_r4.md`) drafted the audit below (`drafts/r4/P4_knowledge.md`); I own the verdict. I re-read the cited lines for the FAILs I rely on: lines 65, 70, 72 ("shown valid", "θ_150 early, θ_500 late", "transport-valid K": confirmed); line 141 md5 list omits diag.py, which the stage-3 path imports (bso_A1s3_r1/s500.log:7, e8510814…): confirmed.
+
+# P4 rev 5, knowledge row audit, round 4 (knowledge admin k5 sub-auditor, draft, 2026-11-29)
+
+Audited file: `$SCRATCH/hn_logs/held/active_admin/proposals/P4_memory_horizon.md`, **md5 f09d0b9c6408c54b0d122604313b8d2a** (179 lines; the version named by the knowledge admin mid-audit, which adds the "Late-phase readout" block P4:69–75 and CHANGES 19; the brief's e49d4c2c… was audited first and is otherwise identical, shifted by 8 lines after P4:68). Header line 1 still reads "Proposal P4 (rev 5)": the content changed without a revision bump (see R-H14 note). Line numbers below are of f09d0b9c….
+Read: the whole f09d0b9c… file; BEST_STEP.md (199 lines), AUDIT_RUBRIC.md, knowledge_admin5/RULINGS.md, soap/adam FACTS (F2, F3, F4, F5, F8, F10, F16, F17, F20, KG1–KG3, AF1, AF4), RUNS.md (grep; "Flags" and "Divergences classified" in full), ESTIMATORS E1, E5–E10, DESIGN M2, ACCOUNTS (7), STATUS.json (A1), the last k5 section of `active/gates/notes/P4_knowledge.md`. Logs: `bso_A1s3_r1/s150.log`, `s500.log`, `bso_gap/ce.log`. Code: `bench/a1s3_split.py` (dd0ce4ed…), `a1s1b_red.py` (974d947d…), `stepgap.py` (8d397113…). Searched dbg_*, bso_*, node/, held/ (other admins' folders excluded) for I_K / seen-batch / K-window / displacement root tests: no text hits (only binary corner tensors in held/P2).
+Not read: other roles' notes, audit_calibration/, other admins' held/ folders.
+
+RULINGS:
+- **L9** "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." **Obeyed.** Cap 0.999·ρ̂ labelled a numerical stand-in for the supremum, owner-allowed (P4:5); "ρ̂₃₂ is an estimate of the edge, never R" (P4:5, P4:48).
+- **L13** "The batch best step is the same formula with the expected objective given what the step sees ..." **Obeyed.** Reference = batch best step (P4:19); I_K a named stand-in, "not the conditional mean of DESIGN M1–M2" (P4:45).
+- **L14** "... with no penalty a best step must exist (for cross-entropy it may not; then the best value is the reference)." **Obeyed.** No CE best step assumed.
+- **L19** "we can just take the limit or the supremum ... The only cap is the edge of the region of convergence". **Obeyed** (P4:5; owner allows the 0.999 guard).
+- **L20** "It must hold for any network, any smooth loss including cross-entropy ..." (break: Theorem 12's per-mode form applied to CE as theory). **Obeyed.** "No CE design claim rests on it" (P4:7); "Theorems 11–12 are squared-error statements" (P4:80); "flat-prior" removed (grep: only in CHANGES:157).
+- **L21** "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." **Obeyed.** O4 readout and E6 fit are side readings tagged order 1, start kernel, R dropped (P4:51–60); "The decision reads only the measured capped curve" (P4:8, P4:23).
+- **L22** "... the kernel is the one at the end of the step." **Obeyed.** G_D "at the start weights θ_k [truncation: start kernel ...]" (P4:54).
+- **L23** "No distributional form (no Gaussian) is assumed. No per-mode trust levels." **Obeyed.** E6 isotropy "[assumed; checkable on data, pending]" (P4:60); no per-mode weights. See R-S2 for F5's wording.
+- **L24** "... a theoretical object that can't ever be computed ..." **Obeyed.** Fit residual read in R-H2b order (P4:59), not as a fact about the theory.
+- **§8 L189** "The per-mode form of the expected residual for cross-entropy." **Obeyed** (P4:7, P4:80, P4:101).
+- **§8 L190** "A rate of convergence ... in $m$ ..." **Obeyed.** 24→32 change "a self-consistency spread, not an error bound" (P4:140).
+- **§8 L191** "Anything about more than one step or about the final loss." **Obeyed.** "a one-step decrease per step-flop; the theory decides nothing about training per flop" with F17 (P4:26).
+- Owner design decisions: cap = edge of R kept; no bar kept (P4:26 "No threshold"); older work redone (F8/F20 cited as facts with labels, not reused as results); OH1 hold untouched (P4:15). Owner answers (0.999 guard; 24→32 spread; inside-R divergence = bug) all respected (P4:5, P4:13, P4:100).
+
+## 1. R-H0p on the whole contract: **PASS**
+- **R and its edge.** Corners at their A-line optimum inside {ρ̂₃₂ > 1}, capped at 0.999·ρ̂ (the target's own cap, E10 item 1); "Edge corners may lie outside R (KG3; no error bound against R, ACCOUNTS (7))" (P4:48). Both caps reported, Δ read only where they agree within ±20%, else "cap-dependent" (P4:30). This is ACCOUNTS (7)'s R-H2a rule ("Report both orders, and where they disagree ... undetermined"); agreement is a reading filter, not called an error bound (P4:100). Allowed. (Note: agreement of 24 and 32 bounds nothing against R; the fact label at P4:140 says so.)
+- **Best step / batch best step.** Reference only (P4:19); every measured object a named stand-in (I_K P4:43–46; corners as F20). "I_K ... is not an upper bound on what a weighted memory can recover" (P4:46). Allowed.
+- **Φ_k.** O4 readout = order-1 Φ minimum, "a model quantity, not a loss decrease, wherever η* ≥ ρ̂₃₂(u)" (P4:55, E10 item 3), CE loss order 2 and start kernel tagged (P4:54). Side reading. Allowed.
+- **χ_k and the gain.** No gain estimator; Theorem 12 not used at CE; equal weights "a design choice that no BEST_STEP statement gives" (P4:7). E1 [exact] is used only for "fresh reading noise ∝ 1/K at fixed weights" (P4:79), which E1 extends to any batch-mean scalar reading. E5 cited for seen batches. Allowed.
+- **Reference optimizers.** Corner a (SOAP's direction at s_A) is Δ's zero point, not a bar (P4:24, 26). Allowed.
+- **Errors of estimates.** KG1 floor (P4:29); window spreads limit reach, not bounds (P4:31, 92); 24→32 a spread (P4:140). Allowed. Note: "the 25-point grid's step (≤ 4.5% per decrease)" (P4:30) is a quadratic-line figure (ratio 10^(4/24) = 1.468, offset √1.468 → 1 − (2·1.21 − 1.21²) = 4.5%); it should carry [model: quadratic line near the optimum].
+- **Divergence classification.** No training run; a non-finite corner value is "left R or unclassified" (P4:13), and each corner logs s, ρ̂₂₄, ρ̂₃₂ (E10 item 5's per-step scale + ρ̂ with its order). Allowed.
+- **Late-phase readout (P4:69–75, new).** Claims: chosen K and "transport-valid K" by state; "captured fraction" = dec_F at s_A ÷ corner d's dec_F, with d "F20's full-information order-1 direction, the room reference inside the estimate, a stand-in" (P4:73); one-step label L191/F17 (P4:75). d is named a stand-in, not d* or a bar: allowed. "transport-valid" states a root-test estimate as M2 validity: scored under R-H2. No new theory claim; no OWNER QUESTION.
+- Earlier OWNER QUESTION (horizon from E6 fit): resolved by design, decision on the capped curve only (P4:23). No new OWNER QUESTION.
+
+## 2. Earlier k5 findings on P4 (rev 4)
+1. "flat-prior case of Theorem 12" on CE: **fixed** (P4:7, P4:80, P4:101; CHANGES 11).
+2. Transport limit used θ_150's m = 0.41 at both states: **fixed.** P4:91 "At θ_500 it is 0.1136 (`bso_A1s3_r1/s500.log`:15)" — verified: s500.log:15 "root test 1 (corner a): rho32 8.80005 rho24 9.2431 m 0.113636". Displacements now root-tested directly (P4:63–64). (Attribution nit: F10 is θ_150 only; the θ_500 value is F20's run log, which P4 does give.)
+3. Predictions not revised against F8's 0.19 and r≈4–8: **fixed.** t6's predictions replace t5's and withdraw t5's P(r>64)=70% (P4:104–112). See R-H0b+ flag.
+4. No smoke check of the readout against F20's a, b: **fixed.** P4:135 prints a, b capped at both caps and on the readout against F20, with a stop rule on the capped values.
+5. "nothing is read from outside R": **fixed** (P4:48, P4:97).
+6. Output-series m (lower bound, M2) used to mark readings invalid: **partly fixed.** "not shown valid" instead of "invalid" and the CE softmax caveat (P4:65–66). But "shown valid" is now claimed from a root-test estimate (R-H2 below).
+7. F8-inverted r without error: **fixed** — "Context, not an estimate of E6's r ... Its error against a factor-2 need on r is not bounded" (P4:88). (t6's P4:105 still reads F8 as r ≈ 8–9 "under that model"; R-S2.)
+8. Horizon conclusion from a 1-seed E6 fit, unlabelled, + OWNER QUESTION: **fixed** (P4:23, P4:27 "an interim design input, 1 seed, preliminary").
+9. "150–240" from F4 (no log): **fixed** (dropped, P4:84; grep finds it only in CHANGES:162).
+10. stepgap.py md5 missing: **fixed** (P4:86, P4:139 "8d397113…" = actual md5 8d3971133a4a…).
+11. Planned fact lacks script md5s: **partly fixed** (P4:141), but `diag.py` is missing (R-H12).
+
+## 3. The row
+
+### Late-phase readout (P4:69–75), audited as asked
+- **R-H0b, already measured: FAIL (not cited).** (a) SOAP's fractions at s = 1 and at s_A (P4:74) are already computable from F20 alone, no run: a/d = 0.001883/0.06659 = **0.0283** (θ_150), 0.000984/0.02314 = **0.0425** (θ_500); s = 1: 3.2356e-4/0.06659 = **0.0049**, 8.715e-4/0.02314 = **0.0377**. The contract should cite them as F20-derived now, not list them as outputs. (b) The early/late contrast of SOAP's step against its line optimum is already measured and not cited: F3 (CE 0.02: s_line 0.59–1.33 at steps 105–405, 1.9–8 at ≥ 505, "SOAP's steps are too short late"), **F16** (CE 0.025, 3 seeds: s_A > 1 throughout from k_x = 495; membership in R not checked), F2 (edge_lin 0.30 at 105 → 0.05 at 505), AF1 (Adam CE s_line up to 8 late), F17 (greedy tail line optimum raises end loss). F20's s_A 0.527 → 1.894 agrees with them. The Needed? block (P4:77–93) has no entry for this readout. (c) Transport/kernel drift in RUNS.md: no kernel-drift reading exists (grep "drift" hits only the root-test 24→32 drift); transport rows are `bso_soapT_*` (OH2/C6, transport on SOAP's EMA, divergences "undetermined", RUNS.md:44–47, :384) and the OH1 gain=const "transport bug" (RUNS.md:19), a different object (P4:92 says so). No displacement root test exists: "transport-valid K" is new. 
+- **R-H11: FAIL.** "θ_150 early, θ_500 late" (P4:70) reads a phase from one state per phase at 1 seed, for use in P7 (P4:69). The block carries only the one-step label (P4:75), not "1 seed, one state per phase, preliminary, kept out of explanations"; the produced-fact label (P4:140) does not cover it.
+- **R-H2: FAIL** (adds to the item below). "the measured transport-valid K (displacement m < 1 at both orders)" (P4:72) names a root-test estimate of M2's lower-bound radius, unchecked at CE (P4:66), as validity.
+- **R-H0b+ / R-H2a (denominator): FAIL.** Corner d is edge-bound at both states (F20: m 0.9764 at θ_150, 0.9857 at θ_500, "edge True") and exists only at the 0.999·ρ̂₃₂ cap; the contract's own rule (P4:30: read only where both caps agree within ±20%) cannot be applied to a ratio over d with no new run (P4:75), and no error is given for it. Either recompute d at both caps in this run or label the fraction "cap-dependent, denominator at ρ̂₃₂ only, no error".
+- **R-S2 (soft):** "captured fraction" suggests ≤ 1, but d is a stand-in, not the best step: at θ_150 F20's b (0.06896) already exceeds d (0.06659), so the I_K ratio can exceed 1. Call it "ratio to corner d". The numerator's cap (24 or 32) is unstated.
+
+### R-H0 (Decision, Needed?, Lookups present): **PASS**
+"## Decision (R-H00)" P4:22 (decision P4:23, precision P4:28, effort P4:32, stop P4:36); "## Needed? (R-H0)" P4:77 (R-H0a P4:78, R-H0b P4:82, R-H0c P4:92, "So the task is" P4:93); "## Lookups" P4:137.
+
+### R-H0b (already measured?): **FAIL** (repeat clause)
+- "R-H0b, knowledge: PARTLY_MEASURED" (P4:82): agreed. No fact, ledger row or log measures a seen-batch I_K corner, a K>1 memory, window spreads or K-step displacement root tests at these states (search above; RUNS.md has no such row).
+- Ids/numbers checked: F20 a/b 0.001883 / 0.06896, 0.000984 / 0.01709 (s150.log:17,19; s500.log:16,18 region) ✓; s_A 0.527 / 1.894 ✓; cos 0.049 / 0.075 ✓; F5 CE 0.046–0.224, one run (RUNS.md:28), rate 0.02 untuned ✓; F8 ratios 1.442e-2/6.812e-2 = 0.212, 1.105e-2/4.660e-2 = 0.237, 2.504e-3/1.847e-2 = 0.136 (ce.log:32–33, 58–59, 84–85) ✓; F8 labels ✓; m 0.4087 (F10 D, s150.log:15 0.408744) and 0.1136 ✓; state md5s ✓ (F20 provenance); code lines a1s3_split.py 106–107 (pool in `state()`), 117–121 (gB), 156–158 (0.999·ρ̂₃₂, 25-point line), 245 (D/F/A draws) and a1s1b_red.py:50 ("root_test_error": "2-9% ...") ✓.
+- **FAIL:** the repeat R(1) (P4:90) "re-measures F8's soapP_b object at F20's states. The labels it changes: rate 0.025 states, the root-test region, the stage-3 path and the readout." It lists the labels but not **why that can change the answer**, which R-H0b/R-H5 require (e.g. F8's points were not root-tested and may lie beyond R, F8 note; KG2 makes the two paths' sets different; Δ(1) is needed at the decision states as the K = 1 point of the same curve). (This differs from k5's rev-4 PASS on the same sentence; the clause was not checked then.)
+- Note: "SOAP's 4.14F/step, F1c" (P4:25): F1c gives no flop count; 4.14 = AF4's SOAP 3.753e11 / 600 / F (1.51e8). Cite AF4.
+
+### R-H0b+ (estimates against measured facts): **PASS** (one flag)
+- Smoke compares corners a, b with F20 at both caps and on the readout, stop rule at 1e-6 relative (P4:135) ✓ (fixes rev-4 item 3). m values against F10/F20 logs ✓. No gain estimate, so F5, AF2 and the pi1/pooled χ̂ rows are N/A. F15 (MSE) N/A.
+- **Flag (to the theory admin, not a design-estimator mismatch):** t6 predicts "dec(1)/a: 2–8 at θ_150, 1.5–3.5 at θ_500 (75%)" (P4:107). F8's within-path value of the same ratio (soapP_b / soap_act "best in R") is 1.442e-2/1.796e-3 = **8.03** at CE 150 and 2.504e-3/6.899e-4 = **3.63** at CE 500 (ce.log:31–32, 83–84): at the top of the first band and outside the second. F8 is another rate, path and cap (context), but the prediction does not say why these states should sit lower.
+- Smoke detail: the 1e-6 relative check must be against F20's results.json full-precision values (`s150/results.json` 4a822ed3…, `s500/results.json` 10aea5cc…), not the 4-digit table values quoted at P4:135.
+
+### R-H2 (estimate stated as the theory's quantity): **FAIL**
+- P4:120 (proposer prediction) "Transport 'shown valid' (m < 1 at both orders)", and the reading rule P4:65 "the transport reading is given where m < 1 at both orders". m is the root-test estimate (orders 24/32, no error bound against the true radius, ACCOUNTS (7)) of M2's **lower bound** 1/max_u r_u, and at CE that bound itself is unchecked (softmax denominator, P4:66). So "shown valid" states an estimate as M2's validity, the same kind as "inside R" for "inside the root-test estimate". Fix: "inside the root-test estimate (orders 24 and 32) of M2's lower-bound radius; at CE the bound is unchecked, so validity is not shown".
+- Otherwise ✓: no stand-in called best/d*; ρ̂ never called R (P4:5, 48, 89); r a model parameter (P4:60); F8 context (P4:88); I_K a stand-in (P4:45).
+
+### R-H11 (seeds and states): **PASS**
+Produced fact "1 seed, 2 states, CE; preliminary" (P4:140); chosen K "interim ..., 1 seed, preliminary, not to be used to close or adopt anything until replicated" (P4:27); F20 and F8 labelled 1 seed, preliminary (P4:83, 78); t6's imprint model "new, unaudited and a model" (P4:104).
+
+### R-H12 (traceability; planned provenance): **FAIL**
+- Numbers in the contract: all carry a log path or fact (s150/s500.log, ce.log + stepgap md5, F20) ✓; the F4-derived number is gone ✓.
+- **FAIL:** the planned fact's script list (P4:141: modified `a1s3_split.py`, wrapper, `a1s1b_red.py`, `rootR.py`, `series.py`, `stepgap.py`, `bso.py`, `yardstick_seq.py`, `soap.py`) omits **`diag.py`**, which this code path imports: `bso_A1s3_r1/s500.log` line 8 "import md5 e851081437f46d213ab43b1effd3e002 .../bench/diag.py" (also in F20's md5 list). Add it. (θ_500's builder `a1late_state.py` c823921c… is covered by the state md5 pin; citing F20's provenance for it would complete the chain.)
+
+### R-H14 (movement history): **PASS**
+Note: the file changed (md5 e49d4c2c… → f09d0b9c…, CHANGES 19) with the header still "rev 5"; a content version needs its own label (rev 5.1) for the STATUS/gate record.
+P4:143 "A1 (stage 3 continuing). Stuck loop: no." STATUS.json A1 has no history list; P4 has no entry; no return to an earlier directory. (Note: STATUS A1 "next" says "late-state task R-H00 FAIL on CE, re-point to MSE"; P4 uses the existing CE θ_500 state, not a new late-state task — for the active admin to confirm no conflict.)
+
+### R-S1 (vocabulary): **PASS**
+"weight-basis directions at P0's metric" (P4:81); "Gauss–Newton matrix" (P4:54); "residual curvature dropped" is DESIGN M2's term (P4:67).
+
+### R-S2 (no overstatement): **FAIL (soft)**
+- P4:85 calls F5's pooled χ̂ "the measured information SOAP's m holds against one batch". F5 is the pooled weight-basis stand-in (E4), "not BEST_STEP Theorem 12's per-kernel-mode χ_k" (F5 k5 label); carry that label instead.
+- P4:105 "F8 and F20 at θ_500 agree on r ≈ 8–9 under that model" reads F8 as an r estimate, against P4:88 ("Context, not an estimate of E6's r"); say it is t6's imprint-model r, not E6's, and unbounded in error.
+- P4:30 "≤ 4.5%" is a quadratic-model figure (see R-H0p).
+
+## 4. Off-row (brief)
+1. Cost (P4:128–129) ✓: 25×4.8e9 + 2×4.8e11 = 1.08e12; 64 directions (6 + 57 windows [32+16+8+4+2 − 5] + 1) → 7.0e13 + 2.4e12 ≈ 7.2e13 per state, 1.45e14 total. It omits the 32 + 128-batch gradients and JVPs (≈ 5e11, <1%). Wall 3.6–5.2 s per corner (s150.log 56.0→59.6→64.8) ✓.
+2. c₀ = 4.14F is AF4-derived, not F1c (R-H0b note).
+3. Code fact: `state()`'s `K` is the training length (a1s3_split.py:107 `make_pool(K)`, :114 rate decay), not the memory horizon; the stage-3 change should use another name for the horizon.
+
+VERDICT: BLOCK
+
+Required fixes (minimal):
+1. P4:90: add why the R(1) re-measurement can change the answer (F8 not root-tested and possibly beyond R; KG2 set difference; rate 0.025 states; needed as the K = 1 point of the decision curve).
+2. P4:65, P4:72 and P4:120: replace "shown valid" / "transport-valid" with "inside the root-test estimate (orders 24/32) of M2's lower-bound radius; at CE the bound is unchecked, so validity is not shown".
+3. P4:141: add `diag.py` (e8510814…) to the planned fact's script md5s (and cite F20's provenance for `a1late_state.py`).
+4. Late-phase readout (P4:69–75): (a) cite F20's SOAP ratios now (a/d 0.0283 / 0.0425; s = 1: 0.0049 / 0.0377) and F2, F3, F16, AF1 for the early/late contrast, with a Needed? entry; (b) label it "1 seed, one state per phase, preliminary, kept out of explanations"; (c) "transport-valid K" → "K inside the root-test estimate of M2's lower bound (unchecked at CE)"; (d) recompute corner d at both caps or label the ratio cap-dependent with no error; (e) "captured fraction" → "ratio to corner d", numerator cap stated.
+5. Bump the header to rev 5.1.
+6. (Soft, recommended) P4:85 carry F5's stand-in label; P4:105 say "imprint-model r, not E6's r"; P4:30 tag the 4.5% as a quadratic-line figure; P4:25 cite AF4 for 4.14F; P4:135 compare against results.json full-precision values. Theory admin to answer the F8 flag on P4:107's bands.
+
+R-H0b: PARTLY_MEASURED
+ROW: FAIL

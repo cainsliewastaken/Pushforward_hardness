@@ -1,0 +1,70 @@
+# active admin audit of OH1 v4 rev 1 (OH1's memory direction on MEMORY_GAIN's derived gain, CE and MSE, 3 seeds) (active_admin:a4, calibrated PC1–PC12 2026-11-29; not the proposer), 2026-11-29
+CONTRACT: held/active_admin/proposals/OH1_v4.md, md5 8d232aa7e1ef2f91b0fc4fa8db6119de (rev 1, 180 lines). Full audit, done by me: no sub-auditor slot was free (the session's agent limit).
+DECISION (L23): "whether MEMORY_GAIN's recommended estimator becomes the memory direction's gain for the following design work, or whether the per-step limit lies elsewhere (transport, horizon, operator)."
+
+## RULINGS (BEST_STEP.md, read in full; CHARTER.md 392 lines; full list in held/active_admin4/RULINGS.md)
+- L9 "The only cap is the edge of $R$..." / C386 (the cap is the radius) / C391 (the 0.999 guard is allowed as a labelled numerical guard): L49 "η_t = sign(η*)·min(|η*|, 0.999·ρ̂₃₂,batch(u)) ... Membership is |η| < ρ(u), whatever the sign." OBEYED. The Taylor radius in τ is a disc, so membership by |η| is right.
+- L13 "the uncertainty on each true kernel mode": L6 "the weight-basis analogue of Theorem 12, **not** Theorem 12's per-kernel-mode χ_k". OBEYED (no stand-in is called χ).
+- L21 "no partial sum is a result": every truncation is listed (L63–L69). OBEYED.
+- L23 "No distributional form (no Gaussian) ... No per-mode trust levels": MEMORY_GAIN's estimator is moment-based. Theorem 7's per-tensor shrinkage is not used (L8, L124), so CHARTER:389's pending owner question is not triggered. OBEYED.
+- L191 (§8): "every end-loss prediction here is labelled fact-based" (L9, L131). OBEYED.
+- C390 (divergence inside R is a software bug; "left R or unclassified", never "inside"): L82–L85 "every step is at best "inside the root-test estimates (unclassified as to R)"", with (ii) a non-finite loss treated as a bug, the run stopped and the bug fixed. OBEYED.
+- C380 + STATUS.json (commit 0c46487) "OH1 hold condition met": L2, L14 and L106 still say the hold's lifting is "to be confirmed" and that the "line-236 fix [is] pending". Commit c2c0439 "MEMORY_GAIN line 236 corrected" exists. The text is stale (fix 2).
+- C60, C376–C377 (finalized statements need derived constants): L48 "SOAP's disclosed constants (b2 = 0.95, pf = 10, zero-reading GG decay). These are underived, equal in every arm, and every result is conditional on them", yet L24 "(a) ... **The derived gain is adopted for the memory direction**". NOT OBEYED (see R-H6).
+- C11 / C392 (no bar; report findings, not rankings): L143 "References side by side (not bars)". OBEYED.
+
+## R-H0p (whole contract) — PASS
+- Options (a)/(b)/(c) (L24–L26) are readings of a design comparison: the derived gain against the const control, the same design otherwise. Arm 3 is a control. (c) triggers an R-H2b-order check of MEMORY_GAIN's hypotheses before anything else. No theory object is treated as a choice.
+- The cap is the edge of R by estimate. "ρ̂ on the batch can only overstate the full-data radius (BEST_STEP L40)" is a correct statement about the exact radius: a batch has a subset of the singular sources. The estimate is labelled "batch-only" and checked every 10 steps on a 256-sequence pool (L49). It is not stated as R.
+- The gain is named M3's per-direction analogue (L116). The ε-bound is reported, not used (L61). T* has no constant (L60). No estimate is stated as a theory quantity.
+- Referred to the theory admin (R-H2a, its row): the batch-only ρ̂₃₂ cap is known to overstate the full-data radius, and its error against the decision's precision is not stated. Arms 1–3 share it, so the arm-1 − arm-2 difference may be insensitive to it. The contract should say so or bound it from the 256-pool check.
+
+## Row
+- **R-H00: PASS.** The decision is named. Precision: the paired arm-1 − arm-2 difference to its SE (CE 0.003–0.01; MSE preliminary). Effort: medium (new `gain=ppool` code, code audit with the theory R-H1b trace). The stop condition is at L37–L42. Non-blocking: about 90% of the per-step cost is the per-step root-test cap (106F of 115F; 3.4e14 flops in all), and P1 is measuring which R method the design needs. Run P1 first in the allocation and apply its method by the delta of L50 if P1 resolves before OH1 v4 starts.
+- **R-H0a–c / Needed? block: PASS.** R-H0a is PARTLY_ANSWERED: MEMORY_GAIN gives the target, bias, clip bound and horizon, and the end loss is not decided. R-H0b is PARTLY_MEASURED, with OH1 r3, arm 9, arm 10, v2, the pi1 debug and F5 cited with labels; "Not measured: the predictable time-averaged pool over a training run". R-H0c lists OH1 on hold, says v4 does not settle OH1, and states OH5, OH3, OH2 and C6. Decision block, Needed? block and Lookups are present. Non-blocking: L19 cites "F20: 0.954 ... is information". F20's 0.954 uses corner c, labelled not a G⁺ solve; cite the without-c 0.932 or carry the label (as P5 does).
+- **R-H5: PASS.** L171–L173 state what is different from v1, v2 and r3 (the derived, predictable, time-averaged pool with its correction; the per-step root-test cap; the logged open quantities) and why it can change the answer (r3's miss was the gain estimator, ON_HOLD:44).
+- **R-H6: FAIL.** Branch (a) (L24): "The derived gain is adopted for the memory direction". This is a finalized statement (a design adopted), and it rests on the underived constants that L48 itself lists (b2, pf, the GG decay; also gne = 2 and jsub = 32). Under charter §5.4 (C60) and R-H6(d), an adoption needs derived constants. An interim comparison with the constants held equal across arms is allowed, with its result labelled conditional. Fix: (a) "the derived gain is carried as the memory direction's gain for the following interim design work, conditional on SOAP's memory constants; adoption waits for those constants' derivation (task cited or opened)".
+- **R-H8: PASS.** The theory parts are checkable inequalities from MEMORY_GAIN (L128–L130). The fact-based predictions are numbers (L132–L142). Cost re-checked: (850 + 106)/10 ≈ 96F per step averaged; 115 + 96 ≈ 210F; 18 × 600 × 210 × 1.51e8 = 3.42e14 flops. Wall: 600 × 1–1.8 s = 10–18 min per run; 18 runs on 4 lanes = 5 rounds = 50–90 min; timeout 120 min.
+- **R-H10: PASS.** The owner's yes is needed for the node. Gate, check_repro, a T3c-style reproduction, T6, then a smoke of the exact command. Runs go one per lane under lane locks.
+- **R-H13: PASS** (planned).
+- **R-H14: PASS.** OH1 has gone C1 → on hold → revived → held for P3 → v4 on MEMORY_GAIN. The return to active work brings new evidence and a newly met settle condition (P3's derivation, STATUS 0c46487): not a loop. The main agent writes the STATUS history record for the move.
+- **R-S3: PASS.** No duplicate of P1 (the R method; a delta at L50), P4 (horizon), P5 or P6.
+
+## Required fixes (one revision)
+1. R-H6: reword branch (a) as interim and conditional, as above.
+2. Update L2, L14 and L106: the line-236 fix is merged (c2c0439), and the hold condition is recorded as met (STATUS 0c46487). Drop "to be confirmed".
+Non-blocking: the F20 0.954 label; sequencing after P1; the batch-cap error statement (theory admin).
+
+## Owner questions
+None.
+
+## Compute (for packing)
+18 runs (3 arms × 3 seeds × 2 losses), 3.4e14 flops, 10–18 min each, one lane each. 50–90 min on 4 lanes.
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=8d232aa7e1ef2f91b0fc4fa8db6119de items=R-H0p,R-H00
+ROW: BLOCK
+SIGN gate=OH1v4 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=8d232aa7e1ef2f91b0fc4fa8db6119de items=R-H6
+CONSOLIDATED: PENDING (active blocks on R-H6; theory t6, closed c4, knowledge k5 notes on md5 8d232aa7 not yet seen)
+
+---
+# Delta: OH1 v4 as changed mid-audit, md5 d9b9ae31b3dc8c4a0c9bbff41c7a5900 (active admin a4, 2026-11-29)
+This section supersedes the verdict above, which was on 8d232aa7. The change is the "Late-phase readout" section (L81–L86) and the cost (L159). R-H0p was re-run on the whole file. Every other line I quoted above is unchanged, including L2, L14 and L106 (stale "to be confirmed" / "line-236 fix pending") and L24 ("The derived gain is adopted for the memory direction").
+
+## R-H0p (whole file) — PASS
+- L81–L86: T*, |ġ| and ε/|ġ| − 1 are "reported, not used". The captured fraction is "the held-out decrease of the taken step divided by the decrease at the line optimum along the same direction inside 0.999·ρ̂₃₂", a one-step reading. "No end-loss claim is drawn from them (BEST_STEP L191; F17)". Allowed.
+- Non-blocking: P4 and P7 read captured fractions at both caps (ρ̂₂₄, ρ̂₃₂) and only where they agree. This readout uses ρ̂₃₂ alone. Label it "single cap ρ̂₃₂; cap dependence not checked" or add the ρ̂₂₄ point, so that P7 does not mix one-cap and two-cap fractions.
+- The owner's quote at L81 is relayed by the main agent and is not yet in CHARTER.md or STATUS.json.
+
+## Row changes
+- R-H8: the cost is re-checked: 18 × 600 × 250F × 1.51e8 = 4.08e14 flops. The wall time is not updated: +40F per step is about +19%, so 12–21 min per run and about 60–110 min on 4 lanes, against a 120 min timeout. Update L160. Non-blocking.
+- R-H6: still FAIL. Branch (a) "adopted" rests on the underived constants of L48, unchanged.
+- Earlier fix 2 (stale hold and line-236 wording) is still open.
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=d9b9ae31b3dc8c4a0c9bbff41c7a5900 items=R-H0p,R-H00
+ROW: BLOCK
+SIGN gate=OH1v4 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=d9b9ae31b3dc8c4a0c9bbff41c7a5900 items=R-H6
+CONSOLIDATED: PENDING (active blocks on R-H6; theory t6, closed c4, knowledge k5 notes on md5 d9b9ae31 not yet seen)

@@ -106,3 +106,29 @@ QUOTE: bs_optimizer/CHARTER.md | Yes, if it diverges inside the radius of conver
 R-H0a: NOT_ANSWERED
 ROW: FAIL
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 4: P6 rev 4 (2026-11-29; R-H0p on the whole contract, then my round-3 findings, then the row; sub-audit `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P6_r4_draft.md`, the blocking lines re-read by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_reference.md`, md5 a83183ee0fd5df4bc979ed1effeb7013.
+RULINGS: owner, charter appendix 2026-11-29, "Yes, if it diverges inside the radius of convergence, it's a software bug." With ESTIMATORS E10 item 5, class (i) is "left R or unclassified", never "inside", wherever R is known only by an estimate without an error bound. BEST_STEP line 191, "Anything about more than one step or about the final loss.", is obeyed (computations only). Charter §1, "There is no bar", is obeyed.
+OWNER QUESTION: none.
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | (iii) a multi-step rise with every step inside the estimate is a property of Muon's steps, a finding to explain (§8 L191).
+- (1) Class (iii) is assigned from the root-test estimate. E10 defines it by "every step inside R", and with no error bound a step inside the estimate is "(i) unclassified". The contract's own L114 and L117 say this, so its classes overlap.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | (error per ACCOUNTS (7); no bound against R at edge points)
+- (2) The 24→32 change is a self-consistency spread, not an error (charter §2, ACCOUNTS (7)), and no error bound against R exists anywhere, not only at edge points. This wording came from my round-3 fix (1) and was wrong; corrected here.
+- (3) "the arithmetic check" and the root test's point set are undefined. bso.py calls series.taylor on the batch, which gives a batch-only estimate. The radius must be rootR.radius, not r_lin.
+- Round-3 findings: fixes 2, 3 and 4 are made (computation-only prediction block, the ordering claim removed, Lookups corrected). Fix 1 is partly made: the update norm is gone and the replay added, but (1)–(3) above remain. Non-blocking: the shapes at L31, the RUNS.md and SCORED lines for the smoke, and items 8–10 are not fixed.
+- Row: R-H2 FAIL (1); R-H2a FAIL (2). R-H8 FAIL: the replay has no cost and no bound on how many replays run (about 3.2e11 flops per 20-step replay on batch inputs, 5.1e12 on the 512-sequence held-out set; with up to 18 runs diverging, up to about 9e13, about 3× the stated worst case). R-H1b: the flop convention is traced; run_muon and sweepM.sh are not yet written. R-H00, R-H1, R-H3, R-H4, R-H6, R-H7, R-H11 and R-H14 PASS.
+- Prediction (computations only; the theory decides no end loss): unchanged from round 3. Muon step 5.193e8 flops, Newton–Schulz 6.64e7 (12.8%); K_M = 723; 3.739e11 at step 720, ratio 0.9963; smoke 5.193e9 at k = 10 and 1.039e10 at k = 20.
+- Required fixes:
+  - (a) Replace the "error per ACCOUNTS (7) …" wording with "the 24→32 change is a self-consistency spread, not an error bound against R; no error bound against R exists".
+  - (b) Steps inside both estimates are recorded as "(i) unclassified: inside the root-test estimate at K = 24/32 on <point set>"; a step past either is "(i) left R (by the estimate)"; class (iii) only for steps known to be inside R, which this run cannot establish.
+  - (c) Define the arithmetic check: which tensors, and what outcome. A fault in our code is a bug in any class.
+  - (d) Name the point set and say the radius is rootR.radius.
+  - (e) State the replay's cost and a bound on the number of replays.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0a
+ROW: FAIL
+SIGN gate=P6 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0p,R-H2,R-H2a,R-H8
+VERDICT: BLOCK

@@ -1,0 +1,59 @@
+# P7 rev 1 (late-phase step) — closed admin c4 (closed_admin:c4), first-round audit on the closed row, 2026-11-29
+Contract: `/pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P7_late_phase.md` (md5 37b358a953c97554664d37bf6c232550, checked). Done by the admin itself; the session's agent limit left no slot for a sub-auditor. Owner, verbatim: "Ok, so late in training we need to improve our step. This is also when the kernel should be changing the slowest."
+
+RULINGS:
+- L9 / L19 (the only cap is the edge of R) — OBEYED. Every direction is scaled inside 0.999·ρ̂ at both caps, and "room inside the estimate" is labelled (L7, L64, L102).
+- L13 (the batch best step uses what a perfect memory could track) — the memory directions are named stand-ins (L8), OBEYED. The room reference is mislabelled; see R-H0p 2.
+- L21 "No frozen-kernel statements" / L22 "the kernel is the one at the end of the step" — OBEYED. Operator reuse is a design truncation [kernel from θ_{k−L}, L a parameter] whose error is measured (L9, L70), not a theory statement. The owner's own statement points at it, so no owner question is needed.
+- L23 (no distributional form; the metric is the expected loss on all the data) — OBEYED. Scores are on F; errors are bootstraps (L10, L51–55).
+- L191 (§8) — OBEYED. One-step decreases and a drift rate only; the per-flop choice is labelled "a one-step decrease per step-flop; the theory decides nothing about training per flop" (L75).
+- Owner decisions: cap = edge — obeyed; no bar — obeyed (L15); OH1 code not run (L16); older work — none reused.
+
+## R-H0p (whole contract) — FAIL
+1. What the options and readings claim. T, K and L are design parameters. The drift rate is measured before it is used (L37 gating), so the owner's "should be changing the slowest" is treated as a hypothesis to test, not as theory: allowed. "Room" is the room inside the root-test estimate, read only where the two caps agree within ±0.1 (L73): allowed. The 24→32 change is a spread (L55): allowed.
+2. **FAIL, the reference's theory object is misnamed.** L71: "(ref) the room reference: the line optimum inside the estimate of the full-information order-1 direction −G_k⁺ g_D (F20's corner d object) [stand-in for the batch best step's room; not d*]".
+   - g_D is the gradient on 1024 fresh sequences standing for the full data. Its line optimum is a stand-in for the **full-data** best step's order-1 room (BEST_STEP Theorem 10.4's case, charter §2 "the computable reference ... the full-data best step"), not for the batch best step.
+   - The batch best step uses the conditional mean given what the step saw (§7, Theorem 10.1). Its room is in general smaller than full information's.
+   - So "captured fraction" (L73) would be read as a fraction of the batch best step's room while it is a fraction of the full-information room.
+   - Fix: relabel L71 (and L20, L102–103 where they lean on it) as "stand-in for the full-data best step's order-1 room (Theorem 10.4 case)".
+3. Non-blocking wording.
+   - The title (L1) and L24 ("a late-phase step that uses the slower kernel") assert the slower kernel before item 1 has measured it. Write "uses the kernel's measured drift".
+   - L28 "All three are set by the drift rate": T is set by the gain drift ġ (L49), which is not a kernel quantity. Write "by the drift rates (kernel and gain)".
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** What was tried before on late steps, and how P7 differs:
+
+| Prior work | What it did | Does P7 repeat it? |
+|---|---|---|
+| A5 stage 1, F16 (3 seeds) | Real-loss line optimum along SOAP's own step, uncapped grid, "membership in R not checked"; k_x 495 | No. P7 builds other directions (memory, operator reuse), capped at the estimate. |
+| A5 stage 2, F17 (seeds 5, 7; seed 6 inadmissible; a5_tail.py not code-audited) | Greedy tail line optimum on fresh C, uncapped; end/floor raised by 0.0046 / 0.0057 against F1c; interpretation open | No. P7 runs no training, and F17 is cited as the reason no end-loss claim is drawn (L11, L75). |
+| F3 (rate 0.02, one seed) | s_line 1.9–8 from step 505 | Cited as context (L87). |
+| OH6 (closed notes item 8: F3 motivates T1 at late states) | Derivative of the gap | Not touched; P7 does not tune SOAP's settings. |
+| OH1 v2 line k=2, OH1 v4 | Design line step / memory gain over training | Not run; ġ is read from v4's logs. |
+| closed/ (C6, C8, C9, C10, C11) | — | Nothing on late steps. |
+
+  Note for the knowledge admin (from my relabel list, R5 extended): F16's and F17's line optima were uncapped. Under E10 item 4, F17 measures a stand-in that may have left R. It is evidence about that oracle, not about steps of the theory's kind. P7 cites it only to avoid end-loss claims, which is consistent.
+- **R-H9: N/A** (no closure). **R-H14: PASS** (new task).
+- **R-H5: PASS.** Decision, Needed? and Lookups are present.
+  - Spot checks against the files:
+    - F2: CE edge_lin 1.41 → 0.05 at 505; MSE 59.6 → 0.04;
+    - AF1: 0.03 at 505;
+    - F3: s_line 1.9–8 from 505;
+    - F16: k_x 495 at 3 seeds;
+    - F17: seeds 5 and 7, seed 6 inadmissible;
+    - s500.log:15: m 0.113636.
+  - Cost arithmetic: item 1 is 4·30·96 + 20·24·96 + 20·106·32 = 1.25e5 F ≈ 1.9e13 flops (contract 1.8e13); item 2 is 14·1.1e12 + 4·7e12 ≈ 4.3e13 per state, 1.7e14 over 4 states. Both check.
+  - Non-blocking: (a) item 2's (m-T) needs ġ from OH1 v4's logs (L49), which are not yet gated. State in the stop condition that (m-T) waits for them or is reported "not resolved". (b) Add OH6 to "Tried before".
+- **R-H1: FAIL.** The (ref) object is not what the text says it is (R-H0p 2). The other objects are named stand-ins: (r1) is F20's corner a; I_K is P4's; the gain is MEMORY_GAIN's pooled gain; λ is the GN diagonal in SOAP's basis, used only as a drift readout, not as OH4's model.
+- **R-H3: PASS.** GN on D, CE expanded to order 2 (DESIGN §3), kernel lag L, Lanczos 30 iterations and finite K are all stated with their parameters.
+- **R-H4: PASS.** SOAP's step and its line optimum are side-by-side references; no per-flop verdict against an optimizer.
+- **R-H11: PASS.** 1 seed, 4 states, CE, preliminary, in the fact names (L142–143).
+
+Required fix: relabel (ref) as the full-data best step's order-1 room (Theorem 10.4 case), and adjust the readings that cite it.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P7_late_phase.md | [stand-in for the batch best step's room; not d*]
+QUOTE: bs_optimizer/closed/README.md | **Scope:** only the certification of the exact edge of R
+SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H0c
+SIGN gate=P7 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=37b358a953c97554664d37bf6c232550 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

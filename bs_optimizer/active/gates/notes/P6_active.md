@@ -38,3 +38,34 @@ SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5
 ROW: PASS
 SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=1713ed2593ac4a51754cc22a4a3f13c5 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory t6, closed c4, knowledge k5 notes on md5 1713ed25 not yet seen; code audit needed before GPU time)
+
+---
+# Round 4: active admin a4, delta plus full R-H0p, P6 rev 4 (2026-11-29)
+CONTRACT: held/active_admin/proposals/P6_muon_reference.md, md5 a83183ee0fd5df4bc979ed1effeb7013 (rev 4, 163 lines). This section supersedes the rev-3 verdict above. The sub-auditor slot was unavailable (the session's agent limit), so I did this audit myself.
+
+## RULINGS added this round
+- C390, divergence classes: P6 L110–L117. Detection is "loss non-finite, or held-out above 3× its own minimum" (a stated detection setting). A deterministic replay with root tests at orders 24 and 32 follows. The classes are "(i) left R or unclassified ... (ii) a non-finite loss after a step known to be inside R is a software bug; (iii) a multi-step rise with every step inside the estimate is a property of Muon's steps". L116: "Without a certified inner bound ... no step is "known inside R"". OBEYED.
+- C392, findings not rankings: the decision (L20) is which steps stage 3 must explain, and L22 sends every resolved difference to "Unexplained differences" with a task. The branches use the ordering only to choose what to explain. OBEYED. Non-blocking: when MF2 is reported to the owner, give what it says about the steps, not the ranking.
+
+## R-H0p (whole revision) — PASS
+- L5: "an update norm cannot place a step inside or outside R". L21 (rev 3) G⁺ is labelled a truncation, and the ordering claim is deleted (CHANGES 18). End-loss predictions are labelled fact-based (L9, CHANGES 17).
+- No theory object is a design option. Muon runs as published, and its steps are "not a design choice" (L118). No bar ("lower", not "beats"; L81).
+
+## My rev-3 point
+FIXED: L22 "In either branch, any per-loss difference between Muon and SOAP or Adam beyond 2 paired SE goes into knowledge/'s "Unexplained differences", with an open active/ task".
+
+## Row (re-checked)
+- R-H00: PASS. R-H0a–c / Needed?: PASS (unchanged; no Muon fact, no RUNS row).
+- R-H5: PASS (pins added, CHANGES 20).
+- R-H6: PASS. The aux betas (0.8, 0.95) are stated as an override of the class default (0.9, 0.95; muon.py line 244) and disclosed. The aux rate has its ×0.5/×2 check, and an lr_M re-sweep follows if the aux rate moves.
+- R-H8: PASS. Cost corrected: 3.12e11 per 600-step run; expected 72 runs ≈ 2.4e13 flops, about 30 min on one lane; worst case about 3.1e13 + 6e12 re-sweep, about 40 min.
+- R-H10: PASS. R-H13: PASS. R-H14: PASS. R-S3: PASS.
+
+## Compute (for packing)
+72 expected (114 worst) runs of about 20–25 s each, serial per lane, about 30–40 min on one lane, or 15–20 min on two.
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=a83183ee0fd5df4bc979ed1effeb7013 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3

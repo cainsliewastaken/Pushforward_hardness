@@ -283,3 +283,84 @@ Required fixes (minimal):
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+
+---
+## P5 rev 5: knowledge admin k5, round 4, R-H0p on the whole contract, then earlier findings, then the full row
+RULINGS: the verbatim BEST_STEP §0–§1 rulings and §8 non-results this contract touches, with line numbers, are in the RULINGS block of the audit below; k5's full list is `$SCRATCH/hn_logs/held/knowledge_admin5/RULINGS.md`.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/`, md5 907a0c3d94dd890b737d907b8b633a00.
+Method: one sub-auditor (KNOWLEDGE AUDITOR; brief `$SCRATCH/hn_logs/held/knowledge_admin5/BRIEF_r4.md`) drafted the audit below (`drafts/r4/P5_knowledge.md`); I own the verdict. I re-read the cited lines for the FAILs I rely on: line 20 (bootstrap of "F20's saved F losses"): bso_A1s3_r1/s150/ holds results.json and tensors/ only, and results.json has no per-sequence arrays: confirmed; lines 39–41 (rule (ii)(b), a 250→1000 iterate change used as the corner's error against ±0.1, while line 39 says such a check "bounds nothing"): confirmed.
+
+# P5 rev 5: knowledge-row audit, round 4 (knowledge admin k5 sub-auditor, 2026-11-29)
+
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/P5_split_on_mse.md`, md5 907a0c3d94dd890b737d907b8b633a00 (checked), 177 lines. Header line 1: "# Proposal P5 (rev 5): ..." (rev 5 confirmed).
+Read: best_step/BEST_STEP.md in full (md5 3840590332a7191c9955fa8656912262), AUDIT_RUBRIC.md in full, knowledge_admin5/RULINGS.md, BRIEF_r4.md, the last k5 section of active/gates/notes/P5_knowledge.md (lines 95–285); knowledge/soap/FACTS.md (F1c, F8, F14, F15, F20, KG1–KG3), SUMMARY.md (AF4), theory/ESTIMATORS.md E8–E10, ACCOUNTS.md (1), (5, addendum), (7), DESIGN.md O1–O4; STATUS.json; `bso_A1s3_r1/` (combined.json, s150/s500 results.json, tensors/, s150.log); `bso_gap/mse.log`; `bench/stepgap.py`, `bench/a1s3_split.py`, `bench/a1s1b_red.py` (grep). Not read: other roles' notes, audit_calibration/, other admins' held/ folders (so `held/theory_admin3/P2_after_run.md` was not opened; its 1.05 residual was checked in `bso_A1s3_r1/s150.log:13` instead).
+
+## RULINGS (BEST_STEP, verbatim; "L" = line) and whether P5 obeys
+- **L9:** "The best step is the lowest-loss step inside the region of convergence $R$ ... The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." **Obeys.** Corners are named order-1, kernel-at-θ, R-dropped stand-ins (contract L5, L33); "the theory's object" is gone.
+- **L11–12:** "The interior and the capped step are the same formula; the edge enters only through $\mathcal D$." **Obeys.** No cap option; edge-bound corners are read under E8 (L44).
+- **L14:** "... with no penalty a best step must exist (for cross-entropy it may not; then the best value is the reference)." **Obeys.** No CE d* is asserted.
+- **L15:** "Ties (§5.1): unit permutations, attention rotations and overparameterisation can give tied best steps ..." **Obeys.** Exact null directions handled by least squares or projection (L34); no distance to d*.
+- **L19:** "... The only cap is the edge of the region of convergence: "there should be no ball or anything similar". ..." **Obeys.** The 0.999·ρ̂ guard is owner-allowed and labelled (L6); "linearised R" is now "the linearised estimate of R" (L68).
+- **L20:** "It must hold for any network, any smooth loss including cross-entropy ..." **Obeys.** DESIGN O3 is now cited for its own statement only and "the theory decides neither the sign nor the size of the CE/MSE difference" (L29, L111).
+- **L21:** "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." **Obeys.** P1 order, CG iterations and K are stated parameters (L60–63).
+- **L22:** "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." **Obeys.** The G_D(θ) range projection is labelled a solver fix for the stand-in, not the theory's null-space rule (L7, L33).
+- **L23:** "No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data." **Obeys.** Scored on fresh F; no Gaussian or per-mode weight. No OWNER QUESTION.
+- **L24:** "... the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions". ..." **Obeys.** Corners are "stand-ins, never the best step" (L79).
+- **§8 L186** (membership at the circle undecided): **obeys**, edge flags are on the root-test estimate at both orders, "undetermined at K = 24/32" (L44).
+- **§8 L189** (CE per-mode residual not proved): **not used.**
+- **§8 L190** (no finite closed form / rate): **obeys** for 24→32 (L82, L114). **Not obeyed in spirit for CG**: rule (ii)(b) reads a 250→1000 iterate change as bounding the corner's effect on the share (see R-H0p).
+- **§8 L191:** "Anything about more than one step or about the final loss." **Obeys.** One-step split; OH1 v2 end losses cited as preliminary facts (L36).
+
+## 1. R-H0p on the whole contract: FAIL
+- **R and its edge:** region = {ρ̂₃₂ > 1}, an estimate "which may reach a few percent past R (KG3)" (L78); edge at both orders, shares at both caps, "not resolved" where they differ by > 0.1 (L44). Allowed (ACCOUNTS (7)'s own rule; the 24→32 change is a spread, owner).
+- **Best step / batch best step:** reference only, through named stand-in corners (L12, L79). Allowed.
+- **Φ_k:** corners c, d are order-1 Φ₁ minimisers [truncation, O1/O2]; s_A at line optimum on F. Allowed, labelled.
+- **χ_k and the gain:** not used. Theorem 12 / §8 L189 not invoked. N/A.
+- **Reference optimizers:** published SOAP is the source of corner a; "no reference optimizer is a bar" (L84). Allowed.
+- **Errors of estimates:** (1) 24→32 as a spread: allowed. (2) **FAIL: L39–41, rule (ii)(b).** "a CG corner (c or d) is accepted when its scored decrease changes little between the 250 and 1000 iterates: |dec_F(1000) − dec_F(250)| ≤ 0.02·(d − a). The 0.02 is derived from the decision's ±0.1 on the share: a corner change of 0.02 of the I + O scale moves the share by at most about 0.02". The change between two iterates is a self-consistency spread; it does not bound the 1000 iterate's distance from −G_D⁺m (the contract says so of the stall rule one line earlier: "a self-consistency check, not a bound on the G-norm error, so it bounds nothing"). Deriving the tolerance "from the ±0.1" presents it as the corner's error against the decision's precision. Rubric R-H0p: "treats a self-consistency spread as an error bound" is a FAIL. The robustness check (a) (L42) is allowed and could carry the decision alone. (3) CE comparator error: see R-H0b / R-H2a below.
+- **Divergence classification:** no training run; "a non-finite corner value is a software or arithmetic bug, or 'left R or unclassified', E10 item 5" (L10). E10 item 5 needs the scale plus ρ̂ with its order per step; corners record ρ̂24/ρ̂32 and s (F20 results.json format). Allowed.
+- **Theory claims:** t6's [exact, O2] / [exact, O1] / [truncation, O4] marks (L89–91) match DESIGN O1, O2, O4. "−G_D⁺m = −G_D⁺P_range m exactly (DESIGN O2)" (L33) is right (O2.1 spectral form annihilates the null space). R-H0a NOT_ANSWERED (L57) is right.
+- **Owner decisions:** cap = edge (obeyed), no bar (obeyed), older work redone (F20 corners reused only as the CE comparator, labelled preliminary, 1 seed; F8 cited, not reused as the result), OH1 held (no OH1 code, L85).
+- **OWNER QUESTION:** none.
+
+## 2. Earlier k5 findings (rev 4), re-checked
+1. "The theory's object is −G⁺P_range m": **fixed.** L33 "Corner c is the order-1 stand-in −G_D⁺m [truncation: order 1, kernel at θ, R dropped; a stand-in, not the best step]".
+2. DESIGN O3 as theory for the CE/MSE direction: **fixed.** L29 "DESIGN O3 [truncation: ...] concerns Φ₁ at one state and compares nothing across losses, so the theory decides neither the sign nor the size"; L111 "cited for its own statement only".
+3. "linearised R" (old L51): **fixed**, L68 "against the linearised estimate of R, whose points may lie beyond R, F8 note". "no reading from outside R" (old L63): **fixed**, L78 "inside {ρ̂₃₂ > 1}, the root-test estimate of R, which may reach a few percent past R (KG3)".
+4. R-H0a answer wrong: **fixed.** L57 "R-H0a, theory: NOT_ANSWERED"; "So the task is:" added (L74).
+5. CE comparator error against ±0.1: **not fixed in substance.** L21 "a per-sequence bootstrap of F20's saved F losses at its corners (KG1) gives the comparator's draw spread". F20 saved no F losses: `bso_A1s3_r1/s{150,500}/tensors/` holds only corner_a–d.pt, g_D.pt, m.pt (directions, 663 KB each, saved by `a1s1b_red.py:100`), and results.json has no per-sequence arrays (only `top_sources` lists of length 3). So the stated route does not exist without re-evaluating the corners on F, which is not in the run order or cost (L104–108). The fallback label "conditional on the CE comparator taken as exact" (L24) then applies by default, and the comparator's error is still not stated.
+6. Edge-bound corners' region-estimate effect (ACCOUNTS (7)): **fixed.** L44 (both orders, "undetermined at K = 24/32", share at both caps, "not resolved" where > 0.1, E8 name).
+7. F14, OH1 v2, AF4 MSE labels: **fixed.** L35 "F14; one seed per pair, preliminary", L36 "one run per seed, ungated, preliminary", L37 "MSE preliminary, 0/3 seeds"; F8 "one seed (5)" L68.
+8. mse.log values without stepgap.py md5: **fixed.** L71 "`bso_gap/mse.log`, md5 abab2f6b…; `stepgap.py` md5 8d397113…": both match on disk (abab2f6b9894fa7f635f371f9ecd081d, 8d3971133a4abc8e48aa605d5b76af11). combined.json md5 f70a8d3e… (L21) matches (f70a8d3e012b7a1f4aa044e0ed154ef1).
+
+## 3. The row
+- **R-H0 (Decision, Needed?, Lookups): PASS.** "## Decision (R-H00)" L14, "## Needed? (R-H0)" L56, "## Lookups" L110, with "So the task is:" L74. (Lookups still lacks "new mathematics submitted: none"; template, non-blocking.)
+- **R-H0b: FAIL.**
+  - "Not measured": **true.** L64 "NOT_MEASURED at the tuned MSE rate in the root-test region". Search: every `a1late_state.py` state save is CE seed 5 (k5 rev-4 search, unchanged); `bso_A1s3_r1/` is CE (labels "CE only"); no MSE split anywhere. F8 MSE rows are the stand-in, cited with the label change (L69).
+  - Numbers checked: F20 corners θ_150 a 0.00188, b 0.06896, d 0.06659; θ_500 a 0.00098, b 0.01709, d 0.02314 (s150 results.json dec_F a 0.0018832; FACTS F20) ✓; mean I 0.0416, mean max(O,0) 0.0030, share 0.932, shares 0.863 (recomputed: 0.041592, 0.003025, 0.9322, 0.8635) ✓; F20 0.954 / 0.927 (combined.json averaged nats 0.95426, shares 0.92705) ✓; fixed-order 0.932 (combined.json "fixed I@P1, O@I1" 0.93170) ✓; residual 1.05 at 64 → 3.41 at 250 (`bso_A1s3_r1/s150.log:13`: 1.0499, 3.4103) ✓; F1c 14.53/8.98/12.00 ✓; F15 medians ✓; F8 MSE 150 0.9/2.1/5.6 ✓; s_A 1.894 ✓; AF4 MSE +1.0396, 0/3 seeds (SUMMARY:31) ✓.
+  - **FAIL:** L21 "a per-sequence bootstrap of F20's saved F losses at its corners (KG1)": no saved F losses exist (finding 5 above). A cited data source that is wrong when checked.
+  - Repeat label: L69 "linearised stand-in, untuned rate 0.01, one draw" → "root-test region, tuned rate 0.015, 3 seeds" ✓, with the reason (region binds) in L71–72 ✓.
+- **R-H0b+: PASS.** t6's facts-based shares 0.45 (θ_150) / 0.20 (θ_500) (L93) agree with the F8 analogue (≈0.37 / 0.20, k5 rev-4 flag), now inside t6's ranges. Comparator uses b − a and d − b only, not F20's unconverged c ✓. F15 m values carried right (L76). F5/AF2/pi1/χ̂ not used by this design.
+- **R-H2: PASS.** No estimate named as R, d* or χ: L68, L78, L114 label the estimates; corner a "SOAP's direction at its line optimum s_A (stand-in)" (L77); edge-bound O named "the region-limited gain of the operator change (E8)" (L44).
+- **R-H2a (knowledge view): FAIL.** The CE comparator enters the per-loss rule (L24) without a stated error against ±0.1, because the bootstrap's input does not exist; and rule (ii)(b)'s 0.02 tolerance is a self-consistency spread stated as an error against ±0.1 (R-H0p).
+- **R-H11: PASS.** Preliminary labels on F14, OH1 v2, AF4 MSE, F8, F1c, CE comparator (L23, L35–37, L68, L49); they motivate the task and are not used as explanations; planned fact "3 seeds, 2 states, MSE preliminary" (L114).
+- **R-H12: PASS.** mse.log + stepgap.py md5 (L71), combined.json md5 (L21), cost sources (provenance.txt:30, state500.log:7), planned fact with all script, contract, state and check_repro md5s (L114). Minor: the corner values a, b, d are in `s{150,500}/results.json` (combined.json holds only per-state I/O), so the cited file is one hop from the numbers; non-blocking.
+- **R-H14: PASS.** STATUS.json: no P5 entry; A1 has no `history` list; no move proposed; "Stuck loop: no" true.
+- **R-S1: PASS.** No "curvature" for GN; "mode" not used for weight-basis directions.
+- **R-S2: FAIL (soft).** L29 "These facts separate the losses": AF4 MSE is +1.04 with se 0.48, preliminary; F14 has no CE counterpart. L41 "moves the share by at most about 0.02" overstates what an iterate change shows.
+
+## 4. Off-row
+- Cost (L104): the least-squares route is primary (L34), and CG on G²d = −Gm costs two GN products per iteration, so 1000 iterations for c and d is ≈ 2× the "2 × 750 GN products". Per seed-state ≈ 1.2e13 + ~1e13, 6 seed-states ≈ 1.3e14, above "≤ 1e14" (already 1.02e14 by the contract's own numbers). The time estimate (25–30 min) likewise grows by ~12 min.
+- L114 "range-projected m" in the fact name does not fit the primary least-squares route (m is not projected there).
+- F20 corner d's θ_500 residual is 0.072 at 250 (FACTS F20 L480); rule (a) covering d is warranted.
+
+VERDICT: BLOCK
+
+Required fixes (minimal):
+1. **L21/L24 (R-H0b, R-H2a):** F20 saved no per-sequence F losses (only directions in `tensors/`). Either add a re-evaluation of F20's saved corner directions on F (TF32 off, seed 31002) with per-sequence losses saved, to the run order and cost, and bootstrap those; or state now that the CE comparator's error is unknown and every per-loss verdict is "conditional on the CE comparator taken as exact".
+2. **L39–41 (R-H0p, R-H2a, R-S2):** label rule (ii)(b) a self-consistency check, not an error bound against −G_D⁺m; drop "derived from the decision's ±0.1 ... at most about 0.02", and let the decision rest on the with/without robustness (a), or state a real bound on the corner error.
+3. **L29 (R-S2, soft):** "These facts separate the losses" → "these preliminary facts suggest the losses differ".
+
+R-H0b: NOT_MEASURED
+ROW: FAIL

@@ -46,3 +46,35 @@ SIGN gate=P5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P5 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=4d93240b14ad39dc27b0eaee5250da80 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+---
+# Round 4: P5 rev 5 — closed admin c4 (closed_admin:c4), 2026-11-29
+Contract md5 907a0c3d94dd890b737d907b8b633a00 (checked). Sub-audit: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r4/P5.md`. I re-read L6, L20 and L38–44 myself, and checked F20's saved outputs (`bso_A1s3_r1/s150/`: results.json with scalar corner records, and tensors/corner_{a,b,c,d}.pt, g_D.pt, m.pt; no per-sequence F losses). All three findings are upheld.
+
+RULINGS: L9/L19 — see R-H0p 2. L21 OBEYED (order-1 GN, CG iterations, K are parameters; the order part is not measured). L23 OBEYED. L191 OBEYED. Owner ruling on the guard (charter L391): "a labelled numerical guard on the estimate (never part of the theory's step; no result read from it)".
+
+## R-H0p (whole contract) — FAIL
+1. **An iterate difference used as an error bound.** L40: "|dec_F(1000) − dec_F(250)| ≤ 0.02·(d − a). The 0.02 is derived from the decision's ±0.1 on the share: a corner change of 0.02 of the I + O scale moves the share by at most about 0.02".
+   - The change between two CG iterates is a self-consistency check. The "at most about 0.02" assumes the 1000-iterate is the G⁺ solve.
+   - The contract's own L39 says a stall "bounds nothing".
+   - Fix: label the rule a stated acceptance setting [truncation: CG at 1000 iterations], not derived from the precision, and keep the robustness rule (a) as the only basis for a decision.
+2. **The guard is described as part of the theory's step.** L6: "corners are capped at 0.999·ρ̂, a numerical stand-in for the supremum at the open edge".
+   - The owner's wording is a numerical guard on the estimate, never part of the theory's step.
+   - Fix: use the owner's wording.
+- Earlier round-3 note (E8 naming of edge-bound O): adopted (L44).
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** OH4 is not settled (no diagonal model, MSE only, no order part); C9 and C10 are untouched.
+  - Non-blocking: cite C11's reopen condition (b) (the operator part of SOAP's gap) in Lookups, since P5 measures that part on MSE.
+- **R-H9: N/A.** **R-H14: PASS.** **R-H1: PASS.** **R-H3: PASS.** **R-H4: N/A.** **R-H11: PASS.**
+- **R-H5: FAIL.** L20: "a per-sequence bootstrap of F20's saved F losses at its corners (KG1)". F20 saved no per-sequence F losses, only scalar dec_F values and the corner tensors.
+  - Fix: recompute them from the saved corner tensors (add the step to the run order and the cost), or drop the claim.
+  - Non-blocking (from the sub-audit): the total is 1.02e14 against the stated "≤ 1e14"; F8's seed has no source line.
+
+Required fixes: R-H0p 1, R-H0p 2, R-H5.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md | a per-sequence bootstrap of F20's saved F losses at its corners (KG1)
+SIGN gate=P5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0c
+SIGN gate=P5 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=907a0c3d94dd890b737d907b8b633a00 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

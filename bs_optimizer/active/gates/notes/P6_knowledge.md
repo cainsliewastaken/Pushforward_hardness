@@ -233,3 +233,89 @@ Required fixes (minimal):
 
 R-H0b: NOT_MEASURED
 ROW: FAIL
+
+
+---
+## P6 rev 4: knowledge admin k5, round 4, R-H0p on the whole contract, then earlier findings, then the full row
+RULINGS: the verbatim BEST_STEP §0–§1 rulings and §8 non-results this contract touches, with line numbers, are in the RULINGS block of the audit below; k5's full list is `$SCRATCH/hn_logs/held/knowledge_admin5/RULINGS.md`.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/`, md5 a83183ee0fd5df4bc979ed1effeb7013.
+Method: one sub-auditor (KNOWLEDGE AUDITOR; brief `$SCRATCH/hn_logs/held/knowledge_admin5/BRIEF_r4.md`) drafted the audit below (`drafts/r4/P6_knowledge.md`); I own the verdict. I re-read the cited lines for the FAILs I rely on: lines 82, 112 ("error per ACCOUNTS (7)": ACCOUNTS (7) and the owner call the 24→32 change a spread): confirmed; line 116 (class (iii) "with every step inside the estimate", against ESTIMATORS:103–105, which reserve (iii) for steps inside R): confirmed.
+
+# P6 rev 4 knowledge-row audit (knowledge auditor for knowledge admin k5, round 4, 2026-11-29)
+
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_reference.md`, 163 lines, md5 a83183ee0fd5df4bc979ed1effeb7013 (checked; matches the brief). Header line 1: "Proposal P6 (rev 4)". It is rev 4 as briefed.
+Read: BEST_STEP.md (all 199 lines), AUDIT_RUBRIC.md (all), knowledge_admin5/BRIEF_r4.md and RULINGS.md, the last k5 section of `active/gates/notes/P6_knowledge.md` (rev 3 audit; no other role's notes), knowledge/muon/FACTS.md, adam/FACTS.md AF3–AF4, soap/FACTS.md F1c, RUNS.md "Flags" and "Divergences classified" in full (plus grep), ESTIMATORS E10, ACCOUNTS (7), CHARTER §1/§4 Muon lines, muon.py (md5 94073fa1508c12445c0ffe369281d84b, checked; COMMIT f98f1cacc026), bench/sweepA3.sh, yardstick_seq.py init, STATUS.json.
+
+## RULINGS (verbatim, BEST_STEP line numbers)
+- **L9:** "The best step is the lowest-loss step inside the region of convergence $R$ ... The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Touched by lines 5, 82, 118 (no cap chosen; Muon runs as published). **Obeyed.**
+- **L19:** "The only cap is the edge of the region of convergence: \"there should be no ball or anything similar\"." No "cap or no cap" option. **Obeyed.**
+- **L21:** "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Touched by line 59 (−G⁺ at θ carries "[truncation: order 1, kernel at θ, R dropped]", not computed) and lines 112–116 (root test at orders 24/32, a truncation used as an estimate). **Obeyed** for frozen kernel; the finite-K root test is labelled an estimate, but see R-H0p item 4 for what it is used to conclude.
+- **L22:** "the kernel is the one at the end of the step." Touched only via the labelled G⁺-at-θ object (line 59). **Obeyed.**
+- **L24:** "... practical optimizers are compared with the expansion truncated where appropriate ... That is a limit of computation, not of the theory." Touched by line 117 ("not evidence about the theory"). **Obeyed.**
+- **L191 (§8):** "Anything about more than one step or about the final loss." Touched by lines 7, 60, 66–78 (end-loss expectations labelled fact-based; t6 block is computation only). **Obeyed.** E10 class (iii) is a multi-step reading; line 116 cites §8 L191 correctly.
+- L11–15, L20, L23, L183–L190 not touched (no distributional model, no per-mode weight, no χ on CE, no existence/uniqueness claim). **OWNER QUESTION:** none.
+
+## 1. R-H0p on the whole contract
+1. *R and its edge.* No cap or region is a design option (line 82); Muon is unconstrained as published (line 118, "not a measured quantity" now). Allowed.
+2. *Best step / batch best step.* Not used; stage 3 (F20, P4/P5) is context (lines 17, 98). Allowed.
+3. *Φ_k, χ_k and gain.* Not used. N/A.
+4. *Divergence classification (E10 item 5).* The replay (lines 110–117) now logs per step the scale along u and ρ̂ at orders 24 and 32: this meets E10's logging requirement (ESTIMATORS.md:107) and k5 fix 1's cheaper option. **But two readings misstate E10 / owner rulings — FAIL:**
+   - (a) Line 116: "(iii) a multi-step rise with every step inside the estimate is a property of Muon's steps, a finding to explain". E10 (iii) (ESTIMATORS.md:105) needs "every step inside R"; E10 (i) (ESTIMATORS.md:103) says a step where "R is known only by an estimate without an error bound at that step" gets "left R or unclassified, never 'inside'". The contract's own line 113 puts "one judged only by the estimate, which has no bound" in (i), and line 117 says "no step is 'known inside R'". So (iii) as written assigns, from an estimate, a class the theory file reserves for steps known inside R; the contract is internally inconsistent (line 113 vs 116). Required: (iii) only for steps known inside R (none available, line 117), otherwise "(i) unclassified; inside the order-24/32 root-test estimate" as a labelled observation.
+   - (b) Lines 82 and 112: "error per ACCOUNTS (7)". ACCOUNTS (7) (ACCOUNTS.md:107–109) gives the 24→32 change as "a self-consistency spread, not an error bound against R"; owner answer (brief): "the 24→32 change is a spread, not an error". R-H0p FAIL "treats a self-consistency spread as an error bound"; it also contradicts line 84's own self-check.
+   - (c) Smaller: the replay window (20 steps, line 112) may not reach the start of a multi-step rise detected at 3× the minimum, so "every step" of (iii) may be unlogged; and "from its last saved state (states saved every 10 steps)" cannot start 20 steps back. State the window as "from the rise's start, or the state ≥20 steps back".
+5. *Reference optimizers.* References, not bars: "lower", not "beats" (lines 9, 21–23, 81); branch rule compares references with each other; resolved differences either way go to "Unexplained differences" with a task (line 22). Allowed.
+6. *Errors of estimates.* "2 paired SE" is a measured seed-paired resolution (line 24). Allowed. Exact polar factor named a stand-in (line 37). Allowed.
+7. *Owner design decisions.* Cap = edge of R: not contradicted. No bar: obeyed. Older work redone: older Muon runs (other models, commits 0126f88, 52dec4e) are not reused. OH1 hold: untouched.
+
+## 2. Earlier k5 findings on P6 (rev 3)
+- Fix 1, divergence from update norm alone (rev 3 lines 70, 92): **fixed** — lines 82, 110–117 replace it with the replay logging scale and ρ̂₂₄/ρ̂₃₂. New problems in the replacement: R-H0p 4(a), 4(b).
+- Fix 1, "not constrained to R … measured": **fixed**, line 118 "(not a measured quantity)".
+- Fix 2, pins: **fixed** at lines 103–108: `yardstick_seq.py`, `series.py` (104); F1c's 7 files and AF4's `summary.txt` + 6 jsons with a "reference pinned" check (105); host, GPU, image id (106); sweepA3.sh version (107). Residual (non-blocking): the summary script is still unnamed ("named in the code", line 104; sweepA3.sh's is `a3_summary.py`, sweepA3.sh:61); line 107 lists both md5s (current f3d358da…, AF3 92f808d8…, verified: `md5sum bench/sweepA3.sh` = f3d358da67938a136d7592381b814792; AF3 provenance 92f808d8…) but does not say which is copied; say "the current f3d358da… (1d697ef scope rule)".
+- Fix 3 (soft), "no curvature information": **fixed**, line 59 "with no information from G"; "curvature" no longer appears.
+- Off-row, shapes: **fixed**, line 28 (w1 192×48, w2 48×192; NS scale 2 and 1; `yardstick_seq.py:50–51`, `muon.py:40`).
+- Off-row, aux betas override: **fixed**, line 40 (override of class default (0.9, 0.95), `muon.py:244`; default rate 3e-4, `muon.py:243`, noted). Line 41 duplicates line 40 under "Published settings kept"; harmless.
+- Off-row, run count: **not fixed.** Line 87 still says "up to 18 per loss at one end and 36 at both, so up to 36 in the worst case over both losses (one end each)". 3 extensions × 3 seeds = 9 per side per loss; one end each over both losses = 18, both ends both losses = 36. The "18 per loss at one end" is wrong, and the worst case 96 (line 89) is overstated (78 with one end per loss). The second auxiliary check ("repeated once", line 48, up to 12 runs) is still uncounted. Overstatement only.
+- Off-row, t5 CE predictions vs AF4 by 0.0044: **still present** (line 72: −0.005 and +0.01 imply Adam − SOAP = −0.015 vs AF4 −0.0194, se 0.0028). Now marked "superseded; kept for the record", so non-blocking. The proposer's own CE points are consistent (−0.015 vs −0.0144 implied). The proposer's MSE (600-step 10, +0.5 vs SOAP 10.8754 at equal flops ⇒ 11.38 at 720, higher than at 600) is still the pattern flagged before; non-blocking, theory admin.
+
+## 3. The row
+**R-H0 (Decision, Needed?, Lookups present): PASS.** Decision lines 15–33; Needed? lines 56–63 (R-H0a/b/c + "So the task is"); Lookups lines 97–122.
+
+**R-H0b (already measured?): PASS — NOT_MEASURED.**
+- `knowledge/muon/FACTS.md` ends "No facts yet"; ids start MF1 (verified). `grep -i muon knowledge/RUNS.md knowledge/SUMMARY.md`: nothing. `$SCRATCH/hn_logs`: no dir matching muon/P6/sweepM; no `dbg_*` or `node/*.log` file mentions muon; held/ matches only `P2/test_repo` copies and gate EXTERNAL.json lists; no muon/P6 entry in active/inbox or knowledge/inbox.
+- Cited numbers checked: AF4 CE −0.0194 (se 0.0028, 3/3) and MSE +1.0396 preliminary (line 18) = adam/FACTS.md AF4 table; AF3 CE 0.02, MSE 0.01 preliminary, torch Adam betas (0.9, 0.999), eps 1e-8 (line 47) = AF3; AF4 ratio 0.9897 and Adam 3.714e11 at step 820 (= 820 × 4.5298e8 = 3.7144e11) of K_A = 828 (lines 52–53) = AF4; precision 0.003 ≈ AF4 se 0.0028 (line 25); seeds 5, 6, 7 = F1c/AF3/AF4. Commit 8c3f87a created muon/FACTS.md (git log). Not a repeat, so no label-change statement needed.
+- Non-blocking (carried): the Needed? block could say older Muon work exists on other models and is excluded by charter §2.
+
+**R-H0b+ (estimates against facts and ledger): PASS.** No Muon measurement exists to compare. Computations rechecked (shapes `yardstick_seq.py:46–52`; NS `muon.py:18–26`): NS per step 5·[8·6·48³ + 4·(4·48²·192 + 2·48³)] = 6.6355e7 ✓ (line 31); 3F_FWD 4.5298e8, Muon step 5.1934e8, 12.8% / 14.7% ✓; K_M 722.6 → 723, step 720 → 3.7392e11, ratio 0.9963 ✓ (line 52); smoke 5.193e9 / 1.039e10 ✓; 600-step 3.116e11 ✓. F5, AF2, pi1/pooled χ̂, F15, F18–F20 m values: not used by this design (N/A). Aux-rate transfer from AF3 is disclosed with a ×0.5/×2 check (lines 47–50).
+
+**R-H2 (estimate stated as the quantity): FAIL.**
+- Line 116 assigns E10 class (iii), defined for "every step inside R", from "every step inside the estimate" (see R-H0p 4(a)): the estimate's verdict is used as R's, against E10 (i) and the contract's own line 113/117.
+- Lines 82, 112: "error per ACCOUNTS (7)" names a spread an error (R-H2a: the root test's error against R at these points is not known; ACCOUNTS (7) "no error bound against R exists at these points").
+- Otherwise labelled: polar factor a stand-in (37); S′ in [0.5, 1.5] cited to `muon.py:11–12` (the upstream docstring claim; still not measured on this bench — label it "upstream claim" where used, non-blocking); NS cost "a computation" (31); aux rate "a disclosed choice" (47).
+
+**R-H11 (seeds, states): PASS.** 3 seeds 5, 6, 7 throughout (43, 48, 50, 54); MSE preliminary (18, 25, 109); MF1/MF2 labels "3 seeds, one bench, one size; MSE preliminary; aux Adam rate as stated" (109). Non-blocking: mark the K = 20 smoke (93) "debug, preliminary"; mark a CE tuned rate preliminary if within one paired SE of a neighbour (AF3 precedent).
+
+**R-H12 (log path, md5 of every script, planned provenance): PASS** (with the residuals in §2: summary script unnamed; which sweepA3.sh copied). Log dir `$SCRATCH/hn_logs/bso_P6_muon/` (103); md5s of sweepM.sh, bso.py, muon.py, yardstick_seq.py, series.py, summary script, jsons, check_repro log (104); reference pins (105); host/GPU/image (106); commit and clean-tree blocks (108). Note (code side): muon.py lives outside `bs_optimizer/bench`, so sweepA3's clean-tree/provcmp scope (`SCOPE="bs_optimizer/bench"`, sweepA3.sh:44) does not cover it; its md5 must be in both start and end `prov` blocks and checked against 94073fa1… (the copy's prov must add it; sweepA3's prov pins `adam.py` the same way).
+
+**R-H14 (movement history): PASS.** `STATUS.json` has no P6 entry (grep count 0); "new task. Stuck loop: no" (122) is consistent; proposal→active is not a return. Non-blocking: main agent to add a P6 entry.
+
+**R-S1 (vocabulary): PASS.** "curvature" gone; "mode" not used. Soft remark: line 59 "built from the momentum alone" — the NS input is the Nesterov blend (1−β)·grad + β·momentum (`muon.py:36`), so "from the gradient and momentum (Nesterov blend) alone".
+
+**R-S2 (no overstatement): PASS.** "lower", side-by-side equal-flop table, "not resolved" within 2 paired SE implied; any resolved difference to "Unexplained differences" (22).
+
+## 4. Off-row (brief)
+1. Cost arithmetic (line 87/89): edge extensions 9 per side per loss (not 18); worst case 78 not 96 (plus up to 12 uncounted for the repeated aux check). Overstated only.
+2. Muon settings against muon.py: `SingleDeviceMuonWithAuxAdam` at 228 ✓, `MuonWithAuxAdam` at 138 with `dist` calls at 195–208 ✓; Muon group defaults lr 0.02, momentum 0.95, wd 0 (237–239) ✓; aux defaults lr 3e-4, betas (0.9, 0.95), eps 1e-10, wd 0 (243–246) ✓; `muon_update` nesterov=True, ns_steps=5 not group keys (34, 267) ✓; contract eps 1e-10 equals the default, so only the betas are an override (line 40 is correct as worded). Code facts for the code audit: groups must have exactly the asserted keys (239, 246), so no extra keys (e.g. names) may be passed; the published example's Muon lr 0.05 (160) is inside the grid but not mentioned.
+3. Charter §4 says "Muon on the 2-D weight matrices and its published auxiliary Adam on the rest"; the contract routes the 2-D `emb`, `pos`, `head` to Adam (line 28), following the published guidance (`muon.py:55–57`, docstring example 152–155). Cite that as the reason against the charter's wording.
+4. t5's superseded CE points (line 72) inconsistent with AF4 by 0.0044 (≈1.6 se); proposer's MSE 600→720 rise (line 76–77): to the theory admin, non-blocking.
+
+VERDICT: BLOCK
+
+Required fixes (minimal):
+1. **(R-H0p, R-H2)** Line 116: class (iii) only for a rise with every step known inside R (none can be, line 117); a rise with every step inside the order-24/32 root-test estimate is "(i) unclassified", recorded with the label "inside the root-test estimate {ρ̂₃₂ > scale}, no error bound against R". Make lines 113, 116, 117 consistent.
+2. **(R-H0p, R-H2a)** Lines 82 and 112: replace "error per ACCOUNTS (7)" with "24→32 spread per ACCOUNTS (7), a self-consistency spread, not an error bound against R".
+3. (Non-blocking) Replay window: from the state ≥20 steps back (or the start of the rise), not "the last saved state".
+4. (Non-blocking) Name the summary script and the sweepA3.sh version copied (f3d358da…); pin muon.py in both prov blocks since it is outside the clean-tree scope.
+5. (Non-blocking) Correct the run count (9 per side per loss; worst case 78 + up to 12 for the repeated aux check).
+
+R-H0b: NOT_MEASURED
+ROW: FAIL

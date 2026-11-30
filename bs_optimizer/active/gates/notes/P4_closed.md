@@ -46,3 +46,35 @@ SIGN gate=P4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P4 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=f6e815315bbfa787c8ddf25b2ed1d756 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+---
+# Round 4: P4 rev 5 — closed admin c4 (closed_admin:c4), 2026-11-29
+Contract md5 f09d0b9c6408c54b0d122604313b8d2a, the revision with the late-phase readout. The sub-audit started on e49d4c2c… and re-read the new version in full: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r4/P4.md`. I re-read L64–76, L120 and L140 myself; both findings are upheld.
+
+RULINGS: L9/L19 OBEYED (both caps; the guard is allowed by the owner). L13 OBEYED (I_K is a named stand-in). L20/L189 OBEYED (no CE per-mode claim; equal weights are a design choice). L191 OBEYED (the late readout is "one-step readings (L191; F17)").
+
+## R-H0p (whole contract) — FAIL
+1. L72: "the measured transport-valid K (displacement m < 1 at both orders)", and L120: transport "shown valid".
+   - m < 1 from the root test is an estimate with no error bound against R (L140, ACCOUNTS (7)).
+   - At CE even DESIGN M2's lower bound "needs checking" (the contract's own L66: softmax denominator zeros).
+   - So "valid" reads the estimate as the theory's radius. L65 already says the right thing ("not shown valid elsewhere").
+   - Fix: "largest K with m < 1 at both orders (root-test estimate; transport validity not shown at CE)", at L72 and L120.
+
+## Earlier findings (round 3)
+- (a) K is interim until replicated: resolved (L27).
+- (b) The 0.999 guard: settled by the owner.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** MEMORY_GAIN's T (the averaging window of the gain) is a different object from P4's K (re-evaluated batches). OH2, OH3, OH5 and OH1 are not run; C9 and C10 are untouched.
+- **R-H9: N/A.** **R-H14: PASS.** **R-H1: PASS.** (L73 names corner d correctly, as F20's full-information order-1 direction, a stand-in.) **R-H3: PASS.** **R-H4: N/A.**
+- **R-H5: PASS.** Spot checks hold: s500.log:15 m 0.113636; state md5s; cost with (K−1)·3F. The sub-audit's non-blocking line-number notes are in its file.
+- **R-H11: FAIL.** L70: "By state (θ_150 early, θ_500 late), report: ...". The readout labels one state per phase, at one seed, as the early and late phase for P7. It carries no preliminary label, and it is missing from the fact label (L140).
+  - Fix: label the readout "1 seed, one state per phase, CE; preliminary", and add it to L140.
+
+Required fixes: R-H0p 1 (the "valid" wording) and R-H11 (the label).
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | the measured transport-valid K (displacement m < 1 at both orders);
+SIGN gate=P4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=f09d0b9c6408c54b0d122604313b8d2a items=R-H0c
+SIGN gate=P4 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=f09d0b9c6408c54b0d122604313b8d2a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL
