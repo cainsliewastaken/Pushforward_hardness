@@ -155,3 +155,50 @@ A delta check of fix 1 suffices.
 
 R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
 ROW: BLOCK SIGN by=knowledge_admin:km2
+
+## Round 3 (rev 3, 4afa6332) — knowledge admin km2 (fork), 2026-11-30, delta round: R-H0p on the whole revision, then round-2 findings against the rev 2 → rev 3 diff
+Contract: active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md, md5 4afa633202febfe3239d4855600f46a2 (verified).
+RULES_AT: 1a605cf HEAD: 791af03 FRAME_DIFF: read
+(Frame diff: SWARM_SETUP §0c gains four process bullets — miss routing, node requests with gate pauses, "Run summaries are read in full … an INVESTIGATE line is resolved first". Nothing on this row's calibration items; the last bullet bears on this task's T6 history and is consistent with the contract's citation of it.)
+
+RULINGS:
+- BEST_STEP L191 (§8): "Anything about more than one step or about the final loss." Touched (the end-loss gap; cause (e)'s multi-step reading). Obeyed: contract L9 "L191 §8 multi-step and end loss not theory: obeyed (fact-based)".
+- BEST_STEP L23 (§1): "… No distributional form (no Gaussian) is assumed. No per-mode trust levels. …" Touched ((b)'s null laws; R1's per-direction χ̂_T). Obeyed: null laws "[illustration], outcomes conditional on them"; R1 "estimates τ² as a diagnostic only, no per-direction gain proposed" (L9, L24, L29).
+- BEST_STEP L189 (§8): "The per-mode form of the expected residual for cross-entropy." Not touched (MSE only). Theorem 12 (L169) is not claimed: "a stand-in for DESIGN M3's per-direction gain, not Theorem 12's χ_k" (L29); "ppool … not BEST_STEP Theorem 12's χ_k" (L9).
+- BEST_STEP L9 / L21 (cap = edge of R; no fraction): touched (cap-set steps). Obeyed: "cap = edge of R, estimated at 0.999·ρ̂₃₂, cap-set, class L/U kept, none 'inside R'" (L9); the 0.999 guard is the owner's labelled guard.
+
+### R-H0p (whole revision): PASS
+- (a)–(f) and R1/R2 restated: (a) the cap, read on cap-set steps of the 0.999·ρ̂₃₂ estimate — an estimate, not R; allowed. (b) a single-common-gain null with outcomes "supported" / "not resolved" only, "Conditional on the null laws" (L24) — a labelled illustration, not a theory result; allowed. (c), (f) logged clip-bias / lag quantities of the stand-in estimator; allowed. (d) code trace; allowed. (e) a fact-based per-step comparison, with arm 2's noise a bracketed stand-in, "Trajectory confound labelled" (L25); the derived η* ratio carries "[truncation: G-weighting of the noise dropped]"; allowed. R1/R2: "MEMORY_GAIN Theorem 3's predictable corrected χ̂_T … a stand-in for DESIGN M3's per-direction gain, not Theorem 12's χ_k" (L29); allowed. No reference optimizer as a bar; no end-loss theory claim; no spread used as an error bound (the bracket is reported as a bracket, and "not resolved" where it spans a factor 2).
+
+### Round-2 findings against rev 3
+1. **R-H0b+ (arm-2 noise stand-in): FIXED.** Rev 3 L25: "Arm 2 logs only g: its Σς̂² is arm 1's scaled by the logged Lb ratio arm 1/arm 2 (1.37–2.89 from k = 75), bracketed between ratio¹ and ratio²; 'not resolved' wherever that bracket spans a factor 2 (expected from k ≈ 75), → R2; trusted unbracketed only at k ≤ 50 (Lb within 6%)." Checked against the logs: arm 2 does log only g (steps_log keys; `gain` per tensor = 0.1000026…, no Σν²/Σς̂²), so the stand-in is needed and R2 measures arm 2's own noise. Lb ratio per step (mse_s{5,6}_a1.json ÷ _a2.json, info.steps_log Lb): within 0.95–1.05 at k ≤ 50 at both seeds (s5 min 0.95 at k 32; s6 1.05 at k 50) — "trusted unbracketed only at k ≤ 50" holds. Text item (author, no re-audit): the bracket (width = the ratio) spans a factor 2 from **k = 77 at s6 but only from k = 227 at s5** (s5 ratio 1.34 at k 75, 1.47 at k 80); per-step range at k ≥ 75 is 1.34–2.96 (s5) and 1.89–2.77 (s6). Give "1.37–2.89" its smoothing/source, and say "from k ≈ 77 (s6), 227 (s5)". The rule is per step, so the decision is unchanged.
+2. **Text: clip-bias range: FIXED.** L23 "(0.035–0.067 k ≤ 100; 0.032–0.067 all phases)".
+3. **Text: T6 summary md5: FIXED.** L17 "T6 summary L32, md5 ab149401…", L20 "ab149401…"; verified: bso_OH1_v4_mse_T6/summary_v4.txt md5 ab1494012c9e5dd4fe6180ca586366af. The four arm JSONs' md5s (a0bf2041…, d9fc47f0…, 18d2a1a1…, 0022cab0…) and summary c356eea4… verified.
+4. **Text: (b) conditional on its null law: FIXED.** L24 "Conditional on the null laws."
+
+### R-H0b: PARTLY_MEASURED — PASS
+The contract: "Split by cause, τ² and arm 2's noise: not measured" (L17). Checked: no τ² or per-direction χ̂_T readout exists in bso_OH1_v4_mse*, knowledge/ or RUNS.md; arm 2's logs carry no noise sums (above). The measured parts are cited with labels (ε-bounds, κ̂_u "measured (preliminary)"; T6 INVESTIGATE; F5, AF2 "stand-ins, context only").
+
+### R-H0b+: PASS
+Clip bias ½√(v_pool/T) 0.035–0.067 (k ≤ 100) against the logged values: agrees (round 2 recomputation). Arm-2 stand-in bracketed against the logged Lb ratio (item 1). R1's target τ̂ ≤ 0.13 is a prediction, not a logged value restated.
+
+### R-H2: PASS — no estimate of R called R ("cap-set", "none 'inside R'").
+
+### R-H11: FAIL (text-only)
+Rev 2 had "Labels: 2 seeds, 1 bench, MSE preliminary; shadow and pool are stand-ins; every bracket with its width." (rev 2 L31). Rev 3 deletes it, and no labels section replaces it (grep: "preliminary" appears only at L12 for decision (2) and L17 for ε-bounds). The stop condition marks causes (a)–(f) "supported / refuted" (L13) — explanations from 2 seeds, 1 bench — and R1/R2 are 1 seed, 100 steps; none is labelled preliminary. An unlabelled claim from < 3 seeds is a FAIL (rubric R-H11).
+Fix: restore the Labels line, and add "R1/R2: 1 seed (5), 100 steps, MSE, preliminary; τ̂ conditional on T = 50".
+
+### R-H12: FAIL (text-only)
+R1/R2's output directory is not named. The given shape (L30) has no OUT_V4, so run_oh1.sh:66 defaults to `$SCRATCH/hn_logs/bso_OH1_v4_mse`, the directory holding this contract's pinned inputs; run_oh1.sh:181 then STOPs ("already has mse_s5_a1.json (use a new OUT)"). So as written the readout has no log path for its numbers. The hook bench/mse_tau_readout.py (not yet in bench/) must also enter the provenance md5 list (run_oh1.sh:125 lists run_oh1.sh, oh1.py, … but no hook).
+Fix: set `OUT_V4=$SCRATCH/hn_logs/bso_MSEgap_R1` (R2: `…_R2`) in the exact line, and record mse_tau_readout.py's and mse_gap_logs.py's md5s in provenance. Code side, for the code auditor: check that YCONMD5 for this contract passes run_oh1.sh's MSE contract-md5 check.
+
+### R-H14: PASS — "Movement: OH1v4, OH1v4_MSE; new item; stuck loop: no" (L38); new evidence (the four MSE runs), so not a loop.
+### R-S1: PASS — "per weight-basis direction", χ̂_T a stand-in. ### R-S2: PASS.
+
+### Required fixes (all text-only; a delta confirmation against the diff, no full round)
+1. Restore the result labels (R-H11), including R1/R2 as 1 seed, preliminary.
+2. Name OUT_V4 for R1/R2, and put both new scripts' md5s in provenance (R-H12).
+3. Text: the Lb-ratio range and its source; the factor-2 crossing is k ≈ 77 at s6 and k ≈ 227 at s5.
+
+R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
+ROW: BLOCK SIGN by=knowledge_admin:km2
