@@ -138,3 +138,52 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0a
 ROW: PASS
 SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0p,R-H00,R-H1,R-H2,R-H3,R-H8
+
+---
+# theory_admin:t6, R-H1b theory-to-code trace: P7 code (2026-11-30; done directly; code read at the lines below, the worker's TRACE.md and CPU smoke used)
+Traced: `$SCRATCH/hn_logs/held/P7/code/bs_optimizer/bench/a1late.py` (md5 61d646c422d2345a29411984be3eb1c2) and `run_a1late.sh` (md5 c4d2afab36ae153eca3a3cf33870e74b), against contract md5 ecec34f603af61446a84ef417b4a3f8d, its ERRATA (T1–T3) and theory/ (DESIGN O1–O4, M2's scope note; ESTIMATORS E5, E6, E8, E9, E10; MEMORY_GAIN §7).
+QUOTE: bs_optimizer/theory/DESIGN.md | Errors in a direction cost in proportion to that direction's eigenvalue; errors in the null space of $G$ cost nothing at order 1
+
+**Item 1, the drift.**
+- The kernel is read through ΨᵀΨ/n by JVP then VJP (lines 205–220), the same non-zero spectrum as K. G = ΨᵀH_ℓΨ/n is stepgap.Gv verbatim, labelled the CE GN stand-in [truncation: loss to order 2].
+- δ on random probes and on top-8 Lanczos vectors are reported separately. Principal angles come with the eigengap. SOAP's v and Q drift are reported in SOAP's basis. The displacement root test carries the M2 scope label (LAB_D, line 85).
+- These are descriptive readings, as the contract now says. No decision rests on a drift-to-T/K/L map. Agrees.
+
+**(e), the gain's drift.**
+- ν = ĝ − SOAP's bias-corrected m [truncation: no transport].
+- ς̂² = the per-sequence variance on the step's own batch ÷ B, with 31 dof. That is MEMORY_GAIN reading (b), within batch, so c ≠ 0 and the χ = 0 values are law-free.
+- g from a boxcar of t−T..t−1, the current reading excluded (gain_at, lines 567–576). (1 + b) is omitted and labelled (errata T3); b is logged.
+- v̂_pool and ġ come from the trailing 2T steps, with a block bootstrap. Agrees with §7, as labelled.
+
+**Item 3, the old P4.**
+- I_K = the equal-weight mean of K batch gradients at θ_k, with "seen" flagged per batch (lines 852–864). It is labelled a stand-in, not M1–M2's conditional mean (E5).
+- The K rule ranks dec_F(I_K)/cost(K) with cost = c₀ + (K − 1)·3F (lines 890–919), as my round-4/5 fixes asked. "Cap-set" gives "conditional on the cap estimate". "Not resolved" when the top two are within one paired-bootstrap sd, a disclosed setting.
+- The E6 fit is descriptive, read in R-H2b order with E5 first, with E6's truncations and isotropy labelled (lines 921–933).
+- The O4 readout uses disjoint halves of F, so it is not in-sample. Agrees.
+
+**Item 2, the lags.**
+- u_L = −G_{k−L}⁺P ḡ, labelled "[stand-in: kernel lag L] … never the theory's kernel (CHARTER line 393)" (LAB_O, line 86). That is the owner's "Allow, labelled".
+- E9: the known exact null directions of θ_{k−L} are removed before the solve. The removed share |P_null ḡ|/|ḡ| and the CG residuals at 64 and 250 are logged.
+- e(L) = ½(u_L − u_0)ᵀG_k(u_L − u_0) / (u_0's order-1 decrease) (lines 1095–1099). This is O3's excess [Φ₁, R dropped], against the CG(250) iterate u_0, labelled as such.
+- δ_G(k, L) is reported beside e(L) as a different measure (errata T1).
+- L = the largest lag with e(L) < 0.2. The per-flop figure averages the decrease over lags 0..L−1 and amortises the operator over L (lines 1104–1119), as round 5's fix 7b asked.
+- (ref) is labelled a stand-in (Theorem 10.4's case), not d*. Agrees.
+
+**E10 and labels.**
+- A non-finite value is checked as a bug and labelled "(i) left R or unclassified".
+- The ACCOUNTS (7) label replaces a1s1b_red's "2–9%" at run time (lines 80–83).
+- Flops use series_flops only (the ruling), with a1s1b_red's counter written as "upper bound, not used". Agrees.
+
+**Rulings on the named readings:**
+- **N1b, CG on Gu = −Pḡ with products Aᵀ(Av): accepted.** G is PSD, and the right-hand side is projected into the range as far as the known null directions go. CG from 0 then converges to the least-norm solution, E9's object, in exact arithmetic. Call it "CG on the projected normal equations", not "CGLS". Data-dependent null directions are [open] and not projected; the logged residual shows them.
+- **N3, T_avg as the smallest T with T\*(T) ≤ T: accepted.** It is the self-consistent window, since T\* is read with the same window it sets. If none exists in the history, "not resolved; T_max" is labelled. Label the result "[plug-in fixed point]".
+- **N6, the (m-T) filter: accepted.** Its gain must come from its own innovations: MEMORY_GAIN §1's ν is the reading minus the prior the filter actually uses. Its window T_avg comes from SOAP's sums at that state; label it "[stand-in: T from SOAP's sums]". m₀ = 0 and g = 1 while the window is empty are disclosed initial conditions.
+- **N9, cost(L) = c_base + CGIT·3F/max(L, 1): accepted as an interim, disclosed cost model.** It amortises the operator over L, and at L = 0 the operator is recomputed every step. The design-scale operator cost is not fixed by the contract, so the per-flop figure is labelled "conditional on the cost model".
+- **N5, for the knowledge admin:** diag.py:79 (F5's code) bias-corrects with step − 1 where soap.py uses step. If confirmed, F5's prior is one correction step off. That matters only for comparisons with F5, not for this trace.
+- **N8, non-blocking:** item 1's cost is about 6e13, not 3.7e13; the total is about 4.3e14 against 4e14. Restate the cost (R-H8 text, author).
+- The other choices (N2, N4, N7, N10–N13, N15, N16) are disclosed and accepted. N17, the GPU incident, is for the main agent's record.
+R-H1b: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0a
+ROW: PASS
+SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0p,R-H1,R-H1b,R-H2,R-H3,R-H8
