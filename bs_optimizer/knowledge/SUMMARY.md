@@ -44,12 +44,12 @@ Per-optimizer pages: `soap/SUMMARY.md`, `adam/SUMMARY.md` and `muon/SUMMARY.md`.
 
 ## Unexplained differences, and whether an open task covers each (R-S2)
 
-- Why SOAP fails abruptly and seed-dependently on MSE above about 0.02: A2 is done (branch C, mixed, preliminary) without explaining it, and its follow-ups have no task; no open task [F1c, F14, F15].
-- Why SOAP's early MSE steps go far further past the estimated edge than Adam's (at different rates): no task [F2, AF1].
-- Why Adam is often short of its line optimum on CE but not consistently on MSE: A3 stage 2a, not yet run (A3's file says so; STATUS.json marks A3 done) [AF1, F3, AF3].
-- Why the equal-flop difference has opposite signs on CE and MSE: no task; A3 stage 2a measures one part of it [AF4].
-- Why both optimizers' MSE end losses are non-monotone in the rate at single seeds: no task (A2, which covered SOAP only, is done) [F14, AF3].
-- Why the measured gain differs from the fixed $1-\beta_1$: on hold as OH5 for SOAP; no task for Adam [F5, AF2, OH5].
-- Why the re-implementation differs from published SOAP: A4 was not created; the owner's confirmation is pending [C6, C11].
-- Whether the linearised estimate of R is reliable enough to compare optimizers by: A1-T-rootlin (proposed) covers SOAP; Adam's `edge_lin` values are linearised only and no task covers them [F12, AF1].
-- Why Muon's end loss depends far more on its auxiliary Adam rate than on lr_M: no task explains it; the joint tuning (gate P6, contract rev 7 blocked for one fix round) only measures it [MF1].
+- Why SOAP fails abruptly and seed-dependently on MSE above about 0.02: A2 is done (branch C, mixed, preliminary) without explaining it, and its follow-ups have no task; no open task [F1c, F14, F15]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R1)
+- Why SOAP's early MSE steps go far further past the estimated edge than Adam's (at different rates): no task [F2, AF1]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R2)
+- Why Adam is often short of its line optimum on CE but not consistently on MSE: A3 stage 2a, not yet run (A3's file says so; STATUS.json marks A3 done) [AF1, F3, AF3]. COVERED: A3
+- Why the equal-flop difference has opposite signs on CE and MSE: no task; A3 stage 2a measures one part of it [AF4]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R3)
+- Why both optimizers' MSE end losses are non-monotone in the rate at single seeds: no task (A2, which covered SOAP only, is done) [F14, AF3]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R4)
+- Why the measured gain differs from the fixed $1-\beta_1$: on hold as OH5 for SOAP; no task for Adam [F5, AF2, OH5]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R5)
+- Why the re-implementation differs from published SOAP: A4 was not created; the owner's confirmation is pending [C6, C11]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R6)
+- Whether the linearised estimate of R is reliable enough to compare optimizers by: A1-T-rootlin (proposed) covers SOAP; Adam's `edge_lin` values are linearised only and no task covers them [F12, AF1]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R7)
+- Why Muon's end loss depends far more on its auxiliary Adam rate than on lr_M: no task explains it; the joint tuning (gate P6, contract rev 7 blocked for one fix round) only measures it [MF1]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R8)
