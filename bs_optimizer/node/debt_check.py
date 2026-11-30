@@ -72,10 +72,16 @@ for x in _st["directions"]:
     note = os.path.join(BSO, "active/gates/notes/%s_active.md" % tid.replace("_", ""))
     cons = re.findall(r"^CONSOLIDATED: (\S+)", open(note, errors="replace").read(), re.M) if os.path.exists(note) else []
     blocked = bool(cons) and cons[-1].startswith("BLOCKED")
+    passed = bool(cons) and cons[-1].startswith("ALL_FOUR_PASS")
+    # owner 2026-11-30: "things need to be staged immediately if they are signed off on. The only excuse is
+    # waiting for compute": a signed contract needs its code/RUN lines worked on; an approved task needs a node
+    # request sent to the owner (recorded as an assignment).
     actionable = (stt == "proposed" and not nxt.lower().startswith("owner:")) or \
-                 (stt == "contract_pending_audit" and blocked)
+                 (stt == "contract_pending_audit" and (blocked or passed)) or stt == "approved_to_run"
     if actionable and tid not in assigned:
-        why = "blocked, needs a revision" if blocked else "proposed"
+        why = ("blocked, needs a revision" if blocked else "signed by all four, needs its code/RUN lines"
+               if stt == "contract_pending_audit" else "approved to run, no node request sent to the owner"
+               if stt == "approved_to_run" else "proposed")
         debt.append(("active", "task %s (%s) has no fork or worker assigned (ASSIGNMENTS.json)" % (tid, why)))
 
 # finished runs without SCORED or a RUNS row
@@ -132,6 +138,27 @@ else:
         ok = any(c in open_ids for c in cov) or any(os.path.exists(os.path.join(BSO, r)) for r in req)
         if not ok:
             debt.append(("knowledge", "unexplained difference with no open task or filed request (R-S2): %s" % b[:90]))
+
+# coordinator: signed code staged but not installed while nothing runs (owner 2026-11-30: install at once)
+_running = subprocess.run(["squeue", "-u", os.environ.get("USER", ""), "-h", "-o", "%j %T"], stdout=subprocess.PIPE,
+                          universal_newlines=True).stdout
+_busy = any(l.startswith("bso") and "RUNNING" in l for l in _running.splitlines())
+import hashlib
+held = os.path.join(os.environ.get("SCRATCH", ""), "hn_logs/held")
+for code_dir in glob.glob(os.path.join(held, "*/code")):
+    tid = os.path.basename(os.path.dirname(code_dir))
+    note = os.path.join(BSO, "active/gates/notes/%s_code.md" % tid)
+    note_txt = open(note, errors="replace").read() if os.path.exists(note) else ""
+    for f in glob.glob(os.path.join(code_dir, "bs_optimizer/bench/*")) + glob.glob(os.path.join(code_dir, "bench/*")):
+        inst = os.path.join(BSO, "bench", os.path.basename(f))
+        if not os.path.isfile(f) or not os.path.isfile(inst):
+            continue
+        h = hashlib.md5(open(f, "rb").read()).hexdigest()
+        if h == hashlib.md5(open(inst, "rb").read()).hexdigest() or h not in note_txt:
+            continue
+        if os.path.getmtime(f) > git_time(inst):
+            debt.append(("coordinator", "signed staged code %s/%s (%s) not installed%s" % (tid, os.path.basename(f), h[:8],
+                         " (a node session is running: install when it ends)" if _busy else ": install now")))
 
 # coordinator (owner 2026-11-30: "this is a job for the coordinator or its forks"): STATUS.json, PROGRESS.md,
 # AUDIT_LOG.md kept current.
