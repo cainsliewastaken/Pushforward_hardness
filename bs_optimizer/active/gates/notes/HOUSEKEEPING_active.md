@@ -242,3 +242,40 @@ Non-blocking:
 2. T-c effort: "small" (L99) vs "small to medium" (L115).
 3. INDEX.md header count 27 → 28, after Job 3's file (for the Job 3 check).
 SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=CONFIRMED by=active_admin:am items=1,2,3,4,5
+
+---
+## Check of A1/A6 review 2026-11-30_1313 (active_admin:am, separate fork, did not write it), HEAD 556caf9
+RULES_AT: 1919c28 HEAD: 556caf9 FRAME_DIFF: read
+File checked: bs_optimizer/active/inbox/2026-11-30_1313_active-admin-am_A1-A6-review.md, md5 e43f3ce9f8a94f33a9302300b0934795 (uncommitted). Frame diff read: CHARTER node-approval line (2026-11-30); SWARM_SETUP §0c (L40: a proposed task with no open assignment is active debt; waiting on settle conditions or the owner is not). Neither changes the checks below.
+
+1. **R-H0p on the whole file: FAIL (one item), otherwise sound.**
+   - No bar, no ranking, no end-loss or multi-step theory claim; corners and d_(1) stay stand-ins (L19); P5's owner hold (CHARTER L396) and P7's ownership of the late phase are respected (L12).
+   - **Not raised: an owner decision the A1 hold sets aside.** CHARTER §3 L28–30 (owner, 2026-11-29): "stages 1–3 below are worked on at the same time, in parallel; neither waits for the other", and the owner's "stages 1-3 should be current being worked on, in parallel". A1 is the stage 1–3 direction. Putting it on hold until a design asks for it (L14–17) makes stages 1–2 wait on design, the reverse of that ruling. The file never cites §3. The hold can still be the right call (L10–13 give reasons), but it has to be put to the owner as an OWNER QUESTION: naming the ruling, the proposed hold and what depends on it. It cannot be a status change the owner batch absorbs silently.
+   - **Settle condition 1 (L15) carries an owner tolerance outside its scope.** "R at factor 2 by the root test or pool (F21, owner's factor 2, L397)": CHARTER L397 sets factor 2 for P1's cheap R estimate, which "the design uses ... as a guide". A reopened stage 2 is the reference ladder, not design guidance; its R precision is whatever that contract's decision needs (R-H00, R-H2a). Pre-fixing factor 2 there carries an owner decision beyond its scope.
+2. **A1 reasons at HEAD: mostly true; two text errors.**
+   - F20's memory share: verified, knowledge/soap/FACTS.md L485 "0.954 as measured; with c at θ_150 anywhere from 0 to 2× its value it is 0.92–0.97". The redo trigger is L486. The tensors exist (/pscratch/sd/c/cainslie/hn_logs/bso_A1s3_r1/s150/tensors/: corner_a–d, g_D, 6 files). The corner-c redo cannot change the effort split: TRUE.
+   - **L11 misstates the designs in flight:** "use an order-1 direction with O5's order-k line scale capped at the root-test estimate". OH1 v4 rev 3.1 uses the order-1 jvp scale η* of DESIGN O4 (L8 "order 1 (O4 scale, …)"; L48), capped at 0.999·ρ̂₃₂ (L51). OH1v4_MSE rev 2 changes only the cap's point set (L13). P7 rev 3 is a measurement contract, not a design step (L100: "OH1 v2's line step k = 2 was a design-step line, not these directions"). The conclusion holds and is stronger: no signed contract chooses a series order, so A1's ladder feeds no current decision. Fix the wording.
+   - MSE/late items belong to P5 (on hold, ON_HOLD #p5, CHARTER L396) and P7 (rev 3, late phase): TRUE.
+   - Settle conditions 1–3 are concrete and checkable (a contract choosing the series order; a contract citing O at θ_150 as an operator effect; an MSE split with a why question): PASS, apart from the factor-2 item in 1.
+   - R-H14 (L18): active (proposed) → active (on hold) moves within one directory and brings new evidence (F20's bound, P5's hold, P7, F21). Not a stuck loop: PASS.
+3. **A6 → "not needed now": routing PASS; two text errors.**
+   - F2/F8 → T-a: routing proposals rev 3 L18 ("F2, F8, AF1 go to T-a") and L30–42 (a2, T-a): TRUE.
+   - F6/F7 → OH4: ON_HOLD #oh4 settle ("several states, both losses, 3 seeds"): TRUE. F9 → OH2: ON_HOLD L170 (the F9 bound re-derived on the full GN quadratic): TRUE.
+   - F5 read by OH1 v4 (rev 3.1 L76–77, L108, L152, L186) and P7 (rev 3 L93–95, L119): TRUE, as a band labelled preliminary. A 3-seed F5 could narrow the band in OH1 v4's pre-run check (L108), but that check judges only a value "of 0.4 or more", far outside either band, so no pending decision changes. PASS.
+   - **L23 overclaims:** "F20 ... replaces ... F6/F7's operator question at those states". F20 L483: "O at θ_150 (0.001126) is undetermined in sign"; O rests on corner c, a stand-in (F20 CG label). A1 L3 / closed admin: "P2 does not settle OH4". F20 replaces F4's role (cos(m, g_D) at two tuned states: TRUE), not the operator question. L27 routes F6/F7 to OH4 anyway, so the conclusion holds. Fix the wording.
+   - **L24 label:** "F16, F17 (tuned rate, 3 seeds)". F17's labels: "seeds 5 and 7 admissible, seed 6 not admissible ... preliminary" (FACTS L398). Write F17 as 2 admissible seeds.
+4. **Stale records: all three verified.**
+   - A1 L3 ends "stage 1b/2 predictions never scored". knowledge/RUNS.md L114 (a1s1b_full) and L158 (s2_full_r6) have "yes (F18)" / "yes (F19 …)" and flag the contradiction with A1:3.
+   - STATUS.json A1 next: "stage 3 / an MSE late state, after four-admin audit (active admin: late-state task R-H00 FAIL on CE, re-point to MSE)" (updated 2026-11-29). Stale against P5's hold and P7.
+   - STATUS.json A6 next: "contract; F8 reuse waits for A1-T-rootlin" (2026-11-28). A6 L14–18 still require the exact {m̂<1} cap and wait on the 1b code. Both predate CHARTER L24 (simplest method, 2026-11-29) and T-a.
+   - All three are for the coordinator (STATUS.json is coordinator-only) and the active admin (A1 L3).
+5. **INDEX.md L32 row: PASS** (file, task, md5 e43f3ce9, uncommitted, status "proposal for the owner, unopened; unaudited", nothing moved). **Header count: FIX for the coordinator.** L2 says "27 files"; `ls active/inbox` (excluding merged/) has 28 at HEAD 556caf9. Not edited here, per the brief.
+
+VERDICT: FIX
+1. Add an OWNER QUESTION: CHARTER §3 L28–30 (stages 1–3 in parallel with design, owner 2026-11-29) against the proposed A1 hold. State what the hold sets aside (stage 1b/2 reference and ladder) and what depends on the answer (whether A1 counts as active debt under SWARM_SETUP §0c L40, or as on hold).
+2. Settle condition 1 (L15): replace "R at factor 2 ... (owner's factor 2, L397)" with "R at the precision that contract's decision needs (R-H00, R-H2a); P1's factor 2 (L397) is for design guidance".
+3. L11: the designs in flight use DESIGN O4's order-1 scale η* capped at 0.999·ρ̂₃₂ (OH1 v4 rev 3.1 L48, L51; OH1v4_MSE rev 2 L13); P7 is a measurement contract. No signed contract chooses a series order.
+4. L23: F20 replaces F4's role only. Its operator part is undetermined at θ_150 (F20 L483, corner c stand-in), and F6/F7 stay with OH4 (A1 L3: "P2 does not settle OH4").
+5. L24: F17 has 2 admissible seeds (5, 7), preliminary (FACTS L398).
+6. For the coordinator, no change to this file: INDEX.md header count 27 → 28; the three stale records in check 4.
+SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=FIX by=active_admin:am items=R-H0p,A1-reasons,A6-reasons,INDEX-count
