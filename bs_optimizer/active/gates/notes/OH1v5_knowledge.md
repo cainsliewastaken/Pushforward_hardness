@@ -177,3 +177,37 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0b
 ROW: BLOCK
 SIGN gate=OH1v5 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km2 contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## rev 2.5 (56b454932f1b1301ea320f9b5e8334f4), delta round — knowledge_admin:km2 (fork of the calibrated knowledge master km2), 2026-11-30
+Brief: COORD term 2 (socket 1946880, checked against ROSTER.json). Contract md5 verified: md5sum = 56b454932f1b1301ea320f9b5e8334f4. Diffed against rev 2.4 (2afcd1df…): changes at L1–3 (header), L13 (SE convention), L25–26 (item-0 debug values), CHANGES block; decision, method and rules unchanged.
+RULES_AT: 1a605cf HEAD: 84f8592 FRAME_DIFF: read (SWARM_SETUP: 5 added lines, §0c misses routed, node requests list pauses, run summaries read in full, failure-series calibration; none bears on this audit)
+Decision (the active note's DECISION line): whether the next memory task targets (T) the transport, carrying gnf into the interim design, or (H) the rest (order ≥ 2 drift, p7_item1).
+
+RULINGS (BEST_STEP §0–§1, §8, touched by this contract):
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the 0.999·ρ̂₃₂ factor is the labelled guard on an estimate (charter appendix L391, L395), not an input of the theory's step; order-1 transport is stated as a truncation with ktr a parameter.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed: the sum bound is stated as "a Cauchy–Schwarz upper bound, no t level" (L13); no Gaussian level is used to decide on any logged seed.
+- L189 "The per-mode form of the expected residual for cross-entropy." and L191 "Anything about more than one step or about the final loss." Obeyed: q̂, D̂, N̂_T, Ŝ_T are "plug-ins, never M4's q" (L56); no end-loss claim is called theory.
+
+R-H0p (whole rev 2.5): PASS. The options (T) transport / (H) the rest are readings of measured plug-ins, not theory objects treated as design choices; the gain is a weight-basis stand-in; "inside the estimates is never inside R" (Method); divergence classes per E10 item 5.
+
+Rev 2.4 findings against the diff:
+1. Fix 1 (R-H0b+, SE convention): FIXED. L13 now: "On every logged seed of both losses max_{j∈I} B_j = 134–147, so the pooled series has 2 blocks (1 dof) and the sum bound (a Cauchy–Schwarz upper bound, no t level) decides; the 4-dof / ≈ 88% two-sided level of 5 blocks of 60 steps applies to no logged seed." Checked against debug_run2/item0_{ce,mse}_debug.out: common blocks of 134, 147, 144 (CE s5/6/7) and 134, 138 (MSE s5/6), 2 blocks each, "DECIDES: bound (common has < 3 blocks)" at every seed.
+2. Fix 2 (R-H0b, item-0 debug values): FIXED. L25 gives CE excluded share 0.490 / 0.224 / 0.366, branch 1 yes 3/3, bound SE/q̂ 0.107 / 0.130 / 0.079, branch 2 at 2 of 3; MSE s5/s6 share 0.493 / 0.133, SE/q̂ 0.089 / 0.236, "s7 not logged"; L26 states the expected CE reading as "from debug data already seen, not a result". Every number equals debug_run2/item0_ce_debug.out L25–29, L54–58, L83–87 and item0_mse_debug.out L25–29, L54–58, and the CE LOSS line ("branch 2: SE/q^ > 0.1 at 2 of 3 seeds ... no arm-5 run on this loss"). Labelled DEBUG, unaudited; MSE stated as 2 seeds with s7 not logged (R-H11 PASS; the MSE "arm 5 may run" is not taken as a decision, and L37 waits for the MSE arm-1 logs).
+3. Fix 3 (R-H12, md5s): md5s CORRECT, PATHS WRONG at HEAD. The worker reorganised $SCRATCH/hn_logs/held/OH1v5/code/ at 14:49–14:52, after rev 2.5 (14:45). md5sum now gives:
+   - code/smoke/item0_ce_debug.out = c2bf5c17d2845540af103f3f40a1c5e5 (the round-1 output), not the cited b1708b8b…; b1708b8b7a25ccd5cbcd03325434bbed is code/debug_run2/item0_ce_debug.out.
+   - item0_mse_debug.out (ad4ebe97f4bc8c03c3ab81eee74b6391) is code/debug_run2/item0_mse_debug.out; there is no code/smoke/item0_mse_debug.out.
+   - TRACE.md: the cited 47635e41d0ba1ab45529ee273bbb930c is now code/debug_run1/staged_round1/TRACE.round1.md (its L85–L94 hold the cited table); code/TRACE.md is now 52d13e6c07d84983735bee94f47ac182.
+   - oh1v5_q.py 3466737b6c5bffffbdb4cbe299303367 = code/debug_run2/oh1v5_q.py = bench/oh1v5_q.py: matches.
+   - Round 1 rebuilt with its original md5s: code/debug_run1/item0_ce_debug.out c2bf5c17d2845540af103f3f40a1c5e5 and item0_mse_debug_s5s6.out a2a097075960512bf49bdeb31e022e62: match; run by debug_run1/oh1v5_q.py 69586e73ad0df69fe81913f2c588be0c. code/MD5SUMS (d2239b57…, 14:52) now lists debug_run2/ and smoke/ correctly, so the earlier "MD5SUMS stale" flag is closed.
+   A reader following L25's path with its md5 gets the round-1 file under the cited rev-2.4 md5: a traceability FAIL (R-H12), text-only.
+4. RUNS.md rows 391–394 pointed at the old paths; a correction section is appended at the end of knowledge/RUNS.md (rows unchanged; new paths and md5s; numbers re-read and unchanged).
+
+R-H0b: PARTLY_MEASURED (item 0 computed as debug; D̂, N̂_T and q̂ under gnf not measured). R-H0b+: PASS (the stated SEs and shares equal the logged values). R-H2: PASS (q̂ etc. plug-ins; R only by estimate, guard labelled). R-H11: PASS (debug, unaudited, MSE 2 seeds). R-H12: FAIL (paths, item 3). R-H14: PASS (OH1 v5 is a new entry on OH1v4's results; no loop). R-S1: PASS ("weight-basis", "kernel mode" not conflated). R-S2: PASS.
+
+Required fix (text-only; a delta confirmation is enough, no full round): in L25 replace the paths by code/debug_run2/item0_ce_debug.out (b1708b8b…), code/debug_run2/item0_mse_debug.out (ad4ebe97…), and give TRACE as code/debug_run1/staged_round1/TRACE.round1.md (47635e41…, L85–L94) or cite the current code/TRACE.md with its md5 52d13e6c… and line numbers; name the round-1 files as code/debug_run1/item0_ce_debug.out (c2bf5c17…) and item0_mse_debug_s5s6.out (a2a09707…).
+
+QUOTE: bs_optimizer/knowledge/RUNS.md | Pooling rule rev 2.4 (ruling F2): decision SE = the pooled series' block SE (common)
+R-H0b: PARTLY_MEASURED
+SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=56b454932f1b1301ea320f9b5e8334f4 items=R-H0b
+ROW: BLOCK
+SIGN gate=OH1v5 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km2 contract_md5=56b454932f1b1301ea320f9b5e8334f4 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2

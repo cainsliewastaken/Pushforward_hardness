@@ -425,3 +425,11 @@ E10 item 5 (exact): a step inside R cannot diverge. Checked by k5: `bso_slurm/ar
 - **No (ii-c) case** exists in this ledger: no divergence with every step logged inside R. (Owner, 2026-11-29: a divergence with every step inside R is a software bug.) None is open here, so nothing triggers R-H7.
 - **For future rows:** a run whose arms can diverge must log per step the scale, ρ̂ with its order, and an inside flag; a divergence row without them is classed "undetermined" (to the active admin for R-H8/R-H10).
 
+
+## Correction to rows oh1v5_item0_* (lines 391–394), knowledge_admin:km2, 2026-11-30 (append only; the rows are unchanged)
+The worker reorganised `$SCRATCH/hn_logs/held/OH1v5/code/` at 14:49–14:52, after those rows were written. Where the files are now, by md5 (checked with md5sum by the knowledge admin; `code/MD5SUMS` d2239b57… at 14:52 lists the same files):
+- oh1v5_item0_ce_debug (round 1): `code/debug_run1/item0_ce_debug.out` c2bf5c17d2845540af103f3f40a1c5e5, run by `debug_run1/oh1v5_q.py` 69586e73ad0df69fe81913f2c588be0c; a copy with the same md5 is back at `code/smoke/item0_ce_debug.out`. Its numbers are in `debug_run1/staged_round1/TRACE.round1.md` (47635e41d0ba1ab45529ee273bbb930c) L85–L94. Row 391's "overwritten" now means "rebuilt": the file is on disk again with its original md5.
+- oh1v5_item0_mse_debug (round 1): `code/debug_run1/item0_mse_debug_s5s6.out` a2a097075960512bf49bdeb31e022e62 (also at `code/smoke/`). Row 392's "no longer on disk" is superseded.
+- oh1v5_item0_ce_debug_r24: `code/debug_run2/item0_ce_debug.out` b1708b8b7a25ccd5cbcd03325434bbed, by `debug_run2/oh1v5_q.py` 3466737b6c5bffffbdb4cbe299303367 (equal to `bench/oh1v5_q.py`); the path in row 393 (`code/smoke/`) now holds the round-1 file c2bf5c17….
+- oh1v5_item0_mse_debug_r24: `code/debug_run2/item0_mse_debug.out` ad4ebe97f4bc8c03c3ab81eee74b6391; it is not in `code/smoke/` (row 394's path).
+- The current `code/TRACE.md` is 52d13e6c07d84983735bee94f47ac182, not 47635e41…. The numbers in rows 391–394 are unchanged: CE SE/q̂ bound 0.107 / 0.130 / 0.079, MSE 0.089 / 0.236, excluded share 0.490 / 0.224 / 0.366 (CE) and 0.493 / 0.133 (MSE), all re-read from `debug_run2/item0_{ce,mse}_debug.out`.
