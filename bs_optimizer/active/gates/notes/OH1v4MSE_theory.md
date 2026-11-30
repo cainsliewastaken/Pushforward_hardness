@@ -51,3 +51,16 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OH1v4_MSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0a
 ROW: PASS
 SIGN gate=OH1v4_MSE role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8
+
+---
+# theory_admin:t6, diff-confirm: OH1v4_MSE rev 2 (md5 fa272f218e0563c44ea6325b95e44c96, 2026-11-30)
+- Confirmed as asked:
+  - L145 and L40 are cited, not L23 (line 9);
+  - the pool is labelled "a stand-in for the data's inputs" (line 15), with a content-hash disjointness check added;
+  - the wall comes from T6's measured 0.7 s/step: about 3 s/step and about 30 min per run (line 47);
+  - F21 is cited by id.
+- Nothing else changed in meaning. R-H0p PASS; ROW PASS. R-H1b stays a precondition before GPU (the capset=pool code trace).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v4_MSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0a
+ROW: PASS
+SIGN gate=OH1v4_MSE role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8

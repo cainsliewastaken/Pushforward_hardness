@@ -51,3 +51,23 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=OH1v4MSE role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:k5 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0b
 ROW: FAIL
 SIGN gate=OH1v4MSE role=knowledge rule=ROW verdict=FAIL by=knowledge_admin:k5 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+---
+## OH1v4_MSE rev 2 (md5 fa272f218e0563c44ea6325b95e44c96): knowledge admin k5, delta check against round 1, 2026-11-30
+RULINGS: unchanged. L40 and §2 are now cited (with L145) in place of L23 (line 57). Obeyed.
+
+**R-H0p: PASS.** The pool is labelled "a stand-in for the data's inputs" (line 15). No other premise changed.
+
+**Round-1 fixes:**
+1. **Fixed (R-H0b+, R-H12).** Line 15: "Disjointness of the 256 and 1024 pools from that seed's training stream and F1c's 512 scoring set is checked by sequence-content hash; overlap counts are printed and logged in provenance with the hash-lis[t md5]", with stop or redraw on overlap. F17 is in Lookups (line 57).
+2. **Fixed (R-H0b).** F21 is cited by id (lines 2, 5, 29). F1c MSE and OH1 v2's binds 328/217/100 of 600 are named (lines 29, 58).
+3. **Fixed (soft).** Line 2 now reads "on CE, at F21's points".
+
+VERDICT: PASS
+
+DECISION: the cap the MSE design step uses in OH1 v4, and in later MSE design work.
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | **Labels:** measured; CE, rate 0.025; seeds 5 and 7 admissible, **seed 6 not admissible** (below); **preliminary**.
+R-H0b: PARTLY_MEASURED
+SIGN gate=OH1v4MSE role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:k5 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0b
+ROW: PASS
+SIGN gate=OH1v4MSE role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2

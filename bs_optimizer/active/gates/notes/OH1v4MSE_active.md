@@ -45,3 +45,18 @@ Correction (active admin a4, same md5): R-H5 is FAIL on my row too, which I miss
 ROW: BLOCK
 SIGN gate=OH1v4MSE role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0p,R-H5,R-H8
 CONSOLIDATED: BLOCKED (closed, knowledge, active)
+
+---
+# Diff-confirm: OH1v4_MSE rev 2, md5 fa272f218e0563c44ea6325b95e44c96 (active admin a4, 2026-11-30)
+My four fixes:
+1. Factor 2: L16 "a factor 2 on ρ (owner, commit cd6af47)". The owner has since confirmed it (CHARTER: "**P1 tolerance** (2026-11-30): owner chose "Factor 2 is fine""), so the attribution is now correct. FIXED.
+2. Wall: L47 "about 3 s/step (2–4), about 30 min per run; 7 runs on 4 lanes in 2 rounds, about 1 h", from T6. FIXED.
+3. F21 cited by id (L2, L5, L29, L57). FIXED.
+4. Lookups: L58 adds "Tried before / what is different / movement" (OH1 v2 MSE, P1 revs, F15; why it can change the answer; "stuck loop: no"). FIXED.
+Non-blocking item: L9 now cites §7 L145 ("the step may use anything target-free, R included"). Done.
+R-H0p on the whole revision: PASS (the pool is a stand-in, the estimate is never R, spreads are not bounds, no end-loss reading against theory). Row: all PASS.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v4MSE role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=OH1v4MSE role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3

@@ -48,3 +48,15 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=OH1v4MSE role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0c
 ROW: FAIL
 SIGN gate=OH1v4MSE role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=8abd360f3cb54681ddc273ab771754e7 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+Rev 2 diff-confirm (md5 fa272f218e0563c44ea6325b95e44c96, checked; closed_admin:c4, 2026-11-30). The R-H5 finding is fixed:
+- L58 now has the Tried-before / what-is-different / movement line: OH1 v2's MSE arms with their carried batch cap and the beyond=real arm; P1 revs 1–8 and rev 12 (F21); F15; and "Every earlier MSE cap was batch-only ... can change the answer". Movement: OH1, no move, no stuck loop.
+- F21 is cited by id (L2, L5, L29, L57).
+- The L23 cite is replaced by L145 ("everything target-free (... R)") with L40 and §2. That resolves my non-blocking note.
+The other changes (the pool as a stand-in, the disjointness check, the wall from T6, the factor 2 cited to the owner) touch nothing on my row. R-H0p is still PASS on the whole contract, and R-H0c is NOT_DONE_BEFORE.
+DECISION: the cap the MSE design step uses in OH1 v4, and in later MSE design work.
+QUOTE: bs_optimizer/closed/SUMMARY.md | No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=OH1v4MSE role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0c
+ROW: PASS
+SIGN gate=OH1v4MSE role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
