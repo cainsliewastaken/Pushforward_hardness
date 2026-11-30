@@ -129,3 +129,49 @@ SIGN gate=OH1v5 role=active rule=ROW verdict=PASS by=active_admin:am contract_md
 ## Consolidation (active admin am, 2026-11-30), md5 65b2c0ea4ad952744b2b15e8a41f7607
 Notes on this md5 at HEAD de1ee8e: closed (R-H0c NOT_DONE_BEFORE, ROW PASS; committed f4e00a4), knowledge (R-H0b PARTLY_MEASURED, ROW PASS; committed 832f7d4), active (R-H00 PASS, ROW PASS; this note). The theory note on 65b2c0ea… is not in OH1v5_theory.md.
 CONSOLIDATED: PENDING (theory note on 65b2c0ea… missing)
+
+---
+# Check: OH1 v5 rev 2.1, md5 f784767ad43a81e6db51dbc946dbbf36 (active_admin:am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: 3d6bbd3 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.1.md
+DECISION: whether the next memory task targets (T) the transport, carrying gnf into the interim design, or (H) the rest (order ≥ 2 drift, p7_item1).
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.1.md | Item 0 checks a necessary condition only: it bounds the denominator q̂₁'s part of Ŝ_T's error
+Frame diff 1919c28..HEAD read: CHARTER (+3: node approvals, signed work moves at once) and SWARM_SETUP §0c (standing jobs, debt). Nothing in them changes this audit. md5 of rev 2.1 confirmed f784767a…; rev 2 is 65b2c0ea…; diff rev 2 → 2.1 checked line by line (header, L8, L11–L14, L26, L30, L34, L40, L54, CHANGES).
+
+## R-H0p on the whole revision: PASS
+Unchanged from the rev-2 delta: q̂, D̂, N̂_T, Ŝ_T labelled plug-ins, never M4's q (L54); cap and guard as OH1 v4; no end-loss theory; the 2-SE thresholds disclosed as interim (L13, L54). The new lines add no theory claim: L14's bound (≤ 0.05 = 0.1 × 0.5) is arithmetic; L34 labels the dropped N_d.
+
+## Items from the committed delta notes on 65b2c0ea…
+- theory N1(a) / active T1 (L13 overstated item 0): L14 "Item 0 checks a necessary condition only … The numerator … exists only after arm 5". FIXED.
+- theory N1(b) (branch 2 per-seed SE): L8, L11 "per-seed block SE … at 2 or more of the 3 seeds (branch 3 reads per seed)". FIXED.
+- theory N1(c) (check the first arm-5 seed's Ŝ_T SE before seeds 6–7): L12 "Seed 5 runs first; if its late block SE of Ŝ_T exceeds 0.1, seeds 6–7 do not run". FIXED.
+- theory N1(d) (state the dof): L13 states 5 blocks of 60, 4 dof. NOT FIXED AS STATED, see finding F1.
+- theory N2 (N_d): L34 "[first order; gnd's own noise N_d dropped, gnd being a function of T-smoothed λ̂]". FIXED.
+- theory N3 (one Ŝ_T band): L14 and L41 both 0.1–0.5; no 0.6 left (grep). FIXED.
+- active T2 (blocks vs window T, block count): L30 B_j = max(60, tensor j's late maximum T), the 12% at T ≥ 150 cited to OH1v4_theory L221 (checked: "T ≥ 150 on 12% of tensor-steps"), "5 blocks per seed where B_j = 60, fewer where it is longer". FIXED.
+- active T3 / knowledge (1.9047 vs 1.3872): L26 labels both ends and says they are not comparable. FIXED.
+
+## The two rule changes: call (a) for both
+1. Branch 2 per seed (L11): (a). It is theory N1(b)'s first option ("Make branch 2 use the per-seed SE, since the decision is per seed"); "at 2 or more of the 3 seeds" mirrors branch 3's "≥ 2 of 3". It answers that finding and goes back to the theory master for confirmation.
+2. Seed 5 first, seeds 6–7 skipped if its Ŝ_T SE > 0.1 (L12): (a). It is theory N1(c)'s second option ("say that the first arm-5 seed's late block SE of Ŝ_T is checked against ±0.1 before seeds 6–7 run"); 0.1 is the decision's stated precision (L14), so the constant is not new. Recorded for the theory master's confirmation, non-blocking: the skip forecloses a (T)/(H) reading resting on seeds 6 and 7 alone; that is acceptable only if per-seed SEs are expected alike across seeds (same design, same bench), which the theory master should confirm.
+
+## Findings
+- **F1 (R-H00 precision statement; text, blocking).** L13: "so \"2 SE\" is about a 94% two-sided t level (t₄)". For Student t with 4 dof, P(|t| < 2) = 0.884 (F(2) = 0.942 one-sided; computed from the closed form F(t) = ½ + t(t²+6)/(2(t²+4)^{3/2})). 2 SE is about an 88% two-sided level (94% one-sided); the 95% one-sided quantile is 2.132. The slip comes from theory's own N1(d) ("t₄ 0.94 ≈ 2.13"), copied. Fix: "about an 88% two-sided (94% one-sided) t level". The theory master should correct N1(d) in its own note. This changes a stated level, not the rule.
+- F2 (text, non-blocking): CHANGES heading and header L2 say "text only; decision, method and cost unchanged" / "Text revision". Items 2–3 change the decision rule as theory N1(b)/(c) asked, and item 3 can lower cost. Say "text, plus the two rule changes theory N1(b)/(c) asked for".
+- F3 (non-blocking): where B_j > 60 (T ≥ 150), a tensor has 2–4 blocks, so the pooled per-seed SE has fewer than 4 effective dof; L13's "about 4 dof" is an upper value. Say "≤ 4 dof".
+
+## Row (on what changed)
+- R-H00: FAIL on F1 only (the stated confidence level is wrong); decision, cancel branches and stop condition otherwise PASS.
+- Needed? unchanged: PASS. R-H5: PASS (CHANGES list complete for the findings). R-H6: PASS (0.1 = the stated precision; 2-SE rule disclosed interim). R-H8: PASS (no cost added; the seed-5-first rule can only lower it). R-H10, R-H13, R-H14, R-S3: PASS.
+
+## Required fixes
+1. L13 (and L54 if it restates it): "2 SE" ≈ 88% two-sided (94% one-sided) at 4 dof.
+Non-blocking: F2 wording; F3 "≤ 4 dof".
+
+R-H0p: PASS
+R-H00: FAIL
+SIGN gate=OH1v5 role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_md5=f784767ad43a81e6db51dbc946dbbf36 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: BLOCK
+SIGN gate=OH1v5 role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=f784767ad43a81e6db51dbc946dbbf36 items=R-H00
+CONSOLIDATED: PENDING (on f784767a: theory must confirm N1(b)–(d), N2, N3 and the two rule changes, and correct its own N1(d) level; closed and knowledge must re-sign, since the gate counts a role only if its last SIGN carries the current md5; active blocks on F1, a one-line text fix, after which a rev 2.2 needs one text check and all four re-signs)

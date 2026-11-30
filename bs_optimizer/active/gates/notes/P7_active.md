@@ -299,3 +299,66 @@ SIGN gate=P7 role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_md5
 ROW: BLOCK
 SIGN gate=P7 role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H00,R-H0a-c
 CONSOLIDATED: PENDING (no theory, closed or knowledge note on b6e52d3f… at HEAD 056df23)
+
+---
+# Text check: P7 rev 5.1, md5 eb711c5321869b3ab7f76327a2af0af6 (active_admin:am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: 73dd9b7 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.1.md
+DECISION: L for the late-phase design.
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.1.md | It is F-sampling only, given the steps fixed on A
+(Frame diff 1919c28..73dd9b7: CHARTER +3, SWARM_SETUP +17 (§0a–§0c); read; nothing changes this row.)
+SWARM_SETUP §2a text-only check against `diff` rev 5 (b6e52d3f…, committed) → rev 5.1 (uncommitted; md5 confirmed). The diff touches L1–4, L11–12, L14, L17–18, L24–26, L41, L44 and appends a 12-item CHANGES list (L48–61); nothing else changed.
+
+## R-H0p (whole revision): PASS
+The cap is the edge of R; the step's scale is the line optimum in [0, 0.999·ρ̂₃₂(u)), labelled cap-set where it binds; the A line search is now labelled "[stand-in for the design's scale rule]" (L11); G_{k−L} a labelled stand-in (L24); ê is a labelled O3+O4 diagnostic read outside ρ̂₃₂ that does not set L (L17, L26, L41); the bootstrap half-width is scoped to F-sampling and not called an error bound against any theory object (L12); r < 0 is not read as a reason to prefer stale operators (L12); no end-loss or multi-step theory; no ranking.
+
+## Fixes against the diff (all four committed delta notes on b6e52d3f…)
+- theory T1 (q95 of the paired bootstrap, upper end of the two-sided 90% interval): FIXED, L11.
+- theory T2 (half-width covers F only; excludes A, the state, the seed): FIXED, L12.
+- theory T3 (label the A line search a stand-in for the design's scale rule): FIXED, L11.
+- theory T4 (reading of r < 0): FIXED, L12 ("r < 0 within its half-width is not resolved; r < 0 beyond it is a result to explain (R-H7 …)").
+- theory T5 (ê ≤ e exact only for an exact u_0): FIXED, L26 ("exact for an exact u_0; with the converged u_0, up to the δ₀ estimate").
+- theory T6 / active 3 (E11 committed 31d8cd8): FIXED, L17 and L41 ("committed 31d8cd8; ê diagnostic only, L does not rest on it"). The rev 4→5 CHANGES item 6 at L47 still says "pending commit": it is the historical record of rev 5's change, not a current claim; acceptable.
+- active 1 (half-width conditional on A, ḡ, state, seed; "which side of 0.2" qualified): FIXED, L12.
+- active 2 (stability comparison for solves stopping before iterate 1000): FIXED, L14 and L25 ("the last checkpoint before the final iterate (1000, else 250, else 64)"). Checkpoints 64/250/1000 were already logged (L24), so this defines the comparison without adding work: no cost change.
+- active 4 ((H1) stated): FIXED, L24 ("ḡ ∈ range(G) for the G of each solve (G_{k−L} for u_L, G_k for u_0); otherwise Φ₁ has no minimum").
+- closed a (movement/status line): FIXED, L4 and L44; STATUS.json P7 reads contract_pending_audit (checked).
+- closed b / knowledge N1 (m32 0.45–0.68): FIXED, L3. Checked in bso_P7_item2/out/results.json item2/{500,550}/dirs/o L≤30/caps/32/m32: 0.449–0.675.
+- closed c / knowledge N2 (CG-250 residual range scoped): FIXED, L18. Checked results.json item2/<k>/L/per_lag cg_residual_last: k = 500/550, L ≤ 30: 0.117–0.253; k = 400, L = 30: 0.399.
+- closed d (half-width labelled F-sampling given the steps fixed on A): FIXED, L12.
+- knowledge N3 (s ≈ 0.0026–0.0052): FIXED, L3. Checked caps/32/s_A at k = 500/550, L ≤ 30: 0.00263–0.00518.
+Method, cost (L32–34 unchanged: ≈2.3e14 flops/21 min, ≤4.9e14/45 min) and decision (L for the late design; rule r(L) bound < 0.2; "L = 10 stands" where unresolved) are unchanged.
+
+## Row
+R-H00 PASS (decision, precision now honestly scoped, effort, stop condition); R-H0a–c and Needed? PASS (E11 citation current); R-H5, R-H6, R-H8, R-H10, R-H13, R-H14, R-S3: unchanged from the rev-5 delta, PASS. Preconditions before GPU time (unchanged): the theory master's R-H1b trace of the solver (a1late.py:1087), the code round and RUN lines with R-H00 re-signed.
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P7 role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=eb711c5321869b3ab7f76327a2af0af6 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P7 role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+Consolidation: the gate counts a role only if its last SIGN carries the current contract md5 (gate_check.py L727–729). No theory, closed or knowledge note on eb711c53… exists at HEAD 73dd9b7 (their latest SIGNs are on b6e52d3f…, all PASS).
+CONSOLIDATED: PENDING (theory, closed, knowledge re-signs on eb711c53 needed)
+Update (same fork, HEAD 4e4c545): theory (7fdc16e) and knowledge (4e4c545) re-signs on eb711c53… are now committed, both PASS; the closed re-sign is in the working copy of P7_closed.md but not committed. Contract committed unchanged in 1a41f3c (md5 eb711c53… confirmed).
+CONSOLIDATED: PENDING (closed re-sign on eb711c53 not yet committed)
+
+## Consolidation (active admin am, 2026-11-30), md5 eb711c5321869b3ab7f76327a2af0af6
+Verified at HEAD 3d6bbd3 (each role's last SIGN lines on eb711c53…, committed):
+- theory: R-H0a PARTLY_ANSWERED, ROW PASS, theory_admin:tm (P7_theory.md, 7fdc16e).
+- knowledge: R-H0b PARTLY_MEASURED, ROW PASS, knowledge_admin:km (P7_knowledge.md, 4e4c545).
+- closed: R-H0c NOT_DONE_BEFORE, ROW PASS, closed_admin:cm (P7_closed.md, 3d6bbd3).
+- active: R-H00 PASS, ROW PASS, active_admin:am (this note, text check above).
+Contract committed unchanged in 1a41f3c (md5 eb711c53… confirmed at HEAD). No conflicts between the four notes. This supersedes the PENDING lines above.
+Preconditions before GPU time: (1) the theory master's R-H1b trace of the solver (a1late.py:1087: CGLS to relative residual < 0.05 with the 2000-iteration cap, the (H1) checkpoints at 64/250/1000/final, gb0 in η* and Φ₁); (2) the code round by the code master at the current bench tree, with the code committed and its md5 pinned; (3) RUN lines copied from the code note into this note with R-H00 re-signed on their runs md5; (4) the gate's SCORED/RUNS checks for P7's earlier runs (items 1–3 scored, rows present) and REPRO OK in the session.
+RULES_AT: 1919c28 HEAD: 3d6bbd3 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.1.md
+DECISION: L for the late-phase design.
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.1.md | It is F-sampling only, given the steps fixed on A
+R-H00: PASS
+SIGN gate=P7 role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=eb711c5321869b3ab7f76327a2af0af6 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P7 role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P7 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H00
