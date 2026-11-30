@@ -414,7 +414,22 @@
    "stage": "CE arm set complete: arms 1-2 x seeds 5-7 + arm 3 s5, smoke, T6, T3c (exact v2 reproduction; ran out of contract order); all scored; paired gain difference unresolved at 3 seeds (mean +0.0043, SE 0.016)",
    "status": "done",
    "next": "MSE leg = OH1v4_MSE",
-   "updated": "2026-11-30"
+   "updated": "2026-11-30",
+   "history": [
+    {
+     "date": "2026-11-30",
+     "from": "active (on hold, as OH1)",
+     "to": "active (OH1v4)",
+     "by": "coordinator term 1, on the owner's hold condition",
+     "reason": "OH1 was held for P3's derived gain (owner option 2, 2026-11-29); P3 done as theory/MEMORY_GAIN.md, so OH1 v4 was drafted on the derived gain and signed ALL_FOUR_PASS",
+     "evidence": [
+      "theory/MEMORY_GAIN.md",
+      "active/inbox/2026-11-30_OH1-v4-rev3.1.md",
+      "STATUS.json owner_decisions 2026-11-29"
+     ],
+     "changed": "P3's derived estimator (new theory), a new contract version (v4 rev 3.1)"
+    }
+   ]
   },
   {
    "id": "OH1v4_MSE",
@@ -441,6 +456,28 @@
    "stage": "-",
    "status": "on_hold_inconclusive",
    "next": "on hold by the owner 2026-11-30: a task must ask why, not re-measure",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "P4",
+   "history": [
+    {
+     "date": "2026-11-30",
+     "from": "active",
+     "to": "active (merged into P7)",
+     "by": "owner",
+     "reason": "owner: 'if this really is a duplicate of p7, then merge them'",
+     "evidence": [
+      "CHARTER appendix 2026-11-30"
+     ],
+     "changed": "owner decision"
+    }
+   ],
+   "file": "active/gates/notes/P7_active.md",
+   "title": "Memory horizon (merged into P7)",
+   "stage": "merged into P7 (item 3)",
+   "status": "done",
+   "next": "see P7",
    "updated": "2026-11-30"
   }
  ],
