@@ -54,3 +54,16 @@ Files: held/P7/code/bs_optimizer/bench/a1late.py 138bbc03fa8ab6357ea661d35fecbcf
 - **Install step (required, not a code change):** both staged files are mode 660. The RUN shape `./run_a1late.sh` needs the executable bit. Run `chmod 755 bs_optimizer/bench/run_a1late.sh` before the commit, and check `git ls-files -s` shows 100755. A missed chmod fails closed: runq cannot exec it.
 - The theory labels and smoke reruns are the theory admin's and the worker's; not re-audited here.
 CODE: PASS
+
+## Signing at the installed tree (code_auditor:code3, 2026-11-30)
+Installed at 2dead95: a1late.py 138bbc03…, run_a1late.sh b3af7bea… (100755), on G1's machinery (repro_ok.sh df722110…, runq.sh 94194ea1…, gate_check.py f892bad1…), with --repro OK at this tree. My R-H1 and R-H1b items (the estimators against their definitions and the theory-to-code trace, beside the theory admin's trace) stand as passed above. RUN lines: three smokes at YN=64 (the wrapper sets SMOKE=1 when YN ≤ 64), with the TRACE §5 settings written with commas (a1late.py's ints() accepts commas, so no quoted spaces reach the runner); item 2's smoke reads item 3's smoke results; then items 1 and 3 on two lanes, then item 2 on item 3's results. Each full item checks its own smoke ended with A1LATE OK. YDEV=cuda is forced by run_a1late.sh for non-smoke runs. These lines must be copied verbatim into P7_active.md and the active R-H00 SIGN re-signed with the same runs= value.
+BENCH_TREE: c317fda5cf74a287bd9eaab513ca6cb02e1a92d5
+RUN: p7_item1_smoke | YITEM=1 YN=64 Y1STATES=500 Y1DELTAS=1 Y1PROBES=5 YOUT=$SCRATCH/hn_logs/bso_P7_item1_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item3_smoke | YITEM=3 YN=64 Y3KS=1,2,4 YOUT=$SCRATCH/hn_logs/bso_P7_item3_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item2_smoke | YITEM=2 YN=64 Y2LAGS=0,10 YK3JSON=$SCRATCH/hn_logs/bso_P7_item3_smoke/out/results.json YOUT=$SCRATCH/hn_logs/bso_P7_item2_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item1 | YITEM=1 YOUT=$SCRATCH/hn_logs/bso_P7_item1 YSMOKE=$SCRATCH/hn_logs/bso_P7_item1_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item3 | YITEM=3 YOUT=$SCRATCH/hn_logs/bso_P7_item3 YSMOKE=$SCRATCH/hn_logs/bso_P7_item3_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+RUN: p7_item2 | YITEM=2 YK3JSON=$SCRATCH/hn_logs/bso_P7_item3/out/results.json YOUT=$SCRATCH/hn_logs/bso_P7_item2 YSMOKE=$SCRATCH/hn_logs/bso_P7_item2_smoke YCONMD5=ecec34f603af61446a84ef417b4a3f8d ./run_a1late.sh
+QUOTE: bs_optimizer/bench/run_a1late.sh | if [ $SMOKE = 0 ]; then export YDEV=cuda; else export YDEV=${YDEV:-cuda}; fi
+CODE: PASS
+SIGN gate=P7 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=ecec34f603af61446a84ef417b4a3f8d bench_tree=c317fda5cf74a287bd9eaab513ca6cb02e1a92d5 runs=2e7a39d45061c8e55f921171914bef2f items=R-H1,R-H1b

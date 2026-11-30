@@ -74,3 +74,15 @@ Files: held/OH1v4/code/bs_optimizer/bench/oh1.py da34adee8bac561fd47f4bec3567605
   - The signed RUN lines must name run_oh1.sh for T6 and T3c, not these scripts.
 - Bench tree: re-sign with BENCH_TREE, RUN lines and SIGN after G1 and OH1v4 are committed.
 CODE: PASS
+
+## Signing at the installed tree (code_auditor:code3, 2026-11-30)
+Installed at 2dead95: oh1.py da34adee…, run_oh1.sh 7e84bd1b… (100755), oh1v4_summary.py e3b7abef…, on G1's machinery, with --repro OK at this tree. My R-H1 and R-H1b items stand as passed above. The RUN lines cover what can be fixed now: the 20-step smoke of the exact command (arm 1, CE, SMOKE=20, T6=1 so SPS=8 bounds it); T6 = arms 1, 2 and 3 at 100 steps with T6=1 (SPS=8) into their own OUT_V4 (run_oh1.sh refuses stale files, and every invocation runs its own 20-step smoke first); T3c = ARMI=4 (the v2 arm-1 dict unchanged) at 600 steps with an explicit SPS=8 as a generous guard (not a measured value; T3c is a reproduction against v2's logs, and its timeout only caps waste). The CE design runs (arms 1 and 2 at seeds 5, 6, 7; arm 3 at seed 5) need SPS measured by T6, so their RUN lines are added after T6 with a re-sign of this note and the active note (new runs=). The MSE leg waits for P1's committed result (P1_FILE, P1_MD5). These lines must be copied verbatim into OH1v4_active.md and the active R-H00 SIGN re-signed with the same runs= value.
+BENCH_TREE: c317fda5cf74a287bd9eaab513ca6cb02e1a92d5
+RUN: oh1v4_smoke | SMOKE=20 ARMSET=v4 ARMI=1 T6=1 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh
+RUN: oh1v4_T6_a1 | ARMSET=v4 ARMI=1 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a2 | ARMSET=v4 ARMI=2 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a3 | ARMSET=v4 ARMI=3 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T3c | ARMSET=v4 ARMI=4 SPS=8 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T3c YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+QUOTE: bs_optimizer/bench/oh1.py | oh1.py: YDEV=%r but yardstick_seq picked %r; set YDEV
+CODE: PASS
+SIGN gate=OH1v4 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 bench_tree=c317fda5cf74a287bd9eaab513ca6cb02e1a92d5 runs=dde5b3b3f439e5f8351fd00a9999492e items=R-H1,R-H1b

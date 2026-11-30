@@ -96,3 +96,13 @@ CODE: PASS
 - The worker reports a clone test up to the first GPU-only step; not rerun by me.
 - Files: p1_rough.py 17d03d052f4663b9e357c35138b0a49c, run_p1.sh 8d2a3376df7e2d3603f081fa5c0af4d6.
 CODE: PASS
+
+## Signing at the installed tree (code_auditor:code3, 2026-11-30)
+DECISION: which estimate of ρ(u) the design's cap uses, on both losses (OH1 v4 and later design steps).
+Installed at 2dead95 (after G1 at d0956ae). Every file I passed is at HEAD with the md5 I passed: p1_rough.py 17d03d05…, run_p1.sh 8d2a3376…, plus G1's repro_ok.sh df722110…, runq.sh 94194ea1… and gate_check.py f892bad1…. The wrappers are 100755, and gate_check.py --repro is OK at this tree. The R-H1 and R-H1b items of this note (estimators against their definitions, the theory-to-code trace for every quantity the run computes) stand as passed above. The RUN lines below are the v5.1 shape: started in bench by runq.sh or the runner; GATE and RUNQ_LOCK come from the runner, never from command words; YDEV=cuda is exported by run_p1.sh; the smoke must end with P1 SMOKE OK before the full run, which run_p1.sh checks itself. These RUN lines must be copied verbatim into P1_active.md, and the active R-H00 SIGN re-signed with the same runs= value, or the gate refuses (the code and active RUN lines must be identical).
+BENCH_TREE: c317fda5cf74a287bd9eaab513ca6cb02e1a92d5
+RUN: P1_rough_smoke | YMODE=smoke YOUT=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh
+RUN: P1_rough | YOUT=$SCRATCH/hn_logs/bso_P1_rough YSMOKE=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh
+QUOTE: bs_optimizer/bench/run_p1.sh | export YDEV=cuda YSEED=5 YK=600 YNPOOL=256 YPOOLSEED=31041 YCGIT=64 YCLAG0=6
+CODE: PASS
+SIGN gate=P1 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=294b7e53884f96d1b11de82705ce623c bench_tree=c317fda5cf74a287bd9eaab513ca6cb02e1a92d5 runs=c1013a5e5a94bb04a627368a7fd0e413 items=R-H1,R-H1b

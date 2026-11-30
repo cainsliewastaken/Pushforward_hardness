@@ -68,3 +68,11 @@ Files: held/P6/code/bench/bso.py 6e264a0425cda9a5668c4898c0541e1c, sweepM.sh 7f1
       - (a) the per-step label does not say "unclassified". Make it `(i) unclassified: not root-tested (sparse: every 10th step before the last 20)`, and keep the `startswith` tests (muon_replay.py:210, 259–260) consistent;
       - (b) the CLASS log line and `cls` name only the `untested` steps, not the sparse ones (muon_replay.py:267–268, 289). Append "; steps <list> not root-tested (sparse): (i) unclassified" whenever `sparse` is non-empty, so the class read from provenance.txt and summary.txt carries it.
 CODE: FAIL
+
+## Re-check of the sparse-label item (code_auditor:code3, 2026-11-30): the item and the diff only
+Files: muon_replay.py 26b90140bfd77a4a4095b48c215f4e7f (changed). Unchanged: bso.py 6e264a0425cda9a5668c4898c0541e1c, sweepM.sh 7f108fa9a85faf6ca4464c99b9e947a4, sweepM_summary.py 3d29d51bfc9fa1801d2adb0dad932c1d. Modes: sweepM.sh, bso.py, muon_replay.py and sweepM_summary.py are 755.
+- (a) fixed. Skipped steps carry the single constant `SPARSE_LABEL = "(i) unclassified: not root-tested (sparse: every 10th step before the last 20)"` (muon_replay.py:59). It is used for the per-step verdict and for the `sparse` list, and is never among the tested verdicts ("past both", "orders disagree", "inside both").
+- (b) fixed. Whenever sparse steps exist, the class line gets "; (i) unclassified: not root-tested (sparse …) at steps [...]" (muon_replay.py:272–273). The class for the tested steps now reads "at every root-tested step".
+- The worker's sparse-path test (dbg_p6_sparse1/replay2.json, debug): 18 sparse steps are listed, each with the unclassified label, and the class line names them. The active admin's condition is met: skipped steps are labelled unclassified and are never "inside the estimate".
+- My earlier P6-1, P6-2 and device findings stand as fixed. Sign the bench tree and RUN lines (sweep stage) once installed.
+CODE: PASS

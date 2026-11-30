@@ -8,6 +8,7 @@ loss and cumulative flops.  Flops are counted analytically (see FLOPS below); me
 Arms (env YARMS: a JSON list of dicts; every key optional, defaults in ARM0):
   opt      'bso' (this design) | 'soap' (the published SOAP class, unmodified) | 'adam' (torch.optim.Adam, unmodified, at its
            published defaults betas (0.9, 0.999), eps 1e-8, weight decay 0; only lr0 is read; A3 stage 1)
+           | 'muon' (published SingleDeviceMuonWithAuxAdam, unmodified; lr0 = Muon rate, lr_aux = auxiliary Adam rate; P6; see run_muon)
   basis    'true'  factors from the true-label batch gradient (SOAP's statistics)
            'samp'  factors from the sampled-output gradient (unbiased for the Gauss-Newton matrix G, DESIGN Theorem O1)
   prec     'sqrtv' SOAP's 1/(sqrt(v)+eps)       'emp'  1/lambda, lambda from the true-label reading noise (free, biased: DESIGN 4)
@@ -35,6 +36,9 @@ from torch.func import functional_call, jvp  # noqa: F401
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import yardstick_seq as ys  # noqa: E402
 import series  # noqa: E402
+
+if os.environ.get("YDEV", "") and os.environ["YDEV"] != ys.DEV:   # device pinning (code audit P6/OH1v4): exit on a mismatch
+    sys.exit("ABORT: YDEV=%s but yardstick_seq chose %s" % (os.environ["YDEV"], ys.DEV))
 
 T0 = time.time()
 E, DEV, LOSS = ys.E, ys.DEV, ys.LOSS
@@ -434,6 +438,144 @@ def run_adam(arm, K, pool, label):
     return hl, [], 2
 
 
+# ---------------------------------------------------------------- P6: published Muon (contract active/inbox/2026-11-30_P6-muon-rev6.1.md)
+# The published file, read only and unmodified; its md5 is checked at import (charter §4, C6).  The class is SingleDeviceMuonWithAuxAdam
+# (muon.py:228); MuonWithAuxAdam (muon.py:138) calls torch.distributed in step() (muon.py:195-208) and is not used.
+MUON_DIR = os.path.join(os.environ["SCRATCH"], "swin_long24/code/optimizer/bench/third_party/muon")   # gate form; pinned in EXTERNAL.json
+MUON_MD5 = "94073fa1508c12445c0ffe369281d84b"
+MUON_MOMENTUM = 0.95                       # published default (muon.py:238); Nesterov and ns_steps 5 are fixed inside muon_update (:34)
+AUX_BETAS, AUX_EPS = (0.8, 0.95), 1e-10    # published example (muon.py:159), passed explicitly: overrides the class default betas (:244)
+AUX_BY_NAME = ("emb", "pos", "head")       # 2-D tensors routed to the auxiliary Adam BY NAME (published guidance muon.py:55-57, 152-155)
+DIV_RISE = 3.0                             # stated detection setting (contract): held-out above 3x its own minimum so far
+MUON_EXTRA = {}                            # per-arm extra fields for the result json (filled by run_muon, merged by main)
+
+
+def import_muon():
+    import hashlib
+    f = os.path.join(MUON_DIR, "muon.py")
+    got = hashlib.md5(open(f, "rb").read()).hexdigest()
+    if got != MUON_MD5:
+        raise RuntimeError("muon.py md5 %s != pinned %s (%s): not the published file" % (got, MUON_MD5, f))
+    if MUON_DIR not in sys.path:
+        sys.path.insert(0, MUON_DIR)
+    import muon
+    assert os.path.abspath(muon.__file__) == os.path.abspath(f), muon.__file__
+    return muon
+
+
+def muon_split(p):
+    """(Muon names, aux names): Muon on the hidden 2-D block matrices; emb, pos, head (by name) and every non-2-D tensor to aux Adam."""
+    mk = [k for k, v in p.items() if v.ndim == 2 and k not in AUX_BY_NAME]
+    ak = [k for k in p if k not in mk]
+    want = {"b%d.%s" % (b, n) for b in range(NB) for n in ("q", "k", "v", "o", "w1", "w2")}
+    assert set(mk) == want, "parameter split differs from the contract: %s" % sorted(set(mk) ^ want)
+    return mk, ak
+
+
+def ns_flops(shape):
+    """5 quintic Newton-Schulz iterations (muon.py:24-27) on an m x n matrix, m <= n (transposed if rows > cols, :18-19):
+    per iteration A = X X^T 2m^2 n, A @ A 2m^3, B @ X 2m^2 n."""
+    m, n = sorted(shape)
+    return 5 * (4 * m * m * n + 2 * m ** 3)
+
+
+def muon_build(p, arm, mu):
+    """The optimizer exactly as run_muon builds it (also used by muon_replay.py).  Group keys are exactly those the class asserts
+    (muon.py:240, 247); weight decay 0 on both groups."""
+    mk, ak = muon_split(p)
+    opt = mu.SingleDeviceMuonWithAuxAdam([
+        dict(params=[p[k] for k in mk], lr=arm["lr0"], momentum=MUON_MOMENTUM, weight_decay=0, use_muon=True),
+        dict(params=[p[k] for k in ak], lr=arm["lr_aux"], betas=AUX_BETAS, eps=AUX_EPS, weight_decay=0, use_muon=False)])
+    return opt, mk, ak
+
+
+def muon_set_lr(opt, arm, k, K):
+    """linear decay to 0 over K (as F1c, AF3), the decayed rate set on BOTH groups at every step"""
+    dec = 1 - (k - 1) / K
+    for g in opt.param_groups:
+        g["lr"] = (arm["lr0"] if g["use_muon"] else arm["lr_aux"]) * dec
+
+
+def muon_state(k, p, opt, mk, ak):
+    """everything the next step depends on, besides the batch (pool index k, i.e. batch k+1 next) and the schedule (arm, K)"""
+    c = lambda t: t.detach().cpu().clone()
+    st = {"k": k, "params": {n: c(p[n]) for n in p}, "momentum_buffer": {}, "exp_avg": {}, "exp_avg_sq": {}, "adam_step": {}}
+    for n in mk:
+        if opt.state[p[n]]:
+            st["momentum_buffer"][n] = c(opt.state[p[n]]["momentum_buffer"])
+    for n in ak:
+        s = opt.state[p[n]]
+        if s:
+            st["exp_avg"][n], st["exp_avg_sq"][n], st["adam_step"][n] = c(s["exp_avg"]), c(s["exp_avg_sq"]), int(s["step"])
+    return st
+
+
+def muon_save(sdir, k, p, opt, mk, ak, meta):
+    import hashlib
+    f = os.path.join(sdir, "state_%05d.pt" % k)
+    assert not os.path.exists(f), "state file exists (never overwritten): %s" % f
+    torch.save(dict(muon_state(k, p, opt, mk, ak), **meta), f)
+    return [k, os.path.basename(f), hashlib.md5(open(f, "rb").read()).hexdigest()]
+
+
+def run_muon(arm, K, pool, label):
+    """Published Muon (SingleDeviceMuonWithAuxAdam, unmodified), in the loop of run_adam: same start, batches, linear decay over K
+    (both groups) and evaluation.  arm: lr0 = the Muon rate lr_M, lr_aux = the auxiliary Adam rate.
+    Flops by run_soap's convention (matrix products only; elementwise optimizer work, incl. Muon's momentum and Nesterov blend,
+    and evaluation not counted): 3 F_FWD + the Newton-Schulz products of every Muon matrix, per step.
+    Saved states (YSTATE set): every EVAL steps and at k = 0, one file per save, md5s in the result json.
+    Divergence detection (contract): batch loss or held-out non-finite, or held-out above DIV_RISE x its own minimum so far; the
+    first one is recorded (k_div, reason, the step of the minimum).  As run_adam, the run stops only at a non-finite held-out."""
+    if os.environ.get("YDEV", "") != DEV:                     # Muon arms REQUIRE the device to be stated (YDEV=cuda on runner lanes)
+        sys.exit("ABORT: run_muon needs YDEV (cpu or cuda) equal to the device in use (%s); got '%s'" % (DEV, os.environ.get("YDEV", "")))
+    mu = import_muon()
+    p = {k: v.clone().requires_grad_(True) for k, v in ys.init(ys.SEED).items()}
+    opt, mk, ak = muon_build(p, arm, mu)
+    nsf = sum(ns_flops(p[k].shape) for k in mk)
+    step_flops = 3 * F_FWD + nsf
+    sdir = E("YSTATE", "")
+    if sdir:
+        sdir = os.path.abspath(os.path.join(sdir, "lr%g_aux%g" % (arm["lr0"], arm["lr_aux"])))
+        os.makedirs(sdir, exist_ok=True)
+    meta = dict(arm=arm, K=K, loss=LOSS, seed=ys.SEED)
+    saved = [muon_save(sdir, 0, p, opt, mk, ak, meta)] if sdir else []
+    hl, flops, hmin, kmin, div = [], 0.0, float("inf"), None, None
+    for k in range(1, K + 1):
+        x, y = pool[0][(k - 1) * B:k * B], pool[1][(k - 1) * B:k * B]
+        muon_set_lr(opt, arm, k, K)
+        opt.zero_grad()
+        L = ys.loss_fn(ys.fwd(p, x), y)
+        L.backward()
+        if div is None and not math.isfinite(float(L.detach())):
+            div = dict(k_div=k, reason="batch loss non-finite (at the weights after step %d)" % (k - 1), k_min=kmin, hmin=hmin)
+        opt.step()
+        flops += step_flops
+        if sdir and k % EVAL == 0:
+            saved.append(muon_save(sdir, k, p, opt, mk, ak, meta))
+        if k % EVAL == 0:
+            with torch.no_grad():
+                h = ys.held({kk: v.detach() for kk, v in p.items()})
+            hl.append((k, flops, h))
+            if div is None and not math.isfinite(h):
+                div = dict(k_div=k, reason="held-out non-finite", k_min=kmin, hmin=hmin)
+            elif div is None and h > DIV_RISE * hmin:
+                div = dict(k_div=k, reason="held-out %.6g above %g x its minimum %.6g (step %d)" % (h, DIV_RISE, hmin, kmin),
+                           k_min=kmin, hmin=hmin)
+            if math.isfinite(h) and h < hmin:
+                hmin, kmin = h, k
+            if not math.isfinite(h):
+                break
+    Pm, Pa = sum(p[k].numel() for k in mk), sum(p[k].numel() for k in ak)
+    MUON_EXTRA[label] = dict(loss=LOSS, seed=ys.SEED, K=K, muon_md5=MUON_MD5, cls="SingleDeviceMuonWithAuxAdam",
+                             split=dict(muon=mk, aux=ak), shapes={k: list(v.shape) for k, v in p.items()},
+                             settings=dict(momentum=MUON_MOMENTUM, nesterov="fixed True in muon_update", ns_steps="fixed 5 in muon_update",
+                                           muon_weight_decay=0, aux_betas=list(AUX_BETAS), aux_eps=AUX_EPS, aux_weight_decay=0,
+                                           schedule="linear decay to 0 over K, both groups"),
+                             flops_per_step=step_flops, ns_flops_per_step=nsf, diverged=div, state_dir=sdir or None, states=saved,
+                             state_floats=dict(muon_momentum=Pm, aux_moments=2 * Pa))
+    return hl, [], (Pm + 2 * Pa) / (Pm + Pa)
+
+
 def main():
     K = int(sys.argv[1])
     pool = make_pool(K)
@@ -445,7 +587,7 @@ def main():
     res = []
     for arm in arms:
         label = " ".join("%s=%s" % (kk, vv) for kk, vv in arm.items())
-        fn = {"soap": run_soap, "adam": run_adam}.get(arm.get("opt"), run_bso)
+        fn = {"soap": run_soap, "adam": run_adam, "muon": run_muon}.get(arm.get("opt"), run_bso)
         hl, diag, mem = fn(arm, K, pool, label)
         end = sum(h for _, _, h in hl[-3:]) / max(len(hl[-3:]), 1) / ys.FLOOR if hl else float("nan")
         print("ARM %-90s : end/floor %.4f ; flops %.3g ; state %dP  [%.0fs]" % (label, end, hl[-1][1] if hl else 0, mem, time.time() - T0), flush=True)
@@ -453,6 +595,7 @@ def main():
             print("    eta,chi at 10%%/50%%/100%%: %s" % " | ".join("%.3g,%.3g" % (diag[i][1], diag[i][2])
                                                              for i in (len(diag) // 10, len(diag) // 2, len(diag) - 1)), flush=True)
         res.append(dict(arm=arm, hl=hl, diag=diag, mem=mem, end=end))
+        res[-1].update(MUON_EXTRA.pop(label, {}))      # P6: Muon arms only (split, settings, flops, divergence record, saved states)
         if out:
             json.dump(dict(floor=ys.FLOOR, P=P, F=F_FWD, res=res), open(out, "w"))
     print("DONE %.0fs" % (time.time() - T0), flush=True)
