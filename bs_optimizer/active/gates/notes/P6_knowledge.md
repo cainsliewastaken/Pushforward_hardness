@@ -569,3 +569,18 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b
 ROW: PASS
 SIGN gate=P6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## km2: RUNS row for the smoke P6_agsmoke_ce (2026-11-30)
+
+RULES_AT: 1a605cf HEAD: 8cf6562 FRAME_DIFF: read
+
+Frame diff since 1a605cf: CHARTER +3 lines, SWARM_SETUP +7 lines; none bears on this row.
+- P6_agsmoke_ce (knowledge/RUNS.md L437): smoke, not a result. K=20, CE, seed 5, lr_M 0.02, aux 0.16: end/floor 2.3332 twice (deterministic). REUSE OK of 12 cells at lr_M 0.02, K 600, whose means equal MF1's 1.4028 / 1.3314 / 1.2581 / 1.2105. REPRO OK 1.3642; commit 56ef815 at start and end, PROVENANCE UNCHANGED; script md5s recorded (sweepM.sh a941ccfc…, the new auxgrid wrapper). No contradiction with MF1; no flag.
+RUNS: P6_agsmoke_ce ROW WRITTEN SIGN by=knowledge_admin:km2
+
+QUOTE: bs_optimizer/knowledge/muon/FACTS.md | The auxiliary Adam rate, fixed above, moves the end loss far more than lr_M does, and the aux check did not settle it.
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+R-H0b: PARTLY_MEASURED
+SIGN gate=P6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b
+ROW: PASS
+SIGN gate=P6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
