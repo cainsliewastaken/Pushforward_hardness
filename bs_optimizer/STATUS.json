@@ -493,18 +493,32 @@
    "id": "OH1v5",
    "file": "active/inbox/2026-11-30_OH1-v5-contract-rev1.md",
    "title": "Next design iteration: reduce the memory filter's propagation error q (full GN transport arm)",
-   "stage": "rev 2.2 signed; code staged (held/OH1v5/code), CE item 0 debug: q̂>0 at 3 seeds; MSE leg on hold (R-H7, MSEgap)",
-   "status": "contract_pending_audit",
-   "next": "code audit + R-H1b; contract rulings F1/F2/F3/F5",
-   "updated": "2026-11-30"
+   "stage": "rev 2.5; code CODE PASS (staged, not installed); item 0 debug: CE not resolvable at this cost",
+   "status": "on_hold_inconclusive",
+   "next": "settle: MSEgap result; theory ruling on whether Theorem 5W changes the gain target; then a redesigned item-0 statistic",
+   "updated": "2026-11-30",
+   "history": [
+    {
+     "date": "2026-11-30",
+     "from": "active",
+     "to": "active (on hold)",
+     "by": "active admin am2 (R-H00), applied by the coordinator",
+     "reason": "item 0 always decides on the 1-dof sum bound, so CE is 'not resolvable' and arm 5 never runs; MSE leg held behind MSEgap",
+     "evidence": [
+      "OH1v5_theory.md (dba5b68)",
+      "OH1v5_active.md rev 2.5 block"
+     ],
+     "changed": "-"
+    }
+   ]
   },
   {
    "id": "MSEgap",
    "file": "active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md",
    "title": "Why OH1 v4's derived gain ends ~2.7x worse than the fixed gain on MSE (ablations A gain schedule, B shared-state one-step tests, C window)",
-   "stage": "rev 5 (ablations), after 4 blocked versions and a step-back the owner has",
+   "stage": "rev 5.2 signed ALL_FOUR_PASS (090e6bf1)",
    "status": "contract_pending_audit",
-   "next": "rev 5 round; code; node",
+   "next": "arms A/B code (gated worker), code audit, R-H1b, RUN lines, node",
    "updated": "2026-11-30"
   }
  ],

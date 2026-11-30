@@ -36,15 +36,6 @@
   },
   {
    "items": [
-    "OH1v5",
-    "A1"
-   ],
-   "what": "OH1v5 rev 2.2 ALL_FOUR_PASS (c90da06); item-0 script + trans=gnf code by a gated worker (held/OH1v5/code), then code audit, R-H1b, item 0 on CPU, RUN lines",
-   "agent": "gated worker (GATE: OH1v5)",
-   "started": "2026-11-30T13:30-08:00"
-  },
-  {
-   "items": [
     "Tb"
    ],
    "what": "group-split code (gated worker, staged held/Tb/code), then code audit + theory R-H1b; runs wait for MF3",
@@ -58,6 +49,14 @@
    "what": "P7 rev 5.1 code (9-item R-H1b list) by a gated worker, staged held/P7/code_rev5; then code audit, RUN lines",
    "agent": "gated worker (GATE: P7)",
    "started": "2026-11-30T13:58-08:00"
+  },
+  {
+   "items": [
+    "MSEgap"
+   ],
+   "what": "arms A/B code (gated worker, held/MSEgap/code), code audit, R-H1b, RUN lines",
+   "agent": "gated worker (GATE: MSEgap)",
+   "started": "2026-11-30T15:00-08:00"
   }
  ],
  "done": [
@@ -97,6 +96,17 @@
    "started": "2026-11-30T13:30-08:00",
    "outcome": "A1 continues, waits on OH1 v5 draft; A6 not needed now; review rev 2 (62a60893), unaudited until its text check",
    "closed": "2026-11-30T13:40-08:00"
+  },
+  {
+   "items": [
+    "OH1v5",
+    "A1"
+   ],
+   "what": "OH1v5 rev 2.2 ALL_FOUR_PASS (c90da06); item-0 script + trans=gnf code by a gated worker (held/OH1v5/code), then code audit, R-H1b, item 0 on CPU, RUN lines",
+   "agent": "gated worker (GATE: OH1v5)",
+   "started": "2026-11-30T13:30-08:00",
+   "outcome": "on hold 2026-11-30 (am2 R-H00); code staged CODE PASS, not installed",
+   "closed": "2026-11-30T15:00-08:00"
   }
  ]
 }

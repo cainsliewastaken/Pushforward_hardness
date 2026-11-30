@@ -582,3 +582,17 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 ## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
 2026-11-30 14:47 | theory (theory_admin:tm) | gate MSEgap R-H0a | PARTLY_ANSWERED | sign:8fd2fe6143
 2026-11-30 14:47 | theory (theory_admin:tm) | gate MSEgap ROW | PASS | sign:dad2c9b9ab
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 14:52 | knowledge (knowledge_admin:km2) | gate MSEgap R-H0b | PARTLY_MEASURED | sign:4f002ad0fa
+2026-11-30 14:52 | knowledge (knowledge_admin:km2) | gate MSEgap ROW | PASS | sign:a904028088
+2026-11-30 14:53 | theory (theory_admin:tm) | gate OH1v5 R-H0a | PARTLY_ANSWERED | sign:1dbfb9dba2
+2026-11-30 14:53 | theory (theory_admin:tm) | gate OH1v5 R-H1b | PASS | sign:b8707fc182
+2026-11-30 14:53 | theory (theory_admin:tm) | gate OH1v5 ROW | PASS | sign:567397fa41
+2026-11-30 14:54 | closed (closed_admin:cm) | gate OH1v5 R-H0c | NOT_DONE_BEFORE | sign:eed9509803
+2026-11-30 14:54 | closed (closed_admin:cm) | gate OH1v5 ROW | PASS | sign:5cdb240a98
+2026-11-30 14:54 | knowledge (knowledge_admin:km2) | gate OH1v5 R-H0b | PARTLY_MEASURED | sign:c2e49264e5
+2026-11-30 14:54 | knowledge (knowledge_admin:km2) | gate OH1v5 ROW | BLOCK | sign:94f4f293d8
+2026-11-30 14:55 | active (active_admin:am2) | gate MSEgap CONSOLIDATED | ALL_FOUR_PASS | sign:72e9907540
+2026-11-30 14:55 | active (active_admin:am2) | gate OH1v5 R-H00 | FAIL | sign:995a4beced
+2026-11-30 14:55 | active (active_admin:am2) | gate OH1v5 ROW | BLOCK | sign:764ddc9d81
