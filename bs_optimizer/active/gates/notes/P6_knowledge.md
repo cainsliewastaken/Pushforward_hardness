@@ -445,3 +445,50 @@ R-H0b: NOT_MEASURED
 SIGN gate=P6 role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:k5 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0b
 ROW: PASS
 SIGN gate=P6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+---
+## P6 rev 7 (md5 0b27731edcc125273364dcef1ae6d44b): knowledge admin km (fork of the calibrated knowledge master), first full round, 2026-11-30
+Read: BEST_STEP.md in full (via the master's RULINGS, `$SCRATCH/hn_logs/held/masters/knowledge/RULINGS.md`, BEST_STEP md5 38405903…), the contract `$SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_rev7.md` (61 lines, md5 checked), knowledge/muon/FACTS.md (MF1 with its 2026-11-30 label), knowledge/RUNS.md rows P6_smoke_ce, P6_sweep_ce, P6_sweep_mse, P6_aux_ce, P6_aux_mse, `$SCRATCH/hn_logs/bso_P6_muon/auxcheck_{ce,mse}/summary.txt` (md5 2dc728de497ff6fdcdea72022861e024 / 90e7228070fea2e2679206a69a8ecddc, re-checked), active/gates/notes/P6_theory.md lines 198–202, bench/gate_check.py (line format).
+
+RULINGS (verbatim; touched lines):
+- L24: "Status: the best step is \"a theoretical object that can't ever be computed. its just the guide for design decisions\"." Touched by contract line 12 ("d* is the computable reference, not the best step"). **Obeyed** (nothing is called the best step; d* is not computed in this task).
+- L191: "Anything about more than one step or about the final loss." (§8, not proved). Touched by line 11 ("end losses are fact-based; the theory decides none") and the Predictions header "(fact-based)". **Obeyed**.
+- L19/L21 (the cap is the edge of R; no fraction): touched only by line 13 (divergence classes, "no estimate is called R", line 38). **Obeyed**.
+- Owner "no bar" (CHARTER L11, L363, L392): line 10 "no bar and no rankings. MF2 is numbers side by side". **Obeyed**.
+
+**R-H0p (whole contract): PASS.** The options are two constructor rates of a published, unmodified optimizer (lines 14, 36); no theory object is an option; Muon is a reference point with side-by-side numbers, never a bar; end losses are labelled fact-based; no estimator is taken for a theory quantity. Premise sound.
+
+**R-H0b (already measured?): FAIL on the re-measurement rule; status PARTLY_MEASURED.**
+- What the facts and ledger already hold at lr_M 0.02, 3 seeds, 600 steps, same code (`run_muon`, muon.py 94073fa1…): CE aux 0.01 / 0.02 / 0.04 / 0.08 = 1.4028 / 1.3314 / 1.2581 / 1.2105; MSE aux 0.005 / 0.01 / 0.02 / 0.04 = 13.4774 / 11.0513 / 7.0011 / 3.4709 (auxcheck summaries; MF1 tables; RUNS P6_aux_ce, P6_aux_mse). Best at the top end on both losses, CE still falling by 0.0476 from 0.04 to 0.08 (3/3 seeds), MSE by 3.53 from 0.02 to 0.04 (3/3).
+- Step A (line 19) grids "CE {0.02, 0.04, 0.08, 0.16}; MSE {0.01, 0.02, 0.04, 0.08}; 3 seeds" and the cost (line 48, "Step A: 24 runs") re-run 9 of 12 cells per loss (18 of 24 runs) that are already measured. P6's smoke is deterministic ("2.5771 = 2.5771", RUNS P6_smoke_ce), so a rerun with unchanged code reproduces them. The contract's R-H0b (line 32) cites "Rev 6.1's sweep and aux check (above)" but does not say Step A repeats those cells, nor which label a repeat would change and why (rubric R-H0b: "A re-measurement is allowed only when it states which label it changes … and why that can change the answer").
+- Line 7 ("the rate moved … CE to 0.08, MSE to 0.04") does not give the measured sizes: the aux rate moves the end loss by 0.19 (CE, 0.01→0.08) and by a factor of about 3.9 (MSE, 0.005→0.04), far more than any lr_M effect in MF1 (CE 0.1045, MSE 3.26 over lr_M 0.005–0.08). These sizes bear on Step B's prediction "lr_M stays 0.02 at the new aux rate (60%)" and should be stated.
+- Required fix 1: Step A runs only the unmeasured cells (CE 0.16, MSE 0.08, plus the edge extension), citing the measured ones by path and md5; or, if the new `AUXGRID` code path reruns them, label those runs a reproduction check of the auxcheck cells (pass = equal to 4 decimals) and say so in the cost.
+
+**R-H0b+: N/A.** No estimator of a theory quantity is used.
+
+**R-H2: PASS.** Line 38: "no estimate is called R"; no theory quantity is estimated.
+
+**R-H11: PASS.** 3 seeds (lines 19, 21, 22); "A neighbour within 1 paired SE is labelled 'preliminary' (AF3 precedent)" (line 26); line 61 keeps "MSE preliminary".
+
+**R-H12: FAIL.**
+- Line 61: "Facts produced: MF1 \"published Muon, unmodified; tuned on this bench, aux rate tuned; …\"". MF1 already exists (knowledge/muon/FACTS.md, relabelled 2026-11-30: "MF1 is **not a tuned Muon**"). Charter §9 (CHARTER L273): "An id is never reused or renumbered; a changed fact is superseded by a new id." The new tuned-pair fact needs a new id (MF3; MF2 is reserved for the equal-flop numbers), with MF1 marked "superseded by MF3".
+- Lookups (line 60) do not cite MF1 by id or its label, though MF1 is the fact this task replaces.
+- Required fix 2: rename the produced fact (new id superseding MF1) and cite MF1 with its label in R-H0b and Lookups.
+
+**R-H14: PASS.** P6 stays in active/; MF1 stays in knowledge/; no directory move.
+
+**R-S1: PASS.** No "mode" or "curvature" vocabulary issue (line 2 "no estimate of G enters the update").
+
+**R-S2 (soft): reported.**
+- The auxcheck summaries print, for every aux rate tried, "RESOLVED DIFFERENCE (beyond 2 paired SE): to knowledge/ 'Unexplained differences' with an open active/ task" (e.g. CE aux 0.08: Muon minus SOAP −0.1314, se 0.0088, 3/3; MSE aux 0.04: −7.4045, se 0.8676, 3/3). The why question (line 2) asks why the aux rate keeps moving, but no step of rev 7 explains it; the task only locates the rate. An open active/ task is still needed for the explanation (charter §7, "Every optimizer explained").
+- Side observation for the active and theory admins: Muon's auxiliary Adam (embeddings, output head, LayerNorm, per rev 6.1's split) gains most at rates 4–8× above the single rates at which SOAP (F1c) and Adam (AF3) were tuned for all tensors. Whether the references are limited by the same tensors is not measured by any fact; it bears on how MF2 is read side by side.
+- Ledger note (for the coordinator): RUNS.md rows P6_aux_ce / P6_aux_mse (and P6_sweep_ce / _mse) still say "scored: not yet (theory admin)", while P6_theory.md lines 199–202 carry their SCORED lines; the rows need updating at the next ledger edit (not made here: this fork writes only this note).
+
+VERDICT: BLOCK (R-H0b re-measurement, R-H12 fact id). Both fixes are text and plan changes; no change to the method's object.
+
+QUOTE: bs_optimizer/knowledge/muon/FACTS.md | No Muon number here is a reference point until the aux rate is tuned jointly with lr_M.
+QUOTE: bs_optimizer/knowledge/RUNS.md | Best at the top of the range, so the aux rate is **not settled after one repeat**
+R-H0b: PARTLY_MEASURED
+SIGN gate=P6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0b
+ROW: FAIL
+SIGN gate=P6 role=knowledge rule=ROW verdict=FAIL by=knowledge_admin:km contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
