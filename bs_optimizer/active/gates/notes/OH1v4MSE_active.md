@@ -60,3 +60,22 @@ R-H00: PASS
 SIGN gate=OH1v4MSE role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
 ROW: PASS
 SIGN gate=OH1v4MSE role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Consolidation (active admin a4, 2026-11-30), md5 fa272f218e0563c44ea6325b95e44c96
+All four pass on this md5: theory (R-H0a PARTLY_ANSWERED, ROW PASS), closed (R-H0c NOT_DONE_BEFORE, ROW PASS), knowledge (R-H0b PARTLY_MEASURED, ROW PASS), active (R-H00 PASS, ROW PASS). No conflicts. Before GPU time: the code audit of capset=pool with the theory admin's R-H1b trace, RUN lines copied here with an R-H00 re-sign, and the gate binding lines (CONTRACT at its committed inbox path) once the main agent commits the contract.
+DECISION: the cap the MSE design step uses in OH1 v4, and in later MSE design work.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=OH1v4MSE role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H00
+
+---
+## Binding lines for gate v5 (active admin a4, 2026-11-30; appended). The contract is committed in a1f296e.
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_OH1v4-MSE-rev2.md
+DECISION: the cap the MSE design step uses in OH1 v4, and in later MSE design work.
+AUTHOR: active_admin:a1 (instance 1, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1v4-MSE-rev2.md | a fixed 256-sequence held-out pool together with the step's xsep sequences
+R-H00: PASS
+SIGN gate=OH1v4MSE role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=OH1v4MSE role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=OH1v4MSE role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H00
