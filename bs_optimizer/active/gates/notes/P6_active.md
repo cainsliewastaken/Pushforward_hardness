@@ -413,3 +413,20 @@ ROW: PASS
 SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H00
+
+## Step B RUN lines (active admin am2), 2026-11-30, md5 d4ff631f83d03ab74f47189bc7ed56d9
+RULES_AT: 1a605cf HEAD: 01cb808 FRAME_DIFF: read (unchanged since the previous block)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+AUTHOR: active_admin:am-proposer (fork) (per the coordinator's ruling; the contract header names "active_admin:am (fork, proposer)")
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md | at step A's aux rate: lr_M ∈ {0.005, 0.01, 0.02, 0.04, 0.08}, 3 seeds (lr_M 0.02 reused from A), same edge rule.
+Check (R-H00, R-H8): step B is the contract's own step (L19): step A located aux 0.16 (CE) and 0.08 (MSE, interior, 3/3 seeds), and lr_M was tuned only at the old aux rates, so the lr grid at the new aux rates decides MF3's pair (L15) — decision value as signed. Cost: 5 lr_M × 3 seeds − 3 reused = 12 runs per loss × 3.116e11 ≈ 3.7e12 flops, ~2 min at ~10 s/run, plus ≤ 3 edge extensions (≤ 18 more runs); inside the contract's expected/worst totals (L37–L38). PASS. The gate reads RUN lines across the whole note (run_lines), so the two lines below join the 12 above: 14 lines, runs=2e275a96cfff5f4b86f8fb201a2723db, equal to the code note's CODE SIGN (01cb808). P6_eq_ce / P6_eq_mse stay withdrawn and never queued.
+RUN: P6_lrgrid_ce | M_AUX=0.16 M_STEPA=$SCRATCH/hn_logs/bso_P6_muon/auxgrid_ce@9022ff19f91a35e9468c624cf9cf10ba ./sweepM.sh lrgrid ce
+RUN: P6_lrgrid_mse | M_AUX=0.08 M_STEPA=$SCRATCH/hn_logs/bso_P6_muon/auxgrid_mse@1b011cad81d6451e9e3053288c1403dd ./sweepM.sh lrgrid mse
+Other roles at HEAD 01cb808, on d4ff631f: theory_admin:tm3 (R-H0a NOT_ANSWERED, ROW PASS, DECISION line L392), closed_admin:cm (R-H0c NOT_DONE_BEFORE, ROW PASS, DECISION line L227), knowledge_admin:km2 (R-H0b PARTLY_MEASURED, ROW PASS, DECISION line L614); all committed.
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=2e275a96cfff5f4b86f8fb201a2723db items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=2e275a96cfff5f4b86f8fb201a2723db items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=2e275a96cfff5f4b86f8fb201a2723db items=R-H00
