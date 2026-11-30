@@ -4,7 +4,7 @@ Contract: `/pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory
 RULINGS:
 - L13 "The batch best step is the same formula with the expected objective given what the step sees ... (what a method with perfect memory could track)" — OBEYED: the reference is the batch best step (L4). I_K is named a stand-in for M1–M2's exact prior, not the conditional mean (L37).
 - L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — OBEYED: equal weights, no per-mode weights. E6's C/(1 + r/K) is a stated truncation fitted as a model ("a model to check, not a theorem", L45); r is "E6's model parameter, not a theory quantity" (L64).
-- L9 / L19 (the only cap is the edge of R) — OBEYED: corners are capped at 0.999 ρ̂₃₂ (a1s3_split.py:157). The O4 readout is labelled "[truncation: R dropped ...]" and read as a model quantity where η* ≥ ρ̂₃₂ (L18, E10). The 0.999 margin note is the same as in P1_closed.md.
+- L9 / L19 (the only cap is the edge of R) — OBEYED: corners are capped at 0.999 ρ̂₃₂ (a1s3_split.py:157). The O4 readout is labelled "[truncation: R dropped ...]" and read as a model quantity where η* ≥ ρ̂₃₂ (L18, E10). The 0.999 margin note is the same as in P1_closed.md. Owner, 2026-11-29 (relayed by the main agent): the 0.999 guard is allowed, so this is settled.
 - L21 "no partial sum is a result" — OBEYED: order-1 transport is a conditional reading, valid only inside M2's radius (L11–14).
 - L189 (§8) "The per-mode form of the expected residual for cross-entropy" — OBEYED: Theorems 11–12 are "squared-error statements, used here at CE by analogy, as stated" (L44).
 - L191 (§8) — not touched: one-step quantities only.
@@ -38,7 +38,7 @@ RULINGS:
 
 Non-blocking:
 - (a) The K-choice above stays interim until replicated.
-- (b) Whether to raise the 0.999 margin with the owner is one question for P1, P4 and P5 together (see P1_closed.md).
+- (b) The 0.999 margin: settled (the owner allows it).
 
 QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | I_K is the exact target that order-k transport of the same K readings approximates. It is not an upper bound on what a weighted memory can recover (closed admin).
 QUOTE: bs_optimizer/closed/README.md | **Scope:** only the certification of the exact edge of R

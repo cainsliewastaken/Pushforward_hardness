@@ -160,3 +160,40 @@ QUOTE: bs_optimizer/theory/ESTIMATORS.md | So whether a step is capped is not a 
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
 SIGN gate=P4 role=theory rule=ROW verdict=PASS by=theory_admin:t5 contract_md5=1480161e10711b60a3e6703a9d7376b2 items=R-H0a,R-H3
+
+---
+# theory_admin:t6, full audit of P4 rev 4 (2026-11-29; R-H0p on the whole contract; sub-audit `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P4_theory_draft.md`; blocking quotes and the cost claim re-checked by me against the contract and `bench/a1s3_split.py` lines 108–124)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P4_memory_horizon.md`, md5 f6e815315bbfa787c8ddf25b2ed1d756. Calibration: PASS 12/12 this session. Not the author.
+RULINGS:
+- BEST_STEP line 19 "its the best step within the radius of convergence." (R is the owner's definition) — VIOLATED in wording: the root-test estimate is stated as R ("nothing is read from outside R").
+- BEST_STEP line 21 "No frozen-kernel statements." — the O4 readout and the E6 fit are order-1, kernel at θ, R-dropped quantities, labelled [truncation: R dropped] (E10 "For contracts"); obeyed, but the CE loss-order label on G_D is missing.
+- BEST_STEP line 191 — obeyed in the decision (a one-step decrease per step-flop); the per-flop wording needs the one-step label.
+- Owner ruling on divergence classes (charter appendix, 2026-11-29: "Yes, if it diverges inside the radius of convergence, it's a software bug.") — no training runs here, so class (iii) cannot arise. A non-finite loss at an edge-bound corner is "left R or unclassified" (E10 item 5).
+OWNER QUESTION: none.
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | corners are taken inside the root-test region; nothing is read from outside R;
+- (1) The estimate is stated as R. At edge-bound corners, membership in R is undetermined (ACCOUNTS (7); ACCOUNTS (5) as relabelled today).
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | r is reported as the theory's horizon quantity
+- (2) r is E6's model parameter (order 1, isotropic noise [assumed; checkable on data, pending]), not a theory quantity. The rev-2 line is never retracted, though line 64 says the opposite.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | A large residual is E6's own truncation failing (single direction scale, isotropic noise), read as such.
+- (3) The reading skips R-H2b order: E5's seen-batch bias, whose share grows with K, is a stand-in effect to rule out first.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | It is biased toward zero along what θ_k fitted
+- (4) E5 proves only that the reading is not unbiased (size and direction [open]). "Biased toward zero" is an expectation from an order-1 argument, not a theory statement: label it so.
+- R-H1 FAIL:
+  - (a) The cost is K × 3F, but the K = 1 batch is SOAP's own gradient at θ_k (a1s3_split.py lines 117–121, gB), so re-evaluation costs (K − 1) × 3F. The per-flop rule and K_opt must use the step's total cost.
+  - (b) Corner b's O4 readout is in-sample: u = P0 g_D scored with the same g_D, an upward bias of about (1 + r/32)². Score it on an independent set.
+  - (c) F8's capped real-loss values are inverted through E6, whose object (line 17) is not the capped decrease (E8).
+- R-H1b FAIL: the P4 code (I_K, readout, windows, the 4096 corner) is not written, so its trace is at the code audit. In existing code, every results.json gets "root_test_error": "2-9%" (a1s1b_red.py line 50, dumped at a1s3_split.py line 220), a band ACCOUNTS (7) withdrew at edge points.
+- R-H2 FAIL (1). R-H2a FAIL: the ±20% target on Δ(K) is not checked against the 24→32 cap shift at edge-bound corners (5–12%) or the 25-point grid (≤ 4.5% per decrease). Report the capped decrease at both caps and read Δ(K) only where they agree.
+- R-H3 FAIL: the CE G_D is "[truncation: loss expanded to order 2 in the output change]" (DESIGN §3) and is unlabelled. The transport range should be K ≤ 2–5 from the contract's own numbers (still K ≤ 3–6). Both are t5's rev-3 notes, unfixed.
+- R-H00 PASS; R-H6 PASS (interim; constants disclosed); R-H7 PASS; R-H11 PASS (1 seed, preliminary); R-H14 PASS.
+- Theory admin's prediction (replaces t5's; answers knowledge N1). The theory gives E1 [exact] (fresh noise ∝ 1/K) and E6 [truncation]. The rest rests on facts F8, F20 and on an order-1 "imprint" model of E5 (new, unaudited; to go to theory/inbox through a worker if it is kept; a model, not theory).
+  - t5's P(r > 64 at both) = 70%, "Δ/cost flat in K" and dec(4096)/dec(1024) 2.5–4 are withdrawn. F8 and F20 at θ_500 agree on r ≈ 8–9 under that model.
+  - Predictions (1 seed, CE, O4 readout unless said): the seen-batch I_K curve is non-monotone, peaking at K = 2–4 (65%; non-monotone at ≥ 1 state 75%); dec(1)/a 2–8 at θ_150 and 1.5–3.5 at θ_500 (75%); seen I_32 capped ≤ 0.3 b (75%); 4096 vs 1024 fresh readout 1.05–1.35 at θ_150 and 1.10–1.30 at θ_500 (70%); E6 on K ≤ 4 gives r 3–20 / 5–15 (60%); per-flop K ≤ 2 at both states (70%).
+  - The model is off by about 2× on corner a's s_A, so the bands are wide.
+- Required fixes: (1)–(4) above; (a)–(c) above; the results label from ACCOUNTS (7) in the P4 path; both-cap reporting; the two R-H3 labels; replace t5's prediction block; and a one-step label on the per-flop rule ("a one-step decrease per step-flop; the theory decides nothing about training per flop", BEST_STEP §8 line 191). Non-blocking: the flops for two root tests per corner (about 1.8×).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=f6e815315bbfa787c8ddf25b2ed1d756 items=R-H0a
+ROW: FAIL
+SIGN gate=P4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=f6e815315bbfa787c8ddf25b2ed1d756 items=R-H0p,R-H1,R-H1b,R-H2,R-H2a,R-H3
+VERDICT: BLOCK

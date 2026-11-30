@@ -2,7 +2,7 @@
 Contract: `/pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P5_split_on_mse.md` (md5 4d93240b14ad39dc27b0eaee5250da80). Calibrated: PC1–PC12 passed. Earlier rounds by closed_admin:c3 are in git (commit 33517ea); this note covers the whole of rev 4.
 
 RULINGS:
-- L9 / L19 (the only cap is the edge of R) — OBEYED. Every corner is scaled inside the root-test region (0.999 ρ̂₃₂, a1s3_split.py:157). Edge-bound corners are labelled (E8). The 0.999 margin note is the same as in P1_closed.md.
+- L9 / L19 (the only cap is the edge of R) — OBEYED. Every corner is scaled inside the root-test region (0.999 ρ̂₃₂, a1s3_split.py:157). Edge-bound corners are labelled (E8). The 0.999 margin note is the same as in P1_closed.md. Owner, 2026-11-29 (relayed by the main agent): the 0.999 guard is allowed, so this is settled.
 - L21 "no partial sum is a result" — OBEYED. P1 is order-1 GN (n a parameter), G⁺ is CG/MINRES (iterations a parameter), and "The order part of stage 3 is not measured on MSE" (L49).
 - L22 "the kernel is the one at the end of the step" — not touched: one-step corners at the state, the same as P2.
 - L23 (metric: expected loss on all the data) — OBEYED. Scores are on fresh F.

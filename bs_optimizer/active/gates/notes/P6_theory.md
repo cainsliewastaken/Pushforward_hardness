@@ -97,3 +97,12 @@ SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 cont
 ROW: FAIL
 SIGN gate=P6 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=1713ed2593ac4a51754cc22a4a3f13c5 items=R-H0p,R-H2,R-H2a,R-H3,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, addendum (2026-11-29): owner ruling on divergence classes
+QUOTE: bs_optimizer/CHARTER.md | Yes, if it diverges inside the radius of convergence, it's a software bug.
+- Fix (1) now reads: on a non-finite or rising loss, save the last states and steps and check with the root test whether each step was inside R. Then classify under ESTIMATORS E10 item 5's new classes: (i) left R or unclassified (no error bound means unclassified, never inside); (ii) a non-finite loss from a step known inside R is a software bug; (iii) a multi-step rise with every step inside R is a property of Muon's steps, a finding to explain (BEST_STEP §8 line 191). The earlier "(ii-a), (ii-b), (ii-c)" in my note is superseded.
+- Verdict unchanged.
+R-H0a: NOT_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK

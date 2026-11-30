@@ -48,7 +48,8 @@ The results are facts with their labels (preliminary unless stated). Numbers are
   - Arm 9 (gain=pool): run mean χ 0.172 over 60 logged steps (min 0.033, max 0.367); χ 0.27 at k = 100. The prediction "0.1–0.25 ... at k=100" (`held/theory_admin3/oh1r3_miss.md:66`) held on the run mean and missed at k = 100 by 0.02.
   - The four step-1 runs that failed the end-of-run provenance check (`bso_OH1_v3_ce/failed_provchange_1506/ce_s5_a{1,2,7,8}.json`) finished, with ends 1.4971 / 1.4933 / 1.4944 / 1.4977, equal to the _r2 reruns (correction C4). They are measurements with a provenance flag, not "no measurement"; rescored in `../active/gates/notes/OH1r3_theory.md`.
 
-## (5) A1 stage 3 (P2): the operator effect at CE θ_150 is small because the region binds and one corner is not the operator
+## (5) A1 stage 3 (P2): the operator effect at CE θ_150 is small because the region estimate binds (edge membership undetermined at K = 24/32) and one corner is not the operator
+- **Label (theory admin t6, 2026-11-29, R-H2):** "the region" in this account is the root-test estimate {ρ̂₃₂ > 1}. At F20's corners its 24→32 change is 5.0–11.8% (account (7)), so whether the corners are on the edge of R is undetermined at K = 24/32. The account explains the small operator effect by the estimate binding, not by R. P5 (the split on MSE) builds on this account.
 - **Account.**
   - At θ_150, three of the four corners sit on the edge of the root-test estimate of R, so they compare rays inside a region (ESTIMATORS E8).
   - The corner −G⁺m was not a G⁺ solve (CG residual 3.41 after 250 iterations): a stand-in.

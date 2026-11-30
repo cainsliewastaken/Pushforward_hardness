@@ -197,3 +197,13 @@ SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 c
 ROW: FAIL
 SIGN gate=P1 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=e28c0d891de6ac5ef9a8653f52743561 items=R-H0p,R-H1,R-H1b,R-H2,R-H2a,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, addendum (2026-11-29): owner ruling on divergence classes
+QUOTE: bs_optimizer/CHARTER.md | Yes, if it diverges inside the radius of convergence, it's a software bug.
+- OWNER QUESTION 2 is answered. ESTIMATORS E10 item 5 now has three classes: (i) left R, or may have ("left R or unclassified" wherever R is known only by an estimate without an error bound, never "inside"); (ii) a non-finite loss from a step known to be inside R is a software or arithmetic bug, fixed before that code's results are used; (iii) a loss rising over many steps with every step inside R is a fault of the design's steps, a finding to explain (BEST_STEP §8 line 191).
+- Fix for P1: replace the classes (i), (ii-a), (ii-b), (ii-c) and the "contradicts the theory … stops the work" reading with E10's (i)–(iii). With ρ̂ batch-only and with no error bound at edge points, a binding step is "left R or unclassified" unless a check shows it inside. The other findings and OWNER QUESTIONS 1 and 3 stand.
+- Verdict unchanged.
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK

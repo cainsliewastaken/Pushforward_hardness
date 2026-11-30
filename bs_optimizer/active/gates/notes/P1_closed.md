@@ -2,7 +2,7 @@
 Contract: `/pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md` (md5 e28c0d891de6ac5ef9a8653f52743561). Calibrated: PC1–PC12 passed (main agent, 2026-11-29). Earlier rounds by closed_admin:c3 on revs 1–8 are in git (commit 33517ea); this note replaces them for rev 9.1, a new decision.
 
 RULINGS:
-- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — OBEYED for the cap (L10, L49–50: the step is capped at the fresh root-test estimate of the edge; the cap is not an option). Note: the 0.999 solver margin (L49–50) is a fraction of the estimate. It is 0.1%, below the estimate's own 1.1–12.5% spread (ACCOUNTS (7)), and no decision depends on it, so I do not count it as a fraction input. If the owner reads L21 strictly, it is one OWNER QUESTION covering P1, P4 and P5 together (all inherit it from a1s1b_red.py / a1s3_split.py:157).
+- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — OBEYED for the cap (L10, L49–50: the step is capped at the fresh root-test estimate of the edge; the cap is not an option). Note: the 0.999 solver margin (L49–50) is a fraction of the estimate. It is 0.1%, below the estimate's own 1.1–12.5% spread (ACCOUNTS (7)), and no decision depends on it, so I do not count it as a fraction input. If the owner reads L21 strictly, it is one OWNER QUESTION covering P1, P4 and P5 together (all inherit it from a1s1b_red.py / a1s3_split.py:157). Owner, 2026-11-29 (relayed by the main agent): the 0.999 guard is allowed, so this is settled.
 - L19 "The only cap is the edge of the region of convergence: 'there should be no ball or anything similar'" — OBEYED.
 - L21 "No damping value, radius or fraction as an input... no partial sum is a result" — OBEYED: φ_k and the CG count are stated truncations (k and iterations are parameters); no partial sum is called the result.
 - L23 "The metric is the expected loss on all the data" — OBEYED: held-out increases are reported as information effects (L30).
@@ -25,7 +25,7 @@ RULINGS:
 - **R-H4: PASS.** Published SOAP at F1c's tuned MSE rate 0.015 (preliminary) runs side by side only; no per-flop verdict is drawn.
 - **R-H11: PASS.** 3 seeds, MSE, one bench; the fact name carries "MSE preliminary".
 
-Required fixes: (1) the inside-R check at (ii) events against 1/m̂ (R-H0p item 3); (2) L25/L28 wording to match. Forwarded to other admins: R-H0p item 4 (theory, active); the 0.999 margin (owner, only if L21 is read strictly).
+Required fixes: (1) the inside-R check at (ii) events against 1/m̂ (R-H0p item 3); (2) L25/L28 wording to match. Forwarded to other admins: R-H0p item 4 (theory, active); the 0.999 margin (settled: owner allows it).
 
 QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | (ii-c)** neither: a blow-up with every step inside R and no stand-in or numeric cause found.
 QUOTE: bs_optimizer/theory/ESTIMATORS.md | A run's logs can separate (i) from (ii) only if they record, per step, the scale and an estimate of
