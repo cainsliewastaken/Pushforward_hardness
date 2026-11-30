@@ -76,3 +76,16 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=Tb role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0b
 ROW: PASS
 SIGN gate=Tb role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round 3 (delta), rev 2.2 (knowledge_admin:km fork, 2026-11-30)
+RULES_AT: 1919c28 HEAD: d139462 FRAME_DIFF: read
+Contract: active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md, md5 8d32940bed856ac2b553a5ff10d6c772 (verified). Diffed rev 2 (fbb1131a…) → rev 2.1 (bd693528…) → rev 2.2.
+- R-H0p (whole revision): PASS. Published Muon unmodified; the group split is analysis only; outcome (b) now "answered provisionally (1 seed, preliminary; a fact with caveats)", not a closure; non-finite values "class (i) \"left R or unclassified\" unless the step is shown inside R (inside {ρ̂₃₂ > 1} is not shown inside R …)"; no end loss called theory.
+- rev 2 → 2.1 (CHANGES 1–6, not signed by me before): text and decision-gating only — (a)'s ray fraction gated on r_a converged and d_a not cap-set, 90% bootstrap straddle → (c), "closes" → "answered provisionally", E10 classification, per-direction 1 < 0.999·ρ̂₃₂ log. No new number, fact citation or measurement; my items unaffected (labels on ρ̂ and preliminary status improved, R-H2, R-H11).
+- rev 2.1 → 2.2 (CHANGES 7–8), as stated: L12 reordered, "(a) aux share ≥ 0.5 at both states **and** d_a's fraction of r_a (scale removed) ≥ 0.5: the non-matrix group carries Muon's decrease with a good direction. Open a design task … (1 seed; F17). The fraction is read only where r_a is converged … where it cannot be read, the fraction condition is undecided and the outcome on that loss is (c)."; L33 cite "(E10 L101)" → "(E10 L102)". Checked: theory/ESTIMATORS.md L102 at HEAD is E10 item 5's [exact] bullet ("… On real weights the bench network has no real …"), the right line. Plus header/Status lines (rev number, RULES_AT, lineage).
+- Earlier findings K1, T1: still fixed (text unchanged since rev 2). No new findings.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md | No per-group row in knowledge/, RUNS.md or held/.
+R-H0b: PARTLY_MEASURED
+SIGN gate=Tb role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0b
+ROW: PASS
+SIGN gate=Tb role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
