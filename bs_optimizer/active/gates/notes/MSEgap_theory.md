@@ -623,3 +623,41 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H0a
 ROW: FAIL
 SIGN gate=MSEgap role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# theory_admin:tm, separate checker fork (not the writer): weighted-pool-gain identity, 2026-11-30
+RULES_AT: 1919c28 HEAD: 57c0b08 FRAME_DIFF: read
+GSTAR_W CHECK: bs_optimizer/theory/inbox/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md md5=be0516ef1d1735f373cb021fb14853cf
+- 2(a): CONFIRMED by my own derivation. e = gν − x̃; E[eᵀWe] = g²tr(WS) − 2g tr(WP) + tr(WP), using E[νx̃ᵀ] = P (M3: ξ uncorrelated with x̃).
+  - W and g predictable, so W comes out of the conditional expectation.
+  - The minimiser is g*_W = tr(WP)/tr(WS) when tr(WS) > 0.
+- 2(b): CONFIRMED. ASAᵀ − AP − PAᵀ = (A − K)S(A − K)ᵀ − PS⁻¹P, using KS = P, ASKᵀ = AP and KSKᵀ = PS⁻¹P. K is optimal for every W ⪰ 0, and the excess formula holds.
+- 2(c): CONFIRMED. ∂/∂g_i gives Σ_j g_j tr(W_ij S_ji) = Σ_j tr(W_ij P_ji), using W_ji = W_ijᵀ. The block-diagonal stand-in is labelled a truncation.
+- 2(d): CONFIRMED. At W = I the gain is tr P/tr S and the excess is MEMORY_GAIN Theorem 5's.
+- 3(a): CONFIRMED. d̃ − d_GN = −G⁺δ, and G⁺GG⁺ = G⁺, so the excess is ½δᵀG⁺δ under x ∈ range(G) (O3), giving W = G⁺. G at θ_t is target-free, so W is predictable.
+- 3(b): CONFIRMED. A m − B x = (A − B)m⁻ + (gA − B)x̃ + gAξ.
+  - Quadratic coefficient tr(AGAS); linear coefficient −2tr(GAPB) = −2tr(BGAP) = −2tr(ΠAP), with Π = GG⁺ = G⁺G (G symmetric) the projector onto range(G); constant tr(G⁺P).
+  - Linear sign confirmed; g* = tr(ΠG̃⁺P)/tr(G̃⁺GG̃⁺S); it reduces to 3(a) at G̃ = G.
+  - Text: the proof says "x̃ and ξ independent". Only uncorrelated is given (§1, M3) and needed (fix 1).
+- 3(c): CONFIRMED as labelled [truncation: first order] / [open]. A = cG̃⁺ gives tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S)). With G̃ = G and the same G in η*, O4's identity gives η* = 1.
+- 4(a): CONFIRMED. g*_W = E_S[wχ]/E_S[w] and g*_I = E_S[χ], so g*_W < g*_I ⟺ Cov_S(w, χ) < 0 (E_S[w] > 0).
+  - Text: for W = G⁺, w_q = 1/λ_q only where λ_q > 0, and 0 on null(G); χ_q is defined where S_qq > 0 (fix 2).
+- 4(b): CONFIRMED as labelled a hypothesis. Its own remark (SE: signal and noise both scale with √λ_k, so the theory does not imply the correlation) is correct.
+- 4(c) and the NOT list: CONFIRMED.
+  - CE covers only the weight-basis pooled gain with the order-2 GN G (BEST_STEP L189); not χ_k; no end loss (L191).
+  - The Φ₁ / R dropped / kernel-at-θ truncation is labelled against L21–22.
+  - §5's owner-question note on the W-weighting (L23) is kept.
+- §5: "Its per-tensor estimate has the same first-order error structure as MEMORY_GAIN Theorem 3(ii), with S replaced by WS" is asserted without derivation (fix 3).
+- Mark [exact for the stated weighted objective; truncation: order 1, R dropped, kernel at θ; scalar gain per tensor]: CONFIRMED. 2(a)–(d) are exact with no truncation; §3 carries the truncations; 3(c) is first order.
+- Independent numerical check, my own script (scratchpad wgcheck2/chk.py, md5 5feda7c37df999496975c127d3a81d44; CPU, Shifter, seconds). Exact expectations come from the stacked covariance of (x̃, ξ), not from the writer's closed forms; 1000 trials, p = 3–13, rank-deficient P, W and G, G̃ ≠ G:
+  - 2(a): numerical minimiser against the formula, 1.2e-8.
+  - 2(b): excess, 2.4e-9; K beaten by a random matrix gain 0 times.
+  - 3(a): direct Φ₁ against ½δᵀG⁺δ, 2.6e-12.
+  - 3(b): exact expectation against the closed form, 3.9e-13; numerical minimiser against g*, 2.4e-6 (scalar-optimiser tolerance).
+  - 4(a): sign equivalence, 0 violations.
+FIX:
+1. Text, 3(b) proof: "with x̃ and ξ independent and mean zero" → "with x̃ and ξ mean zero given 𝓘_{t−1} and uncorrelated (§1, DESIGN M3)". Independence is not given and not needed.
+2. Text, 4(a): for W = G⁺, "w_q = 1/λ_q for λ_q > 0 and w_q = 0 on null(G)"; define χ_q only where S_qq > 0.
+3. Text, §5: mark "the same first-order error structure as MEMORY_GAIN Theorem 3(ii), with S replaced by WS" as [not derived here], or derive it.
+Statements 2(a)–(d), 3(a)–(c) and 4(a), the proofs' algebra and the mark are unchanged.
+SIGN gate=MSEgap role=theory rule=IDENTITY verdict=FIX by=theory_admin:tm
