@@ -65,3 +65,67 @@ SIGN gate=OH1v5 role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_
 ROW: BLOCK
 SIGN gate=OH1v5 role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=936d44f28a5d6c180abad61d2491c88a items=R-H0p,R-H00,R-H0a-c,R-H5,R-H8,R-H10
 CONSOLIDATED: PENDING (theory note missing; knowledge note uncommitted; closed note committed d4e5702)
+
+---
+# Delta round: OH1 v5 rev 2, md5 65b2c0ea4ad952744b2b15e8a41f7607 (active_admin:am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: de1ee8e FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.md
+DECISION: whether the next memory task targets (T) the transport, carrying gnf into the interim design, or (H) the rest (order ≥ 2 drift, p7_item1).
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.md | Item 0 decides what is worth running; it is not a test of q's size.
+
+md5 confirmed (65b2c0ea…, committed 363ae35); diffed against rev 1 (936d44f2…). Frame diff 1919c28..HEAD read (CHARTER +3: node approvals, signed work moves at once, node for OH1v4_MSE; SWARM_SETUP §0c). None changes this row. SWARM_SETUP §2a: R-H0p on the whole revision, then each round-1 finding of all four notes against the diff, then the row on what changed.
+
+## RULINGS (verbatim, RULINGS.md)
+- BS L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level": L35 "Cap: 0.999·ρ̂₃₂, the labelled guard on the estimate (CH L391, L395)". OBEYED.
+- BS L21 "no partial sum is a result": L31 "[truncation: transport order 1, ktr a parameter; GN part only, residual curvature dropped; CE loss to order 2 in the output change, DESIGN §3; batch estimate of G]". OBEYED.
+- BS L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels.": per-tensor pool (L4), block-mean SEs (L29), no distributional model. OBEYED.
+- BS L191 "Anything about more than one step or about the final loss.": L41 "No end-loss number (fact-based only, BEST_STEP §8 L191)". OBEYED.
+- CH L390 / E10 item 5 (divergence classes): L35 "'inside the estimates' is never 'inside R'". OBEYED.
+- CH L60 / L377 (constants): L34, L53 (OH1 v4's constants disclosed and held equal; 2-SE thresholds disclosed interim rules). OBEYED.
+
+## R-H0p (whole revision) — PASS
+- Decision (L7): (T) vs (H) are two named truncations of the memory (M2's order-1 diagonal transport; drift beyond order 1). Option (B) is gone (L4, L30: MEMORY_GAIN Theorem 5's basis invariance; the refresh excess kept only as a diagnostic, "No decision rests on it"). No theory object is a design option.
+- Item 0 (L8, L29): q̂ from the predictable-gain posterior (1 − g)²P̂⁻ + g²Ssig_bar (Lemma 0(ii) / Theorem 5). I checked the identity L8 claims: with the logged g = P̂⁻/(P̂⁻ + Ssig_bar) (knowledge round 1), (2g − g²)P̂⁻ − g²Ssig_bar = g·P̂⁻, so q̂_t = ΔP̂⁻ + g_t·P̂⁻_t under the new formula too. L8 is correct: item 0 is not a test of q's size, only of its sign and resolvability.
+- Labels: q̂, D̂, N̂_T, Ŝ_T are "plug-ins, never M4's q" (L53); Ŝ_T's denominator is arm 1's q̂ on a different trajectory, labelled (L33); the cross term is dropped [first order] (L33); the gain prediction is M4's scalar fixed point applied to the pool, labelled with its hypotheses (L40). Ĝd is target-free on xsep at θ_{t−1} (L31), so M3's setting holds (E2).
+- No bar or ranking; arm 1 is the control. No end-loss theory. No OWNER QUESTION needed (L63: estimator (b) stays in the owner's test plan, not re-asked).
+
+## Round-1 findings against the diff (rev 1 → rev 2)
+Active (my round-1 fixes 1–10):
+1. Option (B) dropped; Theorem 5 and oh1.py L279–290 cited; λ̂ permutation in (T): L4, L7, L30. FIXED (soap.py L274 not cited; non-blocking, Theorem 5 and oh1.py carry it).
+2. D̂ renamed (diagonal truncation + λ̂ error + λ̂ permutation); λ stand-in out of (H): L32, L7. FIXED.
+3. Cancel branch per loss on item 0's q̂: L10–L11. FIXED.
+4. SEs from non-overlapping 60-step blocks, pooled with tr S weights: L29, L11. FIXED in substance; see text fix T2.
+5. L59 identity and L60 label: L8, L40. FIXED.
+6. Re-set steps excluded; refresh steps from pf (oh1.py L821 checked: `if k == 1 or k % a["pf"] == 0`): L29, L30. FIXED.
+7. Theorem 5, F6, movement line: L18, L21, L62 (STATUS checked: OH1 on_hold_inconclusive "superseded by the OH1v4 entry"; OH1v4 done; OH1v5 contract_pending_audit). FIXED.
+8. Reproduction smoke at the tree arm 5 runs on: L50. FIXED.
+9. Length: premises block and coordinator note removed; 64 lines of contract plus a 14-line CHANGES list (L65–L78). FIXED (the CHANGES list is for the delta round).
+10. MSE wall from the measured MSE T6 (3.09 s/step, OH1v4MSE_theory L115–116): L45. FIXED.
+Theory (fixes 1–7): branch on q̂ and Δln P̂⁻ beside ḡ (L8, L10, L15); predictable-gain posterior (L18, L29); refresh excess on raw nu2 − sig2 over pf·q̂ (L30); D̂ − 2N̂_T, [first order], denominator named (L12, L33); block SEs, 3 seeds (L11, L29); CE Ĝ order-2 label, θ_{t−1} (L31); "0.4–0.5 of the fresh law" removed with the premises block. R-H1b: trans=gnf as a code precondition (L49). All FIXED.
+Closed (fixes 1–3): OH1 v1 trans=exact and the grid cited, what differs and why (L25, L61); movement line (L62); λ̂ permutation and C11 D1 (L30, L60). FIXED. Non-blocking: rev 2 logs the count of directions where T_f and T_d differ in sign (L32), not the ηλ̂p > 1 count closed suggested.
+Knowledge (fixes 1–3 and R-S2): item 0 not a test (L8); block SEs, 3 CE seeds (L11, L29); p7_item1, F6, MSE T6 rows (L21–L23); √q (L61). FIXED.
+
+## Row (on what changed)
+- **R-H00: PASS.** Decision (L7), the per-loss decision tree with two cancel branches before GPU time (L9–L12), precision ±0.1 on the shares (L13), effort medium with a reason (L14), stop condition (L15). Each branch outcome changes which memory task comes next.
+- **Needed? / R-H0a–c: PASS.** R-H0a cites Lemma 0(ii) / Theorem 5 and what the theory does not give (L18). R-H0b: the round-1 numbers are quoted correctly (L20–L23; checked against OH1v5_knowledge round 1, RUNS L380, L383–385). The OH1v4 MSE arm runs are not in RUNS.md at HEAD, so "MSE seeds after the OH1v4 MSE arm-1 logs exist and item 0 passes on them" (L34) is the right order. R-H0c: OH1 v1 / grid trans=exact cited (L25).
+- **R-H5: PASS** (Lookups L58–L63: tried before, what is different, movement).
+- **R-H6: PASS** (OH1 v4's constants disclosed and held equal, L34, L53; block length 60 and 2-SE thresholds disclosed).
+- **R-H8: PASS.** Recomputed: CE 600 × 262F × 1.51e8 = 2.37e13 per seed, 7.12e13 for 3; 446 s × 262/253 ≈ 462 s ≈ 7.7 min. MSE 600 × 1083F × 1.51e8 = 9.81e13 per seed, 2.94e14 for 3 (1083 ≈ the measured 1073F plus the gnf increment); 600 × 3.1–3.2 s ≈ 31–32 min each. Total 7.1e13 + 2.94e14 = 3.65e14 ≤ "at most 3.66e14". The +9F/step for gnf differs from the theory note's +6F estimate; disclosed, with series_flops in the smoke authoritative (L44). Predictions are numbers, labelled (L39–L41).
+- **R-H10: PASS.** CE on the login05 GPU via runq; MSE needs the owner's explicit yes for a new allocation (L45; the current approval covers OH1v4_MSE, T-c, P6 only); code precondition, reproduction smoke and arm-5 smoke first (L49–L50).
+- **R-H13: PASS** (REPRO OK, L50). **R-H14: PASS** (OH1v5 a new STATUS entry on OH1v4's results; not a return unchanged). **R-S3: PASS** (CPU item 0, 3 CE lines, 3 MSE lines, each gated).
+
+## Text fixes (non-blocking; to the author, confirmed against the diff, no new round)
+T1. L13 "Item 0 measures whether that is reachable before any GPU time is spent": item 0 gives the SE of q̂, Ŝ_T's denominator, only. The numerator D̂ − 2N̂_T and its SE exist only after arm 5. Say item 0 checks a necessary condition, and that a share whose block SE exceeds 0.1 after the run falls to "not resolved" (branch 3 already does this).
+T2. L29 "blocks of 60 steps (≥ the logged window T, median 56)": 60 is above the median but below T on the 12% of late tensor-steps with T ≥ 150 (OH1v4_theory L221), so those tensors' block means are still correlated and their SEs understated. Use blocks at least each tensor's late maximum T (or an effective-N correction), and state the number of blocks per seed (300/60 = 5). The knowledge delta raised the same caveat as text-only.
+T3. (knowledge delta) Where 1.9047 (100-step v1 debug end) and 1.3872 (600-step grid end, on the re-implementation, C6) are both quoted (L25), say so, so they are not read as comparable.
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v5 role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=OH1v5 role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=65b2c0ea4ad952744b2b15e8a41f7607 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Consolidation (active admin am, 2026-11-30), md5 65b2c0ea4ad952744b2b15e8a41f7607
+Notes on this md5 at HEAD de1ee8e: closed (R-H0c NOT_DONE_BEFORE, ROW PASS; committed f4e00a4), knowledge (R-H0b PARTLY_MEASURED, ROW PASS; committed 832f7d4), active (R-H00 PASS, ROW PASS; this note). The theory note on 65b2c0ea… is not in OH1v5_theory.md.
+CONSOLIDATED: PENDING (theory note on 65b2c0ea… missing)
