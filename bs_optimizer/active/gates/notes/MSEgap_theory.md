@@ -236,3 +236,131 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=475ff2cb3409f5b88338a149cb67d4df items=R-H0a
 ROW: FAIL
 SIGN gate=MSEgap role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=475ff2cb3409f5b88338a149cb67d4df items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Gate note: MSEgap rev 3 (full check of the new parts: readouts R1/R2, (e)'s criterion): theory_admin:tm (fork), 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md`, md5 4afa633202febfe3239d4855600f46a2 (39 lines). Proposer am2-proposer; not the author. Stance: adversarial to every diagnosis.
+RULES_AT: 1919c28 HEAD: 791af03 FRAME_DIFF: read
+DECISION: (1) OH1 v5's MSE leg on the derived pooled gain; (2) drop a1_s7 / a2_s7; (3) a3_s5 not run; R1 runs when (b) is "not resolved", R2 when (e) is "not resolved".
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md | (e) Step map, cause (v): supported only if, at matched phases, arm 1 has the smaller gradient-estimate error S(g − χ)² (χ bracketed by ĝ) AND the smaller per-step held-out decrease; refuted if the decreases order with the estimation errors.
+
+RULINGS:
+- BEST_STEP L191 (§8): obeyed. The gap is fact-based.
+- BEST_STEP L23 ("No distributional form (no Gaussian) is assumed. No per-mode trust levels."): obeyed. The null laws are [illustration] and (b)'s outcomes are conditional on them. R1's τ² is a diagnostic only; no per-direction gain is proposed.
+- BEST_STEP L21: obeyed. ppool and R1's χ̂_T are stand-ins for DESIGN M3's gains, not χ_k.
+- BEST_STEP L9 / L19: obeyed. Steps are cap-set, class L/U is kept.
+OWNER QUESTION: none.
+
+R-H0p: PASS (on the whole revision)
+- Each option and reading rule is stated in BEST_STEP / MEMORY_GAIN terms:
+  - estimators are named as estimators (the shadow, ppool, R1's χ̂_T);
+  - no pooled gain is called χ_k;
+  - no end loss is called theory;
+  - "why" is asked;
+  - Theorem 3(ii)'s per-direction sd and Theorem 7's τ² are cited correctly;
+  - the cap is the edge of R;
+  - no reference is a bar.
+- The faults below are in the readout's specification and in one new formula, not in the premise.
+
+## Status of N1–N6 against the diff with rev 2
+- **N1: FIXED.** (b)'s outcomes are only "supported" or "not resolved". The minimum detectable sd ≈ 0.35 [illustration] is stated, and "not resolved" leads to R1.
+- **N2: FIXED in form.** The criterion is refutable, and the restated logged η* is removed. The new η* formula and the confound are in B3 and the (e) check below.
+- **N3: FIXED.** Early phases use the logged clipb ½√(v_pool/T).
+- **N4: FIXED.** The ε-bounds and κ̂_u are now in R-H0b.
+- **N5: FIXED.** (b) is conditional on the null laws; block bootstrap with 50-step blocks; ĝ_t's sd and a second law are in the error. The weighting text is muddled but harmless: under a homogeneous χ the shadow's distribution does not depend on S_q.
+- **N6: FIXED.** R1 estimates Theorem 7's τ², excludes the current reading, and reports the drift lag.
+
+## Checks of the new parts
+- **B1 (R-H1, R-H2a; blocking): R1 as specified cannot give τ̂² at useful precision.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md | per weight-basis direction, MEMORY_GAIN Theorem 3's predictable corrected χ̂_T (EMA form, T = 50, readings through t − 1 only, from the logged ν² and the xsep within-batch ς̂²)
+  - (i) **Reading cadence.**
+    - The per-direction ς̂²_q exists only on full-rotation steps. bench/oh1.py:383 ("if self.chi_now"; otherwise sig2q = None) is set every xchi steps (oh1.py:839), and run_oh1.sh:61 sets "xchi":10.
+    - At xchi 10, an EMA with T = 50 holds about 5 readings per direction. Its sd at χ ≈ 0 is then √(2(1+1/f)/5) ≈ 0.64 [Theorem 3(ii), first order], which is useless.
+    - R1 must set xchi = 1. The added cost is about 7.7F/step (oh1.py header), roughly 0.7% of 1074F; state it in the cost.
+  - (ii) **Clipping.**
+    - Theorem 7 is merged [exact under: χ̂_q = χ_q + e_q with E[e_q | χ_q] = 0] (MEMORY_GAIN header). A clipped χ̂_T breaks E[e | χ] = 0 near χ = 0 and 1. It then lowers Var(χ̂) and biases τ̂² low, possibly negative.
+    - The τ̂² decomposition must use the UNCLIPPED corrected χ̂_T (Theorem 3's b_T applied, no clip). State it.
+  - (iii) **Weights.**
+    - S-weights from the same window's Σν² correlate with χ̂ = 1 − Σς̂²/Σν², which biases Var_S upward.
+    - Use predictable weights: the EMA of ν² through t − 2, or the previous window. Also report the unweighted τ̂² over all directions, where D ≥ 2304 per matrix.
+- **B2 (R-H2a; blocking): R1's error against the decision's precision is not stated, and its target is the late-phase one.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md | per tensor, Theorem 7's τ̂² = Var_S(χ̂_T) − mean ŝ², ŝ² = (1−χ̂)²v̂/T, with block-bootstrap error, minimum detectable sd_S(χ) stated (target ≤ 0.13 at k 50–100)
+  - **The threshold.** At k 50–100, ĝ ≈ 0.6–0.7, so heterogeneity matters at factor 2 only once sd_S(χ) ≳ 0.35–0.5 (rev 2 note, N1). The threshold of 0.13–0.19 is the late one (k > 300), which a 100-step R1 does not reach. State that R1 tests whether heterogeneity carries the EARLY separation, and that late heterogeneity is not tested.
+  - **The error on the spread** [first order, Theorem 3(ii)]. The S-weighted variance is carried by about N̂_eff directions (logged 12–20 at k ≤ 100 on MSE). So sd(τ̂²) ≈ √(2/N̂_eff)·(ŝ² + τ²).
+    - With ŝ ≈ (1−χ)·0.2 ≈ 0.08 at χ ≈ 0.6 and T = 50, that is about 0.01–0.02. The minimum detectable sd_S(χ) is then ≈ 0.15–0.2: below 0.35, so R1 can resolve the early question.
+    - ŝ² uses the plug-in v̂, which at χ > 0 needs the prior error's 4th moment (Theorem 3(ii): "measured inputs"). A 20–30% error in v̂ shifts τ̂² by about 0.002–0.006.
+    - State both errors, the outcome when the bound is not met ("not resolved"), and that per-direction drift that differs across directions inflates τ̂² (report the spread of the lag).
+- **B3 (R-H1, R-H6): the derived η* ratio's formula uses the wrong denominator and is new mathematics.**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md | r = [g/(2−g)]·Σς̂²/(Σν² − Σς̂²) [truncation: G-weighting of the noise dropped]
+  - The numerator is right: the stationary noise variance of an update m ← (1−g)m + g·x̂ with reading noise ς² is g ς²/(2 − g) (checked).
+  - The denominator Σν² − Σς̂² estimates tr P, the prior error's energy. It is not the filtered gradient's signal energy |ḡ|², which is what the O4 ratio η* = −ḡ·u/(uᵀGu) compares the noise with.
+  - The formula is new mathematics, and the contract says "New mathematics: none". Derive it in the contract (or submit it to theory/inbox) with the signal term, or say why tr P stands in. Otherwise drop the derived ratio.
+- **(e)'s criterion (N2): it can fail, and part of it is decided by the theory; the confound remains.**
+  - **It can fail:** it is refuted if arm 1 has the smaller estimation error and the larger per-step decrease.
+  - **Its first conjunct is a computation, not a measurement** [exact, MEMORY_GAIN Theorem 5's algebra].
+    - For a common gain g, tr S(g − χ)² = tr S·[(g − χ̄_S)² + Var_S(χ)]. The difference between two common gains at the same state is tr S·[(g₁ − χ̄_S)² − (g₂ − χ̄_S)²], independent of Var_S(χ).
+    - With χ̄_S estimated by ĝ_t (sd 0.06–0.08): early (k ≤ 100: g₁ 0.71, ĝ 0.62) arm 2's excess (0.1 − 0.62)² ≈ 0.27 S against arm 1's ≈ 0.008 S, about 30×.
+    - Late (g₁ − ĝ 0.06–0.09, ĝ ≈ 0.29) it is about 4–10×.
+    - So the first conjunct holds by theory plus logs whenever ĝ's bias is small. The knowledge admin's THEORY CHECKS flag a corrected-estimator bias of −0.024 to −0.065, which does not change the order. Cite it; do not measure it.
+  - **The confound.**
+    - The per-step held-out decrease and the estimation error are measured on the same states within an arm, but on different states across arms after k ≈ 50.
+    - The criterion is cleanest at k 50–70, where the states are closest (held-out ratio 1.24 at k = 70, s5).
+    - R2 (1.6e13 flops) gives arm 2's own noise but cannot remove the confound. The named one-step comparison of both gains at the same saved state (~1e11 flops) does remove it.
+    - No states are saved in bso_OH1_v4_mse_T6/ (no .pt files listed). Recommendation, not blocking (R-H00 / R-S3): prefer that one-step test, with R1 saving states at k = 50, 60, 70, over R2.
+- **The conditional const-arm readout (R2):** it is sound in object (arm 2's own Σν² and Σς̂², TAU=1 on gain=const), with the same cadence fix as B1(i) if per-direction values are used. Its only role, given the algebra above, is arm 2's own ĝ for the first conjunct, which arm 1's ĝ serves at k ≤ 70 where the states are close.
+- **Reproducibility check (text):**
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md | checks held-out at k = 10, 20 equal T6 mse_s5_a{1,2}.json to ≤ 1e-6 relative (read-only proof)
+  - T6 ran the same 100 steps. Check every held-out point to k = 100: free, and it proves xchi = 1 does not perturb the step.
+
+## Row
+- **R-H0: PASS.**
+- **R-H0a: PARTLY_ANSWERED.**
+  - Decided and cited:
+    - Lemma 0(ii);
+    - Theorem 5's target and tr S·Var_S(χ);
+    - Theorem 1's median condition;
+    - Theorem 3(ii)'s per-direction sd;
+    - Theorem 7's τ² (under its hypothesis);
+    - O4.
+  - Also decided, and to be added: (e)'s first conjunct, by Theorem 5's algebra (above).
+  - Not decided: heterogeneity, the per-direction χ, the step-map optimality, the multi-step gap.
+- **R-H00: PASS.** Decisions (1)–(3), precision, medium effort and the stop condition are sound. Text: R1's threshold at k 50–100 is the early one (B2). The recommendation on R2 versus the one-step test is above.
+- **R-H1: FAIL.** B1(ii): a clipped χ̂_T violates Theorem 7's hypothesis. B1(iii): window-correlated S-weights. B3: the denominator of r.
+- **R-H1b:** precondition. bench/mse_gap_logs.py and bench/mse_tau_readout.py are new and must be traced before any run (xchi, unclipped χ̂_T, predictable weights, b_T, the excluded current reading, the lag). Checked here: oh1.py:383–386 and :839, run_oh1.sh:61.
+- **R-H2: PASS.**
+- **R-H2a: FAIL.** B1(i): the cadence makes the per-direction error 0.64. B2: R1's error on τ̂² is not stated against the early threshold.
+- **R-H2b0: PASS.** All OH1v4MSE runs are scored.
+- **R-H2b: PASS.** Causes (i)–(vi) cover estimator, object, step map, lag and bug; the confound is labelled.
+- **R-H3: PASS.** Truncations are labelled. r's truncation is labelled, but its derivation is missing (B3, under R-H1/R-H6).
+- **R-H6: FAIL** (B3). A new formula with no derivation drives a reading.
+- **R-H7: PASS.** Nothing is built; OH1 v5's MSE leg waits.
+- **R-H8: PASS.** Cost about 1.6e13 flops per readout (plus about 0.7% for xchi = 1, B1(i)); theory prediction below.
+- **R-H11: PASS.** 2 seeds, preliminary; R1 is 1 seed, labelled.
+- **R-H14: PASS.**
+
+## Required fixes (one revision)
+1. **B1:** set xchi = 1 for R1 and R2 (state the cost); use the unclipped corrected χ̂_T in τ̂²; use predictable S-weights and also report the unweighted τ̂².
+2. **B2:**
+   - state R1's threshold at k 50–100 as sd ≳ 0.35–0.5 (early), and say late heterogeneity is not tested;
+   - state sd(τ̂²) ≈ √(2/N̂_eff)(ŝ² + τ²) and the v̂ plug-in error, with the "not resolved" outcome;
+   - report the spread of the per-direction lag.
+3. **B3:** derive the η* ratio with the filtered gradient's signal energy (or justify tr P), or drop it.
+4. **Text:**
+   - cite (e)'s first conjunct as decided by Theorem 5's algebra;
+   - extend the read-only check to all held-out points to k = 100;
+   - consider replacing R2 with R1-saved states plus the named one-step test.
+
+## Theory admin's prediction
+- **Computation [first order, Theorem 3(ii); N̂_eff from logs]:** R1's minimum detectable sd_S(χ) at k 50–100 is about 0.15–0.2 (65%), below the 0.35–0.5 that matters early, so R1 can answer the early question.
+- **Fact-based (logged shadow fit, homogeneous χ ≈ 0.6 at k ≤ 100 [illustration]):** τ̂_S ≤ 0.2 on the tensors with most Σν² at k 50–100 (60%). So heterogeneity does not carry the early separation (60%); "supported" ≤ 15%.
+- **Theory + logs (exact algebra, ĝ plug-in):** (e)'s first conjunct holds. Arm 2's estimation excess exceeds arm 1's by about 30× early and 4–10× late. So (e) reduces to the measured per-step decrease, which favours arm 2 from k ≈ 50 (fact).
+- **Fact-based:**
+  - (v) supported at k 50–70, with the confound labelled: 65%;
+  - the one-step test, if run, gives a larger one-step held-out decrease for g = 0.1 than for g = ĝ at a shared k = 60 state: 60%;
+  - the derived η* ratio, with the signal-energy denominator, within ×1.5 of the logged 0.29: 40%.
+- **Routing:** nothing has run, so no SCORED miss is routed (§0c).
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=4afa633202febfe3239d4855600f46a2 items=R-H0a
+ROW: FAIL
+SIGN gate=MSEgap role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=4afa633202febfe3239d4855600f46a2 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
