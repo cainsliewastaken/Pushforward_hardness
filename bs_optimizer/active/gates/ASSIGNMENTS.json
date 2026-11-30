@@ -1,0 +1,33 @@
+{
+ "_rules": "Which fork or worker is dealing with each open item (SWARM_SETUP §0c; owner 2026-11-30: 'If there are tasks in active and a fork has not been made to deal with them, that counts as debt. Tasks waiting on audits or compute do not count'). Written only by the coordinator, committed at once. An entry is opened when a brief or gated worker prompt is sent and closed (moved to 'done' with the outcome) when its result is committed. 'items' are STATUS.json ids or active/inbox file names. node/debt_check.py counts as active debt every actionable item with no open entry: a STATUS.json task with status 'proposed' (unless its 'next' starts 'owner:'), a task whose last CONSOLIDATED verdict is BLOCKED, and an active/inbox request file not yet answered. Waiting on audit (contract_pending_audit, not blocked), compute (approved_to_run, running), the owner ('owner:'), or settle conditions (on_hold_inconclusive) is not debt.",
+ "open": [
+  {
+   "items": [
+    "2026-11-30_1303_knowledge-admin-km_R-S2-requests.md",
+    "A1-T-rootlin",
+    "A3"
+   ],
+   "what": "answer the knowledge admin's R-S2 requests R1-R8 (routing proposals rev 2: T-a = A1-T-rootlin rescope, A3 stage 2a not needed now) and check it; rev 3 (5 checker fixes) under way",
+   "agent": "active master (active_admin:am) forks W and C",
+   "started": "2026-11-30T13:20-08:00"
+  },
+  {
+   "items": [
+    "P6"
+   ],
+   "what": "P6 rev 7 -> rev 7.1 from the 9-item fix list (proposer: active admin); then four-master delta round",
+   "agent": "active master (active_admin:am) writer fork",
+   "started": "2026-11-30T13:30-08:00"
+  },
+  {
+   "items": [
+    "A1",
+    "A6"
+   ],
+   "what": "R-H00 review: next step, on hold, or not needed now (for the owner batch)",
+   "agent": "active master (active_admin:am) writer + checker forks",
+   "started": "2026-11-30T13:30-08:00"
+  }
+ ],
+ "done": []
+}

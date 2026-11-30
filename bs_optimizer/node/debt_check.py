@@ -6,8 +6,10 @@ Prints 'DEBT <role>: <item>' lines, one per item, then 'DEBT NONE' or 'DEBT FOUN
   theory    : theory/inbox files; finished runs without an exact-label SCORED line in <TASK>_theory.md
   knowledge : knowledge/inbox files; finished runs without a RUNS.md row; a SUMMARY.md older than the FACTS.md it summarises
   closed    : closed/inbox files; closed/SUMMARY.md older than closed/README.md
-  active    : active/inbox files that no gate note or bench file references (mergeable) (README.md and INDEX.md are not debt); pinned files are listed
-              as 'pinned, do not move'
+  active    : work in progress is not debt (owner 2026-11-30). Debt is: an active/inbox file missing from INDEX.md or
+              committed after it; an actionable item with no open entry in active/gates/ASSIGNMENTS.json (a task 'proposed'
+              unless its STATUS next starts 'owner:', a task whose last CONSOLIDATED is BLOCKED, an unanswered request file).
+              Waiting on audit, compute, the owner or settle conditions is not debt.
 Inbox files older than one day are marked '(>1 day: report to the owner)'.
 """
 import os, re, subprocess, sys, time, glob
@@ -44,13 +46,37 @@ for p in glob.glob(os.path.join(BSO, "active/gates/**/*"), recursive=True) + \
         except OSError:
             pass
 
-for role in ("theory", "knowledge", "closed", "active"):
+for role in ("theory", "knowledge", "closed"):
     for f, p, old in inbox(role):
         tag = " (>1 day: report to the owner)" if old else ""
-        if role == "active" and f in pin_text:
-            debt.append(("active-pinned", "active/inbox/%s pinned by the gate or bench, do not move" % f))
-        else:
-            debt.append((role, "%s/inbox/%s unmerged%s" % (role, f, tag)))
+        debt.append((role, "%s/inbox/%s unmerged%s" % (role, f, tag)))
+
+# active: the inbox is where contracts live while audited and run, so a file there is not debt by itself.
+import json
+index_p = os.path.join(BSO, "active/inbox/INDEX.md")
+index_txt = open(index_p, errors="replace").read() if os.path.exists(index_p) else ""
+asg = json.load(open(os.path.join(BSO, "active/gates/ASSIGNMENTS.json")))
+assigned = {i for e in asg.get("open", []) for i in e.get("items", [])}
+for f, p, old in inbox("active"):
+    if f not in index_txt:
+        debt.append(("active", "active/inbox/%s is not in INDEX.md" % f))
+    elif git_time(p) > git_time(index_p):
+        debt.append(("active", "INDEX.md is older than active/inbox/%s" % f))
+    if re.search(r"request", f, re.I):
+        line = next((l for l in index_txt.splitlines() if f in l), "")
+        if "answered" not in line.lower() and f not in assigned:
+            debt.append(("active", "request %s is unanswered and no fork is assigned" % f))
+_st = json.load(open(os.path.join(BSO, "STATUS.json")))
+for x in _st["directions"]:
+    tid, stt, nxt = x["id"], x.get("status"), x.get("next", "")
+    note = os.path.join(BSO, "active/gates/notes/%s_active.md" % tid.replace("_", ""))
+    cons = re.findall(r"^CONSOLIDATED: (\S+)", open(note, errors="replace").read(), re.M) if os.path.exists(note) else []
+    blocked = bool(cons) and cons[-1].startswith("BLOCKED")
+    actionable = (stt == "proposed" and not nxt.lower().startswith("owner:")) or \
+                 (stt == "contract_pending_audit" and blocked)
+    if actionable and tid not in assigned:
+        why = "blocked, needs a revision" if blocked else "proposed"
+        debt.append(("active", "task %s (%s) has no fork or worker assigned (ASSIGNMENTS.json)" % (tid, why)))
 
 # finished runs without SCORED or a RUNS row
 done = os.path.join(NODE, "done.txt")
@@ -136,5 +162,5 @@ if al.returncode:
 
 for role, item in debt:
     print("DEBT %s: %s" % (role, item))
-roles = sorted({r for r, _ in debt if r != "active-pinned"})
+roles = sorted({r for r, _ in debt})
 print("DEBT FOUND (%s)" % ", ".join(roles) if roles else "DEBT NONE")

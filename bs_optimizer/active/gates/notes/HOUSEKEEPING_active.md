@@ -93,3 +93,94 @@ VERDICT: FIX
 3. T-a: L22 "beyond the root-test estimate of the edge" (not "outside R"); cite F21 (estimate-relative, no 1/m̂) in R-H0b; the rescope drops the old certification (R-H2a, factor 2).
 4. L76: CG residual at L = 100 is 0.41–0.71 late (2.03 at k = 150); T-b L60: label the per-group order-1 ray a stand-in; L33/L92: A3's STATUS already corrected (f41b581).
 SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=FIX by=active_admin:am items=1,2,3
+
+## Check of routing proposals rev 2 (active_admin:am, separate fork, did not write it), HEAD e8fbc4b
+File: bs_optimizer/active/inbox/2026-11-30_1301_active-admin-am_routing-proposals.md, rev 2 (119 lines, untracked). Fix list checked against: the section "Check of routing proposals 2026-11-30_1301" above (items 1–4). A check of proposals before they go to the owner, not a four-admin audit.
+RULES_AT: 1919c28 HEAD: e8fbc4b FRAME_DIFF: read
+(Frame diff read: CHARTER node rule; SWARM_SETUP §0c, standing jobs by forks, incl. "The active admin answers each request (open a task, or say why not, for the owner)" and the knowledge R-S2 coverage rule (COVERED:/REQUESTED:).)
+
+### 1. R-H0p on the whole revision — PASS
+- No bar or ranking: a4 (L50–L52) declines the ranking (CHARTER L392); T-b is framed as a design question (L75).
+- The cap is never an option: T-a works at the owner's factor 2 (L36, CHARTER L397); T-c "the cap stays the edge-of-R estimate (not an option)" (L107).
+- Estimates are labelled: T-a L33 "an estimate without an error bound against R"; L34 "beyond the root-test estimate of the edge" (fix 3 applied); T-c's quantity is "[truncation: order 1; Φ₁, R dropped]" (L101).
+- No spread is called a bound (L39 "spreads, not errors").
+- Nothing about more than one step or the end loss is stated as theory (L12, L52, L77).
+- The owner decisions hold: a7 does not pre-empt C11 (L63–L64); P5's hold is respected (L52).
+- The held e(L)/scaled-excess identity is explicitly not relied on and "may be cited only after it is merged into theory/" (L101).
+- The theory master's line-scale reading is given as "an **interpretation**, not a theory result" (L95). Fix 1's R-H0p item is resolved.
+
+### 2. Full check of T-c — FAIL (text; method sound)
+- **Premise against the data.** I checked against $SCRATCH/hn_logs/bso_P7_item2/out/results.json (RUNS.md L382) and P7_theory.md L219–L235.
+  - (ref) is cap-set at 400/500/550, with m32 0.983/0.986/0.987.
+  - (o) is interior at every L at 500 (m32 0.670/0.675/0.674/0.449/0.310) and at 550 (0.458/0.456/0.452/0.454/0.209); cap_set is false at every L at 550.
+  - L91 and L95 state this correctly.
+  - **Omission at k = 400:** (o) L = 0, 5 and 10 are all cap-set there (m32 0.989/0.981/0.983, "cap-set (at 0.999 rho_hat_32)"), and only L = 30 and 100 are interior (0.672/0.308). L91 names only L = 0. T-c puts k = 400 in its solver grid (L102), where the cap does change across L, so a scaled excess "R dropped" is not the realised step there.
+- **Numbers.** All match results.json item2.<k>.L:
+  - k=500: e 0.0369/0.1798/2.2982/88.61; dec_F avg 0.001446/0.001604/0.001684/0.001349; per flop 3.83e-13/1.34e-13 = 2.86× (written 2.85×); L=100 5.73×.
+  - k=400: e(5) 0.2343, e(30) 30.86; avg 0.002469/0.002665/0.002899.
+  - k=550: e(30) 0.4439; avg 0.000708/0.000722/0.000779.
+  - CG residuals: late 0.117–0.253 at L ≤ 10; 0.178–0.399 at L = 30; 0.407–0.712 at L = 100; 2.031 at k = 150, L = 100.
+  - dec_F at k = 500: L=30 1.646e-3 ± 2.4e-4 against L=0 1.446e-3 ± 2.9e-4.
+  - L105 "≈ 1.8e13 flops of solves per state, contract L138": correct as the contract's figure for 5 × 250 products.
+- **R-H00.** Present:
+  - decision: L for the late-phase design (L103);
+  - precision: ±20%, contract L19 (L104);
+  - effort: small (L105);
+  - stop condition (L106);
+  - why question: three readings (L100).
+  - Defects:
+    - (a) The solver line (L102: k = 400 and 500; L ∈ {0, 10, 30}) and the stop condition (L106: k = 500, 550 and 400; L ∈ {0, 5, 10, 30}) disagree. L102 also omits L = 5 at k = 400, which is the marginal lag there (e(5) = 0.234).
+    - (b) "Effort: small … It may need the (o) directions recomputed" understates it. out/tensors/ is empty (u_L not saved), so they must be recomputed. Reaching residual < 0.05 from 0.12–0.25 at 250 iterations needs more CG iterations than the contract's 250-product figure, and that cost is not estimated.
+- **Needed? (R-H0a–c): missing for T-c.** T-a (L38–L40) and T-b (L77–L79) have one; T-c has none. Checked:
+  - R-H0a: DESIGN O3 + O4 give the scaled excess as a computation. The held identity (held/masters/theory/housekeeping_2026-11-30.md L44, ½ d_GNᵀGd_GN(1 − cos²_G)) would make it closed-form once merged. So T-c is a computation of what O3/O4 give, not an experiment, and it should say so.
+  - R-H0b: results.json records e(L), dec_F, s, m32 and O3_excess (unscaled), not Φ₁ at the scaled point. RUNS.md L382 is the row.
+  - R-H0c: none in closed/; the P7 items are the predecessors.
+- **Framing.** Correctly a P7 contract revision (rev 4) for the four admins: L99 cites the signed rule "L is the largest lag with e(L) < 0.2" (contract ecec34f6 L19, checked; md5 matches).
+
+### 3. Other fixes, text-only — PASS with one new text item
+- Fix 3:
+  - T-a L34 "beyond the root-test estimate of the edge";
+  - F21 cited (L39; knowledge/soap/FACTS.md L496, "against the order-32 pool-and-batch root test"; estimate-relative, no 1/m̂);
+  - certification dropped (L37, A1-T-rootlin L34). All applied.
+- Fix 2: stop conditions are present for T-a (L42) and T-b (L81).
+- Fix 4:
+  - CG residuals corrected (L92; values above);
+  - T-b's ray labelled "[stand-in: order 1; restriction to one parameter group's block; …]" (L74);
+  - A3 line updated to "proposed, stage 2a NOT run (f41b581)" (L47; STATUS.json A3 matches).
+- **New, T-a stop condition (L42) against its method (L41):**
+  - The stop condition requires "each of F2, F8 and AF1 is marked stands or falls", but the method lists only "F2's and F8's points" (L41) and no Adam states.
+  - R7's Adam half is "not needed now" (L18), and whether AF1's Adam states exist is not said.
+  - "Stop when that verdict holds" reads as stopping only on "within factor 2"; it should stop when the verdict is recorded, either way.
+
+### 4. R1–R8 mapping — PASS
+- I read each R# in 2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (L9–L47).
+  - R2 → T-a covers its design-relevant part; the optimizer comparison is declined with reasons (L13).
+  - R7 → T-a for the SOAP half and the old linearised facts; the Adam half is declined (L18).
+  - R8 → T-b answers its "which parameters ... make its rate dominate, or why" (L74).
+  - R1, R3, R4, R5 and R6 are "not needed now", each with a §6 reason: no decision sets a rate; a ranking with P5 on hold; labels already preliminary; Theorem 12 gives a state-dependent gain with F5/AF2 as stand-ins; owner decision C11 pending. Each names why no plausible outcome changes a current decision.
+- Counts L20 are right: 2 + 1 + 0 + 5 = 8.
+- The request file's L7 confirms a3 is "COVERED: A3", not requested.
+- **A4 records (for the coordinator):** confirmed.
+  - STATUS.json A4 has status "proposed", while its stage reads "not created (no contract)".
+  - active/A4_variant_vs_published.md L3 says "not created (charter §6 ...; supersedes the line below)" and L5 still says "proposed".
+  - The STATUS **status field** is the remaining disagreement.
+- Minor: L8 cites knowledge/SUMMARY.md "L45–55"; the earlier check found the 9 bullets at L47–L55.
+
+### 5. INDEX.md — FAIL (text)
+- The two new rows (INDEX diff +2 lines) are right: file, task, version, "proposals for the owner, unopened", not pinned, cited-by.
+- The header count is stale. active/inbox/ now holds 25 contract/errata/proposal/request files plus README.md and INDEX.md (27 files; `ls`: 28 entries including merged/). L2 still says 25 files.
+
+VERDICT: FIX
+1. T-c: add a Needed? block.
+   - R-H0a: the scaled excess is a computation from DESIGN O3 + O4; the held identity is not relied on until merged.
+   - R-H0b: results.json (RUNS.md L382) has e(L), dec_F, s and m32 but not Φ₁ at the scaled point, and out/tensors/ is empty, so u_L must be recomputed.
+   - R-H0c: none.
+2. T-c: make the solver grid (L102) and the stop condition (L106) name the same states and lags, and include L = 5 at k = 400. State the cost of solving to residual < 0.05: more than 250 CG iterations, and the u_L recompute; not the 250-product figure alone.
+3. (b) L91 / T-c: at k = 400, (o) L = 0, 5 and 10 are all cap-set (m32 0.989/0.981/0.983) and L = 30 and 100 interior. Say so, and say how the scaled excess is read at 400: with the capped scale, or 400 kept out of the cap-free reading.
+4. T-a: reconcile the stop condition (L42, "F2, F8 and AF1") with the method (L41, F2's and F8's points only) and with R7's Adam half being "not needed now". Either add AF1's Adam states (and say whether they are saved) or drop AF1. Reword to stop when the factor-2 verdict is recorded, either way.
+5. INDEX.md L2: recount (27 files: 25 contracts/errata/proposals/requests, README.md, INDEX.md).
+Non-blocking:
+- per flop 2.86× rather than 2.85×;
+- SUMMARY line range L47–L55;
+- A4's STATUS.json status field, for the coordinator.
+SIGN gate=HOUSEKEEPING role=active rule=DELTA verdict=FIX by=active_admin:am items=2,3,5

@@ -78,7 +78,7 @@
    "title": "Why the bso.py SOAP re-implementation differs from published SOAP",
    "stage": "not created (no contract); waits for the owner's answer on C11 (re-implementation gap)",
    "status": "proposed",
-   "next": "owner question C11 (in the decision batch); knowledge request R6 maps here; active routing: not needed now",
+   "next": "owner: question C11 (in the decision batch); knowledge request R6 maps here; active routing: not needed now",
    "updated": "2026-11-30"
   },
   {
