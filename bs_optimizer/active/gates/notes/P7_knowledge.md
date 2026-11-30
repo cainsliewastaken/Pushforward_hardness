@@ -207,3 +207,86 @@ Required fixes (minimal):
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+---
+## P7 rev 3 (md5 ecec34f6…; P4 folded in as item 3): knowledge admin k5, round 6, R-H0p on the whole contract, confirmation of the round-5 findings on P7 and P4, and the row on item 3, 2026-11-30
+RULINGS: the verbatim block is in the audit below; k5's full list is `$SCRATCH/hn_logs/held/knowledge_admin5/RULINGS.md`.
+Method: one sub-auditor drafted it (`drafts/r6/P7_knowledge.md`); I own the verdict. I re-read the provenance at lines 149–156.
+- The pins are present: a1s3_split.py "as modified", F20's combined.json and s500 results, theta_500.pt, the states, and the TF32 settings. The `"root_test_error": "2-9%"` string in a1s1b_red.py:50 is to be relabelled.
+- Non-blocking notes:
+  - a1s3_split.py carries the old md5 dd0ce4ed… "as modified". Record the modified file's md5 at commit; the start and end blocks also record it at run time.
+  - The batch hash and the d_SOAP pin from P4 rev 6 should be restored.
+  - runq.sh should go on the md5 list.
+  - ACCOUNTS (7)'s "undetermined at K = 24/32" label should be carried at lines 74–75 (soft).
+
+# P7 rev 3 (P4 merged as item 3): knowledge-row check, round 6 (knowledge admin k5 sub-auditor, 2026-11-30)
+
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/P7_late_phase.md`, md5 ecec34f603af61446a84ef417b4a3f8d (checked; starts ecec34f6), 200 lines. Line numbers below are P7:n of this file.
+Scope (knowledge admin, "check, not hunt"): (1) R-H0p on the whole contract; (2) each round-5 k5 FAIL/fix in `active/gates/notes/P7_knowledge.md` (L128–209) and `P4_knowledge.md` (L355–479), fixed or not; (3) the row on item 3 only.
+Read: BRIEF_r5.md (incl. flop ruling), RULINGS.md, FLOP_RULING_2026-11-30.md, the contract, the two last k5 sections, BEST_STEP L28–34, DESIGN L29, MEMORY_GAIN §7 (L222–240), soap/FACTS F5, adam/FACTS AF2/AF4 headers, `bench/a1s3_split.py`:104–124 and :232–246. md5s checked: `a1s3_split.py` dd0ce4ed8420…, `a1late_state.py` c823921cdf1c…, `rootR.py` 2b5086e0a504…, `bso_A1s3_r1/combined.json` f70a8d3e012b…, `s500/results.json` 10aea5cc60b7…, `state500/tensors/theta_500.pt` abecb63c0f48… (all match the contract's pins). Search: newest `bso_*`/`dbg_*` is `bso_OH1_v3_ce` (2026-11-29 15:21); `bso_P7_late/` does not exist; no log holds I_K, seen-batch or memory-horizon readings. STATUS.json: no P7 or P4 entry. Not read: other roles' notes, audit_calibration/, other admins' held/.
+
+RULINGS: (verbatim from `knowledge_admin5/RULINGS.md`, BEST_STEP line numbers)
+- **L9:** "The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." **Obeyed.** 0.999·ρ̂ guard labelled (P7:10, owner answer), cap-set label (P7:10, P7:75); lagged operator is the owner's "Allow, labelled" stand-in (P7:7, P7:11, P7:62); no "best" on a stand-in (only theory objects at P7:63).
+- **L13:** "The batch best step is the same formula with the expected objective given what the step sees ... It has the lowest expected full-data loss given the batch and on average over batches. The expected residual given the batch is an infinite series in the moments of the uncertainty (Theorem 13)." **Obeyed.** (m-T), (m-K)/I_K named stand-ins (P7:60–61, P7:71); (ref) "not the batch best step and not d*" (P7:63).
+- **L14:** "... with no penalty a best step must exist (for cross-entropy it may not; then the best value is the reference)." **Obeyed.** No CE d* asserted.
+- **L15:** "Ties (§5.1): ... Tied steps are equally good references; the least-norm choice picks one when it is unique." **Obeyed.** No distance-to-d* reading; (o) projected onto range (E9, P7:62).
+- **L19:** "Definition: "its the best step within the radius of convergence." ... The only cap is the edge of the region of convergence: "there should be no ball or anything similar". The output weights are free." **Obeyed** (P7:10, P7:56).
+- **L20:** "It must hold for any network, any smooth loss including cross-entropy, and any regulariser used to stop overfitting ..." **Obeyed.** No MSE-only theorem applied to CE as theory (P7:13 §8 L189 label).
+- **L21:** "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." **Obeyed.** Lag L set by measured error (P7:17–19, CHARTER 393); 24→32 a spread (P7:28, P7:53); E6/O4 side readings tagged (P7:82–83).
+- **L22:** "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." **Obeyed as labelled.** G_k "the start-of-step operator" (P7:11); O4 "[truncation: start kernel ...]" (P7:82).
+- **L23:** "... No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data." **Obeyed.** Scored on F; bootstrap errors; equal weights across batches, not per mode (P7:71).
+- **L24:** "Status: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions" ..." **Obeyed.** Non-finite values "checked as a bug" / "(i) left R or unclassified" (P7:14).
+- **§8 L189:** "The per-mode form of the expected residual for cross-entropy." **Obeyed** (P7:13).
+- **§8 L190:** "A rate of convergence in $\beta$ (Theorem 5) or in $m$ (Theorem 13); a closed form with finitely many terms of $\bar E$ for a general law." **Obeyed** (P7:28, P7:53).
+- **§8 L191:** "Anything about more than one step or about the final loss." **Obeyed** (P7:13, P7:27).
+- Owner decisions: cap = edge kept; no bar ("no rankings", P7:14); older work redone (F20 reproduced as a check, P7:92); OH1 hold recorded met, no OH1 code (P7:14). Owner answers (0.999 guard, 24→32 spread, inside-R divergence a bug) respected.
+
+## 1. R-H0p on the whole contract: PASS
+- **R and its edge.** "every direction is scaled inside the root-test estimate at 0.999·ρ̂ ... No error bound against R exists at these points (ACCOUNTS (7))" (P7:10); two caps "a self-consistency spread, not a bound" (P7:28); item 1(d) and item 3 transport "outputs-only; not the CE transport radius (DESIGN M2)" (P7:41, P7:86); ρ̂₂₄-outside-ρ̂₃₂ label (P7:67). Allowed.
+- **Best step / batch best step.** (ref) "a stand-in for the full-data best step's order-1 decrease (Theorem 10.4's case), not the batch best step and not d*" (P7:63); ratios above 1 not excluded (P7:64). Allowed.
+- **Φ_k.** e(L) "[theory: O3; Φ₁, R dropped]" (P7:18); O4 readout "R dropped where η* ≥ ρ̂₃₂" (P7:82). Allowed.
+- **χ_k and the gain.** (m-T) is MEMORY_GAIN §7's predictable pooled gain with its truncations (P7:45, P7:60); F5/AF2 E4 stand-ins (P7:95); §8 L189 label (P7:13). Allowed. Note (theory row): MEMORY_GAIN header L24 says §7 is "design guidance, not theory", but P7:158–163 lists MEMORY_GAIN §4, §7 under "Theory". Also §7's T* is $(2a/\dot\chi^2)^{1/3}$ with $a=(1-\chi)^2v/N_{\rm eff}$ (MEMORY_GAIN:234); P7:22 writes $(2(1-g)^2v_{\rm pool}/\dot g^2)^{1/3}$ with no $N_{\rm eff}$; it holds only if v_pool means v/N_eff, which P7:46 does not say.
+- **Reference optimizers.** SOAP (r0), (r1) and corner a as Δ's zero point; "no rankings" (P7:14). Allowed.
+- **Errors of estimates.** ±20% from F's per-sequence bootstrap, KG1 floor (P7:30); item 1 error list (P7:47–53); item 3 errors for every K, Δ(1) draw error, KG2 named (P7:76–80). Allowed.
+- **Divergence classification.** No training run; non-finite → bug check, label "(i) left R or unclassified" (P7:14). Allowed.
+- No OWNER QUESTION: L by its own error is the owner's ruling (CHARTER 393); equal weights are a stated design choice (P7:71).
+
+## 2. Earlier k5 findings (round 5)
+### P7 (`P7_knowledge.md` L201–208, fixes 1–5)
+1. **AF2 misattributed to SOAP's log; edge_lin "order 8": fixed.** P7:93 "F5: pooled χ̂ along SOAP (`bso_diag/ce-soap-0.02.log`, rate 0.02, CE 0.046–0.224)"; P7:94 "AF2: along Adam (`bso_diag/ce-adam-0.003.log`, rate 0.003 untuned, CE 0.038–0.241)" (adam/FACTS L3, L23 ✓; soap/FACTS L106–109 ✓). P7:96 "edge_lin is linearised (no order)".
+2. **"The kernel's drift" measured on the CE GN matrix: fixed.** P7:12 "item 1 reads the kernel's drift through ΨᵀΨ/n (the same nonzero spectrum). G's drift (G = ΨᵀH_ℓΨ/n on CE ...) is reported beside it, labelled the CE GN stand-in"; P7:37 δ_K on ΨᵀΨ ("no H_ℓ"); P7:167 planned fact names both. This is k5's own offered fix (ΨᵀΨ/n, DESIGN L29). Note (not blocking): the spectrum of ΨᵀΨ/n equals K's, but action drift on weight-space probes and weight-space principal angles (P7:37–39) are not invariant under a weight-space reparametrisation that leaves K fixed; the fact should say "kernel read in weight space (ΨᵀΨ/n)".
+3. **P4 corners / F20 outputs / θ_500 not pinned: fixed.** P4 is merged, so no outside corners are reused (P7:3, P7:69). P7:152 pins `combined.json` (f70a8d3e…), `s500/results.json` (10aea5cc…), `theta_500.pt` (abecb63c…); P7:150 `a1late_state.py` (c823921c…). All checked against the files.
+4. **"best" on stand-ins: fixed.** P7:62 "ḡ is the memory gradient ((m-T) or (m-K)) with the larger decrease on A"; the only "best" left are theory objects (P7:63, P7:159).
+5. Notes: expected direction of (e) vs F5 stated (P7:95) ✓; budget by series_flops with the upper bound labelled (P7:135, P7:140) ✓; directions itemised (P7:57–63) ✓, but see off-row 1 (count).
+
+### P4 (`P4_knowledge.md` L355–358 conditions and L198–205 fixes)
+1. **TF32 off at the draws (KG2): fixed.** P7:80 "replay TF32 on; D, A, F, the 4096 set and fresh batches TF32 off, `a1s3_split.py`:106–107, 245 ... Generator seeds and the TF32 flag of each set are logged"; P7:154 "the TF32 settings". Checked: `a1s3_split.py`:232–234 replay loop under torch defaults, then `allow_tf32 = False`. Corner b is on F20's path; the I_32-vs-b difference carries KG2 named (P7:80, P7:84).
+2. **F5 without its stand-in label: fixed.** The P4 phrase "the measured information SOAP's m holds" is gone (grep); P7:95 "F5 and AF2 are both E4 stand-ins with a current-reading estimator, preliminary"; P7:13 "§8 L189: the pooled gain on CE has no theory counterpart (F5's label)".
+3. **Flop figure by series_flops: fixed.** P7:135 "Cost (series_flops, matrix products only; FLOP_RULING 2026-11-30)"; item 3 ≈ 2e14 (P7:139) matches k5's 1.5–2.1e14; total 3.7e13 + 1.6e14 + 2e14 ≈ 4e14 ✓; "a1s1b_red's counter, an upper bound, would give about 2e15; it is not used" (P7:140) ✓; the "5–7× low" claim is gone.
+4. Other P4 round-5 fixes: "fraction" gone (grep) ✓; `a1s3_split.py`:119–122 cited (P7:73) ✓; generator seeds logged (P7:80) ✓; "gain over SOAP's direction" gone ✓; the not-edge-bound vs cap-set rule conflict resolved (P7:25 "Cap-set corners may carry it, labelled") ✓. **Not done (soft):** ACCOUNTS (7)'s "undetermined at K = 24/32" for corners where the two orders disagree on edge membership is not carried in item 3 (P7:74–75).
+
+## 3. The row (item 3 only, P7:69–87, with the lines elsewhere that serve it)
+- **R-H0b: PASS.** P7:90 "Not given: ... Δ(K). These are measured": true after the search (no I_K, seen-batch, K-window or 4096-set reading in any `bso_*`/`dbg_*`; `bso_P7_late/` absent; newest run 2026-11-29). c₀ = 4.14F (P7:73) = AF4 (3.753e11/600/1.510e8, adam/FACTS L83) ✓. "the K = 1 batch is SOAP's own gradient, `a1s3_split.py`:119–122" ✓ (`gB` copied after the backward at call STATE+1). P7:70 "K = 1 is the batch SOAP's step from θ_k uses (unseen). K ≥ 2 adds batches k, k − 1, …" ✓ against `state()` (θ_STATE is taken before call STATE+1, which reads batch slot STATE). Smoke check values 0.001883 / 0.06896 (θ_150), 0.000984 / 0.01709 (θ_500) (P7:148) = F20 ✓. Repeat: corners a, b reproduced as a check (P7:92, P7:148) with the label that changes stated ✓.
+- **R-H0b+: PASS.** t6's "dec(1)/a at θ_500 is 1.5–5" (P7:127) contains F8's within-path 3.63 ✓. No gain estimator in item 3 (F5, AF2, pi1, F15: N/A). F20 corners and m values unchanged from round 5's check. P4's Flag 1 (θ_150 band 2–8 against F8's 8.03) is moot: no θ_150 band is stated.
+- **R-H2: PASS.** I_K "[Stand-in: not the conditional mean of DESIGN M1–M2 ...]" (P7:71); "the target that order-k transport ... approximates only inside DESIGN M2's radius" (P7:72); transport "outputs-only; not the CE transport radius (DESIGN M2)" (P7:86); a choice resting on a cap-set corner "conditional on the cap estimate" (P7:25); E6 fit read in R-H2b order (P7:83). No R, χ_k or d* stated from an estimate.
+- **R-H11: PASS.** "1 seed (5), CE only: preliminary and interim" (P7:29); produced fact "both 1 seed, CE, preliminary" (P7:169); seen-vs-fresh is "(E5's bias plus scatter)" without explanation (P7:84).
+- **R-H12: PASS (notes).** Numbers trace (F20 files pinned and checked; AF4; code lines). Planned provenance P7:149–155 covers scripts, contract, check_repro, F20 files, state pins, TF32 settings, generator seeds (P7:80). Notes: (i) "the state and batch pins" (P7:153) gives no batch hash; P4 rev 6 recorded the replay indices with a token-tensor md5 and the d_SOAP pins (6c6fbf1a…, 76869d38…), which item 3's (r0)/corner a rests on; restore both. (ii) `a1s3_split.py` "(dd0ce4ed…, as modified)" (P7:150): dd0ce4ed is the unmodified file; record the modified md5 (start/end md5s cover it at run time). (iii) `runq.sh` (P7:147) is not in the md5 list.
+- **R-S1: PASS.** "decrease", not "gain", for Δ(K); "cap-set" one term with the code's "edge-bound" defined (P7:75).
+- **R-S2: PASS (note).** P7:79 "the window spread (disjoint K-windows by age) as an upper envelope": windows by age mix drift (age), scatter and E5; nothing shows the spread bounds dec_F(I_K)'s error. Say "reported as a spread; what it bounds is not shown" (P4 round 5's "limits nothing").
+
+## 4. Off-row (brief)
+1. "11 per state" (P7:57) and "11 directions" (P7:138): the list at P7:58–63 is r0, r1, m-T, m-K, o × 5 lags, ref = 10. Fix the count or name the 11th.
+2. T* and N_eff (§1, χ note): define v_pool as v/N_eff or add N_eff (MEMORY_GAIN:234). Theory row.
+3. Precision of the ranked quantity dec_F(I_K)/cost(K) for K ≥ 2 (seen batches, E5) is still stated only through Δ(1)'s draw error (P7:78); theory admin, R-H2a.
+
+VERDICT: PASS
+
+Required fixes (minimal; none is a hard-item FAIL on this row):
+1. P7:153: give the replay batch indices with a token-tensor md5 and the d_SOAP pins (θ_150 6c6fbf1a…, θ_500 76869d38…), as P4 rev 6 did; P7:150 record the modified `a1s3_split.py` md5; add `runq.sh` to the md5 list.
+2. P7:79: replace "as an upper envelope" with "reported as a spread; what it bounds is not shown".
+3. P7:74–75: carry ACCOUNTS (7)'s "undetermined at K = 24/32" where ρ̂₂₄ and ρ̂₃₂ disagree on edge membership.
+4. P7:57, P7:138: correct "11" to the itemised 10, or name the 11th direction.
+5. (Notes) P7:167: "kernel read in weight space (ΨᵀΨ/n)"; P7:22/P7:46: N_eff in T* or v_pool defined as v/N_eff; P7:158–163: MEMORY_GAIN §7 is design guidance, not theory.
+
+R-H0b: PARTLY_MEASURED
+ROW: PASS

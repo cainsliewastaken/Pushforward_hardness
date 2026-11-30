@@ -107,3 +107,38 @@ SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t
 ROW: FAIL
 SIGN gate=OH1v4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H0p,R-H1,R-H1b,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 6: OH1 v4 rev 3 (2026-11-30; R-H0p on the whole contract, then round-5 findings; the round-5 sub-auditor re-ran: `$SCRATCH/hn_logs/held/theory_admin6/subaudit/OH1v4_r6_draft.md`; lines 61 and 74 and the code md5s re-checked by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/OH1_v4.md`, md5 e53c8b434b85f1b70e5c54784a9581ef.
+RULINGS: BEST_STEP line 191, obeyed (no end-loss reading against MEMORY_GAIN). Owner divergence classes, obeyed. BEST_STEP line 9, obeyed in the text.
+OWNER QUESTION: none.
+R-H0p: PASS
+- Round-5 findings, all fixed:
+  - ν is the innovation (L61: reading − transported prior, as oh1.py line 179);
+  - arm 3 is read by its per-step gain, with the noise-reading confound stated (L26, L32);
+  - the ½√v_pool bound is restated;
+  - the unclipped ĝ is logged;
+  - the checks are numbers.
+- Row:
+  - R-H1b FAIL, the only blocker: the code is not written. bench/oh1.py (md5 14479047…) and run_oh1.sh (md5 7dfd0455…) are unchanged: no `ppool`, a one-sided cap at line 464, one order, logging every 10 steps, `timeout 15m`. The contract text needs no change for this; the block lifts with a delta trace of the written code.
+  - All other items PASS.
+- Text-only, to the author for a diff-confirm (not a new round):
+  - T1 (L32, L73, L186): header A4's coupling concerns w, not the offset between logged gains, and it is not valid at a₀ = 1.
+  - T2 (L74): v = 2(1 + 1/31) ≈ 2.06 is law-free only when ς̂² and ν come from the same batch (Theorem 3(ii)). For the independent xsep reading c = 0, so v = (k_ν − 1) + v_ς depends on κ_u. State it as a plug-in.
+  - T3 (L177): the upper value is about 0.04, not 0.03.
+- Prediction: unchanged from round 4 (late CE g_t 0.06, 0.02–0.15; end loss fact-based).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=e53c8b434b85f1b70e5c54784a9581ef items=R-H0a
+ROW: FAIL
+SIGN gate=OH1v4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=e53c8b434b85f1b70e5c54784a9581ef items=R-H1b
+
+---
+# theory_admin:t6, round 6 delta: OH1 v4 rev 3.1 (2026-11-30; diff from e53c8b43: branch (b) and CHANGES only)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/OH1_v4.md`, md5 8a2fa97a622da0dda1487d7a9c71fba9.
+- Branch (b) now points to P7. It is labelled fact-based, with §8 line 191 stated; no theory claim is added, and R-H0p still passes.
+- The verdict is unchanged: R-H1b blocks until the code is written and traced. The text-only items T1–T3 still go to the author.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0a
+ROW: FAIL
+SIGN gate=OH1v4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H1b

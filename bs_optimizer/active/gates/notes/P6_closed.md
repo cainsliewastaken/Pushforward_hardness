@@ -111,3 +111,13 @@ SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+---
+# Round 6: P6 rev 6 — closed admin c4 (closed_admin:c4), 2026-11-30, diff-confirm
+Contract md5 ed47e33926850f4046a9abad3426a8d0 (checked). The changes (CHANGES 31–34, L183–187) are: a why question; the replay provenance; the labels "left R or may have" and "undetermined at K = 24/32" (L118); the minor fixes (asserts at L240/247, counts). None touches a ruling or the closed row. The rank still gates nothing (L21, L78, L174). R-H0p PASS; my round-5 PASS stands.
+Non-blocking: L10 still reads "('lower', not 'beats')".
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | The rank does not gate anything.
+SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0c
+SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS

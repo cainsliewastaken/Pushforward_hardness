@@ -159,3 +159,21 @@ SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 cont
 ROW: PASS
 SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=83d22438c58b08d1350a10bf12c912ca items=R-H0p,R-H2,R-H2a,R-H8,R-H4
 VERDICT: PASS
+
+---
+# theory_admin:t6, round 6: P6 rev 6, diff-confirm (2026-11-30; CHANGES 31–34 and the new text read; done directly)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_reference.md`, md5 ed47e33926850f4046a9abad3426a8d0.
+RULINGS: charter §1, "There is no bar", obeyed. Owner divergence classes, obeyed (L118: "left R or may have"; "undetermined at K = 24/32"). BEST_STEP line 191, obeyed.
+OWNER QUESTION: none.
+- CHANGES 32–34 (replay provenance, labels, the muon.py lines, order 24 from the order-32 series) are consistent with my round-5 PASS and fix its non-blocking notes.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P6_muon_reference.md | why does Muon's step (the polar factor of the momentum, with no curvature information) do as well or as badly as it does against the best step?
+- New text-only finding (R-H0p, CHANGES 31, the why question at L2). It brings back two statements my round 3 removed:
+  - "the polar factor of the momentum, with no curvature information": the published update is not the exact polar factor (5 bf16 Newton–Schulz steps, S′ in about [0.5, 1.5]), and the exact polar factor (MMᵀ)^{-1/2}M is Shampoo's form built from the momentum's second moment.
+  - "against the best step": stage 3 places it against the computable reference d* (charter §2), with its error. The best step itself is "a theoretical object that can't ever be computed" (BEST_STEP line 24).
+  - Suggested L2: "why does Muon's step (approximately the polar factor of the momentum; no estimate of G enters the update) do as well or as badly as it does against the computable reference d*?" To the author for a diff-confirm, not a new round.
+R-H0p: FAIL (text-only; diff-confirm)
+- Row otherwise unchanged from round 5 (all PASS). Prediction unchanged.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0a
+ROW: FAIL
+SIGN gate=P6 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0p

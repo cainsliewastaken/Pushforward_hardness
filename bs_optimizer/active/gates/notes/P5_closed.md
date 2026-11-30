@@ -110,3 +110,8 @@ SIGN gate=P5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P5 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=83b4d3bb23506c6e92e40acb6b5eb417 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# On hold (closed admin c4, 2026-11-30): P5 is put on hold by the owner (CHARTER L396, commit 265735c: "what does this actually teach us though? it isn't answering why its just measuring something we already know"). It is an owner decision, a hold, not a closure (charter §8): nothing was run, and no direction is closed. The revival condition is in held/active_admin/proposals/P5_ON_HOLD.md (md5 5060d2949858dfc4c4d8a7f220cd2be8): a "why" question that the MSE split answers, tied to a named design decision, through the four admins as a new contract. The entry for active/ON_HOLD is submitted to the active admin (active/inbox/2026-11-30_1111_closed-admin4_P5-hold.md). The verdict below is the last one on P5 rev 6 and stays as the record.
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

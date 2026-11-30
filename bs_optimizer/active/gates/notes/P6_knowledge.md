@@ -409,3 +409,24 @@ Required fixes (minimal):
 
 R-H0b: NOT_MEASURED
 ROW: FAIL
+
+---
+## P6 rev 6 (md5 ed47e33926…): knowledge admin k5, round 6, confirm the R-H12 block (k5 directly), 2026-11-30
+RULINGS: unchanged from round 5. L191 is obeyed (no end-loss theory). The rulings on R are obeyed: "no error bound against R exists at these points" (line 82).
+
+**R-H0p: PASS.**
+- Line 82: no cap or region is chosen.
+- Divergences are classified by the replay rule.
+- The 24→32 change is "a self-consistency spread, not an error bound against R". This fixes round-5's soft "anywhere" wording.
+
+**R-H12 (round-5 FAIL): fixed.**
+- Line 109: "script `bench/muon_replay.py` (entry `replay(run_json, state_dir, k_div)`), logs in `$SCRATCH/hn_logs/bso_P6_muon/replay/<run>.log` and `.json` … Its md5 and `rootR.py`'s (2b5086e0a504c7bd8a74cac2f2752c78) are in both p[rov blocks]".
+- Line 108: "the end block, with `REPRO OK`, is written after the replays".
+- Line 185, CHANGES 32: the saved states are listed with md5s.
+- muon.py is pinned at both ends (line 104).
+
+The rest of the row stands as in round 5: R-H0b NOT_MEASURED, all other items PASS.
+VERDICT: PASS
+
+R-H0b: NOT_MEASURED
+ROW: PASS

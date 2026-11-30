@@ -276,3 +276,37 @@ VERDICT: BLOCK
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+---
+## OH1 v4 rev 3 (md5 e53c8b434b…): knowledge admin k5, round 6, R-H0p and confirmation of round-5 findings (k5 directly), 2026-11-30
+RULINGS: as in round 5.
+
+**R-H0p: PASS.**
+- Line 167: "the gain is M3's per-direction analogue, not Theorem 12's χ_k".
+- Lines 13, 122 and 168: "inside the estimates" is never read as inside R.
+- Line 127: class (ii) quotes E10:104, and every non-finite loss here is class (i).
+- Line 14 and line 164: no bar. Line 164: the cap is not an option.
+
+**Round-5 findings:**
+1. **Pre-run check: fixed.**
+   - Line 108: ppool's g_t is checked against arm 9's 0.033–0.270 and F5's 0.046–0.224, shifted down by the bounded offset, with its sd. "A g_t of 0.4 or more, the current-reading level, is investigated."
+   - Line 109: pi1's 0.41–0.58 is now a separate check on the pi1-shadow χ̂.
+2. **Late g_t: fixed.** Line 186 gives CE 0.06 (0–0.15), derived with the innovation. MSE 0–0.5 cites F5's 0.077 and AF2's 0.016. Lines 73 and 186 state the A4/Prop 6 offset.
+3. **T2: fixed.** Line 55 labels it "debug observation (RUNS.md:149: 60 steps, CPU, cut arms …; not scored)". Line 190 makes "the fresh cap binds more often" conditional ("if T2's debug ratio carries over (unshown)").
+4. **Flop convention: fixed.** Line 197: "one convention: series_flops … for every arm and for SOAP's row". Line 260 labels the a1s1b_red figure an upper bound. Line 248 is the history of rev 2's CHANGES, superseded by line 260.
+
+VERDICT: PASS
+
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+
+---
+## OH1 v4 rev 3.1 (md5 8a2fa97a62…): knowledge admin k5, delta check (line 30 and CHANGES line 264 only), 2026-11-30
+RULINGS: L191 obeyed: "An end-loss tie says nothing about a per-step limit (§8 L191)".
+
+**R-H0p: PASS.** Branch (b) is a "fact-based reading" pointing to P7. No fact or label changes, so nothing on my row is touched.
+
+VERDICT: PASS
+
+R-H0b: PARTLY_MEASURED
+ROW: PASS

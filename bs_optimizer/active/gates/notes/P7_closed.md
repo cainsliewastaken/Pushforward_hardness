@@ -95,3 +95,42 @@ SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P7 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 6: P7 rev 3 (P4 merged as item 3) — closed admin c4 (closed_admin:c4), 2026-11-30
+Contract md5 ecec34f603af61446a84ef417b4a3f8d (checked). Read in full by the admin itself.
+
+RULINGS:
+- L9/L19 OBEYED (cap-set labels, L10).
+- L21/L22 OBEYED by the owner's ruling: lag L is a labelled stand-in, and its error sets L (L7, L11).
+- L32 OBEYED: the kernel's drift is read through ΨᵀΨ/n, and G is labelled the CE GN stand-in (L12, L37–38).
+- L13, L23, L189, L191 OBEYED.
+
+## Round-5 findings — all fixed
+- **P1:** "L is the largest lag with e(L) < 0.2" (L19), set by the error, as charter L393 requires. The 0.2 is the disclosed ±20% precision (interim, §5.4).
+- **P2:** δ_K on ΨᵀΨ beside δ_G (L37–38); "item 1 reads it" (L6).
+- **R-H1:** no "best". ḡ is "the memory gradient ... with the larger decrease on A" (L62), and every choice is made on A (L56).
+- Non-blocking items: OH1 v2's line step is in Tried before (L100, L171); edge_lin is labelled linearised (L96); "recorded met" (L14).
+
+## Item 3 (from P4): P4's round-4 and round-5 findings are carried
+- "Transport-valid" is gone: L86 reads "outputs-only; not the CE transport radius", and L128 reads "inside the estimate".
+- The late readout's labels are preliminary (L29).
+- The window spread is "not attributed to E5, whose size is open", and a per-sequence bootstrap is given for every K (L77–79).
+- Facts and theory lists are complete (L159–165: AF4, F2, F3, F16, F18, DESIGN M3–M4, MEMORY_GAIN).
+
+## R-H0p (whole contract) — PASS
+- T_avg = T* has no constant, and its precision is [first order] (L22–23).
+- K is set by measured decrease per flop and is labelled conditional where cap-set (L25).
+- (ref) is the full-data stand-in, read as a ratio, with no bound by 1 claimed (L63–64).
+- No multi-step claim (L27). No rankings.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** A5/F16/F17 tested the scale only, and F17's optima were uncapped (L99). OH6, OH1 v2's line step and OH2/OH3 are distinguished (L100–101). P4 is merged.
+- **R-H9: N/A.** **R-H14: PASS** (P4 folded in on the owner's decision; new content). **R-H1, R-H3, R-H11: PASS.** **R-H4: N/A.**
+- **R-H5: PASS.** Cost: item 2 is 11 × (1.2e11 + 1.65e12) + 1.8e13 + 3.6e12 ≈ 4.1e13 per state, 1.6e14 for 4 states. The total with item 1 (3.7e13) and item 3 (2e14) is about 4e14, which checks.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P7_late_phase.md | **L is the largest lag with e(L) < 0.2** (the decision's ±20% precision, disclosed).
+SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0c
+SIGN gate=P7 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS

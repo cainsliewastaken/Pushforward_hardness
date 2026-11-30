@@ -105,3 +105,27 @@ SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 c
 ROW: FAIL
 SIGN gate=P7 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H00
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 6: P7 rev 3, with P4 folded in as item 3 (2026-11-30; R-H0p on the whole contract, round-5 finding confirmed, item 3 fully checked; the sub-auditor re-ran: `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P7_r6_draft.md`; the lag rule re-read by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P7_late_phase.md`, md5 ecec34f603af61446a84ef417b4a3f8d.
+RULINGS:
+- BEST_STEP line 191: obeyed.
+- BEST_STEP lines 9, 21 and 22, with the owner's "Allow, labelled" (charter line 393): obeyed. The lagged kernel is a labelled stand-in, and L is chosen by its measured error against G_k.
+- BEST_STEP line 9 (the cap): obeyed. "cap-set" is one term and matches a1s3_split.py line 167.
+OWNER QUESTION: none.
+R-H0p: PASS
+- Round 5's 7b is fixed: L is chosen by the lag error e(L) < 0.2, the decision's ±20%, and the per-flop figure is averaged over lags. 11b and notes N1–N7 are fixed too.
+- Item 3 (the old P4):
+  - my round-5 P4 findings are fixed: the window spread is only an envelope, and one rule term is used;
+  - the cost is by series_flops, about 4e14 (re-checked; my withdrawn upper-bound figure is not used).
+- Row: all items PASS. R-H1b is conditional: trace the new code before the gate.
+- Text-only, to the author for a diff-confirm:
+  - T1 (L21): δ_G(k, Δ = L) is not "the same error" as e(L).
+  - T2 (L80): the TF32-off lines are 234 and 246–248.
+  - T3 (L45): (e)'s gain omits MEMORY_GAIN's (1 + b) correction (≤ 0.007); list it as a truncation.
+- Prediction: as round 4 for items 1–2. Item 3 is as my last P4 prediction: K ≤ 2 at 70% under dec/cost, with the chosen K on an interior corner (70%).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0a
+ROW: PASS
+SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H3,R-H8

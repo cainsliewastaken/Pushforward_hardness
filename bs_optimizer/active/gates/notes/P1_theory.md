@@ -298,3 +298,52 @@ SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 c
 ROW: FAIL
 SIGN gate=P1 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=70f4e956bce81bf64643e4c894692c19 items=R-H0p,R-H00,R-H1,R-H1b,R-H2a,R-H8
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 6: P1 rev 12, full audit, done directly (2026-11-30; the contract is 56 lines)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md`, md5 fc25194a3f124094032af21547e47a2d. Rewritten on the owner's decision of 2026-11-30: "a relatively accurate guess on R is more than enough".
+RULINGS:
+- BEST_STEP line 9, "The only cap is the edge of $R$.": obeyed. Only the estimator of the edge is chosen, never whether to cap.
+- BEST_STEP line 40, the definition of R, target-free: obeyed (every estimate along u, no targets; "the exact batch radius is at least the full-data radius" is stated correctly, with no order claimed for the estimates).
+- BEST_STEP line 191: obeyed (no training run).
+- Owner, divergence classes: obeyed ("(i) left R or unclassified"; non-finite = bug check).
+- Owner, 2026-11-30, the rough guess: the factor-2 tolerance is disclosed as the owner's.
+OWNER QUESTION: none.
+R-H0p: PASS
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | - **Rule:** the cheapest candidate with ρ̂_m/ρ̂_ref in [1/2, 2] at every point is chosen. If none passes, 5 stays. Every candidate's worst ratio is reported.
+- In BEST_STEP terms, the option is an estimator of ρ(u), judged against another estimate (order 32 on pool ∪ batch), labelled as an estimate with no bound against R, at the owner's tolerance. No theory object is an option, no spread is a bound, and nothing is called R.
+- A consequence for the owner to see, not a FAIL: on the over side a factor-2 tolerance lets a step go up to 2× past the reference estimate of the edge, so outside R as estimated. That is class (i) material under E10, and the owner's tolerance covers it.
+- Round-5 findings: the dropped parts (score, overshoot rule, bind frequency, cost) fall with the rewrite. The carried labels are fixed: edge_lin linearised, the Galerkin source (L26, CG from 0), the series_flops convention, GATE in the command.
+- Row:
+  - R-H0 PASS.
+  - R-H0a: PARTLY_ANSWERED (E10 gives the cap; nothing in theory/ gives a cheap estimate's precision).
+  - R-H00 PASS (the decision is the design's cap estimator; the precision is the owner's factor 2; effort small).
+  - R-H1 PASS (all estimates named; the reference is an estimate).
+  - R-H1b: conditional PASS at the contract stage; p1_rough.py goes to the code audit and my trace before the gate (L47).
+  - R-H2 PASS. R-H2a PASS (the candidates' error against the needed factor 2 is exactly what is measured).
+  - R-H3 PASS (K, carry order 1 and the CG count are parameters).
+  - R-H6 PASS (factor 2 disclosed as the owner's; 0.999 guard owner-allowed).
+  - R-H7 PASS.
+  - R-H8 PASS: cost by series_flops, 9 × 106F + about 214F + 192F ≈ 1.4e3F per point, 1.7e13 flops, consistent. One non-blocking note on predictions follows.
+  - R-H11 PASS (one seed, preliminary). R-H14 PASS (each revision new).
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | - Order 24 passes everywhere (80%; 24→32 spread 1–12.5% at solver points); order 12 passes (55%); the carry passes (50%); r_lin fails at ≥ 1 early point (65%); a batch-only candidate leaves [1/2, 2] at ≥ 1 MSE point (55%; F15's 2.18); non-finite values 0 (95%).
+- Non-blocking, text-only (to the author): "order 24 passes everywhere (80%)" uses the 24→32 spread, but candidate 3 is batch-only and the reference is pool ∪ batch. Its ratio is dominated by the batch-vs-pool difference (F15 up to 2.18, medians), not by the order. It is inconsistent with the contract's own 55% for a batch-only failure.
+- Theory admin's prediction:
+  - [exact] the exact batch radius ≥ the exact reference radius, since the reference set contains B_t, so every batch-only candidate is biased upward in exact terms.
+  - Fact-based (F15, F10, F2; one seed): order 24 on the batch passes at every one of the 80 points: 45%. Order 12: 35%. The carry passes: 25% (v2's carried estimates scatter 0.35–2.83 around fresh). r_lin fails at ≥ 1 point: 60%. "None passes" (candidate 5 stays): 40%. Every failing ratio is above 1 (batch over the reference) on ≥ 80% of failures: 70%. Non-finite values: 0 (95%).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=fc25194a3f124094032af21547e47a2d items=R-H0a
+ROW: PASS
+SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=fc25194a3f124094032af21547e47a2d items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8
+
+---
+# theory_admin:t6, round 6 delta: P1 rev 12.1 (2026-11-30; diff from fc25194a: candidate 1's line and CHANGES only)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md`, md5 6e338d5c7b64d70873faa566cfa19938.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | measured only as an estimate against the order-32 reference, never used as a cap or constraint in this task.
+- No theory claim is added, and R-H0p still passes.
+- Text-only, to the author for a diff-confirm (closed admin's area too): the rule (L21) picks "the cheapest candidate" for the design's cap, so if r_lin passed it would be chosen as a cap, which closed/SUMMARY:24 forbids. State that candidate 1 is reported but excluded from the choice, or that choosing it needs a reopening under closed/.
+- PASS stands.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0a
+ROW: PASS
+SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0p,R-H00

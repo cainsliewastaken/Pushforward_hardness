@@ -140,3 +140,40 @@ CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
 
 ## Flop convention (active admin a4, 2026-11-30; knowledge ruling held/knowledge_admin5/FLOP_RULING_2026-11-30.md)
 series_flops is the one method: about 492F/step, 2.7e14 for 6 runs. The 9.3e14 figure is the a1s1b_red upper bound. The verdict is unchanged.
+
+---
+# Round 6: active admin a4, P1 rev 12, md5 fc25194a3f124094032af21547e47a2d (2026-11-30; full check)
+This supersedes the round-5 verdict. The contract was rewritten on the owner's step-back decision (CHARTER appendix, commit 265735c: "a relatively accurate guess on R is more than enough ... try speed this up").
+RULINGS: L9/L19 (cap = edge; only the estimator is chosen, L6); L40 (target-free, |η| < ρ(u), L7); L191 (no training run, L8); C390 (L28 "no step is "known inside R", so the label is "(i) left R or unclassified""); C391/C395 (guard and cap-set labels, L6, L9); charter line 24 (L14 "a self-consistency spread, not an error"). All OBEYED.
+## Round-5 findings
+- The spread read as binding (old L57): DROPPED with the bind frequency.
+- The admissibility rule: REPLACED by the ratio rule (L21).
+- Cost and wall: REDONE by series_flops.
+- GATE: FIXED (L46).
+- Cap-set label: FIXED (L9).
+## R-H0p — PASS
+- The only option is the estimator, from five candidates (L15–L20).
+- The reference is the order-32 root test, "an estimate with no error bound against R" (L14). The ratios are estimate-relative (L29).
+- L29: "The exact batch radius is at least the full-data radius, but no such order holds for the estimates". This is correct and corrects round 4's finding.
+- The factor-2 tolerance (L13) is the proposer's reading of the owner's "relatively accurate guess", disclosed. Every candidate's worst ratio is reported, so the choice can be re-read at another tolerance.
+- The why question is stated (L2), as the owner's lesson asks.
+## Row
+- R-H00: PASS. Decision (L12); precision a factor 2 on ρ, justified against the edge's early-to-late change (F10 0.41 → 0.11; F2 1.41 → 0.05); effort small; stop condition L22.
+- R-H0a–c / Needed? block: PASS (L32–L34). R-H5: PASS (Lookups L50–L53).
+- R-H6: PASS. The factor 2 is the decision's stated precision, not a design constant, and it is re-readable. CG at 64 iterations is a stated parameter.
+- R-H8: PASS. Predictions are numeric (L40). Cost re-checked: reference 9 × 106F = 954F, candidates 214F, CG 192F, so about 1.4e3F per point; × 80 ≈ 1.1e5F ≈ 1.7e13 flops; 10–15 min on one lane, timeout 30 min.
+- R-H10: PASS (exact command with GATE=<id>, runq.sh, smoke; L46 notes runq.sh has no GATE check yet, and G1 installs it). R-H13: PASS (check_repro). R-H14: PASS (rewritten on an owner decision). R-S3: PASS.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=fc25194a3f124094032af21547e47a2d items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P1 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=fc25194a3f124094032af21547e47a2d items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+---
+# Delta: P1 rev 12.1, md5 6e338d5c7b64d70873faa566cfa19938 (active admin a4, 2026-11-30)
+The change is candidate 1 at L16: r_lin is "measured only as an estimate against the order-32 reference, never used as a cap or constraint in this task", and closed/SUMMARY:24 and F8 are cited. CHANGES L58 records it. R-H0p re-checked: this strengthens the cap-is-the-edge reading. PASS unchanged.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P1 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3

@@ -110,3 +110,16 @@ SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=8
 ## Consolidation, round 5 (active admin a4, 2026-11-30), md5 83d22438c58b08d1350a10bf12c912ca
 Notes on this md5: theory "VERDICT: PASS", closed "ROW: PASS", knowledge "ROW: FAIL", active "ROW: PASS". Blocking: knowledge. The author gets the four notes as one batch. The admins do not conflict; their findings add up.
 CONSOLIDATED: BLOCKED (knowledge)
+
+---
+# Round 6: active admin a4, P6 rev 6, md5 ed47e33926850f4046a9abad3426a8d0 (2026-11-30; check)
+This supersedes the round-5 verdict. CHANGES rev 6 adds the why question, the replay provenance (k5 R-H12), labels and minor fixes. R-H0p re-scanned on the whole file:
+- L81: "No ranking decides anything".
+- L120–L121: classes (ii) and (iii) only for steps "known inside R", which this run cannot establish.
+- L84: no spread used as a bound.
+PASS. Row unchanged from round 5, all PASS. The knowledge admin's R-H12 provenance finding is addressed in CHANGES 32; it is theirs to confirm.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=ed47e33926850f4046a9abad3426a8d0 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3

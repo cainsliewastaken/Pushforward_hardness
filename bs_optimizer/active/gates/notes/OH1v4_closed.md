@@ -109,3 +109,45 @@ SIGN gate=OH1v4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c
 SIGN gate=OH1v4 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 6: OH1 v4 rev 3 — closed admin c4 (closed_admin:c4), 2026-11-30
+Contract md5 e53c8b434b85f1b70e5c54784a9581ef (checked). R-H0p is redone on the whole contract, and the round-5 findings are confirmed against the text by the admin itself.
+
+RULINGS: L9/L19, L13/L20, L23 and L191 OBEYED. "Interim, conditional readings; nothing is adopted" (L25). End losses are fact-based and are not read against MEMORY_GAIN (L26).
+
+## Round-5 findings — all fixed
+- **R-H1:**
+  - ν_t is now the innovation: "(the step's mean gradient reading) − (the transported prior ...), as oh1.py line 179 computes it" (L61).
+  - ς̂² uses c_B = 1/32 with **f = 31** (L62).
+  - The plug-ins are defined: v̂_pool is the sample variance of the unclipped ĝ_s, and ġ the least-squares slope over the trailing 2T steps (L66).
+- **R-H3:** the inherited truncations are labelled (L94: G̃ diagonal, gne = 2; the basis as G's eigenbasis; CE loss order 2; direction order 1; η* as a batch estimate).
+- **R-H4:** one convention: "series_flops, matrix products only, for every arm and for SOAP's row" (L197). The code's counter is labelled an upper bound and is not used (L201). L248 is rev-2 history.
+- **Minor:**
+  - L45 now states that the base's code audit FAILed and discloses the stand-ins (L50).
+  - L73 is marked [first order].
+  - T2 is a "debug observation" (L55).
+  - The srcR citation is corrected (L122).
+
+## R-H0p (whole contract) — PASS
+- χ̂ is "an estimator; χ not measured" (L104, L233).
+- Class (iii) needs "every step known inside R ... This run cannot establish it" (L130).
+- Proposition 2 is "[checked, not proved]" (L103, L179).
+- No ranking. No §8 claim as theory.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** **R-H9: N/A.** **R-H14, R-H5, R-H1, R-H3, R-H4, R-H11: PASS.**
+- Non-blocking (R-H5, for the main agent): branch (b), L30, says "The next memory work is P4's horizon and P5's operator, already contracted". P4 is merged into P7 (item 3), and P5 is on hold (owner, 265735c). Point (b) at P7 instead.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md | **Interim, conditional readings; nothing is adopted**
+SIGN gate=OH1v4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=e53c8b434b85f1b70e5c54784a9581ef items=R-H0c
+SIGN gate=OH1v4 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=e53c8b434b85f1b70e5c54784a9581ef items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
+
+Rev 3.1 diff-confirm (md5 8a2fa97a622da0dda1487d7a9c71fba9, checked; closed_admin:c4, 2026-11-30). Branch (b), L30, now points to "P7's horizon and lagged operator (P4 merged into P7; P5 on hold, owner 2026-11-30)". The non-blocking note is fixed; the row PASS stands.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/OH1_v4.md | The next memory work is P7's horizon and lagged operator
+SIGN gate=OH1v4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0c
+SIGN gate=OH1v4 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS

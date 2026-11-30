@@ -118,3 +118,31 @@ CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
 
 ## Flop convention (active admin a4, 2026-11-30; knowledge ruling held/knowledge_admin5/FLOP_RULING_2026-11-30.md)
 series_flops is the one method: 251F/step, 4.1e14 for 18 runs. The 1.8–2e15 figure is the a1s1b_red upper bound; label it so. This agrees with the R-H8 fix above. The verdict is unchanged.
+
+---
+# Round 6: active admin a4, OH1 v4 rev 3, md5 e53c8b434b85f1b70e5c54784a9581ef (2026-11-30; check)
+This supersedes the round-5 verdict. Each round-5 fix was confirmed against CHANGES rev 3 and the lines it names:
+1. No end-loss reading against MEMORY_GAIN: FIXED (CHANGES 2; arm 3 is read by its logged per-step gain against Proposition 6 / A4, at seed 5 only).
+2. "Bounded above ... [first order]": FIXED (CHANGES 4).
+3. β₁ = 0.9 is the control's constant, and readings are conditional on it: FIXED (CHANGES 3).
+4. Cost: series_flops for every arm, a1s1b_red labelled an upper bound, 14 runs ≈ 3.5e14 with the pre-run steps, wall 20–31 min per run, timeout from T6: FIXED (CHANGES 8).
+5. Late readout point set and cap-set label: FIXED (CHANGES 9).
+R-H0p (whole file, red-flag scan plus the decision and classes) — PASS.
+- L24's decision, "which memory task opens next", is read from end/floor as a measured design reading, not as theory. L161: "an interim measurement".
+- L122–L130: "No step can be shown inside R"; every non-finite loss is class (i); (iii) "This run cannot establish it". This complies with C390.
+- L164: no bar, no ranking.
+Row: R-H00 PASS; R-H0a–c PASS; R-H5 PASS; R-H6 PASS (interim, conditional; L49); R-H8 PASS; R-H10 PASS; R-H13 PASS; R-H14 PASS; R-S3 PASS (arm 3 cut to one seed).
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=e53c8b434b85f1b70e5c54784a9581ef items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=OH1v4 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=e53c8b434b85f1b70e5c54784a9581ef items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+---
+# Delta: OH1 v4 rev 3.1, md5 8a2fa97a622da0dda1487d7a9c71fba9 (active admin a4, 2026-11-30)
+The change is branch (b) at L30: "The next memory work is P7's horizon and lagged operator (P4 merged into P7; P5 on hold, owner 2026-11-30)". It is labelled "Fact-based reading", and "An end-loss tie says nothing about a per-step limit (§8 L191)". CHANGES L264 records it. R-H0p re-checked: PASS unchanged.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=OH1v4 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3

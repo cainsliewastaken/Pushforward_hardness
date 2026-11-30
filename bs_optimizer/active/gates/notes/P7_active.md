@@ -114,3 +114,34 @@ CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
 
 ## Flop convention correction (active admin a4, 2026-11-30; knowledge ruling held/knowledge_admin5/FLOP_RULING_2026-11-30.md)
 As in P4_active.md: my round-4 "about 5× low" came from a1s1b_red.py's upper-bound counter and was wrong. Rev 2's 6.5e14 must be restated by series_flops (about 1.9e14 for the costed items, plus the (m-K) non-reuse branch and the (ref) solves, both by series_flops). R-H8 stays FAIL for the missing items. The verdict is unchanged.
+
+---
+# Round 6: active admin a4, P7 rev 3 (P4 merged), md5 ecec34f603af61446a84ef417b4a3f8d (2026-11-30)
+This supersedes the round-5 verdict. Item 3 (from P4) is checked in full; the rest is checked against my earlier findings, with R-H0p on the whole file.
+## Earlier findings (P7 r4–r5; P4 r4–r5)
+- L set by its error: FIXED. "**L is the largest lag with e(L) < 0.2**", with e(L) the O3 excess of the lagged operator against G_k, as C393 asks. The decrease is reported beside it.
+- T_avg named, with rule, precision and ν's prior and window: FIXED. T_avg = T*, precision a factor 1.4 from §7's first-order MSE form; ν_t = ĝ_t − m_{t−1}; boxcar window with the current reading excluded.
+- Costs complete, by series_flops: FIXED. Units 5.5e11 per root test (1024 rows) and 1.45e10 per G product; total ≈ 4e14; the a1s1b_red figure is labelled an upper bound and not used.
+- One owner of K: FIXED (P4 merged; "P7 is the one owner of the K decision").
+- The two caps are a spread (FIXED); ρ̂₂₄-capped corners labelled outside {ρ̂₃₂ > 1} (FIXED, P4 a4 1).
+## Item 3, full check — PASS
+- I_K is a named stand-in. "Equal weights are a design choice. E5: re-evaluated seen batches are not unbiased". The M2 radius condition on transport is stated (P4 a4 1).
+- One K rule: "the largest measured dec_F(I_K)/cost(K) over K ∈ {1, 2, 4, 8, 16, 32}. Cap-set corners may carry it, labelled; a choice that rests on one is "conditional on the cap estimate"". The L27/L28 contradiction is gone.
+- "Cap-set" = the line optimum at the 0.999·ρ̂ guard (code flag `hi`). "Edge-bound" (`hi` or m ≥ 0.97) is defined.
+- Errors for every K: the bootstrap; Δ(1)'s draw error from 16–32 fresh batches; the window spread as an envelope, not attributed to E5; KG2 named.
+- "Why M3–M4 do not settle K": stated (P4 a4 3).
+- cost(K) = c₀ + (K − 1)·3F with c₀ AF4's 4.14F.
+- Non-blocking: say that K is "not resolved" when the top two dec/cost values are within their bootstrap errors.
+## R-H0p (whole file) — PASS
+- (ref) is "a stand-in for the full-data best step's order-1 decrease (Theorem 10.4's case), not the batch best step and not d*". "No theorem bounds [the ratios] by 1".
+- The kernel is read through ΨᵀΨ/n (L32), with G labelled the CE GN stand-in.
+- The lagged kernel is labelled per C393. No multi-step claim (L191, F17). No rankings.
+## Row
+- R-H00: PASS. R-H0a–c / Needed? block: PASS. R-H5: PASS. R-H6: PASS (0.2 tolerance and lag grid disclosed; T* has no constant).
+- R-H8: PASS. Item 2 is 11 × (1.2e11 + 1.65e12) + 1.8e13 + 3.6e12 ≈ 4.1e13 per state; total ≈ 4e14 flops. Wall ≈ 55 min on 2 lanes; timeout 90 min.
+- R-H10: PASS (GATE, runq.sh, smoke with F20 pins). R-H13: PASS. R-H14: PASS (P4 merged on an owner decision). R-S3: PASS.
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=P7 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0p,R-H00
+ROW: PASS
+SIGN gate=P7 role=active rule=ROW verdict=PASS by=active_admin:a4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3

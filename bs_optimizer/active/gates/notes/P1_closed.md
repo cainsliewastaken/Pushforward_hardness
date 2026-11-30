@@ -110,3 +110,42 @@ SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P1 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=70f4e956bce81bf64643e4c894692c19 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 6: P1 rev 12 (rewrite on the owner's decision, commit 265735c) — closed admin c4 (closed_admin:c4), 2026-11-30
+Contract md5 fc25194a3f124094032af21547e47a2d (checked). Full audit, done by the admin itself (56 lines).
+
+RULINGS: L9/L19 OBEYED. The cap is the edge, and only its estimator is chosen (L6, L37); the guard is labelled (L6). L40 (R is target-free) OBEYED (L7). L191 OBEYED (no training run). The owner's "a relatively accurate guess on R is more than enough" becomes the disclosed factor-2 tolerance (L13).
+
+## Round-5 findings
+They fall with the dropped parts (score, cost, run): the cap-set label is kept (L9), RUNS.md:379 is fixed (L52), and the cost is recomputed.
+
+## R-H0p (whole contract) — PASS
+- The option is the estimator of ρ(u); the cap is not an option.
+- The reference is an order-32 estimate "with no error bound against R" (L14).
+- The 24→32 change is a spread.
+- The batch-radius ordering is stated correctly (exact batch radius ≥ full-data radius; no ordering for estimates, L29).
+- No rankings.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** C9's closed scope (stabilising the estimator through its asymptotics) is not touched: this compares cheap estimates against a reference at a stated tolerance, which charter §2 / R-H2a allow. C10 is respected. srcR.py is not used.
+- **R-H5: FAIL.** Candidate 1 (L16) is "the linearised source rate r_lin (F2's edge_lin object)" as a candidate cap. closed/SUMMARY's "What must not be repeated" (L24): "No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint. SOAP's MSE step 26× past that estimate still lowered the loss [F8, OH1, OH6]." The contract's R-H0c line (L34) and its Lookups (L50–52) neither cite that rule nor say why testing r_lin again can change the answer.
+  - Fix (one line): cite the rule and F8, and state the difference: r_lin is compared with the order-32 reference along the same u, at the owner's factor-2 tolerance, before any use as a cap. If r_lin passes, the closed admin revises that SUMMARY line on this evidence. The candidate itself may stay.
+- **R-H9: N/A.** **R-H14: PASS** (new content on an owner decision). **R-H1: PASS** (every candidate and the reference are named estimates). **R-H4: N/A.** **R-H11: PASS** (one seed, preliminary, in the fact name L53).
+- **R-H3: PASS.** "[truncation: carry order 1]" is labelled, and CG at 64 is a parameter.
+  - Non-blocking: keep the carry order as a code parameter (rev 11's k_c), for the code auditor.
+- Cost checks: 9 × 106 = 954F; 80 points × about 1.4e3F ≈ 1.1e5F ≈ 1.7e13 flops. F15's pool/batch ratios 1.09 / 1.54 / 0.58 / 2.18 are the reciprocals of FACTS' m_P/m_B 0.918 / 0.650 / 1.720 / 0.458.
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | the linearised source rate r_lin (F2's edge_lin object; a few F);
+QUOTE: bs_optimizer/closed/SUMMARY.md | No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint.
+SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=fc25194a3f124094032af21547e47a2d items=R-H0c
+SIGN gate=P1 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=fc25194a3f124094032af21547e47a2d items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL
+
+Rev 12.1 diff-confirm (md5 6e338d5c7b64d70873faa566cfa19938, checked; closed_admin:c4, 2026-11-30). L16 now cites closed/SUMMARY:24 and F8, measures r_lin only against ρ̂_ref ("never used as a cap or constraint in this task"), and says why that can change the answer (F8 never measured it against ρ̂_ref). The R-H5 finding is fixed, and R-H0p is still PASS. Note: if r_lin passes the rule at L21, it becomes a cap only after the closed admin revises SUMMARY:24 on this evidence.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | which F8 does not measure, so it can change the answer to which cheap estimate guides design;
+SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0c
+SIGN gate=P1 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=6e338d5c7b64d70873faa566cfa19938 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS

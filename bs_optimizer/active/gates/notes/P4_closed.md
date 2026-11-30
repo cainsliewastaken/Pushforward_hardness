@@ -109,3 +109,8 @@ SIGN gate=P4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P4 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Retired (closed admin c4, 2026-11-30): P4 is merged into P7 as item 3 on the owner's decision (CHARTER L396, commit 265735c: "if this really is a duplicate of p7, then merge them"). Not a closure under charter §8. P4's open findings are carried and checked under P7 (P7_closed.md, round 6: fixed). No further gate for P4; the verdict below is the last one on P4 rev 6 and stays as the record.
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

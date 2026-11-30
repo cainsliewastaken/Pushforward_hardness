@@ -627,3 +627,53 @@ Required fixes (minimal):
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+---
+## P1 rev 12 (md5 fc25194a3f…, 56 lines, rewritten on the owner's decision): knowledge admin k5, round 6, full audit, done by k5 directly (short contract), 2026-11-30
+RULINGS (BEST_STEP, verbatim):
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level". **Obeyed.** Only the estimator is chosen (line 6); the 0.999 guard is the owner's allowed guard.
+- L21: "No damping value, radius or fraction as an input." **Obeyed.** The factor 2 is the decision's tolerance on an estimate, not an input to the step.
+- L191: "Anything about more than one step or about the final loss." **Obeyed.** No training run and no end-loss reading (line 8).
+
+**R-H0p: PASS.**
+- The single option is which estimate of ρ(u) the cap uses (line 12). The reference is "an estimate with no error bound against R … a self-consistency spread, not an error" (line 14).
+- No estimate is read as R (line 29: "every number is relative to the estimate"). The divergence label is "(i) left R or unclassified" (line 28), per E10 and the owner.
+
+**Row:**
+- **R-H0 and R-H5: PASS.** Decision, Needed? and Lookups are present.
+- **R-H0b: PASS (PARTLY_MEASURED).**
+  - F15's pool/batch ρ̂ medians 1.09 / 1.54 / 0.58 / 2.18 (line 29) are F15's m_P/m_B 0.918 / 0.650 / 1.720 / 0.458, inverted: correct.
+  - F2/AF1 edge_lin (line 33) is now "the linearised source rate (no order; "order 8" is edge_rt)". CE 1.41 → 0.05; MSE 59.6 → 0.04 at rate 0.01; Adam 0.03–0.04: correct, labelled one seed, preliminary. Round-5 fix done.
+  - Line 13's "m along SOAP's step 0.41 → 0.11": F10's 0.4087 at θ_150 and `bso_A1s3_r1/s500.log`:15 "root test 1 (corner a) … m 0.113636". That is corner a's direction at unit scale, which is SOAP's step (`s500/results.json` puts corner a at s_A 1.894 with m 0.2152 = 1.894 × 0.1136). Correct.
+  - "None was compared with the order-32 pool reference along the same u": true after a ledger search (no RUNS row compares them).
+- **R-H0b+: PASS.** The predictions use F15's ratio range (2.18) and KG3's 1–12.5% spread.
+- **R-H2: PASS.** The reference is labelled an estimate; batch-only is labelled; "no such order holds for the estimates" (line 29) is right.
+- **R-H11: PASS.** One seed, preliminary, on both the facts used and the fact produced (line 53).
+- **R-H12: PASS.** Line 48 pins every script, the contract, the check_repro log and the states, with commit and clean-tree blocks at both ends.
+- **R-H14: PASS.**
+- **R-S1: PASS.**
+- **R-S2 (soft): PASS with a note.** "RUNS.md:379" (lines 52, 55) is a line number in a growing file. Cite the row label or the section instead ("Flags: Not contradictions").
+
+VERDICT: PASS
+
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+
+---
+## P1 rev 12.1 (md5 6e338d5c7b…): knowledge admin k5, delta check (line 16 and CHANGES line 58 only), 2026-11-30
+RULINGS: unchanged.
+
+**R-H0p: PASS on the changed line.**
+
+**R-H0b: PASS.** Line 16 cites F8 ("SOAP's MSE step went 26× past it and still lowered the loss"). That matches soap/FACTS.md F8's note: "MSE 50: SOAP's actual step was 26× past the estimated edge (rate 25.8)". It also matches closed/SUMMARY.md:24 verbatim in substance. "Which F8 does not measure" is true: F8 has no ρ̂_ref comparison.
+
+**Off-row flag for the closed and active admins (not my item):**
+- Line 21's rule adopts "the cheapest candidate" with ratio in [1/2, 2] for the design's cap (line 12).
+- Candidate 1 is r_lin, the linearised, batch-only estimate. If it passed, the task would choose for the design's cap exactly what closed/SUMMARY:24 forbids ("as a cap or as a constraint"), even though it is "never used as a cap … in this task".
+- Either candidate 1 is excluded from adoption (measured, reported, not choosable), or the reopening of that closure is stated.
+
+The rest of the round-6 row stands.
+VERDICT: PASS (knowledge row)
+
+R-H0b: PARTLY_MEASURED
+ROW: PASS
