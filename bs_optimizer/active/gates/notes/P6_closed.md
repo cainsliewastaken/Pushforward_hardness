@@ -136,3 +136,43 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0c
 ROW: PASS
 SIGN gate=P6 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+---
+# Round 7: P6 rev 7 — closed admin master fork (closed_admin:cm), 2026-11-30, full first-round audit
+Contract: $SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_rev7.md, md5 0b27731edcc125273364dcef1ae6d44b (checked, 61 lines). It continues rev 6.1 (bs_optimizer/active/inbox/2026-11-30_P6-muon-rev6.1.md, md5 eb7b0b3a8ac0f24b181b84647cd3afb4, checked) after the aux check stopped "not settled". Rev 7's decision text (L17): "MF1's rate pair per loss (the settings stage 3 places Muon's step at) and MF2's side-by-side numbers." The active note's current decision: the published Muon settings at which stage 3 places Muon's step: its tuned rate per loss, MF1.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim; $SCRATCH/hn_logs/held/masters/closed/RULINGS.md)
+- L191: "- Anything about more than one step or about the final loss." OBEYED: rev 7 L11 "end losses are fact-based; the theory decides none"; predictions L40 "(fact-based)".
+- L24: "- Status: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions". The infinite series fits the whole space; practical optimizers are compared with the expansion truncated where appropriate, since no momentum or preconditioner models all the higher-order terms. That is a limit of computation, not of the theory." OBEYED: L12 "d* is the computable reference, not the best step".
+- L9 / L21 (no ball, damping, radius, fraction or trust level; no such input): not touched; the swept quantities are two constructor rates of a published optimizer, not theory objects (L36).
+- Owner decisions (charter): no bar, no rankings (L10, L26 "Best" is the tuning rule, not a ranking against references) OBEYED; published Muon unmodified (L14) OBEYED in substance (see R-H1 text note); divergence classes (L13, as rev 6.1) OBEYED.
+
+## R-H0p (whole contract): PASS
+- Step A (aux rate swept at lr_M 0.02), step B (lr_M re-swept at A's aux rate), step C (aux ×0.5/×2 consistency, one repeat, then "rates interact; pair not settled" and stop, L22–25): all are tuning of two constructor rates of a published optimizer (L36). No theory object is an option; nothing is called best step; d* named as the computable reference (L12).
+- Reading rule "Best means lowest seed-mean held-out end/floor" (L26) is the tuning criterion for one optimizer's own rates, not a comparison against SOAP/Adam; MF2 is "numbers side by side" (L10). No reference is used as a bar.
+- §8: no end-loss or multi-step statement is called theory (L11, L31 "No theory sets optimizer rates", L40).
+- Sweeping the auxiliary rate does not modify the published code (L14: "No code inside muon.py changes"); the label "published Muon, unmodified; tuned on this bench, aux rate tuned" (L17) discloses it. Allowed.
+
+## Row
+- **R-H0c: NOT_DONE_BEFORE (PASS).** Not in closed/ (README C6, C8–C11; SUMMARY), not on hold (ON_HOLD OH1–OH6, P5), no STATUS.json history for P6. The question rev 7 asks (where the aux rate's best lies above CE 0.08 / MSE 0.04, and lr_M at that rate) is open: rev 6.1 stopped by its own rule ("AUX RATE NOT SETTLED", RUNS.md rows P6_aux_ce / P6_aux_mse, knowledge/RUNS.md L375–376). The unsettled checks are recorded as facts with caveats, not conclusions: knowledge/muon/FACTS.md L24 "MF1 is **not a tuned Muon** ... No Muon number here is a reference point until the aux rate is tuned jointly with lr_M"; P6_theory.md L201–202 SCORED "missed". Nothing was closed. But part of the plan repeats measured runs (R-H5).
+- **R-H9: N/A** — nothing is closed; L25's "report ... and stop. There is no third round" is a stop-and-report, not a closure, and must stay labelled so if reached.
+- **R-H14: PASS** — P6 continues in active/ with new evidence (the aux checks); no move.
+- **R-H5: FAIL.**
+  1. Exact repeats without a stated difference. Step A (L18–19) runs, at lr_M 0.02 and seeds 5, 6, 7, the aux grid CE {0.02, 0.04, 0.08, 0.16} and MSE {0.01, 0.02, 0.04, 0.08}. Of these, CE 0.02, 0.04, 0.08 and MSE 0.01, 0.02, 0.04 were already run at exactly those settings (same lr_M 0.02, seeds 5–7, 600 steps, same run_muon, published muon.py 94073fa1…; runs shown deterministic by P6_smoke_ce, "2.5771 = 2.5771"): RUNS.md L365–366 (sweep_ce at aux 0.02 → 1.3314; sweep_mse at aux 0.01 → 11.0513) and L375–376 (auxcheck_ce aux 0.04 / 0.08 → 1.2581 / 1.2105; auxcheck_mse aux 0.02 / 0.04 → 7.0011 / 3.4709); provenance $SCRATCH/hn_logs/bso_P6_muon/{sweep,auxcheck}_{ce,mse}/provenance.txt ("rates lr_M: 0.02"). That is 18 of step A's 24 runs. Only CE 0.16 and MSE 0.08 (and edge extensions) are new. The same holds for step C whenever B keeps lr_M 0.02 (predicted 60%, L42). No line states what differs or why a rerun can change the answer (rubric R-H5; charter §8 "A repeat is blocked unless it states what is different ... and why").
+  2. Lookups (L58–61) lack "Tried before / what is different and why it can change the answer" and "Movement history checked" (WORKER_GUIDE §4 template). The repeat in item 1 is exactly what that line would have caught.
+- **R-H1: PASS, with a text-only correction.** Objects are the published class `SingleDeviceMuonWithAuxAdam`, unmodified (L3), labelled. L14 says "only the constructor's two rates (lr_M, aux lr) are set". But rev 6.1, which L3 says still governs, also passes the auxiliary betas (0.8, 0.95) and eps 1e-10 "explicitly, overriding the class defaults (betas (0.9, 0.95); muon.py line 244)". These are the published example's values, not code changes. L14 should say "the two rates are swept; the auxiliary betas and eps are as rev 6.1".
+- **R-H3: N/A** — no truncation of a theory quantity.
+- **R-H4: PASS** — published code unmodified; rates swept with rev 6.1's edge rule (to be inside the range, else "best rate not located"); 3 seeds; both losses; one flop count (L46, AF4's convention, FLOP_RULING 2026-11-30; 5.193e8 per step, logged). The joint aux/lr_M tuning is what MF1's own label asks for (FACTS L24).
+- **R-H11: PASS** — 3 seeds; MSE preliminary within 1 paired SE (L26, L61).
+
+VERDICT: BLOCK (R-H5)
+Required fixes:
+1. In step A (and step C), reuse the 18 cells already measured at identical settings (cite RUNS.md P6_sweep_*, P6_aux_* and the summary md5s). Run only the new cells (CE aux 0.16; MSE aux 0.08; edge extensions; step B's lr_M ≠ 0.02 cells). Or else state what differs and why a rerun can change the answer.
+2. Add to Lookups the "Tried before" line (rev 6.1's sweeps and aux checks, with the cells reused) and "Movement history: P6 in active/, no move; stuck loop: no".
+3. Text only: correct L14 as in R-H1.
+
+QUOTE: bs_optimizer/closed/SUMMARY.md | No re-implementation of SOAP as a baseline. The baseline is published SOAP with its rate swept
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=P6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0c
+ROW: FAIL
+SIGN gate=P6 role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
