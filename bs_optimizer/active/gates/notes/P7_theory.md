@@ -510,3 +510,55 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0a
 ROW: PASS
 SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14,R-H1b-precondition
+
+---
+# theory_admin:tm (fork): R-H1b trace for P7 rev 5.1 (md5 eb711c5321869b3ab7f76327a2af0af6; signed ALL_FOUR_PASS), 2026-11-30
+RULES_AT: 1919c28 HEAD: 1a605cf FRAME_DIFF: read
+- Traced files (at HEAD 1a605cf):
+  - bs_optimizer/bench/a1late.py, md5 138bbc03fa8ab6357ea661d35fecbcfc;
+  - bs_optimizer/bench/stepgap.py, md5 8d3971133a4abc8e48aa605d5b76af11.
+- The code is item 2's (rev 3) path. Rev 5.1's rule is not implemented yet.
+R-H1b: solver for u_L, u_0 | CGLS on G_{k−L}u = −ḡ to relative residual ‖G_{k−L}u + ḡ‖₂/‖ḡ‖₂ < 0.05 …, hard cap 2000 iterations | a1late.py:1087 → stepgap.py:94–125 (cg) | stand-in + missing
+- Stand-in (acceptable): CG on G d = −g, with G = ΨᵀΨ/n symmetric PSD on set D. In exact arithmetic this equals CGLS on Ψ. Its residual sqrt(rn/r0), with r0 = ‖g‖² (stepgap.py:104, 116), is exactly the contract's ‖G u + ḡ‖₂/‖ḡ‖₂.
+- Missing: no tolerance stop (it runs a fixed iters=CGIT=250, a1late.py:53); no 2000 cap; snaps only {64, CGIT} (a1late.py:1087), so no 1000 checkpoint. "CGLS" in the contract should read "CG on the normal-equations operator G (≡ CGLS)", or a CGLS routine must be added.
+R-H1b: right-hand side | ḡ projected onto range(G_{k−L}) (E9) | a1late.py:1084–1085 (prj = proj_k / make_project(thL); gp = prj(gbar)) | agree
+- It removes the known exact null directions, which is E9's stand-in. u_0's gb0 = gp at L = 0 (a1late.py:1090–1091).
+R-H1b: (H1) check | Φ₁(u^(j)) and |u^(j)| logged at iterates 64, 250, 1000 and final; … flagged "(H1) not shown" | — | missing
+- No Φ₁ is computed under each solve's own operator, G_{k−L} with gp, at the checkpoints. No |u^(j)| is logged and no flag is set.
+R-H1b: checkpoint fallback (change 7) | the last checkpoint before the final iterate (1000, else 250, else 64) and … the final iterate | stepgap.py:118–121 (stores the final iterate on exit) | missing
+- The final iterate is stored. Missing: the snaps tuple (64, 250, 1000), the early stop, choosing the last checkpoint before the final iterate, and scoring Δ_F at both.
+R-H1b: Δ_F, scale on A, scored on fresh F | u rescaled to its real-loss line optimum on A (1024, seed 31021) within [0, 0.999·ρ̂₃₂(u)), item 2's machinery [stand-in for the design's scale rule]; Δ_F … on F (2048 sequences, seed 31002) | a1late.py:507–556 (corner); line: stepgap.py:137–141; sets: a1late.py:1005 (draw_sets D, F 31002, A 31021) | agree (sets, guard, scoring) + stand-in (line grid)
+- smax = 0.999·ρ̂_cap (L526). The scale comes from A, and per-sequence decreases are scored on F (L551–552, dseq = F0 − Fs).
+- The line is a 25-point log grid on [1e-4·smax, smax] with no refinement (stepgap.py:138). Neighbouring points differ by a factor of 10^(1/6) ≈ 1.47, so the chosen s can be off the optimum by up to a factor of about 1.21. Under a quadratic line that costs up to about 4–5% of each decrease.
+- That quantization is deterministic given A. It is NOT in the F bootstrap, and it can move r by about ±0.05 against the 0.10 half-width.
+- Required: refine (golden section on A after the grid, as in A5 stage 1), or state this error beside r and count it against the 0.10.
+R-H1b: r(L) and the paired bootstrap | r(L) = 1 − Δ_F(u_L)/Δ_F(u_0) …; paired-bootstrap q95 …; 1000 resamples of F's sequences, the same sequences for every L at a k | a1late.py:161–178 (boot_idx, boot_ratio); L1134–1142 (ratios to "ref" only) | agree (machinery) + missing (the r(L) call)
+- Pairing unit: sequences of F.
+- The resample indices are cached per n (BOOTIDX, seed SEED_BOOT + n), so they are identical for every L at a k: paired.
+- NBOOT = 1000 (L52). boot_ratio returns q05/q95.
+- Missing:
+  - the call boot_ratio(seqs["o L=…"][32], seqs["o L=0"][32]) (the code compares only to "ref");
+  - r = 1 − ratio, so **r's q95 = 1 − the ratio's q05**, which the code author must map correctly;
+  - the half-width (q95 − q05)/2 of r ≤ 0.10;
+  - the 0.04 stability test between the two scored iterates;
+  - the per-(k, L) "not resolved" logic;
+  - the rule "largest grid lag with q95(r) < 0.2 among resolved; else L = 10; k = 400 reported, not used". The current rule is e(L) < 0.2, at L70 and L1112–1113, and must be replaced, not kept as the rule.
+R-H1b: bind flags | Every (k, L) whose line optimum reaches 0.999·ρ̂₃₂ is labelled cap-set …; cap_set at caps 24 and 32; "conditional on the cap estimate" | a1late.py:539–550 (cap_set = flag "hi"; edge_bound = hi or m ≥ EDGE_M 0.97, L71; E8 label) | agree
+- Missing only: the per-L label "conditional on the cap estimate" when L rests on a cap-set reading. This is text in the result.
+R-H1b: ê diagnostic (E11) | ê(L) = [Φ₁(η*_L u_L) − Φ₁(u_0)]/(−Φ₁(u_0)), η*_L = −gb0·u_L/(u_Lᵀ G_k u_L), gb0 … in both η* and Φ₁; … 1000→final spread and the δ₀ estimate | a1late.py:1102–1106 (e(L) and dec0 = −Φ₁(u_0) with gb0, G_k) | missing (ê, η*, spread, δ₀); e(L) beside it agrees
+- Φ₁(u) = gb0·u + ½uᵀG_k u is the form at L1105 (Gk at L1075). So ê needs η*_L, then Φ₁(η*_L u_L), with gb0 and G_k as there (E11 (H1)–(H3)).
+- Also needed: Φ₁(u_0) at the checkpoint and the final iterate, for the spread and δ₀.
+R-H1b: flop count | rev 5.1 cost: 15 × iterations × 1.44e10 + 15 × 2 × 1.77e12 | a1late.py:1088 (CNTX gprod_rows += CGIT × rows) | missing
+- The count must use the actual iteration count per solve, and add the second scored iterate's line and scoring.
+R-H1b: PRECONDITION (code missing)
+SIGN gate=P7 role=theory rule=R-H1b verdict=PRECONDITION by=theory_admin:tm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H1b
+- **Code rev 5.1 still needs, for the code master:**
+  1. CG with a residual target of 0.05, a cap of 2000, and checkpoints at 64/250/1000 plus final. Record the actual iteration count. Relabel "CGLS" as CG on G (≡ CGLS), or add CGLS.
+  2. The (H1) check: Φ₁ under the solve's own G_{k−L} and gp, and |u|, at each checkpoint, with the "(H1) not shown" flag.
+  3. Score Δ_F (corner) at the last checkpoint before the final iterate and at the final iterate, then apply the 0.04 stability test.
+  4. r(L) = 1 − boot_ratio(o L, o L=0) at cap 32, with cap 24 beside. q95(r) = 1 − q05(ratio). Half-width ≤ 0.10. "Not resolved" logic. The L rule replaces e(L) < 0.2, with the L = 10 fallback and k = 400 excluded.
+  5. Line-scale quantization: golden-section refinement on A, or the stated grid error (about ±0.05 in r) counted against the half-width.
+  6. ê: η*_L and Φ₁(η*_L u_L) with gb0 and G_k; the ê spread and δ₀ = Φ₁(u_0^(ckpt)) − Φ₁(u_0^final); e(L) beside it.
+  7. The grid L ∈ {0, 5, 10, 30, 100} at k ∈ {400, 500, 550}, with θ_150 dropped. Check the Y2STATES / Y2LAGS defaults (settings S2 [150, 400, 500, 550], LAGS [0, 5, 10, 30, 100]).
+  8. The flop count from the actual iterations.
+  9. The labels: [stand-in for the design's scale rule]; the conditional label (A, ḡ, one state per k, one seed); "conditional on the cap estimate".
