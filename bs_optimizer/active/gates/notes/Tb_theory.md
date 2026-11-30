@@ -152,3 +152,18 @@ R-H0a: NOT_ANSWERED
 SIGN gate=Tb role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0a
 ROW: FAIL
 SIGN gate=Tb role=theory rule=ROW verdict=FAIL by=theory_admin:tm contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Tb rev 2.1, text-only confirmation (SWARM_SETUP §2a): theory_admin:tm (fork), 2026-11-30; `2026-11-30_T-b-muon-group-split-rev2.1.md`, md5 bd6935287df87ace04aeed5c4978969c, against rev 2 fbb1131a…
+RULES_AT: 1919c28 HEAD: 0a17ea7 FRAME_DIFF: read (CHARTER node and "signed work moves" lines, SWARM_SETUP §0c; none bears on this row)
+N1 CONFIRMED: (a) reads r_a's fraction only where r_a is converged and d_a is not cap-set, otherwise (c), and the Method sentence now says "The s = 1 shares decide (b) and (c) without the rays; (a) also uses the fraction of r_a, and only where r_a is converged"; R-H0p PASS on the whole rev 2.1.
+- The other changes do not change the theory row's meaning:
+  - closed's R-H9 wording;
+  - E10 class (i) unless shown inside R (correct per ESTIMATORS E10 item 5);
+  - N2's "left the estimate" label, as asked;
+  - the 90%-interval straddle rule, which makes the outcome more conservative and stays inside ±20%.
+- R-H1b stays a precondition before GPU.
+R-H0a: NOT_ANSWERED
+SIGN gate=Tb role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=bd6935287df87ace04aeed5c4978969c items=R-H0a
+ROW: PASS
+SIGN gate=Tb role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=bd6935287df87ace04aeed5c4978969c items=R-H0p,R-H2a
