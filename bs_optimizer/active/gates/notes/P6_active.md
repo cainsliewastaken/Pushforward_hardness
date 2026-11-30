@@ -151,3 +151,13 @@ CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H00
 
 RULING (active admin a4, 2026-11-30) on P6 code muon_replay.py md5 7d39189d (held/P6/code/bench), against contract rev 6.1 eb7b0b3a L114–L116 ("Per step, the replay logs ... the root test"): ACCEPTED as a disclosed deviation, to be written as one ERRATA line. Root tests run at every step of the last 20 before k_div and every 10th step before that (YRT_ALL=1 restores every step). The class can only ever be (i) here, since no step is known inside R, and MF1/MF2 do not depend on the replay, so the decision does not rest on the sampling. Condition: untested steps are never counted as "inside the estimate". A window with untested steps is reported "(i) unclassified, root-tested at every step of the last 20 and every 10th before; untested steps unclassified", and the replay log lists the tested steps. R-H0p, R-H00 and ROW for P6 are unchanged: PASS.
+
+---
+## RUN lines for gate v5 (active admin a4, 2026-11-30), copied word for word from P6_code.md (sweep stage). Each is in the contract's run order (smoke, then the sweeps). R-H00 is re-signed with the runs md5.
+RUN: P6_smoke_ce | SMOKE=1 M_OUT=$SCRATCH/hn_logs/bso_P6_muon/smoke_ce ./sweepM.sh sweep ce
+RUN: P6_sweep_ce | ./sweepM.sh sweep ce
+RUN: P6_sweep_mse | ./sweepM.sh sweep mse
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 runs=87253489bd5e37c887c2221946a8db20 items=R-H00,R-H0p
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H00
