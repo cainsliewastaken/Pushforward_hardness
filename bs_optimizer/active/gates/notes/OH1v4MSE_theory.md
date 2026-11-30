@@ -65,3 +65,44 @@ SIGN gate=OH1v4MSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admi
 ROW: PASS
 SIGN gate=OH1v4MSE role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8
 - Correction (t6, 2026-11-30): the gate= field in my SIGN lines in this note read "OH1v4_MSE". The task id is "OH1v4MSE", so all four were corrected to gate=OH1v4MSE. This is a label fix only; no verdict, md5 or item changed.
+
+---
+# theory_admin:t6, R-H1b theory-to-code trace: OH1v4MSE (capset=pool) code (2026-11-30; done directly; code read at the lines below; the worker's TRACE.md and CPU checks used)
+Traced: `$SCRATCH/hn_logs/held/OH1v4MSE/code/bs_optimizer/bench/oh1.py` (md5 e45a02ca8ce7dd9e3ea1c383ad80ead7) and `run_oh1.sh` (md5 2777ac4cdb21b7dc9ef1fd684fd0a31d), against contract md5 fa272f218e0563c44ea6325b95e44c96, BEST_STEP lines 9, 40, 145 and ESTIMATORS E10.
+QUOTE: best_step/BEST_STEP.md | The step is computed from what it sees, $\mathcal I$: the drawn batch and its targets, plus everything target-free (the network
+
+**The cap is the root test on the union (lines 227–235, 881–899).**
+- pool_norms sums per-order squared 2-norms of the order-32 output series over chunks of the 256-sequence pool. nu2 = ns2P + nx2 adds the same step's xsep norms. ρ̂₂₄ = radius of the first 25 entries and ρ̂₃₂ = radius of all 33, from one series, as rootR requires.
+- That is the root test on the union of the two input sets. It estimates the union's radius, which is the minimum over its inputs (BEST_STEP line 40). The CPU check shows union ρ̂₃₂ / min(batch, pool) = 1.000–1.008.
+- The cap's series uses inputs only (XP[0]); targets enter only the late readout and η\*_p, never the cap. So it is target-free, as line 145 allows inside the step.
+- The pool is labelled a stand-in for the data's inputs. It is checked disjoint from the run's training rows and F1c's set by input-token hash, with redraws logged.
+- Then top = 0.999·ρ̂₃₂ and the installed two-sided cap2 apply (owner guard; "cap-set (at 0.999 ρ̂₃₂)"). Agrees.
+
+**The 1024 check (lines 1004–1020).**
+- Every 50 steps, under capset=pool, the 1024 pool plus the same xsep norms is root-tested at orders 24 and 32. r = ρ̂(256 + xsep)/ρ̂(1024 + xsep), and psize_bad = 1 if either order is above 2 or undefined; the run-level label is "pool size not sufficient".
+- The direction of the test is right: the exact radius of the superset is ≤ the exact radius of the 256-pool union, so a ratio > 2 means the 256 pool overstates by more than the owner's factor 2. Agrees; reading either order as conservative is accepted.
+
+**Batch-only readout.** ρ̂ on the xsep rows (OH1 v4's batch cap) and the per-row minimum are both logged, never used for the step, with batch ÷ pool per step. My earlier R-H1 reading of "the minimum over those rows" was the root test on the xsep union. The code logs both readings, which settles it.
+
+**E10 classes (line 1060).**
+- L, "left the estimate", if |η| ≥ any logged ρ̂ (union, pool alone, batch-only, 1024 union). Otherwise U, "unclassified: inside the root-test estimates", never "inside R". Using every estimate is the conservative reading of class (i); accepted.
+- Non-finite values: the installed stop path, unchanged.
+
+**Worker's choices:**
+- (1) Input-token hashes: accepted. R and the cap are target-free, so the inputs are what must be disjoint.
+- (2) Redraw on overlap, stop after 20 rounds: accepted.
+- (3) The 1024 pool's generator: accepted.
+- (4) The training stream = the run's K × B rows; xsep hits counted: accepted.
+- (5) psize_bad from either order: accepted.
+- (6) Class L on any estimate: accepted.
+- (7) pool_check reuses the step's pool norms: accepted (identical numbers).
+- (8) Refused on CE: accepted.
+
+**Not implemented:** the summary script does not tabulate the capset fields, and its "pool checks" line changes meaning under capset. Non-blocking, as long as the MSE readout takes these from the CAPSET lines and steps_log as the TRACE says. Note it in the run's report.
+
+**Unchanged paths:** the CE leg and older arms are identical between the installed and staged code (whole JSON), and the union cross-check passes.
+R-H1b: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v4MSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0a
+ROW: PASS
+SIGN gate=OH1v4MSE role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0p,R-H1,R-H1b,R-H2,R-H2a,R-H8
