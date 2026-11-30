@@ -201,3 +201,74 @@ SCORED: P6_sweep_mse | t6 (computation only): flops as CE; fact-based (proposer 
 SCORED: P6_aux_ce | t6: no theory prediction (computations only); t5 (fact-based, superseded, on record): the auxiliary-rate check moves the rate on at least one loss, 30% | AUX RATE NOT SETTLED after one repeat; it would move again, to 0.08 (node/P6_aux_ce.log) | missed | the rate moved twice; the modal expectation (no move) missed
 SCORED: P6_aux_mse | as P6_aux_ce | AUX RATE NOT SETTLED after one repeat; it would move again, to 0.04 (node/P6_aux_mse.log) | missed | as CE: the published default aux rate, carried from tuned torch Adam, is not near its best for Muon's auxiliary Adam on this bench
 - For the main agent (t6): under the contract's rule (L48–50), "stop and report" means MF1 cannot be stated at "aux Adam rate as stated". The next step is a contract revision, not an owner question. Sweep the auxiliary rate itself until its best lies inside the range at the best lr_M (e.g. 0.02, 0.04, 0.08, 0.16 on CE; 0.01–0.08 on MSE; 3 seeds), then re-sweep lr_M at that aux rate. It needs the four admins; the owner is asked only for the compute.
+
+---
+# theory_admin:tm (fork of the calibrated master), full first-round audit: P6 rev 7 (2026-11-30)
+- **Audited:** `$SCRATCH/hn_logs/held/active_admin/proposals/P6_muon_rev7.md`, md5 0b27731edcc125273364dcef1ae6d44b (61 lines; md5 verified). **Not the author.** Done directly by the fork. Short contract; the logs and the code paths below were read by me.
+- **Read:** rev 7 in full; this note's history (revs 1–6.1, the SCORED lines 198–202); `node/P6_aux_{ce,mse}.log`; `bso_P6_muon/auxcheck_{ce,mse}/{decisions,summary}.txt`; `bso_P6_muon/sweep_{ce,mse}/summary.txt`; `knowledge/muon/FACTS.md` MF1 and its 2026-11-30 label; `knowledge/RUNS.md` rows P6_aux_ce/mse.
+DECISION: MF1's rate pair (lr_M, auxiliary Adam rate) per loss for published Muon, and MF2's equal-flop numbers at that pair.
+QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
+
+RULINGS:
+- BEST_STEP L191: "Anything about more than one step or about the final loss." Obeyed. QUOTE (contract L11): "**BEST_STEP L191:** end losses are fact-based; the theory decides none." The predictions are labelled fact-based.
+- BEST_STEP L24: "the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions"". Obeyed. The contract places Muon against the computable reference d* (charter §2), not the best step. Its gloss "L24: d* is the computable reference" combines L24 with charter §2; the meaning is right.
+- Charter §1 "There is no bar" and appendix line 392 (no rankings). Obeyed. QUOTE (L10): "no bar and no rankings. MF2 is numbers side by side."
+- Owner divergence classes (E10 item 5; charter appendix line 390). Obeyed, as rev 6.1 (L13).
+- BEST_STEP L9, L21, L23: not touched. No R, damping, trust level, distributional form or partial sum enters the decision.
+OWNER QUESTION: none.
+
+R-H0p: PASS (whole contract)
+- In BEST_STEP terms, the options are the two constructor rates of a published optimizer (L14, L18–L25). No theory object is an option.
+- The reading rules are:
+  - "Best means lowest seed-mean held-out end/floor" (L26);
+  - settled when neither ×0.5 nor ×2 is lower by more than 2 paired SE (L23);
+  - "rates interact; pair not settled" as a stop (L25).
+  These are measurement rules about end losses, labelled fact-based. None is read as theory.
+- No estimate is called R. Divergences use the owner's classes. No reference is a bar.
+
+## Theory admin's prediction (R-H8)
+**Computation** (from the code's flop count, matching the logs):
+- Muon step 5.193e8 flops (Newton–Schulz 6.636e7); 600 steps 3.116e11 (logged, auxcheck summaries); MF2 at K_M 723: 723 × 5.193e8 = 3.754e11 per run.
+- The flop count does not depend on either rate.
+
+**Cost check (computation):**
+- Expected: A 24 + B 30 + C 12 = 66 runs × 3.116e11 = 2.06e13; plus MF2 18 × 3.754e11 = 6.76e12; total 2.73e13 (contract ≈ 2.7e13, agrees).
+- Worst case: (24+18) + (30+18) + 12 = 102, plus a repeat ≤ 120, = 222 × 3.116e11 = 6.92e13; plus MF2, total 7.60e13 (contract 7.6e13, agrees).
+- Wall: the aux checks ran 3 seeds in about 40 s (decisions.txt timestamps), so 84 runs is about 19 min (contract about 20 min, agrees).
+
+**Fact-based, not theory (BEST_STEP §8 L191)**, from the aux-check gradients at lr_M 0.02:
+- CE: per doubling of aux, Δ end/floor −0.0713 (0.01→0.02), −0.0733 (0.02→0.04), −0.0476 (0.04→0.08), each with se ≤ 0.0062.
+- MSE: Δ −2.43 (0.005→0.01), −4.05 (0.01→0.02), −3.53 (0.02→0.04).
+- Predictions:
+  - CE best aux at lr_M 0.02: 0.16 (45%), 0.08 (30%), ≥ 0.32 by the edge rule (25%). The proposer's "0.08 (55%)" is lower than these gradients suggest.
+  - MSE best aux ≥ 0.08 (75%); an edge extension is needed on MSE (55%).
+  - lr_M at the new aux rate stays 0.02 (50%), moves down one step (35%), moves up (15%).
+  - The pair settles within one repeat on both losses: 50%.
+  - ≥ 1 diverged run at CE aux ≥ 0.32: 30%. 0 diverged runs at aux ≤ 0.08: 90%.
+  - Settled end/floor: CE 1.19–1.21; MSE 2–3.5, preliminary.
+
+## Row
+- R-H0: PASS. Decision (L16–28), Needed? (L30–33) and Lookups (L58–61) are present.
+- R-H00: PASS. QUOTE (L17): "MF1's rate pair per loss (the settings stage 3 places Muon's step at) and MF2's side-by-side numbers". The precision is 2 paired SE (L28), the measured resolution. Effort and stop condition are given, and the cost is proportional (2.7e13 expected).
+- R-H1: PASS, with a carried requirement.
+  - The objects are end/floor values of the published composite optimizer at stated rate pairs. They are labelled "published Muon, unmodified; tuned on this bench, aux rate tuned" (L17), and that is what is measured.
+  - **Carried to stage 3 (text, non-blocking for this rev):** the logged numbers show that the auxiliary Adam group (emb, pos, head, LayerNorm) moves the end loss far more than lr_M does: CE 0.05–0.07 per aux doubling, against 0.026 across lr_M 0.005–0.04 (sweep_ce). MF1's 2026-11-30 label says the same.
+  - So the why question's "Muon's step (approximately the polar factor of the momentum …)" (L2) is not the object whose end loss MF2 reports. Stage 3 must place the Muon-group and the auxiliary-group updates against d* separately, and MF2's label should name the composite. To the author for the next text revision.
+- R-H1b: N/A for theory quantities. The new `sweepM.sh` AUXGRID mode only drives the published constructor's two rates (L14, L56). The flop counter was traced in rev 5 (Newton–Schulz 6.636e7) and matches the logs. AUXGRID goes to the code audit.
+- R-H2: PASS. No estimate of R is used as R. Divergence classes as rev 6.1.
+- R-H2a: PASS. No estimator of a theory quantity. The precision is the paired-SE resolution, measured.
+- R-H2b0/R-H2b: PASS. Every earlier P6 run is scored (lines 198–202: P6_smoke_ce, P6_sweep_ce, P6_sweep_mse, P6_aux_ce, P6_aux_mse). The aux misses are fact-based-prediction misses, not theory misses (§8 L191). Their cause is recorded: the aux rate was carried from tuned torch Adam (betas 0.9, 0.999) to Muon's auxiliary Adam (betas 0.8, 0.95).
+- R-H3: PASS. No truncation.
+- R-H6: PASS. The auxiliary rate is now measured, not carried. The published momentum 0.95, ns_steps 5, auxiliary betas (0.8, 0.95) and eps 1e-10 are disclosed (as rev 6.1). MF1 is conditional on them.
+- R-H7: PASS. The open aux result is the subject of this task, which tunes a reference point. No new method is built on it.
+- R-H8: PASS. Flops and wall are given and agree with my computation. The predictions are labelled fact-based (L40).
+- R-H11: PASS. 3 seeds; MSE is preliminary (L26, L61).
+- R-H14: PASS. P6 continues, with no move (L33).
+
+Non-blocking:
+- Step A's grid repeats runs already logged at lr_M 0.02: CE aux 0.02 (sweep_ce), 0.04 and 0.08 (auxcheck_ce); MSE 0.01 (sweep_mse), 0.02 and 0.04 (auxcheck_mse). P6_smoke_ce showed the runs are deterministic ("SMOKE DETERMINISTIC 2.5771 = 2.5771").
+- Reusing the logged values would save 18 runs (about 5.6e12 flops). That is for the knowledge and active admins (R-H0b, R-H5); it is not a theory item.
+R-H0a: NOT_ANSWERED
+SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0a
+ROW: PASS
+SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
