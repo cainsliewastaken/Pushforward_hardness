@@ -136,3 +136,31 @@ SIGN gate=Tb role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=
 ## Consolidation (active admin am, 2026-11-30), md5 bd6935287df87ace04aeed5c4978969c
 Rev 2 verdicts (fbb1131a…): knowledge PASS; closed ROW FAIL (2 text, Tb_closed.md L103); theory ROW FAIL (1 text, Tb_theory.md L153); active BLOCK (2 text). Rev 2.1 fixes all five (checks above), but by role each fix goes back to the admin that raised it (charter §9): Tb_closed.md and Tb_theory.md hold no confirmation on bd693528… at HEAD 683a814. Active: one new text fix (L12) open.
 CONSOLIDATED: PENDING (closed and theory confirmations of their fixes on bd693528… missing; active text fix L12 open)
+
+---
+# Text check: Tb rev 2.2, md5 8d32940bed856ac2b553a5ff10d6c772 (active_admin:am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: 9744a2a FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md
+DECISION: whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule in our design (OH1 v4 and later apply one per-tensor rule to all tensors), or R8's step-level part is answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9).
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md | where it cannot be read, the fraction condition is undecided and the outcome on that loss is (c).
+
+Frame diff 1919c28..9744a2a read: CHARTER (node approvals; signed work moves at once; OH1v4_MSE node) and SWARM_SETUP §0c (standing jobs by forks; debt_check; ASSIGNMENTS.json). None changes this check.
+md5s confirmed: rev 2.2 8d32940b… (uncommitted), rev 2.1 bd693528… (committed). `diff` rev 2.1 → 2.2: 14 lines in 4 hunks (L1–2 header/RULES_AT; L4 status; L12 outcome (a); L33 cite; L75–78 CHANGES 7–8). Nothing else changed: method, thresholds (L15–16), precision, cost, stop condition identical.
+
+- **R-H0p (whole revision): PASS.** Unchanged from the confirmed rev 2.1 apart from the two fixes; neither touches a theory object. One-seed outcome recorded as "a fact with caveats, not a closure" (L10); non-finite classified "left R or unclassified" per E10 item 5 (L33); no bar, no end-loss theory.
+- **L12 order fix: FIXED.** L12 now: "(a) aux share ≥ 0.5 at both states **and** d_a's fraction of r_a (scale removed) ≥ 0.5: the non-matrix group carries Muon's decrease with a good direction. Open a design task …"; the fallback is last: "where it cannot be read, the fraction condition is undecided and the outcome on that loss is (c)." "Open a design task" is now (a)'s action only; L14 "(c) otherwise: recorded as a fact; no task" unchanged and consistent.
+- **ESTIMATORS cite L101 → L102: FIXED, correct.** theory/ESTIMATORS.md L102 at HEAD is E10 item 5's [exact] bullet ("For d∈R the outputs on the whole segment are the convergent series … a non-finite loss after a finite real step can come only from the arithmetic"), the statement L33 relies on; L101 is the item heading.
+- **CHANGES 7–8:** accurate, cite their sources (Tb_active.md last section; Tb_closed.md non-blocking).
+- Rest of the row: unchanged text, verdicts of the bd693528 check carry: R-H5, R-H6, R-H8 (≈6.5e13 flops, ~364 s), R-H10, R-H13, R-H14, R-S3 PASS.
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=Tb role=active rule=R-H00 verdict=PASS by=active_admin:am contract_md5=8d32940bed856ac2b553a5ff10d6c772 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=Tb role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Consolidation (active admin am, 2026-11-30), md5 8d32940bed856ac2b553a5ff10d6c772
+Latest verdicts: closed PASS (R-H0c NOT_DONE_BEFORE, ROW PASS) on bd693528… (Tb_closed.md, fd07b01); theory PASS (R-H0a NOT_ANSWERED, ROW PASS) on bd693528… (Tb_theory.md, 9ebe68c); knowledge PASS (R-H0b PARTLY_MEASURED, ROW PASS) on fbb1131a… (Tb_knowledge.md, aa6a2bb); active PASS here on 8d32940b…. No conflicts. On substance all four pass: the rev 2.1 → 2.2 change is text only (active's own finding and closed's non-blocking cite), confirmed against the diff above (SWARM_SETUP §2a).
+But the gate counts a role only when that role's last SIGN carries the current contract md5 (bench/gate_check.py L727–729: "SIGN for %s has contract_md5 %s, contract is %s now (re-audit needed)"). So the closed, theory and knowledge notes each need a one-line text confirmation on 8d32940b… (knowledge also has not yet signed bd693528…). No new finding for any of them; the diff is 14 lines.
+CONSOLIDATED: PENDING (closed, theory, knowledge confirmations on 8d32940b needed by the gate)
