@@ -67,10 +67,10 @@
    "id": "A3",
    "file": "active/A3_adam_vs_soap.md",
    "title": "Explain Adam vs SOAP line-optimum behaviour (needs tuned Adam)",
-   "stage": "tuned Adam vs tuned SOAP done (bso_A3_eqflop_r2)",
-   "status": "done",
-   "next": "facts AF3, AF4 being merged by the knowledge admin",
-   "updated": "2026-11-29"
+   "stage": "tuned Adam vs tuned SOAP at equal flops done (AF3, AF4); stage 2a (line optima at the tuned rates) NOT run",
+   "status": "proposed",
+   "next": "stage 2a: whether to open it is in the active master's R-S2 routing (knowledge/SUMMARY.md 803b04e), then the owner",
+   "updated": "2026-11-30"
   },
   {
    "id": "A4",
@@ -153,8 +153,8 @@
    "title": "Full derived design (bso)",
    "stage": "OH1-r3 step 1 ran; miss explained (per-direction pi1 gain estimator, a stand-in for Theorem 12; pooled gain recovers 1.374 vs 1.497 at seed 5); main run held",
    "status": "on_hold_inconclusive",
-   "next": "held until P3 derives the memory gain estimator (owner, 2026-11-29: option 2); then OH1 v4 on the derived gain",
-   "updated": "2026-11-29"
+   "next": "superseded by the OH1v4 entry (derived gain, MEMORY_GAIN); OH1-r3 RUN lines are not to be run",
+   "updated": "2026-11-30"
   },
   {
    "id": "OH2",
@@ -370,6 +370,69 @@
    "status": "closed",
    "next": "-",
    "updated": "2026-11-28"
+  },
+  {
+   "id": "P1",
+   "file": "active/inbox/2026-11-30_P1-cheap-R-rev12.2.md",
+   "title": "Cheap R estimate for design guidance (rough R; factor-2 tolerance, owner 2026-11-30)",
+   "stage": "ran (P1_rough), scored; F21",
+   "status": "done",
+   "next": "F21 used by OH1v4_MSE (held-out cap)",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "P3",
+   "file": "active/ON_HOLD_2026-11-28.md#p3",
+   "title": "Derived memory gain estimator",
+   "stage": "derivation audited and checked: theory/MEMORY_GAIN.md",
+   "status": "done",
+   "next": "used by OH1v4 (gain=ppool)",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "P6",
+   "file": "active/gates/notes/P6_active.md",
+   "title": "Published Muon as a reference point (3 seeds, both losses)",
+   "stage": "rev 6.1 ran (MF1: aux Adam rate dominates, not a tuned Muon); rev 7 BLOCKED (9 fixes, 9edf8a9)",
+   "status": "contract_pending_audit",
+   "next": "gated worker revises rev 7 from the fix list; masters' delta check; AUXGRID code; code audit",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "P7",
+   "file": "active/gates/notes/P7_active.md",
+   "title": "Late phase: kernel drift, lagged-operator reuse, memory horizon (P4 merged in)",
+   "stage": "items 1, 2, 3 ran and scored (p7_item2 missed '(o) edge-bound late', CG stand-in not excluded; L = 10 late on the contract's rule)",
+   "status": "done",
+   "next": "active master routing: what p7_item2 changes for P7's next decision; P6/P7 direction files proposed",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "OH1v4",
+   "file": "active/inbox/2026-11-30_OH1-v4-rev3.1.md",
+   "title": "OH1 v4: derived time-averaged pooled gain, cap at the R estimate every step",
+   "stage": "CE arm set complete: arms 1-2 x seeds 5-7 + arm 3 s5, smoke, T6, T3c (exact v2 reproduction; ran out of contract order); all scored; paired gain difference unresolved at 3 seeds (mean +0.0043, SE 0.016)",
+   "status": "done",
+   "next": "MSE leg = OH1v4_MSE",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "OH1v4_MSE",
+   "file": "active/inbox/2026-11-30_OH1v4-MSE-rev2.md",
+   "title": "OH1 v4, MSE leg with held-out cap",
+   "stage": "signed ALL_FOUR_PASS; code CODE PASS, staged at held/OH1v4MSE/code (not installed)",
+   "status": "approved_to_run",
+   "next": "install between node sessions (no runs active), re-sign all tasks' code at the new tree, RUN lines re-signed, T6 speed, then a node request to the owner",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "G1",
+   "file": "active/inbox/2026-11-30_main_G1-gate-install-rev1.1.md",
+   "title": "Gate v5 install",
+   "stage": "installed",
+   "status": "done",
+   "next": "pending gate changes (ROSTER signers, RULES_AT, PRE order) at the next idle window",
+   "updated": "2026-11-30"
   }
  ],
  "owner_decisions": [
@@ -384,6 +447,14 @@
   {
    "date": "2026-11-30",
    "decision": "P1 kept, simplified (rough R is enough for design guidance); P4 merged into P7; P5 on hold (measures without a why)"
+  },
+  {
+   "date": "2026-11-30",
+   "decision": "node 62316800 was a single approved use; every future node needs explicit permission; release a node when no GPU work is left (CHARTER appendix)"
+  },
+  {
+   "date": "2026-11-30",
+   "decision": "SWARM_SETUP 0a-0c: ROSTER.json identity record; masters hold only the frame, refreshed lazily; standing jobs by housekeeping forks via debt_check.py"
   }
  ]
 }
