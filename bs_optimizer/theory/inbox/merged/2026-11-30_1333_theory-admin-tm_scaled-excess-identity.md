@@ -5,7 +5,7 @@ Theory admin `theory_admin:tm` (a fork of the calibrated theory master), 2026-11
 **Mark: [exact for Φ₁ on ℝ^P, Ω = 0; and for the L2 variant stated below].** Like O1–O4, it is a statement about the unconstrained order-1 objective **[truncation: order 1; R dropped]**. It is not a statement about the best step.
 
 ## Setting (DESIGN §3, O1–O4)
-- G = ΨᵀΨ/n is symmetric positive semi-definite, and ḡ is the gradient used in the step.
+- G is any symmetric positive semi-definite matrix: for squared error G = ΨᵀΨ/n; for cross-entropy G = ΨᵀH_ℓΨ/n (the loss to order 2 in the output change [truncation], DESIGN §3). ḡ is the gradient used in the step.
 - Φ₁(x) = ḡ·x + ½ xᵀGx is the order-1 objective, written as its change from x = 0. So Φ₁(0) = 0.
 - d := d_GN = −G⁺ḡ.
 - For a direction u, ‖v‖²_G = vᵀGv, and cos_G(u, d) = uᵀGd / √(uᵀGu · dᵀGd).
@@ -13,7 +13,7 @@ Theory admin `theory_admin:tm` (a fork of the calibrated theory master), 2026-11
 **Hypotheses.**
 - (H1) ḡ ∈ range(G), as in DESIGN O1: "ḡ ∈ range(Ψᵀ) = range(G)". If it fails, Φ₁ is unbounded below along null(G), and no minimiser or excess exists (ESTIMATORS E9).
 - (H2) ḡ ≠ 0, so d ≠ 0 and dᵀGd > 0.
-- (H3) Ψu ≠ 0, i.e. uᵀGu > 0, which is O4's hypothesis.
+- (H3) uᵀGu > 0, O4's hypothesis. (For cross-entropy Ψu ≠ 0 does not imply it, since H_ℓ is singular.)
 - No other hypothesis is needed: no law, no spectrum, no relation between u and d.
 
 ## Statement

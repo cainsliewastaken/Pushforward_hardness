@@ -118,3 +118,46 @@ Owner, 2026-11-29: "The presence of a cap is a function of the analytic radius o
 
 **Audit record.** Every admin, this instance included, passed P1 revs 3–8 at R-H0a with the options "no cap is enough / keep a cap" decided by an uncapped arm. That frame is answered by items 1–4 (R-H0a should have been ANSWERED for it). A calibration case for every role that should have caught it (charter §9, "Learn from every failure") is for the main agent to file.
 
+
+## E11. The excess of a direction at O4's scale, and the bias from an inexact reference solve [exact for Φ₁ on ℝ^P, Ω = 0 (and for the L2 variant); truncation: order 1, R dropped]
+Merged by theory_admin:tm, 2026-11-30.
+- **Source:** `inbox/merged/2026-11-30_1333_theory-admin-tm_scaled-excess-identity.md` (md5 9cf46e0ab92435033ef04787f6429128). Written for P7 rev 4.
+- **Check:** by a separate tm fork, CONFIRMED (`../active/gates/notes/P7_theory.md`, IDENTITY CHECK), after its text fix on G and (H3).
+- **Numerical check:** `$SCRATCH/hn_logs/held/masters/theory/identity_check/` (check_identity.py md5 df2bee2c…).
+
+**Setting** (DESIGN §3, O1–O4).
+- G is any symmetric positive semi-definite matrix: for squared error G = ΨᵀΨ/n; for cross-entropy G = ΨᵀH_ℓΨ/n (the loss to order 2 in the output change [truncation], DESIGN §3).
+- Φ₁(x) = ḡ·x + ½xᵀGx, the order-1 objective written as its change from x = 0.
+- d = d_GN = −G⁺ḡ, and cos_G(u, d) = uᵀGd/√(uᵀGu·dᵀGd).
+
+**Hypotheses.**
+- (H1) ḡ ∈ range(G). Otherwise Φ₁ has no minimum (E9).
+- (H2) ḡ ≠ 0.
+- (H3) uᵀGu > 0, O4's hypothesis. For cross-entropy Ψu ≠ 0 does not imply it.
+
+**Statement.** With O4's scale η* = −ḡ·u/(uᵀGu):
+1. Φ₁(η*u) − Φ₁(d) = ½dᵀGd·(1 − cos²_G(u, d)).
+2. −Φ₁(d) = ½dᵀGd, so ê := [Φ₁(η*u) − Φ₁(d)]/(−Φ₁(d)) = 1 − cos²_G(u, d) ∈ [0, 1]. The scaled step keeps the fraction cos²_G of the order-1 decrease, whatever u's length.
+3. With e := ‖u − d‖²_G/‖d‖²_G (the unscaled error), ê ≤ e, with equality iff η* = 1.
+4. **Inexact reference.** If u₀ has −Φ₁(u₀) > 0 and δ₀ := Φ₁(u₀) − Φ₁(d) ≥ 0, then ê_c := [Φ₁(η*u) − Φ₁(u₀)]/(−Φ₁(u₀)) satisfies ê − ê_c = δ₀(1 − ê)/(D − δ₀) ≥ 0, with D = −Φ₁(d).
+   - An inexact reference solve makes the computed ratio too small, i.e. it errs toward accepting the direction.
+
+**L2 variant.** Put G_λ = G + λI and ḡ_λ = ḡ + λθ. The same statements hold with G and ḡ replaced by G_λ and ḡ_λ, η* in O4's L2 form, and (H1) not needed.
+
+**Proof.**
+- O3 under (H1): Φ₁(x) − Φ₁(d) = ½‖x − d‖²_G, since Gd = −ḡ.
+- Minimise over η: η* = uᵀGd/uᵀGu = −ḡ·u/uᵀGu, unique by (H3). The minimum is ½(dᵀGd − (uᵀGd)²/uᵀGu), which is item 1.
+- −Φ₁(d) = dᵀGd − ½dᵀGd, which is item 2.
+- Item 3: η* minimises over η, and η = 1 is admissible.
+- Item 4:
+  - ê_c − ê = δ₀(A − D)/(D(D − δ₀)), with A = Φ₁(η*u) − Φ₁(d);
+  - A − D = Φ₁(η*u) ≤ Φ₁(0) = 0;
+  - δ₀ ≥ 0 by O3. ∎
+
+**What it is not.**
+- It is not the best step's excess. R is dropped and the order is 1. The best step minimises the summed series inside R, with "the kernel … at the end of the step" (BEST_STEP L21–22, §4).
+- It is not the excess of a capped step. At a capped η the excess is ½‖ηu − d‖²_G, which is at least item 1's value.
+- It is not the realised loss.
+
+**For a lagged-kernel stand-in** (CHARTER line 393): with u = u_L = −G_{k−L}⁺ḡ "[stand-in: kernel lag L]" and G = G_k, ê(L) = 1 − cos²_{G_k}(u_L, d).
+- (H1) must hold for G_k on the product set, for the ḡ used. Removing the known symmetry null directions (E9) secures it only if G has no other null directions that ḡ reaches.

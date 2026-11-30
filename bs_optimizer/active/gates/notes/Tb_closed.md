@@ -52,3 +52,53 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=Tb role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=6da1cc4c877c053c2d11e3b60f79380d items=R-H0c
 ROW: PASS
 SIGN gate=Tb role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=6da1cc4c877c053c2d11e3b60f79380d items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# Tb rev 2 (delta round, SWARM_SETUP §2a) — closed admin master fork (closed_admin:cm), 2026-11-30
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md, md5 fbb1131ab1f110f97ac02cb526b528a6 (checked, 64 lines); rev 1 6da1cc4c877c053c2d11e3b60f79380d; diff read in full. Brief: COORD term 2 (socket 1946880, checked against ROSTER.json at HEAD fe695f5).
+RULES_AT: 1919c28 HEAD: b7ff7d4 FRAME_DIFF: read
+(Frame diff 1919c28..HEAD: CHARTER +3, SWARM_SETUP +17 (§0c), as in round 1; nothing changes the closed row or a BEST_STEP ruling.)
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim; source $SCRATCH/hn_logs/held/masters/closed/RULINGS.md)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L24: - Status: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions". The infinite series fits the whole space; practical optimizers are compared with the expansion truncated where appropriate, since no momentum or preconditioner models all the higher-order terms. That is a limit of computation, not of the theory.
+- L191: - Anything about more than one step or about the final loss.
+- L191 OBEYED: rev 2 L7 "The split is a measurement of one step, not a theory result"; L20 "nothing about the end loss (L191)"; L3 F17 caveat.
+- L9/L21/L24 OBEYED as labels: rays "[stand-in: order 1; block restriction]" (L30), "never d*" (L7); 0.999·ρ̂₃₂ is the owner-allowed labelled guard (L29); no fraction or radius is an input of a theory object.
+- Owner decisions: no bar / no rankings (L7) OBEYED; published Muon unmodified (L26) OBEYED; divergence classes (charter appendix 2026-11-29, ESTIMATORS E10 item 5): PARTLY — see R-H0p item 5.
+
+## R-H0p (whole revision): FAIL (text-only fix)
+1. Why question (L3): which group's part of Muon's actual step carries the one-step decrease at the tuned pair; "a partial answer to R8 ... the rate dependence over training stays open (F17 ...)". A one-step measurement; allowed.
+2. Shares at s = 1 (L28): decreases of Muon's actual step and its group parts on the real loss (F). A measurement of a reference optimizer's step; no estimate called a theory quantity; allowed.
+3. Direction quality, scale removed (L29–L31): line optima inside {ρ̂₃₂ > 1} labelled "[truncation: finite K = 32, root-test estimate of R]", bind flags, "cap-set, E8: ray length inside the estimate, not operator quality"; residual change "a convergence indicator, not an error bound". Allowed.
+4. Outcome map (L11–L14): decides only whether a design task is opened; "(a) ... no per-group rule is adopted from T-b alone (1 seed; F17)". Muon is not a bar; no theory object is an option. Allowed (but see R-H9 for (b)'s wording).
+5. Divergence reading (L32): "Non-finite values are classified per ESTIMATORS E10 item 5 (inside the estimate: a bug, class (ii))". E10 item 5 (theory/ESTIMATORS.md L104–L105): class (i) covers a step where "R is known only by an estimate without an error bound at that step ... Then the verdict is "left R or unclassified", never "inside""; class (ii) is "a non-finite loss from a step known to be inside R". Inside {ρ̂₃₂ > 1} is not known inside R (no error bound; ACCOUNTS (7)), and Muon's s = 1 step is not capped at all. So "inside the estimate ... class (ii)" reads an estimate as R — the owner ruling "never called inside R" (charter appendix 2026-11-29). The practical consequence (find the arithmetic fault) is right by E10 L101's [exact] part (no real singularity on the bench), so the fix is wording only. Same reading appears in Tb_theory.md L71 (round 1); flagged here for the theory admin too.
+
+## Earlier findings (round 1, Tb_closed.md L1–L54), confirmed against the diff
+- ρ̂₃₂ label (R-H3 note): FIXED. L29 "inside {ρ̂₃₂ > 1} [truncation: finite K = 32, root-test estimate of R]".
+- E8 edge-bound reading (non-row note a): FIXED. L29 "Bind flag per direction and state ...; every capped value labelled "cap-set, E8: ray length inside the estimate, not operator quality"".
+- Non-finite class (non-row note b): ADDRESSED, but the class label is wrong (R-H0p item 5).
+- R-H11 note on rev 1 L43 ("a per-group rule is a design decision with a measured basis"): FIXED. L12 "no per-group rule is adopted from T-b alone (1 seed; F17)"; L49 rewritten.
+
+## R-H0c: NOT_DONE_BEFORE (PASS)
+Re-checked on the changed parts at HEAD: knowledge/muon/FACTS.md has MF1 only (no MF3 section; grep "^## MF"); knowledge/RUNS.md Muon rows L361, L365–366, L375–376 are end losses against lr_M or the aux rate (P6), none per group; closed/README, closed/SUMMARY, ON_HOLD: no Muon entry; STATUS.json: no Tb entry. The why-line numbers check verbatim against RUNS.md L375–376 (CE aux 0.01 → 0.08: 1.4028 → 1.2105; MSE aux 0.005 → 0.04: 13.4774 → 3.4709; 13.4774 − 3.4709 = 10.0065). Not a repeat; not flawed by design; not touching a closed or on-hold item.
+
+## Row
+- R-H9 (closing): FAIL (text-only). L10 "or R8's step-level part is closed with one rule kept" and L49 "(b) closes R8's step-level part". Outcome (b) is a negative result (aux share < 0.3) from one seed at 2 states per loss; rubric R-H9: "A negative result from one seed, one state, an untuned baseline or a bugged setup is a fact with caveats, not a closure"; closed/SUMMARY L23. L13 itself is fine ("No per-group design task; R8's end-loss part stays open"); only the "closed/closes" wording is the finding.
+- R-H14 (loops): PASS. L50 "Movement: new item. Stuck loop: no."; STATUS.json has no Tb entry or history.
+- R-H5 (Lookups present and accurate): PASS. Decision (L9–L17), Needed? (L19–L23), Lookups (L46–L50) present; "Tried before: none per group; F20 (SOAP, not per group); P6 (rates)" accurate at HEAD (R-H0c above); F17 added (L48). The (b) clause in L49 is the R-H9 finding.
+- R-H1 (object identity): PASS. d = θ_{k+1} − θ_k captured from `run_muon` (L27; `bench/bso.py` L521 checked); d_μ = P_μ d, d_a = P_a d; r_x named stand-ins (L30); `stepgap.cg` at `bench/stepgap.py` L94 (checked). Nothing called best.
+- R-H3 (truncations): PASS. finite K = 32, order 1, block restriction, iteration count 250 with 64/250 snapshots (L29–L31).
+- R-H4 (reference): PASS. Published Muon `muon.py` 94073fa1…, unmodified, charter §4's split (L26–L27), at MF3's pair only (L4); no per-flop comparison.
+- R-H11 (seeds and states): PASS for labels (L53 "1 seed, 2 states per loss, preliminary"; L48 produced fact "(1 seed, preliminary)"); the use of (b) as a closure is R-H9.
+
+VERDICT: BLOCK (text-only; SWARM_SETUP §2a: confirm against the diff, no full round)
+Required fixes:
+1. L10 and L49: replace "R8's step-level part is closed" / "(b) closes R8's step-level part" with e.g. "(b) answers R8's step-level part provisionally (1 seed, preliminary; a fact with caveats); no per-group design task now".
+2. L32: replace "(inside the estimate: a bug, class (ii))" with e.g. "class (i) "left R or unclassified" unless the step is shown inside R (inside {ρ̂₃₂ > 1} is not); a non-finite value after a finite real step is arithmetic on this bench (E10 L101), and the fault is found and fixed before any result of that code is used".
+QUOTE: bs_optimizer/closed/SUMMARY.md | No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | or R8's step-level part is closed with one rule kept
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=Tb role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0c
+ROW: FAIL
+SIGN gate=Tb role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11

@@ -47,3 +47,59 @@ SIGN gate=Tb role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=
 ## Consolidation (active admin am, 2026-11-30), md5 6da1cc4c877c053c2d11e3b60f79380d
 Tb_theory.md and Tb_closed.md do not exist at HEAD 4c80307; Tb_knowledge.md exists but is not committed (no git log entry). Nothing to consolidate yet.
 CONSOLIDATED: PENDING (theory tm, closed cm notes missing; knowledge km note not committed)
+
+---
+# Delta round: Tb rev 2, md5 fbb1131ab1f110f97ac02cb526b528a6 (active_admin:am, separate fork, did not write it), 2026-11-30
+RULES_AT: 1919c28 HEAD: fe695f5 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md
+DECISION: whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule in our design (OH1 v4 and later apply one per-tensor rule to all tensors), or R8's step-level part is closed with one rule kept.
+AUTHOR: active_admin:am (fork, proposer)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.md | the s = 1 shares, which decide (a)–(c), do not use the rays.
+Frame diff read: CHARTER node lines (62316800; OH1v4_MSE node approval; "signed work moves at once") and SWARM_SETUP §0c. Relevant here only to L41: the current node's approval does not name T-b, so a new allocation needs the owner's yes; rev 2 says so. md5 confirmed (fbb1131a…, committed at fe695f5). Brief from COORD term 2 (socket 1946880, the open term in ROSTER.json at HEAD).
+
+## R-H0p on the whole revision: PASS
+- Reference: "the order-1 ray −G_D⁺g_D restricted to each group (a stand-in for the order-1 part of the full-data best step, never d*)" (L7); "The split is a measurement of one step, not a theory result" (L7). Restricted rays labelled "[stand-in: order 1; block restriction]" (L30).
+- Cap: lines optimised "inside {ρ̂₃₂ > 1} [truncation: finite K = 32, root-test estimate of R] with the 0.999·ρ̂₃₂ guard"; capped values labelled per E8 (L29). No fraction or radius as an input of a theory object.
+- No bar or ranking: Muon "a reference point measured to understand why it works (L11, L392: no rankings)" (L7). No end-loss theory: "BEST_STEP decides nothing per group, and nothing about the end loss (L191)" (L20); F17 cited, R8 answered only in part (L3, L53).
+- Divergence: non-finite values classified per E10 item 5 (L32). Owner decisions: compute line (L41) matches CHARTER's node rule.
+
+## Round-1 findings against the diff (rev 1 6da1cc4c → rev 2)
+Theory (Tb_theory.md, findings 1–4, R-H1b):
+1. Shares at Muon's s = 1, interaction of one step: FIXED (L28; d = d_μ + d_a, L27; the interaction is now dec(d) − dec(d_μ) − dec(d_a) at one scale). Line-optimum readings separate, labelled "direction quality, scale removed" (L29). Stop condition names the s = 1 shares (L17).
+2. Bind flags and E8 labels: FIXED (L29).
+3. R-H2a, solve error vs ±20%: FIXED in method (L31: bias direction stated, residual and order-1 decrease at 64 and 250, "unconverged ray" label, solver `stepgap.cg`, checked at bench/stepgap.py L94). But see new finding N1: L31's claim that the decision does not use the rays is false.
+4. Cost, 5 directions: FIXED (L39–L40), recomputed below.
+R-H1b group-mask precondition: FIXED (L44: (G_D)_{xx}u = P_x G_D P_x u on input and output, g_{D,x} = P_x g_D, d_μ + d_a = d to 1e-6, with code audit and R-H1b trace).
+Active (round 1, this note L35–L39):
+1. Outcome → decision map: FIXED (L11–L14), subject to N1 and N2.
+2. Shares at one common scale (s = 1): FIXED (L28).
+3. Cost ≈ 6.5e13: FIXED (L40). Non-blocking L3 ratio vs difference: FIXED (L3: "by 0.19 on CE ... 10.01 on MSE ... at most 0.1045 and 3.26 for lr_M"). MF2 vs MF3: rev 2 correctly depends on MF3 (L4); L64 sends the wording fix to the routing file. OK.
+Knowledge: K1 (F17, partial answer to R8): FIXED (L3, L48, L53). T1 (one unit, grid spans): FIXED (L3). Confirmed also in the knowledge rev-2 section of Tb_knowledge.md (uncommitted at fe695f5).
+Closed non-row notes: ρ̂₃₂ truncation label (L29), E10 classification (L32), E8 reading (L29): all present.
+
+## New findings
+- **N1 (R-H00; blocking, one-line fix).** L12 outcome (a) requires "d_a's fraction of r_a (scale removed) ≥ 0.5", a reading against the restricted ray r_a. L31 says "the s = 1 shares, which decide (a)–(c), do not use the rays". They contradict: (a) uses a ray fraction, which L31 itself says is biased upward at order 1 against an unconverged CG iterate, and which is "cap-set, E8: ray length inside the estimate, not operator quality" when d_a's line optimum binds (L29). So the decision rule can open a design task on a biased or cap-set reading. Fix (either): (i) decide (a) on the s = 1 shares alone and report the fraction as context; or (ii) keep the fraction in (a) only where its solve is converged (order-1 decrease changes by less than 20% from 64 to 250) and d_a's line optimum is not cap-set, else (a) falls to (c); and correct L31 to match.
+- **N2 (R-H00 precision; text).** L15 "each s = 1 share to ±20% (enough to place it in (a), (b) or (c))": a share near a threshold (0.5 or 0.3) with a ±20% error cannot be placed. Say what the rule does when a share's bootstrap interval straddles 0.5 or 0.3 (e.g. it reads as (c)), so the outcome is always defined.
+
+## Row
+- R-H00: FAIL (N1; N2 text). The decision is a real design fork (L10), effort small to medium with reason (L16), stop condition bounded at ≤ 3 states per loss (L17).
+- R-H0a–c / Needed?: PASS (L20–L23). R-H0a NOT_ANSWERED is right (no per-group statement in BEST_STEP); R-H0b NOT_MEASURED per group (MF1 end losses only, MF3 pending, F20 SOAP); R-H0c none.
+- R-H5: PASS (L46–L50: theory, facts incl. F17, tried before, what is different, why it can change the answer, movement "new item").
+- R-H6: PASS (250 iterations, |A| 1024, |F| 2048, ±20%, thresholds 0.5/0.3 disclosed; interim, the decision does not adopt a design from them, L12 "no per-group rule is adopted from T-b alone").
+- R-H8: PASS on cost, recomputed: per state 2 × 3.6e12 + 5 × (1.65e12 + 1.2e11) + 2.9e10 = 7.2e12 + 8.85e12 + 0.029e12 = 1.608e13; 4 states 6.43e13; replays 2 × 3.116e11 = 6.2e11 (Muon 600-step run 3.116e11, P6 rev 7.1 L36); total 6.49e13 ≈ 6.5e13; 6.5e13 × 5.6e-12 s/flop = 364 s; extra state +1.6e13. Predictions are numbers, labelled fact-based (L34–L36).
+- R-H10: PASS (L41: one lane, owner's yes for a new allocation, runq with GATE; smoke of the exact command, L44). R-H13: PASS (REPRO OK, L44). R-H14: PASS (new item, L50). R-S3: PASS.
+- Code paths cited check out: `run_muon` at bench/bso.py L521; `cg` at bench/stepgap.py L94; a1s3_split.py md5 dd0ce4ed….
+
+## Required fixes (one revision, text only)
+1. N1: make outcome (a) and L31 consistent: decide on the s = 1 shares alone, or gate the ray fraction on a converged, non-cap-set reading (else (c)).
+2. N2: define the outcome when a share's interval straddles 0.5 or 0.3.
+
+R-H0p: PASS
+R-H00: FAIL
+SIGN gate=Tb role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_md5=fbb1131ab1f110f97ac02cb526b528a6 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: BLOCK
+SIGN gate=Tb role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=fbb1131ab1f110f97ac02cb526b528a6 items=R-H00
+
+## Consolidation (active admin am, 2026-11-30), md5 fbb1131ab1f110f97ac02cb526b528a6
+Notes on this md5 at HEAD fe695f5: theory none; closed none; knowledge present in the working copy but not committed; active this note.
+CONSOLIDATED: PENDING (theory and closed notes on fbb1131a… missing; knowledge note uncommitted)

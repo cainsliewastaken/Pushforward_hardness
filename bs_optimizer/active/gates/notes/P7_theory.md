@@ -373,3 +373,13 @@ IDENTITY CHECK (diff-confirm): bs_optimizer/theory/inbox/2026-11-30_1333_theory-
 - Lines 1–7, 9–15 and 17–78 were checked against my earlier read: unchanged (statements 1–4, the L2 variant, the proof, "What it is not", the numerical check, the line count 78). The mark is unchanged.
 CONFIRMED
 SIGN gate=P7 role=theory rule=IDENTITY verdict=CONFIRMED by=theory_admin:tm
+RULES_AT: 1919c28 HEAD: b7ff7d4 FRAME_DIFF: read
+- Merge check by the separate tm checker fork. Diff: ESTIMATORS.md +E11 (lines 121–163); README.md +1 index line (E11); the inbox file was moved to inbox/merged/ (md5 9cf46e0ab92435033ef04787f6429128, unchanged).
+- No other theory/ line differs from HEAD. The earlier housekeeping edits are already committed.
+- E11 against the confirmed file: setting, (H1)–(H3), items 1–4, L2 variant, proof, mark [exact for Φ₁ on ℝ^P, Ω = 0 (and L2); truncation: order 1, R dropped]. Same meaning, no strengthening.
+  - Item 4 states ê − ê_c ≥ 0. Its D − δ₀ > 0 is the hypothesis −Φ₁(u₀) > 0, and 1 − ê ≥ 0 comes from item 2.
+  - The lagged-kernel line uses d = −G_k⁺ḡ, the confirmed file's exact solve u₀*.
+- "Not the best step's excess" is kept. The quoted phrase "the kernel … at the end of the step" is BEST_STEP L22, under the cited L21–22. Correct.
+- The README E11 line matches E11, with its mark and "not the best step's excess".
+MERGE CHECK E11: CONFIRMED
+SIGN gate=P7 role=theory rule=MERGE verdict=CONFIRMED by=theory_admin:tm

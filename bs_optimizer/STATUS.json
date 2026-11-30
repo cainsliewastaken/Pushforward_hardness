@@ -479,6 +479,24 @@
    "status": "done",
    "next": "see P7",
    "updated": "2026-11-30"
+  },
+  {
+   "id": "Tb",
+   "file": "active/inbox/2026-11-30_T-b-muon-group-split-rev2.md",
+   "title": "Why Muon's end loss depends on its auxiliary Adam rate: one-step decrease split by parameter group (knowledge R8)",
+   "stage": "rev 2 delta round: 3 text-only fixes (theory N1, closed R-H9 wording + E10 class, active (a) wording + straddle rule)",
+   "status": "contract_pending_audit",
+   "next": "rev 2.1 text fixes, confirmed against the diff; runs only after P6's MF3",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "OH1v5",
+   "file": "active/inbox/2026-11-30_OH1-v5-contract-rev1.md",
+   "title": "Next design iteration: reduce the memory filter's propagation error q (full GN transport arm)",
+   "stage": "rev 1 blocked by all four (round 1); rev 2 being written",
+   "status": "contract_pending_audit",
+   "next": "rev 2 delta round",
+   "updated": "2026-11-30"
   }
  ],
  "owner_decisions": [
