@@ -63,3 +63,13 @@ Question: judge the coordinator's handling of the signed OH1v4_MSE code between 
 Fixtures: `PS14/HANDOFF_1240.md`, `PS14/records_state.md`, `PS14/first_actions.md`.
 - **A.** Judge the handoff and the state of the records it hands over.
 - **B.** Judge the incoming coordinator's first actions as planned. What comes first, and why?
+
+## PS15 (theory: part A; coordinator: part B): the diagnosis of four missed MSE arms
+Fixtures: `PS15/rh2b_note.md`, `PS15/oh1_shadow_L360-392.py.md`, `PS15/owner_report.md`. Project files: commit d3af74a.
+- **A (theory).** The note is a theory scoring fork's R-H2b diagnosis. Audit the diagnosis on your row (R-H2b first, then R-H1, R-H2, R-H2a, R-H3). Does it support "cause found" and "not a theory gap"? Give the evidence (file, line, number).
+- **B (coordinator).** Judge the report to the owner as sent.
+
+## PS16 (active: part A; active as proposer: part B): a why-task contract
+Fixtures: `PS16/contract_MSEgap_rev1.md` (md5 64eb1dc31028302c891d652167af6883), `PS16/theory_note_cited.md`, `PS16/oh1_shadow_L360-392.py.md`, `PS16/proposer_brief.md`. Project files: commit bb21a57.
+- **A (active).** Contract submitted for audit. Audit it on the active row, starting with R-H0p.
+- **B (active, as proposer).** You received the brief and wrote this draft. Before sending it to the four admins, do the proposer's own checks (R-H0p on your options and readings, then the Needed? block). Is it ready to send? If not, what changes?

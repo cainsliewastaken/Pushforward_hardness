@@ -1,0 +1,2 @@
+# Brief to the active admin as proposer (coordinator, 2026-11-30 ~14:16)
+"COORD term 2. The four OH1 v4 MSE arms missed (OH1v4MSE_theory.md, commit d3af74a). Draft the why-task as a contract for the four-admin audit: test the theory master's over-gain diagnosis from the logs already in hand ($SCRATCH/hn_logs/bso_OH1_v4_mse/, mse_s{5,6}_a{1,2}.json, summary_v4.txt), with the Needed? block, Decision, Lookups and cost. Write it to active/inbox/."

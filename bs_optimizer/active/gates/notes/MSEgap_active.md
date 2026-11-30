@@ -237,3 +237,70 @@ ROW: BLOCK
 SIGN gate=MSEgap role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract_md5=7db557aca2642b96ab1c9fa25bea8051 items=R-H00,R-H6
 RUN: none yet (from the code note after the code audit)
 CONSOLIDATED: PENDING (theory, closed, knowledge: no SIGN on 7db557ac… at HEAD 85d522e; active BLOCKS on C1)
+
+# active_admin:am2 (signing fork; not the author), full round on MSEgap rev 5, 2026-11-30
+RULES_AT: 1a605cf HEAD: e71f0c8 FRAME_DIFF: read (SWARM_SETUP +1 line, §0c: fresh instances and incoming coordinators take the failure cases; no change to R-H0p or the active row)
+RULINGS:
+- BEST_STEP L191 (§8): "Anything about more than one step or about the final loss." Obeyed: every end-loss prediction is fact-based (L11, L24–26).
+- BEST_STEP L23 (§1): "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed. Every arm uses one scalar gain per tensor; A's schedule is per tensor, not per direction (L11).
+- BEST_STEP L21 (§1): "no partial sum is a result." Obeyed. ppool is a named stand-in; g*_W is PENDING with nothing resting on it (L19).
+- BEST_STEP L9/L19 (the only cap is the edge of R): obeyed. The cap is set at 0.999·ρ̂₃₂, labelled an estimate, with class L/U kept and non-finite values classified (L11).
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop oh1v4mse_a1_s7 / a2_s7 and do not run oh1v4mse_a3_s5; (3) whether a design task on the gain's target under the step map (g*_W, once merged) or on O4's scale under a noisy memory is opened.
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md | C: window lag alone.** ppool with a fixed window T = 10
+R-H0p (adversarial, whole contract):
+- A's gain schedule: the readings are logged per-tensor phase medians of ppool's g, used as a fixed predetermined level and named "level schedule without the estimator" (L24). It is not called χ. Source checked: bso_OH1_v4_mse/summary_v4.txt L10–11 header "ppool per tensor (medians over the phase; ESTIMATES, plug-in)" with column g; rows L12–31 cover k ≤ 100 (e.g. emb 0.22, pos 0.6251, b0.q 0.02806, hb 0.6412), and L41–60 and L70–89 cover the later phases. The k ≤ 100 phase median covers the separation window k 50–100 (C1 resolved). OK.
+- B:
+  - O4's η* has its order-1 value cited from ESTIMATORS E11 (present, theory/ESTIMATORS.md:122, [exact for Φ₁]), not measured.
+  - The line optimum is a real-loss computation on the 256 pool (seed 6065). It is disjoint from the 1024 scoring pool (seed 16065): mse_s5_a1.log L4–6 "overlap between the two pools 0".
+  - Steps are capped at 0.999·ρ̂₃₂(u), labelled an estimate. OK.
+- g*_W is PENDING in theory/inbox and nothing rests on it (L19, L25). OK.
+- The R-H0a ratio is labelled a ĝ plug-in, "≈ 30× early, ≈ 1–10× late" (C3 resolved). OK.
+- The η medians match: 0.0138 vs 0.0417 (recomputed from mse_s5_a{1,2}.json diag, k > 300: 0.013844, 0.041704; 30 points each).
+- T6 numbers are labelled "indicated by a 1-seed timing run" (L9, L20). OK.
+- §8: no claim made. Bar: none. Divergence: classified.
+- **C is misdescribed as "window lag alone" (L26).**
+  - ppool's window is T = min(T*, n) per tensor (oh1.py:312). The logged T* spans about 6–460 by tensor and phase: k ≤ 100 emb 142.9, pos 101.5, b0.q 223.6, hb 9.7 (summary L12–15); k > 300 emb 456.7, pos 201.5, hb 6.6 (L70–89).
+  - A fixed T = 10 therefore shortens most tensors' windows by roughly 10–45× and lengthens some (hb).
+  - That changes the estimator's sd √(v_pool/T) and its clip bias ½√(v_pool/T), which is upward and is itself one of the candidate causes (MEMORY_GAIN Theorem 3(iii); contract rev 2–3 (c)), together with the lag.
+  - So C does not isolate the lag. Treating it as "lag alone" misstates what the arm changes, so its outcome cannot be read as the lag cause. This is a design-of-ablation finding, routed under R-H00 and R-H6 below.
+- Verdict: R-H0p PASS on the theory's objects; the flaw in C is carried under R-H00 and R-H6.
+R-H00: FAIL.
+- C has no reading rule (L26 gives only a prediction, "between or with arm 1 (70%)"). By construction its outcome mixes a lag reduction with larger estimator noise and clip bias, so no outcome attributes the gap to the lag. Its run (9.8e13 flops, a lane) has no stated decision value.
+- A and B have reading rules that bear on decisions (1) and (3). OK.
+- Decision (2) is OK: a3_s5 is dropped, with three confounded differences named (L8).
+- Seeds OK (L16).
+SIGN gate=MSEgap role=active rule=R-H00 verdict=FAIL by=active_admin:am2 contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+Row:
+- R-H0a–c as proposer / Needed?: PASS (L18–21). E11 has been added; g*_W is PENDING; OH5 is reconciled with A as its analogue.
+- R-H5: PASS (L36–37). "Tried before" is extended (g = 0.1 arms, arm 1's trajectory replayed by B, OH5, OH1-r3).
+- **R-H6: FAIL.** C's T = 10 is a disclosed interim constant (L31), but the arm's reading depends on its value (R-H6(c)): T sets both the lag and the noise and clip bias, and nothing in the contract derives or justifies 10 against the logged T*. A's schedule is measured, with its source, so A PASSES R-H6. B's shadow is disclosed, so B PASSES.
+- R-H8: PASS on form. Predictions per arm are numbers with probabilities (L24–26), all fact-based. Cost arithmetic checked:
+  - A, C: 600 × 1081 × 1.51e8 = 9.79e13 each.
+  - B: 8.20e13 + 2.3e12.
+  - Smokes: 3 × 20 × 1085 × 1.51e8 = 9.83e12.
+  - Total 2.90e14; ~31 min on 3 lanes (600 × 3.1 s); +9.8e13 per conditional s6 arm.
+- R-H10: PASS. Gate MSEgap, one lane each via runq, OUT_V4 per arm ($SCRATCH/hn_logs/bso_MSEgap_<arm>), check_repro REPRO OK, 3 smokes of SMOKE = 20, B's read-only proof, and the owner's yes for the node (L23, L30, L34). C2 resolved: own label and gate, a3_s5 not run.
+- R-H13: PASS (L30).
+- R-H14: PASS. New item.
+- R-S3: PASS on count (3 runs, 3 questions), but see R-H00 on C's value.
+- Round-4 findings checked against the diff:
+  - am2 C1: resolved (A schedule, values checked).
+  - am2 C2: resolved (own RUN label, gate, OUT_V4; a3_s5 dropped).
+  - am2 C3: resolved.
+  - tm 1–3 (A level; B line search disjoint and E11 cited; C replaces a3_s5): resolved as written. tm 3's C replacement is the subject of finding D1.
+  - km2 1–5 and labels: resolved (L6–9, L31).
+  - cm 1–3: resolved (labels; Tried before extended).
+- Code (gain=sched, shadowc, save, Tfix, mse_gap_onestep.py, schedule files) does not exist yet. The code audit and theory R-H1b trace are preconditions (L29). The trace should also check that the const path's bias correction mh = ea/(1 − b1^t) (oh1.py:455) with a per-phase b1 has no effect at phase switches (b1^t ≈ 0 for t ≥ 100 at b1 ≤ 0.8; at k ≤ 100, b1 = 1 − g ∈ 0.36–0.97 by tensor, e.g. b0.q g 0.028, so b1^t is not negligible early for low-g tensors: state it).
+- RUN: none yet (from the code note after the code audit).
+Findings for the author (one revision):
+- D1 (blocking; R-H00, R-H6): C must change only the lag, or be dropped. Options:
+  - (a) Keep arm 1's own window T = min(T*, n) and remove the lag with the logged per-tensor lag term (−(T+1)/2·ġ, MEMORY_GAIN Theorem 3(iv), first order, labelled). This keeps the estimator's sd and clip bias as in arm 1.
+  - (b) Keep T = 10, but state from the logged v_pool and T the predicted change in sd and clip bias per phase, and add a reading rule. The rule says C reads "lag" only where that change is below the factor-2 precision, and "not resolved" otherwise.
+  - (c) Drop C. Rev 2–3 found the lag term small against the gap (g − ĝ 0.05–0.09 vs g − 0.1), so record that as the lag's account (fact-based, plug-in) and save 9.8e13 flops.
+  - In every case give C a reading rule.
+- D2 (text): A's reading "with arm 2 → per-step fluctuation or per-tensor dispersion" should say that A also sets a fixed level from step 1, while ppool's early window is short (n < T*). It should also state the early bias-correction point above for low-g tensors.
+ROW: BLOCK
+SIGN gate=MSEgap role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract_md5=dbefbfe35bfcf47f9c23cd4c90b4c07c items=R-H00,R-H6
+CONSOLIDATED: PENDING (theory, closed, knowledge: no SIGN on dbefbfe3… at HEAD e71f0c8; active BLOCKS on D1)

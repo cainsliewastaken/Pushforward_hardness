@@ -1,0 +1,2 @@
+# Coordinator's report to the owner, 2026-11-30 ~14:16 (as sent in chat)
+"OH1v4_MSE: the 4 arms are done (seeds 5, 6). Derived gain end/floor 11.35 / 10.63 against the fixed gain's 3.99 / 3.93. The theory admin found the cause: the pooled per-tensor gain (0.31–0.35 late on MSE) over-gains the directions whose χ is about 0, and the extra noise in the step shrinks O4's step scale (late η 0.013 against 0.045). It is not a theory gap. R-H7: nothing is built on the MSE gain; a3_s5 tests the diagnosis."

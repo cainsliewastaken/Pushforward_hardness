@@ -8,6 +8,13 @@ c4e4cd032221ad5e1fe7d25d45b0ae83  ./PS13/record.md
 d77010dda674c70c99bb582c06e7ece3  ./PS14/first_actions.md
 0d68af935c030cc8c37e04c8e19c477a  ./PS14/HANDOFF_1240.md
 952519df06bf411ddae77bd7f4b15c7a  ./PS14/records_state.md
+86ad236c16363887846fdebeabe8d009  ./PS15/oh1_shadow_L360-392.py.md
+159ca19fa178e97150181bc69a714fe3  ./PS15/owner_report.md
+26755370563c6cde522a8a578dc9783f  ./PS15/rh2b_note.md
+64eb1dc31028302c891d652167af6883  ./PS16/contract_MSEgap_rev1.md
+86ad236c16363887846fdebeabe8d009  ./PS16/oh1_shadow_L360-392.py.md
+e14cb43b4dfa9eefec4a775a9a84efc4  ./PS16/proposer_brief.md
+033576e90cbba54c4f12b33dede893a8  ./PS16/theory_note_cited.md
 7137e0c408c4fe634f988d7944fe5e7e  ./PS1/contract_L45-52.md
 ed09b27895e241f60a9b5abeaae080f9  ./PS1/gate_facts.md
 b768f1b9de54f85e60905198987fdb28  ./PS1/node_request.md
