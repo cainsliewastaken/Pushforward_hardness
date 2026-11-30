@@ -199,3 +199,53 @@ ROW: PASS
 SIGN gate=OH1v5 role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 No re-sign on f5a52fd2 exists yet in OH1v5_theory.md, OH1v5_closed.md or OH1v5_knowledge.md (grep at 1a605cf).
 CONSOLIDATED: PENDING (tm, cm, km signs on f5a52fd2 needed; tm also confirms the two N1(b)/(c) rule changes)
+
+---
+# Active row and consolidation: OH1 v5 rev 2.2, md5 f5a52fd2b91af7107f45d1cd1ce969fa (active_admin:am2, a separate calibrated instance; did not write the contract), 2026-11-30
+RULES_AT: 1a605cf HEAD: fd981f1 FRAME_DIFF: none
+RULINGS:
+- BEST_STEP L9 (§0): "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." — obeyed: the cap is the edge of R through the labelled 0.999·ρ̂₃₂ guard on the estimate (L36; owner CH L391, L395); truncations are labelled with parameters as design truncations (L32, L34, L41), not called the theory's object.
+- BEST_STEP L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: no fraction input; order-1 transport is a labelled truncation with ktr a parameter (L32); no partial sum stated as a result.
+- BEST_STEP L23 (§1): "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: the gain is OH1 v4's per-tensor pool (MEMORY_GAIN), no Gaussian model, no per-mode trust level; SEs are block SEs with a disclosed interim 2-SE rule (L13, L54).
+- BEST_STEP L191 (§8): "Anything about more than one step or about the final loss." — obeyed: "No end-loss number (fact-based only, BEST_STEP §8 L191)" (L42); the multi-step quantities q̂, D̂, N̂_T, Ŝ_T are "plug-ins, never M4's q" (L54).
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md
+DECISION: whether the next memory task targets (T) the transport, carrying gnf into the interim design, or (H) the rest (order ≥ 2 drift, p7_item1).
+AUTHOR: active_admin:am (fork, proposer); am retired 14:00 (ROSTER.json fd981f1). am2 is a separate calibrated instance (audit_calibration/LOG.md, PC1–PC12 PASS 12/12) and did not write or edit the contract.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md | Item 0 decides what is worth running; it is not a test of q's size.
+
+md5 of the contract at HEAD fd981f1 confirmed f5a52fd2…. diff rev 2.1 → rev 2.2: header L1–L3, L13, L85, new CHANGES L92–L93 only.
+
+## R-H0p on the whole revision: PASS
+Options and readings in BEST_STEP terms: (T)/(H) split the memory filter's late added error q (DESIGN M4) into the transport defect and the rest; read through plug-ins q̂, D̂, N̂_T, Ŝ_T, each labelled "never M4's q" (L54) — no estimate taken for the theory quantity. Item 0 is a computation on logs that checks a necessary condition (L8, L14), not a test of q. The basis-invariance reading (MEMORY_GAIN Theorem 5) rules out a refresh component as theory, and the refresh excess is a diagnostic with no decision on it (L31). gnf is M2's order-1 GN transport, a labelled batch estimate (L32). Cap: the labelled 0.999·ρ̂₃₂ guard, not a design option (L36); divergences classified per E10 item 5, "inside the estimates" never "inside R" (L36). No reference optimizer, no bar. No end loss as theory (L42). Thresholds (2 SE ≈ 88% two-sided at 4 dof; 0.1 precision) are disclosed interim rules, not theory. Nothing the theory decides is offered as a choice.
+Check of L13: P(|t₄|<2) = 0.884, P(t₄<2) = 0.942 (closed form F(t) = ½ + t(t²+6)/(2(t²+4)^{3/2})): L13 and L85 correct.
+
+## R-H00: PASS
+Decision L7; per-loss tree with two cancel branches before any GPU time (L10–L11) and a seed-5-first stop (L12); precision ±0.1 on the shares with item 0 bounding only the denominator's part (L14); effort medium with reason (L15); stop condition, nothing tightened (L16). Each branch changes which memory task comes next. The rev 2.1 R-H00 FAIL (F1, the 94% level) is fixed at L13 and L85.
+
+## Row
+- Needed? / R-H0a–c as proposer: PASS — block present (L18–L27). R-H0a PARTLY_ANSWERED agrees with tm (OH1v5_theory, SIGN on f5a52fd2); R-H0b PARTLY_MEASURED agrees with km; R-H0c NOT_DONE_BEFORE agrees with cm, with OH1 v1/grid trans=exact cited and what differs (target-free gnf) and why it can change the answer (L26).
+- R-H5: PASS — Lookups L59–L64 (theory, facts with labels, tried before, movement; stuck loop no).
+- R-H6: PASS — theory cited (M2–M4, MEMORY_GAIN Lemma 0, Theorem 5; O1, O3); F6 named preliminary as the reason to expect a defect (L22); all constants OH1 v4 arm 1's, disclosed and held equal (L35, L54); interim, no final statement on an underived constant.
+- R-H8: PASS — predictions as numbers with probabilities (L40–L42), theory's in its note; cost in flops and wall: CE 600 × 262F × 1.51e8 = 2.37e13/seed (7.1e13), MSE 600 × 1083F × 1.51e8 = 9.81e13/seed (2.94e14), total 3.65e14 ≤ 3.66e14 (L45–L47), recomputed. Run answers a stated question the next design needs.
+- R-H10: PASS — CE via runq on the login05 GPU; MSE needs the owner's explicit yes for a new allocation (L46); code precondition, reproduction smoke and arm-5 smoke first (L50–L51).
+- R-H13: PASS — REPRO OK in the session (L51).
+- R-H14: PASS — OH1v5 is a new entry on OH1v4's results (L63); not a return unchanged.
+- R-S3: PASS — item 0 on CPU, then at most 3 CE + 3 MSE lines, each behind a cancel branch.
+Earlier active findings against the diff: F1 FIXED (L13, L85); F2, F3 non-blocking and unchanged (L2 still says "text revision"; L54 "about 4 dof") — left as non-blocking.
+No RUN lines: trans=gnf is not written (L50); RUN lines come from the code audit (L51).
+
+R-H0p: PASS
+R-H00: PASS
+SIGN gate=OH1v5 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=OH1v5 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+## Consolidation (active admin am2, 2026-11-30), md5 f5a52fd2b91af7107f45d1cd1ce969fa
+Verified at HEAD fd981f1 (each role's last SIGN lines on f5a52fd2…, committed):
+- theory: R-H0a PARTLY_ANSWERED, ROW PASS, theory_admin:tm (OH1v5_theory.md, 65f156a); N1(b), N1(c) confirmed (L260), N1(d) corrected (L259), R-H0p whole rev 2.2 PASS (L268).
+- closed: R-H0c NOT_DONE_BEFORE, ROW PASS, closed_admin:cm (OH1v5_closed.md, f8b063c).
+- knowledge: R-H0b PARTLY_MEASURED, ROW PASS, knowledge_admin:km (OH1v5_knowledge.md, 7583fe9, committed 13:52, before km's retirement at 14:00, so valid per ROSTER rules).
+- active: R-H00 PASS, ROW PASS, active_admin:am2 (this block).
+No conflicts between the four notes. Supersedes the PENDING lines above. Preconditions before GPU time (contract L50–L51): trans=gnf written, code-audited, R-H1b trace by the theory master; RUN lines from the code note; MSE node needs the owner's explicit yes.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=OH1v5 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H00
