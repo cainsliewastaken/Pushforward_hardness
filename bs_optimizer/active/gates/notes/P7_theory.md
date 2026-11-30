@@ -187,3 +187,4 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0a
 ROW: PASS
 SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0p,R-H1,R-H1b,R-H2,R-H3,R-H8
+SCORED: p7_item3_smoke | runs to completion, all outputs finite, wrapper OK | A1LATE OK; item 3 exit 0; PINS OK; NONFINITE 0; FLAGS [] (node/p7_item3_smoke.log) | held | smoke checks code paths and finiteness only, no numbers read

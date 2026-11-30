@@ -210,3 +210,4 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0a
 ROW: PASS
 SIGN gate=OH1v4 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0p,R-H1,R-H1b,R-H2,R-H8
+SCORED: oh1v4_smoke | runs to completion, all outputs finite, wrapper OK | 20 steps, nonfinite none, rises 0, bind32 19/20, class L 4 U 16, F/step 248.2; ALLDONE and wrapper OK (bso_OH1_v4_ce_smoke/smoke_a1_s5.log; node/oh1v4_smoke.log) | held | finiteness and code paths only; bind and F/step are smoke readings, not results

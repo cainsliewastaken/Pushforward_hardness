@@ -195,3 +195,4 @@ R-H0a: NOT_ANSWERED
 SIGN gate=P6 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:t6 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0a
 ROW: PASS
 SIGN gate=P6 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H0p,R-H4,R-H8
+SCORED: P6_smoke_ce | runs to completion, all outputs finite, wrapper OK | SWEEPM OK (ce, K=20); SMOKE DETERMINISTIC 2.5771 = 2.5771 (node/P6_smoke_ce.log) | held | determinism and finiteness only; the end/floor at K=20 is not a result

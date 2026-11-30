@@ -387,3 +387,4 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0a
 ROW: PASS
 SIGN gate=P1 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H0p,R-H1,R-H1b,R-H2,R-H8
+SCORED: P1_rough_smoke | runs to completion, all outputs finite, wrapper OK | P1 SMOKE OK; p1_rough.py ce/mse and summarize exit 0; nonfinite 0, flags 0 (node/P1_rough_smoke.log) | held | smoke only: its CHOICE line is labelled "SMOKE: not a result"
