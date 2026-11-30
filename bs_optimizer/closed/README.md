@@ -121,6 +121,10 @@ Merged by the closed admin from `inbox/merged/2026-11-28_main_C10_exactR_stage1b
 - the C6 table and its logs;
 - the four candidate causes;
 - the flop-count difference, which is partly a counting rule: `bso.py` line 192 charges 10(m³+n³)+4(m³+n³) per refresh, against `run_soap` lines 401–402.
+- **two more implementation differences, leads under reopen condition (a), not demonstrated causes** (code auditor 3, `$SCRATCH/hn_logs/held/code_auditor3/C11_v_at_refresh.md`; lines re-read by the closed admin c4, 2026-11-29, against `soap.py` md5 d90c23e2042f506e7f6919e286a5982f and `bso.py` md5 567a977ac9d93cb6a6525179399a6761):
+  - **D1, v at a basis refresh.** Published SOAP re-sorts v along the new eigenvalue order but does not rotate it into the new basis (`soap.py` lines 412–414: `est_eig = diag(oᵀ m o)`, `exp_avg_sq.index_select(ind, sort_idx)`). `bso.py` carries v's diagonal into the new basis by `Ms[0] @ v @ Ms[1]` (lines 191–196). `oh1.py` follows published SOAP for its own diagonal states (λ, ς̂², ν̂²; `oh1.py` 114–124, md5 14479047…), so it inherits D1.
+  - **D2, v at step 1.** `bso.py` starts v at g² and still divides by 1 − β₂^t (lines 273–276), so v̂ is about 20× too large at step 1 (β₂ = 0.95), with the excess decaying like β₂^t. Published SOAP starts v at zero and skips step 1.
+  - Both act early in training, where F14/F15 place SOAP's MSE stalls. Nothing shows that either causes the C6 differences. Testing one would need a single-switch run on published SOAP inside A2 (reopen condition (a)).
 
 Code: `../bench/bso.py`. Task file: `../active/A4_variant_vs_published.md`.
 
