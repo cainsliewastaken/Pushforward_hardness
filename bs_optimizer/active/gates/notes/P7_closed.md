@@ -259,3 +259,42 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0c
 ROW: PASS
 SIGN gate=P7 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+---
+# Round 9: P7 rev 5.1 (= T-c; text-only revision of rev 5) — closed admin cm (closed_admin:cm, fork of the calibrated closed master), text-only confirmation (SWARM_SETUP §2a), 2026-11-30
+Contract: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.1.md, md5 eb711c5321869b3ab7f76327a2af0af6 (checked); previous rev 5 b6e52d3fed5673cf167afe6d48c54f4f. Brief: COORD term 2 (socket 1946880), checked against ROSTER.json at HEAD 1a41f3c.
+RULES_AT: 1919c28 HEAD: 1a41f3c FRAME_DIFF: read
+(Frame diff 1919c28..HEAD read: CHARTER +3 lines (node 62316800 approval scope; signed work moves at once; node for OH1v4_MSE), SWARM_SETUP §0c. Unchanged since round 8; none touches the closed row or R-H0p.)
+
+## Rev-5 notes (round 8, this note L249) against `diff rev5 rev5.1`
+- (a) movement line → **CONFIRMED.** rev 5.1 L44: "P7 in active/ (STATUS contract_pending_audit (rev 4); rev 5.1 replaces rev 4)"; L4: "STATUS: contract_pending_audit (rev 4); rev 5.1 replaces rev 4." STATUS.json at HEAD 1a41f3c: P7 "contract_pending_audit". Matches.
+- (b) m32 range → **CONFIRMED.** rev 5.1 L3: "(m32 0.45–0.68 at k = 500/550, L ≤ 30; item 2)". results.json (bso_P7_item2/out, cap 32, o-direction) k=500 L=0/5/10/30 0.670/0.675/0.674/0.449, k=550 0.458/0.456/0.452/0.454: range 0.449–0.675.
+- (c) residual range → **CONFIRMED.** rev 5.1 L18: "residual 0.117–0.253 at k = 500/550, L ≤ 30; 0.399 at k = 400, L = 30". results.json cg_residuals/250: k=500 0.209/0.253/0.192/0.238, k=550 0.117/0.177/0.152/0.178, k=400 L=30 0.399.
+- (d) half-width label → **CONFIRMED.** rev 5.1 L12: "It is F-sampling only, given the steps fixed on A: conditional on A (seed 31021), ḡ, one state per k and one seed (preliminary)."
+
+## Other changed lines (rev 5.1 CHANGES L48–61), each checked against the diff
+- L1–2 header, RULES_AT: bookkeeping. OK.
+- L3 s range "s ≈ 0.0026–0.0052" (knowledge N3): results.json cap-32 s_A at k=500 L≤30 0.00518/0.00503/0.00487/0.00263, k=550 0.00335/0.00333/0.00322/0.00293 → 0.00263–0.00518. Verbatim-consistent. OK.
+- L4 status line also cites rev 5's delta round (theory, closed, knowledge PASS; active BLOCK; findings text). Matches this note's round 8 and the commit history. OK.
+- L11 rule bound "paired-bootstrap q95 (the upper end of the two-sided 90% interval, a one-sided 95% bound)" (theory T1): makes rev 5's ambiguous "90% paired-bootstrap upper bound" exact; same threshold 0.2, same data, same decision. Clarification, not a rule change. OK.
+- L11 "[stand-in for the design's scale rule]" on the A line search (theory T3): a label. OK (R-H1 strengthened).
+- L12 r < 0 reading (theory T4): "r < 0 beyond it is a result to explain (R-H7 ...), not by itself a reason to prefer stale operators." A reading rule, consistent with R-H7; adds no option. OK.
+- L14 / L25 checkpoint "last checkpoint before the final iterate (1000, else 250, else 64)" (active 2): defines the stability flag for solves that converge before iterate 1000, which rev 5 left undefined; same 0.04 threshold, same "not resolved" outcome. Closes a gap; no change to the decision or the measured objects. OK.
+- L17, L41 E11 "committed 31d8cd8; ê diagnostic only, L does not rest on it": 31d8cd8 exists and merges E11 into theory/ESTIMATORS.md (L122 at HEAD). OK.
+- L24 (H1) stated "ḡ ∈ range(G) for the G of each solve" (active 4; E11, E9): a hypothesis made explicit; the existing "(H1) not shown" flag covers its failure. OK.
+- L26 "ê ≤ e ... exact for an exact u_0; with the converged u_0, up to the δ₀ estimate" (theory T5): a qualification of a diagnostic that does not set L. OK.
+- None of the changes alters the decision, the method (objects, solver, data, grid, threshold) or a hard item's substance; no full re-audit needed on the closed row.
+
+## R-H0p (changed lines): PASS
+The changed lines add labels (stand-in, F-sampling, preliminary), make the bound's quantile exact, state (H1), and qualify ê; none treats a theory object as a design option, reads an estimate or spread as an error of the quantity (the half-width is now explicitly F-sampling only, conditional on A, ḡ, one state, one seed), uses a reference as a bar, or makes a §8 claim. The r < 0 reading routes an unexplained sign to R-H7 instead of a design preference. Rulings L9/L19/L21/L22/L191 as in round 8: obeyed.
+
+## Row (re-sign on rev 5.1)
+R-H0c NOT_DONE_BEFORE as in round 8 (the re-measured item-2 cells carry their difference and reason, rev 5.1 L43, unchanged). R-H9 N/A; R-H14 PASS (movement line now matches STATUS.json); R-H5 PASS (all four text notes fixed; cited numbers checked above); R-H1 PASS; R-H3 PASS; R-H4 N/A; R-H11 PASS ("one seed (preliminary)" now also in L12).
+
+DECISION: L for the late-phase design, read from r(L), the real-loss shortfall of the capped lagged step against the current-G_k step
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.1.md | has its paired-bootstrap q95 (the upper end of the two-sided 90% interval, a one-sided 95% bound) below 0.2
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.1.md | **Different:** the shortfall of the capped step the design takes, paired, with converged solves.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0c
+ROW: PASS
+SIGN gate=P7 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
