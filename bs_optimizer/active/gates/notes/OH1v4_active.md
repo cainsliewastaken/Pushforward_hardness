@@ -193,3 +193,22 @@ R-H00: PASS
 SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 runs=dde5b3b3f439e5f8351fd00a9999492e items=R-H00,R-H0p
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=OH1v4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H00
+
+---
+## RUN lines for gate v5, re-sign (active admin a4, 2026-11-30), copied word for word from OH1v4_code.md (12 lines: smoke, T6 x3, T3c, and the CE design runs arms 1–2 at seeds 5–7 plus arm 3 at seed 5, as the contract's L32 asks). The design runs follow T6 under gate v5's scoring rule: no next run until the last one is scored (SWARM_SETUP §2b). The theory admin's R-H1b precondition is met (OH1v4_theory.md L208 "R-H1b: PASS"), and CODE is PASS. MSE waits for P1.
+RUN: oh1v4_smoke | SMOKE=20 ARMSET=v4 ARMI=1 T6=1 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh
+RUN: oh1v4_T6_a1 | ARMSET=v4 ARMI=1 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a2 | ARMSET=v4 ARMI=2 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a3 | ARMSET=v4 ARMI=3 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T3c | ARMSET=v4 ARMI=4 SPS=8 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T3c YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s5 | ARMSET=v4 ARMI=1 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s6 | ARMSET=v4 ARMI=1 YSEEDS=6 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s7 | ARMSET=v4 ARMI=1 YSEEDS=7 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s5 | ARMSET=v4 ARMI=2 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s6 | ARMSET=v4 ARMI=2 YSEEDS=6 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s7 | ARMSET=v4 ARMI=2 YSEEDS=7 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+R-H00: PASS
+SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 runs=35e05f4f3d599965f58b6e142d28fcf8 items=R-H00,R-H0p
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=OH1v4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H00
