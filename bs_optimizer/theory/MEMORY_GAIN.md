@@ -19,6 +19,7 @@ Merged by theory admin instance t6, 2026-11-29, from `inbox/merged/2026-11-29_P3
 | Corollary 4 | merged [first order], with **Correction A5:** the criterion is "resolve χ to relative error 1" (sd $<\chi$) and lag $<\chi$; other criteria scale $N_{\rm eff}$ accordingly |
 | Theorem 5 | merged [exact, second moments, predictable scalar g]. **Correction A6:** strike "and has no averaging lag". The target $g^*$ is per step, but its estimate is time-averaged (§7 lists the lag). Basis invariance holds for an orthogonal basis. |
 | Proposition 6 | merged [first order]; $N_{\rm eff}:=v/v_{\rm pool}$ is a definition |
+| Theorem 5W (§10, merged 2026-11-30 by theory_admin:tm) | merged [exact for the stated weighted objective; truncation: order 1, R dropped, kernel at θ; scalar gain per tensor]; the weighted pooled gain $g^*_W=\mathrm{tr}(WP)/\mathrm{tr}(WS)$, and the order-1 target $\mathrm{tr}(\Pi\tilde G^+P)/\mathrm{tr}(\tilde G^+G\tilde G^+S)$ for the design's preconditioner; source `inbox/merged/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md` (md5 8cf8999f13ac25fec7970b4a68f2e4c5), checked by a separate tm fork, CONFIRMED (`../active/gates/notes/MSEgap_theory.md`). Not χ_k; not a CE per-mode statement (BEST_STEP §8 L189); not an end-loss statement (L191); its bench claims (§10.4(b)) are hypotheses |
 | Theorem 7 | merged as [exact under: $\hat\chi_q=\chi_q+e_q$ with $\mathbb E[e_q\mid\chi_q]=0$, S-weighted moments; the plug-in $\hat\lambda$ is a truncation]. The worker's "any law" lacks these hypotheses. **OWNER QUESTION (deferred to any design that adopts it):** BEST_STEP §1 line 23, "No per-mode trust levels." λ is a computed per-tensor weight, not a tuned one. Whether a design may use it is the owner's reading, asked when a contract proposes it (R-H0p scope, 2026-11-29). |
 | Degree m > 1; kernel modes | merged as stated ([open] parts, CE per-mode not proved) |
 | §7 Recommendation for OH1 v4 | **design guidance, not theory:** it is for the OH1 v4 contract and its four audits. Its statements carry the marks of the items they rest on, as corrected above. |
@@ -382,3 +383,94 @@ where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ t
 **Active admin.** "T ≳ 1/(1−χ)²" missed: T_min falls as χ grows.
 
 **Knowledge admin's note.** Cited in §3.
+
+---
+
+## 10. Theorem 5W: the weighted pooled gain (merged 2026-11-30, theory_admin:tm)
+
+**Placement.** This sits in MEMORY_GAIN, not in ESTIMATORS. It is a statement about the memory's gain target: Theorem 5 with a weight matrix. It is not an estimator of a theory quantity.
+
+**Source.** `inbox/merged/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md`, md5 8cf8999f13ac25fec7970b4a68f2e4c5.
+- Writer: theory_admin:tm (fork).
+- Checked by a separate tm fork: CONFIRMED (`../active/gates/notes/MSEgap_theory.md`, GSTAR_W CHECK, then the confirmation of the three text fixes).
+- Numerical checks: the writer's script md5 46559f35…; the checker's md5 5feda7c3….
+
+**Mark.** [exact for the stated weighted objective; truncation: order 1, R dropped, kernel at θ; scalar gain per tensor].
+- Item 3(c) is [truncation: first order in the estimation error], and [open] beyond it.
+
+**What it is NOT:**
+- It is not BEST_STEP Theorem 12's χ_k. The gain is one scalar per tensor, DESIGN M3's weight-basis memory (header A1).
+- It is not a per-kernel-mode statement for cross-entropy (BEST_STEP §8 L189).
+- It is not an end-loss statement (L191).
+- It is not about the best step. Φ₁, with R dropped and the kernel at θ, is a truncation (L21, L22).
+- The bench claims in 4(b) are hypotheses.
+
+### 1. Setting
+As Theorem 5.
+- x is the full-data gradient on the tensor, and m⁻ its prior mean given 𝓘_{t−1}.
+- x̃ = x − m⁻, the reading is x̂ = x + ξ, and the innovation is ν = x̃ + ξ.
+- x̃ and ξ are mean zero given 𝓘_{t−1} and uncorrelated (DESIGN M3). Hence E[ν x̃ᵀ] = P.
+- P = Cov x̃, Σ = Cov ξ, S = P + Σ, all conditional on 𝓘_{t−1}.
+- A predictable scalar gain g gives m = m⁻ + gν, with error e = gν − x̃.
+
+### 2. Statement
+**(a) [exact].** For W ⪰ 0 predictable,
+E[eᵀWe] = g² tr(WS) − 2g tr(WP) + tr(WP).
+If tr(WS) > 0, this is minimised at **g\*_W = tr(WP)/tr(WS)**.
+
+**(b) [exact; S invertible].** For K = PS⁻¹, the best matrix gain for every W ⪰ 0,
+E[eᵀWe](g) − E[eᵀWe](K) = tr[W(gI − K)S(gI − K)ᵀ].
+
+**(c) [exact].** With several tensors, D(g) = blockdiag(g_i I) and W in blocks W_ij, the gains solve
+Σ_j g_j tr(W_ij S_ji) = Σ_j tr(W_ij P_ji).
+This decouples to (a) when W is block-diagonal [truncation: cross-tensor blocks dropped, when a block-diagonal stand-in is used].
+
+**(d)** At W = I, (a) gives Theorem 5's target tr P/tr S, and (b) gives Theorem 5's excess.
+
+*Proof.*
+- (a): expand E[(gν − x̃)ᵀW(gν − x̃)] using E[ννᵀ] = S, E[ν x̃ᵀ] = P and E[x̃ x̃ᵀ] = P. It is a convex quadratic in g.
+- (b): for a matrix gain A, ASAᵀ − AP − PAᵀ + P = (A − K)S(A − K)ᵀ + P − PS⁻¹P, using KS = P. Put A = gI.
+- (c): the same expansion per block pair.
+- (d): substitution.
+∎
+
+### 3. The weight this design needs (DESIGN O1, O3, O4; ESTIMATORS E11)
+- G = ΨᵀΨ/n. For cross-entropy, G = ΨᵀH_ℓΨ/n [truncation: the loss to order 2].
+- Φ₁(d) = (1/2n)|E + Ψd|², with x = ΨᵀE/n ∈ range(G) and d_GN = −G⁺x.
+- Hypotheses: order 1; R dropped; the kernel at θ_t; x ∈ range(G); one tensor block, or G block-diagonal [truncation].
+
+**(a) [exact].** For d̃ = −G⁺m and δ = m − x,
+Φ₁(d̃) − Φ₁(d_GN) = ½ δᵀG⁺δ
+(O3, and G⁺GG⁺ = G⁺). So the order-1 target is 2(a) with **W = G⁺**: tr(G⁺P)/tr(G⁺S).
+
+**(b) [exact].** For the design's preconditioner G̃ (d̃ = −G̃⁺m, predictable scale), put A = G̃⁺, B = G⁺ and Π = GG⁺. Then
+E[Φ₁(d̃) − Φ₁(d_GN)] = ½(A − B)m⁻ᵀG(A − B)m⁻ + ½[g² tr(AGAS) − 2g tr(ΠAP) + tr(BP)],
+minimised at
+**g\*_{G̃} = tr(ΠG̃⁺P)/tr(G̃⁺GG̃⁺S).**
+- This is NOT tr(WP)/tr(WS) with W = G̃⁺GG̃⁺: the operator error couples to x̃. At G̃ = G it reduces to (a).
+- *Proof:* a = (A − B)m⁻ + (gA − B)x̃ + gAξ, with x̃ and ξ mean zero and uncorrelated. Only second moments enter: E[aᵀGa] = μᵀGμ + tr(G[(gA − B)P(gA − B)ᵀ + g²AΣA]) with μ = (A − B)m⁻. The linear coefficient is −2tr(GAPB) = −2tr(ΠAP). ∎
+
+**(c) [truncation: first order in e; open beyond].**
+- O4's η\* read on the batch, or the cap 0.999·ρ̂(u) when it binds, depends on m, so (a) and (b) are exact only for a predictable scale c. With c, g\* = tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S)).
+- With G̃ = G and η\* computed with the same G, η\* = 1 exactly (O4's identity).
+- Cap-set steps, about 90% at k ≤ 100 on MSE, are the open case.
+
+### 4. When it differs from Theorem 5's target
+**(a) [exact].** In an orthonormal basis where W is diagonal with weights w_q, let χ_q := P_qq/S_qq, defined where S_qq > 0; this is a definition, not Theorem 12's χ_k. Let E_S be the S-weighted mean over q, E_S[f] = Σ_q S_qq f_q / Σ_q S_qq. Then
+g\*_W = E_S[wχ]/E_S[w] and g\*_I = E_S[χ],
+so **g\*_W < g\*_I ⟺ Cov_S(w, χ) < 0.**
+For W = G⁺, w_q = 1/λ_q on λ_q > 0 and w_q = 0 on null(G). So g\*_{G⁺} < g\*_I exactly when the small-λ directions carry the low χ.
+
+**(b) [hypothesis, not a result].**
+- The MSE operator's larger conditioning spread would amplify such a correlation (DESIGN O3; ACCOUNTS (1), a facts-based account). If on MSE the noisy directions lie at small λ, g\*_{G⁺} can sit far below the S-weighted target that ppool estimates, even with no heterogeneity visible under S-weighting.
+- For squared error, the signal and the noise of a mode's gradient component both scale with √λ_k, so the theory does not imply the correlation.
+- It is to be measured at MSEgap arm B's saved states, from per-direction ν² and ς̂² in SOAP's basis and λ̂.
+
+**(c) Cross-entropy.** The statement covers the weight-basis pooled gain with the order-2 Gauss–Newton G, from second moments only. It makes no per-mode claim (L189).
+
+### 5. Use in a design
+- **Plug-in:** g\*_W ≈ Σ_q(ν_q² − ς̂_q²)/λ̂_q ÷ Σ_q ν_q²/λ̂_q, a ratio of sums [truncation: plug-in; G̃'s λ̂ for G; W diagonal in SOAP's basis].
+- **G̃ ≠ G:** with G̃ ≠ G, 3(b)'s form is the target.
+- **Error structure:** that the plug-in has Theorem 3(ii)'s first-order error structure, with S replaced by WS, is [not derived here].
+- **Current reading:** exclude it (§4).
+- **Owner question:** a design adopting a W-weighted gain raises the same owner question under L23 as Theorem 7.

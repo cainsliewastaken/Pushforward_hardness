@@ -710,3 +710,34 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=MSEgap role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0a
 ROW: PASS
 SIGN gate=MSEgap role=theory rule=ROW verdict=PASS by=theory_admin:tm contract_md5=c8c90794d2c7d437a50ff3c42ef194c6 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+RULES_AT: 1919c28 HEAD: a878562 FRAME_DIFF: read
+- Merge check, full line-by-line diff (git diff -- bs_optimizer/theory/) against inbox/merged/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md, md5 8cf8999f13ac25fec7970b4a68f2e4c5 (unchanged).
+- Changed: MEMORY_GAIN.md (header row at line 22, §10 from line 389); README.md (one index line). No other theory/ line differs from HEAD.
+- Header row: inserted between the Proposition 6 and Theorem 7 rows; no existing row or statement altered. Its mark, not-χ_k, L189, L191 and hypothesis wording match.
+- §10 against the confirmed file:
+  - setting (mean zero given 𝓘_{t−1}, uncorrelated, predictable g and W): matches;
+  - 2(a)–(d) and proofs: match (2(b) proof: ASAᵀ − AP − PAᵀ + P = (A − K)S(A − K)ᵀ + P − PS⁻¹P, correct);
+  - 3(a): matches;
+  - 3(b): the ΠG̃⁺ form, the "NOT tr(WP)/tr(WS)" remark and the reduction at G̃ = G match;
+  - 3(c): labelled first order / open, matches;
+  - 4(a): the χ_q definition with S_qq > 0, the w_q-on-range rule and the Cov_S equivalence match;
+  - 4(c), the §5 [not derived here], the current-reading exclusion and the L23 owner question: match;
+  - the mark and the NOT list (χ_k, L189, L191, L21–22, bench hypotheses): present;
+  - the checker md5 5feda7c3… matches my chk.py.
+- 4(b): one sentence is not in the confirmed file and states a bench premise as fact: "That could explain why ppool's S-weighted target is too high on MSE but not on CE."
+  - The confirmed text reads: "If on MSE the noisy directions lie at small λ, g*_{G⁺} can sit far below the S-weighted target that ppool estimates, even with no heterogeneity visible under S-weighting."
+  - That ppool's target is too high on MSE is not measured. The measured fact is MSEgap's end-loss gap: preliminary, and an end loss (L191).
+- 3(b) proof: "E[aᵀGa] = μᵀGμ + …" uses μ without defining it. The confirmed file has "with μ = (A − B)m⁻".
+MERGE CHECK Theorem 5W: FIX
+FIX:
+1. MEMORY_GAIN §10.4(b): replace "That could explain why ppool's S-weighted target is too high on MSE but not on CE." with the confirmed sentence: "If on MSE the noisy directions lie at small λ, g*_{G⁺} can sit far below the S-weighted target that ppool estimates, even with no heterogeneity visible under S-weighting."
+2. MEMORY_GAIN §10.3(b) proof: add "with μ = (A − B)m⁻".
+Both are text only. Statements, marks and README are unchanged.
+SIGN gate=MSEgap role=theory rule=MERGE verdict=FIX by=theory_admin:tm
+RULES_AT: 1919c28 HEAD: fdad843 FRAME_DIFF: read
+- Merge-fix confirm: MEMORY_GAIN.md md5 c8a0c49c6258afa2994c9d45096c2293; merged source 8cf8999f… unchanged.
+- Line 465: the unmeasured sentence ("too high on MSE but not on CE") is gone (0 matches). It is replaced by the confirmed sentence, verbatim: "If on MSE the noisy directions lie at small λ, g*_{G⁺} can sit far below the S-weighted target that ppool estimates, even with no heterogeneity visible under S-weighting." Matches fix 1.
+- Line 451: "with μ = (A − B)m⁻" is added. Matches fix 2.
+- Diff stat as before the fixes: MEMORY_GAIN +92, README +1, inbox file moved. No other theory/ line changed.
+MERGE CHECK Theorem 5W: CONFIRMED
+SIGN gate=MSEgap role=theory rule=MERGE verdict=CONFIRMED by=theory_admin:tm
