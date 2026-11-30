@@ -661,3 +661,11 @@ FIX:
 3. Text, §5: mark "the same first-order error structure as MEMORY_GAIN Theorem 3(ii), with S replaced by WS" as [not derived here], or derive it.
 Statements 2(a)–(d), 3(a)–(c) and 4(a), the proofs' algebra and the mark are unchanged.
 SIGN gate=MSEgap role=theory rule=IDENTITY verdict=FIX by=theory_admin:tm
+RULES_AT: 1919c28 HEAD: 2e9774b FRAME_DIFF: read
+- Diff-confirm on the revised submission md5=8cf8999f13ac25fec7970b4a68f2e4c5 (was be0516ef…; 131 lines).
+- Fix 1, line 73: the proof now reads "x̃ and ξ mean zero given 𝓘_{t−1} and uncorrelated (§1, DESIGN M3)". The proof still holds: E[aᵀGa] uses only the second moments. With E[x̃ξᵀ] = 0 and μ predictable, the cross terms vanish, so the expansion and the minimiser tr(ΠG̃⁺P)/tr(G̃⁺GG̃⁺S) are unchanged.
+- Fix 2, line 86: "w_q = 1/λ_q for λ_q > 0 and w_q = 0 on null(G); χ_q is defined only where S_qq > 0". Matches.
+- Fix 3, line 103: "[not derived here]" is added. Matches.
+- Spot-checked the statement, mark and key lines (5, 27, 30, 34, 61, 63, 70, 76, 85, 93, 101, 105) against my earlier read: unchanged. The mark and all statements are unchanged in meaning.
+CONFIRMED
+SIGN gate=MSEgap role=theory rule=IDENTITY verdict=CONFIRMED by=theory_admin:tm

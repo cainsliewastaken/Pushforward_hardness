@@ -70,7 +70,7 @@ which is minimised at
 **g\*_{G̃} = tr(Π G̃⁺ P) / tr(G̃⁺ G G̃⁺ S).**
 - **This is NOT of the form tr(WP)/tr(WS) with W = G̃⁺GG̃⁺.** The numerator carries ΠG̃⁺ because the operator error (G̃⁺ − G⁺) couples to the prior error x̃. The check gives a median gap of 0.21 between the two forms.
 - At G̃ = G it reduces to (a): tr(G⁺P)/tr(G⁺S).
-- Proof: write a = (A − B)m⁻ + (gA − B)x̃ + gAξ, with x̃ and ξ independent and mean zero. Then E[aᵀGa] = μᵀGμ + tr(G[(gA − B)P(gA − B)ᵀ + g²AΣA]) with μ = (A − B)m⁻. Expand in g. The linear coefficient is −2 tr(GAPB) = −2 tr(ΠAP), by the cyclic trace and B G = G⁺G, which equals Π on symmetric G. ∎
+- Proof: write a = (A − B)m⁻ + (gA − B)x̃ + gAξ, with x̃ and ξ mean zero given 𝓘_{t−1} and uncorrelated (§1, DESIGN M3); independence is not needed, since only second moments enter and the cross-covariance of x̃ and ξ is zero. Then E[aᵀGa] = μᵀGμ + tr(G[(gA − B)P(gA − B)ᵀ + g²AΣA]) with μ = (A − B)m⁻. Expand in g. The linear coefficient is −2 tr(GAPB) = −2 tr(ΠAP), by the cyclic trace and B G = G⁺G, which equals Π on symmetric G. ∎
 
 **(c) The O4 scale and the cap [truncation: first order; open beyond].** In the design the step is η·u with u = −G̃⁺m. Here η = O4's η\* = −m·u/(uᵀĜu), read on the batch, or the cap 0.999·ρ̂(u) when it binds. η depends on m, so the excess is not quadratic in e and (a)/(b) do not hold exactly.
 - If η is replaced by a predictable scalar c (its value at m = m⁻ + E-level, or a fixed rate): (b) holds with A = cG̃⁺, and g\* = tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S)).
@@ -83,7 +83,7 @@ which is minimised at
 g\*_W = Σ_q w_q S_qq χ_q / Σ_q w_q S_qq and g\*_I = Σ_q S_qq χ_q / Σ_q S_qq.
 Write E_S for the S-weighted mean over q, E_S[f] = Σ_q S_qq f_q / Σ_q S_qq. Then
 **g\*_W < g\*_I ⟺ Cov_S(w, χ) < 0,** with Cov_S(w, χ) = E_S[wχ] − E_S[w] E_S[χ].
-For W = G⁺ in G's eigenbasis, w_q = 1/λ_q. So g\*_{G⁺} < g\*_I exactly when the directions with small λ carry the low χ: the noise-dominated directions sit where G is small.
+For W = G⁺ in G's eigenbasis, w_q = 1/λ_q for λ_q > 0 and w_q = 0 on null(G); χ_q is defined only where S_qq > 0. So g\*_{G⁺} < g\*_I exactly when the directions with small λ carry the low χ: the noise-dominated directions sit where G is small.
 - Proof: tr(WP) = Σ w_q P_qq when W is diagonal in the basis, and likewise for S; rearrange. ∎
 
 **(b) Why this can differ between losses [hypothesis, to be checked at arm B's saved states].**
@@ -100,7 +100,7 @@ For W = G⁺ in G's eigenbasis, w_q = 1/λ_q. So g\*_{G⁺} < g\*_I exactly when
 ## 5. How a design would use it (for the MSEgap contract; not done here)
 - At a saved state, the plug-in g\*_W = Σ_q (ν_q² − ς̂_q²)/λ̂_q ÷ Σ_q ν_q²/λ̂_q is a ratio of sums like ĝ [truncation: plug-in; G̃'s eigenvalues λ̂ for G; W = G̃⁺ diagonal in SOAP's basis].
 - With G̃ ≠ G, item 3(b)'s form is the correct target. The plug-in above is its G̃ = G case, so label the difference.
-- Its per-tensor estimate has the same first-order error structure as MEMORY_GAIN Theorem 3(ii), with S replaced by WS.
+- Its per-tensor estimate has the same first-order error structure as MEMORY_GAIN Theorem 3(ii), with S replaced by WS [not derived here].
 - **The current reading must be excluded** (MEMORY_GAIN §4).
 - Any design that adopts a W-weighted gain uses a computed per-tensor weighting, not a per-mode trust level. If a contract proposes it, the owner reads whether it conflicts with L23, as for MEMORY_GAIN Theorem 7.
 
