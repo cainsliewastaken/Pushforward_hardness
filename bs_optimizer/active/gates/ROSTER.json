@@ -16,7 +16,7 @@
    "session_name": "cainslie-93",
    "started": "2026-11-29T13:27:42-08:00",
    "ended": "2026-11-30T12:40-08:00",
-   "released": "owner, 2026-11-30 ~12:55: 'previous coordinator has been deleted' (recorded by term 2; process 894514 still alive at 12:55, it must not act)"
+   "released": "owner, 2026-11-30 ~12:55: 'previous coordinator has been deleted'; process 894514 stopped (SIGTERM) by term 2 at the owner's 'stop it', ~12:58"
   },
   {
    "term": 2,

@@ -6,7 +6,7 @@ Prints 'DEBT <role>: <item>' lines, one per item, then 'DEBT NONE' or 'DEBT FOUN
   theory    : theory/inbox files; finished runs without an exact-label SCORED line in <TASK>_theory.md
   knowledge : knowledge/inbox files; finished runs without a RUNS.md row; a SUMMARY.md older than the FACTS.md it summarises
   closed    : closed/inbox files; closed/SUMMARY.md older than closed/README.md
-  active    : active/inbox files that no gate note or bench file references (mergeable); pinned files are listed
+  active    : active/inbox files that no gate note or bench file references (mergeable) (README.md and INDEX.md are not debt); pinned files are listed
               as 'pinned, do not move'
 Inbox files older than one day are marked '(>1 day: report to the owner)'.
 """
@@ -29,7 +29,7 @@ def inbox(role):
     files = []
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         p = os.path.join(d, f)
-        if os.path.isfile(p) and f != "README.md":
+        if os.path.isfile(p) and f not in ("README.md", "INDEX.md"):
             files.append((f, p, time.time() - os.path.getmtime(p) > 86400))
     return files
 
