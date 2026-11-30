@@ -10,11 +10,13 @@
  ],
  "knowledge": [
   "knowledge_admin:k5",
-  "knowledge_admin:km"
+  "knowledge_admin:km",
+  "knowledge_admin:km2"
  ],
  "active": [
   "active_admin:a4",
-  "active_admin:am"
+  "active_admin:am",
+  "active_admin:am2"
  ],
  "code": [
   "code_auditor:code3",
