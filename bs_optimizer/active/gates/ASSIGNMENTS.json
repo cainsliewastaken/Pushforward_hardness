@@ -39,8 +39,8 @@
     "OH1v5",
     "A1"
    ],
-   "what": "OH1v5 rev 2.2 (f5a52fd2): tm/cm/km re-signs, am2 consolidates; then trans=gnf code + item 0",
-   "agent": "active master (am) as proposer",
+   "what": "OH1v5 rev 2.2 ALL_FOUR_PASS (c90da06); item-0 script + trans=gnf code by a gated worker (held/OH1v5/code), then code audit, R-H1b, item 0 on CPU, RUN lines",
+   "agent": "gated worker (GATE: OH1v5)",
    "started": "2026-11-30T13:30-08:00"
   },
   {

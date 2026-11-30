@@ -493,9 +493,9 @@
    "id": "OH1v5",
    "file": "active/inbox/2026-11-30_OH1-v5-contract-rev1.md",
    "title": "Next design iteration: reduce the memory filter's propagation error q (full GN transport arm)",
-   "stage": "rev 2.2 (f5a52fd2): re-signs, then consolidation",
+   "stage": "rev 2.2 signed ALL_FOUR_PASS (f5a52fd2); code round",
    "status": "contract_pending_audit",
-   "next": "rev 2 delta round",
+   "next": "staged code, code audit, R-H1b, item 0 (CPU), RUN lines, node",
    "updated": "2026-11-30"
   }
  ],

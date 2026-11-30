@@ -486,3 +486,14 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 13:51 | active (active_admin:am) | gate OH1v5 R-H00 | PASS | sign:83f473fa36
 2026-11-30 13:51 | active (active_admin:am) | gate OH1v5 ROW | PASS | sign:70bf5ea2b8
 2026-11-30 13:51 | theory (theory_admin:tm) | gate P7 R-H1b | PRECONDITION | sign:7e189ac71e
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 13:52 | theory (theory_admin:tm) | gate OH1v5 R-H0a | PARTLY_ANSWERED | sign:cd4e0b668d
+2026-11-30 13:52 | theory (theory_admin:tm) | gate OH1v5 ROW | PASS | sign:b9ad3f0c1f
+2026-11-30 13:52 | closed (closed_admin:cm) | gate OH1v5 R-H0c | NOT_DONE_BEFORE | sign:6415acfd66
+2026-11-30 13:52 | closed (closed_admin:cm) | gate OH1v5 ROW | PASS | sign:624cc3ae2e
+2026-11-30 13:52 | knowledge (knowledge_admin:km) | gate OH1v5 R-H0b | PARTLY_MEASURED | sign:a6ce6a9b35
+2026-11-30 13:52 | knowledge (knowledge_admin:km) | gate OH1v5 ROW | PASS | sign:0c326fa0bf
+2026-11-30 14:03 | active (active_admin:am2) | gate OH1v5 CONSOLIDATED | ALL_FOUR_PASS | sign:10a40f50c5
+2026-11-30 14:03 | active (active_admin:am2) | gate OH1v5 R-H00 | PASS | sign:77fb18351a
+2026-11-30 14:03 | active (active_admin:am2) | gate OH1v5 ROW | PASS | sign:308d92a97f
