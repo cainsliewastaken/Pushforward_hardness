@@ -22,8 +22,8 @@ Per-optimizer pages: `soap/SUMMARY.md` and `adam/SUMMARY.md`. Take every number 
 - CE line optimum (`s_line`, a stand-in, not the best step): SOAP 0.59–1.33 at steps 105–405 and 1.9 up to 8 from step 505; Adam 0.75–8 over the run [F3, AF1].
 - CE fraction of the line optimum's decrease: SOAP 0.50–1.00 at steps 105–405; Adam 0.17–1.00 [F3, AF1].
 - MSE line optimum early: SOAP 0.017–0.47 at steps 25–105; Adam 0.22–5.9 over the run [F3, AF1].
-- Measured gain against the fixed $1-\beta_1=0.1$ of both: CE, SOAP 0.046–0.224 and Adam 0.038–0.241; MSE, SOAP 0.077–0.681 and Adam 0.016–0.741 [F5, AF2].
-- *Reading (interpretation):* all four measured-gain ranges contain the fixed value 0.1, and the ranges of the two optimizers overlap on each loss; the facts do not say whether the difference from the fixed value matters (on hold as OH5, for SOAP only) [F5, AF2, OH5].
+- Measured gain (the pooled weight-basis estimator, a stand-in, not Theorem 12's $\chi_k$) against the fixed $1-\beta_1=0.1$ of both: CE, SOAP 0.046–0.224 and Adam 0.038–0.241; MSE, SOAP 0.077–0.681 and Adam 0.016–0.741 [F5, AF2].
+- *Reading (interpretation):* all four pooled stand-in gain ranges (E4) contain the fixed value 0.1, and the ranges of the two optimizers overlap on each loss; the facts do not say whether the difference from the fixed value matters (on hold as OH5, for SOAP only) [F5, AF2, OH5].
 
 ## Side by side at equal training flops (3 seeds; one bench, one size)
 

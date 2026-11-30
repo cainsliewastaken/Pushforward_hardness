@@ -27,6 +27,8 @@
 
 Compare Adam's $1-\beta_1=0.1$.
 
+ *(Label, knowledge admin k5, 2026-11-29, RULINGS L23/L189):* this is the pooled weight-basis estimator $1-\sum\varsigma^2/\sum\nu^2$ (ESTIMATORS E4), a stand-in; it is **not** BEST_STEP Theorem 12's per-kernel-mode $\chi_k$, whose per-mode form is proved for squared error only (BEST_STEP §8, line 189), so on CE it has no theory counterpart.
+
 ## AF3. Published Adam, rate swept at 3 seeds, 600 steps (measured; A3 stage 1)
 
 **Optimizer:** `torch.optim.Adam` from the Shifter image (torch 2.10.0a0+a36e1d39eb.nv26.01, `torch/optim/adam.py` md5 8216551e…), unmodified: betas (0.9, 0.999), eps 1e-8, weight decay 0, linear decay to 0 over K steps. Harness `bench/bso.py` `run_adam` (same start, `make_pool` batches, held-out set and end ÷ floor as F1c). **Labels:** 3 seeds (5, 6, 7), one bench, one size; CE tuned rate located; **MSE preliminary** (the tuned rate is within one standard error of its lower neighbour, and the spread is large, as for SOAP in F1c).
@@ -74,7 +76,7 @@ Compare Adam's $1-\beta_1=0.1$.
 
 **Side by side with published SOAP per step** (both 600 steps; SOAP F1c; flops differ: Adam 2.718e11, SOAP 3.753e11): CE Adam 0.02 1.3748, SOAP 0.025 1.3419, Adam minus SOAP +0.0329 (se 0.0013, 0/3 seeds with Adam lower); MSE Adam 0.01 16.2942, SOAP 0.015 10.8754, +5.4188 (se 1.4955, 0/3).
 
-**Predictions** (A3 contract, theory admin P1/P2): P1 CE rate 0.005–0.01 — missed (0.02); mean 1.36–1.42 — met (1.3748). P2 MSE rate 0.003–0.01 — met (0.01); mean 11–16 — missed (16.2942). Recorded for the theory admin (R-H2b), not judged here.
+**Predictions** (A3 contract, theory admin P1/P2): P1 CE rate 0.005–0.01 — missed (0.02); mean 1.36–1.42 — met (1.3748). P2 MSE rate 0.003–0.01 — met (0.01); mean 11–16 — missed (16.2942). Recorded for the theory admin (R-H2b), not judged here. *(Label, knowledge admin k5, 2026-11-29, RULINGS L191):* BEST_STEP gives no statement about the end loss (§8, line 191), so these end-loss predictions are predictions from facts and judgement, not theory results; "met"/"missed" scores them as such.
 
 *Interpretation (open):* Adam's MSE runs show the same kind of non-monotone, seed-dependent rise above the tuned rate that F1c and F14 show for SOAP; whether it has the same cause is not known (task A2 covers SOAP only).
 
@@ -94,6 +96,6 @@ Compare Adam's $1-\beta_1=0.1$.
 | MSE | 0.015 | 16.0930 / 14.2524 / 12.3295 | 14.2250 | | | |
 
 - Best Adam rate at $K_A$ is inside the three-rate range on both losses (CE: 0.015 +0.0187, se 0.0007; 0.03 +0.0312, se 0.0050; MSE: 0.007 +1.3866, se 0.2100; 0.015 +2.3100, se 0.6225; all 3/3 seeds).
-- **Predictions** (A3 P3: CE SOAP lower by 0.01–0.05 at 2 SE; MSE undecided): CE missed (Adam lower by 0.0194, 3/3 seeds); MSE missed (SOAP lower by 1.0396, about 2.2 se, 0/3). For the theory admin (R-H2b).
+- **Predictions** (A3 P3: CE SOAP lower by 0.01–0.05 at 2 SE; MSE undecided): CE missed (Adam lower by 0.0194, 3/3 seeds); MSE missed (SOAP lower by 1.0396, about 2.2 se, 0/3). For the theory admin (R-H2b). *(Label, knowledge admin k5, 2026-11-29, RULINGS L191):* BEST_STEP gives no statement about the end loss (§8, line 191), so these end-loss predictions are predictions from facts and judgement, not theory results; "met"/"missed" scores them as such.
 
 *Interpretation (open):* none yet. The difference on each loss, and why its sign differs between CE and MSE, is unexplained (see SUMMARY: needs an active task).

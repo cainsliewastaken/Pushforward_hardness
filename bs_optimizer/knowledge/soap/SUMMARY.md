@@ -41,7 +41,7 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 
 ## Other measurements (preliminary)
 
-- Measured gain $\chi$ along SOAP, from step 105: CE (rate 0.02) 0.046–0.224, MSE (rate 0.01) 0.077–0.681, against SOAP's fixed $1-\beta_1=0.1$ [F5].
+- Measured gain along SOAP (the pooled weight-basis estimator, a stand-in, not Theorem 12's per-kernel-mode $\chi_k$), from step 105: CE (rate 0.02) 0.046–0.224, MSE (rate 0.01) 0.077–0.681, against SOAP's fixed $1-\beta_1=0.1$ [F5].
 - Maximum $\eta p\lambda$ (noise-inflated): CE (rate 0.02) 0.015–4.04; MSE (rate 0.01) 1.0–29.2, with 29.2 at step 125 [F9].
 - On the diagonal quadratic model, which failed validation at one state, SOAP's average is stable for $\eta p\lambda<38$, and with transport only for $\eta p\lambda<2$ [F9, F6, OH4].
 - The diagonal (weight-basis) order-1 model has the wrong sign for 2 of 3 steps at one state [F6, OH4].
@@ -85,6 +85,6 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - Why the one-step tail estimate (0.0353 mean ÷ floor) and the end-loss effect of greedy tail steps (−0.0046 and −0.0057) disagree in sign: no task yet; BEST_STEP §8 covers nothing beyond one step [F16, F17].
 - Why θ_150's $L_F$ is 3.045070 in F18 and 3.045327 in F13 at the same set seeds, and θ_500's $L_D$ 2.548147 against 2.549817: known gap KG2; until it is recorded, numbers from the two paths are not compared [KG2, F13, F18, F20].
 - Whether the 1024-sequence set D stands for the data: never checked; differences below about 1e-4 nats are not read [KG1].
-- The root test's error at edge and solver points is not validated: the 24→32 gap is up to 12.5% there, against 2–9% at SOAP-sized steps [KG3, F18].
+- The root test has no validated error bound against R anywhere; its 24→32 gap (a self-consistency spread) is up to 12.5% at edge and solver points, against 2–9% at SOAP-sized steps [KG3, F18].
 - Whether orders 2–3 change the ladder's rung at θ_150: A1 stage 2 (orders 2 and 3 did not move) [F19].
 - Corner c (residual 3.41 at θ_150, 0.77 at θ_500; m partly in the null directions of $G_D$) is a stand-in; O with a null-projected, converged solve is not yet measured: no task yet [F20].

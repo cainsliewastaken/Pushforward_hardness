@@ -111,6 +111,8 @@ $\chi=1-\sum\varsigma^2/\sum\nu^2$ pooled per tensor, weighted by gradient energ
 
 Compare SOAP's $1-\beta_1=0.1$. Logs `bso_diag/`.
 
+ *(Label, knowledge admin k5, 2026-11-29, RULINGS L23/L189):* this is the pooled weight-basis estimator $1-\sum\varsigma^2/\sum\nu^2$ (ESTIMATORS E4), a stand-in; it is **not** BEST_STEP Theorem 12's per-kernel-mode $\chi_k$, whose per-mode form is proved for squared error only (BEST_STEP §8, line 189), so on CE it has no theory counterpart.
+
 ## F6. A per-direction (diagonal, weight-basis) order-1 model of SOAP fails validation (measured; one state: CE, rate 0.02, step 105)
 
 Predicted against measured one-step decrease on 2048 fresh sequences:
@@ -130,6 +132,8 @@ Script `bench/xmodel.py` (as F4). **Session output only, not saved.**
 ## F7. Within the diagonal model, which failed validation at one state (on hold, OH4), SOAP's per-direction step is far shorter than that model's optimum (measured; same state)
 
 $x_k=a_k\lambda_k/\chi_k$, weighted by attainable decrease, has quantiles 0.0125 / 0.023 / 0.044 / 0.081 / 0.14 (10/25/50/75/90%).
+
+*Label (knowledge admin k5, 2026-11-29):* here $\lambda_k$ is an estimate of diag G in SOAP's basis (4 sampled-output readings), and $\chi_k$, $\varsigma_k^2$ are per-weight-basis-direction estimates inside the failed diagonal model: stand-ins, not Theorem 12's per-kernel-mode $\chi_k$ or Theorem 11's $\varsigma_k^2$.
 
 Weighted log-log slopes against $\lambda$: $\varsigma^2$ 0.98, $\bar g^2$ 1.10, $x$ 0.44, $\chi$ 0.07.
 
@@ -164,7 +168,7 @@ Notes:
 - MSE 300: SOAP's own decrease was negative there, so the ratios are meaningless.
 - MSE 50: SOAP's actual step was 26× past the estimated edge (rate 25.8), and every direction kept inside the estimated R got only 0.05–0.80 of SOAP's decrease. That cuts against using the estimated R as a cap (USER_RULES A7: reported).
 
-*Interpretation (open, one draw per state):* the quality of the gradient estimate dominates the per-step decrease. At CE 150 / 300 / 500 and MSE 500, a sharper operator on the batch gradient alone gets worse with more iterations, which is consistent with BEST_STEP Theorems 9, 10 and 12. This is **not** universal: CE 50 is flat (2.0 / 2.0 / 1.7) and MSE 150 rises (0.9 / 1.3 / 2.5). The 1024-sequence gradient uses 32× the data, so it is not what memory gives.
+*Interpretation (open, one draw per state):* the quality of the gradient estimate dominates the per-step decrease. At CE 150 / 300 / 500 and MSE 500, a sharper operator on the batch gradient alone gets worse with more iterations, which is consistent with BEST_STEP Theorems 9, 10 and 12. *(k5, 2026-11-29: Theorem 12 is a squared-error, per-kernel-mode statement; on the CE states it is not a theory result, BEST_STEP §8 line 189, so the CE part of this reading rests on Theorems 9–10 only.)* This is **not** universal: CE 50 is flat (2.0 / 2.0 / 1.7) and MSE 150 rises (0.9 / 1.3 / 2.5). The 1024-sequence gradient uses 32× the data, so it is not what memory gives.
 
 **Note (2026-11-28, A1 stage 1a; added, F8 unchanged):**
 - F8's points were not root-tested. At CE θ_150, rate 0.025, 0.999 of the linearised edge along the pcg2 direction lies outside the root-test estimate ($\hat\rho_D$ 0.839 / 0.839 at orders 24 / 32). Along `ceiling`'s step, the position is undetermined (1.0125 / 0.9184) [F12]. So the qualifier "inside the *estimated* R" matters, and F8's ratios may include steps beyond R. Whether they do at F8's own states, against R from the exact source zeros, is task A1-T-rootlin (rescoped).
@@ -172,7 +176,7 @@ Notes:
 
 ## F9. $\eta p\lambda$ per direction along SOAP (measured; the maximum is noise-inflated)
 
-Here $\eta p$ is SOAP's per-direction step size and $\lambda$ the Gauss–Newton diagonal from 4 sampled-output readings (diag audit S2).
+Here $\eta p$ is SOAP's per-direction step size and $\lambda$ an estimate of diag G in SOAP's basis from 4 sampled-output readings (a stand-in for the Gauss–Newton diagonal) (diag audit S2).
 - **CE, rate 0.02:** max 0.015–4.04.
 - **MSE, rate 0.01:** max 1.0–29.2 (29.2 at step 125).
 
@@ -247,7 +251,7 @@ Rounded, for summaries: CE tuned mean 1.3419; MSE means 10.88 at 0.015, 19.67 at
 - Seed 5 at the three rates not rerun in F1b matches F1's figures (18.46, 61.3 and 92.8) at their printed precision. That comparison was made by hand. *Correction (2026-11-29):* those figures do have a json, `bso_soap_mse.json` (F1 source ᵈ), which matches F1c's seed-5 values 18.4580, 61.3461, 92.7876 to 4 decimals.
 - These 4-decimal matches are consistent with deterministic runs; they do not prove it.
 
-**Predictions** (A1 stage 0b contract), all met:
+**Predictions** (A1 stage 0b contract), all met. *(Label, knowledge admin k5, 2026-11-29, RULINGS L191):* BEST_STEP gives no statement about the end loss (§8, line 191), so these end-loss predictions are predictions from facts and judgement, not theory results; "met"/"missed" scores them as such.
 - the worker's: the repeated values match, and the tuned rates are unchanged;
 - the theory auditor's: MSE 0.003 at seeds 6 and 7 "about 15.3 and 16.9", measured 15.3589 and 16.9054; MSE 0.1 and 0.3 at seeds 6 and 7 "about 50–90", measured 62.9485–90.2779, the top value 0.3 above that range.
 
@@ -354,7 +358,7 @@ The rows are the points. The columns are the largest linearised per-source rate 
 
 ## F15. SOAP's steps in the MSE failure pairs against the root-test estimate of R (measured; A2, steps 1–150)
 
-**Source:** `active/inbox/2026-11-29_worker_A2-result.md`. **Labels:** measured; each pair is one seed: **preliminary**. $m_B=1/\hat\rho_{24}$ is the **root-test estimate** of where R ends along SOAP's step [truncation: finite $K=24$], on the batch. Its 2–9% error was measured at a step inside the estimate ($\hat\rho\approx2.5$, F10/F12); it is **not validated** at the radii here ($\hat\rho$ down to about 1e-3), so values in the hundreds are orders of magnitude, not numbers. Never "R".
+**Source:** `active/inbox/2026-11-29_worker_A2-result.md`. **Labels:** measured; each pair is one seed: **preliminary**. $m_B=1/\hat\rho_{24}$ is the **root-test estimate** of where R ends along SOAP's step [truncation: finite $K=24$], on the batch. Its 2–9% 24→32 change (a self-consistency spread, not an error bound against R; KG3) was measured at a step inside the estimate ($\hat\rho\approx2.5$, F10/F12); it is **not validated** at the radii here ($\hat\rho$ down to about 1e-3), so values in the hundreds are orders of magnitude, not numbers. Never "R".
 
 **Provenance** (`$SCRATCH/hn_logs/bso_A2_steps/provenance.txt`): host nid200345; commit 4bec5b8 on bs-optimizer, clean `bs_optimizer/` tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_112043_nid200345.log`); `F1C JSON OK`; `PROVENANCE UNCHANGED`; `A2_STEPS OK`. md5s: `run_a2_steps.sh` 2941ce24…, `a2_steps.py` 1af79b5a…, `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `bso.py` 567a977a…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; contract v3 `active/inbox/2026-11-29_worker_A2-contract-v3.md` c6ad8864…. Results `results_s{5,6,7}.json` 6c0e624e…, 72cff280…, 7977863b… (re-checked). Analysis `$SCRATCH/hn_logs/held/a2/analyze_a2.py` 38e2f2f8732e77f9e29caaf25a094a07 (outside the repo; md5 recorded), output `analyze_a2_out.txt` 51266b5fe00b33bf88205da93e5a7d13 (re-checked). Reproduction gate: held-out at steps 10–150 equal to F1c (relative 0.0) in all 8 runs. **Audit status:** no audit of contract v3 is on file in `active/audits/` (the worker says so too).
 

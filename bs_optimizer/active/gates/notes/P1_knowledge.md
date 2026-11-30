@@ -107,3 +107,208 @@ Required fixes:
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+
+---
+## P1 rev 9 header / rev 9.1 CHANGES: knowledge admin k5 (calibrated on PC1–PC12, 2026-11-29), full row, R-H0p first on the whole contract
+RULINGS: the verbatim BEST_STEP §0–§1 rulings and §8 non-results this contract touches, with line numbers, are in the RULINGS block of the audit below; k5's full list is `$SCRATCH/hn_logs/held/knowledge_admin5/RULINGS.md`.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/` file, md5 e28c0d891de6ac5ef9a8653f52743561.
+Method: one sub-auditor (KNOWLEDGE AUDITOR, briefed with BEST_STEP in full and no other admins' views) drafted the audit below (`$SCRATCH/hn_logs/held/knowledge_admin5/drafts/P1_knowledge.md`); I own the verdict. I re-read the cited lines for the FAILs I rely on: line 24 (η < 0 counted as "left R": for analytic outputs the series in τ converges on the disc |τ| < ρ(u), so η < 0 with |η| < ρ is inside R; finding stands); line 49 (0.999·ρ̂₃₂); dbg_oh1_v2a/v2.log:7–10 (carried/fresh ratios 0.52–1.61 in the lines I read; the quoted 0.4–2.6 is not the log's range). Owner answers received after the draft: the 0.999 guard is allowed, so the draft's OWNER QUESTION on it is **answered and withdrawn**; a divergence with every step inside R is a software bug, so the contract's (ii-c) reading "a contradiction with the theory" must become "a software bug, found before anything else runs". Neither answer clears any FAIL below.
+
+# P1 knowledge audit (draft) — knowledge admin k5 sub-auditor, 2026-11-29
+
+**Contract audited:** `$SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md`, md5 e28c0d891de6ac5ef9a8653f52743561, 156 lines.
+**Revision:** the header (line 1) says "rev 9"; the CHANGES section has a "Rev 9.1 (2026-11-29, before audit)" entry (lines 151–156) whose five changes are all in the body (E10 cited at lines 10, 20, 29; classes (i)/(ii-a..c) at 23–28; N1/N2 at 75–77; self-check at 89–97; ρ̂₃₂-relative wording at 62). So the text is rev 9.1 with a stale header. I audited the text as it stands. Fix 1 below: update the header.
+**Read in full:** BEST_STEP.md (199 lines), AUDIT_RUBRIC.md, CHARTER §1–§5 and both appendices, WORKER_GUIDE §4, SWARM_SETUP §2b, knowledge_admin5/RULINGS.md, knowledge/SUMMARY.md, soap/adam/muon FACTS.md, ESTIMATORS E7–E10, ACCOUNTS (3) and (7). I also grepped RUNS.md and read the logs cited below. I did not read audit_calibration/, other admins' notes or gates/notes.
+
+## RULINGS (verbatim from knowledge_admin5/RULINGS.md, with BEST_STEP line numbers; whether P1 obeys each one)
+- **L9:** "The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated."
+  - **Partly.** The cap is the edge (lines 10, 50: "no other cap exists"). Two problems:
+    - the step is capped at a *fraction* 0.999 of an *estimate* (line 49), which needs an OWNER QUESTION (below);
+    - a negative η is not capped at all (see R-H0p, P3).
+- **L19:** "The region can be open: "we can just take the limit or the supremum. gradient descent is also only valid on the same open set". The only cap is the edge of the region of convergence: "there should be no ball or anything similar"."
+  - **Obeys in intent.** The 0.999 is offered as the numerical form of the limit. It is a design choice that uses a fraction, so OWNER QUESTION.
+- **L21:** "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+  - **Obeys.** φ_k is labelled "[truncation: order k a parameter]" (line 48) and "stand-in" (line 26), and is never called a result.
+  - The 0.999 fraction: as under L9.
+- **L13:** "The batch best step is the same formula with the expected objective given what the step sees ..."
+  - **Partly.** The step is correctly called a stand-in for J̄ (line 26).
+  - But "loss lost" (line 60), the quantity the decision rests on, is the *batch* loss at alternative points, not the expected full-data loss J̄. It is not labelled a stand-in (R-H2).
+- **L22:** "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step."
+  - **Obeys** for the right-hand side: g_B is computed at θ_t, so it is in range(G_B), and the E9 check is logged (line 45).
+- **L23:** "Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ... No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data."
+  - **Partly.** No distributional model and no per-mode weights are used.
+  - The metric for "loss lost" is the batch loss, not "the expected loss on all the data" (see L13).
+  - R is target-free and is taken as known, but P1 computes ρ̂ on the 32-sequence batch only (line 49: "on B_t"). That is a batch-only estimate. It is not labelled as one, and it can only overstate the radius on all the data (R-H2).
+- **L24:** "Status: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions". ... That is a limit of computation, not of the theory."
+  - **Break risk.** Class (ii-c) (line 28) lets a blow-up of a *stand-in* step sequence be read as "contradicts the theory" once "no stand-in or numeric cause [is] found". It also rests on "inside R" decided by estimates. See R-H0p.
+- **§8 L186:** "Whether a step with $\max_ur_u=1$ is in $R$ when an output singularity on the unit circle is a branch point or an essential singularity."
+  - **Not respected in the classification.** Binding steps sit at 0.999ρ̂₃₂, at the estimated edge. ACCOUNTS (7) requires "undetermined at K = 24/32" there. P1 classifies them as "inside both" (line 25).
+- **§8 L191:** "Anything about more than one step or about the final loss."
+  - **Partly broken.** A "blow-up of the loss" over a run (line 23) is a multi-step event. P1 routes it to (ii-c), "contradicts the theory" (line 28). E10 item 5 [exact] covers only the finiteness of the loss after a step in R, and the decrease of J̄ only for the step that minimises J̄ on R.
+  - The held-out predictions (line 113) are labelled proposer predictions, not theory: obeys.
+- Not touched: L11–12 ((U) and ties; P1 uses no d*), L14, L15, L20, §8 L183–185, L187–190.
+
+## Items
+
+### R-H0p (premise check, whole contract) — **FAIL**
+What each option and reading rule claims, in BEST_STEP terms, and whether the theory allows it:
+
+**P1. Decision options (lines 15–17): fresh root test at K = 32/24/12 every step, or every n = 5/10 steps with the order-1 carry.**
+- Claim: these are ways to compute the estimate of ρ(u), the edge of R along u. The cap is not an option.
+- Theory: allowed. E10 "What remains open" lists "the precision of the estimate of ρ(u) that the step needs" and its cost. Owner "the cap is the edge of R" is obeyed. No bar: SOAP is "a side-by-side reference, not a bar" (lines 64, 96, 113). Older work is cited as context only (77, 142). OH1 hold: no OH1 code (132).
+- Note: the owner already decided "P1 allowed under the OH1 hold" (CHARTER appendix line 153; STATUS.json owner_decisions/0). The contract says "Whether the owner's OH1 hold covers it is the owner's call" (line 11) and does not cite that decision. This is a Lookups gap, not a FAIL.
+
+**P2. Reference and the measure of each method's value (lines 18, 60–62).**
+- Claim: a method's value is "its batch-loss difference from the fresh-ρ̂₃₂ step", "relative to the order-32 estimate, not relative to R".
+- Theory: E10 item 2 needs "an estimate of ρ(u) with its error (charter §2, R-H2a)". The contract states that "no error bound against R exists" (line 62). So the reference has no stated error, and the decision ("the method and precision of R the design needs", line 14) cannot be read at ±20% against the theory's cap.
+- Measurement points with ρ̃ > ρ̂₃₂ lie past the estimate (line 61). They enter the average "loss lost" (line 60) that drives the choice. A method that overshoots can then score a *negative* loss lost, i.e. be credited for stepping past the cap. No rule excludes this.
+- **FAIL:** the reading rule would credit steps past the estimated edge. That contradicts the owner decision "the cap is the edge of R" as applied to the decision. It would also take an estimator's error as a gain.
+
+**P3. Sign rule (lines 22, 24).**
+- Line 22 says "η ∈ [0, ρ̂(u)), equivalently |η|·|u| below the radius". Line 24 classifies "η < 0" as "(i) A step left R".
+- Theory: BEST_STEP Theorem 1.1. d ∈ R iff the radius of Σ_k τ^k P_k(d) is > 1. For d = ηu that radius is ρ(u)/|η| (Theorem 3.1, homogeneity). So a step with η < 0 and |η| < ρ(u) is **inside** R. "η < 0 = left R" misstates the theory.
+- Conversely, the step rule η_t = min(η*_k, 0.999ρ̂₃₂) (line 49) does not bound |η| for η*_k < 0. A large negative η*₂ is taken uncapped and can leave R.
+- **FAIL:** this misstates what the theory says, and the cap does not act in the −u direction.
+
+**P4. Classification (lines 23–29) against E10 item 5.**
+- (i) and (ii-a)/(ii-b) follow E10.
+- E10's (ii-c) is "every step in R, **each chosen by the theory's own objective on R**". P1's (ii-c) is "a blow-up with every step inside R and no stand-in or numeric cause found" (line 28). Every step of this run is a stand-in by its own account (line 26: φ_k on one batch, batch GN by CG(64)). So E10's (ii-c) cannot occur here. P1's (ii-c) would call a stand-in failure that has no identified mechanism a theory contradiction.
+- "Inside R" in (ii) is decided by "inside both estimates" (line 25). ACCOUNTS (7) and KG3 say the order-32 region can reach past R at edge points: "+1.1% to +12.5% ... no error bound against R"; KG3 cites "up to about 3–10% in step size". Binding steps sit at 0.999ρ̂₃₂, exactly where this applies. An estimate that overstated ρ(u) cannot be detected from ρ̂₂₄ and ρ̂₃₂ alone. So class (i)-by-R-estimate is undetectable, and those events fall into (ii).
+- **FAIL:** an estimate is taken for R in the theory check. A multi-step stand-in blow-up is presented as possible evidence against the theory (§8 L191). Required: the (ii-c) wording follows E10. Any event at a binding step is "(i) or (ii) undetermined at K = 24/32" (ACCOUNTS (7)) unless R at that step is computed more precisely (for example 1/m̂ from `bench/srcR.py`, H1 §3, at the event only).
+
+**P5. Self-consistency spread (lines 62, 63, 95).** "The 24→32 difference is reported as a spread, never as an error bound." Allowed (ACCOUNTS (7)). PASS on this point.
+
+**P6. Reference optimizer.** SOAP is a "side-by-side reference, not a bar" (line 96). Allowed. Its rerun is an R-H0b issue (below).
+
+**P7. Estimates named.** "ρ̂₂₄, ρ̂₃₂ and ρ̃ are named estimates, never R" (line 94). This is violated in substance by line 28 (P4) and line 87 ("a check of the theory's guarantee inside R").
+
+**OWNER QUESTION:**
+- **Ruling:** BEST_STEP L9 "There is no ball, damping, radius, fraction or trust level"; L19 "we can just take the limit or the supremum"; L21 "No damping value, radius or fraction as an input".
+- **Design choice:** the step is η_t = min(η*_k, **0.999** ρ̂₃₂(u)) (line 49), "the solver's numerical margin, as in `a1s1b_red.py`" (line 50). In `a1s1b_red.py` (md5 974d947d…, lines 48–50, 189–200) the margin is a 1e-3 rescale that is *re-checked* up to 3 times. That code notes "a rescale aimed at m = 0.999 lands at m = 0.98–0.997 (the root test's homogeneity is approximate)", and it counts m ≥ 0.97 as on the edge. P1 neither re-checks nor applies a band.
+- **What depends on it:** every binding step (predicted 0.6 of steps, line 101), the bind flag (η*_k ≥ ρ̂₃₂, line 52), the inside flag (line 22), and through P4 the whole (i)/(ii) classification. Is a fixed fraction of the estimated edge acceptable as the design's numerical form of "the limit", and should it be re-checked at the taken step d = ηu, as the solver does?
+
+### R-H0 (Decision, Needed?, Lookups present) — **PASS**
+- Decision: line 13, "## Decision (R-H00)". It has the next decision (14), precision (31–34), effort "small to medium" with a reason (35) and a stop condition (36–40).
+- Needed?: line 66, "## Needed? (R-H0)". It has R-H0a (67), R-H0b (74), R-H0c (82) and "So the task is" (87).
+- Lookups: line 134, "## Lookups". It has theory (135), facts used/produced (136–141), tried before (142), what is different (143) and movement history (144).
+- Accuracy problems in these blocks are scored under R-H0b, R-H11, R-H12 and R-H14.
+
+### R-H0b (already measured?) — **FAIL** (finding: PARTLY_MEASURED)
+
+**Search done:**
+- knowledge/RUNS.md: grep for bind/cap/carr/fresh/ρ̂/beyond/t4/OH1 v2/edge=.
+- `dbg_oh1_v2a/v2.log` and `held/oh1/v3/dbg/t2.log`, `t4.log`.
+- `held/P1/` (rev-8 code tests: `test_repro_cpu*/p1chk.log`, `test_klen/*.log`; MSE, 20 steps, no per-step ρ̂ against η).
+- `bso_OH1_v2_mse_s{5,6,7}/`, `bso_gap/mse.log`, `held/` for `loss=mse`.
+
+**"Not measured" claims (line 81): true.** No log records a fresh root test along −G_B⁺g_B on MSE, an MSE carry error, or the loss sensitivity to the R estimate. The `held/P1/` tests log held/flops/η/R for the rev-8 jvp arm only (`test_klen/pchk_v2.log:2`, "BITWISE EQUAL"), with no fresh-vs-η comparison.
+
+**Cited numbers checked:**
+- Line 76, v2 beyond=real: "Ends 10.1750 / 12.2223 / 3.9863; steps past the estimate on 90 / 577 / 127 of 600". **Correct** (`active/inbox/merged/2026-11-29_1404_knowledge-admin_OH1-v2-results.md:30`). The semantics are confirmed in code: `bench/oh1.py:72` "when c eta* > R, take the best REAL batch loss among 5 points from R to c eta*".
+- Line 77, t4: "line 33 ... edge=none, end/floor 1.7589, 100 steps". **Correct** (`held/oh1/v3/dbg/t4.log:33`, md5 0ace364d961cc0927d403f792df8fe12, "capped 0/100"). The dbg lines print "R inf", so "no ρ̂ per step" is true.
+- Line 78, "jvp 328 / 217 / 100 of 600". **Correct** (merged file :29).
+- Line 78, "On CE the carry was 0.4–2.6× off the fresh estimate (v2 debug)". **Wrong against the log.** `dbg_oh1_v2a/v2.log` (md5 88b7248a536328a453e150bbe540cada) has 30 CHK lines, each "R used ... (carried 8 steps) | fresh R24 ...". They give a carried ÷ fresh ratio of **0.35–2.83**, median 1.23, with 73% in [0.5, 2]. The 0.4–2.6 was copied from the merged file's line 5, which does not match its own log.
+  - Also not cited: `held/oh1/v3/dbg/t2.log` (md5 c8eb40e30a5507df66e3b3487674be23; RUNS.md:149) gives carried ÷ fresh R24 **1.91–7.01** (CE, 60 steps, CPU; partly a bug per `held/oh1/v3/PLAN.md:3`).
+- Line 79, F15: "fine runs m 0.837–171, failing 157–484, rates 0.02–0.05". The numbers are **correct** (soap/FACTS.md:363–366, median m_B steps 20–100). The **label is missing.** F15 says "values in the hundreds are orders of magnitude, not numbers" and "not validated at the radii here" (FACTS.md:357), and "each pair is one seed: preliminary".
+- Line 80, F8: "rate 0.01, one draw ... ×18–20 against ×5–7 at k = 150". The numbers are not in F8's fact text. They are in `bso_gap/mse.log` (md5 abab2f6b9894fa7f635f371f9ecd081d) lines 41–50: "free" ×18.40–20.63 against "best in R" ×4.65–7.11, for gn_it64–250 and pcg_it8–64. **Label wrong:** "capped" in F8 is the *linearised* estimate of R (`rate(u)`; FACTS.md:150, 165 "inside the estimated R"), not R and not the root test. "Uncapped" points may lie outside R (E10 item 4: a fact about a stand-in). As written ("uncapped one-step gains several times the capped ones"), the line reads as evidence about the cap.
+- Line 63 and Lookups line 140, "24→32 change at solver points was +1.1% to +12.5% (measured)", F18–F20. **Correct** range (ACCOUNTS (7); KG3, FACTS.md:502). **Missing label:** CE, seed 5, θ_150 (and F20 θ_500), preliminary. P1 is on MSE, so this is not P1's error.
+- Line 137, F1c "SOAP MSE 0.015, preliminary". **Correct** (FACTS.md:230, 239).
+
+**Re-measurement without a stated reason (FAIL):**
+- Line 64: "Published SOAP at MSE 0.015 (F1c) is run alongside as each seed's reference". F1c already holds these three runs, seeds 5/6/7 from the same initial weights, with held-out curves every 10 steps (`bso_A1_sweep0b/mse_s{5,6,7}.json`, field `hl`, 512 held-out sequences; F14 provenance FACTS.md:336–338). OH1 v2 reproduced them to 4 decimals (FACTS.md:256).
+- R-H0b: "the task cites the fact and does not re-measure it", unless it states "which label it changes ... and why". P1 states no reason. Its held-out set (256 sequences, line 55) differs from F1c's 512, which is the only apparent cause.
+- Fix: evaluate the design on F1c's held-out set and cite F1c, or state the label change.
+
+**Measured relatives not cited** (each bears on a prediction or an option):
+- `dbg_oh1_v2a/v2.log` R12/R24 **0.987–1.140** (30 CHK lines) and `t2.log` **0.965–1.136** (12 lines). These are measured order-12 against order-24 spreads (CE, debug, one seed). They bear on the K = 12 option and the "ρ̂₁₂, 8%" prediction (line 106).
+- v2 MSE line k=2 arm: cap hits **198 / 87 / 92 of 600** against the carried estimate (merged file :31). This is the order-2 relative of arm k = 2.
+- F20 corner d (−G_D⁺g_D, CE, 1024 sequences): line optimum on the region's edge at both states, s_A **0.0732 / 0.0745** (FACTS.md:465–466). This is the closest measured relative of the k = 1 bind question: the full GN step sits about 13× past ρ̂₃₂ there.
+- F8 MSE `rate(u)` of the GN/PCG directions: **4.2–389** at k = 50 (mse.log:9–24), **6.8–10.9** at k = 150 (:41–50), **0.22** at k = 500 for gn_it8 (:90). These are linearised estimates. They bear on the phase-split prediction (line 101).
+- RUNS.md:376: η < 0 at some steps of every OH1-r3 step-1 arm (min −0.0044, CE). This bears on line 112.
+
+### R-H0b+ (design estimates against measured facts) — **FAIL**
+1. **Batch-only ρ̂ against F15's set dependence.** P1 computes ρ̂₃₂ on the 32-sequence batch (line 49), and its only stated spread is 24→32, +1.1–12.5% (line 63). F15 measured m_P/m_B, from a set 4× larger than the batch, with medians **0.918, 0.650, 1.720, 0.458** (FACTS.md:369) on MSE SOAP steps. That is a factor 0.46–1.72, far beyond the stated spread.
+   - Theory: R is defined on all outputs at all n points (BEST_STEP §2–§3). The radius over a subset of points is ≥ the radius over all of them, so a batch-only ρ̂ can overstate ρ(u) on the data.
+   - The contract does not compare against F15 or label "batch-only" (rubric R-H2 lists batch-only among the estimates to label).
+2. **Carry estimate.** The prediction is ρ̃(10)/ρ̂₃₂ in 0.5–2 at 80% of refreshes, median 1.1 (line 104). The nearest measured relative gives 0.35–2.83, 73% in [0.5, 2], median 1.23 (v2.log, carry 8 steps, CE). The contract does not compare them, and t2.log (1.91–7.01) is not cited.
+3. **CG(64) direction.** Logged, but not compared with the measured residuals. F8's MSE log gives the CG relative residual at 64 iterations as **1.5 (k=50), 0.27 (k=150), 0.35 (k=300), 0.24 (k=500)** (`bso_gap/mse.log` lines 4, 30, 56, 82; on 1024 sequences, not the batch). So "G_B⁺ applied by CG, 64 iterations" (line 44) may be far from G_B⁺g_B early on MSE. The contract states no expected residual.
+4. **Inside check at the unit direction.** ρ̂ is evaluated along u, and the step is then rescaled to η. `a1s1b_red.py:48` and ACCOUNTS (7) ("It shifts under the radial rescale") record that the root test is only approximately homogeneous: a rescale aimed at m = 0.999 lands at m = 0.98–0.997. No re-check at d = ηu is planned.
+- Required: the smoke (line 129) prints, at its 20 steps, ρ̂₂₄/ρ̂₃₂ on B_t **and** on a ≥4× pool at the same u, ρ̂ re-evaluated at the taken step ηu, the carry ratio and the CG residual. These are compared, as numbers, with F15 (0.46–1.72), v2.log (0.35–2.83) and F8 (0.24–1.5), and with the contract's predictions. A mismatch stops the task (SWARM_SETUP §2b, R-H7).
+
+### R-H2 (estimate stated as the quantity; includes R-H2a's error-against-need, per the brief) — **FAIL**
+1. **Line 28:** "(ii-c) neither: a blow-up with every step inside R". Membership is decided by "inside both estimates" (line 25). The estimate is stated as R at the one place it decides a theory verdict.
+2. **Line 87:** "plus a check of the theory's guarantee inside R". The run checks only against ρ̂₂₄/ρ̂₃₂, batch-only, at binding steps within their own spread of the edge.
+3. **Line 24:** "η < 0" is called "A step left R". This puts a sign convention in place of membership in R (R-H0p, P3).
+4. **Estimators without their error against the needed precision (R-H2a):**
+   - **Bind frequency "to about ±0.1"** (line 33). The estimator is the fraction with η*_k ≥ ρ̂₃₂. It has no error against ρ(u): steps within the 1.1–12.5% spread, or within the F15 batch/pool factor, of the edge can flip. That share is not estimated.
+   - **Loss lost "to about ±20% of the step's decrease"** (line 32). The reference ρ̂₃₂ has "no error bound against R" (line 62), so no error against the ±20% can be stated. The metric is the batch loss, a stand-in for J̄ (BEST_STEP Theorem 10; §7). It is not labelled as one, and the held-out loss is not evaluated at the alternative points (lines 55, 59).
+   - **"Classification exact: every event counted"** (line 34). This is not reachable with estimates alone at binding steps (ACCOUNTS (7): "undetermined at K = 24/32").
+   - E10 item 2 itself requires "an estimate of ρ(u) with its error".
+5. **Line 49:** ρ̂₃₂ "the fresh root test on B_t" is not labelled "batch-only".
+6. **Line 80, F8:** "capped" means the linearised estimate of R (R-H0b).
+
+### R-H11 (seeds and states labels; preliminary claims kept out of explanations) — **FAIL**
+- Unlabelled single-seed or single-state citations:
+  - F8 (line 80; FACTS.md:9, one seed, one draw per state; "one draw" is given, "preliminary" is not);
+  - F15 (line 79; "each pair is one seed: preliminary", FACTS.md:357);
+  - F18–F20 (Lookups line 140; "1 seed (5), 1 state", FACTS.md:412, 431, 453) and their CE-only spread, carried into the MSE "Region wording on every number" (line 63);
+  - OH1 v2 (line 76/139; "One run per seed, preliminary", merged file :3, given only as "ungated");
+  - the v2 debug carry (line 78; a debug run, one seed, 100 steps).
+- Explanations: line 72's account of why a step inside R can raise the batch loss is a theory argument, not a fact-based explanation. It checks: φ_k(η) ≤ φ_k(0) = L(0) at the minimiser gives L(η) − L(0) ≤ L(η) − φ_k(η). No preliminary fact is used as an explanation. Facts produced: "3 seeds, MSE preliminary" (line 141) is correct.
+
+### R-H12 (every number entered has a log path and the md5 of every script it depends on) — **FAIL**
+- Line 78, "0.4–2.6× (v2 debug)": no log path and no md5. The log is `dbg_oh1_v2a/v2.log`, 88b7248a…, from an older oh1.py whose md5 is not recorded in the contract, and the number does not match it.
+- Line 80, F8 "×18–20 against ×5–7": a log path is given; the md5s of `bso_gap/mse.log` and of `stepgap.py` (8d397113…, FACTS.md:144) are not.
+- Line 77, t4: a path and line are given; the md5 of the oh1.py that produced it is not.
+- Lines 76/78, OH1 v2: given through the merged file, which records `oh1.py` 79edf874… and `run_oh1.sh` e5453687…. Traceable: PASS for these.
+- **Facts this task will produce** (line 141; output line 35): no output directory, no provenance plan, and no list of the script md5s to record (the new ~150-line script, `a1s1b_red.py` 974d947d…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `rootR.py` 2b5086e0…, `yardstick_seq.py`, `soap.py`, `bso.py`). Gate v5 and RUNS.md need these for the row.
+
+### R-H14 (movement history in STATUS.json) — **PASS**
+- STATUS.json has no `directions` entry for P1. The only P1 text is `owner_decisions/0`: "P1 allowed under the OH1 hold (fixed gain, scale only); node still needs owner yes".
+- P1 has never moved between directories. Revs 1–8 stayed in `held/active_admin/proposals/`, and rev 8 is kept as `P1_rev8_withdrawn.md`.
+- Line 144 ("new decision under A1/design; no move. Stuck loop: no.") is true. Rev 9 is new content after an owner decision, so not a loop.
+
+### R-S1 (vocabulary) — **PASS**
+"Gauss–Newton" is used for G (line 43). "Curvature" is absent. "Mode" is not used for weight-basis directions (grep: no hits).
+
+### R-S2 (no overstatement) — **FAIL (soft)**
+- Line 87, "a check of the theory's guarantee inside R": overstated (R-H2 item 2).
+- Line 112, "P(any class-(i) event ...) = 0 by construction, since the step is capped at the fresh estimate". This contradicts line 24, where η < 0 is class (i), and line 112's own P(η*_k < 0) = 40%. It also ignores steps past ρ̂₂₄ when ρ̂₂₄ < ρ̂₃₂ (line 24 uses min(ρ̂₂₄, ρ̂₃₂)).
+- Line 10, "Whether it binds is computed": correct as E10 states it. In this run it is computed against an estimate with no stated error (R-H2).
+
+## Off-row (brief)
+- **k = 1 scale is identically 1.** For u a CG iterate on G_B u = −g_B from 0, CG gives g_B·u = −uᵀG_B u. So O4's η*₁ = −g_B·u/(uᵀG_B u) = 1 at every step, up to rounding (line 47).
+  - Arm k = 1 is therefore η_t = min(1, 0.999ρ̂₃₂(u)), and its bind flag is just ρ̂₃₂(u) ≤ 1.
+  - The predictions "P(η*_k < 0 at ≥ 1 step per run) = 40%" and "k = 2 within ±0.1 of k = 1" should be re-derived on this basis. P(η*₁ < 0) ≈ 0.
+- **Root-test cost.** series_flops(K) = (2K+1)·0.917F + (K+1)(K+2)/2·0.083F (`held/oh1/v3/PLAN.md:19`; 49 and 325 at K = 24). At K = 32 that is 65·0.917 + 561·0.083 ≈ 106F, not "about 100F (scaled ...)" (line 119). The difference is small, but the scaling is quadratic, not linear. Order 12 is ≈ 31F, which matters for the per-flop choice.
+- **Wall time.** At t4's measured throughput (1.27e11 flops in 4.0 s per 100 steps, `t4.log:33`), 310F/step = 4.7e10 flops is about 1.5 s/step, about 15 min per run. At v2 debug's throughput (2.43e11 in 14.5 s, `v2.log:12`) it is about 2.8 s/step. Both are well above "about 0.5 s per step ... 5 min per run" (line 125). With 6 runs on 4 lanes (2 rounds), the 60-min timeout (line 130) is tight at the v2 rate.
+- **Owner decision not cited.** CHARTER appendix line 153 ("Allow P1") already answers the hold question of lines 11 and 132 for a gain-free scale run. Cite it, or say why rev 9 needs a new answer.
+
+OWNER QUESTION (above): the 0.999 fraction of the estimated edge, and whether it is re-checked at the taken step.
+
+VERDICT: BLOCK
+Required fixes (minimal):
+1. Header: change "rev 9" to "rev 9.1" (line 1).
+2. Sign rule (lines 22, 24, 49):
+   - membership is |η| < ρ̂(u), not η ≥ 0 (BEST_STEP Theorems 1.1, 3.1);
+   - cap |η| (η_t = sign(η*)·min(|η*|, cap));
+   - drop "η < 0 = left R".
+3. Classification (lines 25, 28, 87): word (ii-c) as E10 item 5 does ("each chosen by the theory's own objective on R"; unreachable for this stand-in run). Any event at a binding step (within the ρ̂ spread of the edge) is "(i) or (ii) undetermined at K = 24/32" (ACCOUNTS (7)), unless R is computed more precisely at that event. Replace "check of the theory's guarantee inside R" with "inside the root-test estimate".
+4. Loss-lost rule (lines 32, 60–62):
+   - say how points past ρ̂₃₂ enter, so that no method is credited for stepping past the estimated edge;
+   - label the batch loss as a stand-in for J̄, or also evaluate the held-out loss at the alternative points;
+   - state each estimator's error against the ±20% / ±0.1 needs, or give the method (for example 1/m̂ via `srcR.py` at a subsample of binding steps) that supplies it.
+5. Knowledge (lines 64, 76–80, 137–140):
+   - correct the carry range to the log (0.35–2.83, `dbg_oh1_v2a/v2.log` md5 88b7248a…) and cite t2.log (1.91–7.01);
+   - label F8's "capped" as the linearised estimate and give the log md5;
+   - add the F15 "orders of magnitude, not validated" and preliminary labels, and the CE/one-seed/preliminary labels on F18–F20 and OH1 v2;
+   - cite the uncited relatives (R12/R24 0.965–1.140; v2 line k=2 cap hits 198/87/92; F20 corner d at the edge; F8 MSE rate(u));
+   - cite F1c's held-out curves instead of rerunning SOAP, or state the label the rerun changes.
+6. Batch-only R and smoke checks (lines 49, 129):
+   - label ρ̂ "batch-only" and compare it with F15's m_P/m_B (0.46–1.72);
+   - have the smoke print the batch and ≥4×-pool ρ̂ at the same u, ρ̂ re-checked at ηu, the carry ratio and the CG residual, against F15, v2.log, F8 and the predictions;
+   - list the output directory and the md5 of every script to record (R-H12).
+
+R-H0b: PARTLY_MEASURED
+ROW: FAIL
