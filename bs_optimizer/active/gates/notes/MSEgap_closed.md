@@ -171,3 +171,73 @@ SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:
 ROW: FAIL
 SIGN gate=MSEgap role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=4afa633202febfe3239d4855600f46a2 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 VERDICT: BLOCK (R-H11; one text fix)
+
+# MSEgap rev 4 — closed admin (closed_admin:cm fork), full round (method changed: ablations), 2026-11-30
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md, md5 7db557aca2642b96ab1c9fa25bea8051 (checked); previous rev 3 md5 4afa633202febfe3239d4855600f46a2
+Brief: COORD term 2 (socket 1946880, checked against ROSTER.json at HEAD 85d522e). Full audit: R-H0p, R-H0c per arm (A vs OH5 / OH1 fixed-gain history; B vs earlier one-step tests; C = signed oh1v4mse_a3_s5), labels line, the row.
+
+RULES_AT: 1919c28 HEAD: 85d522e FRAME_DIFF: read
+(Frame diff 1919c28..85d522e: CHARTER +3 appendix lines (node 62316800 scope, signed work moves at once, node for OH1v4_MSE); SWARM_SETUP §0c (standing jobs, debt_check, misses routed, node requests with gate pauses, run summaries read in full). Nothing touches the closed row's items or the BEST_STEP rulings.)
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+- L191: - Anything about more than one step or about the final loss.
+- Obeyed? L9/L21: obeyed. The cap is the edge of R, estimated at 0.999·ρ̂₃₂ (labelled); steps are "cap-set"; a non-finite value is "left R or unclassified, never 'inside R'" (rev 4 L10). L23: obeyed. "no distributional form; no per-mode trust level (all gains are one scalar per tensor)" (L10); rev 3's null laws are dropped (L7). L191: obeyed. "every end-loss prediction below is fact-based" (L10); R-H0a "does not decide the end loss of any arm (§8 L191)" (L18).
+
+## R-H0p (whole rev 4): PASS
+- Arm A (L23): fixed g = 0.41 is "a disclosed interim constant", and it is held against arms 1 and 2. The readings "level carries the gap / estimator carries it" are about the design's gain, not the theory. Allowed.
+- Arm B (L24):
+  - (i) O4's η*(u) is "exact for Φ₁" (a truncation of order 1, R dropped, then capped at 0.999·ρ̂₃₂ of its own u).
+  - (iii) the line optimum of the real loss on [0, 0.999·ρ̂₃₂(u)) is E7's computation. Neither is called the best step.
+  - Its reading separates direction (iii) from scale ((i) against (iii)) at shared states, so there is no cross-arm state confound.
+  - Allowed.
+- Arm C (L25): a window-lag reading of a signed arm. Allowed.
+- ppool is "MEMORY_GAIN's m = 1 per-tensor truncation, a stand-in for DESIGN M3's gain, not Theorem 12's χ_k" (L10). No estimator is taken for χ_k, and no per-direction readout survives (L27).
+- No reference is used as a bar, no §8 claim is made as theory, and no distributional model is used.
+- Decision (2) (drop a1_s7/a2_s7) is "a hold, not an adoption" (L13).
+
+## R-H0c per arm: NOT_DONE_BEFORE
+- **C (window).** "No new code: the signed oh1v4mse_a3_s5 … C runs to 600 as signed" (L25, L26). At HEAD, oh1v4mse_a3_s5 has signed RUN lines (OH1v4MSE_code.md L112/L132/L155; OH1v4MSE_active.md L114) but no RUNS.md row; the MSE rows stop at a2_s6 (RUNS L383–390). It has no SCORED line either: OH1v4MSE_theory.md L157–159 rules "a3_s5 … should run". So C is the first run of a signed, never-run arm, not a repeat. Its T6 shape (100 steps) is RUNS L385, which C extends to 600.
+  - Text note: L22 says "via runq with GATE=MSEgap" for all arms. C must run once, under one RUN label, either OH1v4MSE's signed line or a new MSEgap line. It must not be queued by both tasks.
+- **A (gain level).** Every earlier fixed-gain arm used g = 0.1 (β₁ 0.9):
+  - the OH1 grid gain=const (RUNS L19);
+  - OH1 v2 and OH1-r3's const arms;
+  - OH1 v4 arm 2 on CE and MSE (RUNS L389–390, "β₁ 0.9 control");
+  - P1's fixed-gain MSE task, which never ran (ON_HOLD OH1 block).
+  No run at g = 0.41 exists in RUNS.md, held/ or dbg_*. OH5 (ON_HOLD L113–119 in the working tree; closed/SUMMARY L43) is the measured per-tensor gain on bso.py's variant: MSE rate 0.02, 9.71 against 10.60, 1 seed, no transport. A is a fixed level on OH1 v4's code, so it is not OH5's object. The contract reconciles them: "arms A and C are its nearest analogues and are reported against it; nothing settles OH5" (L20), and the stop rule asks "whether it applies to OH5's setting" (L14). A does not claim to meet OH5's settle step (account first, then published SOAP at 3 seeds), and needs not.
+- **B (direction vs scale at shared states).**
+  - Earlier one-step tests at shared states are F20/P2 (CE, published-SOAP θ_150/θ_500), P7 items 1–3 (CE, published-SOAP states) and A5/F16 (CE SOAP tail). None is on MSE or on an OH1 v4 trajectory, and none compares a ppool direction with a const-memory direction. Not a repeat.
+  - The replay of arm 1 to k = 500 retraces oh1v4mse_a1_s5 (RUNS L387). What differs and why is stated: the shadow const memory and the state saves (L24), and "every held-out point of the replay equals mse_s5_a1.json … to ≤ 1e-6 relative; any difference stops B" (L31).
+- closed/ (C6, C8–C11) has no entry on the MSE gain gap. OH1-r3 is "superseded" (L20). STATUS.json: MSEgap is a new item.
+
+## Labels (rev 3 fix)
+- CONFIRMED: rev 4 L34 "Existing results '2 seeds, MSE preliminary'; every new arm '1 seed, preliminary'; A's constant and B's shadow state disclosed; ρ̂ a root-test estimate."
+- NOT complete. R-H0b (L19) states "T6 to k = 100 (held-out: pool 52.78, ppool 50.83, const 26.82 × floor …), so per-step pooling vs windowed is answered to k = 100 (window not the cause there)". The same line reads "so η* does not set the step there" from T6's cap-set counts.
+  - T6 is 1 seed and 100 steps, and RUNS.md logs it as "timing run, not a result … no ranking" (L383–385).
+  - The labels line calls existing results "2 seeds", which is wrong for T6.
+  - Two partial causal conclusions ("answered", "not the cause", "does not set the step") rest on an unlabelled 1-seed timing run. They narrow the why-question and set C's prediction (L25). That is R-H11.
+
+## Row
+- R-H9 (closing): PASS. Nothing is closed or shelved. "nothing settles OH5" (L20). Dropping s7 is "a hold, not an adoption" (L13). An arm "between" gets seed 6 (L15).
+- R-H14 (loop): PASS. "Movement: new item; stuck loop: no (method changed)" (L40). The changes from rev 3 are real (ablations replace the log tests, L6–7).
+- R-H5 (repeat; Lookups): PASS with a text note. The Lookups are present (L39–40), and R-H0c above holds when checked. "Tried before" (L40) does not name the fixed-gain history at g = 0.1 that A differs from, or the arm-1 trajectory B replays (RUNS L387). Both differences are stated elsewhere (L23, L24, L31).
+- R-H1 (object identity): PASS. ppool is a stand-in (L10). The shadow is "oh1.py L450–455's update on the same readings and transport" (L24). O4 and E7 are named. The cap is labelled an estimate.
+- R-H3 (truncations): PASS. m = 1 per tensor; O4 is order 1; the cap is at the root-test order 32. All are stated (L10, L24).
+- R-H4 (baseline): N/A. The arms are compared with OH1 v4's own arms on the same code and seed. There is no per-flop claim, and no published-SOAP comparison is made.
+- R-H11 (seeds and states): FAIL, text only. The T6-based conclusions above are unlabelled, and the labels line says "2 seeds" for results that include 1-seed T6 readings. The new arms are correctly "1 seed, preliminary" (L34). The one-seed design (L15) is justified by pairing, and it is used only for hold and gating decisions, not for adopting or closing.
+
+## Required fix (text-only, SWARM_SETUP §2a: confirm against the diff)
+1. L19 and L34: label the T6 readings "1 seed (5), 100 steps, T6 timing run (RUNS L383–385: not a result, no ranking), preliminary", and soften "answered to k = 100 (window not the cause there)" and "η* does not set the step there" to "suggested by T6 (1 seed, 100 steps)". Alternatively, drop them as conclusions and keep them as context for C's prediction.
+## Non-blocking text notes
+2. L22/L25: state that C runs once, under one RUN label (OH1v4MSE's signed oh1v4mse_a3_s5 line, or a new MSEgap line), and not under both gates.
+3. L40 "Tried before": add the g = 0.1 fixed-gain arms (OH1 grid, v2, r3, v4 arm 2; RUNS L19, L389–390) that A differs from by level, and the arm-1 trajectory B replays (RUNS L387).
+
+DECISION: whether OH1 v5's MSE leg may build on the derived pooled gain; whether oh1v4mse_a1_s7 / a2_s7 run; whether a design task on the step scale under a noisy memory is opened
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1431_active-admin_OH1v4-MSE-gain-gap-rev4.md | arms A and C are its nearest analogues and are reported against it; nothing settles OH5.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=MSEgap role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=7db557aca2642b96ab1c9fa25bea8051 items=R-H0c
+ROW: FAIL
+SIGN gate=MSEgap role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=7db557aca2642b96ab1c9fa25bea8051 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+VERDICT: BLOCK (R-H11; one text fix)
