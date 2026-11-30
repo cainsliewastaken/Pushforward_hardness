@@ -147,3 +147,67 @@ It covers the staged files sweepM.sh 4e068d3607c28efc0784809ed22d4e15 and sweepM
 QUOTE: bs_optimizer/bench/bso.py | published example (muon.py:159), passed explicitly: overrides the class default betas (:244)
 No BENCH_TREE line and no CODE SIGN line are written here. The bench tree changes when the two files are installed. After install, and once the active note carries the AUXGRID RUN lines, a code fork re-signs at the new tree with runs= over the note's RUN lines (R-H1, R-H1b discussed above).
 CODE: PASS
+
+## Code audit of P6 rev 7.1 steps B and C (`lrgrid`, `settle`), staged (code_auditor:cam, fork of the calibrated code master, 2026-11-30)
+RULES_AT: 1919c28 HEAD: 6e32d0e FRAME_DIFF: read
+
+Frame diff 1919c28..HEAD read: CHARTER (node approvals; "signed work moves at once") and SWARM_SETUP §0c (standing jobs, debt). Nothing in them changes a code-audit criterion.
+
+**What is audited.** Contract `bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md`, md5 d4ff631f83d03ab74f47189bc7ed56d9 (checked), Decision L16–L22. Staged at `$SCRATCH/hn_logs/held/P6/code_bc/`: `bs_optimizer/bench/sweepM.sh` a941ccfc665bb1030b1c6bf70f58e7ff and `bs_optimizer/bench/sweepM_summary.py` 5040c920ef043ea93157b78830303abb. `md5sum -c MD5SUMS` gives all 19 OK (MD5SUMS 6eb383ac…, TRACE.md d836418d…). The `base/` copies equal the AUXGRID pair I passed above (4e068d36…, 19642688…, identical to `code_auxgrid/`) and the installed pair (7f108fa9…, 3d29d51b…, `cmp` equal to the repo files). The pair supersedes the AUXGRID pair, so there is one install and one reproduction check, and that check runs on these md5s.
+
+**R-H1 / R-H1b: each rule against its contract line.**
+- Step B grid (L19, "lr_M ∈ {0.005, 0.01, 0.02, 0.04, 0.08}, 3 seeds"): pinned at sweepM.sh:139, with M_R and M_A refused at :130 and seeds 5 6 7 in `runset` (:306, unchanged). PASS.
+- Step B at step A's aux rate (L19): `stepok` (:264–271) requires M_STEPA to be a non-DEBUG auxgrid run of this loss whose completion starts `BEST AUX RATE <M_AUX> INSIDE`. B therefore cannot run after "not located" (L18) or at another aux rate. PASS.
+- Reuse (L16; L19 "lr_M 0.02 reused from A"; L20 "cells reused where measured"):
+  - `reuseaux` (summary.py:544–593) uses the verification of `reuse()` line for line: summary.txt md5 equals the stated md5 equals its provenance record, and every json equals its RESULTS md5. It then checks loss, seed ∈ {5,6,7}, K 600 and muon md5 94073fa1 per cell, and fails on a partly cited lr_M (:583–586).
+  - Before each cell, `ncited` gives 3 → reused, 0 → run, 1–2 → abort (sweepM.sh:377–384, :402–410). An extension that is already cited aborts (:392–393). A cell found twice raises (`cells_aux` :527, `cells_at`).
+  - After step C, each of the three cells must exist exactly once at 3 seeds (:411–415).
+  - The worker's unit checks U1–U4 ran read-only against the real P6 directories: CE aux 0.02 has 15 cells, aux 0.08 has 3, aux 0.16 has 0; MSE 0.01 has 15, 0.04 has 3. PASS.
+- Edge rule on the lr_M axis (L19 "same edge rule" = rev 6.1 L44–45: while the best mean is at an end, add ×2 or ×½ at 3 seeds, at most 3 per side, then "not located" and stop):
+  - `_edge_decide` (summary.py:595–617) is auxedge's text, which is the installed `edge` (:160–182) on the other axis. U6 gives 0 mismatches on 60 transposed grids.
+  - First grid = contract grid ∪ cited lr_M (:385). MAXEXT 3 (:89). NOT_LOCATED gives "no step C, no MF2" (:390, L22).
+  - The rule is the mean-based end rule of rev 6.1, not a "neighbour worse at ≥ 2 of 3 seeds" rule; neither rev 6.1 nor rev 7.1 states the latter. PASS.
+- Settle (L20, "Settled if neither is lower by more than 2 paired SE"):
+  - The decision is the installed, unchanged `auxcheck` (summary.py:185–206). It moves only if the paired mean is below 0 and |mean| > 2·se (:201), with `paired` = per-seed differences and sd/√3 over seeds 5, 6, 7 (:117–124, unchanged).
+  - Called on new + cited cells at lr_M = M_LRM (sweepM.sh:416). U5 checks the decision at 0.5, 1.5 and 3 SE and at −0.8 SE. PASS.
+- M_ROUND (L20, "repeat once ... if still not settled, report 'rates interact; pair not settled' with the full grids"):
+  - Round 1 must cite no settle run; round 2 exactly one, whose completion starts `PAIR NOT SETTLED (round 1` (:276–283).
+  - Statuses: PAIR SETTLED; NOT SETTLED → repeat; round 2 → `RATES INTERACT; PAIR NOT SETTLED ... no MF2` (:418–420). The summary carries `fullgrid` (summary.py:684–713). The cap is one repeat, and there is no third round. PASS.
+- Best and preliminary (L21): `best_of` (unchanged) is used. `lrreport` :673 and `setreport` :737/:750 flag PRELIMINARY when a neighbour is within 1 paired SE. PASS.
+- MF2 (L22): no eqflop call in the new modes; a settled pair prints that its eqflop RUN lines are separate. PASS.
+- Published Muon unmodified: muon.py md5 pin enforced (sweepM.sh:217). Arms carry only lr0 and lr_aux (`arms` :302, unchanged), so the betas (0.8, 0.95) and eps 1e-10 stay as bso.py L447/L488. PASS.
+
+**Earlier modes unchanged.**
+- The diff against AUXGRID removes 4 lines, each replaced by an equivalent: the usage text and two `case` lines gain `|lrgrid|settle`, and `if [ $MODE != auxgrid ]` becomes the last `elif` after three branches that match only lrgrid/settle (:441–446). Every other change is an addition in new branches. sweepM_summary.py has 0 lines removed.
+- Dry runs (`dryrun/cmp_result.txt`), installed vs this pair and AUXGRID vs this pair:
+  - 120 files each; the only difference is the invalid-mode usage line; 88 result files byte-identical.
+  - auxgrid phase (16 tests): 133 files, 0 differences, 91 result files byte-identical.
+- I did not rerun them: the evidence is conclusive and agrees with my reading of the diff. PASS.
+
+**TRACE §12, the two open choices.**
+- **(a) Round-2 step A's M_A** (TRACE §12 item 2). The contract says "A–C repeat once from the new pair" (L20), and step A is defined as one new rate beyond the cited end plus the edge rule with at most 3 extensions (L18: "new cells CE aux 0.16 ... add ×2 at 3 seeds, at most 3 extensions").
+  - The template's M_A, the next ×2 (or ×½) beyond the new pair's aux, repeats that form exactly. It is consistent with the contract's "repeat".
+  - The contract does not state A''s new rate explicitly. The value sits in the round-2 RUN line, not in code, so it is signed with that line by the active admin and this role. Not a FAIL.
+- **(b) A step-C neighbour lower within 2 paired SE** (TRACE §12 item 3). **The contract decides it.**
+  - L20: "Settled if neither is lower by more than 2 paired SE". L22: MF2 "aux at the settled rate". The tuned pair (MF3) is the settled pair. L21's "Best: lowest seed-mean" governs the grids of steps A and B, and its 1-SE preliminary label applies.
+  - The code's decision and status follow the contract: `PAIR SETTLED (lr_M …, aux …)` at the pair (:418).
+  - The NOTE's last clause (summary.py:755–756, "which point is named the tuned pair is the coordinator's (not decided by this script)") is wrong about who decides. It is information only (no decision reads it), so it does not fail the code. The coordinator must not name another point: the tuned pair is the settled pair. Neighbour lower by 1–2 SE: settled and not preliminary, literally as L20/L21 say.
+
+**Provenance and gate.**
+- repro_ok.sh gate (:225, unchanged); clean scoped tree `bs_optimizer/bench` (:182, :220); START/END provenance with provcmp; reuse.txt in the RESULTS md5 block (:458).
+- Reproduction-check guard for B and C (:284–291): `REPRODUCTION PASS` made by these sweepM.sh, sweepM_summary.py and bso.py md5s.
+- YDEV pinned (:178–179; bso.py and muon_replay.py exit on a mismatch); no pkill or pattern kill; timeouts via `timeout` per process.
+- The proposed RUN lines (TRACE §13) pass gate_check f892bad1's parse_cmd / cmd_shape / entry_of with no refusal (`dryrun/gate_parse.txt`, 7 lines). They set only M_*, SMOKE and SCRATCH-expanded paths; none is in BAD_VAR.
+- The worker's runs: CPU, login05, `dbg_p6_bc/` (DEBUG, not admissible); no GPU, no Slurm.
+
+**R-H0p as implemented.** Every report prints "numbers per flop, not a ranking" next to F1c. Muon is labelled "published Muon (composite ...), unmodified". No theory quantity (R, ρ̂, d*, χ) is computed or named. PASS.
+
+QUOTE: bs_optimizer/bench/sweepM_summary.py | if pr and pr[0] < 0 and abs(pr[0]) > 2 * pr[1]:
+
+**Scope.** Covers the staged pair sweepM.sh a941ccfc665bb1030b1c6bf70f58e7ff and sweepM_summary.py 5040c920ef043ea93157b78830303abb, superseding the AUXGRID pair 4e068d36/19642688; its auxgrid modes are byte-identical.
+- Steps covered: AUXGRID smoke, the reproduction checks (CE, MSE), step A with edge extensions, step B (`lrgrid`, smoke and grid), step C (`settle`, rounds 1 and 2), and the round-2 A' through auxgrid with M_LRM/M_A/M_OUT/M_REUSE, for both losses.
+- Not covered: MF2 (eqflop RUN lines at a settled pair, a separate check).
+- Install order (TRACE §12 item 1): install this pair before the reproduction check. That check then runs on these md5s, which steps B and C require (:284–291). If step A ran first on the AUXGRID-only pair, B and C refuse until the 2 reproduction cells are rerun (6.2e11 flops, outside the contract's cost; the active admin's OK).
+- No BENCH_TREE and no SIGN line here: the bench tree changes at install. The sign (bench_tree, runs=) is written after install, when the active note holds the RUN lines. Each placeholder RUN line (M_AUX, M_LRM, step md5s, round-2 M_A) is signed once its values are known.
+
+CODE: PASS
