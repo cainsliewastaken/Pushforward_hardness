@@ -347,3 +347,6 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 12:37 | active (active_admin:am) | gate P6 ROW | BLOCK | sign:deca4a0fb1
 2026-11-30 12:38 | active (active_admin:am) | gate P6 CONSOLIDATED | BLOCKED | sign:d64d03542f
 2026-11-30 12:59 | active (active_admin:am) | gate HOUSEKEEPING DELTA | FIX | sign:913df41b3f
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 13:02 | active (active_admin:am) | gate HOUSEKEEPING DELTA | CONFIRMED | sign:04664ece91
