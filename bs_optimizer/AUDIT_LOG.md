@@ -497,3 +497,6 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 14:03 | active (active_admin:am2) | gate OH1v5 CONSOLIDATED | ALL_FOUR_PASS | sign:10a40f50c5
 2026-11-30 14:03 | active (active_admin:am2) | gate OH1v5 R-H00 | PASS | sign:77fb18351a
 2026-11-30 14:03 | active (active_admin:am2) | gate OH1v5 ROW | PASS | sign:308d92a97f
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 14:09 | theory (theory_admin:tm) | gate Tb R-H1b | PASS | sign:73622c38fd

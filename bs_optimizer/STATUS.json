@@ -393,9 +393,9 @@
    "id": "P6",
    "file": "active/gates/notes/P6_active.md",
    "title": "Published Muon as a reference point (3 seeds, both losses)",
-   "stage": "rev 7.1 signed ALL_FOUR_PASS (df61b7f); AUXGRID code being written",
+   "stage": "steps A-C code installed (e22c34b); code re-sign at the new tree",
    "status": "contract_pending_audit",
-   "next": "code audit, theory R-H1b trace, RUN lines, then a node lane",
+   "next": "RUN lines (smoke, reproduction, step A), node",
    "updated": "2026-11-30"
   },
   {
@@ -435,9 +435,9 @@
    "id": "OH1v4_MSE",
    "file": "active/inbox/2026-11-30_OH1v4-MSE-rev2.md",
    "title": "OH1 v4, MSE leg with held-out cap",
-   "stage": "code installed (9d2e525, bench tree c5dd2e7a); code re-sign of all tasks under way",
-   "status": "approved_to_run",
-   "next": "active re-signs RUN lines; MSE T6 RUN line; then a node request to the owner",
+   "stage": "T6, smoke, arms 1-2 x seeds 5-6 done on node 62320085 (14:13 released); derived gain end/floor 11.35/10.63 vs fixed 3.99/3.93 (preliminary); scoring",
+   "status": "running",
+   "next": "score; R-H7 decision on a1_s7, a2_s7, a3_s5 (next node)",
    "updated": "2026-11-30"
   },
   {
@@ -484,7 +484,7 @@
    "id": "Tb",
    "file": "active/inbox/2026-11-30_T-b-muon-group-split-rev2.md",
    "title": "Why Muon's end loss depends on its auxiliary Adam rate: one-step decrease split by parameter group (knowledge R8)",
-   "stage": "rev 2.2 signed ALL_FOUR_PASS (8d32940b)",
+   "stage": "code installed (e22c34b); waits for MF3",
    "status": "contract_pending_audit",
    "next": "group-mask code (gated worker), code audit, R-H1b; runs after P6's MF3 settles a pair",
    "updated": "2026-11-30"
