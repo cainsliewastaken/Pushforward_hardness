@@ -68,8 +68,8 @@
    "file": "active/A3_adam_vs_soap.md",
    "title": "Explain Adam vs SOAP line-optimum behaviour (needs tuned Adam)",
    "stage": "tuned Adam vs tuned SOAP at equal flops done (AF3, AF4); stage 2a (line optima at the tuned rates) NOT run",
-   "status": "proposed",
-   "next": "stage 2a: whether to open it is in the active master's R-S2 routing (knowledge/SUMMARY.md 803b04e), then the owner",
+   "status": "on_hold_inconclusive",
+   "next": "stage 2a not needed now (active routing rev 3, d28a77f: needs a why question); knowledge SUMMARY bullet a3 to REQUESTED",
    "updated": "2026-11-30"
   },
   {
