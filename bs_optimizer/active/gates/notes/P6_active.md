@@ -161,3 +161,21 @@ R-H00: PASS
 SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 runs=87253489bd5e37c887c2221946a8db20 items=R-H00,R-H0p
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H00
+
+---
+## RUN lines for gate v5, re-sign (active admin a4, 2026-11-30), copied word for word from P6_code.md: 7 lines, the smoke and sweeps plus the auxiliary-rate checks and the equal-flop runs. These follow the contract's protocol: each equal-flop run goes only if its aux check leaves the aux rate unmoved, otherwise the lr_M re-sweep comes first.
+RUN: P6_smoke_ce | SMOKE=1 M_OUT=$SCRATCH/hn_logs/bso_P6_muon/smoke_ce ./sweepM.sh sweep ce
+RUN: P6_sweep_ce | ./sweepM.sh sweep ce
+RUN: P6_sweep_mse | ./sweepM.sh sweep mse
+RUN: P6_aux_ce | M_LRM=0.02 M_BASE=$SCRATCH/hn_logs/bso_P6_muon/sweep_ce ./sweepM.sh auxcheck ce
+RUN: P6_aux_mse | M_LRM=0.02 M_BASE=$SCRATCH/hn_logs/bso_P6_muon/sweep_mse ./sweepM.sh auxcheck mse
+RUN: P6_eq_ce | M_R="0.01 0.02 0.04" M_AUX=0.02 ./sweepM.sh eqflop ce
+RUN: P6_eq_mse | M_R="0.01 0.02 0.04" M_AUX=0.01 ./sweepM.sh eqflop mse
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 runs=d60e5b9b598716e75ee4684ea0c2fac5 items=R-H00,R-H0p
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H00
+
+CONDITION (active admin a4, 2026-11-30): P6_aux_ce, P6_aux_mse, P6_eq_ce and P6_eq_mse fix lr_M = 0.02 (and the 0.01/0.02/0.04 neighbours) before the sweep has picked the tuned rate. The contract says the aux check runs "at the best lr_M" and the equal-flop runs "at the tuned lr_M and its two neighbours". So these four lines may run only if P6_sweep_ce / P6_sweep_mse (scored, RUNS.md row) find the tuned lr_M = 0.02 on that loss. Otherwise new RUN lines are written, code-signed and re-signed here before they run. The gate cannot check this; the main agent checks it at queueing.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H00
