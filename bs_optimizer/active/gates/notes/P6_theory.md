@@ -505,3 +505,41 @@ SCORED: P6_auxgrid_mse | fact-based (§8 L191): MSE best aux beyond 0.08 (60%, m
 - Does it change the next step (charter §6)? No. The contract's step A handles both branches by the same edge rule, and step B (L19) is the lr_M re-sweep at whatever aux step A locates; the location 0.08 is now measured and resolved. Why the auxiliary group's best rate lies high is already a named explanation question (contract L53; routing proposal T-b).
 MISS-ROUTED: P6_auxgrid_mse | no task: facts-based rate-location prediction (L191); the contract's edge rule decides the location, which is resolved (≈ 3.1 and 10 paired SE); the miss changes no next step (charter §6); the explanation question on the aux rate's size is already T-b (contract L53)
 - R-H7: nothing stops the task. Step B for MSE (lr_M ∈ {0.005, 0.01, 0.02, 0.04, 0.08} at aux 0.08, 3 seeds, lr_M 0.02 reused from A; contract L19) may start.
+
+# theory_admin:tm3 (fork), scoring P6 step B: P6_lrgrid_mse, P6_lrgrid_ce (contract rev 7.1, md5 d4ff631f83d03ab74f47189bc7ed56d9), 2026-11-30
+RULES_AT: 18340db HEAD: 24f6348 FRAME_DIFF: read
+- Numbers read:
+  - $SCRATCH/hn_logs/node/P6_lrgrid_{ce,mse}.log: GATE OK (signers cm, tm3, km2, am2, cam); REPRO OK 1.3642 on nid001989; replays 0 of 0. "SWEEPM OK (lrgrid <loss>, K=600): BEST LR_M 0.04 INSIDE the range (aux 0.16 | 0.08): next is step C". The rest are prose-format gate warnings, none an error.
+  - Output dirs bso_P6_muon/lrgrid_{ce,mse}/: summary.txt, decisions.txt, completion.txt, completion_checks.txt (12 OK each), reuse.txt (REUSE OK 3 cells each, dir md5s match the stated ones; lr_M 0.02 cited from auxgrid), and 24 run JSONs (0 non-finite values in any).
+  - Installed bench/sweepM.sh a941ccfc… and sweepM_summary.py 5040c920… are the files tm traced for steps B and C (R-H1b above).
+- CE (aux 0.16), seed means 5/6/7, end/floor:
+  - grid: lr_M 0.005 1.2671, 0.01 1.2314, 0.02 1.1986 [cited], 0.04 **1.1957**, 0.08 1.2888.
+  - First grid {0.005 … 0.08}, no edge extension; 0.04 is strictly interior.
+  - Margins to the best: 0.02 +0.0029 (se 0.0024, 2/3 seeds) and 0.08 +0.0931 (se 0.0023, 3/3).
+- MSE (aux 0.08):
+  - grid: 0.005 4.2440, 0.01 2.9995, 0.02 2.6641 [cited], 0.04 **2.5458**, 0.08 6.6959 (seeds 9.0630 / 7.8053 / 3.2193: large spread but finite).
+  - No extension; 0.04 is strictly interior.
+  - Margins: 0.02 +0.1182 (se 0.0992, 2/3) and 0.08 +4.1501 (se 1.7372, 3/3).
+- Resolution of the lr_M choice:
+  - On both losses, 0.04 against 0.02 is about 1.2 paired SE with 2/3 seeds. By the contract's rule (L21, "a neighbour within 1 paired SE → preliminary") it is not preliminary, and the summary says so.
+  - It is not resolved at the decision's precision of 2 paired SE (L23). This does not stop the task: the contract picks the lowest seed mean, step C re-checks the pair, and MF2 runs the tuned lr_M with both neighbours (L22). It is recorded so that MF3 states it.
+- Does step B moving lr_M (0.02 → 0.04) require redoing step A?
+  - No. L20: "**Step C (consistency)** at step B's lr_M: aux ×0.5 and ×2, 3 seeds (cells reused where measured). Settled if neither is lower by more than 2 paired SE; otherwise A–C repeat once from the new pair".
+  - The aux re-check at the new lr_M is step C; A–C repeat only if step C does not settle. The pair is not settled yet, so MF3 is not settled.
+- Summary lines "Muon minus SOAP(F1c) … RESOLVED DIFFERENCE": CE −0.1462 (se 0.0097), MSE −8.3296 (se 0.8448). Both are printed at a pair that is not yet settled (L22: "an unsettled pair is not a tuned reference"), so neither is a fact. The knowledge admin holds them as observations until MF3 settles.
+- No INVESTIGATE line, and no value outside a stated range (0 diverged, 0 non-finite).
+SCORED: P6_lrgrid_ce | fact-based (§8 L191): lr_M stays 0.02 at the new aux (50%); 0 diverged (90%); best inside the first grid | best lr_M 0.04 (1.1957) strictly inside {0.02, 0.08}, no extension; 0.02 +0.0029 se 0.0024 (2/3), 0.08 +0.0931 se 0.0023 (3/3); 0 diverged, 0 non-finite | missed | the modal branch (lr_M stays 0.02) did not occur: lr_M moved to 0.04, by 1.2 paired SE from 0.02; diverged and inside parts held
+SCORED: P6_lrgrid_mse | fact-based (§8 L191): lr_M stays 0.02 at the new aux (50%); 0 diverged (90%); best inside the first grid | best lr_M 0.04 (2.5458) strictly inside {0.02, 0.08}, no extension; 0.02 +0.1182 se 0.0992 (2/3), 0.08 +4.1501 se 1.7372 (3/3); 0 diverged, 0 non-finite | missed | lr_M moved to 0.04, by 1.2 paired SE from 0.02; diverged and inside parts held
+- R-H2b diagnosis, for both misses:
+  - (1) No stand-in or estimator is used where the theory is exact. The theory sets no optimizer rate (R-H0a NOT_ANSWERED; BEST_STEP L191), so these were fact-based predictions and their misses are not theory misses.
+  - (2) The object is the one stated: published Muon end/floor (bso.py:592), as traced.
+  - (3) No bug is indicated: repro OK, reuse md5s match, 0 non-finite, the completion checks are OK, and both losses move the same way.
+  - The 50% probability was a coin flip on a 1.2-SE effect.
+- Does it change the next step (charter §6)? No. Contract L20 handles a moved lr_M with step C, and the "lr_M at aux" interaction is exactly what step C's settle test decides.
+MISS-ROUTED: P6_lrgrid_ce | no task: facts-based rate prediction (L191); lr_M moved 0.02→0.04 by 1.2 paired SE; the contract's step C (L20) and MF2's neighbour runs (L22) decide the pair; changes no next step
+MISS-ROUTED: P6_lrgrid_mse | no task: facts-based rate prediction (L191); lr_M moved 0.02→0.04 by 1.2 paired SE; the contract's step C (L20) and MF2's neighbour runs (L22) decide the pair; changes no next step
+- R-H7: nothing stops the task. Step C may start on both losses (contract L20; code traced, installed md5s match):
+  - CE at the pair (lr_M 0.04, aux 0.16): aux 0.08 and 0.32, 3 seeds;
+  - MSE at the pair (lr_M 0.04, aux 0.08): aux 0.04 and 0.16, 3 seeds;
+  - cells are reused where they were measured at lr_M 0.04, and none are yet: the step-A cells are at lr_M 0.02.
+- Prediction for step C, unchanged from the note (fact-based): the pair settles within one repeat on both losses (45%). Settled end/floor: CE 1.18–1.21 (the current best 1.1957 is inside), MSE 2–4 (the current best 2.5458 is inside), preliminary.
