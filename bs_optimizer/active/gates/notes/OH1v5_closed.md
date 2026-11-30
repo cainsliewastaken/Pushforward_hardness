@@ -152,3 +152,38 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0c
 ROW: PASS
 SIGN gate=OH1v5 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# OH1v5 rev 2.3 — closed admin (closed_admin:cm, fork of the calibrated closed master), delta check (SWARM_SETUP §2a), 2026-11-30
+Contract: active/inbox/2026-11-30_1440_active-admin_OH1-v5-contract-rev2.3.md, md5 88d8162d9f341866471725a1c3847a97 (verified). Diff read: rev 2.2 (f5a52fd2…) → rev 2.3. Brief: COORD term 2 (socket 1946880), checked against ROSTER.json at HEAD b0c3dd7.
+RULES_AT: 1919c28 HEAD: 3a460ff FRAME_DIFF: read
+Frame diff 1919c28..HEAD: CHARTER +3 (node approvals; "signed work moves at once") and SWARM_SETUP §0c (standing jobs, debt_check, miss routing, failure series in calibration). None bears on this contract's closed row.
+Note on ids: rev 2.3's "F1, F2, F3, F5, F6" are the code worker's contract points ($SCRATCH/hn_logs/held/OH1v5/code/TRACE.md L93–L97), not knowledge facts F3/F5; the citations were checked against TRACE.md, not knowledge/soap/FACTS.md.
+
+## Changed items (rev 2.2 → rev 2.3), one verdict each
+1. L1–3 header (rev 2.3, AUTHOR am2-proposer, supersedes rev 2.2) — bookkeeping. PASS.
+2. L10 branch 1 (TRACE F6): "If late pooled q̂ is not > 0 by 2 per-seed SEs at 2 or more of the 3 seeds: no arm-5 run on that loss, and the reading is recorded. (... one seed cannot decide a loss.)" — a decision-rule change (per loss → per seed, 2 of 3), matching the script (TRACE L97). Substance: its only negative outcome is "no arm-5 run ... recorded", on CPU over 3 existing seeds; nothing is closed or shelved, and one seed cannot decide it. R-H9 PASS, R-H11 PASS.
+3. L13 SE convention: "2–4 blocks where the block is longer, 1–3 dof, a lower level, stated per seed. A disclosed interim rule." — text consequence of item 4. PASS.
+4. L30 item 0's SE (TRACE F1, F2): the decision quantity is the pooled q̂ (the trace over tensors, Theorem 5), its per-seed SE from blocks of B = max(60, ΣS̄-weighted late median T) on the pooled series, every tensor in; the understated-SE truncation labelled, the share of T > B reported, "above 0.25 the seed reads branch 2 'not resolvable'"; the SE's own error 1/√(2ν) stated; bound/indep printed and unused. **Disclosed:** fixed after the CE item-0 debug values under the pooling rules were seen (TRACE L85–L91: bound "no run", indep/common "may run"). Substance on the closed row: a method change in an estimator (the theory admin rules on it, as L30 says). Pooling is over tensors within a seed, never across seeds; the reading stays per seed, 2 of 3, so seed variance is not hidden and no closure is licensed (every outcome is "no run", "not resolvable" or "not resolved"). The post-hoc choice is disclosed with its reason, not hidden (R-H0p obeyed). R-H9 PASS, R-H11 PASS, R-H3 PASS (truncation labelled with its share).
+5. L31 refresh diagnostic (TRACE F3): refresh steps re-defined as published SOAP's ((k − 1) % 10 = 0), the L821 set labelled "a flop-count convention, printed beside". Checked: bench/oh1.py L821 `if k == 1 or k % a["pf"] == 0:`; TRACE L95 F3. Diagnostic only, "No decision rests on it". PASS.
+6. L54 labels: "The 2-SE thresholds (1–4 dof per seed, stated) and item 0's block rule are disclosed interim rules." — text. PASS.
+7. L94–100 CHANGES (TRACE F5): measured cost 3.67e14 against the stated "at most 3.66e14" (+0.35%), "restated with the RUN lines". Checked: TRACE L96 "3 + 3 seeds total 3.67e14 ... (the MSE arm-1 base measured 1085.6F, not 1083F)". The Cost section (L45–46) still reads "1083F" and "Total at most 3.66e14" — a text inconsistency deferred to the RUN lines; cost is R-H8/R-H10 (active), not on this row. Non-blocking.
+
+## Earlier notes (rev 2.2 block)
+- (a) "label a seed-5 stop '1 seed, preliminary'": NOT addressed (L12 unchanged: "seeds 6–7 do not run and the reading is 'not resolved'"). Still non-blocking: the outcome adopts and closes nothing.
+- (b) L31 "on raw per-step nu2 − sig2" vs a formula in q̂: NOT addressed (L31 still says "on raw per-step nu2 − sig2, (mean q̂ at refresh steps − elsewhere)/(pf · mean q̂)"). Non-blocking, diagnostic only.
+
+## R-H0c on the changed parts — NOT_DONE_BEFORE (unchanged)
+Item 0 still reads the existing OH1 v4 arm-1 logs (L21, RUNS L370–378, cited); no measured cell is re-run. The F-points touch no OH5, OH1-history or closed/ entry. Text-only note for the coordinator / knowledge master (not this row): the CPU item-0 debug runs behind TRACE L85–L91 (CE s5–s7; item0_mse_debug_s5s6.out) have no knowledge/RUNS.md row (grep "item0" / "item 0": none); SWARM_SETUP §2b asks a row for every run of any kind.
+
+## R-H0p (whole revision) — PASS
+Restated: item 0 is a computation on logs that decides only whether arm 5 runs; arm 5 measures the transport defect the theory leaves open (R-H0a PARTLY_ANSWERED, L19); outcomes (T), (H), "not resolved", "no run". No option treats a theory object as a design choice; no estimate is called M4's q ("plug-ins, never M4's q", L54); no divergence reading, no bar, no §8 claim ("No end-loss number", L42); the 2-SE levels and the block rule are disclosed interim rules; the post-hoc block rule is disclosed with its reason. BEST_STEP L191 obeyed; L21, L23 not touched by the changed lines.
+
+## Row on the changed parts
+R-H9 PASS (no closure anywhere). R-H14 PASS (movement line unchanged). R-H5 PASS (Lookups L58–62 unchanged and accurate). R-H1 PASS (pooled q̂ named a plug-in; the estimator's SE error stated). R-H3 PASS (block-correlation truncation labelled). R-H4 N/A (arm 5 vs arm 1 with OH1 v4's constants held equal; no per-flop comparison). R-H11 PASS (3 seeds per loss; per-seed 2-of-3 readings; one-seed stop reads "not resolved"; note (a) carried).
+Text-only, non-blocking: (a), (b) above; Cost L45–46 vs CHANGES item 4 (3.66e14/1083F vs 3.67e14/1085.6F); the missing RUNS rows for the item-0 debug runs.
+
+QUOTE: bs_optimizer/closed/README.md | `oh1.py` follows published SOAP for its own diagonal states (λ, ς̂², ν̂²; `oh1.py` 114–124, md5 14479047…), so it inherits D1.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=OH1v5 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=88d8162d9f341866471725a1c3847a97 items=R-H0c
+ROW: PASS
+SIGN gate=OH1v5 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=88d8162d9f341866471725a1c3847a97 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
