@@ -179,3 +179,67 @@ SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin
 CONDITION (active admin a4, 2026-11-30): P6_aux_ce, P6_aux_mse, P6_eq_ce and P6_eq_mse fix lr_M = 0.02 (and the 0.01/0.02/0.04 neighbours) before the sweep has picked the tuned rate. The contract says the aux check runs "at the best lr_M" and the equal-flop runs "at the tuned lr_M and its two neighbours". So these four lines may run only if P6_sweep_ce / P6_sweep_mse (scored, RUNS.md row) find the tuned lr_M = 0.02 on that loss. Otherwise new RUN lines are written, code-signed and re-signed here before they run. The gate cannot check this; the main agent checks it at queueing.
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 items=R-H00
+
+---
+# First-round audit: P6 rev 7, md5 0b27731edcc125273364dcef1ae6d44b (active admin am, 2026-11-30)
+Auditor: active_admin:am (fork of the calibrated active master, PC1–PC12 12/12; not the proposer). Full first-round audit of the active row; R-H0p on the whole contract.
+CONTRACT: held/active_admin/proposals/P6_muon_rev7.md, md5 0b27731edcc125273364dcef1ae6d44b (61 lines; not yet committed to active/inbox/)
+DECISION (L17): "MF1's rate pair per loss (the settings stage 3 places Muon's step at) and MF2's side-by-side numbers."
+AUTHOR: active_admin (proposer, per the header L1)
+QUOTE: held/active_admin/proposals/P6_muon_rev7.md | MF1's rate pair per loss (the settings stage 3 places Muon's step at) and MF2's side-by-side numbers
+
+## History checked
+Rev 6.1 (eb7b0b3a…, ALL_FOUR_PASS) ran 5 lines: P6_smoke_ce, P6_sweep_ce, P6_sweep_mse, P6_aux_ce, P6_aux_mse. Each has a SCORED line (P6_theory.md:198–202; aux checks "missed") and a RUNS.md row (knowledge/RUNS.md:361, 365, 366, 375, 376). So §2b allows the task's next run. P6_eq_ce / P6_eq_mse (signed on eb7b0b3a at aux 0.02 / 0.01) did not run. By rev 6.1's own rule (L48–L50: "If the check moves the auxiliary rate, lr_M is re-swept") they must not run now. MF1 exists (knowledge/muon/FACTS.md:9), relabelled "not a tuned Muon" (k5, from the aux checks). bench/sweepM.sh has modes sweep | auxcheck | eqflop only (L8, L30); AUXGRID does not exist.
+
+## RULINGS (from $SCRATCH/hn_logs/held/masters/active/RULINGS.md)
+- BS L191: "Anything about more than one step or about the final loss." L11 "end losses are fact-based; the theory decides none". L40 predictions are labelled "(fact-based)". OBEYED.
+- CH L11: "**There is no bar** ... reference points ... never a pass/fail threshold." CH L392: rankings only on request. L10: "no bar and no rankings. MF2 is numbers side by side". OBEYED.
+- CH L51: "published Muon ... unmodified; Muon on the 2-D weight matrices and its published auxiliary Adam on the rest), rate swept until the best rate is inside the range, 3 seeds, both losses". L14 says only the two rates change and muon.py is not edited. OBEYED in substance (but see R-H6 on L14's wording).
+- CH L381 (Muon added; tuning it is P6) and CH L387/L390 (divergence classes): L13 "(iii) needs steps known inside R, which these tools cannot establish". OBEYED.
+- CH L396: "a task must ask why, not re-measure". L2 states the why question. The task is the tuning prerequisite (CH §3: baseline/reference tuned) for that question. OBEYED, with a non-blocking point below.
+- BS L24 is cited at L12 as "d* is the computable reference, not the best step". BS L24 says nothing about d*; the bench's computable reference is CH §2 L23 ("the full-data best step d*: minimise the real loss ... inside R, with R computed as precisely as the decision needs"). Citation fix, non-blocking (P6 does not compute d*).
+
+## R-H0p (whole contract): PASS
+- Options (L18–L25): the auxiliary Adam rate and lr_M are two constructor rates of a published optimizer. No theory object (R, its edge, d*, χ, Φ_k) is an option. Steps A–C read only seed-mean held-out end/floor, paired by seed, at a stated resolution of 2 paired SE, "the measured resolution" (L28). No spread is called an error bound.
+- Muon is a reference point measured side by side, not a threshold (L10, L37). End losses are fact-based (L11, L40), not a §8 non-result presented as theory. Divergences use rev 6.1's classes; no estimate is called R (L13, L38).
+- No design choice uses anything §0–§1 exclude. No OWNER QUESTION.
+
+## Row
+- **R-H00: FAIL (text).** The decision (L17), precision (L28) and stop condition (L28) are named. Missing:
+  - (1) the expected effort with a reason. AUDIT_RUBRIC R-H00 requires "its expected effort (small, medium, large, with a reason)"; L16–L28 give none, and the run counts are only in Cost.
+  - (2) The "not settled" branch leaves MF2 undefined. L25 says report "rates interact; pair not settled" and stop; L27 runs MF2 "at the settled pair" only; L28 lists MF2 in the stop condition either way. State whether MF2 runs, and at which pair, when the pair is not settled.
+  - (3) Edge rule: L20 extends "up to 3 rates" but does not say what happens if the best is still at the edge after 3 (rev 6.1 by reference? say so).
+  - Non-blocking: L2's second sentence asks "why does the auxiliary Adam's rate keep moving up". Steps A–C locate where the rate stops, not why. Either drop "why" there or name it as the stage-3 question this tuning enables.
+- **R-H0a–c / Needed? block: FAIL (text).** The block is present (L30–L33). R-H0a NOT_ANSWERED is correct (BS L191). R-H0c NOT_DONE_BEFORE is correct (no closed or on-hold entry; P6 continuing).
+  - R-H0b (L32) cites "Rev 6.1's sweep and aux check" and AF3 but not MF1 by id or its current label "not a tuned Muon" (knowledge/muon/FACTS.md:9, k5 label). The fact must be cited by id with its label (WORKER_GUIDE §2).
+- **R-H5: FAIL (text).** Lookups (L58–L61) lack WORKER_GUIDE §4's "Tried before / what is different and why it can change the answer" and "Movement history checked" lines; those facts sit in L5–L7 and L33. Same class as the OH1v4MSE finding.
+  - L61 "Facts produced: MF1 ..." reuses an existing id. CH L273: "An id is never reused or renumbered; a changed fact is superseded by a new id". The tuned-pair fact needs a new id that supersedes MF1.
+- **R-H6: FAIL (text).** L14: "only the constructor's two rates (lr_M, aux lr) are set". That is not what runs: the auxiliary betas (0.8, 0.95) and eps 1e-10 are passed explicitly, overriding the class defaults (rev 6.1 L40; bench/bso.py:447, 488). L3 carries "betas" from rev 6.1 by reference, but L14 states the opposite. Fix L14 to "the two rates are tuned; the auxiliary betas/eps are the published example's values, passed explicitly as in rev 6.1".
+  - Otherwise PASS: tuning the auxiliary rate removes the one underived constant that MF1 was conditional on (rev 6.1 L46–L49). The 2-SE and 1-SE thresholds are the measured resolution and AF3's precedent, disclosed.
+- **R-H8: PASS.** Predictions are numbers labelled fact-based (L41–L44). The theory admin's own prediction is in its note.
+  - Cost checked: 600 × 5.193e8 = 3.12e11 per run. Step A 4 rates × 3 seeds × 2 losses = 24, edge ≤ 3 × 3 × 2 = 18. Step B 5 × 3 × 2 = 30, ≤ 18. Step C 2 × 3 × 2 = 12. Expected 66 × 3.12e11 + 18 × 723 × 5.193e8 (3.75e11) = 2.06e13 + 6.75e12 ≈ 2.7e13. Worst 102 + 120 = 222 runs × 3.12e11 + 6.75e12 ≈ 7.6e13.
+  - Wall checked against the run: P6_sweep_ce, 15 runs, START 20:08:25, END 20:10:52 (bso_P6_muon/sweep_ce/provenance.txt), so about 10 s per 600-step run. That gives about 15–20 min expected and 45–60 min worst, as stated (L54).
+  - The run either answers the stated question the next work needs (a tuned reference pair for stage 3), or reports "not settled".
+- **R-H10: FAIL (text).** L55: "the rev 6.1 smoke covers the code; no code change", while L56 adds a new `AUXGRID` mode to sweepM.sh. That is a code change, and R-H10 requires "a smoke test of the exact command first". Add a SMOKE=1 run of the exact AUXGRID command (one loss, one rate) to the run order, after the code audit. Otherwise PASS: one lane of an owner-approved node, account/QOS/time at the request, gate, check_repro, timeout 90 min.
+- **R-H13: PASS** (check_repro before the runs, L55).
+- **R-H14: PASS.** No move; P6 continues with new evidence (the aux checks).
+  - Note for the main agent: P6 has no entry in STATUS.json's directions list.
+- **R-S3: PASS.** The runs follow the tuning protocol, capped by one repeat (L24–L25).
+
+## Required fixes (one revision; all text-level, the premise is sound)
+1. R-H00: add "Expected effort: <small|medium> because <...>"; define MF2 in the "not settled" branch; state the rule if the best is still at the edge after 3 extensions.
+2. Needed? R-H0b: cite MF1 by id with its label "not a tuned Muon".
+3. Lookups: add "Tried before / what is different and why it can change the answer" and "Movement history checked"; the produced fact gets a new id superseding MF1, not "MF1".
+4. L14: state that the auxiliary betas (0.8, 0.95) and eps 1e-10 are passed explicitly, as in rev 6.1.
+5. L55–L56: a smoke of the exact AUXGRID command, after its code audit; remove "no code change".
+Non-blocking:
+- L2 "why" wording.
+- L12 citation (CH §2 L23, not BS L24).
+- State that rev 6.1's signed P6_eq_ce / P6_eq_mse lines are withdrawn (aux rate not settled).
+
+R-H0p: PASS
+R-H00: FAIL
+SIGN gate=P6 role=active rule=R-H00 verdict=FAIL by=active_admin:am contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H00,R-H0p
+ROW: BLOCK
+SIGN gate=P6 role=active rule=ROW verdict=BLOCK by=active_admin:am contract_md5=0b27731edcc125273364dcef1ae6d44b items=R-H00,R-H0a-c,R-H5,R-H6,R-H10
+CONSOLIDATED: PENDING (no theory_admin:tm, closed_admin:cm or knowledge_admin:km note on md5 0b27731e… in P6_theory.md, P6_closed.md, P6_knowledge.md; none committed)
