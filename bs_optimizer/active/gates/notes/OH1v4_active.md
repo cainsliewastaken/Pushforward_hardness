@@ -78,3 +78,36 @@ CONSOLIDATED: PENDING
 ## Consolidation (active admin a4, 2026-11-29), md5 d9b9ae31
 All four notes on this md5 are in active/gates/notes/: theory OH1v4_theory.md (VERDICT: BLOCK), closed OH1v4_closed.md (ROW: FAIL), knowledge OH1v4_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). Every admin blocks. The author gets all four notes as one batch (one revision per round, SWARM_SETUP §2a). There are no conflicts to resolve: the findings overlap (estimate-as-R and spread-as-error wording, cost convention, R-H0b), and none contradicts another.
 CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
+
+---
+# Round 5: active admin a4, OH1 v4 rev 2, md5 2d802d1f37887e7b62d08a8f7422e8b1 (2026-11-30)
+This supersedes the round-4 verdicts above. Part-audit: held/active_admin4/r5/OH1v4_sub.md. I re-read lines 24, 27, 30, 68 and 182 of the contract myself.
+## Round-4 findings
+- (1) R-H6 "adopted": FIXED. L24 "**Interim, conditional readings; nothing is adopted**".
+- (2) Stale hold wording: FIXED. (3) "Can only overstate": FIXED. (6) F20 label: FIXED. (7) Sequencing after P1: FIXED.
+- (4) Cap-set label: PARTLY fixed. The "cap-set (at 0.999·ρ̂₃₂)" label and the point set of the ρ̂ used for the late-phase line optimum are still missing.
+- (5) Wall time: CHANGED, still wrong (see R-H8).
+## R-H0p — FAIL
+- L30: "A resolved difference is read against MEMORY_GAIN Theorem 1 / Proposition 2 (current-reading inclusion biases the gain). It opens a task only if it contradicts them." The arm 1 − arm 3 difference is an end loss after 600 steps. MEMORY_GAIN §8 and BEST_STEP L191 give nothing about the final loss, so an end-loss difference can neither confirm nor contradict those statements. They are also about the per-direction and pi1 estimators, not arm 3's per-step pool. Fix: report the difference as a finding to explain, and check arm 3's logged gain bias (a one-step quantity) against Proposition 6 / the line-236 coupling instead.
+- L68 "Expected late g_t, derived" and L182 "The derivation above puts ppool at or below the per-step pool, within √(v_pool/T) of it". MEMORY_GAIN gives upper bounds on the clip biases, and its coupling is first order. Fix: "bounded above by ... [first order]", not "derived ... within".
+## Row
+- R-H00: PASS. R-H0a–c / Needed? block: PASS. R-H5: PASS. R-H10: PASS. R-H13: PASS. R-H14: PASS.
+- **R-H6: FAIL.** L27: "the comparison is against a fixed disclosed β₁, held equal (charter §5.4)". β₁ = 0.9 is arm 2's gain, the one thing that differs between arms 1 and 2, so it is not held equal, and readings (a) and (c) depend on its value. Fix: name it published SOAP's β₁, the reference control. Readings (a) and (c) become "conditional on β₁ = 0.9 as the control", and β₁ is added to L24's list.
+- **R-H8: FAIL.**
+  - The cost section says "one convention" but gives two. By oh1.py's own series_flops, which T6 will measure, the cost is 251F per step, 4.1e14 for 18 runs. By a1s1b_red's counter it is about 1115F per step, about 1.8e15. Label them so.
+  - Wall: the r3 logs (same xsep path) give 2.0–3.1 s per step at 251F, so 20–31 min per run, not 12–23. The CE leg is 30–93 min against a 90 min timeout. Set the timeout from T6's measured s/step.
+  - T3c, T6 and the smoke are not costed.
+- R-S3: soft. Arm 3 is 6 of 18 runs. Once its end-loss reading is dropped, one seed per loss may serve.
+## Required fixes
+1. L30: no end-loss reading against MEMORY_GAIN.
+2. L68 and L182: "bounded above ... [first order]".
+3. L27: β₁ is the control's constant, not held equal; readings conditional on it.
+4. Cost: name both conventions; wall 20–31 min per run; timeout from T6; cost the pre-run steps.
+5. Late-phase readout: the cap-set label and the ρ̂ point set.
+## Owner questions
+None.
+R-H0p: FAIL
+R-H00: PASS
+SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H00
+ROW: BLOCK
+SIGN gate=OH1v4 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=2d802d1f37887e7b62d08a8f7422e8b1 items=R-H0p,R-H6,R-H8

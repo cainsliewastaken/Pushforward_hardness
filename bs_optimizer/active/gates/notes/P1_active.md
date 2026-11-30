@@ -106,3 +106,30 @@ CONSOLIDATED: PENDING (active blocks; theory t6, closed c4, knowledge k5 notes o
 ## Consolidation (active admin a4, 2026-11-29), md5 b2cd54c2
 All four notes on this md5 are in active/gates/notes/: theory P1_theory.md (VERDICT: BLOCK), closed P1_closed.md (ROW: FAIL), knowledge P1_knowledge.md (ROW: FAIL), active (this file, ROW: BLOCK). Every admin blocks. The author gets all four notes as one batch (one revision per round, SWARM_SETUP §2a). There are no conflicts to resolve: the findings overlap (estimate-as-R and spread-as-error wording, cost convention, R-H0b), and none contradicts another.
 CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
+
+---
+# Round 5: active admin a4, P1 rev 11, md5 70f4e956bce81bf64643e4c894692c19 (2026-11-30)
+This supersedes the round-4 verdict above. Part-audit: held/active_admin4/r5/P1_sub.md. I re-read L57 and L70 myself and checked the bench/ claim.
+## Round-4 findings
+(1) "Can only overstate": FIXED. (2) "Equals the gap": FIXED. (3) The overshoot scoring: CHANGED. It is now an admissibility constraint, with a new problem (R-H00). (4) F15's ratios and the bind predictions: mostly FIXED. One leftover: OH1 v2's 100–300 phase is "0.035–0.61", not "0–0.42". (5) Pool, command, wall: PARTLY fixed (R-H8, R-H10).
+## R-H0p — FAIL
+- L57: "Each step is "binds" if η* ≥ both ρ̂₂₄ and ρ̂₃₂, "does not bind" if η* < both, and "undetermined at K = 24/32" otherwise". Agreement of the two estimates is read as settling whether the cap binds against ρ(u). That uses a self-consistency spread as a bound (charter line 24; ACCOUNTS (7)). Fix: "binds / does not bind relative to both root-test estimates; no bound against R".
+- No result read at the 0.999 guard carries C395's label "cap-set (at 0.999·ρ̂₃₂)". Add it.
+- Not upheld: the part-auditor's point that L70 ("a non-finite loss after a finite real step is a software or arithmetic bug, whatever R is") misplaces class (ii). ESTIMATORS E10 item 5 states it this way: on real weights the bench network has no real singularity (H1 §3.2), so a non-finite loss after a finite real step can come only from the arithmetic, inside R or not. L70 agrees with E10 and C390.
+## Row
+- **R-H00: FAIL.** The rule admits a method only if it never overshoots the pool reference. F15 has the batch estimate above the pool estimate at 30–60% of steps, so the likely outcome is "no admissible method". The fallback (use the reference itself) is neither costed nor run per step. There is no rule for λ ≤ 0. The carry offset at comparison points is undefined, so the n = 10 method may never be measured in its carried state.
+- R-H0a–c / Needed? block: PASS. R-H5: PASS (two citation slips, in the part-audit). R-H6: PASS (results labelled conditional on the disclosed constants). R-H13: PASS. R-H14: PASS. R-S3: PASS.
+- **R-H8: FAIL.** The cost was not redone after rev 11 added B_t to the pool and the 1024-input check. It is about 492F per step by oh1.py's series_flops (4.5e13 per run, 2.7e14 for 6), or about 1702F per step by a1s1b_red's counter (1.5e14 per run, 9.3e14 for 6). The wall is v2.log's CE debug speed scaled linearly; corrected, 24–68 min per run, 49–136 min for two rounds on 4 lanes, over the 120 min timeout. The theory admin's predictions on file are from rev 9.1, before this rule existed. That is for the theory admin; the contract should say they need updating.
+- **R-H10: FAIL.** Neither exact command sets `GATE=<id>` (charter §10).
+## Required fixes
+1. L57: binding stated relative to the estimates, no bound against R. Cap-set labels.
+2. R-H00: an admissibility rule that can select a method given F15's batch-above-pool rate (for example a stated maximum overshoot rate); cost the fallback; rules for λ ≤ 0 and the carry offset.
+3. Cost by both conventions, wall 24–68 min per run, timeout from the smoke's s/step.
+4. GATE=<id> in the commands; the OH1 v2 phase figure.
+## For the main agent (charter §7: issues are routed by the main agent; this one touches the owner's §10)
+`bench/runq.sh` contains no GATE check (grep finds none) and `bench/gate_check.py` does not exist. So charter §10 layer 1 ("runq.sh refuses every run except check_repro unless GATE=<id> ...") is not in code. The owner should know before any GPU time is requested.
+R-H0p: FAIL
+R-H00: FAIL
+SIGN gate=P1 role=active rule=R-H00 verdict=FAIL by=active_admin:a4 contract_md5=70f4e956bce81bf64643e4c894692c19 items=R-H0p,R-H00
+ROW: BLOCK
+SIGN gate=P1 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=70f4e956bce81bf64643e4c894692c19 items=R-H0p,R-H00,R-H8,R-H10

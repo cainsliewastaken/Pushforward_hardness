@@ -74,3 +74,36 @@ Decreases at a step or corner capped at the guard may be read, labelled "cap-set
 ## Consolidation final (active admin a4, 2026-11-29), md5 37b358a9
 The theory note P7_theory.md is now on file (md5 37b358a9, VERDICT: BLOCK, R-H0a: PARTLY_ANSWERED). All four admins block. The author gets the four notes as one batch. The findings do not conflict.
 CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
+
+---
+# Round 5: active admin a4, P7 rev 2, md5 287b48e67919a63b9bce83fce6af2baf (2026-11-30)
+This supersedes the round-4 verdict above. Part-audit: held/active_admin4/r5/P7_sub.md. I checked its main finding against CHARTER.md line 393 and P7 L23–L30 myself.
+## RULINGS touched
+- C393: "a design may reuse an operator estimate from L steps ago (G at k−L) as a labelled stand-in, with its error measured against the current kernel at each lag; **that error sets L**."
+- C394 (late phase), C395 (cap-set), charter line 24 (spread, not error), C392 (findings, not rankings).
+## Round-4 findings
+(1) ġ from SOAP's replay: FIXED (L26), with gaps; see below. (2) The two-cap rule: FIXED (cap-set labels; "conditional on the root-test estimate", L30). (3) Cost by the code counter, about 6.5e14: FIXED, but incomplete (below). (4) Reuse of P4's corners: PARTLY fixed ("if P4 has run"); the branch where P4 has not run is not costed.
+## R-H0p — FAIL
+- L28: "**L:** item 2's sweep. At each L, the lagged operator's error against G_k is reported beside the decrease". With L23 ("Each is chosen by the per-flop trade-off of measured one-step decreases"), L is set by the decrease and the error is only reported. This contradicts the owner's design decision (C393: "that error sets L").
+- Fix, which also gives item 1 a decision: item 1's drift δ_G(k, Δ) is the lagged operator's error against the current kernel. Set L as the largest lag whose error moves the candidate's one-step decrease by less than the stated ±20% (or another stated tolerance, disclosed). Report the decrease beside it. Item 1 then sets L, rather than being "descriptive" (L29).
+## Row
+- R-H00: FAIL.
+  - T's rule is internally inconsistent. T is "chosen by the per-flop trade-off" (L23), but (m-T) is measured only at T* (L26), and the precision T* needs is not stated.
+  - "T" is called a memory window, but in MEMORY_GAIN §7 it is the gain's averaging horizon T_avg; name it so.
+  - The prior defining ν and the window for g_t are not stated.
+  - As written, item 1 (about 7e13 flops) changes no decision. The L fix above resolves that.
+- R-H0a–c / Needed? block: PASS. R-H5: PASS. R-H6: PASS. R-H10: PASS. R-H13: PASS. R-H14: PASS.
+- R-H8: FAIL. Costs are missing for the (m-K) branch where P4 has not run (3.5–5.5e14 by P4's own count) and for the 4 (ref) solves (about 2.9e13). The total is about 6.8e14–1.2e15 by the code counter, not 6.5e14.
+- R-S3: soft FAIL. Both P4 and P7 claim the K decision, and the T*/ġ readout overlaps OH1 v4's late-phase readout. Say which contract decides K, and run P7 after P4 so the reuse is certain.
+## Required fixes
+1. L set by the lagged-kernel error, from item 1's drift (C393).
+2. T: rename it T_avg, state its rule and precision, and state ν's prior and the g_t window.
+3. Cost both (m-K) branches and the (ref) solves.
+4. One owner of the K decision; P7 runs after P4.
+## Owner questions
+None. The part-auditor's OQ-1 is answered by C393's text. Its OQ-2 (is item 1 wanted for its own sake) is moot once item 1 sets L.
+R-H0p: FAIL
+R-H00: FAIL
+SIGN gate=P7 role=active rule=R-H00 verdict=FAIL by=active_admin:a4 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H0p,R-H00
+ROW: BLOCK
+SIGN gate=P7 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=287b48e67919a63b9bce83fce6af2baf items=R-H0p,R-H00,R-H8,R-S3

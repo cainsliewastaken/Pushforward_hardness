@@ -122,3 +122,88 @@ Required fixes (minimal):
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+
+---
+## P7 rev 2: knowledge admin k5, round 5 (2026-11-30), R-H0p on the whole contract, then each round-4 finding, then the full row
+RULINGS: the verbatim BEST_STEP §0–§1 rulings and §8 non-results this contract touches, with line numbers, are in the RULINGS block of the audit below; k5's full list is `$SCRATCH/hn_logs/held/knowledge_admin5/RULINGS.md`.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/`, md5 287b48e67919….
+Method: one sub-auditor (KNOWLEDGE AUDITOR; brief `$SCRATCH/hn_logs/held/knowledge_admin5/BRIEF_r5.md`) drafted the audit below (`drafts/r5/P7_knowledge.md`); I own the verdict. Flop convention: matrix products only, `series_flops` (`$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md`). I re-read the cited lines for the items I rely on: line 57 attributes AF2's 0.038–0.241 to `bso_diag/ce-soap-0.02.log`, rate 0.02, "along SOAP"; AF2 is Adam's `ce-adam-0.003.log`, rate 0.003, untuned (adam/FACTS.md AF2): confirmed. Line 36: the heading reads "the kernel's drift" while lines 38–41 measure the CE Gauss–Newton matrix G on D (ΨᵀH_ℓΨ/n, not K = ΨΨᵀ/n, so on CE its drift mixes K's with the softmax Hessian's). The stand-in is named in the body but labelled as the kernel: confirmed R-H2.
+
+# P7 rev 2: knowledge-row audit, round 5 (knowledge admin k5 sub-auditor, 2026-11-30)
+
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/P7_late_phase.md`, md5 287b48e67919a63b9bce83fce6af2baf (checked; starts 287b48e6), 180 lines. Header L1: "# Proposal P7 (rev 2): the late-phase step. ..."; L2 "Status: rev 2 answers round 1 of its audits (t6, c4, k5, a4 on rev 1 md5 37b358a9…; all four blocked)". Owner's direction (verbatim, CHARTER L394; contract L5): "Ok, so late in training we need to improve our step. This is also when the kernel should be changing the slowest." Read as an expectation to measure.
+Read: BEST_STEP.md in full (md5 3840590332a7191c9955fa8656912262, 199 lines); BRIEF_r5.md incl. "Round 5 additions"; RULINGS.md; CHARTER owner lines 391–395; the last k5 section of `active/gates/notes/P7_knowledge.md` (round 4); soap/FACTS F2, F5, F10, F16–F20, KG1; adam/FACTS AF1, AF2; RUNS.md (grep; Flags and Divergences sections in full); DESIGN §3 (O1–O3), M2 scope note; ESTIMATORS E8–E10; MEMORY_GAIN header and §7; `bench/bso.py`:245–270, `bench/oh1.py`:175–190, `bench/diag.py` chi, `bench/a1s1b_red.py` flops(); logs `bso_A1s3_r1/s150.log`, `s500.log`:15, `bso_diag/ce-soap-0.02.log`. Searched `bso_*`, `dbg_*`, `node/` for lanczos / principal angle / eigengap / delta_G / kernel drift / v_pool: no hits. STATUS.json: no P7 entry. Not read: other roles' notes, audit_calibration/, other admins' held/ folders.
+
+RULINGS:
+- **L9:** "The best step is the lowest-loss step inside the region of convergence $R$ ... The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." **Obeyed.** Every direction is scaled inside the root-test estimate with the owner-allowed 0.999·ρ̂ guard (contract L9, CHARTER L391), read "cap-set" (CHARTER L395). The lagged kernel is a design stand-in under the owner's "Allow, labelled" (CHARTER L393).
+- **L13:** "The batch best step is the same formula with the expected objective given what the step sees ... (what a method with perfect memory could track)." **Obeyed.** (m-T), (m-K) are named stand-ins (L11); (ref) is explicitly "not the batch best step's room and not d*" (L73).
+- **L14:** "... with no penalty a best step must exist (for cross-entropy it may not; then the best value is the reference)." **Obeyed.** No CE d* asserted; (ref) is a stand-in for Theorem 10.4's full-data order-1 room.
+- **L19:** "The only cap is the edge of the region of convergence: "there should be no ball or anything similar"." **Obeyed** (L9, L63).
+- **L21:** "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." **Obeyed** as a statement rule; the design use of G_{k−L} is the owner's "Allow, labelled" (L6, L10, L68 "[stand-in: kernel lag L]"), with its error measured (O3 excess, E9 residual, L70–72). The round-4 OWNER QUESTION is answered.
+- **L22:** "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." **Obeyed.** ḡ projected onto range(G_{k−L}) before the solve, residual logged (L69, E9).
+- **L23:** "No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data." **Obeyed.** Scores on F; errors by bootstrap; no per-mode weight; Theorem 7 shrinkage not used.
+- **L24:** "the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions" ..." **Obeyed.**
+- **§8 L189:** "The per-mode form of the expected residual for cross-entropy." **Obeyed** (L13: the pooled weight-basis gain "on CE ... has no theory counterpart"). The planned fact at L160 does not repeat the label (minor).
+- **§8 L190:** "A rate of convergence ... a closed form with finitely many terms of $\bar E$ ..." **Obeyed.** 24→32 is "a spread" (L43, L52).
+- **§8 L191:** "Anything about more than one step or about the final loss." **Obeyed** (L14, L29: "the theory decides nothing about training per flop (L191); F17 ...").
+
+## 1. R-H0p on the whole contract: PASS
+- **R and its edge:** region = root-test estimate {ρ̂ > 1} at orders 24 and 32, guard 0.999·ρ̂ labelled, cap-set reads labelled, two-cap agreement "a self-consistency spread, not a bound" (L9, L30–31). Item 1(d) m is "outputs-only root test; on CE not the transport radius (DESIGN M2)" (L43), matching DESIGN L48's t6 scope note. Allowed.
+- **Best step / batch best step:** (ref) = −G_k⁺g_D at its line optimum, "a stand-in for the full-data best step's order-1 room (Theorem 10.4's case), not the batch best step's room and not d*" (L73). BEST_STEP L159: "When $\mathcal I$ determines the targets ... $d_B$ is the full-data best step." Allowed. Ratios to (ref) are not bounded by 1 (L74) — correct, no theorem bounds them.
+- **Φ_k:** (o), (ref) are order-1 [O1]; O3 excess labelled "[theory: O3; Φ₁, R dropped]" (L71), matching DESIGN O3 "[exact for Φ₁ on ℝ^P, Ω=0]". Allowed.
+- **χ_k and the gain:** (m-T) uses MEMORY_GAIN §7's predictable pooled gain with its truncations listed (L66, matching §7 item 5). Not called χ_k; §8 L189 label at L13. Allowed. Note: §7 is "design guidance, not theory" (MEMORY_GAIN header); the contract lists "MEMORY_GAIN §4, §7" under "Theory relied on" (L157). Theory row.
+- **Reference optimizers:** SOAP's step (r0), its direction at s_A (r1), side by side; "no bar and no rankings" (L15). Allowed.
+- **Errors of estimates:** TF32 floor, eigengap, probe bootstrap, one D redraw, plug-in block bootstrap, 24→32 spread (L46–52); decision precision ±20% with KG1's 1e-4 nats floor (L28). Allowed.
+- **Divergence classification:** no training run; "Any non-finite value is a software bug or 'left R or unclassified' (E10; H1 §3.2)" (L76). Consistent with E10 item 5 (ii)/(i). Each direction's s_A and ρ̂24/ρ̂32 are needed per direction to separate (i) from (ii); "at both caps" (L63) implies them, but the logged fields are not listed (minor; code row).
+- **Owner decisions:** cap = edge obeyed; no bar obeyed; older work redone: F20's θ_500 corners are "reproduced as a check, not re-measured as new" (L90) — redone ✓; P4's corners reused (L67) are concurrent-round work, not older work, so not a contradiction (provenance: R-H12). OH1: no OH1 code runs (L97).
+
+## 2. Earlier k5 findings (round 4, `active/gates/notes/P7_knowledge.md` L115–121)
+1. P4 m values → F10 / s500.log:15: **fixed** (L43: "m along SOAP's single step is 0.4087 at θ_150 (F10) and 0.1136 at θ_500 (`s500.log`:15). P4 plans this displacement version; it has not run").
+2. ġ from OH1 v4 logs; F5/AF2 missing: **fixed in substance** (L24, L44: ġ and v_pool from SOAP's replay with the predictable estimator; L57 F5/AF2 in "Facts it must agree with"; L152 smoke prints (e)'s gain against F5). New citation error in the fix itself: see R-H0b.
+3. λ as "the operator SOAP actually uses": **fixed** (L42: "SOAP's second moment v in its basis (what SOAP uses), and separately the sampled-output estimate of diag G in SOAP's basis (F9's stand-in for the GN diagonal)").
+4. Labels on the drift fact and on the choice: **fixed** (L160 "1 seed (5), CE only, preliminary"; L32 "The choice rests on one trajectory (1 seed, CE): preliminary and interim").
+5. "Slower kernel" assumed: **fixed** (L5, L27, L103).
+6. OWNER QUESTION on the lagged kernel: **answered** by the owner, "Allow, labelled" (CHARTER L393; commit 6e8c730 exists: "owner allows labelled lagged-kernel reuse in designs (P7)"); the contract applies it (L6, L10, L68–72).
+
+## 3. The row
+- **R-H0 (Decision, Needed?, Lookups): PASS.** "## Decision (R-H00)" L22 (decision L23, precision L28, effort L33, stop L34); "## Needed? (R-H0)" L78 with "So the task is:" L98; "## Lookups" L156 with "New mathematics: none" L157.
+- **R-H0b: FAIL.**
+  - "Not measured: the kernel drift; ġ along SOAP at the tuned rate with the predictable estimator; long-memory and lagged-kernel decreases at late states" (L93): **true** after the search (no lanczos/angle/eigengap/δ_G/v_pool in any `bso_*`, `dbg_*`, `node/` log; RUNS has no such row; F5 is rate 0.02 with a current-reading estimator, `diag.py`:154).
+  - F20 numbers (L90): ratios to corner d check: θ_500 8.715e-4/0.02314 = 0.0377 ✓, 0.000984/0.02314 = 0.0425 ✓; θ_150 3.2356e-4/0.06659 = 0.0049 ✓, 0.001883/0.06659 = 0.0283 ✓. L74: b/d at θ_150 0.06896/0.06659 = 1.036 ✓; F18 pcg2 0.10638/0.06659 = 1.60 ✓.
+  - F10 0.4087 ✓ (F10 table), `s500.log`:15 "m 0.113636" ✓. F16 k_x 495 at seeds 5, 6, 7 ✓. Root tests "1.6–1.8 s each, `s150.log`" ✓ (1.63–1.75 s, `s150.log`:15–18). `bso.py`:252 is the pool branch ✓; `oh1.py`:183–184 the pool branch ✓; both use the current reading ✓.
+  - **FAIL, L57:** "F5/AF2's pooled χ̂ trajectory (`bso_diag/ce-soap-0.02.log`; stand-in E4; rate 0.02, seed 5, preliminary; CE 0.046–0.224 / 0.038–0.241)". 0.038–0.241 is AF2, Adam's first moment as prior, Adam rate 0.003 (untuned), log `bso_diag/ce-adam-0.003.log` (RUNS row 32; adam/FACTS L3, L23–26), not SOAP's log at rate 0.02. Same at **L91**: "F5/AF2: the pooled gain along SOAP (rate 0.02, ...)" — AF2 is along Adam. The label and log of AF2 are wrong.
+  - Minor, carried from round 4: L55 "(linearised, order 8, ...)" conflates `edge_lin` (linearised, batch) with `edge_rt` (order-8 root test) (F2 L64).
+  - Repeat: F20's (r0), (r1), (ref) at θ_500 are re-measured as a check; the label that changes is stated (same state and set draw, new script) ✓.
+- **R-H0b+: PASS (with a note).**
+  - (e)'s gain is read against F5's range in the smoke (L152) and against F5/AF2 (L57) ✓; F20 and F10/s500 m values ✓ (L43, L90, predictions L124, L127 consistent with F20's corner d on the edge at θ_500, m 0.9857). F15 and pi1 rows: N/A (CE only; no pi1 gain).
+  - Note: F5's estimator is the single-step current-reading pooled ratio (`diag.py`:154) at rate 0.02; (e) is the predictable time-averaged pool at 0.025. MEMORY_GAIN A4 / Theorem 1 put a current-reading gain above a predictable one, so a gap is expected; the contract should state that expected direction so a mismatch is readable. No mismatch computable before a run.
+- **R-H2: FAIL.**
+  - **L1, L36, L39, L160:** "The kernel's measured drift"; "Item 1 ...: the kernel's drift along SOAP's CE trajectory"; L5 "Item 1 tests it" (the owner's "the kernel should be changing the slowest"); planned fact "the Gauss–Newton kernel's drift". What is measured (L39–40) is δ_G with G the CE Gauss–Newton matrix on D, G = ΨᵀH_ℓΨ/n (DESIGN L78). The theory's kernel is K = ΨΨᵀ/n (BEST_STEP L32); DESIGN L29 identifies it with G = ΨᵀΨ/n (squared error). For CE, G's drift mixes the kernel's change with the softmax Hessian H_ℓ's change, so δ_G is a stand-in for the kernel's drift and is stated as it. The truncation label at L39 says what G is, not that its drift is not the kernel's.
+  - Passes: "inside the root-test estimate" (L9, L63); (ref) "not d*" (L73); (c) objects named (L42); m outputs-only (L43); "conditional on the root-test estimate" (L30).
+- **R-H11: PASS.** Labels: item-1 fact "1 seed (5), CE only, preliminary" (L160); item-2 fact "1 seed, 4 states, CE, preliminary" (L161); choice "preliminary and interim" (L32); F2/AF1 "one seed, untuned rates; preliminary" (L55). Minor: F20 (L90) and F16 (L61, "3 seeds") are cited without their own labels ("1 seed (5), 2 states, CE only, preliminary"; "one state sequence per seed, CE only, preliminary"); used for state choice and as a check, not as explanations.
+- **R-H12: FAIL.**
+  - Numbers entered trace to logs (above). 
+  - **Planned provenance L154 is incomplete for inputs the numbers depend on:** (m-K) at θ_500 is "P4's corners ... reused, not recomputed, if P4 has run" (L67), but no P4 output (results file, corner tensors) or P4 script md5 is in the recorded list; the F20 outputs used as the reproduction check (`bso_A1s3_r1/combined.json` f70a8d3e…, `s500/results.json` 10aea5cc…, `state500/theta_500.pt` abecb63c…) are not pinned; the state builder (F20 used `a1late_state.py` c823921c…) is not listed if reused.
+  - Minor: the cost constants 2.69e12 and 1.45e10 (L136) cite no log (they match `a1s1b_red.flops()` with F_TOK·T ≈ 4.7e6 per row).
+- **R-H14: PASS.** STATUS.json has no P7 entry; L164 "new task. Stuck loop: no"; rev 2 is one revision for one round (L167).
+- **R-S1: FAIL (soft).** L68 "the best memory gradient ḡ from (m)" and L125 "the best (m)": "best" applied to a stand-in (RULINGS L9 break). Use "the memory direction with the larger decrease on A".
+- **R-S2: PASS.** Rev-1 overstatements removed (L5, L27); ratios above 1 acknowledged (L74).
+
+## 4. Off-row
+- **Flop convention (round-5 settlement):** the budget (L135–147) uses a1s1b_red's counter, which charges the whole forward at (K+1)(K+2)/2 per row, an upper bound about 5× at K = 32. Root tests are ≈ 4.5e14 of the 5.8e14 for item 2. Not a mixed comparison (the per-flop choice compares order-1 objects in F units, where both conventions give 3F), so not wrong; label the total "upper bound (a1s1b_red convention)". L147 "The rev-1 figure (1.9e14) used the oh1 convention" implies that figure was wrong; oh1's `series_flops` is the settled project convention.
+- Arithmetic checks: item 1 20×2.69e12 = 5.4e13, 20×30×1.45e10 = 8.7e12, 20×24×1.45e10 = 7.0e12, total ≈ 7e13 ✓; item 2 14×(1.2e11+8.1e12) = 1.15e14, 4×500×1.45e10 = 2.9e13, ×4 states = 5.8e14 ✓; total 6.5e14 ✓. The float64 repeats are uncosted.
+- "14 directions" (L144) is still not itemised (r0, r1, m-T, m-K, o×4, ref = 9).
+- 20 displacement root tests vs 16 displacements (4 k × 4 Δ); state what the other 4 are.
+
+VERDICT: BLOCK
+
+Required fixes (minimal):
+1. **L57, L91 (R-H0b):** split F5 from AF2: "F5: pooled χ̂ along SOAP, `bso_diag/ce-soap-0.02.log`, rate 0.02, CE 0.046–0.224; AF2: along Adam (prior Adam's first moment), `bso_diag/ce-adam-0.003.log`, rate 0.003 untuned, CE 0.038–0.241; both E4 stand-ins, current-reading estimator, preliminary". Fix L55's "linearised, order 8" (edge_lin is linearised; order 8 is edge_rt).
+2. **L1, L5, L36, L39, L160 (R-H2):** name item 1's object as what it is: "drift of the CE Gauss–Newton matrix G = ΨᵀH_ℓΨ/n on D (kernel and softmax Hessian together; a stand-in for the kernel's drift)", or add probes of ΨᵀΨ/n (the kernel in weight space, DESIGN L29) beside G so the owner's expectation about the kernel is tested directly.
+3. **L154 (R-H12):** record, if P4's corners are reused, P4's output file and tensor md5s and P4's script md5s; pin F20's `combined.json`, `s500/results.json` and `theta_500.pt` md5s used for the reproduction check; list the state builder's md5 if `a1late_state.py` is reused.
+4. **L68, L125 (R-S1, soft):** replace "best memory gradient" / "the best (m)" with a non-"best" name.
+5. Notes (not blocking): state the expected direction of (e) vs F5 (current-reading vs predictable estimator, rate 0.02 vs 0.025); label the budget as the a1s1b_red upper bound; itemise the 14 directions.
+
+R-H0b: PARTLY_MEASURED
+ROW: FAIL

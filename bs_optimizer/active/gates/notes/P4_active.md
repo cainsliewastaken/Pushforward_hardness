@@ -89,3 +89,33 @@ CONSOLIDATED: BLOCKED (theory, closed, knowledge, active)
 
 ## OQ-G settled (CHARTER line 395, commit 27df4f2)
 Decreases at a step or corner capped at the guard may be read, labelled "cap-set (at 0.999·ρ̂₃₂)". My fix 1 stands as written (the cap-set label). The separate point, that agreement of the two caps is a spread and not a bound, is unchanged.
+
+---
+# Round 5: active admin a4, P4 rev 6, md5 53774575ae44cadc2edc8aaed181fe70 (2026-11-30)
+This supersedes the round-4 verdicts above. Part-audit: held/active_admin4/r5/P4_sub.md. I re-read L27, L28, L50, L52, L75, L79 and L80 myself.
+## Round-4 findings
+(1) Two caps read as a bound: FIXED (cap-set reading). (2) "Shown valid": FIXED. (4) Cost by the code counter (2.71e12 per root test): FIXED, but incomplete (below). (5) Memory budget and K grid: FIXED. (3) M3–M4: PARTLY fixed. L85 cites them as "a different object from K". The reason is that M3's fresh-draw hypothesis is broken by re-evaluated seen batches (E5); say that.
+## R-H0p — FAIL
+- L52: "Corners are taken inside the root-test estimate {ρ̂₃₂ > 1}". In F20 every root test has ρ̂₂₄ > ρ̂₃₂ (e.g. 2.560 against 2.447), so the corners capped at 0.999·ρ̂₂₄ lie outside {ρ̂₃₂ > 1}. The statement is false for half the corners, and those readings carry no label.
+- L79: corner d is "edge-bound, a stand-in" but lacks C395's label "cap-set (at 0.999·ρ̂₃₂)" on the ratios to it (my round-4 item 5b).
+- L50: "I_K is the exact target that order-k transport of the same K readings approximates". That holds only inside DESIGN M2's radius; add the condition.
+## Row
+- **R-H00: FAIL.**
+  - L27 ("K at the largest measured dec_F(I_K)/cost(K) ... on corners that are not edge-bound") contradicts L28 ("If the chosen K rests on a cap-set corner, the choice is labelled "conditional on the cap estimate""). Choose one rule.
+  - "Edge-bound" is not defined in the contract. The code flags it as s_A at smax with m ≥ 0.97; state that.
+  - The precision is given for Δ(K), but the rule ranks dec/cost. No error is given for K ≥ 2.
+- **R-H0a: FAIL** (partial M3–M4, as above).
+- **R-H8: FAIL.** The cost leaves out part of the 16–32 fresh-draw directions. With them it is about 0.9–1.6e15 flops (code counter), not 0.7–1.1e15. The wall is about 5–9 min per state, not 5.
+- R-H5: PASS. R-H6: PASS. R-H10: PASS. R-H13: PASS. R-H14: PASS. R-S3: soft, partial (no clause on reusing P7's θ_500 corners; P7 now reuses P4's).
+## Required fixes
+1. L52: label the ρ̂₂₄-capped corners as outside {ρ̂₃₂ > 1}. L79: the cap-set label. L50: the M2 radius condition.
+2. One K rule (L27 or L28); define edge-bound; the precision of the dec/cost ranking.
+3. R-H0a: why M3–M4 do not settle K (E5).
+4. Cost about 0.9–1.6e15; wall 5–9 min per state.
+## Owner questions
+None. For the main agent, not an owner question: charter §6 says "When a contract has been blocked twice, the main agent stops and re-justifies its value to the owner in a few lines before a third version is written." P4 has now been blocked in rounds 3, 4 and 5, so check whether the step-back was done. The same applies to P1 and P5.
+R-H0p: FAIL
+R-H00: FAIL
+SIGN gate=P4 role=active rule=R-H00 verdict=FAIL by=active_admin:a4 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0p,R-H00
+ROW: BLOCK
+SIGN gate=P4 role=active rule=ROW verdict=BLOCK by=active_admin:a4 contract_md5=53774575ae44cadc2edc8aaed181fe70 items=R-H0p,R-H00,R-H0a,R-H8

@@ -252,3 +252,49 @@ SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 c
 ROW: FAIL
 SIGN gate=P1 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=b2cd54c2722473fa18b04c320c8166a6 items=R-H0p,R-H1,R-H1b,R-H2
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 5: P1 rev 11 (2026-11-30; R-H0p on the whole contract, then my round-4 fixes, then new text; sub-audit `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P1_r5_draft.md`, 14 quotes checked verbatim; I re-read the blocking quotes and the radius-ordering argument)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md`, md5 70f4e956bce81bf64643e4c894692c19.
+RULINGS:
+- BEST_STEP line 40 (R depends on the inputs) and Theorem 1.1: the exact radius on a superset of inputs is ≤ the radius on a subset. The contract states it (L38) but not its consequence for its own decision (N3).
+- Owner divergence ruling / E10 item 5: obeyed in the body (L71); contradicted at L157.
+- BEST_STEP line 9: obeyed.
+OWNER QUESTION: none.
+- Round-4 fixes:
+  - Fixed: (1) "at least", (5) radius ordering, (6) F15 ratios, (7) seed-dependent held-out set with paired SE.
+  - Partly fixed: (2) Galerkin (L78 and L97 done; Lookups L176 still credits O4) and (3) "unclassified" (L71 done; L157 still predicts a class (iii) window).
+  - Not fixed: (4) the scored step at L44 is still min(η*, 0.999 cap_m), while L79 defines the global φ₂ minimiser, so there are two definitions for k = 2; and (8) no P1 script.
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | P(a class (iii) window at ≥ 1 seed) 20%.
+- (R1) Class (iii) needs steps known inside R. L71 rules it out here.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | O4 (the η* = 1 identity)
+- (R2) The source is CG's Galerkin property, as L78 says.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | if cap_m > cap_ref, **an overshoot**: m would step past the reference estimate.
+- (N1, R-H1) An overshoot is counted on caps, but the text says the step goes past the reference. At a non-binding point the step is the same for both methods, and an overshoot is still counted. Define it as η_m > cap_ref (the step), or call it a cap overshoot.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | a method is **admissible** only if its overshoot count over the run's comparison points is zero
+- (N2, R-H2a) Admissibility is a zero-tolerance edge-membership verdict on the order-32 pool estimate alone. ACCOUNTS (7) requires both orders near the edge ("undetermined at K = 24/32"), as the contract already does for its bind flag.
+- (N3, R-H00) The outcome is decided in advance. The reference set contains B_t, so the exact batch radius ≥ the exact reference radius. F15 has the batch estimate above the pool estimate at 30–60% of steps (preliminary). With zero tolerance over about 60 comparison points, no batch-only method can plausibly be admissible: P(no overshoot) is about 1e-4 to 0.03 even at binding points only. The run then falls back to the reference, and the contract's own "fresh order 12 or 24 every step (60%)" contradicts this. Either add pool-based candidates that can be admissible, or state the fallback as the predicted outcome and narrow the decision.
+- Row:
+  - R-H1 FAIL (fix (4), N1).
+  - R-H1b FAIL (no script; it must be traced before the gate, not after the contract passes).
+  - R-H2a FAIL (N2). R-H00 FAIL (N3).
+  - R-H8 FAIL (N4): with B_t in the pool and the 1024-input check, the cost is about 490F per step, not 410F. That is about 2.7e14 for the 6 runs and 24–67 min per run, so the top end exceeds the 120-min timeout.
+  - R-H2, R-H3, R-H6, R-H7, R-H11, R-H14 PASS.
+- Prediction changes:
+  - "No admissible method at this reference" in ≥ 5 of 6 runs (about 90%), replacing the method-choice prediction.
+  - [exact] the batch radius ≥ the reference radius.
+  - |η*₁ − 1| ≤ 1e-6 in float64, allowing for CG's floating-point drift.
+  - Bind frequency and loss-lost bands as in round 4.
+- Required fixes:
+  1. Score the step defined at L79 (L44).
+  2. L157 and L176 as above.
+  3. The overshoot defined on steps (N1), with both orders and "undetermined" (N2).
+  4. Candidates that can be admissible, or the fallback stated as predicted and the decision narrowed (N3).
+  5. The cost and timeout (N4).
+  6. The P1 script, traced before the gate.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=70f4e956bce81bf64643e4c894692c19 items=R-H0a
+ROW: FAIL
+SIGN gate=P1 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=70f4e956bce81bf64643e4c894692c19 items=R-H0p,R-H00,R-H1,R-H1b,R-H2a,R-H8
+VERDICT: BLOCK

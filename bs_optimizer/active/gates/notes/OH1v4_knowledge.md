@@ -165,3 +165,114 @@ VERDICT: BLOCK
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+
+---
+## OH1v4 rev 2: knowledge admin k5, round 5 (2026-11-30), R-H0p on the whole contract, then each round-4 finding, then the full row
+RULINGS: the verbatim BEST_STEP §0–§1 rulings and §8 non-results this contract touches, with line numbers, are in the RULINGS block of the audit below; k5's full list is `$SCRATCH/hn_logs/held/knowledge_admin5/RULINGS.md`.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/`, md5 2d802d1f3788….
+Method: one sub-auditor (KNOWLEDGE AUDITOR; brief `$SCRATCH/hn_logs/held/knowledge_admin5/BRIEF_r5.md`) drafted the audit below (`drafts/r5/OH1v4_knowledge.md`); I own the verdict. Flop convention: matrix products only, `series_flops` (`$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md`). I re-read the cited lines for the items I rely on: lines 101–107: the pre-run check lists pi1's 0.41–0.58 among the bands for ppool's g_t, so a current-reading-biased g_t near 0.5 would pass; confirmed. Line 53: T2's carried ÷ fresh 1.91–7.01 is used unlabelled (RUNS.md OH1v3 T2: a 60-step CPU debug on cut arms, not scored), and "the fresh cap binds more often" is stated as fact; confirmed (R-H11). Line 182: "within √(v_pool/T)" of the per-step pool, against the contract's own A4/Prop 6 offset; confirmed. Line 191: by the flop ruling, "the code's counter" (a1s1b_red) is an upper bound, not the project method.
+
+# OH1 v4 rev 2: knowledge-row audit, round 5 (knowledge admin k5 sub-auditor, 2026-11-30)
+
+Audited file: `$SCRATCH/hn_logs/held/active_admin/proposals/OH1_v4.md`, **md5 2d802d1f37887e7b62d08a8f7422e8b1** (251 lines; header "Proposal OH1 v4 (rev 2)"). Line numbers below refer to this md5.
+Read for this audit: BEST_STEP.md (all 199 lines), RULINGS.md (k5), AUDIT_RUBRIC.md (R-H0b, R-H0b+, R-H2, R-H2a, R-H11, R-H12, R-S2), theory/MEMORY_GAIN.md in full (383 lines, md5 ba2ff1b2f31aae8245a9107a19e95da3 = the contract's pin), ESTIMATORS E10 (lines 100–107), knowledge/RUNS.md (every OH1 / OH1r3 / P3 row; Flags and Divergences classified in full), soap/FACTS F3, F5, F16, F20; adam/FACTS AF1, AF2; STATUS.json OH1 history and owner_decisions; the last k5 section of `active/gates/notes/OH1v4_knowledge.md` (round 4, on md5 d9b9ae31). Logs checked directly: `bso_OH1_v2_{ce,ce_s6_r3,ce_s7_r3,mse_s5,mse_s6,mse_s7}/*.log` (ARM lines, "capped" column), `bso_OH1_v3_ce/ce_s5_a9.json` (diag χ series), `bench/oh1.py` flop counter (lines 103–105, 378–429). Git: c2c0439 (MEMORY_GAIN line 236) and 0c46487 (STATUS: hold met) exist.
+
+## RULINGS (BEST_STEP.md, verbatim, with line numbers; and whether the contract obeys each)
+- **L9:** "The best step is the lowest-loss step inside the region of convergence $R$ ... The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." **Obeyed.** Cap 0.999·ρ̂₃₂ (owner allows the guard), labelled an estimate, never called R (L7, L49–52, L120).
+- **L13:** "The batch best step is the same formula with the expected objective given what the step sees: the batch, the full kernel, and the uncertainty on each true kernel mode (what a method with perfect memory could track)." **Obeyed** (L8; F20 now carries its corner-c label, L19).
+- **L19:** "The only cap is the edge of the region of convergence: \"there should be no ball or anything similar\"." **Obeyed** (no cap/no-cap option; L160).
+- **L21:** "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." **Obeyed** (order 1, ktr = 1, m = 1 labelled truncations, L9, L45, L82–88).
+- **L23:** "... No distributional form (no Gaussian) is assumed. No per-mode trust levels. ..." **Obeyed** (moment-based; Theorem 7 not used, L10).
+- **L24:** "... practical optimizers are compared with the expansion truncated where appropriate ... That is a limit of computation, not of the theory." **Obeyed** (divergences/rises "not a theory reading", L124).
+- **L79:** "Off $R$, $J$ is the network's own objective; it is continuous on $\mathbb R^P$." Touched by class (ii); see §1 (consistent with the round-4 admin overrule; not re-raised).
+- **L189 (§8):** "The per-mode form of the expected residual for cross-entropy." **Obeyed** (gain never called χ_k; L8, L163).
+- **L191 (§8):** "Anything about more than one step or about the final loss." **Obeyed** (end-loss readings and predictions fact-based, L11, L28, L117, L171).
+- **Owner decisions:** cap = edge of R: obeyed; no bar: obeyed (L189–190); older work redone: obeyed (context only, labelled); OH1 held until P3: hold condition recorded met (STATUS.json owner_decisions/1, commit 0c46487), obeyed.
+
+## 1. R-H0p on the whole contract (BEST_STEP terms)
+- **R and its edge:** two-sided cap at 0.999·ρ̂₃₂ on the xsep point set, ρ̂₂₄/ρ̂₃₂ from one series; 24→32 a spread (L49–52, L116). "The exact radius on any subset of points is at least the full-data radius. The estimate is not shown to overstate it" (L51): correct, the round-4 overstatement is gone. Allowed.
+- **Best step / batch best step:** reference only; the line-optimum denominator is named a stand-in, "not the room in R and not the best step" (L115). Allowed.
+- **Φ_k:** η* is the order-1 O4 scale [truncation] (L46). Allowed.
+- **χ_k and the gain:** ppool is MEMORY_GAIN §7's per-tensor pool, target g* = trP/trS (Theorem 5), "not Theorem 12's χ_k" (L8, L163); χ̂, N̂_eff, κ̂_u labelled estimates (L94–99). Allowed.
+- **Reference optimizers:** numbers side by side, no bar (L189–191). Allowed.
+- **Errors of estimates:** 2 paired SE (2 dof) stated; sd √(v_pool/T) stated (L70); bootstrap errors for ġ, v_pool, N_eff (L93). Allowed. (But see R-H0b+ 1: the stated sd/offset is not carried into the predicted range.)
+- **Divergence classification:** (ii) now quotes E10:104 ("a non-finite loss from a step known to be inside R"); every non-finite loss is (i) and stops the run as a possible bug (L125–127); (iii) needs steps known inside R (L128). Matches ESTIMATORS.md:103–105. Per-step logging (η*, η_t, ρ̂₂₄, ρ̂₃₂, bind flag, L91) meets E10 item 5 and RUNS.md "For future rows". **PASS.**
+
+## 2. Earlier k5 findings (round 4, md5 d9b9ae31) on this contract
+1. Class (ii) restated from E10:104, every non-finite loss (i), RUNS.md:384 cited: **fixed** (L125–127; RUNS.md:384 checked, the "True divergences" line).
+2. Late g_t derived from MEMORY_GAIN: **not fixed in substance.** The ingredients are now written (L68–72: A4 offset, clip bias ½√(v_pool/T) vs ½√v_pool, sd, energy weighting, arm 9's range), but the prediction at L182 does not apply them; see R-H0b+ 1.
+3. Bind prediction against v2 and T2: **fixed** (L53, L185–187; v2 binds re-verified). New label problem with T2, see R-H0b.
+4. Pre-run check: **added, but its rule is wrong** (L101–107); see R-H0b+ 2.
+5. F20 corner-c label: **fixed** (L19).
+6. Arm 3's label change against r3 arm 9: **fixed** (L81). Minor: arm 9 ran `lean=1` (`ce_s5_a9.json` arm dict), v4 uses lean=0 (L47); not stated.
+7. F3, F16, AF1 cited with "uncapped, membership in R not checked": **fixed** (L149). Minor: F3 and AF1 are one seed; not said.
+8. Minor items: arm 10 s5 (L143) fixed; throughputs "v2 and k5 t4, not P1's" (L201) fixed; "relative 2.4e-4" (L47) fixed; "can only overstate" removed (L51) fixed; line-236 fix merged (L3) fixed; cost made consistent at 251F (L77, L196) fixed, but see Off-row (new convention problem).
+
+## 3. The row
+
+**R-H0 (Decision, Needed?, Lookups present): PASS.** Decision L22–40, Needed? L131–157, Lookups L215–227.
+
+**R-H0b: FAIL** (R-H0b: PARTLY_MEASURED; the contract's own label is right).
+- *"Not measured" (L151): "the predictable time-averaged pool over a training run, on either loss". TRUE.* No `ppool` in bench/*.py or any log/json under `$SCRATCH/hn_logs`; every run gain (`pool`, `ema`, pi1, F5, AF2) includes the current reading or is per direction (oh1.py gain branches; round 4). P3's sims (p3_sim, p3_sim2) test the predictable estimator on synthetic finite populations only, not over a training run.
+- *Cited numbers, re-checked against RUNS.md and logs. Correct:*
+  - r3 step 1 arm 1: 1.4971 / 1.4476 / 1.4597 (RUNS.md OH1r3_s1_a1_s5_r2, _s6, _s7);
+  - arm 9 1.3741 s5; late 0.033–0.258 (k > 300) and 0.033–0.270 (k ≥ 110): recomputed from `ce_s5_a9.json` diag: min 0.0328, max 0.2576 (k > 300), 0.2704 (k > 100);
+  - arm 10 1.4987 s5;
+  - v2 CE 1.3321 / 1.2900 / 1.3016 and MSE 5.2880 / 7.5699 / 5.6717; binds CE 37 / 40 / 43, MSE 328 / 217 / 100 of 600 (ARM lines, "capped" column, `bso_OH1_v2_*`);
+  - pi1 debug 1.8978 vs 1.7572 (RUNS.md:118);
+  - F5 CE 0.046–0.224 / MSE 0.077–0.681 (soap/FACTS F5);
+  - pi1 0.41–0.58 (RUNS.md OH1r3 rows: s5 0.41–0.49, s6 0.45–0.58);
+  - F3 s_line 1.9–8 from step 505; F16 k_x 495 (3 seeds); RUNS.md:384.
+- *Labels: FAIL.*
+  - **T2 (L53, L186) has no label.** RUNS.md:149: "OH1v3 T2 | ... debug: v3 cut arms (gne 4/10, kR 12, rsub/jsub 8/4, ashr 1), 60 steps CPU, YCHK | ... | no record found | not used". The contract uses its "carried ρ̂ ÷ fresh ρ̂24 1.91–7.01" as the basis of the bind prediction and of "the fresh cap binds more often" without: debug, CPU, 60 steps only, cut arms, fresh ρ̂ at K = 24 on a sub-batch (not v4's ρ̂₃₂ on the 32 xsep sequences), not scored.
+  - L32 "On CE the v2/r3 paired spreads were about 0.003–0.01": no source given. Recomputed: sd of the per-seed paired difference, v2 jvp − line k2 0.014, jvp − SOAP 0.011, jvp − decay 0.006; r3 arm 1 − arm 2 0.008. The 0.003 is the r3 lean-twin σ_r (RUNS.md OH1r3_s1_a8_s5_r2), which is not an arm pair. Range should read about 0.006–0.014, with sources.
+- *Repeat:* arm 3 vs r3 arm 9, label change stated (L81) — PASS (add lean=1 → 0).
+- *Relevant measurements not cited (no FAIL alone; they bear on the (a)/(b)/(c) probabilities and arm 3):* the per-step pool vs const at 100 steps, `dbg_oh1_gpu1` pool 1.7699 vs const 1.7572 (RUNS.md:118) and `dbg_oh1_v2arms` const jvp xfit 1.7666 vs pool jvp xfit 1.7761 (RUNS.md:131); grid arms 7 / 8 const 1.3600 = pool 1.3600 (RUNS.md:19–20); SP-a const-arm pooled χ̂ 0.29→0.13 (20 steps, CPU); AF2 (Adam pooled gain, CE 0.038–0.241, MSE 0.016–0.741); the pi1 dev runs 0.45–0.52 (FLAG-4).
+
+**R-H0b+: FAIL.**
+1. **Late g_t (L182): "CE 0.03–0.2, MSE 0.08–0.5 (60%). The derivation above puts ppool at or below the per-step pool, within √(v_pool/T) of it."**
+   - The derivation the contract itself writes (L69, MEMORY_GAIN §5 Prop. 6, §7 item 1, §4 L236/A4) gives an offset below the per-step pool of the clip-bias drop, up to ½√v_pool − ½√(v_pool/T), plus the current-reading coupling (1 − χ)((k_ν − 1) − c)·a₀ (2a₀ at χ = 0, a₀ = 1 for a one-step pool). ½√v_pool(1 − T^{-1/2}) exceeds √(v_pool/T) whenever T > 9, so "within √(v_pool/T)" contradicts the derivation.
+   - The contract's own N̂_eff prediction (L183, 10–1000) with v = 2(1 + 1/31) = 2.06 at χ ≈ 0 (MEMORY_GAIN Theorem 3(ii)) gives v_pool 0.002–0.2 and a per-step-pool clip floor ½√v_pool of 0.02–0.23. Arm 9's late 0.033–0.258 can therefore be mostly floor, and ppool's late range should extend to 0 (clip), not stop at 0.03. The CE range is arm 9's range trimmed, not derived.
+   - MSE 0.08–0.5 starts at F5's lower end (0.077) with no downward offset, and does not mention AF2's 0.016.
+2. **Pre-run check (L101–107): "A g_t outside these ranges by more than its sd is investigated."** One band holds arm 9 (0.033–0.270), F5 (0.046–0.224) and pi1 (0.41–0.58). pi1 is a current-reading per-direction estimator whose level is the bias the design removes (MEMORY_GAIN Theorem 1, Prop. 2). With pi1's range in the band, a ppool g_t of 0.4–0.58 (the failure the check must catch, as in the R-H0b+ worked example) passes. Required: g_t against arm 9 / F5 (and the derived offset); the pi1-shadow χ̂ separately against 0.41–0.58 (dev 0.45–0.52), each with its stated error.
+
+**R-H2: PASS.**
+- No estimate called R: "No step can be shown inside R" (L120); "inside the root-test estimate at K = 24/32 on <point set>" (L123); the line-optimum denominator "is not the room in R and not the best step" (L115).
+- Gain not χ_k (L8, L163); χ̂ "an estimator; χ not measured" (L98, L233); T* and v_pool plug-ins (L86, L173).
+
+**R-H11: FAIL** (through the T2 label above: a one-run, 60-step CPU debug used to motivate the bind prediction and the per-step test, unlabelled). Otherwise: one-run results covered (L72, L142–143, L223); MSE preliminary (L145, L181); F20 labelled preliminary with corner c (L18–19). Minor: F3 and AF1 one seed (L149).
+
+**R-H12: PASS.**
+- No numbers entered now; planned provenance (L213) lists commit, clean tree, md5s of oh1.py, run_oh1.sh, bso.py, series.py, rootR.py, yardstick_seq.py, soap.py, the pinned contract, MEMORY_GAIN (ba2ff1b2…, verified) and the check_repro log; the planned fact goes to `active/inbox/` (L224).
+- Note: the late-phase line-optimum scorer and the bootstrap code (L93, L114) must be in a pinned script; if new, add their md5s to L213.
+
+**R-H14: PASS.** STATUS.json directions/8 history (active→closed C1, →on hold, →active, →on hold for P3; next "held until P3 ... then OH1 v4 on the derived gain"); owner_decisions/1 "OH1 hold condition met"; contract L227 matches.
+
+**R-S1: PASS.** "kernel mode" only for Theorem 12; weight-basis "directions" for the gain; Gauss–Newton not called curvature.
+
+**R-S2: FAIL (soft).**
+- L53 "so the carried estimate overstated the fresh one, and the fresh cap binds more often": a prediction from a 60-step debug, stated as a fact.
+- L182 "within √(v_pool/T) of it": not what the derivation gives (R-H0b+ 1).
+- L193 "(by the code's own counter; one convention)", followed by two conventions (Off-row).
+- L30 / L226: Theorem 1 and Proposition 2 are cited for the per-step pool's bias; for a per-step pool the relevant results are Proposition 6 (floor ½√v_pool) and §4 L236 (A4 coupling). Theorem 1 / Prop. 2 cover pi1 only.
+
+## 4. Off-row (cost and code facts, brief)
+- **Flop convention mixed (FAIL under the 2026-11-30 settlement).** L198 calls the a1s1b_red convention "the code's counter", and CHANGES 11 (L248) makes its 2e15 "primary". But oh1.py's own counter is `series_flops` (oh1.py:103–105, used at :413–423), i.e. the oh1 convention, which matches series.taylor; a1s1b_red's `flops()` is the ~5× upper bound. So T6's measured F/step (L200) will come out near the 251F figure, not 2e15. L191 "about 60× SOAP's 4.14F by the oh1 convention (more by the code's counter, below)" compares an a1s1b_red-convention arm-1 figure with SOAP's matmul-convention 4.14F: one comparison, two conventions. Cost by series_flops throughout; drop or relabel the 2e15 as an upper bound not used in any comparison.
+- SOAP's 4.14F per step (L76, L191) has no source (not in knowledge/); cite the log or oh1.py run_soap count. (v2's const arm: 1.46e12 / 600 / 1.51e8 ≈ 16.1F per step, for scale.)
+- Arithmetic checks: 106 + 9 = 115; (850 + 106)/10 ≈ 96; 115 + 96 + 40 = 251; 18 × 600 × 251 × 1.51e8 = 4.09e14. κ̂_u's 0.3F (L96) is not in the 251F (negligible, but say so). Wall: v2 1.46e12 flops in ~39 s and t4 1.27e11/4.0 s, 2.43e11/14.5 s give 1.0–2.3 s per step at 251F; the stated 1.2–2.2 s is about right.
+
+VERDICT: BLOCK
+1. **L182 (late g_t):** derive the range from L69's ingredients: ppool below arm 9 by up to ½√v_pool(1 − T^{-1/2}) plus the A4 coupling; with the contract's own N̂_eff 10–1000 (v ≈ 2.06) that is 0.02–0.23, so the CE lower end reaches 0 (clip). Drop "within √(v_pool/T)". Give the MSE range the same offset from F5 and cite AF2.
+2. **L101–107 (pre-run check):** split the rule: g_t against arm 9 (0.033–0.270) / F5 (0.046–0.224) and the derived offset, with sd √(v_pool/T); the pi1-shadow χ̂ against 0.41–0.58 (dev 0.45–0.52, FLAG-4). pi1's range must not be an acceptance band for g_t.
+3. **L53 / L186 (T2):** label T2: CPU debug, 60 steps, cut arms (kR 12, rsub/jsub 8/4), fresh ρ̂ at K = 24 on a sub-batch, not scored (RUNS.md:149). State the bind rise as a prediction, not a fact.
+4. **L193–200, L191, L248 (flops):** oh1.py's counter is series_flops (the oh1 convention). Cost and every per-flop comparison in that one convention; label a1s1b_red's 2e15 an upper bound not used in comparisons; source SOAP's 4.14F.
+5. **Minor:**
+   - L32: source the paired spreads; recomputed about 0.006–0.014 (v2 pairs) and 0.008 (r3 arm 1 − arm 2); 0.003 is the lean-twin σ_r.
+   - L30 / L226: cite Proposition 6 and §4 L236 (A4) for the per-step pool's bias; Theorem 1 / Prop. 2 for pi1.
+   - L81: add arm 9's lean=1 (v4 lean=0).
+   - L149: F3 and AF1 are one seed.
+   - Optional context for the (a)/(b)/(c) probabilities: RUNS.md:118 (pool 1.7699 vs const 1.7572), :131 (const 1.7666 vs pool 1.7761), :19–20 (grid const = pool 1.3600).
+
+R-H0b: PARTLY_MEASURED
+ROW: FAIL

@@ -349,3 +349,131 @@ Required fixes (minimal):
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+
+---
+## P4 rev 6: knowledge admin k5, round 5 (2026-11-30), R-H0p on the whole contract, then each round-4 finding, then the full row
+RULINGS: the verbatim BEST_STEP §0–§1 rulings and §8 non-results this contract touches, with line numbers, are in the RULINGS block of the audit below; k5's full list is `$SCRATCH/hn_logs/held/knowledge_admin5/RULINGS.md`.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/`, md5 53774575ae44….
+Method: one sub-auditor (KNOWLEDGE AUDITOR; brief `$SCRATCH/hn_logs/held/knowledge_admin5/BRIEF_r5.md`) drafted the audit below (`drafts/r5/P4_knowledge.md`); I own the verdict. Flop convention: matrix products only, `series_flops` (`$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md`). I re-read the cited lines for the items I rely on: the F2, F3, F16, AF1 and F20 citations are now present (fix 4a). Line 91 (F5 "the measured information SOAP's m holds") is soft (R-S2). Line 65 compares I_32 with F20's corner b: P4 runs the modified a1s3_split.py, the same TF32-off draw path as F20 (KG2), so the comparison is same-path. **The run must state TF32 off at the draws, as F20 does; a TF32-on path would make line 65 a cross-path comparison (KG2).** Flop figure at line 136: by the knowledge admin's convention ruling (`$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md`) the matrix-product cost is about 1.5–2.1e14; 0.7–1.1e15 is a1s1b_red's upper bound. Soft, since the decision uses one convention.
+
+# P4 rev 6, knowledge row audit, round 5 (knowledge admin k5 sub-auditor, draft, 2026-11-30)
+
+Audited file: `$SCRATCH/hn_logs/held/active_admin/proposals/P4_memory_horizon.md`, **md5 53774575ae44cadc2edc8aaed181fe70** (201 lines). Header line 1: "Proposal P4 (rev 6)". Line numbers below are P4:n of this file.
+Read: the whole contract; BEST_STEP.md (199 lines, in full); AUDIT_RUBRIC.md; knowledge_admin5/RULINGS.md; BRIEF_r5.md; CHARTER §1, §2, §4, §5 and both appendices; WORKER_GUIDE §4; SWARM_SETUP §2b; soap FACTS (F2, F3, F5, F8 and notes, F10, F16, F17, F18, F20, KG1–KG3), adam FACTS (AF1, AF2, AF4); RUNS.md (grep; "Flags" and "Divergences classified" in full); ESTIMATORS E1, E5, E6, E8, E10; DESIGN §2 (M1–M4, M2 CE scope note); ACCOUNTS (7); STATUS.json; the last k5 section ("round 4") of `active/gates/notes/P4_knowledge.md`. Logs: `bso_A1s3_r1/s150.log`, `s500.log`, `s{150,500}/results.json`. Code: `bench/a1s3_split.py` (dd0ce4ed…), `a1s1b_red.py` (974d947d…), `bso.py` (567a977a…), `oh1.py` (`series_flops`), `diag.py` (e8510814…).
+Searched: `$SCRATCH/hn_logs/dbg_*`, `bso_*`, `node/`, `held/` (other admins' folders excluded), `active/inbox/`, `knowledge/inbox/` for I_K, seen-batch, K-window, memory horizon, displacement root tests, 4096-sequence gradients: no measurement (text hits only in held/P2/test_repo copies of unrelated contracts and OH1 code). No bso_/dbg_ run is newer than `bso_A1s3_r1` (2026-11-29 15:13) except OH1 v3 and check_repro logs.
+One light login-node computation (Shifter, seconds): the flop constants of `bso.py`/`yardstick_seq.py` (F_TOK 147456, F_FWD 1.510e8, ATT 1/12) to check the cost lines.
+Not read: other roles' notes, audit_calibration/, other admins' held/ folders.
+
+RULINGS:
+- **L9** "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." **Obeyed.** Guard 0.999·ρ̂₃₂ labelled a numerical stand-in for the supremum, owner-allowed; "ρ̂₃₂ is an estimate of the edge, never R" (P4:5); "Edge corners may lie outside R" (P4:52).
+- **L13** "The batch best step is the same formula with the expected objective given what the step sees ... (what a method with perfect memory could track)." **Obeyed.** Reference only (P4:19); I_K "not the conditional mean of DESIGN M1–M2" (P4:48–49).
+- **L14** "... with no penalty a best step must exist (for cross-entropy it may not; then the best value is the reference)." **Obeyed.** No CE best step assumed; corner d "not a room reference" (P4:64).
+- **L19** "we can just take the limit or the supremum ... The only cap is the edge of the region of convergence". **Obeyed** (P4:5; owner answer: 0.999 guard allowed; charter line 395 cap-set label, P4:28).
+- **L20** "It must hold for any network, any smooth loss including cross-entropy ..." (break: Theorem 12's per-mode form applied to CE). **Obeyed.** "No CE design claim rests on it" (P4:7); "Theorems 11–12 are squared-error statements" (P4:86).
+- **L21** "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." **Obeyed.** O4 readout and E6 fit are side readings tagged order 1, R dropped, start kernel (P4:55–63); the decision reads only the measured capped curve (P4:8, P4:23).
+- **L22** "... the kernel is the one at the end of the step." **Obeyed.** G_D "at the start weights θ_k [truncation: start kernel ...]" (P4:57), side reading only.
+- **L23** "No distributional form (no Gaussian) is assumed. No per-mode trust levels." **Obeyed.** E6's isotropy "[assumed; checkable on data, pending]" (P4:63); no per-mode weights; equal weights are across batches, not per mode (P4:7).
+- **L24** "... a theoretical object that can't ever be computed ..." **Obeyed.** Fit residual read in R-H2b order (E5 first, P4:61–62), not as a fact about the theory.
+- **§8 L189** "The per-mode form of the expected residual for cross-entropy." **Obeyed** (P4:7, P4:86, P4:107).
+- **§8 L190** "A rate of convergence ... in $m$ ..." **Obeyed.** The 24→32 change is "a self-consistency spread, not an error bound" (P4:29–31, P4:147).
+- **§8 L191** "Anything about more than one step or about the final loss." **Obeyed.** "a one-step decrease per step-flop; the theory decides nothing about training per flop" with F17 (P4:29); late-phase readout "one-step readings (L191; F17)" (P4:81).
+- Owner design decisions: cap = edge of R kept; no bar ("No threshold", P4:27; P4:14); older work redone (F8 used as context only, P4:94; STATUS A6 "F8 reuse waits for A1-T-rootlin" respected); OH1 hold untouched (P4:15). Owner answers: 0.999 guard (P4:5), 24→32 a spread (P4:29), inside-R divergence a bug (P4:13) all respected.
+
+## 1. R-H0p on the whole contract: **PASS**
+- **R and its edge.** Every corner is a direction scaled to its A-line optimum inside {ρ̂ > 1} at each cap (P4:51), capped at the 0.999 guard; "Corners are taken inside the root-test estimate {ρ̂₃₂ > 1}. Edge corners may lie outside R (KG3; no error bound against R, ACCOUNTS (7))" (P4:52). Both caps reported; their difference "a spread, never an error bound" (P4:30). Edge-bound decreases are "cap-set (at 0.999·ρ̂₃₂)" (P4:28), per charter line 395. Allowed. Note: ACCOUNTS (7) also says that where the two orders disagree on edge membership the verdict is "undetermined at K = 24/32"; the edge flag (P4:52) and the rule's "corners that are not edge-bound" (P4:27) should carry that label.
+- **Best step / batch best step.** Reference only (P4:19). I_K a named stand-in (P4:47–50); corner d "a stand-in, not a room reference" (P4:64, P4:79). Allowed.
+- **Φ_k.** The O4 readout is the order-1 model quantity, "not a loss decrease, wherever η* ≥ ρ̂₃₂(u)" (P4:58, E10 item 3), start kernel and CE loss order 2 tagged (P4:57); side reading. Allowed.
+- **χ_k and the gain.** No gain estimator in the task. Equal weights "a design choice that no BEST_STEP statement gives" (P4:7). E1 used only for fresh reading noise ∝ 1/K at fixed weights (P4:85). M3–M4 and MEMORY_GAIN cited as "a different object from K" (P4:85). Allowed.
+- **Reference optimizers.** SOAP's corner a is Δ's zero point (P4:24); the rule ranks dec/cost with "No threshold" (P4:27). Not a bar. Allowed.
+- **Errors of estimates.** KG1 floor (P4:32); cap dependence a spread (P4:33); 4.5% grid step "a quadratic-line figure" (P4:33); Δ(1)'s fresh-draw error sets the reachable precision (P4:34); window spreads "limit nothing" (P4:35). Allowed. Note (to the theory admin, R-H2a): the precision is stated for Δ(K) (±20%, P4:31) while the rule ranks dec_F(I_K)/cost(K) (P4:27); the error is stated for K = 1 only; for K ≥ 2 it follows from E1's 1/K only for fresh readings, which seen batches are not (E5). Not a FAIL on this row: the error sources are named, and the decision is labelled interim and preliminary (P4:30).
+- **Divergence classification.** No training run; a non-finite corner value is "left R or unclassified" (P4:13), as E10 item 5 class (i) for steps known only by an estimate; each corner logs s, ρ̂₂₄, ρ̂₃₂ (as F20's code does, s150.log:57.7–72.0). Allowed.
+- **Transport reading.** "the largest K with m < 1 at both orders (the outputs-only root-test estimate; transport validity not shown)" and "on CE, this is not the transport radius (DESIGN M2 ...)" (P4:69–70). Matches DESIGN M2's t6 scope note (CE: the softmax denominator is a further source). Allowed.
+- No OWNER QUESTION arises: nothing in the design uses a distributional model, per-mode weight, damping, fraction or partial sum as a decision input.
+
+## 2. Earlier k5 findings (round 4, on f09d0b9c…)
+1. R(1) repeat without "why that can change the answer": **fixed.** P4:96 "**Why that can change the answer** (k5 fix 1): F8's points were not root-tested and may lie beyond R; F8 is a different set draw (KG2); the states are at the tuned rate; and R(1) is the K = 1 point of the decision curve itself." Matches F8's note (FACTS F8, "F8's points were not root-tested").
+2. "shown valid" / "transport-valid": **fixed.** P4:69, P4:78, P4:128 read "validity not shown"; "transport-valid" survives only in the rev-5 CHANGES record (P4:175).
+3. diag.py md5 missing: **fixed.** P4:148 "`diag.py` (e8510814…)" (actual e851081437f4…), and "`a1late_state.py` as in F20's provenance".
+4. Late-phase readout:
+   - (a) cite F20's SOAP ratios and F2, F3, F16, AF1: **fixed in substance.** P4:75 "Already measured (k5 fix 4a), from F20: ... 0.0283 / 0.0425 ...; SOAP's step at s = 1, 0.0049 / 0.0377. The early/late contrast is also in F2/AF1 (edge_lin), F3 and F16." Re-computed: 0.001883/0.06659 = 0.0283, 0.000984/0.02314 = 0.0425, 3.2356e-4/0.06659 = 0.0049, 8.715e-4/0.02314 = 0.0377 ✓. **Not done literally:** the Needed? block (P4:83–99) still has no entry for the readout; its R-H0b answer sits in the readout block. One-line fix (below); not a wrong answer, so not a FAIL.
+   - (b) label: **fixed.** P4:74 "Labelled "1 seed, one state per phase, CE; preliminary; kept out of explanations"", also in the produced-fact label (P4:147).
+   - (c) "transport-valid K": **fixed** (P4:78).
+   - (d) corner d at both caps: **fixed.** P4:64 "recomputed at both caps"; P4:79 "corner d at both caps, edge-bound".
+   - (e) "captured fraction" → "ratio to corner d", numerator cap stated: **fixed** at P4:79; one leftover "the same fraction for SOAP's step" (P4:80) (R-S2, soft).
+5. Header bump: **fixed** ("rev 6", P4:1). Note: P4:2 says rev 6 "answers round 5 (... on md5 f09d0b9c…)"; k5's audit of f09d0b9c… is headed "round 4" (`P4_knowledge.md`:239). The round label is off by one (R-H14 note).
+6. Soft items:
+   - F5 label: **partly fixed.** P4:91 adds "a stand-in estimator" but keeps "the measured information SOAP's m holds against one batch" and does not carry F5's label "not BEST_STEP Theorem 12's per-kernel-mode χ_k" (R-S2).
+   - imprint-model r: **fixed** at P4:118 ("the imprint model's r, not E6's r"); P4:113's "agree on r ≈ 8–9 under that model" now refers to the imprint model named at P4:112. Accepted.
+   - 4.5% quadratic-line figure: **fixed** (P4:33).
+   - AF4 for 4.14F: **fixed** (P4:25); 3.753e11/600/1.510e8 = 4.14 ✓.
+   - smoke against results.json full precision: **fixed** (P4:142, `bso_A1s3_r1/s{150,500}/results.json`).
+   - F8 flag on t6's dec(1)/a bands: **partly answered.** t6's round-4 update widens θ_500 to 1.5–5 (P4:110), which now contains F8's 3.63; θ_150's 2–8 (P4:115) still has F8's 8.03 at its top with no reason given. Theory admin's item; flag kept.
+
+## 3. The row
+
+### R-H0 (Decision, Needed?, Lookups present): **PASS**
+"## Decision (R-H00)" P4:22 (decision P4:23, precision P4:31, effort P4:36, stop P4:40); "## Needed? (R-H0)" P4:83 (R-H0a P4:84, R-H0b P4:88, R-H0c P4:98, "So the task is" P4:99); "## Lookups" P4:144.
+
+### R-H0b (already measured?): **PASS**
+- "R-H0b, knowledge: PARTLY_MEASURED" (P4:88): agreed after the search above. No fact, ledger row, observation or log holds a seen-batch I_K corner, a K > 1 memory, window spreads, a 4096-sequence corner or K-step displacement root tests at these states. RUNS.md has no such row (grep "window", "replay", "displacement", "4096": only the P3 sim2 row, a different object).
+- Ids and numbers checked:
+  - F20 corners a / b 0.001883 / 0.06896 (θ_150), 0.000984 / 0.01709 (θ_500) = s150.log "dec_F 1.8832e-03", "6.8956e-02"; s500.log:17, :19 ✓. s_A 0.527 / 1.894 ✓. cos(m, g_D) 0.049 / 0.075 ✓. Corner d edge-bound at both states (m 0.9764 / 0.9857) ✓; b (0.06896) and F18's lowest point (0.10045) exceed d (0.06659) at θ_150 ✓.
+  - m values in t6's update (P4:110): a 0.216 / 0.215 (s150.log:59.6 "m 0.2165"; s500.log:17 "m 0.2152"), b 0.9965 / 0.462 (s150.log:64.8; s500.log:19 "m 0.4623"), d ≈ 0.98 ✓.
+  - F10 m 0.4087 (s150.log:57.7 "m 0.408744") and θ_500 0.1136 (s500.log:15 "m 0.113636") ✓.
+  - F5 CE 0.046–0.224 ✓ (label: see R-S2). F8 within-path ratios 0.21 / 0.24 / 0.14 ✓ (round-4 check of ce.log); F8 labels and stepgap md5 8d397113… ✓ (actual 8d3971133a4a…).
+  - State pins θ_150 9fd7c960…, d_soap 6c6fbf1a…; θ_500 abecb63c…, d_soap 76869d38… ✓ (F20 provenance).
+  - Code: `a1s3_split.py`:106–107 (`state()`, `make_pool(K)`) ✓; :220 (settings with `A.TOL`) ✓; :245 (D/F/A draws, after TF32 set off at :234) ✓; `a1s1b_red.py`:50 ("root_test_error": "2-9% ...") ✓. "lines 117–121" for the K = 1 batch (P4:25): the gradient copy `gB` is at line 122 (backward at 119); cite 119–122 (R-H12 note).
+  - Charter line 395 (cap-set label) ✓; AF4 4.14F ✓.
+- Repeat (R(1), P4:96): label changed and why it can change the answer, both stated ✓ (item 2.1). Corner a, b and SOAP's s = 1 decreases are re-measured as the smoke's reproduction check against F20 (P4:142), which is a check, not a new fact ✓.
+
+### R-H0b+ (estimates against measured facts): **PASS** (two flags)
+- No gain estimator, so F5, AF2 and the pi1 / pooled χ̂ rows are N/A as comparisons; F15 (MSE) N/A.
+- F20: the smoke prints a and b at both caps and on the readout against F20's results.json values, with a 1e-6 relative stop rule at full N (P4:142). F18–F20 m values match the predictions' inputs (above).
+- **Flag 1 (to the theory admin):** t6's "dec(1)/a: 2–8 at θ_150" (P4:115) against F8's within-path 8.03 at CE 150 (ce.log, round-4 check): at the band's top, no reason given why F20's state sits lower. Context only (F8 is another rate, path and cap).
+- **Flag 2 (KG2):** I_K uses replay batches drawn TF32 on (P4:53), while corner b's D, the 4096 set and Δ(1)'s fresh batches are drawn TF32 off (P4:53, P4:34). The seen-against-fresh difference is read as "E5's bias plus scatter (one draw)" (P4:65) and Δ(1)'s error comes from TF32-off fresh batches against a TF32-on K = 1 reading. KG2's draw-path difference is a third component of both and is not named there (it is named on the fact, P4:147). Recommend adding "plus the KG2 draw-path difference (unmeasured)" at P4:65 and P4:34.
+
+### R-H2 (estimate stated as the theory's quantity): **PASS**
+- ρ̂ never called R: P4:5 "never R", P4:52, P4:103 "The estimate is never called R; edge corners may lie outside R".
+- Transport: "outputs-only root-test estimate; transport validity not shown" and "not the CE transport radius (DESIGN M2)" (P4:69–70, P4:78, P4:128) ✓.
+- r a model parameter (P4:63); F8 "Context, not an estimate of E6's r" (P4:94); I_K a stand-in (P4:49); corner d a stand-in (P4:64); Δ(K) built from stand-in corners, never "best" ✓.
+- No d*, χ_k or R stated from an estimate.
+
+### R-H11 (seeds and states): **PASS**
+Chosen K "an interim design input, 1 seed, preliminary, not to be used to close or adopt anything until replicated" (P4:30); produced fact "1 seed, one state per phase, CE; preliminary" (P4:147); late-phase readout labelled (P4:74); F20 and F8 labelled 1 seed, preliminary (P4:89, P4:92); t6's imprint model "new, unaudited and a model, not theory" (P4:112).
+
+### R-H12 (traceability; planned provenance): **PASS** (notes)
+- Numbers in the contract carry a log path or fact: s150/s500.log lines, ce.log + stepgap md5, F20 results.json, AF4; the F4-derived number is gone.
+- Planned fact (P4:147–148): md5s of modified `a1s3_split.py`, wrapper, `a1s1b_red.py`, `rootR.py`, `series.py`, `stepgap.py`, `diag.py` (e8510814…), `bso.py`, `yardstick_seq.py`, `soap.py`, `a1late_state.py` (via F20), the pinned contract, the check_repro log, replay indices with a token-tensor md5 and the state md5s ✓.
+- Notes (recommended): (i) the generator seeds of the 4096 set, of the 16–32 fresh error batches and of the F halves are not named (KG2: a seed plus the TF32 flag names a set); (ii) P4:25 cites `a1s3_split.py` 117–121 for the K = 1 gradient, which is copied at line 122; (iii) the "3.18e13" (P4:136) is `bso_A1s3_r1/s150/results.json` "flops_total" 3.177e13; give the path.
+
+### R-H14 (movement history): **PASS**
+P4:150 "A1 (stage 3 continuing). Stuck loop: no." STATUS.json (md5 d55dbc96…) A1 has no history list and P4 has no entry; no return to an earlier directory; rev 6 is a new content version. Note: P4:2's round label (rev 6 "answers round 5" on f09d0b9c…) does not match k5's record (round 4 on f09d0b9c…); the gate record should use one numbering.
+
+### R-S1 (vocabulary): **PASS** (note)
+"weight-basis direction" (P4:87); "Gauss–Newton matrix" (P4:57); "residual curvature dropped" (P4:72) is DESIGN M2's term. Note: P4:23 calls Δ(K) "the gain over SOAP's direction"; in this project "gain" is χ (M3, F5). "decrease over SOAP's direction" avoids the clash.
+
+### R-S2 (no overstatement): **FAIL (soft)**
+1. P4:91 F5 "the measured information SOAP's m holds against one batch": F5 is the pooled weight-basis stand-in (E4), "**not** BEST_STEP Theorem 12's per-kernel-mode χ_k" (F5 k5 label); "the measured information" overstates it.
+2. P4:136 "the total is about 0.7–1.1e15 flops ... The rev-5 figure (1.45e14) used the oh1 per-32-sequence convention and was 5–7× low." Under the flop convention settled by the knowledge admin (2026-11-30), the project's count is matrix products (`series_flops`); `a1s1b_red.flops()` charges the whole forward at (K+1)(K+2)/2 per row and is an upper bound. Checked: a root test on 1024 rows is 2.71e12 by `flops()` against 5.14e11 by `series_flops(32)` (ratio 5.28; F_TOK 147456, ATT 1/12). So 0.7–1.1e15 is the upper bound, and rev 5's 1.45e14 (4.8e11 per root test) was close to the project's convention, not "5–7× low". Saying so compares the two conventions as if one were an error.
+3. P4:80 "the same fraction for SOAP's step": a leftover of "captured fraction" (d is a stand-in; ratios can exceed 1). Use "the same ratio to corner d".
+
+## 4. Off-row (brief)
+1. **Flops.** The decision's cost(K) = c₀ + (K − 1)·3F with c₀ = 4.14F "counted as in AF4 (matrix products only)" (P4:25) uses one convention throughout, so the comparison is consistent. The run cost (P4:136) uses the `a1s1b_red` upper bound. By `series_flops`: 64 directions × (2–3 root tests × 5.14e11 + one 25-point line, 1.21e11) ≈ 7.3e13–1.06e14 per state, **about 1.5–2.1e14 for both states**; the a1s1b_red figure is ≈ 5× that. Report both, the upper bound labelled as such, and do not log or compare the run's `flops_total` (a1s1b_red counter) beside cost(K) (matrix products).
+2. **Rule wording** (to the active and theory admins): P4:27 restricts K to "corners that are not edge-bound", while P4:28 lets a cap-set corner be read and the choice be labelled "conditional on the cap estimate". The two lines disagree on whether an edge-bound corner can set K.
+3. **Precision of the ranked quantity** (to the theory admin, R-H00/R-H2a): see §1, errors of estimates.
+4. Code fact: `state()`'s `K` (a1s3_split.py:107, :114) is the training length; the stage-3 change needs another name for the horizon (round-4 off-row 3; not mentioned in rev 6).
+
+VERDICT: PASS
+
+Required fixes (minimal; none is a hard-item FAIL; recommended before the pinned contract):
+1. P4:136: label 0.7–1.1e15 as the `a1s1b_red` upper bound (whole forward at (K+1)(K+2)/2 per row, ≈ 5.3× `series_flops` at order 32), give the matrix-products figure (≈ 1.5–2.1e14 for both states), and drop "the rev-5 figure ... was 5–7× low".
+2. P4:91: replace "the measured information SOAP's m holds against one batch" with F5's label ("pooled weight-basis stand-in, E4; not Theorem 12's per-kernel-mode χ_k").
+3. P4:80: "the same fraction" → "the same ratio to corner d".
+4. Needed? block (P4:88): one line pointing to the late-phase readout's R-H0b answer (F20 ratios; F2, F3, F16, AF1) at P4:75.
+5. P4:65 and P4:34: name the KG2 draw-path difference (replay TF32 on; D, 4096 set and fresh batches TF32 off) as a component of the seen-against-fresh difference and of Δ(1)'s error.
+6. P4:148: name the generator seeds (and TF32 flag) of the 4096 set, the fresh error batches and the F halves; P4:25 cite `a1s3_split.py` 119–122; P4:136 give the results.json path for 3.18e13; P4:2 align the round label with the audit record.
+7. (Soft, recommended) P4:52/P4:27: carry ACCOUNTS (7)'s "undetermined at K = 24/32" where the two orders disagree on edge membership; P4:23 "gain" → "decrease". Theory admin to answer Flag 1 (θ_150 band against F8's 8.03).
+
+R-H0b: PARTLY_MEASURED
+ROW: PASS

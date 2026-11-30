@@ -528,3 +528,102 @@ Required fixes (minimal):
 
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+
+---
+## P1 rev 11: knowledge admin k5, round 5 (2026-11-30), R-H0p on the whole contract, then each round-4 finding, then the full row
+RULINGS: the verbatim BEST_STEP §0–§1 rulings and §8 non-results this contract touches, with line numbers, are in the RULINGS block of the audit below; k5's full list is `$SCRATCH/hn_logs/held/knowledge_admin5/RULINGS.md`.
+Contract: `$SCRATCH/hn_logs/held/active_admin/proposals/`, md5 70f4e956bce81bf64643e4c894692c19….
+Method: one sub-auditor (KNOWLEDGE AUDITOR; brief `$SCRATCH/hn_logs/held/knowledge_admin5/BRIEF_r5.md`) drafted the audit below (`drafts/r5/P1_knowledge.md`); I own the verdict. Flop convention: matrix products only, `series_flops` (`$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md`). I re-read the cited lines for the items I rely on: line 149: "F2/AF1 edge_lin … (… linearised, order 8 …)". edge_lin is a linearised rate with no order; order 8 is edge_rt (soap/FACTS F2), and the range mixes CE (SOAP 0.05, Adam 0.03) with MSE (0.04) unstated. Confirmed as a mis-cited fact label (R-H0b), a one-line fix.
+
+# P1 knowledge audit, round 5 (draft), knowledge admin k5 sub-auditor, 2026-11-30
+
+**Contract:** `$SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md`, md5 70f4e956bce81bf64643e4c894692c19 (checked; matches 70f4e956), 230 lines. Header line 1 reads "rev 11"; status line 2 and CHANGES (rev 11 entry, lines 210–230) agree.
+**Read:** BEST_STEP.md in full (199 lines); AUDIT_RUBRIC.md in full; knowledge_admin5/RULINGS.md; BRIEF_r5.md incl. "Round 5 additions"; FACTS F1c, F2, AF1, F8, F15, F18–F20, KG2/KG3; RUNS.md greps (:379 and Flags). Prior view: only the last k5 section of `active/gates/notes/P1_knowledge.md` ("knowledge admin k5, round 4").
+**Logs re-checked:** `bso_gap/mse.log` abab2f6b…, `dbg_oh1_v2a/v2.log` 88b7248a…, `held/oh1/v3/dbg/t2.log` c8eb40e3…, `t4.log` 0ace364d… (all match); `held/oh1/v3/PLAN.md`:19 (series_flops); `bench/oh1.py`:103 (series_flops); `held/P1/` (rev-8 code tests only).
+
+RULINGS:
+- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeys: cap = estimate of the edge; 0.999 guard owner-allowed (lines 9, 12).
+- L13 "The batch best step is the same formula with the expected objective given what the step sees ..." Obeys: step named a stand-in (lines 14, 29).
+- L19 "The only cap is the edge of the region of convergence: "there should be no ball or anything similar"." Obeys: the cap is not an option (R-H0p self-check).
+- L21 "No damping value, radius or fraction as an input. ... The infinite series is the result; no partial sum is a result." Obeys: φ₂, η̃₂ labelled "[truncation: R dropped; model quantity]"; K = 12/24/32 are estimate orders.
+- L22 "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." Obeys for the solve: g_B at θ_t in range(G_B), E9 check logged (line 75).
+- L23 "Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. ... No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data." Obeys: held-out scoring as stand-in; the pool reference is target-free (allowed by §7 L145: what the step sees includes "everything target-free (... $R$)").
+- L24 "the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions"." Obeys: no run outcome read as theory.
+- L40 "$R=\{d:$ for every $\tau\in[0,1]$, $\sum_kP_k(\tau d)$ converges and equals $\hat Y(\theta+\tau d)\}$ ... $R$ involves the inputs and weights, not the targets." Obeys: |η| < ρ(u) (line 15); pool now contains B_t, and the subset ordering is stated for the exact radius only (lines 38–39).
+- §8 L186 "Whether a step with $\max_ur_u=1$ is in $R$ when an output singularity on the unit circle is a branch point or an essential singularity." Obeys: edge steps "unclassified as to R".
+- §8 L191 "Anything about more than one step or about the final loss." Obeys: multi-step rises are "(i) unclassified, or (iii)", cause not assigned (line 71); held-out curve side by side only.
+- Not touched: L11–12, L14, L15, L20, L183–185, L187–190 (no χ_k, gain, CE per-mode form).
+
+## 1. R-H0p on the whole contract
+- **R and its edge.** Options are estimate methods of ρ(u) along one u (E10 open item); the cap is not an option. Membership |η| < ρ(u) whatever the sign (line 15). Allowed. Admissibility = zero overshoots against the reference estimate (lines 45–48): an estimate-relative constraint, labelled so. Allowed.
+- **Best step / batch best step.** Stand-in named ("order-1 batch Gauss–Newton line step", line 29); Theorem 10 quoted as an expectation (line 13). Allowed.
+- **Φ_k.** η*₁ = 1 by CG's Galerkin property (exact arithmetic; float64; |η*₁−1| logged). k = 2 minimiser found globally on [0, 0.999 cap_m] (t6 (4)). Allowed. Line 97 "O5 [exact; squared error] gives the order-k line minimiser on [0, ρ(u))" is still loose (O5 is exact in the limit; order 2 is a truncation): soft.
+- **χ_k and the gain.** N/A (no gain, memory or transport).
+- **Reference optimizers.** SOAP from F1c, side by side, not a bar. Allowed.
+- **Errors of estimates.** 24→32 a spread, not an error bound (owner). Pool reference "an estimate with no bound against R". F15 now in ρ̂ units with "no such order holds for the estimates" (line 39). Allowed.
+- **Divergence classification.** Per step: η*_k, ρ̂₂₄, ρ̂₃₂ (batch), bind flag, truncation gap, CG residual; pool ρ̂ and re-check at ηu every 10 steps. (i) "left the estimate"/"unclassified as to R"; (ii) non-finite after finite real step = software/arithmetic bug (owner; E10 item 5; H1 §3.2); rise windows "(i) unclassified, or (iii)", cause not assigned (line 71); one-step rise "at most the truncation gap" (line 72). Allowed.
+- **Owner decisions.** Cap = edge of R: obeyed. No bar: obeyed. Older work redone: older logs are relatives/context only. OH1 hold: no OH1 code; "Allow P1" (CHARTER L385) cited with the main agent's confirmation. No OWNER QUESTION needed (only fraction is the owner-allowed 0.999 guard).
+- **R-H0p: PASS.**
+
+## 2. Earlier k5 findings (round 4), re-checked
+1. Class (iii) with steps only inside the estimates. **Fixed** (line 71: "(i) unclassified, or (iii)", with the cause not assigned").
+2. "equals" the truncation gap. **Fixed** (line 72 "at most the truncation gap ... the gap is at least the rise"; line 99 "at most").
+3. F8 rate(u) ranges. **Fixed** (line 107: 2.89–389 / 0.196–10.9; gn_it64 154 / 8.36 / 0.614, confirmed mse.log:15/41/93).
+4. F15 units, smoke band, pool/batch prediction, "can only overstate". **Fixed** (lines 38–39: exact-radius ordering only, 1.09/1.54/0.58/2.18 recomputed = 1/0.918, 1/0.650, 1/1.720, 1/0.458; smoke band 0.58–2.18 line 91; prediction 1.2 (0.6–2.2) line 153; line 82 "the batch *estimate* is not shown to"). Pool now contains B_t.
+5. Bind prediction vs OH1 v2 / F8. **Fixed** (lines 148–152: by phase, OH1 v2 0.17–0.55, ~0.93 at k ≤ 100, 0–0.42 later; F8 0.614; reason stated).
+6. Producing-script md5s; F1c pins. **Fixed** (line 177 "not recorded (RUNS.md:131/149/184)"; F1c jsons md5-pinned at run start).
+7. Soft. t4 "end/floor": **fixed** (line 112). RUNS.md:376→379: **fixed at line 113, not at line 178** (Lookups still "RUNS.md:376"). O5 wording line 97: **not fixed**.
+
+## 3. The row
+### R-H0: PASS
+Decision (R-H00) line 31; Needed? lines 94–121 (R-H0a/b/c, "So the task is"); Lookups line 175 on (theory, provenance, facts used/produced, tried before, what is different, movement history).
+
+### R-H0b: FAIL (finding: PARTLY_MEASURED)
+- Search: RUNS.md greps; `bso_OH1_v2_mse_s*` (no fresh root test along −G_B⁺g_B; round 4 grep); `held/P1/` (rev-8 code tests, no measurement); `dbg_*`, `node/*.log` grep for P1/G_B: none. "Not measured" (line 115): **true**. Labels changed stated (CE debug → MSE; batch-only → batch and pool; batch → held-out). PASS on that.
+- Numbers checked: carry 0.35–2.83/1.23/73%, t2 1.91–7.01, R12/R24 ranges, F15, F20 s_A, F8 residuals and rates, OH1 v2 cap hits, t4 1.7589, RUNS.md:379, F1c 0.015, F18 gaps 1.1–12.5% (FACTS:416): all correct.
+- **FAIL, new citation line 149:** "F2/AF1 edge_lin falls to 0.03–0.05 by step 505 (SOAP and Adam steps, linearised, order 8, one seed, untuned rates)".
+  - `edge_lin` is the **linearised** source rate, with no order; "order 8" belongs to `edge_rt`, the order-8 root test (FACTS soap:64). The label attaches a root-test order to a linearised estimate.
+  - 0.03–0.05 mixes CE and MSE without saying so: MSE values are 0.04 (SOAP rate 0.01, FACTS soap:73) and 0.04 (Adam, adam/FACTS:17); 0.03 is Adam CE and 0.05 SOAP CE. In an MSE bind basis the MSE value is 0.04 at both.
+- Soft: Lookups line 178 still "RUNS.md:376".
+
+### R-H0b+: PASS
+- Pool/batch prediction 1.2 (0.6–2.2) vs F15 in ρ̂ units 0.58–2.18 (median of medians 1.31): consistent.
+- Smoke compares against F15 (ρ̂ units), v2.log 0.35–2.83, F8 0.24–1.5: correct bands.
+- Carry n = 10 overshoot ≈ 0.5 vs v2.log median 1.23 (16/30 > 1): consistent.
+- Bind by phase vs OH1 v2 MSE (diag `capped`: k ≤ 100 94/93/93; 100–300 108/121/7 of 200; > 300 126/3/0 of 300): seed means 0.93 / 0.39 / 0.14 lie inside 0.8–1.0 / 0.3–0.9 / 0.05–0.8, and the reason for the shift (full GN vs jvp step) is stated. Note (soft): per-seed values 0.035 (s7, 100–300) and 0.01/0 (s6/s7, > 300) fall below the ranges; the contract should say the ranges are for the 3-seed mean.
+- F5, AF2, pi1 χ̂, pooled χ̂: N/A (no gain). F18–F20 m values: context only, correct.
+
+### R-H2: PASS
+- Line 38: ordering stated for the exact radius only ("the *exact* radius on a superset ... can only be smaller or equal"); line 39: "no such order holds for the estimates". Pool ∪ B_t ⊇ B_t, and held-out sequences are teacher draws (FACTS soap:34), so the exact ordering is right.
+- Line 68: "every step is at best 'inside the root-test estimates (unclassified as to R)'". Line 108 F8 "best in R" = linearised estimate. Line 82 batch-only labelled. Line 41 pool reference "an estimate with no bound against R".
+- R-H2a (brief): the reference has no bound against R, stated, and the decision is put on held-out loss, not R precision; pool size is checked at 1024; held-out per-sequence SE logged; CG residual logged. λ's own error is not stated, but it enters through score_m, whose seed-paired SE is the resolution test. PASS.
+
+### R-H11: PASS
+F8, F15, F18–F20, F20, OH1 v2, v2/t2/t4, F1c, F2/AF1 ("one seed, untuned rates") all labelled; planned fact "3 seeds, MSE preliminary". No preliminary fact used as an explanation.
+
+### R-H12: PASS
+Log paths and md5s for v2/t2/t4 (producing-script md5 "not recorded", stated), mse.log + stepgap.py, OH1 v2 via merged file (oh1.py 79edf874…). Planned: output dir, new script + a1s1b_red, series, stepgap, rootR, yardstick_seq, bso md5s, check_repro log, commit/clean tree, F1c jsons pinned.
+
+### R-H14: PASS
+STATUS.json:378 owner decision "P1 allowed under the OH1 hold"; no P1 directions entry; "no move; not a loop" true.
+
+### R-S1: PASS
+"Gauss–Newton" for G_B; no "curvature"; no "mode".
+
+### R-S2: FAIL (soft)
+Line 97 O5 wording (exact only in the limit); Lookups "RUNS.md:376"; bind ranges not stated as 3-seed means.
+
+## 4. Off-row
+- **Cost (series_flops convention, PLAN.md:19 / oh1.py:103; not mixed with a1s1b_red's `flops()`):** 106.2 / 71.9 / 30.5 F correct. Not costed: the 1024-input (+B_t) reference every fifth point, 33 × 106F ≈ 3500F per 50 steps ≈ 70F/step; the pool with B_t is 288 sequences, 9 × 106F = 954F not 850F (+10F/step). Total ≈ 490F/step, ≈ 4.4e13 per run, 2.7e14 for 6 (+20%). Wall scales accordingly; 120 min timeout margin shrinks at the 5.6 s/step end.
+- **Overshoot counting** (line 45) still counts cap_m > cap_ref when neither cap binds (η* < 0.999 cap_ref); admissibility "zero overshoots" then rejects methods for non-binding differences. Condition on binding, or say why not.
+- RUNS.md:149 t2 ρ̂12/ρ̂24 "1.018–1.136" should read 0.965–1.136 (ledger, carried from round 4).
+
+VERDICT: BLOCK
+Required fixes (minimal):
+1. Line 149: relabel F2/AF1 `edge_lin` as the linearised source rate (no order; "order 8" is `edge_rt`), and give the MSE values (0.04 SOAP rate 0.01, 0.04 Adam, step 505) or label the CE values as CE.
+2. Soft: line 178 RUNS.md:376 → :379; line 97 O5 wording ("exact in the limit; order 2 a truncation"); state the bind ranges are for the 3-seed mean.
+3. Off-row: add the 1024-pool and B_t costs (~490F/step); condition overshoots on binding.
+
+R-H0b: PARTLY_MEASURED
+ROW: FAIL
