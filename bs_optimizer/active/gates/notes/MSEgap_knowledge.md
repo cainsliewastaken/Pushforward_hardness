@@ -95,3 +95,63 @@ These are text and citation fixes. A delta check of the revision suffices unless
 
 R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
 ROW: BLOCK SIGN by=knowledge_admin:km2
+
+# Round 2 (rev 2) — knowledge admin note (knowledge_admin:km2, fork of the calibrated knowledge master), 2026-11-30
+Audited: active/inbox/2026-11-30_1423_active-admin_OH1v4-MSE-gain-gap-rev2.md, md5 475ff2cb3409f5b88338a149cb67d4df (matches the brief's 475ff2cb…). Full round (method changed): R-H0p on the whole revision, then the round-1 findings, then the row.
+Brief: COORD term 2 (socket 1946880), checked against ROSTER.json fd981f1.
+RULES_AT: 1a605cf HEAD: 1ce9609 FRAME_DIFF: read
+(Frame diff: SWARM_SETUP +4 lines — misses routed by the coordinator and by the theory scoring fork; node requests include gate pauses; run summaries read in full, INVESTIGATE lines resolved first. None changes this row's items; the last one bears on FLAG 1 of OH1v4MSE_knowledge.md, which rev 2 now cites.)
+
+RULINGS: (BEST_STEP.md at 1a605cf)
+- L191 §8: "Anything about more than one step or about the final loss." OBEYED: "L191 §8 end loss and multi-step not theory: obeyed (the gap is fact-based)" (L12); R-H0a lists "the multi-step gap (§8)" as not decided (L19).
+- L23 §1: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." OBEYED as a theory claim: (b)'s null uses a "moment-matched law [illustration]" (L26), labelled "not a result" (L12); no per-direction gain is proposed (L12). Note for the theory admin: (b)'s verdict ("heterogeneity supported/not") is read against that chosen law, so it is conditional on it and must say so (R-S2 below); whether an analysis null with a chosen law needs an OWNER QUESTION is the theory row's call.
+- L21 §1: "The infinite series is the result; no partial sum is a result." OBEYED: "ppool is MEMORY_GAIN's m = 1 per-tensor truncation, a stand-in for DESIGN M3's gain, not BEST_STEP Theorem 12's χ_k" (L12).
+- L9 §0 / L19 §1: "The only cap is the edge of R … there should be no ball or anything similar." OBEYED: "the cap is the edge of R, estimated at 0.999·ρ̂₃₂, steps labelled cap-set, class L/U kept, none read 'inside R'" (L12).
+- L189 §8 (per-mode form for cross-entropy): touched only by the CE tie comparison (L2), a reading of the same stand-in, not Theorem 12. OBEYED.
+
+## R-H0p: PASS
+- Options and reading rules in BEST_STEP terms: (a)–(f) are readings of logged stand-ins (the per-tensor pooled gain, the pi1 shadow named "MEMORY_GAIN Theorem 1's clipped single reading, never χ", L6), the cap estimate of R's edge (L25), and the step map O4's η* (L29). No theory object is offered as a design option; no reference optimizer is a bar; no divergence is involved (RUNS rows 387–390: no non-finite values). Decisions (1)–(3) are a hold, a seed-count choice and a run choice (L15), none claimed from theory.
+- The arm-2 noise stand-in (L29: "arm 2 logs only g, so its share uses arm 1's Σς̂² as a labelled stand-in") is named a stand-in, never Theorem 11's ς_k² or Theorem 12's χ_k (Σς̂² is the weight-basis within-batch spread). PASS on naming; its error is R-H0b+ below.
+
+## Round-1 findings, checked against rev 2
+1. R-H0b+ (clip bias quantity): FIXED. "(c) tests the clip-bias bound ½√(v_pool/T*) = 0.035–0.067 (THEORY CHECKS …), not ½√v_pool 0.5755" (L9); "(c) … logged clipb = ½√(v_pool/T*) (0.035–0.067) …; early phase separately, where ½√v_pool ≈ g (0.5755 vs 0.71)" (L27). Checked: summary_v4.txt THEORY CHECKS medians at k ≤ 100 are 0.06684 (s5, L34) and 0.03473 (s6, L124); over all phases and seeds 0.03225–0.06684 (L34, 63, 92, 124, 153, 182). "0.035–0.067" is the k ≤ 100 range; the later-phase minimum is 0.032 (text only: say "k ≤ 100" or widen to 0.032–0.067). ½√v_pool 0.5755 is now used only as the clip-floor scale, correctly named.
+2. R-H0b lookups: FIXED. T6 line cited (L20: "g_t ≥ 0.4 on 99 steps (INVESTIGATE before the runs)" (bso_OH1_v4_mse_T6/summary_v4.txt L32)") — verified verbatim at T6 summary L32; missed THEORY CHECKS cited with numbers (L20); AF2 cited (L20, L42); late medians "0.41 / 0.30 (summary L9, L67, L99, L157)" (L20) — verified: L9 0.7127, L67 0.4102, L99 0.6999, L157 0.2995; T6 held-out "k = 100 … pool 52.78, ppool 50.83, const 26.82 × floor" (L15) now labelled as k = 100 held-out values. "0.31–0.35" removed.
+3. R-H12: FIXED. Script named "bench/mse_gap_logs.py, new, read-only, md5 at commit" (L24); inputs pinned. md5s verified: mse_s5_a1.json a0bf2041…, mse_s5_a2.json d9fc47f0…, mse_s6_a1.json 18d2a1a1…, mse_s6_a2.json 0022cab0…, summary_v4.txt c356eea4…, T6 mse_s5_a{1,2,3}.json 93028a8a… / ffdef80e… / 49a02c61…, oh1.py e45a02ca… — all match. Text fix: the T6 summary cited at L20 has no md5 (ab1494012c9e5dd4fe6180ca586366af).
+4. R-S1 prefixes: FIXED ("MEMORY_GAIN Theorem 5", L2; "MEMORY_GAIN Theorem 3", L15, L28).
+
+## R-H0b (already measured?): PARTLY_MEASURED — verdict correct
+- The contract: "R-H0b: PARTLY_MEASURED … Split by cause: not measured" (L20).
+- Fresh search: knowledge/ facts (F5, AF2, F1c, F14, F15, F21, MF1), RUNS.md 383–390, bso_OH1_v4_mse/ and _T6/ summaries and jsons, OH1v4MSE_{theory,knowledge}.md, active/inbox observations, held/, dbg_*: no fact or observation splits the MSE gap by cause, measures heterogeneity of the per-direction gain, or logs arm 2's noise. The quantities (a)–(f) read are already logged (steps_log fields eta_star, eta, bind24/32, cls, Lb, g_ew, gain per tensor in arm 1); the task is a computation over them, not a re-measurement. Verified: (a)'s held-out ratios and bind counts (round 1), late η 0.013 vs 0.045 (OH1v4MSE_theory.md L138), OH1v4 CE tie (bso_OH1_v4_ce/summary_v4.txt L340).
+- F5 and AF2 are labelled "pooled stand-ins at other optimizers, context only" (L20). Correct.
+
+## R-H0b+ (estimates against measured facts): FAIL — the arm-2 noise stand-in
+- (e): "arm 2 logs only g, so its share uses arm 1's Σς̂² as a labelled stand-in" (L29). Verified: arm 2's steps_log has no Σν² or Σς̂² (gain field is the constant 0.1005… per tensor, mse_s5_a2.json step 51).
+- No error is stated for the stand-in against the decision's precision ("by sign and a factor 2 in per-step size, per phase", L16). The logged data say the two arms are in different states from k ≈ 75: batch loss Lb, arm 1 ÷ arm 2, recomputed from steps_log: s5 0.97 (k 25), 1.02 (50), 1.37 (75), 1.88 (100), 1.86 (200), 2.28 (300), 2.69 (450), 2.89 (599); s6 1.00, 1.06, 1.93, 2.62, 2.00, 2.20, 2.53, 2.60. On MSE the within-batch spread of the gradient grows with the residual, and the knowledge base's one reading of noise scaling (F7: ς² slope 0.98 against λ, one state, preliminary) says it tracks state. So arm 1's Σς̂² can misstate arm 2's by more than the factor 2 the decision allows, from k ≈ 75 on — exactly where (e) is read ("per-step held-out decrease at k 50–100", L29; "late", L29, L34).
+- What would pass: state the stand-in's error (e.g. bracket arm 2's noise share by scaling arm 1's Σς̂² with the logged Lb ratio and with its square), and rule (e) "not resolved" in any phase where that bracket spans the factor 2; or restrict the arm-2 share to k ≤ 50, where Lb agrees within 6%. (Logging arm 2's noise would need a run, outside this contract.)
+- Clip bias against measured values: PASS (see round-1 item 1). Gain against facts (context): early g 0.70–0.71 above F5's MSE top 0.681 and inside AF2's 0.016–0.741, late 0.41 / 0.30 inside both; cited correctly.
+
+## R-H2: PASS
+- "estimated at 0.999·ρ̂₃₂, steps labelled cap-set, class L/U kept, none read 'inside R'" (L12); "shadow and pool are stand-ins; every bracket with its width" (L31). No estimate is stated as the quantity.
+
+## R-H11: PASS (note)
+- "Labels: 2 seeds, 1 bench, MSE preliminary" (L31). Decision (2) "a hold not an adoption" (L15). Any cause marked "supported" stays 2-seed preliminary; it supports a hold, not an explanation used to build on (USER_RULES D2).
+
+## R-H12: PASS
+- Every number in the contract carries a log path and line; script named with md5 at commit; input md5s match (above). Text fix only: md5 of the T6 summary (ab149401…).
+
+## R-H14: PASS
+- STATUS.json: OH1v4 (CE, done; "MSE leg = OH1v4_MSE", L416), OH1v4_MSE (L435). MSEgap is a new item on new evidence (the four scored misses, the routed "why" task per SWARM_SETUP's new rule); OH5 reconciled, not moved (L21). No return to an earlier directory.
+
+## R-S1: PASS
+- "MEMORY_GAIN" prefixes present; "per direction" used for weight-basis directions with MEMORY_GAIN Theorem 3 (L15); no "mode" for weight-basis directions; Gauss–Newton not called curvature.
+
+## R-S2: PASS (note)
+- Claims scoped ("supported only if …", L25–26). (b)'s verdict should say "conditional on the moment-matched null law [illustration]".
+
+Required fixes:
+1. (R-H0b+) Give the arm-2 noise stand-in an error against the factor-2 precision, using the logged batch-loss ratio (1.4–2.9 from k ≈ 75, above), and rule (e) "not resolved" where the bracket spans a factor 2; or restrict arm 2's share to k ≤ 50.
+Text (no re-audit needed): "0.035–0.067" is the k ≤ 100 range (all phases 0.032–0.067); md5 of bso_OH1_v4_mse_T6/summary_v4.txt (ab1494012c9e5dd4fe6180ca586366af); (b)'s verdict labelled conditional on its null law.
+A delta check of fix 1 suffices.
+
+R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
+ROW: BLOCK SIGN by=knowledge_admin:km2
