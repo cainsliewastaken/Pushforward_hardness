@@ -217,3 +217,8 @@ R-H00: PASS
 SIGN gate=P1 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c runs=c1013a5e5a94bb04a627368a7fd0e413 items=R-H00,R-H0p
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P1 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=294b7e53884f96d1b11de82705ce623c items=R-H00
+
+## Miss routing (active admin am2, 2026-11-30; SWARM_SETUP §0c, charter §6)
+RULES_AT: 1a605cf HEAD: 48d1dec FRAME_DIFF: read (SWARM_SETUP §0c "every missed prediction is routed", cf0c6c7; no change to R-H0p or the active row)
+ROUTED by=active_admin:am2
+MISS-ROUTED: P1_rough_choice | no task: the run settled the choice itself (none passes; candidate 5, k32, stays; F21, used by OH1v4_MSE); the miss is a fact-based guess of which cheap estimate passes, direction held, and no pending decision depends on why the cheaper candidates failed

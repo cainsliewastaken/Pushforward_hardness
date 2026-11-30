@@ -133,3 +133,18 @@ RUN: P1_rough | YOUT=$SCRATCH/hn_logs/bso_P1_rough YSMOKE=$SCRATCH/hn_logs/bso_P
 BENCH_TREE: 257b823929b26e54ed81652b124f3aa139475a1e
 CODE: PASS
 SIGN gate=P1 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=294b7e53884f96d1b11de82705ce623c bench_tree=257b823929b26e54ed81652b124f3aa139475a1e runs=c1013a5e5a94bb04a627368a7fd0e413 items=R-H1,R-H1b
+
+## Code re-sign at bench tree f15cb84c (code_auditor:cam fork, 2026-11-30, after the P7 rev 5.1 install 4a2bc98)
+
+RULES_AT: 1919c28 HEAD: 82a51eb FRAME_DIFF: read
+
+Frame diff 1919c28..HEAD read: CHARTER appendix (node approvals per allocation; signed work moves at once; node for OH1v4_MSE) and SWARM_SETUP §0c (standing jobs by forks, debt_check). None changes what a code audit checks. Tree diff 257b823929b26e54ed81652b124f3aa139475a1e..f15cb84c54181d4f809527de8357b095662128cf touches only bench/a1late.py and bench/run_a1late.sh (P7 rev 5.1). The file closure of this task's RUN commands, computed with gate_check's own import_state rules (entries plus the bench files they import or name, comments excluded), contains neither file, so every file this task runs is byte-identical to the one signed at 257b8239. Contract md5 and the RUN-line set are unchanged; this section only moves the binding to the new tree.
+
+QUOTE: bs_optimizer/bench/p1_rough.py | Env: YOUT and YDEV (required; YDEV must equal the device yardstick_seq picks)
+
+RUN: P1_rough_smoke | YMODE=smoke YOUT=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh
+RUN: P1_rough | YOUT=$SCRATCH/hn_logs/bso_P1_rough YSMOKE=$SCRATCH/hn_logs/bso_P1_rough_smoke YCONMD5=294b7e53884f96d1b11de82705ce623c ./run_p1.sh
+
+BENCH_TREE: f15cb84c54181d4f809527de8357b095662128cf
+CODE: PASS
+SIGN gate=P1 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=294b7e53884f96d1b11de82705ce623c bench_tree=f15cb84c54181d4f809527de8357b095662128cf runs=c1013a5e5a94bb04a627368a7fd0e413 items=R-H1,R-H1b

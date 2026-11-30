@@ -242,3 +242,23 @@ The active master must hold exactly the same RUN-line set (all 12 lines counted 
 BENCH_TREE: 257b823929b26e54ed81652b124f3aa139475a1e
 CODE: PASS
 SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 bench_tree=257b823929b26e54ed81652b124f3aa139475a1e runs=cc43f3d78ff3a22201224ef1a4d638f0 items=R-H1,R-H1b
+
+## Code re-sign at bench tree f15cb84c (code_auditor:cam fork, 2026-11-30, after the P7 rev 5.1 install 4a2bc98)
+
+RULES_AT: 1919c28 HEAD: 82a51eb FRAME_DIFF: read
+
+Frame diff 1919c28..HEAD read: CHARTER appendix (node approvals per allocation; signed work moves at once; node for OH1v4_MSE) and SWARM_SETUP §0c (standing jobs by forks, debt_check). None changes what a code audit checks. Tree diff 257b823929b26e54ed81652b124f3aa139475a1e..f15cb84c54181d4f809527de8357b095662128cf touches only bench/a1late.py and bench/run_a1late.sh (P7 rev 5.1). The file closure of this task's RUN commands, computed with gate_check's own import_state rules (entries plus the bench files they import or name, comments excluded), contains neither file, so every file this task runs is byte-identical to the one signed at 257b8239. Contract md5 and the RUN-line set are unchanged; this section only moves the binding to the new tree.
+
+QUOTE: bs_optimizer/bench/sweepM.sh | PIN_REPRO="0.02 0.08 5 1.2187"        # contract rev 7.1, Decision "Reproduction check" (RUNS.md P6_aux_ce, seed 5)
+
+RUN: P6_smoke_ce | SMOKE=1 M_OUT=$SCRATCH/hn_logs/bso_P6_muon/smoke_ce ./sweepM.sh sweep ce
+RUN: P6_sweep_ce | ./sweepM.sh sweep ce
+RUN: P6_sweep_mse | ./sweepM.sh sweep mse
+RUN: P6_aux_ce | M_LRM=0.02 M_BASE=$SCRATCH/hn_logs/bso_P6_muon/sweep_ce ./sweepM.sh auxcheck ce
+RUN: P6_aux_mse | M_LRM=0.02 M_BASE=$SCRATCH/hn_logs/bso_P6_muon/sweep_mse ./sweepM.sh auxcheck mse
+RUN: P6_eq_ce | M_R="0.01 0.02 0.04" M_AUX=0.02 ./sweepM.sh eqflop ce
+RUN: P6_eq_mse | M_R="0.01 0.02 0.04" M_AUX=0.01 ./sweepM.sh eqflop mse
+
+BENCH_TREE: f15cb84c54181d4f809527de8357b095662128cf
+CODE: PASS
+SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 bench_tree=f15cb84c54181d4f809527de8357b095662128cf runs=cc43f3d78ff3a22201224ef1a4d638f0 items=R-H1,R-H1b

@@ -212,3 +212,11 @@ R-H00: PASS
 SIGN gate=OH1v4 role=active rule=R-H00 verdict=PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 runs=35e05f4f3d599965f58b6e142d28fcf8 items=R-H00,R-H0p
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=OH1v4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:a4 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H00
+
+## Miss routing (active admin am2, 2026-11-30; SWARM_SETUP §0c, charter §6)
+RULES_AT: 1a605cf HEAD: 48d1dec FRAME_DIFF: read (SWARM_SETUP §0c "every missed prediction is routed", cf0c6c7; no change to R-H0p or the active row)
+ROUTED by=active_admin:am2
+MISS-ROUTED: oh1v4_ce_a1_s5_T | OH1v5 rev 2.2 (active/inbox/2026-11-30_OH1-v5-contract-rev2.2.md) | the gain drifts more than F5's |ġ| suggested; OH1v5 separates the late filter error into transport (T) and drift (H, order ≥ 2), which is this question
+MISS-ROUTED: oh1v4_ce_a1_s5_Neff | no task: N̂_eff ~7× above the prediction is in the favourable direction (less estimator noise than assumed), consistent with the per-step pool's bias; no pending decision depends on its size (OH1v5 keeps ppool and measures q̂ directly)
+MISS-ROUTED: oh1v4_ce_paired_s5 | no task: fact-based band on one seed; read at 3 seeds as "not resolved" (mean +0.0043, SE 0.016; STATUS OH1v4); the seed spread (~0.056) is now the known fact, and the next CE design step is OH1v5
+MISS-ROUTED: oh1v4_ce_paired_s6 | no task: as oh1v4_ce_paired_s5

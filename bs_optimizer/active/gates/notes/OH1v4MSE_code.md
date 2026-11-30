@@ -133,3 +133,27 @@ RUN: oh1v4mse_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=3.091 YLOSS=mse YCONMD5=fa27
 BENCH_TREE: 257b823929b26e54ed81652b124f3aa139475a1e
 CODE: PASS
 SIGN gate=OH1v4MSE role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=fa272f218e0563c44ea6325b95e44c96 bench_tree=257b823929b26e54ed81652b124f3aa139475a1e runs=6654129e2dbb9da9e0252b99160ddcbe items=R-H1,R-H1b,R-H13
+
+## Code re-sign at bench tree f15cb84c (code_auditor:cam fork, 2026-11-30, after the P7 rev 5.1 install 4a2bc98)
+
+RULES_AT: 1919c28 HEAD: 82a51eb FRAME_DIFF: read
+
+Frame diff 1919c28..HEAD read: CHARTER appendix (node approvals per allocation; signed work moves at once; node for OH1v4_MSE) and SWARM_SETUP §0c (standing jobs by forks, debt_check). None changes what a code audit checks. Tree diff 257b823929b26e54ed81652b124f3aa139475a1e..f15cb84c54181d4f809527de8357b095662128cf touches only bench/a1late.py and bench/run_a1late.sh (P7 rev 5.1). The file closure of this task's RUN commands, computed with gate_check's own import_state rules (entries plus the bench files they import or name, comments excluded), contains neither file, so every file this task runs is byte-identical to the one signed at 257b8239. Contract md5 and the RUN-line set are unchanged; this section only moves the binding to the new tree.
+
+QUOTE: bs_optimizer/bench/run_oh1.sh | : "${YCONMD5:?YCONMD5 (contract md5) must be set for ARMSET=v3}"
+
+RUN: oh1v4mse_smoke | SMOKE=20 ARMSET=v4 ARMI=1 T6=1 YLOSS=mse YSTEPPRINT=1 YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh
+RUN: oh1v4mse_T6_a1 | ARMSET=v4 ARMI=1 T6=1 YLOSS=mse OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_mse_T6 YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 100
+RUN: oh1v4mse_T6_a2 | ARMSET=v4 ARMI=2 T6=1 YLOSS=mse OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_mse_T6 YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 100
+RUN: oh1v4mse_T6_a3 | ARMSET=v4 ARMI=3 T6=1 YLOSS=mse OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_mse_T6 YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 100
+RUN: oh1v4mse_a1_s5 | ARMSET=v4 ARMI=1 YSEEDS=5 SPS=3.156 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a1_s6 | ARMSET=v4 ARMI=1 YSEEDS=6 SPS=3.156 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a1_s7 | ARMSET=v4 ARMI=1 YSEEDS=7 SPS=3.156 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a2_s5 | ARMSET=v4 ARMI=2 YSEEDS=5 SPS=3.087 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a2_s6 | ARMSET=v4 ARMI=2 YSEEDS=6 SPS=3.087 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a2_s7 | ARMSET=v4 ARMI=2 YSEEDS=7 SPS=3.087 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=3.091 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+
+BENCH_TREE: f15cb84c54181d4f809527de8357b095662128cf
+CODE: PASS
+SIGN gate=OH1v4MSE role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=fa272f218e0563c44ea6325b95e44c96 bench_tree=f15cb84c54181d4f809527de8357b095662128cf runs=6654129e2dbb9da9e0252b99160ddcbe items=R-H1,R-H1b,R-H13

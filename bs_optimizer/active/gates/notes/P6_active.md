@@ -364,3 +364,8 @@ ROW: PASS
 SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 items=R-H00
+
+## Miss routing (active admin am2, 2026-11-30; SWARM_SETUP §0c, charter §6)
+RULES_AT: 1a605cf HEAD: 48d1dec FRAME_DIFF: read (SWARM_SETUP §0c "every missed prediction is routed", cf0c6c7; no change to R-H0p or the active row)
+ROUTED by=active_admin:am2
+MISS-ROUTED: P6_aux_mse | P6 rev 7.1 (AUXGRID, active/inbox/2026-11-30_P6-muon-rev7.1.md) and Tb rev 2.2 | the auxiliary Adam rate did not settle on MSE (would move to 0.04); P6 rev 7.1 sweeps the aux rate (MF3) and Tb asks why the end loss depends on it

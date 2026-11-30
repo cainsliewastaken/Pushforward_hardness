@@ -180,3 +180,19 @@ RUN: OH1r3_diag_xfit_s5 | RUNQ_LOCK=<lane lock> YCONMD5=<md5 of the contract ver
 
 DIAG2 R-H00: PASS
 DIAG2 ROW: PASS (R-H10 conditional on the code auditor's command form)
+
+## Miss routing (active admin am2, 2026-11-30; SWARM_SETUP §0c, charter §6)
+RULES_AT: 1a605cf HEAD: 48d1dec FRAME_DIFF: read (SWARM_SETUP §0c "every missed prediction is routed", cf0c6c7; no change to R-H0p or the active row)
+ROUTED by=active_admin:am2
+MISS-ROUTED: OH1r3_s1_a1_s5 | P3 / theory/MEMORY_GAIN.md → OH1v4 (gain=ppool) | re-scored 1.4971 = _r2; cause (1) per-direction 1-dof clipped χ stand-in (E3), answered by P3's derived gain, run as OH1v4
+MISS-ROUTED: OH1r3_s1_a2_s5 | P3 / theory/MEMORY_GAIN.md → OH1v4 (gain=ppool) | as arm 1 (same estimator)
+MISS-ROUTED: OH1r3_s1_a7_s5 | no task: provenance-only miss (exit 4, mid-run commit), no measurement; OH1-r3 superseded by OH1v4 and its RUN lines are not to be run (STATUS OH1), so nothing next depends on it
+MISS-ROUTED: OH1r3_s1_a8_s5 | no task: as a7_s5 (provenance-only, OH1-r3 superseded by OH1v4)
+MISS-ROUTED: OH1r3_s1_a1_s5_r2 | P3 / theory/MEMORY_GAIN.md → OH1v4 (gain=ppool) | cause (1) per-direction clipped χ (E3); the derived pooled gain replaces it
+MISS-ROUTED: OH1r3_s1_a2_s5_r2 | P3 / theory/MEMORY_GAIN.md → OH1v4 (gain=ppool) | as arm 1
+MISS-ROUTED: OH1r3_s1_a1_s6 | P3 / theory/MEMORY_GAIN.md → OH1v4 (gain=ppool) | as arm 1 s5
+MISS-ROUTED: OH1r3_s1_a1_s7 | P3 / theory/MEMORY_GAIN.md → OH1v4 (gain=ppool) | as arm 1 s5
+MISS-ROUTED: OH1r3_s1_a2_s6 | P3 / theory/MEMORY_GAIN.md → OH1v4 (gain=ppool) | as arm 1 s5
+MISS-ROUTED: OH1r3_s1_a2_s7 | P3 / theory/MEMORY_GAIN.md → OH1v4 (gain=ppool) | as arm 1 s5
+MISS-ROUTED: OH1r3_diag_a9_s5 | P3 / theory/MEMORY_GAIN.md → OH1v4; late pooled gain level → OH1v5 rev 2.2 | narrow miss; pooled χ 0.15–0.27 late (E4, M4) is the object P3 derived and OH1v5 studies (late ḡ, q)
+MISS-ROUTED: OH1_v3_rev3_pi1_vs_const | P3 / theory/MEMORY_GAIN.md → OH1v4 (gain=ppool) | cause (1) per-direction clipped χ (E3), as the OH1r3 arms
