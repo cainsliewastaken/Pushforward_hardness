@@ -113,6 +113,8 @@ Compare SOAP's $1-\beta_1=0.1$. Logs `bso_diag/`.
 
  *(Label, knowledge admin k5, 2026-11-29, RULINGS L23/L189):* this is the pooled weight-basis estimator $1-\sum\varsigma^2/\sum\nu^2$ (ESTIMATORS E4), a stand-in; it is **not** BEST_STEP Theorem 12's per-kernel-mode $\chi_k$, whose per-mode form is proved for squared error only (BEST_STEP §8, line 189), so on CE it has no theory counterpart.
 
+ *(Code check, knowledge admin k5, 2026-11-30; flagged by the P7 worker.)* `bench/diag.py`:75–76 (md5 e8510814…, the fixed file; the pre-fix file that ran is not kept) bias-corrects SOAP's first moment with exponent `step − 1`. Published `soap.py` (d90c23e2…) skips its first call without counting it (lines 129–153) and then folds exactly `state["step"]` updates into `exp_avg` (lines 163–166). So the correct exponent is `step`, and F5's prior is one correction step off: the factor is $1/(1-0.9^{k-3})$ in place of $1/(1-0.9^{k-2})$ at loop step k. **At F5's steps (k ≥ 105) this changes the prior by 2e-6 relative or less, so F5's numbers are not materially affected.** Readings at k = 5 (43%) and k = 25 (1.1%) would be; none of them is in a fact. Adam's path (`tp = step`) is correct, so AF2 and the F5-against-AF2 comparison stand.
+
 ## F6. A per-direction (diagonal, weight-basis) order-1 model of SOAP fails validation (measured; one state: CE, rate 0.02, step 105)
 
 Predicted against measured one-step decrease on 2048 fresh sequences:
