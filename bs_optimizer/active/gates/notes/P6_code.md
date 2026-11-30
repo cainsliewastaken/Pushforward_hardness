@@ -76,3 +76,17 @@ Files: muon_replay.py 26b90140bfd77a4a4095b48c215f4e7f (changed). Unchanged: bso
 - The worker's sparse-path test (dbg_p6_sparse1/replay2.json, debug): 18 sparse steps are listed, each with the unclassified label, and the class line names them. The active admin's condition is met: skipped steps are labelled unclassified and are never "inside the estimate".
 - My earlier P6-1, P6-2 and device findings stand as fixed. Sign the bench tree and RUN lines (sweep stage) once installed.
 CODE: PASS
+
+## Signing at the final bench tree (code_auditor:code3, 2026-11-30)
+Installed at 58dc4c3 with the md5s I passed: bso.py 6e264a04…, sweepM.sh 7f108fa9… (100755), sweepM_summary.py 3d29d51b…, muon_replay.py 26b90140…. On G1's machinery, gate_check.py --repro is OK at 7b758b789dc514994eb3968d535895816c350ad2, so the sys.path finding is closed at the installed tree.
+My R-H1 and R-H1b items (the published Muon object, the split, the flop count, the replay's estimates and labels) stand as passed above.
+RUN lines: the sweep stage only. The smoke of the exact command at K=20 (SMOKE=1, one arm, run twice for determinism) and the CE and MSE sweeps, one lane each. Each sweep writes to its default M_OUT, which must be new. sweepM.sh exports YDEV=cuda and verifies the node's check_repro log with ./repro_ok.sh.
+The aux-rate check, any re-sweep and the equal-flop runs take arguments that are known only after the sweep (best lr_M, M_AUX, M_R). They get their own RUN lines, a re-sign of this note and of the active note, and a new runs= value.
+These lines must be copied verbatim into P6_active.md, and the active R-H00 SIGN re-signed with the same runs= value.
+BENCH_TREE: 7b758b789dc514994eb3968d535895816c350ad2
+RUN: P6_smoke_ce | SMOKE=1 M_OUT=$SCRATCH/hn_logs/bso_P6_muon/smoke_ce ./sweepM.sh sweep ce
+RUN: P6_sweep_ce | ./sweepM.sh sweep ce
+RUN: P6_sweep_mse | ./sweepM.sh sweep mse
+QUOTE: bs_optimizer/bench/sweepM.sh | RO=$(./repro_ok.sh "${REPRO_LOG:-}") || { echo "ABORT: $RO" | tee -a $OUT/provenance.txt; exit 3; }
+CODE: PASS
+SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=eb7b0b3a8ac0f24b181b84647cd3afb4 bench_tree=7b758b789dc514994eb3968d535895816c350ad2 runs=87253489bd5e37c887c2221946a8db20 items=R-H1,R-H1b

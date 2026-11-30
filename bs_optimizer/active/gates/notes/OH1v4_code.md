@@ -86,3 +86,9 @@ RUN: oh1v4_T3c | ARMSET=v4 ARMI=4 SPS=8 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1
 QUOTE: bs_optimizer/bench/oh1.py | oh1.py: YDEV=%r but yardstick_seq picked %r; set YDEV
 CODE: PASS
 SIGN gate=OH1v4 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 bench_tree=c317fda5cf74a287bd9eaab513ca6cb02e1a92d5 runs=dde5b3b3f439e5f8351fd00a9999492e items=R-H1,R-H1b
+
+## Re-sign at the final bench tree (code_auditor:code3, 2026-11-30)
+The bench tree moved from c317fda5… to 7b758b789dc514994eb3968d535895816c350ad2 at 58dc4c3, only by P6's install: bso.py (run_muon added; the SOAP, Adam and bso paths and main's arithmetic are unchanged, as audited in P6_code.md), muon_replay.py, sweepM.sh and sweepM_summary.py. No file this task runs or imports changed its behaviour for this task. Its own files are at the md5s I passed, and gate_check.py --repro is OK at 7b758b789dc514994eb3968d535895816c350ad2. The RUN lines above are unchanged, so runs= is unchanged. The R-H1 and R-H1b items stand. bso.py is now 6e264a04… in this task's provenance where it is imported.
+BENCH_TREE: 7b758b789dc514994eb3968d535895816c350ad2
+CODE: PASS
+SIGN gate=OH1v4 role=code rule=CODE verdict=PASS by=code_auditor:code3 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 bench_tree=7b758b789dc514994eb3968d535895816c350ad2 runs=dde5b3b3f439e5f8351fd00a9999492e items=R-H1,R-H1b
