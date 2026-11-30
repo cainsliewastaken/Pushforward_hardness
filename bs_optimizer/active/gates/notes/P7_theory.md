@@ -611,3 +611,50 @@ RULING N9 (state order 500, 550, 400): no theory quantity; N/A.
 RULING N10 (r0, r1, ref, δ_G, per-flop and ratios to ref not run): agree. They are not in rev 5.1's method, and per-flop is regenerable from the stored dec_F and iteration counts.
 R-H1b: PASS
 SIGN gate=P7 role=theory rule=R-H1b verdict=PASS by=theory_admin:tm contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H1b
+
+# theory_admin:tm3 (fork of the calibrated theory master tm3): re-sign of P7 rev 5.1 (md5 eb711c5321869b3ab7f76327a2af0af6, 61 lines), 2026-11-30
+RULES_AT: 18340db HEAD: 5abf84e FRAME_DIFF: read
+- Why this section: the retired tm's ROW SIGN (lines 512 and 489) lists "R-H1b-precondition", which is not a rubric id, so the gate refuses it. tm3 audits rev 5.1 again on the whole theory row and signs with valid ids. tm's earlier sections stand as record. Frame diff 18340db..HEAD: CHARTER appendix "R is not the focus" and the calibration-results rule (one SWARM_SETUP line). Neither changes this row: rev 5.1 uses R only as the cap estimate ρ̂₃₂, with the 0.999 guard labelled, and asks no R precision.
+- Authorship: not the author (active_admin:am, proposer fork). Contract md5 verified: eb711c5321869b3ab7f76327a2af0af6.
+
+RULINGS:
+- BEST_STEP L9, "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.": obeyed for the cap. The step's scale is its line optimum on [0, 0.999·ρ̂₃₂(u)) (contract L7, L11). The guard is labelled (CHARTER L391, L395), and cap-set readings are "conditional on the cap estimate" (L14, L25). The lagged kernel G_{k−L} is a design stand-in, labelled "[stand-in: kernel lag L]" (L24), as the owner allows (CHARTER L393), and is never called theory.
+- BEST_STEP L21, "No frozen-kernel statements. The infinite series is the result; no partial sum is a result." and L22, "the kernel is the one at the end of the step.": ê is labelled "[O3 + O4; Φ₁, R dropped …]" (L26) and does not set L. G_k is "the CE GN stand-in … never the theory's kernel" (L7). Obeyed.
+- BEST_STEP L191, "Anything about more than one step or about the final loss.": the quantities are one-step decreases at fixed states (L11). The per-flop figure in L43 is a fact from item 2, not theory. Obeyed.
+- BEST_STEP L23, "The metric is the expected loss on all the data.": Δ_F is scored on a held-out set F (2048 sequences), a stand-in for all the data, and is labelled conditional on A and on one state (L12). Obeyed.
+OWNER QUESTION: none (the lagged kernel was settled by the owner, CHARTER L393).
+QUOTE: best_step/BEST_STEP.md | There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | An inexact reference solve makes the computed ratio too small, i.e. it errs toward accepting the direction.
+
+R-H0p (premise check, on the whole contract):
+- Option and reading, restated: L = the largest grid lag whose real-loss shortfall r(L) = 1 − Δ_F(u_L)/Δ_F(u_0) has paired-bootstrap q95 < 0.2 (L11). Δ_F is the held-out decrease of the step scaled to its real-loss line optimum inside the cap estimate (L11). In BEST_STEP terms this measures one-step decreases of two stand-in directions (−G_{k−L}⁺ḡ and −G_k⁺ḡ, with order-1 operators and the CE GN kernel at θ) inside the root-test estimate of R. It does not claim to be the best step or the batch best step, and it decides a design constant, not a theory object. Allowed.
+- The cap is not offered as an option (L7). The estimate is called an estimate ("inside the order-32 root-test estimate", L3). There are no divergence readings, and no reference optimizer is used as a bar. ê is a labelled truncation with R dropped (L26), and its bias direction is stated (E11 item 4). The precision of r is stated as F-sampling only (L12), so no self-consistency spread is offered as an error bound. The reading "r < 0 … not by itself a reason to prefer stale operators" (L12) does not overread a one-step sign. PASS.
+- R-H0: PASS. Decision (L9–14), Needed? (L16–20) and Lookups (L40–44) are present.
+- R-H0a: PARTLY_ANSWERED. ê(L) is closed-form (DESIGN O3 + O4; ESTIMATORS E11 items 1–4, committed). The real-loss shortfall of the capped step, and so L, is not decided by the theory (E7: Φ₁ beyond ρ(u) is not the loss; the step at s ≈ 0.003–0.005 is ~130× short of η* ≈ 1, L10). The contract states the same (L17).
+- Prediction: the theory admin's rev-5 prediction (tm, "Theory admin's prediction (rev 5)" above) is re-confirmed for rev 5.1, which changes text only (L49). The theory part: 0 ≤ ê_true ≤ 1, and computed ê ≤ ê_true for an inexact u_0 (E11.4); r(L) is not decided by the theory. The fact-based part: tm3 re-checked the r point estimates from item 2's dec_F (k = 500: 1 − 1.796/1.446 = −0.24 at L = 10, 1 − 0.754/1.446 = +0.48 at L = 100; k = 550: 1 − 0.877/0.708 = −0.24 at L = 30), and they agree. Expected outcomes stand as written: L = 30 at 550 (50%), at 500 (45%), else 10; ≥ 1 "(H1) not shown" (30%); ≥ 8/15 converge (40%); 2.26e14 flops, 4.85e14 at the cap.
+- R-H00: PASS. The decision is L for the late-phase design (L10). The precision is a half-width ≤ 0.10 around the 0.2 bound (L12), sized to tell which side of 0.2 r lies on. Effort is small to medium, ≈ 21 min of one lane (L13). The stop condition is concrete, with fallback L = 10 (L14).
+- R-H1: PASS. Every object is named for what it is: u_L "[stand-in: kernel lag L]", G_k "the CE GN stand-in", the A line search "[stand-in for the design's scale rule]" (L11), ê labelled [O3 + O4; Φ₁, R dropped] (L26). Nothing is called "best". (H1) is stated for each solve's G (L24; E9, E11).
+- R-H1b: PASS, re-confirmed on the installed code. bs_optimizer/bench/a1late.py md5 b4d53f1f9131366477d7b2d454050f2f equals tm's traced md5 (section "R-H1b trace … on the staged code", HEAD 9c61951). The only commit touching it since is the install 4a2bc98, and bench/ is clean. Spot-checked lines:
+  - :114–119: CON51 = eb711c53…, CG_TOL 0.05, CG_MAX 2000, CG_CK 64/250/1000, R_TOL 0.2, HW_TOL 0.10, STAB_TOL 0.04, L_FALLBACK 10. These equal L11–14 and L24.
+  - :1251–1300 cg_r5: stops on relative residual < CG_TOL or at the cap. At the kept iterates it logs the true residual, Φ₁ under the solve's own G and b, and |u| (the (H1) check, L24).
+  - :1328–1334 r_of: r = 1 − ratio, with q95(r) = 1 − q05(ratio) and half-width = (q95 − q05)/2 from a paired boot_ratio (L11–12).
+  - :1337–1351 ehat_of: η*_L = −gb0·u_L/(u_Lᵀ G_k u_L), ê = (Φ₁(η*u_L) − Φ₁(u_0))/(−Φ₁(u_0)), with (H3) checked. This agrees with L26 and E11.
+  - :121–135: labels LAB_SCALE, LAB_COND, LAB_CAPEST, LAB_SOLVE, LAB_EHAT.
+  - One code constant not in the contract: H1_RATE = 0.5 (:122), the "steady rate" threshold for the (H1) flag. It is disclosed in the code and only labels a solve "not resolved", which falls back to L = 10. Interim and disclosed (R-H6, §5.4). It is not a FAIL; it is reported for the record.
+- R-H2: PASS. ρ̂₃₂/ρ̂₂₄ are root-test estimates and are labelled so ("cap-set … conditional on the cap estimate", L14, L25). R is never questioned.
+- R-H2a: PASS. Each estimator has its error against the decision's precision: r has the paired half-width ≤ 0.10 plus the 0.04 iterate stability (L12, L14); the solve has its true residual < 0.05 (Euclidean, L24, which says explicitly that it does not bound the G⁺-norm error); ê has its spread and δ₀ (L26). The cap uses the root test, the simplest method, consistent with "R is not the focus".
+- R-H2b0: PASS. Every finished P7 run is scored in this note (p7_item1, p7_item2, p7_item3 and their smokes). Rev 5.1's own runs (p7r5_item2_smoke, p7r5_item2) are still to run.
+- R-H2b: N/A (no new result). Item 2's miss is diagnosed as the why question (L3) and is routed by this task itself.
+- R-H3: PASS. The truncations are stated with their parameters: order 1 for the directions and ê, R dropped in ê, caps K = 24/32, the lag grid, CG_MAX, and 1000 resamples.
+- R-H6: PASS. 0.2, 0.10, 0.04, 2000 and 1000 are disclosed interim constants (L11–14). 0.2 is the decision's precision, carried from signed rev 3, and the result is labelled preliminary with fallback L = 10. Theory cited: DESIGN O1, O3, O4; E7–E11; CHARTER L393, L394 (L41).
+- R-H7: PASS. Item 2's scored miss is the subject of this task (why (i)–(iii), L3). No unexplained result bears on it.
+- R-H8: PASS. The prediction is on record (above). Cost is 2.3e14 flops / 21 min, and 4.9e14 / 45 min at the cap (L34), with arithmetic re-checked by tm: 15 × 800 × 1.44e10 = 1.73e14, plus 5.3e13. The run answers the next design's question (L for the late phase).
+- R-H11: PASS. 1 seed, one state per k, preliminary (L12, L42).
+- R-H14: PASS. P7 stays in active/ with a new rule and a new solver after item 2's scored miss (L43–44). Not a loop.
+VERDICT: PASS
+R-H1b: PASS
+SIGN gate=P7 role=theory rule=R-H1b verdict=PASS by=theory_admin:tm3 contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H1b
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm3 contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0a
+ROW: PASS
+SIGN gate=P7 role=theory rule=ROW verdict=PASS by=theory_admin:tm3 contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
