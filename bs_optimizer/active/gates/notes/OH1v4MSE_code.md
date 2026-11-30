@@ -94,3 +94,22 @@ RUN: oh1v4mse_T6_a3 | ARMSET=v4 ARMI=3 T6=1 YLOSS=mse OUT_V4=$SCRATCH/hn_logs/bs
 BENCH_TREE: c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff
 CODE: PASS
 SIGN gate=OH1v4MSE role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=fa272f218e0563c44ea6325b95e44c96 bench_tree=c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff runs=d96bbfdb718cee1328c50d9b92a637a0 items=R-H1,R-H1b,R-H13
+
+## Arm RUN lines from T6's measured s/step (code_auditor:cam fork, 2026-11-30T13:31:42-08:00)
+RULES_AT: 1919c28 HEAD: 4c80307 FRAME_DIFF: read
+Frame diff 1919c28..HEAD read: CHARTER appendix (node 62316800 approval; "signed work moves at once"; node for OH1v4_MSE, m5326, 1 node x 4 GPUs, 1.5 h) and SWARM_SETUP §0c (standing jobs by forks). Nothing in it changes this code check.
+T6 measurements, from the T6 output files themselves ($SCRATCH/hn_logs/bso_OH1_v4_mse_T6/, line 10 of each log, the ARM line): mse_s5_a1.log "315.6s per 100 steps" (arm 1, gain=ppool); mse_s5_a2.log "308.7s per 100 steps" (arm 2, gain=const); mse_s5_a3.log "309.1s per 100 steps" (arm 3, gain=pool). So s/step = 3.156, 3.087, 3.091, inside the contract's wall estimate "about 3 s/step (2-4)" (contract L46). Scoring T6 against the predictions is the theory master's SCORED line, not this note.
+Timeout rule: contract L48 "the timeout is set from T6's measured s/step (1.5 × 600 × s/step)"; run_oh1.sh L89 "SPS = T6's measured seconds per step", L93 requires SPS when T6 is not 1, and tmo() L101 computes ceil(1.5 x STEPS x SPS) seconds (TSTART 0 for runs of 100 steps or more). Each arm takes its own T6 value as SPS (the comment at L89 says "per run"; T6 measured per arm, at seed 5; seeds 6 and 7 are not measured, the same arm's code path is used). Timeouts: arm 1 SPS=3.156 -> 2841 s (47.4 min); arm 2 SPS=3.087 -> 2779 s (46.3 min); arm 3 SPS=3.091 -> 2782 s (46.4 min). Margin is the contract's factor 1.5; a timeout kills the run, which is then a done.txt run needing its own SCORED line and RUNS row.
+Lines follow the CE arm lines of OH1v4_code.md (L107-113: ARMSET=v4 ARMI=<arm> YSEEDS=<seed> SPS=<s> YLOSS=<loss> YCONMD5=<contract md5> ./run_oh1.sh 600) with YLOSS=mse, YCONMD5 = the MSE contract md5 fa272f218e0563c44ea6325b95e44c96 (verified by md5sum at HEAD), and the run set of contract L45: arms 1 and 2 x seeds 5, 6, 7, arm 3 at seed 5, 600 steps. capset=pool, pchk, p1k, n1k come from run_oh1.sh's v4 MSE block (as in the smoke/T6 lines above); default OUT (no OUT_V4), so the arm outputs do not mix with the T6 folder. No other setting differs from the signed T6 lines.
+Gate check (bench/gate_check.py, run with --cmdstr for each label): command shape, imports, bench tree c5dd2e7a and external pins pass (checked with gate_check's own cmd_shape, import_state, bench_state, external_state). The refusals are only the expected ones: the active note does not yet hold these 7 RUN lines; and the T6 runs oh1v4mse_T6_a1/_a2/_a3 are in done.txt with no SCORED line in OH1v4MSE_theory.md and no RUNS.md row. The coordinator must get those three SCORED lines (theory master) and three RUNS rows (knowledge master) committed, and the active master must copy these 7 lines exactly and re-sign R-H00 with the runs= below, before any arm is queued.
+QUOTE: bs_optimizer/bench/run_oh1.sh | Timeout (contract: "set from T6's measured s/step (1.5 x 600 x s/step per run)"): SPS = T6's measured seconds per step.
+RUN: oh1v4mse_a1_s5 | ARMSET=v4 ARMI=1 YSEEDS=5 SPS=3.156 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a1_s6 | ARMSET=v4 ARMI=1 YSEEDS=6 SPS=3.156 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a1_s7 | ARMSET=v4 ARMI=1 YSEEDS=7 SPS=3.156 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a2_s5 | ARMSET=v4 ARMI=2 YSEEDS=5 SPS=3.087 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a2_s6 | ARMSET=v4 ARMI=2 YSEEDS=6 SPS=3.087 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a2_s7 | ARMSET=v4 ARMI=2 YSEEDS=7 SPS=3.087 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+RUN: oh1v4mse_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=3.091 YLOSS=mse YCONMD5=fa272f218e0563c44ea6325b95e44c96 ./run_oh1.sh 600
+BENCH_TREE: c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff
+CODE: PASS
+SIGN gate=OH1v4MSE role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=fa272f218e0563c44ea6325b95e44c96 bench_tree=c5dd2e7ae1cfdddbce01ae0481f64d0255c25aff runs=6654129e2dbb9da9e0252b99160ddcbe items=R-H1,R-H1b,R-H13
