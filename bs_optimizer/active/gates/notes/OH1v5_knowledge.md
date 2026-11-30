@@ -110,3 +110,52 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0b
 ROW: PASS
 SIGN gate=OH1v5 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=f5a52fd2b91af7107f45d1cd1ce969fa items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## rev 2.4 (2afcd1df) — knowledge_admin:km2 (fork of the calibrated knowledge master km2), 2026-11-30
+Contract: `active/inbox/2026-11-30_1442_active-admin_OH1-v5-contract-rev2.4.md`, md5 2afcd1dfb617b2f2068a1b1d54edc1fe (verified). Diffed against rev 2.3 (88d8162d9f341866471725a1c3847a97; superseded, not signed by this role) and rev 2.2 (f5a52fd2…, signed above). Rev 2.3 was briefed and then superseded before this fork appended anything; no 2.3 section is written.
+RULES_AT: 1a605cf HEAD: c167b31 FRAME_DIFF: read
+(Frame diff 1a605cf..HEAD: SWARM_SETUP +5 — misses routed by the theory fork; node requests include the gate's pauses; run summaries read in full, INVESTIGATE resolved first; failure series joins calibration. None changes this row's items; the "summaries read in full" rule bears on the debug values below.)
+
+RULINGS (BEST_STEP, verbatim, touched):
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — obeyed: "Cap: 0.999·ρ̂₃₂, the labelled guard on the estimate"; "'inside the estimates' is never 'inside R'".
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: T_f is "M2's order-1 GN transport" [truncation], ḡ prediction "[first order; …: truncation …]".
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: block SEs and a Cauchy–Schwarz bound, no distribution assumed; one pool per tensor.
+- L189: "The per-mode form of the expected residual for cross-entropy." — obeyed: "q̂, D̂, N̂_T and Ŝ_T are plug-ins, never M4's q"; no χ_k on CE.
+- L191: "Anything about more than one step or about the final loss." — obeyed: "No end-loss number (fact-based only, BEST_STEP §8 L191)".
+
+**R-H0p (whole rev 2.4): PASS.** (T)/(H)/"not resolved" are named truncations of the memory to target next, read through labelled plug-ins; no theory object is offered as a design option; the cap is the labelled guard on the estimate; the 2-SE thresholds and item 0's block rule are "disclosed interim rules". **Post-hoc rule:** item 0's included set and SE rule are fixed after the CE item-0 debug values were seen, and say so (L30: "Disclosed: this rule is fixed after the CE item-0 debug values under all three pooling rules were seen …"). Applied to those values (below), rev 2.4 reads the conservative branch on CE (the sum bound decides at every seed; branch 2 at 2 of 3 seeds), i.e. the same outcome as rev 2.2's default, not the "may run" of indep/common. The change therefore does not move the decision toward running, so disclosure plus the existing "interim" label is enough under charter §5.4; no validation on unseen data is required for CE. MSE seed 7 is not logged, so the MSE reading is still partly unseen (s5/s6 debug values were seen, TRACE L94).
+
+**Diff rev 2.3 → 2.4, checked:** rev 2.3's median-T rule with every tensor in and its 0.25 share threshold are withdrawn (CHANGES 1). For the record (this fork, CPU, from the logs): under rev 2.3's rule the S̄-weighted share of late tensor-steps with T > B was 0.400 / 0.433 / 0.422 on CE s5/6/7 (0.262 / 0.104 on MSE s5/s6), so rev 2.3 would also have read CE "not resolvable" at 3/3 seeds; its pooled SE/q was 0.023 / 0.080 / 0.058. Rev 2.4's rule = the staged oh1v5_q.py `common` over I with blocks of max_{j∈I} B_j, plus "below 3 blocks the sum bound decides".
+
+**R-H0b: PARTLY_MEASURED — answer right; one omission (text).** The R-H0b block cites the arm-1 logs, F6, p7_item1, the MSE T6 rows correctly (checked in rounds 1–3; unchanged). Omitted: item 0 itself has already been computed on CE s5–7 and MSE s5–6 by the code worker (`$SCRATCH/hn_logs/held/OH1v5/code/smoke/item0_ce_debug.out`, md5 c2bf5c17d2845540af103f3f40a1c5e5, "DEBUG, worker CPU check; unaudited"; `item0_mse_debug_s5s6.out` a2a097075960512bf49bdeb31e022e62; summarised in TRACE.md L85–L94, md5 47635e41d0ba1ab45529ee273bbb930c). L30 cites "TRACE L85–L91" only for the disclosure. The contract must cite these values in R-H0b (labelled debug, unaudited, CPU) and state what its own rule gives on them (next item); the proposer's prediction "per-seed block SE ≤ 0.1 of the mean at ≥ 2 of 3 seeds (45%)" (L40) is written with those values already on disk.
+
+**R-H0b+ (common block SE and the excluded-share label against the logs): FAIL (text-only fix).** Recomputed by this fork on CE `bso_OH1_v4_ce/ce_s{5,6,7}_a1.json` and MSE `bso_OH1_v4_mse/mse_s{5,6}_a1.json` with the staged oh1v5_q.py (69586e73…) `item0(…, "common")`, k 301–600, bmin 60:
+
+| run | \|I\| | excluded ΣS̄ share | max_{j∈I} B_j | blocks (dof) | SE/q̂ common / bound / indep | SE that decides | branch 1 (q̂ > 2 SE) | branch 2 (SE/q̂ > 0.1) |
+|---|---|---|---|---|---|---|---|---|
+| CE s5 | 6 | 0.490 | 134 | 2 (1) | 0.070 / 0.107 / 0.059 | bound | yes | yes (0.107) |
+| CE s6 | 10 | 0.224 | 147 | 2 (1) | 0.125 / 0.130 / 0.061 | bound | yes | yes (0.130) |
+| CE s7 | 7 | 0.366 | 144 | 2 (1) | 0.041 / 0.079 / 0.038 | bound | yes | no (0.079) |
+| MSE s5 | 9 | 0.493 | 134 | 2 (1) | 0.019 / 0.089 / 0.048 | bound | yes | no (0.089) |
+| MSE s6 | 14 | 0.133 | 138 | 2 (1) | 0.398 / 0.236 / 0.100 | bound | yes | yes (0.236) |
+
+(Bound and indep match TRACE L85–L94 to 3 digits; common matches TRACE's CE line 0.070 / 0.126 / 0.041 within rounding.)
+- **The common SE never decides on the data seen:** the included set always contains a tensor with B_j = 134–147, so the pooled series has 2 blocks (1 dof) at every logged seed of both losses, and "below 3 blocks the sum bound decides". L13's convention ("5 blocks of 60 steps … give 4 dof, '2 SE' ≈ 88% two-sided") describes a case that occurs at no logged seed; the bound (a Cauchy–Schwarz upper bound) carries no t level. The contract must say so where it states the convention, and state item 0's CE reading under its own rule: **branch 2 at 2 of 3 seeds (bound SE/q̂ 0.107 / 0.130 / 0.079) → "not resolvable at this cost", no CE arm-5 run**, unless the audited item 0 says otherwise. This also bears on L15 (3 CE lines) and L46 (CE cost 7.1e13); those belong to the active admin's row.
+- "covariances, which are generally positive since all tensors share every batch and xsep (MEMORY_GAIN Prop. 6)": at 1 dof the logged common SE is below the quadrature (indep) at MSE s5 (0.019 vs 0.048) and above it elsewhere; the logs neither confirm nor refute the sign. Keep it as the theory note's statement, not as an observation (soft, R-S2).
+- **Excluded-share label: PASS.** "CE debug: 0.49 / 0.22 / 0.37 at s5/6/7, TRACE L93" = logged 0.490 / 0.224 / 0.366. MSE (not stated in the contract; for the result lines): 0.493 (s5), 0.133 (s6); s7 not logged. At CE s5 and MSE s5 the reading rests on about half the network, as L30 says it will be labelled.
+
+**R-H2: PASS** (plug-ins never M4's q; guard labelled). **R-H11: PASS** for the contract (CE/MSE 3 seeds, interim; seed-5-first rule cannot decide alone); the debug values, once cited, are labelled "debug, unaudited, CPU". **R-H12: FAIL (text-only).** TRACE L85–L91 is cited without md5s; cite TRACE.md 47635e41…, item0_ce_debug.out c2bf5c17…, item0_mse_debug_s5s6.out a2a09707…, and the oh1v5_q.py md5 that implements rev 2.4's decision SE (the staged file's default `--pool` is `bound`; CHANGES 2 says it is to be set to this rule "default or pinned in the RUN line": the md5 at commit is for the code auditor). **R-H14: PASS** (new content each revision; rev 2.3 superseded within minutes, no return to an earlier state). **R-S1: PASS. R-S2:** the covariance-sign sentence above (soft).
+**Ledger (knowledge debt, flagged to the coordinator, not edited here):** knowledge/RUNS.md has no OH1v5 row; the code worker's CPU runs (smoke/run_smoke.sh 30-step arms 1 and 5 CE/MSE on the tiny model, run_same.sh, item-0 debug on CE s5–7 and MSE s5–6) need rows (SWARM_SETUP §2b: every run of any kind); a knowledge ledger fork adds them.
+
+Required fixes (all text-only; a delta confirmation is enough, no full round):
+1. R-H0b+: at L13/L30 state that on the logged data max_{j∈I} B_j = 134–147, so the common SE has 2 blocks (1 dof) at every logged seed of both losses and the sum bound decides; the 4-dof / 88% level applies to no logged seed.
+2. R-H0b: cite the item-0 debug values (labelled debug, unaudited) and state the reading rev 2.4 gives on CE: bound SE/q̂ 0.107 / 0.130 / 0.079 → branch 2 at 2 of 3 seeds, "not resolvable at this cost", no CE arm-5 run unless the audited item 0 differs.
+3. R-H12: md5s for TRACE.md and the two debug outputs; the oh1v5_q.py md5 that implements the decision SE.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1-v5-contract-rev2.4.md | Where it has fewer than 3 blocks (≤ 1 dof), the sum of per-tensor SEs ("bound", the Cauchy–Schwarz upper bound, conservative) decides.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1-v5-contract-rev2.4.md | 5 blocks of 60 steps (k 301–600) give 4 dof, "2 SE" ≈ 88% two-sided
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1442_active-admin_OH1-v5-contract-rev2.4.md | per-seed block SE ≤ 0.1 of the mean at ≥ 2 of 3 seeds (45%)
+R-H0b: PARTLY_MEASURED
+SIGN gate=OH1v5 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0b
+ROW: BLOCK
+SIGN gate=OH1v5 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km2 contract_md5=2afcd1dfb617b2f2068a1b1d54edc1fe items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
