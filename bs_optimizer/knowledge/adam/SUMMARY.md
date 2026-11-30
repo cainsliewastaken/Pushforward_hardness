@@ -1,4 +1,4 @@
-# Adam: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-29)
+# Adam: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-30)
 
 Use this page to find things; take every number from the fact it cites [AF1, AF2, AF3, AF4].
 
@@ -33,8 +33,8 @@ Use this page to find things; take every number from the fact it cites [AF1, AF2
 
 ## Unexplained, and the open task that covers it
 
-- Why Adam's step is often short of its line optimum on CE but not consistently on MSE: active task A3 stage 2a, now at the tuned rates [AF1, AF3].
-- Why Adam's early MSE steps go past the estimated edge (`edge_lin` 1.88 at step 25): no task yet (A2 covers this for SOAP only) [AF1].
+- Why Adam's step is often short of its line optimum on CE but not consistently on MSE: A3 stage 2a, at the tuned rates, not yet run (A3's file says so; STATUS.json marks A3 done) [AF1, AF3].
+- Why Adam's early MSE steps go past the estimated edge (`edge_lin` 1.88 at step 25): no task (A2, which covered SOAP only, is done) [AF1].
 - Why the measured gain differs from the fixed $1-\beta_1$ for Adam: no task yet (OH5 concerns SOAP) [AF2, OH5].
 - Why Adam's end loss at equal flops is below SOAP's on CE and above it on MSE: no task explains it; A3 stage 2a (line optima at the tuned rates) covers one part [AF4].
-- Whether Adam's non-monotone MSE rates have the cause of SOAP's: no task (A2 covers SOAP only) [AF3, F14].
+- Whether Adam's non-monotone MSE rates have the cause of SOAP's: no task (A2, which covered SOAP only, is done) [AF3, F14].

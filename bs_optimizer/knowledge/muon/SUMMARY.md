@@ -17,3 +17,4 @@ Use this page to find things; take every number from the fact it cites [MF1].
 ## Unexplained, and the open task that covers it
 
 - Muon is not tuned until its auxiliary Adam rate is swept jointly with lr_M; no comparison with SOAP or Adam is read until then [MF1].
+- Why the auxiliary Adam rate moves Muon's end loss far more than lr_M does: no task explains it; the joint tuning (gate P6, contract rev 7 blocked for one fix round) only measures it [MF1].

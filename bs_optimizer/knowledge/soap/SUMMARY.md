@@ -1,4 +1,4 @@
-# SOAP: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-29)
+# SOAP: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-30)
 
 Use this page to find things; take every number from the fact it cites [F1c, F16].
 
@@ -70,23 +70,23 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 
 ## Unexplained, and the open task that covers it
 
-- MSE's abrupt, seed-dependent failures above about 0.02: active task A2 [F1c].
-- MSE steps far past the estimated edge early (`edge_lin` 59.6 at step 25, rate 0.01) that still lower the fresh loss: active task A2 [F2, F3].
+- MSE's abrupt, seed-dependent failures above about 0.02: A2 is done (branch C, mixed, preliminary) without explaining them, and its follow-ups have no task; no open task [F1c, F15].
+- MSE steps far past the estimated edge early (`edge_lin` 59.6 at step 25, rate 0.01) that still lower the fresh loss: no open task (A2 is done) [F2, F3].
 - At MSE 50, SOAP's step was 26× past the estimated edge, and every direction kept inside the estimated R got only 0.05–0.80 of SOAP's decrease: A2 (root-test radius along SOAP's steps) and A1 (R from the exact source zeros; the root test as a cross-check) [F8].
-- How much of the attainable one-step decrease SOAP gets, split into information, operator and order: A1 stage 3; the best step $d^*$ has not been computed yet [F8, F9].
+- How much of the attainable one-step decrease SOAP gets, split into information, operator and order: A1 stage 3 measured the information and operator parts at two CE states; the best step $d^*$ is not computed, and no task covers MSE or the order part [F8, F9, F20].
 - Why the diagonal model fails, and how much the coupling matters at other states: on hold as OH4 [F6, OH4].
 - Why the measured gain differs from the fixed $1-\beta_1$, and whether that matters: on hold as OH5 [F5, OH5].
-- Why CE steps are too short late in training (from step 505): A5 explains the shortfall as the schedule's tail below the line-optimal rate ($k_x$ 495 at the tuned rate) [F3, F16].
+- Why CE steps are too short late in training (from step 505): A5 (done) places the shortfall in the schedule's tail ($k_x$ 495 at the tuned rate), and taking the tail steps at their line optimum raised the end loss, so the shortfall is not a one-step design target as measured [F3, F16, F17].
 - F4, F6 and F7 have no saved log, and F2–F9 have one seed: no task yet re-measures them as such [F4, F6, F7, F9].
 - Why the root test at orders 24 / 32 is unstable along some directions (6.4% for SOAP's step on F, 9.3% at the capped `ceiling` step) and stable along pcg2 (a property of the estimator): task A1-T-asym was closed on the owner's decision, because R comes from the exact source zeros and the root test is a cross-check only; where R lies along these directions is for A1 stage 1b (R from the exact source zeros) and the rescoped A1-T-rootlin [F10, F12, C9].
 - Why the root-test estimate is at or below the linearised estimate at CE θ_150 (ratio 1.19 along pcg2), while F2's order-8 batch values put it above, and whether F8's capped steps were inside R at F8's own states: task A1-T-rootlin (proposed; to be rescoped to compare the linearised edge with the exact source zeros) [F12, F2, F8].
 - SOAP's change of $L_D$ at θ_150 differs in sign between the two set draws (+1.3e-5 in F13, −2.97e-6 in F18): it is below the set-to-set difference, so it is not read [F13, F18, KG2].
 - Why fitting D outside the root-test estimate lowers $L_F$ much less than $L_D$, or raises it: the capped `ceiling` step lowers $L_D$ by 0.2104 and $L_F$ by 0.10764, and L-BFGS from it ends at $L_F$ 3.0601, against θ's 3.045327. No task yet [F11, F13].
 - Why SOAP at its tuned rate stops at about 0.4 of the root-test estimate's edge along its own direction, while capped directions on more data get many times its decrease: A1 stage 3, after a point of R is located (stage 1b) [F10, F11, F12].
-- Why the MSE failures are delayed plateau escapes with seed- and rate-dependent timing: task A2 (its root-test result gave branch C, so no design task) [F14, F15].
+- Why the MSE failures are delayed plateau escapes with seed- and rate-dependent timing: A2 is done (branch C); no open task [F14, F15].
 - Why the one-step tail estimate (0.0353 mean ÷ floor) and the end-loss effect of greedy tail steps (−0.0046 and −0.0057) disagree in sign: no task yet; BEST_STEP §8 covers nothing beyond one step [F16, F17].
 - Why θ_150's $L_F$ is 3.045070 in F18 and 3.045327 in F13 at the same set seeds, and θ_500's $L_D$ 2.548147 against 2.549817: known gap KG2; until it is recorded, numbers from the two paths are not compared [KG2, F13, F18, F20].
 - Whether the 1024-sequence set D stands for the data: never checked; differences below about 1e-4 nats are not read [KG1].
 - The root test has no validated error bound against R anywhere; its 24→32 gap (a self-consistency spread) is up to 12.5% at edge and solver points, against 2–9% at SOAP-sized steps [KG3, F18].
 - Whether orders 2–3 change the ladder's rung at θ_150: A1 stage 2 (orders 2 and 3 did not move) [F19].
-- Corner c (residual 3.41 at θ_150, 0.77 at θ_500; m partly in the null directions of $G_D$) is a stand-in; O with a null-projected, converged solve is not yet measured: no task yet [F20].
+- Corner c (residual 3.41 at θ_150, 0.77 at θ_500; m partly in the null directions of $G_D$) is a stand-in; O with a null-projected, converged solve is not yet measured: the task that would redo it (P5) is on hold by the owner [F20].
