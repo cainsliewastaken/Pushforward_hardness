@@ -353,3 +353,56 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P7 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0b
 ROW: PASS
 SIGN gate=P7 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round (delta), rev 5 — knowledge admin knowledge_admin:km (fork of the calibrated knowledge master), 2026-11-30 (SWARM_SETUP §2a: R-H0p on the whole revision, then earlier findings against the diff)
+RULES_AT: 1919c28 HEAD: 0a17ea7 FRAME_DIFF: read
+Frame diff 1919c28..0a17ea7: CHARTER +3 (node approval ruling) and SWARM_SETUP +17 (§0a–§0c), as read in the rev-4 round; nothing new; neither changes this row.
+Contract: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md, md5 b6e52d3fed5673cf167afe6d48c54f4f (verified). Diffed against rev 4 (ee09516ddd54f0794d30dfe3e42bb477). Numbers checked against `$SCRATCH/hn_logs/bso_P7_item2/out/results.json` (md5 3c2cd0b7536d76dcc74e6ca4fa82f8d4, re-verified), item2 block, k = 400/500/550.
+
+### RULINGS (verbatim, $SCRATCH/hn_logs/held/masters/knowledge/RULINGS.md)
+- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — obeyed: "the cap is the edge of R, never an option; the step's scale is its line optimum on [0, 0.999·ρ̂₃₂(u)), the guard labelled (L391, L395)" (rev 5 L7).
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: ê is "a labelled order-1 diagnostic" that "does not set L"; "[O3 + O4; Φ₁, R dropped; at η*_L ≈ 0.1–1, outside ρ̂₃₂ ≈ 0.007]" (rev 5 Method).
+- L22 "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." — obeyed for what it binds: "G_{k−L} is a labelled stand-in … the current operator is G_k, the CE Gauss–Newton stand-in (rev 3), never the theory's kernel" (rev 5 L7); CHARTER L393 followed (error against the current operator sets L).
+- L23 "No distributional form (no Gaussian) is assumed." — obeyed: precision by a paired, nonparametric bootstrap over F's sequences.
+- L191 "Anything about more than one step or about the final loss." — obeyed: "one-step quantities only" (rev 5 L7).
+
+### R-H0p (whole revision): PASS
+- L is now read from r(L) = 1 − Δ_F(u_L)/Δ_F(u_0), the real-loss shortfall on F of the step the design takes (line optimum on A inside [0, 0.999·ρ̂₃₂(u))). In BEST_STEP terms: a measurement of a stand-in direction's one-step real-loss decrease inside the root-test estimate of R, with the cap the edge of R and the 0.999 guard labelled; the theory does not decide it (E7), and the contract says so ("not decided by the theory … measured"). Allowed.
+- ê kept beside it, labelled outside ρ̂₃₂ and not setting L (E7: Φ₁ beyond ρ(u) has no relation to the loss). Allowed as a diagnostic.
+- ESTIMATORS E11 "pending commit, not relied on" (WORKER_GUIDE §1(b)). Allowed.
+- 0.2 disclosed as rev 3's interim precision (charter §5.4); no end-loss claim; no reference optimizer as a bar. No owner decision contradicted.
+
+### Earlier findings (rev-4 round, text-only) against the diff
+- T1 (k = 550 e(30) is 0.444, not 2.30): **fixed.** Rev 5 L3: "e(L) grows 0.037 → 2.30 (L = 5 → 30; at k = 550, 0.010 → 0.444)". results.json: k = 500 e(5) 0.0369, e(30) 2.2982; k = 550 e(5) 0.0100, e(30) 0.4439. Matches.
+- T2 ("barely moves" → up to +24%, within ~1 bootstrap sd): **fixed.** Rev 5 L3: "changes by up to +24% from L = 0 to 30, within about one bootstrap sd". results.json k = 500: dec_F L0 0.0014464, max L10 0.0017960 (+24.2%), L30 0.0016460; boot sd 2.37e-4–2.94e-4. Matches.
+- T3 (2.85×, not 2.86×): **fixed.** Rev 5 Lookups: "the per-flop figure of L = 30 is 2.85× that of L = 10 (item 2)". results.json k = 500 per_flop L30 3.8280e-13 / L10 1.3420e-13 = 2.852. Matches.
+
+### R-H0b (re-check of the new numbers): PARTLY_MEASURED — PASS
+- Re-measurement states its label change: "Label changed: 'CG-250, unpaired' → 'residual < 0.05, paired'" (rev 5 R-H0b), and why it can change the answer (rev 3 reads e(L) at a scale the step never reaches). Item 2 measured dec_F per (k, L) unpaired with CG-250; no paired shortfall and no converged solve exist in the facts, RUNS.md (L382 p7_item2) or the P7 logs. `out/tensors/` empty: recomputation needed (true).
+- Checked against results.json:
+  - "unpaired bootstrap sd (1.3e-4–4.1e-4, 10–30% of dec_F)": sd 1.35e-4–4.12e-4 over k = 400/500/550, all L; ratio 9.7%–30.3%. Matches.
+  - "item 2's dec_F(100) is about half dec_F(0)" (k = 500): 7.536e-4 / 1.4464e-3 = 0.52. Matches.
+  - "per-flop at L = 100 is 7.7e-13 against 3.8e-13 at L = 30" (k = 500): 7.678e-13, 3.828e-13. Matches.
+  - k = 400 "cap-set at L = 0, 5, 10 at cap 32 (m32 0.989/0.981/0.983) and at L = 0, 5 at cap 24 (L = 10: m24 0.628)": cap_set True at cap 32 for L 0/5/10, m32 0.989/0.981/0.983; cap 24 cap_set True at L 0, 5; m24(L10) 0.628. Matches.
+  - "O4's η* ≈ 1 is ~130× beyond ρ̂₃₂ ≈ 0.007 at k = 500/550": smax (0.999·ρ̂₃₂ in units of u) 0.0076/0.0072 at L = 0; 1/0.0076 ≈ 131. Consistent.
+- Text-only findings for the author (no change to the decision, method or a hard item; confirm against the diff, no full round):
+  - N1: "m32 0.45–0.67 at k = 500/550, L ≤ 30" — results.json gives 0.449–0.675 (k = 500 L = 5: 0.675; L = 10: 0.674). Write "0.45–0.68".
+  - N2: "CG-250 solves (residual 0.117–0.252 at L ≤ 30)" — that range holds at k = 500/550 (0.117–0.253; k = 500 L = 5: 0.2526); at k = 400 L = 30 the residual is 0.399 (k = 400 L = 5: 0.247). Scope the range to k = 500/550 or give 0.117–0.399 over the grid.
+  - N3: "s ≈ 0.003–0.005" — s_A at k = 500/550, L ≤ 30 is 0.0026–0.0052 (k = 500 L = 30: 0.00263). Write "≈ 0.0026–0.0052" or keep "≈" with that range.
+- "about 400–800" iterations is the contract's own geometric fit (labelled), not a fact; not checked further.
+
+### R-H0b+: PASS
+- The precision claim (paired half-width ≤ 0.10) is a prediction, stated with its probability ("≥ 8 of the 10 … (50%)"), not taken for measured. Item 2's unpaired sd of dec_F is 10–30% of dec_F, so an unpaired r would carry an sd of roughly 0.15–0.4; the pairing over the same F sequences is what the contract relies on to reach 0.10, and the smoke prints r with its half-width before the run — the right check. No design estimate is stated against a measured value it contradicts.
+
+### Rest of the row (delta: unchanged unless stated)
+- R-H2: PASS — ρ̂₃₂ "the order-32 root-test estimate", cap-set readings "conditional on the cap estimate"; G_k "the CE Gauss–Newton stand-in"; never R or the theory's kernel.
+- R-H11: PASS — "(1 seed, preliminary)" on the produced result; L = 10 "preliminary, conservative" where unresolved.
+- R-H12: PASS — item 2 cited with RUNS.md L382 and results.json; a1late.py "md5 recorded at commit".
+- R-H14: PASS — "P7 in active/ (STATUS 'done'; rev 5 reopens it). Stuck loop: no (new rule and new solver after item 2's scored miss)": new evidence and a new contract version.
+- R-S1: PASS. R-S2: PASS — "why" question with three named candidates; no overstatement found.
+- SUMMARY bullets: covers none (as rev 4).
+
+R-H0b: PARTLY_MEASURED
+SIGN gate=P7 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0b
+ROW: PASS
+SIGN gate=P7 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
