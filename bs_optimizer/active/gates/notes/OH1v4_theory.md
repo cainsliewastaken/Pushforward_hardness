@@ -142,3 +142,17 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0a
 ROW: FAIL
 SIGN gate=OH1v4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H1b
+
+---
+# theory_admin:t6, round 6: R-H1b as a stated precondition (2026-11-30; OH1 v4 rev 3.1, md5 8a2fa97a622da0dda1487d7a9c71fba9)
+- The contract itself passes: R-H0p PASS, and every round-5 finding is fixed. The only open item was R-H1b on code that cannot be written before the contract is signed (task-start hook). As for P5, P7 and P1, R-H1b is a stated precondition, enforced at GPU time by the gate's CODE: PASS on the exact files.
+- **R-H1b: theory-to-code trace required before GPU (delta trace on the written code).** It covers:
+  - ppool as MEMORY_GAIN §7: the innovation ν, EMAs of Σν² and Σς̂² with the current reading excluded, b by plug-in, the clip, T*;
+  - the two-sided cap at 0.999·ρ̂ at both orders;
+  - per-step logging;
+  - the timeout.
+- Text-only items T1–T3 go to the author for a diff-confirm.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OH1v4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0a
+ROW: PASS
+SIGN gate=OH1v4 role=theory rule=ROW verdict=PASS by=theory_admin:t6 contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 items=R-H0p,R-H1,R-H2,R-H8,R-H1b-precondition
