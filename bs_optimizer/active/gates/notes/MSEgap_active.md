@@ -104,3 +104,61 @@ Findings for the author (one revision):
 ROW: BLOCK
 SIGN gate=MSEgap role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract_md5=475ff2cb3409f5b88338a149cb67d4df items=R-H0p,R-H00
 CONSOLIDATED: PENDING (theory, closed, knowledge: no SIGN on 475ff2cb… at HEAD 1ce9609; active BLOCKS on A1)
+
+# active_admin:am2 (signing fork; not the author), round 3 on MSEgap rev 3, 2026-11-30
+RULES_AT: 1a605cf HEAD: 791af03 FRAME_DIFF: read (no frame change since 1ce9609)
+RULINGS:
+- BEST_STEP L191 (§8): "Anything about more than one step or about the final loss." Obeyed. The gap is fact-based (L9, L16).
+- BEST_STEP L23 (§1): "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed. The null laws are [illustration] and outcomes are conditional on them (L22). R1's τ² is a diagnostic only; no per-direction gain is proposed (L9). MEMORY_GAIN's deferred OWNER QUESTION on Theorem 7 applies only to a design that adopts it, which this task does not.
+- BEST_STEP L21 (§1): "no partial sum is a result." Obeyed. ppool and R1's χ̂_T are named stand-ins, not Theorem 12's χ_k (L9, L29).
+- BEST_STEP L9/L19 (the only cap is the edge of R): obeyed. The cap is set at 0.999·ρ̂₃₂ and marked cap-set; class L/U is kept (L9, L21).
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain; (2) drop oh1v4mse_a1_s7 / a2_s7; (3) a3_s5 not run; R1 runs when (b) is "not resolved"; R2 runs when (e) is "not resolved".
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1428_active-admin_OH1v4-MSE-gain-gap-rev3.md | Theorem 7's τ̂² = Var_S(χ̂_T) − mean ŝ², ŝ² = (1−χ̂)²v̂/T, with block-bootstrap error
+R-H0p (adversarial, whole contract; each quantity read against its theory object):
+- Shadow χ̂ in (b): MEMORY_GAIN Theorem 1's clipped single reading. Read only through a null test whose outcomes are "supported" or "not resolved" (L22). Its error has three terms: bootstrap, sd of ĝ_t 0.06–0.08, and the spread between two laws. The minimum detectable sd is about 0.35, [illustration], stated against 0.13–0.19 late and 0.35–0.5 early (L6). OK.
+- ppool g_t and ĝ_t: estimates of MEMORY_GAIN Theorem 5's per-tensor target g*, named stand-ins. OK.
+- (e) arm-2 noise: arm 1's Σς̂² scaled by the logged Lb ratio 1.37–2.89 (checked: mse_s5_a2.json logs only eta_star and g; Lb is logged per step), bracketed between ratio¹ and ratio². "Not resolved" wherever the bracket spans a factor 2, which hands off to R2, arm 2's own Σς̂²; unbracketed only at k ≤ 50, where Lb is within 6%. The trajectory confound is labelled. This answers my round-2 A1. OK.
+- (e) criterion: "supported only if arm 1 has the smaller S(g − χ)² AND the smaller per-step decrease; refuted if the decreases order with the errors". This is refutable. χ there is "bracketed by ĝ", a per-tensor estimate of g*, not the per-direction χ. That is acceptable because the bracket carries its error, but see finding B2.
+- Derived η* ratio: (1+r₂)/(1+r₁), labelled [truncation: G-weighting of the noise dropped]. It is derived before the logged ratio is read (L25), so it is a real prediction. OK.
+- Clip bias: the logged clipb bound ½√(v_pool/T) is compared against g − ĝ_t per phase, early phase included (L23). OK.
+- **R1's τ̂² and χ̂_T (Method B, L29): FAIL.** χ̂_T is MEMORY_GAIN Theorem 3's corrected predictable estimator, EMA T = 50, and τ̂² = Var_S(χ̂_T) − mean ŝ² with ŝ² = (1−χ̂)²v̂/T from Theorem 3(ii). Their hypotheses, per theory/MEMORY_GAIN.md:
+  - Theorem 3(ii): "[truncation: first order in T^{-1/2} ... readings uncorrelated across steps at 4th order]", L15.
+  - Theorem 3(iv) drift: "[first order]", L16, L226.
+  - Theorem 7: "[exact under: χ̂_q = χ_q + e_q with E[e_q | χ_q] = 0 ...]", L22.
+  The contract's own R-H0b (L17) records that MSE fails the drift condition: ε-bounds met on 0% of MSE tensor-steps, against 100% on CE. The drift lag −(T+1)/2·χ̇ is per direction, so e_q is not mean-zero given χ_q and Theorem 7's subtraction is not exact. The lag is "reported" (L29) but is not in τ̂'s error.
+  Also, an EMA with T = 50 started at k = 1 has about one time-constant of readings at k 50–100, and the warm-up bias is not addressed.
+  So R1's estimator has no stated error against the precision its decision needs: the "target ≤ 0.13" is a goal, not an error. A truncated statement whose hypotheses fail in the setting cannot support the reading (WORKER_GUIDE §1 item 3; SWARM_SETUP §3 hard rule: "an estimator without its error against the needed precision is a FAIL").
+- §8: no claim. Bar: none. Divergence: none. Homogeneity outcomes: only supported / not resolved (L22). OK.
+R-H00: FAIL. R1 is the run that is to resolve (b) and decision (1): 1.6e13 flops plus new code, a code audit and an R-H1b trace. As written, R1's τ̂ cannot be read against the 0.13 that matters, because its drift and warm-up bias is unbounded on MSE by the contract's own measurement. So the run may not change decision (1). The precision and stop condition are otherwise sound (L13).
+SIGN gate=MSEgap role=active rule=R-H00 verdict=FAIL by=active_admin:am2 contract_md5=4afa633202febfe3239d4855600f46a2 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+Row:
+- R-H0a–c as proposer / Needed?: PASS. The block is present (L15–18). Theorem 3(ii) and Theorem 7 are cited as "decided" without their hypotheses; that is folded into the R-H0p finding. ε-bounds and κ̂_u are moved to R-H0b as measured (tm N4).
+- R-H5: PASS. Lookups L37–39.
+- R-H6: PASS. No design constant. T = 50 and the block of 50 are analysis parameters, disclosed. The decision depends on R1's resolution, not on T's value, except through the bias finding above.
+- R-H8: PASS. Predictions are numbers with probabilities (L35), and none restates a logged value (the η* ratio is derived first; checked against round-2 A3). Cost: R1 and R2 each ≈ 100 × 1074 F × 1.51e8 ≈ 1.6e13 flops (checked: 1.62e13), about 5 min on one lane; Method A takes CPU seconds; the named follow-up is ≈ 1e11 (L31–32). Each run's wall time should also include the smoke and the repro check (finding B3).
+- R-H10: PASS. Runs go through runq with this task's GATE; a SMOKE=20 of the exact command comes first, with a read-only proof against the T6 held-out values (L30); a node lane needs the owner's yes, and no allocation is assumed (L31).
+- R-H13: PASS (via the wrapper). The contract does not name check_repro, but run_oh1.sh routes every path through repro_ok.sh (bench/run_oh1.sh:141–142), and earlier SCORED lines show "REPRO OK 1.3642". Text fix B3.
+- R-H14: PASS. New item; no move.
+- R-S3: PASS. One script, one readout run, one conditional.
+- Round-2 findings against the diff:
+  - am2 A1 (arm-2 stand-in): fixed (L25).
+  - A2 (null error budget): fixed (L22).
+  - A3 (restated η* ratio): fixed (L25, L35).
+  - tm N1 (power; outcomes): fixed.
+  - tm N2 (refutable step map): fixed.
+  - tm N3 (early clipb): fixed (L23).
+  - tm N4: fixed.
+  - tm N5: fixed (block bootstrap 50).
+  - tm N6 (R1 estimates τ², excludes the current reading, reports drift lag): partly fixed. The lag is reported but not bounded into τ̂'s error, which is this round's B1.
+  - cm 1–3: fixed (L13 OH5 applicability, L18, L22).
+  - km2 1 and text items: fixed (L7, T6 md5 ab149401…).
+  - The scripts bench/mse_gap_logs.py and bench/mse_tau_readout.py do not exist yet. The code audit and the theory admin's R-H1b trace stay preconditions before any run (L28).
+Findings for the author (one revision):
+- B1 (blocking; R-H0p / R-H00): give R1's τ̂ an error budget that includes the per-direction drift lag −(T+1)/2·χ̇ (from logged quantities, since MSE fails the ε-bounds) and the EMA warm-up at k 50–100. Then state the resulting minimum detectable sd_S(χ) against 0.13, and say that R1 reads "not resolved" if it exceeds that. If it cannot get under 0.13, state what would: a shorter T with its variance cost, or a longer or later window.
+- B2 (non-blocking): in (e), say that χ in S(g − χ)² is the per-tensor g*, bracketed by ĝ ± sd, not the per-direction χ. Lemma 0(ii) is per direction, and its per-tensor form is MEMORY_GAIN Theorem 5's g* comparison.
+- B3 (non-blocking, text): name the repro check (run_oh1.sh → repro_ok.sh, REPRO OK) and include it and the smoke in R1's and R2's wall time.
+ROW: BLOCK
+SIGN gate=MSEgap role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract_md5=4afa633202febfe3239d4855600f46a2 items=R-H0p,R-H00
+CONSOLIDATED: PENDING (theory, closed, knowledge: no SIGN on 4afa6332… at HEAD 791af03; active BLOCKS on B1)
