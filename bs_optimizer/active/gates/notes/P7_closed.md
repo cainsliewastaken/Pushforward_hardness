@@ -206,3 +206,56 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0c
 ROW: PASS
 SIGN gate=P7 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+---
+# Round 8: P7 rev 5 (= T-c; L read from the real-loss shortfall r(L) of the capped step, paired bootstrap, converged solves) — closed admin cm (closed_admin:cm, fork of the calibrated closed master), delta round (SWARM_SETUP §2a: R-H0p on the whole revision, then the rev-4 notes against the diff), 2026-11-30
+Contract: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md, md5 b6e52d3fed5673cf167afe6d48c54f4f (checked); previous rev 4 ee09516ddd54f0794d30dfe3e42bb477. Brief: COORD term 2 (socket 1946880), checked against ROSTER.json at HEAD 683a814.
+RULES_AT: 1919c28 HEAD: f4e00a4 FRAME_DIFF: read
+(Frame diff 1919c28..HEAD read: CHARTER +3 lines (node 62316800 approval scope; signed work moves at once; node for OH1v4_MSE), SWARM_SETUP §0c (standing jobs by forks). None changes the closed row or R-H0p.)
+
+RULINGS: (verbatim, BEST_STEP.md md5 3840590332a7191c9955fa8656912262)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L19: - Definition: "its the best step within the radius of convergence." The region can be open: "we can just take the limit or the supremum. gradient descent is also only valid on the same open set". The only cap is the edge of the region of convergence: "there should be no ball or anything similar". The output weights are free.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L22: - Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step.
+- L191: - Anything about more than one step or about the final loss.
+- L9/L19: OBEYED. The scale is the line optimum on [0, 0.999·ρ̂₃₂(u)) with the guard labelled (rev 5 L7, L11); every (k, L) whose optimum reaches the guard is "cap-set" and read at that scale (L25); an L resting on one is "conditional on the cap estimate" (L14). No cap option, no fraction as an input.
+- L21/L22: OBEYED under CHARTER L393 (lagged reuse, labelled). u_L "[stand-in: kernel lag L]" (L24); "the current operator is G_k, the CE Gauss–Newton stand-in (rev 3), never the theory's kernel" (L7). ê is labelled "[O3 + O4; Φ₁, R dropped; at η*_L ≈ 0.1–1, outside ρ̂₃₂ ≈ 0.007]" and "does not set L" (L26).
+- L191: OBEYED. One-step decreases at saved states only; no end-loss or multi-step claim.
+- Owner decisions: cap = edge, obeyed; no bar, obeyed (no optimizer comparison); lagged reuse labelled, obeyed; why-question lesson (CHARTER L396), obeyed (L3); older work, none reused.
+
+## R-H0p (whole revision): PASS
+1. Why-question (L3): why the realised decrease of the lagged direction moves "up to +24% ... within about one bootstrap sd" while e(L) grows 0.037 → 2.30; candidate answers (i) the capped step at s ≈ 0.003–0.005 never reaches the order-1 scale at which e(L) measures the lag's excess, (ii) the CG-250 stand-in, (iii) noise. All three concern stand-ins (order-1 model, lagged GN stand-in, solver), not the best step. Allowed.
+2. Rule (L11): "L = the largest grid lag whose shortfall r(L) = 1 − Δ_F(u_L)/Δ_F(u_0) has its 90% paired-bootstrap upper bound below 0.2". r(L) is the real-loss shortfall of the step the design takes, relative to the current-G_k direction at its own capped line optimum: the lagged operator's error "as the step uses it, measured against the current G_k (L393)", which is what the owner's ruling says sets L. u_0 is labelled the current-operator direction (a stand-in, not d*). L is a design parameter, not a theory object. Allowed.
+3. The bound (L12): a 90% paired bootstrap over F's 2048 sequences, the same sequences for every L. It is a sampling error of Δ_F on F against the data, i.e. a genuine error of the estimate given the steps, not a self-consistency spread called an error. The self-consistency quantities are used only as "not resolved" flags, not as errors: r moving > 0.04 between iterate 1000 and final, and the CGLS residual, stated "(Euclidean; it does not bound the G⁺-norm error)" (L24). Allowed. Text note (non-blocking): the bootstrap covers F only; the scale chosen on A (1024 sequences, seed 31021), the single seed and the single trajectory are not in it. Label the half-width "F-sampling, given the steps fixed on A".
+4. Fallback "L = 10 stands" where unresolved (L14): rev 3's scored result, labelled "preliminary, conservative". Allowed.
+5. E11 "pending its commit: not relied on" (L17, L41): correct under WORKER_GUIDE §1(b).
+
+## Rev-4 notes (round 7, this note L196) against the diff
+- (1) "interior" → **FIXED.** L3: "inside the order-32 root-test estimate (m32 0.45–0.67 at k = 500/550, L ≤ 30; item 2)". Checked in `$SCRATCH/hn_logs/bso_P7_item2/out/results.json` (md5 3c2cd0b7…, RUNS.md L382): o-direction cap-32 m32 at k=500 L=0/5/10/30 0.670/0.675/0.674/0.449, at k=550 0.458/0.456/0.452/0.454. Text: the upper end is 0.675 (k=500, L=5), so "0.45–0.68".
+- (2) "current kernel" → **FIXED.** L7: "the current operator is G_k, the CE Gauss–Newton stand-in (rev 3), never the theory's kernel"; L11: "measured against the current G_k (L393)".
+- (3) cap-set at 500/550 and "conditional on the cap estimate" → **FIXED.** L25: "Every (k, L) whose line optimum reaches 0.999·ρ̂₃₂ is labelled cap-set and read at that scale"; L14: "An L that rests on a cap-set reading is 'conditional on the cap estimate'". k = 400's cap-set values check against results.json: cap 32 m32 0.989/0.981/0.983 at L=0/5/10; cap 24 L=10 m24 0.628.
+- (4) movement line vs STATUS → **FIXED as written, now stale.** L44: "P7 in active/ (STATUS "done"; rev 5 reopens it)"; L4 likewise. STATUS.json at HEAD f4e00a4 lists P7 "contract_pending_audit" ("rev 4 ... in four-admin audit"), changed by the coordinator at c950fb9 after round 7. Text: "STATUS: contract_pending_audit (rev 4); rev 5 replaces rev 4". No loop either way.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** The changed parts against the record:
+  - P7 rev 3 item 2 (RUNS.md L382, p7_item2; SCORED missed, 71664c4) measured dec_F at the capped line optimum for the same k ∈ {400, 500, 550} × L ∈ {0, 5, 10, 30, 100}, with CG-250 (residual 0.117–0.253 at k = 500/550) and unpaired bootstrap sd. Rev 5 re-measures these cells. Stated at L43: "**Different:** the shortfall of the capped step the design takes, paired, with converged solves. **Why it can change the answer:** at k = 500 the per-flop figure of L = 30 is 2.85× that of L = 10 (item 2), and rev 3's rule reads e(L) at a scale the step never reaches". Checked: results.json per_flop at k=500 L=10 1.342e-13, L=30 3.828e-13 (ratio 2.852), L=100 7.678e-13 (L23 "7.7e-13 against 3.8e-13" holds). Label change stated at L18 ("CG-250, unpaired" → "residual < 0.05, paired"). With unpaired sds of 10–30% of dec_F, item 2 could not resolve r against 0.2, so the repeat can change L. A legitimate re-measurement.
+  - Rev 4 (blocked; never ran): no run to repeat.
+  - Items 1 and 3, P4 (merged into P7 item 3; STATUS P4 "done", history 1), P5 (on hold, ON_HOLD#p5): not touched. A5 / F16 / F17 (SOAP's scale): not touched. closed/ C6, C8–C11, OH1–OH6: nothing on lagged operators.
+- **R-H9: N/A** (no closure; the fallback keeps rev 3's preliminary L).
+- **R-H14: PASS.** P7 has no move history in STATUS.json; rev 5 is new content (new rule, converged solver, paired bootstrap) after item 2's scored miss. Not a loop. (Movement text: note (4) above.)
+- **R-H5: PASS with text notes.** Decision (L9–14), Needed? (L16–20), Lookups (L40–44) present. Checked: RUNS.md L382 = p7_item2; "up to +24%" = k=500 dec_F 0.001446 (L=0) → 0.001796 (L=10), boot sd 2.9e-4 (about 1.2 sd); dec_F(100)/dec_F(0) at 500 = 0.000754/0.001446 = 0.52 (L29 "about half"); e(L) at 550 0.00999 → 0.444 (L3 "0.010 → 0.444"). Text: L18's "residual 0.117–0.252 at L ≤ 30" holds at k = 500/550 (0.117–0.253), but at k = 400, L = 30 it is 0.399 (results.json cg_residuals/250). Qualify it "at k = 500/550", or give 0.117–0.399.
+- **R-H1: PASS.** Every object is named. u_L, u_0 are stand-ins (L24); G_k is the CE GN stand-in (L7); Δ_F is the real loss on F; ê is a labelled order-1 diagnostic that does not set L (L26). Nothing is called the best step or R.
+- **R-H3: PASS.** Order 1 direction, kernel lag L, CGLS target 0.05 and cap 2000, grid, cap-32/24 finite K and the 0.999 guard are stated; ê "Φ₁, R dropped" is labelled.
+- **R-H4: N/A** (no optimizer baseline or per-flop comparison against a reference).
+- **R-H11: PASS.** Produced fact "(1 seed, preliminary)" (L42); fallback L = 10 "preliminary" (L14); item 2 cited "1 seed, preliminary" (L18).
+
+Text-only notes to the author (SWARM_SETUP §2a; confirm against the diff, no full round): (a) L4/L44 movement line, now STATUS "contract_pending_audit"; (b) L3 m32 range "0.45–0.68"; (c) L18 residual range qualified "at k = 500/550" (0.399 at k = 400, L = 30); (d) L12 half-width labelled "F-sampling, given the steps fixed on A".
+
+DECISION: L for the late-phase design, read from r(L), the real-loss shortfall of the capped lagged step against the current-G_k step
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md | L = the largest grid lag whose shortfall r(L) = 1 − Δ_F(u_L)/Δ_F(u_0) has its 90% paired-bootstrap upper bound below 0.2
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev5.md | **Different:** the shortfall of the capped step the design takes, paired, with converged solves.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0c
+ROW: PASS
+SIGN gate=P7 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=b6e52d3fed5673cf167afe6d48c54f4f items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
