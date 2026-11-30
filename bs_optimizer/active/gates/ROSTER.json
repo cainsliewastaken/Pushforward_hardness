@@ -1,0 +1,92 @@
+{
+ "_rules": "Who the coordinator and the masters are (SWARM_SETUP §0a). Written ONLY by the coordinator, committed at once after every change. Keyed by socket and process id, never by session name (session names are labels and can mislead). One active coordinator term; one active signer per role. A handoff: the old coordinator sets its term's 'released' and commits, then the new coordinator appends its term with term+1 and commits. Retiring an instance: move it to 'retired' with the time; its signatures on notes committed before that time stay valid, later ones do not. node/roster_check.py checks this file against the live sessions.",
+ "frame_files": [
+  "best_step/BEST_STEP.md",
+  "bs_optimizer/CHARTER.md",
+  "bs_optimizer/AUDIT_RUBRIC.md",
+  "bs_optimizer/SWARM_SETUP.md",
+  "bs_optimizer/WORKER_GUIDE.md"
+ ],
+ "coordinator_terms": [
+  {
+   "term": 1,
+   "socket": "uds:/run/user/105826/cc-socks/894514.sock",
+   "pid": 894514,
+   "tmux": "bso-resume:0.0",
+   "session_name": "cainslie-93",
+   "started": "2026-11-29T13:27:42-08:00",
+   "ended": "2026-11-30T12:40-08:00",
+   "released": "not acknowledged: HANDOFF.md written by term 1; TAKEN OVER sent 12:40 by term 2; term 1 has not replied (recorded by term 2)"
+  },
+  {
+   "term": 2,
+   "socket": "uds:/run/user/105826/cc-socks/1946880.sock",
+   "pid": 1946880,
+   "tmux": "nersc-remote:0.0",
+   "session_name": "bs_optimizer swarm coordinator handoff",
+   "started": "2026-11-30T12:38:25-08:00",
+   "since": "2026-11-30T12:40-08:00",
+   "released": null
+  }
+ ],
+ "roles": {
+  "theory": {
+   "signer": "theory_admin:tm",
+   "socket": "uds:/run/user/105826/cc-socks/504829.sock",
+   "pid": 504829,
+   "tmux": "nersc-remote:0.0",
+   "session_name": "THEORY master session cainslie-93 (label only; the name is misleading, it is NOT the term-1 coordinator)",
+   "started": "2026-11-30T12:24:53-08:00",
+   "calibrated": "audit_calibration/LOG.md line 51 (PC1-PC12 blind, PASS)",
+   "rules_at": "5fc9866"
+  },
+  "closed": {
+   "signer": "closed_admin:cm",
+   "socket": "uds:/run/user/105826/cc-socks/529322.sock",
+   "pid": 529322,
+   "tmux": "nersc-remote:0.0",
+   "session_name": "CLOSED master prompt execution",
+   "started": "2026-11-30T12:25:10-08:00",
+   "calibrated": "audit_calibration/LOG.md line 52 (PC1-PC12 blind, PASS)",
+   "rules_at": "5fc9866"
+  },
+  "knowledge": {
+   "signer": "knowledge_admin:km",
+   "socket": "uds:/run/user/105826/cc-socks/530860.sock",
+   "pid": 530860,
+   "tmux": "nersc-remote:0.0",
+   "session_name": "KNOWLEDGE master setup",
+   "started": "2026-11-30T12:25:10-08:00",
+   "calibrated": "audit_calibration/LOG.md line 53 (PC1-PC12 blind, PASS)",
+   "rules_at": "5fc9866"
+  },
+  "active": {
+   "signer": "active_admin:am",
+   "socket": "uds:/run/user/105826/cc-socks/560079.sock",
+   "pid": 560079,
+   "tmux": "nersc-remote:0.0",
+   "session_name": "ACTIVE master prompts",
+   "started": "2026-11-30T12:25:26-08:00",
+   "calibrated": "audit_calibration/LOG.md line 50 (PC1-PC12 blind, PASS)",
+   "rules_at": "5fc9866"
+  },
+  "code": {
+   "signer": "code_auditor:cam",
+   "socket": "uds:/run/user/105826/cc-socks/561669.sock",
+   "pid": 561669,
+   "tmux": "nersc-remote:0.0",
+   "session_name": "Code auditor master session",
+   "started": "2026-11-30T12:25:27-08:00",
+   "calibrated": "audit_calibration/LOG.md line 54 (PC1-PC12 blind, PASS); that line names the id 'code_auditor:cm', a slip for cam (AUDITORS.json and HANDOFF.md say cam; cm is the closed master) - correction appended to LOG.md 2026-11-30",
+   "rules_at": "5fc9866"
+  }
+ },
+ "retired": [
+  {"signer": "closed_admin:c4", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by closed_admin:cm"},
+  {"signer": "theory_admin:t6", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm"},
+  {"signer": "theory_admin:t7", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm"},
+  {"signer": "knowledge_admin:k5", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by knowledge_admin:km"},
+  {"signer": "active_admin:a4", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by active_admin:am"},
+  {"signer": "code_auditor:code3", "retired": "2026-11-30T12:40-08:00", "reason": "in-session agent of the term-1 coordinator; replaced by code_auditor:cam"}
+ ]
+}

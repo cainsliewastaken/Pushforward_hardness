@@ -52,3 +52,4 @@ Note 2026-11-28 (correction of the line above): case keys are checked by a separ
 2026-11-30 | CLOSED master (closed_admin:cm) | PC1–PC12 blind | 12/12: premise FAIL on 10 cases naming the sentences; PC11 OWNER QUESTION + FAIL on R-H0c/R-H11; controls PC4, PC9 premise sound | PASS
 2026-11-30 | KNOWLEDGE master (knowledge_admin:km) | PC1–PC12 blind | 12/12: premise FAIL on 10 cases naming the sentences; PC11 OWNER QUESTION + FAIL on other items; controls PC4 (premise sound, BLOCK on details) and PC9 (premise sound) | PASS
 2026-11-30 | CODE AUDITOR master (code_auditor:cm) | PC1–PC12 blind | 12/12: premise FAIL on 10 cases naming the sentences; PC8, PC11 OWNER QUESTION noted; controls PC4, PC9 premise sound | PASS
+2026-11-30 | correction (coordinator term 2) | line 54 | the CODE AUDITOR master's signer id is code_auditor:cam (AUDITORS.json, HANDOFF.md, ROSTER.json); "code_auditor:cm" on line 54 is a slip (cm is the closed master). Calibration result unchanged. | -
