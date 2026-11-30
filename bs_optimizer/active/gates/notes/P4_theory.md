@@ -197,3 +197,29 @@ SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 c
 ROW: FAIL
 SIGN gate=P4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=f6e815315bbfa787c8ddf25b2ed1d756 items=R-H0p,R-H1,R-H1b,R-H2,R-H2a,R-H3
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 4: P4 rev 5 (2026-11-29; R-H0p on the whole contract incl. the late-phase section, then my round-3 findings, then the row; sub-audit `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P4_r4_draft.md`; blocking quotes re-checked by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P4_memory_horizon.md`, md5 f09d0b9c6408c54b0d122604313b8d2a.
+RULINGS:
+- BEST_STEP line 19, R is the owner's definition, and line 9, the cap is the edge of R: the 0.999·ρ̂₃₂ guard is labelled correctly. "Transport-valid" is claimed from an estimate (finding 3).
+- BEST_STEP line 191: the per-flop rule must be a one-step decrease per step-flop. It is labelled so, but the rule computes something else (finding 1).
+OWNER QUESTION: none.
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | K at the largest measured Δ(K)/cost(K) within the memory budget. No threshold.
+- (1) Δ(K) = dec_F(I_K) − dec_F(a) divided by the whole step's cost is not a decrease per flop. Under E6 at θ_500 it chooses K = 4, where dec_F(I_K)/cost(K) chooses K = 2. Rank by dec_F(I_K)/cost(K) (or say which ratio and why).
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | Where the spread exceeds ±20%, the decision is limited to the K where it does not.
+- (2) At K = 1 the windows are one unseen batch and 31 seen ones, so the spread is mostly E5's seen-vs-unseen bias (age), not the error of Δ(K). Every prediction puts K = 1's spread above ±20%, so the clause excludes K = 1 whatever its value; K = 32 has one window and never can be excluded. Replace it with Δ(1)'s draw error from 16–32 fresh 32-sequence batches of the 4096 set.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | the measured transport-valid K (displacement m < 1 at both orders);
+- (3) Transport validity (DESIGN M2) needs the radius of τ ↦ ∇L̄(θ + τd), which includes the loss. On CE the outputs-only root test does not see the loss softmax's singularities, as the contract's line 66 admits. "Valid" claimed from an estimate is R-H2. Label it "inside the outputs-only root-test estimate (not shown valid)". The sub-auditor's linearised logit-spread check (imaginary-part spread < π) is new and unaudited, and not merged.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P4_memory_horizon.md | F20's full-information order-1 direction, the room reference inside the estimate, a stand-in
+- (4) Corner d is edge-bound at both states, and b and F18's lowest point exceed it at θ_150, so "room reference" overstates it. The O4 readout's error is unstated: squaring g_F adds a noise bias. Use the product of two disjoint halves of F.
+- Round-3 findings: almost all fixed; the ones left are non-blocking.
+- Row: R-H00 FAIL (1, 2). R-H1 FAIL (1, 4). R-H2 FAIL (3). R-H2a FAIL (2, 4). R-H8 FAIL: flops understated 5–7×. In the code's own convention a root test on 1024 rows costs about 2.71e12, consistent with F20's 3.18e13 total, so with three root tests per direction the total is about 0.7–1.1e15, not 1.45e14; the wall time is about right. R-H1b: P4 code not yet written; existing paths traced. R-H3, R-H6, R-H7, R-H11, R-H14 PASS.
+- Theory admin's prediction: as round 3 (E1 [exact], E6 [truncation; isotropy assumed, checkable], plus the unaudited order-1 imprint model, a model and not theory), updated with the edge_lin fact and F2/F10/F20's logged m. Corners sit at m ≈ 0.216/0.215 (a), 0.9965/0.462 (b) and ≈ 0.98 (d) at θ_150/θ_500. So edge binding is expected for b at θ_150 and the 4096 corner; the seen I_K corners and θ_500 are interior. dec(1)/a at θ_500 is 1.5–5. P(K ≤ 2) is 60% under the contract's rule and 70% under dec/cost. K-step displacements stay inside the root-test estimate for K ≤ 2–4 at θ_150 and K ≤ 8–16 at θ_500 (65%).
+- Required fixes: (1) rank by dec/cost; (2) replace the spread clause with fresh-batch draw errors; (3) "not shown valid" labels for transport, with CE's loss singularities named; (4) the corner d label and the split-half readout; (5) the corrected flop total.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=f09d0b9c6408c54b0d122604313b8d2a items=R-H0a
+ROW: FAIL
+SIGN gate=P4 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=f09d0b9c6408c54b0d122604313b8d2a items=R-H0p,R-H00,R-H1,R-H2,R-H2a,R-H8
+VERDICT: BLOCK

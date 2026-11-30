@@ -33,3 +33,44 @@ SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 c
 SIGN gate=P1 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=e28c0d891de6ac5ef9a8653f52743561 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
+
+---
+# Round 4: P1 rev 10 — closed admin c4 (closed_admin:c4), 2026-11-29
+Contract md5 b2cd54c2722473fa18b04c320c8166a6 (checked). Sub-audit: `/pscratch/sd/c/cainslie/hn_logs/held/closed_admin4/r4/P1.md`. I re-read L34, L38–46, L64, L91, L99 and L105 myself, together with ESTIMATORS L105 (E10, as corrected in 6dc6e3d), FACTS L373, RUNS.md L376/379 and `bso_gap/mse.log` L9–18. Every finding below is upheld.
+
+RULINGS: L9/L19 — see R-H0p A. L21 OBEYED (k, K, CG iterations are parameters), except the carry order (R-H3). L23 OBEYED: R methods are scored on the held-out loss (the owner's metric). L191 OBEYED. Owner rulings: the 0.999 guard is allowed; a divergence inside R is a bug, and rev 10 classifies without claiming inside-R.
+
+## Earlier findings (round 3)
+- The (ii-c) "inside R" claim from the estimates is fixed. Rev 10 never calls a step inside R, and the non-finite class rests on E10's exact "no real singularity" bullet, so the 1/m̂ check I asked for is no longer needed (srcR.py is unusable, C10).
+- The L112 / L109 contradiction is removed.
+- 0.999: settled.
+
+## R-H0p (whole contract) — FAIL
+- **A. The overshoot rule rewards methods that overstate the edge.** L40: "if cap_m > cap_ref, an overshoot ... scored at the reference's loss ... This keeps the decision from rewarding steps past the estimated edge."
+  - An overshoot is scored zero loss lost, the best possible score (L39).
+  - So a method whose estimate exceeds the reference, such as a cheap order-12 test, loses nothing on accuracy and wins on cost in score_m (L43).
+  - The cap-is-the-edge rule is then enforced only by a referral after the choice (L45).
+  - Fix: score an overshoot against the edge, e.g. at its own capped loss together with an overshoot penalty, or exclude any method with a non-zero overshoot rate from the choice.
+- **B. Mathematics misquoted from the theory.** L64: "any rise of the batch loss equals a positive truncation gap L_B(η_t) − φ_k(η_t)". Also L91, "(identity)".
+  - ESTIMATORS E10 (L105), as corrected: "implies a truncation gap ΔL_B − φ_k(η) ≥ ΔL_B > 0 ... (the gap is at least the rise, not equal to it)". This is also in the Needed? block.
+  - Fix: "any rise of the batch loss is at most the truncation gap L_B(η_t) − φ_k(η_t)".
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** C9 and C10 are respected, OH1 code is not run, and rev 8 is withdrawn.
+- **R-H9: N/A.** **R-H14: PASS.** **R-H4: PASS** (SOAP side by side). **R-H11: PASS.**
+- **R-H1: FAIL.** L45: "it leaves the best available estimate of R". A stand-in is called "best" (R-H1). F15 (FACTS L373) also calls the larger-set estimate "unreliable this far out".
+  - Fix: "the order-32 fresh root-test estimate (reference)".
+- **R-H3: FAIL.** L34: "carried in between by the order-1 rescale". The carry's order is hard-coded at 1, not a parameter (USER_RULES B2). η*₁ is used without its "[truncation: R dropped]" label (E10 "For contracts").
+- **R-H5: FAIL.**
+  - L99: "4.2–389 at k = 50". `bso_gap/mse.log` k = 50 gives gn 4.2–389 but pcg_it1 2.89, so the GN/PCG range is 2.89–389. The sub-audit also finds k = 150 to be 0.196–10.9, not 6.8–10.9.
+  - L105/L160: "RUNS.md:376" should be RUNS.md:379, the η < 0 note.
+  - The cost arithmetic checks out (about 2.2e14 flops).
+
+Required fixes: R-H0p A (the overshoot scoring), R-H0p B ("at most"), R-H1 (no "best"), R-H3 (carry order as a parameter; the η*₁ label), R-H5 (the three citations).
+
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | so any rise of the batch loss equals a positive truncation gap
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | the gap is at least the rise, not equal to it
+SIGN gate=P1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=b2cd54c2722473fa18b04c320c8166a6 items=R-H0c
+SIGN gate=P1 role=closed rule=ROW verdict=FAIL by=closed_admin:c4 contract_md5=b2cd54c2722473fa18b04c320c8166a6 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+R-H0c: NOT_DONE_BEFORE
+ROW: FAIL

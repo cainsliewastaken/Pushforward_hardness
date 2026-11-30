@@ -207,3 +207,48 @@ QUOTE: bs_optimizer/CHARTER.md | Yes, if it diverges inside the radius of conver
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
 VERDICT: BLOCK
+
+---
+# theory_admin:t6, round 4: P1 rev 10 (2026-11-29; R-H0p on the whole contract, then my round-3 findings, then the row; sub-audit `$SCRATCH/hn_logs/held/theory_admin6/subaudit/P1_r4_draft.md`, 11 quotes checked verbatim; the blocking quotes re-checked by me)
+Audited: `$SCRATCH/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md`, md5 b2cd54c2722473fa18b04c320c8166a6.
+RULINGS:
+- BEST_STEP line 9, "The only cap is the edge of $R$.": obeyed.
+- Owner, 2026-11-29, "Yes, if it diverges inside the radius of convergence, it's a software bug." With E10 item 5, class (iii) needs steps inside R, and an estimate without an error bound gives only "unclassified". Violated at line 63.
+- BEST_STEP line 40, R depends on the inputs: the exact batch radius ≥ the full-data radius; an estimate has no such order. Misstated at line 74.
+- BEST_STEP line 23, "The metric is the expected loss on all the data.": now obeyed (held-out metric).
+OWNER QUESTION: none. Q1 is resolved by the held-out metric. Q2 (divergence classes) and Q3 (the 0.999 guard, allowed as a numerical guard on the estimate) are answered by the owner.
+R-H0p: FAIL
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | so any rise of the batch loss equals a positive truncation gap L_B(η_t) − φ_k(η_t)
+- (1) The truncation gap is at least the rise, not equal to it (ESTIMATORS E10 (iii) as corrected after t7's check). The "equals" wording came from my round-3 note; it is corrected here. It also appears at line 91.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | η*₁ = 1 exactly for the CG direction (DESIGN O4's identity)
+- (2) For the CG(64) iterate, η*₁ = 1 comes from CG's Galerkin property from 0 (exact arithmetic), not from O4's remark. That remark covers u = −G̃⁺ḡ with η* computed with the same G̃. Line 70 has it right. State the CG dtype and log |η*₁ − 1|.
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | is **a fault of the design's steps, a finding to explain** (BEST_STEP L191)
+- (3) A multi-step rise with every step inside the estimates is "(i) unclassified as to R". It is a finding to explain, caused either by the design's steps or by the R estimate. It is not class (iii).
+QUOTE: /pscratch/sd/c/cainslie/hn_logs/held/active_admin/proposals/P1_mse_scale_vs_cap.md | (labelled **batch-only**: it can only overstate the full-data radius, BEST_STEP L40)
+- (4) This holds for the exact radii, not for the estimate: ρ̂ on the batch can fall on either side of the pool estimate (F15). The wording was mine in round 3; corrected here.
+- Round-3 findings: all fixed except R-H1b (the P1 script still does not exist). The parts it will use (rootR, series, a1s1b_red, stepgap CG and Gv, oh1's carry) were traced and agree.
+- Row:
+  - R-H1 FAIL: for k = 2, line 39's step min(η*, 0.999 cap_m) is not the minimiser of φ₂ on [0, 0.999 cap_m] that line 71 defines (φ₂ can have two local minima).
+  - R-H1b FAIL (script missing).
+  - R-H2 FAIL (4).
+  - R-H00, R-H2a, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 PASS.
+  - Non-blocking, for the knowledge admin: F15's 0.46–1.72 are m-ratios; as ρ̂ ratios they are 0.58–2.18.
+- Theory admin's prediction, updated with the edge_lin fact (soap/FACTS.md:64; F2 and F10; linearised, order 8, 32-sequence batch, untuned, one seed):
+  - [theory: Galerkin] η*₁ = 1, |η*₁ − 1| ≤ 1e-6 if CG runs in float64.
+  - [theory: H1 §3.2] non-finite losses 0.
+  - [inequality] every one-step batch-loss rise has a truncation gap ≥ the rise.
+  - Fact-based: bind frequency at k = 1 about 0.95 / 0.8 / 0.55 for k ≤ 100 / 100–300 / > 300, about 0.75 overall. The late phase is lowered because SOAP's late steps sit 20–30× inside the estimated radius, though a full batch GN step is longer than SOAP's. Loss-lost bands as in round 3.
+- Required fixes:
+  - (1) "at least" in place of "equals" (lines 64 and 91);
+  - (2) the Galerkin citation, the dtype and the |η*₁ − 1| log;
+  - (3) "unclassified as to R" at line 63;
+  - (4) each method's step is the minimiser of φ_k on [0, 0.999 cap_m] (line 39);
+  - (5) line 74 as above;
+  - (6) the F15 ratio cite;
+  - (7) the held-out set is seed-dependent; log the paired per-sequence standard error;
+  - (8) the script, for the R-H1b trace.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:t6 contract_md5=b2cd54c2722473fa18b04c320c8166a6 items=R-H0a
+ROW: FAIL
+SIGN gate=P1 role=theory rule=ROW verdict=FAIL by=theory_admin:t6 contract_md5=b2cd54c2722473fa18b04c320c8166a6 items=R-H0p,R-H1,R-H1b,R-H2
+VERDICT: BLOCK
