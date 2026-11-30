@@ -142,3 +142,67 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:c4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0c
 ROW: PASS
 SIGN gate=P7 role=closed rule=ROW verdict=PASS by=closed_admin:c4 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+---
+# Round 7: P7 rev 4 (= T-c; L read by the scaled lagged step's error ê(L), converged solve) — closed admin cm (closed_admin:cm, fork of the calibrated closed master), first full round, 2026-11-30
+Contract: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md, md5 ee09516ddd54f0794d30dfe3e42bb477 (checked). Brief: COORD term 2 (socket 1946880), checked against ROSTER.json at HEAD.
+RULES_AT: 1919c28 HEAD: 4f2c24e FRAME_DIFF: read
+(Frame diff 1919c28..HEAD read: CHARTER +3 lines (node 62316800 approval scope; signed work moves at once; node for OH1v4_MSE, which names T-c), SWARM_SETUP §0c. None changes the closed row or R-H0p.)
+
+RULINGS: (verbatim, BEST_STEP.md md5 3840590332a7191c9955fa8656912262)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L19: - Definition: "its the best step within the radius of convergence." The region can be open: "we can just take the limit or the supremum. gradient descent is also only valid on the same open set". The only cap is the edge of the region of convergence: "there should be no ball or anything similar". The output weights are free.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L22: - Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step.
+- L191: - Anything about more than one step or about the final loss.
+- L9/L19: OBEYED. The cap stays the edge of R: k = 400 at min(η*, 0.999·ρ̂₃₂) [cap-set], reported separately (rev 4 L25); "Nothing is tightened past the cap" (L14); rev 3 L10's general rule (every direction inside the estimate at the guard, decreases at the guard labelled cap-set) stays signed (rev 4 L4).
+- L21/L22: OBEYED under the owner's ruling (CHARTER L393). u_L = −G_{k−L}⁺ḡ is "[stand-in: kernel lag L]" (L24), and its error against G_k sets L (L11). See the R-H1 text note on "current kernel".
+- L191: OBEYED. One-step quantities only (ê, e, dec_F at three saved states); no end-loss or multi-step claim; the per-flop figure (L44) is rev 3's one-step decrease per flop.
+- Owner decisions: cap = edge, obeyed. No bar, obeyed (no optimizer comparison). Lagged reuse labelled, obeyed. Why-question lesson (CHARTER L397), obeyed (L3). Older work, none reused.
+
+## Round-6 findings (rev 3)
+Round 6 (c4) passed rev 3 with no open finding (this note L121–136), and none is reopened by rev 4's changes.
+
+## R-H0p (whole contract): PASS
+1. Why-question (L3): why the realised late decrease barely moves with L while e(L) grows 0.037 → 2.30. The three candidate answers are (i) O4's line scale removes the low-curvature excess, (ii) the 250-iteration CG stand-in, (iii) noise. In BEST_STEP terms these are properties of order-1 stand-ins (O3/O4, a lagged GN stand-in), not of the best step. It is allowed, and it answers the owner's lesson.
+2. Rule (L11): "L = the largest grid lag with ê(L) < 0.2", ê(L) = [Φ₁(η*_L u_L) − Φ₁(u_0)]/(−Φ₁(u_0)). This is the lagged operator's error at the step it actually takes, measured against the current G_k (CHARTER L393: "that error sets L"); 0.2 is rev 3's disclosed ±20% interim precision (§5.4). Allowed. It is not a theory object treated as a design choice: L is a design parameter.
+3. Fallback "L = 10 stands" where unresolved (L14): rev 3's scored result, labelled preliminary. Allowed; no claim beyond it.
+4. "The solve's error in ê is not bounded by its residual (G is ill-conditioned); readings are labelled 'solver-limited at residual r'" (L26). No residual is treated as an error bound. Allowed.
+5. The held identity is "**not** relied on: it is not merged into theory/" (L17). Correct (WORKER_GUIDE §1(b)).
+Non-blocking (for the theory/active masters): L3 "The lagged directions are interior there" should say "inside the order-32 root-test estimate (m32 0.21–0.68, item 2)". That is how P7_theory.md L223–225 states it, and the owner's 11-29 ruling never calls a step "inside" on an estimate alone.
+
+## Row
+- **R-H0c: PASS (NOT_DONE_BEFORE).** What was done before, and whether rev 4 repeats it:
+
+| Prior work | What it did | Does rev 4 repeat it? |
+|---|---|---|
+| P7 rev 3 item 2 (RUNS.md L382, p7_item2; SCORED missed, commit 71664c4) | e(L) at the unscaled CG(250) direction, k ∈ {150, 400, 500, 550} × L ∈ {0, 5, 10, 30, 100}; CGLS residual 0.117–0.209 at L = 0 | Same states and lags (subset), but a different object (ê at the O4-scaled point) and a different solver (residual < 0.05, cap 2000). Stated at L44: "Different: a converged solve, and the error of the scaled step. Why it can change the answer: at 500 the per-flop figure of L = 30 is 2.86× that of L = 10 ... rev 3's rule may be reading the unscaled object". The SCORED line's own R-H2b left cause (1), the CG stand-in, "not ruled out" (P7_theory.md L223). A legitimate re-computation whose difference can change L. |
+| P7 items 1 and 3 (p7_item1, p7_item3) | drift, T_avg, K | Not touched (L4). |
+| P4 (retired, merged into P7 item 3; STATUS P4 "done, merged") | transport/K | Not touched. |
+| P5 (on hold, ON_HOLD#p5: "measuring something we already know") | info/operator split on MSE | No. Rev 4 asks a why-question (L3) and is not a re-measurement of a known split. |
+| A5 / F16 / F17 (SOAP late CE steps vs line optimum, uncapped) | scale along SOAP's step | No. Rev 4 is about the lagged operator's error, not SOAP's scale. |
+| F3 (s_line late) | context | Not used. |
+| closed/ C6, C8, C9, C10, C11; ON_HOLD OH1–OH6 | — | Nothing on lagged operators. C10 (edge certification) is not touched: no edge is certified. |
+
+- **R-H9: N/A** (no closure; the fallback keeps rev 3's L, preliminary).
+- **R-H14: PASS.** STATUS.json P7 has no move history (status "done", items 1–3 scored). Rev 4 is new content (new rule, new solver) on a task that never left active/. Not a loop. Text note: L45 "P7 active, no move" should say STATUS lists P7 "done" and rev 4 reopens it, for the coordinator's STATUS update.
+- **R-H5: PASS.** Decision, Needed? and Lookups are present (L9–20, L41–45). Checked:
+  - RUNS.md L382 = p7_item2; commit 71664c4 = "SCORED p7_item2 missed ...".
+  - P7_theory.md L223–235 holds the e(L) numbers. At k = 500 the values are e(5) 0.0369, e(10) 0.180, e(30) 2.30 (RUNS L382), so "0.037 to 2.30" holds.
+  - CHARTER L391 (guard), L393 (lagged reuse), L395 (cap-set reading); `a1late_state.py` md5 c823921c… matches the bench file; `bso_P7_item2/out/tensors/` is empty (L18, true); theory housekeeping L44 is the scaled-excess proposal (L17, true).
+  - Cost: 1.8e13/(5×250) = 1.44e10 per iteration (rev 3 L138); 12 × 800 × 1.44e10 + 2.1e13 ≈ 1.6e14; at the 2000 cap ≈ 3.7e14. Both check.
+- **R-H1: PASS with a text note.** u_L, u_0 "[stand-in: kernel lag L]"; ḡ is rev 3 item 2's memory gradient; G_k is the CE GN stand-in by rev 3 (round 6 note L106, unchanged). Text: L11 "measured against the current kernel (L393)" should read "against the current G_k (the CE GN stand-in; CHARTER L393)", so the round-5 P2 conflation does not return. It quotes the owner's ruling, so not blocking.
+- **R-H3: PASS with a text note.** Order 1 (Φ₁, O3/O4), kernel lag L, CGLS residual target and cap, and the grid are stated. Rev 3 L82's "[truncation: start kernel; R dropped where η* ≥ ρ̂₃₂]" and L10's cap-set rule carry over (L4).
+  - Text: a converged solve may move u_L toward the edge at 500/550 (P7_theory.md L223: "A converged solve ... may reach the edge"). State that any (k, L) at 500/550 whose η*_L reaches 0.999·ρ̂₃₂ is cap-set and handled as k = 400 (L25), and that an L resting on one is "conditional on the cap estimate", as rev 3 L25 does for K.
+- **R-H4: N/A** (no optimizer baseline or per-flop comparison against a reference).
+- **R-H11: PASS.** "1 seed, preliminary" on the produced fact (L43); the fallback L = 10 is "preliminary" (L14); item 2 is cited as 1 seed, preliminary (L18).
+
+Text-only notes to the author (SWARM_SETUP §2a; confirm against the diff, no full round): (1) L3 "interior", labelled as inside the order-32 estimate; (2) L11 "current kernel", read as G_k (CE GN stand-in); (3) the cap-set rule at 500/550 for ê, and "conditional on the cap estimate" for an L resting on one; (4) L45 movement line vs STATUS "done".
+
+DECISION: L for the late-phase design, read by ê(L), the error of the scaled lagged step
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md | L = the largest grid lag with ê(L) < 0.2
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md | **Different:** a converged solve, and the error of the scaled step.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=P7 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0c
+ROW: PASS
+SIGN gate=P7 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11

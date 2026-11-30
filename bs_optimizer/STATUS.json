@@ -402,9 +402,9 @@
    "id": "P7",
    "file": "active/gates/notes/P7_active.md",
    "title": "Late phase: kernel drift, lagged-operator reuse, memory horizon (P4 merged in)",
-   "stage": "items 1, 2, 3 ran and scored (p7_item2 missed '(o) edge-bound late', CG stand-in not excluded; L = 10 late on the contract's rule)",
-   "status": "done",
-   "next": "active master routing: what p7_item2 changes for P7's next decision; P6/P7 direction files proposed",
+   "stage": "rev 3 items 1-3 ran and scored; rev 4 (T-c: converged solve, scaled-step error) in four-admin audit",
+   "status": "contract_pending_audit",
+   "next": "rev 4 audit round 1",
    "updated": "2026-11-30"
   },
   {
