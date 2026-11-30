@@ -357,3 +357,44 @@ A delta check of fix 1 is enough.
 
 R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
 ROW: BLOCK SIGN by=knowledge_admin:km2
+
+## Round 5.2 (rev 5.2, 090e6bf1) — knowledge admin km2 (fork), delta confirmation of Round 5.1, R-H0p on the whole revision
+Contract: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md, md5 090e6bf1b5dbd359a3621ebb8bed9a23 (verified). Diffed against rev 5.1 (…_1442_…rev5.1.md).
+
+RULES_AT: 1a605cf HEAD: 6874afa FRAME_DIFF: read
+(Frame diff 1a605cf..6874afa: SWARM_SETUP.md only, 5 added bullets: missed predictions routed, the theory admin routes misses, node requests include gate pauses, run summaries read in full / INVESTIGATE resolved, failure cases join calibration. None changes the knowledge row's items for this contract.)
+
+RULINGS: (BEST_STEP.md, verbatim, line numbers)
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: the cap is "the edge of R, estimated at 0.999·ρ̂₃₂ (root-test estimate), cap-set steps labelled" (contract L18); no fraction or trust level is an option.
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: ppool is named "MEMORY_GAIN's m = 1 per-tensor truncation, a stand-in for DESIGN M3's gain" (L18); the 0.999 factor is the allowed numerical guard.
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed: "one scalar gain per tensor in every arm; A's schedule is per tensor, not per direction" (L18).
+- L189: "The per-mode form of the expected residual for cross-entropy." Not touched (MSE only; no χ_k claim).
+- L191: "Anything about more than one step or about the final loss." Obeyed: "every end-loss prediction is fact-based, none is theory" (L18); predictions for A and B are labelled "(fact-based)" (L33, L34).
+
+**R-H0p: PASS (whole revision).** Options and readings in BEST_STEP terms: A replaces the stand-in gain estimator by a logged schedule of the same stand-in (a design comparison between two stand-ins, no theory object treated as a design choice); B compares two directions at O4's scale and at the real-loss line optimum inside the root-test estimate of R (labelled estimate, ESTIMATORS E7), a one-step comparison; decision (2) is a hold, not an adoption, and rests on facts. No estimator is called Theorem 11/12's object; no end-loss claim is called theory; non-finite values are to be classified (L18).
+
+**N4 (decision-changing, Round 5.1): FIXED.**
+- Contract L31: "applied through the Kalman path with χ = the scheduled g (oh1.py L458–471 …); g = 0 holds the transported prior."
+- Code at oh1.py (md5 e45a02ca8ce7dd9e3ea1c383ad80ead7): L459 `prior = ea + Tr if Tr is not None else ea.clone()`, L460 `nu = gp - prior`, L483 `ea.copy_(prior + chi * nu)`. With chi = 0: ea ← prior = ea + Tr (memory carried forward with the transport), no division, no NaN path; the const branch's (1 − b1)/(1 − b1^t) (L454) is not entered. With chi = the schedule, the update is ppool's own (L470 branch calls ppool_gain, then the same L483), so A differs from arm 1 only in the gain's source, as the contract says. ppool's init g = 1 at n = 0 (L308–310) confirmed in the logs: every tensor's first logged g is 1.0 at k = 2 (s5 and s6). The `sched` branch is not yet written (planned; code audit and the theory R-H1b trace cover it).
+- Zero blocks recomputed from mse_s5_a1.json / mse_s6_a1.json (res[0].info.steps_log[k].gain[tensor][9], field "g" of GF_PP, oh1.py L154): s5 k 51–100 block median exactly 0 for b0.q (29/50 steps zero) and b0.k (36/50) — the contract's counts are exact; no other zero-median block at s5; none at s6.
+- Low-gain example: now "b0.q, b0.k (0 at s5 k 51–100); b1.q (0.26–0.41) dropped": correct. (s5 b1.q block medians 0.288–0.46, never ≤ 0.05.)
+
+**N5 (text): FIXED.** Contract L9 (CHANGES): lag bias |(T*+1)/2·ġ| "median 0.038 / 0.035 and p95 0.241 / 0.213 (s5 / s6)". Recomputed from the logged Tstar and gdot fields over tensor-steps: s5 median 0.0384, p95 0.2411 (n 10980); s6 median 0.0353, p95 0.2133 (n 10980). Exact. Labelled "[first order, MEMORY_GAIN Theorem 3(iv); plug-in, preliminary; indicative only, since the drift condition fails on MSE]", and the p95 caveat ("at p95 it can on a minority of tensor-steps") is stated.
+
+**Text items: FIXED.** RUNS L19 "(CE, on the bso.py re-implementation, transport bug flagged)" (L45) — RUNS.md line 19 is bso_slurm/arm7, OH1 grid gain=const CE, flag "transport bug in gain=const arms": matches. Input jsons: mse_s5_a1.json a0bf2041cd0c170d2de88d482634c52c, mse_s6_a1.json 18d2a1a16840bfcb454a011b365f0909 — verified with md5sum.
+
+**R-H0b: PARTLY_MEASURED (unchanged).** No arm separating level, fluctuation, scale or lag exists in the facts, RUNS.md (383–390) or the bso_OH1_v4_mse logs.
+**R-H0b+: PASS.** The schedule values the contract states match the logs (above and Round 5.1).
+**R-H2: PASS.** ρ̂ labelled a root-test estimate; ppool a stand-in.
+**R-H11: PASS.** L39: "existing results 2 seeds, MSE preliminary; every new arm 1 seed, preliminary".
+**R-H12: PASS.** Input md5s pinned and verified; new code and schedule-file md5s "at commit" / "in provenance" (L31, L37), checked by the gate.
+**R-H14: PASS.** New item; L45 "stuck loop: no".
+**R-S1: PASS.** **R-S2: PASS.**
+
+New findings, text-only, for the author (no further round needed; confirm in the code audit):
+1. The json path is stated as "mse_s5_a1.json steps_log `gain.<tensor>`" (L31); the field is res[0].info.steps_log[k].gain[<tensor>][9] (a list in GF_PP order, oh1.py L154, index 9 = "g"). bench/mse_gap_sched.py should read it by GF_PP's index of "g", not a hard-coded position.
+2. Add to the stated deviations: in s5 k 51–100 the schedule sets b0.q and b0.k to g = 0 on all 50 steps, while arm 1's per-step g was non-zero on 21/50 (mean 0.0072) and 14/50 (mean 0.0040) steps. Small, but it is a deviation of the same kind as the two listed.
+3. For context only (no change asked): at s5, b0.q and b0.k stay at block medians 0.027–0.040 for k 101–600 (s6: 0.11–0.67), so A holds these two tensors' memories nearly fixed for most of seed 5's run, as arm 1 did.
+
+R-H0b: PARTLY_MEASURED SIGN by=knowledge_admin:km2
+ROW: PASS SIGN by=knowledge_admin:km2
