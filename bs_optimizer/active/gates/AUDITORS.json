@@ -6,7 +6,8 @@
  "theory": [
   "theory_admin:t6",
   "theory_admin:t7",
-  "theory_admin:tm"
+  "theory_admin:tm",
+  "theory_admin:tm3"
  ],
  "knowledge": [
   "knowledge_admin:k5",

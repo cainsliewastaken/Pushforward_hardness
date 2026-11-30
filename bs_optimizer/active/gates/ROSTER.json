@@ -31,14 +31,14 @@
  ],
  "roles": {
   "theory": {
-   "signer": "theory_admin:tm",
-   "socket": "uds:/run/user/105826/cc-socks/504829.sock",
-   "pid": 504829,
-   "tmux": "nersc-remote:0.0",
-   "session_name": "THEORY master session cainslie-93 (label only; the name is misleading, it is NOT the term-1 coordinator)",
-   "started": "2026-11-30T12:24:53-08:00",
-   "calibrated": "audit_calibration/LOG.md line 51 (PC1-PC12 blind, PASS)",
-   "rules_at": "1919c28"
+   "signer": "theory_admin:tm3",
+   "socket": "uds:/run/user/105826/cc-socks/1200703.sock",
+   "pid": 1200703,
+   "tmux": "tm3:0.0",
+   "session_name": "THEORY master tm3",
+   "started": "2026-11-30T14:58-08:00",
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 tm3 line, PASS)",
+   "rules_at": "18340db"
   },
   "closed": {
    "signer": "closed_admin:cm",
@@ -121,6 +121,11 @@
    "signer": "knowledge_admin:km",
    "retired": "2026-11-30T14:00-08:00",
    "reason": "context limit; replaced by knowledge_admin:km2 (owner-approved restart, coordinator-started)"
+  },
+  {
+   "signer": "theory_admin:tm",
+   "retired": "2026-11-30T15:10-08:00",
+   "reason": "replaced by theory_admin:tm3 after its calibration (owner-approved restart arrangement)"
   }
  ]
 }
