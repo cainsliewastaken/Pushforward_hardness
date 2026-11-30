@@ -299,3 +299,57 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P7 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:k5 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0b
 ROW: PASS
 SIGN gate=P7 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=ecec34f603af61446a84ef417b4a3f8d items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+---
+## Round 1 on rev 4 (full first round of this revision), knowledge admin knowledge_admin:km (fork of the calibrated knowledge master), 2026-11-30
+RULES_AT: 1919c28 HEAD: 4c80307 FRAME_DIFF: read
+Frame diff read: CHARTER (node 62316800 approval; "Signed work moves at once"; node for OH1v4_MSE, "T-c or P6 may use idle GPUs within the same node time if signed by then") and SWARM_SETUP §0c (standing jobs, debt_check). Neither changes this row; the node line bears on the contract's Compute bullet (L36), which quotes it correctly.
+Contract: bs_optimizer/active/inbox/2026-11-30_P7-late-phase-rev4.md, md5 ee09516ddd54f0794d30dfe3e42bb477 (verified), 48 lines. Earlier rounds: this note (k5, rev 3 ecec34f6…, PASS).
+
+### RULINGS (verbatim, $SCRATCH/hn_logs/held/masters/knowledge/RULINGS.md)
+- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — obeyed: "the cap is the edge of R, never an option; 0.999·ρ̂₃₂ is a labelled guard" (L7); "Nothing is tightened past the cap" (L14); k = 400 read "at the capped scale … [cap-set], reported separately" (L25).
+- L22 "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." — obeyed for what it binds: the lagged operator is "**[stand-in: kernel lag L]**" (L24), never the theory's kernel; owner's lagged-kernel ruling (CHARTER L393, "its error measured against the current kernel at each lag; that error sets L") is what ê(L) measures, "under the current G_k" (L11).
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: Φ₁ is the order-1 objective, "[O3; Φ₁, R dropped]" (L10), used as a design error measure, not a result about the best step.
+- L191 "Anything about more than one step or about the final loss." — obeyed: one-step quantities only (L7); predictions "fact-based" (L28).
+
+### R-H0p (whole contract): PASS
+- The decision option (L by rule ê(L) < 0.2) claims: the lagged operator is a labelled stand-in whose error is read against the current kernel (allowed: owner L393); the 0.2 is rev 3's disclosed precision (interim, charter §5.4); the cap stays the edge of R with the 0.999 guard labelled (allowed, CHARTER L391, L395). No reference optimizer, no bar, no end loss as theory, no Gaussian, no per-mode trust level. The theory master's held identity is explicitly "**not** relied on" (L17). The fallback "L = 10 stands" is labelled "preliminary, conservative" (L14). It opens with a why question (L3), as the owner asked (CHARTER L396).
+
+### R-H0b (first): PARTLY_MEASURED — PASS
+Searched: RUNS.md rows p7_item1_smoke, p7_item1, p7_item2_smoke, p7_item2, p7_item3_smoke, p7_item3; `$SCRATCH/hn_logs/bso_P7_item2/` (item2.log md5 0fef0d09…, out/results.json md5 3c2cd0b7…, both re-checked); F16, F17, F20, F21, KG2, KG3; P7_theory.md L223–245.
+- What exists: item 2 measured e(L) (unscaled, O3 excess) and dec_F at the scaled point at k ∈ {150, 400, 500, 550} × L ∈ {0, 5, 10, 30, 100} with CG capped at 250 iterations. No reading of Φ₁ at the scaled point η*_L u_L exists, and `out/tensors/` is empty (checked: the directory has no files), so u_L must be recomputed — as the contract says (L18).
+- The re-measurement of e(L) at {400, 500, 550} × {0, 5, 10, 30} states what changes and why: "a converged solve, and the error of the scaled step" (L44); the item-2 solves stopped at relative residual 0.117–0.252 (k = 400–550, L ≤ 30; results.json `cg_residuals` "250"), so the label changes from "CG-250 stand-in, solver-limited" to "converged to 0.05". Why it can change the answer: rev 3's rule reads e(L) (unscaled) while the realised decreases do not track it (P7_theory.md L231–235). Valid under R-H0b.
+- Numbers quoted, checked against results.json / item2.log / notes:
+  - "e(L) grows from 0.037 to 2.30 (k = 500/550)" (L3): k = 500 e(5) 0.0369, e(10) 0.1798, e(30) 2.2982; k = 550 e(5) 0.0100, e(10) 0.0369, e(30) 0.4439. The pair 0.037 → 2.30 is k = 500 (L = 5 → 30); at k = 550 e(30) is 0.444, not 2.30. **Text fix 1.**
+  - "the realised one-step decrease barely moves with the lag up to L = 30" (L3): k = 500 dec_F (cap32) 1.4464/1.6211/1.7960/1.6457e-3 at L = 0/5/10/30 (boot sd 2.4–2.9e-4); k = 550 7.0845/7.2169/7.4412/8.7732e-4 (boot sd 1.6–1.7e-4). The changes are up to +24% and upward, each within about one bootstrap sd (as P7_theory.md L224, L230 read them). "Barely moves" should carry the sd. **Text fix 2.**
+  - "The lagged directions are interior there" (L3): k = 500, 550, L = 0–30: smax not hit (no "hi"), m32 0.45–0.67 (item2.log L65–72, L84–91) ✓; consistent with the p7_item2 observation "(o) inside the region at k = 500/550".
+  - "(m32 0.989/0.981/0.983, item 2)" at k = 400, L = 0/5/10 (L25): item2.log L44, L46, L48: 0.9893 / 0.9811 / 0.9827, all "hi" (cap-set) ✓. (At L = 10, cap24 is not cap-set, m32 0.6757 — the contract's reading uses cap32, as item 2's ratios do.)
+  - "which gave L = 10 late" (L10): results.json L_chosen 0/0/10/10 at k = 150/400/500/550 ✓.
+  - "RUNS.md L382, SCORED 71664c4, missed" (L43): RUNS.md L382 is the p7_item2 row ✓; `git log 71664c4` "SCORED p7_item2 missed" ✓; P7_theory.md L245 ✓.
+  - "P7_theory.md L223–235" (L3) ✓ (the lag readings and the "e(L) bounds the error of the operator's object, not the realized one-step decrease" reading).
+  - "at 500 the per-flop figure of L = 30 is 2.86× that of L = 10" (L44): results.json per_flop 3.8280e-13 / 1.3420e-13 = 2.852. **Text fix 3** (2.85×).
+  - "rev 3 L138: 1.8e13 for 5 × 250 products" (L34): rev 3 L138 ✓; 1.8e13 / 1250 = 1.44e10 ✓. Rev 3 md5 ecec34f603af61446a84ef417b4a3f8d ✓; rev 3 L19 "L is the largest lag with e(L) < 0.2" ✓.
+
+### R-H0b+: PASS (note)
+- The design's estimates against what is measured: the contract's ê(L) and e(L) are to be read only where the solve reaches residual < 0.05, labelled "solver-limited at residual r" otherwise (L14, L26), which answers the measured CGLS caveat (item 2: 0.12–0.25 at L ≤ 30 late; up to 2.03 at k = 150, L = 100, RUNS.md L382).
+- Iteration estimate "630–800" (L35): my geometric fit to item 2's 64/250 residuals at the 12 grid points gives about 400–780 iterations to 0.05 (k = 550, L = 30 ≈ 400; k = 400, L = 30 ≈ 780), so 630–800 is the upper part of the range; the 2000 cap and 35-min bound cover it. Note only: say "about 400–800".
+- Prediction "ê(L) ≤ e(L)" (L31) is a theory statement (O3), for the theory master; nothing in the facts contradicts it.
+
+### Rest of the row
+- **R-H2: PASS.** "u_L = −G_{k−L}⁺ḡ **[stand-in: kernel lag L]**" (L24); "Φ₁ … [O3; Φ₁, R dropped]" (L10); cap "min(η*, 0.999·ρ̂₃₂) [cap-set]" (L25); "The solve's error in ê is not bounded by its residual (G is ill-conditioned); readings are labelled \"solver-limited at residual r\"" (L26). No estimate stated as the quantity.
+- **R-H11: PASS.** "item 2 … 1 seed, preliminary" (L18); produced "ê(L) and e(L) at late CE states with converged solves (1 seed, preliminary)" (L43); "L = 10 stands … (rev 3's result, preliminary, conservative)" (L14).
+- **R-H12: PASS (notes).** Inputs traceable: `a1late_state.py` c823921c… (L23), replay checked against item 2's logged L_D to 1e-6 (L23); item 2 files by path and RUNS row. The modified `a1late.py` md5 is not given (code audit item, L39) — record it at commit, with the run's provenance block.
+- **R-H14: PASS.** "P7 active, no move. Stuck loop: no." (L45); P4 merged into P7 (CHARTER L396; ON_HOLD L208) is not reopened; rev 4 changes the L rule with new evidence (item 2's scored miss, 71664c4) — a change, not a loop.
+- **R-S1: PASS.** "kernel lag L", "current kernel"; no weight-basis direction called a mode.
+- **R-S2: PASS (note).** "barely moves" without the sd (fix 2) slightly overstates flatness; otherwise claims are scoped to one seed and three states.
+- SUMMARY coverage: P7 is a design task; it covers none of the "Unexplained differences" bullets of knowledge/SUMMARY.md (all are optimizer differences: SOAP/Adam/Muon). No COVERED tag follows from it.
+
+VERDICT: PASS (knowledge row). Text fixes for the author (confirm against the diff, no full re-audit): (1) L3: "e(L) grows 0.037 → 2.30 at k = 500 (L = 5 → 30); at k = 550, 0.010 → 0.444"; (2) L3: "barely moves" → "changes by up to +24%, within about one bootstrap sd"; (3) L44: 2.86× → 2.85×; note: L35 iteration range "about 400–800"; record `a1late.py`'s md5 at commit.
+
+DECISION: L for the late-phase design, read by the lag error of the scaled step with a converged solve
+QUOTE: bs_optimizer/knowledge/RUNS.md | CGLS relative residual after 250 iterations is 0.117–0.209 at L=0 and up to 2.03 at L=100 (k=150), above F20 corner d's 0.053/0.072, so e(L) and the (o) decreases carry solver error
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | Both full-data corners reach the region's edge or stay near it
+R-H0b: PARTLY_MEASURED
+SIGN gate=P7 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0b
+ROW: PASS
+SIGN gate=P7 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=ee09516ddd54f0794d30dfe3e42bb477 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
