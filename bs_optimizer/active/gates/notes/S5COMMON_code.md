@@ -256,3 +256,91 @@ Musts for code_r17 (s5c_readout.py; run_s5c.sh where noted; TF32POOL M2–M4 in 
 3. run_s5c.sh L65's provenance grep: add the POOL MD5 / flags line, so the provenance shows which stream the overlap check hashed.
 4. Run the wrapper end to end on CPU (S5C_WRAP_SMOKE=1, YDEV=cpu, fresh directories) through `readout`, and print the overlap line with the flags (checklist FL30).
 Then a delta code audit of code_r17, tm5's R-H1b trace of the changed stop, and a re-sign at the new tree.
+
+## Delta audit, code_r17 (TF32POOL; contract rev 1.4 da7d0469) — code_auditor:cam (expert fork), 2026-12-01
+Dispatched by the code lean administrator, term 3. Review only: no install, no sign, no GPU, nothing committed. One round with TF32POOL_code.md (bso.py helpers) and D1_code.md.
+RULES_AT: 66e622a HEAD: 3cb8a50 FRAME_DIFF: read (CHARTER/SWARM_SETUP 2026-12-01 appendix only; no change to the code row)
+Scope:
+- Staged in `$SCRATCH/hn_logs/held/machinery/tf32pool/code_r01/`: s5c_readout.py 91facff1, run_s5c.sh 27ec5d0f (755), bso.py 9b09d4b0.
+- Installed: 7b10b604, b52b02c9, 6e264a04.
+- Contract rev 1.4 is da7d046987297deb6463448ba0d22034 (L35; on disk it matches the pin). The active signs on da7d0469 are in S5COMMON_active.md L197–L199.
+- Theory's judgement: S5COMMON_theory.md "TF32 / pool md5 judgement". It pins 718b0b1b at TF32 on, with no fresh replay, and the readouts stay at TF32 off.
+
+### Diff against the installed files, every line traced
+s5c_readout.py:
+- L2–L3 docstring: rev 1.4.
+- L111–L117:
+  - POOL_PIN = 718b0b1b (rev 1.4 L35).
+  - POOL_WANT is the pin on GPU; on CPU it is None unless S5C_SMOKE_POOL_MD5 is set.
+  - That switch is refused unless SMOKE, GATE unset and DEV cpu. The refusal is at import, before newdir.
+  - Traces to must 2 and the smoke handle of must 4.
+- L269–L272: `bso.make_pool_at(K, True, POOL_WANT)`. On PoolMD5Mismatch it exits 8, before hP, the shadow draws, the overlap dict and any reading. Traces to musts 1–2, rev 1.4 L35, M3 and M4.
+- L279–L283: the shadow xsep draws (generator 7070+SEED) inside `bso.tf32_set(True)`, with `TF32 FLAGS` lines inside and after. Traces to must 1 and M3.
+
+run_s5c.sh:
+- L2–L4 header.
+- L30: S5C_SMOKE_POOL_MD5 added to wc_refuse_on_gate.
+- L31–L32: contract pin moved from rev 1.3 (d2475215) to rev 1.4 (da7d0469); L54 log label changed to match. Pinning the contract whose L35 this code implements is right.
+- L57: the switch is exported in wrapper smoke only.
+- L67: the provenance grep gains POOL MD5 and TF32 FLAGS (must 3).
+- L70: the exit-8 message names both causes.
+- No line traces to none.
+
+### Flags at every draw and readout, in execution order (staged lines)
+1. Import:
+   - yardstick_seq draws XH at the image default (TF32 on), as theory requires: XH is the held-out set the replay used.
+   - L116–L117 refuse the smoke switch.
+2. cmd_readout:
+   - L560 newdir(out).
+   - L561: matmul off ('highest'; cudnn stays at its default, as installed).
+   - L562 load_states: md5 pins only, no draw.
+3. draw_sets:
+   - L257 F, D, its halves, B and S, inside d4.tf32_off (off).
+   - L270 pool: on (matmul, cudnn, 'high') inside make_pool_at, restored to off after it.
+   - L279 shadow: on inside tf32_set(True), restored to off after it.
+   - L283 prints the restored state.
+4. Every later readout (gbar halves inside d4.tf32_off at L584, candidates, scores, CG, ρ̂) runs at off.
+
+The CPU log confirms the sequence: the draw flags are on/on/'high', the shadow flags are the same, and after the overlap draws they read False/True/'highest'. This is what rev 1.4 L35 states: training-pool and shadow hashes at the replay's setting, readouts at off.
+
+### Stop before any reading
+- On a mismatch, `POOL MD5 MISMATCH: got <md5> want <pin> INVESTIGATE` is printed at column 0, and s5c_readout exits 8.
+- The wrapper passes exit 8 through (L70); exit 8 is a gate stop (INVESTIGATE).
+- What is left on disk: the empty out/, readout.log and provenance_readout.txt. No state is read past load_states and no overlap is computed. A retry uses a new OUT, as with the installed exits.
+
+### RUN lines and runs=
+- They are unchanged. The RUN line `s5c_readout13_ce_s5 | ... ./run_s5c.sh readout <replay dir> <OUT>` has the same arguments, and runs=e049176c is carried on da7d0469 (S5COMMON_active.md L197).
+- The OUT path $SCRATCH/hn_logs/bso_S5C/s5c_readout13_ce_s5 is absent: the first attempt was moved to .stopped1. So the wrapper's exists abort will not fire.
+- No fresh replay is needed: run_s5c.sh L46 still requires the replay dir written by d6_onestep.py, which is unchanged.
+
+### My end-to-end CPU run
+FL30. Login05 CPU only, `CUDA_VISIBLE_DEVICES= YDEV=cpu`, 4 threads, in a scratch clone at HEAD 378b6dc with the staged files committed under their installed names. The replay dir held/S5COMMON/smoke_r14/rep was read-only.
+- R1, the switch under GATE: `ABORT: S5C_SMOKE_POOL_MD5 is a smoke/size variable and may not be set on a gated run`, exit 3, no output directory.
+- R2, the switch on a direct, non-smoke python call: refused at import (`smoke-only`), exit 1, no output directory.
+- Forced mismatch (S5C_WRAP_SMOKE=1, S5C_SMOKE_POOL_MD5=0…0):
+  - It prints `POOL MD5 1944443e… | TF32 FLAGS at the draw {on, on, 'high'}`, then `POOL MD5 MISMATCH: got 1944443eb06534e5d6f4bccbdc3d63fd want 00000000000000000000000000000000 INVESTIGATE`.
+  - Then PROVENANCE UNCHANGED, and the wrapper's INVESTIGATE line, exit 8.
+  - readout.log has 14 lines, with no SETS, overlap or C_NUM line.
+- Normal wrapper readout:
+  - `POOL MD5 NOT CHECKED (cpu)`, the shadow at on, after the draws off.
+  - SETS line with every overlap 0 (pool rows 4832, shadow 148 × 32).
+  - PAIR lines, S5C DONE, PROVENANCE UNCHANGED, S5C OK, exit 0.
+  - The provenance grep holds the POOL MD5 and TF32 FLAGS lines.
+
+### What only the GPU can show
+- `POOL MD5 OK 718b0b1b…` on the real pool.
+- The overlap counts on that pool (the SETS line). These are the first ever computed against the training stream (rev 1.4 L35).
+Both come from the first gated run of s5c_readout13_ce_s5, after a fresh check_repro on the node. check_repro's own `POOL MD5` line, bso.main at CE seed 5, K 600, default flags, must also read 718b0b1b.
+
+### Shoulds (WORDING, non-blocking)
+- The provenance grep (L67) is anchored at `^`, so the `[   t s] SETS: ... overlaps {...}` line does not reach provenance_readout.txt. It is in readout.log. Adding `SETS:` unanchored would put the overlap counts in the provenance.
+
+### Verdict on staged code_r17
+Musts 1–4 of a38ec81 are met:
+1. Pool and shadow are drawn at the replay's flags, and F/D/B/S stay at off.
+2. The pool md5 is checked against the rev 1.4 pin, with an INVESTIGATE stop and exit 8 before any reading. Neither route of must 2 needs a fresh replay: theory chose the contract pin.
+3. The provenance grep holds the POOL MD5 and TF32 FLAGS lines.
+4. The wrapper ran end to end on CPU.
+The bso.py helpers it calls passed in TF32POOL_code.md, and no line traces to none.
+Code_r17: PASS. Sign at the install HEAD: the RUN line and runs= are unchanged; the USES md5s and the bench tree change; first run a fresh check_repro on the GPU node.
+CODE: PASS

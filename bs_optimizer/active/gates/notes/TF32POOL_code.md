@@ -142,3 +142,115 @@ Tb and P7i2 signs of 2026-12-01: this review does not contradict either. Tb's re
 Runs that depend on the two AFFECTED callers (flags for theory to judge; the science is not judged here):
 - d1_scale.py: d1_repro (RUNS L475, exit 6, already MISS-ROUTED). d1_scale and d1_ehat have not run. The D1 rev 2.7 code round (pool at TF32 on, POOL MD5 MISMATCH stop) is still owed.
 - s5c_readout.py: s5c_readout13_ce_s5 (RUNS L515/L529, stopped, no measurement). No recorded S5COMMON measurement depends on the overlap stop yet. The code_r17 musts in S5COMMON_code.md stand.
+
+## Round 1 review of the staged TF32POOL set (code_r01, am4) — code_auditor:cam (expert fork), 2026-12-01
+Dispatched by the code lean administrator, term 3. Review only: no install, no sign, no GPU, nothing committed.
+RULES_AT: 66e622a HEAD: 3cb8a50 FRAME_DIFF: read
+(The frame diff 66e622a..3cb8a50 touches CHARTER and SWARM_SETUP only. The changes are: the GPU node need not be empty; knowledge records everything new as a fact; tests run in parallel; the point of the secondary roles; debt is tracked by code; and the gate will refuse a run whose earlier runs have no outcome fact. None of these changes the code row. The code findings below are "new" in that sense, so they are knowledge's to record as a fact.)
+
+Scope: `$SCRATCH/hn_logs/held/machinery/tf32pool/code_r01/`. MD5SUMS were verified, and each staged file was checked against the stated md5: bso.py 9b09d4b0, d1_scale.py 6143fa07, s5c_readout.py 91facff1, run_s5c.sh 27ec5d0f, run_d1.sh 4835f7d4. The base/ copies are byte-identical to the installed files at HEAD (bso.py 6e264a04, s5c_readout.py 7b10b604, run_s5c.sh b52b02c9, d1_scale.py 5227b20f, run_d1.sh b7b86967). I made my own diffs against the installed files and did not rely on the staged .diff files. This section covers bso.py, M1–M4 and the re-sign list. S5COMMON code_r17 is in S5COMMON_code.md and the D1 delta is in D1_code.md, both under today's date.
+
+### bso.py: every changed line, traced
+Only additions; make_pool (L64–L67) is unchanged.
+- L70–L76 `pool_md5(pool)`: md5 of the pool[0] bytes, as gpu_replay_test.py L33. The docstring says it covers tokens only (MSE targets are not covered). Traces to M1.
+- L79–L85 `tf32_flags()`: the five flags of d4_onestep.tf32_flags. Traces to M1.
+- L88–L105 `tf32_set(on)`: traces to M2.
+- L108–L109 `PoolMD5Mismatch`: traces to M2 and M4.
+- L112–L134 `make_pool_at(K, tf32, want_md5)`: traces to M1 (print), M2 and M4.
+- L607 run_muon meta gains pool_md5 and tf32_flags, written into every saved Muon state. Traces to M1.
+- L649–L650 and L669: bso.main prints the pool md5 and flags once, and its result json gains the two keys. Traces to M1.
+- No line traces to none.
+
+### tf32_set (what the staging fork asked me to check)
+- Save, set and restore:
+  - `__enter__` saves (precision, matmul, cudnn) before it sets anything, then sets matmul and cudnn allow_tf32 to `on`.
+  - `__exit__` restores the precision, then matmul, then cudnn. It returns False, so exceptions propagate.
+  - A `with` block calls `__exit__` on every exit path, exceptions included. Nothing in the class can leave the flags changed.
+- Checked in the image on CPU (torch 2.10; the flags are settable without a GPU), in the order the callers use them:
+  - default ('high', T, T);
+  - s5c L561 matmul off ('highest', F, T);
+  - in tf32_set(True) ('high', T, T);
+  - after exit ('highest', F, T);
+  - inside and after d4.tf32_off (unchanged);
+  - after an exception raised inside tf32_set(True) ('highest', F, T), i.e. restored;
+  - tf32_set(False) from the default: (F, F) inside, (F, T) restored.
+- Torch 2.10 couples precision and the matmul flag: setting matmul allow_tf32 sets 'high'/'highest'. So restoring precision first and the flag second ends in the saved pair for every pair this project uses.
+- WORDING / should S1 (non-blocking):
+  - If a caller had set precision 'medium' with the legacy API, the legacy flag write in `__exit__` would leave 'high'. In this image, the next `torch.get_float32_matmul_precision()` (inside tf32_flags) then raises RuntimeError ("mix of the legacy and new APIs"); I reproduced this with set 'medium' then `allow_tf32 = True`.
+  - No bench file sets 'medium', so it is not a must.
+  - The docstring says the precision is set on enter; in fact it follows the flag. Say so.
+
+### make_pool_at
+- The md5 is computed from the pool it would return (`got = pool_md5(pool)` after the draw).
+- On a mismatch it prints the column-0 `POOL MD5 MISMATCH: got <md5> want <want> INVESTIGATE` and raises PoolMD5Mismatch. The pool is never returned, and the flags are already restored (the draw is inside tf32_set).
+- With want None on cuda it raises ValueError before drawing, so a GPU path can never go unchecked.
+- On CPU with want None it prints `POOL MD5 NOT CHECKED (cpu)` and returns.
+- On CPU with a want it compares and stops. The CPU smokes use this to exercise the stop. CPU TF32-on pool md5 at seed 5, CE, K 600: 1944443eb06534e5d6f4bccbdc3d63fd, not the GPU pin, as expected.
+- The exception path was run on both callers (sections below).
+
+### Existing callers when the new helpers are not used
+Every existing caller of bso.py reaches only make_pool, run_soap, run_muon or main.
+- make_pool and run_soap are unchanged.
+- run_muon gains two meta keys. pool_md5 reads `pool[0].cpu()` bytes: no RNG, no arithmetic on the step path.
+- main gains one print line and two json keys.
+- No existing code reads the new keys or parses that line:
+  - repro_ok and check_repro grep `^ARM` (exactly one) and `end/floor`; the new line starts with "POOL MD5" and contains no gate stop word.
+  - d1_scale and muon_replay load saved states by key (`params`, ...), and extra keys are ignored.
+- Saved Muon state files made after install will have new md5s. Existing pinned states are untouched.
+
+My own identity check (scratch clone at HEAD 378b6dc with the staged files committed, CPU, `env CUDA_VISIBLE_DEVICES= YDEV=cpu`, `bso.py 20` with a SOAP arm 0.02 and a Muon arm 0.04/0.16 with saved states):
+- 1 thread, installed vs staged: the held-out histories of both arms are identical; end/floor is 2.5605 / 2.3082 for both versions; the params of the saved Muon states at 0, 10 and 20 are equal bitwise. The staged json and states carry only the two extra keys (pool md5 5fce8106 for K = 20 on CPU).
+- 4 threads, installed twice: the histories differ (SOAP end/floor 2.5588 vs 2.5591; Muon 2.3081 both, histories not equal). This is pre-existing CPU thread nondeterminism (reduction order with OMP threads > 1), present with the installed file alone. am4's 2.5589 vs 2.5595 is the same effect.
+- It does not weaken the identity claim:
+  - At 1 thread the installed file is deterministic and the staged file reproduces it bitwise.
+  - The diff adds no arithmetic on any step path.
+  - The GPU's bitwise reproduction is checked separately, by check_repro after install (below).
+
+### M1–M4 against the staged set
+- M1 partial:
+  - Done: bso.main's print and json; every saved Muon state.
+  - Not done: SOAP-state saves (d6_onestep.replay, a1late_state, bestgain_save; bso.py saves no SOAP state).
+- M2 met: one helper, make_pool_at. D1 and S5COMMON call it; no copy.
+- M3 met for s5c_readout: the overlap pool and the shadow draws are at the replay's flags (S5COMMON_code.md).
+- M4 met: the INVESTIGATE word is on the mismatch line. D1 exits 9 (wrapper 6); S5COMMON exits 8.
+
+### Ruling on M1 partial and the unchanged replay callers: a recorded follow-up, not a must for this round
+A must needs a path by which a wrong number or a silent mismatch can happen now.
+- The second look (c0a57c4) traced the 29 other pool and replay callers. Every one builds its pool at the image default, the setting under which its reference was saved, or checks its states bitwise against pins.
+- Only d1_scale and s5c_readout were AFFECTED, and both are fixed in this set.
+- With no other caller changing the flag before make_pool, no recorded or pending run can draw a different pool today. What is missing is a guard against a future change, so this is not a must.
+
+OPEN ITEM TF32POOL-F1 (owner of the assignment: the active administrator; check: the code auditor, in each owning task's code round):
+- (a) Move every remaining replay or extension pool to bso.make_pool_at with its reference's md5 and flag: tb_split.py replay, d3_scale.py replay, d4_onestep.py cmd_replay, a1late.py replay (which p7i2 reaches through it), p1_rough.py replay, muon_replay.py, d6_onestep.py replay, bestgain_save.py, and bestgain_grid.py BG_TRAINCHECK.
+- (b) Record pool_md5 and tf32_flags in every SOAP-state save: d6_onestep.replay, a1late_state.py and bestgain_save.py.
+- Deadline: in the next code round of the task that owns each file, and before any of those replays runs under code that sets the flag before make_pool.
+- It matches theory's follow-up #10.
+- Until it is closed, my code-row checklist adds one item: any new or changed code that sets a TF32 flag before a pool or replay draw must use make_pool_at with a pin, or it FAILs.
+- Pins: P6 Muon CE seed 5 and F1c/F20 SOAP CE seed 5 share 718b0b1b (same seed, K, B and loss; S5COMMON_theory.md). Other seeds and losses have no pin yet.
+
+### What the CPU run cannot show, and the GPU check that covers it
+1. The GPU pool md5 is 718b0b1b under make_pool_at(True).
+   - check_repro after install runs `bso.py 600` at CE seed 5 with the image default, and its log now prints `POOL MD5 <md5>`. It must read 718b0b1b, which also checks the F1c/F20 inference directly.
+   - Then the `POOL MD5 OK 718b0b1b…` line of the first gated run of each task: s5c_readout13_ce_s5, and d1_repro.
+2. The overlap counts on the real pool: the OVERLAP/SETS line of s5c_readout13_ce_s5, the first run after the fix (contract rev 1.4 L35).
+3. GPU bit identity of bso.py:
+   - check_repro must print REPRO OK 1.3642. It is needed after install anyway, since md5_bso changes and repro_ok refuses older logs.
+   - d1_repro's 150 → 160 bitwise replay with the TF32 regions on.
+
+### Re-signs after install (bound to USES; my check of am4's list)
+Re-sign at the install HEAD:
+- S5COMMON: bso, s5c_readout, run_s5c, d1_scale and run_d1 are all in USES.
+- D1: bso, d1_scale and run_d1.
+- P7i2 and Tb: bso. Both have pending runs.
+- D6: bso.
+- BESTGAIN: bso, only if it runs again; BGPRIOR gets its own code round.
+- D4: bso only. Its USES has no d1_scale or run_d1; that was a mislabel in am4's list. Fold the re-sign into code_r25.
+Correction: D3's USES does hold bso, d1_scale and run_d1, but D3 is finished. Re-sign it only if it runs again.
+Tasks with no USES bind the whole tree (P1, P6, P7, OH1v4, OH1v4MSE, OH1v5, MSEgap, OH1r3) and are finished: re-sign only if they run again.
+Before any of these runs, the GPU node needs a fresh check_repro (REPRO OK) after the install, because md5_bso changes.
+
+Verdict on the bso.py machinery (M1 partial, with M2–M4 met): PASS. Findings for its next revision, none blocking:
+- S1: tf32_set's docstring and the 'medium' edge.
+- Open item TF32POOL-F1 as written above.
+Install by the active administrator; signs follow at the install HEAD.
+CODE: PASS

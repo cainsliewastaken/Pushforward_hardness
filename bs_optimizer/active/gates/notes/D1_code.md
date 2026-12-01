@@ -172,3 +172,93 @@ QUOTE: bs_optimizer/bench/d1_scale.py | INLINE COPY: replace by `import measerr`
 BENCH_TREE: 1d8de9de38ce2068d77b412b22fa2fb8adb23902
 CODE: PASS
 SIGN gate=D1 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=62a588cb2c9641e18a9623e25661e0c6 bench_tree=1d8de9de38ce2068d77b412b22fa2fb8adb23902 runs=bcec6e9bfb4da818ac03b484faabbdcb uses=1ecd81b5b0f0d772b62ed7ad1b09a155 items=R-H1,R-H1b,R-H3,R-H10,R-H13
+
+## Delta audit, rev 2.7 (TF32 regions and pool md5; staged with TF32POOL code_r01) — code_auditor:cam (expert fork), 2026-12-01
+Dispatched by the code lean administrator, term 3. Review only: no install, no sign, no GPU, nothing committed. One round with TF32POOL_code.md (the bso.py helpers) and S5COMMON_code.md.
+RULES_AT: 66e622a HEAD: 3cb8a50 FRAME_DIFF: read (CHARTER/SWARM_SETUP 2026-12-01 appendix only; no change to the code row)
+Scope:
+- Staged in `$SCRATCH/hn_logs/held/machinery/tf32pool/code_r01/`: d1_scale.py 6143fa07, run_d1.sh 4835f7d4 (755), bso.py 9b09d4b0.
+- Installed: d1_scale.py 5227b20f, run_d1.sh b7b86967. The D1 code_r27 staging (b938f9d8 / b78d7903) was never installed, so I diffed against the installed files. That diff covers r27's items and this set's together.
+- Contract rev 2.7 is 41ee190f68f8c6aa795a3842546ca5af (on disk it matches the pin). Its "Sets and flags (rev 2.7)" (L79–L83) is read against the code below.
+- Theory's decision: fb06096, D1_theory.md "Replay diagnostic 2026-12-01 and rev 2.7 decision".
+
+### Every changed line, traced
+d1_scale.py:
+- L1–L3 and L19–L25 docstring: rev 2.7, the marker and the TF32 regions.
+- L39–L40: CONTRACT changed to rev 2.7 41ee190f; POOL_MD5 = 718b0b1b (L81).
+- L96–L97: YPOOL_MD5 is refused unless YMODE=smoke.
+- L140–L152 `class tf32(on, phase)`:
+  - It saves matmul allow_tf32, sets it, logs `TF32 <bool> | phase <name>` and appends it to RES["tf32_phases"]. On exit it restores the saved value, exceptions included.
+  - It sets only cuda.matmul, as L80 names. cudnn stays at the image default, as installed.
+- L343–L359: muon_step's batch, forward, backward, moments and opt.step are inside `tf32(True, "reference: muon_step ...")` (L80). After the block only the flop count and an elementwise d are computed.
+- L861–L863: run_measure asserts that matmul is off on entry and logs the readouts phase (L82).
+- L904: main sets matmul off (L82, the default for D/A/F and every readout).
+- L911–L919: POOL = bso.make_pool_at(K_RUN, True, want) inside `tf32(True, "reference: POOL = bso.make_pool_at")`.
+  - want is the pin, or YPOOL_MD5 / None in smoke.
+  - On PoolMD5Mismatch it records got and flags and calls stop("POOL MD5 MISMATCH", ...).
+  - L920 then skips the replay and the readout (L81: "checked before the replay").
+- L922–L924: replay(150, 160, 160) inside `tf32(True, "reference: replay 150 -> 160")` (L80).
+- L934: RES["complete"] = True moved inside the else branch. The behaviour is the same for scale/ehat, and repro sets it in its own branch.
+
+run_d1.sh:
+- L2 header; L21–L22 contract pin changed to rev 2.7.
+- L78: the provenance grep gains POOL MD5 and TF32 FLAGS (M4).
+
+No line traces to none.
+
+### The three TF32-on regions against L80–L82
+- L80: "POOL construction (bso.make_pool), the replay 150 → 160, and muon_step (batch k+1 = POOL[kB:(k+1)B], Muon's d_k and m^Mu)".
+  - These are exactly L914–L915, L923–L924 and L344–L359.
+  - replay() is called only at L924. muon_step is called from the scale and ehat paths (L472, L700), and its body is inside the region.
+- L82, everything else at off:
+  - main sets off at L904, before anything is drawn.
+  - make_pool_at restores its flags on exit, and each tf32 block restores the saved False.
+  - run_measure asserts False on entry (L861) and draws D, F and A after it.
+  - POOL is read at only two places: L343 (muon_step's batch k+1) and L381, inside replay() (def L369). Both are inside on-regions, so no off-phase code touches the pool.
+- L81: the md5 is pinned and checked before the replay, and a mismatch stops with `POOL MD5 MISMATCH`.
+  - bso prints the column-0 line `POOL MD5 MISMATCH: got … want … INVESTIGATE`, and d1_scale adds `STOP POOL MD5 MISMATCH: …`.
+  - Exit 9 (L947: RES["stop"] set). The wrapper's L82 maps a non-zero RC to exit 6, after provenance.
+  - The INVESTIGATE word reaches the run log and, through L78, the provenance.
+- L83, "Both settings are logged per phase":
+  - On: logged at each entry (pool, replay, every muon_step).
+  - Off: logged once, at run_measure's entry. The return to off after each muon_step is not logged; it is guaranteed by the class.
+  - WORDING S-D1: log `TF32 False | phase readouts (resumed)` in tf32.__exit__ when the restored value is False, so every phase boundary is in the log.
+
+### My CPU runs
+Login05 CPU, `CUDA_VISIBLE_DEVICES= YDEV=cpu`, in a scratch clone at HEAD 378b6dc with the staged files committed.
+- W1: YPOOL_MD5 in a non-smoke mode (repro). Refused at import, exit 1, no output.
+- W2: the wrapper with an existing YOUT. `ABORT: … exists (never overwritten)`, exit 3.
+- Forced mismatch, smoke, YPOOL_MD5 = 0…0:
+  - Phase `TF32 True | phase reference: POOL = bso.make_pool_at`, then `POOL MD5 1944443e… | TF32 FLAGS at the draw {on, on, 'high'}`.
+  - Then `POOL MD5 MISMATCH: got 1944443eb06534e5d6f4bccbdc3d63fd want 0…0 INVESTIGATE` and `STOP POOL MD5 MISMATCH: … no replay, no readout`, exit 9.
+  - results.json: complete False, the stop recorded, pool_md5 {got, pinned 718b0b1b, checked_against, flags}. No replay, no readout.
+- repro mode on CPU, real pin: `POOL MD5 MISMATCH: got 1944443e… want 718b0b1ba5c9ac500396aa6699f3d693 INVESTIGATE`, STOP, exit 9.
+  - A real mode cannot run on CPU: the pin fails closed.
+- smoke, no YPOOL_MD5, exit 0:
+  - Pool on, `POOL MD5 NOT CHECKED (cpu)`.
+  - `TF32 False | phase readouts …`, then `TF32 True | phase reference: muon_step k=150 …` at each call.
+  - RULE1 selftests OK, then D1 SMOKE OK.
+
+### What only the GPU can show
+- `POOL MD5 OK 718b0b1b…`. Also check_repro's `POOL MD5` line, the same pool (CE seed 5, K 600, default flags).
+- The bitwise 150 → 160 replay with the TF32 regions on. This is d1_repro's REPLAY line (the D1 diagnostic reproduced it at 0 / 0).
+
+### Shoulds (WORDING, non-blocking)
+- S-D1, above.
+- S-D2: run_d1.sh L75's unset list does not include YPOOL_MD5. d1_scale refuses it outside smoke anyway (W1), and runq's env -i drops it, so this fails closed. Add it for symmetry.
+- S-D3: the L78 grep matches `TF32 FLAGS` (the pool line) but not the `TF32 <bool> | phase` lines. Add `TF32 (True|False) \| phase` so the per-phase record also reaches provenance; it is already in the log and in results.json's tf32_phases.
+
+### Before the first gated run (not code; for the active administrator)
+The RUN line d1_repro writes YOUT=$SCRATCH/hn_logs/bso_D1/d1_repro, and that path, d1_repro.log and d1_repro_provenance.txt exist from the 2026-11-30 run (RUNS L475, exit 6). As written, the wrapper aborts there (L17, "exists", exit 3).
+- Move the three aside (for example `.run1`, recorded in RUNS as before), or give the RUN line a new YOUT (which changes runs=).
+- The RUN lines and runs= bcec6e9b are otherwise unchanged by this code.
+
+### Verdict on the staged rev 2.7 delta
+- The code implements contract 41ee190f L79–L83: three TF32-on regions exactly, off elsewhere, the per-phase log, the md5 assert before the replay, and the stop reaching the wrapper as exit 6 with the INVESTIGATE line in the log and the provenance.
+- The pool goes through bso.make_pool_at, which passed in TF32POOL_code.md. No line traces to none.
+
+Rev 2.7 delta: PASS. Sign at the install HEAD:
+- The RUN lines are unchanged.
+- The USES md5s (bso, d1_scale, run_d1) and the bench tree change.
+- First run a fresh check_repro on the GPU node, and clear the d1_repro output path.
+CODE: PASS
