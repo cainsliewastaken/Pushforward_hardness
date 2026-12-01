@@ -179,3 +179,64 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H0c
 ROW: FAIL
 SIGN gate=T6BIAS role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 1.3 delta (round 4), closed row, 2026-11-30 — contract md5 72a2d7e273afeb0d46aa83457a89b48b
+RULES_AT: 1919c28 HEAD: 97bf180 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md md5=72a2d7e273afeb0d46aa83457a89b48b
+Frame diff read since 1919c28 (CHARTER/SWARM_SETUP; BEST_STEP, AUDIT_RUBRIC, WORKER_GUIDE unchanged): incl. "Per-step causes first", "Every open why gets a test at once", "Structural vs wording vs code", "Structural changes after a pass", "R is not the focus".
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+  - obeyed: the jackknife and the SE use moments of the logged readings only; no distributional form (L15–16).
+- L189: - The per-mode form of the expected residual for cross-entropy.
+  - obeyed: the object is ppool's per-tensor gain against Thm 3(i)'s window target (DESIGN M3 truncation), not a CE per-mode statement (L14).
+- L191: - Anything about more than one step or about the final loss.
+  - obeyed: a per-step estimator property; outcome A/B routes OHCE's per-step account (L9–10), no multi-step claim.
+
+## R-H0p (whole rev 1.3): PASS
+- Target (L14): Thm 3(i)'s target over the SAME trailing window W = t−T..t−1 (oh1.py L355–363). The theory's estimator target, computed, not a design option. Against it there is no lag, so the round-1 lag mismatch cannot arise. Allowed.
+- Bias proper (L15): within-window jackknife of the raw ratio − applied b effect + clip effect. A computed estimate of Thm 3(ii)'s ratio bias, with its order (O(T⁻²)) and hypothesis (readings uncorrelated across steps) stated. It is not presented as a theory quantity. Allowed.
+- Original SCORED lines stand; new labels t6bias_ce / t6bias_mse (L4). Allowed (round-1 W1 kept).
+- No SE / T < 3 → "hypotheses fail" (L16, L23). Allowed.
+- Outcome A/B (L9–10) routes OHCE's early account to the target (D4/BESTGAIN) or to the estimator. This is the owner's "per-step causes first" rule. Allowed.
+
+## Round-3 findings against the diff (rev 1.2 03fe7aeb -> rev 1.3)
+- S3 (reference effective count for unequal flanks): FIXED by removal. The decision path has no flanks, M, B, D, coverage cut or reference count (L14 "no flanks, M, B, D or coverage cut are needed"; grep: the only "flank" left is L17's fallback, below). The fallback is used only when (a) is not computable. It reports a total offset labelled "hypotheses fail", with seed SE, and gates nothing on a reference count.
+- W6 (the "±" on bias_lw): FIXED (L30: "the old comparator's spread with no SE; it is not an error bound").
+- W7 (early why stays open): FIXED (L5 WHY-OPEN line with its test). k < 52 is now read under (a) (L17), not excluded.
+- W8 (CHANGES unclassified): FIXED (L48–53, every item classified).
+
+## Classification check (CHANGES L48–53)
+- Item 1 (reference swap) STRUCTURAL: correct. Item 2 (reader and outcomes) STRUCTURAL: correct. Item 3 (predictions) STRUCTURAL: correct. Items 4–6 WORDING: correct.
+
+## New finding
+- S4 STRUCTURAL (R-H1; contract L16, L22, L24, L5): the SE that decides "meets"/"exceeds" (rule 3) and the WHY-OPEN test (L5: "≤ max(1e-3, 2 SE)") has two different definitions. L16: "SE: across tensors and seeds, with stated dof (CE 3 seeds, MSE 2 …), plus the jackknife's own variance". L22: "compute the mean bias proper and its SE over steps with T ≥ 3". Adjacent steps' windows share T−1 of their T readings, so an SE over steps that treats steps as independent is not the SE of the per-tensor-phase mean: it is understated by roughly √T. Rule 3 would then call "exceeds" where the estimator meets, which is the comparator fault this task exists to remove. The contract states no overlap correction.
+  - Fix (text): define rule 3's SE once, per tensor and phase, as the across-seed SE (dof 2 CE, 1 MSE, stated). Alternatively use an over-steps SE with the effective count (phase steps)/T stated as [truncation: overlapping windows treated as blocks of T]. Make L16 and L22 say the same thing.
+
+## WORDING (non-blocking)
+- W9: L15 "does not bias the jackknife at first order": with drift inside W, the leave-one-out values also carry the spread of the reading means. That enters the jackknife bias estimate at second order in the relative drift, largest at small T (early k). State that residual and its order beside the k < 52 rows (the size against 1e-3 is the theory row's R-H2a).
+- W10: L17's fallback uses "gw − R" but R is no longer defined in rev 1.3. Define it (the right-flank ratio of sums) or name the rev 1.2 definition.
+- W11: L9 outcome A "ruled out as the cause" should read "ruled out (preliminary; CE 3 seeds, MSE 2)" (R-H11 label; it is not a closure).
+
+## Row (changed parts)
+- R-H0c: NOT_DONE_BEFORE. Not a repeat. OHCE measures held-out contrasts at fixed k (OHCE_theory.md L191: k = 100 +0.0352, SE 0.0097). T6BIAS reads the estimator's bias against its window target from the same saved logs: a different object, cited as the reader (L8, L43). tm5's decomp.py and T6BIAS12_check are cited (L44); jack.py's values are labelled preliminary (L30, L37). MSEgap and OH1v5 are not re-measured.
+- R-H9: PASS. Neither outcome closes anything (W11 is a label).
+- R-H14: PASS. Same task, new revision with new content.
+- R-H5: PASS. Lookups (L40–45) present; summary md5s and the SCORED line refs (OH1v4_theory L260, OH1v4MSE_theory L215) match.
+- R-H1: FAIL (S4).
+- R-H3: PASS. The jackknife's order O(T⁻²), its hypothesis, and b as first order are stated (L15). W9 adds the drift residual.
+- R-H4: N/A (no optimizer comparison).
+- R-H11: PASS. CE 3 and MSE 2 seeds, reported per seed, preliminary (L16, L26). W11 is wording.
+
+Fixes required (STRUCTURAL):
+1. S4: give rule 3's SE one definition (across seeds per tensor and phase, dof stated, or over steps with effective count phase/T stated). Make L16 and L22 agree.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md | compute the mean bias proper and its SE over steps with T ≥ 3
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md | SE:** across tensors and seeds, with stated dof
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md | so no flanks, M, B, D or coverage cut are needed
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md | Drift inside W redefines the target and does not bias the jackknife at first order
+DECISION: whether the estimator's own early bias can account for the early gain gap (derived 0.23–0.35 above the fixed 0.1)
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0c
+ROW: FAIL
+SIGN gate=T6BIAS role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
