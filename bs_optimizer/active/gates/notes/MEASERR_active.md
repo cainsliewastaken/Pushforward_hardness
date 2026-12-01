@@ -34,3 +34,24 @@ ROW: BLOCK
 SIGN gate=MEASERR role=active rule=R-H00 verdict=FAIL by=active_admin:am3 contract_md5=cd731796e4b6f33b582592e357951130 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
 SIGN gate=MEASERR role=active rule=ROW verdict=BLOCK by=active_admin:am3 contract_md5=cd731796e4b6f33b582592e357951130 items=R-H00,R-H6
 CONSOLIDATED: PENDING (theory, closed, knowledge)
+
+## Delta round on rev 1.1 (am3 signing fork, 2026-11-30)
+RULES_AT: 1708912 HEAD: 3bf22b5 FRAME_DIFF: read (no change since the rev 1 entry above)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1733_active-admin_MEASERR-one-step-error-rev1.1.md
+DECISION: the error and decision rule that D1, D3, D6 (and every later one-step contract) cite instead of their own
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1733_active-admin_MEASERR-one-step-error-rev1.1.md | Estimated step sizes; the band rule always applies.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1733_active-admin_MEASERR-one-step-error-rev1.1.md | r_max = √(the citing contract's η precision) (r² ≤ precision; ±10% → 0.32), a contract parameter, not a fixed number.
+Verified: md5 2231d8437be93ac665a0ded0e7f75eba at HEAD 3bf22b5 (committed f44c6ca); rev 1 → 1.1 diff read in full.
+- R-H0p (whole rev 1.1): PASS. (a) per-unit contrasts, "[exact; F independent of everything selected on it]"; (b) "[exact, moment identity, no law]"; (c) clipped points "cap-set, may have left R (BEST_STEP L19; CHARTER L390)", cap kink indeterminate unless scored on the real loss; (e) the 3-dof factor "about ×1.7 at the 90% level" and any normal-quantile reading are "labelled convention, never a theory result (BEST_STEP L23)"; Scope "one step at a fixed state; no §8 L191 claim". F's iid draw is labelled "[truncation: n → ∞]". No theory object treated as a choice; no bar.
+- S1 (rev 1, R-H00): RESOLVED. (c) "the band rule always applies"; the "≫" switch is gone: the propagation limit "SE_η ≳ 2|N'/N''|" is now a stated fact with "no contract uses propagated SE for a decision", not a branch. The adoption step is honest: "a citing contract whose rule is not equivalent gets a STRUCTURAL round", equivalence judged by the theory master, one shared bench module.
+- R-H6 (rev 1): RESOLVED. r_max = √(precision), "a contract parameter, not a fixed number".
+- R-H00: PASS. Decision unchanged; precision "correct, with hypotheses stated and marks right"; effort medium, justified; stop condition clear (E12 merged, D1/D3/D6 cite by section). One shared module audited once lowers the code-audit load.
+- R-H0a–c / Needed?: PASS (L30–34; adds P7 bootstrap, OH1v5 block SE, KG1 floor, C9/ACCOUNTS (7) lesson).
+- R-H5: PASS (Lookups L36–42, failure cases with note lines; no duplicate of E1–E11 or DERIV S5). R-H8: PASS (agent effort; CPU check, seconds; tm4's predictions L47–48). R-H10: PASS (no GPU; CPU on login05, CHARTER "Where code runs"). R-H13: N/A. R-H14: PASS. R-S3: PASS.
+- WORDING (non-blocking): W4 (c) replaces D3 rev 3.4's and D1 rev 2.3's s_A clause by the five-point "below" rule, so both will need a STRUCTURAL round on adoption (as the contract says); name that in the adoption bullet so the round is planned, not discovered. W5 (b)'s check input is D6's staged smoke, whose per-sequence loss file may not exist yet (km2 found none in RUNS.md); keep "else a synthetic table" as the fallback.
+R-H00: PASS
+SIGN gate=MEASERR role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=2231d8437be93ac665a0ded0e7f75eba runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=MEASERR role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=2231d8437be93ac665a0ded0e7f75eba items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CARRIED: 2231d8437be93ac665a0ded0e7f75eba roles=closed,knowledge | closed cm (ROW PASS on cd731796): rev 1.1's closed-area content is cm's own W1 (P7 bootstrap, OH1v5 block SE cited) and W3 (equivalence judged by the theory master) applied as asked, plus the C9/ACCOUNTS (7) lesson added to R-H0c with the verdict NOT_DONE_BEFORE unchanged; no repeat, closure, on-hold or history changes. knowledge km2 (ROW PASS on cd731796): the knowledge-area additions are km2's own items applied as written (KG1 floor as the (d) default; post-merge relabels F18/F19/F20 "not decided under E12", F8/F11/F12 "readout only", matching MEASERR_knowledge.md L43–44; scope excluding end-loss SEs, km2 W3; check input file named with md5 at check time); no new fact relied on and no estimate of a measured quantity added. Structural changes 1–6 are in the theory area.
+CONSOLIDATED: PENDING (theory tm5)
