@@ -206,3 +206,60 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=BESTGAIN role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tmB contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0a
 ROW: FAIL
 SIGN gate=BESTGAIN role=theory rule=ROW verdict=FAIL by=theory_admin:tmB contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0p,R-H1,R-H2a
+
+## BESTGAIN rev 1.3 delta theory row (theory_admin:tmb, fork, 2026-11-30 18:31)
+RULES_AT: 7d8eaea HEAD: 0e48da5 FRAME_DIFF: none
+- Audited: active/inbox/2026-11-30_1827_theory-admin_BESTGAIN-rev1.3.md, md5 ab1f5b52e3b19b4f1a55234d299364d3 (verified). Author theory_admin:tm5. Signer id now theory_admin:tmb (lowercase; the coordinator's registration; same instance as the tmB lines above). Read: rev 1.3 in full and its diff with rev 1.2 (e3c4739c); bench/oh1.py md5 d627076d… (= the cited code) L1001–1005, L1044–1071; ARM lines of bso_OH1_v4_mse/mse_s5_a1.log (capset=pool) and bso_OH1_v4_ce/ce_s5_a1.log (eta=jvp xfit=1 xsep=1 gain=ppool, no capset flag → default batch cap; to be traced).
+- RULINGS: as in my rev 1.2 section (L9, L21, L22, L23, L189, L191), re-checked on the whole revision: all obeyed. L9/L19: the cap is "the estimate of the edge of R (E10)" (W1 applied); L23: moments only, per-direction gain → OWNER QUESTION kept; L191: BG1 per step only, end/floor gaps facts-based.
+
+### R-H0p on the whole revision
+- Options (a)–(c) and BG1 unchanged in kind; allowed (rev 1.2 section). Per-step causes in order (target, estimator, readout, code); cause 3 now stated open at k ≤ 100 until T6BIAS runs (honest; no trajectory account).
+- New readings checked: (i) c(g) is the design's noisy ratio η̂* and design cap per (g, b), with the expectation in J̄ over b and its xsep reading — this is Th 9's conditional expectation of the step the design takes: allowed. (ii) fixed-c points outside the R estimate are classified "left R or unclassified" and excluded (E10 item 5): allowed. T0 branches only on resolved signs: allowed.
+- R-H0p: PASS.
+
+### Delta check of S1–S4 and W1–W4 (against the diff, re-derived)
+- S1 — RESOLVED. L11: η̂* = num/den with num = −â₁ on the step's xsep sequences, den the GN uᵀGu on the batch subset (oh1.py L1044–1071 confirmed at d627076d: num = −a1h from xfit/xsep, den on nj sequences, es = num/den; L805 forces decay=0, c=1, so η̂* is the logged eta_star); cap 0.999·ρ̂₃₂ on the design point set per (g, b) (MSE pool+xsep, CE batch); BG4(a) restated with the oracle form as the noiseless special case (L20); T0 uses logged design values (L34). Re-derivation: for a fixed c the order-1 objective is −c·x·Am + ½c²mᵀAGAm (u = −Am); with c = η̂* random given 𝓘_{t−1} the target is E_b[Φ₁ at c(g, b)], not a function of E[η̂*] — the contract's "its expectation over the reading enters J̄" (L20) is the right object.
+- S2 — PARTLY RESOLVED; reopened as S2′ below. The bracket (neighbours ∪ 2-SE set) and unimodality-as-hypothesis are right; the refinement cannot cover wide brackets.
+- S3 — RESOLVED with one wording item (W5). ρ̂₃₂(u(g)) recomputed per (g, b) for (ii); out-of-R points labelled and excluded; curvature first (a ≥ 2·SE(a)), else bracket only; probe SE in the agreement test. Checklist (b): the delta-method vertex SE is used only with a ≥ 2·SE(a), i.e. relative curvature error ≤ 0.5; the neglected second-order term is O((SE(a)/a)²) ≤ 0.25 relative, and the vertex SE is compared with 0.05 only after that — acceptable for a check that is not decision-bearing for option (a); state this limit (W6).
+- S4 — RESOLVED. L34: per-sequence paired SE; ΔΦ₁ at the logged (fixed-number) η̂* is linear in the per-sequence means ḡ·u and uᵀGu, so the per-unit contrast is exact (no ratio, no delta method); "indeterminate" within 2 SE; branches on resolved states only; < 2 resolved → "untested by T0".
+- W1 applied (L20 "the estimate of the edge of R"). W2 applied (L17: m = 1, one scalar gain per tensor). W3 applied (L42 truncation label, probe SE). W4 applied (L34 cap-set caveat).
+
+### New findings
+S2′ (STRUCTURAL; R-H2a, R-H6): the refinement cannot meet the stated precision for an argmin at or above 0.3, and a better method is affordable.
+- "Pass 2 refinement at spacing 0.025 across the bracket of Pass 1's argmin (its two grid neighbours), ≤ 4 extra g per state" (L40). Pass 1's neighbour brackets are (0.15, 0.3) around 0.225 (4 new points at 0.025: fits), (0.225, 0.47) around 0.3 (9 needed), (0.3, 0.7) around 0.47 (15 needed), (0.47, 1) around 0.7 (20 needed). With ≤ 4 points the Pass-2 spacing there is ≥ 0.05–0.1 and the bracket of the Pass-2 argmin spans ≥ 0.1–0.2, so "resolved" (span ≤ 0.1) is impossible by construction wherever g†_step ≥ ≈ 0.3 — the region the proposer itself predicts for MSE k=300 ([0.15, 0.47], L50) and where ppool sits at the early CE/MSE states.
+- 0.025 itself: R-H6 PASS as a measurement parameter (span ≤ 0.1 needs neighbour spacing ≤ 0.05; 0.025 leaves room for the 2-SE union); it is disclosed and the decision does not depend on its exact value. The fault is the count cap, not the spacing.
+- Fix 1: refine until the bracket's spacing is 0.025 (e.g. Pass 2 at 0.05 across the Pass-1 bracket, Pass 3 at 0.025 across the Pass-2 bracket: ≤ 8 + 2 extra g per state for brackets ≤ 0.4, ≤ 11 + 2 for (0.47, 1)), and re-price M1c/M1d. Worst case per MSE state ≈ 13 g × 8 b × (850.4 + 72) F ≈ 9.6e4 F (≈ +5 min each at 2.4 s per cap); labels stay < 1 h.
+- Checklist (b) on the bracket: no first-order form is used — the bracket rests on paired contrasts read directly and on unimodality; near the argmin the contrasts between points 0.025 apart are second-order small (≈ ½a·0.025²), so the 2-SE union will often widen the bracket; that is an honest "unresolved", not a breakdown.
+
+WORDING (non-blocking):
+- W5 (L40, (ii)): "points with c ≥ 0.999·ρ̂₃₂(u(g)) are ... excluded from the fit" — say that a g is excluded as a whole if any batch b leaves R at it; excluding single (g, b) cells makes J̄(g) a mean over the batches that stayed inside, a selected (biased) subset, and breaks the pairing across g.
+- W6 (L42): state the vertex-SE limit (first order; second-order term up to ≈ 0.25 relative at a = 2·SE(a)).
+- W7 (L41): define "a non-unimodal pattern" by a resolved interior maximum (a point above both of its neighbours by > 2 SE); unresolved wiggles do not count.
+- W8 (L11, L39): CE's design cap is the default (no capset flag in ce_s5_a1.log's ARM line); the code audit traces which radius the CE runs used (rsub batch set, L1005 root_R) before M1d.
+
+### Row (delta)
+- R-H0 PASS (Decision L9–14, DECISION line L9; Needed? L57–60; Lookups L62–64).
+- R-H0a PARTLY_ANSWERED as before (BG1 by definition; BG2 re-derived, CONFIRMED; BG4 at the design's noisy scale and cap, BG3 and g†_step not given).
+- R-H00 PASS: next decision, precision ±0.05 / 2-SE sign, effort medium with reason (L13); cost class vs new cost: 8.6e5 F ≈ 1.3e14 flops, ≈ 45 min in four labels each < 20 min (recomputed: M1a 3.26e5, M1b 1.01e5, M1c 3.45e5, M1d 8.6e4 F; 384 × 2.4 s ≈ 15 min caps) — medium, proportionate to the main theory line's decision; S2′'s fix adds ≈ 1–2e5 F, still medium.
+- R-H1 PASS (S1 resolved). R-H1b (code to trace): oh1.py L1044–1071 (η̂* per (g, b) with b's own xsep set), L805, L1001–1005 and L1122–1130 (cap, MSE capset=pool radius on pool256+xsep; CE default radius, W8), ppool L336–385, the m⁻ save point after transport; bestgain_save.py read-only; bestgain_grid.py: ν_b = ĝ_b − m⁻ in SOAP's basis, c(g, b) recomputation, ρ̂₃₂(u(g)) per (g, b) for (i) and (ii), refinement rule, the W5 exclusion; 32-probe diag(QᵀGQ).
+- R-H2 PASS. R-H2a FAIL (S2′). R-H3 PASS (W2, W3 applied). R-H6 PASS (0.025, ±0.05, 0.1, 2 SE, 8 batches, 32 probes disclosed; the 0.999 guard owner-allowed; option (c) interim).
+- R-H7 PASS: quantities read — ĝ_k (T6BIAS's open early-bias why is named as cause 3, open, an input; ĝ_k is read as the gain used); the design caps (pool+xsep; not F21's batch-only MSE estimate); msegap_B misses and OHCE k100 are routed here and T0 is their test.
+- R-H8 PASS: proposer predictions numeric and restated (L47–53); cost in flops and wall (L55).
+- R-H11 PASS: seed 5 preliminary; second seed required before adoption (L44). R-H14 PASS (new structural content).
+- Proposer triggers: covered by this task; no new proposal.
+
+### Theory prediction, restated for the new objects (tmb; basis BEST_STEP Th 3.1 (edge along û(g)), O4, BG2, msegap_B facts, 1 seed, preliminary)
+- T0 with the logged design values: C1 matches every resolved sign 5%; C3 matches every resolved sign 45%; C3 indeterminate at k=300 40% (contrast ≈ 1% of the decrease).
+- M1 (i) at the design's noisy scale and cap: MSE k=100 bracket within [0, 0.15] 70%; MSE k=300 within [0.15, 0.47] 60%; resolved (span ≤ 0.1) at MSE k=300: 45% with S2′'s fix, ≤ 15% as written. Sign J̄(ĝ_k) − J̄(0.1): MSE k=100 > 0 85%; MSE k=300 < 0 55%. The design's scale noise (xsep numerator) favours smaller g further than the oracle scale would (a noisier u from larger g lowers den-weighted η̂* and the cap): the (i) bracket sits at or below the oracle-scale optimum at every state, 65%.
+- (ii): curvature resolved at MSE k=300 55%; ≥ 1 g ≥ 0.47 excluded as out-of-R at MSE k=300 60%.
+- CE k=60, 100: |ĝ_k − g†_step| > |0.1 − g†_step| at both 60%; CE k=300 both inside the bracket 50%.
+
+Required fixes: 1 (S2′). WORDING W5–W8 at the next revision.
+
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step
+QUOTE: active/inbox/2026-11-30_1827_theory-admin_BESTGAIN-rev1.3.md | Pass 2 refinement at spacing 0.025 across the bracket of Pass 1's argmin (its two grid neighbours), ≤ 4 extra g per state
+QUOTE: active/inbox/2026-11-30_1827_theory-admin_BESTGAIN-rev1.3.md | points with c ≥ 0.999·ρ̂₃₂(u(g)) are labelled "left R or unclassified" (E10 item 5), reported, and excluded from the fit
+R-H0a: PARTLY_ANSWERED
+SIGN gate=BESTGAIN role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tmb contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 items=R-H0a
+ROW: FAIL
+SIGN gate=BESTGAIN role=theory rule=ROW verdict=FAIL by=theory_admin:tmb contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 items=R-H2a
