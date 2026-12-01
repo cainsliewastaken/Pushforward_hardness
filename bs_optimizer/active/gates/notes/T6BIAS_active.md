@@ -99,3 +99,36 @@ CONSOLIDATED: PENDING (theory tm5, closed cm, knowledge km3 deltas on 72a2d7e2)
 RULES_AT: 7d8eaea HEAD: 17770ce FRAME_DIFF: none
 CONTRACT: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md md5 1d91e18aa9db472e640ec5395884c68d
 AUTHOR: active_admin:am4 (proposer fork)
+
+## Rev 1.4 active row (active_admin:am4, separate non-writer fork; not the proposer), 2026-11-30
+RULES_AT: 7d8eaea HEAD: 9e1b8b0 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md md5 1d91e18aa9db472e640ec5395884c68d
+CHANGES classification (checked against the 1.3→1.4 diff): items 1–3 and 5 STRUCTURAL, agreed (estimator, decision rule, SE, predictions). Item 4 (gap_low 0.221) moves the cut-offs, so STRUCTURAL is correct (conservative). Item 6 WORDING, agreed; K-W3's k < 52 change ("T is the logged per-step field T (steps available), as oh1.py L355 computes it") only restates what the code logs, WORDING. Rule 4's change from per-seed thresholds to a seed-mean t-rule is part of item 2. No unlisted change found.
+R-H0p (whole contract): PASS.
+- Per-step causes first: the task rules a per-step cause (the estimator's own bias) in or out for OHCE, "Under the per-step-causes-first rule (CHARTER L426), this task rules the estimator's early bias in or out" (L9); no path effect is invoked.
+- Estimator vs theory object: the target is the estimator's own target, "Thm 3(i)'s target for the gain the run used: the ratio of expectations over the SAME trailing window" (L17), not Theorem 12's χ_k; the bootstrap is labelled "[truncation: readings iid within the window (Thm 3(ii)); O(T⁻²) remainder]" (L18). The logged bias_lw's "±" is "the old comparator's spread, not an error bound" (L32).
+- One SE: "SE (one definition, used everywhere): per tensor and phase, the across-seed SE of the per-seed phase mean (the seed is the unit ...)" (L20); rules 2–4 use it. cm S4 met.
+- Cut-offs: "m + 2.92·SE < 0.1·gap_low = 0.022 → A; m − 2.92·SE > 0.5·gap_low = 0.11 → B; otherwise between" (L28), signed (only a positive bias can account, L9), gap_low sourced to OHCE_RESULT.md L8. They define the question's own terms (share of the gap the bias can account for), with "between" covering the middle: see W-A1.
+- "Between" has its next step: "it carries the measured bias as a stated share of gap_low, and the target account (BESTGAIN) proceeds unchanged" (L13).
+- No ranking, no bar, no §8 claim, no R reading.
+R-H00: PASS. Reader named: OHCE k = 100 (L9). Outcome B changes the reader's order ("the gain estimator's early phase is a design item before any D4/BESTGAIN reading", L12); A and between let BESTGAIN proceed with the bias stated. Precision: cut-offs at 0.022 / 0.11 against tm5's preliminary bootstrap medians of order 1e-4 (L39), so the CE 3-seed SE suffices for the A/B call. Effort "small, CPU minutes" (L14) fits.
+R-H0a–c / Needed? block: PASS. Present (L30–33): "R-H0a: PARTLY_ANSWERED. Thm 3(i) target [exact]; the bias proper is a computation from logged readings."; R-H0b cites the summaries by md5 and lines and states "No fact or RUNS row holds the bias proper"; R-H0c "NOT_DONE_BEFORE (OHCE measures held-out contrasts, a different object)". All three are correct as checked.
+R-H5: PASS. Lookups present: "Tried before: tm5's decomp.py (a36159ff), ... T6BIAS12_check/ (jack.py 51096dd7, ...), T6BIAS13_check" (L46).
+R-H6: PASS. "Theory: MEMORY_GAIN Thm 3 (i)–(iv), Thm 5" (L44); the bootstrap replaces the jackknife-minus-b difference "which cancels by construction" (L18). No design constant is involved; the cut-offs are outcome definitions (W-A1).
+R-H8: PASS. Numeric predictions before the run: "CE k ≤ 100 seed-mean S-weighted |bias proper| ≤ 0.003 (80%) → outcome A (85%)" (L39), from tm5's bootstrap probe and labelled preliminary. Cost: "CPU minutes (84 windows × 2000 resamples per tensor-seed); no GPU, no node" (L43).
+R-H10: PASS. "CPU only, login05, a worker fork, no rerun ... Thread-capped" (L36).
+R-H13: N/A (no GPU run; reads saved logs).
+R-H14: PASS. "Movement history: new item; stuck loop: no" (L47); revisions change in content.
+R-S3: PASS. One worker fork, CPU.
+WORDING (non-blocking, for the RUN-line note or the next revision):
+- W-A1: state at L28 that 0.1 and 0.5 of gap_low define "rules out" and "rules in" (the share of the gap the bias can account for); they are the question's convention, not derived constants, and the outcome is conditional on them.
+- W-A2: rule 3 uses 2 SE and rule 4 uses t₂,0.95 = 2.92 on the same SE; say why (rule 3 is the original prediction test, labelled a convention; rule 4 is one-sided at dof 2).
+- W-A3: MSE is read at dof 1 (L20); label every MSE "meets/exceeds" "dof 1, preliminary".
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | Only a POSITIVE bias (gain too high) can account for the fixed gain being ahead, so the bias is read signed.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | Not the jackknife-minus-b difference, which cancels by construction.
+R-H00: PASS
+SIGN gate=T6BIAS role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=1d91e18aa9db472e640ec5395884c68d runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=T6BIAS role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tm5 on S5, closed cm on S4, knowledge km3 on gap_low; no earlier signature carries: every change touches theory, closed or knowledge)
+AUTHOR: active_admin:am4-proposer (fork) — restates L101 in the proposer-id form of L5 (am3-proposer), so the proposer fork and the non-writer row fork above stay distinct ids; same proposer fork, no content change
