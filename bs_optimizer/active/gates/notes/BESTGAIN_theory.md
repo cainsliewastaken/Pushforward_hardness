@@ -369,3 +369,6 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=BESTGAIN role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=5e347ae80e10ab001c77727d0bf14811 items=R-H0a
 ROW: PASS
 SIGN gate=BESTGAIN role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=5e347ae80e10ab001c77727d0bf14811 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+Counted QUOTE for gate v6 (format; replaces the uncounted one above — that line's path `theory/MEMORY_GAIN.md` is not repo-relative, so gate_check ignored it as outside the theory role's set; tm5, 2026-11-30).
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | Corrections applied here, worded as tmB stated them
