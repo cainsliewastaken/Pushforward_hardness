@@ -461,3 +461,5 @@ Inline copies: D1 (d1_scale.py 5227b20f…, e12_point L396-400) still reads ">0.
 test_measerr.py on CPU: MEASERR TESTS OK (0 failed) (theory5/D3_installed_check/test_measerr_out.txt). Nothing else in the diff touches a theory quantity.
 ROW: PASS
 SIGN gate=D3 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=93809a460ebdbe7c29380364ca64a0b9 items=R-H1,R-H1b,R-H2a,R-H3
+
+SCORED: d3_repro | lane REPRO OK; F20 corner a at θ_150 to 1e-6 rel, TF32 off; pass `D3 REPRO OK` (contract rev 3.6 L38) | REPRO OK (lane, login03); D3 REPRO OK (corner a at θ_150 ≤ 1e-6 rel, TF32 off: allow_tf32 False, precision highest); F1c check 15/15 exactly equal, max rel 0; 8549 F (1.29e12 flops), rc 0, exit=0; PROVENANCE UNCHANGED; code d3_scale.py b54f8005…, measerr.py 4fda6844… = traced; log $SCRATCH/hn_logs/node/d3_repro.log | held | reproduction check passed as predicted (theory_admin:tm5)
