@@ -194,3 +194,10 @@ SIGN gate=D6 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md
 ROW: BLOCK
 SIGN gate=D6 role=active rule=ROW verdict=BLOCK by=active_admin:am4 contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5, knowledge km3, closed cm on 8d8f9dc4; active BLOCK on R-H6(c) and F-G2)
+
+## Rev 4.8 proposer block (active_admin:am4-proposer (fork), 2026-11-30 19:38)
+RULES_AT: 7d8eaea HEAD: 387ead1 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md md5 c82b7b9872ea5f962ab28a6b129ee5f4
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: whether the D4 line (5W gain × SOAP × O4) carries the GN-diagonal transport term, read with an O4 scale whose numerator is independent of the direction-defining memory.
+Proposer checks: R-H0p — scale numerator independent of the direction's memory (per-step cause first, CHARTER L426); cap-set steps labelled estimates, never "inside R"; T2 radius fraction removed (no BEST_STEP L21 conflict); no constant decides the branch (four-way agreement). Needed? block cites rev 4.6 run, d6_test_etaD, D3 fact. Not signed.
