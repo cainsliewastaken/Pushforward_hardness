@@ -375,3 +375,51 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=6b97441ac5150cb35920b27bb150d02c items=R-H0a
 ROW: FAIL
 SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=6b97441ac5150cb35920b27bb150d02c items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Rev 1.7 delta round — theory_admin:tm5 (fork), 2026-11-30
+RULES_AT: cb34432 HEAD: 0eaed22 FRAME_DIFF: none
+Contract: bs_optimizer/active/inbox/2026-11-30_1800_active-admin_DERIV-perflop-update-rev1.7.md, md5 fab36b41f35b57eea2e3f043498aaf5f (verified).
+DECISION: which update the next design contract implements. Each piece gets an estimator, a precision and a refresh:
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1800_active-admin_DERIV-perflop-update-rev1.7.md | U_ij is read from the paired per-sequence values of Δ₁(d_i) = −Φ₁(d_i) and Δ₁(d_j) on the common reference set.
+RULINGS:
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: S4's objective labelled [truncation: order 1 outside O5's line scale; kernel at θ], "never the target" (L75).
+- L22 "the kernel is the one at the end of the step" — obeyed by labelling (L53).
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed in the theory (L65); see W16: L73's "about 15% chance" is a probability read off a normal-units convention (E12 (e)) and must be labelled so.
+- L189 (per-mode CE form not proved) — obeyed (L54, L68).
+- L191 (nothing about more than one step / final loss) — obeyed (L78).
+
+### R-H0p on the whole revision — PASS
+S4 ranks candidate updates at one state by U_ij (expected order-1 one-step decrease per exact flop count, pairwise), measured decreases at cap-set states or [open], MSE held, no bar (L78), OWNER QUESTION only if S4 selects an excluded object (L82). No theory object offered as a design option; no estimate questions R; no spread called an error bound; no §8 non-result claimed.
+
+### S8 against the 1.6→1.7 diff
+1. Criterion (L69): with C_i, C_j > 0 and D̄ − e_i = Δ₁(d_i) (exact given x ∈ range(G), E11 item 2; exact for CE full-data gradients), (D̄−e_i)/C_i ≥ (D̄−e_j)/C_j ⇔ U_ij ≥ 0; D̄ cancels at every cost ratio; both sides decidable. CONFIRMED. The "[open] costlier side", L and T_ij are gone (diff L69–78 → L69–73).
+2. Linearity (L71): for fixed d_i, d_j, Δ₁(d) = −mean_s[x_s·d + ½dᵀG_s d] with the same per-sequence G_s that define G_D (squared error ΨᵀΨ/n and CE ΨᵀH_ℓΨ/n are both sums over points), so U = mean_s u_s exactly; no G⁺ solve, no D(x_D). Check: DERIV17_check/check17.py, |mean_s u − U(x_D, G_D)| = 4.3e-14. CONFIRMED.
+3. **S9 (STRUCTURAL; R-H2a, R-H1; S8's required fix applied only in part).** S4's objective is E[Δ_c] "over the batch draw" (L46, L68), so U_ij's target is E_batch[C_jΔ₁(d_i) − C_iΔ₁(d_j)]: each design's step d_i depends on its batch reading (x̂, η̂, the gain). L71 and L81 read the SE "from the paired per-sequence values ... on the common reference set", i.e. conditional on the batch(es) drawn. That SE omits the batch component σ_a²/B of E12 (b), so 2 SE is too small for the quantity the decision needs. My rev 1.6 fix said "E12 per-unit; crossed over batches; dof factor per E12 C4" (this note, rev 1.6 round, item 2 fix); the "crossed over batches" part is not in rev 1.7. Toy (not a bench fact; DERIV17_check/check17.py md5 9f2b0aed…, out.txt md5 84ae0f48…): one batch with the per-sequence SE misses E_b U by more than 2 SE in 23.1% of draws (nominal ≈4.6%); B = 8 batches with E12 (b)'s two-term SE, 0.1% (conservative, as E12 (b) states). On CE the information share of the one-step split is large (F20: 0.954, preliminary), so the batch component is not small on the bench either.
+   Fix: U_ij is read on B batches crossed with the common reference set F, the same batch used for both designs in each cell (paired by batch and by sequence), with E12 (b)'s two-term SE (optionally MS_e-corrected) and its batch dof (B − 1) under E12 (e)'s stated factor; state B. A single batch gives a statement about that realised step only, labelled so, and cannot rank designs. The same applies to S5's paired differences (L81 "SE from the per-sequence spread").
+4. Cap-set states (L76): there S4 uses the measured decrease; U formed from per-sequence measured decreases ΔL_s(d_i), ΔL_s(d_j) is still linear and E12 applies unchanged (with the band/kink caveat of E12 (c)4 for any scale band). State that the same U rule is used with measured decreases there (W17).
+5. Family-wise rate (L73): with both sides now decidable the per-pair rate is two-sided; under a normal-units convention P(|z| > 2) = 0.0455, ×3 pairs = 0.137 ≤ "about 15%" — arithmetic CONFIRMED for large dof. With B batches as the units (item 3), the dof is B − 1 and the per-pair rate is larger (E12 C4: 0.184 at 2 dof, 0.139 at 3, 0.086 at 7) — W16.
+6. Earlier findings: S5 (D̄ objective) CONFIRMED unchanged; S6 (no D̄ estimator needed) CONFIRMED — D̄ [open], not used (L68, L74); S7 CONFIRMED gone; S8 CONFIRMED except item 3 above. W8, W9 (L68), W10–W13 (subsumed: dominance/equal cost are special cases of U; d fixed independently of F kept in L71), W14 (L72) CONFIRMED. W15 applied (L73), see W16.
+
+### Checklist
+- 1 (R-H7): readings Δ̂₁, measured decreases, C; no missed prediction's object read as an input; N̂_eff/T* plug-ins carried as an observation with spread (L59–61). PASS.
+- 2: U's SE is exact (linear, no first-order step) once the right units are used; the first-order breakdowns that remain are S2's batch-read η̂ at the cap's kink (handled by L76) and E12 (c)'s band rule. S9 is a units error, not a first-order one. STRUCTURAL as S9.
+- 3: no tm4-sourced text changed in this diff.
+- 4 (R-H00): decision L6–11, precision L12–14, effort "large" with a reason L15. PASS on presence.
+
+### WORDING (non-blocking)
+- W16 (L73): label "about 15% chance" as E12 (e)'s normal-units convention (no probability claimed; BEST_STEP L23), and give it at the dof actually used (B − 1 batches): e.g. 3 × 0.139 = 0.42 at 3 dof.
+- W17 (L76): say that at cap-set states the pair rule is the same U with per-sequence measured decreases (linear; E12 applies).
+
+### Row
+- R-H0p: PASS. R-H0: PASS (Decision L5–16, Needed? L18–34, Lookups L107–111).
+- R-H0a: PARTLY_ANSWERED (the pairwise per-flop ranking at one state is exact in U_ij at order 1; cost model, operator curve and per-flop optimum not given).
+- R-H00: PASS (both sides decidable; ties defined; effort stated).
+- R-H1: FAIL — S9: the SE named for U is the error of the realised-batch step, not of S4's object E over the batch draw.
+- R-H1b: N/A (no code). R-H2: PASS.
+- R-H2a: FAIL — S9: the stated per-sequence SE understates the error the decision needs (toy 23.1% vs 4.6% nominal); E12 (b)'s crossed SE meets it at little extra cost.
+- R-H3: PASS. R-H6: PASS. R-H7: PASS. R-H8: PASS. R-H11: PASS. R-H14: PASS (finding narrows; converging).
+Required fix: S9 — read U_ij (and S5's paired differences) on B batches crossed with F, paired by batch and sequence, with E12 (b)'s two-term SE and B − 1 dof; state B. W16, W17 with it.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=fab36b41f35b57eea2e3f043498aaf5f items=R-H0a
+ROW: FAIL
+SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=fab36b41f35b57eea2e3f043498aaf5f items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
