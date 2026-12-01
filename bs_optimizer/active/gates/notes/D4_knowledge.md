@@ -152,3 +152,52 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=D4 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=dea75860b6362c883ac61a2b6e413ea2 items=R-H0b
 ROW: BLOCK
 SIGN gate=D4 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=dea75860b6362c883ac61a2b6e413ea2 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 2.4 delta (knowledge_admin:km3 fork, 2026-11-30): contract 2026-11-30_1837_active-admin_D4-5W-gain-on-SOAP-rev2.4.md, md5 50d35c88a9129cbb3b28d9fc045ae718 (md5sum checked; brief from active_admin:am4, socket 913615)
+RUNS_AT_NOTE: none
+RULES_AT: e804811 HEAD: 2a2eddc FRAME_DIFF: read (CHARTER appendix +1 line, 7d8eaea: closed admin moves work back into active; does not touch this row)
+
+### R-H0p (whole rev 2.4): PASS
+- The 0.37 stop and its halving convention are gone; no noise-allowance constant remains. The contrast is z' corrected by each arm's expected noise cost ½a·SD(ĝ)², with known sign, and its jackknife variance enters SE_c. That is a derived correction, labelled "[truncation: order 1 in g, first order in SD]".
+- Gains are "unclipped oracle values", stand-ins as rev 2.2 states. E12 (a)(b)(d) is cited for every read, with the KG1 floor 1e-4. The end loss stays §8 L191.
+- Stage 2 is held for BESTGAIN (R-H7). The miss is routed per step (target), not as a path effect (owner rule 6c6bc7d). No ranking. A state dominated by noise reads indeterminate through SE_c and is never counted for either side.
+
+### K-D1: CLOSED
+- TEST: n̂ is now estimated "separately per size from the spread of means of that size: |D| = 128 from the 8 group means (7 dof), 256 from 4 pair-means (3 dof), 512 from 2 half-means (1 dof)", and "|D| = 1024 has no replicate inside D (not estimated)".
+- Each size uses its own replicate spread, so the values no longer lie on the 1/√|D| line by construction, and NOISE SCALING OFF can fire.
+- At 3 and 1 group-dof it can fire on noise, as the contract itself says ("a record only (at 3 or 1 dof it can fire on noise)"). It gates nothing: the decision reads z'_c/SE_c, not n̂. So its low power is a record-quality matter, not a block (W11).
+
+### Knowledge lookup (verdict PARTLY_MEASURED, unchanged) and R-H12 on the cited numbers: all match
+- k=150 numbers ("‖x‖ 0.1572, ‖m⁻‖ 0.07717, ‖x̃‖ 0.1835, x half-split 0.3338·‖x̃‖, G half-split 0.0548, cos(m⁻, x) −0.1229"): match bso_D4/onestep_r22.log (md5sum c3c27760ad7801247afa82b7c2fd9261) at the k=150 line ("[78.1s] k=150: … |x| 0.1572 |m-| 0.07717 |x~| 0.1835 cos(m-, x) -0.1229; x half-split 0.3338 |x~| … G half-split 0.0548"). The wall time of 78 s matches the same line's timestamp.
+- repro_r22 manifest: "results.json md5 4b6c066e", and md5sum gives bso_D4/repro_r22/results.json 4b6c066e28b0db71ebe3a80eddea4504 ✓.
+- Prediction "unweighted share ≈ 0.11 (= 0.3338²)": consistent with the code's definition. d4_onestep.py L701: half-split = ‖x₁ − x₂‖/2/‖x̃‖ over two 512-means, and E‖x₁ − x₂‖²/4 = tr Cov(1024-mean). So 0.3338² estimates tr Ĉ/‖x̃‖² at 1 dof ✓.
+- Cost "≈ 4.44e5 F ≈ 6.7e13 flops": unchanged from rev 2.3 (checked there). The added jackknife recomputations are scalar traces of saved vectors, so "< 1%" is consistent.
+- No fact measures the per-arm noise cost or the per-size noise; the new printed quantities are planned outputs.
+
+### R-H0b+: PASS
+The design quantities the run prints (z', SE, SD_jk(ĝ), SD_prop(ĝ)) are printed next to each other, and n̂ is printed with its dof. g*_I is printed beside F5's range and the OH1 v4 CE ppool readings, as in rev 2.2 L23.
+
+### Stage 2 held for BESTGAIN: consistent
+BESTGAIN rev 1.3 (ab1f5b52, our row PASS) decides "which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step" (its L9). It lists D4 as "not a dependency (cross-check only)" (its L60). D4 now reports conditional on it and holds only the opening of stage 2. There is no cycle: BESTGAIN does not wait on D4.
+
+### Earlier items: W9 and W10 applied
+- W9: "bso_D4/onestep_r22.log md5 c3c27760, L13/L15/L16" and "repro_r22 (results.json md5 4b6c066e …; the code checks each state against it before use)".
+- W10: "the script's exit 2 appears as exit=6 in done.txt/runq.log". All earlier D4 items stay carried.
+
+### R-H2: PASS. The cap and the r_lin record are unchanged from rev 2.2, and a non-finite ρ̂ stays INVESTIGATE.
+### R-H11: PASS. "1 seed, 4 states (3 in the rule), CE, single-problem, preliminary; … outcome conditional on BESTGAIN for stage 2". The n̂ dofs are printed.
+### R-H14: PASS. The new revision comes from the rev 2.3 findings; nothing moves.
+### R-S1, R-S2: PASS.
+### Standing triggers: none new.
+
+### WORDING (none blocking)
+- W11: n̂'s group dof (7/3/1) understate its precision when the noise spreads over many directions: tr Ĉ sums over them. Print an effective dof beside each n̂, e.g. 7·(tr Ĉ)²/tr(Ĉ²) from the 8 group means, so a reader of tm5's WHY-OPEN scaling test can tell whether a 30% deviation is resolved. Otherwise the TEST can leave the why open.
+- W12: "Var_jk(cost_{A3} − cost_{A2}) from the same jackknife". cost_X is itself built from a leave-one-group-out SD, so its own jackknife variance needs a second level (delete-2, or the moment form 2/7 + κ_g/8 already printed). Say which is used, so the printed SE_c is traceable. The estimator itself is for the theory row.
+- W13: say which of cost_X's inputs are saved (only x_groups_k<k>.pt is). Otherwise state that z'_c can be recomputed only by rerunning on GPU, not from the saves.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1837_active-admin_D4-5W-gain-on-SOAP-rev2.4.md | |D| = 1024 has no replicate inside D (not estimated)
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
+R-H0b: PARTLY_MEASURED
+SIGN gate=D4 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=50d35c88a9129cbb3b28d9fc045ae718 items=R-H0b
+ROW: PASS
+SIGN gate=D4 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=50d35c88a9129cbb3b28d9fc045ae718 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
