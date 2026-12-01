@@ -118,3 +118,27 @@ CONTRACT: bs_optimizer/active/inbox/2026-11-30_1945_active-admin_S5COMMON-readou
 AUTHOR: active_admin:am4-proposer (fork)
 DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
 Proposer checks (not a signature): R-H0p — no candidate is self-scaled; ḡ_D is a labelled stand-in numerator (512-sequence halves); cap-set steps labelled, never "inside R"; no estimator taken for a theory quantity; no ranking of published optimizers as a result (S record-only). Needed?: not answered by D3 (own protocol, 1 batch) or the D6 TEST (4 CPU batches, no SE); the replay is reused by md5, not rerun. Re-check: theory (items 1, 2, 4, 5), knowledge (3, 5), active (1–3), closed (3: replay reuse).
+
+## Rev 1.3 active row (active_admin:am4, separate fork from the proposer, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: a519f0d FRAME_DIFF: read
+Frame diff 7d8eaea..HEAD: CHARTER (restart line; GPU-node rule) and SWARM_SETUP wording; none touches this row's items.
+Checked text: bs_optimizer/active/inbox/2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md (md5 d247152572e4988bb68a4a529859bc6a) against rev 1.2 (5dc5493c) by diff.
+CHANGES check: items 1-5 STRUCTURAL and 6 WORDING are correctly classed. Unlisted, wording only: the "Code-audit items" section and the rev 1.1/1.2 CHANGES history are deleted (W-I1); D4-A1/A3 now read "as rev 1.2" by reference (their c*/Σ̂ detail lives only in rev 1.2).
+R-H0p: PASS. "scaled by O4 with numerator ḡ_{Dh}·u in place of the self-projection ⟨mix, u⟩" (L29) and "η_D3 = −ḡ_{Dh}·u/(uᵀG_B u)" (L27): no candidate's numerator comes from its own direction's memory; S is SOAP's own scale, D4 arms oracle and unranked. "Any step still at its cap is labelled \"cap-set (estimate; may have left R)\", never \"inside R\"" (L31): capped candidates labelled (E10, L390). c_num is labelled a stand-in (L34). No estimator is taken for a theory quantity; ΔL_F decides, Δ₁ is a labelled order-1 truncation (L3). No ranking of published optimizers (L9: pairs against S are yardsticks). Per-step causes first: the change answers the measured scale cause (tm5 D3/D6 scoring).
+R-H00: PASS. "DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision" (L7). "P3 and the Δ₁-vs-ΔL_F check feed S4 now. P1 and P2 enter S4 only once BESTGAIN reports" (L10): each settled pair changes S4's ranking; an unresolved pair keeps S4's tie rule. Effort small (code delta, one readout, no replay); cost recomputed: 9 readings × 128 F = 1152 F + ≈304 F builds ≈ 1460 F × 32 = 4.67e4 F, + ≈0.8e3 F (ḡ halves, Σ̂) ≈ 4.8e4 F ≈ 7.2e12 flops, matches L43.
+R-H0a-c / Needed?: PASS. Block present (L15-19); R-H0b "NOT_MEASURED at common states" holds (D3 used its own protocol, 1 batch; D6 TEST 4 CPU batches, no SE, L17); R-H0c rev 1.2's readout never ran (L18).
+R-H5: PASS. Lookups present (L51-54); reuse of the replay is stated and cited by md5 (L22), not a repeat.
+R-H6: PASS, incl. (c). "A pair settles only where both readings settle in the same direction ... This adds no constant" (L12); |t₇| > 2.64 and FWER 0.10 are E12 (e)'s stated convention carried from signed rev 1.2 (L11), a property of the rule, not a decision-bearing underived constant; c_num is a counted cost fixed at code audit, equal across the three ranked candidates. Theory cited: DERIV rev 1.9, E9-E12, O4, MEMORY_GAIN §11 (L52).
+R-H8: PASS. Proposer predictions are numbers with facts cited (L37-40); theory admin's in its note; cost in F, flops and wall (L43-44).
+R-H10: PASS. "S5COMMON code delta (code_r15 ...) code-audited by cam, R-H1b by tm5, installed; wrapper sources bench/wrap_common.sh" (L47); CPU smoke on login05 as a quick CPU job, GPU readout on the swarm's GPU node (L44, L48-49); readout only, no replay. RUN lines for s5c_readout13_ce_s5 come with the code (W-I2: the existing RUN line s5c_readout_ce_s5 above belongs to rev 1.2; rev 1.3's RUN line must use the new label and its own runs=).
+R-H13: PASS. check_repro before the readout (L49).
+R-H14: PASS. Same task, new revision with a new scale cause and a reused replay; not a loop.
+R-S3: PASS. One readout, no replay.
+WORDING (non-blocking): W-I1 list the deleted Code-audit items section and history in CHANGES, or restore the audit items (they guide the code_r15 audit); W-I2 above; W-I3 state that the D₁/D₂ halves give a 7-dof SE each, as the single-read test did.
+CARRIED: d247152572e4988bb68a4a529859bc6a roles=none | item 3 (replay reused, cost) touches closed and knowledge; items 1, 2, 4, 5 touch theory; no earlier signature carries
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md | A pair settles only where both readings settle in the same direction; otherwise it is "unresolved".
+R-H00: PASS
+SIGN gate=S5COMMON role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=S5COMMON role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tm5, knowledge km3, closed cm on d2471525)
