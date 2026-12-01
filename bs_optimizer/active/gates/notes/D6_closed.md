@@ -252,3 +252,49 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=D6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0c
 ROW: FAIL
 SIGN gate=D6 role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 4.8 delta (closed row), closed_admin:cm fork, 2026-11-30 — contract md5 c82b7b9872ea5f962ab28a6b129ee5f4
+RULES_AT: 1919c28 HEAD: 91ea32c FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md md5 c82b7b9872ea5f962ab28a6b129ee5f4
+Frame diff read (CHARTER appendix and SWARM_SETUP additions as at rev 4.7's block, plus the one-GPU-node and CPU-anywhere rules); none changes this row's items.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed? L9/L21: obeyed. Rev 4.7's radius fraction s_c is removed; a grep of rev 4.8 for "0.5", "min ρ̂", "fraction", "s_c", "trust", "damp" finds only L22 (T2 text, citing L9/L21) and L60 (the CHANGES line recording the removal). The cap is still the labelled ρ̂₂₄ estimate and cap-set steps stay "cap-set (estimate; may have left R)", never "inside R" (L25). L191: one-step readout only; labels L52 (1 seed, 2 states, CE, preliminary). Obeyed.
+
+### R-H0p (whole revision)
+- Object unchanged from rev 4.7 (DECISION L6): transport's one-step gain over carried m at an O4 scale with an independent numerator; η*_D now carries "[truncation: order 1, R dropped]" (L21). Allowed.
+- Four-way agreement rule (L9): branch statistics read with the numerator from each half of D (D₁, D₂) × {all 64 batches, only batches not cap-set in either arm}; a state counts for (A)/(B) only where all four agree, else (C) (L9). It is a decision rule that can only withhold a decision ("disagreement can only withhold a decision"); the SEs inside each reading are the crossed SE (L8) and E12 (c) (L20, CARRY cm W10), and agreement is not used as an error bound (C9) nor as replication: D₁/D₂ are a split of one draw on 1 seed, and L52 still labels 1 seed, preliminary (R-H11). No branch closes anything. Allowed.
+- (T2) (L22): "SOAP's own step length along each direction as the common scale for both arms at that state (a readout scale held equal across arms, not a cap or step rule; BEST_STEP L9, L21)". A labelled readout scale equal across arms, taken from the reference optimizer's own step, not the theory's step and not a bar; no radius fraction, damping or trust level remains anywhere. Allowed.
+- Cap and divergence per E10 item 5 (L25); no r_lin; no §8 claim. Verdict: PASS.
+
+### S1 (rev 4.7, STRUCTURAL, R-H9): fixed
+- Rev 4.8 L29 gives the routing in full for "(T3), or (C) at both states": label d6_onestep_ce_s5_branch, which matches the SCORED line at D6_theory.md L600 (and the WHY-OPEN/TEST at L610–611); reason "transport's one-step gain not resolved at an independent scale on 1 seed, CE, 2 states" (decision value, not "answered"); "D4's transport term stays undecided (not closed)"; revive triggers "a second seed or state, the MSE leg after MSEgap, or BENCH2 problems (Problem set)", each concrete and checkable; no closure and no "no effect" reading. OH2/OH3 stay on hold (L16). PASS.
+- Format note: the line sits in backticks inside a contract bullet; that is the planned text. SWARM_SETUP L43 puts the live `MISS-ROUTED: <label> | no task: <reason>` line in the task's gate note, at column 0, written by the scoring fork if the branch occurs. Carried to the RUN note (W28 below).
+
+### OWNER QUESTION (rev 4.7): lapsed
+- T2's s_c = 0.5·min ρ̂₂₄ and its 0.25 companion are gone; T2 now uses SOAP's own step length (L22), tm5's alternative (D6_theory.md L608). No BEST_STEP §0–§1 excluded item is a design input. The question lapses.
+
+### Earlier wording and the Problem set
+- W25 applied (L21 "η*_D [truncation: order 1, R dropped]"). W26 applied (L3 "most arm steps cap-set (k=150 64/60/64/60, k=500 53/56/52/56 of 64; onestep.log L6, L15)"). W27 applied (CARRY L55 notes RUNS L477's failed attempt; the rerun row is knowledge's).
+- Problem set restored (L43–44): CE now, MSE after MSEgap, BENCH2 problems only after their harness and tuned SOAP exist. PASS.
+
+### CHANGES classification
+- Items 1–5 STRUCTURAL (agreement rule; full MISS-ROUTED routing; T2 scale; TEST completion with r_η and cost; predictions), items 6–7 WORDING (Problem set restored; labels and cites): correct. The four-way rule and the T2 scale are STRUCTURAL, as required.
+
+### Row (changed parts)
+- Repeat check (R-H0c), NOT_DONE_BEFORE: the TEST completion re-reads the saved states and test_etaD for SE_η and r_η, new quantities; the GPU readout changes only the numerator and adds D₂ (difference and reason stated, L3, L16). Not a repeat.
+- R-H14: PASS; D6 stays active with new evidence (scored d6_test_etaD, D6_theory.md L656). R-H9: PASS (S1 fixed). R-H5: PASS (rev 4.6 cited as capped only, L3; TEST cited with its SCORED line). R-H1: PASS (η*_D, ḡ_{D₁}, ḡ_{D₂}, SOAP's step each named). R-H3: PASS (truncations L26; transport order a parameter). R-H4: PASS (published SOAP states; SOAP's step a readout scale, no bar). R-H11: PASS (L52).
+
+Findings: none STRUCTURAL. W28 WORDING: L52's reading "k=150 ≈ 0.008 vs 0.0012; k=500 ≈ 0.0010 vs 0.0008" should cite its source and arms: tm5's observation (D6_theory.md L625) gives "0.007 vs 0.0012" and "0.0013 vs 0.0008"; the test_etaD table gives dec_D 0.00805/0.00831 (awa/bwb) at k=150 and 0.00101 at k=500, with a09/b09 at 0.0025–0.0029 and 0.0009–0.0010; name the arms and say "4 batches, no SE". W29 WORDING: write the live MISS-ROUTED line at column 0 in the gate note when the branch is scored (SWARM_SETUP L43).
+QUOTE: bs_optimizer/closed/SUMMARY.md | No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug. Such a result is a fact with caveats, and the direction stays on hold
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md | D4's transport term stays undecided (not closed)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md | SOAP's own step length along each direction as the common scale for both arms at that state
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md | No threshold constant; disagreement can only withhold a decision.
+DECISION: whether the D4 line (5W gain × SOAP × O4) carries the GN-diagonal transport term, read with an O4 scale whose numerator is independent of the direction-defining memory.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=D6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=c82b7b9872ea5f962ab28a6b129ee5f4 items=R-H0c
+ROW: PASS
+SIGN gate=D6 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=c82b7b9872ea5f962ab28a6b129ee5f4 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
