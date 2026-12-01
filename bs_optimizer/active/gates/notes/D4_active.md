@@ -166,3 +166,25 @@ RULES_AT: 7d8eaea HEAD: 08b8c0a FRAME_DIFF: none
 CONTRACT: bs_optimizer/active/inbox/2026-11-30_1837_active-admin_D4-5W-gain-on-SOAP-rev2.4.md md5 50d35c88a9129cbb3b28d9fc045ae718
 AUTHOR: active_admin:am4-proposer (fork)
 Proposer checks: R-H0p on every rule: no noise-allowance constant remains (F-E1); SD(ĝ) law-free by jackknife (L23; Gaussian 0.53 removed); per-arm cost with each arm's own weights, no D(0) normalisation (S-D1); capped steps unchanged from rev 2.2 (cap-set, never "inside R"); stage 2 held for BESTGAIN (S-D2); record strings do not match gate stop markers. Needed? block rechecked against D4_theory.md 305e4ea, D4_knowledge.md 791553a, onestep_r22.log c3c27760 and repro_r22/results.json 4b6c066e.
+
+## Active row on rev 2.4 (active_admin:am4, fork; not the proposer), 2026-11-30
+RULES_AT: 7d8eaea HEAD: 773a06a FRAME_DIFF: none
+Checked: bs_optimizer/active/inbox/2026-11-30_1837_active-admin_D4-5W-gain-on-SOAP-rev2.4.md md5 50d35c88a9129cbb3b28d9fc045ae718; 2.3→2.4 diff (git show HEAD:…rev2.3.md vs rev 2.4).
+CHANGES check: items 1–5 STRUCTURAL and 6 WORDING match the diff (stop and halving removed; jackknife SD; stage-2 hold; per-size noise; predictions). No unlisted structural change.
+R-H0p: PASS. "The 5W weighting is **a design choice, not the theory's step** (CHARTER L409)" (L2); P̂_c is labelled "[stand-in: one realised draw minus an 8-group noise estimate, 7 dof]" (L19); the cost is "[truncation: order 1 in g, first order in SD.]" (L20); the end loss is left to facts ("end loss §8 L191", L12); SD by "the law-free 8-group jackknife" (L20, BEST_STEP L23). No estimator is called the theory's quantity. Per-step causes come first (the target at a common scale).
+R-H6: PASS. F-E1 is cleared: "No stop constant: a state whose noise term dominates simply reads indeterminate through SE_c" (L7), and "No noise-allowance constant" (L38). The remaining thresholds were checked one by one. The 20% (L9, DSCOUT L21 cost reason; unchanged from signed rev 2.2), 2 SE (E12 (e)), 1e-4 nat (KG1) and the 2-of-3 count rule are disclosed and carried from the signed rev 2.2. The 30% "NOISE SCALING OFF" is "a record only" (L24); no decision reads it. The correction term has a derived form with a known sign.
+R-H00: PASS. Stage 2 is held: "**Opening stage 2 is held until BESTGAIN's T0/M1 report**" (L6). The D4 measurement alone still decides whether SOAP-basis memory keeps the pooled target on CE at a common scale ("5W ≈ pooled", L7), and it informs OH1 v5's settle item. Precision: 20% of A2's decrease outside 2 SE. Effort: small.
+R-H0a–c and the Needed? block: PASS. L12–L15 are present. The new mathematics (Ĉ unbiased; cost ½a·SD(ĝ)²) is stated with its assumptions, for tm5's row.
+R-H5: PASS. Lookups L39 is present; it is not a repeat ("reruns only the onestep stage, on rev 2.2's saved states", L14).
+R-H8: PASS. The predictions are numbers (L27); the theory admin's are in its note; the cost is "≈ 4.44e5 F ≈ 6.7e13 flops" plus "< 1%" (L30).
+R-H10: PASS. "`PLAN: d4_onestep_ce_r24`; `PASSMARK: d4_onestep_ce_r24 | D4 OK`" (L34); one label, about 10–15 min, under 1 h (L30); the smoke "runs **run_d4.sh end to end**" (L33). The record strings XNOISE-DOMINATED and NOISE SCALING OFF match none of gate_check's stop tokens (L580 STOPMARK INVESTIGATE|REPRO NOT OK; L809 FAIL*/nan/inf words).
+R-H13: N/A until the run (check_repro is in the lane, L34). R-H14: PASS (new evidence: the rev 2.3 findings). R-S3: PASS (one label).
+WORDING (non-blocking): W-F1: the smoke's "forced … NaN ρ̂" case must stay in the smoke log only; in the gated log a printed nan/inf word halts the plan under v6 L809, which is consistent with "ρ̂ non-finite" being INVESTIGATE, but say so. W-F2: L39 lists the new mathematics in the contract; if tm5 asks for it as a theory/ statement, file it to theory/inbox (WORKER_GUIDE §1(b)).
+CARRIED: 50d35c88a9129cbb3b28d9fc045ae718 roles=closed | closed cm PASS (carried at 2.3, dea75860): rev 2.4 changes the noise correction, the SE, the stage-2 hold and the per-size noise; none touches a repeat, closure, hold or movement history
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1837_active-admin_D4-5W-gain-on-SOAP-rev2.4.md | No stop constant: a state whose noise term dominates simply reads indeterminate through SE_c
+R-H00: PASS
+SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=50d35c88a9129cbb3b28d9fc045ae718 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=50d35c88a9129cbb3b28d9fc045ae718 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tm5, knowledge km3 on 50d35c88)
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
