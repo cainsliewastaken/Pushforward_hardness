@@ -143,3 +143,54 @@ Fix (either):
   - else the MISS-ROUTED line.
   Label the outcome "S-weighted statistic, not the logged median".
 - (b) Route now with a corrected line. Name the statistic: "the logged median at k ≤ 100 is not decidable within runs or across seeds". Cite the resolved k ≤ 52 S-weighted reading (+0.13075, SE 0.00226, opposite sign, 2 seeds, preliminary, a different statistic and phase). Drop "only a third MSE seed changes it". Add the revive trigger "or the k ≤ 100 across-seed S-weighted check is run".
+
+## Result note (ends T6BIASMSE), closed row, 2026-11-30 — md5 a6cfb9b5092f3727ffdba110dcecaa79
+RULES_AT: 1919c28 HEAD: 2383f80 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md, md5 a6cfb9b5092f3727ffdba110dcecaa79
+RULINGS (BEST_STEP.md md5 38405903…, verbatim):
+- L23: "No distributional form (no Gaussian) is assumed." Obeyed: the t₁ = 12.71 two-sided critical value is a stated decision convention (ESTIMATORS E12), labelled dof 1, not a theory claim.
+- L191: "Anything about more than one step or about the final loss." Obeyed: the note reads per-step estimator bias on logged runs only; no end-loss claim.
+
+### R-H0p (whole note): PASS
+- "Not resolved" is never read as "no effect": L20 "not resolved", L25 "not resolved at dof 1" and "Descriptive only (not decided)".
+- The S-weighted sign disagreement is shown with both seed values and the across-seed SE (L21: +0.00722 / −0.01589, mean −0.00433, SE 0.01155, "seeds disagree in sign"); no mean hides it.
+- The k ≤ 52 reading is kept as a recorded observation (L24 reproduced; L29 sent to the theory admin as "a resolved sub-phase observation", early phase only); it is not erased.
+- Labels: L17 "2 seeds, logged runs, preliminary, single problem (yardstick_seq MSE)". No §8 claim; no bar; no closure.
+
+### Reasons check (every number against the files)
+- Script and phase: match_mse_k100.py md5 a6f287646c1030c7c8706e93b7a56838, diff md5 cfbc0ad2f652f88bf6479d11e348668f: the only change replaces the hard-coded 52 at both phase sites (old L18 "(K>1)&(K<=52)", old L25 "0<K[i]<=52") by KMAX (default 100). This settles my earlier W3: the k ≤ 100 run really covers k ∈ (1, 100]. out_k52.txt (9846b8a3c436917cf6f75a1a42acd537) reproduces tm5's match_mse_out.txt (53a3a2bf) L1–4 digit for digit; out_k100.txt md5 0b3e080bc13a31e15ce683832ab53b61. Inputs mse_s5_a1.json a0bf2041…, mse_s6_a1.json 18d2a1a1…, summary_v4.txt c356eea4…: all match on disk.
+- Logged miss: summary_v4.txt L34 "median -0.02395" (s5), L124 "median -0.0648" (s6). Matches note L3.
+- Decisive row (pre-registered in rev 1.1 L28 "Decisive row: matched median, k ≤ 100"): out_k100 "matched median: d seeds [-0.0171 -0.04327] mean -0.03019 SE 0.01308 | … two-sided(1dof) m-12.71SE -0.19641". Matches note L20 and the routing line.
+- Matched S-weighted: out_k100 "d seeds [ 0.00722 -0.01589] mean -0.00433 SE 0.01155". Matches L21. As-the-note row: "[-0.01296 -0.0365 ] mean -0.02473 SE 0.01177". Matches L22.
+- m: out_k100 "m_med: seeds [-0.00624 -0.00724] mean -0.00674 SE 0.00050"; bias_lw "blw_med: seeds [-0.02335 -0.0505 ]". Matches L23.
+- k ≤ 52: "matched S-wtd … mean +0.13075 SE 0.00226 | … two-sided(1dof) m-12.71SE +0.10202"; "matched median … mean +0.07446 SE 0.03954". Matches L24.
+- Every reason in the routing line is true: not resolved two-sided against 0.003; per-run bootstrap infeasible (99-step phase; T* phase medians up to 223.6 / 536.8, my rev 1.1 block); k ≤ 52 S-weighted resolved and opposite, not persisting at k ≤ 100 (seeds disagree); no reader (D4's MSE leg held; BESTGAIN reads the gain target).
+- Two small numeric slips (WORDING, below): the "|d| margin −0.196" label, and "15–27%".
+- s6 reproduction gap (L15, L30): the script's s6 bias_lw is −0.0505 against the logged −0.0648. It is labelled open and not used to decide. Checked that it cannot change the outcome: with the logged s6 value, d₆ = −0.05756, mean −0.03733, SE 0.02023, |mean| − 12.71·SE = −0.2198, still not resolved.
+
+### Proper end: YES
+- Withdrawal of rev 1.1's per-seed rule: a STRUCTURAL change after signing. It is recorded in the note (L2 "replaces rev 1.1 (18e08bbc)"; L7–8 "What changed", with the evidence F-N1 3a61c8f, theory S2 eb19b34, closed S2 on 18e08bbc), and the replacement is the fix (a) my rev 1.1 block offered. This note is itself the four-admin round on the change, so the change does not skip the gate. Acceptable.
+- Routing follows rev 1.1's own branch table: rev 1.1 L33 "seeds disagree, or any 'not decidable' → MISS-ROUTED", applied to the pre-registered decisive row.
+- MISS-ROUTED line (L28): column 0. Label oh1v4mse_T6_bias matches SCORED at OH1v4MSE_theory.md L215 and WHY-OPEN at T6BIAS_theory.md L280. Its reason is decision value ("no reader") with the evidence stated; it does not read as answered.
+- Revive triggers: two, both concrete and checkable. (i) "a design reads the MSE estimator bias": checkable at any contract audit. (ii) "a third MSE seed of the logged arm-1 run exists": checkable in RUNS.md, and the rerun command is named (KMAX=100, dof 2). "Only a third seed" is no longer the sole claim.
+- R-H9: no avenue closed. The MSE why stays open, routed with no task, and the k ≤ 52 observation goes to the theory admin. R-H14: not a loop (rev 1 → 1.1 → this note; each step changed the test, and this one computes). R-H0c: not a repeat (k ≤ 100 is computed here for the first time; k ≤ 52 is reproduced only as a cross-check).
+
+### On-hold effect: none
+- No settle condition moves: OH1 and OH1v5 (gain items, BESTGAIN), OH5 (measured-gain account) and MSEgap's WHY-OPEN are untouched. The estimator-bias size here (median m −0.00624 / −0.00724 at k ≤ 100) agrees with MSEgap_theory.md L864's "early corrected-estimator bias ≤ 0.033"; nothing contradicts it.
+
+### Findings
+- STRUCTURAL: none.
+- W21 (WORDING, L20): "|d| margin −0.196" is the signed margin mean − 12.71·SE from out_k100. The |d| margin is |−0.03019| − 12.71·0.01308 = −0.136. Either way not resolved; relabel the cell.
+- W22 (WORDING, L25): "m is 15–27% of bias_lw's size". The values give 26.7% (s5) and 14.3% (s6): write 14–27%.
+- W23 (WORDING, L15/L30): add that the s6 reproduction gap cannot change the outcome (computed above: −0.2198 margin with the logged value), so the open item is bounded.
+- W24 (WORDING/format, same as T6BIAS W20): the MISS-ROUTED line sits in the inbox note. Copy it at column 0 into the gate note (active or theory) under the scored label, so debt_check and the gate read it there.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md | Rev 1.1's per-seed block-bootstrap rule is withdrawn as infeasible
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md | matched median (decisive)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md | k ≤ 52 opposite-sign reading is sent to the theory admin as a resolved sub-phase observation
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md | revive if a design reads the MSE estimator bias, or a third MSE seed of the logged arm-1 run exists
+DECISION: Reader: none. The test closes or routes the open why oh1v4mse_T6_bias for the two logged MSE runs (CHARTER L427); no design reads the MSE estimator bias (D4's MSE leg is held, BESTGAIN reads the gain target).
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=T6BIASMSE role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H0c
+ROW: PASS
+SIGN gate=T6BIASMSE role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
