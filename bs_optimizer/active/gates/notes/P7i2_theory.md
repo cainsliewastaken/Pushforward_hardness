@@ -392,3 +392,28 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7i2 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0a
 ROW: PASS
 SIGN gate=P7i2 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0p,R-H00,R-H1,R-H2a,R-H6,R-H7,R-H8
+
+## Round 7 — P7i2 rev 1.6 delta (theory_admin:tm5 fork, 2026-11-30)
+RULES_AT: 6c6bc7d HEAD: 153cde4 FRAME_DIFF: read (CHARTER appendix: GPU-node rule, one theory admin, self-dependent estimates flag-then-judge db934d0; none changes this row).
+Contract: active/inbox/2026-11-30_2026_active-admin_P7i2-lag-convergence-why-rev1.6.md, md5 1d406bffaf0277cbcfacda92f5910b1e (verified); AUTHOR active_admin:am4-proposer — tm5 may sign. Diff vs rev 1.5 (1b276ac9) read in full.
+R-H0p (whole revision): PASS. ê(L) is E11's order-1 object (R dropped, kernel at θ_k a truncation), read at one state, 1 seed, labelled preliminary (L4, L9); 0.2 is now a printed label that nothing reads (L12) — no threshold presented as theory; nothing multi-step (§8 L191).
+CHANGE 1 (STRUCTURAL, the only one):
+- (a) R-H00 PASS. The result feeds DERIV's refresh L through E11 values with an interval, as a labelled interim "ê(L) ± interval at k = 400 (1 seed, 1 state, preliminary)" (L9); DERIV rev 1.10 L69 already values lags by E11 and holds ê(L)'s size [open] "until P7i2 is run and scored (R-H7)" — consistent. Precision: an ê error of ±0.05 moves −Φ₁ = D₁·(1 − ê)-type terms by ≤ 0.05·D₁, i.e. ≤ 5% of the order-1 decrease, inside DERIV's 15% (DERIV rev 1.10 L12). The unresolved-at-both MISS-ROUTED with revive trigger is pre-written (L11) — routing complete.
+- (b) The interval: rev 1.6 defines it as max(±0.05, spread to the other admitted, resolved legs at that L) (L16). Its components are solver/readout bounds — d's stop-residual bias ≤ 0.016 (W2/W12, E11 item 4) and the tolerance |Δê| ≤ 0.01 (detector) — plus the τ-leg spread; it is NOT a sampling interval (1 state, 1 seed: no seed-to-seed or state-to-state spread is in it). WORDING W16: label it "numerical/readout interval, not a sampling interval; seed and state variation not included".
+- (c) Citation check: "DERIV values lags by E11 (tm5's ruling)" — fair: my R-H0a in this note (L23) said DERIV should value a lagged operator by E11's ê(L) with no extra term and not wait on f_L. What is DERIV's, not mine: the per-flop use of ê(L) through PERFLOP Prop. 1.3 (O = D₁(1 − cos²_G)) and the refresh-L accounting (DERIV rev 1.10 L69–71). WORDING W17: cite it as "E11 valuation per tm5's P7i2 R-H0a; per-flop use per DERIV rev 1.10 / PERFLOP Prop. 1.3".
+- W14, W15 applied (L13, L33): confirmed.
+Independence flag (item 9′): admission baseline and ê(L) share d and ḡ — by design, stated (L15), admission only withholds. Note only.
+Prediction (replaces my round-6 side-of-0.2 rows; 1 seed, 1 state, CE, preliminary; basis: k = 500 τ = 1e-6 readings 0.125/0.555/0.930 and baseline 0.00084, not theory):
+- Admission: τ = 1e-6 admitted 92%; τ = 3e-7 admitted 94%.
+- ê(5) at τ = 1e-6: point 0.14, range 0.08–0.22 (75%).
+- ê(10) at τ = 1e-6: point 0.52, range 0.38–0.66 (70%).
+- ê(30) at τ = 1e-6: > 0.8 (80%).
+- Resolved (admitted, unclipped, half-width ≤ 0.05): L = 5 75%, L = 10 70%; both 55%, one 30%, neither 15%.
+- Legs converge within caps: τ = 1e-6 92%, τ = 3e-7 85%. Wall: t6 36–42 min, t3 38–45 min.
+Findings: none STRUCTURAL; W16, W17 WORDING (non-blocking).
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L) and its interval, read at one new state under a rule fixed before its data.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | (CHARTER line 393): with u = u_L = −G_{k−L}⁺ḡ "[stand-in: kernel lag L]" and G = G_k, ê(L) = 1 − cos²_{G_k}(u_L, d)
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7i2 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=1d406bffaf0277cbcfacda92f5910b1e items=R-H0a
+ROW: PASS
+SIGN gate=P7i2 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=1d406bffaf0277cbcfacda92f5910b1e items=R-H0p,R-H00,R-H1,R-H2a,R-H6,R-H7,R-H8
