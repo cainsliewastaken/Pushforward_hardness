@@ -91,3 +91,26 @@ CARRY-TO-RUN-NOTE:
 - cm W1, W2, W4, W5; active W1, W2, W4: applied in text (L9/L51, L4, L3, L19; L35, L45, L4) — no further action.
 PRECONDITIONS (before any GPU leg): RHOFIX installed (with gate v6, coordinator); the new solver (CG on G_{k−L} + δI via Av(…,"G"), known-spectrum test, per-(L, τ) logging, cap-set flag) code-audited by cam with tm5's R-H1b trace; Step 1 (log table, CPU) may run first.
 CODE-WORKER NOTE: stage the code in $SCRATCH/hn_logs/held/P7i2/code/ (log-table script; solver script importing a1late.py's operator, replay and lin_proj/nl_null; TRACE.md; RUN.md with RUN/PLAN lines in contract order L44 and the 60-min cut; login05 CPU smoke with cut sizes and a known-spectrum unit test), for cam's audit.
+
+## RUN lines (active_admin:am4 fork, 2026-11-30, after install of code_r16; BENCH_TREE 1d8de9de)
+RULES_AT: 7d8eaea HEAD: 63f4130 FRAME_DIFF: read
+Install check: installed bench/p7i2.py dc0437bf, p7i2_cg.py 5fc66628, p7i2_logtable.py 517b10b2, p7i2_unit.py dff71cd0, run_p7i2.sh ea30cedc (755), wrap_common.sh 7cf5f346 (755) = $SCRATCH/hn_logs/held/P7i2/code_r16/MD5SUMS, file for file; cam CODE PASS on this tree (P7i2_code.md L123, runs=8cf8149f).
+RUN: p7i2_solve_k500 | YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 YSMOKE=$SCRATCH/hn_logs/bso_P7i2/smoke_cpu ./run_p7i2.sh solve $SCRATCH/hn_logs/bso_P7i2/solve_k500
+runs md5 (installed gate_check runs_md5 over the RUN line above, no PLAN lines): 8cf8149f85bdc05d3c5e1093e7e92e44 = cam's CODE SIGN.
+RUN NOTE (carry items that bear on running; prose, not plan lines):
+- Plan: one gated label. Before it, on the login CPU (not a RUN line; its CUDA_VISIBLE_DEVICES= word fails the gated command shape): p7i2_smoke_cpu = `W7SMOKE=1 ./run_p7i2.sh` end to end, which writes the YSMOKE provenance the gated run checks (p7i2.py dc0437bf); then check_repro in the lane. No column-0 PLAN/PASSMARK lines are written: a single label needs no plan, and plan lines would change runs= from the value cam signed.
+- Pass: P7I2 DONE complete=True, NONFINITE 0, PROVENANCE UNCHANGED, exit 0. Stop: exit 3 (refusal, retryable, no residue via wrap_common), 5 (provenance changed), 6 (GPU busy, retryable), any INVESTIGATE.
+- tm5 W13 (rule implemented; contract Method 3 L35 wording "f_δ rises as τ shrinks" is superseded): q = f_δ(τ_lo)/f_δ(τ_hi); class (b) if q ≥ 0.8; near-null if 3·τ_lo/τ_hi ≤ q < 0.8 (κ = 3 disclosed, CLS_KAPPA); range-dominated below.
+- tm5 W-T4: at the gated τ pair (1e-6, 1e-4), κρ_τ = 0.03 is the near-null/range-dominated boundary.
+- Code-side (C-T2): f_δ at 20/50 rounds is read only if the printed NULLSHIFT bound ≤ 0.1·f_δ (NS_READ disclosed, not derived); NULL_TOL is logged only.
+- Lane: login-GPU class (≤ 1 h; ~50 min expected per the contract L11), coordinator-scheduled. Labels: 1 seed, CE, k = 500, preliminary; every step capped at the root-test estimate is "cap-set", never "inside R".
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1845_active-admin_P7i2-lag-convergence-why-rev1.4.md | the work is one read-only script plus one login-GPU lane of about 50 min expected
+Carry: closed (cm on 0bdad002 = rev 1, CONTRACT L3, am3 active SIGN L51 on 0bdad002, committed before am3's retirement) carries via CARRIED L78 + the am4 SIGNs below. Knowledge (km3 ROW PASS on 576d895d = rev 1.1) does NOT carry under the installed gate: rev 1.1 is not CONTRACT-named and no active SIGN binds 576d895d; am4 cannot honestly sign the active row of superseded rev 1.1. Fix: km3 re-signs R-H0b and ROW on 76185804 (CARRIED L78 records no change in knowledge's area since 576d895d).
+R-H00 RUN-CALL: PASS. Installed code is the audited code; the RUN line is cam's, byte for byte; runs= binds it; R-H0p on the run note: no estimator taken for a theory object, cap-set labelled, W13/W-T4 stated as the rule run.
+R-H00: PASS
+SIGN gate=P7i2 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=76185804e19107e0f14aac2bcd3a6da7 runs=8cf8149f85bdc05d3c5e1093e7e92e44 items=R-H00
+ROW: PASS
+SIGN gate=P7i2 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P7i2 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H00
+DECISION: what DERIV rev 1.8 S1/S3 (refresh L, L43; operator lag via M-op, L64) uses as the cost and the size of a lagged operator estimator.
