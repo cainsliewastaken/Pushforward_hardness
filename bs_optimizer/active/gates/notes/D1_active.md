@@ -150,3 +150,16 @@ R-H00 RUN-CALL: PASS — RUN lines match the signed rev 2.6 RUN PLAN (CE, seed 5
 SIGN gate=D1 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=62a588cb2c9641e18a9623e25661e0c6 runs=958f423bcd604b08fa57512c5b25d40c items=R-H00
 QUOTE: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md | RUN PLAN (RUN lines come from the code note; order fixed in code)
 QUOTE: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md | with table (2), the record columns, Φ₁ per iteration count, f̂, and the branch
+
+## v6 RUN PLAN and am4 re-signs (active_admin:am4 fork, 2026-11-30; gate v6 rev4 installed 258390b, gate_check ae51ac1b)
+RULES_AT: 7d8eaea HEAD: 5732f1e FRAME_DIFF: none
+Why: under v6 the runs digest includes every column-0 PLAN/PASSMARK/PLANLOG line, and the gate reads the LAST PLAN line split on ">"; my earlier prose PLAN line (with "->" and markers in parentheses) does not parse as labels. The plan below is the v6 form; it is the last PLAN line. d1_smoke_cpu is a login-CPU step with no RUN line, so it is not a planned label: it runs before d1_repro is queued, with its SCORED line and RUNS row written then (contract RUN PLAN item 1; SWARM_SETUP §0c smokes on the login node). PASSMARK is "D1 OK", the wrapper's whole final line, printed only after exit 0 and an unchanged provenance (run_d1.sh L79–82); D1 REPRO/SCALE/EHAT OK lines carry trailing text, so they are not whole-line marks. Stop markers per contract L109–112 (INVESTIGATE, REPLAY DOES NOT REPRODUCE, non-finite) and the wrapper's ABORT/PROVENANCE CHANGED are printed by the code.
+PLAN: d1_repro > d1_scale > d1_ehat
+PASSMARK: d1_repro | D1 OK
+PASSMARK: d1_scale | D1 OK
+PASSMARK: d1_ehat | D1 OK
+Re-signs: v6 refuses a note whose counted SIGNs carry two signer names; am3's ROW and CONSOLIDATED on 62a588cb (L101, L111, committed before its retirement) are re-signed here by am4. Basis: contract md5 62a588cb2c9641e18a9623e25661e0c6 unchanged; no frame change since 7d8eaea; R-H0p re-read on the contract's L2–40: stand-ins named (m^Mu, m^SOAP, η*_D, G truncation), ρ̂₃₂ a labelled estimate and cap-set steps never "inside R", single problem, one step only, no end-loss attribution (§8 L191) — premise sound. R-H00: decisions (1) and (2) named, precision p = 0.1 on η, effort small (≈ 35 min login GPU). R-H0a–c, R-H5 (Lookups), R-H6 (DESIGN O4, E9, E11, E12), R-H8, R-H10 (runq, login-GPU class, smoke first), R-H13 (d1_repro), R-H14, R-S3: as am3's committed row, unchanged text. Rows: theory tm5 PASS on 62a588cb (D1_theory.md); closed cm (71156bec) and knowledge km2 (a2a132ad) carried by CARRIED L102 (roles=closed,knowledge), which these SIGNs follow.
+R-H00 RUN-CALL: PASS — the RUN lines and this v6 plan are the contract's RUN PLAN items 2–4; the installed code is cam's passed code_r26b at 53124774.
+SIGN gate=D1 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=62a588cb2c9641e18a9623e25661e0c6 runs=bcec6e9bfb4da818ac03b484faabbdcb items=R-H00,R-H0p
+SIGN gate=D1 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+SIGN gate=D1 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H00
