@@ -188,3 +188,5 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=BESTGAIN role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0c
 ROW: PASS
 SIGN gate=BESTGAIN role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+# format: counted QUOTE from closed/ (OH5 settle condition the R-H0c verdict relied on: OH5 informed, not settled; no verdict change), 2026-11-30
+QUOTE: bs_optimizer/closed/SUMMARY.md | a theory-backed account of why it helps (charter stage 3) first, then published SOAP at 3 seeds
