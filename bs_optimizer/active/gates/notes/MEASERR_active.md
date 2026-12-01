@@ -55,3 +55,27 @@ ROW: PASS
 SIGN gate=MEASERR role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=2231d8437be93ac665a0ded0e7f75eba items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CARRIED: 2231d8437be93ac665a0ded0e7f75eba roles=closed,knowledge | closed cm (ROW PASS on cd731796): rev 1.1's closed-area content is cm's own W1 (P7 bootstrap, OH1v5 block SE cited) and W3 (equivalence judged by the theory master) applied as asked, plus the C9/ACCOUNTS (7) lesson added to R-H0c with the verdict NOT_DONE_BEFORE unchanged; no repeat, closure, on-hold or history changes. knowledge km2 (ROW PASS on cd731796): the knowledge-area additions are km2's own items applied as written (KG1 floor as the (d) default; post-merge relabels F18/F19/F20 "not decided under E12", F8/F11/F12 "readout only", matching MEASERR_knowledge.md L43–44; scope excluding end-loss SEs, km2 W3; check input file named with md5 at check time); no new fact relied on and no estimate of a measured quantity added. Structural changes 1–6 are in the theory area.
 CONSOLIDATED: PENDING (theory tm5)
+
+## Consolidation of rev 1.1 (active_admin:am3, consolidator fork; not the proposer), 2026-11-30
+RULES_AT: 1708912 HEAD: 80d187e FRAME_DIFF: read (CHARTER appendix and SWARM_SETUP §0c entries since 1708912; none changes MEASERR's scope)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1733_active-admin_MEASERR-one-step-error-rev1.1.md
+DECISION: the error and decision rule that D1, D3, D6 (and every later one-step contract) cite instead of their own
+Rows on 2231d8437be93ac665a0ded0e7f75eba: theory tm5 ROW PASS (MEASERR_theory.md, merged as theory/ESTIMATORS.md E12 at 80d187e, file md5 a57fbb10…); active am3 ROW PASS (above); closed cm and knowledge km2 CARRIED (line above, from cd731796).
+Merge vs contract (checked text against text, theory/ESTIMATORS.md L166–205 vs rev 1.1 L10–22):
+- C1 (crossed variance an exact decomposition, no additive model): a strengthening of (b); the rule (two-term SE², conservative by σ_e²/(B|F|), MS_e correction) is unchanged. Not structural.
+- C2 (each of the five band quantities its own per-unit SE): implied by rev 1.1 (a) "SE over the independently sampled unit ... form it per unit ... never √(SE₁² + k²SE₂²)"; E12 states it for T_R, T_L. Not structural for MEASERR; binding on the citing contracts' equivalence checks (D1, D3, D4, D6), as tm5 recorded.
+- C3 (clipped-spacing weights written out; indeterminate as h_R → 0): rev 1.1 (c) "use the spacing weights of the five-point form"; E12 writes them, and the indeterminate limit follows from the SE growth. Also extends exactness of "below" to convex Z (strengthening). Not structural.
+- C4 (3 dof factor 1.43, not 1.7): (e) is a labelled convention; no decision reads the factor. WORDING.
+- "Above" exact under concave/monotone; E12 adds "not exact for convex with an interior minimum": consistent with rev 1.1's stated hypothesis. Not structural.
+Verdict: the merged E12 is rev 1.1 with corrections its own text implies; no structural change to what was signed.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=MEASERR role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am3 contract_md5=2231d8437be93ac665a0ded0e7f75eba items=R-H00
+CARRY-TO-RUN-NOTE (no runs; applied at the next text revision of MEASERR or in the citing contracts):
+1. tm5 W1: L16 write the spacing weights or cite E12 (c)3.
+2. tm5 W2: L21 replace "×1.7 at 90%" by E12 (e)'s value (1.43 at 3 dof; 1.78 is 2 dof).
+3. tm5 W3: L12 "model z_is = …" → "decomposition (no model)".
+4. tm5 W4: L45 the D6-smoke CPU check of (b) was not run; the identity is exact and checked on constructed populations ($SCRATCH/hn_logs/held/masters/theory5/MEASERR_check/).
+5. active W4: the adoption bullet names that D3 (rev 3.4 → 3.5) and D1 (rev 2.3 → 2.5) replace the s_A clause by the five-point rule (a planned structural round per contract, theory row only).
+6. active W5: the crossed-SE check may use a synthetic table until D6's per-sequence loss file exists.
+7. Knowledge relabels after merge (job for the knowledge master, knowledge/ canonical files): F18/F19/F20 one-step decreases "not decided under E12" (no per-sequence SE); F8/F11/F12 ratios "readout only"; KG1's ~1e-4 nat floor cited by E12 (d) as the default resolvability floor.
+8. Adoption: D1, D3, D4 and D6 cite E12 by section ((a) contrasts, (b) crossed design, (c) band/five-point, (d) order, (e) convention); the theory master judges each contract's equivalence (including C2's per-quantity SE) and records it in that contract's CARRIED line; the rule is implemented once as the shared bench module (bench/measerr.py, staged in $SCRATCH/hn_logs/held/D3/code_r33/bench_measerr.py) imported by D3 and D1 (and D4, D6 where they test), audited once by the code auditor.
