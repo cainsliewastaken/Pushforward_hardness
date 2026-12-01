@@ -416,3 +416,53 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=d6a6c054b3fa2456780e97d8517d20c5 items=R-H0a
 ROW: FAIL
 SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=d6a6c054b3fa2456780e97d8517d20c5 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 8: rev 4.5 (md5 71f3d1cec33fdebb2f9e103c61644823, committed e199958; extract e3a02e28). Theory admin tm4 (fork), 2026-11-30. Brief from ACTIVE am3 (socket 1205759), verified against ROSTER.json (theory signer theory_admin:tm4). Checklist applied: $SCRATCH/hn_logs/held/masters/theory4/FORK_CHECKLIST.md (items 1–3; S6 and S7 are tm4-sourced fixes and were re-derived, not accepted).
+RULES_AT: 1708912 HEAD: cb34432 FRAME_DIFF: read (since round 7 at 32e6fcf: CHARTER appendix "Reading the theory, and workers as forks", "Structural changes after a pass", "MACHINERY workers", "Cheaper calibration", "Login-GPU runs as a class"; SWARM_SETUP "Workers are forks of the active master"; none changes the theory row's items for this contract)
+RULINGS (BEST_STEP, verbatim from $SCRATCH/hn_logs/held/masters/theory4/RULINGS.md):
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: cap = labelled order-24 root-test estimate (L22); the guard's frozen kernel is T0's labelled truncation (L6).
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: 95% is a share of S-energy (disclosed, 90/99% → (C)); order 1 labelled (L23).
+- L22: "the kernel is the one at the end of the step." Kernel at θ_k labelled a frozen truncation (L6). Obeyed.
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed: per-direction stability count, not a weight on the step; Z rules are moment-based (paired SE), no distributional form.
+- L189: "The per-mode form of the expected residual for cross-entropy." Obeyed: g per tensor (L21).
+- L191: "Anything about more than one step or about the final loss." Obeyed: T0 "[model] as a description of training" (L6); MSE hold (L5).
+OWNER QUESTION: none.
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned, read per arm at w_a = 1 − g_a and w_b = 1 − g_b and at O4's η* — CE now; MSE after MSEgap.
+QUOTE: bs_optimizer/theory/DESIGN.md | For a_q > 0 the block radius is < 1 iff a_q < 2 (transport, every w ∈
+
+### R-H0p (whole revision): PASS
+Restated in BEST_STEP terms: (i) the object measured is the one-step decrease on F (a fixed 2048-sequence stand-in for the full data, Thm 10.4's reference) of two order-1 stand-in steps (SOAP's P̃, O4 scale capped at the labelled R estimate), differing only in the prior (carried m̂ vs transported m̂ + G̃d, DESIGN M2 order 1, GN, diagonal) — a measurement of what the theory leaves open, not called the best step: allowed. (ii) w_a, w_b = 1 − g from MEMORY_GAIN Thm 5's pooled gain per prior, labelled stand-ins for the 5W gain (L50): allowed. (iii) the guard is T0 item 2 under the labelled diagonal truncation, [model] for training: allowed; ρ_T readout only (L6). (iv) branches by paired 2-SE rules; (C) where unresolved; no bar, no end-loss claim. (v) MSE held (L5, L42). (vi) W15: D6 named as settling DERIV's P and T* (L6) — a measurement kept for the derivation (CHARTER L422): allowed. No option treats a theory object as a design choice.
+
+### Delta rev 4.4 → 4.5 (git diff checked; only L1, L6–7, L22, L27, L39, CHANGES, L94 changed)
+- **S6 resolved.** L6: "read per scored batch i at that batch's η*_i (arm (b), w_b), the S-energy share … is ≥ 95% on every one of the 64 batches (the 90%/99% reads likewise; per-batch shares logged, min and median)". Each batch's share is now a defined number; "every one of 64" is the min over batches — a stricter statistic than the mean, consistent across the 90/95/99 reads (all three as "on every batch"), so the (C)-on-change sensitivity still means the decision does not rest on the constant (R-H6). Re-derived from T0 item 2 (DESIGN §T0 L225, QUOTE above; round 7's QUOTE line used $…$ markup not present verbatim in DESIGN.md — WORDING W20 for the round-7 record): with transport the 2×2 block radius < 1 iff 0 < a_q < 2 for every w ∈ [0,1), so w_b drops out — correct. a_q = 0 (eigenvalues 1 and w): radius exactly 1, outside the share — correct. W13 applied (S_q need not vanish at a_q = 0; counted in the denominator).
+- **S7 — the paired-Z form is right, but its SE is incomplete: NEW STRUCTURAL S8 (R-H2a), a gap in tm4's own round-7 prescription.**
+  - Re-derived: with Z_i^A = gain_i − 0.05·dec_a,i, mean Z^A > 0 ⟺ mean gain / mean dec_a > 0.05 given mean dec_a > 0 — a ratio of MEANS over the 64 batches, matching "ratio gain/dec_a is a readout only" and the paired form (gain_i and dec_a,i on the same batch i, L6). "dec_a resolved (mean dec_a − 2 SE > 0) at both states, otherwise (C)" is defined first. Correct as far as it goes.
+  - The gap: every dec_{·,i} is scored on the SAME F (2048 sequences, seed 31002, L22). The contract's SE is "±2 SE (paired)" over the 64 batches (L6), which captures only the batch-draw variation. The F-sampling error is common to all 64 batches, so it does not average out over i and is not in a between-batch SE; the decision targets the decrease on the data F stands for (Thm 10.4), so that error belongs in the SE. For a paired difference of two nearby steps (gain_i = L_F(θ+d_a,i) − L_F(θ+d_b,i)) the per-sequence differences are correlated across batches, so the omitted term is not negligible a priori (no measurement of its size exists). With the branch read at mean Z ± 2 SE and predicted gain 0–5% of dec_a (round 7), an understated SE can move (C) to (A) or (B).
+  - Fix (free; same data): log per-sequence losses on F per arm and batch (z_{i,s}); SE² = Var_i(z̄_{i·})/64 + Var_s(z̄_{·s})/2048 (sum of the two marginal-mean variances; conservative for the crossed design), for Z^A, Z^B and for the dec_a-resolved test; or a two-way bootstrap over batches and sequences. State it as "SE over batches and F's sequences (crossed)".
+- **Checklist 2 (where first-order forms break):** no SE is propagated through a quantity near zero: η*_i enters each batch's own Z_i directly (not delta-propagated); dec_a's denominator is resolved before the side is read; the ratio is a readout only (if its SE is printed, label it "[truncation: first order; not read]" — WORDING W17). The guard is a count with no SE. PASS apart from S8.
+- **(iv) MSE hold:** complete (L5, L42, CHANGES 7, L27 "MSE predictions inactive"). WORDING W18: L25's header still lists tm4's round-3 MSE numbers (MSE 0.1–0.6, T* 10–60, 25%) without "inactive"; mark them so.
+- **(v) Nothing else structural changed.** a₁ (W15a) defined as ⟨mix, u⟩ "[stand-in for ḡ·u]" — correct label; it contains the batch reading (1 − w)ĝ, so η* is batch-read; it is scored on F disjoint from the batches (seeds 61000–61063 vs 31002), so nothing is selected on F (round 7 answer stands). W15: "the transported prior's error P" — D6 logs g = tr P/tr S and S_q, so P per tensor is g·tr S; WORDING W19: say "P per tensor as g·tr S from the logged S_q (a plug-in)". W14, W16 listed as code-audit items (L39) — correct.
+
+### R-H7 (checklist 1: each quantity the branches read vs open misses)
+Branches read: dec_a, dec_b on F (one-step, O4 scale, R-estimate cap: p7r5_item2's rho_of overflow → W16 normalises u, code-audit item), g_a, g_b (Thm 5 ppool on CE: CE late gain held 3/3 seeds; open CE misses T*/N_eff routed to OH1v5 and not read by a branch — D6 uses the measured T*), the guard (T0, merged ed04e4c). MSEgap miss: MSE held. DERIV stage 3 (held, FAIL): not read by D6. D3/D1 S2: not applicable (no η-band rule here). PASS.
+
+### Row
+- R-H0: PASS (Decision, Needed?, Lookups L4–15, L44–47).
+- R-H0a: PARTLY_ANSWERED (T0 merged gives the guard; the gain's size at these states is measured).
+- R-H00: PASS (decision: transport in the D4 line + DERIV's P, T*; precision factor 2; effort small–medium).
+- R-H1: PASS (stand-ins named: G̃, P̃, batch GN in O4, a₁, w_a/w_b).
+- R-H1b: owed at code audit (bench/d6_onestep.py absent); add to L39: per-sequence F losses logged and the crossed SE (S8).
+- R-H2: PASS (R estimate labelled, rough R).
+- R-H2a: FAIL — S8 (SE over batches only; F-sampling component omitted; free exact fix).
+- R-H3: PASS (truncations listed L23, L6).
+- R-H6: PASS (95% disclosed with 90/99 → (C); 5%/1% thresholds from the precision line).
+- R-H7: PASS (above).
+- R-H8: prediction restated for the rule as written: CE branch (C) 60%, (B) 30%, (A) 10% (round 7) stands; the guard prediction is restated for the decision statistic — guard ≥ 95% on ALL 64 batches at both states: 45% (round 7's "≥ 60 of 64" 65% was not the rule's statistic); with S8's crossed SE, (C) rises to 65%, (B) 27%, (A) 8% [fact-based; F5, F9, OH1 v4 logs].
+- R-H11: PASS (1 seed, 2 states, CE, preliminary, single-problem; L50).
+- R-H14: PASS (no move).
+
+STRUCTURAL: S8 (R-H2a). WORDING: W17 (ratio SE label), W18 (L25 MSE numbers inactive), W19 (P as g·tr S plug-in).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=71f3d1cec33fdebb2f9e103c61644823 items=R-H0a
+ROW: FAIL
+SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=71f3d1cec33fdebb2f9e103c61644823 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
