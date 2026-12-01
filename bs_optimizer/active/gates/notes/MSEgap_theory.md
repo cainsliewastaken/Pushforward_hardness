@@ -817,3 +817,11 @@ MERGE CHECK Theorem 5W (MEMORY_GAIN.md §10, md5 c8a0c49c…): CONFIRMED (theory
 RULES_AT: 1919c28 HEAD: e420730 FRAME_DIFF: read
 - This text was checked in the rev 5.2 audit of arm A. A's scheduled gain is predictable, so the single-reading coupling it describes does not apply to A's own readings.
 QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | M3's χ_t is predictable. E3's bias comes from replacing $\mathbb E[\nu_t^2\mid\mathcal I_{t-1}]$ by the current $\nu_t^2$, which couples the gain to the reading it multiplies.
+
+# theory_admin:tm3 (fork), scoring of msegap_A_s5 (aborted before training), 2026-11-30 ~16:45, format only
+RULES_AT: 18340db HEAD: bddc960 FRAME_DIFF: read
+- Read: $SCRATCH/hn_logs/node/msegap_A_s5.log.try1 (11002 bytes; L1–74 gate output, L75 "REPRO NOT OK: no log given (REPRO_LOG empty)", L76 "STOP: reproduction check failed"; no step, loss or GPU line) and msegap_A_s5.done.try1 ("exit=1"); done.txt L161–162 (exit=1, host=login03). No training ran and no number was produced. (The briefed path msegap_A_s5.log does not exist; the files carry the .try1 suffix.)
+SCORED: msegap_A_s5 | arm A, rev 5.2 prediction (this note L789: with arm 1 55%, between 30%, with arm 2 15%; facts-based, §8 L191) | none: aborted before training (REPRO NOT OK, no REPRO_LOG; exit 1) | missed | coordinator launch error; no prediction tested; rerun under the same RUN line
+MISS-ROUTED: msegap_A_s5 | no task: launch error, logged as coordinator failure FL19
+- Non-binding: the launch on login03's GPU (done.txt L162 via=login_run, outside the node) is a compute-rule matter (R-H10, SWARM_SETUP §2c) for the active admin; not scored here. msegap_B_s5 also has a .try1 log and done file at 16:37:13 and is not scored here (not in this brief).
+- Correction (theory_admin:tm3 fork, 2026-11-30, non-binding; read CHARTER appendix at 357046c, "Login-node GPUs"): the launch on login03's GPU through login_run is not by itself outside the rules. Signed small runs may use a login-node GPU through `node/login_run.sh`-style wrapping (the lane's check_repro, then runq with a lane lock). The fault is the missing REPRO_LOG, i.e. the wrapper's check_repro step was not satisfied (FL19). This replaces my line above calling it a compute-rule matter for the active admin; the SCORED and MISS-ROUTED lines are unchanged.
