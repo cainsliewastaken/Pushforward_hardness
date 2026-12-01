@@ -1,0 +1,67 @@
+#!/bin/bash
+# S5COMMON wrapper r14 (contract active/inbox/2026-11-30_1840_active-admin_S5COMMON-readout-rev1.2.md, md5 5dc5493c44e83fa2b9ba741dd553c219).
+# r14: sources wrap_common.sh (MACHINERY wrap_common v1): every refusal (args, smoke switch, OUT new or empty, runq owner, clean
+# tree, repro_ok, contract, soap.py pin, the readout's replay-dir checks) runs BEFORE mkdir and the first provenance write
+# (cam's r13 must, S5COMMON_code.md); S5C_WRAP_SMOKE is refused when GATE is set; repo and bench from this script's own location.
+#   ./check_repro.sh            (once, this node, after the last bs_optimizer/bench commit; must print REPRO OK)
+#   GATE=S5COMMON RUNQ_LOCK=<lane lock> YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./runq.sh s5c_replay_ce_s5  ./run_s5c.sh replay  <DIR>
+#   GATE=S5COMMON RUNQ_LOCK=<lane lock> YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./runq.sh s5c_readout_ce_s5 ./run_s5c.sh readout <DIR> <OUT>
+# replay writes <DIR>/states (d6_onestep.py's replay, called by s5c_readout.py; states 150,300,500,550) and ends with S5C REPLAY OK;
+# readout refuses a <DIR> whose provenance does not end with S5C REPLAY OK from the same s5c_readout.py and d6_onestep.py.
+# CPU smoke (RUN PLAN 1; login node, GATE unset): S5C_WRAP_SMOKE=1 CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce ./run_s5c.sh replay <smoke DIR>,
+#   then readout <smoke DIR> <smoke OUT>; cut sizes (s5c_readout.py's smoke CFG); runq and repro_ok stubbed with printed lines by
+#   wrap_common (GPU-only). <DIR> and <OUT> are arguments, never defaults. No GPU free-memory check (small runs).
+# Exit codes: 2 usage, 3 refusal/abort, 5 provenance changed, 6 s5c_readout.py failed.
+set -u
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/wrap_common.sh"
+wc_init S5C
+MODE=${1:-}
+case "$MODE" in replay) OUTD=${2:-}; [ -n "$OUTD" ] || { echo "usage: run_s5c.sh replay <DIR>"; exit 2; }; SD=$OUTD/states; RD="";;
+                readout) RD=${2:-}; OUTD=${3:-}; { [ -n "$RD" ] && [ -n "$OUTD" ]; } || { echo "usage: run_s5c.sh readout <DIR> <OUT>"; exit 2; }; SD=$RD/states;;
+                *) echo "usage: run_s5c.sh replay <DIR> | readout <DIR> <OUT>"; exit 2;; esac
+[ "${YLOSS:-}" = ce ] || { echo "YLOSS must be ce (MSE held)"; exit 2; }
+[ "$WC_SMOKE" = 1 ] || [ "$YDEV" = cuda ] || wc_refuse "a gated run needs YDEV=cuda"
+wc_refuse_on_gate SMOKE D6_SMOKE_FORCE_RHO D6_SMOKE_THETA_MD5 YD4SMOKE
+CONMD5=5dc5493c44e83fa2b9ba741dd553c219
+CONTRACT=bs_optimizer/active/inbox/2026-11-30_1840_active-admin_S5COMMON-readout-rev1.2.md
+IMG=nersc/pytorch:26.01.01
+SOAPPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
+WC_FILES="run_s5c.sh wrap_common.sh s5c_readout.py d6_onestep.py d4_onestep.py stepgap.py diag.py repro_ok.sh gate_check.py check_repro.sh oh1.py bso.py yardstick_seq.py series.py rootR.py runq.sh"
+WC_SCOPE="bs_optimizer/bench $CONTRACT"
+# ---- refusals: nothing is created or written before wc_begin ----
+wc_check_absent_or_empty "$OUTD"
+wc_check_runq
+wc_check_clean
+wc_check_repro
+wc_check_contract "$CONTRACT" "$CONMD5"
+wc_check_pin "$SOAPPY" d90c23e2042f506e7f6919e286a5982f "soap.py"
+wc_say "PINS OK (contract $CONMD5, soap.py d90c23e2)"
+if [ "$MODE" = readout ]; then
+  wc_check_grep "$RD/provenance_replay.txt" '^S5C REPLAY OK' "replay $RD does not end with S5C REPLAY OK"
+  for f in s5c_readout.py d6_onestep.py; do SELF=$(md5sum < "$WC_HERE/$f" | cut -c1-32)
+    wc_check_grep "$RD/provenance_replay.txt" "^$SELF  $f\$" "replay $RD was not written by $f $SELF"; done
+  wc_say "REPLAY DIR OK ($RD, same s5c_readout.py and d6_onestep.py)"
+fi
+WC_INPUTS="$SOAPPY $SCRATCH/hn_logs/bso_OH1_v4_ce/summary_v4.txt ${REPRO_LOG:-}"
+# ---- all checks passed: create, then write ----
+wc_begin "$OUTD/provenance_$MODE.txt" "$OUTD"
+wc_log "S5C $MODE: CE seed 5, rate 0.025, K 600; label: 1 seed, CE only, single problem, 4 states, preliminary; D6 rows conditional on the ppool gain (T6BIAS, BESTGAIN)"
+wc_log "image $(shifterimg lookup $IMG 2>/dev/null) ($IMG)"
+export YDEV YLOSS YSEED=${YSEED:-5} YLR=${YLR:-0.025} YK=${YK:-600}
+if [ "$WC_SMOKE" = 1 ]; then export S5C_WRAP_SMOKE=1 OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${MKL_NUM_THREADS:-4}
+  wc_log "WRAPPER SMOKE: cut sizes, GATE unset, YDEV=cpu (not a gated run)"
+else unset S5C_WRAP_SMOKE SMOKE; fi
+if [ "$MODE" = replay ]; then
+  timeout --signal=TERM --kill-after=30 30m shifter --image=$IMG python -u s5c_readout.py replay "$SD" > "$OUTD/replay.log" 2>&1
+  RC=$?; wc_log "s5c_readout.py replay exit $RC"
+  grep -E '^(REPLAY OK|STATE MATCHES|STATE SAVED|REFERENCE MD5|REPLAY MISMATCH|INVESTIGATE|ALLDONE)' "$OUTD/replay.log" | tee -a "$WC_P"
+else
+  timeout --signal=TERM --kill-after=30 30m shifter --image=$IMG python -u s5c_readout.py readout "$SD" "$OUTD/out" > "$OUTD/readout.log" 2>&1
+  RC=$?; wc_log "s5c_readout.py readout exit $RC"
+  grep -E '^(STATE MATCHES F1c|CPU F1c CHECK|REPLAY MISMATCH|PAIR|D4 A3|S5C DONE|INVESTIGATE|OVERLAP|STATE MD5)' "$OUTD/readout.log" | tee -a "$WC_P"
+fi
+wc_end || exit 5
+[ $RC -eq 0 ] || exit 6
+[ "$MODE" = replay ] && wc_log "S5C REPLAY OK"
+[ "$MODE" = readout ] && wc_log "S5C OK"
+exit 0
