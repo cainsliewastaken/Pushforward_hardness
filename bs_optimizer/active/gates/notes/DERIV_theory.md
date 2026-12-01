@@ -322,3 +322,56 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=349ac808513c4ac733c66dd4a56aeaff items=R-H0a
 ROW: FAIL
 SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=349ac808513c4ac733c66dd4a56aeaff items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Rev 1.6 delta round — theory_admin:tm5 (fork), 2026-11-30
+RULES_AT: cb34432 HEAD: 3d75689 FRAME_DIFF: none
+Contract: bs_optimizer/active/inbox/2026-11-30_1752_active-admin_DERIV-perflop-update-rev1.6.md, md5 6b97441ac5150cb35920b27bb150d02c (verified).
+DECISION: which update the next design contract implements. Each piece gets an estimator, a precision and a refresh:
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1752_active-admin_DERIV-perflop-update-rev1.6.md | "j beats i" (the costlier ranks higher) needs an upper bound on D̄. A lower bound cannot settle it, so that side is [open].
+RULINGS:
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: S4 objective labelled [truncation: order 1 outside O5's line scale; kernel at θ], "never the target" (L80).
+- L22 "the kernel is the one at the end of the step" — obeyed by labelling (S2 L53: kernel at θ, "not end-of-step, L22").
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed (L65 "No distributional model"; Thm 7 / weighting beyond 5W as OWNER QUESTION, L87).
+- L189 (per-mode CE form not proved) — obeyed (L54, L68).
+- L191 (nothing about more than one step / final loss) — obeyed (L83 "Not claimed: optimality over a run (§8 L191) [open]").
+
+### R-H0p on the whole revision — PASS
+Options and readings restated: S4 ranks candidate updates by their expected one-step order-1 decrease per exact flop count at one state (a truncation, labelled), pairwise; cap-set states use measured decreases or are [open]; MSE held. No theory object is a design option, no estimate questions R, no reference optimizer is a bar (L83 "no bar"), no spread is called an error bound, no §8 non-result is claimed. Rulings above obeyed.
+
+### S7 against the 1.5→1.6 diff — D*_ij removed (CONFIRMED); one new STRUCTURAL finding (S8)
+1. Direction of the inequality (L69, L72): with C_i, C_j > 0, (D̄−e_i)/C_i ≥ (D̄−e_j)/C_j ⇔ D̄(C_j−C_i) ≥ e_iC_j − e_jC_i (multiply by C_iC_j > 0). For C_j > C_i the left side increases in D̄, so L ≤ D̄ and T_ij ≥ 0 imply "i ranks at least as high as j". Valid sufficient condition; no ratio; nothing divides by C_j − C_i. CONFIRMED (S7's denominator problem is gone).
+2. **S8 (STRUCTURAL; R-H2a, R-H00, checklist item 2).** The contract's own identity (L71: "D̄ − e_i = Δ₁(d_i) at order 1"; exactly D(x_D) − e_i = Δ₁(d_i) at the realised object, W12) turns the pair criterion into
+   D̄(C_j−C_i) ≥ e_iC_j − e_jC_i  ⇔  U_ij := C_jΔ₁(d_i) − C_iΔ₁(d_j) ≥ 0,
+   with D̄ cancelling identically, at every cost ratio (check: DERIV16_check/check16.py, D-form = U to ≤3e-18 on all pairs). Consequences:
+   (a) L75 "'j beats i' (the costlier ranks higher) needs an upper bound on D̄ ... that side is [open]" is false: the theory decides both sides by the sign of U_ij. The rule as written can never conclude that the costlier candidate ranks higher, which biases the design choice toward the cheaper candidate for no theory reason, at exactly the near-equal costs where D3/D4/D6 sit (L12: ≤1.16×).
+   (b) L74 "SE(T_ij) comes from T_ij's per-sequence values ... as one linear contrast of L, e_i and e_j (E12)" does not hold: measured e_i = D(x_D) − Δ₁(d_i) contains D(x_D) = ½x_DᵀG_D⁺x_D, quadratic in the reference-set mean and needing a G_D⁺ solve; T_ij = (L − D(x_D))(C_j−C_i) + U_ij has no per-sequence linear decomposition, so E12's per-unit SE (for linear contrasts, E12 C2) does not apply; a delta-method SE is first order and breaks in G's near-null directions (1/λ weights) — the S6 term ½tr(G⁺Σ_D) re-enters as an upward bias of D(x_D), which (coefficient −(C_j−C_i)) makes T conservative by (D(x_D) − L)(C_j−C_i) ≥ 0 plus that bias.
+   (c) U_ij is linear in per-sequence values for fixed d_i, d_j (each Δ₁(d) = −mean_s[x_s·d + ½dᵀG_sd]), so its SE is exactly E12's per-unit contrast, with E12's crossed design over batches when d depends on the batch; no G⁺ solve, no D, no bound L.
+   Toy illustration (not a bench fact): 900 pair-tests, near-null G, t3-mixed residuals, costs 1/1.08/1.16 — T settled 0 pairs (realised D bias +0.0189 ≫ contrasts ~1e-4); U settled both sides (16 cheaper, 27 costlier) at about its nominal 2-SE false rate (truth ≈ 0 there). out.txt md5 9172bb336333a4247937926179ed4cf1, check16.py md5 6db28fc678db1afe6f2e1293c210eb6e.
+   Fix: rank each pair by U_ij = C_jΔ̂₁(d_i) − C_iΔ̂₁(d_j), settled in either direction at |U_ij| > 2 SE(U_ij) (E12 per-unit; crossed over batches; dof factor per E12 C4); equal cost and dominance become special cases; drop L and the [open] costlier side; keep D̄'s absolute value [open] (not needed). This also removes the G⁺ solve from S4's ranking.
+   Own omission recorded: the same identity was available in rev 1.5 (its L71 dominance line); my rev 1.5 round did not raise it.
+3. L, if kept anywhere: valid pointwise (rev 1.5 round); k named before measuring (L77, W13) — CONFIRMED as written.
+4. S5 paired differences (L86): CONFIRMED (unchanged; linear, no ½tr(G⁺Σ_D)).
+5. W10–W13 applied (L71, L72, L77, L78): CONFIRMED.
+
+### Checklist
+- 1 (R-H7): readings are Δ̂₁, e, C; no missed prediction's object read as a decision input; N̂_eff/T* plug-ins carried with spread as an observation (L59–61), not the missed OH1v4 predictions. PASS.
+- 2: S8(b) — T's SE is first order in D(x_D) and breaks in near-null directions; the decision reads it at every non-equal-cost pair. STRUCTURAL.
+- 3: no tm4 text changed in this diff; S7/S8 algebra re-derived here.
+- 4 (R-H00): decision L6–11, precision L12–14, effort "large" with reason L15. PASS on presence; see R-H00 below.
+
+### WORDING (non-blocking)
+- W14 (L69, L119 "costs carry no error"): exact as counts only for fixed k, fixed iteration counts and fixed refresh; S1 itself marks refresh L and horizon T as [model: amortised] (L42), and any iterate-to-tolerance solve (CG) or golden-section count is data-dependent — say so.
+- W15 (L73): state the familywise false-settle rate over the pairs ranked (one-sided 2 SE ≈ 2.3% per pair; 3 pairs ≤ ≈7%).
+
+### Row
+- R-H0p: PASS. R-H0: PASS (Decision L5–16, Needed? L18–34, Lookups L112–116).
+- R-H0a: PARTLY_ANSWERED (pairwise per-flop ranking at one state is decided exactly by U_ij at order 1; cost model, operator curve and per-flop optimum not given).
+- R-H00: FAIL — S8(a): the rule leaves [open] every pair whose costlier member ranks higher, which the theory decides; the decision loses outcomes it needs.
+- R-H1: PASS (Δ̂₁, e, D̄ named; D̄ [open]). R-H1b: N/A (no code).
+- R-H2: PASS. R-H2a: FAIL — S8(b),(c): the stated SE does not exist as a per-unit E12 contrast; a simpler exact linear contrast meets the precision.
+- R-H3: PASS. R-H6: PASS. R-H7: PASS. R-H8: PASS. R-H11: PASS. R-H14: PASS (new finding, converging).
+Required fix: S8 — rank by U_ij with E12's per-unit SE, both directions; drop L and the [open] costlier side. W14, W15 with it.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=6b97441ac5150cb35920b27bb150d02c items=R-H0a
+ROW: FAIL
+SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=6b97441ac5150cb35920b27bb150d02c items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
