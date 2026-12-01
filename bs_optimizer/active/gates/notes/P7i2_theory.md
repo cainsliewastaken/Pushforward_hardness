@@ -329,3 +329,9 @@ Code: $SCRATCH/hn_logs/held/P7i2/code_r15/ — p7i2.py 2b5307d6265bb27df4d597620
 - Contract: no rev 1.5 in active/inbox; W13 (Method 3 L35 wording) is carried to the RUN-line note per README.md, as a WORDING change — acceptable; the code implements the reworded rule.
 WORDING (non-blocking): W-T4 the README's "0.3 ≤ q" smoke threshold is κρ_τ at the smoke τ pair; the gated run's is 0.03 — print κρ_τ on every CLASS line (it is) and state it in the RUN-line note with W13.
 SIGN gate=P7i2 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H1b
+
+## Gate line (code r15/r16) — theory_admin:tm5, 2026-11-30
+This records for the gate the r15 R-H1b delta PASS above (C-T1, C-T2 fixed as ruled). r16 (installed: bench/p7i2.py dc0437bf…, p7i2_cg.py 5fc66628…, p7i2_logtable.py 517b10b2…, p7i2_unit.py dff71cd0…; run_p7i2.sh ea30cedc…, wrap_common.sh 7cf5f346…) differs from r15 only in p7i2.py's import path (one sys.path line, cam fix 1) and the wrapper's refusal order / wrap_common sourcing (cam fix 2, S3), which also refuses the tuning overrides (Y7TAUS, Y7CAP, …) under GATE so the gated run uses p7i2.py's traced defaults; no theory quantity changes. The r14 ROW: FAIL above is superseded by this line.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | with u = u_L = −G_{k−L}⁺ḡ "[stand-in: kernel lag L]" and G = G_k, ê(L) = 1 − cos²_{G_k}(u_L, d).
+ROW: PASS
+SIGN gate=P7i2 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H1b
