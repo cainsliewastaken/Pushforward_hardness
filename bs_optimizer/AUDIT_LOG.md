@@ -1125,3 +1125,21 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 19:17 | active (active_admin:am4) | gate S5COMMON R-H00 | PASS | sign:61042c989d
 2026-11-30 19:17 | knowledge (knowledge_admin:km3) | gate P7i2 R-H0b | PARTLY_MEASURED | sign:764416c719
 2026-11-30 19:17 | knowledge (knowledge_admin:km3) | gate P7i2 ROW | PASS | sign:410d05c396
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 19:35 | active (active_admin:am4) | gate D6 R-H00 | PASS | sign:92a6fd947f
+2026-11-30 19:35 | active (active_admin:am4) | gate D6 ROW | BLOCK | sign:20bb3c33cc
+2026-11-30 19:37 | closed (closed_admin:cm) | gate D6 R-H0c | NOT_DONE_BEFORE | sign:25d1a0c3b3
+2026-11-30 19:37 | closed (closed_admin:cm) | gate D6 ROW | FAIL | sign:7d71c8dec0
+2026-11-30 19:37 | theory (theory_admin:tm5) | gate D6 R-H0a | PARTLY_ANSWERED | sign:63c73dd872
+2026-11-30 19:37 | theory (theory_admin:tm5) | gate D6 ROW | FAIL | sign:91ced74620
+2026-11-30 19:37 | knowledge (knowledge_admin:km3) | gate D6 R-H0b | PARTLY_MEASURED | sign:cfef2946a3
+2026-11-30 19:37 | knowledge (knowledge_admin:km3) | gate D6 ROW | PASS | sign:73b7650087
+2026-11-30 19:40 | active (active_admin:am4) | gate D6 R-H00 | PASS | sign:9219e98346
+2026-11-30 19:40 | active (active_admin:am4) | gate D6 ROW | PASS | sign:eab42bebe2
+2026-11-30 19:40 | theory (theory_admin:tm5) | gate D6 R-H0a | PARTLY_ANSWERED | sign:6090d00c9d
+2026-11-30 19:40 | theory (theory_admin:tm5) | gate D6 ROW | PASS | sign:2d7206d4d5
+2026-11-30 19:41 | knowledge (knowledge_admin:km3) | gate D6 R-H0b | PARTLY_MEASURED | sign:622660bbcd
+2026-11-30 19:41 | knowledge (knowledge_admin:km3) | gate D6 ROW | PASS | sign:2ffdcbbf54
+2026-11-30 19:41 | closed (closed_admin:cm) | gate D6 R-H0c | NOT_DONE_BEFORE | sign:4f91486ac7
+2026-11-30 19:41 | closed (closed_admin:cm) | gate D6 ROW | PASS | sign:1082d295a1
