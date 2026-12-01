@@ -345,3 +345,43 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=600a372654aa558d6ad317c398444c74 items=R-H0a
 ROW: PASS
 SIGN gate=D3 role=theory rule=ROW verdict=PASS by=theory_admin:tm4 contract_md5=600a372654aa558d6ad317c398444c74 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 7: D3 rev 3.4 — theory admin tm4 (fork), 2026-11-30, gate round (delta, S3), brief from active_admin:am3 (socket 1205759, verified against ROSTER.json)
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1728_active-admin_D3-o4-scale-on-soap-rev3.4.md`, md5 b89a5d8c4e7f6fa59892d160a4a30b53 (verified); diff read against rev 3.3 (600a3726…): header, L9 (the "below" clause), CHANGES rev 3.4. The S3 clause is tm4-sourced (D1_theory.md L164–207): re-derived below, not accepted on authorship (FORK_CHECKLIST item 3).
+- **tm4 miss recorded (calibration candidate):** round 6 (rev 3.3, L291–347) passed the three-point rule on both sides; its "below" side needs the band MAXIMUM, which three points do not bound when ΔL_F is concave with its maximiser inside the band. Found only in D1 rev 2.2 (S3). Below: the S3 clause as applied here (s_A) does not close it either — a second tm4-sourced gap.
+RULES_AT: 1708912 HEAD: be1cd24 FRAME_DIFF: read (CHARTER/SWARM_SETUP since 1708912 as in round 6, plus "Login-GPU runs as a class", "Where code runs", cheaper calibration, workers as forks of the active master; none changes this row's items)
+RULINGS: BEST_STEP L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — obeyed (band points and s_A clipped to the labelled ρ̂₃₂ estimate, L9, L28); L21 "No damping value, radius or fraction as an input ... no partial sum is a result" — obeyed (t₁, t₂ readouts only); L23 "No distributional form (no Gaussian) is assumed" — obeyed (the rule needs only a shape hypothesis, below; no law of δ); L191 "Anything about more than one step or about the final loss" — obeyed (L2: one step, end loss not predicted).
+OWNER QUESTION: none.
+DECISION: whether the next design derives its scale by O4 (+0.48–0.72× SOAP per step, DSCOUT rev 2) and gets a training-stage contract; or the gap routes to memory (D4, D6) or to an operator item; or the fixed rate is kept.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | Then the verdict is "left R or unclassified", never "inside"
+
+### R-H0p on the whole revision: PASS
+- Objects, branches, cap, stop markers unchanged from round 6; the change (L9) is a decision rule on an estimate's uncertainty band, not a claim about a theory object.
+
+### S3 against the rev 3.3 → 3.4 diff, re-derived
+Setting (round 6): Dn does not depend on the arm's η (L7), so Z(η) = ΔL_F(η) − ΔL_F(1) − 0.5·Dn has the η-shape of ΔL_F along u on F. Band [a, c] = [η̂ − 2SE_η, η̂ + 2SE_η], midpoint b = η̂, spacing h (h₁, h₂ when clipped). "Above" needs min_band Z ≥ 2 SE; "below" needs max_band Z ≤ −2 SE.
+- **(a) "Above" unchanged — correct under the stated hypothesis.** L9 now states it: "The three points bound the band's minimum where ΔL_F is concave or monotone on it". A concave or monotone function has no interior local minimum, so its band minimum is at a or c, both scored. W10's check (print whether the A-grid of s_A, ΔL_A along u, shows an interior extremum inside the band) is the right free check of that hypothesis for "above" — ΔL_A and ΔL_F are the same smooth line function up to set sampling — with the caveat that it resolves only extrema wider than the grid spacing; **it is not in the rev 3.4 text** (no "grid" print in L9/L40) → owed WORDING W10 (round 6).
+- **(b) "Below" with the s_A clause — NOT a bound; STRUCTURAL S4 (R-H2a, R-H3).** Under concavity the band maximum is at F's own line maximiser η_F* (clipped to the band), not at s_A, which is A's maximiser (an independent 1024-sequence set): s_A − η_F* is set-sampling noise. Two failures: (1) "s_A ∉ band" does not imply η_F* ∉ band (s_A just outside an edge, η_F* just inside); (2) for s_A ∈ band, Z(s_A) ≤ max_band Z, with shortfall ≈ ½|N''|(η_F* − s_A)², not bounded by anything the contract states. So the clause can count "below" while the band maximum is above −2 SE, feeding (b-mem) (R(η*_m) below) and (c) (R(η*_D) below). Numerical check (`$SCRATCH/hn_logs/held/masters/theory4/D3_r34_check/tent.py` md5 b5e6e706…, output 2d95e8be…; concave quadratics on a unit band, s_A = vertex + independent noise): the three points plus Z(s_A) under-read the band maximum in 99,227 of 200,000 cases.
+- **Exact, free fix (no extra F-score, no s_A):** for f concave on [a, c] with equal spacing, the chord through (b, c) extended bounds f on [a, b] and the chord through (a, b) bounds it on [b, c], so max_band f ≤ U = max(f(b), 2f(b) − f(c), 2f(b) − f(a)) [exact under concavity]; with clipped spacings h₁ = b − a, h₂ = c − b: U = max(f(b), f(b) + (f(b) − f(c))·h₁/h₂, f(b) + (f(b) − f(a))·h₂/h₁). For monotone f the maximum is an endpoint. So: **an arm-state counts below 0.5 only if mean ≤ −2 SE_paired holds for all five paired per-sequence quantities Z(a), Z(b), Z(c), 2Z(b) − Z(a), 2Z(b) − Z(c)** (clipped weights as above) — valid under "concave or monotone" (the same hypothesis as "above"), exact paired SEs (linear combinations of per-sequence terms on F, no propagation). Same check: 0 violations in 200,000 concave cases; for a convex monotone case the tent alone fails (1.86 vs 7.39) and the endpoints cover it, hence all five. Looseness: exact for linear f, loose by up to the band's curvature step, so more arm-states read indeterminate (conservative). The s_A clause may be dropped.
+- **Applies to D1 too:** D1 rev 2.2's S3 (D1_theory.md L164–207, tm4-sourced) proposed the s_A clause; D1 rev 2.3 (commit b77330c) applies it → same S4 there; the five-point rule is the fix for both.
+
+### Checklist item 2 (first-order breakdown)
+- Z at the three points and the two tent combinations: means of per-sequence linear combinations on F — exact paired SEs; no linearisation; the decision is read only through these. SE_η: delta method, valid for r_η ≤ 0.3 (indeterminate beyond, L9). SE_R, t₁, t₂, SE(t₂): readouts only. PASS.
+
+### R-H7 (checklist item 1)
+- Quantities read by the branches unchanged from round 6 (η*_B, η*_m, η*_D, SE_η, s_A capped, ρ̂₃₂ batch k32 with u normalised, N and Dn on F, cap-set flags). Open results re-checked: MSEgap / OH1v4 ppool misses (no gain estimator here); p7r5_item2 rho_of (u normalised, L28); F21 (k32 within ×2 at 40/40 CE points); D6 S8 (a common-F SE over batches) does not apply — D3's SE is over F's sequences, the right unit; DERIV / PERFLOP stage-3 held content is not read. PASS.
+
+### Items (rev 3.4)
+- **R-H0:** PASS. **R-H0a: PARTLY_ANSWERED** (unchanged). **R-H00:** PASS. **R-H1:** PASS. **R-H1b:** N/A for the contract; owed to the code audit: the five-point "below" test (tent combinations with clipped weights) and its indeterminate reason, plus round 6's list.
+- **R-H2:** PASS. **R-H2a: FAIL** (S4: the "below" side reads a quantity that is not a bound on the band maximum, with an exact free alternative). **R-H3: FAIL** (the clause's implicit hypothesis "max at s_A or at the three points" is neither stated nor true under concavity). **R-H6:** PASS. **R-H7:** PASS. **R-H8:** PASS (below). **R-H11:** PASS. **R-H14:** PASS.
+- **WORDING (non-blocking, owed since round 6, not applied in rev 3.4):** W10 (print the A-grid interior-extremum check per arm-state; hypothesis now stated at L9), W11 (t₂ "n/a (clipped)"), W12 (re-cite the compute line, L38, against "Where code runs").
+
+### Prediction
+- [exact] η*_B/η*_m = uᵀG_D u / uᵀG_B u; η*_m/η*_D = m·u / g_D·u.
+- As written (s_A clause): unchanged, (u) 45%, (a) 25%, (b-mem) 10%, (b-op) 5%, (c) 15%. With the five-point rule (more "below" arm-states indeterminate): (u) 47%, (a) 25%, (b-mem) 9%, (b-op) 5%, (c) 14%. No end-loss prediction (L191).
+
+VERDICT: BLOCK
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=b89a5d8c4e7f6fa59892d160a4a30b53 items=R-H0a
+ROW: FAIL
+SIGN gate=D3 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=b89a5d8c4e7f6fa59892d160a4a30b53 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
