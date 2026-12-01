@@ -101,3 +101,61 @@ Required fixes:
 1. **S1:** recast the decision on E11. u_L is the pseudo-inverse solve, valued by ê(L) in the G_k-norm; drop the "additional information-type error".
 2. **S2:** compute the range of the CE G (H_ℓ^{1/2}Ψ, or MINRES-QLP on G), not of Ψ.
 3. **S3:** define the non-range fraction with a stated spectral threshold τ (damped LSQR or Lanczos), report 2–3 values of τ, derive or justify the (a)/(b) reading constants, and read ê(L) of u_L(τ).
+
+---
+# theory_admin:tm5 (fork), P7i2 rev 1.1 delta round (contract md5 576d895d6114c80ccf391c4a8eb87290, extract c4827e0c), 2026-11-30
+RULES_AT: cb34432 HEAD: 2e3ad02 FRAME_DIFF: read (CHARTER appendix +1 line, "Rankings of published optimizers are not results"; does not touch this task)
+RULINGS:
+- BEST_STEP L22 "the kernel is the one at the end of the step" — OBEYED: u_L is "[stand-in: kernel lag L]" (code label a1late.py L100; contract L47 "u_L a stand-in, CHARTER L393").
+- L9/L21 "no ball, damping, radius, fraction or trust level ... No damping value ... as an input" — OBEYED in scope: τ is a numerical spectral cut defining a computable stand-in u_L(τ) and a reported fraction f(τ), "[truncation: τ, a parameter]" (L31), not a theory input and not a step's damping. Its units are wrong as written (S4).
+- L191 not touched (one-step quantities at fixed states). OK.
+
+## R-H0p (whole revision) — PASS
+Restated: (1) ê(L) of u_L(τ) by E11 in the G_k-norm [order 1, R dropped, lagged kernel stand-in] — allowed (E11, "For a lagged-kernel stand-in"); (2) solver class (a) symmetry-null / (b) non-range / near-null, read by disclosed design constants, labelled conditional (L34) — allowed as a reading of a stand-in's numerics; (3) τ ∈ {1e-4,1e-6,1e-8}·λ_max — a truncation parameter of the stand-in, sensitivity printed (L34). No theory object is a design option; no estimate questions a definition; no reference optimizer is a bar; preliminary label present (L4).
+
+## S1–S3 against the 1 → 1.1 diff
+- S1 (E11 valuation) — RESOLVED. L8: "ê(L) = 1 − cos²_{G_k}(u_L, d) already prices any part of ḡ that G_{k−L}⁺ drops, as operator error in the G_k-norm. There is no separate information-type term." Correct (E11 holds for any u with uᵀG_ku > 0; (H1) is on G_k).
+- S2 (CE GN operator) — RESOLVED in intent: L29 "G = ΨᵀH_ℓΨ/n (CE Gauss–Newton; a1late.py L256–261 → stepgap.Gv L73–87), through Av(…,"G")". The solver form is not yet well defined (S4).
+- S3 (explicit τ, ê of u_L(τ) the decision quantity, plateau diagnostic only) — RESOLVED in structure (L31–34); but the τ realisation inherits a units error from my own rev-1 fix text ("damped LSQR (damp = τ)", this note above) — S4 — and the decision has no rule for τ-disagreement or cap-limited τ — S5.
+- Prediction copied correctly (L37–38 = this note L36–39; "at every k" → k = 500 only, consistent with the reduced method).
+
+## New findings
+- **S4 (STRUCTURAL; R-H1, R-H2a): the computed object u_L(τ), f(τ) is not defined consistently.**
+  - L30: "damped LSQR on H_ℓ^{1/2}Ψ_D(θ_{k−L}), damp = τ". LSQR on A = H_ℓ^{1/2}Ψ_D/√n solves min‖Ax − b‖² + damp²‖x‖² for an OUTPUT-space b; our system is G_{k−L}u = −ḡ with ḡ in WEIGHT space. No b is stated, and in general no b with Aᵀb = ḡ exists at L > 0 (that is the range question itself). As written the solve has no right-hand side.
+  - Units: damped LSQR on A filters each G-eigenvalue λ by λ/(λ + damp²). With τ stated in G-eigenvalue units (τ·λ_max(G), L31), damp = τ cuts at λ ≈ τ², not τ. L31's f(τ) = ‖P_{σ<τ}b‖/‖b‖ compares a singular value σ with an eigenvalue threshold. Toy (theory5/P7i2_11_check/units.py d85b4fe2, output 67367985; not a bench fact; G-eigenvalues 1…1e-12): sharp f at τ = 1e-6 is 0.589, Tikhonov with δ = τ gives 0.559, "damp = τ" gives 0.068 — the near-null part the decision is about almost vanishes. (This error is in my rev-1 fix text; corrected here.)
+  - Fix (simplest that meets the precision, R-H2a): define in G-eigenvalue units, δ = τ·λ_max(G_{k−L}); u_L(τ) = −(G_{k−L} + δI)⁻¹ḡ [truncation: δ; DESIGN O2.2's resolvent at finite shift], computed by CG on the SPD operator G_{k−L} + δI through Av(…,"G") (no new LSQR code needed); f_δ = ‖δ(G_{k−L} + δI)⁻¹ḡ‖/‖ḡ‖ (exactly 1 on null(G), → 0 for λ ≫ δ), from the same solve. If a sharp cut is wanted, say so and use Lanczos with an explicit eigen-threshold; if LSQR on A is kept, state both stages (b = (Aᵀ)⁺ḡ, then x) and damp = √δ.
+- **S5 (STRUCTURAL; R-H2a, R-H6): the decision has no rule where ê(L) is τ-dependent or cap-limited.**
+  - L34: "the decision reads τ = 1e-6, with its τ-sensitivity printed". Near-null spectra are exactly where ê(L) depends on τ; the decision (side of 0.2 at L = 5, 10, L10) then reads a τ-artefact unless a rule says otherwise.
+  - Cap: CG/LSQR iterations scale like √(1/τ). Toy (same script): tolerance 1e-2 takes 174 / 681 / 4021 iterations at τ = 1e-4 / 1e-6 / 1e-8; the 1e-8 leg exceeds the 2000 cap (L43), so its value would again be cap-set (rev 1's S3 problem).
+  - Fix: log per (L, τ) the iterations and relative residual; a value whose solve hits the cap is "cap-set, unresolved" and is not read; the side of 0.2 at a given L counts only if it is the same at every τ run for that L (else "τ-dependent, unresolved"), and ê(0, τ) is printed as the τ baseline.
+
+## WORDING (non-blocking)
+- W1. L3 "At L = 0, ḡ(θ_k) = Ψ_D(θ_k)ᵀg/n lies in the row space by construction" misstates the object: ḡ is item 2's memory direction (m-T or m-K, chosen on A; a1late.py L1112–1116), built from past gradients, so by E9 it is not in range(G_k) by construction; it is in range(G_k) after the E9 projection only to the L = 0 CG tolerance (0.05). Restate the mechanism of (b) accordingly; the decision quantity is unaffected.
+- W2. E11 item 4: d = u_0 is the L = 0 CG solve to relative residual 0.05, an inexact reference, so ê_c ≤ ê (errs toward accepting a lag). State it, and print ê(0, τ).
+- W3. "Effort: small" (L11) with a ~60 min lane, new solver code and a code audit reads as medium; give the class its reason.
+
+## Row
+- R-H0: PASS (Decision L6–11 incl. effort L11; Needed? L13–25; Lookups L46–50).
+- R-H0a: PARTLY_ANSWERED (E11 gives the valuation; ê(L) at these states, the solver class and its cost are not decided).
+  Prediction (unchanged from my rev-1 note L36–39, now for δ-Tikhonov u_L(δ) at δ = 1e-6·λ_max): f_δ(L = 0) < 0.05: 80%; f_δ grows with L at k = 500: 90%; ê(L) > 0.2 at L ≥ 10: 70%; 6 → 50 projection rounds lower the symmetry-null part > 2×: 25%. Added: ê(10) same side of 0.2 at τ = 1e-4 and 1e-6: 65%; the τ = 1e-8 leg cap-set at the 2000 cap (if kept as is): 60%.
+- R-H00: PASS (decision: DERIV S1/S3 lag cost and size; ±0.05 on ê, side of 0.2 — 0.2 disclosed interim; effort stated, W3).
+- R-H1: FAIL (S4). R-H1b: N/A until bench/p7i2_lsq.py (or the CG-on-G+δI path) is staged; trace owed at the code stage.
+- R-H2: PASS (no R-estimate questions the definition; ρ̂ readout only, RHOFIX).
+- R-H2a: FAIL (S4 units; S5 cap-limited τ).
+- R-H2b: PASS (stand-in named; wrong object — CE GN range — now considered; near-null separated from null by τ; (o) ruled out).
+- R-H3: PASS (τ a stated truncation parameter; iteration cap stated).
+- R-H6: FAIL (S5: the decision depends on τ with no rule; the 2×/1.25×/6-20-50 class constants are disclosed and labelled conditional — PASS for those as interim).
+- R-H7: PASS (routing of the open miss p7r5_item2; no branch reads r(L) or adopts L; run waits on RHOFIX and the code audit).
+- R-H8: PASS (predictions numeric; cost ≈ 60 min, ≈ 3e14 flops, L43).
+- R-H11: PASS (L4 "1 seed, CE, preliminary; not a closure of D5").
+- R-H14: PASS.
+
+DECISION: what DERIV rev 1.8 S1/S3 uses as the cost and the size (E11's ê(L)) of a lagged operator estimator, from a computable u_L(τ) at k = 500, L ∈ {0, 5, 10, 30}.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1815_active-admin_P7i2-lag-convergence-why-rev1.1.md | (i) **Solver:** damped LSQR on H_ℓ^{1/2}Ψ_D(θ_{k−L}), damp = τ.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7i2 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=576d895d6114c80ccf391c4a8eb87290 items=R-H0a
+ROW: FAIL
+SIGN gate=P7i2 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=576d895d6114c80ccf391c4a8eb87290 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+Required fixes:
+1. S4: define u_L(δ) and f_δ in G-eigenvalue units (δ = τ·λ_max); compute by CG on G_{k−L} + δI (or two-stage LSQR with damp = √δ, or Lanczos for a sharp cut — say which).
+2. S5: per (L, τ) log iterations and residual; cap-set values unresolved and not read; side of 0.2 counts only if equal at every τ run; print ê(0, τ).
