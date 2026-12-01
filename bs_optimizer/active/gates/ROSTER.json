@@ -38,7 +38,7 @@
    "session_name": "THEORY master tm5",
    "started": "2026-11-30T17:25-08:00",
    "calibrated": "audit_calibration/LOG.md (2026-11-30 tm5 line, script + review, PASS)",
-   "rules_at": "cb34432"
+   "rules_at": "6c6bc7d"
   },
   "closed": {
    "signer": "closed_admin:cm",
