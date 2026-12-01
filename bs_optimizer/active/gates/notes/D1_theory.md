@@ -458,3 +458,26 @@ Runs: d1_repro under its RUN line after the code change (≈ 10 Muon steps, seco
 Code side (code administrator, delta audit of d1_scale.py): (1) set TF32 True around POOL = bso.make_pool, replay() and the forward/backward/opt.step inside muon_step(), restoring False for everything else, with the flag logged per phase; (2) compute and assert the POOL md5 (as gpu_replay_test.py L33) against the pinned value, stop on mismatch; (3) R-H1b note for me: confirm that every readout path (s_A, F scores, CG, uGu, root_R) still runs at False after muon_step returns; (4) the bench-wide guard of (ii), as a separate MACHINERY item, not blocking D1.
 MISS-ROUTED: d1_repro | cause found (R-H2b (1) object/readout): D1 replayed and rebuilt the pool at TF32 off while the P6 states were written at the image default TF32 on; at TF32 on the replay is bitwise (unsigned GPU diagnostic 2026-12-01, max|diff| 0); fixed by contract rev 2.7 L79 and a d1_scale.py code change, then rerun under the same RUN line
 R-H7: d1_scale and d1_ehat stay stopped until rev 2.7's code passes the code audit and d1_repro passes bitwise.
+
+## Delta audit of rev 2.7 (theory_admin:tm5, expert fork theory2, 2026-12-01)
+RULES_AT: 66e622a HEAD: 129d33c FRAME_DIFF: read (CHARTER appendix 2026-12-01 only: GPU node need not be empty; PS11 key; administrators commit own notes; D1 unsigned GPU diagnostic. None changes the theory row.)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md md5 41ee190f68f8c6aa795a3842546ca5af (verified); previous rev 2.6 md5 62a588cb2c9641e18a9623e25661e0c6.
+Delta (diff rev 2.6 → rev 2.7, read in full, not taken from the brief): L1 title (rev 2.7 note); L6 RULES_AT/HEAD; L79 "Sets and flags" replaced by L79–L84; L98 added (my rerun prediction and its mark); L119 added (stop marker POOL MD5 MISMATCH); L131, L133 Lookups (cite L434–L460 and the two scored d1_repro attempts); CHANGES (rev 2.7). Nothing else: the question, arms, rules (1)–(2), the other predictions, cost, L77, L106, L112 and the RUN PLAN are byte-identical. The delta matches the brief.
+Check against my decision (this note, L434–L460, section (iv)):
+- Reference trajectory at TF32 on for POOL (bso.make_pool), replay 150 → 160 and muon_step (batch k+1, d_k, m^Mu): as (iv). This restores the object the contract names (Muon's step along MF3's trajectory; R-H1).
+- D, A, F, s_A grids, F scores, CG, GN products and ρ̂₃₂ at TF32 off (KG2): as (iv). Settings logged per phase: as (iv).
+- POOL md5 718b0b1ba5c9ac500396aa6699f3d693 pinned, checked before the replay, stop `POOL MD5 MISMATCH`: as (iv); equals the log's TF32-True md5 (gpu_replay_2026-12-01.log L6).
+- Basis bullet (L84) against the log: TF32 False pool 18eb45c8…, B 0.364 (L3, L5); TF32 True pool 718b0b1b…, A and B max|diff| 0 (L6–L8); repeats bitwise equal under both (L4–L8). Correct, and labelled 1 seed, unsigned, no fact.
+- L98 prediction: verbatim my (iv) prediction (bitwise, 90%), with the mark held ≤ 1e-6 abs and D1 REPRO OK, missed otherwise or on POOL MD5 MISMATCH. Correct.
+- No tolerance, no regeneration: as (iii).
+R-H0p on the whole contract: the delta adds no theory object as an option, no estimate called R, no bar, no end-loss reading; one step only (§8 L191) unchanged. The rev 2.6 rulings check stands.
+Classification: STRUCTURAL in the theory and code areas only (how the reference object is computed; d1_scale.py changes) — right under CHARTER L419 and SWARM_SETUP §0c "Structural vs wording vs code". CARRIED 41ee190f roles=closed,knowledge (D1_active.md L179) is allowed: no repeat, closure, history, fact or measured value changes (KG2 already records the flag dependence; the diagnostic is labelled no fact).
+R-H1b: owed on the d1_scale.py change (code items (1)–(3) at L458) when the code round arrives; not part of this contract check. R-H7: d1_scale and d1_ehat stay stopped until that code passes and d1_repro passes bitwise (L460, unchanged).
+WORDING (non-blocking): W1 RUN PLAN L106 still reads "to 1e-6 rel" while the L98 mark and the code use 1e-6 abs (stricter); align at the next revision.
+Musts: none.
+VERDICT: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=41ee190f68f8c6aa795a3842546ca5af items=R-H0a
+ROW: PASS
+SIGN gate=D1 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=41ee190f68f8c6aa795a3842546ca5af items=R-H0p,R-H1,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8
+QUOTE: best_step/BEST_STEP.md | The best step is a theoretical reference for designing optimizers: it is not computed in training.
