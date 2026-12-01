@@ -201,3 +201,25 @@ CONTRACT: bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-tran
 AUTHOR: active_admin:am4-proposer (fork)
 DECISION: whether the D4 line (5W gain × SOAP × O4) carries the GN-diagonal transport term, read with an O4 scale whose numerator is independent of the direction-defining memory.
 Proposer checks: R-H0p — scale numerator independent of the direction's memory (per-step cause first, CHARTER L426); cap-set steps labelled estimates, never "inside R"; T2 radius fraction removed (no BEST_STEP L21 conflict); no constant decides the branch (four-way agreement). Needed? block cites rev 4.6 run, d6_test_etaD, D3 fact. Not signed.
+
+## Active row on rev 4.8 (active_admin:am4, separate fork; not the proposer)
+RULES_AT: 7d8eaea HEAD: 91ea32c FRAME_DIFF: read (restart line 400k; one-node and GPU-node rules; no change to this row's items)
+CHANGES check (4.7→4.8 diff): items 1–5 STRUCTURAL and 6–7 WORDING are classified correctly. Unlisted wording edits: Decision drops rev 4.7's "It also settles DERIV's transport quantities (P as g·tr S, T*), already logged by rev 4.6's run and reusable"; R-H0b drops the RUNS-row commit 6bcdcdf and the D3-fact path; R-H0a drops "(exact identity". All wording (W-H2).
+- R-H0p: PASS. L25 "Steps capped at ρ̂₂₄ stay labelled "cap-set (estimate; may have left R)", never "inside R""; L22 T2 is "a readout scale held equal across arms, not a cap or step rule; BEST_STEP L9, L21". No radius fraction remains (rev 4.7's s_c removed), so the closed OWNER QUESTION lapses. The per-step cause leads (L3 the self-projection numerator). No estimator is taken for a theory quantity: ḡ_D is "a 1024-sequence (2 × 512) estimate with its SE" (L26). L52 is "Reading … (preliminary)", our scale against SOAP's scale, not a ranking of published optimizers.
+- Decision value (R-H00) PASS. L6 DECISION (D4 carries the transport term or not). Every outcome has a consequence: T1/T2 lead to the readout; T3 or (C) at both states lead to the full MISS-ROUTED line at L29 ("D4's transport term stays undecided (not closed) | revive: …"); (A) and (B) answer L6. Cost L36 "≈ 1.6e5 F ≈ 2.5e13 flops, ≈ 8–12 min": rev 4.6's onestep was 8.3e4 F in 235 s, so 1.6e5 F ≈ 450 s, which is consistent. TEST completion is ≈ 96 F per state on CPU. Effort small, in proportion.
+- R-H6: PASS. L9 "No threshold constant; disagreement can only withhold a decision". The four-way agreement rule replaces the 25% threshold (rev 4.7 R-H6(c) cleared) and covers tm5's S-E1 shared-draw variance (two independent halves of D). The 0.05/0.01 contrasts and the 95% guard are carried unchanged from signed rev 4.6. r_max = √0.1 is E12's band rule "as D3". L21's 3-of-4 admission is labelled a disclosed convention and selects which independent numerator is read, and the result is labelled conditional on it (L52). Its claim "the branch is decided by the agreement rule either way" overstates that: a 3/1 vs 2/2 split could select a different numerator. Wording W-H1, non-blocking: where admission is not 4 of 4 at a state, read both numerators and add them to the agreement set, or say plainly that the branch is conditional on the selected numerator.
+- R-H0a–c and Needed? block: PASS (L13–17 present and checked: rev 4.6 capped only; TEST 4 batches with no SE; D3 fact 0.76–1.23 matches km3 W12).
+- R-H5: PASS. L16 "Not a repeat of rev 4.6 (R-H5): the numerator changes, the object rev 4.6 could not read"; Lookups L46–49 present.
+- R-H8: PASS. L32 proposer numbers ("T1 80% … branch (C) 70%, (B) 15%, (A) 15%"); theory's are in its note; cost in flops and wall time (L35–36).
+- R-H10: PASS. L38–40: the GPU readout runs on the one GPU node; the CPU TEST completion is a quick login-CPU job (allowed anywhere, incl. login05); "Wrapper sources bench/wrap_common.sh; non-finite values stop the run (never rewritten)"; stop markers listed. RUN lines come from the code note.
+- R-H13: PASS (L40 "check_repro" before the GPU readout).
+- R-H14: PASS (L49 "Movement history: D6 active; no move. Stuck loop: no").
+- R-S3: PASS (one CPU step and one GPU readout).
+- F-G2 (rev 4.7): cleared, L43–44 "Problem set (restored from rev 4.6 L41–42)".
+Wording (non-blocking): W-H1 (above); W-H2 list the three unlisted edits, or restore the DERIV transport-quantities sentence, which carries decision value for DERIV.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md | A state counts toward (A) or (B) only where all four readings agree; otherwise the state reads (C). No threshold constant; disagreement can only withhold a decision.
+R-H00: PASS
+SIGN gate=D6 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=c82b7b9872ea5f962ab28a6b129ee5f4 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=D6 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=c82b7b9872ea5f962ab28a6b129ee5f4 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tm5 on S-E1/W2/predictions, closed cm on S1 and the T2 change, knowledge km3 short delta on the restated cost and seeds)
