@@ -64,3 +64,47 @@ Frame diff read: CHARTER appendix (node 62316800 and future nodes need the owner
 The sign is written when MF3 is committed: the fields are filled from the MF3 fact lines (cited), each line is checked with `gate_check.py Tb <label> --cmdstr`, the column-0 RUN lines go in, then the bench-tree line, the code verdict and the sign with runs= over those lines, at the bench tree current then.
 
 QUOTE: bs_optimizer/bench/gate_check.py | if re.search(r"[;&|`<>\\\n\r*?]|\$\(", s):
+
+## 2026-11-30 (after MF3, 890dc90) — RUN lines and CODE sign at bench tree f15cb84c (fork of the code master, signer code_auditor:cam; brief COORD term 2)
+RULES_AT: 1919c28 HEAD: a9a2b53 FRAME_DIFF: read
+
+**Frame diff read** (1919c28..HEAD: CHARTER appendix and SWARM_SETUP §0c–§2 additions: signed work moves at once, approval before the node, smokes on the login node, GPU time only for work that fills it, structural vs wording vs code). Nothing in them changes the code verdict; one point for the coordinator is below (the smokes here are GPU runs by design).
+
+**Precondition met.** Contract L4: "Starts only after MF3 exists with a settled rate pair". MF3 is committed (890dc90, `knowledge/muon/FACTS.md` L112 ff.): CE pair lr_M 0.04, aux 0.16 ("PAIR SETTLED (lr_M 0.04, aux 0.16; round 1)"); MSE pair lr_M 0.04, aux 0.08 ("PAIR SETTLED (lr_M 0.04, aux 0.08; round 1)"). MF3 cites the step summaries (lrgrid_ce 776b643d…, lrgrid_mse 3aae2725…), not per-run jsons; the seed-5 cell at the tuned pair is a step-B "new" cell in both tables (CE 1.2038, MSE 2.6551), so its run json is the step-B output.
+
+**MF3 run jsons (YTB_MF3), md5 computed here:**
+- CE: `$SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce/ce_s5_l0.04.json`, md5 526f3cef493c1c773bc860d5bfb0eab3.
+- MSE: `$SCRATCH/hn_logs/bso_P6_muon/lrgrid_mse/mse_s5_l0.04.json`, md5 5b33a7a6fe86bfc625749c03f6570ca6.
+- Each holds exactly one arm matching tb_split.py's filter (:293–296: opt muon, lr0 = YTB_LRM, lr_aux = YTB_LRAUX, loss, seed 5, K 600): CE (muon, 0.04, 0.16, ce, 5, 600), MSE (muon, 0.04, 0.08, mse, 5, 600); held-out `hl` from step 10 (10, 20, … as the replay check reads, :301) and 61 saved states (bso.muon_save; :314 reads them). The settle summaries are not what the code reads (it needs the run json; the earlier "summary md5 stand-in" was wrong and is not used).
+
+**Value trace** (every field from the contract, MF3 or the installed wrapper):
+- YLOSS, YTB_LRM, YTB_LRAUX: MF3 tuned pairs (above); YTB_MF3, YTB_MF3MD5: the jsons above, checked again by run_tb.sh:72 and tb_split.py:291–292 at run time.
+- YCONMD5=8d32940bed856ac2b553a5ff10d6c772: the signed contract (Tb_active CONTRACT, last SIGNs), checked by run_tb.sh:21 and :71.
+- Smoke: YN=64 (run_tb.sh:30 smoke at ≤ 64; one state, 150, :33). Full: YSMOKE = that loss's smoke dir (run_tb.sh:76–78 require TB OK and the same loss and pair); states 150 and 500 (:33; contract L18). Extra state: YTB_FIRST = the first call's dir, YTB_ANALYSE=300 (:32, :93–95; contract L18 stop condition).
+- YOUT under `$SCRATCH/hn_logs/bso_Tb/` (does not exist yet; run_tb.sh:22 refuses an existing YOUT). No YDEV, YSTATE, YTB_SMOKE or YBENCH in the lines (YDEV=cuda is set by the wrapper on full runs, :82; YSTATE/YTB_SMOKE unset, :84; YBENCH is a sys.path variable the lines must not set).
+- Disclosed constants unchanged from the earlier audit (R-H6): bootstrap seed 31091, probe seed 31061, NBOOT 2000; sets D 31001, F 31002, A 31021.
+
+**Order rule (for the coordinator's plan; the gate does not check `after=`).**
+1. `tb_smoke_ce` runs alone first: every call starts with the one 600-step replay checked against MF3's held-out at steps 10 and 20 to 1e-6 absolute (tb_split.py :288–309; theory master tm3's risk note: near bit-exact GPU replay, CUDA atomics in the embedding backward). If it exits 3 ("REPLAY DOES NOT REPRODUCE"), the plan stops: no other Tb line is queued, and absolute vs relative tolerance at contract L27 goes to the active master as a contract-text question.
+2. Then `tb_smoke_mse` (after=tb_smoke_ce), then `tb_ce` (after=tb_smoke_ce), `tb_mse` (after=tb_smoke_mse).
+3. `tb_ce_k300` / `tb_mse_k300` only when that loss's combine prints the extra state due (combine.log / combined_<loss>.json `outcome_status` "PROVISIONAL: the contract's extra state k = 300 is due", tb_split.py :148–160); otherwise never queued (contract L18: "and nothing more").
+- **The smokes are GPU runs, not login-node CPU smokes** (frame diff: "Smokes on the login node"): the replay check compares against MF3's GPU run, and a CPU replay cannot meet 1e-6 (the theory note's CPU smoke refused correctly, |Δ| 0.033 at step 10). The CPU smoke was done at staging (TRACE §7–§8); these smoke labels are the first GPU step of the plan and belong on the node, after REPRO OK there (R-H10, R-H13). Flagged for the coordinator's node plan.
+
+**Wall and GPU time** (contract L42: ≈ 6.5e13 flops ≈ 6 min at 5.6e-12 s/flop for the 4 states and 2 replays; TRACE §7: 1.32e13 per state, replay 3.1e11; tm3: replay alone about 2 min): smoke ≈ 3 min each (replay plus one state at YN 64), full call ≈ 5–6 min each (replay plus 2 states), k300 ≈ 2 min each if due. Plan ≈ 17 GPU-min (≈ 21 with both extra states), serial in that order on one lane except the two smokes/fulls can share two lanes after `tb_smoke_ce` passes. Hard limits in the wrapper: replay 5 min, each state 12 min, one call ≤ 29 min (contract timeout 30 min); a timeout exits 124 and needs its SCORED line and RUNS row like any run.
+
+**Gate check** (`gate_check.py Tb <label> --cmdstr`, each line): refused only for "active note has no column-0 RUN line" and the code note's missing BENCH_TREE (this section adds it). With gate_check's own functions on each line: `bench_state(f15cb84c…)` clean, `external_state()` clean, `cmd_shape` [] and `import_state` [] for every line, no line sets an env var a bench sys.path line reads. The active master must put the same six RUN lines in Tb_active.md and re-sign R-H00 with the runs= below; the gate also needs the notes committed.
+
+QUOTE: bs_optimizer/bench/run_tb.sh | [ "$(md5sum < $YTB_MF3 | cut -c1-32)" = "$YTB_MF3MD5" ] || abort "MF3 json $YTB_MF3 md5 is not $YTB_MF3MD5"
+
+DECISION: whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule in our design (OH1 v4 and later apply one per-tensor rule to all tensors), or R8's step-level part is answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9).
+
+RUN: tb_smoke_ce | YLOSS=ce YTB_LRM=0.04 YTB_LRAUX=0.16 YTB_MF3=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce/ce_s5_l0.04.json YTB_MF3MD5=526f3cef493c1c773bc860d5bfb0eab3 YN=64 YOUT=$SCRATCH/hn_logs/bso_Tb/smoke_ce YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+RUN: tb_smoke_mse | YLOSS=mse YTB_LRM=0.04 YTB_LRAUX=0.08 YTB_MF3=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_mse/mse_s5_l0.04.json YTB_MF3MD5=5b33a7a6fe86bfc625749c03f6570ca6 YN=64 YOUT=$SCRATCH/hn_logs/bso_Tb/smoke_mse YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+RUN: tb_ce | YLOSS=ce YTB_LRM=0.04 YTB_LRAUX=0.16 YTB_MF3=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce/ce_s5_l0.04.json YTB_MF3MD5=526f3cef493c1c773bc860d5bfb0eab3 YSMOKE=$SCRATCH/hn_logs/bso_Tb/smoke_ce YOUT=$SCRATCH/hn_logs/bso_Tb/ce YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+RUN: tb_mse | YLOSS=mse YTB_LRM=0.04 YTB_LRAUX=0.08 YTB_MF3=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_mse/mse_s5_l0.04.json YTB_MF3MD5=5b33a7a6fe86bfc625749c03f6570ca6 YSMOKE=$SCRATCH/hn_logs/bso_Tb/smoke_mse YOUT=$SCRATCH/hn_logs/bso_Tb/mse YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+RUN: tb_ce_k300 | YLOSS=ce YTB_LRM=0.04 YTB_LRAUX=0.16 YTB_MF3=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce/ce_s5_l0.04.json YTB_MF3MD5=526f3cef493c1c773bc860d5bfb0eab3 YSMOKE=$SCRATCH/hn_logs/bso_Tb/smoke_ce YTB_FIRST=$SCRATCH/hn_logs/bso_Tb/ce YTB_ANALYSE=300 YOUT=$SCRATCH/hn_logs/bso_Tb/ce_k300 YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+RUN: tb_mse_k300 | YLOSS=mse YTB_LRM=0.04 YTB_LRAUX=0.08 YTB_MF3=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_mse/mse_s5_l0.04.json YTB_MF3MD5=5b33a7a6fe86bfc625749c03f6570ca6 YSMOKE=$SCRATCH/hn_logs/bso_Tb/smoke_mse YTB_FIRST=$SCRATCH/hn_logs/bso_Tb/mse YTB_ANALYSE=300 YOUT=$SCRATCH/hn_logs/bso_Tb/mse_k300 YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh
+
+BENCH_TREE: f15cb84c54181d4f809527de8357b095662128cf
+CODE: PASS
+SIGN gate=Tb role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=8d32940bed856ac2b553a5ff10d6c772 bench_tree=f15cb84c54181d4f809527de8357b095662128cf runs=84c7aa7d94f48ca4d8fa45262253671e items=R-H1,R-H1b,R-H6,R-H10,R-H13,R-H0p
