@@ -26,3 +26,10 @@ ROW: PASS
 SIGN gate=T6BIASMSE role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=bb4498778f137a5659435097ab6edd3f items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5, knowledge km3, closed cm)
 Next after consolidation: gated fork worker stages the CPU script in $SCRATCH/hn_logs/held/T6BIASMSE/code/ (wrapper smoke end to end), cam's code audit, then RUN lines + active RUN-call.
+
+## rev 1.1 (proposer fork, 2026-11-30 18:40)
+RULES_AT: 7d8eaea HEAD: ffea316 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_T6BIAS-MSE-comparator-test-rev1.1.md md5 18e08bbc56e5b62d527081b34d2def40
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: Reader: none. The test closes or routes the open why oh1v4mse_T6_bias for the two logged MSE runs (CHARTER L427); no design reads the MSE estimator bias (D4's MSE leg is held, BESTGAIN reads the gain target).
+Proposer choice: fix (a), per-seed block-bootstrap decision on the logged runs (CHARTER L427: the cheapest check that can confirm or refute; (b) would route a why that a minutes-long CPU check can decide). Proposer checks: R-H0p on every reading rule (no estimator taken for a theory quantity; every branch routed incl. the opposite-sign case); Needed? block re-checked against boot14, match_mse_out and the T6BIAS notes.
