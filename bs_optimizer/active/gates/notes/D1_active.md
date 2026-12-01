@@ -38,3 +38,28 @@ SIGN gate=D1 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md
 ROW: PASS
 SIGN gate=D1 role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=a2a132ad57530bc0ad17f82d9961bddf items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm4, closed cm, knowledge km2)
+
+## Delta round, rev 2 (active row; signer active_admin:am3, a non-writer fork), 2026-11-30
+RULES_AT: 1708912 HEAD: c880caa FRAME_DIFF: read (CHARTER appendix: one login node; login-GPU runs as a class; never drop for drafting; step-back only for loops; "Reading the theory, and workers as forks"; "Structural changes after a pass" fc80909; SWARM_SETUP §0c)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1705_active-admin_D1-o4-scale-on-muon-rev2.md
+DECISION: whether a Muon-direction design derives its scale by O4
+AUTHOR: active_admin:am3-proposer (fork)
+R-H0p (whole of rev 2): PASS. Readings checked: L6 "No reading attributes the end-loss gap (L191; at most a facts-based account)"; L15 "m^Mu [stand-in for Theorem 10's conditional-mean ḡ; M-a fixed-β, not the theory's prior]"; L68 "ρ̂₃₂ ... a labelled estimate ... never 'inside R'"; L34 "Same step index on **different trajectories** (not shared states), labelled so"; L25 "It is a spread, not a bound, on f = δ₀/D"; L36 "This is a spread-based band, not an error bound". No bar, no fraction, no Gaussian, no per-mode trust level, no §8 claim as theory.
+R-H00 (delta): PASS. Decision (2) is now keyed on Q_op (L37–42), each operator against its own memory on block μ, which is what decision (2) asks (L11). Cost restated L83–85: 12 CG solves × 1000 iterations × ≈95 F ≈ 1.1e6 F × 1.51e8 ≈ 1.7e14 flops (checked); ×5.6e-12 s/flop ≈ 950 s ≈ 16 min compute, 35 min wall. In proportion: free login-GPU lane, small decision set (one training-stage contract; one theory draft).
+R-H0a–c (proposer check) and Needed? block: PASS (L45–58; (H1) for g_D exact on CE, E9 for m^X, L48).
+R-H5: PASS (Lookups L108–113; Tb and D3 overlap stated, L56–58).
+R-H6: PASS (O4, E11 item 2 with ḡ := P_μm^X, E9; facts MF3, F20).
+R-H8: PASS (numeric predictions L72–80; cost in flops and wall; why question L2–4).
+R-H10: PASS. L86 "Runs in the login-GPU lane (CHARTER "Login-GPU runs as a class"), scheduled by the coordinator", ≤ ~1 h; CPU smoke first (L90).
+R-H13: PASS (L91 d1_repro: check_repro REPRO OK plus replay 150→160).
+R-H14: PASS (new item). R-S3: PASS with a WORDING note (W5).
+Earlier active findings W1–W4: applied (L26 end; L31; L29; L15 muon.py L35–36).
+Branch order: rule (1) L27–33 ends "Otherwise (u)"; rule (2) L37–42 ends "Otherwise (u2)"; SE_R and SE_Q defined (L26, L34).
+WORDING W5 (R-S3, non-blocking): 8 of the 12 solves (d_m^{full} and d_ref, both optimizers, both k) are record-only (L24) and carry about two thirds of the 1.7e14 flops. State in one line why each record column is kept (the composite answers cm's "beside the composite"; SOAP's d_ref at 1000 iterations re-solves F20's corner at 250, so say which label it changes) or drop the SOAP composite, which for SOAP equals the full-model d_m.
+WORDING W6 (for tm4's area; flagged, not judged here): G_μ = P_μG_DP_μ (L19) drops cross-block coupling; label it "[truncation: block restriction, cross-block G dropped]" next to d_m^X.
+ROW: PASS
+R-H00: PASS
+SIGN gate=D1 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=71156becbf2375f5e3ca253bc60a0457 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+SIGN gate=D1 role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=71156becbf2375f5e3ca253bc60a0457 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CARRIED: 71156becbf2375f5e3ca253bc60a0457 roles=knowledge | km2 ROW PASS on a2a132ad; rev 2's only STRUCTURAL change (CHANGES 1: readout (2) → Q_op on block μ against each optimizer's own memory, record columns, cost) relies on no new fact, estimates no quantity measured in knowledge/ (c²_op along either optimizer is unmeasured, L54), and adds no fact to trace; the cost lines follow km2's own FL1 convention (km2 W1–W3, WORDING). The SOAP d_ref re-solve was already in rev 1.1, which km2 passed.
+CONSOLIDATED: PENDING (theory tm4, closed cm deltas on 71156bec)
