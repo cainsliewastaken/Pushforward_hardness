@@ -53,3 +53,71 @@ R-H0c: NOT_DONE_BEFORE
 {K % ("R-H0c","NOT_DONE_BEFORE","R-H0c")}
 ROW: FAIL
 {K % ("ROW","FAIL","R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11")}
+
+## Rev 2 delta (round 2), closed row, 2026-11-30 — contract md5 71156becbf2375f5e3ca253bc60a0457
+RULES_AT: 1919c28 HEAD: b32b79e FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1705_active-admin_D1-o4-scale-on-muon-rev2.md, md5 71156becbf2375f5e3ca253bc60a0457
+Frame diff read: CHARTER appendix 2026-11-30 (structural vs wording; one pass per directory; structural changes after a pass; R is not the focus; owner design-scout answers; active admin runs the pipeline) and SWARM_SETUP §0c. No change to BEST_STEP.
+
+RULINGS: (BEST_STEP.md, verbatim; the lines rev 2 touches)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+  Obeyed: the cap is ρ̂₃₂ by batch k32, "a labelled estimate ... never 'inside R'" (L68); r_lin reported, never a cap (L68).
+- L19: - Definition: "its the best step within the radius of convergence." The region can be open: "we can just take the limit or the supremum. gradient descent is also only valid on the same open set". The only cap is the edge of the region of convergence: "there should be no ball or anything similar". The output weights are free.
+  Obeyed: no ball, fraction or damping input; η's are O4 scales or line optima under the labelled cap.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+  Obeyed: no partial sum called a result; Φ₁/E11 objects are order-1 truncations used as readouts (see W9 for the missing label).
+- L191: - Anything about more than one step or about the final loss.
+  Obeyed: "One step only (BEST_STEP §8 L191; F17)" (L6); MF3's end-loss gap only motivates (L2).
+
+## R-H0p (whole of rev 2): PASS
+- Readout (1) and rule (1): unchanged in substance from rev 1.1 (passed on R-H0p in round 1); (c) now "1 seed, preliminary; not a closure of the O4-scale line" (L32).
+- New readout (2): c²_op(X) = cos²_{G_μ}(P_μu_X, −G_μ⁺P_μm^X), each optimizer's operator against the order-1 GN step from its own memory on block μ (L19–L23). In BEST_STEP terms: an order-1, R-dropped, block-restricted operator readout (E11 item 2 with G := G_μ, PSD; ḡ := P_μm^X), a stand-in comparison, not the best step and not Theorem 12's χ. m^Mu and m^SOAP are named stand-ins for Theorem 10's conditional mean (L15–L16). Allowed.
+- Trajectories: Q_op = c²_op(Mu at θ^Mu_k)/c²_op(SOAP at θ^SOAP_k), "Same step index on **different trajectories** (not shared states), labelled so." (L34). Each c² is normalised to its own memory's order-1 decrease at its own state, which removes the aux-group and information parts; the state (G_μ, m) still differs between the two ratios' terms. The readings of rule (2) name "the operators" without that qualifier (W5 below). Allowed as labelled at L34; the branch readings need the label.
+- Cap and divergence (as D3 rev 2): L68 cap = labelled ρ̂₃₂; L95 non-finite → "left R or unclassified" (E10 item 5), INVESTIGATE if ≤ ρ̂₃₂/2. No r_lin as R. PASS.
+- No bar: MF3 motivates only (L2); Muon and SOAP are compared per step, labelled not equal-flop. No §8 claim. PASS.
+- f̂ band (L36): "a spread-based band, not an error bound". PASS.
+
+## Round-1 findings against the diff
+- S1 (STRUCTURAL; R-H0p, R-H1): FIXED. Rev 1.1's Q compared Muon's composite step (Muon group + aux Adam) with SOAP's direction against d_ref = −G_D⁺g_D (information + operator) on another trajectory. Rev 2's readout (2) restricts both directions to block μ (the hidden 2-D matrices, L19), so the aux-Adam share (Tb's split) is out of the keyed readout, and measures each operator against its own memory's GN step (L21–L23), so information is out. The composite and d_ref readings are "Record only, no branch keyed" (L24). What remains is the trajectory-state difference, which my round-1 fix allowed to stand when labelled; L34 labels it, the branch readings do not (W5).
+- W1 (rule 1 (c) label): FIXED, L32.
+- W2 (R11 status): FIXED, L57 "R11: covered in part by Tb; rest not needed now".
+- W3 (P7 item 2): FIXED, L53 (RUNS L447 checked: L = 0 solves at SOAP k = 400/500/550 converged).
+- W4 (lr_M 0.04 margin): FIXED, L62 "(MF3 L210: +0.0029, se 0.0024)".
+
+## R-H5 duplication with Tb (rev 2.2, signed, not run; no Tb row in RUNS.md at HEAD)
+- Tb at Muon's θ_150/θ_500 computes: s = 1 decrease shares by group (d_μ, d_a, interaction) on F, and "direction quality, scale removed": each of d, d_μ, d_a, r_μ, r_a at its real-loss line optimum, fractions dec(d_x at s_line)/dec(r_x), with r_x the restricted order-1 ray on g_D (Tb L29–L32).
+- D1's block μ computes cos²_{G_μ} against −G_μ⁺P_μm^Mu: the right-hand side is the memory, not g_D, and the readout is the order-1 E11 fraction, not a real-loss line-optimum fraction. Same states and mask, different quantities: NOT a repeat. Tb's mask and code are reused, not re-derived (L69, L103). PASS. (Tb's r_μ is the information-inclusive counterpart of D1's d_m^Mu at the same states; citing it would let the two be read together: part of W7.)
+
+## CHANGES classification check
+- Change 1 STRUCTURAL: correct.
+- Change 2 (listed WORDING) includes the extended residual gate "for all four solves in its ratio ... f̂ ≤ 0.1" (L35) and the f̂ band (L36): a decision-gate change. It follows from change 1 and is audited here on the whole revision, so nothing is lost, but it belongs under change 1 (W8). Changes 3–6: wording, correct.
+
+## R-H0c and the row (changed parts)
+- R-H0c: NOT_DONE_BEFORE. Checked: Tb (above); D3 rev 2 (SOAP twin; same cap/divergence rules, own states); P6/MF3 (states only; no step-level readout); F20 (SOAP's split at θ_150/θ_500: corner c = CG on m without projection, corner d = −G_D⁺g_D at 250 iterations, residual 0.053/0.072); P7 item 2 (converged L = 0 reference at SOAP k = 500); R9 answer; closed/README C6, C8–C11 untouched; ON_HOLD OH4/OH6 not touched (no diagonal model; no settings solve). Rev 2's record-only solves at SOAP's states (d_m^{SOAP,full} and d_ref at θ_150/θ_500) redo F20's corners c and d at 1000 iterations with projection, and at θ_500 overlap P7 item 2's converged L = 0 solve if the set is the same; the reason ("the same CG procedure is used for both optimizers", L66) is stated for the keyed solves but the overlap with F20/P7 is not cited (W7).
+- R-H9: PASS with W5. Rule (1) (c) labelled (L32). Rule (2)'s (op-SOAP) "D2 is not drafted for operator reasons" and (same) "the operators do not separate at factor 2 on block μ. The operator part of R9 is not located there, at the step level only." (L40–L41) are 1-seed, different-trajectory readings with no "preliminary; not a closure" label in the branch text; the R9 answer's reopen shape is "one-step, shared states, 3 seeds before any explanation" (R9 answer L17). With the label (W5) this is a hold, not a closure. Text-only.
+- R-H14: PASS. New item (child of DSCOUT rev 2); R9's deferral is touched in part with new evidence (MF3 meets R9's first trigger condition), not a loop.
+- R-H5: PASS with W6/W7. Lookups present (L108–L113); L57 "R9: not needed now (trigger per its answer)" omits that MF3 meets R9's first trigger condition (rev 1.1 said so), while L11 says D1 answers R9's step-level question in part; F20 corners and P7 item 2's solve are not listed as tried-before for the record solves.
+- R-H1: PASS. Every compared object is named: d_k composite (L14), m^Mu/m^SOAP stand-ins (L15–L16), η*_D and d_ref set-D stand-ins (L18, L22), block μ (L19), c²_op (L23), ĉ² overstating (L25). "best" not used.
+- R-H3: PASS with W9. H_ℓ "[truncation: CE loss to order 2]" (L17), ρ̂₃₂ labelled (L68); c²_op and d_m rest on E11 "[truncation: order 1, R dropped]" (ESTIMATORS L122), which the contract does not repeat.
+- R-H4: PASS. Published Muon via bso.muon_build/muon_set_lr (L64) at MF3's settled CE pair; published SOAP at F1c's 0.025 (F20 states); per step, not equal-flop, labelled (L2).
+- R-H11: PASS with W5. Labels "1 seed, CE, single-problem, preliminary" (L112); rule (2) branch texts need the label.
+
+## Findings
+- S1 (round 1): FIXED (see above). No new STRUCTURAL finding.
+- W5 WORDING (R-H9, R-H11, R-H1; L39–L41): rule (2)'s readings name "the operators" / "the operator part of R9 is not located there". Add to each branch: "each operator at its own optimizer's state (state differences in G_μ and m not separated); 1 seed, preliminary; not a closure of D2 or of R9's operator part; R9's reopen shape (shared states, 3 seeds) unchanged". Optional (not required by this row; a STRUCTURAL addition if adopted): one shared-state control at no extra solve, the polar map applied to P_μm^SOAP at θ^SOAP_k scored against the same d_m^SOAP, which compares the two operators on one state and one memory, the shape R9's answer names.
+- W6 WORDING (R-H5; L57 vs L11): say MF3 meets R9's first trigger condition and the second (P6 stage 3 + Tb + F20 not accounting) is open; D1 is not R9's shared-state shape.
+- W7 WORDING (R-H5; L22, L66, L111): cite F20 corners c/d and P7 item 2's θ_500 L = 0 solve as tried-before for the record-only SOAP solves (reuse where the set matches, or say why redone: one procedure, 1000 iterations, projection); cite Tb's r_μ as d_m^Mu's information-inclusive counterpart at the same states.
+- W8 WORDING (classification): list the four-solve f̂ gate and band (L35–L36) under CHANGES item 1 (STRUCTURAL), not item 2.
+- W9 WORDING (R-H3; L23): label c²_op and d_m "[truncation: order 1, R dropped; E11]".
+- FORMAT (not a verdict; for the coordinator): this note's committed round-1 block (L47–L55) carries unfilled template placeholders: "QUOTE: bs_optimizer/closed/SUMMARY.md | {sq}", "QUOTE: {C} | ...", "DECISION: {dec}", "{K % (...)}", and no SIGN lines. gate_check refuses a note with an in-set quote not found (L765–L766), so the "{sq}" line makes this file fail the gate even with the valid lines below. It needs a format-only fix by the coordinator's script (remove or correct L47–L55); this fork may not edit earlier lines.
+
+QUOTE: bs_optimizer/closed/SUMMARY.md | No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint.
+QUOTE: bs_optimizer/closed/SUMMARY.md | No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1705_active-admin_D1-o4-scale-on-muon-rev2.md | Same step index on **different trajectories** (not shared states), labelled so.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1705_active-admin_D1-o4-scale-on-muon-rev2.md | the operators do not separate at factor 2 on block μ. The operator part of R9 is not located there, at the step level only.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1705_active-admin_D1-o4-scale-on-muon-rev2.md | r_lin is reported, never used as a cap.
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=D1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=71156becbf2375f5e3ca253bc60a0457 items=R-H0c
+ROW: PASS
+SIGN gate=D1 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=71156becbf2375f5e3ca253bc60a0457 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
