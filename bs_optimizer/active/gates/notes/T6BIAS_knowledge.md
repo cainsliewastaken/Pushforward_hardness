@@ -221,3 +221,36 @@ R-H0b: MEASURED
 SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=MEASURED by=knowledge_admin:km3 contract_md5=999391c0199041be68efb84df755018e items=R-H0b
 ROW: PASS
 SIGN gate=T6BIAS role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=999391c0199041be68efb84df755018e items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 1.2 of the result note (delta, knowledge_admin:km3 fork, 2026-11-30)
+RULES_AT: e804811 HEAD: c593f06 FRAME_DIFF: read (CHARTER +1 line, 7d8eaea: the closed admin moves work back into active; does not touch this row)
+Contract: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md, md5 c5e83e08563a4faac8b562f826b4a185 (verified). Diff read against rev 1 (999391c0) and rev 1.1 (1836).
+
+R-H0p (whole note): PASS. The estimators are named as stand-ins: bias_lw is a median over tensors against a phase-long target, and m is S-weighted. E12-style margins are given for both sidednesses. CE reads "provisionally the comparator", not closed; the routing is MISS-ROUTED with a reason and a revive trigger. There is no theory claim about the end loss and no ranking. The per-step target is routed to BESTGAIN/D4.
+
+L20 (R-H12, R-H0b): MATCH. match_out.txt is at $SCRATCH/hn_logs/held/masters/theory5/T6BIAS_res_check/match_out.txt, md5 7bd98f9d84ee4981a5351a251a17482a (verified).
+- matched S-weighted: L11 gives +0.02922, SE 0.00683, one-sided +0.00928; the note's +0.0292 / 0.0068 / +0.0093 match.
+- matched median: L12 gives +0.03101, SE 0.00662, one-sided +0.01168; the note's +0.0310 / 0.0066 / +0.0117 match.
+- Two-sided: L11 −0.00017, L12 +0.00252; the note's L19 −0.0001 / +0.0026 match.
+- Both agree with RUNS L488 (CE s5/6/7, k ≤ 100).
+Margins (cm's sidedness record, L11–L13, L19), recomputed:
+- 0.0289 − 2.92·0.0062 = +0.0108; − 4.30·0.0062 = +0.0022.
+- m + 2.92·SE = −0.00035 (the note says −0.00036, a rounding difference).
+- |m| + 4.30·SE = 0.00374; |m| − 4.30·SE = −0.0003.
+- m/gap_low = −0.78%; the interval is −1.40% to −0.16%.
+- MSE: |m| − 12.71·SE = 0.0137.
+All match.
+Earlier WORDING K-W11 to K-W14: all applied (L14, L11, L16).
+New WORDING, none blocking:
+- K-W15: L20 gives match_out's md5 but not its path (T6BIAS_res_check/).
+- K-W16: "the averaging mismatch moves d by < 0.002". Against the note's S7 d (+0.0289), the matched median moves it by +0.0021. Say "≤ 0.0021", or compare with match_out L10's own "as note" d, +0.03056: the moves are then −0.0013 and +0.0005. Also note that match.py's recomputed bias_lw for s5 (0.01616) differs from summary_v4's logged 0.01521, which is why L10 is 0.03056 and not 0.0289.
+Row on what changed: R-H0b MEASURED (unchanged); R-H0b+, R-H2, R-H11, R-H12, R-H14, R-S1, R-S2 PASS. Findings: STRUCTURAL 0, WORDING 2. Standing triggers: none new.
+
+VERDICT: PASS (knowledge row).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md | So the task ends here with its stop condition narrowed
+DECISION: whether the estimator's own early bias can account for OHCE's early result (fixed gain ahead at k = 100, +0.0352, SE 0.0097, positive = fixed better; OHCE_RESULT.md 338296cc L4).
+R-H0b: MEASURED
+SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=MEASURED by=knowledge_admin:km3 contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H0b
+ROW: PASS
+SIGN gate=T6BIAS role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
