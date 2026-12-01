@@ -159,7 +159,7 @@ Machinery:
 - runner_v4.sh e4d5fb03: lines 1–203 are byte-identical to the installed runner. The only change is the after_run block, which runs after the run's done.txt line is written, so it cannot change any exit code or line the gate reads. Every existing check (self_ok, gate_check --cmdstr, runq, env -i, label rules, runq=0, per-lane check_repro) is untouched. The guard is now by blob hash; `|| true` means a failing after_run cannot fail the lane. bash -n passes.
 - login_run.sh 5b49a1b1: unchanged except the guard. gate_check --cmdstr runs before anything (wire2 fix 6), then check_repro for the lane, then env -i through runq.sh with a lane lock; the guard is the same as the runner's.
 - auditlog_commit.sh: unchanged in logic. It commits only AUDIT_LOG.md (`git commit -- <file>`), never pushes, amends or forces, and retries on index.lock.
-QUOTE: bs_optimizer/bench/gate_check.py | MACHINERY = [BENCH + "/gate_check.py", BENCH + "/runq.sh", B + "/node/runner_v4.sh"]
+  QUOTE: bs_optimizer/bench/gate_check.py | MACHINERY = [BENCH + "/gate_check.py", BENCH + "/runq.sh", B + "/node/runner_v4.sh"] (stale since 258390b: the quoted text was replaced; kept for history)
 
 Observation, not a fix: out_paths ignores a bare relative output name (YOUT=outrel). Test barerel, whose results were written into bench/outrel and whose node log held only boilerplate, was scored no-output. A run cannot do this in practice, because gate_check refuses every later run while bench holds an uncommitted extra file (bench_state). All 56 output-path values in today's RUN lines are absolute $SCRATCH/hn_logs paths.
 Should:

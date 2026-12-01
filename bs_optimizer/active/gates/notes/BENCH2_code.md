@@ -54,7 +54,7 @@ QUOTE: bs_optimizer/bench/repro_ok.sh | # Exit 0 and print "REPRO OK (1.3642 on 
 Should (not blocking): forward TERM to the pool's process group in sweepB2.sh; restrict the `cpu` pin class to B2_DEBUG; TRACE spec-line citations.
 
 CODE: FAIL
-SIGN after install (with the USES line, RUN lines and bench_tree), once fixes 1–2 are re-staged and delta-checked.
+Sign after install (with the USES line, RUN lines and bench_tree), once fixes 1–2 are re-staged and delta-checked.
 
 ## Delta audit, code_v2 (code_auditor:cam fork, 2026-11-30)
 RULES_AT: 1919c28 HEAD: 80b8546 FRAME_DIFF: read (CHARTER appendix 2026-11-30 additions and SWARM_SETUP §0a–§0c; none changes this delta's items)
@@ -83,4 +83,4 @@ P1. Tie every check to the pin step's own run. In check mode, read the pin line'
 Should: S1 above (refuse B2_DEBUG under GATE/RUNQ_LOCK); the TIMING "+" sign.
 
 CODE: FAIL
-SIGN after install (USES line, RUN lines, bench_tree), once P1 is staged and delta-checked.
+Sign after install (USES line, RUN lines, bench_tree), once P1 is staged and delta-checked.

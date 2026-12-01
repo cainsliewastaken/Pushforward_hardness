@@ -98,7 +98,7 @@ Scope: staged at $SCRATCH/hn_logs/held/rho_fix/variantB2/code/bs_optimizer/bench
 - S2 timing: ssq_safe makes 2 host syncs per call (bool(isfinite), float(a)); norms() calls it once per order (≈ 66 syncs per call at K = 32) and _nadd once per order per chunk, so a capset step makes ~10³ small syncs (≈ 4×10³ on 1k-check steps). Expected ≲ 3% of a ~3 s/step oh1 step; re-measure s/step on the first post-install oh1 run (the 1.5× timeouts cover it).
 - S3 pre-existing in installed oh1 (not introduced by B2): a NaN cap radius gives top = inf (uncapped) with class "U" (unclassified, never "inside"). In all 14 OH1v4 CE logs and the OH1v4 MSE logs checked, the only NaN radius is at k = 1 with eta = 0 (no step). B2 removes the overflow route to NaN; for the next oh1 round, print INVESTIGATE when the cap radius is non-finite at a step that moves (as D4/D6 fix 2).
 
-QUOTE: bs_optimizer/bench/rootR.py |     return c.reshape(c.shape[0], -1).to(F64).pow(2).sum(1).sqrt()
+  QUOTE: bs_optimizer/bench/rootR.py |     return c.reshape(c.shape[0], -1).to(F64).pow(2).sum(1).sqrt() (stale since a97b558: the quoted text was replaced; kept for history)
 
 Rubric items checked: R-H1 (same estimator object, norms vs squared norms tracked at every reader), R-H1b (BEST_STEP Theorem 3 radius via the root-test estimate; overflow-safe norm is the same quantity), R-H2 (estimates labelled as before; nothing here questions R), R-H3 (orders K remain parameters), R-H13 (repro unaffected: check_repro's bso.py does not import rootR/oh1).
 

@@ -94,7 +94,7 @@ Should-fix (not blocking):
 - S3. onestep checks that replay.json's provenance `self` md5 equals its own md5 (same code wrote the states).
 - S4. List unit/t0check as SMOKE-CPU lines (from bench/, no PYTHONPATH).
 
-SIGN after install and the theory admin's R-H1b.
+Sign after install and the theory admin's R-H1b.
 
 ## Delta audit, code_r46b (code auditor cam fork, 2026-11-30)
 RULES_AT: 1919c28 HEAD: 160d19e FRAME_DIFF: read
@@ -154,7 +154,7 @@ Should-fixes, non-blocking:
 - SF2. tm5 W-T2's optional log-growth spread readout.
 
 CODE: PASS
-SIGN after install (with RHOFIX-B2 and gate v6, at the tree that includes them) and tm5's delta.
+Sign after install (with RHOFIX-B2 and gate v6, at the tree that includes them) and tm5's delta.
 
 ## SIGN at the installed tree 53124774 (code auditor fork of cam, 2026-11-30)
 RULES_AT: 1919c28 HEAD: 79324d2 FRAME_DIFF: read

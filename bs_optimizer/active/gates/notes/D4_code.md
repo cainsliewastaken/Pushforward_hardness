@@ -68,7 +68,7 @@ Required fixes (minimal):
 2. d4_onestep.py L733–737: a NaN ρ̂₃₂, or one ≤ 0, must raise Stop(2, "INVESTIGATE: k=… ρ̂₃₂ = … (c\*'s cap undefined)"). ρ̂ = +inf stays a legitimate "no cap", labelled. Print |u| and the largest per-order norm beside ρ̂. Should: compute the per-order norms without squaring into overflow (scale by the max |z| first, as RHOFIX variant B).
 3. Carry `cap_set` into each state's A2/A3 summary lines, the paired-effect lines and every RULE row and line, with the exact label "cap-set (at 0.999·ρ̂₃₂)" (owner ruling on the 0.999 guard).
 Non-blocking: (a) the A3 form goes to the theory admin; (b) cost ×2.8 goes to am3 for R-H10, and peak GPU memory should be printed; (c) print the LOO spread of g\*_I.
-SIGN after the fixes, the install and the theory admin's R-H1b trace (no SIGN or BENCH_TREE now).
+Sign after the fixes, the install and the theory admin's R-H1b trace (no SIGN or BENCH_TREE now).
 
 ## Code audit, rev 2.2 code (code_r22), code_auditor:cam fork, 2026-11-30
 RULES_AT: 1919c28 HEAD: ac1b636 FRAME_DIFF: read
@@ -99,7 +99,7 @@ Per chunk of 256 rows, installed rootR.norms (L15–17: `pow(2).sum(1).sqrt()`, 
 - RUN lines (RUN.md L7–L8) pass the installed gate's parse_cmd and cmd_shape (checked with gate_check's own functions, run_d4.sh added to the bench set; entry ./run_d4.sh); d4_onestep.py's sys.path lines resolve to `bench` (L87) and the EXTERNAL-pinned soap dir (L99). No placeholders. PLAN/PASSMARK/PLANLOG lines are ignored by the installed gate v5.1: queue d4_onestep_ce with after=d4_repro_ce until v6 is installed (the wrapper's L88–94 checks hold the dependency in code either way). With these two RUN lines only, runs_md5 = 83e747137ddf24886d4b3b0572d955b0 (computed with gate_check.runs_md5 over the normalised lines; it changes if the active note holds other RUN lines). RUN.md L15's "runs= is the md5 of the installed code" is wrong: runs= is the md5 of the sorted RUN lines (wording fix for the RUN note).
 USES: run_d4.sh d4_onestep.py yardstick_seq.py series.py rootR.py stepgap.py bso.py diag.py repro_ok.sh check_repro.sh
 (the wrapper also md5-logs gate_check.py and runq.sh as machinery; soap.py is EXTERNAL-pinned; a1late_state.py is no longer used.)
-QUOTE: bs_optimizer/bench/rootR.py | return c.reshape(c.shape[0], -1).to(F64).pow(2).sum(1).sqrt()
+  QUOTE: bs_optimizer/bench/rootR.py | return c.reshape(c.shape[0], -1).to(F64).pow(2).sum(1).sqrt() (stale since a97b558: the quoted text was replaced; kept for history)
 RUN lines for the active note (final values; written as text here until install, per RUN.md):
     d4_repro_ce | YD4STAGE=repro YOUT=$SCRATCH/hn_logs/bso_D4/repro_r22 YCONMD5=2c432af8d49ce54734ca6cff09a93d19 ./run_d4.sh
     d4_onestep_ce | YD4STAGE=onestep YD4IN=$SCRATCH/hn_logs/bso_D4/repro_r22 YOUT=$SCRATCH/hn_logs/bso_D4/onestep_r22 YCONMD5=2c432af8d49ce54734ca6cff09a93d19 YD4A3=coupled ./run_d4.sh
@@ -114,3 +114,24 @@ RUN lines for the active note (final values; written as text here until install,
 
 CODE: PASS
 Covers the staged d4_onestep.py adc9739330e37884f4444b333d5ef034 and run_d4.sh baabf9bb1a1f424b9e6173d2416ebc9f against contract rev 2.2 (2c432af8…). SIGN after install and the theory admin's (tm5) R-H1b trace; BENCH_TREE and SIGN then, with the USES line above.
+
+## 2026-11-30 SIGN at the installed tree (code_auditor:cam fork, after install commit a97b558)
+RULES_AT: 1919c28 HEAD: 1787875 FRAME_DIFF: read
+Frame diff 1919c28..HEAD read in full (CHARTER appendix and SWARM_SETUP §0c–§0d owner rules of 2026-11-30: one pass per directory, CARRIED lines, MACHINERY workers, mechanical lines by script, login-GPU class, approval before the node, signed work moves at once, workers as forks). None changes what the code audit checks under R-H1, R-H1b, R-H2, R-H2a, R-H3, R-H10 or R-H13.
+
+Install check. HEAD:bs_optimizer/bench = 531247743e81420f19b256587e5993bd40eff5e7 (commit a97b558); bench clean (git status empty). Installed bench/d4_onestep.py and bench/run_d4.sh are byte-identical (cmp) to the passed staged files $SCRATCH/hn_logs/held/D4/code_r22/bs_optimizer/bench/ (adc97393…, baabf9bb…); run_d4.sh mode 755. Contract bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D4-5W-gain-on-SOAP-rev2.2.md md5 2c432af8d49ce54734ca6cff09a93d19 (recomputed; equals the last CONTRACT line of D4_active.md; CARRIED roles=closed,knowledge present; consolidated ALL_FOUR_PASS on it). tm5's R-H1b PASS on adc97393/baabf9bb is in D4_theory.md.
+
+RHOFIX-B2 and D4's radius path (R-H1, R-H2, R-H2a). d4_onestep.py imports rootR (L94) and calls rootR.norms per chunk and rootR.radius_from_norms (rho32_on, L513–533); it imports nothing from a1late_state or a1s1b_red. B2 changed rootR.norms to the overflow-safe ssq_safe per order (rootR.py L15–30): it still returns per-order 2-norms (same quantity; equal to the old sqrt of the sum of squares to rounding wherever that was finite, B2 audit in RHOFIX_code.md), so D4's max-scaled chunk combination nk = sc·sqrt(Σ(P/sc)²) (L528–530) still forms the full per-order 2-norm, now without any unscaled square. radius_from_norms is unchanged. So the RHOFIX install changes D4's ρ̂₃₂ only at rounding where it was finite, and makes the per-chunk norm finite where it used to overflow; the unit-direction safe range of my rev-2.2 audit (about 1.5e-5 ≲ ρ̂·|u| ≲ 7e4) now holds up to the float64 limit on the per-chunk norms. The estimate stays labelled "[truncation: finite K] root-test estimate", 0.999 only as the labelled guard on c*, NaN/≤0 → INVESTIGATE (fix 2), +inf → "no cap", never "inside". Should (unchanged): replace the local chunk combination with a rootR helper when one exists.
+
+RUN lines (R-H10, R-H13): the two lines below equal D4_active.md's RUN lines exactly (run_lines of both notes; runs_md5 = 83e747137ddf24886d4b3b0572d955b0, which the active R-H00 SIGN at D4_active.md L109 carries). The RUN lines in my earlier sections are indented (prose) and do not count. Queue d4_onestep_ce with after=d4_repro_ce until gate v6 (the wrapper's L88–94 checks also hold the dependency); check_repro must have a log newer than a97b558 before the first run (repro_ok rule 7).
+RUN: d4_repro_ce | YD4STAGE=repro YOUT=$SCRATCH/hn_logs/bso_D4/repro_r22 YCONMD5=2c432af8d49ce54734ca6cff09a93d19 ./run_d4.sh
+RUN: d4_onestep_ce | YD4STAGE=onestep YD4IN=$SCRATCH/hn_logs/bso_D4/repro_r22 YOUT=$SCRATCH/hn_logs/bso_D4/onestep_r22 YCONMD5=2c432af8d49ce54734ca6cff09a93d19 YD4A3=coupled ./run_d4.sh
+USES: run_d4.sh d4_onestep.py yardstick_seq.py series.py rootR.py stepgap.py bso.py diag.py repro_ok.sh check_repro.sh
+
+BLOCKER for the gate (needs the coordinator): the QUOTE line at L102 of this note quotes rootR.py's pre-RHOFIX text ("return c.reshape(c.shape[0], -1).to(F64).pow(2).sum(1).sqrt()"), which the B2 install removed. gate_check v5.1 refuses a note whose in-set quote is not found in the committed file, and an appended section cannot cure it; that one line must be turned into prose (e.g. indented) by a ruled edit, or the gate refuses D4 whatever else holds.
+
+DECISION: whether D4 stage 2 is opened (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run)
+QUOTE: bs_optimizer/bench/rootR.py | per-order 2-norms of a (K, ...) coefficient array, float64; overflow-safe per order
+BENCH_TREE: 531247743e81420f19b256587e5993bd40eff5e7
+CODE: PASS
+SIGN gate=D4 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=2c432af8d49ce54734ca6cff09a93d19 bench_tree=531247743e81420f19b256587e5993bd40eff5e7 runs=83e747137ddf24886d4b3b0572d955b0 items=R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H10,R-H13
