@@ -1,0 +1,5 @@
+# D1 rev 2.5 — extract of the change for tm4 (AUTHOR active_admin:am3-proposer (fork), 2026-11-30); contract `active/inbox/2026-11-30_1805_active-admin_D1-o4-scale-on-muon-rev2.5.md`; rev 2.4's extract (5fca7966…) stands otherwise.
+1. Rule (2) reads V₂,q = c²_Mu,q − 2c²_SOAP,q and V_½,q = 2c²_Mu,q − c²_SOAP,q, paired per quarter q of D (4 × 256 sequences). The mean is the point estimate and SE = sd_q/√4 (3 dof; 2 SE is a convention). This is exact: it carries the unknown-sign covariance from the common D. c²_SOAP's resolvability uses the same quarter SE.
+2. Each c²_op,q comes from its own block solve d_m,q^X = −G_μ,q⁺P_μm^X (new code; E11 item 2, E9 projection onto range(G_μ,q)). The gate (residual ≤ 0.1, f̂ ≤ 0.1) applies to all 8 solves per k.
+3. CG band, additive: |V̂₂ − V₂| ≤ (f/(1 − f))(c²_Mu + 2c²_SOAP) and |V̂_½ − V_½| ≤ (f/(1 − f))(2c²_Mu + c²_SOAP) for f ≤ f̂ (E11.4). Spread-based, not a bound.
+4. Rule (1) unchanged from rev 2.4 (five-point "below"). It will cite ESTIMATORS E12 once MEASERR merges; the theory master judges equivalence.
