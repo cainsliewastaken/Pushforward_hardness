@@ -57,3 +57,59 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=DERIV role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=1e2ac07d273536cec236ba0910bc1835 items=R-H0b
 ROW: PASS
 SIGN gate=DERIV role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=1e2ac07d273536cec236ba0910bc1835 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## rev 1.2 (851286e3…) — knowledge_admin:km2, delta round (brief from am3, socket 1205759)
+
+RULINGS: (BEST_STEP.md, verbatim; touched by rev 1.2)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: S4's objective is labelled "[truncation: order 1 outside O5's line scale; kernel at θ], never the target"; a partial sum as the update stays an OWNER QUESTION.
+- L22 (§1): "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." Obeyed: S2 marks "kernel at θ (not end-of-step, L22)" as a truncation.
+- L23 (§1): "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed: S3 "No distributional model"; 5W used as the owner-approved design weighting (CHARTER L409); Thm 7 an OWNER QUESTION.
+- L24 (§1): "the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions"." Obeyed (why question).
+- L189 (§8): "The per-mode form of the expected residual for cross-entropy." Obeyed: "CE: weight-space per-tensor information term only (per-mode CE not proved, L189)".
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: "Not claimed: optimality over a run (§8 L191) [open]"; L and T carry [model; §8 L191].
+
+RULES_AT: 1a605cf HEAD: 059c047 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1722_active-admin_DERIV-perflop-update-rev1.2.md md5 851286e319c7d36082c23398ee4d2410 (verified)
+
+Frame diff read: CHARTER +23 (incl. L402 structural vs wording, L408 single-problem, L422 derive-don't-recombine), SWARM_SETUP +14 (pipeline, structural vs wording, run plans, one login node). Nothing changes the knowledge checks below.
+
+- **R-H0p: PASS** on the whole rev 1.2. d_B is the reference, d_GN and d_(k) stand-ins ("d_GN = −G⁺x̄ and d_(k) are stand-ins (DESIGN O1, §1)"); S4 objective a labelled truncation; CE only, "MSE is [open] until MSEgap is scored"; no end-loss claim; reference optimizers "side by side ... (no bar)"; the cap "η_c = min(η̂, ρ̂(u)), ρ̂ a rough R estimate (CHARTER L401, factor 2)".
+
+### S3's measured plug-ins (R-H0b, R-H0b+, R-H11, R-H12)
+S3 text: "χ̂ variance and lag (Thm 3) [...] with measured plug-ins (N̂_eff CE late median 203, T*), labelled, not the missed OH1v4 predictions." These are the only measured values S3 names.
+
+| value in rev 1.2 | source found | label the source carries | status |
+|---|---|---|---|
+| N̂_eff CE late median 203 | OH1v4 arm 1 (gain=ppool, our design), CE, seed 5 only: `$SCRATCH/hn_logs/bso_OH1_v4_ce/ce_s5_a1.json` (md5 9827064c9ab612698a0f51db3d497da9; RUNS L370), field gain[Neff], k ≥ 300; SCORED oh1v4_ce_a1_s5_Neff (OH1v4_theory.md L222: "late median 203 (q10 49, q90 923)"). Recomputed by me: median 203.1, q10 49.4, q90 922.6 over 6020 tensor-steps, k ≥ 300. Not a knowledge fact. | json schema: "N_eff, kap_u, chi^ and pi1 are ESTIMATES (plug-in), never the theory's quantities"; 1 seed; our design's trajectory, not SOAP's; single-problem | traceable as an observation; **unlabelled in the contract**; **other seeds differ**: s6 125.0 (ce_s6_a1.json md5 63248db7…), s7 161.1 (ce_s7_a1.json md5 b9d3ca82…), same field and window, recomputed by me |
+| T* (no value given) | same files, gain[Tstar] / gain[T]: late (k ≥ 300) median T* 56.2 (s5), T 56 / 57 / 61 (s5 / s6 / s7); T ≥ 150 on 12% of tensor-steps (s5; SCORED oh1v4_ce_a1_s5_T, OH1v4_theory.md L221) | estimate (plug-in), 1 run per seed, our design's trajectory | **no number in the contract**: not traceable as written (R-H12) |
+
+What N̂_eff is: the logged plug-in v̂/v_pool (MEMORY_GAIN Thm 3's effective number of independent directions carrying the pooled reading's variance, per tensor), read along OH1v4 arm 1's own trajectory (gain=ppool, transported prior). The source supports "OH1v4 arm-1 CE late median, seed 5, plug-in estimate". It does not support an unqualified "measured N̂_eff" for SOAP-basis memory in general.
+
+- **R-H0b: PARTLY_MEASURED.** N̂_eff and T* exist as logged plug-in estimates along OH1v4 arm 1 (3 seeds, CE); no knowledge fact holds them; the rest of the table (D3, D4, D6, MSEgap, BENCH2, D1, M-op missing) is stated correctly (D3 "rev 3.1 f6142a70; rev 3.3 under audit"; MSEgap "no result yet, RUNS L450–453 stopped"; MSEgap's 11.35/10.63 vs 3.99/3.93 match the OH1v4 MSE rows).
+- **R-H0b+: FAIL.** The contract plugs in the seed-5 value 203 with no stated error, while the same estimator at seeds 6 and 7 gives 125.0 and 161.1 (−38% and −21% from 203). Both differences exceed the 15% precision the contract now sets, so the plug-in's spread is a mismatch beyond its (unstated) error. S3's χ̂ error terms that scale with 1/N̂_eff (b_alt = 2/(T·N_eff)) move by up to 1.6× across seeds. T* is named with no value.
+- **R-H11: FAIL.** "measured plug-ins (...), labelled" with no label given: a 1-run-per-seed estimate from our own design's trajectory is cited without "seed 5, OH1v4 arm 1, plug-in estimate, single-problem".
+- **R-H12: FAIL (T*).** T* has no value or source in the contract; N̂_eff has no path or md5 in the contract (traceable only by search).
+- **R-H2: PASS.** N̂_eff carries a hat (an estimate); no estimate is called the theory's quantity. (Whether S3 needs the error of N̂_eff against 15% is R-H2a, theory row: flagged to tm4.)
+
+### The 15% precision (change 4; flag for am3's R-H00, not decided here)
+- The facts: FL1 (knowledge/soap/FACTS.md, L546+) gives exact per-step counts only for SOAP 4.14 F, Adam 3 F, Muon 3.44 F and OH1 v4 (~250 / ~1080 F). D3, D4, D6's 1.55–1.8× SOAP are DSCOUT rev 2 estimates (contract numbers, "a contract's estimates", as rev 1.2 now says), and DSCOUT stated its cost precision as ±50%. Their mutual differences are ≤ 1.16× (≤ 16%).
+- So a 15% resolution sits at the edge of the candidates' cost differences, and those differences are themselves inside the ±50% error of the estimates they come from. Until S1's exact counts replace DSCOUT's estimates, the cost side cannot separate D3/D4/D6 at 15%; the rev 1.2 tie rule ("closer than that are ties ... decided by memory per parameter") covers the outcome. The precision is consistent with the facts once S1 is merged; before that it is not testable on cost. Flag only.
+
+### Round-1 WORDING W1–W9 against the diff
+All applied (quotes in rev 1.2): F20 "0.954 in nats is the two-state mean (0.983 at θ_150, 0.872 at θ_500 as shares); 1 seed, preliminary"; F21 "CE k32 is within 2× ...; along the GN direction on MSE it is up to 75.84× early (estimate-relative, 1 seed); r_lin is "excluded""; "DSCOUT rev 2's costs are a contract's estimates, not facts"; F5 "a pooled weight-basis stand-in, rate 0.02, not Thm 12's χ_k; 1 seed"; "MF3 (3 seeds); MF2 preliminary"; D3 "(signed rev 3.1 f6142a70; rev 3.3 under audit)"; MSEgap "(rev 5.2; no result yet, RUNS L450–453 stopped)"; "each BENCH2 problem has its own F"; S1 "citing code file:line and md5s as FL1 does" and "Do not reuse the F18/F20 totals (that counter runs ~4.9× high)".
+
+### Rest of the row (changed items)
+- **R-H14: PASS** (no move proposed). **R-S1: PASS** (weight-space per tensor for CE; "modes" not used for weight-basis directions). **R-S2: PASS** ("side by side ... (no bar)").
+- New WORDING: W10 the D4 row's quote "≥ 20% of A2's decrease at ≥ 2 of 3 late states with paired SE ≤ ⅓ of the difference" (D4 rev 2 L7) is a paraphrase in quotation marks, not verbatim (D4 L7: "A3's paired mean one-step decrease exceeds A2's by ≥ 20% of A2's, with paired SE ≤ ⅓ of the difference"); quote it exactly or drop the quotation marks.
+
+### Required fixes (BLOCK)
+1. STRUCTURAL (R-H0b+): S3's N̂_eff plug-in is the seed-5 value of a quantity whose three seeds give 125.0 / 161.1 / 203.1 (OH1v4 arm 1, CE, k ≥ 300). State the three-seed values (or a range) and carry their spread into S3's χ̂ error, or state why seed 5 alone suffices against the 15% precision.
+2. WORDING (R-H11/R-H12): label each plug-in where cited: "plug-in estimate (MEMORY_GAIN Thm 3), OH1v4 arm 1 (gain=ppool, our design's trajectory), CE, k ≥ 300, 1 run per seed, single-problem", with the json paths and md5s (ce_s{5,6,7}_a1.json: 9827064c…, 63248db7…, b9d3ca82…) or RUNS L370–379; give T*'s value (late median T* 56 / T 56–61 across seeds; T ≥ 150 on 12% at s5) and its source (SCORED oh1v4_ce_a1_s5_T, OH1v4_theory.md L221).
+3. WORDING: W10 (D4 quote).
+
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | Matrix products only. Elementwise optimizer arithmetic and the held-out evaluation are not counted
+DECISION: which update the next design contract implements
+R-H0b: PARTLY_MEASURED
+SIGN gate=DERIV role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=851286e319c7d36082c23398ee4d2410 items=R-H0b
+ROW: BLOCK
+SIGN gate=DERIV role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km2 contract_md5=851286e319c7d36082c23398ee4d2410 items=R-H0b+,R-H11,R-H12
