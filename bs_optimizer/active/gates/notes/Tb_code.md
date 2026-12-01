@@ -275,3 +275,30 @@ Result: PASS on the staged run_tb.sh 27e78cf3. Both round-1 musts are met (wrap_
 QUOTE: bs_optimizer/bench/wrap_common.sh | # before wc_begin: stdout only, nothing written
 Verdict on the staged run_tb.sh code_r01 (27e78cf3, with wrap_common.sh 7cf5f346): PASS. Sign at the install HEAD after the active administrator installs it.
 CODE: PASS
+
+## 2026-12-01 — CODE sign at the install HEAD (run_tb.sh code_r01 installed at 6bba9fc); bench tree 0983efa2 (fork of the code expert for code_auditor:cam; brief from the code lean administrator, term 3)
+RULES_AT: 66e622a HEAD: f190006 FRAME_DIFF: read
+Frame diff 66e622a..f190006 (CHARTER, SWARM_SETUP): CHARTER appendix 2026-12-01 only (GPU node need not be empty, PS11 key, administrators commit their own notes, D1 unsigned diagnostic). Nothing in the code row. Dispatch rule (code lean administrator): no open review of a file in Tb's USES runs alongside this sign; the staged bso.py change named in the brief is not installed (bso.py at HEAD 6e264a04, unchanged by 6bba9fc).
+
+(1) Install check.
+- Installed bench/run_tb.sh md5 27e78cf3d7531094bab21ee96d7a2d1f, git mode 100755 (blob c70fd99a): byte-identical to the staged code_r01 file passed in round 2 above.
+- Commit 6bba9fc changes one file, bs_optimizer/bench/run_tb.sh (git show --stat). git log a38ec81..f190006 -- bs_optimizer/bench lists only 6bba9fc, and git diff --stat a38ec81..f190006 -- bs_optimizer/bench shows only run_tb.sh. So the bench is the round-2 review's tree 1470fd31 with run_tb.sh replaced; HEAD:bs_optimizer/bench = 0983efa239feca045e5700d91b8cdfc4d882f5aa. The working bench equals HEAD (git diff --quiet HEAD -- bs_optimizer/bench).
+- wrap_common.sh 7cf5f346565601234f443950799fcaeb and tb_split.py d7d41ec6f3e7bfc9e35246b9f04fc2a8 are unchanged.
+
+(2) USES walk at HEAD. I ran the installed rev7 gate's own functions (bench_names, run_lines, parse_cmd, strip_env, entry_of, used_files, plus the RUN-line word scan, machinery excluded) over Tb_active.md's six RUN lines. Result: 30 files, identical to the 30-file post-install walk in round 2 above. Contract rev 2.2 8d32940bed856ac2b553a5ff10d6c772 is unchanged. runs_md5 over the active note's RUN and PLAN lines = 84c7aa7d94f48ca4d8fa45262253671e, unchanged. The code note's RUN lines (L101–L106) still equal the active note's (L215–L220); they are not repeated here.
+
+(3) TF32 / pool (TF32POOL_code.md, 129d33c). Tb's two RUN paths are unaffected.
+- Replay path (tb_smoke_*, tb_*): run_tb.sh L81 runs `tb_split.py replay` in its own process. tb_split.py L358–L359 dispatches replay() and exits before the analysis imports (L362). In replay(), nothing sets the flag. L236 reads `torch.backends.cuda.matmul.allow_tf32` and logs it as "TF32 %s (torch default, as bso.py)" (L237); the json records it (L251 matmul_allow_tf32). Then L241 `pool = bso.make_pool(K)` (bso.py L64–L67) and L242 bso.run_muon at the image default, TF32 on. This is the same setting as the saved P6/MF3 runs (sweepM.sh through bso.run_muon; TF32POOL §2; pool md5 718b0b1b at TF32 on, from the D1 diagnostic). The replay check against MF3 (L287ff, held-out at steps 10 and 20 to 1e-6, REPLAY_TOL L69) compares runs made at the same flag. A mismatch is wrapper exit 8 with an INVESTIGATE line (run_tb.sh L83).
+- Analysis path (state and k300 lines): run_tb.sh L95 runs tb_split.py in a separate process. main() sets TF32 off at L524 after the replay has finished. The analysis builds no pool: it reads the replay's own captured states (L537–L561), and it draws only the sets D 31001, F 31002 and A 31021 at TF32 off (L580–L583), as the contract and KG2 state (run_tb.sh L68 logs "replay TF32 at the image default ... sets ... drawn TF32 off"). The imported a1s1b_red.py sets the flag only inside its main() (L462–L464, run only under `__main__`, L522), so the import does not change it.
+- So no make_pool runs under a flag different from its reference, and no overlap check hashes a pool. TF32POOL M2's later helper may still be adopted here for an explicit assert (tb_split.py replay is on its list); it is not needed for this sign.
+- bso.py is in Tb's USES (the walk above; WC_FILES in run_tb.sh L38 also pins it in the provenance). An installed bso.py change for TF32POOL M1/M2 moves the md5 of a USES file. The gate then refuses this sign ("USES files changed since the code audit") and a re-sign is expected after that install, as with the other tasks that use bso.py.
+
+(4) Checklist (RULINGS Parts F–G): FL29/FL30, refusal order, exists-abort and output rewriting were all exercised in round 2 on these exact bytes (T01–T12, S1–S4), and the install changes nothing else. The data-source trace is unchanged (nothing self-dependent). R-H1/R-H1b are unchanged: ρ̂₃₂ is a labelled root-test estimate, and a NaN root test is "unclassified", never "inside". GPU: none used.
+
+Verdict: PASS on the installed code at bench tree 0983efa2, contract 8d32940b, runs= 84c7aa7d. Sign below.
+BENCH_TREE: 0983efa239feca045e5700d91b8cdfc4d882f5aa
+USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a3_summary.py bso.py diag.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py oh1.py rootR.py run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_tb.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py validate_rootR.py wrap_common.sh yardstick_seq.py
+CODE: PASS
+SIGN gate=Tb role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=8d32940bed856ac2b553a5ff10d6c772 bench_tree=0983efa239feca045e5700d91b8cdfc4d882f5aa runs=84c7aa7d94f48ca4d8fa45262253671e uses=f7eea338e86444f66837d3c0acee94c9 items=R-H1,R-H1b,R-H6,R-H10,R-H13,R-H0p
+QUOTE: bs_optimizer/bench/run_tb.sh | wc_check_pin "$MUONPY" 94073fa1508c12445c0ffe369281d84b "muon.py (the pinned published file)"
+QUOTE: bs_optimizer/bench/tb_split.py | torch.backends.cuda.matmul.allow_tf32 = False                # a1s3_split.py:234 (analysis and draws TF32 off)
