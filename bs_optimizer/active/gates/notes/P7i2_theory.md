@@ -417,3 +417,8 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7i2 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=1d406bffaf0277cbcfacda92f5910b1e items=R-H0a
 ROW: PASS
 SIGN gate=P7i2 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=1d406bffaf0277cbcfacda92f5910b1e items=R-H0p,R-H00,R-H1,R-H2a,R-H6,R-H7,R-H8
+
+## Gate rev7 format (tm5, 2026-11-30): top-level SCORED line and current DECISION
+Top-level label for the run scored item by item above (sub-lines p7i2_solve_k500_f0 … _side); the decision item (_side) missed, all other items held. Rev 1.7 (76289b27…) was CARRIED for theory by am4 as wording (my W16/W17 applied); no delta from me is owed. DECISION copied verbatim from P7i2_active.md L174 (rev 1.7):
+SCORED: p7i2_solve_k500 | the run's decision item: side of 0.2 decided at L = 5, 10 (contract rev 1.4 precision L10), plus the item predictions in round 5 | side unresolved at L = 5/10/30 (L35 rule; every τ=1e-4 leg excluded by W12, ê(0,1e-4) 0.305); f0, fgrows, ehat_L10, sameside10, proj, cost held (sub-lines) | missed | decision item _side unresolved; other items held, see the p7i2_solve_k500_* sub-lines; routed by MISS-ROUTED p7i2_solve_k500_side
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), with its τ-spread (not an error bound) and d's bias stated separately, read at one new state under a rule fixed before its data.
