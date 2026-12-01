@@ -1,0 +1,8 @@
+# DERIV rev 1.3: theory extract for tm4 (changed statements)
+S2: d = −A x̂, A = η_cĜ⁺, η_c = min(η̂, ρ̂(u)) (rough ρ̂, L401); x̂ = m⁻ + gν; x = J's full-data gradient (E[x | 𝓘_t] = x̄, Thm 9); B = G⁺; given 𝓘_{t−1} (Thm 9 per batch; Thm 10.2 average).
+Φ₁(d) − Φ₁(−Bx) = ½(x̂−x)ᵀAGA(x̂−x) + ½xᵀ(A−B)G(A−B)x + (x̂−x)ᵀAG(A−B)x, all at the one scale η_c.
+Info weight W = η_c²Ĝ⁺GĜ⁺ (5W §3(b)). Operator = E11 at u_op = −Ĝ⁺x, plus ½(η_c − η*(u_op))²u_opᵀGu_op, with (H3) printed. Cross: E = (g−1)(tr(MP) + bᵀMm⁻), M = AG(A−B); it vanishes iff g = 1 or ηĜ⁺ = G⁺ on range(G).
+Marks: [exact for Φ₁ at the step's own scale, predictable η, g, Ĝ; truncation: order 1, kernel at θ (L22), CE loss to order 2; first order in a batch-read η̂ away from the cap's kink]. The scale is the rule η_c, not a term. Cap-set steps (rough ρ̂) may have left R.
+S3: operator piece value under noise = δ(D₁cos²_G) − δI − δX (PERFLOP stage-3 audit), not D₁δcos²_G. M-op prints cos²_G at a common ḡ, W's information term and X per estimator. χ̂ plug-ins: N̂_eff 125–203 over 3 seeds, T* about 56–61 (plug-in estimates, our design's trajectory, 1 run per seed).
+S4 (CE): max E[Δ_c]/C. Δ_c is the capped step's own decrease: D_GN(x̄) − E[S2 excess at η_c] (= −E Φ₁(d)), plus O5's order-k line correction [truncation: k]. One evaluation of the step taken, so nothing is subtracted twice. At states where P(η̂ ≥ ρ̂) is not near 0 or 1, use S5's measured decrease, or mark the state [open].
+Stationarity: equal marginal decrease per flop = achieved D/C [exact given S1–S3, continuous]. MSE [open] until MSEgap is scored. Run-level optimality [open] (L191).
