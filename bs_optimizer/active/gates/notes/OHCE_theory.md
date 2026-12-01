@@ -158,3 +158,30 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OHCE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=acf9ab96c3e99c2a7f353195da95d70e items=R-H0a
 ROW: FAIL
 SIGN gate=OHCE role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=acf9ab96c3e99c2a7f353195da95d70e items=R-H1,R-H2a
+
+## Round 4 — OHCE rev 1.3 delta (theory_admin:tm5, fork; 2026-11-30)
+RULES_AT: cb34432 HEAD: ac1b636 FRAME_DIFF: read (CHARTER +1 line, rankings of published optimizers are not results — not touched: both arms are our design)
+Contract: bs_optimizer/active/inbox/2026-11-30_1755_active-admin_OHCE-ce-gain-tie-why-rev1.3.md, md5 c6d7683e877819f7527081f8e64aef5b (verified).
+RULINGS: L191 "Anything about more than one step or about the final loss." — obeyed (L6 "never a theory result"; L26 3-seed convention, E12 not cited). L23 "No distributional form (no Gaussian) is assumed." — obeyed (sd from measured vpool; 3-seed factor labelled a convention). L189 — obeyed (gain is the weight-basis pooled stand-in, L3). L21/L22 — not touched (no theory step claimed).
+R-H0p (whole revision): PASS. Options (i)–(iv) read facts about two of our own arms; the end-loss tie is labelled multi-step fact (L6, L26); the gain is named a stand-in (L3); no cap, fraction or trust input; no reference optimizer as bar; open miss carried with routing (L21).
+S6 (rev 1.2) against the diff — RESOLVED. L28: "ḡ_i is the PHASE MEAN of the used gain g_t ... sd_i = sqrt(vpool_i / L), with L the number of steps in the phase. The phase median is not used". Checked:
+- What vpool is: bench/oh1.py L400 `ghat = 1.0 - Ssig / max(Snu, 1e-300)` (per-step unclipped ratio), L366 `vp = _var(W["ghat"][-L:])` over the trailing 2T steps, logged as `vpool` (L377); the code's own `sd=math.sqrt(vp / T)` is one g_t's sd. So vpool is the per-step READING variance, not the variance of g_t. For a phase mean of L boxcar-window means of uncorrelated readings, Var = vpool·Σw² ≈ vpool/L·(1 − O(T/L)) (trapezoidal weights; ≈0.96 at T=40, L=300). So sqrt(vpool_i/L) is the right first-order noise of ḡ_i, and the overlapping windows do not reduce the effective count below L.
+- Where that first-order form breaks down (checklist 2): (a) readings correlated across steps (the innovation ν carries the memory m; uncorrelated only for a well-specified filter); (b) small-N_eff tensors (biases, LayerNorm, hb), where per-step Σν² has a large relative spread and var(ghat) exceeds the delta-method var of a ratio of window sums, so sd_i is overstated → d_g over-corrected toward (i); (c) drift of the reading's mean inside the 2T trailing window (late ġ ≈ 2e-4/step: contributes ~2e-5 to vpool ≈ 1e-2, negligible).
+- Empirical check on the saved logs (arm 1, k > 300, 3 seeds; $SCRATCH/hn_logs/held/masters/theory5/OHCE13_check/bm_check.py md5 9b5ec224bfa7e66070abf7d216bf641d, output md5 03ca35ae30348ba187458aad10aef644): batch-means SE of the phase mean of the logged g_t (blocks 2T̄) against the claimed sqrt(vpool̄_i/L), on the 13 tensor-seeds with ≥ 3 blocks: ratio median 0.85, q10 0.48, q90 2.09 (each with 2–7 dof, so consistent with 1; no systematic over- or under-statement shown). Claimed sd_i²/thr² = 0.015–0.31 per tensor (thr = 0.02); so a factor-2 error in sd_i moves the S-weighted d_g² by at most ~0.3 thr² for the noisiest tensors and by much less in aggregate — about 0.001–0.002 in d_g near 0.02, inside the stated d_g error ≈ 0.005 (L28). The decision is not read where the first-order form fails by more than its precision.
+- Answer to the delta: sd_i = sqrt(vpool_i/L) is correct at first order (uncorrelated readings, L ≫ T, large N_eff) and matches a batch-means check on the logs within its noise.
+W3 — applied (L21 cites OH1v4_theory.md L262 MISS-ROUTED → T6BIAS rev 1, 398b61a; L262 verified). W7 — applied (L28 "lag included; d_g measures the used gain, not Thm 5's target"). W8 — applied (L28 "S_i = Snu_bar_i").
+Earlier findings S1–S5: unchanged in the diff (L19, L20, L21, L26, L28 carry them). Prediction copied correctly (L46).
+Row:
+- R-H0 PASS (Decision L24–31 with effort "small, agent work and CPU seconds" L27; Needed? L33–37; Lookups L49–53). R-H00 PASS (decision L25; precision L26; effort L27).
+- R-H1 PASS (ḡ_i, S_i, sd_i, d_g each defined against the code fields; vpool traced above). R-H1b PASS (oh1.py L366, L377, L400 traced; script not yet written — its md5 is recorded per L43).
+- R-H2 N/A (no R quantity read beyond the logged bind32 counts, labelled cap-set). R-H2a PASS (above). R-H2b N/A (no run). R-H3 PASS (first-order sd stated via L28's d_g error; see W9). R-H6 PASS (0.02 labelled a convention, L28; ×1.78 labelled, L26). R-H7 PASS (open T6 bias miss carried and routed, early readings conditional, L21). R-H8 PASS (predictions numeric, L46–47; cost CPU seconds). R-H11 PASS (3 seeds, preliminary, L25–26). R-H14 PASS (new item, L53).
+WORDING (non-blocking):
+- W9: say at L28 that sd_i = sqrt(vpool_i/L) is first order (uncorrelated per-step readings, L ≫ T, large N_eff), and print beside it a batch-means SE of the phase mean (blocks of 2T̄) from the stored g_t series as a check; flag a tensor where they differ by > 2×.
+- W10: state which vpool_i enters — the phase mean of the logged per-step vpool (my check uses that).
+- W11: L21 "until it is routed" — it is routed; read "until T6BIAS settles it".
+DECISION: for the memory design on CE, whether the early-phase derived gain is worth its 4.5 F/step or a fixed gain does as well (L25), read by (i)–(iv) (L28–31).
+QUOTE: "sd_i = sqrt(vpool_i / L), with L the number of steps in the phase"
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OHCE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=c6d7683e877819f7527081f8e64aef5b items=R-H0a
+ROW: PASS
+SIGN gate=OHCE role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=c6d7683e877819f7527081f8e64aef5b items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
