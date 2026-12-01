@@ -142,3 +142,10 @@ SIGN gate=S5COMMON role=active rule=R-H00 verdict=PASS by=active_admin:am4 contr
 ROW: PASS
 SIGN gate=S5COMMON role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5, knowledge km3, closed cm on d2471525)
+
+## Consolidation, rev 1.3 (active_admin:am4 fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: 343ddce FRAME_DIFF: read
+Rows on d247152572e4988bb68a4a529859bc6a (last SIGN per role, all on this md5, no carry needed): active am4 R-H00 PASS + ROW PASS (L141, L143; 23ba070); theory tm5 R-H0a PARTLY_ANSWERED + ROW PASS (S5COMMON_theory.md L213, L215; 19a4423); knowledge km3 R-H0b NOT_MEASURED + ROW PASS (S5COMMON_knowledge.md L214, L216; e995adf); closed cm R-H0c NOT_DONE_BEFORE + ROW PASS (S5COMMON_closed.md L174, L176).
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=S5COMMON role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H00
+CARRY-TO-RUN-NOTE (rev 1.3 open wording, applied in the code_r15 README / RUN note or the next structural revision): active W-I1 (list the deleted "Code-audit items" section and change history), W-I2 (readout RUN line uses the new label s5c_readout13_ce_s5 with its own runs md5), W-I3 (state the dof of each half's SE); tm5 W-E1 (name the D3 candidate "D3-gD": D numerator, batch denominator, a new stand-in, not D3's eta*_B or eta*_D), W-E2 (print c_num and each P1/P2 mean at c = c_num and c = 0, as a record), W-E3 (D6 TEST used D seed 63000; this run 31001); km3 W2 (done.txt L194 is the killed exit-143 attempt; the state-writing replay is L199/L200), W3 (name the generator for D1/D2: GPU, TF32 off), W4 (C_i prices a design's per-step fresh numerator, not this run's compute); cm W9 (cite done.txt L199/L200 and replay.log L17, L23 for the F20 matches), W10 ("T6BIAS has ended" carries "provisionally the comparator"). FLAG (cm): knowledge/RUNS.md has a row only for the killed attempt (L501); the exit-0 replay needs its RUNS row before s5c_readout13_ce_s5 can pass the gate (SWARM_SETUP 2b).
