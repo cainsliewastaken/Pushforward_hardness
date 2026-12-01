@@ -304,3 +304,7 @@ RULES_AT: 6c6bc7d HEAD: 773a06a FRAME_DIFF: none
 - Verdicts: R-H0a PARTLY_ANSWERED (unchanged); ROW PASS.
 SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H0a
 SIGN gate=T6BIAS role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Routing to contracted tests (2026-12-01) — theory_admin:tm5 (expert fork theory2), 2026-12-01
+RULES_AT: 100f12d HEAD: 6f4cf25 FRAME_DIFF: none
+oh1v4mse_T6_bias (L280) and oh1v4_T6_bias (OH1v4_theory.md L262): the tasks named (T6BIAS, T6BIASMSE) ended unresolved and asked for more seeds; none were assigned. The follow-up is requested at bs_optimizer/active/inbox/2026-12-01_1301_theory-admin_followup-requests.md item 5. That request has no INDEX.md row naming a contract or an assignment, so the amended rule (CHARTER appendix "debt_check: tests and outcomes owed", 100f12d) accepts no TEST line for it and none is written here. Both labels stay owed until the active administrator assigns or contracts item 5. L280's TEST (2026-11-30_1832_theory-admin_t6bias-mse-comparator-test.md) has no INDEX.md row, so the staged parser shows oh1v4mse_T6_bias as active debt, which is correct.

@@ -244,3 +244,14 @@ WHY-OPEN: oh1v4mse_a2_s5 | estimator: the fixed-gain arm's own prior m⁻ differ
 WHY-OPEN: oh1v4mse_a2_s6 | estimator: as oh1v4mse_a2_s5 | TEST: bs_optimizer/active/inbox/2026-12-01_1227_theory-admin_bestgain-prior-why.md
 WHY-OPEN: oh1v4mse_paired_s5 | estimator: the arms' priors m⁻ differ; the gain at a shared prior favours ĝ (−0.658 SE 0.065 at k=100; −0.0171 SE 0.0020 at k=300) | TEST: bs_optimizer/active/inbox/2026-12-01_1227_theory-admin_bestgain-prior-why.md
 WHY-OPEN: oh1v4mse_paired_s6 | estimator: as oh1v4mse_paired_s5 | TEST: bs_optimizer/active/inbox/2026-12-01_1227_theory-admin_bestgain-prior-why.md
+
+## Routing to contracted tests (2026-12-01) — theory_admin:tm5 (expert fork theory2), 2026-12-01
+RULES_AT: 100f12d HEAD: 6f4cf25 FRAME_DIFF: none
+Rule applied: CHARTER appendix "debt_check: tests and outcomes owed" (100f12d). L241–L246 named the request 2026-12-01_1227_theory-admin_bestgain-prior-why.md; the per-step test runs in BGPRIOR, current revision rev 3 (md5 99d99ab2387df3cd878f52ee4ced36fe, 5e1be87, with an INDEX.md row). Causes and R-H2b unchanged (L241–L246). These lines supersede L241–L246 (last line wins). The TEST path is revision-specific: at BGPRIOR rev 4 these lines are to be re-appended with the then-current file.
+Several-step test: requested in bs_optimizer/active/inbox/2026-12-01_1300_theory-admin_bestgain-ksteps-why.md (owner 2026-12-01, "Tests run in parallel"); its contract is being drafted by the active administrator and has no INDEX.md row yet, so it is not named as a TEST here. Each WHY-OPEN below gets a second line naming that contract when it has an INDEX.md row.
+WHY-OPEN: oh1v4mse_a1_s5 | estimator: the prior m⁻ the ppool arm carries, not the gain target (at a shared m⁻ ĝ beats 0.1, MSE k=100 −0.658 SE 0.065) | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
+WHY-OPEN: oh1v4mse_a1_s6 | estimator: as oh1v4mse_a1_s5 | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
+WHY-OPEN: oh1v4mse_a2_s5 | estimator: the fixed-gain arm's own prior m⁻ differs; at a shared m⁻ 0.1 loses to ĝ (MSE k=100, k=300) | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
+WHY-OPEN: oh1v4mse_a2_s6 | estimator: as oh1v4mse_a2_s5 | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
+WHY-OPEN: oh1v4mse_paired_s5 | estimator: the arms' priors m⁻ differ; at a shared prior the gain favours ĝ (−0.658 SE 0.065 at k=100; −0.0171 SE 0.0020 at k=300) | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
+WHY-OPEN: oh1v4mse_paired_s6 | estimator: as oh1v4mse_paired_s5 | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md

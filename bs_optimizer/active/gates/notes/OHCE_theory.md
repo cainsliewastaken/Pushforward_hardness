@@ -221,3 +221,9 @@ R-H2b, per-step causes first:
 The T6BIAS share (L201, L206) is unchanged. These lines supersede L205–L206 and L210–L211 as the theory routing for these labels.
 WHY-OPEN: ohce_readout_k100_sign | estimator: the arms' priors m⁻ differ; at a shared m⁻ (arm 1's CE states) ĝ beats 0.1 at k=60/100/300 (k=100 −0.00304 SE 0.00066) and the best gain is at g = 1; prior uphill resolved at k=60/100 only, sign of J̄(0.1) a readout (540c945) | TEST: bs_optimizer/active/inbox/2026-12-01_1227_theory-admin_bestgain-prior-why.md
 WHY-OPEN: ohce_readout_k100_resolved | estimator: as ohce_readout_k100_sign (same fact); test steps 1–2 read arm 2's own prior at CE k=60, 100 | TEST: bs_optimizer/active/inbox/2026-12-01_1227_theory-admin_bestgain-prior-why.md
+
+## Routing to contracted tests (2026-12-01) — theory_admin:tm5 (expert fork theory2), 2026-12-01
+RULES_AT: 100f12d HEAD: 6f4cf25 FRAME_DIFF: none
+Rule applied: CHARTER appendix "debt_check: tests and outcomes owed" (100f12d). L222–L223 named the request 2026-12-01_1227_theory-admin_bestgain-prior-why.md; the test (arm 2's own prior at CE k=60, 100) runs in BGPRIOR, current revision rev 3 (md5 99d99ab2387df3cd878f52ee4ced36fe, 5e1be87, with an INDEX.md row). Causes unchanged. These lines supersede L222–L223 (last line wins); the TEST path is revision-specific (re-append at BGPRIOR rev 4).
+WHY-OPEN: ohce_readout_k100_sign | estimator: the arms' priors m⁻ differ; at a shared m⁻ (arm 1's CE states) ĝ beats 0.1 at k=60/100/300 and the best gain is at g = 1; sign of J̄(0.1) a readout (540c945) | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
+WHY-OPEN: ohce_readout_k100_resolved | estimator: as ohce_readout_k100_sign (same fact) | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
