@@ -104,3 +104,37 @@ QUOTE: bs_optimizer/bench/run_d1.sh | FILES="run_d1.sh d1_scale.py repro_ok.sh g
 BENCH_TREE: 564d49f0fada5d63d93d4ed66712156013543f1f
 CODE: PASS
 SIGN gate=D1 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=62a588cb2c9641e18a9623e25661e0c6 bench_tree=564d49f0fada5d63d93d4ed66712156013543f1f runs=bcec6e9bfb4da818ac03b484faabbdcb uses=fbb23070171d31eb51fcb8488b528266 items=R-H1,R-H1b,R-H3,R-H10,R-H13
+
+## Delta audit, run_d1.sh r26c mkdir fix (code auditor fork of cam, 2026-11-30)
+RULES_AT: 1919c28 HEAD: 7051154 FRAME_DIFF: read
+Scope: $SCRATCH/hn_logs/held/D1/code_r26c/run_d1.sh b7b86967 (mode 755), diff run_d1.r26b_to_r26c.diff 75573bae; d1_scale.py unchanged (staged bench_d1_scale.py = installed d1_scale.py = 5227b20f). Trigger: D1's first GPU run (log $SCRATCH/hn_logs/node/d1_repro.log) failed with exit 6 because run_d1.sh wrote ${OUTD}_provenance.txt into $SCRATCH/hn_logs/bso_D1/, which nothing created; my earlier delta passed the wrapper without checking this (FL29, an audit miss of mine).
+Diff: the only change is one added line after the two "exists" aborts, `mkdir -p "$(dirname "$OUTD")"` with an abort (exit 3) if it fails. Nothing else changed; the RUN lines (`./run_d1.sh` with YLOSS, YSEED, YDEV, YMODE, YOUT) are unchanged in name and arguments, so their gate shape is unchanged.
+Every write path, fresh run (nothing under $SCRATCH/hn_logs/bso_D1/), in order of first write:
+1. ${OUTD}_provenance.txt, first written at L53 (`> "$P"`), then appended by tee at L54-83: parent = dirname(OUTD), created at L20 before L53. PASS.
+2. ${OUTD}.log, written by the L76 redirect: same parent, exists by then. PASS. It is not itself guarded by an exists check, but every run writes $P at L53 before L76, so a leftover .log implies a leftover $P, and L19 aborts first.
+3. $OUTD/ and $OUTD/tensors/, created by d1_scale.py L102 `os.makedirs(os.path.join(OUT, "tensors"))` (creates OUTD; d1_scale.py itself exits if OUT exists, L72): PASS.
+4. $OUTD/results.json.tmp and results.json (d1_scale.py L122-124, after L102) and $OUTD/tensors/d_m_<k>.pt (L541): inside the dirs made at L102. PASS.
+5. Reads only: ${REPRO_DIR}_provenance.txt for scale and ehat (L69-71); the pinned states, contract and muon.py. No other file is written (grep of d1_scale.py for open/makedirs/torch.save/json.dump/os.replace).
+The exists aborts still protect earlier output: L20 creates only the parent (bso_D1), never OUTD, so L17/L19 and d1_scale.py L72 still refuse an existing YOUT or provenance file.
+Test (scratch git repo and fake SCRATCH, CPU, pid 1033130, seconds; run_d1.sh lines 9-30 verbatim; only the external checks stubbed: repro_ok, the contract/muon md5 pins, the runq owner, and shifter replaced by a stub d1_scale.py that mimics its makedirs and writes):
+- run 1, repro, with bso_D1 absent: rc 0, D1 OK; it created bso_D1/, d1_repro_provenance.txt, d1_repro.log, d1_repro/results.json and d1_repro/tensors/.
+- run 2, same YOUT: "ABORT: ... d1_repro exists (never overwritten)", rc 3.
+- run 3, scale, on the repro's D1 OK: rc 0.
+- scale rerun with its dir moved away but the provenance file left: "ABORT: ... d1_scale_provenance.txt exists", rc 3.
+- An unwritable bso_D1/: rc 6, no D1 OK printed (the run fails, not silently).
+The scratch was deleted afterwards.
+Should (non-blocking): (S1) L53's write to $P is not checked; a failure there is caught only later, at L76 (rc 6). Add `|| exit 3` after L53. (S2) A YOUT with a trailing "/" would put $P inside OUTD; the gate-bound RUN lines have none, so stripping a trailing "/" from YOUT is defensive only.
+QUOTE: bs_optimizer/bench/run_d1.sh | [ -e "$OUTD" ] && { echo "ABORT: $OUTD exists (never overwritten)"; exit 3; }
+CODE: PASS
+Sign at the new tree after install, with the USES line (run_d1.sh's md5 changes, so the bench tree and uses= change).
+End-to-end CPU run (standing requirement FL30), same delta. The wrapper ran on CPU with the real d1_scale.py (5227b20f) at smoke size, in a scratch clone of the repo at HEAD bc7c819, with fresh empty output folders under the scratchpad.
+- Patches to the staged r26c run_d1.sh in the harness only, each needed because the real check needs the GPU node or the gate: repro_ok stubbed; runq owner stubbed; YMODE=smoke admitted (the wrapper refuses it on purpose); size variables not unset; the smoke skips the repro-provenance check (that check needs a GPU repro run, and the stubbed test above covered it); timeout 9 min. The path lines (L16-L20) are verbatim.
+- Run: login05, pid 1228493, 18:29:09-18:30:18, `env CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=8 YMODE=smoke YOUT=<fresh>/bso_D1/d1_smoke ./run_d1.sh`; rc 0, "D1 SMOKE OK [SMOKE: not usable]", PROVENANCE UNCHANGED, D1 OK, no STOP or INVESTIGATE line.
+- Written, starting from an empty folder: bso_D1/, d1_smoke_provenance.txt, d1_smoke.log, d1_smoke/results.json, d1_smoke/tensors/d_m_150.pt.
+- A rerun with the same YOUT aborts with "exists (never overwritten)", rc 3. No PIDs are left over, and the scratch was deleted.
+- An earlier attempt (pid 1189212) aborted, as designed, at the repro-provenance check for a non-repro mode; that is why the harness skips it for the smoke.
+No step writes into a folder a later step requires empty:
+- each step (repro, scale, ehat) has its own YOUT, created by d1_scale.py itself (L102) and required absent only by that step;
+- the shared parent bso_D1/ holds only per-step files named after each step's own YOUT (<YOUT>.log, <YOUT>_provenance.txt), and no step requires it empty;
+- scale and ehat only read the repro step's provenance file, and d1_scale.py reads only the pinned states under $SCRATCH (bso_A1s1a_pilot, bso_A1s3_r1), never another step's output.
+D6's failure (logs written into the replay's states folder) has no analogue here.
