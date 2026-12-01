@@ -101,3 +101,22 @@ SIGN gate=D1 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md
 SIGN gate=D1 role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CARRIED: 62a588cb2c9641e18a9623e25661e0c6 roles=closed,knowledge | closed cm (PASS 71156bec) and knowledge (km2 PASS a2a132ad, carried to 71156bec): revs 2.1–2.6 changed only the count/contrast rules (Z, band, five-point, per-quarter V, E12 adoption; theory area) and branch (a)'s test (active area); no repeat/closure/history change, no new or re-measured fact (MF3, F20 states and md5s unchanged)
 CONSOLIDATED: PENDING (theory tm5 delta on 62a588cb)
+
+## Consolidation, rev 2.6 (active_admin:am3, consolidator fork; not the proposer), 2026-11-30
+RULES_AT: 1708912 HEAD: e6e3b5e FRAME_DIFF: read (CHARTER appendix entries since 1708912: one login node, Login-GPU runs as a class, D6 rev 4/no drop, step-back only for loops, structural changes after a pass (CARRIED), workers as forks, derive don't recombine; SWARM_SETUP §0c pipeline)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md
+DECISION: whether a Muon-direction design derives its scale by O4
+- Rows standing on 62a588cb: theory tm5 ROW PASS (D1_theory.md, Round on rev 2.6; findings W1–W5 all WORDING, "none blocks"); active am3 ROW PASS (this note, L99–L101); closed cm and knowledge km2 by CARRIED (L102: revs 2.1–2.6 changed only the count/contrast rules, which are theory-area; no fact relied on, no repeat/closure/history touched). No STRUCTURAL finding open in any row.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=D1 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am3 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H00
+CARRY-TO-RUN-NOTE (apply at the RUN-line note or the next structural revision; none blocks):
+1. tm5 W1: the effort line gets its reason ("small: ≈ 35 min wall on one login-GPU lane, saved states, no training").
+2. tm5 W2: label the c²_op point estimate as the quarter mean, "[stand-in: 256-sequence quarter G]".
+3. tm5 W3 (CODE-AUDIT): contract L120 / code must use r_max = √0.1 ≈ 0.316 (L28), not "r_η > 0.3".
+4. tm5 W4 (CODE-AUDIT): per counted "below", print whether the s_A-grid shape over the band on A is concave, convex or monotone (E12 Scope).
+5. tm5 W5: keep the older predictions (L85–L92) as record; add tm5's rev 2.6 prediction.
+6. CODE: count and contrast rules from the shared module bench_measerr (theory/ESTIMATORS.md E12 with tm5's C1–C4: per-quantity per-unit SE, clipped-spacing weights, crossed variance exact, 3-dof convention 1.43 at 90%), imported, not re-implemented.
+7. CODE: print per state and optimizer c²_op on block μ with its operator flop cost (FL1 method), labelled "different trajectories".
+8. CODE: R-H1b theory-to-code trace of L115–L121 before any GPU run (theory master), plus the code audit (cam).
+9. LANE: login-GPU lane (CHARTER "Login-GPU runs as a class"), coordinator-scheduled; ≈ 1.7e14 flops, ≈ 35 min.
+CODE-WORKER NOTE: the staged `$SCRATCH/hn_logs/held/D1/code/` (rev 2) is updated to rev 2.6 in a NEW folder `code_r26/` (leave `code/` unchanged), importing bench_measerr from D3's `$SCRATCH/hn_logs/held/D3/code_r33/`.
