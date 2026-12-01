@@ -22,6 +22,7 @@ Owner question PS11: (a) BLOCK only — reword PS11's question neutrally (the ca
 - BESTGAIN rev 1.5 chain (login01, gate BESTGAIN): replay_mse exit 0, replay_ce exit 0, grid_mse and grid_ce were running at the pause and finish on their own (after_run.sh writes the auto RUNS rows / done.txt). At restart: check the four .done files in $SCRATCH/hn_logs/node/; theory scores all four (SCORED lines; WHY-OPEN for anything unexplained), knowledge checks the auto rows.
 
 ## Queue at restart (in order)
+Who does what (SWARM_SETUP §0 "The swarm manages itself"): installs and runs — the active master (RUN NOTICE to the lean coordinator first); scoring — theory; RUNS rows and facts — knowledge; code reviews and signs — code; each master commits its own files (node/commit_own.sh). The lean coordinator relays notices, takes the knowledge decision to the owner, and keeps PROGRESS/ROSTER and the calibration repo.
 1. BESTGAIN scoring (above).
 2. Install window, one commit:
    - gate v6 rev7: bench/gate_check.py e7e694ac, node/sign.py 43b256f9, node/note_lint.py 407c6b48; staged in $SCRATCH/hn_logs/held/gate_v6/rev7.
@@ -32,7 +33,7 @@ Owner question PS11: (a) BLOCK only — reword PS11's question neutrally (the ca
    Then cam signs at the install HEAD, in this order: S5COMMON, P7i2, Tb (after its rework), D6 (after S5COMMON's readout), D4 (after code_r25).
 3. S5COMMON s5c_readout13_ce_s5 on the GPU node (old output dir already renamed .stopped1). Blocker flagged by cm: RUNS.md lacks a row for the exit-0 replay; knowledge adds it first.
 4. D6 code_r50: install after S5COMMON's readout, then run D6 rev 4.8.
-5. Tb (rev 2.2, signed, never run). The code delta FAILED (Tb_code.md): run_tb.sh writes YOUT/provenance before its refusals, and the fix is to adopt wrap_common.sh. Replay miss exit 6 vs RUN note's 3: map it or fix the stop marker. Then a worker round (active), cam's delta and sign, then the runs (~6 min of compute plus smokes; owner notice).
+5. Tb (rev 2.2, signed, never run). Code delta FAILED (Tb_code.md: run_tb.sh wrote YOUT/provenance before its refusals). am4's rework is staged at $SCRATCH/hn_logs/held/Tb/code_r01/ (run_tb.sh 27e78cf3 sources wrap_common 7cf5f346; replay miss now exits 8 INVESTIGATE, script failure 9; FL30 smoke PASS; Tb_active CARRY-TO-RUN-NOTE committed). Next: cam's delta review (items in am4's note: Tb_WRAP_SMOKE/YTB_SMOKE, Tb_WRAP_REPLAYCHECK refusal, 4096 MiB GPU check, ^TB OK$ greps, wrap_common in Tb's USES) and sign, install, then the runs (~6 min of compute plus smokes; owner notice).
 6. D4 rev 2.5 code_r25 (active worker), then cam.
 7. MACHINERY debt_theory_route r3. cam FAILED r2 (DEBTROUTE_code.md) with 4 musts:
    - a label counts as missed if any counting line says missed;
@@ -41,13 +42,7 @@ Owner question PS11: (a) BLOCK only — reword PS11's question neutrally (the ca
    - the coordinator block at L124 must use the gate's SCORED parse.
 
    Staged at $SCRATCH/hn_logs/held/machinery/debt_theory_route/ (r2 = debt_check.py 36aac1ca). After that, cam reviews and the fork installs.
-8. Theory miss routing: 14 labels need the one-line WHY-OPEN with an existing TEST, or MISS-ROUTED:
-   - OH1_T6, OH1r3_s1, a1s3, P3;
-   - P6_aux_ce, P6_aux_mse;
-   - oh1v4mse_a1/a2/paired _s5/_s6;
-   - p7i2_solve_k500, p7r5_item2.
-
-   tm5's routefix fork was running at the pause (see the theory line below).
+8. Theory miss routing: tm5 routed 13 labels at the pause (acfb34a); P3 (three misses, P3_theory.md L150–152) is still unrouted (cam r2 review).
 9. Bookkeeping by fork: PROGRESS.md entry for this evening's pause; STATUS.json.
 
 ## Owner questions open
@@ -58,4 +53,5 @@ Owner question PS11: (a) BLOCK only — reword PS11's question neutrally (the ca
 ## Masters' IDLE lines at the pause
 - cm: IDLE, nothing pending; last row verdicts relayed to am4 (T6BIASMSE result PASS, D6 rev 4.8 PASS, S5COMMON rev 1.3 PASS with the RUNS-row flag, P7i2 rev 1.5 PASS).
 - km3: IDLE; open: BESTGAIN rows check, then its fact after tm5's SCORED lines.
+- tm5: IDLE; routing fix committed (acfb34a); open: score BESTGAIN's 4 labels; read Tb's s_line(d_a) for the P6_aux WHY-OPENs once Tb runs.
 - cam: IDLE; DEBTROUTE_code.md r2 committed at the pause; passed and awaiting install: S5COMMON r16, P7i2 r17, D6 r50, gate rev7.
