@@ -89,3 +89,70 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm3 contract_md5=abf9c96228fba2e4319affd473ebde99 items=R-H0a
 ROW: FAIL
 SIGN gate=D4 role=theory rule=ROW verdict=FAIL by=theory_admin:tm3 contract_md5=abf9c96228fba2e4319affd473ebde99 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 2 — D4 rev 2 (md5 0057e81cf2247db5c0a9e52ea8215b8a, committed 56f1cbd), theory admin tm3, 2026-11-30
+- Brief relayed by the theory master, labelled "from ACTIVE am2, socket 13880". Under SWARM_SETUP §0a and the 357046c owner rule (the active admin runs the audit pipeline), the coordinator should confirm the brief before committing this round. The audit content does not depend on who sent it.
+RULES_AT: 18340db HEAD: f0351c6 FRAME_DIFF: read (357046c: active admin runs the audit pipeline; small signed runs on login-node GPUs (CHARTER L412); FL19. None changes this row's items.)
+RULINGS: unchanged from round 1 (L21, L22, L23, L189, L191, verbatim above); rev 2 obeys each as stated there. The 5W weighting is labelled a design choice (rev 2 L2), per the owner's answer.
+OWNER QUESTION: none.
+DECISION: whether D4 stage 2 is opened (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE.
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | so (a) and (b) are exact only for a predictable scale c. With c, g\* = tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S)).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D4-5W-gain-on-SOAP-rev2.md | Weighting effect = A3 − A2 (the rule); scale effect = A2 − A1 (reported; D3's question, not settled here)
+R-H0p (whole revision): PASS.
+- Options and the rule restated in BEST_STEP terms:
+  - "open stage 2" is a design built on §10.3(b)–(c)'s Φ₁ target [truncation: order 1, R dropped, kernel at θ, scalar per tensor], labelled a design choice;
+  - "keep pooled / fixed β" is Thm 5's target or SOAP's own gain.
+- The rule reads a one-step real-loss difference at a common oracle scale. It makes no end-loss claim (L191) and no per-mode CE claim (L189). No reference optimizer is a bar.
+- The oracle quantities and c* are labelled stand-ins/oracles (L20–21), not design quantities.
+- "Expected but not proved to bound what an estimator ... can buy" (L40) is now correct.
+- R is read with a rough labelled estimate, steps not shown inside are classified, and non-finite values are treated per L387/L390 (L23).
+
+Earlier findings against the diff:
+- S1: RESOLVED.
+  - c is in every target: g*_{G̃,c} (L2, L6, L11), with c's values from soap.py's schedule and bias correction printed (L18).
+  - c is predictable exactly for A0/A1, since the schedule is known given 𝓘_{t−1}.
+  - c* for A2/A3 is read once per state on set A for the batch-mean A2 step and held fixed across the 64 batches. So it does not depend on batch b's reading, is predictable given the state, and is labelled [oracle; truncation: first order, §10.3(c)] (L21).
+  - Remaining: §10.3(c)'s open case is a cap-set scale. Rev 2 does not say what happens if c* takes a step beyond the rough R estimate. See W5.
+- S2: RESOLVED.
+  - A2 and A3 share G̃ and the scale c*, and differ only in the gain on the innovation. So A3 − A2 is exactly what §10.3(c)'s target changes at a fixed operator and scale. That is the 5W target's own content (it includes the Φ₁-optimal coefficient of the innovation relative to the memory term at that scale), not SOAP's overall step size, which A2 − A1 now carries separately (L21).
+  - Note (WORDING, W4): c* is A2's own O4 optimum, so the common scale slightly favours A2. The rule is then conservative toward "not opened"; say so.
+- S3: RESOLVED.
+  - x, G = ΨᵀH_ℓΨ/n and Π = GG⁺ are all on set D (L19).
+  - On one set, x = Ψ_Dᵀ(softmax − y)/n lies in range(G_D) exactly: softmax − y sums to 0 per point, so it is in range(H_ℓ). So the check ‖(I − Π)x‖/‖x‖ > 0.05 is a numerical check of the solve, and that threshold serves a 20% decision.
+  - Πx̃ uses a least-squares solve (CGLS/MINRES), not plain CG on an inconsistent system, with the normal-equation residual > 0.1 as a stop. The P7 item-2 why-task is cited (L19).
+  - The residual markers are INVESTIGATE stop markers in the RUN PLAN (L35), so a value past them stops the run before any reading (R-H7), and is not read as a result.
+- Item 3 (pending theory/inbox statement): rev 2 cites no pending g*_W statement. Its targets rest only on merged MEMORY_GAIN Thm 5 and §10.2–10.4 (L2, L11, L43). theory/inbox holds only the two design-scout prediction files, and rev 2 does not use them. Nothing in the decision rests on an unmerged statement (WORKER_GUIDE §1(b)): PASS.
+
+New WORDING (non-blocking):
+- W4: c* is A2's optimum (above).
+- W5: say that c* is capped at the rough R estimate (with the 0.999 guard, CHARTER L391/L395), and that a cap-set state is labelled "cap-set" (§10.3(c) open case) and still read. At late states the steps sit far inside the estimate (CHARTER L394, edge_lin 0.03–0.05), so this is not expected to bind.
+- W6: L2's "§10.4(a)'s Cov_S criterion holds for a diagonal W only". Any W ⪰ 0 is diagonal in its own eigenbasis, so §10.4(a) holds for any W in that basis. It does not apply here because §10.3(b)'s target is not of the tr(WP)/tr(WS) form (which L2 also says). Reword.
+
+Items:
+- R-H0: PASS (Decision, Needed? and Lookups present; Needed? now carries c).
+- R-H0a: PARTLY_ANSWERED (unchanged; rev 2 L11 states the decided part correctly).
+- R-H00: PASS (rule on A3 − A2, 20% precision derived from cost, effort small).
+- R-H1: PASS (S1–S3 resolved).
+- R-H1b: N/A until bench/d4_onestep.py exists (it does not at this HEAD); the trace against §10.3(b)–(c) is owed before any GPU (L36).
+- R-H2: PASS.
+- R-H2a: PASS (rough R; half-split and residual thresholds meet the 20% decision).
+- R-H3: PASS (truncations labelled, including the CE G at loss order 2).
+- R-H6: PASS.
+- R-H7: PASS (P7 why-task addressed by the least-squares solve and the stop markers).
+- R-H8: PASS (prediction below; cost ≈ 1.6e5 F ≈ 2.4e13 flops, 15–25 min, L29).
+- R-H11: PASS (1 seed, 4 states, CE, single problem, preliminary, L40).
+- R-H14: PASS.
+
+Prediction (restated for rev 2's arms; the round-1 statements on the un-split arms are superseded):
+- [exact, Φ₁ given the oracle quantities] Φ₁'s expected excess: A3 ≤ A2 at every state, with difference ½c*²·tr(G̃⁺GG̃⁺S)·(g*_I − g*_{G̃,c*})².
+- [facts-based] g*_{G̃,c*}/g*_I in [0.5, 1.5] at ≥ 2 of 3 late states (55%).
+- [facts-based] The weighting effect A3 − A2 is < 20% of A2 at ≥ 2 of 3 late states (65%), so stage 2 is not opened on CE (65%). Basis: OH1 v4's CE pooled-vs-const tie (+0.0043, SE 0.016, 3 seeds), the Φ₁ excess being quadratic in the gain difference, and no theory reason for a λ–χ correlation (§10.4(b) hypothesis).
+- [facts-based] The scale effect A2 − A1 is > 20% of A1 at ≥ 2 of 3 late states (60%). Basis: SOAP takes about 0.17 of its line optimum at CE θ_150 (P2_theory.md SCORED a1s3 corners, F20, 1 seed), and F16/F17.
+- [facts-based] The memory effect |A1 − A0| is < 10% of A0 at ≥ 2 of 3 late states (60%; OH1 v4 tie).
+- [facts-based] Φ₁'s ranking of A2 vs A3 matches the real loss at ≥ 2 of 3 late states (65%).
+- [exact] No non-finite loss from a step inside R (E10 (ii)).
+VERDICT: PASS (S1–S3 resolved; WORDING W4–W6 for the author, non-blocking)
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm3 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0a
+ROW: PASS
+SIGN gate=D4 role=theory rule=ROW verdict=PASS by=theory_admin:tm3 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
