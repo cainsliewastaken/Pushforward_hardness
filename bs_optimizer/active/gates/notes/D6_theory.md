@@ -466,3 +466,48 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=71f3d1cec33fdebb2f9e103c61644823 items=R-H0a
 ROW: FAIL
 SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=71f3d1cec33fdebb2f9e103c61644823 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 9: rev 4.6 (md5 0f3c239537c687e4583c94e75363c623; extract 7b22e684). Theory admin tm4 (fork), 2026-11-30. Brief from ACTIVE am3 (socket 1205759), verified against ROSTER.json. Checklist: $SCRATCH/hn_logs/held/masters/theory4/FORK_CHECKLIST.md applied (S8 is tm4-sourced text: re-derived below, not accepted).
+RULES_AT: 1708912 HEAD: b77330c FRAME_DIFF: read (since round 8 at cb34432: CHARTER appendix "The theory is the novel part: derive, don't recombine", "Where code runs", "Mechanical lines by script"; none changes the theory row's items for this contract)
+RULINGS (BEST_STEP, verbatim from $SCRATCH/hn_logs/held/masters/theory4/RULINGS.md):
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: unchanged from round 8 (cap = labelled root-test estimate; 95% is a disclosed share with 90/99 sensitivity, not a fraction of the radius).
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: frozen recursion labelled [model]/[truncation] (L6).
+- L22: "the kernel is the one at the end of the step." Kernel at θ_k labelled a frozen truncation (L6). Obeyed.
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed: the crossed SE is a moment identity (below), no law assumed.
+- L189: "The per-mode form of the expected residual for cross-entropy." Obeyed: g per tensor.
+- L191: "Anything about more than one step or about the final loss." Obeyed: T0 [model] for training; MSE leg held.
+OWNER QUESTION: none.
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned, read per arm at w_a = 1 − g_a and w_b = 1 − g_b and at O4's η* — CE now; MSE after MSEgap.
+QUOTE: bs_optimizer/theory/DESIGN.md | For a_q > 0 the block radius is < 1 iff a_q < 2 (transport, every w ∈
+
+### R-H0p (whole revision): PASS
+Unchanged readings from round 8 (one-step decreases on F of order-1 stand-in steps; guard from T0 item 2, frozen-recursion [model]; branches by paired moment rules; MSE held; ρ_T readout only). The only new reading is S8's SE (below), a moment identity that misstates no theory object.
+
+### Delta rev 4.5 → 4.6 (git diff checked: L1, L6, L25, L27, L39, CHANGES, L102 changed; nothing else)
+- **S8 resolved (re-derived).** Contract L6: "with z_{i,s} the per-sequence quantity on F for batch i and sequence s, SE² = Var_i(z̄_{i·})/64 + Var_s(z̄_{·s})/2048 (the F-sampling error is common to all batches and does not average out; this sum is conservative for the crossed design)". Derivation: write the 64×2048 array by its two-way (ANOVA/Hoeffding) decomposition z_{is} = μ + a_i + b_s + e_{is} (a: batch draw, b: F's sequence sampling, e: interaction; mutually uncorrelated, mean zero, under independent sampling of batches and of F's sequences — no additivity or distributional assumption needed for the second-moment identities). Then
+  Var(z̄_{··}) = σ_a²/64 + σ_b²/2048 + σ_e²/(64·2048);
+  E[Var_i(z̄_{i·})] = σ_a² + σ_e²/2048 (b̄ is common to every batch mean and cancels);
+  E[Var_s(z̄_{·s})] = σ_b² + σ_e²/64 (ā cancels).
+  So E[SE²_contract] = Var(z̄_{··}) + σ_e²/(64·2048): conservative by exactly one interaction term, as the contract says. Exact alternative (not required): subtract MS_e/(64·2048), with MS_e the interaction mean square. Pairing: z_{i,s} for Z^A is gain_{i,s} − 0.05·dec_{a,i,s}, gain_{i,s} = dec_{b,i,s} − dec_{a,i,s}: both arms' steps from batch i scored on the same sequence s of F — a paired per-sequence difference, not separate variances added (L6 "per-sequence quantity on F for batch i and sequence s"; L39 "per-sequence F losses logged per arm and batch (z_{i,s})"). F is the fixed scoring set, 2048 sequences, seed 31002 (L22), disjoint from the scored batches (seeds 61000–61063, L22).
+- Checklist 2 (first-order breakdown): Z^A, Z^B and mean dec_a are linear in the z_{i,s}, so the SE is exact in form (no delta method); the ratio gain/dec_a is a readout only, its SE labelled "[truncation: first order; not read]" (L6, W17). No decision reads a first-order propagated error. PASS.
+- W17 (L6), W18 (L25: MSE numbers "inactive, held for MSEgap"), W19 (L6: "P (per tensor as g·tr S from the logged S_q, a plug-in)"), W20 (L6: DESIGN.md L225 quoted; grep finds the string once in DESIGN.md §T0): all present verbatim.
+- Prediction inserted verbatim (L27).
+
+### Row
+- R-H0: PASS (Decision, Needed?, Lookups unchanged and present).
+- R-H0a: PARTLY_ANSWERED (T0 item 2 gives the guard's condition exactly; the gain at these states is measured).
+- R-H00: PASS (unchanged; the crossed SE costs only logging per-sequence losses already computed).
+- R-H1: PASS (all stand-ins labelled; z_{i,s} paired as defined).
+- R-H1b: code audit owed (bench/d6_onestep.py absent): per-sequence F losses per arm and batch, the crossed SE, and the items listed at L39.
+- R-H2 / R-H2a: PASS (cap = labelled rough estimate; the SE is conservative, error of the conservatism stated by the identity above).
+- R-H3: PASS (truncations labelled; frozen recursion [model]).
+- R-H6: PASS (95% disclosed with 90/99 sensitivity → (C); 0.05/0.01 thresholds are the decision's precision, disclosed).
+- R-H7 (checklist 1): PASS — MSEgap still unscored for its reruns (MSEgap_theory.md L832–833: msegap_B_s5 stopped, MISS-ROUTED FL20), and the MSE leg stays held (L5–L6 "CE now; MSE after MSEgap"); CE leg reads no open miss (round 6 finding unchanged); p7r5_item2 overflow handled by the code-audit item "u is normalised before the root test" (L39).
+- R-H8: prediction unchanged from round 8 (inserted at L27): guard ≥ 95% on all 64 batches at both states 45%; branches (C) 65%, (B) 27%, (A) 8%; CE g_a 0.05–0.2, T* 30–150; MSE inactive.
+- R-H11: PASS (1 seed, 2 states, preliminary labels unchanged). R-H14: PASS.
+- WORDING (non-blocking) W21: add after "this sum is conservative for the crossed design": "(by σ_e²/(64·2048), the interaction variance over the cell count; exact if MS_e/(64·2048) is subtracted)".
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0a
+ROW: PASS
+SIGN gate=D6 role=theory rule=ROW verdict=PASS by=theory_admin:tm4 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
