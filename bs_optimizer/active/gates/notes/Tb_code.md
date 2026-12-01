@@ -116,3 +116,101 @@ QUOTE: bs_optimizer/bench/run_tb.sh | #   ./check_repro.sh            (once, thi
 BENCH_TREE: a8d7697095071958036aa54d894c582c66a1a51c
 CODE: PASS
 SIGN gate=Tb role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=8d32940bed856ac2b553a5ff10d6c772 bench_tree=a8d7697095071958036aa54d894c582c66a1a51c runs=84c7aa7d94f48ca4d8fa45262253671e items=R-H1,R-H1b,R-H6,R-H10,R-H13,R-H0p
+
+## 2026-11-30 — delta review at bench tree e30e3bf9 (RHOFIX + wrap_common since a8d76970); review only, no sign (fork of the code expert for code_auditor:cam; brief COORD term 2)
+RULES_AT: 1919c28 HEAD: 12faefa FRAME_DIFF: read
+
+Frame diff 1919c28..12faefa read: CHARTER appendix and SWARM_SETUP §0c additions (the last one, 01df7ea, "the theory admin routes every miss"). Nothing in it changes a code verdict. The bench is unchanged between the brief's HEAD b5bc753 and 12faefa (both e30e3bf95b9d64cdf956ad7d61c3f6e2f7fbad14).
+
+Scope (md5 at HEAD): bench/tb_split.py d7d41ec6f3e7bfc9e35246b9f04fc2a8; bench/run_tb.sh 4450e577c5efc795dc0cee10a7b193d5 (unchanged since the earlier sections); bench/wrap_common.sh 7cf5f346565601234f443950799fcaeb (new; Tb does not use it); contract 8d32940bed856ac2b553a5ff10d6c772; RUN lines unchanged, runs= 84c7aa7d94f48ca4d8fa45262253671e (recomputed with gate_check.runs_md5 at HEAD).
+
+Result of this delta review: FAIL (prose; Tb's installed code stays signed at a8d76970). One wrapper defect (refusal order, item 4). tb_split.py's change is exactly RHOFIX's and leaves Tb's readings equal where finite. Sign at the install HEAD after BESTGAIN's chain, once run_tb.sh is fixed and re-audited.
+
+### (1) What changed since a8d76970, and the tb_split.py delta
+- `git diff a8d76970 e30e3bf9 -- tb_split.py run_tb.sh`: run_tb.sh none; tb_split.py +12 lines, 0 removed, in three hunks:
+  - tb_split.py:482–483: `if r["nonfinite"]` → `rec["class"] = A.UNCLASSIFIED`. The existing skip at :484–487 (ρ̂₃₂ NaN, ≤ 0 or +inf → "line not run", flag) is kept, so NaN, ≤ 0 and +inf all leave the line unscored, as before.
+  - tb_split.py:494–501: NaN ρ̂₃₂ at s_A·u after into_S → in_S, edge and bind None, class UNCLASSIFIED, not scored, flag, return.
+  - tb_split.py:677–678: the s = 1 label "unclassified (E10 class (i))" when s1_inside_estimate is None and the class is UNCLASSIFIED.
+  - This is RHOFIX's staged tb_split.py byte for byte: HEAD md5 d7d41ec6 = RHOFIX_code.md L14/L90 (variant B callers, base 196477a5 = the file signed here). Nothing else in tb_split.py changed.
+- Runtime closure of the Tb path (the import-md5 lines of my CPU run below): tb_split, a1s1b_red, rootR, bso, yardstick_seq, series, stepgap, diag. Changed among them: a1s1b_red.py 974d947d → 19f707c2 (RHOFIX variant B: overflow-safe ssq_safe per-order norms, m_of, nonfinite/UNCLASSIFIED, into_S and solve skip non-finite records) and rootR.py 2b5086e0 → 9cdfc153 (RHOFIX-B2: overflow-safe norms). Both match RHOFIX_code.md (L90–L91) and its CODE PASS; bso, yardstick_seq, series, stepgap, diag are unchanged.
+- Bench changes in Tb's v6 literal walk that are not imported on the Tb path: a1late.py, a1late_state.py, a1s2_ladder.py, a1s3_split.py, mse_gap_onestep.py, oh1.py (named in comments, flop-convention citations, or other wrappers' text; RHOFIX/B2 and other installs). They do not change Tb's behaviour. Because the walk declares them, any later change to them forces a Tb re-sign.
+- The rest of the 32-file diff (bestgain_*, d1/d3/d4/d6, p7i2*, s5c_readout, measerr, run_* wrappers, wrap_common.sh, gate_check.py) is outside Tb's walk, or machinery.
+- Equal where finite, by construction: for a finite ρ̂, m_of gives 1/ρ̂ as before, and ssq_safe equals sqrt(Σz²) to rounding. Old code for NaN, ≤ 0 or +inf gave m = 0.0 ("inside"). Tb's line_dir never read that value because its skip came first, so Tb's scored readings were not affected by the old NaN route.
+- Equal where finite, measured: on one CPU replay (YN 64, state 150, CE), the analysis was run with the a8d76970 files (tb_split 196477a5, a1s1b_red 974d947d, rootR 2b5086e0) and with HEAD's. Comparing the two results.json files: 233 floats, all bit-identical except dirs/d_a/rho_u/rho24 (relative 1.4e-16, one ulp) and its gap_32_24 (1.5e-15). Every share, interaction, ray, line, s_A, dec_F, fraction and bootstrap interval is identical. Two keys are added per root test (nonfinite, norm_d). The equality check is in the scratch folder below (old150 vs smoke_ce).
+
+### (2) Against the RUN lines and the earlier audit
+- Tb_active.md L215–L220, verbatim and unchanged (the first two quoted; the others differ only in loss/pair/YSMOKE/YTB_FIRST/YTB_ANALYSE/YOUT):
+  "RUN: tb_smoke_ce | YLOSS=ce YTB_LRM=0.04 YTB_LRAUX=0.16 YTB_MF3=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce/ce_s5_l0.04.json YTB_MF3MD5=526f3cef493c1c773bc860d5bfb0eab3 YN=64 YOUT=$SCRATCH/hn_logs/bso_Tb/smoke_ce YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh"
+  "RUN: tb_smoke_mse | YLOSS=mse YTB_LRM=0.04 YTB_LRAUX=0.08 YTB_MF3=$SCRATCH/hn_logs/bso_P6_muon/lrgrid_mse/mse_s5_l0.04.json YTB_MF3MD5=5b33a7a6fe86bfc625749c03f6570ca6 YN=64 YOUT=$SCRATCH/hn_logs/bso_Tb/smoke_mse YCONMD5=8d32940bed856ac2b553a5ff10d6c772 ./run_tb.sh"
+  tb_ce / tb_mse (YSMOKE = that loss's smoke dir) and tb_ce_k300 / tb_mse_k300 (YTB_FIRST, YTB_ANALYSE=300) as before. gate_check parse_cmd/entry_of: entry run_tb.sh for all six.
+- Replay-first rule:
+  - unchanged. The replay check (tb_split.py :288–309, 1e-6 absolute at steps 10 and 20) gates every later step: run_tb.sh:99 runs states only if RC = 0.
+  - Seen in my run: on a CPU replay the check refuses (|Δ| 0.183 at k = 10, 0.0995 at k = 20). The wrapper skips the states and ends with exit 6, without TB OK.
+  - For the plan: the wrapper's own exit is 6, not 3. "exit 3" exists only in the provenance line "tb_split.py replay exit 3 (REPLAY DOES NOT REPRODUCE …)" and in replay.log.
+  - So "tb_smoke_ce alone first; stop on exit 3" must be read from that line (or from the missing PASSMARK "TB OK"), not from done.txt's exit code. Gate v6 halts the plan anyway, since TB OK is never printed.
+- tb_smoke_ce alone first: unchanged (QUEUE line in Tb_active.md).
+- Seeds: bootstrap 31091 and probe 31061 unchanged (tb_split.py :66–67), NBOOT 2000; D 31001, F 31002, A 31021.
+- MF3 run jsons: CE ce_s5_l0.04.json 526f3cef…, MSE mse_s5_l0.04.json 5b33a7a6…, pinned by md5 in the RUN lines and checked at run_tb.sh:72 and tb_split.py:291–292. In my run the CE json matched its md5 (PINS OK).
+
+### (3) FL30: run_tb.sh end to end on CPU (login05, CPU only, no GPU)
+- Setup:
+  - Scratch clone of the repo at b5bc753, bench tree e30e3bf9; the bench is identical at 12faefa.
+  - Location: `/pscratch/sd/c/cainslie/hn_logs/held/masters/code/forks/tb_e2e_211447/home/Pushforward_hardness`, with HOME pointed there because run_tb.sh:15 and :25 use ~.
+  - Fake SCRATCH `/pscratch/sd/c/cainslie/hn_logs/held/masters/code/forks/tb_e2e_211447/scratch` (swin_long24 linked read-only to the real one for muon.py, which is pinned; outputs under `/pscratch/sd/c/cainslie/hn_logs/held/masters/code/forks/tb_e2e_211447/scratch/hn_logs/bso_Tb/`, empty at start).
+  - The real MF3 CE json, read only.
+  - Launcher `/pscratch/sd/c/cainslie/hn_logs/held/masters/code/forks/tb_e2e_211447/launch.sh`: env -i with runq's fixed variables, the RUN-line words, CUDA_VISIBLE_DEVICES=, YDEV=cpu, OMP/MKL 4, and a lock owner line naming the wrapper's pid, as runq writes it.
+  - Stubs, each committed in the clone only so the clean-tree check passes:
+    - repro_ok.sh prints REPRO OK, because the real one needs this host's GPU check_repro log;
+    - for the post-replay steps only, run_tb.sh:84 keeps YTB_SMOKE, because a CPU replay cannot meet the 1e-6 GPU replay check;
+    - a1s1b_red.rho_of has a forced-NaN hook (YE2E_NAN_AT=n), for the non-finite tests only.
+  - Not stubbed: runq ownership, clean tree, contract/MF3/muon pins, smoke chain, YDEV.
+- A — gated, no runq owner: ABORT at L64, exit 3. Residue: YOUT/ and YOUT/provenance.txt (L23, L60 ran first). A retry of the same RUN line: "ABORT: … smoke_ce exists; use a new YOUT", exit 3.
+- B — real path, repro stub only: replay ran in 95 s and exit 3 (REPLAY DOES NOT REPRODUCE on CPU). States skipped, the L122 summary printed a FileNotFoundError traceback for the missing s150/results.json (cosmetic), PROVENANCE UNCHANGED, exit 6, no TB OK. Correct stop.
+- C — smoke with the replay check stubbed: replay exit 0, state 150 exit 0 (48 s), import subset check 0 (8 imports, md5s equal the bench's), NONFINITE 0, PROVENANCE UNCHANGED, TB OK, exit 0, about 2.5 min in all. Every write path's parent is created first: YOUT by L23; replay.log, s150.log and provenance.txt in YOUT; replay/ and s150/ created by tb_split.py itself, which refuses them if they exist (:195–196; a1s1b_red YOUT check). No step writes into a dir a later step needs empty: replay.log and s<k>.log sit beside replay/ and s<k>/, not inside them (bash expands the redirect with the outer YOUT).
+- D — rerun on C's YOUT: exit 3 "exists", earlier output untouched.
+- E — forced NaN ρ̂, via the extra-state path (YTB_FIRST = C's dir, ANALYSE 150):
+  - (n = 1: ρ̂₃₂(d) NaN) LINE d not run, flag "rho_hat_32 not finite or not positive (nan)", s=1 inside estimate d: None, class unclassified, NONFINITE 2 → tb_split exit 8 (wrapper: "NON-FINITE: arithmetic fault…"), wrapper exit 6, no TB OK.
+  - (n = 2: NaN at s_A·d) "LINE d … rho_hat_32 non-finite at s_A u after 0 rescales: unclassified (root test non-finite); not scored", NONFINITE 3 → exit 8 → wrapper exit 6, no TB OK.
+  - In both, every other reading equals C's.
+- F — full line tb_ce on CPU: SMOKE OK (chain check passes), then YDEV is forced to cuda (L82) and tb_split.py refuses "YDEV=cuda but yardstick_seq chose cpu". Replay exit 1, wrapper exit 6. This is a GPU-only step, expected on CPU.
+- G — full line whose YSMOKE has no TB OK: ABORT at L77, exit 3. Residue: the new YOUT and its provenance.txt, so the same RUN line can no longer be retried.
+- Exit codes seen: 3 refusal; 6 script failure, replay refusal, non-finite stop or wrong device; 0 TB OK. 5 (provenance changed) was not exercised.
+
+### (4) Wrapper rules; wrap_common
+- Refusal order fails, so adopting wrap_common is a must.
+  - run_tb.sh creates YOUT (L23) and writes provenance (L53–L60) before every refusal except "exists" (L22): runq owner (L64), clean tree (L66), repro_ok (L67), contract/MF3/muon pins (L69–L73), smoke chain (L76–L78), first call (L94).
+  - A refused attempt leaves YOUT/provenance.txt behind (tests A, G), and the same signed RUN line then aborts at L22 for good.
+  - On the node, a stale check_repro log, a dirty tree or a plan-order slip (tb_ce queued before tb_smoke_ce has TB OK) would burn the signed YOUT. The RUN line could then be retried only by deleting a directory or by re-signing new RUN lines.
+  - This is the checklist's "every refusal before any mkdir/provenance write" (Part G; D3 fix 2, D6 r46c, S5COMMON r13, P7i2 r14): a code defect, blocking.
+- mkdir before write: passes (L23 creates YOUT, with parents, before every write).
+- GATE-inert smoke switches: pass.
+  - The only smoke switch is YN ≤ 64, a signed RUN-line word.
+  - YTB_SMOKE and YSTATE are unset on every run (L84). No variable outside the RUN line reaches the run under runq's env -i, except YDEV, which L82 sets itself.
+- Simplest fix: adopt wrap_common.sh, which ends this defect class by construction.
+  - Order: wc_init Tb; wc_check_absent "$YOUT"; wc_check_runq; wc_check_clean; wc_check_repro; wc_check_contract; wc_check_pin for the MF3 json and muon.py; wc_check_grep for the smoke/first-call TB OK and the rate-pair line; then wc_begin "$YOUT/provenance.txt" "$YOUT"; and wc_end || exit 5.
+  - That also gives a GATE-refused CPU smoke switch (Tb_WRAP_SMOKE=1: runq and repro stubbed by the library, so FL30 runs need no clone stubs for them).
+- Two points to settle in that revision:
+  - (a) wc_init requires YDEV, which the six signed RUN lines do not carry. Export YDEV=cuda before wc_init unless Tb_WRAP_SMOKE=1, as L82 does now, so the RUN lines and runs= 84c7aa7d stay unchanged.
+  - (b) The exit-6 collision (WRAPCOMMON_code.md item 13, S-W1): wrap_common's 6 means "GPU busy, retry"; run_tb's 6 means "script failed". Move run_tb's to another code (e.g. 9), or record per task that Tb never calls wc_check_gpu_mem.
+- Moving L23 and L53–L60 below L80 would also fix the order with a smaller diff. But it keeps a hand-rolled copy of the library, and the next wrapper rule would have to be ported again.
+- Minor, should: L16–L18 `${VAR:?}` exit 1, not 3 (use wc_refuse); L109 combine has no timeout; L122 prints a traceback when a state's results.json is missing (guard it with -f).
+
+### (5) Checklist (held/masters/code/RULINGS.md Parts F–H; owner rulings)
+- FL29 (parent before write): pass.
+- FL30 (wrapper end to end on CPU): done above.
+- Refusal order: FAIL (item 4).
+- Output rewriting: none. Nothing renames nan/inf/FAIL on stdout; non-finite values stop at exit 8 (test E).
+- Data-source trace (CHARTER L435, flag then judge):
+  - shares and interaction are scored on F (31002), disjoint from D (31001, root test, solves) and A (31021, line).
+  - d comes from MF3's replayed run, which never sees F or A.
+  - the restricted rays are solved on D and scored on F.
+  - the line is fitted on A and scored on F.
+  - No estimate is scored with a reading that also defines it: nothing to flag.
+- R-H1/R-H1b on the changed lines:
+  - ρ̂₃₂ stays "[truncation: finite K = 32, root-test estimate of R]";
+  - a NaN root test is now "unclassified (E10 class (i))", never "inside" (BEST_STEP §8 L186; CHARTER L390);
+  - a non-finite value still stops the run (exit 8), never rewritten.
+- GPU: none used; all runs CPU on login05 (allowed for quick CPU jobs; CHARTER L432). Scratch outputs are in the folder above; the clone holds only stub commits; nothing in the repo or the real $SCRATCH/hn_logs/bso_Tb was written.
+
+USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a3_summary.py bso.py diag.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py oh1.py rootR.py run_a1late.sh run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_tb.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py validate_rootR.py yardstick_seq.py
+QUOTE: bs_optimizer/bench/tb_split.py | rho_fix: NaN root test = unclassified (E10 (i)), never inside
