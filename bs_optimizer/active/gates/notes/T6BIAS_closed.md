@@ -334,3 +334,47 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0c
 ROW: PASS
 SIGN gate=T6BIAS role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Result from saved logs (closed row; cm fork, 2026-11-30): T6BIAS-result-from-logs.md md5 999391c0199041be68efb84df755018e
+RULES_AT: 1919c28 HEAD: 5766ec8 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1829_active-admin_T6BIAS-result-from-logs.md md5 999391c0199041be68efb84df755018e
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.  [obeyed: the t factors are MEASERR E12's stated conventions for the seed means, not a theory claim; the bootstrap is distribution-free]
+- L191: - Anything about more than one step or about the final loss.  [obeyed: one-step readout; no end-loss claim]
+Frame read: CHARTER L427 (every open why gets a test at once), SWARM_SETUP L43/L44/L50 (MISS-ROUTED and WHY-OPEN rules), the structural/wording rule.
+
+R-H0p (whole file, BEST_STEP terms):
+- Rule 4 / outcome A (L10–L11): m = −0.00172, SE 0.00047, m + 2.92·SE = −0.00036, far below the 0.022 convention; share −0.8% (−1.4% to −0.2%) of gap_low. Not near a cut-off, so A, not between, under rev 1.5 as signed. Numbers match boot14_out.txt (66c73763) L21–34 and OHCE_RESULT.md (338296cc) L8. PASS.
+- Rule 3, CE (L12): "not decidable", reported as such, not as no effect. PASS. MSE k ≤ 52 "exceeds" (negative) and 52–100 "not decidable" (L13) match boot14 L35–36. PASS.
+- Labels: CE 3 seeds dof 2, MSE 2 seeds dof 1 weak, preliminary (L9); bootstrap limits and the floor's provenance stated (L14). PASS.
+- S7 comparator (L16–L19): it is the theory row's STRUCTURAL S7 on rev 1.5 (T6BIAS_theory.md L249–253), never written into a signed revision. Rev 1.5 L22 says "The logged bias_lw is not used". As S7 specified it, d = bias_lw(same steps) − m is taken per tensor and phase with "t" at rule 3's dof (two-sided 4.30). The file instead takes a median over tensors against a phase-long target minus an S-weighted mean (L19: not matched per tensor). Two-sided it reads not decidable (+0.0020 < 0.003, L18). Only a one-sided 2.92 reading, chosen after the two-sided one failed, passes (+0.0106). On that reading L22 closes the CE why. See S1.
+- The original SCORED lines stand and are cited (L24: OH1v4_theory.md L260, OH1v4MSE_theory.md L215). Round-1 W1 kept. PASS.
+
+Proper end of the task:
+- Ending from saved data: boot14 part B is the contracted readout already computed (no run needed; K5). Allowed in substance (active R-H00 PASS, T6BIAS_active.md L184).
+- But L7 says "stop condition met from saved data", while rev 1.5 L15's stop condition includes the per-tensor, per-phase table, which this file drops (L7 (b)). The stop condition is narrowed, not met. W15.
+- MSE MISS-ROUTED (L22): allowed by SWARM_SETUP L43 (a miss that changes no next step). It says MSE stays open and why no task is needed (only a third seed changes it; no design reads a negative bias). Not a closure. PASS on R-H9. W16: the cheapest check from saved data (CHARTER L427) is the same comparator on MSE. bias_lw at k ≤ 100 is −0.0240 / −0.0648 (OH1v4MSE_theory.md L215). Against m from boot14 L30–33 (two half-phases, so approximate) its two seeds differ by more than 3×, so at dof 1 it cannot decide. Say this, so "only a third seed changes it" rests on the check.
+- OHCE's early result is routed to BESTGAIN and D4 (L23) with rev 1.5's labels. PASS.
+
+R-H9: no avenue is closed. The derived gain and OHCE's early-phase question go on through BESTGAIN and D4. The task ends in active/. A why is not a closed/ entry, but closing one on a test it was not signed with is the premature closure this row exists to catch: S1.
+R-H14: PASS. The task ends; nothing moves to closed/ or on hold; the MISS-ROUTED line is a routing line.
+On-hold effect (standing trigger): outcome A (preliminary) removes the estimator's own bias as the cause of the early CE gain gap. That bears on OH5's "account first" and on OH1v5's gain question (both routed to BESTGAIN), but no settle condition is fully met. A negative MSE bias (gain too low) cannot explain MSEgap's over-gain, so MSEgap's WHY-OPEN is untouched. Nothing to release or reopen.
+W14 (rev 1.5): MSE part applied ("MSE stays open at dof 1", L22). CE part not applied: rule 3 is "not decidable" on CE, yet L22 closes the CE why. Superseded by S1.
+
+Findings:
+- S1 STRUCTURAL (R-H0p, R-H1; L16–L19, L22). The CE why ("why bias_lw missed") is closed on a test that the signed rev 1.5 does not contain (rev 1.5 L22: bias_lw not used). Under S7 as the theory row specified it (matched per tensor and phase, rule 3's two-sided t at dof 2), the reading is "not decidable". The passing reading uses a statistic mismatch (median vs S-weighted mean) and a one-sided t picked after the two-sided one failed. No fallback route is written for the two-sided case, contrary to CHARTER L427 and W14. In the closure's favour: the original R-H2b diagnosis (OH1v4_theory.md L260: "readout ≠ predicted object … lag … step-weighting term") already points the same way.
+  Fix, text only, either: (a) L22 reads CE "provisionally the comparator (one-sided 2.92, +0.0106; two-sided not decidable at 3 seeds)" and adds `WHY-OPEN: t6bias_ce | the comparator | TEST: <file>` with the cheapest check, the S7-matched per-tensor d from the same saved data; or (b) the theory row rules in its note that the one-sided reading is the right test for this directional question and that the median/mean mismatch does not change the sign, and L22 cites that ruling. Either closes S1 (the active row's W-A5 asks for the same fallback).
+- W15 WORDING: L7 "stop condition met" → "stop condition narrowed: the per-tensor table is dropped (no reader uses it; active R-H00 L184)".
+- W16 WORDING: state the MSE comparator check from saved data (above) behind the MSE MISS-ROUTED reason.
+- W17 WORDING (R-S2): L11 "the estimator is ruled out as the cause of OHCE's early result" claims more than rule 4 measures. Rule 4 compares the bias with the early gain gap (gap_low, rev 1.5 L6). Say "accounts for under 1% of the early gain gap"; the link from the gain gap to the held-out contrast is BESTGAIN/D4's question.
+- FORMAT, for the active master: T6BIAS_active.md's only DECISION line (L4) is not in the result file, so gate_check L766–768 will refuse the active note on 999391c0. Add a column-0 DECISION line quoting the result file's L3.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1829_active-admin_T6BIAS-result-from-logs.md | Two-sided (4.30): 0.0289 − 0.0269 = +0.0020 < 0.003 → not decidable
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1829_active-admin_T6BIAS-result-from-logs.md | the comparison is between those two statistics, not matched per tensor
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1829_active-admin_T6BIAS-result-from-logs.md | Neither changes OHCE's or any design's choice. So the task ends here (stop condition met from saved data).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md | the per-tensor, per-phase table, and outcome A, B or between for OHCE
+DECISION: whether the estimator's own early bias can account for OHCE's early result (fixed gain ahead at k = 100, +0.0352, SE 0.0097, positive = fixed better; OHCE_RESULT.md 338296cc L4).
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=999391c0199041be68efb84df755018e items=R-H0c
+ROW: FAIL
+SIGN gate=T6BIAS role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=999391c0199041be68efb84df755018e items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
