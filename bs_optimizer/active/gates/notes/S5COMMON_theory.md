@@ -240,3 +240,46 @@ MISS-ROUTED: s5c_readout13_ce_s5 | no task: code-side fix to S5COMMON's check_f1
 WHY-OPEN: s5c_readout13_ce_s5 | S5COMMON code revision (cam) | check_f1c's reference is another run's trajectory at k ≥ 150
 TEST: rerun s5c_readout13_ce_s5 with check_f1c demoted to a record at k ≥ 150 (md5 identity kept as the stop); expected: CHECK prints the 2.5e-6 cross-run gap as a record and the readout proceeds
 R-H7: S5COMMON's readout waits for the code fix (cam). Nothing else stops; DERIV's pairs stay [open] until it runs.
+
+## TF32 / pool md5 judgement (2026-12-01)
+theory_admin:tm5 (expert fork theory2), asked by the code administrator in TF32POOL_code.md (commit 129d33c). Read-only: no GPU, no run; seconds of reading saved logs on login05.
+RULES_AT: 66e622a HEAD: b0a9297 FRAME_DIFF: read (CHARTER appendix 2026-12-01: GPU node need not be empty, PS11 key, administrators commit own notes, D1 unsigned diagnostic; none changes the theory row)
+Read: TF32POOL_code.md L15–L91; D1_theory.md L434–L460 (the D1 decision); bench/s5c_readout.py L245–L281 (draw_sets), L455–L505 (cmd_replay, load_states, check_f1c), L545–L547 (cmd_readout sets TF32 off); bench/bso.py L64–L67 (make_pool); bench/yardstick_seq.py L84–L88 (draw), L98 (XH drawn at import), L104–L105 (held); logs: $SCRATCH/hn_logs/bso_S5C/s5c_ce_s5/replay.log (md5 487897ccba1b3d2d17ea70c5fdd11470) L15–L23, bso_S5C/s5c_readout13_ce_s5.stopped1/readout.log (2e492502be8ff7499cced9cf226465ab) L11–L15, node/d4_repro_ce.log (84f1c1ec934297ba73dafa1c982ffba9) L39, L41, node/d3_repro.log (f7ab39617c97ef1ee1e3efda04106221) L20, L36, held/D1/diag_replay/gpu_replay_test.py L12, L32 and its log L3.
+
+(ii) F1c and F20 were saved at TF32 on. Settled from saved logs; no GPU pin run is needed for any decision.
+- node/d4_repro_ce.log L39: D4's replay of F20's path ran with the flags logged as {'cuda.matmul.allow_tf32': True, 'cudnn.allow_tf32': True, 'float32_matmul_precision': 'high'} ("torch defaults, F20's path"). L41: at k = 150 it reproduced F20's pinned θ_150 and d_SOAP_150 bitwise ("max |diff| 0, 0"), with held-out 3.050064564, F1c's logged value at k=150 ("same").
+- bso_S5C/s5c_ce_s5/replay.log L15–L17, L23: S5COMMON's own replay (d6.replay, which never sets the flag, so the image default, on) matched F1c's held-out at k=10 and 20 with rel 0, and F20's saved states at k=150 and 500 with max rel 0.
+- node/d3_repro.log L36: D3's replay at the default matched F1c's json at 15 of 15 held-out points exactly (max rel 0). The TF32-off line (L20) belongs to its later draws and measurements.
+- Why this decides it: on GPU the CE training pool depends on the flag (TF32POOL L15–L19; D1 diagnostic: 10 steps under the other flag move the weights by up to 0.364). A trajectory trained at TF32 off could not be reproduced bitwise over 150 to 500 steps by a replay at TF32 on. So F20's states and F1c's trajectory were trained at TF32 on, the same setting as P6. F20's θ_150 is a state of F1c's own trajectory (equal held-out, bitwise pins).
+- The pool md5 pin for SOAP CE seed 5 is already established. make_pool (bso.py L64–L67) depends only on SEED, K, B, LOSS and the flag, not on the optimizer. The D1 diagnostic used K = 600 (gpu_replay_test.py L12), seed 5, CE, as F1c/F20 do (K 600, d4_repro_ce.log L39). So the TF32-on pool md5 for F1c/F20 is 718b0b1ba5c9ac500396aa6699f3d693, the same as P6's. The TF32POOL M2 helper can assert it without a pin run. A later run printing that md5 also confirms it at no extra cost.
+- Statements that rest on the TF32-on saving: none in theory/. The SCORED lines that do rest on it all held as recorded and keep their meaning: d3_repro, d4_repro_ce and s5c_replay_ce_s5 (each a replay at the default that matched).
+
+(i) S5COMMON
+- What has to run at which setting. The readout does not train. load_states (s5c_readout.py L470–L481) reads the replay's states, which the S5COMMON replay made at the default (on) and pinned by md5 to F20. No candidate step uses the training pool: in s5c_readout.py, `pool` appears only at L261–L262, inside the overlap check. So the D1 principle applies like this:
+  - Reference trajectory: the saved states at TF32 on, already correct.
+  - Readouts (F 31021, D 31001 and its halves, scored batches 41000–, Σ̂ sets 41008–, ḡ_D, scores, CG, ρ̂, caps): at TF32 off, as the contract states (KG2; s5c_readout.py L249 and L547). Unchanged.
+  - The streams the overlap check protects must be the ones the states were trained and read on:
+    - the training pool (L261), built at TF32 on and asserted against md5 718b0b1b…;
+    - D6's shadow xsep draws (L266–L269, generator 7070+SEED), drawn at TF32 on, since d6.replay drew them at the default.
+  - XH (yardstick_seq.py L98) is drawn at import, before L547, so it is already the TF32-on held-out set. Its hash at L263 is right.
+- Could the wrong stream have let D, A or F overlap the training batches in any recorded S5COMMON result? No. The only S5COMMON runs on record are:
+  - s5c_replay_ce_s5 (killed attempt, exit 143): no result;
+  - s5c_replay_ce_s5 (exit 0): a state replay that runs no overlap check (replay.log has no SETS or OVERLAP line);
+  - s5c_readout13_ce_s5 (stopped attempt): stopped inside load_states → check_f1c (readout.log L11–L15, "REPLAY MISMATCH k=150") before draw_sets ran; readout.log has no SETS line.
+  No overlap check was ever computed, so no recorded result rests on it. Whether the TF32-on pool overlaps the read sets cannot be checked on CPU: the flag acts only on GPU, and CPU draws are a different stream. It is checked when the fixed code first runs.
+- What must change before s5c_readout13_ce_s5:
+  - Code (code administrator; implements the contract's existing "never trained on" object, theory row R-H1b):
+    1. Build `pool` at L261, and draw the shadow xsep at L266–L269, with the flags the replay used: cuda.matmul and cudnn allow_tf32 True, float32_matmul_precision 'high'. Restore TF32 off afterwards. Log both settings per phase.
+    2. Compute the pool md5 as gpu_replay_test.py L33 defines it (tokens). Stop on any value other than 718b0b1ba5c9ac500396aa6699f3d693 with a column-0 line `POOL MD5 MISMATCH … INVESTIGATE` and a non-zero exit, before the overlap check is read.
+    3. Everything else stays TF32 off. Through TF32POOL's M2 helper when it is installed, or inline until then.
+  - Contract (active administrator): rev 1.3's flag sentence becomes "readout sets and measurements at TF32 off (KG2); the training-pool and shadow hashes of the overlap check at the replay's setting (TF32 on), pool md5 718b0b1b… asserted". The RUN PLAN (L49) gains the stop marker POOL MD5 MISMATCH.
+  - Class: this restores the object the contract already names. It is WORDING for the theory row, and my signatures carry (CARRIED: theory). It is code-row work, with a fresh code sign. The held code sign stays held until the fix passes.
+
+(iii) Recorded lines whose meaning changes: one. The routing of s5c_readout13_ce_s5 (L233–L241 above), whose R-H2b cause was wrong.
+- L233 scored the run as missed with no measurement. That is unchanged.
+- My R-H2b item 1 (about L235) put the k=150 held-out gap (rel 2.5e-6) down to the object: "F20's state comes from another run", not F1c's trajectory. The logs above show the opposite. The state is bitwise F1c's trajectory state at k=150; d4_repro_ce.log L41 shows the held-out 3.050064564 equal to F1c's when evaluated at TF32 on.
+- The cause is the readout. check_f1c evaluated held() (yardstick_seq.py L104–L105) after cmd_readout had set TF32 off (s5c_readout.py L547) and compared it with F1c's value, logged at TF32 on. The gap 3.050056934 against 3.050064564 is that flag's evaluation difference (TF32POOL L25).
+- code_r16 already turned check_f1c into a cross-run record with no stop, so no code change follows from this. The WHY-OPEN at L240 is answered and closed by the line below.
+- No other recorded SCORED line changes meaning. d1_repro was already routed for this cause (D1_theory.md, MISS-ROUTED d1_repro). D6 draws its own F and batches at TF32 on (TF32POOL L52–L54), so D6's F (seed 31002) holds different sequences from the TF32-off F of the same seed in F18–F20 and D3/D4. D6's arms share one F, so d6_onestep_ce_s5's branch keeps its meaning. A comparison of D6's numbers with those tasks "on the same F" would be wrong; that is a label for knowledge (KG2), not a rescoring.
+MISS-ROUTED: s5c_readout13_ce_s5 | no task: cause corrected (supersedes L239–L240) — readout, not object: held-out evaluated at TF32 off (s5c_readout.py L547) vs F1c's value logged at TF32 on; the state is F1c's own trajectory state (d4_repro_ce.log L41 equal held-out at TF32 on); code_r16's record-only check_f1c already applies; rerun waits only for the TF32POOL pool fix above
+R-H7: s5c_readout13_ce_s5 waits for the code fix in (i) (pool and shadow at TF32 on, md5 asserted) and its code sign. Nothing else stops. No recorded result is affected.
