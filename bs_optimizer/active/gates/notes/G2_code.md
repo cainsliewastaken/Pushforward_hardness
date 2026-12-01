@@ -145,3 +145,37 @@ Required fixes (minimal):
 5. (should) Have string_literal_names also match .py module stems and literal `python -c` imports, and flag relative imports.
 After the fixes: a delta check of the five items, plus attacks_rev3.py, regress, mutate and e2e rerun.
 Install notes for a later PASS: commit bench/gate_check.py and node/note_lint.py together, between runs. Every tree-bound task (P1, P6, P7, Tb, OH1v4, OH1v4MSE, MSEgap, D3) needs a code re-sign at the new tree, with its USES line and uses=. The active admin rewrites the DSCOUT and BENCH2 CARRY lines as CARRIED lines.
+
+## Rev4 delta audit — code_auditor:cam fork, 2026-11-30
+RULES_AT: 1919c28 HEAD: a97b558 FRAME_DIFF: read
+Frame read since 1919c28: CHARTER appendix L402 (structural vs wording vs code), L404 (approval before the node), L410 (one pass per directory), L419 (structural changes after a pass; CARRIED by the active admin), L420 (MACHINERY workers), L421 (mechanical lines by script); SWARM_SETUP §0c and the later sections. Nothing in them changes the gate items below beyond what rev4 implements.
+
+Scope: staged $SCRATCH/hn_logs/held/gate_v6/rev4/: bs_optimizer/bench/gate_check.py ae51ac1be39ba259bcf8209da3155173, bs_optimizer/node/note_lint.py de567b89108ccff0993c4c971f15a8b5, TRACE.md aac61208; MD5SUMS verified (md5sum -c: all OK). Base of the diff: rev3 62818e61 / f0cb74f4; installed gate_check.py f892bad1 (v5.1). Tests: $SCRATCH/hn_logs/held/gate_v6/code_audit/rev4/ (README there), run in four scratch clones (git clone --shared at 22f4b8c) in the session scratchpad; no real file, done.txt, runq.log or node/ file was touched; clones deleted.
+
+### Must 1 (rev3 H1): CARRIED bound by a later active SIGN on the current md5; never lists active — FIXED
+- gate_check.py L746–763 collects CARRIED lines for the current md5 with their line index and refuses one that lists active; L988–1001 counts a CARRIED line only if a column-0 active SIGN of this gate on the CURRENT md5 by an allowed active signer who is not the AUTHOR comes after it; carried_ok also requires role != active, the old md5 a committed version of the contract, and an allowed active SIGN on that old md5 (O4).
+- Tests (attacks_rev4.out): A0 STRUCTURAL revision + CARRIED(closed,theory,knowledge,code) + later active SIGNs on the new md5 → open (intended). A3 CARRIED omitting theory → refuse (theory's SIGN on the old md5 does not count). A4 CARRIED naming the old (non-current) md5 → refuse. A2 CARRIED(code) with a used bench file changed after the code SIGN → refuse (bench tree). rev3 attacks H1 (CARRIED incl. active, no active SIGN on the new md5) and H1b (no active SIGN after) → refuse.
+- Residual, should S1: "later" is line order in the committed note. A CARRIED line inserted ABOVE an existing active SIGN on the current md5 (A1) or at the top of the note (A1b) carries → open. This needs an edit (not an append) of a committed note by an agent with write access, the same class as appending a forged SIGN line, which the gate's own scope statement puts out of scope ("Deliberate forgery by an agent with write access ... goes to DIGEST and the canary loop"); so not a gate hole under the stated threat model. Cheap hardening: let the active R-H00 SIGN carry carried=<md5 of the sorted CARRIED lines for the current md5> (as runs= binds RUN lines), or have DIGEST flag any committed note change that is not a pure append.
+
+### Must 2 (rev3 H2): repro_ok.sh and check_repro.sh bound — FIXED
+- L80: MACHINERY now includes bench/repro_ok.sh and bench/check_repro.sh, so each must be committed and equal HEAD (content hash) for every gated run; L938–939: with USES they must also equal the signed tree.
+- Tests: rev3 H2 rerun — a committed change to repro_ok.sh, then to check_repro.sh, after the code SIGN with USES in force → refuse ("USES files changed since the code audit ... repro_ok.sh" / "check_repro.sh").
+
+### Must 3 (rev3 H3–H5): bench subdirectories — FIXED
+- L894–910: any bench subdirectory other than __pycache__ makes the gate ignore USES (WARN) and bind the whole tree; a file named like a machinery file in any subdirectory refuses. Symlinked directories were already refused by bench_state ("extra symlink").
+- Tests: rev3 H3 (lib/repro_ok.sh) now refuses outright, also at sign time (the rev3 "pre" case flips to refuse, which is the intended behaviour); H4 (lib/helper2.py via sys.path) and H5 (cd lib; bash hook5.sh) changed after the sign → refuse (whole tree). A5/A5b symlinked dir, committed or not → refuse.
+- Residual, should S2 (A6): the __pycache__ exemption covers every file in bench/__pycache__, not only .pyc. A committed bench/__pycache__/helper7.py imported as a namespace package (from __pycache__ import helper7) and changed after the sign → open with USES in force. Reaching it needs git add -f (the directory is git-ignored, .gitignore:7) and an import of __pycache__ in a signed file, which my R-H1 trace would see; so a deliberate act, same class as S1. Fix: exempt only *.pyc under __pycache__; any other file there counts as a subdirectory (whole tree) or refuses.
+
+### Should 5 — DONE
+- L333–345: imports inside a literal python -c "..." and relative imports are walked; L359–361: a string literal equal to a .py module stem WARNs when that module is not in USES. Rerun: usedfiles_test 37 cases, 20 caught / 17 missed (all missed ones are dynamic constructs: eval, xargs, $S exec, importlib — declared via USES by R-H1 design); rev3 H6 importlib('helper6') now WARNs (gate opens, by design).
+
+### Regressions
+- regress.py (installed v5.1 vs rev4 on every RUN line of every active note at 22f4b8c): 93 pairs, 93 identical, 0 changed.
+- mutate_test / m14: all 18 v5.1 refusal reasons still refuse under rev4; M11/M18 refuse through the whole-tree rule (no USES lines committed yet; expected); M15's first line is the test's own placeholder (its real ';' check refuses in both).
+- e2e_hole: E1, E2 refuse. rev2_O1 and rev2_plan_owner_test: O1–O5 refuse; F3–F5, FP refuse (fail safe), F6 open on exact marker, X open; plan_unscored_test: U0, U2, U3 refuse; U1 refuses until the plan lines are signed (runs=), as bound. C3/C4 (CARRY) are obsolete: CARRY is not read.
+- Mechanical lines (L421; MECH installed in f452ecf): SCOREDLINE, RUNROW and done_runs are unchanged from v5.1, so auto: SCORED lines and RUNS rows written by node/ scripts count exactly as admin-written ones, which L421 allows (missed for no-result runs, PREDICT-range scores, RUNS rows); nothing in rev4 lets an auto line stand in for a SIGN or a verdict.
+
+QUOTE: bs_optimizer/bench/gate_check.py | Deliberate forgery by an agent with write access (edit and re-commit a note, AUDITORS.json,
+
+CODE: PASS
+Install notes: commit bench/gate_check.py (ae51ac1b) and node/note_lint.py (de567b89) together, between runs, when nothing runs. gate_check.py is machinery: runq.sh's and runner_v4.sh's same_as_head checks cover it (and runner_v4.sh/runq.sh themselves), so the install commit must land before any lane starts. After install every tree-bound task's CODE sign needs a re-sign at the new bench tree; add a column-0 USES line and uses=<md5 of the sorted USES set> to each re-sign (without USES the whole tree stays bound, as today). CARRIED lines must never list active; after a CARRIED line the active admin appends its own SIGNs on the current md5. Shoulds S1 (carried= binding or DIGEST pure-append check) and S2 (only *.pyc exempt under bench/__pycache__) can go in the next gate change.
