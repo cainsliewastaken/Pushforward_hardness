@@ -120,3 +120,62 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=6574a4d8f92ab44651cdc87f8424d9cc items=R-H0c
 ROW: FAIL
 SIGN gate=T6BIAS role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=6574a4d8f92ab44651cdc87f8424d9cc items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 1.2 delta (round 3), closed row, 2026-11-30 — contract md5 03fe7aeb0333398009c36dbf7d0bb215
+RULES_AT: 1919c28 HEAD: cd5ac95 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md md5=03fe7aeb0333398009c36dbf7d0bb215
+Frame diff read (CHARTER/SWARM_SETUP since 1919c28): incl. "R is not the focus", "Per-step causes first", "Every open why gets a test at once", "Structural vs wording vs code", "One pass per directory per task" (this row has not passed T6BIAS, so it is re-briefed).
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+  - obeyed: the SE is Thm 3(ii) first order, labelled; no distributional form (L17).
+- L189: - The per-mode form of the expected residual for cross-entropy.
+  - obeyed: the object is ppool's per-tensor gain (DESIGN M3 truncation), not a CE per-mode statement.
+- L191: - Anything about more than one step or about the final loss.
+  - obeyed: "A one-step estimator property ... not a multi-step claim" (L42).
+
+## R-H0p (whole rev 1.2): PASS
+- Decision (L7): whether early-phase readings may treat g_t as unbiased or carry the measured total offset as a stated error. A computation on saved logs about one estimator; no theory object is treated as a design option, no bar, no §8 claim, no Gaussian. Outcomes "meets / exceeds / not decidable / hypotheses fail" (L22–L27) are distinct; "not decidable" and "hypotheses fail" are never reported as held. The original missed SCORED lines stand (L4).
+- Reading rule (L42): one-step estimator property, seeds separate, preliminary. Allowed.
+
+## Round-2 findings against the diff (rev 1.1 6574a4d8 -> rev 1.2)
+- S1 (no-flank cases; reference bias above tolerance): FIXED as a rule. Where equal flanks do not fit, L13 now gives time-weighted unequal flanks with M_min = max(T, 10) per side, otherwise exclusion with coverage printed; k < 52 is excluded (L19, L26) and the five long-T* MSE tensors are "hypotheses fail: coverage 0" (L27); a line whose B(M) or D(M) exceeds the tolerance reads "not decidable" (L24). Coverage of the why: the k ≤ 100 phase is read only on included steps and "typically hypotheses fail" (L26), and the early miss is then carried as a stated offset, so the contract says openly that it does not separate estimator from readout before k = 52; the MSE miss is spread over many tensors (summary_v4.txt MSE k≤100: b0.o −0.1003, b1.o −0.07767, b0.w2 −0.06036 ...), not concentrated in the five excluded ones, and the 100 < k ≤ 300 phase stays readable. The task can still answer its stated decision (L7); see W7 for the open early why.
+- S2 (degenerate bootstrap SE): FIXED. L17 replaces the bootstrap by the analytic first-order SE "[truncation: first order in T^-1/2 (Thm 3(ii)); overlap factor T/L_eff]", with seed replication as a cross-check (CE 3, MSE 2 = 1 dof, stated); "no SE" or coverage < 0.5 maps to "hypotheses fail" (L23).
+- W4 (prediction is STRUCTURAL): FIXED (CHANGES L66).
+- W5 (second-order drift remainder): FIXED. D(M) printed, labelled "[truncation: second order; third-order remainder not computed]" (L16).
+
+## New finding
+- S3 STRUCTURAL (R-H1; contract L13, L15, L17, L24): for the weighted unequal-flank reference, the printed B(M) and the reference term of the SE are not those of the reference actually used. L15 computes B(M) as "Thm 3's plug-in b at window M" and L17 uses 1/(2M) for the reference in SE_line. With unequal flanks weighted so the mean time equals τ, the reference's effective number of readings is n_ref = (Σa_j)²/Σa_j² of the weights used (MEMORY_GAIN §4: the window's T is 1/Σa_j², "same 1/Σa_j² = T" for the EMA form), which is below the flank lengths and not M. Unequal flanks are the majority case here (L13: "Equal flanks fit only 0.34–0.38 of late CE steps and none of early MSE"), so for most included steps rule 3's decidability gate (B vs tol) and rule 4's tol (2·SE_line) use an understated reference bias and SE. A biased reference could then pass the gate and decide "exceeds": the comparator fault of round 1 returns in the unequal-flank case.
+  - Fix (text and formula): compute B and the reference's SE term at n_ref = (Σa_j)²/Σa_j² of the weights actually used (per step, or the phase minimum over included steps), print n_ref beside M, and gate rules 3–4 on those. The theory admin confirms the algebra.
+
+## WORDING (non-blocking)
+- W6: L23/L26 "total offset named (logged bias_lw ± its readout)": say what the ± is. bias_lw is the old phase-wide comparator (not the predicted object, theory note L40), and no SE exists where it is carried; label the carried offset "point value, old comparator, preliminary; not an error bound".
+- W7: say once that the early-phase why (k < 52, and the five long-T* MSE tensors) stays open after this task, so the scoring fork writes the WHY-OPEN line with its test (CHARTER appendix "Every open why gets a test at once").
+- W8: CHANGES item 5 ("decision rule restated end to end", L67) is unclassified; it restates rules changed by items 1–3 (STRUCTURAL), so classify it.
+
+## Classification check (CHANGES L62–67)
+- Items 1–4 STRUCTURAL: correct (M grid, coverage and exclusion rule, SE, prediction). Item 5 unclassified (W8).
+
+## Row (changed parts)
+- R-H0c: NOT_DONE_BEFORE (no new overlap; decomp.py cited; OHCE, MSEgap, OH1v5 referenced as consumers, L7).
+- R-H9: PASS. No closure; non-"meets" adds a stated offset only.
+- R-H14: PASS. Same task, new revision with new content.
+- R-H5: PASS. Lookups (L55–60) present; summary md5s 8db039df / c356eea4 match the files.
+- R-H1: FAIL (S3).
+- R-H3: PASS. First- and second-order truncations labelled (L16, L17).
+- R-H4: N/A (no optimizer comparison).
+- R-H11: PASS. CE 3, MSE 2 seeds, reported separately, preliminary (L42).
+- M grid {max(T,10), 2T, 3T} chosen by minimising printed B + D: a disclosed selection rule, interim (charter §5.4); acceptable once S3 makes B the reference's own.
+
+Fixes required (STRUCTURAL):
+1. S3: compute the reference's ratio bias B and its SE term at the effective count n_ref = (Σa_j)²/Σa_j² of the weights actually used, print n_ref, and gate rules 3–4 on those.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md | B(M), the reference's own ratio bias, is Thm 3's plug-in b at window M
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md | unequal flanks with weights chosen so the weighted mean time equals τ where they don't
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md | Equal flanks fit only 0.34–0.38 of late CE steps and none of early MSE (tm5 S3).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md | SE_line² = v_pool·(1/T + 1/(2M))·(T/L_eff)
+DECISION: whether early-phase readings may treat ppool's g_t as unbiased, or must carry the measured total offset as a stated error
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H0c
+ROW: FAIL
+SIGN gate=T6BIAS role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
