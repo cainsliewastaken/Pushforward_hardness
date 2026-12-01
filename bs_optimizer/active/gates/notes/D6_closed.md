@@ -60,3 +60,73 @@ ROW: FAIL
 SIGN gate=D6 role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=bae5efbeb6f5f239826ad7a9e7e1e63c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 
 Required fix (STRUCTURAL): 1. S1 — measure arm (b) and T0 at the decision's design prior weight, or narrow the decision to SOAP's own β₁ (see S1).
+
+
+# D6 rev 2 — closed admin (closed_admin:cm fork), round 2, 2026-11-30 16:43
+Contract: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D6-GN-diag-transport-rev2.md, md5 0611cf4ea62a2ef8acd1bf37a8ff79a2 (verified). Brief: ACTIVE master am2 (socket 13880 = ROSTER.json active role at HEAD 7369b01; pipeline rule 357046c). Diff read against rev 1 (bae5efbe).
+
+RULES_AT: 1919c28 HEAD: 758c5b8 FRAME_DIFF: read
+(Frame diff 1919c28..HEAD: CHARTER +15, SWARM_SETUP +30; read, incl. "Structural vs wording vs code", "R is not the focus" (CHARTER L401), "One pass per directory per task", "The active admin runs the audit pipeline", the owner's answer allowing Theorem 5W's weighting as a labelled design choice.)
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L24: - Status: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions". The infinite series fits the whole space; practical optimizers are compared with the expansion truncated where appropriate, since no momentum or preconditioner models all the higher-order terms. That is a limit of computation, not of the theory.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed? L9/L21: yes — scale is O4's η* capped at the order-24 root-test estimate (labelled; L19); no fraction or damping input; T0's frozen G, G̃, P̃ is marked "[truncation: order 1 (Φ₁), kernel and preconditioner frozen at θ_k, ... R dropped, deterministic gradients]" and "a design guard (CHARTER §5.4), not a statement about training (BEST_STEP L21, L191)" (L17): a frozen-model design quantity, not presented as theory about the step or training. L24: yes — order-1 GN-diagonal transport and the 4-reading G̃ are stated truncations (L20). L191: yes — no end-loss or many-step claim as theory; "whether frozen-model ρ_T predicts behaviour over many steps" is listed as not given (L11).
+
+## R-H0p (premise), whole revision: PASS
+- Why-question (L2): one-step decrease added by the transported prior m + G̃d_{k−1} over the carried m, both through SOAP's P̃, scaled by O4's η*, mixed with the reading at the design's prior weight w; stability of the frozen recursion T0 there. A stand-in comparison at fixed states, scored on the real loss on fresh F. Allowed.
+- Branches A/B/C (L5): thresholds on a measured paired gain and on T0's frozen-model ρ_T (called "a design guard"); C = "not resolved", nothing built on it (R-H7); "depends on the gain" reported if w_D and 0.9 disagree. No bar, no closure (B is a design choice for the D4 line only; OH2/OH3 stay on hold, L44). Allowed.
+- w_D = 1 − g, g "the per-tensor pooled gain (MEMORY_GAIN Thm 5 estimator) ... a stand-in for the D4 line's 5W gain, disclosed" (L19), with the label "Conditional on ... w_D as a stand-in for the 5W gain" (L47). Named a stand-in, not χ_k or the 5W gain. Allowed (owner answer 2026-11-30: 5W weighting is a labelled design choice).
+- T0 design guard: not a cap (the only cap is the R estimate, labelled); not a damping or fraction input; a computed frozen-model spectral radius used as a stability guard, labelled as a truncation, submitted to theory/inbox and a RUN PLAN precondition (merged before item 4, L33). Not presented as theory. Allowed.
+- ρ_T at O4's η*: T0's mark includes "R dropped" and "η* frozen per state" (L17): read as a model property. Allowed.
+- Divergence reading (L35): "a step outside the R estimate, or inside only the estimate with no error bound, is "left R or unclassified", never "inside R"; a divergence with every step inside R is a software bug, CHARTER L390" — matches ESTIMATORS E10 item 5 and the owner's ruling. Allowed.
+- Predictions "from facts, not theory" (L22). Allowed.
+
+## Round-1 findings against the diff
+- S1 (STRUCTURAL, fixed). Rev 1 L20 "the decision does not depend on its value since it is equal across arms" is gone. Rev 2 L19: "and at each w ∈ {0.9, w_D}: (a) w m + (1 − w)ĝ and (b) w(m + G̃d_{k−1}) + (1 − w)ĝ"; T0 is the recursion with w as a frozen object ("Frozen at θ_k: G, G̃, P̃, Q, η, w", L17); L5 reads the branch at w_D and ρ_T(η*, w_D), and "If the branch at w_D differs from the branch at w = 0.9, report "depends on the gain"". Both arms and T0 are at the design's prior weight and at 0.9; the dependence is measured and reported, not assumed away. CHANGES 3 (L52). FIXED.
+- W1 (fixed): L12 cites "OH1 v2–v4's trans=gnd arms used estimator (a) on published SOAP with the bug fixed (v2: 3 seeds, both losses; T3c reproduced v2 arm 1, RUNS L381), combined with the jvp scale and gain=const, never isolated"; L43 likewise. RUNS L381 checked (oh1v4_T3c, reproduction check).
+- W2 (fixed): L20 "transport order ktr a parameter (only 1 implemented; others refused, as bench/oh1.py L786–787)"; oh1.py L786–787 checked (NotImplementedError for ktr ≠ 1).
+- W3 (fixed): L35 as quoted above.
+- W4 (fixed): L19 "Transport is added to the bias-corrected m (OH2's bug was the uncorrected one)"; L17 "bias correction ignored (1 − β₁^k ≈ 1 at k = 150, 500)".
+- W5 (fixed): L19 "Q and d_{k−1} are in the basis held at step k (last refresh at the end of steps 141 / 491; refresh rule (k − 1)%10 = 0, k > 1); v common to both arms". Checked against published soap.py L130/L163/L302 (step counter starts at 0 on the skipped first call; refresh when step % 10 == 0, step > 0): refreshes at calls 11, 21, …, 141, 491 — consistent. C11 D1 (v re-sorted, not rotated) is neutral: v is common to both arms.
+- W6 (fixed): L43 "OH1 v1 40-arm grid arm 6 (trans=exact, estimator (b), re-implementation, C6)"; L13 "Estimator (b) ... has no task; out of scope here, recorded for the active index."
+
+## CHANGES classification check (owner rule "Structural vs wording vs code")
+- 1–3 STRUCTURAL: correct (T0's specification, the scale ρ_T is read at, the arms' prior weights and the branch rule).
+- 4–6 WORDING: correct. The cost rises 4.2e4 F → 1.7e5 F and wall 5 → 10–15 min, but that follows from the structural change 3 (4 arms) and from restating the R-estimate cost from [FL1] §4; the effort class is unchanged ("small–medium", L7 in both revisions). The RUN PLAN precondition (T0 merged before item 4) and check_repro on the GPU lane tighten the run order without changing the question, arms, estimator, decision rule or stop condition. No misclassification.
+
+## R-H0c: NOT_DONE_BEFORE (on hold nearby; one-step isolation at the design's prior weight is new)
+- OH2/OH3 (ON_HOLD L84, L97: "the bug fixed, on published SOAP, and a stability prediction from the coupled picture, tested at 3 seeds"): D6 now has the bug avoided (W4), published SOAP (replay with REPLAY OK, L34), T0 as the coupled prediction on the full GN G, and transport paired with the design's prior weight (closed note OH2 item 1, the round-1 S1). It states "it does not settle OH2/OH3 (no 3-seed training run)" (L13). Correct; OH2/OH3 stay on hold (L44).
+- OH4: G̃ is a diagonal stand-in used only inside the transport term; T0 uses the full G for the dynamics ("dynamics ḡ_t = ḡ_k + G(θ_t − θ_k) by the full GN G at θ_k; transport by G̃ (the coded diagonal)", L17); decreases measured on the real loss. Not built on OH4's unvalidated decrease model. PASS.
+- OH1 v1–v5 transport arms: v1 grid arm 6 (trans=exact, re-implementation), v2–v4 trans=gnd (combined, never isolated), v5 full-GN transport inside the filter (on hold) — all cited (L13, L43); D6 is a one-step isolation at fixed states, not a repeat of any measured cell.
+- New in rev 2: the arm (s) (SOAP's realised step) and the w_D arms are one-step readings at new (state, w) cells; the replays re-create published-SOAP states with optimizer state (m, v, Q, d_{k−1}) for CE (F1c seed 5, as F20's θ_150/θ_500) and MSE (new). Re-creating states is not a measurement; no cell is re-measured.
+
+## STRUCTURAL findings
+- None.
+
+## WORDING findings (never block; apply at the next revision or in the RUN-line note)
+- W7 (R-H5, numbers restated): L12 "F20: memory share 0.954 of SOAP's one-step split, averaged over θ_150 and θ_500 (per state 0.983, 0.872 ...)". knowledge/soap/FACTS.md L481: "0.954 in nats (means over the states), 0.927 in shares (per state 0.983 and 0.872)". The per-state values average to 0.927 (shares); 0.954 is the nats mean. Say "0.954 in nats (means over the states); per-state shares 0.983, 0.872".
+- W8 (R-H3; for the theory and active rows, R-H6(b) disclosure): L19 "from the replay's last T readings at the state" — T, the averaging window of w_D's stand-in gain, has no value. State it (or the rule that sets it, e.g. MEMORY_GAIN §7 item 2's bounds), since w_D enters the branch read.
+- W9 (R-H0c, optional): CE θ_150 / θ_500 at F1c seed 5 already exist (bso_A1s1a_pilot/theta_150.pt, bso_A1s3_r1/state500); say whether the replay reproduces them (md5 or held-out values) or why a fresh replay is needed (optimizer state and d_{k−1}), so the replay is not read as a second, different θ_150.
+
+## Row
+- R-H9: PASS — no closure; B is a provisional design choice for the D4 line ("1 seed, 2 states, 2 losses, one bench: preliminary", L47); OH2/OH3 not moved (L44).
+- R-H14: PASS — new item, child of DSCOUT D6; "OH2/OH3 stay on hold. Stuck loop: no." (L44).
+- R-H5: PASS — Lookups present (L41–L44) and accurate after W1/W6; W7 is a restated-number slip (WORDING).
+- R-H1: PASS — G̃ "a stand-in", w_D "a stand-in for the D4 line's 5W gain, disclosed", the R estimate "labelled estimate", the 4-vs-16 spread "a self-consistency spread, not an error" (L19); F20 "an upper limit with full-data information, not a gain" (L12).
+- R-H3: PASS — truncations stated with parameters: ktr (only 1 implemented, refusing others), GN, diagonal in SOAP's basis, 4-reading G̃, w_D a stand-in (L20); T0's truncation mark (L17). W8 asks for T's value.
+- R-H4: PASS — published SOAP replayed at F1c's tuned rates (CE 0.025, MSE 0.015) with REPLAY OK to ≤ 1e-6 (L34); one-step decreases, not a per-flop comparison.
+- R-H11: PASS — "1 seed, 2 states, 2 losses, one bench: preliminary, single-problem. Conditional on the 4-reading G̃ and on w_D as a stand-in for the 5W gain." (L47).
+
+VERDICT: PASS (S1 fixed; W1–W6 fixed; no new STRUCTURAL finding; 3 new WORDING: W7–W9).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D6-GN-diag-transport-rev2.md | and at each w ∈ {0.9, w_D}: (a) w m + (1 − w)ĝ and (b) w(m + G̃d_{k−1}) + (1 − w)ĝ
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D6-GN-diag-transport-rev2.md | it does not settle OH2/OH3 (no 3-seed training run)
+QUOTE: bs_optimizer/active/ON_HOLD_2026-11-28.md | the bug fixed, on published SOAP, and a stability prediction from the coupled picture, tested at 3 seeds.
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=D6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=0611cf4ea62a2ef8acd1bf37a8ff79a2 items=R-H0c
+ROW: PASS
+SIGN gate=D6 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=0611cf4ea62a2ef8acd1bf37a8ff79a2 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
