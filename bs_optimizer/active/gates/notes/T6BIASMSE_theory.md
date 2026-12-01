@@ -54,3 +54,21 @@ R-H0a: PARTLY_ANSWERED
 ROW: FAIL
 SIGN gate=T6BIASMSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=18e08bbc56e5b62d527081b34d2def40 items=R-H0a
 SIGN gate=T6BIASMSE role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=18e08bbc56e5b62d527081b34d2def40 items=R-H00,R-H2a,R-H3
+
+## Round 3 — T6BIASMSE result note (a6cfb9b5…), theory row delta (theory_admin:tm5 fork, 2026-11-30)
+RULES_AT: 6c6bc7d HEAD: e8e8576 FRAME_DIFF: read (CHARTER/SWARM_SETUP lines since; nothing changes this row)
+Author: active_admin:am4 (not tm5) — tm5 may sign.
+RULINGS: L191 "Anything about more than one step or about the final loss." — not touched (one-phase readings of logged estimator quantities, facts-based). L23 "No distributional form (no Gaussian)" — obeyed (t at stated dof; no Gaussian constants).
+DECISION: Reader: none. The test closes or routes the open why oh1v4mse_T6_bias for the two logged MSE runs (CHARTER L427); no design reads the MSE estimator bias (D4's MSE leg is held, BESTGAIN reads the gain target).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md | The decisive matched median is negative at both seeds (the comparator direction) but not resolved at dof 1.
+
+- R-H0p PASS: a result note, facts-based, labelled "2 seeds, logged runs, preliminary, single problem"; no theory claim; the k ≤ 52 reading is passed as an observation, not a result.
+- Numbers verified (read-only) against $SCRATCH/hn_logs/held/T6BIASMSE/check_k100/out_k100.txt (md5 0b3e080b…, matches the note), script match_mse_k100.py a6f28764… = my match_mse.py with KMAX only (diff cfbc0ad2). Matched median d −0.0171 / −0.04327, mean −0.03019, SE 0.01308, two-sided margin −0.196: not resolved; matched S-weighted +0.00722 / −0.01589: seeds disagree; m −0.00624 / −0.00724. All as stated.
+- Routing PASS: `MISS-ROUTED: oh1v4mse_T6_bias | no task: …` is my rev 1.1 S2 option (b); its reason states why no saved data decides it (dof 1; per-run bootstrap infeasible, 99-step phase vs T* ≥ 224) and the revive triggers (a reader appears, or a third logged MSE seed → rerun at KMAX=100, dof 2). Satisfies CHARTER L427.
+- s6 bias_lw discrepancy RESOLVED (my check $SCRATCH/hn_logs/held/masters/theory5/T6BIASMSE_res_check/: recon.py 79696f28…, mask.py a29c103b…, mask_out.txt 6e38be31…): a summary-style recomputation (oh1v4_summary.py L174–185 logic) reproduces the logged −0.02395 (s5) and −0.0648 (s6) exactly. The difference is row masking: each tensor has one step in (1,100] with gw = NaN (20 rows per seed); the summary keeps that step's sig2/nu2 in the long-window reference lw and drops only its gw from the mean, while match_mse drops the whole row from both. On s6 that one early step moves lw enough to give −0.0505 vs −0.0648; on s5 it barely matters (−0.02335 vs −0.02395). A definitional difference between two readouts of the same logs, not an error in either; it decides nothing here. WORDING W1: replace "the s6 gap is unexplained" (note L15, L30) with this cause.
+- Early-phase observation (recorded for BESTGAIN / T6BIAS's early account; preliminary, 2 seeds, MSE, logged arm-1 runs): at k ≤ 52 the matched S-weighted d is +0.131 (SE 0.0023), resolved two-sided, opposite in sign to the miss; it does not persist over k ≤ 100 (seeds disagree). Read: on MSE the estimator's early behaviour differs by tensor weighting; no claim beyond the sub-phase.
+- Row: R-H00 PASS (no reader, routing closes the why per L427); R-H1 PASS (bias_lw and m named, stand-in averaging labelled; the s6 readout difference now explained); R-H1b PASS (script diff checked); R-H2/R-H2a PASS (t₁ = 12.71 two-sided, floor 0.003, dof stated); R-H3 PASS; R-H6 PASS; R-H7 PASS (nothing queued reads it); R-H8 N/A (no new prediction); R-H11 PASS (2 seeds, preliminary); R-H14 PASS (each revision changed the test).
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
+SIGN gate=T6BIASMSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H0a
+SIGN gate=T6BIASMSE role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H11,R-H14
