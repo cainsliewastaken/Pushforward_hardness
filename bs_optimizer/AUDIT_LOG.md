@@ -1188,3 +1188,23 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 20:34 | theory (theory_admin:tm5) | gate BESTGAIN R-H0a | PARTLY_ANSWERED | sign:b2bd0cfd60
 2026-11-30 20:34 | theory (theory_admin:tm5) | gate BESTGAIN ROW | PASS | sign:da8825b8d9
 2026-11-30 20:35 | active (active_admin:am4) | gate BESTGAIN CONSOLIDATED | ALL_FOUR_PASS | sign:57391235e1
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-12-01 12:36 | active (active_admin:am4) | gate BESTGAIN CONSOLIDATED | ALL_FOUR_PASS | sign:a70a7ea332
+2026-12-01 12:36 | active (active_admin:am4) | gate BESTGAIN R-H00 | PASS | sign:a85b6d8ebe
+2026-12-01 12:36 | active (active_admin:am4) | gate BESTGAIN ROW | PASS | sign:69bd6d3ae5
+2026-12-01 12:36 | active (active_admin:am4) | gate D1 CONSOLIDATED | ALL_FOUR_PASS | sign:5dd0a6aa15
+2026-12-01 12:36 | active (active_admin:am4) | gate D1 R-H00 | PASS | sign:441bcdcbdd
+2026-12-01 12:36 | active (active_admin:am4) | gate D1 ROW | PASS | sign:cbe9ebfc92
+2026-12-01 12:36 | active (active_admin:am4) | gate D3 CONSOLIDATED | ALL_FOUR_PASS | sign:f95fce9899
+2026-12-01 12:36 | active (active_admin:am4) | gate D3 R-H00 | PASS | sign:18209082a5
+2026-12-01 12:36 | active (active_admin:am4) | gate D3 ROW | PASS | sign:2121c315e7
+2026-12-01 12:36 | active (active_admin:am4) | gate D4 CONSOLIDATED | ALL_FOUR_PASS | sign:3fdc32d096
+2026-12-01 12:36 | active (active_admin:am4) | gate D4 ROW | PASS | sign:ca4667c512
+2026-12-01 12:36 | active (active_admin:am4) | gate DERIV CONSOLIDATED | ALL_FOUR_PASS | sign:cc870d732f
+2026-12-01 12:36 | active (active_admin:am4) | gate DERIV R-H00 | PASS | sign:9834e412d8
+2026-12-01 12:36 | active (active_admin:am4) | gate DERIV ROW | PASS | sign:a7fd1ffb36
+2026-12-01 12:36 | active (active_admin:am4) | gate P7i2 CONSOLIDATED | ALL_FOUR_PASS | sign:e5bd097227
+2026-12-01 12:36 | active (active_admin:am4) | gate P7i2 ROW | PASS | sign:b0e68d52fd
+2026-12-01 12:48 | theory (theory_admin:tm5) | gate D1 R-H0a | PARTLY_ANSWERED | sign:964f687403
+2026-12-01 12:48 | theory (theory_admin:tm5) | gate D1 ROW | PASS | sign:d159d382b0
