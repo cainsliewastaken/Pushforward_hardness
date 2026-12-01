@@ -6,6 +6,8 @@
 # Usage: run_oh1.sh [K]   (K=600)   env: ARMSET=v1|v2|v3|v4 (v4: also SPS or T6=1, ARMI, YCONMD5 (mse: the OH1v4_MSE contract md5; P1/F21 file fixed in the script); see the v4 block), SMOKE=n (only the smoke run, n steps), YSEEDS (default "5"), OUT (default below),
 #   YLOSS=ce|mse, ARMI=i (v3: only arm i of the set -- one queue line per arm and seed, each under its own lane lock RUNQ_LOCK),
 #   YCONMD5 (v3: md5 of the pinned, committed contract; required)
+#   ARMSET=gap (MSEgap rev 5.2): ARMI=1 (arm A, gain=sched) or 2 (arm B, replay + shadow + saves + one-step tests), YLOSS=mse,
+#   YSEEDS=5|6, SPS, OUT_V4 (a new folder), YCONMD5 (090e6bf1...); see the gap block
 set -u
 CODE=$(cd "$(dirname "$0")" && pwd)                     # where oh1.py lives (held/oh1 now; bench/ once committed)
 BENCH=~/Pushforward_hardness/bs_optimizer/bench
@@ -92,12 +94,48 @@ if [ "${ARMSET:-v1}" = v4 ]; then   # OH1 v4 (contract active/inbox/2026-11-30_O
   [ "${T6:-}" = 1 ] && SPS=${SPS:-8}
   : "${SPS:?ARMSET=v4: SPS (seconds per step measured in T6) must be set; T6=1 for the T6 runs themselves}"
 fi
+if [ "${ARMSET:-v1}" = gap ]; then   # MSEgap rev 5.2 (contract active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md,
+  # md5 090e6bf1..., signed ALL_FOUR_PASS): why OH1 v4's derived gain ends ~2.7x worse than the fixed gain on MSE, by ablation.
+  # index 1 = arm A: gain=sched, ppool's own Kalman-path update with chi from bench/mse_gap_sched_s<seed>.json (arm 1's logged
+  #   per-tensor 50-step block statistics, written by bench/mse_gap_sched.py); 600 steps.
+  # index 2 = arm B: arm 1 of the MSE leg (gain=ppool) replayed to k = 500 of the K = 600 run, with the read-only shadow const
+  #   memory (shadowc) and state saves at k = 60, 100, 300, 500; then the replay check against the arm-1 log (any difference stops
+  #   B) and bench/mse_gap_onestep.py's one-step tests at the saved states.  Arm 0 (published SOAP) is not run.
+  # Every other key: the v4 MSE leg's arm keys (C and CM of the v4 block, copied verbatim; the replay check compares B's arm, minus
+  # shadowc/save/kstop, with the arm-1 log's arm dict).  One arm and one seed (5 or 6) per call; OUT_V4 a new folder per run.
+  [ "$LOSS" = mse ] || { echo "ARMSET=gap: YLOSS=mse only (contract)"; exit 2; }
+  C='"basis":"samp","prec":"gn","trans":"gnd","gne":2,"lamavg":"pi1","eta":"jvp","xfit":1,"xsep":1,"jsub":32,"lean":0,"ktr":1,"gdeg":1,"kedge":1,"edge":"R","rint":1,"kR":32,"kR2":24,"cap2":1,"rcap":0.999,"plog":1,"pchk":10,"npool":256,"late":1,"tre":50,"geps":0.05,"nkap":8,"rise":50,"xchi":10'
+  CM='"capset":"pool","p1k":50,"n1k":1024'
+  ARMS="[{\"opt\":\"soap\",\"lr0\":$SOAPLR},{$C,\"gain\":\"sched\",$CM,\"sched\":\"$CODE/mse_gap_sched_s{seed}.json\"},{$C,\"gain\":\"ppool\",$CM,\"shadowc\":1,\"save\":\"60,100,300,500\",\"kstop\":500}]"
+  NARMS=3
+  [ -n "${ARMI:-}" ] || { echo "ARMSET=gap runs one arm per call: set ARMI (1 = A, 2 = B)"; exit 2; }
+  [ "$ARMI" != 0 ] || { echo "ARMSET=gap: arm 0 is published SOAP (F1c), the reference; it is not run"; exit 2; }
+  case "${YSEEDS:-5}" in 5|6) ;; *) echo "ARMSET=gap: YSEEDS must be one seed, 5 or 6 (contract)"; exit 2;; esac
+  REFDIR=$SCRATCH/hn_logs/bso_OH1_v4_mse   # arms 1 and 2 of the MSE leg (read only); md5s: contract (arm 1), logs (arm 2)
+  refmd5() { case $1 in 5_a1) echo a0bf2041cd0c170d2de88d482634c52c;; 5_a2) echo d9fc47f09453a96ba667dbbb1d802de3;;
+                        6_a1) echo 18d2a1a16840bfcb454a011b365f0909;; 6_a2) echo 0022cab0bdbaffe5001a07a370c56742;; esac; }
+  for S_ in 5 ${YSEEDS:-5}; do   # seed 5 always (the wrapper's smoke runs at seed 5), and the run's seed
+    for a_ in a1 a2; do
+      [ "$(md5sum < $REFDIR/mse_s${S_}_$a_.json 2>/dev/null | cut -c1-32)" = "$(refmd5 ${S_}_$a_)" ] \
+        || { echo "ARMSET=gap: $REFDIR/mse_s${S_}_$a_.json is missing or its md5 is not $(refmd5 ${S_}_$a_)"; exit 2; }
+    done
+  done
+  : "${OUT_V4:?ARMSET=gap: set OUT_V4 to a new folder for this run (e.g. \$SCRATCH/hn_logs/bso_MSEgap_A); never the bso_OH1_v4_mse folder}"
+  case "$(readlink -m "$OUT_V4")/" in "$(readlink -m "$REFDIR")/"*) echo "ARMSET=gap: OUT_V4 must not be (inside) $REFDIR"; exit 2;; esac
+  if [ -e "$OUT_V4" ] && [ -n "$(ls -A "$OUT_V4")" ]; then echo "ARMSET=gap: $OUT_V4 exists and is not empty (each run's output goes to its own new folder)"; exit 2; fi
+  OUT=$OUT_V4; mkdir -p $OUT
+  CONTRACT=bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md   # pinned (F2)
+  : "${YCONMD5:?YCONMD5 (contract md5) must be set for ARMSET=gap}"
+  CONTRACT0=bs_optimizer/active/inbox/2026-11-30_OH1v4-MSE-rev2.md; CONTRACT0_MD5=fa272f218e0563c44ea6325b95e44c96   # the arm settings (MSE leg)
+  [ "${T6:-}" = 1 ] && SPS=${SPS:-8}
+  : "${SPS:?ARMSET=gap: SPS (seconds per step; arm 1 MSE runs: 3.19) must be set}"
+fi
 CONTRACT=${CONTRACT:-}
 CONTRACT0=${CONTRACT0:-}
 tmo() {   # tmo STEPS: the run's timeout in seconds; v4: ceil(1.5 x STEPS x SPS) (+ TSTART: 0 for runs of 100 steps or more, as
           # the contract; 120 s for shorter smoke-sized runs, a start-up allowance (imports, the batch pool, the first series),
           # disclosed, not in the contract; TSTART overrides)
-  if [ "${ARMSET:-v1}" = v4 ]; then
+  if [ "${ARMSET:-v1}" = v4 ] || [ "${ARMSET:-v1}" = gap ]; then
     awk -v k=$1 -v s=$SPS -v t=${TSTART:-$([ "$1" -lt 100 ] && echo 120 || echo 0)} 'BEGIN{x=1.5*k*s; printf "%ds", (x==int(x)?x:int(x)+1)+t}'
   else echo 15m; fi
 }
@@ -123,7 +161,10 @@ prov() {
   echo "git $(git -C $GITDIR rev-parse HEAD) branch $(git -C $GITDIR branch --show-current)"
   echo "git status of bs_optimizer/bench + pinned files (must be empty):"; git -C $GITDIR status --porcelain -- $SCOPE
   md5sum $CODE/run_oh1.sh $CODE/oh1.py $CODE/test_oh1.py $([ "${ARMSET:-v1}" = v4 ] && echo $CODE/oh1v4_summary.py) $BENCH/bso.py $BENCH/series.py $BENCH/rootR.py $BENCH/yardstick_seq.py \
-         $BENCH/runq.sh $BENCH/check_repro.sh $SOAPPY
+         $BENCH/runq.sh $BENCH/check_repro.sh $SOAPPY \
+         $([ "${ARMSET:-v1}" = gap ] && echo $CODE/mse_gap_onestep.py $CODE/mse_gap_sched.py $CODE/mse_gap_sched_s5.json $CODE/mse_gap_sched_s6.json)
+  [ "${ARMSET:-v1}" = gap ] && { echo "reference logs (read only):"; md5sum $REFDIR/mse_s5_a1.json $REFDIR/mse_s5_a2.json \
+         $([ "${YSEEDS:-5}" = 6 ] && echo $REFDIR/mse_s6_a1.json $REFDIR/mse_s6_a2.json) 2>&1; }
   [ -n "$CONTRACT" ] && { echo "pinned contract:"; md5sum $GITDIR/$CONTRACT 2>&1; }
   [ -n "$CONTRACT0" ] && { echo "pinned base contract:"; md5sum $GITDIR/$CONTRACT0 2>&1; }
   [ -n "${P1_FILE:-}" ] && { echo "P1 result (MSE guard):"; md5sum $GITDIR/$P1_FILE 2>&1; }
@@ -167,7 +208,7 @@ REPRO_LOG=$(echo "$R" | sed -n 's/.*log \(.*\))$/\1/p')
 run() {   # run LABEL STEPS SEED FILE ARMJSON   (one process per arm: each well under 10 min at K=600)
   local TM; TM=$(tmo $2)
   echo "run $1: $2 steps, timeout $TM" >> $OUT/provenance$TAG.txt
-  RQ $1 env YDEV=cuda YSEED=$3 YLOSS=$LOSS YARMS="$5" YOUT=$OUT/$4.json \
+  RQ $1 env YDEV=cuda YSEED=$3 YLOSS=$LOSS YARMS="$5" YOUT=$OUT/$4.json $([ "${ARMSET:-v1}" = gap ] && echo YSAVEDIR=$OUT/$4_states) \
     timeout $TM shifter --image=nersc/pytorch:26.01.01 python -u $CODE/oh1.py $2 > $OUT/$4.log 2>&1
   local rc=$?
   grep -h '^POOLS' $OUT/$4.log 2>/dev/null | sed "s/^/run $1: /" >> $OUT/provenance$TAG.txt   # OH1v4_MSE: pool draws, overlap counts, hash-list md5s
@@ -176,18 +217,41 @@ run() {   # run LABEL STEPS SEED FILE ARMJSON   (one process per arm: each well 
 arm() { shifter --image=nersc/pytorch:26.01.01 python -c "import json,sys; print(json.dumps([json.loads(sys.argv[1])[int(sys.argv[2])]]))" "$ARMS" $1 2>/dev/null; }
 if [ -n "${ARMI:-}" ]; then ARMLIST=$ARMI; SARMS=$(arm $ARMI); SN=1; else ARMLIST=$(seq 0 $((NARMS - 1))); SARMS=$ARMS; SN=$NARMS; fi
 [ -n "$SARMS" ] || { echo "STOP: arm ${ARMI:-} could not be read from the set"; exit 2; }
+an() { if [ "${ARMSET:-v1}" = gap ]; then [ "$1" = 1 ] && echo gapA || echo gapB; else echo a$1; fi; }   # per-arm file tag
+SMARMS=$SARMS   # gap B's smoke: saves at k = 10, 20 and no kstop (the smoke has ${SMOKE:-20} steps); every other key unchanged
+if [ "${ARMSET:-v1}" = gap ] && [ "$ARMI" = 2 ]; then
+  SMARMS=$(shifter --image=nersc/pytorch:26.01.01 python -c "import json,sys; a=json.loads(sys.argv[1]); a[0].update(save='10,20', kstop=0); print(json.dumps(a))" "$SARMS" 2>/dev/null)
+  [ -n "$SMARMS" ] || { echo "STOP: gap B smoke arm could not be built"; exit 2; }
+fi
+gapcheck() {   # gapcheck FILE SEED SMOKE(0|1): A: the logged g equals the schedule; B: the replay check, then the one-step tests
+  if [ "$ARMI" = 1 ]; then
+    shifter --image=nersc/pytorch:26.01.01 python -u $CODE/mse_gap_onestep.py sched $OUT/$1.json $CODE/mse_gap_sched_s$2.json 2>&1 \
+      | grep -v -e pynvml -e FutureWarning | tee $OUT/$1_schedcheck.txt | tail -3
+    grep -q "== schedule exactly (k = 2: 1): yes" $OUT/$1_schedcheck.txt || { echo "STOP: arm A's logged g differs from the schedule ($OUT/$1_schedcheck.txt)"; return 1; }
+  else
+    shifter --image=nersc/pytorch:26.01.01 python -u $CODE/mse_gap_onestep.py replay $OUT/$1.json $REFDIR/mse_s$2_a1.json 2>&1 \
+      | grep -v -e pynvml -e FutureWarning | tee $OUT/$1_replay.txt | tail -3
+    grep -q "^REPLAY OK" $OUT/$1_replay.txt || { echo "STOP: B's replay differs from mse_s$2_a1.json ($OUT/$1_replay.txt); no one-step test"; return 1; }
+    RQ OH1_gap_onestep_$1 env YDEV=cuda YSEED=$2 YLOSS=$LOSS timeout 20m shifter --image=nersc/pytorch:26.01.01 python -u \
+      $CODE/mse_gap_onestep.py onestep $OUT/$1_states $OUT/$1_onestep $([ "$3" = 1 ] && echo 20) > $OUT/$1_onestep.log 2>&1
+    local rc=$?
+    grep -h -e '^STATE' -e '^  paired' -e '^FLOPS' -e '^ONESTEP' $OUT/$1_onestep.log
+    [ $rc = 0 ] || { echo "STOP: one-step tests exit $rc ($OUT/$1_onestep.log)"; return 1; }
+  fi
+}
 if [ -z "${SMOKE:-}" ]; then   # F8: refuse stale arm files in OUT (a rerun must go to a new folder)
   for S in ${YSEEDS:-5}; do for i in $ARMLIST; do
-    [ -e $OUT/${LOSS}_s${S}_a$i.json ] && { echo "STOP: $OUT already has ${LOSS}_s${S}_a$i.json (use a new OUT)"; exit 2; }
+    [ -e $OUT/${LOSS}_s${S}_$(an $i).json ] && { echo "STOP: $OUT already has ${LOSS}_s${S}_$(an $i).json (use a new OUT)"; exit 2; }
   done; done
 fi
-run OH1_v1_smoke$TAG ${SMOKE:-20} 5 smoke$TAG "$SARMS" || { echo "STOP: smoke run failed (see $OUT/smoke$TAG.log)"; exit 1; }
+run OH1_v1_smoke$TAG ${SMOKE:-20} 5 smoke$TAG "$SMARMS" || { echo "STOP: smoke run failed (see $OUT/smoke$TAG.log)"; exit 1; }
+if [ "${ARMSET:-v1}" = gap ]; then gapcheck smoke$TAG 5 1 || exit 6; fi
 if [ -n "${SMOKE:-}" ]; then FILES=smoke$TAG; NPER=$SN
 else
   FILES=""; NPER=1
   for S in ${YSEEDS:-5}; do for i in $ARMLIST; do
-    run OH1_v1_s${S}_a$i $K $S ${LOSS}_s${S}_a$i "$(arm $i)" || echo "seed $S arm $i exit $?"
-    FILES="$FILES ${LOSS}_s${S}_a$i"
+    run OH1_v1_s${S}_$(an $i) $K $S ${LOSS}_s${S}_$(an $i) "$(arm $i)" || echo "seed $S arm $i exit $?"
+    FILES="$FILES ${LOSS}_s${S}_$(an $i)"
   done; done
 fi
 # completion: every arm present
@@ -207,7 +271,22 @@ sys.exit(1 if bad else 0)
 EOF
 [ $? -ne 0 ] && { echo "COMPLETION FAILED" | tee $OUT/completion$TAG.txt; exit 5; }
 echo ALLDONE > $OUT/completion$TAG.txt
-if [ -z "${SMOKE:-}" ] && [ "${ARMSET:-v1}" = v4 ]; then   # v4: one summary over every v4 file of this loss present in OUT
+if [ -z "${SMOKE:-}" ] && [ "${ARMSET:-v1}" = gap ]; then   # MSEgap: A's schedule check / B's replay check and one-step tests,
+  # then the end/floor lines against arms 1 and 2 of the same seed (contract precision: "with arm 1" >= 9, "with arm 2" <= 6, seed 5)
+  for S in ${YSEEDS:-5}; do
+    gapcheck ${LOSS}_s${S}_$(an $ARMI) $S 0 || { echo "GAP CHECK FAILED" | tee -a $OUT/completion$TAG.txt; exit 6; }
+    shifter --image=nersc/pytorch:26.01.01 python - $OUT/${LOSS}_s${S}_$(an $ARMI).json $REFDIR/mse_s${S}_a1.json $REFDIR/mse_s${S}_a2.json <<'EOF' 2>&1 | grep -v -e pynvml -e FutureWarning | tee $OUT/summary_gap_s$S.txt
+import json, sys
+r = [json.load(open(f))["res"][0] for f in sys.argv[1:]]
+print("LABEL: 1 seed, preliminary; end losses are fact-based (BEST_STEP §8 L191), never read against MEMORY_GAIN; A's schedule and B's shadow are disclosed interim settings")
+for nm, f, x in zip(("this arm", "arm 1 (ppool)", "arm 2 (const)"), sys.argv[1:], r):
+    print("%-14s %s : end/floor %.4f (mean of the last three held-out points, last k %d)" % (nm, f, x["end"], max(k_ for k_, _, _ in x["hl"])))
+if r[0]["arm"].get("gain") == "sched":
+    e = r[0]["end"]
+    print("arm A reading (contract, seed-5 rule; arms 2 / 1 at seed 5: 3.99 / 11.35): %s" % ("with arm 1 (>= 9)" if e >= 9 else ("with arm 2 (<= 6)" if e <= 6 else "between")))
+EOF
+  done
+elif [ -z "${SMOKE:-}" ] && [ "${ARMSET:-v1}" = v4 ]; then   # v4: one summary over every v4 file of this loss present in OUT
   # (per arm, seed and phase: end/floor, F/step, binds, classes, gain estimates with block-bootstrap errors, late readout, the
   # paired arm-1 - arm-2 SE over seeds, the pre-run check lines); atomic; whichever queue line finishes last writes the full one
   { echo "LABEL: interim, conditional on SOAP's memory constants (b2 0.95, pf 10, zero-reading GG decay), lamavg = pi1, gne 2, jsub 32, the 0.999 guard, the root-test estimate and beta1 = 0.9 as the control (contract); end losses are fact-based, never read against MEMORY_GAIN"

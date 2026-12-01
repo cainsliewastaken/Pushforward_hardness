@@ -65,7 +65,8 @@ ARM0 = dict(opt="oh1", basis="true", prec="sqrtv", gain="const", lamavg="pi1", t
             edge="R", etol=0.25, nback=4, xsep=0,
             ktr=1, gdeg=1, kedge=1,
             kR2=0, cap2=0, plog=0, pchk=0, npool=256, late=0, tre=50, geps=0.05, nkap=8, rise=50, xchi=10,
-            capset="batch", p1k=0, n1k=1024)
+            capset="batch", p1k=0, n1k=1024,
+            sched="", shadowc=0, save="", kstop=0)
 # v2 options (defaults = v1 behaviour):
 #   rint n   root test every n steps; in between the cap is carried as an output-space radius, eta <= R_last |z_1(u_last)| / |z_1(u)|
 #            [truncation: radius moved to a new direction]
@@ -141,6 +142,24 @@ ARM0 = dict(opt="oh1", basis="true", prec="sqrtv", gain="const", lamavg="pi1", t
 #            rows trained on) and F1c's held-out scoring set (ys.XH); overlapping or within-pool duplicate rows are redrawn from the
 #            same generator (deterministic); overlap counts, redraws and the md5 of the hash list are printed (POOLS lines) and
 #            logged; any overlap left after REDRAW_MAX rounds stops the run
+# MSEgap (contract active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md, md5 090e6bf1...).  Every new key defaults
+# to OFF, so every earlier arm takes exactly the old path (checked: identical result JSON, TRACE.md "unchanged paths").
+#   gain 'sched'  arm A: ppool's own Kalman-path update (prior = exp_avg + T, nu = reading - prior, exp_avg = prior + chi nu) with chi
+#            read from a fixed schedule instead of OH1.ppool_gain: chi = 1 at the first reading (t = 1, ppool's disclosed init), else
+#            the file's value for this tensor and the 50-step block of the step k.  chi = 0 is defined (exp_avg = the transported
+#            prior; no division, no floor).  No ppool_gain / ppool_record call, so no per-sequence gradients are needed.
+#   sched    gain=sched: path of the schedule (bench/mse_gap_sched_s{seed}.json, written by bench/mse_gap_sched.py); "{seed}" is
+#            replaced by YSEED.  Checked: seed, tensor names, every value finite in [0, 1], blocks x block_len >= K; md5 logged
+#   shadowc 1  arm B: a read-only shadow of the const memory (g = 1 - b1 = 0.1): the const path's update (L450-455 of e45a02ca)
+#            on the same readings gp and the same transport T, in its own state ea_c (+1P, diagnostic), rotated with exp_avg at
+#            every basis update (SOAP's project_back / project).  Never used for the step; its cost is not added to 'flops' (logged
+#            apart in info.shadow) so the replay's whole record stays arm 1's
+#   save     arm B: comma-separated steps k (needs shadowc, prec gn, env YSAVEDIR = a new folder; ppool: k % xchi == 0 so that
+#            step's per-direction sig2 exists).  At each, before the step is applied: torch.save YSAVEDIR/state_k<k>.pt with theta_k,
+#            arm 1's u (taken) and the shadow's u_c = -G~+ mhat_c (same lambda, same basis, same projection), the xsep sequences,
+#            eta*, eta, the cap's rho^, and per tensor nu, sig2_q, lambda^ in SOAP's basis; once, YSAVEDIR/pools.pt (the 256 and
+#            1024 pools and their hash-list md5s).  Read by bench/mse_gap_onestep.py
+#   kstop n  stop after step n (B: 500 of K = 600, so the batch stream and the pools are those of the K = 600 run)
 
 
 def series_flops(k, frac=1.0):
@@ -157,6 +176,8 @@ GF_PP = ["n", "T", "Tstar", "nreset", "Snu_bar", "Ssig_bar", "b", "b_alt", "gw",
          "pi1_kap_s", "pi1_kap_n", "pi1_chi"]
 GF_POOL = ["nu2", "sig2h", "ghat", "g"]
 GF_CONST = ["g"]
+GF_SCHED = ["g", "nu2"]   # MSEgap arm A: the scheduled gain used and step t's sum nu^2 (the innovation's energy; weight of g_ew)
+SCHED_BL = 50             # MSEgap arm A: block length of the schedule (contract: 50-step blocks)
 STEP_F = ["k", "eta_star", "eta", "top", "rho24", "rho32", "bind24", "bind32", "capped", "left24", "left32", "cls", "Lb", "g_ew",
           "flops"]
 POOL_F = ["eta_star_p", "rho24_p", "rho32_p", "bind24_p", "bind32_p", "left24_p", "left32_p", "rho24_u", "rho32_u"]
@@ -274,6 +295,21 @@ class OH1(SOAP):
         self.win = {}                 # v4 ppool: per parameter index, the per-step readings of steps 1..t-1 (python floats)
         self.chi_now = True           # v4 ppool: full per-sequence rotation (chi^ shadow) at this step; set per step by run_oh1
         self.glog = {}                # v4 plog: per parameter index, this step's gain fields (GF_PP for ppool; GF_POOL / GF_CONST)
+        self.k_now = 0                # MSEgap: the step k (set per step by run_oh1; gain=sched reads its block)
+        self.sched = None             # MSEgap gain=sched: per parameter index, the per-block gains (set by run_oh1)
+        self.save_now = False         # MSEgap save: this step is a save step (set per step by run_oh1)
+        self.savebuf = {}             # MSEgap save: per parameter index, the basis quantities of a save step
+
+    def update_preconditioner(self, grad, state, *args, **kw):
+        """Published update, unchanged.  MSEgap shadowc: the shadow memory ea_c is carried through the same basis change as
+        exp_avg (SOAP's project_back with the old Q before, project with the new Q after; same calls, same order)"""
+        if not self.a["shadowc"] or state.get("ea_c") is None:
+            return super().update_preconditioner(grad, state, *args, **kw)
+        if state["Q"] is not None:
+            state["ea_c"] = self.project_back(state["ea_c"], state)
+        super().update_preconditioner(grad, state, *args, **kw)
+        if state["step"] > 0:
+            state["ea_c"] = self.project(state["ea_c"], state)
 
     def get_orthogonal_matrix_QR(self, state, max_precond_dim=10000, merge_dims=False):
         """Published refresh, unchanged; before it, OH1's diagonal states get the same re-ordering SOAP applies to exp_avg_sq.
@@ -377,6 +413,8 @@ class OH1(SOAP):
             dd = torch.einsum("pk,ipd,dk->ik", Q[0][:, r_], dev, Q[1][:, c_]).double()
             fl += nj * len(idx) * 2 * (nu.shape[0] * nu.shape[1] + nu.shape[1])
             sig2q = None
+        if self.save_now and sig2q is not None:         # MSEgap save: step t's per-direction noise reading (copy; read-only)
+            self.savebuf.setdefault(i, {})["sig2q"] = sig2q.detach().clone()
         dq2 = float(((nu2q - sig2q).double() ** 2).sum()) if (sig2q is not None and self.chi_now) else float("nan")
         m2, m4 = (dd ** 2).mean(0), (dd ** 4).mean(0)
         kq = torch.where(m2 > 0, m4 / m2.clamp_min(1e-300) ** 2, torch.full_like(m2, float("nan")))
@@ -414,6 +452,8 @@ class OH1(SOAP):
             if "Q" not in st:                                 # published first step: initialise, no move
                 st["step"] = 0
                 st["exp_avg"], st["exp_avg_sq"] = torch.zeros_like(g[i]), torch.zeros_like(g[i])
+                if a["shadowc"]:                              # MSEgap B: the shadow const memory starts as SOAP's exp_avg (zero)
+                    st["ea_c"] = torch.zeros_like(g[i])
                 self.init_preconditioner(gbas, st, precondition_frequency=a["pf"], shampoo_beta=b2)
                 self.update_preconditioner(gbas, st)
                 st["u"] = None
@@ -469,6 +509,10 @@ class OH1(SOAP):
                         self.glog[i] = dict(nu2=Sn_, sig2h=Ss_, ghat=1 - Ss_ / max(Sn_, 1e-300), g=chi)
                 elif a["gain"] == "ppool":                  # v4: from steps t-T..t-1 only, BEFORE this step's readings enter
                     chi, gf = self.ppool_gain(i)
+                elif a["gain"] == "sched":                  # MSEgap A: ppool's update, chi from the fixed schedule (no estimator)
+                    chi = 1.0 if t == 1 else self.sched[i][(self.k_now - 1) // SCHED_BL]   # t = 1: ppool's init g = 1 (L308-310)
+                    if a["plog"]:
+                        self.glog[i] = dict(g=chi, nu2=float((nu ** 2).sum()))
                 elif a["gain"] == "ema":
                     if st.get("s2") is None:
                         st["s2"], st["n2"] = sig2.clone(), (nu ** 2).clone()
@@ -486,6 +530,15 @@ class OH1(SOAP):
                 if gf is not None:                          # v4: step t's readings enter the window only now (after use)
                     fl += self.ppool_record(i, st, nu, sq[i], ra, rb, chi, gf)
                     self.glog[i] = gf
+                if self.save_now:                           # MSEgap save: step t's innovation and filtered mean (copies)
+                    self.savebuf.setdefault(i, {}).update(nu=nu.detach().clone(), mh=mh.detach().clone(), chi=chis[-1])
+            mhc = None
+            if a["shadowc"]:                                # MSEgap B: read-only const memory, the const path above on its own state
+                ec = st["ea_c"]
+                if Tr is not None:
+                    ec.add_(Tr, alpha=(1.0 if a["bugT"] else 1.0 - b1 ** (t - 1)))
+                ec.mul_(b1).add_(gp, alpha=(1.0 - b1))
+                mhc = ec / (1.0 - b1 ** t)
             if a["a1"] == "shrink" and a["prec"] == "gn" and ga is not None:   # v2: sum_k chi_k^2 sig_k^2 / lambda_k
                 sg2 = (P(ga[i]) - P(gb[i])) ** 2 / 4
                 lam_ = st["lam"]
@@ -506,6 +559,9 @@ class OH1(SOAP):
                 st["ub"] = -(pre * mh)                       # v3 E2: the direction in the current basis
                 st["u"] = self.project_back(st["ub"], st)
                 st["fac"] = None
+                if self.save_now and mhc is not None:       # MSEgap save: the shadow's direction, same pre, basis and projection
+                    st["u_c"] = self.project_back(-(pre * mhc), st)
+                    self.savebuf.setdefault(i, {}).update(lam=lam.detach().clone(), mhc=mhc.detach().clone())
             need_mf = a["eta"] != "sched" and not (a["lean"] and a["xfit"])          # v3 E1: unused under xfit
             st["mf"] = self.project_back(mh, st) if need_mf else None
             nrot += 1 if need_mf else 0
@@ -661,6 +717,26 @@ def pool_check(p64, u64, names, plist, u, XP, a, nx2, ns2pre=None):
                 _flops=(series_flops(a["kR"], n / B) if ns2pre is None else 0.0) + 3 * F_FWD * n / B)
 
 
+def save_state(sdir, k, names, plist, opt, u, xe, ye, vals):
+    """MSEgap save (arm B): the state before step k is applied, for bench/mse_gap_onestep.py.  Tensors on the cpu (bit-exact copies).
+    theta: the weights theta_k; u1: arm 1's direction (opt.us(), the one taken); uc: the shadow const memory's direction
+    -G~+ mhat_c (same lambda, basis and projection as u1); xe, ye: step k's xsep sequences (the jvp scale's and the cap's batch
+    set); basis: per tensor, in SOAP's basis at step k (before the basis update): nu (innovation against arm 1's transported prior),
+    sig2q (ppool's per-direction noise reading, c_B x per-sequence variance), lam (lambda^, the preconditioner's diagonal), mh (arm
+    1's filtered mean), mhc (the shadow's bias-corrected mean); chi: arm 1's gain used at step k.  Returns (path, md5)."""
+    c = lambda t_: t_.detach().to("cpu").clone()
+    d = dict(k=k, seed=ys.SEED, loss=LOSS, names=names, shapes=[list(v.shape) for v in plist],
+             theta={nm: c(v) for nm, v in zip(names, plist)}, u1={nm: c(uu) for nm, uu in zip(names, u)},
+             uc={nm: c(opt.state[v]["u_c"]) for nm, v in zip(names, plist)}, xe=c(xe), ye=c(ye),
+             basis={nm: {kk: c(t_) for kk, t_ in opt.savebuf[i].items() if torch.is_tensor(t_)} for i, nm in enumerate(names)},
+             chi={nm: opt.savebuf[i]["chi"] for i, nm in enumerate(names)}, **vals)
+    path = os.path.join(sdir, "state_k%d.pt" % k)
+    torch.save(d, path + ".tmp")
+    os.replace(path + ".tmp", path)
+    with open(path, "rb") as fh:
+        return path, hashlib.md5(fh.read()).hexdigest()
+
+
 def held_seq(pd):
     """per-sequence held-out losses on F1c's held-out set (ys.XH, ys.YH); their mean is ys.held(pd)"""
     with torch.no_grad():
@@ -725,12 +801,55 @@ def run_oh1(arm, K, pool, label):
     names = list(p.keys())
     plist = [p[k] for k in names]
     opt = OH1(plist, a)
+    msg = None                                           # MSEgap (gain=sched, shadowc, save, kstop): run-level record
+    saveks = sorted(int(x_) for x_ in str(a["save"]).split(",") if x_.strip()) if a["save"] else []
+    sdir = E("YSAVEDIR", "")
+    if a["gain"] == "sched" or a["shadowc"] or saveks or a["kstop"]:   # MSEgap arms: the contract's configuration only
+        bad = [kk for kk, ok in (("a v4 arm", v4), ("loss=mse", LOSS == "mse"), ("capset=pool", a["capset"] == "pool"),
+                                 ("0<=kstop<=K", 0 <= a["kstop"] <= K),
+                                 ("sched file (gain=sched)", a["gain"] != "sched" or bool(a["sched"])),
+                                 ("shadowc: Kalman path and prec=gn", not a["shadowc"] or (a["gain"] != "const" and a["prec"] == "gn")),
+                                 ("save: shadowc=1 and YSAVEDIR", not saveks or (a["shadowc"] == 1 and bool(sdir))),
+                                 ("save: k % xchi == 0 (ppool)", a["gain"] != "ppool" or all(a["xchi"] > 0 and k_ % a["xchi"] == 0
+                                                                                            for k_ in saveks)),
+                                 ("save: 2 <= k <= kstop or K", all(2 <= k_ <= (a["kstop"] or K) for k_ in saveks))) if not ok]
+        if bad:
+            raise ValueError("MSEgap arm needs " + ", ".join(bad))
+        msg = dict(kstop=a["kstop"], saves=[])
+        if saveks:
+            if os.path.exists(sdir) and os.listdir(sdir):
+                sys.exit("oh1.py: YSAVEDIR %s exists and is not empty; never overwritten" % sdir)
+            os.makedirs(sdir, exist_ok=True)
+        if a["shadowc"]:
+            msg["shadow"] = dict(gain=1.0 - a["b1"], update="const path (oh1.py e45a02ca L450-455) on the same gp and T, own state ea_c",
+                                 flops_not_in_run=0.0, mem="1P diagnostic")
+        if a["gain"] == "sched":                         # the schedule file: checked, then one list of block gains per tensor
+            sp = a["sched"].replace("{seed}", str(ys.SEED))
+            with open(sp, "rb") as fh:
+                raw = fh.read()
+            SD = json.loads(raw)
+            gl = [SD["g"].get(nm) for nm in names]
+            bad = [kk for kk, ok in (("seed %d" % ys.SEED, SD.get("seed") == ys.SEED), ("tensor names", SD.get("tensors") == names),
+                                     ("block_len %d" % SCHED_BL, SD.get("block_len") == SCHED_BL),
+                                     ("blocks x block_len >= K", SD.get("blocks", 0) * SCHED_BL >= K),
+                                     ("one value per block and tensor", all(isinstance(v, list) and len(v) == SD.get("blocks") for v in gl)),
+                                     ("every value finite in [0, 1]", all(isinstance(x_, (int, float)) and math.isfinite(x_) and 0.0 <= x_ <= 1.0
+                                                                          for v in gl if isinstance(v, list) for x_ in v))) if not ok]
+            if bad:
+                sys.exit("oh1.py: schedule %s refused: %s" % (sp, ", ".join(bad)))
+            opt.sched = [[float(x_) for x_ in v] for v in gl]
+            msg["sched"] = dict(path=sp, md5=hashlib.md5(raw).hexdigest(), rule=SD.get("rule"), stat=SD.get("stat"),
+                                source=SD.get("source"), script=SD.get("script"), block_len=SCHED_BL,
+                                init="t = 1 (k = 2): chi = 1, ppool's disclosed init (L308-310)")
+            print("SCHED %s md5 %s ; %s" % (sp, msg["sched"]["md5"], SD.get("rule")), flush=True)
     gen = torch.Generator(device=DEV).manual_seed(4242 + ys.SEED)
     need_s = a["basis"] == "samp" or a["prec"] == "gn" or a["trans"] == "gnd"
     need_h = need_s or a["gain"] != "const"
     mem = 2 + (1 if need_s and (a["prec"] == "gn" or a["trans"] == "gnd") else 0) + (2 if a["gain"] in ("pi1", "ema") else 0) \
         + (1 if a["trans"] != "none" else 0) + (1 if a["trans"] == "exact" else 0)
     mem_diag = 2 if a["gain"] == "ppool" else 0      # v4: the pi1 shadow's s2_sh, n2_sh (logged only; ppool's own state is scalars)
+    if a["shadowc"]:
+        mem_diag += 1                                 # MSEgap B: the shadow const memory ea_c (logged only)
     chk = int(E("YCHK", "0"))
     Rst = dict(k=None, n1=None, Rout=None)
     gx = torch.Generator(device=DEV).manual_seed(9090 + ys.SEED)
@@ -837,6 +956,7 @@ def run_oh1(arm, K, pool, label):
         if a["gain"] == "ppool" and k >= 2 and sq is None:
             raise ValueError("gain=ppool needs xsep=1 and eta != sched (its noise reading is the xsep per-sequence variance)")
         opt.chi_now = a["xchi"] > 0 and k % a["xchi"] == 0     # v4 ppool: the chi^ shadow every xchi steps
+        opt.k_now, opt.save_now = k, k in saveks               # MSEgap: the step (gain=sched's block); save step (B)
         fl_rot, chi_m = opt.direction(g, ga, gb, s, sa, sb, gold, sq)
         flops += fl_rot
         fparts["rot"] += fl_rot
@@ -1050,6 +1170,20 @@ def run_oh1(arm, K, pool, label):
                     mm = lambda e_: ys.held({kk: (v + e_ * uu).detach() for kk, v, uu in zip(names, plist, u)}) - h0
                     print("  CHK k=%d old: eta %.4g pred %.4g meas %.4g | fixed: eta %.4g pred %.4g meas %.4g" % (
                         k, eo, po, mm(eo), en, pn, mm(en)), flush=True)
+        if opt.save_now:                                  # MSEgap save (B): the state before step k is applied (read-only copies)
+            if not os.path.exists(os.path.join(sdir, "pools.pt")):
+                torch.save(dict(seed=ys.SEED, xp=XP[0].cpu(), yp=XP[1].cpu(), x1k=X1K[0].cpu(), y1k=X1K[1].cpu(),
+                                hash_pool=pools["pool"]["hashlist_md5"], hash_check=pools["check"]["hashlist_md5"],
+                                seed_pool=pools["pool"]["seed"], seed_check=pools["check"]["seed"]), os.path.join(sdir, "pools.pt"))
+            sp_, sm_ = save_state(sdir, k, names, plist, opt, u, xe, ye, dict(
+                eta_star=eta_star, eta=eta, top=top, rho24=Rv2, rho32=Rv, capped=capped, rcap=a["rcap"], kR=a["kR"], kR2=a["kR2"],
+                jsub=a["jsub"], g_shadow=1.0 - a["b1"]))
+            msg["shadow"]["flops_not_in_run"] += sum(rot_flops(v.shape) for v in plist if v.dim() == 2)   # u_c's projection
+            msg["saves"].append(dict(k=k, path=sp_, md5=sm_))
+            print("SAVE k=%d %s md5 %s" % (k, sp_, sm_), flush=True)
+            opt.savebuf = {}
+            for v in plist:
+                opt.state[v].pop("u_c", None)
         nstep += 1
         ncap += capped
         opt.apply(eta)
@@ -1061,7 +1195,7 @@ def run_oh1(arm, K, pool, label):
                     if rec.get(kk)]                  # capset=pool: also the batch-only and 1024 estimates (conservative)
             rec["cls"] = "L" if left else "U"       # L: "left the estimate" (|eta| >= a rho^); U: "unclassified: inside the
             rec["k"], rec["Lb"] = k, (sum(Lb) / len(Lb) if Lb else float("nan"))   # root-test estimates at K = 24/32 on <set>"
-            ew_ = "Snu_bar" if a["gain"] == "ppool" else ("nu2" if a["gain"] == "pool" else None)   # const: one common weight
+            ew_ = "Snu_bar" if a["gain"] == "ppool" else ("nu2" if a["gain"] in ("pool", "sched") else None)   # const: one common weight
             gw_ = [(opt.glog[i].get("g", float("nan")), opt.glog[i].get(ew_, float("nan")) if ew_ else 1.0) for i in sorted(opt.glog)]
             if ew_ == "Snu_bar" and not any(math.isfinite(e_) for _, e_ in gw_):    # first gain step (empty window): weight by
                 gw_ = [(opt.glog[i]["g"], opt.glog[i]["nu2"]) for i in sorted(opt.glog)]   # the step's own sum nu^2 (log only)
@@ -1069,7 +1203,7 @@ def run_oh1(arm, K, pool, label):
             rec["g_ew"] = sum(g_ * e_ for g_, e_ in gw_) / sum(e_ for _, e_ in gw_) if gw_ and sum(e_ for _, e_ in gw_) > 0 \
                 else float("nan")                    # energy-weighted aggregate gain (by the window's sum nu^2; F5's pooled ratio)
             rec["flops"] = flops
-            gf_names = GF_PP if a["gain"] == "ppool" else (GF_POOL if a["gain"] == "pool" else GF_CONST)
+            gf_names = GF_PP if a["gain"] == "ppool" else (GF_POOL if a["gain"] == "pool" else (GF_SCHED if a["gain"] == "sched" else GF_CONST))
             rec["gain"] = {names[i]: [opt.glog[i].get(f_, float("nan")) for f_ in gf_names] for i in sorted(opt.glog)}
             if a["gain"] == "ppool":
                 rec["kap_dirs"] = {names[i]: opt.glog[i].get("kap_dirs", []) for i in sorted(opt.glog)}
@@ -1111,13 +1245,17 @@ def run_oh1(arm, K, pool, label):
                 if v4 and nonfinite is None:
                     nonfinite = nf_report(opt, names, plist, g, k, "held-out loss after step %d" % k)
                 break
+        if a["kstop"] and k >= a["kstop"]:               # MSEgap B: replay to kstop of the K-step run
+            break
     if DEV == "cuda":
         torch.cuda.synchronize()
     info = dict(seconds=time.time() - tsec, steps=nstep, capped=ncap)
+    if msg is not None:
+        info["msegap"] = msg
     if v4:
         info.update(h_init=h_init, steps_log=steps, nonfinite=nonfinite, rises=rises, flops_parts=fparts, mem_diag=mem_diag,
                     schema=dict(step=STEP_F, pool=POOL_F, late=LATE_F,
-                                gain=GF_PP if a["gain"] == "ppool" else (GF_POOL if a["gain"] == "pool" else GF_CONST),
+                                gain=GF_PP if a["gain"] == "ppool" else (GF_POOL if a["gain"] == "pool" else (GF_SCHED if a["gain"] == "sched" else GF_CONST)),
                                 tensors=names, shapes=[list(v.shape) for v in plist], F_FWD=F_FWD,
                                 labels=dict(rho="root-test ESTIMATE along u (rootR.py, finite K; xsep set of %d sequences; _p: the "
                                                 "fixed %d-sequence pool; _u: pool plus xsep); never R" % (min(a["jsub"], B), a["npool"]),
