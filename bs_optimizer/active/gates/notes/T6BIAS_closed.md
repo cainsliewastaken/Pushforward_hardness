@@ -240,3 +240,63 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0c
 ROW: FAIL
 SIGN gate=T6BIAS role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 1.4 delta (round 5), closed row, 2026-11-30 — contract md5 1d91e18aa9db472e640ec5395884c68d
+Brief: ACTIVE master am4 (socket 913615; ROSTER.json active role at HEAD 9e1b8b0; am3 retired). Fork of the calibrated closed master.
+RULES_AT: 1919c28 HEAD: fdfc676 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md md5=1d91e18aa9db472e640ec5395884c68d
+Frame diff 1919c28..HEAD read (CHARTER/SWARM_SETUP appendix additions: debt rules, miss routing, WHY-OPEN tests, structural vs wording, run plans); nothing in it changes this row's items for this contract.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+  Obeyed: the bootstrap is a resampling of logged readings labelled [truncation: readings iid within the window], not a distributional model; the t₂ factor (L28) and the 2 SE factor (L27) are stated as conventions (ESTIMATORS E12 (e), C4); no probability is claimed.
+- L191: - Anything about more than one step or about the final loss.
+  Obeyed: the readout is a per-step estimator bias; outcomes A/B route OHCE's early per-step account, no end-loss claim.
+
+## R-H0p (whole rev 1.4): PASS
+- Target (L17): Thm 3(i)'s target for the gain the run used, same trailing window, equal weights; a theory statement applied to the code path that ran (oh1.py 7a18b61a). Allowed.
+- Bias proper (L18): within-window bootstrap of the full estimator (b and clip recomputed per resample), bias = mean(g*) − r. It estimates the estimator's bias, not a standard error, so it is not a second SE definition. Labelled "[truncation: readings iid within the window (Thm 3(ii)); O(T⁻²) remainder]". Allowed as a labelled truncation.
+- Drift part (L19): printed beside each row, not a decision term. Allowed.
+- SE (L20): one definition, across seeds per tensor and phase, seeds as units, tensors S-weighted within seed and never units, dof CE 2 / MSE 1 printed. Allowed.
+- gap_low (L10): 0.221 = the smallest seed's d_g at k ≤ 100, verified verbatim at $SCRATCH/hn_logs/held/OHCE/OHCE_RESULT.md (md5 338296cc5112c05ae246e0ab18087125) L8 "k≤100 0.221/0.338/0.281". Sourced, not tuned. Allowed.
+- Rule 4 (L28): CE only, seed mean m with t₂,0.95 = 2.92 (one-sided t at 2 dof, matching E12 C4's normal-units convention); outcomes A, B, between; A labelled preliminary (L11); "between" keeps both open (L13). No closure, no bar. Allowed.
+- Rule 3 (L27): the WHY-OPEN test with 2 SE "a convention, no family-wise claim; preliminary" — stated per E12 (e). At MSE dof 1 this factor is weak (under a normal-units reading P(|t₁| > 2) ≈ 0.30); labelled preliminary and MSE is "reported, not OHCE's reader" (L28), so it is not a hard failure (W12 below).
+- Original SCORED lines stand (L4), verified at OH1v4_theory.md L260 and OH1v4MSE_theory.md L215 (both SCORED, missed). Allowed.
+
+## Round-4 findings against the diff (rev 1.3 72a2d7e2 -> rev 1.4)
+- S4 (STRUCTURAL, SE defined two ways): FIXED. L20 "SE (one definition, used everywhere): per tensor and phase, the across-seed SE of the per-seed phase mean (the seed is the unit ...)". Rule 1 (L25) now takes the mean over steps per seed only; rule 2 (L26) uses "± seed SE"; rule 3 and rule 4 use the same SE. Grep of rev 1.4 for "over steps", "block", "jackknife", "flank", "M =", "n_ref", "coverage": no step-wise SE remains; "flank" appears only as R_flank inside the rule-2 fallback.
+- W9 (drift residual): FIXED, L19 drift part printed beside each row.
+- W10 (fallback R undefined): FIXED, L26 "R_flank the right-flank ratio of sums of rev 1.2 (not the region R)".
+- W11 (A "ruled out" preliminary): FIXED, L11 "Outcome A (estimator ruled out, preliminary; CE 3 seeds)".
+- Earlier S1–S3 remain fixed: same-window target (L17, "No lag and no flanks against this target"); no block bootstrap SE (L20); no M or reference count in the decision path. W1 (L4 original SCORED lines stand), W2 (L46 decomp.py a36159ff), W3 (L20 mse_s7_a1 never run), W6 (L32 "±" is the old comparator's spread, not an error bound), W7 (L5 WHY-OPEN line), W8 (CHANGES classified) remain fixed.
+
+## Classification check (CHANGES L49–55)
+- Items 1 (bootstrap), 2 (A/B rule and cut-offs), 3 (one SE), 4 (gap_low 0.221), 5 (predictions restated): STRUCTURAL — correct.
+- Item 6 (cm W9–W11, km3 K-W2–K-W5, am3 W1–W2, oh1.py version note): WORDING — correct.
+
+## WORDING (non-blocking)
+- W12: rule 3 at MSE (dof 1): state that the 2 SE factor there is weak (P(|t₁| > 2) ≈ 0.30 under the normal-units reading, E12 C4) and that an MSE "meets" or "exceeds" is a preliminary reading of the MSE miss, not an explanation used for design (R-H11); the MSE WHY-OPEN stays open until a third seed or another test settles it.
+- W13: the bootstrap's T at k < 52 can be as small as 3; print T beside each k < 52 row so the O(T⁻²) remainder can be read.
+
+## Note for the theory and active rows (not this row)
+- The A/B cut-offs 0.1·gap_low and 0.5·gap_low (L14, L28) are disclosed as tm5's but not derived, and outcome A/B depends on them (R-H6 (c), charter §5.4).
+
+## Row (changed parts)
+- R-H0c: NOT_DONE_BEFORE. The bootstrap bias proper is in no fact, RUNS row or gate note; OHCE's d_g (OHCE_RESULT.md L8) is reused by citation, not recomputed; tm5's T6BIAS12_check/T6BIAS13_check feasibility outputs (probe13.py 9925d15b, boot13.py c09acba5, md5s verified) are cited as preliminary (L32, L46). Not a repeat.
+- R-H9: PASS. Outcome A "ruled out, preliminary"; "between" keeps both accounts open; nothing is closed or shelved.
+- R-H14: PASS. New item; no movement history.
+- R-H5: PASS. Lookups present and accurate: OHCE_RESULT.md md5 338296cc… L4 (+0.0352, SE 0.0097) and L8 (0.221/0.338/0.281) verified; SCORED lines L260/L215 verified; check-script md5s verified.
+- R-H1: PASS. The object computed is the estimator's bias against Thm 3(i)'s target for the gain the run used; the bootstrap is named a truncation; the gap is OHCE's noise-corrected d_g, cited.
+- R-H3: PASS. Truncations stated with their parameter (iid within window, O(T⁻²); first-order d_g).
+- R-H4: N/A. No baseline comparison; the fixed 0.1 is arm 2 of the signed OH1 v4 design, read through OHCE.
+- R-H11: PASS. CE 3 seeds and MSE 2 seeds labelled; all outcomes preliminary (W12 sharpens the MSE wording).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | SE (one definition, used everywhere):** per tensor and phase, the across-seed SE of the per-seed phase mean
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | R_flank the right-flank ratio of sums of rev 1.2 (not the region R)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | Outcome A** (estimator ruled out, preliminary; CE 3 seeds)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | 2 SE a convention, no family-wise claim; preliminary
+DECISION: whether the estimator's own early bias can account for the early gain gap (arm 1's noise-corrected d_g at k ≤ 100: 0.221/0.338/0.281 above the fixed 0.1, seeds 5/6/7).
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0c
+ROW: PASS
+SIGN gate=T6BIAS role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
