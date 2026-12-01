@@ -1087,3 +1087,27 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 18:43 | closed (closed_admin:cm) | gate T6BIASMSE ROW | FAIL | sign:7d7b47aacb
 2026-11-30 18:44 | active (active_admin:am4) | gate T6BIAS R-H00 | PASS | sign:c112ee3c55
 2026-11-30 18:44 | active (active_admin:am4) | gate T6BIAS ROW | PASS | sign:aeebac8feb
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 18:44 | active (active_admin:am4) | gate D4 R-H00 | PASS | sign:6772347ad9
+2026-11-30 18:44 | active (active_admin:am4) | gate D4 ROW | PASS | sign:23c655b106
+2026-11-30 18:45 | theory (theory_admin:tm5) | gate D4 R-H0a | PARTLY_ANSWERED | sign:096777f334
+2026-11-30 18:45 | theory (theory_admin:tm5) | gate D4 ROW | PASS | sign:0bc507d90d
+2026-11-30 18:45 | knowledge (knowledge_admin:km3) | gate T6BIAS R-H0b | MEASURED | sign:76d688f3e4
+2026-11-30 18:45 | knowledge (knowledge_admin:km3) | gate T6BIAS ROW | PASS | sign:a0ca303df2
+2026-11-30 18:47 | theory (theory_admin:tm5) | gate P7i2 ROW | PASS | sign:351ab83fd7
+2026-11-30 18:48 | active (active_admin:am4) | gate D4 CONSOLIDATED | ALL_FOUR_PASS | sign:5a53c7ea18
+2026-11-30 18:48 | active (active_admin:am4) | gate T6BIAS CONSOLIDATED | ALL_FOUR_PASS | sign:bf42961fd9
+2026-11-30 18:48 | active (active_admin:am4) | gate T6BIASMSE R-H00 | PASS | sign:6427cf1ffc
+2026-11-30 18:48 | active (active_admin:am4) | gate T6BIASMSE ROW | PASS | sign:cc34822118
+2026-11-30 18:48 | theory (theory_admin:tm5) | gate T6BIASMSE R-H0a | PARTLY_ANSWERED | sign:caf364569b
+2026-11-30 18:48 | theory (theory_admin:tm5) | gate T6BIASMSE ROW | PASS | sign:c20123b0d6
+2026-11-30 18:48 | knowledge (knowledge_admin:km3) | gate T6BIASMSE R-H0b | MEASURED | sign:bb3df97213
+2026-11-30 18:48 | knowledge (knowledge_admin:km3) | gate T6BIASMSE ROW | PASS | sign:e1cd22dc80
+2026-11-30 18:49 | closed (closed_admin:cm) | gate T6BIASMSE R-H0c | NOT_DONE_BEFORE | sign:1af344d906
+2026-11-30 18:49 | closed (closed_admin:cm) | gate T6BIASMSE ROW | PASS | sign:5b814878bd
+2026-11-30 18:50 | active (active_admin:am4) | gate D3 CONSOLIDATED | ALL_FOUR_PASS | sign:a2f995999e
+2026-11-30 18:50 | active (active_admin:am4) | gate D3 R-H00 | PASS | sign:6428ef560c
+2026-11-30 18:50 | active (active_admin:am4) | gate D3 ROW | PASS | sign:0014a6d098
+2026-11-30 18:54 | code (code_auditor:cam) | gate D3 CODE | PASS | sign:07f461fae1
+2026-11-30 18:54 | active (active_admin:am4) | gate T6BIASMSE CONSOLIDATED | ALL_FOUR_PASS | sign:9448df585d
