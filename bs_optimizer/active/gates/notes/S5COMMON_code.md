@@ -224,3 +224,35 @@ QUOTE: bs_optimizer/bench/s5c_readout.py | rev 1.3 L22: the saved replay states,
 Verdict on the staged code_r16: PASS. Only the F1c comparison changed; each of the four states is verified by md5 identity to one replay run whose trajectory matched F20 bit-exactly at 150 and 500 (300 bracketed, 550 the deterministic continuation, note S-R16); the CROSS-RUN line is a labelled record with no stop token and is read by nothing.
 CODE: PASS
 Sign at the new tree after install (RUN line and runs= unchanged; only s5c_readout.py's and run_s5c.sh's md5s and the bench tree change).
+
+
+## Re-sign check at bench tree 1470fd31 (installed S5COMMON code_r16, install window 6699a9e): NOT SIGNED — code_auditor:cam (expert fork, reconciliation), 2026-12-01
+RULES_AT: 66e622a HEAD: 129d33c FRAME_DIFF: read
+Status of this section: a parallel fork (resign_1) first wrote a CODE: PASS and a SIGN at tree 1470fd31e394 here. That text was never committed, so the append-only rule did not yet bind it; this reconciliation fork replaced it before any commit (the uncommitted text is kept at $SCRATCH/hn_logs/held/admins/experts/code/S5COMMON_code.resign1_uncommitted.bak). The other parallel fork's finding, TF32POOL_code.md (committed 129d33c), applies to this code, and the sign cannot stand. No CODE line and no SIGN line are written in this section. The last committed code sign (tree e30e3bf9, L203) binds files that have since changed (s5c_readout.py, run_s5c.sh), so the gate refuses s5c_readout13_ce_s5 at the current tree. That refusal is the intended state until code_r17.
+
+What resign_1 checked and what still holds:
+- The install is byte-identical to the staged code_r16 I passed (s5c_readout.py 7b10b604, run_s5c.sh b52b02c9; wrap_common 7cf5f346 and d6_onestep 3798cd92 unchanged).
+- The tree walk e30e3bf9 → 1470fd31 changed only machinery rev7, P7i2 and these two files; the USES set (42 files, uses md5 f1f59d59…) is unchanged.
+- None of that answers the finding below.
+
+Why the finding is a must against the installed code_r16 (R-H1, R-H1b, R-H6; checklist "R-H1 checks the object, not the description"):
+- The object of the OVERLAP stop is the contract's independence premise (rev 1.3 L29–32; E12's setting, "F is drawn independently of everything selected"): no F, D, scored or Σ̂ sequence was in the stream that trained the states, and none was in D6's shadow xsep stream.
+- The states are made by `s5c_readout.py replay` → d6_onestep.replay (L455–456). That replay never sets the TF32 flag, so it draws its training pool and its xsep readings at the image default (TF32 on; TF32POOL_code.md §1).
+- cmd_readout sets `torch.backends.cuda.matmul.allow_tf32 = False` (s5c_readout.py L547) before draw_sets (L549). draw_sets then rebuilds the pool with `bso.make_pool(K)` (L261) and the shadow draws with generator 7070+SEED (L266–269), both under TF32 off.
+- For CE the draws pass through the teacher softmax and multinomial (yardstick_seq.py L86–87), so the low-bit change flips tokens and everything after them. The D1 diagnostic shows that the two pools differ: the pool md5 is 718b0b1b… with TF32 on and 18eb45c8… with it off, and the loss gaps are 0.36–0.83.
+- So hP (L262) and hX (L269) hash streams that did not train the states. The overlap counts F_train, D_train, scored_train, sigma_train, F_shadow, D_shadow, scored_shadow and sigma_shadow (L270–273) do not measure what they are labelled.
+- A sequence that is in the real stream and also in a scored or scoring set passes the stop (L278–280) when it should stop the run. Its chance is small (independent generators; length-32 sequences from a temperature-4 teacher), but nothing in the record bounds it. I cannot say the defect cannot pass a run that should stop, so the sign is withdrawn.
+- The readings themselves do not read hP or hX. The defect is in the stop that guards their premise, not in a number they report.
+
+Musts for code_r17 (s5c_readout.py; run_s5c.sh where noted; TF32POOL M2–M4 in their smallest form for this task):
+1. s5c_readout.py L261 and L266–269: build the training pool and the shadow xsep draws under the flags the replay used, not under L547's TF32 off.
+   - Do it before L547, or inside a context that sets the image-default flags and restores them afterwards.
+   - The F, D, B and S draws (L249–253) stay TF32 off, as the contract says.
+   - Print the flags in effect at each of the two draws (d4_onestep.tf32_flags, L204).
+2. Tie the rebuilt pool to the replayed one, by either of these routes:
+   - The replay records md5(pool[0][:need]) and its flags in replay.json; this needs a d6_onestep.replay change, which moves the replay-writer pin (run_s5c.sh L46), so a fresh s5c_replay is then needed.
+   - Or the readout checks the rebuilt pool md5 against a GPU pin for CE seed 5 at TF32 on, established once and written into the contract.
+   On a mismatch, print a column-0 line containing INVESTIGATE (e.g. `INVESTIGATE POOL MD5 MISMATCH: got … want …`) and exit non-zero before any reading. On CPU (smoke) print it and flag it without stopping, as for the other GPU-only pins.
+3. run_s5c.sh L65's provenance grep: add the POOL MD5 / flags line, so the provenance shows which stream the overlap check hashed.
+4. Run the wrapper end to end on CPU (S5C_WRAP_SMOKE=1, YDEV=cpu, fresh directories) through `readout`, and print the overlap line with the flags (checklist FL30).
+Then a delta code audit of code_r17, tm5's R-H1b trace of the changed stop, and a re-sign at the new tree.
