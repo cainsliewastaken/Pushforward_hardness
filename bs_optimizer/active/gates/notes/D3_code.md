@@ -195,3 +195,20 @@ QUOTE: bs_optimizer/bench/rootR.py | Equals sqrt(sum z^2) to rounding wherever t
 BENCH_TREE: 825d6aef78683b0db006e489a99d27a10f864f06
 CODE: PASS
 SIGN gate=D3 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=93809a460ebdbe7c29380364ca64a0b9 bench_tree=825d6aef78683b0db006e489a99d27a10f864f06 runs=93ba0c30856f1bbec9eb77cb75391bd3 uses=06ac60178292fd86359a0dde42e1d875 items=R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H10,R-H13
+
+## Tree re-sign at 1d8de9de, code_auditor:cam (fork), 2026-11-30
+RULES_AT: 1919c28 HEAD: fb8f966 FRAME_DIFF: read
+Evidence: commit c12b9e2 moved the bench tree to 1d8de9de (installed wrap_common.sh, P7i2 r16, run_d6.sh r46d, S5COMMON r14). run_d6.sh changed (r46d, 64913aa2); it is in D3's USES only as a comment/docstring hit (D3 does not run it). No other D3 USES file changed; the walk reaches no new file. The code this task runs is unchanged and was audited at its last sign; this section only rebinds the tree.
+USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a2_steps.py a3_summary.py a5_line.py analyze.py bso.py d1_scale.py d3_scale.py d6_onestep.py diag.py measerr.py mse_gap_onestep.py mse_gap_sched.py mse_gap_sched_s5.json mse_gap_sched_s6.json muon_replay.py oh1.py oh1v4_summary.py p1_rough.py rootR.py run_a1late.sh run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_a2_steps.sh run_d1.sh run_d3.sh run_d6.sh run_oh1.sh run_tb.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py test_oh1.py validate_rootR.py yardstick_seq.py
+RUN: d3_repro | YCONMD5=93809a460ebdbe7c29380364ca64a0b9 ./run_d3.sh repro
+RUN: d3_states | YCONMD5=93809a460ebdbe7c29380364ca64a0b9 ./run_d3.sh states
+RUN: d3_onestep | YCONMD5=93809a460ebdbe7c29380364ca64a0b9 ./run_d3.sh onestep
+PLAN: d3_repro > d3_states > d3_onestep
+PASSMARK: d3_repro | D3 repro wrapper OK
+PASSMARK: d3_states | D3 states wrapper OK
+PASSMARK: d3_onestep | D3 onestep wrapper OK
+DECISION: whether the next design derives its scale by O4
+QUOTE: bs_optimizer/bench/d3_scale.py | Every count, resolvability, band, five-point "below" and branch-(a) guard rule is taken from the shared module measerr.py
+BENCH_TREE: 1d8de9de38ce2068d77b412b22fa2fb8adb23902
+CODE: PASS
+SIGN gate=D3 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=93809a460ebdbe7c29380364ca64a0b9 bench_tree=1d8de9de38ce2068d77b412b22fa2fb8adb23902 runs=93ba0c30856f1bbec9eb77cb75391bd3 uses=06ac60178292fd86359a0dde42e1d875 items=R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H10,R-H13

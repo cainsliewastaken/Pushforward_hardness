@@ -150,3 +150,25 @@ QUOTE: bs_optimizer/bench/run_d1.sh | mkdir -p "$(dirname "$OUTD")" || { echo "A
 BENCH_TREE: 8ecc4b23f3a2172ecdeff12a21c5121474390a83
 CODE: PASS
 SIGN gate=D1 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=62a588cb2c9641e18a9623e25661e0c6 bench_tree=8ecc4b23f3a2172ecdeff12a21c5121474390a83 runs=bcec6e9bfb4da818ac03b484faabbdcb uses=fbb23070171d31eb51fcb8488b528266 items=R-H1,R-H1b,R-H3,R-H10,R-H13
+
+## Tree re-sign at 1d8de9de, code_auditor:cam (fork), 2026-11-30
+RULES_AT: 1919c28 HEAD: fb8f966 FRAME_DIFF: read
+Evidence: commit c12b9e2 moved the bench tree to 1d8de9de (installed wrap_common.sh, P7i2 r16, run_d6.sh r46d, S5COMMON r14). run_d6.sh changed (r46d, 64913aa2; in D1's USES only as a comment hit, via run_d1.sh's 'built on run_d6.sh'). New walk hits, all mentions only, none imported or run by D1: measerr.py (d1_scale.py L371 comment 'INLINE COPY: replace by `import measerr`'; D1 keeps its inline E12 copy), d3_scale.py (named in measerr.py's docstring), a5_line.py (named in d3_scale.py's text). Declared; they are now bound. The code this task runs is unchanged and was audited at its last sign; this section only rebinds the tree and the new walk hits.
+USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a3_summary.py a5_line.py bso.py d1_scale.py d3_scale.py d6_onestep.py diag.py measerr.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py oh1.py p1_rough.py rootR.py run_a1late.sh run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_d1.sh run_d6.sh run_tb.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py validate_rootR.py yardstick_seq.py
+RUN: d1_repro | YLOSS=ce YSEED=5 YDEV=cuda YMODE=repro YOUT=$SCRATCH/hn_logs/bso_D1/d1_repro ./run_d1.sh
+RUN: d1_scale | YLOSS=ce YSEED=5 YDEV=cuda YMODE=scale YOUT=$SCRATCH/hn_logs/bso_D1/d1_scale ./run_d1.sh
+RUN: d1_ehat | YLOSS=ce YSEED=5 YDEV=cuda YMODE=ehat YOUT=$SCRATCH/hn_logs/bso_D1/d1_ehat ./run_d1.sh
+PLAN: d1_repro > d1_scale > d1_ehat
+PASSMARK: d1_repro | D1 OK
+PASSMARK: d1_scale | D1 OK
+PASSMARK: d1_ehat | D1 OK
+PLAN: d1_smoke_cpu (login CPU, env CUDA_VISIBLE_DEVICES= YDEV=cpu, θ_150; pass: D1 SMOKE OK; SCORED line + RUNS row before the GPU labels) -> d1_repro (pass: REPRO OK, D1 REPRO OK, then wrapper D1 OK | stop: REPLAY DOES NOT REPRODUCE, INVESTIGATE, ABORT, PROVENANCE CHANGED, exit ≠ 0) -> d1_scale (pass: D1 SCALE OK, D1 OK | stop: INVESTIGATE, ABORT, PROVENANCE CHANGED, exit ≠ 0) -> d1_ehat (pass: D1 EHAT OK, D1 OK | stop: INVESTIGATE, ABORT, PROVENANCE CHANGED, exit ≠ 0). Wrapper prints D1 OK only after exit 0 and an unchanged provenance (run_d1.sh L79–82); scale/ehat refuse to start unless the repro provenance ends D1 OK with the same d1_scale.py md5 (L67–71).
+PLAN: d1_repro > d1_scale > d1_ehat
+PASSMARK: d1_repro | D1 OK
+PASSMARK: d1_scale | D1 OK
+PASSMARK: d1_ehat | D1 OK
+DECISION: whether a Muon-direction design derives its scale by O4
+QUOTE: bs_optimizer/bench/d1_scale.py | INLINE COPY: replace by `import measerr` (bench/measerr.py, the shared module staged as held/D3/code_r33/bench_measerr.py)
+BENCH_TREE: 1d8de9de38ce2068d77b412b22fa2fb8adb23902
+CODE: PASS
+SIGN gate=D1 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=62a588cb2c9641e18a9623e25661e0c6 bench_tree=1d8de9de38ce2068d77b412b22fa2fb8adb23902 runs=bcec6e9bfb4da818ac03b484faabbdcb uses=1ecd81b5b0f0d772b62ed7ad1b09a155 items=R-H1,R-H1b,R-H3,R-H10,R-H13
