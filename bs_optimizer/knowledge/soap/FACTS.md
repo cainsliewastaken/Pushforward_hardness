@@ -487,7 +487,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
   - Interaction X: −0.00698 (θ_150) and +0.00642 (θ_500).
 - **Memory share I : max(O, 0):** 0.954 in nats (means over the states), 0.927 in shares (per state 0.983 and 0.872).
 - **Fixed-order readings (stated, not resolved):** I at P0 with O at I0 gives 0.947 (nats). I at P1 with O at I1 gives 0.932. Every reading puts the information part above the operator part at both states.
-- **The gradient SOAP's memory reads:** cos(m, $g_D$) is 0.049 at θ_150 and 0.075 at θ_500.
+- **The gradient SOAP's memory reads:** cos(m, $g_D$) is 0.049 at θ_150 and 0.075 at θ_500. *(Label, knowledge admin km3, 2026-11-30): extended to six states, with the same values at these two, in F22.*
 - **CG and corner c (code audit `$SCRATCH/hn_logs/held/P2/CODE_AUDIT.md`, no code bug):** the relative residual after 250 iterations is 3.41 (θ_150) and 0.77 (θ_500) for corner c, against 0.053 and 0.072 for corner d. m has 8.1% (θ_150) and 2.5% (θ_500) of its norm in the exact symmetry null directions of $G_D$, and the system is badly conditioned. So **corner c is a stand-in, a CG(250) iterate on m, not $-G_D^+m$**; corners a, b and d are unaffected ($g_D$ and d converge with the same operator). **Label (2026-11-29): O at both states rests on corner c, which is not a $G^+$ solve (theory/ESTIMATORS.md E9):** $m$ has components along $G$'s exact null directions (attention q/k and v/o symmetries, LayerNorm scale) that $g_D$ does not, so CG on $m$ does not converge. The fix (project $m$ onto range($G$) before the solve) is required before any F20 rerun or P5 uses O.
 - **O at θ_150 (0.001126) is undetermined in sign:** it is smaller than corner c's own uncertainty (c = 0.006499 enters O with weight ½). I moves by at most about 5%. At θ_500, c (0.000622) is small against I and O.
 - **Edge binding (P2 after-run, theory admin):** at θ_150, corners b, c and d are on the region's edge ($m$ 0.9965 / 0.9765 / 0.9764), and at θ_500 corner d is ($m$ 0.9857). So O at θ_150 (d − b = −0.0024 at fixed I1) compares which ray reaches lower inside the region estimate, not the operator's value alone, and I at θ_150 is also set by the region estimate. Label: **O and I at θ_150 are edge-bound** [KG3].
@@ -550,6 +550,26 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 **Predictions:** scored by the theory admin (SCORED: P1_rough_choice, P1_rough_direction; commit c687ad2).
 
 *Source:* `inbox/merged/2026-11-30_1220_knowledge-admin_P1-rough-fact-draft.md` (merged by knowledge admin k5, 2026-11-30).
+
+
+## F22. The gradient SOAP's memory reads, at six states: cos(m, g_D) along published SOAP on CE (measured; D3 rev 3.6, d3_onestep; extends F20)
+
+**Labels:** measured; **1 seed (5), 6 states, CE, preliminary, single-problem** (synthetic teacher-sequence bench). $g_D$ is the gradient on the 1024-sequence set D (seed 31001), a stand-in for $\bar g$ (KG1). $m$ is SOAP's bias-corrected first moment at the state (it includes step k's batch).
+
+| k | 105 | 150 | 305 | 500 | 545 | 585 |
+|---|---|---|---|---|---|---|
+| cos(m, $g_D$) | 0.048 | 0.049 | 0.009 | 0.075 | 0.121 | 0.160 |
+| d3.log line | L22 | L29 | L36 | L43 | L48 | L55 |
+
+- **Settings:** published SOAP (`soap.py` md5 d90c23e2…, unmodified), CE, rate 0.025 (F1c's tuned rate), K 600, linear decay; states rebuilt bit-exact against the saved states (d3.log L14–L19) and F1c's trajectory checked at 58 held-out points, max rel 0 (L13); TF32 off (L20).
+- **Consistency with F20:** F20 gives 0.049 at θ_150 and 0.075 at θ_500; F22 gives the same values at those two states (L29, L43).
+- **Relation to F4 (not a contradiction):** F4 measures the error energy $|m-\bar g|^2/|\hat g-\bar g|^2=0.20$, not the angle. Its own along-$\bar g$ component (−1% to −8% of $|\bar g|$) gives $m\cdot\bar g\approx0.95|\bar g|^2$, so cos(m, $\bar g$) ≈ $|\bar g|/|m|$; a cosine near 0.05 needs only $|m|\approx20|\bar g|$, which fits a small F4 ratio when batch noise dominates the signal. F4 is one state at rate 0.02, step 105, preliminary, with no saved log. The log here does not print $|m|$, $|g_D|$ or $|\hat g|$, so the size of $|m|/|g_D|$ is not measured.
+- **Provenance:** log `$SCRATCH/hn_logs/bso_D3/d3_onestep/d3.log` md5 0ab992b2e93e98a08118a19e8d12e148; `res/results.json` 1bc30d3da2d35878ed068a04153a94ce; `provenance.txt` 60e8ca03c7bd127182840c5d2a62a0fa (host login03, A100-PCIE-40GB, git f1d62806, clean scoped tree, check_repro `check_repro_2026-12-01_030804_92676_0Lib_login03.log` REPRO_RESULT 1.3642). Code md5s (d3.log L4–L12): `d3_scale.py` b54f8005…, `bso.py` 6e264a04…, `measerr.py` 4fda6844…, `rootR.py` 9cdfc153…, `series.py` 3ee90f93…, `yardstick_seq.py` 4e4526aa…. Pinned contract `active/inbox/2026-11-30_1810_active-admin_D3-o4-scale-on-soap-rev3.6.md` md5 93809a460ebdbe7c29380364ca64a0b9. RUNS rows d3_repro / d3_states / d3_onestep (L491–L493) and the knowledge read L495.
+- **Status:** measured; open (why the cosine is this small is not measured, see below).
+
+*Interpretation (marked; the theory side's reading, not a fact):* tm5's R-H2b diagnosis of D3's η*_B misses (`active/gates/notes/D3_theory.md` L478, md5 244a0449…) reads the small cosine as the reason O4's scale with m in the numerator is 5.7–17.6× the set-D scale: u is SOAP's preconditioned m, so m·u is m's self-projection while $g_D$·u is small. The design-side record is the D3 design fact (`active/inbox/2026-11-30_1920_knowledge-admin-km3_D3-onestep-fact.md`).
+
+*Source:* knowledge admin km3, from the d3_onestep log, 2026-11-30, after tm5's SCORED lines (commit 0b0bae8).
 
 
 ## FL1. The flop convention: matrix products only, in units of F = one forward pass on the batch (computation and ruling; not a measurement)
