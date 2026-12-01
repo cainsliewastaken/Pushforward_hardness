@@ -49,3 +49,51 @@ SIGN gate=BENCH2 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:
 ROW: FAIL
 SIGN gate=BENCH2 role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=0bc361dd2ce50c93132e963e1d4d1933 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 Required fixes: 1. S1 (above).
+
+# BENCH2 rev 2 — CLOSED ADMIN (closed_admin:cm fork), delta on structural S1, 2026-11-30
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md, md5 638d357183eff166b16a645e0973718a (checked); diff against rev 1 (0bc361dd…) read in full. Brief: COORD term 2 (socket 1946880, ROSTER.json at HEAD 3707f25).
+RULES_AT: 1919c28 HEAD: 6e70ddf FRAME_DIFF: read
+Frame diff: CHARTER appendix L401–L409 and SWARM_SETUP structural/wording rule (unchanged since rev 1's note). node/note_lint.py still absent at HEAD; no lint run.
+
+## S1 (STRUCTURAL, R-H4): FIXED
+- Quote (rev 2 "Reference settings per problem"): "**Muon / aux-Adam split** follows the published usage (muon.py L49–58, L152–158): hidden weight matrices to Muon; input layer, output head, embeddings, biases and gains to the auxiliary Adam."
+- Checked against the pinned muon.py (md5 94073fa1508c12445c0ffe369281d84b, read-only):
+  - L37 `if update.ndim == 4: # for the case of conv filters` with `update.view(len(update), -1)`, and docstring L56–58 "Hidden convolutional weights can be trained using Muon by viewing them as 2D and then collapsing their last 3 dimensions". P-cls conv2 and conv3 (4-D, hidden) go to Muon and are flattened by L37; conv1 (the input layer) and the head go to aux. This matches the docstring's "Muon should only be used for hidden weight layers".
+  - L152–153 `hidden_matrix_params = [... p.ndim >= 2 and "embed" not in n]` and `embed_params = [... "embed" in n]`. P-lm puts the block 2-D matrices in Muon, and the tied embedding/head (one parameter, "embed" group) plus the position embedding in aux. Matches.
+  - P-dyn: a 3-D (out, in, k) tensor is not flattened by L37; zeropower_via_newtonschulz5's batched `X @ X.mT` would orthogonalise per output channel. The contract stores each kernel as a 2-D (out, in·k) parameter viewed to 3-D in the forward, so Muon sees the docstring's collapsed 2-D view with muon.py unmodified. The same parametrisation is used for every optimizer, and its effect on SOAP's preconditioning (out × in·k) is disclosed. It is labelled "Muon reference, README conv view". Not a modification of the published reference: a model parametrisation, disclosed, held equal across arms.
+- The split is fixed as "the reference split, not a tuned choice", and it goes on every result's labels (Lookups). The reference arm is now determined.
+
+## Changed items (rev 1 → rev 2)
+1. Lane plan with code rules (pass/stop markers; scoring pauses out of node time; ≤15% buffer). STRUCTURAL per CHANGES 1; compute and node rules are the active admin's (R-H10). On the closed row:
+   - R-H9: PASS. Stop markers (INVESTIGATE, FAIL, non-finite) halt; they close nothing.
+   - R-H4: PASS with WORDING N2. `B2 EDGE-LIMIT` after at most two edge extensions leaves the best rate at an edge. That rate is not "swept until the best rate is inside the range", so the result must be labelled not tuned.
+2. Reproduction check per problem, deliverable 1(ii) (`check_repro_b2.sh`, value pinned after its first run). STRUCTURAL per CHANGES 2. R-H13 is the active admin's; closed row: not a repeat (new problems), nothing closed. PASS.
+3. Muon via P6 rev 7.1's signed step rules (sweepM.sh A→B→C). R-H0c: reuses signed rules on new problems; no measured cell is repeated (no RUNS row on these problems, as before). PASS.
+4. Deliverable 3: 2 states (15% and 50% of K), seed 5, labelled preliminary. R-H11 PASS (rev 1 W5 fixed).
+5. Decision (b) removed as settled by CHARTER L408. Checked: L408 "every fact and finding is single-problem and is labelled so". PASS.
+6. P-dyn 5 conv layers, 16 289 weights, 3.3e7 flops; F1c paired SEs; data-file md5s in provenance; deferral reasons. WORDING, as classified. No closed-row effect.
+
+Rev 1 WORDING items: W1 fixed (H1 "carried as the method only ... a hypothesis"); W2 fixed (Theorem 3; "Theorem 2's closed form holds only for one hidden layer"); W3 addressed (CAL6 G5 cited, ON_HOLD L152; see ruling N3); W4 fixed (scout rev 1.3, 437e061a…); W5 fixed (item 4 above).
+
+## R-H0p (changed lines): PASS
+- The split is the published reference's usage, not a design option or a bar.
+- The P-dyn parametrisation is disclosed and held equal across optimizers.
+- The lane-plan rules decide nothing about the theory.
+- "Per-mode CE statements are not proved (§8 L189); deliverable 3 respects that" agrees with BEST_STEP L189.
+- No §8 claim; no reference treated as a threshold.
+
+## Row (changed parts)
+- R-H0c: NOT_DONE_BEFORE (unchanged).
+- R-H9 PASS. R-H14 PASS (new item). R-H5 PASS (Lookups now cite CAL6 G5, P6 rev 7.1's rules, scout rev 1.3). R-H1 PASS. R-H3 PASS. R-H4 PASS (S1 fixed; N2 wording). R-H11 PASS.
+
+## WORDING (non-blocking; apply at the next structural revision or in the RUN-line note)
+N1: "README L56–58" — the pinned muon dir has no README (COMMIT, LICENSE, muon.py). The quoted sentence is muon.py's docstring, L56–58. Correct the cite and the label "README conv view" → "muon.py docstring conv view".
+N2: State that a `B2 EDGE-LIMIT` outcome is labelled "edge-limited, not tuned (R-H4)" and is not filed as a tuned reference until an extension is signed.
+N3 (closed admin's ruling on W3): per-problem facts add a problem axis. By themselves they meet no OH entry's settle condition (each OH settlement asks for that direction's own arms at 3 seeds, several states or sizes, both losses). An OH contract may draw on them only by citing them and saying why they bear on its condition.
+
+VERDICT: PASS
+QUOTE: bs_optimizer/closed/SUMMARY.md | nothing about any optimizer direction is closed [C6].
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=BENCH2 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=638d357183eff166b16a645e0973718a items=R-H0c
+ROW: PASS
+SIGN gate=BENCH2 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=638d357183eff166b16a645e0973718a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11

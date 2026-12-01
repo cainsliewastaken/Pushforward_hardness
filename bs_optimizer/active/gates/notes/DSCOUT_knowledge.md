@@ -75,3 +75,59 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=DSCOUT role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=437e061ab98567867ff9146bf0f28f71 items=R-H0b
 ROW: PASS
 SIGN gate=DSCOUT role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=437e061ab98567867ff9146bf0f28f71 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## km2: rev 2 (4f1013dc4a5c9e6634bb2ebad749e387), delta round (2026-11-30)
+
+RULES_AT: 1a605cf HEAD: 6e70ddf FRAME_DIFF: read
+
+Frame diff since 1a605cf: CHARTER +9 lines, SWARM_SETUP +12 lines. Bearing on this note: "Structural vs wording vs code" (only STRUCTURAL changes get a round), "Do not optimize for one problem", and the owner's answers at L409. None changes a knowledge-row verdict below.
+
+RULINGS:
+- BEST_STEP l.9 "There is no ball, damping, radius, fraction or trust level": obeyed. The cap is "the edge of R by a rough labelled estimate" (rev 2 L15).
+- BEST_STEP l.23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels": obeyed. Per-direction gains are removed ("theory decides against", L30), Gaussian-model constants are OWNER QUESTION 4 (L42), and the 5W weighting is "a design choice, not the theory's step" (L14, CHARTER L409).
+- BEST_STEP l.189 "The per-mode form of the expected residual for cross-entropy" (not proved): obeyed. No candidate claims a per-mode χ on CE.
+- BEST_STEP l.191 "Anything about more than one step or about the final loss" (not proved): obeyed. "end loss not predicted (F17, L191)" (D3), and every row is one-step.
+
+R-H0p (whole rev 2): PASS.
+- The cap is the edge of R, estimated and labelled.
+- M-c is labelled a design choice.
+- D2 has no Thm 5W target and is held for a statement ("needs a statement first", L27).
+- Muon and SOAP are "references, not a bar" (L10).
+- F20's 0.954 is now "an upper limit with full-data information, not a gain" (L10, L33). This is the right reading of F20.
+- No estimator is named as a theory object.
+
+Round-1 WORDING items against rev 2 (all 7 applied):
+1. Flop unit: rev 2 L16 "Cost unit: F = F_FWD = 1.51e8 flops (bso.py:53–54; …); SOAP 4.14 F = 1×; … O4 (+2–3 F) +0.48–0.72×; r_lin 3.0 F, +0.72× fresh, +0.07× carried at L = 10; K CG +0.48K–0.72K×". Recomputed: 2/4.14 = 0.483 and 3/4.14 = 0.725; r_lin 3.0/4.14 = 0.725, and /10 = 0.072; D4 = 1 + 0.48–0.72 + 0.07 = 1.55–1.79 ("1.55–1.8×"); D1 = 0.83 + 0.48–0.72 + 0.07 = 1.38–1.62 ("1.4–1.6×"); D8 250/4.14 = 60.4 ("≈ 60×") and 1075/4.14 = 259.7 ("≈ 260×"). One unit throughout. CONFIRMED.
+2. F21 per direction: L15 "CE median 1.158, max 2.036 (1/40 outside [1/2, 2]); MSE along SOAP's step 2/20 out (max 2.145); MSE along GN 9/20 out (max 28.15); Muon's direction unmeasured; the 10-step carry was 0.4–2.6× off fresh". These match F21's r_lin column (CE "median 1.158, max 2.036, out 1"; MSE SOAP "1.142, 2.145, out 2"; MSE GN "1.71, 28.15, out 9") and the OH1 v2 observation. CONFIRMED.
+3. MF2: L10 "MF2 rows at equal flops (RUNS L448–449, not yet a fact): CE −0.1713, MSE −8.6821, 3/3 seeds". Numbers CONFIRMED against MF2 (knowledge/muon/FACTS.md L242 onward, written after rev 2 and not yet committed). See W-a.
+4. R10/R11: L10 "(R9, R11)", "R10", L45 "Requests: R9, R10, R11". CONFIRMED.
+5. P7 L: L14 "L = 10 is a default (… could not read L at k = 500/550; 4 of 15 solves converged), not a finding". Matches RUNS L447. CONFIRMED.
+6. L10 "CE tie (+0.0043, SE 0.016, 3 seeds; …)". Recomputed from R10's paired values −0.0229 / +0.0333 / +0.0026: mean 0.0043, se 0.016. CONFIRMED.
+7. L10 "MSE 2.7–2.8× worse (2 seeds …)". From RUNS L387–390, 11.3533/3.9891 = 2.85 and 10.6270/3.9337 = 2.70. CONFIRMED, though 2.85 rounds to 2.7–2.9 (see W-c).
+
+STRUCTURAL changes in rev 2 (CHANGES 1–2), checked on this row:
+- Ranking rule (ii) puts memory rows first because of F20, and says so with F20's label: "(an upper limit, CE, 1 seed)". Under R-H11 a preliminary fact is kept out of explanations. Here it sets the order of what to measure first and explains nothing, so: PASS, with the label carried.
+- (iii) weighs the measured M-b result with its seed counts (CE 3 seeds, MSE 2 seeds): PASS.
+- D2's reclassification rests on theory, not on facts: no knowledge item.
+
+New findings (all WORDING, none STRUCTURAL):
+- W-a: MF2 is now a fact. Cite "MF2 (preliminary, single-problem)" in place of "RUNS L448–449, not yet a fact" once it is committed.
+- W-b: L16 cites "knowledge FLOP_RULING_2026-11-30", but there is no such file or fact in knowledge/. The ruling is cited in bench code (a1late.py:178, oh1.py:103–105) and in P7_code.md. Cite where it is, or ask knowledge to record it as a fact; I can file it.
+- W-c: "2.7–2.8×" is 2.70 / 2.85 by seed. Write "2.7–2.85×" or "≈ 2.8×".
+- W-d (for the coordinator / am2, not this contract): DSCOUT_active.md's DECISION line still carries rev 1.3's text ("~250 F/step CE, ~1075 F/step MSE"). That string is not verbatim in rev 2, whose L5 reads "~250 F/step CE ≈ 60× SOAP, ~1075 F/step MSE". The active note's DECISION must be updated to rev 2's text, or the gate will not match it.
+
+R-H0b: PARTLY_MEASURED. What is measured is cited with its labels (F20, MF3, MF2 rows, F21, F3/F16/F17, OH1 v4, P7). Every candidate's one-step gain is [open], as the contract says.
+R-H0b+: PASS. Every cost and fact in the table was checked against the facts and rows above.
+R-H2: PASS. "rough labelled estimate", estimate-relative F21.
+R-H11: PASS. Seeds and labels are on every number; the ranking's use of F20 is labelled.
+R-H12: PASS. Each cited number traces to a fact or RUNS row. W-b is a citation slip, not an untraceable number.
+R-H14: PASS. New item.
+R-S1: PASS.
+R-S2: PASS.
+
+DECISION: which 2–3 designs get contracts next, after OH1 (~250 F/step CE ≈ 60× SOAP, ~1075 F/step MSE
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | (series_flops, F): r_lin 3.0, k12 30.5, k24 72.0, carry 10.6, k32 106.3
+R-H0b: PARTLY_MEASURED
+SIGN gate=DSCOUT role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H0b
+ROW: PASS
+SIGN gate=DSCOUT role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2

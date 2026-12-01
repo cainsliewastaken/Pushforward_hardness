@@ -333,3 +333,11 @@ The active note (P6_active.md) must hold exactly this RUN-line set (18 lines) an
 BENCH_TREE: f15cb84c54181d4f809527de8357b095662128cf
 CODE: PASS
 SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 bench_tree=f15cb84c54181d4f809527de8357b095662128cf runs=34f56a7c73729960fbae7a01891a9d82 items=R-H1,R-H1b
+
+## Re-sign at bench tree a8d76970 after the MSEgap install (code_auditor:cam fork, 2026-11-30)
+RULES_AT: 1919c28 HEAD: 6e70ddf FRAME_DIFF: read
+Frame diff since 1919c28 read (CHARTER appendix 2026-11-30 node, staging, R-not-the-focus, structural/wording/code, approval-before-node, smokes-on-login, GPU-fill, masters, do-not-optimize-for-one-problem entries; SWARM_SETUP 0c housekeeping and the run-plan rules); none changes what a code signature binds under the installed gate v5.1. Commit 7195553 installed MSEgap's code; the tree diff f15cb84c..a8d76970 touches only oh1.py, run_oh1.sh, mse_gap_onestep.py, mse_gap_sched.py, mse_gap_sched_s5.json and mse_gap_sched_s6.json. The file closure of this task's RUN commands (entry sweepM.sh, computed with gate_check's import/name-reference rule over the installed bench) contains none of these files; the textual mentions of oh1.py in a1late.py, tb_split.py and p1_rough.py are comments (flop-convention citations), not imports. Contract md5 and RUN lines are unchanged since the last CODE SIGN, so this sign carries that audit to the new tree with only bench_tree changed.
+QUOTE: bs_optimizer/bench/sweepM.sh | # same harness (bso.py), seeds 5 6 7, pool, held-out set, end/floor, repro gate, clean-tree check, per-process timeout and
+BENCH_TREE: a8d7697095071958036aa54d894c582c66a1a51c
+CODE: PASS
+SIGN gate=P6 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 bench_tree=a8d7697095071958036aa54d894c582c66a1a51c runs=34f56a7c73729960fbae7a01891a9d82 items=R-H1,R-H1b

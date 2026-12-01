@@ -36,3 +36,26 @@ SIGN gate=BENCH2 role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract
 4. (wording, carry with the next revision) P-dyn: Theorem 2's closed form is for one hidden layer of tanh; for 4 conv layers Theorem 3's layer-by-layer sources apply (L22). P-lm: theory/H1_removable_sources.md was derived for the yardstick's pre-LN model; say it is carried as the method, with the root-test estimate as the number (L21). Scout cited as rev 1.2; latest is rev 1.3 (L5).
 
 CONSOLIDATED: PENDING (theory tm3, closed cm, knowledge km2: no SIGN on 0bc361dd at HEAD 7737793; active BLOCK on findings 1–2)
+
+## Round 2 (rev 2; am2 signing fork, did not write it)
+RULES_AT: 1a605cf HEAD: 7195553 FRAME_DIFF: read (unchanged since round 1: CHARTER L401–L409, SWARM_SETUP +12)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md
+DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md | Node time = the longest packed lane + buffer ≤15%
+Verified md5 638d357183eff166b16a645e0973718a at HEAD 7195553.
+R-H0p (whole rev 2): PASS. Readings unchanged and allowed (R=ℝ^P for P-cls by Theorem 1.3; root-test estimates labelled; H1 carried as method only, a hypothesis at P-lm's depth, L24; P-dyn sources layer by layer by Theorem 3, Theorem 2 only for one hidden layer, L25; per-mode statements only where squared error, §8 L189 respected, L23/L25; references published, unmodified, no bar). New structural item (Muon/aux split per published usage; 1-D conv kernels stored 2-D so muon.py sees the README's conv view, same parametrisation for every optimizer, disclosed, L19) is a reference-setting choice, disclosed and labelled — allowed.
+Round-1 findings against the diff:
+- F1 (blocking) RESOLVED: dependent steps are code rules with pass/stop markers (SOAP/Adam edge extension ≤2, marker-driven; Muon A→B→C as P6's signed sweepM.sh rules), L29; no mid-session agent decisions (L27); scoring after the session (L33); node time = longest packed lane + buffer ≤15%, released at plan end (L33); node requested only with the measured lane plan (L34, L406); first session one problem (P-cls). Arithmetic: ≈60 lines × ≲4 min = 240 GPU-min / 4 lanes ≈ 60–64 min, ×1.15 ≈ 1.2–1.25 h per problem; ×3 ≈ 3.7 node-h — checks.
+- F2 (blocking) RESOLVED: bench/check_repro_b2.sh per problem (seed 5, SOAP fixed rate, 30 steps, END pinned, REPRO OK at each session start), L28(ii).
+- F3 RESOLVED: F/step per optimizer per problem measured in deliverable 1(iii) before any node (L28, L35).
+- F4 RESOLVED: Theorem 3 vs 2 (L25), H1 as method only (L24), scout rev 1.3 cited (L5).
+New, non-blocking (for the measured RUN PLAN, not this contract):
+- N1: lanes 1–2's edge extensions run 0–2 rounds (0–6 lines each) while lanes 3–4 run Muon's sequential steps; the measured lane plan must place lines so that no GPU idles beyond the ≤15% buffer whichever extension count occurs (e.g. Muon lines or spare grid lines movable across all four lanes), or size node time on the expected case and release early. 
+- N2: the pinned REPRO value is device-specific; pin it on the device class the session's runs use (login-node GPU vs A100 node), as check_repro.sh does.
+R-H00: PASS. Decisions (a), (c) named; (b) settled by L408 and dropped with reason; precision and effort stated; cost and node plan admissible under L404–L406.
+SIGN gate=BENCH2 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=638d357183eff166b16a645e0973718a runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+R-H0a–c (proposer) / Needed?: PASS (L37–40; CAL6 G5 distinguished). R-H5: PASS. R-H6: PASS (reference split from muon.py/README, disclosed). R-H8: PASS (numbers from facts, labelled; cost in flops and wall). R-H10: PASS (login-node smokes/repro/timing first; runq + gate; owner yes + account per node; release at plan end). R-H13: PASS (per-problem repro check). R-H14: PASS (new item). R-S3: PASS.
+ROW: PASS
+SIGN gate=BENCH2 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=638d357183eff166b16a645e0973718a items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tm3, closed cm, knowledge km2: no SIGN on 638d3571 at HEAD 7195553)

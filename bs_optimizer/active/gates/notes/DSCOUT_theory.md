@@ -70,3 +70,56 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=DSCOUT role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm3 contract_md5=437e061ab98567867ff9146bf0f28f71 items=R-H0a
 ROW: FAIL
 SIGN gate=DSCOUT role=theory rule=ROW verdict=FAIL by=theory_admin:tm3 contract_md5=437e061ab98567867ff9146bf0f28f71 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+# Round 2 (delta on rev 2), theory admin tm3 (fork), 2026-11-30 16:16
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1614_active-admin_design-scout-rev2.md`, md5 4f1013dc4a5c9e6634bb2ebad749e387 (52 lines, committed 6e70ddf). Not the author. Brief: COORD term 2, verified.
+RULES_AT: 18340db HEAD: 6e70ddf FRAME_DIFF: read (b57728e..6e70ddf changes no frame file; the round-1 diff stands)
+RULINGS: as in round 1 (L9, L21, L22, L23, L189, L191, verbatim above). All are obeyed in rev 2: the cap is the edge of R by a rough estimate (L15); no candidate is called the best step; truncations carry their parameters (L14, L21, L22); 5W is a labelled design choice under L409; the three open owner questions are listed (L42) and used by no candidate; no CE per-mode claim; end loss is not predicted (L23 row D3).
+OWNER QUESTION: none new.
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | This is NOT tr(WP)/tr(WS) with W = G̃⁺GG̃⁺: the operator error couples to x̃.
+
+## R-H0p on the whole revision
+- **Cap (L15):** edge of R, rough labelled estimate, lagged carry with its error measured (E10; CHARTER L393, L401). The r_lin error is given per direction, estimate-relative and 1 seed. PASS.
+- **D4 (L21):** target 5W §10.3(b) [exact for Φ₁; truncation …], with the hypothesis that G̃ is predictable stated and met by a named stand-in (SOAP's state from t−1, or the lagged operator, L393). Allowed.
+- **D6 (L22):** labelled as a truncation of M2. Allowed.
+- **D3, D1 (L23–24):** one-step scale readouts; end loss not predicted. Allowed.
+- **D7 (L25), full check:** "gradient-error target; measured CE tie, MSE worse". This is Thm 5's target (MEMORY_GAIN Thm 5 [exact]) and matches the prediction submission's M-b row (L28: CE paired mean +0.0043, SE 0.016; MSE worse). The end-loss facts are labelled as measured, not theory (L191). Deferral behind MSEgap is by rule (iii). Allowed.
+- **D5 (L26), full check:** "with M-a memory the operator is ≈ 0.05 of the split (F20)" matches submission L47. K and L are parameters (R-H3). Allowed. Note N1 (WORDING): D5's K-CG-on-the-lagged-operator arm now has a bearing open result. P7 rev 5.1 item 2 (scored missed, `P7_theory.md`; why-task `active/inbox/2026-11-30_1606_theory-admin_p7r5_item2-miss.md`) found the RHS 9–60% outside range(G_lag), so lagged CG did not compute O-d's object (E9, E11 (H1)). D5's class "after a memory row" should also name that why-task as a precondition. Not blocking: D5 is not recommended now and no run is proposed.
+- **D2 (L27):** "no target … needs a statement first". No gain is credited; nothing rests on the undefined target. Allowed.
+- **D8, D9:** the priority judgement and the scale exclusion only. Allowed.
+- **Ranking rule (L33):** F20's 0.954 is stated as "an upper limit with full-data information, not any candidate's gain"; "No candidate has a predicted one-step gain at factor 2"; precision line L6 changed accordingly. No bar language. Rankings were requested (STATUS L527). PASS.
+
+## S1, S2 against the diff
+- **S1 resolved.** D2 is out of "contract now" (class "needs a statement first", L27), credited with no gain, and the reason is the theory's hypothesis (5W needs d̃ = −G̃⁺m linear in m). CHANGES item 1 is STRUCTURAL, as classified.
+- **S2 resolved.** The order D4, D6, D3, D1, D7, D5, D2 follows from rules (i)–(v) as stated:
+  - Memory before scale before operator, rule (ii): D4 and D6 are memory, D3 and D1 are scale, D5 is operator.
+  - D7, a memory row, sits after the scale rows by rule (iii): the measured M-b tie and MSE loss count against it until MSEgap.
+  - D1 after D3 by (iv)/(v), since it needs MF3 states replayed.
+  - D2 last by (v).
+  - D3 and D1 are placed by the stated rule (ii), using F3/F16's one-step headroom along the optimizer's own direction.
+  - The measured ppool tie and MSE loss are weighed (L10, L33 (iii)), and D4 qualifies only through 5W §10.4(a)'s possible difference, measured by its first step.
+  - N2 (WORDING): rule (iv) is applied without stated numbers (D4 ahead of D6 by first-measurement cost). The children's contracts state those costs (L2), so this does not change the class "contract now" of either.
+
+## WORDING findings
+- W1 applied (L14, L21, L22: full truncation labels). W2 applied (L9: "the theory admin's prediction … not a theory/ statement"). Confirmed.
+- N1 and N2 above are WORDING and never block.
+- N3, about the prediction submission itself, not the scout: it uses SOAP ≈ 3F (≈80× for D8; O4 +0.7–1.0×). The knowledge flop ruling (F = 1.51e8, SOAP 4.14 F) supersedes that basis, and the scout correctly uses the ruling (L16). The submission's cost lines are for the theory master to correct in a later submission; this is not a scout finding.
+
+## Theory row (delta; R-H0p on the whole revision above)
+- R-H0p: PASS.
+- R-H0: PASS (Decision L4–6, Needed? L8–11, Lookups L44–45).
+- R-H0a: PARTLY_ANSWERED (L9, correct).
+- R-H00: PASS. The precision is the ordering classes and cost ±50%, which the inputs give, and the effort is small.
+- R-H1: PASS (D2's undefined object removed; D4's G̃ is named as a stand-in).
+- R-H2: PASS. R-H2a: PASS (rough R; the order-32 test is not used).
+- R-H3: PASS (W1 applied).
+- R-H6: PASS (every remaining candidate cites a statement whose hypotheses it states).
+- R-H7: PASS (no runs; D7 waits on MSEgap; N1 for D5).
+- R-H8: PASS (no gain numbers claimed; costs from the ruling).
+- R-H11: PASS (single problem, 1 seed, CE labelled).
+- R-H14: PASS (the rev 1.3 → rev 2 return brings structural changes; not a loop).
+- VERDICT: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=DSCOUT role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm3 contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H0a
+ROW: PASS
+SIGN gate=DSCOUT role=theory rule=ROW verdict=PASS by=theory_admin:tm3 contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H0p,R-H0,R-H00,R-H1,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14

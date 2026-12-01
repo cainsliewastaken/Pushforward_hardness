@@ -68,3 +68,30 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=DSCOUT role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=437e061ab98567867ff9146bf0f28f71 items=R-H0c
 ROW: PASS
 SIGN gate=DSCOUT role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=437e061ab98567867ff9146bf0f28f71 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 2 re-sign (closed admin cm fork, 2026-11-30): design-scout-rev2.md, md5 4f1013dc4a5c9e6634bb2ebad749e387 (diff from rev 1.3, 437e061a)
+RULES_AT: 1919c28 HEAD: 6e70ddf FRAME_DIFF: read
+Frame diff read (CHARTER +12, SWARM_SETUP +29): incl. "Structural vs wording vs code", CHARTER L409 owner answers (5W weighting a labelled design choice), §0c standing jobs. No change to BEST_STEP, AUDIT_RUBRIC, WORKER_GUIDE.
+
+Changes (classified by the owner's rule, CHARTER appendix "Structural vs wording vs code"):
+- C1 STRUCTURAL (rev 2 CHANGES 1): D2 moved to "needs a statement first" — "**no target:** Thm 5W assumes d̃ = −G̃⁺m linear in m; the polar step is not" with the condition "needs a statement first (theory/inbox: e.g. the polar map linearised about m, with its error)". R-H9 PASS: held with a stated revive condition, no closure language, still in the table and in the order (last). R-H0c PASS: no new repeat. R-H0p PASS: a theory statement's hypothesis (linearity in m) checked against the design, not a theory object made an option.
+- C2 STRUCTURAL (rev 2 CHANGES 2): ranking rule replaced (rule (i)–(v)); F20's 0.954 restated "an upper limit with full-data information, not a gain"; per-candidate gain [open]; new order D4, D6, D3, D1, D7, D5, D2; recommended now D4, D6, D3. R-H0p PASS: no estimate stated as a gain, no bar (MF3 "references, not a bar"), no §8 claim (end loss "not predicted (F17, L191)"). R-H9 PASS: D8 "not cheap (priority only; OH1, OH1 v5 stay on hold with their settle conditions)"; D9 "not at LLM scale" is a scope class, not a closure; nothing moved to closed/. R-H11 PASS: F20 "CE, 1 seed, preliminary"; M-b MSE "2 seeds"; MF2 rows "not yet a fact" (RUNS L448–449 checked). R-H0c PASS: D4's first measurement is cited as the same as OH1 v5's settle condition, "done once, cited by both" (STATUS OH1v5 "theory ruling on whether Theorem 5W changes the gain target" checked) — no duplicate measurement.
+- C3–C5 WORDING (truncation labels, cost restatement F = 1.51e8, SOAP 4.14 F, r_lin error rows, MF2/R10/R11, L = 10 a default, seed counts, cross-references): no audit needed; checked for R-H0p only — PASS. Cost ratios consistent: 250 F / 4.14 F ≈ 60×, 1075 F / 4.14 F ≈ 260×. MF3 commit 890dc90 exists.
+
+Rev 1.3 WORDING items:
+- W1 addressed: D3 "Differs from A5 (an oracle on 1024 fresh sequences; F17: its end loss rose) and OH6 (T1 settings solve)"; A5 (F16, F17) in Lookups.
+- W2 addressed: D6 differs from OH1 v5's full-GN transport arm; "A one-step D6 does not settle OH2/OH3, whose settle condition is ... (ON_HOLD L84, L97)" — L84/L97 checked at HEAD; the child contract must address the stability prediction.
+- W3 addressed: D4 cross-referenced to OH1 v5's settle condition.
+- W4 addressed: D4, D6 "[exact for Φ₁; truncation: ...]".
+- W5 addressed: D8 "priority only"; 80× replaced by ≈ 60× CE, ≈ 260× MSE, consistent with L5.
+rho_of overflow-fix proposal: not in this document (code; the code auditor's).
+
+R-H0p (changed lines): PASS. R-H0c: NOT_DONE_BEFORE. Row R-H9, R-H14 (new item, no move), R-H5 (Lookups now cite A5, R9–R11, MF2 rows), R-H1, R-H3, R-H4 (no baseline claim), R-H11: PASS. STRUCTURAL findings: none. WORDING: none new.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1614_active-admin_design-scout-rev2.md | No runs are proposed here
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1614_active-admin_design-scout-rev2.md | A one-step D6 does not settle OH2/OH3
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1614_active-admin_design-scout-rev2.md | not cheap (priority only; OH1, OH1 v5 stay on hold with their settle conditions)
+QUOTE: bs_optimizer/closed/SUMMARY.md | No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=DSCOUT role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H0c
+ROW: PASS
+SIGN gate=DSCOUT role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11

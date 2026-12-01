@@ -196,3 +196,31 @@ RUN: oh1v4_ce_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97
 BENCH_TREE: f15cb84c54181d4f809527de8357b095662128cf
 CODE: PASS
 SIGN gate=OH1v4 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 bench_tree=f15cb84c54181d4f809527de8357b095662128cf runs=35e05f4f3d599965f58b6e142d28fcf8 items=R-H1,R-H1b
+
+## Re-sign at bench tree a8d76970 after the MSEgap install (code auditor cam fork, 2026-11-30T16:17:29-08:00)
+RULES_AT: 1919c28 HEAD: 6e70ddf FRAME_DIFF: read
+Frame diff 1919c28..HEAD read: CHARTER appendix (nodes, signed work moves at once, R not the focus, structural vs wording vs code, approval before the node, smokes on the login node, GPU time only for filling work, coordinator creates masters, do not optimize for one problem, design-scout answers) and SWARM_SETUP §0c and related rules; none changes what a code signature on an existing task must check.
+What changed: commit 7195553 installed MSEgap rev 5.2's code. Tree diff f15cb84c..a8d76970: oh1.py (e45a02ca -> 7a18b61a), run_oh1.sh (2777ac4c -> 395275e6, mode 100755), and four new files (mse_gap_sched.py, mse_gap_onestep.py, mse_gap_sched_s5.json, mse_gap_sched_s6.json); nothing else. The installed oh1.py, run_oh1.sh and the four new files are byte-identical (md5) to the staged files the MSEgap code audit passed ($SCRATCH/hn_logs/held/MSEgap/code/bs_optimizer/bench/; MSEgap_code.md).
+Why this task's RUN lines take the old path: every oh1.py hunk is gated on a new key whose default is off (ARM0: sched="", shadowc=0, save="", kstop=0): gain=='sched' branch (L509 ff.), the update_preconditioner override returns super() unchanged unless shadowc, save_now is False when save is empty, kstop=0 never breaks, ew_/GF_SCHED only for gain=sched, info['msegap'] only when an MSEgap key is set, and run_oh1 raises unless the MSEgap configuration is complete. The opt.k_now/save_now assignments are inert for other gains. Every run_oh1.sh hunk is under ARMSET=gap except: tmo() (the v4 branch is unchanged, gap added by ||), prov() (gap-only md5 lines), run() (YSAVEDIR only under gap), an() (returns a$i outside gap, so file names are unchanged), SMARMS (= SARMS outside gap), and the gap summary branch placed before the unchanged v4 summary branch.
+Dry-run evidence (MSEgap worker, re-compared in my MSEgap audit): $SCRATCH/hn_logs/held/MSEgap/code/smoke/same.out: old vs new oh1.py on OH1v4 (CE): v1 default arm, the v2/r3 arm dicts, v4 arms 1–4 at CE (ARMSET=v4, ARMI 1–4, SPS, T6, SMOKE) — whole result JSON identical (seconds excluded) for every arm, 'UNCHANGED PATHS PASS'; wrapper_same.out: run_oh1.sh old vs new under ARMSET=v1/v2/v3, v4 CE ARMI 1–4 and v4 MSE ARMI 1–3 print identical command/arm lines, 'WRAPPER SAME: PASS'. The RUN lines' remaining settings (T6=1 sets SPS=8 by the unchanged line; SMOKE=20; YSTEPPRINT, read by unchanged oh1.py code; YSEEDS; OUT_V4; YCONMD5 pin) reach only lines the diff leaves unchanged. No new dry run was needed.
+QUOTE: bs_optimizer/bench/oh1.py | so every earlier arm takes exactly the old path (checked: identical result JSON
+RUN: oh1v4_smoke | SMOKE=20 ARMSET=v4 ARMI=1 T6=1 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh
+RUN: oh1v4_T6_a1 | ARMSET=v4 ARMI=1 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a2 | ARMSET=v4 ARMI=2 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a3 | ARMSET=v4 ARMI=3 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T3c | ARMSET=v4 ARMI=4 SPS=8 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T3c YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_smoke | SMOKE=20 ARMSET=v4 ARMI=1 T6=1 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh
+RUN: oh1v4_T6_a1 | ARMSET=v4 ARMI=1 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a2 | ARMSET=v4 ARMI=2 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T6_a3 | ARMSET=v4 ARMI=3 T6=1 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T6 YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 100
+RUN: oh1v4_T3c | ARMSET=v4 ARMI=4 SPS=8 YLOSS=ce OUT_V4=$SCRATCH/hn_logs/bso_OH1_v4_T3c YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s5 | ARMSET=v4 ARMI=1 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s6 | ARMSET=v4 ARMI=1 YSEEDS=6 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a1_s7 | ARMSET=v4 ARMI=1 YSEEDS=7 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s5 | ARMSET=v4 ARMI=2 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s6 | ARMSET=v4 ARMI=2 YSEEDS=6 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a2_s7 | ARMSET=v4 ARMI=2 YSEEDS=7 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+RUN: oh1v4_ce_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=1.5 YLOSS=ce YCONMD5=8a2fa97a622da0dda1487d7a9c71fba9 ./run_oh1.sh 600
+BENCH_TREE: a8d7697095071958036aa54d894c582c66a1a51c
+CODE: PASS
+SIGN gate=OH1v4 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=8a2fa97a622da0dda1487d7a9c71fba9 bench_tree=a8d7697095071958036aa54d894c582c66a1a51c runs=35e05f4f3d599965f58b6e142d28fcf8 items=R-H1,R-H1b

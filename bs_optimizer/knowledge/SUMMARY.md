@@ -34,7 +34,8 @@ Per-optimizer pages: `soap/SUMMARY.md`, `adam/SUMMARY.md` and `muon/SUMMARY.md`.
 - CE: Adam 1.3225 (828 steps, rate 0.02), SOAP 1.3419 (600 steps, rate 0.025); Adam minus SOAP −0.0194, se 0.0028, 3/3 seeds [AF4, F1c].
 - MSE (preliminary): Adam 11.9150 (rate 0.01), SOAP 10.8754 (rate 0.015); Adam minus SOAP +1.0396, se 0.4762, 0/3 seeds [AF4, F1c].
 - Training flops: Adam 3.714e11, SOAP 3.753e11, ratio 0.9897; matrix products only [AF4].
-- Muon per step, not equal-flop (MF2, the equal-flop record, is not yet a fact): CE 1.1957 and MSE 2.5458 at 3.116e11 flops per 600-step run; Muon minus SOAP CE −0.1462 (se 0.0097), MSE −8.3296 (se 0.8448), 3/3 seeds [MF3].
+- Muon at equal training flops (MF3 pairs, 723 steps, 3.739e11 flops; preliminary; single-problem): CE 1.1706, MSE 2.1933; Muon minus SOAP CE −0.1713 (se 0.0121), MSE −8.6821 (se 0.8421); minus Adam CE −0.1519 (se 0.0095), MSE −9.7217 (se 0.6736); 3/3 seeds [MF2].
+- Muon per step, not equal-flop: CE 1.1957 and MSE 2.5458 at 3.116e11 flops per 600-step run; Muon minus SOAP CE −0.1462 (se 0.0097), MSE −8.3296 (se 0.8448), 3/3 seeds [MF3].
 
 ## Published SOAP against the re-implementation (seed 5 only, preliminary)
 
@@ -53,5 +54,5 @@ Per-optimizer pages: `soap/SUMMARY.md`, `adam/SUMMARY.md` and `muon/SUMMARY.md`.
 - Why the re-implementation differs from published SOAP: A4 was not created; the owner's confirmation is pending [C6, C11]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R6)
 - Whether the linearised estimate of R is reliable enough to compare optimizers by: A1-T-rootlin (proposed) covers SOAP; Adam's `edge_lin` values are linearised only and no task covers them [F12, AF1]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R7)
 - Why Muon's end loss depends far more on its auxiliary Adam rate than on lr_M: no task explains it; P6 only measured it [MF3]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R8)
-- Why Muon's end loss per step is below SOAP's at the tuned pairs (Muon minus SOAP per step CE −0.1462, se 0.0097; MSE −8.3296, se 0.8448; 3/3 seeds; not equal-flop): P6 measured it (MF2 gives equal flops); no task asks why [MF3]. REQUESTED: active/inbox/2026-11-30_1445_knowledge-admin-km2_R-S2-request-R9.md (R9)
+- Why Muon's end loss is below SOAP's and Adam's at the tuned pairs (per step, Muon minus SOAP CE −0.1462, se 0.0097; MSE −8.3296, se 0.8448; at equal flops CE −0.1713, se 0.0121; MSE −8.6821, se 0.8421; 3/3 seeds): P6 measured it; no task asks why [MF3, MF2]. REQUESTED: active/inbox/2026-11-30_1445_knowledge-admin-km2_R-S2-request-R9.md (R9)
 - Why Muon's MSE end loss depends on the interaction of lr_M and the aux rate (aux 0.16: 8.4938 at lr_M 0.04, 2.9650 at lr_M 0.02): no task asks why [MF3]. REQUESTED: active/inbox/2026-11-30_1609_knowledge-admin-km2_R-S2-requests-R10-R11.md (R11)

@@ -50,3 +50,43 @@ R-H0b: NOT_MEASURED
 SIGN gate=BENCH2 role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km2 contract_md5=0bc361dd2ce50c93132e963e1d4d1933 items=R-H0b
 ROW: PASS
 SIGN gate=BENCH2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=0bc361dd2ce50c93132e963e1d4d1933 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round 2: rev 2 (638d357183eff166b16a645e0973718a), knowledge_admin:km2, 2026-11-30
+RULES_AT: 1a605cf HEAD: 7195553 FRAME_DIFF: read
+Frame diff since 1a605cf: CHARTER +9 lines, SWARM_SETUP +12 lines (owner answers L401–L409 incl. L408 "do not optimize for one problem"); none changes the knowledge row's items for this contract. Contract md5 verified with md5sum (rev 2 file `active/inbox/2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md`); diffed against rev 1 (0bc361dd2ce50c93132e963e1d4d1933).
+
+### R-H0p on the whole rev 2: PASS
+The three problems remain §2 networks with R as the theory defines it (P-cls entire, R = ℝ^P, Theorem 1.3; P-lm and P-dyn analytic, R estimated by the root test, labelled); the H1 removable-sources result is now "carried as the method only — at 4 blocks with a tied embedding its removability is a hypothesis" (L24), which is the correct status. References are published, unmodified, tuned by F1c/AF3/MF3's protocol and read as reference points; the end metric is undecided by the theory (§8 L191, L38). The new Muon/aux split is the published usage (checked below), disclosed as "the reference split, not a tuned choice" (L18). Decision (b) is removed as settled by CHARTER L408 (L5), consistent with the owner's ruling. No theory object is offered as a design option, no estimate is called R, no end-loss theory claim.
+
+### Round-1 items (all WORDING): all five applied
+- W1 FIXED: "5 periodic 1-D conv layers (4→32, three 32→32, 32→1), kernel 5, tanh (16 289)" and "≈3.3e7 per sample × B 64 ≈ 2.1e9" (L15). Recomputed: weights 4·32·5+32 + 3·(32·32·5+32) + 32·5+1 = 672 + 15 456 + 161 = 16 289; MAC per sample 1024·(640 + 3·5120 + 160) = 1024·16 160 = 16.5M = 3.31e7 flops; × 64 = 2.12e9. Line cost 1000 × 4.5 × 2.1e9 = 9.45e12 ("9.5e12", L35); × 60 = 5.67e14 ("5.7e14"); total 1.17e13·60 + 2.70e14·60 + 5.67e14 = 1.749e16 ("≈1.75e16"): all match.
+- W2 FIXED: "Flops (estimate, 4.5 F/step until measured)" (L35); "the numbers below are estimates until deliverable 1(iii)" (L32); F/step per optimizer per problem measured in 1(iii) (L28).
+- W3 FIXED: "Yardstick CE paired SEs are 0.03–0.27% (F1c); yardstick MSE spreads are far larger (F1c MSE paired SE 0.26 and 0.72 on 10.88, preliminary; AF3, MF3 likewise), so P-dyn's tuned rates may be labelled preliminary ... and get more seeds where the spread is large" (L6). F1c: 0.2603 and 0.7193 on 10.8754: matches. Prediction L44 updated to 0.03–0.27%.
+- W4 FIXED: the harness "prints SETTINGS with data-file md5s (size + mtime for the 1.5 GB train.bin) and held-out seeds" (L28); held-out seeds named per problem (L13 seed 31002, L14 seed 31021).
+- W5 FIXED: "mixed_text (tinystories, wiki, code) because FineWeb-Edu already covers language with the same tokenizer ...; hine_data_lowres, data_lowres, py2d_turb_sims not yet inspected (format and size unknown)" (L16).
+
+### New content (rev 2), checked
+- Muon/aux split (L19): checked against muon.py (94073fa1…): L37 `if update.ndim == 4: # for the case of conv filters` flattens only 4-D tensors (matches); zeropower_via_newtonschulz5 normalises over dims (-2,-1) and uses .mT, so a 3-D tensor is orthogonalised per leading slice (the contract's reading is right); L49–58 docstring ("Muon should only be used for hidden weight layers. The input embedding, final output layer, and any internal gains or biases should be optimized using a standard method such as AdamW") and L152–158 example (embed/head/scalar groups to aux): matches the split stated per problem. W6 below on the citation.
+- P-dyn 2-D-stored conv kernels, same parametrisation for every optimizer, disclosed and labelled "Muon reference, README conv view": no knowledge fact bears on it; it changes no existing fact.
+- R-H0b statement (L39): "No fact, observation or RUNS row on CIFAR-100, FineWeb-Edu or KS_var (knowledge/, closed/, theory/, active/, hn_logs held/node/bso_*/dbg_*); pre-project ks_* logs are another project's": still true at HEAD (19 ks_* folders in $SCRATCH/hn_logs are pre-project; no RUNS row or fact names these problems).
+- Lane plan / node-hours (L32–L34): not on the knowledge row (active); no fact is cited there.
+
+### Row on what changed
+- **R-H0b: NOT_MEASURED (PASS)**, unchanged (above).
+- **R-H0b+: PASS.** The 4.5 F/step estimate is labelled and to be replaced by measured F/step per optimizer per problem (L28, L35); against the yardstick facts it bounds SOAP 4.14 F (F1c), Muon 3.44 F (MF1/MF3), Adam 2.97 F (AF4). Seed-spread precision now cites F1c's measured values (L6).
+- **R-H2: PASS.** H1 "a hypothesis" at P-lm's depth (L24); root-test estimates labelled (L24, L25).
+- **R-H11: PASS.** Deliverable 3 "labelled preliminary (1 seed, 2 states)" (L30); facts per problem at 3 seeds or preliminary (L8, L50).
+- **R-H12: PASS** (W4 applied); W6 is a citation slip, not a missing record.
+- **R-H14: PASS** (new item; rev 2 brings the round-1 fixes).
+- **R-S1: PASS. R-S2: PASS**, with W7.
+
+### New findings (WORDING only; none STRUCTURAL)
+- W6 (WORDING): "README L56–58" (L19) cites a file that does not exist in third_party/muon/ (COMMIT, LICENSE, muon.py only); the quoted text "viewing them as 2D and then collapsing their last 3 dimensions" is muon.py's docstring, L57–58. Cite muon.py L57–58.
+- W7 (WORDING, for the theory admin's row as well): "squared error, so per-mode statements (Theorems 11–12) hold" (L25): Theorem 11 is exact for squared error; Theorem 12 holds under its own hypothesis (conditional mean affine in the reading). Add "under their hypotheses".
+
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | 0.01: +0.4567 (standard error 0.2603), all three seeds favouring the tuned rate
+DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
+R-H0b: NOT_MEASURED
+SIGN gate=BENCH2 role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km2 contract_md5=638d357183eff166b16a645e0973718a items=R-H0b
+ROW: PASS
+SIGN gate=BENCH2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=638d357183eff166b16a645e0973718a items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2

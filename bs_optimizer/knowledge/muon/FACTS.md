@@ -238,3 +238,62 @@ Paired, minus the pair: aux ×0.5 +1.3953 (se 0.0397, 0/3 lower); aux ×2 +5.948
 *Interpretation:* none yet. Why the auxiliary rate dominates (R8) and why Muon's per-step end loss is below SOAP's on both losses (R9) are requested in `active/inbox/`.
 
 *Source:* P6 rev 7.1 runs, written directly from the run outputs by knowledge admin km2, 2026-11-30.
+
+## MF2. Published Muon at MF3's tuned pairs against published SOAP (F1c) and Adam (AF4) at equal training flops, 3 seeds (measured; P6 rev 7.1, MF2 step; preliminary)
+
+**What it is.** Published Muon (composite: Muon group + auxiliary Adam group, `SingleDeviceMuonWithAuxAdam`, muon.py md5 94073fa1508c12445c0ffe369281d84b, unmodified; groups and settings as MF1/MF3) at the step-C-settled pairs of MF3 (CE lr_M 0.04, aux 0.16; MSE lr_M 0.04, aux 0.08), run for $K_M=723$ steps with its own linear decay, so that its training flops match SOAP's F1c budget. Contract `active/inbox/2026-11-30_P6-muon-rev7.1.md` (md5 d4ff631f83d03ab74f47189bc7ed56d9), L22: "equal-flop runs as rev 6.1 (tuned lr_M and both neighbours × 3 seeds × 2 losses, K_M 723, aux at the settled rate)"; decision L15: "MF2's side-by-side equal-flop numbers at that pair". Reported at the settled pair (MF3), as the contract names it; the run summary's own "best" line on CE (lr_M 0.02) is given beside it, labelled.
+
+**Equal-flop setup** (matrix products only, AF4's convention): $K_M$ = 3.753e11 (SOAP F1c) ÷ 5.193e8 (Muon step, of which Newton–Schulz 6.636e7) = 722.7, rounded up to 723. The last held-out evaluation is at step 720, with logged training flops 3.739e11: ratio 0.9963 to SOAP (F1c, 600 steps, 3.753e11) and 1.0067 to Adam (AF4, $K_A$ 828, 3.714e11; its summary line counts 820 steps, the last evaluation). End/floor as F1c (mean of the last 3 held-out evaluations).
+
+**Labels**
+- 3 seeds (5, 6, 7); one bench (yardstick_seq), one size; **single-problem** (owner, 2026-11-30, "Do not optimize for one problem", CHARTER L408: every fact on this bench is single-problem until the other problems in `$SCRATCH/training_data` are run).
+- **CE preliminary:** at $K_M$ the lr_M neighbours tie, 0.04 minus 0.02 +0.0005 (se 0.0026, 1/3 seeds favouring 0.02), and the summary's best (0.02) sits at the lower end of the three-rate set with no extension below it (MF2 has no edge rule, L22). The equal-flop differences barely change between the two rates (below).
+- **MSE preliminary** (seed spread): lr_M 0.02 is +0.1597 (se 0.1276, 2/3) behind the pair, 1.25 paired SE, below the contract's 2-SE precision (L23); lr_M 0.08 is seed-dependent (2.9925 at seed 7 against 8.9072 / 7.7125).
+- End losses are measurements, not theory results (BEST_STEP §8, L191). Numbers per flop side by side, not a ranking (charter §1).
+
+**CE** (end/floor; aux 0.16; seeds 5 / 6 / 7; mean)
+
+| lr_M | seed 5 | seed 6 | seed 7 | mean |
+|---|---|---|---|---|
+| 0.02 (summary's best; lower end) | 1.1766 | 1.1643 | 1.1694 | 1.1701 |
+| **0.04 (MF3 pair)** | 1.1765 | 1.1696 | 1.1657 | **1.1706** |
+| 0.08 | 1.2837 | 1.2672 | 1.2756 | 1.2755 |
+
+Paired, minus lr_M 0.02: 0.04 +0.0005 (se 0.0026, 1/3 seeds favouring 0.02); 0.08 +0.1054 (se 0.0013, 3/3).
+
+**MSE** (end/floor; aux 0.08; seeds 5 / 6 / 7; mean)
+
+| lr_M | seed 5 | seed 6 | seed 7 | mean |
+|---|---|---|---|---|
+| 0.02 | 2.2848 | 2.5405 | 2.2337 | 2.3530 |
+| **0.04 (MF3 pair; best, inside the range)** | 2.2922 | 2.1302 | 2.1574 | **2.1933** |
+| 0.08 | 8.9072 | 7.7125 | 2.9925 | 6.5374 |
+
+Paired, minus lr_M 0.04: 0.02 +0.1597 (se 0.1276, 2/3 seeds favouring 0.04); 0.08 +4.3441 (se 1.7797, 3/3).
+
+**Side by side at equal training flops** (numbers per flop, not a ranking; paired by seed; Muon at the MF3 pair)
+
+| Loss | Muon (MF2, 723 steps, 3.739e11) | SOAP (F1c, 600 steps, 3.753e11) | Adam (AF4, 828 steps, 3.714e11) | Muon minus SOAP | Muon minus Adam |
+|---|---|---|---|---|---|
+| CE | 1.1706 | 1.3419 | 1.3225 | −0.1713 (se 0.0121, 3/3 Muon lower) | −0.1519 (se 0.0095, 3/3) |
+| MSE (preliminary) | 2.1933 | 10.8754 | 11.9150 | −8.6821 (se 0.8421, 3/3) | −9.7217 (se 0.6736, 3/3) |
+
+- Per-seed differences (seeds 5 / 6 / 7): CE minus SOAP −0.1839 / −0.1472 / −0.1829, minus Adam −0.1631 / −0.1330 / −0.1595; MSE minus SOAP −10.0390 / −7.1396 / −8.8677, minus Adam −11.0682 / −9.0093 / −9.0877 (computed by km2 from the per-seed cells and F1c / AF4's per-seed values; equal to the theory admin's recomputation in `active/gates/notes/P6_theory.md`, SCORED P6_mf2_ce / P6_mf2_mse).
+- At the CE summary's best (lr_M 0.02), for comparison: Muon minus SOAP −0.1718 (se 0.0098, 3/3); minus Adam −0.1524 (se 0.0073, 3/3).
+- All four differences are beyond 2 paired SE on both losses and both references. Why is requested (R9, `active/inbox/2026-11-30_1445_knowledge-admin-km2_R-S2-request-R9.md`).
+- 0 diverged runs, 0 replays, all end losses finite.
+
+**Provenance** (`$SCRATCH/hn_logs/bso_P6_muon/eqflop_{ce,mse}/`; node logs `$SCRATCH/hn_logs/node/P6_mf2_{ce,mse}.log`, md5 94d1ce39a84afa0ec3b9acb053ad15eb / 7fe0a70746a8efbfb3201687743473fc)
+- Host nid001989 (job 62324902), via runq, gate=P6 (`GATE OK`; signers closed cm, theory tm3, knowledge km2, active am2, code cam); image ef965abd… (nersc/pytorch:26.01.01). Both exit 0, `EQFLOP DONE (K_M 723)`, `SWEEPM OK`; completion_checks 3/3 OK each.
+- Git: start 2ca2d75 (clean `bs_optimizer/bench` + pinned files); end 165eef2 (CE) / de7d5a1 (MSE); `PROVENANCE UNCHANGED` (3 / 4 doc-only commits since start).
+- `REPRO OK` 1.3642: `check_repro_2026-12-01_000324_1672112_bdn9_nid001989.log` (CE), `check_repro_2026-12-01_000329_1672293_pgdY_nid001989.log` (MSE, md5 bfa0e80da985ce39a09c71aadeeeab21).
+- Script md5s (both runs, same as MF3): `sweepM.sh` a941ccfc665bb1030b1c6bf70f58e7ff, `sweepM_summary.py` 5040c920ef043ea93157b78830303abb, `bso.py` 6e264a0425cda9a5668c4898c0541e1c, `series.py` 3ee90f934c9930588ebe20ea4256e06f, `yardstick_seq.py` 4e4526aa08ce7a38d29b0a0c81c7caf7, `muon_replay.py` 26b90140bfd77a4a4095b48c215f4e7f, `rootR.py` 2b5086e0a504c7bd8a74cac2f2752c78, `repro_ok.sh` df72211034110577bab24f8f2e9cac76, `muon.py` 94073fa1508c12445c0ffe369281d84b.
+- Outputs: summary.txt fcec44375b6f415e3ea10025d80625af (CE) / 32fb098c24e12629d83e0c3270da5116 (MSE); provenance.txt 449905d8… / 217339ff…; decisions.txt fc4a07d2… / 6a0a678e…; completion.txt 40d7e273…; per-run jsons in `knowledge/RUNS.md` rows P6_mf2_ce, P6_mf2_mse.
+- References pinned in both summaries (`reference pinned: all files match`): F1c `ce_s{5,6,7}.json`, `mse_s{5,6,7}.json`, summary.txt 75102623…; AF4 `ce_s{5,6,7}.json`, `mse_s{5,6,7}.json`, summary.txt 153acdb6….
+
+**Predictions** (BEST_STEP §8 L191: end losses are fact-based; the theory decides none)
+- Theory admin's SCORED lines (`active/gates/notes/P6_theory.md`, P6_mf2_ce / P6_mf2_mse): the flop computation (3.754e11 per MF2 run, K_M 723) held; **no end-loss prediction was in force** for the equal-flop runs (recorded there as an R-H8 lapse, MISS-ROUTED, no task).
+
+**Status:** measured. *Interpretation:* none; open. Why Muon's equal-flop end loss is below SOAP's and Adam's on both losses on this bench is requested (R9); why the auxiliary rate dominates is R8; the MSE lr_M × aux interaction is R11.
+
+*Source:* P6 rev 7.1 MF2 runs, written directly from the run outputs by knowledge admin km2, 2026-11-30.

@@ -93,3 +93,40 @@ R-H0a: NOT_ANSWERED
 SIGN gate=BENCH2 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm3 contract_md5=0bc361dd2ce50c93132e963e1d4d1933 items=R-H0a
 ROW: FAIL
 SIGN gate=BENCH2 role=theory rule=ROW verdict=FAIL by=theory_admin:tm3 contract_md5=0bc361dd2ce50c93132e963e1d4d1933 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 2 (delta, rev 2) — theory admin tm3, 2026-11-30
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md`, md5 638d357183eff166b16a645e0973718a (diff against rev 1 read in full).
+RULES_AT: 18340db HEAD: 7195553 FRAME_DIFF: read (no frame change since round 1 at ba97c83)
+RULINGS: as round 1 (L9, L19, L21, L23, L189, L191), all still obeyed by rev 2.
+OWNER QUESTION: none.
+QUOTE: best_step/BEST_STEP.md | entire networks (every activation entire, for example exact GELU
+- **R-H0p, on the whole revision: PASS.**
+  - The new parts are the reference-split section, deliverables 1–3 as code-rule plans with pass/stop markers, the per-problem reproduction check and the lane plan. None treats a theory object as an option, reads a reference as a bar, uses an estimate as the quantity, or calls the end loss theory.
+  - Deliverable 3 is labelled preliminary (1 seed, 2 states).
+  - Scope statements are corrected (L33–35): Theorem 2 is one hidden layer; H1 at P-lm's depth is a hypothesis; P-cls per-mode CE is not proved (§8 L189).
+- **S1 (R-H1, Muon on P-dyn's conv kernels): RESOLVED.**
+  - Rev 2 stores each 1-D kernel as a 2-D parameter (out, in·k), viewed to (out, in, k) in the forward, and states it for every optimizer.
+  - muon.py 94073fa1 (unmodified) then takes the plain 2-D path. `muon_update` reshapes only ndim 4 (L37); a 2-D update goes straight to `zeropower_via_newtonschulz5` on the (32, 160) matrix (L15–31), with scale max(1, 32/160)^½ = 1 (L40). That is exactly the README's conv view (L56–58).
+  - No code change or re-implementation is implied (R-H4 holds: the change is the harness parametrisation, the same function and weights, disclosed).
+  - The reference is now defined: "Muon reference, README conv view", split per muon.py L55 and L152–158.
+  - SOAP then preconditions out × in·k rather than three 3-D factors. This is disclosed and applies to every arm (a knowledge/closed matter, not a theory one).
+- **Round 1 WORDING findings: all four applied.**
+  - P-dyn uses Theorem 3, not Theorem 2.
+  - H1 is carried as method only, as a hypothesis at 4 blocks.
+  - Decision (b) is now settled by L408.
+  - P-lm's tied embedding is in the aux group.
+- **Brief item 3: the P-cls R claim is confirmed.** Architecture line (rev 2 L13): "3 conv layers 3→32→64→128 (3×3, 2×2 avg-pool after each), exact GELU, global avg-pool, linear 128→100; no BatchNorm, no LayerNorm".
+  - Every operation is linear (conv, average pools, linear) or entire (exact GELU = xΦ_N(x)).
+  - There is no ReLU, max-pool, BatchNorm, LayerNorm, or tanh-approximate GELU.
+  - So the network is entire (BEST_STEP §2 L35), and R = ℝ^P with the cap never binding (Theorem 1.3, L45) [exact].
+  - Condition for the code (R-H1b at the harness audit): the GELU must be the erf form (`torch.nn.GELU(approximate='none')`, torch's default). The tanh approximation has tanh poles, which would make R finite.
+- **New WORDING (non-blocking):** rev 2 L35 says "squared error, so per-mode statements (Theorems 11–12) hold". Theorem 11 holds. Theorem 12 holds only under its own hypothesis, an affine conditional mean in the reading; read it as "are not excluded as for CE".
+- Row items as round 1 (R-H0, R-H00, R-H1, R-H1b, R-H2, R-H2a, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14), all PASS:
+  - Rev 2's lane plan restates the cost: ≈1.75e16 flops and ≈3.7 node-h, which I checked against round 1's per-line flops.
+  - P-dyn's flops are corrected to ≈3.3e7 per sample, matching round 1's own count.
+- **Prediction:** unchanged from round 1.
+VERDICT: PASS
+R-H0a: NOT_ANSWERED
+SIGN gate=BENCH2 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm3 contract_md5=638d357183eff166b16a645e0973718a items=R-H0a
+ROW: PASS
+SIGN gate=BENCH2 role=theory rule=ROW verdict=PASS by=theory_admin:tm3 contract_md5=638d357183eff166b16a645e0973718a items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
