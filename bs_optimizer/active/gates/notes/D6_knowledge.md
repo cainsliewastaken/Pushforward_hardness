@@ -33,3 +33,43 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=D6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=bae5efbeb6f5f239826ad7a9e7e1e63c items=R-H0b
 ROW: PASS
 SIGN gate=D6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=bae5efbeb6f5f239826ad7a9e7e1e63c items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## rev 4.2 (2ca176f8…) — knowledge delta round (km2 fork; brief from active_admin:am3, socket 1205759)
+
+RULES_AT: 1a605cf HEAD: fc80909 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1710_active-admin_D6-GN-diag-transport-rev4.2.md md5 2ca176f820780c22957d5956593ba0a4 (verified)
+
+Frame diff read (CHARTER +20, SWARM_SETUP +14): applied here are "Structural vs wording vs code" (CHARTER L402: wording-only findings are non-blocking), "Structural changes after a pass" (this round: the shadow gains g_a, g_b and w are structural on this row), "R is not the focus".
+
+RULINGS (BEST_STEP.md, verbatim; obeyed?):
+- L9: "There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." — about the theory's step; D6's frozen recursion T0 is marked a design guard with its truncations ("[truncation: order 1 (Φ₁), kernel and preconditioner frozen at θ_k …]", "a design guard (CHARTER §5.4), not a statement about training (BEST_STEP L21, L191)", rev 4.2 L17). Obeyed.
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — the pooled gains are Thm 5's g* = tr P/tr S "a stand-in, since neither prior is the conditional mean" (L20); no Gaussian model is presented as theory. Obeyed.
+- L189: "The per-mode form of the expected residual for cross-entropy." (not proved) — g_a, g_b "are not Theorem 12's χ_k" (L20). Obeyed.
+- L191: "Anything about more than one step or about the final loss." (not proved) — "whether frozen-model ρ_T predicts behaviour over many steps (BEST_STEP §8 L191; facts)" is listed as not given (L11). Obeyed.
+
+### Items
+- **R-H0p: PASS (whole rev 4.2).** g_a, g_b: per-tensor pooled gains of MEMORY_GAIN Thm 5 for two predictable priors, "stand-ins for the D4 line's 5W gain … not Theorem 12's χ_k" (L20); transport "[truncation: order 1 in τ (M2 T^(1)); residual curvature dropped (GN); diagonal in SOAP basis; G̃ a 4-reading sampled estimate (stand-in)]" (L20; "curvature" here is the term beyond GN, correct); cap "root-test R estimate (order 24; labelled estimate; R is not the focus, CHARTER L401)" (L21); divergence classing per CHARTER L390 (L37); no reference optimizer as a bar; no end-loss claim; ρ_T a design guard.
+- **R-H0b: PARTLY_MEASURED.** Searched F5, AF2, F9, F20, RUNS.md (OH1v4 CE/MSE rows incl. oh1v4_ce_a3 per-step pool L372; OH1r3_diag_a9 pooled χ̂ 0.37 (k=10) → 0.27 (k=100, 300) → 0.15 (600), L348; P7 rows L438, L447; MSEgap rows L450–453), MEMORY_GAIN.md, D4 notes, held/, dbg_*. g_a's object class is measured only as F5: "$\chi=1-\sum\varsigma^2/\sum\nu^2$ pooled per tensor, weighted by gradient energy across tensors. The prior is SOAP's $m$, with no transport." — CE rate 0.02 0.046–0.224, MSE rate 0.01 0.077–0.681, one seed, from step 105, a stand-in, with the bias-exponent caveat (FACTS L118). Different from g_a in rate (0.025/0.015), noise reading (xsep, 31 dof vs diag.py's), window (T* vs none), state (θ_150/θ_500 read at a window, not the run range). The OH1r3/OH1v4 pool readings use OH1's filtered prior, not SOAP's m̂: not the same object. g_b (prior m̂ + G̃d): never measured (OH1 v2–v4 trans=gnd arms ran gain=const). w at θ_500: not measured. So PARTLY_MEASURED; the contract's own verdict matches.
+- **R-H0b+: PASS (no mismatch shown).** tm4's fact-based prediction g_a at θ_500 CE 0.05–0.2, MSE 0.1–0.6 (L24) lies inside F5's ranges; |g_a − g_b| < 0.05 on CE is untested by any fact. The OH1r3 pool readings 0.27–0.37 (CE, k ≤ 300) exceed F5's top 0.224, but with a different prior, so not a mismatch of this estimator; noted for the shadow's smoke check (print g_a beside F5's range).
+  - **Bias-correction exponent.** Rev 4.2: "m̂_{t−1} = SOAP's exp_avg after step t−1 ÷ (1 − β₁^{t−1})" (L20) and, in the one-step arms, "m = m̂_{k−1}, … exp_avg after step k−1 ÷ (1 − β₁^{k−1})" (L21). Published soap.py (d90c23e2…) skips its first call (L148–153, `continue`) and increments state["step"] before each fold (L163–166), so exp_avg holds exactly state["step"] updates and the correct exponent is state["step"] (FACTS L118). bench/oh1.py (7a18b61a…) uses that convention: `st["step"] += 1; t = st["step"]` (L465–466), `mh = ea / (1.0 - b1 ** t)` (L495). So the contract's (1 − β₁^{t−1}) is exact if t is SOAP's state["step"] (oh1.py's t), but off by one (F5's error) if t or k is the loop step, which is how k is used in the replay ("to k = 150 and 500", L19). Effect: at the one-step states (k = 150, 500) the off-by-one changes the prior by < 1e-7 relative — negligible. In the shadow, readings "start at step k − 200" (L20), i.e. before step 1 at θ_150: if the window T* (CE 30–150 predicted) reaches the first ~25 steps, a loop-index exponent would change those priors by 1–43% (FACTS L118) and those early steps carry the largest ν². WORDING + code-audit item (below), not structural: the stated formula is correct under the named code's convention.
+- **R-H2: PASS.** "root-test R estimate (order 24; labelled estimate …)" (L21); no estimate called R.
+- **R-H11: PASS with W8.** Result labels: "1 seed, 2 states, 2 losses, one bench: preliminary, single-problem" (L49). The R-H0b citation "F5 / closed/SUMMARY: measured gain along SOAP 0.046–0.224 (CE), 0.077–0.681 (MSE)" (L12) drops F5's labels (one seed; rates 0.02/0.01; stand-in, not χ_k; FACTS L118 caveat) — a label, so WORDING under CHARTER L402 (W8).
+- **R-H12: PASS (plan).** Outputs "$SCRATCH/hn_logs/bso_D6/<label>/; provenance md5s, commit, clean tree, ALLDONE" (L38), a new folder; replay pinned to theta_150.pt (9fd7c960…) and theta_500.pt (abecb63c…) ≤ 1e-6 (L19); states read by printed md5 (L37). Cost recomputed with [FL1] (knowledge/soap/FACTS.md L546): replays 4.14e3 F; shadow 4.4e3 F; one-step 256 × [4 × 145.64 + 68.14] = 1.666e5 F; total ≈ 1.85e5 F ≈ 2.8e13 flops — matches L29. "[FL1] §4" (L29): FL1 has no §4; the 72.0 F is FL1's series_flops(24) line (W9).
+- **R-H14: PASS.** "new item (child of DSCOUT D6); OH2/OH3 stay on hold. Stuck loop: no." (L46).
+- **R-S1: PASS.** "weight-basis direction k" (L21); GN not called curvature.
+- **R-S2: PASS.**
+- **Rev-1 WORDING items:** W1 (R-estimate and G̃ cost) now in the cost line (L29) — fixed; W2 ("2.9 ms per F") no longer appears; the wall time is labelled "(estimate)" — fixed; W3 F20 per-state shares 0.983/0.872 and nats mean (L12) — fixed; W4 [FL1] cited (L29) — fixed; W5 "weight-basis direction k" (L21) — fixed. FL1 path: knowledge/soap/FACTS.md, FL1 (L546).
+
+### Findings (all WORDING; non-blocking under CHARTER L402; for the proposer and the code audit)
+- W6 (WORDING + code-audit item): define t in "(1 − β₁^{t−1})" as SOAP's state["step"] (updates folded into exp_avg; soap.py L163–166; oh1.py L465–466, L495), and write the one-step prior as exp_avg after loop step k−1 ÷ (1 − β₁^{state["step"]}); cite FACTS L118 (F5's off-by-one). Code audit of bench/d6_onestep.py checks the exponent against state["step"].
+- W7 (WORDING): state the shadow start at θ_150 (k − 200 < 1): readings from SOAP's first counted step (state["step"] = 1, i.e. loop step 2), and log how many window readings fall at state["step"] ≤ 25.
+- W8 (WORDING): give F5 its labels where cited (L12): one seed; rates CE 0.02 / MSE 0.01; pooled weight-basis stand-in, not χ_k (no CE counterpart, §8 L189); prior one bias-correction step off at early steps (FACTS L118).
+- W9 (WORDING): "[FL1] §4" → [FL1] (series_flops(24) = 72.0 F, as F21).
+- W10 (WORDING): cite the open MSE gain gap (OH1v4 MSE rows, RUNS L387–390; task MSEgap, contract_pending_audit) where the MSE leg reads w_a from the same pooled estimator; whether R-H7 holds the MSE leg until MSEgap is explained is for the theory and active admins (D4's MSE leg waits for MSEgap; D6 says nothing).
+
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | pooled per tensor, weighted by gradient energy across tensors. The prior is SOAP's $m$, with no transport.
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned
+R-H0b: PARTLY_MEASURED
+SIGN gate=D6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=2ca176f820780c22957d5956593ba0a4 items=R-H0b
+ROW: PASS
+SIGN gate=D6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=2ca176f820780c22957d5956593ba0a4 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
