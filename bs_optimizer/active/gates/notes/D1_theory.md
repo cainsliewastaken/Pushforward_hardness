@@ -381,3 +381,25 @@ R-H1b: PASS
 
 FORMAT FIX (theory_admin:tm5, COORD term 2, 2026-11-30; format only, no verdict or substance changed). The R-H1b trace SIGN line above for rev 2.6 code ("rule=ROW verdict=PASS ... items=R-H1b") carried a code_md5= field outside the gate's SIGN syntax. Restated below in gate form; code md5 in prose: bench_d1_scale.py 431b34c0eab320fed4bd92e794f2e87d, R-H1b PASS. The malformed original still needs removing in place for the gate to parse this note.
 SIGN gate=D1 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H1b
+
+## Scoring of d1_repro (tm5 fork, 2026-11-30, COORD term 2 brief)
+Log read: $SCRATCH/hn_logs/node/d1_repro.log. GATE OK, REPRO OK, PINS OK, RUNQ OK, then run_d1.sh could not write $SCRATCH/hn_logs/bso_D1/ (directory never created: every tee/redirect "No such file or directory"); "d1_scale.py repro exit 1"; no measurement line, no D1 REPRO OK, no output directory exists. Prediction: contract rev 2.6 L106, "`d1_repro`: lane check_repro `REPRO OK`, and replay 150 → 160 to 1e-6 rel; pass `D1 REPRO OK`".
+R-H2b: not a theory miss — no measurement; cause (3), a bug in the wrapper (missing mkdir), fixed in code_r26c (run_d1.sh L20 `mkdir -p "$(dirname "$OUTD")"`).
+R-H7: code_r26b → code_r26c changes only run_d1.sh (bench_d1_scale.py 5227b20f… identical). But the Python that runs (5227b20f…, from code_r26b) is NOT the 431b34c0… my R-H1b trace above signed: r26b changed rule (1)'s cap-set exclusion to per-branch (cam fix 1, contract L30), the t2 print (signed, = my W-T3), labels (cam S2, W2) and added rule1_selftest. Rule (1) is a decision rule, so the rerun needs a tm5 R-H1b delta on 5227b20f… first; otherwise nothing stops the rerun on theory grounds.
+SCORED: d1_repro | replay 150 → 160 to 1e-6 rel, pass `D1 REPRO OK` (contract rev 2.6 L106) | none: aborted before measurement (wrapper mkdir bug, exit 6, $SCRATCH/hn_logs/node/d1_repro.log) | missed | no prediction tested; rerun under the same RUN line
+MISS-ROUTED: d1_repro | no task: code fix FL29 (run_d1.sh mkdir, fixed in code_r26c; rerun under the same RUN line)
+
+## R-H1b TRACE delta (code_r26b/c) — theory_admin:tm5 fork, 2026-11-30
+RULES_AT: 6c6bc7d HEAD: d6fbcb8 FRAME_DIFF: read (CHARTER/SWARM_SETUP: every open why gets a test; admins propose tasks; closed moves work back — none touches this trace)
+Code as it will run: $SCRATCH/hn_logs/held/D1/code_r26c/bench_d1_scale.py md5 5227b20f2ef8e00ba321a21f090f6f4a (identical to code_r26b), run_d1.sh (r26c) md5 b7b86967bae88d2bcdc643ce7ff83e6e. Previous traced file: code_r26 bench_d1_scale.py md5 431b34c0eab320fed4bd92e794f2e87d. Contract D1 rev 2.6 md5 62a588cb2c9641e18a9623e25661e0c6 (author: active admin, not tm5).
+Diff 431b34c0 → 5227b20f, every hunk traced:
+- Rule (1) cap-set exclusion per branch (cam fix 1): `nob(pool, arms)` (L567–568) excludes a late state from a branch only if an R in that branch's condition is cap-set — (b-mem) arms (eta_D, eta_m), (b-op) (eta_m, eta_B), (c) (eta_D) (L578–582); (a) still counts cap-set states, labelled. This is exactly contract L30 ("(b-mem), (b-op) and (c) count a state only if no R in their condition is cap-set"); the old code excluded a state from every branch when any arm was cap-set, which L30 does not state (it could block (c) on an η*_B cap). The per-branch cap-set counts are printed (L570–572), as L30 asks. AGREE.
+- t₂ print: now signed with |t₂| in the label (L439–440). Contract L28's t₂ = ⅛|ΔL_F(c) + ΔL_F(a) − 2ΔL_F(b)| equals ½|N''|SE_η² for the ±2SE band; printed only, not a decision term. Answers my W-T3. AGREE.
+- Labels: s_A grid stand-in label (cam S2, L479–480) and Q_op readout label "ignores the quarter covariance (E12 (a)3)" (cam W2, L765–766): records only. AGREE.
+- Repro: criterion max|diff| ≤ 1e-6 absolute (stricter than the RUN PLAN's 1e-6 rel; fails safe, cam S4); pass marker "D1 REPRO OK" now printed after PROVENANCE (L911–913, cam fix 2). No theory quantity. AGREE.
+- run_measure() refactor (moved body), YBENCH removal, GPU-memory print (cam S6): no theory quantity.
+- rule1_selftest (smoke only, L811–833): three constructed cases incl. "c_with_etaB_capset" — exactly the case the old exclusion got wrong. Run on login05 CPU (env YDEV=cpu YLOSS=ce YSEED=5, harness $SCRATCH/hn_logs/held/masters/theory5/D1_26c_check/t.py): all 3 OK. My own added cases: η_B cap-set excludes from (b-op) only (cap_set_excluded_late b-op [500,540,580], b-mem [], c []); η_B cap-set leaves (b-mem) reachable; η_D cap-set blocks (b-mem) → (u). All as L30.
+- run_d1.sh r26b → r26c: one added line (L20) `mkdir -p "$(dirname "$OUTD")"` (the d1_repro exit-6 fix, FL29); computes the same.
+Nothing else in the diff touches a theory quantity. W-T1 (projector note L696) and W-T2 (3-point shape print) remain wording, non-blocking.
+R-H7: on theory grounds d1_repro may rerun under its RUN line with code_r26c.
+SIGN gate=D1 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H1b
