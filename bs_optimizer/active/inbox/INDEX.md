@@ -73,7 +73,7 @@ INDEX.md | — | — | this index | —
 - **G1**, **OH1v4_MSE**: see the rows above.
 - Proposal: open a direction file for P6 and P7 (and later the MSE leg) so their status no longer lives only in gate notes.
 2026-11-30_1804_knowledge-admin-km3_R-S2-requests-R12-R13.md | OH1 memory gain (R12, R13) | (65a802ba) | answered: both folded into BESTGAIN (answer `2026-11-30_1806_active-admin_answer-R12-R13.md`) | —
-2026-11-30_1804_knowledge-admin-km3_OHCE-readout-fact.md | OHCE / OH1 | observation (9f4f9109) | open design fact; to merge into the OH1 direction record; early lead routed to BESTGAIN + T6BIAS | —
+2026-11-30_1804_knowledge-admin-km3_OHCE-readout-fact.md | OHCE / OH1 | observation (9f4f9109) | open design fact; merged into ON_HOLD OH1 (#oh1-ohce); source kept in inbox (cited); early lead routed to BESTGAIN + T6BIAS | —
 2026-11-30_1806_active-admin_answer-R12-R13.md | answer to km3 R12–R13 | (written by am3 fork) | R12, R13 → BESTGAIN next revision | —
 
 ## Rows added 2026-11-30 (am4 housekeeping fork; status from committed gate notes at HEAD)
@@ -135,7 +135,7 @@ file | task | version (md5) | status | cited by
 2026-11-30_1729_active-admin_MEASERR-rev1-theory-extract.md | MEASERR | rev 1 (57f94d7f) | companion extract of the same revision (not a contract); superseded by `2026-11-30_1733_active-admin_MEASERR-rev1.1-theory-extract.md`. | —
 2026-11-30_1730_active-admin_DERIV-perflop-update-rev1.3.md | DERIV | rev 1.3 (edf98b65) | superseded by `2026-11-30_1738_active-admin_DERIV-perflop-update-rev1.4.md`. PINNED | DERIV_knowledge.md, DERIV_theory.md
 2026-11-30_1730_active-admin_DERIV-rev1.3-theory-extract.md | DERIV | rev 1.3 (47beab40) | companion extract of the same revision (not a contract); superseded by `2026-11-30_1738_active-admin_DERIV-rev1.4-theory-extract.md`. | —
-2026-11-30_1731_knowledge-admin-km2_MSEgap-armA-result.md | MSEgap | rev 1 (217488cf) | design fact (open); to merge into the OH1 direction record. | —
+2026-11-30_1731_knowledge-admin-km2_MSEgap-armA-result.md | MSEgap | rev 1 (217488cf) | design fact (open); merged into ON_HOLD OH1 (#oh1-msegap-a); source kept in inbox (cited). | —
 2026-11-30_1732_active-admin_D3-o4-scale-on-soap-rev3.5.md | D3 | rev 3.5 (780c6d31) | superseded by `2026-11-30_1810_active-admin_D3-o4-scale-on-soap-rev3.6.md`. | —
 2026-11-30_1732_active-admin_D3-rev3.5-fivepoint-extract.md | D3 | rev 3.5 (47529804) | companion extract of the same revision (not a contract); superseded by `2026-11-30_1810_active-admin_D3-rev3.6-theory-extract.md`. | —
 2026-11-30_1733_active-admin_D4-5W-gain-on-SOAP-rev2.1.md | D4 | rev 2.1 (1c4b0d5c) | superseded by `2026-11-30_1810_active-admin_D4-5W-gain-on-SOAP-rev2.2.md`. | —
@@ -198,7 +198,7 @@ file | task | version (md5) | status | cited by
 2026-11-30_1815_active-admin_DERIV-rev1.9-theory-extract.md | DERIV | rev 1.9 (a8d601fa) | companion extract of the same revision (not a contract); signed ALL_FOUR_PASS (main line; no RUN lines). | —
 2026-11-30_1815_active-admin_P7i2-lag-convergence-why-rev1.1.md | P7i2 | rev 1.1 (576d895d) | superseded by `2026-11-30_1825_active-admin_P7i2-lag-convergence-why-rev1.2.md`. PINNED | P7i2_knowledge.md, P7i2_theory.md
 2026-11-30_1815_active-admin_P7i2-rev1.1-theory-extract.md | P7i2 | rev 1.1 (c4827e0c) | companion extract of the same revision (not a contract); superseded by `2026-11-30_1825_active-admin_P7i2-rev1.2-theory-extract.md`. | —
-2026-11-30_1816_knowledge-admin-km3_MSEgap-B-onestep-fact.md | MSEgap | rev 1 (c3876bb3) | design fact (km3); cited by BESTGAIN rev 1.1; to merge into the OH1 direction record. | —
+2026-11-30_1816_knowledge-admin-km3_MSEgap-B-onestep-fact.md | MSEgap | rev 1 (c3876bb3) | design fact (km3); cited by BESTGAIN rev 1.1; merged into ON_HOLD OH1 (#oh1-msegap-b); source kept in inbox (cited). | —
 2026-11-30_1825_active-admin_P7i2-lag-convergence-why-rev1.2.md | P7i2 | rev 1.2 (6513c895) | superseded by `2026-11-30_1835_active-admin_P7i2-lag-convergence-why-rev1.3.md`. | P7i2_theory.md
 2026-11-30_1825_active-admin_P7i2-rev1.2-theory-extract.md | P7i2 | rev 1.2 (542f842a) | companion extract of the same revision (not a contract); superseded by `2026-11-30_1835_active-admin_P7i2-rev1.3-theory-extract.md`. | —
 2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md | S5COMMON | rev 1.1 (10825c24) | superseded by `2026-11-30_1840_active-admin_S5COMMON-readout-rev1.2.md`. PINNED | S5COMMON_active.md, S5COMMON_closed.md, S5COMMON_knowledge.md, S5COMMON_theory.md
@@ -212,3 +212,5 @@ file | task | version (md5) | status | cited by
 
 RULES_AT: 7d8eaea HEAD: 245eea4 FRAME_DIFF: none
 HOUSEKEEPING: am4 fork 2026-11-30 | active/inbox/INDEX.md (132 rows added for inbox files not indexed, status from committed gate notes; no file moved or edited), active/ON_HOLD_2026-11-28.md (cross-reference bullets under OH2, OH3, OH5 from closed/STANDING_2026-11-30.md L24, L25, L27; no status changed) | needs delta check by: closed (ON_HOLD cross-references quote its standing review and state settle parts met/missing), knowledge (OH5 bullet restates RUNS L454/L464 numbers)
+
+HOUSEKEEPING: am4 fork 2026-11-30 | ON_HOLD_2026-11-28.md (#oh1-design-facts: #oh1-msegap-a, #oh1-msegap-b, #oh1-ohce), inbox/INDEX.md (3 rows) | needs delta check by: knowledge
