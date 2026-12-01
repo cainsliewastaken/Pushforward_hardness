@@ -127,3 +127,50 @@ S7. The auto commits (after_run.sh, auditlog_commit.sh) carry no Co-Authored-By 
 S8. login_run.sh takes PATH, HOME and SCRATCH from its caller (runq.sh fixes its own; the done.txt and node-log paths do not); fix them as runner_v4.sh does.
 S9. login_run.sh's `sed -n "s/^RUN: $L | //p"` reads '.' in a label as any character, so it can pick another label's line. gate_check's exact RUN-line match then refuses it, so this is not a hole, but escape the label.
 Install (once N1–N4 are fixed and pass the delta check): bs_optimizer/node/{mech_common.py, runs_rows.py, score_aborted.py, predict_score.py, FORMAT.md, cost_check.py, debt_check.py, after_run.sh, auditlog_sync.py, auditlog_commit.sh, runner_v4.sh} and $SCRATCH/hn_logs/node/login_run.sh. runner_v4.sh is gate machinery: runq.sh and the runner's self_ok refuse unless it equals HEAD, so commit it before the next lane starts, and restart the runner from the committed copy between node sessions.
+
+## Delta audit, wire3 (code_auditor:cam fork, 2026-11-30)
+RULES_AT: 1919c28 HEAD: 1ce06e3 FRAME_DIFF: read
+Frame diff since 1919c28 read (CHARTER appendix: login-node rules incl. "Where code runs", "Mechanical lines by script" L421, MACHINERY workers L420; SWARM_SETUP §0c). Nothing in it changes this audit's scope: L421 still bounds what the scripts may write.
+Scope: held/mech/wire3/ (MD5SUMS verified): node/ mech_common.py b6e3e013, runs_rows.py ad8c9f23, score_aborted.py 6c095476, predict_score.py b3f19342, debt_check.py 07d94fe3, after_run.sh dc066a62, auditlog_commit.sh c57b35af, runner_v4.sh e4d5fb03; login_run.sh 5b49a1b1; TRACE.md 03490f05; auditlog_sync.py 1f0beec8, cost_check.py 9db22c29 and FORMAT.md 105124d6 are equal to wire2's. Diffs against wire2 were read in full. Apart from the guard and import changes listed below, runs_rows.py, score_aborted.py, predict_score.py, debt_check.py, after_run.sh and auditlog_commit.sh change only from importing mech_common through sys.path to loading it by explicit path (importlib) and running python3 -I.
+Tests (held/mech/wire3/code_audit/, README there): a scratch git repo with copies of the wire3 scripts, fake SCRATCH and MECH_* env, /usr/bin/python3 3.6.15 with -I, CPU, seconds. The real repo, runner, notes, RUNS.md, done.txt and runq.log were not touched; the scratch copies are deleted.
+
+Per item:
+- M2 (cwd): CONFIRMED. mech_common.out_paths resolves a relative value against bs_optimizer/bench, never the cwd, and counts only path-like values (containing '/' or starting with '$'). score_aborted gives identical output from cwd=/ and cwd=node/ (out/score_aborted_cwd_root.out == _cwd_node.out). n2bare (ARMSET=gap YSEEDS=5, bench/bso.py touched after the start) is now scored no-output, correctly; wire2 refused it on the bench file.
+- M5 (HEAD check before after_run.sh): CONFIRMED with N3. runner_v4.sh and login_run.sh check after_run.sh, mech_common.py, runs_rows.py, score_aborted.py and auditlog_sync.py, the files after_run.sh runs, blob by blob against HEAD.
+- N1 (output outside hn_logs/repo): CONFIRMED. A declared path outside $SCRATCH/hn_logs and the repo, an unexpanded $VAR, or a root folder (hn_logs, repo, bench) makes outcome() return "output unknown", so score_aborted refuses and runs_rows writes "output unknown". Test cases n1out (YOUT=/tmp/...), n1var (YOUT=$HOME/out) and rootp were all refused.
+- N2 (parent walk): CONFIRMED. A declared path that does not exist holds no output, and no parent folder is walked: n2miss, with an unrelated new file in hn_logs/other, was scored no-output, and wire2 had refused it on that file. An existing file is checked alone, an existing dir is walked, and n2abs (a new results.json under its OUT_V4) was refused.
+- N3 (index flags): CONFIRMED. The guard compares `git hash-object --no-filters <f>` with `git rev-parse HEAD:<f>`, as runq.sh same_as_head and gate_check.committed do. An edit hidden by assume-unchanged, and one hidden by skip-worktree (`git diff --quiet` reports clean for both), each make it skip. The clean case runs.
+- N4 (shadow modules): CONFIRMED. The guard skips when node/ holds any untracked .py. That covers node/fcntl.py, node/sub/y.py, and a git-ignored node/*.py, because ls-files --others without --exclude-standard lists ignored files too. Every script now runs with python3 -I, which keeps the script's directory off sys.path, and loads mech_common by explicit path. runs_rows.py under -I next to fcntl.py printed "SHADOW RAN" 0 times; the old sys.path form printed it once.
+
+Regressions, all unchanged:
+- Re-audit fix 1: xtwice, with an exit-0 run 3 h earlier and then an exit-1 traceback, is refused ("an earlier run of this label is unscored").
+- predict_score (wire2 fx_hn2 cases, rerun):
+  - inf is unscored; NaN has no value.
+  - A nan bound or an inverted range gives an ERROR and no line (rc 1).
+  - The key 'loss' takes no value from train_loss/val-loss.
+  - Post-hoc and stale logs are ignored; c and e are held.
+- SKIP, FAIL, 77 and ../evil done.txt lines are ignored, and after_run.sh refuses '../evil'.
+- after_run.sh end to end:
+  - It commits only the files it touched, with `git commit -- <files>`; a staged bench/other.txt stayed staged.
+  - With the theory note pre-dirty, it commits RUNS.md only and logs "left uncommitted".
+  - It writes finished.txt.
+
+Machinery:
+- runner_v4.sh e4d5fb03: lines 1–203 are byte-identical to the installed runner. The only change is the after_run block, which runs after the run's done.txt line is written, so it cannot change any exit code or line the gate reads. Every existing check (self_ok, gate_check --cmdstr, runq, env -i, label rules, runq=0, per-lane check_repro) is untouched. The guard is now by blob hash; `|| true` means a failing after_run cannot fail the lane. bash -n passes.
+- login_run.sh 5b49a1b1: unchanged except the guard. gate_check --cmdstr runs before anything (wire2 fix 6), then check_repro for the lane, then env -i through runq.sh with a lane lock; the guard is the same as the runner's.
+- auditlog_commit.sh: unchanged in logic. It commits only AUDIT_LOG.md (`git commit -- <file>`), never pushes, amends or forces, and retries on index.lock.
+QUOTE: bs_optimizer/bench/gate_check.py | MACHINERY = [BENCH + "/gate_check.py", BENCH + "/runq.sh", B + "/node/runner_v4.sh"]
+
+Observation, not a fix: out_paths ignores a bare relative output name (YOUT=outrel). Test barerel, whose results were written into bench/outrel and whose node log held only boilerplate, was scored no-output. A run cannot do this in practice, because gate_check refuses every later run while bench holds an uncommitted extra file (bench_state). All 56 output-path values in today's RUN lines are absolute $SCRATCH/hn_logs paths.
+Should:
+- S10: after_run.sh is called with no time bound. A hung git or python step would hold the lane. It typically takes ≈20–30 s (auditlog_sync.py alone took 18 s on the real repo). Wrap the call in `timeout 300` in runner_v4.sh and login_run.sh.
+- S11: between after_run.sh's pre-dirty check and its commit (seconds), an edit another agent makes to RUNS.md or the theory note would be swept into the auto commit. Re-check `git diff` just before committing: only the lines appended by this run's scripts should differ.
+- S12: login_run.sh lives in $SCRATCH/hn_logs/node, uncommitted, so no HEAD check covers it. This is not a bypass, because runq.sh re-checks the gate on the argv. Commit it under bs_optimizer/node.
+- S6–S9 from the wire2 delta still apply.
+CODE: PASS
+No item above blocks. All six open items (M2, M5, N1, N2, N3, N4) are confirmed, nothing regressed, and the scope stays within CHARTER L421.
+Install (between node sessions, when no lane runs):
+- Into bs_optimizer/node/: mech_common.py, runs_rows.py, score_aborted.py, predict_score.py, FORMAT.md, cost_check.py, debt_check.py, after_run.sh (755), auditlog_sync.py, auditlog_commit.sh (755) and runner_v4.sh (755). Do not copy wire3's node/__pycache__.
+- Commit all of them in one commit before the next lane starts: runq.sh's same_as_head, gate_check's MACHINERY check and the runner's self_ok refuse unless runner_v4.sh equals HEAD, and the after_run guard runs only when its five files equal HEAD.
+- Restart the runner from the committed copy.
+- login_run.sh goes to $SCRATCH/hn_logs/node/login_run.sh (755), or into bs_optimizer/node per S12.

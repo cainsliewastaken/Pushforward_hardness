@@ -10,7 +10,7 @@ Only committed lines count (git blame); uncommitted SIGN lines are ignored until
 """
 import glob, hashlib, os, re, subprocess, sys
 
-REPO = os.path.expanduser("~/Pushforward_hardness")
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # wire: <repo>/bs_optimizer/node/
 BSO = os.path.join(REPO, "bs_optimizer")
 LOG = os.path.join(BSO, "AUDIT_LOG.md")
 

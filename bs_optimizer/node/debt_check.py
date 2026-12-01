@@ -235,7 +235,23 @@ work = max([git_time(os.path.join(BSO, "knowledge/RUNS.md")), git_time(os.path.j
 if git_time(os.path.join(BSO, "PROGRESS.md")) < work - 3 * 3600:
     debt.append(("coordinator", "PROGRESS.md has no entry for work committed in the last %d h"
                  % ((work - git_time(os.path.join(BSO, "PROGRESS.md"))) // 3600)))
-al = subprocess.run([sys.executable, os.path.join(BSO, "node/auditlog_sync.py")], stdout=subprocess.PIPE,
+# mechanical lines (CHARTER appendix "Mechanical lines by script"): node/after_run.sh applies runs_rows.py and
+# score_aborted.py at the end of every run; a pending line listed here means that step did not run or failed for the
+# label (see $SCRATCH/hn_logs/node/after_run.log).  The knowledge admin still reads every run's output (SWARM_SETUP §2b).
+_here = os.path.dirname(os.path.abspath(__file__))
+for _script, _role, _pat, _fix in (("runs_rows.py", "knowledge", r"^\| (\S+) \| (\S+) \|", "node/runs_rows.py --label <label> --apply"),
+                                   ("score_aborted.py", "theory", r"^(\S+)_theory\.md: SCORED: (\S+) ", "node/score_aborted.py --label <label> --apply")):
+    _sp = os.path.join(_here, _script)
+    if not os.path.exists(_sp):
+        continue
+    _o = subprocess.run([sys.executable, "-I", _sp], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True).stdout
+    for _l in _o.splitlines():
+        _m = re.match(_pat, _l)
+        if _m:
+            debt.append((_role, "%s: %s has no %s (after_run.sh did not apply it; run %s)" % (_m.group(1) if _script == "score_aborted.py" else _m.group(2),
+                         _m.group(2) if _script == "score_aborted.py" else _m.group(1),
+                         "counting SCORED line" if _script == "score_aborted.py" else "RUNS.md row", _fix)))
+al = subprocess.run([sys.executable, "-I", os.path.join(BSO, "node/auditlog_sync.py")], stdout=subprocess.PIPE,
                     universal_newlines=True)
 if al.returncode:
     debt.append(("coordinator", al.stdout.strip() + " (run auditlog_sync.py --apply)"))
