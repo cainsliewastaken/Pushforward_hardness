@@ -561,5 +561,9 @@
    "date": "2026-11-30",
    "decision": "SWARM_SETUP 0a-0c: ROSTER.json identity record; masters hold only the frame, refreshed lazily; standing jobs by housekeeping forks via debt_check.py"
   }
- ]
+ ],
+ "RHOFIX": {
+  "status": "code PASS (variant B, cam); install pending with gate v6; third/fourth copies (a1late_state.rho32, D4 rho32_on, rootR.norms) being fixed",
+  "updated": "2026-11-30T17:50"
+ }
 }
