@@ -260,3 +260,28 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H0a
 ROW: PASS
 SIGN gate=D4 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## R-H1b TRACE (rev 2.2 code) — theory_admin:tm5 (fork), 2026-11-30, requested by code_auditor:cam (coordinator standing permission)
+RULES_AT: cb34432 HEAD: 988f30f FRAME_DIFF: read (one CHARTER line: published-optimizer rankings are not results; D4 reads no ranking)
+Inputs verified: contract md5 2c432af8d49ce54734ca6cff09a93d19; staged `$SCRATCH/hn_logs/held/D4/code_r22/bs_optimizer/bench/d4_onestep.py` adc9739330e37884f4444b333d5ef034, `run_d4.sh` baabf9bb1a1f424b9e6173d2416ebc9f; TRACE.md 01da45da…, RUN.md 3b2ae748… (= MD5SUMS); smoke `smoke_r22/smoke_stdout.txt` a28b924d…. Lines below are d4_onestep.py r22 lines, read in the code, not from TRACE.md.
+
+| theory quantity the decision reads | statement | code | verdict |
+|---|---|---|---|
+| per-unit contrasts Dn = L0 − L_A2, z′ = (L_A2 − L_A3) − 0.2(L0 − L_A2), effects | E12 (a) 1, 3; contract L7–L8 | L944–950: formed per (b, s) on the (4, 64, 1024) per-sequence table (L875, L898) | agree |
+| two-term crossed SE (decision term) and MS_e-corrected (record) | E12 (b): SE² = Var_b(batch means)/B + Var_s(sequence means)/F, divisors B−1, F−1; MS_e = Σres²/((B−1)(F−1)) | `e12_crossed` L618–633 | agree exactly (same formula, divisors, residual) |
+| resolvability first, floor 1e-4, resolved negative own outcome | E12 (d); KG1 | `e12_resolve` L636–642; L118 | agree |
+| side at 2 SE, three outcomes; reads the two-term SE | E12 (a) 1, (e) | `e12_side` L645–651 (uses `se`, not `se_mse_corrected`); rule L1125–1146 (only resolved states counted; ≥ 2 of k = 300/500/550) | agree |
+| c* on set D | contract L8, L22; E12 setting; O4 | L797–811: η* = −x·u/uᵀG_Du with x and G from D (x L694–698 from xD), ρ̂₃₂ on xD[:256]; A only scores (L872, L897) | agree (K2 resolved) |
+| A3 = coupled | MEMORY_GAIN §10.3(b)–(c), c·M g = n, cross-tensor blocks kept | L154 default `coupled`; RUN line sets YD4A3=coupled; L879–888 `solve_gain(QP + QS_loo[b], nvec)/c*` per batch (LOO M_b) | agree, still bound |
+
+**(1) The "within 2%" (cam's point).** The smoke's synthetic check (run_cpu_smoke.sh L103–121) compares a Monte Carlo average of the two-term SE² over 4000 draws with E12 (b)'s *expectation* identity. E12 (b) is a moment identity (C1: an exact decomposition of Var(z̄), with 𝔼[SE²] = Var(z̄) + σ_e²/(BF)); no per-sample algebraic identity links the two sides. So −1.4% (two-term) and −1.5% (corrected) are estimate vs expectation and need a Monte Carlo SE. My check (`$SCRATCH/hn_logs/held/masters/theory5/D4_22code_check/mc_se.py` md5 ac105ded…, output 91300c0d…): MC SE ≈ 0.8% (two-term) and 0.9% (corrected) relative at these settings; five reruns give −0.9% to +0.9%. The smoke's −1.4%/−1.5% are ≈ 1.7 MC SE: consistent. The smoke's 5% tolerance is ≈ 6 MC SE: lax but not wrong for a code-path check. What must hold to rounding does: the per-unit table reproduces the logged z′ and arm means (smoke (2b) "recomputed True", 1e-10), and `e12_crossed` is the E12 formula line for line. Not a bug.
+**(3) Against D3 and D6.** D6's `crossed()` (code_r46b bench_d6_onestep.py) is the same two-term form with the same divisors and the same MS_e record; equal. D3's staged code is code_r31 (pre-E12; no rev 3.6 code exists yet), so there is nothing to compare; the shared module (bench_measerr) is to be audited once when it exists, against this function.
+**Smoke vs prediction (R-H7):** tiny model, numbers carry no meaning (labelled); SMOKE OK; the over-threshold half-split lines are smoke prints by design; the forced-NaN ρ̂ negative test stops with INVESTIGATE exit 2. No contract prediction is read on smoke numbers. Nothing stops the plan.
+
+### WORDING (non-blocking)
+- W-T8: label the synthetic crossed check as an expectation check and print its Monte Carlo SE (≈ 0.8% relative here); tighten or keep the 5% tolerance as "≈ 6 MC SE".
+- W-T9: TRACE "E12-INLINE": the function must be replaced by bench_measerr's import only after that module is shown equal to this one on the same table (D6's `crossed` already is).
+
+VERDICT (R-H1b): PASS
+R-H1b: PASS
+SIGN gate=D4 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=2c432af8d49ce54734ca6cff09a93d19 code_md5=adc9739330e37884f4444b333d5ef034 wrapper_md5=baabf9bb1a1f424b9e6173d2416ebc9f items=R-H1b
