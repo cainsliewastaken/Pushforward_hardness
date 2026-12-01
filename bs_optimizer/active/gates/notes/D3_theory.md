@@ -385,3 +385,48 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=b89a5d8c4e7f6fa59892d160a4a30b53 items=R-H0a
 ROW: FAIL
 SIGN gate=D3 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=b89a5d8c4e7f6fa59892d160a4a30b53 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 8: D3 rev 3.6 — theory admin tm5 (fork), 2026-11-30, gate round (delta: E12 adoption; also confirms tm4's S4 against rev 3.5's five-point rule, which no theory round audited), brief from active_admin:am3 (socket 1205759, ROSTER.json active role; tm5 confirmed at 1b59f3d)
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D3-o4-scale-on-soap-rev3.6.md`, md5 93809a460ebdbe7c29380364ca64a0b9 (verified); read in full; diff against rev 3.4 (round 7) via rev 3.5/3.6 CHANGES and L8–L18; E12 read at HEAD (`theory/ESTIMATORS.md` §E12, merged by a tm5 fork; this fork did not write it). Verifier at its merged path: md5 b5e6e706… (verified).
+RULES_AT: cb34432 HEAD: cd747be FRAME_DIFF: none
+RULINGS: BEST_STEP L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — obeyed (band clipped to the labelled ρ̂₃₂ estimate, cap-set points "left R or unclassified", L9, L28); L21 "No damping value, radius or fraction as an input ... no partial sum is a result" — obeyed (r_max is a validity limit of a ratio estimator's SE, not a step input; t₁, t₂ readouts); L23 "No distributional form (no Gaussian) is assumed" — obeyed (shape hypothesis only; "2 SE" a convention, E12 (e), no probability claimed); L191 "Anything about more than one step or about the final loss" — obeyed (L2).
+OWNER QUESTION: none.
+DECISION: whether the next design derives its scale by O4 (+0.48–0.72× SOAP per step, DSCOUT rev 2) and gets a training-stage contract; or the gap routes to memory (D4, D6) or to an operator item; or the fixed rate is kept.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | Then the verdict is "left R or unclassified", never "inside"
+
+### R-H0p on the whole revision: PASS
+- Objects unchanged: η*_B/η*_m/η*_D are O4 stand-ins (exact for Φ₁, R dropped), labelled; s_A capped at ρ̂₃₂ "membership in R by estimate only"; cap = edge of R, not an option; no reference optimizer as bar; one step, no end-loss claim; E2's bias of η*_B stated (L21). The rev 3.6 changes are decision rules on measurement uncertainty, citing E12; none treats a theory object as a design choice or an estimate as the quantity.
+
+### E12 equivalence of the D3 instance (cm's W3 on MEASERR)
+- (a)1/(a)4: Z_i = N_i − 0.5·Dn_i per F sequence, SE = sd/√2048, units iid and F independent of u, η's, s_A, batch (L8) — equivalent. R > 0.5 ⟺ Z̄ > 0 only for D̄n > 0 — stated (L8).
+- (d): resolvability D̄n > 0, ≥ 2 SE(Dn), ≥ 1e-4 floor (KG1), resolved-negative its own outcome, then the side test, else indeterminate — equivalent.
+- (c)1(i): r_max = √p with p = 0.1 = D3's η precision (L18 "η to ±10%") → 0.316 — equivalent (the old 0.3 was this limit rounded; round 6 derived it the same way). (c)1(ii): no decision uses propagated SE_η (t₁ printed only) — equivalent. Since r_η ≤ 0.316 ⇒ a = η̂ − 2SE_η ≥ 0.37η̂ > 0, the band is never clipped at 0; only the cap clips, as (c)3 C3 / (c)4 cover.
+- (c)2 "above" with "concave or monotone"; (c)3 "below" with the five quantities, E12's T_R/T_L clipped-spacing weights, each its own per-sequence SE (C2), indeterminate as h_R → 0 (C3), shape class "concave, convex or monotone" — equivalent; (c)4 clipped band ends at the cap, no straddle — equivalent; (c)5 t₂ printed, not a decision term — equivalent.
+- (e): "2 SE" per state, 2047 dof (factor ≈ 1 under C4's table), no family-wise claim (L8, L43) — equivalent. (b) crossed designs: not used (one batch per state; η*_B has no sampling SE) — N/A.
+- **Verdict: the D3 instance is equivalent to E12 (a), (c), (d), (e) with C1–C4.** CARRIED-line support for am3: equivalence holds; the rev 3.6 changes are STRUCTURAL as the proposer classed them (c changes branch (a)).
+
+### The listed STRUCTURAL differences, re-derived
+- **a. r_max 0.3 → √0.1:** correct (above).
+- **b. resolved negative D̄n reported:** E12 (d); it does not count — correct; no branch reads it.
+- **c. branch (a)'s 5-of-6 → "not resolved negative" (mean(N) > −2 SE(N)):** superset of the old count (any N̄ > 0 has N̄ > −2SE; 0 violations in 2e5 draws). Rates under the normal-units convention (illustration, E12 (e); `$SCRATCH/hn_logs/held/masters/theory5/D3_36_check/guard_rates.py` md5 8b99eda1…, output 8e7d2f79…): at true N = 0 at every state, ≥5/6 pass 0.993 new vs **0.109 old** — the old bare sign failed a harmless η*_B 89% of the time on noise, so the change removes a noise-driven branch decision; at true N = −1 SE every state 0.756, −2 SE 0.109, −3 SE 0.0005. So the guard detects only harm ≳ 2 SE(N) per state; harm below that passes. That is acceptable for this decision (a training-stage contract that is itself gated and measured; the positive evidence is R(η*_B) above 0.5 at ≥ 2 late states, which needs N̄ ≥ 0.5·D̄n + 2SE there). Not blocking; the tolerance must be visible → W1.
+- **d. convex added to "below":** E12 (c)3 (with C3): the five-point bound is exact for convex as well (maximum at an endpoint) — correct; "above" keeps concave or monotone (a convex Z with an interior minimum is not bounded by three points) — correct.
+- **tm4's S4 (round 7) against rev 3.5/3.6:** the s_A clause is gone; "below" uses the five quantities with stated weights; s_A not used for counting (L9) — S4 RESOLVED. Round 6/7 WORDING W10 (A-grid interior-extremum record printed, L9), W11 (t₂ "n/a (clipped)", L9), W12 (compute line vs "Where code runs", L38) — applied.
+
+### Checklist
+- (1) R-H7: quantities read (η*_B, η*_m, η*_D, SE_η, s_A capped, ρ̂₃₂ batch k32 on normalised u, N, Dn, Z at band points, T_R, T_L) checked against open misses/MISS-ROUTED lines and why-tasks: MSEgap launch/stop misses, P6/P7 routed items, OH1v4/OH1v4MSE gain misses — none bears on an O4 scale along SOAP's step on CE; F21 (k32 within ×2 at 40/40 CE points). DERIV S6/S7 are open findings on another contract, not read here. PASS.
+- (2) First-order breakdown: every decision term is a mean of per-sequence linear combinations on F (exact paired SEs, (a)3–4); SE_η's delta-method form is used only for r_η ≤ √0.1 (E12 (c)1(i)), and it breaks down exactly where it is not used; propagated SE through N (breaks at N' = 0, the line optimum where O4 sits) is not used; T_L/T_R break down as h_R → 0 and the rule goes indeterminate there (C3). The decision is not read where a first-order form fails. PASS.
+- (3) tm4-sourced text: the five-point rule and r_max derivation were re-derived above and in E12's tm5 check, not accepted on authorship.
+- (4) R-H00 incl. expected effort: decision L5, precision L18, effort "small" (L18) — the line has no reason clause; the reason is in Cost L35 (≈ 2.7e12 flops, 11–16 min on one GPU) → W2 (wording; substance present and checkable).
+
+### Items (rev 3.6)
+- **R-H0:** PASS (Decision L4–18, Needed? L20–23, Lookups L45–46). **R-H0a: PARTLY_ANSWERED** (O4, O5, E10, E11, E2, E12 give the objects and the rules; where η* sits against the real optimum on this bench and the m/G split are not decided). **R-H00:** PASS (W2). **R-H1:** PASS (stand-ins named; Z, N, Dn, band points, T_R/T_L per E12). **R-H1b:** N/A for the contract; owed at the code trace: the five quantities each with its own per-sequence SE, E12's clipped weights and the h_R → 0 indeterminate reason, the resolved-negative outcome, N and SE_N per state with the "not resolved negative" count, r_η vs √0.1, plus rounds 6–7's list. **R-H2:** PASS. **R-H2a:** PASS (each rule is the simplest that meets its precision; no exact R method). **R-H2b0/R-H2b:** N/A (no run). **R-H3:** PASS (truncations and the shape hypothesis stated; first-order items labelled). **R-H6:** PASS (r_max derived from p; 1e-4 floor from KG1; 2 SE a labelled convention). **R-H7:** PASS. **R-H8:** PASS (below). **R-H11:** PASS (1 seed, 6 states, preliminary, L43). **R-H14:** PASS (each revision answers a new finding or adopts E12; not a loop).
+- **WORDING (non-blocking):** W1 — at L13, state the guard's tolerance: "not resolved negative" passes harm below ≈ 2 SE(N) per state (E12 (e) convention); print SE(N) next to D̄n per state so the tolerance can be read against the headroom (early D̄n ≈ 1.9e-4 at k = 105 is of the order of 2 SE at the 1e-4 floor). W2 — L18: "Effort: small, because ≈ 2.7e12 flops, 11–16 min on one GPU (Cost)".
+
+### Prediction (tm5; facts-based for branch rates — the theory does not decide them)
+- [exact] η*_B/η*_m = uᵀG_D u / uᵀG_B u; η*_m/η*_D = m·u / g_D·u (O4 algebra).
+- The convex widening changes no computed count (same five quantities); the branch-(a) guard change removes noise failures at early states. Branch probabilities: (u) 45%, (a) 28%, (b-mem) 9%, (b-op) 5%, (c) 13%. r_η > √0.1 for η*_D at ≥ 1 resolvable late state 35%, for η*_m 20% (unchanged from tm4's, re-derived from the same facts: set D 1024 sequences, F20's D-based SEs). At ≥ 5 of 6 states N(η*_B) not resolved negative: 85%. No end-loss prediction (L191).
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=93809a460ebdbe7c29380364ca64a0b9 items=R-H0a
+ROW: PASS
+SIGN gate=D3 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=93809a460ebdbe7c29380364ca64a0b9 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
