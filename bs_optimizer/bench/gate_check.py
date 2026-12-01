@@ -65,7 +65,7 @@ Checks (holes of AUDIT.md in brackets):
   - All reads utf-8; any exception is a refusal with its reason [A10, A11].
 What code cannot close (authorship, relevance, srun outside runq) is listed in DIGEST.sh's output for the owner.
 """
-import hashlib, io, json, os, pwd, re, shlex, subprocess, sys, unicodedata
+import datetime, hashlib, io, json, os, pwd, re, shlex, subprocess, sys, time, unicodedata
 
 REPO = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "Pushforward_hardness")  # GATE-REPO-LINE (tests patch this line only)
 SCRATCH = "/pscratch/sd/c/cainslie"  # GATE-SCRATCH-LINE (fixed; the caller's $SCRATCH is never used)
@@ -77,7 +77,8 @@ EXTERNAL = GATES + "/EXTERNAL.json"
 RUBRIC = B + "/AUDIT_RUBRIC.md"
 CHARTER = B + "/CHARTER.md"
 BENCH = B + "/bench"
-MACHINERY = [BENCH + "/gate_check.py", BENCH + "/runq.sh", B + "/node/runner_v4.sh"]
+MACHINERY = [BENCH + "/gate_check.py", BENCH + "/runq.sh", BENCH + "/repro_ok.sh", BENCH + "/check_repro.sh",
+             B + "/node/runner_v4.sh"]   # rev4 (G2 rev3 H2): repro_ok.sh, check_repro.sh added
 REFUSE = 77
 MIN_NOTE = 800
 MIN_QUOTE = 40
@@ -122,6 +123,22 @@ def md5(rel):
 
 def norm(s):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", s)).strip()
+
+
+def contract_versions(paths):
+    """rev2 (G2 fix 7): {md5: text} of every committed version (git history up to HEAD) of the named contract files."""
+    out = {}
+    for rel in sorted(set(p.rstrip(",;") for p in paths)):
+        if not re.match(r"bs_optimizer/active/(?:inbox/)?[^/]+\.md\Z", rel):
+            continue
+        rc, log = git("log", "--format=%H", "HEAD", "--", rel)
+        for h in log.split():
+            p = subprocess.Popen(["/usr/bin/git", "--no-replace-objects", "-C", REPO, "show", "%s:%s" % (h, rel)],
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=GENV)
+            raw, _ = p.communicate()
+            if p.returncode == 0:
+                out[hashlib.md5(raw).hexdigest()] = raw.decode("utf-8", "replace")
+    return out
 
 
 def safe_rel(path):
@@ -266,6 +283,96 @@ def path_target(expr, src, depth=0):
     return "unknown", e, envs
 
 
+MACH_BENCH = {"gate_check.py", "runq.sh", "check_repro.sh", "repro_ok.sh"}   # machinery in bench/: bound by HEAD checks
+
+
+def bench_names():
+    """rev3: bench-relative paths of the files in the working bench (no __pycache__), and their text"""
+    bdir = os.path.join(REPO, BENCH)
+    text = {}
+    for root, dirs, fs in os.walk(bdir):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for f in fs:
+            rel = os.path.relpath(os.path.join(root, f), bdir)
+            try:
+                text[rel] = io.open(os.path.join(root, f), encoding="utf-8").read()
+            except (OSError, UnicodeDecodeError):
+                text[rel] = ""
+    return text
+
+
+def used_files(entry, text=None):
+    """rev3 (code audit G2 rev2, fix 1 by declaration): the LITERAL walk the gate checks against the code note's USES
+    line.  From the entry: every bench file named literally in a used file's text (a bash/sh/source/./ call, a data
+    file, anything; comments included), every module of every 'import a, b' / 'from a import' statement (';'-joined
+    too) and every 'python -m a' mapped to bench/<a>.py when that file exists (stdlib names included, so a bench/json.py
+    shadow is found).  Machinery files are neither returned nor scanned.  No dynamic-construct scan: loads the walk
+    cannot see are the code auditor's declaration (USES), per R-H1."""
+    text = bench_names() if text is None else text
+    names = sorted(text)
+    found, todo, seen = set(), [entry], set()
+    while todo:
+        f = todo.pop()
+        if f in seen or f not in text or os.path.basename(f) in MACH_BENCH:
+            continue
+        seen.add(f); found.add(f)
+        t = text[f]
+        nxt = set(n for n in names if n != f and re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(n), t))
+        mods = set()
+        for st in re.split(r"[;\n]", t):
+            m = re.match(r"\s*import\s+(.+)", st)
+            if m:
+                for part in m.group(1).split(","):
+                    w = part.strip().split()
+                    if w:
+                        mods.add(w[0].split(".")[0])
+            m = re.match(r"\s*from\s+([A-Za-z_][\w.]*)\s+import\b", st)
+            if m:
+                mods.add(m.group(1).split(".")[0])
+        mods |= set(m.split(".")[0] for m in re.findall(r"\bpython[0-9.]*\s+(?:-\S+\s+)*-m\s+([A-Za-z_][\w.]*)", t))
+        # rev4 (G2 rev3 should 5): literal 'python -c "...import a, b..."' and relative 'from .a import' / 'from . import a'
+        for code_ in re.findall(r"\bpython[0-9.]*\s+(?:-\S+\s+)*-c\s+([\"'])(.*?)\1", t, re.S):
+            for st in re.split(r"[;\n]", code_[1]):
+                m = re.match(r"\s*import\s+(.+)", st)
+                if m:
+                    mods |= set(w.strip().split()[0].split(".")[0] for w in m.group(1).split(",") if w.strip())
+                m = re.match(r"\s*from\s+([A-Za-z_][\w.]*)\s+import\b", st)
+                if m:
+                    mods.add(m.group(1).split(".")[0])
+        for rel_mod, rel_names in re.findall(r"^\s*from\s+\.+([A-Za-z_][\w.]*)?\s+import\s+([\w ,]+)", t, re.M):
+            if rel_mod:
+                mods.add(rel_mod.split(".")[0])
+            else:
+                mods |= set(x.strip().split()[0] for x in rel_names.split(",") if x.strip())
+        nxt |= set(m + ".py" for m in mods if m + ".py" in text)
+        todo += sorted(nxt - seen)
+    return found
+
+
+def string_literal_names(t, names):
+    """rev3: bench basenames inside quoted string literals of a file's text (WARN when not declared)"""
+    out = set()
+    for lit in re.findall(r"\"([^\"\n]*)\"|'([^'\n]*)'", t):
+        v = lit[0] or lit[1]
+        for n in names:
+            b_ = os.path.basename(n)
+            stem = b_[:-3] if b_.endswith(".py") else None   # rev4 (should 5): module stems too ('helper6' for helper6.py)
+            if b_ and re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(b_), v) or (stem and re.fullmatch(r"\s*%s\s*" % re.escape(stem), v)):
+                out.add(n)
+    return out
+
+
+def tree_blobs(tree):
+    """{bench-relative path: blob} of a bench tree object (recursive, rev3)."""
+    rc, ls = git("ls-tree", "-r", tree)
+    out = {}
+    for ent in ls.splitlines():
+        if "\t" in ent:
+            meta, path = ent.split("\t", 1)
+            out[path] = meta.split()[2]
+    return out
+
+
 def import_state(entry, pinned):
     """(refusals, env vars a gated cmd may not set): every sys.path line in a bench .py must resolve to the bench, a pinned
     SCRATCH dir or a committed repo dir. Problems in files the run uses (entry, files it names, modules it imports) refuse;
@@ -391,7 +498,7 @@ NOTE_REQ = {   # the task-start hook's items (swarm_task_gate.py notes_mode) plu
     "knowledge": [("R-H0b", {"NOT_MEASURED", "PARTLY_MEASURED"}), ("ROW", {"PASS"})],
     "active": [("R-H00", {"PASS"}), ("ROW", {"PASS"}), ("CONSOLIDATED", {"ALL_FOUR_PASS"})],
     "code": [("CODE", {"PASS"})]}
-SIGN4 = re.compile(r"SIGN gate=(\S+) role=(\S+) rule=(\S+) verdict=(\S+) by=(\S+) contract_md5=(\S+)(?: bench_tree=(\S+))?(?: runs=(\S+))? items=(\S+)[ \t]*\Z")
+SIGN4 = re.compile(r"SIGN gate=(\S+) role=(\S+) rule=(\S+) verdict=(\S+) by=(\S+) contract_md5=(\S+)(?: bench_tree=(\S+))?(?: runs=(\S+))?(?: uses=(\S+))? items=(\S+)[ \t]*\Z")   # rev3: uses=
 RUNLINE = re.compile(r"RUN[ \t]*:[ \t]*(\S+)[ \t]*\|[ \t]*(.+?)\s*\Z")
 SCOREDLINE = re.compile(r"SCORED[ \t]*:[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)[^|\n]*\|(.*)\Z")   # v5.1: label = first word
 DONE = os.path.join(SCRATCH, "hn_logs", "node", "done.txt")
@@ -455,8 +562,48 @@ def run_lines(text):
     return sorted(out)
 
 
-def runs_md5(runs):
-    return hashlib.md5("\n".join("%s | %s" % r for r in runs).encode("utf-8")).hexdigest()
+PLANKEY = re.compile(r"(PLAN|PASSMARK|PLANLOG)(?:[ \t]*\([^)\n]{0,40}\))?[ \t]*:")
+
+
+def plan_lines(text):
+    """rev2 (G2 fix 2): the column-0 PLAN / PASSMARK / PLANLOG lines, normalised, sorted, unique."""
+    return sorted(set(norm(l) for l in text.splitlines() if PLANKEY.match(l)))
+
+
+def runs_md5(runs, plan=()):
+    s = "\n".join("%s | %s" % r for r in runs)
+    if plan:
+        s += "\nPLAN\n" + "\n".join(plan)
+    return hashlib.md5(s.encode("utf-8")).hexdigest()
+
+
+STOPMARK = re.compile(r"INVESTIGATE|REPRO NOT OK")
+STOPMARK_I = re.compile(r"\bFAIL(?:S|ED|URE|URES)?\b|(?<![\w.])[-+]?(?:nan|inf|infinity)(?!\w)|\bNONFINITE [1-9]", re.I)
+PLAN_WINDOW = 4 * 3600   # rev2 (G2 fix 5): the interactive QOS ceiling; older planned runs need SCORED lines and RUNS rows
+
+
+def iso_ts(s):
+    """'2026-11-30T15:16:20-08:00' -> epoch seconds, or None (python 3.6: no fromisoformat, %z without a colon)"""
+    try:
+        return datetime.datetime.strptime(re.sub(r"([+-]\d\d):(\d\d)\Z", r"\1\2", s), "%Y-%m-%dT%H:%M:%S%z").timestamp()
+    except (ValueError, TypeError):
+        return None
+
+
+def last_done(label, gid):
+    """rev2 (G2 fix 4): the LAST done.txt line of <label> tagged gate=<gid> (refusals exit=77 excluded) ->
+    (exit word, start epoch, end epoch) or None"""
+    last = None
+    try:
+        with io.open(DONE, encoding="utf-8", errors="replace") as f:
+            for l in f:
+                w = l.split()
+                if len(w) >= 4 and w[0] == label and re.match(r"exit=\S+\Z", w[1]) and w[1] != "exit=77" and \
+                        ("gate=" + gid) in w[4:]:
+                    last = (w[1], iso_ts(w[2]), iso_ts(w[3]))
+    except OSError:
+        pass
+    return last
 
 
 def last_line(text, key):
@@ -588,7 +735,34 @@ def check(gid, label, argv, mode="gpu"):
     if e:
         return bad + ["contract: " + e]
     cmd5 = md5(contract)
+    # rev3 (owner 2026-11-30, "Structural changes after a pass"; code audit G2 rev2 O4): an earlier-version SIGN of role R
+    # counts for the current contract md5 only if (a) its md5 is a committed version of a contract file named in a
+    # column-0 CONTRACT line of the active note, (b) a column-0 active-role SIGN of THIS gate (any line, not just the
+    # last) by an allowed active signer who is not the AUTHOR carries that md5 (checked with the signer list below), and
+    # (c) a column-0 'CARRIED: <current md5> roles=<r1,r2,..> | <reason>' line in the committed active note lists R.
+    # A SIGN on the current md5 always counts.  CARRY lines (rev2) are no longer read.
+    accepted = {cmd5}
+    versions = contract_versions(re.findall(r"^CONTRACT(?:[ \t]*\([^)\n]{0,40}\))?[ \t]*:[ \t]*(\S+)", A, re.M))
+    # rev4 (code audit G2 rev3 H1): a CARRIED line is itself bound: it counts only if a column-0 active SIGN of this gate
+    # on the CURRENT md5 (allowed active signer, not the AUTHOR; checked in carried_ok) comes AFTER it in the active note,
+    # and it may never list the active role (the active admin always signs the current version).
+    carried_lines = []   # (line index, roles) of CARRIED lines for the current md5
+    active_bound = []    # (line index, md5, signer) of every column-0 active SIGN of this gate in the active note
+    for i_, l_ in enumerate(A.splitlines()):
+        m_ = re.match(r"CARRIED:[ \t]*([0-9a-f]{32})[ \t]+roles=([a-z,]+)[ \t]*\|[ \t]*\S", l_)
+        if m_ and m_.group(1) == cmd5:
+            rl = set(x for x in m_.group(2).split(",") if x)
+            if "active" in rl:
+                bad.append("active note: a CARRIED line may not list the active role (the active admin signs the current version): %r" % l_[:100])
+                continue
+            carried_lines.append((i_, rl & set(ROLES)))
+        s4 = SIGN4.match(l_)
+        if s4 and s4.group(1) == gid and s4.group(2) == "active":
+            active_bound.append((i_, s4.group(6), signer(s4.group(5))))
+    if re.search(r"^CARRY:", A, re.M):
+        WARN.append("active note: CARRY lines are not read since rev3 (use 'CARRIED: <md5> roles=<roles> | <reason>')")
     tree = None
+    uses_md5 = None   # rev3: md5 of the code note's USES set, when it has one
     decision = norm(unquote(last_line(A, "DECISION")))
     if len(decision) < MIN_DECISION or decision not in norm(read(contract)):
         bad.append("active note: last 'DECISION:' line must be >= %d characters of the contract's own decision text" % MIN_DECISION)
@@ -597,7 +771,10 @@ def check(gid, label, argv, mode="gpu"):
     if not author:
         bad.append("active note: last 'AUTHOR: <id>' line missing (the contract's author never signs)")
     runs = run_lines(A)
-    rmd5 = runs_md5(runs)
+    # rev2 (code audit G2 fix 2): when the active note has a RUN PLAN, its PLAN / PASSMARK / PLANLOG lines join the
+    # digest the active R-H00 and CODE SIGNs carry (runs=), so an unsigned plan line opens nothing; without a plan the
+    # digest is the v5.1 one and existing signatures stay valid.
+    rmd5 = runs_md5(runs, plan_lines(A))
     if not task:
         mine = [c for l_, c in runs if l_ == label]
         if not runs:
@@ -620,8 +797,56 @@ def check(gid, label, argv, mode="gpu"):
                 scored[m.group(1)] = l
             elif l.startswith("SCORED"):
                 WARN.append("theory note: SCORED line without a '| held |' or '| missed |' cell does not count: %r" % l[:100])
+        # v6 (owner 2026-11-30, "approval before the node"): a signed RUN PLAN in the active note
+        #   PLAN: <label1> > <label2> > ...        and per label   PASSMARK: <label> | <literal text the run prints>
+        # lets a planned label start when every earlier planned label has exit=0 in done.txt, printed its pass marker in
+        # $SCRATCH/hn_logs/node/<label>.log and printed no stop marker; those earlier planned runs are scored after the plan.
+        plan = [x.strip() for x in (last_line(A, "PLAN") or "").split(">") if x.strip()]
+        marks = dict((m_.group(1), m_.group(2).strip()) for m_ in re.finditer(r"^PASSMARK:[ \t]*(\S+)[ \t]*\|[ \t]*(.+)$", A, re.M))
+        # rev2 (G2 fixes 3-6): 'PLANLOG: <label> | <path> [<path> ...]' names further logs the run writes (under
+        # $SCRATCH/hn_logs); every named log and node/<label>.log must exist and be newer than the start of the LAST
+        # done.txt run of that label (which must be exit=0); the PASSMARK must equal a whole log line (stripped); stop
+        # markers: INVESTIGATE, REPRO NOT OK, any case of FAIL/FAILS/FAILED/FAILURE, nan, inf, -inf, Infinity as words,
+        # NONFINITE n>0.  The scoring exemption holds only for planned runs that ended within PLAN_WINDOW of now.
+        plogs = {}
+        for m_ in re.finditer(r"^PLANLOG:[ \t]*(\S+)[ \t]*\|[ \t]*(.+)$", A, re.M):
+            plogs.setdefault(m_.group(1), []).extend(
+                re.sub(r"\$\{SCRATCH\}|\$SCRATCH(?![A-Za-z0-9_])", SCRATCH, p) for p in m_.group(2).split())
+        plan_ok = set()
+        if label in plan:
+            now = time.time()
+            for prev in plan[:plan.index(label)]:
+                why, logt = None, ""
+                ld = last_done(prev, gid)
+                if not ld:
+                    why = "not finished"
+                elif ld[0] != "exit=0" or ld[1] is None:
+                    why = "last run %s" % ld[0]
+                paths = [os.path.join(SCRATCH, "hn_logs/node", prev + ".log")] + plogs.get(prev, [])
+                for p_ in paths if not why else []:
+                    rp = os.path.realpath(p_)
+                    if not rp.startswith(os.path.realpath(os.path.join(SCRATCH, "hn_logs")) + os.sep):
+                        why = "log %s is not under $SCRATCH/hn_logs" % p_; break
+                    try:
+                        if os.path.getmtime(rp) < ld[1]:
+                            why = "log %s is older than the last run's start" % p_; break
+                        logt += io.open(rp, encoding="utf-8", errors="replace").read() + "\n"
+                    except OSError:
+                        why = "log %s missing" % p_; break
+                mark = marks.get(prev)
+                if not why:
+                    stop = STOPMARK.search(logt) or STOPMARK_I.search(logt)
+                    if stop:
+                        why = "stop marker: %r" % stop.group(0)
+                    elif not mark or not any(l.strip() == mark.strip() for l in logt.splitlines()):
+                        why = "pass marker missing (whole line)"
+                if why:
+                    bad.append("plan: %s may start only after %s's last run ended exit=0, printed its PASSMARK %r as a whole "
+                               "line and no stop marker (%s)" % (label, prev, mark, why))
+                elif ld[2] is not None and now - ld[2] <= PLAN_WINDOW:
+                    plan_ok.add(prev)
         for l_ in mine_ran:
-            if l_ not in scored:
+            if l_ not in scored and l_ not in plan_ok:
                 bad.append("run %s of task %s is in done.txt but the theory note has no 'SCORED: %s | ...' line (R-H2b0)" % (l_, gid, l_))
         for l_ in sorted(scored):
             if l_ not in ran_any and l_ in rq_seen:   # item 6: only labels runq.log knows (CPU/login runs have none)
@@ -640,6 +865,8 @@ def check(gid, label, argv, mode="gpu"):
                     if m and m.group(2) == gid:
                         rows[m.group(1)] = l
         for l_ in mine_ran:
+            if l_ in plan_ok:
+                continue
             if l_ not in rows and not any(b_.startswith("runs ") for b_ in bad):
                 bad.append("run %s of task %s is in done.txt but has no column-0 row '| %s | %s | ... |' in %s" % (l_, gid, l_, gid, RUNSMD))
         for l_ in sorted(rows):
@@ -656,6 +883,68 @@ def check(gid, label, argv, mode="gpu"):
         if not re.match(r"[0-9a-f]{40}\Z", tree):
             return bad + ["code note: last 'BENCH_TREE: <40-hex tree>' line missing or bad"]
         bb, bench_files = bench_state(tree)
+        # rev3 (code audit G2 rev2, fix 1 by declaration): the code note's last column-0 'USES: <bench files>' line is the
+        # set the CODE SIGN binds (uses=<md5 of the sorted set>).  With USES: the declared files must equal the signed
+        # tree's blobs at HEAD, every bench file the literal walk finds (entry, literal names, imports, -m, RUN-line
+        # VAR=benchfile and argument words) must be declared, and other bench files may move.  Without USES the whole
+        # bench tree is bound (v5.1).  Uncommitted or extra bench files refuse either way (bench_state).
+        tb = [x for x in bb if x.startswith("bench tree at HEAD is ")]
+        bb = [x for x in bb if x not in tb]
+        uses_v = last_line(texts["code"], "USES")
+        # rev4 (G2 rev3 H3-H5): a bench subdirectory (other than __pycache__) makes the walk unreliable (modules reached
+        # by basename through sys.path or cd), so it binds the whole tree; a file in a subdirectory named like a
+        # machinery file refuses outright.
+        subdirs, mach_like = [], []
+        for root_, dirs_, fs_ in os.walk(os.path.join(REPO, BENCH)):
+            dirs_[:] = [d for d in dirs_ if d != "__pycache__"]
+            rel_ = os.path.relpath(root_, os.path.join(REPO, BENCH))
+            if rel_ != ".":
+                subdirs.append(rel_)
+                mach_like += [rel_ + "/" + f for f in fs_ if f in MACH_BENCH]
+        if mach_like:
+            bb.append("bench subdirectory files named like machinery files: %s" % ",".join(sorted(mach_like))[:200])
+        if uses_v is not None and subdirs:
+            WARN.append("bench has subdirectories (%s): USES is ignored and the whole bench tree is bound" % ",".join(sorted(subdirs))[:120])
+            uses_v = None
+        if uses_v is None:
+            bb += tb
+        else:
+            rc_, head_tree = git("rev-parse", "--verify", "-q", "HEAD:" + BENCH)
+            signed_b, head_b = tree_blobs(tree), tree_blobs(head_tree.strip())
+            declared = set(w.strip(",;") for w in uses_v.split() if w.strip(",;"))
+            uses_md5 = hashlib.md5("\n".join(sorted(declared)).encode("utf-8")).hexdigest()
+            badp = sorted(f for f in declared if not re.match(r"[A-Za-z0-9_][\w.-]*(?:/[A-Za-z0-9_][\w.-]*)*\Z", f)
+                          or os.path.islink(os.path.join(REPO, BENCH, f)) or os.path.basename(f) in MACH_BENCH
+                          or f not in head_b)
+            if badp:
+                bb.append("code note USES: %s are not plain, committed, non-machinery bench files" % ",".join(badp)[:200])
+            if not signed_b:
+                bb.append("code note BENCH_TREE %s is unknown to git" % tree[:12])
+            txt = bench_names()
+            for l_, c_ in runs:
+                try:
+                    argv_ = strip_env(parse_cmd(c_))
+                except ValueError as e_:
+                    bb.append("RUN %s: %s" % (l_, e_)); continue
+                ent = entry_of(argv_)
+                if not ent or ent not in declared:
+                    bb.append("RUN %s: entry %r is not in the code note's USES line" % (l_, ent))
+                found = used_files(ent, txt) if ent else set()
+                for w in argv_:
+                    found |= set(n for n in txt if re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(n), w))
+                und = sorted(f for f in found - declared if os.path.basename(f) not in MACH_BENCH)
+                if und:
+                    bb.append("RUN %s: used file not declared in USES: %s" % (l_, ",".join(und)[:200]))
+            # rev4 (G2 rev3 H2): repro_ok.sh and check_repro.sh are bound to the signed tree as well as to HEAD
+            changed = sorted(f for f in declared | {"repro_ok.sh", "check_repro.sh"} if signed_b and signed_b.get(f) != head_b.get(f))
+            if changed:
+                bb.append("USES files changed since the code audit (signed tree %s): %s" % (tree[:12], ",".join(changed)[:200]))
+            elif tb:
+                WARN.append("bench tree moved since the code audit; none of the %d USES files changed" % len(declared))
+            for f in sorted(declared):
+                lit = sorted(x for x in string_literal_names(txt.get(f, ""), txt) - declared if os.path.basename(x) not in MACH_BENCH)
+                if lit:
+                    WARN.append("USES file %s names bench files in string literals that USES does not list: %s" % (f, ",".join(lit)[:150]))
         bad += bb
         xb, pinned = external_state()
         bad += xb
@@ -696,6 +985,19 @@ def check(gid, label, argv, mode="gpu"):
                 return bad + ["AUDITORS.json: name %r listed for two roles" % name_of(n)]
             seen_ids[name_of(n)] = role
             allowed.setdefault(role, set()).add(n)
+    def act_ok(by_):
+        return by_ in allowed.get("active", set()) and not (author and name_of(by_) == name_of(author))
+    # rev4: the roles carried = those of CARRIED lines (current md5) followed by an active SIGN on the current md5
+    carried_roles = set()
+    for i_, rl in carried_lines:
+        if any(j_ > i_ and m5 == cmd5 and act_ok(by_) for j_, m5, by_ in active_bound):
+            carried_roles |= rl
+        else:
+            WARN.append("active note: CARRIED line %d has no later active SIGN on the current md5; it carries nothing" % (i_ + 1))
+    def carried_ok(md5_, role_):
+        """rev3/rev4: an earlier-version signature of role_ on md5_ carries (see the contract block above)"""
+        return (role_ != "active" and md5_ in versions and role_ in carried_roles and
+                any(m5 == md5_ and act_ok(by_) for _, m5, by_ in active_bound))
     if author and name_of(author) in seen_ids:
         bad.append("author %r is listed in AUDITORS.json (the author never signs)" % author)
     e = committed(RUBRIC)
@@ -725,10 +1027,13 @@ def check(gid, label, argv, mode="gpu"):
             by = signer(s_[4])
             if s_[3] != verd[(role, item)]:
                 bad.append("%s: last SIGN for %s says %s, last verdict line says %s" % (tag, item, s_[3], verd[(role, item)]))
-            if s_[5] != cmd5:
-                bad.append("%s: SIGN for %s has contract_md5 %s, contract is %s now (re-audit needed)" % (tag, item, s_[5], cmd5))
+            if s_[5] not in accepted and not carried_ok(s_[5], role):
+                bad.append("%s: SIGN for %s has contract_md5 %s, contract is %s now and no CARRIED line carries the %s role's "
+                           "signature from that committed, active-bound version (re-audit needed)" % (tag, item, s_[5], cmd5, role))
             if role == "code" and s_[6] != tree:
                 bad.append("%s: SIGN for CODE must carry bench_tree=%s (the BENCH_TREE line)" % (tag, tree))
+            if role == "code" and uses_md5 and s_[8] != uses_md5:
+                bad.append("%s: SIGN for CODE must carry uses=%s (md5 of the code note's sorted USES set; re-sign after any USES change)" % (tag, uses_md5))
             # runs= binds the RUN lines; at task start (v5.1) a note with no RUN lines needs no runs= field
             if (role, item) in (("active", "R-H00"), ("code", "CODE")) and s_[7] != rmd5 and not (task and not runs and s_[7] is None):
                 bad.append("%s: SIGN for %s must carry runs=%s (md5 of the active note's RUN lines; re-sign after any RUN change)"
@@ -736,12 +1041,12 @@ def check(gid, label, argv, mode="gpu"):
             if not by or any(b in by for b in BAD_NAME) or (author and name_of(by) == name_of(author)) or by not in allowed.get(role, set()):
                 bad.append("%s: signer %r is not an allowed %s auditor (AUDITORS.json; never the author or main agent)" % (tag, s_[4], role)); continue
             names.add(name_of(by))
-            ids = [x for x in s_[8].split(",") if x]
+            ids = [x for x in s_[9].split(",") if x]
             rest = norm(" ".join(l for l in lines if not SIGN4.match(l)))
             miss = [x for x in ids if not item_ok(x, rubric_ids, rest)]
             if not ids or miss:
                 bad.append("%s: SIGN %s items=%s must list >= 1 rubric id of AUDIT_RUBRIC.md, each discussed in the note (bad: %s)"
-                           % (tag, item, s_[8], ",".join(miss) or "none"))
+                           % (tag, item, s_[9], ",".join(miss) or "none"))
         if len(names) > 1:
             bad.append("%s: signed by more than one name %s" % (tag, sorted(names)))
         if names:
