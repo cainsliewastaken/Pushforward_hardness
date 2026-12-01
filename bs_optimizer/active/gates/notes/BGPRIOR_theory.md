@@ -133,3 +133,51 @@ SIGN gate=BGPRIOR role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin
 SIGN gate=BGPRIOR role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=99d99ab2387df3cd878f52ee4ced36fe items=R-H0p
 QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | With the scale optimised, g only picks the direction.
 QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
+
+## Rev 4 — delta check on the theory row (theory_admin:tm5, expert fork theory2, 2026-12-01)
+Brief: lean administrator tm5 (delta check of rev 4 against the rev 3 BLOCK: M7, W1, W2, the PREDICT lines; C-R5/C-R6 left out). FORK_CHECKLIST 1–12 applied. R-H0p on the whole revision, then M7 against my own exact text (L88–L91 above). Read: rev 3 → rev 4 diff in full, rev 4 L1–L110, closed/FOLLOWUP_2026-12-01.md L78–L109 (no BGPRIOR_closed.md is committed). No run, no GPU, no commit.
+RULES_AT: 66e622a HEAD: 26642fe FRAME_DIFF: read (CHARTER/SWARM_SETUP 100f12d: tests in parallel, debt_check tests and outcomes owed, the point of the secondary roles, L134, L426's added sentence; nothing in the frame since 100f12d)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1330_active-admin-am4_BGPRIOR-rev4.md md5 b32b97a8b25f41468cd0c75a858dbfa1 (verified; equals BGPRIOR_active.md's last CONTRACT line; committed 8fda229, clean)
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+### Delta confirmed
+`diff` rev 3 → rev 4 touches only: L1–L3 (title, status, redraft rule), L21 (effort line), L36–L38 (path conditions per loss), L86 (part 3 condition), L92–L100 (owner table per loss plus "A CE (b) says nothing about MSE, and vice versa."), L104–L119 → L106–L107 (PREDICT copies replaced by a pointer; KNOWN READOUT / NEAR-READOUT labels), L139 → L127 (Total GPU line), new trace item 9 (L155), new CHANGES block (L195–L200). This is exactly CHANGES rev 3 → rev 4 items 1–4; nothing else changed. RULINGS as in rev 2/3 (L7–L13); none is touched by the delta.
+
+### M7 against my exact text (L91)
+- (A) MET: L92 "read per loss"; rows "(b) at any state of that loss" / "(a) at every resolved state of that loss, with (i)–(iv) for that loss" / "anything else … for that loss"; L100 "A CE (b) says nothing about MSE, and vice versa." — verbatim.
+- (B) MET: L36–L38 (i)–(ii) "of that loss". (iii) names msegap_B (MSE) and OHCE (CE), so it is already per loss; (iv) is loss-free.
+- (C) MET as I wrote it: L86 verbatim; L21 and L127 restate the conditional cost.
+- W1 MET (L106–L107; the counting lines are this note's L99–L120). W2 MET (L155, trace item 9).
+- PREDICT keys: every key of L99–L120 names a quantity rev 4 still defines and logs (α, c_a per batch → ca_* median, J̄(free) − J̄(same-sign), J̄(same-sign) − J̄(family), J̄(0.1) − J̄(0.5), J̄(0.1) − J̄(1.0): L71–L80; gbest_lo via item 9). Labels bgprior_align, bgprior_align_mse, bgprior_grid_ce_a2 unchanged. Lines stand.
+
+### R-H0p on the whole revision, read once more against the owner's question and L426 (as amended 100f12d)
+The owner asks whether "the one-step best is not ideal over several steps" is real or a per-step artifact; L426 keeps per-step causes first (the tests may run in parallel). Two gaps remain, both in the MSE/path half that M7 was meant to make answerable. The first is an omission in my own M7 fix, which rev 4 applied faithfully.
+- **M8 (STRUCTURAL; R-H0p, R-H5 routing; L37, L84–L86).** Condition (ii) for MSE needs, at arm 2's own MSE state, "the per-step best g ≥ 0.5 and 0.1 is beaten (M4's contrasts)". M4's contrasts J̄(0.1) − J̄(0.5), J̄(0.1) − J̄(1.0) are computed only by bgprior_align (L79–L80, L90). Part 3 (L83–L86) runs only bestgain_save + bestgain_grid (unchanged) at MSE arm 2. The grid gives the bracket and the argmin contrast "biased toward beaten" (L80), not M4's contrasts. So when MSE gives (a) at every resolved state, part 3 runs and (ii) on MSE still cannot be read. The MSE path row stays unreachable, and the six oh1v4mse WHY-OPENs keep a TEST that cannot close them (CHARTER appendix "The point of the secondary roles"). Exact fix:
+  - In part 3 (after L85) add: "bgprior_align_mse_a2: bgprior_align in MSE mode at the replayed arm-2 MSE state k = 100 (from bgprior_replay_mse_a2), same F, batches 41000–41007 with their xsep sets, capset pool as bgprior_align_mse; logs α, the design steps at g ∈ {0.1, 0.5, 1.0} and J̄(0.1) − J̄(0.5), J̄(0.1) − J̄(1.0) with E12 crossed SE (free/same-sign fits optional); U CHECK u(0.1) against the replay's u_taken; SCALE CHECK against bgprior_grid_mse_a2's json. Pass `ALIGN OK`; stop markers as part 1. Runs after bgprior_grid_mse_a2, under the same condition."
+  - Add the label to the RUN PLAN table and PLAN line (≈ 192 + 8 × (6699 + 399) ≈ 5.7e4 F ≈ 3.5 min at grid_mse's 3.73 ms/F).
+  - Restate L21/L127's conditional cost as ≈ 20 min.
+- **M9 (STRUCTURAL; R-H0p, CHARTER L426; L36–L42, L98).** Row 2 of the table and L42 read "per-step causes exhausted for that loss" from (i)–(iv). But the closed administrator's C-R5 (alignment of m⁻ on the seen batches that built it, against α on fresh F) and C-R6 (transported prior m⁻ + G̃d_{k−1} against the uphill slope) are per-step causes of the prior's sign, the leading cause this task routes (bestgain-prior-why request). Rev 4 leaves them out (CHANGES 4), which is acceptable for BGPRIOR's own (a)/(b) decision: neither changes how free-sign versus same-sign is read. But they must not be counted as exhausted. Exact fix, text only (no new measurement here):
+  - add to L36–L40 "(v) the prior's per-step causes C-R5 (seen vs fresh alignment) and C-R6 (transport against the uphill prior) are measured by their own follow-up tests, or recorded as open";
+  - in row 2 replace "per-step causes exhausted for that loss; the path question is open" by "per-step causes exhausted for that loss only if (v) is met; otherwise 'per-step causes not exhausted: C-R5/C-R6 open', no path reading".
+
+### C-R5, C-R6: theory gap or follow-up?
+Not a gap in this contract's decision ((a) gain versus (b) sign handling reads J̄(free) − J̄(same-sign) and α on F; neither C-R5 nor C-R6 enters it). Both are real follow-ups and must be tracked, each as its own test:
+- C-R5 (estimator cause of the uphill prior): at CE a1 k = 60, 100, the alignment of m⁻ on the batches that built it, against α on F. Bears on ESTIMATORS E5 (seen-against-fresh gap, size [open]).
+- C-R6 (memory-form cause): at CE a1/a2 k = 60, 100, the alignment of m⁻ + G̃d_{k−1} next to m⁻ (DESIGN M2, §4 transport (a)). If transport removes the resolved uphill slope, the design's next item is the transport rather than the sign handling. This would change BGPRIOR's (b) reading at the design level.
+Both feed M9's condition (v). Owner of the follow-ups: the active administrator (closed/FOLLOWUP_2026-12-01.md C-R5/C-R6). WHY-OPEN lines are not written here: no label of this task has missed yet.
+
+### PREDICT lines proposed for M8's label (indented, so they do not count until rev 5 defines the label; fact-based, seed 5, 8 batches, preliminary)
+  PREDICT: bgprior_align_mse_a2 | alpha_a2_k100 | 0 inf | MSE: 0/176 negative-scale cells at the shared prior; alpha >= 0 or unresolved 80%
+  PREDICT: bgprior_align_mse_a2 | d01_05_a2_k100 | 0 inf | at arm 1's MSE k100 state 0.657 (near-readout); at arm 2's own prior 0.1 beaten 55%
+  PREDICT: bgprior_align_mse_a2 | d01_10_a2_k100 | 0 inf | as d01_05; 50%
+  PREDICT: bgprior_grid_mse_a2 | gbest_lo_k100 | 0.5 1 | MSE arm-1 shared-prior argmin 0.62; at arm 2's own state 50% (readout)
+
+### Row
+- R-H0 PASS. R-H0a PARTLY_ANSWERED (unchanged). R-H00 PASS (effort and cost lines restated; M8 adds ≈ 3.5 min to the conditional part). R-H1 PASS. R-H1b N/A until the code round. Trace items owed there: L147–L155 including item 9; cap2 on the combined direction; M8's U/SCALE CHECK at MSE arm 2 once added.
+- R-H2 PASS. R-H2a PASS. R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (lines L99–L120 stand; M8's proposed above). R-H11 PASS. R-H14 PASS (revision with new content; converging: M1–M7 met, the two new musts are narrower than M7).
+- R-H0p FAIL: M8 (MSE arm 2's M4 contrasts are not computed, so the per-loss MSE path row is still unreachable); M9 (the path row counts per-step causes as exhausted while C-R5/C-R6 are open).
+VERDICT: BLOCK (M8, M9 STRUCTURAL; M7, W1, W2 met; delta confirmed)
+SIGN gate=BGPRIOR role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=b32b97a8b25f41468cd0c75a858dbfa1 items=R-H0a
+SIGN gate=BGPRIOR role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=b32b97a8b25f41468cd0c75a858dbfa1 items=R-H0p
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | With the scale optimised, g only picks the direction.
+QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
