@@ -120,3 +120,33 @@ CARRY-TO-RUN-NOTE (apply at the RUN-line note or the next structural revision; n
 8. CODE: R-H1b theory-to-code trace of L115–L121 before any GPU run (theory master), plus the code audit (cam).
 9. LANE: login-GPU lane (CHARTER "Login-GPU runs as a class"), coordinator-scheduled; ≈ 1.7e14 flops, ≈ 35 min.
 CODE-WORKER NOTE: the staged `$SCRATCH/hn_logs/held/D1/code/` (rev 2) is updated to rev 2.6 in a NEW folder `code_r26/` (leave `code/` unchanged), importing bench_measerr from D3's `$SCRATCH/hn_logs/held/D3/code_r33/`.
+
+## RUN lines for rev 2.6 (active_admin:am3 fork, 2026-11-30, after install a97b558, bench tree 53124774…)
+RULES_AT: 1708912 HEAD: 79324d2 FRAME_DIFF: read (CHARTER appendix through 6c6bc7d; none changes these lines)
+Install check: bench/d1_scale.py 5227b20f2ef8e00ba321a21f090f6f4a and bench/run_d1.sh 72efc54e434c1c72af90b689452c19c8 at a97b558 equal the staged held/D1/code_r26b/ files; cam's delta on code_r26b: "CODE: PASS" (D1_code.md, latest section).
+RUN: d1_repro | YLOSS=ce YSEED=5 YDEV=cuda YMODE=repro YOUT=$SCRATCH/hn_logs/bso_D1/d1_repro ./run_d1.sh
+RUN: d1_scale | YLOSS=ce YSEED=5 YDEV=cuda YMODE=scale YOUT=$SCRATCH/hn_logs/bso_D1/d1_scale ./run_d1.sh
+RUN: d1_ehat | YLOSS=ce YSEED=5 YDEV=cuda YMODE=ehat YOUT=$SCRATCH/hn_logs/bso_D1/d1_ehat ./run_d1.sh
+PLAN: d1_repro > d1_scale > d1_ehat
+PASSMARK: d1_repro | D1 OK
+PASSMARK: d1_scale | D1 OK
+PASSMARK: d1_ehat | D1 OK
+runs md5 by gate_check's rule: 958f423bcd604b08fa57512c5b25d40c.
+RUN NOTE (carry items that bear on the runs):
+- Lane: login-GPU lane on the swarm's one login node (CHARTER "Login-GPU runs as a class"), coordinator-scheduled; ≈ 1.7e14 flops, ≈ 35 min wall in all; labels in order, each only after the previous ended with "D1 OK" (wrapper rule: scale/ehat require the repro provenance to end "D1 OK" with the same d1_scale.py md5).
+- Rules per theory/ESTIMATORS.md E12 (inline in d1_scale.py, as audited): rule (1) three-point/five-point band, r_max = √0.1 ≈ 0.316; rule (2) per-quarter paired V₂/V_½, 3 dof (2 SE ≈ 1.43 at 90%), Q_op a readout; c²_op printed with its operator flop cost, labelled "different trajectories".
+- Labels: Muon memory a stand-in; caps ρ̂₃₂ "cap-set, may have left R", never "inside R"; 1 seed, CE, one bench, preliminary; no attribution to the end-loss gap (§8 L191). D1 is held for M-op per DERIV rev 1.9 for its operator readings; the per-state outputs are records for M-op.
+- Open WORDING carried to the write-up: tm5 W1–W5, cm W5–W9, km2 W1–W3 (D1_active.md L112 list).
+R-H00 RUN-CALL: PASS — lines match the signed rev 2.6 (three modes, CE, seed 5), the installed code is cam's passed code_r26b, cost and lane as signed.
+SIGN gate=D1 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=62a588cb2c9641e18a9623e25661e0c6 runs=958f423bcd604b08fa57512c5b25d40c items=R-H00
+
+## R-H00 RUN-CALL on the RUN block above (active_admin:am4 fork, 2026-11-30; independent check of am3's block)
+RULES_AT: 7d8eaea HEAD: 1787875 FRAME_DIFF: none
+SUPERSEDES: am3 SIGN in this block (signed after am3's retirement at aaa1c03)
+Checked: (1) installed bench/d1_scale.py md5 5227b20f2ef8e00ba321a21f090f6f4a, bench/run_d1.sh 72efc54e434c1c72af90b689452c19c8 (mode 755) = cam's passed code_r26b; cam's SIGN at the installed tree (D1_code.md, uncommitted section): CODE PASS, bench_tree 531247743e81420f19b256587e5993bd40eff5e7, runs 958f423bcd604b08fa57512c5b25d40c. (2) No bench_measerr dependency: d1_scale.py imports only yardstick_seq, stepgap, series, rootR, bso (L77–81); E12 rules are an audited inline copy (L371; cam fix 4: the swap to the shared module is a later code change with its own audits), so the missing held/D3/code_r33 does not block D1. (3) The three RUN lines above equal the code note's set; runs md5 by gate_check.run_lines/runs_md5 on this note and on D1_code.md: 958f423bcd604b08fa57512c5b25d40c (both). (4) Contract md5 62a588cb2c9641e18a9623e25661e0c6 = last CONTRACT and CONSOLIDATED ALL_FOUR_PASS. (5) RUN PLAN against contract L103–113: am3's PLAN omits item 1 (d1_smoke_cpu) and names only the wrapper's "D1 OK"; the PLAN below restores the contract order and markers (no RUN-line change; runs md5 unchanged).
+PLAN: d1_smoke_cpu (login CPU, env CUDA_VISIBLE_DEVICES= YDEV=cpu, θ_150; pass: D1 SMOKE OK; SCORED line + RUNS row before the GPU labels) -> d1_repro (pass: REPRO OK, D1 REPRO OK, then wrapper D1 OK | stop: REPLAY DOES NOT REPRODUCE, INVESTIGATE, ABORT, PROVENANCE CHANGED, exit ≠ 0) -> d1_scale (pass: D1 SCALE OK, D1 OK | stop: INVESTIGATE, ABORT, PROVENANCE CHANGED, exit ≠ 0) -> d1_ehat (pass: D1 EHAT OK, D1 OK | stop: INVESTIGATE, ABORT, PROVENANCE CHANGED, exit ≠ 0). Wrapper prints D1 OK only after exit 0 and an unchanged provenance (run_d1.sh L79–82); scale/ehat refuse to start unless the repro provenance ends D1 OK with the same d1_scale.py md5 (L67–71).
+Gate format note for the coordinator: D1_code.md committed L71 is a column-0 prose "SIGN after install …" line that gate_check reads as a malformed SIGN (cam's own note says so); reword it (format fix) before the gate is run.
+R-H00 RUN-CALL: PASS — RUN lines match the signed rev 2.6 RUN PLAN (CE, seed 5, three GPU modes after the CPU smoke), the installed code is cam's passed code at the signed tree, lane and cost as signed (≈ 1.7e14 flops, ≈ 35 min, login-GPU class).
+SIGN gate=D1 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=62a588cb2c9641e18a9623e25661e0c6 runs=958f423bcd604b08fa57512c5b25d40c items=R-H00
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md | RUN PLAN (RUN lines come from the code note; order fixed in code)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md | with table (2), the record columns, Φ₁ per iteration count, f̂, and the branch
