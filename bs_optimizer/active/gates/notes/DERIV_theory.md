@@ -457,3 +457,49 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=1bbe661d0c3be8be68a6dc842d764bcc items=R-H0a
 ROW: FAIL
 SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=1bbe661d0c3be8be68a6dc842d764bcc items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round: DERIV rev 1.9 delta (theory_admin:tm5 fork, 2026-11-30)
+RULES_AT: cb34432 HEAD: 398b61a FRAME_DIFF: read (CHARTER +1 line: "Rankings of published optimizers are not results"; DERIV's S4 output keeps SOAP/Adam/Muon side by side as yardstick, "no bar" — compliant)
+DECISION: which update the next design contract implements. Each piece gets an estimator, a precision and a refresh:
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1815_active-admin_DERIV-perflop-update-rev1.9.md | Until S5-common exists, every cross-contract pair is [open].
+
+RULINGS (touched): L21 "no partial sum is a result" — S4's objective labelled [truncation: order 1 …], never the target; OWNER QUESTION kept for a partial sum as the update: obeyed. L22 "the kernel is the one at the end of the step" — kernel at θ labelled a truncation (S2 marks): obeyed. L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — "No distributional model" (S3); family-wise sum labelled a convention: obeyed. L24 "a theoretical object that can't ever be computed" — Why question: obeyed. L189 per-mode CE form not proved — S2/S4 CE weight-space only: obeyed. L191 "Anything about more than one step or about the final loss." — "Not claimed: optimality over a run (§8 L191) [open]"; refresh L and horizon T [model]: obeyed.
+
+R-H0p (whole live text, L1–135 plus rev 1.9 CHANGES) — PASS. Options/readings restated: the update is chosen by S4's pairwise U_ij at one state and one 𝓘_{t−1}, a one-step [truncation: order 1, kernel at θ] objective; cap-set steps read on measured decreases and classified "may have left R", never "inside"; ρ̂ a rough estimate (factor 2, CHARTER); no fraction/damping/trust input; no reference optimizer is a bar; lagged-operator inputs held. Nothing treats a theory object as a design option. Allowed.
+
+S10 against the 1.8→1.9 diff — RESOLVED as a theory matter:
+- Every DERIV use of U and of S5's paired differences is now tied to S5-common or [open]: L95 "Until S5-common exists, every cross-contract pair is [open]"; D3/D4/D6 "cited for their within-task readings only". No pair is read before the readout exists.
+- The protocol is specified enough for E12 (b)'s crossed design: common states (SOAP CE seed 5, k = 150/300/500/550, θ md5s given), B = 8 batch seeds 41000–41007, F = 1024 sequences seed 31021, "each built per batch at each state", estimation sets disjoint from F (set D seed 31001 for η̂, c*; ρ̂ pool seed 31003), overlap checked and printed. Each candidate's step is a function of its batch and of sets other than F, so U is linear in the per-sequence F readings (as checked in rev 1.8, DERIV18_check).
+- F seed 31021 is distinct from every named estimation set: D3's F 31002, D4's set D 31001 and set A, ρ̂ pool 31003, batches 41000–41007 (D4's 41000–41063 overlap the batches, not F; fine — batches are the crossed factor).
+- Arm consistency with the signed contracts is a matter for S5-common's own contract (W23), since nothing is read before it exists.
+
+S11 against the diff — RESOLVED: L107-type adoption removed ("p7r5_item2's diagnosis … is not adopted as a rule … held [open] with the lag (R-H7)"); S3 "Operator lag and refresh L: held [open] until P7i2 passes its audit and is scored … No lagged-operator input is used meanwhile"; E11 cited as merged theory (ê(L) form, size open). Nothing rests on P7i2.
+
+Confirmed: W18 (parenthetical gone; L86 now "E12 (b) two-term SE"), W19 (series_flops units, "not FL1"), W20 (CG costs fixed counts or with printed sampling error, L80), W21 (sets disjoint from F, S5-common item). Cost relabel: CE 119.5/115.0 F step (106.2 root test) + 133.9 F diagnostics matches the rev 1.8 check of summary_v4.txt; MSE ~970/965 design-only labelled "computed from code and settings" — a count from code, labelled so: acceptable.
+
+Checklist:
+1. R-H7 (open misses): oh1v4_T6_bias / oh1v4mse_T6_bias (SCORED missed 17:51–52, why-task active/inbox/2026-11-30_1751_theory-admin_oh1v4-T6-bias-miss.md) bear on S3's χ̂ bias/lag statement and its OH1v4 plug-ins (N̂_eff, T*). No DERIV branch reads them before validation: S4's decision is U from S5-common's measured decreases, and S2/S4 predictions are checked against S5-common before S4 is used (L97). So not blocking; cite it (W22). P7i2 (failed rev 1; rev 1.1 under audit): held. MSEgap: MSE held. OK.
+2. First-order forms: E12 (b) SE exact (no first-order step); S2's batch-η̂ first order excluded at cap-set states (binding-states item); Thm 3's first-order χ̂ terms are [truncation] and their early-k breakdown is exactly the open miss above (W22). Decisions are not read there.
+3. tm4-sourced text: S2 identity, S4 D̄ relation and Prop 1.3 re-derived in rounds 1.4–1.8 (DERIV14–18 checks); unchanged in this diff.
+4. R-H00: next decision, precision (15%, ties to S5's error) and "Effort: large" with reason all present.
+
+WORDING (non-blocking):
+- W22: S3's "χ̂ variance and lag (Thm 3)" item — cite the open miss oh1v4_T6_bias/oh1v4mse_T6_bias (why-task 2026-11-30_1751): the corrected-estimator bias check missed (CE 0.002–0.008 at k > 300 against < 1e-3; diagnosed as a readout mismatch, not a theory gap); S3's first-order bias claim for χ̂ waits on that why-task.
+- W23: S5-common's contract must state each candidate's estimators at B = 8 and how they relate to the signed protocols: D4's A3 uses Σ̂ "across-batch estimate, 62 dof" from 64 batches (D4 rev 2.2 L21, L57); at B = 8 that is 6 dof, a different and noisier arm; D6's arms need m̂_{t−1} (and G̃d_{t−1}) at replayed SOAP states — say whether SOAP's m or a D6 trajectory memory. Otherwise S5-common scores different arms than D4/D6 signed.
+- W24: "Stages and owners" still maps tm4's "unaudited theory/inbox files (committed ed04e4c)"; stages 3–5 and Prop 1.5 are now merged in theory/PERFLOP.md (cb291018, tm5 check). Cite the merged text.
+- Trim the CHANGES history (am3's stated plan).
+
+Row:
+- R-H0 PASS (Decision L6–21 with precision and "Effort: large" + reason; Needed? L23–39; Lookups L131–135).
+- R-H0a PARTLY_ANSWERED (as listed L25–31; not given: cost model in shapes, cross term size, operator error-vs-cost, per-flop optimum).
+- R-H00 PASS (S10 resolved: the ranking's data source is named; ties to S5's measured error defined).
+- R-H1 PASS (U is produced by S5-common; stand-ins named: d_GN, d_(k), ρ̂, F5 pool). R-H1b N/A (no code; S5-common's code gets its own trace).
+- R-H2 PASS (rough ρ̂, cap-set classified). R-H2a PASS (E12 (b) two-term SE, B − 1 dof; CG cost errors handled).
+- R-H3 PASS (orders/truncations marked with parameters: order 1, k, K, T, L, B).
+- R-H6 PASS (B = 8 and 2 SE disclosed conventions; 15% from DSCOUT cost spread, reasoned; no underived constant in a final statement).
+- R-H7 PASS (P7i2 held; MSE held; T6 bias miss not read by any branch before validation — W22).
+- R-H8 PASS (predictions numeric, tm4's carried and labelled; S5 fact-based labelled). R-H11 PASS (single-problem, 1 seed, preliminary labels). R-H14 PASS (new item; revisions each narrowed by new findings — not a loop).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 items=R-H0a
+ROW: PASS
+SIGN gate=DERIV role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
