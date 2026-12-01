@@ -94,3 +94,20 @@ Consolidation on 5dc5493c: theory tm5 ROW PASS (S5COMMON_theory.md L147–148), 
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=S5COMMON role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=5dc5493c44e83fa2b9ba741dd553c219 items=R-H00
 Next (not a gate line): RUN PLAN item 0 — S5COMMON's script to be written (gated worker) and code-audited (cam) with tm5's R-H1b trace; D4 code_r22 and D6 code_r46b installed (a97b558). RUN lines with the code.
+
+## RUN lines (active_admin:am4 fork, 2026-11-30, after install of code_r14 at bench tree 1d8de9de)
+RULES_AT: 7d8eaea HEAD: 87fd85b FRAME_DIFF: read (CHARTER +1 line, SWARM_SETUP 2 lines: master restart line; no change to this contract's items)
+Install check: bench/s5c_readout.py 9865e328a3e03047be372828db18f6da, bench/run_s5c.sh da55b876133ea5e71ce3c419ca278ec2 (mode 755), bench/wrap_common.sh 7cf5f346565601234f443950799fcaeb = held/S5COMMON/code_r14 MD5SUMS; these are the files of cam's CODE PASS (S5COMMON_code.md L156-157).
+RUN: s5c_replay_ce_s5 | YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_s5c.sh replay $SCRATCH/hn_logs/bso_S5C/s5c_ce_s5
+RUN: s5c_readout_ce_s5 | YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_s5c.sh readout $SCRATCH/hn_logs/bso_S5C/s5c_ce_s5 $SCRATCH/hn_logs/bso_S5C/s5c_readout_ce_s5
+runs md5 (installed gate_check runs_md5 over the two RUN lines, no PLAN/PASSMARK lines, as in cam's CODE SIGN): cf5a7a9f4c9e65bb748881331be51cb6 = code note's runs=.
+RUN NOTE:
+- Lane: login-GPU lane (CHARTER "Login-GPU runs as a class"), coordinator-scheduled; order replay then readout (readout refuses without the replay dir; no PLAN line, so the coordinator queues readout after replay's exit 0 and "S5C REPLAY OK").
+- Pass markers: replay "S5C REPLAY OK"; readout "S5C OK". Stop markers: REPLAY MISMATCH (F1c check, exit 1), INVESTIGATE, any wrap_common refusal (exit 3), PROVENANCE CHANGED (exit 5).
+- F1c check at rel <= 1e-6 on every state used (150, 300, 500, 550) against F1c's json (a9cde7cf); cam: achievable on GPU (D4's replay matched to ~5e-11).
+- Cap factors printed per candidate: D3 at rho^_32 itself (1.0, "cap-set (at rho^_32)"), D6-a/D6-b/D4-A3 at 0.999; every capped step "cap-set", never "inside R".
+- Carried wording: tm5 W8-W10, km3 W1 (pool check scope), am4 W-A1 (P1/P2 feed DERIV S4 once BESTGAIN reports; P3 and the order-1 check feed it now). One seed, CE, one bench: preliminary.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_S5COMMON-readout-rev1.2.md | at common CE states, batches and scoring set, which candidate step gives the most one-step loss decrease per flop?
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+R-H00 RUN-CALL: PASS. The installed code is the audited code; the RUN lines equal the code note's; runs= binds them. Last active signs (L90-95) are am4's only on 5dc5493c; closed carries via CARRIED L87 with am4 SIGNs after it.
+SIGN gate=S5COMMON role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=5dc5493c44e83fa2b9ba741dd553c219 runs=cf5a7a9f4c9e65bb748881331be51cb6 items=R-H00
