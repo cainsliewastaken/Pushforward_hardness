@@ -1,5 +1,7 @@
 # Adam: what has been computed
 
+**Single-problem** (CHARTER appendix, 2026-11-30, "Do not optimize for one problem"): every fact in this file is for one problem, the synthetic teacher-sequence bench `bench/yardstick_seq.py` (CE and MSE are two losses on it), and is labelled single-problem; the other problems in `$SCRATCH/training_data` are not measured here. Flops: see fact FL1 in `knowledge/soap/FACTS.md` [FL1].
+
 **Optimizer.** `torch.optim.Adam`, betas (0.9, 0.999), eps 1e-8, rate 0.003 with linear decay. **The rate is untuned** (AF1 and AF2 only; AF3 tunes it: CE 0.02, MSE 0.01 at 600 steps).
 
 **Bench:** as in `knowledge/soap/FACTS.md`. Seed 5, one run per loss, so preliminary.

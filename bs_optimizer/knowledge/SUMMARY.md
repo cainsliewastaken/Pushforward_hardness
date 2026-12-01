@@ -2,6 +2,8 @@
 
 Per-optimizer pages: `soap/SUMMARY.md`, `adam/SUMMARY.md` and `muon/SUMMARY.md`. Take every number from the fact it cites [F1c, AF3, MF3].
 
+Every fact summarised here is single-problem: one synthetic teacher-sequence bench, with CE and MSE as two losses on it; the other problems in the training data are not measured yet. Costs are in one convention, matrix products only, in units of F, one forward pass on the batch; published per-step costs SOAP 4.14 F, Adam 3 F, Muon 3.44 F; series_flops converts to flops in the same unit [FL1].
+
 ## Which optimizers have facts
 
 - Published SOAP, the baseline, tuned at 3 seeds: CE rate 0.025, MSE rate 0.015 (MSE preliminary) [F1c].

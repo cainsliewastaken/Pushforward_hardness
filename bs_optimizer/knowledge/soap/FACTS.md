@@ -1,5 +1,7 @@
 # SOAP: what has been computed
 
+**Single-problem** (CHARTER appendix, 2026-11-30, "Do not optimize for one problem"): every fact in this file is for one problem, the synthetic teacher-sequence bench `bench/yardstick_seq.py` (CE and MSE are two losses on it), and is labelled single-problem; the other problems in `$SCRATCH/training_data` are not measured here. Flops: see fact FL1 below in this file [FL1].
+
 **Optimizer.** Published SOAP (`$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py`, class `SOAP`, unmodified): betas (0.9, 0.95), precondition frequency 10, no weight decay, rate with linear decay to 0.
 
 **Bench** (`bench/yardstick_seq.py`, md5 4e4526aa…): a transformer, 2 blocks, $D=48$, $T=32$ positions, vocabulary and outputs 256, 82 144 weights, tanh MLP, parameter-free LayerNorm, single-head causal attention. The teacher is the same architecture. Each step gets a fresh batch of 32 sequences (streaming), 600 steps. Seed 5 throughout.
@@ -539,6 +541,45 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 **Predictions:** scored by the theory admin (SCORED: P1_rough_choice, P1_rough_direction; commit c687ad2).
 
 *Source:* `inbox/merged/2026-11-30_1220_knowledge-admin_P1-rough-fact-draft.md` (merged by knowledge admin k5, 2026-11-30).
+
+
+## FL1. The flop convention: matrix products only, in units of F = one forward pass on the batch (computation and ruling; not a measurement)
+
+**Scope and location:** FL1 covers SOAP, Adam, Muon and our OH1 designs; it lives in this file for want of a cross-optimizer facts file (moved here from `knowledge/flops/FACTS.md` by knowledge_admin:km2, 2026-11-30, coordinator term 2, route (a); text unchanged in substance). Written by knowledge_admin:km2, 2026-11-30, at the coordinator's request, so that contracts can cite the flop ruling from `knowledge/`.
+
+**Single-problem** (CHARTER appendix, 2026-11-30, "Do not optimize for one problem"): every number here is for the one bench, `bench/yardstick_seq.py` (md5 4e4526aa…; 2 blocks, D 48, T 32, vocabulary and outputs 256, batch 32 sequences). Other problems in `$SCRATCH/training_data` have their own F.
+
+**Status:** a convention fixed by a ruling, plus computations from the bench code. No number here is measured. Wall time is not a flop count.
+
+**Source of the ruling:** `$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md` (md5 16fd22eb3634f83de8a8dd48b521814e; knowledge admin k5, 2026-11-30; referred by the active admin from P4_active.md:63 and P7_active.md:59), quoted in `active/gates/notes/P7_active.md` line 115 and `active/gates/notes/P4_theory.md` line 252: "**Ruling: the project's one method is matrix products only**".
+
+**Code (md5s at HEAD e8cf118):** `bench/bso.py` 6e264a0425cd…, `bench/oh1.py` 7a18b61a0b67…, `bench/a1late.py` b4d53f1f9131…, `bench/series.py` 3ee90f934c99…, `bench/yardstick_seq.py` 4e4526aa08ce….
+
+**1. The unit F.** `bench/bso.py` lines 53–54:
+- F_TOK = NB·(24·D² + 4·T·D) + 2·D·O, the matrix-product flops of one forward pass per token (attention scores and mix included; elementwise operations excluded). At NB 2, D 48, T 32, O 256: F_TOK = 147456.
+- F = F_FWD = F_TOK · B · T, one forward pass on the batch of B = 32 sequences of T = 32 tokens: **F = 150994944 ≈ 1.51e8 flops**.
+
+**2. What is counted.** Matrix products only. Elementwise optimizer arithmetic and the held-out evaluation are not counted (`bso.py` line 419, `run_adam` docstring: "matrix products only; elementwise optimizer arithmetic and evaluation not counted"; the same convention as AF4). A forward plus backward on the batch is 3 F.
+
+**3. Per-step cost of the published optimizers in F** (computed from their logged totals and F):
+- **SOAP** (F1c, published settings, precondition frequency 10): 3 F per step plus 4 basis rotations per 2-D tensor and the eigenbasis refresh every 10 steps (`bso.py` `run_soap`); F1c's 600-step total 3.753e11 gives **4.14 F per step** (3.753e11 / 600 / 150994944 = 4.1425).
+- **Adam** (AF3, AF4): **3 F per step** (`bso.py` line 419). AF4's 3.714e11 is the count at step 820, its last held-out evaluation: 3 × 150994944 × 820 = 3.7145e11.
+- **Muon** (MF1–MF3): 5.193e8 flops per step (MF1), **3.44 F per step** (5.193e8 / 150994944 = 3.4392), Newton–Schulz included.
+
+**4. series_flops, the cost of an order-k Taylor pass, is in the same convention.** `bench/oh1.py` lines 165–167 and `bench/a1late.py` lines 177–179:
+- series_flops(k) = [(1 + 2k)(1 − ATT) + (k + 1)(k + 2)/2 · ATT] · F, with ATT = NB·4·T·D / F_TOK = 12288 / 147456 = 0.0833 (`oh1.py` line 61), the attention share of a forward pass.
+- Why: `series.taylor` does two matrix products per order in each linear layer (1 + 2k), and the Cauchy matrix product for the attention scores and mix ((k + 1)(k + 2)/2) (ruling, citing `series.py` lines 22–30, 106, 109). Elementwise Cauchy products (tanh, softmax, LayerNorm) are excluded, as above.
+- Values: series_flops(24) = 72.0 F and series_flops(32) = 106.3 F, as F21's design-cost row (k24 72.0, k32 106.3).
+- **Conversion:** series_flops is a count in units of F under the same matrix-products-only rule, so a cost in series_flops converts to flops by × 150994944, and it can be set side by side with the published optimizers' per-step costs above (4.14, 3, 3.44 F). *(This corrects the knowledge admin's scout-facts submission of 2026-11-30 16:06, which said no conversion exists.)*
+
+**5. Our design's per-step cost in this convention (OH1 v4, from its run logs; computed, not measured):** `$SCRATCH/hn_logs/bso_OH1_v4_ce/summary_v4.txt` (md5 8db039df937c…) and `$SCRATCH/hn_logs/bso_OH1_v4_mse/summary_v4.txt` (md5 c356eea40f7d…), "F/step … (series_flops convention)":
+- CE: arm 1 (gain ppool) 253.4 F per step, arm 2 (gain const) 248.9; parts of arm 1: train 5.1, rot 2.2, perseq 3.0, jvp 3.0, series_x 106.2, pool 87.5, late 46.4.
+- MSE: arm 1 1085.6 F per step, arm 2 1081.1; the pool part is 851.6 (and chk1k 68.1), which is most of the difference from CE.
+- These are about 61 (CE) and 262 (MSE) times SOAP's 4.14 F per step.
+
+**6. A counter that is not this convention.** `a1s1b_red.py` `flops()` charges every Taylor row at the quadratic rate (K + 1)(K + 2)/2, an upper bound: at K = 32 it gives 561 forward-equivalents per row against 106.3 by series_flops (ruling: "about 4.9× high"). F18's and F20's logged flop totals use it, so they are upper bounds; no fact quotes them. Mixing the two counters in one per-flop comparison is a FAIL (R-H4, per the ruling).
+
+**Note on a stale citation:** the ruling cites `bso.py` lines 356–357 for series_flops; at HEAD `bso.py` has no series_flops function, and the formula is in `oh1.py` 165–167 and `a1late.py` 177–179.
 
 
 ## Known gaps in the facts (open; each cited by id where it applies)

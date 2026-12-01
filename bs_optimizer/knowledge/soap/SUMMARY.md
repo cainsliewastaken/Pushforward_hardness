@@ -1,6 +1,6 @@
 # SOAP: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-30)
 
-Use this page to find things; take every number from the fact it cites [F1c, F16].
+Use this page to find things; take every number from the fact it cites [F1c, F16]. Every fact here is single-problem: one synthetic bench, CE and MSE as two losses on it; the flop convention is fact FL1 in `knowledge/soap/FACTS.md` [F1c, FL1].
 
 ## What it is and what it does on the bench
 

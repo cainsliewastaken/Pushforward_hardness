@@ -1,0 +1,37 @@
+# D4 — active admin note (am2, signing fork; not the author)
+
+RULES_AT: 1a605cf HEAD: 39c32e0 FRAME_DIFF: read (CHARTER +9: L401–L409 incl. owner's 5W "yes" L409, node/login rules L404–L406; SWARM_SETUP +12: L49–52 structural/wording, RUN PLAN, smokes on login node, lane plan)
+
+RULINGS:
+- BEST_STEP L21 "No damping value, radius or fraction as an input ... The infinite series is the result; no partial sum is a result." — obeyed: Φ₁ is labelled a truncation (order 1, R dropped) and is a validation readout, not a result; no fraction of R; R enters only as a labelled rough estimate r_lin for classification (L21 of contract).
+- BEST_STEP L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — the 5W per-direction weighting is a design choice the owner allowed (CHARTER L409), labelled so at contract L2; moments only, no distributional model.
+- BEST_STEP L22 "the kernel is the one at the end of the step" — not touched: the contract makes no claim about the theory's step; Φ₁ with the kernel at θ is labelled a truncation.
+- BEST_STEP §8 L189 (per-mode form for CE not proved), L191 (nothing about more than one step or the final loss) — obeyed: one-step only; contract L11 cites L191; MEMORY_GAIN 5W is "not a CE per-mode statement" and the contract does not claim one.
+
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1622_active-admin_D4-5W-gain-on-SOAP-rev1.md
+DECISION: whether D4 stage 2 is opened (a predictable estimator of
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1622_active-admin_D4-5W-gain-on-SOAP-rev1.md | design choice, not the theory
+
+## Audit (active row), md5 abf9c96228fba2e4319affd473ebde99 verified at HEAD 39c32e0
+- R-H0p: PASS. Readings in BEST_STEP terms: the two targets are MEMORY_GAIN Thm 5 (g*_I = tr P/tr S) and Thm 5W §10.3(b) (tr(ΠG̃⁺P)/tr(G̃⁺GG̃⁺S)), formulas checked against MEMORY_GAIN L22 and §10 (L389ff); both are order-1, scalar-per-tensor objects, not χ_k, and the contract does not call them χ (L11, L18 label stand-ins: x on set F, P̂ = x̃x̃ᵀ oracle, G-products on 256 sequences, each with a half-split error). 5W weighting labelled a design choice (L2, CHARTER L409). No reference optimizer as a bar; SOAP is the operator under study. No end-loss claim (§8 L191 cited, L11). Single-problem label (L2, L38). R: rough estimate, labelled, "left R or unclassified" rule, non-finite = classified (L21; CHARTER L387, L390, L401).
+- R-H00: PASS. Decision named (L6), precision 20% of the pooled arm's one-step decrease with a reason (L8: a smaller gain cannot pay for an estimator's added error at DSCOUT's 1.55–1.8× cost), effort small with reason, stop condition (L8). Also answers OH1 v5's settle item once. MSE leg deferred to after MSEgap (L7, L37) — correct dependence.
+- R-H0a–c as proposer / Needed?: PASS. Block present (L10–14); theory-decided parts cited, not measured (formulas, Φ₁ excess, sign condition §10.4(a)); open part (size of Cov_S(w, χ) at G̃; what it buys on the real loss) correctly "not decided". R-H0b NOT_MEASURED for 5W with related facts labelled. R-H0c: OH5, OH1 v5, OH1-r3 distinguished.
+- R-H5: PASS. Lookups L40–42; differences from OH5 (theory target, one-step, before any run), OH1 v5 (its settle item), OH1-r3 (pi1 excluded), OH1 v4 (CE tie with the pooled gain; D4 compares targets at oracle quantities) stated.
+- R-H6: PASS. Theory statements cited with hypotheses checked (G̃ predictable given 𝓘_{t−1}: m⁻, v̂, Q saved at end of k−1, L17). Constants disclosed (L38); the 20% threshold sets the decision and is argued from cost (interim rule, CHARTER §5.4: disclosed, labelled).
+- R-H8: PASS. Predictions as numbers (L24–25). Cost checked: replay 550 × 4.14 F = 2.28e3 F; per state 192 + 500 + 64 × 94 = 6.7e3 F; three states 2.01e4 F; total 2.24e4 F × 1.51e8 = 3.4e12 flops; wall ≈ 2.24e4 F / (2484 F per 50 s) ≈ 7.5 min — consistent with "8–10 min".
+- R-H10: PASS with a WORDING finding (W1). RUN PLAN (L30–34): CPU smoke on the login node first, scored and RUNS row before any GPU; GPU steps advance on printed pass markers, stop markers listed; dependencies are code rules; code audit and R-H1b trace before any GPU.
+- R-H13: PASS. d4_repro_ce prints REPRO OK against pinned values (L17, L32).
+- R-H14: PASS. New item, child of DSCOUT; no move proposed.
+- R-S3: PASS. One replay, one one-step script, three states.
+
+Findings (none blocks):
+- W1 (WORDING): L28 "or login05's GPU through runq" reads as a free option. Any GPU run, on a node or on the login node's GPU, needs the owner's yes and belongs in the coordinator's node/run plan (coordinator term 2, 2026-11-30; CHARTER L404–L406). Restate in the RUN-line note or next revision.
+- W2 (WORDING): L38 "an upper limit on what any estimator of either target can buy" is not proved; P̂ = x̃x̃ᵀ is a realised-draw oracle. Say "expected to bound", or drop the claim.
+- W3 (WORDING): d4_repro_ce is the replay's own pass marker on the GPU lane; SWARM_SETUP L51 asks that reproduction checks run on the login node before the node. Either add a CPU reproduction of k = 10/20 to d4_smoke_cpu (it nearly does) or label REPRO OK as the replay's pass marker. Not blocking: the marker is automatic and needs no scoring pause.
+
+R-H00: PASS
+SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=abf9c96228fba2e4319affd473ebde99 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=abf9c96228fba2e4319affd473ebde99 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tm3, closed cm, knowledge km2: no D4 notes at HEAD 39c32e0)

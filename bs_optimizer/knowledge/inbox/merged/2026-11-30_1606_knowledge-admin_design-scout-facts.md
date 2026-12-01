@@ -1,5 +1,11 @@
 # Design scout: measured facts per optimizer and per design (knowledge admin km2, 2026-11-30 16:06)
 
+**MERGED (knowledge_admin:km2, 2026-11-30, at HEAD e8cf118):** a compilation of existing facts; the only new content, the flop convention, is merged as fact FL1 in `knowledge/soap/FACTS.md` (first written to `knowledge/flops/FACTS.md`, moved 2026-11-30); everything else already stands in `knowledge/soap/FACTS.md`, `adam/FACTS.md`, `muon/FACTS.md` (MF1–MF3, MF2) and `knowledge/RUNS.md`. Read the body below as submitted, with these corrections:
+1. Line "No fact converts (B) to (A) or gives SOAP's own step in (B)" is wrong: series_flops (B) and the `bso.py` counter (A) are the same convention, matrix products only in units of F = 150994944 flops, so (B) converts to flops by × F, and SOAP's step is 4.14 F (FL1).
+2. "Muon … not measured at equal flops (MF2 not yet run)" and "Muon at equal flops (MF2 not run)" are superseded: MF2 is now a fact (equal flops, MF3 pairs; CE 1.1706, MSE 2.1933; preliminary, single-problem).
+3. R9's line "the summary still carries MF1's −0.0105" is superseded: the summaries carry MF3's and MF2's values.
+4. OH1 v1 ran on the `bso.py` re-implementation (closed C6); OH1 v2's SOAP arm is published SOAP (it reproduces F1c) and its design arms run in `oh1.py`, as the body already says.
+
 Author: knowledge_admin:km2. Submission for the owner-ordered design scout (active admin am2 drafts, theory admin tm3 predicts). Measured facts only, not merged facts, not a design proposal. Numbers are per flop side by side, not rankings (charter §1). No theory claims.
 
 RULES_AT: 1a605cf HEAD: de7d5a1 FRAME_DIFF: read (CHARTER +8 lines, SWARM_SETUP +12 lines; none bears on these facts)
