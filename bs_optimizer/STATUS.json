@@ -520,6 +520,15 @@
    "status": "contract_pending_audit",
    "next": "arms A/B code (gated worker), code audit, R-H1b, RUN lines, node",
    "updated": "2026-11-30"
+  },
+  {
+   "id": "DSCOUT",
+   "file": "active/inbox/ (design-scout, being drafted)",
+   "title": "Design scout: candidate optimizers along memory x operator x refresh x step, ranked by theory-predicted accuracy per flop; top 2-3 become contracts (owner-ordered 2026-11-30)",
+   "stage": "drafting (am2 candidates, tm3 predictions, km2 measured costs/facts)",
+   "status": "proposed",
+   "next": "structural review by the four masters; top candidates to contracts",
+   "updated": "2026-11-30"
   }
  ],
  "owner_decisions": [

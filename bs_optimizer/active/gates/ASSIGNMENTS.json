@@ -57,6 +57,14 @@
    "what": "arms A/B code (gated worker, held/MSEgap/code), code audit, R-H1b, RUN lines",
    "agent": "gated worker (GATE: MSEgap)",
    "started": "2026-11-30T15:00-08:00"
+  },
+  {
+   "items": [
+    "DSCOUT"
+   ],
+   "what": "design scout: am2 candidates, tm3 theory predictions (theory/inbox), km2 measured costs/facts (knowledge/inbox)",
+   "agent": "active, theory, knowledge masters (forks)",
+   "started": "2026-11-30T16:05-08:00"
   }
  ],
  "done": [
