@@ -201,3 +201,62 @@ Smoke: $SCRATCH/hn_logs/held/D4/smoke_cpu/run_20261130_172238_1757621 — SMOKE 
 
 VERDICT (R-H1b): PASS — the code computes every theory object the contract names, as the theory defines it (A3 coupled, LOO Σ̂, Π by least squares, Grams with cross-tensor blocks, c* with its labelled guard). Separately, the signed contract needs rev 2.1 for STRUCTURAL S-T1 (the rule's SE), and cam's code audit should carry K1 and the per-sequence crossed SE.
 SIGN gate=D4 role=theory rule=R-H1b verdict=PASS by=theory_admin:tm4 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H1b
+
+## Round 4 — D4 rev 2.2 (md5 2c432af8d49ce54734ca6cff09a93d19, committed 590ec1e; E12 adoption delta, also the theory row's first pass on rev 2.1's S-T1 fix), theory_admin:tm5 (fork), 2026-11-30
+RULES_AT: cb34432 HEAD: 0547565 FRAME_DIFF: none
+RULINGS:
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: Φ₁ targets labelled [truncation: order 1, R dropped, kernel at θ] (L12); the 20% is a decision precision, not a step input; c* is O4's scale, cap only at the rough R estimate.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: E12 (b) is a moment identity; "2 SE" is E12 (e)'s convention with no probability claimed; the 5W weight is computed, labelled a design choice under the owner's answer (CHARTER L409).
+- L189 "The per-mode form of the expected residual for cross-entropy." — obeyed: weight-basis per-tensor gains, no χ_k claim on CE (L2, L22).
+- L191 "Anything about more than one step or about the final loss." — obeyed: one step at replayed states; "Not decided: ... (end loss §8 L191)" (L12).
+DECISION: whether D4 stage 2 is opened (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D4-5W-gain-on-SOAP-rev2.2.md | conservative by exactly σ_e²/(64·1024) (E12 (b), exact identity, no model, C1)
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | has expectation Var(z̄) + σ_e²/(B|F|): conservative by exactly σ_e²/(B|F|) ≥ 0
+
+### R-H0p (whole revision): PASS
+- Options in BEST_STEP terms: "open stage 2" = a design on MEMORY_GAIN §10.3(b)–(c)'s Φ₁ target [truncation], a labelled design choice (owner yes, CHARTER L409); "≈ pooled" / "undecided" keep Thm 5's pooled target or SOAP's 1 − β₁; none is a theory object treated as a design option.
+- Reading rule: resolvability of A2's real-loss decrease first, then the per-unit contrast z' = N − 0.2·Dn against ±2 crossed SE, ≥ 2 of 3 late states. One-step, fixed state, oracle quantities, labelled; no end-loss, no CE per-mode, no bar, no R question, no estimator taken for a theory quantity (P̂ one draw, Σ̂ across-batch 62 dof, c* oracle — all labelled).
+- R: rough labelled estimate; "not shown inside" classified; non-finite stops (L24). OK.
+
+### E12 equivalence (requested; cm's W3 on MEASERR)
+- (d) order of tests: D̄n > 0, D̄n ≥ 2 SE(Dn), D̄n ≥ 1e-4 nat (KG1); a resolved negative D̄n is its own outcome; else indeterminate — identical to E12 (d). The gate is not a selection bias: on the realised means Z̄' = D̄n(R − 0.2) holds exactly (E12 (a) 1), so with D̄n > 0 the sign test on Z̄' is the ratio test.
+- (a) 1/3: z' is a linear per-unit (b, s) contrast; no ratio SE and no √(SE₁² + SE₂²) — equivalent. No first-order form is read: the ratio's delta-method breakdown at D̄n → 0 is exactly what the gate excludes (checklist 2).
+- (b) crossed form: the two-term SE² decides and is conservative by σ_e²/(64·1024); the MS_e-corrected SE is printed only — consistent with E12 (b) (both valid; the decision takes the conservative one). C1 cited correctly.
+- C2: each quantity the rule reads (Dn, z') has its own per-unit SE (L8). C3: no band is read (see W8). C4: units are 64 × 1024, so the C4 dof factors (2–7 dof) do not arise; "2 SE" is per E12 (e). Equivalent.
+- Setting difference (not exact, non-blocking, W7): E12 (b) assumes batch units drawn iid with z_is a function of (i, s) only. Here every unit also depends on quantities estimated from the other batches (LOO Σ̂_{−b} for the gains; c* from the batch-mean A2 step; P̂ and x from D). A2's and A3's gains are then exchangeable, not independent, across units. Check ($SCRATCH/hn_logs/held/masters/theory5/D4_22_check/loo_dep.py md5 caaeb86e…, output a8a786c8…): in a one-tensor toy with LOO Σ̂ shared across 64 units, Var(mean z) / E[across-batch SE²] = 0.36–0.98 over d ∈ {4, 32, 512}, SNR ∈ {0.05, 1}: the across-batch SE stays conservative (the LOO exclusion correlates units negatively). The decision is read conditional on the oracle P̂, x (set D) and c*, which are fixed for the state. With that label the instance meets E12's purpose; the exactness claim "exact identity" (L8) holds for the A-sequence component only.
+- E12's independence of the scoring set: c* now on D (not A), x, G, Π, P̂ on D, Σ̂ from the batches; A scores only (L8, L21, L22). Holds as written. CODE: the staged d4_onestep.py (MD5SUMS f48984b0…, staged 17:25, before rev 2.2) still reads c* with uGu on A ("uGu_A", "rho32_A256", diff L741); rev 2.2's change 1c needs a code change and the R-H1b trace of it (K2, for cam; contract L37 already owes the trace of the changed lines).
+
+### Earlier findings against the diff
+- S1–S3 (round 1): stay resolved (rev 2 → 2.2 does not touch them; c* move to D keeps S3's one-set rule for x, G, Π and adds c*).
+- S-T1 (tm4, R-H2a, re-derived here rather than taken): the common set A puts b̄-type sequence error into every batch; the across-batch SE misses σ_b²/|A|. E12 (b) gives the identity; rev 2.1/2.2 log per-sequence losses and use the two-term crossed SE for every quantity the rule reads and every reported effect. RESOLVED.
+- tm3's W4–W6 (non-blocking) not yet applied: W4 (c* is A2's own optimum → the rule leans toward "not opened"; now read on D, the lean is weaker but present — say so); W5 (state c*'s cap: 0.999·ρ̂ guard, a cap-set state labelled "cap-set" and still read); W6 (L2 "holds for a diagonal W only" → reword). Carry to the next revision.
+
+### Items (row)
+- R-H0: PASS (Decision, Needed?, Lookups present).
+- R-H00: PASS — next decision (stage 2 or not), precision 20% of A2's decrease read outside 2 SE, derived from DSCOUT's 1.55–1.8× cost (L9), and expected effort "small" stated (L9); the undecided outcome has a stated consequence (stage 2 not opened now, table reported), and "open" remains reachable.
+- R-H0a: PARTLY_ANSWERED (L12 states the decided part — the Φ₁ expected-excess ordering at the same oracle quantities and c — and what is measured).
+- R-H1: PASS (objects named: coupled A3 as the exact minimiser of §10.3(b) over one scalar per tensor; decoupled a printed record; Σ̂ label; oracle labels).
+- R-H1b: N/A for this contract delta; owed on the rev 2.1/2.2 changed lines (per-sequence logging, crossed SE, K1, and K2 = c* on D) before any GPU run.
+- R-H2: PASS (rough R labelled; classification). R-H2a: PASS (E12 crossed SE meets the 20% decision; conservative form decides).
+- R-H3: PASS (order 1, R dropped, kernel at θ, CE G at loss order 2, transport dropped, first order in c*, cross-tensor blocks for the decoupled record — all labelled).
+- R-H6: PASS (constants disclosed L41; the 20% derived from cost; decision does not rest on an underived constant beyond the disclosed ones).
+- R-H7: PASS — open items read: the P7 item-2 why-task (least-squares Π, residual stops, L20, L36); the p7r5 root-test overflow path (K1 normalised root test, non-finite → INVESTIGATE, L24); MSEgap (MSE leg waits); OH1 v4 CE tie and R10 are facts used, not branches read. No branch reads an open miss without a hold.
+- R-H8: PASS (theory prediction below; cost 4.44e5 F ≈ 6.7e13 flops, 10–15 min, L30).
+- R-H11: PASS (1 seed, 4 states, CE, single-problem, preliminary, L41). R-H14: PASS (no move).
+
+### Prediction (theory admin, for rev 2.2's rule)
+- [exact, Φ₁ given the oracle quantities and c*] expected Φ₁ excess A3 ≤ A2 at every state, difference ½c*²·(g₂ − g₃)ᵀM(g₂ − g₃) ≥ 0 (coupled form).
+- [facts-based; OH1 v4 CE pooled-vs-const tie, no theory reason for a λ–χ correlation, §10.4(b) a hypothesis] outcome "5W ≈ pooled" (≥ 2 late states "not ahead") 45%; "undecided" 40%; "open stage 2" 15%.
+- [facts-based] A2's decrease resolves (D̄n ≥ 2 SE, ≥ 1e-4) at all 3 late states (80%); crossed SE ≥ 1.5× the across-batch SE alone at ≥ 1 late state (50%, as the proposer).
+
+### WORDING (non-blocking)
+- W7: L8 "exact identity" → "E12 (b), exact for the A-sequence component; batch units share the LOO Σ̂, c*, P̂ and x, so the instance is read conditional on them (the across-batch part stays conservative, tm5 check loo_dep.py)".
+- W8: say why E12 (c)'s band rule is not used: the question is at the realised common scale c* (both arms and the 5W target at the same c*), not at the true O4 optimum; c*'s error is not a decision term here.
+- W4–W6 (tm3) carried.
+- K2 (code, for cam): move c*'s uGu and root test to set D as rev 2.2 says; trace before GPU.
+
+VERDICT: PASS (no STRUCTURAL; E12 instance equivalent under the W7 label; WORDING W4–W8; code item K2 for cam and the owed R-H1b trace)
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H0a
+ROW: PASS
+SIGN gate=D4 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
