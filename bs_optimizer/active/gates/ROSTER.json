@@ -79,6 +79,17 @@
    "started": "2026-11-30T12:25:27-08:00",
    "calibrated": "audit_calibration/LOG.md line 54 (PC1-PC12 blind, PASS); that line names the id 'code_auditor:cm', a slip for cam (AUDITORS.json and HANDOFF.md say cam; cm is the closed master) - correction appended to LOG.md 2026-11-30",
    "rules_at": "1919c28"
+  },
+  "theory_b": {
+   "signer": "theory_admin:tmB",
+   "socket": "uds:/run/user/105826/cc-socks/1868335.sock",
+   "pid": 1868335,
+   "tmux": "tmB:0.0",
+   "session_name": "THEORY master tmB",
+   "started": "2026-11-30T18:25-08:00",
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 tmB line, PASS)",
+   "rules_at": "7d8eaea",
+   "scope": "theory row of tasks whose AUTHOR is a theory instance (owner: an author never signs its own task)"
   }
  },
  "retired": [

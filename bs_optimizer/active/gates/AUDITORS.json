@@ -9,7 +9,8 @@
   "theory_admin:tm",
   "theory_admin:tm3",
   "theory_admin:tm4",
-  "theory_admin:tm5"
+  "theory_admin:tm5",
+  "theory_admin:tmB"
  ],
  "knowledge": [
   "knowledge_admin:k5",
