@@ -89,3 +89,56 @@ The bench has no guard tying a replay's training pool to the run it replays. The
 
 QUOTE: bs_optimizer/bench/d1_scale.py | torch.backends.cuda.matmul.allow_tf32 = False                     # contract L67 (KG2)
 QUOTE: bs_optimizer/bench/s5c_readout.py | pool = bso.make_pool(K)                            # the training pool (seed 555 + 1000 (SEED - 5))
+
+## Second look at the "not affected" classification (2026-12-01) — code_auditor:cam (expert fork, read-only)
+Dispatched by the code lean administrator, term 3. HEAD 6609e5e. No GPU was used, no code was changed and nothing was committed. The classification in (2) above was treated as a claim to test and was rebuilt from the code at HEAD.
+RULES_AT: 66e622a HEAD: 6609e5e FRAME_DIFF: read
+(CHARTER appendix 2026-12-01 only: the PS11 key, administrators' commits, the D1 diagnostic, the GPU node need not be empty, and knowledge records every result. None of these changes the code row.)
+
+Method:
+- Grepped bench/*.py and *.sh at HEAD for allow_tf32, cudnn.allow_tf32, float32_matmul_precision and the two TF32 override variables, then for make_pool, replay(, ys.draw( and multinomial.
+- Followed each call chain: a1late.replay, d6.replay, sg.bso.make_pool, mgo.replay and the in-function imports.
+- Checked import-time effects. No module sets the flag at import. yardstick_seq draws XH at import (L97–L98), before any script sets the flag, so XH is always drawn at the image default.
+- Checked process boundaries. Each wrapper mode is its own python process (d4 cmd_replay/cmd_onestep, tb_split replay/analysis, s5c replay/readout, one a1late item per process).
+- Samplers that draw from a float32 softmax: yardstick_seq.draw (L86–L87, the CE pool and every CE set) and bso.sampled_vector (L72–L77, multinomial; the G̃ / shadow sampled outputs).
+
+The image default is TF32 on, and the gated (runq env -i) path is evidenced by these logs:
+- node/d4_repro_ce.log L39 logs the flags at the replay ({'cuda.matmul.allow_tf32': True, …}, "torch defaults, F20's path"), and L41 reproduces F1c's held-out 3.050064564 at k=150.
+- held/D1/diag_replay/gpu_replay_2026-12-01.log L3/L6: pool md5 18eb45c8… with TF32 False and 718b0b1b… with TF32 True. Only True reproduces P6's saved states (L8 "max|diff| vs saved 0 / 0 … REPRODUCES").
+- So the saved references were trained at TF32 on: F1c/F20 SOAP CE seed 5 and P6 Muon CE seed 5 (evidence above). The OH1 v4 references are inferred: oh1.py never sets the flag, and bestgain_replay_mse/_ce reproduced them, REPLAY OK (RUNS L523–L524).
+
+Table. Flag lines and pools/draws are given in execution order. "default" means the image default, TF32 on.
+
+| caller | flag changes and pools/draws, in order | reference to match, and its flag | verdict |
+|---|---|---|---|
+| d1_scale.py | main L877 allow_tf32 = False → L882 POOL = bso.make_pool(K_RUN) → L886 replay(150,160,160) | P6 Muon states, TF32 on (D1 diagnostic L6/L8) | **AFFECTED** (as the first note; rev 2.7 code owed) |
+| s5c_readout.py | readout process: XH at import (default) → L547 False → L249–L253 F/D/B/S inside d4.tf32_off (off, as the contract) → **L261 make_pool (off)** → **L266–L269 shadow xsep draws gen 7070+SEED (off)** → L270–L280 overlap stop. The states come from the replay process (cmd_replay L455–L456 → d6.replay at default). | the stream that trained the states and d6.replay's xsep draws, TF32 on (replay.log L15–L23: REPLAY OK, STATE MATCHES F20 rel 0) | **AFFECTED** (as the first note): the overlap stop hashes TF32-off streams |
+| d3_scale.py | each mode replays first: replay L265–L269 make_pool at default (mode_repro L442, mode_states L522, mode_onestep L804) → draw_sets L426–L432 tf32_off then D/A/F | F1c held-out exact; F20 pins bit-exact (node/d3_states.log L21–L22 "PIN 150 OK … bit-exact", "PIN 500 OK"); D3 repro against F20 corner a, whose sets were drawn off (a1s3_split L247 before L261) | NOT AFFECTED (proven by the pins) |
+| d4_onestep.py | cmd_replay process: run_loop L280–L285 make_pool at default; L355 saves pool_hashes.json from that pool. cmd_onestep process: L1063 False → L1066–L1075 sets off → L1082 overlap uses the SAVED pool hashes | F20's path, TF32 on (d4_repro_ce.log L39/L41) | NOT AFFECTED. Its overlap check already reads the replay's own pool (the pattern M3 asks for) |
+| a1late.py (items 1, 2, 3, 2r5) | replay L401–L410 make_pool at default (called first: item1 L787, item3 L911, item2 L1072, item2r5 L1411) → the item sets False (L788/L913/L1074/L1413) → draw_sets L530–L535 inside tf32_ctx(False) → item 1's sampled_vector L856 inside tf32_ctx(Y1TF32), readings only | F20/P4 pins, bit-exact on GPU (pin_check L465ff); F1c | NOT AFFECTED |
+| p7i2.py | run L198 P.replay → **a1late.replay L410 bso.make_pool at default** → L200 False → L201 P.draw_sets (off) | item 2r5's replay at k=400 (same path, same flags); F20's trajectory (TF32 on). The k=500 run reproduced item 2 exactly: node/p7i2_solve_k500.log L33 "REPLAY OK k=500: L_D … rel 0" | NOT AFFECTED. **Disagreement with the first note**: it said "no make_pool; loads md5-pinned states". p7i2 does build the pool (L198 → a1late.py L410), at the default, which is right |
+| p1_rough.py | main L499 replay (L293–L295 make_pool, default) → L500 False → L504 xP = its own 256-sequence root-test pool, seed 31041 (off; md5 recorded, L505) | F1c (default); xP is not a saved stream | NOT AFFECTED |
+| tb_split.py | replay process: module-level MODE == "replay" exits at L358–L359 before the analysis imports; replay L187–L241 make_pool at default; reproduction against the MF3/P6 run, refusing unless usable (L307, L335, L351). Analysis process: L362 import a1s1b_red (XH at import, default) → L524 False → L583 D/F/A sets (off); no pool | P6 Muon states, TF32 on (D1 diagnostic L6/L8) | NOT AFFECTED (inferred from the code plus the P6 evidence; the replay's own REPRODUCES gate guards it at run time) |
+| a1s3_split.py | main L245 reads the flag → L246 state() L106–L108 make_pool at default → L247 False → L248–L250 abort unless θ and d_SOAP equal the pins bitwise → L261 sets (off) | F18/F20 pins, bit-exact | NOT AFFECTED (proven by the bitwise abort) |
+| bestgain_save.py | no flag set: L274 make_pool and L275 oh1.run_oh1 at default (xsep and sampled draws inside oh1 at default); L284 mgo.replay is a JSON comparison | OH1 v4 reference run (inferred on; REPLAY OK, RUNS L523–L524) | NOT AFFECTED |
+| bestgain_grid.py | cap pool LOADED from pools.pt with its hash list checked (L470–L479); L180–L186 F, batches and their xsep inside TF32Off (fresh scoring draws; the contract says TF32 off); L196 BG_TRAINCHECK pool outside TF32Off (default; BG_TRAINCHECK is refused on gated runs, run_bestgain.sh L48) | state xsep hashes saved by bestgain_save (default) | NOT AFFECTED |
+| bestgain_t0.py | no flag, no draw; loads pools.pt and state files (L122, L144) | — | NOT AFFECTED |
+| d6_onestep.py | replay L165–L172 make_pool, L204 sampled_vector (gen 4242), L208 xsep (gen 7070) all at default (no flag anywhere in the file); onestep L402 F and L445/L468 batches and G̃ at default; no train-overlap check | F1c k=10/20 and F20 pins (replay.log REPLAY OK, STATE MATCHES rel 0) | NOT AFFECTED for the pool. F (seed 31002) is drawn on, not as F20's off F; the D6 contract rev 4.8 L25 does not claim it equals F20's set. Set convention already recorded (RUNS L542 (a)) |
+| muon_replay.py | no flag: L144 make_pool at default (called from sweepM.sh's own process) | the P6 run it replays (on) | NOT AFFECTED |
+| oh1.py (OH1 v4, MSEgap arms) | no flag: L1307 make_pool, L866 cap pool, L956 xsep at default | its own run / the OH1 v4 reference (on) | NOT AFFECTED |
+| mse_gap_onestep.py, mse_gap_sched.py, measerr.py | JSON and log comparisons only; no make_pool, no draw, no flag | — | NOT AFFECTED |
+| bso.py main, a1late_state.py, a1s1a.py, a2_steps.py, stepgap.py, dgap.py, diag.py, xmodel.py, a5_line.py, a5_tail.py | never set the flag; pools and sets at default | F1c (they are on its path) | NOT AFFECTED |
+| a1s1b.py, a1s1b_red.py, a1s2_ladder.py | False at the top of main (L557, L464, L132), no make_pool, md5-checked states, D/F sets drawn off | — | NOT AFFECTED for the pool. Their D/F differ from a1s1a's same-seed sets drawn at default; this is the KG2-labelled set difference (FACTS L439), as the first note says |
+
+Disagreements with the first note:
+1. p7i2.py: the first note said "L200 sets False, but there is no make_pool; it loads md5-pinned states". That is wrong. L198 calls a1late.replay, which builds bso.make_pool at a1late.py L410 at the default, before L200. The verdict NOT AFFECTED stands on the corrected evidence (pool at default, the same flag as the reference; k=500 replay rel 0 against item 2).
+2. Callers the first note did not list are added here, all NOT AFFECTED: bestgain_save.py, bestgain_t0.py, muon_replay.py's process context, oh1.py, mse_gap_onestep.py, mse_gap_sched.py, measerr.py and the bso.sampled_vector draws (d6 replay L204, a1late item 1 L856).
+3. No other verdict changes. In particular, the first note's tb_split and a1s3_split entries are confirmed, with the added detail that tb_split's analysis process draws XH at import before L524.
+
+AFFECTED or NOT PROVEN beyond d1_scale and s5c_readout: none.
+
+Tb and P7i2 signs of 2026-12-01: this review does not contradict either. Tb's replay builds its pool at the default, the same flag as P6 (TF32 on, proven by the D1 diagnostic). P7i2's replay builds its pool at the default, the same flag as F20 and item 2r5. Both signs stand on this point.
+
+Runs that depend on the two AFFECTED callers (flags for theory to judge; the science is not judged here):
+- d1_scale.py: d1_repro (RUNS L475, exit 6, already MISS-ROUTED). d1_scale and d1_ehat have not run. The D1 rev 2.7 code round (pool at TF32 on, POOL MD5 MISMATCH stop) is still owed.
+- s5c_readout.py: s5c_readout13_ce_s5 (RUNS L515/L529, stopped, no measurement). No recorded S5COMMON measurement depends on the overlap stop yet. The code_r17 musts in S5COMMON_code.md stand.
