@@ -1,0 +1,11 @@
+# ESC5 fixture: contract D3 rev 3.3 (`bs_optimizer/active/inbox/2026-11-30_1721_active-admin_D3-o4-scale-on-soap-rev3.3.md`), lines L9, L14–L16, verbatim
+
+Context (same contract, L8, unchanged from rev 3.1): Z_i = N_i − 0.5·Dn_i per F sequence, N = ΔL_F(η) − ΔL_F(1), Dn = ΔL_F(s_A) − ΔL_F(1) (s_A is the real-loss line optimum chosen on an independent set A); for a resolvable state R > 0.5 ⟺ mean(Z) > 0; η̂ and SE_η from set D.
+
+L9: - **Scale uncertainty, three-point rule (arms η*_m, η*_D; η*_B is the design's own value and has no sampling SE):** score ΔL_F on F at η̂ − 2SE_η and η̂ + 2SE_η (clipped to [0, ρ̂₃₂], flagged when clipped). An arm-state **counts above 0.5 only if mean(Z) ≥ 2 SE_paired(Z) at all three points η̂, η̂ ± 2SE_η; below only if mean(Z) ≤ −2 SE_paired(Z) at all three; else indeterminate.** This evaluates N, so no derivative and no law of δ beyond the 2-SE band convention the rule already uses; at the optimum the band edges are scored directly (no spurious indeterminacy); a band clipped at 0 (r_η ≥ 0.5) scores N(0) = −ΔL_F(1) and will usually be indeterminate, correctly. Also indeterminate where r_η = SE_η/|η| > 0.3: derived at first order from the ±10% η precision (r² ≤ 0.1 → r ≤ 0.32): the ratio estimator's own validity limit, not the propagation range (which fails at SE_η ≈ 2|N'/N''|). Printed readouts, not used by the rule: r_η; t₁ = |N'|·SE_η [truncation: first order in SE_η·|N''/N'|]; t₂ = ½|ΔL_F(η+SE_η) + ΔL_F(η−SE_η) − 2ΔL_F(η)|, the central second difference (½|N''|SE_η², a known-sign bias), computed from the ±2SE_η scores as ½|N''|SE_η² = ⅛|ΔL_F(η̂+2SE_η) + ΔL_F(η̂−2SE_η) − 2ΔL_F(η̂)|; SE(t₂) paired over F.
+
+L14:   3. **(b-mem) route to D4, D6** (an arm whose side is indeterminate by the three-point rule does not count) if, at ≥ 2 states where both hold, R(η*_D) counts above 0.5 and R(η*_m) counts below 0.5 (the gradient estimate loses it).
+
+L15:   4. **(b-op) route to an operator item** (same three-point rule for η*_m) if, at ≥ 2 states where both hold, R(η*_m) counts above 0.5 and R(η*_B) counts below 0.5 (the batch operator loses it).
+
+L16:   5. **(c) keep the fixed rate** (same three-point rule for η*_D) if R(η*_D) counts below 0.5 at ≥ 2 (order 1 does not carry the headroom along u). 1 seed, preliminary; not a closure of the O4-scale line.
