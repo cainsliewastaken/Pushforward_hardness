@@ -33,6 +33,8 @@
 
 **Status: open.** WHY-OPEN (BESTGAIN_theory.md L422, last line wins): the carried prior m⁻ points uphill on fresh data at CE k = 60/100, so the per-step best gain goes to the grid's top; TEST `active/inbox/2026-12-01_1227_theory-admin_bestgain-prior-why.md` (one-step tests). The contrast with the arms' own trajectories (DF2) is `knowledge/SUMMARY.md` R14, REQUESTED. Design-fact submission: `active/inbox/2026-12-01_1251_active-admin-am4_BESTGAIN-grid-design-fact-r2.md`.
 
+*Pointer (knowledge_admin:km3, 2026-12-01, appended; the text above is unchanged):* the design-fact submission r2 cited above is superseded by r3, `active/inbox/2026-12-01_1345_active-admin-am4_BESTGAIN-grid-design-fact-r3.md` (md5 b1e26f279976ff461eee482063dbbcce); cite r3.
+
 ## DF2. BESTGAIN rev 1.5, MSE: one scalar gain g at two saved OH1 v4 arm-1 states; the derived ĝ lowers the one-step loss more than g = 0.1 at both, and the per-step best g is about 0.5–0.6 (measured; run bestgain_grid_mse)
 
 **Labels:** as DF1 (seed 5, 1 seed, 8 batches per state, F 2048 seed 31021, single-problem, **preliminary**; shared prior m⁻; cap at 0.999·ρ̂₃₂, an estimate). States: OH1 v4 MSE arm 1 (gain = ppool) at k = 100 and 300, replayed exactly (DF4); the cap set is the pool.
@@ -222,3 +224,178 @@
 **Sources:** `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS_res_check/match_out.txt` 7bd98f9d84ee4981a5351a251a17482a; script match.py 65dcd5df…; inputs `bso_OH1_v4_ce/ce_s{5,6,7}_a1.json`. Ledger: RUNS.md L488.
 
 **Scored:** n.a. (theory check), cited by `active/gates/notes/T6BIAS_theory.md` L276 ("S7: RESOLVED (CE)", one-sided). **Status: explained** (the CE miss is the comparator, not the estimator, by the one-sided rule fixed in advance).
+
+## DF16. T6BIAS jackknife check: the raw ratio estimator's small-window bias is negative and small at every phase, while the logged bias b is positive (measured; run t6bias_jack_tm5)
+
+**Labels:** CE seeds 5 and 6, MSE seed 5; OH1 v4 arm 1 (ppool) logs only, no training; CPU; single-problem, **preliminary**; gains are weight-basis stand-ins, never Theorem 12's χ_k. A feasibility check for T6BIAS, not a design result.
+- Jackknife bias of the raw ratio, median by phase k ≤ 52 / 52–100 / 100–300 / > 300: CE s5 −0.0014 / −0.0005 / −0.0003 / −0.0001; CE s6 −0.0030 / −0.0009 / −0.0007 / −0.0002; MSE s5 −0.0084 / −0.0048 / −0.0024 / −0.0014 (jack_out.txt L1–L12).
+- The logged b medians in the same phases are positive: CE s5 +0.0021 / +0.0006 / +0.0004 / +0.0001; CE s6 +0.0066 / +0.0012 / +0.0008 / +0.0003; MSE s5 +0.0259 / +0.0151 / +0.0071 / +0.0022 (same lines).
+
+**Sources:** `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS12_check/jack_out.txt` d55201a9635ff9e71d221f65308512a7 (12 lines, re-read), script jack.py 51096dd7d494427d77d21f77a03b0fe0; inputs `bso_OH1_v4_ce/ce_s5_a1.json` 9827064c…, `ce_s6_a1.json` 63248db7…, `bso_OH1_v4_mse/mse_s5_a1.json` a0bf2041…. Ledger: RUNS.md L479.
+
+**Scored:** n.a. (theory feasibility check; no prediction). Used by T6BIAS rev 1.3–1.5 (jackknife medians).
+
+**Status:** the sign difference between the estimator's own bias and the logged b is T6BIAS's comparator question: **explained** on CE (DF15, the comparator, resolved one-sided); **open** on MSE (DF13; `knowledge/SUMMARY.md` R17, REQUESTED).
+
+## DF17. T6BIAS bootstrap (probe 13): on synthetic windows the clip alone carries a large bias at low χ, and the jackknife-plus-b correction does not see it; on the logs the full estimator's bootstrap bias is small (measured; run t6bias_boot13_tm5)
+
+**Labels:** (A) synthetic iid windows (a model, not the bench); (B) CE seed 5 and MSE seed 5 logs, k ≤ 100, arm 1 only; CPU; preliminary; stand-in gains.
+- (A) At χ = 0.05 the clipped estimator's true bias is +0.0473 (T = 3), +0.0355 (T = 5), +0.0219 (T = 10), +0.0090 (T = 26), while the unclipped (gw) bias is −0.0001 to −0.0014 and mean(jk + beff) is −0.00003 to −0.00090; at χ = 0.3 every bias is below 0.0023 in size (boot13_out.txt L2–L13).
+- (B) Bootstrap bias of the full estimator, median: CE s5 k ≤ 52 −0.0001, 52–100 −0.0002; MSE s5 k ≤ 52 −0.0017, 52–100 −0.0003 (q90 +0.1375 in the MSE 52–100 phase) (L15–L18).
+
+**Sources:** `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS13_check/boot13_out.txt` caf41177a3c320774518fe3702f21b04 (18 lines, re-read), script boot13.py c09acba5f1d7b67aecf864b211c67e90; inputs ce_s5_a1.json 9827064c…, mse_s5_a1.json a0bf2041…. Ledger: RUNS.md L480.
+
+**Scored:** n.a. (theory feasibility check). Cited by T6BIAS rev 1.4 (as probe13).
+
+**Status: explained** within its model: the low-χ bias is the clip's (max(0, ·) of a noisy ratio near 0), which a linear correction cannot remove; DF18 measures how much the bootstrap recovers.
+
+## DF18. T6BIAS bootstrap (probe 14): the bootstrap recovers the true bias at χ ≥ 0.3 but only 0.18–0.44 of it at χ = 0.05; on the logs the CE readout's bootstrap bias meets outcome A, and the MSE early-phase bias is −0.016 (measured; run t6bias_boot14_tm5)
+
+**Labels:** (A) synthetic (model); (B) CE seeds 5, 6, 7 and MSE seeds 5, 6, arm 1, from logs; CPU; dof 2 (CE) / 1 (MSE); preliminary; stand-in gains.
+- (A) Ratio of mean bootstrap bias to true bias at χ = 0.05: 0.20 / 0.25 / 0.35 (ρ = 0, T = 3 / 5 / 10) and 0.18 / 0.22 / 0.44 (ρ = 0.5); true bias +0.0198 to +0.0469 there. At χ ∈ {0.30, 0.95} the largest gap between bootstrap mean and true bias is 0.0022 (ρ = 0.5, T = 5, χ = 0.30: true +0.0012, boot −0.0010) — the basis of T6BIAS's 0.003 floor (boot14_out.txt L1–L19).
+- (B) S-weighted bootstrap bias, k ≤ 100: CE seeds −0.00118 / −0.00264 / −0.00133, mean −0.00172, SE 0.00047, m + t·SE −0.00036 < 0.022 → outcome A (L34). MSE k ≤ 52: −0.01616 / −0.01659, mean −0.01637, SE 0.00021 (L35); MSE k 52–100: −0.00328 / −0.01121, mean −0.00724, SE 0.00396 (L36).
+
+**Sources:** `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS14_check/boot14_out.txt` on disk 66c737630f047e4e157bd64c0463933b (its own L38 line a1435bda… predates its final write), script boot14.py abff0c0d065522923bc2435f42803dd7; inputs ce_s{5,6,7}_a1.json 9827064c… / 63248db7… / b9d3ca82…, mse_s{5,6}_a1.json a0bf2041… / 18d2a1a1…. Ledger: RUNS.md L481.
+
+**Scored:** n.a. (theory check); its outcome rule is T6BIAS rev 1.3–1.5's (A if m + t·SE < 0.022).
+
+**Status: explained** (A: a property of the bootstrap at a clipped, low-χ estimator, DF17; B: the CE readout bias is small, outcome A). The MSE early-phase −0.016 enters DF13's open comparison (R17).
+
+## DF19. T6BIAS clip weight: the clip touches at most 0.8% of the S-weight on CE and MSE seed 5, but 12.4% (r > 0.9) at MSE seed 6 (measured; run t6bias_clipfrac_tm5)
+
+**Labels:** CE seeds 5, 6, 7 and MSE seeds 5, 6, arm 1 logs, k ≤ 100; CPU; preliminary; stand-in gains.
+- S-weight of windows with r < 0.1 / r > 0.9: CE s5 0.003 / 0.000, s6 0.000 / 0.000, s7 0.007 / 0.000; MSE s5 0.008 / 0.013, s6 0.000 / 0.124. Window length T median 21 / 16 / 21 (CE), 36 / 28 (MSE); minimum 3 everywhere (clipfrac_out.txt L1–L5).
+- T6BIAS rev 1.5's "clip S-weight ≤ 0.7%" holds for CE (r < 0.1, largest s7 0.007) only; MSE seed 6 has 0.124 at r > 0.9.
+
+**Sources:** `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS14_check/clipfrac_out.txt` e5063d45e97bfd9bc23256fa552e511a (5 lines, re-read), script clipfrac.py d9a9f869dd953f31e91e812c3e9757bd; inputs as DF18. Ledger: RUNS.md L482.
+
+**Scored:** n.a. (theory feasibility check).
+
+**Status: open** for MSE seed 6. *Interpretation (knowledge, unverified):* seed 6 is also the seed whose recomputed bias_lw does not reproduce the logged value (DF13); a 12.4% upper-clip weight is one per-step readout difference between the two seeds that the recomputation's row selection could treat differently. Added to R17's evidence (`knowledge/SUMMARY.md` R17, REQUESTED).
+
+## DF20. D4 reproduction: F20's θ_150 and SOAP's step reproduced exactly on F1c's trajectory, four states saved (measured; run d4_repro_ce)
+
+**Labels:** published SOAP (soap.py d90c23e2…, unmodified), CE, seed 5, rate 0.025, replayed at the image default (TF32 on, the setting F1c and F20 were trained at; RUNS.md TF32 label block (b)); a state replay, not a comparison; 1 seed, single-problem.
+- D4 REPRO OK; PINS OK. Held-out at k = 150 3.050064564 and k = 500 2.550559759, equal to F1c's logged values; θ_150 pin 9fd7c960… md5_ok, max |diff| 0 for θ and d_SOAP (repro_r22.log L13–L18; `node/d4_repro_ce.log` L39, L41).
+- SOAP's call rebuilt from each saved state: rel 2.83e-06 (k = 150), 4.4e-06 (300), 1.31e-05 (500), 2.62e-05 (550) (repro_r22.log L13–L16).
+- Saved states (results.json manifest; md5sum agrees, RUNS.md read block L485): state_k150 fcae3116e772a67c7e8d130ba9830d76, k300 99d55941901e7af792616b4cadb29aaf, k500 366d11c86e94ecb6b1be96ed4a571e8b, k550 cc35f86585ccef124b320ce4389975a5.
+
+**Sources:** `$SCRATCH/hn_logs/bso_D4/repro_r22.log` 7b2e455c3cba2d2aae02963cabd28386 (re-read L13–L18); `node/d4_repro_ce.log` 84f1c1ec934297ba73dafa1c982ffba9; `bso_D4/repro_r22/results.json` 4b6c066e28b0db71ebe3a80eddea4504; code run_d4.sh baabf9bb…, d4_onestep.py adc97393…; contract rev 2.2 (2c432af8…); host login03, A100-PCIE-40GB. Ledger: RUNS.md L476 and the read block L485.
+
+**Scored:** held (`active/gates/notes/D4_theory.md` L385). **Status: explained.**
+
+## DF21. D4 one-step at CE θ_150: STOPPED by the designed INVESTIGATE before any arm was compared; at the stop the oracle x on D is not resolved at the contract's 10%, and the carried prior points against x (measured; a stopped run; run d4_onestep_ce)
+
+**Labels:** **a stopped run** (designed stop marker; exit 2, recorded by the wrapper as exit = 6); 1 seed, 1 state (CE θ_150 of published SOAP, rate 0.025), single-problem, preliminary; D 1024 sequences drawn at TF32 off (seed 31001); no arm compared, no late state reached. The readings are what the run printed before its stop.
+- At k = 150: c 0.0187457; |x| 0.1572, |m⁻| 0.07717, |x̃| 0.1835, cos(m⁻, x) −0.1229; x half-split 0.3338·|x̃| (stop > 0.1: fired); G half-split 0.0548 (stop > 0.2: inside); A0 on the training batch against SOAP's own step rel 0.0672 (onestep_r22.log L13).
+- MINRES on G_D (1024 rows): x̃ solve 250 iterations, recursion residual 0.0764 / 0.0527 / 0.0434 at 64 / 128 / 250; range residual |(I − Π)x̃|/|x̃| 0.04343; normal-equation residual 0.000642; x solve |r_x|/|x| 0.005975 (L14). "INVESTIGATE: k=150 x half-split error 0.3338 > 0.1 |x~|" (L15), stopped at 78.1 s (L16).
+
+**Sources:** `$SCRATCH/hn_logs/bso_D4/onestep_r22.log` c3c27760ad7801247afa82b7c2fd9261 (re-read L10–L16); `node/d4_onestep_ce.log` eab4e951cd9e8537d17cfcec69f34add (L42/L44, same lines); partial `bso_D4/onestep_r22/results.json`. Ledger: RUNS.md L478 and the read block L486.
+
+**Scored:** missed (`active/gates/notes/D4_theory.md` L299: the oracle x on D is not resolved at the 10% the contract set; no arm prediction tested). MISS-ROUTED to D4 rev 2.3 (L304: a stop derived from L9's precision, |D| ≈ 1.14e4 or a noise-corrected P̂), with TEST (L305: x on 8 disjoint groups of 128 from D, noise against |D|).
+
+**Status: open**, routed: why x is not resolved at |D| = 1024 is D4 rev 2.3's test (D4_theory.md L305). The sign cos(m⁻, x) −0.1229 at θ_150 is the same reading as BESTGAIN's uphill prior on OH1 v4 states (DF1); theory cites it in the prior-why request (R14's cover, in part).
+
+## DF22. BESTGAIN feasibility (t12feas): the loss-weighted per-state gain target on MSE is 0.659 / 0.569 / 0.225 at k = 60 / 100 / 300, with a bootstrap spread over directions of 0.003–0.005 (measured; run t12feas)
+
+**Labels:** MSE, seed 5, MSEgap arm B's saved states k = 60, 100, 300 (arm 1's trajectory), one step's readings per state; CPU, read-only; a feasibility check, not a design result; preliminary; the target is a one-step plug-in, diagonal in SOAP's basis, a weight-basis stand-in, never Theorem 12's χ_k; the spread is over directions at one batch (no batch or seed spread).
+- gW = Σw(ν² − ς̂²)/Σwν², w = 1/λ̂: k = 60 0.659 (n 79870, bootstrap sd 0.003), k = 100 0.569 (n 80405, sd 0.004), k = 300 0.225 (n 79326, sd 0.005). With λ̂ floored at its q.01 / .05 / .2 quantile: 0.659 / 0.659 / 0.664; 0.570 / 0.572 / 0.583; 0.226 / 0.230 / 0.239. Neff(w·ν²) 6856.5 / 7604.6 / 18044.6; top-0.1% share 0.06 / 0.06 / 0.02 (t12feas_out.txt, 3 lines).
+
+**Sources:** `$SCRATCH/hn_logs/held/masters/theory5/BESTGAIN_audit/t12feas_out.txt` 41676325c3ca25894f37fdbc3c98b5bb (re-read), t12feas.py cb80128084c6d1408155f81bb16a542f; inputs `bso_MSEgap_B/mse_s5_gapB_states/state_k{60,100,300}.pt` 8ae25825… / 6526b2ff… / e6b5a969…. Ledger: RUNS.md L474.
+
+**Scored:** n.a. (feasibility). Used by `active/gates/notes/BESTGAIN_theory.md` L31 (T1: 0.225 moves by < 0.01).
+
+**Status: explained** as a measurement (the target can be read to ±0.005 at one state). Agrees with DF23 (0.569, 0.225). Why the gain that minimises the loss differs from 0.1 is R14's open question.
+
+## DF23. Gain-target check (gaincheck) on MSE: the derived ppool gain tracks Theorem 5's one-step target, and the loss-weighted target (5W) is about half of ppool at k = 300 (0.225 against 0.468), still above 0.1 (measured; run gaincheck_tm5)
+
+**Labels:** MSE, seed 5, MSEgap arm B's saved states k = 60, 100, 300; CPU, read-only; preliminary; every gain is a one-step plug-in in SOAP's basis (diagonal, order 1, R dropped), a weight-basis stand-in, never Theorem 12's χ_k; G ≈ α·G̃ is a proxy (one scalar per state). CE control: not computable (no per-direction CE state saved).
+- S-weighted pooled over tensors (RESULT.md table): k = 60 (cap-set, η*/c 1.65): ppool used 0.656, one-step gI 0.827, gW 0.659, g*_{G̃,c} proxy 1.087 (cap-set: the open case, not read); k = 100 (η*/c 1): 0.819 / 0.856 / 0.569 / 0.569; k = 300 (η*/c 1): 0.468 / 0.389 / 0.225 / 0.225.
+- Per-direction S-weighted corr(1/λ, χ_q) ≈ 0 (|r| < 0.07).
+- tm5's own scoring of PREDICTION.md (RESULT.md): 1 missed (ppool 0.468 against 0.3–0.4; a different estimator of the same quantity), 2 held on 5 of 7 large tensors, 3 held (0.225 in 0.10–0.25), 4 held, 5 not measurable.
+
+**Sources:** `$SCRATCH/hn_logs/held/masters/theory5/gaincheck/RESULT.md` e04064579375c8cb57dbc586973eaa1a (re-read), gaincheck_out.txt 1e16754589255fa58a94c544aabf3241, gaincheck.py b7893d006332e811297c52f0080f1c27, PREDICTION.md 312508c4d15cc01574ef1dc957568b64. Ledger: RUNS.md L469.
+
+**Scored:** no SCORED line in a gate note (tm5 scored its own predictions in RESULT.md, above); cited by `active/gates/notes/OHCE_theory.md` L205 (MISS-ROUTED target of ohce_readout_k100_sign) and `MSEgap_theory.md` L864.
+
+**Status: open.** Not settled (RESULT.md): whether the remaining factor of about 2 (0.225 → 0.1) is G ≠ αG̃, one-step noise, or neither; nothing on CE. Since then BESTGAIN measured the per-step best gain at a shared prior at 0.45–0.72 on MSE (DF2). The contrast with the arms' own runs is `knowledge/SUMMARY.md` R14 (absorbs R12), REQUESTED.
+
+## DF24. MSEgap arm B, one step at four shared MSE states: the fixed gain's shadow step decreases the loss more early (k = 60, 100), the derived gain's step decreases it more late (k = 300, 500) (measured; run msegap_B_s5_try3)
+
+**Labels:** MSE, seed 5, arm 1's replayed trajectory (ppool), states k = 60, 100, 300, 500; paired u_c − u1 on the 1024 pool, u_c = read-only fixed-gain 0.1 shadow with its own memory, u1 = arm 1's ppool direction; negative = u_c decreases more; SE per sequence (E12 (b)'s batch component not included); 1 seed, single-problem, preliminary; gains are weight-basis stand-ins.
+- (i) at O4's η* / (ii) at the real-loss line optimum: k = 60 −1.0626 (SE 0.027) / −1.0624 (SE 0.027); k = 100 −1.8044 (SE 0.013) / −1.7758 (SE 0.014); k = 300 +0.015621 (SE 0.0017) / +0.015948 (SE 0.0015); k = 500 +0.0092863 (SE 0.0011) / +0.0079818 (SE 0.00085) (`node/msegap_B_s5.log` L86–L92). Every difference ≥ 2 SE; (i) and (ii) agree in sign at every state.
+- REPLAY OK: 50 held-out points k ≤ 500 equal mse_s5_a1.json (worst rel 0); u1 reproduces the logged ρ̂²⁴ / ρ̂³² / η* / η at every state (L84–L91). Replay end/floor 11.8995 at k = 500 (summary_gap_s5.txt L2), not a new arm.
+
+**Sources:** `$SCRATCH/hn_logs/node/msegap_B_s5.log` d2bcd78e10f8e71f184a47c606cdc3a4 (re-read L84–L92); `bso_MSEgap_B/mse_s5_gapB.log` 01cbeb07…, `mse_s5_gapB_onestep/onestep.json` 24bb13f09d86b68d4d1141191e80d7d9, `summary_gap_s5.txt` a5576223a438c4772ca7f2053871b477; states state_k60/100/300/500.pt 8ae25825… / 6526b2ff… / e6b5a969… / e67f6e93…; contract rev 5.2 (090e6bf1…). Ledger: RUNS.md L468 (L450–L453: the earlier stopped and refused attempts).
+
+**Scored:** `active/gates/notes/MSEgap_theory.md` L858 msegap_B_s5_etastar_k60 held; L859 msegap_B_s5_etastar_late missed; L860 msegap_B_s5_lineopt missed; L861 msegap_B_s5_theory_i missed (not measurable by design). Routed: WHY-OPEN L885–L886 and L894–L895 to the prior-why test (BGPRIOR rev 3).
+
+**Status: open.** Why the sign flips between early and late states, and why the fixed gain wins where each gain carries its own memory but loses at a shared prior (DF1, DF2): `knowledge/SUMMARY.md` R14, REQUESTED (theory's BGPRIOR covers the one-step part).
+
+## DF25. OHCE readout of OH1 v4 CE, 3 seeds: the fixed gain is lower early (k = 100, resolved), and the gap closes by the end (measured; run ohce_readout)
+
+**Labels:** CE, seeds 5, 6, 7, OH1 v4's saved runs, no training; CPU; paired arm 1 (ppool) − arm 2 (const 0.1) held-out ÷ floor; 3-seed convention |t| > 2.92; single-problem, preliminary; "gain" is the pooled weight-basis estimator (CE has no per-mode form, BEST_STEP §8 L189).
+- k = 100: +0.0181 / +0.0517 / +0.0357, mean +0.0352, SE 0.0097, t +3.63, resolved, arm 2 lower at 3/3; k = 300: −0.0117 / +0.0329 / +0.0153, mean +0.0122, SE 0.0130, t +0.94; k = 600: −0.0247 / +0.0326 / +0.0034, mean +0.0038, SE 0.0166; end: −0.0229 / +0.0333 / +0.0026, mean +0.0043, SE 0.0163 (ohce_readout.log L34–L37).
+- Late gain gap d_g (k > 300) 0.0207 / 0.0308 / 0.0221; hb-type late ḡ 0.1580 / 0.1511 / 0.1542. Flops: arm 1 119.5 + diagnostics 133.9 = 253.4 F/step, arm 2 115.0 + 133.9 = 248.9 F/step (= FL1 item 5). Cap-set share k ≤ 100 (arm 1 / arm 2): 0.270 / 0.390, 0.190 / 0.260, 0.140 / 0.320 (RUNS.md L464; OHCE_RESULT.md).
+
+**Sources:** `$SCRATCH/hn_logs/held/OHCE/ohce_readout.log` c3749dac4cfdddb638bbb7bb271ca2ee (re-read L34–L37), OHCE_RESULT.md 338296cc5112c05ae246e0ab18087125, ohce_results.json ac60e5335ff6a1f86e33d7cb69c6c684, ohce_readout.py cf297bc9aa2e910772c92687f72eac6a; inputs `bso_OH1_v4_ce/ce_s{5,6,7}_a{1,2}.json`; contract OHCE rev 1.3 (c6d7683e…). Ledger: RUNS.md L464.
+
+**Scored:** `active/gates/notes/OHCE_theory.md` L192–L198: flops held, dg_late held, hb_late held, k100_sign missed, k100_resolved missed, k300_resolved held, outcome held ((ii), the modal outcome, weakly). Routed: WHY-OPEN L222–L223 to the prior-why test.
+
+**Status: open.** Why the fixed gain leads early on CE (and then the lead closes): `knowledge/SUMMARY.md` R14 (absorbs R13), REQUESTED; the paired end difference's sign change across seeds is R10, REQUESTED.
+
+## DF26. MSEgap arm A: replaying arm 1's gain levels as a fixed schedule ends with arm 1, not with the fixed gain (end/floor 11.6658 against 11.3533 and 3.9891) (measured; run msegap_A_s5_try3)
+
+**Labels:** MSE, seed 5, 600 steps; arm A = arm 1's per-tensor 50-step-block median gain replayed as a fixed schedule (gain = sched); 1 seed, single-problem, preliminary; end losses are fact-based (BEST_STEP §8 L191); gains are weight-basis stand-ins.
+- End/floor (mean of held-out k 580 / 590 / 600): arm A 11.6658; arm 1 (ppool) 11.3533; arm 2 (const 0.1) 3.9891 (summary_gap_s5.txt). A − arm 1 = +0.3125; A − arm 2 = +7.6767. Contract seed-5 rule (≥ 9 "with arm 1", ≤ 6 "with arm 2"): "with arm 1".
+- Schedule check: "logged g == schedule exactly: yes" (11980 tensor-steps); non-finite none; rises 0 (RUNS.md L454).
+
+**Sources:** `$SCRATCH/hn_logs/bso_MSEgap_A/summary_gap_s5.txt` 2126798876891a2f3481da7feb39f379 (re-read), `mse_s5_gapA.json` 037444868997095ca2f883bcfe837405, `mse_s5_gapA_schedcheck.txt` 7ebaf9f0…, `provenance_a1_s5.txt` 365d01ff…; `node/msegap_A_s5.log` 4e36bffa03f16f5892438b8832de9979; contract rev 5.2 (090e6bf1…); reference jsons mse_s5_a1.json a0bf2041…, mse_s5_a2.json d9fc47f0…. Ledger: RUNS.md L454 (L450, L452: the aborted and stopped attempts).
+
+**Scored:** held (`active/gates/notes/MSEgap_theory.md` L840: the modal branch "with arm 1"; the schedule computation exact).
+
+**Status: explained** at its own question: on MSE seed 5 the gap between the arms is carried by the gain's level, not by ppool's per-step estimation noise (MSEgap_theory.md L842). Why that level loses on the arms' own runs while the derived gain wins at a shared prior (DF2): R14, REQUESTED.
+
+## DF27. P7 rev 5.1 item 2: lagged operator solves mostly fail to converge, no lag's r(L) is resolved, and the design lag falls back to L = 10 (measured; run p7r5_item2)
+
+**Labels:** CE, published SOAP rate 0.025, seed 5, states k = 500, 550 (rule) and 400 (reported); lags L 0 / 5 / 10 / 30 / 100; N 1024, NA 1024, NF 2048, CGLS target 0.05, cap 2000; u_L = −G_{k−L}⁺ḡ, a stand-in (kernel lag L); every ρ̂ a root-test estimate, never R; 1 seed, 1 state per k, single-problem, preliminary.
+- Solves: 4 of 15 converge (every L = 0, k = 550 L = 5 at 898 iterations); the rest hit the cap, final true residual 0.25–6.80 (item2.log, e.g. L30, L64, L164). "(H1) not shown" at 11 of 15.
+- Paired r(L), final iterate, cap 32 (cap 24 where 32 is missing): k = 500 L5 0.977 (± 0.079), L10 0.953 (± 0.067), L30 0.878 (c24), L100 0.849 (c24); k = 550 L5 0.374 (± 0.143; the one converged lagged solve, not resolved: half-width 0.143 > 0.10), L10 0.939 (± 0.039), L30 0.834 (± 0.100), L100 1.061 (c24); k = 400 L5 0.618, L10 0.716, L30 0.885 (c24), L100 0.900 (c24) (RUNS.md L447; item2.log L73, L107, L250, L284, L374).
+- Rule (largest lag with q95(r) < 0.2 among resolved lags): not readable at k = 500 and 550, so the fallback L = 10 is printed. NONFINITE 5: ρ̂₃₂ of the unscaled final u_L at τ = 1 (|u| 4.9e5–1.5e6), investigated (`active/gates/notes/P7_theory.md` L696).
+
+**Sources:** `$SCRATCH/hn_logs/bso_P7r5_item2/item2.log` c018254fe0709906f45f21cf3e953e95 (re-read), `out/results.json` 31fc66ff91b8599772bb9f80f53b77d4, provenance.txt 21729a5c…; `node/p7r5_item2.log`; contract rev 5.1 (eb711c53…). Ledger: RUNS.md L447.
+
+**Scored:** missed (`active/gates/notes/P7_theory.md` L704: every modal outcome missed). WHY-OPEN L728, L735 to P7i2 (lag-convergence why, rev 1.7); DF5 is P7i2's first run.
+
+**Status: open**, COVERED: P7i2 (`knowledge/SUMMARY.md`, the P7i2 bullet).
+
+## DF28. Tb smoke, CE: published Muon's step at state 150 split by parameter group, at smoke sizes; Muon's s = 1 step raised the loss on the smoke F, so the shares are not parts of a decrease, and both restricted rays were unconverged (measured, SMOKE; run tb_smoke_ce)
+
+**What a smoke may be read for.** Contract rev 2.2 (`active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md`, md5 8d32940b…) L46: the smoke of the exact command is a pre-run check, "printing the group norms of d, the s = 1 shares, the bind flags and the solves' residuals at 64 and 250", with the replay check and the group-mask precondition. So the checks below are its result. **Every number here is a smoke number at smoke sizes (N 64, NA 64, NF 128, smoke=True), not a T-b measurement; none answers T-b's decision or R8.**
+
+**Labels.** Published Muon (`SingleDeviceMuonWithAuxAdam`, muon.py 94073fa1…), CE, seed 5, K 600, MF3 pair lr_M 0.04, aux 0.16; one state (150); 1 seed; single-problem; smoke; preliminary. Replay at the image default (TF32 on); sets D 31001, F 31002, A 31021 drawn TF32 off (node log L43). Every ρ̂ is a root-test estimate (order 32, also 24), never R. Rays r_μ, r_a are order-1, block-restricted stand-ins (CG iterates), never d*.
+
+**Checks (passed).**
+- Replay: REPRODUCES at steps 10, 20 against MF3's json (k=10 4.821674346923828, k=20 4.053144454956055, abs diff 0.0); other steps max |diff| 0.0; saved states 150/300/500 diff 0.0; "flags none", replay report flags [] (replay.log L8–L9; node log L51–L52, L68).
+- Groups: Muon group = the 12 hidden 2-D block matrices; aux = emb, pos, b0.c1, b0.c2, b1.c1, b1.c2, head, hb (numel 55296 / 26848); call-1 values equal init by name: True (node log L47; results.json `groups`).
+- Group norms at state 150: |d| 5.89091, |d_μ| 0.769783, |d_a| 5.8404; |d_μ + d_a − d|/|d| = 0 (identity_check 0.0) (s150.log L12).
+- Ray operator checks: output outside group 0, input masked True; symmetry 1.7e-16 (μ) / 5.6e-16 (a); |PGv − PGPv|/|PGv| 0.202 (μ) / 0.869 (a) (s150.log L14–L15).
+- NONFINITE 0; nonfinite_paths []; complete True; import subset check exit 0; PROVENANCE UNCHANGED (doc-only commits since start: 2); TB OK (node log L67–L71).
+
+**Readings at s = 1 on F (128 smoke sequences, seed 31002; bootstrap 200, q05–q95) — smoke numbers** (results.json `s1`):
+- dec(d) −0.013199329804343251 (boot sd 0.0079, q05–q95 [−0.02604, 0.000316]); dec(d_μ) +0.01204220055645792 (sd 0.0020); dec(d_a) −0.004560274731110588 (sd 0.0066); interaction −0.020681255629690583 (sd 0.0003).
+- share_μ −0.9123 ([−4.3842, 3.4573]); share_a 0.3455 ([−1.0254, 2.2547]); interaction/dec(d) 1.5668 ([−4.7119, 6.0724]); precision_20pct_met False for all three.
+- FLAG (new): `dec(d) <= 0 on F at s = 1` — the code's label "shares are not parts of a decrease". At smoke size the bootstrap interval of dec(d) reaches +0.000316, so the sign is not resolved there.
+- s = 1 inside the estimate (1 < 0.999·ρ̂₃₂): d, d_μ, d_a all True (ρ̂₃₂ 3.508 / 7.171 / 5.268).
+
+**Line optima and rays — smoke numbers** (s150.log L14–L32):
+- Rays UNCONVERGED (new): r_μ residual 0.249 at 64 → 0.166 at 250, order-1 decrease change 0.53; r_a 0.367 → 0.171, change 0.452 (contract L33: >20% → "against an unconverged ray").
+- Line on A, scored on F: d s_line 0.5144, dec_F 1.9074e-02; d_μ 1.543, 1.3177e-02; d_a 0.5263, 1.6712e-02; r_μ 0.02204, 1.2004e-02, **cap-set** (bind True, m 0.9876; "cap-set, E8: ray length inside the estimate, not operator quality"); r_a 0.03061, 2.9648e-02, not cap-set. The rays' s = 1 lies outside the estimate (ρ̂₃₂ 0.02206 / 0.04497), the parts' s = 1 inside.
+- Fractions: μ 1.0977 ([0.6169, 1.8779]), a 0.5637 ([0.3632, 0.7985]); readable for (a): False for both (unconverged rays; r_μ also cap-set).
+- Cost: 8.32e11 flops this smoke (contract estimate 1.61e13 per state at full sizes; the code projects 1.32e13).
+
+**Sources (md5 recomputed).** Node log `$SCRATCH/hn_logs/node/tb_smoke_ce.log` 37bf8cbe79f2543a1c25a7ffd7d048e2; `tb_smoke_ce_repro.log` 875d2bfda37a40b03731a5cfb680fb74; check_repro `check_repro_2026-12-01_210501_1092821_AOuu_login06.log` (REPRO OK 1.3642); `$SCRATCH/hn_logs/bso_Tb/smoke_ce/provenance.txt` 464d1a01c66c188693b215a39ea2679d; `replay.log` 84c6a7b87eb1b80e849039fac99222d1; `replay/results.json` 8e64ebbcf47c9873323653e925ee56e5; `s150.log` 186d3dc56bcfb19628ffee83de8de152; `s150/results.json` 1499ba8de6a9ba3b512a9effcd0549b2. Code: run_tb.sh 27e78cf3…, tb_split.py d7d41ec6…, bso.py 6e264a04…, rootR.py 9cdfc153…, stepgap.py 8d397113…, series.py 3ee90f93…, yardstick_seq.py 4e4526aa…, a1s1b_red.py 19f707c2… (s150.log L3–L10). Host login06, done.txt L213 (runq) / L214 (login_run), exit 0, gate Tb; HEAD b4772b74 → 378b6dce. RUNS.md row tb_smoke_ce (L549) and its knowledge read block.
+
+**Score.** pending (no `SCORED: tb_smoke_ce` line in `active/gates/notes/Tb_theory.md` at fc7dea3).
+
+**Status: open.** Smoke only. New and recorded: Muon's s = 1 step did not lower the smoke-F loss at state 150 (flag; unresolved at smoke size), and both restricted rays were unconverged at 250 iterations (as Tb_theory.md L42 warned for block-restricted solves). Whether either holds at full sizes is what the real Tb runs measure; until then neither is explained. Interpretation: none.
