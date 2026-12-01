@@ -196,3 +196,26 @@ RULES_AT: 7d8eaea HEAD: 08b8c0a FRAME_DIFF: none
 CONTRACT: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md md5 c5e83e08563a4faac8b562f826b4a185
 AUTHOR: active_admin:am4-proposer (fork)
 PROPOSER-NOTE: rev 1.2 deletes rev 1.1 L18/L19 sentences that misstated the sidedness record (cm S1); CE provisionally the comparator, MISS-ROUTED no task; W18 boot14 on-disk md5. DECISION line in the note is verbatim L193 (unchanged).
+
+## am4 active row and consolidation on the result note rev 1.2 (c5e83e08), 2026-11-30 (fork)
+RULES_AT: 7d8eaea HEAD: eb19b34 FRAME_DIFF: none
+Active delta on rev 1.2 (am4; I did not write it; the proposer fork did).
+R-H0p PASS: L19 "So CE reads **provisionally the comparator**: positive at 3/3 seeds and above the floor one-sided, not decided two-sided." No estimator is taken for a theory quantity (L20 labels the comparator a stand-in, median over tensors vs S-weighted mean). The one-sided level is recorded as chosen after the two-sided readout (L18), and nothing beyond "provisionally" is claimed from it. The cut-offs are print labels; the only action rule is the sign test on a resolved positive bias (L11). No §8 claim; per-step cause (estimator vs comparator) only.
+R-H00 PASS: L7 "Neither changes OHCE's or any design's choice." OHCE's reading is A with margin (m + 2.92·SE = −0.00036). The open CE why goes to MISS-ROUTED with a reason and a revive trigger (L23). The MSE why goes to WHY-OPEN + TEST (L24, CHARTER L427). Ending the task is right.
+Rest of row PASS: R-H0a–c (theory and closed rows on c5e83e08, knowledge on rev 1); R-H5 (no repeat: boot14 part B is cited, not rerun); R-H6 (no action on an underived constant); R-H8 (no new prediction; numbers from cited lines); R-H10 and R-H13 N/A (no run); R-H14 (no move); R-S3 (no agents or runs added).
+Number check on the 999391c0→c5e83e08 diff:
+- km3's own corrections: 2.3–5.6, 0.18–0.44, 0.0003 = 0.007 × 0.047, −0.0001.
+- cm's margins: +0.0108/+0.0022 = 0.0289 − {2.92, 4.30}·0.0062. The others are arithmetic on the matched values.
+- tm5's matched-averaging values L20: +0.0292 SE 0.0068 and +0.0310 SE 0.0066, from match_out.txt 7bd98f9d (match.py 65dcd5df). I read them on disk: matched S-wtd mean +0.02922 SE 0.00683; matched median +0.03101 SE 0.00662; margins +0.00928/−0.00017 and +0.01168/+0.00252. They match to rounding (L19's "+0.0026" is 0.0310 − 4.30·0.0066 from the rounded inputs; on unrounded inputs it is +0.0025. Wording only).
+- These matched values first entered at rev 1.1 and were never checked by knowledge (km3 PASS is on rev 1, 999391c0). They are knowledge-area numbers (R-H12). So knowledge's signature does NOT carry; no CARRIED line is written. km3 needs a delta on L20's match_out.txt values (7bd98f9d), and on whether L23/L24 routing changes any fact.
+W-A6 (wording): L19 "+0.0026" → "+0.0025 (unrounded)", or say the margins use rounded inputs.
+W-A7 (wording, cm W19): mark L34's rev 1 → 1.1 entry "fixed in advance" as superseded by rev 1.2 item 1.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md | So CE reads **provisionally the comparator**: positive at 3/3 seeds and above the floor one-sided, not decided two-sided.
+R-H00: PASS
+SIGN gate=T6BIAS role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=c5e83e08563a4faac8b562f826b4a185 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=T6BIAS role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+cm W20, routing at column 0 under the SCORED label it routes (OH1v4_theory.md L260, SCORED: oh1v4_T6_bias):
+MISS-ROUTED: oh1v4_T6_bias | no task: CE why (why bias_lw missed) is provisionally the comparator (one-sided margin +0.0108, two-sided +0.0022 vs 0.003; result note rev 1.2 c5e83e08 L19–23); no saved data decides it two-sided (SE across 3 seeds, dof 2); deciding needs new CE seeds (GPU); no next decision reads bias_lw (OHCE's early result routed to BESTGAIN, D4) | revive: a design or readout that relies on bias_lw, or new CE seeds of OH1 v4
+CONSOLIDATED: PENDING (knowledge km3 delta on c5e83e08: L20 matched-averaging values from match_out.txt 7bd98f9d, R-H12; theory tm5 PASS 629f9bc and closed cm PASS da0d052 are on c5e83e08; active PASS above)
+CARRY-TO-RUN-NOTE (open wording; no runs; task ends at consolidation): cm W19 (= W-A7), W-A6.
