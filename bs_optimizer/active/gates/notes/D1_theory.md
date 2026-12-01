@@ -108,3 +108,56 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=71156becbf2375f5e3ca253bc60a0457 items=R-H0a
 ROW: PASS
 SIGN gate=D1 role=theory rule=ROW verdict=PASS by=theory_admin:tm4 contract_md5=71156becbf2375f5e3ca253bc60a0457 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+# D1 rev 2.1 — theory admin, delta round (theory_admin:tm4 fork, 2026-11-30)
+Brief: ACTIVE master am3 (socket 1205759, ROSTER.json at 2874501). Contract committed at 6fa65cb, md5 verified 01dc57a0e5d34b659cd1741ca9bc6c47; extract 2026-11-30_1725_active-admin_D1-rev2.1-theory-extract.md md5 0528c178e55093f1f667dffb6f1f45bd verified. R-H0p on the whole of rev 2.1; delta read against rev 2 (71156bec) by diff. The count rule and its range rule are copied from D3 rev 3.2 and were judged in tm4's D3 round 5 (D3_theory.md L240–290); that judgement is re-applied here to D1's text, not assumed: D1's own precision line (L54) and arms were checked.
+RULES_AT: 1708912 HEAD: b3b7eef FRAME_DIFF: read (CHARTER appendix since 1708912: one login node; login-GPU runs as a class; never drop for drafting; two-blocks step-back for loops; reading the theory / workers as forks; structural changes after a pass; MACHINERY workers; mechanical lines by script; derive, don't recombine (68c9b8f). None changes this row's items; derive-don't-recombine: D1 is a reference measurement of two published operators, allowed under its rule (2))
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1725_active-admin_D1-o4-scale-on-muon-rev2.1.md md5 01dc57a0e5d34b659cd1741ca9bc6c47
+DECISION: (2) whether D2's missing theory statement (the polar map linearised about m; DSCOUT L27) is drafted next, i.e. whether Muon's polar operator, against SOAP's on the same block, is where a step-level difference sits.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | It is not the best step's excess. R is dropped and the order is 1.
+
+## Theory-row miss on rev 2 (recorded for calibration)
+- tm4's D1 rev 2 round (above, ROW PASS on 71156bec) passed rule (1)'s count keyed on the paired delta-method SE_R ("R(η*_B) > 0.5 at ≥ 2 ... SE_R by the paired per-sequence delta method on F plus the η's set-D SE", rev 2 Readout (1)), the same first-order-SE_R flaw tm4 had already found in D3 rev 3 (S1, D3_theory.md L101–153) and rev 3.1 (C1). The rev 2 round checked only S1 (readout (2)) and did not re-read rule (1) against that finding. Found at staging (am3 / coordinator). This is a theory-row miss: a calibration-case candidate for the coordinator (charter §9 "Learn from every failure"). Lesson applied here: every round re-checks each decision rule against findings already made on sibling contracts.
+
+## RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9: "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." — obeyed: every η, s_A and the range-rule points capped at the labelled ρ̂₃₂ (L32, L79); O4 and E11 are order-1 R-dropped stand-ins, not the best step.
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: the SE_η propagation is labelled a truncation (L28), not a result.
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed in the text; but the 2-SE guarantee of the range rule depends on the unmeasured law of δ = η̂ − η (S2 below).
+- §8 L191: "Anything about more than one step or about the final loss." — obeyed (L6).
+
+## R-H0p (premise), on the whole of rev 2.1: PASS
+- Objects and readings unchanged from rev 2 except the count: η*_B, η*_m, η*_D are O4's Φ₁ minimisers [truncation: order 1, R dropped, kernel at θ; CE G to order 2] (L18); s_A the capped real-loss line optimum on the independent set A (L18, E7); c²_op on block μ as rev 2. The new count (L27–30): R = N/Dn is a ratio of means over F (L26), so for Dn > 0, R > 0.5 ⟺ mean(Z) > 0 exactly; resolvability Dn ≥ 2 SE_Dn and ≥ 1e-4 is checked before the side (L29); Z_i paired per sequence on F's 2048 sequences (L28); s_A and the η*s are chosen on A and D, not on F (no selection on F). R and SE_R a labelled readout only (L26, extract item 3); no branch reads R directly (rule (1) L37–43 reads "counts", defined by Z). Gate of readout (2) on the two memory-matched solves only (L45); d_ref and the composite record-only. The range rule is a decision rule on an estimate's range, not a claim about a theory object; its defect is R-H2a (S2), not a premise error. No end-loss claim, bar, fraction of R, Gaussian, per-mode weight. No OWNER QUESTION.
+
+## Delta (rev 2 → rev 2.1)
+1. **Count by Z (CHANGES 1): applied correctly** (L27–30, extract items 1, 3).
+2. **Range rule "r_η > 0.3 or t₂ > t₁ → indeterminate" (L31–35, extract item 2): STRUCTURAL S2 (R-H2a), inherited from D3 rev 3.2 S2 (D3_theory.md L240–290).** Re-derived for D1's arms: N(η+δ) = N(η) + N'δ + ½N''δ² + O(δ³) (ΔL_F analytic inside ρ(u), O5); t₂ (L32, central second difference with SE_η step) = ½|N''|SE_η² is the magnitude of the second-order term and its mean (a bias of sign N''); t₁ = |N'|SE_η.
+   - (i) At an arm near the line optimum N' → 0 (s_A maximises ΔL_F along u, F ≈ A), so t₁ → 0 < t₂ for any SE_η > 0 and the rule marks the arm indeterminate exactly where R ≈ 1. Hits (b-mem) (needs R(η*_D) above 0.5, L40), (b-op) (needs R(η*_m) above 0.5, L41): they cannot fire when O4 on D or on the memory recovers the scale; the rule selects on the outcome.
+   - (ii) Where t₂ ≤ t₁, SE(Z)² = SE_paired² + t₁² omits the bias (≤ t₂) and the variance t₂²(k_δ − 1); at t₂ = t₁ the 2-SE margin keeps only 1/√k_δ of the true SE (0.58 at k_δ = 3, less for heavier tails; k_δ unmeasured, L23). "read only outside 2 SE" (L54) is then not true. Hits (c) (R(η*_D) below 0.5, L42) as well.
+   - **Fix (exact in N, same cost):** score ΔL_F on F at η̂ − 2SE_η and η̂ + 2SE_η (clipped to [0, ρ̂₃₂], flagged) in place of η̂ ± SE_η; an arm-state counts above 0.5 only if mean(Z) ≥ 2 SE_paired(Z) at all three points η̂, η̂ ± 2SE_η, below only if mean(Z) ≤ −2 SE_paired(Z) at all three, else indeterminate. Keep r_η > 0.3 → indeterminate (below), t₁, t₂ and SE(t₂) as printed readouts. Applies to η*_m and η*_D; η*_B has no sampling SE (L31), unchanged.
+3. **The 0.3 limit for D1:** D1's precision line is "η to ±10%" (L54), the same as D3's. η̂ = −ā/b̄ is a ratio of set-D means whose delta-method SE_η is first order with relative error O(r_η²) (dominated by (SE_b̄/b̄)²); r_η² ≤ 0.1 ⟺ r_η ≤ 0.32. So 0.3 is derived at first order from D1's own ±10% η precision, as **the validity limit of SE_η itself**, not the range of the propagation through N (that fails at SE_η ≈ 2|N'/N''|). R-H6 (c) is met by this derivation; the rationale text (L34) names the wrong quantity → WORDING W8.
+4. **Solve gate (CHANGES 2): applied** (L45). The bias band "(1 − f_SOAP)/(1 − f_Mu) in [0.9, 1/0.9] if f ≤ f̂ ... a spread-based band, not an error bound" (L46) is labelled correctly.
+5. **c²_op with operator flop cost per optimizer (CHANGES 3): applied** (L53), "different trajectories" labelled.
+6. **Rev 2 WORDING W3, W4, W5: NOT applied** (no hit for a block-restriction truncation label; L20 and extract item 4 still say "projected onto range(G), E9", not range(G_μ); (H2)/(H3) printed only for the η*s on G_D, L113). Carried below; W4 remains a code-audit item.
+
+## R-H7: every quantity the branches read, against open results
+- Rule (1) reads N, Dn on F at η*_B, η*_m, η*_D, s_A, and ρ̂₃₂ (batch k32); rule (2) reads c²_op from two CG solves on block μ. Open results checked (active/gates/notes/*_theory.md, active/inbox why-tasks): MSEgap miss (ppool on MSE) — no gain estimator in D1, CE only; OH1v4 CE N̂_eff/T* misses — not read; p7r5_item2 (rho_of overflow, x outside range(G_lag)) — D1's ρ̂₃₂ is on d_k/|d_k| (L12) and the CG right-hand sides are projected (W4); D3 S2 — the same rule as S2 here, open on both; D6 MSE hold, DERIV — not read. No branch rests on an open miss other than S2 itself. PASS.
+
+## Items (rev 2.1)
+- R-H0 — PASS (Decision L8–54, Needed? L56–69, Lookups L119–124).
+- R-H0a — PARTLY_ANSWERED (unchanged: O4 exact for Φ₁; E11 on span(μ); E9; E10; not given: η* vs s_A along Muon, the polar map, c²_op's values).
+- R-H00 — PASS (decisions, precision factor 2 outside 2 SE, η ±10%, effort small).
+- R-H1 — PASS (stand-ins labelled; "best" not used).
+- R-H1b — new code bench/d1_scale.py; the code audit must trace, in addition to rev 2's list (i)–(vi): Z_i pairing per sequence on F; resolvability before the side; the three-point side rule at η̂, η̂ ± 2SE_η (under the fix); clipping and flag; r_η > 0.3 → indeterminate; t₁, t₂, SE(t₂) printed; the gate on the two memory-matched solves only. PASS as a trace list.
+- R-H2 — PASS. **R-H2a — FAIL (S2).** R-H2b0/R-H2b — N/A (no runs). R-H3 — PASS with W3 and W8. R-H6 — PASS (0.3 derived as SE_η's validity limit from D1's ±10% η precision; other thresholds disclosed). R-H7 — PASS. R-H8 — PASS (prediction below; cost ≈ 1.7e14 flops, arithmetic of the +1.5e3 F checks: 2 × 6 × 2 × 64 = 1,536 F). R-H11 — PASS (1 seed, CE, single-problem, preliminary; W7). R-H14 — PASS (each revision narrows a finding; not a loop).
+- **WORDING (non-blocking):** W3 (rev 2) label "[truncation: steps restricted to block μ; cross-block G terms and the aux group dropped]". W4 (rev 2) "projected onto range(G_μ) = the complement of null(G_D) ∩ span(μ)"; E9's scale direction θ_S is not in span(μ) — omit it from the block projector or print the fraction of |P_μm^X|² it removes. W5 (rev 2) print (H2) and (H3) for the block readout per optimizer and k. W7 "per state, 2 SE; no family-wise error claim" (L123). W8 re-word L34: 0.3 is the validity limit of the ratio estimator's SE_η (first order in r_η, from the ±10% η precision); the propagation's truncation is "first order in SE_η·|N''/N'|" (L28, extract item 2), not "in SE_η/|η|". W9 print SE(t₂).
+
+## Prediction (theory admin; rev 2.1)
+- [exact] η*_B/η*_m = uᵀG_D u / uᵀG_B u; η*_m/η*_D = m^Mu·u / g_D·u; ĉ²_op = c²_op·D/(D − δ₀).
+- [facts-based, 1 seed] As written (t₂ > t₁ rule): η*_D or η*_m indeterminate at ≥ 1 resolvable late state 60%, mostly near-optimal arms; rule (1): (u) 40%, (c) 30%, (a) 20%, (b-mem) 6%, (b-op) 4%. With the S2 fix: as rev 2 — (u) 35%, (c) 30%, (a) 20%, (b-mem) 10%, (b-op) 5%. r_η > 0.3 for η*_D at ≥ 1 resolvable late state 35%.
+- Rule (2) unchanged: (same) 40%, (u2) 35%, (op-SOAP) 15%, (op-Mu) 10%. Non-finite losses 0. No end-loss prediction (L191).
+
+VERDICT: BLOCK
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=01dc57a0e5d34b659cd1741ca9bc6c47 items=R-H0a
+ROW: FAIL
+SIGN gate=D1 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=01dc57a0e5d34b659cd1741ca9bc6c47 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
