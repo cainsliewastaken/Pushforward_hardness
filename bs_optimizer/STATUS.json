@@ -751,6 +751,29 @@
      "changed": "first STATUS record"
     }
    ]
+  },
+  {
+   "id": "TF32POOL",
+   "file": "active/gates/notes/TF32POOL_code.md",
+   "title": "Bench-wide finding: the TF32 flag changes the training pool, and replays do not check the pool",
+   "stage": "code auditor review (cam fork, 129d33c): d1_scale and s5c_readout affected; musts M1-M4; no SIGN",
+   "status": "proposed",
+   "next": "MACHINERY fix of M1-M4 by the active administrator (fork), then code audit; D1 rev 2.7 and S5COMMON readout depend on it",
+   "updated": "2026-12-01T12:50",
+   "history": [
+    {
+     "date": "2026-12-01",
+     "from": "-",
+     "to": "active",
+     "by": "coordinator (expert fork), recording the code auditor's finding",
+     "reason": "gate notes exist (TF32POOL_code.md) with no STATUS entry",
+     "evidence": [
+      "129d33c",
+      "TF32POOL_code.md"
+     ],
+     "changed": "new"
+    }
+   ]
   }
  ],
  "owner_decisions": [
