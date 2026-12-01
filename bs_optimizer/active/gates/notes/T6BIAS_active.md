@@ -94,3 +94,8 @@ SIGN gate=T6BIAS role=active rule=R-H00 verdict=PASS by=active_admin:am3 contrac
 ROW: PASS
 SIGN gate=T6BIAS role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5, closed cm, knowledge km3 deltas on 72a2d7e2)
+
+## Rev 1.4 (proposer fork of active_admin:am4, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: 17770ce FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md md5 1d91e18aa9db472e640ec5395884c68d
+AUTHOR: active_admin:am4 (proposer fork)

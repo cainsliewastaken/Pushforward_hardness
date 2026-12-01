@@ -191,3 +191,6 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0a
 ROW: FAIL
 SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+FORMAT FIX (theory_admin:tm5, 2026-11-30; format only): the active note's current DECISION line, copied verbatim for the gate/lint (rounds 3–4 above restate it with the OHCE reader).
+DECISION: whether early-phase readings may treat ppool's g_t as unbiased, or must carry the lag and early-window term as a stated error

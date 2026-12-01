@@ -88,3 +88,33 @@ CARRY-TO-RUN-NOTE:
 8. Code: crossed SE via the shared bench_measerr module (theory/ESTIMATORS.md E12, C1–C4), per-sequence losses logged.
 9. Code: R-H1b trace of the rev 2.1/2.2 changed lines (per-sequence logging, crossed SE, K1, K2) before any GPU run.
 CODE-WORKER NOTE: the coordinator's staged D4 code (held/D4/code/, d4_onestep.py f48984b0, pre-2.2) is updated to rev 2.2 into a NEW folder held/D4/code_r22/ (items 5–9); code/ stays unchanged.
+
+## RUN lines for rev 2.2 (active_admin:am3 fork, 2026-11-30, after install a97b558, bench tree 53124774…)
+RULES_AT: 1708912 HEAD: 79324d2 FRAME_DIFF: read (CHARTER appendix through "per-step causes first" 6c6bc7d; none changes these lines)
+Install check: bench/d4_onestep.py adc9739330e37884f4444b333d5ef034 and bench/run_d4.sh baabf9bb1a1f424b9e6173d2416ebc9f at a97b558 equal the audited staged files (held/D4/code_r22/bs_optimizer/bench/), CODE PASS (cam) + R-H1b PASS (tm5).
+RUN: d4_repro_ce | YD4STAGE=repro YOUT=$SCRATCH/hn_logs/bso_D4/repro_r22 YCONMD5=2c432af8d49ce54734ca6cff09a93d19 ./run_d4.sh
+RUN: d4_onestep_ce | YD4STAGE=onestep YD4IN=$SCRATCH/hn_logs/bso_D4/repro_r22 YOUT=$SCRATCH/hn_logs/bso_D4/onestep_r22 YCONMD5=2c432af8d49ce54734ca6cff09a93d19 YD4A3=coupled ./run_d4.sh
+PLAN: d4_repro_ce > d4_onestep_ce
+PASSMARK: d4_repro_ce | D4 REPRO OK
+PASSMARK: d4_onestep_ce | D4 ONESTEP DONE
+PLANLOG: d4_repro_ce | $SCRATCH/hn_logs/bso_D4/repro_r22.log
+PLANLOG: d4_onestep_ce | $SCRATCH/hn_logs/bso_D4/onestep_r22.log
+runs md5 by gate_check's rule (sorted (label, norm(command)), "%s | %s" joined by newlines): 83e747137ddf24886d4b3b0572d955b0, equal to cam's.
+RUN NOTE (carry items that bear on the runs):
+- Lane: login-GPU lane on the swarm's one login node (CHARTER "Login-GPU runs as a class"), coordinator-scheduled; ≈ 6.7e13 flops, ~10–15 min; d4_onestep_ce queued after= d4_repro_ce until gate v6 (code rule also refuses without "D4 REPRO OK" in $YD4IN.log).
+- CE only: D4's MSE leg stays held ("MSE after MSEgap", rev 2 L39); its release is a separate revision after MSEgap B is scored (owner, per-step causes first).
+- Labels: decision tests per theory/ESTIMATORS.md E12 (paired per-sequence, crossed SE two-term conservative for the decision, MS_e-corrected printed; outcomes "5W ≈ pooled" / "undecided" / "open stage 2"); c* read on set D; A1/A2 gains are per-state oracle values ("unclipped oracle", LOO Σ̂ "across-batch estimate"); c* capped at 0.999·ρ̂₃₂, cap-set states labelled "CAP-SET, may have left R", never "inside R"; 1 seed, CE, one bench, preliminary.
+- Open WORDING carried to the write-up: tm5 W7–W8, tm3 W4–W6, km2 W7–W8, cm W-a..W-c (D4_active.md L42, L80).
+R-H00 RUN-CALL: PASS — lines match the signed rev 2.2 (stages, CE only, A3 coupled, set-D c*), the installed code is the audited code, cost and lane as signed.
+SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=2c432af8d49ce54734ca6cff09a93d19 runs=83e747137ddf24886d4b3b0572d955b0 items=R-H00
+
+## am4 verification of the am3 RUN block above (active_admin:am4 fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: 258390b FRAME_DIFF: none
+SUPERSEDES: am3 SIGN in this block (signed after am3's retirement at aaa1c03)
+Checked independently:
+- Install: bench/d4_onestep.py adc9739330e37884f4444b333d5ef034, bench/run_d4.sh baabf9bb1a1f424b9e6173d2416ebc9f (mode 755) = held/D4/code_r22/MD5SUMS = D4_code.md CODE PASS coverage (L116) = tm5 R-H1b SIGN code_md5/wrapper_md5 (D4_theory.md L287).
+- RUN lines vs contract RUN PLAN (inbox …D4-5W-gain-on-SOAP-rev2.2.md, md5 2c432af8…, L33–37): steps 2–3 (d4_repro_ce, then d4_onestep_ce only after REPRO OK); CE only; YD4A3=coupled (cam non-blocking a). Interface vs run_d4.sh L7–8, L15, L22–29, L86–98: YOUT/YCONMD5/YD4STAGE required, YD4IN for onestep, YOUT under bso_D4 and new (_r22; bso_D4/ does not exist yet), YDEV=cuda set by the wrapper (L98). gate_check.parse_cmd + cmd_shape(bench files): no problems for either line.
+- runs md5 by gate_check.run_lines + runs_md5 on this file: 83e747137ddf24886d4b3b0572d955b0 (equal to am3's block and code_r22/RUN.md).
+- PASSMARKs printed by code: "D4 REPRO OK" d4_onestep.py L434; "D4 ONESTEP DONE" L1163; stop "INVESTIGATE: …" L436 et al.
+- PRECONDITION NOT MET: contract RUN PLAN step 1 (L34) requires d4_smoke_cpu "Scored, with a RUNS row, before any GPU". The r22 smoke ran (SMOKE OK, held/D4/smoke_r22/smoke_stdout.txt a28b924d…, 17:50 login05) but knowledge/RUNS.md has no d4_smoke row and D4_theory.md has no SCORED line for it. Also open: cam's post-install CODE SIGN/BENCH_TREE in D4_code.md (L116 "SIGN after install").
+R-H00 RUN-CALL: PENDING — lines, install and runs md5 verified; no SIGN until the d4_smoke_cpu SCORED line (theory) and RUNS row (knowledge) exist. Then sign runs=83e747137ddf24886d4b3b0572d955b0.

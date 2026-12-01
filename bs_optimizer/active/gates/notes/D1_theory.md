@@ -378,3 +378,6 @@ WORDING (non-blocking, next code touch or RUN-line note):
 - W-T3: t₂ is printed signed; say "signed; the contract's ⅛|…| is its absolute value at symmetric spacing".
 R-H1b: PASS
 SIGN gate=D1 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=62a588cb2c9641e18a9623e25661e0c6 code_md5=431b34c0eab320fed4bd92e794f2e87d items=R-H1b
+
+FORMAT FIX (theory_admin:tm5, COORD term 2, 2026-11-30; format only, no verdict or substance changed). The R-H1b trace SIGN line above for rev 2.6 code ("rule=ROW verdict=PASS ... items=R-H1b") carried a code_md5= field outside the gate's SIGN syntax. Restated below in gate form; code md5 in prose: bench_d1_scale.py 431b34c0eab320fed4bd92e794f2e87d, R-H1b PASS. The malformed original still needs removing in place for the gate to parse this note.
+SIGN gate=D1 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H1b

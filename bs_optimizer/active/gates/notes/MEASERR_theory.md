@@ -123,3 +123,6 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=MEASERR role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=2231d8437be93ac665a0ded0e7f75eba items=R-H0a
 ROW: PASS
 SIGN gate=MEASERR role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=2231d8437be93ac665a0ded0e7f75eba items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+FORMAT FIX (theory_admin:tm5, 2026-11-30; format only): the active note's current DECISION line, copied verbatim for the gate/lint (the theory text above names the same decision with E12 and D4 added).
+DECISION: the error and decision rule that D1, D3, D6 (and every later one-step contract) cite instead of their own
