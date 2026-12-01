@@ -131,3 +131,9 @@ ROW: PASS — am3's row on 2c432af8 (L57–69: R-H0p, R-H00, R-H8, R-H10, R-H13,
 CONSOLIDATED: ALL_FOUR_PASS — on 2c432af8d49ce54734ca6cff09a93d19: theory theory_admin:tm5 ROW PASS (D4_theory.md L262) and R-H1b PASS (L287); closed closed_admin:cm and knowledge knowledge_admin:km2 PASS on 0057e81c, CARRIED (L70, bound by the am4 SIGNs below); active am4 ROW PASS; code cam CODE PASS (df2c6a7).
 SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 SIGN gate=D4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H00
+
+## D4 rev 2.3 (proposer fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: d0e9148 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1832_active-admin_D4-5W-gain-on-SOAP-rev2.3.md md5 dea75860b6362c883ac61a2b6e413ea2
+AUTHOR: active_admin:am4-proposer (fork)
+PROPOSER-CHECK: R-H0p on every rule (decision on A3 − A2 at a common scale; stopped state indeterminate, never a side; Ĉ a labelled stand-in; 0.37 derived under a stated order-1 truncation with one disclosed convention, the half-of-20% allowance); Needed? block checked against theory/ (MEMORY_GAIN §10, E12), knowledge/ (RUNS d4_onestep_ce row, F5, F20), closed/ (none); no fact gives D-set noise at other |D|, so the 8-group save is not a repeat.
