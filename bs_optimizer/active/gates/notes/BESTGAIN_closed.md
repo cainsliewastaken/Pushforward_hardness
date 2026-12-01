@@ -120,3 +120,71 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=BESTGAIN role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=b417f2ee898d84904e373acdc69a598d items=R-H0c
 ROW: FAIL
 SIGN gate=BESTGAIN role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=b417f2ee898d84904e373acdc69a598d items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# BESTGAIN rev 1.2 — closed row, delta round 3 (CLOSED ADMIN fork of closed_admin:cm), 2026-11-30
+Brief: ACTIVE master am4 (socket 913615 = ROSTER.json active role at HEAD eeb3194). Contract md5 e3c4739cccf41c114516ba4cb2f2c210 verified on disk; diff read against rev 1.1 (b417f2ee898d84904e373acdc69a598d).
+RULES_AT: 1919c28 HEAD: 2bb2a9e FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md, md5 e3c4739cccf41c114516ba4cb2f2c210
+
+Frame diff read (1919c28..HEAD, CHARTER +32, SWARM_SETUP +32), incl. "Per-step causes first; path effects last", "Every open why gets a test at once", the structural/wording rule, the mechanical-lines rule.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim from held/masters/closed/RULINGS.md)
+- L13: - **Batch (§7).** The batch best step is the same formula with the expected objective given what the step sees: the batch, the full kernel, and the uncertainty on each true kernel mode (what a method with perfect memory could track). It has the lowest expected full-data loss given the batch and on average over batches. The expected residual given the batch is an infinite series in the moments of the uncertainty (Theorem 13).
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+- L189: - The per-mode form of the expected residual for cross-entropy.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed? L13: yes, BG1's object is J̄_t(g) = E[J(θ_t + d(g)) | 𝓘_{t−1}] (Th 9) at the design's own step, read per step (rev 1.2 L16–L17). L23: yes, "Moments only (L23)" and per-direction gain routed to OWNER QUESTION (L19). L189: yes, g is a scalar per tensor block (L16), never called Theorem 12's χ_k on CE. L191: yes, BG1 "in conditional expectation per step only, not the realised loss" (L17); end/floor gaps labelled a facts-based hypothesis (L22).
+
+## R-H0p (whole revision)
+- Options (a) c(g)+cap target g†_step, (b) corrected form, (c) fixed gain interim (L9): (a) is the per-step expected objective of the design's own step with its scale and the cap at the edge-of-R estimate (0.999·ρ̂₃₂, the owner-allowed labelled guard; cap-set results [open], L66) — allowed; (b) allowed; (c) "interim, preliminary; OH5 stays on hold" — allowed, not a closure.
+- New decision rule (i), grid argmin of J̄(c(g)) with a 2-SE contrast interval, E12 (b) crossed SE, 7 dof (L40): a one-step, fixed-state comparison on F independent of the selection, inside E12's scope; "2 SE" is E12 (d)'s stated convention; "unresolved" is an outcome. Allowed.
+- New T0 sign test (L33–L34): order-1 candidate targets C1–C3 checked against the measured real-loss signs of msegap_B_s5 at four states; an order-1 model is validated against measured decreases before use (closed/SUMMARY "No explanation built on before it predicts measured decreases"), and a C3 failure sends the decision to the real-loss grid and adds order k. Allowed. Caveat stated (pair differs in m⁻; L33).
+- Fixed 0.1 is SOAP's own 1 − β₁ used as the reference gain, not a bar; no ranking. No distributional model; no §8 claim. PASS.
+
+## Earlier findings against the diff
+- S1 (rev 1.1; R-H5, R-H1; item 7): FIXED. The CE k=300 control is saved in M1b on OH1 v4's trajectory, and "it does not wait on D4 (D4 has not run: RUNS has only d4_smoke_cpu)" (L38); D4's A0/A3 cells "cited beside it, as a cross-check only" (L38). No double-run of D4's arms: M1b's state is on OH1 v4 CE arm 1's trajectory, D4's would be on SOAP's, so the states differ (W11 asks this to be said).
+- S2 (rev 1.1; R-H1): FIXED. M1 saves "m⁻ (the design's prior memory used at step k, signed, per tensor, in SOAP's basis, as oh1.py forms it) and the step's own signed ν_k" (L36); per-batch ν_b = ĝ_b − m⁻ is formed at grid time from the saved m⁻ and fresh batches 41000–41007 (L39); G̃ from the saved v̂, Q_L/Q_R, λ̂ (L36). Enough for the grid at shared m⁻.
+- W5: FIXED. "OH5 on hold (its settle step bears on M1 and BG2)" (L59); L9 "(OH5 stays on hold)".
+- W7: FIXED. Pass markers REPLAY OK vs mse_s5_a1.json and ce_s5_a1/a2.json, GRID OK, stop markers INVESTIGATE / non-finite (L37–L39).
+- W8: FIXED. "This re-runs the trajectory msegap_B_s5 already replayed to k=500 (REPLAY OK, RUNS msegap_B_s5_try3) only for the extra saves" (L37).
+- W9: FIXED. Re-scoring note on the (0.1, ppool) pair at MSE k=100/300 and three reasons it can differ (shared m⁻, F of 2048 over 8 batches, c(g) per g) (L42).
+- rev 1.1 note to the theory row (L41 prediction against msegap_B): addressed, prediction restated for the c(g) object (L49).
+
+## T0 stage: repeat check (R-H0c, R-H5)
+- Inputs: the four MSEgap-B states and pools (L32). RUNS row exists (knowledge/RUNS.md L468, msegap_B_s5_try3); md5s checked on disk: state_k60 8ae28255…, state_k100 6526b2ff…, state_k300 e6b5a969…, state_k500 e67f6e93…, pools bc874b96… all match L32. Rev 1's W2 condition is met.
+- Quantity: ḡ·u, uᵀGu and the order-1 decrease ΔΦ₁ under three candidate scales for u1 and uc. msegap_B_s5 measured the real-loss paired decrease u_c − u1 and logged ρ̂/η*/η, not ΔΦ₁ (MSEgap_theory.md SCORED msegap_B_s5_theory_i: "not measured: the run computes no d_GN, G-norm or cos²_G"). New quantity on the same states; the comparison with the measured sign is the purpose. Not a repeat of msegap_B, OHCE (log readouts over training), T6BIAS (estimator-bias readout) or D4 (not run). T1 at k=300 is cited as done and repeated only at k=60/100/500 (L35). PASS.
+
+## Other changed parts
+- M1b (L38) re-runs OH1 v4 CE arms 1 and 2, seed 5, to k=300 and k=100 for saves; no CE OH1 v4 state is saved anywhere (L58), so the re-run is needed, but unlike M1a it does not say "only for the saves" (W12).
+- Grid batches and F seed shared with S5COMMON, stated with disjointness from this task's estimation sets (L39); different states, not a repeat.
+
+## Classification check
+CHANGES items 1–6 STRUCTURAL (L69–L74): correct (decision object and estimator, T0 rule, saves, D4 removal, predictions, RUN labels). Items 7–21 WORDING: correct as read (citations, labels, restated costs and markers). Item 12 refers back to item 5 as STRUCTURAL: consistent.
+
+## Row (changed parts)
+- R-H0c (row check): see binding line below — no closed/ entry or on-hold item repeated (C6, C8–C11 untouched; OH1/OH5 informed, not settled; MSEgap followed up; D4 no longer a dependency).
+- R-H9: PASS — no closure; option (c) interim (L9, L66); BG2 kept as a check, not closed (L9).
+- R-H14: PASS — new item, no movement.
+- R-H5: PASS — Lookups "Different:" clause present and accurate (L63); W12 wording only.
+- R-H1: PASS — objects named: J̄ at d(g), g scalar per tensor block, BG2 as the fixed-c check, cap-set evaluations measured (L16–L19, L39).
+- R-H3: PASS — "[truncation: order 1, R dropped, kernel at θ]" and cap-set [open] (L66); T0's order-1 candidates labelled and escalated to order k on failure (L34).
+- R-H4: PASS — 0.1 is SOAP's own constant as a reference; no per-flop comparison.
+- R-H11: PASS with W10 — "Seed 5, MSE 2 states + CE 3 states: preliminary" (L66).
+
+## Findings
+- STRUCTURAL: none.
+- W10 (WORDING): L22/L33 use msegap_B's per-state SEs for T0's signs; MSEgap_theory.md L858–861 states those SEs are "conditional on that batch" at ONE batch per state. Add "1 batch per state, SE conditional on the batch" beside "1 seed".
+- W11 (WORDING): L38 should say D4's A0/A3 cells, when they exist, are on SOAP's trajectory, not OH1 v4's, so the cross-check compares different states.
+- W12 (WORDING): L38 should say M1b re-runs OH1 v4 CE arms 1/2 (RUNS rows of bso_OH1_v4_ce) only to save the states, as M1a does for MSE.
+- W13 (WORDING): L27 lists T6BIAS's early readout as an input to cause 3; T6BIAS has not run, so say cause 3 stays open at k ≤ 100 until it does.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md | in conditional expectation per step only, not the realised loss
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md | it does not wait on D4 (D4 has not run: RUNS has only d4_smoke_cpu)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md | m⁻ (the design's prior memory used at step k, signed, per tensor, in SOAP's basis, as oh1.py forms it) and the step's own signed ν_k
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md | This re-runs the trajectory msegap_B_s5 already replayed to k=500 (REPLAY OK, RUNS msegap_B_s5_try3) only for the extra saves
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md | T0 tests targets on the pair as run, not at shared m⁻ (M1 does that)
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=BESTGAIN role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0c
+ROW: PASS
+SIGN gate=BESTGAIN role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
