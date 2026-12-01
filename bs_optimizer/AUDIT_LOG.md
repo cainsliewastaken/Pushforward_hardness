@@ -1053,3 +1053,37 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 18:36 | knowledge (knowledge_admin:km3) | gate D4 ROW | BLOCK | sign:7e6a897767
 2026-11-30 18:36 | theory (theory_admin:tm5) | gate T6BIAS R-H0a | PARTLY_ANSWERED | sign:cc862eeccf
 2026-11-30 18:36 | theory (theory_admin:tm5) | gate T6BIAS ROW | PASS | sign:a2afd5b92f
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 18:36 | active (active_admin:am4) | gate BESTGAIN CONSOLIDATED | ALL_FOUR_PASS | sign:60b4d7c056
+2026-11-30 18:37 | theory (theory_admin:tm5) | gate D4 R-H0a | PARTLY_ANSWERED | sign:a42fabef08
+2026-11-30 18:37 | theory (theory_admin:tm5) | gate D4 ROW | FAIL | sign:f2d69abcc9
+2026-11-30 18:37 | active (active_admin:am4) | gate T6BIASMSE R-H00 | PASS | sign:58bbc54950
+2026-11-30 18:37 | active (active_admin:am4) | gate T6BIASMSE ROW | PASS | sign:77dd99f1f2
+2026-11-30 18:38 | closed (closed_admin:cm) | gate T6BIAS R-H0c | NOT_DONE_BEFORE | sign:9afceae351
+2026-11-30 18:38 | closed (closed_admin:cm) | gate T6BIAS ROW | FAIL | sign:38be56ec65
+2026-11-30 18:38 | theory (theory_admin:tm5) | gate T6BIASMSE R-H0a | PARTLY_ANSWERED | sign:8135b2db7f
+2026-11-30 18:38 | theory (theory_admin:tm5) | gate T6BIASMSE ROW | FAIL | sign:f61c80bf3f
+2026-11-30 18:39 | closed (closed_admin:cm) | gate T6BIASMSE R-H0c | NOT_DONE_BEFORE | sign:a1d4e3044f
+2026-11-30 18:39 | closed (closed_admin:cm) | gate T6BIASMSE ROW | FAIL | sign:a015aaf0f3
+2026-11-30 18:39 | knowledge (knowledge_admin:km3) | gate T6BIASMSE R-H0b | PARTLY_MEASURED | sign:2ac452f356
+2026-11-30 18:39 | knowledge (knowledge_admin:km3) | gate T6BIASMSE ROW | PASS | sign:d7dcef8e27
+2026-11-30 18:39 | theory (theory_admin:tm5) | gate P7i2 ROW | FAIL | sign:e9faaf13fa
+2026-11-30 18:40 | active (active_admin:am4) | gate D4 R-H00 | PASS | sign:51b73d645d
+2026-11-30 18:40 | active (active_admin:am4) | gate D4 ROW | PASS | sign:193495bffc
+2026-11-30 18:40 | theory (theory_admin:tm5) | gate T6BIAS R-H0a | PARTLY_ANSWERED | sign:e3c522f34e
+2026-11-30 18:40 | theory (theory_admin:tm5) | gate T6BIAS ROW | PASS | sign:c5b6b61d1b
+2026-11-30 18:40 | knowledge (knowledge_admin:km3) | gate D4 R-H0b | PARTLY_MEASURED | sign:d0b46fbee1
+2026-11-30 18:40 | knowledge (knowledge_admin:km3) | gate D4 ROW | PASS | sign:387cd42aff
+2026-11-30 18:41 | closed (closed_admin:cm) | gate T6BIAS R-H0c | NOT_DONE_BEFORE | sign:edc5656a35
+2026-11-30 18:41 | closed (closed_admin:cm) | gate T6BIAS ROW | PASS | sign:22d2a488e3
+2026-11-30 18:41 | active (active_admin:am4) | gate T6BIASMSE R-H00 | FAIL | sign:8104a2c243
+2026-11-30 18:41 | active (active_admin:am4) | gate T6BIASMSE ROW | BLOCK | sign:26668d1688
+2026-11-30 18:42 | theory (theory_admin:tm5) | gate T6BIASMSE R-H0a | PARTLY_ANSWERED | sign:3d43f19e8b
+2026-11-30 18:42 | theory (theory_admin:tm5) | gate T6BIASMSE ROW | FAIL | sign:f01a4b586b
+2026-11-30 18:42 | theory (theory_admin:tm5) | gate D4 R-H0a | PARTLY_ANSWERED | sign:3879665253
+2026-11-30 18:42 | theory (theory_admin:tm5) | gate D4 ROW | FAIL | sign:2bedf9bbe1
+2026-11-30 18:43 | closed (closed_admin:cm) | gate T6BIASMSE R-H0c | NOT_DONE_BEFORE | sign:9eaab2132c
+2026-11-30 18:43 | closed (closed_admin:cm) | gate T6BIASMSE ROW | FAIL | sign:7d7b47aacb
+2026-11-30 18:44 | active (active_admin:am4) | gate T6BIAS R-H00 | PASS | sign:c112ee3c55
+2026-11-30 18:44 | active (active_admin:am4) | gate T6BIAS ROW | PASS | sign:aeebac8feb
