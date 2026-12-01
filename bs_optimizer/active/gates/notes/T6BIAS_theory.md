@@ -194,3 +194,45 @@ SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_
 
 FORMAT FIX (theory_admin:tm5, 2026-11-30; format only): the active note's current DECISION line, copied verbatim for the gate/lint (rounds 3–4 above restate it with the OHCE reader).
 DECISION: whether early-phase readings may treat ppool's g_t as unbiased, or must carry the lag and early-window term as a stated error
+
+## Round 5 — T6BIAS rev 1.4 delta (theory_admin:tm5 fork, 2026-11-30; brief am4, socket 913615)
+RULES_AT: 6c6bc7d HEAD: f1a918c FRAME_DIFF: read (CHARTER appendix: every open why gets a test; theory/knowledge admins propose tasks; closed admin moves work back — none changes this row)
+Contract: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md, md5 1d91e18aa9db472e640ec5395884c68d (verified). Checks: $SCRATCH/hn_logs/held/masters/theory5/T6BIAS14_check/ (boot14.py abff0c0d…, boot14_out.txt 66c73763…; clipfrac.py d9a9f869…, clipfrac_out.txt e5063d45…).
+RULINGS:
+- L23 "No distributional form (no Gaussian) is assumed." — obeyed: the bootstrap resamples the window's own readings; truncation (iid within W, Th 3(ii)) labelled (L18).
+- L191 "Anything about more than one step or about the final loss." — obeyed: the bias is per window; OHCE's k = 100 gap is read as a facts-based per-step account.
+- L21 "no partial sum is a result" — touched: O(T⁻²) remainder labelled (L18).
+DECISION: whether early-phase readings may treat ppool's g_t as unbiased, or must carry the lag and early-window term as a stated error
+DECISION (rev 1.4 L6, named): whether the estimator's own early bias can account for the early gain gap (arm 1's noise-corrected d_g at k ≤ 100: 0.221/0.338/0.281 above the fixed 0.1, seeds 5/6/7).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | resample the T pairs (X_j, Y_j) = (sig2_j, nu2_j) of W with replacement
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | m + 2.92·SE < 0.1·gap_low = 0.022 → A
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | |seed-mean bias| ≤ max(1e-3, 2 SE) → "meets"
+
+### R-H0p (whole revision) — PASS on premise
+Target = Th 3(i) over the estimator's own trailing window (L17); bias proper = within-window bootstrap of the full estimator with b and clip recomputed (L18); signed reading, only a positive bias can explain the fixed gain ahead (L9); MSE not OHCE's reader (L28). No theory object is a design option; nothing multi-step is called theory; no distributional form.
+
+### S5 (my rev 1.3 finding) vs diff — RESOLVED in form (L18–19, CHANGES 1). Re-checked numerically:
+- Bootstrap vs true bias of the full clipped estimator (boot14.py, synthetic, iid and AR(1) ρ = 0.5 readings): away from the clip (χ = 0.3) both are ≤ 0.003 in size and the bootstrap tracks the true value only loosely (true +0.0013 / bootstrap +0.0001 at T = 10; true +0.0012 / −0.0010 at T = 5, ρ = 0.5): its accuracy at small T is about ±0.002–0.003, not 1e-3. Near the clip (χ = 0.05) the bootstrap understates the true positive bias 3–5× (T = 3: +0.0469 vs +0.0096; T = 10: +0.0225 vs +0.0079), because it is centred on the already-clipped r. Near 1 both ≈ 0.
+- Exposure on the logs (clipfrac.py): CE k ≤ 100 S-weight in windows with r < 0.1 is 0.003/0.000/0.007 (s5/s6/s7), r > 0.9 0.000; so even a 5× understatement there moves the CE S-weighted bias by ≤ 0.0004, against the 0.022 cut-off. MSE has r > 0.9 S-weight 0.013/0.124 (s5/s6).
+- Correlated readings (ρ = 0.5) do not change the picture beyond the above. Drift part: L19 should say the detrended series keep their window means (else r changes) — wording.
+- Feasibility readout with the contract's estimator (preliminary; 200 resamples, every 2nd step, all tensors): CE k ≤ 100 S-weighted seed values −0.00118/−0.00264/−0.00133, mean −0.0017, SE 0.0005 (dof 2) → m + 2.92·SE = −0.0004 < 0.022 → outcome A; the bias is NEGATIVE, so it cannot account for the fixed gain ahead. MSE k ≤ 52: −0.0162/−0.0166 (mean −0.0164, SE 0.0002, dof 1); k 52–100: −0.0033/−0.0112 (mean −0.0072, SE 0.0040, dof 1).
+
+### Cut-offs — RESOLVED
+0.1 and 0.5 of gap_low = 0.221 (OHCE_RESULT.md L8: d_g k ≤ 100 0.221/0.338/0.281, the smallest seed; gain units, same as the bias) → 0.022/0.11, signed, with ±t₂,0.95·SE (2.92, one-sided, dof 2) — the derivation asked for. Seeds as units, tensors S-weighted within seed (L20) — correct. "Between" has its next step (L13).
+
+### S6 (STRUCTURAL; R-H2a, R-H3) — rule 3 (the WHY-OPEN test) is read below its estimator's resolution and at 1 dof without its quantile
+- L27: "|seed-mean bias| ≤ max(1e-3, 2 SE) → "meets"". (a) The 1e-3 floor is below the bootstrap's own accuracy at these T (±0.002–0.003, toy above), so a CE value like −0.0017 would read "exceeds" on bootstrap noise. (b) MSE has 1 dof (2 seeds): 2 SE is not a 95% bound (t₁,0.975 = 12.7); at MSE k 52–100 the check gives |−0.0072| < 2 SE = 0.0079 → "meets" under the rule, while t₁·SE = 0.050 → not decidable. The WHY-OPEN outcome is a reading the miss's routing rests on ("If the bias proper meets, the miss was the old comparator", L5), so its rule must hold at the stated dof.
+- Fix: "meets" if |m| + t_{dof,0.975}·SE ≤ max(0.003, …) with the bootstrap accuracy (0.003, from boot14 at T ≥ 3) as the floor; "exceeds" if |m| − t·SE > 0.003; otherwise "not decidable" (MSE at 2 seeds will mostly land there except k ≤ 52, where −0.016 exceeds even at t₁: |m| − 12.7·SE = 0.014 > 0.003). Print t and dof per band. The OHCE rule (rule 4) is unaffected.
+WORDING (non-blocking): W11 label the bootstrap "understates positive clip bias where r < 0.1; S-weight of such windows printed" (CE ≤ 0.7%). W12 L19: detrended series keep their window means. W13 the 0.1/0.5 cut-offs are disclosed constants (R-H6 interim: the A outcome here clears them by 50×, so the decision does not hinge on them).
+
+### Theory prediction (restated, preliminary)
+CE k ≤ 100: S-weighted seed-mean bias proper −0.004 to 0 (85%), outcome A (95%), negative sign (80%): the estimator's early bias does not account for OHCE's early result, which rests on the target (BESTGAIN/D4). CE WHY-OPEN under the S6 rule: "meets" (80%) → the logged bias_lw +0.015–0.033 was the old comparator plus lag. MSE k ≤ 52: "exceeds", negative, about −0.016 (75%) — part of MSE's logged −0.024 to −0.065 is the estimator (clip near 1 on s6 and small-T ratio bias); MSE k 52–100: "not decidable at 2 seeds" (80%).
+
+### Row
+- R-H0: PASS (Decision with effort "CPU minutes", Needed?, Lookups). R-H0a: PARTLY_ANSWERED (Th 3(i) target exact; the bias is a computation from logs).
+- R-H00: PASS (reader OHCE named; outcome changes OHCE's early account; precision tied to gap_low). R-H1: PASS (bootstrap of the full estimator is the predicted object's bias, with its clip limitation to be labelled, W11). R-H1b: PASS (oh1.py 7a18b61a L355–363 estimator; fields by schema index).
+- R-H2: N/A. R-H2a: FAIL (S6). R-H2b: PASS (per-step causes; target named for OHCE). R-H3: FAIL (S6: the 1e-3 floor below the bootstrap's resolution; truncation otherwise labelled). R-H6: PASS (cut-offs derived from gap_low; disclosed). R-H7: PASS (open misses: oh1v4_T6_bias is this task's own; BESTGAIN cited). R-H8: PASS (numeric predictions). R-H11: PASS (3/2 seeds, preliminary). R-H14: PASS.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0a
+ROW: FAIL
+SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
