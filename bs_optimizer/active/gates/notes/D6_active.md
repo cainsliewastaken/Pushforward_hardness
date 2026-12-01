@@ -166,3 +166,5 @@ ROW: PASS
 SIGN gate=D6 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=D6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H00
+PRE-RUN: d6_unit_cpu, d6_t0_check_cpu | login CPU, /pscratch/sd/c/cainslie/hn_logs/held/D6/smoke_r46b/ (run_smoke.sh, 17:45:58–17:47:17), markers unit.log:4 "TRANSPORT UNIT OK", t0check.log:8 "T0 DIAG OK" (exits.txt: unit exit 0, t0check exit 0), code md5 3798cd92db19f40ff355d1a233ea1d10 (held/D6/code_r46b/bench_d6_onestep.py, mtime 17:45:10, run by run_smoke.sh; replay.log:3 self md5 same) = installed bench/d6_onestep.py; smokes precede the gate-open commit 6accb80 (18:20:41) and the chain launch | PASS (verified by active_admin:am4 fork)
+PRE-RUN-NOTE: check_repro runs inside the lane (login02, lane 3) before d6_replay_ce_s5, per the coordinator; its REPRO OK is read from the lane log at scoring.
