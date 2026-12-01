@@ -158,3 +158,38 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=BESTGAIN role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0b
 ROW: BLOCK
 SIGN gate=BESTGAIN role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 1.3 delta (knowledge_admin:km3 fork, 2026-11-30; brief from active_admin:am4, socket 913615)
+Contract: active/inbox/2026-11-30_1827_theory-admin_BESTGAIN-rev1.3.md, md5 ab1f5b52e3b19b4f1a55234d299364d3 (md5sum checked; committed f2146c0).
+RULES_AT: e804811 HEAD: 1dfa779 FRAME_DIFF: read (CHARTER +1 line since e804811, "The closed admin moves work back into active itself"; it does not touch this row's items)
+
+R-H0p (whole rev 1.3, knowledge terms): PASS. The decision object is J̄_t(g) at the design's own noisy scale η̂* and its own cap, per (g, b) (L11); BG1 is per step in conditional expectation only, §8 L191 cited (L18); BG2 is a check at fixed c (L10, L19); the cap is "the estimate of the edge of R" with the 0.999 guard (L11, L20); points past the cap are "left R or unclassified" and excluded (L40); a per-direction gain stays an OWNER QUESTION (L20); the end/floor gaps are labelled a facts-based hypothesis, "not evidence about a one-state g†" (L23); option (c) is interim and preliminary (L9). No ranking, no theory claim from a reading.
+
+Earlier items against the diff:
+- K4 (cap object): CLOSED. L11 now names each loss's design cap per (g, b): MSE the 256-sequence line-search pool plus the xsep set (oh1.py d627076d… L1009 "capset … the pool plus the xsep set"; the pool is regenerated deterministically, `draw_disjoint(npool, 6060 + SEED)` L877, so the replay reproduces it; msegap_B mse_s5_gapB_onestep.log L3), CE the root test over the xsep rows (series_x, oh1.py L995–1005); "The 1024 pool is only the scoring set (F)". The fixed-c check (ii) also recomputes ρ̂₃₂ per (g, b) on the design point set (L40). The cited cap and η̂* ratios match the primary log: ρ̂₃₂(u_c)/ρ̂₃₂(u1) 0.00661/0.002798, 0.04756/0.01253, 0.3174/0.09129, 0.3069/0.16 = 2.4/3.8/3.5/1.9; η̂* 0.01944/0.004607, 0.07732/0.007506, 0.03994/0.01849, 0.001616/0.008853 = 4.2/10.3/2.2/0.18 (mse_s5_gapB_onestep.log L5–6, L10–11, L15–16, L20–21).
+- Cost (R-H0b+, R-H12), recomputed from L40 and L55 with FL1 item 5's units:
+  - M1a 300 × 1085.3 F = 3.256e5 F, 300 × 3.09 s = 15.5 min: matches. M1b 300 × 253.4 + 100 × 248.9 = 1.009e5 F, 400 × 0.7 s ≈ 4.7 min: matches.
+  - Caps: MSE 24 (14 + 10) × 8 b × 2 states × 850.4 F = 3.266e5 F; CE 24 × 8 × 3 × 106.3 F = 6.12e4 F: match. 384 MSE cap evaluations × 2.42 s (850.4/1085.3 × 3.09 s) = 15.5 min: matches.
+  - J̄ is under-counted by the number of states: 2 rules × 14 g × 8 b × 72 F = 1.61e4 F is ONE state, so M1c is 3.23e4 F (contract 1.6e4) and M1d 4.84e4 F (contract 2.4e4).
+  - Corrected total ≈ 9.0e5 F ≈ 1.36e14 flops against the contract's ≈ 8.6e5 F ≈ 1.3e14 (4% higher); labels ≈ 16 / 5 / 19 / 7 min (contract 16/5/18/6), each < 20 min, ≈ 47 min in all, inside the ≤ 1 h login-GPU class (CHARTER L415). WORDING (K-W11).
+  - tm5's explanation of our rev-1.2 figure holds: our ≈ 9.7e13 (6.4e5 F) priced only (i)'s caps at 10 g (3 × 10 × 8 × 106.3 + 2 × 10 × 8 × 850.4 F ≈ 1.6e5 F); rev 1.3 adds (ii)'s 10 g and Pass 2's ≤ 4 g per state, +1.9e5 F ≈ +2.9e13 flops.
+- W7 (column-0 DECISION): applied (L9). W8 (replay code md5s): applied (L37, L82: oh1.py d627076d…, OH1 v4 ran 7a18b61a…; REPLAY OK on the code that runs). W9 (replay-target md5s): applied and checked by md5sum: mse_s5_a1.json a0bf2041cd0c…, ce_s5_a1.json 9827064c9ab6…, ce_s5_a2.json 2f8618a89158…. W10 (g†_step preliminary until a second seed): applied (L23, L44).
+
+Other new numbers: gaincheck RESULT.md e04064579375… (md5sum matches L23); the msegap_B readings and states as in our rev 1.2 section; the s/step sources as there.
+
+New findings (WORDING only, none blocking):
+- K-W11: count J̄ per state (M1c 3.2e4 F, M1d 4.8e4 F); total ≈ 9.0e5 F ≈ 1.36e14 flops, labels ≈ 16/5/19/7 min.
+- K-W12: L11 calls the CE cap "the batch (capset=batch, series_x)"; the code's series_x root test is over the xsep rows (oh1.py L983–L995; L136 "OH1 v4's cap: the 2-norm root test over the xsep rows"), batch-sized but not the training batch. Say "the xsep set (series_x)", so bestgain_grid.py recomputes the CE cap on each b's own xsep sequences (a point for the code audit).
+- K-W13: say that bestgain_save.py and bestgain_grid.py print their md5s in each run's provenance (the gate binds them at code audit; the contract says only "md5s at code audit").
+
+Row on what changed: R-H0b: PARTLY_MEASURED (T0's signs, the k=300 proxy and the msegap_B readings are measured; J̄(g) at shared m⁻ with the design's scale and cap, G in SOAP's basis and any CE per-direction state are not). R-H0b+: PASS (ĝ_k, 0.1 and the T1 target in the grid; T1 compared with the gaincheck). R-H2: PASS (K4 closed; every ρ̂ labelled an estimate of the edge, past-cap points classified). R-H11: PASS (seed 5, 8 batches, preliminary; s6 named before adoption). R-H12: PASS (all cited numbers and md5s traced; K-W11–K-W13 wording). R-H14: PASS (rev 1.3 changes content). R-S1: PASS. R-S2: PASS.
+Standing triggers: none new (the early/late sign change is this task's own object).
+
+VERDICT: PASS (knowledge row; WORDING K-W11–K-W13).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1827_theory-admin_BESTGAIN-rev1.3.md | The 1024 pool is only the scoring set (F).
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step — (a) the design-step target g†_step (below) with a named estimator, (b) a corrected form if Stage T or M1 shows an approximation dominating, or (c) a fixed gain until one is derived (interim, preliminary; OH5 stays on hold) — read at the design's own step, with the design's own scale and cap.
+R-H0b: PARTLY_MEASURED
+SIGN gate=BESTGAIN role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 items=R-H0b
+ROW: PASS
+SIGN gate=BESTGAIN role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
