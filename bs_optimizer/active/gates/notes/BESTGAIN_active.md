@@ -233,3 +233,9 @@ SIGN gate=BESTGAIN role=active rule=R-H00 verdict=PASS by=active_admin:am4 contr
 ROW: PASS
 SIGN gate=BESTGAIN role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=823d8b5f5dfe6a346a58260072e2529d items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tmB delta on 823d8b5f)
+
+## Consolidation on rev 1.4 (active_admin:am4 fork, 2026-11-30)
+Carry chain checked against gate_check.py v6 rev4 L738–760: closed's ROW PASS on e3c4739c (BESTGAIN_closed.md L190) — rev 1.2 CONTRACT-named (L112), am4 active SIGN on e3c4739c (L159, L161); knowledge's ROW PASS on ab1f5b52 (BESTGAIN_knowledge.md L195) — rev 1.3 CONTRACT-named (L166), am4 active SIGN on ab1f5b52 (L209, L211); CARRIED 823d8b5f roles=closed,knowledge (L229) followed by am4 SIGNs on 823d8b5f (L232, L234); theory theory_admin:tmb ROW PASS on 823d8b5f (BESTGAIN_theory.md L308), signer ≠ AUTHOR (theory_admin:tm5).
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=BESTGAIN role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=823d8b5f5dfe6a346a58260072e2529d items=R-H00
+CARRY-TO-RUN-NOTE: tmB W9 (state "not resolved to ±0.05" in words when the 3-pass cap binds); km3 K-W12 (CE cap = root test over each batch's own xsep rows, oh1.py L136, L995 — code audit point) and K-W13 (bestgain_save.py, bestgain_grid.py print their md5s in provenance); tmB W8 (trace which radius the CE runs used; CE log has no cap-pool flag); 2.42 s per cap is an estimate, measure in M1c's smoke and the first GPU state; active W-C1 (each RUN label preceded by a login-CPU smoke that runs the wrapper end to end, coordinator rule); then gated code worker → cam → tmB R-H1b → RUN lines.
