@@ -155,3 +155,20 @@ Should-fixes, non-blocking:
 
 CODE: PASS
 SIGN after install (with RHOFIX-B2 and gate v6, at the tree that includes them) and tm5's delta.
+
+## SIGN at the installed tree 53124774 (code auditor fork of cam, 2026-11-30)
+RULES_AT: 1919c28 HEAD: 79324d2 FRAME_DIFF: read
+Frame diff 1919c28..HEAD read (CHARTER appendix and SWARM_SETUP §0c additions: node rules, login-GPU class, one-pass-per-directory, CARRIED, MACHINERY, mechanical lines, workers as forks); none changes what a code signature requires under the installed gate v5.1.
+Install check. Commit a97b558 installed d6_onestep.py (md5 3798cd92…) and run_d6.sh (3ff2f334…, mode 755); both are byte-identical (cmp) to the files my delta audit passed, $SCRATCH/hn_logs/held/D6/code_r46b/bench_d6_onestep.py and run_d6.sh. `git rev-parse HEAD:bs_optimizer/bench` = 531247743e81420f19b256587e5993bd40eff5e7; gate_check.bench_state(that tree) returns no problem (no file differs from HEAD, no extra file).
+RHOFIX-B2 on D6's path. D6 reaches the radius only through oh1.root_R (oh1.py L613–615) → rootR.radius → rootR.norms, which now computes the per-order norms by ssq_safe (rootR.py L26–30, variant B). My B2 audit (RHOFIX_code.md, B2 section) lists D6 among the callers that reach rootR only through oh1.root_R → rootR.radius and shows the norms equal the installed ones to rounding wherever those were finite; D6 calls it on the unit direction u/|u| (d6_onestep.py L495). So the behaviour my delta audit passed holds: values equal where finite; finite at P7 scale; NaN or ≤ 0 ρ̂ still stops with INVESTIGATE (fix 2), +inf is labelled noedge, never "inside". Cap-binding steps differ from any pre-install log by about 1e-15 relative; D6 has no pre-install run, so nothing compares against one.
+RUN lines. The active note (D6_active.md L132–133, R-H00 SIGN runs=979dfb19bb40415c57a34285c07e3072 on contract 0f3c2395…, CONSOLIDATED ALL_FOUR_PASS) holds the same two lines as this note (L146–147 above); gate_check.runs_md5(run_lines()) gives 979dfb19bb40415c57a34285c07e3072 for both, and the contract file's md5 is 0f3c239537c687e4583c94e75363c623. The lines are repeated below for the record; repeating them does not change the set.
+USES: run_d6.sh d6_onestep.py oh1.py bso.py yardstick_seq.py series.py rootR.py repro_ok.sh check_repro.sh
+(Import closure checked: d6_onestep imports oh1, bso, yardstick_seq; oh1 imports yardstick_seq, series, rootR, bso and the pinned soap; series imports yardstick_seq; run_d6.sh calls repro_ok.sh and check_repro.sh, and names runq.sh only in comments and in its lock-owner check (machinery, bound by the gate itself).)
+RUN: d6_replay_ce_s5 | YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_d6.sh replay $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states 150,500
+RUN: d6_onestep_ce_s5 | YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_d6.sh onestep $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states $SCRATCH/hn_logs/bso_D6/d6_onestep_ce_s5
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term
+QUOTE: bs_optimizer/bench/rootR.py | entry is never formed, so a coefficient norm up to 1.8e308 stays finite
+Items covered by this signature (from the audits above and in RHOFIX_code.md): R-H1 and R-H1b (every estimator against the contract and theory, tm5's trace PASS), R-H2 and R-H2a (ρ̂₂₄ labelled an estimate, 0.999 only as the labelled guard, cap-set labels), R-H3 (orders as parameters), R-H10 (runs only through runq with a lane lock; login GPU), R-H13 (repro_ok.sh before any run).
+BENCH_TREE: 531247743e81420f19b256587e5993bd40eff5e7
+CODE: PASS
+SIGN gate=D6 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=0f3c239537c687e4583c94e75363c623 bench_tree=531247743e81420f19b256587e5993bd40eff5e7 runs=979dfb19bb40415c57a34285c07e3072 items=R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H10,R-H13
