@@ -1,0 +1,4 @@
+# DERIV rev 1.10: theory extract (changed statements only; rest as rev 1.9)
+S2 scale: η̂ = −g_I·u/(uᵀĜu) with g_I read on data independent of x̂ and of the batch reading that builds u (set D, or fresh xsep sequences, oh1.py xfit=1/xsep=1 L1044–1057); shared num/den ratio bias first order. The self-numerator ⟨x̂, u⟩ is a cost shortcut with a measured bias: it overshoots per D3 (η*_m/η*_D = 5.68–17.6, D3_theory.md L478); D6 rev 4.6's arms were cap-set on 52–64/64 batches under it, 0/32 with ḡ_D (SCORED d6_test_etaD). Whether it is acceptable is a cost choice; no DERIV decision reads a design's η̂ alone. (Wording in rev 1.10; no statement changes.)
+Lag: valued by E11 now, ê(L) = 1 − cos²_{G_k}(u_L, d) (P7i2_theory.md L23); ê(L)'s size and solver cost from P7i2 (rev 1.4), [open] until scored.
+S5-common: contract S5COMMON rev 1.3 (d2471525); D3/D6 candidates at the ḡ_D scale.

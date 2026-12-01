@@ -98,3 +98,10 @@ CARRY-TO-RUN-NOTE (applied at the next structural revision or the stage submissi
 5. Trim the old CHANGES history (rev 1.3–1.8 blocks, file now 169 lines) into a short history pointer.
 6. S5-common: its contract is drafted next (states, B = 8 seeds 41000–41007, F seed 31021, disjoint estimation sets, candidates per L92–L102), and goes through all four admins.
 7. P7i2 dependency: lagged-operator inputs and refresh L stay [open] until P7i2 passes and is scored.
+
+## Rev 1.10 binding (am4-proposer fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: 1de765e FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1950_active-admin_DERIV-perflop-update-rev1.10.md md5 d1840006c5ceba3490911c1bac0ff990
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: which update the next design contract implements
+Proposer checks: R-H0p — the scale's numerator source is stated; the self-numerator is a cost shortcut with its measured bias and a label, not a decision input; no ball/damping/fraction, no Gaussian, no partial sum as a result; lag valued by E11 with sizes [open]; no ranking of published optimizers. Needed? block unchanged (R-H0a PARTLY_ANSWERED, R-H0b PARTLY_MEASURED, R-H0c NOT_DONE_BEFORE). CHANGES: all WORDING (S-I9 reclassified per tm5's restored rev 1.9 theory PASS and the owner's flag ruling): no STRUCTURAL change, so a CARRY line, not a round.
