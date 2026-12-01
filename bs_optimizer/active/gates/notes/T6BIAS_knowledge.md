@@ -94,3 +94,40 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0b
 ROW: PASS
 SIGN gate=T6BIAS role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 1.4 delta (knowledge_admin:km3, fork for am4, 2026-11-30)
+Contract: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md, md5 1d91e18aa9db472e640ec5395884c68d (verified; commit 9e1b8b0). Supersedes rev 1.3 (72a2d7e2), which this row passed.
+RULES_AT: e804811 HEAD: 9e1b8b0 FRAME_DIFF: read (CHARTER appendix: closed admin moves work back into active; does not touch this row)
+
+R-H0p (whole rev 1.4): PASS. The gain is still the gain the run used against MEMORY_GAIN Thm 3(i)'s same-window target, not χ_k; the bootstrap is labelled "[truncation: readings iid within the window (Thm 3(ii)); O(T⁻²) remainder]"; the bias is read signed (only a positive bias can account for the fixed gain being ahead), per-step causes first (CHARTER L426), outcome A routes to the target (D4/BESTGAIN), not to a path effect; A labelled preliminary; no ranking; MSE reported, not OHCE's reader.
+
+R-H0b / R-H12 on the new numbers:
+- d_g 0.221/0.338/0.281: MATCH. $SCRATCH/hn_logs/held/OHCE/OHCE_RESULT.md (md5 338296cc5112c05ae246e0ab18087125) L8 "d_g per phase … k≤100 0.221/0.338/0.281".
+- jack_out.txt: md5 d55201a9635ff9e71d221f65308512a7: MATCH; coverage "CE seeds 5, 6 and MSE seed 5 only" now stated.
+- Medians 0.227/0.402/0.306: MATCH as median − 0.1. summary_v4.txt (8db039df937caf9d2a5ff9d837103161) L9/L99/L189 give the gain medians 0.3271/0.502/0.4064; the contract writes the medians "give 0.227/0.402/0.306" without saying "minus the fixed 0.1" (WORDING K-W6).
+- Cut-offs: 0.1 × 0.221 = 0.0221 → 0.022; 0.5 × 0.221 = 0.1105 → 0.11: MATCH with rule 4 ("0.1 and 0.5 of gap_low"). t₂,0.95 = 2.92 (one-sided, dof 2): correct.
+- gap_low as the smallest seed's d_g: stated ("gap_low = 0.221, the smallest seed's d_g at k ≤ 100").
+- Same quantity as the decision's gap? Yes on phase (k ≤ 100, CE, arm 1), unit (gain) and weight: d_g (OHCE rev 1.3 L28) weights tensors by S_i = Snu_bar_i, as rule 4's S-weighting of the bias. The difference: d_g is a noise-corrected, unsigned weighted RMS of (ḡ_i − 0.1), lag included, while the bias is a signed S-weighted mean against the same-window target, lag excluded. Taking gap_low from d_g, the smaller of the two measures at every seed (0.221 < 0.227, 0.338 < 0.402, 0.281 < 0.306), gives the lower cut-offs, i.e. the harder bar for outcome A, so the choice does not favour ruling the estimator out. Not STRUCTURAL; say so in the contract (WORDING K-W7).
+- Feasibility/prediction numbers: "Bootstrap medians from probe13 (84 windows, s5): CE k ≤ 52 −0.0001, 52–100 −0.0002; MSE k ≤ 52 −0.0017" are in $SCRATCH/hn_logs/held/masters/theory5/T6BIAS13_check/boot13_out.txt (md5 caf41177a3c320774518fe3702f21b04) part (B), not in probe13's output; the values MATCH there. The drift part "MSE k ≤ 52 −0.0015" MATCHES probe13_out.txt (md5 bfedbb1f14696279a9399007536babd3) "mse s5 k(0,52] … drift part med -0.0015". probe13.py 9925d15b… and boot13.py c09acba5… match the contract. Cite boot13_out.txt for the medians, and both outputs' md5s (WORDING K-W8). Note: boot13 (B) MSE s5 (52,100] has q90 +0.1375 (clip-driven positive tail), consistent with the contract's "clip-driven tail".
+- Fact citation: active/inbox/2026-11-30_1804_knowledge-admin-km3_OHCE-readout-fact.md md5 9f4f9109853d261e7fa5ccbf588e1253: MATCH. Installed oh1.py d627076d…: MATCH; the readout uses 7a18b61a (the version the arms ran), stated.
+- Already recorded? No fact or RUNS row holds the bias proper. Verdict: PARTLY_MEASURED.
+
+Rev-1.3 items: K-W1 applied (the 0.23–0.35 range replaced by d_g from OHCE_RESULT L8); K-W2 applied; K-W3 applied ("At k < 52, where T* is NaN, T is the logged per-step field T"); K-W4 applied (OHCE_RESULT 338296cc… L4/L8, the fact 9f4f9109, jack_out d55201a9); K-W5 applied (column-0 DECISION line, L6).
+
+Row on what changed:
+- R-H0b+: PASS (the estimator is compared with its own target from the same logged readings).
+- R-H2: N/A.
+- R-H11: PASS. CE 3 seeds (dof 2), MSE 2 seeds (dof 1), preliminary; gap_low is one seed's value, chosen as the smallest and stated.
+- R-H14: PASS (revisions change content).
+- R-S1: PASS. R-S2: PASS.
+Findings: STRUCTURAL none. WORDING 3 (K-W6 "minus 0.1" on the medians; K-W7 d_g is an unsigned RMS, and the smaller of the two gap measures, so the cut-offs are the harder bar for A; K-W8 cite boot13_out.txt for the bootstrap medians, with output md5s).
+Standing triggers: none new.
+
+VERDICT: PASS (knowledge row).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1814_active-admin_T6BIAS-corrected-readout-rev1.4.md | gap_low = 0.221, the smallest seed's d_g at k ≤ 100
+DECISION: whether the estimator's own early bias can account for the early gain gap (arm 1's noise-corrected d_g at k ≤ 100: 0.221/0.338/0.281 above the fixed 0.1, seeds 5/6/7).
+R-H0b: PARTLY_MEASURED
+SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0b
+ROW: PASS
+SIGN gate=T6BIAS role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
