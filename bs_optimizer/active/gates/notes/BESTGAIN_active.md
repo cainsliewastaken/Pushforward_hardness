@@ -160,3 +160,56 @@ SIGN gate=BESTGAIN role=active rule=R-H00 verdict=PASS by=active_admin:am4 contr
 ROW: PASS
 SIGN gate=BESTGAIN role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tmB row on e3c4739c; closed cm delta on e3c4739c; knowledge km3 delta on e3c4739c)
+
+## Rev 1.3 — active delta (active_admin:am4 fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: f2146c0 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1827_theory-admin_BESTGAIN-rev1.3.md md5 ab1f5b52e3b19b4f1a55234d299364d3
+Proposer: theory_admin:tm5 (not this fork). Rev 1.2 rows: active PASS (db828f9), closed PASS (fbd5bfb), knowledge BLOCK K4 (751dc21), theory tmB FAIL S1–S4 (fbe79e5). The structural changes touch the active area (cost class, labels, R-H00, R-H8, R-H10), so this is a delta row on the whole contract.
+
+### CHANGES classification (1.2 → 1.3 diff read in full)
+- Items 1–6 STRUCTURAL: agreed (design scale and cap per (g,b), M1c split into M1c/M1d; bracket + Pass 2; per-point ρ̂ and curvature gate; T0 SE + indeterminate; predictions; F-D1 Why rewrite now listed).
+- Items 7–19 WORDING: agreed.
+- Unlisted, WORDING (non-blocking): (a) L18 BG1 adds "A family best step (DESIGN §4 d_F), not the best step." (vocabulary, R-H1; improves); (b) L44 the s6 seed becomes a precondition of adoption ("A second seed (s6) is a new RUN label to propose before g†_step is adopted for D4/D6/DERIV") — this tightens the label per km3 W10 (item 15), so it is within item 15, not a new decision rule.
+
+### R-H0p (whole contract)
+- Decision object (L11): "c(g) is **the design's own scale and cap** as OH1 v4 forms them … η̂*(u(g)) = num/den … a noisy ratio estimate of O4's η* … capped at 0.999·ρ̂₃₂(u(g)) on the design's point set — MSE: the 256-sequence line-search pool plus the xsep set … CE: the batch … Both computed per (g, batch b)… The 1024 pool is only the scoring set (F)." The decision is on the design's own objects; oracle η* appears only as "the special case of a noiseless ratio, labelled so" (L20). PASS.
+- Cap = an estimate of the edge of R, labelled: L20 "c = 0.999·ρ̂₃₂(u(g)) on the design's point set — the estimate of the edge of R (E10)"; 0.999 guard owner-approved (CHARTER L391). Capped steps: L40 "Cap-set evaluations in (i) are labelled; their decreases are measured, not order-1"; fixed-c points past the cap "labelled "left R or unclassified" (E10 item 5), reported, and excluded from the fit"; T0 cap-set caveat (L34). No step is called "inside R". PASS.
+- Per-step causes first (CHARTER L426): L25–29 target → estimator → readout → code; the end/floor gaps are a labelled facts-based hypothesis (L23, §8 L191). No path-effect lead. PASS.
+- No estimator taken for a theory quantity: ppool = Th 5's tr P/tr S target (L26); BG2 "Used only as the fixed-c check" (L19); per-direction gain → OWNER QUESTION (L20, BEST_STEP L23); moments only. BG1 "in conditional expectation per step only, not the realised loss" (§8). No ranking of published optimizers. PASS.
+- T0 outcomes each carry a consequence (L35), acting only on resolved signs. PASS.
+R-H0p: PASS.
+
+### R-H00
+- Decision (L9): (a) g†_step with a named estimator, (b) a corrected form, (c) a fixed gain (interim) — each is the gain choice D4, D6 and DERIV S2 use; T0's branches change M1's reading (order-1 vs real-loss grid), M1's bracket picks (a)/(b)/(c). Every outcome changes a pending choice. PASS.
+- Precision (L12) ±0.05 per state, "unresolved" if the bracket spans more than 0.1 (L41): consistent.
+- Cost recomputed from the contract's per-unit figures: M1a 300 × 1085.3 = 3.26e5 F; M1b 300 × 253.4 + 100 × 248.9 = 1.01e5 F; M1c J̄ 2 × 14 × 8 × 72 = 1.6e4 F + caps 24 × 8 × 2 × 850.4 = 3.27e5 F + η̂* 2e3 F ≈ 3.45e5 F; M1d caps 24 × 8 × 3 × 106.3 = 6.1e4 F + J̄ (2 × 14 × 8 × 3 × 72 = 4.8e4 F by the same count; the contract writes ≈ 2.4e4 F — W-D1 below, +2.4e4 F = +0.3% of total); diag G 3e2 F. Total ≈ 8.6e5 F (8.8e5 with W-D1) ≈ 1.3e14 flops. Matches. The difference from km3's 9.7e13 is explained in L55 ((ii) caps and Pass 2 not in km3's figure).
+- Labels each < 1 h (CHARTER L415): M1a 300 × 3.09 s ≈ 15.5 min (OH1v4MSE_theory.md L115–116); M1b ≈ 5 min; M1c 384 caps × 2.4 s + J̄ ≈ 18 min; M1d ≈ 6 min. Margin to 1 h is ≥ 3× even if the 2.4 s/cap figure were off by 3×. PASS (W-D2: source the 2.4 s/evaluation).
+- Effort medium with reason (L13). PASS.
+R-H00: PASS
+
+### Row
+- R-H0a–c / Needed? (L57–L60): present; R-H0a "Not given: BG4 at the design's noisy scale and cap (the leading open item, MSEgap_theory.md L871)"; R-H0b "Not measured: J̄(g) on a grid at a fixed state with shared m⁻ and the design's own scale and cap"; R-H0c "NOT_DONE_BEFORE" with OH1/OH5 on hold, D4 "not a dependency (cross-check only)". Answers check against the rows on rev 1.2. PASS.
+- R-H5: Lookups (L62–L64) with "**Different:** the target is the per-step expected objective of the design's own step, with its own noisy scale and its own cap inside it; each approximation is isolated; the gain is varied at shared m⁻." Re-runs stated as save-only (L38, L39). PASS.
+- R-H6: theory cited (5W §10.3, Th 3, 5, 9, 10, 13, Lemma 0(ii); DESIGN M3, O3–O5, §4; ESTIMATORS E10–E12); new mathematics to theory/inbox at Stage D (L32, L63). Constants: 0.999 guard (owner, L391); grid {0,…,1} + ĝ_k and 0.025 refinement, 2 SE (E12), span 0.1 (= the decision's ±0.05), a ≥ 2·SE(a) curvature gate, 32 probes, 8 batches, F seed 31021 — disclosed; the decision rests on the bracket at its stated precision, not on any one grid value (refinement and the 2-SE set make the bracket independent of the coarse grid). Adoption is "preliminary until a second seed" (L44, L66); no final statement on an underived constant. PASS.
+- R-H8: predictions numeric with probabilities (L46–L52), [fact-based] marked; cost in flops and wall (L55). PASS.
+- R-H10: Stage T login05 CPU thread-capped (L33); M1 via runq and the gate, check_repro first, emptiest login GPU (L37). L37: "**Each RUN label starts with a login-CPU smoke of its exact command** (cut sizes, `env CUDA_VISIBLE_DEVICES= YDEV=cpu`), scored before its GPU run." PASS. REQUIRED OF THE CODE (coordinator rule, 2026-11-30, after the D1 and D6 wrapper failures): each label's smoke must run the WRAPPER end to end on CPU (replay → grid chain through the run script exactly as the RUN lines call it, throwaway OUT path, repro stubbed only where the gate requires a GPU), not the Python entry point alone.
+- R-H13: L37 "`bench/check_repro.sh` REPRO OK first". PASS.
+- R-H14: new item; no move. PASS.
+- R-S3: one derivation fork, one CPU stage, four labels; no more than the questions. PASS.
+ROW: PASS
+
+WORDING (non-blocking; for the next structural revision or the RUN-line note):
+- W-D1: L55 M1d J̄ ≈ 2.4e4 F; by the count used for M1c (2 rules × 14 g × 8 b × 72 F per state) three states give ≈ 4.8e4 F; restate (total ≈ 8.8e5 F, still ≈ 1.3e14 flops).
+- W-D2: L55 "384 cap evaluations × 2.4 s": cite the source of 2.4 s per MSE cap evaluation (a log line or timing), as for 3.09 s/step.
+- W-D3: list in CHANGES the two unlisted wording edits above (BG1 family-best-step sentence; s6 as adoption precondition).
+
+CARRIED: ab1f5b52e3b19b4f1a55234d299364d3 roles=closed | closed cm PASS on e3c4739c (fbd5bfb): rev 1.3's changes (design scale and cap per (g,b), grid bracket and refinement, per-point ρ̂ and curvature gate, T0 SE/indeterminate, predictions, wording) touch no repeat, closure, on-hold, history or baseline question; the replays stay save-only (L38–L39) and D4 stays cross-check only (L39, L60) as cm checked on 1.2
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1827_theory-admin_BESTGAIN-rev1.3.md | Cap-set evaluations in (i) are labelled; their decreases are measured, not order-1 (PERFLOP L30).
+R-H00: PASS
+SIGN gate=BESTGAIN role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=BESTGAIN role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tmB delta on ab1f5b52; knowledge km3 delta on ab1f5b52)
+
+### What follows (no RUN lines: no BESTGAIN code exists in bench/)
+After CONSOLIDATED: a gated code worker (fork of the active master, GATE: BESTGAIN) for bench/bestgain_save.py (read-only save hook: θ, m⁻, signed ν_k, v̂, Q, λ̂ history, T* windows, η, η̂*, design-point-set ρ̂₃₂, cap flag, xsep ids, md5 prints, REPLAY OK) and bench/bestgain_grid.py (c(g) grid with η̂* and design cap per (g,b), Pass 2, fixed-c check with per-point ρ̂, GRID OK), the T0 CPU script, and a run script whose CPU smoke runs the WRAPPER end to end per label; then cam's code audit; tmB's R-H1b trace; then RUN/PLAN/PASSMARK lines and the active RUN-call.
