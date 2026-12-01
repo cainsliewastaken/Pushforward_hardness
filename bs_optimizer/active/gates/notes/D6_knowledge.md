@@ -121,3 +121,24 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=D6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0b
 ROW: PASS
 SIGN gate=D6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 4.8 delta (knowledge_admin:km3 fork, 2026-11-30; brief from am4, socket 913615)
+RULES_AT: e804811 HEAD: 91ea32c FRAME_DIFF: read
+Frame diff e804811..HEAD read: CHARTER appendix adds the closed admin's standing triggers, the ~400k restart line, and the GPU-node rule (owner's own wording); SWARM_SETUP restart line 400k. None changes this row.
+Contract: active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md, md5 c82b7b9872ea5f962ab28a6b129ee5f4 (md5sum checked). Diff against rev 4.7 (8d8f9dc4) read in full.
+- R-H0p (whole rev 4.8): PASS. Rev 4.7's radius-fraction s_c is removed; (T2) now reads at SOAP's own step length as a readout scale held equal across arms, not a cap (BEST_STEP L9, L21). Capped steps stay "cap-set (estimate; may have left R)". The four-way agreement rule can only withhold a decision (no threshold constant). η*_D carries its truncation label. Preliminary, single-problem; end loss not claimed.
+- R-H12, cost: readout = rev 4.6 onestep ≈ 8.3e4 F + second half-D numerator and F evaluation ≈ 8e4 F + ḡ_D ≈ 1e2 F/state ≈ 1.6e5 F ≈ 2.5e13 flops (× 1.51e8): the arithmetic matches. Wall at rev 4.6's rate (8.3e4 F in 235 s) ≈ 450 s ≈ 7.6 min, inside the stated 8–12 min and the ~1 h login-GPU class; GPU on the one GPU node per the RUN PLAN. TEST completion ≈ 96 F/state = 32 passes × 3 F (1024 / 32): matches W14.
+- R-H12, seeds: TEST D seed 63000, CPU stream (test_etaD.py L11, md5 787cc838…; TEST_RESULT.md 47761eca… L6); readout D seed 31003 split into D₁, D₂ (512 each). Each set comes from its own seed: F 31002, batches 61000–61063, G̃ 62000–62003, pool 555 + 1000·(SEED−5) = 555 (bso.py L64–65), held-out 77+SEED = 82; 31003 and 63000 are distinct from all of these and from each other, and neither has the pool's form 555 + 1000k. An overlap check is printed. Disjointness: PASS.
+- W11–W15 (rev 4.7): all applied (cap-set counts in the Parent line; 0.76–1.23; CPU stream with D seed 63000; SE_η method and ≈96 F; s_c removed, so W15 is moot).
+- New WORDING (none blocks):
+  - W16: say how D₁ and D₂ are split from the seed-31003 draw (e.g. the first and last 512 sequences, fixed) and on which generator the readout's D is drawn (the readout's F is on the device stream, onestep.log L3). The code audit checks it.
+  - W17: the "+8e4 F" is high by my count. A second numerator changes only η, so each (state, arm, batch) needs one more F evaluation at 64 F: 2 × 4 × 64 × 64 F ≈ 3.3e4 F, plus ≈ 50 F for ḡ_{D₂}. Give the count used; the total stays inside the class either way.
+  - W18: the Labels' reading "SOAP's own step's decrease 0.0012 (k=150), 0.0008 (k=500)" has no cited source. It is not in TEST_RESULT.md (47761eca…) or onestep.log (4d5ceab4…), and D6_theory.md L625 gives it as an unsourced reading ("0.007 vs 0.0012"; this contract says 0.008). The TEST's η*_D arm decreases are 0.00249–0.00831 (k=150) and 0.00093–0.00101 (k=500) (TEST_RESULT.md L11–18). Cite the source of SOAP's numbers or drop them; no decision reads them.
+- Fact search verdict PARTLY_MEASURED (the TEST: 4 batches, no SE, CPU stream; the 64-batch readout at an independent scale is not measured). R-H0b+, R-H2, R-H11 (1 seed, 2 states, preliminary), R-H14 (D6 active, new evidence: the scored TEST), R-S1, R-S2: PASS.
+
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | - **Design cost per step** (series_flops, F): r_lin 3.0, k12 30.5, k24 72.0, carry 10.6, k32 106.3.
+DECISION: whether the D4 line (5W gain × SOAP × O4) carries the GN-diagonal transport term, read with an O4 scale whose numerator is independent of the direction-defining memory.
+R-H0b: PARTLY_MEASURED
+SIGN gate=D6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=c82b7b9872ea5f962ab28a6b129ee5f4 items=R-H0b
+ROW: PASS
+SIGN gate=D6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=c82b7b9872ea5f962ab28a6b129ee5f4 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
