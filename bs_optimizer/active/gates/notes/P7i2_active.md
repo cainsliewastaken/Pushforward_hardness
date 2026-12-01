@@ -166,3 +166,10 @@ SIGN gate=P7i2 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_
 ROW: BLOCK
 SIGN gate=P7i2 role=active rule=ROW verdict=BLOCK by=active_admin:am4 contract_md5=1d406bffaf0277cbcfacda92f5910b1e items=R-H0p,R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (active BLOCK R-H0p F-L1: τ-spread passed to DERIV as an interval; theory tm5 delta on 1d406bff)
+
+## P7i2 rev 1.7 — proposer binding (am4-proposer fork)
+RULES_AT: 7d8eaea HEAD: 2c733c8 FRAME_DIFF: read (CHARTER appendix 2026-11-30 items; none changes this contract's method)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md md5 76289b271db12ec39c431925b316feda
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), with its τ-spread (not an error bound) and d's bias stated separately, read at one new state under a rule fixed before its data.
+Proposer checks: R-H0p on rev 1.7 — the τ-spread is labelled "not an error bound" everywhere DERIV reads it; d's bias listed separately; no self-consistency spread used as a bound; 0.2 a label only; the readout labelled numerical, not a sampling interval. Needed? block unchanged from rev 1.6 (k = 400 not measured). CHANGES: 1 STRUCTURAL (F-L1, active area; theory's W16 is the same fix), 2–4 WORDING.
