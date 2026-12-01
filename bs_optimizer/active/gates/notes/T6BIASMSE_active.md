@@ -82,3 +82,12 @@ SIGN gate=T6BIASMSE role=active rule=R-H00 verdict=PASS by=active_admin:am4 cont
 ROW: PASS
 SIGN gate=T6BIASMSE role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5, knowledge km3, closed cm on a6cfb9b5)
+
+## Consolidation (active_admin:am4 fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: e65b291 FRAME_DIFF: read (CHARTER +1 line, SWARM_SETUP 2 lines since 7d8eaea; restart-line and process wording, no item this note relies on)
+Rows on a6cfb9b5 (last SIGN per role): theory tm5 ROW PASS + R-H0a PARTLY_ANSWERED (a50934a); knowledge km3 ROW PASS + R-H0b MEASURED (cda5a11); closed cm ROW PASS + R-H0c NOT_DONE_BEFORE (e65b291); active am4 R-H00 PASS + ROW PASS (252cfb4). One active signer name (am4); no carry needed.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=T6BIASMSE role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H00
+TASK END: T6BIASMSE | CPU check from saved logs; no runs; MSE why routed MISS-ROUTED (two revive triggers)
+MISS-ROUTED: oh1v4mse_T6_bias | no task: matched median d at k ≤ 100 is −0.0171 (s5) / −0.0433 (s6), mean −0.0302, SE 0.0131 at dof 1, not resolved two-sided against 0.003; the per-run bootstrap cannot run (99-step phase, T* ≥ 224); the k ≤ 52 S-weighted reading (+0.131, resolved, opposite sign) does not persist at k ≤ 100 (seeds disagree); no reader (D4's MSE leg held; BESTGAIN reads the gain target); revive if a design reads the MSE estimator bias, or a third MSE seed of the logged arm-1 run exists (then rerun this script at KMAX=100, which then has dof 2).
+CARRY-TO-RUN-NOTE (no runs; wording for any later revision of the note): tm5 W1 (L15/L30: the s6 gap is NaN-gw row masking, summary keeps one NaN-gw step per tensor that match_mse drops; both logged values reproduce); km3 K-T6 (d at s6 uses -0.0505; the logged value does not change the routing), K-T7 (15-27% -> 14-27%), K-T8 (cite an exit record or drop "Both exit 0"); cm W21 (L20 signed margin -0.196 vs |d| margin -0.136), W22 (= K-T7), W23 (s6 gap cannot change the outcome, margin -0.220 with the logged value); active W-O1 (say the s6 gap feeds d), W-O2 (= K-T7).
