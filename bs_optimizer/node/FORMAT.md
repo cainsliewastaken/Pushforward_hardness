@@ -32,3 +32,16 @@ A value it cannot find is reported, never guessed. Aborted or stopped runs are s
 ## What stays with the theory admin
 
 Predictions that are not a number in an interval (a sign pattern across states, a ranking, "the cap binds"), every R-H2b diagnosis of a `missed` line, MISS-ROUTED / why-task requests, and checking that the key really is the quantity the prediction names.
+
+# Marker lines CONTRADICTS, OWED, DONE (owner "yes", 2026-12-01; CHARTER appendix "Marker lines CONTRADICTS and OWED"; accepted by note_lint once installed)
+
+Column 0, in gate notes (`active/gates/notes/*.md`) and in `theory/` files; tracked by the debt check until resolved. Source: held/admins/theory5/forks/debt_criteria_1.spec.md L34-51.
+
+    CONTRADICTS: <bs_optimizer/theory/FILE.md|best_step/BEST_STEP.md> L<n>[-L<m>] | <label> | <one-clause what> | <FOLLOW: request or contract path | SCOPE-NOTED: <commit>>
+
+- Debt if the file or line range does not exist, or if neither `FOLLOW:` (a path that passes the follow-up check) nor `SCOPE-NOTED: <commit>` (a commit that touches that theory file) is present.
+
+    OWED: <what, one clause> | <who: role or task id> | <FOLLOW: active/inbox path or ASSIGNMENTS item or 'none'>
+    DONE: <same what> | <commit or file:line>
+
+- Discharged by a later `DONE:` line with the same what (exact text, whitespace normalised) or by a FOLLOW that passes the follow-up check; otherwise debt `<who>: OWED <what> (<file:line>) has no follow-up`. In theory/ an OWED line replaces a "[pending]" label.
