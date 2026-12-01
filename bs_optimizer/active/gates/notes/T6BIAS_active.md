@@ -185,3 +185,10 @@ SIGN gate=T6BIAS role=active rule=R-H00 verdict=PASS by=active_admin:am4 contrac
 ROW: PASS
 SIGN gate=T6BIAS role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=999391c0199041be68efb84df755018e items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5 delta on 999391c0: S7 one- vs two-sided call, R-H6(c) action rule, floor provenance; knowledge km3 on the numbers, K-W9, K-W10; closed cm on ending the task and the MISS-ROUTED line; W-A5 fallback routing line or tm5's one-sided ruling)
+
+## T6BIAS result-from-logs rev 1.1 (am4-proposer fork, 2026-11-30 18:36)
+RULES_AT: 7d8eaea HEAD: 188ba98 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1836_active-admin_T6BIAS-result-from-logs-rev1.1.md md5 25392a3dba73138fbf25c353edae4827
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: whether the estimator's own early bias can account for OHCE's early result (fixed gain ahead at k = 100, +0.0352, SE 0.0097, positive = fixed better; OHCE_RESULT.md 338296cc L4).
+Proposer note: answers cm S1 by fix (b) (tm5 round-7 Ruling 1 cited, S7 sidedness fixed at 060d416 before the readout); DECISION line restated so the gate's last DECISION is the note's own text (cm FORMAT, gate_check L766–768). Re-check: closed (S1), theory (confirm the citation of its Ruling 1/2 and the WHY-OPEN line); knowledge and active carry unless their areas are judged touched (numbers unchanged except the derived ≈0.0003 and 2.3–5.6×, both km3's own).
