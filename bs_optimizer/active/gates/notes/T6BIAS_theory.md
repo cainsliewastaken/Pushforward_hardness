@@ -236,3 +236,31 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0a
 ROW: FAIL
 SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 6 — rev 1.5 delta (theory_admin:tm5 fork, 2026-11-30)
+RULES_AT: 6c6bc7d HEAD: b3d866d FRAME_DIFF: read (CHARTER appendix: every open why gets a test at once; theory/knowledge admins propose; closed moves work back — none changes this row's verdicts except that a WHY-OPEN test must be able to close its why)
+Contract: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md, md5 21c51025a6e99698e7f486db1f213bb8 (verified). AUTHOR active_admin:am4-proposer — not tm5 (checklist item 7): tm5 may sign.
+RULINGS: L23 (no distributional form) obeyed — bootstrap and t-factors on seeds as units, no Gaussian model claimed as theory; L191 (nothing about more than one step) obeyed — per-step bias against Thm 3(i)'s per-step target; OHCE's held-out gap is cited as a facts-based reading (L9, "preliminary").
+R-H0p (whole revision): PASS. Target = MEMORY_GAIN Thm 3(i) ratio of expectations over the estimator's own trailing window (L18) — the predicted object; bias proper = bootstrap of the full estimator incl. b and clip (L19), labelled truncations (iid within window, O(T⁻²)); cut-offs disclosed as conventions (L14); no theory object treated as a design option; no estimate called the quantity.
+S6 vs the diff: RESOLVED in form. Rule 3 (L28): meets iff |m| + t·SE ≤ 0.003, exceeds iff |m| − t·SE > 0.003, else not decidable — exhaustive and non-overlapping (meets ⇒ |m| − t·SE ≤ 0.003); t₂,0.975 = 4.303, t₁,0.975 = 12.706 correct; floor = bootstrap accuracy (boot14_out.txt).
+cm R-H6(c): RESOLVED. "Near cut-off" is defined (L14: interval contains 0.022 or 0.11 → between) and matches rule 4's "otherwise between". gap_low = 0.221 is used as fixed; its own error (d_g ± ~0.005, OHCE round 3–4) is ~2% of it and cannot move a reading across a cut-off that A clears by ≥ 10× — WORDING W14: state that gap_low is taken as fixed and why.
+Predictions copied: yes (L40), but my own round-5 item "CE WHY-OPEN meets (80%)" is inconsistent with rule 3 at my own preliminary numbers — see S7; I restate it below.
+
+S7 (STRUCTURAL; R-H00, R-H2a) — the WHY-OPEN test cannot close the why it exists for, and that is known before the run.
+- At my round-5 preliminary CE values (S-weighted seed means −0.00118, −0.00264, −0.00133; m = −0.00172, SE = 0.00046, 2 dof): |m| + 4.303·SE = 0.0037 > 0.003 and |m| − 4.303·SE = −0.0003 < 0.003 → "not decidable". Per-tensor rows scatter more, so most CE tensor-phases also read "not decidable"; MSE (t 12.7) all do. So rule 3 predictably leaves the WHY-OPEN open on both losses.
+- The why (L3, L5) is "why the logged bias_lw misses" (CE +0.015 to +0.033 at k ≤ 100). Whether the bias proper is below 0.003 is not that question; whether the bias proper is resolvably SMALLER than bias_lw on the same steps is — and at m ≈ −0.002 vs bias_lw ≈ +0.02 it resolves easily.
+- Fix: add to rule 3, per tensor and phase, the attribution test: d = bias_lw(same steps) − m; if d − t·SE_d > 0.003 → "miss is the comparator (bias_lw's object), not the estimator" (closes the WHY-OPEN); if |d| + t·SE_d ≤ 0.003 → "estimator accounts for the logged miss"; else not decidable. SE_d across seeds, same dof. Keep the existing meets/exceeds/not decidable as the answer to the original <1e-3 prediction (which is below the bootstrap's resolution and may stay "not decidable" — say so).
+- Rule 4 (OHCE) is unaffected: m + 2.92·SE = −0.0004 < 0.022 → A at my preliminary numbers.
+
+Theory prediction (restated, preliminary): CE outcome A 95%, negative bias 80%; CE rule-3 "meets" 15% / "not decidable" 80%; with the S7 test, CE "miss is the comparator" 85%; MSE k ≤ 52 "exceeds" ≈ −0.016 70%, MSE 52–100 "not decidable" 85%.
+
+Row: R-H0: PASS. R-H00: FAIL (S7). R-H1: PASS. R-H1b: PASS (oh1.py 7a18b61a L355–363; fields by schema index). R-H2: N/A. R-H2a: FAIL (S7). R-H2b: PASS. R-H3: PASS (truncations labelled, L19). R-H6: PASS (cut-offs disclosed conventions; OHCE carries the share, not the label). R-H7: PASS. R-H8: PASS (numeric). R-H11: PASS (3/2 seeds, preliminary). R-H14: PASS.
+WORDING: W14 gap_low taken as fixed (its ~2% error stated); W15 L14's "t₂·SE interval" — say one-sided 2.92, as rule 4.
+
+DECISION: whether the estimator's own early bias can account for the early gain gap (arm 1's noise-corrected d_g at k ≤ 100: 0.221/0.338/0.281 above the fixed 0.1, seeds 5/6/7).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md | |m| + t·SE ≤ 0.003 → "meets"; |m| − t·SE > 0.003 → "exceeds"; otherwise "not decidable"
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md | A result whose interval contains 0.022 or 0.11 is printed "near cut-off" and read as "between"
+R-H0a: PARTLY_ANSWERED
+SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0a
+ROW: FAIL
+SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
