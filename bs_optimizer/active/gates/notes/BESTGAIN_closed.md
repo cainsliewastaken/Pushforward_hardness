@@ -60,3 +60,63 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=BESTGAIN role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=1c1b2e4cfde7bf5a406e74c5614d299f items=R-H0c
 ROW: PASS
 SIGN gate=BESTGAIN role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=1c1b2e4cfde7bf5a406e74c5614d299f items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 1.1 delta (round 2), closed row, 2026-11-30 — contract md5 b417f2ee898d84904e373acdc69a598d (rev 1 PASS not carried: active note cbf1ad2, CARRIED roles=none)
+RULES_AT: 1919c28 HEAD: 61824c7 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1811_theory-admin_BESTGAIN-rev1.1.md, md5 b417f2ee898d84904e373acdc69a598d
+Brief: ACTIVE master am4 (socket 913615, ROSTER active role at HEAD 6b90284). Scope: R-H0p on the whole revision; R-H0c/R-H5 on CHANGES items 2, 6, 7; W1–W6 against the diff (rev 1 1c1b2e4c → rev 1.1); row on the changed parts.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim from held/masters/closed/RULINGS.md)
+- L13: - **Batch (§7).** The batch best step is the same formula with the expected objective given what the step sees: the batch, the full kernel, and the uncertainty on each true kernel mode (what a method with perfect memory could track). It has the lowest expected full-data loss given the batch and on average over batches. The expected residual given the batch is an infinite series in the moments of the uncertainty (Theorem 13).
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+- L189: - The per-mode form of the expected residual for cross-entropy.
+- L191: - Anything about more than one step or about the final loss.
+Obeys? L13/L191: BG1 is stated per step in conditional expectation only (L16), the 600-step outcome is a labelled hypothesis (L20): obeyed. L23: per-direction gain routed to OWNER QUESTION, moments only (L17): obeyed. L189: the CE readings are measured grid values, not a per-mode theory claim: obeyed. L21: no damping/fraction input; the cap enters as ρ̂ with labelled cap-set evaluations (L34): obeyed.
+
+## R-H0p (whole revision): PASS
+- BG1 (L16): per-step conditional-expectation claim (Th 9–10), not realised loss: allowed. BG2 (L17): order-1, R dropped, kernel at θ, a corollary of 5W §10.3(b),(c), labelled truncation; W-weighting a labelled design choice (owner yes, CHARTER L409 "Owner answers, 2026-11-30 (design scout)"); per-direction gain → OWNER QUESTION: allowed. BG3 [open → derive]: allowed.
+- 0.1 is SOAP's own 1 − β₁, a reference/comparison constant, not a bar; the decision chooses our design's gain target: allowed. No §8 claim; seeds labelled preliminary (L57).
+- Note for the theory row (not my row): the prediction "J̄(0.468) − J̄(0.1) > 0 resolved at k=300: 75%" (L41) runs against the cited msegap_B_s5 reading at the same MSE k=300 state, +0.0156 (SE 0.0017) where positive means ppool's step decreases more (RUNS L468), i.e. J̄(ppool) < J̄(0.1) there (scale rules differ: η*/line optimum vs the logged fixed c).
+
+## R-H0c / R-H5 on CHANGES items 2, 6, 7
+- Item 2 (CE early k = 60, 100 from an OH1 v4 CE replay, arms 1 and 2, seed 5; L33 (ii)): no CE OH1 v4 state is saved anywhere — $SCRATCH/hn_logs/bso_OH1_v4_ce/ and bso_OH1_v4_T6/ hold logs/json only (no .pt); OHCE's k=100 readout is from held-out logs (RUNS L464), T6BIAS reads OHCE k=100 from logs; F20/A1/P7 states are on published SOAP (θ_150/300/500/550). So the states are new; the difference (no CE per-direction state exists, D4 has none at k ≤ 100 nor on OH1 v4's trajectory) is stated (L33). The trajectories themselves were run (oh1v4_ce_a1/a2_s5, RUNS L370–371; T6 a1/a2 to k=100, L362–363): the replay recomputes them only to save states, which is a reproduction, not a re-measurement. NOT a repeat: PASS. (W7 below: name the replay-proof marker.)
+- Item 6 (M1 (i): OH1 v4 arm 1, MSE, seed 5, replayed to k = 300 with read-only saves at k ∈ {100, 300}; L33): this trajectory was already replayed by msegap_B_s5 (RUNS L468: "Replay proof: 50 held-out points k ≤ 500 equal mse_s5_a1.json … REPLAY OK"), whose states at k60/100/300/500 lack v̂, Q, λ̂ history, windowed moments and G (L29). The difference (the extra saves) and why it can change the answer (K1: saved data cannot give G's action or windowed moments) are stated across L29 and L33, but the contract does not say that (i) re-replays msegap_B_s5's trajectory or cite its replay proof (W8). Not a re-measurement of a logged result: PASS on R-H0c/R-H5. R-H1: see S2.
+- Item 7 (CE late control reuses D4's k = 300 state and cells; L33 (iii)): D4 has NOT run — knowledge/RUNS.md has only d4_smoke_cpu (L470, CPU smoke, "not a result"); $SCRATCH/hn_logs/bso_D4/ does not exist; D4's RUN lines d4_repro_ce / d4_onestep_ce (D4_active.md L95–96) are unrun. So "reused, not repeated" (L33) names an input that does not yet exist, with no RUN label, path, md5 or ordering. Also, D4's cells are its arms A0 g = 0.1 at c, A1/A2 g*_I, A3 g*_{G̃,c*}, on set A (|A| = 1024) over 64 batches (D4 rev 2.2 L21–22); BESTGAIN's own 9-g grid × 2 scale rules on F (2048, seed 31021), 8 batches, is counted at this state in the cost ("grids 5 states × 2 scale rules × 9 g × 8 batches", L45), so the grid is computed there and "its cells … are reused, not repeated" overstates the reuse; the g = 0.1, fixed-c point re-scores D4's A0 cell on another set. FAIL (S1).
+
+## Findings
+- S1 STRUCTURAL (R-H5, R-H1; L33 (iii), L36, L45): the CE late control depends on D4's replayed k = 300 state, and D4 has not run (RUNS: d4_smoke_cpu only; no bso_D4). The contract states neither the dependency nor its order, so M1 (iii) either cannot run or regenerates the state and double-runs D4's replay. Fix: state that M1 (iii) runs only after d4_repro_ce's RUNS row exists, reading its saved k = 300 state by path and md5 (code rule, not a signed value); say what is recomputed there (BESTGAIN's 9-g × 2-scale grid on F) and cite D4's A0 (and A3) cells beside the matching grid points instead of calling them "reused, not repeated"; or, if D4 is not to be waited for, say M1 replays published SOAP to k = 300 itself and why that does not repeat D4.
+- S2 STRUCTURAL (R-H1; L15, L33, L34; concurs with the knowledge row's K3): the grid evaluates J̄(g) with m(g) = m⁻ + gν and u(g) = −G̃⁺m(g) (L15) "at each saved state" (L34), but the save list (L33) has neither m⁻ nor the signed ν per batch (it saves ν² and ς̂² windows). As written the object the grid computes cannot be formed from what is saved. Fix: add m⁻ (the design's memory before step k) and the per-batch signed readings ν_b (or ĝ_b) for batches 41000–41007 to the saves, or state that the grid is evaluated in-run at k before the step, with the same inputs.
+- W1 (rev 1): addressed in intent (reuse), but see S1.
+- W2 (rev 1): FIXED. L29 "read only after msegap_B_s5's RUNS row exists"; the md5s 8ae28255…, 6526b2ff…, e6b5a969…, bc874b96… match RUNS L468; PERFLOP L162–164 cited (L48). The RUNS row now exists (L468).
+- W3 (rev 1): FIXED. L20 "Hypothesis, not evidence (facts-based, §8 L191)".
+- W4 (rev 1): FIXED. L17 "a corollary of MEMORY_GAIN 5W §10.3(b),(c)".
+- W5 (rev 1): PARTLY. L9 "OH5 stays on hold"; L50 still reads "OH1, OH5 on hold (different question)". WORDING: drop "(different question)" for OH5 (M1/BG2 bear on OH5's settle step 1 and its account).
+- W6 (rev 1): FIXED. L9 "(that last is interim, preliminary; OH5 stays on hold)"; L57 "is interim".
+- W7 WORDING (R-H1/R-H13; L32–33): name the replay-proof pass marker for each replay: held-out values at k ≤ 100 equal ce_s5_a1.json / ce_s5_a2.json, and at k ≤ 300 equal mse_s5_a1.json, as msegap_B_s5 printed REPLAY OK.
+- W8 WORDING (R-H5; L33 (i), L45): say that (i) re-replays the trajectory msegap_B_s5 already replayed to k = 500 (REPLAY OK, RUNS L468), only for the extra saves, and cite that row; its ≈ 16 min is the price of those saves.
+- W9 WORDING (R-H5; L34–L36): the grid's (0.1, ppool) pair at MSE k = 100, 300 re-scores msegap_B_s5's paired one-step contrast at the same states; say so and why it can differ (F 2048 vs the 1024 pool, 8 batches, fixed logged c vs η*/line optimum).
+
+## Classification check: CHANGES items 2, 6, 7 are classified STRUCTURAL (L61, L65, L66): correct. Items 8–14 WORDING: correct as far as read (they relabel, cite or restate).
+
+## Row (changed parts)
+- R-H0c: NOT_DONE_BEFORE — no closed/ entry or on-hold item is repeated (C6, C8–C11 untouched; OH1/OH5 on hold, informed not settled; MSEgap followed up, not repeated; D4 a dependency, S1).
+- R-H9: PASS — no closure; "fixed gain until one is derived" interim (L9, L57).
+- R-H14: PASS — new item; no movement.
+- R-H5: FAIL (S1; W8, W9 wording).
+- R-H1: FAIL (S2; S1's "reused" object).
+- R-H3: PASS — order 1, R dropped, kernel at θ labelled (L17, L57); cap-set results [open] (L57).
+- R-H4: PASS — 0.1 is SOAP's own constant used as a reference point; no per-flop comparison.
+- R-H11: PASS — "Seed 5, MSE 2 states + CE 3 states: preliminary" (L57).
+Fixes required (STRUCTURAL): (1) S1: state the D4 dependency and order (d4_repro_ce's RUNS row first; its k = 300 state read by path and md5), say BESTGAIN's grid is computed there and cite D4's cells beside the matching points; (2) S2: save m⁻ and the signed per-batch ν (or ĝ_b), or evaluate the grid in-run.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1811_theory-admin_BESTGAIN-rev1.1.md | D4 rev 2.2's replayed SOAP state k = 300 and its cells (D4 signed, code passed) are reused, not repeated
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1811_theory-admin_BESTGAIN-rev1.1.md | θ, SOAP's v̂, Q_L/Q_R, λ̂ and its history over the T* window, per-direction ν², ς̂² over the T* window, η, η*, cap flag
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1811_theory-admin_BESTGAIN-rev1.1.md | grids 5 states × 2 scale rules × 9 g × 8 batches
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1811_theory-admin_BESTGAIN-rev1.1.md | in conditional expectation per step only, not the realised loss
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1811_theory-admin_BESTGAIN-rev1.1.md | read only after msegap_B_s5's RUNS row exists
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=BESTGAIN role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=b417f2ee898d84904e373acdc69a598d items=R-H0c
+ROW: FAIL
+SIGN gate=BESTGAIN role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=b417f2ee898d84904e373acdc69a598d items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
