@@ -57,3 +57,52 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=D4 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=abf9c96228fba2e4319affd473ebde99 items=R-H0b
 ROW: BLOCK
 SIGN gate=D4 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km2 contract_md5=abf9c96228fba2e4319affd473ebde99 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round 2 (rev 2, 0057e81c…) — knowledge_admin:km2, 2026-11-30 (brief from active master am2, socket 13880, per owner rule 357046c)
+
+Contract: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D4-5W-gain-on-SOAP-rev2.md, md5 0057e81cf2247db5c0a9e52ea8215b8a (verified), committed 56f1cbd. Diffed against rev 1 (abf9c962…).
+
+RULINGS: (verbatim, BEST_STEP.md line numbers)
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: Φ₁ and O4's c* are labelled truncations ("[exact for Φ₁; truncation: order 1, R dropped, kernel at θ, scalar per tensor]"; c* "[oracle; truncation: first order, §10.3(c)]"); no fraction or damping input.
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: no distributional model; the 5W per-direction weighting is "a design choice, not the theory's step (CHARTER L409)", as the owner allowed.
+- L189: "The per-mode form of the expected residual for cross-entropy." — obeyed: χ is not used; Σ̂ is "a stand-in on CE"; F5 labelled "a stand-in with no CE theory counterpart".
+- L191: "Anything about more than one step or about the final loss." — obeyed: one-step only; "end loss §8 L191" cited as not decided.
+RULES_AT: 1a605cf HEAD: 8893e2c FRAME_DIFF: read
+(Frame diff: CHARTER +12, SWARM_SETUP +13 lines — L409 5W weighting allowed as a labelled design choice; L410–411 one pass per directory, active admin runs the pipeline; L412 login-node GPUs for small signed runs. None changes a verdict below; L412 is now cited by the contract.)
+
+### R-H0p on the whole rev 2: PASS
+- Targets: g*_{G̃,c} = tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S)) is MEMORY_GAIN §10.3(b)–(c) as merged ("With c, g* = tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S))"); "This is NOT tr(WP)/tr(WS)" is respected ("the target is §10.3(b)/(c)'s, not tr(WP)/tr(WS)"); §10.4(a) "holds for a diagonal W only and is not used here".
+- Each arm: A0 SOAP's fixed 1 − β₁ (reference, not a bar); A1/A2 the pooled target g*_I (Thm 5) at c / c*; A3 the 5W target at c*. None is called the theory's step or Theorem 12's χ_k; the comparison is at oracle quantities and is labelled "expected but not proved to bound what an estimator … can buy".
+- R: "a step not shown inside by it is 'left R or unclassified'; a non-finite loss stops the run and is classified (L387, L390)" — matches the owner's rulings; r_lin is a labelled estimate.
+
+### Round-1 findings against the diff
+1. STRUCTURAL (c in the target): FIXED. "the step scale c is in every target (§10.3(c)); c's values printed" (CHANGES 1). Re-derived: §10.3(b) with d̃ = −c·G̃⁺m gives E[Φ₁ excess] minimised at tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S)) — matches. The rule now reads A3 − A2 at the same oracle scale c* ("Weighting effect = A3 − A2 (the rule)"), so the step scale is common and the comparison isolates the weighting; scale (A2 − A1) and memory (A1 − A0) effects are reported separately. c values checked against soap.py L178–182 (step_size = lr·√(1−β₂ᵗ)/(1−β₁ᵗ); linear decay 0.025·(1 − k/600) = 0.01875, 0.0125, 0.00417, 0.00208, bias factors ≈ 1 at k ≥ 150): match "0.0188, 0.0125, 0.0042, 0.0021". The ratio prediction is restated against g*_{G̃,c*}.
+2. WORDING (g*_I beside F5 / OH1 v4): FIXED — "g*_I beside F5's range and OH1 v4's CE ppool readings (flag a mismatch beyond the half-split error)".
+3. WORDING (cost): FIXED and checked against FL1 (knowledge/soap/FACTS.md L546; 1 F = 150994944 flops). Per state: x on D 96 F + projection 2.4e4 F + 64 × (3 + 100 + 128 = 231 F) = 1.48e4 F ⇒ 3.89e4 F; four states 1.56e5 F; plus replay 550 × 4.14 = 2.28e3 F ⇒ 1.58e5 F ≈ 2.39e13 flops. Matches "total ≈ 1.6e5 F ≈ 2.4e13 flops". The fourth state adds ≈ 3.9e4 F (≈ 5.9e12 flops) and changes no prediction (k = 150 is outside the rule).
+4. WORDING (labels F5, F20; R5, R10): FIXED — F5 "rate 0.02 not 0.025, a stand-in with no CE theory counterpart, 1 seed, preliminary"; F20 "1 seed, 2 states, preliminary"; OH1 v4 CE tie "+0.0043, SE 0.016, 3 seeds; sign changes across seeds, R10" (R10's per-seed −0.0229 / +0.0333 / +0.0026, mean +0.0043 ✓); R5 cited.
+5. WORDING (TF32, set md5s, overlap, k = 550): FIXED in substance — "Set md5s printed"; "overlap with D, A and the batches checked and printed"; "k = 300, 550: replay identity only (no pinned value), stated". The md5 of each drawn set names it whatever the TF32 path (KG2), so this meets the R-H12 need.
+6. WORDING (Σ, χ, "upper limit"): FIXED — "Σ̂ … the E1-type within-state estimate of Cov ξ, a stand-in on CE"; "χ not used"; "upper limit" replaced by "expected but not proved to bound".
+
+### R-H0b: PARTLY_MEASURED (unchanged)
+- The 5W target at SOAP's G̃ has not been measured anywhere (knowledge/, RUNS.md, active/inbox observations, OH1 v4 / MSEgap logs searched in round 1; nothing new since). Related facts are cited with their labels (above). The OH1 v4 CE ppool readings exist as RUNS rows (L370–379), not facts, and the contract uses them only as a printed side-by-side.
+
+### R-H0b+: PASS
+- The design's estimators are oracle quantities, printed beside the measured pooled gains (F5, OH1 v4 CE readings) with a mismatch flag; the projection now has range and normal-equation residuals with INVESTIGATE markers (normal-equation residual > 0.1, ‖(I − Π)x‖/‖x‖ > 0.05), which addresses P7 item 2's unconverged-CG failure (RUNS L447: 11 of 15 solves at the 2000 cap) on this side.
+
+### R-H2: PASS — r_lin, c*, Φ₁, Σ̂, G on D, x on D are each labelled estimate / truncation / stand-in.
+### R-H11: PASS — "1 seed, 4 states (3 in the rule), CE, single-problem, preliminary"; the decision is interim (stage 2 opened or not).
+### R-H12: PASS — new bench/d4_onestep.py "md5 at commit"; output dir $SCRATCH/hn_logs/bso_D4/; set md5s printed; θ_150 / θ_500 md5s and the k = 500 held-out value pinned; REPRO OK on the login GPU per L412.
+### R-H14: PASS — new item; OH5, OH1 v5 not moved; arm A0 named as OH5's settlement step 1 "and does not settle OH5".
+### R-S1: PASS — "Gauss–Newton G" for CE (not "curvature"); weight-basis gains; χ not used.
+### R-S2: PASS.
+
+### New findings (WORDING only, none blocking)
+- W7: "F20: ≈ 26 s per 250-product solve on 1024 rows" — not in fact F20 or a RUNS row; give the log path or label it an estimate (wall time only, no decision rests on it).
+- W8: "TF32 as F20's path" — F20's θ_500 replay (a1late_state.py) and its set draws (a1s3_split.py) ran on different TF32 settings (KG2); state the flag per draw (replay; sets D, A, batches) in the printed provenance, beside the set md5s.
+
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | whose per-mode form is proved for squared error only (BEST_STEP §8, line 189), so on CE it has no theory counterpart
+DECISION: whether D4 stage 2 is opened (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run)
+R-H0b: PARTLY_MEASURED
+SIGN gate=D4 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0b
+ROW: PASS
+SIGN gate=D4 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
