@@ -188,3 +188,29 @@ SIGN gate=S5COMMON role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 c
 
 (format only, knowledge_admin:km3, 2026-11-30, coordinator request; no verdict change)
 QUOTE: bs_optimizer/knowledge/soap/FACTS.md | - **Design cost per step** (series_flops, F): r_lin 3.0, k12 30.5, k24 72.0, carry 10.6, k32 106.3.
+
+## Rev 1.3 delta (knowledge_admin:km3, 2026-11-30; contract 2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md, md5 d247152572e4988bb68a4a529859bc6a, verified)
+RULES_AT: e804811 HEAD: a519f0d FRAME_DIFF: read (CHARTER +4: GPU-node rule, restart line; SWARM_SETUP restart line 400k; none touches this row)
+- R-H0p (whole rev 1.3): PASS. The self-numerator problem (O4 survey 516ce0dc + addendum e1a28978; s5c_readout.py L363–379, L336–343) is removed, not labelled away: D3 and D6-a/b now take the independent numerator ḡ_D (set D, seed 31001), directions and denominators unchanged. Capped steps stay "cap-set (estimate; may have left R)", never read as answers; P1/P2 enter S4 only after BESTGAIN. D6 readings remain conditional on the ppool gain (BESTGAIN). No ranking of published optimizers (S is a yardstick).
+- Already measured? NOT_MEASURED at common states with an independent scale. The cited inputs check: D3's η*_D/s_A 0.76–1.23 (our D3 fact; D6 W12); the D6 TEST (capped 0/32 at η_D, 4 CPU-stream batches, no SE; held/D6/test_etaD). Neither gives per-flop pairs on common batches.
+- R-H0b+ / R-H12, states (item 3): the four reused states match by md5sum and by replay.log's STATE SAVED lines: k150 5cdec3c8e22cdb2cd93a933d38d86dd5, k300 ce8098602bb46a914919a7dd4d81d90f, k500 e5fc3049803e01c81a104c6176cd5674, k550 2458422d398713503f5bdca2caeb74a1 (bso_S5C/s5c_ce_s5/states/, replay.log L18–26; k=150 and k=500 STATE MATCHES F20, max rel 0.00e+00; provenance_replay.txt "S5C REPLAY OK", PROVENANCE UNCHANGED; ALLDONE 489 s). The saved shadow lines (g_a, g_b medians per state) are in the same log, so the D6 shadow is read from the states as stated. PASS.
+- R-H12, cost (item 5): recomputed 304 F builds + 9 readings × 128 F = 1456 F per (state, batch); × 32 = 4.66e4 F; + ḡ_{D1}, ḡ_{D2} ≈ 4 × 1e2 F + Σ̂ 0.7e3 F → ≈ 4.8e4 F ≈ 7.2e12 flops; wall ≈ 4.8e4 × 2.9 ms ≈ 2.3 min (OH1v4MSE_theory L116). Matches. The cap depends on u only, so one cap per (candidate, state, batch) serves both halves. PASS.
+- Seeds: s5c_readout.py L87–88, L206–220: F 31021, D 31001, scored 41000–41007, Σ̂ 41008–41063, each its own torch.Generator on DEV (GPU, TF32 off), training pool 555 + 1000(SEED−5), held-out 77+SEED; overlap printed (L228–231). Unchanged from rev 1.2 apart from D's second use as the numerator set; D₁/D₂ are index halves of one fixed draw. Disjoint. PASS.
+- R-H2: PASS (cap labels as estimates). R-H11: PASS (1 seed, CE, single problem, preliminary). R-H14: PASS (new content). R-S1, R-S2: PASS.
+- W1 (rev 1.2): applied (rev 1.3 L31).
+- Standing triggers: none new.
+- Knowledge debt (for after the hold): the successful replay s5c_replay_ce_s5 exit=0 (done.txt L199/L200, login01) has no RUNS row; L501 is the stopped exit=143 attempt (done.txt L194).
+
+WORDING:
+- W2: the States line cites "done.txt L194" for the replay; L194 is the stopped exit=143 attempt. The successful run is done.txt L199/L200.
+- W3: "the readout's generator" for D₁/D₂: name it (GPU torch.Generator, TF32 off, s5c_readout.py L206–208), since D6's TEST drew on the CPU stream.
+- W4: c_num is charged per step in C_i while ḡ_D is one draw per state in the run; say C_i prices a design's per-step fresh numerator (≈48 F for 512 sequences under FL1), not the run's compute.
+
+VERDICT: PASS (knowledge row). No STRUCTURAL; 3 WORDING (W2–W4).
+
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | - **Design cost per step** (series_flops, F): r_lin 3.0, k12 30.5, k24 72.0, carry 10.6, k32 106.3.
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+R-H0b: NOT_MEASURED
+SIGN gate=S5COMMON role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km3 contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0b
+ROW: PASS
+SIGN gate=S5COMMON role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
