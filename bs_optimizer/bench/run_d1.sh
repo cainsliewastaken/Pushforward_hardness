@@ -17,6 +17,7 @@ OUTD=${YOUT:?YOUT (new directory) required}
 [ -e "$OUTD" ] && { echo "ABORT: $OUTD exists (never overwritten)"; exit 3; }
 P="${OUTD}_provenance.txt"
 [ -e "$P" ] && { echo "ABORT: $P exists"; exit 3; }
+mkdir -p "$(dirname "$OUTD")" || { echo "ABORT: cannot create $(dirname "$OUTD")"; exit 3; }   # r26c: parent of YOUT, the provenance file and the log
 CONMD5=62a588cb2c9641e18a9623e25661e0c6
 CONTRACT=bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md
 IMG=nersc/pytorch:26.01.01
