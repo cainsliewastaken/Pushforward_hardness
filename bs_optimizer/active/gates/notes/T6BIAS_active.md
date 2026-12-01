@@ -163,3 +163,7 @@ SIGN gate=T6BIAS role=active rule=ROW verdict=BLOCK by=active_admin:am4 contract
 CONSOLIDATED: PENDING (theory tm5 delta on S6; closed cm on item 2; knowledge km3 on the boot14/clipfrac numbers; active BLOCK on R-H6(c): outcome B's action rests on the underived 0.5·gap_low)
 CARRIED-NOTE (am4 row fork, after the coordinator's update): closed signed rev 1.5 directly (cm, R-H0c NOT_DONE_BEFORE, ROW PASS on 21c51025, commit 3109e62), so closed needs no carry; the CARRIED roles=none line above stands for knowledge (new boot14/clipfrac numbers, R-H12, km3 delta needed). Theory: tm5 has a rev-1.5 row in the working tree (T6BIAS_theory.md L245–262, uncommitted): ROW FAIL on S7 (rule 3's WHY-OPEN test predictably "not decidable"; add the bias_lw − m attribution test); tm5 rates R-H6 PASS where this row FAILs it on outcome B's action. A block from any admin stands (charter §7, overlap intended); both findings go to the proposer in one batch.
 CONSOLIDATED: PENDING (theory tm5 FAIL S7, to commit; knowledge km3 delta on the boot14/clipfrac numbers; active BLOCK R-H6(c) on outcome B; closed PASS on 21c51025)
+RULES_AT: 7d8eaea HEAD: 1fc3ef6 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1829_active-admin_T6BIAS-result-from-logs.md md5 66a1b58127b1dfb4bc33942c18e08c2b
+AUTHOR: active_admin:am4-proposer (fork)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1829_active-admin_T6BIAS-result-from-logs.md md5 999391c0199041be68efb84df755018e
