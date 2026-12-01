@@ -56,3 +56,35 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=T6BIASMSE role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=bb4498778f137a5659435097ab6edd3f items=R-H0b
 ROW: PASS
 SIGN gate=T6BIASMSE role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=bb4498778f137a5659435097ab6edd3f items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Result note (2026-11-30_1844_active-admin_T6BIASMSE-result.md, md5 a6cfb9b5092f3727ffdba110dcecaa79, commit 6a74dba): knowledge row, km3 fork, 2026-11-30
+RULES_AT: e804811 HEAD: 2383f80 FRAME_DIFF: read (CHARTER: closed admin moves work back into active; master restart line ~400k; SWARM_SETUP 88bf914 restart line. Neither changes this row's items)
+- md5 of the note verified (a6cfb9b5…).
+- R-H0p (whole note): PASS. bias_lw and m are labelled readouts of the logged runs (2 seeds, preliminary, single problem); decisions are stated per E12-type margins at dof 1 (two-sided t₁ = 12.71 vs the 0.003 floor); no theory result from a stand-in; the cause is tested per step (comparator vs estimator) before any path reading; no ranking; the k ≤ 52 reading is sent to the theory admin as an observation, not a theory result.
+- R-H12 / R-H0b, every number (md5sum run by this fork):
+  - script `held/T6BIASMSE/check_k100/match_mse_k100.py` a6f287646c1030c7c8706e93b7a56838; diff `match_mse.diff` cfbc0ad2f652f88bf6479d11e348668f (only KMAX replaces 52 at L18/L25, plus a header comment); tm5's `theory5/T6BIAS_res_check/match_mse.py` 881c13e96dda34f8cc8e27fba3a8a17d: MATCH note L8, L11.
+  - inputs mse_s5_a1.json a0bf2041cd0c170d2de88d482634c52c, mse_s6_a1.json 18d2a1a16840bfcb454a011b365f0909 (= RUNS L387/388): MATCH L12.
+  - out_k100.txt 0b3e080bc13a31e15ce683832ab53b61, out_k52.txt 9846b8a3c436917cf6f75a1a42acd537: MATCH L13.
+  - out_k52 last 4 lines = tm5's match_mse_out.txt (53a3a2bfd92840075fc0c464a5d23f56) L1–4 digit for digit; = RUNS L489 (+0.13075 SE 0.00226; +0.07446 SE 0.03954): MATCH L14, L24 (margin +0.10202 → "+0.102").
+  - k ≤ 100 table, out_k100.txt: matched median d −0.0171 / −0.04327, mean −0.03019, SE 0.01308, two-sided −0.19641 (L9); matched S-wtd +0.00722 / −0.01589, mean −0.00433, SE 0.01155 (L8, L6); as-note −0.01296 / −0.0365, mean −0.02473, SE 0.01177 (L7): MATCH note L20–22.
+  - m_med −0.00624 / −0.00724, SE 0.00050; blw_med −0.02335 / −0.0505 (out_k100 L1–4): MATCH L15, L23.
+  - logged bias_lw: bso_OH1_v4_mse/summary_v4.txt (c356eea40f7d259b421d5666f96d33e0) L34 "median -0.02395", L124 "median -0.0648": MATCH L3, L15. Ratios: s5 0.02335/0.02395 = 0.975 ("2.5%"), s6 0.0505/0.0648 = 0.779 ("22% smaller"): MATCH.
+  - MISS-ROUTED line (L28) values rounded from the same lines: MATCH.
+  - Fact search verdict: MEASURED (the note is the measurement; nothing in knowledge/ answered it before; the k ≤ 52 rows are cited, not re-measured).
+- The s6 gap (−0.0505 recomputed vs −0.0648 logged): labelled "unexplained here … not used to decide" (L15) and "Open, labelled" (L30), with both values and sources. Strictly d at s6 IS computed from the script's −0.0505 (am4's own active note L75 says the same). Does the decision depend on it? Substituting the logged value shifts d_s6 by −0.0143: matched median d −0.0171 / −0.0576, mean −0.0373, SE 0.0202 at dof 1, two-sided margin ≈ −0.295 vs 0.003: still not resolved, routing unchanged. So WORDING, not STRUCTURAL.
+- R-H0b+: N/A (no design estimator; no reader).
+- R-H2: PASS (no R quantity). R-H11: PASS (2 seeds, dof 1, preliminary, single problem stated L17). R-H14: PASS (each revision changed the test; L35). R-S1: PASS. R-S2: see K-T7.
+- Earlier K-T1–K-T5: superseded by this result note (rev 1/1.1 withdrawn); K-T1 (call d not bias_lw) is respected here (L17 "d = bias_lw − m"); K-T4 label present (L17); K-T5 DECISION line present (L4).
+- WORDING (non-blocking):
+  - K-T6: L15/L30 say the s6 gap is "not used to decide", but d_s6 uses the script's −0.0505; say so, and add that with the logged −0.0648 the decisive row stays unresolved (mean −0.0373, SE 0.0202, margin ≈ −0.295).
+  - K-T7: L25 "m is 15–27% of bias_lw's size" is 14–27% (0.00724/0.0505 = 14.3%; 0.00624/0.02335 = 26.7%); say against which bias_lw (recomputed).
+  - K-T8: L13 "Both exit 0": no exit file in check_k100/; cite where the exit status is recorded, or drop it.
+- Standing trigger: the s6 reproduction gap is an unexplained difference between a recomputation and a logged estimator readout, with no WHY-OPEN or test (T6BIAS_theory.md, T6BIASMSE notes, active/inbox searched). It does not bear on a design now (DECISION: no reader), so it is reported to the active master, not filed.
+- RUNS row: none existed for this CPU check; written at knowledge/RUNS.md (t6biasmse_check_k100).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md | the s6 gap is unexplained here and is labelled, not used to decide.
+DECISION: Reader: none. The test closes or routes the open why oh1v4mse_T6_bias for the two logged MSE runs (CHARTER L427); no design reads the MSE estimator bias (D4's MSE leg is held, BESTGAIN reads the gain target).
+R-H0b: MEASURED
+SIGN gate=T6BIASMSE role=knowledge rule=R-H0b verdict=MEASURED by=knowledge_admin:km3 contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H0b
+ROW: PASS
+SIGN gate=T6BIASMSE role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
