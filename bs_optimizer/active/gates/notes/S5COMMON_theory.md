@@ -184,3 +184,13 @@ QUOTE: bs_optimizer/theory/ESTIMATORS.md | B batches (arms) drawn iid, each scor
 Scoring of s5c_replay_ce_s5 (tm5, COORD term 2): log $SCRATCH/hn_logs/node/s5c_replay_ce_s5.log ends after the provenance header (REPRO/CONTRACT/PINS OK, no REPLAY or STATE SAVED line); stopped by the coordinator, nothing measured.
 SCORED: s5c_replay_ce_s5 | pass REPLAY OK k=10,20 and STATE SAVED (contract L76) | none: stopped by the coordinator after 23 s (exit 143; one-node rule, FL31) | missed | no prediction tested; rerun under the same RUN line
 MISS-ROUTED: s5c_replay_ce_s5 | no task: coordinator stop, FL31
+
+## Scoring s5c_replay_ce_s5 (theory_admin:tm5, 2026-11-30, COORD term 2)
+Read in full: $SCRATCH/hn_logs/node/s5c_replay_ce_s5.log (exit=0; REPLAY OK k=10,20; STATE MATCHES F20 k=150 and k=500 max rel 0.00e+00; REFERENCE MD5 OK k=500 abecb63c…; STATE SAVED k=150 5cdec3c8…, k=300 ce809860…, k=500 e5fc3049…, k=550 2458422d…; ALLDONE replay 489s; PROVENANCE UNCHANGED; S5C REPLAY OK). Installed s5c_readout.py md5 9865e328… = my traced version. Contract rev 1.2 RUN PLAN L76: pass `REPLAY OK k=10,20`, `STATE SAVED k=… md5=…`; stop `REPLAY MISMATCH` — all pass markers printed, no stop marker.
+SCORED: s5c_replay_ce_s5 | REPLAY OK k=10,20 and STATE SAVED k=… md5=… (rev 1.2 RUN PLAN L76) | S5C REPLAY OK; REPLAY OK k=10,20; states 150/300/500/550 saved; k=150 and k=500 = F20 exactly (max rel 0.00e+00); 489 s; provenance unchanged; $SCRATCH/hn_logs/node/s5c_replay_ce_s5.log | held | replay passed as predicted
+
+Labels carried to s5c_readout_ce_s5's scoring (COORD term 2):
+1. D6-a/b rows: "conditional on D6's scale result". The D6 candidates' scale is η* = −a₁/uᵀGu with a₁ = ⟨mix, u⟩, u = −P̃·mix (s5c_readout.py L376–379, = d6_onestep rev 4.6's self-projection numerator, bench_d6_onestep.py L489–492), which D6's scoring and d6_test_etaD showed sends every arm to the cap (32/32) where the capped steps raise L_F; D6 rev 4.7/4.8 adopts the ḡ_D numerator. S5COMMON's D6 rows are therefore read at rev 4.6's capped scale.
+2. D3 row: "η*_B overshoots per D3" (D3_theory.md scoring: m·u/g_D·u = 5.7–17.6; am4's survey 516ce0dc; S5COMMON's D3 row at the cap, RCAP_D3 = 1.0, s5c_readout.py L336–343).
+3. Existing labels stand: W-C3 (D3 rows and P1/P2 "conditional on D3's batch-scale result: D3's step is cap-set at ρ̂₃₂ at every state") and "conditional on the ppool gain: open T6BIAS and BESTGAIN" on D6 rows (printed in the replay log header, L32).
+So P1–P3 compare capped candidates; any settle is a reading of capped steps, not of the designs' intended scales.
