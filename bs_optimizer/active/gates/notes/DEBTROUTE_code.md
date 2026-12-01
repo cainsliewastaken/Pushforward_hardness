@@ -87,3 +87,69 @@ Musts:
 3. After the fix, rerun both versions in a clone and attach the diff of outputs, showing only the intended theory lines.
 
 CODE: FAIL
+
+## r2 delta review — 2026-11-30 (code_auditor:cam expert fork; brief COORD term 2, HEAD 12faefa)
+RULES_AT: 1919c28 HEAD: 12faefa FRAME_DIFF: read
+Scope: staged $SCRATCH/hn_logs/held/machinery/debt_theory_route/debt_check.py md5 36aac1ca2fec7673f61d3f32ba19d42b against debt_check.py.orig md5 51b8b7731d3fa278a5e8412941b9a4c4 (= installed bs_optimizer/node/debt_check.py, verified). Rule: SWARM_SETUP L51 "The theory admin routes every miss" (01df7ea) and CHARTER L427 (one-line WHY-OPEN with TEST).
+Frame diff 1919c28..HEAD: CHARTER (+40) and SWARM_SETUP (+37/−2) read; only SWARM_SETUP L51 bears on this audit.
+
+### (a) md5s and diff
+- Both md5s verified. The diff against .orig is one new block, staged L130–L158. The coordinator block (L113–L128) and the WHY-OPEN TEST-file block (L160 on) are unchanged.
+- Against r1 (eda0b32a):
+  - the r1 block is replaced;
+  - SCOREDLINE is imported from node/mech_common.py (L136–L137);
+  - only *_theory.md notes are parsed (L141);
+  - the last counting line per label decides missed (L146, L151);
+  - routing counts only MISS-ROUTED or the one-line WHY-OPEN … | TEST: <file> with an existing file (L154–L157).
+
+### (b) Parse against the gate
+- **Pattern.** mech_common.py L26 SCOREDLINE is byte-identical to bench/gate_check.py L503. The label is the first word, normalised the same way.
+- **Cells.** The held/missed whole-cell test at staged L145 and L151 is the gate's (gate_check.py L796).
+- **Notes read.** The gate reads SCORED lines only from the task's own `_theory.md` (gate_check.py L794, texts["theory"]). At 12faefa no counting SCORED line sits in a non-theory note (0 found), and no label appears in two theory notes. Reading `*_theory.md` only is therefore consistent with the gate.
+- **FAIL: last line wins.** The gate's `scored[label] = l` (gate_check.py L797) keeps the last line only to answer "is this run scored": a held line and a missed line both satisfy it. The gate has no "missed" rule, so last-line-wins is not the gate's rule for misses.
+  - Because the label is the first word, several distinct predictions can share one label. P3_theory.md L147–L153 holds seven "SCORED: P3 derivation | …" lines, H H H M M M H.
+  - L150 (item 3 second dropped term), L151 (item-1 Gaussian table) and L152 (T ≳ 130) are three distinct missed predictions. L153 ("t3: pooling forced; item 3 | held") is another prediction, not a re-score of them.
+  - P3 has no MISS-ROUTED or WHY-OPEN line in any theory note. r2 drops it, so a real unrouted miss goes unreported.
+  - SWARM_SETUP L51: "Every `SCORED: … | missed` label needs … either `WHY-OPEN` with its TEST or `MISS-ROUTED`". A label with any missed counting line needs routing. That is r1's "a miss stays a miss", which r1 said to keep.
+  - The other 6 missed-then-held labels (OH1r3_diag_a9_s5, OH1r3_s1_a7_s5, OH1r3_s1_a8_s5, d6_replay_ce_s5, msegap_A_s5, s5c_replay_ce_s5) are all routed, so P3 is the only difference.
+
+### (c) Routing-line rule
+- **MISS-ROUTED** (staged L154): counted when it is column-0 in any *_theory.md. "By the theory admin" is established by file path only.
+  - A coordinator or other-role MISS-ROUTED line written into a _theory.md note would count. Example of such text in a theory note today: "MISS-ROUTED: msegap_A_s5 | no task: launch error, logged as coordinator failure FL19".
+  - Auto lines for runs with no result are allowed by CHARTER L423. Notes carry no per-line signer, so this residual is stated, not a must.
+- **WHY-OPEN** (staged L156): `^WHY-OPEN: <label> \|[^\n]*\|\s*TEST:\s*(\S+)`.
+  - `\s*` matches newlines, so a WHY-OPEN line ending in "|" followed by a separate "TEST: <path>" line would count. That contradicts the block's own comment ("a separate TEST line never counts", L135) and SWARM_SETUP L51/CHARTER L427.
+  - No current note does this; the P6_aux and p7 two-line forms do not end in "|", and are correctly flagged.
+  - Must: use `[ \t]*`.
+- **TEST path** (staged L147–L149): resolved from the repo root, or taken as-is if absolute, with no realpath check.
+  - Any existing file discharges the debt, e.g. `TEST: bs_optimizer/CHARTER.md`, `/etc/hosts` or `../x`. CHARTER L427 says `TEST: <active/inbox file>`.
+  - Read-only, so this is not a safety risk, but it is a rule hole.
+  - Must: accept only a path whose realpath lies under <repo>/bs_optimizer/active/inbox/. That includes inbox/merged/, and every current TEST is under bs_optimizer/active/inbox/.
+- **R-H2b diagnosis.** debt_check does not check it, which is consistent with §0c. L51's "debt_check flags missing lines" is applied to the lines with a defined format: WHY-OPEN with TEST, and MISS-ROUTED. The diagnosis has no line format and stays with the theory/closed audit. The block comment should say so (should, not must).
+- **Search scope.** WHY-OPEN and MISS-ROUTED are searched across all theory notes, not "its task's _theory.md note". Labels are unique across notes today, so this is harmless (should).
+
+### (d) Execution, read-only
+- Setup: `git clone --shared` at 12faefa into $SCRATCH/hn_logs/held/masters/experts/code/forks/debtroute2/clone. Both versions were run with only the REPO line repointed, `python3 -I`, on CPU on login05, 4 min 43 s each on the scratch FS.
+- Both exited 0 with "DEBT FOUND (coordinator, theory)". The real repo, notes and node files were not written.
+- My own parse of the committed theory notes gives 143 labels and 56 missed by the last line (63 labels with any missed line).
+- The diff of the outputs is exactly the 13 new theory lines; nothing else differs. Found:
+  - OH1_T6, OH1r3_s1, a1s3 (gate-parsed misses, no routing line);
+  - P6_aux_ce, P6_aux_mse (two-line WHY-OPEN plus TEST form);
+  - oh1v4mse_a1_s5, oh1v4mse_a1_s6, oh1v4mse_a2_s5, oh1v4mse_a2_s6, oh1v4mse_paired_s5, oh1v4mse_paired_s6, p7i2_solve_k500, p7r5_item2 (the WHY-OPEN middle cell names a file, but the TEST cell is absent or is not an existing file).
+- P3 is not flagged (its last line is held), which is wrong per (b). Under the any-missed rule the count is 14 (13 + P3).
+- Coordinator block (L113–L128, unchanged): still uses `^SCORED: (\S+) \|…\|\s*missed\b` over all notes. That is not the gate's parse; r1 must 1 asked for the same parse there too. It is not done.
+
+### (e) Read-only tooling
+- The new block only reads files (open() for reading, glob) and imports mech_common, read-only.
+- It makes no writes, no commits, no network calls and starts no subprocess of its own.
+- The exit code is unchanged (always 0; findings on stdout). An import failure would exit 1, which is sane.
+
+QUOTE: bs_optimizer/bench/gate_check.py | if m and re.search(r"\|[ \t]*(held|missed)[ \t]*(?:\||\Z)", "|" + m.group(2)):
+
+Musts (staged debt_check.py 36aac1ca):
+1. A label is a miss when ANY counting SCORED line for it (SCOREDLINE plus the whole-cell rule, *_theory.md) has a `| missed |` cell, not only the last one. The gate's last-wins only answers "scored at all" (gate_check.py L797). P3_theory.md L150–L152 are three unrouted distinct misses under label P3. Expected count at 12faefa: 14.
+2. In the WHY-OPEN pattern (staged L156), replace `\s*` with `[ \t]*` around `TEST:`, so a separate TEST line can never count.
+3. A TEST file counts only if its realpath lies under <repo>/bs_optimizer/active/inbox/ (CHARTER L427 "TEST: <active/inbox file>"); otherwise it gives a theory debt line.
+4. Apply the gate's parse (SCOREDLINE plus the whole-cell rule) to the coordinator block at L124 as well, as r1 must 1 asked.
+Shoulds: state in the comment that "by the theory admin" = written in a *_theory.md note (auto lines per CHARTER L423 count), and that the R-H2b diagnosis line has no format and is left to the audit.
+CODE: FAIL

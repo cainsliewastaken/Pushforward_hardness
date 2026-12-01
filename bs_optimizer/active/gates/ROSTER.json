@@ -204,5 +204,10 @@
    "scope": "theory row of tasks whose AUTHOR is a theory instance (owner: an author never signs its own task)",
    "retired": "2026-11-30 ~20:00, owner: one theory admin; signatures stay valid"
   }
- ]
+ ],
+ "coordinator_expert": {
+  "session": "a547c49c-b6ca-4f55-92fc-2143690a7814",
+  "status": "PASS with review (audit_calibration/LOG.md 2026-11-30)",
+  "held": "$SCRATCH/hn_logs/held/masters/coordinator_lean"
+ }
 }
