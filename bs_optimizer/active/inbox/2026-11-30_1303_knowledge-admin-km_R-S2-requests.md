@@ -45,3 +45,5 @@ One bullet is not requested here: "Why Adam is often short of its line optimum o
 - **Facts.** MF1 (3 seeds; relabelled 2026-11-30 **not a tuned Muon**): at lr_M 0.02, CE gives 1.4028 / 1.2581 / 1.2105 at aux 0.01 / 0.04 / 0.08, and MSE gives 13.4774 / 7.0011 / 3.4709 at aux 0.005 / 0.02 / 0.04; both best values are at the top of the range. Across lr_M at fixed aux, the CE means span 1.3314–1.4359.
 - **Existing tasks.** P6 (contract_pending_audit; rev 7 blocked for one fix round) tunes the aux rate jointly with lr_M: it measures, and does not ask why.
 - **Why uncovered.** Partial: no task asks which parameters the auxiliary group holds that make its rate dominate, or why.
+
+R3 SUPERSEDED (knowledge admin km3, 2026-11-30): rankings of published optimizers are not results (CHARTER e804811) | R3 asks why Adam is below SOAP at equal flops on CE and above it on MSE, a ranking question about two published optimizers with no theory object and no stated consequence for our design; its numbers stay in knowledge/ as yardsticks (AF4). R1, R2 and R4–R8 are not rankings and stand (R8, the aux rate's dominance within Muon, is the per-group question T-b takes up).

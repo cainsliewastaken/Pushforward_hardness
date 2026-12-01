@@ -9,14 +9,8 @@ Use this page to find things; take every number from the fact it cites [AF1, AF2
 - Published Adam, tuned at 3 seeds at 600 steps: CE 0.02 (mean 1.3748); MSE 0.01 (mean 16.2942), preliminary [AF3].
 - AF1 and AF2 are at the untuned rate 0.003, one seed; AF3 sweeps 0.003 among its rates [AF1, AF2, AF3].
 
-## Strengths
-
-- At equal training flops (828 Adam steps against SOAP's 600), CE: Adam 1.3225 and SOAP 1.3419, a difference of −0.0194 (se 0.0028) with all 3 seeds lower for Adam [AF4].
-
 ## Weaknesses
 
-- At equal flops, MSE (preliminary): Adam 11.9150 and SOAP 10.8754, a difference of +1.0396 (se 0.4762), no seed lower for Adam [AF4].
-- Per step (600 each), Adam's end loss is above SOAP's on both losses: CE 1.3748 against 1.3419, MSE 16.2942 against 10.8754 [AF3].
 - MSE is not monotone in the rate above 0.01 at single seeds (seed 6: 53.0756 at 0.015, 14.1603 at 0.02) [AF3].
 
 ## Measurements (preliminary)
@@ -36,5 +30,10 @@ Use this page to find things; take every number from the fact it cites [AF1, AF2
 - Why Adam's step is often short of its line optimum on CE but not consistently on MSE: A3 stage 2a, at the tuned rates, not yet run (A3's file says so; STATUS.json marks A3 done) [AF1, AF3].
 - Why Adam's early MSE steps go past the estimated edge (`edge_lin` 1.88 at step 25): no task (A2, which covered SOAP only, is done) [AF1].
 - Why the measured gain differs from the fixed $1-\beta_1$ for Adam: no task yet (OH5 concerns SOAP) [AF2, OH5].
-- Why Adam's end loss at equal flops is below SOAP's on CE and above it on MSE: no task explains it; A3 stage 2a (line optima at the tuned rates) covers one part [AF4].
 - Whether Adam's non-monotone MSE rates have the cause of SOAP's: no task (A2, which covered SOAP only, is done) [AF3, F14].
+
+## Yardsticks for our designs (reference numbers, not results; CHARTER appendix 2026-11-30, "Rankings of published optimizers are not results")
+
+- Recorded only to place our own designs; the Adam-against-SOAP ranking question (R3) is superseded under that rule, and paired differences with their SEs are in the cited facts [AF3, AF4].
+- Equal training flops (828 Adam steps, 600 SOAP steps): CE Adam 1.3225, SOAP 1.3419; MSE (preliminary) Adam 11.9150, SOAP 10.8754 [AF4].
+- Per step (600 each): CE Adam 1.3748, SOAP 1.3419; MSE Adam 16.2942, SOAP 10.8754 [AF3].
