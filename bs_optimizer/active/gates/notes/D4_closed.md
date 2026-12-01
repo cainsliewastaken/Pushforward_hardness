@@ -127,3 +127,5 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=D4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0c
 ROW: PASS
 SIGN gate=D4 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+# format: DECISION from committed D4_active.md (contract md5 7f2425ab; no verdict change; closed carries 0057e81c -> 2.3 -> 50d35c88 -> 7f2425ab (D4_active L183, L209)), 2026-11-30
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a)

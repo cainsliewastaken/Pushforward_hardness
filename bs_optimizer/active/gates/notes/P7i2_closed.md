@@ -103,3 +103,5 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=P7i2 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0c
 ROW: PASS
 SIGN gate=P7i2 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+# format: DECISION from committed P7i2_active.md (contract md5 76289b27; no verdict change; closed carries 1b276ac9 -> 1d406bff -> 76289b27 (P7i2_active L162, L185)), 2026-11-30
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), with its τ-spread (not an error bound) and d's bias stated separately, read at one new state under a rule fixed before its data.

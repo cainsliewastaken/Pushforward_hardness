@@ -172,3 +172,5 @@ R-H0b: NOT_MEASURED
 SIGN gate=P7i2 role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km3 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0b
 ROW: PASS
 SIGN gate=P7i2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+(format only, knowledge_admin:km3, 2026-11-30, am4 request for gate rev7: rev 1.7 decision text; no verdict change)
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), with its τ-spread (not an error bound) and d's bias stated separately, read at one new state under a rule fixed before its data.
