@@ -237,3 +237,54 @@ RULINGS touched: BEST_STEP L9 "The only cap is the edge of R ... There is no bal
 
 VERDICT (R-H1b): PASS for the code against the signed contract and the theory; C1 is a STRUCTURAL finding on the contract's count rule (rev 3.2 needed before d3_onestep is read).
 SIGN gate=D3 role=theory rule=R-H1b verdict=PASS by=theory_admin:tm4 contract_md5=f6142a701cdac9e3b7c31d0e0e62b9ee items=R-H1b
+
+## Round 5: D3 rev 3.2 — theory admin tm4 (fork), 2026-11-30, gate round (delta, C1), brief from active_admin:am3 (socket 1205759, verified against ROSTER.json at 2874501)
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1717_active-admin_D3-o4-scale-on-soap-rev3.2.md`, md5 babeda83d0627ba3cf53fcfd71e21a57 (verified); C1 extract `2026-11-30_1717_active-admin_D3-rev3.2-C1-extract.md` read first; diff read against rev 3.1 (f6142a70…). The C1 finding and its fix outline are tm4's own (R-H1b trace above); the fix as drafted is re-derived here, not taken on trust. Not the author.
+RULES_AT: 1708912 HEAD: 1671edd FRAME_DIFF: read (CHARTER/SWARM_SETUP since 1708912 as in the R-H1b trace above, plus derive-don't-recombine (68c9b8f), workers as forks; none changes this row's items)
+RULINGS: BEST_STEP L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — obeyed (every η, s_A and the new η ± SE_η points capped at the labelled ρ̂₃₂, L9, L27); L21 "No damping value, radius or fraction as an input ... no partial sum is a result" — obeyed (the propagation is labelled a truncation, not a result); L23 "No distributional form (no Gaussian) is assumed" — obeyed in the text (no law named); see S2 for where the rule's guarantee silently depends on the law of δ; L191 "Anything about more than one step or about the final loss" — obeyed (L2: one step, end loss not predicted).
+OWNER QUESTION: none.
+DECISION: whether the next design derives its scale by O4 (+0.48–0.72× SOAP per step, DSCOUT rev 2) and gets a training-stage contract; or the gap routes to memory (D4, D6) or to an operator item; or the fixed rate is kept.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | Then the verdict is "left R or unclassified", never "inside"
+
+### R-H0p on the whole revision: PASS
+- Objects, readings and branches unchanged from round 4 (η*_B, η*_m, η*_D: O4's Φ₁ minimiser [truncation: order 1, R dropped, kernel at θ; CE G to order 2]; s_A the capped real-loss line optimum on A; Z rule exact for the ratio of means with Dn > 0 checked first; (c) "not a closure"). New text (L9) is a decision rule on an estimate's range, not a claim about a theory object. No end-loss claim, bar, fraction of R, Gaussian or per-mode weight. PASS.
+
+### C1 against the rev 3.1 → 3.2 diff, derived
+Setting: arm η̂ (η*_m or η*_D) is a set-D estimate of the arm's scale; write η̂ = η + δ with E δ ≈ 0, E δ² = SE_η². The count reads Z(η̂) on F; N(η) = ΔL_F(η) − ΔL_F(1) depends on η through ΔL_F only.
+- **(a) Which "second-order term" and is it the right one.** By Taylor in δ (ΔL_F is analytic inside ρ(u), O5): N(η + δ) = N(η) + N'δ + ½N''δ² + O(δ³). The contract's t₂ = ½|ΔL_F(η+SE_η) + ΔL_F(η−SE_η) − 2ΔL_F(η)| (L9) is the central second difference = ½|N''|SE_η² + O(SE_η⁴) — exactly the magnitude of the second-order term, and its expectation: E[½N''δ²] = ½N''SE_η² is a **bias** of known sign (sign of N''), law-free; the first-order term t₁ = |N'|SE_η is a spread with mean zero. Its variance adds ¼N''²(E δ⁴ − SE_η⁴) = t₂²(k_δ − 1) and a skew cross-term N'N''E δ³, both law-dependent (k_δ, E δ³ of η̂ are not measured). So t₂ is the right object, and its finite-difference step is SE_η-scaled as it should be; the three scores are on the same F sequences, so its own sampling noise is paired and small, but its SE is not printed (WORDING).
+- **(b) The test "t₂ > t₁ → indeterminate" is the wrong rule — STRUCTURAL S2 (R-H2a, R-H0p reading).** Two defects:
+  1. **It removes exactly the arms that recover the headroom.** At the line optimum N' = 0 (s_A maximises ΔL_F along u; on F ≈ A), so t₁ → 0 while t₂ = ½|N''|SE_η² > 0, and the rule marks the arm indeterminate for any SE_η > 0. An arm with η ≈ s_A has R ≈ 1 — the clearest "counts above 0.5" case — and becomes uncountable. So (b-mem) (needs R(η*_D) above 0.5) cannot fire when O4 on set D nails the scale, and (b-op) likewise for η*_m: the rule selects on the outcome. The contract notes the regime ("near the line optimum t₁ → 0, t₂ does not", L9) but draws the wrong conclusion: the side there is decidable — N has a maximum, so η-uncertainty only lowers N, and the question is whether N stays above 0.5·Dn over the band.
+  2. **Where t₂ ≤ t₁ the 2-SE margin is not kept.** SE(Z)² = SE_paired² + t₁² omits the bias (up to t₂ ≤ t₁ ≤ SE(Z)) and the variance t₂²(k_δ − 1). Worst admissible case (t₁ dominant, t₂ = t₁): the margin mean(Z) ≥ 2 SE(Z) leaves (2 − 1)/√(1 + (k_δ − 1)) = 1/√k_δ of the true SE — 0.58 at k_δ = 3, lower for heavier tails. "Read only outside 2 SE(Z)" (L18) is then not true, and how far it fails depends on an unmeasured law (L23 caution).
+  - **Fix (exact in N, law-free in shape, same cost):** drop the linearisation for the count. Score ΔL_F on F at η̂ − 2SE_η and η̂ + 2SE_η (clipped to [0, ρ̂₃₂], flagged) in place of η̂ ± SE_η — the same two extra scores — and let an arm-state **count above 0.5 only if mean(Z) ≥ 2 SE_paired(Z) at all three points η̂, η̂ ± 2SE_η; below only if mean(Z) ≤ −2 SE_paired(Z) at all three; else indeterminate**. This evaluates N, so no derivative and no law of δ beyond the 2-SE band convention the rule already uses; at the optimum the band edges are scored directly (no spurious indeterminacy); a band clipped at 0 (r_η ≥ 0.5) scores N(0) = −ΔL_F(1) and will usually be indeterminate, correctly. Keep t₁, t₂ and SE(t₂) as printed readouts.
+- **(c) The 0.3 limit.** The rationale in the text ("the neglected relative error is O(r_η²) ≈ 0.09, inside the ±10% η precision", L9) governs the wrong thing for the propagation: the linearisation of N in δ fails at SE_η ≈ 2|N'/N''| (t₂/t₁), not at a fixed r_η = SE_η/|η|. But r_η is the right quantity for a different, real condition: η̂ = −ā/b̄ is a ratio of set-D means, and its delta-method SE_η (d3_scale.py :536–543, :609) is itself first order, with relative bias and SE error O(r_η²) (dominated by (SE_b̄/b̄)²). So 0.3 is derived at first order from the stated ±10% η precision (r² ≤ 0.1 → r ≤ 0.32; L18) as **the validity limit of SE_η itself**, and the decision may depend on it (it gates arms) — R-H6 (c) satisfied by that derivation. Keep 0.3 with this reason (WORDING W8 below); under the S2 fix it remains needed, since the ±2SE_η band is only as good as SE_η.
+
+### Rest of the diff
+- P(m) round-trip rel > 1e-2 → INVESTIGATE (L40): applied (tm4 W1). Smoke is a mechanics check, value check is d3_repro (L38): applied (tm4 W2). W6 label applied (L8), but with the ratio named as SE_η/|η| — see W8.
+- No other structural change. Cost: 2 extra F-scores × 2 arms × 6 states × 64 F = 1,536 F ≈ 1.5e3 F; 1.65e4 F × 1.51e8 = 2.49e12 + D terms ≈ 2.7e12 flops (L35): arithmetic checks. The S2 fix moves the two points, cost unchanged.
+- **WORDING (non-blocking):**
+  - W7 (carried from round 4, not applied in 3.1 or 3.2): "per state, 2 SE; no family-wise error claim" next to the 1-seed, preliminary label (L43) (R-S2).
+  - W8: re-word the 0.3 rationale as the validity limit of the ratio estimator's SE_η (first order in r_η, from the ±10% η precision), and the propagation's truncation as "first order in SE_η·|N''/N'|" (not "in SE_η/|η|") (L8, L9).
+  - W9: print SE(t₂) (paired over F) with t₂ if t₂ is kept as a readout.
+
+### R-H7: every quantity the branches read, against open results
+- Unchanged set from round 4 plus N at η̂ ± SE_η (or ± 2SE_η under the fix) on F, same model, same cap. Open misses re-checked (MSEgap / OH1v4 ppool, N̂_eff, T*; p7r5_item2 rho_of; P1_rough; D6 MSE hold): none is read by D3 (no gain estimator, no lag, u normalised before the root test, CE only). PASS.
+
+### Items (rev 3.2)
+- **R-H0:** PASS (Decision L4–L18, Needed? L20–L23, Lookups L45–L46).
+- **R-H0a: PARTLY_ANSWERED** (unchanged: η* exact for Φ₁ by O4; O5; cap E10; E11; E2; not decided: η* against the real optimum here, and the m/G split).
+- **R-H00:** PASS (decision, factor 2 in R, effort small).
+- **R-H1:** PASS (objects and stand-ins labelled).
+- **R-H1b:** N/A for the contract; the code change is owed to the code audit: the two extra F-scores (at η̂ ± 2SE_η under the fix), clipping and flag, the three-point side rule, r_η > 0.3 → indeterminate, P(m) > 1e-2 → INVESTIGATE, printed t₁, t₂, SE(t₂).
+- **R-H2:** PASS. **R-H2a: FAIL** (S2: the range rule removes the arms with R ≈ 1 and keeps the first-order SE where the 2-SE margin can fall to 1/√k_δ; an exact evaluation at the same cost is available). **R-H2b0/R-H2b:** N/A (no runs). **R-H3:** PASS (truncations labelled; W8 corrects the named ratio). **R-H6:** PASS (0.3 derived at first order from the ±10% η precision as SE_η's validity limit; other thresholds disclosed as round 4). **R-H7:** PASS. **R-H8:** PASS (cost 2.7e12 flops, 11–16 min; prediction below). **R-H11:** PASS (1 seed, 6 states, CE, single-problem, preliminary; W7). **R-H14:** PASS (each revision narrows a finding; not a loop).
+
+### Prediction
+- [exact] as round 4: η*_B/η*_m = uᵀG_D u / uᵀG_B u; η*_m/η*_D = m·u / g_D·u.
+- [facts-based, 1 seed] r_η > 0.3 for η*_D at ≥ 1 resolvable late state (35%; ND = 1024 vs the smoke's 16); for η*_m (20%).
+- As written (range rule t₂ > t₁): η*_D or η*_m marked indeterminate at ≥ 1 resolvable late state (60%) — mostly near-optimal arms; branches (u) 50%, (a) 25%, (b-mem) 6%, (b-op) 4%, (c) 15%.
+- With the S2 fix: branches as round 4 — (u) 45%, (a) 25%, (b-mem) 10%, (b-op) 5%, (c) 15%. No end-loss prediction (L191).
+
+VERDICT: BLOCK
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=babeda83d0627ba3cf53fcfd71e21a57 items=R-H0a
+ROW: FAIL
+SIGN gate=D3 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=babeda83d0627ba3cf53fcfd71e21a57 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
