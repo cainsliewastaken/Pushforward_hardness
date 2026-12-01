@@ -113,3 +113,64 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=S5COMMON role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0c
 ROW: PASS
 SIGN gate=S5COMMON role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 1.3 delta (closed row), 2026-11-30, contract md5 d247152572e4988bb68a4a529859bc6a (closed_admin:cm fork; brief from ACTIVE am4, socket 913615 = ROSTER active role at a519f0d)
+RULES_AT: 1919c28 HEAD: e995adf FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md md5 d247152572e4988bb68a4a529859bc6a
+
+Frame diff read in full (CHARTER appendix and SWARM_SETUP since 1919c28): relevant here are "Rankings of published optimizers are not results", "R is not the focus", "One pass per directory per task" / "Structural changes after a pass" (this round is the closed row's area: CHANGES item 3 names closed), "Every open why gets a test at once", and the GPU node rule.
+Chain: my last sign is on rev 1.1 (10825c24, L59–115). Rev 1.2 (5dc5493c) is covered for closed by S5COMMON_active.md L87 (CARRIED roles=closed). The 1.1 to 1.2 diff was re-read and confirms that line: the test rule, caps and costs changed, the D4 note (my W7) and the late-bias cite (my W8) were added; nothing touches a repeat, closure, hold or movement.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed: L9/L21, no radius fraction, damping or trust level as an input; the caps are each candidate's own labelled root-test estimate (k32 D3, k24 D6) and cap-set steps "may have left R" (L31). L191: "This ranks one step at these states, not training per flop" (L2).
+
+## R-H0p (whole rev 1.3): PASS
+- The independent numerator is a labelled stand-in, not the theory's step: "c_num ... is a stand-in for a design's fresh-sequence numerator" (L34); η_D3 is "D3's η*_D numerator with the step's batch denominator" (L27); O4 is exact for Φ₁ only with an independent ḡ·u (L16, citing D3_theory L426, L478).
+- The measured side stays the real loss: "The decision reads the real-loss decrease ΔL_F; Δ₁ is DERIV's order-1 prediction [truncation: order 1, kernel at θ], printed beside it" (L3, L33). My rev 1 S1 stays fixed.
+- Published SOAP is a reference, not a ranking result: "S ... is a reference point; pairs against S are yardsticks, not a result about SOAP" (L9). This is consistent with the owner's "Rankings of published optimizers are not results".
+- The agreement rule (L12) can only withhold a settlement and adds no constant. It is not read as replication: "1 seed, CE only ... preliminary" (L3).
+- No section 8 claim. No distributional model: E12 (b)/(e) conventions are stated as conventions (L11). A non-finite value stops the run, "none is rewritten" (L33).
+
+## Item 3 (closed area): reuse of the replay states, R-H0c / R-H5
+- The states exist and match by md5 on disk (md5sum, this fork): k=150 5cdec3c8e22cdb2cd93a933d38d86dd5, k=300 ce8098602bb46a914919a7dd4d81d90f, k=500 e5fc3049803e01c81a104c6176cd5674, k=550 2458422d398713503f5bdca2caeb74a1. These are the four md5s the contract cites (L22).
+- They were written by the scored run s5c_replay_ce_s5 (exit 0, done.txt L199 runq / L200 login_run, login01, 03:33–03:41Z). That run is SCORED held at S5COMMON_theory.md L190 ("S5C REPLAY OK; ... k=150 and k=500 = F20 exactly"). provenance_replay.txt L74 "S5C REPLAY OK"; L40, L44 "STATE MATCHES F20 k=150/500 max rel 0.00e+00".
+- Trajectory: the states are published SOAP, CE, seed 5, rate 0.025 (provenance header: YLOSS=ce YLR=0.025 YSEED=5), equal to F20's states. That is the trajectory S5COMMON compares on, because every candidate is built on SOAP's memory at these states (L25–29). No trajectory difference arises.
+- Not a repeat: the readout is new (per-flop pairs on common batches, never measured: L17; rev 1.2's readout never ran). The replay is reused, not rerun ("No replay", L13; CHANGES 3).
+- The held readout is replaced, not run. L4 records that the coordinator held rev 1.2's readout before running, because D3's η*_B and D6's self-projection η* sit at the cap. done.txt and RUNS.md have no s5c_readout label, so no result was read from it. It is replaced through STRUCTURAL CHANGES 1–3, a contract change, and nothing is closed (R-H9).
+- R-H14: "Movement history: active since 11-30; stuck loop: no" (L54). There is no STATUS move, and the revision brings a new numerator (new content), so it is not a loop.
+- Citation detail (WORDING W9 below): L22 cites "done.txt L194", but L194 is the killed attempt (exit=143). The run that wrote these md5s is done.txt L199/L200, and replay.log has the matches at L17 and L23, not "L18–26".
+- FLAG, debt for the knowledge row and the coordinator, not this contract: knowledge/RUNS.md has a row only for the killed attempt (L501, "exit=143; output (no result marker)"). It has none for the exit-0 replay that wrote the states. Under SWARM_SETUP §2b (gate v5/v6), the task's next run (s5c_readout13_ce_s5) is refused while an earlier run of the task has no RUNS row. The row should exist before the readout is queued.
+
+## Diff scan 1.2 to 1.3 (closed area)
+- CHANGES 1, 2, 4 (theory/active) and 5 (labels) touch no repeat, closure, hold or movement. Item 5 drops T6BIAS from the conditional label because "T6BIAS has ended". T6BIAS result rev 1.2 reads CE as "provisionally the comparator"; see W10.
+- W6 (rev 1.1): applied in rev 1.2 and rev 1.3. CHANGES 1–5 are STRUCTURAL, including the cost restatement (item 3) and the predictions (item 4). W7: applied in rev 1.2 ("They differ from D4's own cells"), and rev 1.3 keeps D4 "as rev 1.2" (L28). W8: applied in rev 1.2; it is moot in rev 1.3 because the late-bias line left with T6BIAS.
+
+## Classification: PASS
+The numerator (item 1), the agreement rule (item 2), the reuse with cost (item 3), the predictions (item 4) and the label change (item 5) are all STRUCTURAL. Item 6 (wording) is wording.
+
+## Row
+- R-H9: PASS. Unsettled pairs are "unresolved" (L11–12); D4's pairs are "[open]" (L8); no candidate is dropped.
+- R-H5: PASS. Lookups present (L51–54); R-H0c is right when checked; citation details are W9.
+- R-H1: PASS. The numerator is a named stand-in (L34). D6-a/b keep "D6's step rule on SOAP's memory" (L29). Cap-set steps are labelled "estimate; may have left R" (L31). Nothing is called the best step.
+- R-H3: PASS. Δ₁ is labelled "[truncation: order 1, kernel at θ]" (L3). The cap-order effect is stated: "k32 vs k24; 24→32 spread up to 12.5% at edge points" (L31).
+- R-H4: PASS. One counting rule (FL1) for every C_i. c_num is "the same for D3, D6-a and D6-b", counted at code audit (L34). S is published SOAP at its own scale.
+- R-H11: PASS. "1 seed, CE only (MSE held, R-H7), single problem: preliminary" (L3).
+
+## WORDING (never block)
+- W9: L22 should cite the exit-0 replay as done.txt L199 (runq) / L200, not L194 (the killed attempt, exit=143), and replay.log L17, L23 for the F20 matches.
+- W10: L32 "T6BIAS has ended: CE estimator bias negative and small" should carry T6BIAS result rev 1.2's own reading, "provisionally the comparator" (the one-sided ruling came after the two-sided readout). Whether that still conditions the D6 rows is the theory row's call.
+- No STRUCTURAL finding.
+
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md | States: reused, not replayed.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md | S (published SOAP at its own scale) is a reference point; pairs against S are yardsticks, not a result about SOAP.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md | c_num is the cost of the 512-sequence numerator gradient per step
+QUOTE: bs_optimizer/closed/SUMMARY.md | No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint.
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=S5COMMON role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0c
+ROW: PASS
+SIGN gate=S5COMMON role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
