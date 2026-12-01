@@ -44,15 +44,7 @@ RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim, from held
 - W3 WORDING: cite P7 rev 5.1 item 2 (RUNS L447): L = 0 reference solves at SOAP's k = 400/500/550 converged; lagged ones mostly did not — bears on readout (2)'s residual gate at θ_500.
 - W4 WORDING: label the states' lr_M 0.04 as "barely resolved against 0.02 (MF3 L210)".
 
-QUOTE: bs_optimizer/closed/SUMMARY.md | {sq}
-QUOTE: {C} | (2) whether the polar operator is where Muon's step-level gain sits
-QUOTE: {C} | Muon's composite step (Muon group + auxiliary Adam group)
-QUOTE: {C} | Same step index, **different trajectories**, labelled so (not shared states)
-DECISION: {dec}
-R-H0c: NOT_DONE_BEFORE
-{K % ("R-H0c","NOT_DONE_BEFORE","R-H0c")}
-ROW: FAIL
-{K % ("ROW","FAIL","R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11")}
+(coordinator term 2, 2026-11-30, on the signer's request: the round-1 block's 9 binding lines here were unrendered template placeholders written by a closed-admin fork ({sq}, {C}, {dec}, {K % ...}); they are replaced by this prose line. Round-1 verdicts as relayed: R-H0c NOT_DONE_BEFORE, ROW FAIL on contract a2a132ad; superseded by the rev 2 block below. Original text: git show 903dfdb.)
 
 ## Rev 2 delta (round 2), closed row, 2026-11-30 — contract md5 71156becbf2375f5e3ca253bc60a0457
 RULES_AT: 1919c28 HEAD: b32b79e FRAME_DIFF: read
