@@ -29,7 +29,11 @@ LOG=$N/after_run.log
   python3 -I "$HERE/score_aborted.py" --label "$L" --apply || echo "score_aborted.py failed (rc $?)"
   # AUDIT_LOG sync moved here from the dropped post-commit hook (re-audit): only if AUDIT_LOG.md had no pending edits
   AL=bs_optimizer/AUDIT_LOG.md; pre_al=clean; dirty $AL && pre_al=dirty
-  [ $pre_al = clean ] && { python3 -I "$HERE/auditlog_sync.py" --apply || echo "auditlog_sync.py failed (rc $?)"; }
+  # r3b: a hard timeout and a column-0 line when the sync does not run (it took ~2 min before r3b's auditlog_sync fix)
+  if [ $pre_al = clean ]; then
+    timeout -k 5 ${AUDITLOG_TIMEOUT:-110} python3 -I "$HERE/auditlog_sync.py" --apply; alrc=$?
+    [ $alrc -eq 0 ] || echo "AUDITLOG_SYNC DID NOT RUN: rc $alrc$( [ $alrc -eq 124 ] && echo ' (timed out)' ) for $G $L"
+  fi
   files=()
   if dirty $AL; then [ $pre_al = clean ] && files+=($AL) || echo "left uncommitted: $AL had other pending edits"; fi
   if dirty $RUNS; then [ $pre_runs = clean ] && files+=($RUNS) || echo "left uncommitted: $RUNS had other pending edits"; fi
@@ -52,5 +56,13 @@ PY
 )
   echo "$(date -Is) $G $L ${INFO:-exit=? result=no}" >> "$N/finished.txt"
   echo "finished.txt: $G $L ${INFO:-exit=? result=no}"
+  # r3b (owner 2026-12-01: "All debt is to be removed the second it is detected"): debt_check at every run end, through
+  # debt_run.sh (hard timeout; "DEBT_CHECK DID NOT RUN: <reason>" / "DEBT_CHECK SLOW <s>" in this log, in
+  # $N/debt_status.txt and $N/DEBT_CHECK_FAILURES.log). In the background, so a slow or hung check never holds the lane.
+  if [ -x "$HERE/debt_run.sh" ]; then
+    DEBT_RUN_NODE="$N" nohup "$HERE/debt_run.sh" "after_run:$G:$L" >> "$LOG" 2>&1 < /dev/null &
+  else
+    echo "DEBT_CHECK DID NOT RUN: node/debt_run.sh missing or not executable (after_run $G $L)" | tee -a "$N/DEBT_CHECK_FAILURES.log"
+  fi
 } >> "$LOG" 2>&1
 exit 0

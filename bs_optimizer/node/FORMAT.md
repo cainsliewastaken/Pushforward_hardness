@@ -45,3 +45,43 @@ Column 0, in gate notes (`active/gates/notes/*.md`) and in `theory/` files; trac
     DONE: <same what> | <commit or file:line>
 
 - Discharged by a later `DONE:` line with the same what (exact text, whitespace normalised) or by a FOLLOW that passes the follow-up check; otherwise debt `<who>: OWED <what> (<file:line>) has no follow-up`. In theory/ an OWED line replaces a "[pending]" label.
+
+# Routing and follow-up lines (read by node/debt_check.py; DEBTROUTE r3, 2026-12-01)
+
+Owner, 2026-12-01: "If we don't record gaps in our understanding, and if we don't follow up, this whole swarm becomes useless. Not following up on a result is the same thing as improperly closing it." Every line below is column 0, one line, `|`-separated. debt_check reads only these forms; prose that is decorated, indented or split over lines never counts.
+
+## SCORED (theory admin, `<ID>_theory.md`)
+
+    SCORED: <label>[ <qualifier>] | ... | held|missed | <reason>
+
+Parsed exactly as the gate parses it (`SCOREDLINE`, bench/gate_check.py = node/mech_common.py): the label is the first word, a qualifier may follow before the first `|`, and the verdict is a whole cell. A label is **missed** if ANY of its counting lines has a `missed` cell; a later `held` line for the same label does not undo it (several predictions may share a label).
+
+## Routing a miss (theory admin, `<ID>_theory.md`)
+
+    MISS-ROUTED: <label> | <task id, or 'no task: <reason>'>
+    WHY-OPEN: <label> | <leading per-step cause> | TEST: <repo-relative file under bs_optimizer/active/inbox/>
+    TEST-READ: <label> | <what to read>            (optional prose under a WHY-OPEN; never counted)
+
+- Theory routing counts only from a `*_theory.md` note (by file path; auto `MISS-ROUTED` lines from score_aborted.py count).
+- The WHY-OPEN must carry `| TEST: <file>` on the same line; the file's realpath must lie under `bs_optimizer/active/inbox/` (merged/ included). A separate `TEST:` line never counts.
+- The R-H2b diagnosis has no line form; it stays with the audits.
+
+## The follow-up of a TEST (active admin, `active/inbox/INDEX.md`)
+
+Each TEST file has its own INDEX row (its file name is the row's first cell):
+
+    <file> | <task> | <version> | <status> | <cited by>
+
+and the status cell names its follow-up: a contract file in `active/inbox/` (e.g. `contract: 2026-12-01_1249_active-admin-am4_BGPRIOR-rev2.md`), or `<task id> contract` for a task in STATUS.json, or an open ASSIGNMENTS.json item. A TEST file that is itself a contract counts through its own row. Otherwise it is active debt.
+
+- A **request** is recognised by its content (its first line has `request` or `requests` among the first three words of the heading, e.g. `# Test request`, `# Why-task request`, `# R-S2 requests`) or by its INDEX row (task or version cell says request; not an answer), never by its file name.
+- A **contract** is an `active/inbox` file (or `merged/`) that is not a request and not an answer (heading or task cell starting "Answer"), whose name says `contract`, `-rev<n>` / `_rev<n>` or `-v<n>` / `_v<n>`, or whose INDEX version cell starts `rev<n>` / `v<n>`.
+- The coordinator check counts a missed label as routed only through a contract citing it, ASSIGNMENTS.json, or a `MISS-ROUTED` line; never through a request or a TEST file.
+
+## Knowledge: outcome facts and covers (knowledge admin, `knowledge/**/*.md` or `<ID>_knowledge.md`)
+
+    NOT-A-RESULT: <label> | <reason>
+    COVER-CHECKED: <label> | <file> | covers: <parts> | uncovered: <parts or none>[ | REQUESTED: active/inbox/<file>][ | DEFERRED (L426)]
+
+- **Outcome fact:** every finished (done.txt `exit=0 ... gate=<ID>`), scored label needs a knowledge fact that cites the label as a whole word, a sentence's period or a log name `<label>.log|.txt|.json|.out|.csv|.md` after it allowed (any `knowledge/**/*.md` except RUNS.md, the SUMMARY.md files and `knowledge/inbox/`), or a `NOT-A-RESULT` line. Otherwise `DEBT knowledge: no outcome fact <label>`.
+- **Cover:** every missed label and every WHY-OPEN label needs a bullet of the `## Unexplained differences` section of `knowledge/SUMMARY.md` that names the label and ends `COVERED: <open task id>` or `REQUESTED: active/inbox/<existing file>`, or a `COVER-CHECKED` line whose `<file>` exists. When `uncovered` is not `none`, the same line names an existing `REQUESTED:` file or says `DEFERRED (L426)`. Otherwise `DEBT knowledge: cover not checked <label>`.

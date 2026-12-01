@@ -32,7 +32,14 @@ def blame(path):
 log = open(LOG, errors="replace").read()
 have = set(re.findall(r"sign:([0-9a-f]{10})", log))
 missing = []
+SIGN_RE = re.compile(r"^SIGN gate=(\S+) role=(\S+) rule=(\S+) verdict=(\S+) by=(\S+)")
 for p in sorted(glob.glob(os.path.join(BSO, "active/gates/notes/*.md"))):
+    # r3b (debt_check run time): blame only a note that holds a SIGN line not yet in the log. A note whose SIGN lines
+    # are all logged adds nothing below, so skipping its blame leaves the output unchanged (the blame of ~170 notes
+    # took ~110 s of debt_check's 325 s; with the log in sync no note is blamed).
+    if not any(SIGN_RE.match(l) and hashlib.md5(l.encode()).hexdigest()[:10] not in have
+               for l in open(p, errors="replace").read().split("\n")):
+        continue
     for t, line in blame(p):
         m = re.match(r"^SIGN gate=(\S+) role=(\S+) rule=(\S+) verdict=(\S+) by=(\S+)", line)
         if not m:

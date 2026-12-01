@@ -10,17 +10,25 @@ ids; contract_md5= is the current contract's md5 or carried by a CARRIED line (r
 role and is not the AUTHOR; decorated or indented verdict keys (R-H0a:, ROW:, CONSOLIDATED: ...) are flagged; the note
 has at least one QUOTE line and, if the active note has a DECISION, names that decision text.
 """
-import hashlib, importlib.util, json, os, re, sys
-
-REPO = os.path.expanduser("~/Pushforward_hardness")
-BSO = os.path.join(REPO, "bs_optimizer")
-spec = importlib.util.spec_from_file_location("gate_check", os.path.join(BSO, "bench/gate_check.py"))
-G = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(G)
+import hashlib, importlib.util, json, os, re, subprocess, sys
 
 if len(sys.argv) != 2:
     sys.exit(__doc__)
 path = os.path.abspath(sys.argv[1])
+# REPO is the note's own work tree (DEBTROUTE r3; coordinator fork diag_tf32_lint_1): a note in a clone, worktree or copy
+# is linted against that tree's HEAD and that tree's gate_check, never against ~/Pushforward_hardness.
+_top = subprocess.run(["git", "-C", os.path.dirname(path), "rev-parse", "--show-toplevel"], stdout=subprocess.PIPE,
+                      stderr=subprocess.DEVNULL, universal_newlines=True)
+_topd = _top.stdout.strip()
+if _top.returncode or not _topd or subprocess.run(["git", "-C", _topd, "rev-parse", "--verify", "-q", "HEAD"],
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+    print("LINT FAIL: note not in a git work tree (cannot find HEAD)")
+    sys.exit(1)
+REPO = os.path.realpath(_topd)
+BSO = os.path.join(REPO, "bs_optimizer")
+spec = importlib.util.spec_from_file_location("gate_check", os.path.join(BSO, "bench/gate_check.py"))
+G = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(G)
 m = re.match(r"(.+)_(closed|theory|knowledge|active|code)\.md$", os.path.basename(path))
 if not m:
     sys.exit("LINT FAIL: file name is not <ID>_<role>.md")
@@ -28,8 +36,7 @@ gid, role = m.group(1), m.group(2)
 full = open(path, errors="replace").read()
 probs = []
 # append-only notes: check only what is added since HEAD (older lines are history the gate already reads by "last line")
-rel = os.path.relpath(os.path.realpath(path), os.path.realpath(REPO))
-import subprocess
+rel = os.path.relpath(os.path.realpath(path), REPO)
 head = subprocess.run(["git", "-C", REPO, "show", "HEAD:" + rel], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                       universal_newlines=True).stdout
 if head and not full.startswith(head):

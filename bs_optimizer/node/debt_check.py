@@ -11,19 +11,81 @@ Prints 'DEBT <role>: <item>' lines, one per item, then 'DEBT NONE' or 'DEBT FOUN
               unless its STATUS next starts 'owner:', a task whose last CONSOLIDATED is BLOCKED, an unanswered request file).
               Waiting on audit, compute, the owner or settle conditions is not debt.
 Inbox files older than one day are marked '(>1 day: report to the owner)'.
+r3 (DEBTROUTE r3, owner 2026-12-01 follow-up rules; line forms in node/FORMAT.md "Routing and follow-up lines"):
+  theory    : a missed label (ANY counting missed line, gate parse) without a theory-note MISS-ROUTED line or a one-line
+              WHY-OPEN whose TEST file resolves under active/inbox/
+  active    : a WHY-OPEN TEST outside active/inbox/ or missing; a TEST file without its own INDEX.md row naming a
+              contract or an open assignment; requests recognised by content / INDEX, not by file name
+  coordinator: a missed label routed by no contract (requests and TEST files never count), assignment or MISS-ROUTED
+  knowledge : 'no outcome fact <label>' (finished, scored, no fact cites it, no NOT-A-RESULT line);
+              'cover not checked <label>' (missed or WHY-OPEN label, no R-S2 bullet naming it, no complete COVER-CHECKED)
+Test hooks (copies and clones only): DEBT_REPO, DEBT_NODE.
 """
 import os, re, subprocess, sys, time, glob
+import signal
+# r3b self-timer (owner 2026-12-01: debt tracked by code; a check that outlives its caller's timeout does not run)
+_T0 = time.time()
+_LIMIT = float(os.environ.get("DEBT_CHECK_LIMIT", "60"))
+_HARD = float(os.environ.get("DEBT_CHECK_HARD", "100"))
 
-REPO = os.path.expanduser("~/Pushforward_hardness")
+
+def _watchdog(signum, frame):
+    sys.stdout.flush()
+    print("DEBT_CHECK SLOW %.1f (watchdog at %.0f s: killed itself before finishing; no DEBT NONE/FOUND line)"
+          % (time.time() - _T0, _HARD), flush=True)
+    os._exit(3)
+
+
+signal.signal(signal.SIGALRM, _watchdog)
+signal.alarm(max(1, int(_HARD)))
+if os.environ.get("DEBT_CHECK_TEST_SLEEP"):
+    time.sleep(float(os.environ["DEBT_CHECK_TEST_SLEEP"]))   # test hook: forced slow path
+
+REPO = os.environ.get("DEBT_REPO") or os.path.expanduser("~/Pushforward_hardness")   # r3: DEBT_REPO = test/clone hook
 BSO = os.path.join(REPO, "bs_optimizer")
-NODE = os.path.join(os.environ.get("SCRATCH", ""), "hn_logs/node")
+NODE = os.environ.get("DEBT_NODE") or os.path.join(os.environ.get("SCRATCH", ""), "hn_logs/node")   # r3: test hook
 debt = []
 
 
-def git_time(path):
+_GT = None   # r3b: path -> (log position, commit time) of the newest commit touching it; ONE git call for the whole run
+_GT_EXACT = True   # False -> per-path git (the pre-r3b way) for every call; see git_time
+
+
+def _git_time_slow(path):
     out = subprocess.run(["git", "-C", REPO, "log", "-1", "--format=%ct", "--", path],
                          stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
     return int(out) if out else 0
+
+
+def git_time(path):
+    """Same value as `git log -1 --format=%ct -- <path>` (file or directory; 0 if never committed).
+    r3b: the per-path subprocess took 205 s of 325 s on the real repo; now one `git log --name-only` pass.
+    Exact for paths under bs_optimizer/ while no merge brings bs_optimizer/ changes from a side branch (then a
+    path-limited log and the plain log see the same commits). Checked at every run with one more git call: if such
+    a merge exists, or for any path outside bs_optimizer/, the per-path call is used (correct, slow; the self-timer
+    then reports it). --no-renames: a rename touches both names, as the path-limited log sees it."""
+    global _GT, _GT_EXACT
+    rel = os.path.relpath(os.path.join(REPO, path), REPO)
+    if not (rel == "bs_optimizer" or rel.startswith("bs_optimizer/")):
+        return _git_time_slow(path)
+    if _GT is None:
+        _GT = {}
+        _GT_EXACT = not subprocess.run(["git", "-C", REPO, "log", "--merges", "--full-history", "--format=%H", "--",
+                                        "bs_optimizer"], stdout=subprocess.PIPE, universal_newlines=True).stdout.strip()
+        out = subprocess.run(["git", "-C", REPO, "log", "--format=%x00%ct", "--name-only", "--no-renames", "--",
+                              "bs_optimizer"], stdout=subprocess.PIPE, universal_newlines=True).stdout if _GT_EXACT else ""
+        ct, i = 0, 0
+        for l in out.split("\n"):
+            if l.startswith("\x00"):
+                ct = int(l[1:]); i += 1
+            elif l and l not in _GT:
+                _GT[l] = (i, ct)
+    if not _GT_EXACT:
+        return _git_time_slow(path)
+    if rel in _GT:
+        return _GT[rel][1]
+    hits = [v for k, v in _GT.items() if k.startswith(rel + "/")]
+    return min(hits)[1] if hits else 0
 
 
 def inbox(role):
@@ -57,13 +119,57 @@ index_p = os.path.join(BSO, "active/inbox/INDEX.md")
 index_txt = open(index_p, errors="replace").read() if os.path.exists(index_p) else ""
 asg = json.load(open(os.path.join(BSO, "active/gates/ASSIGNMENTS.json")))
 assigned = {i for e in asg.get("open", []) for i in e.get("items", [])}
+INBOX = os.path.realpath(os.path.join(BSO, "active/inbox"))
+# r3 (owner 2026-12-01 (ii)): INDEX rows by their own first cell, "file | task | version | status | cited by"
+index_rows = {}
+for l_ in index_txt.splitlines():
+    c_ = [x.strip() for x in l_.split("|")]
+    if len(c_) >= 4 and re.match(r"[^\s/]+\.md\Z", c_[0]):
+        index_rows.setdefault(c_[0], c_)
+
+
+def _heading(path):
+    try:
+        for l_ in open(path, errors="replace"):
+            if l_.strip():
+                return l_.strip()
+    except OSError:
+        pass
+    return ""
+
+
+def is_request(f, path=None):
+    """r3: a request is recognised by its content (its first line: 'request(s)' among the first three words of the
+    heading, e.g. '# Test request', '# Why-task request', '# R-S2 requests') or by its INDEX row (task or version
+    cell says request, and the row is not an answer), never by the word 'request' in its file name."""
+    h_ = re.sub(r"^#+\s*", "", _heading(path or os.path.join(BSO, "active/inbox", f)))
+    if re.match(r"(?i)(\S+\s+){0,2}requests?\b", h_):
+        return True
+    row = index_rows.get(f)
+    return bool(row) and not re.match(r"(?i)answer", row[1]) and bool(re.search(r"(?i)\brequests?\b", row[1] + " " + row[2]))
+
+
+def is_contract(f):
+    """r3: a contract is an active/inbox file (top level or merged/) that is not a request and not an answer, whose
+    name says contract / rev<n> / v<n>, or whose INDEX row's version cell starts rev<n> / v<n>."""
+    p_ = os.path.join(BSO, "active/inbox", f)
+    if not os.path.isfile(p_):
+        p_ = os.path.join(BSO, "active/inbox/merged", f)
+    if not os.path.isfile(p_) or is_request(f, p_):
+        return False
+    if re.match(r"(?i)#*\s*answer", _heading(p_)) or re.match(r"(?i)answer", (index_rows.get(f) or ["", ""])[1]):
+        return False
+    row = index_rows.get(f)
+    return bool(re.search(r"(?i)contract|[-_]rev\d|[-_]v\d", f)) or bool(row and re.match(r"(?i)(rev|v)\s?\d", row[2]))
+
+
 for f, p, old in inbox("active"):
-    if f not in index_txt:
+    if f not in index_rows and f not in index_txt:
         debt.append(("active", "active/inbox/%s is not in INDEX.md" % f))
     elif git_time(p) > git_time(index_p):
         debt.append(("active", "INDEX.md is older than active/inbox/%s" % f))
-    if re.search(r"request", f, re.I):
-        line = next((l for l in index_txt.splitlines() if f in l), "")
+    if is_request(f, p):
+        line = " | ".join(index_rows.get(f, [])) or next((l for l in index_txt.splitlines() if f in l), "")
         if "answered" not in line.lower() and f not in assigned:
             debt.append(("active", "request %s is unanswered and no fork is assigned" % f))
 # proposals sitting unopened (owner 2026-11-30: settle inside the swarm; only compute goes to the owner)
@@ -109,31 +215,109 @@ if os.path.exists(done):
         if not re.search(r"^\| *%s *\|" % re.escape(lab), runs_md, re.M):
             debt.append(("knowledge", "run %s (task %s) has no RUNS.md row" % (lab, task)))
 
-# a missed prediction must be routed (owner 2026-11-30, after the OH1v4 MSE gain miss sat with no task): every
-# "SCORED: <label> | ... | missed |" line needs its label in an active/inbox contract, in ASSIGNMENTS.json, or a
-# "MISS-ROUTED: <label> | <task id or 'no task: reason'>" line in a gate note (charter §6: "does this change what we do next?").
-_routed_txt = ""
-for p_ in glob.glob(os.path.join(BSO, "active/inbox/*.md")) + [os.path.join(BSO, "active/gates/ASSIGNMENTS.json")]:
-    try:
-        _routed_txt += open(p_, errors="replace").read()
-    except OSError:
-        pass
+# ---- r3: miss routing, WHY-OPEN tests and their follow-up (cam's r2 musts 1-4; owner 2026-12-01 (i), (ii)) ----
+# A label is missed when ANY of its counting SCORED lines has a whole '| missed |' cell (must 1): the line is parsed
+# exactly as bench/gate_check.py parses it (SCOREDLINE, node/mech_common.py, byte-identical to the gate's), and only
+# in *_theory.md notes, where the gate reads SCORED lines.  The gate's last-line rule answers only "is this run
+# scored"; a miss stays a miss, so several distinct predictions under one label (P3_theory.md L150-L152) each count.
+sys.path.insert(0, os.path.join(BSO, "node"))
+from mech_common import SCOREDLINE as _GATE_SCOREDLINE
+_CELL = r"\|[ \t]*%s[ \t]*(?:\||\Z)"
 _notes_txt = ""
 for p_ in glob.glob(os.path.join(BSO, "active/gates/notes/*.md")):
-    _notes_txt += open(p_, errors="replace").read()
-for m_ in re.finditer(r"^SCORED: (\S+) \|[^\n]*\|\s*missed\b", _notes_txt, re.M):
-    lab = m_.group(1)
-    if lab in _routed_txt or re.search(r"^MISS-ROUTED: %s \|" % re.escape(lab), _notes_txt, re.M):
-        continue
-    debt.append(("coordinator", "missed prediction %s has no active task and no MISS-ROUTED line" % lab))
+    _notes_txt += open(p_, errors="replace").read() + "\n"
+_theory_txt = ""
+_missed, _scored_any = set(), set()
+for p_ in sorted(glob.glob(os.path.join(BSO, "active/gates/notes/*_theory.md"))):
+    t_ = open(p_, errors="replace").read()
+    _theory_txt += t_ + "\n"
+    for l_ in t_.splitlines():
+        m_ = _GATE_SCOREDLINE.match(l_)
+        if m_ and re.search(_CELL % "(held|missed)", "|" + m_.group(2)):
+            _scored_any.add(m_.group(1))
+            if re.search(_CELL % "missed", "|" + m_.group(2)):
+                _missed.add(m_.group(1))
 
-# every open why gets a test at once (owner 2026-11-30, CHARTER "Every open why gets a test at once"): a
-# "WHY-OPEN: <label> | <cause> | TEST: <active/inbox file>" line needs its TEST file to exist; a held/missed SCORED
-# line whose text says suspect / not proven / open needs a WHY-OPEN line for its label (lines dated from 2026-11-30 18:05).
-for m_ in re.finditer(r"^WHY-OPEN: (\S+) \|[^\n]*\|\s*TEST:\s*(\S+)", _notes_txt, re.M):
-    tp = m_.group(2)
-    if not os.path.exists(tp if os.path.isabs(tp) else os.path.join(os.path.dirname(BSO), tp)):
-        debt.append(("active", "WHY-OPEN %s names TEST %s, which does not exist" % (m_.group(1), tp)))
+
+def _w(lab):
+    """the label as a whole token (labels may hold '.', '-', '_'); a sentence's '.' or a log name '<label>.log' after it
+    still cites it, '<label>_try3' or '<label>.5' does not"""
+    return r"(?<![A-Za-z0-9_.-])%s(?=\Z|[^A-Za-z0-9_.-]|[.-](?:\Z|[^A-Za-z0-9_])|\.(?:log|txt|json|out|csv|md)\b)" % re.escape(lab)
+
+
+# WHY-OPEN in CHARTER L427's one-line form only: "WHY-OPEN: <label> | <cause> | TEST: <active/inbox file>", column 0;
+# [ \t]* never crosses a line, so a separate "TEST:" line never counts (must 2).  The TEST file counts only if its
+# realpath lies under <repo>/bs_optimizer/active/inbox/ (merged/ included) and it is a file (must 3).
+WHYOPEN1 = re.compile(r"^WHY-OPEN:[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)[ \t]*\|[^\n]*\|[ \t]*TEST:[ \t]*(\S+)[ \t]*$", re.M)
+
+
+def _test_path(tp):
+    tp = tp.strip().strip("`")
+    full = os.path.realpath(tp if os.path.isabs(tp) else os.path.join(REPO, tp))
+    return full if os.path.isfile(full) and full.startswith(INBOX + os.sep) else None
+
+
+_why_tests = []   # (label, TEST as written, resolved path or None, note file)
+for p_ in sorted(glob.glob(os.path.join(BSO, "active/gates/notes/*.md"))):
+    for m_ in WHYOPEN1.finditer(open(p_, errors="replace").read()):
+        _why_tests.append((m_.group(1), m_.group(2), _test_path(m_.group(2)), os.path.basename(p_)))
+_test_files = {os.path.realpath(t) for _, _, t, _ in _why_tests if t}
+
+# (ii) a missed label is routed only by an active/inbox CONTRACT citing it (never a request, never a WHY-OPEN TEST
+# file), by ASSIGNMENTS.json, or by a column-0 MISS-ROUTED line in a gate note (coordinator check; must 4: the
+# gate's parse, any-missed).
+_contract_txt = ""
+for p_ in glob.glob(os.path.join(BSO, "active/inbox/*.md")) + glob.glob(os.path.join(BSO, "active/inbox/merged/*.md")):
+    f_ = os.path.basename(p_)
+    if os.path.realpath(p_) in _test_files or f_ in ("README.md", "INDEX.md") or not is_contract(f_):
+        continue
+    _contract_txt += open(p_, errors="replace").read() + "\n"
+_asg_txt = open(os.path.join(BSO, "active/gates/ASSIGNMENTS.json"), errors="replace").read()
+for lab in sorted(_missed):
+    e_ = _w(lab)
+    if re.search(e_, _contract_txt) or re.search(e_, _asg_txt) or \
+       re.search(r"^MISS-ROUTED:[ \t]*%s[ \t]*\|" % re.escape(lab), _notes_txt, re.M):
+        continue
+    debt.append(("coordinator", "missed prediction %s has no active contract, assignment or MISS-ROUTED line" % lab))
+
+# the theory admin routes every miss (owner 2026-11-30, "B" to the PS12 ruling; SWARM_SETUP §0c): another role's
+# routing does not discharge it.  "By the theory admin" = written in a *_theory.md note (file path only; notes carry no
+# per-line signer); auto MISS-ROUTED lines that score_aborted.py writes for runs with no result count (CHARTER L421/
+# L423).  Needed: "MISS-ROUTED: <label> | <reason>" or a one-line WHY-OPEN whose TEST file resolves under active/inbox.
+# The R-H2b diagnosis has no line format; it stays with the theory and closed audits.
+_theory_why = {(l, t) for l, _, t, n in _why_tests if n.endswith("_theory.md")}
+for lab in sorted(_missed):
+    if re.search(r"^MISS-ROUTED:[ \t]*%s[ \t]*\|" % re.escape(lab), _theory_txt, re.M):
+        continue
+    if any(l == lab and t for l, t in _theory_why):
+        continue
+    debt.append(("theory", "missed prediction %s has no theory-admin MISS-ROUTED line or one-line WHY-OPEN with a TEST file under active/inbox" % lab))
+
+# every open why gets a test at once (CHARTER L427): each one-line WHY-OPEN's TEST must resolve under active/inbox;
+# r3 (owner 2026-12-01 (i)): and the TEST file must have its OWN INDEX.md row whose status cell names a contract
+# (an active/inbox file that is a contract, or "<task id> contract" for a STATUS.json task) or an open ASSIGNMENTS item;
+# a TEST file that is itself a contract counts through its own row.  Otherwise nobody owes the follow-up: active debt.
+_sids = {x["id"] for x in json.load(open(os.path.join(BSO, "STATUS.json")))["directions"]}
+_done_tests = set()
+for lab, tp, full, note in _why_tests:
+    if not full:
+        debt.append(("active", "WHY-OPEN %s names TEST %s, which is not a file under bs_optimizer/active/inbox/" % (lab, tp)))
+        continue
+    if full in _done_tests:
+        continue
+    _done_tests.add(full)
+    f_ = os.path.basename(full)
+    row = index_rows.get(f_)
+    st_ = row[3] if row else ""
+    named = [f_] if (row and is_contract(f_)) else []   # a TEST that is itself a contract, with its own row, is its follow-up
+    named += [x for x in re.findall(r"[A-Za-z0-9_.\-]+\.md", st_) if x != f_ and is_contract(x)]
+    named += [x for x in re.findall(r"\b([A-Za-z0-9][A-Za-z0-9_\-]*) contract", st_) if x in _sids]
+    named += [x for x in assigned if len(x) > 2 and re.search(r"\b%s\b" % re.escape(x), st_)]
+    if not named:
+        debt.append(("active", "WHY-OPEN TEST %s (%s) has no inbox index row of its own naming a contract or an open assignment"
+                     % (f_, lab)))
+# a held/missed SCORED line whose text says suspect / not proven / open needs a WHY-OPEN line for its label
+# (lines dated from 2026-11-30 18:05; unchanged in r3).
 _why_open = set(re.findall(r"^WHY-OPEN: (\S+) \|", _notes_txt, re.M))
 _since = "2026-11-30T18:05"
 for p_ in glob.glob(os.path.join(BSO, "active/gates/notes/*_theory.md")):
@@ -206,6 +390,70 @@ else:
         ok = any(c in open_ids for c in cov) or any(os.path.exists(os.path.join(BSO, r)) for r in req)
         if not ok:
             debt.append(("knowledge", "unexplained difference with no open task or filed request (R-S2): %s" % b[:90]))
+
+# r3, knowledge (owner 2026-12-01: "If we don't record gaps in our understanding, and if we don't follow up, this whole
+# swarm becomes useless. Not following up on a result is the same thing as improperly closing it"; CHARTER L82/L171
+# as changed at 38ae9e5: knowledge records the outcome of every run as a fact, our own designs included).
+# Knowledge facts = knowledge/**/*.md except RUNS.md (the ledger), the SUMMARY.md files (summaries cite facts) and
+# knowledge/inbox/ (unmerged).  Knowledge lines = those files plus the knowledge gate notes (*_knowledge.md).
+_kfacts_txt, _klines_txt = "", ""
+for p_ in sorted(glob.glob(os.path.join(BSO, "knowledge/**/*.md"), recursive=True)):
+    r_ = os.path.relpath(p_, os.path.join(BSO, "knowledge"))
+    if r_.startswith("inbox" + os.sep) or os.path.basename(p_) in ("RUNS.md", "SUMMARY.md"):
+        continue
+    t_ = open(p_, errors="replace").read()
+    _kfacts_txt += t_ + "\n"
+    _klines_txt += t_ + "\n"
+for p_ in sorted(glob.glob(os.path.join(BSO, "active/gates/notes/*_knowledge.md"))):
+    _klines_txt += open(p_, errors="replace").read() + "\n"
+
+# (iii) every finished (done.txt exit=0, gate=<ID>), scored (a counting SCORED line in <ID>_theory.md) label needs a
+# knowledge fact citing it, or a column-0 "NOT-A-RESULT: <label> | <reason>" line in a knowledge file or knowledge note.
+if os.path.exists(done):
+    _seen3 = set()
+    for line in open(done, errors="replace"):
+        m3 = re.match(r"^(\S+) exit=0 .*\bgate=(\S+)", line)
+        if not m3 or "via=runq" in line or m3.group(1) in _seen3:
+            continue
+        lab, task = m3.group(1), m3.group(2)
+        _seen3.add(lab)
+        tn_ = os.path.join(BSO, "active/gates/notes/%s_theory.md" % task)
+        tt_ = open(tn_, errors="replace").read() if os.path.exists(tn_) else ""
+        if not any(m_.group(1) == lab and re.search(_CELL % "(held|missed)", "|" + m_.group(2))
+                   for m_ in (_GATE_SCOREDLINE.match(l_) for l_ in tt_.splitlines()) if m_):
+            continue   # not scored yet: that is the theory line above, not knowledge's
+        if re.search(_w(lab), _kfacts_txt) or re.search(r"^NOT-A-RESULT:[ \t]*%s[ \t]*\|[ \t]*\S" % re.escape(lab), _klines_txt, re.M):
+            continue
+        debt.append(("knowledge", "no outcome fact %s: no knowledge fact cites the scored run and no NOT-A-RESULT line" % lab))
+
+# (iv) every missed label (any counting missed line) and every WHY-OPEN label needs its gap checked against what covers
+# it: a bullet of the 'Unexplained differences' section of knowledge/SUMMARY.md that names the label and passes R-S2
+# (COVERED: <open task> or REQUESTED: <existing active/inbox file>), or a column-0 line
+#   COVER-CHECKED: <label> | <file> | covers: <parts> | uncovered: <parts or none>[ | REQUESTED: active/inbox/<file> | DEFERRED (L426)]
+# in a knowledge file or knowledge note, whose <file> exists; when 'uncovered' is not 'none', the same line names a
+# REQUESTED file that exists or says DEFERRED (L426) (knowledge_scope_1 (d)2).
+COVERCHK = re.compile(r"^COVER-CHECKED:[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)[ \t]*\|[ \t]*(\S+)[ \t]*\|[ \t]*covers:[ \t]*(\S[^|\n]*)\|"
+                      r"[ \t]*uncovered:[ \t]*(\S[^|\n]*?)[ \t]*(\|[^\n]*)?$", re.M)
+_bul = re.findall(r"^- (.+)$", m.group(1), re.M) if m else []
+
+
+def _rs2_ok(b):
+    return any(c in open_ids for c in re.findall(r"COVERED: ([A-Za-z0-9_\-]+)", b)) or \
+        any(os.path.isfile(os.path.join(BSO, r)) for r in re.findall(r"REQUESTED: (active/inbox/\S+?\.md)", b))
+
+
+_cover = {}
+for mc in COVERCHK.finditer(_klines_txt):
+    lab, fl, unc, tail = mc.group(1), mc.group(2).strip("`"), mc.group(4).strip(), mc.group(5) or ""
+    ok = os.path.exists(fl if os.path.isabs(fl) else os.path.join(REPO, fl)) or os.path.exists(os.path.join(BSO, fl))
+    if ok and not re.match(r"(?i)none\Z", unc):
+        ok = "DEFERRED (L426)" in tail or any(os.path.isfile(os.path.join(BSO, r))
+                                              for r in re.findall(r"REQUESTED:[ \t]*(active/inbox/\S+?\.md)", tail))
+    _cover[lab] = _cover.get(lab, False) or ok
+for lab in sorted(_missed | {l for l, _, _, _ in _why_tests} | set(re.findall(r"^WHY-OPEN:[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)[ \t]*\|", _notes_txt, re.M))):
+    if _cover.get(lab) or any(re.search(_w(lab), b) and _rs2_ok(b) for b in _bul):
+        continue
+    debt.append(("knowledge", "cover not checked %s: no Unexplained-differences bullet naming it with COVERED/REQUESTED and no complete COVER-CHECKED line" % lab))
 
 # coordinator: signed code staged but not installed while nothing runs (owner 2026-11-30: install at once)
 _running = subprocess.run(["squeue", "-u", os.environ.get("USER", ""), "-h", "-o", "%j %T"], stdout=subprocess.PIPE,
@@ -291,3 +539,9 @@ if _hidden:
     print("DEBT INFO: %d item(s) covered by an open assignment (ASSIGNMENTS.json)" % _hidden)
 roles = sorted({r for r, _ in debt})
 print("DEBT FOUND (%s)" % ", ".join(roles) if roles else "DEBT NONE")
+signal.alarm(0)
+_wall = time.time() - _T0
+print("DEBT_CHECK WALL %.1f s (limit %.0f s)" % (_wall, _LIMIT))
+if _wall > _LIMIT:
+    print("DEBT_CHECK SLOW %.1f" % _wall)
+    sys.exit(3)
