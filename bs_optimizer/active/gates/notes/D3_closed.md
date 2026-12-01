@@ -51,3 +51,61 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=D3 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=aa534f3be46716351ba87835c105c879 items=R-H0c
 ROW: FAIL
 SIGN gate=D3 role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=aa534f3be46716351ba87835c105c879 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+
+# D3 rev 2, round 2 (closed row) — contract bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D3-o4-scale-on-soap-rev2.md, md5 bde60c8a8030b1564285a3722d597f17; closed_admin:cm fork, 2026-11-30
+RULES_AT: 1919c28 HEAD: 17abf9b FRAME_DIFF: read
+(Frame read: "Structural vs wording vs code", "R is not the focus" (CHARTER L401: a rough R estimate is enough where R is not the decision's object), "One pass per directory per task", "The active admin runs the audit pipeline". The brief came from active_admin:am2, socket 13880 = ROSTER active role.)
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim, from held/masters/closed/RULINGS.md)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L24: - Status: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions". The infinite series fits the whole space; practical optimizers are compared with the expansion truncated where appropriate, since no momentum or preconditioner models all the higher-order terms. That is a limit of computation, not of the theory.
+- L191: - Anything about more than one step or about the final loss.
+- L9 obeyed: every η and the s_A grid are capped at one labelled estimate ρ̂₃₂(u) (L23); no fraction, no ball; r_lin never a cap. L21 obeyed: order-1 O4 scales are labelled stand-ins ("set-D Φ₁ reference, a stand-in, never d*", L22), not results about the best step. L24 obeyed (truncated expansion used to compare a practical step). L191 obeyed: "One step only; end loss not predicted (BEST_STEP §8 L191; F17)" (L2); (a) carries F17's condition (L9).
+
+## R-H0p (whole revision): PASS
+- Question (L2): how much of the s = 1 → s_A gap along SOAP's own step O4's closed-form η* recovers, and whether a shortfall is order, gradient estimate or batch operator. One step, CE, labelled; allowed.
+- Readout R(η) and resolvability (L6): a ratio of real-loss decreases on F against an F-sampling SE and the KG1 floor; no estimate called the quantity. Allowed.
+- Three scales (L6, L22): η*_B (batch), η*_m (mixed: m over set-D curvature), η*_D (set D) — each an order-1 O4 value, "the set-D Φ₁ reference, a stand-in, never d*, never full-data"; truncation order 1 stated (L24). The mixed scale is a stand-in used only to split the gap; allowed.
+- Branches (L8–L12): (u) routes nothing; (a) opens a training contract with F17's carried condition; (b-mem)/(b-op) route; (c) "1 seed, preliminary; not a closure of the O4-scale line". No bar, no closure, no §8 claim. Allowed.
+- Capped reference (L23): s_A = "real-loss line optimum along u, capped at the k32 estimate (membership in R by estimate only)"; never called the best step. Allowed (E10 items 1–2; R-H1).
+- Divergence rule (L38): "Stop: any non-finite → class (i) "left R or unclassified" (E10 item 5)"; an additional bug search when η ≤ ρ̂₃₂/2 is a precaution, and the text keeps "never inside R". Matches ESTIMATORS E10 item 5 and the owner's rulings (CHARTER L387, L390). Allowed. One step only, so the many-step class (iii) does not arise.
+
+## Round-1 findings against the diff
+- S1 (STRUCTURAL): FIXED. Rev 1's "η above r_lin → may have left R; else a software bug" is gone; rev 2 L38 defaults to class (i), and L23: "r_lin is reported, never used as a cap (closed/SUMMARY L24–L26; F21 "(excluded)")". F21 checked (knowledge/soap/FACTS.md F21 table: "r_lin (excluded)"; CE k32 "1.013, 1.829, out 0" = within factor 2 at all 40 CE points, as L17 says).
+- W1 (OH1 jvp arms, P1): FIXED (L18, L46).
+- W2 (F18 → F19): FIXED (L17: "F19 (order 1 misses the real loss at SOAP's step by 3.21e-4 at θ_150, order 2 within 3.2e-6)").
+- W3 ((c) not a closure): FIXED (L12).
+- W4 (s_A label): FIXED (L23, now with the cap).
+
+## CHANGES classification (L48–L53): correct
+Items 1–4 change arms, states, the reference and a stop rule: STRUCTURAL, as classed. Item 5 (labels, cites, a quoted rule, a bias label, provenance plan): WORDING, as classed. No misclassification.
+
+## R-H0c on the structural changes: NOT_DONE_BEFORE
+- Differences from A5/F17 (oracle line optimum, tail raised end loss), OH1 v2/r3/v4 `jvp` (O4 along OH1's own direction over 600 steps), P1, OH4, OH6 (L18) still hold with η*_m, θ_585 and the cap: none of them reads O4's scale along published SOAP's own step against s_A with the m/G split.
+- θ_585 and the s_A grids at θ_105/θ_305/θ_545/θ_585 re-read cells A5 stage 1 already measured for seed 5 on the same F1c run: `$SCRATCH/hn_logs/bso_A5_line_r2/ce_s5.json` rows k = 105, 305, 545, 585 give s_A 0.789, 0.493, 2.368, 13.316 on A5's set A, uncapped (F16: "Line grid ... **no cap**"; labelled "the real-loss line optimum along SOAP's step (membership in R not checked)"), with LA1 − LA_sA = 1.86e-4, 7.23e-4, 2.39e-4, 1.84e-3. The re-reading is justified by the theory, since A5's s_A is uncapped and the cap is part of the target (E10 items 1–2; k = 585's uncapped 13.3 may lie past ρ̂₃₂) and is scored on the common set F; but the contract does not cite A5's per-state values or say why re-measuring changes the answer (R-H5 text) → W5 below. Not a structural repeat: the capped s_A is a different object.
+- P7's late states and F20/P2 (θ_150, θ_500) are cited and reused, not re-measured (F20 corner a is a reproduction check, L36).
+
+## The row
+- **R-H9: PASS.** "(c) keep the fixed rate ... 1 seed, preliminary; not a closure of the O4-scale line" (L12); (u) "Nothing is routed" (L8).
+- **R-H14: PASS.** "Movement: new item (child of DSCOUT). Stuck loop: no." (L46).
+- **R-H5: PASS with WORDING W5.** Lookups present (L44–L46); the A5 per-state s_A at the four replayed states is not cited (above).
+- **R-H1: PASS.** η*_B, η*_m, η*_D named; "the set-D Φ₁ reference, a stand-in, never d*, never "full-data"" (L22); s_A labelled capped estimate (L23); G_B "[truncation: CE G to order 2 in the loss]" (L22).
+- **R-H3: PASS.** "Truncations: order 1 (O4); batch for η*_B; CE only; one seed." (L24); ρ̂₃₂ labelled (L23).
+- **R-H4: PASS.** Published SOAP, CE 0.025, F1c run (L21); no per-flop comparison; F20 reproduction to 1e-6 (L36).
+- **R-H11: PASS.** "1 seed, 6 states, CE, single-problem, preliminary" (L42); F16's 3 seeds labelled (L17).
+
+## Findings
+- No STRUCTURAL finding.
+- W5 (WORDING): in R-H0b/Tried before, cite A5 stage 1's seed-5 s_A at θ_105/θ_305/θ_545/θ_585 (`bso_A5_line_r2/ce_s5.json`: 0.789, 0.493, 2.368, 13.316, uncapped, set A) and say why D3 re-reads them: capped at ρ̂₃₂ and scored on the common F. A5's uncapped gaps (LA1 − LA_sA 2.39e-4 at k = 545, 1.84e-3 at k = 585) also bear on the resolvability prediction (L27).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D3-o4-scale-on-soap-rev2.md | Stop: any non-finite → class (i) "left R or unclassified" (E10 item 5)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D3-o4-scale-on-soap-rev2.md | r_lin is reported, never used as a cap (closed/SUMMARY L24–L26; F21 "(excluded)")
+QUOTE: bs_optimizer/closed/SUMMARY.md | No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint.
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | the real-loss line optimum along SOAP's step (membership in R not checked)
+DECISION: whether the next design derives its scale by O4 (+0.48–0.72× SOAP per step, DSCOUT rev 2) and gets a training-stage contract; or the gap routes to memory (D4, D6) or to an operator item; or the fixed rate is kept.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=D3 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=bde60c8a8030b1564285a3722d597f17 items=R-H0c
+ROW: PASS
+SIGN gate=D3 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=bde60c8a8030b1564285a3722d597f17 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
