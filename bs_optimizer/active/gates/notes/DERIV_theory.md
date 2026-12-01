@@ -199,3 +199,67 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=edf98b6592e6c78b0265f8d111da7f4b items=R-H0a
 ROW: FAIL
 SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=edf98b6592e6c78b0265f8d111da7f4b items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Rev 1.4 delta round — theory_admin:tm5 (fork), 2026-11-30
+RULES_AT: cb34432 HEAD: 3bf22b5 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1738_active-admin_DERIV-perflop-update-rev1.4.md md5 efdf963e496c7f3d02959944c4cf17f5 (theory extract 2026-11-30_1738_active-admin_DERIV-rev1.4-theory-extract.md md5 9975518a4242e7e03777e92de5f8417d)
+DECISION: which update the next design contract implements. Each piece gets an estimator, a precision and a refresh:
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1738_active-admin_DERIV-perflop-update-rev1.4.md | Order 1 gives D̄ − E[S2 excess at η_c], with D̄ = ½E[xᵀG⁺x | 𝓘_{t−1}], which is design-independent
+
+### RULINGS touched (BEST_STEP.md, verbatim)
+- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." — obeyed as a design: η_c = min(η̂, ρ̂), cap-set steps classified (L51); objective labelled a truncation (L69).
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed (L69 "never the target"; partial-sum update an OWNER QUESTION, L76).
+- L22 "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." — kernel at θ labelled a truncation (L53, L69). Obeyed.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed (L65; Thm 7 OWNER QUESTION, L76).
+- L189 "The per-mode form of the expected residual for cross-entropy." — touched by the new L68 parenthetical "(= PERFLOP Prop. 1.4's ½Σ E e_k² with the exact operator)" in a CE-only stage: see W8. The objective itself is defined in weight space (D̄ = ½E[xᵀG⁺x | 𝓘_{t−1}]), so no option or reading rule rests on a CE per-mode form.
+- L191 "Anything about more than one step or about the final loss." — obeyed (L72 "Not claimed: optimality over a run (§8 L191) [open]"; L/T amortisation [model], L42, L71).
+
+### Checklist 3: S5 fix re-derived independently (not taken from tm4's text)
+- Φ₁(d) = xᵀd + ½dᵀGd with x the full-data gradient, posterior-random given 𝓘_{t−1}. Under (H1) x ∈ range(G) (exact for the CE full-data gradient: per-point g ⊥ 1 ⇒ g ∈ range(H_i) ⇒ Ψᵀg ∈ range(ΨᵀH^{1/2}) = range(G)), min_d Φ₁ = Φ₁(−G⁺x) = −½xᵀG⁺x. Hence, pointwise for ANY d (batch-read, capped, not predictable): −Φ₁(d) = ½xᵀG⁺x − [Φ₁(d) − Φ₁(−G⁺x)]. Taking E[· | 𝓘_{t−1}]: −EΦ₁(d) = D̄ − E[excess over −G⁺x]. [exact for Φ₁; truncation: order 1, kernel at θ, CE loss to order 2, R dropped]. The excess is over −G⁺x with x posterior-random, as S2's identity (L47, B = G⁺) states — CONFIRMED.
+- Only the decomposition of the excess into S2's three closed-form terms needs predictable η, g, Ĝ (L53); the identity above does not. CONFIRMED.
+- D_GN(x̄) relation: d is 𝓘_t-measurable and E[x − x̄ | 𝓘_t] = 0, so E[D_GN(x̄)] = D̄ − C and E[excess over −G⁺x̄] = E[excess over −G⁺x] − C, C = ½E‖x − x̄‖²_{G⁺}. So rev 1.3's mixed form was short by C; rev 1.4's form (and L52's statement) are consistent. CONFIRMED.
+- Checks (login CPU, seconds; mine, independent of tm4's): `$SCRATCH/hn_logs/held/masters/theory5/DERIV14_check/check14.py` md5 ec84638d6e71bccd30e7ec7b885896bb, out.txt md5 1c141cf725c12de556d75ee1f4565552 — exact enumeration, discrete skewed prior and asymmetric reading noise, SINGULAR G (rank 3 of 5), batch-read O4 scale capped at ρ: −EΦ₁ = D̄ − E[exc_x] to 1e-15 at b = 4, 16, 64 (tm4's check had full-rank G and a fixed scale). `check14b.py` md5 12e218f3e2ccc2518208c4ca7b919d86, out_b.txt md5 e5d53b9bd7fbc14c02306791b0e1001b — the C relations: D̄ − D_GN(x̄) = 0.903/0.262/0.070 vs C = 0.900/0.264/0.069 (b = 4/16/64; Monte Carlo 4e5; [illustration: Gaussian-linear posterior used only because x̄ is closed-form there; the identities checked are law-free]); E[exc over −G⁺x̄] − E[exc over −G⁺x] = −C exactly in sample.
+- "Design-independent": D̄ depends only on θ_t, G(θ_t) and the law of x given 𝓘_{t−1}. It is common to designs compared at the same state with the same 𝓘_{t−1} (e.g. the step-t batch size, operator, scale, memory estimator at one state); it is not common across trajectories that reach different θ_t or condition on different past batches. S4 is a one-step objective at a state, so the use is correct; the word needs that qualifier (W9).
+- Binding states (L70): any state with a cap-set step among its scored batches uses S5's measured decrease or is [open]; the order-1 value is not read there. CONFIRMED (W6 applied).
+
+### New STRUCTURAL S6 (R-H2a, R-H1; checklist 2): D̄ is a new input with no estimator and no error against the 15% precision
+- Quote (L68): "Order 1 gives D̄ − E[S2 excess at η_c], with D̄ = ½E[xᵀG⁺x | 𝓘_{t−1}]". Stop (L16): "every input is labelled measured, derived or open". D̄ is not labelled, and no estimator is named.
+- Why it bears on the decision: S4 ranks by a RATIO, E[Δ_c]/cost (L68). A common additive error δ in D̄ does not cancel: (D̄ + δ − e_i)/C_i reorders candidates with different costs, and S5 (L75) compares predicted decreases (which contain D̄) with measured ones, so a biased D̄ inflates S5's measured error and so the tie threshold (L12–14).
+- Where its first-order form breaks: the natural bench estimate ½x_DᵀG⁺x_D on a finite reference set D (the bench streams fresh data, so D is a sample, not the population; charter §2) has E = D̄ + ½tr(G⁺Σ_D) with Σ_D the reference-set reading covariance (E1/E6: Σ/K for K = |D|/|B|). This is the same posterior-noise kind of term S5 removed, now entering from the reference side, and it is weighted by 1/λ, so it is largest in G's near-null directions (CE: logit shift and symmetry null directions excluded by G⁺, but small positive λ amplified). Illustration (check14.py, last 3 lines): bias 0.087/0.022/0.005 at K = 16/64/256 on a toy with λ_min⁺ = 0.092; on the bench the size depends on r (E6) and the small-λ tail and is not known — CE late states are information-dominated (F20: 0.872–0.983 info share, 1 seed), so the term need not be small against 15%.
+- Fix (one or two lines in S4/S5): name D̄'s estimator at the states S5 uses (e.g. ½x_DᵀG_D⁺x_D by CG on the reference set, with (i) the reference-noise term ½tr(G⁺Σ̂_D) removed or bounded from an E1-type split of D, (ii) the CG residual, (iii) G restricted to range as E9), and state its error against the 15% resolution; or state that S4 ranks only on differences at a common state with a common D̄ and give the ratio's sensitivity to δ; or mark D̄'s value [open] at a state.
+
+### Delta rev 1.3 → 1.4 (diff read in full: L1, L60, L64, L68, L70, L94, CHANGES)
+- S5 (tm4, rev 1.3): RESOLVED (above).
+- W5 (L68: O5 uniform convergence on [0, η₁], η₁ < ρ(u); beyond ρ(u) at η_c = ρ̂, E7): applied. W6 (L70: binding states operational; fully binding covered; MSE held): applied. W7 (L64, L94: merged PERFLOP Prop. 1.3 cited; held stage-3 audit only as illustration): applied — Prop. 1.3 checked in theory/PERFLOP.md L20, L75 (merged, [exact for Φ₁; pointwise], A2 predictable-operator hypothesis). km2 W11 (L60: T* 56.2/56.7/61.1): applied.
+- Earlier structural findings S1–S4 (rev 1–1.2): resolved per the rev 1.3 round; nothing in the 1.3→1.4 diff reopens them.
+- No other change.
+
+### Checklist 1 (R-H7: each quantity read vs open misses)
+- D̄, x, Ĝ, η̂, ρ̂, g, P, b, m⁻: none is a missed prediction's object; D6 P from readouts; MSE held until MSEgap is scored (L73; MSEgap_theory.md msegap_A_s5 / msegap_B_s5 MISS-ROUTED as launch/stop errors, no result). N̂_eff / T* measured plug-ins with spread, not the missed OH1v4 predictions (L61). PASS.
+### Checklist 2: see S6 (D̄ reference-set term, 1/λ weighting). Other forms as in tm4's rev 1.3 list (batch-read η̂ at the kink → measured, L70). 
+### Checklist 4 (R-H00): next decision (L6–11), precision 15% with tie rule (L12–14), expected effort "large" with a reason (L15): all three present. PASS.
+
+### WORDING (non-blocking)
+- W8 (L68, R-H0p note on L189): "(= PERFLOP Prop. 1.4's ½Σ E e_k² with the exact operator)" — Prop. 1.4 is merged for squared error only (PERFLOP.md L21) and S4 is CE-only; write "(on squared error = Prop. 1.4's ½Σ E e_k²; on CE no per-mode form, L189)". (This text came from tm4's rev 1.3 fix line; re-derived here and found MSE-only.)
+- W9 (L68): "design-independent" → "common to all designs compared at the same state θ_t and information 𝓘_{t−1}".
+
+### Row
+- R-H0p: PASS — every option and reading in BEST_STEP terms allowed (RULINGS above; no bar, L72; recombinations references only, L11; rough R with classification, L51; order-1 objective a truncation, L69). W8 is a citation, not a reading.
+- R-H0: PASS (Decision L5–16, Needed? L18–34, Lookups L101–105).
+- R-H0a: PARTLY_ANSWERED (S2's identity, cross term and S4's order-1 objective are exact from O3/E11/5W/Φ₁; the cost model, operator curve and per-flop optimum are not given).
+- R-H00: PASS (checklist 4).
+- R-H1: FAIL — S6 (D̄ named as the theory's ½E[xᵀG⁺x] with no named estimator or stand-in at the states where it is read).
+- R-H1b: N/A (no code in DERIV).
+- R-H2: PASS (rough ρ̂ labelled; cap-set classified).
+- R-H2a: FAIL — S6.
+- R-H3: PASS (truncations labelled; W5 applied).
+- R-H6: PASS (15% derived and disclosed).
+- R-H7: PASS (checklist 1).
+- R-H8: PASS (tm4's predictions L78–83 unchanged by S5; S6's fix changes how D̄ is evaluated, not the marks).
+- R-H11: PASS (single-problem, 1-seed labels).
+- R-H14: PASS (revisions converge on different findings; not a loop).
+Required fix: S6 (name D̄'s estimator and its error vs 15%, or rank on differences, or [open]). W8, W9 with it.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=efdf963e496c7f3d02959944c4cf17f5 items=R-H0a
+ROW: FAIL
+SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=efdf963e496c7f3d02959944c4cf17f5 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
