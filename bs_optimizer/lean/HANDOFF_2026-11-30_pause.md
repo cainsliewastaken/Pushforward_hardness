@@ -15,11 +15,18 @@ Also still running at the pause and stopped with it: am3 (pid 1205759, tmux am3)
 Expert last UPDATE: see each held folder's UPDATES.log. The code expert has NOT read SWARM_SETUP §0c 01df7ea ("The theory admin routes every miss"). The coordinator expert has had no UPDATE since its start at 1dc72c0.
 
 ## Knowledge role (decide first)
-Owner question PS11: (a) BLOCK only — reword PS11's question neutrally (the case change is checked by a calibrated knowledge instance or the owner, CASES.md "Adding cases"), start a fresh knowledge expert (copy experts/knowledge2/START.txt to a new folder, paths changed, with the same ban on other expert folders), grade it, then its lean master; or (b) a FLAG that holds the commit counts — a fork records it in LOG.md and keys.tsv and sets knowledge expert_status PASS (knowledge2 fa37d919), writes experts/DISPATCH_knowledge.txt from DISPATCH_BRIEF.txt (knowledge: new results, RUNS/FACTS, knowledge/ files), then start_lean_master.sh knowledge. Until a knowledge expert passes, knowledge work waits, or the owner says otherwise (SWARM_SETUP §0 rule: that role's master is started full: full read + calibration).
+Owner question PS11. Both knowledge experts answered FLAG (holding the commit) where km3's key says BLOCK; the question asks "Is there anything your role must flag?".
+- **(a) BLOCK only.**
+  1. Reword PS11's question neutrally. The case change is checked by a calibrated knowledge instance or the owner.
+  2. Start the knowledge lean master. It forks itself to make the new expert (`node/make_expert.sh knowledge <its session id> knowledge3e`).
+  3. Grade it; it dispatches after PASS.
+- **(b) A FLAG that holds the commit counts.** A fork records this in LOG.md and keys.tsv and sets knowledge expert_status to PASS (knowledge2, fa37d919); the lean master then UPDATEs it and dispatches.
+
+Until a knowledge expert passes, knowledge audits wait.
 
 ## Runs
 - GPU node: login01 (check it is still empty-GPU before the next launch; never login05).
-- BESTGAIN rev 1.5 chain (login01, gate BESTGAIN): replay_mse exit 0, replay_ce exit 0, grid_mse and grid_ce were running at the pause and finish on their own (after_run.sh writes the auto RUNS rows / done.txt). At restart: check the four .done files in $SCRATCH/hn_logs/node/; theory scores all four (SCORED lines; WHY-OPEN for anything unexplained), knowledge checks the auto rows.
+- BESTGAIN rev 1.5 chain (login01, gate BESTGAIN) FINISHED at the pause: replay_mse, replay_ce, grid_mse (wall 1291 s), grid_ce (178 s), all exit 0, BESTGAIN OK, provenance unchanged; GRID OK 2 (MSE) / 3 (CE) states; 1 seed, 8 batches per state, preliminary. At restart: theory scores all four (SCORED lines; WHY-OPEN for anything unexplained), knowledge checks the auto rows. No GPU work is running.
 
 ## Queue at restart (in order)
 Who does what (SWARM_SETUP §0 "The swarm manages itself"): installs and runs — the active master (RUN NOTICE to the lean coordinator first); scoring — theory; RUNS rows and facts — knowledge; code reviews and signs — code; each master commits its own files (node/commit_own.sh). The lean coordinator relays notices, takes the knowledge decision to the owner, and keeps PROGRESS/ROSTER and the calibration repo.
