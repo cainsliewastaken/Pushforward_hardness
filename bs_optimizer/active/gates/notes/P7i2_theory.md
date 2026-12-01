@@ -356,3 +356,39 @@ MISS-ROUTED: p7i2_solve_k500_side | no task here: routed as WHY-OPEN below (rule
 WHY-OPEN: p7i2_solve_k500_side | P7i2 next revision (active proposer) | the two-τ agreement rule + W12 made the side undecidable whenever ê(0,1e-4) > 0.05; τ=1e-4 measures damping at this state
 TEST: pre-register (before seeing new data) "τ=1e-6 primary; a τ leg enters the side rule only if ê(0,τ) ≤ 0.05; the side counts when every admitted leg agrees", and run it at one new state (e.g. k=300, same seed) with τ ∈ {1e-6, 3e-7}; the k=500 τ=1e-6 reading above stays a preliminary observation (re-reading k=500 under a rule chosen after its result would be post hoc).
 R-H7: nothing queued stops. DERIV: refresh L [open], no lagged-operator input (unchanged). P7: stays on hold.
+
+## Round 6 — P7i2 rev 1.5 (contract md5 1b276ac94b72b0848569c2635efb4a59, author active_admin:am4-proposer), theory row (theory_admin:tm5, fork)
+RULES_AT: 6c6bc7d HEAD: 454bd3e FRAME_DIFF: read (CHARTER appendix: one GPU node; one theory admin; self-dependent estimates flagged then judged (db934d0); restart line ~400k). None changes this contract's method.
+RULINGS: L9 "There is no ball, damping, radius, fraction or trust level" — δ = τ·λ_max is a numerical regularisation of a stand-in solve (u_L(τ), lagged-kernel stand-in, CHARTER L393), not an input of the theory's step; obeyed. L22 "the kernel is the one at the end of the step" — G_{k−L} is a labelled lagged stand-in; obeyed. L191 — one state, one step; nothing multi-step claimed; obeyed.
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), read at one new state under a rule fixed before its data.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | with u = u_L = −G_{k−L}⁺ḡ "[stand-in: kernel lag L]" and G = G_k, ê(L) = 1 − cos²_{G_k}(u_L, d).
+
+R-H0p (whole revision): PASS. ê(L) is E11's object for a labelled stand-in; τ is a solver regularisation read at a pre-registered τ pair, not a theory fraction; no estimate questions R; 0.2 is disclosed as P7 rev 5.1's interim threshold (L12) and the decision is stated conditional on it; nothing about more than one step.
+
+CHANGES in my area:
+- 1 (side rule): complete and pre-registered. L16–18: τ = 1e-6 must be admitted (ê(0,τ) ≤ 0.05) and resolved; any other admitted, resolved leg must agree; if 3e-7 is admitted and disagrees, the side is unresolved; if τ = 1e-6 is not admitted, unresolved; cut legs not read. Every case covered. Answers my WHY-OPEN p7i2_solve_k500_side.
+- 2 (state k = 400, k = 500 not re-read): right. k = 400 has item 2's ḡ (m-K, K = 1) and L_D for the replay check; k = 300 has neither. k = 500 kept descriptive only — no post-hoc re-read.
+- 3 (τ pair {1e-6, 3e-7}, cap 9000 at 3e-7): admission at τ = 1e-6 is very likely: at k = 500 its baseline was ê(0, 1e-6) = 0.00084 (solve.log L=0 leg). Iterations at k = 500, τ = 1e-6: 2324 (L0), 2508 (L5), 2530 (L10), 2693 (L30); ×√(10/3) ≈ 1.83 → ≈ 4250–4930 at 3e-7, inside 9000. Cap 5000 at 1e-6 has ≈ 1.9× margin.
+- 5 (Decision outcomes vs DERIV rev 1.10): consistent; "unresolved at both → MISS-ROUTED" is the right end.
+
+Findings (all WORDING, non-blocking):
+- W14 (class rule at this τ pair): with ρ_τ = 0.3, κρ_τ = 0.9 > 0.8, so the rule reads only (b) or "range-dominated". A near-null tail like k = 500's gives q between ρ_τ and 1 (≈ 0.4–0.7 expected), which this rule labels "range-dominated" — a mislabel. Nothing reads the class (L31 says so), so: print raw q per L and the note "class not interpretable at this τ pair (κρ_τ > 0.8)" instead of a class name.
+- W15 (side near 0.2): d's residual 0.05 biases ê low by ≈ 0.008–0.016 (round 4 toy, W12). A reading in [0.184, 0.2) is "below" by the rule but could be above. Inside the stated ±0.05 precision (L12), so not decision-changing; label such a reading "below, within d's bias of 0.2".
+- Item 9′ flag (self-dependence): the admission baseline ê(0,τ) and ê(L,τ) share d and ḡ — BY DESIGN (stated: d is the L = 0 undamped solve, L30), and admission only withholds. Note only.
+
+R-H0a: PARTLY_ANSWERED — E11 gives the valuation and E9/E11 the mechanism; ê(L) at k = 400 is not decided.
+Prediction (theory admin; facts-based where noted, k = 500 descriptive values as basis, 1 seed, preliminary):
+- ê(0, 1e-6) ≤ 0.05 (τ = 1e-6 admitted): 92%. ê(0, 3e-7) ≤ 0.05: 94%.
+- L = 5 side "below 0.2" counted: 65%; "above": 15%; unresolved: 20%.
+- L = 10 side "above 0.2" counted: 70%; "below": 10%; unresolved: 20%.
+- L = 30 ê(30, 1e-6) > 0.5: 80%.
+- All τ = 1e-6 legs stop at tol within 5000: 92%; all 3e-7 legs within 9000: 85%.
+- Class line reads "range-dominated" at every L (W14 mislabel): 80%.
+- Wall: t6 ≈ 36–42 min (4 legs ≈ 7–8 min + 2 re-reads ≈ 4 min + replay); t3 ≈ 38–45 min. Both under 60.
+- Decision outcome: both L resolved 55%; one L 30%; neither 15%.
+
+Row: R-H00 PASS (decision named, ±0.05, effort small with reason, end states stated) — R-H1 PASS (ê(L) E11's object; u_L(τ) labelled stand-in) — R-H1b PASS as planned (code_r17 named; trace owed after cam) — R-H2 PASS — R-H2a PASS (W15 inside precision) — R-H3 PASS (τ, caps, projection depth parameters) — R-H6 PASS (0.2, κ, 0.05 disclosed conventions; decision conditional on 0.2 stated) — R-H7 PASS (answers the open WHY-OPEN; nothing reads an open miss) — R-H8 PASS (numeric predictions above; cost in min and flops) — R-H11 PASS (1 seed, 1 state, preliminary) — R-H14 PASS (new state, new rule).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7i2 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0a
+ROW: PASS
+SIGN gate=P7i2 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0p,R-H00,R-H1,R-H2a,R-H6,R-H7,R-H8
