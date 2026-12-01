@@ -411,3 +411,58 @@ Consolidation, each role's last gate-format SIGN lines on 090e6bf1…, verified 
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=MSEgap role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H00
 Preconditions before GPU time: code for arms A and B written, code-audited, theory R-H1b trace; RUN lines from the code note; node needs the owner's yes.
+
+# active_admin:am2, RUN lines for MSEgap rev 5.2 (md5 090e6bf1…), after cam's CODE PASS (e8cf118) and the login-node CPU smokes, 2026-11-30
+RULES_AT: 1a605cf HEAD: 2e19c9c FRAME_DIFF: read
+- What changed in the frame since 1a605cf:
+  - CHARTER appendix: "R is not the focus"; "Structural vs wording vs code"; node for P6 + P7; "Approval before the node"; "Smokes on the login node; nodes never idle"; "GPU time only for approved work that fills it"; "Do not optimize for one problem"; owner answers on Theorem 5W.
+  - SWARM_SETUP: the matching rules.
+- How the changes bear on this block:
+  - The smokes ran on the login node on CPU, before any node request, as the new rule requires.
+  - "Do not optimize for one problem" is carried below as a label.
+  - No change to R-H0p or the active row.
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md
+DECISION: (1) whether OH1 v5's MSE leg may build on the derived pooled gain
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1445_active-admin_OH1v4-MSE-gain-gap-rev5.2.md | applied through the Kalman path with χ = the scheduled g
+RUN: msegap_A_s5 | ARMSET=gap ARMI=1 YSEEDS=5 SPS=3.19 YLOSS=mse OUT_V4=$SCRATCH/hn_logs/bso_MSEgap_A YCONMD5=090e6bf1b5dbd359a3621ebb8bed9a23 ./run_oh1.sh 600
+RUN: msegap_B_s5 | ARMSET=gap ARMI=2 YSEEDS=5 SPS=3.19 YLOSS=mse OUT_V4=$SCRATCH/hn_logs/bso_MSEgap_B YCONMD5=090e6bf1b5dbd359a3621ebb8bed9a23 ./run_oh1.sh 600
+SMOKE-CPU: A PASS $SCRATCH/hn_logs/held/MSEgap/smoke_cpu/coordA.log:13 "SMOKE-CPU A PASS (…/A_20261130_161927_547493)"; schedule check coordA.log:11 "140 tensor-steps ; logged g == schedule exactly (k = 2: 1): yes"
+SMOKE-CPU: B PASS $SCRATCH/hn_logs/held/MSEgap/smoke_cpu/coordB.log:27 "SMOKE-CPU B PASS (…/B_20261130_161946_590699)"; replay coordB.log:16–17 "differences > 1e-06: 0" / "REPLAY OK"; one-step coordB.log:20, 22 "u1 reproduces the logged rho^24 0 rho^32 0 eta* 0 (rel) and the taken eta 0" at k = 4 and 8
+Smoke verification (read by this fork, not taken from the coordinator's report):
+- Both ran on login05 on CPU.
+  - run_cpu_smoke.sh (md5 6d04cbae…) L19 sets "export CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=8 MKL_NUM_THREADS=8".
+  - A.log and B.log SETTINGS lines print "dev cpu".
+  - provenance.txt in both dirs: "host login05", "HEAD e8cf118 tree a8d76970…", rc=0.
+- They ran the committed code. Provenance md5s equal the installed bench files at HEAD (bench tree a8d7697095071958036aa54d894c582c66a1a51c = cam's BENCH_TREE):
+  - oh1.py 7a18b61a…
+  - mse_gap_onestep.py 192f12ab…
+  - mse_gap_sched_s5.json 94e6d68f…
+- Scope: these smokes are code-path checks on a tiny model (SETTINGS "T=8 O=256 D=16 blocks=2 B=4", K = 8 / 10). They show the schedule is applied exactly and that the replay and one-step path are read-only and exact. They do not check bench-size timing. Each RUN line also runs its own 20-step GPU smoke and gapcheck inside the wrapper first, and stops on failure (run_oh1.sh L254–255, per cam's note).
+RUN lines against the signed rev 5.2:
+- msegap_A_s5 = arm A (ARMI=1, gain=sched, the s5 schedule).
+- msegap_B_s5 = arm B (ARMI=2, replay of arm 1 + shadowc, saves 60/100/300/500, kstop 500).
+- Both runs: MSE, seed 5, YCONMD5 = the rev 5.2 md5, and OUT_V4 per arm as contract L30 says.
+- No arm C, no a3_s5, no seed-6 line (seed 6 is conditional on "between" and needs its own line).
+- runs md5, computed with gate_check's rule (sorted (label, norm(command)), "%s | %s" joined by newlines): 9740587e7d3673f8df750264398ea924, equal to cam's CODE SIGN.
+CARRY-TO-RUN-NOTE items, honoured or listed:
+- (a) Theorem 5W: cite g*_W as theory/MEMORY_GAIN.md §10 Theorem 5W (f7ce376) in every write-up of these runs, not "PENDING". No code depends on it, and reading g*_W at B's states is allowed now that it is merged.
+- (b) k 1–50 weighted mean: honoured in code. The schedule file's block 1 is "nu2-weighted mean of arm 1's g over k 3-50 (CARRY-TO-RUN-NOTE (b)); blocks 2-12: median" (coordA.log:8; mse_gap_sched_s5.json 94e6d68f…). The k 1–2 steps keep ppool's disclosed init g = 1.
+- (c) GF_PP index: honoured in code. mse_gap_sched.py (f50b3c26…) L63 uses GF.index("g") with GF = res[0].info.schema.gain.
+- (d) and (e) go in the RUN-line note: s5 k 51–100 sets b0.q and b0.k to g = 0 on all 50 steps, where arm 1 was non-zero on 21/50 and 14/50 steps (means 0.0072, 0.0040); A holds those two memories nearly fixed for most of s5, as arm 1 did.
+RUN-line note:
+- Cost (contract L39, unchanged):
+  - A: 600 × ~1082 F × 1.51e8 ≈ 9.8e13 flops.
+  - B: 500 steps ≈ 8.2e13, plus one-step tests ≈ 2.3e12.
+  - Each RUN line's in-wrapper 20-step GPU smoke ≈ 3.3e12.
+  - Total ≈ 1.9e14.
+- Wall: ~32 min for A and ~27 min for B at 3.19 s/step (timeout 2871 s + 215 s for the smoke, cam's trace), on 2 lanes.
+- Labels: "1 seed, preliminary, single-problem (the one synthetic teacher-sequence MSE bench; CHARTER 2026-11-30 'Do not optimize for one problem')"; end losses are fact-based, not theory (§8 L191).
+- OUT_V4: $SCRATCH/hn_logs/bso_MSEgap_A and $SCRATCH/hn_logs/bso_MSEgap_B, new folders; the wrapper refuses a non-empty one.
+- Node: only with the owner's yes, in a lane plan that fills the GPUs (CHARTER appendix). The 2026-11-30 ~15:25 approval for P6 + P7 lets MSEgap use idle lanes of that node only within its approved time.
+R-H00: PASS
+SIGN gate=MSEgap role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 runs=9740587e7d3673f8df750264398ea924 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=MSEgap role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=MSEgap role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=090e6bf1b5dbd359a3621ebb8bed9a23 items=R-H00

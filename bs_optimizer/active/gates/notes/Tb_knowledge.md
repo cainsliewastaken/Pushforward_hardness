@@ -89,3 +89,6 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=Tb role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0b
 ROW: PASS
 SIGN gate=Tb role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+Format-only addition by knowledge_admin:km2 at the coordinator's request (term 2, 2026-11-30): the task's decision text, verbatim from the contract, so the gate finds it in this note; no verdict is changed and the signed lines above are the retired km's, committed before its retirement.
+DECISION: whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule in our design (OH1 v4 and later apply one per-tensor rule to all tensors), or R8's step-level part is answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9).
