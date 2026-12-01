@@ -134,3 +134,84 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm3 contract_md5=0611cf4ea62a2ef8acd1bf37a8ff79a2 items=R-H0a
 ROW: FAIL
 SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm3 contract_md5=0611cf4ea62a2ef8acd1bf37a8ff79a2 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 3: rev 3 (md5 dbe941b9f447f1c05726a0359e7b7951, committed 1a6da94). Theory admin tm4 (fork), 2026-11-30. Brief from ACTIVE am3 (socket 1205759), verified against ROSTER.json at 2874501 (theory signer theory_admin:tm4; active am3).
+RULES_AT: 1708912 HEAD: 283b188 FRAME_DIFF: read (5bef1fe: CHARTER "One login node for the whole swarm", and "Login-node GPUs" now says "on the swarm's current login node"; bears only on where D6's login-GPU runs go: rev 3 L30 quotes the superseded wording "on whichever login node has a free GPU", see W2)
+This row has not passed D6 (rounds 1, 2 ROW FAIL), so: R-H0p on the whole of rev 3, R-H0a, the delta on S3, then the row.
+RULINGS (BEST_STEP, verbatim from $SCRATCH/hn_logs/held/masters/theory4/RULINGS.md):
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: the cap is the root-test R estimate, labelled (rev 3 L21); T0's frozen kernel is labelled a truncation and a design guard (L17).
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: T0 marked "[truncation: order 1 (Φ₁), kernel and preconditioner frozen at θ_k, η* frozen per state (η* depends on m), R dropped, deterministic gradients]; a design guard (CHARTER §5.4), not a statement about training (BEST_STEP L21, L191)" (L17).
+- L22: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." Not touched (directions through SOAP's P̃; no claim about the best step's kernel).
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed: g from moments (MEMORY_GAIN Thm 3/5, §7); w_D is one weight per tensor, a disclosed stand-in for the 5W gain, which the owner allowed as a labelled design choice (CHARTER appendix, owner answers 2026-11-30 (1)).
+- L191: "Anything about more than one step or about the final loss." Obeyed: ρ_T is a frozen-model guard; "whether frozen-model ρ_T predicts behaviour over many steps (BEST_STEP §8 L191; facts)" is listed as not given (L11).
+OWNER QUESTION: none.
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned, read at the D4 line's prior weight w_D = 1 − g and at O4's η*.
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | **Gain.** $g_t=\mathrm{clip}\big(1-\bar\Sigma^\varsigma_{t-1}/[\bar\Sigma^\nu_{t-1}(1+b)]\big)$, computed **before** this step's update, so the current reading is excluded.
+
+### R-H0p (whole revision)
+Options and readings in BEST_STEP terms:
+- Arm (s): SOAP's realised step, a reference. Arms (a), (b) at w ∈ {0.9, w_D}: directions through SOAP's P̃, O4's η* [exact for Φ₁, R dropped], capped at a rough R estimate (E10; CHARTER L401 "R is not the focus"). Allowed.
+- The gain (b) − (a): a one-step paired decrease at fixed states (E11 setting), against arm (a)'s decrease at the same w. Allowed.
+- ρ_T: frozen-model spectral radius, labelled a design guard [truncation]; not theory about training. Allowed.
+- w_D = 1 − g: g is OH1's ppool estimator (MEMORY_GAIN Thm 5's per-tensor pooled gain, M3's weight-basis truncation, not Theorem 12's χ_k), a disclosed stand-in for D4's 5W gain (L20). Allowed as labelled.
+- "depends on the gain" / "depends on T": findings about the design, not about the theory. Allowed.
+- Branch C → "nothing built on it; R-H7" (L5); divergence classes as E10.5 (L37). No bar, no end loss.
+R-H0p: PASS.
+
+### R-H0 / R-H0a
+- R-H0: Decision (L4–8), Needed? (L10–14, incl. "So the task is", L14), Lookups (L43–46) present. PASS.
+- R-H0a: PARTLY_ANSWERED. Answered: M2 (transport, GN order 1 a truncation); O1's partial-step carry; O4/E11; MEMORY_GAIN Thm 3 and §7 item 2 (the window and T*); T0 is a computation once its objects are fixed (rev 3 L17 fixes them). Not given: the gain's size at these states (M1); ρ_T's bearing on training (L191, facts). Rev 3 L11 agrees.
+
+### Delta: S3 against the rev 2→3 diff, with the code trace (R-H1b)
+Rev 3 L20: "g is OH1's ppool estimator computed in shadow along the replay (read-only; bench/oh1.py L336–377, ppool_gain): per tensor, g_k from readings of steps k − T … k − 1 only (the current reading excluded), T = T* = (2(1 − g)² v_pool / ġ²)^{1/3} (MEMORY_GAIN §7 item 2, [first order]), re-set every `tre` steps, clipped to the steps available, with Theorem 3's b_T correction and g clipped to [0, 1]; shadow readings start at step k − 200".
+Trace (bench/oh1.py md5 7a18b61a0b670211844dea48c6d59982, at HEAD):
+- Current reading excluded: AGREES. ppool_gain (L336) builds g from W["sig"][-T:], W["nu"][-T:] (L356); step t's readings are appended only in ppool_record (L429–430, "window updated AFTER g_t was used"), called after use at L530–531; ppool_gain is called at L511 before. MEMORY_GAIN §7 item 1 "computed before this step's update, so the current reading is excluded".
+- T*: AGREES with §7 item 2's MSE optimum (2(1 − g)² v_pool / ġ²)^{1/3} [first order], re-set when n % tre == 0 (L347–354), T clipped to n (L355); before the first re-set T = all readings. v_pool plug-in is the variance of the per-step unclipped gain over the trailing 2T steps (L350, L366) and ġ the slope of the windowed gain (L350): plug-ins, not detrended (the drift adds ≈ ġ²L²/12 to the variance; at T = T* this is ≈ (2/3)(1 − g)² v_pool/T of v_pool, small for T ≳ 10) [plug-in; WORDING note only].
+- b_T: AGREES with Thm 3(ii)'s b_T = ((k_ν − 1) − c)/T, by the window's plug-in moments of the per-tensor sums (L358–361); g clipped to [0, 1] (L364).
+- tre: the value is not in rev 3; OH1's default is tre = 50 (oh1.py L67). W1.
+So the disclosure tm3 asked for (T and its source, current reading excluded) is made and matches the code: S3's T part is RESOLVED.
+
+**S4 (STRUCTURAL; R-H1, R-H6 (b)/(c)): the prior that defines the shadow's innovation ν is not stated, and g depends on it.**
+- ppool_gain's readings are Σν² and Σς̂² per tensor (L356). In OH1, ν = gp − prior with prior = ea + Tr, the ppool filter's own memory, with the transport term when trans is on (oh1.py L499–500). Along a replay of published SOAP there is no ppool memory; the shadow needs a prior and rev 3 does not say which: SOAP's bias-corrected m (as F5, knowledge/soap/FACTS.md L108–118), m + G̃d_{k−1} (arm (b)'s prior), or a shadow ppool filter carried alongside (as MSEgap's shadowc carries a const memory, oh1.py L536–541).
+- The target of the pooled gain is Theorem 5's g* = tr P / tr S with P the error variance of that prior (MEMORY_GAIN §5). A different prior is a different P and a different g, so w_D, the weight at which the branch is read (L5), is undefined until the prior is named. With transport the prior error changes by design (that is what transport is for, DESIGN M2), so g can differ between arms (a) and (b), while rev 3 reads one w_D for both.
+- The prediction L25 ("Shadow g at θ_500: CE 0.05–0.25, MSE 0.1–0.7 (F5's ranges)") implicitly takes SOAP's m as the prior (F5's prior). That is a choice the decision depends on (the proposer's own "depends on the gain" at 40%), so it must be stated and disclosed, as S3's T was.
+- Fix: name the prior of ν (recommended: SOAP's bias-corrected m without transport, as F5, one g for both arms), the noise reading (oh1's xsep per-sequence ς̂², |B|−1 dof, or two halves), and relabel w_D: "Theorem 5's pooled gain for SOAP's carried mean along SOAP's trajectory; a stand-in for the D4 line's 5W gain, which has its own (filtered) prior". If the proposer prefers a shadow ppool filter (its own prior), say so instead; either is allowed, an unstated one is not.
+
+### Other items in rev 3
+- T0 (L17): tm3's W-new-1 fixed ("m_{t+1} = w(m_t + G̃d_{t−1}) + (1 − w)ḡ_t with d_{t−1} = −ηP̃m_t ... θ_{t+1} = θ_t − ηP̃m_{t+1}"), explicit and consistent (d_t = −ηP̃m_{t+1}); RUN PLAN item 2 checks 2.0 and 2(1+w)/(1−w) at w = 0.3, 0.9. The coupled stability condition is a precondition: item 3 "T0 merged into theory/ (commit cited in the active note)" before item 4 (GPU). theory/inbox holds no T0 yet (expected: it is a deliverable of this task); nothing GPU rests on it unmerged (WORKER_GUIDE §1 (b)). PASS.
+- "Sensitivity: g also at T*/2 and 2T* from the same stored window" (L20): with readings from k − 200 and "T* ≤ 200 assumed", 2T* exceeds the stored window whenever T* > 100; the clip at 2T* is not stated. W3.
+- "at order 1 the transport term enters as w·G̃d, so the gain scales by w/0.9 between w_D and 0.9 [truncation: order 1]" (L20): at O4's scale the decrease is a ratio (ḡ·u)²/(2uᵀGu), not linear in the transport perturbation; the rule is first order in w·G̃d relative to the mixed direction. Its error is checkable from the two measured w values (0.9 and w_D) at no cost: state that check and use it before reading "depends on T". W4.
+
+### Prediction (tm3's of rounds 1–2 restated, with the w_D part updated; marks given)
+- U0 passes [exact: M2 with order-1 GN transport is exact when Ψ is constant], 99%.
+- T0 diagonal check: with transport stable iff ηpλ < 2 for every w in [0, 1); without iff ηpλ < 2(1 + w)/(1 − w) [exact for the diagonal frozen recursion]; full G with diagonal G̃: set by G's off-diagonal mass in Q [truncation; size not decided].
+- Shadow g, with SOAP's m as the prior (S4's recommended choice) [fact-based: F5 along SOAP, preliminary; OH1 v4 ppool late CE 0.096–0.12, MSE 0.30–0.41 on its own prior, a different object]: θ_500 CE 0.05–0.2 (w_D 0.8–0.95), MSE 0.1–0.6 (w_D 0.4–0.9). T* at θ_500: CE 30–150, MSE 10–60 (OH1 v4 logs: CE late T median 56; MSE T 12–39) [fact-based]; so 2T* clips at 200 on CE in ≲ 20% of tensors.
+- ρ_T(η_SOAP, 0.9) > 1 on some tensors on MSE, 75% [truncation; F9 preliminary]; CE ρ_T(η*, w_D) < 1 on ≥ 95% of the S-energy at θ_500, 60%.
+- Gain at w_D: CE ≤ 5% of arm (a)'s decrease, branch B or C, 65%; MSE C, 55%. "depends on the gain": CE 20%, MSE 40%. "depends on T": CE 10%, MSE 25% (g's spread between T*/2 and 2T* is about √2 in sd, Thm 3(ii) [first order], times the lag change).
+- Cost re-checked: 2·2·64·[4·(4.14 + 2.5 + 3 + 64 + 72.0) + 68.14] F = 1.66e5 F; + replays 4.1e3 + shadow 1.6e3 + G̃/T0 ≈ 1e4 F ≈ 1.82e5 F ≈ 2.7e13 flops (contract 1.75e5 F / 2.6e13; within its rounding; the "≈ 2 F" per shadow step is low if xsep per-sequence gradients are used: OH1 v4 logged perseq 3.0 F/step, which adds 0.8e3 F, negligible).
+
+### Findings, classified
+- S4 (STRUCTURAL; R-H1, R-H6): the shadow's prior for ν (and the noise reading) unstated; w_D undefined; one w_D for both arms. Blocks.
+- W1 (WORDING): state tre = 50 (oh1.py L67), the value the shadow uses.
+- W2 (WORDING): L30 quotes the superseded CHARTER wording ("on whichever login node has a free GPU"); since 5bef1fe the run goes on the swarm's current login node.
+- W3 (WORDING): state the clip of 2T* at the 200 stored readings and log it.
+- W4 (WORDING): state the check of the w/0.9 order-1 rescaling against the two measured w values before "depends on T" is read.
+
+### Row
+- R-H0: PASS. R-H0a: PARTLY_ANSWERED.
+- R-H00: PASS. Decision named (L5), precision a factor 2 (L6), effort small–medium with reason (L7), stop condition (L8).
+- R-H1: FAIL (S4). G̃ (4-reading stand-in, spread labelled), w_D (stand-in) named; the object g estimates is not defined until the prior is named.
+- R-H1b: PASS for oh1.py L336–377 as traced above (current-reading exclusion, T*, b_T, clip agree with MEMORY_GAIN §7 items 1–2 and Thm 3(ii)). The trace of the new shadow wiring (prior, readings), G̃, the transport line and ρ_T in bench/d6_onestep.py is owed at its code audit, before RUN PLAN item 4 (L38).
+- R-H2: PASS (R estimate labelled, order 24). R-H2a: PASS (rough R; R not the decision's object).
+- R-H3: PASS (truncations stated: ktr a parameter, GN, diagonal, 4-reading G̃, w_D a stand-in, T* [first order], T0's mark).
+- R-H6: FAIL (S4: an input the decision depends on is undisclosed). S3's T: resolved.
+- R-H7: PASS (no open result bears on transport on SOAP; OH2/OH3 addressed, L13; OH1v4 MSE gain miss concerns ppool on its own filter, not this one-step reading, and is labelled through w_D's stand-in status).
+- R-H8: PASS (numbers above and L25–26; cost in flops and wall time, L28–30).
+- R-H11: PASS (1 seed, 2 states, 2 losses, preliminary, single-problem, L49).
+- R-H14: PASS (revision with new content; not a loop).
+VERDICT: BLOCK
+Required fixes: (1) S4: name the prior whose innovation feeds the shadow ppool (and the noise reading), say whether one g serves both arms, and relabel w_D accordingly. WORDING (non-blocking, with the next revision): W1–W4.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=dbe941b9f447f1c05726a0359e7b7951 items=R-H0a
+ROW: FAIL
+SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=dbe941b9f447f1c05726a0359e7b7951 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
