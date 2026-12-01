@@ -288,3 +288,60 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=babeda83d0627ba3cf53fcfd71e21a57 items=R-H0a
 ROW: FAIL
 SIGN gate=D3 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=babeda83d0627ba3cf53fcfd71e21a57 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 6: D3 rev 3.3 — theory admin tm4 (fork), 2026-11-30, gate round (delta, S2), brief from active_admin:am3 (socket 1205759, verified against ROSTER.json at 2874501)
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1721_active-admin_D3-o4-scale-on-soap-rev3.3.md`, md5 600a372654aa558d6ad317c398444c74 (verified); extract `2026-11-30_1721_active-admin_D3-rev3.3-threepoint-extract.md` md5 583396ed… read first; diff read against rev 3.2 (babeda83…). The three-point rule is tm4-sourced text (round 5, S2 fix): re-derived below, not accepted on authorship (FORK_CHECKLIST item 3). Not the author.
+RULES_AT: 1708912 HEAD: c8d9068 FRAME_DIFF: read (CHARTER/SWARM_SETUP since 1708912: one login node; "Where code runs" (GPU runs to the emptiest login GPU); D6 rev 4 / no drop for drafting; two-blocks step-back is for loops; workers as forks; structural changes after a pass; MACHINERY workers; mechanical lines by script; derive-don't-recombine. None changes this row's items; "Where code runs" bears on wording W12)
+RULINGS: BEST_STEP L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level" — obeyed (every η, s_A and the band points η̂ ± 2SE_η clipped to the labelled ρ̂₃₂ estimate, L9, L28); L21 "No damping value, radius or fraction as an input ... no partial sum is a result" — obeyed (t₁, t₂ labelled readouts, not results); L23 "No distributional form (no Gaussian) is assumed" — obeyed (the rule needs no law of δ; see (i) for the shape hypothesis it does need); L191 "Anything about more than one step or about the final loss" — obeyed (L2: one step, end loss not predicted).
+OWNER QUESTION: none.
+DECISION: whether the next design derives its scale by O4 (+0.48–0.72× SOAP per step, DSCOUT rev 2) and gets a training-stage contract; or the gap routes to memory (D4, D6) or to an operator item; or the fixed rate is kept.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | Then the verdict is "left R or unclassified", never "inside"
+
+### R-H0p on the whole revision: PASS
+- Objects, readings and branches unchanged from rounds 4–5 (η*_B, η*_m, η*_D: O4's Φ₁ minimiser [truncation: order 1, R dropped, kernel at θ; CE G to order 2]; s_A the capped real-loss line optimum on A; Z rule exact for the ratio of means with Dn > 0 checked first; (c) "not a closure"). The new text (L9) is a decision rule on an estimate's uncertainty band, not a claim about a theory object. No end-loss claim, bar, fraction of R, Gaussian or per-mode weight. PASS.
+
+### S2 against the rev 3.2 → 3.3 diff, re-derived
+Setting as round 5: η̂ = η + δ, E δ² ≈ SE_η² (set-D delta-method SE, valid for r_η ≤ 0.3, round 5 (c)); Z(η) = N(η) − 0.5·Dn with N(η) = ΔL_F(η) − ΔL_F(1).
+- **(i) Is "all three points clear on the same side" a valid decision for the side given η̂'s error?** Dn = ΔL_F(s_A) − ΔL_F(1) does not depend on the arm's η (s_A is fixed on the independent set A; L7), so Z(η) has the η-shape of ΔL_F(η) = L_F(θ) − L_F(θ + ηu). The rule's claim is that min over the 2-SE band [η̂ − 2SE_η, η̂ + 2SE_η] of mean Z clears (above) — resp. the max clears (below). Three point values bound the band's min/max exactly when ΔL_F has no interior local minimum on the band (for "above") / no interior local maximum (for "below"): true if ΔL_F is concave on the band (L_F convex along u there — which holds near the line optimum, where L_F along u has a local minimum, and in a neighbourhood of it by continuity of the second derivative inside ρ(u), O5), or monotone on the band (the descending part between s = 1 and s_A). The ends alone suffice in either case; the centre point adds nothing for those shapes but costs nothing (it is scored anyway). The bound fails only if L_F along u has a local maximum (resp. a second local minimum) strictly inside the band — not excluded by the theory. So the rule is exact under a **shape hypothesis that the text does not state** (L9 says "This evaluates N, so no derivative and no law of δ", which is true at the three points but not for the band). This is a hypothesis to state and check, not a defect of the rule: the s_A grid on A (L6, L28) already evaluates ΔL along u on a grid; printing whether ΔL_A has an interior local extremum inside each arm's band is free. → **WORDING W10** (not STRUCTURAL: generic losses along a descent direction near the optimum are unimodal on a 2-SE band, and the check costs nothing; if it fails at a counting state the arm-state should be read as indeterminate — the proposer may make that the rule at the next revision).
+- **Each point's SE_paired(Z):** F-sampling only, η held fixed at each point — correct for a min/max-over-band test (the η-uncertainty is carried by the band, the F-uncertainty by the 2 SE_paired at each point); F, A and D are disjoint sets, so η̂ (D), s_A (A) and the scores (F) are independent, no selection on F. Coverage per point: one-sided 2 SE; with the band as a 2-SE convention the decision is conservative relative to either alone. Stated as "per state, 2 SE; no family-wise error claim" (L43, W7 applied). PASS.
+- **(ii) Band leaving [0, cap):** L9 "clipped to [0, ρ̂₃₂], flagged when clipped". Upper clip: an arm's step is capped at ρ̂₃₂ (L28), so band values beyond the cap are not steps the arm can take; scoring at the cap is the capped step (cap-set flag applies; any non-finite loss there is class (i) by the stop markers, L39). Lower clip: N(0) = −ΔL_F(1) (L9), correctly read as usually indeterminate; with r_η > 0.3 already indeterminate (L9), the lower clip binds only for 0.3 < r_η — i.e. never on a counting arm-state (clip at 0 needs 2SE_η ≥ |η̂|, r_η ≥ 0.5). Handled and stated. PASS.
+- **(iii) Multiplicity:** three points per arm-state, each at 2 SE_paired; W7 present (L43). PASS.
+- **(iv) Cost:** the two extra scores move from η̂ ± SE_η to η̂ ± 2SE_η: 2 × 2 × 6 × 64 F = 1,536 F, unchanged; total ≈ 1.65e4 F + D terms ≈ 2.7e12 flops (L35). PASS.
+- **t₂ readout:** ⅛|ΔL_F(η̂+2SE_η) + ΔL_F(η̂−2SE_η) − 2ΔL_F(η̂)| = ½|N''|SE_η² + O(SE_η⁴) — correct (second difference with step h = 2SE_η is N''h² = 4N''SE_η²). Undefined when a band point is clipped (asymmetric stencil). → **WORDING W11**: print t₂ as "n/a (clipped)" when either band point is clipped.
+- **S2: RESOLVED.** The t₂ > t₁ rule and the first-order SE_η term in SE(Z) are gone (L8, L9); near-optimal arms are now countable; the 0.3 limit carries round 5's derivation (W8 applied, L9, L50).
+
+### Checklist item 2: every SE the contract states, and where its first-order form breaks
+- SE_paired(Z), SE_Dn: standard errors of paired means over 2048 sequences; no ratio, no linearisation; the 2-SE convention is the only approximation (CLT for a mean). No breakdown in the decision's range.
+- SE_η: delta method for a ratio of set-D means, first order in r_η; breaks where uᵀG_D u's relative SE is large or η → 0 — both make r_η large, and r_η > 0.3 → indeterminate (L9). The decision is not read there. PASS.
+- SE_R: delta method, first order in SE_Dn/Dn — breaks as Dn → 0 (the edge states); it is a printed readout only, not read by the count (L7). PASS.
+- t₁ (first order in SE_η·|N''/N'|, breaks at the optimum): readout only. SE(t₂): readout only. PASS.
+- (a)'s 5-of-6 sign of N (L13, "the sign read without 2 SE, deliberately") is a point sign, no SE propagated; unchanged since round 4. PASS.
+
+### Rest of the diff
+- No other structural change (header, CHANGES, code conditions list updated to print the three-point means, SE_paired(Z), clip flags and the indeterminate reason — L40). The code change is owed to the code audit (R-H1b below).
+- **WORDING (non-blocking):**
+  - W10: state the band shape hypothesis (no interior local extremum of ΔL_F along u on [η̂ − 2SE_η, η̂ + 2SE_η]) and print, per arm-state, whether the A-grid of s_A (ΔL_A along u) shows one inside the band; if it does at a counting state, read it as indeterminate at the next revision.
+  - W11: t₂ printed as "n/a (clipped)" when a band point is clipped.
+  - W12: the compute line (L38) quotes "One login node for the whole swarm" for where the GPU run goes; CHARTER "Where code runs" (owner, later the same day) sends GPU runs to the emptiest login-node GPU, with sessions on login05. Re-cite.
+
+### R-H7: every quantity the branches read, against open results (FORK_CHECKLIST item 1)
+- Read by the branches: η*_B, η*_m, η*_D (O4 on batch/set-D quantities), SE_η, s_A (A-grid, capped), ρ̂₃₂ (batch k32, u normalised), N and Dn on F at η̂ and η̂ ± 2SE_η, cap-set flags. Open results re-checked: MSEgap (ppool on MSE) and OH1v4 CE T*/N̂_eff misses — no gain estimator in D3; p7r5_item2 rho_of overflow — u normalised before the root test (L28); P1_rough / F21 batch root test >2× off on MSE — D3 is CE, F21 within 2× at all 40 CE points; D6 MSE hold, DERIV S1–S3 — not read by D3. No branch rests on an open miss. PASS.
+
+### Items (rev 3.3)
+- **R-H0:** PASS (Decision L4–L18, Needed? L20–L23, Lookups L45–L46).
+- **R-H0a: PARTLY_ANSWERED** (unchanged: η* exact for Φ₁ by O4; O5; cap E10; E11; E2; not decided: η* against the real optimum here, and the m/G split).
+- **R-H00:** PASS (decision, factor 2 in R, effort small).
+- **R-H1:** PASS (objects and stand-ins labelled).
+- **R-H1b:** N/A for the contract; owed to the code audit of `bench/d3_scale.py`: the two extra F-scores at η̂ ± 2SE_η with clip to [0, ρ̂₃₂] and flag; Z_i paired per sequence at each of the three points; the three-point side rule and its indeterminate reasons; r_η > 0.3 → indeterminate; t₁, t₂ (⅛ second difference, n/a when clipped), SE(t₂) printed only; P(m) > 1e-2 → INVESTIGATE; W10's A-grid band check if added.
+- **R-H2:** PASS. **R-H2a:** PASS (S2 resolved; the rule evaluates N at the band points, exact under the stated-to-be shape hypothesis, W10). **R-H2b0/R-H2b:** N/A (no runs). **R-H3:** PASS (truncations labelled; W10 names the shape hypothesis). **R-H6:** PASS (0.3 derived at first order from the ±10% η precision as SE_η's validity limit; 2 SE disclosed convention). **R-H7:** PASS. **R-H8:** PASS (cost 2.7e12 flops, 11–16 min; prediction below). **R-H11:** PASS (1 seed, 6 states, CE, single-problem, preliminary; per state, 2 SE; no family-wise claim). **R-H14:** PASS (each revision narrows a finding; not a loop).
+
+### Prediction (unchanged from round 5 with the S2 fix; inserted verbatim at L32)
+- [exact] η*_B/η*_m = uᵀG_D u / uᵀG_B u; η*_m/η*_D = m·u / g_D·u.
+- [facts-based, 1 seed] r_η > 0.3 for η*_D at ≥ 1 resolvable late state (35%); for η*_m (20%). A band point clipped at the cap at ≥ 1 late arm-state (30%). W10's band check finds an interior extremum at a counting arm-state (≤ 5%).
+- Branches: (u) 45%, (a) 25%, (b-mem) 10%, (b-op) 5%, (c) 15%. No end-loss prediction (L191).
+
+VERDICT: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=600a372654aa558d6ad317c398444c74 items=R-H0a
+ROW: PASS
+SIGN gate=D3 role=theory rule=ROW verdict=PASS by=theory_admin:tm4 contract_md5=600a372654aa558d6ad317c398444c74 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
