@@ -50,14 +50,15 @@ author0 = G.signer(G.first_word(G.last_line(A, "AUTHOR")) or "") if A else ""
 if A and cmd5 and hasattr(G, "contract_versions"):
     # rev4: a CARRIED line counts only if an active SIGN of this gate on the CURRENT md5 (allowed, not the AUTHOR) follows it;
     # it may never list the active role.
-    act_ok = set(aud_all.get("active", []))
+    act_ok = set(G.signer(x) for x in aud_all.get("active", []))   # rev6: normalised
     ok_by = lambda by_: by_ in act_ok and not (author0 and G.name_of(by_) == G.name_of(author0))
     lines_ = A.splitlines()
     asigns = []
     for i_, l_ in enumerate(lines_):
         s4 = G.SIGN4.match(l_)
         if s4 and s4.group(1) == gid and s4.group(2) == "active":
-            asigns.append((i_, s4.group(6), G.signer(s4.group(5))))
+            cr = s4.group(10) if len(s4.groups()) >= 11 else None   # rev5: carried=<roles> (absent in older gates)
+            asigns.append((i_, s4.group(6), G.signer(s4.group(5)), frozenset(x for x in (cr or "").split(",") if x)))
     carried = set()
     for i_, l_ in enumerate(lines_):
         m_ = re.match(r"CARRIED:[ \t]*([0-9a-f]{32})[ \t]+roles=([a-z,]+)[ \t]*\|[ \t]*\S", l_)
@@ -67,16 +68,16 @@ if A and cmd5 and hasattr(G, "contract_versions"):
                 if role == "active":
                     probs.append("active note L%d: a CARRIED line may not list the active role" % (i_ + 1))
                 continue
-            if any(j_ > i_ and m5 == cmd5 and ok_by(by_) for j_, m5, by_ in asigns):
+            if any(j_ > i_ and m5 == cmd5 and ok_by(by_) and cr == frozenset(rl) for j_, m5, by_, cr in asigns):
                 carried |= rl
     if role in carried and role != "active":
         vers = G.contract_versions(re.findall(r"^CONTRACT(?:[ \t]*\([^)\n]{0,40}\))?[ \t]*:[ \t]*(\S+)", A, re.M))
-        for _, m5, by_ in asigns:
+        for _, m5, by_, _cr in asigns:
             if m5 in vers and ok_by(by_):
                 accepted.add(m5)
 rubric = set(re.findall(r"\bR-[HS][0-9][0-9A-Za-z]*\+?", open(os.path.join(BSO, "AUDIT_RUBRIC.md")).read()))
 aud = json.load(open(os.path.join(BSO, "active/gates/AUDITORS.json")))
-allowed = set(aud.get(role, []))
+allowed = set(G.signer(x) for x in aud.get(role, []))   # rev6: ids normalised as the gate does (tmB -> tmb)
 author = G.signer(G.first_word(G.last_line(A, "AUTHOR")) or "") if A else ""
 keys = set(k for k, _ in G.NOTE_REQ.get(role, []))
 # rev3 (coordinator 2026-11-30: a fork committed binding lines with unrendered template text into D1_closed.md):

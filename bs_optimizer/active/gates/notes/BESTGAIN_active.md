@@ -302,3 +302,8 @@ CARRY-TO-RUN-NOTE (tm5 theory row on 5e347ae8, wording; applied in the RUN note 
 - W-T5: cite theory/MEMORY_GAIN.md §11 for Stage D.
 - W-T6: the T6BIAS cause is answered (CE bias −0.0017, not the cause of the early fixed-gain lead; T6BIAS ended 1068d83).
 RISK (W-T4, for the coordinator before launch): the references (bso_OH1_v4_mse/mse_s5_a1.json a0bf2041; bso_OH1_v4_ce/ce_s5_a1.json 9827064c, ce_s5_a2.json 2f8618a8) were produced on compute node 62320085; the replay runs on login01's GPU. Evidence: msegap_B_s5 (login03) replayed mse_s5_a1 to 1e-6 but only over k ≤ 50 (node/msegap_B_s5.log L84); no cross-path replay of these trajectories to k = 300, and none of the CE references, is on record. A REPLAY DIFFERS at large k is therefore possible (D1-class), and would stop M1a/M1b by design; the run note's W-T4 line governs the diagnosis.
+
+RE-SIGN (gate v6 rev7 carried= form; active_admin:am4, 2026-11-30, prepared at repo HEAD 1dc72c0): same verdicts and items as the last am4 SIGNs on this note's current contract, re-written by rev7 node/sign.py with carried= matching the note's last CARRIED line; no audit content changed.
+SIGN gate=BESTGAIN role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=5e347ae80e10ab001c77727d0bf14811 runs=d6cb3b0f21e3a6d6f004c834a57ce69e carried=closed,knowledge,code items=R-H00,R-H0p
+SIGN gate=BESTGAIN role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=5e347ae80e10ab001c77727d0bf14811 carried=closed,knowledge,code items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+SIGN gate=BESTGAIN role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=5e347ae80e10ab001c77727d0bf14811 carried=closed,knowledge,code items=R-H00

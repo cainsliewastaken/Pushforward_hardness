@@ -65,6 +65,12 @@ Checks (holes of AUDIT.md in brackets):
   - All reads utf-8; any exception is a refusal with its reason [A10, A11].
 What code cannot close (authorship, relevance, srun outside runq) is listed in DIGEST.sh's output for the owner.
 """
+# rev6 (MACHINERY gate_format, am4 fork, 2026-11-30): (a) the gate notes, the contract text and md5, knowledge/RUNS.md,
+# AUDITORS.json, AUDIT_RUBRIC.md and quoted files are read from HEAD (git show HEAD:path); the working tree is still read for
+# what runs: gate machinery and bench files (committed(), bench_state), the contract file's working copy (must equal HEAD;
+# the wrapper pins it), EXTERNAL.json pins, done.txt / runq.log / run logs (outside the repo).  (c) only the latest binding
+# line counts: last CONTRACT/DECISION/AUTHOR/verdict line (as before), last SIGN per rule (as before), the latest QUOTE per
+# quoted file, and a malformed SIGN line is ignored when a later well-formed SIGN of its rule follows.
 import datetime, hashlib, io, json, os, pwd, re, shlex, subprocess, sys, time, unicodedata
 
 REPO = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, "Pushforward_hardness")  # GATE-REPO-LINE (tests patch this line only)
@@ -172,6 +178,30 @@ def committed(rel):
     return None
 
 
+def head_read(rel):
+    """rev6 (a): (text, None) of rel as committed at HEAD (git show HEAD:rel), or (None, reason).  The working tree is not
+    read, so an uncommitted edit of a note, RUNS.md, AUDITORS.json, the rubric or a quoted file never refuses a run."""
+    e = safe_rel(rel)
+    if e:
+        return None, e
+    p = subprocess.Popen(["/usr/bin/git", "--no-replace-objects", "-C", REPO, "show", "HEAD:" + rel],
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=GENV)
+    raw, _ = p.communicate()
+    if p.returncode:
+        return None, "%s is not committed at HEAD" % rel
+    try:
+        return raw.decode("utf-8"), None
+    except UnicodeDecodeError:
+        return None, "%s at HEAD is not utf-8" % rel
+
+
+def head_md5(rel):
+    p = subprocess.Popen(["/usr/bin/git", "--no-replace-objects", "-C", REPO, "show", "HEAD:" + rel],
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=GENV)
+    raw, _ = p.communicate()
+    return hashlib.md5(raw).hexdigest() if p.returncode == 0 else None
+
+
 def bench_state(tree):
     bad = []
     rc, t = git("rev-parse", "--verify", "-q", "HEAD:" + BENCH)
@@ -190,6 +220,13 @@ def bench_state(tree):
         if typ != "blob" or mode == "120000":
             bad.append("bench entry %s is not a regular file" % path)
         files[path] = blob
+        # rev7 (G2 rev5/rev6 should S2): bench/__pycache__ may hold only regular *.pyc files directly in it, committed or
+        # not; any other committed entry under a __pycache__ directory (e.g. a .py imported as a namespace package, or a
+        # nested directory) refuses, so it can never sit outside the USES walk unbound.
+        parts = path.split("/")
+        if "__pycache__" in parts[:-1]:
+            if not (parts[-2] == "__pycache__" and parts.index("__pycache__") == len(parts) - 2 and parts[-1].endswith(".pyc")):
+                bad.append("bench entry %s: only *.pyc files may sit in __pycache__" % path)
     paths = sorted(files)
     if paths:
         rc, hs = git("hash-object", "--no-filters", "--", *paths)
@@ -207,6 +244,7 @@ def bench_state(tree):
                 bad.append("extra symlink %s/%s in bench" % (relroot, d)); dirs.remove(d)
         for f in fs:
             rel = relroot + "/" + f
+            # rev5 (G2 rev4 S2): inside bench/__pycache__ only regular *.pyc files are exempt; anything else there refuses
             inpyc = os.path.basename(root) == "__pycache__" and f.endswith(".pyc") and not os.path.islink(os.path.join(root, f))
             if rel not in files and not inpyc:
                 bad.append("extra file %s in bench (not committed)" % rel)
@@ -498,7 +536,7 @@ NOTE_REQ = {   # the task-start hook's items (swarm_task_gate.py notes_mode) plu
     "knowledge": [("R-H0b", {"NOT_MEASURED", "PARTLY_MEASURED"}), ("ROW", {"PASS"})],
     "active": [("R-H00", {"PASS"}), ("ROW", {"PASS"}), ("CONSOLIDATED", {"ALL_FOUR_PASS"})],
     "code": [("CODE", {"PASS"})]}
-SIGN4 = re.compile(r"SIGN gate=(\S+) role=(\S+) rule=(\S+) verdict=(\S+) by=(\S+) contract_md5=(\S+)(?: bench_tree=(\S+))?(?: runs=(\S+))?(?: uses=(\S+))? items=(\S+)[ \t]*\Z")   # rev3: uses=
+SIGN4 = re.compile(r"SIGN gate=(\S+) role=(\S+) rule=(\S+) verdict=(\S+) by=(\S+) contract_md5=(\S+)(?: bench_tree=(\S+))?(?: runs=(\S+))?(?: uses=(\S+))?(?: carried=(\S+))? items=(\S+)[ \t]*\Z")   # rev3: uses=
 RUNLINE = re.compile(r"RUN[ \t]*:[ \t]*(\S+)[ \t]*\|[ \t]*(.+?)\s*\Z")
 SCOREDLINE = re.compile(r"SCORED[ \t]*:[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)[^|\n]*\|(.*)\Z")   # v5.1: label = first word
 DONE = os.path.join(SCRATCH, "hn_logs", "node", "done.txt")
@@ -575,6 +613,36 @@ def runs_md5(runs, plan=()):
     if plan:
         s += "\nPLAN\n" + "\n".join(plan)
     return hashlib.md5(s.encode("utf-8")).hexdigest()
+
+
+# rev6 (coordinator, after d3_states was refused on a gate WARN line echoed into d3_repro.log): the stop/pass scan of a
+# planned run's log skips the lines the gate and runq themselves print into node/<label>.log (runq.sh L39/L67/L108 echo
+# them on stdout): 'GATE OK ...', 'GATE EXEMPT ...', '  warn: ...' (gate warnings), 'GATE REFUSED ...:' and the '  - ...'
+# reason lines directly under it, and 'runq: ...'.  runq.sh is unchanged.
+# rev7 (G2 rev6 code audit, must 1): those prefixes are dropped ONLY in the log's leading header -- the lines before the
+# first line that is neither a machine line nor the runner's 'node lane ' line.  After the header every line is the run's
+# own output and is scanned, whatever it starts with (a run's own '  warn: loss nan', 'runq: INVESTIGATE' or 'GATE OK but
+# nan' stops the plan).  A 'GATE REFUSED ...:' line and the '  - ...' lines directly under it are dropped wherever they
+# occur (the block ends at the first line that does not start with '  - ').  All 369 real node/*.log files: every dropped
+# stop-marker line sits in the leading header (cam, G2 rev6 audit), so the rev6 behaviour on real logs is unchanged.
+MACHINE_PREFIX = ("GATE OK ", "GATE EXEMPT", "  warn: ", "runq: ")
+RUNNER_PREFIX = ("node lane ",)
+
+
+def run_output(text):
+    """the lines of a run log that the run itself printed (the leading gate/runq/runner header and GATE REFUSED blocks removed)"""
+    out, in_ref, in_head = [], False, True
+    for l in text.splitlines():
+        if l.startswith("GATE REFUSED"):
+            in_ref = True; continue
+        if in_ref and l.startswith("  - "):
+            continue
+        in_ref = False
+        if in_head and l.startswith(MACHINE_PREFIX + RUNNER_PREFIX):
+            continue
+        in_head = False
+        out.append(l)
+    return "\n".join(out) + "\n"
 
 
 STOPMARK = re.compile(r"INVESTIGATE|REPRO NOT OK")
@@ -682,10 +750,10 @@ def check(gid, label, argv, mode="gpu"):
     texts = {}
     for role in roles:
         rel = "%s%s_%s.md" % (NOTES, gid, role)
-        e = committed(rel)
+        t_, e = head_read(rel)   # rev6 (a): the note as committed at HEAD; working-tree edits are not read
         if e:
             bad.append("%s note: %s" % (role, e)); continue
-        texts[role] = read(rel)
+        texts[role] = t_
     if len(texts) != len(roles):
         return bad
     A = texts["active"]
@@ -731,10 +799,13 @@ def check(gid, label, argv, mode="gpu"):
     contract = first_word(last_line(A, "CONTRACT"))
     if not contract or not re.match(r"bs_optimizer/active/(?:inbox/)?[^/]+\.md\Z", contract):
         return bad + ["active note: last 'CONTRACT: bs_optimizer/active/[inbox/]<file>.md' line missing or bad (%r)" % contract]
-    e = committed(contract)
+    e = committed(contract)   # kept in rev6: the run's wrapper pins the working contract file (YCONMD5)
     if e:
         return bad + ["contract: " + e]
-    cmd5 = md5(contract)
+    ctext, e = head_read(contract)
+    if e:
+        return bad + ["contract: " + e]
+    cmd5 = head_md5(contract)
     # rev3 (owner 2026-11-30, "Structural changes after a pass"; code audit G2 rev2 O4): an earlier-version SIGN of role R
     # counts for the current contract md5 only if (a) its md5 is a committed version of a contract file named in a
     # column-0 CONTRACT line of the active note, (b) a column-0 active-role SIGN of THIS gate (any line, not just the
@@ -758,13 +829,15 @@ def check(gid, label, argv, mode="gpu"):
             carried_lines.append((i_, rl & set(ROLES)))
         s4 = SIGN4.match(l_)
         if s4 and s4.group(1) == gid and s4.group(2) == "active":
-            active_bound.append((i_, s4.group(6), signer(s4.group(5))))
+            # rev5 (G2 rev4 S1): the active SIGN's carried=<roles> field names the roles it carries; a CARRIED line counts
+            # only through a later active SIGN on the current md5 whose carried= set equals the line's roles.
+            active_bound.append((i_, s4.group(6), signer(s4.group(5)), frozenset(x for x in (s4.group(10) or "").split(",") if x)))
     if re.search(r"^CARRY:", A, re.M):
         WARN.append("active note: CARRY lines are not read since rev3 (use 'CARRIED: <md5> roles=<roles> | <reason>')")
     tree = None
     uses_md5 = None   # rev3: md5 of the code note's USES set, when it has one
     decision = norm(unquote(last_line(A, "DECISION")))
-    if len(decision) < MIN_DECISION or decision not in norm(read(contract)):
+    if len(decision) < MIN_DECISION or decision not in norm(ctext):
         bad.append("active note: last 'DECISION:' line must be >= %d characters of the contract's own decision text" % MIN_DECISION)
         decision = None
     author = signer(first_word(last_line(A, "AUTHOR")) or "")
@@ -834,6 +907,7 @@ def check(gid, label, argv, mode="gpu"):
                     except OSError:
                         why = "log %s missing" % p_; break
                 mark = marks.get(prev)
+                logt = run_output(logt)   # rev6: gate/runq echo lines are not the run's output
                 if not why:
                     stop = STOPMARK.search(logt) or STOPMARK_I.search(logt)
                     if stop:
@@ -854,13 +928,13 @@ def check(gid, label, argv, mode="gpu"):
         # owner rule (SWARM_SETUP §2b): every earlier run of this task has a row in knowledge/RUNS.md, written by the
         # knowledge admin as a column-0 table row  | <label> | <task ID> | <date> | <result path> | <one-line result> | ...
         rows = {}
-        if mine_ran or os.path.exists(os.path.join(REPO, RUNSMD)):
-            e = committed(RUNSMD)
+        rtext, e = head_read(RUNSMD)   # rev6 (a): RUNS.md as committed at HEAD
+        if mine_ran or rtext is not None:
             if e:
                 if mine_ran:
                     bad.append("runs %s are in done.txt but %s: %s" % (",".join(mine_ran), RUNSMD, e))
             else:
-                for l in read(RUNSMD).splitlines():
+                for l in rtext.splitlines():
                     m = RUNROW.match(l)
                     if m and m.group(2) == gid:
                         rows[m.group(1)] = l
@@ -967,10 +1041,10 @@ def check(gid, label, argv, mode="gpu"):
         if mine and not ok_cmd:
             bad.append("command %r is not one of the active note's RUN lines for %s" % (" ".join(strip_env(argv))[:200], label))
     # ---- signers
-    e = committed(AUDITORS)
+    atext, e = head_read(AUDITORS)   # rev6 (a)
     if e:
         return bad + ["auditor list: " + e]
-    aud = json.loads(read(AUDITORS))
+    aud = json.loads(atext)
     if not isinstance(aud, dict):
         return bad + ["AUDITORS.json is not an object"]
     allowed, seen_ids = {}, {}
@@ -990,28 +1064,41 @@ def check(gid, label, argv, mode="gpu"):
     # rev4: the roles carried = those of CARRIED lines (current md5) followed by an active SIGN on the current md5
     carried_roles = set()
     for i_, rl in carried_lines:
-        if any(j_ > i_ and m5 == cmd5 and act_ok(by_) for j_, m5, by_ in active_bound):
+        if any(j_ > i_ and m5 == cmd5 and act_ok(by_) and cr == frozenset(rl) for j_, m5, by_, cr in active_bound):
             carried_roles |= rl
         else:
-            WARN.append("active note: CARRIED line %d has no later active SIGN on the current md5; it carries nothing" % (i_ + 1))
+            WARN.append("active note: CARRIED line %d has no later active SIGN on the current md5 with carried=%s; it carries "
+                        "nothing" % (i_ + 1, ",".join(sorted(rl))))
     def carried_ok(md5_, role_):
         """rev3/rev4: an earlier-version signature of role_ on md5_ carries (see the contract block above)"""
         return (role_ != "active" and md5_ in versions and role_ in carried_roles and
-                any(m5 == md5_ and act_ok(by_) for _, m5, by_ in active_bound))
+                any(m5 == md5_ and act_ok(by_) for _, m5, by_, _cr in active_bound))
     if author and name_of(author) in seen_ids:
         bad.append("author %r is listed in AUDITORS.json (the author never signs)" % author)
-    e = committed(RUBRIC)
+    rtext_, e = head_read(RUBRIC)   # rev6 (a)
     if e:
         return bad + ["rubric: " + e]
-    rubric_ids = set(re.findall(r"\bR-[HS][0-9][0-9A-Za-z]*\+?", read(RUBRIC)))   # G1 code audit F1: 'R-H0b+' is an item
+    rubric_ids = set(re.findall(r"\bR-[HS][0-9][0-9A-Za-z]*\+?", rtext_))   # G1 code audit F1: 'R-H0b+' is an item
     # ---- per note: SIGN lines, quotes, decision, items, length
     role_names, bodies = {}, {}
     for role in roles:
         t = texts[role]; tag = role + " note"
         lines = t.splitlines()
-        odd = [l for l in lines if l.lstrip().startswith("SIGN") and not SIGN4.match(l)]
+        # rev6 (c): a malformed or indented SIGN line is superseded (ignored, warning) when a LATER well-formed column-0
+        # SIGN of this gate and role has the same rule= (read loosely from the malformed line); otherwise it could be the
+        # latest binding line for its rule and refuses.
+        odd = []
+        for i_, l in enumerate(lines):
+            if l.lstrip().startswith("SIGN") and not SIGN4.match(l):
+                rm = re.search(r"\brule=(\S+)", l)
+                later = rm and any(SIGN4.match(x) and SIGN4.match(x).group(1) == gid and SIGN4.match(x).group(2) == role
+                                   and SIGN4.match(x).group(3) == rm.group(1) for x in lines[i_ + 1:])
+                if later:
+                    WARN.append("%s: malformed SIGN line %d superseded by a later SIGN for rule=%s (ignored)" % (tag, i_ + 1, rm.group(1)))
+                else:
+                    odd.append(l)
         if odd:
-            bad.append("%s: malformed or indented SIGN line %r (column 0 only)" % (tag, odd[0][:120])); continue
+            bad.append("%s: malformed or indented SIGN line %r (column 0 only; not superseded by a later SIGN of its rule)" % (tag, odd[0][:120])); continue
         signs = [SIGN4.match(l).groups() for l in lines if SIGN4.match(l)]
         foreign = [s_ for s_ in signs if s_[0] != gid or s_[1] != role]
         if foreign:
@@ -1041,12 +1128,12 @@ def check(gid, label, argv, mode="gpu"):
             if not by or any(b in by for b in BAD_NAME) or (author and name_of(by) == name_of(author)) or by not in allowed.get(role, set()):
                 bad.append("%s: signer %r is not an allowed %s auditor (AUDITORS.json; never the author or main agent)" % (tag, s_[4], role)); continue
             names.add(name_of(by))
-            ids = [x for x in s_[9].split(",") if x]
+            ids = [x for x in s_[10].split(",") if x]
             rest = norm(" ".join(l for l in lines if not SIGN4.match(l)))
             miss = [x for x in ids if not item_ok(x, rubric_ids, rest)]
             if not ids or miss:
                 bad.append("%s: SIGN %s items=%s must list >= 1 rubric id of AUDIT_RUBRIC.md, each discussed in the note (bad: %s)"
-                           % (tag, item, s_[9], ",".join(miss) or "none"))
+                           % (tag, item, s_[10], ",".join(miss) or "none"))
         if len(names) > 1:
             bad.append("%s: signed by more than one name %s" % (tag, sorted(names)))
         if names:
@@ -1059,15 +1146,24 @@ def check(gid, label, argv, mode="gpu"):
         # v5.1: today's notes also quote held/ proposals ($SCRATCH paths) and files outside the role's set; those lines
         # are ignored (warning).  A quote of an in-set repo file counts only if committed and found; if it is not found
         # (or the file is not committed) the note is refused.  At least one counted quote per note.
+        # rev6 (c): only the LATEST column-0 QUOTE line per quoted file binds; an earlier QUOTE of the same file is superseded
+        # (checked for a warning only, never refuses).
+        keep = []
+        for qi_, (qf, qt) in enumerate(quotes):
+            if any(qf2 == qf for qf2, _ in quotes[qi_ + 1:]):
+                WARN.append("%s: earlier QUOTE of %s superseded by a later QUOTE of the same file (not checked)" % (tag, qf[:80]))
+            else:
+                keep.append((qf, qt))
+        quotes = keep
         counted = 0
         for qf, qt in quotes:
             inset = (qf == contract and role == "active") or any(re.match("(?:%s)\\Z" % a, qf) for a in ALLOWED_Q[role])
             if not inset:
                 WARN.append("%s: quote of %s ignored (outside the repo or the %s role's set)" % (tag, qf[:80], role)); continue
-            e = committed(qf)
+            qtext, e = head_read(qf)   # rev6 (a): the quoted file as committed at HEAD
             if e:
                 bad.append("%s: quote file %r: %s" % (tag, qf, e)); continue
-            if len(qt) < MIN_QUOTE or qt not in norm(read(qf)):
+            if len(qt) < MIN_QUOTE or qt not in norm(qtext):
                 bad.append("%s: quoted text (>= %d chars) not found in %s" % (tag, MIN_QUOTE, qf)); continue
             counted += 1
         if not counted:

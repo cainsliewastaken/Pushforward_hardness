@@ -119,3 +119,8 @@ ROW: PASS
 SIGN gate=DERIV role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=d1840006c5ceba3490911c1bac0ff990 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=DERIV role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=d1840006c5ceba3490911c1bac0ff990 items=R-H00
+
+RE-SIGN (gate v6 rev7 carried= form; active_admin:am4, 2026-11-30, prepared at repo HEAD 1dc72c0): same verdicts and items as the last am4 SIGNs on this note's current contract, re-written by rev7 node/sign.py with carried= matching the note's last CARRIED line; no audit content changed.
+SIGN gate=DERIV role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=d1840006c5ceba3490911c1bac0ff990 carried=theory,closed,knowledge items=R-H00,R-H0p
+SIGN gate=DERIV role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=d1840006c5ceba3490911c1bac0ff990 carried=theory,closed,knowledge items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+SIGN gate=DERIV role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=d1840006c5ceba3490911c1bac0ff990 carried=theory,closed,knowledge items=R-H00

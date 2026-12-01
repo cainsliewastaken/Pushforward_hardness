@@ -62,7 +62,7 @@ if [ "$MODE" = replay ]; then
 else
   timeout --signal=TERM --kill-after=30 30m shifter --image=$IMG python -u s5c_readout.py readout "$SD" "$OUTD/out" > "$OUTD/readout.log" 2>&1
   RC=$?; wc_log "s5c_readout.py readout exit $RC"
-  grep -E '^(STATE MATCHES F1c|CPU F1c CHECK|REPLAY MISMATCH|C_NUM|PAIR|D4 A3|S5C DONE|INVESTIGATE|OVERLAP|STATE MD5)' "$OUTD/readout.log" | tee -a "$WC_P"
+  grep -E '^(CROSS-RUN RECORD|REPLAY MISMATCH|C_NUM|PAIR|D4 A3|S5C DONE|INVESTIGATE|OVERLAP|STATE MD5)' "$OUTD/readout.log" | tee -a "$WC_P"
 fi
 wc_end || exit 5
 [ $RC -eq 8 ] && { wc_log "INVESTIGATE: s5c_readout.py stopped on a non-finite value (exit 8)"; exit 8; }

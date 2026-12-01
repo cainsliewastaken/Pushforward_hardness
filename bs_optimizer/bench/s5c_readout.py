@@ -483,37 +483,27 @@ def load_states(sdir):
 
 
 def check_f1c(states):
-    """cam fix 2: before the readout uses a state, ys.held(theta_k) against F1c's logged held-out at EVERY state used (not only
-    the replay's pinned k = 10, 20, 150, 500).  F1c = d4_onestep.F1C (json + md5 pin), the arm at rate LR; tolerance REL_F1C
-    (d6 replay's).  GPU: a miss prints REPLAY MISMATCH and stops (exit 1).  CPU (smoke): printed and flagged, not stopped
-    (CPU arithmetic is not F1c's; as d4_onestep's CPU rebuild flags)."""
+    """code_r16 (tm5's ruling, S5COMMON_theory.md): F1c is a DIFFERENT trajectory from F20's replay, so its held-out is not a
+    reference for these states.  The stop is the state md5 identity (load_states above: STATE SAVED + contract pins).  Here F1c's
+    logged held-out at each state k >= 150 is printed only as a cross-run record, with no tolerance, and never stops.  A
+    non-finite held-out of the state itself is an INVESTIGATE (exit 8)."""
     path, want = d4.F1C
     got = md5f(path)
-    if got != want:
-        print("REPLAY MISMATCH: F1c json %s md5 %s, pinned %s" % (path, got, want), flush=True)
-        sys.exit(1)
-    ref = None
+    ref = {}
     for arm in json.load(open(path))["res"]:
         if abs(float(arm["arm"]["lr0"]) - LR) < 1e-12:
             ref = {int(k_): float(h_) for k_, _, h_ in arm["hl"]}
-    if ref is None:
-        print("REPLAY MISMATCH: no F1c arm at rate %r in %s" % (LR, path), flush=True)
-        sys.exit(1)
     for k, S in states.items():
-        if k not in ref:
-            print("REPLAY MISMATCH k=%d: F1c logs no held-out at this state" % k, flush=True)
-            sys.exit(1)
         with torch.no_grad():
             h = ys.held({n: S["theta"][n].to(DEV).detach() for n in S["names"]})
-        rel = abs(h - ref[k]) / abs(ref[k])
-        if rel <= REL_F1C:
-            print("STATE MATCHES F1c k=%d: held-out %.10g vs F1c %.10g (rel %.3g <= %.0e)" % (k, h, ref[k], rel, REL_F1C), flush=True)
-        elif DEV == "cuda":
-            print("REPLAY MISMATCH k=%d: held-out %.10g vs F1c %.10g (rel %.3g > %.0e)" % (k, h, ref[k], rel, REL_F1C), flush=True)
-            sys.exit(1)
-        else:
-            print("CPU F1c CHECK k=%d: held-out %.10g vs F1c %.10g (rel %.3g > %.0e; the GPU run stops here with REPLAY MISMATCH)"
-                  % (k, h, ref[k], rel, REL_F1C), flush=True)
+        if not math.isfinite(h):
+            print("INVESTIGATE k=%d: held-out of the reused state is nonfinite: STOP" % k, flush=True)
+            sys.exit(8)
+        if k < 150:
+            continue
+        r = ("F1c %.10g, rel %.3g" % (ref[k], abs(h - ref[k]) / abs(ref[k]))) if k in ref else "F1c logs no held-out at this k"
+        print("CROSS-RUN RECORD k=%d (different trajectory; no tolerance): held-out %.10g; %s; F1c json %s md5 %s (pin %s)"
+              % (k, h, r, path, got, want), flush=True)
 
 
 def bias_lw_line():

@@ -196,3 +196,8 @@ SIGN gate=D3 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md
 SIGN gate=D3 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=93809a460ebdbe7c29380364ca64a0b9 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=D3 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=93809a460ebdbe7c29380364ca64a0b9 items=R-H00
+
+RE-SIGN (gate v6 rev7 carried= form; active_admin:am4, 2026-11-30, prepared at repo HEAD 1dc72c0): same verdicts and items as the last am4 SIGNs on this note's current contract, re-written by rev7 node/sign.py with carried= matching the note's last CARRIED line; no audit content changed.
+SIGN gate=D3 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=93809a460ebdbe7c29380364ca64a0b9 runs=93ba0c30856f1bbec9eb77cb75391bd3 carried=closed,knowledge items=R-H00
+SIGN gate=D3 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=93809a460ebdbe7c29380364ca64a0b9 carried=closed,knowledge items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+SIGN gate=D3 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=93809a460ebdbe7c29380364ca64a0b9 carried=closed,knowledge items=R-H00

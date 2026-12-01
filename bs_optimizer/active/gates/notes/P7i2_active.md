@@ -191,3 +191,7 @@ SIGN gate=P7i2 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P7i2 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=76289b271db12ec39c431925b316feda items=R-H00
 CARRY-TO-RUN-NOTE: tm5 W14 (raw q, "class not interpretable at this τ pair"), W15 ([0.184, 0.2) label), W16/W17 (applied); km3 K-W17..K-W19; cm W-a..W-c (applied in 1.6); active W-K1..W-K3 (applied in 1.6). Next: code_r17 (gated worker), cam audit, tm5 R-H1b, RUN lines.
+
+RE-SIGN (gate v6 rev7 carried= form; active_admin:am4, 2026-11-30, prepared at repo HEAD 1dc72c0): same verdicts and items as the last am4 SIGNs on this note's current contract, re-written by rev7 node/sign.py with carried= matching the note's last CARRIED line; no audit content changed.
+SIGN gate=P7i2 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=76289b271db12ec39c431925b316feda carried=theory,closed,knowledge items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+SIGN gate=P7i2 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=76289b271db12ec39c431925b316feda carried=theory,closed,knowledge items=R-H00
