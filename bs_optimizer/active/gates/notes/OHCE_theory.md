@@ -72,3 +72,50 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OHCE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=c3f52a2304838ec41cfc607fd91f4e30 items=R-H0a
 ROW: FAIL
 SIGN gate=OHCE role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=c3f52a2304838ec41cfc607fd91f4e30 items=R-H0p,R-H1,R-H2a,R-H7
+
+## Round 2 — rev 1.1 delta (theory_admin:tm5 fork), 2026-11-30
+Contract: active/inbox/2026-11-30_1750_active-admin_OHCE-ce-gain-tie-why-rev1.1.md, md5 d9c480347cb9f02b07c7e6344ffac5ab (verified); extract 0aff6b12.
+RULES_AT: cb34432 HEAD: 098e9a0 FRAME_DIFF: read (CHARTER +1 line: "Rankings of published optimizers are not results"; OHCE compares two gains of our own design, not published optimizers — not touched)
+
+RULINGS:
+- L191 "Anything about more than one step or about the final loss." — OBEYED: "The end-loss tie is a multi-step fact (BEST_STEP §8 L191), never a theory result" (L6); E12 not cited for seed contrasts (L26).
+- L189 (per-mode CE form not proved) — OBEYED: gain is "a per-tensor stand-in for DESIGN M3's gain" (L3).
+- L23 (no Gaussian, no per-mode trust) — OBEYED.
+- L21/L22 — PERFLOP L30 now read as a reading rule for order-1 quantities (L20). OBEYED.
+
+## R-H0p — PASS on the whole revision
+Restated: items 1–3 are log readings (facts); item 4 and outcomes (i)–(iv) are facts-based readings of multi-step paired seed contrasts under a stated convention; none is called theory; R-H0a correctly limits the theory to one step at a fixed state (L34). No theory object is a design option; no estimator is called the theory's quantity; no reference optimizer is a bar.
+
+## Earlier findings against the 1 → 1.1 diff
+- S1 RESOLVED. L26: "paired held-out differences at k = 100/300/600 under a 3-seed paired convention: seeds as units, 2 dof, factor ×1.78 at 90% (labelled a convention; facts-based, preliminary). E12 does not cover multi-step seed contrasts (§8 L191) ... 'unresolved at 3 seeds' is the likely outcome; that is stated in advance".
+- S2 RESOLVED. L20: "The gain changes u and hence the capped step itself. PERFLOP L30 (A7) governs only how order-1 quantities are read at bound steps"; arm 2's 0.394/0.263/0.323 included.
+- S3 RESOLVED as asked (L19, L28: "weighted late |ĝ_i − 0.1| ≤ 0.02 at all seeds") — but see new S5 on the error of that criterion.
+- S4 RESOLVED for this contract: L21 states the miss as open (R-H7) and labels early-phase readings "conditional on it until it is routed". Checklist item 1: the branches read (a) measured paired held-out losses, which the gain-estimator bias does not enter, and (b) late ĝ_i, where the logged bias is 0.0023–0.0050 (k>300), a quarter or less of the 0.02 threshold. A labelled condition is a sufficient hold. The routing (oh1v4_T6_bias, scoring fork in progress; no SCORED/MISS-ROUTED line at 098e9a0) is to be cited when written (W3).
+- W1 (rev 1) applied (L28 "tie expected (reading)"). W2 (rev 1: pairing — say hl uses one held-out set shared by both arms within a seed) NOT applied; carried (W4).
+- Prediction copied correctly (L46 = round 1 text verbatim in substance).
+
+## New finding
+- **S5 STRUCTURAL (R-H2a; checklist item 2).** Outcome (i) is decided on the S-weighted mean of |ĝ_i − 0.1| against 0.02 (L28). An absolute deviation of a noisy estimate is biased upward by up to its sd (E|ĝ_i − 0.1| ≤ |g_i − 0.1| + sd_i, and ≥ the noise mean deviation when g_i = 0.1); its first-order error form breaks down exactly at the decision point (|x| at x = 0). The logged per-step estimator sd is "sd sqrt(v_pool/T) median 0.01318" (summary_v4.txt L91, k>300, s5), 0.66 of the threshold, larger for small-N_eff tensors (hb, c-type biases); phase medians of an EMA estimate over ~30 logged steps are strongly autocorrelated, so the median does not average it away. So (i) is read where its error is comparable to the threshold, with no error stated. Fix (any one): (a) decide on the noise-corrected weighted RMS, sqrt(max(0, Σ_i S_i[(ĝ_i − 0.1)² − sd_i²]/Σ_i S_i)) ≤ 0.02, using the logged per-tensor sd_i; or (b) count a tensor as differing only if |ĝ_i − 0.1| > 0.02 + 2 sd_i; and print the weighted sd beside the statistic. Either is a few lines in the read-only script.
+
+## Row
+- R-H00 PASS (next decision L25; precision and reading rule L26; "Effort: small, agent work and CPU seconds; no GPU" with stop condition L27).
+- R-H0 PASS (Decision, Needed? L33–37, Lookups L49–53).
+- R-H1 PASS (stand-ins named: ppool per-tensor stand-in L3; cap-set label L20).
+- R-H1b PASS as planned (json fields located in round 1: res[0].hl, info.steps_log g_ew/bind32/capped/cls; flop code paths oh1.py L983–990, L1141–1154); trace of the script when it exists. The script must also read the per-tensor sd_i for S5.
+- R-H2 PASS. R-H2a FAIL (S5).
+- R-H2b PASS (why-task re-opens the OH1v4 CE "no task" routing at the owner's request; the bias miss is being routed by the scoring brief).
+- R-H3 PASS. R-H6 PASS with WORDING W5: the 0.02 threshold is a disclosed but underived constant on which outcome (i) depends; acceptable here only because no design is adopted ("not a closure", L25) — label (i) "conditional on the 0.02 convention".
+- R-H7 PASS (S4 above). R-H8 PASS; revised theory prediction (facts-based) for the new criterion: with S5's noise correction, outcome (i) 25%, (ii) 30%, (iii) 25%, (iv) 20% (round 1's 40% for (i) was written before the 0.02 threshold existed and is inconsistent with my own 60% for 0.02–0.05 per seed; uncorrected |·| would push (i) lower still); other items unchanged.
+- R-H11 PASS (3 seeds, one bench, preliminary, L25–26). R-H14 PASS.
+
+FINDINGS:
+- S5 STRUCTURAL (R-H2a): outcome (i)'s weighted |ĝ_i − 0.1| ≤ 0.02 is read at the noise floor (logged estimator sd median 0.013); correct for noise (weighted RMS minus sd², or 0.02 + 2 sd_i per tensor) and print the sd.
+- W3 WORDING: cite the oh1v4_T6_bias SCORED / MISS-ROUTED line once the scoring fork writes it.
+- W4 WORDING (carried W2): state that both arms' hl within a seed use one shared held-out set (pairing).
+- W5 WORDING: label outcome (i) conditional on the 0.02 convention.
+- W6 WORDING: replace my L46 outcome probabilities with the revised ones above.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OHCE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=d9c480347cb9f02b07c7e6344ffac5ab items=R-H0a
+ROW: FAIL
+SIGN gate=OHCE role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=d9c480347cb9f02b07c7e6344ffac5ab items=R-H2a
