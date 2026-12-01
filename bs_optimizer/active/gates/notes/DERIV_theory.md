@@ -128,3 +128,74 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=851286e319c7d36082c23398ee4d2410 items=R-H0a
 ROW: FAIL
 SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=851286e319c7d36082c23398ee4d2410 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Rev 1.3 delta round — theory_admin:tm4 (fork), 2026-11-30
+RULES_AT: 1708912 HEAD: 77b94c7 FRAME_DIFF: read (CHARTER appendix since rev 1.2's round: login-GPU runs as a class; where code runs; cheaper calibration; workers as forks; structural changes after a pass — none changes the theory row's items)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1730_active-admin_DERIV-perflop-update-rev1.3.md md5 edf98b6592e6c78b0265f8d111da7f4b
+DECISION: which update the next design contract implements. Each piece gets an estimator, a precision and a refresh:
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | It is not the best step's excess. R is dropped and the order is 1.
+
+### RULINGS touched (BEST_STEP.md, verbatim)
+- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." — obeyed as a design: η_c = min(η̂, ρ̂) is the cap at a rough estimate of the edge (CHARTER L401), cap-set steps classified (L51); the order-1 objective is labelled a truncation (L69).
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: S4's objective "[truncation: order 1 …], never the target" (L69); partial-sum update an OWNER QUESTION (L76).
+- L22 "the kernel is the one at the end of the step" — kernel at θ labelled a truncation (L53, L69). Obeyed.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed (L65; Thm 7 OWNER QUESTION, L23/L76).
+- L189 "The per-mode form of the expected residual for cross-entropy." — obeyed: per-tensor information term only (L54).
+- L190 "A rate of convergence … in $m$ (Theorem 13)" — not claimed.
+- L191 "Anything about more than one step or about the final loss." — obeyed: "Not claimed: optimality over a run (§8 L191) [open]" (L72); L and T amortisation [model] (L42, L71).
+
+### Checklist 3: tm4-sourced fixes re-derived
+(i) S2 identity. With d = −Ax̂, A = η_cĜ⁺, B = G⁺, (H1) x ∈ range(G): d + Bx = −A(x̂ − x) − (A − B)x, so by O3 Φ₁(d) − Φ₁(−Bx) = ½(x̂−x)ᵀAGA(x̂−x) + ½xᵀ(A−B)G(A−B)x + (x̂−x)ᵀAG(A−B)x (A, B symmetric). Matches L47 exactly, all at η_c. Cross term: x̂ − x = (g−1)x̃ + gξ, x = m⁻ + x̃, E[ξ | targets, 𝓘_{t−1}] = 0 (M3) → E[cross | 𝓘_{t−1}] = (g−1)(tr(MP) + bᵀMm⁻) with M = AG(A−B), P = E[x̃x̃ᵀ] (uncentred), b = E x̃ — exact **only for predictable M, i.e. predictable η_c and Ĝ**; with a batch-read η̂ it is first order (5W §3(c)) — L53's mark covers this. Matches L50. Vanishes iff-not: g = 1 or A = B on range(G), correct.
+(ii) S4's order-1 objective (L68) — **does NOT re-derive. New STRUCTURAL S5 below.**
+(iii) η_c = min(η̂, ρ̂): nondifferentiable at the kink; L70 replaces S2's batch-η̂ value by the measured decrease at partially binding states. Correct. WORDING W5, W6 below.
+(iv) "An operator piece's per-flop value under noise … δ(D₁cos²_G) − δI − δX" (L64): follows directly from **merged** PERFLOP Prop. 1.3 (−Φ₁ = D₁ − I − O − X, with D₁ fixed; at the operator's own optimal scale O = D₁(1 − cos²_G), E11), so δΔ = δ(D₁cos²) − δI − δX. True. It cites "theory/PERFLOP.md stage-3 audit finding"; stage 3 is HELD (PERFLOP.md L13). WORDING W7: cite merged Prop. 1.3 as the source, the stage-3 audit as the numerical illustration.
+
+### New STRUCTURAL S5 (R-H1, R-H0p "misstates what the theory says"): S4's order-1 objective double-counts the posterior uncertainty
+- Quote (L68): "Order 1 gives D_GN(x̄) − E[S2 excess at η_c] (= −E Φ₁ of the capped step)."
+- S2's excess is over −G⁺x (x the full-data gradient, L45, L47). Then −EΦ₁(d) = D̄ − E[excess over −G⁺x], with **D̄ = ½E[xᵀG⁺x | 𝓘_{t−1}]**, design-independent (exact: Φ₁(d) = xᵀd + ½dᵀGd and Φ₁(−G⁺x) = −½xᵀG⁺x). Since x̄ = E[x | 𝓘_t] and d is 𝓘_t-measurable, E[D_GN(x̄)] = D̄ − C with C = ½E‖x − x̄‖²_{G⁺} ≥ 0 (L52 states this difference). So L68's "D_GN(x̄) − E[S2 excess]" = −EΦ₁(d) − C: the "=" is false, and it subtracts the posterior uncertainty twice (inside D_GN(x̄) and again in S2's information term).
+- C is not rule-independent for S4: it depends on what the step sees (batch size b, memory), so it falls with b. In a ratio objective E[Δ_c]/cost the missing C changes which (b, memory, operator) choice wins — S3-info/S4's batch-and-memory allocation (PERFLOP stage 2's b* uses the correct form, merged Prop. 1.4: ½Σ(E e_k² − MSE_k)).
+- Numerical check (login CPU, seconds; sparse-exponential prior error, Laplace reading noise; `$SCRATCH/hn_logs/held/masters/theory4/deriv13_check/check.py` md5 8632fe23…, `out.txt` md5 982e8e1b…): −EΦ₁(d) = D̄ − E[excess over −G⁺x] to 1e-14 at b = 4, 16, 64.
+- Fix (one line): "Order 1 gives D̄ − E[S2 excess at η_c], D̄ = ½E[xᵀG⁺x | 𝓘_{t−1}] (design-independent; = PERFLOP Prop. 1.4's ½Σ E e_k² with the exact operator) (= −EΦ₁ of the capped step)". Equivalently E[D_GN(x̄)] − E[excess over −G⁺x̄], with S2's terms rewritten at x̄; not a mix of the two.
+
+### Delta rev 1.2 → 1.3 (diff read in full)
+- S4 (rev 1.2): resolved in part — one scale η_c in all three terms (L47); the scale is the rule, not a fourth term (L51); one evaluation of the step taken (L68–69); partially binding states use the measured decrease or [open] (L70). The remaining defect is S5 above (the identity at L68).
+- STRUCTURAL CHANGES 2 (operator value under noise) and 3 (N̂_eff 3-seed spread 125–203, T* with value and source, L59–61): consistent with merged PERFLOP and the OH1v4 CE jsons as labelled; plug-ins are observations, not the missed predictions. Nothing else structural changed.
+- W1–W4 of rev 1.2 applied (cross-term closed form L50; (H3) print L49; D3/D1 readouts only L75; x defined L45).
+
+### Checklist 1 (R-H7: each quantity read vs open misses)
+- x, Ĝ, η̂, ρ̂, g, P, b, m⁻ (S2): P and the gain from D6 readouts (w_a vs w_b) — D6's open S8 concerns its branch SE, not the measured P; MSEgap: S4 CE-only, MSE [open] with release event (L73). PASS.
+- N̂_eff, T* (S3): measured plug-ins with spread; the OH1v4 CE T*/N_eff misses are missed PREDICTIONS (routed; T* to OH1v5), not a fault of the measured values. PASS.
+- D3/D1 readouts (S5, S3-op): measured decreases and c²_op with cost, not branch verdicts (L75); D3 rev 3.4 S3, D1 rev 2.2/2.3 S3–S4 are count-rule/verdict fixes. PASS.
+- PERFLOP stages 3–5 held: contract treats tm4's stage files as unaudited (L37) and cites the operator-value point via (iv). PASS with W7.
+
+### Checklist 2 (where each stated error's first-order form breaks)
+- Batch-read η̂: first order away from the cap's kink; at the kink L70 uses measured. Handled.
+- Cross term with batch-read η_c: first order (M not predictable); labelled (L53). Its use near the kink is covered by L70.
+- S4's ratio E[Δ_c]/C: C an exact count; no SE propagated through it. The 15% resolution compares predicted ratios; S5's measured error governs ties (L12–14). No breakdown read.
+- N̂_eff range: carried as a range (factor 1.6), not a propagated SE. OK.
+
+### WORDING (non-blocking)
+- W5 (L68): "O5's order-k line correction along u (exact on [0, ρ(u)), DESIGN O5)" → "(converges uniformly on [0, η₁], η₁ < ρ(u); DESIGN O5) [truncation: k]" — O5 is a convergence statement, not exactness at finite k; and at η_c = ρ̂ (rough, factor 2) the line may lie beyond ρ(u) (E7).
+- W6 (L70): define "P(η̂ ≥ ρ̂) not near 0 or 1" operationally (e.g. any state with a cap-set step among its scored batches uses the measured decrease) and extend it to fully binding states (none on CE in the data; MSE is held).
+- W7 (L64, L94): cite merged PERFLOP Prop. 1.3 for δ(D₁cos²) − δI − δX; the held stage-3 audit only as the numerical illustration (186.3 vs 8.9).
+
+### Row
+- R-H0p: FAIL — S5 (L68 misstates the identity it calls exact). Everything else in BEST_STEP terms is allowed (RULINGS above; no bar; designs name DERIV statements, recombinations are references only, L11; rough R, L51).
+- R-H0: PASS (Decision L5–16, Needed? L18–34, Lookups L101–105).
+- R-H0a: PARTLY_ANSWERED (S2's identity and cross term exact from O3/E11/5W given predictable pieces; the per-flop optimum, operator curve and cost model are not given).
+- R-H00: PASS (decision named; 15% with tie rule; effort large with reason).
+- R-H1: FAIL — S5.
+- R-H1b: N/A (no code in DERIV; S1's code citations owed at its own audit).
+- R-H2: PASS (rough ρ̂ labelled; cap-set classified, L51).
+- R-H2a: PASS (L70's measured decrease where the first-order form breaks).
+- R-H3: PASS with W5 (truncations labelled; O5 wording).
+- R-H6: PASS (15% derived from DSCOUT's 1.55–1.8× spread and ±50% costs, stated; no undisclosed constant).
+- R-H7: PASS (checklist 1).
+- R-H8: PASS — prediction (L78–83) is tm4's; unchanged by S5's fix (it changes the objective's value, not the marks).
+- R-H11: PASS (single-problem, 1-seed labels, L27–32, L61).
+- R-H14: PASS (new item, no loop; DERIV revisions converge on different findings — CHARTER appendix "What the two-blocks step-back is for").
+Required fix: S5 (one line at L68). W5–W7 with it.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=edf98b6592e6c78b0265f8d111da7f4b items=R-H0a
+ROW: FAIL
+SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=edf98b6592e6c78b0265f8d111da7f4b items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
