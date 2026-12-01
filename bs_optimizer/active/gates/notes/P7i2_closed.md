@@ -63,3 +63,43 @@ SIGN gate=P7i2 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5
 QUOTE: bs_optimizer/closed/README.md | What stays closed: the A1-T-asym task itself, i.e. studying or stabilising the estimator so that it can serve as the edge.
 # format: DECISION from committed P7i2_active.md (rev 1.4 L7 verbatim; no verdict change; CARRIED 76185804 <- 0bdad002 roles=knowledge,closed, P7i2_active.md L78), 2026-11-30
 DECISION: what DERIV rev 1.8 S1/S3 (refresh L, L43; operator lag via M-op, L64) uses as the cost and the size of a lagged operator estimator.
+
+## Rev 1.5 delta (closed row), 2026-11-30, contract md5 1b276ac94b72b0848569c2635efb4a59
+RULES_AT: 1919c28 HEAD: 6912715 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_2018_active-admin_P7i2-lag-convergence-why-rev1.5.md md5 1b276ac94b72b0848569c2635efb4a59
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L22: - Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed? L21: δ = τ·λ_max is a truncation parameter of the computation of the stand-in u_L = −G_{k−L}⁺ḡ (labelled "[truncation: δ and tol, parameters]", rev 1.4 L33, kept in rev 1.5 Method 1), read only at small τ with a baseline admission rule; it is not a damping of the theory's step (compare Theorem 5.6's ι, "only the limit ι→0⁺ is used"). Obeyed. L22: u_L is a lagged-operator stand-in, labelled (BEST_STEP §4, CHARTER L393 cited in Lookups); ê(L) is E11's G_k-norm loss against the current operator. Obeyed. L191: no multi-step or final-loss claim; the outcomes are an interim DERIV input "1 seed, 1 state, preliminary". Obeyed.
+
+### R-H0p (whole revision): PASS
+- Pre-registration timeline (git and file times): k = 500 outputs written 2026-11-30 20:13:01 (bso_P7i2/solve_k500/out/results.json, solve.log mtime); tm5's scoring committed 5112279 at 20:17:25 (P7i2_theory.md L342–356, incl. "SCORED: p7i2_solve_k500_side … | missed" L351 and the WHY-OPEN L356); rev 1.5 committed 454bd3e at 20:19:31. So the new side rule (τ = 1e-6 primary, admission ê(0, τ) ≤ 0.05) was chosen AFTER the k = 500 result was known. Rev 1.5 says so and draws the right consequence: "k = 500 is NOT re-read under this rule. Choosing the rule after seeing k = 500's result and then applying it there would be post hoc." (rev 1.5 L19). The rule is applied only to k = 400, where no data exist ($SCRATCH/hn_logs/bso_P7i2/ holds solve_k500 and smoke_cpu only; no damped solve at k = 400 anywhere). Rule fixed before its data: not post hoc. This differs from T6BIAS's one-sided ruling, which was applied to the very readout it was chosen after.
+- The k = 500 result is kept and labelled under the old rule: "The k = 500 τ = 1e-6 numbers (ê(5) 0.125, ê(10) 0.555, ê(30) 0.930; baseline 0.00084) stay a preliminary, descriptive reading (tm5), cited only as such." (L19); the original SCORED lines stand (P7i2_theory.md L345–351). The DERIV outcome uses k = 500 only as "a descriptive companion only" (L10). Pass.
+- Outcomes (L9–L12) cannot close anything: an unresolved side keeps "DERIV keeps refresh L [open]". Labels "1 seed, 1 state, preliminary" (L10). No bar, no §8 claim, no distributional model. The 0.2 threshold is "disclosed, not derived; the decision is conditional on it" (L13). Pass.
+
+### CHANGE 2 (new state k = 400): R-H0c NOT_DONE_BEFORE, R-H5 PASS
+- Item 2 (P7 rev 5.1) has k = 400 (RUNS L447: "states k 500/550 (rule) and 400 (reported)"; results.json 31fc66ff… keys '500','550','400'; item2.log L318–324: replay check and undamped CG at k = 400). Rev 1.5 cites it accurately: "item 2 has k ∈ {400, 500, 550}; at k = 400 only undamped CG iterates, lagged solves capped, NaN ρ̂ at L = 30/100" (L23). Rev 1.5 computes something item 2 never did at k = 400: a damped u_L(τ) by CG on G_{k−L} + δI and E11's ê(L, τ), under a new side rule. Not a repeat; the difference and why it can change the answer (item 2's lagged solves were capped and unreadable) are stated.
+- The state is the same trajectory (published SOAP CE rate 0.025, seed 5; "the F20/P7 replay", L29), reconstructed by replay and checked against item 2's L_D at k = 400 (item2.log L318: "L_D 2.6399560149 … rel 0"). It is not a saved state file, so there is no state md5 to cite; the replay check is the identity check. Rev 1.4's k = 500 run is "cited, not repeated, not re-read" (L24, L56). Pass.
+
+### R-H14: PASS (not a loop)
+- STATUS.json P7: status "on_hold_inconclusive", next "P7i2 (why-task for item 2, signed rev 1.4, 27e74d6) runs after the RHOFIX install and its solver code audit"; the entry has no history list, and P7i2 has no STATUS entry (coordinator's record). P7 stays on hold; P7i2 continues as the why-task for the k = 500 miss under tm5's WHY-OPEN p7i2_solve_k500_side (P7i2_theory.md L356). Rev 1.5 brings a new state, a new pre-registered rule and a new τ pair: new each time, not a loop.
+
+### Diff scan (rev 1.4 → 1.5), closed area
+- No closure language. The "unresolved at both" branch ends the task with "`MISS-ROUTED: p7i2_solve_k400_side | no task: …` (reason and revive trigger written then)" (L11), while "DERIV keeps refresh L [open]": the question stays open, so this is an end of the why-task, not a closure of the lag avenue (R-H9 PASS). Its reason is given in part ("a second unresolved state means the cut solve at these τ cannot place ê(L) on this bench at this cost"); the revive trigger is deferred (W-a).
+- R-H1: u_L(τ), d and ê(L, τ) named as stand-ins/E11 quantities. R-H3: τ, tol and caps are parameters. R-H4: no optimizer comparison. R-H11: 1 seed, 1 state labels present. R-H5: Lookups list item 2 and rev 1.4's run.
+- CHANGES classification: items 1–5 STRUCTURAL (incl. CHANGE 2, "STRUCTURAL (theory, knowledge, closed)"), 6–7 WORDING. Correct.
+
+### Findings
+- W-a WORDING: write the MISS-ROUTED branch's reason and revive trigger now, not "then" (e.g. a cheaper solver for the near-null tail, or a further state), so the end is pre-registered like the side rule.
+- W-b WORDING (for the knowledge row): RUNS.md L512 shows p7i2_solve_k500's SCORED column as "pending", though tm5 scored it at 5112279.
+- W-c WORDING: name the replay target for k = 400 as item 2's L_D 2.6399560149 (item2.log L318), since there is no saved state file to cite by md5.
+- No STRUCTURAL finding.
+
+QUOTE: bs_optimizer/closed/SUMMARY.md | No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_2018_active-admin_P7i2-lag-convergence-why-rev1.5.md | k = 500 is NOT re-read under this rule.
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), read at one new state under a rule fixed before its data.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=P7i2 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0c
+ROW: PASS
+SIGN gate=P7i2 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
