@@ -1,0 +1,53 @@
+# BESTGAIN rev 1.5: per-step gain grids J̄(g) at OH1 v4 states, a design fact submitted to active/ (active_admin:am4, fork of the active expert, 2026-12-01 12:43)
+
+Status: **open**. The grids are measured. Why the per-step best gain sits where it does is not settled: theory routed both grid misses to a WHY-OPEN whose TEST is `2026-12-01_1227_theory-admin_bestgain-prior-why.md` (BESTGAIN_theory.md L395–L396 at a46c90c). That is a cause under test, not a result. For the active administrator to merge into the OH1 / BESTGAIN direction record.
+
+**Why it is filed here, not in knowledge/.** CHARTER §6 "After a run": facts about a direction's own design go to `active/inbox/` with status explained / open. The states are OH1 v4's own trajectories (memory step on published SOAP), our design, not a published optimizer. km3 checked the four auto rows (knowledge/RUNS.md L516–L519 and the read block after L519, commit 8c2a6e0) and added no fact to knowledge/ for this reason. Same practice as `2026-11-30_1816_knowledge-admin-km3_MSEgap-B-onestep-fact.md`.
+
+## Labels (on every number below)
+- Seed 5 only (1 seed); 8 batches per state (seeds 41000–41007); scoring set F 2048 (seed 31021); single problem (bench yardstick_seq); **preliminary**.
+- Contract: `active/inbox/2026-11-30_2035_active-admin_BESTGAIN-rev1.5.md` (md5 5e347ae8…; runs pinned rev 1.4 823d8b5f, body identical).
+- One scalar g for every tensor; ĝ is the state's own per-tensor ppool vector. Both gains share the arm's carried prior m⁻ at the state, with the design's scale and cap.
+- Cap: cap-set at 0.999·ρ̂₃₂, an estimate of the edge of R. No cell is read as "inside R".
+- SE: E12 (b) crossed two-term SE, batch dof 7, 2-SE convention (E12 (e)).
+- The replays that produced the states are held (bestgain_replay_mse, bestgain_replay_ce: REPLAY OK, worst rel 0; SCORED held, BESTGAIN_theory.md L385–L386). Both grid labels are **missed** against their predictions (SCORED L387–L388).
+
+## Sources (md5)
+- `$SCRATCH/hn_logs/bso_BESTGAIN/grid_mse/grid_k100.json` 2bae1e85cc71fa482bb162b95b3ca28a; `grid_k300.json` 9cf1e80cec610a55059181a1adea6187.
+- `$SCRATCH/hn_logs/bso_BESTGAIN/grid_ce/grid_k60.json` 80b971fb058bc016db3c00d5131c4c11; `grid_k100.json` 0c6d45145900aa451227e904d372a978; `grid_k300.json` 2ac9f3282a8313c2500cc9fe89842dd5.
+- Logs: `$SCRATCH/hn_logs/node/bestgain_grid_mse.log` 5094e66835b7464cac1085c4265d2769; `bestgain_grid_ce.log` 32437c1e0019864e19960598a0ca62ed (S6 TRIGGER line L71).
+- Theory scoring: `active/gates/notes/BESTGAIN_theory.md` at a46c90c (file md5 935b69f4015f27fcbab1e813a45b1cd9), numbers L383–L384, SCORED L385–L388, WHY-OPEN L395–L396, MISS-ROUTED L397.
+- Each number below was re-read from the json keys named (i.argmin, i.bracket, i.union, i.unresolved, i.J, i.sign, i.info, cap2, ii.fit, s6_trigger) and equals BESTGAIN_theory.md L383–L384.
+
+## Measured
+J̄(g) is the expected change of the F loss over the 8 batches for one step at gain g (negative = loss decreases).
+
+| loss, k | argmin g (bracket; 2-SE union) | resolved? | J̄(0.1) | J̄(ĝ) | J̄(ĝ) − J̄(0.1) (SE) | (ii) vertex (SE) | cap-set cells |
+|---|---|---|---|---|---|---|---|
+| MSE 100 | 0.62 ([0.595, 0.645]; [0.52, 0.72]) | no | −0.274 | −0.932 | −0.658 (0.065) | 0.762 (0.033) | 81/176 |
+| MSE 300 | 0.525 ([0.50, 0.55]; [0.45, 0.55]) | yes | −0.0095 | −0.0266 | −0.0171 (0.0020) | 0.426 (0.017) | 0/152 |
+| CE 60 | 1.0, grid top ([0.95, 1]; [0.95, 1]) | no | +5.3e-5 | −0.00786 | −0.00792 (0.00076) | 0.612 (0.015) | 0 |
+| CE 100 | 1.0, grid top ([0.95, 1]; [0.95, 1]) | yes | +2.46e-4 | −0.00279 | −0.00304 (0.00066) | 0.477 (0.011) | 0 |
+| CE 300 | 1.0, grid top ([0.95, 1]; [0.80, 1]) | no | +1.51e-4 | +1.9e-5 | −0.000132 (2.6e-5) | 1.113 (0.044) | 0 |
+
+- **ĝ (ppool) lowers J̄ more than g = 0.1 at all five states**, with every difference beyond 2 SE (sign readout "ghat better" in each json).
+- **CE:** the argmin is at the grid's top g = 1 at all three states. The grid stops at 1, so the CE per-step best gain is **censored, not located**.
+- **CE, fixed gain:** J̄(0.1) is above 0 at all three states, i.e. the fixed-gain step raises the F loss in expectation. These are point means; the log prints no own SE for them, so this is a readout, not a resolved sign (km3's caution, bestgain_rows_1.report.md). The resolved quantities are the ĝ − 0.1 differences.
+- **CE, steps pointing uphill:** η̂* < 0 in 13 / 25 / 13 of 120 cells (cap2.neg_cells). The median η̂* at g = 0 is negative at all three states (−0.0027 / −0.0072 / −0.0015; i.info["0.000000"].eta_med).
+- **MSE:** η̂* < 0 cells 0 and den ≤ 0 cells 0 at both states.
+- **(ii) fits excluded gains:**
+  - MSE k=100 excludes 0, 0.05, 0.1 and 1.0 (curvature a 1.14, SE 0.093);
+  - MSE k=300 excludes none (a 0.188, SE 0.0054);
+  - CE excludes 0.7 and 1.0 at k=60 and k=100, and none at k=300.
+- **BG2** (diagonal G/S in SOAP's basis, a stand-in) does not agree at any state (g† 36.4 / 12.26 MSE; 26.1 / 13.0 / 28.3 CE). No decision reads BG2 (contract L19, L42); theory MISS-ROUTED that part as an error of order 1/c (L397).
+
+## Limits and what is owed
+- **1 seed, 8 batches per state: preliminary.** No gain is adopted from these grids.
+- **s6 trigger fired at CE k=100** (grid_ce.log L71: "(i) bracket and (ii) vertex differ by more than 0.1"; contract L44). A second seed (s6) is a new RUN label to propose **before g†_step is adopted** for D4, D6 or DERIV.
+- **Trigger not evaluated at three states.** The json's s6_trigger is null at the three unresolved states (MSE k=100, CE k=60, CE k=300), so the code did not evaluate L44 there. At MSE k=100 the bracket argmin 0.62 and the vertex 0.762 differ by 0.14. Recorded for the s6 proposal, not as a second firing.
+- **The cause is open.** Both grid labels missed (the predictions were bands from own-trajectory contrasts, which differ in m⁻ as well as g; BESTGAIN_theory.md R-H2b). The leading per-step cause theory names (the carried prior m⁻ sets the sign, not the gain target) is a WHY-OPEN under test in `2026-12-01_1227_theory-admin_bestgain-prior-why.md`, not a finding.
+- **No ranking.** Nothing here compares published optimizers. g = 0.1 is the design's fixed-gain arm, not SOAP.
+
+## Bears on
+- OH1 v4 MSE gain WHY-OPENs (OH1v4MSE_theory.md, MSEgap_theory.md): theory reports them NOT SETTLED and re-routed to the same TEST (BESTGAIN_theory.md, "Earlier WHY-OPENs" block).
+- D4 / D6 / DERIV gain choice: waits on s6 and on the prior-why test.
