@@ -148,3 +148,40 @@ R-H0b: NOT_MEASURED
 SIGN gate=S5COMMON role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km3 contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0b
 ROW: BLOCK
 SIGN gate=S5COMMON role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 1.2 delta audit (knowledge_admin:km3, fork, 2026-11-30)
+RULES_AT: cb34432 HEAD: 2596fd0 FRAME_DIFF: read (CHARTER appendix: rankings of published optimizers not results; per-step causes first; every open why gets a test (WHY-OPEN); theory/knowledge admins propose; SWARM_SETUP WHY-OPEN line. None changes this row's items for S5COMMON: the ranking is of our own designs, and no diagnosis leads with path effects.)
+Contract: active/inbox/2026-11-30_1840_active-admin_S5COMMON-readout-rev1.2.md, md5 5dc5493c44e83fa2b9ba741dd553c219 (md5sum checked; committed at 2596fd0). Diff read against rev 1.1 (10825c24…).
+
+R-H0p (whole rev 1.2): PASS. The caps are each design's own labelled root-test estimates ("a rough R estimate is enough", L401); cap-set steps "may have left R and are classified (E10, L390)"; r_lin never a cap. The Bonferroni rule is labelled "E12 (e)'s normal-units convention, not a probability claim (L23)". D6 readings and P1–P3 are labelled "conditional on the ppool gain: open T6BIAS and BESTGAIN", and no D6-vs-D3 design conclusion is drawn until BESTGAIN reports, so no stand-in gain is read as Theorem 12's χ_k. No bar; the ranking is of our own candidates (not a published-optimizer ranking). Nothing leads with path effects.
+
+K2: CLOSED. D6 rev 4.6 (active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md L22): "capped at the root-test R estimate (order 24; labelled estimate; R is not the focus, CHARTER L401)". F21 (knowledge/soap/FACTS.md, design cost per step): "k24 72.0, … k32 106.3". Rev 1.2 L43: "D6-a/b: order-24 root test, 72.0 F (D6 rev 4.6; F21)"; D6-a 10.1 + 72.0 = 82.1, D6-b 12.6 + 72.0 = 84.6. D3: "k32 root test on the step's own batch, 106.3 F (D3 rev 3.6; F21)", build 113.4 as rev 1.1 (checked there).
+N2: APPLIED. "The cap is charged only to capped candidates. S and the D4 arms are uncapped"; the per-batch builds 4.14 (S) + 113.4 (D3) + 7.14 + 12.1 (D4 arms) + 82.1 + 84.6 carry caps only on D3 and D6.
+N1: APPLIED. "The late bias 0.002–0.008 is at k > 300. At k = 150 the logged bias_lw is printed beside the D6 rows" (matches DERIV_theory.md L487).
+
+Dropping the 256-pool ρ̂: STRUCTURAL as a change (it changes the cost class, as cm W6 classed it), but it removes no needed check. In rev 1.1 it was "a readout-side classification check, not part of C_i", i.e. a reference for classifying cap-set steps. The run is CE only, and on CE F21 gives the order-32 pool-and-batch reference against each candidate's own cap: k24 median 1.061, max 1.818, out 0 of 40; k32 (batch) median 1.013, max 1.829, out 0 of 40. Both stay within the owner's factor 2 (L397) at every measured CE point, so each design's own estimate is an adequate rough R for the classification (L401). WORDING W1 below: the drop rests on F21's CE row and does not carry to MSE (MSE along GN: k24 out 12/20, max 76.49; k32 out 12/20, max 75.84).
+
+Recomputed cost: per state × batch, builds 4.14 + 113.4 + 7.14 + 12.1 + 82.1 + 84.6 = 303.5 F; scoring 6 × (96 + 32) = 768 F; 1071.5 F. × 32 = 3.43e4 F; + 2.3e3 + 4.4e3 + 0.7e3 = 4.17e4 F; × 1.51e8 flops/F = 6.29e12 flops. Matches "≈ 4.2e4 F ≈ 6.3e12 flops". Wall 4.17e4 × 2.9 ms ≈ 121 s, matching "≈ 2 min of compute".
+New test rule: |t₇| > 2.64 for FWER 0.10 over 3 pairs (two-sided α 0.0333 each; the t₇ 0.9833 quantile is ≈ 2.65): consistent, labelled a convention.
+
+Row on what changed:
+- R-H0b: NOT_MEASURED stands (no candidate has run; F20 preliminary with stand-in corners).
+- R-H0b+: N/A (no design estimator compared with a measured fact; the ppool gain is labelled conditional on T6BIAS/BESTGAIN).
+- R-H2: PASS (own-cap estimates labelled rough; cap-set steps classified).
+- R-H11: PASS (1 seed, CE only, single problem: preliminary).
+- R-H12: PASS (cap costs traced to F21 and the signed D3/D6 contracts; S5COMMON_theory.md L111–112 cited for the conditional label).
+- R-H14: PASS (rev 1.2 changes content).
+- R-S1: PASS. R-S2: PASS.
+- Standing triggers: none new. The ppool gain question is covered by T6BIAS and BESTGAIN.
+
+WORDING:
+- W1: say the dropped 256-pool check rests on F21's CE row (own caps within factor 2 at all 40 CE points), and that an MSE extension would need it back (F21 MSE GN direction, out 12/20).
+
+VERDICT: PASS (knowledge row). K2 closed; N1 and N2 applied; 1 WORDING (W1).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_S5COMMON-readout-rev1.2.md | D6-a/b: order-24 root test, 72.0 F (D6 rev 4.6; F21).
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+R-H0b: NOT_MEASURED
+SIGN gate=S5COMMON role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km3 contract_md5=5dc5493c44e83fa2b9ba741dd553c219 items=R-H0b
+ROW: PASS
+SIGN gate=S5COMMON role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=5dc5493c44e83fa2b9ba741dd553c219 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
