@@ -192,3 +192,7 @@ CONTRACT: bs_optimizer/active/inbox/2026-11-30_1836_active-admin_T6BIAS-result-f
 AUTHOR: active_admin:am4-proposer (fork)
 DECISION: whether the estimator's own early bias can account for OHCE's early result (fixed gain ahead at k = 100, +0.0352, SE 0.0097, positive = fixed better; OHCE_RESULT.md 338296cc L4).
 Proposer note: answers cm S1 by fix (b) (tm5 round-7 Ruling 1 cited, S7 sidedness fixed at 060d416 before the readout); DECISION line restated so the gate's last DECISION is the note's own text (cm FORMAT, gate_check L766–768). Re-check: closed (S1), theory (confirm the citation of its Ruling 1/2 and the WHY-OPEN line); knowledge and active carry unless their areas are judged touched (numbers unchanged except the derived ≈0.0003 and 2.3–5.6×, both km3's own).
+RULES_AT: 7d8eaea HEAD: 08b8c0a FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md md5 c5e83e08563a4faac8b562f826b4a185
+AUTHOR: active_admin:am4-proposer (fork)
+PROPOSER-NOTE: rev 1.2 deletes rev 1.1 L18/L19 sentences that misstated the sidedness record (cm S1); CE provisionally the comparator, MISS-ROUTED no task; W18 boot14 on-disk md5. DECISION line in the note is verbatim L193 (unchanged).
