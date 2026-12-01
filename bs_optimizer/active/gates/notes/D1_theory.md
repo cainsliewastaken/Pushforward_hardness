@@ -283,3 +283,70 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=bbb7d4e7d4bd4c21f896bcbd86c27466 items=R-H0a
 ROW: FAIL
 SIGN gate=D1 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=bbb7d4e7d4bd4c21f896bcbd86c27466 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Theory row, rev 2.6 (md5 62a588cb2c9641e18a9623e25661e0c6), theory_admin:tm5 (fork), 2026-11-30: delta on revs 2.4–2.6 (E12 adoption) after tm4's rev 2.3 round (S5, S6)
+RULES_AT: cb34432 HEAD: 0547565 FRAME_DIFF: none
+
+### RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." — obeyed: ρ̂₃₂ is a labelled estimate of the edge (L80); bands are clipped to it and flagged cap-set; no fraction is an input (r_max is a validity limit on SE_η, not a step input).
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: G at θ_k, order 1 (O4, E11) labelled truncations; no result is called the best step.
+- L23 "No distributional form (no Gaussian) is assumed." — obeyed: 2 SE is E12 (e)'s convention; the t/z factors (C4) are labelled "under a normal-units reading", no probability claimed (L42).
+- L191 "Anything about more than one step or about the final loss." — obeyed: one step at saved states; MF3 only motivates (L2, L6).
+
+### R-H0p on the whole of rev 2.6 — PASS
+Each reading restated: rule (1) counts, per state and arm, the side of 0.5 of the share of the line-optimum headroom an O4 scale recovers (paired Z on F, E12 (a)1, (d)), with η̂'s uncertainty handled by E12 (c)'s band rule, never by propagated SE; rule (2) compares two operators' kept fraction of their own memory's order-1 decrease on block μ (E11 item 2, a truncation: order 1, R dropped, block restriction) by per-quarter paired contrasts (E12 (a)3). No theory object is a design option (the cap stays the edge of R, estimated), no estimate is taken for the theory's quantity (m^Mu, m^SOAP, η*_D, c²_op each named a stand-in, L15–L23), no spread is called a bound (f̂ "a spread, not a bound", L25, L47), Muon is a reference (MF3 motivates; no bar, no "beats"), and decision (1)'s design would take its scale from O4 (a theory result), so it is a test of a theory piece, not a recombination (CHARTER appendix "derive, don't recombine" (2)). No §8 non-result is presented as theory.
+
+### Instance vs E12 (judged equivalent, item by item; cm's W3 on MEASERR)
+- E12 (a)1 + (d): Z_i = N_i − 0.5·Dn_i, units F's 2048 sequences independent of u, η's, s_A, batch k+1; resolvability first with floor 1e-4 (KG1); resolved negative Dn reported, not counted (L27). EQUIVALENT.
+- E12 (a)4: R and its delta-method SE_R readout only (L26). EQUIVALENT.
+- E12 (c)1(i): r_max = √p, p = 0.1 = D1's stated η precision (L55), r_max ≈ 0.316; r_η > r_max → indeterminate (L28). EQUIVALENT. (c)1(ii): no decision on propagated SE. EQUIVALENT.
+- E12 (c)2 "above" (Z(a), Z(b), Z(c) each ≥ +2 SE) and (c)3 "below" (five points, own per-unit SEs C2, clipped-spacing weights and indeterminacy as h_R → 0 C3): L28. EQUIVALENT.
+- E12 (c)4 at the cap: the band is clipped to [0, ρ̂₃₂]. Re-derived: the arm's applied scale is min(η, ρ̂₃₂), so Z over the applied band is Z on [a, min(c, cap)], scored on the real loss with no kink inside it; points at the cap are cap-set (L30). EQUIVALENT (the "does not straddle" wording is right for the applied scale).
+- E12 (c)5: t₂ = ⅛|ΔL_F(c) + ΔL_F(a) − 2ΔL_F(b)| = ½N''SE_η² with the finite-difference N'' at spacing 2SE_η; printed only. EQUIVALENT.
+- E12 (e) and C4: "2 SE" a per-state convention; 3 dof: t/z 1.43 at 90% one-sided, P(|t₃| > 2) = 0.139 (L42). Values agree with E12 C4. EQUIVALENT.
+- E12 (a)3 for rule (2): V₂,q = c²_Mu,q − 2c²_SOAP,q, V_½,q likewise, units = 4 disjoint quarters of D common to both optimizers, SE = sd_q/√4, 3 dof (L42–L43); the covariance of the two c² over common quarters is carried exactly. EQUIVALENT. tm4's S6 (rev 2.3) is RESOLVED.
+- tm4's S5 (rev 2.3, the s_A clause not bounding the band maximum) is RESOLVED by the five-point rule (rev 2.4, now E12 (c)3); s_A is not used for counting (L28).
+
+### The listed STRUCTURAL changes (CHANGES rev 2.6 item 1), checked
+- a. r 0.3 → √0.1: right form (E12 (c)1(i)). Changes only states with r_η ∈ (0.300, 0.316].
+- b. resolved negative D̄n reported: E12 (d). No count changes.
+- c. branch (a)'s 5-of-6 bare sign → "not resolved negative" (mean(N) > −2 SE(N)): N is linear in per-sequence terms, so SE(N) is exact (no first-order breakdown). Under N = 0 at every state, a state fails with ≈ 0.023 (normal-units convention, 2048 units) and P(≥ 2 of 6 fail) ≈ 0.007 (D1_26_check/quarter_bias.py tail, by hand: 1 − (1−p)⁶ − 6p(1−p)⁵). So the guard now blocks (a) only on a resolvable loss of η*_B against s = 1 — the intent (F17-type harm), and the side of 0.5 is carried by the R count. Direction right; it makes (a) more reachable when N ≈ 0 (prediction below).
+- d. convex added to "below": E12 (c)3 C3, exact for convex. Re-derived also: for a unimodal Z concave between the far band point and its maximum, the secant extension still bounds Z (chord property), so the generic smooth line-optimum case is covered; a convex-flanked peak is not ([open], as E12 says).
+- e. C4 restated: no decision changes. Agreed.
+
+### Checklist (theory5/FORK_CHECKLIST.md)
+1. R-H7: quantities read (η*_B, η*_m, η*_D, s_A, ρ̂₃₂, N, Dn, c²_op per quarter) against open misses and MISS-ROUTED lines in gates/notes and active/inbox: none bears (P6_aux_mse is MSE; P1_rough's k32 batch-above-reference miss is MSE and the cap is labelled an estimate here; MF3's lr_M margin carried L74). PASS.
+2. First-order breakdowns: SE(Z), SE(N), SE(Dn) exact (linear per unit); SE_η first-order, used only for r ≤ r_max and never propagated (E12 (c)1); the band rule fails only for shapes E12 marks [open]; SE(V) exact for the per-quarter object (see W2 for which object). R's delta SE is a readout. No decision is read where a first-order form fails. PASS.
+3. tm4-sourced text re-derived: the five-point rule (E12 (c)3, re-derived above), per-quarter pairing (re-derived; see W2), the CG band V̂₂ − V₂ = c²_Mu f_Mu/(1−f_Mu) − 2c²_SOAP f_SOAP/(1−f_SOAP) from ĉ² = c²/(1−f) (E11.4): correct.
+4. R-H00 expected effort: present ("Effort: small.", L55) with the cost basis in the Cost section (≈ 1.7e14 flops, ≈ 35 min wall); the reason is not on the effort line (W1).
+
+### Findings (all WORDING; none blocks)
+- W1 (R-H00): give the effort line its one-line reason ("small: ≈ 35 min wall on one login-GPU lane, saved states, no training", from Cost).
+- W2 (R-H1, labelling): since rev 2.5 the point estimate of c²_op is the quarter mean (L41), i.e. c²_op at the 256-sequence G_μ,q, not at G_μ on D; label it so ("[stand-in: 256-sequence quarter G]"). A toy (D1_26_check/quarter_bias.py, md5 23236976620031038d33e8bca31ea140; [model: random-feature toy, not the bench]) puts the quarter mean 11–12% below the full-set c² for both directions tested, a near-common shift; V₂ and V_½ read a factor-2 contrast, so a common multiplicative shift does not move their sign, and a differential shift of that size is well inside factor 2. Not decision-changing at the stated precision; labelling only.
+- W3: code-audit item L120 still says "r_η > 0.3 → indeterminate"; L28 says r_max = √0.1 ≈ 0.316. Make L120 say r_max = √0.1 so the code implements L28 (the code auditor checks L28).
+- W4 (E12 Scope "state and support"): the shape hypothesis is supported by the printed s_A-grid shape on A over the band (L28). Suggest the code print, per counted "below", whether that grid shape is concave, convex or monotone on the band, and the indeterminate reason "shape outside E12 (c)3" when it is not (a print, or a gate if the proposer prefers; either is acceptable).
+- W5: the proposer and tm4 predictions (L85–L92) predate rev 2.6; keep them as record and add this round's (below).
+
+### Row
+- R-H0: PASS (Decision L8–L55, Needed? L57–L70, Lookups L123–L128).
+- R-H00: PASS (decisions (1), (2); precision L55; effort L55 + Cost; W1).
+- R-H1: PASS (stand-ins named L15–L25; W2 labelling).
+- R-H1b: code not yet written (bench/d1_scale.py new); trace owed at the code stage on L115–L121, incl. W3.
+- R-H2: PASS (ρ̂₃₂ labelled estimate, never "inside R", L80).
+- R-H2a: PASS (exact paired SEs; band rule; S5 and S6 resolved).
+- R-H3: PASS (order 1, block truncation, CE loss to order 2, CG iteration counts stated).
+- R-H6: PASS (r_max derived from the stated precision; 1e-4 floor from KG1; 2 SE a labelled convention; f̂ ≤ 0.1 and residual ≤ 0.1 gates disclosed, decision not resting on their exact values beyond gating).
+- R-H7: PASS (checklist 1). R-H8: PASS (predictions numeric; cost in flops and wall). R-H11: PASS (1 seed, preliminary, L127). R-H14: PASS (new item; revisions each bring a change).
+
+### Prediction (theory admin tm5; fact-based, 1 seed; [exact] parts as tm4's L90)
+- Rule (1): (u) 35%, (c) 28%, (a) 22%, (b-mem) 10%, (b-op) 5% (change c raises (a) by ≈ 2 points: the N guard now fails only on a resolvable loss).
+- Rule (2): (same) 35%, (u2) 40%, (op-SOAP) 15%, (op-Mu) 10% (unchanged). Quarter-mean c²_op below the full-D value for both optimizers (60%, if a full-D block solve is ever printed).
+- Non-finite losses 0. No end-loss prediction (L191).
+
+DECISION: (2) whether D2's missing theory statement (the polar map linearised about m; DSCOUT L27) is drafted next, i.e. whether Muon's polar operator, against SOAP's on the same block, is where a step-level difference sits.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | Two quantities measured on the same units u: form V_u = c₁,u − k·c₂,u per unit; SE = sd_u(V)/√n_u, n_u − 1 dof.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H0a
+ROW: PASS
+SIGN gate=D1 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
