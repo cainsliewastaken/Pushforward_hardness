@@ -95,3 +95,63 @@ Should-fix (not blocking):
 - S4. List unit/t0check as SMOKE-CPU lines (from bench/, no PYTHONPATH).
 
 SIGN after install and the theory admin's R-H1b.
+
+## Delta audit, code_r46b (code auditor cam fork, 2026-11-30)
+RULES_AT: 1919c28 HEAD: 160d19e FRAME_DIFF: read
+(Frame diff read: CHARTER appendix additions through "Rankings of published optimizers are not results" and SWARM_SETUP §0c; relevant here: "R is not the focus", "Where code runs", "Approval before the node", "Smokes on the login node".)
+Scope: $SCRATCH/hn_logs/held/D6/code_r46b/ bench_d6_onestep.py 3798cd92db19f40ff355d1a233ea1d10 (installs as bench/d6_onestep.py), run_d6.sh 3ff2f3347f51a3a70dbdcfe3477b026f (installs as bench/run_d6.sh, mode 755), TRACE.md 72b64f7b433cfeb1b339f7dc07f6e2d6, RUN.md f23db3f013aa1a4a45bfcf0a2c812618 (md5s verified). Contract active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md md5 0f3c239537c687e4583c94e75363c623 (verified). Smoke $SCRATCH/hn_logs/held/D6/smoke_r46b/ (exits.txt: unit 0, t0check 0, refcheck 0, refcheck_neg 1, replay 0, onestep 0, onestep_nan 1; PID 214603 login05). Diff read in full against code_r46/bench_d6_onestep.py 67440575.
+
+Must-fixes:
+- Fix 1 (wrapper, RUN lines): CONFIRMED. run_d6.sh is new and audited in full below. Both RUN lines now have the gate's shape: tested with the installed gate_check.parse_cmd / strip_env / cmd_shape, with run_d6.sh and d6_onestep.py added to the bench file set: "shape OK", entry run_d6.sh. No PYTHONPATH, no python outside shifter (the wrapper calls shifter itself), no placeholder in either command.
+- Fix 2 (NaN or non-positive radius): CONFIRMED. bench_d6_onestep.py L499–502: `if math.isnan(rho) or rho <= 0:` prints `INVESTIGATE k=… arm …: rho^_24 = … (unclassified, never "inside R")` and exits 1. The smoke's forced-NaN test (L497 hook, active only with SMOKE=1; run_d6.sh L73 unsets SMOKE and D6_SMOKE_* on gated runs) gives `INVESTIGATE k=12 batch 0 arm a09: rho^_24 = nan` and exit 1 (onestep_nan.log). A +inf ρ̂ (no finite edge in the estimate) leaves the step uncapped and is counted and printed (L503–504, "noedge", ONESTEP line); see should-fix SF1.
+- Fix 3 (cap-set label): CONFIRMED. L542–545 build `cap-set (at 0.999*rho^_24, unit-direction estimate; may have left R) n/NB1` per arm. It is printed on every ONESTEP line, on each ZTEST line whose arms are cap-set ("decreases include cap-set steps (CHARTER L395)"), and in the BRANCH line. The smoke shows it at both states (onestep.log).
+- Fix 4 (THETA_MD5 checked): CONFIRMED. check_ref() L265–275 compares each reference file's md5 with THETA_MD5 and exits 1 on a mismatch before any comparison. It is used by the replay (L281–282) and by a refcheck mode (L755–764) that run_d6.sh runs first (L75–77; exit 6 on failure). Smoke: refcheck prints `REFERENCE MD5 OK k=150 (… 9fd7c9601cce8b81fea396943c7a8da1)` and `k=500 (… abecb63c0f48c130eec4fb0405605ad8)`; the negative test (pin deadbeef) prints `REPLAY MISMATCH: reference file md5 k=150` and exits 1.
+
+Should-fixes:
+- S1: CONFIRMED. L583–584 compute the guard at b09's own η*_i as a readout (never read by the branch); BRANCH prints it and adds "depends on the gain: guard-dependent (contract states the guard at (b, w_b) only)" when it would differ (L668–672).
+- S2: CONFIRMED. L454–456: `OVERLAP` and exit 1 if a G̃-set sequence is in F (contract L22).
+- S3: CONFIRMED. L409–414: onestep refuses (STATE MD5 MISMATCH, exit 1) unless replay.json's provenance `self` equals this script's md5. run_d6.sh L66–70 checks the same at wrapper level ("replay $SD was not written by d6_onestep.py $SELF").
+- S4: CONFIRMED. RUN.md L8–9 list d6_unit_cpu and d6_t0_check_cpu as SMOKE-CPU lines from bench/ (env CUDA_VISIBLE_DEVICES= YDEV=cpu, thread caps, no PYTHONPATH).
+
+tm5's items (D6_theory.md, last section):
+- C-T1: CONFIRMED. L657–658: `pred = gain_09 * wbar_b / 0.9`, `resc_ok` iff 0.5 ≤ gain_w / pred ≤ 2 for every state. That is contract L21: "if the predicted and measured gains differ by more than a factor 2 (the decision's stated precision, Decision "Precision"), "depends on T" is reported "not resolved"". The T*/2 and 2T* readouts stay on ratios and are labelled "[truncation: order-1 rescale; dec_a at 0.9 as denominator]" (L664–665), as tm5 allowed.
+- W-T1 (guard print): done (GUARD line, L617–618). W-T2 (RHO_T label "G = batch GN on G~ set 62000 (32 sequences) [stand-in for the full GN at theta_k]"): done (L623–624); the optional last-half log-growth spread readout is not added (tm5's wording item; non-blocking). W-T3 (cap-set label): done (fix 3). W-T4 (a_q == 0 outside, explicitly): done (L575, `& (a_q > 0)`). The smoke still prints `radius<1 vs 0<a_q<2 disagreements 2` at k = 12 (0 at k = 20): a readout, never read by a branch; whether it is the 1-ulp case near a_q = 2 is tm5's call in its delta.
+
+run_d6.sh (new, audited in full):
+- It is built on the installed machinery, as run_tb.sh is.
+  - repro_ok.sh: run with REPRO_LOG (the lane's log, or the newest check_repro log on this host); abort on REPRO NOT OK (L59).
+  - The runq owner check reads RUNQ_LOCK (or the global lock) owner with child pid == $$ on this host, up to 10 s; otherwise abort (L54–56). The child is runq's `env -i … ./run_d6.sh`, so the pid matches.
+  - GATE is logged.
+  - Clean scoped tree at start (L58: bench plus the pinned contract).
+  - The pinned contract must be committed, equal to HEAD and have the stated md5 (L61–63); soap.py is checked against d90c23e2 (L64).
+- Provenance:
+  - START and END blocks hold git HEAD, branch, `git status --porcelain` of the scope, and md5s of run_d6.sh, d6_onestep.py, repro_ok.sh, gate_check.py, check_repro.sh, oh1.py, bso.py, yardstick_seq.py, series.py, rootR.py, runq.sh and the inputs (L26–27, L39–44).
+  - The reference θ md5s reach the provenance through the refcheck lines (L76).
+  - provcmp prints PROVENANCE UNCHANGED or CHANGED (exit 5).
+  - D6 OK is printed only after RC = 0 and PROVENANCE UNCHANGED (L88–90).
+- Chaining (my D3/D4 finding): onestep starts only if the replay's provenance file ends with `D6 OK` (written only on exit 0 plus PROVENANCE UNCHANGED) and was written by the same d6_onestep.py md5 (L66–70). PASS.
+- Exit codes: refcheck failure exits 6 before the replay; replay and onestep RC are kept and exit 6 at the end (L89), after the END block. There is no `|| true`. The tee pipe status is checked by PIPESTATUS (L88). `set -u` (no pipefail, but every pipe whose status matters is checked).
+- Output directory: refuses a non-empty OUTD (L18).
+- Device: YDEV defaults to cuda and is exported; oh1.py L46–48 exits if YDEV differs from the device yardstick_seq picked. Smoke switches are unset on gated runs (L73). YLOSS must be ce (L16).
+- Processes: no pkill or killall. Each python step runs under `timeout --signal=TERM --kill-after=30 30m` (the cost is 5–10 min). Only its own child is killed.
+- Verdict: PASS.
+
+Radius: D6 runs the root test on u/|u| and rescales (contract L39: "u is normalised before the root test and ρ̂ rescaled (p7r5_item2 overflow; exact by BEST_STEP Thm 3.1)"). It reaches rootR.norms through oh1.root_R. RHOFIX-B2 (rootR plus oh1 "union sums") is to install with gate v6 before D6 runs.
+- B2 is not yet audited by me. It must come to me before install and must reproduce the installed radii where finite, as variant B did.
+- D6's CODE SIGN is written at the bench tree that includes B2 (and d6_onestep.py, run_d6.sh).
+
+USES: run_d6.sh d6_onestep.py oh1.py bso.py yardstick_seq.py series.py rootR.py repro_ok.sh check_repro.sh
+(Literal closure from run_d6.sh, computed with gate_check's walk on a scratch file set: the files above plus the machinery gate_check.py and runq.sh, which v6 excludes from USES and binds to HEAD. External: soap.py d90c23e2, pinned in EXTERNAL.json. Data read: the two reference θ files, md5-checked by check_ref; the replay outputs, md5-checked.)
+
+RUN: d6_replay_ce_s5 | YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_d6.sh replay $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states 150,500
+RUN: d6_onestep_ce_s5 | YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_d6.sh onestep $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states $SCRATCH/hn_logs/bso_D6/d6_onestep_ce_s5
+(Order: d6_onestep_ce_s5 only after d6_replay_ce_s5 ends with D6 OK. The wrapper enforces this; queue with after= until gate v6's PLAN is installed. The active note must hold these same two RUN lines.)
+
+QUOTE: bs_optimizer/bench/oh1.py | device pinning (code audit OH1v4, Device): YDEV (cpu|cuda) is required and must be the device
+
+Should-fixes, non-blocking:
+- SF1. Label the +inf ("no finite edge in the ρ̂₂₄ estimate") uncapped steps "unclassified (no finite edge in the estimate; not inside R by an error bound)" in the ONESTEP and ZTEST lines, as the cap-set steps are. ESTIMATORS E10.5: a step known only by an estimate is never "inside". After B2 changes rootR's norms, an underflowing envelope could also give +inf, so the count must stay visible.
+- SF2. tm5 W-T2's optional log-growth spread readout.
+
+CODE: PASS
+SIGN after install (with RHOFIX-B2 and gate v6, at the tree that includes them) and tm5's delta.
