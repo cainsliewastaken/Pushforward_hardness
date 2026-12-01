@@ -106,3 +106,57 @@ CARRIED: b417f2ee898d84904e373acdc69a598d roles=none | closed cm passed rev 1 (1
 SIGN gate=BESTGAIN role=active rule=R-H00 verdict=FAIL by=active_admin:am4 contract_md5=b417f2ee898d84904e373acdc69a598d runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
 SIGN gate=BESTGAIN role=active rule=ROW verdict=BLOCK by=active_admin:am4 contract_md5=b417f2ee898d84904e373acdc69a598d items=R-H00
 CONSOLIDATED: PENDING (theory tm5 row on b417f2ee; knowledge km3 row on b417f2ee; closed cm delta on items 2, 6, 7; active BLOCK S-B1, S-B2)
+
+## Rev 1.2 active row (active_admin:am4 fork, 2026-11-30; not the proposer)
+RULES_AT: 7d8eaea HEAD: ea91b92 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md md5 e3c4739cccf41c114516ba4cb2f2c210
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step
+AUTHOR: theory_admin:tm5 (proposer; theory row by theory_admin:tmB)
+Inputs read besides the contract: the rev 1.1 → 1.2 diff; this note's rev-1.1 findings (S-B1, S-B2, W-B1–W-B5, W3, F-C1); checked cites: MSEgap_theory.md L871 (WHY-OPEN → BESTGAIN), OH1v4MSE_theory.md L115–116 ("3.09 s/step"), OH1v4_theory.md L214 ("about 0.7 s/step"), $SCRATCH/hn_logs/bso_MSEgap_B/mse_s5_gapB.log L15 ("F/step 1085.3"), state_k500.pt md5 e67f6e93… (exists, matches L32).
+
+### CHANGES classification (L68–L89)
+- Items 1–6 STRUCTURAL, 7–21 WORDING: agreed. Item 12 lists the prediction changes under item 5 (STRUCTURAL), answering F-C1(a).
+- F-D1 (classification, non-blocking: no role carries, every row re-audits rev 1.2 in full): the Why question (L4) was rewritten (rev 1.1 "on MSE (paired end/floor +7.36/+6.69, s5/s6)" → rev 1.2 "early on MSE (one-step, k=60/100) … while it wins late on MSE (one-step k=300/500)"). A change to the question is STRUCTURAL (SWARM_SETUP §0c) and is not listed. Its content follows the scored msegap_B readings and items 1–2, so it changes nothing for this row. List it at the next revision.
+
+### R-H0p (whole contract)
+- Per-step causes first (CHARTER L426): L24–L28 "1. Target … 2. Estimator … 3. Readout … 4. Code"; no path effect anywhere; L22 "**Hypothesis (facts-based, §8 L191):** the end/floor gaps … are not evidence about a one-state g†". PASS.
+- Decision on the c(g) grid: L10 "Decision-bearing object: J̄_t(g) at the design's own step d(g) = c(g)·u(g), c(g) = min(η*(u(g)), 0.999·ρ̂₃₂(u(g)))"; L9 "BG2 at fixed c is **not** an option on its own: it is a check". PASS (S-B1 answered).
+- Cap = edge-of-R estimate, labelled: L10 "(cap estimate: root test at order 32 on the 1024 pool, as MSEgap B; cap-set where η* ≥ cap)"; L19 "(edge of R, E10 …)"; L39 "Cap-set evaluations labelled; their decreases are measured, not order-1". The cap is not a design option. PASS.
+- No estimator taken for a theory quantity: L22 "g*_{G̃,c} 0.225 [estimate]"; BG2 labelled "[exact under: order 1 (Φ₁), R dropped, kernel at θ_t, c fixed …]" and "Used only as the fixed-c check" (L18); L66 "[truncation: order 1, R dropped, kernel at θ]". PASS.
+- BEST_STEP §1 L23: L19 "a per-direction gain is a per-mode trust level → OWNER QUESTION (L23). Moments only (L23)". BG1 (L17) "in conditional expectation per step only, not the realised loss (Th 10; §8 L191)". PASS.
+- T0 outcomes each have a consequence (L34): "C3 passes, C1 fails → M1 decides on the c(g)+cap grid … C3 fails at some k → … M1 reads the real-loss c(g) grid only, Stage D adds order k (O5) before any order-1 target is adopted. C1 passes → contradicts the scoring; INVESTIGATE before M1." Every combination falls under one branch (C3 fail dominates; C1 pass → INVESTIGATE). The limit (pair differs in m⁻) is stated (L33). PASS.
+- No ranking of published optimizers; 0.1 is a disclosed interim fixed gain (L9 (c)). PASS.
+R-H0p: PASS
+
+### Rev-1.1 findings against the diff
+- S-B1: FIXED (L9–L10, L19 BG4 main line, L40 estimator (i) on c(g), L41 fixed-c only as check, CHANGES 1).
+- S-B2: FIXED (L33–L34 T0 at k = 60/100/300/500 before M1, candidates C1–C3, outcomes stated; L22 msegap_B "SCORED", "pending" gone).
+- W-B1: APPLIED (L37–L39 three labels, L54 "each label ≤ 1 h"). W-B2: APPLIED (L63 "**Different:**"). W-B3: APPLIED (L10). W-B4: APPLIED (L36, L54 cite L415/L423). W-B5: APPLIED (L37–L38 "Pass marker `REPLAY OK`"; L36 "md5 of each saved file printed"). W3: APPLIED (L39 "F seed 31021 and batches 41000–41007 are also S5COMMON's; here they are disjoint …"). F-C1(a): APPLIED (item 12).
+
+### R-H00 (decision value, precision, effort)
+- Each outcome changes the design's gain choice: L9 options (a) c(g)+cap target with an estimator, (b) a corrected form, (c) fixed gain interim; T0 and M1 select among them (L34, L40). Consumers named: D4, D6, DERIV S2 (L9). PASS.
+- Precision proportionate: L11 "g†_step to ±0.05 per state (or "unresolved"); the sign … at 2 SE"; L40 "unresolved if it spans more than 0.1" = ±0.05.
+- Cost recomputed and correct: M1a 300 × 1085.3 F = 3.26e5 F × 1.51e8 = 4.9e13 (log L15 confirms 1085.3); M1b 300 × 253.4 + 100 × 248.9 = 1.01e5 F = 1.5e13; M1c 5 × 2 × 10 × 8 × 72 = 5.76e4 F + ρ̂ and diag G ≈ 6.0e4 F = 9.1e12; total 4.87e5 F ≈ 7.3e13 flops. Wall: 300 × 3.09 s ≈ 15.5 min (OH1v4MSE_theory.md L115–116); 400 × 0.7 s ≈ 5 min (OH1v4_theory.md L214); grid ≈ 5 min; each label far under 1 h (CHARTER L415); CPU stage < 20 min (L54). The excess over km3's 6.5e13 is explained (CHANGES 14: the CE k=300 save in M1b and the state's own ĝ_k in the grid).
+- Effort medium, with reason (L12). PASS.
+R-H00: PASS
+
+### Row
+- R-H0a–c / Needed? (L56–L59): present; R-H0a now names "the c(g)+cap target BG4 (the leading open item, MSEgap_theory.md L871)" (checked: L871 is the WHY-OPEN routed to BESTGAIN); R-H0b cites msegap_B as scored and lists what is not measured ("J̄(g) on a grid at a fixed state with shared m⁻"); R-H0c "D4 — not a dependency (its cells only cross-check)". PASS.
+- R-H5: Lookups present (L61–L63); "Tried before: OH1 v4 (ppool), MSEgap A/B, OHCE, T6BIAS (bias readout), D4 rev 2.2"; "**Different:** the target is the per-step expected objective of the design's own step, with its scale c(g) and cap inside it; each approximation is isolated; the gain is varied at shared m⁻". The M1a replay repeats msegap_B_s5's trajectory "only for the extra saves" (L37). PASS (closed's delta decides R-H0c/R-H5 in its area).
+- R-H6: theory cited (5W §10.3, Th 3, 5, Lemma 0(ii); DESIGN M3, O3–O5; ESTIMATORS E10–E12; BEST_STEP Th 9–10, §8); new mathematics to theory/inbox (L31, L62). Constants: 0.999 (owner-approved guard, CHARTER L391); ±0.05 / 0.1 interval and 2 SE (decision precision and E12 convention, disclosed); grid points, 8 batches, 32 probes, seed 31021 disclosed; fixed gain 0.1 interim, labelled (L9 (c), L66 "interim"). No decision rests on an underived constant presented as final. PASS.
+- R-H8: predictions numeric with probabilities (L46–L51), [fact-based] marked; cost in flops and wall (L54). PASS (content: tmB's row).
+- R-H10: Stage T login05 CPU thread-capped (L32); M1 via runq and the gate, emptiest login GPU (L36). PASS. WORDING W-C1: the RUN PLAN with the code must put a login-CPU smoke of each label's exact command first (R-H10 "A smoke test of the exact command first"; SWARM_SETUP §0c smokes on the login node), scored before GPU.
+- R-H13: L36 "`bench/check_repro.sh` REPRO OK first". PASS.
+- R-H14: new item; no loop. PASS.
+- R-S3: one derivation fork, one CPU stage, three labels. PASS.
+ROW: PASS
+
+### What follows (no RUN lines: no BESTGAIN code exists in bench/)
+After CONSOLIDATED: a gated code worker (fork of the active master, GATE: BESTGAIN) for the T0 CPU script, the M1 replay hooks (m⁻, signed ν_k, saves, md5 prints, REPLAY OK) and the grid (c(g) and fixed-c, GRID OK); cam's code audit; tmB's R-H1b trace; then RUN lines with a login-CPU smoke per label (W-C1). Stage D goes to theory/inbox, checked by a separate theory instance.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md | the grid argmin of J̄(c(g)) and the set of grid points whose paired contrast with it is within 2 SE (E12 (b) crossed SE, 7 dof)
+R-H00: PASS
+SIGN gate=BESTGAIN role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=e3c4739cccf41c114516ba4cb2f2c210 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=BESTGAIN role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tmB row on e3c4739c; closed cm delta on e3c4739c; knowledge km3 delta on e3c4739c)
