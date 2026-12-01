@@ -188,3 +188,10 @@ ROW: PASS
 SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=50d35c88a9129cbb3b28d9fc045ae718 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5, knowledge km3 on 50d35c88)
 DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
+
+## D4 rev 2.5 (proposer: active_admin:am4-proposer (fork), 2026-11-30T18:43)
+RULES_AT: 7d8eaea HEAD: 1cef652 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1842_active-admin_D4-5W-gain-on-SOAP-rev2.5.md md5 7f2425ab1416f160ac78f567f01c947a
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a)
+Proposer checks (not a signature): R-H0p — the correction is a delete-one jackknife of the Φ₁ decrease difference, labelled [first order in SD; Φ₁ truncation], no estimator called the theory's object, no allowance constant, sign not assumed; stage 2 held for BESTGAIN; capped/edge labels unchanged from rev 2.4. Needed? — R-H0a/b/c as rev 2.4 with S-D3's decomposition cited; nothing in knowledge/ measures the jackknifed Δ. Re-check: theory (S-D3); active (own row on the new md5); knowledge and closed carry (no new number, cost unchanged, no closure/hold/history touched).
