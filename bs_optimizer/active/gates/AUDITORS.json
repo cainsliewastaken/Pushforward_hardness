@@ -7,7 +7,8 @@
   "theory_admin:t6",
   "theory_admin:t7",
   "theory_admin:tm",
-  "theory_admin:tm3"
+  "theory_admin:tm3",
+  "theory_admin:tm4"
  ],
  "knowledge": [
   "knowledge_admin:k5",
@@ -17,7 +18,8 @@
  "active": [
   "active_admin:a4",
   "active_admin:am",
-  "active_admin:am2"
+  "active_admin:am2",
+  "active_admin:am3"
  ],
  "code": [
   "code_auditor:code3",
