@@ -128,3 +128,19 @@ SIGN gate=P7i2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contr
 QUOTE: bs_optimizer/knowledge/RUNS.md | P7 rev 5.1 item 2, CE, published SOAP 0.025, seed 5, states k 500/550 (rule) and 400 (reported)
 (format only, knowledge_admin:km3, 2026-11-30, coordinator yes: decision text changed by wording in rev 1.4; no verdict change, no re-audit)
 DECISION: what DERIV's refresh L and operator-lag valuation use as the size (E11's ê(L)) and cost of a lagged operator estimator, from u_L(δ) by CG on G_{k−L} + δI at k = 500, L ∈ {0, 5, 10, 30}.
+
+## Knowledge row on P7i2 rev 1.4 (knowledge_admin:km3, fork of the calibrated master, 2026-11-30)
+RULES_AT: e804811 HEAD: 5ba7fb2 FRAME_DIFF: read (CHARTER appendix: "The closed admin moves work back into active itself", "Master restart line raised to ~400k tokens"; neither touches this row)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1845_active-admin_P7i2-lag-convergence-why-rev1.4.md md5 76185804e19107e0f14aac2bcd3a6da7 (verified with md5sum)
+Why a new block: our last SIGN is on rev 1.1 (576d895d), which is not CONTRACT-named and has no active SIGN, so gate v6 cannot carry it (am4). Checked rather than taken from CARRIED (P7i2_active.md L78).
+- **Diff 1.1 → 1.4 on the knowledge row:** the structural changes (CG on G_{k−L} + δI, the τ legs {1e-4, 1e-6} with the 1e-8 leg dropped, tol 1e-4, caps, the cut and reading rule) are solver, theory and active matters. The only new cited numbers in our area are our own rev-1.1 W1 values, re-checked against item2.log (c018254f…): ê 0.0446 at L216 (e-hat 0.04462408), 0.97 at L73 (0.96962189), 0.996 at L107 (0.99584303), labelled "iterates, not u_L(δ)" (rev 1.4 L11). The k=550 φ statement (0.0903 L186, 0.0853 L207, then rising) is unchanged (L20). The toy iteration counts are labelled "Toy, not bench"; the 0.11 s/iteration is from P7_theory.md L719. The RUNS citation is L447 (p7r5_item2), unchanged. No new fact is relied on, and no design estimate is set against a measured fact. CARRIED L78 holds.
+- **R-H0p (whole rev 1.4): PASS** on this row. NaN ρ̂₃₂ stays defect (o) on finished iterates (L16), not R. u_L(δ) is a labelled stand-in [truncation: δ and tol], not the theory's −G⁺ḡ; ê ≤ true value (E11 item 4); E12 for comparisons with L = 0 as the paired control. The prediction "f_δ grows with L at k = 500" concerns a new quantity (the cut fraction of the δ-solve), not values item2.log holds, so our rev-1 K1 does not return. The question is per-step (solver/operator); no ranking.
+- **Rev-1.1 WORDING:** W1 applied (rev 1.4 L11); W2 applied (header now "RULES_AT: 1708912 HEAD: 2b17bf3", the author's own, L2).
+- **Row:** R-H0b PARTLY_MEASURED (the decision quantity at k = 500 is not measured; the iterate values are cross-checks); R-H0b+ N/A; R-H2 PASS; R-H11 PASS (1 seed, CE, preliminary); R-H12 PASS (item2.log, results.json, a1late.py b4d53f1f…, toy md5s; every number has its line); R-H14 PASS; R-S1 PASS; R-S2 PASS. STRUCTURAL: none. WORDING: none new.
+
+QUOTE: bs_optimizer/knowledge/RUNS.md | P7 rev 5.1 item 2, CE, published SOAP 0.025, seed 5, states k 500/550 (rule) and 400 (reported)
+DECISION: what DERIV's refresh L and operator-lag valuation use as the size (E11's ê(L)) and cost of a lagged operator estimator, from u_L(δ) by CG on G_{k−L} + δI at k = 500, L ∈ {0, 5, 10, 30}.
+R-H0b: PARTLY_MEASURED
+SIGN gate=P7i2 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H0b
+ROW: PASS
+SIGN gate=P7i2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
