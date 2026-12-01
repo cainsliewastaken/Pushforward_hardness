@@ -84,7 +84,7 @@ for role, ent in r["roles"].items():
     if sid in active_ids:
         bad.append("signer %s active for two roles" % sid)
     active_ids[sid] = role
-    if sid not in aud.get(role, []):
+    if sid not in aud.get(role.split("_")[0], []):   # "theory_b" (second theory instance) signs as a theory auditor
         bad.append("signer %s not listed for role %s in AUDITORS.json" % (sid, role))
     check_session("%s master (%s)" % (role, sid), ent)
     roster_pids.add(ent["pid"])
