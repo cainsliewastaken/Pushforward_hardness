@@ -263,3 +263,46 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=BESTGAIN role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tmb contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 items=R-H0a
 ROW: FAIL
 SIGN gate=BESTGAIN role=theory rule=ROW verdict=FAIL by=theory_admin:tmb contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 items=R-H2a
+
+## BESTGAIN rev 1.4 delta theory row (theory_admin:tmb, fork, 2026-11-30 18:35)
+RULES_AT: 7d8eaea HEAD: 7188caa FRAME_DIFF: none
+- Audited: active/inbox/2026-11-30_1832_theory-admin_BESTGAIN-rev1.4.md, md5 823d8b5f5dfe6a346a58260072e2529d (verified); diff read line by line against rev 1.3 (ab1f5b52). Author theory_admin:tm5.
+- RULINGS: as in my rev 1.2 and 1.3 sections (L9, L21, L22, L23, L189, L191); the diff touches only the refinement, (ii)'s exclusion, labels and cost; all still obeyed.
+
+### R-H0p on the whole revision
+- Options (a)–(c), BG1–BG4, the design's noisy scale and cap, T0 and its resolved-sign branches: unchanged from rev 1.3, where they passed. New readings: the width-driven refinement (a measurement rule, no theory object), (ii)'s whole-g exclusion (E10 item 5 classification, now unbiased in the pairing), the first-order vertex label, the resolved-interior-maximum definition. None treats a theory object as a design choice, reads a run outside R as theory, or states an estimate as the quantity. PASS.
+
+### S2′ against the diff (re-derived)
+- Pass 1 brackets (neighbours of the argmin): widest (0.47, 1] (0.53) and (0.3, 0.7) (0.4). Pass 2 at spacing 0.05 across the bracket: ≤ 10 points for (0.47, 1), 7 for (0.3, 0.7); since the Pass-1 argmin is interior to its own bracket and both sides are filled, the Pass-2 argmin's neighbours are ≤ 0.05 away each → bracket ≤ 0.1. Pass 3 adds the two midpoints → spacing 0.025 → bracket ≤ 0.05. Count 10 + 10 + 2 = 22 g ✓. So at my worst case (best g ≥ 0.3, from the coarse grid) the grid reaches ≤ 0.05 within the cap.
+- When the cap can bind first: only if the argmin jumps between passes to a point whose outer neighbour is a coarser earlier-pass point (e.g. Pass-1 argmin 0.3, Pass-2 argmin at the endpoint 0.47 by noise: neighbours 0.45, 0.7; after Pass 3, (0.46, 0.585), width 0.125). The estimator then reports that bracket, and "unresolved" if it spans > 0.1 (L42) — so "not resolved to ±0.05" IS a stated outcome through the span rule; a capped bracket in (0.05, 0.1] is reported resolved at ±0.05, which matches the precision (span ≤ 0.1). The text does not say this case in words: WORDING W9.
+- The 2-SE union, not the grid, is now the binding limit (contrasts 0.025 apart are ≈ ½a·0.025², second order) — the proposer says so (L50). Checklist (b): no first-order form in the bracket. RESOLVED.
+
+### W5–W8 confirmed in the text
+- W5 L40: "a g is excluded as a whole if c ≥ 0.999·ρ̂₃₂(u(g)) for any batch b" with the reason (selection, pairing) ✓.
+- W6 L42: vertex SE "[first order: valid only with a ≥ 2·SE(a); ... up to ≈ 0.25 relative ...; outside that gate, bracket only]" ✓.
+- W7 L41: "non-unimodal" = a resolved interior maximum, > 2 SE above both neighbours; unresolved wiggles do not count ✓.
+- W8 L11: CE cap = the root test over the step's xsep rows (series_x, oh1.py L136, L983–L995), per b; code audit traces the CE runs' radius (rsub, L1005) before M1d ✓ (this corrects my W8 guess "default batch"; the trace stays required).
+
+### Row (delta)
+- R-H0 PASS (blocks unchanged). R-H0a PARTLY_ANSWERED (as rev 1.3).
+- R-H00 PASS: next decision, precision and effort (medium, ≈ 51 min, L13) present. New cost recomputed: M1c J̄ 32×8×2×72 = 3.69e4 F, caps 32×8×2×850.4 = 4.35e5 F, total ≈ 4.74e5 F, 512 × 2.42 s + 1.8 min ≈ 22.5 min; M1d J̄ 5.53e4 F + caps 8.16e4 F ≈ 1.37e5 F ≈ 6.4 min; grand total 3.26e5 + 1.01e5 + 4.74e5 + 1.37e5 + 3e2 ≈ 1.04e6 F ≈ 1.57e14 flops ✓; 2.42 s = 850.4 F × 2.85 ms/F ✓, labelled an estimate and measured in the smoke. Medium, proportionate.
+- R-H1 PASS. R-H1b: as my rev 1.3 list, plus the pass/stop logic and the whole-g exclusion in bestgain_grid.py, and the CE radius trace (W8).
+- R-H2 PASS. R-H2a PASS (S2′ resolved; every rule has its error or an "unresolved" outcome). R-H3 PASS.
+- R-H6 PASS: 0.05/0.025 spacings follow from the stated precision (span ≤ 0.1 needs neighbour spacing ≤ 0.05; Pass 3 halves it); 3 passes and 22 g follow from the widest Pass-1 bracket; 2.42 s labelled estimate; nothing final rests on an underived constant.
+- R-H7 PASS (unchanged: ĝ_k read as the gain used; T6BIAS open as cause 3, an input; msegap_B and OHCE k100 routed here, T0 their test).
+- R-H8 PASS: predictions numeric (L47–53), cost in flops and wall (L55).
+- R-H11 PASS. R-H14 PASS (new structural content).
+- WORDING W9 (non-blocking): say in L40/L42 that if the cap binds before the bracket is ≤ 0.05, the final bracket is reported as is, resolved at ±0.05 iff it spans ≤ 0.1, else "unresolved".
+
+### Theory prediction (tmb; restated for rev 1.4's objects; basis as in my rev 1.3 section, 1 seed, preliminary)
+- T0: C1 matches every resolved sign 5%; C3 matches every resolved sign 45%; C3 indeterminate at k=300 40%.
+- M1 (i): MSE k=100 bracket within [0, 0.15] 70%; MSE k=300 within [0.15, 0.47] 60%; resolved (span ≤ 0.1) at MSE k=300 45% (the 2-SE union is the limit), at both MSE states 40%; the grid alone reaches ≤ 0.05 at every state 90% (the cap binds first only on an argmin jump, ≤ 10%). Sign J̄(ĝ_k) − J̄(0.1): MSE k=100 > 0 85%; MSE k=300 < 0 55%. The (i) bracket at or below the oracle-scale optimum at every state 65%.
+- (ii): curvature resolved at MSE k=300 55%; ≥ 1 g ≥ 0.47 excluded as a whole at MSE k=300 65% (whole-g exclusion over 8 batches is stricter than per cell).
+- CE k=60, 100: |ĝ_k − g†_step| > |0.1 − g†_step| at both 60%; CE k=300 both inside the bracket 50%.
+
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step
+QUOTE: active/inbox/2026-11-30_1832_theory-admin_BESTGAIN-rev1.4.md | Stop as soon as the bracket is ≤ 0.05 wide; hard cap 3 passes, ≤ 12 extra g per state (≤ 22 g in all)
+R-H0a: PARTLY_ANSWERED
+SIGN gate=BESTGAIN role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tmb contract_md5=823d8b5f5dfe6a346a58260072e2529d items=R-H0a
+ROW: PASS
+SIGN gate=BESTGAIN role=theory rule=ROW verdict=PASS by=theory_admin:tmb contract_md5=823d8b5f5dfe6a346a58260072e2529d items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
