@@ -25,7 +25,7 @@ Owner question PS11. Both knowledge experts answered FLAG (holding the commit) w
 Until a knowledge expert passes, knowledge audits wait.
 
 ## Runs
-- GPU node: login01 (check it is still empty-GPU before the next launch; never login05).
+- GPU node: login01 (check before the next launch that its GPU is not so busy that the run would be slowed down; it need not be empty, owner 2026-12-01; never login05).
 - BESTGAIN rev 1.5 chain (login01, gate BESTGAIN) FINISHED at the pause: replay_mse, replay_ce, grid_mse (wall 1291 s), grid_ce (178 s), all exit 0, BESTGAIN OK, provenance unchanged; GRID OK 2 (MSE) / 3 (CE) states; 1 seed, 8 batches per state, preliminary. At restart: theory scores all four (SCORED lines; WHY-OPEN for anything unexplained), knowledge checks the auto rows. No GPU work is running.
 
 ## Queue at restart (in order)
