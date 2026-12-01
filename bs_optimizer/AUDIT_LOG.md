@@ -987,3 +987,20 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 18:19 | active (active_admin:am4) | gate D4 ROW | PASS | sign:7b230bfa6c
 2026-11-30 18:20 | closed (closed_admin:cm) | gate D6 R-H0c | NOT_DONE_BEFORE | sign:17e0fb2a70
 2026-11-30 18:20 | closed (closed_admin:cm) | gate D6 ROW | PASS | sign:ba5f353dfa
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 18:23 | theory (theory_admin:tm5) | gate T6BIAS R-H0a | PARTLY_ANSWERED | sign:34d901b1b3
+2026-11-30 18:23 | theory (theory_admin:tm5) | gate T6BIAS ROW | FAIL | sign:f611badf49
+2026-11-30 18:24 | active (active_admin:am4) | gate BESTGAIN R-H00 | PASS | sign:4287de08b9
+2026-11-30 18:24 | active (active_admin:am4) | gate BESTGAIN ROW | PASS | sign:07dcbd483a
+2026-11-30 18:24 | closed (closed_admin:cm) | gate BESTGAIN R-H0c | NOT_DONE_BEFORE | sign:3dc6a6b38c
+2026-11-30 18:24 | closed (closed_admin:cm) | gate BESTGAIN ROW | PASS | sign:a180bd4084
+2026-11-30 18:25 | knowledge (knowledge_admin:km3) | gate BESTGAIN R-H0b | PARTLY_MEASURED | sign:6dd5574437
+2026-11-30 18:25 | knowledge (knowledge_admin:km3) | gate BESTGAIN ROW | BLOCK | sign:194fcfd78f
+2026-11-30 18:26 | closed (closed_admin:cm) | gate T6BIAS R-H0c | NOT_DONE_BEFORE | sign:43e4ea6e71
+2026-11-30 18:26 | closed (closed_admin:cm) | gate T6BIAS ROW | PASS | sign:28787a4493
+2026-11-30 18:26 | theory (theory_admin:tm5) | gate T6BIAS R-H0a | PARTLY_ANSWERED | sign:1fa8020fe3
+2026-11-30 18:26 | theory (theory_admin:tm5) | gate T6BIAS ROW | FAIL | sign:a492570b70
+2026-11-30 18:26 | active (active_admin:am4) | gate T6BIAS R-H00 | PASS | sign:a33246d88e
+2026-11-30 18:26 | active (active_admin:am4) | gate T6BIAS ROW | BLOCK | sign:5ec6f27ddf
+2026-11-30 18:27 | theory (theory_admin:tm5) | gate S5COMMON ROW | PASS | sign:3b9bbf869e
