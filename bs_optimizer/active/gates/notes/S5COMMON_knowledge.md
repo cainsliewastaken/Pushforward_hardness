@@ -100,3 +100,51 @@ R-H0b: NOT_MEASURED
 SIGN gate=S5COMMON role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km3 contract_md5=3665935ce05a4387127ddda082fd1861 items=R-H0b
 ROW: BLOCK
 SIGN gate=S5COMMON role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=3665935ce05a4387127ddda082fd1861 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 1.1 delta audit (knowledge_admin:km3, 2026-11-30)
+Contract: bs_optimizer/active/inbox/2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md, md5 10825c24d56f8ec7e7ec0dfb7bcbbaff (verified by md5sum). Diffed against rev 1 (3665935c…).
+RULES_AT: cb34432 HEAD: 29a65b6 FRAME_DIFF: read (CHARTER +3 lines: rankings of published optimizers are not results; per-step causes first; every open why gets a test. SWARM_SETUP +1: WHY-OPEN lines. Rev 1.1 obeys them: S is a yardstick, "not a result about SOAP"; the readout is one-step.)
+
+R-H0p (whole rev 1.1): PASS. The decision reads the real-loss ΔL_F; Δ₁ is a labelled order-1 prediction [truncation: order 1, kernel at θ]. "This ranks one step at these states, not training per flop (§8 L191)". Cap-set steps "may have left R, and are classified (E10, L390)". k32 is named a rough estimate; r_lin is never a cap. D4's oracle arms are not ranked. The false-settle figure is labelled an E12 (e) convention, not a probability claim. S is uncapped and a yardstick only.
+
+K1 (rev 1: cap cost missing from C_i). Partly closed; one new STRUCTURAL item (K2).
+- 106.3 F against 850.4 F: 106.3 F is one order-32 root test on the step's own batch: F21's design-cost row (soap/FACTS.md L539, "k32 106.3"), FL1 item 5 (L581, "series_flops(32) = 106.3 F"; L589, CE "series_flops 106.2 ... the per-step order-32 root test for the cap (rint=1)"). 850.4 F = 106.3 × 8 is the same test on the 256-sequence pool, which only the MSE OH1 design uses (FL1 L590; oh1.py L1001–1005). S5COMMON is CE, so 106.3 F is the right charge for a batch k32 cap. The 850.4 F pool ρ̂ is correctly kept out of C_i as a readout-side classification. PASS.
+- D3: D3 rev 3.6 (93809a46) L28: "one ρ̂₃₂(u) per state ... (batch k32, F21/P1's choice; labelled estimate)". C_D3 = 4.14 + 3.0 + 106.3 = 113.4 matches its own cap. PASS.
+- OH1 CE: per-step batch k32 (FL1 L589). Matches the "as the OH1 CE design does" claim. PASS.
+- **K2 STRUCTURAL (R-H0b/R-H12, cost charged ≠ the design's cap): D6.** D6 rev 4.6 (0f3c2395, signed ALL_FOUR_PASS, D6_active.md L124–125), L22: "capped at the root-test R estimate (order 24; labelled estimate; R is not the focus, CHARTER L401)". F21's cost for k24 is 72.0 F (L539). Rev 1.1 caps D6-a/b at batch k32 and charges 106.3 F: C_D6a 116.4, C_D6b 118.9. Under D6's own cap they would be 82.1 and 84.6. The deciding pairs P1 = (D3, D6-a) and P2 = (D3, D6-b) divide by these: C_D6a/C_D3 is 1.026 with the k32 charge and 0.724 with D6's k24, a 29% shift against the 15% precision the decision needs. A common cap for all capped candidates (k32 or k24 alike) moves the P1/P2 cost ratios by about 1% only (k32: 116.4/113.4 = 1.026; k24 for all: 82.1/79.1 = 1.038). So which reading is meant decides P1/P2. Rev 1.1 does not say it, and calls D6-a/b "a stand-in for D6's design" without naming the cap as a difference.
+  Fix, either: (a) cap D6-a/b with D6's order-24 root test on the batch and charge 72.0 F; or (b) declare one common cap for every capped candidate as a protocol choice (the cap is separable from what D3 and D6 test), say D6 rev 4.6 L22 specifies k24, and label P1/P2 "at the common k32 cap". Note for (b): F21's CE row has k24 inside [1/2, 2] at all 40 points (max 1.818) at 72.0 F, as k32 is (max 1.829) at 106.3 F. On CE the cheaper k24 meets the owner's factor-2 tolerance (L397/L401). That choice is the theory/active rows' (R-H2a), not decided here.
+- Ranking capped and uncapped together: fine once C_i is right (S uncapped at 4.14).
+
+W1–W5 (rev 1): all applied.
+- W1: "classification ρ̂ on 256: 850.4 F"; total ≈ 2.2e5 F.
+- W2: overlap print covers the training pool (seed 555) and the held-out set (77 + SEED). The cited a5_line.py L92–100 is the overlap-check pattern (pool kP, held-out kH).
+- W3: "3.09 s per 1073.6 F step, OH1 v4 MSE T6 log, OH1v4MSE_theory.md L116". Checked: L116 reads "3.09 s/step ... F/step 1073.6", so 2.88 ms/F.
+- W4: k32 named the rough estimate; r_lin "never a cap (F21: excluded)".
+- W5: 31021 = D4's and F20's set A; 41005 was A5's set A (a5_line.py L92: 41000 + SEED); D4's 41000–41007 recur.
+
+Numbers in the diff:
+- Contract md5s: D3 93809a46, D4 2c432af8, D6 0f3c2395 match md5sum. RUNS L447 is p7r5_item2.
+- Total recomputed: per (state, batch, candidate) 13 + 106.3 + 850.4 + 96 + 32 = 1097.7 F; × 192 = 2.108e5; + 2.3e3 + 4.4e3 + 0.7e3 = 2.18e5 F; × 1.51e8 = 3.29e13 flops. Matches "≈ 2.2e5 F ≈ 3.3e13". Wall 2.18e5 × 2.88 ms ≈ 10.5 min, matching "≈ 11 min".
+
+Row on what changed:
+- R-H0b: NOT_MEASURED stands. D3, D4 and D6 run within-task on their own protocols, and none has run; F20 is preliminary with stand-in corners.
+- R-H0b+: N/A (no design estimator compared with a measured fact here).
+- R-H2: PASS. ρ̂ labelled a rough estimate; cap-set steps classified.
+- R-H11: PASS. 1 seed, CE only, single problem: preliminary.
+- R-H12: FAIL, K2 (D6-a/b's charged cost is not traceable to D6's signed cap). Otherwise PASS.
+- R-H14: PASS. Rev 1.1 changes content.
+- R-S1: PASS.
+- R-S2: PASS.
+
+WORDING:
+- N1: "late bias 0.002–0.008, changes no gain used" (L37). Its source, DERIV_theory.md L487, gives "CE 0.002–0.008 at k > 300". Give that k range and the source. At k = 150 (a scored state) the range does not apply (S5COMMON_active.md L68 flags the same).
+- N2: the readout cost charges the 106.3 F cap to all 6 candidates. Only D3, D6-a and D6-b are capped, so this overstates by about 3 × 32 × 106.3 ≈ 1.0e4 F (about 5%). Conservative; say so.
+
+VERDICT: BLOCK (knowledge row). STRUCTURAL K2 (D6-a/b's cap and cost are not the cap D6 rev 4.6 specifies, and this decides P1/P2 at the 15% precision). K1 closed for D3. W1–W5 applied. 2 WORDING (N1, N2).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md | Its design cost of 106.3 F is in C_i (F21's row)
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+R-H0b: NOT_MEASURED
+SIGN gate=S5COMMON role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km3 contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0b
+ROW: BLOCK
+SIGN gate=S5COMMON role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
