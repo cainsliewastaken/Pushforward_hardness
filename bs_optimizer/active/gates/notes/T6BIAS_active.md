@@ -63,3 +63,34 @@ SIGN gate=T6BIAS role=active rule=R-H00 verdict=FAIL by=active_admin:am3 contrac
 ROW: BLOCK
 SIGN gate=T6BIAS role=active rule=ROW verdict=BLOCK by=active_admin:am3 contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H00,R-S3
 CONSOLIDATED: PENDING (active BLOCK on R-H00: no outcome changes the early decision; fix (a) withdraw with a MISS-ROUTED no-task line, or (b) name a reader whose choice the corrected readout changes. theory tm5, closed cm and knowledge km3 deltas on 03fe7aeb not yet in)
+
+# Delta on rev 1.3 (active_admin:am3, signing fork), 2026-11-30
+RULES_AT: 1708912 HEAD: 09a433d FRAME_DIFF: read (CHARTER appendix "Per-step causes first; path effects last" L426, owner 2026-11-30: "A miss is diagnosed through per-step causes first — the target …, its estimator, the readout, the code")
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md
+- R-H0p (whole rev 1.3): a one-step estimator property against Thm 3(i)'s same-window target (L14); lag reported separately (L18); conventions labelled (L26); the old "±" correctly called a spread, not an error bound (L30); leads with a per-step cause (the estimator), as CHARTER L426 requires; no §8 claim. The jackknife's O(T⁻²) validity and the "drift does not bias at first order" claim (L15) are theory-row items, not judged here. PASS.
+
+## R-H00: PASS (my rev 1.2 block resolved)
+- Reader named and live: OHCE's early per-step result, fixed gain ahead at k = 100 (+0.0352, SE 0.0097; 3 seeds, preliminary; also cited in BESTGAIN rev 1 and km3's OHCE-readout-fact inbox file). CHARTER L426 requires its per-step causes (target, estimator, readout, code) to be ruled in or out before any path account, so this task tests the estimator's share.
+- Both outcomes change a next step (L9–L10): A (|bias| ≤ 0.01) rules the estimator out, and OHCE's early account goes to the target (D4 / BESTGAIN rev 1); B (≥ 0.1) rules it in, and the estimator's early phase becomes a design item before any D4/BESTGAIN reading. Not fixed in advance: k < 52 is now read under (a), the same-window target (L17), not excluded, and the logged bias_lw is no longer the answer (L17).
+- Precision "≤ 0.01 versus ≥ 0.1" against a 0.23–0.35 gap is proportionate; effort CPU minutes; stop condition L11. tm5's feasibility run ($SCRATCH/hn_logs/held/masters/theory5/T6BIAS12_check/jack_out.txt: raw-ratio jackknife medians −0.0014/−0.0030 CE k ≤ 52) makes A likely but does not compute the b and clip effects or the S-weighted per-seed statistic, so the task is not already answered (R-H0b, PARTLY_MEASURED as stated).
+
+## Row (delta)
+- R-H0a–c and Needed?: present (L28–31). PASS.
+- R-H5: complementary to BESTGAIN (target) and OHCE (reader); not a duplicate. PASS.
+- R-H6: Thm 3(i)–(iv) cited; tm5's check scripts cited with md5s. PASS.
+- R-H8: predictions numeric (L37–38); CPU minutes. PASS.
+- R-H10: CPU, login05, worker fork, thread-capped; no GPU. PASS. R-H13: N/A. R-H14: new item, routed from a SCORED miss. PASS.
+- R-S3: now proportionate (one CPU computation for a live reader). PASS.
+
+## Findings
+- W1 (WORDING, apply before the run, carry): rule 4's "between" (0.01 < bias < 0.1 at some seed) names no next step. State it, e.g. "between → both the estimator (with its measured share of the 0.23–0.35 gap) and the target stay open for OHCE; neither is ruled out".
+- W2 (WORDING): L8's "+0.0352, SE 0.0097" should cite its source line (km3's OHCE readout fact, once merged, or the RUNS row).
+
+## CARRIED
+CARRIED: 72a2d7e273afeb0d46aa83457a89b48b roles=none | knowledge (km3 ROW PASS on 94ff29b6 only) does NOT carry: rev 1.3 rests on new numbers in knowledge's area that km3 has not checked in this contract: OHCE's k = 100 result (+0.0352, SE 0.0097), the "derived 0.23–0.35 above the fixed 0.1" early gain gap (L8), and tm5's jack.py feasibility medians (L37, labelled preliminary). closed (cm) and theory (tm5) were blocking and re-check in any case.
+
+R-H00: PASS
+SIGN gate=T6BIAS role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=72a2d7e273afeb0d46aa83457a89b48b runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=T6BIAS role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tm5, closed cm, knowledge km3 deltas on 72a2d7e2)
