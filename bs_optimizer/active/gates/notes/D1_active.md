@@ -85,3 +85,19 @@ CARRY-TO-RUN-NOTE (WORDING, applied in the RUN-line note or the next structural 
 9. am3 W5 (R-S3): 8 of the 12 CG solves are record-only (~2/3 of the cost): justify each in the RUN-line note or drop the SOAP composite record.
 10. R-H1b trace owed at code audit for new bench/d1_scale.py (tm4, D1_theory.md L96): (i) m^Mu after g_{k+1}, t = k+1; (ii) u = θ_{k+1} − θ_k of the replayed composite step, P_μ = the Muon group (Tb's mask precondition); (iii) the block projector as item 2; (iv) stepgap.cg called with iters=1000 and snaps 64/250/1000 (default iters=250, bench/stepgap.py L94); Φ₁(d_ref) printed per iteration count.
 11. GPU: login-GPU lane (CHARTER "Login-GPU runs as a class"), coordinator-scheduled, on the swarm's one login node; CPU smoke on login05 first; ~1.7e14 flops, ~35 min.
+
+## Active row, delta on rev 2.6 (am3 signer fork, 2026-11-30; adoption of E12)
+RULES_AT: 1708912 HEAD: cd747be FRAME_DIFF: read (CHARTER appendix through "derive, don't recombine" and "structural changes after a pass")
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md
+DECISION: whether a Muon-direction design derives its scale by O4
+- R-H0p: PASS on the whole revision. Checked: "No reading attributes the end-loss gap (L191; at most a facts-based account)" (L5); m^Mu "[stand-in for Theorem 10's conditional-mean ḡ; M-a fixed-β, not the theory's prior]"; ρ̂₃₂ "a labelled estimate of the edge of R"; Q_op "a labelled readout only" with "Same step index on different trajectories"; no bar. Muon appears as a reference whose operator is measured (CHARTER "derive, don't recombine" (2): a test of a theory piece, the M-op reference points for DERIV), not as a design.
+- R-H00: PASS. Rule (1): same structural changes as D3 rev 3.6 (CHANGES 2.6 a–d); branch (a)'s "not resolved negative (mean(N) > −2 SE(N))" can only add states; "resolved negative" is reported and "does not count", feeding step 1's (u) with the printed reason. Rule (2): unchanged in decision (CHANGES 2.6 e: "no decision changes"); outcomes (u2), (op-Mu) → D2 drafted, (op-SOAP), (same) each state what happens next. Precision factor 2 in R and Q_op, η ±10% → r_max = √0.1. Note (not a finding): with 4 quarters (3 dof) rule (2) may often end (u2) (tm4 predicts 40%); that outcome is stated and costs no further run.
+- R-H8: PASS. Cost restated and unchanged by the adoption: ≈1.7e14 flops, ≈35 min wall (Cost section). WORDING carried (am3 W5, rev 2): 8 of 12 CG solves are record-only (~2/3 of the cost).
+- R-H10: PASS. "Runs in the login-GPU lane (CHARTER \"Login-GPU runs as a class\"), scheduled by the coordinator"; ≈35 min ≤ ~1 h; CPU smoke first (RUN PLAN 1).
+- R-H13: PASS (d1_repro: lane check_repro and replay 150→160). R-H14: PASS. R-S3: PASS.
+- R-H0a–c, R-H5, R-H6: PASS; Needed? block and Lookups present.
+ROW: PASS
+SIGN gate=D1 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H00,R-H0p
+SIGN gate=D1 role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=62a588cb2c9641e18a9623e25661e0c6 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CARRIED: 62a588cb2c9641e18a9623e25661e0c6 roles=closed,knowledge | closed cm (PASS 71156bec) and knowledge (km2 PASS a2a132ad, carried to 71156bec): revs 2.1–2.6 changed only the count/contrast rules (Z, band, five-point, per-quarter V, E12 adoption; theory area) and branch (a)'s test (active area); no repeat/closure/history change, no new or re-measured fact (MF3, F20 states and md5s unchanged)
+CONSOLIDATED: PENDING (theory tm5 delta on 62a588cb)

@@ -53,3 +53,19 @@ SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=
 Consolidation, verified at HEAD bb85056 (committed, gate-format, on 0057e81c): theory tm3 R-H0a PARTLY_ANSWERED + ROW PASS (e55e985); knowledge km2 R-H0b PARTLY_MEASURED + ROW PASS (17abf9b); closed cm R-H0c NOT_DONE_BEFORE + ROW PASS (bb85056); active am2 (this block). DECISION substring present in all four D4 notes. No conflict. Preconditions before GPU: bench/d4_onestep.py written, code-audited, theory R-H1b trace; RUN lines from the code note; the owner's yes for the login-GPU run (L412).
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=D4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H00
+
+## Active row, delta on rev 2.2 (am3 signer fork, 2026-11-30; S-T1 and adoption of E12)
+RULES_AT: 1708912 HEAD: cd747be FRAME_DIFF: read (CHARTER appendix through "structural changes after a pass")
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D4-5W-gain-on-SOAP-rev2.2.md
+DECISION: whether D4 stage 2 is opened (a predictable estimator of
+- R-H0p: PASS on the whole revision. Checked: "The 5W weighting is **a design choice, not the theory's step** (CHARTER L409)" (L2); gains "unclipped oracle values"; "a step not shown inside by it is \"left R or unclassified\"" (L24); end loss §8 L191 (L12); no bar.
+- R-H00: PASS. Rule (L7): resolvability first, then z' = (loss_A2 − loss_A3) − 0.2·(L0 − loss_A2) against ±2 SE by E12; the 20% threshold now sits inside the contrast, so the decision is read at its stated precision (L9) with an error. New outcome "undecided" (CHANGES 2.2 b): "stage 2 not opened now; the per-state table is reported" (L7): what happens next is stated. Resolved-negative A2 decrease: reported, does not count. c* moved to set D (CHANGES 2.2 c): it changes the A2/A3 arms but not the question or the 20% threshold; it is required by E12's independence setting, and is the theory row's call for correctness.
+- R-H8: PASS. Cost restated from the staged code: "≈ 4.44e5 F ≈ 6.7e13 flops ... Wall ≈ 10–15 min" (L30); moving c* to D adds no scores (x, G already from D); per-sequence logging "adds no flops".
+- R-H10: PASS. "login-GPU lane (CHARTER L415 ...)", no node (L31); CPU smoke first, scored with a RUNS row (L34).
+- R-H13: PASS (lane check_repro, d4_repro_ce, L35). R-H14: PASS. R-S3: PASS.
+- R-H0a–c, R-H5, R-H6: PASS; Needed? and Lookups present (L11–15, L43–45); constants disclosed (L41).
+ROW: PASS
+SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H00,R-H0p
+SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CARRIED: 2c432af8d49ce54734ca6cff09a93d19 roles=closed,knowledge | closed cm and knowledge km2 (PASS 0057e81c): revs 2.1–2.2 change the test SE (crossed design, E12), the rule's contrast and outcomes, and where c* is read (set D); none touches repeat/closure/history, and moving c* to D relies on no fact (it follows E12's independence setting; F5/OH1 v4 comparisons unchanged, L13, L23)
+CONSOLIDATED: PENDING (theory tm5 delta on 2c432af8)
