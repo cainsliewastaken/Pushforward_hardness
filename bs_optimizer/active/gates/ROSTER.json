@@ -81,7 +81,7 @@
    "rules_at": "1919c28"
   },
   "theory_b": {
-   "signer": "theory_admin:tmB",
+   "signer": "theory_admin:tmb",
    "socket": "uds:/run/user/105826/cc-socks/1868335.sock",
    "pid": 1868335,
    "tmux": "tmB:0.0",
