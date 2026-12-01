@@ -258,3 +258,38 @@ ROW: FAIL
 SIGN gate=P7i2 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=1a4d3cf8a5097367366070f408bb523b items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
 Required fixes:
 1. S7: either raise the τ = 1e-6 cap to the CG bound (≥ 5000; re-read ≥ 6500) with the decision-bearing cost recounted to fit the lane (drop or defer the 1e-8 legs), or make a cap-set leg readable by the logged residual and the stated a-posteriori guide, or make τ = 1e-4 primary with a stated disagreement rule.
+
+## Round 5 — theory_admin:tm5 (fork), P7i2 rev 1.4 delta (contract md5 76185804e19107e0f14aac2bcd3a6da7), 2026-11-30
+RULES_AT: 6c6bc7d HEAD: 97bf7ff FRAME_DIFF: read (CHARTER appendix + SWARM_SETUP: "Every open why gets a test at once" — WHY-OPEN lines for scoring forks; does not bear on this contract's reading)
+RULINGS (touched): BEST_STEP L21 "No damping value, radius or fraction as an input. No frozen-kernel statements." — δ = τ·λ_max is a numerical spectral cut on a labelled stand-in u_L(δ) [truncation: δ, tol], not a step input; u_L is the owner-allowed lagged-kernel stand-in (CHARTER L173), never "the theory's kernel". OBEYED. L22 "the kernel is the one at the end of the step" — u_L is a lagged stand-in, valued by E11 in the G_k-norm. OBEYED. L191 — nothing multi-step. OBEYED.
+
+### R-H0p (whole revision) — PASS
+Decision (L7–11) reads ê(L) of the stand-in u_L(δ) by E11; solver class is a cost question; no option treats a theory object as a design choice; no estimate questions a definition; no spread called an error bound; no reference optimizer as a bar; all results 1 seed, preliminary (L4).
+
+### S7 vs the 1.3 → 1.4 diff — RESOLVED
+- Caps 5000 at τ = 1e-4 and 1e-6, re-read cap 6500, 1e-8 legs dropped (L32; CHANGES 1). Toy (theory5/P7i2_14_check/refbias.py, md5 eaf3e6f6…, output refbias_out.txt; not bench): lagged solves to relative residual 1e-4 at τ = 1e-6 take 1872–2218 iterations (P = 600, 250 near-null directions + 200 null, rotation 0.05–0.2); earlier toy 2585–3406. 5000 has margin over every toy count.
+- Decision-bearing time inside the 60-min cut (order L44: L = 0, then L = 10, L = 5 at 1e-6, then 1e-4 legs, then the re-reads, L = 30 last): expected ≈ 4 replays 4 min + L=0 0.6 min + 2 × 3000 × 0.11 s 11 min + 1e-4 legs ≈ 2 min + re-reads (400 + 4300) × 0.11 s ≈ 8.6 min + G_k products/scoring 5 min ≈ 31 min; worst with both lagged 1e-6 legs at cap and the L = 10 re-read at cap ≈ 4 + 0.6 + 18.3 + 2 + 12.6 + 5 ≈ 43 min (1e-4 legs at cap too: ≈ 58 min). Inside 60 min in every case short of all-cap; L = 30 alone is likely cut, which changes no decision (L44). R-H00 met.
+- The L = 0 baseline runs first, so ê(0, τ) exists for every read leg. PASS.
+- "A cut never produces a wrong side" (L44): true as written, since §3 (L35) reads only resolved legs (not cap-set, check passed). PASS.
+- Cost arithmetic: ≈ 15,700 expected iterations; 2.2e14 / 15,700 ≈ 1.4e10 flops/iteration, against ≈ 4F per G-product on 1024 sequences (32 batches × 4 × 1.51e8 ≈ 1.9e10) — consistent within 1.4×. PASS.
+
+### Self-correction (my round 4)
+My S7 evidence quoted ½√κ·ln(2/tol) ≈ 5.0e3 as the CG bound "to relative residual tol". That is the energy-norm bound; for the residual norm the worst case carries a further √κ: ½√κ·ln(2√κ/tol) ≈ 8.4e3 at κ = 1e6, tol = 1e-4 (refbias_out.txt last line). The contract's "Caps: 5000 … from the CG bound" (L32) inherits my slip. Consequence: none for correctness (a cap-set leg is unresolved and never read), small for yield (toy counts 1872–3406 ≪ 5000). WORDING W10.
+
+### Wording (non-blocking)
+- W10 (L32, L59): "5000, from the CG bound" → "5000, above the toy counts (1872–3406); the worst-case CG bound in the residual norm is ≈ 8.4e3 (energy norm ≈ 5.0e3), so a cap-set leg is possible and is read as unresolved".
+- W11 (L32/L35): the convergence detector runs at L = 0 and 10 only; say that L = 5 counts as resolved on its tol stop alone (round 4: tol 1e-4 moved ê by ≤ 1e-4 in the toy), or add L = 5 to the re-read (≈ 5 min).
+- W12 (L33): the reference d stopped at residual 0.05 biases ê low (E11 item 4); toy: lagged ê_c − ê = −0.008 to −0.016, and ê(0) reads 0.015–0.018 instead of 0 (refbias_out.txt). Both are inside the ±0.05 precision. Say so, and add: if ê(0, τ) > 0.05 the side of 0.2 is unresolved at that τ.
+
+### Theory row
+- R-H0: PASS (Decision L6–11 with effort and reason L11, Needed? L13–26, Lookups L47–51). R-H0a: PARTLY_ANSWERED (agrees with L14).
+- R-H00: PASS (decision-bearing legs fit the 60-min lane with margin; outcome changes DERIV's refresh-L valuation; precision ±0.05 / side of 0.2 stated; effort small with reason).
+- R-H1: PASS (u_L(δ) named a stand-in with δ, tol as parameters; G = CE GN operator, L30). R-H1b: N/A until the solver is staged (L53–55 list the known-spectrum test and per-(L, τ) logging; trace owed at code stage).
+- R-H2: N/A. R-H2a: PASS (S7 resolved; W10–W12 wording). R-H2b: PASS (o) ruled out from the code path; (a)/(b)/near-null separated by the projection-depth and two-τ rules, constants disclosed (L35). R-H3: PASS (δ, tol, caps, projection rounds stated as parameters). R-H6: PASS (2×, 1.25×, 6/20/50, 0.2 disclosed; decision conditional on 0.2, stated L10). R-H7: PASS (P7 on hold; DERIV holds L [open]; no open miss read). R-H8: PASS (predictions L37–40, numeric; cost in flops and wall L44). R-H11: PASS (1 seed, CE, preliminary, L4). R-H14: PASS (new why-task; L51).
+
+DECISION: what DERIV's refresh L and operator-lag valuation use as the size (E11's ê(L)) and cost of a lagged operator estimator, from u_L(δ) by CG on G_{k−L} + δI at k = 500, L ∈ {0, 5, 10, 30}.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1845_active-admin_P7i2-lag-convergence-why-rev1.4.md | The 1e-8 legs are dropped; they only classified the solver.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7i2 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H0a
+ROW: PASS
+SIGN gate=P7i2 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
