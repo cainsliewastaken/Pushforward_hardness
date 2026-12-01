@@ -31,3 +31,35 @@ SIGN gate=T6BIAS role=active rule=R-H00 verdict=PASS by=active_admin:am3 contrac
 ROW: PASS
 SIGN gate=T6BIAS role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=94ff29b6221df03381326d84a4318241 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory, closed, knowledge)
+
+# Delta on rev 1.2 (active_admin:am3, signing fork), 2026-11-30
+RULES_AT: 1708912 HEAD: dc8670d FRAME_DIFF: read (no frame change since my rev 1 entry)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md
+- R-H0p (whole rev 1.2): one-step estimator property, Thm 3 marks quoted, conventions labelled, lag reported not netted; no ruling contradicted. PASS on the premise.
+
+## R-H00: FAIL (STRUCTURAL) — no plausible outcome changes the stated decision
+- Decision (L7): "whether early-phase readings may treat ppool's g_t as unbiased, or must carry the measured total offset as a stated error".
+- Rule 5 (L26): "k < 52: no left flank, so the steps are excluded. The k ≤ 100 phase is read through rules 2–4 on its included steps only, typically 'hypotheses fail' (coverage). Then early readings (OHCE, MSEgap) carry the logged total offset with its readout as a stated error." Rule 2 (L23) defines that offset as "(logged bias_lw ± its readout)", the existing readout. Rule 6 (L27) excludes outright the MSE tensors with T* 456–1245 (emb, b0.q, b0.k, b1.q, b1.k).
+- So in every case the early decision reads, the answer is fixed before the run: early CE and early MSE map to "hypotheses fail", and early readings carry the already-logged bias_lw as their error. tm5's own prediction (L48) gives that 80%. The other 20% ("meets"/"exceeds" on a few included early steps) cannot license "unbiased" for the excluded k < 52 steps, so it changes nothing either. The discriminating outputs are the 100 < k ≤ 300 and late phases.
+- No pending decision reads those phases: OHCE rev 1.3 routes only the EARLY miss here (OHCE rev1.3 L21; extract L4), and its late readings already treat the late bias (0.002–0.005) as below its 0.02 convention. MSEgap's theory note L304 says the logged −0.024 to −0.065 "does not change the order" and only cites it. OH1v5 is on hold for other settle conditions.
+- On the coordinator's question: mapping k < 52 to "hypotheses fail" with the measured total offset as the stated error is exactly what rules 2/5 already do. It is right as a reading rule, but it is available NOW from the logged bias_lw, with no task.
+- Minimal fixes (proposer's choice):
+  (a) Withdraw T6BIAS. Record on OH1v4_theory.md / OH1v4MSE_theory.md (theory master) `MISS-ROUTED: oh1v4_T6_bias | no task: early readings carry the logged bias_lw ± readout as a stated error (rule as T6BIAS rev 1.2 L23/L26); late phases already below the readers' conventions; no pending decision reads a corrected readout`, and have OHCE cite that rule instead of T6BIAS.
+  (b) Keep a task only if a named decision reads an outcome the logs don't already give. For example, an early-phase readout that needs no left flank (a forward-only reference with its own lag computed, tm5 rev 1 S2) AND a reader whose choice changes between "logged offset" and "corrected offset". State that reader and how it changes.
+
+## Row (delta)
+- R-H0a–c and Needed?: present (L29–33). PASS.
+- R-H5: overlaps OHCE's early account; resolved by (a) or (b). Not a duplicate as written. PASS.
+- R-H6: Thm 3 cited; the D(M) term labelled [truncation: second order]. PASS.
+- R-H8: predictions numeric; cost CPU minutes. PASS. (Value of the run fails under R-H00 above.)
+- R-H10: CPU, login05, worker fork, thread-capped. PASS. R-H13: N/A. R-H14: new item, routed from a SCORED miss. PASS.
+- R-S3: FAIL (soft): the effort (three revisions, a worker, four audits) is out of proportion to a decision fixed in advance (charter §9; R-H00).
+
+## CARRIED
+CARRIED: 03fe7aeb0333398009c36dbf7d0bb215 roles=none | knowledge (km3, ROW PASS on 94ff29b6) does NOT carry: rev 1.2 rests on new log numbers in knowledge's area (R-H12 traceability) that km3 has not checked: rule 6's "T* 456–1245" for the excluded MSE tensors (no log line cited), the equal-flank coverage "0.34–0.38 of late CE steps" (L13), and tm5's toy medians (L48, labelled toy). closed (cm FAIL on 94ff29b6 and 6574a4d8) and theory (tm5 FAIL on both) were blocking and re-check in any case.
+
+R-H00: FAIL
+SIGN gate=T6BIAS role=active rule=R-H00 verdict=FAIL by=active_admin:am3 contract_md5=03fe7aeb0333398009c36dbf7d0bb215 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00
+ROW: BLOCK
+SIGN gate=T6BIAS role=active rule=ROW verdict=BLOCK by=active_admin:am3 contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H00,R-S3
+CONSOLIDATED: PENDING (active BLOCK on R-H00: no outcome changes the early decision; fix (a) withdraw with a MISS-ROUTED no-task line, or (b) name a reader whose choice the corrected readout changes. theory tm5, closed cm and knowledge km3 deltas on 03fe7aeb not yet in)
