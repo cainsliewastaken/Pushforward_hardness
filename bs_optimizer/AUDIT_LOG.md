@@ -1208,3 +1208,17 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-12-01 12:36 | active (active_admin:am4) | gate P7i2 ROW | PASS | sign:b0e68d52fd
 2026-12-01 12:48 | theory (theory_admin:tm5) | gate D1 R-H0a | PARTLY_ANSWERED | sign:964f687403
 2026-12-01 12:48 | theory (theory_admin:tm5) | gate D1 ROW | PASS | sign:d159d382b0
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-12-01 12:50 | active (active_admin:am4) | gate D1 R-H00 | PASS | sign:0d7879e1f3
+2026-12-01 12:50 | active (active_admin:am4) | gate D1 ROW | PASS | sign:22426ae885
+2026-12-01 12:50 | active (active_admin:am4) | gate P7i2 R-H00 | PASS | sign:ff4a9b856c
+2026-12-01 12:55 | active (active_admin:am4) | gate S5COMMON CONSOLIDATED | ALL_FOUR_PASS | sign:7095f44ebf
+2026-12-01 12:55 | active (active_admin:am4) | gate S5COMMON R-H00 | PASS | sign:39b230ae06
+2026-12-01 12:55 | active (active_admin:am4) | gate S5COMMON ROW | PASS | sign:b4e887807e
+2026-12-01 12:55 | code (code_auditor:cam) | gate Tb CODE | PASS | sign:af6039a6dd
+2026-12-01 12:56 | code (code_auditor:cam) | gate P7i2 CODE | PASS | sign:b65aea9e1d
+2026-12-01 12:57 | theory (theory_admin:tm5) | gate BGPRIOR R-H0a | PARTLY_ANSWERED | sign:883d6af979
+2026-12-01 12:57 | theory (theory_admin:tm5) | gate BGPRIOR ROW | FAIL | sign:8248af3058
+2026-12-01 13:06 | theory (theory_admin:tm5) | gate BGPRIOR R-H0a | PARTLY_ANSWERED | sign:d196e29f42
+2026-12-01 13:06 | theory (theory_admin:tm5) | gate BGPRIOR ROW | FAIL | sign:5029b29f6b
