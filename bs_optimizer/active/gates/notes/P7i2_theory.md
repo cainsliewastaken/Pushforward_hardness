@@ -293,3 +293,27 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=P7i2 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H0a
 ROW: PASS
 SIGN gate=P7i2 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## R-H1b TRACE (rev 1.4 code r14) — theory_admin:tm5 fork, 2026-11-30
+Brief: cam (code_auditor, socket 561669) via COORD term 2; am4's two points. Contract P7i2 rev 1.4, md5 76185804e19107e0f14aac2bcd3a6da7 (verified); AUTHOR active_admin:am3-proposer (not tm5; signing allowed).
+RULES_AT: 6c6bc7d HEAD: 305e4ea FRAME_DIFF: read (CHARTER +3, SWARM_SETUP +1; no effect on this trace)
+Code (prose md5s, $SCRATCH/hn_logs/held/P7i2/code_r14/): p7i2.py 7fbe596597c9105a0600f41b224a7cd0; p7i2_cg.py 17cbffb15846d9d8cc36db88832dbef7; p7i2_logtable.py 517b10b262d21fbf11702ae270926174; p7i2_unit.py b82fbce0d02e501b8ddc033358d5bb92; run_p7i2.sh d67a2363786f2e00fb1c1022e2470021; README.md e1f5637151173dfe9c60a65fc3b5eddb; RUN.md 3a6942b52c1fa57622c8f084c8bac60a.
+Check: $SCRATCH/hn_logs/held/masters/theory5/P7i2_code_check/toy.py (fca763fb886d076849e21a2a6d97acb5), toy_out.txt (2f48059bb0665c61eb15b64c1fb3f5cd).
+
+Trace (theory quantity | code | verdict):
+- δ = τ·λ_max(G_{k−L}), CE GN operator on D | p7i2.py header L7, legs L268–330 | agree.
+- u_L(δ) = −(G_{k−L}+δI)⁻¹ḡ_L by CG, tol 1e-4, caps 5000/6500, cap-set unresolved | p7i2.py L268–330 (resolved_solve) | agree.
+- f_δ = ‖δ(G+δI)⁻¹ḡ‖/‖ḡ‖ = ‖δu‖/‖ḡ‖ | p7i2_cg.py L98–100 | agree.
+- ê(L,τ) = E11 item 4's ê_c in the G_k-norm, d = L=0 solve | a1late.ehat_of L1348–1362 via p7i2.py L265–266 | agree (H3 checked; ê ≤ true per E11 item 4, labelled).
+- side of 0.2 on τ ∈ {1e-4,1e-6} both resolved and same side; W12 ê(0,τ) > 0.05 → unresolved | p7i2.py L395–411 | agree.
+- f_δ at 20/50 rounds by null-shift | p7i2_cg.py L103–109, p7i2.py L250–256, L288–296 | see ruling (2), C-T2.
+- solver class | p7i2.py L412–431 | see ruling (1), C-T1.
+
+Ruling (1), am4 point 1 (contract Method 3 L35 "near-null if it rises as τ shrinks"). f_δ² = Σ_i (δ/(λ_i+δ))² ḡ_i²/‖ḡ‖², and d/dδ[δ/(λ+δ)] = λ/(λ+δ)² ≥ 0, so f_δ is non-decreasing in δ: it can only FALL (or stay) as τ shrinks; as δ → 0 it tends to ‖P_null(G)ḡ‖/‖ḡ‖. "Rises" is impossible, so p7i2.py L429 (q > 1.25 → near-null) is unreachable — the smoke prints "CLASS unclassified (f_delta falls as tau shrinks)" at every L. Toy (not bench): well-conditioned range q = f(1e-6)/f(1e-4) = 0.0101 (falls ∝ δ); exact null part q = 1.000 (plateau); near-null tail λ ∈ [1e-7,1e-5]·λ_max q = 0.541 (falls, but sub-proportionally). Correct condition (with q = f_δ(1e-6)/f_δ(1e-4), ρ_τ = 1e-6/1e-4 = 0.01): (b) outside range(G_{k−L}) if q ≥ 1/1.25 = 0.8 (plateau); near-null if κ·ρ_τ ≤ q < 0.8 (falls sub-proportionally, i.e. spectral mass at λ between δ_lo and δ_hi); range-dominated (neither) if q < κ·ρ_τ; κ = 3 a disclosed design constant (κρ_τ = 0.03). Contract fix: WORDING (Method 3 L35: replace "near-null if it rises as τ shrinks" by the rule above, κ disclosed; the class is not read by the side of 0.2, L35). Code fix: C-T1 — implement the corrected three-way rule at p7i2.py L426–431 (a code fix within the signed intent; the stop condition lists the class, so an unreachable outcome is a mismatch, not wording).
+
+Ruling (2), am4 point 2 (f_δ at 20/50 rounds from the 6-round solve). With z = ḡ₆ − ḡ_r and Gz = 0: (G+δI)⁻¹z = z/δ, so u_r = u₆ + z/δ and δu_r = δu₆ + z EXACTLY; f_δ(ḡ_r) = ‖δu₆ + z‖/‖ḡ_r‖. The code computes exactly that (p7i2_cg.py L108–109: w = δu₆ + (b₆ − b_r), divided by ‖b_r‖) — CONFIRMED; it is not f_δ(ḡ₆), and the code doesn't claim it is. G is the lagged G_{k−L} (p7i2.py L254 GL), right, since u_L solves with G_{k−L}. CORRECTION on the check's tolerance: when z is only near-null, the error is ‖Σ λ_i/(λ_i+δ) z_i‖ ≤ ‖G z‖/δ, i.e. |Δf| ≤ (nc/τ)·‖z‖/‖ḡ_r‖ with nc = ‖Gz‖/(λ_max‖z‖) as logged. NULL_TOL = 1e-6 (p7i2.py L73) equals τ_lo = 1e-6, so a passing check still allows |Δf| up to ‖z‖/‖ḡ_r‖ — the size of the shift itself. Toy: nc 1e-6 at τ 1e-6 → bound 0.067, actual 0.0025; nc 1e-5 → bound 0.60. Code fix C-T2: print the bound (nc/τ)·z_rel per (r, τ) and read f_δ at 20/50 only if the bound ≤ 0.1·f_δ (so the 2× (a) rule can't flip on it), else "not read"; or set NULL_TOL = 0.01·τ_lo. Not decision-bearing for the side of 0.2; it is for the (a)-vs-not solver choice (contract L9 item (2)).
+
+Smoke (R-H7): smoke_cpu_r14 and smoke_wrapper_r14 print P7I2 UNIT OK, P7I2 LOGTABLE OK, P7I2 DONE complete=True, P7I2 SMOKE OK, PROVENANCE UNCHANGED; no ABORT/INVESTIGATE. At cut sizes d is unconverged so every ê is unresolved (labelled, smoke only); CLASS "unclassified" at every L — the C-T1 symptom. Nothing else stops the run plan on theory grounds once C-T1 and C-T2 are fixed.
+Findings: C-T1 (code, p7i2.py L426–431) and C-T2 (code, p7i2.py L73 / L292–293, p7i2_cg.py L103–109) — required code fixes; W13 (contract Method 3 L35 wording + κ) — non-blocking. No other mismatch.
+ROW: FAIL
+SIGN gate=P7i2 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H1b
