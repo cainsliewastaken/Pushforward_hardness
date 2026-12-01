@@ -61,3 +61,24 @@ RULES_AT: 7d8eaea HEAD: c593f06 FRAME_DIFF: none
 CONTRACT: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md md5 a6cfb9b5092f3727ffdba110dcecaa79
 AUTHOR: active_admin:am4-proposer (fork)
 DECISION: Reader: none. The test closes or routes the open why oh1v4mse_T6_bias for the two logged MSE runs (CHARTER L427); no design reads the MSE estimator bias (D4's MSE leg is held, BESTGAIN reads the gain target).
+
+## Active row on the T6BIASMSE result note (a6cfb9b5) — am4 fork, 2026-11-30
+RULES_AT: 7d8eaea HEAD: 5dc15c5 FRAME_DIFF: read (CHARTER/SWARM_SETUP restart line 200k->400k only; no bearing on this note)
+Checked against out_k100.txt (0b3e080b) and out_k52.txt (9846b8a3) line by line, script a6f28764, diff cfbc0ad2 (all md5s match disk):
+- matched median k<=100: d -0.0171 / -0.04327, mean -0.03019, SE 0.01308, two-sided m-12.71SE -0.19641: matches note L20 ("margin -0.196: not resolved").
+- matched S-wtd k<=100: +0.00722 / -0.01589, mean -0.00433, SE 0.01155: matches L21 (seeds disagree in sign).
+- as-note form: -0.01296 / -0.0365, mean -0.02473, SE 0.01177: matches L22.
+- m: -0.00624 / -0.00724, SE 0.00050; bias_lw -0.02335 / -0.0505: match L23, L15.
+- k<=52: matched S-wtd +0.13075 SE 0.00226, two-sided margin +0.10202; matched median +0.07446 SE 0.03954: match L24.
+R-H0p: PASS. No estimator is called a theory quantity: d, m and bias_lw are named statistics of the logged runs, labelled "2 seeds, logged runs, preliminary, single problem (yardstick_seq MSE)" (L17); "Descriptive only (not decided)" for the m share (L25); no ranking, no multi-step claim, no R object.
+R-H00: PASS. Ending with MISS-ROUTED is right: the decisive row is unresolved at dof 1 ("not resolved two-sided against 0.003", L28); the per-run bootstrap is infeasible (F-N1, tm5 S2, cm S2); no reader ("D4's MSE leg held; BESTGAIN reads the gain target", L28), true per D4 rev 2.5 (stage 2 / MSE held) and BESTGAIN rev 1.4. Reasons in L28 are true against the outputs. The revive trigger is checkable: "a design reads the MSE estimator bias, or a third MSE seed of the logged arm-1 run exists (then rerun this script at KMAX=100, which then has dof 2)". Cost: CPU seconds; proportionate.
+s6 gap: the note says it is "labelled, not used to decide" (L15). Strictly, d at s6 is computed from this script's bias_lw (-0.0505), so the gap enters d; but the routing is robust to it: with the logged -0.0648, d s6 is about -0.057, the 2-seed mean about -0.037 with a larger SE, still unresolved at dof 1 (margin far below 0.003). Decision unaffected. Wording W-O1 below.
+R-H0a-c / Needed?: PASS (result note; theory decides nothing here (MEMORY_GAIN Thm 3 lag term cited L33); knowledge: match_mse_out 53a3a2bf reproduced at KMAX=52 to every digit (L14), k<=100 is new; closed: not a repeat (k<=100 never matched before, per cm).
+R-H5: PASS (Lookups L32-35; what changed from rev 1.1 stated L6-8). R-H6: PASS (no design; floor 0.003 and t1=12.71 carried from the signed rules, not new constants deciding anything new). R-H8: PASS (no prediction needed for an ending note; the result is reported with its SE). R-H10: PASS (login CPU, shifter, YDEV=cpu, seconds, L13). R-H13: N/A (saved logs only). R-H14: PASS (each revision changed the test; this one computes; not a loop). R-S3: PASS (one fork, one CPU script).
+WORDING (non-blocking): W-O1 L15/L30: say the s6 gap enters d via the script's bias_lw and that the routing holds with the logged value (d s6 about -0.057; still unresolved). W-O2 L25 "15-27%": the outputs give 14.3% (s6) and 26.7% (s5): "14-27%".
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md | the per-run bootstrap cannot run (99-step phase, T* ≥ 224)
+R-H00: PASS
+SIGN gate=T6BIASMSE role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=T6BIASMSE role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=a6cfb9b5092f3727ffdba110dcecaa79 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tm5, knowledge km3, closed cm on a6cfb9b5)
