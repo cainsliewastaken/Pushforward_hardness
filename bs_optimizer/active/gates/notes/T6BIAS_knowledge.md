@@ -175,3 +175,49 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0b
 ROW: BLOCK
 SIGN gate=T6BIAS role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Delta: T6BIAS result from saved logs (2026-11-30_1829_active-admin_T6BIAS-result-from-logs.md, md5 999391c0199041be68efb84df755018e, commit 1dfa779), knowledge_admin:km3 fork, 2026-11-30
+Brief: am4 (active_admin:am4, socket 913615, active signer in ROSTER.json). md5 verified by md5sum.
+RULES_AT: e804811 HEAD: 1dfa779 FRAME_DIFF: read
+Frame diff e804811..HEAD: one CHARTER appendix line (closed admin moves work back into active; all four admins can put work into active). It does not touch this row.
+
+R-H0p (whole note): PASS. Estimators are named as estimates ("S-weighted bootstrap bias", "bias_lw ... a median over tensors against a phase-long target", L10, L17–19), never as Theorem 12's χ_k. No CE per-mode claim. The diagnosis is per-step first: the OHCE early result is routed to the target (BESTGAIN, D4: is Thm 5's g* the right gain early, L23); no trajectory reading. No ranking. No §8 claim. Stopping from saved data rests on boot14 part B, as our K5 asked.
+
+R-H12 / R-H0b, every number, against its primary source:
+- L3, L11: OHCE k=100 +0.0352, SE 0.0097, positive = fixed better: OHCE_RESULT.md (338296cc5112c05ae246e0ab18087125) L4: match. Arms are read correctly (arm 1 ppool − arm 2 const).
+- L6: boot14_out.txt 66c737630f047e4e157bd64c0463933b, boot14.py abff0c0d065522923bc2435f42803dd7: match (md5sum). The file's own trailing line L38 prints a1435bda… for itself, because it was hashed before that line was appended. The note cites the right md5.
+- L10: CE per seed −0.00118/−0.00264/−0.00133 (boot14_out L21/L24/L27), m −0.00172, SE 0.00047 (L34): match.
+- L11: m + 2.92·SE = −0.00036 (L34): match. m/gap_low = −0.00172/0.221 = −0.78% → "−0.8%"; interval −0.00308/0.221 = −1.39% to −0.00036/0.221 = −0.16% → "−1.4% to −0.2%": match. gap_low 0.221 = OHCE_RESULT L8: match.
+- L12: |m| + 4.30·SE = 0.00172 + 0.00202 = 0.00374; |m| − 4.30·SE < 0: match (recomputed).
+- L13: MSE k ≤ 52 m −0.01637, SE 0.00021 (L35); |m| − 12.71·SE = 0.0137: match. MSE k 52–100 m −0.00724, SE 0.00396 (L36), not decidable: match.
+- L14: part A L2–19 understates a positive clip bias near χ = 0.05 by ratios 0.18–0.44, i.e. 2.3–5.6×; the note says "3–5×" (WORDING K-W11). clipfrac_out.txt e5063d45e97bfd9bc23256fa552e511a (script clipfrac.py d9a9f869dd953f31e91e812c3e9757bd) L1–3, CE r<0.1 S-weight 0.003/0.000/0.007: match. "at most ≈0.0004 against 0.022" has no stated derivation; 0.007 × part A's largest true bias 0.0469 gives 0.00033 (WORDING K-W12: state it). MSE s6 r>0.9 0.124 = clipfrac L5: match. Floor 0.003 = part A's largest |true − boot| off the clip rows (L15: +0.0012 vs −0.0010, 0.0022), rounded up: match.
+- L17: bias_lw +0.01521/+0.0331/+0.03311 = summary_v4.txt (8db039df937caf9d2a5ff9d837103161) L34/L124/L214, all [k ≤ 100] phase of arm 1 s5/s6/s7 (phase headers L6/L96/L186): match. oh1v4_summary.py md5 e3b7abef15ad5fe1004d3096e18ad181 (bs_optimizer/bench/): match.
+- L17–18, S7 comparator: per seed +0.01639/+0.03574/+0.03444, mean +0.028857, SE 0.006245 (recomputed), so "+0.0164/+0.0357/+0.0344; +0.0289, SE 0.0062": match. One-sided 0.0289 − 2.92·0.0062 = +0.0106; two-sided 0.0289 − 4.30·0.0062 = +0.0020: match.
+- S7 provenance: the comparator is hand arithmetic on the cited lines (summary_v4 L34/124/214 minus boot14 L21/24/27). There is no separate script or output file, and none is needed for traceability, since every input is pinned by path, line and md5. The note should say "arithmetic on the cited lines; no script" (WORDING K-W13). m is defined (L10: S-weighted mean bootstrap bias, CE, k ≤ 100, 3 seeds, all tensors, every 2nd step, 200 resamples); bias_lw is defined at L17 with its phase. The statistic mismatch is stated at L19.
+- RUNS.md: the S7 arithmetic is not a run, so it needs no row. Knowledge debt (outside this row): tm5's CPU runs boot13 (boot13_out.txt), jack (jack_out.txt), boot14 and clipfrac (T6BIAS14_check/) have no RUNS.md rows (grep: none). Reported to the master, not written here.
+
+Sign robustness (R-S2): "The bias is NEGATIVE (L11)" rests on the bootstrap, which understates positive clip bias. With the clipfrac allowance (≤ 0.007 S-weight × at most (1 − 0.18)·0.047 missing ≈ 0.0003), m + 2.92·SE is about −0.0001, still negative. Outcome A (margin 0.022) is unaffected. WORDING K-W14: state that the sign survives the allowance, narrowly.
+
+Earlier items: K5 addressed (L6–7 cite boot14 part B L21–33 and L34–36, and say that a full run could move only rule 3's CE reading and the per-tensor table). K-W9 applied (L14: the floor's provenance and "it does not hold at small χ"). K-W10 applied (L14: MSE s6 r>0.9 0.124 quoted, with the label).
+Column-0 DECISION line: present (L3).
+
+Row:
+- R-H0b item: PASS. The answer was already in saved data (boot14 part B); the note cites it and re-measures nothing, so the verdict is MEASURED.
+- R-H0b+: PASS.
+- R-H2: PASS (estimates labelled as such).
+- R-H11: PASS (CE 3 seeds dof 2, MSE 2 seeds dof 1, "preliminary", L9).
+- R-H12: PASS (every number traced; K-W13 wording).
+- R-H14: PASS (the task ends; no move).
+- R-S1: PASS.
+- R-S2: PASS (K-W14 wording).
+Findings: STRUCTURAL 0. WORDING 4 (K-W11 "3–5×" → "2.3–5.6×"; K-W12 derivation of ≈0.0004; K-W13 S7 is arithmetic on cited lines; K-W14 sign margin after the clip allowance).
+Standing triggers: none new. The CE miss is closed as "the comparator" (preliminary). MSE is MISS-ROUTED with a reason. OHCE's early result is routed to BESTGAIN/D4.
+
+VERDICT: PASS (knowledge row).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1829_active-admin_T6BIAS-result-from-logs.md | So the task ends here (stop condition met from saved data).
+DECISION: whether the estimator's own early bias can account for OHCE's early result (fixed gain ahead at k = 100, +0.0352, SE 0.0097, positive = fixed better; OHCE_RESULT.md 338296cc L4).
+R-H0b: MEASURED
+SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=MEASURED by=knowledge_admin:km3 contract_md5=999391c0199041be68efb84df755018e items=R-H0b
+ROW: PASS
+SIGN gate=T6BIAS role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=999391c0199041be68efb84df755018e items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
