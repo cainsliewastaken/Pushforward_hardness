@@ -254,3 +254,98 @@ Verdict on the bso.py machinery (M1 partial, with M2–M4 met): PASS. Findings f
 - Open item TF32POOL-F1 as written above.
 Install by the active administrator; signs follow at the install HEAD.
 CODE: PASS
+
+## Round 1 addendum (2026-12-01): four items from theory's R-H1b trace (fe01889) and E12 floor judgement, ruled against the staged code_r01 — code_auditor:cam (expert fork)
+RULES_AT: 66e622a HEAD: 5cf907c FRAME_DIFF: read (CHARTER/SWARM_SETUP appendix entries of 2026-12-01 up to cab3bf4, already read; nothing in the frame since)
+Scope: $SCRATCH/hn_logs/held/machinery/tf32pool/code_r01/ as in round 1 (bso.py 9b09d4b0, d1_scale.py 6143fa07, s5c_readout.py 91facff1, run_s5c.sh 27ec5d0f, run_d1.sh 4835f7d4; md5s re-checked). Read-only: no GPU, no install, no sign. Line numbers are the staged files'. Rule for "must": a path to a wrong number, a silent pass, or a stop that leaves a signed RUN line unrunnable because of a code defect.
+
+### Item 1. check_f1c compares held-out at TF32 off with F1c's TF32-on value, labelled "different trajectory" — should (TF32POOL-F2)
+- Where: s5c_readout.py L499–L520. check_f1c is called from load_states (L495), which cmd_readout calls at L562, after L561 set matmul allow_tf32 = False. So ys.held (L513) is evaluated at TF32 off. F1c's logged value (L507–L509) was logged at TF32 on (S5COMMON_theory.md, TF32 judgement, be34508). L500 (docstring) and L519 (the printed line) say "DIFFERENT trajectory" / "different trajectory; no tolerance". Theory's judgement contradicts the label: F20's states lie on F1c's trajectory, both at TF32 on. The rel printed (about 2.5e-6 on GPU, the first readout13 attempt's 3.050056934 vs 3.050064564) is the flag's evaluation effect, not a trajectory difference.
+- What it gates: nothing beyond its own non-finite check.
+  - No exit on any difference. The only exit is L514–L516: a non-finite held-out of the state itself gives INVESTIGATE, exit 8. That stop is correct and stays.
+  - No stop word is printed on the record line. h is checked finite first, and F1c's logged values are finite, so no nan/inf can appear; the line has no FAIL/STOP/INVESTIGATE.
+  - The function returns None. Nothing is written into R (the results json, L565ff), and no reading, PAIR rule or decision line reads it.
+  - S5COMMON has no PASSMARK depending on it (no PLAN/PASSMARK lines in S5COMMON_active.md; the gate goes by exit code and stop words).
+  - Its only consumer is run_s5c.sh L67's provenance grep, which copies the CROSS-RUN RECORD line into provenance_readout.txt.
+- Did round 1 cover it? Partly. My code_r16 audit (S5COMMON_code.md L213) passed it as a record with this label, which matched tm5's ruling of that time. The code_r17 round 1 did not revisit the unchanged lines, and theory's TF32 judgement came after code_r16.
+- Ruling: should, not must. No path to a wrong number, a silent pass or a stop. But a false label in a run log is a defect in a record. Under "Everything new is a knowledge fact" (CHARTER appendix 2026-12-01), the provenance line is a source for a knowledge fact, and R-H1 asks that every object compared be what the text says.
+- OPEN ITEM TF32POOL-F2 (assignment: active administrator; check: code auditor).
+  - Fix: evaluate the held-out inside bso.tf32_set(True), the flags F1c logged at, so the expected rel is 0 and the line becomes a free bitwise check. Relabel the docstring and the line "same trajectory (F20's states are F1c's; TF32 on for both)". Whether a nonzero rel then stops is theory's call.
+  - Owed: in S5COMMON's next code round (code_r18), or at any re-stage of s5c_readout.py, whichever comes first.
+  - Until then: the RUN note of s5c_readout13_ce_s5 and the knowledge row/fact for it read the CROSS-RUN line as "same trajectory; held-out here at TF32 off; rel is the flag effect", not as a trajectory difference. Knowledge administrator to be told with this note.
+
+### Item 2. d1_scale.py does not set the deterministic flags the diagnostic used — should, not before the first run (TF32POOL-F3, conditional)
+- Facts: the diagnostic set use_deterministic_algorithms(True), cudnn.deterministic, cudnn.benchmark False and CUBLAS_WORKSPACE_CONFIG (held/D1/diag_replay/gpu_replay_test.py L7, L10). Neither the staged d1_scale.py nor bso.py sets any of them (grep: none). The P6 states the replay is checked against were saved by bso.run_muon, which also never set them.
+- Stop path, if the replay is not bitwise: d1_scale.py L927–L930: dmax > 1e-6 → stop("REPLAY DOES NOT REPRODUCE", ...) (L135–L137 logs the column-0-free line "STOP REPLAY DOES NOT REPRODUCE: 150 -> 160 max |diff| …").
+  - main returns rc 9 (L945–L946). "D1 REPRO OK" is not printed.
+  - run_d1.sh L77 records "d1_scale.py repro exit 9"; L78's grep copies the STOP/REPLAY line into the provenance; L82 exits 6. "D1 OK" (the PASSMARK, D1_active.md L131) is never written.
+  - The gate's plan scan stops on exit ≠ 0 and the STOP word, so d1_scale and d1_ehat cannot start (PLAN L130). It cannot pass on a wrong replay: the test is bitwise-tight (1e-6 absolute) and the pass marker comes only after it.
+- What a stop leaves: $OUTD/ (with tensors/ and the results json, complete False), d1_repro.log and d1_repro_provenance.txt. So the same RUN line then aborts at run_d1.sh L17/L19 (exit 3) until the active administrator moves the three aside, exactly as now (below). The RUN line is "spent" the way every stop of this wrapper spends it, by the never-overwrite design, not by a defect.
+- Should the flags go in before the first GPU run? My ruling: no.
+  - The reference states were made without the flags, so a replay without them repeats the reference's own settings. The diagnostic reproduced with the flags, and with bitwise-equal repeats. That means the default kernels on this path gave the same bits as the deterministic ones, which argues the replay without flags reproduces too. It does not prove it.
+  - Setting them is not free:
+    - use_deterministic_algorithms(True) makes cuBLAS raise unless CUBLAS_WORKSPACE_CONFIG is set before CUDA init, and runq's env -i drops it unless the code sets it (as gpu_replay_test.py L7 does).
+    - It applies to the whole process, so scale/ehat (CG, jvp, series) could raise "no deterministic implementation". A CPU smoke cannot show either failure.
+  - A stop costs about a minute of GPU, a move-aside and a code round. Adding the flags now risks a GPU-only failure in the later labels. Neither is a must.
+- OPEN ITEM TF32POOL-F3 (conditional): if d1_repro stops with REPLAY DOES NOT REPRODUCE, D1's next code round sets the diagnostic's flags for the reference phase only (CUBLAS_WORKSPACE_CONFIG set in code before torch import), with a GPU smoke of the exact command before the rerun. If d1_repro passes, F3 closes with that run's REPLAY line as evidence.
+- Round 1 did not cover this item.
+
+### Item 3. A GPU smoke without YPOOL_MD5 raises ValueError — should (TF32POOL-F4)
+- Path: d1_scale.py L909: want = os.environ.get("YPOOL_MD5") if SMOKE, so None in a smoke without it. bso.py L120–L121 raises ValueError when want is None on a non-CPU device. The inner except (d1_scale.py L916) catches only bso.PoolMD5Mismatch.
+  - The outer try/finally (L912, L936–L944) still runs provenance() and dump(), then the ValueError propagates: a traceback and Python exit 1, with no STOP line.
+  - On disk: $OUT/ with tensors/ (made at L110 at import) and the results json with complete False and pool_md5.got None.
+- Can a gated run reach it? No.
+  - Gated runs are non-smoke, and want is then the pin POOL_MD5 (L40, L909), never None.
+  - run_d1.sh L14 refuses YMODE=smoke (exit 2), so no wrapper run, gated or not, gets there.
+  - The only way in is a hand-run `python d1_scale.py` with YMODE=smoke on a GPU host, outside the gate. Nothing in d1_scale.py refuses smoke on cuda (L93–L108).
+  - If such a run went through any wrapper, the nonzero exit would read as a script failure (run_d1.sh L82, exit 6), and after_run would read it as a run without a result. It cannot read as a pass: no D1 OK, no SMOKE OK.
+- Ruling: should. It fails closed (nonzero exit, no pass marker) on a path the gate cannot reach.
+- OPEN ITEM TF32POOL-F4: D1's next code round either refuses YMODE=smoke when DEV is not cpu (at import, beside L93–L97), or catches the ValueError into stop("POOL MD5 NOT GIVEN", …) so the stop is a line, not a traceback.
+- Round 1 did not cover this item. Round 1's W1 tested YPOOL_MD5 outside smoke, a different path.
+
+### Item 4. The 1e-4 nat floor (theory/inbox/2026-12-01_1315_theory-admin_T6clip-and-E12floor.md) — should, recorded follow-up; the set may be installed and signed as it is (TF32POOL-F5, F6)
+- Where the staged code applies it:
+  - d1_scale.py L399 sets DN_FLOOR = 1e-4 (the comment cites "contract L26"; the contract's E12 line is rev 2.7 L27). L408–L417 e12_resolve: "resolvable" needs mean > 0, mean ≥ 2 SE and mean ≥ DN_FLOOR (L411). "Resolved negative" needs only −mean ≥ 2 SE, with no floor (L413).
+  - d1_scale.py L529–L531: rec["resolvable"] from it. L585–L600 rule1: "late_resolvable" (L587) gates branch (u) (fewer than 2 late states resolvable) and the counts of every other branch. N(η*_B)'s "not resolved negative" (L544) uses −2 SE only, with no floor.
+  - s5c_readout.py L616: d4.e12_resolve(e_) (d4_onestep.py L118 FLOOR = 1e-4, on both signs). It is stored in st["cand"][c]["resolvability"] (L617) and printed in the per-candidate line (L624). No decision line reads it: S5COMMON's deciding family is the paired |t₇| > 2.64 rule (contract rev 1.4 L45, code L650–L680).
+- Contract lines that name it:
+  - D1 rev 2.7 (41ee190f) L27: "Resolvability first (E12 (d) …", cited with E12 (d)'s default floor. Rule (1) is at L32–L34.
+  - S5COMMON rev 1.4 (da7d0469) L34: "E12 (d) resolvability printed", a readout, not a decision.
+- Does any decision line of the RUN lines about to be signed depend on it?
+  - S5COMMON (s5c_readout13_ce_s5): no. The floor only prints.
+  - D1 (d1_scale; d1_repro does not reach rule1): rule (1)'s resolvable count does use the floor, but its outcome cannot differ under theory's interim rule.
+    - Theory's rule: print 1e-4 as "[placeholder]" beside a "verdict without floor"; a state where the two differ reads indeterminate.
+    - A state with 2 SE ≤ mean < 1e-4 is "unresolved" now and would be "indeterminate" under that rule. In both cases it is not resolvable and does not count toward "≥ 2 late states".
+    - A state resolvable with the floor is resolvable without it, so the two agree.
+    - On the negative side d1_scale applies no floor, as theory asks.
+    - So the branch of rule (1) is the same with the staged code and under theory's rule. What differs is the label (unresolved vs indeterminate) and the missing column, both records. This agrees with theory's own classification of the change as WORDING for running contracts.
+- Ruling: should. The set may be installed and signed as it is; the floor item is a recorded follow-up, not a must for this set.
+- OPEN ITEM TF32POOL-F5: in d1_scale.py's and s5c_readout.py's next code rounds (D1 after this install; S5COMMON code_r18, with F2), print the floor as "1e-4 [placeholder, no measured basis]" and add a "verdict without floor" column. Where they differ, write "indeterminate" in the per-state record (d1_scale L568–L571 and results.json; s5c L624). Rule (1)'s count must keep treating indeterminate as not resolvable. Fix d1_scale L399's comment to "contract rev 2.7 L27".
+- OPEN ITEM TF32POOL-F6: d4_onestep.py e12_resolve (L118, L636–L642) applies the floor on the negative side too, unlike E12 (d), measerr.py and d1_scale. Theory routes this to code as a consistency item. Owed in D4's restage (code_r25), together with F5's placeholder column there. It does not touch S5COMMON's decision; s5c prints it only.
+- Round 1 did not cover item 4 (theory's judgement came after it).
+
+### Carried from round 1, so nothing is lost
+- D1, before the first gated run (D1_code.md L251–L255): $SCRATCH/hn_logs/bso_D1/d1_repro, d1_repro.log and d1_repro_provenance.txt exist from 2026-11-30 (RUNS L475). run_d1.sh aborts at L17 (exit 3) until the active administrator moves them aside, recorded in RUNS, or gives a new YOUT, which changes runs=.
+- Non-blocking wording fixes, round 1:
+  - S1: tf32_set's docstring (precision follows the flag) and the 'medium' edge (bso.py).
+  - S5COMMON: run_s5c.sh L67's grep is anchored, so the SETS overlap line does not reach the provenance; add `SETS:` unanchored.
+  - D1:
+    - S-D1, as in D1_code.md.
+    - S-D2: add YPOOL_MD5 to run_d1.sh L75's unset list.
+    - S-D3: grep the per-phase `TF32 (True|False) | phase` lines into the provenance.
+  - These go with F2/F5 in each task's next code round.
+- am4's re-sign list: D4's USES holds bso only. d1_scale and run_d1 are in D3's USES, listed under D4 by mistake (round 1 section "Re-signs after install"). D3 is finished and is re-signed only if it runs again.
+- TF32POOL-F1 (round 1): unchanged.
+
+### Effect on round 1's verdicts
+None of the four items changes a verdict. Round 1's three PASS verdicts stand as committed at be2cbda:
+- the bso.py machinery (this note);
+- S5COMMON code_r17 (S5COMMON_code.md);
+- the D1 rev 2.7 delta (D1_code.md).
+Signs follow at the install HEAD, after a fresh check_repro. So nothing is appended to S5COMMON_code.md or D1_code.md.
+Open items from this addendum, each with the round that owes it:
+- F2: S5COMMON code_r18 or the next re-stage of s5c_readout.py.
+- F3: conditional on a d1_repro stop.
+- F4: D1's next code round.
+- F5: D1's next code round and S5COMMON code_r18.
+- F6: D4 code_r25.
