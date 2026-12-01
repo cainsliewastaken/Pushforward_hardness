@@ -1,0 +1,52 @@
+# D4 (rev 2): at SOAP's operator and a common step scale, does Theorem 5W's loss target buy more one-step decrease than the pooled target? (child of DSCOUT rev 2; author active_admin:am2-proposer (fork), 2026-11-30)
+**Why question:** with SOAP's preconditioner G̃ and the step scale held equal, does the order-1 loss target g*_{G̃,c} = tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S)) (MEMORY_GAIN §10.3(b)–(c)) buy more one-step decrease on unseen sequences than the pooled target g*_I = tr P/tr S (Thm 5)? At G̃ ≠ G the target is §10.3(b)/(c)'s, not tr(WP)/tr(WS): "the operator error couples to x̃" (§10.3(b)); §10.4(a)'s Cov_S criterion holds for a diagonal W only and is not used here. How far the two targets differ at SOAP's G̃ is computed, not decided by the theory. The 5W weighting is **a design choice, not the theory's step** (CHARTER L409). **Single-problem** (synthetic bench, CE).
+Status: rev 2, answers round 1 (D4_{theory,closed,knowledge,active}.md, 9acf8bd); CHANGES at the end. One-step only, at replayed states; oracle quantities; no training run.
+
+## Decision (R-H00)
+- **Next decision:** whether D4 stage 2 is opened (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE. It informs OH1 v5's settle item (the theory admin's ruling on whether 5W changes the gain target); it is not that ruling.
+- **Rule (reads the weighting difference only, arm A3 − arm A2 below):** open stage 2 iff at ≥ 2 of the 3 late states (k = 300, 500, 550) A3's paired mean one-step decrease exceeds A2's by ≥ 20% of A2's, with paired SE ≤ ⅓ of the difference. k = 150 is reported, not in the rule (early, steps cap-bound at θ_150, F20). Otherwise "5W ≈ pooled at a common scale, CE, here": stage 2 not opened now; MSE re-asked after MSEgap.
+- **Precision:** 20% of A2's decrease (DSCOUT L21: a predictable estimator costs 1.55–1.8× SOAP per step; a smaller gain cannot pay for it). **Effort: small.** **Stop:** the per-state table and the rule's outcome.
+
+## Needed? (R-H0)
+- **R-H0a: PARTLY_ANSWERED.** Decided, cited not measured: both targets with the predictable scale c (§10.3(c), [exact for Φ₁; truncation: order 1, R dropped, kernel at θ, scalar per tensor]); the exact Φ₁ excess of a gain g at scale c, ½c²·tr(G̃⁺GG̃⁺S)·(g − g*_{G̃,c})² + const, so given the same oracle quantities the 5W arm's Φ₁ excess is never above the pooled arm's at the same c. Not decided: the size of the difference on the real loss (Φ₁ is a truncation; end loss §8 L191). Theory admin's prediction: its note.
+- **R-H0b: NOT_MEASURED** for 5W. Related, with labels: F5 (pooled weight-basis gain along SOAP, CE 0.046–0.224, rate 0.02 not 0.025, a stand-in with no CE theory counterpart, 1 seed, preliminary); OH1 v4 CE pooled-vs-const tie (+0.0043, SE 0.016, 3 seeds; sign changes across seeds, R10); F20 (memory share 0.954, an upper limit with full-data information, 1 seed, 2 states, preliminary); R5 (why the measured gain differs from 1 − β₁).
+- **R-H0c: NOT_DONE_BEFORE.** OH5 (on hold): D4 adds arm A0 (SOAP's own gain 0.1) next to the pooled arm at the same states, which is OH5's settlement step 1 at one step, and does not settle OH5. OH1 v5 (held): informs its settle item. OH1-r3's pi1 excluded (Thm 1, Cor 4). MSEgap: MSE; D4's MSE leg waits for its arm B states.
+- **So the task is:** a computation of the targets at oracle quantities and a measurement of what the weighting buys on the real loss at a common scale.
+
+## Method (first measurement)
+- **States:** published SOAP (soap.py d90c23e2…, unmodified), CE, rate 0.025, seed 5, replayed (a1late_state.py's loop, torch defaults, TF32 as F20's path) to k ∈ {150, 300, 500, 550} with read-only hooks saving θ_k and SOAP's state from the end of step k−1 (m⁻, v̂, Q_L/Q_R; G̃ predictable given 𝓘_{t−1}). Repro: θ_150 md5 9fd7c960…, θ_500 md5 abecb63c…, held-out at k = 500 2.5505597591400146 (F20); k = 300, 550: replay identity only (no pinned value), stated.
+- **Scale:** SOAP's step is −c·G̃⁺m with c = SOAP's step size at k (lr schedule × bias correction, soap.py L178–182: 0.0188, 0.0125, 0.0042, 0.0021 at k = 150, 300, 500, 550) and G̃⁺ its preconditioner without c. Every target is written with the scale it steps at, and c is printed.
+- **One set for x, G and Π (S3):** set D (1024 sequences, seed 31001) gives x [stand-in for the full-data gradient; half-split error printed], the Gauss–Newton G = ΨᵀH_ℓΨ/n for CE [truncation: loss to order 2], and Π = GG⁺ of that G. Πx̃ by a least-squares solve on that G (E9 "least squares", CGLS/MINRES, not plain CG on an inconsistent system — the failure of P7 item 2, `active/inbox/2026-11-30_1606_theory-admin_p7r5_item2-miss.md`, open); printed: the range residual ‖(I − Π)x̃‖/‖x̃‖, ‖(I − Π)x‖/‖x‖ and the normal-equation residual.
+- **Oracle quantities:** x̃ = x − m⁻ [prior = SOAP's m; truncation: transport dropped, DESIGN M2]; P̂ = x̃x̃ᵀ (one realised draw); readings x̂_b on 64 batches of 32 (seeds 41000–41063; overlap with D, A and the batches checked and printed); Σ̂ from the spread of the 64 readings at fixed θ (the E1-type within-state estimate of Cov ξ, a stand-in on CE). Set A (1024, seed 31021) scores only. Set md5s printed.
+- **Arms per batch b** (m_b = m⁻ + g·ν_b; d = −c·G̃⁺m_b): A0 g = 0.1 (SOAP's own, 1 − β₁) at c; A1 g*_I at c; A2 g*_I at c*; A3 g*_{G̃,c*} at c*. c* = O4's η* for the batch-mean A2 step read on set A, held fixed across the 64 batches of the state [oracle; truncation: first order, §10.3(c)]. Weighting effect = A3 − A2 (the rule); scale effect = A2 − A1 (reported; D3's question, not settled here); memory vs SOAP = A1 − A0 (reported).
+- **Printed:** per tensor g*_I, g*_{G̃,c}, g*_{G̃,c*}, c, c*; g*_I beside F5's range and OH1 v4's CE ppool readings (flag a mismatch beyond the half-split error); real-loss decreases on A, paired differences and SE; Φ₁'s predicted excess per arm (validation, R-H3); uᵀGu > 0 per scored step (H3).
+- **R:** each step's rough R estimate r_lin (F21 method; a labelled estimate, R not the focus, L401) is printed; a step not shown inside by it is "left R or unclassified"; a non-finite loss stops the run and is classified (L387, L390).
+
+## Predictions (proposer, facts-based; theory admin's in its note)
+- At the late states: g*_{G̃,c*}/g*_I in [0.5, 1.5] at ≥ 2 of 3 (60%); weighting effect < 20% of A2 at ≥ 2 of 3 (60%), so stage 2 not opened (60%). Scale effect A2 − A1 > 20% of A1 at ≥ 2 of 3 (55%; F3/F16 SOAP short of its line optimum). Φ₁'s ranking of A2 vs A3 matches the real loss at ≥ 2 of 3 (65%).
+
+## Cost and where it runs (1 F = 1.51e8 flops, FL1)
+- Replay to 550: 2.3e3 F. Per state: x on D 96 F; least-squares projection ≈ 250 G-products on 1024 rows ≈ 2.4e4 F; per batch reading 3 F + G-products on D ≈ 100 F + four scorings on A 128 F ⇒ 64 × 231 ≈ 1.5e4 F. Four states ≈ 1.6e5 F; **total ≈ 1.6e5 F ≈ 2.4e13 flops**; wall ≈ 15–25 min on one A100 (F20: ≈ 26 s per 250-product solve on 1024 rows; SOAP replay ≈ 50 s per 600 steps). Wall time is not a flop count.
+- **Login-node GPU (CHARTER L412, 357046c): "Signed runs small enough for a shared login GPU run there through `node/login_run.sh`-style wrapping (the lane's check_repro, then runq with a lane lock), on whichever login node has a free GPU; a node is requested only for work that needs it."** D4 is such a run; the coordinator runs it after the owner's yes (L411). No node.
+
+## RUN PLAN (dependencies are code rules)
+1. `d4_smoke_cpu` (login node, `env CUDA_VISIBLE_DEVICES= YDEV=cpu`, thread-capped): 20-step replay with and without hooks (held-out at k = 10, 20 identical); the target and projection code on 2 batches at k = 20 with small sets; pass `SMOKE OK`; stop `INVESTIGATE`, `FAIL`, non-finite. Scored and a RUNS row before any GPU.
+2. The lane's `check_repro` on the login GPU (REPRO OK, L412), then `d4_repro_ce`: replay with saves; pass `REPRO OK` (pinned values above); stop on mismatch.
+3. `d4_onestep_ce` (only if step 2 printed `REPRO OK`): pass `D4 ONESTEP DONE`; stop non-finite; `INVESTIGATE` if x's half-split error > 10% of ‖x̃‖, G's > 20%, the normal-equation residual > 0.1, or ‖(I − Π)x‖/‖x‖ > 0.05.
+Code: new `bench/d4_onestep.py` (reuses a1late_state.py's loop and bso.py readings), md5 at commit; code audit and the theory admin's R-H1b trace against §10.3(b)–(c) before any GPU. Output to $SCRATCH/hn_logs/bso_D4/.
+
+## Problem set and labels
+- Synthetic bench, CE. MSE after MSEgap (arm B's states). BENCH2: the same one-step test on CIFAR-100 and the FineWeb-Edu LM once BENCH2's tuned SOAP and states exist.
+- Labels: 1 seed, 4 states (3 in the rule), CE, single-problem, preliminary; an oracle-quantity comparison (same oracle quantities in every arm), expected but not proved to bound what an estimator of either target can buy on the real loss. Constants disclosed: |B| = 32, 64 batches, sets D/A 1024 each, seeds above, 20% threshold, c* rule.
+
+## Lookups
+- Theory: MEMORY_GAIN Thm 5, §10.2–10.4 (10.4(a) for diagonal W only); DESIGN M2, M3, O1–O4; ESTIMATORS E1, E9, E10; BEST_STEP §7, §8 L189/L191; CHARTER L401, L404–L412. New mathematics: none.
+- Facts: F3, F5, F10, F16, F20, F21; OH1 v4 CE; requests R5, R10. Tried before: OH5, OH1-r3, OH1 v4, OH1 v5 (held), MSEgap. Movement: new item, child of DSCOUT; stuck loop: no.
+
+## CHANGES (rev 2, from rev 1 abf9c962)
+1. STRUCTURAL (tm3 S1, km2 1): the step scale c is in every target (§10.3(c)); c's values printed; ratio prediction restated.
+2. STRUCTURAL (tm3 S2): arms A0–A3; the rule reads the weighting effect A3 − A2 at a common oracle scale c*; scale and memory effects reported separately.
+3. STRUCTURAL (tm3 S3, R-H7): x, G and Π on one set D; least-squares projection with range and normal-equation residuals and INVESTIGATE markers; P7 item-2 why-task cited.
+4. STRUCTURAL (cm S1): §10.4(a) restated as a diagonal-W statement; the Cov_S readout removed.
+5. STRUCTURAL (self-check, late states): four states; the rule uses the three late ones; k = 150 reported only.
+6. WORDING: CE G as Gauss–Newton (tm3 W1); "upper limit" reworded (tm3 W2, cm W2, km2 6, am2 W2); A0 arm and OH5 step 1 (tm3 W3, cm W1); "informs OH1 v5's settle item" (cm W3); g*_I beside F5/OH1 v4 (km2 2); cost corrected for the projection (km2 3); F5/F20 labels, R5, R10 (km2 4); TF32, set md5s, overlap check, k = 550 replay identity (km2 5); Σ̂ as the within-state estimate, χ not used (km2 6); login-node GPU per L412 with the owner's yes, check_repro on the login GPU (am2 W1, W3).
