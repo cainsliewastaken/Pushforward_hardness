@@ -144,3 +144,31 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P7i2 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H0b
 ROW: PASS
 SIGN gate=P7i2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Knowledge row on P7i2 rev 1.5 (knowledge_admin:km3, fork of the calibrated master, 2026-11-30)
+RULES_AT: e804811 HEAD: ec80287 FRAME_DIFF: read (CHARTER appendix since e804811: closed admin moves work into active; restart line ~400k; one node runs code / GPU node rule in the owner's wording; admin quality; one theory admin; self-dependent estimates flag-then-judge. None changes this row's items; the GPU node rule bears on the cost, checked below.)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_2018_active-admin_P7i2-lag-convergence-why-rev1.5.md md5 1b276ac94b72b0848569c2635efb4a59 (verified with md5sum)
+- **R-H0p (whole rev 1.5): PASS** on this row. Per-step cause first (tm5: τ = 1e-4 measured the damping, the target, at k = 500). k = 500 is cited as a preliminary descriptive reading only, not re-read under the new rule (post hoc excluded). Non-finite → INVESTIGATE exit 8, never rewritten. 0.2 is a disclosed interim threshold, and the decision is conditional on it. u_L(δ) is a labelled stand-in.
+- **k = 500 numbers (CHANGES 2), all match** solve.log ($SCRATCH/hn_logs/bso_P7i2/solve_k500/solve.log md5 a5b1f3109b87148d01e23513980e745b; out/results.json a601192afaeb29f036641d2b69313080):
+  - τ = 1e-6: ê(5) 0.12545 (L129), ê(10) 0.55523 (L96), ê(30) 0.93024 (L202), baseline ê(0) 0.000843 (L63, L214).
+  - τ = 1e-4 baseline 0.30504 (L137, W12-excluded per L211–213).
+  - Iterations 2324–2693 and legs 415–457 s (L63, L96, L129, L202); replay 23.3 s (L17); 1.95e14 G-product flops in 2399 s (L215); q 0.0596 / 0.0768 / 0.1331 (L211–213).
+  - Labelled preliminary and descriptive only.
+- **k = 400 state (CHANGES 2): NOT_MEASURED holds.** θ_400 is replayed from the published-SOAP CE run (rate 0.025, seed 5, K 600), as item 2 did. Item 2 holds ḡ (m-K) and the replay check at k = 400: results.json item2/400 (md5 31fc66ff…, keys gbar, replay_check), item2.log L318 (L_D 2.6399560149, rel 0) and L321 (m-K). Item 2 at k = 400 has only undamped CG (L = 0 converged at 628 it, L331; lagged capped). No damped u_L(τ) or ê(L, τ) at k = 400 exists anywhere (RUNS p7r5_item2 L447, p7i2_solve_k500 L512; P7/P7i2 notes). Not a repeat.
+- **Cost (CHANGES 4): PASS.** From k = 500's measured legs (≈ 0.17–0.18 s/iteration including root tests):
+  - t6 = replay + d + λ_max ≈ 3 min, + 4 legs ≈ 29 min, + 2 re-reads ≈ 4 min (k = 500: 114 + 130 s) → ≈ 36–40 min.
+  - t3 = 3 legs at ≈ 1.8× iterations ≈ 13 min each, + replay ≈ 1 min → ≈ 40 min.
+  - Each expected label is under the ~1 h login-GPU class. The cap-bounded worst cases (94 and 77 min) exceed it, but the 60-min timeout rule makes a cut leg unresolved, never read. The total ≈ 4e14 flops matches 2 × 1.95e14.
+- **Row:** R-H0b NOT_MEASURED (k = 400 decision quantity); R-H0b+ N/A (no design estimator against a fact); R-H2 PASS (ρ̂ is not read as R); R-H11 PASS (1 seed, 1 state, CE, preliminary); R-H12 PASS with wording; R-H14 PASS (new state, new rule); R-S1 PASS; R-S2 PASS. STRUCTURAL: none.
+- **WORDING:**
+  - K-W17: cite the k = 500 sources by md5 and line (solve.log a5b1f310…, results.json a601192a…; L63/96/129/202/214), not by path only.
+  - K-W18: name item 2's k = 400 inputs: results.json item2/400 gbar and replay_check (31fc66ff…), item2.log L318/L321.
+  - K-W19: the RUNS row for p7i2_solve_k500 (L512) is an auto row with no numbers; cite the log, not "RUNS row" (the knowledge read is pending, held while a run chain starts).
+- **Knowledge debt (not written here):** the knowledge read for RUNS L512 waits. At this audit, s5c_readout13_ce_s5's gate check was running, so no RUNS write was made.
+
+QUOTE: bs_optimizer/knowledge/RUNS.md | P7 rev 5.1 item 2, CE, published SOAP 0.025, seed 5, states k 500/550 (rule) and 400 (reported)
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), read at one new state under a rule fixed before its data.
+R-H0b: NOT_MEASURED
+SIGN gate=P7i2 role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km3 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0b
+ROW: PASS
+SIGN gate=P7i2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
