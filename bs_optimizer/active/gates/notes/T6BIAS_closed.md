@@ -300,3 +300,37 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0c
 ROW: PASS
 SIGN gate=T6BIAS role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 1.5 confirmation (closed row), 2026-11-30, contract md5 21c51025a6e99698e7f486db1f213bb8
+RULES_AT: 1919c28 HEAD: 751dc21 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md md5 21c51025a6e99698e7f486db1f213bb8
+Scope: item 2 (answers my R-H6(c) note for the theory and active rows) and R-H0p on the whole of rev 1.5; the rev 1.4 closed PASS (L243-302) otherwise carries. Diff 1d91e18a -> 21c51025 read in full.
+
+### R-H0p (whole revision)
+- Object: the estimator's own early bias against Thm 3(i)'s target for the gain the run used, read signed (L9-L11); the bootstrap is labelled a truncation (iid within window, O(T^-2); accuracy about 0.002-0.003, boot14) with a clip-understatement label (L18-L19). No realised-loss claim, no bar (the fixed 0.1 is arm 2 of the signed OH1 v4 design, read through OHCE), no section 8 claim, no distributional form (t factors at the stated dof are a stated convention). PASS.
+- Rule 3 (tm5 S6, theory area): two-sided t at dof, floor 0.003 = the bootstrap's accuracy, disclosed (L15, L28); "not decidable" is a third outcome and, for MSE, explicitly leaves the WHY-OPEN open (L28). Nothing reads "not decidable" as "no effect" (R-S2 / D4). PASS (see W14 for CE).
+- Rule 4 (L29): one-sided t2,0.95 = 2.92 against 0.022 / 0.11; "between" is a reported outcome that keeps both accounts open. PASS.
+
+### Item 2 (cut-offs as conventions): CONFIRMED
+- L14 states 0.1 and 0.5 of gap_low as "disclosed conventions, not derived constants", gives their reading, and says the signed share m/gap_low with its t2 SE interval is printed in every outcome and is what OHCE carries; the cut-offs only label it, and an interval containing 0.022 or 0.11 reads "near cut-off" = between. So the decision OHCE carries does not depend on the conventions (charter section 5.4 interim test, disclosed), and A/B/between are labels, not closures or adoptions (R-H9 PASS). Outcome A stays "ruled out, preliminary; CE 3 seeds" (L11).
+
+### Scan of the 1.4 -> 1.5 diff (closed area)
+- No new arm, state or run; the new citations (T6BIAS14_check boot14.py abff0c0d, clipfrac.py d9a9f869; T6BIAS_theory.md round 5 ea91b92) are tm5 feasibility checks, cited as preliminary (L33, L47). Not a repeat (R-H0c, R-H5 PASS).
+- No closure or shelving language; no STATUS movement (R-H9, R-H14 PASS). Lookups updated with the new check files (L46-L47); accurate as far as read.
+- Seed labels: CE 3 seeds, MSE dof 1 "weak and preliminary" (L28, L29) (R-H11 PASS).
+- CHANGES (L50-L54): items 1-3 STRUCTURAL (rule 3, item 2, predictions), item 4 WORDING; classification correct.
+- W12 (MSE dof 1 weak and preliminary; MSE WHY-OPEN stays open): APPLIED (L28). W13 (T printed for k < 52): APPLIED (L18).
+
+### Findings
+- No STRUCTURAL finding.
+- W14 WORDING: rule 3's "not decidable" says only that an MSE result leaves the MSE WHY-OPEN open (L28); say the same for a CE "not decidable" (the CE WHY-OPEN also stays open; never read as "meets").
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md | disclosed conventions, not derived constants
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md | What OHCE carries does not depend on them
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md | an MSE "not decidable" leaves the MSE WHY-OPEN open
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md | Outcome A** (estimator ruled out, preliminary; CE 3 seeds)
+DECISION: whether the estimator's own early bias can account for the early gain gap (arm 1's noise-corrected d_g at k ≤ 100: 0.221/0.338/0.281 above the fixed 0.1, seeds 5/6/7).
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0c
+ROW: PASS
+SIGN gate=T6BIAS role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
