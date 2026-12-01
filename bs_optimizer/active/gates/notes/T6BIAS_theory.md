@@ -59,3 +59,50 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=94ff29b6221df03381326d84a4318241 items=R-H0a
 ROW: FAIL
 SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=94ff29b6221df03381326d84a4318241 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+## Round 2 — T6BIAS rev 1.1 delta (theory_admin:tm5 fork, 2026-11-30)
+RULES_AT: cb34432 HEAD: 8f81918 FRAME_DIFF: read (CHARTER +1 line, published-optimizer rankings are not results; not touched)
+RULINGS:
+- L21 "The infinite series is the result; no partial sum is a result." — obeyed: Thm 3(ii)/(iv) are named first-order forms (contract L25).
+- L23 "No distributional form (no Gaussian) is assumed." — obeyed: moments only.
+- L191 "Anything about more than one step or about the final loss." — obeyed: "A one-step estimator property per tensor and phase ... not a multi-step claim" (L37).
+DECISION: whether early-phase readings may treat ppool's g_t as unbiased, or must carry the measured total offset as a stated error (OHCE, MSEgap, OH1v5).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1759_active-admin_T6BIAS-corrected-readout-rev1.1.md | M = max(3T, 30), capped by the phase; this is stated.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1759_active-admin_T6BIAS-corrected-readout-rev1.1.md | with SE by block bootstrap over steps (blocks ≥ T + 2M, 200 resamples, seeded).
+
+### R-H0p (whole revision) — PASS
+Readout restated: per tensor and phase, mean over steps of gw_t − R_ref,t, R_ref a ratio of sums over two disjoint flanks centred on the estimator window's effective time; a one-step estimator property, labelled as such; lag reported separately; early steps flagged and read as total offset ± SE. No theory object treated as a design option; no estimate questions a definition; no reference optimizer; nothing multi-step called theory.
+
+### S1 (rev 1) against the diff — centring RESOLVED; the M rule fails (new S3)
+- Centring re-derived: left flank t−T−M..t−T−1, right flank t..t+M−1; their joint mean time is (2t − T − 1)/2 = t − (T+1)/2, the window's effective time (L13). Linear drift cancels exactly with equal flanks. Lag reported separately, not netted (L17). Disjointness stated (L14). RESOLVED.
+- am3's question, M = max(3T,30) against "bias < tolerance": checked on the saved logs (T6BIAS11_check/mcheck.py d959781f, out 4fc2eca2; curv2.py 692f9dd3, out 77c2572e; CE s5–7, MSE s5–6, arm 1, all 20 tensors):
+  - Reference ratio bias at 2M readings (Thm 3(ii) first order, uncorrected): median ≤ 0.0012, max 0.0023 per tensor-phase. Below half of 2 SE (≥ 0.0015) except a few MSE early tensors. This side MEETS.
+  - Second-order drift over ±M (not cancelled by symmetric flanks): |a₂·mean(s²)| from a quadratic fit to gw over the span: median 0.009–0.019 CE, 0.020–0.025 MSE at k > 100 (q90 up to 0.04); an independent smoothed-flank proxy gives the same order (0.0075–0.021 median). This is at or above the decision's 2 SE ≈ 0.003–0.01 and is neither printed nor bounded by the contract. M = 3T is too long on the curvature side.
+  - Feasibility: full equal flanks inside the 600-step run exist at a median 0.34–0.38 of late CE steps (min 0.17), 0.00 of MSE k ≤ 100 steps; inside the phase bins almost none (CE > 300: 0.00). "Capped by the phase" is undefined: capping breaks equal flanks and with it the linear-drift cancellation the readout rests on.
+  - Block bootstrap: phase length ÷ (T + 2M) = phase/7T has median 0.70–0.84 blocks per late CE phase (min 0.33), 0.28–0.43 MSE early. With fewer than one block the bootstrap SE does not exist; it needs ≳ 10 blocks.
+
+### S2 (rev 1) against the diff — RESOLVED
+Early steps (k ≲ 52) flagged; read as total offset gw_t − R_ref with SE, not against 1e-3 (L19–22); any non-"meets" outcome carries the offset as a stated error (L8). The k = 2–51 treatment is stated (L21). Note its SE inherits S3's bootstrap problem.
+
+### New S3 — STRUCTURAL (R-H2a, R-H3, R-H1)
+The readout's error budget is incomplete and its SE is not computable as specified, exactly where the decision is read:
+1. The second-order drift term over ±M (measured 0.009–0.025 median) exceeds the tolerance and is not in the readout.
+2. Equal flanks are infeasible for most late and early steps ("capped by the phase" undefined).
+3. The step-block bootstrap has < 1 block per phase.
+Fix (any equivalent):
+- Choose M per tensor-phase to balance the reference ratio bias (∝ 1/M) and the second-order drift (∝ M²), e.g. M = T to 30, and print both terms; or fit and remove the quadratic drift over the span and print the fitted term as an error.
+- Where equal flanks don't fit, use unequal flanks weighted so the weighted mean time equals t − (T+1)/2 (linear drift still cancels), or exclude the step; print coverage per tensor-phase. Define phases as reading bins only; flanks may cross bins.
+- Replace the step-block bootstrap with the first-order analytic SE of the linear functional gw_t − R_ref (readings uncorrelated across steps, Thm 3(ii)'s own hypothesis; per-reading variance from the logged per-step ν² and ς̂²), or bootstrap over tensors/seeds; state the minimum block count (≳ 10) if a block bootstrap is kept.
+
+### Row
+- R-H0 PASS (Decision with effort and reason L9; Needed? L24–28; Lookups L50–55). R-H00 PASS on effort; FAIL via S3 (precision 2 SE not reachable as specified).
+- R-H0a: PARTLY_ANSWERED (Thm 3(i) target exact; (ii), (iv) first order; the readout is a computation). Prediction: unchanged (L40–44); with S3's curvature term, "meets" late is decided by the larger of 2 SE and the drift term.
+- R-H1 FAIL (S3: readout object includes an unaccounted second-order term). R-H1b PASS as planned (fields by schema index; guard kept). R-H2 N/A. R-H2a FAIL (S3). R-H2b PASS (the why-task routes the original misses; original SCORED lines stand, new labels t6bias_ce/mse, L4). R-H3 FAIL (S3: second-order drift not stated). R-H6 PASS (M disclosed as the proposer's choice; it now needs derivation since the decision depends on it, S3). R-H7 PASS. R-H8 PASS. R-H11 PASS (CE 3 seeds, MSE 2, preliminary, L37). R-H14 PASS.
+WORDING: W5 print the reference ratio bias and the drift term side by side per tensor-phase (L15 promises only the first).
+Checks: $SCRATCH/hn_logs/held/masters/theory5/T6BIAS11_check/ (mcheck.py d959781f, mcheck_out.txt 4fc2eca2, curv2.py 692f9dd3, curv2_out.txt 77c2572e).
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=6574a4d8f92ab44651cdc87f8424d9cc items=R-H0a
+ROW: FAIL
+SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=6574a4d8f92ab44651cdc87f8424d9cc items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
