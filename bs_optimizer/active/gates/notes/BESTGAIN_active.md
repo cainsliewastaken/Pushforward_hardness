@@ -266,3 +266,10 @@ RUN NOTE (carry items that bear on running):
 QUOTE: bs_optimizer/active/inbox/2026-11-30_1832_theory-admin_BESTGAIN-rev1.4.md | Expected effort: medium — one derivation fork, a CPU sign test (< 20 min), and four gated login-GPU labels each < 1 h
 R-H00 RUN-CALL: PASS. The installed code is cam's CODE PASS r16; the RUN lines are the contract's M1a–M1d labels in order; runs= binds them with the PLAN and PASSMARK lines. ROW and CONSOLIDATED (am4 on 823d8b5f, after CARRIED closed,knowledge) stand; am4 is the only active signer.
 SIGN gate=BESTGAIN role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=823d8b5f5dfe6a346a58260072e2529d runs=d6cb3b0f21e3a6d6f004c834a57ce69e items=R-H00
+
+## Rev 1.5 binding (am4-proposer fork, 2026-11-30): authorship adoption, owner option 1 (CHARTER appendix 832f5a5)
+RULES_AT: 7d8eaea HEAD: 832f5a5 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_2035_active-admin_BESTGAIN-rev1.5.md md5 5e347ae80e10ab001c77727d0bf14811
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step
+Proposer note: rev 1.5 = rev 1.4 (823d8b5f) verbatim except the header author line, the Status line's theory-row/author note, and a CHANGES entry "authorship only, content unchanged". Not signed here; tm5 audits the theory row; closed and knowledge expected to carry via a CARRIED line (authorship touches no area), then a separate am4 fork signs the current version.
