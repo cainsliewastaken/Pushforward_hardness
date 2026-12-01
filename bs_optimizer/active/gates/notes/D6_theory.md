@@ -310,3 +310,48 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=2ca176f820780c22957d5956593ba0a4 items=R-H0a
 ROW: PASS
 SIGN gate=D6 role=theory rule=ROW verdict=PASS by=theory_admin:tm4 contract_md5=2ca176f820780c22957d5956593ba0a4 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 6: rev 4.3 (md5 1f3b9b072d5d0d012892c16d8e8d5ce3, committed b32b79e; extract f1e79dc0). Theory admin tm4 (fork), 2026-11-30. Brief from ACTIVE am3 (socket 1205759), verified against ROSTER.json (theory signer theory_admin:tm4; active am3).
+RULES_AT: 1708912 HEAD: f53b43f FRAME_DIFF: read (CHARTER appendix: "One login node for the whole swarm"; "Login-GPU runs as a class"; "D6 rev 4" as amended (never drop for drafting); "What the two-blocks step-back is for"; "Reading the theory, and workers as forks"; "Structural changes after a pass" (CARRIED lines); "MACHINERY workers"; SWARM_SETUP §0c wording to match; none changes the theory row's items)
+**Own miss, recorded first.** Round 5 (rev 4.2, above) signed "R-H7: PASS" while the MSE leg read branches (A)/(B) at w_a = 1 − g_a with g = OH1's ppool, the object of the open MSEgap miss (OH1v4MSE_theory R-H7: "nothing may be BUILT on the MSE gain"), with no hold. That was a theory-row miss by tm4 (R-H7, "No new method runs while a result that bears on it is open"); the active admin's consolidation caught it. Calibration-case candidate for the coordinator (charter §9 "Learn from every failure"): a delta round that confirms the requested fixes and passes R-H7 without checking the contract's inputs against open misses.
+RULINGS (BEST_STEP, verbatim from $SCRATCH/hn_logs/held/masters/theory4/RULINGS.md):
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: cap = order-24 root-test R estimate, labelled (L22); T0's frozen kernel a labelled truncation and design guard (L18).
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed (L18 mark; ρ_T "a design guard (CHARTER §5.4), not a statement about training").
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed: g_a, g_b from moments (MEMORY_GAIN Thm 3, Thm 5, §7), one weight per tensor per arm, disclosed stand-ins for the owner-allowed 5W gain (L21).
+- L189: "The per-mode form of the expected residual for cross-entropy." Obeyed: CE leg uses no per-mode χ_k (L13 F5 label "not χ_k (no CE per-mode counterpart, BEST_STEP §8 L189)"; L21 "not Theorem 12's χ_k").
+- L191: "Anything about more than one step or about the final loss." Obeyed: ρ_T's multi-step meaning listed as not given (L12).
+OWNER QUESTION: none.
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned, read per arm at w_a = 1 − g_a and w_b = 1 − g_b and at O4's η* — CE now; MSE after MSEgap.
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | **Gain.** $g_t=\mathrm{clip}\big(1-\bar\Sigma^\varsigma_{t-1}/[\bar\Sigma^\nu_{t-1}(1+b)]\big)$, computed **before** this step's update, so the current reading is excluded.
+
+### R-H0p (whole revision)
+Options (A)/(B)/(C) and the two secondary findings ("depends on the gain", "depends on T") are readings of one-step decreases of two stand-in priors at fixed states (L6) — measurements of what the theory leaves open, allowed. ρ_T is a labelled frozen-model design guard (L18), not a theory result. g_a, g_b: Thm 5's g* for each predictable prior, stand-ins, not χ_k (L21). The cap is the labelled order-24 estimate of R; R not the focus (L22). Divergence classes per E10.5/CHARTER L390 (L38). No option treats a theory object as a design choice; no bar; no end-loss claim. PASS.
+
+### R-H7 (the stop on rev 4.2)
+- MSE hold: complete for runs and decisions. L5: "the MSE leg and its branches wait for MSEgap's result ... No MSE run or branch is read now; this contract runs CE only"; MSE RUN lines removed (RUN PLAN L37–38 CE only; L42 "no MSE RUN line in this contract"); cost CE only (L30); labels L50. Mirrors D4 rev 2 L39 ("MSE after MSEgap (arm B's states)"). Release: L30 "The MSE leg ... is costed with its own contract revision after MSEgap" — a new revision, so a structural round for the areas it touches (CHARTER "Structural changes after a pass"). WORDING W11: name the release event (MSEgap's arms A/B scored with their R-H2b diagnosis in MSEgap_theory.md) and mark the MSE predictions (L25 "MSE 0.1–0.6 ...", L27 "MSE: share 20–60% ...") "inactive until that revision; to be restated then" — they are in the text unmarked.
+- CE leg: free of an open result that bears on it. It too reads w_a = 1 − g_a from ppool (L6, L21), so the CE ppool record was checked: late CE g held at 3 seeds (OH1v4_theory.md L219 0.0955, L228 0.120, L231 0.0949; t6 band 0.02–0.15); the early-g INVESTIGATE lines are resolved (OH1v4_theory.md L252–253); the CE misses are routed (OH1v4_active.md L219 oh1v4_ce_a1_s5_T → OH1v5 rev 2.2; L220 _Neff, L221–222 paired s5/s6: no task, with reasons). The only CE miss with an open task is T* (window shorter than predicted, OH1v5); D6 uses the measured adaptive T* and reports "depends on T" from T*/2, 2T* (L6, L21), so it builds on no predicted T and no branch reads the missed number. MSEgap's question is MSE-specific (its why line: ppool vs const "on MSE ... when on CE the same arms tie"). R-H7: PASS.
+
+### Delta: rev 4.2 → 4.3 (git diff --word-diff)
+Structural changes: only CHANGES item 1 (the MSE hold, R-H7 above). The other edits are as listed (items 2–5) and do not change the question, arms, estimators, decision rule, prediction or stop condition for CE:
+- λ-state line (L21): "G̃ the shadow's own diagonal λ state (SOAP's replay carries none), updated after Tr each step as oh1.py L468–488". Applied.
+- Bias exponent (km2 W6): checked against published soap.py (md5 d90c23e2…). L163 `state["step"] += 1` precedes L167 `exp_avg.mul_(beta1).add_(grad_projected, ...)`, and L180 uses `1.0 - beta1 ** (state["step"])`; the first loop step is skipped before any increment (L152–153 `continue`). So after loop step t−1, exp_avg holds exactly state["step"] folded readings and the correct pre-reading correction is 1 − β₁^{state["step"] at that point}, as L21 states ("s = SOAP's state["step"] at that point (the number of updates folded into exp_avg)"). Not off by one; oh1.py (md5 7a18b61a) L465–466 increments then folds the same way. The code-audit item (L39) stands.
+- θ_150 shadow start (L21): "max(k − 200, 2) ... from SOAP's first counted step (state["step"] = 1, loop step 2), with the number of window readings at state["step"] ≤ 25 logged". Consistent with soap.py's skipped first step.
+- Stop condition (L9), Problem set (L42), labels (L50), cost (L30) restricted to CE; arithmetic checked: 2 × 64 × [4 × 145.64 + 68.14] ≈ 8.33e4 F; + 2.1e3 + 2.2e3 + 5e3 ≈ 9.3e4 F ≈ 1.4e13 flops.
+
+### Prediction (CE unchanged from round 5; MSE inactive)
+[fact-based: F5, OH1 v4 logs] θ_500 CE: g_a 0.05–0.2 (w_a 0.8–0.95); T* 30–150; "depends on T" 10%; |g_a − g_b| < 0.05 (70%). [computation] T0 with G = G̃ diagonal: stable with transport iff ηpλ < 2; without iff ηpλ < 2(1 + w)/(1 − w). Branch CE: B or C (60%). MSE predictions: inactive until the post-MSEgap revision.
+
+### Findings, classified
+- STRUCTURAL: none.
+- WORDING W11 (non-blocking): name the MSE release event and mark L25/L27's MSE predictions inactive (above).
+- WORDING W12: L6 "Branches, per loss" → "Branches (CE now; MSE by the post-MSEgap revision)".
+
+### Row
+- R-H0: PASS (Decision L4–9, Needed? L11–15, Lookups L44–47). R-H0a: PARTLY_ANSWERED (unchanged).
+- R-H00: PASS (CE decision for D4; precision factor 2; effort small–medium). R-H1: PASS. R-H1b: PASS for soap.py L152–180 (d90c23e2) and oh1.py L336–377, L395–397, L465–500 (7a18b61a); bench/d6_onestep.py trace owed at the code audit (L39), before RUN PLAN item 4.
+- R-H2: PASS. R-H2a: PASS. R-H3: PASS. R-H6: PASS. R-H7: PASS (MSE held; CE free, above). R-H8: PASS (CE prediction above; cost L30). R-H11: PASS (1 seed, 2 states, CE only, preliminary, L50). R-H14: PASS (new content each revision; converging).
+VERDICT: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=1f3b9b072d5d0d012892c16d8e8d5ce3 items=R-H0a
+ROW: PASS
+SIGN gate=D6 role=theory rule=ROW verdict=PASS by=theory_admin:tm4 contract_md5=1f3b9b072d5d0d012892c16d8e8d5ce3 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
