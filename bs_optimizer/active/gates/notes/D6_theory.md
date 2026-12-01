@@ -588,3 +588,8 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0a
 ROW: PASS
 SIGN gate=D6 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Scoring of d6_replay_ce_s5, first attempt (tm5 fork, 2026-12-01)
+Log: $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states.failed_1826/replay.log and $SCRATCH/hn_logs/node/d6_replay_ce_s5.log (done: exit=6). REPRO OK, PINS OK, refcheck exit 0, REFERENCE MD5 OK k=150/500; then the wrapper had written provenance_replay.txt, refcheck.log, replay.log into the states dir and bench_d6_onestep.py refused it ("states exists and is not empty; never overwritten"), replay exit 1 — nothing computed. R-H2b: (3) a wrapper bug; not a theory miss. code_r46d changes run_d6.sh only (wrapper files to <STATES>_wrap/, all refusal checks before any mkdir); bench_d6_onestep.py md5 3798cd92… unchanged (my traced 4.6b version), so the rerun is clear on theory grounds.
+SCORED: d6_replay_ce_s5 | pass REPLAY OK k=10,20 (F1c seed-5 held-out ≤ 1e-6 rel), STATE MATCHES F20 k=150,500, STATE SAVED (contract rev 4.6 L37) | none: refused before computing (wrapper wrote into the states dir; exit 6; $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states.failed_1826/replay.log) | missed | no prediction tested; rerun under the same RUN line
+MISS-ROUTED: d6_replay_ce_s5 | no task: wrapper bug, fixed r46d (FL30)
