@@ -482,9 +482,9 @@ For W = G⁺, w_q = 1/λ_q on λ_q > 0 and w_q = 0 on null(G). So g\*_{G⁺} < g
 
 **Merge record.**
 - Source: `inbox/merged/2026-11-30_1915_theory-admin-tm5_bestgain-derivation-rev2.md` (md5 6d0e2b5614469013698f370b5d2c9e93), revising `inbox/merged/2026-11-30_1905_theory-admin-tm5_bestgain-derivation.md` (md5 7a7bb96e5ef285e8a4f78302551c7b6e). Writer: theory_admin:tm5 (fork, as BESTGAIN's proposer).
-- Check: theory_admin:tmB (the separate theory instance; charter §9, signer ≠ author), `$SCRATCH/hn_logs/held/masters/theoryB/bestgain_check/VERDICT_bestgain-derivation.md` (md5 2a0bb61604cbf33b145360ee10c3bb87): rev 1 CONFIRMED WITH CORRECTIONS (7 items, all applied in rev 2); rev 2 CONFIRMED WITH CORRECTIONS R1–R3, "mergeable once R1–R3 are applied, with no new check needed".
+- Check: theory_admin:tmB (the separate theory instance; charter §9, signer ≠ author), `$SCRATCH/hn_logs/held/admins/theoryB/bestgain_check/VERDICT_bestgain-derivation.md` (md5 2a0bb61604cbf33b145360ee10c3bb87): rev 1 CONFIRMED WITH CORRECTIONS (7 items, all applied in rev 2); rev 2 CONFIRMED WITH CORRECTIONS R1–R3, "mergeable once R1–R3 are applied, with no new check needed".
 - Corrections applied here, worded as tmB stated them: R1 (§11.2, which root is g°), R2 (§11.3, when J̄′(g°) = 0; the boundary case), R3 (§11.4, Σ_F's dependence on the targets; plug-in replacement by E[Σ_F | 𝓘_{t−1}]; E[s₀] in the sign condition). No derived form changed.
-- Cap: the design's scale uses the TWO-SIDED cap cap2 (oh1.py L1075–1078). Ruling that BESTGAIN rev 1.4's min(η*, cap) text is a wording fix plus a code instruction, confirmed by tmB: `$SCRATCH/hn_logs/held/masters/theory5/cap2_ruling.md`.
+- Cap: the design's scale uses the TWO-SIDED cap cap2 (oh1.py L1075–1078). Ruling that BESTGAIN rev 1.4's min(η*, cap) text is a wording fix plus a code instruction, confirmed by tmB: `$SCRATCH/hn_logs/held/admins/theory5/cap2_ruling.md`.
 - Used by: BESTGAIN (`../active/inbox/2026-11-30_1832_theory-admin_BESTGAIN-rev1.4.md`, md5 823d8b5f…).
 
 **What it is NOT.**

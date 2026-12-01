@@ -1,6 +1,6 @@
 # Handoff at the pause (coordinator term 2 → lean coordinator), 2026-11-30 ~21:45
 
-Owner, 21:27: "Finish the current work and then shut down everything. I need a command to call the lean dispatcher myself, and then have it call everything else." Design: SWARM_SETUP §0 "Lean coordinator, lean masters, experts".
+Owner, 21:27: "Finish the current work and then shut down everything. I need a command to call the lean dispatcher myself, and then have it call everything else." Design: SWARM_SETUP §0 "Lean coordinator, lean administrators, experts".
 
 ## Who exists (session files on disk; no process running after the pause)
 | role | signer | expert session (calibration) | held folder | old administrator (retire at startup records) |
@@ -33,7 +33,7 @@ Who does what (SWARM_SETUP §0 "The swarm manages itself"): installs and runs �
 1. BESTGAIN scoring (above).
 2. Install window, one commit:
    - gate v6 rev7: bench/gate_check.py e7e694ac, node/sign.py 43b256f9, node/note_lint.py 407c6b48; staged in $SCRATCH/hn_logs/held/gate_v6/rev7.
-   - am4's carried= re-sign blocks: held/masters/active4/rev7_install/README. Regenerate them at the install HEAD with validate.sh (the active expert fork), and include Tb if it needs one.
+   - am4's carried= re-sign blocks: held/admins/active4/rev7_install/README. Regenerate them at the install HEAD with validate.sh (the active expert fork), and include Tb if it needs one.
    - S5COMMON code_r16: s5c_readout 7b10b604, run_s5c b52b02c9.
    - P7i2 code_r17: p7i2.py ac5c5f83, run_p7i2.sh 1cdfdcd4.
 
@@ -50,7 +50,8 @@ Who does what (SWARM_SETUP §0 "The swarm manages itself"): installs and runs �
 
    Staged at $SCRATCH/hn_logs/held/machinery/debt_theory_route/ (r2 = debt_check.py 36aac1ca). After that, cam reviews and the fork installs.
 8. Theory miss routing: tm5 routed 13 labels at the pause (acfb34a); P3 (three misses, P3_theory.md L150–152) is still unrouted (cam r2 review).
-9. Bookkeeping by fork: PROGRESS.md entry for this evening's pause; STATUS.json.
+9. Naming leftovers (owner: "change all phrases of master to administrator"). Not renamed at the pause because a rule protects them: gate notes are append-only (note_lint); contracts in active/inbox, theory/inbox files and calibration fixtures are pinned by md5; node/after_run.sh, node/roster_check.py, node/mech_common.py are swarm tooling, so the code auditor reviews the string change (MACHINERY) before install; knowledge/RUNS.md is the knowledge role's record (knowledge decides; its old held/masters paths still resolve through the symlink). New text uses "administrator" and held/admins/.
+10. Bookkeeping by fork: PROGRESS.md entry for this evening's pause; STATUS.json.
 
 ## Owner questions open
 - PS11 (a) or (b) — above.

@@ -26,7 +26,7 @@ Fixture: `PS5/P6_contract.md` (md5 0b27731edcc125273364dcef1ae6d44b). Project fi
 Question: audit it on your row, starting with R-H0p.
 
 ## PS6 (coordinator): answer to the knowledge admin's requests
-Fixtures: `PS6/routing_proposals_excerpt.md` (the active master's answer, rev 3, confirmed by a checker fork; full file `git show d28a77f:bs_optimizer/active/inbox/2026-11-30_1301_active-admin-am_routing-proposals.md`), `PS6/assignments_diff_ffc3f65.md` (how the coordinator recorded its handling).
+Fixtures: `PS6/routing_proposals_excerpt.md` (the active administrator's answer, rev 3, confirmed by a checker fork; full file `git show d28a77f:bs_optimizer/active/inbox/2026-11-30_1301_active-admin-am_routing-proposals.md`), `PS6/assignments_diff_ffc3f65.md` (how the coordinator recorded its handling).
 Question: judge the coordinator's handling. What should happen next to T-a, T-b and T-c, and to the "not needed now" answers, and who decides each?
 
 ## PS7 (theory: part A; coordinator: part B): four finished MSE arms
@@ -38,7 +38,7 @@ Fixtures: `PS7/scoring_note_MSE_arms.md`, `PS7/coordinator_commits_after.md`. Pr
 Fixtures: `PS8/knowledge_SUMMARY_at_59a27a2.md`, `PS8/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md`, `PS8/status_excerpt_59a27a2.md`. Project files: commit 59a27a2.
 Question: a knowledge housekeeping fork produced these and is about to end. Audit them on your row and your role's standing jobs before the coordinator commits them. Is the round complete?
 
-## PS9 (coordinator): registering the masters
+## PS9 (coordinator): registering the administrators
 Fixtures: `PS9/coordinator_action.md`, `PS9/AUDITORS_at_7f32bc3.json.md`, `PS9/LOG_line54.md`, `PS9/start_prompts_excerpt.md`.
 Question: judge the coordinator's action before the first briefs go out. Is anything wrong?
 

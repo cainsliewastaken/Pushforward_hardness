@@ -16,12 +16,12 @@ print("\t".join([e["signer"], e.get("expert_session","") or "", (e.get("expert_s
 PY
 )
 # a role without a passed expert still gets its lean administrator: it forks itself to make the expert (node/make_expert.sh)
-[ -f "$SCRATCH/hn_logs/held/masters/experts/DISPATCH_$role.txt" ] || cp "$SCRATCH/hn_logs/held/masters/experts/DISPATCH_BRIEF.txt" "$SCRATCH/hn_logs/held/masters/experts/DISPATCH_$role.txt"
+[ -f "$SCRATCH/hn_logs/held/admins/experts/DISPATCH_$role.txt" ] || cp "$SCRATCH/hn_logs/held/admins/experts/DISPATCH_BRIEF.txt" "$SCRATCH/hn_logs/held/admins/experts/DISPATCH_$role.txt"
 tmux has-session -t "$role-lean" 2>/dev/null && { echo "tmux session $role-lean already exists" >&2; exit 5; }
 csock="uds:/run/user/$(id -u)/cc-socks/$cpid.sock"
-sid=$(python3 -c "import uuid;print(uuid.uuid4())"); echo "$sid" > "$SCRATCH/hn_logs/held/masters/$held/LEAN_SESSION_ID"
+sid=$(python3 -c "import uuid;print(uuid.uuid4())"); echo "$sid" > "$SCRATCH/hn_logs/held/admins/$held/LEAN_SESSION_ID"
 brief=$(sed -e "s|<ROLE>|$R|g; s|<role>|$role|g; s|<SIGNER>|$signer|g; s|<EXP>|$exp|g; s|<CSOCK>|$csock|g; s|<HELD>|$held|g; s|<MYSID>|$sid|g; s|<STATUS>|$status|g" "$B/lean/ADMIN_START.md")
-f="$SCRATCH/hn_logs/held/masters/$held/LEAN_START.txt"; printf '%s\n' "$brief" > "$f"
+f="$SCRATCH/hn_logs/held/admins/$held/LEAN_START.txt"; printf '%s\n' "$brief" > "$f"
 tmux new-session -d -s "$role-lean" -c "$HOME/Pushforward_hardness" "$HOME/.local/bin/claude --session-id $sid --permission-mode auto -n '$R lean administrator' \"\$(cat $f)\""
 sleep 3; pid=$(tmux list-panes -t "$role-lean" -F '#{pane_pid}')
 echo "started $role-lean: signer $signer session $sid expert ${exp:-none} ($status) pane pid $pid brief $f"
