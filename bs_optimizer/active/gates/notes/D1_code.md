@@ -138,3 +138,15 @@ No step writes into a folder a later step requires empty:
 - the shared parent bso_D1/ holds only per-step files named after each step's own YOUT (<YOUT>.log, <YOUT>_provenance.txt), and no step requires it empty;
 - scale and ehat only read the repro step's provenance file, and d1_scale.py reads only the pinned states under $SCRATCH (bso_A1s1a_pilot, bso_A1s3_r1), never another step's output.
 D6's failure (logs written into the replay's states folder) has no analogue here.
+
+## Code SIGN at bench tree 8ecc4b23 (run_d1.sh mkdir fix installed), 2026-11-30 (code_auditor:cam fork)
+RULES_AT: 1919c28 HEAD: 0e48da5 FRAME_DIFF: read
+Evidence: commit 5e1c8aa installed run_d1.sh b7b86967 (mode 755), byte-identical to $SCRATCH/hn_logs/held/D1/code_r26c/run_d1.sh, the mkdir fix passed in the delta section above (committed e095486, with an end-to-end CPU wrapper run). The bench tree diff 564d49f0 -> 8ecc4b23 is run_d1.sh only (+1 line, L20: mkdir -p of the parent of YOUT after both "exists" aborts); d1_scale.py is unchanged (5227b20f). Recomputed with the installed gate v6 rev4's own functions: the literal walk over D1's three RUN lines finds no bench file outside the USES set below (the added line names no bench file), so USES is unchanged (35 files; v6's uses= digest hashes the sorted file names, so it is unchanged too); run_lines(active) equals run_lines(code), and runs= over the committed D1_active.md with its PLAN/PASSMARK lines is unchanged; the contract is still rev 2.6 (62a588cb2c9641e18a9623e25661e0c6). Frame diff since 1919c28 read (process rules on housekeeping, run plans, login-node GPUs; nothing touching this sign).
+USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a3_summary.py bso.py d1_scale.py d6_onestep.py diag.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py oh1.py p1_rough.py rootR.py run_a1late.sh run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_d1.sh run_d6.sh run_tb.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py validate_rootR.py yardstick_seq.py
+RUN: d1_repro | YLOSS=ce YSEED=5 YDEV=cuda YMODE=repro YOUT=$SCRATCH/hn_logs/bso_D1/d1_repro ./run_d1.sh
+RUN: d1_scale | YLOSS=ce YSEED=5 YDEV=cuda YMODE=scale YOUT=$SCRATCH/hn_logs/bso_D1/d1_scale ./run_d1.sh
+RUN: d1_ehat | YLOSS=ce YSEED=5 YDEV=cuda YMODE=ehat YOUT=$SCRATCH/hn_logs/bso_D1/d1_ehat ./run_d1.sh
+QUOTE: bs_optimizer/bench/run_d1.sh | mkdir -p "$(dirname "$OUTD")" || { echo "ABORT: cannot create $(dirname "$OUTD")"; exit 3; }
+BENCH_TREE: 8ecc4b23f3a2172ecdeff12a21c5121474390a83
+CODE: PASS
+SIGN gate=D1 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=62a588cb2c9641e18a9623e25661e0c6 bench_tree=8ecc4b23f3a2172ecdeff12a21c5121474390a83 runs=bcec6e9bfb4da818ac03b484faabbdcb uses=fbb23070171d31eb51fcb8488b528266 items=R-H1,R-H1b,R-H3,R-H10,R-H13
