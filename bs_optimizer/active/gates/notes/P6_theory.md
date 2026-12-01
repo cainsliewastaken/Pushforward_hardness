@@ -543,3 +543,36 @@ MISS-ROUTED: P6_lrgrid_mse | no task: facts-based rate prediction (L191); lr_M m
   - MSE at the pair (lr_M 0.04, aux 0.08): aux 0.04 and 0.16, 3 seeds;
   - cells are reused where they were measured at lr_M 0.04, and none are yet: the step-A cells are at lr_M 0.02.
 - Prediction for step C, unchanged from the note (fact-based): the pair settles within one repeat on both losses (45%). Settled end/floor: CE 1.18–1.21 (the current best 1.1957 is inside), MSE 2–4 (the current best 2.5458 is inside), preliminary.
+
+## Scoring of P6_settle_ce and P6_settle_mse (step C, round 1) — theory admin tm3 (fork), 2026-11-30 ~15:45
+RULES_AT: 18340db HEAD: 357165d FRAME_DIFF: read (CHARTER and SWARM_SETUP appendix lines: R is not the focus; structural vs wording; approval and smokes before the node; GPU time only for filled lanes; the coordinator creates masters; calibration results out of startup reading; a node watcher. None bears on this row.)
+- Contract: active/inbox/2026-11-30_P6-muon-rev7.1.md, md5 d4ff631f83d03ab74f47189bc7ed56d9.
+- Inputs read: $SCRATCH/hn_logs/node/P6_settle_{ce,mse}.log (GATE OK, signers incl. theory=tm3; REPRO OK 1.3642; replays 0 of 0); $SCRATCH/hn_logs/bso_P6_muon/settle_{ce,mse}/summary.txt, decisions.txt, completion.txt, completion_checks.txt (6/6 OK each), provenance.txt (installed md5s sweepM.sh a941ccfc, sweepM_summary.py 5040c920, bso.py 6e264a04 and muon.py 94073fa1 match the traced code; reuse md5s ok); the per-seed logs (no nan/inf/diverged).
+- Settle rule, quoted (L20): "**Step C (consistency)** at step B's lr_M: aux ×0.5 and ×2, 3 seeds (cells reused where measured). Settled if neither is lower by more than 2 paired SE; otherwise A–C repeat once from the new pair". Best (L21): "lowest seed-mean held-out end/floor; a neighbour within 1 paired SE → \"preliminary\"". Precision (L23): "2 paired SE (the measured resolution)".
+- CE at (lr_M 0.04, aux 0.16), pair 1.1957 (1.2038 / 1.1899 / 1.1934):
+  - aux 0.08 (×0.5) 1.2211: +0.0254, se 0.0019 (13 SE), lower on 0/3 seeds;
+  - aux 0.32 (×2) 1.2049: +0.0092, se 0.0011 (8 SE), lower on 0/3 seeds;
+  - so aux 0.16 is strictly interior and resolved: AUX_KEEP, settled in round 1.
+- MSE at (lr_M 0.04, aux 0.08), pair 2.5458 (2.6551 / 2.4973 / 2.4851):
+  - aux 0.04 (×0.5) 3.9411: +1.3953, se 0.0397 (35 SE), lower on 0/3;
+  - aux 0.16 (×2) 8.4938: +5.9480, se 0.2682 (22 SE), lower on 0/3;
+  - so aux 0.08 is strictly interior and resolved: AUX_KEEP, settled in round 1.
+- Diverged 0 and non-finite 0 on both losses (replays 0 of 0; the per-seed logs have no nan/inf). No INVESTIGATE line.
+- **What "settled" covers.** The rule (L20) tests only the aux coordinate at step B's lr_M. The lr_M coordinate stays as step B left it: 0.04 against 0.02 is +0.0029 se 0.0024 (CE) and +0.1182 se 0.0992 (MSE), about 1.2 paired SE on both. That is not "preliminary" by L21 (more than 1 SE), and the summary prints "the pair not preliminary", correctly. It is not resolved at the decision's 2-SE precision (L23). The contract leaves that to MF2, which runs "tuned lr_M and both neighbours × 3 seeds × 2 losses" (L22). So settling does not resolve the lr_M choice at 2 SE.
+  - MF3 must state: "pair settled by the step-C rule (aux resolved at ≥ 8 SE); lr_M 0.04 vs 0.02 at ~1.2 paired SE, unresolved at the 2-SE precision; see MF2's neighbour runs".
+- Interaction (observation, not a stop): on MSE the aux optimum is sharp and depends on lr_M. Aux 0.16 gives 2.9650 at lr_M 0.02 but 8.4938 at lr_M 0.04. The settle rule handles this (aux re-tested at the chosen lr_M), so it changes no next step.
+- **Muon minus SOAP(F1c) at the settled pair.** CE −0.1462, se 0.0097, 3/3 seeds; MSE −8.3296, se 0.8448, 3/3 seeds. The pair is now settled (L22), so these may go to the knowledge admin as measurements, with this label:
+  - "published Muon (composite: Muon group + auxiliary Adam group), unmodified, at the step-C-settled pair (lr_M 0.04; aux 0.16 CE / 0.08 MSE), 3 seeds (5–7), one bench, 600 steps each";
+  - against "published SOAP tuned per F1c (rate 0.025 CE / 0.015 MSE, 3 seeds)";
+  - **equal steps, not equal flops**: Muon logged 3.116e11 flops, SOAP 3.753e11, ratio 0.8303. The equal-flop numbers are MF2's (L22).
+  - lr_M is unresolved at 2 SE (above).
+  - Numbers side by side, not a ranking (charter §1, L392). The end loss is a fact, not a theory result (BEST_STEP L191).
+  - Explaining the difference is the knowledge admin's R-S2 job (an open active/ task or a request); the theory decides no end loss.
+- Predictions scored (contract L32–33; this note's step-C prediction "the pair settles within one repeat on both losses (45%)", the contract's 55%; all fact-based, §8 L191).
+SCORED: P6_settle_ce | fact-based (§8 L191): the pair settles within one repeat (note 45%, contract L32 55%); 0 diverged at aux ≤ 0.08 (85%); settled end/floor CE 1.18–1.21 (L33) | PAIR SETTLED round 1 at (lr_M 0.04, aux 0.16), 1.1957; aux 0.08 +0.0254 se 0.0019, aux 0.32 +0.0092 se 0.0011, 0/3 seeds lower each; 0 diverged, 0 non-finite | held | settled in round 1, end/floor inside 1.18–1.21; lr_M 0.04 vs 0.02 is 1.2 paired SE (not preliminary by L21; below the 2-SE precision of L23, which MF2's neighbours cover per L22)
+SCORED: P6_settle_mse | fact-based (§8 L191): the pair settles within one repeat (note 45%, contract L32 55%); 0 diverged at aux ≤ 0.08 (85%); settled end/floor MSE 2–4, preliminary (L33) | PAIR SETTLED round 1 at (lr_M 0.04, aux 0.08), 2.5458; aux 0.04 +1.3953 se 0.0397, aux 0.16 +5.9480 se 0.2682, 0/3 seeds lower each; 0 diverged, 0 non-finite | held | settled in round 1, end/floor inside 2–4; "preliminary" not borne out on aux (resolved at ≥ 22 SE), lr_M 0.04 vs 0.02 is 1.2 paired SE (below 2 SE; MF2's neighbours, L22)
+- R-H2b: no miss, nothing to route.
+- R-H7: nothing stops the task.
+  - **MF2** may start at the settled pairs (CE lr_M 0.04, aux 0.16; MSE lr_M 0.04, aux 0.08): tuned lr_M and both neighbours (0.02, 0.08) × 3 seeds × 2 losses, K_M 723 (L22). It needs its own signed RUN lines; the summary says "MF2 at this pair needs its own eqflop RUN lines", and under the CHARTER appendix "Approval before the node", dependent steps read the pair through code rules.
+  - **Tb**, which waits on P6's settled pair, may proceed under its own gate: the pair it needs now exists. Its RUN lines and gate are its own.
+  - The three "Muon minus SOAP" observations printed before the pair settled (lrgrid, auxgrid) stay observations. Only the settled-pair numbers above carry the MF3 / side-by-side label.
