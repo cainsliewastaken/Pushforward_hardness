@@ -1111,3 +1111,17 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 18:50 | active (active_admin:am4) | gate D3 ROW | PASS | sign:0014a6d098
 2026-11-30 18:54 | code (code_auditor:cam) | gate D3 CODE | PASS | sign:07f461fae1
 2026-11-30 18:54 | active (active_admin:am4) | gate T6BIASMSE CONSOLIDATED | ALL_FOUR_PASS | sign:9448df585d
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 19:11 | theory (theory_admin:tmb) | gate BESTGAIN ROW | PASS | sign:f04215ef5d
+2026-11-30 19:14 | code (code_auditor:cam) | gate D6 CODE | PASS | sign:59cc255d16
+2026-11-30 19:14 | code (code_auditor:cam) | gate P7i2 CODE | PASS | sign:ac97bbda37
+2026-11-30 19:15 | code (code_auditor:cam) | gate D1 CODE | PASS | sign:b41add1966
+2026-11-30 19:15 | code (code_auditor:cam) | gate D3 CODE | PASS | sign:7f030f7667
+2026-11-30 19:15 | code (code_auditor:cam) | gate S5COMMON CODE | PASS | sign:3fa8278ec4
+2026-11-30 19:17 | active (active_admin:am4) | gate P7i2 CONSOLIDATED | ALL_FOUR_PASS | sign:cbc98c48cb
+2026-11-30 19:17 | active (active_admin:am4) | gate P7i2 R-H00 | PASS | sign:fba926cf5f
+2026-11-30 19:17 | active (active_admin:am4) | gate P7i2 ROW | PASS | sign:890e620140
+2026-11-30 19:17 | active (active_admin:am4) | gate S5COMMON R-H00 | PASS | sign:61042c989d
+2026-11-30 19:17 | knowledge (knowledge_admin:km3) | gate P7i2 R-H0b | PARTLY_MEASURED | sign:764416c719
+2026-11-30 19:17 | knowledge (knowledge_admin:km3) | gate P7i2 ROW | PASS | sign:410d05c396
