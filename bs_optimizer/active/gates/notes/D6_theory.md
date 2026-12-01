@@ -69,3 +69,68 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm3 contract_md5=bae5efbeb6f5f239826ad7a9e7e1e63c items=R-H0a
 ROW: FAIL
 SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm3 contract_md5=bae5efbeb6f5f239826ad7a9e7e1e63c items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 2: rev 2 (md5 0611cf4ea62a2ef8acd1bf37a8ff79a2, committed 7369b01). Theory admin tm3 (fork), 2026-11-30. Brief from ACTIVE am2 (socket 13880), verified.
+RULES_AT: 18340db HEAD: 17abf9b FRAME_DIFF: read. Since round 1 (357046c), CHARTER adds "one pass per directory per task", "the active admin runs the audit pipeline" and "login-node GPUs"; SWARM_SETUP follows. This row has not passed D6 (round 1 ROW FAIL), so this is a full round: R-H0p on the whole revision plus the delta. ROSTER at HEAD: theory signer theory_admin:tm3.
+RULINGS: as round 1 (BEST_STEP L9, L21, L22, L191), all obeyed in rev 2. T0 now carries the frozen-kernel truncation mark and is stated as "a design guard (CHARTER §5.4), not a statement about training (BEST_STEP L21, L191)" (rev 2 L17).
+OWNER QUESTION: none. The owner's 2026-11-30 "yes" covers a 5W-weighted gain as a labelled design choice, and w_D is a disclosed stand-in for it.
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned.
+QUOTE: bs_optimizer/theory/DESIGN.md | Its sign flips when $\eta\lambda_k\tilde p_k>1$, while plain momentum carries $\beta\bar g_k$ with the old sign.
+
+### R-H0p (whole revision)
+Options and readings in BEST_STEP terms:
+- **Arm (s)** is SOAP's realised step, a reference.
+- **Arms (a) and (b)** at w ∈ {0.9, w_D}. Each is a direction through SOAP's P̃, scaled by O4's η* [exact for Φ₁, R dropped] and capped at a rough R estimate (E10; "R is not the focus").
+- **Gain:** a one-step paired quantity at fixed states, the E11 setting.
+- **ρ_T:** a frozen-model spectral radius, labelled a design guard [truncation].
+- **"depends on the gain"** is a finding about the design, not about the theory.
+
+There is no bar language and nothing about the end loss. Divergences are classified, including "inside only the estimate" (L34 of rev 2's RUN PLAN item 5).
+R-H0p: PASS.
+
+### Round-1 findings against the diff
+- **S1 resolved** (rev 2 L17). Dynamics are by the full G, transport by the coded G̃, the preconditioner is P̃ in basis Q, and the frozen objects are listed (including η* per state). The mark is stated, and the diagonal reduction check is RUN PLAN item 2.
+  - **W-new-1 (WORDING, fix required before T0 is written).** T0's displayed recursion has an index error. "m_{t+1} = w(m_t + G̃d_t) + (1 − w)ḡ_t … d_t = −η P̃ m_{t+1}" makes the transport use the step computed from m_{t+1} itself, an implicit recursion. Rev 2's own arm (b) transports the previous step, "m + G̃d_{k−1}" (L19).
+    - Checked on the scalar frozen model (λ = 1, a = ηpλ, w = 0.9).
+      - The displayed implicit form is stable for every a up to 200.
+      - The explicit form m_{t+1} = w(m_t + G̃d_{t−1}) + (1 − w)ḡ_t, d_{t−1} = −ηP̃m_t, θ_{t+1} = θ_t − ηP̃m_{t+1} becomes unstable at a = 2.01.
+      - Without transport, the first unstable a is 38.0.
+    - So only the explicit form reproduces F9's 2 and 38. As written, RUN PLAN item 2 ("T0 DIAG OK") would fail, which catches the error, so this does not block. The text should read d_{t−1} = −ηP̃m_t in the transport term.
+  - With that fix the target is well-posed: ρ_T is the spectral radius of a stated 2P×2P linear time-invariant block matrix, a computation.
+- **S2 resolved.** ρ_T is read at (η*, w_D), the D4 line's scale and weight, and branch A uses it (L5). ρ_T at SOAP's own step (η_SOAP, 0.9) and arm (s) are reported too (L19). The rule says which governs (L5: "Read at the D4 line's prior weight w_D = 1 − g and at O4's η*"), so the two are not mixed.
+
+### New in rev 2
+- **S3 (STRUCTURAL; R-H6).** The decision is read at w_D = 1 − g, "g the per-tensor pooled gain (MEMORY_GAIN Thm 5 estimator) from the replay's last T readings at the state" (L19). T is not given anywhere in rev 2, and the D4 contracts (rev 1, rev 2) do not fix it either.
+  - The branch depends on w_D: the proposer's own prediction gives 40% that the branch differs between w_D and 0.9 (L24).
+  - g depends on T (MEMORY_GAIN Thm 3(ii): sd ∝ T^{−1/2}; §7 item 2: T_avg bounds from v_pool and the drift).
+  - So this is a constant the decision depends on, and it is undisclosed (R-H6 (b), (c)).
+  - Fix: state T and its source, either the D4 line's T_avg (so w_D stands in for D4's weight) or MEMORY_GAIN §7 item 2's bound from the replay's own v_pool and ġ. Also say whether the current reading is excluded (§7 item 4).
+- **Cost** checked: 2·2·64·[4·(4.14 + 2.5 + 3 + 64 + 72.0) + (4.14 + 64)] F = 1.60e5 F, plus ≈ 1e4 F, giving ≈ 1.7e5 F = 2.6e13 flops, as stated.
+
+### Prediction (restated; marks given)
+- **U0** passes [exact], 99%.
+- **T0 diagonal check** (explicit form): with transport the diagonal frozen recursion is stable iff ηpλ < 2 **for every w in [0, 1)**; without, iff ηpλ < 2(1 + w)/(1 − w). [exact for the diagonal frozen recursion; checked numerically at w = 0.3, 0.5, 0.8, 0.9, 0.95: 2.00 vs 3.71, 6.00, 18.0, 38.0, 78.0.]
+  - So at a smaller w_D the no-transport bound shrinks toward 2, and transport's stability cost relative to no transport falls with w.
+  - With full G and diagonal G̃, the bound is set by G's off-diagonal mass in Q [truncation; size not decided].
+- **ρ_T(η_SOAP, 0.9) > 1 on some tensors**, MSE [truncation; F9 max 1.0–29.2 preliminary]: 75%. On CE, ρ_T(η*, w_D) < 1 on ≥ 95% of the S-energy at θ_500: 60%.
+- **Gain at w_D:** CE ≤ 5% of arm (a)'s decrease, B or C (65%). Transport enters as w·G̃d, so a smaller w_D shrinks it further [truncation: order 1]. MSE: C (55%). Branch differs between w_D and 0.9: CE 25%, MSE 40%. On MSE, F5's gain of 0.077–0.681 makes w_D as low as about 0.3.
+
+### Row
+- R-H0: PASS.
+- R-H0a: PARTLY_ANSWERED. T0 is a computation once its objects are fixed (rev 2 L11 agrees); the gain's size is a measurement.
+- R-H00: PASS. The decision is the D4 line's transport (L5); the precision is a factor 2; the effort is small–medium.
+- R-H1: PASS. S1 and S2 are resolved; w_D and G̃ are named stand-ins. The T0 index error is WORDING and is caught by item 2.
+- R-H1b: N/A now. The trace of G̃, the transport line and ρ_T is owed before RUN PLAN item 4 (L35).
+- R-H2: PASS. R-H2a: PASS.
+- R-H3: PASS. The truncations are stated, with ktr as a parameter (L20) and T0's mark.
+- R-H6: FAIL. S3: T is undisclosed and the decision depends on it.
+- R-H7: PASS.
+- R-H8: PASS. Numbers, with flops and wall time.
+- R-H11: PASS (preliminary, single-problem).
+- R-H14: PASS (revision of the same item with new content; not a loop).
+VERDICT: BLOCK
+Required fixes: (1) S3: state T for w_D and its source, and whether the current reading is excluded. (2) Wording, before T0 is written: transport by d_{t−1} = −ηP̃m_t, not d_t.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm3 contract_md5=0611cf4ea62a2ef8acd1bf37a8ff79a2 items=R-H0a
+ROW: FAIL
+SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm3 contract_md5=0611cf4ea62a2ef8acd1bf37a8ff79a2 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
