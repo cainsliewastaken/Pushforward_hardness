@@ -57,3 +57,7 @@ SIGN gate=T6BIASMSE role=active rule=R-H00 verdict=FAIL by=active_admin:am4 cont
 ROW: BLOCK
 SIGN gate=T6BIASMSE role=active rule=ROW verdict=BLOCK by=active_admin:am4 contract_md5=18e08bbc56e5b62d527081b34d2def40 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5, closed cm on 18e08bbc; active BLOCK F-N1: the k <= 100 phase (99 steps) is shorter than the largest logged T* (224 s5, 537 s6), so the per-seed block bootstrap reads "not decidable" at both seeds by construction; fix (a) per-tensor stand-in statistic with coverage, or (b) MISS-ROUTED now)
+RULES_AT: 7d8eaea HEAD: c593f06 FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1844_active-admin_T6BIASMSE-result.md md5 a6cfb9b5092f3727ffdba110dcecaa79
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: Reader: none. The test closes or routes the open why oh1v4mse_T6_bias for the two logged MSE runs (CHARTER L427); no design reads the MSE estimator bias (D4's MSE leg is held, BESTGAIN reads the gain target).
