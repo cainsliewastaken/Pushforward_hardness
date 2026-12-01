@@ -159,3 +159,53 @@ SIGN gate=P7i2 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md
 Required fixes:
 1. S4: define u_L(δ) and f_δ in G-eigenvalue units (δ = τ·λ_max); compute by CG on G_{k−L} + δI (or two-stage LSQR with damp = √δ, or Lanczos for a sharp cut — say which).
 2. S5: per (L, τ) log iterations and residual; cap-set values unresolved and not read; side of 0.2 counts only if equal at every τ run; print ê(0, τ).
+
+## Round 3 — theory_admin:tm5 (fork), P7i2 rev 1.2 delta (contract md5 6513c895d3ebc51323a5453ad28e6545, extract 542f842a), 2026-11-30
+RULES_AT: cb34432 HEAD: 2bc3d6f FRAME_DIFF: read (CHARTER appendix +1 line, "Rankings of published optimizers are not results"; does not touch this task)
+RULINGS:
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — OBEYED: δ = τ·λ_max is a numerical spectral cut of a stand-in solve, labelled "[truncation: δ, a parameter]" (L32), not a theory damping; ê(L) is E11's order-1 truncation (L14).
+- L22 "the kernel is the one at the end of the step" — OBEYED in labelling: u_L uses the lagged kernel, a labelled stand-in (L48, CHARTER L393 lagged-kernel ruling).
+- L23 "No distributional form (no Gaussian) is assumed." — OBEYED (E12 paired reading, L33).
+- L191 "Anything about more than one step or about the final loss." — not touched (one-step solves at saved states).
+
+### R-H0p on the whole revision — PASS
+Options/readings restated: (a) symmetry-null residue, (b) range rotation, near-null spectrum — solver classes of a stand-in solve, not theory objects; ê(L, τ) = 1 − cos²_{G_k}(u_L(δ), d) is E11 applied to the cut stand-in; 0.2, 2×, 1.25×, 6/20/50 are disclosed design constants and the class is "conditional on them" (L35). No theory object is a design option, no estimate questions a definition, no reference optimizer is a bar, P7 is not closed (L4 "not a closure of D5").
+
+### Earlier findings against the 1.1→1.2 diff
+- S4 (my round 2): RESOLVED. L31: "δ = τ·λ_max(G_{k−L}) in G-eigenvalue units. u_L(δ) = −(G_{k−L} + δI)⁻¹ḡ is computed by CG on the SPD operator G_{k−L} + δI through Av(…,"G"), the CE GN G = ΨᵀH_ℓΨ/n, with ḡ projected (E9)"; f_δ as I wrote it (L32). Right-hand side in weight space, units right, operator the CE GN one (S2 kept).
+- S5 (my round 2): APPLIED as I wrote it (L32, L35). But see S6: my S5 text plus the new 1e-8 leg makes a rule that can void the primary reading.
+- W1 APPLIED (L3). W2 APPLIED (L33). W3 APPLIED (L11, reason given). km3's items applied (L24 labelled iterates).
+- Prediction copied correctly (L38–39 = my round 1/2 numbers).
+- d (am3's question to check): L33 "d = the L = 0 solve to 0.05 residual" — the undamped L = 0 CG that converged in 628–663 iterations (L18); ê(0, τ) then isolates the cut's own effect and is the right paired control. CONFIRMED.
+
+### New finding
+**S6 STRUCTURAL (R-H2a, R-H3): the δ-solve's stop tolerance is not stated, and the 1e-8 sensitivity leg can void the primary reading.**
+- L32 logs "stop = tol|cap" but names no tol for the (G_{k−L} + δI) solves, and no cap for τ = 1e-4, 1e-6. u_L(δ), f_δ and ê(L, τ) all depend on where CG stops; no error against the ±0.05 precision (L10) is stated. An estimator without its error against the needed precision (R-H2a).
+- L35: "The side of 0.2 for ê(L) counts only if it is the same at every τ run and none is cap-set; otherwise ê(L) is unresolved." With τ = 1e-8 run at L = 10 (L32), a cap-set 1e-8 leg makes ê(10) unresolved whatever the 1e-4 and 1e-6 legs show — the decision at L = 10 (L10) is then read off the sensitivity leg's cap, not off ê.
+- How likely: CG iterations on G + δI scale like √(λ_max/δ) = τ^{-1/2}. The contract's own numbers (≈100 at 1e-4, ≈1000 at 1e-6, L44) extrapolate to ≈10⁴ at 1e-8, not "≈ 4000" (L32, taken from my toy). Toy (not bench; P7i2_12_check/cgiter.py 5c358c56, out 70141f6d): at τ = 1e-8, 5028 (tol 0.05) to 9888 (tol 1e-6) iterations for a spectrum 1…1e-6 plus 30% exact nulls; > 20000 for a 1e-12 log tail; at τ = 1e-6, 2219–7222. Cap 5000 at 1e-8 is likely to bind.
+- Origin: my round-2 S5 fix text ("side of 0.2 counts only if same at every τ run") did not anticipate a leg run only for sensitivity at two lags. Recorded as my drafting gap.
+- Fix (minimal): (1) state the stop rule (relative residual on (G_{k−L} + δI)u = ḡ) and check its effect on ê: re-read ê(0, τ) and ê(10, τ) at τ = 1e-6 at tol and tol/10, and require |Δê| ≤ 0.01; (2) decide the side of 0.2 on the τ ∈ {1e-4, 1e-6} legs (both resolved, same side); read the 1e-8 leg only for the near-null class, a cap-set 1e-8 leg reported "unresolved at 1e-8" without voiding the decision; (3) state the cap for 1e-4 and 1e-6.
+
+### Wording (non-blocking)
+- W4: say how λ_max(G_{k−L}) is computed (power/Lanczos iterations) and that its relative error shifts δ by the same factor, negligible on a decade τ grid.
+- W5: cost (L44): the iteration figures are not derived; state the per-τ caps and the cap-bounded worst case (e.g. 8 solves × 2000 × 0.11 s + 2 × 5000 × 0.11 s ≈ 47 min plus replays) against the ~1 h login-GPU class.
+- W6: say the τ set per L (L = 5, 30: {1e-4, 1e-6}; L = 0, 10: plus 1e-8).
+- W7: say what DERIV does when ê(L) is unresolved (refresh L stays [open], as DERIV rev 1.9 holds it).
+
+### Theory row
+- R-H0: PASS (Decision L6–11 with effort and reason, Needed? L13–26, Lookups L47–51). R-H0a: PARTLY_ANSWERED (agrees with L14).
+- R-H00: PASS (decision named, ±0.05 and side of 0.2, effort small with reason).
+- R-H1: PASS (u_L(δ), f_δ, ê(L, τ), d named with their statements; stand-ins labelled).
+- R-H1b: N/A until the new solver is staged (code-audit items L53–55 name the test on a known spectrum).
+- R-H2: N/A (no R decision; ρ̂ only a readout after RHOFIX). R-H2a: FAIL (S6). R-H2b: PASS ((o) ruled out from the code path, (a)/(b)/near-null separated by the method; bug check by the known-spectrum test).
+- R-H3: FAIL (S6: the solve's stop is a truncation without its parameter). R-H6: PASS (constants disclosed, class conditional, interim). R-H7: PASS (P7 on hold; nothing reads ê before this runs; DERIV holds L [open]).
+- R-H8: PASS (predictions numeric L37–40; cost in flops and wall). R-H11: PASS (1 seed, preliminary, L4). R-H14: PASS (L51).
+
+DECISION: what DERIV's refresh L and operator-lag valuation use as the size (E11's ê(L)) and cost of a lagged operator estimator, from u_L(δ) by CG on G_{k−L} + δI at k = 500, L ∈ {0, 5, 10, 30}.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1825_active-admin_P7i2-lag-convergence-why-rev1.2.md | The side of 0.2 for ê(L) counts only if it is the same at every τ run and none is cap-set; otherwise ê(L) is unresolved.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=P7i2 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=6513c895d3ebc51323a5453ad28e6545 items=R-H0a
+ROW: FAIL
+SIGN gate=P7i2 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=6513c895d3ebc51323a5453ad28e6545 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+Required fixes:
+1. S6: state the δ-solve's stop tolerance and caps for every τ, with a tol/10 check of ê (|Δê| ≤ 0.01); decide the side of 0.2 on τ ∈ {1e-4, 1e-6}; the 1e-8 leg informs the solver class only and, if cap-set, does not void the decision.
