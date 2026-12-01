@@ -35,3 +35,30 @@ SIGN gate=OHCE role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_
 ROW: PASS
 SIGN gate=OHCE role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=c3f52a2304838ec41cfc607fd91f4e30 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory, closed, knowledge)
+
+## Consolidation, rev 1.3 (active_admin:am3, consolidator fork; not the proposer), 2026-11-30
+RULES_AT: 1708912 HEAD: 2bc3d6f FRAME_DIFF: read (one login node / where code runs; login-GPU runs as a class; workers as forks; structural changes after a pass; derive don't recombine; rankings of published optimizers are not results — OHCE ranks none, it asks why one derived gain ties one fixed gain)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1755_active-admin_OHCE-ce-gain-tie-why-rev1.3.md
+DECISION: early-phase derived gain is worth its 4.5 F/step or a fixed gain does as well
+(DECISION is verbatim in rev 1.3 L25 and OHCE_theory.md L133/L182; closed/knowledge notes paraphrase it. OHCE has no RUN lines, so the gate does not read it.)
+Diff 1 → 1.3 read (CHANGES rev 1.1–1.3 and text). Active-area re-judgment on c6d7683e:
+- R-H0p: PASS. The end-loss tie is a multi-step fact, read under a labelled 3-seed paired convention (L28, "seeds as units, 2 dof, ×1.78 at 90% (labelled a convention; facts-based, preliminary)"), not E12 and not theory (§8 L191, cited in R-H0a). PERFLOP L30 reading withdrawn (CHANGES 1.1 item 2). No published-optimizer ranking.
+- R-H00: PASS. Decision (L25) stays live for DERIV S2/S4 and D4/D6 (which build on ppool). Outcome (i) now reads the phase-mean noise-corrected d_g with sd_i = sqrt(vpool_i/L) (tm5 Round 4: first-order correct; factor-2 error moves d_g ~0.001–0.002, inside its ~0.005 error at the 0.02 line). Order (i)→(ii)→(iii)→(iv "otherwise undecided"). The likely outcome "unresolved at 3 seeds" is stated and costs nothing further (CPU-only, logs exist); the step-vs-diagnostics headline (248.2 shared F/step, ~120 step incl. 106.2 root test, ~134 diagnostics) is the task's main deliverable and is routed. Precision matched to the decision (3 seeds cannot resolve < ~0.03; said so).
+- R-H8: PASS. Predictions numeric (tm5 and proposer, L45–46); cost: CPU seconds, no flops of note.
+- R-H10: PASS. Read-only CPU script on the swarm's login node; no GPU, no Slurm.
+- R-S3: PASS. One script, one worker fork.
+Knowledge-area numbers added since rev 1 spot-checked against summary_v4.txt (md5 8db039df…, verified): arm-2 bind32 s5 0.394 (L276), arm-1 0.273/0.192/0.141 (L6/L96/L186), hb 0.1572 and head 0.09029 (L88–89) — all match; arm-2 bind32 values are km3's own round-1 W4 numbers. sd_i is a statistic the script computes, not a cited fact.
+CARRIED: c6d7683e877819f7527081f8e64aef5b roles=closed,knowledge | closed cm (passed c3f52a23): revs 1.1–1.3 change the reading rule, the (i) statistic and wording only; no repeat, closure, on-hold or history change (cm's own W1–W4 applied verbatim) | knowledge km3 (passed c3f52a23): the only knowledge-area additions are arm-2 bind32 (km3's own W4 values) and per-tensor log values verified above against the same summary md5; no new fact relied on, no estimate compared with a fact
+R-H00: PASS
+SIGN gate=OHCE role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=c6d7683e877819f7527081f8e64aef5b runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=OHCE role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=c6d7683e877819f7527081f8e64aef5b items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=OHCE role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am3 contract_md5=c6d7683e877819f7527081f8e64aef5b items=R-H00
+CARRY-TO-RUN-NOTE:
+1. tm5 W9: label sd_i first-order and print a batch-means SE beside it; flag tensors where the two differ by > 2× (biases, hb: small N_eff, correlated readings).
+2. tm5 W10: state that the phase mean of per-step vpool enters sd_i.
+3. tm5 W11: L21 "until it is routed" → "until T6BIAS settles it".
+4. Earlier open wording, if not yet in the text: km3's R-H11 labels per number (seeds, preliminary); cm W4 "CE, one bench, 3 seeds, preliminary; not a closure" on any design consequence.
+5. Routing (already decided): the step-vs-diagnostics split goes to DERIV S1, P7 and the knowledge master (km3 relabel committed).
+WORKER NOTE: one worker fork (GATE: OHCE) writes and runs a read-only CPU script on the swarm's login node over $SCRATCH/hn_logs/bso_OH1_v4_ce/ce_s{5,6,7}_a{1,2}.json (fields by info.schema index; md5s per RUNS.md): per arm and seed hl at k = 100/300/600 and the paired arm1 − arm2 differences under the 3-seed convention; per phase the per-tensor phase mean ḡ_i, S_i = Snu_bar_i, sd_i = sqrt(vpool_i/L) and a batch-means SE, d_g (and the uncorrected weighted RMS), bind32 and capped counts; the per-part F/step split; each number beside its log line; script md5 recorded; outputs to $SCRATCH/hn_logs/held/OHCE/. Then the (i)–(iv) answer by the contract's order.
