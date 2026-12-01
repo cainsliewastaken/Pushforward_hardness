@@ -52,3 +52,50 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=D3 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=aa534f3be46716351ba87835c105c879 items=R-H0b
 ROW: BLOCK
 SIGN gate=D3 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km2 contract_md5=aa534f3be46716351ba87835c105c879 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Round 2 (rev 2, bde60c8a8030b1564285a3722d597f17; brief from active_admin:am2, socket 13880) — knowledge_admin:km2
+
+RULES_AT: 1a605cf HEAD: 7369b01 FRAME_DIFF: read
+Frame diff 1a605cf..HEAD: CHARTER +12, SWARM_SETUP +13 lines (process rules: audit pipeline run by the active admin, structural/wording rounds, run plans, login-GPU rule L412, miss routing). None changes BEST_STEP, the rubric rows or the R-H0p frame. Contract md5 verified (md5sum = bde60c8a8030b1564285a3722d597f17).
+
+RULINGS:
+- BEST_STEP §0 l.9 "The only cap is the edge of R. There is no ball, damping, radius, fraction or trust level" — obeyed: "Every η and the s_A grid … are capped at ρ̂₃₂(u)", labelled "a labelled estimate"; "No fraction of R" (rev 1 wording) dropped with the r_lin cap; the ρ̂/2 band is a bug-search trigger, not a step rule.
+- BEST_STEP §1 l.21 "No damping value, radius or fraction as an input … no partial sum is a result" — obeyed: O4 is "exact for Φ₁, R dropped", Φ₁ a truncation; η*_D/η*_m called "the set-D Φ₁ reference, a stand-in, never d*".
+- BEST_STEP §8 l.191 "Anything about more than one step or about the final loss" — obeyed: "One step only; end loss not predicted (BEST_STEP §8 L191; F17)"; branch (a) carries F17 as a condition.
+- Owner ruling CHARTER L390 (divergence inside R is a bug; a step that may have left R is never "inside") — obeyed: "any non-finite → class (i) 'left R or unclassified' (E10 item 5); if η ≤ ρ̂₃₂/2 … also INVESTIGATE …; never 'inside R'".
+
+R-H0p (whole rev 2): PASS. Options (a), (b-mem), (b-op), (c), (u) are readings of measured R(η) along SOAP's own step; none treats R, the cap, the gain or a reference optimizer as a design option; no end-loss theory claim; stand-ins named ("set-D Φ₁ reference, a stand-in, never d*, never 'full-data'"; s_A "membership in R by estimate only"); (c) "not a closure of the O4-scale line".
+
+Round-1 findings against the diff:
+- Fix 1 (STRUCTURAL, divergence rule): FIXED. Rev 2: "Stop: any non-finite → class (i) 'left R or unclassified' (E10 item 5); if η ≤ ρ̂₃₂/2 (inside F21's factor-2 band) also INVESTIGATE (bug search before any result of this code is used, CHARTER L390); never 'inside R'." and "r_lin is reported, never used as a cap (closed/SUMMARY L24–L26; F21 '(excluded)')". Matches F21: "on CE order 24 or 32 on the batch stays within a factor 2 of the reference at all 40 points" (k32 CE out 0, max 1.829). The default is never "inside", so it obeys L390 even though ρ̂_ref is itself an estimate (F21: "never R").
+- Fix 2 (STRUCTURAL, reachability): FIXED. Rev 2: "late states k ∈ {500, 545, 585}; '≥ 2' counts resolvable late states only"; resolvable needs "≥ 2 × its F-sampling SE and ≥ 1e-4 nats (KG1 floor)"; outcome "(u) undecided if fewer than 2 late states are resolvable (θ_500's gap ≈ 1.1e-4, KG1: likely not resolvable)". θ_585 is producible: replayed by a1late_state.py from F1c seed 5 (600 steps), with "held-out at k equal to F1c's json exactly". Gap check: F20 corner a at θ_500, 0.000984 − 8.715e-4 = 1.125e-4, at KG1's floor; F3 (rate 0.02) and F16 (s_A > 1 after k_x 495) make resolvable gaps at 545/585 plausible, so (a)–(c) are reachable; (u) covers the rest.
+- W1 F18 → F19: FIXED ("F19 (order 1 misses the real loss at SOAP's step by 3.21e-4 at θ_150, order 2 within 3.2e-6)"; matches F19 3.21e-4 / 3.20e-6).
+- W2 KG2: FIXED ("D, A, F drawn with TF32 off, flag logged (KG2)"; KG2 listed in Facts).
+- W3 KG1 for θ_500: FIXED (resolvable rule and (u) cite KG1).
+- W4 r_lin label: FIXED ("F21 (rough R: r_lin '(excluded)', CE median 1.158, max 2.036 against order 32 …)"; matches F21's table).
+- W5 provenance plan: FIXED ("d3_scale.py md5, commit, clean tree, PROVENANCE UNCHANGED, output md5s").
+
+am2's label checks:
+- F17: carried as a condition of (a) ("that contract states how it avoids F17's result (one-step optimum, higher end loss)"); end loss not predicted. PASS.
+- F20: corner a values (s_A 0.527, 0.001883; 1.894, 0.000984; s = 1 3.24e-4, 8.72e-4) match F20 (0.001883, 0.000984, 3.2356e-4, 8.715e-4 rounded); "1 seed except F16" in Lookups; the edge-bound and corner-c labels concern corners b–d and O, which D3 does not use. PASS.
+- F21: r_lin "(excluded)", k32 within factor 2 on CE; F21 is "estimate-relative … preliminary" — the 1-seed label is in Lookups; the "estimate-relative" label is not repeated (WORDING N1).
+- Set D: "set D (1024 sequences as F20): the set-D Φ₁ reference, a stand-in, never d*, never 'full-data'" with TF32 off (KG2): obeys KG1/KG2. The seed (31001, as F20) is not stated (WORDING N2).
+
+R-H0b: PARTLY_MEASURED — η* along SOAP's step not measured (rev 2: "RUNS, observations, FACTS searched"; confirmed: no η* along SOAP's own step in knowledge/; OH1's jvp arms ran along OH1's direction, ON_HOLD L13, L26, L42–50, as rev 2 says).
+R-H0b+: PASS — the cap estimator is F21's chosen k32 batch root test with its measured factor-2 band stated; predictions for η*_B (0.3–0.9 at θ_150 vs s_A 0.527; 1.1–3.0 at θ_500 vs 1.894) bracket the measured s_A.
+R-H2: PASS ("a labelled estimate"; "never used as a cap"; "never 'inside R'").
+R-H11: PASS ("Labels: 1 seed, 6 states, CE, single-problem, preliminary"; "not a closure").
+R-H12: PASS (provenance plan as above; states by manifest md5s; OUT path given). Cost recheck against FL1: replays 1540 × 4.14 F ≈ 6.4e3 F; grids 4 × 46 × 32 F ≈ 5.9e3 F; ρ̂₃₂ 6 × 106.3 F ≈ 640 F; ≈ 1.3e4 F + per-state terms ≈ 1.5e4 F ≈ 2.3e12 flops (F = 150994944) — matches "≈ 2.5e12 flops".
+R-H14: PASS (new item, child of DSCOUT; no move).
+R-S1: PASS. R-S2: PASS.
+
+New findings (WORDING only, for the author; no round needed): N1 add F21's "estimate-relative" label where F21 is cited; N2 state set D's seed (31001, as F20).
+
+VERDICT: PASS (knowledge row). Both round-1 STRUCTURAL findings and all five WORDING findings fixed.
+
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | on CE order 24 or 32 on the batch stays within a factor 2 of the reference at all 40 points
+DECISION: whether the next design derives its scale by O4 (+0.48–0.72× SOAP per step, DSCOUT rev 2) and gets a training-stage contract
+R-H0b: PARTLY_MEASURED
+SIGN gate=D3 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=bde60c8a8030b1564285a3722d597f17 items=R-H0b
+ROW: PASS
+SIGN gate=D3 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=bde60c8a8030b1564285a3722d597f17 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
