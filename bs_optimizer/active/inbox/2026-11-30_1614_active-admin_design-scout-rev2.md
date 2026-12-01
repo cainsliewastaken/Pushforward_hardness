@@ -50,4 +50,6 @@ Theory: BEST_STEP §7, §8 L189/L191, L9, L23; DESIGN M2, O1–O5; MEMORY_GAIN T
 3. WORDING (tm3 W1, cm W4): D4 and D6 truncation labels in full. (tm3 W2) the prediction cited as the theory admin's prediction, not theory.
 4. WORDING (km2 1): F = 1.51e8 flops, SOAP 4.14 F; O4 +0.48–0.72×, D8 ≈ 60×, totals restated (classes unchanged). (km2 2) F21 r_lin error per direction, Muon unmeasured, carry 0.4–2.6×. (km2 3, 4) MF2 rows, R10, R11. (km2 5) L = 10 a default. (km2 6, 7) "3 seeds"; "2.7–2.8×".
 5. WORDING (cm W1–W3, W5; am2 2–6): D3 vs A5/OH6; D6 vs OH1 v5 and OH2/OH3 settle condition; D4 cross-referenced to OH1 v5's settle condition, its MSEgap dependence and predictable G̃; D8 a priority judgement only; D1 and R9; each child states its first-measurement cost.
-6. WORDING (in place, after round 2 briefs; tm3, km2): D5 names the P7 item-2 why-task as a precondition; MF2 cited as a committed fact (preliminary, single-problem); OH1 v4 MSE ratio "2.7–2.85×"; flop-unit ruling cited as a knowledge fact (km2, to be filed). Decision sentence, ranking, candidates and rules unchanged.
+
+## CHANGES (rev 2, wording in place)
+1. WORDING (in place, after round 2 briefs; tm3, km2): D5 names the P7 item-2 why-task as a precondition; MF2 cited as a committed fact (preliminary, single-problem); OH1 v4 MSE ratio "2.7–2.85×"; flop-unit ruling cited as a knowledge fact (km2, to be filed). Decision sentence, ranking, candidates and rules unchanged.

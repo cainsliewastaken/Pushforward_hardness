@@ -66,3 +66,4 @@ CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=DSCOUT role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H00
 
 CARRY: 9f78d681d6d853ac700ed4d4de43268a <- 4f1013dc4a5c9e6634bb2ebad749e387 | wording only (coordinator term 2 read the diff 2026-11-30 16:25: D5 precondition, MF2 cite, 2.7–2.85×, flop-unit cite; decision, ranking, candidates, rules unchanged)
+CARRY: 03174fa235111cb03b3f9c9b0451d8f4 <- 4f1013dc4a5c9e6634bb2ebad749e387 | wording only (coordinator term 2, 2026-11-30 16:40: the 9f78d681 wording moved under its own "CHANGES (rev 2, wording in place)" heading, format only; direct link to the signed md5)

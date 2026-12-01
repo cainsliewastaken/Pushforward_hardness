@@ -74,3 +74,4 @@ SIGN gate=BENCH2 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_a
 Gate note: until tm3 and cm append the DECISION quote line, gate_check's decision-text rule will refuse BENCH2 runs; a format fix (CHARTER L402), no round.
 
 CARRY: 46deb81b990a1e2e3ad22648ac2f7859 <- 638d357183eff166b16a645e0973718a | wording only (coordinator term 2 read the diff 2026-11-30 16:25: muon.py docstring cite, Thm 12 hypotheses, EDGE-LIMIT "not tuned", settle-condition sentence, erf GELU requirement, edge-round lane packing; decision unchanged)
+CARRY: 518fcac20f15ce2e093327c47c896b85 <- 638d357183eff166b16a645e0973718a | wording only (coordinator term 2, 2026-11-30 16:40: the 46deb81b wording moved under its own "CHANGES (rev 2, wording in place)" heading, format only; direct link to the signed md5)
