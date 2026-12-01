@@ -61,3 +61,5 @@ ROW: PASS
 SIGN gate=P7i2 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=0bdad002ffce6e6481fbfd931f923994 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 # format: counted QUOTE from closed/ (no verdict change), 2026-11-30
 QUOTE: bs_optimizer/closed/README.md | What stays closed: the A1-T-asym task itself, i.e. studying or stabilising the estimator so that it can serve as the edge.
+# format: DECISION from committed P7i2_active.md (rev 1.4 L7 verbatim; no verdict change; CARRIED 76185804 <- 0bdad002 roles=knowledge,closed, P7i2_active.md L78), 2026-11-30
+DECISION: what DERIV rev 1.8 S1/S3 (refresh L, L43; operator lag via M-op, L64) uses as the cost and the size of a lagged operator estimator.
