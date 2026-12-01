@@ -65,3 +65,71 @@ ROW: FAIL
 SIGN gate=BGPRIOR role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=291720e447a355ccd58ac036f3597720 items=R-H0p,R-H1,R-H2a
 QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | With the scale optimised, g only picks the direction.
 QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
+
+## Rev 3 — delta audit on the theory row (theory_admin:tm5, expert fork theory2, 2026-12-01)
+Brief: lean administrator tm5 (re-audit rev 3 against the rev 2 BLOCK, M1–M6; PREDICT lines owed at rev 3 L115–L119). FORK_CHECKLIST 1–12 applied. R-H0p on the whole revision, then the musts. Read: rev 3 in full, diff rev 2 → rev 3 (matches CHANGES 1–9; nothing else changed), bestgain grid jsons (CPU read only). No run, no GPU, no commit.
+RULES_AT: 66e622a HEAD: 5e1be87 FRAME_DIFF: read (CHARTER appendix 2026-12-01: knowledge records every outcome; tests run in parallel with L426's order of causes kept; debt_check tests and outcomes owed; the point of the secondary roles; L134 closed admin — none changes this row's items except the owner-table check below)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md md5 99d99ab2387df3cd878f52ee4ced36fe (verified; equals BGPRIOR_active.md L4)
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)? (rev 3 L12, unchanged from rev 2)
+
+### RULINGS: as rev 2 (L7–L13 above); rev 3 changes none of the readings they bear on. §8 L191 is now carried by the path rule L36–L42 and the owner table L92–L98 (checked below).
+
+### Musts, one by one (rev 3 text)
+- M1 MET. L69 is my fix verbatim (same-sign c_a·c_b ≥ 0, g ∈ [0, ∞), either overall sign, boundary fits when the free optimum has opposite signs, same xsep model, same cap, scored on F). Family readout L70; rule uses J̄(same-sign) (L88–L89); log adds J̄(free) − J̄(family) and J̄(same-sign) − J̄(family) (L74); grid argmin a readout (L74, L80). Fit/score split now identical for free and same-sign: item 9′ issue removed.
+- M2 MET. L67 Ĝ by JVP on the same xsep sequences as x (oh1.py L1030–L1042; design()). SCALE CHECK L76 at g ∈ {0, 0.1, 1.0} against i.info[g].es and .r32, MSE included. Checked on disk: grid_ce/grid_k100.json and grid_mse/grid_k{100,300}.json carry info["0.000000"], ["0.100000"], ["1.000000"] with 8-entry es and r32 lists, so the check is executable; code trace item 3 (L161).
+- M3 MET. L88: c_a < 0 on ≥ 6 of 8 batches, cond(H) > 1e8 indeterminate (printed); L89: (a) only if the 2-SE interval lies wholly above −δ_s, δ_s disclosed (L194); else indeterminate.
+- M4 MET. L90 prespecified J̄(0.1) − J̄(0.5), J̄(0.1) − J̄(1.0) at 2 SE; also L18, L30, L80; argmin contrast labelled "biased toward beaten" (L74, L80).
+- M5 MET as written (L36–L42 conditions (i)–(iv); table L92–L98 is my text). But the check against the owner's question exposes a gap in my own M5 text and in part 3's condition: finding M7 below.
+- M6 MET. L58 unconditional MSE states; RUN PLAN L131 and PLAN L141; my two PREDICT lines L112–L113; part 3 conditional on (b) at ≥ 1 CE or MSE state (L86).
+- Cost (active's note): stated. L21 and L139: unconditional ≈ 12–14 min, conditional ≈ 16 min; L137: 7 root tests per (state, batch); L131: MSE ≈ 7–8 min (1.14e5 F at grid_mse's 3.73 ms/F), GPU-bound, prefer a non-busy GPU (L441). Arithmetic re-done: 2 × (192 + 8 × (7·957 + 399)) = 1.14e5 F ✓; CE 5 × (192 + 8 × (7·106 + 399)) = 4.7e4 F ✓.
+
+### Owner question and CHARTER L426 (as amended 100f12d)
+- The owner asks whether "the one-step best is not ideal over several steps" is real or a per-step artifact. L426 keeps per-step causes first in the diagnosis; the 2026-12-01 appendix lets the tests run in parallel (R14_1's several-step test, L5). The contract obeys both: BGPRIOR tests only per-step causes, opens no path reading of its own, and names R14_1 only in condition (iii). Row 1 of the table ("no path reading") is right for BGPRIOR's own outcome and does not stop R14_1.
+- M7 (STRUCTURAL; R-H0p, R-H5 routing; L36–L42, L86, L92–L98). Two gaps:
+  1. Scope. The table reads one outcome for the whole task, but the per-step cause is per state: (b) needs α_s < 0 resolved, which the evidence puts at CE only (MSE 0/176 negative-scale cells, L51; my prediction (b) at any MSE state 15%). "(b) at any state → the question is not established; the leading cause is per-step" would, on a CE (b), also be read as answering the MSE misses (oh1v4mse_* WHY-OPENs, L4), where the combination cannot bind (α ≥ 0).
+  2. MSE arm 2. Condition (ii) needs "both arms' own states" per loss. MSE arm 2 has no saved state except through part 3 (L53, L84–L86), and part 3 runs only if (b) holds somewhere. So when MSE gives (a) and CE gives no (b), the MSE path row would be reached with (ii) never checked at MSE arm 2 — or never reachable, leaving the MSE WHY-OPENs unanswered with no follow-up (CHARTER appendix "The point of the secondary roles").
+  Exact fix: (A) in L92 replace "**What each outcome means for the owner's question …**" table rows by the same rows read **per loss** ("(b) at any state of that loss"; "(a) at every resolved state of that loss, with (i)–(iv) for that loss"; "anything else") and add: "A CE (b) says nothing about MSE, and vice versa." (B) In L36–L40 read (i)–(ii) per loss ("of that loss"). (C) Replace L86 by: "It runs if part 1 gives (b) at ≥ 1 CE or MSE state, or if (a) is supported at every resolved MSE state (then condition (ii) on MSE needs arm 2's own MSE state). Otherwise the labels are recorded 'not run: (a) or indeterminate at every state, MSE not (a) throughout'." Restate L21/L139's conditional cost line accordingly (≈ 16 min in either case). Optional (wording): the follow-up request 2026-12-01_1301 entry 1 asks for a k=60 save in the same MSE replay; if adopted, it changes part 3's RUN line and goes to the code audit.
+
+### Wording (non-blocking)
+- W1: the "Machine-readable lines" at L104–L113 are not in node/FORMAT.md's form (decorated "- ", interval notation "(-inf, 0)") and live in the contract, while node/predict_score.py reads column-0 `PREDICT: <label> | <key> | <low> <high> | <ref>` lines from BGPRIOR_theory.md only. The counting lines are below in this note (transcribed with unchanged ranges, plus the owed ones). The contract's copies are a citation; changing them is wording.
+- W2 (code audit): bgprior_align.py must print every metric key below exactly, as `<key> = <value>` (ca_* as the median c_a over the 8 batches; dJ_*, d01_* as the paired-mean contrast; alpha_* the F mean), and the arm-2 grid run must print gbest_lo_k60/k100 (the 2-SE union's lower end) — bestgain_grid.py is unchanged and prints no such key, so either the wrapper prints it from the json or those two lines are scored by the theory admin by hand.
+
+### PREDICT lines (column 0, FORMAT.md form; ranges inclusive; probability in the ref cell)
+Transcribed from the contract (L105–L113), ranges unchanged:
+PREDICT: bgprior_align | alpha_a1_k100 | -inf 0 | BGPRIOR_theory.md L46: alpha < 0 resolved 90%
+PREDICT: bgprior_align | alpha_a1_k60 | -inf 0 | BGPRIOR_theory.md L46: alpha < 0 resolved 70%
+PREDICT: bgprior_align | alpha_a2_k60 | 0 inf | BGPRIOR_theory.md L46: alpha > 0 resolved 45%, unresolved 35%
+PREDICT: bgprior_align | alpha_a2_k100 | 0 inf | BGPRIOR_theory.md L46: alpha > 0 resolved 45%, unresolved 35%
+PREDICT: bgprior_align | ca_a1_k100 | -inf 0 | BGPRIOR_theory.md L47: c_a < 0 on >= 6/8 batches 65%
+PREDICT: bgprior_grid_ce_a2 | gbest_lo_k60 | 0.5 1 | BGPRIOR_theory.md L49: best g >= 0.5 (readout) 50%
+PREDICT: bgprior_grid_ce_a2 | gbest_lo_k100 | 0.5 1 | BGPRIOR_theory.md L49: best g >= 0.5 (readout) 50%
+PREDICT: bgprior_align_mse | alpha_a1_k100 | 0 inf | BGPRIOR_theory.md L46: alpha > 0 or unresolved 80%
+PREDICT: bgprior_align_mse | alpha_a1_k300 | 0 inf | BGPRIOR_theory.md L46: alpha > 0 or unresolved 80%
+Owed lines (rev 3 L115–L119), consistent with L46–L50 above; fact-based (BESTGAIN grids, seed 5, 8 batches, preliminary):
+PREDICT: bgprior_align | dJ_free_same_a1_k100 | -inf 0 | BGPRIOR_theory.md L47: value < 0 60%, resolved < 0 50%
+PREDICT: bgprior_align | dJ_same_family_a1_k100 | -inf 0 | BGPRIOR_theory.md L47: value < 0 60%, resolved < 0 45% (CE argmin at the grid top g = 1)
+PREDICT: bgprior_align | d01_05_a2_k60 | 0 inf | BGPRIOR_theory.md L49: each > 0 50%; 0.1 beaten (either contrast > 0 at 2 SE) 40%
+PREDICT: bgprior_align | d01_05_a2_k100 | 0 inf | BGPRIOR_theory.md L49: each > 0 50%; 0.1 beaten 40%
+PREDICT: bgprior_align | d01_10_a2_k60 | 0 inf | BGPRIOR_theory.md L49: each > 0 50%; 0.1 beaten 40%
+PREDICT: bgprior_align | d01_10_a2_k100 | 0 inf | BGPRIOR_theory.md L49: each > 0 50%; 0.1 beaten 40%
+PREDICT: bgprior_align_mse | ca_a1_k100 | 0 inf | BGPRIOR_theory.md L46, L48: median c_a > 0 75% (alpha >= 0 80%, (b) at any MSE state 15%)
+PREDICT: bgprior_align_mse | ca_a1_k300 | 0 inf | BGPRIOR_theory.md L46, L48: median c_a > 0 75%
+PREDICT: bgprior_align_mse | dJ_free_same_a1_k100 | -0.09 0.05 | free = same-sign where c_a*c_b >= 0; |value| within delta_s ~ 0.1*|J(same)| ~ 0.09 (grid_mse k100 min J -1.006); 75%
+PREDICT: bgprior_align_mse | dJ_free_same_a1_k300 | -0.003 0.002 | as k100; delta_s ~ 0.1*0.028 (grid_mse k300 min J -0.0280); 75%
+PREDICT: bgprior_align_mse | d01_05_a1_k100 | 0.64 0.67 | NEAR-READOUT, not a hypothesis: grid_mse/grid_k100.json J(0.1) -0.27396, J(0.5) between J(0.47) -0.89295 and J(0.52) -0.95676 (linear 0.9312), same state, batches, F and design_cap -> about 0.657; 90%
+PREDICT: bgprior_align_mse | d01_10_a1_k100 | 0.47 0.485 | KNOWN READOUT, not a prediction: grid_mse/grid_k100.json J(0.1) - J(1.0) = 0.47740 on the same state, batches 41000-41007, F 31021 and design_cap; the run reproduces it (SCALE CHECK); 95%
+- These two MSE contrast lines score the reproduction, not a hypothesis; they are reported as readouts and are not counted as held predictions in any prediction tally.
+
+### Signing and the md5
+The PREDICT lines are this note's lines (FORMAT.md; predict_score.py reads <ID>_theory.md), not the contract's, so they do not change the contract md5 99d99ab2. The question of carrying a signature over a wording addition does not arise. The row does not pass on M7, so the signature is a FAIL at 99d99ab2.
+
+### Row
+- R-H0 PASS (Decision L11–L25 with precision and "Expected effort: small" plus reason L21; Needed? L168–L180; Lookups L182–L186).
+- R-H0a PARTLY_ANSWERED (as rev 2: §11.2 gives the order-1 span step and the reachable sets; α's sign, the real-loss contrasts with the cap, and the arm-2 grid are measurements).
+- R-H00 PASS (effort and cost restated, L21, L135–L139). R-H1 PASS (M1, M2). R-H1b N/A until the code round (trace items L159–L166 owed there, plus W2). R-H2 PASS. R-H2a PASS (M3, M4; first-order breakdown at cond(H) guarded, L68). R-H3 PASS. R-H6 PASS (δ_s and 1e8 disclosed, L194). R-H7 PASS (the task is the WHY-OPEN test). R-H8 PASS (numeric predictions, lines above). R-H11 PASS. R-H14 PASS (revision with new content).
+- R-H0p FAIL: M7 (the owner table and part 3's condition read the owner's question across losses and leave MSE arm 2 unread).
+VERDICT: BLOCK (M7 STRUCTURAL; M1–M6 met)
+SIGN gate=BGPRIOR role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=99d99ab2387df3cd878f52ee4ced36fe items=R-H0a
+SIGN gate=BGPRIOR role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=99d99ab2387df3cd878f52ee4ced36fe items=R-H0p
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | With the scale optimised, g only picks the direction.
+QUOTE: best_step/BEST_STEP.md | Anything about more than one step or about the final loss.
