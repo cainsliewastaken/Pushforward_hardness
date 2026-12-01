@@ -57,3 +57,73 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=D4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=abf9c96228fba2e4319affd473ebde99 items=R-H0c
 ROW: FAIL
 SIGN gate=D4 role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=abf9c96228fba2e4319affd473ebde99 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# D4 rev 2 (2026-11-30_1639_active-admin_D4-5W-gain-on-SOAP-rev2.md, md5 0057e81cf2247db5c0a9e52ea8215b8a, committed 56f1cbd) — closed admin master fork (closed_admin:cm), 2026-11-30 16:43, closed row, round 2 (brief from active_admin:am2, socket 13880 = ROSTER active role at HEAD 5063fd7)
+RULES_AT: 1919c28 HEAD: 5063fd7 FRAME_DIFF: read
+Frame changes read and applied: owner answer (1) on 5W weighting as a labelled design choice (CHARTER L409); "R is not the focus" (L401: a rough R estimate is enough where R is not the decision's object); structural vs wording (findings marked; wording never blocks); one pass per directory per task (my row had not passed D4, so this round is mine); the active admin runs the pipeline (L411).
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim; source $SCRATCH/hn_logs/held/masters/closed/RULINGS.md)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+  Obeyed: no ball/damping/fraction is an input; the edge is not a design option here. c* is O4's η* with R dropped (see W-a).
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+  Obeyed: Φ₁ is used only as a labelled truncation (R-H0a line L11: "Φ₁ is a truncation"); no partial sum is called a result.
+- L22: - Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step.
+  Obeyed as a labelled truncation: G at θ_k ("kernel at θ", L11); no claim about the theory's end-of-step kernel.
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+  Obeyed: no distributional form (P̂ is one realised draw, Σ̂ a within-state spread, both labelled stand-ins); the 5W weighting is a design choice (CHARTER L409, owner "yes"), not a per-mode trust level of the theory.
+- L189: - The per-mode form of the expected residual for cross-entropy.
+  Obeyed: CE is covered only as the weight-basis pooled gain with order-2 GN (MEMORY_GAIN §10.4(c)); "χ not used" (CHANGES 6).
+- L191: - Anything about more than one step or about the final loss.
+  Obeyed: L11 "Not decided: the size of the difference on the real loss (Φ₁ is a truncation; end loss §8 L191)"; the rule reads one-step decreases only.
+
+## R-H0p (premise; whole revision): PASS
+1. Why question (L2): does the order-1 target g*_{G̃,c} = tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S)) buy more one-step decrease than Thm 5's g*_I at SOAP's G̃ and a common scale? In BEST_STEP terms: two stand-in memory gains for the batch best step's information part, compared on the real loss at one step. MEMORY_GAIN §10.3(b) "minimised at g*_{G̃} = tr(ΠG̃⁺P)/tr(G̃⁺GG̃⁺S)" and §10.3(c) "With c, g* = tr(ΠG̃⁺P)/(c·tr(G̃⁺GG̃⁺S))" match the contract verbatim in form. Allowed.
+2. L2 "§10.4(a)'s Cov_S criterion holds for a diagonal W only and is not used here" matches §10.4(a) ("In an orthonormal basis where W is diagonal ..."). L2 "the operator error couples to x̃" quotes §10.3(b). Allowed.
+3. L2 "The 5W weighting is a design choice, not the theory's step (CHARTER L409)": the owner's answer (1) at CHARTER L409 is on record; §10.5's owner question is answered. Allowed.
+4. Rule (L7): open stage 2 iff A3 − A2 ≥ 20% of A2 at ≥ 2 of 3 late states with SE ≤ ⅓ of the difference; otherwise "stage 2 not opened now; MSE re-asked after MSEgap". A design priority rule, not a theory claim, not a bar, not a closure. Allowed.
+5. R-H0a (L11): "the 5W arm's Φ₁ excess is never above the pooled arm's at the same c" follows from completing the square in §10.3(b)–(c) at a common c; stated for Φ₁ (truncation), with the real-loss size "not decided". Allowed. (Whether it holds with plug-in P̂, Σ̂ rather than conditional moments is the theory admin's R-H0a/R-H2 item, noted, not mine.)
+6. R line (L23): "each step's rough R estimate r_lin ... is printed; a step not shown inside by it is 'left R or unclassified'; a non-finite loss stops the run and is classified (L387, L390)". The non-finite reading defers to L390 ("never 'inside'" for estimate-only R); r_lin is not used to call any step inside R or to read any result. R is not the decision's object (L401). Allowed; see W-a for a label.
+No option treats the cap as a design choice, reads a divergence unclassified, takes an estimator for χ_k, uses a reference as a bar, or presents a §8 item as theory.
+
+## Round-1 findings against the diff (rev 1 abf9c962 → rev 2)
+- S1 (STRUCTURAL; R-H0p, R-H1): FIXED. Rev 1 L2 "Thm 5W §10.4(a) says they differ exactly when Cov_S(w, χ) ≠ 0" is replaced by rev 2 L2 "§10.4(a)'s Cov_S criterion holds for a diagonal W only and is not used here", with the target named as §10.3(b)/(c)'s. The Cov_S readout (rev 1 L20 "Cov_S(w, χ)'s sign from the traces") is gone: `grep Cov_S` in rev 2 finds only L2 (the disclaimer) and CHANGES L50. Remaining readouts (L22: per tensor g*_I, g*_{G̃,c}, g*_{G̃,c*}, c, c*; real-loss decreases; Φ₁'s predicted excess; uᵀGu) are objects §10.3 defines or measured losses.
+- W1 (OH5 settle step 1): FIXED. L13 "D4 adds arm A0 (SOAP's own gain 0.1) next to the pooled arm at the same states, which is OH5's settlement step 1 at one step, and does not settle OH5"; arm A0 at L21.
+- W2 ("upper limit"): FIXED. L40 "expected but not proved to bound what an estimator of either target can buy on the real loss".
+- W3 (settle item): FIXED. L6 "It informs OH1 v5's settle item (the theory admin's ruling on whether 5W changes the gain target); it is not that ruling."
+
+## CHANGES classification check: PASS
+Items 1–5 (scale c in every target; arms A0–A3 and a rule on A3 − A2; one set D with least-squares projection; S1 restatement; four states with three in the rule) change the estimator, arms, rule or states: correctly STRUCTURAL. Item 6's entries (labels, cites, rewording, cost correction, where it runs) are wording or bookkeeping; the A0 arm it mentions is already covered by STRUCTURAL item 2. No misclassification found.
+
+## R-H0c (structural changes): NOT_DONE_BEFORE
+- Arm A0 (g = 0.1 at c) is SOAP's own step per batch (m_b = m⁻ + 0.1·ν_b = SOAP's β₁ = 0.9 update), a paired control at the same 64 batches and set A, not a re-measurement of a fact: F20 split SOAP's one-step decrease at θ_150/θ_500 for its own readout; no fact gives SOAP's step distribution over 64 batches against oracle-gain arms at these states. Against OH5 (ON_HOLD L97–110, closed notes OH5 item 2 "compare the one-step decrease with χ and with 0.1 at the same states"): A1 − A0 is that comparison at one step on CE, with the oracle g*_I in place of the measured gain; the contract says it does not settle OH5. Against the measured const arms (OH1 v2/r3/v4 gain=const, training runs at 600 steps): those are end losses along their own trajectories, not one-step oracle comparisons; not a repeat.
+- A1/A2/A3 at oracle quantities: no fact or run in RUNS.md measures g*_I or g*_{G̃,c} at oracle quantities; F5 (pooled weight-basis gain along SOAP, CE rate 0.02) and OH1 v4 CE ppool are estimator readings, which rev 2 prints beside g*_I (L22) as a check, not as a replacement.
+- The four states (k = 150, 300, 500, 550): k = 150/500 are F20's pinned states (repro values cited, L17); k = 300/550 are new replays (identity only, stated). P7 uses late states for a different question (lagged kernel); D3 (sibling) uses late states for the scale; the contract keeps A2 − A1 as "D3's question, not settled here" (L21). No repeat.
+- Closed entries: C6 (no re-implemented SOAP baseline): published soap.py d90c23e2…, unmodified (L17). C11 D1 (v re-sorted, not rotated, at refresh): G̃⁺ is SOAP's actual preconditioner as it runs, so D1 is part of the object, not a defect. C8–C10: not touched.
+- R-H14: new item, child of DSCOUT; no move; stuck loop no (L44).
+
+## Row
+- R-H9: PASS. The negative branch is "stage 2 not opened now; MSE re-asked after MSEgap" (L7), labelled preliminary (L40); nothing is closed; OH5 is explicitly not settled (L13).
+- R-H14: PASS (new item, no move).
+- R-H5: PASS. Lookups (L42–44) present: theory, facts with labels, tried before (OH5, OH1-r3, OH1 v4, OH1 v5, MSEgap), movement. W-b below.
+- R-H1: PASS. Stand-ins named: x on set D "[stand-in for the full-data gradient]" (L19), P̂ "one realised draw", Σ̂ "a stand-in on CE" (L20), the gain a per-tensor scalar (L11 truncation list), "χ not used" (CHANGES 6); 5W "not the theory's step" (L2).
+- R-H3: PASS. Truncations stated with parameters: order 1, R dropped, kernel at θ, scalar per tensor (L11); loss to order 2 (L19); transport dropped (L20); first order in §10.3(c) (L21). W-a below.
+- R-H4: PASS. Published SOAP, F1c's tuned CE rate 0.025 (L17); one-step only; no per-flop comparison or bar.
+- R-H11: PASS. "1 seed, 4 states (3 in the rule), CE, single-problem, preliminary" (L40); F5 and F20 carry their labels (L12).
+
+## Findings
+- W-a (WORDING; R-H3): c* is O4's η* "[oracle; truncation: first order, §10.3(c)]" (L21) but not labelled "[truncation: R dropped]" as ESTIMATORS E10 item 3 asks for uncapped O4 readouts; and the printed r_lin (L23) overstates the order-32 reference (F21: CE median 1.158, max 2.036; "every out was > 2, i.e. the candidate overstated the reference"). Add the R-dropped label to c*, print whether c* exceeds r_lin per state, and say once that "inside r_lin" is "inside the r_lin estimate", not inside R.
+- W-b (WORDING; R-H5): "Tried before" (L44) omits sibling D3 (shares the A2 − A1 scale readout and late states) and P7 (late states); cite them.
+- W-c (WORDING): L30 cites "(L411)" for "after the owner's yes"; L411 is the pipeline rule. The owner's-yes rules for compute are the node rules (CHARTER L404 area) and the global compute rule; fix the cite.
+No STRUCTURAL finding.
+
+DECISION: whether D4 stage 2 is opened (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D4-5W-gain-on-SOAP-rev2.md | §10.4(a)'s Cov_S criterion holds for a diagonal W only and is not used here
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | This is NOT tr(WP)/tr(WS) with W = G̃⁺GG̃⁺: the operator error couples to x̃.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D4-5W-gain-on-SOAP-rev2.md | D4 adds arm A0 (SOAP's own gain 0.1) next to the pooled arm at the same states, which is OH5's settlement step 1 at one step, and does not settle OH5.
+QUOTE: bs_optimizer/CHARTER.md | a design may use MEMORY_GAIN Theorem 5W's per-direction (curvature-weighted) weighting of the gain, labelled as a design choice and not as the theory's step
+QUOTE: bs_optimizer/closed/SUMMARY.md | No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint.
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | "Out" counts points outside [1/2, 2]; every out was > 2, i.e. the candidate overstated the reference.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=D4 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0c
+ROW: PASS
+SIGN gate=D4 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
