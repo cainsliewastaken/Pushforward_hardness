@@ -185,3 +185,6 @@ R-H0b: NOT_MEASURED
 SIGN gate=S5COMMON role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km3 contract_md5=5dc5493c44e83fa2b9ba741dd553c219 items=R-H0b
 ROW: PASS
 SIGN gate=S5COMMON role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=5dc5493c44e83fa2b9ba741dd553c219 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+(format only, knowledge_admin:km3, 2026-11-30, coordinator request; no verdict change)
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | - **Design cost per step** (series_flops, F): r_lin 3.0, k12 30.5, k24 72.0, carry 10.6, k32 106.3.

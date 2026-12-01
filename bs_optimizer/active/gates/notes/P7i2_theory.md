@@ -335,3 +335,6 @@ This records for the gate the r15 R-H1b delta PASS above (C-T1, C-T2 fixed as ru
 QUOTE: bs_optimizer/theory/ESTIMATORS.md | with u = u_L = −G_{k−L}⁺ḡ "[stand-in: kernel lag L]" and G = G_k, ê(L) = 1 − cos²_{G_k}(u_L, d).
 ROW: PASS
 SIGN gate=P7i2 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H1b
+
+(coordinator term 2, 2026-11-30, format only, no verdict change: the active note's current DECISION line copied verbatim so the gate finds the decision text)
+DECISION: what DERIV rev 1.8 S1/S3 (refresh L, L43; operator lag via M-op, L64) uses as the cost and the size of a lagged operator estimator.

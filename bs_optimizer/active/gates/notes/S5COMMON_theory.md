@@ -177,3 +177,6 @@ R-H7 on D3's new result (D3 SCORED d3_onestep: η*_B cap-set at ρ̂₃₂ at ev
 Self-tests: s5c_readout.py has no separate unit test; the r14 smoke (held/S5COMMON/smoke_r14/) shows S5C REPLAY OK, S5C OK, PROVENANCE UNCHANGED, CPU F1c CHECK flagged as designed, no OVERLAP/INVESTIGATE.
 Verdict: R-H1b delta PASS, no code change required; WORDING W-C1 (open), W-C2 (partly), W-C3 (D3 label), W-C4 (degenerate) for the RUN-line note.
 SIGN gate=S5COMMON role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=5dc5493c44e83fa2b9ba741dd553c219 items=R-H1,R-H1b,R-H7
+
+Counted QUOTE for gate v6 (format; theory_admin:tm5, 2026-11-30): the readout's SE rests on ESTIMATORS E12 (b), the crossed design.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | B batches (arms) drawn iid, each scored on the same |F| sequences drawn iid and independently of the batches

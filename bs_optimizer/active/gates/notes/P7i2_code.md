@@ -121,3 +121,6 @@ QUOTE: bs_optimizer/bench/p7i2.py | sys.path.insert(0, HERE)                 # r
 BENCH_TREE: 1d8de9de38ce2068d77b412b22fa2fb8adb23902
 CODE: PASS
 SIGN gate=P7i2 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=76185804e19107e0f14aac2bcd3a6da7 bench_tree=1d8de9de38ce2068d77b412b22fa2fb8adb23902 runs=8cf8149f85bdc05d3c5e1093e7e92e44 uses=1a4b1548879affdb0b5b5e1bc8275fe1 items=R-H1,R-H1b,R-H3,R-H10,R-H13
+
+(coordinator term 2, 2026-11-30, format only, no verdict change: the active note's current DECISION line copied verbatim so the gate finds the decision text)
+DECISION: what DERIV rev 1.8 S1/S3 (refresh L, L43; operator lag via M-op, L64) uses as the cost and the size of a lagged operator estimator.
