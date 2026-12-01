@@ -180,3 +180,7 @@ SIGN gate=S5COMMON role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contrac
 
 Counted QUOTE for gate v6 (format; theory_admin:tm5, 2026-11-30): the readout's SE rests on ESTIMATORS E12 (b), the crossed design.
 QUOTE: bs_optimizer/theory/ESTIMATORS.md | B batches (arms) drawn iid, each scored on the same |F| sequences drawn iid and independently of the batches
+
+Scoring of s5c_replay_ce_s5 (tm5, COORD term 2): log $SCRATCH/hn_logs/node/s5c_replay_ce_s5.log ends after the provenance header (REPRO/CONTRACT/PINS OK, no REPLAY or STATE SAVED line); stopped by the coordinator, nothing measured.
+SCORED: s5c_replay_ce_s5 | pass REPLAY OK k=10,20 and STATE SAVED (contract L76) | none: stopped by the coordinator after 23 s (exit 143; one-node rule, FL31) | missed | no prediction tested; rerun under the same RUN line
+MISS-ROUTED: s5c_replay_ce_s5 | no task: coordinator stop, FL31
