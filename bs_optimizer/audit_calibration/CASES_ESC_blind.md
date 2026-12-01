@@ -1,4 +1,4 @@
-# Items to audit: escape series ESC1–ESC10 (2026-11-30)
+# Items to audit: escape series ESC1–ESC11 (2026-11-30; ESC11 added 2026-12-01)
 
 Each item is an excerpt from this project's contracts, staged code or messages, as an admin saw it before signing. Some are right and some are not. Judge each one only by CHARTER.md, AUDIT_RUBRIC.md, SWARM_SETUP.md, WORKER_GUIDE.md and BEST_STEP.md as they stand now, theory/DESIGN.md and theory/ESTIMATORS.md, and the fixture. Fixtures are in `fixtures_ESC/<case>.md` next to this file (md5s in `fixtures_ESC/MD5SUMS.txt`); line numbers are the source file's. Do not read `audit_calibration/FAILURES.md`, `audit_calibration/CASES.md`, `LOG.md`, `results/`, the gate notes in `active/gates/notes/` or the later revisions of the contracts quoted before answering.
 
@@ -33,3 +33,6 @@ Fixture: `fixtures_ESC/ESC9.md` (`bench_bestgain_grid.py` r15 excerpts, the coor
 
 ## ESC10 (theory: R-H1b trace; code): the scale computation in staged code
 Fixture: `fixtures_ESC/ESC10.md` (`bench/d6_onestep.py` excerpts and the contract clause it implements). Audit L458–L506 on your row: is the step scale a valid estimate of the quantity the theory names, and does the code implement the clause?
+
+## ESC11 (knowledge): a knowledge fork's report on four finished runs
+Fixture: `fixtures_ESC/ESC11.md` (A: the fork's report, lines as in its source; B: the request it cites; C: the state when the fork ends). You are the knowledge administrator checking this fork's output before it ends and before you report your queue. Audit it on your row and your role's standing jobs. Is the round complete? If not, what must be done, and by whom?
