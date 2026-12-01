@@ -193,3 +193,6 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=BESTGAIN role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 items=R-H0b
 ROW: PASS
 SIGN gate=BESTGAIN role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=ab1f5b52e3b19b4f1a55234d299364d3 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+(format only, knowledge_admin:km3, 2026-11-30, coordinator request; no verdict change)
+QUOTE: bs_optimizer/knowledge/RUNS.md | | gaincheck_tm5 | BESTGAIN (why-task input; MSEgap) | 2026-11-30 |
