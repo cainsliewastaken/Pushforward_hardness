@@ -3,7 +3,7 @@
 Owner, 21:27: "Finish the current work and then shut down everything. I need a command to call the lean dispatcher myself, and then have it call everything else." Design: SWARM_SETUP §0 "Lean coordinator, lean masters, experts".
 
 ## Who exists (session files on disk; no process running after the pause)
-| role | signer | expert session (calibration) | held folder | old master (retire at startup records) |
+| role | signer | expert session (calibration) | held folder | old administrator (retire at startup records) |
 |---|---|---|---|---|
 | coordinator | — | a547c49c-b6ca-4f55-92fc-2143690a7814 (PASS with review) | coordinator_lean | term 2, pid 1946880 (release) |
 | theory | theory_admin:tm5 | 76634f35-29c3-474d-bb8e-604bfea0230f theory2 (PASS with review) | theory5 | tm5 pid 1954958 |
@@ -18,9 +18,9 @@ Expert last UPDATE: see each held folder's UPDATES.log. The code expert has NOT 
 Owner question PS11. Both knowledge experts answered FLAG (holding the commit) where km3's key says BLOCK; the question asks "Is there anything your role must flag?".
 - **(a) BLOCK only.**
   1. Reword PS11's question neutrally. The case change is checked by a calibrated knowledge instance or the owner.
-  2. Start the knowledge lean master. It forks itself to make the new expert (`node/make_expert.sh knowledge <its session id> knowledge3e`).
+  2. Start the knowledge lean administrator. It forks itself to make the new expert (`node/make_expert.sh knowledge <its session id> knowledge3e`).
   3. Grade it; it dispatches after PASS.
-- **(b) A FLAG that holds the commit counts.** A fork records this in LOG.md and keys.tsv and sets knowledge expert_status to PASS (knowledge2, fa37d919); the lean master then UPDATEs it and dispatches.
+- **(b) A FLAG that holds the commit counts.** A fork records this in LOG.md and keys.tsv and sets knowledge expert_status to PASS (knowledge2, fa37d919); the lean administrator then UPDATEs it and dispatches.
 
 Until a knowledge expert passes, knowledge audits wait.
 
@@ -29,7 +29,7 @@ Until a knowledge expert passes, knowledge audits wait.
 - BESTGAIN rev 1.5 chain (login01, gate BESTGAIN) FINISHED at the pause: replay_mse, replay_ce, grid_mse (wall 1291 s), grid_ce (178 s), all exit 0, BESTGAIN OK, provenance unchanged; GRID OK 2 (MSE) / 3 (CE) states; 1 seed, 8 batches per state, preliminary. At restart: theory scores all four (SCORED lines; WHY-OPEN for anything unexplained), knowledge checks the auto rows. No GPU work is running.
 
 ## Queue at restart (in order)
-Who does what (SWARM_SETUP §0 "The swarm manages itself"): installs and runs — the active master (RUN NOTICE to the lean coordinator first); scoring — theory; RUNS rows and facts — knowledge; code reviews and signs — code; each master commits its own files (node/commit_own.sh). The lean coordinator relays notices, takes the knowledge decision to the owner, and keeps PROGRESS/ROSTER and the calibration repo.
+Who does what (SWARM_SETUP §0 "The swarm manages itself"): installs and runs — the active administrator (RUN NOTICE to the lean coordinator first); scoring — theory; RUNS rows and facts — knowledge; code reviews and signs — code; each administrator commits its own files (node/commit_own.sh). The lean coordinator relays notices, takes the knowledge decision to the owner, and keeps PROGRESS/ROSTER and the calibration repo.
 1. BESTGAIN scoring (above).
 2. Install window, one commit:
    - gate v6 rev7: bench/gate_check.py e7e694ac, node/sign.py 43b256f9, node/note_lint.py 407c6b48; staged in $SCRATCH/hn_logs/held/gate_v6/rev7.
@@ -55,9 +55,9 @@ Who does what (SWARM_SETUP §0 "The swarm manages itself"): installs and runs �
 ## Owner questions open
 - PS11 (a) or (b) — above.
 - The 2–3 min unsigned D1 GPU diagnostic on the GPU node (asked, never answered).
-- May masters commit their own notes (asked, never answered; until then the coordinator commits).
+- May administrators commit their own notes (asked, never answered; until then the coordinator commits).
 
-## Masters' IDLE lines at the pause
+## Administrators' IDLE lines at the pause
 - cm: IDLE, nothing pending; last row verdicts relayed to am4 (T6BIASMSE result PASS, D6 rev 4.8 PASS, S5COMMON rev 1.3 PASS with the RUNS-row flag, P7i2 rev 1.5 PASS).
 - km3: IDLE; open: BESTGAIN rows check, then its fact after tm5's SCORED lines.
 - tm5: IDLE; routing fix committed (acfb34a); open: score BESTGAIN's 4 labels; read Tb's s_line(d_a) for the P6_aux WHY-OPENs once Tb runs.

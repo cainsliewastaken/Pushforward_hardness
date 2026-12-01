@@ -1,5 +1,5 @@
 #!/bin/bash
-# Commit only the given paths (owner 2026-11-30: masters commit their own notes). Several masters commit in parallel,
+# Commit only the given paths (owner 2026-11-30: administrators commit their own notes). Several administrators commit in parallel,
 # so: pathspec commit (never the whole index), lint each gate note first, and retry while another commit holds index.lock.
 # Usage: node/commit_own.sh "<message>" <path> [<path> ...]      (paths relative to ~/Pushforward_hardness or absolute)
 set -u
