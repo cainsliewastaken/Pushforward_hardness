@@ -205,3 +205,81 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=8bcde02fd66048fc4073955bc688f5b7 items=R-H0a
 ROW: FAIL
 SIGN gate=D1 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=8bcde02fd66048fc4073955bc688f5b7 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+# D1 rev 2.3 — theory admin, delta round (theory_admin:tm4 fork, 2026-11-30)
+Brief: ACTIVE master am3 (socket 1205759, ROSTER.json). Contract md5 verified bbb7d4e7d4bd4c21f896bcbd86c27466; delta read against rev 2.2 (8bcde02f) by diff. S3 and S4 fixes are tm4-sourced: re-derived here, not accepted (FORK_CHECKLIST item 3).
+RULES_AT: 1708912 HEAD: b77330c FRAME_DIFF: read (CHARTER appendix as listed in the rev 2.2 section, plus: where code runs; cheaper calibration; workers as forks of the active master. None changes this row's items)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1745_active-admin_D1-o4-scale-on-muon-rev2.3.md md5 bbb7d4e7d4bd4c21f896bcbd86c27466
+DECISION: (2) whether D2's missing theory statement (the polar map linearised about m; DSCOUT L27) is drafted next, i.e. whether Muon's polar operator, against SOAP's on the same block, is where a step-level difference sits.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | It is not the best step's excess. R is dropped and the order is 1.
+
+## RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9: "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." — obeyed: η, s_A and band points capped at the labelled ρ̂₃₂ (L32); O4/E11 labelled order-1 stand-ins.
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed.
+- L22: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." — kernel at θ labelled a truncation (L17); block projection onto range(G_μ) (L20).
+- L191: "Anything about more than one step or about the final loss." — obeyed: "No reading attributes the end-loss gap (L191 …)" (L7); no end-loss prediction.
+
+## R-H0p on the whole of rev 2.3 — PASS
+Options and readings in BEST_STEP terms: (1) whether O4's order-1 scale along Muon's own step recovers the real-loss line optimum (a one-step computation at saved states, stand-ins labelled; allowed); (2) whether Muon's operator keeps more of its own memory's order-1 decrease than SOAP's on block μ (E11 item 2 on a block truncation, labelled "kept fraction at full information for its own memory, not a per-flop value under noise", L46; allowed as a reference measurement under CHARTER L422 rule (2)). No cap option, no bar, no Gaussian, no per-mode trust level, no end-loss claim, no estimator called the theory's object (m^Mu "[stand-in for Theorem 10's conditional-mean ḡ …]", L15).
+
+## S3 (rev 2.2) against the diff — NOT resolved; new STRUCTURAL S5 (R-H2a)
+Quote (L33): "below only if mean(Z) ≤ −2 SE_paired(Z) at all three **and**, in addition, s_A ∉ [η̂ − 2SE_η, η̂ + 2SE_η] or Z(s_A) (s_A clipped into the band; ΔL_F(s_A) is already computed for Dn) is also ≤ −2 SE_paired".
+Re-derivation:
+1. **The Z(s_A) clause is vacuous.** N = ΔL_F(η) − ΔL_F(1) and Dn = ΔL_F(s_A) − ΔL_F(1) (L26), so Z(s_A) = Dn − 0.5·Dn = 0.5·Dn, and a counted state is resolvable, Dn ≥ 2 SE_Dn > 0 (L29). So Z(s_A) ≤ −2 SE never holds (up to clipping of s_A into the band): the rule is in effect "below only if the three points clear and s_A ∉ band". That reading is sound as far as it goes (if s_A is in the band, the band holds a scale with Z = 0.5Dn > 0, so "below" is correctly refused), but the text should say so (W19).
+2. **The s_A clause is not a bound on the band maximum.** "Below" needs max over the band of Z ≤ −2 SE. Under W10's hypothesis (ΔL_F concave on the band), the maximum is at F's own maximiser η_F* when it is interior; s_A is A's maximiser, an independent estimate of the same line optimum, so s_A ∉ band does not imply η_F* ∉ band. In the case η_F* ∈ band, s_A ∉ band: Z(η_F*) ≥ Z(s_A clipped)… and the true band maximum exceeds the largest of the three points by up to ½|N''|·(distance from η_F* to the nearest scored point)², which the rule neither bounds nor prints. The case needs only the A-vs-F optimum difference to straddle a band edge; at r_η up to 0.3 the band is ±60% of η̂, so it is not excluded. The rule's error is unstated where the decision is read (checklist 2), and an exact, free alternative exists → R-H2a FAIL, STRUCTURAL.
+3. **Exact, free fix (no extra F-score).** With scored points a < c < b (a = η̂ − 2SE_η, c = η̂, b = η̂ + 2SE_η, after clipping), a concave function on [a, b] satisfies, by the chord-extension property of concave functions:
+   - on [a, c]: f(x) ≤ f(c) + (f(c) − f(b))·(c − x)/(b − c), so max ≤ E_a := f(c) + (f(c) − f(b))·(c − a)/(b − c) when f(c) ≥ f(b), else ≤ f(c);
+   - on [c, b]: max ≤ E_b := f(c) + (f(c) − f(a))·(b − c)/(c − a) when f(c) ≥ f(a), else ≤ f(c).
+   Rule: an arm-state counts "below 0.5" only if each of Z(a), Z(c), Z(b), E_a, E_b is ≤ −2 SE_paired (each a fixed linear combination of the paired per-sequence Z_i on F, so its SE_paired is exact; no selection, since all five are required). This bounds the band maximum exactly when ΔL_F is concave on the band, and reduces to the endpoints when it is monotone, so it is valid under W10's hypothesis as stated (L34). Keep the s_A-in-band check as the printed W10 check and as the stated reason "s_A ∈ band ⇒ indeterminate".
+4. **"Above" is correct as written**: it needs the band minimum, which for a concave or monotone function on an interval is at an endpoint; the three points cover it.
+5. **The same gap is in D3 rev 3.4** wherever D3's Dn is also scored at s_A on F and its "below" clause uses s_A: the same five-statistic fix applies there.
+
+## S4 (rev 2.2) against the diff — equivalences correct; new STRUCTURAL S6 (R-H2a) on the SE
+Quote (L46): "SE(V₂) = √(SE_Mu² + 4SE_SOAP²) … (independent trajectories: exact linear propagation, no truncation)".
+- Equivalences: for c²_SOAP > 0 (resolved), V₂ ≥ 0 ⟺ Q ≥ 2 and V_½ ≤ 0 ⟺ Q ≤ ½; rule (2)'s branches map consistently (op-Mu: V₂ ≥ 2 SE(V₂); op-SOAP: V_½ ≤ −2 SE(V_½); same: V₂ ≤ −2 SE(V₂) and V_½ ≥ 2 SE(V_½); precedence total, (u2) fallback printed). Correct.
+- **The SE formula rests on the wrong independence.** The SEs are D-sampling SEs: "sd/√4 over 4 disjoint 256-sequence quarters of D" (L46), and D is one fixed set (L80: "D (1024 sequences, seed 31001)") used for both optimizers (G_μ = P_μG_DP_μ, L19). The trajectories are independent, but the sampling error of c²_Mu and c²_SOAP comes from the same 4 quarters of the same sequences, so Var(V₂) = Var_Mu + 4Var_SOAP − 4Cov(c²_Mu, c²_SOAP), with the covariance of unknown sign. The stated formula is exact only if that covariance is 0, which nothing shows; with a negative covariance it understates the SE exactly where the branch is read. Exact, free fix: compute V₂,q = c²_Mu,q − 2c²_SOAP,q and V_½,q per quarter q on the same quarter, and SE(V) = sd_q(V_q)/√4 (3 dof, paired); likewise SE(c²_SOAP) for resolvability. Not first-order; no extra solve beyond what per-quarter c² already needs. → R-H2a FAIL, STRUCTURAL.
+- WORDING W20: state whether each c²_X is the full-D value or the mean of the four quarter values; with quarter SEs the point estimate should be the quarter mean (otherwise the SE is first order in the quarter spread of a ratio; the denominators uᵀG_μu, d_mᵀG_μd_m are > 0 by (H3), so this is not a near-zero-denominator case — checklist 2 satisfied there). If per-quarter c² needs per-quarter G_μ and d_m, say whether the CG reference is solved per quarter and update the cost line.
+- WORDING W21: the CG-inexactness band is stated for Q ("multiplicative bias … in [0.9, 1/0.9]", L49), but rule (2) now reads V. For V the bias is additive: V̂₂ − V₂ = c²_Mu f_Mu/(1 − f_Mu) − 2c²_SOAP f_SOAP/(1 − f_SOAP), of either sign, |·| ≤ (f/(1 − f))(c²_Mu + 2c²_SOAP) for f ≤ f̂. Restate the band for V₂ and V_½ (still spread-based, not a bound).
+- W18 verified (3 dof, t₃ ≈ 86% two-sided; P(|t₃| < 2) = 0.861). W17 verified verbatim (L46).
+
+## Checklist 2 on every stated SE
+- SE_paired(Z) at a fixed η: linear in the per-sequence terms, exact. Breaks only through the η-band, handled by the three-point rule (S5 for "below").
+- SE_η of η*_m, η*_D: ratios with denominator uᵀG_Du > 0 by (H3); the numerator m·u or g_D·u can approach 0, making r_η large → r_η > 0.3 indeterminate (L35). Handled.
+- SE_R, SE_Q: delta-method readouts only, labelled first order, not read. Handled.
+- SE(V): see S6. t₂, SE(t₂): printed readouts only.
+
+## Checklist 1 (R-H7): quantities the branches read vs open misses
+m^Mu (published Muon state), g_D, G_D/G_B with H_ℓ (CE), s_A (real loss on A), ρ̂₃₂ caps (CE; F21: within 2× at all 40 CE points, along SOAP/GN directions — along Muon's direction not measured; rough R suffices, CHARTER L401, and cap-set states are flagged), the CG references (gated). No pooled gain (MSEgap, OH1v4 ppool misses do not apply); no MSE leg; no lag (p7r5_item2's lagged range issue does not apply; u normalised before the root test, L12). The DERIV audit's stage-3 point (an operator piece's value under noise is δ(D₁cos²) − δI − δX) is addressed by W17's label; no branch reads Q as a per-flop value. PASS.
+
+## Nothing else structural vs rev 2.2
+The diff (title, header, L33–L34, L46, rule (2), predictions, code items L118, CHANGES rev 2.3) contains only the S3, S4, W17, W18 changes and the inserted prediction. Classification in CHANGES is right (1, 2 STRUCTURAL; 3–5 WORDING).
+
+## Row
+- R-H0: PASS (Decision, Needed?, Lookups present). R-H0a: PARTLY_ANSWERED (O4, E11 give the objects exactly as computations; η* vs s_A along Muon and c²_op's values are not decided).
+- R-H00: PASS (two downstream decisions named, precision factor 2 and η ±10%, small effort).
+- R-H1: PASS (stand-ins named: m^Mu, m^SOAP, η*_D set-D reference, ρ̂₃₂ estimate, block truncation).
+- R-H1b: code audit owed: the five-statistic "below" rule (S5 fix) and the per-quarter paired V (S6 fix), plus the items listed at L115–L118.
+- R-H2: PASS (ρ̂₃₂ labelled an estimate; cap-set flags).
+- R-H2a: FAIL — S5 (band maximum not bounded for "below"; exact free fix exists), S6 (SE(V) assumes zero covariance across a common D; exact free paired fix exists).
+- R-H3: PASS (truncations labelled: order 1, block, CE loss order 2, finite K).
+- R-H6: PASS (0.3 derived from ±10%; 2 SE a disclosed convention; 1e-4 floor KG1).
+- R-H7: PASS (checklist 1). R-H8: prediction below. R-H11: PASS (1 seed, preliminary, labelled). R-H14: PASS.
+
+## Prediction (fact-based, 1 seed; [exact] parts as rev 2.2)
+- Rule (1) with the S5 fix: (u) 35%, (c) 30%, (a) 20%, (b-mem) 10%, (b-op) 5% (unchanged; the five-statistic rule turns ≤ 1 late "below" arm-state into indeterminate with probability 25%).
+- Rule (2) with the S6 fix: (same) 35%, (u2) 40%, (op-SOAP) 15%, (op-Mu) 10% (unchanged; Cov(c²_Mu, c²_SOAP) over common quarters > 0 at both k 60%, which makes the paired SE smaller than the stated one).
+- Non-finite losses 0. No end-loss prediction (L191).
+
+## Cross-check with the parallel D3 rev 3.4 round (bs_optimizer/active/gates/notes/D3_theory.md L348–387)
+That round reached the same verdict independently: the s_A clause is not a bound (its toy, `$SCRATCH/hn_logs/held/masters/theory4/D3_r34_check/tent.py` md5 b5e6e706…: the three points plus Z(s_A) under-read the band maximum in 99,227 of 200,000 concave cases), and the same exact free fix (its notation: band [a, c], midpoint b; five statistics Z(a), Z(b), Z(c), 2Z(b) − Z(a), 2Z(b) − Z(c), clipped-spacing weights h₁/h₂; 0 violations in 200,000). The five statistics above (midpoint written c here) are the same rule; D1 and D3 should use one wording.
+
+## Required fixes
+1. STRUCTURAL S5: replace the "below" clause by: counts below only if Z(a), Z(c), Z(b), E_a and E_b (definitions above, after clipping) are each ≤ −2 SE_paired; else indeterminate; keep "s_A ∈ band ⇒ indeterminate" as the printed reason. Same fix for D3 rev 3.4.
+2. STRUCTURAL S6: SE(V₂), SE(V_½) and the c²_SOAP resolvability SE from per-quarter paired values on the common quarters of D (3 dof).
+3. WORDING W19 (Z(s_A) = 0.5Dn > 0: the clause reduces to s_A ∉ band), W20 (point estimate = quarter mean; per-quarter solves and cost), W21 (CG band restated additively for V).
+
+VERDICT: BLOCK
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=bbb7d4e7d4bd4c21f896bcbd86c27466 items=R-H0a
+ROW: FAIL
+SIGN gate=D1 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=bbb7d4e7d4bd4c21f896bcbd86c27466 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
