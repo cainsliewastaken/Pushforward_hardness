@@ -665,3 +665,12 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 16:18 | theory (theory_admin:tm3) | gate BENCH2 ROW | PASS | sign:6463c8ee92
 2026-11-30 16:18 | theory (theory_admin:tm3) | gate DSCOUT R-H0a | PARTLY_ANSWERED | sign:591789d72e
 2026-11-30 16:18 | theory (theory_admin:tm3) | gate DSCOUT ROW | PASS | sign:322529c914
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 16:19 | code (code_auditor:cam) | gate MSEgap CODE | PASS | sign:2fa0ae7b8c
+2026-11-30 16:20 | active (active_admin:am2) | gate BENCH2 CONSOLIDATED | ALL_FOUR_PASS | sign:465b971988
+2026-11-30 16:20 | active (active_admin:am2) | gate BENCH2 ROW | PASS | sign:d51b9636fc
+2026-11-30 16:20 | active (active_admin:am2) | gate DSCOUT CONSOLIDATED | ALL_FOUR_PASS | sign:ccd9b968de
+2026-11-30 16:20 | active (active_admin:am2) | gate DSCOUT R-H00 | PASS | sign:d74b70761f
+2026-11-30 16:20 | active (active_admin:am2) | gate DSCOUT ROW | PASS | sign:6e9fc55a94
+2026-11-30 16:23 | active (active_admin:am2) | gate MSEgap R-H00 | PASS | sign:55fa36d15c
