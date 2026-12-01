@@ -239,3 +239,30 @@ Carry chain checked against gate_check.py v6 rev4 L738–760: closed's ROW PASS 
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=BESTGAIN role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=823d8b5f5dfe6a346a58260072e2529d items=R-H00
 CARRY-TO-RUN-NOTE: tmB W9 (state "not resolved to ±0.05" in words when the 3-pass cap binds); km3 K-W12 (CE cap = root test over each batch's own xsep rows, oh1.py L136, L995 — code audit point) and K-W13 (bestgain_save.py, bestgain_grid.py print their md5s in provenance); tmB W8 (trace which radius the CE runs used; CE log has no cap-pool flag); 2.42 s per cap is an estimate, measure in M1c's smoke and the first GPU state; active W-C1 (each RUN label preceded by a login-CPU smoke that runs the wrapper end to end, coordinator rule); then gated code worker → cam → tmB R-H1b → RUN lines.
+
+## RUN lines (active_admin:am4 fork, 2026-11-30, after install 6974561, code_r16)
+RULES_AT: 7d8eaea HEAD: a870142 FRAME_DIFF: read (CHARTER/SWARM_SETUP owner rules of 2026-11-30: restart line ~400k, GPU node rule, one theory admin, self-dependent estimates flag-then-judge; none changes BESTGAIN's RUN lines)
+Install check: bench/bestgain_t0.py 96d9e565, bench/bestgain_save.py 109dd186, bench/bestgain_grid.py 109620eb, bench/run_bestgain.sh 13103a6e (mode 755), bench/wrap_common.sh 7cf5f346 = $SCRATCH/hn_logs/held/BESTGAIN/code_r16/MD5SUMS (cam CODE PASS on r16; post-install CODE SIGN pending).
+PRE-RUN: bestgain_t0 | login CPU, outside the gate (no runq): YDEV=cpu YLOSS=mse ./run_bestgain.sh t0 $SCRATCH/hn_logs/bso_BESTGAIN/t0 | pass "BESTGAIN OK" (T0 DONE, T1 DONE); runs before the gated plan; its SCORED line and RUNS row are written before bestgain_replay_mse starts.
+RUN: bestgain_replay_mse | YDEV=cuda YLOSS=mse YSEED=5 ./run_bestgain.sh replay_mse $SCRATCH/hn_logs/bso_BESTGAIN/states_mse
+RUN: bestgain_replay_ce | YDEV=cuda YLOSS=ce YSEED=5 ./run_bestgain.sh replay_ce $SCRATCH/hn_logs/bso_BESTGAIN/states_ce
+RUN: bestgain_grid_mse | YDEV=cuda YLOSS=mse YSEED=5 ./run_bestgain.sh grid_mse $SCRATCH/hn_logs/bso_BESTGAIN/states_mse $SCRATCH/hn_logs/bso_BESTGAIN/grid_mse
+RUN: bestgain_grid_ce | YDEV=cuda YLOSS=ce YSEED=5 ./run_bestgain.sh grid_ce $SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a1 $SCRATCH/hn_logs/bso_BESTGAIN/grid_ce
+PLAN: bestgain_replay_mse > bestgain_replay_ce > bestgain_grid_mse > bestgain_grid_ce
+PASSMARK: bestgain_replay_mse | BESTGAIN OK
+PASSMARK: bestgain_replay_ce | BESTGAIN OK
+PASSMARK: bestgain_grid_mse | BESTGAIN OK
+PASSMARK: bestgain_grid_ce | BESTGAIN OK
+RUN NOTE (carry items that bear on running):
+- Lane: the swarm's one GPU node (login01 now; owner GPU-node rule), after S5COMMON's readout. Per-label times from contract rev 1.4 L55: replay_mse ≈ 16 min, replay_ce ≈ 5 min, grid_mse ≈ 23 min worst case, grid_ce ≈ 7 min; each < 1 h (CHARTER L415). check_repro runs in the lane first.
+- Stop markers: any INVESTIGATE line (wrapper exit 8), "NONFINITE <n>" with n ≥ 1 (exit 8), exit 6 (python step failed or GPU busy; GPU busy leaves nothing written and is retryable on the same path), exit 3 (refused, nothing written), exit 5 (provenance changed), and the gate's own stop tokens.
+- Cap wording (cap2 ruling, tm5 confirmed by tmB): contract rev 1.4 L20/L34 "min(η̂*, cap)" is a misdescription; the design's cap is two-sided, c = sign(η̂*)·min(|η̂*|, 0.999·ρ̂₃₂(u(g))), η̂* = num/den if den > 0 else 0 (oh1.py L119, L1069, L1075–1078), as the code computes; per state the code prints the counts of η̂* < 0 cells and "cap-set (lower)" cells.
+- T0 shared pool (tm5, WORDING): T0's predicted order-1 decreases are computed on the same 1024-sequence pool as the measured signs; every measured contrast is ≥ 8 SE, so the shared pool cannot flip a resolved sign.
+- tmB W8: the CE log carries no cap-pool flag; the code traces which radius the CE runs used (CE cap = root test over each batch's own xsep rows, km3 K-W12; oh1.py L136, L995). tmB W9: when the 3-pass cap binds first, the outcome is "not resolved to ±0.05".
+- km3 K-W13: the three new scripts print their md5s in each run's provenance.
+- 2.42 s per MSE cap evaluation is an estimate (850.4 F at M1a's logged 3.09 s per 1085.3 F step), measured in grid_mse's first GPU state.
+- W-C1: each label's CPU smoke ran through the wrapper end to end (held/BESTGAIN/smoke_r16/REPORT.md).
+- Labels: seed 5, 1 bench, preliminary; capped steps are "cap-set (at 0.999·ρ̂₃₂, estimate; may have left R)", never "inside R"; results conditional on the ppool gain path where noted.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1832_theory-admin_BESTGAIN-rev1.4.md | Expected effort: medium — one derivation fork, a CPU sign test (< 20 min), and four gated login-GPU labels each < 1 h
+R-H00 RUN-CALL: PASS. The installed code is cam's CODE PASS r16; the RUN lines are the contract's M1a–M1d labels in order; runs= binds them with the PLAN and PASSMARK lines. ROW and CONSOLIDATED (am4 on 823d8b5f, after CARRIED closed,knowledge) stand; am4 is the only active signer.
+SIGN gate=BESTGAIN role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=823d8b5f5dfe6a346a58260072e2529d runs=d6cb3b0f21e3a6d6f004c834a57ce69e items=R-H00
