@@ -62,3 +62,60 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=BESTGAIN role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=1c1b2e4cfde7bf5a406e74c5614d299f items=R-H0a
 ROW: FAIL
 SIGN gate=BESTGAIN role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=1c1b2e4cfde7bf5a406e74c5614d299f items=R-H1,R-H2a
+
+# Round 2 — BESTGAIN rev 1.1 (theory row; theory_admin:tm5 fork, not the drafter of rev 1 or rev 1.1), 2026-11-30
+Contract: active/inbox/2026-11-30_1811_theory-admin_BESTGAIN-rev1.1.md, md5 b417f2ee898d84904e373acdc69a598d (verified; committed 7483b3a). Diffed against rev 1 (1c1b2e4c…).
+RULES_AT: 6c6bc7d HEAD: 8fa7556 FRAME_DIFF: read (CHARTER +3: proposer rule e804811, closed admin moves work back into active, "every open why gets a test at once" — WHY-OPEN lines carry `TEST: <active/inbox file>`; SWARM_SETUP +1 same rule). The test rule bears on S3 below.
+RULINGS:
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: BG2 labelled [exact under order 1, R dropped, kernel at θ_t] (L17), order-1 results labelled truncations (L57).
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: moments only; per-direction gain → OWNER QUESTION (L17); W-weighting owner-approved design choice.
+- L191 "Anything about more than one step or about the final loss." — obeyed: BG1 per-step conditional expectation only (L16); end/floor numbers labelled a facts-based hypothesis (L20).
+- L9/L19 "The only cap is the edge of $R$" — obeyed: cap-set evaluations labelled and read on measured decreases (L34); BG2(b) at the edge via the one-dimensional Th 8 form (L17).
+
+R-H0p (whole revision): PASS. Readings restated: BG1 = definition of the per-step best predictable gain for J̄_t(g)=E[J(θ+d(g))|𝓘_{t−1}] (allowed: Th 9–10, one step); BG2 = 5W §10.3(b) at fixed predictable c (allowed, labelled truncation); M1 = measurement of J̄(g) on a grid at saved states (allowed, a fact); "fixed gain until one is derived" = interim, preliminary (allowed). No theory object is a design option, no reference optimizer is a bar, no estimate questions R.
+
+Earlier findings vs the diff:
+- S1 (R-H2a) — RESOLVED for the fixed-c grid: L35 "a quadratic fit of the paired contrasts J̄(g) − J̄(0.1) over the grid, with the E12 (b) crossed SE (7 dof) propagated to the vertex; "unresolved" if SE(vertex) > 0.05". At fixed c, J̄ is exactly quadratic in g at order 1 (BG2), so the fit is the right model there. NOT valid on the c(g) grid — see S3.
+- S2 (R-H1) — RESOLVED in form: L34 "twice: at the state's logged fixed c, and at c(g) = η*(m(g)) (S2: only the fixed-c grid tests BG2; the c(g) grid measures BG2(a))".
+- T1 — applied: L30 restricted to the ν/ς̂² part, "the λ̂-noise term is skipped … its SE is a lower bound".
+- T2 — applied (km3 K1): L31 "T2 as written … is dropped from Stage T … its data are saved in M1's replay"; single-reading floor recorded as done (0.226–0.239).
+- W1–W4 applied (L20 relabelled; T2 prediction replaced L40; trigger removed L60; WHY-OPEN unchanged and correct).
+
+New findings:
+S3 (STRUCTURAL; R-H00, R-H7, R-H2a): the decision reads the wrong grid, and the open miss that motivates the task has no test.
+- The decision (L9) is "which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step". The design's step uses c(g) = η*(m(g)) capped at ρ̂(u(g)) (D4, D6, OH1 v4), i.e. the c(g) grid. Rev 1.1 makes the fixed-c grid the one with an estimator and an error rule (L35) and the c(g) grid a side measurement of "BG2(a)" (L34); predictions (L41) are all fixed-c. No rule says which grid's minimum decides L9.
+- Open miss (R-H7): msegap_B_s5 (MSEgap_theory.md L858–872, SCORED etastar_late/lineopt missed, MISS-ROUTED and WHY-OPEN to BESTGAIN) shows BG2 at fixed c predicts the WRONG sign of J̄(ppool) − J̄(0.1) at k = 100 (ppool 0.82 nearer g* 0.57 than 0.1, yet the fixed gain decreased more, −1.80, SE 0.013) and k = 300 (fixed/tie predicted, ppool decreased more, +0.0156, SE 0.0017). Mechanism logged: ρ̂(u(g)) 2.4–3.8× and η* 4–10× larger under g = 0.1 early; early steps cap-set. The contract cites these numbers only as a hypothesis/reading (L20) and still offers "BG2's target with a named estimator" (L9) as an outcome with no condition that it reproduce the measured signs. A branch reads a quantity with an open miss.
+- The c(g) objective is not quadratic in g: at uncapped states Φ₁ at c = η* is −½(ḡ·u(g))²/(u(g)ᵀGu(g)), a ratio of quadratics in g, and at cap-set states c = 0.999·ρ̂(u(g)) has a kink where the cap starts to bind. So L35's quadratic vertex fit has no stated model error on the c(g) grid.
+- Frame rule (CHARTER, "every open why gets a test at once"): the WHY-OPEN lines at MSEgap L871–872 need a TEST; BESTGAIN is named but the sign-reproduction test is not written.
+- Fix: (1) state that L9 is decided on the c(g) (capped) grid, the step the design takes; the fixed-c grid tests BG2 only; (2) on the c(g) grid use the grid argmin with paired contrasts against each neighbour at 2 SE (E12 (b), 7 dof), or a local fit over the 3 points around the minimum with its curvature-model error stated, "unresolved" otherwise; (3) add an explicit Stage-T CPU test on the saved MSEgap-B states k = 60, 100, 300, 500 (state_k500.pt e67f6e93… exists; rev 1.1 lists only 60/100/300): any candidate target (BG2 fixed-c; BG2(a) with c(g); BG2(b) with the cap) must reproduce the measured sign of u_c − u1 at all four states before M1's reading is attributed to it; (4) make "BG2's target" an outcome of L9 only if it agrees with the c(g) argmin.
+S4 (STRUCTURAL; R-H00, R-H8 — dependency): the CE late control (L33 (iii)) "reuses D4 rev 2.2's replayed SOAP state k = 300 and its cells". D4 has not run (no D4 row in knowledge/RUNS.md; no bso_D4 output in $SCRATCH/hn_logs). Rev 1.1's plan, cost (L45) and lane assume data that do not exist. Fix: state the dependency (M1's CE control after D4's run, with its RUNS row) or include the k = 300 CE save in M1's replay (ii) and price it (~200 CE steps more, ≈ 7.5e12 flops, ≈ 6 min).
+
+WORDING (non-blocking):
+- W5 (L4): the why-question cites end/floor gaps (+7.36/+6.69); add "facts-based, §8 L191" there as at L20.
+- W6 (L36): one seed is justified for the ±0.05 per-state readout; say the s6 rule also triggers if a state's fixed-c and c(g) argmins disagree by > 0.1.
+- W7 (L33 (iii)): the CE control sits on SOAP's trajectory, not OH1 v4's; say it controls the estimator, not OHCE's trajectory.
+
+Row:
+- R-H0 PASS (Decision with precision and effort "medium" with reason L8–12; Needed? L47–50; Lookups L52–54).
+- R-H0a PARTLY_ANSWERED (BG1 by definition; BG2 given at fixed c by 5W §10.3(b); (a)–(c), BG3 and the measured g† not given).
+- R-H00 FAIL (S3: the decision's grid is not named and BG2-at-fixed-c can be adopted against an open miss; S4: plan rests on D4 data that do not exist).
+- R-H1 PASS for objects named (fixed-c vs c(g) distinguished L34; stand-ins labelled L29–31). R-H1b: code not yet staged — trace items: hooks in the OH1 v4 replay read-only; diag(QᵀGQ) by sampled-output backward (32 probes) and its error; c(g) recomputation = O4 with m(g), cap = min(η*, 0.999·ρ̂₂₄(u(g))).
+- R-H2 PASS (caps labelled estimates). R-H2a FAIL (S3: no valid estimator/error on the c(g) grid).
+- R-H3 PASS (order 1, R dropped labelled; k of the cap stated by the code it replays). R-H6 PASS (grid values, 0.05 disclosed; decision depends on 0.05 as the stated precision).
+- R-H7 FAIL (S3: open msegap_B miss not held/tested). R-H8 PASS (numeric predictions L39–42; cost in flops and wall L45; recount: grid 5×2×9×8×72 F = 5.2e4 F ≈ 7.8e12; replays MSE 300×~1075 F ≈ 4.9e13, CE 200×~250 F ≈ 7.5e12; total ≈ 6.4e13 ✓).
+- R-H11 PASS (seed 5, preliminary, L56). R-H14 PASS (new item; revision with new content).
+- Proposer triggers (checklist 6): (b) fired — msegap_B's sign change is a held/missed result with an unproven cause; covered by BESTGAIN once S3's test is added (no new task).
+
+Theory prediction (written before M1; basis: msegap_B one-step facts + BG2; preliminary):
+- c(g) grid, MSE k = 100: argmin ≤ 0.15 (70%) — the cap/scale effect favours small g early; k = 300: argmin ≥ 0.2 (60%).
+- Fixed-c grid, MSE k = 300: vertex in [0.05, 0.25] (55%), resolved (SE ≤ 0.05) 70%.
+- Stage-T sign test: BG2 at fixed c reproduces all four measured signs 10%; BG2(a) with c(g) and the cap reproduces all four 45%.
+- CE early (k = 60, 100, c(g) grid): |ppool − argmin| > |0.1 − argmin| at both (65%).
+
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's actual step (c(g), capped) — BG2's target, a corrected form, or a fixed gain (interim) — read on the c(g) grid, with BG2 at fixed c as the order-1 test.
+QUOTE: "twice: at the state's logged fixed c, and at c(g) = η*(m(g))"
+QUOTE: "a quadratic fit of the paired contrasts J̄(g) − J̄(0.1) over the grid, with the E12 (b) crossed SE (7 dof) propagated to the vertex"
+R-H0a: PARTLY_ANSWERED
+SIGN gate=BESTGAIN role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=b417f2ee898d84904e373acdc69a598d items=R-H0a
+ROW: FAIL
+SIGN gate=BESTGAIN role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=b417f2ee898d84904e373acdc69a598d items=R-H00,R-H2a,R-H7
