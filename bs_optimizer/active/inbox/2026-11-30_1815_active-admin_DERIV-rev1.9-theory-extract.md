@@ -1,0 +1,4 @@
+# DERIV rev 1.9: theory extract for tm5 (changed statements only; rest as rev 1.8)
+S5-common (DERIV's own readout; contract to follow): CE SOAP states k ∈ {150, 300, 500, 550} (rate 0.025, seed 5); B = 8 batches (seeds 41000–41007) crossed with F (1024, seed 31021). η̂ and c* come from set D (seed 31001) and ρ̂ from its own pool (seed 31003), both disjoint from F. Candidates: SOAP, D3 O4, D4 A1/A3, D6 CE a/b. Every U and S5 difference comes from it; cross-contract pairs are [open] until then.
+Lag: lagged-operator inputs and refresh L are [open] until P7i2 passes and is scored (R-H7). E11 prices the lag as operator error, ê(L) = 1 − cos²_{G_k}(u_L, d), with its size [open].
+Costs: series_flops units; step and diagnostics separated (OH1 CE 119.5/115.0 F step + 133.9 F diagnostics; MSE about 970/965 F + 116 F). CG costs are fixed counts, or carry their own sampling error.
