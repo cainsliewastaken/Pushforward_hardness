@@ -144,3 +144,10 @@ ROW: BLOCK
 SIGN gate=P7i2 role=active rule=ROW verdict=BLOCK by=active_admin:am4 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CARRIED: none (structural revision; every role re-checks its area).
 CONSOLIDATED: PENDING (active BLOCK F-K1 R-H6(c); theory tm5, knowledge km3, closed cm on 1b276ac9)
+
+## rev 1.6 binding (active_admin:am4-proposer fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: a512df4 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_2026_active-admin_P7i2-lag-convergence-why-rev1.6.md md5 1d406bffaf0277cbcfacda92f5910b1e
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L) and its interval, read at one new state under a rule fixed before its data.
+Proposer checks: R-H0p on the reading rule (no fixed threshold decides; 0.2 a label; admission at the stated precision can only withhold) — PASS by the proposer; Needed? block unchanged from rev 1.5 except the RUNS citation (K-W19). Re-check: active (separate am4 fork) and theory (tm5) on CHANGE 1; knowledge and closed carry (CHANGE 1 touches only the decision's use; no new number, state, repeat, closure or hold).
