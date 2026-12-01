@@ -52,3 +52,61 @@ SIGN gate=S5COMMON role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admi
 ROW: FAIL
 SIGN gate=S5COMMON role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=3665935ce05a4387127ddda082fd1861 items=R-H0p,R-H00,R-H1,R-H2a,R-H6
 Required fixes: S1 pre-register the pairs/states the decision reads with a stated family-wise or cross-state rule and its expected false settles; S2 mark D4-arm cross-candidate pairs [open] for S4 (or price them with a named estimator).
+
+## Round 2 — S5COMMON rev 1.1 delta (theory_admin:tm5, fork; contract md5 10825c24d56f8ec7e7ec0dfb7bcbbaff, extract c92d4463)
+RULES_AT: 6c6bc7d HEAD: 29a65b6 FRAME_DIFF: read (CHARTER + SWARM_SETUP: "Every open why gets a test at once" — scoring forks write WHY-OPEN lines; not a scoring round, no bearing on this contract's row)
+RULINGS (touched):
+- L21 "No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — Δ₁ is now only the labelled order-1 prediction [truncation: order 1, kernel at θ] (L3, L43); the decision reads the real loss ΔL_F. OBEYED.
+- L9 "The only cap is the edge of $R$." — capped candidates use ρ̂₃₂ on the batch, labelled "cap-set (rough ρ̂)", classified per E10 (L38–39); S uncapped is a reference point only. OBEYED.
+- L191 "Anything about more than one step or about the final loss." — "ranks one step at these states, not training per flop" (L2). OBEYED.
+- CHARTER rankings line — "Pairs against S are yardsticks, not a result about SOAP" (L9). OBEYED.
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision, read on the pre-registered pairs P1 = (D3, D6-a), P2 = (D3, D6-b), P3 = (D6-a, D6-b) by a cross-state rule.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md | That figure assumes the states are independent. They share F and the batch seeds, so it is an E12 (e) convention, not a probability claim (L23).
+
+R-H0p (whole revision): PASS. Restated: (a) the decision quantity is the measured one-step real-loss decrease per flop, U_ij = C_jΔ̄L(d_i) − C_iΔ̄L(d_j) ≥ 0 ⇔ ΔL_i/C_i ≥ ΔL_j/C_j — a facts-based per-flop comparison of measured one-step decreases at fixed states, not a theory result (allowed; see W1 on the R-H0a line); (b) Δ₁ is the order-1 prediction, labelled; (c) caps are rough ρ̂₃₂ estimates of the edge, classified, never a design option; (d) S is a yardstick; D4 oracle arms unranked. No theory object is a design option; no stand-in is called the best step.
+
+Earlier findings vs the 1 → 1.1 diff:
+- S2 (oracle arms priced at step cost): RESOLVED — L7, L36, L50: D4 arms not ranked; D3–D4, D4–D6 [open]; only Δ₁/ΔL_F per arm and A3 − A1 reported.
+- S1 (multiplicity): PARTLY resolved — pairs pre-registered (L8) and a cross-state rule stated (L11), but its stated error is not its error: S3 below.
+- W1–W7: applied (signed revisions cited L18/L81; c* batches L30; cap-set classification L39; D6 label L37; oh1v4_T6_bias cited L37; costs fixed at code audit L45; frame stamp L3 — see W5).
+
+S3 (STRUCTURAL; R-H2a, R-H00) — the cross-state false-settle rate is not ≈ 2e-3 and the decision reads it. Arithmetic at independence is right (P(t₇ > 2) = 0.0428; per pair 2·[4p³(1−p)+p⁴] ≈ 6e-4; 3 pairs ≈ 2e-3). But the four states share the same 8 batch seeds and the same 1024 F sequences (L27), so the per-(batch, sequence) units are the SAME units at every state and the state-level t's are positively correlated (the batch component of U — the step built from the same batch data — and the sequence component both persist across θ_150…θ_550, most strongly between 500 and 550). Null simulation, 7 dof, equicorrelated numerators (theory5/S5COMMON11_check/xstate.py md5 e9d79759…, output 98879c0a…; A = independent SE denominators, B = shared SE noise):
+  ρ = 0.3: per pair 0.005–0.014, 3 pairs 0.016–0.043; ρ = 0.6: 0.018–0.033 → 0.05–0.10; ρ = 0.8: 0.031–0.052 → 0.09–0.16; ρ = 0.9: 0.039–0.064 → 0.11–0.19; ρ → 1: 0.049–0.085 → 0.14–0.26.
+  For plausible ρ ≈ 0.5–0.9 the family false-settle rate is ≈ 0.04–0.19, 20–100× the stated 2e-3, and at the upper end comparable to the 15% precision the decision needs. Calling it "an E12 (e) convention, not a probability claim" (L13) does not cure this: E12 (e)'s convention is the normal-units SE factor, not a licence to state a family error rate known to be understated by orders of magnitude when the decision reads that rate (FORK_CHECKLIST item 2: the first-order/independence form breaks down exactly where the decision is read).
+  Fix (any one): (a) because the units are shared, test once per pair on the cross-state mean of the per-unit per-flop contrast (per (b, s): average over the 4 states of U_ij,state normalised by C_iC_j), with E12 (b)'s two-term SE at 7 dof — this uses the correlation instead of ignoring it — and Bonferroni over the 3 pairs: |t₇| > 2.64 (FWER 0.10) or 3.13 (0.05); keep the per-state table as record; or (b) keep "≥ 3 of 4, each at 2 SE" but print the empirical cross-state correlation of the per-batch U contributions and state the family false-settle rate from the table above at that ρ (≤ 0.19), with the decision accepting that rate explicitly.
+
+Row:
+- R-H0 PASS (Decision L5–14 incl. "Effort: small–medium" (W3), Needed? L16–21, Lookups L78–83).
+- R-H00 FAIL (S3: the precision statement of the decision rule is wrong by 20–100×). Otherwise the decision and pre-registered family are right.
+- R-H1 PASS: candidates traced to signed contracts (D3 rev 3.6, D4 rev 2.2, D6 rev 4.6); D6 labelled a stand-in "D6's step rule on SOAP's memory" with predictable priors (state["step"] exponent; G̃ before batch k; L37, L86); c*, Σ̂ from the 56 unscored batches (L30). ΔL_F per sequence is a mean over (b, s) cells of L_s(θ) − L_s(θ + d_b), linear in the cell values, so E12 (b)'s two-term SE is exact for U as a linear contrast (the C_i are fixed counts, L45).
+- R-H1b N/A (script not staged; code-audit items L85–87 cover the trace).
+- R-H2 PASS (cap = rough ρ̂₃₂ on the batch, labelled; classified; r_lin never a cap).
+- R-H2a FAIL (S3).
+- R-H3 PASS (Δ₁ labelled order 1, kernel at θ).
+- R-H6 PASS (C_i counts disclosed; cap cost included for capped candidates, L38).
+- R-H7 PASS with label: D6-a/b gains are the ppool shadow's, the estimator under two open misses (oh1v4_T6_bias, cited L37; and OHCE k100, MISS-ROUTED to the gain-target check, theory5/gaincheck/ running — ppool may not be the loss-optimal target). Neither blocks a readout of D6's stand-in as built, but P1–P3's outcomes must be labelled "conditional on the ppool gain (open: gain-target check)" and no adoption of D6 follows from them until that check reports (W4).
+- R-H8 PASS (predictions numeric; cost 2.2e5 F ≈ 3.3e13 flops, wall stated as estimate). Prediction (iv) must be restated under the fixed rule (W2).
+- R-H11 PASS (1 seed, CE only, single problem: preliminary, L3).
+- R-H14 PASS (new item).
+
+WORDING:
+- W1 (L17): "the pair criterion with D̄ cancelling (DERIV S4) [exact at order 1]" is about Δ₁; for the decision quantity ΔL_F, U ≥ 0 is just the measured per-flop comparison — say so, labelled facts-based.
+- W2 (L11, L56): "Otherwise it is a tie" → "unresolved (not a finding of equality)" (R-S2: not significant ≠ no effect) unless DERIV's tie rule (paired differences within its tie threshold) is applied as well; restate prediction (iv) as the family false-settle rate under the corrected rule.
+- W3 (L14): give the effort's reason (≈ 2.2e5 F, 20–30 min).
+- W4 (L37/L52): label P1–P3 "conditional on the ppool gain; open gain-target check (OHCE k100 miss)".
+- W5 (L3): frame stamp "RULES_AT 1708912 HEAD ed57e3c" is stale; update.
+- W6 (L38): say the 106.3 F cap cost is charged every step (no refresh amortisation assumed), since amortisation is a [model] and may not enter a settled pair (L45).
+- W7 (L53): prediction (i) "D3 vs S settled toward S" — S pairs are record-only now; restate as a per-state record prediction.
+
+Theory prediction (facts-based, preliminary): P3 (D6-a vs D6-b) unresolved 75%; P1, P2 unresolved 60% each (cap cost ~106 F dominates C_i for all three, so ΔL_F differences must exceed ~3–5% to settle); at k = 150 ≥ 1 candidate cap-set on ≥ 2 of 8 batches 60% (as L57); Δ₁ over-predicts ΔL_F at cap-set steps (F6's ×2) 70%.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=S5COMMON role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0a
+ROW: FAIL
+SIGN gate=S5COMMON role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H00,R-H2a
+Required fixes: S3 — replace the independence-based 2e-3 with a rule whose family false-settle rate holds under the shared batches and F (pooled cross-state per-unit test, Bonferroni over P1–P3), or print the measured cross-state correlation and accept the corresponding rate (up to ≈ 0.19) explicitly.
+
+R-H7 (addendum to round 2, on am3's flag relayed by the master; supersedes the R-H7 item above, verdict unchanged: PASS with label):
+- Logged corrected-estimator bias, OH1 v4 CE ($SCRATCH/hn_logs/bso_OH1_v4_ce/summary_v4.txt THEORY CHECKS lines): k ≤ 100: 0.0152 (s5, L34), 0.0331 (s6, L124); 100 < k ≤ 300 (the phase containing k = 150): 0.0058 (s5, L63), 0.0025 (s6, L153); k > 300: 0.0024 (s5, L92), 0.0050 (s6, L182). So k = 150 is outside the early range in the logs, at 0.0025–0.0058 against mid-phase gains ≈ 0.14 (energy-weighted median 0.1376, L61): ~2–4% relative. Caveat: this summary readout is not the predicted object (T6BIAS S1; its toy gave 2–4× the logged lag early), and T6BIAS's exclusion of k < 52 is not evidence the bias is gone at 150 — the mid-phase value is a logged estimate with that open caveat.
+- Does the bias cancel? Only partly. P1/P2 (D3 vs D6-a/b): D3 has no gain (SOAP's direction at η*), so D6's gain level — its estimator bias and, larger, its target (ppool estimates Thm 5's tr P/tr S, not the loss-optimal 5W g*_{G̃,c}; OHCE k=100 gap 0.23–0.35 in gain early, routed to BESTGAIN) — enters the comparison absolutely. P3 (D6-a vs D6-b): both arms take gains from the same shadow estimator (w_a = 1 − g_a, w_b = 1 − g_b), so a common bias shifts both and cancels only to first order in the arms' equal sensitivity to g; it does not cancel exactly, and the target error does not cancel since the arms differ in how the gain enters (transport).
+- Ruling: no hold — S5COMMON measures D6's stand-in as built and adopts nothing. Label all D6 readings at every state, and P1–P3's outcomes, "conditional on the ppool gain: open T6BIAS (estimator bias) and BESTGAIN (gain target)"; at k = 150 additionally print the logged bias_lw beside the D6 rows. No design conclusion about D6 vs D3 (P1/P2) follows until BESTGAIN reports; P3 may be read as a within-estimator comparison, labelled. (This makes W4 a required label, still WORDING.)
