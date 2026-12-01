@@ -263,3 +263,62 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=efdf963e496c7f3d02959944c4cf17f5 items=R-H0a
 ROW: FAIL
 SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=efdf963e496c7f3d02959944c4cf17f5 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Rev 1.5 delta round — theory_admin:tm5 (fork), 2026-11-30
+RULES_AT: cb34432 HEAD: 80d187e FRAME_DIFF: none
+Contract: bs_optimizer/active/inbox/2026-11-30_1745_active-admin_DERIV-perflop-update-rev1.5.md, md5 349ac808513c4ac733c66dd4a56aeaff (verified). Brief from am3 (socket 1205759): R-H0p on the whole, S6 against the 1.4→1.5 diff, the lower bound D̄ ≥ Δ₁(d_k) (valid? hypotheses? unbiased?), then the row.
+DECISION: which update the next design contract implements. Each piece gets an estimator, a precision and a refresh:
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1745_active-admin_DERIV-perflop-update-rev1.5.md | It is settled when the one-sided bound D̄ ≥ Δ₁(d_k) for any candidate k exceeds D*_ij at 2 SE.
+RULINGS (touched; verbatim BEST_STEP):
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: Φ₁ and D̄ are labelled [truncation: order 1, kernel at θ] (L53, L74); nothing is called the best step.
+- L22 "the kernel is the one at the end of the step" — truncation labelled (L53).
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed (L65; OWNER QUESTION L81).
+- L189 "The per-mode form of the expected residual for cross-entropy." — obeyed after W8 (L68).
+- L191 "Anything about more than one step or about the final loss." — obeyed (L77: optimality over a run not claimed).
+
+### R-H0p on the whole revision — PASS
+Unchanged options/readings from rev 1.4 (passed there) re-read: target d_B with d_GN/d_(k) as stand-ins (L3); rough ρ̂ with cap-set classification (L51); references side by side, no bar (L77); recombinations references only (L11); objective a truncation (L74). New in 1.5: the pairwise rule (L69–73) and S5's paired differences (L80). Both are readings of an order-1 model value used to rank candidates; no theory object becomes a design option, no estimate is called the theory's quantity (D̄'s absolute value is [open], L68). Allowed.
+
+### S6 against the diff — answered in substance; one new STRUCTURAL finding (S7)
+Re-derived (tm5's own algebra; check `$SCRATCH/hn_logs/held/masters/theory5/DERIV15_check/check.py` md5 f198a078feede0bb338130bc039c0320, out.txt md5 576f33cabb1ab8181cd67b591370472b, 8 s CPU, non-Gaussian per-sequence law, singular G rank 7/12):
+1. Equal cost (L70): (D̄−e_i)/C ≥ (D̄−e_j)/C ⇔ e_i ≤ e_j. Exact. CONFIRMED.
+2. Dominance (L71): with e_i ≤ e_j, C_i ≤ C_j, the inequality needs D̄ − e_i ≥ 0 (if D̄ − e_i < 0, a smaller C makes i's ratio more negative). The condition is stated ("for any D̄ with D̄ ≥ e_i") — CONFIRMED; how D̄ ≥ e_i is established is not said (W10).
+3. D*_ij algebra (L72): for C_j > C_i, i ≥ j ⇔ D̄ ≥ (e_iC_j − e_jC_i)/(C_j − C_i). CONFIRMED; C_j < C_i is the same rule with i, j swapped (WLOG labelling — W11 says so). D̄ ≥ 0 always (G⁺ ⪰ 0), so D*_ij ≤ 0 ⇒ i above j is correct for exact e, C. A lower bound can settle only "i above j"; the opposite sign has no bound and stays [open] (as the text implies).
+4. **The lower bound D̄ ≥ Δ₁(d_k) — VALID, and stronger than needed, under these hypotheses:**
+   - Statement [exact]: for x ∈ range(G), Φ₁(d) = x·d + ½dᵀGd ≥ −½xᵀG⁺x for EVERY d ∈ ℝ^P (O3: Φ₁(d) − Φ₁(−G⁺x) = ½‖d + G⁺x‖²_G ≥ 0). So −Φ₁(d) ≤ ½xᵀG⁺x pointwise, for every realisation of x and every step d, whatever d depends on (batch, memory, a batch-read η̂, a cap at ρ̂, even x itself). Taking E[·|𝓘_{t−1}] gives Δ₁(d_k) := −E[Φ₁(d_k)|𝓘_{t−1}] ≤ D̄ for every design k. No predictability of η or g is needed for the inequality itself (it is for S2's excess formula, not here). Check (1): 0 violations in 20,000 steps incl. x-dependent ones.
+   - Hypotheses: (H1) x ∈ range(G) — needed: with a null component Φ₁ is unbounded below (check (1b): −Φ₁ = 2.50 vs ½xᵀG⁺x = 0.002). For squared error x = Ψᵀ E/n ∈ range(G) always; for CE G = ΨᵀH_ℓΨ/n and g_i = softmax − y sums to 0 per point, so g ∈ range(H_ℓ) and x ∈ range(G) [exact] (agrees with L49). Same θ_t, same G (the kernel at θ_t, order-1, R dropped: a [truncation], L53) and same 𝓘_{t−1} for D̄ and every Δ₁(d_k). For CE, Φ₁ is the loss to order 2 (DESIGN §3) — the bound is on that model, not on the loss decrease.
+   - Cap-set steps: the bound holds at any d, so cap-set steps are allowed as bound candidates; but at binding states S4 does not use Φ₁ (L75), so there the bound is not read. Consistent.
+   - Realised vs posterior: on the bench x is the realised full-data gradient, so a measured Δ̂₁(d_k) bounds D(x) = ½xᵀG⁺x (realised), not the posterior D̄ = E[D(x)|𝓘_{t−1}]. The pointwise inequality makes each batch realisation a valid lower bound on D(x) — no average over batch draws is needed. The ranking must then use e_i, e_j at the same realised x (measured or S2-predicted for the realised targets); mixing a realised-x bound with posterior-averaged e's is not the same comparison (W12).
+5. **Unbiased as used? — each Δ̂₁(d_k) yes, the rule as written no.**
+   - Per candidate [exact]: on a reference set D, Δ̂₁ = −(x_D·d + ½dᵀG_D d) is linear in (x_D, G_D), both unbiased for (x, G) under uniform draws, so E_D Δ̂₁ = Δ₁ — provided d_k is fixed independently of D (not scaled or selected on D). Check (2): mean bias ≤ 6e-3 against MC sd 1e-2; per-sequence SE matches the spread (0.0768/0.0794 etc.). The text says "linear in x" (L72); it is also linear in G_D, and the independence of d_k from D is a hypothesis (W13).
+   - "for any candidate k" (L72): choosing the k after seeing the Δ̂'s is a max over noisy unbiased estimates, biased upward (E max ≥ max E), and K tests at 2 SE give a false-settle rate up to K·2.3%. Check (3): pre-specified k 0.000 vs "any k" 0.002–0.029 (my candidate set is far below D; with candidates near D it grows toward K·2.3%). Fix: name k before measuring (e.g. the candidate with the largest predicted Δ₁), or Bonferroni, or a fresh reference set for the selected k.
+6. **S7 (STRUCTURAL; R-H2a, checklist item 2 — where the first-order form breaks down and the decision reads there).** D*_ij = (e_iC_j − e_jC_i)/(C_j − C_i) has denominator C_j − C_i → 0 at near-equal costs, and the contract's own candidates sit there: DSCOUT's D3/D4/D6 differ by ≤ 1.16× in cost (L12). The "2 SE" of L72 is the SE of Δ̂₁ only; D*_ij's error from e_i, e_j (S2's predicted excesses, with S5's measured error) is not carried, and the branch "If D*_ij ≤ 0, i ranks above j" is read with no error at all. Check (4) with e_i = 0.30, e_j = 0.32, sd(e) = 0.02: C_j/C_i = 1.05 → sd(D*) = 0.58, P(D* ≤ 0 by noise) = 0.57; 1.16 → sd 0.19, P 0.18; 1.5 → sd 0.07, P 0.00. So at the cost ratios the decision reads, the D* ≤ 0 branch and the bound test settle pairs on noise. Fix: settle a pair only when (bound − D*_ij) > 0 at 2 SE with D*_ij's propagated error included (from e_i, e_j at S5's error and C's once S1 is exact; cite ESTIMATORS E12 for the one-step error rule), and likewise D*_ij ≤ 0 at 2 SE; otherwise [open]. This is consistent with L12–14's "S4 ranks only to S5's measured error" but the rule as written does not implement it.
+7. S5's tie threshold (L80): paired differences of measured decreases on one reference set contain no quadratic-in-x_D term, so ½tr(G⁺Σ_D) does not enter. CONFIRMED.
+W8, W9 (rev 1.4 wording): applied (L68). CONFIRMED.
+
+### Checklist
+- 1 (R-H7): the new readings use Δ̂₁(d_k), e_i, e_j, C_i, C_j, D*_ij — no missed prediction's object; MSE held (L78). SCORED oh1v4_ce_a1_s5_Neff is `missed` (OH1v4_theory.md L222) and its N̂_eff plug-in is used in S3 (L59) — but as a measured range carried with its spread, not the missed prediction's value; unchanged since rev 1.4 (passed). PASS.
+- 2: S7 above (D*_ij denominator); Δ̂₁ is linear, no breakdown.
+- 3: tm4-sourced text (S2, D̄ identity) was re-derived in the rev 1.4 round (DERIV14_check); the new pairwise algebra re-derived here.
+- 4 (R-H00): decision L6–11, precision L12–14, effort "large" with reason L15. PASS.
+
+### WORDING (non-blocking)
+- W10 (L71): say how D̄ ≥ e_i is established for the dominance case (e.g. Δ̂₁(d_i) > 0 at 2 SE, since D̄ − e_i = Δ₁(d_i) at order 1).
+- W11 (L72): state that C_j < C_i is the same rule with i, j relabelled, and that a lower bound settles only the "cheaper ranks higher" side.
+- W12 (L72): name what the measured bound bounds (realised D(x) on the bench vs posterior D̄) and require e_i, e_j at the same object.
+- W13 (L72): "linear in x_D and G_D, hence unbiased, for d_k fixed independently of the reference set (scale and selection not read on it)".
+
+### Row
+- R-H0p: PASS.
+- R-H0: PASS (Decision L5–16, Needed? L18–34, Lookups L106–110).
+- R-H0a: PARTLY_ANSWERED (the pairwise reduction and the bound are exact consequences of O3/Φ₁; cost model, operator curve and per-flop optimum are not given).
+- R-H00: PASS.
+- R-H1: PASS — S6 resolved: D̄'s absolute value is [open] and no stand-in is named for it; Δ̂₁ is named as −Φ₁ on a reference set.
+- R-H1b: N/A (no code).
+- R-H2: PASS. R-H2a: FAIL — S7 (the settle test omits D*_ij's error where its denominator is small, and the "any k" selection is uncorrected).
+- R-H3: PASS. R-H6: PASS. R-H7: PASS. R-H8: PASS (predictions L83–88 unaffected). R-H11: PASS. R-H14: PASS (converging on new findings).
+Required fix: S7 — carry D*_ij's propagated error (and S5's error on e) into both settle branches at 2 SE; pre-specify the bound's candidate k (or correct for selection). W10–W13 with it.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=349ac808513c4ac733c66dd4a56aeaff items=R-H0a
+ROW: FAIL
+SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=349ac808513c4ac733c66dd4a56aeaff items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
