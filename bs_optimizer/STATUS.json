@@ -615,5 +615,33 @@
  "RHOFIX": {
   "status": "code PASS (variant B, cam); install pending with gate v6; third/fourth copies (a1late_state.rho32, D4 rho32_on, rootR.norms) being fixed",
   "updated": "2026-11-30T17:50"
+ },
+ "D3": {
+  "status": "ran; O4 step-scale numerator overshoots 5.7–17.6× (self-projection: the numerator ⟨m,u⟩ uses the m that builds u); fix = independent ḡ_D numerator (MEASERR/E12); next revision (shape check) pending",
+  "updated": "2026-11-30T21:40"
+ },
+ "DERIV": {
+  "status": "main line (theory/PERFLOP.md, accuracy per flop, stages 1–5); rev 1.10 wording pending; CARRIED re-sign in gate rev7 install",
+  "updated": "2026-11-30T21:40"
+ },
+ "MEASERR": {
+  "status": "E12 shared error and decision rule; code installed (measerr 4fda6844, test_measerr a175330e)",
+  "updated": "2026-11-30T21:40"
+ },
+ "MECH": {
+  "status": "mechanical lines by script (node/: runs_rows, score_aborted, predict_score, cost_check, after_run.sh, auditlog_sync); installed",
+  "updated": "2026-11-30T21:40"
+ },
+ "OHCE": {
+  "status": "ran; early fixed-gain advantage on CE (+0.035 at k=100), 1 seed, preliminary",
+  "updated": "2026-11-30T21:40"
+ },
+ "P7i2": {
+  "status": "ran (item 2 answered at class level: near-null spectral tail; ê grows with lag 0.125/0.555/0.930 at L 5/10/30); p7i2_solve_k500 missed (side unresolved); rev 1.5 (new state, τ=1e-6 primary) with code_r17 CODE PASS, install after BESTGAIN's chain",
+  "updated": "2026-11-30T21:40"
+ },
+ "WRAPCOMMON": {
+  "status": "shared wrapper preamble node/wrap_common.sh (7cf5f346): every refusal before any write; installed",
+  "updated": "2026-11-30T21:40"
  }
 }
