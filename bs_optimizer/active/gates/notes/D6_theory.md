@@ -367,7 +367,7 @@ RULINGS (BEST_STEP, verbatim from $SCRATCH/hn_logs/held/masters/theory4/RULINGS.
 - L191: "Anything about more than one step or about the final loss." Obeyed: T0 "[model] as a description of training" (L6).
 OWNER QUESTION: none.
 DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned, read per arm at w_a = 1 − g_a and w_b = 1 − g_b and at O4's η* — CE now; MSE after MSEgap.
-QUOTE: bs_optimizer/theory/DESIGN.md | For $a_q > 0$ the block radius is < 1 iff $a_q < 2$ (transport, every $w \in [0, 1)$)
+(coordinator term 2, 2026-11-30, format fix on the signer's request: tm4's quote below no longer matches theory/DESIGN.md after the T0 merge; tm5's current quote is further down) superseded-quote: bs_optimizer/theory/DESIGN.md | For $a_q > 0$ the block radius is < 1 iff $a_q < 2$ (transport, every $w \in [0, 1)$)
 
 ### R-H0p (whole revision)
 Options (A)/(B)/(C), "depends on the gain" and "depends on T" are readings of one-step decreases of two stand-in priors at fixed states, measured on F; allowed. The guard is T0 item 2's per-direction stability condition under the labelled diagonal truncation (re-derived below), read as a share of S-energy: a design guard, not a theory result about training (L6). ρ_T is a readout only, never read (L6, L18), as T0 item 3 requires. g_a, g_b are stand-ins (Thm 5's g* per predictable prior). The cap is the labelled order-24 estimate of R (L22; R not the focus). Divergence classes per E10.5 and CHARTER L390 (L38). No theory object is a design option; no bar; no end-loss claim. PASS.
