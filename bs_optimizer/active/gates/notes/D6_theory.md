@@ -610,3 +610,62 @@ MISS-ROUTED: d6_onestep_ce_s5_Senergy | no task: proposer's facts-based range; t
 WHY-OPEN: d6_onestep_ce_s5_branch | D6 next revision (rev 4.7, am4) | the transport question is unanswered: O4's η* uses the self-projection ⟨mix, u⟩ (code L489–492; contract L22 stand-in), inflating the scale to the cap where the arms raise L_F; re-read the arms at an independent-numerator scale
 TEST: d6_onestep_ce_s5_branch | from the saved states (state_k150.pt 5cdec3c8…, state_k500.pt 67f6af5b…) recompute each arm's η with ḡ_D (set D) in the numerator for the 64 batches and report the cap-set count and dec_a; if the arms leave the cap and dec_a > 0, rerun the branch rule there (login CPU first for a 4-batch subset; GPU lane for 64)
 R-H7: nothing queued stops. Labels: S5COMMON's D6-a/D6-b rows use the same η* stand-in (same code path) → label "conditional on D6's scale result: D6's arms are cap-set at the R estimate and raise L_F at θ_150/θ_500"; D4's decision whether to carry transport stays open (D6 answered nothing on it); DERIV may use g_a, g_b, T* from this run.
+
+## Theory row — D6 rev 4.7 (tm5 fork, 2026-11-30; contract md5 8d8f9dc443b586038d3bece66f51757c, author am4)
+RULES_AT: 6c6bc7d HEAD: bd458d4 FRAME_DIFF: read (CHARTER appendix: every open why gets a test; theory/knowledge admins propose; closed admin moves work to active; restart line 400k; GPU node rule in the owner's wording — quick CPU jobs anywhere, one GPU node at a time, never login05; SWARM_SETUP 400k lines). None changes a theory-row item here; the TEST runs on login05 CPU, allowed.
+RULINGS touched: BEST_STEP L9 "The only cap is the edge of $R$" (capped steps labelled "cap-set (estimate; may have left R)", never "inside R": OBEYED, L23); L21 "no partial sum is a result" (order-1 O4 scale, GN, transport order 1 labelled truncations L24: OBEYED); L191 "Anything about more than one step or about the final loss" (one-step decreases only: OBEYED).
+
+R-H0p (whole revision): PASS. The new numerator is O4's own object (DESIGN O4: η* = −ḡ·u/(uᵀGu), exact for Φ₁) with ḡ estimated on a disjoint set D — a labelled stand-in with its SE (L19, E12 (c), r_max = √0.1), no longer the self-projection that confounded rev 4.6. T2's fixed common scale is a disclosed constant read at two values and counted only where both agree (L21) — R-H6(c) satisfied. T3 routes without a GPU run (L22). No option treats R, the cap, a reference optimizer or an estimator as the theory's object.
+R-H0: PASS (Decision L5–10 with effort and reason; Needed? L12–16; Lookups L39–42).
+R-H0a: PARTLY_ANSWERED — O4 with ḡ is exact for Φ₁; transport's one-step gain at an independent scale is not decided by the theory (agrees with L13).
+
+Reading of the TEST's partial output (held/D6/test_etaD/, test_etaD.py md5 787cc838…, CPU, 4-batch subset at k=150 complete, k=500 batch 0; preliminary, read-only):
+- η*_D is 4.8–10.6× below the self-projection scale and BELOW the cap on every batch/arm read (k=150: η*_D 0.0080–0.0123 vs cap 0.034–0.055; k=500 b0: 0.0061–0.0062 vs cap 0.047–0.053); D_capped False everywhere; dec_D > 0 on every arm (k=150 awa 0.0069–0.0071, bwb 0.0072–0.0074, a09/b09 0.0021–0.0025; k=500 b0 0.0012–0.0013), against rev 4.6's capped dec_a −0.0157/−0.0585. The confound diagnosis holds.
+- Paired awa − bwb at k=150: −0.00025 (b0), −0.00023 (b3); at k=500 b0: 0.0000. Transport adds no visible one-step decrease at w_a/w_b on these batches.
+- Observation (reading, not scored): at k=150 the η*_D-scaled arms decrease 5–6× more than SOAP's own step (0.007 vs 0.0012); at k=500 ≈1.6× (0.0013 vs 0.0008).
+
+STRUCTURAL S-E1 (R-H2a, R-H1): ḡ_D is ONE draw per state, common to both arms and all 64 scored batches; the crossed SE (Var_i/64 + Var_s/2048, L8) resamples batches and F only, so it omits ḡ_D's variance. A common relative scale error up to r_max = √0.1 ≈ 0.32 (the T1 admission rule) moves both arms' decreases and their difference by a shared amount; the branch statistics are near zero (TEST b0 at k=500: gain ≈ 0, Z^B ≈ −1e-5), where that omitted term can decide the sign. Fix (either): (a) split D into halves D₁, D₂ (512 each), read the branch at η*_{D₁} and η*_{D₂} and count a state only where both agree (the same two-value rule as T2); or (b) add the delta-method term (∂gain/∂η)²·Var(η*_D) — Var from D's per-sequence spread (E12 (c)), ∂gain/∂η from a ±r_η finite difference on F — to SE² for Z^A, Z^B and dec_a. Cost of (a): one extra numerator and one extra F evaluation per arm/batch (≈ +8e4 F, ≈ +4 min on the GPU readout).
+
+WORDING / code-side (non-blocking for the contract):
+- W1: the TEST uses D seed 63000 (test_etaD.py L11) while L19 says 31003 — state the seed actually used for the readout and print the overlap check against F 31002, batches 61000–61063, G̃ 62000–62003 and the ρ̂ estimate's sequences.
+- W2 (TEST-side, must be done before the TEST's outcome line): test_etaD.py computes no SE_η / r_η (only η_self, η_D, cap, dec), yet T1 requires r_η ≤ r_max — the TEST worker adds D's per-sequence SE (E12 (c)) before printing `ETAD TEST DONE outcome=…`; otherwise T1 cannot be declared.
+- W3: "> 25% of an arm's steps cap-set → (C)" (L23) is a disclosed convention; it can only withhold a decision, so it needs no derivation — label it as such.
+- W4: carry my rev 4.6 re-sign W-R1 label: "conditional on the ppool gain (g_a, g_b from the shadow): open BESTGAIN; T6BIAS CE provisionally the comparator" (L45 lists G̃, w_a, w_b and the numerator only).
+- W5: record the observation above (η*_D-scaled arms vs SOAP's own step) as a reading for DERIV and BESTGAIN, labelled preliminary.
+
+Row: R-H00 PASS (decision, factor-2 precision, small effort with reason). R-H1 FAIL via S-E1 (the readout's SE does not cover the shared ḡ_D draw). R-H1b N/A until the numerator's code is staged (TEST script read above; my trace of the readout numerator is owed at code). R-H2 PASS (cap from ρ̂₂₄ labelled an estimate; capped steps classified per E10). R-H2a FAIL via S-E1. R-H3 PASS (truncations L24). R-H6 PASS (s_c disclosed, read at two values; 25% a convention, W3). R-H7 PASS (this task is the routing of the D6 scale WHY-OPEN; open BESTGAIN label W4; MSE leg held for MSEgap L7). R-H8 PASS with my prediction below. R-H11 PASS (1 seed, 2 states, CE: preliminary, L45). R-H14 PASS (new evidence; no loop).
+
+PREDICTION (theory admin; from rev 4.6's logged values and the TEST's partial output, facts-based, not theory):
+- TEST: η*_D below the cap on ≥ 3 of 4 batches at both states 95%; r_η ≤ √0.1 at both states 70% → outcome T1 70%, T2 25%, T3 5%.
+- Readout at η*_D: dec_a > 0 resolved at both states 90%; cap-set share ≤ 25% for every arm 85%.
+- Transport gain (awa − bwb) ≤ 0 at both states 70%; branch (C) 55%, (B) 40%, (A) 5%.
+- η*_D-scaled arm decrease > SOAP's own step decrease: at k=150 85%, at k=500 65%.
+
+DECISION: whether the D4 line (5W gain × SOAP × O4) carries the GN-diagonal transport term, read with an O4 scale whose numerator is independent of the direction-defining memory.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | With O4's scale η* = −ḡ·u/(uᵀGu):
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0a
+ROW: FAIL
+SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H1,R-H2a
+
+## Addendum (tm5 fork, same round): the why-TEST's full result, and a correction to the reading above
+Source: $SCRATCH/hn_logs/held/D6/test_etaD/TEST_RESULT.md (test_etaD.py 787cc838…, imports installed d6_onestep 3798cd92…; states 5cdec3c8…, 67f6af5b…; result_nb4.json c07a2a00…; CPU login05, 4 batches 61000–61003, D seed 63000 1024 sequences; preliminary, not gated). Self-numerator η capped 32/32 and the capped steps raise L_F (k=150 −0.011…−0.024; k=500 −0.045…−0.051); η_D 4.4–13.6× smaller, capped 0/32 (k=150 0.0089–0.0131 vs cap ≈ 0.043–0.049; k=500 ≈ 0.005 vs ≈ 0.049–0.052); at η_D every arm lowers L_F (k=150 a09 +0.00249, awa +0.00805, b09 +0.00286, bwb +0.00831; k=500 +0.00093…+0.00101).
+
+CORRECTION (mine): arm (b) is the TRANSPORTED prior and gain_i = dec_b − dec_a (rev 4.6 L6; d6_onestep.py L217). My reading above ("paired awa − bwb −0.00025 … transport adds no visible decrease") had the sign of the arms backwards. Correct: bwb − awa = +0.00025 at k=150 (≈ 3% of dec_a), b09 − a09 +0.00037 (≈ 15%); at k=500 +0.000006 (≈ 0.6%) and +0.000012 (≈ 1.3%); positive on 4/4 batches in each pair. That is not a resolved result: P(4/4 same sign | no effect) = 1/8 per pair, and no SE is computed on 4 batches; the 64-batch crossed SE decides. My prediction "transport gain ≤ 0 at both states 70%" and the branch probabilities above are withdrawn and replaced below. S-E1 stands: the branch statistics are near zero at the TEST means (k=150 at (w_a, w_b): Z^A = 0.00025 − 0.05·0.00805 ≈ −0.00015, Z^B ≈ +0.00017; k=500: Z^A ≈ −4.4e-5, Z^B ≈ −4e-6), exactly where an omitted shared ḡ_D term can decide the sign.
+
+SCORED: d6_test_etaD | WHY-OPEN d6_onestep_ce_s5_branch TEST (D6_theory.md L611): with ḡ_D in the numerator the arms leave the cap and dec_a > 0 | η_D capped 0/32 (vs self 32/32), dec_a > 0 on every arm and batch at both states (k=150 awa +0.00805, a09 +0.00249; k=500 ≈ +0.0010); 4-batch CPU subset, preliminary (TEST_RESULT.md) | held | the scale confound is the cause; r_η not computed by the TEST (W2 stands)
+MISS-ROUTED: d6_onestep_ce_s5_branch | no task: cause confirmed by d6_test_etaD (self-projection numerator → cap); rev 4.7 adopts the ḡ_D numerator (T1 path)
+
+Prediction (replaces the one above; facts-based, from TEST_RESULT.md, 4 batches):
+- TEST outcome T1 (ḡ_D numerator) 80% once r_η is computed (η_D below the cap 32/32; r_η unknown), T2 18%, T3 2%.
+- Readout at η*_D: dec_a > 0 resolved at both states 92%; cap-set share ≤ 25% per arm 95%.
+- Transport gain (b − a) > 0 resolved at k=150 at (w_a, w_b) 55%, at k=500 20%.
+- Branch at (w_a, w_b): (C) 75% (at the TEST means Z^A < 0 and Z^B > 0 at k=150), (A) 10%, (B) 15%; same branch at w = 0.9 70%.
+- η*_D-scaled arm decrease > SOAP's own step decrease: k=150 90% (TEST 0.008 vs 0.0012), k=500 60% (0.0010 vs 0.0008).
+
+DECISION: whether the D4 line (5W gain × SOAP × O4) carries the GN-diagonal transport term, read with an O4 scale whose numerator is independent of the direction-defining memory.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | With O4's scale η* = −ḡ·u/(uᵀGu):
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0a
+ROW: FAIL
+SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H1,R-H2a
