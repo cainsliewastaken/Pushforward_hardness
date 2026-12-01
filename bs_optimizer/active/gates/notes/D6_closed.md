@@ -130,3 +130,74 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=D6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=0611cf4ea62a2ef8acd1bf37a8ff79a2 items=R-H0c
 ROW: PASS
 SIGN gate=D6 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=0611cf4ea62a2ef8acd1bf37a8ff79a2 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+
+## Rev 4.6 re-sign, closed row, 2026-11-30 — contract md5 0f3c239537c687e4583c94e75363c623
+Brief: ACTIVE am4 (socket 913615, ROSTER active role at HEAD fdfc676). My earlier SIGN lines are on rev 2 (0611cf4e, block above); gate v6 rev4 does not carry them (rev 2 not CONTRACT-named in D6_active.md, no active SIGN binds 0611cf4e). This block re-checks the whole of rev 4.6 and every revision step since rev 2 myself; D6_active.md CARRIED L67 (to 2ca176f8) and L112 (to 0f3c2395) were read but not relied on.
+RULES_AT: 1919c28 HEAD: a037aca FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+  Obeyed: the only cap is the root-test estimate of the edge of R, labelled an estimate (L22); no fraction or radius input. The 95% guard share is a disclosed design constant read also at 90%/99% with (C) if the branch changes, not a damping or trust level of the theory's step (L6).
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+  Obeyed: no partial sum is called a result; T0 is marked [exact for the frozen linear recursion] with its truncation mark and [model] for training (L6, L18).
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data.
+  Obeyed: no distributional form; the crossed SE is a moment identity (L6), ς̂² from per-sequence variance (L21).
+- L191: - Anything about more than one step or about the final loss.
+  Obeyed: one-step measurement at fixed states; T0 as a description of training is labelled [model], BEST_STEP L191 (L6, L18); "No training run of the design is proposed" (L2).
+
+## R-H0p (whole of rev 4.6): PASS
+- Decision options (A) carry / (B) do not carry / (C) not resolved, read per loss by paired per-batch contrasts Z^A, Z^B with ±2 SE over batches and F's sequences (crossed), dec_a resolved first: a decision about our design (the D4 line), not a bar and not a ranking of published optimizers; SOAP is the base whose m is carried. Allowed.
+- Guard: T0 item 2 per-direction block radius (a_q < 2) under a labelled diagonal truncation, a design guard (CHARTER §5.4), full ρ_T a readout only (T0 item 3). Allowed; not damping presented as theory.
+- w_a, w_b: Thm 5's per-tensor pooled g* for each predictable prior, "stand-ins for the D4 line's 5W gain ... not Theorem 12's χ_k" (L21). Allowed.
+- Cap and divergence: R estimate labelled, r_lin not used; non-finite loss classified per E10 item 5 (L38). Allowed.
+- "depends on the gain" / "depends on T" / (C) outcomes build nothing (R-H7). Allowed.
+- MSE leg held until MSEgap's result, nothing read now (L5): a dependency inside the contract, not a closure.
+
+## Closed-area scan, rev 2 → rev 4.6 (each step's CHANGES list and the diff)
+| step | change (as classified) | closed area touched? |
+|---|---|---|
+| rev 3 | w_D's gain from OH1's ppool estimator in shadow, adaptive T*, "depends on T" outcome (STRUCTURAL, theory area); W7, W9 applied | no: estimator/window change; no new measured cells (the shadow gain along a seed-5 0.025 replay with SOAP's m as prior is not F5's pooled gain along SOAP CE 0.02); replay now states why it is needed and must reproduce the saved θ files |
+| rev 4 | prior and noise reading named per arm, w_a / w_b (STRUCTURAL, theory) | no |
+| rev 4.1 | pre-reading prior m̂_{t−1} (STRUCTURAL, theory) | no |
+| rev 4.2 | G̃ read before batch t, separate sequences (STRUCTURAL, theory/knowledge) | no |
+| rev 4.3 | MSE leg held for MSEgap; MSE RUN lines removed; CE-only cost (STRUCTURAL, R-H7) | checked: a held leg with its condition (MSEgap's result), not a closure (R-H9 PASS); no STATUS movement (R-H14) |
+| rev 4.4 | guard from full ρ_T to per-direction share; conditional T-arms dropped (STRUCTURAL) | checked: dropped arms close nothing; a failed rescale check reports "not resolved" (R-H9 PASS) |
+| rev 4.5 | per-batch guard; paired Z rule (STRUCTURAL, theory) | no |
+| rev 4.6 | crossed SE (STRUCTURAL, R-H2a); wording | no |
+None of revs 3–4.6 adds a repeat of measured cells (knowledge/RUNS.md at HEAD has no d6_ row; OH1 v2–v4 trans=gnd combined transport with jvp scale and gain=const, never isolated, L13; F20 corners are other directions; D3/D4 states are other states or not yet run), changes the OH2/OH3 settle handling ("it does not settle OH2/OH3 (no 3-seed training run)", L14), uses closure language, or moves a STATUS item.
+
+## Earlier WORDING items (rev 2 block)
+- W7 applied: L13 "F20: memory share 0.954 in nats (means over θ_150 and θ_500; per-state shares 0.983, 0.872, which average 0.927 ...)".
+- W8 applied: T = T* = (2(1 − g)² v_pool / ġ²)^(1/3) (MEMORY_GAIN §7 item 2, [first order]), re-set every 50 steps, clipped at 200, sensitivity at T*/2 and 2T* (L21).
+- W9 applied: the saved θ files hold θ only, so a replay is needed; it must reproduce them to ≤ 1e-6 relative or stop (L20; RUN PLAN item 4 "STATE MATCHES F20").
+
+## Row (rev 4.6)
+- R-H0c (row check): NOT_DONE_BEFORE. Checked closed/README C6 (published SOAP here, not bso.py's variant; OH1 v1 arm 6 cited as re-implementation, C6, L46), C8–C11 untouched; ON_HOLD OH2/OH3 settle conditions quoted and not claimed met (L14); OH1 v2–v4 trans=gnd, OH1 v5 full-GN transport cited (L13–L14); RUNS.md: no D6 run yet.
+- R-H9: PASS. No closure or shelving; the held MSE leg and the dropped T-arms are stated with their conditions and outcomes ("not resolved").
+- R-H14: PASS. "Movement history: new item (child of DSCOUT D6); OH2/OH3 stay on hold. Stuck loop: no." (L47).
+- R-H5: PASS. Lookups present (L44–L47) with tried-before (OH2/OH3, OH1 v2–v4 trans=gnd, OH1 v1 arm 6) and what differs (one-step isolation at fixed states, the design's prior weight with a stated window, T0); see W10.
+- R-H1: PASS. Every stand-in named (G̃ 4-reading, w_a/w_b, P̃ batch-mean, uᵀGu batch-GN, ΔL_F on F); the R estimate an estimate.
+- R-H3: PASS. Truncation marks with parameters (T0 mark L18; ktr a parameter, only 1 implemented, L23; T* [first order]).
+- R-H4: PASS. Published SOAP replayed at F1c's CE rate 0.025, seed 5, REPLAY OK to ≤ 1e-6 (L20, L37); one-step decreases, no per-flop comparison.
+- R-H11: PASS. "1 seed, 2 states, CE only (MSE held for MSEgap), one bench: preliminary, single-problem." (L50).
+
+## STRUCTURAL findings
+- None.
+
+## WORDING findings (never block)
+- W10 (R-H5): the decision rule does not cite ESTIMATORS E12 (MEASERR, merged by tm5). Its crossed two-term SE is E12 (b)'s conservative SE and the ratio SE as "readout only" is E12 (a) item 4; cite E12 (b) and (a). Whether O4's η*, an estimated scale, also needs E12 (c)'s band rule is the theory row's equivalence call (MEASERR routes a non-equivalent rule as STRUCTURAL to the theory row), not this row's.
+- W11 (for the active and theory rows, R-H00/R-H2a; not this row): the order-24 R estimate is 72.0 F of each arm's ≈ 146 F one-step cost (L30), about half, while the owner's "R is not the focus" (CHARTER L401) says a rough R is enough.
+
+VERDICT: PASS (re-sign on rev 4.6; no STRUCTURAL finding; W7–W9 applied; 2 new WORDING: W10, W11).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md | it does not settle OH2/OH3 (no 3-seed training run)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md | capped at the root-test R estimate (order 24; labelled estimate; R is not the focus, CHARTER L401)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md | a step outside the R estimate, or inside only the estimate with no error bound, is "left R or unclassified", never "inside R"
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md | 1 seed, 2 states, CE only (MSE held for MSEgap), one bench: preliminary, single-problem.
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=D6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0c
+ROW: PASS
+SIGN gate=D6 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
