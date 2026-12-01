@@ -41,13 +41,20 @@ Every fact summarised here is single-problem: one synthetic teacher-sequence ben
 
 - Why SOAP fails abruptly and seed-dependently on MSE above about 0.02: A2 is done (branch C, mixed, preliminary) without explaining it, and its follow-ups have no task; no open task [F1c, F14, F15]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R1)
 - Why SOAP's early MSE steps go far further past the estimated edge than Adam's (at different rates): no task [F2, AF1]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R2)
-- Why Adam is often short of its line optimum on CE but not consistently on MSE: A3 stage 2a, not yet run (A3's file says so; STATUS.json marks A3 done) [AF1, F3, AF3]. COVERED: A3
+- Why Adam is often short of its line optimum on CE but not consistently on MSE: A3 is on hold and its stage 2a was answered not needed now without a why question, so no task covers it [AF1, F3, AF3]. REQUESTED: active/inbox/2026-12-01_1250_knowledge-admin-km3_R-S2-requests-R14-R16.md (R16)
 - Why both optimizers' MSE end losses are non-monotone in the rate at single seeds: no task (A2, which covered SOAP only, is done) [F14, AF3]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R4)
 - Why the measured gain differs from the fixed $1-\beta_1$: on hold as OH5 for SOAP; no task for Adam [F5, AF2, OH5]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R5)
 - Why the re-implementation differs from published SOAP: A4 was not created; the owner's confirmation is pending [C6, C11]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R6)
 - Whether the linearised estimate of R is reliable enough to compare optimizers by: A1-T-rootlin (proposed) covers SOAP; Adam's `edge_lin` values are linearised only and no task covers them [F12, AF1]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R7)
 - Why Muon's end loss depends far more on its auxiliary Adam rate than on lr_M: no task explains it; P6 only measured it [MF3]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R8)
 - Why Muon's MSE end loss depends on the interaction of lr_M and the aux rate (aux 0.16: 8.4938 at lr_M 0.04, 2.9650 at lr_M 0.02): no task asks why [MF3]. REQUESTED: active/inbox/2026-11-30_1609_knowledge-admin-km2_R-S2-requests-R10-R11.md (R11)
+
+
+### Unexplained differences in our own design's facts and in one-step against end-loss readings (R-S2, CHARTER L428; added by knowledge_admin:km3, 2026-12-01)
+
+- Why the derived gain (ppool) lowers the one-step loss more than the fixed gain at every shared state of OH1 v4 (BESTGAIN grids: one seed, eight batches per state, preliminary; knowledge/RUNS.md L516–L519 and the read block L521, BESTGAIN_theory.md L387–L388 and L404–L422), while on the arms' own runs the fixed gain ends lower on MSE (two seeds, RUNS.md L387–L390), is better in one-step readings where each gain carries its own memory (MSEgap B, RUNS.md L468) and leads early on CE (three seeds, RUNS.md L464); a design fact (OH1's merged design facts sit in the checker's OH2 section), not a published-optimizer difference, and no explanation is established; theory's prior-why request covers the one-step part only [OH1, OH2]. REQUESTED: active/inbox/2026-12-01_1250_knowledge-admin-km3_R-S2-requests-R14-R16.md (R14)
+- Why taking SOAP's tail steps at their one-step line optimum raised the end loss (1.3650 against 1.3604 at seed 5, 1.3543 against 1.3486 at seed 7) while the summed one-step estimate is 0.0342 / 0.0336 / 0.0382 ÷ floor: A5 is done and no task asks why [F16, F17]. REQUESTED: active/inbox/2026-12-01_1250_knowledge-admin-km3_R-S2-requests-R14-R16.md (R15)
+- Why the paired end-loss difference between OH1 v4's derived gain and the fixed gain on CE changes sign across seeds (RUNS.md L370–L379; paired mean within its SE at three seeds): requested earlier and answered not needed now, with a revive trigger, in active/inbox/2026-11-30_1612_active-admin-am2_R10-R11-answer.md [OH1, OH2]. REQUESTED: active/inbox/2026-11-30_1609_knowledge-admin-km2_R-S2-requests-R10-R11.md (R10)
 
 ## Yardsticks for our designs (reference numbers, not results; CHARTER appendix 2026-11-30, "Rankings of published optimizers are not results")
 
