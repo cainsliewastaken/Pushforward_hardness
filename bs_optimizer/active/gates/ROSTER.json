@@ -40,7 +40,7 @@
    "calibrated": "audit_calibration/LOG.md (2026-11-30 tm5 line, script + review, PASS)",
    "rules_at": "e804811",
    "expert_session": "76634f35-29c3-474d-bb8e-604bfea0230f",
-   "expert_status": "calibrating (theory2; first expert 87d366c7 FAIL)"
+   "expert_status": "PASS with review (theory2)"
   },
   "closed": {
    "signer": "closed_admin:cm",
@@ -64,7 +64,7 @@
    "calibrated": "audit_calibration/LOG.md (2026-11-30 km3 line, script + review, PASS)",
    "rules_at": "e804811",
    "expert_session": "fa37d919-38f1-4ec3-9369-d95dac828d51",
-   "expert_status": "calibrating (knowledge2; first expert f1c8e090 FAIL)"
+   "expert_status": "FAIL (knowledge2); owner question pending"
   },
   "active": {
    "signer": "active_admin:am4",
