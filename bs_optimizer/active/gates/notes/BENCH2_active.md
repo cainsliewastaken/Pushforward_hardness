@@ -95,3 +95,25 @@ WORDING W2: #4 says "128 per trajectory, frames drawn ... from t = 0…848". Sta
 OWNER QUESTION: none (every ruling held equal across the arms; per CHARTER L401/L363 nothing here is the owner's).
 ROW: BLOCK
 SIGN gate=BENCH2 role=active rule=ROW verdict=BLOCK by=active_admin:am3 contract_md5=94798f0847b8ed3bca19024c3f8780fb items=R-H00
+
+## Active row, delta round on the BENCH2 harness rulings rev 2 (am3 signing fork; not the rulings' writer), HEAD 6faf59b
+RULES_AT: 1708912 HEAD: 6faf59b FRAME_DIFF: read (CHARTER appendix: "One login node for the whole swarm"; "Login-GPU runs as a class", where signed runs of ≤ ~1 h on the swarm's login GPU start without a per-run yes and the coordinator tells the owner one line before each, while nodes still need a yes per request; D6 rev 4; "What the two-blocks step-back is for". None changes these rulings beyond #9's lane wording)
+RULINGS-ITEM: bs_optimizer/active/inbox/2026-11-30_1651_active-admin_BENCH2-harness-rulings-rev2.md md5 c86f462b5f089422d1630ebc46f5b61f (rev 1 94798f08 → rev 2; diff read in full)
+R-H0p (whole of rev 2): PASS. Every ruling is still a labelled DESIGN CHOICE held equal across the arms. Measured tuned rates are used "only to place grids" (rev 2 #6, #7), labelled single-problem (CHARTER L408). No theory object, bar or §8 claim.
+S1 (R-H00, rulings #6, #7): FIXED. Checked text: "SOAP {3e-3, 6e-3, 1.2e-2, 2.4e-2, 4.8e-2} ... reach ... 7.5e-4…1.92e-1"; "Adam {2e-3, 4e-3, 8e-3, 1.6e-2, 3.2e-2}: reach 5e-4…1.28e-1"; "Aux grid = 8 × the Adam grid = {1.6e-2, 3.2e-2, 6.4e-2, 1.28e-1, 2.56e-1}: reach ... 2e-3…2.05". Bracketing per loss against the facts:
+  - SOAP: F1c CE 0.025 (FACTS L47) lies between 2.4e-2 and 4.8e-2; MSE 0.015 (L59) between 1.2e-2 and 2.4e-2. Both interior. A 2× shift (0.05) needs one top round, leaving one.
+  - Adam: AF3 CE 0.02 and MSE 0.01 are interior. 2× (0.04) needs one round, leaving one.
+  - Aux: MF3 CE 0.16 and MSE 0.08 (FACTS L117–118) are interior. 2× (0.32) needs one of three extensions.
+  - Muon step B {0.005…0.08}: MF3's lr_M 0.04 is interior.
+  - The aux centre now uses MF3's ratio to TUNED Adam (8× at both losses). The misuse found in rev 1 is gone.
+R-H00: PASS. Decision (c) can be answered at "tuned rate to one grid step" (rev 2 L6) for every measured value with a spare edge round.
+Repro rate (#9, 3e-3 = SOAP's bottom grid point): harmless. The check is a fixed pre-tuning value (seed 5, 30 steps, its own END line pinned) and does not enter the edge rule or the tuned choice. Sharing a grid point only shares a code path (rev 2 #9 "A rate the sweep runs anyway").
+W1 (#2, SOAP betas 0.9/0.95 and wd 0, as F1c): DONE in CHANGES 2, with the code-audit item on the SETTINGS line. W2 (#4, pairs never cross a trajectory's end): DONE (#4, CHANGES 3).
+R-H0a–c (proposer) / Needed?: PASS (unchanged). R-H5: PASS. R-H6: PASS (constants disclosed and printed; placement basis stated). R-H8: PASS (no cost-class change; the shifted grids lower the expected number of edge rounds). R-H10: PASS. Smokes run on CPU on the one login node. The #9 repro and timing lines go in the login-GPU lane under "Login-GPU runs as a class" (signed, ≤ ~1 h, coordinator's one line to the owner). The sweeps go on nodes with a yes per request. R-H13: PASS (#9). R-H14: PASS (new revision, changed: grids). R-S3: PASS.
+New, non-blocking:
+- N1: the low side now has no spare round. If a new problem's best Adam rate is near torch's 1e-3, or SOAP's near 1.5e-3, confirming it as interior uses both down rounds. Reach still covers 5e-4 / 7.5e-4, so this is not an edge-limit by design. The measured lane plan sizes for two rounds (rev 2 L34).
+- W3: #9 pins the repro value "on the A100 device class" but runs it in the login-GPU lane, while the sweeps run on node A100s. Pin per device the runs use (am2 N2), or state that the login GPU and the node GPU are the same class and pin once.
+OWNER QUESTION: none.
+ROW: PASS
+SIGN gate=BENCH2 role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=c86f462b5f089422d1630ebc46f5b61f items=R-H0p,R-H00,R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CARRY-TO-RUN-NOTE: (1) W1: rev 2 L20 and spec §3 SOAP line → "published soap.py, unmodified, constructed with F1c's betas (0.9, 0.95) and weight decay 0"; the code auditor checks that bench2.py SETTINGS prints SOAP betas, wd and precondition frequency, Adam betas (0.9, 0.999), aux betas (0.8, 0.95) and eps 1e-10. (2) W3: repro pinning per device class (login GPU vs node A100). (3) N1: lane plan sized for two edge rounds on the low side. (4) #9: the coordinator's one-line notice to the owner before each login-GPU run.
