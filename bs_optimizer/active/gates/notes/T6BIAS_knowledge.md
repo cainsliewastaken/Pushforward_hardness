@@ -131,3 +131,47 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0b
 ROW: PASS
 SIGN gate=T6BIAS role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 1.5 delta (knowledge_admin:km3, 2026-11-30)
+RULES_AT: e804811 HEAD: 62b00fc FRAME_DIFF: read
+Contract: active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md, md5 21c51025a6e99698e7f486db1f213bb8 (verified; committed 52d3371). Frame diff since e804811: one CHARTER appendix line (the closed admin moves work back into active); it does not touch this row.
+
+R-H0p on the whole rev 1.5: PASS. Gains are read as the estimator against Thm 3(i)'s same-window target, labelled with its truncation (iid within window, O(T⁻²)); the bias is a per-step cause checked first (CHARTER L426); the cut-offs are labelled disclosed conventions, not theory; no end-loss or ranking claim; MSE labelled dof 1, preliminary.
+
+R-H12 / R-H0b on the two new numbers ($SCRATCH/hn_logs/held/masters/theory5/T6BIAS14_check/; boot14.py abff0c0d065522923bc2435f42803dd7, clipfrac.py d9a9f869dd953f31e91e812c3e9757bd, both match the contract):
+- 0.003 floor, boot14_out.txt md5 66c737630f047e4e157bd64c0463933b: MATCH by file md5 (the md5 printed inside the file, L38 a1435bda…, was taken before that line was appended; the file on disk is 66c73763). No line prints "0.003": it is a reading of part (A), synthetic true bias vs mean bootstrap bias, L2–19. At χ = 0.30 and 0.95, |true − boot| ≤ 0.0022 (largest at L15, ρ 0.5, T 5, χ 0.30: +0.0012 vs −0.0010), so "about ±0.002–0.003" holds there. At χ = 0.05 the bootstrap recovers only 0.18–0.44 of the true bias (L2, L5, L8, L11, L14, L17; true +0.020 to +0.047), which the contract's label "understates positive clip bias where r < 0.1" covers. WORDING K-W9: say 0.003 is read from boot14 (A) L2–19 (max |true − boot| 0.0022 at χ 0.30/0.95, rounded up), and that it does not hold at small χ.
+- Clip S-weight ≤ 0.7%, clipfrac_out.txt md5 e5063d45e97bfd9bc23256fa552e511a: MATCH. L1–3: CE k ≤ 100, S-weight with r < 0.1 is 0.003 / 0.000 / 0.007 (s5/s6/s7), with r > 0.9 0.000 at all three; 0.7% is the max over CE seeds (s7). The phase is k ≤ 100 as one block (not split at 52). WORDING K-W10: MSE is not small (L4–5: s5 r < 0.1 0.008, r > 0.9 0.013; s6 r > 0.9 0.124). The contract quotes only CE, while rule 3 reads the MSE WHY-OPEN; quote the MSE values beside CE's, with the seed coverage (CE 5–7, MSE 5–6).
+- Other new numbers: t₂,0.975 = 4.30 and t₁,0.975 = 12.71: correct. Cut-offs 0.022 / 0.11 are unchanged and correct.
+
+STRUCTURAL K5 (R-H0b): the readout's own outcomes are already measured at a preliminary level in boot14_out.txt part (B), and the contract cites T6BIAS14_check only by folder.
+- L34, CE k ≤ 100: seed means −0.00118 / −0.00264 / −0.00133, mean −0.00172, SE 0.00047, m + t·SE −0.00036. That is outcome A under rule 4, with a margin of 0.022.
+- L35, MSE k ≤ 52: −0.01637, SE 0.00021. That is "exceeds" under rule 3.
+- L36, MSE k 52–100: −0.00724, SE 0.00396. That is "not decidable".
+- Under rule 3 the CE reading is "not decidable": |m| + 4.30·SE = 0.00374 > 0.003, and |m| − 4.30·SE < 0.003.
+R-H0b allows a re-measurement only when it states the label it changes and why that can change the answer. The contract does neither. Its predictions ("CE meets 80%", "MSE k ≤ 52 exceeds about −0.016") restate values already in L34–35 without citing them.
+Fix, one paragraph:
+- cite boot14_out.txt (B) L21–36 as the preliminary readout (every 2nd step, 200 resamples);
+- state what the full run changes (every step, B = 2000, the per-tensor and per-phase table, the signed share with its interval);
+- state which outcomes it can move. Rule 4's A cannot plausibly move (margin 0.022 against −0.00036), so the run's decision value is rule 3's CE reading, which sits in "not decidable" at the feasibility numbers, plus the per-tensor table.
+Earlier items: K-W6 applied (L10: "0.3271/0.502/0.4064 − 0.1 = 0.227/0.402/0.306"); K-W7 applied (L10: "d_g is an unsigned RMS … the smaller of the two gap measures"); K-W8 applied (L40, L33: boot13_out.txt caf41177).
+
+Row on what changed:
+- R-H0b item: FAIL (K5).
+- R-H0b+: PASS.
+- R-H2: N/A.
+- R-H11: PASS (CE 3 seeds dof 2; MSE 2 seeds dof 1, preliminary); add clipfrac's seed coverage (K-W10).
+- R-H12: PASS (all md5s and lines found).
+- R-H14: PASS.
+- R-S1: PASS. R-S2: PASS.
+Findings: STRUCTURAL 1 (K5). WORDING 2 (K-W9, K-W10).
+For the theory admin, not this row: tm5's prediction "CE WHY-OPEN meets (80%)" is against its own feasibility reading, which is "not decidable" under rule 3 (0.00374 > 0.003).
+Standing triggers: none new.
+
+VERDICT: BLOCK (knowledge row, R-H0b K5).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md | 0.003 is the bootstrap's accuracy (boot14), the smallest bias it can resolve
+DECISION: whether the estimator's own early bias can account for the early gain gap (arm 1's noise-corrected d_g at k ≤ 100: 0.221/0.338/0.281 above the fixed 0.1, seeds 5/6/7).
+R-H0b: PARTLY_MEASURED
+SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0b
+ROW: BLOCK
+SIGN gate=T6BIAS role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=21c51025a6e99698e7f486db1f213bb8 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
