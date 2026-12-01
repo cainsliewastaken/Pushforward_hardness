@@ -84,9 +84,13 @@
     "design-scout",
     "BENCH2",
     "p7r5_item2-miss",
-    "INDEX.md"
+    "INDEX.md",
+    "A1",
+    "design-scout-predictions",
+    "design-scout-facts",
+    "R-S2-requests-R10-R11"
    ],
-   "what": "DSCOUT/BENCH2 structural reviews; INDEX rows; P7 miss answered (am2)",
+   "what": "DSCOUT/BENCH2 structural reviews; INDEX rows; P7 miss answered (am2); inbox merges of the scout submissions after review; R10/R11 answers (am2); A1 waits on DSCOUT",
    "agent": "all four masters",
    "started": "2026-11-30T16:15-08:00"
   },
