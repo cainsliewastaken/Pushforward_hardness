@@ -54,3 +54,43 @@ Required fixes:
 8. Validate label and gate id against the gate's patterns before building any path.
 9. Exit non-zero when done.txt, RUNS.md or the theory note is missing or unreadable.
 10. Use flock or atomic temp-file-and-rename for every append, or document that only the committing coordinator runs --apply.
+
+## Re-audit of held/mech/wire (code_auditor:cam fork, 2026-11-30 17:22)
+RULES_AT: 1919c28 HEAD: d2dbd5d FRAME_DIFF: read
+Frame read: CHARTER appendix additions since 1919c28 (L402 structural/wording/code, L404 approval before the node, L410 one pass per directory, L419 structural changes after a pass, L420 MACHINERY workers, L421 Mechanical lines by script, the single-login-node and login-GPU rules) and SWARM_SETUP §0c.
+Scope (MD5SUMS verified OK): after_run.sh 600c2661, mech_common.py 774b6c38, runs_rows.py 24a60c94, score_aborted.py 1a646445, predict_score.py 4cf30236, FORMAT.md a64e5baa, debt_check.py c2f94d43, auditlog_sync.py 1f0beec8, cost_check.py 9db22c29, runner_v4.sh c91d1d43 (installed dd4863a1), login_run.sh 0e11296e, post-commit 9dbcd866, TRACE.md f90d457b. Tests: $SCRATCH/hn_logs/held/mech/wire/code_audit/README.md.
+
+Scope against L421: PASS. runs_rows.py writes RUNS rows only for done.txt runs (exit=\d+, not 77, valid gate tag); score_aborted.py writes "SCORED ... | missed |" and "MISS-ROUTED" only when outcome() finds no output; predict_score.py writes SCORED held/missed only from committed PREDICT ranges. Every line's last cell starts "auto:". No script writes a SIGN, CODE/ROW/R-H/CONSOLIDATED verdict, CONTRACT, DECISION, AUTHOR or RUN line, or uses an admin signer id. The rows match the installed gate's RUNROW (host in cell 7, as CPUHOST reads it) and the score lines its SCOREDLINE with a "| missed |" or "| held |" cell. debt_check.py and cost_check.py only read; auditlog_sync.py appends to AUDIT_LOG.md only (the coordinator's record, SWARM_SETUP §0c).
+
+Earlier fixes, each with a test:
+- 1 (scope): PASS (above).
+- 2 (no result only with no output at all): PARTLY. Results in node/<label>.log or in a declared output folder are refused, whatever the exit code; tested for exit 1 with end/floor and for real MSEgap runs. Two holes remain, M1 and M2 below.
+- 3 (exit=\d+, not 77): PASS. SKIP, FAIL, 77 and a "../evil" label give no row and no score.
+- 4 (non-finite value never held): PASS for values (inf, NaN unscored). Bounds are not checked, see M3.
+- 5 (logs written during the run): PASS. A stale log= file is ignored.
+- 6 (PREDICT committed before the start): PASS. A later PREDICT is reported post-hoc and not scored.
+- 7 (token boundary): PARTLY, see M4.
+- 8 (validate labels and ids before building paths): PASS. --label ../evil exits 2.
+- 9 (missing inputs exit non-zero): PASS. A missing done.txt exits 2.
+- 10 (locked appends): PASS. Per-file flock, re-read under the lock, retry; TRACE T4.
+
+runner_v4.sh c91d1d43 (gate machinery): the diff from the installed dd4863a1 is one line after the done.txt line: `"$REPO/bs_optimizer/node/after_run.sh" "$gid" "$label" > /dev/null 2>&1 || true`. Every gate check still runs before the step starts: self_ok, label and gate-id patterns, runq=0 notify-only, gate_check --cmdstr, env -i, per-lane check_repro, runq. after_run runs only after a step ends and only appends to finished.txt; it cannot change the done.txt line already written. If it fails, the lines it should write are missing, so the gate refuses the task's next run (fails closed). It is called from the working tree without a HEAD check (M5), with no timeout (S2), and every commit it makes moves HEAD, which makes each lane rerun check_repro before its next job (S1). No weakening of an existing check. FAIL only through M5.
+login_run.sh 0e11296e: adds only the after_run call. The script as already installed runs `bash -p -c "./runq.sh $L env $C"` with C read from the committed active note and no gate_check --cmdstr first (M6). It follows the login-GPU rule otherwise (the lane's check_repro, then runq with a lane lock). It cannot enforce the single-login-node rule: the caller must run it on the swarm's current node.
+post-commit 9dbcd866: skips "auto:" commits, never fails a commit, commits only AUDIT_LOG.md, and lives in .git/hooks inside ~/Pushforward_hardness (inside the swarm's directories). But .git/hooks is shared by every worktree of the repo: ~/Pushforward_hardness_xfold (another project, outside the swarm directory; the hook exits there today only because auditlog_sync.py is absent) and a detached worktree in another session's scratchpad. auditlog_sync.py takes 18.4 s on the real repo, so every commit by every session waits about 18 s (S3, S4).
+
+QUOTE: bs_optimizer/bench/gate_check.py | every earlier run of this task is scored by the theory admin
+CODE: FAIL
+Required fixes:
+M1. score_aborted.py: refuse (leave to the theory admin) any (label, gate) with more than one done.txt run. The gate counts SCORED per label, so an auto "missed" line on an aborted rerun also satisfies the gate for an earlier run of the same label that had results. Test: fixture X (exit 0 with results and a PREDICT line, then exit 1 with only a traceback) is scored "missed / no output" and the gate counts X as scored.
+M2. mech_common.out_dirs(): count only absolute paths after $SCRATCH expansion, and never walk a parent of the declared path. When the declared folder does not exist yet there are no files. Relative VAR values (ARMSET=gap, YSEEDS=5, YCONMD5=...) are resolved against the caller's cwd, and their dirname is walked. Test: fixture Z is scored with cwd=/ and refused with cwd = the node dir; the real msegap_B_s5 walks all of $SCRATCH/hn_logs (55k files, 5 s). After a run, after_run's own RUNS.md or done.txt append then reads as output, and the runs_rows result cell wrongly says "output files in <cwd>". Also have after_run.sh cd to a fixed directory.
+M3. predict_score.py: a PREDICT line with a NaN bound or low > high is a bad line, reported and not scored (±inf allowed as a one-sided bound). Test: bounds "nan 1.35" and "1.40 1.30" were each written "missed".
+M4. predict_score.py: the key must be preceded by the line start or whitespace and followed by whitespace, ':' or '='. Test: key "loss" took "val-loss 9.0" (a different metric) and wrote "missed"; with another range it would have written "held".
+M5. runner_v4.sh and login_run.sh: call after_run.sh only if after_run.sh, mech_common.py, runs_rows.py and score_aborted.py equal HEAD (the same content check as self_ok and same_as_head); else log it and skip. The run itself is unaffected. These scripts write and commit lines the gate counts, so an uncommitted edit must not run (alternatively, add them to gate_check's MACHINERY list).
+M6. login_run.sh (also in the copy installed at $SCRATCH/hn_logs/node/login_run.sh): run `gate_check.py "$G" "$L" --cmdstr "$C"` and refuse on non-zero before the `bash -p -c` line, as runner_v4.sh L192 does. Otherwise a committed RUN line containing ;, $( ) or backticks is executed by bash outside runq and the gate. Also validate G, L and LANE against the gate's patterns before any path is built, and fix PATH, HOME and SCRATCH as the runner does.
+Should:
+S1. runner_v4.sh: decide the per-lane check_repro on HEAD:bs_optimizer/bench plus the machinery files, not on HEAD; repro_ok.sh rule 7 already uses the bench commit. Otherwise every after_run commit costs each lane a check_repro (median 21 s) before its next job, and a transient REPRO NOT OK stops the lane.
+S2. runner_v4.sh and login_run.sh: a 120 s timeout around after_run.sh, so a hung git or flock cannot stall a lane.
+S3. post-commit: act only when the branch is bs-optimizer and the toplevel is ~/Pushforward_hardness, and run the 18 s sync detached in the background or only when the commit touched active/gates/notes/.
+S4. post-commit: retry the commit as after_run does. If the commit fails, AUDIT_LOG.md stays dirty and the hook skips from then on.
+S5. after_run.sh: a master's line written between the dirty check and `git commit -- <file>` is swept into the auto commit; document that window, or recheck the diff just before committing.
+S6. runs_rows.py and predict_score.py act on the last run per label; earlier runs of the same label are covered silently, since the gate also keys by label. List them in the output for the admins.
