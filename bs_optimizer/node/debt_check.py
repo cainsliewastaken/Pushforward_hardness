@@ -127,6 +127,28 @@ for m_ in re.finditer(r"^SCORED: (\S+) \|[^\n]*\|\s*missed\b", _notes_txt, re.M)
         continue
     debt.append(("coordinator", "missed prediction %s has no active task and no MISS-ROUTED line" % lab))
 
+# every open why gets a test at once (owner 2026-11-30, CHARTER "Every open why gets a test at once"): a
+# "WHY-OPEN: <label> | <cause> | TEST: <active/inbox file>" line needs its TEST file to exist; a held/missed SCORED
+# line whose text says suspect / not proven / open needs a WHY-OPEN line for its label (lines dated from 2026-11-30 18:05).
+for m_ in re.finditer(r"^WHY-OPEN: (\S+) \|[^\n]*\|\s*TEST:\s*(\S+)", _notes_txt, re.M):
+    tp = m_.group(2)
+    if not os.path.exists(tp if os.path.isabs(tp) else os.path.join(os.path.dirname(BSO), tp)):
+        debt.append(("active", "WHY-OPEN %s names TEST %s, which does not exist" % (m_.group(1), tp)))
+_why_open = set(re.findall(r"^WHY-OPEN: (\S+) \|", _notes_txt, re.M))
+_since = "2026-11-30T18:05"
+for p_ in glob.glob(os.path.join(BSO, "active/gates/notes/*_theory.md")):
+    t_ = open(p_, errors="replace").read()
+    for m_ in re.finditer(r"^SCORED: (\S+) \|[^\n]*\|\s*(held|missed)\b([^\n]*)$", t_, re.M):
+        lab, rest = m_.group(1), m_.group(3)
+        if re.search(r"\bsuspect|\bnot proven|\bopen\b|\bunexplained", rest, re.I) and lab not in _why_open:
+            # only lines added after the rule (blame time), so history does not flood the list
+            ln = t_[:m_.start()].count("\n") + 1
+            rc = subprocess.run(["git", "-C", BSO, "blame", "-L", "%d,%d" % (ln, ln), "--porcelain", "--", p_],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, universal_newlines=True).stdout
+            mt = re.search(r"^author-time (\d+)", rc, re.M)
+            if (not mt) or mt.group(1) >= "1764555900":   # 2026-11-30 18:05 PST; uncommitted lines count
+                debt.append(("theory", "SCORED %s leaves its cause open but has no WHY-OPEN line with a TEST" % lab))
+
 # pre-run checks that printed INVESTIGATE (owner-visible failure 2026-11-30: the OH1v4MSE T6 summary said
 # "INVESTIGATE before the runs" and the arms ran anyway). Each such line in a run's output needs an
 # "INVESTIGATED: <file path> | <outcome>" line in a gate note.
