@@ -503,3 +503,11 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=DERIV role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 items=R-H0a
 ROW: PASS
 SIGN gate=DERIV role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Item-9 re-check (estimator independence) — theory_admin:tm5 fork, 2026-11-30 (COORD term 2; FORK_CHECKLIST item 9, owner rule)
+Rule: every estimator's inputs are independent of the quantity it scores, or the dependence is stated and its bias bounded. Re-checked on the current contract 9dafd87207ce1a86bcbda3b4e6bc5352 (DERIV_active.md CONTRACT line). Full table: $SCRATCH/hn_logs/held/masters/theory5/item9_recheck.md.
+- PASS: Delta_1(d_k) per sequence on F (d_k from batch/memory, eta-hat and c* on D, all disjoint from F); U_ij's E12 (b) SE; S5-common's eta-hat and c* on set D (L96).
+- S-I9 (STRUCTURAL; R-H1, R-H2a; my own escape, found by this re-check): S2/S3's design scale eta-hat (L50, L56, L58, L86, L109; S3 "eta* ratio bias [open] (O4: a biased ratio)") leaves the numerator's data source unstated. With the numerator <x-hat, u> built from the reading/memory that defines u = -G~+ x-hat — the design-candidate form in D3/D1 and the D6 code — the scale is a self-projection with a systematic overshoot, measured 5.7-17.6x (D3 SCORED, D3_theory.md) and every D6 arm cap-set (D6_theory.md). S3 names only the ratio noise, not this term, and S4 would rank designs on mis-scaled steps. My rev 1.4-1.9 rows passed S2/S3 without checking the numerator's inputs.
+- Fix: S2 defines eta-hat = -g_I . u/(u^T G-hat u) with g_I read on data independent of x-hat and of the batch reading that builds u (set D, or fresh xsep sequences as oh1.py xfit=1/xsep=1 L1044-1057), its shared num/den ratio bias stated first order; S3 adds "self-numerator scale <x-hat,u>: systematic overshoot 5.7-17.6x (D3, CE), not an admissible design scale"; S4 scores no candidate on it, or labels it.
+ROW: FAIL
+SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 items=R-H1,R-H2a
