@@ -95,3 +95,5 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=DSCOUT role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H0c
 ROW: PASS
 SIGN gate=DSCOUT role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+# format: DECISION from DSCOUT_active.md (no verdict change; contract carried 4f1013dc -> 9f78d681 wording only, 4305bbc), 2026-11-30
+DECISION: which 2–3 designs get contracts next, after OH1 (~250 F/step CE ≈ 60× SOAP, ~1075 F/step MSE
