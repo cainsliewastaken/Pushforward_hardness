@@ -158,3 +158,21 @@ ROW: PASS
 - Erratum to (d) above (theory_admin:t5): the true χ along OH1 is not known to be 0, so pi1's 0.41–0.58 above the 1-dof single-reading value 0.36 at χ = 0 does not by itself show that pi1's averaging raises the bias; it shows pi1 sits above E3's χ = 0 values and 2–10× above F5's pooled values. No sign was predicted beforehand; the averaging effect stays P3 item 1's question.
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+## Miss triage (owner PS12 rule) — theory_admin:tm5, 2026-11-30
+Every missed SCORED label of OH1-r3 gets a routing line. Per-step causes first (target, estimator, readout, code). Task status: STATUS.json OH1 = on_hold_inconclusive, next "superseded by the OH1v4 entry (derived gain, MEMORY_GAIN); OH1-r3 RUN lines are not to be run". No current decision reads any OH1-r3 number.
+Group G-OH1r3-prov (first attempts, SCORED L116–L119): no measurement; cause = code/provenance (a mid-run bench commit tripped PROVENANCE CHANGED, exit 4), not theory; rerun as _r2 and the flagged originals rescored at L150–L153. Nothing open.
+Group G-OH1r3-pi1 (measured misses, SCORED L120–L121, L124–L127, L150–L151, L154): cause = the ESTIMATOR — gain=pi1, the per-direction clipped single-reading gain, a stand-in for M3's χ (theory/ACCOUNTS.md L35–L36; theory/ESTIMATORS.md E3 L30; theory/MEMORY_GAIN.md Theorem 1 L110 and Proposition 2 L163 explain its upward effective weight and why it does not average). Target, readout and code ruled out in the cited lines. Explained, and the design moved to the predictable pooled gain (OH1 v4).
+Group G-OH1r3-diag (SCORED L136): the late pooled-gain gap (pool +0.04 vs v2's fixed 0.1; ACCOUNTS.md L44) is the question now carried by OH1 v4 and its derived-gain why-task BESTGAIN (WHY-OPEN at MSEgap_theory.md L846–L849, OHCE_theory.md L210–L211). Routed there, not reopened here.
+MISS-ROUTED: OH1r3_s1_a1_s5 | no task: see group lines "G-OH1r3-prov" (L116, aborted) and "G-OH1r3-pi1" (L150, measured) above; explained at theory/ACCOUNTS.md L35–L36, superseded by OH1 v4
+MISS-ROUTED: OH1r3_s1_a2_s5 | no task: see group lines "G-OH1r3-prov" (L117) and "G-OH1r3-pi1" (L151) above; explained at theory/ACCOUNTS.md L35–L36, superseded by OH1 v4
+MISS-ROUTED: OH1r3_s1_a7_s5 | no task: see group line "G-OH1r3-prov" above (L118 aborted; rescored held at L152)
+MISS-ROUTED: OH1r3_s1_a8_s5 | no task: see group line "G-OH1r3-prov" above (L119 aborted; rescored held at L153)
+MISS-ROUTED: OH1r3_s1_a1_s5_r2 | no task: see group line "G-OH1r3-pi1" above (pi1 clipped single-reading gain; ESTIMATORS E3)
+MISS-ROUTED: OH1r3_s1_a2_s5_r2 | no task: see group line "G-OH1r3-pi1" above (same estimator as arm 1)
+MISS-ROUTED: OH1r3_s1_a1_s6 | no task: see group line "G-OH1r3-pi1" above (pi1 clipped single-reading gain)
+MISS-ROUTED: OH1r3_s1_a1_s7 | no task: see group line "G-OH1r3-pi1" above (pi1 clipped single-reading gain)
+MISS-ROUTED: OH1r3_s1_a2_s6 | no task: see group line "G-OH1r3-pi1" above (pi1 clipped single-reading gain)
+MISS-ROUTED: OH1r3_s1_a2_s7 | no task: see group line "G-OH1r3-pi1" above (pi1 clipped single-reading gain)
+MISS-ROUTED: OH1_v3_rev3_pi1_vs_const | no task: see group line "G-OH1r3-pi1" above (pi1 vs const +0.1406; cause (1) E3; its basis "not measured with jvp" was false, ACCOUNTS.md L47 area)
+MISS-ROUTED: OH1r3_diag_a9_s5 | no task: see group line "G-OH1r3-diag" above (late pooled-gain gap; why carried by BESTGAIN, WHY-OPEN MSEgap_theory.md L846–L849)

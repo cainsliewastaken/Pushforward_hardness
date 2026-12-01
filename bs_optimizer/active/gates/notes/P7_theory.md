@@ -718,3 +718,14 @@ The scored values at L = 0 (u_0, dec_F) are converged and may be cited, labelled
 Routing: why-task request filed, active/inbox/2026-11-30_1606_theory-admin_p7r5_item2-miss.md (covers p7r5_item2 and p7r5_item2_cost; p7r5_item2_theory held).
 MISS-ROUTED: p7r5_item2_cost | no task: wall-time overrun of 2.2 min (5%) inside the timeout, from a 0.10 s/iteration measured against 0.08 s assumed; it changes no next step beyond using the measured 0.10–0.11 s/iteration in the next cost line
 - Correction to the routing line above (same fork, 16:08): the why-task request covers p7r5_item2 only; p7r5_item2_cost is routed by its MISS-ROUTED line; p7r5_item2_theory held.
+
+## Miss triage (owner PS12 rule) — theory_admin:tm5 (fork), 2026-11-30
+Per-step causes first. Four missed labels here had no routing line.
+- p7_item2 (L245, rev 3): the theory parts held; the missed fact-based parts trace to the solver (CG iterate a stand-in for −G_k⁺ḡ, R-H2b cause 1) and to the lagged solves, the same question p7r5_item2 then asked. Superseded by p7r5_item2 and the P7i2 why-task.
+- p7r5_item2 (L704): cause per R-H2b at L704 and the why-task request active/inbox/2026-11-30_1606_theory-admin_p7r5_item2-miss.md (L718, L720) — the request became P7i2. P7i2 answered the convergence why at class level (lagged operators have a near-null spectral tail, q 0.06–0.13; P7i2_theory.md, p7i2_solve_k500 scoring); the lag decision itself (ê(L) side) stays open and is tested by P7i2 rev 1.7's k=400 run.
+- Group C (item-3 imprint model): p7_item3_shape (L193), p7_item3_dec1_150 (L196). The imprint model was unaudited and fact-based; the measured seen-vs-fresh curve is recorded as a scope note in theory/ESTIMATORS.md E5 (size stays [open] as a statement). No current task reads the imprint model's numbers.
+MISS-ROUTED: p7_item2 | no task: superseded by p7r5_item2 and the P7i2 why-task (same lagged-solve question; see p7r5_item2's routing)
+WHY-OPEN: p7r5_item2 | P7i2 rev 1.7 (active/inbox/2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md; from request active/inbox/2026-11-30_1606_theory-admin_p7r5_item2-miss.md) | convergence why answered at class level (near-null lagged tail); the lag valuation ê(L) at a second state is still open and feeds DERIV's refresh L
+TEST: p7r5_item2 | P7i2 rev 1.7 at k=400, τ ∈ {1e-6, 3e-7}, legs admitted only if ê(0,τ) ≤ 0.05; ê(L) reported with its readout interval
+MISS-ROUTED: p7_item3_shape | no task: the imprint model (unaudited, fact-based) overstated the loss of seen batches; the measurement is recorded in theory/ESTIMATORS.md E5's scope note; no current decision reads the model; reopen if a design relies on seen-batch reuse — Group C above
+MISS-ROUTED: p7_item3_dec1_150 | no task: slightly above a fact-based band (9.2 vs 2–8; SOAP's m carries less at θ_150 than assumed), recorded at L196; no decision reads it — Group C above
