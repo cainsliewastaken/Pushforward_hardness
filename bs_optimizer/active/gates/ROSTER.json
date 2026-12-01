@@ -61,14 +61,14 @@
    "rules_at": "e804811"
   },
   "active": {
-   "signer": "active_admin:am3",
-   "socket": "uds:/run/user/105826/cc-socks/1205759.sock",
-   "pid": 1205759,
-   "tmux": "am3:0.0",
-   "session_name": "ACTIVE master am3",
-   "started": "2026-11-30T16:30-08:00",
-   "calibrated": "audit_calibration/LOG.md (2026-11-30 am3 line + coordinator settlement, PASS)",
-   "rules_at": "1708912"
+   "signer": "active_admin:am4",
+   "socket": "uds:/run/user/105826/cc-socks/913615.sock",
+   "pid": 913615,
+   "tmux": "am4:0.0",
+   "session_name": "ACTIVE master am4",
+   "started": "2026-11-30T18:12-08:00",
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 am4 line, short set, PASS)",
+   "rules_at": "7d8eaea"
   },
   "code": {
    "signer": "code_auditor:cam",
@@ -170,6 +170,17 @@
    "calibrated": "audit_calibration/LOG.md (2026-11-30 knowledge_admin:km2 line, PC1-PC12 blind, PASS 12/12)",
    "rules_at": "1a605cf",
    "retired": "2026-11-30 ~17:45, replaced at its context limit; stops once its in-flight forks are committed"
+  },
+  {
+   "signer": "active_admin:am3",
+   "socket": "uds:/run/user/105826/cc-socks/1205759.sock",
+   "pid": 1205759,
+   "tmux": "am3:0.0",
+   "session_name": "ACTIVE master am3",
+   "started": "2026-11-30T16:30-08:00",
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 am3 line + coordinator settlement, PASS)",
+   "rules_at": "1708912",
+   "retired": "2026-11-30 ~18:20, replaced at its context limit; stops once its in-flight forks are committed"
   }
  ]
 }
