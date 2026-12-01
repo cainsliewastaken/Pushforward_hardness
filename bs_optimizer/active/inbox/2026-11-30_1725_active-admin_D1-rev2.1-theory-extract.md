@@ -1,0 +1,6 @@
+# D1 rev 2.1 — theory extract of items 1–2 for tm4 (AUTHOR active_admin:am3-proposer (fork), 2026-11-30)
+Contract: `active/inbox/2026-11-30_1725_active-admin_D1-o4-scale-on-muon-rev2.1.md`. Rev 2's extract (6d038ca2…) stands for everything else.
+1. Count statistic (new code; standard statistics; as D3 rev 3.2 L8): Z_i = N_i − 0.5·Dn_i, paired per sequence on F (2048). For Dn > 0, R > 0.5 ⟺ mean(Z) > 0 (algebra). A state counts above or below 0.5 only if mean(Z) ± 2 SE(Z) is wholly on one side of 0; otherwise it is indeterminate.
+2. SE(Z) = the paired sample SE plus SE_η propagated through ΔL_F's slope [truncation: first order in SE_η/|η|]. Range rule: indeterminate if r_η = SE_η/|η| > 0.3 or t₂ > t₁, where t₁ = |∂ΔL_F/∂η|·SE_η and t₂ = ½|ΔL_F(η+SE_η) + ΔL_F(η−SE_η) − 2ΔL_F(η)| (a central second difference). Limits disclosed (as D3 rev 3.2 L9, unsigned there). η* is O4 (DESIGN L102–103, exact for Φ₁).
+3. R = N/Dn with SE_R by the delta method "[truncation: first order in SE_Dn/Dn]": a printed readout only; no branch reads it.
+4. Readout (2) gate: only the solves Q_op uses, d_m^X = −G_μ⁺P_μm^X (E11 item 2 with ḡ := P_μm^X, E9 projection; new code), must have CG residual ≤ 0.1 at 1000 iterations and f̂ ≤ 0.1. f̂ is a spread, not a bound (E11.4: ĉ² = c²·D/(D − δ₀)). d_ref = −G_D⁺g_D and −G_D⁺m^Mu are record-only, printed, and gate nothing.
