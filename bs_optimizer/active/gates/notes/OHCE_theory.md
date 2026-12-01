@@ -1,0 +1,74 @@
+# OHCE — theory admin note (theory_admin:tm5, fork of the calibrated theory master), 2026-11-30
+Contract: active/inbox/2026-11-30_1745_active-admin_OHCE-ce-gain-tie-why-rev1.md, md5 c3f52a2304838ec41cfc607fd91f4e30 (verified); theory extract 3834b43b. Round 1, full theory row.
+RULES_AT: cb34432 HEAD: d4c0bfb FRAME_DIFF: none
+
+RULINGS:
+- L191 "Anything about more than one step or about the final loss." — the why question is an end-loss tie over 600 steps; the contract labels it a multi-step fact, "never a theory result" (L6). OBEYED in labelling; but see S1 (E12 cited for a multi-step reading).
+- L189 "The per-mode form of the expected residual for cross-entropy." — the gain is called "MEMORY_GAIN Thm 5 estimator, a per-tensor stand-in for DESIGN M3's gain" (L3), not χ_k. OBEYED.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — no Gaussian or per-mode weight enters; ppool is a per-tensor gain (Th 5, I-weighted). OBEYED.
+- L21 "no partial sum is a result" / L22 "the kernel is the one at the end of the step" — the account cites PERFLOP L30's order-1 reading rule (R dropped, kernel at θ); see S2 for how it is used.
+
+DECISION: for the memory design (DERIV S2/S4; D4, D6 build on ppool), whether the early-phase gain (k ≤ 300) is worth its 4.5 F/step on CE or a fixed gain does as well; second, a report only on the shared 106 F/step per-step root test after k > 100.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1745_active-admin_OHCE-ce-gain-tie-why-rev1.md | the sign of the paired k = 100 and k = 300 held-out differences, per E12
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | End-loss SEs over seeds (e.g. F1c paired, 2 dof) are outside E12 (L191).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1745_active-admin_OHCE-ce-gain-tie-why-rev1.md | the early-phase gain difference reaches the decrease only on the unbound 73–86% of early steps
+
+## Log numbers re-read ($SCRATCH/hn_logs/bso_OH1_v4_ce/summary_v4.txt, read-only)
+- F/step: arm 1 253.4, arm 2 248.9 (L4, L274); parts arm 1 rot 2.2 perseq 3.0, arm 2 rot 0.7 perseq 0.0 (L5, L275): gain's own cost 1.5 + 3.0 = 4.5 F/step. series_x 106.2, pool 87.5, late 46.4 in both. CONFIRMED. Code: bench/oh1.py (md5 7a18b61a…) L983–990 (fresh root test, fparts["series_x"]), L1141–1154 (pool_check, late_readout every pchk) — CONFIRMED as cited.
+- arm 1 g_ew medians: k≤100 0.3271/0.502/0.4064 (L32/122/212); 100<k≤300 0.1376/0.1864/0.1496 (L61/151/241); k>300 0.09552/0.1196/0.09486 (L90/180/270). CONFIRMED.
+- bind32 k≤100: arm 1 0.273/0.192/0.141 (L6/96/186) — CONFIRMED; **arm 2 0.394/0.263/0.323 (L276/291/306)** — not cited by the contract; arm 2 also binds at 100<k≤300 (0.020/0.005/0.005) and k>300 at s5 (0.010).
+- Per-tensor late g, s5 arm 1: head 0.0903, hb 0.1572 (L88–89); s6 hb 0.1497; s7 hb 0.1554 — tensors differ from 0.1 by up to ~0.06 while the energy-weighted median is within 0.02.
+- THEORY CHECKS, arm 1, "corrected-estimator bias against the phase's long-window reference (prediction < 1e-3)": k≤100 0.01521/0.0331/0.03311 (L34/124/214), 100<k≤300 0.005836/0.002469/0.007836, k>300 0.002372/0.005044/0.002294 — 2–33× the prediction at every phase and seed. No SCORED line in OH1v4_theory.md scores these checks; no MISS-ROUTED line; INVESTIGATED L253 covers only the g_t ≥ 0.4 trigger.
+- json fields the script will read: ce_s{5,6,7}_a{1,2}.json → res[0].hl = [k, flops, loss] every 10 steps; res[0].info.steps_log[k] has g_ew, bind32, capped, cls, eta, rho32. Present (checked s5 a1).
+
+## R-H0p — FAIL (S1, S2)
+Each reading in BEST_STEP terms:
+- Items 1 (flop split) and 4 (compute held-out losses): computations from logs; allowed.
+- Item 2, "the derived gain equals the fixed gain where most steps are taken ... a tie is expected for that half": per step at a fixed state, MEMORY_GAIN Lemma 0(ii)/Th 5 give equal information excess for equal predictable gains, but the states of the two arms differ from k = 1 on, and "a tie is expected" for an end loss is a multi-step statement (L191) — allowed only as a facts-based account, labelled (W1). Also the equality is read on the energy-weighted median, not on the per-tensor gains Th 5's excess sums over (S3).
+- Item 3 (S2, STRUCTURAL): "Where the gains differ, the cap binds often ... PERFLOP L30: where the cap binds, Prop 1.3's split is a property of the model ... so the early-phase gain difference reaches the decrease only on the unbound 73–86% of early steps." Misreads the theory. PERFLOP L30 (from E10 "For contracts") is a reading rule: the order-1 quantities (Δ₁, I, O, X, b*) are not read as decreases at cap-bound steps. It does not say the gain has no effect there: at a bound step the realised step is u's minimiser on [0, ρ̂(u)) (E10 item 2), and u = −P̃m depends on the gain through m, so the gain changes the decrease on bound steps too. And binding itself depends on the arm: arm 2 (const) binds at 0.394/0.263/0.323 of early steps against arm 1's 0.273/0.192/0.141, so "where the gains differ, the cap binds" is gain-dependent, a candidate part of the answer the account omits. The held-out loss is the real loss and is read at every step regardless of binding.
+- Precision, L20 (S1, STRUCTURAL): "the sign of the paired k = 100 and k = 300 held-out differences, per E12 (theory/ESTIMATORS.md E12 (a), paired contrast over the three seeds with seed as the unit, 3 units, 2 dof, factor per E12 (e))". E12's Setting is "One step at a fixed state θ (BEST_STEP §8 L191: nothing here is about more than one step or the final loss)" and its Scope: "End-loss SEs over seeds (e.g. F1c paired, 2 dof) are outside E12 (L191)." Held-out losses at k = 100/300 after 100/300 training steps, with seed as the unit, are multi-step readings over seeds: E12 does not apply (WORKER_GUIDE §1 step 3: a statement whose hypotheses fail cannot support a reading). The paired seed contrast can be used as a facts-based reading with its own stated error (3 seeds, 2 dof; the end-of-run paired sd was 0.028, SE 0.016, OH1v4 L233), never as an E12 instance.
+
+## R-H0 — PASS (Decision L18–22 with next decision, precision and "Effort: small, agent effort and CPU seconds; no GPU" — effort line present with reason; Needed? L24–28; Lookups L36–37).
+## R-H0a — PARTLY_ANSWERED
+- Answered by theory (one step, fixed state): MEMORY_GAIN Lemma 0(ii) and Th 5 — for a predictable per-tensor gain the information excess is S(ĝ − g*)² summed over tensors; equal gains give equal excess at the same state. DESIGN M4: with q_t > 0 the gain levels off (second case) — consistent with the plateau near 0.1 (OH1v4 L219 "levels off at about 0.1 instead of decaying like 1/t"); that the plateau equals const's 0.1 is not decided by the theory (a coincidence of this bench's q and ς²).
+- Not decided (L191): whether an early gain difference changes the end loss; the end-loss tie itself.
+- The flop split is a computation (counts, PERFLOP S1-style); already done in item 1.
+Theory admin prediction (facts-based where marked; written before the script runs):
+- Flop table: reproduces item 1 exactly (deterministic counts): 99%.
+- Late per-tensor gains (k > 300): energy-weighted mean |ĝ_i − 0.1| over tensors 0.02–0.05 at each seed (60%); the hb-type tensors stay 0.15–0.16 (from L88–89) — so "equal where most steps are taken" holds on the median, not per tensor [facts-based].
+- Paired arm1 − arm2 held-out at k = 100 negative (ppool lower) at ≥ 2 of 3 seeds: 60%; |mean| > 2 seed-SE at k = 100: 25%; at k = 300: 15% [facts-based; per step the theory favours the larger, less biased early gain where g* ≫ 0.1, but arm 1's corrected bias early is 0.015–0.033 and binding differs].
+- Outcomes: (i) 40%, (ii) 30%, (iii) 15%, (iv) 15% [facts-based].
+
+## Row
+- R-H00 PASS on form (next decision, precision, effort small with reason); the precision cites E12 outside scope → see S1 (R-H2a).
+- R-H1 FAIL (S3, STRUCTURAL): outcome (i) "the gains coincide where it matters" is decided on the energy-weighted median g_ew (item 2), while Th 5's excess is a sum over tensors of S_i(ĝ_i − g*_i)², and const applies 0.1 to every tensor. Late per-tensor gains differ from 0.1 by up to ~0.06 (hb 0.157/0.150/0.155 vs head 0.090) while the median is within 0.02. Fix: report per-tensor late ĝ_i and an S-weighted (or energy-weighted) mean |ĝ_i − 0.1| next to the median, and decide (i) on that.
+- R-H1b PASS as planned: fields located (res[0].hl, info.steps_log g_ew/bind32/capped/cls) and the flop code paths oh1.py L983–990, L1141–1154 match; the read-only script's md5 is to be recorded (L40). The trace of the script itself is due when it exists.
+- R-H2 PASS (no R claim; cap classification read from the logs as cap-set, CHARTER L175).
+- R-H2a FAIL (S1): the stated error rule is E12 outside its scope; with 3 seeds (2 dof) and the end-of-run paired sd 0.028, the sign of a mean is resolvable only for |mean| ≳ 2·0.016 ≈ 0.03 — state this error against the decision's need (a sign) and label the reading facts-based.
+- R-H2b N/A for this contract's own runs (none); for the OH1v4 CE misses: oh1v4_ce_a1_s5_T and _Neff and paired_s5/s6 were diagnosed and routed (OH1v4_active L219–222); this why-task re-opens the paired_s5/s6 "no task" routing at the owner's request — consistent.
+- R-H3 PASS (order-1 PERFLOP reading rule named; but see S2 on its use).
+- R-H6 PASS (no constants beyond const's logged 0.1).
+- R-H7 FAIL (S4, STRUCTURAL; checklist item 1): the decision reads the early-phase ppool gain, and that gain's own theory check missed without scoring: "corrected-estimator bias against the phase's long-window reference median" 0.0152/0.0331/0.0331 at k≤100 (prediction < 1e-3; summary_v4.txt L34/124/214), also above prediction at both later phases; no SCORED line, no MISS-ROUTED, no INVESTIGATED covers it. A "why" for the early gain's value cannot be read until that miss is scored and diagnosed (R-H2b: estimator, wrong object, bug) or the contract takes it on as part of its why and says so. Fix: add it to the task's work (item 4) with its own diagnosis, or cite the routing once filed.
+- R-H8 PASS once the theory prediction above is adopted (proposer's numbers L34 are facts-based; costs zero GPU).
+- R-H11 PASS (3 seeds, one bench, "preliminary", L3, L8).
+- R-H14 PASS (new item; the "no task" routing changed by the owner's request — new owner decision).
+
+FINDINGS:
+- S1 STRUCTURAL (R-H0p, R-H2a): E12 cited for a multi-step paired seed contrast; E12's scope excludes it. Restate as a facts-based reading with its own 2-dof error.
+- S2 STRUCTURAL (R-H0p): PERFLOP L30 misread as "the gain does not reach the decrease on bound steps"; it is a rule about reading order-1 quantities. The gain changes u and so the bound step; arm 2 binds more often early (0.394/0.263/0.323 vs 0.273/0.192/0.141) — report binding per arm and treat it as part of the answer.
+- S3 STRUCTURAL (R-H1): "gains coincide" read on the median; decide (i) on per-tensor late ĝ_i vs 0.1 (S- or energy-weighted mean deviation).
+- S4 STRUCTURAL (R-H7): the early gain's corrected-estimator bias check missed by 15–33× (k≤100) and is unscored/unrouted; include and diagnose it, or wait for its routing.
+- W1 WORDING: item 2's "a tie is expected for that half" → "a facts-based expectation (L191)".
+- W2 WORDING: item 4 should also read hl at k = 600 (stop condition lists it; method lists 600 — consistent) and say whether hl uses one held-out set shared by both arms within a seed (pairing).
+- For the theory role (not this contract): the CE and MSE THEORY CHECKS "corrected-estimator bias" lines owe SCORED lines (R-H2b0) — flagged to am3.
+
+## Addendum: km3's knowledge-row flag, via am3/coordinator (E12 scope) — answered within S1
+- Outside E12's scope: yes. E12's Setting: "One step at a fixed state θ (BEST_STEP §8 L191: nothing here is about more than one step or the final loss)"; Scope: "End-loss SEs over seeds (e.g. F1c paired, 2 dof) are outside E12 (L191)." Held-out losses at k = 100/300/600 are multi-step readings over seeds.
+- The arithmetic itself (paired per-seed difference, SE = sd/√3, 2 dof) is valid statistics on seed-level units, but it is not a theory statement. What to cite instead: "3-seed paired convention, seeds as units, dof = 2, factor 1.78 at 90% under a normal-units reading (the same convention as E12 (e)/C4, used here as a facts-based convention, not as E12), labelled preliminary and facts-based (R-H11, BEST_STEP §8 L191)".
+- Reachability at 3 seeds: the end-of-run paired sd was 0.028 (SE 0.016; OH1v4_theory L233), so only |mean| ≳ 0.03 (2 SE; ≈0.029 at factor 1.78) resolves at k = 600; at k = 100 the scale of the early differences is not yet known (that is item 4's computation). So the decision's precision (a sign) is reachable only if early differences are ≳ 0.03; the contract must say that "unresolved at 3 seeds" (its outcome iii/iv) is the expected reading otherwise, and that more seeds would be a new contract (L31 already says so).
+- Classification: STRUCTURAL (it is S1). The decision rule reads a theory label (E12) it does not have; replacing the citation changes the basis and the stated error of the decision rule, not just its wording.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OHCE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=c3f52a2304838ec41cfc607fd91f4e30 items=R-H0a
+ROW: FAIL
+SIGN gate=OHCE role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=c3f52a2304838ec41cfc607fd91f4e30 items=R-H0p,R-H1,R-H2a,R-H7
