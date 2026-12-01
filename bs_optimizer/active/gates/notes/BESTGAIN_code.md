@@ -110,3 +110,22 @@ USES: a1s1a.py a1s1b_red.py a3_summary.py bestgain_grid.py bestgain_save.py best
 QUOTE: bs_optimizer/bench/wrap_common.sh | is a smoke/size variable and may not be set on a gated run
 CODE: PASS
 Sign after install and tmB's R-H1b delta.
+
+## SIGN at bench tree e30e3bf9 (installed BESTGAIN code_r16) — code_auditor:cam (fork), 2026-11-30
+RULES_AT: 1919c28 HEAD: 5112279 FRAME_DIFF: read
+Install check (commit 6974561): installed bestgain_grid.py 109620eb, bestgain_save.py 109dd186, bestgain_t0.py 96d9e565 and run_bestgain.sh 13103a6e (mode 755) are byte-identical to the staged code_r16 files (bench_bestgain_grid.py, bench_bestgain_save.py, bench_bestgain_t0.py, run_bestgain.sh) that my code_r16 audit passed (section above, committed d8df62f); wrap_common.sh 7cf5f346 (WRAPCOMMON v1 PASS). The staged bench_bestgain_*.py names appear nowhere in the installed wrapper, scripts or RUN lines; every reference uses the installed names. HEAD:bs_optimizer/bench = e30e3bf95b9d64cdf956ad7d61c3f6e2f7fbad14; the bench is clean.
+Theory basis: tmB's R-H1b PASS on code_r14 (BESTGAIN_theory.md, signed theory_admin:tmb on 823d8b5f) carries over per CHARTER "Structural changes after a pass" (coordinator, term 2): tmB is retired, and the delta r14 → r16 is stop/exit handling (non-finite → INVESTIGATE exit 8, the NaN/inf stdout handling, refusals under GATE) plus tmB's own C-T1 (xfit=1 in the guard; the BG2 g† line labelled). No theory mapping changed; I judged this when relaying, and record it here as the basis of this sign.
+Contract: rev 1.4, bs_optimizer/active/inbox/2026-11-30_1832_theory-admin_BESTGAIN-rev1.4.md, md5 823d8b5f5dfe6a346a58260072e2529d (the active note's last CONTRACT line; file md5 verified).
+RUN and PLAN lines: exactly the active note's four RUN lines with its PLAN and four PASSMARK lines; the gate's runs_md5 over them = d6cb3b0f21e3a6d6f004c834a57ce69e = am4's R-H00 runs=. bestgain_t0 is a PRE-RUN on login CPU outside the plan (not a RUN line). PASSMARK "BESTGAIN OK" is printed as a whole line by run_bestgain.sh L115 (wc_log).
+USES: the installed gate's used_files walk from run_bestgain.sh for all four labels (26 files). Executed or imported: run_bestgain.sh, wrap_common.sh, bestgain_t0.py, bestgain_save.py, bestgain_grid.py, oh1.py, mse_gap_onestep.py, bso.py, series.py, rootR.py, yardstick_seq.py (11; checked by grep of the import lines); the other 15 are reached only through file names in comments, docstrings and provenance lists and are declared because the gate requires it.
+RUN: bestgain_replay_mse | YDEV=cuda YLOSS=mse YSEED=5 ./run_bestgain.sh replay_mse $SCRATCH/hn_logs/bso_BESTGAIN/states_mse
+RUN: bestgain_replay_ce | YDEV=cuda YLOSS=ce YSEED=5 ./run_bestgain.sh replay_ce $SCRATCH/hn_logs/bso_BESTGAIN/states_ce
+RUN: bestgain_grid_mse | YDEV=cuda YLOSS=mse YSEED=5 ./run_bestgain.sh grid_mse $SCRATCH/hn_logs/bso_BESTGAIN/states_mse $SCRATCH/hn_logs/bso_BESTGAIN/grid_mse
+RUN: bestgain_grid_ce | YDEV=cuda YLOSS=ce YSEED=5 ./run_bestgain.sh grid_ce $SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a1 $SCRATCH/hn_logs/bso_BESTGAIN/grid_ce
+USES: a1s1a.py a1s1b_red.py a3_summary.py bestgain_grid.py bestgain_save.py bestgain_t0.py bso.py diag.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py oh1.py rootR.py run_a1s1a.sh run_a1s1b_red.sh run_bestgain.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py validate_rootR.py wrap_common.sh yardstick_seq.py
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step
+QUOTE: bs_optimizer/bench/run_bestgain.sh | Exit: 0 BESTGAIN OK ; 2 bad args ; 3 refused (ABORT, nothing written) ; 5 provenance changed
+Items signed: R-H1 and R-H1b (estimators traced in my r14 to r16 sections; tmB's r14 trace carried; T0's same-pool scoring flagged and judged by design), R-H3 (truncations printed), R-H6 (constants disclosed), R-H10 (refusals before any write; FL30 end-to-end CPU run in the r16 section).
+BENCH_TREE: e30e3bf95b9d64cdf956ad7d61c3f6e2f7fbad14
+CODE: PASS
+SIGN gate=BESTGAIN role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=823d8b5f5dfe6a346a58260072e2529d bench_tree=e30e3bf95b9d64cdf956ad7d61c3f6e2f7fbad14 runs=d6cb3b0f21e3a6d6f004c834a57ce69e uses=4ce089c1886f0cb1b7fb705f7fbc0950 items=R-H1,R-H1b,R-H3,R-H6,R-H10
