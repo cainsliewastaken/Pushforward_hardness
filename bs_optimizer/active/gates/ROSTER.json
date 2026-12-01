@@ -80,9 +80,9 @@
    "calibrated": "audit_calibration/LOG.md (2026-11-30 km3 line, script + review, PASS)",
    "rules_at": "e804811",
    "expert_session": "fa37d919-38f1-4ec3-9369-d95dac828d51",
-   "expert_status": "FAIL (knowledge2); owner question pending",
+   "expert_status": "PASS (knowledge2, session fa37d919-38f1-4ec3-9369-d95dac828d51; owner ruling 2026-12-01 on PS11, option (b): \"b\" - a FLAG that holds the commit counts; audit_calibration/LOG.md 2026-12-01 line)",
    "session_id": null,
-   "lean": "NOT RUNNING: no knowledge lean administrator started; waits on the owner's PS11 answer ((a) or (b), asked 2026-12-01 12:27); knowledge audits wait"
+   "lean": "NOT RUNNING: PS11 answered (b) 2026-12-01; the lean coordinator starts the knowledge lean administrator (node/start_lean_admin.sh knowledge <PID>), which UPDATEs knowledge2 before dispatching"
   },
   "active": {
    "signer": "active_admin:am4",
