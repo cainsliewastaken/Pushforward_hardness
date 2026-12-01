@@ -89,6 +89,8 @@ Merged by the closed admin from `inbox/merged/2026-11-28_main_C10_exactR_stage1b
 <a id="c11"></a>
 ## C11. A4 (why the `bso.py` SOAP re-implementation differs from published SOAP): not created under charter §6; **the owner's confirmation is pending** (not a research closure)
 
+**Reopened 2026-12-01 (closed admin cm fork, followup_1), see active/ (request C-R1 in `FOLLOWUP_2026-12-01.md`, sent by the closed administrator to the active administrator).** Ground: a recorded gap with no follow-up counts as improperly closed (CHARTER L134, L445). The owner question below was never put (PROGRESS L101: "Open owner questions: none"), and knowledge R6 was answered "not needed now" on that pending question (routing L17). Lead D1 bears on our own design (oh1.py inherits it, L126 below), and A2's test of D1/D2 (L128) was never requested.
+
 **Status: owner's open question.** Recorded here at the request of the A4 v1 audits (closed admin, Condition 2). It is **not** a closure under the §8 standard, which A4 does not meet (it was never run). The owner may reopen it at any time. Until the owner answers, nothing about A4 is settled beyond "no contract is written now".
 
 **The question for the owner:** should A4 stay not created on decision value (charter §6: "If no plausible outcome changes the next decision, the task is not created"), with the reopen conditions below? Or should it be run now as a diagnostic? Drafted by the closed admin (instance c3), 2026-11-29. The main agent puts it to the owner, labelled "recorded as a §6 consequence; the owner may reopen" (`../active/audits/a4_v1_closed.md`, Condition 1).
