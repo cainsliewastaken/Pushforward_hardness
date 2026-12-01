@@ -1023,3 +1023,33 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 18:27 | theory (theory_admin:tmB) | gate BESTGAIN R-H0a | PARTLY_ANSWERED | sign:f112a2eee7
 2026-11-30 18:27 | theory (theory_admin:tmB) | gate BESTGAIN ROW | FAIL | sign:7153f9aa9c
 2026-11-30 18:27 | theory (theory_admin:tm5) | gate S5COMMON ROW | PASS | sign:3b9bbf869e
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 18:28 | knowledge (knowledge_admin:km3) | gate T6BIAS R-H0b | PARTLY_MEASURED | sign:9069070bb0
+2026-11-30 18:28 | knowledge (knowledge_admin:km3) | gate T6BIAS ROW | BLOCK | sign:18e02393ba
+2026-11-30 18:28 | theory (theory_admin:tm5) | gate D3 ROW | PASS | sign:06ed079e1b
+2026-11-30 18:30 | active (active_admin:am4) | gate BESTGAIN R-H00 | PASS | sign:4b0244c95a
+2026-11-30 18:30 | active (active_admin:am4) | gate BESTGAIN ROW | PASS | sign:773bf6b8b6
+2026-11-30 18:31 | active (active_admin:am4) | gate T6BIAS R-H00 | PASS | sign:b1bed2e789
+2026-11-30 18:31 | active (active_admin:am4) | gate T6BIAS ROW | PASS | sign:fa282ca9e9
+2026-11-30 18:31 | theory (theory_admin:tmb) | gate BESTGAIN R-H0a | PARTLY_ANSWERED | sign:3d43739c72
+2026-11-30 18:31 | theory (theory_admin:tmb) | gate BESTGAIN ROW | FAIL | sign:c399e46a90
+2026-11-30 18:32 | knowledge (knowledge_admin:km3) | gate BESTGAIN R-H0b | PARTLY_MEASURED | sign:46093e5a6d
+2026-11-30 18:32 | knowledge (knowledge_admin:km3) | gate BESTGAIN ROW | PASS | sign:cea80dbad3
+2026-11-30 18:32 | knowledge (knowledge_admin:km3) | gate T6BIAS R-H0b | MEASURED | sign:bc0863ec6a
+2026-11-30 18:32 | knowledge (knowledge_admin:km3) | gate T6BIAS ROW | PASS | sign:2287f8e01d
+2026-11-30 18:32 | code (code_auditor:cam) | gate D1 CODE | PASS | sign:d69447b060
+2026-11-30 18:33 | theory (theory_admin:tm5) | gate T6BIAS R-H0a | PARTLY_ANSWERED | sign:1b0181e78d
+2026-11-30 18:33 | theory (theory_admin:tm5) | gate T6BIAS ROW | PASS | sign:fc0113771b
+2026-11-30 18:34 | closed (closed_admin:cm) | gate T6BIAS R-H0c | NOT_DONE_BEFORE | sign:11289b65fc
+2026-11-30 18:34 | closed (closed_admin:cm) | gate T6BIAS ROW | FAIL | sign:775eb5ccf0
+2026-11-30 18:35 | active (active_admin:am4) | gate BESTGAIN R-H00 | PASS | sign:7524737a6a
+2026-11-30 18:35 | active (active_admin:am4) | gate BESTGAIN ROW | PASS | sign:4dda52ef49
+2026-11-30 18:35 | theory (theory_admin:tmb) | gate BESTGAIN R-H0a | PARTLY_ANSWERED | sign:661b2558c1
+2026-11-30 18:35 | theory (theory_admin:tmb) | gate BESTGAIN ROW | PASS | sign:4cd228cbd4
+2026-11-30 18:35 | active (active_admin:am4) | gate D4 R-H00 | PASS | sign:5ede80851f
+2026-11-30 18:35 | active (active_admin:am4) | gate D4 ROW | BLOCK | sign:f12e8edf4d
+2026-11-30 18:36 | knowledge (knowledge_admin:km3) | gate D4 R-H0b | PARTLY_MEASURED | sign:0e40f47990
+2026-11-30 18:36 | knowledge (knowledge_admin:km3) | gate D4 ROW | BLOCK | sign:7e6a897767
+2026-11-30 18:36 | theory (theory_admin:tm5) | gate T6BIAS R-H0a | PARTLY_ANSWERED | sign:cc862eeccf
+2026-11-30 18:36 | theory (theory_admin:tm5) | gate T6BIAS ROW | PASS | sign:a2afd5b92f
