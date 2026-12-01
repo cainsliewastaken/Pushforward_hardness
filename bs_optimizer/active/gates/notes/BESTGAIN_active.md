@@ -273,3 +273,18 @@ CONTRACT: bs_optimizer/active/inbox/2026-11-30_2035_active-admin_BESTGAIN-rev1.5
 AUTHOR: active_admin:am4-proposer (fork)
 DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step
 Proposer note: rev 1.5 = rev 1.4 (823d8b5f) verbatim except the header author line, the Status line's theory-row/author note, and a CHANGES entry "authorship only, content unchanged". Not signed here; tm5 audits the theory row; closed and knowledge expected to carry via a CARRIED line (authorship touches no area), then a separate am4 fork signs the current version.
+
+## Active row on rev 1.5 (am4 fork; authorship adoption, owner option 1, CHARTER appendix 832f5a5)
+RULES_AT: 7d8eaea HEAD: 6ee4148 FRAME_DIFF: read (CHARTER/SWARM_SETUP owner rules of 2026-11-30; none touches BESTGAIN's content)
+Diff check: rev 1.4 (823d8b5f) vs rev 1.5 (5e347ae8) differ only in L1 (header author line), L2 (Status line's theory-row/author note) and the new CHANGES entry (L82-84, "authorship only, content unchanged"). Every other line is verbatim. Classification: AUTHORSHIP/WORDING; no STRUCTURAL change.
+R-H0p on the whole contract: PASS. Content identical to rev 1.4, which passed R-H0p (am4, 7188caa): design's own scale and two-sided cap2 (oh1.py), cap-set labelled, no theory object as a design choice, no ranking as result, per-step causes first.
+Gate carry: installed gate_check.py (258390b) carried_ok() accepts any role except active (L997-1000), and the code note's CODE SIGN is checked against the contract md5 via carried_ok (L1031). So code can be carried. RUN lines embed no contract md5 (runs d6cb3b0f unchanged); the installed run_bestgain.sh pins rev 1.4, which stays committed and is byte-identical in body to rev 1.5. Theory is NOT carried: per the owner, tm5 audits the theory row on 5e347ae8.
+CARRIED: 5e347ae80e10ab001c77727d0bf14811 roles=closed,knowledge,code | authorship only, content unchanged (owner option 1); RUN lines embed no contract md5; code pins byte-identical rev 1.4 (823d8b5f, committed)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_2035_active-admin_BESTGAIN-rev1.5.md | Expected effort: medium — one derivation fork, a CPU sign test (< 20 min), and four gated login-GPU labels each < 1 h
+R-H00 RUN-CALL: PASS. Rev 1.5's content equals rev 1.4's. The RUN lines above (runs d6cb3b0f) are the rev 1.4 RUN PLAN, unchanged.
+RUN NOTE (added): the installed code pins contract rev 1.4 (823d8b5f; run_bestgain.sh CONMD5/CONTRACT, wc_check_contract), which is byte-identical in body to rev 1.5 (5e347ae8). The pin stays valid because rev 1.4 remains committed; no code change.
+R-H00: PASS
+SIGN gate=BESTGAIN role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=5e347ae80e10ab001c77727d0bf14811 runs=d6cb3b0f21e3a6d6f004c834a57ce69e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=BESTGAIN role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=5e347ae80e10ab001c77727d0bf14811 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: PENDING (theory tm5 on 5e347ae8; closed, knowledge and code carried)
