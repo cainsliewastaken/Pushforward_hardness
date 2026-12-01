@@ -239,3 +239,17 @@ QUOTE: bs_optimizer/bench/d6_onestep.py | sys.exit("bench_d6_onestep.py: %s exis
 Verdict on the staged r46d wrapper (run_d6.sh 64913aa2): every refusal before any write; my r46c fix is applied; the end-to-end run, retry after refusal and rerun aborts all behave as required.
 CODE: PASS
 Sign at the new tree after install (D6's RUN lines and runs= are unchanged; only run_d6.sh's md5 and the bench tree change).
+
+## Code sign at bench tree 1d8de9de (gate v6 rev4) — code_auditor:cam (fork), 2026-11-30
+RULES_AT: 1919c28 HEAD: 72daf96 FRAME_DIFF: read
+Install check: commit c12b9e2 installed run_d6.sh 64913aa2 (mode 755), byte-identical to $SCRATCH/hn_logs/held/D6/code_r46d/run_d6.sh, the wrapper my r46d delta passed (this note, a6e0417: all 13 refusal checks before the first write at L76, end-to-end CPU replay → onestep with retries). d6_onestep.py is unchanged (3798cd92). HEAD:bs_optimizer/bench = 1d8de9de38ce2068d77b412b22fa2fb8adb23902; the bench working tree is clean. The same commit also installed wrap_common.sh, P7i2 r16 and S5COMMON r14 files; run_d6.sh r46d does not source wrap_common.sh, and the installed gate's literal walk from run_d6.sh (entry plus RUN-line words) reaches the same 32 files as at 564d49f0, none undeclared, so USES is unchanged and uses= is the same digest. runs= over the committed D6_active.md (RUN and PLAN/PASSMARK lines) is 6d2c3f80, unchanged and equal to am4's R-H00 SIGN. The active note's CARRIED lines need no carried= field under the installed rev4.
+USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a3_summary.py bso.py d6_onestep.py diag.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py oh1.py rootR.py run_a1late.sh run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_d6.sh run_tb.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py validate_rootR.py yardstick_seq.py
+RUN: d6_replay_ce_s5 | YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_d6.sh replay $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states 150,500
+RUN: d6_onestep_ce_s5 | YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_d6.sh onestep $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states $SCRATCH/hn_logs/bso_D6/d6_onestep_ce_s5
+PLAN: d6_replay_ce_s5 > d6_onestep_ce_s5
+PASSMARK: d6_replay_ce_s5 | D6 OK
+PASSMARK: d6_onestep_ce_s5 | D6 OK
+QUOTE: bs_optimizer/bench/run_d6.sh | abort() { echo "ABORT: $*"; exit 3; }                                  # before mkdir: nothing is written
+BENCH_TREE: 1d8de9de38ce2068d77b412b22fa2fb8adb23902
+CODE: PASS
+SIGN gate=D6 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=0f3c239537c687e4583c94e75363c623 bench_tree=1d8de9de38ce2068d77b412b22fa2fb8adb23902 runs=6d2c3f80c548c35f1d567672f406be56 uses=7663420f1736943559bc98ea98351939 items=R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H10,R-H13
