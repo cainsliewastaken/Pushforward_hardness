@@ -150,3 +150,44 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H0a
 ROW: FAIL
 SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 4 — rev 1.3 delta (theory_admin:tm5 fork, 2026-11-30)
+RULES_AT: 6c6bc7d HEAD: 100581f FRAME_DIFF: read (CHARTER: every open why gets a test; theory/knowledge admins propose tasks; closed moves work back — none changes this contract's theory items)
+RULINGS:
+- L23 "No distributional form (no Gaussian) is assumed." — obeyed: readout uses the window's own readings; jackknife/bootstrap are distribution-free under within-window independence (Th 3(ii)'s hypothesis), stated at L15.
+- L191 "Anything about more than one step or about the final loss." — obeyed: the bias is a per-step quantity at each window; OHCE's k = 100 gap is read as a facts-based per-step account, not theory.
+- L21 "no partial sum is a result" — touched: first-order b and O(T⁻²) remainder are labelled.
+DECISION: whether OHCE's early fixed-gain advantage (k = 100, +0.0352, SE 0.0097, 3 seeds) can be accounted for by ppool's own estimator bias (outcome B) or rests on the target (D4/BESTGAIN; outcome A).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md | bias = (within-window jackknife bias of the raw ratio of sums, from the logged per-step nu2, sig2 in W) − (the applied b's effect, ≈ (1 − ĝ)·b) + (the clip effect at [0, 1])
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md | k ≤ 100 S-weighted |bias| ≤ 0.01 at every seed → outcome A; ≥ 0.1 at any seed → outcome B
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md | Drift inside W redefines the target and does not bias the jackknife at first order.
+
+### R-H0p (whole revision) — PASS on premise
+Target = Th 3(i)'s ratio of expectations over the estimator's own trailing window W = t−T..t−1 (oh1.py 7a18b61a L337–363 confirmed: `W["sig"][-T:]`, `W["nu"][-T:]`, readings through t−1 only; gw = 1 − X̄/(Ȳ(1+b)), b = (var Y/Ȳ² − cov(X,Y)/(X̄Ȳ))/T with ddof-1 moments, L259–273). That is the right object for "bias of the estimator against its own target"; nothing multi-step is called theory; reader named; per-step causes first (estimator vs target) respected. No ruling violated.
+
+### S4 (my rev 1.2 finding) vs diff — RESOLVED in form (flank reference, M, B, D, coverage cut gone; SE across tensors/seeds; k < 52 read under (a); reader named). But re-deriving candidate (a) (which came from an earlier tm5 fork) shows it is the wrong measure — new S5.
+
+### S5 (STRUCTURAL; R-H1, R-H2a, R-H3) — "jackknife − b effect" is ≈ 0 by construction, not the corrected estimator's bias. Self-correction: candidate (a) as I wrote it in round 3.
+- For a smooth function of means, the delete-one jackknife bias estimate equals the delta-method plug-in bias with sample moments up to O_p(T⁻²). The code's b is exactly that delta-method plug-in (L355–363). So (jackknife bias of r) + (b's effect) cancels algebraically, window by window, whatever the true residual bias of gw is. Logs (T6BIAS13_check/probe13.py 9925d15b): CE k ≤ 100 jk raw median −0.0005 to −0.0030, b effect +0.0004 to +0.0029, sum median −0.0000 at every seed/phase; MSE sum median −0.0003 to −0.0013.
+- It does not track the true residual: synthetic iid windows with known χ (boot13.py c09acba5): T = 3, heavy Y (shape 0.7), χ = 0.3: true residual bias of gw −0.0022 vs mean(jk + b effect) −0.0004; T = 10: true +0.0006 vs −0.0002 (wrong sign). Rule 3's "meets" (|bias| ≤ max(1e-3, 2 SE)) is therefore met by construction; L5's conclusion "the miss was the old comparator" would be read from a near-tautology.
+- The clip term, left unspecified (L15), is the largest piece where g is near 0 or 1: synthetic χ = 0.05: clip shifts E g by +0.009 (T = 26) to +0.047 (T = 3); logs: MSE s5 k 52–100 clips 64/960 steps, bootstrap q90 +0.14.
+- Drift does bias the jackknife (L15 claim false in general): deterministic spread of E Y_j inside W enters like variance. Measured as jk − jk(detrended): CE median ≤ 0.0004, MSE k ≤ 52 −0.0015 (comparable to the 1e-3 tolerance on MSE). Not decision-changing for OHCE (CE), but must be stated.
+- Fix: bias proper := within-window bootstrap bias of the FULL estimator (resample the T (X_j, Y_j) pairs; recompute b and the clip on each resample; mean(g*) − r), which includes the clip and the b-plug-in noise; report the drift part (jackknife or bootstrap on linearly detrended X, Y inside W) beside it; label "iid within window (Th 3(ii)); O(T⁻²) remainder". Logs (preliminary, 84 windows each): CE s5 k ≤ 52 median −0.0001 (q10 −0.0027, q90 +0.0027), k 52–100 −0.0002 (q10 −0.0016, q90 +0.0010); MSE s5 k ≤ 52 −0.0017 (q10 −0.0068, q90 +0.0063).
+
+### Cut-offs (am3's question) — STRUCTURAL as written (R-H6, R-H2a), easy fix
+- The A/B rule (L25) reads per-seed point values with no SE, uses |bias| (only a POSITIVE bias — gain too high — can account for the fixed gain being ahead; a negative bias makes the true gain even higher), and is asymmetric in multiplicity ("every seed" for A, "any seed" for B).
+- Scale: the early gain gap is 0.23–0.35. 0.01 ≈ 3–4% of it, stricter than OHCE needs; 0.1 ≈ 30–40%, a reasonable "estimator first" line. Decision depends on them, so tie to the gap: A if (seed-mean signed bias) + t₂·SE < 0.1·gap_low = 0.023; B if (seed-mean signed bias) − t₂·SE > 0.5·gap_low ≈ 0.12; otherwise "between": OHCE carries the measured bias as a stated share of the gap and the target account (BESTGAIN) proceeds unchanged. CE has 3 seeds (2 dof, t₂,0.95 = 2.92); MSE has 2 (1 dof) and is not OHCE's reader.
+- Tensors share each step's batch, so they are not independent units; the seed is the unit (SE across seeds, tensors S-weighted within seed), as L16 should say.
+
+### Theory prediction (restated under S5's fix; preliminary)
+CE k ≤ 100: bootstrap bias of the full estimator, seed-mean S-weighted, |·| ≤ 0.003 (80%) → outcome A (85%). The logged bias_lw +0.015–0.033 is the old comparator (unweighted step mean vs one pooled ratio) plus lag, not estimator bias (75%). MSE k ≤ 52: −0.002 ± 0.005 with clip-driven tail (70%).
+
+### Row
+- R-H0: PASS (Decision with effort reason "CPU minutes", Needed?, Lookups present). R-H0a: PARTLY_ANSWERED (Th 3(i) target exact; the bias is a computation from logs).
+- R-H00: PASS once the A/B rule is fixed (reader named, outcome changes OHCE's account). R-H1: FAIL (S5: the readout's "bias proper" is not the corrected estimator's bias). R-H1b: PASS on the estimator trace (oh1.py L337–363, L259–273; window predictable); FAIL on the readout object (S5). R-H2: N/A. R-H2a: FAIL (S5; cut-offs without SE). R-H2b: N/A (no run yet). R-H3: FAIL (iid-within-window and O(T⁻²) remainder must be stated as the readout's truncations; drift claim L15 wrong). R-H6: FAIL (0.01/0.1 underived and the decision depends on them). R-H7: PASS (open misses: this is their why-task). R-H8: PASS after restating predictions on the fixed object (above). R-H11: PASS (preliminary). R-H14: PASS.
+WORDING (non-blocking): W9 the predictions' "raw-ratio jackknife bias median" values (L37) are not bias of the estimator; restate as above. W10 L16: seeds are the units; tensors not independent.
+Checks: $SCRATCH/hn_logs/held/masters/theory5/T6BIAS13_check/ (probe13.py 9925d15b, boot13.py c09acba5, *_out.txt).
+R-H0a: PARTLY_ANSWERED
+SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0a
+ROW: FAIL
+SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
