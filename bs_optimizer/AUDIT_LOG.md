@@ -1174,3 +1174,17 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 20:21 | knowledge (knowledge_admin:km3) | gate P7i2 ROW | PASS | sign:cbd5d772c5
 2026-11-30 20:21 | closed (closed_admin:cm) | gate P7i2 R-H0c | NOT_DONE_BEFORE | sign:715da41319
 2026-11-30 20:21 | closed (closed_admin:cm) | gate P7i2 ROW | PASS | sign:11cefc4708
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 20:23 | active (active_admin:am4) | gate P7i2 R-H00 | PASS | sign:5663b1c35d
+2026-11-30 20:23 | active (active_admin:am4) | gate P7i2 ROW | BLOCK | sign:d689737886
+2026-11-30 20:24 | theory (theory_admin:tm5) | gate P7i2 R-H0a | PARTLY_ANSWERED | sign:d7a1ee232a
+2026-11-30 20:24 | theory (theory_admin:tm5) | gate P7i2 ROW | PASS | sign:a3b32bb00e
+2026-11-30 20:25 | active (active_admin:am4) | gate P7i2 CONSOLIDATED | ALL_FOUR_PASS | sign:2b86910383
+2026-11-30 20:25 | active (active_admin:am4) | gate P7i2 R-H00 | PASS | sign:dae391642d
+2026-11-30 20:25 | active (active_admin:am4) | gate P7i2 ROW | PASS | sign:534e6baf59
+2026-11-30 20:33 | active (active_admin:am4) | gate BESTGAIN R-H00 | PASS | sign:a9e0f0cc3d
+2026-11-30 20:33 | active (active_admin:am4) | gate BESTGAIN ROW | PASS | sign:f66e48cd25
+2026-11-30 20:34 | theory (theory_admin:tm5) | gate BESTGAIN R-H0a | PARTLY_ANSWERED | sign:b2bd0cfd60
+2026-11-30 20:34 | theory (theory_admin:tm5) | gate BESTGAIN ROW | PASS | sign:da8825b8d9
+2026-11-30 20:35 | active (active_admin:am4) | gate BESTGAIN CONSOLIDATED | ALL_FOUR_PASS | sign:57391235e1
