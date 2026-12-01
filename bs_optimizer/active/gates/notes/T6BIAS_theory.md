@@ -293,3 +293,14 @@ Contract: bs_optimizer/active/inbox/2026-11-30_1836_active-admin_T6BIAS-result-f
 Verdict: faithful; R-H0a PARTLY_ANSWERED; ROW PASS.
 SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=25392a3dba73138fbf25c353edae4827 items=R-H0a
 SIGN gate=T6BIAS role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=25392a3dba73138fbf25c353edae4827 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 9 — T6BIAS result note rev 1.2 (c5e83e08563a4faac8b562f826b4a185), tm5 fork, 2026-11-30
+RULES_AT: 6c6bc7d HEAD: 773a06a FRAME_DIFF: none
+- Contract: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md, md5 c5e83e08563a4faac8b562f826b4a185 (verified); author active_admin:am4 (not tm5; signing allowed).
+- cm's timing point ACCEPTED. My round-6 S7 text (L252) stated "SE_d across seeds, same dof" and no sidedness; rev 1 (1dfa779, 18:29:58) read it two-sided; my Ruling 1 (L275, 188ba98, 18:33:15) came after that readout. Ruling 1's claim "The direction was fixed in advance" overstated the record: the direction of the miss was known in advance, the sidedness of the test was not written. Its reasoning stands as the theory admin's view, not as a pre-registered test. "Provisionally the comparator" is the right status.
+- Representation: fair. L18 quotes L252 accurately ("t … same dof", both branches verbatim) and gives the commit times; Ruling 1 is cited as my view made after the two-sided readout, with its reason (miss above the prediction) and the two-sided |d| branch; the ambiguity is recorded as mine. Margins (L19, L20) match my round-7 numbers and match_out.txt: one-sided +0.0108 / +0.0093 / +0.0117 (all > 0.003), two-sided +0.0022 / −0.0001 / +0.0026 (none > 0.003); recomputed here from d, SE and t = 2.920 / 4.303.
+- CE routing (L23): the line "MISS-ROUTED: t6bias_ce_bias_lw | no task: ..." is acceptable under CHARTER L427: the reason states that no saved data can decide it two-sided and that no next decision reads bias_lw (OHCE's early result routes to BESTGAIN and D4 via the per-step target; m is negative, so the conclusion "the estimator does not explain the fixed gain being ahead" holds under either reading), with a revive trigger.
+- Diff 25392a3d → c5e83e08: only L1–2 header, L6 boot14 md5 note, L18–19 sidedness record and margins, L23 routing, and the CHANGES list; MSE WHY-OPEN/TEST (L24) unchanged; R-H0p on the whole: nothing new claimed as theory; facts-based, preliminary labels kept.
+- Verdicts: R-H0a PARTLY_ANSWERED (unchanged); ROW PASS.
+SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H0a
+SIGN gate=T6BIAS role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
