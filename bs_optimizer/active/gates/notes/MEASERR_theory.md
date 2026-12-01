@@ -66,3 +66,60 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=MEASERR role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=cd731796e4b6f33b582592e357951130 items=R-H0a
 ROW: FAIL
 SIGN gate=MEASERR role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=cd731796e4b6f33b582592e357951130 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+# MEASERR rev 1.1 — theory row, delta round (theory_admin:tm5, fork of the calibrated master, 2026-11-30)
+RULES_AT: cb34432 HEAD: 0d34565 FRAME_DIFF: none
+Contract: active/inbox/2026-11-30_1733_active-admin_MEASERR-one-step-error-rev1.1.md md5 2231d8437be93ac665a0ded0e7f75eba (committed f44c6ca); extract md5 d4465e774578af573d9658a45e1bff04.
+
+## RULINGS (BEST_STEP.md, verbatim)
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result. — obeyed: E12 is about measurement error at a fixed state; no step input, no partial sum as a result; r_max is a validity limit for an estimator's SE, not a step fraction.
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data. — obeyed: (a)–(b) are moment identities with no law; (e) and the dof factors are labelled conventions under a normal-units reading, never theory; ΔL_F is named a stand-in for the full-data loss.
+- L190: - A rate of convergence in $\beta$ (Theorem 5) or in $m$ (Theorem 13); a closed form with finitely many terms of $\bar E$ for a general law. — not touched (no rate claimed).
+- L191: - Anything about more than one step or about the final loss. — obeyed: "Scope: one step at a fixed state" (contract L22); end-loss SEs excluded.
+
+## R-H0p (whole revision, first)
+- (a) paired contrasts on F: a statement about the sampling error of a one-step decrease on a scoring set, a stand-in (Thm 10.4's setting). Allowed. Re-derived: Z̄ = D̄n(R − c), so the sign test decides R vs c exactly when D̄n > 0 (contract L11 states it); per-unit contrast variance includes −2k Cov, so √(SE₁²+k²SE₂²) is wrong on shared units. [exact]
+- (b) crossed design: allowed. Re-derived and strengthened (C1): the four-term form is the Hoeffding decomposition of any z_is with iid, independent batch and sequence draws, so "model" is not an assumption; E[two-term SE²] = Var(z̄) + σ_e²/(B|F|); MS_e unbiased. Checked on finite populations with a dominant interaction (e12_check_b2 output: 1.5821e-1 vs 1.5811e-1; corrected 1.4342e-1 vs Var 1.4354e-1 MC).
+- (c) band rule: allowed; no theory object is a design option; points at the cap are cap-set, "may have left R" (E10). Re-derived: above side exact for concave or monotone Z (min at an endpoint; NOT for convex with interior min — contract says concave/monotone, correct). Below side: secant extension under concavity gives Z ≤ max(Z(b), T_R, T_L); endpoints cover monotone and also convex (C3 strengthening). Clipped spacing: weights h_R/h_L and h_L/h_R (written out in E12 (c)3; contract L16 named but did not write them). 0 violations in 20000 random concave/convex/monotone on clipped bands; tm4 verifier 0/200000 concave, s_A clause fails 99227/200000 (correctly dropped).
+- (d) order of tests with D̄n > 0: definition; allowed. Floor default "~1e-4" checked against knowledge/soap/FACTS.md KG1 ("differences below about 1e-4 nats"): matches.
+- (e) convention: allowed as labelled. Its number "3 dof: about ×1.7 at the 90% level" is NOT reproduced (C4): t₀.₉₅,₃/z₀.₉₅ = 1.43, t₀.₉₇₅,₃/z₀.₉₇₅ = 1.62; ×1.78 is the ν = 2 value. Corrected in E12; a convention number, decides nothing in this contract → WORDING.
+- No option treats a theory object as a design choice; no bar; no §8 claim; no distributional form claimed as theory. R-H0p PASS.
+
+## Checklist (FORK_CHECKLIST)
+1. R-H7: E12 reads no run quantity; no open miss bears (MSEgap misses are launch/stop failures; the D1/D3/D6 rounds' open findings are what E12 replaces, not inputs). PASS.
+2. First-order breakdowns: (c)1(i) r ≤ √p [second order in r]; (c)1(ii) propagation breaks at N' = 0 — exactly at the O4/O5 line optimum, where scales are read; the contract already forbids propagated SE for decisions and applies the band always (L13–14). (c)3 clipped weights break down as h_R → 0 (indeterminate, stated). (c)5 second-order bias: printed only. Each breakdown point is stated and no decision is read there. PASS.
+3. tm4-sourced text re-derived, not accepted: (b) identity, r_max = √p (theory side of active S1/R-H6: the fixed 0.32 is the p = 0.1 case of a second-order-in-r validity limit, so a per-contract r_max is the correct form), the tent bound, the kink rule — all re-derived above.
+
+## Delta check of tm4's rev-1 findings against the 1 → 1.1 diff
+- S1 (0.32 misstated as the propagation limit): FIXED — rev 1.1 L14 separates "η̂'s own first-order SE valid for r ≤ r_max" from "propagation fails where SE_η ≳ 2|N'/N''|".
+- S2 (s_A clause marked exact): FIXED — s_A dropped; five-point below rule, exact under concavity (re-derived; verifier cited L19). The vertex question (S4 v) is moot under the five-point form.
+- S3 (|Dn| sign): FIXED — "mean Dn > 0, ≥ 2 SE, and ≥ a floor" (L20) and L11.
+- S4 (Lookups): FIXED — cap kink (L41), min-over-units (L40, (d)), MS_e (L40, (b)), second-order bias (L39, (c)), D3 rev 3.4 / D1 three-point gap (L38).
+
+## Corrections applied in the merge (theory admin's own text in E12; listed for the proposer)
+- C2 STRUCTURAL-in-effect for citing contracts, not for this contract: each of the five band quantities is its own per-unit contrast with its own SE (the contract's "all clear −2 SE" left open whether Z(b)'s SE is reused; (a) item 3 already implies the per-unit SE, so E12 states it). Recorded for the equivalence checks of D1, D3, D4, D6.
+- C1, C3: strengthenings (no additive model needed; convex also covered; spacing weights written). C4: the dof factor (WORDING).
+- WORDING for the contract (non-blocking, next revision or RUN-line note): W1 L16 write the spacing weights or cite E12 (c)3; W2 L21 replace "×1.7 at 90%" by E12 (e)'s values; W3 L12 "model z_is = …" → "decomposition (no model)"; W4 L45 the D6-smoke CPU check of (b) was not run: the identity is exact and checked on constructed populations, so the bench data check is not needed for the merge.
+
+## Merge
+Merged as theory/ESTIMATORS.md E12 (file md5 after merge a57fbb1003437e4a9b8fe24945e1ea97); index line in theory/README.md; verifier moved to theory/inbox/merged/2026-11-30_1733_MEASERR_tent_check.py. Checks: $SCRATCH/hn_logs/held/masters/theory5/MEASERR_check/ (e12_check.py c188bdf6…, e12_check_b2.py 41535e5c…, tent_check_copy.py b5e6e706…; outputs e0e40de0…, e62afc29…, 2d95e8be…).
+
+## Prediction scoring (tm4's predictions, contract L48) — derivation results, not runs
+(a) exact: held. (b) exact identity, conservative by σ_e²/(B|F|), exact with MS_e: held. (c) first-order validity limit: held; above side exact under concave/monotone: held; below side five-point exact for concave: held (and convex/monotone); cap kink indeterminate unless scored: held. (d) definition with Dn > 0: held. (e) labelled convention with dof factor: held, factor value corrected (C4). "E12 merged with at least one part [open]": held (non-concave/convex/monotone band shapes are [open]).
+
+## Row
+- R-H0: PASS (Decision L6–8, Needed? L29–33, Lookups L35–42).
+- R-H00: PASS — next decision (the one error/decision rule cited by D1, D3, D4, D6) changes with the result; precision "correct, hypotheses and marks" is what the citing contracts need; expected effort stated "medium (5 stages plus a CPU check)" with reason (L7) — present and proportionate.
+- R-H1: PASS — each object (contrast mean, two-term SE², band extrema) is what the text says, after C2.
+- R-H1b: N/A (no bench code; the shared bench module of L26 gets its R-H1b trace when written).
+- R-H2: PASS — cap points labelled cap-set / may have left R; no R estimate used as R.
+- R-H2a: PASS — simplest exact forms (per-unit SE, MS_e) where they suffice; no complex method.
+- R-H3: PASS — truncations stated with parameters (r, second order; n → ∞).
+- R-H6: PASS — r_max derived from the contract's η precision (second order in r); 2 SE and the floor disclosed as convention / parameter.
+- R-H7: PASS (checklist 1). R-H8: PASS (predictions numeric, scored above). R-H11: N/A (no run). R-H14: PASS (new item; revision with new content).
+DECISION: the error and decision rule that D1, D3, D4 and D6 (and every later one-step measurement contract) cite as ESTIMATORS E12 instead of their own.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1733_active-admin_MEASERR-one-step-error-rev1.1.md | **Below:** count "below" only if Z(a), Z(b), Z(c), 2Z(b) − Z(a) and 2Z(b) − Z(c) all clear −2 SE.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=MEASERR role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=2231d8437be93ac665a0ded0e7f75eba items=R-H0a
+ROW: PASS
+SIGN gate=MEASERR role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=2231d8437be93ac665a0ded0e7f75eba items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
