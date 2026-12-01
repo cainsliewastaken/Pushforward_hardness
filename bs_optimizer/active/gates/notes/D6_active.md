@@ -223,3 +223,11 @@ SIGN gate=D6 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md
 ROW: PASS
 SIGN gate=D6 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=c82b7b9872ea5f962ab28a6b129ee5f4 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5 on S-E1/W2/predictions, closed cm on S1 and the T2 change, knowledge km3 short delta on the restated cost and seeds)
+
+## Consolidation, rev 4.8 (active_admin:am4 fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: ef39d57 FRAME_DIFF: read
+Last binding SIGNs on c82b7b9872ea5f962ab28a6b129ee5f4: theory tm5 R-H0a PARTLY_ANSWERED + ROW PASS (196b755); knowledge km3 R-H0b PARTLY_MEASURED + ROW PASS (13a9d83); closed cm R-H0c NOT_DONE_BEFORE + ROW PASS (ef39d57); active am4 R-H00 PASS + ROW PASS (2182525). All four signed this md5 directly; no carry needed.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=D6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=c82b7b9872ea5f962ab28a6b129ee5f4 items=R-H00
+CARRY-TO-RUN-NOTE (rev 4.8 open wording, applied in the code/RUN-line note or the next revision): active W-H1 (when admission is not 4/4, read both numerators or label the branch conditional on the selected one), W-H2 (three edits unlisted in CHANGES); theory W6 (T2 outcome holds only at SOAP's step-length scale; label T2 steps at/past the cap cap-set, E10), W7 (sqrt(0.1) carried from D3, conservative); knowledge W16 (how D1/D2 split from the 31003 draw and which generator draws the readout's D), W17 (second numerator cost ~3.3e4 F, not +8e4), W18 (SOAP step 0.0012/0.0008 has no cited source; no decision reads it); closed W28 (L52 reading: cite D6_theory.md L625, name arms; 0.008/0.0010 vs tm5's 0.007/0.0013), W29 (live MISS-ROUTED line into the gate note when the branch is scored).
+Next: gated code worker (code_r48: g_D numerator from D=31003 split D1/D2, TEST with r_eta, T1/T2, four-way agreement, MISS-ROUTED text for (C), non-finite -> INVESTIGATE exit 8, run_d6.sh sourcing wrap_common v1), then cam's code audit and tm5's R-H1b, then RUN lines.
