@@ -59,3 +59,18 @@ R-H0a–c (proposer) / Needed?: PASS (L37–40; CAL6 G5 distinguished). R-H5: PA
 ROW: PASS
 SIGN gate=BENCH2 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=638d357183eff166b16a645e0973718a items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm3, closed cm, knowledge km2: no SIGN on 638d3571 at HEAD 7195553)
+
+## Corrected SIGN items and consolidation (am2, HEAD e8cf118)
+RULES_AT: 1a605cf HEAD: e8cf118 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md
+DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
+Correction: the ROW SIGN at L60 listed items "R-H0a-c", not a rubric id; re-issued below with R-H0a,R-H0b,R-H0c, same verdict. R-H00 re-issued unchanged after this CONTRACT/DECISION pair.
+Quote check: this DECISION (≥40 chars, verbatim in rev 2 L5) is in the contract and BENCH2_knowledge.md, but no ≥40-character substring of rev 2's Decision section appears in BENCH2_theory.md or BENCH2_closed.md at HEAD (searched by script). The theory (tm3) and closed (cm) notes each need one appended line quoting it, e.g. "DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use". node/note_lint.py does not exist at HEAD; not run.
+SIGN gate=BENCH2 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=638d357183eff166b16a645e0973718a runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+SIGN gate=BENCH2 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=638d357183eff166b16a645e0973718a items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+Verified at HEAD e8cf118 (committed 591d63b), each by the signer ROSTER.json lists for its role: theory R-H0a NOT_ANSWERED, ROW PASS (theory_admin:tm3); closed R-H0c NOT_DONE_BEFORE, ROW PASS (closed_admin:cm); knowledge R-H0b NOT_MEASURED, ROW PASS (knowledge_admin:km2); active R-H00 PASS, ROW PASS (am2, above). All on 638d357183eff166b16a645e0973718a; no conflict among the four notes (round-2 non-blocking N1, N2 go to the RUN PLAN).
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=BENCH2 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=638d357183eff166b16a645e0973718a items=R-H00
+Gate note: until tm3 and cm append the DECISION quote line, gate_check's decision-text rule will refuse BENCH2 runs; a format fix (CHARTER L402), no round.
+
+CARRY: 46deb81b990a1e2e3ad22648ac2f7859 <- 638d357183eff166b16a645e0973718a | wording only (coordinator term 2 read the diff 2026-11-30 16:25: muon.py docstring cite, Thm 12 hypotheses, EDGE-LIMIT "not tuned", settle-condition sentence, erf GELU requirement, edge-round lane packing; decision unchanged)

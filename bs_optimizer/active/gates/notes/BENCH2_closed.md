@@ -97,3 +97,6 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=BENCH2 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=638d357183eff166b16a645e0973718a items=R-H0c
 ROW: PASS
 SIGN gate=BENCH2 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=638d357183eff166b16a645e0973718a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+# format: DECISION from BENCH2_active.md (no verdict change), 2026-11-30 16:19
+DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use

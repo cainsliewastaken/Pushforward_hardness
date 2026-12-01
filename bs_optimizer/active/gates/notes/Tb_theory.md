@@ -201,3 +201,8 @@ R-H1b: cost | "**Total ≈ 6.5e13 flops**" | cost() :388–393, series_flops con
   - Run the replay alone first (one lane, about 2 min) before the four analyses.
 R-H1b: PASS
 SIGN gate=Tb role=theory rule=R-H1b verdict=PASS by=theory_admin:tm contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H1b
+
+---
+# Format only (COORD term 2), no re-sign; verdicts unchanged. theory_admin:tm3 fork, 2026-11-30 16:19. DECISION copied verbatim from Tb_active.md L199; QUOTE added (ESTIMATORS E8, which Tb's cap-set labels rest on).
+DECISION: whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule in our design (OH1 v4 and later apply one per-tensor rule to all tensors), or R8's step-level part is answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9).
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | When several directions are each scaled to their line optimum inside a region and the region binds, their decreases compare how far each ray can go inside the region.

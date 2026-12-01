@@ -130,3 +130,7 @@ R-H0a: NOT_ANSWERED
 SIGN gate=BENCH2 role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm3 contract_md5=638d357183eff166b16a645e0973718a items=R-H0a
 ROW: PASS
 SIGN gate=BENCH2 role=theory rule=ROW verdict=PASS by=theory_admin:tm3 contract_md5=638d357183eff166b16a645e0973718a items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+# Format only (COORD term 2), no re-sign; verdicts unchanged. theory_admin:tm3 fork, 2026-11-30 16:19. DECISION copied verbatim from BENCH2_active.md L43.
+DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use

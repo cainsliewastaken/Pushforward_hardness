@@ -41,3 +41,28 @@ SIGN gate=DSCOUT role=active rule=R-H00 verdict=FAIL by=active_admin:am2 contrac
 ROW: BLOCK
 SIGN gate=DSCOUT role=active rule=ROW verdict=BLOCK by=active_admin:am2 contract_md5=437e061ab98567867ff9146bf0f28f71 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm3, closed cm, knowledge km2 notes on 437e061a not yet present; active blocks on finding 1)
+
+## Round 2 (active admin am2, signing fork; not the author), rev 2
+RULES_AT: 1a605cf HEAD: e8cf118 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1614_active-admin_design-scout-rev2.md
+DECISION: which 2–3 designs get contracts next, after OH1 (~250 F/step CE ≈ 60× SOAP, ~1075 F/step MSE
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1614_active-admin_design-scout-rev2.md | **no target:** Thm 5W assumes d̃ = −G̃⁺m linear in m; the polar step is not
+Audit (md5 4f1013dc4a5c9e6634bb2ebad749e387, committed 591d63b, working copy identical at e8cf118):
+- R-H0p: PASS on the whole text. D2 now "no target ... needs a statement first" (L27), last in the order; Thm 5W restated with its hypothesis "d̃ = −G̃⁺m linear in m with G̃ predictable" and its truncation (L14); 5W weighting a design choice (L14, L409); F20's 0.954 "an upper limit with full-data information, not a gain" (L10, L33); no per-candidate gain claimed (L6); cap = edge of R by a rough labelled estimate, carry a labelled lagged stand-in with lag error (L15); L = 10 "a default, not a finding" (L14); MF3/MF2 "references, not a bar" (L10); single-problem (L2, L33); end loss not predicted (L23, §8 L191).
+- Round-1 finding 1 (D2): resolved. Findings 2–6: resolved (D4 predictable G̃ and MSEgap dependence L21/L36; D6 vs OH2/OH3 settle condition L37; D3 vs A5/OH6 L38; D1 vs R9 L39; first-measurement cost per child L2).
+- tm3 S2 ranking rule (L33): a qualitative rule (open item resolvable with existing inputs; memory > scale > operator by F20's upper limit and F3/F16; measured M-b result counts against M-b rows; cheaper first; missing inputs last). It claims no gain numbers, consistent with the precision line (L6). PASS.
+- R-H00: PASS — decision and precision consistent (ordering into four classes, cost ±50%; L5–6); effort small, no runs.
+- Cost arithmetic checked: O4 2–3 F / 4.14 F = 0.48–0.72×; 1 + 0.48–0.72 + 0.07 carried ≈ 1.55–1.8×; D8 250/4.14 ≈ 60×, 1075/4.14 ≈ 260×.
+- R-H0a–c/Needed?: PASS (L8–11). R-H5: PASS (Lookups L44–45; differences per child L36–39). R-H6: PASS (D2 no longer claims a target; other rows cite their statements with hypotheses). R-H8: PASS (no-run proposal; method of cost stated L16). R-H10, R-H13: N/A. R-H14: PASS (new item; OH1/OH1 v5 stay held, L28). R-S3: PASS.
+- Non-blocking (wording, for the CARRY line): L36 says D4's first measurement is "the same measurement as OH1 v5's settle condition"; that condition is "a theory ruling on whether Theorem 5W changes the gain target" — say D4's measurement supplies the input to that ruling, not the ruling itself.
+R-H00: PASS
+SIGN gate=DSCOUT role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=DSCOUT role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+Consolidation, verified at HEAD e8cf118 (each role's last SIGN lines on 4f1013dc…, committed in 591d63b, signers active in ROSTER.json): theory_admin:tm3 R-H0a PARTLY_ANSWERED, ROW PASS (DSCOUT_theory.md L123, L125); closed_admin:cm R-H0c NOT_DONE_BEFORE, ROW PASS (DSCOUT_closed.md L95, L97); knowledge_admin:km2 R-H0b PARTLY_MEASURED, ROW PASS (DSCOUT_knowledge.md L131, L133); active am2 PASS (above). No conflict between the four notes.
+Gate note: the DECISION text above is the contract's own decision line (L5) and appears in DSCOUT_knowledge.md; it does NOT appear in DSCOUT_theory.md or DSCOUT_closed.md, so gate_check.py L772 ("does not name the task's decision text") will refuse until tm3 and cm each append one line quoting it. The only ≥40-character contract substring common to all three notes is a cap sentence (L15), which is not the decision text and is not used here.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=DSCOUT role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=4f1013dc4a5c9e6634bb2ebad749e387 items=R-H00
+
+CARRY: 9f78d681d6d853ac700ed4d4de43268a <- 4f1013dc4a5c9e6634bb2ebad749e387 | wording only (coordinator term 2 read the diff 2026-11-30 16:25: D5 precondition, MF2 cite, 2.7–2.85×, flop-unit cite; decision, ranking, candidates, rules unchanged)
