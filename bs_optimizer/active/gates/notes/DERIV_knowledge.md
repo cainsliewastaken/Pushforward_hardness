@@ -113,3 +113,30 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=DERIV role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=851286e319c7d36082c23398ee4d2410 items=R-H0b
 ROW: BLOCK
 SIGN gate=DERIV role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km2 contract_md5=851286e319c7d36082c23398ee4d2410 items=R-H0b+,R-H11,R-H12
+
+## rev 1.3 (edf98b65…) — knowledge row, delta round (knowledge_admin:km2, fork; brief from am3, socket 1205759)
+
+RULINGS:
+- BEST_STEP L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: S2/S4 carry [truncation: order 1, kernel at θ] marks; the objective is "labelled … never the target"; the cap is η_c = min(η̂, ρ̂), the edge of R by a rough estimate.
+- BEST_STEP L22 "the kernel is the one at the end of the step" — obeyed as a stated truncation ("kernel at θ (not end-of-step, L22)").
+- BEST_STEP L189 "The per-mode form of the expected residual for cross-entropy." — obeyed: "CE: weight-space per-tensor information term only (L189)".
+- BEST_STEP L191 "Anything about more than one step or about the final loss." — obeyed: S2/S4/S5 are one-step; no end-loss claim.
+RULES_AT: 1a605cf HEAD: 9b6d531 FRAME_DIFF: read (CHARTER +24, SWARM_SETUP +14 since 1a605cf; owner rules on one pass per directory, the active pipeline, login GPUs, "derive, don't recombine", cheaper calibration; none changes this verdict)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1730_active-admin_DERIV-perflop-update-rev1.3.md, md5 edf98b6592e6c78b0265f8d111da7f4b (verified)
+
+- R-H0p (whole rev 1.3): PASS. S2 is now stated at the step's own scale η_c ("The scale is the rule η_c = min(η̂, ρ̂), not a fourth term"); cap-set steps "may have left R and are classified, never called inside R (CHARTER L390, L397)"; S4's objective "labelled [truncation …], never the target"; CE only (MSE waits on MSEgap). No reference optimizer as a bar.
+- Fix 1 (STRUCTURAL, R-H0b+): FIXED. Rev 1.3 L59: "N̂_eff late median 203.1 / 125.0 / 161.1 (s5 / s6 / s7). S3's 1/N̂_eff terms (b_alt = 2/(T·N̂_eff)) are carried over the range 125–203, a factor of 1.6". Recomputed from ce_s{5,6,7}_a1.json, gain field Neff, k ≥ 300, finite values: 203.1 / 125.0 / 161.1 (6020 tensor-steps each). md5s 9827064c… / 63248db7… / b9d3ca82… match the files. No downstream number uses 203 alone (grep: L59, L110 only).
+- Fix 2 (R-H12): FIXED. L60: "T* late median 56.2 (s5), with T 56 / 57 / 61; T ≥ 150 on 12% of tensor-steps (s5)". Recomputed: Tstar median 56.2 / 56.7 / 61.1, T median 56 / 57 / 61, T ≥ 150 fraction 0.124 / 0.083 / 0.132 (s5/s6/s7). Matches; SCORED lines OH1v4_theory.md L221–222 exist; RUNS L370–379 hold the a1 rows.
+- Fix 3 (R-H11 labels): FIXED. L61: "plug-in estimate (MEMORY_GAIN Thm 3), OH1v4 arm 1 (gain=ppool, our design's trajectory), CE, k ≥ 300, 1 run per seed, single-problem; an observation, not a knowledge fact".
+- W10: FIXED. The D4 row now quotes D4 rev 2 L7 verbatim ("open stage 2 iff at ≥ 2 of the 3 late states (k = 300, 500, 550) A3's paired mean one-step decrease exceeds A2's by ≥ 20% of A2's, with paired SE ≤ ⅓ of the difference"); checked against the file.
+- ±50% point: FIXED. L13: "Cost cannot separate D3, D4 and D6 at 15% until S1's exact counts exist, because DSCOUT's costs are ±50% estimates (km2)."
+- New, WORDING only (non-blocking): W11 give T* for s6/s7 too (56.7 / 61.1) beside s5's 56.2, as for N̂_eff; W12 (for tm4) "PERFLOP stage-3 audit finding" (δ(D₁cos²) − δI − δX) cites theory/PERFLOP.md, whose stage 3 is "Held, not merged" with a failed sub-audit (PERFLOP L13); label it so until merged.
+- R-H0b: PARTLY_MEASURED (unchanged: S3's plug-ins are observations from our design's runs; M-op and the per-piece costs are not measured).
+- R-H2: PASS (ρ̂ "rough R estimate", cap-set classified). R-H11: PASS. R-H12: PASS (sources with md5s and RUNS/SCORED lines). R-H14: PASS. R-S1: PASS. R-S2: PASS.
+
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | Matrix products only. Elementwise optimizer arithmetic and the held-out evaluation are not counted
+DECISION: which update the next design contract implements
+R-H0b: PARTLY_MEASURED
+SIGN gate=DERIV role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=edf98b6592e6c78b0265f8d111da7f4b items=R-H0b
+ROW: PASS
+SIGN gate=DERIV role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=edf98b6592e6c78b0265f8d111da7f4b items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
