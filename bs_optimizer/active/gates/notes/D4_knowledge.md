@@ -106,3 +106,49 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=D4 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0b
 ROW: PASS
 SIGN gate=D4 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 2.3 (dea75860…) — knowledge_admin:km3, 2026-11-30 (delta brief from active master am4, socket 913615, the active signer in ROSTER.json at aaa1c03)
+Contract: bs_optimizer/active/inbox/2026-11-30_1832_active-admin_D4-5W-gain-on-SOAP-rev2.3.md, md5 dea75860b6362c883ac61a2b6e413ea2 (verified, commit 5c67f62). Diffed against rev 2.2 (2c432af8…, signed, the revision that ran).
+RULES_AT: e804811 HEAD: 5c67f62 FRAME_DIFF: read
+Frame diff since e804811: CHARTER +1 line (7d8eaea, closed admin moves work back into active; standing triggers). Does not touch this row.
+
+RULINGS (from held/masters/RULINGS_current.md, verbatim; obeyed?):
+- L9: "There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed as to the theory: Φ₁ and the 0.37 stop are labelled "[truncation: order 1, Φ₁ normalised …]"; the "half of 20%" noise allowance is "a disclosed convention", not a theory object.
+- L23: "No distributional form (no Gaussian) is assumed." Obeyed as labelled: the 0.53 = √(2/7) is stated as "exact for Gaussian group means, an upper value when the noise spreads over many weighted directions", a stated assumption of a design stop, not a theory result (for the theory admin).
+- L189 / L191 (§8): obeyed; one-step, per tensor, end loss "§8 L191" not decided.
+
+### R-H0p (whole rev 2.3): PASS
+The 5W weighting is labelled "a design choice, not the theory's step (CHARTER L409)"; P̂_c is labelled "[stand-in: one realised draw minus an 8-group noise estimate, 7 dof]"; a stopped state is "indeterminate (never as either side)"; per-step causes only (no path-effect reading); E12 cited for every SE; no ranking. The miss is routed per-step (estimator noise), as CHARTER "per-step causes first" requires.
+
+### Fact search (R-H0b), answered PARTLY_MEASURED
+- (a) Every printed noise number matches its log line: `bso_D4/onestep_r22.log` (md5 c3c27760ad7801247afa82b7c2fd9261) L13: "|x| 0.1572 |m-| 0.07717 |x~| 0.1835 cos(m-, x) -0.1229; x half-split 0.3338 |x~| (stop > 0.1); G half-split 0.0548 (stop > 0.2)"; L15 "INVESTIGATE: k=150 x half-split error 0.3338 > 0.1 |x~|"; L16 "[78.1s] stopped (exit 2)" (the contract's "78 s (onestep_r22.log L16)" ✓). Same lines in node/d4_onestep_ce.log (eab4e951…) L42/L44. 0.3338 × 0.1835 = 0.0613 ✓. The wrapper recorded exit=6 (done.txt L178–179; runq.log L1063 rc=6) for the script's exit 2.
+- n̂ at |D| = 128/256/512/1024 has no measured value yet (it is what the rerun prints); no fact or log holds D-set noise at other |D| (searched RUNS, knowledge/, held/D4/, bso_D4/; tm5's TEST line D4_theory.md L305 says the same).
+- (b) The 8 × 128 save is specified: `<OUT>/x_groups_k<k>.pt` "with its md5", x = mean_j x_j "identical to rev 2.2's x"; 8 × 128 = 1024 = |D| ✓.
+- (c) repro_r22 exists: `bso_D4/repro_r22/` (provenance.txt, results.json, states/), REPRO OK, RUNS row L476 (d4_repro_ce, exit 0, done.txt L173). Its results.json "manifest" gives the state md5s and md5sum agrees on all four: state_k150 fcae3116e772a67c7e8d130ba9830d76, k300 99d55941901e7af792616b4cadb29aaf, k500 366d11c86e94ecb6b1be96ed4a571e8b, k550 cc35f86585ccef124b320ce4389975a5. The contract cites them only as "read by path with their saved md5s" (W9).
+- (d) Cost: "≈ 4.44e5 F ≈ 6.7e13 flops (rev 2.2's count …)": 4.44e5 × 1.51e8 = 6.70e13 ✓ (rev 2.2's count, checked by km2's round on rev 2.2); group means and tr(WĈ) by quadratic forms on the 8 group means add only O(8 × P) per tensor, consistent with "< 1%".
+- (e) No fact answers the 5W question; the k=150 noise numbers are a RUNS-row observation (L478), scored missed by tm5 (D4_theory.md L299) and MISS-ROUTED to this revision (L304), not a fact.
+
+### R-H0b+: FAIL (one STRUCTURAL item, K-D1)
+- **K-D1 (STRUCTURAL; TEST item 1, Method item 1): the noise-scaling check cannot fail as written.** Method item 1 defines n̂(|D|) at |D| = 128, 256, 512, 1024 as "√ of the trace of Ĉ scaled to |D|". Ĉ is one estimate (from the 8 group means of 128), so n̂(|D|) = √(tr Ĉ · 1024/|D|) lies exactly on the 1/√|D| line at every size. The TEST's "check ∝ 1/√|D|; a deviation > 30% from the line at 1024 is printed NOISE SCALING OFF" then never fires, and the proposer's prediction "n̂ within 30% of the 1/√|D| line (75%)" is true by construction. That is tm5's WHY-OPEN test (D4_theory.md L305, "check ∝ 1/√|D|"), and it bears on E12's per-unit scaling, so a record that is true by construction would enter knowledge as a measured scaling. Fix: estimate the noise independently at each size from the spread of the group means of that size: |D| = 128 from 8 groups (7 dof), 256 from 4 pairs (3 dof), 512 from 2 halves (1 dof, rev 2.2's half-split), with each dof printed. State that |D| = 1024 has no within-D replicate, so the check at 1024 is an extrapolation (or drop the "at 1024" criterion and test the 128 → 512 slope). Then n̂ can deviate from the line.
+- Rest: the k=150 inputs (‖x̃‖, cos, half-split) are compared with their log values above; g*_I beside F5 / OH1 v4 (km2's earlier R-H0b+ item) is kept "unchanged from rev 2.2".
+
+### Earlier D4 items (km2's rounds 1–2, rev 2.1–2.2 wording, km3 W7/W8): all carried or applied
+CHANGES item 6 lists W7 (F20's 26 s labelled an estimate) and W8 (TF32 flag per draw beside the set md5s) as worker print items, and km2's items 2–6 as in rev 2.2. Nothing earlier is reopened by the diff.
+
+### R-H2: PASS — no R quantity changed; ρ̂ non-finite stays an INVESTIGATE.
+### R-H11: PASS — "1 seed, 4 states (3 in the rule), CE, single-problem, preliminary"; the k=150 numbers labelled "1 seed, 1 state, preliminary".
+### R-H12: PASS with W9–W10 — new data saved with md5s; contract md5 pinned via YCONMD5; repro_r22 states pinned by its manifest.
+### R-H14: PASS — D4 changes (new result at k=150, new revision); no move.
+### R-S1: PASS. ### R-S2: PASS.
+### Standing triggers: none new (the k=150 miss is routed to this revision; MSE waits for MSEgap; R5/R10 cited).
+
+### WORDING (none blocking)
+- W9: R-H0b says "d4_onestep_ce at k=150 (RUNS row; D4_theory.md L298)". The RUNS rows L476/L478 are auto rows with no numbers. Cite `bso_D4/onestep_r22.log` L13/L15 (c3c27760…) for the k=150 numbers, and list repro_r22's four state md5s from its results.json manifest (or say the code checks each state against that manifest before use).
+- W10: note that the script's "exit 2" stop appears as exit=6 in done.txt/runq.log (the wrapper's code), so a reader of the RUN PLAN's "exit 2" stop marker finds it.
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1832_active-admin_D4-5W-gain-on-SOAP-rev2.3.md | x half-split noise 0.3338·‖x̃‖ (≈ 0.0613)
+DECISION: whether D4 stage 2 is opened (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run)
+R-H0b: PARTLY_MEASURED
+SIGN gate=D4 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=dea75860b6362c883ac61a2b6e413ea2 items=R-H0b
+ROW: BLOCK
+SIGN gate=D4 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=dea75860b6362c883ac61a2b6e413ea2 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
