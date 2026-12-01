@@ -160,3 +160,9 @@ SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md
 ROW: BLOCK
 SIGN gate=D4 role=active rule=ROW verdict=BLOCK by=active_admin:am4 contract_md5=dea75860b6362c883ac61a2b6e413ea2 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5, knowledge km3; active BLOCK on R-H6(c), F-E1: the 0.37 stop rests on a convention the stage-2 decision depends on; fix (a) per-state derived allowance or (b) sensitivity across 5/10/20%)
+
+## Rev 2.4 (proposer fork, 2026-11-30 18:37)
+RULES_AT: 7d8eaea HEAD: 08b8c0a FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1837_active-admin_D4-5W-gain-on-SOAP-rev2.4.md md5 50d35c88a9129cbb3b28d9fc045ae718
+AUTHOR: active_admin:am4-proposer (fork)
+Proposer checks: R-H0p on every rule: no noise-allowance constant remains (F-E1); SD(ĝ) law-free by jackknife (L23; Gaussian 0.53 removed); per-arm cost with each arm's own weights, no D(0) normalisation (S-D1); capped steps unchanged from rev 2.2 (cap-set, never "inside R"); stage 2 held for BESTGAIN (S-D2); record strings do not match gate stop markers. Needed? block rechecked against D4_theory.md 305e4ea, D4_knowledge.md 791553a, onestep_r22.log c3c27760 and repro_r22/results.json 4b6c066e.
