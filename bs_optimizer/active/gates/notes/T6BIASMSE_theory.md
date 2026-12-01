@@ -32,3 +32,25 @@ R-H0a: PARTLY_ANSWERED
 ROW: FAIL
 SIGN gate=T6BIASMSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=bb4498778f137a5659435097ab6edd3f items=R-H0a
 SIGN gate=T6BIASMSE role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=bb4498778f137a5659435097ab6edd3f items=R-H00,R-H2a
+
+## Round 2 — rev 1.1 (18e08bbc56e5b62d527081b34d2def40), theory_admin:tm5 (fork), 2026-11-30
+RULES_AT: 6c6bc7d HEAD: 629f9bc FRAME_DIFF: read (one SWARM_SETUP line since b080f0a; nothing on this row)
+DECISION: Reader: none. The test closes or routes the open why oh1v4mse_T6_bias for the two logged MSE runs (CHARTER L427); no design reads the MSE estimator bias (D4's MSE leg is held, BESTGAIN reads the gain target).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_T6BIAS-MSE-comparator-test-rev1.1.md | Fewer than 5 blocks in a phase → that seed's outcome there is "not decidable".
+
+R-H0p: PASS on the whole revision. Facts-based throughout (§8 L191 not touched; R-H0a "not decided by the theory" correct, MEMORY_GAIN Th 3's drift condition fails on MSE); labels "logged runs only, 2 seeds, preliminary, single problem" present (L34); no theory object treated as a design option.
+S1 (rev 1) vs diff: adopted in form (per-seed decision, L8–9, L20, L24–27). But it cannot run as written — new S2 below. The fix was mine (rev 1 fix (a)); its feasibility was not checked then.
+S2 (STRUCTURAL; R-H00, R-H2a, R-H3) — the per-seed block bootstrap is infeasible at k ≤ 100, known before the run, so both seeds read "not decidable" with certainty and the test cannot close the why (CHARTER L427 again).
+- Logged schema, per tensor, max over k ≤ 100 (`$SCRATCH/hn_logs/held/masters/theory5/T6BIASMSE11_check/tstar.py` md5 2023e4cf, output `tstar_out.txt` md5 d364a262): T* = inf at some step for every tensor on both seeds (window = all past steps early); the window length T used by the estimator reaches 49–98 (s5 median 78.5, s6 49.0). L20's block length "≥ T* (the largest T* in the phase sets the block)" is then infinite (or ≥ 49 with T), so k ∈ (1, 100] holds at most 2 blocks, never 5 → every seed "not decidable" (L20, L27) → MISS-ROUTED by L33. A test whose outcome is fixed before it runs is not a test.
+- Root cause: on MSE early the estimator's window covers most of the phase, so consecutive m readings share most of their data; a single run holds ~1–2 independent windows at k ≤ 100. No within-run resampling over steps can resolve m there. (Tensors within a seed share batches, so they are not independent units either.)
+- Fix: take my rev 1 option (b) now — `MISS-ROUTED: oh1v4mse_T6_bias | no task: within a logged run the estimator's window spans most of k ≤ 100 (T 49–98, T* = inf early), so no per-run SE resolves m; across seeds 1 dof (t₁·SE ≈ 0.26 ≫ |d|); only a third MSE seed changes it; no reader; revive if a design reads the MSE estimator bias`. Keep step 1 (reproduction) and step 3 (the d table, reported, not decided) if wanted as a record, labelled "not decidable by construction"; or drop the run (cost then 0). (If am4 prefers to keep a decision, the only decidable unit would be a third seed — a GPU run, out of proportion with no reader: R-H00.)
+- Minor (WORDING if the bootstrap were kept): with ≥ 5 blocks the rule should use t at blocks − 1 dof (2.78 at 4), not 2·SE.
+cm's opposite branch (L25, L31): sensible as written (routes a resolved opposite sign as a finding to the theory admin); moot under S2.
+Predictions (L37): restated per seed; consistent with my rev 1 set apart from the S2 point (with S2, P(any seed decided) ≈ 0).
+Row: R-H0 PASS (Decision with effort, Needed?, Lookups). R-H1 PASS (bias_lw per oh1v4_summary.py L174–185; m by boot14). R-H1b N/A (code not staged; trace at code time). R-H2 N/A. R-H2a FAIL (S2). R-H3 FAIL (S2: the bootstrap's block condition stated without checking it can be met). R-H6 PASS (0.003 disclosed). R-H7 PASS. R-H8 PASS. R-H11 PASS (labels). R-H14 PASS.
+Prediction (tm5): if run as written, both seeds "not decidable" (95%) → MISS-ROUTED; reproduction step matches the logged k ≤ 100 medians (85%).
+
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+SIGN gate=T6BIASMSE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=18e08bbc56e5b62d527081b34d2def40 items=R-H0a
+SIGN gate=T6BIASMSE role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=18e08bbc56e5b62d527081b34d2def40 items=R-H00,R-H2a,R-H3
