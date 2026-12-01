@@ -364,3 +364,18 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=50d35c88a9129cbb3b28d9fc045ae718 items=R-H0a
 ROW: FAIL
 SIGN gate=D4 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=50d35c88a9129cbb3b28d9fc045ae718 items=R-H1,R-H2a,R-H6
+
+## Round on rev 2.5 (7f2425ab), theory_admin:tm5 fork, delta (S-D3)
+RULES_AT: 6c6bc7d HEAD: c593f06 FRAME_DIFF: read (CHARTER/SWARM_SETUP: WHY-OPEN+TEST, proposer, closed-admin rules; nothing changes this row's items)
+RULINGS: L23 "No distributional form (no Gaussian) is assumed" — obeyed (delete-one jackknife, law-free; Gaussian 0.53 gone). L21 "no partial sum is a result" — Φ₁ correction labelled [truncation: Φ₁, first order in SD]. L191 — one-step only; obeyed.
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1842_active-admin_D4-5W-gain-on-SOAP-rev2.5.md | the correction's sign is not assumed
+- R-H0p (whole rev 2.5): PASS. Outcomes are one-step Φ₁/real-loss contrasts at replayed states, facts-based beyond Φ₁; stage 2 held for BESTGAIN; no theory object as an option; no Gaussian.
+- S-D3: RESOLVED. L7: z'_c = z' − bias_jk(D_A3 − D_A2), SE_c² = SE(z')² + Var_jk(D_A3 − D_A2); L20: delete-one over the 8 groups, leave-one-out gains recomputed per arm per group, bias_jk = 7·(mean_j Δ(−j) − Δ), Var_jk = (7/8)Σ_j(Δ(−j) − mean)² — the standard delete-one forms; sign right (Δ = D_A3 − D_A2 = loss_A2 − loss_A3, same orientation as z'; bias = E[Δ̂] − Δ is subtracted). "Known sign" removed. Independence of the two SE terms: z' units are on set A (seed 31021, 64 batches), the jackknife groups are on D (c*, x̂ read on D, L8) — disjoint data, so adding variances is right (no covariance term).
+- Toy check of the combined test (theory5/D4_25_check/check25.py md5 a5d1f72c…, output check25_out.txt md5 102a77f6…; not a bench fact): P(|z'_c − target| > 2 SE_c) = 0.040–0.070 over noise shares 0.05/0.11/0.25 and SE_A/SD(Δ) = 0.25/1/4, against 0.046 nominal; the uncorrected z' with SE_A only reaches 0.62 when the gain draw dominates. The 0.07 cases are where Var_jk (7 dof) dominates SE_c.
+- WORDING (non-blocking): W-D7 — when XNOISE-DOMINATED (SD_jk(Δ) > SE(z')), read the state at t₇ = 2.36 (or a Satterthwaite dof for SE_c) instead of 2, which brings the toy's 0.07 back to nominal; otherwise label those states' rate "≈ 0.07 at 2 SE_c". W-D4–W-D6 present (L12, L8, L20).
+- Rest of the row unchanged from rev 2.4 (D4_theory.md): R-H1, R-H1b (code trace owed on the changed lines, L36), R-H2, R-H2a, R-H3, R-H6, R-H7 (stage 2 held, BESTGAIN), R-H8 (predictions as my rev-2.4 row), R-H11 (1 seed CE, preliminary), R-H14: PASS.
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D4 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=7f2425ab1416f160ac78f567f01c947a items=R-H0a
+ROW: PASS
+SIGN gate=D4 role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=7f2425ab1416f160ac78f567f01c947a items=R-H0p,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
