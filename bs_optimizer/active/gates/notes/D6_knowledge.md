@@ -73,3 +73,51 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=D6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=2ca176f820780c22957d5956593ba0a4 items=R-H0b
 ROW: PASS
 SIGN gate=D6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=2ca176f820780c22957d5956593ba0a4 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## rev 4.7 (8d8f9dc4…) — knowledge delta round (km3 fork; brief from active_admin:am4, socket 913615; 2026-11-30)
+
+RULES_AT: e804811 HEAD: ee45cc4 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1933_active-admin_D6-GN-diag-transport-rev4.7.md md5 8d8f9dc443b586038d3bece66f51757c (verified)
+Frame diff read (CHARTER +4: closed admin's standing triggers; restart line ~400k; one GPU node, quick CPU jobs anywhere (owner's own wording); SWARM_SETUP 200k → 400k). None changes this row. HOLD respected: P7i2's run chain is active, so no RUNS/FACTS write in this round.
+
+RULINGS (BEST_STEP.md, verbatim; obeyed?):
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: the cap stays at ρ̂₂₄, labelled "cap-set (estimate; may have left R), never 'inside R'" (L23). T2's s_c = 0.5·min ρ̂₂₄ is a common readout scale held equal across arms and read at two values (L21), not a cap or step rule (W15).
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: GN, order-1 transport, diagonal G̃, 4-reading G̃, w_a/w_b and ḡ_D are listed truncations or stand-ins (L24).
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed.
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: one-step readout only.
+
+### Items
+- **R-H0p: PASS (whole rev 4.7).** Per-step cause first: the rev 4.6 miss is attributed to the scale's numerator (self-projection ⟨mix, u⟩, a stand-in for ḡ·u; L3), the per-step estimator, not the trajectory. The capped results are read as "a comparison of capped directions" only, never as evidence about transport (L3, L10). The cap is the edge of R (estimate labelled). ḡ_D is a 1024-sequence estimate with its SE (E12 (c)), not ḡ. No ranking, no theory claim from a stand-in.
+- **Already measured (item R-H0b): PARTLY_MEASURED.**
+  - Saved states: md5sum gives state_k150.pt 5cdec3c8e22cdb2cd93a933d38d86dd5 and state_k500.pt 67f6af5b753ed3e6d8d4902bdd52e6dd ($SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states/). These equal the SAVE lines of states_wrap/replay.log ("STATE SAVED k=150 md5=5cdec3c8…", "k=500 md5=67f6af5b…"; REPLAY OK k=10,20 rel 0; STATE MATCHES F20 max rel 0; ALLDONE 157 s) and onestep.log L4/L13 (md5 4d5ceab4d8079840886a040b804f0143). They hold θ and SOAP's state at k, as rev 4.6's onestep read them, so step 1's arms can be rebuilt without a replay.
+  - Cited rev 4.6 numbers, all matching onestep.log: dec_a k=150 −0.01571 SE 0.0017 (L7); k=500 −0.05845 SE 0.0025 (L16); BRANCH CE C/C/C (L22); 235 s (L23). They also match tm5's SCORED lines (D6_theory.md L598–609) and WHY-OPEN L610. "Every arm cap-set" is right per arm but not per batch: 64/60/64/60 of 64 at k=150 and 53/56/52/56 at k=500 (L6, L15; W11).
+  - D3 citations against the primary log d3.log (md5 0ab992b2…), not our fact file: η*_D/s_A at the resolvable states is 0.76 (k105, L22/L26), 1.01 (k150, L29/L33), 0.79 (k305), 1.23 (k545), 0.90 (k585), so 0.76–1.23, not "~0.8–1.5×". The prediction's "D3 k=150 η*_D/s_A 0.48" is wrong: 0.479 is η*_D itself (L33); η*_D/s_A = 1.01 and η*_D/cap = 0.25 (W12).
+  - Searched F20, F21, F22, the D3 fact (active/inbox/…_1920_…, 4e6c30b9…), the S5COMMON notes, RUNS.md (L477, L502; D3 L491–495), held/ and bso_D6/. No fact gives transport's one-step gain at an independent-numerator scale, or η*_D along D6's arms. Step 1 is not already answered.
+- **R-H0b+: PASS (with W14).** η*_D's estimator (−ḡ_D·u/uᵀGu with an SE from D's per-sequence spread, r_max √0.1) is D3's, which d3.log shows resolvable at 5/6 states (r_η 0.06–0.19 against r_max 0.316, L27/L34/L41). So T1 is plausible, consistent with the 45–60% prediction.
+  - Cost: rev 4.6's onestep ≈ 8.3e4 F (235 s, L23) ✓.
+  - ḡ_D is 1024/32 = 32 batch passes × ≈ 3 F ≈ 96 F per state (FL1 per-sequence 3.0 F; YB = 32, yardstick_seq.py L36), not "16 × 4.14 ≈ 70 F".
+  - SE_η needs per-sequence ḡ_i·u for each (arm, batch). If that is a jvp over 1024 sequences per arm and batch, it adds ≈ 4 × 64 × 2 × 64 F ≈ 3.3e4 F (+40%, still ≤ ~12 min). Either way the cost class is unchanged (W14).
+- **R-H12: PASS (plan; W13).**
+  - The states are read by md5, with STATE MD5 MISMATCH as a stop marker. Set D (seed 31003, 1024) is distinct from F 31002, the batches 61000–61063, the G̃ seeds 62000–62003, the training pool (generator seed 555 + 1000·(SEED−5) = 555, bso.py L65) and the held-out set (77 + SEED = 82, yardstick_seq.py L97). Each set is drawn by its own seeded generator (ys.draw, d6_onestep.py L401–402, L468), and the overlap check is printed (L19; code L455, L516).
+  - 31003 was used earlier as the ρ̂ pool in S5COMMON/DERIV and as A1's ceiling seed. That is a different task, and this one has no shared set.
+  - Device stream: under the CPU TEST (YDEV=cpu), torch.Generator(device='cpu') seeded 61000+j / 31002 / 31003 draws different sequences from rev 4.6's CUDA draws. So "a 4-batch subset of rev 4.6's scored batches" and F are fresh draws, and the TEST's set D is not the GPU readout's set D. Say so, or draw on rev 4.6's device stream. A code-audit item (W13).
+- **R-H2: PASS.** Every capped step is labelled "cap-set (estimate; may have left R)" (L23); ρ̂₂₄ is an estimate; R is not the focus (CHARTER L401).
+- **R-H11: PASS.** "1 seed, 2 states, CE only, one bench: preliminary, single-problem. Conditional on the 4-reading G̃, on w_a, w_b, and on the TEST's selected numerator (stated)." (L49).
+- **R-H14: PASS.** D6 is active with no move; new evidence (the scored run and its cause); "Stuck loop: no" (L46).
+- **R-S1: PASS.** **R-S2: PASS.**
+- **Earlier knowledge items** (km2 W1–W10, rev 1/4.2): carried through rev 4.6, which was CONSOLIDATED ALL_FOUR_PASS, and rev 4.7 changes none of their objects ("all else unchanged", L22). The W6 exponent and W10 MSE hold stand (L5).
+- **Knowledge debt (reported to the master; not written under the hold):** the successful d6_replay_ce_s5 run (done.txt L195–196, exit 0, login01) has no RUNS row; RUNS L477 is the failed exit=6 attempt (done.txt L177). The auto rows L477 and L502 carry no numbers, so a knowledge read is due after the hold.
+
+### Findings (no STRUCTURAL; WORDING, non-blocking under CHARTER L402)
+- W11: replace "every arm cap-set" by the counts (k=150 64/60/64/60, k=500 53/56/52/56 of 64; onestep.log L6, L15).
+- W12: R-H0b's "η*_D within ~0.8–1.5× of s_A" → 0.76–1.23 at the resolvable states (d3.log L22–55). In the predictions, "D3 k=150 η*_D/s_A 0.48" → η*_D 0.479, η*_D/s_A 1.01, η*_D/cap 0.25.
+- W13: say that the CPU TEST's batches, F and D are fresh draws on the CPU stream (not rev 4.6's batches, and not the GPU readout's D), and print the overlap hashes; or draw on rev 4.6's device stream.
+- W14: say how SE_η's per-sequence ḡ_i·u is computed and cost it. ḡ_D is ≈ 96 F per state (32 passes × 3 F), not ≈ 70 F.
+- W15: label s_c a readout scale held equal across arms, not a cap or step rule (BEST_STEP L9, L21).
+
+QUOTE: bs_optimizer/knowledge/soap/FACTS.md | - **Design cost per step** (series_flops, F): r_lin 3.0, k12 30.5, k24 72.0, carry 10.6, k32 106.3.
+DECISION: whether the D4 line (5W gain × SOAP × O4) carries the GN-diagonal transport term, read with an O4 scale whose numerator is independent of the direction-defining memory.
+R-H0b: PARTLY_MEASURED
+SIGN gate=D6 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0b
+ROW: PASS
+SIGN gate=D6 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
