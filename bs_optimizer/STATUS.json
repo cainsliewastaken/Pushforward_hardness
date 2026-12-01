@@ -19,8 +19,8 @@
    "title": "Best step and series ladder at SOAP states",
    "stage": "1b INCONCLUSIVE (F18 draft); 2 reference-free done (F19 draft)",
    "status": "proposed",
-   "next": "continues (charter §3); waits on the OH1 v5 draft; stage-3 trigger and needed state export recorded in the A1/A6 review rev 2",
-   "updated": "2026-11-30"
+   "next": "active administrator: rule whether DERIV S2/S4 + S5COMMON supersede stage 3, else one stage-3 contract that also settles OH4 and F18/F19 (ASSIGNMENTS E7); OH1 v5 is on hold",
+   "updated": "2026-12-01T13:12"
   },
   {
    "id": "A1-T-asym",
@@ -76,10 +76,21 @@
    "id": "A4",
    "file": "active/A4_variant_vs_published.md",
    "title": "Why the bso.py SOAP re-implementation differs from published SOAP",
-   "stage": "not created (no contract); waits for the owner's answer on C11 (re-implementation gap)",
+   "stage": "reopened 2026-12-01 by the closed admin (closed/FOLLOWUP_2026-12-01.md row 1, request C-R1 to the active administrator; closed/README.md C11 'Reopened'); the task file's 'not created' (2026-11-29) is superseded by the reopening; no contract yet",
    "status": "proposed",
-   "next": "owner: question C11 (in the decision batch); knowledge request R6 maps here; active routing: not needed now",
-   "updated": "2026-11-30"
+   "next": "active administrator: contract for C-R1 (step 1 CPU from saved published-SOAP MSE states first); the C11 owner question goes in the lean coordinator's next owner report (never put before: PROGRESS L101)",
+   "updated": "2026-12-01T13:30",
+   "history": [
+    {
+     "date": "2026-12-01",
+     "from": "closed (C11, not created under charter §6)",
+     "to": "active (proposed, request C-R1)",
+     "by": "closed admin cm (expert fork followup_1, b4772b7); recorded by the coordinator branch",
+     "reason": "a recorded gap with no follow-up counts as improperly closed (owner 2026-12-01; CHARTER appendix 'The point of the secondary roles')",
+     "evidence": "closed/FOLLOWUP_2026-12-01.md row 1; leads D1/D2 (closed/README.md C11); oh1.py inherits D1",
+     "changed": "owner rule of 2026-12-01; D1 now bears on our design (oh1.py diagonal states); the owner question was never put"
+    }
+   ]
   },
   {
    "id": "A5",
@@ -435,10 +446,10 @@
    "id": "OH1v4_MSE",
    "file": "active/inbox/2026-11-30_OH1v4-MSE-rev2.md",
    "title": "OH1 v4, MSE leg with held-out cap",
-   "stage": "T6, smoke, arms 1-2 x seeds 5-6 done on node 62320085 (14:13 released); derived gain end/floor 11.35/10.63 vs fixed 3.99/3.93 (preliminary); scoring",
-   "status": "running",
-   "next": "score; R-H7 decision on a1_s7, a2_s7, a3_s5 (next node)",
-   "updated": "2026-11-30"
+   "stage": "T6, smoke, arms 1-2 x seeds 5-6 ran and scored; three signed RUN lines never run: oh1v4mse_a1_s7, a2_s7, a3_s5 (OH1v4MSE_active.md L110, L113, L114)",
+   "status": "approved_to_run",
+   "next": "active administrator: R-H00 call on each of the three lines (run, or drop with a reason; ASSIGNMENTS E5); about 31 min GPU each",
+   "updated": "2026-12-01T13:12"
   },
   {
    "id": "G1",
@@ -484,10 +495,10 @@
    "id": "Tb",
    "file": "active/inbox/2026-11-30_T-b-muon-group-split-rev2.md",
    "title": "Why Muon's end loss depends on its auxiliary Adam rate: one-step decrease split by parameter group (knowledge R8)",
-   "stage": "code installed (e22c34b); waits for MF3",
-   "status": "contract_pending_audit",
-   "next": "group-mask code (gated worker), code audit, R-H1b; runs after P6's MF3 settles a pair",
-   "updated": "2026-11-30"
+   "stage": "rev 2.2 CONSOLIDATED ALL_FOUR_PASS; code CODE SIGN at bench tree 0983efa2 (cam, c8620d2; run_tb.sh 27e78cf3 installed); P6 done, MF3 located (lr_M 0.04; aux CE 0.16, MSE 0.08), so the MF3 wait is over",
+   "status": "approved_to_run",
+   "next": "active administrator: RUN NOTICE and launch the six tb_* RUN lines on the GPU node; theory reads s_line(d_a) at MF3's pair for the P6_aux WHY-OPENs (P6_theory.md L627-628; Tb_active.md L233 CARRY-TO-RUN-NOTE; theory follow-up #13)",
+   "updated": "2026-12-01T13:30"
   },
   {
    "id": "OH1v5",
@@ -516,28 +527,28 @@
    "id": "MSEgap",
    "file": "active/inbox/2026-11-30_1436_active-admin_OH1v4-MSE-gain-gap-rev5.md",
    "title": "Why OH1 v4's derived gain ends ~2.7x worse than the fixed gain on MSE (ablations A gain schedule, B shared-state one-step tests, C window)",
-   "stage": "rev 5.2 signed ALL_FOUR_PASS (090e6bf1)",
-   "status": "contract_pending_audit",
-   "next": "arms A/B code (gated worker), code audit, R-H1b, RUN lines, node",
-   "updated": "2026-11-30"
+   "stage": "rev 5.2 ALL_FOUR_PASS (090e6bf1); arms A and B ran (msegap_A_s5, msegap_B_s5) and were scored (MSEgap_theory.md); facts DF24, DF26",
+   "status": "done",
+   "next": "WHY-OPEN msegap_B_s5_etastar_late/_lineopt -> BGPRIOR; msegap_B_s5_etastar_k60 WHY-OPEN (MSEgap_theory.md L872) has no live TEST: theory (followup-requests 1301)",
+   "updated": "2026-12-01T13:12"
   },
   {
    "id": "DSCOUT",
    "file": "active/inbox/ (design-scout, being drafted)",
    "title": "Design scout: candidate optimizers along memory x operator x refresh x step, ranked by theory-predicted accuracy per flop; top 2-3 become contracts (owner-ordered 2026-11-30)",
-   "stage": "drafting (am2 candidates, tm3 predictions, km2 measured costs/facts)",
-   "status": "proposed",
-   "next": "structural review by the four administrators; top candidates to contracts",
-   "updated": "2026-11-30"
+   "stage": "design-scout candidate list kept as a reference; superseded for design choice by DERIV S4 (DERIV rev 1.10 L11)",
+   "status": "done",
+   "next": "its candidates feed DERIV S4 (ASSIGNMENTS E12)",
+   "updated": "2026-12-01T13:12"
   },
   {
    "id": "G2",
    "file": "active/gates/notes/G2_code.md",
    "title": "Gate v6 (owner-ordered): wording carry-over, file-scoped code signatures, signed run plans with pass markers, note lint",
-   "stage": "staged; CODE FAIL (8 holes), fixes in progress by the coordinator",
-   "status": "contract_pending_audit",
-   "next": "fixes, delta code audit, install between node sessions",
-   "updated": "2026-11-30"
+   "stage": "gate v6 rev7 installed (6699a9e; CODE PASS cam, G2_code.md L236)",
+   "status": "done",
+   "next": "none",
+   "updated": "2026-12-01T13:12"
   },
   {
    "id": "D1",
@@ -551,8 +562,10 @@
    "id": "S5COMMON",
    "file": "active/gates/notes/S5COMMON_active.md",
    "title": "DERIV S5: common CE states scoring SOAP, D3, D4, D6 by the U_ij per-flop pair test (E12 crossed SE)",
-   "stage": "rev 1.2 in round",
-   "updated": "2026-11-30T18:12"
+   "stage": "rev 1.4 CONSOLIDATED ALL_FOUR_PASS on da7d0469 (d612771); replay ran exit 0; code_r16 installed (6699a9e); TF32 set code_r01 staged, theory R-H1b PASS (fe01889)",
+   "updated": "2026-12-01T13:12",
+   "status": "approved_to_run",
+   "next": "code auditor review of the TF32 set (TF32POOL), install by the active administrator, then RUN NOTICE for s5c_readout13_ce_s5"
   },
   {
    "id": "T6BIAS",
@@ -636,10 +649,10 @@
    "id": "DERIV",
    "title": "per-flop-optimal update derivation (rev 1.10)",
    "file": "active/gates/notes/DERIV_*.md",
-   "stage": "contract rev 1.10 CONSOLIDATED ALL_FOUR_PASS (7818462)",
-   "status": "approved_to_run",
-   "next": "derivation per contract; consumers P7i2 (refresh L)",
-   "updated": "2026-12-01",
+   "stage": "contract rev 1.10 CONSOLIDATED ALL_FOUR_PASS (7818462); a derivation, no GPU; theory/PERFLOP.md stages 1-5 merged (contract L37 maps them to S0-S5); S5 = S5COMMON",
+   "status": "running",
+   "next": "S1 cost model (active proposer fork, GATE: DERIV, to theory/inbox; carried W-J1..W-J3, OH1 cost split, E11 lag valuation) unassigned until ASSIGNMENTS E12; then theory: S4 on S1 (separate theory fork audits each stage)",
+   "updated": "2026-12-01T13:12",
    "history": [
     {
      "date": "2026-12-01",
@@ -656,10 +669,10 @@
    "id": "MEASERR",
    "title": "one-step measurement error (rev 1.1)",
    "file": "active/gates/notes/MEASERR_*.md",
-   "stage": "contract rev 1.1 CONSOLIDATED ALL_FOUR_PASS (a32ad0a)",
-   "status": "approved_to_run",
-   "next": "work per contract; state in MEASERR notes",
-   "updated": "2026-12-01",
+   "stage": "rev 1.1 CONSOLIDATED ALL_FOUR_PASS (a32ad0a); work done: E12 merged into theory/ESTIMATORS.md (MEASERR_theory.md L104-106), predictions scored (L107-108), bench/measerr.py + test_measerr.py, knowledge relabels in soap/FACTS.md",
+   "status": "done",
+   "next": "none for MEASERR itself; WORDING W1-W4 (MEASERR_theory.md L99-102) only with a structural revision; each citing task carries its E12 equivalence (D1 rev 2.7, D4 code_r25: ASSIGNMENTS E11)",
+   "updated": "2026-12-01T13:12",
    "history": [
     {
      "date": "2026-12-01",
@@ -696,10 +709,10 @@
    "id": "OHCE",
    "title": "why the CE gain arms tie (rev 1.3)",
    "file": "active/gates/notes/OHCE_*.md",
-   "stage": "contract rev 1.3 CONSOLIDATED ALL_FOUR_PASS (24a18bf)",
-   "status": "approved_to_run",
-   "next": "work per contract; state in OHCE notes",
-   "updated": "2026-12-01",
+   "stage": "rev 1.3 CONSOLIDATED ALL_FOUR_PASS (24a18bf); ohce_readout ran and scored (OHCE_theory.md L192-198; outcome (ii)); fact DF25 (knowledge/designs/FACTS.md)",
+   "status": "done",
+   "next": "whys ohce_readout_k100_sign/_resolved: WHY-OPEN (OHCE_theory.md L222-223) -> TEST bestgain-prior-why -> BGPRIOR",
+   "updated": "2026-12-01T13:12",
    "history": [
     {
      "date": "2026-12-01",
@@ -756,10 +769,10 @@
    "id": "TF32POOL",
    "file": "active/gates/notes/TF32POOL_code.md",
    "title": "Bench-wide finding: the TF32 flag changes the training pool, and replays do not check the pool",
-   "stage": "code auditor review (cam fork, 129d33c): d1_scale and s5c_readout affected; musts M1-M4; no SIGN",
+   "stage": "code_r01 staged (d1_scale.py 6143fa07, bso.py 9b09d4b0, s5c_readout.py 91facff1); theory R-H1b PASS (fe01889); no code SIGN yet",
    "status": "proposed",
-   "next": "MACHINERY fix of M1-M4 by the active administrator (fork), then code audit; D1 rev 2.7 and S5COMMON readout depend on it",
-   "updated": "2026-12-01T12:50",
+   "next": "code auditor review of code_r01, then install by the active administrator (ASSIGNMENTS E2)",
+   "updated": "2026-12-01T13:12",
    "history": [
     {
      "date": "2026-12-01",
@@ -771,6 +784,44 @@
       "129d33c",
       "TF32POOL_code.md"
      ],
+     "changed": "new"
+    }
+   ]
+  },
+  {
+   "id": "BGPRIOR",
+   "file": "active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md",
+   "title": "BESTGAIN's why tests 1-3: is the memory design's next item the gain or the sign handling of prior and reading",
+   "stage": "rev 4 draft (b32b97a8, 8fda229) answers theory's M7; no CONSOLIDATED yet",
+   "status": "contract_pending_audit",
+   "next": "active administrator: round on rev 4 (rows its change touches)",
+   "updated": "2026-12-01T13:12"
+  },
+  {
+   "id": "BGKSTEP",
+   "file": "active/inbox/2026-12-01_1304_active-admin-am4_BGKSTEP-rev1.md",
+   "title": "Several-step BESTGAIN test (K=100 from theta_0, four arms); theory request 3f98726, answers knowledge R14 in part; in parallel with BGPRIOR (owner 2026-12-01)",
+   "stage": "rev 1 (274764cf) unsigned draft; RUN lines drafted in BGKSTEP_active.md; R15/R16/R17 not answered (stated)",
+   "status": "contract_pending_audit",
+   "next": "active administrator: four-admin round on rev 1",
+   "updated": "2026-12-01T13:30"
+  },
+  {
+   "id": "BENCH2",
+   "file": "active/inbox/2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md",
+   "title": "Multi-problem bench (owner 2026-11-30 'Do not optimize for one problem'): tuned SOAP/Adam/Muon references per problem in $SCRATCH/training_data",
+   "stage": "rev 2 (518fcac2) CONSOLIDATED ALL_FOUR_PASS (BENCH2_active.md L72); harness rulings: active row R-H00 FAIL S1 (rate grids #6/#7); code CODE FAIL twice (BENCH2_code.md L56, L85); no RUN lines (BENCH2_code.md L78: after P1 staged and the B2_CLASSMAP ruling); no worker since 2026-11-30",
+   "status": "contract_pending_audit",
+   "next": "active administrator: rulings #6/#7 revision and B2_CLASSMAP ruling, then a code-fix fork (GATE: BENCH2) for cam's FAIL items, code audit, RUN lines (ASSIGNMENTS E4)",
+   "updated": "2026-12-01T13:12",
+   "history": [
+    {
+     "date": "2026-12-01",
+     "from": null,
+     "to": "active",
+     "by": "coordinator branch (fork followup_apply_1)",
+     "reason": "STATUS entry added: task had gate notes but no entry (follow-up list #11)",
+     "evidence": "BENCH2_active.md L72; BENCH2_code.md L56, L85",
      "changed": "new"
     }
    ]
