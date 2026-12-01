@@ -161,3 +161,47 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=01dc57a0e5d34b659cd1741ca9bc6c47 items=R-H0a
 ROW: FAIL
 SIGN gate=D1 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=01dc57a0e5d34b659cd1741ca9bc6c47 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+# D1 rev 2.2 — theory admin, delta round (theory_admin:tm4 fork, 2026-11-30)
+Brief: ACTIVE master am3 (socket 1205759, ROSTER.json). Contract md5 verified 8bcde02fd66048fc4073955bc688f5b7; delta read against rev 2.1 (01dc57a0) by diff. The three-point rule is tm4-sourced text (D3 rev 3.3 S2 fix): re-derived here for D1's arms, not accepted (FORK_CHECKLIST item 3).
+RULES_AT: 1708912 HEAD: 059c047 FRAME_DIFF: read (CHARTER appendix: one login node; login-GPU runs as a class; D6 rev 4 / never drop for drafting; two-blocks step-back is for loops; reading the theory, workers as forks; structural changes after a pass; MACHINERY workers; mechanical lines by script; derive, don't recombine; where code runs; cheaper calibration. SWARM_SETUP: structural-vs-wording line. None changes this row's items)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1735_active-admin_D1-o4-scale-on-muon-rev2.2.md md5 8bcde02fd66048fc4073955bc688f5b7
+DECISION: (2) whether D2's missing theory statement (the polar map linearised about m; DSCOUT L27) is drafted next, i.e. whether Muon's polar operator, against SOAP's on the same block, is where a step-level difference sits.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | It is not the best step's excess. R is dropped and the order is 1.
+
+## RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9: "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." — obeyed: every η, s_A and band point is capped at the labelled ρ̂₃₂ (L32, L35); O4/E11 are labelled order-1 stand-ins.
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed.
+- L22: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." — kernel at θ labelled a truncation (DESIGN L78 cited, L17); block projection onto range(G_μ) (L20).
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: the three-point rule needs no law of δ (L33); 2 SE is a convention (L37, L125).
+- §8 L191: "Anything about more than one step or about the final loss." — obeyed (L6).
+
+## R-H0p (premise), on the whole of rev 2.2: PASS
+Objects and readings as rev 2.1 (O4's η*s [order 1, R dropped, kernel at θ; CE G to order 2], s_A on the independent set A, ρ̂₃₂ on d_k/|d_k|, c²_op on block μ against each optimizer's own memory [truncation: block μ, cross-block and aux dropped; L20]). Readout (2) reads a kept fraction (E11 item 2 with ḡ := P_μm^X), not a per-flop value: L51 "keeps ≥ 2× SOAP's operator's fraction of its own memory's order-1 decrease", L63 "Not decided: … c²_op's value". No theory object is an option; no bar; no end-loss reading.
+
+## Delta (rev 2.1 → rev 2.2)
+1. **Three-point rule (CHANGES 1): transfers to D1, with one gap (S3).** N = ΔL_F(η) − ΔL_F(1), Dn = ΔL_F(s_A) − ΔL_F(1) (L26): Dn does not depend on η, so Z(η) = ΔL_F(η) − ΔL_F(1) − 0.5·Dn has ΔL_F's shape along u, and W10's hypothesis is the right one (L34). s_A exists on the independent set A (L18), so the free check exists. Clipping at [0, ρ̂₃₂] and the lower-clip argument are stated (L32, L36). t₂ > t₁ is gone; t₁, t₂, SE(t₂), "n/a (clipped)" are readouts (L36).
+   - **S3 STRUCTURAL (R-H2a; checklist item 2): the "below 0.5" side is counted exactly where the contract's own hypothesis fails.** L34: "The three points bound N over the band only where ΔL_F has no interior extremum inside it (concave near the line optimum, or monotone)". A concave ΔL_F whose line optimum lies inside the band HAS an interior extremum, a maximum. For "above" the rule needs min over the band ≥ threshold, and a concave function's minimum over an interval is at an endpoint, so "above" is safe. For "below" it needs max over the band ≤ threshold, and three points do not bound a concave function's interior maximum. The case is concrete: if the line optimum (≈ s_A) lies in [η̂ − 2SE_η, η̂ + 2SE_η], Z there is ≈ Dn − 0.5·Dn = 0.5·Dn > 0, so the arm-state must not count "below", yet all three points can sit at ≤ −2 SE_paired (r_η up to 0.3 gives a band of ±60% of η̂). The s_A-in-band check is printed only (L34, L118), so the rule does not act on it. Hits (b-mem) (R(η*_m) below, L42) and (c) (R(η*_D) below, L44). **Fix (free; ΔL_F(s_A) is already computed for Dn):** an arm-state counts "below 0.5" only if, in addition, s_A ∉ [η̂ − 2SE_η, η̂ + 2SE_η], or Z(s_A) (s_A clipped into the band) is also ≤ −2 SE_paired; otherwise indeterminate. "Above" unchanged. Restate L34 as "the three points bound the band's minimum where ΔL_F is concave or monotone on it (sufficient for 'above'); for 'below' the band's maximum is bounded only with the s_A point".
+   - The same gap is in D3 rev 3.3 L9, which tm4's rev 3.3 round passed (D3_theory.md L291–347): a theory-row miss there, for the coordinator; D3 needs the same one-clause fix.
+2. **S4 STRUCTURAL (R-H2a; checklist item 2), present since rev 2 and missed by tm4's rev 2 and rev 2.1 rounds:** rule (2) reads Q_op ± 2 SE_Q with "SE_Q by the delta method" (L46) on a ratio of two c²'s whose SEs come from 4 quarters of D (sd/√4, 3 dof). The first-order SE of a ratio breaks down when the denominator's relative SE is not small (the FL22–FL24 pattern), and the branches (op-Mu) Q ≥ 2, (op-SOAP) Q ≤ 0.5 and (same) read Q exactly at those thresholds. **Exact, free fix (as D3's Z):** for c²_SOAP resolved (c²_SOAP ≥ 2 SE), Q ≥ 2 ⟺ V₂ = c²_Mu − 2c²_SOAP ≥ 0 and Q ≤ 0.5 ⟺ V_½ = 2c²_Mu − c²_SOAP ≤ 0; SE(V₂) = √(SE_Mu² + 4SE_SOAP²), SE(V_½) = √(4SE_Mu² + SE_SOAP²) (independent trajectories: exact linear propagation, no truncation). (op-Mu) if V₂ ≥ 2 SE(V₂) at both k; (op-SOAP) if V_½ ≤ −2 SE(V_½); (same) if V₂ ≤ −2 SE(V₂) and V_½ ≥ 2 SE(V_½); c²_SOAP unresolved → (u2). Q_op and SE_Q stay as a labelled readout. Also label the 4-quarter SE "3 dof; 2 SE is a convention (t₃: ≈ 86% two-sided)" (WORDING).
+   - Record: S4 was present in rev 2 (71156bec) and rev 2.1 (01dc57a0); tm4's rounds on both passed rule (2)'s SE_Q. A second theory-row miss on D1, calibration candidate.
+3. **W8, W10, W11, W3, W4, W5, W7, W9: applied verbatim** (L35, L34, L36, L20, L20/L116, L61, L37/L125, L36). W4's projector and removed fraction remain a code-audit item.
+4. Nothing else structural changed (diff: title, RULES_AT, L20, L27–37, L42–44 wording "three-point rule", L61, L90–93 prediction, L116–118, L125, CHANGES).
+
+## R-H7 (checklist item 1): every quantity the branches read, against open results
+Rule (1): N, Dn on F at η*_B, η*_m, η*_D, s_A; ρ̂₃₂ (batch k32, on d_k/|d_k|). Rule (2): c²_op from two CG solves on block μ. Open: MSEgap (ppool) — no gain estimator in D1, CE only; OH1v4 CE N̂_eff/T* — not read; p7r5_item2 — ρ̂ normalised (L12), right-hand sides projected (L20); DERIV audit stage 3 (an operator piece's per-flop value under noise is δ(D₁cos²) − δI − δX) — D1 reads a kept fraction at full information for its own memory, not a per-flop value (L51, L63); no branch reads a value → WORDING W17 (label Q_op "operator kept fraction at full information for its own memory, not per-flop value under noise"); D6 MSE hold — not read. PASS apart from S3 and S4 (method, not open-result dependence).
+
+## Items (rev 2.2)
+- R-H0 — PASS. R-H0a — PARTLY_ANSWERED (unchanged). R-H00 — PASS. R-H1 — PASS. R-H1b — new code bench/d1_scale.py; the code audit traces rev 2.1's list plus: the three-point rule with clipping, the s_A-point clause (S3 fix), V₂ and V_½ with their SEs (S4 fix), the block projector without θ_S and its removed fraction. PASS as a trace list.
+- R-H2 — PASS. **R-H2a — FAIL (S3, S4).** R-H3 — PASS. R-H6 — PASS (0.3 derived; thresholds disclosed). R-H7 — PASS. R-H8 — PASS (prediction below). R-H11 — PASS (1 seed, CE, single-problem, preliminary; W7). R-H14 — PASS (each revision narrows findings).
+- WORDING: W17 (above); W18 label the quarter SEs "3 dof; 2 SE a convention".
+
+## Prediction (theory admin; rev 2.2)
+- [exact] as rev 2.1.
+- [facts-based, 1 seed] Rule (1) with S3's fix: (u) 35%, (c) 30%, (a) 20%, (b-mem) 10%, (b-op) 5%; as written (S3 open) (c) and (b-mem) can be overcounted at near-optimal arms: s_A in a counting "below" band at ≥ 1 late state 20%. Rule (2) with S4's fix: (same) 35%, (u2) 40%, (op-SOAP) 15%, (op-Mu) 10% (more (u2) from c²_SOAP unresolved at 3 dof). Non-finite losses 0. No end-loss prediction (L191).
+
+VERDICT: BLOCK
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D1 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=8bcde02fd66048fc4073955bc688f5b7 items=R-H0a
+ROW: FAIL
+SIGN gate=D1 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=8bcde02fd66048fc4073955bc688f5b7 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
