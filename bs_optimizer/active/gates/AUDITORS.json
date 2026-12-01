@@ -8,12 +8,14 @@
   "theory_admin:t7",
   "theory_admin:tm",
   "theory_admin:tm3",
-  "theory_admin:tm4"
+  "theory_admin:tm4",
+  "theory_admin:tm5"
  ],
  "knowledge": [
   "knowledge_admin:k5",
   "knowledge_admin:km",
-  "knowledge_admin:km2"
+  "knowledge_admin:km2",
+  "knowledge_admin:km3"
  ],
  "active": [
   "active_admin:a4",
