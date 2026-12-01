@@ -56,3 +56,41 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=94ff29b6221df03381326d84a4318241 items=R-H0b
 ROW: PASS
 SIGN gate=T6BIAS role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=94ff29b6221df03381326d84a4318241 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 1.3 delta audit (knowledge_admin:km3, fork of the calibrated master, 2026-11-30)
+Contract: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md, md5 72a2d7e273afeb0d46aa83457a89b48b (md5sum checked). The rev-1 pass (94ff29b6…) does not carry: rev 1.3 is STRUCTURAL (CHANGES 1–3) and rests on new numbers in this row's area.
+RULES_AT: cb34432 HEAD: d35fc1a FRAME_DIFF: read
+Frame diff read: CHARTER appendix "Rankings of published optimizers are not results", "Per-step causes first; path effects last", "Every open why gets a test at once", "The theory and knowledge admins propose tasks themselves", "The closed admin moves work back into active itself"; SWARM_SETUP WHY-OPEN line. Bearing here: per-step-first (this task is a per-step cause test: PASS) and WHY-OPEN (present, rev 1.3 L5).
+
+RULINGS (from $SCRATCH/hn_logs/held/masters/RULINGS_current.md, unchanged from the rev-1 block): L23 ("No distributional form (no Gaussian) is assumed. No per-mode trust levels."): obeyed (jackknife is distribution-free; no per-mode weights). L189 (§8: per-mode form of the expected residual for CE not proved): obeyed (the target is MEMORY_GAIN Thm 3(i)'s per-tensor window ratio, not Theorem 12's χ_k). L191 (§8: nothing about more than one step or the final loss): obeyed (OHCE's k = 100 held-out difference is read as a fact, labelled preliminary; no end-loss theory claim).
+
+R-H0p (whole rev 1.3, knowledge row's terms): PASS. The gain is named as the gain the run used (ppool's g_t) against MEMORY_GAIN Thm 3(i)'s same-window target, not as χ_k; the 2-SE "meets/exceeds" is labelled a convention, no family-wise claim; the "±" on bias_lw is said to be the old comparator's spread, not an error bound (CHANGES 4); per-step causes are tested first, and outcome A routes the remaining account to the target (D4/BESTGAIN), not to a path effect; no ranking.
+
+R-H0b (new numbers, against primary sources):
+- (a) OHCE k = 100: MATCH. $SCRATCH/hn_logs/held/OHCE/OHCE_RESULT.md (md5 338296cc5112c05ae246e0ab18087125) L4: arm 1 (ppool) − arm 2 (gain=const 0.1) held-out/floor +0.0181/+0.0517/+0.0357, mean +0.0352, SE 0.0097, "the advantage is arm 2's (gain=const)". The contract's "the fixed gain ahead at k = 100 (+0.0352, SE 0.0097; 3 seeds, preliminary)" has the sign and arm meaning right.
+- (b) "derived 0.23–0.35 above the fixed 0.1": MISMATCH with the primary logs (carried from tm5's OHCE_theory.md L201/L206, not from a log). Primary: bso_OH1_v4_ce/summary_v4.txt (8db039df…) arm 1 k ≤ 100 "gain used, energy-weighted over tensors: median" 0.3271 (L9, s5), 0.502 (L99, s6), 0.4064 (L189, s7), i.e. 0.227/0.402/0.306 above 0.1; OHCE_RESULT.md L8 d_g (noise-corrected weighted RMS of ḡ_i − 0.1) k ≤ 100 0.221/0.338/0.281. Neither gives 0.23–0.35; seed 6's median gap is 0.40. The decision rule's thresholds (≤ 0.01 / ≥ 0.1) are absolute and do not use this range, so the outcome is unaffected: WORDING (K-W1).
+- (c) tm5's feasibility medians: MATCH. $SCRATCH/hn_logs/held/masters/theory5/T6BIAS12_check/jack_out.txt (md5 d55201a9635ff9e71d221f65308512a7; jack.py 51096dd7…, = contract) L1 ce s5 k∈(0,52] −0.0014; L5 ce s6 −0.0030; L2/L6 (52,100] −0.0005/−0.0009; L9 mse s5 (0,52] −0.0084. The k ranges match ("k ≤ 52" is (0,52]). Seeds: CE from s5 and s6 only (no s7), MSE from s5 only; the contract does not say so (K-W2). Note the logged b medians in the same lines are positive (+0.0021, +0.0066, +0.0259): the applied correction and the raw-ratio jackknife bias have opposite signs, which is what "bias proper = jackknife − b effect" measures; covered by this task.
+- (d) other numbers in the diff: bias_lw CE +0.015 to +0.033 at k ≤ 100 = CE summary L34/124/214 (0.01521, 0.0331, 0.03311): MATCH. MSE −0.024 to −0.065 at k ≤ 300 = MSE summary (c356eea40f7d259b421d5666f96d33e0, md5 matches the contract's c356eea4…) L34/63/124/153 (−0.02395, −0.03754, −0.0648, −0.05443): MATCH. mse_s7_a1 never run: confirmed (bso_OH1_v4_mse/ holds s5, s6 a1/a2 only). oh1.py 7a18b61a… L355–363: T = min(T*, n), equal-weight trailing window of sig/nu, b = (vy/Yb² − cxy/(Xb·Yb))/T: MATCH with the stated target and b.
+- Already recorded? No fact, observation or RUNS row holds the corrected readout (bias proper by tensor and phase); bias_lw and tm5's feasibility values are on disk, preliminary. Verdict: PARTLY_MEASURED.
+
+Rev-1 WORDING items: W1 addressed (k < 52 read under (a); steps with T < 3 → "hypotheses fail"); residual WORDING K-W3: say that at k < 52, where Tstar is NaN, T is the logged per-step field T (= steps available), as oh1.py L355 computes it. W2 applied (MSE summary md5 and L34/63/92/124/153/182 cited). W3 applied ("read by schema index from res[0].info.steps_log[*].gain[tensor], with names from info.schema.gain").
+
+Row on what changed:
+- R-H0b+: PASS. The readout compares the design's estimator with its own target from the same logged readings; the measured values it touches (bias_lw, OHCE k = 100) are cited from their logs.
+- R-H2: N/A (no R quantity).
+- R-H11: PASS. CE 3 seeds / MSE 2, preliminary, 2-SE convention stated; feasibility values labelled preliminary (seed coverage: K-W2).
+- R-H12: PASS with WORDING K-W4: cite OHCE's source by path and md5 (OHCE_RESULT.md 338296cc…, or the filed fact active/inbox/2026-11-30_1804_knowledge-admin-km3_OHCE-readout-fact.md) and jack_out.txt's md5 d55201a9…; the Lookups say only "OHCE (k = 100 result)".
+- R-H14: PASS (new item, revisions change content).
+- R-S1: PASS. R-S2: PASS.
+- Format, WORDING K-W5: rev 1.3 has no column-0 DECISION: line; the DECISION below quotes the Decision section's sentence verbatim.
+Findings: STRUCTURAL none. WORDING 5 (K-W1 the 0.23–0.35 range against the logs; K-W2 the feasibility values' seed coverage; K-W3 T at k < 52; K-W4 OHCE and jack_out.txt citations; K-W5 a column-0 DECISION line).
+Standing triggers: none new. The early-gain gap and the b/jackknife sign difference are covered by this task, BESTGAIN and the gaincheck.
+
+VERDICT: PASS (knowledge row).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1808_active-admin_T6BIAS-corrected-readout-rev1.3.md | Steps with T < 3 → "hypotheses fail".
+DECISION: This task decides whether the estimator's own early bias can account for the early gain gap (derived 0.23–0.35 above the fixed 0.1).
+R-H0b: PARTLY_MEASURED
+SIGN gate=T6BIAS role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0b
+ROW: PASS
+SIGN gate=T6BIAS role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=72a2d7e273afeb0d46aa83457a89b48b items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
