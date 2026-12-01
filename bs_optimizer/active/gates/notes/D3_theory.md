@@ -151,3 +151,52 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=9de90d0911b2b5c44712e85a91018aef items=R-H0a
 ROW: FAIL
 SIGN gate=D3 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=9de90d0911b2b5c44712e85a91018aef items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 4: D3 rev 3.1 — theory admin tm4 (fork), 2026-11-30, gate round (delta), brief from active_admin:am3 (socket 1205759, verified against ROSTER.json at 2874501)
+- **Audited:** `bs_optimizer/active/inbox/2026-11-30_1705_active-admin_D3-o4-scale-on-soap-rev3.1.md`, md5 f6142a701cdac9e3b7c31d0e0e62b9ee (verified); extract `2026-11-30_1705_active-admin_D3-rev3.1-theory-extract.md` read first. Diff read against rev 3 (9de90d09…). The S1 fix is tm4's own prescription; it is re-derived here, not taken on trust. Not the author.
+RULES_AT: 1708912 HEAD: 87fc6c5 FRAME_DIFF: read (CHARTER/SWARM_SETUP since 1708912: one login node for the whole swarm; login-GPU runs as a class; D6 rev 4 owner line; two-blocks step-back is for loops; theory read by theory and active masters only, workers as forks; structural changes after a pass (fc80909); MACHINERY workers; none changes this row's items)
+RULINGS: as rounds 1–3, verbatim there (BEST_STEP L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level"; L21 "No damping value, radius or fraction as an input ... no partial sum is a result"; L23 "No distributional form (no Gaussian) is assumed"; L191 "Anything about more than one step or about the final loss"). Obeyed: one step, "end loss not predicted (BEST_STEP §8 L191; F17)" (L2); every η and s_A capped at a labelled ρ̂₃₂ (L27); no fraction of R; SE(Z) is a sampling SE over F's sequences, no law assumed.
+OWNER QUESTION: none.
+DECISION: whether the next design derives its scale by O4 (+0.48–0.72× SOAP per step, DSCOUT rev 2) and gets a training-stage contract; or the gap routes to memory (D4, D6) or to an operator item; or the fixed rate is kept.
+QUOTE: bs_optimizer/theory/ESTIMATORS.md | Then the verdict is "left R or unclassified", never "inside"
+
+### R-H0p on the whole revision: PASS
+- Objects, readings and branches as round 3 (η*_B, η*_m, η*_D: O4's Φ₁ minimiser [truncation: order 1, R dropped, kernel at θ; CE G to order 2 in the loss]; s_A the real-loss line optimum on set A capped at ρ̂₃₂; (u)/(a)/(b-mem)/(b-op)/(c) design routings from one-step measurements; (c) "not a closure" (L15)). No end-loss claim, bar, fraction of R, Gaussian, per-mode weight or §8 item as theory. Cap-set reading and stop rule as round 3 (allowed).
+- New reading (L8): "for a resolvable state (Dn > 0) R > 0.5 ⟺ mean(Z) > 0". Re-derived: L7 defines R(η) = N/Dn with N = ΔL_F(η) − ΔL_F(1), Dn = ΔL_F(s_A) − ΔL_F(1), each ΔL_F a mean over F's 2048 sequences, so R is a ratio of means over the same sequences (not a mean of per-sequence ratios). mean(Z) = N − 0.5·Dn exactly, and for Dn > 0, N/Dn > 0.5 ⟺ N − 0.5·Dn > 0. Resolvability ("Dn ≥ 2 SE_Dn and Dn ≥ 1e-4", L8) guarantees Dn > 0, so the sign of Dn is checked before the equivalence is used. Exact; no new mathematics (L45 agrees).
+
+### Delta, rev 3 → rev 3.1
+1. **S1 (STRUCTURAL, round 3): RESOLVED.** The count now reads "Z_i = N_i − 0.5·Dn_i over F's 2048 sequences (paired per-sequence terms); SE(Z) the paired sample SE ... counts above 0.5 if mean(Z) ≥ 2 SE(Z), below 0.5 if mean(Z) ≤ −2 SE(Z), else it is indeterminate" (L8). The sampling unit is the sequence; N_i and Dn_i are formed on the same F sequences (paired); s_A is chosen on the independent set A (L26), so there is no selection on F. The delta-method SE_R survives only as "Readout (labelled, not used for the count) ... [truncation: first order in SE_Dn/Dn], printed only" (L7). Rules (a)–(c) now say "counts above/below 0.5" (L12–L15); precision line reads "outside 2 SE(Z)" (L17).
+2. **Cap-set exclusion: reclassified STRUCTURAL** (CHANGES 2), content as round 3 plus W1 per-arm wording (L9). Audited on substance in round 3: PASS. Classification finding closed.
+3. **W1–W5 applied verbatim:** W1 per-arm cap-set and its count per branch (L9, L39); W2 "diagnostic" = a quantity computed at θ (L6, L38); W3 which (u) printed (L16); W4 "at ≥ 2 states where both hold" in (b-mem), (b-op) (L13, L14); W5 the one-login-node rule replaces the superseded quote (L37). Prediction inserted verbatim and attributed (L31).
+4. **No other structural change** in the diff (cost unchanged, L34; R-H0a/b/c unchanged apart from wording).
+- **WORDING (non-blocking):**
+  - W6: "plus the η's set-D SE propagated through ΔL_F's slope" (L8) is a linearisation; label it "[truncation: first order in SE_η]". It only widens SE(Z), so it cannot make a state count wrongly on the narrow side; at a line optimum the slope is near 0.
+  - W7: the 2-SE rule is per state and per arm, applied at up to 3 late states × 3 arms; say "per state, 2 SE; no family-wise error claim" next to the 1-seed, preliminary label (R-S2).
+
+### R-H7: every quantity the branches read, against open results
+- Read by the branches: η*_B (SOAP's m, G_B on step k's batch), η*_m, η*_D (g_D, G_D on set D), s_A (real loss on set A), ρ̂₃₂ (batch k32 root test on unit-normalised u), ΔL_F on F, cap-set flags.
+- Checked against open misses (`grep "| missed |"` over active/gates/notes/*_theory.md, MISS-ROUTED lines, active/inbox why-tasks):
+  - MSEgap / OH1v4 CE misses (ppool gain, N̂_eff, T*, paired ends): D3 uses no gain estimator (fixed-β memory M-a, SOAP's own m), CE only. Not read.
+  - p7r5_item2 why-task (2026-11-30_1606): (H1) failure of lagged right-hand sides, and `a1s1b_red.rho_of` float64 overflow at order 32 for ρ̂ ≲ 1.5e-5. D3 has no lag (kernel at θ; O4 needs only (H3)), and normalises u to unit norm before the root test and rescales ρ̂ (L27, L39), which is exactly that why-task's fix; a residual overflow would be a non-finite diagnostic → INVESTIGATE (L38).
+  - P1_rough (missed modal): "k32 stays"; batch k32 within factor 2 of the order-32 reference at 40/40 CE points (F21, cited L21); its >2× failures are MSE. D3 is CE only, and R is not the focus (CHARTER L401).
+  - P2 corner a θ_150 "4x high" and OH1r3 η* shrinkage (pi1 noise): facts cited as such (F20) or about a different estimator; no branch rests on a prediction they falsified.
+- No branch rests on an open miss without a hold: **PASS**.
+
+### Items (rev 3.1)
+- **R-H0:** PASS (Decision L4–L17, Needed? L19–L22, Lookups L44–L45).
+- **R-H0a: PARTLY_ANSWERED** (L20: η* exact for Φ₁ by O4, O5, the cap E10, E11, E2; not decided: where η* sits against the real optimum, and the m/G split).
+- **R-H00:** PASS (decision named; factor 2 in R read outside 2 SE(Z), now valid at the edge states; effort small).
+- **R-H1:** PASS (objects named and labelled; stand-ins named; R a labelled readout).
+- **R-H1b:** N/A now (`bench/d3_scale.py` being written). Code audit must trace: η*_B, η*_m, η*_D against DESIGN O4 (L102–103) with H_ℓ in G (L78); uᵀGu by JVP; u normalised before the root test, ρ̂₃₂ rescaled; every η and the s_A grid capped at ρ̂₃₂, per-arm and s_A cap-set flags; s_A on set A (seed 31021), all scores on F (seed 31002), TF32 off; N_i, Dn_i paired per sequence on F; mean(Z), SE(Z) per arm and state; resolvability (Dn ≥ 2 SE_Dn, ≥ 1e-4) checked before the side is read; the η's set-D SE and its propagation; per-arm exclusion and cap-set count per branch; precedence in list order with the (u) reason; diagnostics vs scored-step classification; F20 corner a at θ_150 to 1e-6.
+- **R-H2:** PASS. **R-H2a:** PASS (exact paired statistic for the decision; SE_R a labelled readout). **R-H2b0/R-H2b:** N/A (no runs). **R-H3:** PASS (delta-method truncation labelled; W6). **R-H6:** PASS (0.5, 2 SE, 1e-4, ρ̂₃₂/2, 5 of 6 disclosed thresholds of an interim one-seed test, L8 extract item 8). **R-H7:** PASS (above). **R-H8:** PASS (cost ≈ 2.5e12 flops, 10–15 min, unchanged; prediction below). **R-H11:** PASS (1 seed, 6 states, CE, single-problem, preliminary, L42; W7). **R-H14:** PASS (revisions narrow the contract).
+
+### Prediction (unchanged from round 3)
+- [exact] η*_B/η*_m = uᵀG_D u / uᵀG_B u; η*_m/η*_D = m·u / g_D·u.
+- [facts-based, 1 seed] θ_585 resolvable (75%), s_A cap-set there (65%); θ_545 resolvable (50%), counting on a side 35%; θ_500 not resolvable (60%); η*_m/η*_D ≥ 3 at ≥ 4 of 6 (65%); η*_B/η*_m in [0.5, 2] at ≥ 4 of 6 (60%).
+- Branches: (u) 45%, (a) 25%, (b-mem) 10%, (b-op) 5%, (c) 15%. No end-loss prediction (L191).
+
+VERDICT: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D3 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=f6142a701cdac9e3b7c31d0e0e62b9ee items=R-H0a
+ROW: PASS
+SIGN gate=D3 role=theory rule=ROW verdict=PASS by=theory_admin:tm4 contract_md5=f6142a701cdac9e3b7c31d0e0e62b9ee items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b0,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
