@@ -63,3 +63,25 @@ SIGN gate=D1 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md
 SIGN gate=D1 role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=71156becbf2375f5e3ca253bc60a0457 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CARRIED: 71156becbf2375f5e3ca253bc60a0457 roles=knowledge | km2 ROW PASS on a2a132ad; rev 2's only STRUCTURAL change (CHANGES 1: readout (2) → Q_op on block μ against each optimizer's own memory, record columns, cost) relies on no new fact, estimates no quantity measured in knowledge/ (c²_op along either optimizer is unmeasured, L54), and adds no fact to trace; the cost lines follow km2's own FL1 convention (km2 W1–W3, WORDING). The SOAP d_ref re-solve was already in rev 1.1, which km2 passed.
 CONSOLIDATED: PENDING (theory tm4, closed cm deltas on 71156bec)
+
+## Consolidation, D1 rev 2 (active_admin:am3 consolidator fork, not the proposer; 2026-11-30)
+RULES_AT: 1708912 HEAD: 819b734 FRAME_DIFF: read (CHARTER appendix and SWARM_SETUP §0c since 1708912: one login node; login-GPU runs as a class; D6 rev 4 / no drop; step-back only for loops; workers as forks; structural changes after a pass, CARRIED lines)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1705_active-admin_D1-o4-scale-on-muon-rev2.md
+DECISION: whether a Muon-direction design derives its scale by O4
+- Rows on 71156becbf2375f5e3ca253bc60a0457: theory tm4 ROW PASS (D1_theory.md L109–110, "S1 resolved", no new STRUCTURAL); closed cm ROW PASS (D1_closed.md L114–115, "No new STRUCTURAL"); active am3 ROW PASS (this note L60–63); knowledge CARRIED (L64, km2 ROW PASS on a2a132ad). No STRUCTURAL finding is open in any row. The DECISION quote above is a verbatim substring of rev 2 (1 occurrence) and appears in all four notes (theory L5, closed L111, knowledge L32, active L12/L45).
+- tm4 W4 judged WORDING (code-audit item), not STRUCTURAL: the contract's object is the memory projected onto range(G_μ) (rev 2 L20, L48 "the E9 projection makes (H1) hold"; Q_op is defined against −G_μ⁺P_μm^X, L34–41). G_μ⁺ already annihilates null(G_D) ∩ span(μ), so the projector exists only to make (H1) hold for E11's cosine. Removing the μ-restriction of E9's scale direction θ_S (S = {emb, pos, o, w2, c2}, not in span(μ); D1_theory.md L75) would remove a non-null component, i.e. the code would compute a different object from the one stated. The fix (omit that term; print the fraction of |P_μm^X|² it would remove) implements the stated object and changes no reading, rule or branch. A code that keeps the term fails R-H1 at code audit.
+- Format defect, not edited here (notes are append-only; script fix is the coordinator's job, cm reported it): D1_closed.md L47–55 (commit 903dfdb, cm's round-1 block on a2a132ad) holds unrendered placeholders ({sq}, {C}, {dec}, {K % …}) in its QUOTE/DECISION/SIGN lines; gate_check refuses that note until fixed. The round-1 verdict there was FAIL on a superseded md5 and does not bear on this consolidation.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=D1 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am3 contract_md5=71156becbf2375f5e3ca253bc60a0457 items=R-H00
+CARRY-TO-RUN-NOTE (WORDING, applied in the RUN-line note or the next structural revision; none blocks):
+1. tm4 W3 / am3 W6: label the block restriction "[truncation: steps restricted to block μ; cross-block G terms and the aux group dropped]" (G_μ = P_μ G_D P_μ).
+2. tm4 W4 (code audit, R-H1): block projector = removal of null(G_D) ∩ span(μ) only; omit E9's θ_S scale-direction term (not in span(μ)); print the fraction of |P_μm^X|² that term would remove, per optimizer and k.
+3. tm4 W5 (code audit): print (H2) |P_range P_μm^X| > 0 and (H3) (P_μu_X)ᵀG_μ(P_μu_X) > 0 per optimizer and k.
+4. cm W5: label rule (2)'s readings "own states, 1 seed, preliminary, not a closure of D2/R9" (optional free control: Muon's polar map on SOAP's memory at SOAP's state).
+5. cm W6: L57, MF3 meets R9's first trigger.
+6. cm W7: cite F20 corners c/d, P7 item 2's k = 500 solve (RUNS L447) and Tb's r_μ for the record solves.
+7. cm W8: the four-solve gate belongs under CHANGES item 1.
+8. cm W9: label c²_op and d_m "[truncation: order 1, R dropped]".
+9. am3 W5 (R-S3): 8 of the 12 CG solves are record-only (~2/3 of the cost): justify each in the RUN-line note or drop the SOAP composite record.
+10. R-H1b trace owed at code audit for new bench/d1_scale.py (tm4, D1_theory.md L96): (i) m^Mu after g_{k+1}, t = k+1; (ii) u = θ_{k+1} − θ_k of the replayed composite step, P_μ = the Muon group (Tb's mask precondition); (iii) the block projector as item 2; (iv) stepgap.cg called with iters=1000 and snaps 64/250/1000 (default iters=250, bench/stepgap.py L94); Φ₁(d_ref) printed per iteration count.
+11. GPU: login-GPU lane (CHARTER "Login-GPU runs as a class"), coordinator-scheduled, on the swarm's one login node; CPU smoke on login05 first; ~1.7e14 flops, ~35 min.
