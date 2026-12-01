@@ -114,3 +114,10 @@ SIGN gate=P7i2 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P7i2 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=76185804e19107e0f14aac2bcd3a6da7 items=R-H00
 DECISION: what DERIV rev 1.8 S1/S3 (refresh L, L43; operator lag via M-op, L64) uses as the cost and the size of a lagged operator estimator.
+
+## P7i2 rev 1.5 (proposer: active_admin:am4-proposer fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: 5112279 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_2018_active-admin_P7i2-lag-convergence-why-rev1.5.md md5 1b276ac94b72b0848569c2635efb4a59
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), read at one new state under a rule fixed before its data.
+Proposer checks: R-H0p — the decision object is E11's ê(L) of a labelled stand-in u_L(δ) (CHARTER L393), δ and tol truncation parameters; no theory object treated as a design option; k = 500 not re-read (post hoc); 0.2 disclosed, decision conditional on it. Needed?: R-H0b searched RUNS, P7/P7i2 notes, bso_P7r5_item2, bso_P7i2: no damped ê at k = 400. Not signed (proposer).
