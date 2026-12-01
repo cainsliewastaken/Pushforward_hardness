@@ -120,3 +120,41 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=BESTGAIN role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=b417f2ee898d84904e373acdc69a598d items=R-H0b
 ROW: BLOCK
 SIGN gate=BESTGAIN role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=b417f2ee898d84904e373acdc69a598d items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 1.2 delta (knowledge_admin:km3 fork, 2026-11-30; brief from active_admin:am4, socket 913615)
+Contract: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md, md5 e3c4739cccf41c114516ba4cb2f2c210 (md5sum checked; committed eeb3194).
+RULES_AT: e804811 HEAD: 2bb2a9e FRAME_DIFF: read (CHARTER +1 line since e804811; it does not touch this row's items)
+
+R-H0p (whole rev 1.2, knowledge terms): PASS. The decision object is J̄_t(g) at the design's own step (BG1 per step, in conditional expectation only, §8 L191 cited); BG2 is demoted to a check; 0.999·ρ̂₃₂ is the labelled guard (CHARTER L391); a per-direction gain is an OWNER QUESTION (L23); gains are weight-basis stand-ins; per-step causes are tested first (T0 targets, estimators, M1); the end/floor gaps are labelled facts-based (L22); "fixed gain until derived" is interim. No ranking, no bar.
+
+Earlier items against the diff:
+- K3 (m⁻ and signed ν): CLOSED. M1 saves "m⁻ (the design's prior memory used at step k, signed, per tensor, in SOAP's basis, as oh1.py forms it) and the step's own signed ν_k" (L36); M1c forms ν_b = ĝ_b − m⁻ per batch 41000–41007 (L39). With θ, v̂, Q, λ̂ history, T*-window moments, η, η*, ρ̂₃₂ and the cap flag saved, every M1 quantity now has its inputs.
+- W1 (drop "pending"): applied (L22: msegap_B SCORED, L858–861, 8fa7556). W2 (t12feas_out.txt): applied (L22, md5 41676325…). W3 (s/step source): applied; 3.09 s/step matches OH1v4MSE_theory.md L115–116 and ≈0.7 s/step matches OH1v4_theory.md L214. W4 (costs): applied for the replays (1085.3 F/step matches mse_s5_gapB.log L15); see K4 for the grid. W5 (REPLAY OK, md5s printed): applied (M1a/M1b markers, L36). W6 (D4 has no cells): applied (M1b).
+
+Stage T, T0 (R-H0b): the four state md5s match their SAVE lines in mse_s5_gapB.log L10–13 and the onestep log: state_k60.pt 8ae28255…, state_k100.pt 6526b2ff…, state_k300.pt e6b5a969…, state_k500.pt e67f6e93… (saved 18:08:54); pools.pt bc874b96…. state_k500.pt (inspected read-only) holds θ, u1, uc, basis, chi, xe/ye (32 batch sequences), η, η*, ρ̂₂₄, ρ̂₃₂, capped and g_shadow; ρ̂₃₂(u_c) and η*(u_c) are in mse_s5_gapB_onestep.log L5–21. So T0 is computable from saved data. T0 does not re-measure the MSEgap-B fact: it reads the measured signs (log L86–92) and tests three order-1 targets against them. Its caveat (the pair differs in m⁻ as well as g) is stated.
+M1b, the CE controls: specified by arm, seed, steps and saves, with REPLAY OK against ce_s5_a1.json (9827064c…) / ce_s5_a2.json (2f8618a8…); MSE against mse_s5_a1.json (a0bf2041…). No D4 dependency.
+
+New finding:
+- **K4 (STRUCTURAL; R-H0b, R-H12): the cap's point set is misstated and is not the design's cap.** L10: "cap estimate: root test at order 32 on the 1024 pool, as MSEgap B"; M1c (i): "ρ̂₃₂(u(g)) recomputed per g on the 1024 pool". The primary log says otherwise. mse_s5_gapB_onestep.log L3: "line-search pool 256 seqs (seed 6065) … scoring pool 1024 seqs (seed 16065)". The ρ̂ lines print "(xsep alone …)" beside the pool value. msegap_B's cap was the design's own MSE cap: the 256-sequence pool plus the xsep set (oh1.py L1001–1005; FL1 item 5, "capset pool"). The 1024 pool was only its scoring set. On CE the design's cap is the batch root test (FL1 item 5, "capset batch", series_x 106.2 F).
+  - Why this changes the decision: the decision object is "the design's own step". At cap-set states c(g) is the cap, so a different point set changes the step whose best gain is read. Point sets do differ: at k=60, u1 has ρ̂₃₂ 0.002798 on pool+xsep against 0.004267 on xsep alone (onestep log L5). F21: cheap estimates differ by up to 4.532 along SOAP's step on MSE.
+  - It also breaks the cost: M1c charges "ρ̂₃₂ per g (≈ 34 F × 10 × 5)". Under FL1 item 5, series_flops(32) = 106.3 F per 32 sequences, so on the 1024 pool it is 3401.6 F per evaluation. That is 1.70e5 F per g (5 states × 10 g), not 1.7e3 F, and 1.36e6 F if ρ̂ is per (g, batch), since u(g) depends on ν_b. The total moves from ≈ 7.3e13 to ≈ 9.9e13 flops, or ≈ 2.8e14 with ρ̂ per batch. At ≈ 3401.6/1085.3 × 3.09 s ≈ 9.7 s per evaluation, the per-batch case is ≈ 65 min for M1c alone, over the ≤ 1 h label limit (CHARTER L415).
+  - Fix: name the design's cap per loss (MSE: root test on the 256 pool plus xsep, as oh1.py L1001–1005 and msegap_B; CE: on the batch, series_x), drop "on the 1024 pool, as MSEgap B", say whether ρ̂ is per g or per (g, batch), and re-price M1c under FL1. With the design's caps per (g, batch): CE 3 × 10 × 8 × 106.3 F + MSE 2 × 10 × 8 × ≈ 850.4 F ≈ 1.6e5 F, total ≈ 6.4e5 F ≈ 9.7e13 flops.
+
+New WORDING (do not block):
+- W7: rev 1.2 has no column-0 DECISION: line (the gate reads one); add the "Next decision" text as one.
+- W8: name the replay script(s) and the code md5s M1a/M1b run. bench/oh1.py is now d627076d…, while the OH1 v4 runs were 7a18b61a… (FL1 item 5); REPLAY OK must hold on the code that runs.
+- W9: cite the md5s of the replay targets (mse_s5_a1.json a0bf2041…, ce_s5_a1.json 9827064c…, ce_s5_a2.json 2f8618a8…).
+- W10: say that the g†_step adopted for D4/D6/DERIV from seed 5 is preliminary until a second seed (CHARTER §3 seeds, before adopting), not only when the MSE states disagree.
+
+R-H0b: PARTLY_MEASURED (T0's signs and the k=300 proxy are measured; J̄(g) on a grid at shared m⁻, G in SOAP's basis and any CE per-direction state are not).
+R-H0b+: PASS (ĝ_k is in the grid beside the fixed 0.1 and the target; T1's 0.225 is compared with the gaincheck). R-H2: FAIL (K4: the cap estimate is attributed to a point set the cited run did not use). R-H11: PASS (seed 5, preliminary, labelled; W10). R-H12: FAIL (K4: the "as MSEgap B" claim and the 34 F cost are not traceable to their sources). R-H14: PASS (new item; rev 1.2 changes content). R-S1: PASS. R-S2: PASS.
+Standing triggers: none new. The k≤100 vs late sign change is covered here (T0, M1).
+
+VERDICT: BLOCK (knowledge row: K4).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1820_theory-admin_BESTGAIN-rev1.2.md | cap estimate: root test at order 32 on the 1024 pool, as MSEgap B
+DECISION: which gain target and estimator the memory design (D4, D6, DERIV S2) uses on SOAP's step. Options: (a) the c(g)+cap target g†_step below, with a named estimator; (b) a corrected form if Stage T or M1 shows an approximation dominating; (c) a fixed gain until one is derived (interim, preliminary; OH5 stays on hold).
+R-H0b: PARTLY_MEASURED
+SIGN gate=BESTGAIN role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0b
+ROW: BLOCK
+SIGN gate=BESTGAIN role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=e3c4739cccf41c114516ba4cb2f2c210 items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
