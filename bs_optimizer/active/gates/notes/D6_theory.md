@@ -271,3 +271,42 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=198649037bb9593432dca987386ec88d items=R-H0a
 ROW: FAIL
 SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm4 contract_md5=198649037bb9593432dca987386ec88d items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 5: rev 4.2 (md5 2ca176f820780c22957d5956593ba0a4, committed b3d7eed; extract 7c81236d). Theory admin tm4 (fork), 2026-11-30. Brief from ACTIVE am3 (socket 1205759), verified against ROSTER.json (theory signer theory_admin:tm4; active am3).
+RULES_AT: 1708912 HEAD: b3d7eed FRAME_DIFF: read (CHARTER appendix: "One login node for the whole swarm"; "Login-GPU runs as a class"; "D6 rev 4" no drop for drafting; "What the two-blocks step-back is for"; none changes the theory row's items)
+This row has not passed D6 (rounds 1–4 ROW FAIL): R-H0p on the whole of rev 4.2, then S3/S4/S5 against the rev 4.1 → 4.2 diff, then the row.
+RULINGS (BEST_STEP, verbatim from $SCRATCH/hn_logs/held/masters/theory4/RULINGS.md):
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: cap = order-24 root-test R estimate, labelled (L21); T0's frozen kernel labelled a truncation and a design guard (L17).
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed (L17 mark; ρ_T "a design guard (CHARTER §5.4), not a statement about training").
+- L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed: g_a, g_b from moments (MEMORY_GAIN Thm 3, Thm 5, §7); one weight per tensor per arm, disclosed stand-ins for the owner-allowed 5W gain (L20).
+- L191: "Anything about more than one step or about the final loss." Obeyed: ρ_T's multi-step meaning listed as not given (L11).
+OWNER QUESTION: none.
+DECISION: whether the D4 line (5W gain × SOAP × O4, DSCOUT L21) carries the GN-diagonal transport term, and with which guard derived from T0, not tuned, read per arm at w_a = 1 − g_a and w_b = 1 − g_b and at O4's η*.
+QUOTE: bs_optimizer/theory/MEMORY_GAIN.md | **Gain.** $g_t=\mathrm{clip}\big(1-\bar\Sigma^\varsigma_{t-1}/[\bar\Sigma^\nu_{t-1}(1+b)]\big)$, computed **before** this step's update, so the current reading is excluded.
+
+### R-H0p (whole revision)
+The rev 4.1 → 4.2 diff touches only L1 (title), L17 (W5 mapping), L20–21 (S5), L25 (prediction), L32/L38 (RUN PLAN, code-audit items) and the CHANGES list. Every option and reading of rev 4.1 (round 4: options (A)/(B)/(C), ρ_T as a labelled design guard, g_a/g_b as Thm 5's g* for their own predictable priors and stand-ins, G̃d's truncations, divergence classes) is unchanged; restated in round 4 and allowed. The new text adds no option or reading: it names where G̃ is read. No theory object treated as a design choice, no bar, no Gaussian, no per-mode trust level, no end-loss claim. R-H0p: PASS.
+
+### Delta: S3, S4, S5 against rev 4.1 → 4.2
+- S3 (T): unchanged text; stays resolved (oh1.py md5 7a18b61a, L336–377, L356, L429–431).
+- S4 (priors, noise, per-arm w): unchanged; stays resolved. No m̂_t left (grep). W5 applied, L17: "**mapping: T0's m_t is M1's m̂_{t−1}**, one object".
+- S5 (prior (b) predictable): RESOLVED. L20: "G̃ the diagonal λ state held BEFORE batch t's reading (as bench/oh1.py L467–474: "transport ... from the prior lambda (before this batch)", Tr = st["lam"] · P(dprev); the λ reading of batch t enters only at L478–488, after Tr), its readings from sampled outputs on sequences separate from B_t (steps ≤ t−1 in the shadow); so prior (b) is measurable before ĝ_t, as prior (a)." Code checked, not only the comment (oh1.py md5 7a18b61a0b670211844dea48c6d59982): in `direction()` the order is L467 comment → L468–474 `Tr = st["lam"] * st["dprev_b"]` or `st["lam"] * P(st["dprev"])` → L478–488 the λ reading `l1, l2` from `sa`, `sb` and the update `st["lam"] = ...` / `.mul_().add_()` / `pi1_update` → L489 onward `ea`, and in the Kalman branch `prior = ea + Tr` (L499), `nu = gp - prior` (L500). So Tr uses the λ state formed from readings at steps ≤ t−1, and batch t's λ reading enters only afterwards: prior (b) is a function of 𝓘_{t−1} (the sampled-output λ readings are target-free in any case). One-step arms, L21: "G̃ ... read at θ_k on 4 sequence sets separate from the 64 scored batches and from F (seeds 62000–62003), before any scored batch, so neither arm reads batch t except through ĝ itself" — disjoint from the scored batches (61000–61063) and F (31002). d_{k−1} is SOAP's realised step at k−1 (predictable). Thm 5's condition E[ξ x̃ᵀ | 𝓘_{t−1}] = 0 holds for both priors, so g_b and w_b are defined.
+- Residual (code audit, not text): the D6 shadow must keep its own λ state along the SOAP replay (published SOAP has none) and apply oh1.py's order (Tr before the λ update); listed in L38 ("G̃ (λ state before batch t, as oh1.py L467–474; one-step G̃ on seeds 62000–62003 only) ... a check that no arm reads batch t except through ĝ"). R-H1b of bench/d6_onestep.py owed there (absent now).
+- Prediction quote, L25: "g_b (tm4, D6_theory.md, fact-based): |g_a − g_b| < 0.05 on CE (70%); g_b < g_a on MSE tensors with ηλ̃p̃ > 1 (55%)." Matches round 4 verbatim.
+
+### Prediction (unchanged from round 4; marks given)
+[fact-based: F5, OH1 v4 logs] θ_500: g_a CE 0.05–0.2 (w_a 0.8–0.95), MSE 0.1–0.6 (w_a 0.4–0.9); T* CE 30–150, MSE 10–60; "depends on T" CE 10%, MSE 25%. [fact-based] |g_a − g_b| < 0.05 on CE (70%); g_b < g_a on MSE tensors with ηλ̃p̃ > 1 (55%). [computation] T0 with G = G̃ diagonal: stable with transport iff ηpλ < 2; without iff ηpλ < 2(1 + w)/(1 − w). Branches: CE B or C (60%); MSE C (55%).
+
+### Findings, classified
+- STRUCTURAL: none.
+- WORDING (non-blocking, for the RUN-line note): L20 "steps ≤ t−1 in the shadow" — add that the shadow's λ state is its own (SOAP's replay carries none), updated after Tr each step, as oh1.py L468–488.
+
+### Row
+- R-H0: PASS (Decision L4–8, Needed? L10–14, Lookups present). R-H0a: PARTLY_ANSWERED.
+- R-H00: PASS. R-H1: PASS (S5 resolved; both priors predictable, stand-ins named). R-H1b: PASS for oh1.py L336–377, L395–397, L467–488, L499–500 (md5 7a18b61a); the new-code trace (bench/d6_onestep.py) is a code-audit item before item 4 (L38).
+- R-H2: PASS (R estimate labelled; R not the focus). R-H2a: PASS. R-H3: PASS. R-H6: PASS (w_b now defined; fallback threshold tied to the stated precision). R-H7: PASS. R-H8: PASS (prediction above; cost L28–30). R-H11: PASS. R-H14: PASS (each revision new content, converging).
+VERDICT: PASS
+R-H0a: PARTLY_ANSWERED
+SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=2ca176f820780c22957d5956593ba0a4 items=R-H0a
+ROW: PASS
+SIGN gate=D6 role=theory rule=ROW verdict=PASS by=theory_admin:tm4 contract_md5=2ca176f820780c22957d5956593ba0a4 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
