@@ -288,3 +288,17 @@ SIGN gate=BESTGAIN role=active rule=R-H00 verdict=PASS by=active_admin:am4 contr
 ROW: PASS
 SIGN gate=BESTGAIN role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=5e347ae80e10ab001c77727d0bf14811 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5 on 5e347ae8; closed, knowledge and code carried)
+
+## Consolidation of rev 1.5 (active_admin:am4 fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: d2eaca1 FRAME_DIFF: read (CHARTER/SWARM_SETUP owner rulings since 7d8eaea: restart line, node rule, one theory admin, self-dependent estimates flag-then-judge; none changes this contract's rows)
+Binding check under the installed gate (258390b): theory = theory_admin:tm5 ROW PASS on 5e347ae8 (BESTGAIN_theory.md L371, committed d2eaca1); active = am4 R-H00 PASS (runs d6cb3b0f) and ROW PASS on 5e347ae8 (L287, L289), after CARRIED L282; closed = cm ROW PASS on e3c4739c (BESTGAIN_closed.md L190), carried by CARRIED L206 (ab1f5b52), L229 (823d8b5f), L282 (5e347ae8), each CONTRACT-named with a later active SIGN on its md5; knowledge = km3 ROW PASS on ab1f5b52 (BESTGAIN_knowledge.md L195), carried by L229 and L282; code = cam CODE PASS on 823d8b5f (BESTGAIN_code.md L131, runs d6cb3b0f), carried by L282 (rev 1.5 = rev 1.4 content; RUN lines embed no contract md5).
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=BESTGAIN role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=5e347ae80e10ab001c77727d0bf14811 items=R-H00
+CARRY-TO-RUN-NOTE (tm5 theory row on 5e347ae8, wording; applied in the RUN note / next revision, never a round):
+- W-T1: the scale's denominator is read on the xsep sequences, not the batch subset the text names.
+- W-T2: L20/L34 read c = sign(η̂*)·min(|η̂*|, 0.999·ρ̂₃₂(u(g))), the two-sided cap2 (oh1.py L119, L1075–1078), not min(η̂*, cap).
+- W-T3: T0's predicted decreases are computed on the same 1024 pool the measured signs came from; every measured contrast is ≥ 8 SE, so a resolved sign cannot flip.
+- W-T4: state the replay tolerance for M1b (CE) and M1a (MSE): bestgain_save.py compares the replay JSON to the reference JSON via mse_gap_onestep.replay at 1e-6 relative on every held-out point and every step's η, η*, ρ̂²⁴, ρ̂³², g up to KSTOP (300 MSE/CE a1; 100 CE a2). Before a REPLAY DIFFERS stops M1a/M1b, apply the D1 path-vs-object rule (D1_theory.md ruling): classify the difference as cross-path last-bit amplification or an object/restore fault before treating it as a bug.
+- W-T5: cite theory/MEMORY_GAIN.md §11 for Stage D.
+- W-T6: the T6BIAS cause is answered (CE bias −0.0017, not the cause of the early fixed-gain lead; T6BIAS ended 1068d83).
+RISK (W-T4, for the coordinator before launch): the references (bso_OH1_v4_mse/mse_s5_a1.json a0bf2041; bso_OH1_v4_ce/ce_s5_a1.json 9827064c, ce_s5_a2.json 2f8618a8) were produced on compute node 62320085; the replay runs on login01's GPU. Evidence: msegap_B_s5 (login03) replayed mse_s5_a1 to 1e-6 but only over k ≤ 50 (node/msegap_B_s5.log L84); no cross-path replay of these trajectories to k = 300, and none of the CE references, is on record. A REPLAY DIFFERS at large k is therefore possible (D1-class), and would stop M1a/M1b by design; the run note's W-T4 line governs the diagnosis.
