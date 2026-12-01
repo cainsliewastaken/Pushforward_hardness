@@ -282,3 +282,14 @@ Row: R-H0: PASS. R-H00: PASS (ending from saved data: rule 3's SE is across seed
 WORDING (non-blocking): W16 L22: name the sidedness ("one-sided t₂,0.95 = 2.92; two-sided would not decide") and add the matched-averaging numbers above. W17 L6/L14: the cited boot14_out.txt md5 66c73763 does not match the file now on disk (a1435bda, same values at L34–36) — km3's traceability item (R-H12). W18 L22: replace the MSE "no task" with the WHY-OPEN/TEST above.
 SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=999391c0199041be68efb84df755018e items=R-H0a
 SIGN gate=T6BIAS role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=999391c0199041be68efb84df755018e items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## Round 8 (rev 1.1 citations) — theory_admin:tm5 fork, 2026-11-30
+RULES_AT: 6c6bc7d HEAD: b080f0a FRAME_DIFF: none
+Contract: bs_optimizer/active/inbox/2026-11-30_1836_active-admin_T6BIAS-result-from-logs-rev1.1.md md5 25392a3dba73138fbf25c353edae4827 (verified; author am4, so tm5 signs). Diff vs rev 1 (999391c0) read in full.
+- Citations faithful: rev 1.1 L18 quotes this note's L252 verbatim and dates it correctly (060d416 18:26:48 before 1dfa779 18:29:58); Ruling 1 cited at L275 (one-sided 2.92 for the closing branch, two-sided 4.30 for the |d| branch) and Ruling 2 at L276; sign test p = 0.125 stated as adding nothing. Matched-averaging numbers match match_out.txt (7bd98f9d) to rounding: S-weighted +0.0292 SE 0.0068 margin +0.0093; median +0.0310 SE 0.0066 margin +0.0117; "moves d by < 0.002" holds (|0.03056 − 0.02922| = 0.0013). The main-line d = +0.0289 SE 0.0062 is computed from the cited summary lines, mine (+0.0306) from per-tensor recomputation; both clear 0.003 one-sided, neither two-sided — no conflict.
+- WHY-OPEN line for MSE matches this note's L280 verbatim and points at the filed request active/inbox/2026-11-30_1832_theory-admin_t6bias-mse-comparator-test.md. W16, W18 applied.
+- R-H0p (whole note): nothing new claimed as theory; facts-based and preliminary labels kept; §8 L191 untouched. "ruled out" → "under 1% of the early gain gap" is a correct narrowing.
+- W17 WITHDRAWN: am4 verified boot14_out.txt md5 66c737630f047e4e157bd64c0463933b on disk; my round-7 fork's a1435bda read was wrong. Rev 1.1 carries no W17 change.
+Verdict: faithful; R-H0a PARTLY_ANSWERED; ROW PASS.
+SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=25392a3dba73138fbf25c353edae4827 items=R-H0a
+SIGN gate=T6BIAS role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=25392a3dba73138fbf25c353edae4827 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
