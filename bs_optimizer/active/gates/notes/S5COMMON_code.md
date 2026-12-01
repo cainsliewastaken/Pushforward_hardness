@@ -111,3 +111,33 @@ RUN lines unchanged (s5c_replay_ce_s5, s5c_readout_ce_s5); they stay prose here 
 CODE: FAIL
 Required fix (1): run_s5c.sh — all refusal checks before the mkdir of $OUTD and the provenance write, so that a refused attempt leaves nothing and a retry on the same path succeeds. Show it in the smoke: a refused attempt followed by a successful retry.
 Sign after install and tm5's R-H1b.
+
+## r14 delta — code auditor (fork of the code master), 2026-11-30
+RULES_AT: 1919c28 HEAD: f1d6280 FRAME_DIFF: read
+Frame diff read (CHARTER appendix additions through "Master restart line raised to ~400k"; SWARM_SETUP §0c and "Who starts masters"): nothing changes this audit's rules.
+Scope: $SCRATCH/hn_logs/held/S5COMMON/code_r14/ — run_s5c.sh da55b876133ea5e71ce3c419ca278ec2 (755), bench_s5c_readout.py 9865e328a3e03047be372828db18f6da (unchanged from r13, md5 checked), wrap_common.sh 7cf5f346565601234f443950799fcaeb (the shared library; audited separately, WRAPCOMMON_code.md: CODE: PASS — this verdict is conditional on that PASS), diff run_s5c.r13_to_r14.diff dc1a9b63; MD5SUMS verified file by file.
+
+r13 must (refusals after mkdir/provenance): FIXED. run_s5c.sh sources wrap_common.sh at top level (L16, `. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/wrap_common.sh"`), so BASH_SOURCE[1] inside wc_init is run_s5c.sh. Every refusal runs before wc_begin (L47), the first mkdir/write:
+- L17 wc_init: YDEV set; S5C_WRAP_SMOKE only with GATE unset, YDEV=cpu, CUDA_VISIBLE_DEVICES empty.
+- L19–21 usage (exit 2); L22 YLOSS=ce (exit 2); L23 gated run needs YDEV=cuda.
+- L24 wc_refuse_on_gate SMOKE D6_SMOKE_FORCE_RHO D6_SMOKE_THETA_MD5 YD4SMOKE.
+- L32 OUT absent or empty; L33 runq owner; L34 clean tree (bench + contract); L35 repro_ok; L36 contract md5 5dc5493c; L37 soap.py pin d90c23e2.
+- L40–42 (readout) replay dir's provenance ends "S5C REPLAY OK" and lists the same s5c_readout.py and d6_onestep.py md5s.
+14 checks in all; wc_check_* only read (wc_say buffers lines; wc_refuse prints and exits 3). Python writes only under $OUTD (replay.log; states under $OUTD/states; readout under $OUTD/out); nothing is written into the replay's states dir by the wrapper.
+
+Smoke-switch coverage. Smoke-only switches read in s5c's closure: S5C_WRAP_SMOKE (wc_init + s5c_readout.py L57–59, refused with GATE twice), SMOKE (d6_onestep.py L62; refused at L24; unset at L53 on a non-smoke run), D6_SMOKE_FORCE_RHO (d6 L497, SMOKE-gated), D6_SMOKE_THETA_MD5 (d6 L758, refcheck only, not on s5c's path), YD4SMOKE (d4 L107; refused). NOT in the L24 list: YD4DENSE, YD4FORCE, YD4HOOKCHECK, YD4FORCENANRHO and the size overrides YD4STATES/YD4NB/YD4BSZ/YD4ND/YD4NA/YD4LSIT/YD4NRHO; and the model variables YT/YV/YD/YNB/YB/YHO/YSEED. All are fail-closed in Python (d4_onestep.py L141–151 exits on any of them when YD4SMOKE is unset; s5c_readout.py L92 exits on a non-contract model), and a gated run gets only the signed RUN line's VAR= words (runq env -i), so none can reach a gated run unsigned. But the Python exit comes after wc_begin, leaving an output dir. Should S-r14-1: add them to L24's list so the refusal leaves no residue (defence in depth; not blocking). YD4A3/YD4ROWS are not read on s5c's path (s5c uses d4's helpers, not one_state).
+
+NaN PAIR lines. In a gated run the readout's table entries are checked finite before use (s5c_readout.py L495–497: non-finite dL_F or D1 → INVESTIGATE, exit 2), CFG is the contract's (nb = 8 scored batches, batch dof 7; nsig = 56; no env override outside smoke), so e12 (d4.e12_crossed) gives a finite SE. t = mean/SE is NaN only if SE = 0 exactly (all 8×1024 contrasts identical), and then `abs(nan) > 2.64` is False → "unresolved": it can never print a settled direction, so no wrong decision is read. But a NaN t prints silently. Should S-r14-2: on SE = 0 print "INVESTIGATE: degenerate SE" (or "degenerate") instead of t nan, because v6's STOPMARK_I (gate_check.py L581) reads "nan" as a stop word and would halt a plan on it. The "nan" in the smoke's PAIR lines (one batch: e12 returns SE nan by construction, docstring L146–149) is harmless: the smoke runs only with GATE unset (wc_init), outside the gate and PLAN logic.
+
+FL30 end-to-end CPU run (login05, pid 1285033; scratch clone of HEAD with the r14 files committed; real $SCRATCH inputs read only; outputs under my scratchpad; YDEV=cpu, CUDA_VISIBLE_DEVICES empty; runq/repro stubbed by wrap_common's smoke path only):
+- Refusals, each exit 3 with no file or dir created: smoke with GATE; gated without runq owner; SMOKE=1 on a gated run; YD4SMOKE=1 on a gated run; YD4FORCE=1 on a gated run (stops at the runq check: not in the L24 list, see S-r14-1); OUT not empty (left untouched); readout before replay; dirty tree (untracked bench file); no YDEV.
+- Retry on the refused path: replay exit 0 (ALLDONE replay 148 s, PROVENANCE UNCHANGED, S5C REPLAY OK); states dir holds only replay.json and state_k150.pt; readout on the refused OUT path exit 0 (REPLAY DIR OK, CPU F1c CHECK printed, S5C DONE, PROVENANCE UNCHANGED, S5C OK).
+- Rerun replay on the same DIR: exit 3 (exists, not empty).
+Scratch deleted.
+
+USES: run_s5c.sh wrap_common.sh s5c_readout.py d6_onestep.py d4_onestep.py oh1.py bso.py stepgap.py yardstick_seq.py diag.py series.py rootR.py a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a3_summary.py a5_line.py d1_scale.py d3_scale.py measerr.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py p1_rough.py run_a1late.sh run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_d1.sh run_d6.sh run_tb.sh sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py validate_rootR.py
+(42 files from the installed v6 used_files on a bench with the r14 files; 12 executed (the first 12; confirmed by the smoke's __pycache__), the other 30 reached only through names in comments, docstrings and provenance lists; no machinery.)
+QUOTE: bs_optimizer/bench/d4_onestep.py | a full run needs the contract's constants and model; changed:
+Verdict on staged r14: the r13 must is fixed; r13 fixes 1, 2 and S1 carry (s5c_readout.py unchanged); shoulds S-r14-1 (complete L24's list) and S-r14-2 (no silent NaN t on SE = 0). Conditional on WRAPCOMMON v1 PASS.
+CODE: PASS
+Sign after install and tm5's R-H1b.
