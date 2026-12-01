@@ -446,3 +446,19 @@ ROW: PASS
 SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=c871c570b14f25b545a733351d084010 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: ALL_FOUR_PASS
 SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=c871c570b14f25b545a733351d084010 items=R-H00
+
+## MF2 RUN lines (active admin am2), 2026-11-30, md5 d4ff631f83d03ab74f47189bc7ed56d9
+RULES_AT: 1a605cf HEAD: 4dd238f FRAME_DIFF: read (unchanged since the previous block)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md
+DECISION: the rate pair per loss at which stage 3 places Muon's step (fact MF3, superseding MF1), and MF2's side-by-side equal-flop numbers at that pair.
+AUTHOR: active_admin:am-proposer (fork) (per the coordinator's ruling; the contract header names "active_admin:am (fork, proposer)")
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P6-muon-rev7.1.md | only at a settled pair: equal-flop runs as rev 6.1 (tuned lr_M and both neighbours × 3 seeds × 2 losses, K_M 723, aux at the settled rate)
+Check (R-H00, R-H8, R-H4): step C settled the pair in round 1 on both losses (SCORED P6_settle_ce/_mse, P6_theory.md L572–573: CE lr_M 0.04 / aux 0.16, MSE lr_M 0.04 / aux 0.08), so MF2 runs by the contract's own rule (L22): equal-flop runs at the tuned lr_M 0.04 and its neighbours 0.02, 0.08 (M_R below), aux at the settled rate, 3 seeds, K_M 723, matrix-product flops counted the same way for all arms (AF4's convention, L35), numbers stated side by side with SOAP's and Adam's, never as a bar (L11, charter §1). Published Muon unmodified (L12). Cost: 3 rates × 3 seeds = 9 runs per loss × 3.754e11 ≈ 3.4e12 flops (6.8e12 both, L37), ~1.5 min per loss at ~10 s/run. PASS. The two lines below join the 16 above (run_lines reads the whole note): 18 lines, runs=34f56a7c73729960fbae7a01891a9d82, equal to the code note's CODE SIGN (4dd238f). P6_eq_ce / P6_eq_mse (rev 6.1's withdrawn lines at the old aux rates) stay withdrawn and never queued; MF2 runs only as P6_mf2_*.
+RUN: P6_mf2_ce | M_R="0.02 0.04 0.08" M_AUX=0.16 ./sweepM.sh eqflop ce
+RUN: P6_mf2_mse | M_R="0.02 0.04 0.08" M_AUX=0.08 ./sweepM.sh eqflop mse
+R-H00: PASS
+SIGN gate=P6 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=34f56a7c73729960fbae7a01891a9d82 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=P6 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=34f56a7c73729960fbae7a01891a9d82 items=R-H0a-c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=P6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=d4ff631f83d03ab74f47189bc7ed56d9 runs=34f56a7c73729960fbae7a01891a9d82 items=R-H00
