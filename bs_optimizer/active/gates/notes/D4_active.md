@@ -35,3 +35,21 @@ SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md
 ROW: PASS
 SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=abf9c96228fba2e4319affd473ebde99 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm3, closed cm, knowledge km2: no D4 notes at HEAD 39c32e0)
+
+## Pooled-gain window T, and consolidation on rev 2 (am2 signing fork, bb85056)
+RULES_AT: 1a605cf HEAD: bb85056 FRAME_DIFF: read (CHARTER L410–L412 incl. login-GPU rule L412; one pass per directory per task, bddc960)
+T finding (tm3 D6 S3): D4 rev 2 uses no time window. Its pooled arms A1/A2 use g*_I = tr P̂/tr Σ̂ at oracle quantities of the state (rev 2 L20: P̂ = x̃x̃ᵀ from set D; Σ̂ from the spread of the 64 readings at fixed θ), not OH1's ppool estimator; so T does not enter D4. The window question belongs to D6's w_D ("the replay's last T readings"): the only coded pooled-gain window is OH1's ppool (bench/oh1.py L110–117 header, ppool_gain L336–377): boxcar over steps t−T..t−1, the current reading EXCLUDED (window updated after g_t is used, L434, L530), T = T* = (2(1−g)²v_pool/ġ²)^{1/3} plug-in, re-set every 'tre' steps, clipped to the steps available (L348–355; before the first re-set, all steps), i.e. MEMORY_GAIN §7 item 1–2's adaptive window (MSE-optimal T*, §4 L235; drift condition A3 L232).
+CARRY-TO-RUN-NOTE: T = not applicable to D4 (no window: g*_I is the per-state oracle tr P̂/tr Σ̂ from the 64 readings at fixed θ, rev 2 L20); the pooled gain excludes the current reading — not exactly: Σ̂ includes batch b's own reading at weight 1/64, so state it or use the leave-one-out Σ̂_{−b} (WORDING); for D6's w_D the T rule must be stated (OH1 ppool's adaptive T* with current reading excluded, bench/oh1.py L336–377, or a fixed T with source); tm3 W4–W6 and km2 W7–W8 also go to the RUN-line note; cm W-a (label c* "[truncation: R dropped]"; print c* vs r_lin per state; "inside the r_lin estimate", not "inside R"), W-b (cite D3 and P7 under Tried before), W-c (the login-GPU rule is L412; L411 is the pipeline rule) also go to the RUN-line note.
+
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D4-5W-gain-on-SOAP-rev2.md
+DECISION: whether D4 stage 2 is opened (a predictable estimator of
+AUTHOR: active_admin:am2-proposer (fork)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1639_active-admin_D4-5W-gain-on-SOAP-rev2.md | design choice, not the theory
+R-H0p on the whole rev 2 (md5 0057e81cf2247db5c0a9e52ea8215b8a, verified): PASS. Targets now carry the scale c (§10.3(c)); §10.4(a) restricted to diagonal W; the rule reads A3 − A2 at a common oracle scale c* labelled [truncation: first order]; Φ₁ statements labelled truncation; end loss §8; 5W a design choice (L409); single-problem; R a rough labelled estimate with classification; login-GPU run after the owner's yes. My rev-1 W1–W3 are fixed (CHANGES 6). Cost re-checked: 4 × (96 + 2.4e4 + 64 × 231) + 2.3e3 ≈ 1.6e5 F ≈ 2.4e13 flops. The one-pass rule (bddc960) keeps my rev-1 PASS; gate_check at HEAD has no v6 any-version rule, so I re-sign on 0057e81c.
+R-H00: PASS
+SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am2 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am2 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+Consolidation, verified at HEAD bb85056 (committed, gate-format, on 0057e81c): theory tm3 R-H0a PARTLY_ANSWERED + ROW PASS (e55e985); knowledge km2 R-H0b PARTLY_MEASURED + ROW PASS (17abf9b); closed cm R-H0c NOT_DONE_BEFORE + ROW PASS (bb85056); active am2 (this block). DECISION substring present in all four D4 notes. No conflict. Preconditions before GPU: bench/d4_onestep.py written, code-audited, theory R-H1b trace; RUN lines from the code note; the owner's yes for the login-GPU run (L412).
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=D4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am2 contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H00
