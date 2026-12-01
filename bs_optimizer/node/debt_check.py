@@ -193,6 +193,10 @@ import hashlib
 held = os.path.join(os.environ.get("SCRATCH", ""), "hn_logs/held")
 for code_dir in glob.glob(os.path.join(held, "*/code")):
     tid = os.path.basename(os.path.dirname(code_dir))
+    _sid = {"OH1v4MSE": "OH1v4_MSE"}.get(tid, tid)
+    _stt = next((x.get("status") for x in json.load(open(os.path.join(BSO, "STATUS.json")))["directions"] if x["id"] == _sid), None)
+    if _stt in ("on_hold_inconclusive", "closed", "done"):
+        continue   # staged code of a held or finished task is not owed an install
     note = os.path.join(BSO, "active/gates/notes/%s_code.md" % tid)
     note_txt = open(note, errors="replace").read() if os.path.exists(note) else ""
     for f in glob.glob(os.path.join(code_dir, "bs_optimizer/bench/*")) + glob.glob(os.path.join(code_dir, "bench/*")):
@@ -236,7 +240,16 @@ al = subprocess.run([sys.executable, os.path.join(BSO, "node/auditlog_sync.py")]
 if al.returncode:
     debt.append(("coordinator", al.stdout.strip() + " (run auditlog_sync.py --apply)"))
 
+_asg = json.load(open(os.path.join(BSO, "active/gates/ASSIGNMENTS.json")))
+_open_items = [i for e in _asg.get("open", []) for i in e.get("items", [])]
+def _assigned(item):
+    return any(re.search(r"\b%s\b" % re.escape(i), item) for i in _open_items if len(i) > 2)
+_shown = [(r, i) for r, i in debt if not _assigned(i)]
+_hidden = len(debt) - len(_shown)
+debt = _shown
 for role, item in debt:
     print("DEBT %s: %s" % (role, item))
+if _hidden:
+    print("DEBT INFO: %d item(s) covered by an open assignment (ASSIGNMENTS.json)" % _hidden)
 roles = sorted({r for r, _ in debt})
 print("DEBT FOUND (%s)" % ", ".join(roles) if roles else "DEBT NONE")

@@ -596,3 +596,30 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-11-30 14:55 | active (active_admin:am2) | gate MSEgap CONSOLIDATED | ALL_FOUR_PASS | sign:72e9907540
 2026-11-30 14:55 | active (active_admin:am2) | gate OH1v5 R-H00 | FAIL | sign:995a4beced
 2026-11-30 14:55 | active (active_admin:am2) | gate OH1v5 ROW | BLOCK | sign:764ddc9d81
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-11-30 15:04 | active (active_admin:am2) | gate P7 CONSOLIDATED | ALL_FOUR_PASS | sign:a04f9d0b42
+2026-11-30 15:04 | active (active_admin:am2) | gate P7 R-H00 | PASS | sign:7b21f1aeb5
+2026-11-30 15:04 | active (active_admin:am2) | gate P7 ROW | PASS | sign:a6f11e729c
+2026-11-30 15:04 | active (active_admin:am2) | gate P6 CONSOLIDATED | ALL_FOUR_PASS | sign:9542c9dabd
+2026-11-30 15:04 | active (active_admin:am2) | gate P6 R-H00 | PASS | sign:d482db1cc8
+2026-11-30 15:04 | active (active_admin:am2) | gate P6 ROW | PASS | sign:63ab59caea
+2026-11-30 15:06 | theory (theory_admin:tm3) | gate P7 R-H0a | PARTLY_ANSWERED | sign:65a4cbad46
+2026-11-30 15:06 | theory (theory_admin:tm3) | gate P7 R-H1b | PASS | sign:99bad8e857
+2026-11-30 15:06 | theory (theory_admin:tm3) | gate P7 ROW | PASS | sign:26d13b98af
+2026-11-30 15:06 | theory (theory_admin:tm3) | gate P6 R-H0a | NOT_ANSWERED | sign:c27956102d
+2026-11-30 15:06 | theory (theory_admin:tm3) | gate P6 ROW | PASS | sign:b9b3ffa618
+2026-11-30 15:06 | knowledge (knowledge_admin:km2) | gate P6 R-H0b | PARTLY_MEASURED | sign:5c89e88575
+2026-11-30 15:06 | knowledge (knowledge_admin:km2) | gate P6 ROW | PASS | sign:3429760329
+2026-11-30 15:26 | code (code_auditor:cam) | gate P6 CODE | PASS | sign:8b9c272cae
+2026-11-30 15:28 | active (active_admin:am2) | gate P6 CONSOLIDATED | ALL_FOUR_PASS | sign:2b663b0401
+2026-11-30 15:28 | active (active_admin:am2) | gate P6 R-H00 | PASS | sign:7c31fbb3fd
+2026-11-30 15:28 | active (active_admin:am2) | gate P6 ROW | PASS | sign:920dbe35a3
+2026-11-30 15:34 | code (code_auditor:cam) | gate P6 CODE | PASS | sign:c9bf024ed3
+2026-11-30 15:34 | active (active_admin:am2) | gate P6 CONSOLIDATED | ALL_FOUR_PASS | sign:65fbcc8e57
+2026-11-30 15:34 | active (active_admin:am2) | gate P6 R-H00 | PASS | sign:a578e0f4cb
+2026-11-30 15:34 | active (active_admin:am2) | gate P6 ROW | PASS | sign:7940169b8c
+2026-11-30 16:01 | code (code_auditor:cam) | gate P6 CODE | PASS | sign:cac829fe06
+2026-11-30 16:02 | active (active_admin:am2) | gate P6 CONSOLIDATED | ALL_FOUR_PASS | sign:582d728f72
+2026-11-30 16:02 | active (active_admin:am2) | gate P6 R-H00 | PASS | sign:ca253c8d1a
+2026-11-30 16:02 | active (active_admin:am2) | gate P6 ROW | PASS | sign:3c59946c00

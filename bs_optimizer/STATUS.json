@@ -393,18 +393,18 @@
    "id": "P6",
    "file": "active/gates/notes/P6_active.md",
    "title": "Published Muon as a reference point (3 seeds, both losses)",
-   "stage": "steps A-C code installed (e22c34b); code re-sign at the new tree",
-   "status": "contract_pending_audit",
-   "next": "RUN lines (smoke, reproduction, step A), node",
+   "stage": "steps A-C done (MF3 committed); MF2 eqflop runs done 16:06, scoring",
+   "status": "running",
+   "next": "MF2 scored + fact; Tb unblocked",
    "updated": "2026-11-30"
   },
   {
    "id": "P7",
    "file": "active/gates/notes/P7_active.md",
    "title": "Late phase: kernel drift, lagged-operator reuse, memory horizon (P4 merged in)",
-   "stage": "rev 5.1 signed ALL_FOUR_PASS (eb711c53); code round",
-   "status": "contract_pending_audit",
-   "next": "staged code, code audit, RUN lines, node",
+   "stage": "rev 5.1 ran: missed (L rule unreadable; rho_of overflow bug); not needed now (am2), L=10 labelled interim fallback",
+   "status": "on_hold_inconclusive",
+   "next": "revive if a design reuses a lagged operator (D5) or needs L; code fix for rho_of (cam)",
    "updated": "2026-11-30"
   },
   {
@@ -528,6 +528,15 @@
    "stage": "drafting (am2 candidates, tm3 predictions, km2 measured costs/facts)",
    "status": "proposed",
    "next": "structural review by the four masters; top candidates to contracts",
+   "updated": "2026-11-30"
+  },
+  {
+   "id": "G2",
+   "file": "active/gates/notes/G2_code.md",
+   "title": "Gate v6 (owner-ordered): wording carry-over, file-scoped code signatures, signed run plans with pass markers, note lint",
+   "stage": "staged; CODE FAIL (8 holes), fixes in progress by the coordinator",
+   "status": "contract_pending_audit",
+   "next": "fixes, delta code audit, install between node sessions",
    "updated": "2026-11-30"
   }
  ],
