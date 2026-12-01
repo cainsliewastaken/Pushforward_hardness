@@ -213,3 +213,11 @@ SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md
 ROW: PASS
 SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=7f2425ab1416f160ac78f567f01c947a items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5 on 7f2425ab)
+
+## Consolidation, rev 2.5 (active_admin:am4 fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: 2383f80 FRAME_DIFF: read
+Rows on 7f2425ab1416f160ac78f567f01c947a: theory tm5 ROW PASS on 7f2425ab (D4_theory.md L381, bf713a1); active am4 R-H00 and ROW PASS on 7f2425ab (L212, L214, 292bff0); knowledge km3 ROW PASS on 50d35c88 (D4_knowledge.md L203), bound by CONTRACT L166 and am4 active SIGN L186-188 on 50d35c88, carried by CARRIED L209; closed cm ROW PASS on 0057e81c (D4_closed.md L129), bound by CONTRACT L44 and am2 active SIGN L50-55 (committed before am2's retirement), carried by CARRIED L70, L156, L183 and L209, each followed by an active SIGN on its md5. Carry chain valid under gate_check L742-763 and L990-1031.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=D4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=7f2425ab1416f160ac78f567f01c947a items=R-H00
+CARRY-TO-RUN-NOTE: tm5 W-D7 (when XNOISE-DOMINATED, read at t7 = 2.36, not 2); km3 W11 (print an effective dof for n-hat), W12 (say how Var_jk of a cost built from a jackknife SD is computed), W13 (say which cost inputs are saved; only the x groups, so z'_c needs a GPU rerun); active W-F1 (any nan/inf word in the gated log halts the plan), W-F2 (file the new mathematics to theory/inbox if tm5 asks); tm5 W-D4..W-D6 as applied in rev 2.5.
+NEXT: gated code worker for rev 2.5 (code_r25, from the installed d4_onestep.py adc97393 / run_d4.sh baabf9bb): noise-cost-corrected z' with delete-one jackknife bias and variance of D_A3 - D_A2, per-size noise from group-mean spreads with stated dof, x saved on 8 x 128-sequence groups, end-to-end wrapper smoke; then cam's code audit, tm5's R-H1b, and the RUN lines. Stage 2 stays held for BESTGAIN.

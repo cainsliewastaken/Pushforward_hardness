@@ -219,3 +219,11 @@ cm W20, routing at column 0 under the SCORED label it routes (OH1v4_theory.md L2
 MISS-ROUTED: oh1v4_T6_bias | no task: CE why (why bias_lw missed) is provisionally the comparator (one-sided margin +0.0108, two-sided +0.0022 vs 0.003; result note rev 1.2 c5e83e08 L19–23); no saved data decides it two-sided (SE across 3 seeds, dof 2); deciding needs new CE seeds (GPU); no next decision reads bias_lw (OHCE's early result routed to BESTGAIN, D4) | revive: a design or readout that relies on bias_lw, or new CE seeds of OH1 v4
 CONSOLIDATED: PENDING (knowledge km3 delta on c5e83e08: L20 matched-averaging values from match_out.txt 7bd98f9d, R-H12; theory tm5 PASS 629f9bc and closed cm PASS da0d052 are on c5e83e08; active PASS above)
 CARRY-TO-RUN-NOTE (open wording; no runs; task ends at consolidation): cm W19 (= W-A7), W-A6.
+
+## Consolidation, result note rev 1.2 (active_admin:am4 fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: 2383f80 FRAME_DIFF: read
+Rows on c5e83e08563a4faac8b562f826b4a185 (CONTRACT L196), all signed directly on it, no carry: theory tm5 ROW PASS (T6BIAS_theory.md L306, 629f9bc); closed cm ROW PASS (T6BIAS_closed.md L446, da0d052); knowledge km3 ROW PASS (T6BIAS_knowledge.md L256, 37ecd2e); active am4 R-H00 and ROW PASS (L215, L217, 69f4c73).
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=T6BIAS role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H00
+TASK END: T6BIAS | result from saved logs; no runs; routing lines in place (OH1v4 oh1v4_T6_bias MISS-ROUTED; MSE → T6BIASMSE)
+CARRY-TO-RUN-NOTE: W-A6 (two-sided margin +0.0025 from unrounded inputs, not +0.0026); W-A7 = cm W19 (mark the rev 1→1.1 "fixed in advance" CHANGES entry superseded); km3 K-W15 (give match_out.txt's path at L20), K-W16 ("moves d by < 0.002" is +0.0021 for the matched median).
