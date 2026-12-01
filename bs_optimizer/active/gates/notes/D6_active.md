@@ -141,3 +141,28 @@ RUN NOTE (carry items that bear on running):
 - Gain readings are conditional on the ppool estimator (open misses T6BIAS, BESTGAIN): no design conclusion from D6's gains until those report.
 R-H00 RUN-CALL: PASS. The installed code is the audited code; the RUN lines are the contract's RUN PLAN (CE, seed 5, states 150/500); runs= binds them.
 SIGN gate=D6 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=0f3c239537c687e4583c94e75363c623 runs=979dfb19bb40415c57a34285c07e3072 items=R-H00
+
+## RUN-CALL re-check and re-sign (active_admin:am4 fork, 2026-11-30; am3 retired at aaa1c03)
+RULES_AT: 7d8eaea HEAD: 17770ce FRAME_DIFF: none
+Checked independently (am4 did not write the am3 block above):
+- Install: bench/d6_onestep.py md5 3798cd92db19f40ff355d1a233ea1d10 and bench/run_d6.sh md5 3ff2f3347f51a3a70dbdcfe3477b026f (mode 755) equal $SCRATCH/hn_logs/held/D6/code_r46b/bench_d6_onestep.py and run_d6.sh, the files of D6_code.md's code_r46b delta CODE PASS. PASS.
+- RUN lines: the two RUN lines match the contract's RUN PLAN (rev 4.6, md5 0f3c239537c687e4583c94e75363c623, L33–L41): CE, seed 5, rate 0.025 (F1c), K 600, states 150,500, replay then onestep on the saved states; no MSE line (contract L5, L42). run_d6.sh refuses YLOSS other than ce. PASS.
+- Markers: every pass/stop string of the PLAN is printed by the installed code (REPLAY OK k=10,20, STATE MATCHES F20, STATE SAVED, ALLDONE, ONESTEP DONE, BRANCH CE, REFERENCE MD5 OK, REPLAY MISMATCH, STATE MD5 MISMATCH, INVESTIGATE, OVERLAP in d6_onestep.py; PROVENANCE UNCHANGED/CHANGED, ABORT, D6 OK in run_d6.sh). PASS.
+- runs md5: under the v5.1 digest (RUN lines only) 979dfb19bb40415c57a34285c07e3072, as am3 and cam wrote. Gate v6 rev4 (installed 258390b) adds the column-0 PLAN/PASSMARK/PLANLOG lines to the digest (gate_check.runs_md5(runs, plan_lines)), so the am3 SIGN and cam's CODE SIGN (runs=979dfb19…) no longer match; the digest below includes the v6 plan lines added here.
+- v6 plan: am3's PLAN line uses "->" with prose, which v6 splits on ">" into non-labels; the v6 lines below (last PLAN line counts) encode the contract's order item 4 → item 5 as a code rule: d6_onestep_ce_s5 starts only after d6_replay_ce_s5 ended exit=0 with its whole-line pass marker "D6 OK" (run_d6.sh L90, printed only after the provenance check) and no stop marker. Login-CPU items 1–2 and check_repro stay before the replay, outside the gate (coordinator, login node).
+- R-H0p on the RUN NOTE: capped steps "cap-set (at 0.999·ρ̂₂₄ …; may have left R)", never "inside R" (the code's INVESTIGATE line says "unclassified, never \"inside R\""); gains are stand-ins (ppool shadow) with "no design conclusion from D6's gains until those report" (T6BIAS, BESTGAIN): an interim test, disclosed and conditional (CHARTER §5.4). R is not the decision's object (CHARTER L401). PASS.
+- Decision value (R-H00): the RUN lines are the contract's plan for its decision (whether the D4 line carries the GN-diagonal transport term, CE now); one seed, preliminary, login-GPU lane, ~5–10 min. PASS.
+- Active row on 0f3c2395 (R-H0a–c Needed? block present and checked against L12–L16; R-H5 Lookups L44–L47; R-H6 M2/O4/MEMORY_GAIN Thm 5/T0 cited; R-H8 predictions as numbers L25–L27, cost in flops and wall L29–L32; R-H10 login-GPU lane via runq with gate; R-H13 check_repro before the replay; R-H14 new item; R-S3 one seed, two labels). PASS; re-signed by am4 so the active note has one signer name (gate v6 refuses a note signed by more than one name).
+- Consolidation: theory tm5 ROW PASS on 0f3c2395 (with code md5 3798cd92, wrapper 3ff2f334); closed cm (0611cf4e) and knowledge km2 (2ca176f8) carried by the CARRIED line for 0f3c2395 (roles=knowledge,closed) above, bound by the am4 SIGNs below. ALL_FOUR_PASS.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1744_active-admin_D6-GN-diag-transport-rev4.6.md | Synthetic bench, CE now; MSE after MSEgap (no MSE RUN line in this contract).
+PLAN: d6_replay_ce_s5 > d6_onestep_ce_s5
+PASSMARK: d6_replay_ce_s5 | D6 OK
+PASSMARK: d6_onestep_ce_s5 | D6 OK
+SUPERSEDES: am3 SIGN in the RUN-lines block above (signed after am3's retirement at aaa1c03); cam's CODE SIGN must be re-signed with the runs= below.
+R-H00 RUN-CALL: PASS
+R-H00: PASS
+SIGN gate=D6 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=0f3c239537c687e4583c94e75363c623 runs=6d2c3f80c548c35f1d567672f406be56 items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=D6 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=D6 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H00
