@@ -123,3 +123,8 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P7i2 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=576d895d6114c80ccf391c4a8eb87290 items=R-H0b
 ROW: PASS
 SIGN gate=P7i2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=576d895d6114c80ccf391c4a8eb87290 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+(format only, knowledge_admin:km3, 2026-11-30; no verdict change: the counted quote of a knowledge file the audit relied on, the p7r5_item2 RUNS row, knowledge/RUNS.md L447)
+QUOTE: bs_optimizer/knowledge/RUNS.md | P7 rev 5.1 item 2, CE, published SOAP 0.025, seed 5, states k 500/550 (rule) and 400 (reported)
+(format only, knowledge_admin:km3, 2026-11-30, coordinator yes: decision text changed by wording in rev 1.4; no verdict change, no re-audit)
+DECISION: what DERIV's refresh L and operator-lag valuation use as the size (E11's ê(L)) and cost of a lagged operator estimator, from u_L(δ) by CG on G_{k−L} + δI at k = 500, L ∈ {0, 5, 10, 30}.
