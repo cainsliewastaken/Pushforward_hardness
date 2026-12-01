@@ -132,3 +132,9 @@ ROW: PASS
 SIGN gate=T6BIAS role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=1d91e18aa9db472e640ec5395884c68d items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CONSOLIDATED: PENDING (theory tm5 on S5, closed cm on S4, knowledge km3 on gap_low; no earlier signature carries: every change touches theory, closed or knowledge)
 AUTHOR: active_admin:am4-proposer (fork) — restates L101 in the proposer-id form of L5 (am3-proposer), so the proposer fork and the non-writer row fork above stay distinct ids; same proposer fork, no content change
+
+## Rev 1.5 (proposer fork, am4-proposer, 2026-11-30 18:24)
+RULES_AT: 7d8eaea HEAD: fbd5bfb FRAME_DIFF: none
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1824_active-admin_T6BIAS-corrected-readout-rev1.5.md md5 21c51025a6e99698e7f486db1f213bb8
+AUTHOR: active_admin:am4-proposer (fork)
+Proposer checks: R-H0p on rules 1–4 (signed reading; estimator bias against its own Thm 3(i) target, not the theory gain; MSE not the reader; cut-offs labelled conventions with the carried share independent of them); Needed? block re-checked against theory/ (MEMORY_GAIN Thm 3), knowledge (RUNS, OHCE fact 9f4f9109), closed (none).
