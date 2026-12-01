@@ -12,6 +12,8 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - Every fact except F1c and F14–F17 is from one seed (seed 5), so it is preliminary; F4, F6 and F7 are also from one state, and F8 from one draw per state [F4, F6, F7, F8, F14, F16].
 - F18 and F19 are from one seed and one state (CE θ_150, rate 0.025), and F20 from one seed and two states (θ_150, θ_500), preliminary; their region is the root-test estimate of R at order 32, not R [F18, F19, F20].
 - F10–F13 are from one seed and one state (CE θ_150, the tuned rate 0.025), so they are preliminary; they are the first root-test facts [F10, F11, F12, F13].
+- Under the one-step measurement rule (theory/ESTIMATORS.md E12), F18–F20's one-step decreases have no SE over F's sequences, so every comparison read from them is not decided under E12; F8's, F11's and F12's ratios to SOAP's decrease are a readout only [F18, F19, F20, F8, F11, F12].
+- E12's default resolvability floor for a one-step decrease is KG1's, about 1e-4 nat (a contract parameter) [KG1].
 
 ## Strengths (measured)
 
@@ -30,14 +32,14 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - CE, rate 0.02, from step 505 (preliminary): SOAP's steps are too short; `s_line` is 1.9 up to 8, the grid top [F3].
 - MSE, rate 0.01, steps 25–105 (preliminary): `s_line` 0.017–0.47, so the step was 2–60× longer than its line optimum [F3].
 - MSE 300 (one draw, preliminary): SOAP's own one-step decrease was negative [F8].
-- At CE states, directions that use more data get many times SOAP's one-step decrease (one draw per state, preliminary): `soapP_L` 6.1 / 70 / 21 / 29 and the stand-in `lbmin` 9.3 / 107 / 37 / 46 at CE 50 / 150 / 300 / 500 [F8].
+- At CE states, directions that use more data get many times SOAP's one-step decrease (one draw per state, preliminary): `soapP_L` 6.1 / 70 / 21 / 29 and the stand-in `lbmin` 9.3 / 107 / 37 / 46 at CE 50 / 150 / 300 / 500; these ratios are a readout only under E12 [F8].
 - Caveat on that line: the 1024-sequence gradient behind `soapP_L` and `lbmin` uses 32× the data, which memory does not give, and `lbmin` is capped by the linearised estimate of R, so it is not the best step [F8].
 - At CE θ_150, rate 0.025 (preliminary): SOAP's one-step decrease is 3.616e-4 nats on F on the TF32-drawn sets of F13, and 3.2356e-4 on the FP32-drawn sets of F18; its change on D (+1.3e-5 / −2.97e-6) has no reliable sign [F13, F18, KG2].
-- At that state, directions on 1024 sequences capped at 0.999 of the linearised edge lower $L_F$ far more. The capped `ceiling` step lowers it by 0.10764 nats (297.7× SOAP's, the A1 K4 definition, not the F8 quantity) and pcg2 by 0.0940 (260.0×). Neither point has been checked against R (exact source zeros), and both use 32× the data [F11, F12, F8].
+- At that state, directions on 1024 sequences capped at 0.999 of the linearised edge lower $L_F$ far more. The capped `ceiling` step lowers it by 0.10764 nats (297.7× SOAP's, the A1 K4 definition, not the F8 quantity) and pcg2 by 0.0940 (260.0×); the ratios are a readout only under E12. Neither point has been checked against R (exact source zeros), and both use 32× the data [F11, F12, F8].
 - Those ratios are large partly because SOAP's decrease at this state is small; the absolute decreases are the headline numbers [F13].
 - One state (preliminary, log not saved): the component of $m-\bar g$ along $\bar g$ is −1% to −8% of $|\bar g|$ per tensor, which F4 reads as staleness [F4].
 - MSE failures in time (one seed per pair, preliminary): the failing run stays on the early plateau, for example seed 6 at 100.04 against 36.07 at step 100, with no upward move in steps 10–150, and the failure is not monotone in the rate (seed 5: 10.9529 at 0.03, 14.5319 at 0.02) [F14].
-- At CE θ_150 (preliminary), SOAP's one-step decrease on F is 3.2356e-4 against 0.10045 at the lowest-$L_D$ point found inside the root-test estimate, a ratio of 0.0032; that run was INCONCLUSIVE [F18].
+- At CE θ_150 (preliminary), SOAP's one-step decrease on F is 3.2356e-4 against 0.10045 at the lowest-$L_D$ point found inside the root-test estimate, a ratio of 0.0032 (a readout only); that run was INCONCLUSIVE, and with no SE over F the comparison is not decided under E12 [F18].
 
 ## Other measurements (preliminary)
 
@@ -55,8 +57,8 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - CE, tuned rate, 3 seeds: the line optimum along SOAP's own step (a stand-in, membership in R not checked) exceeds the step from $k_x$ 495 on at every seed; the summed one-step estimate $G_{\rm tail}$ ÷ floor is 0.0342 / 0.0336 / 0.0382 [F16].
 - Taking each step from 495 on at its one-step line optimum on fresh data raised the end loss: 1.3650 against 1.3604 (seed 5) and 1.3543 against 1.3486 (seed 7); seed 6 is not admissible [F17].
 - At SOAP's own step at θ_150, the order-1 series misses the real loss by 3.21e-4 and order 2 by 3.20e-6 [F19].
-- The ladder's order-1 rung lowers $L_F$ by 0.08980; orders 2 and 3 accepted no step from it, so the stop rule was not met [F19].
-- At CE θ_150 and θ_500 (1 seed), the information part of the one-step split is 0.06358 and 0.01931 nats against an operator part of 0.001126 (undetermined in sign; corner c is a stand-in) and 0.002847; the memory share is 0.954 in nats, 0.92–0.97 over corner c's uncertainty [F20].
+- The ladder's order-1 rung lowers $L_F$ by 0.08980; orders 2 and 3 accepted no step from it, so the stop rule was not met; with no SE over F, comparisons with this decrease are not decided under E12 [F19].
+- At CE θ_150 and θ_500 (1 seed), the information part of the one-step split is 0.06358 and 0.01931 nats against an operator part of 0.001126 (undetermined in sign; corner c is a stand-in) and 0.002847; the memory share is 0.954 in nats, 0.92–0.97 over corner c's uncertainty; with no SE over F, the information-against-operator comparison is not decided under E12, and the share is a readout only [F20].
 
 - Cheap estimates of the edge against the order-32 pool-and-batch root test (estimate-relative, 1 seed, 5 states): on CE, k32 on the batch stays within [1/2, 2] at all 40 points (max 1.829); on MSE, along SOAP's step k32's median is 1.00 and max 4.532, while along the Gauss–Newton direction it reaches 75.84 at early states [F21].
 

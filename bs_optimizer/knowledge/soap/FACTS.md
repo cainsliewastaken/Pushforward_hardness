@@ -178,6 +178,8 @@ Notes:
 - F8's points were not root-tested. At CE θ_150, rate 0.025, 0.999 of the linearised edge along the pcg2 direction lies outside the root-test estimate ($\hat\rho_D$ 0.839 / 0.839 at orders 24 / 32). Along `ceiling`'s step, the position is undetermined (1.0125 / 0.9184) [F12]. So the qualifier "inside the *estimated* R" matters, and F8's ratios may include steps beyond R. Whether they do at F8's own states, against R from the exact source zeros, is task A1-T-rootlin (rescoped).
 - F11 is a different quantity from F8's `lbmin` column (decrease at the capped `ceiling` step on $F$, no line optimum; rate 0.025; seed 31003). F11's 297.7 and F8's 107 at CE 150 must not be read as a change.
 
+(Label, knowledge admin km3, 2026-11-30, E12): every value in F8's table is a ratio to SOAP's one-step decrease, from one draw per state with no SE over F's sequences. Under theory/ESTIMATORS.md E12 (a) item 4 a ratio is a **readout only**, never a decision term; a comparison against a threshold is decided only by the paired contrast Z = N − c·Dn over F with its SE, after E12 (d)'s resolvability test [KG1]. The numbers are unchanged.
+
 ## F9. $\eta p\lambda$ per direction along SOAP (measured; the maximum is noise-inflated)
 
 Here $\eta p$ is SOAP's per-direction step size and $\lambda$ an estimate of diag G in SOAP's basis from 4 sampled-output readings (a stand-in for the Gauss–Newton diagonal) (diag audit S2).
@@ -311,6 +313,7 @@ Scope:
 - A6 may reuse F11 only if A6 adopts this definition.
 - The denominator is small (F13).
 - **Set label (knowledge admin, 2026-11-29; KG2):** D and F here were drawn with TF32 on (the F13 path). Every loss and decrease in F11, and the ratio 297.7, belong to that path; none is divided by or compared with an F18–F20 number until KG2 is settled.
+- (Label, knowledge admin km3, 2026-11-30, E12): the ratio 297.7 is a **readout only** (theory/ESTIMATORS.md E12 (a) item 4); the decreases 0.10764 (F) and 0.2104 (D) are point values on one draw of D and F with no SE over F's sequences. The numbers are unchanged.
 
 ## F12. Root-test estimate ρ̂ against the linearised edge (measured; CE θ_150, rate 0.025, on $D$)
 
@@ -327,6 +330,7 @@ The rows are the points. The columns are the largest linearised per-source rate 
 - L-BFGS on $L_D$ from 0, from $d_{\rm SOAP}$ and from the `ceiling` start left the root-test estimate within its first 25 iterations at every run: $\hat\rho_D$ 0.20–0.21 at both orders, with $L_D$ 2.265 / 2.269 / 2.159 and the gradient at 0.54–0.71 of its start.
 - The lowest point inside the root-test estimate among those tested is the zero step. That is an artefact of checking only every 25 iterations, not a fact about the best step.
 - *Interpretation (open, one state, task A1-T-rootlin):* the linearised estimate tracks the root test at SOAP-sized steps and lies beyond the root-test estimate near the edge along pcg2. F2's order-8 batch values went the other way.
+- (Label, knowledge admin km3, 2026-11-30, E12): the ratio 260.0× SOAP's decrease is a **readout only** (theory/ESTIMATORS.md E12 (a) item 4); the pcg2 decreases (0.0940 on F, 0.1627 on D) are point values on one draw of D and F with no SE over F's sequences. The numbers are unchanged.
 
 ## F13. SOAP's one-step decrease at CE θ_150, rate 0.025 (measured)
 
@@ -433,6 +437,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 - SOAP's decrease on F ÷ that of the lowest-$L_D$ point: 0.0032.
 - Every solve stopped on "3 reverts in a row" (8, 19, 3 and 7 iterations).
 - **Difference with F13 (same state, same set seeds; probable cause in KG2: TF32 off at F18's draws, on at F13's):** here θ's $L_D$ / $L_F$ are 3.040952 / 3.045070 and SOAP's decrease on F is 3.2356e-4 and on D 2.97e-6 (a decrease); F13 has 3.041658 / 3.045327, 3.616e-4, and an increase of 1.3e-5 on D. The root-test values along SOAP's step agree with F10: ρ̂32 to 5 digits (2.44652 against 2.44649), ρ̂24 to 4 (2.56028 against 2.56017). Until this is explained (different set draw, cast or evaluation path), F13 and F18 are not to be read as the same measurement. Also seen in F19 (same code path). *Note (2026-11-29):* F20 reproduces F18's θ_150 values in the same code path (θ $L_D$ 3.040952, $L_F$ 3.045070; SOAP's decrease on F 3.2356e-4).
+- (Label, knowledge admin km3, 2026-11-30, E12): the one-step decreases above are point values on one draw of D and F, with no SE over F's sequences. Under theory/ESTIMATORS.md E12 (a) and (d), every comparison read from them (the order of the solve ends, SOAP's decrease against theirs) is **not decided under E12** until an SE over F exists. The ratio 0.0032 is also a readout only (E12 (a) item 4). SOAP's decrease on D, 2.97e-6, is below the KG1 floor, so it is indeterminate (E12 (d)). The numbers are unchanged.
 
 ## F19. The order-n series at SOAP's own step, and the order-1 rung of the ladder, at CE θ_150 (measured; A1 stage 2, reference-free run)
 
@@ -455,6 +460,8 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 - SOAP's decrease on F ÷ $d_{(1)}$'s: 0.0036. Series check at SOAP's step and at the rescaled F18 point: pass; at the F18 point itself the gate does not apply (rate 0.937).
 
 *Interpretation (open, one state):* at SOAP's own step the order-1 series misses the real loss by 3.21e-4 nats, about the size of SOAP's decrease on F, while order 2 is within 3.2e-6. The theory admin compares this with its v3 notes.
+
+(Label, knowledge admin km3, 2026-11-30, E12): the ladder's one-step decreases (0.14059 on D, 0.08980 on F) and SOAP's decrease on F are point values on one draw of D and F, with no SE over F's sequences. Every comparison read from them, including the ratio 0.0036 (a readout only, E12 (a) item 4), is **not decided under E12** (theory/ESTIMATORS.md E12 (a), (d)) until an SE over F exists. The series values Φ_n − L_D at SOAP's step are evaluations on a fixed D, not one-step decreases compared across draws, and this label does not cover them. The numbers are unchanged.
 
 ## F20. SOAP's one-step decrease split into information and operator at CE θ_150 and θ_500 (measured; A1 stage 3, P2)
 
@@ -494,6 +501,8 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 - **Consistency flag (probable cause in KG2: TF32 on in `a1late_state.py`'s draws, off in the stage-3 path):** at θ_500 the stage-3 code gives $L_D(\theta)$ 2.548147 and SOAP's decrease on D at s = 1 6.56e-4. `a1late_state.py` gives 2.549817 and 6.07e-4 at the same state and D seed. This is the same kind of code-path difference as F13 against F18; it is not explained.
 
 *Interpretation (open, 1 seed, 2 states):* at both states, most of what the step could gain over SOAP's one-step decrease comes from replacing its first moment with the full-data gradient (the information part). Whether replacing SOAP's preconditioner with an order-1 Gauss–Newton solve adds anything is not established here: at θ_150 the operator comparison is edge-bound and read through corner c, a stand-in; at θ_500, with good information, d − b is 0.00606 (X > 0). Both full-data corners reach the region's edge or stay near it. F17's caution applies: one-step gains do not predict end-loss effects.
+
+(Label, knowledge admin km3, 2026-11-30, E12): the corner decreases are point values on F with no SE over F's sequences, and so are I, O and X built from them. Under theory/ESTIMATORS.md E12 (a) and (d), every comparison read from them (I against O, "the information part above the operator part", d − b) is **not decided under E12** until an SE over F exists. The memory share 0.954 is a ratio and a readout only (E12 (a) item 4). O at θ_150 was already undetermined in sign. The numbers are unchanged.
 
 ## F21. Cheap estimates of ρ(u) against the order-32 pool-and-batch root test, along SOAP's step and the order-1 GN direction (measured; P1 rev 12.2)
 
@@ -587,6 +596,8 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 ## KG1. The 1024-sequence set D is used as "the data" and has never been checked as such (open)
 
 F10–F13 and F18–F20 minimise or evaluate on $D$, 1024 fresh sequences (seed 31001), and score on $F$, 2048 (seed 31002); F8's `lbmin` and `soapP_L` use 1024 sequences. Charter §2 lets "a large fixed set stand for the data", but no fact measures how much the decreases change with another draw of D or F. Signs at the 1e-5 level differ between code paths (F13: $L_D$ rises by 1.3e-5 at SOAP's step; F18: it falls by 2.97e-6), so the sampling floor is at least that size. **What would settle it:** the same quantities with 2–3 other draws of D and F (or a per-sequence bootstrap of the saved losses), reported as a spread beside each number. Until then, differences below about 1e-4 nats in F10–F13 and F18–F20 are not read.
+
+(Label, knowledge admin km3, 2026-11-30, E12): theory/ESTIMATORS.md E12 (d) takes this floor as its default. A one-step mean decrease is resolved only if D̄n > 0, D̄n ≥ 2 SE(Dn) and D̄n ≥ a floor; the floor is a contract parameter, by default about 1e-4 nat (citing this gap). Otherwise the outcome is "indeterminate". KG1 itself stays open: the floor is a convention set from code-path sign differences, not a measured spread of another draw of D or F.
 
 ## KG2. The F13 path and the F18/F19/F20 path give different losses at the same state and set seeds (open)
 

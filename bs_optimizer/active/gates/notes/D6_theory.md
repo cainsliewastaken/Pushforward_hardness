@@ -511,3 +511,41 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=D6 role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm4 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0a
 ROW: PASS
 SIGN gate=D6 role=theory rule=ROW verdict=PASS by=theory_admin:tm4 contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+## R-H1b TRACE (rev 4.6 code) — theory_admin:tm5 (fork), 2026-11-30, requested by code_auditor:cam (coordinator standing permission)
+RULES_AT: cb34432 HEAD: cd747be FRAME_DIFF: none
+Code traced (md5 verified): $SCRATCH/hn_logs/held/D6/code_r46/bench_d6_onestep.py 67440575a9a4bcf105dd70887a87dd00 (staged as bench/d6_onestep.py); TRACE.md 7d2fe255…, RUN.md 07b81fa1… (read, not relied on). Imports read at oh1.py 7a18b61a (L336–435), bso.py 6e264a04 (uGu L80–88, sampled_vector L70–77). Contract 0f3c239537c687e4583c94e75363c623. Smoke $SCRATCH/hn_logs/held/D6/smoke_r46/ (SMOKE=1, labelled not usable). My probe: $SCRATCH/hn_logs/held/masters/theory5/D6r46_trace/rhoT_probe.py (5648ac19…), output rhoT_probe_output.txt (8ff445ed…), login CPU, seconds.
+RULINGS: L21 "No frozen-kernel statements." — T0/guard and ρ_T are labelled [truncation: frozen at θ_k] design guards, not theory (contract L18); obeyed. L23 "No distributional form" — the crossed SE is a moment identity; obeyed. L191 — no multi-step claim read; obeyed.
+
+| theory quantity (statement) | code (file:line) | verdict |
+|---|---|---|
+| prior (a) m̂_{t−1} = exp_avg/(1−β₁^s), s = state["step"] (contract L21; km2 W6) | replay L214–215 (before opt.step, current reading not in exp_avg); onestep L417–418 | agree |
+| transport G̃d (DESIGN M2 T^(1), GN, diag in Q) | transport() L121–124 = λ·P(d); prior (b) L217–221; one-step Tk L436; U0 smoke max rel 2.99e-16 | agree (labelled truncation) |
+| G̃ held before batch t's reading (contract L21, oh1.py L467–474) | Tr at L217 uses st["lam_sh"]; update after, L234; one-step λ from seeds 62000–62003 only, L425–435, overlap check L448–449/L487 | agree |
+| diag G reading scale (E[(Ψᵀs)²]/N = diag G, CE H) | lam_reading L129 (Bh·T)·P(g)², g = ∇(z·s).sum()/(Bh T); L433–435 (B T); sampled_vector E[ssᵀ]=diag p−ppᵀ | agree (unbiased; 4-reading stand-in, labelled) |
+| ς̂² (E1, xsep, c_B=1/B, f=31) and ν, window, b_T, clip (MEMORY_GAIN Thm 3, §7) | Gq L208–209 at θ_t on separate sequences; ppool_record (oh1 L386–397) Ssig basis-invariant; ppool_gain called before record (L230, current reading excluded); g_at_T L137–146 = oh1 L356–364's b_T and clip | agree |
+| T*, T*/2, 2T* clipped, T2CLIP | save_state L282–290 | agree |
+| non-finite ν/ς̂² stop before ppool_record (W14) | L223–228 | agree |
+| O4 η* = −a₁/uᵀGu, a₁ = mix·u, uᵀGu batch GN (CE H) | L468–471; bso.uGu L80–88; Gv L320–328 same 1/N | agree (labelled stand-in) |
+| R estimate: root test order 24 on u/|u|, ρ = ρ̂/|u| (Thm 3.1) | L472–476 | agree; cap is 0.999·ρ̂ (RCAP L65): owner's labelled guard (CHARTER L171); W-T3 below |
+| crossed SE (S8) SE² = Var_i/64 + Var_s/2048 on z_{i,s} | crossed() L363–380; tables L499–503 (z = (D_b−D_a) − 0.05 D_a etc., per sequence); branch L599–613 | agree (exact identity, conservative by σ_e²/(IS); se_corr readout only) |
+| T0 item 2 block radius (transport: trace 1+w−a, det w(1−a); none: 1+w−(1−w)a, w) | block_radius L350–360 | agree |
+| guard: S-energy share with radius<1 at a_q = η*_i p̃_q λ̃_q, per batch at bwb's η*_i, ≥t on every batch, 90/95/99 → (C) if they differ | gshare L536–549 (η*_i = unclipped etas of bwb), final L611–613; S_q L458 = mean (ĝ−m−G̃d)²; S_null L554 | agree |
+| T0 item 1 recursion for ρ_T (readout) | Mapply L518–527: m' = w(m − ηG̃P̃m) + (1−w)Ge, e' = e − ηP̃m' | agree in form; G = batch GN on gsets[0] (W-T2) |
+| order-1 rescale check "gain ∝ w/0.9" vs the two measured gains (contract L21) | L616–617: compares rel_w = gain_w/dec_a(w_a) with rel_09·w̄_b/0.9 = gain_09·w̄_b/(0.9·dec_a(0.9)) | **MISMATCH** (C-T1) |
+
+Cam's points:
+1. **Guard reuse for the w = 0.9 branch.** branch("09") (L605) reads the same guard_t as branch("w"): the share at arm (b)'s η*_i with w_b. That is the contract's text (L6: "read per scored batch i at that batch's η*_i (arm (b), w_b)"); no separate guard for the 0.9 read is signed. Consequence: the guard term is identical in both reads, so "depends on the gain" (br_w ≠ br_9) can come only from the Z-tests, never from the guard — consistent with what that finding is meant to measure. The guard is not the stability of the b09 step itself (its η*_i differs; w drops out by T0 item 2, η* does not): the print must say so (W-T1). The 95% value: no branch rests on it (90/95/99 must agree, else C; L611–613) — R-H6 PASS; T0 is a design guard [truncation], not theory. PASS.
+2. **Crossed SE incl. the sequence error.** Computed as stated, on the per-sequence I×S tables (Var_s(column means)/S is the F-sequence error). First-order: none — Z^A, Z^B, dec_a are linear in z_{i,s}, the SE is an exact moment identity (conservative by σ_e²/(IS)). Where it breaks down: only the 2-SE normal reading with I = 64 batch means if per-batch decreases are heavy-tailed (e.g. a mix of cap-set and uncapped batches; binds are logged per arm, L486) — not a first-order failure; the ratio SE is labelled "[truncation: first order; not read]" (L575–577). PASS.
+3. **Transport and T0 diagnostics.** Transport as M2 T^(1) GN-diag, λ state timing as signed (table). block_radius = T0 item 2 exactly; t0check smoke reproduces 2, 3.714, 2, 38 and item 3's eigenvalue 1. ρ_T: the full 2P×2P map as T0 item 1, readout only, never read (L583). Smoke ρ_T is identical (1.13441) for η*_09, η_SOAP and no-transport at both states: my probe shows this is the 8-iteration smoke (NIT=8): at 8 its ρ = 1.134414 for η 0.0243 with and without transport, at 60 its 2.251 (with) vs 1.0014 (without), η=0 → 0.99997 (item 3's eigenvalue 1), η=1 → 129.7. So at the production NIT = 60 the readout separates η and transport as T0 predicts (smoke max a_q = 3.45 > 2 ⇒ a block radius ≈2.45 in the diagonal model). Not a bug; W-T2.
+
+Mismatch:
+- **C-T1 (CODE fix; not a contract change):** contract L21 "if the predicted and measured gains differ by more than a factor 2 ... 'depends on T' is reported 'not resolved'". The code (L616–617) compares gain/dec_a ratios, i.e. multiplies the contract's gain comparison by dec_a(0.9)/dec_a(w_a) (smoke: 0.040/0.052 and 0.039/0.055, a 23–29% shift), so resc_ok can differ from the signed rule. Fix: resc_ok on gains: pred_gain = gain_09 · w̄_b/0.9 vs gain_w (state by state, factor 2). The T*/2 and 2T* classification (L620–621) may stay on ratios as a labelled readout ("[truncation: order-1 rescale; dec_a at 0.9 as denominator]"), since dec_a at those weights is not measured. A finding for D4 ("depends on T") is read from this, so it is fixed before the run.
+WORDING (non-blocking, apply in the code note or print labels):
+- W-T1: GUARD/BRANCH print: "guard at arm (b)'s η*_i (w_b) for both reads; not the stability of the b09 step"; optionally log the share at b09's η*_i as a readout.
+- W-T2: RHO_T label: "G = batch GN on G̃ set 62000 (32 sequences) [stand-in for the full GN at θ_k]"; print the last-half log-growth spread as a convergence readout.
+- W-T3: steps at the 0.999·ρ̂₂₄ cap are labelled "cap-set (at 0.999·ρ̂₂₄)" (CHARTER L175); the contract says "capped at the root-test R estimate".
+- W-T4: block_radius at a_q = 0 can round to 1 ± 1 ulp; the 'disagreements' count (L543) detects it; treat a_q == 0 explicitly as outside.
+Smoke vs prediction (R-H7): all numbers are SMOKE=1 (K=40, states 12/20, 2 batches, F=64) and labelled not usable; none is compared with tm4's θ_150/θ_500 predictions (g_a 0.556/0.288 at k=12/20 vs 0.05–0.2 at θ_500, T* 10/8 vs 30–150, are early-state smoke values). Markers: TRANSPORT UNIT OK, T0 DIAG OK, ALLDONE replay, ONESTEP DONE, STATE MD5 MISMATCH on the negative test (exit 1). No stop marker. Nothing stops the plan on theory grounds once C-T1 is fixed.
+R-H1b: FAIL
+SIGN gate=D6 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=0f3c239537c687e4583c94e75363c623 code_md5=67440575a9a4bcf105dd70887a87dd00 items=R-H1b

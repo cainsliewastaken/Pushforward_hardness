@@ -14,7 +14,7 @@ Every fact summarised here is single-problem: one synthetic teacher-sequence ben
 
 ## What the facts say about the step (findings, not rankings)
 
-- Where SOAP's one-step shortfall comes from (CE, 1 seed, θ_150 and θ_500, preliminary): replacing its first moment by the full-data gradient gives the information part 0.06358 and 0.01931 nats; the operator part is 0.001126 (undetermined in sign; corner c is a stand-in) and 0.002847; the memory share is 0.954 in nats [F20].
+- Where SOAP's one-step shortfall comes from (CE, 1 seed, θ_150 and θ_500, preliminary): replacing its first moment by the full-data gradient gives the information part 0.06358 and 0.01931 nats; the operator part is 0.001126 (undetermined in sign; corner c is a stand-in) and 0.002847; the memory share is 0.954 in nats; with no SE over F, this comparison is not decided under E12 (theory/ESTIMATORS.md), and the share is a readout only [F20].
 - How R constrains SOAP's own step (CE θ_150, tuned rate, preliminary): it sits inside the root-test estimate of R (an estimate, not R) at $1/\hat\rho$ 0.3906 / 0.4087 on D at orders 24 / 32 [F10].
 - The full-data corners of that split reach the edge of the region estimate or stay near it, so at θ_150 the operator comparison is edge-bound [F20].
 - At SOAP's own step the order-1 series misses the real loss by 3.21e-4 nats and order 2 by 3.20e-6 [F19].

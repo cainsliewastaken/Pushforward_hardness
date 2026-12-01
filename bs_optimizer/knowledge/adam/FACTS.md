@@ -22,6 +22,8 @@
 
 *Interpretation (open):* on CE, Adam's step is often short of its line optimum at this rate. On MSE it is not consistently short: `s_line` is below 1 at steps 25, 65, 145, 225, 285, 325, 345, 365, 385, 425 and 565 (*corrected 2026-11-29 from `mse-adam-0.003.log`, md5 19f25791…: the list omitted 225, 325, 385, 425 and 565*).
 
+(Label, knowledge admin km3, 2026-11-30, E12): `frac` is a ratio of one-step decreases on fresh data, one draw per state, with no SE. Under theory/ESTIMATORS.md E12 (a) item 4 it is a **readout only**, never a decision term. The numbers are unchanged.
+
 ## AF2. Measured gain (pooled per tensor; prior = Adam's first moment; from step 105 on)
 
 - **CE:** 0.038–0.241.
