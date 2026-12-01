@@ -121,3 +121,26 @@ CONTRACT: bs_optimizer/active/inbox/2026-11-30_2018_active-admin_P7i2-lag-conver
 AUTHOR: active_admin:am4-proposer (fork)
 DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), read at one new state under a rule fixed before its data.
 Proposer checks: R-H0p — the decision object is E11's ê(L) of a labelled stand-in u_L(δ) (CHARTER L393), δ and tol truncation parameters; no theory object treated as a design option; k = 500 not re-read (post hoc); 0.2 disclosed, decision conditional on it. Needed?: R-H0b searched RUNS, P7/P7i2 notes, bso_P7r5_item2, bso_P7i2: no damped ê at k = 400. Not signed (proposer).
+
+## P7i2 rev 1.5 — active row (active_admin:am4 fork, 2026-11-30; not the proposer fork)
+RULES_AT: 7d8eaea HEAD: 454bd3e FRAME_DIFF: read (CHARTER/SWARM_SETUP 2026-11-30 additions: one GPU node; one theory admin; self-dependent estimates flagged then judged; restart ~400k; none changes this audit)
+Contract checked: bs_optimizer/active/inbox/2026-11-30_2018_active-admin_P7i2-lag-convergence-why-rev1.5.md md5 1b276ac94b72b0848569c2635efb4a59 (rev 1.4 76185804 for the diff).
+CHANGES check: items 1–5 STRUCTURAL and 6–7 WORDING are correctly classified against the 1.4→1.5 diff (rule, state, τ pair, cost/plan, Decision outcomes are structural; W13 moved into Method 4 is the rule already implemented in code_r16 and ruled by tm5, so wording). No unlisted structural change found.
+- R-H0p: PASS. "Choosing the rule after seeing k = 500's result and then applying it there would be post hoc." (L19) — k = 500 cited as descriptive only; u_L a labelled stand-in (L53, CHARTER L393); δ, tol, caps stated as truncation parameters; cap-set and timeout legs read unresolved (L18, L59); no reference treated as a bar; per-step cause (target: τ = 1e-4 measured the damping) leads (L3).
+- Decision value (R-H00): PASS on decision value and precision ("ê(L) to ±0.05 absolute", L12); effort label see W-K2.
+- R-H6: FAIL (STRUCTURAL, F-K1). R-H6(c): the decision depends on an underived constant. L12: "0.2 is P7 rev 5.1's interim threshold, disclosed, not derived; the decision is conditional on it." and L9: "DERIV may carry a labelled interim: "lag L admissible where ê(L) < 0.2 at k = 400"". Rev 1.4 used the side of 0.2 only as precision; rev 1.5 (CHANGES 5) makes DERIV's admissibility read off 0.2. Same class as D4 F-E1 and D6 rev 4.7's 25% (both blocked). Fix (either): (a) DERIV reads ê(L) itself with its ±0.05 interval and values the lag by E11 (tm5's P7i2 ruling: "DERIV can value lags by E11 now"), the side of 0.2 kept as a printed label that decides nothing; or (b) derive the 0.2 threshold (e.g. from DERIV's per-flop valuation of a refresh) and cite it. The admission threshold 0.05 PASSES: it is the stated precision (L12), so admission = "baseline error within the decision's precision" (derived from the precision, not a free constant). κ = 3 PASSES (class decides nothing, L31).
+- R-H0a–c / Needed?: PASS. "No damped u_L(τ) or ê(L, τ) exists at k = 400." (L23); k = 400 chosen over k = 300 with reason (item 2 defines ḡ and the replay there); R-H0c cites rev 1.4 without repeating it.
+- R-H5: PASS (Lookups L52–56; "cited, not repeated, not re-read").
+- R-H8: PASS (predictions left to the theory admin's note, L34; cost in wall and flops, L37–40).
+- R-H10: PASS. Two labels (L45); per-label wall bounded by the code's 60-min lane deadline (code_r16 p7i2.py L25, L100, L275–281: "timeout, unresolved (60-min lane limit)"), so each label ≤ ~1 h; GPU on the one GPU node, CPU smoke on login05 (L41, L44); wrapper sources wrap_common (L41). W-K1 below.
+- R-H13: PASS (check_repro in the pre-run, L44).
+- R-H14: PASS (new state, new rule, new τ pair; L56).
+- R-S3: PASS.
+WORDING (non-blocking): W-K1 L40 says t6 is "cap-bounded … ≈ 94 min"; say the code's 60-min deadline bounds each label and that legs past it read unresolved, so the cap-bound is not the label's wall. W-K2 L13 "Effort: small" with ≈ 80 GPU-min expected: call it medium, or say "small in code, ≈ 80 GPU-min". W-K3 L38–39: state that t3's L order (0, 10, 5) puts L = 5 last, so a timeout drops the L that counts on its tol stop alone (W11).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_2018_active-admin_P7i2-lag-convergence-why-rev1.5.md | Choosing the rule after seeing k = 500's result and then applying it there would be post hoc.
+R-H00: PASS
+SIGN gate=P7i2 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H00,R-H0p
+ROW: BLOCK
+SIGN gate=P7i2 role=active rule=ROW verdict=BLOCK by=active_admin:am4 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CARRIED: none (structural revision; every role re-checks its area).
+CONSOLIDATED: PENDING (active BLOCK F-K1 R-H6(c); theory tm5, knowledge km3, closed cm on 1b276ac9)
