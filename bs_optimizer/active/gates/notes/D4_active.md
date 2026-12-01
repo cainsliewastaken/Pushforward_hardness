@@ -118,3 +118,16 @@ Checked independently:
 - PASSMARKs printed by code: "D4 REPRO OK" d4_onestep.py L434; "D4 ONESTEP DONE" L1163; stop "INVESTIGATE: …" L436 et al.
 - PRECONDITION NOT MET: contract RUN PLAN step 1 (L34) requires d4_smoke_cpu "Scored, with a RUNS row, before any GPU". The r22 smoke ran (SMOKE OK, held/D4/smoke_r22/smoke_stdout.txt a28b924d…, 17:50 login05) but knowledge/RUNS.md has no d4_smoke row and D4_theory.md has no SCORED line for it. Also open: cam's post-install CODE SIGN/BENCH_TREE in D4_code.md (L116 "SIGN after install").
 R-H00 RUN-CALL: PENDING — lines, install and runs md5 verified; no SIGN until the d4_smoke_cpu SCORED line (theory) and RUNS row (knowledge) exist. Then sign runs=83e747137ddf24886d4b3b0572d955b0.
+
+## am4 R-H00 RUN-CALL, gate v6 (active_admin:am4 fork, 2026-11-30)
+RULES_AT: 7d8eaea HEAD: 61824c7 FRAME_DIFF: none
+Precondition now met (committed a32ad0a): D4_theory.md L291 "SCORED: d4_smoke_cpu | … | held" (tm5); knowledge/RUNS.md L470 d4_smoke_cpu row (km3). cam CODE re-signed in v6 form at df2c6a7 with runs=4e5b8213….
+PLAN check: the am3 block's PLAN line is already v6 form ("PLAN: d4_repro_ce > d4_onestep_ce", last PLAN line), with PASSMARK lines for both labels ("D4 REPRO OK", d4_onestep.py L434; "D4 ONESTEP DONE", L1163) and PLANLOG lines; no new PLAN line added. runs by gate_check.runs_md5(run_lines, plan_lines) on this file: 4e5b821319044fe1d51f6808cb0a36d0 = cam's.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D4-5W-gain-on-SOAP-rev2.2.md | 2. The lane's `check_repro` on the login GPU (REPRO OK), then `d4_repro_ce`: replay with saves; pass `REPRO OK` (pinned values above); stop on mismatch.
+R-H00: PASS — the RUN lines and plan are the signed rev 2.2 RUN PLAN steps 2–3 (CE, seed 5, A3 coupled, c* on set D), installed code = audited code, smoke scored and rowed; runs= binds lines and plan.
+SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=2c432af8d49ce54734ca6cff09a93d19 runs=4e5b821319044fe1d51f6808cb0a36d0 items=R-H00
+Re-signs so the active note carries one signer name (gate v6 refuses a role note "signed by more than one name"; am3's ROW and CONSOLIDATED above were committed before its retirement and stand as audit text):
+ROW: PASS — am3's row on 2c432af8 (L57–69: R-H0p, R-H00, R-H8, R-H10, R-H13, R-H14, R-S3, R-H0a–c, R-H5, R-H6, each with its quoted contract line) re-read against the contract at HEAD; nothing in rev 2.2 or the install changes them.
+CONSOLIDATED: ALL_FOUR_PASS — on 2c432af8d49ce54734ca6cff09a93d19: theory theory_admin:tm5 ROW PASS (D4_theory.md L262) and R-H1b PASS (L287); closed closed_admin:cm and knowledge knowledge_admin:km2 PASS on 0057e81c, CARRIED (L70, bound by the am4 SIGNs below); active am4 ROW PASS; code cam CODE PASS (df2c6a7).
+SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+SIGN gate=D4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H00
