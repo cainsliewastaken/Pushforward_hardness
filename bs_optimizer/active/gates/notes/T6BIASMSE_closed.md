@@ -57,3 +57,89 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=T6BIASMSE role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=bb4498778f137a5659435097ab6edd3f items=R-H0c
 ROW: FAIL
 SIGN gate=T6BIASMSE role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=bb4498778f137a5659435097ab6edd3f items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## T6BIASMSE rev 1.1 delta (round 2), closed row, 2026-11-30 — contract md5 18e08bbc56e5b62d527081b34d2def40
+RULES_AT: 1919c28 HEAD: eb19b34 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_T6BIAS-MSE-comparator-test-rev1.1.md
+Frame diff read: CHARTER and SWARM_SETUP appendix entries since 1919c28 (incl. L427 WHY-OPEN tests, L429 standing triggers, structural vs wording, one pass per directory); none changes this row's items.
+
+RULINGS (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim; source held/masters/closed/RULINGS.md):
+- L23: - Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data. — obeyed: the SE is a block bootstrap (no distributional form); the gain is the design's per-tensor stand-in, not a theory object.
+- L191: - Anything about more than one step or about the final loss. — obeyed: no theory claim about training; the readout is about a logged estimator's bias on two runs.
+
+### R-H0p (whole rev 1.1, BEST_STEP terms)
+- Object: d_s = bias_lw,s − m_s on each logged MSE run (comparator readout minus the estimator's own bias, boot14 method); a property of a design estimator (DESIGN M3 per-tensor truncation) on two runs, labelled "logged runs only, 2 seeds, dof 1 across seeds, preliminary, single problem" (L34). Allowed.
+- Reading rules L24–27: four per-seed outcomes, sign-aware; none reads "not decidable" as "no effect"; no branch closes an avenue (R-H9). Allowed.
+- Per-seed decision (L8): decided on each logged run, combined only by agreement (L30–33); disagreement or any "not decidable" routes MISS-ROUTED. Allowed, labelled preliminary.
+- SE (L20): a step-block bootstrap within the phase; not labelled with its hypotheses (stationarity within the phase, blocks long enough to carry the window overlap). WORDING W4.
+- Premise problem (S2 below): with the block rule as written, the decisive row cannot come out anything but "not decidable" on either seed, which the contract's own L8 argues is the wrong design ("reads 'not decidable' with certainty, known before the run").
+
+### S1 (rev 1, closed) against the diff — FIXED
+- L25: "d_s > 0 and |d_s| − 2·SE_boot,s > 0.003 → "opposite: the comparator pushes against the miss on run s"" with meaning "(the estimator's own bias is more negative than the logged miss)" — correct reading (the comparator hypothesis is contradicted on that run, not "not decidable").
+- L31: both seeds "opposite" → resolved finding to the theory admin, "not MISS-ROUTED". Honest and concrete. S1 fixed.
+
+### Branch-routing table (per seed: C comparator, O opposite, E estimator accounts, N not decidable)
+| seeds (s5/s6) | routing (L30–33) | closes nothing (R-H9) | verdict |
+|---|---|---|---|
+| C/C | WHY-OPEN answered "miss is the comparator, logged runs only, 2 seeds, preliminary" | yes (answers a why, no avenue closed) | PASS |
+| O/O | resolved finding to the theory admin; theory admin decides note or task | yes | PASS |
+| E/E | WHY-OPEN answered "the estimator accounts …, preliminary"; theory admin told | yes | PASS |
+| any disagreement (C/O, C/E, O/E) or any N | MISS-ROUTED with reason and revive trigger ("revive if a design reads the MSE estimator bias") | yes | PASS in form |
+- Coverage: the per-seed rules are mutually exclusive (|d|+2SE ≤ 0.003 excludes |d|−2SE > 0.003) and exhaustive ("Else"); the seed combinations are covered (three agreements plus the catch-all). No gaps or overlaps. Consistent with CHARTER L427 / SWARM_SETUP §2b (every outcome routed).
+- But see S2: under L20's block rule only the last row can occur.
+
+### W1–W3 (rev 1) — FIXED
+- W1: L34 labels every outcome "logged runs only, 2 seeds, dof 1 across seeds, preliminary". Fixed.
+- W2: L14 "these are d = bias_lw − m, not bias_lw". Fixed.
+- W3: L14 "Its header (L2) says k ∈ (1,100] but L18/L25 restrict to k ≤ 52". Fixed.
+
+### CHANGES classification
+- Items 1 (per-seed block bootstrap), 2 (opposite branch), 3 (predictions) STRUCTURAL; item 4 WORDING. Correct.
+
+### Row (changed parts)
+- R-H0c (row check): NOT_DONE_BEFORE. The decisive k ≤ 100 matched median and per-tensor m are new (boot14 L35–36 gives m on k ≤ 52 and 52–100 only; tm5's match restricted to k ≤ 52). The k ≤ 52 rows are recomputed as a stated cross-check (L14). WORDING W5: step 3 also recomputes m on 52–100, which boot14 L35–36 already gives; say it is a cross-check too.
+- R-H14: PASS (new item from T6BIAS's MSE why; each move brought something new; unchanged since round 1).
+- R-H5: PASS with W5.
+- R-H1: FAIL (S2): the SE the decision needs cannot be computed under the stated block rule in a 99-step phase.
+- R-H3: PASS with W4 (bootstrap hypotheses unstated).
+- R-H4: N/A. R-H11: PASS (L34).
+- R-H9: PASS (no closure in any branch).
+
+## STRUCTURAL findings (rev 1.1)
+- S2 (R-H0p, R-H1; contract L20, L28, L33): the block rule fixes the outcome before the run. L20 sets "block length ≥ T* (logged per tensor; the largest T* in the phase sets the block), at least 5 blocks", and "Fewer than 5 blocks in a phase → that seed's outcome there is "not decidable"". The decisive phase k ≤ 100 has 99 steps (summary_v4.txt L96 "[k<=100] 99 steps"), so 5 blocks need blocks ≤ 19.8 steps. The logged per-tensor T* in that phase run to 223.6 (s5, b0.q; summary_v4.txt L12–31, c356eea4) and 536.8 (s6, b0.o; L102–121). 16 of 20 tensors on s5 and 15 of 20 on s6 have T* ≥ 19.8. With the largest T* setting the block, both seeds read "not decidable" on every phase (k ≤ 52 and 52–100 are shorter still), so only the MISS-ROUTED row of the routing table can occur. This is the outcome L8 rejects for the across-seed rule ("reads 'not decidable' with certainty, known before the run"), and the same pattern as T6BIAS rev 1.1 S2 (blocks too long for the 99-step phase).
+  Fix (either): (a) state now that the decisive row is "not decidable" by construction and route `MISS-ROUTED: oh1v4mse_T6_bias` without the bootstrap (keep steps 1 and 3 as the mismatch record if wanted); or (b) use a resampling unit that exists in the phase and carries the window overlap, with its hypotheses stated, e.g. per-tensor blocks of the effective window min(T*, k) with the matched median recomputed per joint resample, or another unit the theory row derives. Then show before the run that at least one decisive branch other than N is reachable. The theory admin should confirm the algebra (the block rule is tm5's, T6BIASMSE_theory.md L22).
+
+## WORDING findings (never block)
+- W4 (R-H3): label the block bootstrap with its hypotheses (stationarity within the phase; blocks long enough for the window overlap) as a truncation.
+- W5 (R-H0c/R-H5): step 3's 52–100 m recomputes boot14 L35–36; say it is a cross-check.
+
+VERDICT: BLOCK (S2, the SE rule makes every outcome "not decidable"; S1 and W1–W3 fixed; branch routing complete; not a repeat; not a loop; 2 WORDING).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_T6BIAS-MSE-comparator-test-rev1.1.md | block length ≥ T* (logged per tensor; the largest T* in the phase sets the block), at least 5 blocks, 200 resamples
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_T6BIAS-MSE-comparator-test-rev1.1.md | Fewer than 5 blocks in a phase → that seed's outcome there is "not decidable".
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_T6BIAS-MSE-comparator-test-rev1.1.md | d_s > 0 and |d_s| − 2·SE_boot,s > 0.003 → "opposite: the comparator pushes against the miss on run s"
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_T6BIAS-MSE-comparator-test-rev1.1.md | Decisive row: matched median, k ≤ 100 (the logged statistic and phase).
+DECISION: Reader: none. The test closes or routes the open why oh1v4mse_T6_bias for the two logged MSE runs (CHARTER L427); no design reads the MSE estimator bias (D4's MSE leg is held, BESTGAIN reads the gain target).
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=T6BIASMSE role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=18e08bbc56e5b62d527081b34d2def40 items=R-H0c
+ROW: FAIL
+SIGN gate=T6BIASMSE role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=18e08bbc56e5b62d527081b34d2def40 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+### End proposal (am4 addendum, same round): end T6BIASMSE now with tm5's MISS-ROUTED line
+Proposed line (T6BIASMSE_theory.md L46, eb19b34; active F-N1, T6BIASMSE_active.md L43, 3a61c8f): "MISS-ROUTED: oh1v4mse_T6_bias | no task: within a logged run the estimator's window spans most of k ≤ 100 (T 49–98, T* = inf early), so no per-run SE resolves m; across seeds 1 dof (t₁·SE ≈ 0.26 ≫ |d|); only a third MSE seed changes it; no reader; revive if a design reads the MSE estimator bias".
+1. Arithmetic, from the logs: CONFIRMED. The k ≤ 100 phase is 99 steps (summary_v4.txt c356eea4 L96 "[k<=100] 99 steps"). Per-tensor phase-median T* reaches 223.6 (s5) and 536.8 (s6) (L12–31, L102–121). tm5's tstar_out.txt (d364a262) has T* = inf at some step for every tensor on both seeds, window T 49–98, and 0/20 tensors with max ≤ 19. Five blocks of length ≥ T fit nowhere, and at k ≤ 52 (51 steps, T up to 49) not even two. No per-run SE resolves m in either phase. This matches my S2 above.
+2. Proper end? R-H0c: no repeat. R-H14: each move brought new evidence (rev 1.0 no-task → WHY-OPEN → test → this contract → infeasible bootstrap), so it is not a loop. R-H9: a MISS-ROUTED with no task leaves the why open and closes no avenue, provided it does not read as answered. In form, PASS.
+3. Reason and revive trigger: NOT accurate as worded. The across-seed clause "1 dof (t₁·SE ≈ 0.26 ≫ |d|); only a third MSE seed changes it" is computed for the matched MEDIAN (logged medians, L8). It is not true of every statistic the two saved seeds can give.
+   - tm5's own match_mse_out.txt (53a3a2bf L3) gives, at k ≤ 52, matched S-weighted d per seed 0.12848 / 0.13301, mean +0.13075, across-seed SE 0.00226. Two-sided t₁ margin is +0.10202 > 0.003. That is resolved at dof 1 with the two existing seeds, and opposite in sign to the miss.
+   - The same script restricted the phase to k ≤ 52 in code (match_mse.py 881c13e9 L18/L25, against its own L2 header). Run on k ≤ 100 (the logged phase), the across-seed matched S-weighted d is a CPU, minutes, saved-data check that could resolve at dof 1. That is the cheapest check that can confirm or refute (CHARTER L427), and it exists.
+   - Neither F-N1 nor tm5 S2 addresses the S-weighted statistic. Both generalise from the median.
+   - So "only a third MSE seed changes it" is false for the S-weighted statistic, and the trigger list omits a check that is free now.
+4. Label: "oh1v4mse_T6_bias" matches SCORED at OH1v4MSE_theory.md L215 and WHY-OPEN at T6BIAS_theory.md L280. PASS.
+END PROPOSAL VERDICT: NOT PROPER as worded (reason and trigger misstate what the saved seeds can decide).
+Fix (either):
+- (a) Preferred (L427): first run tm5's match_mse.py with the phase set to k ≤ 100, as its header says. Route by the across-seed matched S-weighted d at dof 1, two-sided t₁ = 12.71, floor 0.003:
+  - resolved and opposite → finding to the theory row;
+  - resolved and negative → "miss is the comparator, S-weighted statistic, 2 seeds, preliminary";
+  - else the MISS-ROUTED line.
+  Label the outcome "S-weighted statistic, not the logged median".
+- (b) Route now with a corrected line. Name the statistic: "the logged median at k ≤ 100 is not decidable within runs or across seeds". Cite the resolved k ≤ 52 S-weighted reading (+0.13075, SE 0.00226, opposite sign, 2 seeds, preliminary, a different statistic and phase). Drop "only a third MSE seed changes it". Add the revive trigger "or the k ≤ 100 across-seed S-weighted check is run".
