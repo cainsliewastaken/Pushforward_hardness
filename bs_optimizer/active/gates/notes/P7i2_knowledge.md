@@ -65,3 +65,61 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P7i2 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=0bdad002ffce6e6481fbfd931f923994 items=R-H0b
 ROW: BLOCK
 SIGN gate=P7i2 role=knowledge rule=ROW verdict=BLOCK by=knowledge_admin:km3 contract_md5=0bdad002ffce6e6481fbfd931f923994 items=R-H0b(K1)
+
+## Rev 1.1 delta (knowledge_admin:km3 fork, 2026-11-30): contract 2026-11-30_1815_active-admin_P7i2-lag-convergence-why-rev1.1.md, md5 576d895d6114c80ccf391c4a8eb87290 (committed a69c600; verified by md5sum)
+RULES_AT: cb34432 HEAD: 2e3ad02 FRAME_DIFF: read
+Frame diff cb34432..HEAD: CHARTER +1 line ("Rankings of published optimizers are not results"). P7i2 ranks no published optimizer, so the line does not touch it.
+
+### R-H0p on the whole of rev 1.1: PASS
+- u_L = −G_{k−L}⁺ḡ is the lagged stand-in (CHARTER L393), labelled at L47. ê(L) is E11's valuation in the G_k-norm, "order 1, R dropped" (L14). The decision is DERIV's cost and size inputs, not a theory result.
+- τ is a spectral cut in the solver, labelled "[truncation: τ, a parameter]" (L30), for computing the stand-in u_L(τ). It is not a damping of the theory's step (L21/L9 bind the theory's object). Three values are given, with τ-sensitivity printed.
+- Thresholds and constants are disclosed as such: 0.2 is "P7 rev 5.1's interim threshold, disclosed, not derived" (L10), and 2×, 1.25× and 6/20/50 are "disclosed design constants" (L33).
+- tm5's toy (0.10–0.47) is labelled "not a bench fact" (L30). The predictions are labelled "fact-based beside E11".
+- No §8 claim: everything is at fixed states, with no end loss. The NaN ρ̂₃₂ are kept as defect (o) on solves that had already stopped. They are not read as R (CHARTER L390).
+
+### K1 (STRUCTURAL, rev 1): FIXED
+- Rev 1's "φ in the log table grows with L at each k: 90%" is deleted (diff of the old L40).
+- Rev 1.1 L21 states the measured values instead, with log lines. Re-read in item2.log (md5 c018254fe0709906f45f21cf3e953e95):
+  - k=550: φ 0.0902857 at L=0 (L186); 0.0852658 at L=5 (L207, 898 iterations, converged); then 2.372 (L=10), 5.674 (L=30), 6.945 (L=100).
+  - k=500: 0.0913, 1.997, 4.766, 6.921, 7.738.
+  - k=400: 0.0862, 5.104, 5.692, 7.096, 7.870.
+  - These match "falls ... then rises; it rises with L at k = 500 and 400". The tm5 prediction "f(τ) grows with L: 90%" is about f(τ), which is not yet measured, so it is not K1 again.
+
+### Rev-1 WORDING items: all APPLIED
+1. md5s: item2.log c018254f… (md5sum c018254fe0709906f45f21cf3e953e95) and results.json 31fc66ff… (md5sum 31fc66ff91b8599772bb9f80f53b77d4). Both match.
+2. tm3's floor bounds at k=500, cited to P7_theory.md L699. That line reads "At k = 500 the floor is about 0.087 (L = 5), 0.13–0.19 (L = 10), 0.24–0.29 (L = 30) and 0.57 (L = 100)", and the contract matches it exactly. Rev 1's "0.09" and "0.24–0.57" are corrected.
+3. The "(H1) |u| ratio" (5.6–9.7 lagged, 0.39–0.58 converged) is now separate from the true |u|. Log values:
+   - ratios 5.63–9.67 lagged; 0.394, 0.406, 0.414, 0.581 converged.
+
+### New or changed numbers in the diff, checked against their lines (R-H0b, R-H12)
+- True |u| converged 2.0e3–3.0e3: 2.252e3 (L29), 2.048e3 (L185), 2.981e3 (L206), 2.115e3 (L330). MATCH.
+- True |u| lagged 3.1e4–1.87e6: 3.133e4 (L63, the minimum, k=500 L=5) to 1.873e6 (k=400 L=100 final iterate). MATCH. The cited e.g. L63 and L163 (1.504e6) match.
+- 898 iterations at k=550 L=5 (L207). MATCH.
+- Toy plateau_bias.py, md5 ae5c2268… (held/masters/theory5/P7i2_check/plateau_bias.py, md5sum ae5c2268ae9375bb62e9cdca24c89580). MATCH. It is labelled "not a bench fact".
+- 0.10–0.11 s/iteration at P7_theory.md L719. MATCH (the MISS-ROUTED line).
+- Cost ≈ 60 min ≈ 3e14 flops is arithmetic on that rate (≈ 2 G-products × 0.11 s × ≤ 2000 iterations per (L, τ)). It is a plan, not a measured number.
+- Other changes are STRUCTURAL, from tm5 S1–S3: the decision recast on E11, the CE GN operator, and τ. They are theory/active-row content. On the knowledge row they add the decision quantity ê(L), checked under R-H0b below. The remaining changes (cm's and active's wording) are WORDING.
+
+### Row on what changed
+- **R-H0b: PARTLY_MEASURED.** No fact in knowledge/ records ê(L), f(τ) or the solver class (searched soap, adam and muon FACTS, RUNS rows p7r5_item2 and p7r5_item2_smoke, and P7 notes).
+  - WORDING W1: item2.log already logs E11's ê for the CG iterates. These are related observations of a different object (iterates, not u_L(τ)):
+    - k=550 L=5 (converged): ê 0.0446 (L216);
+    - k=500 L=5: 0.9696 (L73); k=500 L=10: 0.9958 (L107), at unconverged iterates;
+    - L=0: ≈ 0 (P7_theory SCORED p7r5_item2_theory: ê ∈ [−2.5e-11, 0.9983]).
+    Cite them in R-H0b, labelled "CG iterates, not u_L(τ); k=550 L=5 is the only converged lagged value, a cross-check (the decision is at k=500)". They do not answer the decision quantity at k=500, so the verdict stays PARTLY_MEASURED.
+- **R-H0b+: N/A.** No design estimator is compared with a fact; ê(L) is computed by E11 at fixed states.
+- **R-H2: PASS.** NaN ρ̂₃₂ are defect (o) on finished iterates (L19), not R. No R estimate is used to question R.
+- **R-H11: PASS.** "1 seed, CE, preliminary; not a closure of D5" (L4). The decision is conditional on ḡ (set D) and k=500 (L33).
+- **R-H12: PASS.** md5s for item2.log, results.json, a1late.py (b4d53f1f…) and the toy. Every cited number has its log line.
+  - WORDING W2: the header still carries the author's rev-1 "RULES_AT: 1708912 HEAD: 3d75689" (L2). It should be updated, or marked as the author's.
+- **R-H14: PASS.** P7 is on_hold_inconclusive; its revive trigger is met by DERIV rev 1.8. This is a new why-task with a new method and quantity, not a loop.
+- **R-S1: PASS.** **R-S2: PASS.**
+
+STRUCTURAL findings on the knowledge row: none. WORDING: 2 (W1, W2).
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1815_active-admin_P7i2-lag-convergence-why-rev1.1.md | At k = 550, φ falls from 0.0903 (L = 0, L186) to 0.0853 (L = 5, L207), then rises; it rises with L at k = 500 and 400.
+DECISION: what DERIV rev 1.8 S1/S3 (refresh L, L43; operator lag via M-op, L64) uses as the cost and the size of a lagged operator estimator.
+R-H0b: PARTLY_MEASURED
+SIGN gate=P7i2 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km3 contract_md5=576d895d6114c80ccf391c4a8eb87290 items=R-H0b
+ROW: PASS
+SIGN gate=P7i2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=576d895d6114c80ccf391c4a8eb87290 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
