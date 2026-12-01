@@ -621,3 +621,8 @@ TEST: P6_aux_ce | read Tb's tb_ce output: s_line(d_a) at k = 150, 500 (and k300 
 WHY-OPEN: P6_aux_mse | Tb rev 2.2 (active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md, signed, queued) | as P6_aux_ce, MSE (tuned aux 0.08 vs carried 0.01)
 TEST: P6_aux_mse | read Tb's tb_mse output: s_line(d_a) at k = 150, 500; same reading as P6_aux_ce
 This supersedes am4's MISS-ROUTED for P6_aux_mse (P6_active.md L371) as the theory routing: P6 rev 7.1 settled WHERE (MF3) and disclaims the why; the why is routed to Tb's planned readout above. No request file is needed: the test is a reading of a signed, queued task's outputs.
+
+## Routing fix (DEBTROUTE format) — theory_admin:tm5 (fork), 2026-11-30
+The WHY-OPEN lines at L619–L622 used the two-line form, which does not count (DEBTROUTE_code.md (4), CHARTER L427). The R-H2b above (L609ff) stands. The one-line form, with the signed Tb rev 2.2 contract as the TEST file (it runs s_line(d_a) at MF3's pair; the L620/L622 readings are its detail):
+WHY-OPEN: P6_aux_ce | cause = target carried from whole-network Adam (non-matrix tensors, betas 0.8/0.95) | TEST: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md
+WHY-OPEN: P6_aux_mse | cause = target carried from whole-network Adam (non-matrix tensors, betas 0.8/0.95) | TEST: bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md

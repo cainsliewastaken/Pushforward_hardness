@@ -427,3 +427,7 @@ DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the
 The top-level label p7i2_solve_k500 (L423) had no routing line of its own; its decision item p7i2_solve_k500_side is routed at L355–356 (rule fix + a second state). The top-level label points at that route.
 WHY-OPEN: p7i2_solve_k500 | P7i2 rev 1.7 (active/inbox/2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md) | as p7i2_solve_k500_side (L356): the two-τ rule plus W12 made the side undecidable when ê(0,1e-4) > 0.05; rev 1.5–1.7 pre-register τ=1e-6 primary and add k=400
 TEST: p7i2_solve_k500 | P7i2 rev 1.7's k=400 run: ê(L) at L=5/10/30 with its readout interval, legs admitted only if ê(0,τ) ≤ 0.05 (k=500 not re-read)
+
+## Routing fix (DEBTROUTE format) — theory_admin:tm5 (fork), 2026-11-30
+L428–L429 used the two-line form. R-H2b stands as at L351–L356 (readout/rule cause, not a theory gap). One-line form, TEST = the P7i2 rev 1.7 contract that runs the k=400 read:
+WHY-OPEN: p7i2_solve_k500 | readout rule: the two-τ agreement rule plus W12 made the side undecidable when ê(0,1e-4) > 0.05 (τ=1e-4 measures damping at this state) | TEST: bs_optimizer/active/inbox/2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md

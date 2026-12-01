@@ -729,3 +729,7 @@ WHY-OPEN: p7r5_item2 | P7i2 rev 1.7 (active/inbox/2026-11-30_2024_active-admin_P
 TEST: p7r5_item2 | P7i2 rev 1.7 at k=400, τ ∈ {1e-6, 3e-7}, legs admitted only if ê(0,τ) ≤ 0.05; ê(L) reported with its readout interval
 MISS-ROUTED: p7_item3_shape | no task: the imprint model (unaudited, fact-based) overstated the loss of seen batches; the measurement is recorded in theory/ESTIMATORS.md E5's scope note; no current decision reads the model; reopen if a design relies on seen-batch reuse — Group C above
 MISS-ROUTED: p7_item3_dec1_150 | no task: slightly above a fact-based band (9.2 vs 2–8; SOAP's m carries less at θ_150 than assumed), recorded at L196; no decision reads it — Group C above
+
+## Routing fix (DEBTROUTE format) — theory_admin:tm5 (fork), 2026-11-30
+L728–L729 used the two-line form. R-H2b stands as at L704 (solver stand-in and lagged solves; convergence why answered at class level by P7i2). One-line form, TEST = the P7i2 rev 1.7 contract that reads ê(L) at a second state:
+WHY-OPEN: p7r5_item2 | estimator: lagged operator solves have a near-null spectral tail (q 0.06–0.13), so ê(L) at a second state is still open | TEST: bs_optimizer/active/inbox/2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md

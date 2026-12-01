@@ -123,3 +123,12 @@ SCORED: a1s3 (interaction X > 0 at both states) | 85% | θ_150 −0.0070, θ_500
 
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+## Routing fix (DEBTROUTE format) — theory_admin:tm5 (fork), 2026-11-30
+a1s3 is gate-counted as missed (its last counting line, L122, the interaction X; L118 and L121 also missed) and had no routing line. R-H2b, per-step causes first:
+- (i) Target: the memory/operator split's O term at θ_150 compares rays inside a region that binds (theory/ESTIMATORS.md E8): three of four corners sit on the edge of the root-test estimate, so O and X measure how far each ray can go, not the operator.
+- (ii) Estimator: corner c is not a G⁺ solve (CG residual 3.41; ESTIMATORS E9: SOAP's m has a null-space component of G) — a stand-in.
+- (iii) Readout: the nats and shares readings differ (0.954 vs 0.927); corner a's range rested on F3, a weak basis.
+- (iv) Code: no bug found; the null-space fix (project m onto range(G)) is recorded at theory/ACCOUNTS.md (5, addendum).
+Explained at theory/ACCOUNTS.md (5) and (5, addendum); the open questions moved to P5/P7/D3 (operator effect at states where the cap does not bind). No current decision reads A1 stage 3's numbers.
+MISS-ROUTED: a1s3 | no task: explained at bs_optimizer/theory/ACCOUNTS.md (5) and (5, addendum) — edge-bound corners at θ_150 (ESTIMATORS E8) and corner c not a G⁺ solve (E9); A1 stage 3 is done and no current decision reads it
