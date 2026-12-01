@@ -12,9 +12,22 @@ WIN, ENV_ZERO, FLOOR = 8, 1e-280, 1e-300
 F64 = torch.float64
 
 
+def ssq_safe(z):
+    """2-norm of z in float64 without overflowing the square: max|z| * sqrt(sum((z / max|z|)^2)) (LAPACK dnrm2's scaling).
+    Equals sqrt(sum z^2) to rounding wherever that is finite; finite wherever every entry of z is finite.  (rho_fix variant B,
+    a1s1b_red.ssq_safe, verbatim.)"""
+    z = z.to(F64)
+    a = z.abs().max()
+    if not bool(torch.isfinite(a)) or float(a) == 0.0:
+        return z.pow(2).sum().sqrt()                   # zero coefficient (exactly 0) or a non-finite entry (propagates)
+    return a * (z / a).pow(2).sum().sqrt()
+
+
 def norms(c):
-    """per-order 2-norms of a (K, ...) coefficient array, float64"""
-    return c.reshape(c.shape[0], -1).to(F64).pow(2).sum(1).sqrt()
+    """per-order 2-norms of a (K, ...) coefficient array, float64; overflow-safe per order (rho_fix variant B: the square of an
+    entry is never formed, so a coefficient norm up to 1.8e308 stays finite).  A caller that squares the result can still overflow."""
+    c = c.reshape(c.shape[0], -1)
+    return torch.stack([ssq_safe(ck) for ck in c])
 
 
 def radius_from_norms(nk):

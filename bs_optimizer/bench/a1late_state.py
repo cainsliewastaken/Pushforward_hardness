@@ -64,13 +64,26 @@ def save_t(name, t):
     torch.save({k: v.detach().cpu() for k, v in t.items()}, os.path.join(OUT, "tensors", name + ".pt"))
 
 
+def ssq_safe(z):
+    """2-norm of z in float64 without overflowing the square: max|z| * sqrt(sum((z / max|z|)^2)) (LAPACK dnrm2's scaling).
+    Equals sqrt(sum z^2) to rounding wherever that is finite; finite wherever every entry of z is finite.  (rho_fix variant B,
+    a1s1b_red.ssq_safe, verbatim.)"""
+    z = z.to(F64)
+    a = z.abs().max()
+    if not bool(torch.isfinite(a)) or float(a) == 0.0:
+        return z.pow(2).sum().sqrt()                   # zero coefficient (exactly 0) or a non-finite entry (propagates)
+    return a * (z / a).pow(2).sum().sqrt()
+
+
 def rho32(th, d, x):
-    sq = torch.zeros(K32 + 1, dtype=F64, device=DEV)
+    """rho_hat_32, rho_hat_24 along d on x (chunks of 256); per-order norms accumulated overflow-safely (rho_fix variant B: the
+    installed estimator along d itself, no normalisation; n_k^2 is never formed)"""
+    chunks = []
     with torch.no_grad():
         for i in range(0, x.shape[0], 256):
             zs, _ = series.taylor(th, d, x[i:i + 256], K32)
-            sq += torch.stack([z.to(F64).pow(2).sum() for z in zs])
-    nk = sq.sqrt()
+            chunks.append(torch.stack([ssq_safe(z) for z in zs]))
+    nk = torch.stack([ssq_safe(c) for c in torch.stack(chunks).T])      # per order: the chunk norms combined, overflow-safe
     return rootR.radius_from_norms(nk), rootR.radius_from_norms(nk[:K24 + 1])
 
 

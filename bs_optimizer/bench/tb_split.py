@@ -479,6 +479,8 @@ def line_dir(key, u, th, xD, xA, yA, xF, yF, LF):
         return rec, None
     r = A.rho_of(th, u, xD, "%s" % key)
     rec["rho_u"] = r
+    if r["nonfinite"]:                                      # rho_fix: NaN root test = unclassified (E10 (i)), never inside
+        rec["class"] = A.UNCLASSIFIED
     if not (math.isfinite(r["rho32"]) and r["rho32"] > 0):
         rec["skipped"] = "rho_hat_32 not finite or not positive (%r): line not run" % r["rho32"]
         RES["flags"].append("%s: %s" % (key, rec["skipped"]))
@@ -489,6 +491,14 @@ def line_dir(key, u, th, xD, xA, yA, xF, yF, LF):
     du = A.scale(u, sA)
     r2 = A.rho_of(th, du, xD, "%s at s_A" % key)
     du, r2, nres = A.into_S(th, du, xD, r2, key)
+    if r2["nonfinite"]:                                     # rho_fix: unclassified at s_A u: in_S, edge, bind not set; not scored
+        rec.update({"smax": smax, "s_A": sA, "L_A_at_s_A": LA, "grid_end": flag or None, "rescales": nres, "rho_at_s": r2,
+                    "m": r2["m"], "in_S": None, "edge": None, "bind": None, "class": A.UNCLASSIFIED,
+                    "s1_inside_estimate": bool(1.0 < smax),
+                    "skipped": "rho_hat_32 non-finite at s_A u after %d rescales: %s; not scored" % (nres, A.UNCLASSIFIED)})
+        RES["flags"].append("%s: %s" % (key, rec["skipped"]))
+        log("LINE %-5s |u| %.4g rho32 %.4g -> s_A %.4g: %s" % (key, rec["norm_u"], r["rho32"], sA, rec["skipped"]))
+        return rec, None
     lf = seq_losses(A.add(th, du), xF, yF)
     rec.update({"smax": smax, "s_A": sA, "L_A_at_s_A": LA, "grid_end": flag or None, "rescales": nres, "rho_at_s": r2,
                 "m": r2["m"], "in_S": bool(r2["m"] < 1), "s_line": A.norm(du) / rec["norm_u"],
@@ -664,6 +674,8 @@ def main():
             ins = rec.get("s1_inside_estimate")
             if ins is False:
                 s1["labels"].append("%s: %s" % (key, LEFT))
+            elif ins is None and rec.get("class") == A.UNCLASSIFIED:      # rho_fix: rho_hat_32(u) non-finite at s = 1
+                s1["labels"].append("%s: %s (E10 class (i))" % (key, A.UNCLASSIFIED))
         RES["s1"]["inside_estimate"] = {k: RES["dirs"][k].get("s1_inside_estimate") for k in ("d", "d_mu", "d_a")}
         for x in ("mu", "a"):
             dk, rk = RES["dirs"]["d_" + x], RES["dirs"]["r_" + x]

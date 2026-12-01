@@ -245,14 +245,22 @@ def draw_disjoint(n, seed, forbid, label):
     return (x, y), rep, set(hs)
 
 
+def _nadd(a, b):
+    """rho_fix variant B2: the per-order 2-norm of the union of two point sets from their per-order 2-norms a, b (= sqrt(a^2 + b^2)),
+    formed with rootR.ssq_safe so that no n_k^2 is formed (n_32 ~ 1e180 at |u| ~ 1e6).  Equals the earlier squared sum's sqrt to
+    rounding.  Needs the variant B2 rootR (ssq_safe); with an older rootR it fails with AttributeError, never silently."""
+    return torch.stack([rootR.ssq_safe(torch.stack([x_, y_])) for x_, y_ in zip(a, b)])
+
+
 def pool_norms(p64, u64, xp, kR):
-    """per-order squared 2-norms (orders 0..kR) of the output series along u on xp, in chunks of B (adds exactly over chunks)"""
+    """per-order 2-norms (orders 0..kR; rho_fix: NOT squared) of the output series along u on xp, in chunks of B (combined over
+    chunks by _nadd: the 2-norm over all outputs, identical to one pass up to rounding)"""
     ns2 = None
     with torch.no_grad():
         for c0, c1 in _chunks(xp.shape[0]):
             zs, _ = series.taylor(p64, u64, xp[c0:c1], kR)
-            nc = rootR.norms(torch.stack(zs)) ** 2
-            ns2 = nc if ns2 is None else ns2 + nc
+            nc = rootR.norms(torch.stack(zs))                 # rho_fix: per-order norm, not squared
+            ns2 = nc if ns2 is None else _nadd(ns2, nc)
     return ns2
 
 
@@ -699,8 +707,8 @@ def pool_check(p64, u64, names, plist, u, XP, a, nx2, ns2pre=None):
         if ns2pre is None:
             with torch.no_grad():
                 zs, _ = series.taylor(p64, u64, xc, a["kR"])
-                nc = rootR.norms(torch.stack(zs)) ** 2
-                ns2 = nc if ns2 is None else ns2 + nc
+                nc = rootR.norms(torch.stack(zs))             # rho_fix: per-order norm, not squared
+                ns2 = nc if ns2 is None else _nadd(ns2, nc)
         z_, dz_ = jvp(lambda q_: ys.fwd(q_, xc), (pd,), (ud,))
         a1s += float((resid0(z_, yc) * dz_).sum())
         if LOSS == "mse":
@@ -710,9 +718,9 @@ def pool_check(p64, u64, names, plist, u, XP, a, nx2, ns2pre=None):
             dns += float(((pr_ * dz_ ** 2).sum(-1) - (pr_ * dz_).sum(-1) ** 2).sum())
         Nt += z_.shape[0] * z_.shape[1]
     k2 = a["kR2"] + 1
-    nu2 = ns2 + nx2
-    return dict(rho24_p=rootR.radius_from_norms(ns2[:k2].sqrt()), rho32_p=rootR.radius_from_norms(ns2.sqrt()),
-                rho24_u=rootR.radius_from_norms(nu2[:k2].sqrt()), rho32_u=rootR.radius_from_norms(nu2.sqrt()),
+    nu2 = _nadd(ns2, nx2)                                     # rho_fix: ns2, nx2, nu2 hold norms (not squared)
+    return dict(rho24_p=rootR.radius_from_norms(ns2[:k2]), rho32_p=rootR.radius_from_norms(ns2),
+                rho24_u=rootR.radius_from_norms(nu2[:k2]), rho32_u=rootR.radius_from_norms(nu2),
                 eta_star_p=(-(a1s / Nt) / (dns / Nt)) if dns > 0 else 0.0,
                 _flops=(series_flops(a["kR"], n / B) if ns2pre is None else 0.0) + 3 * F_FWD * n / B)
 
@@ -992,7 +1000,7 @@ def run_oh1(arm, K, pool, label):
                             zs = zR[:a["k"] + 1]
                         if a["kR2"]:                      # v4: the second order from the SAME series (kR2 + 1 coefficients)
                             Rv2 = rootR.radius(torch.stack(zR[:a["kR2"] + 1]))
-                            nx2 = rootR.norms(torch.stack(zR)) ** 2      # per-order squared norms, xsep set (for the union test)
+                            nx2 = rootR.norms(torch.stack(zR))           # rho_fix: per-order norms (not squared), xsep set (union test)
                     else:
                         Rv, zR = root_R(p64, u64, xe[:a["rsub"]], a["kR"])
                         flops += series_flops(a["kR"], a["rsub"] / B)
@@ -1004,16 +1012,16 @@ def run_oh1(arm, K, pool, label):
                     flops += series_flops(a["kR"], XP[0].shape[0] / B)
                     fparts["pool"] += flops - fp0
                     k2 = a["kR2"] + 1
-                    nu2 = ns2P + nx2                      # the union's per-order squared norms (one series per set)
+                    nu2 = _nadd(ns2P, nx2)                # the union's per-order norms (one series per set; rho_fix: not squared)
                     rr = torch.stack([z.double().pow(2).reshape(z.shape[0], -1).sum(1) for z in zR])   # (kR+1, nj) per row
                     rmin = [min(rootR.radius_from_norms(rr[:kk_, j].sqrt()) for j in range(rr.shape[1])) for kk_ in (k2, rr.shape[0])]
                     hx = seq_hashes(xe)
                     xin += sum(h_ in HP for h_ in hx)
                     capx = dict(rho24_b=Rv2, rho32_b=Rv, rho24_bmin=rmin[0], rho32_bmin=rmin[1],
-                                rho24_po=rootR.radius_from_norms(ns2P[:k2].sqrt()), rho32_po=rootR.radius_from_norms(ns2P.sqrt()),
+                                rho24_po=rootR.radius_from_norms(ns2P[:k2]), rho32_po=rootR.radius_from_norms(ns2P),
                                 xsep_in_pools=sum(h_ in HP for h_ in hx))
-                    Rv2 = rootR.radius_from_norms(nu2[:k2].sqrt())    # the cap's estimates: rho^_24, rho^_32 on pool + xsep
-                    Rv = rootR.radius_from_norms(nu2.sqrt())
+                    Rv2 = rootR.radius_from_norms(nu2[:k2])    # the cap's estimates: rho^_24, rho^_32 on pool + xsep
+                    Rv = rootR.radius_from_norms(nu2)
                     capx["r_bp24"] = _rat(capx["rho24_b"], Rv2)
                     capx["r_bp32"] = _rat(capx["rho32_b"], Rv)
                 if line and zs is None:
@@ -1126,11 +1134,11 @@ def run_oh1(arm, K, pool, label):
                         ns2K = pool_norms(p64, u64, X1K[0], a["kR"])
                         flops += series_flops(a["kR"], X1K[0].shape[0] / B)
                         fparts["chk1k"] += flops - fp0
-                        nuK = ns2K + nx2
+                        nuK = _nadd(ns2K, nx2)                # rho_fix: norms, not squared
                         k2 = a["kR2"] + 1
-                        c1k = dict(rho24_1k=rootR.radius_from_norms(nuK[:k2].sqrt()), rho32_1k=rootR.radius_from_norms(nuK.sqrt()),
-                                   rho24_1kp=rootR.radius_from_norms(ns2K[:k2].sqrt()),
-                                   rho32_1kp=rootR.radius_from_norms(ns2K.sqrt()))
+                        c1k = dict(rho24_1k=rootR.radius_from_norms(nuK[:k2]), rho32_1k=rootR.radius_from_norms(nuK),
+                                   rho24_1kp=rootR.radius_from_norms(ns2K[:k2]),
+                                   rho32_1kp=rootR.radius_from_norms(ns2K))
                         c1k["r_2561k24"] = _rat(Rv2, c1k["rho24_1k"])
                         c1k["r_2561k32"] = _rat(Rv, c1k["rho32_1k"])
                         c1k["psize_bad"] = int(not (c1k["r_2561k24"] <= 2.0 and c1k["r_2561k32"] <= 2.0))   # nan counts as bad

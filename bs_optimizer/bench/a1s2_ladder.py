@@ -84,7 +84,11 @@ def series_check(th, pts, xD):
         r = A.rho_of(th, d, xD, "series %s" % nm)
         e, rate = series_errors(th, d, xD)
         RES["series_check"][nm] = {"m": r["m"], "err": e, "rate_4_12": rate, "gate": False}
-        if r["m"] > 0:
+        if r["nonfinite"]:                                  # rho_fix: unclassified point: the gate refuses (was skipped as m = 0)
+            RES["series_check"][nm].update({"gate": True, "pass": False, "class": A.UNCLASSIFIED})
+            ok = False
+            log("series check %s: %s -> FAIL (gate refuses an unclassified point)" % (nm, A.UNCLASSIFIED))
+        elif r["m"] > 0:
             s = TOL2["series_m_target"] / r["m"]
             ds = A.scale(d, s)
             r2 = A.rho_of(th, ds, xD, "series %s rescaled" % nm)

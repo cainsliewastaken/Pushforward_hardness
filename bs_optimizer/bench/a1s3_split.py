@@ -19,6 +19,7 @@ Usage: a1s3_split.py | a1s3_split.py combine <results_150.json> <results_500.jso
 """
 import copy
 import json
+import math
 import os
 import sys
 import time
@@ -154,6 +155,14 @@ def soap_parts(pre, gB, lr_call, tf32):
 
 def corner(key, th, u, xD, yD, xA, yA, xF, yF, L0, phis):
     r = A.rho_of(th, u, xD, "corner %s" % key)
+    if not (math.isfinite(r["rho32"]) and r["rho32"] > 0):    # rho_fix: no line from a NaN (unclassified) or infinite rho_hat_32
+        rec = {"name": NAMES[key], "labels": LABEL, "rho_u": r, "norm_u": A.norm(u), "in_S": None, "edge": None,
+               "skipped": "rho_hat_32(u) = %r: line not run, corner not scored" % r["rho32"]}
+        if r["nonfinite"]:
+            rec["class"] = A.UNCLASSIFIED
+        RES["flags"].append("corner %s: %s" % (key, rec["skipped"]))
+        log("corner %s: %s" % (key, rec["skipped"]))
+        return rec
     smax = 0.999 * r["rho32"]
     sA, LA, flag = sg.line(th, u, xA, yA, smax)            # 25 points, 1e-4 smax .. smax, log-spaced
     du = A.scale(u, sA)
@@ -161,10 +170,14 @@ def corner(key, th, u, xD, yD, xA, yA, xF, yF, L0, phis):
     du, r2, nres = A.into_S(th, du, xD, r2, "corner %s" % key)
     p = A.add(th, du)
     rec = {"name": NAMES[key], "labels": LABEL, "rho_u": r, "smax": smax, "s_A": sA, "grid_end": flag or None, "rescales": nres,
-           "m": r2["m"], "rho": r2, "edge": bool(flag == "hi" or r2["m"] >= A.TOL["interior_m"]), "in_S": bool(r2["m"] < 1),
+           "m": r2["m"], "rho": r2, "edge": None if r2["nonfinite"] else bool(flag == "hi" or r2["m"] >= A.TOL["interior_m"]),
+           "in_S": None if r2["nonfinite"] else bool(r2["m"] < 1),
            "dec_A": L0["A"] - A.loss_on(p, xA, yA), "dec_D": L0["D"] - A.loss_on(p, xD, yD), "dec_F": L0["F"] - A.loss_on(p, xF, yF),
            "norm_u": A.norm(u), "file": A.save_t("corner_%s" % key, du)}
     rec["s_final"] = A.norm(du) / rec["norm_u"] if rec["norm_u"] else None
+    if r2["nonfinite"]:                                     # rho_fix: unclassified at the final point; never "inside"
+        rec["class"] = A.UNCLASSIFIED
+        RES["flags"].append("corner %s: %s at the final point (in_S, edge not set)" % (key, A.UNCLASSIFIED))
     for n, ph in phis.items():
         rec["Phi%d_minus_L_D" % n] = A.obj_on(th, du, xD, yD, ph) - (L0["D"] - rec["dec_D"])
     log("corner %s: s_A %.4g (smax %.4g%s) m %.4g edge %s dec_A %.4e dec_F %.4e" % (
@@ -273,6 +286,11 @@ def main():
         RES["soap_s1"] = {"dec_F": L0["F"] - A.loss_on(pS, xF, yF), "dec_D": L0["D"] - A.loss_on(pS, xD, yD), "label": "side by side only"}
         for n, ph in phis.items():
             RES["soap_s1"]["Phi%d_minus_L_D" % n] = A.obj_on(th, dS, xD, yD, ph) - (L0["D"] - RES["soap_s1"]["dec_D"])
+        unc = [k_ for k_ in "abcd" if RES["corners"][k_].get("class") or "dec_F" not in RES["corners"][k_]]
+        if unc:                                             # rho_fix: no split from an unclassified or unscored corner
+            RES["split"] = {"state": STATE, "labels": LABEL, "refused": "corners %s unclassified or not scored (%s)" % (unc, A.UNCLASSIFIED)}
+            RES["flags"].append("split refused: " + RES["split"]["refused"])
+            raise SystemExit("ABORT: " + RES["split"]["refused"])
         a, b, c, d = (RES["corners"][k_]["dec_F"] for k_ in "abcd")
         RES["split"] = {"state": STATE, "labels": LABEL, "a": a, "b": b, "c": c, "d": d, "I": ((b - a) + (d - c)) / 2,
                         "O": ((c - a) + (d - b)) / 2, "X": (d - b) - (c - a), "I_P0": b - a, "O_I0": c - a, "I_P1": d - c, "O_I1": d - b,

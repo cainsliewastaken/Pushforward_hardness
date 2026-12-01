@@ -157,39 +157,70 @@ def obj_grad(th, d, x, y, phi=None):
 
 # ---------------------------------------------------------------- the root test (a1s1a.py series_norms / root_test)
 N_EVAL = [0]
+# rho_fix (code-auditor proposal active/inbox/2026-11-30_1614_code-auditor-cam_rho_of-overflow-NaN.md): a non-finite root test is
+# kept apart from a genuine infinite radius.  m = NaN and nonfinite = True mean "unclassified": never "inside", never compared.
+UNCLASSIFIED = "unclassified (root test non-finite)"
+
+
+def m_of(rho):
+    """m = 1/rho_hat: 0.0 for a genuine infinite radius (every envelope entry below rootR.ENV_ZERO), NaN (unclassified) when
+    rho_hat is NaN or not positive.  Callers test math.isnan(m) (or the record's "nonfinite") before any comparison of m."""
+    if math.isnan(rho) or rho <= 0:
+        return float("nan")
+    return 0.0 if rho == float("inf") else 1.0 / rho
+
+
+def ssq_safe(z):
+    """2-norm of z in float64 without overflowing the square: max|z| * sqrt(sum((z / max|z|)^2)) (LAPACK dnrm2's scaling).
+    Equals sqrt(sum z^2) to rounding wherever that is finite; finite wherever every entry of z is finite."""
+    z = z.to(F64)
+    a = z.abs().max()
+    if not bool(torch.isfinite(a)) or float(a) == 0.0:
+        return z.pow(2).sum().sqrt()                   # zero coefficient (exactly 0) or a non-finite entry (propagates)
+    return a * (z / a).pow(2).sum().sqrt()
 
 
 def rho_of(th, d, x, ctx=""):
-    """rho_hat at orders 32 and 24 (prefix) on the set x, chunks of 256, float64; m = 1/rho_32"""
+    """rho_hat at orders 32 and 24 (prefix) on the set x, chunks of 256, float64; m = 1/rho_32.
+    VARIANT B (rho_fix alternative to the proposal's normalisation): the estimator is the installed one, evaluated along d itself;
+    only the per-order norms are accumulated without forming n_k^2 (ssq_safe per chunk, then the chunk norms combined with the same
+    scaling), so n_32^2 = inf at |d| ~ 1e6 (p7r5_item2) no longer arises.  Overflow returns only when a coefficient ENTRY exceeds
+    1.8e308.  "nonfinite": the order-32 estimate is NaN or not positive (m NaN; UNCLASSIFIED)."""
     N_EVAL[0] += 1
     t = time.time()
-    sq = torch.zeros(K32 + 1, dtype=F64, device=DEV)
+    nd = float(torch.linalg.vector_norm(torch.cat([v.reshape(-1).to(F64) for v in d.values()])))    # |d|, reported only
+    chunks = []
     per = None
     with torch.no_grad():
         for i in range(0, x.shape[0], 256):
             zs, _ = series.taylor(th, d, x[i:i + 256], K32)
-            sq += torch.stack([z.to(F64).pow(2).sum() for z in zs])
+            chunks.append(torch.stack([ssq_safe(z) for z in zs]))
             rr = series.LAST["rates"]
             per = rr if per is None else [max(a_, b_) for a_, b_ in zip(per, rr)]
             CNT["taylor_rows"] += x[i:i + 256].shape[0]
             if time.time() - t > TOL["eval_max_s"]:
                 raise EvalTimeout("root test %d (%s) exceeded its time limit of %.0f s (YEVALMAX); the run stops here"
                                   % (N_EVAL[0], ctx, TOL["eval_max_s"]))
-    nk = sq.sqrt()
+    nk = torch.stack([ssq_safe(c) for c in torch.stack(chunks).T])      # per order: the chunk norms combined, overflow-safe
     r32, r24 = rootR.radius_from_norms(nk), rootR.radius_from_norms(nk[:K24 + 1])
     top = sorted(zip(per, TAGS), reverse=True)[:3] if per else []
-    out = {"rho32": r32, "rho24": r24, "m": (1.0 / r32 if (math.isfinite(r32) and r32 > 0) else 0.0),
+    m = m_of(r32)
+    out = {"rho32": r32, "rho24": r24, "m": m, "nonfinite": math.isnan(m), "norm_d": nd,
            "gap_32_24": (r32 / r24 - 1) if (math.isfinite(r32) and math.isfinite(r24) and r24 > 0) else None,
            "top_sources (linearised estimate)": [[t_, v_] for v_, t_ in top], "seconds": time.time() - t}
-    if SMOKE or N_EVAL[0] <= 3 or out["seconds"] > 10:
-        log("  root test %d (%s): rho32 %.6g rho24 %.6g m %.6g [%.2fs]" % (N_EVAL[0], ctx, r32, r24, out["m"], out["seconds"]))
+    if out["nonfinite"]:
+        out["class"] = UNCLASSIFIED
+    if SMOKE or N_EVAL[0] <= 3 or out["seconds"] > 10 or out["nonfinite"]:
+        log("  root test %d (%s): rho32 %.6g rho24 %.6g m %.6g |d| %.4g%s [%.2fs]" % (
+            N_EVAL[0], ctx, r32, r24, m, nd, (" " + UNCLASSIFIED) if out["nonfinite"] else "", out["seconds"]))
     return out
 
 
 def into_S(th, d, xD, r, ctx):
-    """rescale until rho_32 > 1 by approximate homogeneity, re-checking rho after each rescale"""
+    """rescale until rho_32 > 1 by approximate homogeneity, re-checking rho after each rescale; an unclassified record (non-finite
+    root test) is returned as it is, never rescaled and never taken as inside: the caller checks r["nonfinite"]"""
     n = 0
-    while r["m"] >= 1 and n < TOL["max_rescales"]:
+    while (not r["nonfinite"]) and r["m"] >= 1 and n < TOL["max_rescales"]:
         s = 1.0 / (r["m"] * (1 + TOL["rescale_margin"]))
         d = scale(d, s)
         n += 1
@@ -213,7 +244,9 @@ def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline, phi=None):
     run["start"] = {"rho": dict(r), "L_D": obj_on(th, d0, xD, yD, phi)}
     d0, r, ns = into_S(th, d0, xD, r, "start %s" % name)
     run["start"].update({"rescales": ns, "rho_after": r, "L_D_after": obj_on(th, d0, xD, yD, phi)})
-    if r["m"] >= 1:
+    if r["nonfinite"]:
+        RES["flags"].append("start %s: root test non-finite after %d rescales: %s" % (name, ns, UNCLASSIFIED))
+    elif r["m"] >= 1:
         RES["flags"].append("start %s: still m >= 1 after %d rescales" % (name, ns))
     gs = norm(obj_grad(th, d0, xD, yD, phi))
     run["start"]["grad_norm_D"] = gs
@@ -256,7 +289,7 @@ def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline, phi=None):
         te = time.time()
         r = rho_of(th, d, xD, "%s it %d" % (name, it))
         proj = False
-        if r["m"] >= 1:
+        if (not r["nonfinite"]) and r["m"] >= 1:
             d, r, ns = into_S(th, d, xD, r, "%s it %d" % (name, it))
             with torch.no_grad():
                 for k in KEYS:
@@ -266,7 +299,10 @@ def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline, phi=None):
             st["d"], st["t"] = flat(d) - x_old, 1.0          # the next secant pair uses the actual displacement
             run["rescales"] += ns
         run["t_eval"].append(time.time() - te)
-        LD = obj_on(th, d, xD, yD, phi) if r["m"] < 1 else float("inf")    # still outside after the rescales: not accepted
+        inside = (not r["nonfinite"]) and r["m"] < 1        # unclassified (non-finite root test): never inside, not accepted
+        if r["nonfinite"]:
+            run["unclassified_iters"] = run.get("unclassified_iters", 0) + 1
+        LD = obj_on(th, d, xD, yD, phi) if inside else float("inf")    # still outside after the rescales: not accepted
         run["iters"] = it
         run["history"].append([it, LD, r["m"], proj, run["t_eval"][-1]])   # iteration, L_D, m, rescaled, seconds of the root tests
         if LD < best["L_D"]:
@@ -290,7 +326,8 @@ def solve(name, th, d0, xD, yD, xF, yF, LD0, LF0, g0, deadline, phi=None):
             break
         if it % 10 == 0 or SMOKE:
             log("run %-6s it %3d L_D %.6f m %.6f rescales %d reverts %d" % (name, it, best["L_D"], best["rho"]["m"], run["rescales"], run["reverts"]))
-        if it % 10 == 0 and best["rho"]["m"] < TOL["interior_m"] and norm(obj_grad(th, best["d"], xD, yD, phi)) / gs <= TOL["grad_pass"]:
+        if (it % 10 == 0 and not best["rho"]["nonfinite"] and best["rho"]["m"] < TOL["interior_m"]
+                and norm(obj_grad(th, best["d"], xD, yD, phi)) / gs <= TOL["grad_pass"]):
             run["end_reason"] = "interior gradient test met at iteration %d" % it
             break
         if it % 20 == 0:
@@ -316,15 +353,20 @@ def end_checks(name, th, d, xD, yD, xF, yF, LD0, LF0, g0, gs, phi=None):
     gL = obj_grad(th, d, xD, yD, phi)
     gf = flat(gL)
     m = r["m"]
-    rec = {"labels": LABEL, "file": "end_%s" % name, "rho": r, "m": m, "in_S": bool(m < 1),
+    unc = r["nonfinite"]                                       # unclassified: in_S and edge None, never "inside"
+    rec = {"labels": LABEL, "file": "end_%s" % name, "rho": r, "m": m, "in_S": None if unc else bool(m < 1),
            "L_D": loss_on(p, xD, yD), "L_F": loss_on(p, xF, yF), "grad_rel_start": float(gf.norm()) / gs,
-           "grad_rel_theta": float(gf.norm()) / g0, "edge": bool(m >= TOL["interior_m"]),
+           "grad_rel_theta": float(gf.norm()) / g0, "edge": None if unc else bool(m >= TOL["interior_m"]),
            "attaining (linearised estimate)": (r["top_sources (linearised estimate)"] or [[None]])[0][0],
            "run_off": {"head": float(d["head"].norm()), "hb": float(d["hb"].norm()), "all": norm(d)}}
     rec["obj_D"] = rec["L_D"] if phi is None else obj_on(th, d, xD, yD, phi)
     rec["dec_D"], rec["dec_F"] = LD0 - rec["L_D"], LF0 - rec["L_F"]
     rec["edge_label"] = EDGE_LABEL if rec["edge"] else None
-    if not rec["edge"]:
+    if unc:
+        rec["class"] = UNCLASSIFIED
+        rec["check"] = {"type": "none: the root test at the end point is non-finite", "value": None, "verdict": UNCLASSIFIED}
+        RES["flags"].append("end %s: %s (in_S and edge not set)" % (name, UNCLASSIFIED))
+    elif not rec["edge"]:
         v = rec["grad_rel_start"]
         rec["check"] = {"type": "interior: |grad L_D| / its start value", "value": v,
                         "verdict": verdict(v, TOL["grad_pass"], TOL["grad_fail"])}

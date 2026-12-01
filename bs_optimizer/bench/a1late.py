@@ -541,9 +541,9 @@ def draw_sets(names):
 def into_region(th, d, xD, r, order):
     """a1s1b_red.into_S generalised to the order-24 region: rescale until rho_hat_order > 1, re-checking after each rescale"""
     key = "rho%d" % order
-    mm = lambda rr: (1.0 / rr[key]) if (math.isfinite(rr[key]) and rr[key] > 0) else 0.0  # noqa: E731
+    mm = lambda rr: A.m_of(rr[key])        # noqa: E731  (rho_fix: NaN = unclassified, never 0.0; inf radius -> 0.0)
     n = 0
-    while mm(r) >= 1 and n < A.TOL["max_rescales"]:
+    while (not math.isnan(mm(r))) and mm(r) >= 1 and n < A.TOL["max_rescales"]:
         s = 1.0 / (mm(r) * (1 + A.TOL["rescale_margin"]))
         d = A.scale(d, s)
         n += 1
@@ -587,11 +587,19 @@ def corner(tag, th, u, S, L0, Fseq0, caps=(32, 24), extra=None, refine=False):
         CNTX["line_rows"] += xF.shape[0]
         dseq = Fseq0 - Fs
         m32 = r2["m"]
-        m24 = (1.0 / r2["rho24"]) if (math.isfinite(r2["rho24"]) and r2["rho24"] > 0) else 0.0
+        m24 = A.m_of(r2["rho24"])                         # rho_fix: NaN = unclassified (was 0.0, read as inside)
         mc = m32 if c == 32 else m24
+        if math.isnan(mc):                                # the cap's own root test is non-finite at the final point: unclassified
+            rec["caps"][str(c)] = {"skipped": "rho_hat_%d non-finite at s_A u after %d rescales: %s; not scored" % (c, nres, A.UNCLASSIFIED),
+                                   "class": A.UNCLASSIFIED, "smax": smax, "s_A": sA, "grid_end": flag or None, "rescales": nres,
+                                   "m32": m32, "m24": m24, "rho_final": r2, "in_S32": None, "edge_bound": None}
+            RES["flags"].append("%s cap%d: %s at the final point (in_S32, edge_bound not set; not scored)" % (tag, c, A.UNCLASSIFIED))
+            log("  %s cap%d: s_A %.4g (smax %.4g) rescales %d: %s" % (tag, c, sA, smax, nres, A.UNCLASSIFIED))
+            continue
         cr = {"smax": smax, "s_A": sA, "grid_end": flag or None, "cap_set": flag == "hi",
               "edge_bound": bool(flag == "hi" or mc >= EDGE_M), "rescales": nres, "m32": m32, "m24": m24, "rho_final": r2,
-              "in_S32": bool(m32 < 1), "dec_A": L0["A"] - loss_on(p, xA, yA), "dec_D": L0["D"] - loss_on(p, xD, yD),
+              "in_S32": None if math.isnan(m32) else bool(m32 < 1),
+              "dec_A": L0["A"] - loss_on(p, xA, yA), "dec_D": L0["D"] - loss_on(p, xD, yD),
               "dec_F": L0["F"] - loss_on(p, xF, yF), "dec_F_perseq_mean": float(dseq.mean()), "dec_F_boot_sd": boot_sd(dseq),
               "s_final": A.norm(du) / rec["norm_u"]}
         if refine:
@@ -604,7 +612,9 @@ def corner(tag, th, u, S, L0, Fseq0, caps=(32, 24), extra=None, refine=False):
             cr["label"] = "cap-set (at 0.999 rho_hat_32)"
         if c == 24:
             cr["label"] = ("cap-set (at 0.999 rho_hat_24)" if cr["cap_set"] else "line optimum inside the order-24 cap")
-            if m32 >= 1:
+            if math.isnan(m32):
+                cr["label"] += "; order 32: %s" % A.UNCLASSIFIED
+            elif m32 >= 1:
                 cr["label"] += "; outside {rho_hat_32 > 1} (rho_hat_24 > rho_hat_32 here; P4 a4 1)"
         if cr["edge_bound"]:
             cr["E8"] = "edge-bound: compares how far the ray goes inside the region estimate, not the operator (ESTIMATORS E8)"
@@ -858,8 +868,8 @@ def item1():
             # (d) outputs-only root test along theta_{k+Delta} - theta_k
             disp = {kk: snaps[k1][kk].to(F64) - p0_64[kk] for kk in p0_64}
             rr = A.rho_of(p0_64, disp, xD, "item1 (d) k=%d Delta=%d" % (k, d))
-            dr["root_test_displacement"] = {"m32": rr["m"], "m24": (1 / rr["rho24"]) if rr["rho24"] > 0 else None,
-                                            "rho": rr, "label": LAB_D}
+            dr["root_test_displacement"] = {"m32": rr["m"], "m24": A.m_of(rr["rho24"]), "rho": rr, "label": LAB_D,
+                                            "class": A.UNCLASSIFIED if rr["nonfinite"] else None}
             rec["deltas"][str(d)] = dr
             log("item1 k=%d Delta=%d: %s; m32 %.4g" % (k, d, " ".join("%s rand %.4g lz %.4g angle_max %.3g" % (
                 op, dr[op]["delta_rand"]["set"], dr[op]["delta_lanczos"]["set"], max(dr[op]["principal_angles_rad"]))
@@ -942,11 +952,12 @@ def item3():
                         bb = dotd(u, Av(th, b_[0], u, "G"))
                         eta = -a1 / bb if bb > 0 else float("nan")
                         o4[nm] = {"a1": a1, "uGu": bb, "eta_star": eta, "order1_decrease": a1 * a1 / (2 * bb) if bb > 0 else None,
-                                  "R_dropped": bool(math.isfinite(eta) and eta >= c["rho_u"]["rho32"])}
+                                  "R_dropped": (None if math.isnan(c["rho_u"]["rho32"])      # rho_fix: unclassified, not "kept"
+                                                else bool(math.isfinite(eta) and eta >= c["rho_u"]["rho32"]))}
                     c["O4_halves_of_F"] = o4
                     c["O4_label"] = "[truncation: order 1, start kernel; R dropped where eta* >= rho_hat_32] (DESIGN O4)"
                 else:
-                    wins.append(c["caps"]["32"]["dec_F"] if "32" in c["caps"] else None)
+                    wins.append(c["caps"].get("32", {}).get("dec_F"))     # rho_fix: a skipped/unclassified cap has no dec_F
             w0 = rec["K"][str(K)]["caps"].get("32", {}).get("dec_F")
             vals = [v for v in [w0] + wins if v is not None]
             rec["K"][str(K)]["window_spread"] = {"dec_F_by_window_age": [w0] + wins, "spread": (max(vals) - min(vals)) if len(vals) > 1

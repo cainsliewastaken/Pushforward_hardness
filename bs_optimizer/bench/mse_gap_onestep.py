@@ -192,11 +192,11 @@ def onestep(sdir, odir, ks=None):
             with torch.no_grad():                         # the cap's estimate, as oh1.py (capset=pool)
                 zR, _ = series.taylor(p64, u64, xe, S["kR"])
                 Rx = rootR.radius(torch.stack(zR))
-                nx2 = rootR.norms(torch.stack(zR)) ** 2
+                nx2 = rootR.norms(torch.stack(zR))            # rho_fix: per-order norms, not squared (oh1.pool_norms likewise)
                 ns2P = oh1.pool_norms(p64, u64, XP[0], S["kR"])
-                nu2 = ns2P + nx2
+                nu2 = oh1._nadd(ns2P, nx2)                    # the union's per-order norms, overflow-safe
                 k2 = S["kR2"] + 1
-                r24, r32 = rootR.radius_from_norms(nu2[:k2].sqrt()), rootR.radius_from_norms(nu2.sqrt())
+                r24, r32 = rootR.radius_from_norms(nu2[:k2]), rootR.radius_from_norms(nu2)
             fl["series"] += oh1.series_flops(S["kR"], xe.shape[0] / ys.B) + oh1.series_flops(S["kR"], XP[0].shape[0] / ys.B)
             nj = min(S["jsub"], xe.shape[0])               # O4's eta* on the xsep sequences, as oh1.py (eta=jvp, xfit, xsep)
             xj, yj = xe[:nj], ye[:nj]
