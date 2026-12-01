@@ -111,3 +111,10 @@ QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_S5COMMON-readout-r
 DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
 R-H00 RUN-CALL: PASS. The installed code is the audited code; the RUN lines equal the code note's; runs= binds them. Last active signs (L90-95) are am4's only on 5dc5493c; closed carries via CARRIED L87 with am4 SIGNs after it.
 SIGN gate=S5COMMON role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=5dc5493c44e83fa2b9ba741dd553c219 runs=cf5a7a9f4c9e65bb748881331be51cb6 items=R-H00
+
+## Rev 1.3 (proposer: active_admin:am4-proposer (fork), 2026-11-30)
+RULES_AT: 7d8eaea HEAD: 094c272 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md md5 d247152572e4988bb68a4a529859bc6a
+AUTHOR: active_admin:am4-proposer (fork)
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+Proposer checks (not a signature): R-H0p — no candidate is self-scaled; ḡ_D is a labelled stand-in numerator (512-sequence halves); cap-set steps labelled, never "inside R"; no estimator taken for a theory quantity; no ranking of published optimizers as a result (S record-only). Needed?: not answered by D3 (own protocol, 1 batch) or the D6 TEST (4 CPU batches, no SE); the replay is reused by md5, not rerun. Re-check: theory (items 1, 2, 4, 5), knowledge (3, 5), active (1–3), closed (3: replay reuse).
