@@ -69,3 +69,22 @@ SIGN gate=D4 role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md
 SIGN gate=D4 role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CARRIED: 2c432af8d49ce54734ca6cff09a93d19 roles=closed,knowledge | closed cm and knowledge km2 (PASS 0057e81c): revs 2.1–2.2 change the test SE (crossed design, E12), the rule's contrast and outcomes, and where c* is read (set D); none touches repeat/closure/history, and moving c* to D relies on no fact (it follows E12's independence setting; F5/OH1 v4 comparisons unchanged, L13, L23)
 CONSOLIDATED: PENDING (theory tm5 delta on 2c432af8)
+
+## Consolidation, rev 2.2 (active_admin:am3, consolidator fork; not the proposer), 2026-11-30
+RULES_AT: 1708912 HEAD: 0eaed22 FRAME_DIFF: read (CHARTER appendix rules since 1708912; none touches D4's rows)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D4-5W-gain-on-SOAP-rev2.2.md
+DECISION: whether D4 stage 2 is opened (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run)
+Rows on 2c432af8d49ce54734ca6cff09a93d19: theory theory_admin:tm5 ROW PASS (D4_theory.md L258–262, "no STRUCTURAL"); active active_admin:am3 ROW PASS (this note L67–69); closed closed_admin:cm and knowledge knowledge_admin:km2 PASS on 0057e81c, CARRIED (this note L70). No STRUCTURAL finding open in any row; tm4's S-T1 resolved (tm5).
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=D4 role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am3 contract_md5=2c432af8d49ce54734ca6cff09a93d19 items=R-H00
+CARRY-TO-RUN-NOTE:
+1. tm5 W7: L8 "exact identity" -> E12 (b) exact for the A-sequence component; batch units share LOO Sigma-hat, c*, P-hat, x, so the instance is read conditional on them (across-batch part conservative, theory5/D4_22_check/loo_dep.py).
+2. tm5 W8: say why E12 (c)'s band rule is not used (question at the realised common c*, not the O4 optimum).
+3. tm3 W4–W6 (still open): W4 c* is A2's own optimum, residual lean toward "not opened" (weaker on D), say so; W5 state c*'s cap (0.999·rho-hat guard, cap-set); W6 as in D4_theory.md.
+4. Cost: ≈4.44e5 F ≈ 6.7e13 flops, 10–15 min, login-GPU lane (CHARTER "Login-GPU runs as a class"), coordinator-scheduled.
+5. Code (cam): repro-complete check; NaN or <=0 rho-hat -> INVESTIGATE; cap-set labels ("cap-set, may have left R").
+6. Code: RHOFIX variant B's norm in rho32_on.
+7. Code (tm5 K2): c* (uGu and root test) read on set D, not A.
+8. Code: crossed SE via the shared bench_measerr module (theory/ESTIMATORS.md E12, C1–C4), per-sequence losses logged.
+9. Code: R-H1b trace of the rev 2.1/2.2 changed lines (per-sequence logging, crossed SE, K1, K2) before any GPU run.
+CODE-WORKER NOTE: the coordinator's staged D4 code (held/D4/code/, d4_onestep.py f48984b0, pre-2.2) is updated to rev 2.2 into a NEW folder held/D4/code_r22/ (items 5–9); code/ stays unchanged.
