@@ -201,3 +201,54 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=D6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0c
 ROW: PASS
 SIGN gate=D6 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=0f3c239537c687e4583c94e75363c623 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 4.7 delta (closed row), closed_admin:cm fork, 2026-11-30 — contract md5 8d8f9dc443b586038d3bece66f51757c
+RULES_AT: 1919c28 HEAD: ee45cc4 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1933_active-admin_D6-GN-diag-transport-rev4.7.md md5 8d8f9dc443b586038d3bece66f51757c
+Frame diff read (CHARTER appendix additions: rankings not results; per-step causes first; every open why gets a test; theory/knowledge propose; closed moves work back; restart ~400k; one GPU node at a time). None changes this row's items beyond the standing WHY-OPEN/MISS-ROUTED rules applied below.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed? L9/L21: the cap stays the labelled ρ̂₂₄ estimate, cap-set steps labelled "may have left R" (L23), no r_lin; but branch (T2) uses s_c = 0.5·min ρ̂₂₄ (L21 of the contract), a fraction of the radius as the readout's step scale (see OWNER QUESTION below). L191: one-step readout only; labels 1 seed, 2 states, CE, preliminary (contract L45). Obeyed.
+
+### R-H0p (whole revision)
+- Object: the why (L2) asks whether the transported prior m + G̃d_{k−1} adds one-step decrease over carried m when both directions are scaled by an O4 step with an independent numerator. η*_D = −ḡ_D·u/uᵀGu is O4's Φ₁ minimiser (order 1, R dropped) with ḡ·u estimated on a disjoint set D with its SE (E12 (c)); named η*_D, not O4's η* nor the theory's step; truncations listed (L24). Allowed. (W25: add "[truncation: order 1, R dropped]" beside η*_D at L19–20 as rev 4.6 labelled η*.)
+- Cap and divergence: every step capped at ρ̂₂₄ "stays labelled 'cap-set (estimate; may have left R)', never 'inside R'" (L23); a branch with > 25% of an arm's steps cap-set reports (C) (L23). E10 item 5 obeyed; r_lin not used.
+- No bar (SOAP is the base state and its own step a reference); no §8 claim; labels L45.
+- Rev 4.6's capped comparison is not read as a result about uncapped arms: L3 "Rev 4.6 thus answered only a comparison of capped directions; the transport question is unanswered (WHY-OPEN L610)". Allowed.
+- (T2) s_c = 0.5·min ρ̂₂₄: disclosed, equal across arms, read at 0.5 and 0.25 and counted only where both agree, so no decision depends on its value (R-H6(c), active/theory rows). But it is a fraction of the radius used as the step scale of the readout from which the D4 transport decision is drawn (BEST_STEP L21). As a design/readout choice this is not an automatic FAIL; it is an owner question for the (T2) branch only:
+OWNER QUESTION: BEST_STEP §1 L21 ("No damping value, radius or fraction as an input") vs D6 rev 4.7 branch (T2), which reads the transport contrast at a common scale s_c = 0.5·min ρ̂₂₄ (and 0.25·min ρ̂₂₄); the D4 transport decision would rest on it if (T1) fails. tm5's own alternative (D6_theory.md L608, "compare both arms at one common fixed scale below the cap (e.g. SOAP's own η along each û)") avoids the radius fraction; if the proposer adopts it, this question lapses.
+- Verdict: R-H0p PASS for the (T1) path and the readout as written; (T2) waits on the owner question above (or on the SOAP-η alternative); (T3) see S1.
+
+### R-H0c / R-H5 (repeat and citation)
+- Not a repeat. The CPU TEST re-reads rev 4.6's saved states (state_k150.pt 5cdec3c8…, state_k500.pt 67f6af5b…) for a new quantity (η*_D, r_η, cap-set flag, dec at the new scale). The GPU readout re-runs rev 4.6's d6_onestep on the same states, batches and F with only the numerator changed; the difference and why it can change the answer are stated (L3: the self-projection numerator "inflates η* to the cap, where the arms raise L_F"; L15: "the scale's numerator changes, the object rev 4.6 could not read"). g_a, g_b, T* are reused from rev 4.6's run with no rerun (L7). PASS.
+- Citation of rev 4.6's run, checked against D6_theory.md (59d9dc1) and RUNS.md: dec_a "k=150 −0.01571 SE 0.0017; k=500 −0.05845 SE 0.0025" verbatim from the SCORED d6_onestep_ce_s5_branch line (D6_theory.md L600); "Cause (tm5 R-H2b, L607)" and "WHY-OPEN L610" are at those lines; RUNS rows d6_replay_ce_s5 (RUNS L477) and d6_onestep_ce_s5 (RUNS L502) exist; η*_m/η*_D = 5.7–17.6 matches D6_theory.md L607. Rev 4.6 is cited as answering only the capped comparison, as tm5's R-H2b says ("the transport contrast ... is read between two capped steps"). PASS.
+- W26 (wording): L3 "every arm cap-set" overstates tm5's count ("64/64 and 60/64 at θ_150, 52–56/64 at θ_500", D6_theory.md L607); write "most arm steps cap-set (52–64 of 64)".
+- W27 (wording): RUNS L477 still shows d6_replay_ce_s5 exit=6 (the original failed attempt; the rerun is scored exit=0 in D6_theory.md L599, with MISS-ROUTED at L595). The rerun's RUNS row is the knowledge row's to add; noted only.
+- The TEST is tm5's own TEST line (D6_theory.md L611), executed as this contract's step 1; its outputs already exist in $SCRATCH/hn_logs/held/D6/test_etaD/ (result_nb4.json, 19:35). Not read here; they need a RUNS row and scoring before the readout (knowledge/theory rows).
+
+### The (T3) "MISS-ROUTED, no GPU run" branch
+- Text (L22): "(T3) dec_a < 0 at every scale tried below the cap → the transport question is not readable by one-step decrease at these states: MISS-ROUTED with that reason; no GPU readout."
+- S1 STRUCTURAL (R-H9, R-H0p; SWARM_SETUP L43–44; CHARTER L427): the branch can end D6's why with no task, but it names no SCORED label, no revive trigger, and does not say that the transport question stays open for D4. SWARM_SETUP L43 allows `MISS-ROUTED: <label> | no task: <reason>` only for "a miss that changes no next step"; here the outcome bears on D4's decision ("whether the D4 line ... carries the GN-diagonal transport term", L6), and tm5 R-H7 (D6_theory.md L612) records "D4's decision whether to carry transport stays open". A (T3) result from 1 seed, 2 states, CE only, routed "no task" with no trigger would read as transport being dropped from the D4 line: a closure by routing (closed/SUMMARY L23, quoted below). Fix (text): give (T3) its line in full, e.g. `MISS-ROUTED: d6_onestep_ce_s5_branch | no task: transport not readable by one-step decrease at θ_150/θ_500 (1 seed, CE, preliminary); D4's transport term stays undecided, not closed; revive: a state where dec_a > 0 at an independent scale (the MSE leg after MSEgap, or D4's own states), or a readout that does not rest on dec_a` and say that OH2/OH3 stay on hold unchanged.
+- Not a loop (R-H14): D6 stays in active; rev 4.7 brings new evidence (the scored run and its R-H2b cause, 59d9dc1). PASS.
+- On-hold effect: none. OH2/OH3 settle conditions (published SOAP, bug fixed, a coupled stability prediction tested at 3 seeds) are neither met nor addressed by a one-seed one-step readout; L15 says "OH2/OH3 stay on hold as before". OH4 not touched (no diagonal account of SOAP's step).
+
+### CHANGES classification
+- Items 1–4 STRUCTURAL (numerator, TEST step, > 25% cap-set rule, predictions), item 5 WORDING (citation, wrapper, RUN labels): correct.
+
+### Row (changed parts)
+- R-H9: FAIL (S1 above). R-H14: PASS. R-H5: PASS (W26, W27). R-H1: PASS (η*_D named distinctly; ḡ_D with its SE; W25). R-H3: PASS (truncations L24; transport order a parameter). R-H4: PASS (published SOAP states; SOAP's own step reported as in rev 4.6). R-H11: PASS (L45).
+
+Findings: S1 STRUCTURAL ((T3) routing: no label, no revive trigger, why not kept open for D4). OWNER QUESTION on (T2)'s radius fraction (lapses if the SOAP-η common scale of D6_theory.md L608 is used). W25–W27 WORDING.
+Fixes: (1) write (T3)'s MISS-ROUTED line in full with label d6_onestep_ce_s5_branch, a concrete revive trigger, and "D4's transport term stays undecided, not closed"; (2) either replace s_c by SOAP's own η along each û (D6_theory.md L608) or let (T2) wait for the owner's answer.
+QUOTE: bs_optimizer/closed/SUMMARY.md | No closure from one seed, an untuned or re-implemented baseline, or a setup with an open bug. Such a result is a fact with caveats, and the direction stays on hold
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1933_active-admin_D6-GN-diag-transport-rev4.7.md | the transport question is not readable by one-step decrease at these states: MISS-ROUTED with that reason; no GPU readout
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1933_active-admin_D6-GN-diag-transport-rev4.7.md | Rev 4.6 thus answered only a comparison of capped directions; the transport question is unanswered
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1933_active-admin_D6-GN-diag-transport-rev4.7.md | s_c = 0.5·min over batches of ρ̂₂₄(u) (disclosed constant, equal across arms
+DECISION: whether the D4 line (5W gain × SOAP × O4) carries the GN-diagonal transport term, read with an O4 scale whose numerator is independent of the direction-defining memory.
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=D6 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0c
+ROW: FAIL
+SIGN gate=D6 role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=8d8f9dc443b586038d3bece66f51757c items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
