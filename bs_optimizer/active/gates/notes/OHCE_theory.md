@@ -119,3 +119,42 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=OHCE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=d9c480347cb9f02b07c7e6344ffac5ab items=R-H0a
 ROW: FAIL
 SIGN gate=OHCE role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=d9c480347cb9f02b07c7e6344ffac5ab items=R-H2a
+
+## Round 3 — rev 1.2 delta (theory_admin:tm5 fork), 2026-11-30
+Contract: active/inbox/2026-11-30_1752_active-admin_OHCE-ce-gain-tie-why-rev1.2.md, md5 acf9ab96c3e99c2a7f353195da95d70e (verified); extract 15ecb1a2.
+RULES_AT: cb34432 HEAD: 81c25b9 FRAME_DIFF: read (CHARTER +1 line, rankings of published optimizers are not results — not touched: both arms are our design)
+
+RULINGS:
+- L191 "Anything about more than one step or about the final loss." — OBEYED (L6, L26: seed contrasts under a stated convention, facts-based).
+- L189 (per-mode CE form not proved) — OBEYED (L3: per-tensor stand-in for DESIGN M3's gain).
+- L23 (no Gaussian, no per-mode trust) — OBEYED: sd_i from plug-in moments, no distributional form.
+- L21/L22 — OBEYED (L20 PERFLOP L30 as a reading rule).
+
+DECISION: for the memory design on CE, whether the early-phase derived gain is worth its 4.5 F/step or a fixed gain does as well (L25), read by (i)–(iv) (L27–31).
+QUOTE: "sd_i = sqrt(vpool_i / T*_i), the windowed estimator's sd, from the per-tensor table's vpool and T* columns"
+
+## R-H0p — PASS on the whole revision
+No change to the premise since round 2: logs are facts, (i)–(iv) are facts-based readings under stated conventions, the 0.02 threshold is a labelled convention (L28), nothing multi-step is called theory, no reference optimizer is a bar. R-H00 (checklist item 4): decision, precision and effort all present (L25–27: "small, agent work and CPU seconds; no GPU").
+
+## S5 against the 1.1 → 1.2 diff, re-derived — and am3's question on sd_i
+Code (bench/oh1.py, ppool_gain L336–386): the window actually used IS T = round(T*) clipped to the steps available (L347–355: T* = (2(1−g)²v_pool/ġ²)^{1/3}, re-set every tre steps); boxcar over t−T..t−1. vpool = variance over the trailing 2T steps of the per-step unclipped ratio ĝ_t = 1 − Σς̂²/Σν² (L365–366, L400). The logged field sd = sqrt(vpool/T) (L377) is the sd of ONE step's windowed gain g_t.
+- (1−g)² factor: not missing. vpool is the empirical variance of the per-step ratio itself, which already carries MEMORY_GAIN Th 3(ii)'s (1−χ)² (Var(1 − X/Y) ≈ (1−χ)²·v per reading). First order, readings uncorrelated across steps.
+- T* vs the window: T* (rounded, clipped) is the window used, not a separate horizon; the table's T* column is its phase median. Consistent.
+- Lag (Th 3(iv)): −(T+1)/2·ġ is a deterministic shift (logged as lagbias), not variance; it is not in sd and need not be: (i) asks whether the gain USED differs from 0.1, and the used gain includes the lag. Late sizes from the s5 k>300 table: |ġ|(T+1)/2 ≈ 0.003–0.006 typical, 0.010 (b0.o), 0.023 (b0.c2). → WORDING W7.
+- **S6 STRUCTURAL (R-H2a): sd_i is the noise of the wrong statistic.** ĝ_i in d_g is the tensor's MEDIAN over the phase (summary_v4.txt L68 "medians over the phase"; L69–89), i.e. a summary of 300 overlapping boxcar windows, not one g_t. Its noise is far below sqrt(vpool/T*). Toy (theory5/OHCE12_check/median_sd.py e25da12a, out 523d99f9; not a bench fact; iid per-step readings, boxcar T, 300-step phase): sd(phase median)/sd(g_t) = 0.24/0.33/0.42/0.56 at T = 16/30/50/100 (logged late T* 16–116, median ≈ 50). So d_g² subtracts sd_t² where sd_med² belongs: over-correction 1.2–1.6e-4 per tensor against threshold² = 4e-4 (30–40%). The bias is toward outcome (i) exactly at its threshold: a true weighted RMS of 0.023 reads ≈ 0.020 and passes. Fix: use the phase MEAN of g_t with sd_i = sqrt(vpool_i/L) (L = steps in the phase; toy: sd(phase mean) = 0.0029/0.0040/0.0052/0.0070 = s/√L to 2%, independent of T), or keep the median with a batch-means SE over non-overlapping T*-blocks; print the uncorrected and corrected d_g and the sd used.
+- d_g's own sampling error at the threshold: with the fix, sd_i ≈ 0.003–0.007, so d_g's error is ~0.005, well inside 0.02 — the decision is then resolvable; with the current sd_i it is biased, not merely noisy.
+
+## Wording carried
+- W3 PARTLY: L21 still says "routing pending (theory)"; the line now exists — OH1v4_theory.md L262 MISS-ROUTED oh1v4_T6_bias → active/inbox/2026-11-30_1751_theory-admin_oh1v4-T6-bias-miss.md (bias is a readout artefact; the runs' g_t is unaffected). Cite it. WORDING.
+- W4 APPLIED (L26). W5 APPLIED (L28). W6 APPLIED (L46 matches my revised prediction).
+- W7 (new): state that d_g measures the used gain, lag included (lagbias column), so no lag correction is applied.
+- W8 (new): name S_i (the energy weight Σν² of the window, Snu_bar, as for the g_ew median).
+
+## Row
+- R-H00 PASS. R-H1 FAIL (S6: sd_i is not the noise of the statistic it corrects). R-H1b PASS (oh1.py L336–386, L400 traced above). R-H2 N/A. R-H2a FAIL (S6). R-H2b N/A. R-H3 PASS (first-order, plug-in labelled in code header L110–117; contract should carry "first order, readings uncorrelated across steps" — WORDING within S6's fix). R-H6 PASS (0.02 disclosed convention). R-H7 PASS (open miss oh1v4_T6_bias is a readout artefact; late d_g reads g_t, unaffected). R-H8 PASS (predictions numeric). R-H11 PASS (3 seeds, preliminary). R-H14 PASS.
+Prediction (unchanged): (i) 25%, (ii) 30%, (iii) 25%, (iv) 20%; with S6 as written (not fixed), (i) would read ~5 points higher from the over-correction.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=OHCE role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=acf9ab96c3e99c2a7f353195da95d70e items=R-H0a
+ROW: FAIL
+SIGN gate=OHCE role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=acf9ab96c3e99c2a7f353195da95d70e items=R-H1,R-H2a
