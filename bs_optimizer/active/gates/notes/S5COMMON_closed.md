@@ -56,3 +56,60 @@ SIGN gate=S5COMMON role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admi
 ROW: FAIL
 SIGN gate=S5COMMON role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=3665935ce05a4387127ddda082fd1861 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 Required fix (STRUCTURAL): 1. S1 as above: real-loss ΔL_F on F at every state for every candidate, U and E12 (b) applied to it, used as S5's measured side; Δ₁ labelled a truncation.
+
+## Rev 1.1 delta (round 2), closed row, 2026-11-30 — contract md5 10825c24d56f8ec7e7ec0dfb7bcbbaff
+RULES_AT: 1919c28 HEAD: 29a65b6 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md
+Brief: ACTIVE master am3 (socket 1205759 = ROSTER.json active role at HEAD 29a65b6). Diff read against rev 1 (md5 3665935c…). Frame diff read, including "Rankings of published optimizers are not results", "R is not the focus", "One pass per directory per task" (the closed row did not pass round 1, so this round is due).
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L189: - The per-mode form of the expected residual for cross-entropy.
+- L191: - Anything about more than one step or about the final loss.
+Obeys? L9: yes (each capped candidate's cap is ρ̂₃₂ on its batch, L38; r_lin "is never a cap"; cap-set steps "may have left R, and are classified", L39). L21: yes (Δ₁ is "DERIV's order-1 prediction [truncation: order 1, kernel at θ]", L3, printed beside, not the measured side, L42–43). L189: the CE gains of D4/D6 are DESIGN stand-ins (D6-a/b "a stand-in for D6's design", L37; D4 "Oracle; not ranked", L36), not Theorem 12's χ_k: obeyed. L191: yes ("This ranks one step at these states, not training per flop", L2).
+
+## R-H0p (whole revision): PASS
+- Measured side: "ΔL_F(d) = L_s(θ) − L_s(θ + d), the real loss, which the decision reads" (L42), per state, batch and sequence for every candidate (L33–42); Δ₁ printed beside (L43). Allowed.
+- Cross-state rule (L11–13): a deciding pair is settled at the same sign at ≥ 3 of 4 states, each |U| > 2 SE (E12 (b)); the ≈2e-3 false-settle figure is labelled "an E12 (e) convention, not a probability claim" (L13). Not a spread read as an error bound (C9). Allowed; a decision rule, labelled preliminary with the whole result (L3: "1 seed, CE only ... single problem: preliminary").
+- D4's oracle arms: "D3–D4 and D4–D6 are [open] for S4 here" (L7), "Oracle; not ranked" (L36). Not used in the decision. Allowed.
+- Cost: C_i in "F units, FL1 convention, step plus cap" (L45), the cap's 106.3 F from F21's row (L38; FACTS L539 "k32 106.3"); one counting rule for all arms. Allowed.
+- SOAP: "S (published SOAP at its own state) is a reference point. Pairs against S are yardsticks, not a result about SOAP" (L9); deciding pairs P1–P3 contain no S (L8). No bar, no published-optimizer ranking as a result. Allowed.
+
+## Round-1 findings against the diff
+- S1 (STRUCTURAL): FIXED. Rev 1 scored Δ₁ as the measured side; rev 1.1: "Measured quantity: the real-loss decrease ΔL_F. Δ₁ is DERIV's order-1 prediction [truncation: order 1, kernel at θ], checked against ΔL_F (closed/SUMMARY L27; F6's ×2 at large steps)" (L3); U_ij on ΔL_F with E12 (b)'s two-term SE (L11, L44).
+- W1: fixed (L2). W2: fixed (L38). W3: fixed (L9). W4: fixed (L6–8, P1–P3 named). W5: fixed (L19–20: F20, RUNS L447, D4's batches 41000–41007).
+
+## CHANGES classification check
+- Items 1–4 STRUCTURAL: correct (measured side; pre-registered pairs and the ≥ 3/4 rule; cap cost in C_i; D4 arms [open]).
+- Item 5 lists as WORDING "km3 W1–W5 (cost restated about 2.2e5 F)" and "tm5's prediction inserted". Rev 1's cost was "Total ≈ 4.9e4 F ≈ 7.4e12 flops"; rev 1.1's is "Total ≈ 2.2e5 F ≈ 3.3e13 flops" (L68), ×4.5, from item 3's cap and the 850.4 F classification pool (L40, L63). The owner's rule lists the cost class and a prediction as STRUCTURAL (CHARTER appendix "Structural vs wording vs code"). Misclassified (W6). Not blocking here: the revision gets a full round for items 1–4, so these lines are audited in it.
+
+## R-H0c: NOT_DONE_BEFORE
+- F20 / A1 stage 3: stand-in corners, no per-flop pairs (L21); D3 rev 3.6 (93809a46), D4 rev 2.2 (2c432af8), D6 rev 4.6 (0f3c2395) md5s match on disk; none has a RUNS.md row (no run). Not a repeat.
+- D4's cells at batches 41000–41007, F 31021, k = 300/500/550: here Σ̂ is "on batches 41008–41063 (55 dof)" and c* "from the batch-mean A2 step over those 56 unscored batches" (L30); D4 rev 2.2 uses all 64 batches with leave-one-out Σ̂ and c* from the batch-mean A2 over 64 (D4 L21–22). So the D4 arms here are not D4's cells; the difference is real but stated only as "the steps are rebuilt here, not shared" (L20) (W7).
+- closed/: C6 (published SOAP, L24), C8 (no tuning of SOAP's settings), C9 (no spread as an error bound, L13), C10 (no edge certification; ρ̂₃₂ a rough estimate, L38–39), C11 untouched. ON_HOLD: OH4 (no diagonal model), OH6 (no settings solve) untouched; OH2/OH3 touched only through D6's stand-in, whose settle-condition handling is D6's contract.
+
+## Row
+- R-H9: PASS. Unsettled pairs are "a tie" (L11); D4's pairs "[open]" (L7); no candidate dropped or closed.
+- R-H14: PASS. "Movement history: new item; stuck loop: no" (L83); no STATUS move.
+- R-H5: PASS. Lookups present (L78–83); R-H0c right when checked. Gaps W7, W8.
+- R-H1: PASS. Stand-ins named: D6-a/b "a stand-in for D6's design" (L37); D4 "Oracle" (L36); cap-set "(rough ρ̂), may have left R" (L39); nothing called the best step.
+- R-H3: PASS. Truncations labelled: Δ₁ "[truncation: order 1, kernel at θ]" (L3); "[model] tags may not enter a settled pair" (L45).
+- R-H4: PASS. Published SOAP (soap.py d90c23e2…, L24); one counting rule (FL1, series_flops; F21's 106.3 F) for every C_i (L45–50).
+- R-H11: PASS. "1 seed, CE only (MSE held, R-H7), single problem: preliminary" (L3).
+
+## WORDING (never block)
+- W6: CHANGES item 5 classifies the cost restatement (4.9e4 → 2.2e5 F) and the inserted prediction as WORDING; per the owner's rule both are STRUCTURAL (cost class, prediction). Move them under item 3 and a separate structural item (a classification record for the active master).
+- W7: L20: say that the D4 arms here differ from D4's own cells at 41000–41007 by Σ̂ (55 dof on 41008–41063, not leave-one-out over 64) and c* (56 unscored batches, not 64), and why (the scored batches stay independent of the estimated quantities, E12's setting), so neither task cites the other's D4 cells.
+- W8: L37: cite S5COMMON_theory.md L31 as the source of "late bias 0.002–0.008"; whether the k = 150 state is outside the open miss's range (T6BIAS is blocked on its early window) is the theory row's R-H7 call (also flagged at S5COMMON_active.md L68).
+- Note for the active/theory rows (not this row): the readout-side classification ρ̂ on 256 sequences (850.4 F per candidate and batch, L40, L63) is about 77% of the readout cost; owner, CHARTER appendix "R is not the focus": a rough R estimate is enough where R is not the decision (R-H00/R-H2a).
+
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md | the real-loss decrease ΔL_F. Δ₁ is DERIV's order-1 prediction [truncation: order 1, kernel at θ]
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md | S (published SOAP at its own state) is a reference point. Pairs against S are yardsticks, not a result about SOAP.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md | D3–D4 and D4–D6 are [open] for S4 here
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md | c* is taken from the batch-mean A2 step over those 56 unscored batches
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=S5COMMON role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0c
+ROW: PASS
+SIGN gate=S5COMMON role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
