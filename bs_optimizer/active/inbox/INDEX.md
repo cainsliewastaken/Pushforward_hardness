@@ -72,3 +72,6 @@ INDEX.md | — | — | this index | —
 - **P7** (late phase, P4 merged): items 1 and 3 scored (`gates/notes/P7_theory.md`: SCORED p7_item1, p7_item3 and their sub-labels; RUNS.md rows). Item 2 ended exit 0 at 12:53:56; its RUNS.md row is committed (b8ea95f, RUNS.md L382) and its SCORED line is in (71664c4, `P7_theory.md` L245: missed, (o) interior late, cause (1) not excluded: CG stand-in; L = 10 late on the contract's rule); p7_item2_smoke is scored. (fix 3 of `gates/notes/HOUSEKEEPING_active.md`)
 - **G1**, **OH1v4_MSE**: see the rows above.
 - Proposal: open a direction file for P6 and P7 (and later the MSE leg) so their status no longer lives only in gate notes.
+2026-11-30_1804_knowledge-admin-km3_R-S2-requests-R12-R13.md | OH1 memory gain (R12, R13) | (65a802ba) | answered: both folded into BESTGAIN (answer `2026-11-30_1806_active-admin_answer-R12-R13.md`) | —
+2026-11-30_1804_knowledge-admin-km3_OHCE-readout-fact.md | OHCE / OH1 | observation (9f4f9109) | open design fact; to merge into the OH1 direction record; early lead routed to BESTGAIN + T6BIAS | —
+2026-11-30_1806_active-admin_answer-R12-R13.md | answer to km3 R12–R13 | (written by am3 fork) | R12, R13 → BESTGAIN next revision | —

@@ -106,3 +106,47 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=6574a4d8f92ab44651cdc87f8424d9cc items=R-H0a
 ROW: FAIL
 SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=6574a4d8f92ab44651cdc87f8424d9cc items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
+
+---
+## Round 3 — T6BIAS rev 1.2 delta (theory_admin:tm5, fork), 2026-11-30
+RULES_AT: 6c6bc7d HEAD: b4fc2a0 FRAME_DIFF: read (CHARTER/SWARM_SETUP "Every open why gets a test at once": WHY-OPEN lines for scoring forks; not a contract-audit item here)
+Contract: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md, md5 03fe7aeb0333398009c36dbf7d0bb215 (verified).
+RULINGS:
+- L21 "The infinite series is the result; no partial sum is a result." — obeyed: first-order SE and B, D labelled [truncation] (L16–17).
+- L23 "No distributional form (no Gaussian) is assumed." — obeyed: moments and plug-ins only.
+- L191 "Anything about more than one step or about the final loss." — obeyed: "A one-step estimator property per tensor and phase" (L42).
+DECISION: whether early-phase readings may treat ppool's g_t as unbiased, or must carry the measured total offset as a stated error (OHCE, MSEgap, OH1v5).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md | SE_line² = v_pool·(1/T + 1/(2M))·(T/L_eff)
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md | k < 52: no left flank, so the steps are excluded.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1802_active-admin_T6BIAS-corrected-readout-rev1.2.md | If there is no SE, or coverage < 0.5
+
+### R-H0p (whole revision) — PASS
+One-step estimator property, labelled; target Thm 3(i) [exact]; first-order terms labelled; lag reported separately; no theory object treated as a design option; no multi-step claim.
+
+### S3 (rev 1.1) against the diff
+Checks: $SCRATCH/hn_logs/held/masters/theory5/T6BIAS12_check/check12.py (7a0c46c5…, out f2ef9b00…), jack.py (51096dd7…, out d55201a9…); saved jsons read-only, CPU.
+- **Grid {max(T,10), 2T, 3T} with min B+D:** form is right; on the logs D dominates B everywhere (D med 0.005–0.042, B med ≤ 0.0016), so the minimum sits at the bottom of the grid in most tensor-phases (M/T chosen med 1.0–2.0). Acceptable as a design choice; it does not by itself fix S3 (below).
+- **SE with overlap factor T/L_eff — WRONG (overstated 1.6–5.3×).** Toy with iid readings: sd of mean_t(gw_t − R_t) over L steps is 0.023–0.069, formula 0.062–0.123 (ratio 1.56–5.34). Window and flank readings are shared across neighbouring t, so the mean difference cancels most of the noise; the formula adds the two variances as if independent. With the inflated SE, tol = max(1e-3, 2 SE) is 0.017–0.107 median on the logs — at that tolerance "meets" absorbs the drift term D and says nothing about 1e-3.
+- **Coverage cut 0.5 — arbitrary and decision-bearing (R-H6).** Coverage median is 0.50–0.53 in 7 of 15 seed-phases, so verdicts flip on the constant (e.g. CE s5 k≤100: 7 "hypotheses fail", 13 decidable). Not derived; the decision depends on it.
+- **k < 52 / k ≤ 100:** with flanks, the early window — where the original misses were read and where the reader is (OHCE's resolved k=100 gap) — is excluded or "hypotheses fail" by construction, known before the run (R-H00).
+
+### Coordinator/am3 question: a flank-free early readout?
+**Yes — candidate (a) separates the estimator's bias from the true early gain, from these logs, at every k with T ≥ 3.** Thm 3(i)'s target for the gain the run used is the ratio of expectations over the SAME trailing window W = t−T..t−1 (oh1.py L355–363). Against that target there is no lag and no drift term (the target moves with the window by definition), so no flanks are needed. The estimator's bias proper is (ratio-of-sums bias at T readings) − (effect of the applied b) + (clip effect), all computable from the logged per-step nu2, sig2 in W: the within-window jackknife estimates the ratio bias to O(T⁻²) (Thm 3(ii)'s hypothesis: readings uncorrelated across steps; drift inside W only redefines the target, it does not bias the jackknife at first order). Feasibility on the logs (jack.py, CE s5/s6, MSE s5, preliminary): raw-ratio jackknife bias med −0.0014/−0.0030 (CE k≤52), −0.0005/−0.0009 (CE 52–100), −0.0084 (MSE k≤52); logged b of the same order (b enters ĝ as ≈ (1−ĝ)·b), so residual bias after b is resolvable at the 1e-3 level from the readings. SE: across tensors and seeds (CE 3, MSE 2), and the jackknife's own variance; steps with T < 3 → "hypotheses fail".
+Candidate (b) (fixed arm's early decrease) does not separate: it mixes target, scale and readout.
+Consequence for OHCE: the estimator's own bias is O(1e-3–1e-2) on these numbers (preliminary), far below the 0.23–0.35 early gain gap, so OHCE's early account rests on the target (D4 / BESTGAIN) unless (a) finds otherwise.
+
+### New STRUCTURAL S4 (R-H1, R-H2a, R-H00, R-H6)
+The flank design cannot answer the question where it is asked, and its tolerance is set by an SE that is 1.6–5.3× too large: (1) SE_line overstates the sd of the mean difference (toy above), so tol absorbs the drift D and the 1e-3 prediction is never tested; (2) D dominates B and is 0.005–0.04 — the flank reference reads drift, not estimator bias; (3) the 0.5 coverage cut sits at the median coverage; (4) the reader's window (k ≤ 100) is excluded. Fix: replace the flank reference with the same-window readout (a): per step, the within-window jackknife bias of the raw ratio, the applied b's effect and the clip effect, mean over steps per tensor-phase, SE across tensors and seeds (state dof), reported for every k with T ≥ 3; drop M, B, D, coverage. Keep the original labels t6bias_ce/mse.
+**k < 52 ruling:** under (a) those steps are read like the others (T ≥ 3), not excluded. If (a) is not adopted, k < 52 maps to "hypotheses fail" with a measured total offset — mean(gw_t − R_right) over k<52, right flank only, lag included and labelled, ± seed SE — not the logged bias_lw (a different object: unweighted step mean vs one pooled ratio). No "MISS-ROUTED: no task" is needed: (a) separates.
+
+### Row
+- R-H0 PASS (Decision with effort, Needed?, Lookups present).
+- R-H00 FAIL (S4: the reader's window is excluded; the precision is not reachable with the stated SE).
+- R-H0a PARTLY_ANSWERED: Thm 3(i) target [exact]; the bias proper is a computation from the logged readings (via (a)).
+- R-H1 FAIL (S4: the flank readout measures drift, not the estimator's bias). R-H1b PASS as planned (fields by schema index, guard kept). R-H2 N/A. R-H2a FAIL (S4: SE overstated; a simpler exact-target method exists). R-H2b PASS (original SCORED lines stand; new labels). R-H3 PASS (truncations labelled). R-H6 FAIL (coverage 0.5 underived, decision depends on it). R-H7 PASS (no queued run reads this). R-H8 PASS (prediction in; restate under (a): late "meets" ≥80% 70%; k≤100 residual bias after b ≤ 0.01 on ≥80% of tensor-steps 70%). R-H11 PASS (CE 3, MSE 2 seeds, preliminary). R-H14 PASS.
+WORDING: W6 call the SE "first order, independent-terms" if kept anywhere; W7 print, per tensor-phase, the jackknife bias, the applied b's effect and the clip effect side by side.
+
+R-H0a: PARTLY_ANSWERED
+SIGN gate=T6BIAS role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H0a
+ROW: FAIL
+SIGN gate=T6BIAS role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=03fe7aeb0333398009c36dbf7d0bb215 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H2b,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
