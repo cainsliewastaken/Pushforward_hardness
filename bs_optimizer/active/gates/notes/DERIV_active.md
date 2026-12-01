@@ -105,3 +105,17 @@ CONTRACT: bs_optimizer/active/inbox/2026-11-30_1950_active-admin_DERIV-perflop-u
 AUTHOR: active_admin:am4-proposer (fork)
 DECISION: which update the next design contract implements
 Proposer checks: R-H0p — the scale's numerator source is stated; the self-numerator is a cost shortcut with its measured bias and a label, not a decision input; no ball/damping/fraction, no Gaussian, no partial sum as a result; lag valued by E11 with sizes [open]; no ranking of published optimizers. Needed? block unchanged (R-H0a PARTLY_ANSWERED, R-H0b PARTLY_MEASURED, R-H0c NOT_DONE_BEFORE). CHANGES: all WORDING (S-I9 reclassified per tm5's restored rev 1.9 theory PASS and the owner's flag ruling): no STRUCTURAL change, so a CARRY line, not a round.
+
+## am4 wording check of rev 1.10 (active_admin:am4 fork, 2026-11-30; not the proposer)
+RULES_AT: 7d8eaea HEAD: f83dfda FRAME_DIFF: read
+Diff 9dafd872 -> d1840006 (and theory extracts) classified line by line, all WORDING: header/RULES_AT; stage-mapping citation (L37); cost-split source (L45); S2 numerator data source (L50; per tm5's restored PASS and the owner's self-dependent-estimate rule, no DERIV decision reads a design's eta-hat alone: S4 via measured crossed decreases, S5-common on disjoint set D); S3 self-numerator as a labelled cost shortcut with its measured bias (L68); lag valued by E11 (L69; E11 already relied on in rev 1.9 R-H0a, size and solver cost still [open] until P7i2 is scored, no lagged input used, applying tm5's own P7i2_theory.md L23 ruling); S5-common contract named and its candidates re-cited to signed S5COMMON rev 1.3 (arms audited by all four there); measurements table and open list re-cited to current revisions; facts lookup; CHANGES history trimmed (rev 1.9's binding cost split is in the body L42-45; pointer to 9dafd872 kept). No question, method, decision rule, prediction, stop condition, cost class or theory relied on changes.
+R-H0p on the whole of rev 1.10: PASS (no theory object as a design choice; cap-set steps labelled, never inside R, L56; no Gaussian L72; partial sum and per-mode weights only as OWNER QUESTION L106; nothing about more than one step claimed L89; self-numerator a labelled cost choice per the owner's rule).
+Wording for the next revision (non-blocking): W-J1 S2 L50 says the shared numerator/denominator ratio bias is "first order (S3)" while S3 L67 keeps "eta* ratio bias [open]"; say "first order, size [open]" in both. W-J2 CHANGES numbering (1, 0, 2, 3, 4).
+CARRIED: d1840006c5ceba3490911c1bac0ff990 roles=theory,closed,knowledge | wording only: numerator data source stated and self-numerator labelled a cost shortcut (tm5 S-I9 reclassified WORDING), lag valued by E11 per tm5's ruling, citations re-pointed to current revisions; no decision, rule, prediction or cost class changes
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1950_active-admin_DERIV-perflop-update-rev1.10.md | which update the next design contract implements
+R-H00: PASS
+SIGN gate=DERIV role=active rule=R-H00 verdict=PASS by=active_admin:am4 contract_md5=d1840006c5ceba3490911c1bac0ff990 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=DERIV role=active rule=ROW verdict=PASS by=active_admin:am4 contract_md5=d1840006c5ceba3490911c1bac0ff990 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=DERIV role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am4 contract_md5=d1840006c5ceba3490911c1bac0ff990 items=R-H00
