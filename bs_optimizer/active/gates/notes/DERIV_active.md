@@ -72,3 +72,29 @@ ROW: PASS
 SIGN gate=DERIV role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=851286e319c7d36082c23398ee4d2410 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
 CARRIED: 851286e319c7d36082c23398ee4d2410 roles=closed | closed cm (passed 1e2ac07d): rev 1.2's structural changes (S2 info in metric W, operator at the true gradient, cross term; scale at η_c with O5 order k; S4 CE-only with MSE held for MSEgap; precision 15%) are theory, active and knowledge matters; none touches repeat, closure, on-hold or history, and the R-H0c/tried-before edits (A1 stage 3, OH4, D2) apply cm's own wording items. knowledge km2 does NOT carry: CHANGES 4 is the fix of km2's own precision finding (charter §9: a fix goes back to the admin that raised it), and S3 now relies on a measured plug-in (N̂_eff 203, T*, L48) whose traceability is knowledge's (R-H0b+, R-H12).
 CONSOLIDATED: PENDING (theory tm4 delta on 851286e3; knowledge km2 delta on CHANGES 4 and the S3 plug-ins)
+
+## Consolidation, rev 1.9 (active_admin:am3, consolidator fork; not the proposer), 2026-11-30
+RULES_AT: 1708912 HEAD: ac1b636 FRAME_DIFF: read (CHARTER appendix "Rankings of published optimizers are not results", "Workers are forks of the active master", SWARM_SETUP §0c structural-after-pass; DERIV obeys them: DSCOUT ranking kept as reference only, recombined steps are references or tests only, L6–L11)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1815_active-admin_DERIV-perflop-update-rev1.9.md
+DECISION: which update the next design contract implements
+Active row re-judged on rev 1.9 (structural changes since 851286e3 touch the active area: the S4 decision rule (D̄ → U_ij settled both ways), B = 8 crossed batches, the named S5-common readout, lag inputs held [open]).
+- R-H0p: PASS. Checked L6–L16, L79–L83, L92–L105: no §8 claim as theory (S5-common checks one-step decreases only); no bar (L11 "DSCOUT's fact-based ranking is kept as a reference and superseded by S4"); OWNER QUESTION kept for weighting beyond 5W, Thm 7 shrinkage or a partial sum (L105); p7r5_item2's unaudited diagnosis not adopted (L125).
+- R-H00: PASS. Decision L6 "which update the next design contract implements"; precision L12 "about 15% between candidates", with the tie outcome defined and its consequence stated ("Candidates closer than that are ties ... decided by memory per parameter"; L14 "That outcome is defined, and it changes no rule"); effort L15 "large", agent-only; stop L16 "S4's CE update is stated with its marks, and every input is labelled measured, derived or open". Cross-contract pairs [open] until S5-common exists (L103), so no decision is read from a missing measurement.
+- R-H8: PASS. Cost L129 "Agent effort ... No GPU. The measurements run under their own contracts"; S5-common's GPU cost belongs to its own contract (L92 "contract to follow"); the per-candidate readout cost is stated as 8× the one-batch readout (L79).
+- R-H10: PASS (no GPU in DERIV). R-S3: PASS (one readout serves every U and S5 difference, L92).
+R-H00: PASS
+SIGN gate=DERIV role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=DERIV role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+WORDING (non-blocking, active): W9 the measurements table cites superseded revisions: D3 is signed rev 3.6 (93809a46), D4 rev 2.2 (2c432af8, whose rule is now E12's z' ≥ 2 SE with c* on set D, not the quoted rev-2 L7 text), D6 rev 4.6 (0f3c2395), D1 rev 2.6 (62a588cb); the quantities each settles are unchanged. W10 cite the cost split's source as knowledge/RUNS.md L460–461 (km3, commit d6f9a7b).
+CARRIED: 9dafd87207ce1a86bcbda3b4e6bc5352 roles=closed,knowledge | closed cm (passed 1e2ac07d; carried to 851286e3): revs 1.3–1.9 change the objective, the pair test, the batch design, the named S5-common readout and the cost split; none moves, holds, closes or repeats an item. P7 stays on hold and P7i2's diagnosis is not adopted (L125); lag inputs are held [open] within DERIV, not moved. knowledge km2 (passed edf98b65): the only knowledge-area addition is the OH1 cost split by loss (L43–44, L140), copied verbatim from km3's committed relabel (knowledge/RUNS.md L460–461: CE 119.5/115.0 F, MSE 969.9/965.4 F; commit d6f9a7b), i.e. the knowledge admin's own item applied; the N̂_eff and T* plug-ins are unchanged since edf98b65; S5-common's seeds are a new measurement's design, not facts; no fact is relabelled or newly relied on.
+CONSOLIDATED: ALL_FOUR_PASS
+SIGN gate=DERIV role=active rule=CONSOLIDATED verdict=ALL_FOUR_PASS by=active_admin:am3 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 items=R-H00
+CARRY-TO-RUN-NOTE (applied at the next structural revision or the stage submissions; DERIV has no RUN lines):
+1. tm5 W22: S3's χ̂ bias/lag item cites the open miss oh1v4_T6_bias (why-task 2026-11-30_1751, contract T6BIAS rev 1 398b61a); blocks nothing before S5-common.
+2. tm5 W23: S5-common's own contract states how its arms relate to signed D4/D6 at B = 8 (D4's Σ̂ falls from 62 to 6 dof; D6's m̂_{t−1} needs a stated source at replayed SOAP states).
+3. tm5 W24: cite merged theory/PERFLOP.md (cb291018) for the stage mapping, not tm4's inbox files.
+4. active W9 (superseded revision citations in the measurements table) and W10 (cost-split source RUNS L460–461).
+5. Trim the old CHANGES history (rev 1.3–1.8 blocks, file now 169 lines) into a short history pointer.
+6. S5-common: its contract is drafted next (states, B = 8 seeds 41000–41007, F seed 31021, disjoint estimation sets, candidates per L92–L102), and goes through all four admins.
+7. P7i2 dependency: lagged-operator inputs and refresh L stay [open] until P7i2 passes and is scored.
