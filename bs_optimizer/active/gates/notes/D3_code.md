@@ -68,9 +68,9 @@ No stand-in is called "best"; nothing is called "inside R" (grep: the phrase app
 USES: run_d3.sh d3_scale.py yardstick_seq.py series.py stepgap.py bso.py rootR.py diag.py check_repro.sh repro_ok.sh
 (machinery also used, bound separately: runq.sh, gate_check.py; external, pinned: soap.py; data read: the pinned tensors/results.json of bso_A1s1a_pilot and bso_A1s3_r1/state500, F1c's json bso_A1_sweep0b/ce_s5.json, F20's bso_A1s3_r1/s150/results.json — md5-checked in code, :125–130)
 
-RUN: d3_repro | YCONMD5=f6142a701cdac9e3b7c31d0e0e62b9ee ./run_d3.sh repro
-RUN: d3_states | YCONMD5=f6142a701cdac9e3b7c31d0e0e62b9ee ./run_d3.sh states
-RUN: d3_onestep | YCONMD5=f6142a701cdac9e3b7c31d0e0e62b9ee ./run_d3.sh onestep
+  RUN: d3_repro | YCONMD5=f6142a701cdac9e3b7c31d0e0e62b9ee ./run_d3.sh repro (stale since rev 3.6: contract f6142a70 superseded by 93809a46; kept for history)
+  RUN: d3_states | YCONMD5=f6142a701cdac9e3b7c31d0e0e62b9ee ./run_d3.sh states (stale since rev 3.6: contract f6142a70 superseded by 93809a46; kept for history)
+  RUN: d3_onestep | YCONMD5=f6142a701cdac9e3b7c31d0e0e62b9ee ./run_d3.sh onestep (stale since rev 3.6: contract f6142a70 superseded by 93809a46; kept for history)
 
 PLAN and markers (prose; v6 not installed): d3_smoke_cpu (login CPU, SMOKE-CPU, not gated; pass `D3 SMOKE OK`) → d3_repro (pass `D3 REPRO OK`) → d3_states (pass `D3 STATES OK`, with `STATE 105/305/545/585 OK`) → d3_onestep (pass `D3 ONESTEP OK`). Stop markers: `D3 REPRO FAILED`, `REPLAY MISMATCH`, `ABORT:`, `INVESTIGATE`, `CLASS (i)`, `BRANCH: withheld`, `PROVENANCE CHANGED`, `STOP:`, any exit ≠ 0 (5 replay/repro, 7 imports, 8 INVESTIGATE, 9 class (i), 124 timeout). The CPU smoke ran the tiny model, not θ_150 as contract L37 says (GPU float32 pins cannot be rebuilt on CPU; θ_150 is d3_repro's first step): WORDING for the active admin.
 
@@ -178,3 +178,20 @@ USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.
 QUOTE: bs_optimizer/bench/rootR.py | 2-norm of z in float64 without overflowing the square: max|z| * sqrt(sum((z / max|z|)^2)) (LAPACK dnrm2's scaling).
 CODE: PASS
 Sign after install and tm5's R-H1b delta (this r35 change touches only the wrapper; no theory quantity changed).
+
+## SIGN at the installed bench tree 825d6aef (D3 rev 3.6, code r35) — code_auditor:cam (fork), 2026-11-30
+RULES_AT: 1919c28 HEAD: 7ce15cf FRAME_DIFF: read
+Frame diff 1919c28..HEAD read: CHARTER/SWARM_SETUP owner rules on routing, debt, node planning, run plans, login-GPU class and the 400k restart line; none changes what this code sign checks.
+Install check: commit 11a0284 installed d3_scale.py b54f8005, measerr.py 4fda6844, test_measerr.py a175330e, run_d3.sh 9f83ae59 (mode 755); each is byte-identical to $SCRATCH/hn_logs/held/D3/code_r35/ (bench_d3_scale.py, bench_measerr.py, bench_test_measerr.py, run_d3.sh), the files my r34 (5dc15c5) and r35 (9def880) audits passed. HEAD:bs_optimizer/bench = 825d6aef78683b0db006e489a99d27a10f864f06; the bench is clean; installed gate_check.py ae51ac1b (gate v6 rev4).
+Correction from tm5's R-H1b delta (D3_theory.md, ROW PASS on 93809a46): my r34 note called measerr.band's SE = 0 case unreachable; it is reachable (the low clip a = 0 gives Z(0) = 0 exactly with SE 0), and band's `>=` reading is right there because that zero is exact (docstring only, tm5 W-T4). D1's inline e12_point (d1_scale.py 5227b20f L396-400) still reads ">0.5" at mean 0 / SE 0, a latent zero-step case, to be matched at D1's next code revision (tm5 W-T5); D4 has no inline point reading.
+R-H1 / R-H1b: every estimator was checked against rev 3.6 in r34/r35 and tm5 traced the installed code (PASS). R-H2 / R-H2a: the cap is the root-test estimate rho32 itself, labelled "cap-set (at rho32)", never "inside R"; ssq_safe gives the same rho where the old norm was finite and NaN, 0 or inf rho stops with INVESTIGATE (exit 8). R-H3: order K = 32 and the series order are parameters. R-H10: login-GPU class run through runq with the gate; GPU memory checked before any write (exit 6, retryable). R-H13: the wrapper requires repro_ok on a fresh check_repro log.
+USES (gate v6 literal walk over the three RUN lines, computed with the installed gate_check.used_files): the same 47 files as my r35 section; D3 executes or reads 9 of them (run_d3.sh d3_scale.py measerr.py bso.py yardstick_seq.py series.py rootR.py stepgap.py diag.py); the other 38 are reached only through file names in comments, docstrings and provenance lists (reasons as in the r34/r35 sections) and are declared so the gate opens; a change to any of them asks for a D3 re-sign. No machinery file is listed.
+USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a2_steps.py a3_summary.py a5_line.py analyze.py bso.py d1_scale.py d3_scale.py d6_onestep.py diag.py measerr.py mse_gap_onestep.py mse_gap_sched.py mse_gap_sched_s5.json mse_gap_sched_s6.json muon_replay.py oh1.py oh1v4_summary.py p1_rough.py rootR.py run_a1late.sh run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_a2_steps.sh run_d1.sh run_d3.sh run_d6.sh run_oh1.sh run_tb.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py test_oh1.py validate_rootR.py yardstick_seq.py
+RUN: d3_onestep | YCONMD5=93809a460ebdbe7c29380364ca64a0b9 ./run_d3.sh onestep
+RUN: d3_repro | YCONMD5=93809a460ebdbe7c29380364ca64a0b9 ./run_d3.sh repro
+RUN: d3_states | YCONMD5=93809a460ebdbe7c29380364ca64a0b9 ./run_d3.sh states
+Plan lines as in the active note: PASSMARK: d3_onestep | D3 onestep wrapper OK ; PASSMARK: d3_repro | D3 repro wrapper OK ; PASSMARK: d3_states | D3 states wrapper OK ; PLAN: d3_repro > d3_states > d3_onestep (runs= below includes them, as gate v6 computes; equal to am4's R-H00 runs=93ba0c30).
+QUOTE: bs_optimizer/bench/rootR.py | Equals sqrt(sum z^2) to rounding wherever that is finite; finite wherever every entry of z is finite.
+BENCH_TREE: 825d6aef78683b0db006e489a99d27a10f864f06
+CODE: PASS
+SIGN gate=D3 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=93809a460ebdbe7c29380364ca64a0b9 bench_tree=825d6aef78683b0db006e489a99d27a10f864f06 runs=93ba0c30856f1bbec9eb77cb75391bd3 uses=06ac60178292fd86359a0dde42e1d875 items=R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H10,R-H13
