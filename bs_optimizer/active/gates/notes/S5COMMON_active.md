@@ -42,3 +42,29 @@ SIGN gate=S5COMMON role=active rule=ROW verdict=BLOCK by=active_admin:am3 contra
 - WORDING W2: L43 D4-A3's "≈ 2 (count at code audit)" — label C_{A3} as provisional until counted; a pair involving A3 that flips under ±2 F is reported as cost-sensitive.
 
 CONSOLIDATED: PENDING (theory, closed, knowledge)
+
+## Delta round on rev 1.1 (signer fork, active_admin:am3)
+RULES_AT: 1708912 HEAD: 29a65b6 FRAME_DIFF: read (no frame change since the rev 1 entry)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1830_active-admin_S5COMMON-readout-rev1.1.md
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+
+R-H0p on the whole of rev 1.1: PASS. L2 "This ranks one step at these states, not training per flop (§8 L191)"; L3 "Measured quantity: the real-loss decrease ΔL_F. Δ₁ is DERIV's order-1 prediction [truncation: order 1, kernel at θ]"; S is "a reference point. Pairs against S are yardsticks, not a result about SOAP" (frame line on published-optimizer rankings obeyed); D6-a/b "a stand-in for D6's design"; cap-set steps "may have left R, and are classified (E10, L390)"; the false-settle figure "an E12 (e) convention, not a probability claim (L23)".
+
+S-A1 (pair family, cross-state rule): RESOLVED. Pre-registered P1 = (D3, D6-a), P2 = (D3, D6-b), P3 = (D6-a, D6-b); a pair is settled when U on ΔL_F has the same sign at ≥ 3 of 4 states, each at |U| > 2 SE; others are a printed record only. Checked: 2 · C(4,3) · 0.043³ ≈ 6.4e-4 per pair, ≈ 2e-3 for 3, as stated, labelled a convention since states share F and batches.
+S-A2 (cap cost in C_i): RESOLVED. "Its design cost of 106.3 F is in C_i (F21's row)"; S is uncapped; D3 113.4, D6-a 116.4, D6-b 118.9 F; [model] tags may not enter a settled pair. The 256-pool ρ̂ (850.4 F) is readout-side, not in C_i — correct, since it isn't a design cost.
+W1 (preconditions) and W2 (A3 provisional) applied: RUN PLAN item 0; "A3 ≈ 12.1 at oracle, provisional; not ranked".
+
+R-H00 on rev 1.1: PASS.
+- Does the decision still serve DERIV S4 at 15% with D4 out? Yes, for the part it now claims: S4's choice between the D3 and D6 lines. D3–D4 and D4–D6 are [open] for S4 with a stated reason, since D4's arms are oracle and their costs don't price the oracle readings. The D4 line's per-flop placement stays with S4/S1 after D4's own run; it isn't decided here. The three deciding C_i differ by ≤ 5% and share the 106.3 F cap, so the pairs are decided almost wholly by ΔL_F, which the 2-SE / 3-of-4 rule reads. That is consistent with DERIV's 15% tie rule (a tie is a stated outcome).
+- Cost in proportion: ≈ 2.2e5 F ≈ 3.3e13 flops, 20–30 min, login-GPU lane: small, one run. Note: 77% of it (850.4 F × 192 ≈ 1.6e5 F) is the readout-side 256-pool ρ̂ classification check. That is in proportion at this size, but see W3.
+SIGN gate=S5COMMON role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+
+Row on rev 1.1: R-H0a–c and Needed? PASS (L17–L21; the seed reuse is now stated). R-H5 PASS. R-H6 PASS. R-H8 PASS (predictions L56–L61 numeric, tm5's inserted; cost restated). R-H10 PASS (login-GPU lane, CPU smoke first, item 0 preconditions). R-H13 PASS (check_repro, item 2). R-H14 PASS. R-S3 PASS.
+ROW: PASS
+SIGN gate=S5COMMON role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=10825c24d56f8ec7e7ec0dfb7bcbbaff items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+
+Findings (WORDING, non-blocking):
+- W3 (R-S3, efficiency): the 256-pool classification ρ̂ is needed only where a step is cap-set (or within a stated margin of ρ̂₃₂). Computing it only there would cut most of the 1.6e5 F. Optional; the cost is already small.
+- Flag for the theory row (R-H7, not judged here): D6-a/b use the ppool shadow gains, "the estimator of the open miss oh1v4_T6_bias". The contract says the late bias is 0.002–0.008 and changes no gain used; at k = 150 the early-phase bias may still be larger. tm5 to confirm the k = 150 state is outside the miss's range, or label that state's D6 readings conditional on T6BIAS.
+
+CONSOLIDATED: PENDING (theory, closed, knowledge)
