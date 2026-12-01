@@ -511,3 +511,15 @@ Rule: every estimator's inputs are independent of the quantity it scores, or the
 - Fix: S2 defines eta-hat = -g_I . u/(u^T G-hat u) with g_I read on data independent of x-hat and of the batch reading that builds u (set D, or fresh xsep sequences as oh1.py xfit=1/xsep=1 L1044-1057), its shared num/den ratio bias stated first order; S3 adds "self-numerator scale <x-hat,u>: systematic overshoot 5.7-17.6x (D3, CE), not an admissible design scale"; S4 scores no candidate on it, or labels it.
 ROW: FAIL
 SIGN gate=DERIV role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 items=R-H1,R-H2a
+
+## S-I9 reclassified (owner: item 9 flag-not-block) — theory_admin:tm5 fork, 2026-11-30 (COORD term 2; FORK_CHECKLIST item 10)
+Decision: S-I9 does not fail rev 1.9 on any hard item other than item 9, so it becomes a FLAG/WORDING item and the row returns to PASS.
+Reasoning (rev 1.9 text, md5 9dafd87207ce1a86bcbda3b4e6bc5352):
+- No DERIV decision reads a design's η̂ by itself. S4's ranking runs only through the pairwise rule on measured, crossed one-step decreases (L77, L81). Every cross-contract pair stays [open] until S5-common exists (L103). S2/S4 predictions are checked against S5-common's measured decreases before S4 is used (L104).
+- S5-common, DERIV's own readout, reads η̂ and c* on set D (1024 sequences, seed 31001), disjoint from F and from the batches (L96). That is an independent numerator, so DERIV's own measurement is not self-dependent.
+- S2's identity is exact at whatever scale the step uses (η_c = min(η̂, ρ̂), L50, L56). Its mark already limits the first-order form to "a batch-read η̂ away from the cap's kink" (L58). At cap-set states S4 uses S5's measured decreases (L86). So a self-numerator η̂, whose step goes to the cap, is read on measurement, not on the order-1 value.
+- The self-numerator overshoot sits in the design contracts, where it was measured and fixed: D3 and D6 rev 4.7/4.8 and S5COMMON rev 1.3 use ḡ_D.
+FLAG / WORDING S-I9 (for the next DERIV revision): S2/S3 should name the data source of the design scale η̂'s numerator. Known bias: a self-numerator ⟨x̂, u⟩ with u built from the same memory overshoots the independent-numerator scale by 5.7–17.6× (D3_theory.md: η*_m/η*_D = m·u/g_D·u at D3's states). D6 rev 4.6 (bench_d6_onestep.py L489–492) went to the cap on 52–64 of 64 batches as a result. List the self-numerator in S3 as a cost shortcut with that measured bias, not as the scale O4 defines.
+My earlier "Item-9 re-check" FAIL (above) is superseded by this section.
+ROW: PASS
+SIGN gate=DERIV role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=9dafd87207ce1a86bcbda3b4e6bc5352 items=R-H0p,R-H0,R-H00,R-H1,R-H1b,R-H2,R-H2a,R-H3,R-H6,R-H7,R-H8,R-H11,R-H14
