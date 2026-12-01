@@ -42,6 +42,51 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 - D3, D6 and S5COMMON replays of published SOAP CE seed 5 matched F20's θ_150 and θ_500 exactly and saved states for later readouts [DF7, DF8, DF11, DF12].
 - D4's replay reproduced F1c's held-out 3.050064564 at k = 150 and saved four states [DF20].
 
+## OH1-r3 (per-direction and per-step pooled gains, 2026-11-29) and the P3 model checks
+
+- OH1-r3 step 1, CE, 3 seeds, gain = pi1 (the per-direction clipped single-reading stand-in): every arm ends at 1.4406–1.4977 end/floor, mean 1.4681 (arm 1) and 1.4673 (arm 2), about +0.1262 above published SOAP per step; the cost-cut arm differs from arm 1 by −0.0008 (se 0.0046) and the lean twins by σ_r 0.0030; explained by theory as the estimator [DF48].
+- With the per-step pooled gain in place of pi1 (arm 9, seed 5) the same design ends at 1.3741, against 1.4971; the logged pooled gain is below 0.15 at 24 of 50 checkpoints after k = 100 (min 0.033), not "0.15–0.27"; why it ends above OH1 v2's fixed-gain arm is open [DF46].
+- Reading the scale on the training batch (arm 10, xsep = 0) changes the end by +0.0016 (1.4987), within σ_r [DF47].
+- P3's model checks (CPU, not bench data): under the Gaussian model `pi1` sits at mean χ̂ 0.363–0.373 when every true gain is 0; over five laws the clipped single-reading weight at χ = 0 spans 0.3227–0.4899 (within-batch), so no single-law constant carries to the bench [DF45, DF44].
+
 ## Published Muon's step split by group (Tb, smoke only)
 
-- Smoke at state 150, CE (smoke sizes; not a T-b measurement): share_μ −0.9123, share_a 0.3455, interaction/dec 1.5668; Muon's s = 1 step raised the smoke-F loss (flag "dec(d) <= 0 on F at s = 1", unresolved at smoke size) and both restricted rays were unconverged (residual 0.166 / 0.171); replay exact, NONFINITE 0 [DF28].
+- Smoke at state 150, CE (smoke sizes; not a T-b measurement), scored held: Muon's s = 1 step raised the smoke-F loss as an overshoot of a downhill direction (s = 1 is about 1.94 times d's line optimum; unresolved at smoke size), not an uphill direction and not the uphill-prior finding of DF1; share_μ and interaction/dec are ratios over a denominator that crosses zero and carry no meaning; both restricted rays were unconverged (residual 0.166 / 0.171); replay exact, NONFINITE 0; theory's gaps G1–G3 went to active [DF28].
+
+## Own-trajectory end losses (OH1 v4)
+
+- MSE, seeds 5 and 6, 600 steps: the fixed gain 0.1 ends at 3.9891 and 3.9337 × floor, the derived gain (ppool) at 11.3533 and 10.6270; paired difference +7.029 (SE 0.3355, 1 dof), beyond 2 paired SE; all four runs scored missed [DF39].
+- MSE: the cap binds on 77–93 of the first 99 steps and on none after step 300 in every run; the derived gain's late median stays at 0.4102 / 0.2995 [DF39].
+- CE, seeds 5, 6, 7, 600 steps: derived gain against fixed gain −0.0229 / +0.0333 / +0.0026, mean +0.004346 (SE 0.01626, 2 dof), a tie whose sign changes across seeds; per-step pool (seed 5) 1.3681 [DF42].
+- CE: the derived gain levels off at about 0.1 late (k > 300 medians 0.09552 / 0.1196 / 0.09486); the cap binds almost only in the first 100 steps, more often for the fixed gain [DF42].
+
+## Kernel drift and memory readouts (P7 items 1–3)
+
+- Along published SOAP on CE, the Gauss–Newton stand-in's drift at Δ = 1 falls from 0.135 to 0.01843 between k = 50 and 500, the kernel action's from 0.09681 to 0.01488; the plug-in gain horizon T_avg is 7.398 to 14.56 steps [DF41].
+- The lagged-kernel direction's lag error e(L) grows by orders of magnitude with the lag (θ_500: 0.0369 / 0.1798 / 2.2982 / 88.6112 at L = 5 / 10 / 30 / 100), the full-information reference ray sits at the cap at all four states, and the line-optimum decreases do not follow e(L); scored missed, covered by P7i2 [DF40].
+- Re-evaluating K seen batches raises the one-step decrease with K, but at θ_500 32 seen batches give 6.6241e-03 against 2.1471e-02 for 4096 fresh sequences; per flop K = 1 at both states [DF43].
+
+## OH1 v2 on published SOAP (3 seeds, ungated, preliminary)
+
+- MSE: the jvp and order-2 line arms end below published SOAP per step at every seed (3.6367–7.5699 against 9.2698–12.3312 end ÷ floor; the beyond=real and decay arms are above SOAP at seed 6), but none reaches SOAP's end within SOAP's flops (F→soap 1.21–2.46 or never); the order-2 line scale ends below the order-1 jvp scale at every seed (4.3353 / 3.6367 / 4.9297 against 5.2880 / 7.5699 / 5.6717) [DF49].
+- CE: the jvp and order-2 line arms end 0.02–0.05 below published SOAP per step (1.2900–1.3321 against 1.3168–1.3604) at 3.88–4.58× its flops; at SOAP's flop budget every design arm is above SOAP (1.5211–1.6750 against 1.3160–1.3595) [DF50].
+
+## Re-implementation era (variant, not published SOAP; seed 5 only; C6)
+
+- MSE, rates 0.015–0.03: the pooled measured gain ends below the fixed gain at all four rates (−1.4658, −0.8898, −0.2545, −1.7229); transport plus the pooled gain ends far lower at 0.025 and 0.03 (−0.7202, −4.9516) [DF51].
+- CE, rates 0.03–0.06: the pooled measured gain is at the fixed gain at 0.03 (−0.0005) and above it at 0.04–0.06 (+0.0249 to +0.0405) [DF52].
+- Transport with the known bug and the fixed gain blows up (CE 0.04 2.8349, MSE 0.01 90.2778, MSE 0.02 62.5602, all finite; class undetermined); with the pooled gain it does not [DF53].
+- The OH1 grid of 2026-11-28: 16 of 19 arms end finite (15 CE, the MSE baseline), the λ-average arm lowest at 1.3451; arms 14, 16, 19 end NaN (class undetermined, conditional on the self-memory numerator); at the variant's flop budget every finite design arm is at 1.5682–2.3402 against 1.3644 [DF54].
+
+## Theory findings of 2026-12-01 (diagnoses, rulings, predictions; recorded as facts)
+
+- At a shared prior the earlier cause of the OH1 v4 MSE gain misses ("ppool's target sits above the per-step optimum") is contradicted: the per-step best gain is 0.52–0.72 at MSE k = 100 and 0.45–0.55 at k = 300, and ĝ beats 0.1 by −0.658 (SE 0.065) and −0.0171 (SE 0.0020); the six oh1v4mse WHY-OPENs now name the prior m⁻ [DF29].
+- The same contradiction re-routes msegap_B_s5_etastar_late, msegap_B_s5_lineopt, ohce_readout_k100_sign and ohce_readout_k100_resolved to the prior m⁻; on MSE the prior is a candidate only by the arms' difference in m⁻ (0 of 176 negative-scale cells); MSE k = 60 is untested [DF32].
+- P3's three missed derivation predictions are explained in MEMORY_GAIN: the dropped term is the v_pool floor (Prop. 6), the Gaussian table is not universal (sparse law w = 0.34), and the distribution-free horizon is 206 (31 dof) or 400 (halves), not 131 [DF30].
+- P7i2 code_r17 passes theory's theory-to-code trace with no mismatch; the theory row carries on rev 1.7 [DF31].
+- BGPRIOR: theory blocked rev 2 on six musts (same-split reference, SCALE CHECK, sign rule, prespecified 0.1 contrasts, path conditions, unconditional MSE) and rev 3 on one (M7: read the owner table and path conditions per loss; run MSE arm 2 when MSE gives (a) throughout); M1–M6 met [DF33].
+- BGPRIOR predictions, written before any run (2026-12-01): α < 0 at arm 1 CE k = 100 (90%); decision (b) 50%, (a) 15%, indeterminate 35%; (b) at any MSE state 15%; path question opened 10% [DF34].
+- OH1 v4's logs: on MSE the arm-1 − arm-2 held-out gap stays within ±4.2 to step 40, opens between steps 50 and 80 and peaks at steps 80–100 (+24.01 seed 5, +43.76 seed 6); on CE the fixed gain leads from step 10 at all three seeds (+0.0298 to +0.1094) [DF35].
+- The several-step test request (θ_0 start, K = 100, arms fixed / ppool / greedy / free-sign, identical batches) carries numeric predictions written before any run; MSE pattern path 50%, per-step 40%; CE per-step sign item 55%, path 30% [DF36].
+- PERFLOP §R1 and §R2 merged as records; §R1's "the pooled target is the suspect" was not merged, contradicted by BESTGAIN at a shared prior; R2.3's OH1 v4 cost per step (248–253 F CE, 1073–1081 F MSE) omits FL1's "incl. diagnostics" label (design-only about 119.5 F and 969.9 F) [DF37, FL1].
+- Theory recorded fourteen gaps with no follow-up on 2026-12-01 (MSE k = 60 state, BESTGAIN seed 6, level SE of J̄, T6 bias seeds, E9 spot-check, E6 isotropy, ACCOUNTS (4), D6's F under TF32, replay pool checks, S5COMMON overlap print, D1 trace, Tb's stale record, wording), each with a cheapest test [DF38].
