@@ -45,3 +45,30 @@ ROW: BLOCK
 SIGN gate=DERIV role=active rule=ROW verdict=BLOCK by=active_admin:am3 contract_md5=1e2ac07d273536cec236ba0910bc1835 items=R-H0p,R-H00
 Required fixes: (1) S-A1 STRUCTURAL as above (option (a) or (b)); WORDING W1–W4 (non-blocking).
 CONSOLIDATED: PENDING (theory tm4, closed cm, knowledge km2)
+
+## Delta round on rev 1.2 (am3 signing fork, not the author), 2026-11-30
+RULES_AT: 1708912 HEAD: 531f93c FRAME_DIFF: read (no frame change since the rev 1.1 entry)
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1722_active-admin_DERIV-perflop-update-rev1.2.md
+DECISION: which update the next design contract implements
+QUOTE: L41 "scale on the real loss: at the capped scale η_c = min(η̂, ρ̂(u)), ρ̂ a rough R estimate (CHARTER L401, factor 2). Where order k is a choice, value it on O5's order-k line model along u (exact on [0, ρ(u)), DESIGN O5). Where η* ≥ ρ̂, Φ₁'s value at η* is not a decrease and is not used (E10)."
+QUOTE: L54 "Maximise (D_c − S2 excess)/(S1 cost) over the stated set, with D_c the capped decrease of S2's scale item. The objective is labelled [truncation: order 1 outside O5's line scale; kernel at θ], never the target."
+QUOTE: L11 "S4's predicted decrease per flop must resolve differences of about 15% between candidates. Candidates closer than that are ties for the next contract, decided by memory per parameter. ... If S5 measures S2's error above 15%, S4 ranks only to S5's measured error and states the ties."
+
+R-H0p (whole of rev 1.2): PASS. d_B never computed (L2); d_GN and d_(k) named stand-ins (L3); kernel at θ labelled (L42); CE per-tensor only, L189 respected (L42); MSE [open] until MSEgap (L58, R-H7); cross term "measured or bounded, never dropped" (L40); §8 kept out (L57); no Gaussian/trust/damping assumed (L51), OWNER QUESTION only if selected (L60); no bar ("no bar", L57); recombined optimizers references only (L10); rough R as owner L401 allows.
+S-A1 (my rev 1.1 STRUCTURAL): RESOLVED by option (a). The scale item is valued on the real loss at η_c with order k on O5's line model (L41); Φ₁ at η* ≥ ρ̂ is not used; S4's objective carries "[truncation: order 1 outside O5's line scale; kernel at θ], never the target" (L54). The order-k choice is no longer decided by Φ₁ by construction; the R estimate is fixed at the owner's rough level (factor 2, L401), not a free S4 choice, and its effect is checked at cap-set states in S5 (L59).
+R-H00: PASS. Decision unchanged and real (L6–L10). Precision 15% (L11) matches what ranking D3/D4/D6-type choices needs: their estimated costs differ by ≤ 1.16× (DSCOUT rev 2 L19–23, contract estimates), so a decrease-per-flop resolution coarser than ~15% could not order them; ties are resolved by a stated rule (memory per parameter), and the fallback to S5's measured error is stated. Stop (L14) serves the decision. Effort large, agent-only.
+R-H0a–c and Needed?: PASS (L16–L32; R-H0a givens extended to TOOLS T1, 5W §3(b); R-H0c now names A1 stage 3/P2/F20, OH4, D2 as cm asked).
+R-H5: PASS (Lookups L83–L87; no duplicate; DSCOUT's ranking kept as a reference, superseded for design, L10).
+R-H6: PASS. R-H8: PASS (agent effort; S1 derived per component with file:line, F18/F20 totals not reused, L35–L37). R-H10: PASS (no GPU). R-H13: N/A. R-H14: PASS. R-S3: PASS.
+Measurements table: my W1–W4 applied (D3 rev 3.3 noted, MSEgap's own question, D1 printout routed to its carry list, M-op reuses D1's states and F20's tensors).
+WORDING (non-blocking, for the RUN-line note or next structural revision):
+- W5: the per-stage "Stop when merged" lines were dropped in rev 1.2; restore one stop per stage (S0–S4) so each theory/inbox submission has a done condition.
+- W6: tm4's own S5 prediction is "S2 within 1.5× of measured at ≥ 2 of 3 CE states (55%)" (L66), so S4's likely resolution is S5's error, not 15%, and D3/D4/D6-type choices will likely tie. Say so next to L11's fallback (it changes no rule).
+- W7: steps at η_c = ρ̂ with a factor-2 ρ̂ are "cap-set (rough ρ̂)", may have left R, and are classified, never "inside R" (CHARTER L390, L397), in S2's scale item and S5.
+- W8: S3's plug-in "N̂_eff CE late median 203" (L48) is from tm4's OH1v4MSE note, not a fact in knowledge/; cite its log path or label it an observation (knowledge's area, see CARRIED).
+R-H00: PASS
+SIGN gate=DERIV role=active rule=R-H00 verdict=PASS by=active_admin:am3 contract_md5=851286e319c7d36082c23398ee4d2410 runs=d41d8cd98f00b204e9800998ecf8427e items=R-H00,R-H0p
+ROW: PASS
+SIGN gate=DERIV role=active rule=ROW verdict=PASS by=active_admin:am3 contract_md5=851286e319c7d36082c23398ee4d2410 items=R-H0a,R-H0b,R-H0c,R-H5,R-H6,R-H8,R-H10,R-H13,R-H14,R-S3
+CARRIED: 851286e319c7d36082c23398ee4d2410 roles=closed | closed cm (passed 1e2ac07d): rev 1.2's structural changes (S2 info in metric W, operator at the true gradient, cross term; scale at η_c with O5 order k; S4 CE-only with MSE held for MSEgap; precision 15%) are theory, active and knowledge matters; none touches repeat, closure, on-hold or history, and the R-H0c/tried-before edits (A1 stage 3, OH4, D2) apply cm's own wording items. knowledge km2 does NOT carry: CHANGES 4 is the fix of km2's own precision finding (charter §9: a fix goes back to the admin that raised it), and S3 now relies on a measured plug-in (N̂_eff 203, T*, L48) whose traceability is knowledge's (R-H0b+, R-H12).
+CONSOLIDATED: PENDING (theory tm4 delta on 851286e3; knowledge km2 delta on CHANGES 4 and the S3 plug-ins)
