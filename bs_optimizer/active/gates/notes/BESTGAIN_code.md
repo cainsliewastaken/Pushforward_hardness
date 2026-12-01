@@ -36,3 +36,47 @@ QUOTE: bs_optimizer/bench/oh1.py | the cap is two-sided: eta = sign(eta*) min(|e
 CODE: FAIL
 Python only; wrapper at r15. Required fix: FIX 1 (non-finite and degenerate design values must stop, +inf radius counted and treated as unclassified). Shoulds S1, S2; wording in the RUN-line note.
 Sign after r15, install and tmB's R-H1b.
+
+## r15 delta (code_r15) — code_auditor:cam (fork), 2026-11-30
+RULES_AT: 1919c28 HEAD: 59d9dc1 FRAME_DIFF: read
+Scope: $SCRATCH/hn_logs/held/BESTGAIN/code_r15/ (MD5SUMS verified): run_bestgain.sh 71d61c35 (755, sources wrap_common.sh 7cf5f346 = installed, audited PASS), bench_bestgain_grid.py e39930ca, bench_bestgain_save.py 064bc49f, bench_bestgain_t0.py be79a533, README.md cdce4b19. Frame diff since 1919c28 read (CHARTER appendix additions incl. "Mechanical lines by script", "One node runs code at a time"; SWARM_SETUP §0c). All CPU runs on login05 only.
+
+Per item:
+- r14 MUST (non-finite design values): PASS for design(). grid L219-221: non-finite den or a^_1 -> "INVESTIGATE ... STOP", exit 8; L223-225: non-finite eta*^ -> INVESTIGATE, exit 8; L239-241: NaN or <= 0 rho^_32 -> INVESTIGATE, exit 8; L242 +inf rho^_32 -> uncl counted per state (L314-317 printed), L337 excluded from check (ii). Forced on CPU: rho^_32 = 0 -> exit 8; NaN residual (den finite, a^_1 NaN) -> exit 8; rho^_32 = +inf -> GRID OK, counted "unbounded ... unclassified", every point excluded from (ii).
+- S1: PASS. t0 returns 8 on any INVESTIGATE (state mismatch or the C1 contradiction, t0.py inv flag); the wrapper exits 8 on any ^INVESTIGATE line in a step log.
+- S2: PASS. wc_refuse_on_gate BG_SMOKE BG_SMOKE_K BG_POOLN BG_T0_NS (wrapper) plus a GATE guard in each Python (grid L419, save L88, t0 L97/L205). Tested: BG_WRAP_SMOKE with GATE set -> ABORT exit 3, nothing written.
+- tmB C-T1: PASS. grid L136 guard now also needs xfit = 1; the BG2 g-dagger line carries the diag-truncation label.
+
+The stdout rewrite (all three scripts, "_NoBareNonfinite"): FAIL as it stands. It renames every whole-word nan/inf/infinity on stdout to "nonfinite_val"/"unclassified" and only prints a count at exit ("display: n non-finite tokens ..."), which is not a gate stop token and does not change the exit code. The installed gate's stop scan (gate_check.py STOPMARK_I: whole-word nan/inf/infinity, FAIL*, "NONFINITE [1-9]") is exactly what this defeats, so the rewrite is acceptable only if every non-finite value that should stop has its own explicit stop. Inventory of non-finite sources in bestgain_grid.py against an independent stop:
+  - den, a^_1, eta*^, rho^_32 (NaN/<=0): own stop, exit 8 (above). +inf rho^_32: legitimate "unclassified", counted, excluded (ii).
+  - check (i) losses: score_i L259-261 isfinite(Lb) else "non-finite J ... STOP" exit 5 (wrapper exit 6). Stops.
+  - e12_crossed SE: NaN only at one batch (smoke); finite at NB > 1 given finite rows.
+  - U CHECK du: NaN -> "du <= tol" False -> INVESTIGATE printed (L160-163), ok False. Stops.
+  - check (ii) loss rows (L338-341, tabs_ii): NO finite check. One non-finite loss row at an in-R point (|c| < 0.999 rho^_32, so by the owner's ruling a software/arithmetic bug) makes coef_u and a_ NaN; "a_ > 0" is False, so the status reads "unresolved (curvature not resolved: a nan ...)". Unwrapped, the gate stops on that "nan"; wrapped it prints "a nonfinite_val" and the label ends GRID OK, exit 0. Demonstrated with the exact wrapper class and the installed gate's regexes (scratchpad demo_ii.py): raw line -> stop token 'nan'; wrapped line -> no stop token. HIDDEN STOP.
+  - BG2 g-dagger (L363-383): window inputs nu2, s2q, diagG, diagG_se are not checked. A NaN den makes "if den > 0" False, so bg2 = None and the line prints "n/a (no ppool window at this state)": a non-finite reading mislabelled as an absent window, with no token at all (independent of the rewrite); a NaN num or se_p prints g-dagger "nonfinite_val" and "agrees ... no" with no stop.
+  - save.py: a non-finite step in the replay breaks oh1's loop (oh1.py nf_report), so the replay check differs (rc != 0, return 1) or a save step is not reached (INVESTIGATE, return 3): stops by exit code. oh1's own "NONFINITE k=..." line is not a gate token ("NONFINITE [1-9]" needs a digit), and its "nan" history values are now renamed, so the stop rests on those exit codes only; they hold on GPU (in smoke the replay rc is ignored by design).
+  - t0: not gated (below); the rewrite there only changes display.
+  The wrapper never touches stderr (tracebacks, sys.exit messages) or the words INVESTIGATE/FAIL/STOP; json and pt outputs keep the true values (json.dump writes NaN/Infinity literally; only stdout is rewritten).
+
+t0 "fail" ruling: harmless as staged. t0 is the README's PRE-RUN line (login CPU, no runq, not in PLAN, no PASSMARK), so no gate stop scan reads its log; its lower-case "fail" is the contract's criterion verdict word, not an error. Should: if t0 is ever gated or listed in a PLAN/PLANLOG, rename it ("criterion not met"), since STOPMARK_I matches FAIL case-insensitively.
+
+Wrapper rules (RULINGS Part F): PASS. All refusals before wc_begin (args, smoke-under-GATE, outputs absent/empty, runq, clean tree, repro, contract and pins, replay-behind grep, GPU memory); child non-zero -> exit 6; INVESTIGATE in any step log -> exit 8; provenance change -> exit 5; the grid requires the replay's provenance to end BESTGAIN OK and to name the same bestgain_save.py md5.
+
+FL30 end-to-end CPU run (login05, pid 1850882, scratch clone at the staged r15 committed, real HOME, real SCRATCH inputs read-only, YDEV=cpu, CUDA_VISIBLE_DEVICES=, BG_WRAP_SMOKE=1; scratch deleted after):
+  - refusals: smoke under GATE exit 3; dirty bench exit 3; non-empty output dir exit 3; wrong YLOSS exit 2; each left nothing.
+  - retry on the same paths: replay_mse exit 0 (190 s, BESTGAIN OK, PROVENANCE UNCHANGED); grid_mse exit 0 (63 s, GRID OK, BESTGAIN OK); rerun into the existing output dir: exit 3.
+  - forced cases (sitecustomize injection): rho^_32 = 0 -> exit 8; rho^_32 = +inf -> exit 0, counted "unclassified", excluded from (ii); a^_1 NaN -> exit 8.
+  - check (ii) never fits in the smoke (all nine Pass-1 points excluded at smoke sizes), so the hidden-stop path is not reachable by the smoke; shown by the demo above.
+
+Required fixes (all in bestgain_grid.py; one round):
+  1. check (ii): isfinite on every tabs_ii row; a non-finite row at an in-R point -> "INVESTIGATE non-finite loss in check (ii) ... STOP", exit 8; rows at excluded points may be non-finite (left R or unclassified), counted and printed.
+  2. BG2: non-finite num, den, gd or se_p (or any non-finite window input) -> INVESTIGATE, exit 8, or an explicit counted label "g-dagger: non-finite window data"; never "n/a (no ppool window)".
+  3. Defence in depth for the rewrite (all three scripts): count NaN-type rewrites separately from inf-type; if any NaN-type token was rewritten, print "NONFINITE <n>" at exit (a gate stop token) and exit 8. Only +/-inf radius-type values (legitimate "unclassified") may be renamed silently.
+Shoulds: BG_TRAINCHECK (grid L180), BG_T1_NBOOT (t0 L211) and BG_WIN (save L70) are not in wc_refuse_on_gate (a signed RUN line would be needed to set them, so not blocking; add them); prefix grid L260's "non-finite J ... STOP" with INVESTIGATE (it stops by exit 5 -> 6 already).
+
+USES: a1s1a.py a1s1b_red.py a3_summary.py bestgain_grid.py bestgain_save.py bestgain_t0.py bso.py diag.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py oh1.py rootR.py run_a1s1a.sh run_a1s1b_red.sh run_bestgain.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py validate_rootR.py wrap_common.sh yardstick_seq.py
+USES reason: the installed gate's used_files walk from run_bestgain.sh over the staged files (26). Executed or imported: run_bestgain.sh, wrap_common.sh, bestgain_t0.py, bestgain_save.py, bestgain_grid.py, mse_gap_onestep.py, oh1.py, bso.py, yardstick_seq.py, series.py, rootR.py, stepgap.py, diag.py; the rest are names in comments/docstrings. Machinery (repro_ok.sh, check_repro.sh, gate_check.py, runq.sh) is not listed.
+RUN/PLAN note: README L51-L56 RUN lines (bestgain_replay_mse, bestgain_replay_ce, bestgain_grid_mse, bestgain_grid_ce; PLAN in that order; PASSMARK "BESTGAIN OK"); t0 stays a PRE-RUN. Not written as column-0 RUN lines here (not final until the fixes and install).
+QUOTE: bs_optimizer/bench/oh1.py | a non-finite scale: stop (E10 item 5; possible bug)
+CODE: FAIL
+Sign after install and tmB's R-H1b delta.
