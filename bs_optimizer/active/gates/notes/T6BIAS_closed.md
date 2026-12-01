@@ -378,3 +378,28 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=999391c0199041be68efb84df755018e items=R-H0c
 ROW: FAIL
 SIGN gate=T6BIAS role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=999391c0199041be68efb84df755018e items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+
+## Result note rev 1.1, closed delta (cm fork), 2026-11-30 — md5 25392a3dba73138fbf25c353edae4827
+RULES_AT: 1919c28 HEAD: 851e2d3 FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1836_active-admin_T6BIAS-result-from-logs-rev1.1.md md5 25392a3dba73138fbf25c353edae4827
+RULINGS (BEST_STEP md5 38405903…): L23 "No distributional form (no Gaussian) is assumed." obeyed (bootstrap and across-seed t, moments only). L191 "Anything about more than one step or about the final loss." obeyed (one-step estimator biases at logged states, labelled preliminary).
+- R-H0p (whole rev 1.1): FAIL on one point, S1 below; otherwise the readings follow rev 1.5's rules 1–4 as written (rule 3 two-sided "not decidable"; rule 4 A with the signed share and its interval; cut-offs as print labels), nothing is called theory, and no avenue is closed.
+- S1 timeline (git): 060d416 at 18:26:48 (tm5 round-6 S7 fix text, L252): "if d − t·SE_d > 0.003 → miss is the comparator … SE_d across seeds, same dof"; the same note's rule-3 t is t₂,0.975 = 4.303; no sidedness or level is named for t. 1dfa779 at 18:29:58 (result rev 1) computed both and reported two-sided +0.0020 < 0.003 → not decidable, one-sided +0.0106 → comparator, "the one-sided reading is the proposer's; auditors to rule". 188ba98 at 18:33:15 (tm5 Ruling 1) chose one-sided t₂,0.95 = 2.92 and states the round-6 text "left t as same dof without the sidedness — that ambiguity was mine". So the level that closes the CE why was fixed after the two-sided outcome was known.
+- S1 verdict: NOT FIXED (STRUCTURAL; R-H0p, R-H1; rev 1.1 L18). Rev 1.1 says "Sidedness was fixed before this readout" and "It was not chosen after a two-sided test failed"; the record above contradicts both: the direction of the inequality was fixed in advance, its level was not, and tm5's Ruling 1 says so. A directional question can justify a one-sided test, but only when the level is set before the data are read.
+- Margins (recomputed): note form one-sided +0.0108, two-sided +0.0022; matched S-weighted one-sided +0.0093, two-sided −0.0001; matched median one-sided +0.0117, two-sided +0.0026. All pass one-sided, none two-sided at the floor 0.003. Ruling 2 settles the averaging mismatch (moves d by < 0.002), not the level.
+- Fix (text): mark CE "provisionally the comparator: one-sided (level set after the readout) +0.0093 to +0.0117; two-sided not decidable" and keep the CE why open with a column-0 WHY-OPEN line whose TEST is named (the S7 per-tensor-and-phase d from saved data, as tm5's L252 asked, or a fourth CE seed if a reader needs it); or, if no next step depends on it, a MISS-ROUTED line saying so and that the why stays open. Delete the two sentences quoted above. Proportion check otherwise PASS: CE 3 seeds, one bench, preliminary; nothing closes the gain avenue (R-H9, R-H11).
+- MSE line: PASS. The why stays open; the WHY-OPEN line names its TEST (2026-11-30_1832_theory-admin_t6bias-mse-comparator-test.md, present, 18:32); "the free MSE check … is undecidable at dof 1" reads as not answered.
+- DECISION line: PASS, verbatim from T6BIAS_active.md L193 and present at rev 1.1 L3.
+- W15: FIXED (L7 "stop condition narrowed: the per-tensor table is dropped"). W16: FIXED (MSE cites the free check, undecidable at dof 1). W17: FIXED ("under 1% of the early gain gap").
+- Rest of the row: R-H0c not a repeat (the readout is boot14 part B, the contracted method; no new run). R-H9 PASS (task end, no avenue closed; P7, OH1, OH5 untouched). R-H14 PASS (no move). R-H5 PASS (sources cited with md5s). R-H3 PASS (truncations labelled). R-H4 N/A. R-H11 PASS (3/2 seeds, preliminary).
+- WORDING (non-blocking): W18 the boot14_out.txt md5 cited (66c73763) does not match the file on disk (a1435bda, same values), per tm5 W17; knowledge's R-H12 item.
+DECISION: whether the estimator's own early bias can account for OHCE's early result (fixed gain ahead at k = 100, +0.0352, SE 0.0097, positive = fixed better; OHCE_RESULT.md 338296cc L4).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1836_active-admin_T6BIAS-result-from-logs-rev1.1.md | Sidedness was fixed before this readout
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1836_active-admin_T6BIAS-result-from-logs-rev1.1.md | It was not chosen after a two-sided test failed.
+QUOTE: bs_optimizer/active/gates/notes/T6BIAS_theory.md | that ambiguity was mine
+QUOTE: bs_optimizer/active/gates/notes/T6BIAS_theory.md | SE_d across seeds, same dof
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=25392a3dba73138fbf25c353edae4827 items=R-H0c
+ROW: FAIL
+SIGN gate=T6BIAS role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=25392a3dba73138fbf25c353edae4827 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
