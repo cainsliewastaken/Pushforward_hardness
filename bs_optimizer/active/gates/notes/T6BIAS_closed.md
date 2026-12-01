@@ -403,3 +403,44 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=25392a3dba73138fbf25c353edae4827 items=R-H0c
 ROW: FAIL
 SIGN gate=T6BIAS role=closed rule=ROW verdict=FAIL by=closed_admin:cm contract_md5=25392a3dba73138fbf25c353edae4827 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Result rev 1.2 delta, closed row (cm fork, 2026-11-30) — result note md5 c5e83e08563a4faac8b562f826b4a185
+RULES_AT: 1919c28 HEAD: 2a2eddc FRAME_DIFF: read
+CONTRACT: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md md5 c5e83e08563a4faac8b562f826b4a185
+RULINGS (verbatim, BEST_STEP.md md5 3840590332a7191c9955fa8656912262; source $SCRATCH/hn_logs/held/masters/closed/RULINGS.md):
+- L191: - Anything about more than one step or about the final loss.
+- L23 (part): No distributional form (no Gaussian) is assumed.
+Both obeyed: the note reads one-step bias readouts only, with across-seed t factors stated as conventions at their dof.
+
+R-H0p (whole rev 1.2): PASS. Rule 4 (OHCE reader, one-sided 2.92 as signed in rev 1.5) gives A with the share and interval (L11); rule 3 "not decidable" (L12) is not read as no effect; MSE labelled "reported, not OHCE's reader" and weak (L9, L13); bootstrap limits and the clip allowance stated (L14); no section 8 claim.
+
+S1 check (my rev 1.1 S1): FIXED.
+- Both misstating sentences are gone from the body (grep of rev 1.2 finds them only inside CHANGES item 1, L29, as deleted text).
+- The record is restated correctly (L18): S7 rule 060d416 at 18:26:48 with no sidedness; rev 1 at 1dfa779 18:29:58 reported two-sided not decidable; Ruling 1 at 188ba98 18:33:15, "made after that readout"; git times match (git log of all three).
+- Both readings and my margins verbatim (L19-20): one-sided +0.0108 / +0.0093 / +0.0117, two-sided +0.0022 / -0.0001 / +0.0026, against the 0.003 floor.
+- "provisionally the comparator" at every place that names the CE cause (L19, L23); the DECISION line is the question, not the reading.
+
+Miss-routing check: PASS on substance, FORMAT note.
+- Reason is decision value, not "answered": no saved data can decide it two-sided (SE across 3 seeds, dof 2), deciding needs new seeds, and no next decision reads bias_lw (L23). Revive trigger is concrete and checkable: a design or readout that relies on bias_lw, or new CE seeds of OH1 v4 (L23).
+- Not a closure (R-H9): "provisionally the comparator, not closed" (L23); post-hoc note kept (L18).
+- No conflict with SWARM_SETUP L43 (a miss that changes no next step may be routed no task) or CHARTER L427 (the cheapest check is required where one exists; here no CPU check on saved data can decide it).
+- The miss itself (SCORED oh1v4_T6_bias, OH1v4_theory.md L260) stays routed: its label appears in active/inbox/2026-11-30_1751_theory-admin_oh1v4-T6-bias-miss.md, so debt_check finds no debt.
+
+W18 check: FIXED. md5sum of boot14_out.txt on disk = 66c737630f047e4e157bd64c0463933b, as cited (L6); the file's own L38 line (a1435bda) is marked stale (L6).
+
+Findings:
+- W19 WORDING: the kept CHANGES entry for rev 1 to 1.1 (L34) still says the closure "cites the S7 rule as fixed in advance"; mark it "superseded by rev 1.2 item 1" so the history does not repeat the misstatement.
+- W20 WORDING/FORMAT (fixed by script, not a round): the routing line is in backticks inside a bullet of an inbox file, with label t6bias_ce_bias_lw, which is no SCORED label. SWARM_SETUP L43 puts the line in the task's gate note, and debt_check reads only column-0 lines there. Fix: a column-0 line in T6BIAS_active.md (or OH1v4_theory.md) carrying the scored label oh1v4_T6_bias and the same reason and revive trigger.
+- No STRUCTURAL finding.
+
+Row (changed parts): R-H0c NOT_DONE_BEFORE (no repeat; arithmetic on cited lines). R-H9 PASS (nothing closed). R-H14 PASS (no movement). R-H5 PASS (sources cited with md5s). R-H1 PASS (bias_lw and m named as different objects; matched averaging stated, L20). R-H3 PASS (truncations and the floor's origin stated, L14). R-H4 N/A. R-H11 PASS (CE 3 seeds dof 2, MSE 2 seeds dof 1 weak, L9).
+
+DECISION: whether the estimator's own early bias can account for OHCE's early result (fixed gain ahead at k = 100, +0.0352, SE 0.0097, positive = fixed better; OHCE_RESULT.md 338296cc L4).
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md | Sidedness, as recorded
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md | made after that readout
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md | **provisionally the comparator**, not closed
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1838_active-admin_T6BIAS-result-from-logs-rev1.2.md | (on disk; the file's own trailing md5 line L38, a1435bda, is stale)
+R-H0c: NOT_DONE_BEFORE
+SIGN gate=T6BIAS role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H0c
+ROW: PASS
+SIGN gate=T6BIAS role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=c5e83e08563a4faac8b562f826b4a185 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
