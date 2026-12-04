@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""`swarm` CLI for the owner chat (SPEC_r2 §2d.1, §2f; r3 §2d.7, §2g).  Every state-changing command needs
+--prompt <n> bound to a real owner prompt (owner.bind: verbatim substring, newer than the item, same registered
+session, used once).  A refused command changes nothing, alarms and exits 3.
+
+  swarm owner-start [claude args...]          register a token and start the owner chat's claude (SWARM_ROLE=owner)
+  swarm queue | status                        read-only: owner queue / dispatcher and queue counts
+  swarm pause  --prompt n "<owner words>"     SW/PAUSE (no new work; in-flight jobs finish)
+  swarm resume --prompt n "<owner words>"
+  swarm answer --prompt n <item>=<text> ...   close owner-queue items with the owner's verbatim words; an answer to a
+                                              CHARTER item queues an owner_reply_record job; HOLD_OWNER tasks resume;
+                                              a 'close' item records closure condition (5); a YES item allows a class (b) run
+  swarm fork --role R --kind K [--task T] [--write P ...] --prompt n "<owner words>"
+  swarm priority --prompt n T1,T2,...         SW/PRIORITY (the list must be in the prompt verbatim)
+  swarm refusal-ack <r> --prompt n "<line>"
+  swarm gpu-node <node> --prompt n            set SW/gpu_node (never login05)
+  swarm stop --prompt n                       stop the dispatcher (Ctrl-C to tmux swarmd)
+  swarm dispatcher-start --prompt n           start swarmd in tmux `swarmd` on login05
+Every call also runs the watchdog (prints DISPATCHER STALE <age> when the heartbeat is old).
+"""
+import os
+import secrets
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C  # noqa: E402
+import jobq as Q  # noqa: E402
+import owner as O  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def arg(a, k, default=None):
+    if k in a:
+        i = a.index(k)
+        v = a[i + 1] if i + 1 < len(a) else None
+        del a[i:i + 2]
+        return v
+    return default
+
+
+def args_all(a, k):
+    out = []
+    while k in a:
+        out.append(arg(a, k))
+    return out
+
+
+def refuse(msg):
+    C.alarm("swarm_cli", msg)
+    print("REFUSED: " + msg, file=sys.stderr)
+    return 3
+
+
+def main(argv):
+    a = list(argv)
+    try:
+        import swarmd
+        st = swarmd.stale_line()
+        if st and a and a[0] not in ("-h", "--help"):
+            print(st)
+    except Exception:  # noqa: BLE001
+        pass
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    cmd = a.pop(0)
+    C.ensure_dirs()
+    if cmd == "queue":
+        print("\n".join(O.queue_lines()) or "QUEUE EMPTY")
+        return 0
+    if cmd == "status":
+        import swarmd
+        return swarmd.main(["--status"])
+    if cmd == "owner-start":
+        tok = secrets.token_hex(16)
+        O.register_token(tok)
+        env = dict(os.environ, SWARM_ROLE="owner", SWARM_OWNER_TOKEN=tok)
+        env.pop("SWARM_JOB", None)
+        print("OWNER CHAT token registered; starting claude with SWARM_ROLE=owner")
+        return subprocess.call([C.claude_bin()] + a, env=env)
+    n = arg(a, "--prompt")
+    if n is None:
+        return refuse("%s needs --prompt <n> (an owner prompt from OWNER_LOG)" % cmd)
+    try:
+        if cmd in ("pause", "resume"):
+            words = " ".join(a).strip()
+            e = O.bind(n, [words], what=cmd)
+            if cmd == "pause":
+                C.write_json(C.p("PAUSE"), {"time": C.now(), "words": words, "prompt": int(n)})
+            elif os.path.exists(C.p("PAUSE")):
+                os.unlink(C.p("PAUSE"))
+            Q.log({"ev": "owner_" + cmd, "prompt": int(n), "words": words})
+            print("%s (owner prompt %s)" % (cmd.upper() + "D", e["n"]))
+            return 0
+        if cmd == "answer":
+            pairs = []
+            for x in a:
+                if "=" not in x:
+                    return refuse("answer wants <item>=<text>, got %r" % x)
+                k, v = x.split("=", 1)
+                pairs.append((int(k), v))
+            q = {it["n"]: it for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))}
+            for k, v in pairs:
+                if k not in q or q[k].get("closed"):
+                    return refuse("owner item %s is not open" % k)
+            after = max(q[k]["time"] for k, _ in pairs)
+            O.bind(n, [v for _, v in pairs], after=after, what="answer %s" % [k for k, _ in pairs])
+            for k, v in pairs:
+                it = O.close_item(k, v, int(n))
+                act_on_answer(it, v, int(n))
+            print("ANSWERED %s (owner prompt %s)" % ([k for k, _ in pairs], n))
+            return 0
+        if cmd == "fork":
+            role, kind, task = arg(a, "--role"), arg(a, "--kind"), arg(a, "--task", "NONE")
+            writes = args_all(a, "--write")
+            words = " ".join(a).strip()
+            if role not in C.ROLES or kind not in Q.FORK_KINDS:
+                return refuse("fork needs --role in %s and a forked --kind" % (C.ROLES,))
+            j = Q.make(role, kind, task=task, source="owner:%s" % n, fields={"quote": words, "item": "owner-%s" % n,
+                       "target": writes[0] if writes else "-", "why": "owner request", "md5": "-", "note": "-",
+                       "items": "-", "labels": "-", "run": "-", "block": "-", "notes": "-", "contract": "-"},
+                       write=writes)
+            bad = Q.check(j)
+            if bad:
+                return refuse("fork job refused: %s" % bad)
+            O.bind(n, [words], what="fork %s" % j["id"])
+            Q.enqueue(j)
+            print("QUEUED %s" % j["id"])
+            return 0
+        if cmd == "priority":
+            lst = " ".join(a).strip()
+            O.bind(n, [lst], what="priority")
+            C.write_json(C.p("PRIORITY"), [x.strip() for x in lst.split(",") if x.strip()])
+            print("PRIORITY %s" % lst)
+            return 0
+        if cmd == "refusal-ack":
+            r = int(a.pop(0))
+            line = " ".join(a).strip()
+            rs = C.read_jsonl(C.p("refusals.jsonl"))
+            hit = [x for x in rs if x.get("n") == r]
+            if not hit:
+                return refuse("no refusal %d" % r)
+            O.bind(n, [line], after=hit[0].get("time", 0), what="refusal-ack %d" % r)
+            C.append_jsonl(C.p("refusals.jsonl"), {"n": r, "acked": True, "time": C.now(), "line": line, "prompt": int(n)})
+            print("ACKED refusal %d" % r)
+            return 0
+        if cmd == "gpu-node":
+            node = a.pop(0) if a else ""
+            if not node.startswith("login") or node == "login05":
+                return refuse("gpu-node must be a login node other than login05")
+            O.bind(n, [node], what="gpu-node %s" % node)
+            open(C.p("gpu_node"), "w").write(node + "\n")
+            C.append_jsonl(C.p("gpu_node.log"), {"time": C.now(), "node": node, "by": "owner prompt %s" % n})
+            print("GPU NODE %s" % node)
+            return 0
+        if cmd == "stop":
+            O.bind(n, [], what="stop")
+            subprocess.call(["ssh", "login05", "tmux send-keys -t swarmd C-c"], timeout=30)
+            print("STOP sent (Ctrl-C to tmux swarmd on login05)")
+            return 0
+        if cmd == "dispatcher-start":
+            O.bind(n, [], what="dispatcher-start")
+            sh = "tmux new-session -d -s swarmd 'python3 %s --loop'" % os.path.join(HERE, "swarmd.py")
+            return subprocess.call(["ssh", "login05", sh], timeout=60)
+    except O.BindError as e:
+        return refuse("%s: %s" % (cmd, e))
+    return refuse("unknown command %s" % cmd)
+
+
+def act_on_answer(it, text, n):
+    """What an answered item does (all code): a CHARTER item -> owner_reply_record job; a HOLD_OWNER task resumes;
+    a close item records condition (5); a YES item lets a class (b) run go."""
+    if not it:
+        return
+    kind = it.get("kind")
+    if kind in ("owner_question", "charter"):
+        j = Q.make("coordinator", "owner_reply_record", source="owner:%d" % n,
+                   fields={"item": str(it["n"]), "quote": text, "context": it["text"][:300]}, write=["bs_optimizer/CHARTER.md"])
+        Q.enqueue(j)
+    ref = (it.get("key") or "").split("|", 1)[-1]
+    if ref.startswith("hold:"):
+        try:
+            import tasks as K
+            t = K.load(ref[5:])
+            if t and t["state"] == "HOLD_OWNER":
+                K.apply(t, {"ev": "owner_answer", "prompt": n})
+                K.save(t)
+        except ImportError:
+            pass
+    if kind == "close":
+        C.append_jsonl(C.p("owner", "closures.jsonl"), {"task": ref, "prompt": n, "text": text, "time": C.now()})
+    if kind == "yes_needed":
+        C.append_jsonl(C.p("owner", "yes.jsonl"), {"item": it["n"], "ref": ref, "prompt": n, "text": text, "time": C.now()})
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -54,7 +54,9 @@ TEMPLATES = {
     "calib_case": "Role coordinator, HEAD {head}. Write a blind calibration case from diagnosis {item} into {target}.",
     "closed_audit": "Role closed, HEAD {head}. Argue to keep task {task} open (R-H0c); verdict KEEP-OPEN HOLDS or "
                     "KEEP-OPEN FAILS in {note}.",
-    "owner_reply_record": "Role coordinator, HEAD {head}. Record owner item {item} in CHARTER.md: {quote}",
+    "owner_reply_record": "Role coordinator, HEAD {head}. Append to the CHARTER.md appendix exactly two lines and nothing "
+                          "else: '- **<short title>** (<YYYY-MM-DD>, owner, Q:{item}): \"{quote}\"' and "
+                          "'  Context (generated): {context}'",
     "machinery": "Role {role}, HEAD {head}. Machinery job {item} into {target}. {quote}",
     "housekeeping": "Role {role}, HEAD {head}. Housekeeping {item}: {target}.",
     "propose_next": "Role {role}, HEAD {head}. Open items: {items}. Propose the next piece of work for this role under "
