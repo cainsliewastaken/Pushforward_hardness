@@ -118,18 +118,29 @@ def src_after_run(s, seen):
 
 
 # ---------------- debt lines ----------------
+OWNER_ONLY_DEBT = re.compile(r"^(D26|D27|D29|MACH)-")     # never forked (a failing job must not breed jobs): owner queue
+
+
+def debt_files(role):
+    return [os.path.join(node(), "debt", "DEBT_%s.txt" % role), C.p("debt", "DEBT_%s.txt" % role)]
+
+
 def src_debt(s, seen):
     for role in C.ROLES:
-        f = os.path.join(node(), "debt", "DEBT_%s.txt" % role)
-        try:
-            lines = open(f, encoding="utf-8", errors="replace").read().split("\n")
-        except OSError:
-            continue
+        lines = []
+        for f in debt_files(role):
+            try:
+                lines += open(f, encoding="utf-8", errors="replace").read().split("\n")
+            except OSError:
+                pass
         for l in lines:
             m = DEBT_RE.match(l)
             if not m or m.group(2) == "BACKLOG" or m.group(1) != role:
                 continue
             did = m.group(2)
+            if OWNER_ONLY_DEBT.match(did):
+                C.owner_item("debt", "DEBT %s: %s | %s" % (role, did, m.group(3)[:200]), "debt:" + did)
+                continue
             src = "debt:%s" % did
             if src in seen:
                 continue
@@ -341,12 +352,14 @@ def role_has_work(role, seen_all):
     for st in ("pending", "running"):
         if Q.jobs(role, st):
             return True
-    try:
-        for l in open(os.path.join(node(), "debt", "DEBT_%s.txt" % role), encoding="utf-8", errors="replace"):
-            if DEBT_RE.match(l.strip()):
-                return True
-    except OSError:
-        pass
+    for f in debt_files(role):
+        try:
+            for l in open(f, encoding="utf-8", errors="replace"):
+                m = DEBT_RE.match(l.strip())
+                if m and not OWNER_ONLY_DEBT.match(m.group(2)):
+                    return True
+        except OSError:
+            pass
     return False
 
 

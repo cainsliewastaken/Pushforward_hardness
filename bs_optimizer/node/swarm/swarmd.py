@@ -704,9 +704,41 @@ def fork_allowed(job):
     return True
 
 
+def debt_caller():
+    """r2 §2h caller (iii): the dispatcher cycle starts node/debt_run.sh in the background every DEBT_EVERY_S (and at
+    start), and reads node/debt_status_ok.sh: a STARTED line older than DEBT_LIMIT is DID NOT RUN (alarm, D25)."""
+    lim = C.limits()
+    st = C.read_json(C.p("debt_caller.json"), {}) or {}
+    node = os.environ.get("DEBT_RUN_NODE") or os.path.join(C.SCRATCH, "hn_logs/node")
+    ok_sh = os.path.join(C.bso(), "node/debt_status_ok.sh")
+    if os.path.exists(ok_sh) and st.get("last_start"):
+        r = subprocess.run(["bash", ok_sh], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           env=dict(os.environ, DEBT_RUN_NODE=node))
+        line = r.stdout.decode(errors="replace").strip().split("\n")[-1:][0] if r.stdout.strip() else ""
+        if r.returncode and line != st.get("last_bad"):
+            C.alarm("debt", "D25 debt check not OK: %s" % line[:200])
+            st["last_bad"] = line
+        elif not r.returncode:
+            st["last_bad"] = None
+    if C.now() - st.get("last_start", 0) >= lim.get("DEBT_EVERY_S", 600):
+        dr = os.path.join(C.bso(), "node/debt_run.sh")
+        if os.path.exists(dr):
+            subprocess.Popen(["bash", dr, "dispatcher"], cwd=C.repo(), start_new_session=True, stdin=subprocess.DEVNULL,
+                             stdout=open(os.path.join(node, "dispatcher_debt.log"), "a") if os.path.isdir(node) else subprocess.DEVNULL,
+                             stderr=subprocess.STDOUT, env=dict(os.environ, DEBT_RUN_NODE=node))
+            st["last_start"] = C.now()
+        else:
+            C.alarm("debt", "D33 node/debt_run.sh missing: the dispatcher cycle caller cannot run")
+    C.write_json(C.p("debt_caller.json"), st)
+
+
 def cycle(n=0):
     C.ensure_dirs()
     heartbeat(n)
+    try:
+        debt_caller()
+    except Exception as e:  # noqa: BLE001
+        C.alarm("swarmd", "debt caller: %r" % e)
     lim = C.limits()
     running = Q.jobs(None, "running")
     members = set()
@@ -739,6 +771,11 @@ def cycle(n=0):
             _children.pop(job["id"], None)
             post_job_diff(job, others)
             finish(job, "timeout", "timeout after %d s" % tmo)
+    try:
+        import swdebt
+        swdebt.write()
+    except Exception as e:  # noqa: BLE001
+        C.alarm("swarmd", "swdebt: %r" % e)
     try:
         import sources
         sources.cycle()
