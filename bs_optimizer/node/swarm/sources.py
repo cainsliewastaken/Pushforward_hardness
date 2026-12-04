@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""Job sources that are code (SPEC_r2 §2d = r1 §2d table + 2d.1-2d.5; r3 §2d.6 propose_next).  Called every dispatcher cycle.
+
+  after_run      new lines of $NODE/done.txt (any exit, DID NOT RUN too) -> runs_rows (scripted), score_judgement (theory),
+                 fact (knowledge, after the score), and the task's ran event
+  debt           each new 'DEBT <role>: <id> | ...' line in $NODE/debt/DEBT_<role>.txt -> one followup job of that role
+                 (BACKLOG count lines are not itemised here; their items stay in the backlog files)
+  inbox          a <role>/inbox/*.md file not named in that role's INDEX.md -> one index_row job (batchable)
+  rule files     handled by swarmd.ensure_updates (one update job per stale expert)
+  owner queue    OWNER QUESTION holds (tasks in HOLD_OWNER) -> owner item; an open owner item older than
+                 OWNER_QUESTION_AGE_H (24 h) without ASKED/ANSWERED -> a debt line
+  TRIGGER        'TRIGGER: <machine form>' lines in committed notes and HELD tasks: when true -> followup job (once);
+                 a TRIGGER line not in a machine form -> a weekly closed-role followup job
+  diagnosed errors  a new FL<n> heading in a committed FAILURES*.md -> calib_case job (coordinator) + a recalibration
+                 item for each role the entry names (SW/calib_pending/<role>)
+  unregistered chats (D28b)  a session transcript modified in the last day whose tool_use paths touch SW/ or
+                 bs_optimizer/, not registered (SW/sessions.json, ROSTER experts, job sessions) -> D28b line + owner item
+  propose_next   (r3 §2d.6) a role with nothing queued, running, waiting or owed and no propose_next outstanding gets
+                 one; NOTHING re-arms only after a qualifying change; never while SW/PAUSE exists
+State: SW/sources_state.json.  Usage: sources.py --help | --once | --selftest
+"""
+import glob
+import os
+import re
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C  # noqa: E402
+import jobq as Q  # noqa: E402
+
+INBOX_ROLE = {"theory": "theory", "knowledge": "knowledge", "closed": "closed", "active": "active"}
+PROPOSE_DIR = {"theory": "theory/inbox", "knowledge": "knowledge/inbox", "closed": "closed/inbox", "active": "active/inbox",
+               "code": "active/inbox", "coordinator": "active/inbox"}
+DEBT_RE = re.compile(r"^DEBT (\w+): (\S+) \| (.*?) \| (\S.*)$")
+TRIG_RE = re.compile(r"^TRIGGER: (.*)$")
+MACHINE_TRIG = re.compile(r"^(label (\S+) exists|file (\S+) exists|task (\S+) state (\S+)|date (\d{4}-\d{2}-\d{2})|fact (F\S+) exists)\s*$")
+
+
+def node():
+    return os.environ.get("DEBT_NODE") or os.path.join(C.SCRATCH, "hn_logs/node")
+
+
+def state():
+    return C.read_json(C.p("sources_state.json"), {}) or {}
+
+
+def save_state(s):
+    C.write_json(C.p("sources_state.json"), s)
+
+
+def open_sources():
+    """source strings of every job not yet ended (pending/running/held), plus done ones for once-only sources."""
+    out = {}
+    for st in ("pending", "running", "held", "done", "failed"):
+        for j in Q.jobs(None, st):
+            out.setdefault(j["source"], []).append((st, j))
+    return out
+
+
+def _enq(job):
+    ok, why = Q.enqueue(job)
+    if not ok:
+        C.alarm("sources", "job refused: %s" % why)
+    return ok
+
+
+def task_of_label(label):
+    out = C.git("grep", "-l", "-E", "^RUN: %s \\|" % re.escape(label), "HEAD", "--", "bs_optimizer/active/gates/notes/*_active.md",
+                check=False)
+    for l in out.split("\n"):
+        m = re.search(r"notes/([A-Za-z0-9.+-]+)_active\.md$", l)
+        if m:
+            return m.group(1)
+    return "NONE"
+
+
+# ---------------- after_run ----------------
+def src_after_run(s, seen):
+    f = os.path.join(node(), "done.txt")
+    try:
+        sz = os.path.getsize(f)
+    except OSError:
+        return
+    off = s.get("done_off")
+    if off is None or off > sz:
+        s["done_off"] = sz           # first sight: start at the end (older runs belong to the debt backlog)
+        return
+    with open(f, encoding="utf-8", errors="replace") as fh:
+        fh.seek(off)
+        new = fh.read()
+    s["done_off"] = off + len(new.encode("utf-8"))
+    for line in new.split("\n"):
+        m = re.match(r"^(\S+) (exit=\S+|DID NOT RUN\S*)", line)
+        if not m:
+            continue
+        label = m.group(1)
+        src = "after_run:%s@%s" % (label, line.split()[2] if len(line.split()) > 2 else "")
+        if src in seen:
+            continue
+        task = task_of_label(label)
+        rr = Q.make("knowledge", "runs_rows", task=task, source=src, fields={"item": label}, write=[])
+        sj = Q.make("theory", "score_judgement", task=task, source=src, fields={"labels": label, "run": label},
+                    write=["bs_optimizer/active/gates/notes/%s_theory.md" % task] if task != "NONE" else [], deps=[rr["id"]])
+        fj = Q.make("knowledge", "fact", task=task, source=src, fields={"item": label, "target": "bs_optimizer/knowledge/"},
+                    write=["bs_optimizer/knowledge/"], deps=[sj["id"]])
+        for j in (rr, sj, fj):
+            _enq(j)
+        try:
+            import tasks as K
+            t = K.load(task)
+            if t and t["runs"].get(label) == "RUNNING":
+                K.apply(t, {"ev": "ran", "label": label, "src": src})
+                K.save(t)
+        except Exception as e:  # noqa: BLE001 - a task event failure is loud, never silent
+            C.alarm("sources", "after_run task event for %s: %r" % (label, e))
+
+
+# ---------------- debt lines ----------------
+def src_debt(s, seen):
+    for role in C.ROLES:
+        f = os.path.join(node(), "debt", "DEBT_%s.txt" % role)
+        try:
+            lines = open(f, encoding="utf-8", errors="replace").read().split("\n")
+        except OSError:
+            continue
+        for l in lines:
+            m = DEBT_RE.match(l)
+            if not m or m.group(2) == "BACKLOG" or m.group(1) != role:
+                continue
+            did = m.group(2)
+            src = "debt:%s" % did
+            if src in seen:
+                continue
+            where = m.group(4).strip()
+            tgt = "bs_optimizer/" + where if re.match(r"^[\w./+-]+$", where) and not where.startswith(("held/", "/")) else "-"
+            tm = re.search(r"notes/([A-Za-z0-9.+-]+)_", where)
+            j = Q.make(role, "followup", task=tm.group(1) if tm else "NONE", source=src,
+                       fields={"item": did, "why": m.group(3)[:300], "target": tgt}, write=[tgt] if tgt != "-" else [])
+            _enq(j)
+
+
+# ---------------- inbox ----------------
+def src_inbox(s, seen):
+    for d, role in INBOX_ROLE.items():
+        ib = os.path.join(C.bso(), d, "inbox")
+        idx = os.path.join(ib, "INDEX.md")
+        try:
+            names = sorted(n for n in os.listdir(ib) if n.endswith(".md") and n != "INDEX.md")
+        except OSError:
+            continue
+        try:
+            itxt = open(idx, encoding="utf-8", errors="replace").read()
+        except OSError:
+            itxt = ""
+        tracked = set(C.git("ls-files", "--", "bs_optimizer/%s/inbox/" % d, check=False).split("\n"))
+        for n in names:
+            if n in itxt or "bs_optimizer/%s/inbox/%s" % (d, n) not in tracked:
+                continue            # listed, or not committed (another chat's draft)
+            src = "inbox:%s/%s" % (d, n)
+            if src in seen:
+                continue
+            _enq(Q.make(role, "index_row", source=src, fields={"item": "bs_optimizer/%s/inbox/%s" % (d, n)}, write=[]))
+
+
+# ---------------- owner queue ----------------
+def src_owner(s, seen):
+    try:
+        import tasks as K
+    except ImportError:
+        return
+    for f in glob.glob(C.p("tasks", "*.json")):
+        t = C.read_json(f, {}) or {}
+        if t.get("state") == "HOLD_OWNER":
+            C.owner_item("owner_question", "task %s holds on an OWNER QUESTION (%s)" % (t["id"], (t["history"] or [{}])[-1].get("why", "")),
+                         "hold:" + t["id"])
+    age = C.limits()["OWNER_QUESTION_AGE_H"] * 3600
+    for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl")):
+        if it.get("kind") == "owner_question" and not it.get("closed") and not it.get("asked") and C.now() - it["time"] > age:
+            key = "owner_age:%s" % it["n"]
+            if key not in s.setdefault("owner_age", []):
+                s["owner_age"].append(key)
+                with open(C.p("debt_owner.txt"), "a") as fh:
+                    fh.write("DEBT coordinator: OWNERQ-%s | owner question open %.0f h without ASKED/ANSWERED | SW/owner/QUEUE.jsonl\n"
+                             % (it["n"], (C.now() - it["time"]) / 3600))
+
+
+# ---------------- TRIGGER ----------------
+def trig_true(form):
+    m = MACHINE_TRIG.match(form)
+    if not m:
+        return None
+    if m.group(2):
+        lab = m.group(2)
+        try:
+            if re.search(r"^%s exit=" % re.escape(lab), open(os.path.join(node(), "done.txt")).read(), re.M):
+                return True
+        except OSError:
+            pass
+        return subprocess.run(["git", "grep", "-q", "-F", lab, "HEAD", "--", "bs_optimizer/knowledge/RUNS.md"], cwd=C.repo(),
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+    if m.group(3):
+        p = m.group(3)
+        return os.path.exists(p if p.startswith("/") else os.path.join(C.repo(), p))
+    if m.group(4):
+        try:
+            import tasks as K
+            t = K.load(m.group(4))
+            return bool(t and t["state"] == m.group(5))
+        except ImportError:
+            return False
+    if m.group(6):
+        return time.strftime("%Y-%m-%d", time.localtime(C.now())) >= m.group(6)
+    if m.group(7):
+        return subprocess.run(["git", "grep", "-q", "-E", "^(#+ *)?%s\\b" % re.escape(m.group(7)), "HEAD", "--", "bs_optimizer/knowledge"],
+                              cwd=C.repo()).returncode == 0
+    return None
+
+
+def src_triggers(s, seen):
+    out = C.git("grep", "-n", "-E", "^TRIGGER: ", "HEAD", "--", "bs_optimizer", check=False)
+    fired = s.setdefault("fired", [])
+    week = time.strftime("%G-W%V", time.localtime(C.now()))
+    for l in out.split("\n"):
+        m = re.match(r"^HEAD:([^:]+):(\d+):TRIGGER: (.*)$", l)
+        if not m:
+            continue
+        f, ln, form = m.group(1), m.group(2), m.group(3).strip()
+        key = "%s:%s:%s" % (f, ln, form)
+        tm = re.search(r"notes/([A-Za-z0-9.+-]+)_(\w+)\.md$", f)
+        task, role = (tm.group(1), tm.group(2)) if tm else ("NONE", "closed")
+        role = role if role in C.ROLES else "closed"
+        v = trig_true(form)
+        if v is None:
+            src = "trigger:weekly:%s:%s" % (week, key[:150])
+            if src not in seen:
+                _enq(Q.make("closed", "followup", task=task, source=src, fields={"item": "%s:L%s" % (f, ln), "why": "TRIGGER not in a machine form (weekly check)", "target": "-"}))
+            continue
+        if v and key not in fired:
+            fired.append(key)
+            C.append_jsonl(C.p("triggers_fired.jsonl"), {"time": C.now(), "key": key})
+            src = "trigger:%s" % key[:200]
+            if src not in seen:
+                _enq(Q.make(role, "followup", task=task, source=src, fields={"item": "%s:L%s" % (f, ln), "why": "TRIGGER true: " + form, "target": f}, write=[f]))
+            try:
+                import tasks as K
+                t = K.load(task)
+                if t and t["state"] == "HELD":
+                    t["history"].append({"from": "HELD", "to": "HELD", "ev": "trigger_fired", "why": form, "time": C.now()})
+                    K.save(t)
+            except ImportError:
+                pass
+
+
+# ---------------- diagnosed errors -> calib_case ----------------
+def src_failures(s, seen):
+    out = C.git("grep", "-n", "-E", "^#+ *FL[0-9]+", "HEAD", "--", "bs_optimizer/**FAILURES*.md", "bs_optimizer/*FAILURES*.md", check=False)
+    done = s.setdefault("fl_done", [])
+    for l in out.split("\n"):
+        m = re.match(r"^HEAD:([^:]+):(\d+):#+ *(FL\d+)\b(.*)$", l)
+        if not m or m.group(3) in done:
+            continue
+        fl, rest = m.group(3), m.group(4)
+        done.append(fl)
+        if s.get("fl_baseline_set") is None:
+            continue                      # FL entries present at the first scan are history, not new diagnoses
+        src = "calib:%s" % fl
+        if src in seen:
+            continue
+        _enq(Q.make("coordinator", "calib_case", task="NONE", source=src,
+                    fields={"item": fl, "target": "bs_optimizer/audit_calibration/cases/%s.md" % fl},
+                    read=["bs_optimizer/audit_calibration/**", m.group(1)],
+                    write=["bs_optimizer/audit_calibration/cases/%s.md" % fl, "held/calib_keys/%s.key" % fl]))
+        roles = sorted(set(r for r in C.ROLES if re.search(r"\b%s\b" % r, rest, re.I)))
+        os.makedirs(C.p("calib_pending"), exist_ok=True)
+        for r in roles:
+            with open(C.p("calib_pending", r), "a") as fh:
+                fh.write("%s\n" % fl)
+            C.owner_item("recalib", "role %s: recalibration owed for %s" % (r, fl), "recalib:%s:%s" % (r, fl))
+    s["fl_baseline_set"] = True
+
+
+# ---------------- unregistered owner chats (D28b) ----------------
+def registered_sessions():
+    reg = set((C.read_json(C.p("sessions.json"), {}) or {}).get("sessions", []))
+    try:
+        import swarmd
+        for r in C.ROLES:
+            sid = swarmd.expert_of(r)[0]
+            if sid:
+                reg.add(sid)
+    except Exception:  # noqa: BLE001
+        pass
+    for e in C.read_jsonl(C.p("jobs.jsonl")):
+        if e.get("session_id"):
+            reg.add(e["session_id"])
+    return reg
+
+
+def src_unregistered(s, seen):
+    reg = registered_sessions()
+    flagged = s.setdefault("d28b", [])
+    cut = C.now() - 86400
+    swp = C.sw()
+    for f in glob.glob(os.path.join(C.projects(), "*", "*.jsonl")):
+        sid = os.path.basename(f)[:-6]
+        if sid in reg or sid in flagged:
+            continue
+        try:
+            if os.path.getmtime(f) < cut:
+                continue
+        except OSError:
+            continue
+        hit = None
+        for e in C.read_jsonl(f):
+            msg = e.get("message") if isinstance(e, dict) else None
+            cont = msg.get("content") if isinstance(msg, dict) else None
+            if not isinstance(cont, list):
+                continue
+            for c in cont:
+                if isinstance(c, dict) and c.get("type") == "tool_use":
+                    inp = c.get("input") or {}
+                    for k in ("file_path", "path", "command", "notebook_path"):
+                        v = str(inp.get(k, ""))
+                        if c.get("name") in ("Write", "Edit", "NotebookEdit") and ("bs_optimizer/" in v or swp in v):
+                            hit = v[:120]
+                        elif c.get("name") == "Bash" and re.search(r"(>|\bmv\b|\bcp\b|\brm\b|sed -i|git commit).*(bs_optimizer/|%s)" % re.escape(swp), v):
+                            hit = v[:120]
+            if hit:
+                break
+        if hit:
+            flagged.append(sid)
+            with open(C.p("debt_d28b.txt"), "a") as fh:
+                fh.write("DEBT coordinator: D28b-%s | unregistered session wrote swarm paths (%s) | %s\n" % (sid[:8], hit, f))
+            C.owner_item("d28b", "unregistered chat %s touched swarm paths: %s" % (sid[:8], hit), sid)
+
+
+# ---------------- propose_next (r3 §2d.6) ----------------
+def role_has_work(role, seen_all):
+    for st in ("pending", "running"):
+        if Q.jobs(role, st):
+            return True
+    try:
+        for l in open(os.path.join(node(), "debt", "DEBT_%s.txt" % role), encoding="utf-8", errors="replace"):
+            if DEBT_RE.match(l.strip()):
+                return True
+    except OSError:
+        pass
+    return False
+
+
+def changed_since(t0):
+    """A qualifying change since t0: a bs_optimizer/ commit other than generated records, a new owner prompt, a fired
+    TRIGGER (a new fact is a knowledge commit)."""
+    log = C.git("log", "--since=@%d" % int(t0), "--name-only", "--format=@@%ct", "--", "bs_optimizer", check=False)
+    for blk in log.split("@@")[1:]:
+        ls = blk.split("\n")
+        files = [x for x in ls[1:] if x.strip()]
+        if int(ls[0].strip() or 0) > t0 and any(f not in Q.GENERATED for f in files):
+            return True
+    if any(e.get("time", 0) > t0 for e in C.read_jsonl(C.p("owner", "OWNER_LOG.jsonl"))):
+        return True
+    if any(e.get("time", 0) > t0 for e in C.read_jsonl(C.p("triggers_fired.jsonl"))):
+        return True
+    return False
+
+
+def open_items(role):
+    st = C.read_json(os.path.join(C.bso(), "STATUS.json"), {}) or {}
+    ids = []
+    for e in st.get("directions", []) if isinstance(st.get("directions"), list) else []:
+        if not isinstance(e, dict) or e.get("status") in ("closed", "done"):
+            continue
+        if role in str(e.get("next", "")).lower() or (role == "active" and e.get("status") in ("on_hold_inconclusive", "proposed")):
+            ids.append(e.get("id"))
+    return ", ".join(x for x in ids if x)[:600] or "none"
+
+
+def src_propose(s, seen):
+    if os.path.exists(C.p("PAUSE")):
+        return
+    ps = s.setdefault("propose", {})
+    for role in C.ROLES:
+        if any(j["kind"] == "propose_next" for st in ("pending", "running") for j in Q.jobs(role, st)):
+            continue
+        if role_has_work(role, seen):
+            continue
+        last = ps.get(role)
+        if last and last.get("nothing") and not changed_since(last["start"]):
+            continue
+        fn = "bs_optimizer/%s/%s_propose-next_%s.md" % (PROPOSE_DIR[role], time.strftime("%Y-%m-%d_%H%M", time.localtime(C.now())), role)
+        j = Q.make(role, "propose_next", source="propose_next:%s:%d" % (role, int(C.now())),
+                   fields={"items": open_items(role)}, write=[fn])
+        if _enq(j):
+            ps[role] = {"job": j["id"], "start": C.now(), "nothing": False}
+
+
+def on_end(job, text):
+    """Called by the dispatcher after a job ended ok (propose_next outcome; index_row description)."""
+    if job["kind"] == "propose_next":
+        s = state()
+        ps = s.setdefault("propose", {})
+        lines = [l for l in (text or "").strip().split("\n") if l.strip()]
+        rec = ps.get(job["role"]) or {"start": job["created"]}
+        if len(lines) == 1 and lines[0].startswith("NOTHING:"):
+            rec.update({"nothing": True, "job": job["id"]})
+        else:
+            rec.update({"nothing": False, "job": job["id"]})
+            import forms as F
+            for l in lines:
+                m = F.PROPOSE_RE.match(l)
+                if not m:
+                    continue
+                kind, tid, what, fpath = m.groups()
+                if tid == "new":
+                    tid = "P%s%s" % (time.strftime("%m%d%H%M", time.localtime(C.now())), job["role"][:2])
+                try:
+                    import tasks as K
+                    if kind in ("task", "contract") and not K.load(tid):
+                        K.save(K.new(tid))
+                except ImportError:
+                    pass
+                nk = "draft" if kind in ("task", "contract") else "followup"
+                f = {"target": fpath, "quote": what[:500]} if nk == "draft" else {"item": tid, "why": "proposed: " + what[:200], "target": fpath}
+                _enq(Q.make(job["role"], nk, task=tid, source="propose_next:%s" % job["id"], fields=f, write=[fpath]))
+        ps[job["role"]] = rec
+        save_state(s)
+    elif job["kind"] == "index_row":
+        C.append_jsonl(C.p("index_rows.jsonl"), {"time": C.now(), "role": job["role"], "file": job["fields"]["item"],
+                                                  "desc": (text or "").strip().split("\n")[0][:200], "job": job["id"]})
+
+
+SOURCES = [src_after_run, src_debt, src_inbox, src_owner, src_triggers, src_failures, src_unregistered, src_propose]
+
+
+def cycle():
+    C.ensure_dirs()
+    s = state()
+    seen = open_sources()
+    for fn in SOURCES:
+        try:
+            fn(s, seen)
+        except Exception as e:  # noqa: BLE001
+            C.alarm("sources", "%s: %r" % (fn.__name__, e))
+        seen = open_sources()
+    save_state(s)
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+        sys.exit(0)
+    if a[0] == "--once":
+        cycle()
+        sys.exit(0)
+    if a[0] == "--selftest":
+        sys.exit(subprocess.call([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests", "test_sources.py")]))
+    print("sources.py: unknown argument %s" % a[0], file=sys.stderr)
+    sys.exit(2)

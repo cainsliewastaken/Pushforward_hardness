@@ -325,7 +325,7 @@ def cost_of(res):
     if not isinstance(res, dict):
         return {}
     u = res.get("usage") or {}
-    c = {"cost_usd": res.get("total_cost_usd")}
+    c = {"cost_usd": res.get("total_cost_usd"), "session_id": res.get("session_id")}
     for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"):
         if k in u:
             c[k] = u[k]
@@ -438,12 +438,11 @@ def reap(job, others_write):
         _restore_writes(job)
         return finish(job, "bad_form", "commit refused: " + c, cost, [c])
     route(job, text)
-    if job["kind"] == "propose_next":
-        try:
-            import sources
-            sources.on_propose_end(job, text)
-        except ImportError:
-            pass
+    try:
+        import sources
+        sources.on_end(job, text)
+    except ImportError:
+        pass
     return finish(job, "ok", "ok", cost)
 
 

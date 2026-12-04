@@ -32,7 +32,9 @@ def setup():
 
 roster_state = {}
 t = setup()
-import common as C, jobq as Q, swarmd as D
+os.environ["DEBT_NODE"] = os.path.join(t, "node")
+import common as C, jobq as Q, swarmd as D, sources
+sources.SOURCES = []          # sources have their own test; here the dispatcher alone
 
 
 def plan(rules):
