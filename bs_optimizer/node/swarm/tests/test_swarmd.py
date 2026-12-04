@@ -23,6 +23,7 @@ def setup():
         roster_state[v] = {"ack": hd}
     os.makedirs(os.environ["SWARM_SW"], exist_ok=True)
     json.dump(roster_state, open(os.path.join(os.environ["SWARM_SW"], "roster_state.json"), "w"))
+    open(os.path.join(os.environ["SWARM_SW"], "MODE"), "w").write("M5\n")   # post-cutover dispatcher
     os.environ["SWARM_CLAUDE"] = os.path.join(HERE, "fake_claude.py")
     os.environ["SWARM_STARTED_S"] = "0.2"
     os.environ["DEBT_RUN_NODE"] = os.path.join(t, "node")

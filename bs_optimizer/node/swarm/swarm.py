@@ -16,6 +16,7 @@ session, used once).  A refused command changes nothing, alarms and exits 3.
   swarm gpu-node <node> --prompt n            set SW/gpu_node (never login05)
   swarm stop --prompt n                       stop the dispatcher (Ctrl-C to tmux swarmd)
   swarm dispatcher-start --prompt n           start swarmd in tmux `swarmd` on login05
+  swarm cutover M4|M5 --prompt n              M4: live for scripted jobs only; M5: all jobs, lean files removed
 Every call also runs the watchdog (prints DISPATCHER STALE <age> when the heartbeat is old).
 """
 import os
@@ -155,6 +156,18 @@ def main(argv):
             C.append_jsonl(C.p("gpu_node.log"), {"time": C.now(), "node": node, "by": "owner prompt %s" % n})
             print("GPU NODE %s" % node)
             return 0
+        if cmd == "cutover":
+            m = a.pop(0) if a else ""
+            if m not in ("M4", "M5"):
+                return refuse("cutover wants M4 or M5")
+            if m == "M5":
+                okj = [e for e in C.read_jsonl(C.p("jobs.jsonl")) if e.get("ev") == "end" and e.get("state") == "ok"]
+                if not okj:
+                    return refuse("M5 needs one job run end to end through the live dispatcher first (M4)")
+            O.bind(n, [m], what="cutover %s" % m)
+            msg = cutover(m, int(n))
+            print(msg)
+            return 0
         if cmd == "stop":
             O.bind(n, [], what="stop")
             subprocess.call(["ssh", "login05", "tmux send-keys -t swarmd C-c"], timeout=30)
@@ -167,6 +180,48 @@ def main(argv):
     except O.BindError as e:
         return refuse("%s: %s" % (cmd, e))
     return refuse("unknown command %s" % cmd)
+
+
+LEAN_FILES = ["bs_optimizer/lean/ADMIN_START.md", "bs_optimizer/node/start_lean_admin.sh"]
+ROSTER_LEAN_FIELDS = ("socket", "pid", "tmux", "session_name", "lean", "session_id", "signer", "started")
+
+
+def cutover(m, n):
+    """M4: SW/MODE=M4.  M5: SW/MODE=M5, SW/cutover.json (D28 trailer check on), the lean administrators' briefs and
+    scripts removed (git rm), DISPATCH_<role>.txt moved to held/admins/experts/retired_<date>/, ROSTER socket fields
+    dropped; one commit with Swarm-Job: cutover-M5."""
+    open(C.p("MODE"), "w").write(m + "\n")
+    Q.log({"ev": "cutover", "mode": m, "prompt": n})
+    if m == "M4":
+        return "MODE M4: dispatcher live for scripted jobs only"
+    import glob
+    import json
+    import shutil
+    R = C.repo()
+    gone = [f for f in LEAN_FILES if os.path.exists(os.path.join(R, f))]
+    for f in gone:
+        os.remove(os.path.join(R, f))          # commit_own's `git add` stages the deletion
+    rp = os.path.join(R, "bs_optimizer/active/gates/ROSTER.json")
+    r = C.read_json(rp, {}) or {}
+    for e in (r.get("roles") or {}).values():
+        for k in ROSTER_LEAN_FIELDS:
+            e.pop(k, None)
+    r["_rules_cutover"] = "M5 (owner prompt %d): roles are experts + dispatcher queues; lean administrator fields removed" % n
+    with open(rp, "w") as f:
+        f.write(json.dumps(r, indent=1, ensure_ascii=False) + "\n")
+    ret = os.path.join(C.held(), "admins/experts/retired_%s" % C.iso()[:10])
+    for f in glob.glob(os.path.join(C.held(), "admins/experts/DISPATCH_*.txt")):
+        os.makedirs(ret, exist_ok=True)
+        shutil.move(f, ret)
+    paths = gone + ["bs_optimizer/active/gates/ROSTER.json"]
+    env = dict(os.environ, COMMIT_OWN_REPO=R, COMMIT_OWN_TRAILERS="Swarm-Job: cutover-M5\nSwarm-Role: coordinator")
+    rc = subprocess.run(["bash", os.path.join(C.bso(), "node/commit_own.sh"),
+                         "bs_optimizer: cutover M5 (owner prompt %d): lean administrator briefs/scripts and ROSTER socket fields removed" % n] + paths,
+                        env=env, cwd=R, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if rc.returncode:
+        C.alarm("swarm_cli", "cutover commit failed: %s" % rc.stdout.decode(errors="replace")[-200:])
+    C.write_json(C.p("cutover.json"), {"commit": C.head(), "time": C.now(), "prompt": n})
+    return "MODE M5: all jobs through the dispatcher; cutover commit %s; D28 trailer check on" % C.head()
 
 
 def act_on_answer(it, text, n):

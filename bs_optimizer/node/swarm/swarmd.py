@@ -628,6 +628,14 @@ def ensure_updates():
         Q.enqueue(j)
 
 
+def mode():
+    """SW/MODE: M4 = live for scripted (and housekeeping-by-code) jobs only, no forks; M5 = all jobs (r3 §4)."""
+    try:
+        return open(C.p("MODE")).read().strip() or "M4"
+    except OSError:
+        return "M4"
+
+
 def runnable(cands):
     """Select jobs to launch this cycle (FIFO with reservation so an older blocked job is not starved)."""
     out, reserved, groups = [], set(), {}
@@ -643,6 +651,8 @@ def runnable(cands):
                 continue
             out.append((job, None))
             continue
+        if mode() != "M5":
+            continue                      # M4: no forks until the cutover
         if usage_paused():
             continue
         if not sid:
