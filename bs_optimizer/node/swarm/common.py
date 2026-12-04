@@ -1,0 +1,203 @@
+"""Shared paths and helpers for the swarm code (SPEC_r2 §2, SPEC_r3).  No model anywhere in this package.
+
+State lives in SW = $SWARM_SW or $SCRATCH/hn_logs/swarm.  The repo is $SWARM_REPO or ~/Pushforward_hardness.
+Test hooks (clones only): SWARM_SW, SWARM_REPO, SWARM_CLAUDE (claude binary), SWARM_PROJECTS (~/.claude/projects),
+SWARM_NOW (fixed epoch seconds), SWARM_HOST (hostname).
+Loud failure (r1 §2): non-zero exit, a line in SW/alarms.log, 'DEBT coordinator: MACH-<component>' in SW/debt_mach.txt,
+and an owner-queue item (SW/owner/QUEUE.jsonl).
+"""
+import fcntl
+import hashlib
+import io
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+
+ROLES = ("coordinator", "theory", "knowledge", "closed", "active", "code")
+SCRATCH = os.environ.get("SCRATCH", "/pscratch/sd/c/cainslie")
+
+
+def sw():
+    return os.environ.get("SWARM_SW") or os.path.join(SCRATCH, "hn_logs/swarm")
+
+
+def repo():
+    return os.environ.get("SWARM_REPO") or os.path.expanduser("~/Pushforward_hardness")
+
+
+def bso():
+    return os.path.join(repo(), "bs_optimizer")
+
+
+def held():
+    return os.environ.get("SWARM_HELD") or os.path.join(SCRATCH, "hn_logs/held")
+
+
+def projects():
+    return os.environ.get("SWARM_PROJECTS") or os.path.expanduser("~/.claude/projects")
+
+
+def claude_bin():
+    return os.environ.get("SWARM_CLAUDE") or "claude"
+
+
+def host():
+    return os.environ.get("SWARM_HOST") or socket.gethostname().split(".")[0]
+
+
+def now():
+    v = os.environ.get("SWARM_NOW")
+    return float(v) if v else time.time()
+
+
+def iso(t=None):
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now() if t is None else t))
+
+
+def p(*parts):
+    return os.path.join(sw(), *parts)
+
+
+def ensure_dirs():
+    for r in ROLES:
+        for s in ("pending", "running", "done", "failed", "held"):
+            os.makedirs(p("queue", r, s), exist_ok=True)
+    for d in ("out", "locks", "tasks", "owner", "quarantine", "batches"):
+        os.makedirs(p(d), exist_ok=True)
+
+
+def read_json(path, default=None):
+    try:
+        with io.open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, obj):
+    """Atomic write (tmp + rename).  Refuses non-finite numbers (never rewritten silently)."""
+    d = os.path.dirname(path)
+    os.makedirs(d, exist_ok=True)
+    tmp = os.path.join(d, ".%s.%d.tmp" % (os.path.basename(path), os.getpid()))
+    with io.open(tmp, "w", encoding="utf-8") as f:
+        f.write(json.dumps(obj, indent=1, sort_keys=True, allow_nan=False) + "\n")
+    os.replace(tmp, path)
+
+
+def append_jsonl(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    line = json.dumps(obj, sort_keys=True, allow_nan=False) + "\n"
+    with io.open(path, "a", encoding="utf-8") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.write(line)
+        f.flush()
+        fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def read_jsonl(path):
+    out = []
+    try:
+        with io.open(path, encoding="utf-8") as f:
+            for l in f:
+                l = l.strip()
+                if l:
+                    try:
+                        out.append(json.loads(l))
+                    except ValueError:
+                        out.append({"_bad": l})
+    except OSError:
+        pass
+    return out
+
+
+def owner_item(kind, text, ref=None):
+    """Append an open owner-queue item (G5).  The queue is code-written; the owner-turn hook prints open items."""
+    q = p("owner", "QUEUE.jsonl")
+    items = read_jsonl(q)
+    key = "%s|%s" % (kind, ref or text)
+    for it in items:
+        if it.get("key") == key and not it.get("closed"):
+            return it
+    it = {"n": len(items) + 1, "key": key, "kind": kind, "text": text, "time": now(), "closed": None}
+    append_jsonl(q, it)
+    return it
+
+
+def alarm(component, msg, log=""):
+    """Loud failure: alarms.log, a MACH debt line, an owner-queue item.  Caller exits non-zero."""
+    line = "%s %s %s %s" % (iso(), host(), component, msg)
+    os.makedirs(sw(), exist_ok=True)
+    with io.open(p("alarms.log"), "a", encoding="utf-8") as f:
+        f.write(line + "\n")
+    with io.open(p("debt_mach.txt"), "a", encoding="utf-8") as f:
+        f.write("DEBT coordinator: MACH-%s | %s | %s\n" % (component, msg.replace("\n", " ")[:300], log or p("alarms.log")))
+    owner_item("alarm", "ALARM %s: %s" % (component, msg[:200]))
+    print("ALARM " + line, file=sys.stderr)
+
+
+def git(*args, cwd=None, check=True):
+    r = subprocess.run(["git"] + list(args), cwd=cwd or repo(), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if check and r.returncode:
+        raise RuntimeError("git %s: %s" % (" ".join(args), r.stderr.decode(errors="replace").strip()))
+    return r.stdout.decode(errors="replace")
+
+
+def head():
+    return git("rev-parse", "--short", "HEAD").strip()
+
+
+def md5_file(path):
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 16), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def proc_start(pid):
+    """Start time of a pid (field 22 of /proc/<pid>/stat), or None if gone."""
+    try:
+        with open("/proc/%d/stat" % int(pid)) as f:
+            s = f.read()
+        return int(s[s.rindex(")") + 2:].split()[19])
+    except (OSError, ValueError):
+        return None
+
+
+def alive(rec):
+    """A {host,pid,start_time} record is alive iff same host, the pid exists, and its start time matches."""
+    if not rec:
+        return False
+    if rec.get("host") != host():
+        return True  # cannot check another host: treated as alive (never steal)
+    st = proc_start(rec.get("pid", -1))
+    return st is not None and st == rec.get("start_time")
+
+
+def me():
+    return {"host": host(), "pid": os.getpid(), "start_time": proc_start(os.getpid())}
+
+
+LIMITS_DEFAULT = {
+    "CYCLE_S": 30,
+    "DEBT_LIMIT": 71,
+    "BATCH_MAX": 10,
+    "BATCH_WAIT_CYCLES": 2,
+    "RETRIES_ERROR": 2,          # QN4 default
+    "RETRIES_BAD_FORM": 1,
+    "OWNER_QUESTION_AGE_H": 24,  # QN4 default
+    "USAGE_LIMIT_PATTERNS": ["usage limit", "rate limit", "out of usage credits", "credit", "overage"],
+    "USAGE_LIMIT_EXITS": [],
+    "TIMEOUT_S": {"default": 7200, "update": 1800, "index_row": 900, "propose_next": 1800},
+    "BIG_RUN_MIN": 5,
+    "GPU_FULL_WAIT_MIN": 30,
+}
+
+
+def limits():
+    d = dict(LIMITS_DEFAULT)
+    d.update(read_json(p("limits.json"), {}) or {})
+    return d

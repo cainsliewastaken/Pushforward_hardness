@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Job queues, one per role (SPEC_r2 §2a = r1 §2a + r2 changes; r3 §2d.6 propose_next, §2k scripted/batchable).
+
+SW/queue/<role>/{pending,running,done,failed,held}/<YYYYmmdd-HHMMSS>_<task|MACH|NONE>_<kind>_<4hex>.json
+Moves are single renames by the dispatcher only, each logged to the append-only SW/jobs.jsonl.  A schema refusal puts
+the job in failed/ with the reason.  Text is a per-kind template filled from `fields`; free text only in the field
+`quote`, and only when the source is an owner-log line or an outbound item.
+
+Usage: jobq.py --help | --selftest | list [--role R] [--state S] | show <id>
+"""
+import fnmatch
+import os
+import random
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C  # noqa: E402
+
+STATES = ("pending", "running", "done", "failed", "held")
+# Forked kinds (judgement in an expert fork) and their output form ids (forms.py).
+FORK_KINDS = {
+    "draft": "contract", "revise": "revise", "audit": "audit_note", "consolidate": "consolidate", "code": "code_dir",
+    "code_review": "audit_note", "score_judgement": "score", "fact": "fact", "followup": "followup",
+    "index_row": "index_row", "update": "update_ack", "calib_case": "calib_case", "closed_audit": "audit_note",
+    "owner_reply_record": "owner_reply_record", "machinery": "free_files", "propose_next": "propose_next",
+    "housekeeping": "free_files",
+}
+# Scripted kinds (r3 §2k.2): output fully determined by files; the dispatcher runs a script, never a fork.
+SCRIPTED_KINDS = {
+    "records": "records.py", "auditlog_sync": "auditlog_sync.py", "runs_rows": "runs_rows.py", "roster": "records.py",
+    "update_notice": "records.py", "index_structure": "records.py", "install": "swarmd.install", "sign": "sign.py",
+    "calib_grade": "calib.py", "debt_run": "debt_run.sh", "run_launch": "swarm_run.py",
+}
+KINDS = dict(FORK_KINDS)
+KINDS.update({k: "script" for k in SCRIPTED_KINDS})
+BATCHABLE = {"index_row", "fact", "score_judgement", "records"}   # r3 §2k.3: records, index rows, NOT-NEW lines, scoring
+
+TEMPLATES = {
+    "draft": "Role {role}, HEAD {head}. Draft the contract for task {task} into {target}. {quote}",
+    "revise": "Role {role}, HEAD {head}. Revise {target} (task {task}, md5 {md5}) for the BLOCK in {block}. "
+              "Output CHANGES: lines, one per change.",
+    "audit": "Role {role}, HEAD {head}. Audit {target} (task {task}, contract_md5 {md5}) under the rubric; "
+             "write the note to {note}.",
+    "consolidate": "Role {role}, HEAD {head}. Consolidate the audits of task {task} on md5 {md5}: {notes}.",
+    "code": "Role code, HEAD {head}. Write the code for task {task} into {target} per {contract}.",
+    "code_review": "Role code, HEAD {head}. Review {target} (diff md5 {md5}) for task {task}; write {note}.",
+    "score_judgement": "Role theory, HEAD {head}. Score the labels {labels} of run {run} (task {task}).",
+    "fact": "Role knowledge, HEAD {head}. Record the outcome of {item} as a fact or a NOT-NEW line in {target}.",
+    "followup": "Role {role}, HEAD {head}. Give the FOLLOW-UP for {item} ({why}) in {target}.",
+    "index_row": "Role {role}, HEAD {head}. Write the description cell for inbox file {item}.",
+    "update": "UPDATE to {head}. Read these files (one Read each) and reply exactly 'UPDATED {head} <files>': {files}",
+    "calib_case": "Role coordinator, HEAD {head}. Write a blind calibration case from diagnosis {item} into {target}.",
+    "closed_audit": "Role closed, HEAD {head}. Argue to keep task {task} open (R-H0c); verdict KEEP-OPEN HOLDS or "
+                    "KEEP-OPEN FAILS in {note}.",
+    "owner_reply_record": "Role coordinator, HEAD {head}. Record owner item {item} in CHARTER.md: {quote}",
+    "machinery": "Role {role}, HEAD {head}. Machinery job {item} into {target}. {quote}",
+    "housekeeping": "Role {role}, HEAD {head}. Housekeeping {item}: {target}.",
+    "propose_next": "Role {role}, HEAD {head}. Open items: {items}. Propose the next piece of work for this role under "
+                    "the charter, or reply NOTHING with the reason.",
+}
+for _k in SCRIPTED_KINDS:
+    TEMPLATES.setdefault(_k, "SCRIPT {script} {item}")
+
+REQUIRED = ("id", "role", "kind", "task", "source", "text", "fields", "read", "write", "output", "parent", "deps",
+            "created", "attempts", "not_before", "batchable")
+OPTIONAL = ("result",)          # set by the dispatcher when a job ends
+SOURCES = ("after_run", "debt", "inbox", "rulefile", "owner", "outbound", "trigger", "calib", "dispatcher", "propose_next",
+           "tasks", "selftest", "unregistered")
+# write allow table (r2 §2a): exact prefixes reserved to some kinds
+RESERVED_WRITE = [
+    ("bs_optimizer/audit_calibration/", {"calib_case"}),
+    ("held/calib_keys/", {"calib_case"}),
+    ("bs_optimizer/CHARTER.md", {"owner_reply_record"}),
+]
+GENERATED = ("bs_optimizer/STATUS.json", "bs_optimizer/active/gates/ROSTER.json", "bs_optimizer/active/gates/ASSIGNMENTS.json",
+             "bs_optimizer/AUDIT_LOG.md")
+READ_DENY = ["bs_optimizer/audit_calibration/", "held/calib_keys/", "memory/", ".claude/projects/"]
+READ_DENY_EXCEPT = {"bs_optimizer/audit_calibration/": {"calib_case"}}
+
+
+def _glob_reaches(glob, deny):
+    """Does read glob `glob` reach anything under the denied prefix `deny`?"""
+    g = glob.lstrip("./")
+    if "memory/" == deny or ".claude/projects/" == deny:
+        return deny in g or fnmatch.fnmatch(deny, g) or g in ("*", "**", "**/*")
+    m = re.search(r"[*?\[]", g)
+    pre = g[:m.start()] if m else g
+    if pre.startswith(deny) or (deny.startswith(pre) and (m or pre.endswith("/") or pre == deny.rstrip("/"))):
+        return True
+    return fnmatch.fnmatch(deny + "x", g)
+
+
+def check(job, state="pending"):
+    """Return None if the job is schema-valid, else the reason."""
+    if not isinstance(job, dict):
+        return "not an object"
+    for k in REQUIRED:
+        if k not in job:
+            return "missing field %s" % k
+    for k in job:
+        if k not in REQUIRED and k not in OPTIONAL:
+            return "unknown field %s" % k
+    if "result" in job and state == "pending":
+        return "result set on a pending job"
+    if job["role"] not in C.ROLES:
+        return "bad role %r" % job["role"]
+    if job["kind"] not in KINDS:
+        return "bad kind %r" % job["kind"]
+    if not re.match(r"^\d{8}-\d{6}_[A-Za-z0-9.+-]+_[a-z_]+_[0-9a-f]{4}$", str(job["id"])):
+        return "bad id %r" % job["id"]
+    if not job["id"].endswith("_%s_%s" % (job["kind"], job["id"][-4:])) or job["id"].split("_")[1] != job["task"]:
+        return "id does not name the kind"
+    if not isinstance(job["task"], str) or not re.match(r"^[A-Za-z0-9.+-]+$", job["task"]):
+        return "bad task %r" % job["task"]
+    src = job["source"]
+    if not (isinstance(src, str) and src.split(":")[0] in SOURCES and ":" in src):
+        return "bad source %r (want <component>:<trigger>)" % src
+    if not isinstance(job["fields"], dict) or any(not isinstance(v, (str, int)) for v in job["fields"].values()):
+        return "fields must be a flat object of strings"
+    if "quote" in job["fields"] and job["fields"]["quote"] and src.split(":")[0] not in ("owner", "outbound", "propose_next"):
+        return "free text (quote) only from an owner-log line or an outbound item"
+    try:
+        want = render(job["kind"], job["fields"])
+    except KeyError as e:
+        return "template field missing: %s" % e
+    if job["text"] != want:
+        return "text is not the kind's template filled from fields"
+    for k in ("read", "write", "deps"):
+        if not isinstance(job[k], list) or any(not isinstance(x, str) for x in job[k]):
+            return "%s must be a list of strings" % k
+    for w in job["write"]:
+        if w.startswith("/") or ".." in w.split("/") or not (w.startswith("bs_optimizer/") or w.startswith("held/")):
+            return "write path %r outside bs_optimizer/ and held/" % w
+        for pre, kinds in RESERVED_WRITE:
+            if (w == pre or w.startswith(pre)) and job["kind"] not in kinds:
+                return "write %r is reserved to kinds %s" % (w, sorted(kinds))
+        if w in GENERATED and job["kind"] not in SCRIPTED_KINDS:
+            return "write %r is a generated record (code only)" % w
+    ws = job["write"]
+    if any(w.startswith("bs_optimizer/CHARTER.md") for w in ws) and any(w.startswith("bs_optimizer/audit_calibration/") for w in ws):
+        return "CHARTER and audit_calibration in one write set"
+    for g in job["read"]:
+        for d in READ_DENY:
+            if _glob_reaches(g, d) and job["kind"] not in READ_DENY_EXCEPT.get(d, ()):
+                return "read glob %r reaches denied %s" % (g, d)
+    if job["output"] != KINDS[job["kind"]]:
+        return "output %r is not the form of kind %s (%s)" % (job["output"], job["kind"], KINDS[job["kind"]])
+    if not isinstance(job["attempts"], int) or job["attempts"] < 0:
+        return "bad attempts"
+    for k in ("created", "not_before"):
+        if not isinstance(job[k], (int, float)):
+            return "bad %s" % k
+    if job["parent"] is not None and not isinstance(job["parent"], str):
+        return "bad parent"
+    if not isinstance(job["batchable"], bool) or (job["batchable"] and job["kind"] not in BATCHABLE):
+        return "batchable only for kinds %s" % sorted(BATCHABLE)
+    return None
+
+
+def render(kind, fields):
+    class D(dict):
+        def __missing__(self, k):
+            raise KeyError(k)
+    f = D(fields)
+    if kind in SCRIPTED_KINDS:
+        f.setdefault("script", SCRIPTED_KINDS[kind])
+        f.setdefault("item", "")
+    if "quote" in TEMPLATES[kind] and "quote" not in f:
+        f["quote"] = ""
+    return TEMPLATES[kind].format_map(f).rstrip()
+
+
+def make(role, kind, task="NONE", source="dispatcher:cycle", fields=None, read=None, write=None, deps=None, parent=None,
+         not_before=0, batchable=None):
+    fields = dict(fields or {})
+    fields.setdefault("role", role)
+    fields.setdefault("head", C.head() if os.path.isdir(os.path.join(C.repo(), ".git")) else "-")
+    fields.setdefault("task", task)
+    t = C.now()
+    jid = "%s_%s_%s_%04x" % (time.strftime("%Y%m%d-%H%M%S", time.localtime(t)), task, kind, random.getrandbits(16))
+    if kind in SCRIPTED_KINDS:
+        fields.setdefault("script", SCRIPTED_KINDS[kind])
+        fields.setdefault("item", "")
+    return {"id": jid, "role": role, "kind": kind, "task": task, "source": source, "text": render(kind, fields),
+            "fields": fields, "read": list(read or []), "write": list(write or []), "output": KINDS[kind],
+            "parent": parent, "deps": list(deps or []), "created": t, "attempts": 0, "not_before": not_before,
+            "batchable": bool(kind in BATCHABLE) if batchable is None else batchable}
+
+
+def path(role, state, jid):
+    return C.p("queue", role, state, jid + ".json")
+
+
+def log(ev):
+    ev.setdefault("time", C.now())
+    C.append_jsonl(C.p("jobs.jsonl"), ev)
+
+
+def enqueue(job):
+    """Validate and put the job in pending/ (or failed/ with the reason).  Returns (ok, reason)."""
+    C.ensure_dirs()
+    why = check(job)
+    role = job.get("role") if isinstance(job, dict) and job.get("role") in C.ROLES else "coordinator"
+    jid = job.get("id") if isinstance(job, dict) and isinstance(job.get("id"), str) and "/" not in job.get("id") else \
+        "%s_NONE_refused_%04x" % (time.strftime("%Y%m%d-%H%M%S"), random.getrandbits(16))
+    if why:
+        rec = dict(job) if isinstance(job, dict) else {"raw": job}
+        rec["result"] = {"state": "refused", "reason": why}
+        C.write_json(path(role, "failed", jid), rec)
+        log({"ev": "refused", "id": jid, "role": role, "reason": why})
+        return False, why
+    C.write_json(path(role, "pending", jid), job)
+    log({"ev": "queued", "id": jid, "role": role, "kind": job["kind"], "task": job["task"], "source": job["source"]})
+    return True, jid
+
+
+def move(job, frm, to, reason="", **extra):
+    """Move by a single rename (only the dispatcher calls this).  False if another mover won the race."""
+    src, dst = path(job["role"], frm, job["id"]), path(job["role"], to, job["id"])
+    try:
+        os.rename(src, dst)
+    except FileNotFoundError:
+        return False
+    if extra.get("result") is not None or extra.get("update"):
+        j = C.read_json(dst, job)
+        if extra.get("result") is not None:
+            j["result"] = extra["result"]
+        j.update(extra.get("update") or {})
+        C.write_json(dst, j)
+        job.clear()
+        job.update(j)
+    ev = {"ev": "move", "id": job["id"], "role": job["role"], "kind": job["kind"], "task": job["task"], "from": frm,
+          "to": to, "reason": reason}
+    if extra.get("result"):
+        ev["result"] = extra["result"]
+    log(ev)
+    return True
+
+
+def jobs(role=None, state="pending"):
+    out = []
+    for r in ([role] if role else C.ROLES):
+        d = C.p("queue", r, state)
+        try:
+            names = sorted(os.listdir(d))
+        except OSError:
+            continue
+        for n in names:
+            if n.endswith(".json") and not n.startswith("."):
+                j = C.read_json(os.path.join(d, n))
+                if j is not None:
+                    out.append(j)
+    return out
+
+
+def find(jid):
+    for r in C.ROLES:
+        for s in STATES:
+            if os.path.exists(path(r, s, jid)):
+                return r, s, C.read_json(path(r, s, jid))
+    return None, None, None
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if argv[0] == "list":
+        role = argv[argv.index("--role") + 1] if "--role" in argv else None
+        st = argv[argv.index("--state") + 1] if "--state" in argv else "pending"
+        for j in jobs(role, st):
+            print("%s %s %s %s" % (j["id"], j["role"], st, j["kind"]))
+        return 0
+    if argv[0] == "show":
+        print(find(argv[1]))
+        return 0
+    if argv[0] == "--selftest":
+        import subprocess
+        t = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests", "test_jobq.py")
+        return subprocess.call([sys.executable, t])
+    print("jobq.py: unknown argument %s (see --help)" % argv[0], file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
