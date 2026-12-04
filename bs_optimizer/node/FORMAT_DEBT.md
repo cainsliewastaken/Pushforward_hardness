@@ -92,3 +92,9 @@ the log md5).
 - Optional, needs the owner's yes (it lives in ~/.claude, outside the swarm's directory): node/debt_hook.py as a
   UserPromptSubmit hook, which puts the role's DEBT lines at the top of every turn of a session registered in a held
   folder's LEAN_SESSION_ID.
+
+## Timer (M1 install, SPEC_r2 §2h timer rule, SPEC_r3 §2h.1 item 5)
+- Three timed `debt_run.sh` runs on the real repo at 8ae0faf (login23, 2026-12-04, outputs to a scratch dir): 18.2 s, 13.2 s, 12.6 s (debt_check WALL 18.0, 12.9, 12.4 s).
+- 3 × median = 39.6 s; the slowest measured run of this version (clone, 2026-12-04) is 70.7 s, so `DEBT_CHECK_LIMIT` (soft, SLOW line) = **71 s**.
+- `DEBT_CHECK_HARD` (debt_check watchdog) = 180 s and `DEBT_RUN_TIMEOUT` = 200 s, unchanged (above every measurement).
+- The dispatcher's `SW/limits.json: DEBT_LIMIT` takes the same 71 s with these measurements.

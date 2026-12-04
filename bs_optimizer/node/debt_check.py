@@ -48,8 +48,9 @@ if _args:
 _T0 = time.time()
 # M1 (SPEC_r2 §2h timer rule: never below the slowest measured run of the version in place): with debt_extra inside,
 # measured 14.3, 18.4, 27.4 and 70.7 s on $SCRATCH clones (login nodes, 2026-12-04).  Final DEBT_LIMIT is set at the
-# install from three timed runs on the real repo (SPEC_r3 §4 M1).
-_LIMIT = float(os.environ.get("DEBT_CHECK_LIMIT", "90"))
+# install from three timed runs on the real repo (SPEC_r3 §4 M1): 18.2, 13.2, 12.6 s at 8ae0faf (login23, 2026-12-04),
+# median 13.2 -> 3x = 39.6 s, raised to the slowest measured run of this version (70.7 s) -> 71 s.  Hard 180 s unchanged.
+_LIMIT = float(os.environ.get("DEBT_CHECK_LIMIT", "71"))
 _HARD = float(os.environ.get("DEBT_CHECK_HARD", "180"))
 
 
