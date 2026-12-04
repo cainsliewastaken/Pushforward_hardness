@@ -212,8 +212,16 @@ def _q(s):
 
 def start_job(job, kind_cmd):
     """pending -> running; snapshot; launch; STARTED after kill -0 at SWARM_STARTED_S (default 5 s)."""
+    members = job.pop("_members", None) or [job]
     if not Q.move(job, "pending", "running", "launch"):
         return False
+    batch = [m for m in members if m["id"] != job["id"] and Q.move(m, "pending", "running", "batch %s" % job["id"])]
+    if batch:
+        C.write_json(C.p("batches", job["id"] + ".json"), {"leader": job["id"], "members": [job["id"]] + [m["id"] for m in batch]})
+        text = "BATCH of %d items of kind %s. Answer each item under its own line '### <item id>' exactly, in order.\n\n" % (
+            len(batch) + 1, job["kind"]) + "\n\n".join("### %s\n%s" % (m["id"], m["text"]) for m in [job] + batch)
+    else:
+        text = job["text"]
     job["_snap"] = dirty_snapshot(job)
     C.write_json(C.p("out", job["id"] + ".snapidx"), {"snap": job["_snap"], "t0": C.now()})
     sid = kind_cmd["expert"]
@@ -222,7 +230,7 @@ def start_job(job, kind_cmd):
         cmd = [C.claude_bin(), "--resume", sid, "-p", "--output-format", "json", job["text"]]
     else:
         cmd = [C.claude_bin(), "--resume", sid, "--fork-session", "-p", "--permission-mode", "auto", "--output-format",
-               "json", job["text"]]
+               "json", text]
     rec = launch(job, cmd, env)
     time.sleep(float(os.environ.get("SWARM_STARTED_S", "5")))
     ok = _children[job["id"]].poll() is None or os.path.exists(C.p("out", job["id"] + ".rc"))
@@ -401,7 +409,30 @@ def check_update_ack(job, res_text):
     return (["no Read of %s after the update prompt" % miss] if miss else []), size
 
 
+def batch_of(job):
+    b = C.read_json(C.p("batches", job["id"] + ".json"), None)
+    if not b:
+        return None
+    return [Q.find(m)[2] for m in b["members"][1:] if Q.find(m)[1] == "running"]
+
+
+def split_batch(text, ids):
+    parts, cur = {}, None
+    for line in (text or "").split("\n"):
+        m = re.match(r"^### (\S+)\s*$", line)
+        if m and m.group(1) in ids:
+            cur = m.group(1)
+            parts[cur] = []
+            continue
+        if cur:
+            parts[cur].append(line)
+    return {k: "\n".join(v).strip() for k, v in parts.items()}
+
+
 def reap(job, others_write):
+    mem = batch_of(job)
+    if mem:
+        return reap_batch(job, mem, others_write)
     rc, raw, err, res = read_result(job)
     cost = cost_of(res)
     text = res.get("result", "") if isinstance(res, dict) else ""
@@ -444,6 +475,51 @@ def reap(job, others_write):
     except ImportError:
         pass
     return finish(job, "ok", "ok", cost)
+
+
+def reap_batch(lead, mem, others_write):
+    """A batch: one fork, one job per item for the state machine (r3 §2k.3)."""
+    allj = [lead] + mem
+    union = dict(lead, write=sorted(set(w for j in allj for w in j["write"])))
+    rc, raw, err, res = read_result(lead)
+    cost = cost_of(res)
+    text = res.get("result", "") if isinstance(res, dict) else ""
+    os.unlink(C.p("batches", lead["id"] + ".json"))
+    if usage_limited(raw + "\n" + err):
+        post_job_diff(union, others_write)
+        for j in allj:
+            finish(j, "usage_limit", "usage limit (batch %s)" % lead["id"], cost if j is lead else {"batch": lead["id"]})
+        return
+    viol = post_job_diff(union, others_write)
+    if rc != 0 or not isinstance(res, dict) or res.get("is_error") or viol:
+        why = "wrote outside its write set: %s" % viol[:5] if viol else "exit %s: %s" % (rc, (err or raw)[-200:])
+        for j in allj:
+            finish(j, "bad_form" if viol else "error", why + " (batch %s)" % lead["id"], cost if j is lead else {"batch": lead["id"]})
+        return
+    parts = split_batch(text, [j["id"] for j in allj])
+    for j in allj:
+        c = cost if j is lead else {"batch": lead["id"]}
+        if j["id"] not in parts:
+            _restore_writes(j)
+            finish(j, "bad_form", "batch reply has no '### %s' section" % j["id"], c, ["missing batch section"])
+            continue
+        probs = F.validate(j, parts[j["id"]])
+        if probs:
+            _restore_writes(j)
+            finish(j, "bad_form", "form: " + "; ".join(probs)[:300], c, probs)
+            continue
+        ok = commit_job(j)
+        if ok is not True:
+            _restore_writes(j)
+            finish(j, "bad_form", "commit refused: " + ok, c, [ok])
+            continue
+        route(j, parts[j["id"]])
+        try:
+            import sources
+            sources.on_end(j, parts[j["id"]])
+        except ImportError:
+            pass
+        finish(j, "ok", "ok (batch %s)" % lead["id"], c)
 
 
 def _restore_writes(job):
@@ -554,7 +630,7 @@ def ensure_updates():
 
 def runnable(cands):
     """Select jobs to launch this cycle (FIFO with reservation so an older blocked job is not starved)."""
-    out, reserved = [], set()
+    out, reserved, groups = [], set(), {}
     pz = paused()
     for job in sorted(cands, key=priority_key):
         sid, calib, ack = expert_of(job["role"])
@@ -584,8 +660,23 @@ def runnable(cands):
                 continue        # no fork while an update is pending or running, or while the expert is stale
         if set(job["write"]) & reserved:
             continue
+        if job["batchable"]:
+            groups.setdefault((job["role"], job["kind"]), []).append((job, sid))
+            continue
         reserved |= set(job["write"])
         out.append((job, sid))
+    lim = C.limits()
+    for (role, kind), g in sorted(groups.items(), key=lambda kv: kv[1][0][0]["created"]):
+        g = g[:lim["BATCH_MAX"]]
+        waited = C.now() - min(j["created"] for j, _ in g)
+        if len(g) >= lim["BATCH_MAX"] or waited >= lim["BATCH_WAIT_CYCLES"] * lim["CYCLE_S"]:
+            ws = set(w for j, _ in g for w in j["write"])
+            if ws & reserved:
+                continue
+            reserved |= ws
+            lead = g[0][0]
+            lead["_members"] = [j for j, _ in g]
+            out.append((lead, g[0][1]))
     return out
 
 
@@ -615,7 +706,13 @@ def cycle(n=0):
     heartbeat(n)
     lim = C.limits()
     running = Q.jobs(None, "running")
+    members = set()
+    for b in os.listdir(C.p("batches")):
+        bm = C.read_json(C.p("batches", b), {}) or {}
+        members |= set(bm.get("members", [])[1:])
     for job in running:
+        if job["id"] in members:
+            continue                      # reaped with its batch leader
         out = C.p("out", job["id"])
         pidrec = C.read_json(out + ".pid", {}) or {}
         done = os.path.exists(out + ".rc")
@@ -660,7 +757,8 @@ def cycle(n=0):
             C.alarm("swarmd", "launch of %s refused: a write path differs from HEAD" % job["id"])
             Q.move(job, "pending", "held", "write path differs from HEAD", result={"state": "held", "reason": "write path dirty"})
             continue
-        if not take_locks(job):
+        lockjob = dict(job, write=sorted(set(w for m in job.get("_members", [job]) for w in m["write"])))
+        if not take_locks(lockjob):
             continue
         start_job(job, {"expert": sid})
 
