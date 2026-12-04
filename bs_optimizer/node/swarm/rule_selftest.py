@@ -410,7 +410,7 @@ def p_guard(tool, inp, env_role="owner", want="deny"):
             Q.enqueue(j)
             Q.move(j, "pending", "running", "t")
             env["SWARM_JOB"] = j["id"]
-        d = G.decide({"tool_name": tool, "tool_input": inp, "session_id": "s"}, env)
+        d = G.decide({"tool_name": tool, "tool_input": inp() if callable(inp) else inp, "session_id": "s"}, env)
         return d[0].startswith(want), "guard (log-only) would %s: %s" % (d[0], d[1])
     return f
 
@@ -423,7 +423,7 @@ G_SKILL = p_guard("Edit", {"file_path": HOME + "/.claude/skills/agent-swarm/SKIL
 G_REPO_W = p_guard("Edit", {"file_path": HOME + "/Pushforward_hardness/bs_optimizer/CHARTER.md"})
 G_SEND = p_guard("SendMessage", {"to": "x", "message": "please run"})
 G_CLAUDE = p_guard("Bash", {"command": "claude --resume abc --fork-session -p hi"})
-G_OUT = p_guard("Write", {"file_path": os.path.join(C.SCRATCH, "hn_logs/swarm/out/j.json")}, env_role="theory")
+G_OUT = p_guard("Write", lambda: {"file_path": C.p("out", "j.json")}, env_role="theory")
 G_DEBT = p_guard("Bash", {"command": "python3 bs_optimizer/node/debt_check.py"})
 G_NODES = p_guard("Bash", {"command": "ssh login12 nvidia-smi"})
 
