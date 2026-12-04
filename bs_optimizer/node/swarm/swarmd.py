@@ -644,6 +644,11 @@ def cycle(n=0):
         sources.cycle()
     except ImportError:
         pass
+    try:
+        import records
+        records.d28()
+    except Exception as e:  # noqa: BLE001
+        C.alarm("swarmd", "d28 scan: %r" % e)
     ensure_updates()
     for job, sid in runnable(Q.jobs(None, "pending")):
         if sid is None:
@@ -681,6 +686,18 @@ def adopt():
             finish(job, "error", "not adoptable after restart (pid gone, reused or no output)")
 
 
+def load_scripts():
+    """Register the scripted kinds' code (records.py, calib.py, swarm_run.py) on this module."""
+    me = sys.modules[__name__]
+    for name in ("records", "calib", "swarm_run"):
+        try:
+            mod = __import__(name)
+        except ImportError:
+            continue
+        if hasattr(mod, "register"):
+            mod.register(me)
+
+
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
@@ -696,6 +713,7 @@ def main(argv):
     if argv[0] in ("--once", "--loop"):
         if not acquire_identity():
             return 3
+        load_scripts()
         adopt()
         n = 0
         while True:
