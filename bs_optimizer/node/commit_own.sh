@@ -18,9 +18,12 @@ debt_after_commit() {
     echo "DEBT_CHECK DID NOT RUN: node/debt_run.sh missing or not executable (commit_own)" | tee -a "$N/DEBT_CHECK_FAILURES.log" >&2
   fi
 }
+# COMMIT_OWN_TRAILERS (swarm dispatcher): extra trailer lines (Swarm-Job / Swarm-Role) in the final paragraph
+trailers="Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+[ -n "${COMMIT_OWN_TRAILERS:-}" ] && trailers="$trailers"$'\n'"$COMMIT_OWN_TRAILERS"
 for i in $(seq 1 24); do
   if [ ! -e .git/index.lock ]; then
-    git add -- "$@" && git commit -q -m "$msg" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- "$@" && { git log -1 --oneline; debt_after_commit; exit 0; }
+    git add -- "$@" && git commit -q -m "$msg" -m "$trailers" -- "$@" && { git log -1 --oneline; debt_after_commit; exit 0; }
     [ -e .git/index.lock ] || { echo "commit failed (not a lock)" >&2; exit 4; }
   fi
   sleep 5

@@ -1,0 +1,717 @@
+#!/usr/bin/env python3
+"""Dispatcher (SPEC_r2 §2b; r3 §1, §2d.6-2d.7, §2k).  No model in it.  One process (tmux `swarmd`, login05, CPU only).
+
+Every cycle (CYCLE_S, default 30 s): heartbeat; reap ended jobs (end state, post-job diff + revert, validation, commit
+with Swarm-Job/Swarm-Role trailers, routing of outbound items as jobs, cost into jobs.jsonl); job sources (sources.py
+if present); expert freshness -> update jobs; select runnable jobs (deps, not_before, expert fresh + calibrated + not
+updating, SW/PAUSE, SW/PRIORITY then age, all-or-nothing write locks, FIFO so an old job is not starved) and launch:
+  forks:   SWARM_JOB=<id> SWARM_ROLE=<role> claude --resume <expert> --fork-session -p --permission-mode auto
+           --output-format json "<text>"     (env for the child only; CUDA_VISIBLE_DEVICES= YDEV=cpu; setsid)
+  updates: claude --resume <expert> -p --output-format json "<text>"   (expert lock exclusive: no fork of it runs)
+  scripted kinds (jobq.SCRIPTED_KINDS) run as code and are never forked (r3 §2k.2).
+Paid-credit / overage prompts are never answered: such a job ends usage_limit.
+
+Usage: swarmd.py --help | --once | --loop | --selftest | --status
+Env (tests): SWARM_SW, SWARM_REPO, SWARM_CLAUDE, SWARM_PROJECTS, SWARM_STARTED_S (default 5), SWARM_HOST.
+"""
+import fcntl
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C  # noqa: E402
+import jobq as Q  # noqa: E402
+import forms as F  # noqa: E402
+
+RULEFILES_ALL = ["bs_optimizer/CHARTER.md", "bs_optimizer/SWARM_SETUP.md", "bs_optimizer/AUDIT_RUBRIC.md",
+                 "bs_optimizer/NOTE_FORMAT.md", "bs_optimizer/node/FORMAT.md", "bs_optimizer/node/FORMAT_DEBT.md",
+                 "bs_optimizer/WORKER_GUIDE.md"]
+RULEFILES_EXTRA = {"theory": ["best_step/BEST_STEP.md", "bs_optimizer/theory/"],
+                   "active": ["best_step/BEST_STEP.md", "bs_optimizer/theory/"]}
+UPDATE_DENY = re.compile(r"(^|/)audit_calibration/|KEY|calib_keys|(^|/)CASES\.md$|(^|/)LOG\.md$|calib.*result", re.I)
+PAUSE_OK_KINDS = {"revise", "records", "auditlog_sync", "runs_rows", "roster", "index_structure", "update_notice",
+                  "install", "fact", "sign", "debt_run"}
+ROUTE = {"request": ("followup", None), "followup": ("followup", None), "contradicts": ("followup", "theory"),
+         "owed": ("fact", "knowledge"), "owner_question": (None, None)}
+SCRIPTS = {}   # kind -> fn(job) -> (state, message); filled by records.py / calib.py / swarm_run.py when present
+_children = {}
+
+
+def rulefiles(role):
+    return RULEFILES_ALL + RULEFILES_EXTRA.get(role, [])
+
+
+# ---------------- ROSTER (read) and dispatcher-owned roster state ----------------
+def roster():
+    return C.read_json(os.path.join(C.bso(), "active/gates/ROSTER.json"), {}) or {}
+
+
+def rstate():
+    return C.read_json(C.p("roster_state.json"), {}) or {}
+
+
+def set_rstate(expert, **kv):
+    s = rstate()
+    s.setdefault(expert, {}).update(kv)
+    C.write_json(C.p("roster_state.json"), s)
+
+
+def expert_of(role):
+    """(session id, calibrated?, ack commit) for a role, from ROSTER.json (schema-checked) + SW/roster_state.json."""
+    r = roster()
+    if role == "coordinator":
+        e = r.get("coordinator_expert") or {}
+        sid = e.get("session") if isinstance(e, dict) else e
+        status = e.get("status", "") if isinstance(e, dict) else ""
+        m = re.search(r"UPDATE \d+ at ([0-9a-f]{7,})", str(e.get("updates", ""))) if isinstance(e, dict) else None
+        ack0 = m.group(1) if m else None
+    else:
+        e = (r.get("roles") or {}).get(role) or {}
+        sid, status, ack0 = e.get("expert_session"), str(e.get("expert_status", "")), e.get("rules_at")
+    if not sid or not re.match(r"^[0-9a-f-]{36}$", str(sid)):
+        return None, False, None
+    st = rstate().get(sid, {})
+    calib = st.get("calib") if "calib" in st else status.startswith("PASS")   # QN5 default: old sign-offs accepted
+    return sid, bool(calib), st.get("ack") or ack0
+
+
+def stale_files(role, ack):
+    """Changed RULEFILES since ack, minus the deny list (and FAILURES*.md while a calib case for the role is pending)."""
+    if not ack:
+        return [f for f in rulefiles(role) if os.path.exists(os.path.join(C.repo(), f))]
+    out = C.git("log", "--name-only", "--format=", "%s..HEAD" % ack, "--", *rulefiles(role), check=False)
+    fs = sorted(set(l.strip() for l in out.split("\n") if l.strip()))
+    pend = os.path.exists(C.p("calib_pending", role))
+    return [f for f in fs if not UPDATE_DENY.search(f) and not (pend and re.search(r"FAILURES[^/]*\.md$", f))
+            and os.path.exists(os.path.join(C.repo(), f))]
+
+
+# ---------------- locks ----------------
+def _lockpath(path):
+    return C.p("locks", hashlib.sha1(path.encode()).hexdigest())
+
+
+def take_locks(job):
+    """All-or-nothing: sorted write paths, O_EXCL; a lock is stale only if its job is no longer running."""
+    got = []
+    for w in sorted(set(job["write"])):
+        lp = _lockpath(w)
+        for _ in range(2):
+            try:
+                fd = os.open(lp, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                with os.fdopen(fd, "w") as f:
+                    json.dump(dict(C.me(), job=job["id"], path=w), f)
+                got.append(lp)
+                break
+            except FileExistsError:
+                rec = C.read_json(lp, {}) or {}
+                if rec.get("job") and Q.find(rec["job"])[1] != "running" and rec["job"] != job["id"]:
+                    os.unlink(lp)          # stale: its job ended
+                    continue
+                for g in got:
+                    os.unlink(g)
+                return False
+    return True
+
+
+def release_locks(job):
+    for w in set(job["write"]):
+        lp = _lockpath(w)
+        rec = C.read_json(lp, {}) or {}
+        if rec.get("job") == job["id"]:
+            os.unlink(lp)
+
+
+# ---------------- identity ----------------
+_lockfd = None
+
+
+def acquire_identity():
+    global _lockfd
+    C.ensure_dirs()
+    _lockfd = open(C.p("swarmd.lock"), "a")
+    try:
+        fcntl.flock(_lockfd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        C.alarm("swarmd", "second dispatcher refused: SW/swarmd.lock is held")
+        return False
+    hb = C.read_json(C.p("heartbeat"), {}) or {}
+    pid = C.read_json(C.p("swarmd.pid"), {}) or {}
+    if hb and C.now() - hb.get("time", 0) < 3 * C.limits()["CYCLE_S"] and pid.get("host") != C.host():
+        C.alarm("swarmd", "second dispatcher refused: heartbeat %.0f s old from %s" % (C.now() - hb["time"], pid.get("host")))
+        return False
+    C.write_json(C.p("swarmd.pid"), C.me())
+    return True
+
+
+def heartbeat(n):
+    C.write_json(C.p("heartbeat"), {"time": C.now(), "cycle": n, "host": C.host(), "pid": os.getpid()})
+
+
+def stale_line():
+    hb = C.read_json(C.p("heartbeat"), None)
+    if not hb:
+        return "DISPATCHER STALE never started"
+    age = C.now() - hb.get("time", 0)
+    return "DISPATCHER STALE %.0f s" % age if age > 3 * C.limits()["CYCLE_S"] else None
+
+
+# ---------------- launch ----------------
+def dirty_snapshot(job):
+    """Porcelain state + bytes of dirty bs_optimizer files before a job (so a revert restores the pre-job state)."""
+    por = C.git("status", "--porcelain", "-uall", "--", "bs_optimizer", check=False)
+    snap = {}
+    d = C.p("out", job["id"] + ".snap")
+    for l in por.split("\n"):
+        if len(l) > 3:
+            f = l[3:].split(" -> ")[-1]
+            fp = os.path.join(C.repo(), f)
+            if os.path.isfile(fp):
+                h = C.md5_file(fp)
+                snap[f] = h
+                dst = os.path.join(d, h)
+                if not os.path.exists(dst):
+                    os.makedirs(d, exist_ok=True)
+                    shutil.copy2(fp, dst)
+    return snap
+
+
+def write_paths_clean(job):
+    rp = [w for w in job["write"] if w.startswith("bs_optimizer/")]
+    if not rp:
+        return True
+    return C.git("status", "--porcelain", "--", *rp, check=False).strip() == ""
+
+
+def launch(job, cmd, extra_env):
+    out = C.p("out", job["id"])
+    env = dict(os.environ)
+    env.update(extra_env)
+    env.update({"CUDA_VISIBLE_DEVICES": "", "YDEV": "cpu"})
+    sh = 'exec_cmd() { "$@"; }; exec_cmd %s > %s.json 2> %s.err < /dev/null; echo $? > %s.rc' % (
+        " ".join(_q(a) for a in cmd), _q(out), _q(out), _q(out))
+    pr = subprocess.Popen(["bash", "-c", sh, "swarmjob-" + job["id"]], cwd=C.repo(), env=env, start_new_session=True,
+                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    _children[job["id"]] = pr
+    rec = {"host": C.host(), "pid": pr.pid, "start_time": C.proc_start(pr.pid), "job": job["id"], "t0": C.now()}
+    C.write_json(out + ".pid", rec)
+    return rec
+
+
+def _q(s):
+    return "'" + str(s).replace("'", "'\\''") + "'"
+
+
+def start_job(job, kind_cmd):
+    """pending -> running; snapshot; launch; STARTED after kill -0 at SWARM_STARTED_S (default 5 s)."""
+    if not Q.move(job, "pending", "running", "launch"):
+        return False
+    job["_snap"] = dirty_snapshot(job)
+    C.write_json(C.p("out", job["id"] + ".snapidx"), {"snap": job["_snap"], "t0": C.now()})
+    sid = kind_cmd["expert"]
+    env = {"SWARM_JOB": job["id"], "SWARM_ROLE": job["role"]}
+    if job["kind"] == "update":
+        cmd = [C.claude_bin(), "--resume", sid, "-p", "--output-format", "json", job["text"]]
+    else:
+        cmd = [C.claude_bin(), "--resume", sid, "--fork-session", "-p", "--permission-mode", "auto", "--output-format",
+               "json", job["text"]]
+    rec = launch(job, cmd, env)
+    time.sleep(float(os.environ.get("SWARM_STARTED_S", "5")))
+    ok = _children[job["id"]].poll() is None or os.path.exists(C.p("out", job["id"] + ".rc"))
+    Q.log({"ev": "STARTED" if ok else "FAILED_START", "id": job["id"], "role": job["role"], "pid": rec["pid"],
+           "expert": sid})
+    if not ok:
+        C.alarm("swarmd", "D26 failed start of %s" % job["id"])
+    return True
+
+
+# ---------------- end of a job ----------------
+def usage_limited(txt):
+    t = txt.lower()
+    return any(pat in t for pat in C.limits()["USAGE_LIMIT_PATTERNS"])
+
+
+def post_job_diff(job, others_write):
+    """Changes outside the job's write set (and other running jobs' write sets) since the job started: reverted."""
+    idx = C.read_json(C.p("out", job["id"] + ".snapidx"), {}) or {}
+    pidrec = C.read_json(C.p("out", job["id"] + ".pid"), {}) or {}
+    snap, t0 = idx.get("snap", {}), idx.get("t0") or pidrec.get("t0") or job["created"]
+    allowed = set(job["write"]) | set(others_write)
+    viol = []
+
+    def ok_path(f):
+        return any(f == w or (w.endswith("/") and f.startswith(w)) for w in allowed)
+    por = C.git("status", "--porcelain", "-uall", "--", "bs_optimizer", check=False)
+    for l in por.split("\n"):
+        if len(l) <= 3:
+            continue
+        st, f = l[:2], l[3:].split(" -> ")[-1]
+        fp = os.path.join(C.repo(), f)
+        cur = C.md5_file(fp) if os.path.isfile(fp) else None
+        if f in snap and snap[f] == cur:
+            continue          # unchanged since the job started (another chat's earlier edit)
+        if f not in snap and cur and os.path.getmtime(fp) <= t0:
+            continue          # not touched since the job started
+        if ok_path(f):
+            continue
+        viol.append(f)
+        q = C.p("quarantine", job["id"])
+        os.makedirs(q, exist_ok=True)
+        if cur:
+            shutil.copy2(fp, os.path.join(q, f.replace("/", "__")))
+        if f in snap:
+            shutil.copy2(C.p("out", job["id"] + ".snap", snap[f]), fp)
+        elif st == "??":
+            os.unlink(fp)
+        else:
+            C.git("checkout", "--", f, check=False)
+    # tracked files that were dirty before and are now clean (job reverted another chat's edit): restore
+    for f, h in snap.items():
+        fp = os.path.join(C.repo(), f)
+        if not ok_path(f) and (not os.path.isfile(fp) or C.md5_file(fp) != h) and f not in viol:
+            viol.append(f)
+            shutil.copy2(C.p("out", job["id"] + ".snap", h), fp)
+    hd = C.held()
+    for root, _, files in os.walk(hd):
+        for n in files:
+            fp = os.path.join(root, n)
+            rel = "held/" + os.path.relpath(fp, hd)
+            try:
+                if os.path.getmtime(fp) > t0 and not ok_path(rel):
+                    viol.append(rel)
+                    q = C.p("quarantine", job["id"])
+                    os.makedirs(q, exist_ok=True)
+                    shutil.move(fp, os.path.join(q, rel.replace("/", "__")))
+            except OSError:
+                pass
+    od = C.p("owner")
+    for n in os.listdir(od) if os.path.isdir(od) else []:
+        if n not in ("QUEUE.jsonl",) and os.path.getmtime(os.path.join(od, n)) > t0 and n not in _owner_written_by_code():
+            viol.append("SW/owner/" + n)
+    return viol
+
+
+def _owner_written_by_code():
+    return {"QUEUE.jsonl", "OWNER_LOG.jsonl", "used.jsonl", "sessions.json"}
+
+
+def read_result(job):
+    out = C.p("out", job["id"])
+    raw = io.open(out + ".json", encoding="utf-8", errors="replace").read() if os.path.exists(out + ".json") else ""
+    err = io.open(out + ".err", encoding="utf-8", errors="replace").read() if os.path.exists(out + ".err") else ""
+    rc = None
+    if os.path.exists(out + ".rc"):
+        try:
+            rc = int(open(out + ".rc").read().strip() or "-1")
+        except ValueError:
+            rc = -1
+    res = None
+    try:
+        res = json.loads(raw) if raw.strip() else None
+    except ValueError:
+        res = None
+    return rc, raw, err, res
+
+
+def cost_of(res):
+    if not isinstance(res, dict):
+        return {}
+    u = res.get("usage") or {}
+    c = {"cost_usd": res.get("total_cost_usd")}
+    for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"):
+        if k in u:
+            c[k] = u[k]
+    return {k: v for k, v in c.items() if v is not None}
+
+
+def finish(job, state, reason, cost=None, problems=None):
+    """Move a running job to its end state, with retries (r1 §2b.6) and loud terminal failures."""
+    lim = C.limits()
+    release_locks(job)
+    res = {"state": state, "reason": reason[:500], "cost": cost or {}, "problems": (problems or [])[:20], "end": C.now()}
+    ev_extra = dict(cost or {})
+    if state == "ok":
+        Q.move(job, "running", "done", reason, result=res)
+    elif state == "usage_limit":
+        nb = C.now() + 3600
+        C.write_json(C.p("usage_pause.json"), {"until": nb, "job": job["id"], "reason": reason[:200]})
+        Q.move(job, "running", "pending", "usage_limit", update={"not_before": nb})
+    elif state in ("error", "timeout", "bad_form"):
+        n = job["attempts"] + 1
+        cap = lim["RETRIES_BAD_FORM"] if state == "bad_form" else lim["RETRIES_ERROR"]
+        _restore_writes(job)          # before a retry (or a terminal end) the write paths go back to HEAD
+        if n <= cap:
+            f = dict(job["fields"])
+            f["retry"] = ("%s: %s" % (state, "; ".join(problems or [reason])))[:600]
+            Q.move(job, "running", "pending", "retry %d %s" % (n, state),
+                   update={"attempts": n, "fields": f, "text": Q.render(job["kind"], f)})
+        else:
+            dest = "held" if state == "bad_form" else "failed"
+            Q.move(job, "running", dest, state, result=res)
+            C.owner_item("job_" + dest, "JOB %s %s after %d attempts: %s" % (job["id"], state.upper(), n, reason[:160]), job["id"])
+            with io.open(C.p("debt_jobs.txt"), "a", encoding="utf-8") as fh:
+                fh.write("DEBT %s: JOB-%s | %s: %s | SW/queue/%s/%s/%s.json\n" % (job["role"], job["id"], state, reason[:200],
+                                                                                job["role"], dest, job["id"]))
+    Q.log(dict({"ev": "end", "id": job["id"], "role": job["role"], "kind": job["kind"], "task": job["task"],
+                "state": state, "reason": reason[:300]}, **ev_extra))
+
+
+def check_update_ack(job, res_text):
+    """The reply counts only if the expert's transcript shows, after the update prompt, one Read per listed file."""
+    sid = job["fields"]["expert"]
+    files = job["fields"]["files"].split()
+    tp = None
+    for d in os.listdir(C.projects()) if os.path.isdir(C.projects()) else []:
+        cand = os.path.join(C.projects(), d, sid + ".jsonl")
+        if os.path.exists(cand):
+            tp = cand
+    if not tp:
+        return ["expert transcript %s.jsonl not found" % sid], None
+    seen_prompt, reads, size = False, set(), None
+    for e in C.read_jsonl(tp):
+        msg = e.get("message") or {}
+        cont = msg.get("content")
+        if e.get("type") == "user" and isinstance(cont, str) and cont.startswith("UPDATE to "):
+            seen_prompt, reads = True, set()
+        if e.get("type") == "user" and isinstance(cont, list):
+            for c in cont:
+                if isinstance(c, dict) and c.get("type") == "text" and c.get("text", "").startswith("UPDATE to "):
+                    seen_prompt, reads = True, set()
+        if seen_prompt and e.get("type") == "assistant" and isinstance(cont, list):
+            for c in cont:
+                if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") == "Read":
+                    fp = (c.get("input") or {}).get("file_path", "")
+                    for f in files:
+                        if fp.endswith(f):
+                            reads.add(f)
+        u = msg.get("usage") if isinstance(msg, dict) else None
+        if u:
+            size = sum(u.get(k, 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+    if not seen_prompt:
+        return ["update prompt not in the expert transcript"], size
+    miss = [f for f in files if f not in reads]
+    return (["no Read of %s after the update prompt" % miss] if miss else []), size
+
+
+def reap(job, others_write):
+    rc, raw, err, res = read_result(job)
+    cost = cost_of(res)
+    text = res.get("result", "") if isinstance(res, dict) else ""
+    blob = raw + "\n" + err
+    if usage_limited(blob) or (isinstance(res, dict) and usage_limited(str(res.get("subtype", "")) + " " + text)):
+        post_job_diff(job, others_write)
+        return finish(job, "usage_limit", "usage limit: " + (err or text)[-200:], cost)
+    viol = post_job_diff(job, others_write)
+    if rc is None:
+        return finish(job, "error", "died with no exit code", cost)
+    if rc != 0 or not isinstance(res, dict) or res.get("is_error"):
+        if rc not in (0, None) and not raw.strip() and not err.strip():
+            C.write_json(C.p("usage_pause.json"), {"until": C.now() + C.limits()["CYCLE_S"], "job": job["id"],
+                                                    "reason": "unrecognised exit %s with empty output" % rc})
+            C.alarm("swarmd", "job %s exit %s with empty output: account paused one cycle" % (job["id"], rc))
+        return finish(job, "error", "exit %s: %s" % (rc, (err or raw)[-300:]), cost)
+    if viol:
+        C.alarm("swarmd", "job %s wrote outside its write set: %s (reverted)" % (job["id"], viol[:5]))
+        return finish(job, "bad_form", "wrote outside its write set: %s" % viol[:5], cost, ["write outside set: %s" % v for v in viol])
+    probs = F.validate(job, text)
+    size = None
+    if job["kind"] == "update" and not probs:
+        probs, size = check_update_ack(job, text)
+    if probs:
+        _restore_writes(job)
+        return finish(job, "bad_form", "form: " + "; ".join(probs)[:300], cost, probs)
+    if job["kind"] == "update":
+        set_rstate(job["fields"]["expert"], ack=job["fields"]["head"], ack_time=C.now(), context_tokens=size)
+        C.append_jsonl(C.p("expert_size.jsonl"), {"time": C.now(), "expert": job["fields"]["expert"], "role": job["role"],
+                                                  "tokens": size, "head": job["fields"]["head"]})
+        return finish(job, "ok", "UPDATED", cost)
+    c = commit_job(job)
+    if c is not True:
+        _restore_writes(job)
+        return finish(job, "bad_form", "commit refused: " + c, cost, [c])
+    route(job, text)
+    if job["kind"] == "propose_next":
+        try:
+            import sources
+            sources.on_propose_end(job, text)
+        except ImportError:
+            pass
+    return finish(job, "ok", "ok", cost)
+
+
+def _restore_writes(job):
+    for w in job["write"]:
+        if w.startswith("bs_optimizer/"):
+            st = C.git("status", "--porcelain", "--", w, check=False)
+            if st.startswith("??"):
+                q = C.p("quarantine", job["id"])
+                os.makedirs(q, exist_ok=True)
+                fp = os.path.join(C.repo(), w)
+                if os.path.isfile(fp):
+                    shutil.move(fp, os.path.join(q, w.replace("/", "__")))
+            elif st.strip():
+                C.git("checkout", "--", w, check=False)
+
+
+def commit_job(job):
+    paths = [w for w in job["write"] if w.startswith("bs_optimizer/")]
+    changed = [w for w in paths if C.git("status", "--porcelain", "--", w, check=False).strip()]
+    if not changed:
+        return True
+    if any(w.startswith("bs_optimizer/CHARTER.md") for w in changed) and any("audit_calibration/" in w for w in changed):
+        return "CHARTER.md and audit_calibration/ in one commit (A29)"
+    env = dict(os.environ, COMMIT_OWN_REPO=C.repo(),
+               COMMIT_OWN_TRAILERS="Swarm-Job: %s\nSwarm-Role: %s" % (job["id"], job["role"]))
+    msg = "bs_optimizer: %s %s %s (swarm job %s)" % (job["role"], job["kind"], job["task"], job["id"])
+    co = os.path.join(C.bso(), "node/commit_own.sh")
+    r = subprocess.run(["bash", co, msg] + changed, env=env, cwd=C.repo(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if r.returncode:
+        return "commit_own exit %d: %s" % (r.returncode, r.stdout.decode(errors="replace")[-200:])
+    Q.log({"ev": "commit", "id": job["id"], "commit": C.head(), "paths": changed})
+    return True
+
+
+def route(job, text):
+    items, _ = F.outbound(text)
+    for it in items:
+        kind, default_role = ROUTE[it["kind"]]
+        if kind is None:
+            C.owner_item("owner_question", "%s (from %s): %s" % (it.get("task", job["task"]), job["id"], it["text"][:300]), job["id"] + it["text"][:40])
+            continue
+        role = it.get("role") or default_role or job["role"]
+        if role not in C.ROLES:
+            C.alarm("swarmd", "outbound item with unknown role %r from %s" % (role, job["id"]))
+            continue
+        task = it.get("task") or job["task"]
+        f = {"item": it.get("item", it["kind"]), "why": it["kind"], "target": it.get("target", "-"), "quote": it["text"][:2000]}
+        if kind == "fact":
+            f = {"item": it.get("item", it["kind"]), "target": it.get("target", "bs_optimizer/knowledge/"), "quote": it["text"][:2000]}
+            Q.TEMPLATES  # fact template has no quote: keep text out (form needs SRC lines anyway)
+            f.pop("quote")
+        nj = Q.make(role, kind, task=task if re.match(r"^[A-Za-z0-9.+-]+$", task) else "NONE", source="outbound:%s" % job["id"],
+                    fields=f, write=[it["target"]] if it.get("target", "-") not in ("-", None) else [], parent=job["id"])
+        ok, why = Q.enqueue(nj)
+        if not ok:
+            C.alarm("swarmd", "routing of %s item from %s refused: %s" % (it["kind"], job["id"], why))
+
+
+# ---------------- selection ----------------
+def paused():
+    return (C.read_json(C.p("PAUSE"), None) or {"time": None}) if os.path.exists(C.p("PAUSE")) else None
+
+
+def usage_paused():
+    u = C.read_json(C.p("usage_pause.json"), None)
+    return bool(u and C.now() < u.get("until", 0))
+
+
+def priority_key(job):
+    pr = C.read_json(C.p("PRIORITY"), []) or []
+    for i, x in enumerate(pr):
+        if x in (job["task"], job["id"]):
+            return (0, i, job["created"])
+    return (1, 0, job["created"])
+
+
+def deps_done(job):
+    for d in job["deps"]:
+        _, st, j = Q.find(d)
+        if st != "done" or (j.get("result") or {}).get("state") != "ok":
+            return False
+    return True
+
+
+def ensure_updates():
+    """A stale expert gets one update job (union file list); no fork of it launches meanwhile."""
+    for role in C.ROLES:
+        sid, calib, ack = expert_of(role)
+        if not sid:
+            continue
+        fs = stale_files(role, ack)
+        if not fs:
+            continue
+        upd = [j for s in ("pending", "running") for j in Q.jobs(role, s) if j["kind"] == "update"]
+        hd = C.head()
+        if upd:
+            j = upd[0]
+            if j in Q.jobs(role, "pending") and (j["fields"]["head"] != hd or j["fields"]["files"] != " ".join(fs)):
+                if Q.move(j, "pending", "failed", "superseded by a newer update", result={"state": "superseded"}):
+                    pass
+                else:
+                    continue
+            else:
+                continue
+        j = Q.make(role, "update", source="rulefile:%s" % hd, fields={"head": hd, "files": " ".join(fs), "expert": sid})
+        Q.enqueue(j)
+
+
+def runnable(cands):
+    """Select jobs to launch this cycle (FIFO with reservation so an older blocked job is not starved)."""
+    out, reserved = [], set()
+    pz = paused()
+    for job in sorted(cands, key=priority_key):
+        sid, calib, ack = expert_of(job["role"])
+        if job["not_before"] > C.now() or not deps_done(job):
+            continue
+        if pz and job["kind"] not in PAUSE_OK_KINDS and job["kind"] != "update":
+            continue
+        if job["kind"] in Q.SCRIPTED_KINDS:
+            if set(job["write"]) & reserved:
+                continue
+            out.append((job, None))
+            continue
+        if usage_paused():
+            continue
+        if not sid:
+            C.owner_item("no_expert", "role %s has no expert in ROSTER.json: its jobs wait" % job["role"], job["role"])
+            continue
+        if not calib and job["kind"] not in ("update", "calib_case"):
+            C.owner_item("no_calib", "role %s expert %s has no calibration PASS: its jobs wait" % (job["role"], sid[:8]), job["role"])
+            continue
+        running = Q.jobs(job["role"], "running")
+        if job["kind"] == "update":
+            if any(j["kind"] != "update" for j in running) or any(j["kind"] == "update" for j in running):
+                continue        # update waits until no fork of the expert runs (exclusive)
+        else:
+            if any(j["kind"] == "update" for j in Q.jobs(job["role"], "pending") + running) or stale_files(job["role"], ack):
+                continue        # no fork while an update is pending or running, or while the expert is stale
+        if set(job["write"]) & reserved:
+            continue
+        reserved |= set(job["write"])
+        out.append((job, sid))
+    return out
+
+
+def run_script(job):
+    fn = SCRIPTS.get(job["kind"])
+    if not Q.move(job, "pending", "running", "script"):
+        return
+    if fn is None:
+        return finish(job, "error", "no script registered for scripted kind %s" % job["kind"])
+    try:
+        state, msg = fn(job)
+    except Exception as e:  # loud
+        C.alarm("swarmd", "script %s for %s: %r" % (job["kind"], job["id"], e))
+        state, msg = "error", repr(e)
+    finish(job, state, msg)
+
+
+def fork_allowed(job):
+    if job["kind"] in Q.SCRIPTED_KINDS:
+        C.alarm("swarmd", "refused to fork an expert for scripted kind %s (%s)" % (job["kind"], job["id"]))
+        return False
+    return True
+
+
+def cycle(n=0):
+    C.ensure_dirs()
+    heartbeat(n)
+    lim = C.limits()
+    running = Q.jobs(None, "running")
+    for job in running:
+        out = C.p("out", job["id"])
+        pidrec = C.read_json(out + ".pid", {}) or {}
+        done = os.path.exists(out + ".rc")
+        ch = _children.get(job["id"])
+        dead = (ch is not None and ch.poll() is not None) or (ch is None and not C.alive(pidrec))
+        t0 = pidrec.get("t0", job["created"])
+        tmo = lim["TIMEOUT_S"].get(job["kind"], lim["TIMEOUT_S"]["default"])
+        others = [w for j in running if j["id"] != job["id"] for w in j["write"]]
+        if done or dead:
+            if not done and ch is None:
+                rc, raw, err, res = read_result(job)
+                if isinstance(res, dict) and "result" in res:
+                    open(out + ".rc", "w").write("0\n")      # complete output from a dead pid: validated first (CS14)
+            _children.pop(job["id"], None)
+            reap(job, others)
+        elif C.now() - t0 > tmo:
+            try:
+                os.killpg(pidrec["pid"], signal.SIGKILL)
+            except (OSError, KeyError):
+                pass
+            _children.pop(job["id"], None)
+            post_job_diff(job, others)
+            finish(job, "timeout", "timeout after %d s" % tmo)
+    try:
+        import sources
+        sources.cycle()
+    except ImportError:
+        pass
+    ensure_updates()
+    for job, sid in runnable(Q.jobs(None, "pending")):
+        if sid is None:
+            run_script(job)
+            continue
+        if not fork_allowed(job):
+            continue
+        if not write_paths_clean(job):
+            C.alarm("swarmd", "launch of %s refused: a write path differs from HEAD" % job["id"])
+            Q.move(job, "pending", "held", "write path differs from HEAD", result={"state": "held", "reason": "write path dirty"})
+            continue
+        if not take_locks(job):
+            continue
+        start_job(job, {"expert": sid})
+
+
+def adopt():
+    """On restart: adopt a running job only if its pid lives with the same start time and cmdline names the job."""
+    for job in Q.jobs(None, "running"):
+        rec = C.read_json(C.p("out", job["id"] + ".pid"), {}) or {}
+        ok = C.alive(rec)
+        if ok and rec.get("host") == C.host():
+            try:
+                ok = job["id"] in open("/proc/%d/cmdline" % rec["pid"]).read()
+            except OSError:
+                ok = False
+        if ok:
+            Q.log({"ev": "adopted", "id": job["id"], "pid": rec.get("pid")})
+            continue
+        if not os.path.exists(C.p("out", job["id"] + ".rc")):
+            rc, raw, err, res = read_result(job)
+            if isinstance(res, dict) and "result" in res:
+                open(C.p("out", job["id"] + ".rc"), "w").write("0\n")   # complete output: validated (CS14)
+                continue
+            finish(job, "error", "not adoptable after restart (pid gone, reused or no output)")
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    if argv[0] == "--status":
+        print(stale_line() or "DISPATCHER OK")
+        for r in C.ROLES:
+            print(r, {s: len(Q.jobs(r, s)) for s in Q.STATES})
+        return 0
+    if argv[0] == "--selftest":
+        t = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tests", "test_swarmd.py")
+        return subprocess.call([sys.executable, t])
+    if argv[0] in ("--once", "--loop"):
+        if not acquire_identity():
+            return 3
+        adopt()
+        n = 0
+        while True:
+            try:
+                cycle(n)
+            except Exception as e:
+                C.alarm("swarmd", "cycle %d crashed: %r" % (n, e))
+                return 4
+            if argv[0] == "--once":
+                return 0
+            n += 1
+            time.sleep(C.limits()["CYCLE_S"])
+    print("swarmd.py: unknown argument %s (see --help)" % argv[0], file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

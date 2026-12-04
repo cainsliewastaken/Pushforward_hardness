@@ -1,0 +1,270 @@
+import json, os, shutil, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _env
+T = _env.Tally("swarmd")
+HERE = os.path.dirname(os.path.abspath(__file__)); NODE = os.path.dirname(os.path.dirname(HERE))
+EXP = {r: "%08d-0000-0000-0000-000000000000" % i for i, r in enumerate(["coordinator", "theory", "knowledge", "closed", "active", "code"])}
+
+
+def setup():
+    t = _env.fresh()
+    r = os.environ["SWARM_REPO"]
+    shutil.copy(os.path.join(NODE, "commit_own.sh"), os.path.join(r, "bs_optimizer/node/"))
+    open(os.path.join(r, "bs_optimizer/node/debt_run.sh"), "w").write("#!/bin/bash\nexit 0\n"); os.chmod(os.path.join(r, "bs_optimizer/node/debt_run.sh"), 0o755)
+    roster = {"coordinator_expert": {"session": EXP["coordinator"], "status": "PASS"}, "roles": {}}
+    for k, v in EXP.items():
+        if k != "coordinator":
+            roster["roles"][k] = {"expert_session": v, "expert_status": "PASS", "rules_at": None}
+    os.makedirs(os.path.join(r, "bs_optimizer/active/gates"), exist_ok=True)
+    json.dump(roster, open(os.path.join(r, "bs_optimizer/active/gates/ROSTER.json"), "w"))
+    _env.commit("roster")
+    hd = subprocess.check_output(["git", "-C", r, "rev-parse", "--short", "HEAD"]).decode().strip()
+    for k, v in EXP.items():   # all experts acked at HEAD
+        roster_state[v] = {"ack": hd}
+    os.makedirs(os.environ["SWARM_SW"], exist_ok=True)
+    json.dump(roster_state, open(os.path.join(os.environ["SWARM_SW"], "roster_state.json"), "w"))
+    os.environ["SWARM_CLAUDE"] = os.path.join(HERE, "fake_claude.py")
+    os.environ["SWARM_STARTED_S"] = "0.2"
+    os.environ["DEBT_RUN_NODE"] = os.path.join(t, "node")
+    os.environ["FAKE_PLAN"] = os.path.join(t, "plan.json")
+    return t
+
+
+roster_state = {}
+t = setup()
+import common as C, jobq as Q, swarmd as D
+
+
+def plan(rules):
+    json.dump(rules, open(os.environ["FAKE_PLAN"], "w"))
+
+
+def run_until_idle(maxc=40):
+    for i in range(maxc):
+        D.cycle(i)
+        if not Q.jobs(None, "running"):
+            pend = [j for j in Q.jobs(None, "pending") if j["not_before"] <= C.now()]
+            if not pend:
+                return
+        time.sleep(0.15)
+
+
+def reap_only():
+    rn = D.runnable; D.runnable = lambda c: []
+    try:
+        D.cycle(1)
+    finally:
+        D.runnable = rn
+
+
+def reset():
+    for _ in range(30):
+        if not Q.jobs(None, "running"):
+            break
+        D.cycle(99); time.sleep(0.3)
+    for s_ in ("pending", "running", "held"):
+        for j in Q.jobs(None, s_):
+            Q.move(j, s_, "failed", "cleanup", result={"state": "x"})
+    for v in EXP.values():
+        D.set_rstate(v, ack=C.head())
+    for f in ("usage_pause.json", "PAUSE"):
+        if os.path.exists(C.p(f)):
+            os.unlink(C.p(f))
+
+
+def mk(role, kind, write, task="T1", **f):
+    base = {"item": "x", "target": write[0] if write else "-", "why": "w", "md5": "-", "note": "n"}
+    base.update(f)
+    j = Q.make(role, kind, task=task, source="tasks:T1", fields=base, write=write)
+    assert Q.enqueue(j)[0], Q.check(j)
+    return j
+
+
+R = os.environ["SWARM_REPO"]
+# 1. ok: housekeeping writes its file, committed with trailers, cost recorded, env only for the child
+plan([{"match": "Housekeeping a1", "write": {"bs_optimizer/knowledge/a1.md": "hello\n"}, "result": "done", "envdump": os.path.join(t, "env.json"), "cost": 1.25}])
+j1 = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/a1.md"], item="a1")
+run_until_idle()
+_, st, jj = Q.find(j1["id"])
+T.ok(st == "done", "ok job done (%s %s)" % (st, jj.get("result")))
+log = subprocess.check_output(["git", "-C", R, "log", "-1", "--format=%B"]).decode()
+T.ok("Swarm-Job: %s" % j1["id"] in log and "Swarm-Role: knowledge" in log, "commit carries Swarm-Job/Swarm-Role trailers")
+tr = subprocess.check_output(["git", "-C", R, "log", "-1", "--format=%(trailers:key=Swarm-Job,valueonly)"]).decode().strip()
+T.ok(tr == j1["id"], "Swarm-Job parses as a git trailer (%r)" % tr)
+env = json.load(open(os.path.join(t, "env.json")))
+T.ok(env["CUDA_VISIBLE_DEVICES"] == "" and env["YDEV"] == "cpu" and env["SWARM_JOB"] == j1["id"], "child env set")
+T.ok("SWARM_JOB" not in os.environ, "dispatcher env not exported")
+ends = [e for e in C.read_jsonl(C.p("jobs.jsonl")) if e.get("ev") == "end" and e["id"] == j1["id"]]
+T.ok(ends and ends[0].get("cost_usd") == 1.25 and ends[0].get("input_tokens") == 100, "cost in jobs.jsonl")
+calls = [json.loads(l) for l in open(os.environ["FAKE_PLAN"] + ".calls")]
+a = calls[-1]["argv"]
+T.ok(a[:2] == ["--resume", EXP["knowledge"]] and "--fork-session" in a and "-p" in a and "json" in a, "fork command line")
+# 2. usage limit: requeued with not_before, account paused, nothing failed
+plan([{"match": "Housekeeping u1", "raw": "", "stderr": "You are out of usage credits", "exit": 1}])
+j2 = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/u1.md"], item="u1")
+D.cycle(0); time.sleep(0.4); D.cycle(1)
+_, st, jj = Q.find(j2["id"])
+T.ok(st == "pending" and jj["not_before"] > C.now() + 3000 and jj["attempts"] == 0, "usage_limit requeued +60 min (%s)" % st)
+T.ok(D.usage_paused(), "account paused on usage limit")
+os.unlink(C.p("usage_pause.json")); Q.move(jj, "pending", "failed", "test cleanup", result={"state": "x"})
+# 3. crash: 2 retries then failed + owner item + debt line
+plan([{"match": "Housekeeping c1", "raw": "", "stderr": "Traceback boom", "exit": 1}])
+j3 = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/c1.md"], item="c1")
+run_until_idle()
+_, st, jj = Q.find(j3["id"])
+T.ok(st == "failed" and jj["attempts"] == 2, "crash: 2 retries then failed (%s, %s)" % (st, jj.get("attempts")))
+T.ok("RETRY (fix this): error" in jj["text"], "retry text carries the error tail")
+T.ok(any(j3["id"] in it["text"] for it in C.read_jsonl(C.p("owner/QUEUE.jsonl"))), "owner item for terminal failure")
+T.ok(j3["id"] in open(C.p("debt_jobs.txt")).read(), "debt line for terminal failure")
+# 4. bad form: propose_next with prose -> 1 retry then held
+plan([{"match": "Propose the next", "result": "I think we should do more work."}])
+j4 = Q.make("theory", "propose_next", source="propose_next:empty", fields={"items": "none"}, write=["bs_optimizer/theory/inbox/p.md"])
+Q.enqueue(j4)
+run_until_idle()
+_, st, jj = Q.find(j4["id"])
+T.ok(st == "held" and jj["attempts"] == 1, "bad_form: 1 retry then held (%s)" % st)
+# 5. write outside the write set: reverted (tracked restored, untracked quarantined), bad_form
+_env.commit("t", bs_optimizer__knowledge__keep_md="orig\n")
+plan([{"match": "Housekeeping o1", "write": {"bs_optimizer/knowledge/o1.md": "mine\n", "bs_optimizer/knowledge/keep_md": "CLOBBER\n", "bs_optimizer/stray.md": "x"}}])
+j5 = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/o1.md"], item="o1")
+D.cycle(0); time.sleep(0.5); reap_only()
+_, st, jj = Q.find(j5["id"])
+T.ok(open(os.path.join(R, "bs_optimizer/knowledge/keep_md")).read() == "orig\n", "tracked file outside set restored")
+T.ok(not os.path.exists(os.path.join(R, "bs_optimizer/stray.md")) and os.listdir(C.p("quarantine", j5["id"])), "untracked file quarantined")
+T.ok(st == "pending" and "outside" in json.dumps(C.read_jsonl(C.p("jobs.jsonl"))[-1]), "job bad_form on outside write (%s)" % st)
+for s in ("pending",):
+    for j in Q.jobs(None, s):
+        Q.move(j, s, "failed", "cleanup", result={"state": "x"})
+subprocess.call(["git", "-C", R, "checkout", "-q", "--", "."]); subprocess.call(["git", "-C", R, "clean", "-qfd", "bs_optimizer/knowledge"])
+# 6. another chat's earlier uncommitted edit is not reverted
+open(os.path.join(R, "bs_optimizer/knowledge/keep_md"), "w").write("other chat edit\n")
+plan([{"match": "Housekeeping k2", "write": {"bs_optimizer/knowledge/k2.md": "ok\n"}}])
+j6 = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/k2.md"], item="k2")
+run_until_idle()
+T.ok(open(os.path.join(R, "bs_optimizer/knowledge/keep_md")).read() == "other chat edit\n" and Q.find(j6["id"])[1] == "done", "pre-job edits of other chats untouched")
+subprocess.call(["git", "-C", R, "checkout", "-q", "--", "."])
+# 7. overlapping writes: second job waits for the lock
+plan([{"match": "Housekeeping L", "write": {"bs_optimizer/knowledge/L.md": "1\n"}, "sleep": 1.0}])
+ja = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/L.md"], item="La"); time.sleep(1.1)
+jb = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/L.md"], item="Lb")
+D.cycle(0)
+T.ok(Q.find(ja["id"])[1] == "running" and Q.find(jb["id"])[1] == "pending", "overlapping write waits")
+run_until_idle()
+T.ok(Q.find(jb["id"])[1] in ("done", "held", "pending", "failed") and Q.find(ja["id"])[1] == "done", "first done; second ran after")
+for j in Q.jobs(None, "pending"):
+    Q.move(j, "pending", "failed", "cleanup", result={"state": "x"})
+# 8. stale expert -> update job; no fork launches; update names no FAILURES.md while a calib case is pending
+os.makedirs(C.p("calib_pending"), exist_ok=True); open(C.p("calib_pending", "theory"), "w").write("case\n")
+_env.commit("rules", bs_optimizer__CHARTER_md="# CHARTER\nrule 2\n", bs_optimizer__SWARM_SETUP_md="x\n")
+os.rename(os.path.join(R, "bs_optimizer/CHARTER_md"), os.path.join(R, "bs_optimizer/CHARTER.md")); os.rename(os.path.join(R, "bs_optimizer/SWARM_SETUP_md"), os.path.join(R, "bs_optimizer/SWARM_SETUP.md"))
+os.makedirs(os.path.join(R, "bs_optimizer/theory"), exist_ok=True)
+open(os.path.join(R, "bs_optimizer/theory/FAILURES.md"), "w").write("fl\n")
+h1 = _env.commit("rules2")
+_env.commit("rules3", bs_optimizer__AUDIT_RUBRIC_md="r\n"); os.rename(os.path.join(R, "bs_optimizer/AUDIT_RUBRIC_md"), os.path.join(R, "bs_optimizer/AUDIT_RUBRIC.md")); h2 = _env.commit("rules3b")
+plan([{"match": "Housekeeping s1", "write": {"bs_optimizer/active/s1.md": "x\n"}},
+      {"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/CHARTER.md bs_optimizer/SWARM_SETUP.md bs_optimizer/AUDIT_RUBRIC.md" % h2,
+       "reads": ["bs_optimizer/CHARTER.md", "bs_optimizer/SWARM_SETUP.md", "bs_optimizer/AUDIT_RUBRIC.md"]}])
+js = mk("theory", "housekeeping", ["bs_optimizer/active/s1.md"], item="s1")
+D.ensure_updates()
+ups = [j for j in Q.jobs("theory", "pending") if j["kind"] == "update"]
+T.ok(len(ups) == 1, "two rule commits -> one update job (%d)" % len(ups))
+T.ok(ups and "FAILURES" not in ups[0]["fields"]["files"] and "CHARTER" in ups[0]["fields"]["files"], "update list drops FAILURES while a calib case is pending")
+D.cycle(0)
+T.ok(Q.find(js["id"])[1] == "pending", "no fork of a stale expert")
+calls_before = len(open(os.environ["FAKE_PLAN"] + ".calls").read().split("\n"))
+run_until_idle()
+up = Q.find(ups[0]["id"])
+T.ok(up[1] == "done", "update acked (%s %s)" % (up[1], (up[2] or {}).get("result")))
+ln = [json.loads(l) for l in open(os.environ["FAKE_PLAN"] + ".calls") if l.strip()]
+uc = [c for c in ln if c["job"] == ups[0]["id"]]
+T.ok(uc and "--fork-session" not in uc[0]["argv"], "update resumes the expert itself (no fork)")
+T.ok(D.rstate()[EXP["theory"]].get("context_tokens") == 50010, "expert context size recorded at UPDATE")
+T.ok(Q.find(js["id"])[1] == "done", "fork launched after the update")
+# 9. update ack without the Reads: bad_form
+_env.commit("r4", bs_optimizer__WORKER_GUIDE_md="w\n"); os.rename(os.path.join(R, "bs_optimizer/WORKER_GUIDE_md"), os.path.join(R, "bs_optimizer/WORKER_GUIDE.md")); h3 = _env.commit("r4b")
+plan([{"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/WORKER_GUIDE.md" % h3, "reads": []}])
+D.ensure_updates(); u2 = [j for j in Q.jobs("theory", "pending") if j["kind"] == "update"][0]
+D.cycle(0); time.sleep(0.4); reap_only()
+T.ok(Q.find(u2["id"])[1] == "pending" and Q.find(u2["id"])[2]["attempts"] == 1, "UPDATED without Reads is bad_form")
+# 10. fork requested during update waits; update requested while a fork runs waits
+plan([{"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/WORKER_GUIDE.md" % h3, "reads": ["bs_optimizer/WORKER_GUIDE.md"], "sleep": 4.0},
+      {"match": "Housekeeping w", "write": {"bs_optimizer/active/w.md": "x\n"}, "sleep": 1.0}])
+D.cycle(0)
+jw = mk("theory", "housekeeping", ["bs_optimizer/active/w.md"], item="w1")
+D.cycle(1)
+T.ok(Q.find(u2["id"])[1] == "running" and Q.find(jw["id"])[1] == "pending", "fork waits during update")
+run_until_idle()
+T.ok(Q.find(jw["id"])[1] == "done", "fork ran after update")
+jw2 = mk("theory", "housekeeping", ["bs_optimizer/active/w2.md"], item="w2")
+plan([{"match": "Housekeeping w2", "write": {"bs_optimizer/active/w2.md": "x\n"}, "sleep": 4.0},
+      {"match": "UPDATE to", "result": "UPDATED HEAD", "reads": []}])
+D.cycle(0)
+_env.commit("r5", bs_optimizer__node__FORMAT_md="f\n"); os.rename(os.path.join(R, "bs_optimizer/node/FORMAT_md"), os.path.join(R, "bs_optimizer/node/FORMAT.md")); _env.commit("r5b")
+D.cycle(1)
+u3 = [j for j in Q.jobs("theory", "pending") if j["kind"] == "update"]
+T.ok(Q.find(jw2["id"])[1] == "running" and len(u3) == 1, "update waits while a fork runs")
+run_until_idle(10)
+for s in ("pending", "held"):
+    for j in Q.jobs(None, s):
+        Q.move(j, s, "failed", "cleanup", result={"state": "x"})
+reset()
+# 11. scripted kinds never forked
+jr = Q.make("coordinator", "records", source="dispatcher:t", fields={"item": "STATUS"}, write=["bs_optimizer/STATUS.json"])
+Q.enqueue(jr)
+n0 = len(open(os.environ["FAKE_PLAN"] + ".calls").read().split("\n"))
+D.cycle(0)
+T.ok(len(open(os.environ["FAKE_PLAN"] + ".calls").read().split("\n")) == n0, "scripted kind not forked")
+T.ok(not D.fork_allowed(jr), "fork_allowed refuses a scripted kind")
+Q.move(Q.jobs("coordinator", "pending")[0], "pending", "failed", "cleanup", result={"state": "x"}) if Q.jobs("coordinator", "pending") else None
+# 12. routing: outbound request -> job for the named role; owner_question -> owner queue
+ob = '```outbound\n[{"kind": "request", "role": "code", "item": "R1", "target": "bs_optimizer/active/inbox/r1.md", "text": "check X"}, {"kind": "owner_question", "text": "may we?"}]\n```'
+plan([{"match": "Housekeeping ro", "write": {"bs_optimizer/knowledge/ro.md": "x\n"}, "result": "done\n" + ob}])
+jro = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/ro.md"], item="ro")
+run_until_idle(6)
+cj = [j for s in ("pending", "running", "done", "failed", "held") for j in Q.jobs("code", s) if j["source"] == "outbound:%s" % jro["id"]]
+T.ok(len(cj) == 1 and cj[0]["kind"] == "followup" and cj[0]["fields"]["quote"] == "check X", "outbound request routed as a code job")
+T.ok(any("may we?" in it["text"] for it in C.read_jsonl(C.p("owner/QUEUE.jsonl"))), "owner_question routed to the owner queue")
+# 13. request-like prose without outbound -> bad_form
+plan([{"match": "Housekeeping rq", "write": {"bs_optimizer/knowledge/rq.md": "x\n"}, "result": "Please run the check."}])
+jrq = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/rq.md"], item="rq")
+D.cycle(0); time.sleep(0.4); reap_only()
+T.ok(Q.find(jrq["id"])[2]["attempts"] == 1, "request prose with empty outbound is bad_form")
+for s in ("pending", "running"):
+    for j in Q.jobs(None, s):
+        Q.move(j, s, "failed", "cleanup", result={"state": "x"})
+# 14. timeout kills the process group
+lim = {"TIMEOUT_S": {"default": 1}}
+json.dump(lim, open(C.p("limits.json"), "w"))
+plan([{"match": "Housekeeping slow", "sleep": 30}])
+jt = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/slow.md"], item="slow")
+D.cycle(0); pid = C.read_json(C.p("out", jt["id"] + ".pid"))["pid"]; time.sleep(1.3); D.cycle(1)
+time.sleep(0.2)
+T.ok(Q.find(jt["id"])[2]["attempts"] == 1 and not os.path.exists("/proc/%d" % pid) or open("/proc/%d/stat" % pid).read().split()[2] == "Z", "timeout killed the process group")
+os.unlink(C.p("limits.json"))
+for s in ("pending", "running"):
+    for j in Q.jobs(None, s):
+        Q.move(j, s, "failed", "cleanup", result={"state": "x"})
+# 15. identity: second dispatcher exits loud; stale heartbeat line; adoption refused for a reused pid; dead pid w/ complete output
+p1 = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(HERE), "swarmd.py"), "--loop"], env=dict(os.environ))
+time.sleep(1.5)
+r2 = subprocess.run([sys.executable, os.path.join(os.path.dirname(HERE), "swarmd.py"), "--once"], env=dict(os.environ), stderr=subprocess.PIPE)
+T.ok(r2.returncode == 3 and b"second dispatcher" in r2.stderr, "second dispatcher exits loud")
+p1.terminate(); p1.wait()
+C.write_json(C.p("heartbeat"), {"time": C.now() - 1000, "cycle": 1})
+T.ok((D.stale_line() or "").startswith("DISPATCHER STALE"), "stale heartbeat reported")
+jx = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/x.md"], item="x"); Q.move(jx, "pending", "running", "t")
+C.write_json(C.p("out", jx["id"] + ".pid"), {"host": "testhost", "pid": os.getpid(), "start_time": C.proc_start(os.getpid()), "job": jx["id"], "t0": C.now()})
+D.adopt()
+T.ok(Q.find(jx["id"])[1] == "pending", "reused pid (cmdline lacks job id) not adopted: job ended error and retried")
+Q.move(Q.find(jx["id"])[2], "pending", "running", "t")
+C.write_json(C.p("out", jx["id"] + ".pid"), {"host": "testhost", "pid": 999999, "start_time": 1, "job": jx["id"], "t0": C.now()})
+open(C.p("out", jx["id"] + ".json"), "w").write(json.dumps({"result": "done", "is_error": False}))
+D.adopt(); D.cycle(0)
+T.ok(Q.find(jx["id"])[1] == "done", "dead pid with complete output is validated, not discarded")
+# 16. PAUSE: nothing new starts
+C.write_json(C.p("PAUSE"), {"time": C.now(), "words": "pause"})
+jp = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/p.md"], item="p")
+D.cycle(0)
+T.ok(Q.find(jp["id"])[1] == "pending", "PAUSE: no new launch")
+os.unlink(C.p("PAUSE"))
+sys.exit(T.done())

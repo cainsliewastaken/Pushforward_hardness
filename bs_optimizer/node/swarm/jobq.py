@@ -169,7 +169,10 @@ def render(kind, fields):
         f.setdefault("item", "")
     if "quote" in TEMPLATES[kind] and "quote" not in f:
         f["quote"] = ""
-    return TEMPLATES[kind].format_map(f).rstrip()
+    t = TEMPLATES[kind].format_map(f).rstrip()
+    if fields.get("retry"):
+        t += " RETRY (fix this): %s" % fields["retry"]
+    return t
 
 
 def make(role, kind, task="NONE", source="dispatcher:cycle", fields=None, read=None, write=None, deps=None, parent=None,
