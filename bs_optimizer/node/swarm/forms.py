@@ -280,7 +280,15 @@ def f_calib(job, text, repo, items):
     return []
 
 
-FORMS = {"followup": f_followup, "fact": f_fact, "audit_note": f_audit, "propose_next": f_propose, "update_ack": f_update,
+def f_calib_relay(job, text, repo, items):
+    want = [c for c in re.split(r"[ ,]+", job["fields"].get("cases", "")) if c]
+    got = set(m.group(1) for m in re.finditer(r"^(P[A-Z]*\d+[A-Za-z0-9-]*|[A-Z]+\d+[A-Za-z0-9-]*)\b", text, re.M))
+    if not got:
+        return ["calibration relay has no case lines"]
+    return []
+
+
+FORMS = {"calib_relay": f_calib_relay, "followup": f_followup, "fact": f_fact, "audit_note": f_audit, "propose_next": f_propose, "update_ack": f_update,
          "owner_reply_record": f_owner_reply, "revise": f_revise, "index_row": f_index_row, "free_files": f_files,
          "contract": f_contract, "consolidate": f_consolidate, "score": f_score, "code_dir": f_code_dir,
          "calib_case": f_calib}

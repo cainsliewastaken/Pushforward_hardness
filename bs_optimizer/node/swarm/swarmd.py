@@ -648,7 +648,7 @@ def runnable(cands):
         if not sid:
             C.owner_item("no_expert", "role %s has no expert in ROSTER.json: its jobs wait" % job["role"], job["role"])
             continue
-        if not calib and job["kind"] not in ("update", "calib_case"):
+        if not calib and job["kind"] not in ("update", "calib_case", "calib_answer"):
             C.owner_item("no_calib", "role %s expert %s has no calibration PASS: its jobs wait" % (job["role"], sid[:8]), job["role"])
             continue
         running = Q.jobs(job["role"], "running")

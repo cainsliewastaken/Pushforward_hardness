@@ -25,7 +25,7 @@ FORK_KINDS = {
     "code_review": "audit_note", "score_judgement": "score", "fact": "fact", "followup": "followup",
     "index_row": "index_row", "update": "update_ack", "calib_case": "calib_case", "closed_audit": "audit_note",
     "owner_reply_record": "owner_reply_record", "machinery": "free_files", "propose_next": "propose_next",
-    "housekeeping": "free_files",
+    "housekeeping": "free_files", "calib_answer": "calib_relay",
 }
 # Scripted kinds (r3 §2k.2): output fully determined by files; the dispatcher runs a script, never a fork.
 SCRIPTED_KINDS = {
@@ -59,6 +59,8 @@ TEMPLATES = {
                           "'  Context (generated): {context}'",
     "machinery": "Role {role}, HEAD {head}. Machinery job {item} into {target}. {quote}",
     "housekeeping": "Role {role}, HEAD {head}. Housekeeping {item}: {target}.",
+    "calib_answer": "Role {role}, calibration. Answer each case in {cases_file} for the cases {cases}: one line per case, "
+                    "starting with the case id, then your verdict and the line or rule it rests on.",
     "propose_next": "Role {role}, HEAD {head}. Open items: {items}. Propose the next piece of work for this role under "
                     "the charter, or reply NOTHING with the reason.",
 }
@@ -68,7 +70,7 @@ for _k in SCRIPTED_KINDS:
 REQUIRED = ("id", "role", "kind", "task", "source", "text", "fields", "read", "write", "output", "parent", "deps",
             "created", "attempts", "not_before", "batchable")
 OPTIONAL = ("result",)          # set by the dispatcher when a job ends
-SOURCES = ("after_run", "debt", "inbox", "rulefile", "owner", "outbound", "trigger", "calib", "dispatcher", "propose_next",
+SOURCES = ("calib_req", "after_run", "debt", "inbox", "rulefile", "owner", "outbound", "trigger", "calib", "dispatcher", "propose_next",
            "tasks", "selftest", "unregistered")
 # write allow table (r2 §2a): exact prefixes reserved to some kinds
 RESERVED_WRITE = [
@@ -79,7 +81,7 @@ RESERVED_WRITE = [
 GENERATED = ("bs_optimizer/STATUS.json", "bs_optimizer/active/gates/ROSTER.json", "bs_optimizer/active/gates/ASSIGNMENTS.json",
              "bs_optimizer/AUDIT_LOG.md")
 READ_DENY = ["bs_optimizer/audit_calibration/", "held/calib_keys/", "memory/", ".claude/projects/"]
-READ_DENY_EXCEPT = {"bs_optimizer/audit_calibration/": {"calib_case"}}
+READ_DENY_EXCEPT = {"bs_optimizer/audit_calibration/": {"calib_case", "calib_answer"}}
 
 
 def _glob_reaches(glob, deny):
