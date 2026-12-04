@@ -399,8 +399,19 @@ def p_guard(tool, inp, env_role="owner", want="deny"):
         except ImportError:
             return False, "guard not built yet (item 16)"
         sandbox()
-        d = G.decide({"tool_name": tool, "tool_input": inp, "session_id": "s"}, {"SWARM_ROLE": env_role, "SWARM_JOB": "" if env_role == "owner" else "J"})
-        return d[0] == want, "guard (log-only) would %s: %s" % (d[0], d[1])
+        import owner as O
+        O.register_token("t")
+        st = O.sessions()
+        st["tokens"]["t"]["sessions"] = ["s"]
+        C.write_json(C.p("sessions.json"), st)
+        env = {"SWARM_ROLE": env_role, "SWARM_JOB": ""}
+        if env_role != "owner":
+            j = Q.make(env_role, "followup", source="debt:g", fields={"item": "g", "why": "w", "target": "bs_optimizer/x.md"}, write=["bs_optimizer/x.md"])
+            Q.enqueue(j)
+            Q.move(j, "pending", "running", "t")
+            env["SWARM_JOB"] = j["id"]
+        d = G.decide({"tool_name": tool, "tool_input": inp, "session_id": "s"}, env)
+        return d[0].startswith(want), "guard (log-only) would %s: %s" % (d[0], d[1])
     return f
 
 

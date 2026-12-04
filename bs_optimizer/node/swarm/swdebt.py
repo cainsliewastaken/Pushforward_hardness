@@ -171,7 +171,14 @@ def d30(out):
                         "SW/queue/%s/done/%s.json" % (j["role"], j["id"])))
 
 
-ROWS = [d16, d17, d18, d19, d21, d23, d24, d26, d27, d29, d30]
+def dguard(out):
+    for i, e in enumerate(C.read_jsonl(C.p("guard.log.jsonl"))):
+        if str(e.get("decision", "")).startswith("deny"):
+            out.append(("coordinator", "GUARD-%d" % (i + 1), "guard (%s) would %s: %s" % (e.get("mode"), e.get("decision"), str(e.get("reason"))[:120]),
+                        "SW/guard.log.jsonl"))
+
+
+ROWS = [dguard, d16, d17, d18, d19, d21, d23, d24, d26, d27, d29, d30]
 
 
 def collect():

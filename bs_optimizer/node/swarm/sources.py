@@ -118,7 +118,7 @@ def src_after_run(s, seen):
 
 
 # ---------------- debt lines ----------------
-OWNER_ONLY_DEBT = re.compile(r"^(D26|D27|D29|MACH)-")     # never forked (a failing job must not breed jobs): owner queue
+OWNER_ONLY_DEBT = re.compile(r"^(D26|D27|D29|MACH|GUARD)-")     # never forked (a failing job must not breed jobs): owner queue
 
 
 def debt_files(role):
