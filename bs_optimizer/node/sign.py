@@ -59,6 +59,35 @@ def note_text(rel, from_head):
     return open(full, encoding="utf-8").read() if os.path.exists(full) else ""
 
 
+SW = os.environ.get("SWARM_SW") or os.path.join(os.environ.get("SCRATCH", "/pscratch/sd/c/cainslie"), "hn_logs/swarm")
+
+
+def fl36_open_reviews(uses):
+    """M1 (SPEC_r2 §2i (ii), owner Q2 "yes", ships ON; FAILURES FL36): no code sign while a code review of any file in its
+    USES set is open.  "Open" = a code_review job in the dispatcher's queue, pending or running, whose read set names a
+    USES file (fnmatch on repo-relative paths); the job doing this sign ($SWARM_JOB) is not counted.  Before the
+    dispatcher exists there is no queue: say so on stderr (never a silent pass) and go on."""
+    import fnmatch, glob, json
+    qd = os.path.join(SW, "queue", "code")
+    if not os.path.isdir(qd):
+        print("sign.py: FL36 not checked: no dispatcher queue at %s (open code reviews cannot be seen)" % qd, file=sys.stderr)
+        return
+    me = os.environ.get("SWARM_JOB", "")
+    rel = lambda p: os.path.relpath(p, REPO) if os.path.isabs(p) else p
+    for st in ("pending", "running"):
+        for jf in sorted(glob.glob(os.path.join(qd, st, "*.json"))):
+            try:
+                j = json.load(open(jf))
+            except (OSError, ValueError) as e:
+                die("FL36: cannot read queue job %s (%s): refusing rather than guessing" % (jf, e))
+            if j.get("kind") != "code_review" or j.get("id") == me:
+                continue
+            hit = sorted(u for u in uses for g in j.get("read", []) if fnmatch.fnmatch(u, rel(g)) or u == rel(g))
+            if hit:
+                die("FL36: code review job %s (%s, task %s) is open on %s, which this sign's USES names; sign after it ends"
+                    % (j.get("id"), st, j.get("task"), ",".join(sorted(set(hit)))))
+
+
 def main(argv):
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("--gate", required=True)
@@ -135,6 +164,8 @@ def main(argv):
             uses_md5 = hashlib.md5("\n".join(sorted(declared)).encode("utf-8")).hexdigest()
             if a.uses is not None and set(x for x in a.uses.split(",") if x) != declared:
                 die("--uses differs from the code note's USES line")
+            if any(re.match(r"CODE=", s_) for s_ in a.sign):
+                fl36_open_reviews(declared)
         elif a.uses:
             die("--uses given but the code note has no USES line")
     # rubric ids

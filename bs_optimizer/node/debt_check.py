@@ -19,14 +19,38 @@ r3 (DEBTROUTE r3, owner 2026-12-01 follow-up rules; line forms in node/FORMAT.md
   coordinator: a missed label routed by no contract (requests and TEST files never count), assignment or MISS-ROUTED
   knowledge : 'no outcome fact <label>' (finished, scored, no fact cites it, no NOT-A-RESULT line);
               'cover not checked <label>' (missed or WHY-OPEN label, no R-S2 bullet naming it, no complete COVER-CHECKED)
+M1 (SPEC_r3 §2h, 2026-12-04): node/debt_extra.py runs inside this check (everything new owes a fact; follow-up checks;
+  D31-D38); rule (iii) moved there (one definition: bench/gate_check.py knowledge_cites).
+Options: --help; --role R (print only R's lines; R in theory closed active knowledge coordinator code); any other
+  argument is an error (exit 2), so a mistyped flag never runs the full check silently.
 Test hooks (copies and clones only): DEBT_REPO, DEBT_NODE.
 """
 import os, re, subprocess, sys, time, glob
 import signal
+
+ROLES_OK = ("theory", "closed", "active", "knowledge", "coordinator", "code")
+_args = sys.argv[1:]
+if "--help" in _args or "-h" in _args:
+    print(__doc__)
+    sys.exit(0)
+ONLY_ROLE = None
+if "--role" in _args:
+    _i = _args.index("--role")
+    if _i + 1 >= len(_args) or _args[_i + 1] not in ROLES_OK:
+        print("debt_check.py: --role needs one of %s" % ", ".join(ROLES_OK), file=sys.stderr)
+        sys.exit(2)
+    ONLY_ROLE = _args[_i + 1]
+    del _args[_i:_i + 2]
+if _args:
+    print("debt_check.py: unknown argument(s) %s (see --help)" % " ".join(_args), file=sys.stderr)
+    sys.exit(2)
 # r3b self-timer (owner 2026-12-01: debt tracked by code; a check that outlives its caller's timeout does not run)
 _T0 = time.time()
-_LIMIT = float(os.environ.get("DEBT_CHECK_LIMIT", "60"))
-_HARD = float(os.environ.get("DEBT_CHECK_HARD", "100"))
+# M1 (SPEC_r2 §2h timer rule: never below the slowest measured run of the version in place): with debt_extra inside,
+# measured 14.3, 18.4, 27.4 and 70.7 s on $SCRATCH clones (login nodes, 2026-12-04).  Final DEBT_LIMIT is set at the
+# install from three timed runs on the real repo (SPEC_r3 §4 M1).
+_LIMIT = float(os.environ.get("DEBT_CHECK_LIMIT", "90"))
+_HARD = float(os.environ.get("DEBT_CHECK_HARD", "180"))
 
 
 def _watchdog(signum, frame):
@@ -45,6 +69,8 @@ REPO = os.environ.get("DEBT_REPO") or os.path.expanduser("~/Pushforward_hardness
 BSO = os.path.join(REPO, "bs_optimizer")
 NODE = os.environ.get("DEBT_NODE") or os.path.join(os.environ.get("SCRATCH", ""), "hn_logs/node")   # r3: test hook
 debt = []
+sys.path.insert(0, os.path.join(BSO, "node"))
+from mech_common import SCOREDLINE as _SCOREDLINE_EARLY   # M1: the gate's SCORED parse, for the early run checks too
 
 
 _GT = None   # r3b: path -> (log position, commit time) of the newest commit touching it; ONE git call for the whole run
@@ -143,6 +169,8 @@ def is_request(f, path=None):
     heading, e.g. '# Test request', '# Why-task request', '# R-S2 requests') or by its INDEX row (task or version
     cell says request, and the row is not an answer), never by the word 'request' in its file name."""
     h_ = re.sub(r"^#+\s*", "", _heading(path or os.path.join(BSO, "active/inbox", f)))
+    if re.match(r"(?i)(answer|reply)\b", h_):   # M1 (review item 3): "Answer to request ..." is an answer, never a request
+        return False
     if re.match(r"(?i)(\S+\s+){0,2}requests?\b", h_):
         return True
     row = index_rows.get(f)
@@ -210,7 +238,9 @@ if os.path.exists(done):
         seen.add((lab, task))
         note = os.path.join(BSO, "active/gates/notes/%s_theory.md" % task)
         txt = open(note, errors="replace").read() if os.path.exists(note) else ""
-        if not re.search(r"^SCORED: %s \|" % re.escape(lab), txt, re.M):
+        # M1 (review of 6777e88, item 4): the gate's parse (SCOREDLINE + whole verdict cell), not '^SCORED: <label> |'
+        if not any(m_.group(1) == lab and re.search(r"\|[ \t]*(held|missed)[ \t]*(?:\||\Z)", "|" + m_.group(2))
+                   for m_ in (_SCOREDLINE_EARLY.match(l_) for l_ in txt.splitlines()) if m_):
             debt.append(("theory", "run %s (task %s) has no SCORED line" % (lab, task)))
         if not re.search(r"^\| *%s *\|" % re.escape(lab), runs_md, re.M):
             debt.append(("knowledge", "run %s (task %s) has no RUNS.md row" % (lab, task)))
@@ -407,24 +437,9 @@ for p_ in sorted(glob.glob(os.path.join(BSO, "knowledge/**/*.md"), recursive=Tru
 for p_ in sorted(glob.glob(os.path.join(BSO, "active/gates/notes/*_knowledge.md"))):
     _klines_txt += open(p_, errors="replace").read() + "\n"
 
-# (iii) every finished (done.txt exit=0, gate=<ID>), scored (a counting SCORED line in <ID>_theory.md) label needs a
-# knowledge fact citing it, or a column-0 "NOT-A-RESULT: <label> | <reason>" line in a knowledge file or knowledge note.
-if os.path.exists(done):
-    _seen3 = set()
-    for line in open(done, errors="replace"):
-        m3 = re.match(r"^(\S+) exit=0 .*\bgate=(\S+)", line)
-        if not m3 or "via=runq" in line or m3.group(1) in _seen3:
-            continue
-        lab, task = m3.group(1), m3.group(2)
-        _seen3.add(lab)
-        tn_ = os.path.join(BSO, "active/gates/notes/%s_theory.md" % task)
-        tt_ = open(tn_, errors="replace").read() if os.path.exists(tn_) else ""
-        if not any(m_.group(1) == lab and re.search(_CELL % "(held|missed)", "|" + m_.group(2))
-                   for m_ in (_GATE_SCOREDLINE.match(l_) for l_ in tt_.splitlines()) if m_):
-            continue   # not scored yet: that is the theory line above, not knowledge's
-        if re.search(_w(lab), _kfacts_txt) or re.search(r"^NOT-A-RESULT:[ \t]*%s[ \t]*\|[ \t]*\S" % re.escape(lab), _klines_txt, re.M):
-            continue
-        debt.append(("knowledge", "no outcome fact %s: no knowledge fact cites the scored run and no NOT-A-RESULT line" % lab))
+# (iii) moved to node/debt_extra.py (debt increment 2, installed with M1): every run (any exit but 77, scored or not)
+# and everything else new owes a knowledge fact or a NOT-A-RESULT / NOT-NEW line, as bench/gate_check.py
+# knowledge_cites defines the record (one definition; the gate refuses on it too).
 
 # (iv) every missed label (any counting missed line) and every WHY-OPEN label needs its gap checked against what covers
 # it: a bullet of the 'Unexplained differences' section of knowledge/SUMMARY.md that names the label and passes R-S2
@@ -530,9 +545,27 @@ _asg = json.load(open(os.path.join(BSO, "active/gates/ASSIGNMENTS.json")))
 _open_items = [i for e in _asg.get("open", []) for i in e.get("items", [])]
 def _assigned(item):
     return any(re.search(r"\b%s\b" % re.escape(i), item) for i in _open_items if len(i) > 2)
+# M1 (debt increment 2, SPEC_r3 §2h): node/debt_extra.py's items (everything new owes a fact; follow-up checks C1-C6;
+# D31-D38) in this run's output, under this run's own time limit.  It also rewrites the per-role files
+# $DEBT_NODE/debt/DEBT_<role>.txt (--write).  A failure, timeout or missing final line is a coordinator debt line.
+_dx_t = max(5, int(_HARD - (time.time() - _T0) - 5))
+try:
+    _dx = subprocess.run([sys.executable, "-I", os.path.join(BSO, "node/debt_extra.py"), "--write"],
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, timeout=_dx_t)
+    _dx_out, _dx_rc = _dx.stdout, _dx.returncode
+except subprocess.TimeoutExpired:
+    _dx_out, _dx_rc = "timed out after %d s" % _dx_t, 124
+for _l in _dx_out.splitlines():
+    _m = re.match(r"DEBT (\w+): (.*)$", _l)
+    if _m:
+        debt.append((_m.group(1), "[extra] " + _m.group(2)))
+if _dx_rc or not re.search(r"^DEBT_EXTRA (NONE|FOUND)", _dx_out, re.M):
+    debt.append(("coordinator", "node/debt_extra.py DID NOT RUN (rc %d): %s" % (_dx_rc, _dx_out.strip()[-200:].replace("\n", " / "))))
 _shown = [(r, i) for r, i in debt if not _assigned(i)]
 _hidden = len(debt) - len(_shown)
 debt = _shown
+if ONLY_ROLE:   # --role R: only R's lines (the summary line names R only)
+    debt = [(r, i) for r, i in debt if r == ONLY_ROLE or "DID NOT RUN" in i]   # a failure is never filtered away
 for role, item in debt:
     print("DEBT %s: %s" % (role, item))
 if _hidden:

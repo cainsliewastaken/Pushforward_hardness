@@ -44,7 +44,14 @@ if head and not full.startswith(head):
 text = full[len(head):] if head and full.startswith(head) else full
 offset = len(head.splitlines()) if head and full.startswith(head) else 0
 act_p = os.path.join(BSO, "active/gates/notes/%s_active.md" % gid)
-A = open(act_p, errors="replace").read() if os.path.exists(act_p) else ""
+if role == "active":   # linting the active note itself: its own working-tree text
+    A = full
+else:   # M1 (SPEC_r3 D37; cam on DEBTROUTE r3): the active note as the gate reads it, at HEAD, never the working tree
+    _ah = subprocess.run(["git", "-C", REPO, "show", "HEAD:" + os.path.relpath(act_p, REPO)], stdout=subprocess.PIPE,
+                         stderr=subprocess.DEVNULL, universal_newlines=True)
+    A = _ah.stdout if _ah.returncode == 0 else ""
+    if _ah.returncode and os.path.exists(act_p):
+        probs.append("the task's active note is not committed: the gate reads it at HEAD (commit it first)")
 contract = (G.first_word(G.last_line(A, "CONTRACT")) or "") if A else ""
 cmd5 = None
 if contract and os.path.exists(os.path.join(REPO, contract)):

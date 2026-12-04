@@ -24,7 +24,7 @@ T0=$(date -Is)
 $E GATE=$G REPRO_LOG=$RL /bin/bash -p -c "./runq.sh $L env $C" > $N/$L.log 2>&1
 rc=$?
 echo "$L exit=$rc $T0 $(date -Is) host=$(hostname) gate=$G via=login_run" >> $N/done.txt
-AR="bs_optimizer/node/after_run.sh bs_optimizer/node/mech_common.py bs_optimizer/node/runs_rows.py bs_optimizer/node/score_aborted.py bs_optimizer/node/auditlog_sync.py"
+AR="bs_optimizer/node/after_run.sh bs_optimizer/node/mech_common.py bs_optimizer/node/runs_rows.py bs_optimizer/node/score_aborted.py bs_optimizer/node/auditlog_sync.py bs_optimizer/node/debt_run.sh bs_optimizer/node/debt_check.py bs_optimizer/node/debt_extra.py bs_optimizer/bench/gate_check.py"
 # delta N3: compare each file's blob with HEAD's (git hash-object --no-filters vs rev-parse HEAD:<f>), as runq.sh's
 # same_as_head does, so index flags (assume-unchanged, skip-worktree) cannot hide an edit; an untracked file has no
 # HEAD blob.  N4: refuse if node/ holds any untracked .py (a shadow module); the scripts also run with python3 -I.
@@ -37,5 +37,6 @@ if [ $AROK = 1 ]; then
   $R/node/after_run.sh $G $L > /dev/null 2>&1 || true   # RUNS row / aborted score / AUDIT_LOG / finished.txt at once
 else
   echo "$(date -Is) after_run skipped for $G $L: after_run.sh or its scripts differ from HEAD, or node/ holds an untracked .py" >> $N/after_run.log
+    echo "DEBT_CHECK DID NOT RUN: after_run skipped for $G $L (after_run.sh or its scripts differ from HEAD, or an untracked .py in node/) $(date -Is)" >> $N/DEBT_CHECK_FAILURES.log   # M1: never a silent skip
 fi
 echo "exit=$rc" > $N/$L.done

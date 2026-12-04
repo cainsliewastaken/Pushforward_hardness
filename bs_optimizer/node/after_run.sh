@@ -14,6 +14,7 @@ G=${1:-}; L=${2:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$HERE/../.." && pwd)                        # <repo>/bs_optimizer/node -> <repo>
 N=${AFTER_RUN_NODE:-$SCRATCH/hn_logs/node}          # tests point this at a copy
+mkdir -p "$N/debt"                                  # M1: debt_check runs debt_extra --write, which writes $N/debt/
 LOG=$N/after_run.log
 {
   echo "== $(date -Is) after_run $G $L (repo $R)"

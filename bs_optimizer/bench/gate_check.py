@@ -202,6 +202,81 @@ def head_md5(rel):
     return hashlib.md5(raw).hexdigest() if p.returncode == 0 else None
 
 
+# rev8 (MACHINERY debt_extra r1, am4 fork, 2026-12-01; owner 2026-12-01, asked whether the gate should refuse a new run
+# on a task unless each earlier run has an outcome fact in knowledge: "yes"; "Everything new is a knowledge fact").
+# THE definition of "knowledge records <id>" (one place; node/debt_extra.py imports it, and debt_check r3's rule (iii)
+# uses the same file set and token test, to be replaced by this function in its next revision):
+#   knowledge FACT files = bs_optimizer/knowledge/**/*.md except knowledge/inbox/**, RUNS.md (the ledger) and the
+#   SUMMARY.md files (summaries cite facts); knowledge LINE files = those plus the knowledge gate notes *_knowledge.md.
+#   <id> is recorded when a fact file names it as a whole token (debt_check r3's token test, except that a trailing '.'
+#   that ends a sentence does not hide the id), or when a knowledge line file has a column-0 explicit answer
+#       NOT-A-RESULT: <id> | <reason>      or      NOT-NEW: <id> | <reason>
+#   (reason non-empty).  Read at HEAD (rev6 (a)): an uncommitted fact does not count.
+KANSWER = re.compile(r"^(?:NOT-A-RESULT|NOT-NEW)[ \t]*:[ \t]*([^\s|]+)[ \t]*\|[ \t]*\S", re.M)
+KROOT = B + "/knowledge/"
+
+
+def kfact_file(rel):
+    if not (rel.startswith(KROOT) and rel.endswith(".md")):
+        return False
+    return not rel[len(KROOT):].startswith("inbox/") and rel.rsplit("/", 1)[-1] not in ("RUNS.md", "SUMMARY.md")
+
+
+def kline_file(rel):
+    return kfact_file(rel) or (rel.startswith(GATES + "/notes/") and rel.endswith("_knowledge.md") and rel.count("/") == 4)
+
+
+def knowledge_record_from(texts):
+    """texts: {repo-relative path: text}. Returns (fact text, set of explicitly answered ids)."""
+    facts = "\n".join(texts[r] for r in sorted(texts) if kfact_file(r))
+    answered = set()
+    for r in sorted(texts):
+        if kline_file(r):
+            answered.update(m.group(1) for m in KANSWER.finditer(texts[r]))
+    return facts, answered
+
+
+def knowledge_cites(rec, ident):
+    facts, answered = rec
+    if ident in answered:
+        return True
+    if ident not in facts:   # fast path: no substring, no token
+        return False
+    # M1: a log name after the id still cites it ('<id>.log|.txt|.json|.out|.csv|.md'), as node/FORMAT.md and debt_check
+    # r3 define it; '<id>_try3' or '<id>.5' still does not (rev8 had dropped the log-name case)
+    return re.search(r"(?<![A-Za-z0-9_.-])%s(?=\Z|[^A-Za-z0-9_.-]|[.-](?:\Z|[^A-Za-z0-9_])|\.(?:log|txt|json|out|csv|md)\b)"
+                     % re.escape(ident), facts) is not None
+
+
+def head_texts(pred, rev="HEAD"):
+    """({rel: text} for the committed files at rev whose path satisfies pred, None) or (None, reason): one ls-tree and
+    one cat-file --batch pass (no per-file subprocess)."""
+    rc, ls = git("ls-tree", "-r", "-z", rev, "--", B + "/knowledge", GATES + "/notes")
+    if rc:
+        return None, "git ls-tree %s failed" % rev
+    want = []
+    for ent in ls.split("\0"):
+        if ent:
+            meta, path = ent.split("\t", 1)
+            if meta.split()[1] == "blob" and pred(path):
+                want.append((path, meta.split()[2]))
+    p = subprocess.Popen(["/usr/bin/git", "--no-replace-objects", "-C", REPO, "cat-file", "--batch"], stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=GENV)
+    raw, _ = p.communicate("".join(b + "\n" for _, b in want).encode())
+    out, pos = {}, 0
+    for path, blob in want:
+        nl = raw.index(b"\n", pos)
+        size = int(raw[pos:nl].split()[2])
+        out[path] = raw[nl + 1:nl + 1 + size].decode("utf-8", "replace")
+        pos = nl + 1 + size + 1
+    return out, None
+
+
+def knowledge_record(rev="HEAD"):
+    texts, e = head_texts(kline_file, rev)
+    return (None, e) if e else (knowledge_record_from(texts), None)
+
+
 def bench_state(tree):
     bad = []
     rc, t = git("rev-parse", "--verify", "-q", "HEAD:" + BENCH)
@@ -950,6 +1025,21 @@ def check(gid, label, argv, mode="gpu"):
             host = cells[7] if len(cells) > 7 else ""
             if l_ not in ran_any and l_ in rq_seen and not CPUHOST.search(host):
                 bad.append("%s has a row for %s (task %s), which runq.log knows but which never ran (a log without a run)" % (RUNSMD, l_, gid))
+        # rev8 (owner 2026-12-01: the gate refuses a new run on a task unless each earlier run has an outcome fact in
+        # knowledge, "yes"; "Everything new is a knowledge fact"): every earlier run of this task in done.txt (any exit but
+        # 77; the same set as the SCORED and RUNS-row checks, planned runs inside their PLAN window excepted) is recorded
+        # by knowledge as defined at knowledge_cites (a fact naming its label, or NOT-A-RESULT / NOT-NEW for it), at HEAD.
+        owe_k = [l_ for l_ in mine_ran if l_ not in plan_ok]
+        if owe_k:
+            krec, ke = knowledge_record()
+            if ke:
+                bad.append("runs %s are in done.txt but the knowledge record could not be read: %s" % (",".join(owe_k), ke))
+            else:
+                for l_ in owe_k:
+                    if not knowledge_cites(krec, l_):
+                        bad.append("run %s of task %s is in done.txt but no knowledge fact names it and no column-0 "
+                                   "'NOT-A-RESULT: %s | <reason>' or 'NOT-NEW: %s | <reason>' line answers it (owner "
+                                   "2026-12-01: everything new is a knowledge fact)" % (l_, gid, l_, l_))
         if run_lines(texts["code"]) != runs:
             bad.append("the code note's RUN lines differ from the active note's (the code auditor approves every command)")
         # ---- bench tree, bound by the code auditor

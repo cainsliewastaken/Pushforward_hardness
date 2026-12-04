@@ -206,7 +206,7 @@ lane_loop() {
     echo "$label exit=$rc $t0 $(date -Is) lane=$lane gpu=${gpu:-?} gate=$gid" >> $D   # v5.1: gate id (runq.sh writes its own line too)
     # wire (re-audit fix 5; delta N3, N4): after_run.sh only if it and its scripts equal HEAD by blob hash (index flags
     # cannot hide an edit) and node/ holds no untracked .py; the scripts run with python3 -I
-    local ar="bs_optimizer/node/after_run.sh bs_optimizer/node/mech_common.py bs_optimizer/node/runs_rows.py bs_optimizer/node/score_aborted.py bs_optimizer/node/auditlog_sync.py" arok=1 f h
+    local ar="bs_optimizer/node/after_run.sh bs_optimizer/node/mech_common.py bs_optimizer/node/runs_rows.py bs_optimizer/node/score_aborted.py bs_optimizer/node/auditlog_sync.py bs_optimizer/node/debt_run.sh bs_optimizer/node/debt_check.py bs_optimizer/node/debt_extra.py bs_optimizer/bench/gate_check.py" arok=1 f h
     for f in $ar; do
       h=$(git -C "$REPO" rev-parse -q --verify "HEAD:$f" 2>/dev/null) && [ "$h" = "$(git -C "$REPO" hash-object --no-filters "$REPO/$f" 2>/dev/null)" ] || arok=0
     done
@@ -215,6 +215,7 @@ lane_loop() {
       "$REPO/bs_optimizer/node/after_run.sh" "$gid" "$label" > /dev/null 2>&1 || true   # RUNS row / aborted score / AUDIT_LOG / finished.txt
     else
       echo "$(date -Is) after_run skipped for $gid $label: after_run.sh or its scripts differ from HEAD, or node/ holds an untracked .py" >> $N/after_run.log
+    echo "DEBT_CHECK DID NOT RUN: after_run skipped for $gid $label (after_run.sh or its scripts differ from HEAD, or an untracked .py in node/) $(date -Is)" >> $N/DEBT_CHECK_FAILURES.log   # M1: never a silent skip
     fi
     say "lane $lane: END $label exit=$rc"
   done

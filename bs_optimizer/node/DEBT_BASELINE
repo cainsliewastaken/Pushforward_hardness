@@ -1,0 +1,17 @@
+# debt baseline (node/debt_extra.py; FORMAT_DEBT.md "Baseline").  Items first seen before this commit (lines and files
+# present at BASELINE; done.txt runs started before its time) are BACKLOG: still owed, shown as one counted line per role
+# and kind and listed in full in $SCRATCH/hn_logs/node/debt/DEBT_<role>.backlog.txt.  Everything after it is NEW and is
+# printed item by item.  The baseline is the commit that recorded the owner's rule (38ae9e5, CHARTER appendix
+# "Knowledge records every result; open results get tasks", 2026-12-01 12:53).  It never moves; the backlog can only
+# shrink.  BACKLOG_AT_BASELINE lines: the counts at the install HEAD (debt_extra.py --baseline-counts); a larger count is reported.
+BASELINE: 38ae9e5 | 2026-12-01T12:53:14-08:00 | owner 2026-12-01: knowledge records the outcome of every run
+# counts at the staging HEAD e646ad0; the installer replaces them with --baseline-counts at the install HEAD
+BACKLOG_AT_BASELINE: theory C1 190
+BACKLOG_AT_BASELINE: theory C2 9
+BACKLOG_AT_BASELINE: closed C3 62
+BACKLOG_AT_BASELINE: closed C4 10
+BACKLOG_AT_BASELINE: active C5 54
+BACKLOG_AT_BASELINE: knowledge finding 126
+BACKLOG_AT_BASELINE: knowledge inbox 228
+BACKLOG_AT_BASELINE: knowledge run 222
+D34_SINCE: 2026-12-04T14:19:26-08:00
