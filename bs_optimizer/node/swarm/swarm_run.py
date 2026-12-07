@@ -4,26 +4,29 @@
 The gate path is unchanged: node/login_run.sh (gate_check.py --cmdstr on the committed RUN line, the lane's
 check_repro, runq with its lane lock, after_run.sh at any exit).  This file adds only the node choice, the class, the
 notice and the record.
-  GPU node   SW/gpu_node names the swarm's ONE login GPU node, never login05.  Every GPU run goes there (QN8 default:
+  GPU node   SW/gpu_node names the swarm's ONE login GPU node (any login node; owner 2026-12-07: "I dont actually want you
+             to never use login05, I just want you to pick a close to empty (or empty) node").  Every GPU run goes there (QN8 default:
              short runs too).  A run launches beside other jobs when the node's free GPU memory >= the contract's
              stated memory (nvidia-smi over ssh, 20 s timeout; unreachable -> skipped, logged, waits).  It waits when
              it does not fit.  QN8 (b), owner 2026-12-07 ("if the current login gpu is too busy you have the freedom
              to switch to an empty one"; CHARTER appendix 2026-11-29 "if the current login node gets too full, you can
              change to an emptier one. Just don't have code running on multiple login nodes"): when a BIG run (stated
              time > 5 min) does not fit, the node moves to the candidate with the most free GPU memory where it fits
-             (SW/gpu_candidates, default login01-04 and login06; never login05; never a sweep of all login nodes), but
+             (SW/gpu_candidates, default login01-06; no node excluded by name; never a sweep of all login nodes), but
              only when no swarm run launched on the old node is still live (no done.txt line yet), so one GPU node is in
              use at a time.  The move is written to SW/gpu_node ('<node> # moved from <old> ...') and SW/gpu_node.log,
              with an owner-queue line 'GPU NODE MOVED <old> -> <new>: <free MiB> ...'.  Otherwise the run waits and,
              after GPU_FULL_WAIT_MIN (30), 'GPU NODE FULL <node> <free MiB>' is posted.  Short runs (<= 5 min) never move
              the node; QN8 (a), owner 2026-12-07: a short run that does not fit on the GPU node runs on the candidate
-             with the most free GPU memory where it fits (never login05), SW/gpu_node unchanged, owner line 'SHORT RUN
+             where it fits (the emptiest), SW/gpu_node unchanged, owner line 'SHORT RUN
              ON <node>: GPU node <x> full'.  The owner may also set it: `swarm gpu-node <node> --prompt n`.
   classes    (a) a signed login-GPU run of <= 60 min, or a CPU run: notice only, under timeout 1.5 x stated time.
              (b) Slurm, an allocation, or > 60 min: owner-queue 'YES NEEDED'; waits for a bound `swarm answer` yes.
   notice     owner queue 'NOTICED <label> <node> <est>' before launch, plus common.notify() for GPU runs (QN3 default:
              queue line + notification; the notification needs SW/notify.json enabled, off by default: no push channel).
   record     SW/runs/<label>.json.
+Choosing a node (a move, or a short run off a full GPU node): the emptiest candidate where the run fits: most free
+GPU memory, lower GPU utilisation as the tie-break.
 Job fields: gate, label, lane, minutes, mem_mib, where (gpu|cpu|slurm).
 Test hooks: SWARM_NVSMI (command printing free MiB; gets the node as $1), SWARM_SSH (replaces ssh), SWARM_LOGIN_RUN.
 Usage: swarm_run.py --help | --selftest
@@ -46,12 +49,12 @@ def gpu_node():
     return w[0] if w else None
 
 
-DEFAULT_CANDIDATES = ["login01", "login02", "login03", "login04", "login06"]
+DEFAULT_CANDIDATES = ["login01", "login02", "login03", "login04", "login05", "login06"]
 
 
 def candidates():
     c = C.read_json(C.p("gpu_candidates"), None)
-    return [x for x in (c if isinstance(c, list) else DEFAULT_CANDIDATES) if x.startswith("login") and x != "login05"]
+    return [x for x in (c if isinstance(c, list) else DEFAULT_CANDIDATES) if x.startswith("login")]
 
 
 def live_runs_on(node):
@@ -73,19 +76,13 @@ def live_runs_on(node):
 
 
 def move_node(old, need, label):
-    """Pick the candidate with the most free GPU memory where `need` MiB fits; move only if the old node is idle."""
+    """Move to the emptiest candidate where `need` MiB fits; only if the old node is idle."""
     if live_runs_on(old):
         return None, "old node %s still runs %s" % (old, ",".join(live_runs_on(old)))
-    best = None
-    for n in candidates():
-        if n == old:
-            continue
-        fm = free_mib(n)
-        if fm is not None and fm >= need and (best is None or fm > best[1]):
-            best = (n, fm)
+    best = emptiest(need, exclude=(old,))
     if not best:
         return None, "no candidate node fits %d MiB" % need
-    n, fm = best
+    n, fm, _util = best
     why = "run %s needs %d MiB, %s too full" % (label, need, old)
     with open(C.p("gpu_node"), "w") as f:
         f.write("%s # moved from %s at %s: %s\n" % (n, old, C.iso(), why))
@@ -94,19 +91,43 @@ def move_node(old, need, label):
     return n, why
 
 
-def free_mib(node):
-    """Free GPU memory (MiB, max over the node's GPUs) or None if unreachable."""
+def node_state(node):
+    """(free MiB, GPU utilisation %) of the node's emptiest GPU, or None if unreachable."""
     cmd = os.environ.get("SWARM_NVSMI")
     argv = [cmd, node] if cmd else [os.environ.get("SWARM_SSH", "ssh"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", node,
-                                    "nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits"]
+                                    "nvidia-smi --query-gpu=memory.free,utilization.gpu --format=csv,noheader,nounits"]
     try:
         r = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
     except (subprocess.TimeoutExpired, OSError):
         return None
     if r.returncode:
         return None
-    vals = [int(x) for x in r.stdout.decode().split() if x.strip().isdigit()]
-    return max(vals) if vals else None
+    best = None
+    for line in r.stdout.decode().split("\n"):
+        f = [x.strip() for x in line.split(",") if x.strip()]
+        if not f or not f[0].isdigit():
+            continue
+        st = (int(f[0]), int(f[1]) if len(f) > 1 and f[1].isdigit() else 0)
+        if best is None or (st[0], -st[1]) > (best[0], -best[1]):
+            best = st
+    return best
+
+
+def free_mib(node):
+    st = node_state(node)
+    return st[0] if st else None
+
+
+def emptiest(need, exclude=()):
+    """The candidate where `need` MiB fits with the most free GPU memory, lower utilisation breaking ties."""
+    best = None
+    for n in candidates():
+        if n in exclude:
+            continue
+        st = node_state(n)
+        if st and st[0] >= need and (best is None or (st[0], -st[1]) > (best[1], -best[2])):
+            best = (n, st[0], st[1])
+    return best
 
 
 def has_yes(label):
@@ -143,7 +164,7 @@ def script_job(job):
     node = None
     if f["where"] == "gpu":
         node = gpu_node()
-        if not node or node == "login05" or not node.startswith("login"):
+        if not node or not node.startswith("login"):
             C.owner_item("gpu_node_unset", "GPU NODE UNSET or invalid (%r): set it with swarm gpu-node <node> --prompt n" % node, "gpu_node")
             return "wait", "no valid SW/gpu_node"
         fm = free_mib(node)
@@ -157,14 +178,9 @@ def script_job(job):
         if fm < int(f["mem_mib"]) and mins <= C.limits()["BIG_RUN_MIN"]:
             # QN8 (a), owner 2026-12-07: "yes, it can use another node, but only if the currently login node gpu is
             # full."  A short run that does not fit on the GPU node runs on the candidate with the most free GPU memory
-            # where it fits (never login05); SW/gpu_node does not change.
-            other = None
-            for n in candidates():
-                if n == node:
-                    continue
-                fo = free_mib(n)
-                if fo is not None and fo >= int(f["mem_mib"]) and (other is None or fo > other[1]):
-                    other = (n, fo)
+            # where it fits (the emptiest); SW/gpu_node does not change.
+            other = emptiest(int(f["mem_mib"]), exclude=(node,))
+            other = other[:2] if other else None
             if other:
                 C.owner_item("short_elsewhere", "SHORT RUN ON %s: GPU node %s full (%d MiB free, run %s needs %s MiB, %.0f min)"
                              % (other[0], node, fm, label, f["mem_mib"], mins), "short:%s" % label)

@@ -6,7 +6,7 @@ import common as C, jobq as Q, swarmd as D, swarm_run as SR
 T = _env.Tally("swarm_run")
 C.ensure_dirs(); D.load_scripts()
 os.makedirs(C.p("runs"), exist_ok=True)
-nv = os.path.join(t, "nvsmi.sh"); open(nv, "w").write('#!/bin/bash\ncase $1 in login12) echo 30000; echo 12000;; login20) echo 2000;; login21) echo 50000;; login22) echo 45000;; login05) echo 99999;; *) exit 255;; esac\n'); os.chmod(nv, 0o755)
+nv = os.path.join(t, "nvsmi.sh"); open(nv, "w").write('#!/bin/bash\ncase $1 in login12) echo 30000; echo 12000;; login20) echo 2000;; login21) echo 50000, 40;; login22) echo 45000;; login05) echo 99999;; login23) echo 50000, 5;; *) exit 255;; esac\n'); os.chmod(nv, 0o755)
 ssh = os.path.join(t, "ssh.sh"); open(ssh, "w").write('#!/bin/bash\nwhile [[ $1 == -o ]]; do shift 2; done\necho "$1" >> %s/ssh_nodes; shift; bash -c "$*"\n' % t); os.chmod(ssh, 0o755)
 lr = os.path.join(t, "login_run.sh"); open(lr, "w").write('#!/bin/bash\necho "$@ $CUDA_VISIBLE_DEVICES" >> %s/launched\n' % t); os.chmod(lr, 0o755)
 os.environ.update(SWARM_NVSMI=nv, SWARM_SSH=ssh, SWARM_LOGIN_RUN=lr)
@@ -37,9 +37,6 @@ def items(kind):
 # no GPU node set -> wait + owner item
 j = job("r_nonode", 10, 1000); r = run(j)
 T.ok(r[1] == "pending" and r[2]["not_before"] > C.now() and items("gpu_node_unset"), "GPU node unset: waits, owner item")
-open(C.p("gpu_node"), "w").write("login05\n"); Q.move(r[2], "pending", "failed", "t", result={"state": "x"})
-j = job("r_l05", 10, 1000); r = run(j)
-T.ok(r[1] == "pending" and not launched(), "login05 as GPU node refused")
 Q.move(r[2], "pending", "failed", "t", result={"state": "x"})
 # fits on the GPU node -> notice then launch there with timeout 1.5x
 open(C.p("gpu_node"), "w").write("login12\n")
@@ -67,7 +64,7 @@ T.ok(open(C.p("gpu_node")).read().strip() == "login12", "no candidate fits (defa
 Q.move(Q.find(j["id"])[2], "pending", "failed", "t", result={"state": "x"})
 # QN8 (b): a big run that does not fit moves the node, but only when no swarm run is live on the old node
 os.environ["DEBT_NODE"] = os.path.join(t, "node"); os.makedirs(os.environ["DEBT_NODE"], exist_ok=True)
-C.write_json(C.p("gpu_candidates"), ["login05", "login20", "login21", "login22"])
+C.write_json(C.p("gpu_candidates"), ["login20", "login21", "login22"])
 jm = job("r_move", 30, 40000); r = run(jm)
 T.ok(r[1] == "pending" and open(C.p("gpu_node")).read().split()[0] == "login12" and not [i for i in items("gpu_moved")], "no move while r_fit is still live on login12")
 with open(os.path.join(os.environ["DEBT_NODE"], "done.txt"), "w") as fh:
@@ -78,7 +75,12 @@ T.ok(r[1] == "done" and open(C.p("gpu_node")).read().split()[0] == "login12", "a
 r = run(jm)
 gn = open(C.p("gpu_node")).read()
 T.ok(r[1] == "done" and gn.split()[0] == "login21" and "moved from login12" in gn, "big run that does not fit: node moved to the candidate with most free memory (%s)" % gn.split()[0])
-T.ok("login05" not in gn.split()[0], "never login05 (it had the most free memory)")
+T.ok(SR.emptiest(40000)[0] == "login21", "emptiest = most free GPU memory")
+C.write_json(C.p("gpu_candidates"), ["login20", "login21", "login22", "login23"])
+T.ok(SR.emptiest(40000)[0] == "login23", "equal free memory: lower utilisation wins (login23 5% over login21 40%)")
+C.write_json(C.p("gpu_candidates"), ["login05", "login20", "login21", "login22"])
+T.ok(SR.emptiest(40000)[0] == "login05", "picks the emptiest node, login05 included when it is the emptiest")
+C.write_json(C.p("gpu_candidates"), ["login20", "login21", "login22"])
 mv = items("gpu_moved")
 T.ok(len(mv) == 1 and mv[0]["text"].startswith("GPU NODE MOVED login12 -> login21: 50000 MiB"), "one owner line for the move")
 T.ok(C.read_jsonl(C.p("gpu_node.log"))[-1]["to"] == "login21", "move recorded in gpu_node.log")
@@ -92,7 +94,7 @@ rec = C.read_json(C.p("runs", "r_sfull.json"))
 T.ok(r[1] == "done" and rec["node"] == "login21" and rec["placed"] == "short_elsewhere" and open(C.p("gpu_node")).read().split()[0] == "login12", "GPU node full: short run on login21, gpu_node unchanged (%s)" % rec["node"])
 sl = [i for i in items("short_elsewhere") if "r_sfull" in i["text"]]
 T.ok(len(sl) == 1 and sl[0]["text"].startswith("SHORT RUN ON login21: GPU node login12 full"), "one owner line for the short run")
-T.ok(rec["node"] != "login05", "never login05 for a short run")
+T.ok(rec["node"] == SR.emptiest(40000, exclude=("login12",))[0], "short run goes to the emptiest node where it fits")
 os.unlink(C.p("gpu_candidates"))
 open(C.p("gpu_node"), "w").write("login12\n")
 # unreachable node -> skipped, logged, waits

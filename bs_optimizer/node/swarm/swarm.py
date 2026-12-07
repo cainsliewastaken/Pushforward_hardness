@@ -13,7 +13,7 @@ session, used once).  A refused command changes nothing, alarms and exits 3.
   swarm fork --role R --kind K [--task T] [--write P ...] --prompt n "<owner words>"
   swarm priority --prompt n T1,T2,...         SW/PRIORITY (the list must be in the prompt verbatim)
   swarm refusal-ack <r> --prompt n "<line>"
-  swarm gpu-node <node> --prompt n            set SW/gpu_node (never login05)
+  swarm gpu-node <node> --prompt n            set SW/gpu_node (any login node)
   swarm stop --prompt n                       stop the dispatcher (Ctrl-C to tmux swarmd)
   swarm dispatcher-start --prompt n           start swarmd in tmux `swarmd` on login05
   swarm cutover M4|M5 --prompt n              M4: live for scripted jobs only; M5: all jobs, lean files removed
@@ -149,8 +149,8 @@ def main(argv):
             return 0
         if cmd == "gpu-node":
             node = a.pop(0) if a else ""
-            if not node.startswith("login") or node == "login05":
-                return refuse("gpu-node must be a login node other than login05")
+            if not node.startswith("login"):
+                return refuse("gpu-node must be a login node")
             O.bind(n, [node], what="gpu-node %s" % node)
             open(C.p("gpu_node"), "w").write(node + "\n")
             C.append_jsonl(C.p("gpu_node.log"), {"time": C.now(), "node": node, "by": "owner prompt %s" % n})
