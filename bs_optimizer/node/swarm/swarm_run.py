@@ -15,8 +15,10 @@ notice and the record.
              only when no swarm run launched on the old node is still live (no done.txt line yet), so one GPU node is in
              use at a time.  The move is written to SW/gpu_node ('<node> # moved from <old> ...') and SW/gpu_node.log,
              with an owner-queue line 'GPU NODE MOVED <old> -> <new>: <free MiB> ...'.  Otherwise the run waits and,
-             after GPU_FULL_WAIT_MIN (30), 'GPU NODE FULL <node> <free MiB>' is posted.  Short runs never move the node
-             (QN8 (a) open: strict).  The owner may also set it: `swarm gpu-node <node> --prompt n`.
+             after GPU_FULL_WAIT_MIN (30), 'GPU NODE FULL <node> <free MiB>' is posted.  Short runs (<= 5 min) never move
+             the node; QN8 (a), owner 2026-12-07: a short run that does not fit on the GPU node runs on the candidate
+             with the most free GPU memory where it fits (never login05), SW/gpu_node unchanged, owner line 'SHORT RUN
+             ON <node>: GPU node <x> full'.  The owner may also set it: `swarm gpu-node <node> --prompt n`.
   classes    (a) a signed login-GPU run of <= 60 min, or a CPU run: notice only, under timeout 1.5 x stated time.
              (b) Slurm, an allocation, or > 60 min: owner-queue 'YES NEEDED'; waits for a bound `swarm answer` yes.
   notice     owner queue 'NOTICED <label> <node> <est>' before launch, plus common.notify() for GPU runs (QN3 default:
@@ -152,6 +154,23 @@ def script_job(job):
             moved, why = move_node(node, int(f["mem_mib"]), label)
             if moved:
                 node, fm = moved, free_mib(moved) or 0
+        if fm < int(f["mem_mib"]) and mins <= C.limits()["BIG_RUN_MIN"]:
+            # QN8 (a), owner 2026-12-07: "yes, it can use another node, but only if the currently login node gpu is
+            # full."  A short run that does not fit on the GPU node runs on the candidate with the most free GPU memory
+            # where it fits (never login05); SW/gpu_node does not change.
+            other = None
+            for n in candidates():
+                if n == node:
+                    continue
+                fo = free_mib(n)
+                if fo is not None and fo >= int(f["mem_mib"]) and (other is None or fo > other[1]):
+                    other = (n, fo)
+            if other:
+                C.owner_item("short_elsewhere", "SHORT RUN ON %s: GPU node %s full (%d MiB free, run %s needs %s MiB, %.0f min)"
+                             % (other[0], node, fm, label, f["mem_mib"], mins), "short:%s" % label)
+                rec["placed"] = "short_elsewhere"
+                rec["gpu_node_at_launch"] = node
+                node, fm = other
         if fm < int(f["mem_mib"]):
             rec.setdefault("waiting_since", C.now())
             C.write_json(rec_p, rec)

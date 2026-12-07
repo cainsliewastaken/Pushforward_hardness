@@ -630,7 +630,12 @@ if _gpu_of and os.path.exists(DONE):
                 g_ = _gpu_of(w[0])
             except Exception:
                 g_ = None
-            if g_:
+            _rr = os.path.join(os.environ.get("DEBT_SW") or os.path.join(os.environ.get("SCRATCH", "/pscratch/sd/c/cainslie"), "hn_logs/swarm"), "runs", w[0] + ".json")
+            try:
+                _placed = json.load(io.open(_rr)).get("placed") if os.path.exists(_rr) else None
+            except (OSError, ValueError):
+                _placed = None
+            if g_ and _placed != "short_elsewhere":     # QN8 (a): a short run placed off the full GPU node is allowed
                 _big.append((s_, e_, h_, w[0]))
 SWDIR = os.environ.get("DEBT_SW") or os.path.join(os.environ.get("SCRATCH", "/pscratch/sd/c/cainslie"), "hn_logs/swarm")
 _gn = os.path.join(SWDIR, "gpu_node")

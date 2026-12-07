@@ -74,8 +74,7 @@ with open(os.path.join(os.environ["DEBT_NODE"], "done.txt"), "w") as fh:
     for lab in ("r_fit", "r_fit2", "r_fit3"):
         fh.write("%s exit=0 a b host=login12\n" % lab)
 js = job("r_short", 3, 40000); r = run(js)
-T.ok(r[1] == "pending" and open(C.p("gpu_node")).read().split()[0] == "login12", "a short run never moves the node (QN8 a strict)")
-Q.move(Q.find(js["id"])[2], "pending", "failed", "t", result={"state": "x"})
+T.ok(r[1] == "done" and open(C.p("gpu_node")).read().split()[0] == "login12", "a short run never moves the node (it runs elsewhere, QN8 a)")
 r = run(jm)
 gn = open(C.p("gpu_node")).read()
 T.ok(r[1] == "done" and gn.split()[0] == "login21" and "moved from login12" in gn, "big run that does not fit: node moved to the candidate with most free memory (%s)" % gn.split()[0])
@@ -84,6 +83,16 @@ mv = items("gpu_moved")
 T.ok(len(mv) == 1 and mv[0]["text"].startswith("GPU NODE MOVED login12 -> login21: 50000 MiB"), "one owner line for the move")
 T.ok(C.read_jsonl(C.p("gpu_node.log"))[-1]["to"] == "login21", "move recorded in gpu_node.log")
 T.ok(SR.gpu_node() == "login21", "gpu_node() reads the first token")
+# QN8 (a): short runs stay on the GPU node when they fit; when it is full they run elsewhere, gpu_node unchanged
+open(C.p("gpu_node"), "w").write("login12\n")
+j1 = job("r_sfit", 3, 20000); r = run(j1)
+T.ok(r[1] == "done" and C.read_json(C.p("runs", "r_sfit.json"))["node"] == "login12" and not [i for i in items("short_elsewhere") if "r_sfit" in i["text"]], "short run that fits stays on the GPU node")
+j2 = job("r_sfull", 3, 40000); r = run(j2)
+rec = C.read_json(C.p("runs", "r_sfull.json"))
+T.ok(r[1] == "done" and rec["node"] == "login21" and rec["placed"] == "short_elsewhere" and open(C.p("gpu_node")).read().split()[0] == "login12", "GPU node full: short run on login21, gpu_node unchanged (%s)" % rec["node"])
+sl = [i for i in items("short_elsewhere") if "r_sfull" in i["text"]]
+T.ok(len(sl) == 1 and sl[0]["text"].startswith("SHORT RUN ON login21: GPU node login12 full"), "one owner line for the short run")
+T.ok(rec["node"] != "login05", "never login05 for a short run")
 os.unlink(C.p("gpu_candidates"))
 open(C.p("gpu_node"), "w").write("login12\n")
 # unreachable node -> skipped, logged, waits
