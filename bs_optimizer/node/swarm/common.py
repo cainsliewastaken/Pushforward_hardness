@@ -201,3 +201,25 @@ def limits():
     d = dict(LIMITS_DEFAULT)
     d.update(read_json(p("limits.json"), {}) or {})
     return d
+
+
+def notify(text):
+    """QN3 default (owner-queue line + a notification): the notification hook point.  No push channel exists that code
+    can call without the owner (Claude's push notifications are a tool of a chat session, not a command), so this is
+    off by default.  SW/notify.json {"enabled": true, "command": ["<prog>", "<arg>", ...]} runs the command with the
+    text appended as the last argument (20 s timeout); a failure is alarmed and never blocks the run.
+    Returns "off", "sent" or "failed"."""
+    cfg = read_json(p("notify.json"), {}) or {}
+    if not cfg.get("enabled") or not cfg.get("command"):
+        return "off"
+    try:
+        r = subprocess.run(list(cfg["command"]) + [text], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
+        if r.returncode == 0:
+            append_jsonl(p("notify.log.jsonl"), {"time": now(), "text": text, "state": "sent"})
+            return "sent"
+        why = "exit %d: %s" % (r.returncode, r.stderr.decode(errors="replace")[-160:])
+    except (OSError, subprocess.TimeoutExpired, TypeError) as e:
+        why = repr(e)
+    append_jsonl(p("notify.log.jsonl"), {"time": now(), "text": text, "state": "failed", "why": why})
+    alarm("notify", "notification failed (%s): %s" % (why, text[:120]))
+    return "failed"

@@ -11,7 +11,8 @@ notice and the record.
              waiting.  Code never moves the node (QN8); the owner may: `swarm gpu-node <node> --prompt n`.
   classes    (a) a signed login-GPU run of <= 60 min, or a CPU run: notice only, under timeout 1.5 x stated time.
              (b) Slurm, an allocation, or > 60 min: owner-queue 'YES NEEDED'; waits for a bound `swarm answer` yes.
-  notice     owner queue 'NOTICED <label> <node> <est>' before launch (QN3 default: queue line).
+  notice     owner queue 'NOTICED <label> <node> <est>' before launch, plus common.notify() for GPU runs (QN3 default:
+             queue line + notification; the notification needs SW/notify.json enabled, off by default: no push channel).
   record     SW/runs/<label>.json.
 Job fields: gate, label, lane, minutes, mem_mib, where (gpu|cpu|slurm).
 Test hooks: SWARM_NVSMI (command printing free MiB; gets the node as $1), SWARM_SSH (replaces ssh), SWARM_LOGIN_RUN.
@@ -97,6 +98,8 @@ def script_job(job):
                 C.owner_item("gpu_full", "GPU NODE FULL %s %d MiB free (run %s needs %s MiB)" % (node, fm, label, f["mem_mib"]), "gpufull:%s" % label)
             return "wait", "does not fit on %s (%d < %s MiB)" % (node, fm, f["mem_mib"])
     C.owner_item("noticed", "NOTICED %s %s %.0f min" % (label, node or "cpu-local", mins), "notice:%s" % label)
+    if f["where"] == "gpu":
+        C.notify("swarm GPU run %s on %s, about %.0f min (task %s)" % (label, node, mins, f["gate"]))   # QN3; off by default
     r = subprocess.run(launch_cmd(f, node), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
     if r.returncode:
         return "error", "launch failed: %s" % r.stderr.decode(errors="replace")[-200:]
