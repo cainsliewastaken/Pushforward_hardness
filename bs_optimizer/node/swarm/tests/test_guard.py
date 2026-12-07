@@ -110,4 +110,15 @@ if os.path.exists(tg):
                        env=dict(base), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     print("SWARM_TASK_GATE (e) recorded: exit %d stdout %r" % (r.returncode, r.stdout[:120]))
     T.ok(True, "(e) swarm_task_gate behaviour recorded (exit %d)" % r.returncode)
+# item 16(h) at cutover: a recognised call records that the hooks saw the swarm env
+hook(dict(env_sw, **OWN), {"tool_name": "Read", "tool_input": {"file_path": "/x"}, "session_id": "own"})
+T.ok(C.hook_was_seen("owner", "own"), "guard records the owner session it saw")
+hook(dict(env_sw, **FORK), {"tool_name": "Read", "tool_input": {"file_path": "/x"}, "session_id": "f1"})
+T.ok(C.hook_was_seen("job", j["id"]), "guard records the fork's SWARM_JOB it saw")
+oh = '[ -n "$SWARM_JOB$SWARM_ROLE" ] || exit 0; exec python3 %s/owner.py --hook' % PKG
+j9 = Q.make("theory", "followup", source="debt:h", fields={"item": "h", "why": "w", "target": "-"}); Q.enqueue(j9); Q.move(j9, "pending", "running", "t")
+hook(dict(env_sw, SWARM_JOB=j9["id"], SWARM_ROLE="theory"), {"session_id": "f2", "prompt": "job text"}, prefix=oh)
+T.ok(C.hook_was_seen("job", j9["id"]), "UserPromptSubmit hook records a fork's SWARM_JOB")
+hook(dict(env_sw, SWARM_JOB="nojob", SWARM_ROLE="theory"), {"tool_name": "Read", "tool_input": {"file_path": "/x"}, "session_id": "f3"})
+T.ok(not C.hook_was_seen("job", "nojob"), "a leaked SWARM_JOB with no running job is not recorded as seen")
 sys.exit(T.done())

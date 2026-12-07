@@ -6,6 +6,7 @@ T = _env.Tally("cutover")
 C, Q, D, O = TS.C, TS.Q, TS.D, TS.owner
 R = os.environ["SWARM_REPO"]
 os.unlink(C.p("MODE")) if os.path.exists(C.p("MODE")) else None
+os.unlink(C.p("hooks_verified.json")) if os.path.exists(C.p("hooks_verified.json")) else None   # before the cutover
 D.load_scripts()
 TS.plan([{"match": "Housekeeping m", "write": {"bs_optimizer/knowledge/m.md": "x\n"}}])
 j = Q.make("knowledge", "housekeeping", source="tasks:x", fields={"item": "m", "target": "bs_optimizer/knowledge/m.md"}, write=["bs_optimizer/knowledge/m.md"]); Q.enqueue(j)
@@ -24,6 +25,14 @@ open(os.path.join(os.environ["SWARM_HELD"], "admins/experts/DISPATCH_theory.txt"
 O.register_token("tk"); st = O.sessions(); st["tokens"]["tk"]["sessions"] = ["s1"]; C.write_json(C.p("sessions.json"), st)
 C.append_jsonl(C.p("owner", "OWNER_LOG.jsonl"), {"n": 1, "time": C.now(), "session": "s1", "text": "go to M5 now"})
 env = dict(os.environ, SWARM_OWNER_TOKEN="tk")
+# item 16(h) at cutover: M4 needs a hook record for the owner session; without it the cutover stops loudly
+C.append_jsonl(C.p("owner", "OWNER_LOG.jsonl"), {"n": 7, "time": C.now(), "session": "s1", "text": "cutover M4 now"})
+r4 = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "swarm.py"), "cutover", "M4", "--prompt", "7"], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+T.ok(r4.returncode == 3 and b"hooks did not see the swarm env" in r4.stderr and any(i["kind"] == "hooks_blind" for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "cutover M4 stops when no hook saw the owner session")
+C.hook_seen("owner", "s1")
+C.append_jsonl(C.p("owner", "OWNER_LOG.jsonl"), {"n": 8, "time": C.now() + 0.5, "session": "s1", "text": "cutover M4 now"})
+r4 = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "swarm.py"), "cutover", "M4", "--prompt", "8"], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+T.ok(r4.returncode == 0 and (C.read_json(C.p("hooks_verified.json"), {}) or {}).get("M4"), "cutover M4 passes once a hook saw the owner session")
 PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 okj = [e for e in C.read_jsonl(C.p("jobs.jsonl")) if e.get("ev") == "end" and e.get("state") == "ok"]
 p = subprocess.run([sys.executable, os.path.join(PKG, "swarm.py"), "cutover", "M5", "--prompt", "1"], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -40,6 +49,12 @@ T.ok(not os.path.exists(os.path.join(os.environ["SWARM_HELD"], "admins/experts/D
 T.ok("Swarm-Job: cutover-M5" in subprocess.check_output(["git", "-C", R, "log", "-1", "--format=%B"]).decode(), "cutover commit carries a trailer")
 TS.run_until_idle()
 T.ok(Q.find(j["id"])[1] == "done", "M5: the waiting fork job runs end to end")
+T.ok(D.mode() == "M4" and any(i["kind"] == "hooks_blind" for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if "M5" in i["text"]), "first M5 fork without a hook record: cutover stopped, MODE back to M4, owner item")
+open(C.p("MODE"), "w").write("M5\n")
+TS.plan([{"match": "Housekeeping m2", "write": {"bs_optimizer/knowledge/m2.md": "x\n"}, "hook": True}])
+j2 = Q.make("knowledge", "housekeeping", source="tasks:x", fields={"item": "m2", "target": "bs_optimizer/knowledge/m2.md"}, write=["bs_optimizer/knowledge/m2.md"]); Q.enqueue(j2)
+TS.run_until_idle()
+T.ok(Q.find(j2["id"])[1] == "done" and D.mode() == "M5" and (C.read_json(C.p("hooks_verified.json"), {}) or {}).get("M5", {}).get("job") == j2["id"], "first M5 fork seen by a hook: verified, MODE stays M5")
 _env.commit("outside", bs_optimizer__x_md="y\n")
 import records as RC
 T.ok(len(RC.d28()) == 1, "trailer check on after the cutover")

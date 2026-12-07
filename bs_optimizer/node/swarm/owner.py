@@ -176,8 +176,17 @@ def close_item(n, answer, prompt_n):
 
 def hook(stdin_text):
     """UserPromptSubmit.  Record + display only; never blocks (exit 0)."""
-    if os.environ.get("SWARM_JOB") or os.environ.get("SWARM_ROLE") != "owner":
-        return 0                                   # forks: nothing to record
+    if os.environ.get("SWARM_JOB"):
+        try:                                       # forks: only the cutover's proof that hooks see the swarm env
+            import json as _j
+            jid = os.environ["SWARM_JOB"]
+            if any(os.path.exists(C.p("queue", r, "running", jid + ".json")) for r in C.ROLES):
+                C.hook_seen("job", jid)
+        except Exception:  # noqa: BLE001 - record only
+            pass
+        return 0
+    if os.environ.get("SWARM_ROLE") != "owner":
+        return 0
     try:
         d = json.loads(stdin_text or "{}")
         tok = os.environ.get("SWARM_OWNER_TOKEN")
@@ -193,6 +202,7 @@ def hook(stdin_text):
             if sid not in s["sessions"]:
                 s["sessions"].append(sid)
             C.write_json(SESS(), s)
+        C.hook_seen("owner", sid)
         C.append_jsonl(LOG(), {"n": next_n(), "time": C.now(), "session": sid, "text": d.get("prompt", ""),
                                "prev_assistant_question": last_assistant_question(d.get("transcript_path"))})
         n = next_n() - 1

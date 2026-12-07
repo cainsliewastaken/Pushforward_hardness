@@ -128,6 +128,8 @@ def main():
             mode = open(C.p("guard_mode")).read().strip() or "log"
         except OSError:
             pass
+        if dec != "leak":
+            C.hook_seen("job", env.get("SWARM_JOB")) if env.get("SWARM_JOB") else C.hook_seen("owner", d.get("session_id"))
         if dec == "leak":
             with open(C.p("alarms.log"), "a") as f:
                 f.write("%s %s guard env leak: %s (session %s)\n" % (C.iso(), C.host(), why, d.get("session_id")))

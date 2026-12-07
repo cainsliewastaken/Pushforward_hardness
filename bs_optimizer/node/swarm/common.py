@@ -223,3 +223,20 @@ def notify(text):
     append_jsonl(p("notify.log.jsonl"), {"time": now(), "text": text, "state": "failed", "why": why})
     alarm("notify", "notification failed (%s): %s" % (why, text[:120]))
     return "failed"
+
+
+def hook_seen(kind, ident):
+    """Record that a swarm hook ran with the swarm environment (kind 'job' + SWARM_JOB, or 'owner' + session id).
+    The cutover requires these records (owner 2026-12-07, item 16(h) verified at cutover: "Yes, skip the test")."""
+    if not ident:
+        return
+    d = p("guard_seen")
+    f = os.path.join(d, "%s_%s" % (kind, "".join(ch for ch in str(ident) if ch.isalnum() or ch in "-_.")))
+    if not os.path.exists(f):
+        os.makedirs(d, exist_ok=True)
+        with open(f, "w") as fh:
+            fh.write("%s %s\n" % (iso(), host()))
+
+
+def hook_was_seen(kind, ident):
+    return bool(ident) and os.path.exists(os.path.join(p("guard_seen"), "%s_%s" % (kind, "".join(ch for ch in str(ident) if ch.isalnum() or ch in "-_."))))

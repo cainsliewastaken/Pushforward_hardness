@@ -160,10 +160,16 @@ def main(argv):
             m = a.pop(0) if a else ""
             if m not in ("M4", "M5"):
                 return refuse("cutover wants M4 or M5")
+            # item 16(h), verified at cutover (owner 2026-12-07): the hooks must have seen the swarm environment
+            if m == "M4" and not C.hook_was_seen("owner", O.caller_session()):
+                C.owner_item("hooks_blind", "hooks did not see the swarm env: no guard/owner-hook record for this owner chat (%s); cutover M4 stopped" % O.caller_session(), "hooks_blind:M4")
+                return refuse("cutover M4 stopped: hooks did not see the swarm env (no record for owner session %s; are the hooks in ~/Pushforward_hardness/.claude/settings.local.json and the chat started with swarm owner-start?)" % O.caller_session())
             if m == "M5":
                 okj = [e for e in C.read_jsonl(C.p("jobs.jsonl")) if e.get("ev") == "end" and e.get("state") == "ok"]
                 if not okj:
                     return refuse("M5 needs one job run end to end through the live dispatcher first (M4)")
+                if not (C.read_json(C.p("hooks_verified.json"), {}) or {}).get("M4"):
+                    return refuse("M5 needs the M4 hook check (hooks_verified.json M4) first")
             O.bind(n, [m], what="cutover %s" % m)
             msg = cutover(m, int(n))
             print(msg)
@@ -201,6 +207,9 @@ def cutover(m, n):
     open(C.p("MODE"), "w").write(m + "\n")
     Q.log({"ev": "cutover", "mode": m, "prompt": n})
     if m == "M4":
+        hv = C.read_json(C.p("hooks_verified.json"), {}) or {}
+        hv["M4"] = {"owner_session": O.caller_session(), "time": C.now()}
+        C.write_json(C.p("hooks_verified.json"), hv)
         return "MODE M4: dispatcher live for scripted jobs only"
     import glob
     import json

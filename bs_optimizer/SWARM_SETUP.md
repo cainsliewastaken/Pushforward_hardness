@@ -67,7 +67,7 @@ Every run goes through the gate path, unchanged: `bench/gate_check.py --cmdstr` 
 1. The owner runs `swarm owner-start` (the owner chat). It reads `bs_optimizer/CLAUDE.md`, the owner queue and the latest handoff; it does not read the frame in full (its expert holds it).
 2. From the owner chat, with a bound prompt: `swarm dispatcher-start` (tmux `swarmd` on login05). A second dispatcher refuses to start; a stale heartbeat (older than 3 cycles) is shown at every owner turn.
 3. Experts without a calibration PASS are made and calibrated first (`node/make_expert.sh`, then `calib.py request <role> ...`); a role's jobs wait until its expert passes.
-4. Cutover from the lean-administrator setup: `swarm cutover M4` (live for scripted jobs only: no forks), then, after one job has run end to end through the dispatcher, `swarm cutover M5` (all jobs).
+4. Cutover from the lean-administrator setup: `swarm cutover M4` (live for scripted jobs only: no forks), then, after one job has run end to end through the dispatcher, `swarm cutover M5` (all jobs). Each step checks that the hooks see the swarm environment (owner, 2026-12-07, "Yes, skip the test", verifying at the switch-over instead of a separate run): `swarm cutover M4` stops, with a loud refusal and an owner-queue item "hooks did not see the swarm env", unless a hook has recorded the owner chat's session; after the first fork under M5 a hook must have recorded that job's `SWARM_JOB`, otherwise the dispatcher sets MODE back to M4 (no forks), alarms and posts the same item.
 5. Code then queues each role's debt and inbox jobs before any other new work (§0c).
 
 ## 2. Every task, every time

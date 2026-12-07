@@ -9,6 +9,9 @@ plan = json.load(open(os.environ["FAKE_PLAN"]))
 rule = next((r for r in plan if r.get("match", "") in prompt), {})
 with open(os.environ["FAKE_PLAN"] + ".calls", "a") as f:
     f.write(json.dumps({"argv": a, "job": os.environ.get("SWARM_JOB")}) + "\n")
+if rule.get("hook") and os.environ.get("SWARM_JOB"):      # simulate a hook that saw the swarm env
+    d = os.path.join(os.environ["SWARM_SW"], "guard_seen"); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "job_" + os.environ["SWARM_JOB"]), "w").write("fake\n")
 if rule.get("envdump"):
     json.dump({k: os.environ.get(k) for k in ("SWARM_JOB", "SWARM_ROLE", "CUDA_VISIBLE_DEVICES", "YDEV")}, open(rule["envdump"], "w"))
 time.sleep(rule.get("sleep", 0))

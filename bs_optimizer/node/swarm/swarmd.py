@@ -343,6 +343,24 @@ def cost_of(res):
     return {k: v for k, v in c.items() if v is not None}
 
 
+def check_first_fork(job):
+    """Item 16(h), verified at cutover (owner 2026-12-07): after the first fork under M5 a hook must have seen its
+    SWARM_JOB.  If not, the cutover stops: MODE back to M4 (no forks), alarm, owner item."""
+    if mode() != "M5" or job["kind"] in Q.SCRIPTED_KINDS:
+        return True
+    hv = C.read_json(C.p("hooks_verified.json"), {}) or {}
+    if hv.get("M5"):
+        return True
+    if C.hook_was_seen("job", job["id"]):
+        hv["M5"] = {"job": job["id"], "time": C.now()}
+        C.write_json(C.p("hooks_verified.json"), hv)
+        return True
+    open(C.p("MODE"), "w").write("M4\n")
+    C.alarm("swarmd", "hooks did not see the swarm env: no hook record for the first M5 fork %s; cutover stopped, MODE back to M4" % job["id"])
+    C.owner_item("hooks_blind", "hooks did not see the swarm env (first M5 fork %s); MODE back to M4, forks stopped" % job["id"], "hooks_blind:M5")
+    return False
+
+
 def finish(job, state, reason, cost=None, problems=None):
     """Move a running job to its end state, with retries (r1 §2b.6) and loud terminal failures."""
     lim = C.limits()
@@ -433,6 +451,7 @@ def split_batch(text, ids):
 
 
 def reap(job, others_write):
+    check_first_fork(job)
     mem = batch_of(job)
     if mem:
         return reap_batch(job, mem, others_write)
