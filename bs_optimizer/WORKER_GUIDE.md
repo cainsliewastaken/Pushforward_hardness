@@ -63,7 +63,7 @@ Any mathematics your task relies on (a formula, a bound, a stability condition, 
 1. **`closed/SUMMARY.md`:** what was closed, what was learned, and "what must not be repeated". Then `closed/README.md` for the entries (scope, why closed, code and logs).
 2. **`active/ON_HOLD_2026-11-28.md` (OH1–OH6):** these were **not** settled. They are inconclusive (one seed, a re-implemented baseline, bugs). "Tried and failed" is not the same as "on hold". Each entry says **what would settle it**; a task that touches one must meet or address those conditions.
 3. **`STATUS.json` histories:** where an item has been, and why. Before proposing to move anything between directories, check the stuck-loop rule (charter §8, rubric R-H14). A return that brings nothing new is not made; a return with new evidence is normal.
-4. **`active/` tasks A1–A6 and their files:** is someone already doing it? If so, coordinate through the main agent; do not duplicate it.
+4. **`active/` tasks A1–A6 and their files:** is someone already doing it? If so, coordinate through an outbound request (it becomes a job for that task's role); do not duplicate it.
 
 **If your approach was tried before:**
 - state which entry it is;
