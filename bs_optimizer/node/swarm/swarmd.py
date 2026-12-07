@@ -144,9 +144,10 @@ def acquire_identity():
         C.alarm("swarmd", "second dispatcher refused: SW/swarmd.lock is held")
         return False
     hb = C.read_json(C.p("heartbeat"), {}) or {}
-    pid = C.read_json(C.p("swarmd.pid"), {}) or {}
-    if hb and C.now() - hb.get("time", 0) < 3 * C.limits()["CYCLE_S"] and pid.get("host") != C.host():
-        C.alarm("swarmd", "second dispatcher refused: heartbeat %.0f s old from %s" % (C.now() - hb["time"], pid.get("host")))
+    # same host: the flock above already decides (a killed dispatcher releases it); another host: a fresh heartbeat
+    # from there means a live dispatcher we cannot see, so refuse
+    if hb and hb.get("host") and hb.get("host") != C.host() and C.now() - hb.get("time", 0) < 3 * C.limits()["CYCLE_S"]:
+        C.alarm("swarmd", "second dispatcher refused: heartbeat %.0f s old from %s" % (C.now() - hb["time"], hb.get("host")))
         return False
     C.write_json(C.p("swarmd.pid"), C.me())
     return True
@@ -543,7 +544,10 @@ def commit_job(job):
         return True
     if any(w.startswith("bs_optimizer/CHARTER.md") for w in changed) and any("audit_calibration/" in w for w in changed):
         return "CHARTER.md and audit_calibration/ in one commit (A29)"
-    env = dict(os.environ, COMMIT_OWN_REPO=C.repo(),
+    lock = os.path.join(C.repo(), ".git", "index.lock")
+    if os.path.exists(lock) and C.now() - os.path.getmtime(lock) > 600:
+        C.alarm("swarmd", "stale .git/index.lock (%.0f s old; a killed git?): commits wait until it is removed by hand" % (C.now() - os.path.getmtime(lock)))
+    env = dict(os.environ, COMMIT_OWN_REPO=C.repo(), COMMIT_OWN_TRIES=os.environ.get("COMMIT_OWN_TRIES", "3"),
                COMMIT_OWN_TRAILERS="Swarm-Job: %s\nSwarm-Role: %s" % (job["id"], job["role"]))
     msg = "bs_optimizer: %s %s %s (swarm job %s)" % (job["role"], job["kind"], job["task"], job["id"])
     co = os.path.join(C.bso(), "node/commit_own.sh")

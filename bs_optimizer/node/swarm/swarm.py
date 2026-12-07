@@ -168,15 +168,23 @@ def main(argv):
             msg = cutover(m, int(n))
             print(msg)
             return 0
-        if cmd == "stop":
-            O.bind(n, [], what="stop")
-            subprocess.call(["ssh", "login05", "tmux send-keys -t swarmd C-c"], timeout=30)
-            print("STOP sent (Ctrl-C to tmux swarmd on login05)")
+        if cmd in ("stop", "dispatcher-start"):
+            host = os.environ.get("SWARM_DISPATCH_HOST", "login05")
+            if cmd == "stop":
+                sh = "tmux send-keys -t swarmd C-c"
+            else:
+                sh = "tmux new-session -d -s swarmd 'python3 %s --loop'" % os.path.join(HERE, "swarmd.py")
+            O.bind(n, [], what=cmd)
+            try:
+                rc = subprocess.call([os.environ.get("SWARM_SSH", "ssh"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, sh],
+                                     timeout=60)
+            except (subprocess.TimeoutExpired, OSError) as e:
+                rc = "%r" % e
+            if rc != 0:
+                return refuse("%s: %s unreachable or tmux failed (%s); nothing changed; prompt %s is used, run again with a new prompt"
+                              % (cmd, host, rc, n))
+            print("%s done on %s" % (cmd.upper(), host))
             return 0
-        if cmd == "dispatcher-start":
-            O.bind(n, [], what="dispatcher-start")
-            sh = "tmux new-session -d -s swarmd 'python3 %s --loop'" % os.path.join(HERE, "swarmd.py")
-            return subprocess.call(["ssh", "login05", sh], timeout=60)
     except O.BindError as e:
         return refuse("%s: %s" % (cmd, e))
     return refuse("unknown command %s" % cmd)
