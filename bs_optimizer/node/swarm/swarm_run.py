@@ -7,8 +7,16 @@ notice and the record.
   GPU node   SW/gpu_node names the swarm's ONE login GPU node, never login05.  Every GPU run goes there (QN8 default:
              short runs too).  A run launches beside other jobs when the node's free GPU memory >= the contract's
              stated memory (nvidia-smi over ssh, 20 s timeout; unreachable -> skipped, logged, waits).  It waits when
-             it does not fit; after GPU_FULL_WAIT_MIN (30) it posts 'GPU NODE FULL <node> <free MiB>' and keeps
-             waiting.  Code never moves the node (QN8); the owner may: `swarm gpu-node <node> --prompt n`.
+             it does not fit.  QN8 (b), owner 2026-12-07 ("if the current login gpu is too busy you have the freedom
+             to switch to an empty one"; CHARTER appendix 2026-11-29 "if the current login node gets too full, you can
+             change to an emptier one. Just don't have code running on multiple login nodes"): when a BIG run (stated
+             time > 5 min) does not fit, the node moves to the candidate with the most free GPU memory where it fits
+             (SW/gpu_candidates, default login01-04 and login06; never login05; never a sweep of all login nodes), but
+             only when no swarm run launched on the old node is still live (no done.txt line yet), so one GPU node is in
+             use at a time.  The move is written to SW/gpu_node ('<node> # moved from <old> ...') and SW/gpu_node.log,
+             with an owner-queue line 'GPU NODE MOVED <old> -> <new>: <free MiB> ...'.  Otherwise the run waits and,
+             after GPU_FULL_WAIT_MIN (30), 'GPU NODE FULL <node> <free MiB>' is posted.  Short runs never move the node
+             (QN8 (a) open: strict).  The owner may also set it: `swarm gpu-node <node> --prompt n`.
   classes    (a) a signed login-GPU run of <= 60 min, or a CPU run: notice only, under timeout 1.5 x stated time.
              (b) Slurm, an allocation, or > 60 min: owner-queue 'YES NEEDED'; waits for a bound `swarm answer` yes.
   notice     owner queue 'NOTICED <label> <node> <est>' before launch, plus common.notify() for GPU runs (QN3 default:
@@ -19,6 +27,7 @@ Test hooks: SWARM_NVSMI (command printing free MiB; gets the node as $1), SWARM_
 Usage: swarm_run.py --help | --selftest
 """
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -29,10 +38,58 @@ import common as C  # noqa: E402
 
 def gpu_node():
     try:
-        n = open(C.p("gpu_node")).read().strip()
+        w = open(C.p("gpu_node")).read().split()
     except OSError:
         return None
-    return n or None
+    return w[0] if w else None
+
+
+DEFAULT_CANDIDATES = ["login01", "login02", "login03", "login04", "login06"]
+
+
+def candidates():
+    c = C.read_json(C.p("gpu_candidates"), None)
+    return [x for x in (c if isinstance(c, list) else DEFAULT_CANDIDATES) if x.startswith("login") and x != "login05"]
+
+
+def live_runs_on(node):
+    """Labels launched by the swarm on `node` with no done.txt line yet (still running)."""
+    done = ""
+    try:
+        done = open(os.path.join(os.environ.get("DEBT_NODE") or os.path.join(C.SCRATCH, "hn_logs/node"), "done.txt")).read()
+    except OSError:
+        pass
+    out = []
+    for fn in os.listdir(C.p("runs")) if os.path.isdir(C.p("runs")) else []:
+        if not fn.endswith(".json") or fn.startswith("nodes"):
+            continue
+        r = C.read_json(C.p("runs", fn), {}) or {}
+        lab = fn[:-5]
+        if r.get("launched") and r.get("node") == node and not re.search(r"^%s exit=" % re.escape(lab), done, re.M):
+            out.append(lab)
+    return out
+
+
+def move_node(old, need, label):
+    """Pick the candidate with the most free GPU memory where `need` MiB fits; move only if the old node is idle."""
+    if live_runs_on(old):
+        return None, "old node %s still runs %s" % (old, ",".join(live_runs_on(old)))
+    best = None
+    for n in candidates():
+        if n == old:
+            continue
+        fm = free_mib(n)
+        if fm is not None and fm >= need and (best is None or fm > best[1]):
+            best = (n, fm)
+    if not best:
+        return None, "no candidate node fits %d MiB" % need
+    n, fm = best
+    why = "run %s needs %d MiB, %s too full" % (label, need, old)
+    with open(C.p("gpu_node"), "w") as f:
+        f.write("%s # moved from %s at %s: %s\n" % (n, old, C.iso(), why))
+    C.append_jsonl(C.p("gpu_node.log"), {"time": C.now(), "from": old, "to": n, "free_mib": fm, "why": why, "by": "swarm_run (QN8 b)"})
+    C.owner_item("gpu_moved", "GPU NODE MOVED %s -> %s: %d MiB free (%s)" % (old, n, fm, why), "moved:%s:%s:%s" % (old, n, label))
+    return n, why
 
 
 def free_mib(node):
@@ -91,6 +148,10 @@ def script_job(job):
         if fm is None:
             C.append_jsonl(C.p("runs", "nodes.log.jsonl"), {"time": C.now(), "node": node, "state": "unreachable"})
             return "wait", "GPU node %s unreachable (skipped, logged)" % node
+        if fm < int(f["mem_mib"]) and mins > C.limits()["BIG_RUN_MIN"]:
+            moved, why = move_node(node, int(f["mem_mib"]), label)
+            if moved:
+                node, fm = moved, free_mib(moved) or 0
         if fm < int(f["mem_mib"]):
             rec.setdefault("waiting_since", C.now())
             C.write_json(rec_p, rec)
