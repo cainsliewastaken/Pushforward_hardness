@@ -41,10 +41,10 @@ bad(lambda j: j.update(deps="a"), "deps")
 bad(lambda j: j.update(batchable=True), "batchable on audit")
 bad(lambda j: j.update(result={"state": "ok"}), "result on pending")
 # mixed CHARTER + audit_calibration in one job (refused even for an allowed kind)
-m = Q.make("coordinator", "owner_reply_record", source="owner:3", fields={"item": "Q1", "quote": "yes"},
+m = Q.make("coordinator", "owner_reply_record", source="owner:3", fields={"item": "Q1", "quote": "yes", "context": "Q: ok?"},
            write=["bs_optimizer/CHARTER.md", "bs_optimizer/audit_calibration/c.md"])
 T.ok("reserved" in (Q.check(m) or "") or "one write set" in (Q.check(m) or ""), "CHARTER+audit_calibration refused")
-ok = Q.make("coordinator", "owner_reply_record", source="owner:3", fields={"item": "Q1", "quote": "yes"}, write=["bs_optimizer/CHARTER.md"])
+ok = Q.make("coordinator", "owner_reply_record", source="owner:3", fields={"item": "Q1", "quote": "yes", "context": "Q: ok?"}, write=["bs_optimizer/CHARTER.md"])
 T.ok(Q.check(ok) is None, "owner_reply_record may write CHARTER: %s" % Q.check(ok))
 cc = Q.make("coordinator", "calib_case", source="calib:FL3", fields={"item": "FL3", "target": "x"}, read=["bs_optimizer/audit_calibration/*"],
             write=["bs_optimizer/audit_calibration/c9.md", "held/calib_keys/c9.key"])
