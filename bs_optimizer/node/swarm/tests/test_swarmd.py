@@ -159,14 +159,14 @@ for j in Q.jobs(None, "pending"):
 # 8. stale expert -> update job; no fork launches; update names no FAILURES.md while a calib case is pending
 os.makedirs(C.p("calib_pending"), exist_ok=True); open(C.p("calib_pending", "theory"), "w").write("case\n")
 _env.commit("rules", bs_optimizer__CHARTER_md="# CHARTER\nrule 2\n", bs_optimizer__SWARM_SETUP_md="x\n")
-os.rename(os.path.join(R, "bs_optimizer/CHARTER_md"), os.path.join(R, "bs_optimizer/CHARTER.md")); os.rename(os.path.join(R, "bs_optimizer/SWARM_SETUP_md"), os.path.join(R, "bs_optimizer/SWARM_SETUP.md"))
+os.makedirs(os.path.join(R, "bs_optimizer/compact"), exist_ok=True); os.rename(os.path.join(R, "bs_optimizer/CHARTER_md"), os.path.join(R, "bs_optimizer/compact/CHARTER.compact.md")); os.rename(os.path.join(R, "bs_optimizer/SWARM_SETUP_md"), os.path.join(R, "bs_optimizer/compact/SWARM_SETUP.compact.md"))
 os.makedirs(os.path.join(R, "bs_optimizer/theory"), exist_ok=True)
 open(os.path.join(R, "bs_optimizer/theory/FAILURES.md"), "w").write("fl\n")
 h1 = _env.commit("rules2")
-_env.commit("rules3", bs_optimizer__AUDIT_RUBRIC_md="r\n"); os.rename(os.path.join(R, "bs_optimizer/AUDIT_RUBRIC_md"), os.path.join(R, "bs_optimizer/AUDIT_RUBRIC.md")); h2 = _env.commit("rules3b")
+_env.commit("rules3", bs_optimizer__AUDIT_RUBRIC_md="r\n"); os.rename(os.path.join(R, "bs_optimizer/AUDIT_RUBRIC_md"), os.path.join(R, "bs_optimizer/compact/AUDIT_RUBRIC.compact.md")); h2 = _env.commit("rules3b")
 plan([{"match": "Housekeeping s1", "write": {"bs_optimizer/active/s1.md": "x\n"}},
-      {"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/CHARTER.md bs_optimizer/SWARM_SETUP.md bs_optimizer/AUDIT_RUBRIC.md" % h2,
-       "reads": ["bs_optimizer/CHARTER.md", "bs_optimizer/SWARM_SETUP.md", "bs_optimizer/AUDIT_RUBRIC.md"]}])
+      {"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/compact/CHARTER.compact.md bs_optimizer/compact/SWARM_SETUP.compact.md bs_optimizer/compact/AUDIT_RUBRIC.compact.md" % h2,
+       "reads": ["bs_optimizer/compact/CHARTER.compact.md", "bs_optimizer/compact/SWARM_SETUP.compact.md", "bs_optimizer/compact/AUDIT_RUBRIC.compact.md"]}])
 js = mk("theory", "housekeeping", ["bs_optimizer/active/s1.md"], item="s1")
 D.ensure_updates()
 ups = [j for j in Q.jobs("theory", "pending") if j["kind"] == "update"]
@@ -184,13 +184,13 @@ T.ok(uc and "--fork-session" not in uc[0]["argv"], "update resumes the expert it
 T.ok(D.rstate()[EXP["theory"]].get("context_tokens") == 50010, "expert context size recorded at UPDATE")
 T.ok(Q.find(js["id"])[1] == "done", "fork launched after the update")
 # 9. update ack without the Reads: bad_form
-_env.commit("r4", bs_optimizer__WORKER_GUIDE_md="w\n"); os.rename(os.path.join(R, "bs_optimizer/WORKER_GUIDE_md"), os.path.join(R, "bs_optimizer/WORKER_GUIDE.md")); h3 = _env.commit("r4b")
-plan([{"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/WORKER_GUIDE.md" % h3, "reads": []}])
+_env.commit("r4", bs_optimizer__WORKER_GUIDE_md="w\n"); os.rename(os.path.join(R, "bs_optimizer/WORKER_GUIDE_md"), os.path.join(R, "bs_optimizer/compact/WORKER_GUIDE.compact.md")); h3 = _env.commit("r4b")
+plan([{"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/compact/WORKER_GUIDE.compact.md" % h3, "reads": []}])
 D.ensure_updates(); u2 = [j for j in Q.jobs("theory", "pending") if j["kind"] == "update"][0]
 D.cycle(0); time.sleep(0.4); reap_only()
 T.ok(Q.find(u2["id"])[1] == "pending" and Q.find(u2["id"])[2]["attempts"] == 1, "UPDATED without Reads is bad_form")
 # 10. fork requested during update waits; update requested while a fork runs waits
-plan([{"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/WORKER_GUIDE.md" % h3, "reads": ["bs_optimizer/WORKER_GUIDE.md"], "sleep": 4.0},
+plan([{"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/compact/WORKER_GUIDE.compact.md" % h3, "reads": ["bs_optimizer/compact/WORKER_GUIDE.compact.md"], "sleep": 4.0},
       {"match": "Housekeeping w", "write": {"bs_optimizer/active/w.md": "x\n"}, "sleep": 1.0}])
 D.cycle(0)
 jw = mk("theory", "housekeeping", ["bs_optimizer/active/w.md"], item="w1")

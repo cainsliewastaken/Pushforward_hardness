@@ -178,7 +178,21 @@ def dguard(out):
                         "SW/guard.log.jsonl"))
 
 
-ROWS = [dguard, d16, d17, d18, d19, d21, d23, d24, d26, d27, d29, d30]
+def dcompact(out):
+    """The experts' compact rule files must be rebuilt when their full file changes (FROM md5)."""
+    import hashlib
+    for n in ("CHARTER", "SWARM_SETUP", "AUDIT_RUBRIC", "WORKER_GUIDE"):
+        cp = os.path.join(C.bso(), "compact", n + ".compact.md")
+        if not os.path.exists(cp):
+            continue
+        m = re.search(r"^FROM: %s\.md md5 ([0-9a-f]{32})" % n, open(cp, encoding="utf-8").read(), re.M)
+        full = os.path.join(C.bso(), n + ".md")
+        if not m or not os.path.exists(full) or hashlib.md5(open(full, "rb").read()).hexdigest() != m.group(1):
+            out.append(("coordinator", "COMPACT-stale-%s" % n, "%s.compact.md is not built from the current %s.md: rebuild it and pass node/swarm/compact_check.py" % (n, n),
+                        "bs_optimizer/compact/%s.compact.md" % n))
+
+
+ROWS = [dcompact, dguard, d16, d17, d18, d19, d21, d23, d24, d26, d27, d29, d30]
 
 
 def collect():

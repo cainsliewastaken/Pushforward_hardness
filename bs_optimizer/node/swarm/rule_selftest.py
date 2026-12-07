@@ -60,12 +60,12 @@ def p_update_list():
     h0 = C.head()
     os.makedirs(os.path.join(r, "bs_optimizer/theory"), exist_ok=True)
     open(os.path.join(r, "bs_optimizer/theory/FAILURES.md"), "w").write("x")
-    open(os.path.join(r, "bs_optimizer/CHARTER.md"), "a").write("new rule\n")
+    os.makedirs(os.path.join(r, "bs_optimizer/compact"), exist_ok=True); open(os.path.join(r, "bs_optimizer/compact/CHARTER.compact.md"), "a").write("new rule\n")
     os.makedirs(os.path.join(r, "bs_optimizer/theory/audit_calibration"), exist_ok=True)
     open(os.path.join(r, "bs_optimizer/theory/CASES.md"), "w").write("x")
     _env.commit("rules")
     fs = D.stale_files("theory", h0)
-    ok = "bs_optimizer/CHARTER.md" in fs and not any("FAILURES" in f or "CASES" in f for f in fs)
+    ok = "bs_optimizer/compact/CHARTER.compact.md" in fs and not any("FAILURES" in f or "CASES" in f for f in fs)
     return ok, "update list %s" % fs
 
 
