@@ -81,6 +81,7 @@ A constant is a FAIL when (a) the theory or a fact in `knowledge/` gives its val
 **R-H9. Closing.**
 - A move to `closed/` meets all five conditions of charter §8, including the owner's explicit approval. The exceptions are owner-rejected plans and charter-rule consequences (§8).
 - A negative result from one seed, one state, an untuned baseline or a bugged setup is a fact with caveats, not a closure.
+- When a closure fails this check, the item goes back on hold: the audit says so for each item and states what would settle it, which goes into an `active/` entry and the item's line in `closed/INDEX.md`.
 - **Worked example (FAIL):** six directions closed on one-seed results with a known bug and an untuned baseline.
 
 **R-H10. Compute.**
