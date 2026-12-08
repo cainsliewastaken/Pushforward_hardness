@@ -1,35 +1,20 @@
 # The per-flop derivation
 
 
-**This header outranks the text below.**
 
 
 **Checked** independently, with numerical checks (record in `history/`).
 
 
-## Status of each item
-| Item | Status |
-|---|---|
-| Definition 1 (per-step efficiency ε = Δ/c), §0 | merged [definition]; the training reading is [model: stationary per-step decrease] (BEST_STEP L191) |
-| Prop. 1.1, Cor. 1.2 | merged [exact for Φ₁; pointwise]. **A1:** Cor. 1.2 needs the estimate in the form ĝ = ΨᵀÊ/n (squared error); for other ĝ, ê_k := v_kᵀ(Ψ-preimage) is defined on range(Ψᵀ) only. |
-| Prop. 1.3 | merged [exact for Φ₁; pointwise; (H1) for x]. **A2:** "𝔼X = 0 when 𝔼[η | x] = 0" is replaced by "𝔼X = 0 when 𝔼[η | x, P̃] = 0, i.e. the operator P̃ (and any scale) is fixed before the reading (predictable) and the reading is conditionally unbiased". If P̃ or the scale is read on the same batch, 𝔼X ≠ 0 (audit check: 3.09 ± 0.02). The information term is in the step's own metric P̃GP̃ (with a predictable scale s: s²P̃GP̃), and the operator term is at the true x, so no information enters O. |
-| Prop. 1.4 | merged [exact for Φ₁ with P̃ = G⁺; squared error; any law with 𝔼|E|² < ∞]. **A3:** the closing remark's Theorem-12 form 𝔼Var = σ²ς²/(σ² + ς²) needs Theorem 12's full hypothesis (𝔼[e_k | 𝓘] depends on 𝓘 only through ê_k and is affine in it), not only affinity. |
-| Prop. 1.5 (telescoped shortfall) | **Superseded by Prop. 1.5 (revised), merged in the Stages 3–5 section below** (tm5, 2026-11-30). The finding that kept it out:  J̄ (Theorem 9, a function of a step chosen from 𝓘) is evaluated at target-dependent steps (d_op = −P̃x, d_GN = −G⁺x), where it is not the expected objective of those steps; and the term named "region at order 1", J̄(d_GN) − J̄(d_(1)), mixes information (x against ḡ) with region. Fix for the deriver: write the chain in J with full-data d_(1), d_(k), d_B (Theorem 10.4; the bench reference d*, charter §2), or insert −G⁺ḡ between −G⁺x and d_(1) and name each term accordingly. |
-| §3 items 1–3, §4 O1-a, O1-c | merged; item 1's "every information source" is under A2's predictable-operator hypothesis |
-| Lemma 2.0, Prop. 2.2 | merged [exact under H_aff]. **A3** applies: H_aff = Theorem 12's full hypothesis per mode (only through the mode's own reading, affine). Without it Lemma 2.0's general form is law-free as stated. |
-| Theorem 2.1 | merged [exact for ε(b) = Δ₁(b)/(3F(b + c₀)) under H_aff and the exact operator; cost 3F per base batch, FL1 §2]. Proofs re-derived: pseudo-concavity (concave increasing over positive affine), b² = r c₀, the general equation, the b → 0⁺ sign. |
-| Props. 2.3, 2.4 | merged. **A4:** Theorem 5W(b)'s excess formula needs S invertible (else K on range(S)). **A5:** the memory price is state memory per parameter: per-direction gains +2 weight-sized vectors (plus the transported prior's state, DESIGN M2, if used); pooled O(1) per tensor. |
-| §4 (CE) | merged as stated (weight-space form; affine model labelled [truncation: Theorem 13 at m = 1]) |
-| §5 O2-a | merged. **A6:** the MSE gains cited (OH1 v4, 0.3–0.4) are the object of the open MSEgap miss (OH1v4MSE_theory.md; MSEgap_theory.md) and are not to be used as a reading of r on MSE until MSEgap is scored with its R-H2b diagnosis. |
 
-**Reading rule for every stage-1/2 quantity (A7, from ESTIMATORS E10 "For contracts").** Δ₁, I, O, X, b* and Lemma 2.0 drop R (R dropped, order 1, kernel at θ, L22). They are read as one-step decreases only at steps where the order-1 step is inside R and the cap does not bind; where it binds (OH1 v4 MSE: 77–93 of the first 99 steps; CE: 27 of 600, all k ≤ 100; facts, 1–2 seeds, preliminary) the step is the minimiser on [0, ρ(u)) (E10 item 2) and these formulas are properties of the model, not of the loss.
+**Reading rule for every stage-1/2 quantity (ESTIMATORS E10).** Δ₁, I, O, X, b* and Lemma 2.0 drop R (R dropped, order 1, kernel at θ, L22). They are read as one-step decreases only at steps where the order-1 step is inside R and the cap does not bind; where it binds (OH1 v4 MSE: 77–93 of the first 99 steps; CE: 27 of 600, all k ≤ 100; facts, 1–2 seeds, preliminary) the step is the minimiser on [0, ρ(u)) (E10 item 2) and these formulas are properties of the model, not of the loss.
 
-**A8 (scope).** Every result here is one step at one state (BEST_STEP L191); none ranks optimizers over training. Squared-error mode forms do not carry to cross-entropy (L189).
+**Scope.** Every result here is one step at one state (BEST_STEP L191); none ranks optimizers over training. Squared-error mode forms do not carry to cross-entropy (L189).
 
 
 ---
 
-# Stage 1 (corrections in the header; its Prop. 1.5 is superseded by the revised Prop. 1.5 under Stages 3–5)
+# Stage 1 (its Prop. 1.5 is superseded by the revised Prop. 1.5 under Stages 3–5)
 
 # Derivation stage 1: the per-flop objective and the exact split of a step's shortfall
 
@@ -58,17 +43,18 @@ the expectation over the joint law of the targets and 𝓘 (BEST_STEP Theorem 10
   −Φ₁(−G⁺ĝ) = ½ xᵀG⁺x − ½ ηᵀG⁺η.
 *Proof.* For symmetric A: xᵀAĝ − ½ĝᵀAĝ = ½xᵀAx − ½(ĝ − x)ᵀA(ĝ − x); put A = G⁺. ∎ (Checked: `check_stage12_output.txt` line 1, difference 4e-14.)
 
-**Corollary 1.2 (in kernel modes; squared error) [exact for Φ₁].** With K's modes v_k (v_kᵀv_l/n = δ_kl), e_k = v_kᵀE/n the true mode error and ê_k the step's estimate of it (ĝ = Ψᵀ Ê/n),
+**Corollary 1.2 (in kernel modes; squared error) [exact for Φ₁].** With K's modes v_k (v_kᵀv_l/n = δ_kl), e_k = v_kᵀE/n the true mode error and ê_k the step's estimate of it, for an estimate of the form ĝ = Ψᵀ Ê/n (squared error; for any other ĝ, ê_k := v_kᵀ(Ψ-preimage of ĝ) is defined on range(Ψᵀ) only),
   −Φ₁(−G⁺ĝ) = ½ Σ_{λ_k>0} [ e_k² − (ê_k − e_k)² ].
 *Proof.* DESIGN O1: x·φ̂_k = √λ_k e_k, so xᵀG⁺x = Σ e_k² and likewise for η. ∎
 - **Reading.** At order 1 with the exact operator, every fitted mode's estimation error costs the same, whatever its eigenvalue; the eigenvalue enters only through the operator. A mode adds to the decrease exactly when its estimate's squared error is below its true error energy. Modes with λ_k = 0 are not moved (least norm; BEST_STEP Theorem 5.6, Theorem 6.1 at order 1).
 - For cross-entropy the per-mode form is not proved (BEST_STEP §8 L189); Proposition 1.1 holds in weight space with G the order-2 CE G.
 
-**Proposition 1.3 (general operator: information, operator, interaction) [exact for Φ₁; pointwise].** For any symmetric PSD P̃, with D₁ = ½xᵀG⁺x (the order-1 full-information decrease),
+**Proposition 1.3 (general operator: information, operator, interaction) [exact for Φ₁; pointwise; (H1) for x].** For any symmetric PSD P̃, with D₁ = ½xᵀG⁺x (the order-1 full-information decrease),
   −Φ₁(−P̃ĝ) = D₁ − I(η) − O(P̃) − X(η, P̃),
   I = ½ηᵀP̃GP̃η (information), O = ½xᵀ(P̃ − G⁺)G(P̃ − G⁺)x (operator), X = ηᵀP̃G(P̃ − G⁺)x (interaction).
 *Proof.* DESIGN O3 with x for ḡ: Φ₁(d) − Φ₁(d_GN) = ½‖d − d_GN‖²_G; d̂ − d_GN = −P̃η − (P̃ − G⁺)x; expand. ∎ (Checked: line 2, difference 3e-14.)
-- 𝔼X = 0 when 𝔼[η | x] = 0: true for a fresh batch gradient read at weights fixed before the batch (BEST_STEP Theorem 11, "for fixed targets ... unbiased"; ESTIMATORS E1). It is **not** zero for a memory estimate whose error is correlated with x (a biased prior; ESTIMATORS E5, MEMORY_GAIN L60 hypothesis not shown) — then X is a measured quantity.
+- 𝔼X = 0 when 𝔼[η | x, P̃] = 0, that is, when the operator P̃ (and any scale) is fixed before the reading (predictable) and the reading is conditionally unbiased: true for a fresh batch gradient read at weights fixed before the batch, with P̃ fixed before it (BEST_STEP Theorem 11, "for fixed targets ... unbiased"; ESTIMATORS E1). If P̃ or the scale is read on the same batch, 𝔼X ≠ 0 (numerical check: 3.09 ± 0.02). It is **not** zero for a memory estimate whose error is correlated with x (a biased prior; ESTIMATORS E5, MEMORY_GAIN §1's hypothesis H_aff not shown) — then X is a measured quantity.
+- The information term is in the step's own metric P̃GP̃ (with a predictable scale s: s²P̃GP̃), and the operator term is at the true x, so no information enters O.
 - With P̃ = G⁺: O = X = 0 and I = ½ηᵀG⁺η (Proposition 1.1).
 - With a scalar scale s along u = −P̃ĝ, the best s for Φ₁ is O4's η* and the kept fraction is cos²_G(u, d_GN) (ESTIMATORS E11); Proposition 1.3 is the s = 1 case.
 
@@ -76,24 +62,24 @@ the expectation over the joint law of the targets and 𝓘 (BEST_STEP Theorem 10
   Δ₁(G⁺, ē) := 𝔼[−Φ₁] = ½ Σ_{λ_k>0} ( 𝔼e_k² − 𝔼 Var(e_k | 𝓘) ),
 and for any other estimate ê_k(𝓘), 𝔼(ê_k − e_k)² = 𝔼(ê_k − ē_k)² + 𝔼 Var(e_k | 𝓘), so ē minimises the information loss among all functions of 𝓘.
 *Proof.* Corollary 1.2 and the law of total variance; the cross term 𝔼[(ê − ē)(ē − e)] = 0 because ê − ē is 𝓘-measurable and 𝔼[ē − e | 𝓘] = 0. ∎ (Checked on a skewed law with Student-t reading noise: line 7.)
-- This is BEST_STEP Theorem 10 restated at order 1 with the loss of every estimate written as one number: **the information part of a step's shortfall is half the total mean-square error, over fitted kernel modes, of its estimate of the true mode errors.** No distributional form enters (L23). Under Theorem 12's affine hypothesis, 𝔼Var(e_k | 𝓘) = σ_k²ς_k²/(σ_k² + ς_k²) (Theorem 12; that form is Theorem 13's degree-1 truncation, MEMORY_GAIN A1).
+- This is BEST_STEP Theorem 10 restated at order 1 with the loss of every estimate written as one number: **the information part of a step's shortfall is half the total mean-square error, over fitted kernel modes, of its estimate of the true mode errors.** No distributional form enters (L23). Under Theorem 12's full hypothesis (𝔼[e_k | 𝓘] depends on 𝓘 only through ê_k and is affine in it), 𝔼Var(e_k | 𝓘) = σ_k²ς_k²/(σ_k² + ς_k²) (Theorem 12; that form is Theorem 13's degree-1 truncation, MEMORY_GAIN §1).
 
-**Proposition 1.5** — superseded; see **Prop. 1.5 (revised)** in the Stages 3–5 section below (the earlier text evaluated J̄ at target-dependent steps; header).
+**Proposition 1.5** — superseded; see **Prop. 1.5 (revised)** in the Stages 3–5 section below (the earlier text evaluated J̄ at target-dependent steps; it is in `history/`).
 
 ## 3. What this stage decides for the design
 1. **The information budget is spent on total mode MSE, not λ-weighted error** (Proposition 1.4, squared error, order 1, exact operator). In weight space the metric is G⁺ (Proposition 1.1) — the same weight as MEMORY_GAIN Theorem 5W §3(a) (W = G⁺), which was derived for the memory gain; here it is the metric for every information source (batch, memory, transport).
-2. **With an inexact operator, information and operator losses are not independent** (X), unless the estimate is conditionally unbiased. A biased memory (prior not the conditional mean, D6's arms) carries an interaction term that a split by parts must measure.
+2. **With an inexact operator, information and operator losses are not independent** (X), unless the estimate is conditionally unbiased and the operator predictable. A biased memory (prior not the conditional mean, D6's arms) carries an interaction term that a split by parts must measure.
 3. **Per-step only.** ε is a one-step quantity; its use to rank optimizers over training is [model: stationary per-step decrease].
 
 ## 4. Open quantities a measurement would settle
 - O1-a. D₁ and the parts I, O, X at saved states for candidate (ĝ, P̃): computable with x ≈ g_D (the 1024-sequence set as "the data", charter §2; KG1 caveat). **D3** settles part of it along SOAP's own u: its η*_B / η*_m / η*_D split separates the batch-operator (G_B vs G_D) and gradient-estimate (m vs g_D) parts of the *scale*, not of the direction. **D1 rev 2** settles the operator part of the direction on block μ (Q_op, information held equal). **D6** settles part of I for memory: the prior error with and without transport (w_a vs w_b). None measures X.
 - O1-b. The order and region terms of Proposition 1.5 (Φ₁ vs Φ_k vs real loss along a direction): **D3**'s branch (c) (order 1 vs the real-loss line optimum s_A) settles the order term along SOAP's u at 6 CE states; F19 (order 2 within 3.2e-6 of the real loss at SOAP's step, θ_150, 1 seed, preliminary) is a fact.
-- O1-c. Whether 𝔼[η | x] = 0 holds for a given memory estimate (X = 0 or not): not settled by any running task.
+- O1-c. Whether 𝔼[η | x, P̃] = 0 holds for a given memory estimate and operator (X = 0 or not): not settled by any running task.
 
 
 ---
 
-# Stage 2 (corrections in the header)
+# Stage 2
 
 # Derivation stage 2: information — how much data per step, how much memory, at what flop cost
 
@@ -103,7 +89,7 @@ Builds on stage 1. Marks as stage 1.
 - Stage 1, Corollary 1.2 / Proposition 1.4 with the exact operator: the order-1 expected decrease is Δ₁ = ½Σ_{λ_k>0}(𝔼e_k² − MSE_k), MSE_k = 𝔼(ê_k − e_k)², minimised by ê_k = ē_k. **[truncation: order 1, R dropped, kernel at θ, exact operator G⁺]**. The operator is treated in stage 3; with an inexact P̃ the information weight is P̃GP̃ in place of G⁺ (stage 1, Prop. 1.3), and the interaction X is added.
 - Before the batch, given 𝓘_{t−1} (memory): the mode error e_k has mean m_k and variance σ_k² (the transported prior, DESIGN M1–M2; σ_k² includes everything the memory does not know).
 - The batch: b base batches (b real, |B| = 32·b sequences; cost 3F per base batch for forward and backward, FL1 §2). The reading ê_k has noise variance ς_k²/b about e_k, mean zero given the targets (BEST_STEP Theorem 11). **[truncation: n → ∞, sampling with replacement; Theorem 11's exact factor is c_B = (n − |B|)/(|B|(n − 1)), parameter |B|/n]**.
-- Hypothesis H_aff (BEST_STEP Theorem 12's hypothesis; = Theorem 13 at degree m = 1, MEMORY_GAIN A1): 𝔼[e_k | 𝓘_t] is affine in the reading. Used only where named. CE: the per-mode form is not proved (BEST_STEP §8 L189); §4 gives the weight-space form that covers CE.
+- Hypothesis H_aff (BEST_STEP Theorem 12's full hypothesis, per mode; = Theorem 13 at degree m = 1, MEMORY_GAIN §1): 𝔼[e_k | 𝓘_t] depends on 𝓘_t only through mode k's own reading, and is affine in it. Used only where named. CE: the per-mode form is not proved (BEST_STEP §8 L189); §4 gives the weight-space form that covers CE.
 - r_k := ς_k²/σ_k², the noise-to-prior ratio of one base batch in mode k; S_k := σ_k²; A := Σ m_k² (the prior-mean energy over fitted modes); C₀ the per-step cost of everything that does not scale with b (operator, scale, overhead), c₀ := C₀/(3F).
 
 ## 2. Results
@@ -128,8 +114,8 @@ Builds on stage 1. Marks as stage 1.
 - **[model: stationary drift]** Over steps, perfect memory with q = 0 drives S_k to 0 like 1/t (M4 first case); with q > 0 it levels off at (q + √(q² + 4qς²/b))/2 (M4 second case). Those are statements about the scalar filter's recursion, not about training (L191).
 
 **Proposition 2.3 (what memory can afford, and its exact price) [exact, second moments, predictable gain; MEMORY_GAIN Theorem 5W].** Kernel modes are not available at scale (an N × N object). In weight space, with the stage-1 information weight W = G⁺ (exact operator) or W = P̃GP̃ (operator P̃), and a predictable gain per tensor:
-- per-direction gains (one per weight-basis direction): 2 extra weight-sized state vectors (the averaged ν² and ς̂², MEMORY_GAIN §7 item 1) [count];
-- one gain per tensor (pooled): O(1) state per tensor; its excess over the best matrix gain K = PS⁻¹ is exactly tr[W(gI − K)S(gI − K)ᵀ] (Theorem 5W(b)) at g = g*_W = tr(WP)/tr(WS) (5W(a); for the design's operator, 5W §3(b)'s target).
+- per-direction gains (one per weight-basis direction): 2 extra weight-sized state vectors (the averaged ν² and ς̂², MEMORY_GAIN §7 item 1), plus the transported prior's state if transport is used (DESIGN M2) [count]; the price is state memory per parameter;
+- one gain per tensor (pooled): O(1) state per tensor; its excess over the best matrix gain K = PS⁻¹ (S invertible; otherwise K acts on range(S)) is exactly tr[W(gI − K)S(gI − K)ᵀ] (Theorem 5W(b)) at g = g*_W = tr(WP)/tr(WS) (5W(a); for the design's operator, 5W §3(b)'s target).
 - So the memory-per-parameter vs information trade is an exact second-moment formula; which side wins at a state is a measurement of heterogeneity of χ under W (5W §4(a): g*_W < g*_I ⟺ Cov_S(w, χ) < 0).
 - The design weighting W is a labelled design choice (owner, CHARTER L409: Theorem 5W's curvature-weighted gain allowed as a design choice, not the theory's step).
 
@@ -144,7 +130,7 @@ Builds on stage 1. Marks as stage 1.
 Stage 1's Prop. 1.1 holds in weight space for CE's order-2 G; Lemma 2.0's mode form does not (L189). The weight-space analogue: Δ₁ = ½(𝔼xᵀG⁺x − 𝔼ηᵀG⁺η); with b base batches, 𝔼ηᵀG⁺η for the posterior-mean estimate is tr(G⁺ Cov(x | 𝓘)) — law-free by total variance; its b-dependence in closed form needs an affine (degree-1) model in weight space [truncation: Theorem 13 at m = 1, weight-space reading], so Theorem 2.1 holds for CE only under that truncation, labelled.
 
 ## 5. Open quantities a measurement would settle
-- O2-a. r_k (or its pooled, W-weighted form R_W = tr(WΣ_ς)/tr(WS)) and A at saved states, both losses. **Not settled by a running task.** Partly measured: F5/ppool gains along SOAP and OH1 v4 (g ≈ 0.1 CE late, 0.3–0.4 MSE; g = P/S so r = (1 − g)/g pooled, preliminary, wrong weight W = I). ESTIMATORS E6's isotropy is pending. [2026-12-01: E6's isotropy (s ≪ r) stays [open], not measured; the different single-ratio hypothesis Σ ∝ S is contradicted by saved data, see E6 (theory_admin:tm5, expert fork theory2, 2026-12-01; §9 check fork corrected "E6's isotropy: contradicted").]
+- O2-a. r_k (or its pooled, W-weighted form R_W = tr(WΣ_ς)/tr(WS)) and A at saved states, both losses. **Not settled by a running task.** Partly measured: F5/ppool gains along SOAP and OH1 v4 (g ≈ 0.1 CE late, 0.3–0.4 MSE; g = P/S so r = (1 − g)/g pooled, preliminary, wrong weight W = I). The MSE gains (0.3–0.4) are the object of the open MSEgap miss and are not a reading of r on MSE until MSEgap is scored. ESTIMATORS E6's isotropy (s ≪ r) is [open], not measured; the different single-ratio hypothesis Σ ∝ S is contradicted by saved data (E6).
   - Settled from saved data [fact, plug-in, preliminary]: on MSE, R_W with W = G̃⁺ (λ̂, diagonal in SOAP's basis, one step) is above R_I at all three MSEgap-B states (0.341 / 0.431 / 0.775 against 0.173 / 0.144 / 0.611 at k = 60 / 100 / 300; gaincheck, `$SCRATCH/hn_logs/held/masters/theory5/gaincheck/RESULT.md` md5 e0406457…). On CE at W = I, the late per-tensor ratio (1 − g)/g = tr Σ/tr P varies about 3–18 across tensors (OH1 v4 arm 1, seeds 5 and 6, k > 300; per-tensor medians, §9 check fork recomputation). So no single r serves every W; r must be read in the design's own metric.
   - Still open; a test request for the active administrator (saved states, no training run; not run here because it takes more than seconds of CPU): at saved states, compute R_W for W = P̃GP̃ and G̃⁺ with G applied by jvp/vjp (not λ̂), and s = ḡᵀP̃ΣP̃ḡ/(ḡᵀP̃ḡ)² against r (E6). Inputs: CE from the BESTGAIN `states_ce` (per-sequence gradients recomputed at θ; ḡ from a disjoint pool); MSE from the MSEgap-B states. What must be recorded is as gaincheck RESULT.md items 1–3. Prediction (fact-based, 55%): R_W with W = P̃GP̃ is above R_I on both losses. Request file: `../active/inbox/2026-12-01_1345_theory-admin_E6-RW-s-vs-r.md`.
 - O2-b. c₀ of each candidate design (operator + scale + overhead, FL1 units): a computation from the code, not a measurement.
@@ -254,7 +240,7 @@ Maximise ε = Δ/c over computable rules (stage 1, Def. 1). Reference: d_B (Theo
 ## 2. Structure, with each item's mark
 1. **Separation, where it holds.** Among linear predictable rules the optimum is G⁺K (Th 3.1) [exact, second moments]: estimate, then exact operator. For a **structured** P̃ (what cost allows) the information is weighted by M = P̃GP̃ and the interaction X ≠ 0 in general, so information and operator choices couple (Prop. 1.3, 3.2′). Damping belongs to the information side.
 2. **Information currency.** With the exact operator, ½Σ_k MSE_k over fitted kernel modes, λ-free (Cor. 1.2, Prop. 1.4; squared error) [exact, Φ₁]; with P̃, weight M plus X.
-3. **Data per step.** b* = √(r c₀) (homogeneous modes, A = 0), Th 2.1(3) in general, smallest batch when A ≥ c₀Σσ_k⁴/ς_k² [exact under H_aff, order 1]. First-order note: Th 2.1 is exact for its objective; its use needs r measured — the MSE pooled gains are not a reading of r until MSEgap is scored with its R-H2b diagnosis (A6; tm4 note, merged as §R1 below, 1 seed, preliminary).
+3. **Data per step.** b* = √(r c₀) (homogeneous modes, A = 0), Th 2.1(3) in general, smallest batch when A ≥ c₀Σσ_k⁴/ς_k² [exact under H_aff, order 1]. First-order note: Th 2.1 is exact for its objective; its use needs r measured — the MSE pooled gains are not a reading of r until MSEgap is scored with its R-H2b diagnosis (O2-a; §R1 below, 1 seed, preliminary).
 4. **Memory.** Zero matrix-product flops; lowers prior variance, raising Δ at fixed b (Prop. 2.2) [exact under H_aff]; priced in state memory; per-direction vs per-tensor by Prop. 2.3 [exact, second moments]; current reading excluded (MEMORY_GAIN §4).
 5. **Operator.** Each class bought by Prop. 3.3 with its **noisy** value Δ* (Prop. 3.2′), not D₁δcos²_G.
 6. **Scale.** Order 1, target s* (Prop. 4.3); order raised by Prop. 4.2; on CE an order-k scale is [open].
@@ -275,7 +261,7 @@ Truncations: order-1 direction (Q4), order-k scale, kernel at θ (L22), degree-1
 |---|---|---|
 | O1-a | D₁, I, O, X at states | D3 (scale split, CE), D1 rev 2 (operator, full-information part, block μ), D6 (I for memory, CE); X by none |
 | O1-c/O3-b | conditional unbiasedness (X = 0); diagonal second moments; zero prior mean (χ̃ = χ) | none |
-| O2-a | r (W-weighted), A | none (pooled W = I readings, preliminary; MSE held by A6) |
+| O2-a | r (W-weighted), A | none (pooled W = I readings, preliminary; MSE held, O2-a) |
 | O2-b | c₀ per design | computation from code |
 | O2-c | heterogeneity of χ under W | MSEgap (MSE), D4 (CE) |
 | O2-d | drift q with/without transport | D6 (CE) |
@@ -290,20 +276,20 @@ Truncations: order-1 direction (Q4), order-k scale, kernel at θ (L22), degree-1
 # Records: not theory
 Both sections below are records: facts with their labels, and design guidance that cites existing statements. Neither adds a theory statement. End-loss and per-flop-over-training numbers are fact-based (BEST_STEP §8 L191).
 
-## §R1. MSEgap arm A, for A6 (fact, 1 seed, MSE, preliminary; fact-based, not theory)
+## §R1. MSEgap arm A, for O2-a (fact, 1 seed, MSE, preliminary; fact-based, not theory)
 - **Fact (checked against the note's sources).** Arm A replays OH1 v4 arm 1's (ppool) gain level as a predictable block schedule; the logged g equals the schedule over 11980 tensor-steps. End/floor at k = 600: arm A 11.6658; arm 1 (ppool) 11.3533; arm 2 (const 0.1) 3.9891. Sources: `$SCRATCH/hn_logs/bso_MSEgap_A/summary_gap_s5.txt`, `mse_s5_gapA.json`; scored held in `../active/gates/notes/MSEgap_theory.md` (SCORED: msegap_A_s5, L840). Caveats: one 1024-pool check over 2× (k = 150); 28 early steps in class (i) (left the root-test estimate).
 - **Reading merged:** on this run the MSE end-loss gap goes with the gain's level, not with ppool's per-step estimation noise (a predictable replay of the level reproduces it).
 - **Reading not merged, superseded on 2026-12-01:** the note's "the pooled target tr P/tr S under the S-weight is the suspect, consistent with 5W §4(b)". BESTGAIN rev 1.5's grids (`../active/gates/notes/BESTGAIN_theory.md`, scoring 2026-12-01; seed 5, 8 batches per state, preliminary) put the per-step best gain at the design's own scale and cap above 0.1 at every MSE state. At a shared prior m⁻, ppool's ĝ beats 0.1 (MSE k = 100: J̄(ĝ) − J̄(0.1) = −0.658, SE 0.065; k = 300: −0.0171, SE 0.0020). So the per-step gain target does not account for the gap. The leading per-step cause routed now is the prior m⁻ each arm carries (estimator). It is open: WHY-OPEN lines in `../active/gates/notes/OH1v4MSE_theory.md`, `../active/gates/notes/MSEgap_theory.md` and `../active/gates/notes/BESTGAIN_theory.md`, with TEST `../active/inbox/2026-12-01_1227_theory-admin_bestgain-prior-why.md`. A level that sets the prior over many steps is a multi-step effect (L191); it stays a fact-based reading until that test is scored.
-- **A6 stands:** the MSE pooled-gain readings are not a reading of r (stage 2, Th 2.1) while that WHY-OPEN is open.
+- **O2-a's restriction stands:** the MSE pooled-gain readings are not a reading of r (stage 2, Th 2.1) while that WHY-OPEN is open.
 
 ## §R2. Design-scout candidate predictions (design guidance and facts-based; not theory)
-Written for the design scout (DSCOUT rev 1.3). What is kept here is what still holds, with the corrections below. Every statement it cites was checked against its source at HEAD: DESIGN M1–M3, O1–O6; ESTIMATORS E1, E2, E7, E9, E10, E11; MEMORY_GAIN Lemma 0(ii), Thms 1, 3, 5, 5W, Prop. 2, Cor. 4, §4 A4. Its measured numbers are facts with their own labels (mostly 1 seed, CE, preliminary) and were not re-measured here.
+Written for the design scout (DSCOUT rev 1.3). What is kept here is what still holds, with the corrections below. Every statement it cites was checked against its source at HEAD: DESIGN M1–M3, O1–O6; ESTIMATORS E1, E2, E7, E9, E10, E11; MEMORY_GAIN Lemma 0(ii), Thms 1, 3, 5, 5W, Prop. 2, Cor. 4, §4. Its measured numbers are facts with their own labels (mostly 1 seed, CE, preliminary) and were not re-measured here.
 
 **R2.1 Choices the theory already decides (R-H0a: computations, not experiments).** These are pointers to existing statements; each was checked:
 1. The cap is the edge of R, never an option; a rough estimate of R suffices (ESTIMATORS E10 items 1–4; BEST_STEP L9; CHARTER L386, L401).
 2. A divergence inside R is a software bug; a rise over many steps inside R is a fault of the design's steps (E10 item 5; CHARTER L390).
 3. The gain target follows the design's objective: tr P/tr S for the S-weighted gradient error (MEMORY_GAIN Thm 5); tr(ΠG̃⁺P)/tr(G̃⁺GG̃⁺S) for the order-1 loss at a fixed predictable scale (Thm 5W §10.3(b)). **Narrowed (2026-12-01):** with a gain-dependent scale (O4's η* and the two-sided cap), the per-step target is §11's g° (BG1′), not 5W's fixed-c form (MEMORY_GAIN §11.1).
-4. The current reading is excluded from the gain (Lemma 0(ii); §4 A4). Single-reading clipped gains (pi1) are not used (Thm 1, Prop. 2). Clipping a predictable gain to [0, 1] never raises its excess (Lemma 0(ii)).
+4. The current reading is excluded from the gain (Lemma 0(ii); MEMORY_GAIN §4). Single-reading clipped gains (pi1) are not used (Thm 1, Prop. 2). Clipping a predictable gain to [0, 1] never raises its excess (Lemma 0(ii)).
 5. Pooling is forced under M4's decay; a single direction never meets the horizon (Cor. 4) [first order].
 6. ς² is read from one batch with |B| − 1 dof; halves are the noisiest unbiased choice (E1).
 7. The right-hand side is projected onto range(G) before CG or any G⁺ form (E9; O1 needs ḡ ∈ range(G)).
@@ -320,7 +306,6 @@ Written for the design scout (DSCOUT rev 1.3). What is kept here is what still h
 
 **R2.4 Owner questions as of 2026-12-01.** The 5W weighting is settled ("yes", labelled as a design choice; CHARTER L409). Still owner questions if a design proposes them (BEST_STEP L23): Thm 7 shrinkage toward the pool; any per-direction gain (also excluded on the theory's own grounds, Thm 1, Cor. 4); any Gaussian-model constant (E3, E4's √(2/T)). Not owner questions: O6's μc_k (a KKT multiplier), O4's η*, the lagged operator (L393).
 
-OWED: check corrections A1-A8 and C1-C10 against their proofs and write each into the statement it corrects, then delete the superseded Prop. 1.5 and the verbatim stage copies, moving the old version to theory/history/ | theory | none
 OWED: turn stage 5 (design guidance) into a theory statement or drop it | theory | none
 OWED: turn §R1 (MSEgap arm A record) into a theory statement or drop it | theory | none
 OWED: turn §R2 (design-scout candidate predictions) into a theory statement or drop it | theory | none

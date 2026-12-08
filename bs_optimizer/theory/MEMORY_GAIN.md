@@ -1,29 +1,7 @@
 # The memory direction's gain estimator (P3): χ and its time averaging, distribution-free
 
 
-**This header outranks the text below.** The admin corrections below are themselves to be checked by a separate calibrated theory instance (charter §9: the admin wrote them).
-
-## What is merged, with its status
-| Item (worker's numbering) | Status |
-|---|---|
-| §1 setting; $k_m=3+(\kappa_u-3)/m$; readings (a), (b) | merged [exact, w.r.]. **Correction A1:** §1's "χ is BEST_STEP Theorem 12's shrinkage" is read as "χ is DESIGN M3's per-direction gain, the weight-basis analogue of Theorem 12's shrinkage". It is not Theorem 12's per-kernel-mode χ_k (DESIGN.md line 3). Its affine form is the degree-1 truncation of Theorem 13. |
-| Lemma 0 (i)–(iii) | merged [exact]; proofs checked |
-| Theorem 1, (a), (c), unclipped remark | merged [exact; (a) at χ = 0, w.r.]; proofs checked (Hölder lower bound, Cauchy–Schwarz upper bound, $D=\nu_a\nu_b$, $\hat\chi=4t/(1+t)^2$) |
-| Theorem 1 (b) | merged [exact, w.r.]. The three moment identities and $\mathbb ED^2/S^2=2(1+1/f)$ are checked. **Correction A2:** "Getting w < 0.05 needs $k_D>52$" should read $k_D>206$, since $\tfrac12\sqrt{2(1+1/f)/k_D}<0.05$ at f = 31 gives $k_D>206$. The worker's statement is true but not tight. |
-| Proposition 2 | merged: the inequality is [exact] for the calls at `bench/bso.py` lines 264–265 ($r_n=\max(\mathrm{kurt}-1,0)\le N$); the regimes are [checked, not proved] |
-| Theorem 3 (i), (ii), (iii) | merged: (i) [exact]; (ii) [truncation: first order in $T^{-1/2}$, finite 4th moments; readings uncorrelated across steps at 4th order]; (iii) clip inequality [exact], $T_{\min}$ [first order]. The law-free values at χ = 0 are checked for both readings. |
-| Theorem 3 (iv), drift | merged [first order]; $\dot\chi=\chi(1-\chi)(\dot{\ln\sigma^2}-\dot{\ln\varsigma^2})$ checked |
-| Drift condition (item 2) | **Correction A3:** "if and only if" is replaced by "it suffices that" with the budget split, $T\ge T_{\min}(\varepsilon/2)$ and $\frac{T+1}2|\dot\chi|\le\varepsilon/2$. The clip term is an upper bound, and the two biases add, so the worker's "iff" with ε on each part is not proved. The split condition can be met only if $|\dot\chi|\le\varepsilon/(T_{\min}(\varepsilon/2)+1)$. $T^*$ [first order] is merged. |
-| Current-reading coupling | **Correction A4:** to first order it is $(1-\chi)\big((k_\nu-1)-c\big)a_0$, since the worker's formula drops the $\hat\varsigma^2_t$ term; at χ = 0 that is $2a_0$ for any law. The "+0.05 at T = 30" is not reproduced (EMA $a_0=2/31$ gives 0.13; $a_0=1/30$ gives 0.067) and is not merged. The conclusion stands: exclude the current reading. |
-| Corollary 4 | merged [first order], with **Correction A5:** the criterion is "resolve χ to relative error 1" (sd $<\chi$) and lag $<\chi$; other criteria scale $N_{\rm eff}$ accordingly |
-| Theorem 5 | merged [exact, second moments, predictable scalar g]. **Correction A6:** strike "and has no averaging lag". The target $g^*$ is per step, but its estimate is time-averaged (§7 lists the lag). Basis invariance holds for an orthogonal basis. |
-| Proposition 6 | merged [first order]; $N_{\rm eff}:=v/v_{\rm pool}$ is a definition |
-| Theorem 5W (§10, merged 2026-11-30 by theory_admin:tm) | merged [exact for the stated weighted objective; truncation: order 1, R dropped, kernel at θ; scalar gain per tensor]; the weighted pooled gain $g^*_W=\mathrm{tr}(WP)/\mathrm{tr}(WS)$, and the order-1 target $\mathrm{tr}(\Pi\tilde G^+P)/\mathrm{tr}(\tilde G^+G\tilde G^+S)$ for the design's preconditioner; source `inbox/merged/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md` (md5 8cf8999f13ac25fec7970b4a68f2e4c5), checked by a separate tm fork, CONFIRMED (`../active/gates/notes/MSEgap_theory.md`). Not χ_k; not a CE per-mode statement (BEST_STEP §8 L189); not an end-loss statement (L191); its bench claims (§10.4(b)) are hypotheses |
-| BESTGAIN derivation (§11, merged 2026-11-30 by theory_admin:tm5, checked by theory_admin:tmB) | merged: BG1′ [exact, trivial]; per-realisation optimum g_r and its G-projection reading [exact for Φ₁, oracle scale, under H]; g° = argmax E[f], second-moment form [truncation: Jensen gap]; plug-in g_mf = g†·c/η*(a) [approximation, error not small]; two-sided-capped objective (cap2) [exact piecewise per realisation], J̄ kinked only at atoms of g_s; noisy-scale numerator [exact under H, ashr = 0]; zero-step bookkeeping; tmB corrections R1–R3 applied; source `inbox/merged/2026-11-30_1915_theory-admin-tm5_bestgain-derivation-rev2.md` (md5 6d0e2b56…). Not the best step; not χ_k; not L191/L189; §11.5 a reading (its k=100 reading and Net line contradicted at a shared prior by BESTGAIN rev 1.5; k=60 not supported; scope notes in §11.2 and §11.5, tm5 2026-12-01) |
-| Theorem 7 | merged as [exact under: $\hat\chi_q=\chi_q+e_q$ with $\mathbb E[e_q\mid\chi_q]=0$, S-weighted moments; the plug-in $\hat\lambda$ is a truncation]. The worker's "any law" lacks these hypotheses. **OWNER QUESTION (deferred to any design that adopts it):** BEST_STEP §1 line 23, "No per-mode trust levels." λ is a computed per-tensor weight, not a tuned one. Whether a design may use it is the owner's reading, asked when a contract proposes it (R-H0p scope, 2026-11-29). |
-| Degree m > 1; kernel modes | merged as stated ([open] parts, CE per-mode not proved) |
-| §7 Recommendation for OH1 v4 | **design guidance, not theory:** it is for the OH1 v4 contract and its four audits. Its statements carry the marks of the items they rest on, as corrected above. |
-| §8 summary; §9 scored predictions | merged as record; "Out of the theory" (§8, BEST_STEP §8 line 191) is kept |
+Proofs in §§2–6 were checked at merge; the corrections found then are written into the statements below (the old wording is in `history/`).
 
 
 ---
@@ -62,7 +40,7 @@ Every item is derived from moments of the per-point contributions $u_i$ (BEST_ST
 - (a) Two halves (M3a): $\hat\varsigma^2=(r_a-r_b)^2/4$, so f = 1.
 - (b) Within batch (Theorem 11 / E1): $\hat\varsigma^2=c_B\,s^2_B\,(n-1)/n$, so f = |B| − 1.
 
-**The gain itself is a truncation.** χ is BEST_STEP Theorem 12's shrinkage under its hypothesis that the conditional mean is affine in the one reading. That is the **degree m = 1 truncation of Theorem 13's series** [truncation: degree m = 1].
+**The gain itself is a truncation.** χ is DESIGN M3's per-direction gain: the weight-basis analogue of BEST_STEP Theorem 12's shrinkage, not Theorem 12's per-kernel-mode χ_k. Under Theorem 12's hypothesis that the conditional mean is affine in the one reading, its affine form is the **degree m = 1 truncation of Theorem 13's series** [truncation: degree m = 1; weight-basis directions, not kernel modes].
 - BEST_STEP §9 records "Theorem 13 exact at degree 3 (degrees 1–2 not enough)" in its verification. So m = 1 is a truncation of real consequence, not a formality.
 - Also carried from the contract (M3, R-H3):
   - one scalar reading per direction;
@@ -119,7 +97,7 @@ $$w=\frac{(\mathbb E|\nu_a|)^2}{\mathbb E\nu_a^2}\in\Big[\frac1{k_a},1\Big],\qqu
 The $\kappa_u$ terms cancel:
 $$\mathbb ED^2/S^2=2(1+1/f).$$
 - So $w\le\frac12\sqrt{2(1+1/f)}=0.718$ at f = 31.
-- Also $w\ge\frac12\sqrt{2(1+1/f)/k_D}$, with $k_D=\mathbb ED^4/(\mathbb ED^2)^2$ (an 8th-moment ratio, [open] as a number). Getting w < 0.05 needs $k_D>52$.
+- Also $w\ge\frac12\sqrt{2(1+1/f)/k_D}$, with $k_D=\mathbb ED^4/(\mathbb ED^2)^2$ (an 8th-moment ratio, [open] as a number). Getting w < 0.05 needs $k_D>200(1+1/f)$, that is $k_D>206$ at f = 31.
 
 *Proof.* The first line is $k_m$. The second is the variance of the unbiased sample variance. For the third, $\mathrm{Cov}(\bar u^2,s^2)=(\mu_4-3\sigma^4)/m^2$, from $\mathrm{Cov}(\bar u^2,\sum u_i^2)=(\mu_4-\sigma^4)/m$ and $\mathrm{Var}\,\bar u^2=(\mu_4-3\sigma^4)/m^3+2\sigma^4/m^2$, with mean centred. ∎
 
@@ -219,15 +197,14 @@ $$T_{\min}=\frac{v}{4\varepsilon^2N_{\rm eff}}\overset{\chi\approx0}=\frac{1+1/f
 - Only χ's drift enters: $\dot\chi=\chi(1-\chi)(\frac d{dt}\ln\sigma_k^2-\frac d{dt}\ln\varsigma_k^2)$.
 - Check: §D of `p3_sim.py`. The law there is an illustration; the identity is law-free.
 
-**Drift condition (item 2).** A bias in w of at most ε near χ = 0 holds, for any law at first order, ~~if and only if $T\ge T_{\min}$ and $\frac{T+1}2|\dot\chi|\le\varepsilon$ both hold~~ [struck, header A3: it suffices that $T\ge T_{\min}(\varepsilon/2)$ and $\frac{T+1}2|\dot\chi|\le\varepsilon/2$]. The worker's condition, kept for the record, was
-$$|\dot\chi_t|\le\frac{2\varepsilon}{T_{\min}+1}.$$
+**Drift condition (item 2) [first order; sufficient, not necessary].** A bias in w of at most ε near χ = 0 holds, for any law, if $T\ge T_{\min}(\varepsilon/2)$ and $\frac{T+1}2|\dot\chi|\le\varepsilon/2$. The clip bias and the lag add, and the clip term is only an upper bound, so no necessary condition follows. Both can hold only if $|\dot\chi|\le\varepsilon/(T_{\min}(\varepsilon/2)+1)$.
 - The kurtosis enters $T_{\min}$ through v at χ > 0, and through the cross-direction 4th moments in $N_{\rm eff}$ (§5).
 - The MSE-optimal horizon is $T^*=(2a/\dot\chi^2)^{1/3}$, with $a=(1-\chi)^2v/N_{\rm eff}$.
 
-**The current reading must be excluded.** Including it adds $w-\mathbb E\hat\chi\approx(1-\chi)\big((k_\nu-1)-c\big)a_0$ (corrected per header A4), where $a_0$ is its weight [first order]. ~~In the Gaussian illustration this is +0.05 at T = 30.~~ [struck, header A4: first order $(1-\chi)((k_\nu-1)-c)a_0$, $2a_0$ at χ = 0; the 0.05 is not reproduced]
+**The current reading must be excluded.** Including it adds $w-\mathbb E\hat\chi\approx(1-\chi)\big((k_\nu-1)-c\big)a_0$, where $a_0$ is its weight [first order]. At χ = 0 that is $2a_0$ for any law (Theorem 3(ii)): 0.13 for an EMA with $a_0=2/31$, 0.067 for $a_0=1/30$.
 
 **Corollary 4 (pooling is forced under M4's decay) [first order; law-free at χ ≈ 0].**
-- With $\chi\approx1/t$, one needs $TN_{\rm eff}>v/\chi^2$ and $T<2t$. Together these give $N_{\rm eff}>(1+1/f)t$.
+- With $\chi\approx1/t$, resolving χ to relative error 1 (sd < χ) with lag < χ needs $TN_{\rm eff}>v/\chi^2$ and $T<2t$. Together these give $N_{\rm eff}>(1+1/f)t$. Other criteria scale $N_{\rm eff}$ accordingly.
 - At t = 600 that is 1200 (halves) or 620 (31 dof).
 - A single direction never meets it.
 - A per-direction $T_{\min}$ of 206–400 also spans 21–40 refreshes (pf = 10), so it rests on the transport truncation in DESIGN §8.
@@ -241,7 +218,7 @@ $$|\dot\chi_t|\le\frac{2\varepsilon}{T_{\min}+1}.$$
 $$g^*=\mathrm{tr}\mathbf P/\mathrm{tr}\mathbf S=1-\mathbb E\sum\hat\varsigma^2_q/\mathbb E\sum\nu^2_q .$$
   This is the pool's target. It needs no equal-SNR, diagonal or distributional assumption.
 - Its excess over the best linear gain $K=\mathbf P\mathbf S^{-1}$ is $\mathrm{tr}[(g^*I-K)\mathbf S(g^*I-K)^\top]$, which equals $\sum_qS_q(\chi_q-g^*)^2$ in the diagonal case.
-- It is basis-invariant. So it drops no basis rotation, needs no transport at a refresh, and has no averaging lag.
+- It is invariant under any orthogonal change of basis. So it drops no basis rotation and needs no transport at a refresh. The target is per step, but its estimate is time-averaged, so the estimate lags (§7).
 
 *Proof.* $\mathrm{Cov}(\nu,\tilde x)=\mathbf P$, and $K\mathbf S=\mathbf P$. ∎
 
@@ -258,7 +235,7 @@ $$g^*=\mathrm{tr}\mathbf P/\mathrm{tr}\mathbf S=1-\mathbb E\sum\hat\varsigma^2_q
 
 ## 6. Shrinkage (Theorem 7) and degree m > 1
 
-**Theorem 7 [exact as the m = 1 best affine predictor; any law].** The best affine predictor of $\chi_q$ from the corrected predictable $\hat\chi_q$, with one common slope, is
+**Theorem 7 [exact as the m = 1 best affine predictor, under $\hat\chi_q=\chi_q+e_q$ with $\mathbb E[e_q\mid\chi_q]=0$ and S-weighted moments; the plug-in $\hat\lambda$ is a truncation].** The best affine predictor of $\chi_q$ from the corrected predictable $\hat\chi_q$, with one common slope, is
 $$g^*+\lambda(\hat\chi_q-g^*),\qquad\lambda=\tau^2/(\tau^2+\bar s^2),$$
 where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ the mean noise variance of $\hat\chi_q$.
 - This is Theorem 12's algebra one level up.
@@ -280,7 +257,7 @@ where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ t
 
 ---
 
-## 7. Recommendation for OH1 v4 (each piece checked distribution-free)
+## 7. Recommendation for OH1 v4 (each piece checked distribution-free) [design guidance, not theory]
 
 1. **Gain: the predictable, time-averaged pool.**
    - **Readings.** Per tensor and step, $\Sigma^\varsigma_t=\sum_q\hat\varsigma^2_{q,t}$ and $\Sigma^\nu_t=\sum_q\nu^2_{q,t}$. Both are basis-invariant.
@@ -292,7 +269,7 @@ where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ t
    - **Clip bias:** at most ½√(v_pool/T).
    - **Lag:** $-\frac{T+1}2\dot g$.
 2. **T_avg.**
-   - Bounds (sufficient, with header A3's split): $T\ge v_{\rm pool}/\varepsilon^2$ and $T\le\varepsilon/|\dot g|-1$ (corrected by t6 after t7's check; the worker's $v_{\rm pool}/(4\varepsilon^2)\le T\le2\varepsilon/|\dot g|-1$ was the pre-A3 budget), or the MSE optimum $(2(1-g)^2v_{\rm pool}/\dot g^2)^{1/3}$.
+   - Bounds (sufficient, with §4's drift condition): $T\ge v_{\rm pool}/\varepsilon^2$ and $T\le\varepsilon/|\dot g|-1$ (corrected by t6 after t7's check; the worker's $v_{\rm pool}/(4\varepsilon^2)\le T\le2\varepsilon/|\dot g|-1$ was the pre-A3 budget), or the MSE optimum $(2(1-g)^2v_{\rm pool}/\dot g^2)^{1/3}$.
    - $v_{\rm pool}$ carries the kurtosis and the cross-direction 4th moments. It and $\dot g$ are measured from the run's own sums [plug-in].
    - No value is fixed here.
 3. **Optional:** Theorem 7's shrinkage, only if $\hat\tau^2$ is resolvably above 0, and subject to the owner's reading of the trust-level rule.
@@ -346,7 +323,7 @@ where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ t
 
 ---
 
-## 9. Predictions scored (rev 2)
+## 9. Predictions scored (rev 2) [record, not theory]
 
 - **Item-1 table:** held only as an [illustration: Gaussian].
   - Distribution-free, w at χ = 0 is at least 1/k_a with halves, and at most 0.718 within batch.
@@ -385,7 +362,7 @@ where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ t
 - Item 3(c) is [truncation: first order in the estimation error], and [open] beyond it.
 
 **What it is NOT:**
-- It is not BEST_STEP Theorem 12's χ_k. The gain is one scalar per tensor, DESIGN M3's weight-basis memory (header A1).
+- It is not BEST_STEP Theorem 12's χ_k. The gain is one scalar per tensor, DESIGN M3's weight-basis memory (§1).
 - It is not a per-kernel-mode statement for cross-entropy (BEST_STEP §8 L189).
 - It is not an end-loss statement (L191).
 - It is not about the best step. Φ₁, with R dropped and the kernel at θ, is a truncation (L21, L22).
@@ -470,7 +447,7 @@ For W = G⁺, w_q = 1/λ_q on λ_q > 0 and w_q = 0 on null(G). So g\*_{G⁺} < g
 
 **What it is NOT.**
 - Not BEST_STEP's best step (§4, Th 5): the step is the design's direction and scale, at order 1 with R dropped and the kernel at θ_t (L21–22 truncations); "best" here means the best memory gain for that design's step only.
-- Not BEST_STEP Theorem 12's χ_k: one scalar gain per tensor (DESIGN M3's weight-basis memory; header A1).
+- Not BEST_STEP Theorem 12's χ_k: one scalar gain per tensor (DESIGN M3's weight-basis memory; §1).
 - Not about more than one step or the final loss (§8 L191): BG1′ is a conditional-expectation statement at one state; the realised loss and training are not covered.
 - No per-mode cross-entropy statement (§8 L189).
 - The plug-in g_mf = g†·c/η*(a) is an approximation (zeroth order in the fluctuations): its error is not small in general (tmB's illustration 0.091 vs 0.174 vs 0.176); the theorem's object is g° = argmax E[f], whose second-moment form is exact only up to the Jensen gap; a first-order variance correction is [open].
@@ -541,9 +518,6 @@ Facts (MSEgap_theory.md L858–872, msegap_B_s5, cap2=1, rcap 0.999, ashr 0): u_
 - Does not claim: a closed form of g°; the sign or size of the plug-in shift; that ρ̂(û(g)) falls with g; anything about training or end loss (L191); CE per-mode statements (L189).
 
 
-OWED: rewrite the k_D > 52 bound in §3 (Theorem 1(b)) with correction A2 (k_D > 206) after checking it against the proof, moving the old version to theory/history/ | theory | none
-OWED: rewrite §5's "has no averaging lag" with correction A6 after checking it against Theorem 5's proof, moving the old version to theory/history/ | theory | none
-OWED: check corrections A1, A3, A4 and A5 against their proofs and write each into the statement it corrects, then move the status table and struck text to theory/history/ | theory | none
 OWED: turn §7 (recommendation for OH1 v4) into a theory statement or drop it | theory | none
 OWED: turn §9 (predictions scored) into a theory statement or drop it | theory | none
 OWED: turn §11.5 (sign reproduction readings) into a theory statement or drop it | theory | none
