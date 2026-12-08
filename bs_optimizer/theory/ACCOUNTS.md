@@ -1,15 +1,11 @@
 # Theory accounts of measured results [open: interpretations, not theorems]
 
-Theory admin, 2026-11-29. Each account says which statement of BEST_STEP or `DESIGN.md` bears on a result, and what the statement predicts. Each account is **[open]** until a validated prediction holds.
+Each account says which statement of BEST_STEP or `DESIGN.md` bears on a result, and what the statement predicts. Each account is **[open]** until a validated prediction holds.
 
 The results are facts with their labels (preliminary unless stated). Numbers are from the cited logs.
 
-**Scope (theory admin t6, 2026-11-29; `$SCRATCH/hn_logs/held/theory_admin6/RULINGS.md` Part D items 9–14).** BEST_STEP §8 (line 191) lists as not proved: "Anything about more than one step or about the final loss." Where an account below explains an end loss, a per-flop outcome over training, or a mechanism over many steps, that part is a **facts-based model, not theory**, and is marked so. Theory statements cited inside it (Theorems 5, 9, 10, 12; DESIGN O1–O5) are one-step statements about one state; they do not by themselves predict the end of a run. Predictions of end loss are facts-based predictions; their misses are not theory misses.
+**Scope.** BEST_STEP §8 (line 191) lists as not proved: "Anything about more than one step or about the final loss." Where an account below explains an end loss, a per-flop outcome over training, or a mechanism over many steps, that part is a **facts-based model, not theory**, and is marked so. Theory statements cited inside it (Theorems 5, 9, 10, 12; DESIGN O1–O5) are one-step statements about one state; they do not by themselves predict the end of a run. Predictions of end loss are facts-based predictions; their misses are not theory misses.
 
-**Merged from:**
-- `inbox/merged/2026-11-29_theory-admin_accounts-A2-A3-A5.md` (accounts 1–3);
-- the theory admin's after-run notes in `$SCRATCH/hn_logs/held/theory_admin3/` (accounts 4–5);
-- `inbox/merged/2026-11-29_1600_theory-admin5_corrections-knowledge-flags.md` (theory admin instance 5; corrections C1–C4 in (2), (4), (7), from the knowledge admin's verified flags `$SCRATCH/hn_logs/held/knowledge_admin4/FLAGS_2026-11-29.md`).
 
 ## (1) A3: SOAP is ahead of Adam per step; on CE Adam is ahead per flop; on MSE SOAP is ahead (AF3, AF4)
 - **Account [facts-based model, not theory; §8 line 191].** BEST_STEP decides one step, not training (§8). The per-step lead is read as an operator effect: SOAP's Kronecker eigenbasis is a closer stand-in for the Gauss–Newton operator than a diagonal (DESIGN O1–O3). SOAP costs about 1.38× Adam per step.
@@ -41,8 +37,7 @@ The results are facts with their labels (preliminary unless stated). Numbers are
   - pooled gain 1.3741 against pi1's 1.4971 and v2's 1.3320 (seed 5);
   - reading the scale on separate sequences changed nothing (1.4987);
   - the cap was ruled out by the per-step curves.
-- **The remaining gap** [RETIRED 2026-12-01: the M4-decay reading; text kept for the record; see the re-assessment below] (pool +0.04 against v2's fixed 0.1, opening after step 100; an end-loss gap, so this reading is a facts-based model, not theory) is consistent with DESIGN M4: the gain should decay as the prior sharpens. The pooled ratio stays at 0.15–0.27 (ESTIMATORS E4). [open: it is tested by control arm 3 of the OH1-r3 main run.] (Citation correction, theory_admin:tm, 2026-11-30: the OH1-r3 main run is superseded and its RUN lines are not to be run (STATUS.json, direction OH1, `next`); the test moved to OH1 v4's CE runs, `../active/inbox/2026-11-30_OH1-v4-rev3.1.md`, scored in `../active/gates/notes/OH1v4_theory.md`. Their bearing on this account is a pending re-assessment, not made here.) [Re-assessed 2026-12-01, below.]
-- **Re-assessment of "the remaining gap" (theory_admin:tm5, expert fork theory2, 2026-12-01; follow-up request #8 of `../active/inbox/2026-12-01_1301_theory-admin_followup-requests.md`; to be checked by a separate theory fork, charter §9).** Result: **the M4-decay reading above is retired.** The step-1 account and its diagnostics above are unchanged, and the account stays [open]. Inputs, all facts with their labels, read in the gate notes at HEAD 6f4cf25:
+- **Re-assessment of "the remaining gap" (to be checked by a separate theory fork).** Result: **the earlier M4-decay reading is retired** (its text is in `history/`). The step-1 account and its diagnostics above are unchanged, and the account stays [open]. Inputs, all facts with their labels, read in the gate notes at HEAD 6f4cf25:
   1. *The predictable pooled gain levels off and does not decay like 1/t* [fact, 3 seeds, CE, preliminary]. OH1 v4 arm 1 (gain=ppool, the windowed predictable estimator of MEMORY_GAIN Thm 3/Thm 5) has a late (k > 300) energy-weighted gain median of 0.0955 / 0.120 / 0.0949 at seeds 5/6/7 (`../active/gates/notes/OH1v4_theory.md` L219, L228, L231). By phase (k ≤ 100 / 100–300 / > 300) the medians are 0.327/0.502/0.406, 0.138/0.186/0.150 and 0.096/0.120/0.095 (OH1v4_theory.md L253). That is DESIGN M4's second case (q > 0, the gain levels off), not its first case (q = 0, decay like 1/t). M4 [exact for the scalar recursion] allows both cases, so it gives no prediction that the gain "should decay" on this bench.
   2. *The end-loss gap does not appear with the predictable pool* [fact-based, 3 seeds, §8 L191]. Paired arm 1 − arm 2 (fixed 0.1) end/floor at seeds 5/6/7 is −0.0229 / +0.0333 / +0.0026: mean +0.0043, paired SE 0.016 (2 dof), branch (b), a tie (OH1v4_theory.md L233). Arm 9's +0.04 is not reproduced by ppool.
   3. *The per-step pool, the estimator family arm 9 used, still trails* [fact, 1 seed]. OH1 v4 arm 3 (gain=pool, per-step, two-halves noise reading) at CE seed 5 has end/floor 1.3681 against arm 1's 1.3359 (a1 − a3 = −0.0322) and a late gain median of 0.119 against 0.096 (OH1v4_theory.md L225, L226). Confound: arm 3 uses the two-halves noise reading and arm 1 the 31-dof xsep reading (summary_v4.txt L50). This is consistent with the per-step pool's clip floor (MEMORY_GAIN Prop. 6: clip bias ≤ ½√v_pool for the per-step pool, ≤ ½√(v_pool/T) for the T-step window, so time-averaging lowers the floor by √T, it does not remove it; P3's misses routed there, `../active/gates/notes/P3_theory.md` L162). It is a facts-based reading, 1 seed and not validated, of why arm 9's pooled ratio stayed at 0.15–0.27. It does not replace "a gain that should decay".
@@ -58,14 +53,14 @@ The results are facts with their labels (preliminary unless stated). Numbers are
   - The four step-1 runs that failed the end-of-run provenance check (`bso_OH1_v3_ce/failed_provchange_1506/ce_s5_a{1,2,7,8}.json`) finished, with ends 1.4971 / 1.4933 / 1.4944 / 1.4977, equal to the _r2 reruns (correction C4). They are measurements with a provenance flag, not "no measurement"; rescored in `../active/gates/notes/OH1r3_theory.md`.
 
 ## (5) A1 stage 3 (P2): the operator effect at CE θ_150 is small because the region estimate binds (edge membership undetermined at K = 24/32) and one corner is not the operator
-- **Label (theory admin t6, 2026-11-29, R-H2):** "the region" in this account is the root-test estimate {ρ̂₃₂ > 1}. At F20's corners its 24→32 change is 5.0–11.8% (account (7)), so whether the corners are on the edge of R is undetermined at K = 24/32. The account explains the small operator effect by the estimate binding, not by R. P5 (the split on MSE) builds on this account.
+- **Label:** "the region" in this account is the root-test estimate {ρ̂₃₂ > 1}. At F20's corners its 24→32 change is 5.0–11.8% (account (7)), so whether the corners are on the edge of R is undetermined at K = 24/32. The account explains the small operator effect by the estimate binding, not by R. P5 (the split on MSE) builds on this account.
 - **Account.**
   - At θ_150, three of the four corners sit on the edge of the root-test estimate of R, so they compare rays inside a region (ESTIMATORS E8).
   - The corner −G⁺m was not a G⁺ solve (CG residual 3.41 after 250 iterations): a stand-in.
   - At θ_500, where the full-data SOAP corner is inside the region, the operator effect shows (+0.006).
 - **Status.** [open]. The memory share was predicted at 0.80 (0.60–0.95) and measured at 0.954 (nats reading), a narrow miss. The miss came from those two causes, not from a theory gap.
 
-## Run scoring for tasks without a gate note (SWARM_SETUP §2b, R-H2b0; theory admin 3, 2026-11-29)
+## Run scoring for tasks without a gate note (SWARM_SETUP §2b, R-H2b0)
 
 ### OH1 v2 (task OH1, contract `active/inbox/merged/2026-11-29_worker_OH1-revive-v2.md`)
 - No theory prediction was written: the theory column of the contract's prediction slots is empty.
@@ -92,8 +87,8 @@ SCORED: oh1_v2_mse_s7 | none written | arms 1–4: 5.6717 / 3.9863 / 4.9297 / 6.
 ### A1 stage 2 (run s2_full_r6, F19)
 SCORED: s2_full_r6 | 23 items (stage-2 contract v3 §predictions) | 10 held, 4 missed, 9 not measurable (orders 2–3 never moved; orders 4–6 never ran; start (b) off) | missed | S2-6a/6c/7b: the reference and d_(1) are unconverged stall points, not the theory's minimiser; S2-9: the output-tail rate 0.429 held for its own object, and the transfer to the mean loss error did not (details in the scoring file)
 
-## (6) Predictions scored after the fact (A1 stage 1b, A1 stage 2, A2, A3, A5) [R-H2b; theory admin 3, 2026-11-29]
-Item by item: `$SCRATCH/hn_logs/held/theory_admin3/scoring_unscored.md`. It was written by a prediction auditor under the theory admin; I re-read the cited prediction lines and spot-checked the 24→32 values (lbmin m 0.8620 → 0.9698, +12.5%; zero +1.08%; pcg2 +6.0%).
+## (6) Predictions scored after the fact (A1 stage 1b, A1 stage 2, A2, A3, A5) [R-H2b]
+Item by item, with the cited prediction lines re-read and a spot-check of the 24→32 values (lbmin m 0.8620 → 0.9698, +12.5%; zero +1.08%; pcg2 +6.0%).
 
 | task | held | missed | not measurable | causes of the misses (R-H2b) |
 |---|---|---|---|---|

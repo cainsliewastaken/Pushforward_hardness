@@ -94,7 +94,7 @@ def blobs(ids):
 
 
 def scanned(path):
-    return path.endswith((".md", ".json")) and (
+    return path.endswith((".md", ".json")) and "/theory/history/" not in path and (
         path.startswith((NOTES, B + "/theory/", B + "/closed/", B + "/knowledge/", B + "/active/inbox/"))
         or path in (B + "/STATUS.json", B + "/PROGRESS.md", B + "/active/gates/ASSIGNMENTS.json")
         or re.match(re.escape(B) + r"/active/ON_HOLD[^/]*\.md\Z", path) is not None)
@@ -315,7 +315,7 @@ def hit(role, kind, p, l, what, pfx="FU", clear=None):
 # C1 [theory] follow-up phrases in theory/*.md and the theory notes (theory's criterion "pending, owed, untested, if
 # needed"; "contradicted statement").  Machine lines (PREDICT, SCORED, SIGN, ...) are skipped.
 for p in sorted(H):
-    if p.endswith(".md") and ((p.startswith(B + "/theory/") and "/inbox/" not in p) or (p.startswith(NOTES) and p.endswith("_theory.md"))):
+    if p.endswith(".md") and ((p.startswith(B + "/theory/") and "/inbox/" not in p and "/history/" not in p) or (p.startswith(NOTES) and p.endswith("_theory.md"))):
         for l in H[p].splitlines():
             m = FT.search(l)
             if m and not SKIPL.match(l):
@@ -497,7 +497,7 @@ for a in _asg.get("open", []):
 # ---------------- M1 rows (SPEC_r3 §2h): markers, D33-D36, D38 ----------------
 # Marker lines (node/FORMAT.md "Marker lines CONTRADICTS, OWED, DONE"; owner "yes" 2026-12-01; theory's spec
 # debt_criteria_1 L34-51), column 0, in gate notes and theory/ files (not theory/inbox).
-MK_FILES = [p for p in sorted(H) if p.endswith(".md") and (p.startswith(NOTES) or (p.startswith(B + "/theory/") and "/inbox/" not in p))]
+MK_FILES = [p for p in sorted(H) if p.endswith(".md") and (p.startswith(NOTES) or (p.startswith(B + "/theory/") and "/inbox/" not in p and "/history/" not in p))]
 CONTRA = re.compile(r"^CONTRADICTS[ \t]*:[ \t]*(bs_optimizer/theory/\S+\.md|best_step/BEST_STEP\.md)[ \t]+L(\d+)(?:[-–]L?(\d+))?"
                     r"[ \t]*\|[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)[ \t]*\|(.*)$")
 OWEDL = re.compile(r"^OWED[ \t]*:[ \t]*([^|\n]+?)[ \t]*\|[ \t]*([^|\n]+?)[ \t]*\|[ \t]*(.*)$")

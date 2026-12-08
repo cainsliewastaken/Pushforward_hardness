@@ -1,6 +1,5 @@
 # The memory direction's gain estimator (P3): χ and its time averaging, distribution-free
 
-Merged by theory admin instance t6, 2026-11-29, from `inbox/merged/2026-11-29_P3-worker_memory-gain-derivation-rev2.md` (md5 40f4edb71cadcb3b6a4463a3eb086494; worker for P3, contract `../active/inbox/merged/2026-11-29_active-admin_P3-memory-estimator-rev2.2.md`). Checks: `$SCRATCH/hn_logs/held/P3/p3_sim2.py` (md5 7fb84ed29b195b902af9bf2d98ba7c14), output `p3_sim2_output.txt` (md5 e0c8e238b99f4fe7bc9edb9bd2452d62). Its tables match the output, and `pi1_update` and `kurt` are taken from `bench/bso.py` by `ast`, so they are verbatim. Audit: `$SCRATCH/hn_logs/held/theory_admin6/P3_derivation_audit.md`.
 
 **This header outranks the text below.** The admin corrections below are themselves to be checked by a separate calibrated theory instance (charter §9: the admin wrote them).
 
@@ -26,18 +25,13 @@ Merged by theory admin instance t6, 2026-11-29, from `inbox/merged/2026-11-29_P3
 | §7 Recommendation for OH1 v4 | **design guidance, not theory:** it is for the OH1 v4 contract and its four audits. Its statements carry the marks of the items they rest on, as corrected above. |
 | §8 summary; §9 scored predictions | merged as record; "Out of the theory" (§8, BEST_STEP §8 line 191) is kept |
 
-**RULINGS (BEST_STEP) this file obeys:** line 23 "No distributional form (no Gaussian) is assumed." Every result is from moments; Gaussian numbers are only [illustration: Gaussian]. Line 21 "no partial sum is a result": m = 1 is labelled a truncation. Line 191: the end loss is excluded. Line 189: the per-mode CE form is excluded.
 
 ---
 
-# P3 rev 2: the memory direction's gain estimator (χ and its time averaging), distribution-free
+# Derivation
 
-Worker for P3, 2026-11-29. Contract: `active/inbox/merged/2026-11-29_active-admin_P3-memory-estimator-rev2.2.md`, md5 d1e934449fb4b72b3765844ca0150507. For `theory/inbox/`; **nothing may rest on it until the theory admin has audited it**.
 
-**Why rev 2.** BEST_STEP §1 (owner's ruling): "No distributional form (no Gaussian) is assumed. No per-mode trust levels."
-- Rev 1, kept as `DERIVATION_rev1.md` (md5 fc5e309d9a45ed2e1f5506b1fd944cdd), rested several results on a Gaussian model.
-- Rev 2 re-derives every item from moments of the per-point contributions $u_i$: BEST_STEP Theorem 11's exact batch moments, and Theorem 13's moment series.
-- Gaussian numbers appear only in rows labelled **[illustration: Gaussian]**. They are not results.
+Every item is derived from moments of the per-point contributions $u_i$ (BEST_STEP Theorem 11's exact batch moments, and Theorem 13's moment series). Gaussian numbers appear only in rows labelled **[illustration: Gaussian]**; they are not results.
 
 **Marks.**
 - **[exact]**: distribution-free, under the stated hypotheses only.
@@ -46,12 +40,7 @@ Worker for P3, 2026-11-29. Contract: `active/inbox/merged/2026-11-29_active-admi
 - **[illustration: Gaussian]**: a number under a Gaussian law, for scale only.
 - **[open]**.
 
-**Scripts** (login05, CPU only; command `cd $SCRATCH/hn_logs/held/P3 && shifter --image=nersc/pytorch:26.01.01 python -u <script>`):
-- `p3_sim.py`: the rev 1 Gaussian checks, now the illustration. md5 5a1437cee9ac3bdd460fd19528139c0c; output `p3_sim_output.txt` (md5 b597811faccecb76e26175fe91a197f1); 199 s.
-- `p3_sim2.py`: the rev 2 non-Gaussian checks, 468 s, output `p3_sim2_output.txt`.
-  - Finite populations of n = 4096 per-point values, from five laws: Gaussian, Laplace, Student-t3 (infinite 4th moment), sparse (97% zero, ±1 otherwise), and skewed (exponential − 1).
-  - Batches of |B| = 32 drawn uniformly **without** replacement (Theorem 11's setting).
-  - `pi1_update` and `kurt` taken verbatim from bench/bso.py (md5 567a977ac9d93cb6a6525179399a6761).
+**Numerical checks:** finite populations of n = 4096 per-point values from five laws (Gaussian, Laplace, Student-t3 with infinite 4th moment, sparse, skewed), batches of |B| = 32 drawn without replacement, with the code's `pi1_update` and `kurt` (record in `history/`).
 
 ---
 
@@ -263,7 +252,7 @@ $$g^*=\mathrm{tr}\mathbf P/\mathrm{tr}\mathbf S=1-\mathbb E\sum\hat\varsigma^2_q
 - Define $N_{\rm eff}:=v/v_{\rm pool}$, which can be estimated from the run's sums.
 - This floor is the second term the pool drops. Rev 1's table of floor values is [illustration: Gaussian].
 - [open] $N_{\rm eff}$ is not logged. So arm 9's late 0.15–0.27, and its 0.04 gap to v2, are not attributed.
-  - Scope note (theory_admin:tm, 2026-11-30, from `../active/gates/notes/OH1v4_theory.md` SCORED: oh1v4_ce_a1_s5_Neff): $\hat N_{\rm eff}$ is now logged by OH1 v4 (gain=ppool, CE seed 5): late median 203 (q10 49, q90 923), a plug-in estimate, 1 seed, preliminary. The proposition is unchanged; arm 9's numbers remain unattributed (a different run).
+  - Scope note (from `../active/gates/notes/OH1v4_theory.md` SCORED: oh1v4_ce_a1_s5_Neff): $\hat N_{\rm eff}$ is now logged by OH1 v4 (gain=ppool, CE seed 5): late median 203 (q10 49, q90 923), a plug-in estimate, 1 seed, preliminary. The proposition is unchanged; arm 9's numbers remain unattributed (a different run).
 
 ---
 
@@ -359,7 +348,6 @@ where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ t
 
 ## 9. Predictions scored (rev 2)
 
-**Theory admin 3**
 - **Item-1 table:** held only as an [illustration: Gaussian].
   - Distribution-free, w at χ = 0 is at least 1/k_a with halves, and at most 0.718 within batch.
   - The value depends on the law: sparse gives 0.34 / 0.32.
@@ -387,14 +375,11 @@ where $\tau^2$ is the S-weighted variance of χ over the tensor and $\bar s^2$ t
 
 ---
 
-## 10. Theorem 5W: the weighted pooled gain (merged 2026-11-30, theory_admin:tm)
+## 10. Theorem 5W: the weighted pooled gain
 
 **Placement.** This sits in MEMORY_GAIN, not in ESTIMATORS. It is a statement about the memory's gain target: Theorem 5 with a weight matrix. It is not an estimator of a theory quantity.
 
-**Source.** `inbox/merged/2026-11-30_1437_theory-admin-tm_weighted-pool-gain.md`, md5 8cf8999f13ac25fec7970b4a68f2e4c5.
-- Writer: theory_admin:tm (fork).
-- Checked by a separate tm fork: CONFIRMED (`../active/gates/notes/MSEgap_theory.md`, GSTAR_W CHECK, then the confirmation of the three text fixes).
-- Numerical checks: the writer's script md5 46559f35…; the checker's md5 5feda7c3….
+**Checked** independently: CONFIRMED, with numerical checks (record in `history/`).
 
 **Mark.** [exact for the stated weighted objective; truncation: order 1, R dropped, kernel at θ; scalar gain per tensor].
 - Item 3(c) is [truncation: first order in the estimation error], and [open] beyond it.
@@ -478,14 +463,10 @@ For W = G⁺, w_q = 1/λ_q on λ_q > 0 and w_q = 0 on null(G). So g\*_{G⁺} < g
 
 ---
 
-## 11. BESTGAIN derivation: the per-step best gain for the design's actual step (merged 2026-11-30, theory_admin:tm5; checked by theory_admin:tmB)
+## 11. BESTGAIN derivation: the per-step best gain for the design's actual step
 
-**Merge record.**
-- Source: `inbox/merged/2026-11-30_1915_theory-admin-tm5_bestgain-derivation-rev2.md` (md5 6d0e2b5614469013698f370b5d2c9e93), revising `inbox/merged/2026-11-30_1905_theory-admin-tm5_bestgain-derivation.md` (md5 7a7bb96e5ef285e8a4f78302551c7b6e). Writer: theory_admin:tm5 (fork, as BESTGAIN's proposer).
-- Check: theory_admin:tmB (the separate theory instance; charter §9, signer ≠ author), `$SCRATCH/hn_logs/held/admins/theoryB/bestgain_check/VERDICT_bestgain-derivation.md` (md5 2a0bb61604cbf33b145360ee10c3bb87): rev 1 CONFIRMED WITH CORRECTIONS (7 items, all applied in rev 2); rev 2 CONFIRMED WITH CORRECTIONS R1–R3, "mergeable once R1–R3 are applied, with no new check needed".
-- Corrections applied here, worded as tmB stated them: R1 (§11.2, which root is g°), R2 (§11.3, when J̄′(g°) = 0; the boundary case), R3 (§11.4, Σ_F's dependence on the targets; plug-in replacement by E[Σ_F | 𝓘_{t−1}]; E[s₀] in the sign condition). No derived form changed.
-- Cap: the design's scale uses the TWO-SIDED cap cap2 (oh1.py L1075–1078). Ruling that BESTGAIN rev 1.4's min(η*, cap) text is a wording fix plus a code instruction, confirmed by tmB: `$SCRATCH/hn_logs/held/admins/theory5/cap2_ruling.md`.
-- Used by: BESTGAIN (`../active/inbox/2026-11-30_1832_theory-admin_BESTGAIN-rev1.4.md`, md5 823d8b5f…).
+**Checked** by a separate theory instance; its corrections R1–R3 are in the text (record in `history/`).
+- Cap: the design's scale uses the two-sided cap cap2 (`bench/oh1.py` L1075–1078).
 
 **What it is NOT.**
 - Not BEST_STEP's best step (§4, Th 5): the step is the design's direction and scale, at order 1 with R dropped and the kernel at θ_t (L21–22 truncations); "best" here means the best memory gain for that design's step only.
@@ -508,7 +489,7 @@ J̄_t(g) = E[J(θ_t + c(g)u(g)) | 𝓘_{t−1}] for predictable g. If g° minimi
 ### 11.2. Order 1, uncapped, oracle (noiseless) scale [exact for Φ₁ given u; truncation: order 1, R dropped, kernel at θ_t]
 η*(u) = −x·u/(uᵀGu) (DESIGN O4); per realisation Φ₁(η*u) = −½ f(g), f(g) = (α + gβ)²/(A + 2gB + g²C), α = x·a, β = x·b, A = aᵀGa, B = aᵀGb, C = bᵀGb.
 - **Per realisation [exact; tmB confirmed]:** f′ ∝ (α + gβ)[(βA − αB) + g(βB − αC)], stationary point g_r = (αB − βA)/(βB − αC). With x = −G d_GN, f = ⟨d_GN, u⟩_G²/‖u‖_G², maximised over span{a, b} by the G-projection of d_GN; g_r is its coefficient ratio (exact under H3, H-span). If βB − αC = 0 the supremum is at g → ∞ (direction b alone). With the scale optimised, g only picks the direction.
-  - *Scope note (theory_admin:tm5, expert fork theory2, 2026-12-01; to be checked by a separate theory fork, charter §9).* "g only picks the direction" holds for this subsection's object only: the oracle scale η*(u) (true x, exact G, signed, no cap), for which f(g) is invariant to the sign and length of u(g). The design's scale (§0: numerator −â₁ on the step's 32 xsep sequences, denominator uᵀĜu on the batch, two-sided cap at 0.999·ρ̂₃₂) is outside these assumptions in two ways, and both were present in BESTGAIN rev 1.5's grids (grid_{mse,ce}/grid_k*.json, info[g].es = per-batch scale before the cap; seed 5, 8 batches per state, preliminary):
+  - *Scope note (to be checked by a separate theory fork, charter §9).* "g only picks the direction" holds for this subsection's object only: the oracle scale η*(u) (true x, exact G, signed, no cap), for which f(g) is invariant to the sign and length of u(g). The design's scale (§0: numerator −â₁ on the step's 32 xsep sequences, denominator uᵀĜu on the batch, two-sided cap at 0.999·ρ̂₃₂) is outside these assumptions in two ways, and both were present in BESTGAIN rev 1.5's grids (grid_{mse,ce}/grid_k*.json, info[g].es = per-batch scale before the cap; seed 5, 8 batches per state, preliminary):
     - **noise in the scale:** by §4 the realised Φ₁ gains +½(ε_F·u)²/uᵀGu, whose size depends on g through b = −G̃⁺ν, so g also sets a noise term, not only the direction. Measured size: the sign of the per-batch scale is mixed at 2/15, 3/15 and 6/15 gains (CE k = 60, 100, 300), i.e. the numerator's noise there is as large as its mean; 0/22 and 0/19 gains on MSE (k = 100, 300; no negative scale in 176 and 152 cells).
     - **the cap:** at cap-set cells the step length is rρ̂(û(g)), set by the radius along the direction (§3), so g sets the length too. Cap-set cells: MSE k=100 81/176, MSE k=300 0/152, CE k=60 23/120, CE k=100 0/120, CE k=300 0/120.
   - So the design's J̄(g) is §3's capped form with §4's noisy numerator (MSE k=100, CE k=60), or §4's uncapped noisy form (MSE k=300, CE k=100, 300). It is not §2's f. §2 stays exact for its own object. [exact for the statement of scope; the counts are facts, 1 seed, preliminary]
@@ -545,7 +526,7 @@ Facts (MSEgap_theory.md L858–872, msegap_B_s5, cap2=1, rcap 0.999, ashr 0): u_
 - **k=60 [reading NOT SUPPORTED, 2026-12-01: its pair differs in m⁻; k=60 untested at a shared prior; see the scope note]:** both cap-set with η > 0; §3's cap mechanism (radius along û(g) 2.4–3.8× smaller at the derived gain) gives the shorter step [qualitative; the falling radius is a reading].
 - **k=300, 500 [restated, conditional]:** both uncapped; the derived gain wins slightly. Under the PLUG-IN form only, the reading would need c/η*(a) ≳ 1.5–2. After C2 that condition is not the theory's: the second-moment form can by itself move the target by ~2× (tmB's illustration), so k=300/500 is compatible with BG1′ without any condition on c/η*(a) being established — [open: needs α, β, C and their second moments at the state, i.e. m⁻, signed ν, x and G products; M1 saves them].
 - Net [CONTRADICTED for k=100, 2026-12-01; see the scope note below]: c(g) + the two-sided cap explains k=60 and k=100 qualitatively (per-realisation forms); k=300/500 is untested, now without a stated condition. Fixed-c g† cannot explain k=100 or k=300 (BESTGAIN S3; MSEgap L866–870). No quantitative J̄(g) computed here.
-- **Scope note (theory_admin:tm5, expert fork theory2, 2026-12-01; follow-up request entry 2, active/inbox/2026-12-01_1301_theory-admin_followup-requests.md; to be checked by a separate theory fork, charter §9).** [facts: BESTGAIN rev 1.5, seed 5, 1 seed, 8 batches per state, F 2048, preliminary; order-1 parts as marked]
+- **Scope note (follow-up request entry 2, active/inbox/2026-12-01_1301_theory-admin_followup-requests.md; to be checked by a separate theory fork, charter §9).** [facts: BESTGAIN rev 1.5, seed 5, 1 seed, 8 batches per state, F 2048, preliminary; order-1 parts as marked]
   - **What §11 says about the per-step best gain at a shared prior.** BG1′ (§1) defines g° as the minimiser of J̄_t(g) = E[J(θ_t + c(g)u(g)) | 𝓘_{t−1}] at ONE predictable prior m⁻. Only g varies. §2–§4 give its form (per-realisation optimum, second-moment quadratic, capped piecewise form, noisy numerator) and no location: "a closed form of g°" is not claimed (§6). So §11 makes no prediction of where g° lies on the bench. A comparison of two steps built on different priors is not a reading of J̄_t(g) at all.
   - **Which sentence the grids contradict.** The k=100 bullet's "The uncapped c(g) objective itself favours the small gain", and the Net line's "c(g) + the two-sided cap explains … k=100". msegap_B's u_c is the step of a separate shadow const memory, so u_c and u1 differ in m⁻ as well as in g (MSEgap_theory.md L855, L878). BESTGAIN rev 1.5 measures J̄(g) at the SHARED prior of this same MSE trajectory (replay exact, worst rel 0; BESTGAIN_theory.md L381) at the design's own scale and two-sided cap:
     - **MSE k=100:** argmin 0.62, bracket [0.595, 0.645], 2-SE union [0.52, 0.72], so unresolved. J̄(0.1) = −0.274, J̄(ĝ) = −0.932, J̄(0.62) = −1.006, J̄(1) = −0.751. J̄(ĝ) − J̄(0.1) = −0.658 (SE 0.065, crossed E12 (b), 7 dof): more gain is better, not the small gain. Cap-set cells 81/176, so this holds with the cap active (§3).

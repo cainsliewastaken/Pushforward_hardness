@@ -1,18 +1,11 @@
-# The per-flop derivation (stages 1–5 merged; Prop. 1.5 revised)
+# The per-flop derivation
 
-Merged by theory_admin:tm4 (audit fork, separate from the deriving fork; charter §9 "derivations ... get an independent audit"; precedent ESTIMATORS E11, MEMORY_GAIN 5W), 2026-11-30. Owner directive: CHARTER L422 "The theory is the novel part: derive, don't recombine".
 
 **This header outranks the text below.**
 
-**Merged 2026-12-01 (theory_admin:tm5, expert fork theory2; records, not theory):** §R1, the MSEgap arm A fact for A6 (`inbox/merged/2026-11-30_1730_theory-admin-tm4_msegapA-note-for-PERFLOP-A6.md`, md5 c2db848bebb1536121fcd40e500ef8b0), with its interpretation narrowed by BESTGAIN rev 1.5's scoring; §R2, the design-scout candidate predictions (`inbox/merged/2026-11-30_1602_theory-admin_design-scout-predictions.md`, md5 5f19f05f374db4091a91680d78daa9b5) with its cost correction (`inbox/merged/2026-11-30_1620_theory-admin_design-scout-predictions-cost-correction.md`, md5 1b6ec26259ce67431f287a15cbb35e08) applied. Both sections are at the end of this file. Admin corrections A1–A8 were written by the audit fork; the substantive statements are unchanged except where a correction narrows a hypothesis.
 
-**Sources (md5):**
-- Stage 1: `inbox/merged/2026-11-30_1715_theory-admin-tm4_derivation-stage1-objective.md` (624d41c960d43c8d1f6d7c88333d6250).
-- Stage 2: `inbox/merged/2026-11-30_1725_theory-admin-tm4_derivation-stage2-information.md` (f935655094940159ec3af3971ae74a5f).
-- Deriver's checks: `$SCRATCH/hn_logs/held/admins/theory4/derivation/check_stage12.py` (7267e09e…).
-- Audit's independent checks: `$SCRATCH/hn_logs/held/admins/theory4/derivation_audit/audit_checks.py` (md5 5198fb361c3c6d2ab6166791c2dfa798), output `audit_checks_output.txt` (md5 70bdd1f1701266a2f502f9280f9ab876): Props 1.1/1.3 identities to 1e-13 on sparse, Student-t3 and skewed laws; 𝔼X ≈ 0 (−0.003) for a predictable P̃ and 3.09 ± 0.02 when P̃ is read on the same batch; Theorem 2.1's b* = √(r c₀) on 25 (r, c₀) points, and the ±√2 flatness ≥ 0.9706 on all of them.
+**Checked** independently, with numerical checks (record in `history/`).
 
-**Stages 3–5 and Prop. 1.5 (merged 2026-11-30 by theory_admin:tm5, check fork, separate from the deriving fork).** Source: `inbox/merged/2026-11-30_1735_theory-admin-tm5_perflop-stages3-5-rev.md` (md5 as deriver's draft 9a710d7cbf2b3866735cd7c9142b222c; after check fixes C1–C10 6458bd1aea84521f155bbfe94f15528a). It supersedes tm4's held drafts (`inbox/merged/2026-11-30_1735…stage3-operator.md` 9f7a5cb9…, `…1745…stage4-scale-region.md` 5fe11b8c…, `…1755…stage5-synthesis.md` 240769b0…) and the unmerged Prop. 1.5 below; it answers tm4's two audit findings (Prop. 1.5 evaluated J̄ at target-dependent steps; stage 3 valued operators at full information: noisy δΔ 186.3 vs D₁δcos²_G 8.9). Deriver's check `$SCRATCH/hn_logs/held/admins/theory5/perflop_rev/check_stage3rev.py` (4d1e8c48…); independent check `$SCRATCH/hn_logs/held/admins/theory5/perflop_check/check_perflop_tm5.py` (md5 a876ba92927f0b258a6344f4c11a6ac6), output md5 2b1f7bf6e1f3be50cd352e35d0e0459a; record `perflop_check/CHECK.md`. Check corrections C1–C10 (text-only narrowings: Prop. 3.3 needs δc > 0 for the ratio form; Prop. 4.4(2)'s loss is min_{[0,ρ̂]} h − inf h; Prop. 4.3's same-batch-scale mark "[exact in sign]" → [open]; Prop. 4.1 per-order increment grows with k; hypotheses made explicit in 1.5(b), 3.2′, 3.5, 4.3; CG primal reuse). The tm4 A6 note (`inbox/merged/2026-11-30_1730_theory-admin-tm4_msegapA-note-for-PERFLOP-A6.md`) is merged as a fact in §R1 below (2026-12-01).
 
 ## Status of each item
 | Item | Status |
@@ -33,18 +26,15 @@ Merged by theory_admin:tm4 (audit fork, separate from the deriving fork; charter
 
 **A8 (scope).** Every result here is one step at one state (BEST_STEP L191); none ranks optimizers over training. Squared-error mode forms do not carry to cross-entropy (L189).
 
-**RULINGS obeyed:** L9/L19 (cap = edge of R; R dropped is labelled, A7); L21 (order 1, degree 1 labelled; no damping or fraction input); L22 (kernel at θ labelled); L23 (law-free, H_aff named; gains are second-moment ratios); L189; L191.
 
 ---
 
-# Stage 1 (verbatim source; Prop. 1.5 not merged, see header)
+# Stage 1 (corrections in the header; its Prop. 1.5 is superseded by the revised Prop. 1.5 under Stages 3–5)
 
-# Derivation stage 1: the per-flop objective and the exact split of a step's shortfall (theory_admin:tm4, deriving fork, 2026-11-30)
+# Derivation stage 1: the per-flop objective and the exact split of a step's shortfall
 
-Submission to `theory/inbox/`. Nothing may rest on it until a separate theory instance has audited it (charter §9: the deriver does not audit or merge its own work). Written under the owner directive "The theory is the novel part: derive, don't recombine" (CHARTER L422, commit 68c9b8f). HEAD at writing: b4ca758.
 
 Marks: **[exact]** proved under the stated hypotheses only; **[truncation: what, parameter]**; **[model: what]** holds only under an assumed model, not a theory result; **[open]**.
-Numerical checks: `$SCRATCH/hn_logs/held/admins/theory4/derivation/check_stage12.py` (md5 7267e09e…), output `check_stage12_output.txt` (md5 e3c3b95b…), login node CPU, seconds.
 
 ## 0. What can be posed as theory (BEST_STEP §8 L191)
 BEST_STEP §8 L191: "Anything about more than one step or about the final loss" is not proved. So "the highest accuracy per flop over training" (charter §1) is **not** a theory object. What the theory can pose is one step at one state θ, given what the step sees 𝓘 (BEST_STEP §7):
@@ -100,21 +90,14 @@ and for any other estimate ê_k(𝓘), 𝔼(ê_k − e_k)² = 𝔼(ê_k − ē_k
 - O1-b. The order and region terms of Proposition 1.5 (Φ₁ vs Φ_k vs real loss along a direction): **D3**'s branch (c) (order 1 vs the real-loss line optimum s_A) settles the order term along SOAP's u at 6 CE states; F19 (order 2 within 3.2e-6 of the real loss at SOAP's step, θ_150, 1 seed, preliminary) is a fact.
 - O1-c. Whether 𝔼[η | x] = 0 holds for a given memory estimate (X = 0 or not): not settled by any running task.
 
-## 5. RULINGS this stage obeys (BEST_STEP)
-- L9 / L19 "The only cap is the edge of R": d_B and d_(k) are in R; Propositions 1.1–1.4 drop R and are labelled so.
-- L21 "No damping value, radius or fraction as an input ... no partial sum is a result": Φ₁ is a labelled truncation; Proposition 1.5 keeps the series terms.
-- L22 "the kernel is the one at the end of the step": the order-1 results use the kernel at θ, labelled; the end-kernel enters through the order and order-k-to-best terms.
-- L23 "No distributional form (no Gaussian) ... No per-mode trust levels": Proposition 1.4 is law-free; no trust level is introduced (ē is the conditional mean, a function of 𝓘).
-- L189 (CE per-mode not proved): Corollary 1.2 and 1.4 are squared error; CE uses the weight-space form.
-- L191: Definition 1 is per step; the training reading is [model].
 
 ---
 
-# Stage 2 (verbatim source; corrections in the header)
+# Stage 2 (corrections in the header)
 
-# Derivation stage 2: information — how much data per step, how much memory, at what flop cost (theory_admin:tm4, deriving fork, 2026-11-30)
+# Derivation stage 2: information — how much data per step, how much memory, at what flop cost
 
-Submission to `theory/inbox/`; nothing rests on it until audited by a separate theory instance. Builds on stage 1 (`2026-11-30_1715_theory-admin-tm4_derivation-stage1-objective.md`, itself unaudited: every statement here that uses it is conditional on its audit). Marks as stage 1. Check script as stage 1 (`check_stage12.py`, md5 7267e09e…, lines 3–5 of the output for Theorem 2.1).
+Builds on stage 1. Marks as stage 1.
 
 ## 1. Setting [squared error; kernel modes; one step]
 - Stage 1, Corollary 1.2 / Proposition 1.4 with the exact operator: the order-1 expected decrease is Δ₁ = ½Σ_{λ_k>0}(𝔼e_k² − MSE_k), MSE_k = 𝔼(ê_k − e_k)², minimised by ê_k = ē_k. **[truncation: order 1, R dropped, kernel at θ, exact operator G⁺]**. The operator is treated in stage 3; with an inexact P̃ the information weight is P̃GP̃ in place of G⁺ (stage 1, Prop. 1.3), and the interaction X is added.
@@ -169,12 +152,10 @@ Stage 1's Prop. 1.1 holds in weight space for CE's order-2 G; Lemma 2.0's mode f
 - O2-d. The drift q (prior-variance growth per step) with and without transport: **D6** (w_a vs w_b, CE) settles the transport part of it.
 - O2-e. Whether H_aff holds (degree 1 enough) on the bench: [open], BEST_STEP §9's toy needed degree 3; no running task.
 
-## 6. RULINGS obeyed (BEST_STEP)
-L23 (no distributional form; no per-mode trust levels): Lemma 2.0's general form and Prop. 2.2's sign are law-free; H_aff is named where its closed form is used; the gains are computed second-moment ratios (Theorem 5/5W), not trust levels; the W-weighting is a labelled design choice (CHARTER L409). L21 (no partial sum is a result): order 1 and degree 1 labelled. L189: §4. L191: Theorem 2.1 is per step; Prop. 2.2's multi-step remark is [model].
 
 ---
 
-# Stages 3–5 and Prop. 1.5 (revised; merged 2026-11-30, theory_admin:tm5; source and check in the header)
+# Stages 3–5 and Prop. 1.5 (revised)
 
 **Scope (BEST_STEP L191, L24).** Everything below is one step at one state. "Accuracy per flop over training" is not a theory object; reading ε = Δ/c as such is [model: stationary per-step decrease]. The best step and d_B are references, never computed in training (L24).
 
@@ -304,12 +285,10 @@ Truncations: order-1 direction (Q4), order-k scale, kernel at θ (L22), degree-1
 | O4-c/d | certificate on the pre-LN bench; CE loss-series radius | none |
 | O5 | whether greedy marginal addition reaches max ε | none |
 
-## RULINGS obeyed (BEST_STEP, verbatim refs)
-L9/L19 "The only cap is the edge of R": Prop. 1.5 (d_(k), d* in the closure of R), Prop. 4.4; no fraction (the 0.999 guard not used). L21 "No damping value, radius or fraction as an input ... no partial sum is a result": Th 3.1 (damping is information), order k a parameter, every truncation labelled. L22 "the kernel is the one at the end of the step": kernel at θ labelled throughout; Prop. 1.5(b)'s J-terms use the real objective. L23 "No distributional form (no Gaussian) ... No per-mode trust levels": second moments only, any law; χ̃_k a moment ratio; per-direction design weighting labelled as the owner-allowed design choice. L24: d*, d_B, Prop. 1.5(b) are references, not computed in training. L189: no CE per-mode claim; CE scale [open]. L191: per step; training reading [model].
 
 
-# Records merged 2026-12-01 (theory_admin:tm5, expert fork theory2): not theory
-Both sections below are records: facts with their labels, and design guidance that cites existing statements. Neither adds a theory statement. End-loss and per-flop-over-training numbers are fact-based (BEST_STEP §8 L191). The inbox files are unchanged (md5s in the header); they moved to `inbox/merged/`. Gate notes that cite their old paths (`../active/gates/notes/DSCOUT_theory.md` L2, `../active/gates/notes/MSEgap_theory.md` L842) refer to the same files by md5.
+# Records: not theory
+Both sections below are records: facts with their labels, and design guidance that cites existing statements. Neither adds a theory statement. End-loss and per-flop-over-training numbers are fact-based (BEST_STEP §8 L191).
 
 ## §R1. MSEgap arm A, for A6 (fact, 1 seed, MSE, preliminary; fact-based, not theory)
 - **Fact (checked against the note's sources).** Arm A replays OH1 v4 arm 1's (ppool) gain level as a predictable block schedule; the logged g equals the schedule over 11980 tensor-steps. End/floor at k = 600: arm A 11.6658; arm 1 (ppool) 11.3533; arm 2 (const 0.1) 3.9891. Sources: `$SCRATCH/hn_logs/bso_MSEgap_A/summary_gap_s5.txt`, `mse_s5_gapA.json`; scored held in `../active/gates/notes/MSEgap_theory.md` (SCORED: msegap_A_s5, L840). Caveats: one 1024-pool check over 2× (k = 150); 28 early steps in class (i) (left the root-test estimate).
@@ -318,7 +297,7 @@ Both sections below are records: facts with their labels, and design guidance th
 - **A6 stands:** the MSE pooled-gain readings are not a reading of r (stage 2, Th 2.1) while that WHY-OPEN is open.
 
 ## §R2. Design-scout candidate predictions (design guidance and facts-based; not theory)
-Source: tm3's submission (header md5), written for the design scout (DSCOUT rev 1.3; `../active/gates/notes/DSCOUT_theory.md`). The full text stays in `inbox/merged/`; what is merged here is what still holds, with the corrections below. Every statement it cites was checked against its source at HEAD: DESIGN M1–M3, O1–O6; ESTIMATORS E1, E2, E7, E9, E10, E11; MEMORY_GAIN Lemma 0(ii), Thms 1, 3, 5, 5W, Prop. 2, Cor. 4, §4 A4. Its measured numbers are facts with their own labels (mostly 1 seed, CE, preliminary) and were not re-measured here.
+Written for the design scout (DSCOUT rev 1.3). What is kept here is what still holds, with the corrections below. Every statement it cites was checked against its source at HEAD: DESIGN M1–M3, O1–O6; ESTIMATORS E1, E2, E7, E9, E10, E11; MEMORY_GAIN Lemma 0(ii), Thms 1, 3, 5, 5W, Prop. 2, Cor. 4, §4 A4. Its measured numbers are facts with their own labels (mostly 1 seed, CE, preliminary) and were not re-measured here.
 
 **R2.1 Choices the theory already decides (R-H0a: computations, not experiments).** These are pointers to existing statements; each was checked:
 1. The cap is the edge of R, never an option; a rough estimate of R suffices (ESTIMATORS E10 items 1–4; BEST_STEP L9; CHARTER L386, L401).

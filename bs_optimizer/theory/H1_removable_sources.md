@@ -1,31 +1,12 @@
 # H1: removable sources in the bench transformer, and the exact radius past them
 
-**Canonical (merged by the theory admin, 2026-11-28).**
-- Source: `theory/inbox/merged/2026-11-28_2345_worker_A1-1b-H1-removable-sources-v3.md` (md5 644f929fc744f3643f58da00624099a7).
-- Audits: `active/audits/s1b_H1_theory.md` (v1), `s1b_v2_theory.md` (v2) and `s1b_v3_theory.md` (v3: MERGEABLE).
-- The text below is v3 unchanged, apart from this header, the status line, and the mark [open] on the inner-LN G′ conjecture (§3.5).
-- Builds on BEST_STEP Theorems 1, 3, 8 and (S), and never contradicts them. Theorem 3.2's bound stands. The Corollary is a statement about Theorem 3.3's hypothesis G′, consistent with BEST_STEP §8.
+**Builds on** BEST_STEP Theorems 1, 3, 8 and (S), and never contradicts them. Theorem 3.2's bound stands. The Corollary is a statement about Theorem 3.3's hypothesis G′, consistent with BEST_STEP §8.
 
-**Admin notes (non-blocking, from `s1b_v3_theory.md`):**
+**Notes:**
 - (n1) §4's dropped-share bound counts zeros only up to $2/\hat m$. Each zero farther out contributes at most $2^{-2k}$ relative. The bound is evaluated at the indices the envelope selects (down to $k=K/2-7$).
 - (n2) The derivative acceptance uses the same finite difference as Newton. In contract v3 that is a central difference, not a forward one.
 
-**For:** A1 stage 1b (contract v3).
-
-**History:** v1 and v2 are in `theory/inbox/merged/`.
-
-**v3 applies `active/audits/s1b_v2_theory.md`:**
-- a1: $\Pi_t$ is defined inside the source's own search disc, and the clash with the softmax $s$ is removed;
-- a2: the sampling caveat is stated, and a derivative-based acceptance is added;
-- a3: the $C_q$ exponent stays $1/2$, and each conjugate pair is counted once;
-- a4: the Darboux prediction covers every order the envelope reaches; measured low orders are compared, never spliced in;
-- a5: the truncation is bounded from the certified list of zeros, with its multiplicity;
-- a6: rootR's bias factors are those of Lemma E0;
-- E3 states $C_q\ne0$ as a hypothesis, and the inner-LN monodromy test is read as in N-b1.
-
-§§0–3 are otherwise as in v2, which the audit found mergeable. §4 and its predictions are re-derived.
-
-**Status:** audited and merged (theory admin, 2026-11-28). Nothing in it was computed or run.
+**Status:** audited. Nothing in it was computed or run.
 
 **Marks:** [exact] proved here under the stated hypotheses; [quoted]; [open] (a conjecture, not proved); [truncation: …].
 
@@ -245,8 +226,7 @@ A miss is recorded as a property of the estimator whenever the exact-side checks
 
 ## Lookups
 
-- **Theory:** BEST_STEP (md5 3840590332a7191c9955fa8656912262): Theorem 1.1 (line 43), Theorem 2's proof (line 54), Theorem 3 (lines 56–61), §4 (line 67), (S) (line 131), Theorem 8 (lines 133–140), §8 (lines 181–191).
-- **Audits:** `s1b_H1_theory.md` (v1), `s1b_v2_theory.md` (v2; a1–a6, N-b1).
+- **Theory:** BEST_STEP: Theorem 1.1 (line 43), Theorem 2's proof (line 54), Theorem 3 (lines 56–61), §4 (line 67), (S) (line 131), Theorem 8 (lines 133–140), §8 (lines 181–191).
 - **Lemma E0:** A1-T-asym v2 §1 (closed, C9; used only for the estimator's bias in a cross-check).
 - **Quoted results:** the argument principle, the Darboux transfer, the Dirichlet test, Abel's theorem.
 - **Code:** yardstick_seq.py lines 40, 56–58, 63–70; bso.py line 4; xmodel.py line 38; rootR.py (window 8, fit over $[K/2,K]$).
