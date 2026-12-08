@@ -284,7 +284,7 @@ for p in sorted(HT):
 FT = re.compile(r"(?i)\b(pending|owed|untested|if needed|not settled|not saved|would settle|unresolved|unproven|not proven|"
                 r"not yet (?:run|tested|checked|measured)|contradict(?:s|ed)?|to be (?:checked|run|done|derived|tested|measured)|"
                 r"will be (?:checked|tested|run|measured)|is checked when)\b")
-SKIPL = re.compile(r"^(RULES_AT|QUOTE|SIGN|RULINGS|FOLLOW-UP|TRIGGER|CONSOLIDATED|ROW|VERDICT|CONTRACT|AUTHOR|DECISION|PREDICT|SCORED)\b")
+SKIPL = re.compile(r"^(RULES_AT|QUOTE|SIGN|RULINGS|FOLLOW-UP|OWED|DONE|CONTRADICTS|TRIGGER|CONSOLIDATED|ROW|VERDICT|CONTRACT|AUTHOR|DECISION|PREDICT|SCORED)\b")
 _status = {}
 try:
     _status = json.loads(H.get(B + "/STATUS.json", "{}"))
