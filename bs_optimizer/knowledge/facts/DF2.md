@@ -16,3 +16,6 @@ Rows: state k. Columns as DF1, plus J̄ at the argmin.
 - Flops 5.23e13 (346288 F).
 
 Run: `$SCRATCH/hn_logs/bso_BESTGAIN/grid_mse/` (2b86be8). Scored: missed (both decision readouts at k = 100 reversed: ĝ better, best gain about 0.6; k = 300 sign and curvature held, bracket above the band, nothing excluded); MISS-ROUTED covers the BG2 part only (diagonal stand-in, error of order 1/c). **Open.** WHY-OPEN: the prior m⁻, not the gain target, sets the sign; TEST as DF1. On the arms' own MSE trajectories the fixed gain ends lower and is better in MSEgap B's one-step readings at k = 60/100: `knowledge/SUMMARY.md` R14, REQUESTED.
+- Per-batch scale sign (from `knowledge/inbox/merged/2026-12-07_1800_main_theory-merge-facts.md`, merged 2026-12-08) (theory MEMORY_GAIN §11.2 scope note): mixed at 0/22 and 0/19 gains (k = 100, 300; no negative scale in 176 and 152 cells). Cap-set cells 81/176 (k = 100), 0/152 (k = 300).
+
+Records (contracts, submissions and runs this fact was taken from): `2026-12-07_1800_main_theory-merge-facts.md`

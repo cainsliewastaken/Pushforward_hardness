@@ -10,3 +10,6 @@ Rows: rate; values end ÷ floor at seeds 5 / 6 / 7 → mean. CE floors 1.8415, 1
 - Per step vs SOAP F1c (both 600 steps; flops Adam 2.718e11, SOAP 3.753e11): CE Adam 0.02 1.3748, SOAP 0.025 1.3419, Adam − SOAP +0.0329 (se 0.0013, 0/3 Adam lower); MSE Adam 0.01 16.2942, SOAP 0.015 10.8754, +5.4188 (se 1.4955, 0/3).
 - Predictions (from facts and judgement, not theory; label 2026-11-29): P1 CE rate 0.005–0.01 missed (0.02); mean 1.36–1.42 met (1.3748). P2 MSE rate 0.003–0.01 met (0.01); mean 11–16 missed (16.2942).
 Run: `$SCRATCH/hn_logs/bso_A3_sweep_r2/` (CE 0.001–0.02, MSE 0.0005–0.03; ac220ff) and `$SCRATCH/hn_logs/bso_A3_ext1/` (CE 0.03, 0.04; MSE grid rerun, equal to the first at 4 decimals; 4df44ae). **Open:** Adam's MSE shows the same kind of non-monotone, seed-dependent rise above the tuned rate as SOAP in F1c and F14; whether same cause is unknown (task A2 covers SOAP only).
+- Scored (from `knowledge/inbox/merged/2026-12-07_1800_main_theory-merge-facts.md`, merged 2026-12-08) (theory ACCOUNTS (6)): A3 (AF3, AF4) scoring: 3 parts held, 2 parts missed; cause of the misses: weak [W] bases. These were per-flop and end-loss predictions, facts-based, outside the theory's scope (BEST_STEP §8 line 191; t6, 2026-11-29).
+
+Records (contracts, submissions and runs this fact was taken from): `2026-12-07_1800_main_theory-merge-facts.md`

@@ -31,6 +31,7 @@ One row per reusable product a run left. Check here (and in approved contracts) 
 | `$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md` | the flop ruling (matrix products only) | all | — | FL1 |
 | `$SCRATCH/hn_logs/held/oh1/v3/dbg/t7*.log`, `t3c*.log` | CPU debug logs giving CE floors 1.7920 and 1.8440 | CE, seed 5, CPU | — | header |
 | `bso_A1Tasym_check/` | A1-T-asym check (position-0 functions and ρ̂) | CE, seed 5, θ_150 | bso_A1Tasym_check | KG2 |
+| `$SCRATCH/hn_logs/held/admins/theory5/E9_spotcheck/` (`e9_spotcheck.py`, `e9_spotcheck_output.txt`) | CPU float64 spot-check script and output: range(G) projection of m, g_D, corner c, corner d with the installed projector (`bench/a1late.py` L323–L393); gauge residuals, LayerNorm cosines, removed norm shares | CE, seed 5, rate 0.025, θ_150 | (no run id in fact) | F23 |
 
 ## Adam and Muon (facts AF, MF)
 

@@ -8,3 +8,6 @@ Rows: loss and Adam rate; values seeds 5 / 6 / 7 → mean.
 - Best Adam rate inside the three-rate range on both (CE: 0.015 +0.0187, se 0.0007; 0.03 +0.0312, se 0.0050; MSE: 0.007 +1.3866, se 0.2100; 0.015 +2.3100, se 0.6225; all 3/3).
 - Predictions (A3 P3: CE SOAP lower by 0.01–0.05 at 2 SE; MSE undecided; from facts and judgement, not theory): CE missed; MSE missed.
 Run: `$SCRATCH/hn_logs/bso_A3_eqflop_r2/` (cfd9594). **Open:** the difference on each loss and why its sign differs between CE and MSE (needs an active task).
+- Scored (from `knowledge/inbox/merged/2026-12-07_1800_main_theory-merge-facts.md`, merged 2026-12-08) (theory ACCOUNTS (6)): A3 (AF3, AF4) scoring: 3 parts held, 2 parts missed; cause of the misses: weak [W] bases. These were per-flop and end-loss predictions, facts-based, outside the theory's scope (BEST_STEP §8 line 191; t6, 2026-11-29).
+
+Records (contracts, submissions and runs this fact was taken from): `2026-12-07_1800_main_theory-merge-facts.md`
