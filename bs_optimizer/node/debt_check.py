@@ -457,6 +457,13 @@ if git_time(os.path.join(BSO, "closed/SUMMARY.md")) < git_time(os.path.join(BSO,
 # closed/README.md and active/ON_HOLD_2026-11-28.md is cited by a line; (d) every path a line cites exists, with its
 # anchor.
 _ci_p = os.path.join(BSO, "closed/INDEX.md")
+# 2026-12-08 (audit of the 12-07 check): a reopened item is checked whether its line was found by id or by its record's
+# file; the file fallback never borrows another STATUS item's line (P4/P7 shared a file); anchors are found in every
+# closed/*.md and active/ON_HOLD_*.md record, above a heading or named for a closed / on-hold STATUS item (OH5's anchor
+# sits above a bullet); paths are checked in every cell, not only the record cell; a repeated id is debt; the state is
+# the state cell's first word(s), not a substring anywhere in it.
+_CI_PATH = re.compile(r"`((?:active|closed|knowledge|theory|bench|node|setup)/[^`\s]*)`")
+_CI_STATE = re.compile(r"^(closed|on hold|reopened|retired|revived)\b")
 if not os.path.exists(_ci_p):
     debt.append(("closed", "closed/INDEX (the closed index) is missing (one line per closed, on-hold or retired item)"))
 else:
@@ -466,36 +473,49 @@ else:
         _c = [c_.strip() for c_ in _l.strip().strip("|").split("|")]
         if not _l.startswith("| ") or len(_c) < 2 or _c[0] in ("id", "file") or set(_c[0]) <= set("-"):
             continue
-        _paths = re.findall(r"`([^`]+)`", _c[-1]) if len(_c) >= 6 else re.findall(r"`([^`]+)`", _c[0])
+        _all = _CI_PATH.findall(_l) + [x_ for x_ in re.findall(r"`([^`]+)`", _c[0]) if "/" in x_]
         if len(_c) >= 6:
-            _ci_rows[_c[0]] = (_c[1].lower(), _paths)
-        _ci_cited += _paths
+            if _c[0] in _ci_rows:
+                debt.append(("closed", "closed index (closed/INDEX) has more than one line for %s" % _c[0]))
+            _ci_rows[_c[0]] = (_c[1].lower(), re.findall(r"`([^`]+)`", _c[-1]))
+            if not _CI_STATE.match(_c[1].lower()):
+                debt.append(("closed", "closed index (closed/INDEX) line for %s has state '%s', which is not closed, on hold, reopened, retired or revived" % (_c[0], _c[1][:40])))
+        _ci_cited += _all
     _st_all = json.load(open(os.path.join(BSO, "STATUS.json")))
     _st_ents = [(e_.get("id"), e_) for e_ in _st_all.get("directions", [])]
     _st_ents += [(k_, v_) for k_, v_ in _st_all.items() if k_ != "directions" and isinstance(v_, dict) and "status" in v_]
+    _st_ids = {i_ for i_, _ in _st_ents if i_}
     _want = {"closed": "closed", "on_hold_inconclusive": "on hold"}
+    _held_ids = {i_.lower() for i_, e_ in _st_ents if i_ and e_.get("status") in _want}
     for _sid, _e in _st_ents:
         _s = _e.get("status")
         _row = _ci_rows.get(_sid)
         if _row is None and _e.get("file"):
-            _row = next((r_ for r_ in _ci_rows.values() if _e["file"] in r_[1]), None)
+            _row = next((r_ for k_, r_ in _ci_rows.items() if k_ not in _st_ids and _e["file"] in r_[1]), None)
+        _state = _CI_STATE.match(_row[0]).group(1) if _row is not None and _CI_STATE.match(_row[0]) else None
         if _s in _want:
             if _row is None:
                 debt.append(("closed", "STATUS.json %s is %s but the closed index (closed/INDEX) has no line for it" % (_sid, _s)))
-            elif _want[_s] not in _row[0]:
+            elif _state != _want[_s]:
                 debt.append(("closed", "closed index (closed/INDEX) line for %s says '%s' but STATUS.json says %s" % (_sid, _row[0][:40], _s)))
-        elif _row is not None and _sid in _ci_rows and not re.search(r"reopen|retired|revived", _row[0]):
+        elif _row is not None and _state not in ("reopened", "retired", "revived"):
             debt.append(("closed", "closed index (closed/INDEX) line for %s says '%s' but STATUS.json says %s: edit the line" % (_sid, _row[0][:40], _s)))
-    for _rel in ("closed/README.md", "active/ON_HOLD_2026-11-28.md"):
-        _fp = os.path.join(BSO, _rel)
-        if os.path.exists(_fp):
-            for _a in re.findall(r'<a id="([^"]+)"></a>[ \t]*\n## ', open(_fp, errors="replace").read()):
-                if "%s#%s" % (_rel, _a) not in _ci_cited:
-                    debt.append(("closed", "%s#%s has no line in the closed index (closed/INDEX)" % (_rel, _a)))
+    _recs = sorted(glob.glob(os.path.join(BSO, "closed/*.md")) + glob.glob(os.path.join(BSO, "active/ON_HOLD_*.md")))
+    for _fp in _recs:
+        _rel = os.path.relpath(_fp, BSO)
+        if _rel in ("closed/INDEX.md", "closed/SUMMARY.md"):
+            continue
+        _txt = open(_fp, errors="replace").read()
+        for _m in re.finditer(r'<a id="([^"]+)"></a>[ \t]*\n(#{1,2} )?', _txt):
+            _a = _m.group(1)
+            if (_m.group(2) or _a.lower() in _held_ids) and "%s#%s" % (_rel, _a) not in _ci_cited:
+                debt.append(("closed", "%s#%s has no line in the closed index (closed/INDEX)" % (_rel, _a)))
     for _pth in sorted(set(_ci_cited)):
         for _one in re.split(r",\s*", _pth):
             _f, _, _a = _one.partition("#")
             _fp = os.path.join(BSO, _f.rstrip("/"))
+            if any(ch_ in _f for ch_ in "*?<>"):
+                continue
             if not os.path.exists(_fp):
                 debt.append(("closed", "closed index (closed/INDEX) cites %s, which does not exist" % _one))
             elif _a and '<a id="%s"></a>' % _a not in open(_fp, errors="replace").read():
