@@ -25,13 +25,13 @@ FORK_KINDS = {
     "code_review": "audit_note", "score_judgement": "score", "fact": "fact", "followup": "followup",
     "index_row": "index_row", "update": "update_ack", "calib_case": "calib_case", "closed_audit": "audit_note",
     "owner_reply_record": "owner_reply_record", "machinery": "free_files", "propose_next": "propose_next",
-    "housekeeping": "free_files", "calib_answer": "calib_relay",
+    "housekeeping": "free_files", "calib_answer": "calib_relay", "expert_init": "expert_init",
 }
 # Scripted kinds (r3 §2k.2): output fully determined by files; the dispatcher runs a script, never a fork.
 SCRIPTED_KINDS = {
     "records": "records.py", "auditlog_sync": "auditlog_sync.py", "runs_rows": "runs_rows.py", "roster": "records.py",
     "update_notice": "records.py", "index_structure": "records.py", "install": "swarmd.install", "sign": "sign.py",
-    "calib_grade": "calib.py", "debt_run": "debt_run.sh", "run_launch": "swarm_run.py",
+    "calib_grade": "calib.py", "expert_grade": "experts.py", "debt_run": "debt_run.sh", "run_launch": "swarm_run.py",
 }
 KINDS = dict(FORK_KINDS)
 KINDS.update({k: "script" for k in SCRIPTED_KINDS})
@@ -61,6 +61,9 @@ TEMPLATES = {
     "housekeeping": "Role {role}, HEAD {head}. Housekeeping {item}: {target}.",
     "calib_answer": "Role {role}, calibration. Answer each case in {cases_file} for the cases {cases}: one line per case, "
                     "starting with the case id, then your verdict and the line or rule it rests on.",
+    "expert_init": "You are the {role} expert of this swarm. Read each of these files in full with the Read tool, one Read "
+                   "per file: {files}. Then reply with exactly two lines: 'RESTATEMENT: {role} | <the goal, the target and "
+                   "your role's question, one sentence each>' and 'READ: <the files you read, space-separated>'.",
     "propose_next": "Role {role}, HEAD {head}. Open items: {items}. Propose the next piece of work for this role under "
                     "the charter, or reply NOTHING with the reason.",
 }

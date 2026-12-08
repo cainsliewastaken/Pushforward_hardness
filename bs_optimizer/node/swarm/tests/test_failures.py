@@ -89,7 +89,7 @@ if D._lockfd:
 TS.plan([{"match": "Housekeeping kf", "write": {"bs_optimizer/knowledge/kf.md": "f\n"}, "sleep": 3}])
 f = Q.make("knowledge", "housekeeping", source="tasks:x", fields={"item": "kf", "target": "bs_optimizer/knowledge/kf.md"}, write=["bs_optimizer/knowledge/kf.md"]); Q.enqueue(f)
 p = subprocess.Popen([sys.executable, os.path.join(PKG, "swarmd.py"), "--loop"], env=dict(os.environ))
-for _ in range(40):
+for _ in range(240):                   # up to 60 s: a busy login node slows the first cycle
     if Q.find(f["id"])[1] == "running":
         break
     time.sleep(0.25)

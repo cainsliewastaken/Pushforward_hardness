@@ -156,6 +156,37 @@ def main(argv):
             C.append_jsonl(C.p("gpu_node.log"), {"time": C.now(), "node": node, "by": "owner prompt %s" % n})
             print("GPU NODE %s" % node)
             return 0
+        if cmd == "make-expert":
+            role = a.pop(0) if a else ""
+            model = arg(a, "--model")
+            if role not in C.ROLES:
+                return refuse("make-expert wants a role in %s" % (C.ROLES,))
+            O.bind(n, [role], what="make-expert %s" % role)
+            import experts
+            sid = experts.make(role, model, source="owner:%s" % n)
+            if not sid:
+                return refuse("make-expert %s: nothing queued (see the owner queue)" % role)
+            print("MAKE-EXPERT %s queued: candidate %s (model %s)" % (role, sid, model or "the role's ROSTER model or the default"))
+            return 0
+        if cmd == "experts":
+            import experts
+            pairs = []
+            for x in a:
+                m = __import__("re").match(r"^(\w+)=(reuse|new)$", x)
+                if not m or (m.group(1) != "rest" and m.group(1) not in C.ROLES):
+                    return refuse("experts wants <role>=reuse|new or rest=new, got %r" % x)
+                if m.group(1) == "rest" and m.group(2) != "new":
+                    return refuse("rest takes only new")
+                pairs.append((m.group(1), m.group(2)))
+            if not pairs:
+                return refuse("experts wants at least one <role>=reuse|new")
+            q = C.read_json(C.p("experts_question.json"), None)
+            O.bind(n, [x for x in a], after=(q or {}).get("time", 0), what="experts %s" % " ".join(a))
+            why = experts.answer(pairs, int(n))
+            if why:
+                return refuse(why)
+            print("EXPERTS answered; still pending: %s" % (sorted(experts.pending_roles()) or "none"))
+            return 0
         if cmd == "cutover":
             m = a.pop(0) if a else ""
             if m not in ("M4", "M5"):
@@ -190,6 +221,10 @@ def main(argv):
                 return refuse("%s: %s unreachable or tmux failed (%s); nothing changed; prompt %s is used, run again with a new prompt"
                               % (cmd, host, rc, n))
             print("%s done on %s" % (cmd.upper(), host))
+            if cmd == "dispatcher-start":           # only once the dispatcher really started
+                import experts
+                res = experts.startup_check(int(n))
+                print("EXPERTS: fresh experts queued for %s; question posted for %s" % (res["made"] or "none", res["asked"] or "none"))
             return 0
     except O.BindError as e:
         return refuse("%s: %s" % (cmd, e))

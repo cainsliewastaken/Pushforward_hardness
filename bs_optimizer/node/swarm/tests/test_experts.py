@@ -1,0 +1,141 @@
+"""make-expert and the start-up expert check (fakes only: fake claude, fake grader; no real experts)."""
+import json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _env
+import test_swarmd_setup as TS
+T = _env.Tally("experts")
+C, Q, D, O = TS.C, TS.Q, TS.D, TS.owner
+import sources, experts as X
+sources.SOURCES = []
+D.load_scripts()
+R = os.environ["SWARM_REPO"]; EXP = TS.EXP; SD = os.path.basename(C.bso()); PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+tmp = os.path.dirname(C.sw())
+keys = os.path.join(tmp, "keys.tsv")
+open(keys, "w").write("# keys\ncase\tpart\troles\tseries\tstatus\nPC1\t-\ttheory,knowledge,closed\tPC\tACTIVE\nPC2\t-\tknowledge,closed\tPC\tACTIVE\nPC3\t-\tknowledge\tPC\tUNCHECKED\nPC4\t-\tcoordinator,active,code\tPC\tACTIVE\n")
+os.environ["SWARM_KEYS"] = keys
+g = os.path.join(tmp, "grader.sh")
+open(g, "w").write('#!/bin/bash\nbad=0\nfor c in $(echo "$5" | tr , " "); do if grep -q "^$c OK" "$1"; then echo "$c        MATCH    ok"; else echo "$c        MISS     no"; bad=1; fi; done\n[ $bad = 0 ] && { echo "DECISION: PASS"; exit 0; }; echo "DECISION: FAIL"; exit 1\n'); os.chmod(g, 0o755)
+os.environ["SWARM_GRADER"] = g
+os.makedirs(os.path.join(R, SD, "audit_calibration"), exist_ok=True); os.makedirs(os.path.join(R, SD, "knowledge"), exist_ok=True)
+open(os.path.join(R, SD, "audit_calibration", "CASES_blind.md"), "w").write("PC1 x\nPC2 y\n")
+open(os.path.join(R, SD, "knowledge", "SUMMARY.md"), "w").write("facts\n")
+TS._env.commit("calib + knowledge")
+for v in EXP.values():
+    D.set_rstate(v, ack=C.head())
+pd = os.path.join(os.environ["SWARM_PROJECTS"], "-repo"); os.makedirs(pd, exist_ok=True)
+for v in EXP.values():                                   # old experts' session files (must be kept)
+    open(os.path.join(pd, v + ".jsonl"), "w").write(json.dumps({"type": "assistant", "timestamp": "2026-12-01T12:00", "message": {"model": "big-model", "content": [], "usage": {"input_tokens": 400000}}}) + "\n")
+
+
+def files_of(role):
+    return X.role_files(role)
+
+
+def init_rule(role, reads=None):
+    fl = files_of(role)
+    return {"match": "You are the %s expert" % role, "reads": fl if reads is None else reads,
+            "result": "RESTATEMENT: %s | the goal is to test this swarm; the target is the rubric; my question is the role's.\nREAD: %s" % (role, " ".join(fl))}
+
+
+def owner(n, text):
+    C.append_jsonl(C.p("owner", "OWNER_LOG.jsonl"), {"n": n, "time": C.now() + 0.01 * n, "session": "s1", "text": text})
+
+
+def cli(*a):
+    return subprocess.run([sys.executable, os.path.join(PKG, "swarm.py")] + list(a), env=dict(os.environ, SWARM_OWNER_TOKEN="tk",
+                          SWARM_SSH="/bin/true"), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+
+O.register_token("tk"); st = O.sessions(); st["tokens"]["tk"]["sessions"] = ["s1"]; C.write_json(C.p("sessions.json"), st)
+# reading list: rule files + role dir, never calibration material or keys
+fl = files_of("knowledge")
+T.ok(fl and not any("audit_calibration" in f or "calib_keys" in f or "KEY" in f for f in fl) and "%s/knowledge/SUMMARY.md" % SD in fl, "reading list: rule files + role dir, no calibration paths (%d files)" % len(fl))
+T.ok(X.calib_set("knowledge")[0] == "PC1,PC2", "role's cases from keys.tsv, ACTIVE only (UNCHECKED left out)")
+# old experts -> one question, no forks for unanswered roles
+owner(1, "start the dispatcher")
+r = cli("dispatcher-start", "--prompt", "1")
+items = [i for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if i["kind"] == "experts"]
+T.ok(r.returncode == 0 and len(items) == 1 and "knowledge: " in items[0]["text"] and "big-model" in items[0]["text"] and "400000" in items[0]["text"], "old experts: ONE owner item listing each (model, context)")
+T.ok(X.pending_roles() == set(C.ROLES) and not Q.jobs(None, "pending"), "all roles pending; nothing made without an answer")
+TS.plan([{"match": "Housekeeping hk", "write": {"%s/knowledge/hk.md" % SD: "x\n"}}])
+hk = Q.make("knowledge", "housekeeping", source="tasks:x", fields={"item": "hk", "target": "%s/knowledge/hk.md" % SD}, write=["%s/knowledge/hk.md" % SD]); Q.enqueue(hk)
+n0 = TS.ncalls(); D.cycle(0); D.cycle(1)
+T.ok(TS.ncalls() == n0 and Q.find(hk["id"])[1] == "pending", "no fork for a role until its expert question is answered")
+# bound-prompt refusals
+owner(2, "keep knowledge please")
+T.ok(cli("experts", "--prompt", "2", "knowledge=reuse").returncode == 3, "answer words not in the prompt: refused")
+owner(3, "knowledge=reuse")
+T.ok(cli("experts", "--prompt", "3", "knowledge=maybe").returncode == 3, "bad choice refused")
+T.ok(cli("experts", "--prompt", "3", "knowledge=reuse").returncode == 0 and "knowledge" not in X.pending_roles(), "knowledge=reuse bound to the prompt")
+T.ok(cli("experts", "--prompt", "3", "knowledge=reuse").returncode == 3, "a prompt is used once")
+TS.run_until_idle()
+T.ok(Q.find(hk["id"])[1] == "done", "answered role's job runs")
+# theory=new: fresh session, restatement + Read check, calibration fork of the NEW session, PASS -> ROSTER points at it
+owner(4, "theory=new")
+TS.plan([init_rule("theory"), {"match": "calibration. Answer", "result": "PC1 OK"}])
+T.ok(cli("experts", "--prompt", "4", "theory=new").returncode == 0, "theory=new bound")
+TS.run_until_idle(); TS.run_until_idle()
+calls = [json.loads(l) for l in open(os.environ["FAKE_PLAN"] + ".calls")]
+init = [c for c in calls if "--session-id" in c["argv"]]
+T.ok(init and "--resume" not in init[-1]["argv"] and "--fork-session" not in init[-1]["argv"], "fresh session started with --session-id (not a fork)")
+new_sid = init[-1]["argv"][init[-1]["argv"].index("--session-id") + 1]
+cal = [c for c in calls if "calibration. Answer" in c["argv"][-1]]
+T.ok(cal and cal[-1]["argv"][cal[-1]["argv"].index("--resume") + 1] == new_sid and "--fork-session" in cal[-1]["argv"], "calibration runs in a fork of the new session")
+ro = json.load(open(X.roster_path()))
+th = ro["roles"]["theory"]
+T.ok(th["expert_session"] == new_sid and th["calib_score"] == "1/1" and th["rule_md5s"] and th["made"], "PASS: ROSTER points at the new expert (score, date, rule md5s)")
+T.ok(any(x["session"] == EXP["theory"] for x in ro.get("retired_experts", [])) and os.path.exists(os.path.join(pd, EXP["theory"] + ".jsonl")), "old expert retired in ROSTER; its session file kept")
+T.ok("Swarm-Job:" in subprocess.check_output(["git", "-C", R, "log", "-1", "--format=%B"]).decode(), "ROSTER change committed with a trailer")
+# FAIL keeps the old expert (closed: cases PC1,PC2; answers only PC1)
+owner(5, "closed=new")
+TS.plan([init_rule("closed"), {"match": "calibration. Answer", "result": "PC1 OK\nPC2 wrong"}])
+cli("experts", "--prompt", "5", "closed=new"); TS.run_until_idle(); TS.run_until_idle()
+ro = json.load(open(X.roster_path()))
+T.ok(ro["roles"]["closed"]["expert_session"] == EXP["closed"] and any("MAKE-EXPERT closed FAILED" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "FAIL: ROSTER unchanged, owner line")
+# strict: same score but a case the current expert matched is lost -> FAIL
+C.append_jsonl(C.p("calib", "results.jsonl"), {"role": "knowledge", "expert": EXP["knowledge"], "cases": "PC1,PC2", "verdict": "FAIL", "out": os.path.join(tmp, "cur.txt")})
+open(os.path.join(tmp, "cur.txt"), "w").write("PC1        MATCH    ok\nPC2        MISS     no\n")
+sid = X.make("knowledge", source="owner:6")
+TS.plan([init_rule("knowledge"), {"match": "calibration. Answer", "result": "PC2 OK"}])
+TS.run_until_idle(); TS.run_until_idle()
+ro = json.load(open(X.roster_path()))
+T.ok(ro["roles"]["knowledge"]["expert_session"] == EXP["knowledge"], "strict: equal score but a lost case the current expert matched -> FAIL")
+open(os.path.join(tmp, "cur.txt"), "w").write("PC1        MATCH    ok\nPC2        MISS     no\n")
+sid2 = X.make("knowledge", source="owner:7")
+TS.plan([init_rule("knowledge"), {"match": "calibration. Answer", "result": "PC1 OK\nPC2 OK"}])
+TS.run_until_idle(); TS.run_until_idle()
+T.ok(json.load(open(X.roster_path()))["roles"]["knowledge"]["expert_session"] == sid2, "strict: at least as good and nothing lost -> PASS, even though the current one never passed")
+# transcript Read check: a session that did not read every file -> bad_form
+T.ok(X.calib_set("code")[0] == "PC4", "each role gets its own cases")
+sid3 = X.make("active", source="owner:8")
+TS.plan([init_rule("active", reads=files_of("active")[:1])])
+D.cycle(0); time.sleep(0.4); TS.reap_only()
+j = [x for x in Q.jobs("active", "pending") + Q.jobs("active", "held") if x["kind"] == "expert_init"]
+T.ok(j and j[0]["attempts"] == 1, "restatement without a Read of every listed file: bad_form")
+for s_ in ("pending", "running", "held"):
+    for x in Q.jobs(None, s_):
+        Q.move(x, s_, "failed", "cleanup", result={"state": "x"})
+# rest=new answers every unanswered role
+owner(9, "rest=new")
+TS.plan([])
+T.ok(cli("experts", "--prompt", "9", "rest=new").returncode == 0 and not X.pending_roles(), "rest=new answers the remaining roles")
+T.ok(len([x for x in Q.jobs(None, "pending") if x["kind"] == "expert_init"]) == len(set(C.ROLES) - {"knowledge", "theory", "closed"}), "rest=new queues a fresh expert for each unanswered role")
+for s_ in ("pending", "running"):
+    for x in Q.jobs(None, s_):
+        Q.move(x, s_, "failed", "cleanup", result={"state": "x"})
+# a role with no ACTIVE cases is not made (an expert that cannot be calibrated), and the owner is told
+open(keys, "a").write("PC5\t-\tnobody\tPC\tACTIVE\n")
+T.ok(X.make("theory", source="owner:0") is not None, "role with cases: made")
+os.environ["SWARM_KEYS"] = os.path.join(tmp, "none.tsv"); open(os.environ["SWARM_KEYS"], "w").write("case\tpart\troles\tseries\tstatus\n")
+T.ok(X.make("theory", source="owner:0") is None and any("no ACTIVE calibration cases" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "role without cases: nothing made, owner told")
+os.environ["SWARM_KEYS"] = keys
+for s_ in ("pending",):
+    for x in Q.jobs(None, s_):
+        Q.move(x, s_, "failed", "cleanup", result={"state": "x"})
+# no experts at all -> fresh ones, no question
+json.dump({"roles": {}}, open(X.roster_path(), "w")); os.unlink(C.p("experts_question.json")) if os.path.exists(C.p("experts_question.json")) else None
+res = X.startup_check(10)
+T.ok(sorted(res["made"]) == sorted(C.ROLES) and not res["asked"] and not os.path.exists(C.p("experts_question.json")), "no experts in ROSTER: a fresh one per role, no question")
+owner(11, "make-expert theory now")
+T.ok(cli("make-expert", "theory", "--prompt", "11").returncode == 0 and cli("make-expert", "theory", "--prompt", "11").returncode == 3, "make-expert bound to a prompt, used once")
+sys.exit(T.done())

@@ -288,7 +288,18 @@ def f_calib_relay(job, text, repo, items):
     return []
 
 
-FORMS = {"calib_relay": f_calib_relay, "followup": f_followup, "fact": f_fact, "audit_note": f_audit, "propose_next": f_propose, "update_ack": f_update,
+def f_expert_init(job, text, repo, items):
+    p = []
+    if not re.search(r"^RESTATEMENT: %s \| \S.{20,}$" % re.escape(job["role"]), text, re.M):
+        p.append("no 'RESTATEMENT: %s | <goal, target, question>' line" % job["role"])
+    m = re.search(r"^READ: (.+)$", text, re.M)
+    missing = [f for f in job["fields"]["files"].split() if not m or f not in m.group(1).split()]
+    if missing:
+        p.append("READ line misses %s" % missing[:5])
+    return p
+
+
+FORMS = {"expert_init": f_expert_init, "calib_relay": f_calib_relay, "followup": f_followup, "fact": f_fact, "audit_note": f_audit, "propose_next": f_propose, "update_ack": f_update,
          "owner_reply_record": f_owner_reply, "revise": f_revise, "index_row": f_index_row, "free_files": f_files,
          "contract": f_contract, "consolidate": f_consolidate, "score": f_score, "code_dir": f_code_dir,
          "calib_case": f_calib}

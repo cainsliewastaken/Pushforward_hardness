@@ -48,7 +48,13 @@ _children = {}
 
 
 def rulefiles(role):
-    return RULEFILES_ALL + RULEFILES_EXTRA.get(role, [])
+    """The compact form where it exists, else the full rule file."""
+    out = []
+    for f in RULEFILES_ALL:
+        if f.endswith(".compact.md") and not os.path.exists(os.path.join(C.repo(), f)):
+            f = f.replace("/compact/", "/").replace(".compact.md", ".md")
+        out.append(f)
+    return out + RULEFILES_EXTRA.get(role, [])
 
 
 # ---------------- ROSTER (read) and dispatcher-owned roster state ----------------
@@ -227,13 +233,17 @@ def start_job(job, kind_cmd):
         text = job["text"]
     job["_snap"] = dirty_snapshot(job)
     C.write_json(C.p("out", job["id"] + ".snapidx"), {"snap": job["_snap"], "t0": C.now()})
-    sid = kind_cmd["expert"]
+    sid = job["fields"].get("candidate") or kind_cmd["expert"]      # make-expert: the new session
     env = {"SWARM_JOB": job["id"], "SWARM_ROLE": job["role"]}
-    if job["kind"] == "update":
+    if job["kind"] == "expert_init":
+        cmd = [C.claude_bin(), "-p", "--session-id", sid, "--permission-mode", "auto", "--output-format", "json", job["text"]]
+    elif job["kind"] == "update":
         cmd = [C.claude_bin(), "--resume", sid, "-p", "--output-format", "json", job["text"]]
     else:
         cmd = [C.claude_bin(), "--resume", sid, "--fork-session", "-p", "--permission-mode", "auto", "--output-format",
                "json", text]
+    if job["kind"] in ("expert_init", "calib_answer") and job["fields"].get("candidate") and job["fields"].get("model"):
+        cmd[1:1] = ["--model", job["fields"]["model"]]
     rec = launch(job, cmd, env)
     time.sleep(float(os.environ.get("SWARM_STARTED_S", "5")))
     ok = _children[job["id"]].poll() is None or os.path.exists(C.p("out", job["id"] + ".rc"))
@@ -476,6 +486,9 @@ def reap(job, others_write):
         return finish(job, "bad_form", "wrote outside its write set: %s" % viol[:5], cost, ["write outside set: %s" % v for v in viol])
     probs = F.validate(job, text)
     size = None
+    if job["kind"] == "expert_init" and not probs:
+        import experts
+        probs = experts.check_init(job)
     if job["kind"] == "update" and not probs:
         probs, size = check_update_ack(job, text)
     if probs:
@@ -676,6 +689,18 @@ def runnable(cands):
                 continue
             out.append((job, None))
             continue
+        if job["kind"] in ("expert_init", "calib_answer") and job["fields"].get("candidate"):
+            if usage_paused():
+                continue
+            out.append((job, job["fields"]["candidate"]))   # making an expert: allowed before the cutover too
+            continue
+        try:
+            import experts as _X
+            if job["role"] in _X.pending_roles():
+                C.owner_item("experts_wait", "role %s: no fork until the expert question is answered (swarm experts)" % job["role"], "expwait:%s" % job["role"])
+                continue
+        except ImportError:
+            pass
         if mode() != "M5":
             continue                      # M4: no forks until the cutover
         if usage_paused():
@@ -862,7 +887,7 @@ def adopt():
 def load_scripts():
     """Register the scripted kinds' code (records.py, calib.py, swarm_run.py) on this module."""
     me = sys.modules[__name__]
-    for name in ("records", "calib", "swarm_run"):
+    for name in ("records", "calib", "experts", "swarm_run"):
         try:
             mod = __import__(name)
         except ImportError:

@@ -4,7 +4,7 @@ reads, envdump, cost}.  The first rule whose `match` is a substring of the promp
 import json, os, sys, time
 a = sys.argv[1:]
 prompt = a[-1]
-sid = a[a.index("--resume") + 1] if "--resume" in a else None
+sid = a[a.index("--resume") + 1] if "--resume" in a else (a[a.index("--session-id") + 1] if "--session-id" in a else None)
 plan = json.load(open(os.environ["FAKE_PLAN"]))
 rule = next((r for r in plan if r.get("match", "") in prompt), {})
 with open(os.environ["FAKE_PLAN"] + ".calls", "a") as f:
