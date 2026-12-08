@@ -22,6 +22,8 @@ r3 (DEBTROUTE r3, owner 2026-12-01 follow-up rules; line forms in node/FORMAT.md
               'cover not checked <label>' (missed or WHY-OPEN label, no R-H15 bullet naming it, no complete COVER-CHECKED)
 M1 (SPEC_r3 §2h, 2026-12-04): node/debt_extra.py runs inside this check (every result owes a fact; follow-up checks;
   D31-D38); rule (iii) moved there (one definition: bench/gate_check.py knowledge_cites).
+2026-12-08 (owner: "all debt needs to become an active task"): a full run also writes its own items to
+  $DEBT_NODE/debt/DEBT_<role>.check.txt as 'DEBT <role>: DC-<hash> | <item> | <where>', which the swarm turns into tasks.
 Options: --help; --role R (print only R's lines; R in theory closed active knowledge coordinator code); any other
   argument is an error (exit 2), so a mistyped flag never runs the full check silently.
 Test hooks (copies and clones only): DEBT_REPO, DEBT_NODE.
@@ -666,6 +668,52 @@ if ONLY_ROLE:   # --role R: only R's lines (the summary line names R only)
     debt = [(r, i) for r, i in debt if r == ONLY_ROLE or "DID NOT RUN" in i]   # a failure is never filtered away
 for role, item in debt:
     print("DEBT %s: %s" % (role, item))
+
+
+# Every debt item becomes a swarm task (owner 2026-12-08: "all debt needs to become an active task"). debt_extra's items
+# are already in $NODE/debt/DEBT_<role>.txt (--write); this check's own items go to $NODE/debt/DEBT_<role>.check.txt in
+# the form the swarm reads (node/swarm/sources.py DEBT_RE): 'DEBT <role>: DC-<8 hex> | <item> | <where>'. The id is a
+# hash of role and item (an age tag removed), so it stays the same while the item stays open; the file is rewritten on
+# every full run, so a fixed item disappears. <where> is the place the fix is written (the swarm job's write set).
+def _where(role, item):
+    if role == "theory":
+        m_ = re.search(r"\(task ([A-Za-z0-9.+-]+)\)", item)
+        return "active/gates/notes/%s_theory.md" % m_.group(1) if m_ else "theory/"
+    if role in ("knowledge", "closed", "active"):
+        return role + "/"
+    if role == "coordinator":
+        for f_ in ("STATUS.json", "PROGRESS.md"):
+            if f_ in item:
+                return f_
+        if re.search(r"missed prediction|no fork or worker", item):
+            return "active/gates/ASSIGNMENTS.json"
+    return "-"
+
+
+def write_debt_files(items, node_dir):
+    import hashlib, io
+    d_ = os.path.join(node_dir, "debt")
+    os.makedirs(d_, exist_ok=True)
+    stamp = "# debt_check %s; each line is a swarm task until its fix clears it\n" % time.strftime("%Y-%m-%dT%H:%M:%S")
+    for r_ in ROLES_OK:
+        body = []
+        for role, item in items:
+            if role != r_ or item.startswith("[extra] "):
+                continue
+            key = re.sub(r"\s*\(>1 day[^)]*\)", "", item).strip()
+            did = "DC-" + hashlib.md5(("%s|%s" % (role, key)).encode()).hexdigest()[:8]
+            body.append("DEBT %s: %s | %s | %s\n" % (role, did, key.replace("|", "/"), _where(role, key)))
+        tmp = os.path.join(d_, ".DEBT_%s.check.tmp" % r_)
+        with io.open(tmp, "w", encoding="utf-8") as f_:
+            f_.write(stamp + "".join(body) + ("DEBT NONE\n" if not body else ""))
+        os.replace(tmp, os.path.join(d_, "DEBT_%s.check.txt" % r_))
+
+
+if not ONLY_ROLE and NODE.strip("/"):
+    try:
+        write_debt_files(debt, NODE)
+    except OSError as e_:
+        print("DEBT coordinator: debt task files not written to %s/debt: %s" % (NODE, e_))
 if _hidden:
     print("DEBT INFO: %d item(s) covered by an open assignment (ASSIGNMENTS.json)" % _hidden)
 roles = sorted({r for r, _ in debt})

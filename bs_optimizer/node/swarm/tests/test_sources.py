@@ -37,6 +37,9 @@ S.cycle()
 dj = jobs_by("debt:")
 T.ok(len(dj) == 1 and dj[0]["role"] == "theory" and dj[0]["write"] == ["bs_optimizer/active/gates/notes/X_theory.md"] and dj[0]["task"] == "X", "debt: one theory followup job per new id, BACKLOG not itemised")
 S.cycle(); T.ok(len(jobs_by("debt:")) == 1, "debt: no duplicate")
+open(os.path.join(NODE, "debt", "DEBT_closed.check.txt"), "w").write("# stamp\nDEBT closed: DC-0123abcd | STATUS.json OH9 is on_hold but the closed index (closed/INDEX) has no line for it | closed/\n")
+S.cycle(); cj = [j for j in jobs_by("debt:") if j["role"] == "closed"]
+T.ok(len(cj) == 1 and cj[0]["write"] == ["bs_optimizer/closed/"], "debt_check items (DEBT_<role>.check.txt) become swarm tasks")
 # inbox
 _env.commit("ib", bs_optimizer__closed__inbox__INDEX_md="| a.md | x |\n")
 os.rename(os.path.join(R, "bs_optimizer/closed/inbox/INDEX_md"), os.path.join(R, "bs_optimizer/closed/inbox/INDEX.md"))
@@ -92,6 +95,7 @@ T.ok("D28b-11111111" in d and d.count("D28b-") == 1, "D28b: only the unregistere
 clear()
 for r in C.ROLES:
     open(os.path.join(NODE, "debt", "DEBT_%s.txt" % r), "w").write("# stamp\nDEBT NONE\n")
+    open(os.path.join(NODE, "debt", "DEBT_%s.check.txt" % r), "w").write("# stamp\nDEBT NONE\n")
 time.sleep(1.1)
 S.cycle()
 pj = [j for j in Q.jobs(None, "pending") if j["kind"] == "propose_next"]

@@ -124,7 +124,9 @@ OWNER_ONLY_DEBT = re.compile(r"^(D26|D27|D29|MACH|GUARD)-")     # never forked (
 
 
 def debt_files(role):
-    return [os.path.join(node(), "debt", "DEBT_%s.txt" % role), C.p("debt", "DEBT_%s.txt" % role)]
+    """debt_extra.py's items, debt_check.py's own items (DEBT_<role>.check.txt), and the swarm's own debt."""
+    return [os.path.join(node(), "debt", "DEBT_%s.txt" % role), os.path.join(node(), "debt", "DEBT_%s.check.txt" % role),
+            C.p("debt", "DEBT_%s.txt" % role)]
 
 
 def src_debt(s, seen):
