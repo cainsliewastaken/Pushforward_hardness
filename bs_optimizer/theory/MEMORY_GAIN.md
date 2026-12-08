@@ -559,3 +559,10 @@ Facts (MSEgap_theory.md L858–872, msegap_B_s5, cap2=1, rcap 0.999, ashr 0): u_
 - Claims: BG1′ [exact, trivial]; §2 per-realisation optimum and geometric reading [exact for Φ₁, oracle scale, under H]; the second-moment quadratic [truncation: Jensen gap]; the plug-in identity [exact algebra, truncation as an approximation, error shown non-small]; §3 per-realisation capped form with cap2 [exact piecewise], J̄'s kink only at atoms of g_s; §4 noisy numerator [exact under H] and the zero-step bookkeeping.
 - Does not claim: a closed form of g°; the sign or size of the plug-in shift; that ρ̂(û(g)) falls with g; anything about training or end loss (L191); CE per-mode statements (L189).
 
+
+OWED: rewrite the k_D > 52 bound in §3 (Theorem 1(b)) with correction A2 (k_D > 206) after checking it against the proof, moving the old version to theory/history/ | theory | none
+OWED: rewrite §5's "has no averaging lag" with correction A6 after checking it against Theorem 5's proof, moving the old version to theory/history/ | theory | none
+OWED: check corrections A1, A3, A4 and A5 against their proofs and write each into the statement it corrects, then move the status table and struck text to theory/history/ | theory | none
+OWED: turn §7 (recommendation for OH1 v4) into a theory statement or drop it | theory | none
+OWED: turn §9 (predictions scored) into a theory statement or drop it | theory | none
+OWED: turn §11.5 (sign reproduction readings) into a theory statement or drop it | theory | none

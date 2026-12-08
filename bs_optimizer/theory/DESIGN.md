@@ -230,3 +230,8 @@ Bench: `bench/bso.py`, on the wide transformer of `bench/yardstick_seq.py` (code
 **Remarks (admin, for designs; not part of the statement).**
 - With transport the stable range in a = ηpλ is (0, 2) whatever w; without it, (0, 2(1+w)/(1−w)) (38 at w = 0.9). Transport narrows the stable range at w > 0 in the diagonal model.
 - Item 3 applies to the bench: G has exact null directions (ESTIMATORS E9: attention symmetries, LayerNorm scale; CE logit shift). A guard read as the full-matrix spectral radius cannot hold. Near-null directions (small a_q) have eigenvalues just below 1 (p(1) = a(1 − w) → 0), so a quotient radius near 1 says little; the informative boundary is the fast end, where an eigenvalue leaves through −1 (p(−1) < 0).
+
+OWED: turn §4 (hyperparameter table of the on-hold OH1 design) into a theory statement or drop it | theory | none
+OWED: turn §6 (prior work) into a theory statement or drop it | theory | none
+OWED: turn §7 (owner decisions and test plan) into a theory statement or drop it | theory | none
+OWED: turn §8 (implementation choices in bench/bso.py) into a theory statement or drop it | theory | none
