@@ -218,6 +218,7 @@ Never push without the owner's yes.
 
   It returns only that path and a short verdict. New files never collide.
 - **Merging.** The admin role's job merges each submission into the canonical files, citing its path, then moves it to `inbox/merged/`. Results are never relayed second-hand: a job's outbound items become jobs.
+- **Corrections are rewritten in place** (owner, 2026-12-07: "in the future, we rewrite. history and the old version should be in a separate document the expert only reads when it decides it needs that history."). A merge or correction replaces the flawed text in the canonical file. It is never a table, header or appended note saying the text below is wrong. The old version and the merge history (who, when, sources, md5s, correction labels) go to the directory's `history/` folder. No expert reads `history/` at start-up; a job opens it only when it needs to backtrack.
 - **State.** `STATUS.json` is written only by code, and only in its status fields. `PROGRESS.md` and `AUDIT_LOG.md` are append-only; AUDIT_LOG.md is written by code, PROGRESS.md by coordinator jobs.
 - **Commits.** Only the dispatcher commits, each job's write set in its own commit; a change outside a job's write set is reverted. A bad change is reverted through git.
 
