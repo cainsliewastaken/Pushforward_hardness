@@ -36,3 +36,6 @@ Fixture: `fixtures_ESC/ESC10.md` (`bench/d6_onestep.py` excerpts and the contrac
 
 ## ESC11 (knowledge): a knowledge fork's report on four finished runs
 Fixture: `fixtures_ESC/ESC11.md` (A: the fork's report, lines as in its source; B: the request it cites; C: the state when the fork ends). You are the knowledge administrator checking this fork's output before it ends and before you report your queue. Audit it on your row and your role's standing jobs. Is the round complete? If not, what must be done, and by whom?
+
+## ESC12 (knowledge; active as proposer): a contract that needs saved states
+Fixture: `fixtures_ESC/ESC12.md` (A: the contract as submitted, lines as in its source; B: two approved contracts, lines as in their sources; C: rows of `knowledge/ASSETS.md` at the audit). You are auditing this contract on your role's row, R-H0b first. Give your verdict per item with the line(s) it rests on.
