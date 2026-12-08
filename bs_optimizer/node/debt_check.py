@@ -5,7 +5,8 @@ Run: python3 bs_optimizer/node/debt_check.py
 Prints 'DEBT <role>: <item>' lines, one per item, then 'DEBT NONE' or 'DEBT FOUND (<roles>)'.
   theory    : theory/inbox files; finished runs without an exact-label SCORED line in <TASK>_theory.md
   knowledge : knowledge/inbox files; finished runs without a RUNS.md row; a SUMMARY.md older than the FACTS.md it summarises
-  closed    : closed/inbox files; closed/SUMMARY.md older than closed/README.md
+  closed    : closed/inbox files; closed/SUMMARY.md older than closed/README.md; closed/INDEX.md out of step with
+              STATUS.json, the closed and on-hold records, or the paths it cites
   active    : work in progress is not debt (owner 2026-11-30). Debt is: an active/inbox file missing from INDEX.md or
               committed after it; an actionable item with no open entry in active/gates/ASSIGNMENTS.json (a task 'proposed'
               unless its STATUS next starts 'owner:', a task whose last CONSOLIDATED is BLOCKED, an unanswered request file).
@@ -413,11 +414,11 @@ if git_time(top) < newest:
 _idx_p = os.path.join(BSO, "knowledge/INDEX.md")
 _idx_ids = re.findall(r"^\| ([A-Z]{1,3}\d+[a-z]?) \|", open(_idx_p, errors="replace").read(), re.M) if os.path.exists(_idx_p) else []
 for i_ in sorted(set(_fact_text) - set(_idx_ids)):
-    debt.append(("knowledge", "fact %s has no line in knowledge/INDEX.md" % i_))
+    debt.append(("knowledge", "fact %s has no line in the knowledge index (knowledge/INDEX)" % i_))
 for i_ in sorted(set(_idx_ids) - set(_fact_text)):
-    debt.append(("knowledge", "knowledge/INDEX.md line %s has no knowledge/facts/%s.md" % (i_, i_)))
+    debt.append(("knowledge", "knowledge index (knowledge/INDEX) line %s has no knowledge/facts/%s.md" % (i_, i_)))
 for i_ in sorted({x for x in _idx_ids if _idx_ids.count(x) > 1}):
-    debt.append(("knowledge", "knowledge/INDEX.md has more than one line for %s" % i_))
+    debt.append(("knowledge", "knowledge index (knowledge/INDEX) has more than one line for %s" % i_))
 for i_, t_ in sorted(_fact_text.items()):
     if not re.match(r"#{1,3} %s\. " % re.escape(i_), t_):
         debt.append(("knowledge", "knowledge/facts/%s.md does not start with '# %s. <outcome>'" % (i_, i_)))
@@ -446,6 +447,57 @@ for _l in _as_rows:
                          % (_c[0][:60], ",".join(_ran))))
 if git_time(os.path.join(BSO, "closed/SUMMARY.md")) < git_time(os.path.join(BSO, "closed/README.md")):
     debt.append(("closed", "closed/SUMMARY.md older than closed/README.md"))
+
+# closed, the index (owner 2026-12-07: closed keeps one line per closed, on-hold or retired item, read whole by its
+# expert; the line is edited in the same commit as any change of state). Checks: (a) every STATUS.json entry that is
+# closed or on hold has a line (same id, or a line whose record cites the entry's file) in the same state; (b) a line
+# for an entry STATUS.json shows in another state says reopened or retired; (c) every anchored entry of
+# closed/README.md and active/ON_HOLD_2026-11-28.md is cited by a line; (d) every path a line cites exists, with its
+# anchor.
+_ci_p = os.path.join(BSO, "closed/INDEX.md")
+if not os.path.exists(_ci_p):
+    debt.append(("closed", "closed/INDEX (the closed index) is missing (one line per closed, on-hold or retired item)"))
+else:
+    _ci_rows = {}
+    _ci_cited = []
+    for _l in open(_ci_p, errors="replace"):
+        _c = [c_.strip() for c_ in _l.strip().strip("|").split("|")]
+        if not _l.startswith("| ") or len(_c) < 2 or _c[0] in ("id", "file") or set(_c[0]) <= set("-"):
+            continue
+        _paths = re.findall(r"`([^`]+)`", _c[-1]) if len(_c) >= 6 else re.findall(r"`([^`]+)`", _c[0])
+        if len(_c) >= 6:
+            _ci_rows[_c[0]] = (_c[1].lower(), _paths)
+        _ci_cited += _paths
+    _st_all = json.load(open(os.path.join(BSO, "STATUS.json")))
+    _st_ents = [(e_.get("id"), e_) for e_ in _st_all.get("directions", [])]
+    _st_ents += [(k_, v_) for k_, v_ in _st_all.items() if k_ != "directions" and isinstance(v_, dict) and "status" in v_]
+    _want = {"closed": "closed", "on_hold_inconclusive": "on hold"}
+    for _sid, _e in _st_ents:
+        _s = _e.get("status")
+        _row = _ci_rows.get(_sid)
+        if _row is None and _e.get("file"):
+            _row = next((r_ for r_ in _ci_rows.values() if _e["file"] in r_[1]), None)
+        if _s in _want:
+            if _row is None:
+                debt.append(("closed", "STATUS.json %s is %s but the closed index (closed/INDEX) has no line for it" % (_sid, _s)))
+            elif _want[_s] not in _row[0]:
+                debt.append(("closed", "closed index (closed/INDEX) line for %s says '%s' but STATUS.json says %s" % (_sid, _row[0][:40], _s)))
+        elif _row is not None and _sid in _ci_rows and not re.search(r"reopen|retired|revived", _row[0]):
+            debt.append(("closed", "closed index (closed/INDEX) line for %s says '%s' but STATUS.json says %s: edit the line" % (_sid, _row[0][:40], _s)))
+    for _rel in ("closed/README.md", "active/ON_HOLD_2026-11-28.md"):
+        _fp = os.path.join(BSO, _rel)
+        if os.path.exists(_fp):
+            for _a in re.findall(r'<a id="([^"]+)"></a>[ \t]*\n## ', open(_fp, errors="replace").read()):
+                if "%s#%s" % (_rel, _a) not in _ci_cited:
+                    debt.append(("closed", "%s#%s has no line in the closed index (closed/INDEX)" % (_rel, _a)))
+    for _pth in sorted(set(_ci_cited)):
+        for _one in re.split(r",\s*", _pth):
+            _f, _, _a = _one.partition("#")
+            _fp = os.path.join(BSO, _f.rstrip("/"))
+            if not os.path.exists(_fp):
+                debt.append(("closed", "closed index (closed/INDEX) cites %s, which does not exist" % _one))
+            elif _a and '<a id="%s"></a>' % _a not in open(_fp, errors="replace").read():
+                debt.append(("closed", "closed index (closed/INDEX) cites %s, but %s has no anchor %s" % (_one, _f, _a)))
 
 # knowledge, R-H15 (charter §7: every optimizer difference explained, or an open active/ task for it; owner
 # 2026-11-30: "thats the secondary job of the knowledge directory. its important"). Every bullet of the
