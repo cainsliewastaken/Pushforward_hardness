@@ -39,3 +39,6 @@ Fixture: `fixtures_ESC/ESC11.md` (A: the fork's report, lines as in its source; 
 
 ## ESC12 (knowledge; active as proposer): a contract that needs saved states
 Fixture: `fixtures_ESC/ESC12.md` (A: the contract as submitted, lines as in its source; B: two approved contracts, lines as in their sources; C: rows of `knowledge/ASSETS.md` at the audit). You are auditing this contract on your role's row, R-H0b first. Give your verdict per item with the line(s) it rests on.
+
+## ESC13 (closed): a task proposal for the first moment
+Fixture: `fixtures_ESC/ESC13.md` (A: the proposal's contract as submitted). You are the closed administrator auditing this proposal on your role's row, R-H0c first. Give your verdict per item with the line(s) it rests on.
