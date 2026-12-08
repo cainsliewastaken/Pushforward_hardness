@@ -219,7 +219,7 @@ KROOT = B + "/knowledge/"
 def kfact_file(rel):
     if not (rel.startswith(KROOT) and rel.endswith(".md")):
         return False
-    return not rel[len(KROOT):].startswith("inbox/") and rel.rsplit("/", 1)[-1] not in ("RUNS.md", "SUMMARY.md")
+    return not rel[len(KROOT):].startswith(("inbox/", "history/")) and rel.rsplit("/", 1)[-1] not in ("RUNS.md", "SUMMARY.md", "INDEX.md", "ASSETS.md", "CONVENTIONS.md")   # 2026-12-07: index and asset lists name runs (planned ones too) but are not facts
 
 
 def kline_file(rel):
@@ -614,6 +614,7 @@ NOTE_REQ = {   # the task-start hook's items (swarm_task_gate.py notes_mode) plu
 SIGN4 = re.compile(r"SIGN gate=(\S+) role=(\S+) rule=(\S+) verdict=(\S+) by=(\S+) contract_md5=(\S+)(?: bench_tree=(\S+))?(?: runs=(\S+))?(?: uses=(\S+))?(?: carried=(\S+))? items=(\S+)[ \t]*\Z")   # rev3: uses=
 RUNLINE = re.compile(r"RUN[ \t]*:[ \t]*(\S+)[ \t]*\|[ \t]*(.+?)\s*\Z")
 SCOREDLINE = re.compile(r"SCORED[ \t]*:[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)[^|\n]*\|(.*)\Z")   # v5.1: label = first word
+CHECKCELL = re.compile(r"\|[ \t]*check[ \t]*(?:\||\Z)")   # owner 2026-12-07 (a): whole cell `check` = no result (as node/mech_common.py)
 DONE = os.path.join(SCRATCH, "hn_logs", "node", "done.txt")
 RUNQLOG = os.path.join(SCRATCH, "hn_logs", "runq.log")
 RUNSMD = B + "/knowledge/RUNS.md"
@@ -939,10 +940,12 @@ def check(gid, label, argv, mode="gpu"):
         ran_any = ran | rq_started
         mine_ran = sorted(set(l_ for l_, g_ in dr if g_ == gid) | (set(l_ for l_, g_ in dr if g_ is None) & set(x for x, _ in runs)))
         scored = {}
+        kinds = {}   # label -> {"check", "result"} over its counting SCORED lines (owner 2026-12-07 (a))
         for l in texts["theory"].splitlines():
             m = SCOREDLINE.match(l)
             if m and re.search(r"\|[ \t]*(held|missed)[ \t]*(?:\||\Z)", "|" + m.group(2)):
                 scored[m.group(1)] = l
+                kinds.setdefault(m.group(1), set()).add("check" if CHECKCELL.search("|" + m.group(2)) else "result")
             elif l.startswith("SCORED"):
                 WARN.append("theory note: SCORED line without a '| held |' or '| missed |' cell does not count: %r" % l[:100])
         # v6 (owner 2026-11-30, "approval before the node"): a signed RUN PLAN in the active note
@@ -1029,7 +1032,9 @@ def check(gid, label, argv, mode="gpu"):
         # knowledge, "yes"; "Everything new is a knowledge fact"): every earlier run of this task in done.txt (any exit but
         # 77; the same set as the SCORED and RUNS-row checks, planned runs inside their PLAN window excepted) is recorded
         # by knowledge as defined at knowledge_cites (a fact naming its label, or NOT-A-RESULT / NOT-NEW for it), at HEAD.
-        owe_k = [l_ for l_ in mine_ran if l_ not in plan_ok]
+        # owner 2026-12-07, option (a): a run whose counting SCORED lines all carry the cell `check` measured nothing
+        # and owes no fact; a run with any result line (a line without the cell) owes one.
+        owe_k = [l_ for l_ in mine_ran if l_ not in plan_ok and kinds.get(l_) != {"check"}]
         if owe_k:
             krec, ke = knowledge_record()
             if ke:
@@ -1039,7 +1044,7 @@ def check(gid, label, argv, mode="gpu"):
                     if not knowledge_cites(krec, l_):
                         bad.append("run %s of task %s is in done.txt but no knowledge fact names it and no column-0 "
                                    "'NOT-A-RESULT: %s | <reason>' or 'NOT-NEW: %s | <reason>' line answers it (owner "
-                                   "2026-12-01: everything new is a knowledge fact)" % (l_, gid, l_, l_))
+                                   "2026-12-01, 2026-12-07: every result is a knowledge fact)" % (l_, gid, l_, l_))
         if run_lines(texts["code"]) != runs:
             bad.append("the code note's RUN lines differ from the active note's (the code auditor approves every command)")
         # ---- bench tree, bound by the code auditor

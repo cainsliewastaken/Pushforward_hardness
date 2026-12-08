@@ -1,0 +1,209 @@
+# Reusable outputs: saved states, readings, reference runs
+
+One row per reusable product a run left. Check here (and in approved contracts) before any run that would remake a state, trajectory, reading or baseline (R-H0b). Each row: path | what it holds | loss, seed, rate, step(s) | run | fact.
+
+<!-- from soap_assets.md -->
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_soap_ce.log` | log of end ÷ floor per rate (F1 source ᵃ) | CE, seed 5, rates 0.003–0.1, 600 steps | bso_soap_ce | F1 |
+| `$SCRATCH/hn_logs/bso_soap_mse.json` | json table: held-out trajectories per rate; last-3 mean ÷ floor at 0.003, 0.01, 0.02, 0.05, 0.1, 0.3 | MSE, seed 5, 600 steps | bso_soap_mse | F1, F1b, F1c |
+| `$SCRATCH/hn_logs/bso_controls_{ce,mse}.json` | json table of end losses (F1 source ᶜ) | CE and MSE, seed 5, several rates, 600 steps | bso_controls | F1 |
+| `$SCRATCH/hn_logs/bso_A1_sweep0/` | sweep json files, 3 seeds (superseded, matched by F1c) | CE, MSE, seeds 5–7, rates as F1b, 600 steps | bso_A1_sweep0 | F1b |
+| `$SCRATCH/hn_logs/bso_A1_sweep0b/` (7 files incl. `mse_s{5,6,7}.json`) | reference trajectories: field `hl` = [step, cumulative flops, held-out loss] every 10 steps; end ÷ floor per rate; flop totals (3.753e11 at 600 steps) | CE and MSE, seeds 5, 6, 7, all F1c rates, 600 steps | bso_A1_sweep0b | F1c, F14, FL1 (used as reference by F15, F16, F17, F21, F22) |
+| `$SCRATCH/hn_logs/bso_A1_sweep0b/sweep_summary.py` output | derived means, paired differences, SEs | as above | bso_A1_sweep0b | F1c |
+| `$SCRATCH/hn_logs/bso_diag/` (e.g. `mse-soap-0.01.log`) | per-checkpoint readings: edge_lin, edge_rt, s_line, frac, χ, ηpλ | CE rate 0.02, MSE rate 0.01 (and CE 0.06, MSE 0.03), seed 5, steps 5–585 | bso_diag | F2, F3, F5, F9 |
+| `$SCRATCH/hn_logs/bso_gap/` | readings: one-step decrease ratios per candidate direction | CE and MSE, seed 5, rate 0.02 (CE), steps 50, 150, 300, 500 | bso_gap | F8 |
+| `$SCRATCH/hn_logs/bso_A1s1a_pilot/` | saved state θ_150 (weights; reproduces F1c held-out 3.050065); ρ̂ readings, saved norms; L-BFGS readings | CE, seed 5, rate 0.025, step 150; D seed 31001, F seed 31002 (TF32-on draws) | bso_A1s1a_pilot | F10–F13 (state reused by F18, F19, F20) |
+| `$SCRATCH/hn_logs/bso_A2_plateau/` (`extract_out.txt`, extraction script) | readings extracted from F1c json: held-out MSE in time, upward moves | MSE, seeds 5–7, rates 0.02–0.3, steps 10–600 | bso_A2_plateau | F14 |
+| `$SCRATCH/hn_logs/bso_A2_steps/` + `$SCRATCH/hn_logs/held/a2/analyze_a2.py` | per-step readings m_B, m_P, ΔL_P for 8 runs (4 pairs) | MSE, seeds 5–7, pair rates, steps 1–150 | bso_A2_steps | F15 |
+| `$SCRATCH/hn_logs/bso_A5_line_r2/` | per-checkpoint line-search readings (s_A, G_tail on sets A and B) | CE, seeds 5, 6, 7, rate 0.025, k ≡ 5 mod 10 (60 per seed) | bso_A5_line_r2 | F16 |
+| `$SCRATCH/hn_logs/bso_A5_tail/` + scripts `$SCRATCH/hn_logs/held/a5/` (`a5_tail.py`) | stage-2 oracle runs: end ÷ floor, s_C per step | CE, seeds 5, 6 (not admissible), 7, rate 0.025, steps 495–600 | bso_A5_tail (a5_tail) | F17 |
+| `$SCRATCH/hn_logs/bso_A1s1b_rt/` | solver end points (4 starts) with L_D, L_F, ρ̂ readings | CE, seed 5, rate 0.025, θ_150; D 31001, F 31002 (TF32 off) | bso_A1s1b_rt | F18 (consumed by F19, F20) |
+| `$SCRATCH/hn_logs/bso_A1s2_full_r6/` | series values Φ_n at SOAP's step (n = 1–6), ladder rungs d_(1)–d_(3) | CE, seed 5, rate 0.025, θ_150 | bso_A1s2_full_r6 | F19 |
+| `$SCRATCH/hn_logs/bso_A1s3_r1/state500/` | saved state θ_500 (weights; held-out 2.5505597591400146 = F1c) | CE, seed 5, rate 0.025, step 500 | bso_A1s3_r1 | F20 |
+| `$SCRATCH/hn_logs/bso_A1s3_r1/` (`results.json`) | json table: four corners' decreases, s_A, m, CG residuals, I/O/X, series at corners; records `matmul_allow_tf32_in_state_loop: true` | CE, seed 5, rate 0.025, θ_150 and θ_500; A seed 31021, F 31002 | bso_A1s3_r1 | F20 |
+| `$SCRATCH/hn_logs/held/P2/CODE_AUDIT.md` + `cgchk.py` (`project`) | code audit of corner c; projection tool onto range(G_D) for the corner-c redo | CE, seed 5, θ_150, θ_500 | bso_A1s3_r1 | F20 |
+| `$SCRATCH/hn_logs/bso_P1_rough/` | ratio readings ρ̂_candidate/ρ̂_ref per point (40 per loss); states replayed bit-exact | CE 0.025 and MSE 0.015, seed 5, k ∈ {10, 50, 150, 300, 500} | bso_P1_rough | F21 |
+| `$SCRATCH/hn_logs/bso_D3/` (d3_states, d3_repro, d3_onestep; `d3.log`) | saved states at six steps (states rebuilt bit-exact against them); cos(m, g_D) readings | CE, seed 5, rate 0.025, k = 105, 150, 305, 500, 545, 585 | d3_states, d3_repro, d3_onestep | F22 |
+| `$SCRATCH/hn_logs/bso_OH1_v2_ce`, `bso_OH1_v2_ce_s6_r3`, `bso_OH1_v2_ce_s7_r3`, `bso_OH1_v2_mse_s{5,6,7}` | published-SOAP arm end losses reproducing F1c | CE 0.025 and MSE 0.015, seeds 5–7, 600 steps | bso_OH1_v2_* | F1c |
+| `$SCRATCH/hn_logs/bso_OH1_v4_{ce,mse}/summary_v4.txt` | per-step flop breakdown per arm (series_flops convention) | CE and MSE, OH1 v4 arms 1, 2 | bso_OH1_v4_ce, bso_OH1_v4_mse | FL1 |
+| `$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md` | the flop ruling (matrix products only) | all | — | FL1 |
+| `$SCRATCH/hn_logs/held/oh1/v3/dbg/t7*.log`, `t3c*.log` | CPU debug logs giving CE floors 1.7920 and 1.8440 | CE, seed 5, CPU | — | header |
+| `bso_A1Tasym_check/` | A1-T-asym check (position-0 functions and ρ̂) | CE, seed 5, θ_150 | bso_A1Tasym_check | KG2 |
+
+<!-- from muonadam_assets.md -->
+
+No saved weights or optimizer states (θ_k files) are recorded in these facts. The reusable outputs are measured end/floor cells that later facts cite instead of rerunning.
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_P6_muon/auxcheck_ce/` | end/floor cells (per seed), cited by MF3 step A | CE, seeds 5/6/7, lr_M 0.02, aux 0.01/0.04/0.08, 600 steps | P6_aux_ce | MF1, MF3 |
+| `$SCRATCH/hn_logs/bso_P6_muon/auxcheck_mse/` | end/floor cells (per seed), cited by MF3 step A | MSE, seeds 5/6/7, lr_M 0.02, aux 0.005/0.02/0.04, 600 steps | P6_aux_mse | MF1, MF3 |
+| `$SCRATCH/hn_logs/bso_P6_muon/sweep_ce/` | end/floor cells (per seed), lr_M 0.02 cell cited by MF3 | CE, seeds 5/6/7, lr_M 0.005–0.08, aux 0.02, 600 steps | P6_sweep_ce | MF1, MF3 |
+| `$SCRATCH/hn_logs/bso_P6_muon/sweep_mse/` | end/floor cells (per seed), lr_M 0.02 cell cited by MF3 | MSE, seeds 5/6/7, lr_M 0.005–0.08, aux 0.01, 600 steps | P6_sweep_mse | MF1, MF3 |
+| `$SCRATCH/hn_logs/bso_P6_muon/{auxgrid,lrgrid,settle}_{ce,mse}/` | end/floor cells (per seed); tuned pairs used by MF2 | CE/MSE, seeds 5/6/7, grids in MF3, 600 steps | P6_auxgrid_*, P6_lrgrid_*, P6_settle_*, P6_agrepro_* | MF3 |
+| `$SCRATCH/hn_logs/bso_P6_muon/eqflop_{ce,mse}/` | end/floor cells (per seed) at equal flops | CE aux 0.16 / MSE aux 0.08, seeds 5/6/7, lr_M 0.02/0.04/0.08, 723 steps | P6_mf2_ce, P6_mf2_mse | MF2 |
+| `$SCRATCH/hn_logs/bso_A3_sweep_r2/`, `$SCRATCH/hn_logs/bso_A3_ext1/` | Adam end/floor cells (per seed); tuned rates used by AF4 and as Adam per-step reference in MF3 | CE 0.001–0.04, MSE 0.0005–0.03, seeds 5/6/7, 600 steps | (no run id in fact) | AF3 |
+| `$SCRATCH/hn_logs/bso_A3_eqflop_r2/` | Adam end/floor cells (per seed) at equal flops; per-seed values used by MF2's paired differences | CE 0.015/0.02/0.03, MSE 0.007/0.01/0.015, seeds 5/6/7, 828 steps | (no run id in fact) | AF4 |
+| `$SCRATCH/hn_logs/bso_diag/` | Adam diagnostic logs (`edge_lin`, `s_line`/`s_best`, `frac`, pooled gain), e.g. `mse-adam-0.003.log` | CE/MSE, seed 5, rate 0.003 | (no run id in fact) | AF1, AF2 |
+
+<!-- from partA_assets.md -->
+
+Columns: path | what it holds | loss, seed, rate, step(s) | run id | fact id. "State" = a saved training state as the fact describes it; where the fact does not name the file inside the folder, the folder is given. Contents are only what the fact states; nothing is inferred beyond the note in brackets.
+
+## Saved states
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce_wrap/` (file names not in the fact) | state, OH1 v4 CE arm 1 (ppool) at k = 60, 100, 300; logged η̂* = η, ρ̂₃₂, class per state; capped 0 [DF1's states; DF1 uses the arm's carried prior m⁻ at the state] | CE, seed 5, OH1 v4 arm 1, k = 60 / 100 / 300 | bestgain_replay_ce | DF3 (used by DF1) |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce_wrap/` (file names not in the fact) | state, OH1 v4 CE arm 2 (const 0.1) at k = 60, 100; logged η̂* = η, ρ̂₃₂, class | CE, seed 5, OH1 v4 arm 2, k = 60 / 100 | bestgain_replay_ce | DF3 |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_mse_wrap/` (file names not in the fact) | state, OH1 v4 MSE arm 1 (ppool) at k = 100, 300; logged η̂* = η, ρ̂₂₄, ρ̂₃₂, class; capped 0 | MSE, seed 5, OH1 v4 arm 1, k = 100 / 300 | bestgain_replay_mse | DF4 (used by DF2) |
+| `$SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/` | θ_150 with D6's shadow readings (148; g_a, g_b) | CE, seed 5, published SOAP rate 0.025, K 600, k = 150 | d6_replay_ce_s5 | DF7 (read by DF6) |
+| `$SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/` | θ_500 with D6's shadow readings (201; g_a, g_b); same weights as S5COMMON's k = 500 file | CE, seed 5, rate 0.025, K 600, k = 500 | d6_replay_ce_s5 | DF7 (read by DF6) |
+| `$SCRATCH/hn_logs/bso_S5C/s5c_ce_s5/` | states θ_150, θ_300, θ_500, θ_550 with shadow gain readings (148 / 150 / 200 / 50) and T2CLIP counts; TF32 on | CE, seed 5, published SOAP rate 0.025, K 600, k = 150 / 300 / 500 / 550 | s5c_replay_ce_s5 | DF8 |
+| node log `$SCRATCH/hn_logs/node/d3_states.log` (state folder not in the fact) | states θ_105, θ_305, θ_545, θ_585 saved with SOAP's step (held-out loss and lr per state) | CE, seed 5, published SOAP rate 0.025, k = 105 / 305 / 545 / 585 | d3_states | DF11 |
+| `$SCRATCH/hn_logs/bso_D4/repro_r22/` state_k150, state_k300, state_k500, state_k550 (+ results.json manifest) | saved states from which SOAP's call is rebuilt (θ and d_SOAP checked at k = 150); TF32 on | CE, seed 5, published SOAP rate 0.025, k = 150 / 300 / 500 / 550 | d4_repro_ce | DF20 |
+
+## Reference states and logs used as inputs
+| `bso_A1s1a_pilot`, `bso_A1s3_r1/state500` | F20's θ_150, θ_500 and d_SOAP, pins for the D3 replay | CE, seed 5, rate 0.025, k = 150 / 500 | (F20's runs) | DF11 |
+| `bso_OH1_v4_ce/ce_s5_a1.json`, `ce_s5_a2.json` | OH1 v4 CE logged trajectories (reference for the replay) | CE, seed 5, arms 1 / 2 | (OH1 v4 runs) | DF3 |
+| `bso_OH1_v4_ce/ce_s{5,6,7}_a1.json` | OH1 v4 CE arm-1 logs (per-step gain readings) | CE, seeds 5, 6, 7, arm 1 | (OH1 v4 runs) | DF15, DF16, DF17, DF18, DF19 |
+| `bso_OH1_v4_mse/mse_s{5,6}_a1.json` | OH1 v4 MSE arm-1 logs (reference for DF4's replay; per-step gain readings) | MSE, seeds 5, 6, arm 1 | (OH1 v4 runs) | DF4, DF13, DF14, DF16, DF17, DF18, DF19 |
+| `bso_OH1_v4_mse/summary_v4.txt` | logged bias_lw (−0.02395 / −0.0648) | MSE, seeds 5, 6 | (OH1 v4 runs) | DF13 |
+
+## Saved readings / result files
+| `$SCRATCH/hn_logs/bso_BESTGAIN/grid_ce/` (json) | one-step J̄(g) grid per state, η̂* per batch at g = 0 (`i.info["0.000000"].es`), fits; per-batch J at g = 0.1 not saved | CE, seed 5, k = 60 / 100 / 300 | bestgain_grid_ce | DF1 |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/grid_mse/` (json) | one-step J̄(g) grid per state, fits | MSE, seed 5, k = 100 / 300 | bestgain_grid_mse | DF2 |
+| `$SCRATCH/hn_logs/bso_P7i2/solve_k500/` | ê(L, τ) solve readings | CE, seed 5, rate 0.025, k = 500 | p7i2_solve_k500 | DF5 |
+| `$SCRATCH/hn_logs/held/D6/test_etaD/` | η_self, η_D, dec readings per batch and arm | CE, seed 5, k = 150 / 500 | d6_test_etaD | DF6 |
+| `$SCRATCH/hn_logs/bso_D6/d6_onestep_ce_s5/` | 64-batch one-step readings, gains, branch | CE, seed 5, k = 150 / 500 | d6_onestep_ce_s5 | DF9 |
+| `$SCRATCH/hn_logs/bso_D3/d3_onestep/` | one-step readings at six states | CE, seed 5, rate 0.025, k = 105–585 | d3_onestep | DF10 |
+| node log `$SCRATCH/hn_logs/node/d3_repro.log` | ρ̂₃₂, ρ̂₂₄, s_A, dec_F at θ_150 | CE, seed 5, k = 150 | d3_repro | DF12 |
+| `$SCRATCH/hn_logs/held/T6BIASMSE/check_k100/` | comparator readings | MSE, seeds 5, 6, k ≤ 100 | t6biasmse_check_k100 | DF13 |
+| `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS_res_check/` (`match_mse.py`, `match.py`) | comparator readings | MSE seeds 5, 6, k ≤ 52; CE seeds 5, 6, 7, k ≤ 100 | t6bias_match_mse_tm5, t6bias_match_tm5 | DF14, DF15 |
+| `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS12_check/jack_out.txt` | jackknife bias and logged b medians by phase | CE s5, s6; MSE s5 | t6bias_jack_tm5 | DF16 |
+| `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS13_check/boot13_out.txt` | synthetic and log bootstrap biases | model; CE s5, MSE s5 | t6bias_boot13_tm5 | DF17 |
+| `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS14_check/boot14_out.txt` | synthetic and log bootstrap biases | model; CE s5–7, MSE s5–6 | t6bias_boot14_tm5 | DF18 |
+| `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS14_check/clipfrac_out.txt` | clip S-weights and window lengths | CE s5–7, MSE s5–6, k ≤ 100 | t6bias_clipfrac_tm5 | DF19 |
+| `$SCRATCH/hn_logs/bso_D4/onestep_r22/` (partial results.json) | readings printed before the stop at θ_150 | CE, k = 150 | d4_onestep_ce | DF21 |
+
+<!-- from partB_assets.md -->
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_MSEgap_B/mse_s5_gapB_states/state_k{60,100,300}.pt` | saved states on arm 1's (ppool) replayed trajectory; used as inputs by t12feas and gaincheck (contents per file not stated in the facts) | MSE, seed 5, k = 60, 100, 300 | msegap_B_s5_try3 (producer, per folder); consumed by t12feas, gaincheck_tm5 | DF22, DF23 (DF24) |
+| `$SCRATCH/hn_logs/held/masters/theory5/BESTGAIN_audit/t12feas_out.txt` | readings: gW per state, floored variants, Neff, top-0.1% share | MSE, seed 5, k = 60, 100, 300 | t12feas | DF22 |
+| `$SCRATCH/hn_logs/held/masters/theory5/gaincheck/RESULT.md` | json-like table of pooled gains (ppool, gI, gW, proxy) and tm5's own scoring | MSE, seed 5, k = 60, 100, 300 | gaincheck_tm5 | DF23 |
+| `$SCRATCH/hn_logs/bso_MSEgap_B/` (node/msegap_B_s5.log, summary_gap_s5.txt) | readings: paired u_c − u1 at η* and line optimum; replay end/floor | MSE, seed 5, k = 60, 100, 300, 500 | msegap_B_s5_try3 | DF24 |
+| `bso_OH1_v4_mse/mse_s5_a1.json`, `mse_s5_a2.json` (`$SCRATCH/hn_logs/bso_OH1_v4_mse/`) | logged trajectories incl. held-out `res[0].hl` every 10 steps; reference for replays (MSEgap A/B) and DF35's table; proposed replay reference for the several-step test | MSE, seeds 5 (and 6 for DF35), 600 steps | OH1 v4 MSE runs | DF24, DF26, DF35, DF36 |
+| `bso_OH1_v4_ce/ce_s{5,6,7}_a{1,2}.json` (`$SCRATCH/hn_logs/bso_OH1_v4_ce/`) | logged trajectories incl. held-out `res[0].hl`; inputs to OHCE readout and DF35; replay reference for ce_s5_a1/a2 and the several-step test | CE, seeds 5, 6, 7, 600 steps | OH1 v4 CE runs; consumed by ohce_readout | DF25, DF32, DF35, DF36 |
+| `$SCRATCH/hn_logs/held/OHCE/` (ohce_readout.log, OHCE_RESULT.md) | readings: paired arm differences, d_g, ḡ, flops, cap-set shares | CE, seeds 5–7, k = 100, 300, 600, end | ohce_readout | DF25 |
+| `$SCRATCH/hn_logs/bso_MSEgap_A/` (summary_gap_s5.txt) | arm A trajectory and end/floor; schedule check | MSE, seed 5, 600 steps | msegap_A_s5_try3 | DF26, DF37 |
+| `$SCRATCH/hn_logs/bso_P7r5_item2/` (item2.log) | readings: lagged solve residuals and r(L) | CE, seed 5, rate 0.025, k = 400, 500, 550 | p7r5_item2 | DF27 |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_ce/` (results.json, s150.log, replay.log) | smoke readings: group norms, s = 1 decreases and shares, line optima, ray residuals | CE, seed 5, Muon lr_M 0.04 / aux 0.16, state 150 (smoke sizes) | tb_smoke_ce | DF28 |
+| MF3's json `ce_s5_l0.04.json` and MF3 saved states 150/300/500 (folder not stated in the fact) | Muon reference trajectory (held-out hl) and saved states used as replay reference by Tb | CE, seed 5, lr_M 0.04, states 150, 300, 500 | MF3 (producer); consumed by tb_smoke_ce | DF28 |
+| `grid_mse/grid_k100.json` (BESTGAIN; folder not stated in the fact) | grid of J̄(g) per batch-mean at MSE k = 100 (J(0.1) − J(1.0) = 0.47740); reference for BGPRIOR's SCALE CHECK and near-readout PREDICT lines | MSE, seed 5, k = 100 | BESTGAIN grid | DF33, DF34 |
+| grid_ce s5 (BESTGAIN; path not stated) | J̄(g) means only (per-batch J table not saved) | CE, seed 5 | BESTGAIN grid | DF38 (entry 4) |
+| saved F20 θ_150 tensors (path not stated here) | weights at state 150, proposed input for E9 spot-check | CE, seed 5, rate 0.025, k = 150 | F20 | DF38 (entry 6) |
+
+<!-- from partC_assets.md -->
+
+No fact in this part saves a parameter state (θ_k) or an optimizer state. The reusable outputs it records are result files, readings and scripts:
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_OH1_v4_mse/` (summary_v4.txt, per-run json, logs) | json table of end losses, per-phase cap-set counts, gain medians, pool-check ratios; the summary with the paired verdict | MSE, seeds 5, 6, 600 steps | oh1v4mse_a1_s5, oh1v4mse_a1_s6, oh1v4mse_a2_s5, oh1v4mse_a2_s6 | DF39 |
+| `$SCRATCH/hn_logs/bso_P7_item2/` | readings at replayed published-SOAP states: lagged-direction dec_F, e(L), CG residuals, (ref) ray | CE, seed 5, rate 0.025, k = 150, 400, 500, 550 | p7_item2 | DF40 |
+| `$SCRATCH/hn_logs/bso_P7_item1/` (results.json) | readings: K and G drift (rand / Lanczos) per Δ, m32, g_next, T_avg, F5-type pool, rotation-zero check | CE, seed 5, rate 0.025, k = 50, 150, 300, 500 | p7_item1 | DF41 |
+| `$SCRATCH/hn_logs/bso_OH1_v4_ce/` (summary_v4.txt, per-run json) | json table of end losses, bind shares, gain medians; also the source of the 3-seed early readout ohce_readout | CE, seeds 5, 6, 7 (arm 3: seed 5), 600 steps | oh1v4_ce_a1_s5, oh1v4_ce_a2_s5, oh1v4_ce_a3_s5, oh1v4_ce_a1_s6, oh1v4_ce_a2_s6, oh1v4_ce_a1_s7, oh1v4_ce_a2_s7 | DF42 |
+| `$SCRATCH/hn_logs/bso_P7_item3/` (item3.log) | readings: I_K_w, fresh-batch and S4096 dec_F with bootstrap sd | CE, seed 5, rate 0.025, θ_150 and θ_500 | p7_item3 | DF43 |
+| `$SCRATCH/hn_logs/held/P3/p3_sim2.py` and its output | CPU model-simulation script (not bench) and MC tables G1–G3 | model, no bench seed | p3_sim2 | DF44 |
+| `$SCRATCH/hn_logs/held/P3/p3_sim.py` and its output | CPU Gaussian-model simulation script (not bench) and MC tables A–F | model, no bench seed | p3_sim | DF45 |
+| `$SCRATCH/hn_logs/bso_OH1_v3_ce/` arm 9 json | end loss; pooled-gain and η readings at 60 checkpoints | CE, seed 5, 600 steps | OH1r3_diag_a9_s5 | DF46 |
+| `$SCRATCH/hn_logs/bso_OH1_v3_ce/` arm 10 json | end loss; pi1 χ̂ and η readings at 60 checkpoints | CE, seed 5, 600 steps | OH1r3_diag_a10_s5 | DF47 |
+| `$SCRATCH/hn_logs/bso_OH1_v3_ce/` arms 1, 2, 7, 8 json | end losses (6 decimals), pi1 χ̂ and η readings at 60 checkpoints | CE, seeds 5 (_r2), 6, 7, 600 steps | OH1r3_s1_a{1,2,7,8}_s5_r2, _s6, _s7 | DF48 |
+| `$SCRATCH/hn_logs/bso_OH1_v3_ce/failed_provchange_1506/` | first-attempt seed-5 results (same ends as _r2 to 6 decimals; provenance flag) | CE, seed 5, 600 steps | OH1r3_s1_a{1,2,7,8}_s5 (first attempts) | DF48 |
+| `$SCRATCH/hn_logs/bso_OH1_v2_mse_s{5,6,7}/` | test_oh1.py summary tables (end, @Fsoap, F→soap, flops, cap) incl. a published-SOAP arm at rate 0.015 | MSE, seeds 5, 6, 7, 600 steps | oh1_v2_mse_s5, oh1_v2_mse_s6, oh1_v2_mse_s7 | DF49 |
+| `dbg_oh1_v2a/v2.log` (folder as cited, no full path in the fact) | debug readings: carried/fresh cap-estimate ratio 0.35–2.83 | not stated | not stated | DF49 |
+| `$SCRATCH/hn_logs/bso_OH1_v2_ce/`, `bso_OH1_v2_ce_s6_r3/`, `bso_OH1_v2_ce_s7_r3/` | summary tables as DF49 incl. a published-SOAP arm at rate 0.025 | CE, seeds 5, 6, 7, 600 steps | oh1_v2, oh1_v2_ce_s6_r3, oh1_v2_ce_s7_r3 | DF50 |
+| `$SCRATCH/hn_logs/bso_controls_mse.json` | json table: end per rate for published SOAP and three variant arms; `hl` held-out/flops history; `diag` gain readings (cited by F1, C6) | MSE, seed 5, rates 0.015–0.03, 600 steps | bso_controls_mse | DF51 |
+| `$SCRATCH/hn_logs/bso_controls_ce.json` | json table as DF51 (cited by F1, C6) | CE, seed 5, rates 0.03–0.06, 600 steps | bso_controls_ce | DF52 |
+| `$SCRATCH/hn_logs/bso_soapT_{ce,mse}_*.json` | json: end and held-out history per arm | CE 0.02/0.04, MSE 0.01/0.02, seed 5, 600 steps | bso_soapT_ce_0.02, bso_soapT_ce_0.04, bso_soapT_mse_0.01, bso_soapT_mse_0.02 | DF53 |
+| `bs_optimizer/closed/logs/soapT_transport_test.log` | logged gain at 10/50/100% for the soapT arms (also cited by DF51) | as above | bso_soapT_* | DF53 |
+| `$SCRATCH/hn_logs/bso_slurm/` (per-arm json and logs) | json `res[0].end`, `hl` (held-out, flops per evaluation), logged gain; used for @F0 | CE (arm 20 MSE), seed 5, 600 steps | bso_slurm arm0–16, 19, 20 | DF54 |
+| `closed/C1_bench_snapshot/bso.py` | code snapshot of the earlier login-node start (not shown to be the code that ran) | — | — | DF54 |
+
+## State files on disk: what each one holds (read from the files themselves)
+
+Rows: every saved state file under the run folders above. Columns: path | contents (step and top-level keys; "weights only" = parameters, no optimizer state). In the D4 files `state` is SOAP's optimizer state; in the D6 and S5COMMON files `sopt` is SOAP's optimizer state and `gains` the shadow readings. The facts and rows above say which run made each file.
+
+| path | contents |
+|---|---|
+| `$SCRATCH/hn_logs/bso_A1s1a_pilot/tensors/theta_150.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_A1s3_r1/state500/tensors/theta_500.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a1/state_k100.pt` | step 100; keys: k, seed, loss, names, shapes, b1, theta, xe, ye, xsep_hashes, n_xsep, hook_check, gain_rule, tens, window, step_log, arm, K, kstop, ref, ref_md5, code |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a1/state_k300.pt` | step 300; keys: k, seed, loss, names, shapes, b1, theta, xe, ye, xsep_hashes, n_xsep, hook_check, gain_rule, tens, window, step_log, arm, K, kstop, ref, ref_md5, code |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a1/state_k60.pt` | step 60; keys: k, seed, loss, names, shapes, b1, theta, xe, ye, xsep_hashes, n_xsep, hook_check, gain_rule, tens, window, step_log, arm, K, kstop, ref, ref_md5, code |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a2/state_k100.pt` | step 100; keys: k, seed, loss, names, shapes, b1, theta, xe, ye, xsep_hashes, n_xsep, hook_check, gain_rule, tens, window, step_log, arm, K, kstop, ref, ref_md5, code |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a2/state_k60.pt` | step 60; keys: k, seed, loss, names, shapes, b1, theta, xe, ye, xsep_hashes, n_xsep, hook_check, gain_rule, tens, window, step_log, arm, K, kstop, ref, ref_md5, code |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_mse/state_k100.pt` | step 100; keys: k, seed, loss, names, shapes, b1, theta, xe, ye, xsep_hashes, n_xsep, hook_check, gain_rule, tens, window, step_log, arm, K, kstop, ref, ref_md5, code |
+| `$SCRATCH/hn_logs/bso_BESTGAIN/states_mse/state_k300.pt` | step 300; keys: k, seed, loss, names, shapes, b1, theta, xe, ye, xsep_hashes, n_xsep, hook_check, gain_rule, tens, window, step_log, arm, K, kstop, ref, ref_md5, code |
+| `$SCRATCH/hn_logs/bso_D3/d3_states/res/state105/tensors/theta_105.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_D3/d3_states/res/state305/tensors/theta_305.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_D3/d3_states/res/state545/tensors/theta_545.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_D3/d3_states/res/state585/tensors/theta_585.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_D4/repro_r22/states/state_k150.pt` | step 150; keys: k, names, theta, lr_call, batch_rows, batch_x_md5, batch_y_md5, gB, theta_next, state, held |
+| `$SCRATCH/hn_logs/bso_D4/repro_r22/states/state_k300.pt` | step 300; keys: k, names, theta, lr_call, batch_rows, batch_x_md5, batch_y_md5, gB, theta_next, state, held |
+| `$SCRATCH/hn_logs/bso_D4/repro_r22/states/state_k500.pt` | step 500; keys: k, names, theta, lr_call, batch_rows, batch_x_md5, batch_y_md5, gB, theta_next, state, held |
+| `$SCRATCH/hn_logs/bso_D4/repro_r22/states/state_k550.pt` | step 550; keys: k, names, theta, lr_call, batch_rows, batch_x_md5, batch_y_md5, gB, theta_next, state, held |
+| `$SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states/state_k150.pt` | step 150; keys: k, theta, sopt, gains, names, seed, lr, K, smoke |
+| `$SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states/state_k500.pt` | step 500; keys: k, theta, sopt, gains, names, seed, lr, K, smoke |
+| `$SCRATCH/hn_logs/bso_MSEgap_B/mse_s5_gapB_states/state_k100.pt` | step 100; keys: k, seed, loss, names, shapes, theta, u1, uc, xe, ye, basis, chi, eta_star, eta, top, rho24, rho32, capped, rcap, kR, kR2, jsub, g_shadow |
+| `$SCRATCH/hn_logs/bso_MSEgap_B/mse_s5_gapB_states/state_k300.pt` | step 300; keys: k, seed, loss, names, shapes, theta, u1, uc, xe, ye, basis, chi, eta_star, eta, top, rho24, rho32, capped, rcap, kR, kR2, jsub, g_shadow |
+| `$SCRATCH/hn_logs/bso_MSEgap_B/mse_s5_gapB_states/state_k500.pt` | step 500; keys: k, seed, loss, names, shapes, theta, u1, uc, xe, ye, basis, chi, eta_star, eta, top, rho24, rho32, capped, rcap, kR, kR2, jsub, g_shadow |
+| `$SCRATCH/hn_logs/bso_MSEgap_B/mse_s5_gapB_states/state_k60.pt` | step 60; keys: k, seed, loss, names, shapes, theta, u1, uc, xe, ye, basis, chi, eta_star, eta, top, rho24, rho32, capped, rcap, kR, kR2, jsub, g_shadow |
+| `$SCRATCH/hn_logs/bso_MSEgap_B/smoke_a2_s5_states/state_k10.pt` | step 10; keys: k, seed, loss, names, shapes, theta, u1, uc, xe, ye, basis, chi, eta_star, eta, top, rho24, rho32, capped, rcap, kR, kR2, jsub, g_shadow |
+| `$SCRATCH/hn_logs/bso_MSEgap_B/smoke_a2_s5_states/state_k20.pt` | step 20; keys: k, seed, loss, names, shapes, theta, u1, uc, xe, ye, basis, chi, eta_star, eta, top, rho24, rho32, capped, rcap, kR, kR2, jsub, g_shadow |
+| `$SCRATCH/hn_logs/bso_S5C/s5c_ce_s5/states/state_k150.pt` | step 150; keys: k, theta, sopt, gains, names, seed, lr, K, smoke |
+| `$SCRATCH/hn_logs/bso_S5C/s5c_ce_s5/states/state_k300.pt` | step 300; keys: k, theta, sopt, gains, names, seed, lr, K, smoke |
+| `$SCRATCH/hn_logs/bso_S5C/s5c_ce_s5/states/state_k500.pt` | step 500; keys: k, theta, sopt, gains, names, seed, lr, K, smoke |
+| `$SCRATCH/hn_logs/bso_S5C/s5c_ce_s5/states/state_k550.pt` | step 550; keys: k, theta, sopt, gains, names, seed, lr, K, smoke |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay/tensors/theta_150.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay/tensors/theta_151.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay/tensors/theta_300.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay/tensors/theta_301.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay/tensors/theta_500.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay/tensors/theta_501.pt` | weights only (20 tensors) |
+
+## Planned: products of approved or pending contracts that have not run yet
+
+Rows: one per product (or per group from one run label) that a contract will make. Columns as above; the last cell names the contract (file in `active/inbox/`, revision, task status when listed). When the run finishes, the knowledge expert turns the row into a made row with its fact id. A planned row is not a result: it says only what will exist, so a new contract that needs the same product reuses it or says what it lacks.
+
+| path | what it will hold | loss, seed, rate, step(s) | run id | planned by |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_OH1_v4_mse/mse_s7_a1.json` (+ log, provenance) | per-step log: held-out loss every 10 steps, per-step η, ρ̂₂₄/ρ̂₃₂ pool and batch-only, bind flags, gain, flops; the 1024-pool checks; no state file | MSE, seed 7, OH1 v4 arm 1 (ppool), 600 steps | oh1v4mse_a1_s7 | planned: `2026-11-30_OH1v4-MSE-rev2.md` (OH1v4_MSE, approved) |
+| `$SCRATCH/hn_logs/bso_OH1_v4_mse/mse_s7_a2.json` (+ log, provenance) | as above | MSE, seed 7, OH1 v4 arm 2 (g 0.1), 600 steps | oh1v4mse_a2_s7 | planned: OH1v4-MSE rev 2 |
+| `$SCRATCH/hn_logs/bso_OH1_v4_mse/mse_s5_a3.json` (+ log, provenance) | as above | MSE, seed 5, OH1 v4 arm 3, 600 steps | oh1v4mse_a3_s5 | planned: OH1v4-MSE rev 2 |
+| path not stated (earlier TEST in `$SCRATCH/hn_logs/held/D6/test_etaD/`) | TEST completion: per-sequence SE of η, r_η, outcome T1/T2/T3 per state; no state file | CE, seed 5, published SOAP 0.025, k = 150, 500; D seed 63000; CPU | d6_test_etaD_cpu | planned: `2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md` (D6, approved; no RUN line yet) |
+| path not stated | one-step readings per state: dec_a, dec_b, gain, Z^A, Z^B four ways, cap-set counts per arm, per-sequence F losses; reads the d6_replay states | CE, seed 5, SOAP 0.025, k = 150, 500; 64 batches 61000–61063 | d6_onestep48_ce_s5 | planned: D6 rev 4.8 (no RUN line yet) |
+| `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t6/` | lag error ê(L, τ = 1e-6) for L = 0, 5, 10, 30, f_δ, q, CG residuals; the L = 0 solve d (read by t3); no state file | CE, seed 5, published SOAP 0.025, k = 400 | p7i2_solve_k400_t6 | planned: `2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md` (P7i2, running) |
+| `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t3/` | ê(L, τ = 3e-7) for L = 0, 5, 10 | as above | p7i2_solve_k400_t3 | planned: P7i2 rev 1.7 |
+| `$SCRATCH/hn_logs/bso_D4/onestep_r26/` | saved: `x_groups_k<k>.pt` (8 group means per tensor, D split 8 × 128) per state; printed per arm and tensor: a, b, ĝ, z', SE, shares, rule outcome | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 (repro_r22 states) | d4_onestep_r26 | planned: `2026-12-01_1317_active-admin-am4_D4-5W-gain-on-SOAP-rev2.6.md` (D4, pending audit) |
+| `$SCRATCH/hn_logs/bso_D1/d1_repro/` | rerun of the replay 150 → 160 at TF32 on with the pool md5 check; the folder now holds only the failed earlier attempt (replay mismatch, exit 6) | CE, Muon lr_M 0.04, aux 0.16, seed 5 | d1_repro | planned: `2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md` (D1) |
+| `$SCRATCH/hn_logs/bso_D1/d1_scale/` | table of η*_B, η*_m, η*_D, s_A, ρ̂₃₂ and cap-set flags; `tensors/d_m_<k>.pt` (per the code note) | CE, Muon lr_M 0.04, aux 0.16, seed 5, k = 100, 150, 300, 500, 540, 580 (reads the P6 states) | d1_scale | planned: D1 rev 2.7 |
+| `$SCRATCH/hn_logs/bso_D1/d1_ehat/` | per-quarter c²_op for Muon and SOAP on block μ, Q_op, SE, CG residuals | CE; Muon at k = 150, 500; SOAP at θ_150, θ_500 (rate 0.025) | d1_ehat | planned: D1 rev 2.7 |
+| `$SCRATCH/hn_logs/bso_S5C/s5c_readout13_ce_s5/` | per-state table: ΔL_F and Δ₁ per candidate (S, D3, D4-A1, D4-A3, D6-a, D6-b) and per numerator half, SE, cap-set counts; reads the s5c_ce_s5 states; one stopped attempt kept as `.stopped1` | CE, seed 5, SOAP 0.025, k = 150, 300, 500, 550 | s5c_readout13_ce_s5 | planned: `2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md` (S5COMMON, approved) |
+| `$SCRATCH/hn_logs/bso_BGKSTEP/ce_run/` | states at t = 10, 20, …, 100 per arm (θ, m⁻, SOAP basis, λ̂, ppool window, ĝ vector); per-step logs | CE, seed 5; arms A1 = OH1 v4 arm 2 (g 0.1), A2 = arm 1 (ppool), A3 greedy, A4 free-sign; 100 steps | bgkstep_ce_run | planned: `2026-12-01_1304_active-admin-am4_BGKSTEP-rev1.md` (BGKSTEP, pending audit) |
+| `$SCRATCH/hn_logs/bso_BGKSTEP/ce_read/` | readout tables at t = 10…100 at the A1–A3 states | CE, seed 5; 8 batches 41000–41007, F 2048 seed 31021 | bgkstep_ce_read | planned: BGKSTEP rev 1 |
+| `$SCRATCH/hn_logs/bso_BGKSTEP/mse_a12/`, `mse_a3/`, `mse_a4/` | A1, A2 (and A3) states at t = 10…100 as ce_run; A4 trajectory and per-step logs | MSE, seed 5, arms as ce_run, 100 steps | bgkstep_mse_a12, _a3, _a4 | planned: BGKSTEP rev 1 |
+| `$SCRATCH/hn_logs/bso_BGKSTEP/mse_read_a{1,2,3}/` | readout tables at each arm's states t = 10…100 | MSE, seed 5; 4 batches 41000–41003 | bgkstep_mse_read_a1, _a2, _a3 | planned: BGKSTEP rev 1 |
+| `$SCRATCH/hn_logs/bso_BGPRIOR/grid_ce_a2/` | gain grid J̄(g) per state, per-batch η̂* and ρ̂₃₂ | CE, seed 5, OH1 v4 arm 2, k = 60, 100 | bgprior_grid_ce_a2 | planned: `2026-12-01_1330_active-admin-am4_BGPRIOR-rev4.md` (BGPRIOR, pending audit) |
+| `$SCRATCH/hn_logs/bso_BGPRIOR/align/`, `align_mse/` | per state α, SE(α), cos_G; per batch c_a, c_b, cond(H), cap-set flags, J; gain contrasts | CE: arm 1 k = 60, 100, 300, arm 2 k = 60, 100; MSE: arm 1 k = 100, 300; seed 5 | bgprior_align, bgprior_align_mse | planned: BGPRIOR rev 4 |
+| `$SCRATCH/hn_logs/bso_BGPRIOR/states_mse_a2/`, `grid_mse_a2/` | saved state at k = 100 (replay of OH1 v4 MSE arm 2; keys as the BESTGAIN states) and its gain grid; conditional on part 1's outcome | MSE, seed 5, OH1 v4 arm 2, k = 100 | bgprior_replay_mse_a2, bgprior_grid_mse_a2 | planned (conditional): BGPRIOR rev 4 |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_mse/` | smoke at one state: group norms of d, s = 1 shares, bind flags, solve residuals | MSE, Muon lr_M 0.04, aux 0.08, seed 5 | tb_smoke_mse | planned: `2026-11-30_T-b-muon-group-split-rev2.2.md` (Tb, approved) |
+| `$SCRATCH/hn_logs/bso_Tb/ce/`, `mse/` | s = 1 shares share_μ, share_a and interaction with bootstrap intervals, each part's s_line, bind flags, solve residuals; one 600-step replay checked against MF3 (saved tensors not stated; the smoke saved weights-only θ_150/151/300/301/500/501) | CE lr_M 0.04, aux 0.16; MSE lr_M 0.04, aux 0.08; seed 5; k = 150, 500 | tb_ce, tb_mse | planned: Tb rev 2.2 |
+| `$SCRATCH/hn_logs/bso_Tb/ce_k300/`, `mse_k300/` | the same at k = 300; only if the two states' shares differ by more than 20% | as above, k = 300 | tb_ce_k300, tb_mse_k300 | planned (conditional): Tb rev 2.2 |
+| paths not stated | harness; tuned references per problem (SOAP and Adam 5 rates × 3 seeds, Muon grids), timing lines; scout one-step measurements at 2 states per problem | CIFAR-100 (CE), FineWeb-Edu (CE), KS_var (MSE); K = 1000 | not stated | planned: `2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md` (BENCH2, pending audit) |
+
+## Made, no fact yet
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_OH1_v4_mse_T6/` (mse_s5_a{1,2,3}.json, logs, summary_v4.txt) | per-step logs as the OH1 v4 MSE runs, 100 steps | MSE, seed 5, OH1 v4 arms 1–3 | oh1v4mse_T6_a1, _a2, _a3 | none yet (DF38 lists it only as a recorded gap) |

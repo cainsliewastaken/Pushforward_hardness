@@ -1,0 +1,18 @@
+# FL1. The flop convention: matrix products only, in units of F = one forward pass on the batch (convention and computation; not a measurement)
+Area: setup
+
+Covers SOAP, Adam, Muon and the OH1 designs; for the one bench (2 blocks, D 48, T 32, vocabulary and outputs 256, batch 32 sequences); other problems have their own F. Wall time is not a flop count. Ruling ("the project's one method is matrix products only"): `$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md`. Code (e8cf118): `bench/bso.py`, `bench/oh1.py`, `bench/a1late.py`, `bench/series.py`, `bench/yardstick_seq.py`.
+1. **Unit F** (`bso.py` 53–54): F_TOK = NB·(24·D² + 4·T·D) + 2·D·O, matrix-product flops of one forward pass per token (attention scores and mix included, elementwise excluded); NB 2, D 48, T 32, O 256 → F_TOK = 147456. F = F_FWD = F_TOK·B·T (B = 32, T = 32) = **150994944 ≈ 1.51e8 flops**.
+2. **Counted:** matrix products only; elementwise optimizer arithmetic and held-out evaluation not counted (`bso.py` 419, `run_adam`; same as AF4). Forward plus backward on the batch = 3 F.
+3. **Published optimizers per step:**
+   - SOAP (F1c, precondition frequency 10): 3 F plus 4 basis rotations per 2-D tensor and eigenbasis refresh every 10 steps (`run_soap`); 600-step total 3.753e11 → **4.14 F per step** (3.753e11 / 600 / 150994944 = 4.1425).
+   - Adam (AF3, AF4): **3 F per step**; AF4's 3.714e11 is the count at step 820 (3 × 150994944 × 820 = 3.7145e11).
+   - Muon (MF1–MF3): 5.193e8 flops per step = **3.44 F** (3.4392), Newton–Schulz included.
+4. **series_flops** (order-k Taylor pass; `oh1.py` 165–167, `a1late.py` 177–179; `bso.py` has no series_flops despite the ruling citing it): series_flops(k) = [(1 + 2k)(1 − ATT) + (k + 1)(k + 2)/2 · ATT] · F, ATT = NB·4·T·D / F_TOK = 12288 / 147456 = 0.0833 (`oh1.py` 61). Two matrix products per order per linear layer (1 + 2k); Cauchy product for attention scores and mix ((k + 1)(k + 2)/2) (`series.py` 22–30, 106, 109); elementwise Cauchy products (tanh, softmax, LayerNorm) excluded. series_flops(24) = 72.0 F, series_flops(32) = 106.3 F (F21's row). Converts to flops by × 150994944, comparable with 4.14, 3, 3.44 F.
+5. **OH1 v4 per step** (computed from run logs `$SCRATCH/hn_logs/bso_OH1_v4_{ce,mse}/summary_v4.txt`; totals incl. diagnostics):
+   - CE: arm 1 (gain ppool) 253.4 F, arm 2 (gain const) 248.9; arm 1 parts: train 5.1, rot 2.2, perseq 3.0, jvp 3.0, series_x 106.2, pool 87.5, late 46.4. About 61× SOAP's 4.14.
+   - MSE: arm 1 1085.6 F, arm 2 1081.1; pool 851.6, chk1k 68.1. About 262× SOAP.
+   - **Design-only, CE** (capset batch): 5.1 + 2.2 + 3.0 + 3.0 + 106.2 = **119.5 F** (arm 2: 5.1 + 0.7 + 0.0 + 3.0 + 106.2 = 115.0); series_x 106.2 is the per-step order-32 root test for the cap (`rint=1`). Diagnostics pool 87.5 (`pool_check` every pchk=10 steps on the 256-sequence pool) + late 46.4 = 133.9 F.
+   - **Design-only, MSE** (capset pool; computed from code and logged settings npool=256, kR=32, rint=1, pchk=10, not printed): the cap is the root test on pool plus xsep set every step, 106.3 × 256/32 = 850.4 F, leaving about 1.2 F for `pool_check`; step 5.1 + 2.2 + 3.0 + 3.0 + 106.2 + 850.4 = **969.9 F** (arm 2 about 965.4). Diagnostics late 46.4 + chk1k 68.1 + about 1.2 = about 115.7 F. Check: chk1k = 106.3 × 1024/32 ÷ 50 = 68.0 vs logged 68.1.
+   - For per-flop comparison use design-only: CE about 119.5 F (about 29× SOAP), MSE about 969.9 F (about 234×).
+6. **Not this convention:** `a1s1b_red.py` `flops()` charges every Taylor row at (K + 1)(K + 2)/2, an upper bound: 561 forward-equivalents per row at K = 32 vs 106.3 (about 4.9× high). F18's and F20's logged flop totals use it (upper bounds, quoted by no fact). Mixing the two counters in one per-flop comparison is a FAIL (R-H4).

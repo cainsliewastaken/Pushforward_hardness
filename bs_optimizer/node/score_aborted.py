@@ -47,7 +47,7 @@ def pending():
             continue
         why = why.replace("|", "/")
         out.setdefault(gid, []).extend([
-            "SCORED: %s | none | none: %s (run %s, done.txt L%d) | missed | auto: score_aborted.py; no prediction tested; rerun under the same RUN line" % (label, why, r[2], r[6]),
+            "SCORED: %s | none | none: %s (run %s, done.txt L%d) | missed | check | auto: score_aborted.py; no prediction tested; rerun under the same RUN line" % (label, why, r[2], r[6]),
             "MISS-ROUTED: %s | auto: score_aborted.py; no task: %s" % (label, why)])
     return out
 

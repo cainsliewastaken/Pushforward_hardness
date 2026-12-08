@@ -1,6 +1,6 @@
-# Adam: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-30)
+# Adam: summary (regenerated from the facts (`knowledge/facts/`, `Area: adam`) by the knowledge admin, 2026-11-30)
 
-Use this page to find things; take every number from the fact it cites [AF1, AF2, AF3, AF4]. Every fact here is single-problem: one synthetic bench, CE and MSE as two losses on it; the flop convention is fact FL1 in `knowledge/soap/FACTS.md` [AF3, FL1].
+Use this page to find things; take every number from the fact it cites [AF1, AF2, AF3, AF4]. Every fact here is single-problem: one synthetic bench, CE and MSE as two losses on it; the flop convention is fact FL1 in `knowledge/facts/FL1.md` [AF3, FL1].
 
 ## What it is and what it does on the bench
 

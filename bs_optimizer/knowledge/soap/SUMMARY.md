@@ -1,6 +1,6 @@
-# SOAP: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-30)
+# SOAP: summary (regenerated from the facts (`knowledge/facts/`, `Area: soap`) by the knowledge admin, 2026-11-30)
 
-Use this page to find things; take every number from the fact it cites [F1c, F16]. Every fact here is single-problem: one synthetic bench, CE and MSE as two losses on it; the flop convention is fact FL1 in `knowledge/soap/FACTS.md` [F1c, FL1].
+Use this page to find things; take every number from the fact it cites [F1c, F16]. Every fact here is single-problem (the set-up facts FL1 and KG1–KG3 are in `knowledge/setup/SUMMARY.md`): one synthetic bench, CE and MSE as two losses on it; the flop convention is fact FL1 in `knowledge/facts/FL1.md` [F1c, FL1].
 
 ## What it is and what it does on the bench
 
@@ -90,7 +90,5 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - Why the MSE failures are delayed plateau escapes with seed- and rate-dependent timing: A2 is done (branch C); no open task [F14, F15].
 - Why the one-step tail estimate (0.0353 mean ÷ floor) and the end-loss effect of greedy tail steps (−0.0046 and −0.0057) disagree in sign: no task yet; BEST_STEP §8 covers nothing beyond one step [F16, F17].
 - Why θ_150's $L_F$ is 3.045070 in F18 and 3.045327 in F13 at the same set seeds, and θ_500's $L_D$ 2.548147 against 2.549817: known gap KG2; until it is recorded, numbers from the two paths are not compared [KG2, F13, F18, F20].
-- Whether the 1024-sequence set D stands for the data: never checked; differences below about 1e-4 nats are not read [KG1].
-- The root test has no validated error bound against R anywhere; its 24→32 gap (a self-consistency spread) is up to 12.5% at edge and solver points, against 2–9% at SOAP-sized steps [KG3, F18].
 - Whether orders 2–3 change the ladder's rung at θ_150: A1 stage 2 (orders 2 and 3 did not move) [F19].
 - Corner c (residual 3.41 at θ_150, 0.77 at θ_500; m partly in the null directions of $G_D$) is a stand-in; O with a null-projected, converged solve is not yet measured: the task that would redo it (P5) is on hold by the owner [F20].

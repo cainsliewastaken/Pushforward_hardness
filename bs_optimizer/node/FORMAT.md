@@ -52,9 +52,9 @@ Owner, 2026-12-01: "If we don't record gaps in our understanding, and if we don'
 
 ## SCORED (theory admin, `<ID>_theory.md`)
 
-    SCORED: <label>[ <qualifier>] | ... | held|missed | <reason>
+    SCORED: <label>[ <qualifier>] | ... | held|missed | [check |] <reason>
 
-Parsed exactly as the gate parses it (`SCOREDLINE`, bench/gate_check.py = node/mech_common.py): the label is the first word, a qualifier may follow before the first `|`, and the verdict is a whole cell. A label is **missed** if ANY of its counting lines has a `missed` cell; a later `held` line for the same label does not undo it (several predictions may share a label).
+Parsed exactly as the gate parses it (`SCOREDLINE`, bench/gate_check.py = node/mech_common.py): the label is the first word, a qualifier may follow before the first `|`, and the verdict is a whole cell. A whole cell `check` after the verdict marks a run that measured nothing (a smoke test, a check, a crash, a run with no output): it owes no knowledge fact (owner, 2026-12-07). A line without it is a result, and its run owes a fact (gate rev8, node/debt_extra.py B1). A label is **missed** if ANY of its counting lines has a `missed` cell; a later `held` line for the same label does not undo it (several predictions may share a label).
 
 ## Routing a miss (theory admin, `<ID>_theory.md`)
 
@@ -83,5 +83,5 @@ and the status cell names its follow-up: a contract file in `active/inbox/` (e.g
     NOT-A-RESULT: <label> | <reason>
     COVER-CHECKED: <label> | <file> | covers: <parts> | uncovered: <parts or none>[ | REQUESTED: active/inbox/<file>][ | DEFERRED (L426)]
 
-- **Outcome fact:** every finished (done.txt `exit=0 ... gate=<ID>`), scored label needs a knowledge fact that cites the label as a whole word, a sentence's period or a log name `<label>.log|.txt|.json|.out|.csv|.md` after it allowed (any `knowledge/**/*.md` except RUNS.md, the SUMMARY.md files and `knowledge/inbox/`), or a `NOT-A-RESULT` line. Otherwise `DEBT knowledge: no outcome fact <label>`.
+- **Outcome fact:** every finished (done.txt `exit=0 ... gate=<ID>`), scored label needs a knowledge fact that cites the label as a whole word, a sentence's period or a log name `<label>.log|.txt|.json|.out|.csv|.md` after it allowed (any `knowledge/**/*.md` except RUNS.md, the SUMMARY.md files, INDEX.md, ASSETS.md, CONVENTIONS.md, `knowledge/inbox/` and `knowledge/history/`), or a `NOT-A-RESULT` line. A run whose SCORED lines all carry the cell `check` owes none. Otherwise `DEBT knowledge: no outcome fact <label>`.
 - **Cover:** every missed label and every WHY-OPEN label needs a bullet of the `## Unexplained differences` section of `knowledge/SUMMARY.md` that names the label and ends `COVERED: <open task id>` or `REQUESTED: active/inbox/<existing file>`, or a `COVER-CHECKED` line whose `<file>` exists. When `uncovered` is not `none`, the same line names an existing `REQUESTED:` file or says `DEFERRED (L426)`. Otherwise `DEBT knowledge: cover not checked <label>`.

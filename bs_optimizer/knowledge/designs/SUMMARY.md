@@ -1,4 +1,4 @@
-# Our designs and design-task runs: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-12-01)
+# Our designs and design-task runs: summary (regenerated from the facts (`knowledge/facts/`, `Area: designs`) by the knowledge admin, 2026-12-01)
 
 Use this page to find things; take every number from the fact it cites [DF1, DF2]. Every fact here is single-problem (one synthetic bench, CE and MSE as two losses), one seed unless stated, and preliminary; every ρ̂ is an estimate, never R; gains are weight-basis stand-ins, never Theorem 12's χ_k [DF1, DF9].
 

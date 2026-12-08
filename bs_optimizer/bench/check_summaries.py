@@ -15,7 +15,7 @@ import re
 import sys
 
 root = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-canon = [f for pat in ("knowledge/*/FACTS.md", "closed/README.md", "active/*.md", "theory/*.md")
+canon = [f for pat in ("knowledge/facts/*.md", "closed/README.md", "active/*.md", "theory/*.md")
          for f in glob.glob(os.path.join(root, pat)) if not f.endswith(("SUMMARY.md", "README.md")) or f.endswith("closed/README.md")]
 sections = {}
 for f in canon:

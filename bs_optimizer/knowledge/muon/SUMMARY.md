@@ -1,4 +1,4 @@
-# Muon: summary (regenerated from `FACTS.md` by the knowledge admin, 2026-11-30)
+# Muon: summary (regenerated from the facts (`knowledge/facts/`, `Area: muon`) by the knowledge admin, 2026-11-30)
 
 Use this page to find things; take every number from the fact it cites [MF3, MF2, MF1]. Every fact here is single-problem: one synthetic bench, one size [MF2].
 

@@ -1,0 +1,4 @@
+# KG1. The 1024-sequence set D is used as "the data" and has never been checked as such (open)
+Area: setup
+
+F10–F13 and F18–F20 minimise or evaluate on D (1024, seed 31001) and score on F (2048, seed 31002); F8's `lbmin` and `soapP_L` use 1024 sequences. No fact measures how decreases change with another draw. Signs at the 1e-5 level differ between code paths (F13: $L_D$ rises 1.3e-5; F18: falls 2.97e-6). To settle: 2–3 other draws of D and F (or per-sequence bootstrap of saved losses), spread beside each number. Until then differences below about 1e-4 nats in F10–F13, F18–F20 are not read. E12 (d) (2026-11-30) takes this as its default floor: a one-step mean decrease is resolved only if D̄n > 0, D̄n ≥ 2 SE(Dn) and D̄n ≥ the floor (contract parameter, default about 1e-4 nat); otherwise "indeterminate". The floor is a convention, not a measured spread.

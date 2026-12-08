@@ -36,14 +36,11 @@ Any mathematics your task relies on (a formula, a bound, a stability condition, 
 
 ## 2. Looking up measurements (`knowledge/`)
 
-**Facts:** `knowledge/<optimizer>/FACTS.md`, one section per id:
-- `F#` for SOAP, `AF#` for Adam;
-- `F1c` supersedes `F1b`;
-- a section marked "superseded" is history.
+**Facts and products:** read `knowledge/INDEX.md` and `knowledge/ASSETS.md`; judge which lines measure or hold what you need, then open `knowledge/facts/<ID>.md` for those (ids: `F#` SOAP, `AF#` Adam, `MF#` Muon, `DF#` our designs, `FL#` flop conventions, `KG#` known gaps; a superseded fact names its successor). Rows marked planned are products of contracts that have not run yet.
 
 **What each fact gives you:**
 - the measured numbers;
-- the script and its md5;
+- the run folder and the commit of its code;
 - the settings, seeds and states;
 - the log path (`$SCRATCH/hn_logs/...`);
 - its status: measured, interpretation, open, preliminary.
@@ -60,7 +57,7 @@ Any mathematics your task relies on (a formula, a bound, a stability condition, 
 
 ## 3. Has this been tried before, and how did it end? (`closed/`, on-hold, history)
 
-1. **`closed/SUMMARY.md`:** what was closed, what was learned, and "what must not be repeated". Then `closed/README.md` for the entries (scope, why closed, code and logs).
+1. **`closed/INDEX.md` and `closed/SUMMARY.md`:** every closed, on-hold and retired item in one line each (what was tried, how it ended, what would revive it), and what must not be repeated. Open the record a line points to (`closed/README.md`, `active/ON_HOLD_2026-11-28.md`, the task file) only for the items that bear on your question.
 2. **`active/ON_HOLD_2026-11-28.md` (OH1–OH6):** these were **not** settled. They are inconclusive (one seed, a re-implemented baseline, bugs). "Tried and failed" is not the same as "on hold". Each entry says **what would settle it**; a task that touches one must meet or address those conditions.
 3. **`STATUS.json` histories:** where an item has been, and why. Before proposing to move anything between directories, check the stuck-loop rule (charter §8, rubric R-H14). A return that brings nothing new is not made; a return with new evidence is normal.
 4. **`active/` tasks A1–A6 and their files:** is someone already doing it? If so, coordinate through an outbound request (it becomes a job for that task's role); do not duplicate it.
@@ -82,12 +79,13 @@ Otherwise the closed admin blocks the task.
 ## Needed? (R-H0; answered by the proposer before the task is sent to audit, owner 2026-11-28)
 - R-H0a, theory: does BEST_STEP or theory/ answer the question directly? <statement and section, or "not decided by the theory", for every quantity the task computes or measures>
 - R-H0b, knowledge: do the facts already answer it? <fact ids and labels, or "not measured">; if re-measuring, the label it changes and why
+- R-H0b, products: <each state, trajectory, reading or baseline the run needs or makes: "reused: <ASSETS row / fact id>", "planned by <contract>" or "made, because <what the existing one lacks>">
 - R-H0c, closed: tried, closed, on hold, or flawed by design? <entries checked, or "none">
 - So the task is: <a computation of what theory gives / a measurement of what is not known / not needed>
 
 ## Lookups
 - Theory relied on: <statement ids, with hypotheses checked>; new mathematics submitted: <theory/inbox file or none>
-- Facts used: <fact ids, with labels (preliminary or not)>; facts this task will produce: <planned ids/description>
+- Facts used: <fact ids, with labels (preliminary or not)>; assets reused: <ASSETS.md rows>; facts and assets this task will produce: <ids, and for each asset its path and what it holds>
 - Tried before: <closed entries, on-hold entries, active tasks consulted>; what is different and why it can change the answer: <...>
 - Movement history checked: <ids> (stuck loop: no / yes)
 ```

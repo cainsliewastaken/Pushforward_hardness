@@ -18,8 +18,8 @@ r3 (DEBTROUTE r3, owner 2026-12-01 follow-up rules; line forms in node/FORMAT.md
               contract or an open assignment; requests recognised by content / INDEX, not by file name
   coordinator: a missed label routed by no contract (requests and TEST files never count), assignment or MISS-ROUTED
   knowledge : 'no outcome fact <label>' (finished, scored, no fact cites it, no NOT-A-RESULT line);
-              'cover not checked <label>' (missed or WHY-OPEN label, no R-S2 bullet naming it, no complete COVER-CHECKED)
-M1 (SPEC_r3 §2h, 2026-12-04): node/debt_extra.py runs inside this check (everything new owes a fact; follow-up checks;
+              'cover not checked <label>' (missed or WHY-OPEN label, no R-H15 bullet naming it, no complete COVER-CHECKED)
+M1 (SPEC_r3 §2h, 2026-12-04): node/debt_extra.py runs inside this check (every result owes a fact; follow-up checks;
   D31-D38); rule (iii) moved there (one definition: bench/gate_check.py knowledge_cites).
 Options: --help; --role R (print only R's lines; R in theory closed active knowledge coordinator code); any other
   argument is an error (exit 2), so a mistyped flag never runs the full check silently.
@@ -167,7 +167,7 @@ def _heading(path):
 
 def is_request(f, path=None):
     """r3: a request is recognised by its content (its first line: 'request(s)' among the first three words of the
-    heading, e.g. '# Test request', '# Why-task request', '# R-S2 requests') or by its INDEX row (task or version
+    heading, e.g. '# Test request', '# Why-task request', '# R-H15 requests') or by its INDEX row (task or version
     cell says request, and the row is not an answer), never by the word 'request' in its file name."""
     h_ = re.sub(r"^#+\s*", "", _heading(path or os.path.join(BSO, "active/inbox", f)))
     if re.match(r"(?i)(answer|reply)\b", h_):   # M1 (review item 3): "Answer to request ..." is an answer, never a request
@@ -387,22 +387,67 @@ if os.path.exists(_fl):
         if m_ and not m_.group(2).strip().startswith("in set"):
             debt.append(("coordinator", "failure %s has no calibration case in the set yet (%s)" % (m_.group(1), m_.group(2).strip()[:40])))
 
-# summaries older than what they summarise
-for facts in glob.glob(os.path.join(BSO, "knowledge/*/FACTS.md")):
-    summ = os.path.join(os.path.dirname(facts), "SUMMARY.md")
-    rel = os.path.relpath(facts, BSO)
+# summaries older than what they summarise (facts are knowledge/facts/<ID>.md, each with an "Area: <area>" line)
+_fact_files = sorted(glob.glob(os.path.join(BSO, "knowledge/facts/*.md")))
+_fact_area, _fact_text = {}, {}
+for f_ in _fact_files:
+    t_ = open(f_, errors="replace").read()
+    _fact_text[os.path.basename(f_)[:-3]] = t_
+    a_ = re.search(r"^Area:[ \t]*([a-z]+)", t_, re.M)
+    if not a_:
+        debt.append(("knowledge", "%s has no Area: line" % os.path.relpath(f_, BSO)))
+        continue
+    _fact_area.setdefault(a_.group(1), []).append(f_)
+for area_, files_ in sorted(_fact_area.items()):
+    summ = os.path.join(BSO, "knowledge", area_, "SUMMARY.md")
+    newest_ = max(files_, key=git_time)
     if not os.path.exists(summ):
-        debt.append(("knowledge", "%s has no SUMMARY.md" % rel))
-    elif git_time(summ) < git_time(facts):
-        debt.append(("knowledge", "%s older than %s" % (os.path.relpath(summ, BSO), rel)))
+        debt.append(("knowledge", "area %s has facts but no knowledge/%s/SUMMARY.md" % (area_, area_)))
+    elif git_time(summ) < git_time(newest_):
+        debt.append(("knowledge", "knowledge/%s/SUMMARY.md older than %s" % (area_, os.path.relpath(newest_, BSO))))
 top = os.path.join(BSO, "knowledge/SUMMARY.md")
-newest = max([git_time(f) for f in glob.glob(os.path.join(BSO, "knowledge/*/FACTS.md"))] or [0])
+newest = max([git_time(f) for f in _fact_files] or [0])
 if git_time(top) < newest:
-    debt.append(("knowledge", "knowledge/SUMMARY.md older than the newest FACTS.md"))
+    debt.append(("knowledge", "knowledge/SUMMARY.md older than the newest fact"))
+# the index has exactly one line per fact file, and each fact file's id is its heading's id
+_idx_p = os.path.join(BSO, "knowledge/INDEX.md")
+_idx_ids = re.findall(r"^\| ([A-Z]{1,3}\d+[a-z]?) \|", open(_idx_p, errors="replace").read(), re.M) if os.path.exists(_idx_p) else []
+for i_ in sorted(set(_fact_text) - set(_idx_ids)):
+    debt.append(("knowledge", "fact %s has no line in knowledge/INDEX.md" % i_))
+for i_ in sorted(set(_idx_ids) - set(_fact_text)):
+    debt.append(("knowledge", "knowledge/INDEX.md line %s has no knowledge/facts/%s.md" % (i_, i_)))
+for i_ in sorted({x for x in _idx_ids if _idx_ids.count(x) > 1}):
+    debt.append(("knowledge", "knowledge/INDEX.md has more than one line for %s" % i_))
+for i_, t_ in sorted(_fact_text.items()):
+    if not re.match(r"#{1,3} %s\. " % re.escape(i_), t_):
+        debt.append(("knowledge", "knowledge/facts/%s.md does not start with '# %s. <outcome>'" % (i_, i_)))
+# a fact that records a saved state has an ASSETS.md row naming it (R-H0b searches ASSETS.md for what already exists)
+_as_p = os.path.join(BSO, "knowledge/ASSETS.md")
+_as_txt = open(_as_p, errors="replace").read() if os.path.exists(_as_p) else ""
+_as_rows = [l for l in _as_txt.splitlines() if l.startswith("|")]
+for i_, t_ in sorted(_fact_text.items()):
+    if re.search(r"\bSaved\b|STATE SAVED|state_k\d|saved states?\b", t_) and \
+            not any(re.search(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % re.escape(i_), l) for l in _as_rows):
+        debt.append(("knowledge", "fact %s records a saved state but knowledge/ASSETS.md has no row naming it" % i_))
+# a planned product (ASSETS.md row whose last cell starts 'planned', added when its contract is approved) whose run has
+# finished exit 0 is archived: the row says what the run made, and its fact (owner, 2026-12-07)
+_done_ok = set()
+if os.path.exists(done):
+    for _l in open(done, errors="replace"):
+        _ws = _l.split()
+        if len(_ws) > 1 and _ws[1] == "exit=0":
+            _done_ok.add(_ws[0])
+for _l in _as_rows:
+    _c = [c_.strip() for c_ in _l.strip().strip("|").split("|")]
+    if len(_c) >= 5 and _c[-1].lower().startswith("planned"):
+        _ran = [x_ for x_ in re.split(r"[\s,;`]+", _c[3]) if x_ in _done_ok]
+        if _ran:
+            debt.append(("knowledge", "ASSETS.md row %s is still 'planned' but run %s finished exit 0: record what it made and its fact"
+                         % (_c[0][:60], ",".join(_ran))))
 if git_time(os.path.join(BSO, "closed/SUMMARY.md")) < git_time(os.path.join(BSO, "closed/README.md")):
     debt.append(("closed", "closed/SUMMARY.md older than closed/README.md"))
 
-# knowledge, R-S2 (charter §7: every optimizer difference explained, or an open active/ task for it; owner
+# knowledge, R-H15 (charter §7: every optimizer difference explained, or an open active/ task for it; owner
 # 2026-11-30: "thats the secondary job of the knowledge directory. its important"). Every bullet of the
 # "Unexplained differences" section of knowledge/SUMMARY.md must carry `COVERED: <task id>` (an open task in
 # STATUS.json) or `REQUESTED: active/inbox/<file>` (a request the knowledge admin filed, which exists).
@@ -413,14 +458,14 @@ open_ids = {x["id"] for x in status["directions"] if x.get("status") in OPEN}
 summ_txt = open(top, errors="replace").read() if os.path.exists(top) else ""
 m = re.search(r"^## Unexplained differences.*?$(.*?)(?=^## |\Z)", summ_txt, re.M | re.S)
 if not m:
-    debt.append(("knowledge", "knowledge/SUMMARY.md has no 'Unexplained differences' section (R-S2)"))
+    debt.append(("knowledge", "knowledge/SUMMARY.md has no 'Unexplained differences' section (R-H15)"))
 else:
     for b in re.findall(r"^- (.+)$", m.group(1), re.M):
         cov = re.findall(r"COVERED: ([A-Za-z0-9_\-]+)", b)
         req = re.findall(r"REQUESTED: (active/inbox/\S+?\.md)", b)
         ok = any(c in open_ids for c in cov) or any(os.path.exists(os.path.join(BSO, r)) for r in req)
         if not ok:
-            debt.append(("knowledge", "unexplained difference with no open task or filed request (R-S2): %s" % b[:90]))
+            debt.append(("knowledge", "unexplained difference with no open task or filed request (R-H15): %s" % b[:90]))
 
 # r3, knowledge (owner 2026-12-01: "If we don't record gaps in our understanding, and if we don't follow up, this whole
 # swarm becomes useless. Not following up on a result is the same thing as improperly closing it"; CHARTER L82/L171
@@ -430,7 +475,7 @@ else:
 _kfacts_txt, _klines_txt = "", ""
 for p_ in sorted(glob.glob(os.path.join(BSO, "knowledge/**/*.md"), recursive=True)):
     r_ = os.path.relpath(p_, os.path.join(BSO, "knowledge"))
-    if r_.startswith("inbox" + os.sep) or os.path.basename(p_) in ("RUNS.md", "SUMMARY.md"):
+    if r_.startswith(("inbox" + os.sep, "history" + os.sep)) or os.path.basename(p_) in ("RUNS.md", "SUMMARY.md", "INDEX.md", "ASSETS.md", "CONVENTIONS.md"):
         continue
     t_ = open(p_, errors="replace").read()
     _kfacts_txt += t_ + "\n"
@@ -443,7 +488,7 @@ for p_ in sorted(glob.glob(os.path.join(BSO, "active/gates/notes/*_knowledge.md"
 # knowledge_cites defines the record (one definition; the gate refuses on it too).
 
 # (iv) every missed label (any counting missed line) and every WHY-OPEN label needs its gap checked against what covers
-# it: a bullet of the 'Unexplained differences' section of knowledge/SUMMARY.md that names the label and passes R-S2
+# it: a bullet of the 'Unexplained differences' section of knowledge/SUMMARY.md that names the label and passes R-H15
 # (COVERED: <open task> or REQUESTED: <existing active/inbox file>), or a column-0 line
 #   COVER-CHECKED: <label> | <file> | covers: <parts> | uncovered: <parts or none>[ | REQUESTED: active/inbox/<file> | DEFERRED (L426)]
 # in a knowledge file or knowledge note, whose <file> exists; when 'uncovered' is not 'none', the same line names a
@@ -546,7 +591,7 @@ _asg = json.load(open(os.path.join(BSO, "active/gates/ASSIGNMENTS.json")))
 _open_items = [i for e in _asg.get("open", []) for i in e.get("items", [])]
 def _assigned(item):
     return any(re.search(r"\b%s\b" % re.escape(i), item) for i in _open_items if len(i) > 2)
-# M1 (debt increment 2, SPEC_r3 §2h): node/debt_extra.py's items (everything new owes a fact; follow-up checks C1-C6;
+# M1 (debt increment 2, SPEC_r3 §2h): node/debt_extra.py's items (every result owes a fact; follow-up checks C1-C6;
 # D31-D38) in this run's output, under this run's own time limit.  It also rewrites the per-role files
 # $DEBT_NODE/debt/DEBT_<role>.txt (--write).  A failure, timeout or missing final line is a coordinator debt line.
 _dx_t = max(5, int(_HARD - (time.time() - _T0) - 5))

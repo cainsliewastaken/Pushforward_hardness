@@ -13,10 +13,10 @@ DEBT_<role>.backlog.txt (--write) or with --backlog on stdout.  A backlog count 
 list made before the rule from flooding each turn, and it can only shrink.
 
 Checks (owner role in brackets; README maps each to the owner's words):
-  B  [knowledge] everything new owes a knowledge fact or an explicit 'NOT-NEW: <id> | <reason>' / 'NOT-A-RESULT: ...'
+  B  [knowledge] a finished run owes a knowledge fact or an explicit 'NOT-NEW: <id> | <reason>' / 'NOT-A-RESULT: ...'
      line (the gate's definition, bench/gate_check.py knowledge_cites): runs (done.txt, every exit but 77/SKIP; RUNS.md
-     rows), gate-note finding lines (SCORED, WHY-OPEN, MISS-ROUTED, INVESTIGATE(D), CODE: FAIL, OWNER QUESTION, FINDING,
-     theory diagnosis headings and blocks), review-only code notes, closed/ re-openings, active/inbox files.
+     rows).  Gate-note lines, code notes, closed/ re-openings and active/inbox files are not results and owe nothing
+     (owner, 2026-12-07).
   C1 [theory] follow-up phrases ('pending', 'owed', 'untested', 'if needed', 'unresolved', 'contradicted', ...) in
      theory/*.md and *_theory.md need 'FOLLOW-UP: <id> -> <target>' in a theory file.
   C2 [theory] a WHY-OPEN / MISS-ROUTED routing line that names an active/inbox file the INDEX marks superseded, or a
@@ -229,52 +229,25 @@ for m in RUNROW.finditer(H.get(B + "/knowledge/RUNS.md", "")):
 for lab in list(runs_old):
     if lab in runs_new:
         del runs_old[lab]
+# owner 2026-12-07, option (a): a label whose counting SCORED lines (theory notes) all carry the cell `check` owes nothing
+_kinds = {}
+for p_, t_ in H.items():
+    if p_.startswith(NOTES) and p_.endswith("_theory.md"):
+        for l_ in t_.splitlines():
+            m = G.SCOREDLINE.match(l_)
+            if m and re.search(r"\|[ \t]*(held|missed)[ \t]*(?:\||\Z)", "|" + m.group(2)):
+                _kinds.setdefault(m.group(1), set()).add("check" if G.CHECKCELL.search("|" + m.group(2)) else "result")
 for d, new in ((runs_new, True), (runs_old, False)):
     for lab, where in sorted(d.items()):
+        if _kinds.get(lab) == {"check"}:
+            continue
         if not recorded(lab):
             owe("knowledge", "run", lab, "run %s owes a knowledge fact or NOT-A-RESULT/NOT-NEW" % lab, where, new)
 
-# B2 finding lines in gate notes; B3 review-only code notes; B4 closed re-openings; B5 active/inbox files
-LABELKEY = re.compile(r"^(SCORED|WHY-OPEN|MISS-ROUTED)[ \t]*:[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)")
-FINDKEY = re.compile(r"^(INVESTIGATE|INVESTIGATED|CODE:[ \t]*FAIL|OWNER QUESTION|FINDING|THEORY ALREADY DECIDES|THE THEORY DOES NOT DECIDE)\b")
-DIAGHEAD = re.compile(r"^#+ .*(R-H2b|[Dd]iagnos|[Mm]iss triage|[Rr]eadout caution)")
-for p in sorted(H):
-    if not (p.startswith(NOTES) and p.endswith(".md")):
-        continue
-    old = base_lines(p)
-    for l in H[p].splitlines():
-        m = LABELKEY.match(l)
-        if m:
-            ident = m.group(2)
-        elif FINDKEY.match(l) or (p.endswith("_theory.md") and DIAGHEAD.match(l)):
-            ident = lid("NL", p, l)
-        else:
-            continue
-        new = norm(l) not in old
-        if not recorded(ident):
-            owe("knowledge", "finding", ident, "%s line owes a knowledge fact or NOT-NEW: %s" % (l.split(":")[0][:20], norm(l)[:110]),
-                p[len(B) + 1:], new)
-for p in sorted(H):
-    if p.startswith(NOTES) and p.endswith("_code.md") and not re.search(r"^CODE[ \t]*:", H[p], re.M):
-        ident = os.path.basename(p)
-        if not recorded(ident):
-            owe("knowledge", "codenote", ident, "review-only code note (a finding, no CODE verdict) owes a fact or NOT-NEW",
-                p[len(B) + 1:], p not in BT)
-for p in sorted(H):
-    if p.startswith(B + "/closed/") and p.endswith(".md"):
-        old = base_lines(p)
-        for l in H[p].splitlines():
-            if re.search(r"(?i)\breopened\b[^\n]*\bsee active/|\*\*REOPEN\*\*", l):
-                ident = lid("RO", p, l)
-                if not recorded(ident):
-                    owe("knowledge", "reopen", ident, "closed re-opening owes a fact or NOT-NEW: %s" % norm(l)[:100],
-                        p[len(B) + 1:], norm(l) not in old)
-_base_inbox = set(os.path.basename(p) for p in BT if p.startswith(B + "/active/inbox/"))
-for p in sorted(HT):
-    if p.startswith(B + "/active/inbox/") and os.path.basename(p) not in ("README.md", "INDEX.md"):
-        ident = os.path.basename(p)
-        if not recorded(ident):
-            owe("knowledge", "inbox", ident, "active/inbox file owes a fact or NOT-NEW", p[len(B) + 1:], ident not in _base_inbox)
+# B2-B5 removed (owner, 2026-12-07: knowledge records results, not objects). Gate-note lines (SCORED, WHY-OPEN,
+# MISS-ROUTED, INVESTIGATE(D), CODE: FAIL, OWNER QUESTION, FINDING, theory diagnosis headings), review-only code notes,
+# closed/ re-openings and active/inbox files no longer owe a knowledge fact each.  Whether a result is findable is
+# checked where it matters: the R-H0b search before a new run (AUDIT_RUBRIC) and the asset checks in debt_check.py.
 
 # ---------------- C: follow-up checks ----------------
 # Every hit here has a stable id (a hash of the file name and the normalised line, so it survives line moves and changes

@@ -24,6 +24,9 @@ LOCKS = os.environ.get("MECH_LOCKS") or os.path.join(NODE, "locks")
 # the gate's own patterns (bench/gate_check.py RUNROW, SCOREDLINE; gate ids; labels as RUNROW reads them)
 RUNROW = re.compile(r"\|[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)[ \t]*\|[ \t]*([A-Za-z0-9][A-Za-z0-9_-]*)[ \t]*\|[^|]*\|[^|]*\|[ \t]*\S[^|]*\|.*\Z")
 SCOREDLINE = re.compile(r"SCORED[ \t]*:[ \t]*([A-Za-z0-9][A-Za-z0-9_.-]*)[^|\n]*\|(.*)\Z")
+# kind cell (owner, 2026-12-07, option (a)): a whole cell `check` marks a run that measured nothing (smoke, check,
+# crash, no output); a line without it is a result. Only result runs owe a knowledge fact (gate rev8, debt_extra B1).
+CHECKCELL = re.compile(r"\|[ \t]*check[ \t]*(?:\||\Z)")
 LABEL_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}\Z")
 GID_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")
 RESULT = re.compile(r"\bEND\b|\bALLDONE\b|\bDONE\b|end/floor|SWEEPM OK|SUMMARY|\bRESULT\b", re.I)

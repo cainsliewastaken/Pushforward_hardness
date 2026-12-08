@@ -1,6 +1,6 @@
 # Debt line forms (node/debt_extra.py, bench/gate_check.py rev8; debt increment 2, 2026-12-01)
 
-Owner, 2026-12-01: "Everything new is a knowledge fact."  "I want debt to be tracked via code, not just with agents. All
+Owner, 2026-12-01: "Everything new is a knowledge fact" (read on 2026-12-07 as every new result, not every new object).  "I want debt to be tracked via code, not just with agents. All
 debt is to be removed the second it is detected".  "Not following up on a result is the same thing as improperly closing
 it."  Every form below is a column-0 line.  Nothing is cleared by silence.
 
@@ -8,7 +8,8 @@ it."  Every form below is a column-0 line.  Nothing is cleared by silence.
 
 An item `<id>` (a run label, a note-line id, a file name) is recorded by knowledge when, in the files committed at HEAD:
 - a knowledge FACT file names it as a whole token. Fact files = `bs_optimizer/knowledge/**/*.md` except `knowledge/inbox/**`,
-  `knowledge/RUNS.md` (the ledger) and the `SUMMARY.md` files (summaries cite facts). Whole token: not preceded by a letter,
+  `knowledge/history/**`, `knowledge/RUNS.md` (the ledger), the `SUMMARY.md` files (summaries cite facts) and
+  `INDEX.md`, `ASSETS.md`, `CONVENTIONS.md` (lists, not facts). Whole token: not preceded by a letter,
   digit, `_`, `.` or `-`; not followed by a letter, digit, `_` or `-`, nor by `.` + a letter/digit (a sentence-ending `.`
   is fine). Labels must be written out in full (`oh1v4_ce_a{1,2}_s5` names neither label); or
 - a knowledge LINE file (a fact file, or a knowledge gate note `active/gates/notes/<ID>_knowledge.md`) has an explicit answer:
@@ -19,10 +20,10 @@ An item `<id>` (a run label, a note-line id, a file name) is recorded by knowled
   `<id>` has no spaces or `|`; `<reason>` is not empty. Indented, bulleted or reasonless lines do not count.
 
 The gate (rev8) refuses a run on task `<ID>` while any earlier run of that task in done.txt (any exit but 77; the same set
-as its SCORED and RUNS-row checks; planned runs inside their PLAN window excepted) is not recorded:
+as its SCORED and RUNS-row checks; planned runs inside their PLAN window, and runs whose counting SCORED lines all carry the cell `check`, excepted) is not recorded:
 
     run <label> of task <ID> is in done.txt but no knowledge fact names it and no column-0 'NOT-A-RESULT: <label> | <reason>'
-    or 'NOT-NEW: <label> | <reason>' line answers it (owner 2026-12-01: everything new is a knowledge fact)
+    or 'NOT-NEW: <label> | <reason>' line answers it (owner 2026-12-01, 2026-12-07: every result is a knowledge fact)
 
 ## 2. What is "new", and the backlog (node/DEBT_BASELINE)
 
@@ -45,7 +46,7 @@ as its SCORED and RUNS-row checks; planned runs inside their PLAN window excepte
 
 Ids: run labels and SCORED / WHY-OPEN / MISS-ROUTED labels as written; file names for files; otherwise `<kind>-<10 hex>`,
 the sha1 of the file's base name and the whitespace-normalised line (it survives a line moving or a file moving to
-`merged/`, and changes when the text changes). Kinds: NL (finding line), RO (closed re-opening), FU (follow-up phrase or
+`merged/`, and changes when the text changes). Kinds: FU (follow-up phrase or
 no-task line), RT (routing), TG (trigger), OQ (owner question), CN (code finding note).
 
 ## 4. Clearing a follow-up hit (Part C)
