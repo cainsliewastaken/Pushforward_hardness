@@ -96,9 +96,9 @@ with $q$ over one zero per conjugate pair, $C_q$ on the output coordinates of it
 
 ### 1.9 Computing $\hat m$
 - **Certified count [exact; the argument principle, quoted].** On $|\tau|=(1\mp\eta)/\hat m$, for every LN source at every position: the zeros of every $\cosh z$ and $\sigma$ (the pole list) are counted and matched one to one with Newton roots; the zeros of $N_u$ equal the winding of $h_u$ plus $\sum2k_*$; zero zeros inside, and the resolved count in the annulus. The square root is continued by unwrapping the phase of $h_u$ along the path from 0.
-- **Sampling [not exact: a sampling criterion].** A count is accepted only if $|f'/f|\cdot\Delta\ell<\pi/2$ at every sample ($\Delta\ell$ the arc to the next sample, $f'$ by the same finite difference Newton uses). This makes aliasing unlikely, not impossible; a missed zero would also contradict the Newton list in the annulus count.
+- **Sampling [not exact: a sampling criterion].** A count is accepted only if $|f'/f|\cdot\Delta\ell<\pi/2$ at every sample ($\Delta\ell$ the arc to the next sample, $f'$ by the same finite difference Newton uses). This makes aliasing unlikely, not impossible; a missed zero would also break the one-to-one match with the Newton list in the annulus count.
 - **Monodromy test at an inner LN [exact].** A non-trivial monodromy around $|\tau-\hat\tau|=\varepsilon|\hat\tau|$ proves a genuine singularity inside that circle, so the radius is at most $(1+\varepsilon)|\hat\tau|$.
-- **Bug test [exact].** A computed $1/\hat m<1/m$ contradicts Theorem 1.4.
+- **Bug test [exact].** A computed $1/\hat m<1/m$ is impossible by Theorem 1.4.
 
 ---
 
@@ -469,7 +469,7 @@ Settings that are discrete or not differentiable are compared directly on $F$. S
 
 ---
 
-## 10. Not yet theory (owed)
+## 10. Not yet theory
 
 These are kept because they are on the way to becoming theory statements. Each is a debt item until it is turned into a statement with a proof, or dropped.
 
