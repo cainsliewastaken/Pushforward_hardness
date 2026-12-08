@@ -5,13 +5,11 @@
 # "Knowledge records every result; open results get tasks", 2026-12-01 12:53).  It never moves; the backlog can only
 # shrink.  BACKLOG_AT_BASELINE lines: the counts at the install HEAD (debt_extra.py --baseline-counts); a larger count is reported.
 BASELINE: 38ae9e5 | 2026-12-01T12:53:14-08:00 | owner 2026-12-01: knowledge records the outcome of every run
-# counts at the install HEAD 9ee838c (debt_extra.py --baseline-counts, 2026-12-04)
+# counts at the install HEAD 9ee838c (debt_extra.py --baseline-counts, 2026-12-04); the kinds knowledge finding and knowledge inbox were removed 2026-12-07 (CHARTER appendix "Knowledge records results and is searched by index")
 BACKLOG_AT_BASELINE: theory C1 190
 BACKLOG_AT_BASELINE: theory C2 9
 BACKLOG_AT_BASELINE: closed C3 62
 BACKLOG_AT_BASELINE: closed C4 10
 BACKLOG_AT_BASELINE: active C5 54
-BACKLOG_AT_BASELINE: knowledge finding 126
-BACKLOG_AT_BASELINE: knowledge inbox 228
 BACKLOG_AT_BASELINE: knowledge run 210
 D34_SINCE: 2026-12-04T14:19:26-08:00

@@ -51,6 +51,8 @@ for f in summaries:
             continue
         pool = " ".join(sections[i] for i in ids)
         body = cite.sub("", s)
+        # 2026-12-08: dates, file paths and line references are not measured numbers
+        body = re.sub(r"\b\d{4}-\d{2}-\d{2}\b|\S*/\S*|\bL\d+(?:-L?\d+)?\b", " ", body)
         for n in num.findall(body):
             if n not in pool:
                 bad.append("%s:%d number %s not in %s" % (rel, ln, n, ids))

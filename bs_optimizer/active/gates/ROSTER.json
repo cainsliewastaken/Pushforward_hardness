@@ -5,7 +5,8 @@
   "bs_optimizer/CHARTER.md",
   "bs_optimizer/AUDIT_RUBRIC.md",
   "bs_optimizer/SWARM_SETUP.md",
-  "bs_optimizer/WORKER_GUIDE.md"
+  "bs_optimizer/WORKER_GUIDE.md",
+  "bs_optimizer/theory/THEORY.md"
  ],
  "coordinator_terms": [
   {

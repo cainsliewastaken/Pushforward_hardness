@@ -4,9 +4,9 @@ using new experts, but it should first check to see if there are old experts and
 
 make(role, model, prompt_n)   `swarm make-expert <role> [--model M] --prompt n`.  Three jobs, all code-checked:
   expert_init   a FRESH session (`claude -p --session-id <new> [--model M]`, not a fork) reads the role's rule files
-                (the compact forms where they exist, the same list as UPDATE jobs, never calibration material or keys)
-                plus the top-level .md files of the role's own directory (knowledge and closed: only their index
-                files, ROLE_DIR_ONLY), and replies 'RESTATEMENT: <role> | ...' and
+                (the compact forms where they exist; UPDATE jobs re-send these when one changes; never calibration
+                material or keys) plus the top-level .md files of the role's own directory (knowledge and closed: only
+                their index files, ROLE_DIR_ONLY; theory and active: theory/THEORY.md), and replies 'RESTATEMENT: <role> | ...' and
                 'READ: <files>'; code checks the form and that the transcript shows a Read of every listed file.
   calib_answer  a fork of the NEW session (same model) answers the role's existing calibration cases (keys.tsv rows
                 naming the role, ACTIVE only; the grader skips UNCHECKED/DISPUTED/UNSCORED as now).

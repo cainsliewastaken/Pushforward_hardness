@@ -1,6 +1,6 @@
 # Knowledge conventions: definitions and labels every fact uses
 
-Read once with INDEX.md. Each fact file names its area (`Area: setup|soap|adam|muon|designs`); the set-up section and the section of that area apply to it.
+Read once with INDEX.md. Each fact file names its area (`Area: setup|soap|adam|muon|designs`, or an area added later); the set-up section and the section of that area apply to it. A new area (e.g. a newly measured optimizer) gets its own folder with a `SUMMARY.md`, a section here, and a line in `knowledge/SUMMARY.md`, in the commit of its first fact.
 
 ## Experimental set-up (`Area: setup`)
 

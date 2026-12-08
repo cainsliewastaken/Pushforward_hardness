@@ -1,6 +1,6 @@
 # Knowledge: comparison of the optimizers (regenerated from the facts by the knowledge admin, 2026-12-01)
 
-Per-optimizer pages: `soap/SUMMARY.md`, `adam/SUMMARY.md` and `muon/SUMMARY.md`; our own designs' recorded outcomes: `designs/SUMMARY.md`. Take every number from the fact it cites [F1c, AF3, MF3, DF1].
+Per-optimizer pages: `soap/SUMMARY.md`, `adam/SUMMARY.md` and `muon/SUMMARY.md`; our own designs' recorded outcomes: `designs/SUMMARY.md`; the bench, data sets, flop count and measuring tools: `setup/SUMMARY.md`. Take every number from the fact it cites [F1c, AF3, MF3, DF1].
 
 Every fact summarised here is single-problem: one synthetic teacher-sequence bench, with CE and MSE as two losses on it; the other problems in the training data are not measured yet. Costs are in one convention, matrix products only, in units of F, one forward pass on the batch; published per-step costs SOAP 4.14 F, Adam 3 F, Muon 3.44 F; series_flops converts to flops in the same unit [FL1].
 
