@@ -239,10 +239,32 @@ def p_fact_src():
     sandbox()
     r = os.environ["SWARM_REPO"]
     open(os.path.join(r, "bs_optimizer/x.txt"), "w").write("loss 0.512\n")
-    j = {"output": "fact", "write": [], "role": "knowledge", "kind": "fact", "fields": {}}
-    bad = F.validate(j, "F1: the loss was 0.611 SRC: bs_optimizer/x.txt:1", r)
-    good = F.validate(j, "F1: the loss was 0.512 SRC: bs_optimizer/x.txt:1", r)
+    os.makedirs(os.path.join(r, "bs_optimizer/knowledge/facts"), exist_ok=True)
+    open(os.path.join(r, "bs_optimizer/knowledge/facts/DF99.md"), "w").write("# DF99. x\nRun: run_a\n")
+    open(os.path.join(r, "bs_optimizer/knowledge/INDEX.md"), "w").write("- DF99 x\n")
+    j = {"output": "fact", "write": [], "role": "knowledge", "kind": "fact", "fields": {"item": "run_a", "note": "-"}}
+    bad = F.validate(j, "FACT: DF99 | run_a\nthe loss was 0.611 SRC: bs_optimizer/x.txt:1", r)
+    good = F.validate(j, "FACT: DF99 | run_a\nthe loss was 0.512 SRC: bs_optimizer/x.txt:1", r)
     return bool(bad) and not good, "a number not at its SRC line is refused"
+
+
+def p_fact_form():
+    sandbox()
+    r = os.environ["SWARM_REPO"]
+    os.makedirs(os.path.join(r, "bs_optimizer/knowledge/facts"), exist_ok=True)
+    os.makedirs(os.path.join(r, "bs_optimizer/active/gates/notes"), exist_ok=True)
+    open(os.path.join(r, "bs_optimizer/knowledge/facts/DF98.md"), "w").write("# DF98. x\nRun: run_b\n")
+    open(os.path.join(r, "bs_optimizer/knowledge/INDEX.md"), "w").write("- DF98 x\n")
+    j = {"output": "fact", "write": [], "role": "knowledge", "kind": "fact",
+         "fields": {"item": "run_b", "note": "bs_optimizer/active/gates/notes/T_knowledge.md"}}
+    ok_fact = not F.validate(j, "FACT: DF98 | run_b", r)
+    no_file = bool(F.validate(j, "FACT: DF97 | run_b", r))
+    old_form = bool(F.validate(j, "F1: something", r))
+    no_note = bool(F.validate(j, "NOT-A-RESULT: run_b | smoke test", r))
+    open(os.path.join(r, "bs_optimizer/active/gates/notes/T_knowledge.md"), "w").write("NOT-A-RESULT: run_b | smoke test\n")
+    in_note = not F.validate(j, "NOT-A-RESULT: run_b | smoke test", r)
+    ok = ok_fact and no_file and old_form and no_note and in_note
+    return ok, "FACT line checked against facts/ and INDEX; NOT-A-RESULT must be in the note (%s)" % [ok_fact, no_file, old_form, no_note, in_note]
 
 
 def p_paths():
@@ -446,7 +468,7 @@ ROWS = {
     "A26": ("P c2", [p_install_md5, G_REPO_W]), "A27": ("P", [p_roster_schema]), "A28": ("P", [p_calib]),
     "A29": ("P", [p_charter_mix]), "A30": ("P", [p_fl_awaiting]), "A31": ("P c2", [p_install_md5, G_REPO_W]), "A32": (NM, []),
     "B1": ("P", [p_inbox_debt_jobs]), "B2": ("P", [p_inbox_debt_jobs]), "B3": ("P", [p_status_generated]),
-    "B4": ("D", [p_fact_src]), "B5": ("P c2", [G_REPO_W]), "B6": ("P", [G_OUT]), "B7": ("P c2", [G_MEM]),
+    "B4": ("D", [p_fact_src, p_fact_form]), "B5": ("P c2", [G_REPO_W]), "B6": ("P", [G_OUT]), "B7": ("P c2", [G_MEM]),
     "B8": (NM, [p_no_threshold]), "B9": ("P", [p_paths]), "B10": ("P", [p_trigger]), "B11": ("D", [p_d18]),
     "B12": ("P", [p_install_md5]), "B13": ("P c2", [G_NODES]), "B14": ("D", [p_grep]), "B15": (NM, []),
     "B16": ("P", [p_sign_fl36]), "B17": ("P c1", [G_REPO_W]), "B18": ("P", [p_debt_callers]), "B19": ("P", [p_code_line]),

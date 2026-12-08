@@ -156,10 +156,45 @@ def _strip(text):
     return OUTBOUND_RE.sub("", text)
 
 
+FACT_RE = re.compile(r"^FACT: ([A-Z]+\d+[A-Za-z]?) \| (\S+)\s*$", re.M)
+KANSWER_RE = re.compile(r"^(?:NOT-A-RESULT|NOT-NEW)[ \t]*:[ \t]*([^\s|]+)[ \t]*\|[ \t]*\S", re.M)   # = bench/gate_check.py KANSWER
+
+
+def _names(text, ident):
+    """Whole-token test of bench/gate_check.py knowledge_cites (a log name after the id still cites it)."""
+    return re.search(r"(?<![A-Za-z0-9_.-])%s(?=\Z|[^A-Za-z0-9_.-]|[.-](?:\Z|[^A-Za-z0-9_])|\.(?:log|txt|json|out|csv|md)\b)"
+                     % re.escape(ident), text) is not None
+
+
 def f_fact(job, text, repo, items):
+    """The reply is 'FACT: <ID> | <item>' per fact written (knowledge/facts/<ID>.md exists, names the item, and has its
+    INDEX.md line), or the NOT-NEW / NOT-A-RESULT line for the item, which must also stand at column 0 in the job's
+    knowledge note when it has one (the gate reads the note, not the reply)."""
     p = check_src(_strip(text), repo)
-    if not re.search(r"^(F\S+:|NOT-NEW: \S+ \| \S)", text, re.M):
-        p.append("fact needs an 'F<id>:' line or 'NOT-NEW: <id> | <reason>'")
+    item = job["fields"].get("item", "")
+    note = job["fields"].get("note", "-")
+    facts = FACT_RE.findall(text)
+    answered = [m.group(1) for m in KANSWER_RE.finditer(text)]
+    if not facts and item not in answered:
+        p.append("fact needs 'FACT: <ID> | %s' per fact written, or 'NOT-NEW: %s | <reason>' / 'NOT-A-RESULT: %s | <reason>'"
+                 % (item, item, item))
+    kd = os.path.join(repo, "bs_optimizer/knowledge")
+    idx = open(os.path.join(kd, "INDEX.md")).read() if os.path.exists(os.path.join(kd, "INDEX.md")) else ""
+    for fid, lab in facts:
+        fp = os.path.join(kd, "facts", fid + ".md")
+        if lab != item:
+            p.append("FACT %s names %s, not the job's item %s" % (fid, lab, item))
+        if not os.path.exists(fp):
+            p.append("FACT %s: knowledge/facts/%s.md not written" % (fid, fid))
+            continue
+        if not _names(open(fp).read(), item):
+            p.append("knowledge/facts/%s.md does not name %s" % (fid, item))
+        if not _names(idx, fid):
+            p.append("knowledge/INDEX.md has no line for %s" % fid)
+    if item in answered and not facts and note not in ("-", "", None):
+        np = os.path.join(repo, note)
+        if not os.path.exists(np) or item not in [m.group(1) for m in KANSWER_RE.finditer(open(np).read())]:
+            p.append("the NOT-NEW / NOT-A-RESULT line for %s is not at column 0 in %s" % (item, note))
     return p + lint_notes(job, repo)
 
 

@@ -103,8 +103,10 @@ def src_after_run(s, seen):
         rr = Q.make("knowledge", "runs_rows", task=task, source=src, fields={"item": label}, write=[])
         sj = Q.make("theory", "score_judgement", task=task, source=src, fields={"labels": label, "run": label},
                     write=["bs_optimizer/active/gates/notes/%s_theory.md" % task] if task != "NONE" else [], deps=[rr["id"]])
-        fj = Q.make("knowledge", "fact", task=task, source=src, fields={"item": label, "target": "bs_optimizer/knowledge/"},
-                    write=["bs_optimizer/knowledge/"], deps=[sj["id"]])
+        kn = "bs_optimizer/active/gates/notes/%s_knowledge.md" % task if task != "NONE" else "-"
+        fj = Q.make("knowledge", "fact", task=task, source=src,
+                    fields={"item": label, "target": "bs_optimizer/knowledge/", "note": kn},
+                    write=["bs_optimizer/knowledge/"] + ([kn] if kn != "-" else []), deps=[sj["id"]])
         for j in (rr, sj, fj):
             _enq(j)
         try:

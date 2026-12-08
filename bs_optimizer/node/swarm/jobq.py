@@ -47,7 +47,12 @@ TEMPLATES = {
     "code": "Role code, HEAD {head}. Write the code for task {task} into {target} per {contract}.",
     "code_review": "Role code, HEAD {head}. Review {target} (diff md5 {md5}) for task {task}; write {note}.",
     "score_judgement": "Role theory, HEAD {head}. Score the labels {labels} of run {run} (task {task}).",
-    "fact": "Role knowledge, HEAD {head}. Record the outcome of {item} as a fact or a NOT-NEW line in {target}.",
+    "fact": "Role knowledge, HEAD {head}. Run or item {item} has an outcome to record. Read its output and archive "
+            "the result as knowledge/INDEX.md says (knowledge/facts/<ID>.md naming {item}, its INDEX.md line, an ASSETS.md "
+            "row for each product it left; under {target}), then reply one 'FACT: <ID> | {item}' line per fact written. "
+            "If an existing fact already holds it, or it measured nothing (smoke, check, crash, refusal), write "
+            "'NOT-NEW: {item} | <reason>' or 'NOT-A-RESULT: {item} | <reason>' at column 0 in {note} and reply with "
+            "that line ({note} '-' means no task: the reply alone).",
     "followup": "Role {role}, HEAD {head}. Give the FOLLOW-UP for {item} ({why}) in {target}.",
     "index_row": "Role {role}, HEAD {head}. Write the description cell for inbox file {item}.",
     "update": "UPDATE to {head}. Read these files (one Read each) and reply exactly 'UPDATED {head} <files>': {files}",

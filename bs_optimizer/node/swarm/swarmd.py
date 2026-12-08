@@ -628,7 +628,7 @@ def route(job, text):
         task = it.get("task") or job["task"]
         f = {"item": it.get("item", it["kind"]), "why": it["kind"], "target": it.get("target", "-"), "quote": it["text"][:2000]}
         if kind == "fact":
-            f = {"item": it.get("item", it["kind"]), "target": it.get("target", "bs_optimizer/knowledge/"), "quote": it["text"][:2000]}
+            f = {"item": it.get("item", it["kind"]), "target": it.get("target", "bs_optimizer/knowledge/"), "note": "-", "quote": it["text"][:2000]}
             Q.TEMPLATES  # fact template has no quote: keep text out (form needs SRC lines anyway)
             f.pop("quote")
         nj = Q.make(role, kind, task=task if re.match(r"^[A-Za-z0-9.+-]+$", task) else "NONE", source="outbound:%s" % job["id"],
