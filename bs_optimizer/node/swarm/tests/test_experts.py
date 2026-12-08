@@ -19,6 +19,7 @@ os.environ["SWARM_GRADER"] = g
 os.makedirs(os.path.join(R, SD, "audit_calibration"), exist_ok=True); os.makedirs(os.path.join(R, SD, "knowledge"), exist_ok=True)
 open(os.path.join(R, SD, "audit_calibration", "CASES_blind.md"), "w").write("PC1 x\nPC2 y\n")
 open(os.path.join(R, SD, "knowledge", "SUMMARY.md"), "w").write("facts\n")
+open(os.path.join(R, SD, "knowledge", "RUNS.md"), "w").write("run rows\n")      # a record, not an index: left out of the reading list
 TS._env.commit("calib + knowledge")
 for v in EXP.values():
     D.set_rstate(v, ack=C.head())
@@ -50,6 +51,7 @@ O.register_token("tk"); st = O.sessions(); st["tokens"]["tk"]["sessions"] = ["s1
 # reading list: rule files + role dir, never calibration material or keys
 fl = files_of("knowledge")
 T.ok(fl and not any("audit_calibration" in f or "calib_keys" in f or "KEY" in f for f in fl) and "%s/knowledge/SUMMARY.md" % SD in fl, "reading list: rule files + role dir, no calibration paths (%d files)" % len(fl))
+T.ok("%s/knowledge/RUNS.md" % SD not in fl, "index-first: knowledge reads its index files, not its records (RUNS.md left out)")
 T.ok(X.calib_set("knowledge")[0] == "PC1,PC2", "role's cases from keys.tsv, ACTIVE only (UNCHECKED left out)")
 # old experts -> one question, no forks for unanswered roles
 owner(1, "start the dispatcher")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that a contract's stated costs in F and in flops agree (F = F_FWD = 150994944 flops, knowledge/soap/FACTS.md FL1).
+"""Check that a contract's stated costs in F and in flops agree (F = F_FWD = 150994944 flops, knowledge/setup/ (the flop count)).
 
   python3 bs_optimizer/node/cost_check.py <contract.md> [--tol 0.10]
 

@@ -4,7 +4,7 @@
 Run: python3 bs_optimizer/node/debt_check.py
 Prints 'DEBT <role>: <item>' lines, one per item, then 'DEBT NONE' or 'DEBT FOUND (<roles>)'.
   theory    : theory/inbox files; finished runs without an exact-label SCORED line in <TASK>_theory.md
-  knowledge : knowledge/inbox files; finished runs without a RUNS.md row; a SUMMARY.md older than the FACTS.md it summarises
+  knowledge : knowledge/inbox files; finished runs without a RUNS.md row; a SUMMARY.md older than the facts (knowledge/facts/) it summarises
   closed    : closed/inbox files; closed/SUMMARY.md older than closed/README.md; closed/INDEX.md out of step with
               STATUS.json, the closed and on-hold records, or the paths it cites
   active    : work in progress is not debt (owner 2026-11-30). Debt is: an active/inbox file missing from INDEX.md or

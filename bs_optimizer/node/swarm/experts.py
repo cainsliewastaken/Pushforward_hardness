@@ -5,7 +5,8 @@ using new experts, but it should first check to see if there are old experts and
 make(role, model, prompt_n)   `swarm make-expert <role> [--model M] --prompt n`.  Three jobs, all code-checked:
   expert_init   a FRESH session (`claude -p --session-id <new> [--model M]`, not a fork) reads the role's rule files
                 (the compact forms where they exist, the same list as UPDATE jobs, never calibration material or keys)
-                plus the top-level .md files of the role's own directory, and replies 'RESTATEMENT: <role> | ...' and
+                plus the top-level .md files of the role's own directory (knowledge and closed: only their index
+                files, ROLE_DIR_ONLY), and replies 'RESTATEMENT: <role> | ...' and
                 'READ: <files>'; code checks the form and that the transcript shows a Read of every listed file.
   calib_answer  a fork of the NEW session (same model) answers the role's existing calibration cases (keys.tsv rows
                 naming the role, ACTIVE only; the grader skips UNCHECKED/DISPUTED/UNSCORED as now).
@@ -58,8 +59,15 @@ def entry_sid(role, e):
     return e.get("session") if role == "coordinator" else e.get("expert_session")
 
 
+# Index-first roles (owner 2026-12-07, Anthropic's index-first pattern): the expert reads its role's indexes whole and
+# opens records only where an index line points, so only these files of its directory are in its reading list.
+ROLE_DIR_ONLY = {"knowledge": ("INDEX.md", "ASSETS.md", "CONVENTIONS.md", "SUMMARY.md"),
+                 "closed": ("INDEX.md", "SUMMARY.md")}
+
+
 def role_files(role):
-    """Rule files (compact where they exist; the UPDATE-job list) + the role's own directory's top-level .md files."""
+    """Rule files (compact where they exist; the UPDATE-job list) + the role's own directory's top-level .md files
+    (for the index-first roles in ROLE_DIR_ONLY, only their index files)."""
     import swarmd
     out = []
     for f in swarmd.rulefiles(role):
@@ -71,7 +79,10 @@ def role_files(role):
     sd = os.path.basename(C.bso())
     rd = os.path.join(C.bso(), role)
     if os.path.isdir(rd):
-        out += sorted("%s/%s/%s" % (sd, role, n) for n in os.listdir(rd) if n.endswith(".md"))
+        names = [n for n in os.listdir(rd) if n.endswith(".md")]
+        if role in ROLE_DIR_ONLY:
+            names = [n for n in ROLE_DIR_ONLY[role] if n in names]
+        out += sorted("%s/%s/%s" % (sd, role, n) for n in names)
     seen, res = set(), []
     for f in out:
         if f not in seen and not swarmd.UPDATE_DENY.search(f) and "audit_calibration" not in f and "calib_keys" not in f:
