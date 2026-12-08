@@ -1,8 +1,8 @@
 # Reusable outputs: saved states, readings, reference runs
 
-One row per reusable product a run left. Check here (and in approved contracts) before any run that would remake a state, trajectory, reading or baseline (R-H0b). Each row: path | what it holds | loss, seed, rate, step(s) | run | fact.
+One row per reusable product a run left. Check here (and in approved contracts) before any run that would remake a state, trajectory, reading or baseline (R-H0b). Each row: path | what it holds | loss, seed, rate, step(s) | run | fact. "State" = a saved training state as the fact describes it; where the fact does not name the file inside the folder, the folder is given. Contents are only what the fact states. Run ids written with braces (`a{1,2}_s5`) stand for every combination.
 
-<!-- from soap_assets.md -->
+## SOAP and the set-up (facts F, KG, FL)
 
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
@@ -32,9 +32,9 @@ One row per reusable product a run left. Check here (and in approved contracts) 
 | `$SCRATCH/hn_logs/held/oh1/v3/dbg/t7*.log`, `t3c*.log` | CPU debug logs giving CE floors 1.7920 and 1.8440 | CE, seed 5, CPU | — | header |
 | `bso_A1Tasym_check/` | A1-T-asym check (position-0 functions and ρ̂) | CE, seed 5, θ_150 | bso_A1Tasym_check | KG2 |
 
-<!-- from muonadam_assets.md -->
+## Adam and Muon (facts AF, MF)
 
-No saved weights or optimizer states (θ_k files) are recorded in these facts. The reusable outputs are measured end/floor cells that later facts cite instead of rerunning.
+No saved weights or optimizer states (θ_k files) are recorded in the Adam and Muon facts. The reusable outputs are measured end/floor cells that later facts cite instead of rerunning.
 
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
@@ -48,11 +48,9 @@ No saved weights or optimizer states (θ_k files) are recorded in these facts. T
 | `$SCRATCH/hn_logs/bso_A3_eqflop_r2/` | Adam end/floor cells (per seed) at equal flops; per-seed values used by MF2's paired differences | CE 0.015/0.02/0.03, MSE 0.007/0.01/0.015, seeds 5/6/7, 828 steps | (no run id in fact) | AF4 |
 | `$SCRATCH/hn_logs/bso_diag/` | Adam diagnostic logs (`edge_lin`, `s_line`/`s_best`, `frac`, pooled gain), e.g. `mse-adam-0.003.log` | CE/MSE, seed 5, rate 0.003 | (no run id in fact) | AF1, AF2 |
 
-<!-- from partA_assets.md -->
+## Our designs, facts DF1–DF21
 
-Columns: path | what it holds | loss, seed, rate, step(s) | run id | fact id. "State" = a saved training state as the fact describes it; where the fact does not name the file inside the folder, the folder is given. Contents are only what the fact states; nothing is inferred beyond the note in brackets.
-
-## Saved states
+### Saved states
 | `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce_wrap/` (file names not in the fact) | state, OH1 v4 CE arm 1 (ppool) at k = 60, 100, 300; logged η̂* = η, ρ̂₃₂, class per state; capped 0 [DF1's states; DF1 uses the arm's carried prior m⁻ at the state] | CE, seed 5, OH1 v4 arm 1, k = 60 / 100 / 300 | bestgain_replay_ce | DF3 (used by DF1) |
 | `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce_wrap/` (file names not in the fact) | state, OH1 v4 CE arm 2 (const 0.1) at k = 60, 100; logged η̂* = η, ρ̂₃₂, class | CE, seed 5, OH1 v4 arm 2, k = 60 / 100 | bestgain_replay_ce | DF3 |
 | `$SCRATCH/hn_logs/bso_BESTGAIN/states_mse_wrap/` (file names not in the fact) | state, OH1 v4 MSE arm 1 (ppool) at k = 100, 300; logged η̂* = η, ρ̂₂₄, ρ̂₃₂, class; capped 0 | MSE, seed 5, OH1 v4 arm 1, k = 100 / 300 | bestgain_replay_mse | DF4 (used by DF2) |
@@ -62,14 +60,14 @@ Columns: path | what it holds | loss, seed, rate, step(s) | run id | fact id. "S
 | node log `$SCRATCH/hn_logs/node/d3_states.log` (state folder not in the fact) | states θ_105, θ_305, θ_545, θ_585 saved with SOAP's step (held-out loss and lr per state) | CE, seed 5, published SOAP rate 0.025, k = 105 / 305 / 545 / 585 | d3_states | DF11 |
 | `$SCRATCH/hn_logs/bso_D4/repro_r22/` state_k150, state_k300, state_k500, state_k550 (+ results.json manifest) | saved states from which SOAP's call is rebuilt (θ and d_SOAP checked at k = 150); TF32 on | CE, seed 5, published SOAP rate 0.025, k = 150 / 300 / 500 / 550 | d4_repro_ce | DF20 |
 
-## Reference states and logs used as inputs
+### Reference states and logs used as inputs
 | `bso_A1s1a_pilot`, `bso_A1s3_r1/state500` | F20's θ_150, θ_500 and d_SOAP, pins for the D3 replay | CE, seed 5, rate 0.025, k = 150 / 500 | (F20's runs) | DF11 |
 | `bso_OH1_v4_ce/ce_s5_a1.json`, `ce_s5_a2.json` | OH1 v4 CE logged trajectories (reference for the replay) | CE, seed 5, arms 1 / 2 | (OH1 v4 runs) | DF3 |
 | `bso_OH1_v4_ce/ce_s{5,6,7}_a1.json` | OH1 v4 CE arm-1 logs (per-step gain readings) | CE, seeds 5, 6, 7, arm 1 | (OH1 v4 runs) | DF15, DF16, DF17, DF18, DF19 |
 | `bso_OH1_v4_mse/mse_s{5,6}_a1.json` | OH1 v4 MSE arm-1 logs (reference for DF4's replay; per-step gain readings) | MSE, seeds 5, 6, arm 1 | (OH1 v4 runs) | DF4, DF13, DF14, DF16, DF17, DF18, DF19 |
 | `bso_OH1_v4_mse/summary_v4.txt` | logged bias_lw (−0.02395 / −0.0648) | MSE, seeds 5, 6 | (OH1 v4 runs) | DF13 |
 
-## Saved readings / result files
+### Saved readings / result files
 | `$SCRATCH/hn_logs/bso_BESTGAIN/grid_ce/` (json) | one-step J̄(g) grid per state, η̂* per batch at g = 0 (`i.info["0.000000"].es`), fits; per-batch J at g = 0.1 not saved | CE, seed 5, k = 60 / 100 / 300 | bestgain_grid_ce | DF1 |
 | `$SCRATCH/hn_logs/bso_BESTGAIN/grid_mse/` (json) | one-step J̄(g) grid per state, fits | MSE, seed 5, k = 100 / 300 | bestgain_grid_mse | DF2 |
 | `$SCRATCH/hn_logs/bso_P7i2/solve_k500/` | ê(L, τ) solve readings | CE, seed 5, rate 0.025, k = 500 | p7i2_solve_k500 | DF5 |
@@ -85,7 +83,7 @@ Columns: path | what it holds | loss, seed, rate, step(s) | run id | fact id. "S
 | `$SCRATCH/hn_logs/held/masters/theory5/T6BIAS14_check/clipfrac_out.txt` | clip S-weights and window lengths | CE s5–7, MSE s5–6, k ≤ 100 | t6bias_clipfrac_tm5 | DF19 |
 | `$SCRATCH/hn_logs/bso_D4/onestep_r22/` (partial results.json) | readings printed before the stop at θ_150 | CE, k = 150 | d4_onestep_ce | DF21 |
 
-<!-- from partB_assets.md -->
+## Our designs, facts DF22–DF37
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_MSEgap_B/mse_s5_gapB_states/state_k{60,100,300}.pt` | saved states on arm 1's (ppool) replayed trajectory; used as inputs by t12feas and gaincheck (contents per file not stated in the facts) | MSE, seed 5, k = 60, 100, 300 | msegap_B_s5_try3 (producer, per folder); consumed by t12feas, gaincheck_tm5 | DF22, DF23 (DF24) |
@@ -103,9 +101,9 @@ Columns: path | what it holds | loss, seed, rate, step(s) | run id | fact id. "S
 | grid_ce s5 (BESTGAIN; path not stated) | J̄(g) means only (per-batch J table not saved) | CE, seed 5 | BESTGAIN grid | DF38 (entry 4) |
 | saved F20 θ_150 tensors (path not stated here) | weights at state 150, proposed input for E9 spot-check | CE, seed 5, rate 0.025, k = 150 | F20 | DF38 (entry 6) |
 
-<!-- from partC_assets.md -->
+## Our designs, facts DF39–DF54
 
-No fact in this part saves a parameter state (θ_k) or an optimizer state. The reusable outputs it records are result files, readings and scripts:
+No fact in DF39–DF54 saves a parameter state (θ_k) or an optimizer state. The reusable outputs they record are result files, readings and scripts:
 
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|

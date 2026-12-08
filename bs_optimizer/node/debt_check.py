@@ -440,10 +440,31 @@ if os.path.exists(done):
         _ws = _l.split()
         if len(_ws) > 1 and _ws[1] == "exit=0":
             _done_ok.add(_ws[0])
+def _expand_ids(cell):
+    """run ids in a cell; 'x_a{1,2}_s5' stands for x_a1_s5 and x_a2_s5 (2026-12-08: shorthand ids were missed)"""
+    out, d_, buf = [], 0, ""
+    for ch in cell.replace("`", " "):
+        d_ += (ch == "{") - (ch == "}")
+        buf += " " if ch in ",;" and d_ == 0 else ch
+    for tok in re.findall(r"[A-Za-z0-9_.{},+-]+", buf):
+        parts = [tok]
+        while any("{" in t_ for t_ in parts):
+            nxt = []
+            for t_ in parts:
+                m_ = re.search(r"\{([^{}]*)\}", t_)
+                if not m_:
+                    nxt.append(t_)
+                    continue
+                nxt += [t_[:m_.start()] + o_ + t_[m_.end():] for o_ in m_.group(1).split(",")]
+            parts = nxt
+        out += [t_.strip(",") for t_ in parts if t_.strip(",")]
+    return out
+
+
 for _l in _as_rows:
     _c = [c_.strip() for c_ in _l.strip().strip("|").split("|")]
     if len(_c) >= 5 and _c[-1].lower().startswith("planned"):
-        _ran = [x_ for x_ in re.split(r"[\s,;`]+", _c[3]) if x_ in _done_ok]
+        _ran = [x_ for x_ in _expand_ids(_c[3]) if x_ in _done_ok]
         if _ran:
             debt.append(("knowledge", "ASSETS.md row %s is still 'planned' but run %s finished exit 0: record what it made and its fact"
                          % (_c[0][:60], ",".join(_ran))))
