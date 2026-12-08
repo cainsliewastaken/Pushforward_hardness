@@ -47,7 +47,10 @@ try:
     # 4. a record file other than README / ON_HOLD
     open(os.path.join(B, "closed/NEWREC_2026-12-08.md"), "w").write('<a id="x1"></a>\n## X1. something closed\n')
     # 5. a missing path cited outside the record cell
-    idx = re.sub(r"(\| OH3 \| on hold \|[^\n]*?\| )As OH2( \|)", r"\1As OH2, see `closed/NOPE_2026.md`\2", idx)
+    l3 = [l for l in idx.split("\n") if l.startswith("| OH3 |")][0]          # a cell other than the record cell
+    c3 = l3.split(" | ")
+    c3[2] = c3[2] + ", see `closed/NOPE_2026.md`"
+    idx = idx.replace(l3, " | ".join(c3))
     # 6. a repeated id
     c6 = [l for l in idx.split("\n") if l.startswith("| C6 |")][0]
     idx = idx.replace(c6, c6 + "\n" + c6)

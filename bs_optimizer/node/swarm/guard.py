@@ -11,8 +11,12 @@ Outside swarm sessions no Python starts and no file is opened.  Inside:
                ~/.claude/projects/*/memory/**; launching `claude` outside the dispatcher.
   QN2 tier (r2 owner-chat lockdown; only on the owner's answer to QN2): SendMessage, ~/.claude/** writes (skills,
                memory, settings), running debt_check.py directly, node surveys over ssh.
+  calibration secrecy (2026-12-08, 'deny-secret'): reads of keys or of audit_calibration/** by other kinds, and for
+               calib_answer anything but the blind case files and fixtures/ (no CASES.md, LOG.md, FAILURES.md,
+               results/), no search over a folder containing audit_calibration/, no git history reads.
 MODE: SW/guard_mode = 'log' (default) or 'enforce'.  In log mode every decision that would deny is appended to
-SW/guard.log.jsonl and becomes an owner-queue debt line (swdebt GUARD-<n>); the call is always allowed (exit 0).
+SW/guard.log.jsonl and becomes an owner-queue debt line (swdebt GUARD-<n>); the call is allowed (exit 0), except
+'deny-secret', which exits 2 in every mode (a leak after the fact would spoil the calibration, not just be noted).
 In enforce mode a first-tier deny exits 2 with the reason (QN2-tier stays log-only until QN2 is answered).
 Usage: guard.py (hook, JSON on stdin) | guard.py --help
 """
@@ -37,12 +41,48 @@ def _scr():
 
 def denied_read(path, kind):
     p = path or ""
-    if "/held/calib_keys/" in p or p.startswith("held/calib_keys/"):
+    if "/held/calib_keys/" in p or p.startswith("held/calib_keys/") or re.search(r"(^|/)calib_keys(/|$)", p):
         return "read of held/calib_keys/** (keys)"
     if re.search(r"audit_calibration(/|$|\s)", p) and kind not in ("calib_case", "calib_answer"):
         return "read of audit_calibration/**"
+    if kind == "calib_answer":
+        m = re.search(r"audit_calibration(/.*)?$", p)
+        if m:
+            rest = (m.group(1) or "").strip("/")
+            if not rest or not (re.match(r"fixtures[^/]*/", rest) or ("/" not in rest and "blind" in rest.lower())):
+                return "calibration answer reads only the blind case files and fixtures, not %s" % (rest or "the folder")
     if re.search(r"/\.claude/projects/[^/]+/memory(/|$)", p):
         return "read of ~/.claude/projects/*/memory/**"
+    return None
+
+
+SECRET = ("calib_keys", "audit_calibration", "calibration answer")   # reasons that are calibration secrecy
+CALIB_DIR = "bs_optimizer/audit_calibration"
+GIT_HISTORY = re.compile(r"\bgit\b.*\b(log|show|diff|blame|reflog|rev-list|cat-file|grep|whatchanged|archive|checkout|restore|stash|format-patch)\b")
+SEARCH_CMD = re.compile(r"(^|[;&|(\s])(grep|egrep|rg|ag|ack|find|tree|du)\b|(^|[;&|(\s])ls\s+(-\w*R)")
+
+
+def _contains_calib(p):
+    """Is path p the repo, bs_optimizer/ or another folder that contains audit_calibration/ ('' and '.' = the cwd)?"""
+    q = os.path.expanduser((p or "").strip("'\"")).rstrip("/")
+    if q in ("", ".", "./", "*", "**"):
+        return True
+    repo = os.environ.get("SWARM_REPO") or os.path.join(HOME, "Pushforward_hardness")
+    full = os.path.join(repo, CALIB_DIR)
+    return full.startswith(q + "/") or CALIB_DIR.startswith(q.lstrip("./") + "/") or q.lstrip("./") in ("Pushforward_hardness",)
+
+
+def calib_answer_denied(tool, inp, cmd):
+    """Searches and git history that would reach calibration answers or past results from a calib_answer fork."""
+    if tool in ("Grep", "Glob") and _contains_calib(str(inp.get("path", ""))):
+        return "calibration answer: search over a folder that contains audit_calibration/"
+    if cmd and GIT_HISTORY.search(cmd):
+        return "calibration answer: git history read (%s)" % cmd[:60]
+    if cmd and SEARCH_CMD.search(cmd):
+        toks = [t for t in re.split(r"[\s;&|()]+", cmd) if t and not t.startswith("-")]
+        paths = [t for t in toks[1:] if "/" in t or t in (".", "..", "*")]
+        if not paths or any(_contains_calib(t) for t in paths):
+            return "calibration answer: recursive search over a folder that contains audit_calibration/"
     return None
 
 
@@ -54,7 +94,7 @@ def in_repo_or_held(p):
 
 
 def decide(d, env):
-    """Return (decision, reason, tier): decision in allow | deny | deny-qn2 | leak."""
+    """Return (decision, reason, tier): decision in allow | deny | deny-secret | deny-qn2 | leak."""
     import common as C
     tool = d.get("tool_name", "")
     inp = d.get("tool_input") or {}
@@ -83,7 +123,11 @@ def decide(d, env):
         for tok in re.split(r"\s+", p) if p is cmd else [p]:
             why = denied_read(tok, kind)
             if why:
-                return "deny", why, 1
+                return ("deny-secret" if any(s in why for s in SECRET) else "deny"), why, 1
+    if kind == "calib_answer":
+        why = calib_answer_denied(tool, inp, cmd)
+        if why:
+            return "deny-secret", why, 1
     if cmd and CLAUDE_LAUNCH.search(cmd):
         return "deny", "launching claude outside the dispatcher", 1
     if tool in WRITE_TOOLS or (cmd and BASH_WRITE.search(cmd)):
@@ -139,7 +183,7 @@ def main():
                                                     "job": env.get("SWARM_JOB"), "tool": d.get("tool_name"), "decision": dec,
                                                     "tier": tier, "reason": why, "mode": mode,
                                                     "input": json.dumps(d.get("tool_input"))[:300]})
-            if mode == "enforce" and dec == "deny":
+            if dec == "deny-secret" or (mode == "enforce" and dec == "deny"):
                 print("swarm guard: %s" % why, file=sys.stderr)
                 return 2
         return 0

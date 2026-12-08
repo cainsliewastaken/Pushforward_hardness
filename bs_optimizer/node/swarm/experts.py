@@ -8,9 +8,10 @@ make(role, model, prompt_n)   `swarm make-expert <role> [--model M] --prompt n`.
                 material or keys) plus the top-level .md files of the role's own directory (knowledge and closed: only
                 their index files, ROLE_DIR_ONLY; theory and active: theory/THEORY.md), and replies 'RESTATEMENT: <role> | ...' and
                 'READ: <files>'; code checks the form and that the transcript shows a Read of every listed file.
-  calib_answer  a fork of the NEW session (same model) answers the role's existing calibration cases (keys.tsv rows
-                naming the role, ACTIVE only; the grader skips UNCHECKED/DISPUTED/UNSCORED as now).
-  expert_grade  (scripted) grade_calib.py grades it.  Threshold, owner: "Match current, strict": where the current
+  calib_answer  forks of the NEW session (same model) answer the role's existing calibration cases (keys.tsv rows
+                naming the role, ACTIVE only; the grader skips UNCHECKED/DISPUTED/UNSCORED as now), shuffled into
+                batches of about 5, one fresh fork per batch (owner 2026-12-08; calib.batches).
+  expert_grade  (scripted) grade_calib.py grades the batches' joined answers.  Threshold, owner: "Match current, strict": where the current
                 expert has a recorded result on the same cases, the new one must score at least as well and miss no
                 case the current one matched; where none exists, it must PASS.  PASS: ROSTER points at the new
                 session (model, date, rule-file md5s, context size, calibration score); the old session id moves to
@@ -150,19 +151,21 @@ def make(role, model=None, source="owner:0"):
     if not cases:
         C.owner_item("expert_nocases", "make-expert %s: no ACTIVE calibration cases for the role in keys.tsv; nothing made" % role, "nocases:%s" % role)
         return None
+    import calib
     sid = str(uuid.uuid4())
     f0 = {"files": " ".join(files), "candidate": sid, "model": model}
     a = Q.make(role, "expert_init", source=source, fields=f0, read=files, write=[])
-    b = Q.make(role, "calib_answer", source="calib_req:%s" % role, fields={"cases": cases, "cases_file": cfiles, "candidate": sid,
-               "model": model}, read=cfiles.split(), write=[], deps=[a["id"]])
-    c = Q.make(role, "expert_grade", source="calib_req:%s" % role, fields={"item": b["id"], "candidate": sid, "model": model,
-               "cases": cases, "init": a["id"]}, write=[], deps=[b["id"]])
-    for j in (a, b, c):
+    bs = [Q.make(role, "calib_answer", source="calib_req:%s" % role, fields={"cases": ",".join(bt), "cases_file": cfiles,
+                 "candidate": sid, "model": model}, read=cfiles.split(), write=[], deps=[a["id"]]) for bt in calib.batches(cases)]
+    ids = [b["id"] for b in bs]
+    c = Q.make(role, "expert_grade", source="calib_req:%s" % role, fields={"item": " ".join(ids), "candidate": sid, "model": model,
+               "cases": cases, "init": a["id"]}, write=[], deps=ids)
+    for j in [a] + bs + [c]:
         ok, why = Q.enqueue(j)
         if not ok:
             C.alarm("experts", "make-expert %s: job refused: %s" % (role, why))
             return None
-    C.append_jsonl(C.p("experts.log"), {"time": C.now(), "role": role, "candidate": sid, "model": model or "default", "jobs": [a["id"], b["id"], c["id"]]})
+    C.append_jsonl(C.p("experts.log"), {"time": C.now(), "role": role, "candidate": sid, "model": model or "default", "jobs": [a["id"]] + ids + [c["id"]]})
     return sid
 
 
@@ -185,18 +188,18 @@ def grade_job(job):
     import swarmd
     f = job["fields"]
     role, cand, cases = job["role"], f["candidate"], f["cases"]
-    res = C.read_json(C.p("out", f["item"] + ".json"), {}) or {}
-    relay = res.get("result", "")
-    if not relay.strip():
-        return "error", "no calibration answers from %s" % f["item"]
+    aid = f["item"].split()[0]
+    relay, missing = calib.relay_of(f["item"])
+    if relay is None:
+        return "error", "no calibration answers from %s" % missing
     os.makedirs(C.p("calib"), exist_ok=True)
-    rp = C.p("calib", f["item"] + ".relay")
+    rp = C.p("calib", aid + ".relay")
     open(rp, "w").write(relay)
     gr = calib.grader()
     p = subprocess.run(([sys.executable, "-I", gr] if gr.endswith(".py") else [gr]) + [rp, "--role", role, "--cases", cases],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
     out = p.stdout.decode(errors="replace")
-    outp = C.p("calib", f["item"] + ".grade.txt")
+    outp = C.p("calib", aid + ".grade.txt")
     open(outp, "w").write(out)
     verdict = {0: "PASS", 1: "FAIL", 2: "REVIEW"}.get(p.returncode, "ERROR")
     new = grade_lines(out)

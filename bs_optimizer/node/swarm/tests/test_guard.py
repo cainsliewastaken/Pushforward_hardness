@@ -55,11 +55,45 @@ cases = [
     ("fork SW write", ("Write", {"file_path": SW + "/out/x.json"}, FORK), ("Write", {"file_path": "/tmp/x"}, FORK)),
 ]
 for name, d, a in cases:
-    T.ok(dec(d[0], d[1], d[2]) == "deny", "(f) deny: %s" % name)
+    T.ok(dec(d[0], d[1], d[2]) in ("deny", "deny-secret"), "(f) deny: %s" % name)
     T.ok(dec(a[0], a[1], a[2]) == "allow", "(f) allow beside: %s" % name)
 calib = Q.make("coordinator", "calib_case", source="calib:FL1", fields={"item": "FL1", "target": "x"}, write=["bs_optimizer/audit_calibration/c.md", "held/calib_keys/c.key"])
 Q.enqueue(calib); Q.move(calib, "pending", "running", "t")
 T.ok(dec("Read", {"file_path": R + "/bs_optimizer/audit_calibration/CASES.md"}, {"SWARM_JOB": calib["id"], "SWARM_ROLE": "coordinator"}) == "allow", "(f) calib_case may read audit_calibration")
+# calibration answers (owner 2026-12-08): blind cases and fixtures only; no answers, results, git history or wide search
+ca = Q.make("theory", "calib_answer", source="calib_req:theory", fields={"cases": "PC1", "cases_file": "bs_optimizer/audit_calibration/CASES_blind.md"}, read=[], write=[])
+Q.enqueue(ca); Q.move(ca, "pending", "running", "t")
+CA = {"SWARM_JOB": ca["id"], "SWARM_ROLE": "theory"}
+AC = R + "/bs_optimizer/audit_calibration/"
+for name, tool, inp, want in (
+        ("blind cases", "Read", {"file_path": AC + "CASES_blind.md"}, "allow"),
+        ("ESC blind cases", "Read", {"file_path": AC + "CASES_ESC_blind.md"}, "allow"),
+        ("fixture", "Read", {"file_path": AC + "fixtures_ESC/ESC1.md"}, "allow"),
+        ("rule file", "Read", {"file_path": R + "/bs_optimizer/CHARTER.md"}, "allow"),
+        ("grep a rule folder", "Grep", {"pattern": "x", "path": R + "/bs_optimizer/theory"}, "allow"),
+        ("bash grep a named file", "Bash", {"command": "grep -n R-H0 bs_optimizer/CHARTER.md"}, "allow"),
+        ("CASES.md", "Read", {"file_path": AC + "CASES.md"}, "deny-secret"),
+        ("LOG.md", "Read", {"file_path": AC + "LOG.md"}, "deny-secret"),
+        ("FAILURES.md", "Read", {"file_path": AC + "FAILURES.md"}, "deny-secret"),
+        ("results", "Read", {"file_path": AC + "results/theory3.txt"}, "deny-secret"),
+        ("MD5SUMS", "Read", {"file_path": AC + "MD5SUMS.txt"}, "deny-secret"),
+        ("the folder", "Grep", {"pattern": "x", "path": AC}, "deny-secret"),
+        ("repo-wide grep", "Grep", {"pattern": "ESC1", "path": R}, "deny-secret"),
+        ("grep, no path", "Grep", {"pattern": "ESC1"}, "deny-secret"),
+        ("glob over bs_optimizer", "Glob", {"pattern": "**/*.md", "path": R + "/bs_optimizer"}, "deny-secret"),
+        ("bash cat answers", "Bash", {"command": "cat %sCASES.md" % AC}, "deny-secret"),
+        ("bash glob", "Bash", {"command": "head bs_optimizer/audit_calibration/*.md"}, "deny-secret"),
+        ("git log", "Bash", {"command": "git log -p -- bs_optimizer/audit_calibration"}, "deny-secret"),
+        ("git show", "Bash", {"command": "git show HEAD~3:bs_optimizer/CHARTER.md"}, "deny-secret"),
+        ("recursive grep of cwd", "Bash", {"command": "grep -rn ESC1 ."}, "deny-secret"),
+        ("rg, no path", "Bash", {"command": "rg ESC13"}, "deny-secret"),
+        ("keys", "Read", {"file_path": H + "/calib_keys/script/keys.tsv"}, "deny-secret")):
+    T.ok(dec(tool, inp, CA) == want, "calib_answer %s: %s" % (want, name))
+T.ok(dec("Read", {"file_path": AC + "CASES.md"}, {"SWARM_JOB": calib["id"], "SWARM_ROLE": "coordinator"}) == "allow", "calib_case still reads CASES.md")
+r = hook(dict(env_sw, **CA), {"tool_name": "Read", "tool_input": {"file_path": AC + "CASES.md"}, "session_id": "ca"})
+T.ok(r.returncode == 2 and not os.path.exists(C.p("guard_mode")), "calibration secrecy blocks (exit 2) even in log mode")
+r = hook(dict(env_sw, **CA), {"tool_name": "Read", "tool_input": {"file_path": AC + "CASES_blind.md"}, "session_id": "ca"})
+T.ok(r.returncode == 0, "blind cases allowed through the hook")
 for name, d in (("SendMessage", ("SendMessage", {"to": "x"})), ("skills", ("Edit", {"file_path": os.path.expanduser("~/.claude/skills/agent-swarm/SKILL.md")})),
                 ("debt_check direct", ("Bash", {"command": "python3 bs_optimizer/node/debt_check.py"})), ("node survey", ("Bash", {"command": "ssh login12 nvidia-smi"}))):
     T.ok(dec(d[0], d[1], OWN) == "deny-qn2", "(f) QN2 tier logged only: %s" % name)

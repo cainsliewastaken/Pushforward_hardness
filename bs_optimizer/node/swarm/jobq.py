@@ -64,8 +64,14 @@ TEMPLATES = {
                           "'  Context (generated): {context}'",
     "machinery": "Role {role}, HEAD {head}. Machinery job {item} into {target}. {quote}",
     "housekeeping": "Role {role}, HEAD {head}. Housekeeping {item}: {target}.",
-    "calib_answer": "Role {role}, calibration. Answer each case in {cases_file} for the cases {cases}: one line per case, "
-                    "starting with the case id, then your verdict and the line or rule it rests on.",
+    "calib_answer": "Role {role}, calibration. Answer only the cases {cases}. Their texts are in {cases_file}; read a "
+                    "fixture file only where a case names it. Do not read, search or list "
+                    "audit_calibration/CASES.md, LOG.md, FAILURES.md or results/, the git history of audit_calibration/, "
+                    "or held/calib_keys/, and do not search a folder that contains audit_calibration/ (search named "
+                    "files or other folders). Reply with one answer per case: start a new line with the case id, then "
+                    "your verdict in the words the case asks for (for example PASS, BLOCK, FIX, FLAG or OWNER QUESTION) "
+                    "and the line or rule it rests on. A case in parts gets 'A:' and 'B:' answers after its id, each "
+                    "starting with its own verdict. An answer may run over several lines; the next case id ends it.",
     "expert_init": "You are the {role} expert of this swarm. Read each of these files in full with the Read tool, one Read "
                    "per file: {files}. Then reply with exactly two lines: 'RESTATEMENT: {role} | <the goal, the target and "
                    "your role's question, one sentence each>' and 'READ: <the files you read, space-separated>'.",
@@ -90,6 +96,10 @@ GENERATED = ("bs_optimizer/STATUS.json", "bs_optimizer/active/gates/ROSTER.json"
              "bs_optimizer/AUDIT_LOG.md")
 READ_DENY = ["bs_optimizer/audit_calibration/", "held/calib_keys/", "memory/", ".claude/projects/"]
 READ_DENY_EXCEPT = {"bs_optimizer/audit_calibration/": {"calib_case", "calib_answer"}}
+# 2026-12-08 (owner: experts under test never see answers or past results): calib_answer reads only the blind case
+# files and fixtures; these are refused to it (guard.py enforces the same at tool-call time, in every mode).
+CALIB_ANSWER_DENY = ["bs_optimizer/audit_calibration/CASES.md", "bs_optimizer/audit_calibration/LOG.md",
+                     "bs_optimizer/audit_calibration/FAILURES.md", "bs_optimizer/audit_calibration/results/"]
 
 
 def _glob_reaches(glob, deny):
@@ -157,6 +167,10 @@ def check(job, state="pending"):
         for d in READ_DENY:
             if _glob_reaches(g, d) and job["kind"] not in READ_DENY_EXCEPT.get(d, ()):
                 return "read glob %r reaches denied %s" % (g, d)
+        if job["kind"] == "calib_answer":
+            for d in CALIB_ANSWER_DENY:
+                if _glob_reaches(g, d):
+                    return "read glob %r reaches %s (calibration answers read only blind cases and fixtures)" % (g, d)
     if job["output"] != KINDS[job["kind"]]:
         return "output %r is not the form of kind %s (%s)" % (job["output"], job["kind"], KINDS[job["kind"]])
     if not isinstance(job["attempts"], int) or job["attempts"] < 0:
