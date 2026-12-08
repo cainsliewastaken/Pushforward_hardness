@@ -1,6 +1,6 @@
 # Muon: what has been computed
 
-**Optimizer (to be fixed by the first fact, task P6):** published Muon, `$SCRATCH/swin_long24/code/optimizer/bench/third_party/muon/muon.py`, md5 94073fa1508c12445c0ffe369281d84b (checked by the knowledge admin, 2026-11-29; matches charter §4's 94073fa1…, upstream commit f98f1cacc026), unmodified. Charter §4: Muon on the 2-D weight matrices and its published auxiliary Adam on the rest. **On one GPU the class is `SingleDeviceMuonWithAuxAdam` from that file** (line 228); `MuonWithAuxAdam` (line 138) calls `torch.distributed` (`dist.get_world_size`, `dist.all_gather`) and needs a process group. Using the single-device class of the same file is not a modification. The first fact must give the class used, its settings (momentum, Newton–Schulz steps `ns_steps`, auxiliary Adam betas and eps, weight decay, which tensors go to which group), the tuning protocol (the rate swept until the best rate is inside the range, 3 seeds, both losses, as F1c and AF3), the schedule, and the flop convention (matrix products only, as `bench/bso.py`, with the Newton–Schulz iterations counted).
+**Optimizer (to be fixed by the first fact, task P6):** published Muon, `$SCRATCH/swin_long24/code/optimizer/bench/third_party/muon/muon.py` (upstream commit f98f1cacc026), unmodified. Charter §4: Muon on the 2-D weight matrices and its published auxiliary Adam on the rest. **On one GPU the class is `SingleDeviceMuonWithAuxAdam` from that file** (line 228); `MuonWithAuxAdam` (line 138) calls `torch.distributed` (`dist.get_world_size`, `dist.all_gather`) and needs a process group. Using the single-device class of the same file is not a modification. The first fact must give the class used, its settings (momentum, Newton–Schulz steps `ns_steps`, auxiliary Adam betas and eps, weight decay, which tensors go to which group), the tuning protocol (the rate swept until the best rate is inside the range, 3 seeds, both losses, as F1c and AF3), the schedule, and the flop convention (matrix products only, as `bench/bso.py`, with the Newton–Schulz iterations counted).
 
 **Bench:** as in `knowledge/soap/FACTS.md`.
 
@@ -11,40 +11,26 @@
 **Superseded by MF3 as the tuned record (2026-11-30, knowledge admin km2).** MF1's cells remain as measured; MF3 reuses them by citation.
 
 **Optimizer**
-- Published Muon: `$SCRATCH/swin_long24/code/optimizer/bench/third_party/muon/muon.py`, md5 94073fa1508c12445c0ffe369281d84b, upstream f98f1cacc026, unmodified. The md5 was checked at start and end.
+- Published Muon: `$SCRATCH/swin_long24/code/optimizer/bench/third_party/muon/muon.py`, upstream f98f1cacc026, unmodified.
 - Class: `SingleDeviceMuonWithAuxAdam` (line 228).
 - Muon group:
   - holds the hidden 2-D block matrices;
   - momentum 0.95, Nesterov, ns_steps 5, weight decay 0.
 - Auxiliary Adam group:
-  - holds the rest (the parameter split and the betas (0.8, 0.95) override, eps 1e-10, are as stated in the P6 contract rev 6.1, `active/inbox/2026-11-30_P6-muon-rev6.1.md`, md5 eb7b0b3a8ac0f24b181b84647cd3afb4);
+  - holds the rest (the parameter split and the betas (0.8, 0.95) override, eps 1e-10, are as stated in the P6 contract rev 6.1, `active/inbox/2026-11-30_P6-muon-rev6.1.md`);
   - its rate is fixed per loss, not swept: 0.02 on CE, 0.01 on MSE. MF1 is conditional on these.
 - Schedule: linear decay over 600 steps.
 - Harness: `bench/bso.py` `run_muon`, with the same start, batches, held-out set and end ÷ floor as F1c.
 
 
-**Label added 2026-11-30 (knowledge admin k5, from P6_aux_ce / P6_aux_mse):** MF1 is **not a tuned Muon**. The auxiliary Adam rate, fixed above, moves the end loss far more than lr_M does, and the aux check did not settle it. At lr_M 0.02, CE gives 1.4028 / 1.2581 / 1.2105 at aux 0.01 / 0.04 / 0.08, and MSE gives 13.4774 / 7.0011 / 3.4709 at aux 0.005 / 0.02 / 0.04. Both best values are at the top of the range (`$SCRATCH/hn_logs/bso_P6_muon/auxcheck_{ce,mse}/summary.txt`, md5 2dc728de… / 90e72280…). The lr_M tables below hold only at aux 0.02 (CE) and 0.01 (MSE). No Muon number here is a reference point until the aux rate is tuned jointly with lr_M.
+**Label added 2026-11-30 (knowledge admin k5, from P6_aux_ce / P6_aux_mse):** MF1 is **not a tuned Muon**. The auxiliary Adam rate, fixed above, moves the end loss far more than lr_M does, and the aux check did not settle it. At lr_M 0.02, CE gives 1.4028 / 1.2581 / 1.2105 at aux 0.01 / 0.04 / 0.08, and MSE gives 13.4774 / 7.0011 / 3.4709 at aux 0.005 / 0.02 / 0.04. Both best values are at the top of the range (`$SCRATCH/hn_logs/bso_P6_muon/auxcheck_{ce,mse}/`). The lr_M tables below hold only at aux 0.02 (CE) and 0.01 (MSE). No Muon number here is a reference point until the aux rate is tuned jointly with lr_M.
 
 **Labels**
 - 3 seeds (5, 6, 7); one bench, one size.
 - CE: the tuned rate is located.
 - **MSE: preliminary.** The best rate's upper neighbour is within one paired SE.
 
-**Provenance:** `$SCRATCH/hn_logs/bso_P6_muon/sweep_{ce,mse}/`.
-- Host nid003861, via runq, gate=P6.
-- `REPRO OK` 1.3642 (`check_repro_2026-11-30_200550_102321_irSu_nid003861.log`, md5 d287288c…).
-- `PROVENANCE UNCHANGED`; doc-only commits since start: 3.
-- Script md5s:
-  - `sweepM.sh` 7f108fa9…;
-  - `sweepM_summary.py` 3d29d51b…;
-  - `bso.py` 6e264a04… (new: includes `run_muon`);
-  - `series.py` 3ee90f93…;
-  - `yardstick_seq.py` 4e4526aa…;
-  - `rootR.py` 2b5086e0…;
-  - `muon_replay.py` 26b90140….
-- The wrapper was copied from `sweepA3.sh` f3d358da….
-- F1c's 7 reference files and AF4's 7 files are pinned (all match).
-- Summaries: `summary.txt` b8b07ff2… (CE), a3efecfa… (MSE).
+**Run:** `$SCRATCH/hn_logs/bso_P6_muon/sweep_{ce,mse}/` (commit 6166b2f).
 
 **CE** (end ÷ floor; aux 0.02):
 
@@ -118,22 +104,22 @@ Tuned MSE rate 0.02, **preliminary**. Paired by seed, minus 0.02:
 - **MSE: lr_M 0.04, aux 0.08, end/floor mean 2.5458** (seeds 5 / 6 / 7: 2.6551 / 2.4973 / 2.4851).
 
 **Optimizer** (as MF1)
-- `$SCRATCH/swin_long24/code/optimizer/bench/third_party/muon/muon.py`, md5 94073fa1508c12445c0ffe369281d84b (pinned and checked in every provenance block), upstream f98f1cacc026, unmodified; class `SingleDeviceMuonWithAuxAdam`.
+- `$SCRATCH/swin_long24/code/optimizer/bench/third_party/muon/muon.py`, upstream f98f1cacc026, unmodified; class `SingleDeviceMuonWithAuxAdam`.
 - Muon group: the hidden 2-D block matrices; momentum 0.95, Nesterov, ns_steps 5, weight decay 0.
 - Auxiliary Adam group: the rest; betas (0.8, 0.95) and eps 1e-10 passed explicitly (the published example's values, overriding the class default; contract rev 7.1 L12, `bench/bso.py` L447, L488); weight decay 0.
 - Schedule: linear decay over 600 steps. Harness `bench/bso.py` `run_muon` (same start, batches, held-out set and end ÷ floor as F1c).
 
-**Protocol** (contract `active/inbox/2026-11-30_P6-muon-rev7.1.md`, md5 d4ff631f83d03ab74f47189bc7ed56d9)
+**Protocol** (contract `active/inbox/2026-11-30_P6-muon-rev7.1.md`)
 - Reproduction check first (L17): the AUXGRID path reran CE (lr_M 0.02, aux 0.08, seed 5) and MSE (lr_M 0.02, aux 0.04, seed 5); both equal to the cited cells (1.2187110137761483 and 3.57410597304503, difference 0; RUNS.md P6_agrepro_ce, P6_agrepro_mse).
 - Step A (L18): aux grid at lr_M 0.02, 3 seeds; edge rule: while the best is at the top, add ×2 (at most 3 extensions).
 - Step B (L19): lr_M ∈ {0.005, 0.01, 0.02, 0.04, 0.08} at step A's aux, 3 seeds, same edge rule.
 - Step C (L20): at step B's lr_M, aux ×0.5 and ×2, 3 seeds; **settled if neither is lower by more than 2 paired SE**; otherwise A–C repeat once.
 - Best (L21): lowest seed-mean held-out end/floor; **a neighbour within 1 paired SE makes the result "preliminary"** (AF3 precedent).
-- Reuse (L16): cells already measured under P6 are cited, not rerun (md5s checked by `sweepM_summary.py reuse`, `REUSE DIR … ok` in every provenance block).
+- Reuse (L16): cells already measured under P6 are cited, not rerun.
 
 **CE** (end/floor; seeds 5 / 6 / 7; mean)
 
-Step A, lr_M 0.02 (`bso_P6_muon/auxgrid_ce/summary.txt`, md5 9022ff19f91a35e9468c624cf9cf10ba):
+Step A, lr_M 0.02 (`bso_P6_muon/auxgrid_ce/`):
 
 | aux | seed 5 | seed 6 | seed 7 | mean | source |
 |---|---|---|---|---|---|
@@ -146,7 +132,7 @@ Step A, lr_M 0.02 (`bso_P6_muon/auxgrid_ce/summary.txt`, md5 9022ff19f91a35e9468
 
 Best aux 0.16, inside the range. Paired, minus 0.16: 0.08 +0.0119 (se 0.0015, 3/3); 0.32 +0.0295 (se 0.0029, 3/3); 0.04 +0.0595; 0.02 +0.1328; 0.01 +0.2042 (all 3/3).
 
-Step B, aux 0.16 (`bso_P6_muon/lrgrid_ce/summary.txt`, md5 776b643ddcbbe90d99138156248dfab1):
+Step B, aux 0.16 (`bso_P6_muon/lrgrid_ce/`):
 
 | lr_M | seed 5 | seed 6 | seed 7 | mean | source |
 |---|---|---|---|---|---|
@@ -158,7 +144,7 @@ Step B, aux 0.16 (`bso_P6_muon/lrgrid_ce/summary.txt`, md5 776b643ddcbbe90d99138
 
 Best lr_M 0.04, inside the first grid (no extension). Paired, minus 0.04: 0.02 +0.0029 (se 0.0024, 2/3); 0.08 +0.0931 (se 0.0023, 3/3); 0.01 +0.0357 (se 0.0046, 3/3); 0.005 +0.0714 (se 0.0054, 3/3).
 
-Step C, lr_M 0.04 (`bso_P6_muon/settle_ce/summary.txt`, md5 5ce0f6fa6b4e1085ae48a6e9484b3560):
+Step C, lr_M 0.04 (`bso_P6_muon/settle_ce/`):
 
 | aux | seed 5 | seed 6 | seed 7 | mean | source |
 |---|---|---|---|---|---|
@@ -170,7 +156,7 @@ Paired, minus the pair: aux ×0.5 +0.0254 (se 0.0019, 0/3 lower); aux ×2 +0.009
 
 **MSE** (end/floor; seeds 5 / 6 / 7; mean)
 
-Step A, lr_M 0.02 (`bso_P6_muon/auxgrid_mse/summary.txt`, md5 1b011cad81d6451e9e3053288c1403dd):
+Step A, lr_M 0.02 (`bso_P6_muon/auxgrid_mse/`):
 
 | aux | seed 5 | seed 6 | seed 7 | mean | source |
 |---|---|---|---|---|---|
@@ -183,7 +169,7 @@ Step A, lr_M 0.02 (`bso_P6_muon/auxgrid_mse/summary.txt`, md5 1b011cad81d6451e9e
 
 Best aux 0.08, inside the range. Paired, minus 0.08: 0.04 +0.8068 (se 0.0782, 3/3); 0.16 +0.3009 (se 0.0965, 3/3); 0.02 +4.3371; 0.01 +8.3873; 0.005 +10.8134 (all 3/3).
 
-Step B, aux 0.08 (`bso_P6_muon/lrgrid_mse/summary.txt`, md5 3aae2725a133285ab22d6e5e99ac9aa0):
+Step B, aux 0.08 (`bso_P6_muon/lrgrid_mse/`):
 
 | lr_M | seed 5 | seed 6 | seed 7 | mean | source |
 |---|---|---|---|---|---|
@@ -195,7 +181,7 @@ Step B, aux 0.08 (`bso_P6_muon/lrgrid_mse/summary.txt`, md5 3aae2725a133285ab22d
 
 Best lr_M 0.04, inside the first grid (no extension). Paired, minus 0.04: 0.02 +0.1182 (se 0.0992, 2/3); 0.08 +4.1501 (se 1.7372, 3/3); 0.01 +0.4536 (se 0.0943, 3/3); 0.005 +1.6982 (se 0.0800, 3/3).
 
-Step C, lr_M 0.04 (`bso_P6_muon/settle_mse/summary.txt`, md5 26d08e90213c7f7373a5f48e071c8fec):
+Step C, lr_M 0.04 (`bso_P6_muon/settle_mse/`):
 
 | aux | seed 5 | seed 6 | seed 7 | mean | source |
 |---|---|---|---|---|---|
@@ -223,13 +209,7 @@ Paired, minus the pair: aux ×0.5 +1.3953 (se 0.0397, 0/3 lower); aux ×2 +5.948
 - Muon minus SOAP per step: CE −0.1462 (se 0.0097, 3/3 seeds with Muon lower); MSE −8.3296 (se 0.8448, 3/3). Resolved differences (beyond 2 paired SE), not equal-flop; why is requested (R9).
 - Flops per 600-step run: Muon 3.116e11, SOAP 3.753e11, Adam 2.718e11 (AF3).
 
-**Provenance** (`$SCRATCH/hn_logs/bso_P6_muon/{auxgrid,lrgrid,settle}_{ce,mse}/`; node logs `$SCRATCH/hn_logs/node/P6_{auxgrid,lrgrid,settle}_{ce,mse}.log`, md5 77acdde1… / bf6fe004… / 9431b17e… / a09ab965… / 9599d3a8… / b9a98441… for auxgrid_ce, auxgrid_mse, lrgrid_ce, lrgrid_mse, settle_ce, settle_mse)
-- Host nid001989 (job 62324902), via runq, gate=P6 (`GATE OK P6`, contract rev 7.1); image ef965abd… (nersc/pytorch:26.01.01). All six exit 0 (`node/done.txt`, 15:17:48–15:37:43 PST).
-- Commits (clean `bs_optimizer/bench` + pinned files): auxgrid_ce 4380677, auxgrid_mse d6bd4f7, lrgrid_{ce,mse} d5afca4, settle_{ce,mse} 5de925d; `PROVENANCE UNCHANGED` in all six (lrgrid: 1 doc-only commit since start).
-- `REPRO OK` 1.3642 in each, logs `check_repro_2026-11-30_{231720_1632944_W5O0, 232213_1639607_4YL9, 232844_1648554_LX4t, 232844_1648556_zzFx, 233519_1658006_R5UW, 233528_1658249_8usW}_nid001989.log`.
-- Script md5s (identical in all six): `sweepM.sh` a941ccfc665bb1030b1c6bf70f58e7ff, `sweepM_summary.py` 5040c920ef043ea93157b78830303abb, `bso.py` 6e264a0425cda9a5668c4898c0541e1c, `series.py` 3ee90f934c9930588ebe20ea4256e06f, `yardstick_seq.py` 4e4526aa08ce7a38d29b0a0c81c7caf7, `muon_replay.py` 26b90140bfd77a4a4095b48c215f4e7f, `rootR.py` 2b5086e0a504c7bd8a74cac2f2752c78, `repro_ok.sh` df72211034110577bab24f8f2e9cac76, `muon.py` 94073fa1508c12445c0ffe369281d84b. The wrapper was copied from `sweepA3.sh` f3d358da….
-- Summaries: auxgrid_ce 9022ff19…, auxgrid_mse 1b011cad…, lrgrid_ce 776b643d…, lrgrid_mse 3aae2725…, settle_ce 5ce0f6fa…, settle_mse 26d08e90…; provenance files b305a131… / 0f3430fe… / f6c35b15… / a6cf7a46… / a7374074… / 4f93b736…; decisions files cbdea72b… / 60e2a789… / 559604a7… / 38b7d413… / 34e44262… / c5952c51…. Per-run json md5s: in each provenance block and in `knowledge/RUNS.md` rows P6_auxgrid_ce, P6_auxgrid_mse, P6_lrgrid_ce, P6_lrgrid_mse.
-- F1c's reference files pinned in every summary (`reference pinned: all files match`).
+**Runs:** `$SCRATCH/hn_logs/bso_P6_muon/{auxgrid,lrgrid,settle}_{ce,mse}/`; commits auxgrid_ce 4380677, auxgrid_mse d6bd4f7, lrgrid_{ce,mse} d5afca4, settle_{ce,mse} 5de925d.
 
 **Predictions** (BEST_STEP §8 L191: end losses are fact-based; the theory decides none)
 - Theory admin's SCORED lines (`active/gates/notes/P6_theory.md`): P6_agrepro_ce held, P6_agrepro_mse held, P6_auxgrid_ce held, P6_auxgrid_mse missed, P6_lrgrid_ce missed, P6_lrgrid_mse missed, P6_settle_ce held, P6_settle_mse held (L572–573: the lr_M 0.04-vs-0.02 margin, 1.2 paired SE, is below the contract's 2-SE precision (L23); MF2's lr_M neighbours cover it, L22).
@@ -241,7 +221,7 @@ Paired, minus the pair: aux ×0.5 +1.3953 (se 0.0397, 0/3 lower); aux ×2 +5.948
 
 ## MF2. Published Muon at MF3's tuned pairs against published SOAP (F1c) and Adam (AF4) at equal training flops, 3 seeds (measured; P6 rev 7.1, MF2 step; preliminary)
 
-**What it is.** Published Muon (composite: Muon group + auxiliary Adam group, `SingleDeviceMuonWithAuxAdam`, muon.py md5 94073fa1508c12445c0ffe369281d84b, unmodified; groups and settings as MF1/MF3) at the step-C-settled pairs of MF3 (CE lr_M 0.04, aux 0.16; MSE lr_M 0.04, aux 0.08), run for $K_M=723$ steps with its own linear decay, so that its training flops match SOAP's F1c budget. Contract `active/inbox/2026-11-30_P6-muon-rev7.1.md` (md5 d4ff631f83d03ab74f47189bc7ed56d9), L22: "equal-flop runs as rev 6.1 (tuned lr_M and both neighbours × 3 seeds × 2 losses, K_M 723, aux at the settled rate)"; decision L15: "MF2's side-by-side equal-flop numbers at that pair". Reported at the settled pair (MF3), as the contract names it; the run summary's own "best" line on CE (lr_M 0.02) is given beside it, labelled.
+**What it is.** Published Muon (composite: Muon group + auxiliary Adam group, `SingleDeviceMuonWithAuxAdam`, unmodified; groups and settings as MF1/MF3) at the step-C-settled pairs of MF3 (CE lr_M 0.04, aux 0.16; MSE lr_M 0.04, aux 0.08), run for $K_M=723$ steps with its own linear decay, so that its training flops match SOAP's F1c budget. Contract `active/inbox/2026-11-30_P6-muon-rev7.1.md`, L22: "equal-flop runs as rev 6.1 (tuned lr_M and both neighbours × 3 seeds × 2 losses, K_M 723, aux at the settled rate)"; decision L15: "MF2's side-by-side equal-flop numbers at that pair". Reported at the settled pair (MF3), as the contract names it; the run summary's own "best" line on CE (lr_M 0.02) is given beside it, labelled.
 
 **Equal-flop setup** (matrix products only, AF4's convention): $K_M$ = 3.753e11 (SOAP F1c) ÷ 5.193e8 (Muon step, of which Newton–Schulz 6.636e7) = 722.7, rounded up to 723. The last held-out evaluation is at step 720, with logged training flops 3.739e11: ratio 0.9963 to SOAP (F1c, 600 steps, 3.753e11) and 1.0067 to Adam (AF4, $K_A$ 828, 3.714e11; its summary line counts 820 steps, the last evaluation). End/floor as F1c (mean of the last 3 held-out evaluations).
 
@@ -283,13 +263,7 @@ Paired, minus lr_M 0.04: 0.02 +0.1597 (se 0.1276, 2/3 seeds favouring 0.04); 0.0
 - All four differences are beyond 2 paired SE on both losses and both references. Why is requested (R9, `active/inbox/2026-11-30_1445_knowledge-admin-km2_R-S2-request-R9.md`).
 - 0 diverged runs, 0 replays, all end losses finite.
 
-**Provenance** (`$SCRATCH/hn_logs/bso_P6_muon/eqflop_{ce,mse}/`; node logs `$SCRATCH/hn_logs/node/P6_mf2_{ce,mse}.log`, md5 94d1ce39a84afa0ec3b9acb053ad15eb / 7fe0a70746a8efbfb3201687743473fc)
-- Host nid001989 (job 62324902), via runq, gate=P6 (`GATE OK`; signers closed cm, theory tm3, knowledge km2, active am2, code cam); image ef965abd… (nersc/pytorch:26.01.01). Both exit 0, `EQFLOP DONE (K_M 723)`, `SWEEPM OK`; completion_checks 3/3 OK each.
-- Git: start 2ca2d75 (clean `bs_optimizer/bench` + pinned files); end 165eef2 (CE) / de7d5a1 (MSE); `PROVENANCE UNCHANGED` (3 / 4 doc-only commits since start).
-- `REPRO OK` 1.3642: `check_repro_2026-12-01_000324_1672112_bdn9_nid001989.log` (CE), `check_repro_2026-12-01_000329_1672293_pgdY_nid001989.log` (MSE, md5 bfa0e80da985ce39a09c71aadeeeab21).
-- Script md5s (both runs, same as MF3): `sweepM.sh` a941ccfc665bb1030b1c6bf70f58e7ff, `sweepM_summary.py` 5040c920ef043ea93157b78830303abb, `bso.py` 6e264a0425cda9a5668c4898c0541e1c, `series.py` 3ee90f934c9930588ebe20ea4256e06f, `yardstick_seq.py` 4e4526aa08ce7a38d29b0a0c81c7caf7, `muon_replay.py` 26b90140bfd77a4a4095b48c215f4e7f, `rootR.py` 2b5086e0a504c7bd8a74cac2f2752c78, `repro_ok.sh` df72211034110577bab24f8f2e9cac76, `muon.py` 94073fa1508c12445c0ffe369281d84b.
-- Outputs: summary.txt fcec44375b6f415e3ea10025d80625af (CE) / 32fb098c24e12629d83e0c3270da5116 (MSE); provenance.txt 449905d8… / 217339ff…; decisions.txt fc4a07d2… / 6a0a678e…; completion.txt 40d7e273…; per-run jsons in `knowledge/RUNS.md` rows P6_mf2_ce, P6_mf2_mse.
-- References pinned in both summaries (`reference pinned: all files match`): F1c `ce_s{5,6,7}.json`, `mse_s{5,6,7}.json`, summary.txt 75102623…; AF4 `ce_s{5,6,7}.json`, `mse_s{5,6,7}.json`, summary.txt 153acdb6….
+**Runs:** `$SCRATCH/hn_logs/bso_P6_muon/eqflop_{ce,mse}/` (commit 2ca2d75).
 
 **Predictions** (BEST_STEP §8 L191: end losses are fact-based; the theory decides none)
 - Theory admin's SCORED lines (`active/gates/notes/P6_theory.md`, P6_mf2_ce / P6_mf2_mse): the flop computation (3.754e11 per MF2 run, K_M 723) held; **no end-loss prediction was in force** for the equal-flop runs (recorded there as an R-H8 lapse, MISS-ROUTED, no task).

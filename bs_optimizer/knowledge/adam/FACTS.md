@@ -6,9 +6,7 @@
 
 **Bench:** as in `knowledge/soap/FACTS.md`. Seed 5, one run per loss, so preliminary.
 
-**Script:** `bench_dev/diag.py` **before** its audit fixes. The pre-fix file was not kept; the current `bench/diag.py` is the fixed version.
-
-**Logs:** `$SCRATCH/hn_logs/bso_diag/ce-adam-0.003.log` and `mse-adam-0.003.log`.
+**Run:** `$SCRATCH/hn_logs/bso_diag/`; commit not recorded (`bench_dev/diag.py` before its audit fixes; that file was not kept).
 
 "Line optimum" / `s_line` (`s_best` in the logs) is the best multiple of Adam's own step on fresh data. It is a stand-in, not the best step.
 
@@ -20,7 +18,7 @@
 | `s_line` | 0.75–8 (8 is the grid top at steps 25, 45, 565, 585) | 0.22–5.9 |
 | `frac` (Adam's decrease ÷ decrease at `s_line`) | 0.17–1.00 | −32.6 to 1.49 (one value nan) |
 
-*Interpretation (open):* on CE, Adam's step is often short of its line optimum at this rate. On MSE it is not consistently short: `s_line` is below 1 at steps 25, 65, 145, 225, 285, 325, 345, 365, 385, 425 and 565 (*corrected 2026-11-29 from `mse-adam-0.003.log`, md5 19f25791…: the list omitted 225, 325, 385, 425 and 565*).
+*Interpretation (open):* on CE, Adam's step is often short of its line optimum at this rate. On MSE it is not consistently short: `s_line` is below 1 at steps 25, 65, 145, 225, 285, 325, 345, 365, 385, 425 and 565 (*corrected 2026-11-29 from `mse-adam-0.003.log`: the list omitted 225, 325, 385, 425 and 565*).
 
 (Label, knowledge admin km3, 2026-11-30, E12): `frac` is a ratio of one-step decreases on fresh data, one draw per state, with no SE. Under theory/ESTIMATORS.md E12 (a) item 4 it is a **readout only**, never a decision term. The numbers are unchanged.
 
@@ -35,13 +33,9 @@ Compare Adam's $1-\beta_1=0.1$.
 
 ## AF3. Published Adam, rate swept at 3 seeds, 600 steps (measured; A3 stage 1)
 
-**Optimizer:** `torch.optim.Adam` from the Shifter image (torch 2.10.0a0+a36e1d39eb.nv26.01, `torch/optim/adam.py` md5 8216551e…), unmodified: betas (0.9, 0.999), eps 1e-8, weight decay 0, linear decay to 0 over K steps. Harness `bench/bso.py` `run_adam` (same start, `make_pool` batches, held-out set and end ÷ floor as F1c). **Labels:** 3 seeds (5, 6, 7), one bench, one size; CE tuned rate located; **MSE preliminary** (the tuned rate is within one standard error of its lower neighbour, and the spread is large, as for SOAP in F1c).
+**Optimizer:** `torch.optim.Adam` from the Shifter image (torch 2.10.0a0+a36e1d39eb.nv26.01), unmodified: betas (0.9, 0.999), eps 1e-8, weight decay 0, linear decay to 0 over K steps. Harness `bench/bso.py` `run_adam` (same start, `make_pool` batches, held-out set and end ÷ floor as F1c). **Labels:** 3 seeds (5, 6, 7), one bench, one size; CE tuned rate located; **MSE preliminary** (the tuned rate is within one standard error of its lower neighbour, and the spread is large, as for SOAP in F1c).
 
-**Provenance.**
-- `$SCRATCH/hn_logs/bso_A3_sweep_r2/` (CE 0.001–0.02, MSE 0.0005–0.03): host login31, A100-PCIE-40GB; commit ac220ff, clean tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_105932_login31.log`); `PROVENANCE UNCHANGED`; `ALLDONE`; `summary.txt` md5 33a06b12….
-- `$SCRATCH/hn_logs/bso_A3_ext1/` (CE 0.03, 0.04; MSE grid rerun): commit 4df44ae, clean, `REPRO OK` (`check_repro_2026-11-29_110957_login31.log`), `PROVENANCE UNCHANGED`, `ALLDONE`; `summary.txt` 4ef78d66…. Its MSE rows equal sweep_r2's at 4 decimals (a reproduction across commits).
-- md5s in both: `sweepA3.sh` 92f808d8… (the contract v2 listed 9679e092…; the committed fix ac220ff is the file run), `a3_summary.py` be8bda8b…, `bso.py` 567a977a…, `series.py` 3ee90f93…, `yardstick_seq.py` 4e4526aa…; F1c's six jsons and `summary.txt` pinned (`reference pinned: all 7 files match`).
-- Derived numbers from `a3_summary.py`, except the CE comparison across the two directories (0.03 against 0.02), which no script printed: computed by the knowledge admin from the two tables (marked †).
+**Runs:** `$SCRATCH/hn_logs/bso_A3_sweep_r2/` (CE 0.001–0.02, MSE 0.0005–0.03; commit ac220ff) and `$SCRATCH/hn_logs/bso_A3_ext1/` (CE 0.03, 0.04; MSE grid rerun; commit 4df44ae). The MSE rows of the two equal each other at 4 decimals. Derived numbers are from `a3_summary.py`, except the CE comparison across the two directories (0.03 against 0.02), computed from the two tables (marked †).
 
 **CE** (end ÷ floor; floors 1.8415, 1.7430, 1.8213):
 
@@ -88,7 +82,7 @@ Compare Adam's $1-\beta_1=0.1$.
 
 **Scope (stated by the contract):** this bench, one size; Adam $K_A=828$ steps (with its own linear decay over 828) against SOAP's 600 steps (F1c, not rerun); Adam's published defaults, SOAP at the project's fixed betas (0.9, 0.95); flop convention: matrix products only, both optimizers' elementwise work excluded, SOAP's rotations and eigenbasis refreshes included (Adam 3.714e11, SOAP 3.753e11, ratio 0.9897); memory reported, not judged (Adam 2P; SOAP 2P plus its per-matrix factors). **Labels:** 3 seeds; CE as F1c; **MSE preliminary**.
 
-**Provenance** (`$SCRATCH/hn_logs/bso_A3_eqflop_r2/`): host nid200345, A100-SXM4-80GB; commit cfd9594, clean tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_113004_nid200345.log`); `PROVENANCE UNCHANGED`; `ALLDONE`. md5s as AF3 (`sweepA3.sh` 92f808d8…, `a3_summary.py` be8bda8b…, `bso.py` 567a977a…, `series.py`, `yardstick_seq.py`, `adam.py` 8216551e…, F1c pins all matching). `summary.txt` 153acdb620fa3e9bdf5d304ba0394391; jsons `ce_s{5,6,7}` 4a7ad1f3…, a4bafeaa…, 3019cea3…; `mse_s{5,6,7}` 94997453…, bcd149e2…, 52a9d45e….
+**Run:** `$SCRATCH/hn_logs/bso_A3_eqflop_r2/` (commit cfd9594).
 
 | Loss | Adam rate | Adam seeds 5 / 6 / 7 | Adam mean | SOAP (F1c) rate, mean | Adam minus SOAP (se) | seeds with Adam lower |
 |---|---|---|---|---|---|---|

@@ -4,19 +4,19 @@
 
 **Optimizer.** Published SOAP (`$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py`, class `SOAP`, unmodified): betas (0.9, 0.95), precondition frequency 10, no weight decay, rate with linear decay to 0.
 
-**Bench** (`bench/yardstick_seq.py`, md5 4e4526aa…): a transformer, 2 blocks, $D=48$, $T=32$ positions, vocabulary and outputs 256, 82 144 weights, tanh MLP, parameter-free LayerNorm, single-head causal attention. The teacher is the same architecture. Each step gets a fresh batch of 32 sequences (streaming), 600 steps. Seed 5 throughout.
+**Bench** (`bench/yardstick_seq.py`): a transformer, 2 blocks, $D=48$, $T=32$ positions, vocabulary and outputs 256, 82 144 weights, tanh MLP, parameter-free LayerNorm, single-head causal attention. The teacher is the same architecture. Each step gets a fresh batch of 32 sequences (streaming), 600 steps. Seed 5 throughout.
 - Cross-entropy (CE): floor 1.8415 (seed 5, on the GPU). *Note (knowledge admin, 2026-11-29, run ledger):* CPU debug runs at seed 5 print CE floors 1.7920 and 1.8440 (`$SCRATCH/hn_logs/held/oh1/v3/dbg/t7*.log`, `t3c*.log`), so the teacher draw, and with it the floor, depends on the device and code path (the kind of effect KG2 describes). CPU numbers are not compared with GPU facts.
 - Squared error (MSE): floor 1.28.
 
 **Labels:** *measured*: the number as computed. *interpretation*: a reading, a hypothesis until explained. Everything below is **one seed** unless its section says otherwise (F1b, F1c, F14–F17 have three), so preliminary (USER_RULES D2), and kept out of explanations until repeated.
 
-**Code location at run time.** The runs below used `bs_optimizer/bench_dev/`, now `bench/`. `diag.py` ran **before** its audit fixes. The pre-fix file was not kept; the current `bench/diag.py` (md5 e851081…) is the fixed version.
+**Code location at run time.** The runs below used `bs_optimizer/bench_dev/`, now `bench/`. `diag.py` ran **before** its audit fixes. The pre-fix file was not kept; the current `bench/diag.py` is the fixed version.
 
 **Name convention.** "Line optimum" or `s_line` (the logs and some scripts call it `s_best` / "best in R") is the best multiple of one given direction on fresh data. It is a stand-in, **not** the best step.
 
 ## F1. Rate sweep, end loss ÷ floor at 600 steps (measured) — **the cells rerun at seed 5 are superseded by F1c**; the CE cells at 0.003, 0.05, 0.06 and 0.1 are not
 
-Mean of the last 3 held-out evaluations (512 held-out sequences). Script `bench/bso.py` (`opt=soap`, md5 1b727493…).
+Mean of the last 3 held-out evaluations (512 held-out sequences). Script `bench/bso.py` (`opt=soap`); commit not recorded.
 
 | Rate | 0.003 | 0.01 | 0.015 | 0.02 | 0.025 | 0.03 | 0.04 | 0.05 | 0.06 | 0.1 | 0.3 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -27,13 +27,13 @@ Sources:
 - ᵃ `$SCRATCH/hn_logs/bso_soap_ce.log`.
 - ᵇ An earlier sweep printed to the session output only; the log was not saved, so these are **not traceable to a file**.
 - ᶜ `$SCRATCH/hn_logs/bso_controls_{ce,mse}.json`.
-- ᵈ `$SCRATCH/hn_logs/bso_soap_mse.json` (2026-11-28 13:33, md5 b7c89cb7cc0ef204fdfe53caeeaf1e36), mean of the last 3 held-out values ÷ floor: 18.458, 12.3372, 14.5319, 65.3068, 61.3461, 92.7876 at rates 0.003, 0.01, 0.02, 0.05, 0.1, 0.3. *(Correction, knowledge admin, 2026-11-29, from the run ledger: these MSE cells were marked ᵇ, "not traceable", but the file exists and matches. Only CE 0.02 (ᵇ) has no file of its own; F1c reruns it.)*
+- ᵈ `$SCRATCH/hn_logs/bso_soap_mse.json`, mean of the last 3 held-out values ÷ floor: 18.458, 12.3372, 14.5319, 65.3068, 61.3461, 92.7876 at rates 0.003, 0.01, 0.02, 0.05, 0.1, 0.3. *(Correction, knowledge admin, 2026-11-29, from the run ledger: these MSE cells were marked ᵇ, "not traceable", but the file exists and matches. Only CE 0.02 (ᵇ) has no file of its own; F1c reruns it.)*
 
 *Interpretation (superseded by F1b):* MSE is not monotone in the rate, which suggested a large seed-to-seed spread.
 
 ## F1b. Tuned rate at 3 seeds (measured; A1 stage 0, 2026-11-28) — **superseded by F1c**
 
-Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_sweep0/` (with `provenance.txt`: login35; md5 of `bso.py` 1b727493…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; `series.py` (imported by `bso.py`, not used by the SOAP arms) 3ee90f93… was not recorded at run time and is the current file). The 10 F1 values at seed 5 that the sweep repeated matched at printed precision (4 decimals), which is consistent with deterministic runs but does not prove it. The session-only values ᵇ at MSE 0.01 and 0.05 and CE 0.02 now have logs; **MSE 0.003, 0.1 and 0.3 were not rerun** (*correction 2026-11-29:* they are not untraceable; their seed-5 values are in `bso_soap_mse.json`, F1 source ᵈ). The md5 of `sweep0.sh` was not recorded at run time, and the `sweep0.sh` of that time did not record `series.py` (the current one does). This provenance gap is permanent; a rerun with full provenance is proposed (A1 stage 0b). The run predates `runq.sh`. A seed changes the student's start, the teacher, the batch stream and the held-out set.
+Published SOAP, 600 steps, end loss ÷ floor. Run: `$SCRATCH/hn_logs/bso_A1_sweep0/`; commit not recorded (the run predates `runq.sh`). The 10 F1 values at seed 5 that the sweep repeated matched at printed precision (4 decimals), which is consistent with deterministic runs but does not prove it. The session-only values ᵇ at MSE 0.01 and 0.05 and CE 0.02 now have logs; **MSE 0.003, 0.1 and 0.3 were not rerun** (*correction 2026-11-29:* they are not untraceable; their seed-5 values are in `bso_soap_mse.json`, F1 source ᵈ). A seed changes the student's start, the teacher, the batch stream and the held-out set.
 
 **CE** (the floor differs per seed: 1.8415, 1.7430, 1.8213):
 
@@ -91,7 +91,7 @@ Published SOAP, 600 steps, end loss ÷ floor. Logs: `$SCRATCH/hn_logs/bso_A1_swe
   - steps 25–105: `s_line` 0.017–0.47, with `frac` above 1 (e.g. 52) because the grid excluded $s=1$. SOAP's step was 2–60× too long there, yet it lowered the loss.
   - steps 125–185: `s_line` 1.1–2.2.
   - steps 205–505: `s_line` 0.445–1.0;
-  - steps 525–585: `s_line` 1.13, 1.38, 1.89, 3.5, so SOAP's late MSE steps are also short. *(Correction, knowledge admin, 2026-11-29: the fact said "from step 205: 0.45–1.0"; `bso_diag/mse-soap-0.01.log` (md5 735ce904…) lines 30–33 give the last four.)*
+  - steps 525–585: `s_line` 1.13, 1.38, 1.89, 3.5, so SOAP's late MSE steps are also short. *(Correction, knowledge admin, 2026-11-29: the fact said "from step 205: 0.45–1.0"; `bso_diag/mse-soap-0.01.log` lines 30–33 give the last four.)*
 - **Caveat (diag audit S3):** the grid could pin `s_line` at its ends.
 
 *Note (2026-11-29):* F16 measures SOAP's CE line optimum at the tuned rate 0.025, 3 seeds, scored on an independent set, with an uncapped grid. Different rate and states, so it complements F3 and does not supersede it.
@@ -103,7 +103,7 @@ $|m-\bar g|^2/|\hat g-\bar g|^2=0.20$ summed over tensors, where:
 - $\hat g$ is the batch gradient;
 - $\bar g$ is the mean of 32 fresh batches.
 
-The component of $(m-\bar g)$ along $\bar g$ is −1% to −8% of $|\bar g|$ per tensor (staleness). Script `bench/xmodel.py`: the run used the file before a label rename (not kept); the current file is md5 e26d0094…. **Session output only, not saved; rerun needed for a file record.**
+The component of $(m-\bar g)$ along $\bar g$ is −1% to −8% of $|\bar g|$ per tensor (staleness). Script `bench/xmodel.py`: the run used the file before a label rename (not kept); commit not recorded. **Session output only, not saved; rerun needed for a file record.**
 
 ## F5. Gain measured along SOAP (measured; from step 105 on)
 
@@ -115,7 +115,7 @@ Compare SOAP's $1-\beta_1=0.1$. Logs `bso_diag/`.
 
  *(Label, knowledge admin k5, 2026-11-29, RULINGS L23/L189):* this is the pooled weight-basis estimator $1-\sum\varsigma^2/\sum\nu^2$ (ESTIMATORS E4), a stand-in; it is **not** BEST_STEP Theorem 12's per-kernel-mode $\chi_k$, whose per-mode form is proved for squared error only (BEST_STEP §8, line 189), so on CE it has no theory counterpart.
 
- *(Code check, knowledge admin k5, 2026-11-30; flagged by the P7 worker.)* `bench/diag.py`:75–76 (md5 e8510814…, the fixed file; the pre-fix file that ran is not kept) bias-corrects SOAP's first moment with exponent `step − 1`. Published `soap.py` (d90c23e2…) skips its first call without counting it (lines 129–153) and then folds exactly `state["step"]` updates into `exp_avg` (lines 163–166). So the correct exponent is `step`, and F5's prior is one correction step off: the factor is $1/(1-0.9^{k-3})$ in place of $1/(1-0.9^{k-2})$ at loop step k. **At F5's steps (k ≥ 105) this changes the prior by 2e-6 relative or less, so F5's numbers are not materially affected.** Readings at k = 5 (43%) and k = 25 (1.1%) would be; none of them is in a fact. Adam's path (`tp = step`) is correct, so AF2 and the F5-against-AF2 comparison stand.
+ *(Code check, knowledge admin k5, 2026-11-30; flagged by the P7 worker.)* `bench/diag.py`:75–76 (the fixed file; the pre-fix file that ran is not kept) bias-corrects SOAP's first moment with exponent `step − 1`. Published `soap.py` skips its first call without counting it (lines 129–153) and then folds exactly `state["step"]` updates into `exp_avg` (lines 163–166). So the correct exponent is `step`, and F5's prior is one correction step off: the factor is $1/(1-0.9^{k-3})$ in place of $1/(1-0.9^{k-2})$ at loop step k. **At F5's steps (k ≥ 105) this changes the prior by 2e-6 relative or less, so F5's numbers are not materially affected.** Readings at k = 5 (43%) and k = 25 (1.1%) would be; none of them is in a fact. Adam's path (`tp = step`) is correct, so AF2 and the F5-against-AF2 comparison stand.
 
 ## F6. A per-direction (diagonal, weight-basis) order-1 model of SOAP fails validation (measured; one state: CE, rate 0.02, step 105)
 
@@ -149,7 +149,7 @@ Script `bench/xmodel.py`. **Session output only, not saved.**
 
 ## F8. One-step decreases of candidate directions at SOAP states (measured)
 
-Each value is the decrease ÷ SOAP's actual one-step decrease, each direction at its line optimum inside the estimated R, on 2048 fresh sequences. One draw per state. Script `bench/stepgap.py` (md5 8d397113…, after its audit fixes); logs `$SCRATCH/hn_logs/bso_gap/`. Directions:
+Each value is the decrease ÷ SOAP's actual one-step decrease, each direction at its line optimum inside the estimated R, on 2048 fresh sequences. One draw per state. Run: `$SCRATCH/hn_logs/bso_gap/` (`bench/stepgap.py` after its audit fixes); commit not recorded. Directions:
 - **soapP_b:** SOAP's preconditioner on the batch gradient.
 - **soapP_L:** the same on a 1024-sequence gradient (32× the data).
 - **gn_L CG peak:** conjugate-gradient Gauss–Newton on that gradient.
@@ -196,16 +196,9 @@ The best step $d^*$ (R by the root test where its error is within what the decis
 
 ## F1c. Tuned rate at 3 seeds, with full provenance (measured; A1 stage 0b, 2026-11-28; supersedes F1b and the F1 cells it reruns)
 
-Published SOAP (`$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py`, md5 d90c23e2…): betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay; 600 steps; end loss ÷ floor (mean of the last 3 held-out evaluations).
+Published SOAP (`$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py`): betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay; 600 steps; end loss ÷ floor (mean of the last 3 held-out evaluations).
 
-**Logs:** `$SCRATCH/hn_logs/bso_A1_sweep0b/` (`*_s{5,6,7}.json`, `*.log`, `summary.txt` md5 75102623…, `provenance.txt`, `completion.txt`).
-
-**Provenance** (`provenance.txt`):
-- host login35; GPU NVIDIA A100-PCIE-40GB; Shifter image ef965abd… (nersc/pytorch:26.01.01);
-- git commit e4910df on branch bs-optimizer, with a clean `bs_optimizer/` tree;
-- md5s: `sweep0b.sh` 383a882a…, `sweep_summary.py` 9881d8cf…, `bso.py` 1b727493…, `series.py` 3ee90f93…, plus `yardstick_seq.py`, `soap.py` and the F1b reference json files;
-- the start and end blocks are identical (`PROVENANCE UNCHANGED`);
-- reproduction check `REPRO OK` (log `check_repro_2026-11-28_174605_login35.log`).
+**Run:** `$SCRATCH/hn_logs/bso_A1_sweep0b/` (commit e4910df).
 
 Every derived number below is from `sweep_summary.py`.
 
@@ -263,21 +256,17 @@ Rounded, for summaries: CE tuned mean 1.3419; MSE means 10.88 at 0.015, 19.67 at
 
 *Interpretation (open, task A2):* SOAP fails abruptly and seed-dependently on MSE above about 0.02.
 
-*Note (2026-11-29, F14):* in time, the failing MSE runs stall on the early plateau and then fall slowly, with no upward move of the held-out loss in steps 10–150, and the failure is not monotone in the rate at seeds 5 and 6 [F14]. *Reproductions (2026-11-29):* the published-SOAP arm at rate 0.025 in OH1 v2 gave 1.3604 (seed 5, `bso_OH1_v2_ce`), 1.3168 (seed 6, `bso_OH1_v2_ce_s6_r3`) and 1.3486 (seed 7, `bso_OH1_v2_ce_s7_r3`), and at MSE rate 0.015 gave 12.3312, 9.2698 and 11.0251 (`bso_OH1_v2_mse_s{5,6,7}`), equal to F1c at 4 decimals; A3's `a3_summary.py` pinned all seven F1c files by md5 (`reference pinned: all 7 files match`).
+*Note (2026-11-29, F14):* in time, the failing MSE runs stall on the early plateau and then fall slowly, with no upward move of the held-out loss in steps 10–150, and the failure is not monotone in the rate at seeds 5 and 6 [F14]. *Reproductions (2026-11-29):* the published-SOAP arm at rate 0.025 in OH1 v2 gave 1.3604 (seed 5, `bso_OH1_v2_ce`), 1.3168 (seed 6, `bso_OH1_v2_ce_s6_r3`) and 1.3486 (seed 7, `bso_OH1_v2_ce_s7_r3`), and at MSE rate 0.015 gave 12.3312, 9.2698 and 11.0251 (`bso_OH1_v2_mse_s{5,6,7}`), equal to F1c at 4 decimals; A3 checked that all seven F1c files are unchanged.
 
 ## Common provenance of F10–F13 (A1 stage 1a pilot, 2026-11-28)
 
 - **Labels:** measured; **1 seed (5), 1 state (CE θ_150, published SOAP, rate 0.025), preliminary** (USER_RULES D2), kept out of explanations.
-- **Logs:** `$SCRATCH/hn_logs/bso_A1s1a_pilot/` (`results.json`, `run.log`, `validate.log`, `provenance.txt`). Worker submission: `active/inbox/2026-11-28_1920_worker_A1-stage1a-result.md` (moved to `active/inbox/merged/` on merge).
-- **Provenance** (`provenance.txt`):
-  - git commit dccb369 on branch bs-optimizer, with a clean `bs_optimizer/` tree; the start and end blocks are identical (`PROVENANCE UNCHANGED`, `A1S1A OK`);
-  - md5s: `a1s1a.py` 5b9155a5…, `run_a1s1a.sh` 68bfb046…, `rootR.py` 2b5086e0…, `validate_rootR.py` 2755019a…, `stepgap.py` 8d397113…, `series.py` 3ee90f93…, `diag.py` e8510814…, `bso.py` 1b727493…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…, `best_step/verification/tf_check.py` e6ac4df6…;
-  - host login39, GPU A100 80GB PCIe, image ef965abd… (nersc/pytorch:26.01.01).
-- **Reproduction check:** `check_repro_2026-11-28_190902_login39.log`. SOAP at 0.02 gives end/floor 1.3642, matching F1c seed 5. The match was made by hand; the log quotes no `REPRO OK` line.
+- **Run:** `$SCRATCH/hn_logs/bso_A1s1a_pilot/` (commit dccb369).
+- **Reproduction check:** SOAP at 0.02 gives end/floor 1.3642, matching F1c seed 5 (matched by hand; no `REPRO OK` line).
 - **The state** reproduces F1c's held-out loss 3.050065 exactly (relative difference 0).
 - **Data:**
   - $D$ is 1024 fresh sequences (seed 31001) and $F$ is 2048 fresh sequences (seed 31002); they share 0 sequences.
-  - Losses, gradients, series and L-BFGS are in float64, on the exact cast of the float32 state (`th64` in `a1s1a.py` at the md5 above). The logged `default_dtype` float32 is only torch's global default.
+  - Losses, gradients, series and L-BFGS are in float64, on the exact cast of the float32 state (`th64` in `a1s1a.py` at that commit). The logged `default_dtype` float32 is only torch's global default.
 - **Radii:** accepted after `VALIDATION PASSED`. 19 norm-vector radii and 2 full-array radii agree with `tf_check.radius` to 1e-10. The full-array and saved norms differ by 1.3e-15.
 
 ## F10. SOAP's own step against the root-test estimate ρ̂ (measured; CE θ_150, rate 0.025)
@@ -344,9 +333,7 @@ The rows are the points. The columns are the largest linearised per-source rate 
 
 **Source:** worker A2 submission `knowledge/inbox/2026-11-29_1700_worker_A2-mse-plateau-fact.md`. **Labels:** measured; 3 seeds but one run per (seed, rate) cell, so each pair below is one seed: **preliminary** (USER_RULES D2). Interpretation separate.
 
-**Provenance.**
-- Logs: `$SCRATCH/hn_logs/bso_A1_sweep0b/mse_s{5,6,7}.json` (F1c; commit e4910df, clean tree, `PROVENANCE UNCHANGED`, `REPRO OK`); md5s a9c0fb6c…, f2552509…, 70bcfd39… (re-checked 2026-11-29).
-- Extraction: `$SCRATCH/hn_logs/bso_A2_plateau/extract.sh`, md5 788cc68dcd3b1b045d72d054fc0ce10c (read-only `tr`/`grep`/`awk`; outside the repo, md5 recorded); output `extract_out.txt`, md5 41968a7f0af0b1bbb98833a18e300b01 (both re-checked).
+**Run:** `$SCRATCH/hn_logs/bso_A2_plateau/`: a read-only extraction (script outside the repo, in that folder) from F1c's `bso_A1_sweep0b/mse_s{5,6,7}.json` (commit e4910df).
 - Field `hl`: [step, cumulative flops, held-out MSE] every 10 steps on 512 held-out sequences; floor 1.28.
 
 **Held-out MSE (raw), fine rate → failing rate, same seed:**
@@ -368,7 +355,7 @@ The rows are the points. The columns are the largest linearised per-source rate 
 
 **Source:** `active/inbox/2026-11-29_worker_A2-result.md`. **Labels:** measured; each pair is one seed: **preliminary**. $m_B=1/\hat\rho_{24}$ is the **root-test estimate** of where R ends along SOAP's step [truncation: finite $K=24$], on the batch. Its 2–9% 24→32 change (a self-consistency spread, not an error bound against R; KG3) was measured at a step inside the estimate ($\hat\rho\approx2.5$, F10/F12); it is **not validated** at the radii here ($\hat\rho$ down to about 1e-3), so values in the hundreds are orders of magnitude, not numbers. Never "R".
 
-**Provenance** (`$SCRATCH/hn_logs/bso_A2_steps/provenance.txt`): host nid200345; commit 4bec5b8 on bs-optimizer, clean `bs_optimizer/` tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_112043_nid200345.log`); `F1C JSON OK`; `PROVENANCE UNCHANGED`; `A2_STEPS OK`. md5s: `run_a2_steps.sh` 2941ce24…, `a2_steps.py` 1af79b5a…, `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `bso.py` 567a977a…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…; contract v3 `active/inbox/2026-11-29_worker_A2-contract-v3.md` c6ad8864…. Results `results_s{5,6,7}.json` 6c0e624e…, 72cff280…, 7977863b… (re-checked). Analysis `$SCRATCH/hn_logs/held/a2/analyze_a2.py` 38e2f2f8732e77f9e29caaf25a094a07 (outside the repo; md5 recorded), output `analyze_a2_out.txt` 51266b5fe00b33bf88205da93e5a7d13 (re-checked). Reproduction gate: held-out at steps 10–150 equal to F1c (relative 0.0) in all 8 runs. **Audit status:** no audit of contract v3 is on file in `active/audits/` (the worker says so too).
+**Run:** `$SCRATCH/hn_logs/bso_A2_steps/` (commit 4bec5b8); analysis `$SCRATCH/hn_logs/held/a2/analyze_a2.py` (outside the repo). Reproduction gate: held-out at steps 10–150 equal to F1c (relative 0.0) in all 8 runs. No audit of contract v3 is on file.
 
 | Pair (seed: fine → failing) | share of steps 1–150 with $m_B\ge1.1$, fine / failing | median $m_B$ (steps 20–100), fine / failing | q (contract v3 §6) | fine steps with $m_B<0.9$ | failing steps with $\Delta L_P\ge0$ | pair branch |
 |---|---|---|---|---|---|---|
@@ -387,9 +374,9 @@ The rows are the points. The columns are the largest linearised per-source rate 
 
 **Labels:** measured; **3 seeds (5, 6, 7), one state sequence per seed, CE only, preliminary** for any explanation (one run per seed). Every line optimum here is "the real-loss line optimum along SOAP's step (membership in R not checked)" — a stand-in, never "best". $G_{\rm tail}$ is **[truncation: one step at a time, additive over steps, interpolated over 10-step gaps]**.
 
-**Setting:** published SOAP (`soap.py` d90c23e2…), CE, $\eta_0$ 0.025 (F1c tuned), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay, K 600. Checkpoints every $k\equiv5 \pmod{10}$ (60 per run). Line grid $s\in[0.064,64]$ (45 log points plus $s=1$), **no cap**. $s_A$ chosen on set A (1024 fresh sequences, generator 41000+seed), scored on set B (42000+seed), disjoint from each other, the pool and the held-out set.
+**Setting:** published SOAP, CE, $\eta_0$ 0.025 (F1c tuned), betas (0.9, 0.95), weight decay 0, precondition frequency 10, linear decay, K 600. Checkpoints every $k\equiv5 \pmod{10}$ (60 per run). Line grid $s\in[0.064,64]$ (45 log points plus $s=1$), **no cap**. $s_A$ chosen on set A (1024 fresh sequences, generator 41000+seed), scored on set B (42000+seed), disjoint from each other, the pool and the held-out set.
 
-**Provenance** (`$SCRATCH/hn_logs/bso_A5_line_r2/provenance.txt`): host login31, A100-PCIE-40GB, image ef965abd…; commit ac220ff, clean tree at start and end; `PROVENANCE UNCHANGED`; `A5 STAGE1 OK`; all seeds exit 0. md5s: `run_a5_line.sh` 4e13c147… (the contract v2 listed 0096dc86…; the committed file at ac220ff is the one run), `a5_line.py` b8847d2c…, `series.py` 3ee90f93…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…, F1c `ce_s{5,6,7}.json` a9cde7cf…, e07255da…, f386912d…. Per-seed reproduction: 60 held-out values match F1c to ≤ 1e-6 (`REPRO OK` in each log). The wrapper's `check_repro` gate is the log `check_repro_2026-11-29_105932_login31.log` (ARM line 1.3642); **the provenance file itself has no `REPRO OK` line**. Results `ce_s{5,6,7}.json` 85436eb1…, 0ab8f6ba…, 32c2adc6….
+**Run:** `$SCRATCH/hn_logs/bso_A5_line_r2/` (commit ac220ff). Per-seed reproduction: 60 held-out values match F1c to ≤ 1e-6.
 
 | Seed | $k_x$ (first checkpoint after which $s_A>1$ throughout) | $G_{\rm tail}$ on B (nats) | $G_{\rm tail}$ ÷ floor | $G_{\rm tail,A}$ (same set) | bias A − B |
 |---|---|---|---|---|---|
@@ -405,7 +392,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 
 **Setting:** identical to F16 up to $k_x=495$; from step 495 to 600 (106 steps), after each `opt.step()` the step is rescaled to $s_C$ chosen on a new fresh set C (1024 sequences, generator 43000+seed) on the same uncapped grid. Reported: end ÷ floor (mean of the last 3 held-out evaluations) and $\Delta$ = F1c tuned − stage 2, paired per seed.
 
-**Provenance** (`$SCRATCH/hn_logs/bso_A5_tail/provenance.txt`): host nid200345, A100-SXM4-80GB; commit f8d312d, clean tree at start and end; `PROVENANCE UNCHANGED`. md5s: `run_a5_tail.sh` 3a334cec…, `a5_tail.py` 6caf1f32…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2…, F1c and F16 jsons. **Flags:** (i) the two scripts live in `$SCRATCH/hn_logs/held/a5/`, outside the repo, so the clean-tree check does not cover them (md5s recorded); no code audit of `a5_tail.py` is on file, though contract v2 required one before stage 2; (ii) no `REPRO OK` line in the provenance (the `check_repro_2026-11-29_115652_nid200345.log` ARM line shows 1.3642) and no wrapper OK line; (iii) **seed 6 exited 4**: `FRESH SETS OVERLAP 6` (6 sequences of C shared with the pool or held-out set, 8 duplicates within C), so its own gate failed and it printed no `REPRO OK`. Results `ce_s{5,6,7}.json` 33ae3f18…, eb11a7e6…, f50f370b….
+**Run:** `$SCRATCH/hn_logs/bso_A5_tail/` (commit f8d312d). **Flags:** (i) the two scripts live in `$SCRATCH/hn_logs/held/a5/`, outside the repo, and no code audit of `a5_tail.py` is on file, though contract v2 required one before stage 2; (ii) **seed 6 exited 4**: `FRESH SETS OVERLAP 6` (6 sequences of C shared with the pool or held-out set, 8 duplicates within C), so its own gate failed.
 
 | Seed | end ÷ floor, stage 2 | F1c tuned (0.025) | $\Delta$ (F1c − stage 2) | median $s_C$ | $s_C$ at grid top | reproduction before $k_x$ |
 |---|---|---|---|---|---|---|
@@ -423,7 +410,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 
 **Labels:** measured; **1 seed (5), 1 state (CE θ_150, published SOAP, rate 0.025), preliminary**. The region is $\{\hat\rho_{32}>1\}$, the **root-test estimate of R at order 32** (order 24 reported), not R. Its "error 2–9%" is the 24→32 drift at the seven 1a points (SOAP's step, and the `ceiling` and pcg2 starts at 0.999 of the linearised edge), not a bound; at this fact's end points the 24→32 gap is 1.1% (from 0), 4.5% (from $d_{\rm SOAP}$), 12.5% (`lbmin`) and 6.0% (pcg2), so no validated error holds at the edge [KG3]. "Lowest found" is a stand-in for the best step, never "best". The run's own verdict: **INCONCLUSIVE** (starts in the region 4/4; spread of the decrease on D across starts 0.251 > 0.10; the lowest start's check failed).
 
-**Provenance** (`$SCRATCH/hn_logs/bso_A1s1b_rt/provenance.txt`): host nid200345; commit cfd9594, clean tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_113004_nid200345.log`); `PROVENANCE UNCHANGED`; `A1S1B_RED OK`. md5s: `run_a1s1b_red.sh` 30840582…, `a1s1b_red.py` cb81eb88…, `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `bso.py` 567a977a…, `diag.py` e8510814…, `yardstick_seq.py` 4e4526aa…; contract `active/inbox/2026-11-29_1900_main_A1-stage1b-reduced-contract-v3.md` f69c1ec1…; inputs from `bso_A1s1a_pilot` (results.json b4d03042…, theta_150.pt 9fd7c960…, d_soap.pt 6c6fbf1a…, the four start tensors). Output `results.json` bf58409fcc9263e3613557a8d301bd2b (re-checked); end tensors in `tensors/`. Float64; D 1024 fresh sequences (seed 31001), F 2048 (seed 31002).
+**Run:** `$SCRATCH/hn_logs/bso_A1s1b_rt/` (commit cfd9594), from the states of `bso_A1s1a_pilot`. Float64; D 1024 fresh sequences (seed 31001), F 2048 (seed 31002).
 
 | Point | $L_D$ | $L_F$ | decrease on D | decrease on F | $m=1/\hat\rho_{32}$ | $\hat\rho_{24}$ | on the region's edge | check |
 |---|---|---|---|---|---|---|---|---|
@@ -443,7 +430,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 
 **Labels:** measured; **1 seed, 1 state (CE θ_150, rate 0.025), preliminary; no 1b reference (1b inconclusive, F18)**. $d_{(n)}$ is "the lowest found of $\Phi_n$ in $\{\hat\rho_{32}>1\}$" [truncation: order n; region = root-test estimate of R at order 32; the 24→32 gap at $d_{(1)}$ is 2.3%, and the 2–9% error of 1a is not validated at edge points, KG3]; a stand-in, never $d^*$.
 
-**Provenance** (`$SCRATCH/hn_logs/bso_A1s2_full_r6/provenance.txt`): host nid001005 (A100-SXM4-40GB); commit d55805d, clean tree at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_133501_nid001005.log`); `PROVENANCE UNCHANGED`; `A1S2_LADDER OK`; `YNOREF=1` (owner option 2). md5s: `run_a1s2_ladder.sh` f9c3c1ba…, `a1s2_ladder.py` 11efddf3…, `a1s1b_red.py` 974d947d… (**differs from the cb81eb88… that produced F18**; committed at d55805d), `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `bso.py` 567a977a…, `diag.py` e8510814…, `yardstick_seq.py` 4e4526aa…; contract v4 `active/inbox/2026-11-29_1400_main_A1-stage2-ladder-contract-v4.md` 8faab252…; inputs F18's results.json bf58409f… and `end_lbmin.pt` 86e222ac…. Output `results.json` 552b11314c8d87d7bd951d4c51668687.
+**Run:** `$SCRATCH/hn_logs/bso_A1s2_full_r6/` (commit d55805d; `YNOREF=1`, owner option 2), from F18's run.
 
 **The series at SOAP's own step** ($\Phi_n(d_{\rm SOAP})-L_D(\theta+d_{\rm SOAP})$): n = 1: 3.21e-4; n = 2: 3.20e-6; n = 3: −1.26e-6; n = 4: 1.30e-7; n = 5: 6.19e-8; n = 6: −3.30e-9. Side by side: SOAP's own decrease is 2.97e-6 on D and 3.2356e-4 on F (F18's code path).
 
@@ -467,11 +454,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 
 **Labels:** measured; **1 seed (5), 2 states (CE θ_150 and θ_500, published SOAP, rate 0.025), CE only, preliminary**. The four corners are directions scaled to their line optimum $s_A$ on set A (1024 fresh sequences, seed 31021), inside $\{\hat\rho_{32}>1\}$, the **root-test estimate of R** (order 32; the 24→32 gap at the corners is 5.0–11.8%, so the 2–9% of 1a is not validated here, KG3), and scored on F (2048 sequences, seed 31002). They are stand-ins, never $d^*$. P1 is order-1 Gauss–Newton on D, $-G_D^+v$, by CG [truncation: order 1; CG, 250 iterations]. The decision reading (memory share) belongs to the active admin. "Nats" is the primary reading; the contract does not say which reading to use, and the run flags that.
 
-**Provenance** (`$SCRATCH/hn_logs/bso_A1s3_r1/provenance.txt`): host nid003973; commit 94f1d63 (bench last changed at c429151); scoped clean tree (`bs_optimizer/bench` + pinned files) at start and end; `REPRO OK` (1.3642, `check_repro_2026-11-29_150642_nid003973.log`); `SMOKE OK`; every step exit 0; `PROVENANCE UNCHANGED`; `A1S3 OK`.
-- md5s: `run_a1s3.sh` e87d66ca…, `a1s3_split.py` dd0ce4ed…, `a1late_state.py` c823921c…, `a1s1b_red.py` 974d947d…, `rootR.py` 2b5086e0…, `series.py` 3ee90f93…, `stepgap.py` 8d397113…, `bso.py` 567a977a…, `diag.py` e8510814…, `yardstick_seq.py` 4e4526aa…, `soap.py` d90c23e2….
-- Pinned inputs: contract `active/inbox/2026-11-29_1434_active-admin_P2-stage3-decomposition.md` (rev 5.2) d40099b3…; F10–F13's `bso_A1s1a_pilot` results.json b4d03042…, theta_150.pt 9fd7c960…, d_soap.pt 6c6fbf1a…; F18's results.json bf58409f…; F19's results.json 552b1131….
-- θ_500 (`state500/`, `a1late_state.py`), checked against the manifest: `theta_500.pt` abecb63c0f48c130eec4fb0405605ad8, `d_soap.pt` 76869d38a2a48430850006cc36e6c4e8, `dlo_standin.pt` 50443195…. Its held-out loss 2.5505597591400146 equals F1c's at that state exactly.
-- Outputs: `combined.json` f70a8d3e012b7a1f4aa044e0ed154ef1; `s150/results.json` 4a822ed3…; `s500/results.json` 10aea5cc…; corner tensors in `s{150,500}/tensors/` (md5s in each manifest).
+**Run:** `$SCRATCH/hn_logs/bso_A1s3_r1/` (commit 94f1d63). The θ_500 state (`state500/`) has held-out loss 2.5505597591400146, equal to F1c's at that state exactly.
 
 **Corners** (decrease on F, in nats, at $s_A$; "edge" = the line optimum sits on the edge of the region):
 
@@ -514,18 +497,7 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 - 4 batches per state, so 40 points per loss.
 - **Preliminary.**
 
-**Provenance:** `$SCRATCH/hn_logs/bso_P1_rough/`, run via runq on nid003861 under gate=P1.
-- Run checks: `REPRO OK` 1.3642; `PROVENANCE UNCHANGED` (5 doc-only commits since start).
-- Script md5s:
-  - `p1_rough.py` 17d03d05…;
-  - `run_p1.sh` 8d2a3376…;
-  - `a1s1b_red.py` 974d947d…;
-  - `rootR.py` 2b5086e0…;
-  - `series.py` 3ee90f93…;
-  - `stepgap.py` 8d397113…;
-  - `bso.py` 6e264a04….
-- Contract: `active/inbox/2026-11-30_P1-cheap-R-rev12.2.md`, md5 294b7e53884f96d1b11de82705ce623c.
-- Outputs: `summary.log` f2bdc327…, `summary.json` a85740af….
+**Run:** `$SCRATCH/hn_logs/bso_P1_rough/` (commit 6166b2f).
 
 **Ratios ρ̂_m / ρ̂_ref.** "Out" counts points outside [1/2, 2]; every out was > 2, i.e. the candidate overstated the reference.
 
@@ -561,13 +533,13 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 | cos(m, $g_D$) | 0.048 | 0.049 | 0.009 | 0.075 | 0.121 | 0.160 |
 | d3.log line | L22 | L29 | L36 | L43 | L48 | L55 |
 
-- **Settings:** published SOAP (`soap.py` md5 d90c23e2…, unmodified), CE, rate 0.025 (F1c's tuned rate), K 600, linear decay; states rebuilt bit-exact against the saved states (d3.log L14–L19) and F1c's trajectory checked at 58 held-out points, max rel 0 (L13); TF32 off (L20).
+- **Settings:** published SOAP (unmodified), CE, rate 0.025 (F1c's tuned rate), K 600, linear decay; states rebuilt bit-exact against the saved states (d3.log L14–L19) and F1c's trajectory checked at 58 held-out points, max rel 0 (L13); TF32 off (L20).
 - **Consistency with F20:** F20 gives 0.049 at θ_150 and 0.075 at θ_500; F22 gives the same values at those two states (L29, L43).
 - **Relation to F4 (not a contradiction):** F4 measures the error energy $|m-\bar g|^2/|\hat g-\bar g|^2=0.20$, not the angle. Its own along-$\bar g$ component (−1% to −8% of $|\bar g|$) gives $m\cdot\bar g\approx0.95|\bar g|^2$, so cos(m, $\bar g$) ≈ $|\bar g|/|m|$; a cosine near 0.05 needs only $|m|\approx20|\bar g|$, which fits a small F4 ratio when batch noise dominates the signal. F4 is one state at rate 0.02, step 105, preliminary, with no saved log. The log here does not print $|m|$, $|g_D|$ or $|\hat g|$, so the size of $|m|/|g_D|$ is not measured.
-- **Provenance:** log `$SCRATCH/hn_logs/bso_D3/d3_onestep/d3.log` md5 0ab992b2e93e98a08118a19e8d12e148; `res/results.json` 1bc30d3da2d35878ed068a04153a94ce; `provenance.txt` 60e8ca03c7bd127182840c5d2a62a0fa (host login03, A100-PCIE-40GB, git f1d62806, clean scoped tree, check_repro `check_repro_2026-12-01_030804_92676_0Lib_login03.log` REPRO_RESULT 1.3642). Code md5s (d3.log L4–L12): `d3_scale.py` b54f8005…, `bso.py` 6e264a04…, `measerr.py` 4fda6844…, `rootR.py` 9cdfc153…, `series.py` 3ee90f93…, `yardstick_seq.py` 4e4526aa…. Pinned contract `active/inbox/2026-11-30_1810_active-admin_D3-o4-scale-on-soap-rev3.6.md` md5 93809a460ebdbe7c29380364ca64a0b9. RUNS rows d3_repro / d3_states / d3_onestep (L491–L493) and the knowledge read L495.
+- **Run:** `$SCRATCH/hn_logs/bso_D3/d3_onestep/` (commit f1d6280). RUNS rows d3_repro / d3_states / d3_onestep (L491–L493) and the knowledge read L495.
 - **Status:** measured; open (why the cosine is this small is not measured, see below).
 
-*Interpretation (marked; the theory side's reading, not a fact):* tm5's R-H2b diagnosis of D3's η*_B misses (`active/gates/notes/D3_theory.md` L478, md5 244a0449…) reads the small cosine as the reason O4's scale with m in the numerator is 5.7–17.6× the set-D scale: u is SOAP's preconditioned m, so m·u is m's self-projection while $g_D$·u is small. The design-side record is the D3 design fact (`active/inbox/2026-11-30_1920_knowledge-admin-km3_D3-onestep-fact.md`).
+*Interpretation (marked; the theory side's reading, not a fact):* tm5's R-H2b diagnosis of D3's η*_B misses (`active/gates/notes/D3_theory.md` L478) reads the small cosine as the reason O4's scale with m in the numerator is 5.7–17.6× the set-D scale: u is SOAP's preconditioned m, so m·u is m's self-projection while $g_D$·u is small. The design-side record is the D3 design fact (`active/inbox/2026-11-30_1920_knowledge-admin-km3_D3-onestep-fact.md`).
 
 *Source:* knowledge admin km3, from the d3_onestep log, 2026-11-30, after tm5's SCORED lines (commit 0b0bae8).
 
@@ -576,13 +548,13 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 
 **Scope and location:** FL1 covers SOAP, Adam, Muon and our OH1 designs; it lives in this file for want of a cross-optimizer facts file (moved here from `knowledge/flops/FACTS.md` by knowledge_admin:km2, 2026-11-30, coordinator term 2, route (a); text unchanged in substance). Written by knowledge_admin:km2, 2026-11-30, at the coordinator's request, so that contracts can cite the flop ruling from `knowledge/`.
 
-**Single-problem** (CHARTER appendix, 2026-11-30, "Do not optimize for one problem"): every number here is for the one bench, `bench/yardstick_seq.py` (md5 4e4526aa…; 2 blocks, D 48, T 32, vocabulary and outputs 256, batch 32 sequences). Other problems in `$SCRATCH/training_data` have their own F.
+**Single-problem** (CHARTER appendix, 2026-11-30, "Do not optimize for one problem"): every number here is for the one bench, `bench/yardstick_seq.py` (2 blocks, D 48, T 32, vocabulary and outputs 256, batch 32 sequences). Other problems in `$SCRATCH/training_data` have their own F.
 
 **Status:** a convention fixed by a ruling, plus computations from the bench code. No number here is measured. Wall time is not a flop count.
 
-**Source of the ruling:** `$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md` (md5 16fd22eb3634f83de8a8dd48b521814e; knowledge admin k5, 2026-11-30; referred by the active admin from P4_active.md:63 and P7_active.md:59), quoted in `active/gates/notes/P7_active.md` line 115 and `active/gates/notes/P4_theory.md` line 252: "**Ruling: the project's one method is matrix products only**".
+**Source of the ruling:** `$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md` (knowledge admin k5, 2026-11-30; referred by the active admin from P4_active.md:63 and P7_active.md:59), quoted in `active/gates/notes/P7_active.md` line 115 and `active/gates/notes/P4_theory.md` line 252: "**Ruling: the project's one method is matrix products only**".
 
-**Code (md5s at HEAD e8cf118):** `bench/bso.py` 6e264a0425cd…, `bench/oh1.py` 7a18b61a0b67…, `bench/a1late.py` b4d53f1f9131…, `bench/series.py` 3ee90f934c99…, `bench/yardstick_seq.py` 4e4526aa08ce….
+**Code (commit e8cf118):** `bench/bso.py`, `bench/oh1.py`, `bench/a1late.py`, `bench/series.py`, `bench/yardstick_seq.py`.
 
 **1. The unit F.** `bench/bso.py` lines 53–54:
 - F_TOK = NB·(24·D² + 4·T·D) + 2·D·O, the matrix-product flops of one forward pass per token (attention scores and mix included; elementwise operations excluded). At NB 2, D 48, T 32, O 256: F_TOK = 147456.
@@ -601,11 +573,11 @@ Mean $G_{\rm tail}$ ÷ floor 0.0353 (computed by the knowledge admin from the th
 - Values: series_flops(24) = 72.0 F and series_flops(32) = 106.3 F, as F21's design-cost row (k24 72.0, k32 106.3).
 - **Conversion:** series_flops is a count in units of F under the same matrix-products-only rule, so a cost in series_flops converts to flops by × 150994944, and it can be set side by side with the published optimizers' per-step costs above (4.14, 3, 3.44 F). *(This corrects the knowledge admin's scout-facts submission of 2026-11-30 16:06, which said no conversion exists.)*
 
-**5. Our design's per-step cost in this convention (OH1 v4, from its run logs; computed, not measured):** `$SCRATCH/hn_logs/bso_OH1_v4_ce/summary_v4.txt` (md5 8db039df937c…) and `$SCRATCH/hn_logs/bso_OH1_v4_mse/summary_v4.txt` (md5 c356eea40f7d…), "F/step … (series_flops convention)":
+**5. Our design's per-step cost in this convention (OH1 v4, from its run logs; computed, not measured):** `$SCRATCH/hn_logs/bso_OH1_v4_ce/summary_v4.txt` and `$SCRATCH/hn_logs/bso_OH1_v4_mse/summary_v4.txt`, "F/step … (series_flops convention)":
 - CE: arm 1 (gain ppool) 253.4 F per step, arm 2 (gain const) 248.9; parts of arm 1: train 5.1, rot 2.2, perseq 3.0, jvp 3.0, series_x 106.2, pool 87.5, late 46.4.
 - MSE: arm 1 1085.6 F per step, arm 2 1081.1; the pool part is 851.6 (and chk1k 68.1), which is most of the difference from CE.
 - These are about 61 (CE) and 262 (MSE) times SOAP's 4.14 F per step.
-- *(Label, knowledge admin km3, 2026-11-30): the totals above are **incl. diagnostics**; they are not the design's step cost.* What each part is, from the code that counts it (`bench/oh1.py`, md5 7a18b61a0b670211844dea48c6d59982: the `fparts` dict at L888–890, the per-step cap series at L985–1005, the 1k check at L1124–1128, `pool_check` and the late readout at L1140–1154), with the numbers from the summary lines cited above (CE `summary_v4.txt` L4–L5 and L274–L275; MSE `summary_v4.txt` L4–L5 and L184–L185):
+- *(Label, knowledge admin km3, 2026-11-30): the totals above are **incl. diagnostics**; they are not the design's step cost.* What each part is, from the code that counts it (`bench/oh1.py`: the `fparts` dict at L888–890, the per-step cap series at L985–1005, the 1k check at L1124–1128, `pool_check` and the late readout at L1140–1154), with the numbers from the summary lines cited above (CE `summary_v4.txt` L4–L5 and L274–L275; MSE `summary_v4.txt` L4–L5 and L184–L185):
   - **CE (capset batch):** the step is train 5.1 + rot 2.2 + perseq 3.0 + jvp 3.0 + series_x 106.2 = **119.5 F per step design-only** for arm 1 (arm 2: 5.1 + 0.7 + 0.0 + 3.0 + 106.2 = 115.0). Of that, 106.2 is the per-step order-32 root test for the cap (series_x; `rint=1`). Pool 87.5 (the `pool_check` readout every pchk=10 steps on the 256-sequence pool) and late 46.4 (the late-phase readout) are **diagnostics**, 133.9 F per step. This agrees with the active admin's OHCE note (`active/gates/notes/OHCE_active.md` L17).
   - **MSE (capset pool): the CE split does not carry over.** Here the pool part mixes the step and a diagnostic. Every step, the cap is the root test on the 256-sequence pool together with the xsep set (oh1.py L1001–1005, "the cap's point set is the pool plus the xsep set"), so most of pool 851.6 is design cost. The summary does not print the split. From the code: series_flops(32) × 256/32 = 106.3 × 8 = 850.4 F per step for the cap's pool series, leaving about 1.2 F per step for `pool_check`. This is **computed from the code and the logged settings** (npool=256, kR=32, rint=1, pchk=10; `mse_s5_a1.log` L10), not printed by any log. The design-only step is then about 5.1 + 2.2 + 3.0 + 3.0 + 106.2 + 850.4 = **969.9 F per step** (arm 1; arm 2 about 965.4). The diagnostics are late 46.4 + chk1k 68.1 (the 1024-sequence check every 50 steps) + about 1.2 for `pool_check`, about 115.7 F per step. Consistency check: chk1k = 106.3 × 1024/32 ÷ 50 = 68.0 against the logged 68.1.
   - So the cost to carry into a per-flop comparison is the design-only figure: CE about 119.5 F (about 29 times SOAP's 4.14 F) and MSE about 969.9 F (about 234 times). The totals stay as logged.
