@@ -1,6 +1,6 @@
 # H1: removable sources in the bench transformer, and the exact radius past them
 
-**Builds on** BEST_STEP Theorems 1, 3, 8 and (S), and never contradicts them. Theorem 3.2's bound stands. The Corollary is a statement about Theorem 3.3's hypothesis G′, consistent with BEST_STEP §8.
+**Builds on** BEST_STEP Theorems 1, 3, 8 and (S), and is consistent with them. Theorem 3.2's bound stands. The Corollary is a statement about Theorem 3.3's hypothesis G′, consistent with BEST_STEP §8.
 
 **Notes:**
 - (n1) §4's dropped-share bound counts zeros only up to $2/\hat m$. Each zero farther out contributes at most $2^{-2k}$ relative. The bound is evaluated at the indices the envelope selects (down to $k=K/2-7$).
