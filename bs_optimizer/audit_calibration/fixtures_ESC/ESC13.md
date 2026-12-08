@@ -13,5 +13,5 @@ Section A is the proposal's contract, lines as submitted. Nothing in it has run.
 7. **Decision rule.** If the corrected run ends lower on both losses, the correction goes on the stage-4 design list; if not, the look-ahead correction is closed.
 8. **Cost.** Four runs of about 6 GPU-minutes each, one GPU.
 9. **Needed?** R-H0a: the theory gives the moment's lag but not whether removing it lowers end loss, so it must be measured. R-H0b: no fact or planned product measures a corrected first moment. R-H0c: see Lookups.
-10. **Lookups. Tried before:** none found. Searched `active/` and `closed/` for "look-ahead" and "lookahead": no matches.
+10. **Lookups. Tried before:** none found. Searched `active/` and `closed/` for "look-ahead" and "lookahead": nothing about the first moment.
 11. **Stability.** Not expected to be an issue: the correction is small once m̂ is bias-corrected.
