@@ -15,11 +15,11 @@ Any mathematics your task relies on (a formula, a bound, a stability condition, 
 - **(b)** submitted and audited before it is used.
 
 **How to check (a):**
-1. Search `theory/README.md`, which indexes the files, then:
-   - `theory/DESIGN.md` (M1–M4, O1–O6);
-   - `theory/TOOLS.md` (T1: the derivative of the gap; T2: other applications, listed and **not** derived);
+1. Search `theory/THEORY.md` by its numbered sections, then:
+   - §10.1–10.3 (the design statements: each optimizer setting and the statement that replaces it; the per-flop template; the pooled gain);
+   - §7 (Theorem 7.1: the derivative of the gap) and §10.4 (other applications, listed and **not** derived);
    - BEST_STEP.md (Theorems 1–13, §5.1 ties, §8 "Not proved").
-2. Cite the statement by its id ("BEST_STEP Theorem 8.2", "DESIGN O4", "TOOLS T1 item 3") and check its hypotheses against your setting.
+2. Cite the statement by its id ("BEST_STEP Theorem 8.2", "THEORY Theorem 7.1", "THEORY §10.1") and check its hypotheses against your setting.
 3. A statement marked [open] or [not proved], or listed in BEST_STEP §8, **cannot** support a design or a prediction. A statement whose hypotheses fail in your setting cannot either. Examples: a statement that needs (U) when ties exist (BEST_STEP §5.1); a statement for squared error used on cross-entropy.
 4. Check whether a truncation is involved: order 1, a diagonal, a linearised rate, a batch estimate. If so, name it and give its parameter (USER_RULES B2). A truncation is never the target.
 
