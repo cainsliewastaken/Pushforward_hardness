@@ -53,7 +53,7 @@ Any mathematics your task relies on (a formula, a bound, a stability condition, 
 
 **Which task produced a measurement, or is producing one:** `STATUS.json` (each entry's `file`, `status`, `history`) and the task files in `active/`.
 
-**When you produce a measurement:** submit it to `knowledge/inbox/` as a fact, with full provenance (as in `bench/sweep0b.sh`: md5s, commit, clean tree, start and end blocks). The knowledge admin checks it before merging.
+**When you produce a measurement:** submit it to `knowledge/inbox/` as a fact naming the run folder it comes from and the commit of the code that produced it (R-H12); the hashes of logs and scripts stay in the run folder's provenance file (as `bench/sweep0b.sh` writes it: md5s, commit, clean tree, start and end blocks), not in the fact. The knowledge admin checks it before archiving.
 
 ## 3. Has this been tried before, and how did it end? (`closed/`, on-hold, history)
 
