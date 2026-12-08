@@ -1,6 +1,6 @@
 # A1-T-asym. Why the root-test radius is unstable from order 24 to 32 (theory gap M2)
 
-**Status:** **closed on the owner's decision (closed/README.md#c9)**, 2026-11-28 ("Yes, use source zeros"). R is exact from the source zeros (charter §2; `theory/H1_removable_sources.md`), so its question is answered by the theory (R-H0a; calibration CAL20–CAL23). Nothing in this file is to start: no derivation, no check and no §5 run. It is kept for the record only; a reopening needs a new file in `active/` stating what is different (charter §8). Status line changed by the active admin, 2026-11-28.
+**Status:** **closed on the owner's decision (closed/README.md#c9)**, 2026-11-28 ("Yes, use source zeros"). R is exact from the source zeros (charter §2; `theory/THEORY.md §1` (formerly H1_removable_sources)), so its question is answered by the theory (R-H0a; calibration CAL20–CAL23). Nothing in this file is to start: no derivation, no check and no §5 run. It is kept for the record only; a reopening needs a new file in `active/` stating what is different (charter §8). Status line changed by the active admin, 2026-11-28.
 
 ~~**Status:** proposed (raised by the theory admin after A1 stage 1a, 2026-11-28; recorded by the active admin). Not audited, not approved to run. **Audited by all four admins before it runs.**~~
 

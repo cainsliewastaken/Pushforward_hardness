@@ -10,7 +10,7 @@
 ## Needed? (R-H0; answered by the proposer, the active admin, before the task is sent to audit)
 
 - **R-H0a, theory:** the theory gives the answer as a computation, not as a sign.
-  - BEST_STEP Theorem 3 and `theory/H1_removable_sources.md` (merged H1, md5 f2788f61…) give R on this model exactly as $\{\hat m<1\}$:
+  - BEST_STEP Theorem 3 and `theory/THEORY.md §1` (formerly H1_removable_sources) (merged H1, md5 f2788f61…) give R on this model exactly as $\{\hat m<1\}$:
     - E1, $\{\hat m<1\}\subseteq R$, with no hypothesis;
     - E2: equality up to the boundary at an LNf source when ${\rm head}\cdot\bar h\ne0$;
     - inner LayerNorm: [open], decided per point by monodromy.
@@ -31,7 +31,7 @@
 
 ## Scope
 - **Question:** were F2's steps and F8's capped steps inside $\{\hat m<1\}$?
-  - R is computed as in `theory/H1_removable_sources.md`: $\hat m$ from the pole-cleared LayerNorm source zeros, certified by argument-principle counts, with G′ checked at the attaining source by residue or monodromy.
+  - R is computed as in `theory/THEORY.md §1` (formerly H1_removable_sources): $\hat m$ from the pole-cleared LayerNorm source zeros, certified by argument-principle counts, with G′ checked at the attaining source by residue or monodromy.
   - At a G′-inconclusive point the label is "in $\{\hat m<1\}$ (a subset of R)", not "inside R".
 - **Where:**
   - (a) F2's steps at F2's own states: CE rate 0.02 and MSE rate 0.01, along the run at the F2 checkpoints (step 105 first);
@@ -73,7 +73,7 @@
 - **Uses:**
   - F2, F8 (preliminary), F10, F12, F1c;
   - BEST_STEP Theorem 3 and condition (S);
-  - `theory/H1_removable_sources.md` (merged);
+  - `theory/THEORY.md §1` (formerly H1_removable_sources) (merged);
   - the 1b code (`srcR.py`, `validate_srcR.py`), which must have passed its exact-side checks in A1 1b Phase A (outcome O3 not triggered);
   - `rootR.py`, for the cross-check only.
 - **Order of work:** it runs after A1 1b Phase A has validated the code, and it cites Phase A's θ_150 results (the new exact-$\hat r$ fact id) rather than recomputing them. The earlier dependence on A1-T-asym is void: A1-T-asym is closed (`closed/README.md#c9`).
@@ -89,7 +89,7 @@
 ## Lookups
 - **Theory relied on:**
   - BEST_STEP Theorem 3 (3.1 homogeneity, 3.2 lower bound), (S), and §8 (boundary undecided);
-  - `theory/H1_removable_sources.md` E1, E2, Corollary and §4 counts (merged; inner-LN G′ [open]).
+  - `theory/THEORY.md §1` (formerly H1_removable_sources) E1, E2, Corollary and §4 counts (merged; inner-LN G′ [open]).
   - New mathematics: none.
 - **Facts used:**
   - F2 and F8 (preliminary; estimated R);

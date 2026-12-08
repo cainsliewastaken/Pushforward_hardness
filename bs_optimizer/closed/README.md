@@ -42,7 +42,7 @@ Candidate causes, not verified:
 
 **Done:** `PLAN_v2_rejected.md` in this folder.
 
-**Scope:** only that plan as the project's method. The derivative of the gap remains a tool (`../theory/TOOLS.md` T1) and may be used in a direction (OH6).
+**Scope:** only that plan as the project's method. The derivative of the gap remains a tool (`../theory/THEORY.md` Theorem 7.1 (formerly TOOLS T1) and may be used in a direction (OH6).
 
 **Why closed:** rejected by the owner (charter §8: an owner-rejected plan is closed on the owner's decision alone), 2026-11-28: "Figure out WHY something works, and what can be improved... Then design improvements."
 
@@ -57,12 +57,12 @@ Candidate causes, not verified:
 
 **Scope:** only the use of the root test on K terms as the edge of R, in A1 and the tasks that follow it. The root test stays available as a cross-check. The record that it is unstable here (F10, F12, the check) also stays.
 
-**Superseded in part (closed admin, 2026-11-29):** charter §2 and rubric R-H2a (owner, 2026-11-29) make the root test the default way to compute R wherever its stated error is within what the decision needs. (Relabel, closed admin c4, 2026-11-29: the 2–9% is the root test's 24→32 self-consistency spread at the seven stage-1a points only (F10, F12), not an error bound against R; at solver and edge points the spread is 1.1–12.5% (`../theory/ACCOUNTS.md` (7)). An error against R needs a reference radius such as 1/m̂.) So the root test as the edge of R is no longer closed. What stays closed: the A1-T-asym task itself, i.e. studying or stabilising the estimator so that it can serve as the edge.
+**Superseded in part (closed admin, 2026-11-29):** charter §2 and rubric R-H2a (owner, 2026-11-29) make the root test the default way to compute R wherever its stated error is within what the decision needs. (Relabel, closed admin c4, 2026-11-29: the 2–9% is the root test's 24→32 self-consistency spread at the seven stage-1a points only (F10, F12), not an error bound against R; at solver and edge points the spread is 1.1–12.5% (`../theory/THEORY.md §10.10` (formerly ACCOUNTS) (7)). An error against R needs a reference radius such as 1/m̂.) So the root test as the edge of R is no longer closed. What stays closed: the A1-T-asym task itself, i.e. studying or stabilising the estimator so that it can serve as the edge.
 
 **Why closed:** the owner's decision, 2026-11-28 (charter §8: an owner-rejected plan is closed on the owner's decision alone): "Yes, use source zeros".
 - The owner had asked: "doesn't the theory exactly tell us what the steps are? I'm not sure there can physically be confusion here".
 - BEST_STEP Theorem 3 gives the radius exactly as $1/\max_u r_u(d)$, with $\tau_u$ the nearest complex zero of each source (tanh pole, softmax denominator, LayerNorm variance), and condition (S) gives $\nabla r_u$.
-- The Cauchy–Hadamard limsup read off K terms is a truncation (`../theory/DESIGN.md`), so its 2–9% drift was a property of the estimator, not an uncertainty in R.
+- The Cauchy–Hadamard limsup read off K terms is a truncation (`../theory/THEORY.md` (formerly DESIGN.md)), so its 2–9% drift was a property of the estimator, not an uncertainty in R.
 - The project already has this computation for the 2-block transformer (`best_step/verification/l2bar.py`, `sources()`).
 
 **Left open (theory, not estimator):**
@@ -78,7 +78,7 @@ The mergeable parts of the derivation are not merged into `theory/`, since they 
 - contracts v1, v2, v3 and v3.1 (`../active/inbox/merged/2026-11-28_2330_worker_A1-stage1b-contract-v1.md`, `../active/inbox/merged/2026-11-28_2400_worker_A1-stage1b-contract-v2.md`, `../active/inbox/2026-11-28_2430_worker_A1-stage1b-contract-v3.md`, `../active/inbox/2026-11-28_2500_worker_A1-stage1b-contract-v3.1.md`; v1, v2 paths updated by the closed admin (c4), 2026-11-29), with their predictions files and audits (`../active/audits/s1b_*`);
 - the stage 1b code at commit 9bca3d6 (unexecuted, under code audit). It was never run.
 
-**Scope:** only the certification of the exact edge of R (argument-principle counts, G′ tests, the edge solve on $\{\hat m<1\}$) for the reference step in A1 stage 1b. `../theory/H1_removable_sources.md` stays merged theory. The reference step itself is not closed: it continues in a reduced form (minimum on Theorem 3.2's guaranteed subset $\{\max_ur_u<1\}$ of R).
+**Scope:** only the certification of the exact edge of R (argument-principle counts, G′ tests, the edge solve on $\{\hat m<1\}$) for the reference step in A1 stage 1b. `../theory/THEORY.md §1` (formerly H1_removable_sources) stays merged theory. The reference step itself is not closed: it continues in a reduced form (minimum on Theorem 3.2's guaranteed subset $\{\max_ur_u<1\}$ of R).
 
 **Why closed:** rejected by the owner (charter §8: an owner-rejected plan is closed on the owner's decision alone), 2026-11-28: "stop this pointless test that gives us practially nothing."
 - The steps of interest sit far inside R (SOAP at about 0.4 of the estimated edge).

@@ -12,7 +12,7 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - Every fact except F1c and F14–F17 is from one seed (seed 5), so it is preliminary; F4, F6 and F7 are also from one state, and F8 from one draw per state [F4, F6, F7, F8, F14, F16].
 - F18 and F19 are from one seed and one state (CE θ_150, rate 0.025), and F20 from one seed and two states (θ_150, θ_500), preliminary; their region is the root-test estimate of R at order 32, not R [F18, F19, F20].
 - F10–F13 are from one seed and one state (CE θ_150, the tuned rate 0.025), so they are preliminary; they are the first root-test facts [F10, F11, F12, F13].
-- Under the one-step measurement rule (theory/ESTIMATORS.md E12), F18–F20's one-step decreases have no SE over F's sequences, so every comparison read from them is not decided under E12; F8's, F11's and F12's ratios to SOAP's decrease are a readout only [F18, F19, F20, F8, F11, F12].
+- Under the one-step measurement rule (theory/THEORY.md §8 (formerly ESTIMATORS E12)), F18–F20's one-step decreases have no SE over F's sequences, so every comparison read from them is not decided under E12; F8's, F11's and F12's ratios to SOAP's decrease are a readout only [F18, F19, F20, F8, F11, F12].
 - E12's default resolvability floor for a one-step decrease is KG1's, about 1e-4 nat (a contract parameter) [KG1].
 
 ## Strengths (measured)

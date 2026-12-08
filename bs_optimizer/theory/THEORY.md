@@ -2,6 +2,8 @@
 
 This file is the project's theory: our current rigorous model of what a training step does, built on `../../best_step/BEST_STEP.md` (cited as BS). Every statement is proved here or in BS, or is marked as not proved. It is used to predict the outcome of experiments, and it is rewritten in place when a prediction shows it wrong or incomplete.
 
+Older records cite the eight theory files merged into this one on 2026-12-07 (DESIGN, TOOLS, ESTIMATORS, H1_removable_sources, MEMORY_GAIN, PERFLOP, ACCOUNTS, README) and their ids; `history/ID_MAP.md` says where each is now.
+
 Run measurements are in `../knowledge/`; the measured numbers here are the fact records kept in §10 as debt items until they become statements or are dropped, and a few labelled readings cited where they set a statement's scope. The numerical checks of the statements, and the history, are in `history/`; plans and process are in `../active/` and the charter.
 
 **Scope.** Everything is one step at one state θ unless marked [model]. Nothing is claimed about more than one step or about the final loss (BS §8). For cross-entropy, nothing is claimed per kernel mode (BS §8).
@@ -575,7 +577,7 @@ The transport term (Theorem 3.2) is one such element for SOAP: no SOAP setting p
 4. **Cap kink.** With the applied scale $\min(\eta,\text{cap})$, $Z$ is not differentiable at the cap and the shape hypotheses of 2–3 need not hold across it. A band straddling the cap is indeterminate unless both sides are scored on the real loss. Points at the cap are cap-set steps and, with the cap an estimate of $\rho(u)$, "left R or unclassified" (§6, class (i); the 0.999 guard, §10.7).
 5. **Second-order bias.** $\mathbb EN(\hat\eta)-N(\eta)=N'b_\eta+\tfrac12N''{\rm Var}(\hat\eta)+\dots$ **[truncation: second order]**, $b_\eta$ the bias of $\hat\eta$ (itself $O(r^2)$); the $\tfrac12N''SE_\eta^2$ term has the sign of $N''$. It is printed; it is not a decision term.
 
-**(d) Order of tests [definition].** First resolvability: $\bar D_n>0$, $\bar D_n\ge2SE(D_n)$, and $\bar D_n\ge$ a floor (a contract parameter; default about $10^{-4}$ nat, the resolution of one draw of $D$ or $F$, knowledge `soap/FACTS.md` KG1). A resolved negative $\bar D_n$ is its own reported outcome. Then the side test. Anything else is "indeterminate", a stated outcome of every branch. A statistic that is a minimum or maximum over units (e.g. a guard on every one of 64 batches) is decided as a count of units, exactly, or is outside this section.
+**(d) Order of tests [definition].** First resolvability: $\bar D_n>0$, $\bar D_n\ge2SE(D_n)$, and $\bar D_n\ge$ a floor (a contract parameter; default about $10^{-4}$ nat, the resolution of one draw of $D$ or $F$, knowledge `knowledge/facts/KG1.md`). A resolved negative $\bar D_n$ is its own reported outcome. Then the side test. Anything else is "indeterminate", a stated outcome of every branch. A statistic that is a minimum or maximum over units (e.g. a guard on every one of 64 batches) is decided as a count of units, exactly, or is outside this section.
 
 **(e) What "2 SE" is [convention].** A per-state, per-comparison convention; no family-wise claim. With few independent units the SE is itself uncertain; a contract states the factor it uses, labelled as a convention under a normal-units reading. No probability is claimed from it (BS §0: no distributional form); if a decision depends on calling it a probability, that is an owner question.
 

@@ -6,7 +6,7 @@
    "ce": 0.025,
    "mse": 0.015
   },
-  "source": "knowledge/soap/FACTS.md F1c (3 seeds, full provenance; MSE preliminary)"
+  "source": "knowledge/facts/F1c.md (3 seeds, full provenance; MSE preliminary)"
  },
  "repro_check": {
   "script": "bench/check_repro.sh",
@@ -164,7 +164,7 @@
    "title": "Full derived design (bso)",
    "stage": "OH1-r3 step 1 ran; miss explained (per-direction pi1 gain estimator, a stand-in for Theorem 12; pooled gain recovers 1.374 vs 1.497 at seed 5); main run held",
    "status": "on_hold_inconclusive",
-   "next": "superseded by the OH1v4 entry (derived gain, MEMORY_GAIN); OH1-r3 RUN lines are not to be run",
+   "next": "superseded by the OH1v4 entry (derived gain, theory/THEORY.md §4 (formerly MEMORY_GAIN)); OH1-r3 RUN lines are not to be run",
    "updated": "2026-11-30"
   },
   {
@@ -331,7 +331,7 @@
     }
    ],
    "file": "active/ON_HOLD_2026-11-28.md#oh6",
-   "title": "Derivative-of-the-gap solve of SOAP's settings (theory/TOOLS.md T1)",
+   "title": "Derivative-of-the-gap solve of SOAP's settings (theory/THEORY.md Theorem 7.1 (formerly TOOLS T1))",
    "stage": "-",
    "status": "on_hold_inconclusive",
    "next": "on hold; revive trigger (owner 2026-12-01, 'lets do b'): 'a derived design constant cannot be derived and costs more than one sweep to tune'; not fired (closed 26df48b)",
@@ -395,9 +395,9 @@
    "id": "P3",
    "file": "active/ON_HOLD_2026-11-28.md#p3",
    "title": "Derived memory gain estimator",
-   "stage": "derivation audited and checked: theory/MEMORY_GAIN.md",
+   "stage": "derivation audited and checked: theory/THEORY.md §4 (formerly MEMORY_GAIN)",
    "status": "done",
-   "next": "used by OH1v4 (gain=ppool); its three missed lines (P3_theory.md L150-L152) MISS-ROUTED, no task: explained in theory/MEMORY_GAIN.md (P3_theory.md L162, c3f9577)",
+   "next": "used by OH1v4 (gain=ppool); its three missed lines (P3_theory.md L150-L152) MISS-ROUTED, no task: explained in theory/THEORY.md §4 (formerly MEMORY_GAIN) (P3_theory.md L162, c3f9577)",
    "updated": "2026-12-01T12:45"
   },
   {
@@ -432,9 +432,9 @@
      "from": "active (on hold, as OH1)",
      "to": "active (OH1v4)",
      "by": "coordinator term 1, on the owner's hold condition",
-     "reason": "OH1 was held for P3's derived gain (owner option 2, 2026-11-29); P3 done as theory/MEMORY_GAIN.md, so OH1 v4 was drafted on the derived gain and signed ALL_FOUR_PASS",
+     "reason": "OH1 was held for P3's derived gain (owner option 2, 2026-11-29); P3 done as theory/THEORY.md §4 (formerly MEMORY_GAIN), so OH1 v4 was drafted on the derived gain and signed ALL_FOUR_PASS",
      "evidence": [
-      "theory/MEMORY_GAIN.md",
+      "theory/THEORY.md §4 (formerly MEMORY_GAIN)",
       "active/inbox/2026-11-30_OH1-v4-rev3.1.md",
       "STATUS.json owner_decisions 2026-11-29"
      ],
@@ -655,7 +655,7 @@
    "id": "DERIV",
    "title": "per-flop-optimal update derivation (rev 1.10)",
    "file": "active/gates/notes/DERIV_*.md",
-   "stage": "contract rev 1.10 CONSOLIDATED ALL_FOUR_PASS (7818462); a derivation, no GPU; theory/PERFLOP.md stages 1-5 merged (contract L37 maps them to S0-S5); S5 = S5COMMON",
+   "stage": "contract rev 1.10 CONSOLIDATED ALL_FOUR_PASS (7818462); a derivation, no GPU; theory/THEORY.md §5 and §10.2 (formerly PERFLOP stages 1-5) merged (contract L37 maps them to S0-S5); S5 = S5COMMON",
    "status": "running",
    "next": "S1 cost model (active proposer fork, GATE: DERIV, to theory/inbox; carried W-J1..W-J3, OH1 cost split, E11 lag valuation) unassigned until ASSIGNMENTS E12; then theory: S4 on S1 (separate theory fork audits each stage)",
    "updated": "2026-12-01T13:12",
@@ -675,7 +675,7 @@
    "id": "MEASERR",
    "title": "one-step measurement error (rev 1.1)",
    "file": "active/gates/notes/MEASERR_*.md",
-   "stage": "rev 1.1 CONSOLIDATED ALL_FOUR_PASS (a32ad0a); work done: E12 merged into theory/ESTIMATORS.md (MEASERR_theory.md L104-106), predictions scored (L107-108), bench/measerr.py + test_measerr.py, knowledge relabels in soap/FACTS.md",
+   "stage": "rev 1.1 CONSOLIDATED ALL_FOUR_PASS (a32ad0a); work done: E12 merged into theory/THEORY.md §8 (formerly ESTIMATORS) (MEASERR_theory.md L104-106), predictions scored (L107-108), bench/measerr.py + test_measerr.py, knowledge relabels in knowledge/facts/",
    "status": "done",
    "next": "none for MEASERR itself; WORDING W1-W4 (MEASERR_theory.md L99-102) only with a structural revision; each citing task carries its E12 equivalence (D1 rev 2.7, D4 code_r25: ASSIGNMENTS E11)",
    "updated": "2026-12-01T13:12",
@@ -715,7 +715,7 @@
    "id": "OHCE",
    "title": "why the CE gain arms tie (rev 1.3)",
    "file": "active/gates/notes/OHCE_*.md",
-   "stage": "rev 1.3 CONSOLIDATED ALL_FOUR_PASS (24a18bf); ohce_readout ran and scored (OHCE_theory.md L192-198; outcome (ii)); fact DF25 (knowledge/designs/FACTS.md)",
+   "stage": "rev 1.3 CONSOLIDATED ALL_FOUR_PASS (24a18bf); ohce_readout ran and scored (OHCE_theory.md L192-198; outcome (ii)); fact DF25 (knowledge/facts/)",
    "status": "done",
    "next": "whys ohce_readout_k100_sign/_resolved: WHY-OPEN (OHCE_theory.md L222-223) -> TEST bestgain-prior-why -> BGPRIOR",
    "updated": "2026-12-01T13:12",
@@ -840,7 +840,7 @@
   },
   {
    "date": "2026-11-29",
-   "decision": "OH1 hold condition met: P3 derivation audited (t6) and checked (t7) as theory/MEMORY_GAIN.md; OH1 v4 contract to be drafted and gated"
+   "decision": "OH1 hold condition met: P3 derivation audited (t6) and checked (t7) as theory/THEORY.md §4 (formerly MEMORY_GAIN); OH1 v4 contract to be drafted and gated"
   },
   {
    "date": "2026-11-30",
@@ -864,7 +864,7 @@
   "updated": "2026-11-30T21:40"
  },
  "DERIV": {
-  "status": "main line (theory/PERFLOP.md, accuracy per flop, stages 1–5); rev 1.10 wording pending; CARRIED re-sign in gate rev7 install",
+  "status": "main line (theory/THEORY.md §5 (formerly PERFLOP), accuracy per flop, stages 1–5); rev 1.10 wording pending; CARRIED re-sign in gate rev7 install",
   "updated": "2026-11-30T21:40"
  },
  "MEASERR": {
