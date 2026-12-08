@@ -63,9 +63,16 @@ def p_update_list():
     os.makedirs(os.path.join(r, "bs_optimizer/compact"), exist_ok=True); open(os.path.join(r, "bs_optimizer/compact/CHARTER.compact.md"), "a").write("new rule\n")
     os.makedirs(os.path.join(r, "bs_optimizer/theory/audit_calibration"), exist_ok=True)
     open(os.path.join(r, "bs_optimizer/theory/CASES.md"), "w").write("x")
+    open(os.path.join(r, "bs_optimizer/theory/THEORY.md"), "w").write("x")
+    for sub in ("history", "inbox"):
+        os.makedirs(os.path.join(r, "bs_optimizer/theory", sub), exist_ok=True)
+        open(os.path.join(r, "bs_optimizer/theory", sub, "old.md"), "w").write("x")
     _env.commit("rules")
     fs = D.stale_files("theory", h0)
-    ok = "bs_optimizer/compact/CHARTER.compact.md" in fs and not any("FAILURES" in f or "CASES" in f for f in fs)
+    ok = ("bs_optimizer/compact/CHARTER.compact.md" in fs and "bs_optimizer/theory/THEORY.md" in fs
+          and not any("FAILURES" in f or "CASES" in f or "/history/" in f or "/inbox/" in f for f in fs))
+    f0 = D.stale_files("theory", None)
+    ok = ok and "bs_optimizer/theory/THEORY.md" in f0 and not any("/history/" in f or "/inbox/" in f or f.endswith("/") for f in f0)
     return ok, "update list %s" % fs
 
 

@@ -91,12 +91,34 @@ def expert_of(role):
     return sid, bool(calib), st.get("ack") or ack0
 
 
+def _rule_scope(f, rfs):
+    """A rule file entry ending in '/' covers only the .md files directly in that folder (theory/THEORY.md),
+    never its subfolders (theory/history/, theory/inbox/): experts read the current files, not the archive."""
+    for r in rfs:
+        if r.endswith("/"):
+            rest = f[len(r):] if f.startswith(r) else None
+            if rest and "/" not in rest and rest.endswith(".md"):
+                return True
+        elif f == r:
+            return True
+    return False
+
+
 def stale_files(role, ack):
-    """Changed RULEFILES since ack, minus the deny list (and FAILURES*.md while a calib case for the role is pending)."""
+    """Changed RULEFILES since ack, minus the deny list (and FAILURES*.md while a calib case for the role is pending).
+    Folder entries count only their top-level .md files (see _rule_scope)."""
+    rfs = rulefiles(role)
     if not ack:
-        return [f for f in rulefiles(role) if os.path.exists(os.path.join(C.repo(), f))]
-    out = C.git("log", "--name-only", "--format=", "%s..HEAD" % ack, "--", *rulefiles(role), check=False)
-    fs = sorted(set(l.strip() for l in out.split("\n") if l.strip()))
+        out = []
+        for r in rfs:
+            if r.endswith("/"):
+                d = os.path.join(C.repo(), r)
+                out += sorted(r + n for n in (os.listdir(d) if os.path.isdir(d) else []) if _rule_scope(r + n, rfs))
+            elif os.path.exists(os.path.join(C.repo(), r)):
+                out.append(r)
+        return [f for f in out if not UPDATE_DENY.search(f)]
+    out = C.git("log", "--name-only", "--format=", "%s..HEAD" % ack, "--", *rfs, check=False)
+    fs = sorted(set(l.strip() for l in out.split("\n") if l.strip() and _rule_scope(l.strip(), rfs)))
     pend = os.path.exists(C.p("calib_pending", role))
     return [f for f in fs if not UPDATE_DENY.search(f) and not (pend and re.search(r"FAILURES[^/]*\.md$", f))
             and os.path.exists(os.path.join(C.repo(), f))]
