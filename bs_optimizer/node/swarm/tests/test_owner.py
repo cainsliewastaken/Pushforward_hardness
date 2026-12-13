@@ -93,4 +93,10 @@ T.ok(r.returncode == 3, "fork with words not in the prompt refused")
 hook(oenv, "use login12 for GPU", "s-own")
 r = cli(oenv, "gpu-node", "notanode", "--prompt", "7"); T.ok(r.returncode == 3, "gpu-node that is not a login node refused")
 r = cli(oenv, "gpu-node", "login12", "--prompt", "7"); T.ok(r.returncode == 0 and open(C.p("gpu_node")).read().strip() == "login12", "gpu-node bound")
+# 2026-12-13: a Remote Control coordinator spawns a session per conversation, all under one token
+hook(oenv, "second conversation: pause please", "s-own-2")
+n2 = O.next_n() - 1
+hook(oenv, "back in the first one", "s-own")          # s-own is now the token's last session
+r = cli(oenv, "pause", "--prompt", str(n2), "pause please")
+T.ok(r.returncode == 0 and os.path.exists(C.p("PAUSE")), "prompt from an earlier session of the same token binds")
 sys.exit(T.done())

@@ -80,7 +80,10 @@ def main(argv):
         env = dict(os.environ, SWARM_ROLE="owner", SWARM_OWNER_TOKEN=tok)
         env.pop("SWARM_JOB", None)
         print("OWNER CHAT token registered; starting claude with SWARM_ROLE=owner")
-        return subprocess.call([C.claude_bin()] + a, env=env)
+        # exec, not subprocess.call: call() kills claude on Ctrl-C, and a Remote Control server must get the Ctrl-C itself
+        # to close its session cleanly (nersc-remote swarm stop)
+        sys.stdout.flush()
+        os.execvpe(C.claude_bin(), [C.claude_bin()] + a, env)
     n = arg(a, "--prompt")
     if n is None:
         return refuse("%s needs --prompt <n> (an owner prompt from OWNER_LOG)" % cmd)

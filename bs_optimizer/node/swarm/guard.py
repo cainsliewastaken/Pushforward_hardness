@@ -32,6 +32,7 @@ HOME = os.path.expanduser("~")
 WRITE_TOOLS = ("Write", "Edit", "NotebookEdit", "MultiEdit")
 READ_TOOLS = ("Read", "Grep", "Glob", "NotebookRead")
 BASH_WRITE = re.compile(r"(>>?|\btee\b|\bsed\s+-i|\bmv\b|\bcp\b|\brm\b|\bgit\s+(commit|add|rm|mv|checkout|reset|stash)\b|\btouch\b|\bmkdir\b)")
+NULL_REDIR = re.compile(r"(\d*|&)>>?\s*(/dev/null\b|&\d+|&-)")
 CLAUDE_LAUNCH = re.compile(r"(^|[;&|(\s])(\S*/)?claude\s+(-|--|remote-control|resume)")
 
 
@@ -130,8 +131,9 @@ def decide(d, env):
             return "deny-secret", why, 1
     if cmd and CLAUDE_LAUNCH.search(cmd):
         return "deny", "launching claude outside the dispatcher", 1
-    if tool in WRITE_TOOLS or (cmd and BASH_WRITE.search(cmd)):
-        targets = paths if tool in WRITE_TOOLS else [t for t in re.split(r"[\s'\"=<>|;&]+", cmd) if "/" in t]
+    wcmd = NULL_REDIR.sub(" ", cmd) if cmd else ""   # 2>/dev/null, 2>&1, &>/dev/null write nothing
+    if tool in WRITE_TOOLS or (wcmd and BASH_WRITE.search(wcmd)):
+        targets = paths if tool in WRITE_TOOLS else [t for t in re.split(r"[\s'\"=<>|;&]+", wcmd) if "/" in t]
         if role == "owner" and not job_id:
             for t in targets:
                 if in_repo_or_held(t):

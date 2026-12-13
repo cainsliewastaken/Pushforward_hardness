@@ -11,7 +11,8 @@ C.ensure_dirs()
 # closed,knowledge) is pending audit; the replay then gained CONTRACT: lines as contract events.  Corrected expectation:
 # DRAFTED on e906bb84 with closed and knowledge carried (= STATUS 'contract_pending_audit').
 EXPECT = {"D4": ("DRAFTED", False, ["CONSOLIDATED", "SIGNED", "CODE_PASS"]),
-          "BGPRIOR": ("AUDITING", True, []),
+          # 2026-12-13: 796df37 committed BGPRIOR rev 5 (CONTRACT line md5 896046e1, unaudited): DRAFTED, no block
+          "BGPRIOR": ("DRAFTED", False, []),
           "BGKSTEP": ("AUDITING", True, [])}
 M1, M2, M3 = "a" * 32, "b" * 32, "c" * 32
 

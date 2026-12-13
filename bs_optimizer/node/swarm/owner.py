@@ -49,6 +49,14 @@ def caller_session():
     return t["sessions"][-1]
 
 
+def caller_sessions():
+    """Every session of the caller's token.  A Remote Control coordinator spawns a new session per conversation, all
+    with the same token (owner 2026-12-13: "a coordinator runs on nersc, and I remote into it")."""
+    tok = os.environ.get("SWARM_OWNER_TOKEN")
+    t = (sessions().get("tokens") or {}).get(tok) if tok else None
+    return set(t.get("sessions", [])) if t else set()
+
+
 def owner_sessions():
     s = sessions()
     return set(x for t in (s.get("tokens") or {}).values() for x in t.get("sessions", []))
@@ -67,8 +75,8 @@ def bind(n, texts=(), after=0.0, what=""):
     if not ent:
         raise BindError("owner prompt %d is not in OWNER_LOG" % n)
     e = ent[0]
-    if e.get("session") != me:
-        raise BindError("owner prompt %d is from another session" % n)
+    if e.get("session") not in caller_sessions():
+        raise BindError("owner prompt %d is from another owner token's session" % n)
     if e.get("time", 0) <= after:
         raise BindError("owner prompt %d is older than the item it acts on" % n)
     for t in texts:

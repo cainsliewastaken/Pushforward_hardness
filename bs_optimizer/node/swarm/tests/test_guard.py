@@ -97,6 +97,11 @@ T.ok(r.returncode == 0, "blind cases allowed through the hook")
 for name, d in (("SendMessage", ("SendMessage", {"to": "x"})), ("skills", ("Edit", {"file_path": os.path.expanduser("~/.claude/skills/agent-swarm/SKILL.md")})),
                 ("debt_check direct", ("Bash", {"command": "python3 bs_optimizer/node/debt_check.py"})), ("node survey", ("Bash", {"command": "ssh login12 nvidia-smi"}))):
     T.ok(dec(d[0], d[1], OWN) == "deny-qn2", "(f) QN2 tier logged only: %s" % name)
+# 2026-12-12 live: an owner-chat read with 2>/dev/null or 2>&1 was logged as a ~/.claude write
+for c in ("ls bs_optimizer 2>/dev/null | head; ls ~/.claude/skills/agent-swarm/tools/",
+          "~/.claude/skills/agent-swarm/tools/swarm --help 2>&1 | head -40", "cat ~/.claude/skills/x/SKILL.md &>/dev/null"):
+    T.ok(dec("Bash", {"command": c}, OWN) == "allow", "null/fd redirection is not a write: %s" % c)
+T.ok(dec("Bash", {"command": "echo x > ~/.claude/skills/y.md 2>/dev/null"}, OWN) == "deny-qn2", "a real redirect beside 2>/dev/null still counts")
 # log-only: the hook allows, logs, and makes a debt line
 r = hook(dict(env_sw, **OWN), {"tool_name": "Edit", "tool_input": {"file_path": R + "/bs_optimizer/CHARTER.md"}, "session_id": "own"})
 L = C.read_jsonl(C.p("guard.log.jsonl"))
