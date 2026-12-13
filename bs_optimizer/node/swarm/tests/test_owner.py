@@ -7,7 +7,7 @@ T = _env.Tally("owner")
 HERE = os.path.dirname(os.path.abspath(__file__)); PKG = os.path.dirname(HERE)
 R = os.environ["SWARM_REPO"]
 PREFIX = '[ -n "$SWARM_JOB$SWARM_ROLE" ] || exit 0; exec python3 %s/owner.py --hook' % PKG
-base_env = {k: v for k, v in os.environ.items() if not k.startswith("SWARM_")}
+base_env = {k: v for k, v in os.environ.items() if not k.startswith("SWARM_") and k != "CLAUDE_CODE_SESSION_ID"}
 sw = os.environ["SWARM_SW"]
 
 
@@ -99,4 +99,39 @@ n2 = O.next_n() - 1
 hook(oenv, "back in the first one", "s-own")          # s-own is now the token's last session
 r = cli(oenv, "pause", "--prompt", str(n2), "pause please")
 T.ok(r.returncode == 0 and os.path.exists(C.p("PAUSE")), "prompt from an earlier session of the same token binds")
+# 2026-12-13 coordinator chats: any chat becomes the coordinator by saying so (owner_hook.sh, no command, no token)
+if os.path.exists(C.p("PAUSE")):
+    os.unlink(C.p("PAUSE"))
+OH = os.path.join(PKG, "owner_hook.sh")
+cenv = dict(base_env, SWARM_SW=sw, SWARM_REPO=R, SWARM_HELD=os.environ["SWARM_HELD"], SWARM_PROJECTS=os.environ["SWARM_PROJECTS"])
+
+
+def chat(prompt, sid):
+    return subprocess.run(["bash", OH], input=json.dumps({"session_id": sid, "prompt": prompt, "transcript_path": "/nonexistent"}).encode(),
+                          env=cenv, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+
+n0 = O.next_n()
+r = chat("fix the figure on page 3", "c-paper")
+T.ok(r.returncode == 0 and not r.stdout and O.next_n() == n0, "ordinary repo chat: nothing recorded, nothing printed")
+if subprocess.run(["which", "strace"], stdout=subprocess.PIPE).returncode == 0:
+    r = subprocess.run(["strace", "-f", "-e", "trace=execve", "bash", OH], input=json.dumps({"session_id": "c-paper", "prompt": "hello"}).encode(),
+                       env=cenv, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    T.ok(b"python" not in r.stderr, "strace: an ordinary repo chat starts no python")
+r = chat("You are the coordinator for the optimizer swarm.", "c-coord")
+T.ok(r.returncode == 0 and b"COORDINATOR CHAT" in r.stdout and b"OWNER PROMPT %d recorded" % n0 in r.stdout, "a prompt naming the coordinator claims the chat and is recorded")
+r = chat("lets pause everything for tonight", "c-coord")
+n1 = O.next_n() - 1
+T.ok(b"OWNER PROMPT %d recorded" % n1 in r.stdout and b"COORDINATOR CHAT" not in r.stdout, "later prompts of a coordinator chat are recorded")
+r = cli(dict(cenv, CLAUDE_CODE_SESSION_ID="c-coord"), "pause", "--prompt", str(n1), "pause everything")
+T.ok(r.returncode == 0 and os.path.exists(C.p("PAUSE")), "coordinator chat binds its own prompt, no token")
+os.unlink(C.p("PAUSE"))
+chat("then resume everything", "c-coord"); n2 = O.next_n() - 1
+r = cli(dict(cenv, CLAUDE_CODE_SESSION_ID="c-paper"), "pause", "--prompt", str(n2), "resume everything")
+T.ok(r.returncode == 3, "another chat cannot bind a coordinator chat's prompt")
+r = cli(dict(cenv, CLAUDE_CODE_SESSION_ID="c-coord", SWARM_JOB="j9", SWARM_ROLE="theory"), "pause", "--prompt", str(n2), "resume everything")
+T.ok(r.returncode == 3, "a dispatcher job cannot bind, even with a coordinator's session id")
+r = cli(dict(cenv), "pause", "--prompt", str(n2), "resume everything")
+T.ok(r.returncode == 3, "no session id and no token: refused")
+T.ok("c-coord" in O.owner_sessions(), "coordinator chats count as owner sessions (D28b)")
 sys.exit(T.done())

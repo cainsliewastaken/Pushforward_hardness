@@ -10,7 +10,13 @@ never runs a command, changes a task or blocks a prompt (always exit 0).
 bind(n, ...) is the check every state-changing `swarm` command makes: entry n exists; its session is the caller's
 registered owner session; n is newer than the item acted on; every stored text is a verbatim substring of entry n's
 text; n was not used before (SW/owner/used.jsonl).  Failures are loud and change nothing.
-Usage: owner.py --hook  (reads the hook JSON on stdin) | owner.py --queue | --help
+Coordinator chats (owner, 2026-12-13: "My issue is with the command, and the fact that I can't just make a chat the
+coordinator"): any chat in the repo becomes a coordinator chat when one of its prompts names the coordinator
+(owner_hook.sh lets only such a prompt, or a registered chat, start Python); its session id goes to
+SW/owner/coordinators.txt and from then on its prompts are recorded as above.  bind() accepts a prompt from the
+caller's own chat (CLAUDE_CODE_SESSION_ID, set by Claude Code for every tool call) when that chat is a coordinator chat,
+or from a session of the caller's owner token (swarm owner-start, still supported).  Never from a dispatcher job.
+Usage: owner.py --hook [--chat]  (reads the hook JSON on stdin) | owner.py --queue | --help
 """
 import json
 import os
@@ -23,6 +29,27 @@ import common as C  # noqa: E402
 LOG = lambda: C.p("owner", "OWNER_LOG.jsonl")      # noqa: E731
 USED = lambda: C.p("owner", "used.jsonl")          # noqa: E731
 SESS = lambda: C.p("sessions.json")                # noqa: E731
+
+
+COORD = lambda: C.p("owner", "coordinators.txt")  # noqa: E731
+CLAIM_RE = __import__("re").compile(r"coordinator", __import__("re").I)
+
+
+def coordinators():
+    try:
+        return set(l.strip() for l in open(COORD(), encoding="utf-8") if l.strip())
+    except OSError:
+        return set()
+
+
+def claim(sid):
+    if sid and sid not in coordinators():
+        os.makedirs(os.path.dirname(COORD()), exist_ok=True)
+        with open(COORD(), "a", encoding="utf-8") as f:
+            f.write(sid + "\n")
+        C.append_jsonl(C.p("owner", "coordinators.jsonl"), {"time": C.now(), "session": sid})
+        return True
+    return False
 
 
 class BindError(Exception):
@@ -45,7 +72,8 @@ def caller_session():
     s = sessions()
     t = (s.get("tokens") or {}).get(tok) if tok else None
     if not t or not t.get("sessions"):
-        return None
+        own = os.environ.get("CLAUDE_CODE_SESSION_ID")       # a coordinator chat (no token)
+        return own if own and own in coordinators() and not os.environ.get("SWARM_JOB") else None
     return t["sessions"][-1]
 
 
@@ -59,14 +87,19 @@ def caller_sessions():
 
 def owner_sessions():
     s = sessions()
-    return set(x for t in (s.get("tokens") or {}).values() for x in t.get("sessions", []))
+    return set(x for t in (s.get("tokens") or {}).values() for x in t.get("sessions", [])) | coordinators()
 
 
 def bind(n, texts=(), after=0.0, what=""):
     """Check prompt n backs a state-changing command; mark it used.  Raises BindError (caller alarms, exits non-zero)."""
-    me = caller_session()
-    if not me:
-        raise BindError("caller is not a registered owner session (start it with `swarm owner-start`)")
+    if os.environ.get("SWARM_JOB"):
+        raise BindError("a dispatcher job cannot act as the owner")
+    mine = caller_sessions()
+    own = os.environ.get("CLAUDE_CODE_SESSION_ID")
+    if own and own in coordinators():
+        mine.add(own)
+    if not mine:
+        raise BindError("caller is not a coordinator chat (say in this chat that it is the swarm coordinator)")
     try:
         n = int(n)
     except (TypeError, ValueError):
@@ -75,8 +108,8 @@ def bind(n, texts=(), after=0.0, what=""):
     if not ent:
         raise BindError("owner prompt %d is not in OWNER_LOG" % n)
     e = ent[0]
-    if e.get("session") not in caller_sessions():
-        raise BindError("owner prompt %d is from another owner token's session" % n)
+    if e.get("session") not in mine:
+        raise BindError("owner prompt %d is from another chat" % n)
     if e.get("time", 0) <= after:
         raise BindError("owner prompt %d is older than the item it acts on" % n)
     for t in texts:
@@ -182,7 +215,17 @@ def close_item(n, answer, prompt_n):
     return hit
 
 
-def hook(stdin_text):
+def _record(d, sid):
+    C.hook_seen("owner", sid)
+    C.append_jsonl(LOG(), {"n": next_n(), "time": C.now(), "session": sid, "text": d.get("prompt", ""),
+                           "prev_assistant_question": last_assistant_question(d.get("transcript_path"))})
+    n = next_n() - 1
+    print("OWNER PROMPT %d recorded (use --prompt %d to bind a command to it)" % (n, n))
+    for l in queue_lines():
+        print(l)
+
+
+def hook(stdin_text, chat=False):
     """UserPromptSubmit.  Record + display only; never blocks (exit 0)."""
     if os.environ.get("SWARM_JOB"):
         try:                                       # forks: only the cutover's proof that hooks see the swarm env
@@ -194,6 +237,25 @@ def hook(stdin_text):
             pass
         return 0
     if os.environ.get("SWARM_ROLE") != "owner":
+        if not chat:
+            return 0
+        try:
+            d = json.loads(stdin_text or "{}")
+            sid = d.get("session_id")
+            if sid not in coordinators():
+                if not (sid and CLAIM_RE.search(d.get("prompt", "") or "")):
+                    return 0
+                claim(sid)
+                print("COORDINATOR CHAT: this chat (session %s) is now a swarm coordinator chat. Read "
+                      "bs_optimizer/CLAUDE.md and the owner queue below; change swarm state only with "
+                      "`python3 bs_optimizer/node/swarm/swarm.py <cmd> --prompt <n>`, n being one of the owner's "
+                      "prompts in this chat that contains the command's words." % sid)
+            _record(d, sid)
+        except Exception as e:  # noqa: BLE001 - record/display only: never block the owner
+            try:
+                C.alarm("owner_hook", "hook error %r" % e)
+            except Exception:  # noqa: BLE001
+                pass
         return 0
     try:
         d = json.loads(stdin_text or "{}")
@@ -210,13 +272,7 @@ def hook(stdin_text):
             if sid not in s["sessions"]:
                 s["sessions"].append(sid)
             C.write_json(SESS(), s)
-        C.hook_seen("owner", sid)
-        C.append_jsonl(LOG(), {"n": next_n(), "time": C.now(), "session": sid, "text": d.get("prompt", ""),
-                               "prev_assistant_question": last_assistant_question(d.get("transcript_path"))})
-        n = next_n() - 1
-        print("OWNER PROMPT %d recorded (use --prompt %d to bind a command to it)" % (n, n))
-        for l in queue_lines():
-            print(l)
+        _record(d, sid)
     except Exception as e:  # noqa: BLE001 - record/display only: never block the owner
         try:
             C.alarm("owner_hook", "hook error %r" % e)
@@ -231,7 +287,7 @@ if __name__ == "__main__":
         print(__doc__)
         sys.exit(0)
     if a[0] == "--hook":
-        sys.exit(hook(sys.stdin.read()))
+        sys.exit(hook(sys.stdin.read(), chat="--chat" in a))
     if a[0] == "--queue":
         print("\n".join(queue_lines()) or "QUEUE EMPTY")
         sys.exit(0)
