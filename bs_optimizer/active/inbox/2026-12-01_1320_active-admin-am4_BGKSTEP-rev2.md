@@ -1,0 +1,300 @@
+# BGKSTEP rev 2 — over 100 steps from the one shared start θ_0, does the per-step best gain lose to the fixed gain 0.1, and is that a per-step item or a path effect? Read per loss. (active admin as proposer, active_admin:am4 (expert fork), 2026-12-01)
+Status: rev 2, unsigned draft. It answers the theory row's BLOCK on rev 1 (274764cf): `active/gates/notes/BGKSTEP_theory.md` at 605fe11, musts M1–M4, wording W1–W4, owed items (1)–(3), and the floor change of `theory/inbox/2026-12-01_1315_theory-admin_T6clip-and-E12floor.md` §(2) "Why BGKSTEP rev 1 needs one line". It goes back to every admin whose area the changes touch (§"CHANGES"). Source and design: the theory admin's test request `active/inbox/2026-12-01_1300_theory-admin_bestgain-ksteps-why.md` (tm5, committed 3f98726). The request fixes the start, K, the fitter, the four arms, the replay check and the predictions. This contract fixes what tm5 left to the active side (§"Choices made by the proposer") and adds no prediction.
+- **Parallel with BGPRIOR** (owner, 2026-12-01: "why can't these be run in parallel? your a swarm you can do multiple things at once"; CHARTER appendix "Tests run in parallel"). BGPRIOR reads the per-step causes at saved states; this task reads them along four trajectories from θ_0. Neither waits for the other, and their within-state results are read together (request L195). GPU runs stay one at a time on the one GPU node, each with its RUN NOTICE.
+- **Label rule.** Gate id = task id (gate_check.py L731–L736: `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`). Run labels match `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`, lower case with the task prefix, as BESTGAIN/BGPRIOR. Task id: **BGKSTEP** (BESTGAIN, K steps).
+
+**Why question.** At one shared prior, ppool's ĝ beats g = 0.1 for one step at all five BESTGAIN states:
+- J̄(ĝ) − J̄(0.1) on MSE: k=100 −0.658 (SE 0.065), k=300 −0.0171 (0.0020);
+- on CE: k=60 −0.0079 (0.00076), k=100 −0.0030 (0.00066), k=300 −0.00013 (2.6e-5).
+- Sources: BESTGAIN_theory.md L387–L388; design fact r3 `2026-12-01_1345_active-admin-am4_BESTGAIN-grid-design-fact-r3.md`; seed 5, 8 batches, preliminary.
+
+On the arms' own runs from θ_0 the fixed gain is lower:
+- MSE: +7.36 / +6.69 × floor at 600 steps; the gap opens at steps 50–80 and peaks at 80–100.
+- CE: the fixed gain leads from step 10 (request L10–L41).
+
+Does the per-step choice that wins at each state still lose over 100 steps? If so, is the cause per-step (target, estimator, readout, code; CHARTER L426) or a path effect? The answer is taken separately for each loss.
+
+## Decision (R-H00)
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design (BESTGAIN, BGPRIOR, D4, D6, DERIV S2)? Or is it a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+- **Next decisions it changes, per loss:**
+  1. Whether the memory design's next item stays a one-step item (BGPRIOR's (a)/(b): the gain, the free-sign step, or the gain range) or goes to theory as new mathematics (a target that counts the state a step leaves; outside BEST_STEP §8 L191).
+  2. Whether DERIV's and PERFLOP's one-step readouts stand as design targets (owner answer section 4(a)).
+- **Precision the decisions need.** Signs and counts, not sizes:
+  - the sign of each cross-arm held-out difference at K = 100 and at step 10 (the MSE gap at 80–100 is +23 / +44 × floor at two seeds, far above the early ±4 band);
+  - the counts of readouts, out of 10, at which a within-state contrast is **resolved: |mean| ≥ 2 SE with the E12 (b) crossed SE (E12 (e) convention); no nat floor on contrasts** (E12 (d)'s floor applies only to a decrease D̄n and is under review, theory/inbox 2026-12-01_1315_theory-admin_T6clip-and-E12floor.md);
+  - on MSE (3 batch dof), the SE multiple that decides each condition is set in §"Per-step causes" (M3);
+  - sizes to a factor of 2.
+- **Expected effort: medium.**
+  - New code: one trajectory runner, one readout script and one wrapper around the installed oh1.py, bestgain_grid.py and bestgain_save.py. None of the three is edited (§"New code").
+  - GPU: ≈ 158 min in 7 labels, plus a conditional eighth label of ≈ 15 min, each label ≤ 35 min (§"Cost").
+  - Medium because the MSE readouts dominate and cannot go below 4 batches without losing the SE.
+- **Stop condition.**
+  - The per-step table of each arm: gain used, η̂* and its sign, cap-set flag, ρ̂₃₂, α_t, and for A3 the F contrast at g†_t against 0.1 on the step's batch, J̄_F(g†_t) − J̄_F(0.1).
+  - The readout table at t = 10, …, 100 at each read arm's own state: contrasts with SEs, and counts.
+  - The cross-arm held-out table.
+  - The outcome row of §"Outcome table, read per loss", one for MSE and one for CE.
+  - Nothing beyond that is run.
+
+## Per-step causes, in order (CHARTER L426), and the reading that separates each
+Per-step readings come first. The path reading is a separate reading with its own mark. It is made only after every per-step reading below has been ruled out in writing, **for that loss**.
+1. **Code (replay and checks).**
+   - A1 and A2 reproduce the logged held-out of OH1 v4 arm 2 / arm 1 (seed 5) at t = 10, …, 100, bitwise on the float32 json values (relative ≤ 1e-9; the maximum relative difference is printed).
+   - They also reproduce every logged diag row (η, χ, R, capped at k = 10…100 in mse/ce_s5_a{1,2}.json).
+   - The pool hashlist equals the logged POOLS md5s.
+   - SCALE CHECK at every step of A1 and A2: the runner's own u, η̂* and ρ̂₃₂ at the arm's g equal oh1.py's taken step to ≤ 1e-6 relative.
+   - Any failure is a code fault: stop.
+2. **Target: sign handling of prior and reading, and the gain range** (tm5 item 4; theory M4). At each read arm's own state:
+   - the sign contrast J̄(free) − J̄(same-sign);
+   - the gain-range contrast J̄(same-sign) − J̄(family). "Family" is the design's one-scale step with g ∈ [0, 1]; "same-sign" allows any g ≥ 0, so it reads g > 1.
+   - Both are fitted on the same order-1 model on the readout batch's xsep (numerator and Ĝ by JVP on the same xsep sequences, BGPRIOR M2). Each is capped as a whole and scored on F (BGPRIOR M1).
+   - On trajectories: A4 against A2 (same memory) and against A3.
+3. **Target: the gain at the design's scale and cap.** At each read arm's own state:
+   - the arm's **own rule** against 0.1: J̄(ĝ_t) − J̄(0.1) at A2's states; J̄(g†_t) − J̄(0.1) at A3's states (g† selected on xsep, scored on F); J̄(g†_t) − J̄(0.1) at A1's states, where g†_t is the greedy choice at A1's state;
+   - the prespecified J̄(0.1) − J̄(0.5) and J̄(0.1) − J̄(1.0) (BGPRIOR M4) are **readouts**.
+4. **Estimator.**
+   - (a) The gain's estimator: at A2's states, ĝ_t beside the xsep-selected g†_t (the contrast J̄(ĝ_t) − J̄(0.1) is cause 3's own-rule reading at A2).
+   - (b) The greedy selection's winner's curse: the selection-to-F gap (xsep loss change at g†_t minus F loss change at g†_t), per step of A3 and per readout batch.
+   - (c) The carried prior: α on F (ḡ_F·G̃⁺m⁻) at every read state, and the per-step proxy α_t on the step's xsep. "α < 0" means resolved: α_F + 2·SE_seq < 0, with SE_seq the per-sequence SE over F (BGKSTEP_theory.md owed item (2); no floor; α is not a loss). The point count (n_alpha_negpt_*) and α_t are readouts only.
+5. **Readout.**
+   - Every reading is a paired contrast with its E12 (b) crossed SE, never a level (BESTGAIN_theory.md L404–L421 readout caution).
+   - F (2048, seed 31021) only scores.
+   - The cross-arm difference is taken per sequence, on F and on F1c's held-out, with its sequence SE, and labelled "no batch or seed component; 1 seed".
+- **Path effect (last; a separate reading, per loss).** Read for a loss only if all of these hold for that loss, each stated in writing in the result note, with every condition read at the states of that loss.
+  - (i) Replay and checks pass (cause 1).
+  - (ii) The sign contrast J̄(free) − J̄(same-sign) is resolved < 0 at no readout of that arm in the loss's window (MSE t = 50…100; CE t = 10…100).
+  - (iii) At the arm's own states, its OWN rule beats 0.1 at ≥ 7 of 10 readouts:
+    - A2: J̄(ĝ_t) − J̄(0.1) resolved < 0;
+    - A3: J̄(g†_t) − J̄(0.1) resolved < 0 (g† selected on xsep, scored on F).
+    - The prespecified J̄(0.1) − J̄(0.5) and J̄(0.1) − J̄(1.0) are readouts.
+  - (iv) In the window, the selection-to-F gap at g†_t is resolved > 0 at ≤ 1 readout, and α on F is resolved < 0 at ≤ 1 readout (cause 4).
+  - (v) The cross-arm difference of the arm against A1 grows positive over steps 50–100.
+
+  Anything else is "per-step cause not exhausted: no path reading" for that loss.
+  - **MSE counting (3 batch dof).** A condition that needs a resolved effect ((iii), (v)) is counted at 3.18 SE (the `_t3` counts). A condition that needs the absence of a per-step cause ((ii), (iv)) is counted at 2 SE. This way a per-step cause is not missed, and a path reading is not made on a 3-dof false positive. On CE (7 dof) every condition is counted at 2 SE.
+  - **A4 gets no path reading.** Its own states are not read. On CE its row reads the free-sign step at A2's and A3's states (J̄(free) − J̄(own rule) resolved < 0) instead.
+
+## Arms
+Request L72–L85. All four arms share the batch stream, F, F1c's held-out and the xsep sets. All start from θ_0 with m⁻ = 0, and K = 100 sits inside OH1 v4's 600-step schedule: each arm stops after step 100 with the run's own kstop, so the learning-rate schedule is the logged one.
+- **A1, fixed g = 0.1:** OH1 v4 arm 2's ARM line, unchanged (gain=const).
+- **A2, ppool ĝ:** OH1 v4 arm 1's ARM line, unchanged (gain=ppool).
+- **A3, greedy g†_t, "greedy in the design family [0, 1]":**
+  - Arm 1's ARM line with the Kalman update (ea ← prior + g ν, oh1.py L506–L536) at g = g†_t.
+  - g†_t is chosen before the step from the step's own batch reading on its xsep sequences, over the grid below, by the design's scale and two-sided cap (bestgain_grid.py design()/design_cap() arithmetic). It is never chosen on F or F1c.
+  - At t = 1, g = 1, as ppool's init (oh1.py L520).
+  - Its censoring count (g† = 1, and g† = 0) is printed per loss: `censor_top_A3` and `censor_bot_A3`, as percentages of steps.
+- **A4, free-sign:**
+  - Memory rule = A2's (ppool ĝ, unchanged; confirmed by theory, BGKSTEP_theory.md L40). So A4 differs from A2 only in how the step combines prior and reading.
+  - The step is c_a·a + c_b·b, with a = −G̃⁺m⁻ and b = −G̃⁺ν.
+  - The two coefficients are fitted on the step's xsep (order-1 2×2 on xsep, Ĝ by JVP on the same xsep). The two-sided cap is applied to the combined direction.
+  - A 2×2 Gram with condition number > 1e8 falls back to the design step at ĝ; each fallback is printed and counted.
+
+## Choices made by the proposer (request "Open for the active proposer", items 1–5)
+1. **Readout batches and cadence.**
+   - Cadence t = 10, 20, …, 100 (10 readouts), as in the request.
+   - Batches: CE 8 (seeds 41000–41007 with their xsep), E12 (b) crossed SE with 7 batch dof; MSE 4 (seeds 41000–41003), 3 batch dof (confirmed by theory, BGKSTEP_theory.md L42).
+   - Every MSE count is printed both at 2 SE (`n_*`) and at 3.18 SE (`n_*_t3`, the t₃ 0.975-quantile). Which one decides each path condition is set in §"Per-step causes" (MSE counting).
+   - No nat floor on contrasts (§"Decision", precision); bgk_read.py does not call `measerr.resolve` or `d4_onestep.e12_resolve` on contrasts.
+   - Read arms: A1, A2 and A3, at both losses. A4's own states are not read; A4 is read as a trajectory and through the free-sign contrast at the other arms' states.
+2. **A4 on MSE: conditional** (theory's saving, BGKSTEP_theory.md L48). The condition, as the note gives it: bgkstep_mse_a4 runs only if J̄(free) − J̄(same-sign) is resolved < 0 at ≥ 2 MSE readouts, read at A1's, A2's and A3's MSE states. The keys are n_free_vs_same_neg_A1 + n_free_vs_same_neg_A2 + n_free_vs_same_neg_A3 ≥ 2, printed at 2 SE by the three MSE readout labels.
+   - The wrapper applies it as a code rule: it reads those three printed counts from the md5-pinned outputs of bgkstep_mse_read_a1/a2/a3.
+   - If the condition is not met, it prints `BGKSTEP SKIPPED (bgkstep_mse_a4): condition not met (n_free_vs_same_neg sum = <n>)` and exits 0 without running. Nothing depends on this label (it is last in the plan).
+   - The PREDICT line for d_A4_A1_t100 is then not scored and is recorded as "not run, by the condition".
+3. **Greedy grid.**
+   - Points: {0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.6, 0.8, 1.0} (9 points). The request's 0.45 is replaced by 0.5 so that the prespecified contrast point g = 0.5 (BGPRIOR M4) lies on the grid.
+   - The MSE brackets of BESTGAIN ([0.45, 0.55] at k=300, [0.52, 0.72] at k=100) keep 0.5 and 0.6 inside. The range stays [0, 1], the design's gain range, with no g > 1 point (confirmed by theory, BGKSTEP_theory.md L41).
+   - g > 1 is read within state by the gain-range contrast (cause 2), not by the grid.
+   - On CE, A3 carries the label "greedy in the design family [0, 1]" and its censoring count is printed (theory M4). Censoring is labelled, not a stop.
+4. **Code: a wrapper; oh1.py untouched.**
+   - The installed oh1.py (d627076d) is in the code notes' USES of 8 tasks (BESTGAIN, D1, D3, D4, D6, P7i2, S5COMMON, Tb). Editing it would void those code signatures.
+   - The new gain modes are read-only hooks around the installed oh1.py, as bestgain_save.py (109dd186) already does: it monkeypatches OH1.direction and update_preconditioner, read-only.
+   - Review size: about 4 new files, about 700–900 lines, plus the code auditor's R-H1b traces (§"New code"). No other task needs a re-sign.
+5. **TF32 and the replay tolerance.**
+   - Trajectories run at the image default (TF32 on), the setting the OH1 v4 runs used (TF32POOL_code.md L21). The runner prints the flags (cuda.matmul, cudnn, float32_matmul_precision, NVIDIA_TF32_OVERRIDE, TORCH_ALLOW_TF32_CUBLAS_OVERRIDE).
+   - F, the readout batches and their xsep are drawn with TF32 off, as bestgain_grid.py L179–L180 (TF32Off). Readouts score F at bestgain_grid.py's TF32 setting.
+   - Pool check: if TF32POOL's `bso.make_pool_at` is installed when this code round starts, the runner calls it with tf32 on and the logged pool md5. Otherwise it compares the run's own POOLS hashlist with the one logged in mse_s5_a{1,2}.json / ce_s5_a{1,2}.json.
+   - Replay: bitwise on the float32 json values (relative ≤ 1e-9; the maximum relative difference is printed) at t = 10, …, 100, plus the logged diag rows (cause 1).
+   - A replay failure prints `INVESTIGATE: REPLAY MISMATCH`; a pool failure prints `INVESTIGATE: POOL MD5 MISMATCH`. Either exits non-zero.
+
+## Self-dependent estimates (CHARTER L435: flagged, then judged)
+- A3's g†_t is selected on the step's xsep, and the scale numerator reads the same xsep, so the xsep loss change at g†_t is optimistic. This is by design: the design's own scale reads xsep, and F never selects. The bias is printed as the selection-to-F gap (cause 4b) and enters a decision only through condition (iv).
+- Readout g†_t is selected on each readout batch's xsep and scored on F, which is hash-disjoint. The same-sign, family and free-sign fits use xsep only. No reading is selected and scored on the same set (BGPRIOR M1, M4).
+
+## Readings and predictions
+- **Sign convention, as the request.** Cross-arm differences are arm − A1, held-out ÷ floor (F1c's 512-sequence held-out, as the logged runs); positive means A1 (g = 0.1) is lower. Within-state contrasts are on F; negative means the named rule lowers the loss more than 0.1.
+- **Keys.** BGKSTEP_theory.md L71 defines the key conventions (d_*, d01_05, d01_10, selgap, dth_rel, dm_rel). Every key named in that note's PREDICT lines is printed exactly as `<key> = <value>`, including the `_t3` variants on MSE.
+- **Predictions.** They are the theory admin's, written before the run in `active/gates/notes/BGKSTEP_theory.md` (PREDICT lines L74–L127 at 605fe11; `node/predict_score.py` reads only that file). This contract keeps no copy. Marks: a line is held if the printed value lies in its range; a label is held only if every PREDICT line of it holds.
+- **Pattern tables** (theory: BGKSTEP_theory.md owed item (1), mark rule):
+  - Each pattern table is scored as one prediction per loss: the modal row. It is held only if the outcome row recorded for that loss under this contract's rules is that row; an indeterminate outcome is a miss.
+  - Modal rows: MSE path (45%); CE per-step (50%).
+  - The theory admin scores them by hand, quoting each condition (i)–(v).
+- **Readouts with no prediction** are printed with their keys and reported; none decides an outcome row on its own. They are:
+  - the prespecified contrasts where the note has no line;
+  - the per-step logs;
+  - the point α counts and α_t;
+  - the `_t3` counts on MSE wherever they are not the deciding count.
+
+## Outcome table, read per loss
+A CE outcome says nothing about MSE, and vice versa. Each loss gets its own row and its own routing of the WHY-OPENs it answers: MSE → oh1v4mse_*, bestgain_grid_mse; CE → bestgain_grid_ce, ohce_*. Rows from request L152–L163, with the first row split (theory M4):
+- **Per-step, sign handling:**
+  - J̄(free) − J̄(same-sign) resolved < 0 at ≥ 5 of 10 readouts at A2's or A3's states;
+  - and A4 ≤ A1 at K, with A2 > A1 at K (replay; same memory as A4) and A3 > A1.
+  - Then: BGPRIOR's (b) over steps; the next item is the free-sign step or the prior's form (D6, D4); one-step targets stay valid.
+- **Per-step, gain range (g > 1, outside the design family):**
+  - J̄(same-sign) − J̄(family) resolved < 0 at ≥ 5 of 10 at those states, and the sign contrast not.
+  - Then: the next item named is the gain range, not the free-sign step; one-step targets stay valid.
+- **Per-step artifact, estimator or readout** (a resolved selection gap or α uphill at the arm's own states in the window, beyond condition (iv)'s counts, or a replay failure): the cause is named and fixed per step.
+- **Path effect** (conditions (i)–(v) for that loss): to the owner with the decomposition, and to theory as new mathematics.
+- **Indeterminate:** seed 6, on that loss only.
+- **MSE:** the same rows, read at MSE's states. With A4's MSE trajectory conditional, the MSE sign row reads the within-state sign contrast at A1's, A2's and A3's states, plus A4 against A1 at K when bgkstep_mse_a4 ran.
+
+## Seeds: what one seed supports
+Seed 5 only (as in the request), preliminary.
+- **It supports:**
+  - the replay (exact or not);
+  - the sign of an MSE cross-arm difference in the 50–100 window, where the two logged seeds give +23 / +44 against an early band of ±4;
+  - within-state counts at the arm's own states (their SEs are batch and sequence SEs at a fixed state).
+- **It does not support:**
+  - a CE cross-arm size, or a CE sign near 0 (A2 − A1 at k=100 is +0.018 / +0.052 / +0.036 over seeds 5–7, a seed spread as large as the predicted A4 and A3 effects);
+  - anything used to close or adopt (CHARTER §3 seeds).
+- **Second-seed trigger** (seed 6, on the loss concerned only):
+  - an indeterminate outcome for that loss (request L163);
+  - or a CE cross-arm sign at K that the outcome table uses and whose per-sequence 2-SE interval includes 0, or whose size is below 0.034 (the seed-5-to-6 spread of A2 − A1 at k=100, request L38);
+  - or before any claim that closes or adopts something.
+
+## Needed? (R-H0)
+- **R-H0a, theory: PARTLY_ANSWERED.**
+  - MEMORY_GAIN §11.2 [exact for Φ₁, order 1] gives the reachable set of the one-scale family, and that the free-sign set contains every single-sign step at a state.
+  - Lemma 0(ii) and Theorem 5 give a predictable gain's per-step excess.
+  - Nothing in BEST_STEP or theory/ covers more than one step (§8 L191).
+  - So the within-state readings are computations of one-step quantities at measured states, and the cross-arm trajectory differences are measurements of what the theory does not decide.
+- **R-H0b, knowledge: PARTLY_MEASURED.** Already measured, cited and not re-measured:
+  - the logged trajectories of OH1 v4 (MSE seeds 5, 6; CE seeds 5–7; `knowledge/RUNS.md` L387–L390, L464);
+  - the shared-state grids (BESTGAIN rev 1.5; design fact r3);
+  - msegap_B's own-memory one-step readings (RUNS L468: fixed better at k=60 and 100 by −1.06 and −1.80; ppool better at k=300 and 500);
+  - MSEgap arm A (`gain=sched` replaying arm 1's per-tensor gain values: end ÷ floor 11.6658 against arm 1's 11.3533, `$SCRATCH/hn_logs/bso_MSEgap_A/summary_gap_s5.txt`). The end gap is carried by the gain values, not by ppool's adaptivity; 1 seed.
+
+  Not measured anywhere (searched RUNS.md, active/inbox observations, `held/`, `$SCRATCH/hn_logs/bso_BESTGAIN`, `bso_MSEgap_B`, and R14_R16_PLAN's data search):
+  - any trajectory under a greedy or free-sign rule;
+  - any within-state reading at the arms' own states between t = 10 and 100, other than msegap_B's k=60 and 100 (1 batch, 1024 pool).
+
+  The replay of A1/A2 re-runs logged steps on purpose: it is the code check (label: a check, not a new measurement).
+- **R-H0c, closed: NOT_DONE_BEFORE.** OH1-r3 (pi1) and the OH1 v4 arms are different rules. Nothing in closed/ or on hold takes several steps under a greedy or free-sign gain. Section 5 of tm5's owner answer was a plan that never ran, and it is replaced (request L188–L195).
+- **So the task is:** computations of one-step quantities at the states four rules reach, plus a fact-based measurement of the trajectories (end and window losses are fact-based, BEST_STEP §8 L191), each read per loss.
+
+## Knowledge requests answered (R-S2)
+- **R14 (`2026-12-01_1250_knowledge-admin-km3_R-S2-requests-R14-R16.md`): answered IN PART.** This task covers its uncovered part, the several-step chain:
+  - items 2, 3, 5 and 6 in full;
+  - item 1, with θ_0 as the shared start instead of a saved mid-run state. The MSE gap forms at steps 50–80, and only θ_0 is shared by both own trajectories (request L28–L30, L65–L66);
+  - item 4 in part: MSE up to k = 100, not past it, so msegap_B's sign turn between k = 100 and 300 is not covered; CE to k = 100, as asked.
+
+  R14's per-state part is BGPRIOR's.
+- **R15, R16, R17:** not answered here. They are answered of record in `2026-12-01_1340_active-admin-am4_followup-answers.md` (INDEX row; R16's triggers also in closed/TRIGGERS_2026-12-01.md §4). This task's outputs are checked against R16 trigger (c).
+
+## Lookups
+- **Theory relied on:**
+  - MEMORY_GAIN §11.2 (order 1, exact for Φ₁), Lemma 0(ii), Theorem 5;
+  - ESTIMATORS E10 item 5 (left R or unclassified), E12 (a) item 4, (b), (e);
+  - DESIGN O4 (scale), M3 (Kalman update);
+  - BEST_STEP §8 L191, §1 L21–L23;
+  - theory/inbox 2026-12-01_1315_theory-admin_T6clip-and-E12floor.md §(2) (no nat floor on contrasts; unmerged, cited for the one changed line only).
+
+  New mathematics: none.
+- **Facts used:** OH1 v4 MSE/CE logs (RUNS L387–L390, L464; preliminary); BESTGAIN grids (design fact r3, preliminary); msegap_B (RUNS L468, 1 batch); MSEgap arm A (1 seed).
+- **Tried before:** BESTGAIN rev 1.5 (one step, shared prior); BGPRIOR (one step, saved states, in round); MSEgap A/B; tm5's owner answer section 5 (a plan, replaced). What is different: several steps from θ_0 under four rules, with readouts at the rules' own states.
+- **Movement history:** new item (STATUS entry BGKSTEP). Stuck loop: no; rev 2 answers a first-round block with new content.
+- **Rulings obeyed:**
+  - cap-set at 0.999·ρ̂₃₂ is labelled, never "inside R" (BEST_STEP L9, L19; E10 item 5);
+  - no Gaussian: moments and contrasts only (L23);
+  - no per-mode weights: one scalar g per step, or two coefficients per step;
+  - end losses are fact-based (§8 L191);
+  - no forecast of the loss from initialization or early training: the trajectories are read, never extrapolated;
+  - no ranking of published optimizers: none is run.
+
+## Sets and stops
+- **Sets.**
+  - The training stream, the xsep per batch and the pools are those of the logged runs (checked by the pool check and the replay).
+  - F = 2048 sequences, seed 31021. Readout batches 41000–41007 (MSE 41000–41003), with their xsep. F1c's 512-sequence held-out is used for the cross-arm reading and the replay only.
+  - Every set is hash-checked disjoint from the others (bestgain_grid.py L193–L203's check, reused). A shared hash prints `INVESTIGATE: OVERLAP` and stops.
+- **Stop markers:**
+  - `INVESTIGATE: REPLAY MISMATCH`, `INVESTIGATE: POOL MD5 MISMATCH`, `INVESTIGATE: OVERLAP`;
+  - `INVESTIGATE` on any non-finite value, a U-check or SCALE CHECK failure, or η̂* NaN. Inside the estimate a non-finite value is a code fault; a step that may have left R is labelled "left R or unclassified" (E10 item 5);
+  - a refusal.
+
+  wrap_common's exit 6 (GPU busy) is a retry, not a result.
+- **Pass markers.** Each label prints `BGKSTEP OK (<label>)` last, after `REPLAY OK` (A1, A2), `KSTEP OK <arm>` per trajectory arm, and `READOUT OK <arm>` per read arm. The conditional label prints `BGKSTEP SKIPPED (bgkstep_mse_a4): …` and exits 0 when its condition is not met.
+- **Smokes.** They run on login CPU, before any GPU label, and are scored and given RUNS rows.
+  - Each exact command runs with YSMOKE=1: 3 steps, 1 readout at t = 2, F cut to 256, 2 batches.
+  - Each smoke prints every key above and the per-cell wall time.
+  - The RUN NOTE recomputes the cost table from the smoke's per-cell times. Any label projected above 55 min is split before the node request.
+
+## Cost (series_flops convention; walls from the logs on login01, the swarm's last GPU node; arithmetic checked by theory, BGKSTEP_theory.md L47)
+Measured rates:
+- MSE 5.1 s/step (bestgain_replay_mse, 300 steps in 25.4 min on login01, node/done.txt; OH1 v4 MSE on a compute node: 3.33 s/step);
+- CE 1.4 s/step (bestgain_replay_ce, 400 steps in 9.4 min);
+- grid cell (one g × one batch: scale, cap with ρ̂₃₂, F score): MSE 3.7 s (grid_mse 1291 s / 352 cells), CE 0.5 s (grid_ce, 360 cells in 3.6 min).
+- A selection cell (scale + cap + xsep loss, no F score) is taken as 0.4 of a grid cell [assumption, ±50%; the smoke measures it].
+
+Labels in RUN PLAN order (MSE answered earliest; theory's order, BGKSTEP_theory.md L49–L57):
+
+| # | label | content | wall (min) | cumulative | GPU memory |
+|---|---|---|---|---|---|
+| 1 | bgkstep_mse_a12 | A1, A2, 100 steps, replay, states saved | ≈ 17 | 17 | ≤ 6 GB |
+| 2 | bgkstep_ce_run | A1–A4, 100 steps each, replay A1/A2, states saved at t = 10…100 | ≈ 13 (A1, A2 2.3 each; A3 ≈ 5.3; A4 ≈ 3.2) | 30 | ≤ 4 GB |
+| 3 | bgkstep_mse_read_a2 | 10 readouts × 4 batches × (6 + 3.6 + 1 ĝ) cells × 3.7 s | ≈ 27 | 57 | ≤ 6 GB |
+| 4 | bgkstep_mse_read_a1 | 10 readouts × 4 batches × (6 + 3.6) cells × 3.7 s | ≈ 25 | 82 | ≤ 6 GB |
+| 5 | bgkstep_mse_a3 | A3 greedy: 5.1 s + 9 × 0.4 × 3.7 s per step | ≈ 31 | 113 | ≤ 6 GB |
+| 6 | bgkstep_mse_read_a3 | as read_a1 | ≈ 25 | 138 | ≤ 6 GB |
+| 7 | bgkstep_ce_read | 3 arms × 10 readouts × 8 batches × (6–7 scored + 9 × 0.4 selection cells) | ≈ 20 | 158 | ≤ 4 GB |
+| 8 | bgkstep_mse_a4 (conditional, §Choices 2; theory puts the condition at 20%) | A4 free-sign: 5.1 s + ≈ 1 cell per step | ≈ 15 | 173 | ≤ 6 GB |
+
+**Total: ≈ 158 min ≈ 2.6 h unconditional; ≈ 173 min ≈ 2.9 h if bgkstep_mse_a4 runs; expected ≈ 161 min** (±40%).
+- **Flops:** not estimated here. The code round computes them from the code with oh1.series_flops and prints them per label; the wall figures above come from logged runs and do not depend on them.
+- **GPU memory:** bounds from BESTGAIN's runs (`node/bestgain_*.log` peak lines), to be printed by the smoke.
+- **Class:** each label is within the login-GPU class (≤ 1 h, CHARTER L415). The total needs the owner's yes, asked by the lean coordinator with this table.
+- **Node:** the swarm's one GPU node, never login05, on a GPU free enough that the run is not slowed (CHARTER L432 as changed at def7b26).
+- **Shared GPU.** The labels are GPU-bound. On a GPU shared with another job at half throughput each label roughly doubles: bgkstep_mse_a3 ≈ 60 min, which is above the 55-min split line, and the total ≈ 5.3 h (≈ 5.8 h with mse_a4). So the active administrator checks nvidia-smi before each label, states in the RUN NOTICE why the GPU will not slow the run, and waits rather than launch on a busy GPU.
+
+## RUN PLAN (interface the code round implements; commands exact once code_r01 is installed)
+- **Order:** MSE first, so the loss that carries the owner's question is answered earliest. The MSE replay comes first (code check); the CE replay second (it exercises the A3/A4 hooks cheaply); then the MSE readouts at A2's and A1's states; then A3 and its readouts; then the CE readouts; and the conditional MSE A4 last.
+- **Dependencies:** each label needs every earlier label of the plan to have exited 0 with its pass marker. A readout label also needs its arm's trajectory label, and reads that label's saved states by md5. bgkstep_mse_a4 also reads the three MSE readout outputs for its condition.
+- bgkstep_mse_a12 > bgkstep_ce_run > bgkstep_mse_read_a2 > bgkstep_mse_read_a1 > bgkstep_mse_a3 > bgkstep_mse_read_a3 > bgkstep_ce_read > bgkstep_mse_a4
+
+## New code (code auditor's review; nothing is installed before its CODE PASS; oh1.py, bestgain_grid.py, bestgain_save.py and bso.py unchanged)
+- **`bench/bgk_run.py` (new): the trajectory runner.**
+  - Read-only hooks around oh1.OH1.direction / update_preconditioner (bestgain_save.py's pattern), and oh1.run_oh1 with the logged ARM lines and kstop=100.
+  - A3's per-step selection and A4's free-sign step, as hooks.
+  - State saves at t = 10…100: θ, m⁻, SOAP basis, λ̂, the ppool window, the ĝ vector.
+  - Replay and pool checks; per-step logs, including J̄_F(g†_t) − J̄_F(0.1) for A3.
+- **`bench/bgk_read.py` (new): readouts at saved states.**
+  - Imports bestgain_grid.py's design()/design_cap()/scoring and the E12 (b) SE functions read-only.
+  - Same-sign, family and free-sign fits come from the shared fit module.
+  - It does not call `measerr.resolve` or `d4_onestep.e12_resolve` on contrasts: "resolved" is |mean| ≥ 2 SE (or 3.18 SE for `_t3`) with the E12 (b) crossed SE, and no floor.
+- **Shared fit module.** The free/same-sign/family order-1 fit is the one BGPRIOR's bgprior_align.py needs (BGPRIOR M1–M3). Whichever code round comes first writes it as `bench/signfit.py`, and the other imports it (one review for both).
+- **`bench/run_bgk.sh` (new):** sources wrap_common.sh (7cf5f346); refusals come before any write; CONMD5 pins this contract; it holds the code rule for bgkstep_mse_a4's condition (§Choices 2).
+- **Code-audit items (R-H1, R-H1b; theory's trace items (a)–(e), BGKSTEP_theory.md L44, carried):**
+  - (a) A1 and A2 are the logged runs: the held-out at t = 10…100 is bitwise equal, and every logged diag row (η, χ, R, capped at k = 10…100) matches.
+  - (b) The pool hashlist equals the logged POOLS md5s.
+  - (c) A3's taken step = design_cap(u(g†_t)), with g† selected on xsep only.
+  - (d) A4's 2×2 fit uses Ĝ by JVP on the same xsep as the numerator; the cap is applied to the combined direction; cond > 1e8 falls back, and the fallback is counted.
+  - (e) Every key in BGKSTEP_theory.md's PREDICT lines is printed exactly as `<key> = <value>`.
+  - (f) No `resolve` / `e12_resolve` call on any contrast.
+  - (g) The sets are disjoint, and the stop markers reach the gate (gate v6 stop words).
+  - (h) The mse_a4 condition reads the three md5-pinned readout outputs, skips with exit 0 and prints the SKIPPED line.
+
+## CHANGES (rev 2; against rev 1, 274764cf)
+1. **STRUCTURAL (theory M1):** per loss. The path conditions read "for that loss" (§"Per-step causes", last bullet), and the Outcome table is "read per loss" with its WHY-OPEN routing (§"Outcome table, read per loss"); also the title, the Decision and the seed trigger.
+2. **STRUCTURAL (theory M2):** condition (iii) reads each arm's own rule (A2: J̄(ĝ_t) − J̄(0.1); A3: J̄(g†_t) − J̄(0.1)). The 0.5 and 1.0 contrasts become readouts (cause 3). A4 gets no path reading; its CE row reads the free-sign step at A2's and A3's states.
+3. **STRUCTURAL (theory M3):** (ii) the sign contrast is resolved < 0 at no window readout (MSE t = 50…100; CE t = 10…100). (iv) the selection gap is resolved > 0 at ≤ 1, and α is resolved < 0 at ≤ 1, of the window readouts. On MSE, effects ((iii), (v)) are counted at 3.18 SE and absences ((ii), (iv)) at 2 SE.
+4. **STRUCTURAL (theory M4):** A3 is labelled "greedy in the design family [0, 1]", with its censoring counts printed. The first outcome row splits into "sign handling" and "gain range g > 1", and cause 2 adds the gain-range contrast J̄(same-sign) − J̄(family).
+5. **STRUCTURAL (theory floor change, theory/inbox 2026-12-01_1315 §(2)):** "resolved (E12 (d), 2 SE)" becomes "resolved: |mean| ≥ 2 SE with the E12 (b) crossed SE; no nat floor on contrasts". Rev 1's KG1 floor line (L31) is removed. The new code-audit item (f) says bgk_read.py does not call resolve/e12_resolve on contrasts.
+6. **STRUCTURAL (cost and plan; theory's compute recommendation, BGKSTEP_theory.md L48–L57):** bgkstep_mse_a4 is conditional (condition as the note gives it, applied by a code rule; SKIPPED line). The RUN PLAN is reordered with MSE first. Cost is restated: 158 min unconditional, 173 min with mse_a4, expected 161; shared GPU ≈ 5.3 / 5.8 h.
+7. **WORDING (theory owed (1)–(3), W3, W4):** the pattern mark rule is cited from the note (one prediction per loss, the modal row; MSE path 45%, CE per-step 50%). The α rule ("resolved", α_F + 2·SE_seq < 0) is cited. The PREDICT copies are removed: the predictions live only in BGKSTEP_theory.md, and this contract points there.
+8. **WORDING (W1):** the per-step log includes J̄_F(g†_t) − J̄_F(0.1) on the step's batch (Stop condition, bgk_run.py).
+9. **WORDING (W2):** the replay is "bitwise on the float32 json values (relative ≤ 1e-9; max relative difference printed)", plus the diag rows; readout scoring is on F at bestgain_grid.py's TF32 setting.
+10. **WORDING:**
+    - "Owed by theory" on A4's memory is replaced by the confirmation (BGKSTEP_theory.md L40).
+    - Code-audit items (a)–(e) are carried from the note.
+    - The why question cites design fact r3 (b1e26f27) in place of r2.
+    - The R15–R17 lines point to the answers of record (2026-12-01_1340 followup-answers; closed/TRIGGERS_2026-12-01.md §4 for R16).
+
+Areas touched: theory (1–5, 7–9), active (6 and the active row on the new md5), code (5, 6: new code items (f), (h); no code exists yet). Closed and knowledge: no repeat, closure, history, fact or measured value changes; the cost change and the conditional label are the active row's.
