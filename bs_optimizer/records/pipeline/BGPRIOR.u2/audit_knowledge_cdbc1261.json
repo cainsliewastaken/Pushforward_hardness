@@ -1,0 +1,31 @@
+{
+ "task": "BGPRIOR.u2",
+ "contract_md5": "cdbc12613fcd44261888fa627ec9aae6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:36",
+   "problem": "A related saved reading is not cited: bso_BGKSTEP/bgkstep_mse_a12/out/steps_A2.json (md5 36b5528a0b64e4f39ea703e7e4dcfa81) holds alpha_t = 63.000 at k = 100, which by the contract's identity is step 99's end slope on state 100's 32 xsep sequences, about -0.578 beside -0.4712 on F. It does not split into N, C, R, K. The fact should set it beside S at k = 100.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:41",
+   "problem": "The remainder term is named R, the project's symbol for the region of convergence; rename it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:67",
+   "problem": "DF69 and DF74 (1 seed) read order-2 against order-1 line scales at OH1 v4 MSE states k = 100, 300 (step k, not k-1); they bear on the BGPU2_R_N prediction and are not cited.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:36",
+   "problem": "DF97.md L10 holds the k = 100 row only; the k = 300 row is L11.",
+   "must": false
+  }
+ ],
+ "job": "20261214-111112_BGPRIOR.u2_audit_af35",
+ "head": "8422e1ed",
+ "time": "2026-12-14T11:20:42",
+ "role": "knowledge"
+}
