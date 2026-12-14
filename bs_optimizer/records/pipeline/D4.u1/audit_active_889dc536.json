@@ -1,0 +1,26 @@
+{
+ "task": "D4.u1",
+ "contract_md5": "889dc5368a38a7632ceb1b49ff99dbbb",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:62",
+   "problem": "The statement to be merged requires stating each arm's step scale but not which scale is the target. It should say the target is s* (Proposition 5.10) estimated predictably, since s_b and c_u here are read on D (oracle).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:56",
+   "problem": "'D4.m1 is told' has no file yet. The closed audit's OWED line already tracks the real-loss replay at own scales.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:70",
+   "problem": "Lookups omits the reused saved results (bso_D4/onestep_r26/results.json) and the related active items D4.m1 and D4.u2.",
+   "must": false
+  }
+ ],
+ "job": "20261214-013653_D4.u1_audit_8fca",
+ "head": "f537a56",
+ "time": "2026-12-14T01:42:35",
+ "role": "active"
+}
