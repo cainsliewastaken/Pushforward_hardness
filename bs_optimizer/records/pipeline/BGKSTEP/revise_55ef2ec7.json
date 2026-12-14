@@ -1,0 +1,121 @@
+{
+ "task": "BGKSTEP",
+ "contract": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md",
+ "decision": {
+  "next": "Per loss: whether the memory design's next item stays a one-step item (gain, free-sign step, gain range, or the carried prior's form) or goes to theory as a new multi-step target; and whether the one-step readouts stand as design targets",
+  "precision": "signs and counts: sign of each cross-arm held-out difference at K=100 and step 10; counts out of 10 readouts of within-state contrasts resolved at 2 SE (3.18 SE for MSE path condition (iii)); sizes to a factor of 2",
+  "effort": "medium",
+  "effort_why": "one trajectory runner, one readout script and one wrapper with the installed scripts unedited; about 158 GPU-min in 7 labels plus a conditional 15-min label",
+  "at": 18
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 171,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:380"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 176,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF35.md:1",
+    "bs_optimizer/knowledge/facts/DF42.md:1"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 192,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "bgkstep_smoke",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= YSMOKE=1 ./run_bgk.sh bgkstep_smoke $SCRATCH/hn_logs/bso_BGKSTEP_smoke",
+   "minutes": 30,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "bgkstep_mse_a12",
+   "command": "YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a12 $SCRATCH/hn_logs/bso_BGKSTEP",
+   "minutes": 17,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgkstep_ce_run",
+   "command": "YDEV=cuda YLOSS=ce YSEED=5 ./run_bgk.sh bgkstep_ce_run $SCRATCH/hn_logs/bso_BGKSTEP",
+   "minutes": 13,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgkstep_mse_read_a2",
+   "command": "YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a2 $SCRATCH/hn_logs/bso_BGKSTEP",
+   "minutes": 27,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgkstep_mse_read_a1",
+   "command": "YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a1 $SCRATCH/hn_logs/bso_BGKSTEP",
+   "minutes": 25,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgkstep_mse_a3",
+   "command": "YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a3 $SCRATCH/hn_logs/bso_BGKSTEP",
+   "minutes": 31,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgkstep_mse_read_a3",
+   "command": "YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a3 $SCRATCH/hn_logs/bso_BGKSTEP",
+   "minutes": 25,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgkstep_ce_read",
+   "command": "YDEV=cuda YLOSS=ce YSEED=5 ./run_bgk.sh bgkstep_ce_read $SCRATCH/hn_logs/bso_BGKSTEP",
+   "minutes": 20,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgkstep_mse_a4",
+   "command": "YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a4 $SCRATCH/hn_logs/bso_BGKSTEP",
+   "minutes": 15,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:138"
+  }
+ ],
+ "job": "20261214-020005_BGKSTEP_revise_278b",
+ "head": "0953a43",
+ "time": "2026-12-14T02:02:53",
+ "role": "active"
+}
