@@ -1,0 +1,9 @@
+{
+ "run": "mop_diag_smoke",
+ "not_scorable": "code smoke at cut sizes (1 state, L = 64, 64 F sequences; the log says no value is read): it passed (exit 0, MOPD SMOKE OK, PROVENANCE UNCHANGED), but all four PREDICT lines name label mop_diag_ce, so no prediction is tested",
+ "predictions": [],
+ "job": "20261214-073839_A1.u2_score_judgement_8007",
+ "head": "48510175",
+ "time": "2026-12-14T10:34:23",
+ "task": "A1.u2"
+}
