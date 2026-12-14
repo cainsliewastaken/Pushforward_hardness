@@ -34,3 +34,29 @@ The active role either records the task as overtaken by d4_onestep_ce_r26 (throu
 bench_f1_smoke_cpu would end SMOKE OK (the same smoke without the new checks exited 0, d4_smoke_cpu_r26). One risk, not blocking: the check that the saved M's smallest eigenvalue equals targets.M_min_eigenvalue to rel 1e-10 is safe only if both use the same routine on the same matrix (L1161 uses eigvalsh on M_full).
 
 VERDICT (theory): block (R-H00)
+
+----
+
+# BENCH.f1: theory role audit of the revised contract (job 20261214-012515_BENCH.f1_audit_5eaf, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md, md5 ccbebe82feaaf0be28630f87c805a938 (checked on disk). Read only; no GPU, nothing run.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | The task is recorded as overtaken: nothing is installed and no run follows from this contract.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | It stays unscored (neither a hit nor a miss).
+
+This is the first of the two forms named under "What would pass" above (record as overtaken).
+
+- **R-H0p PASS.** No ruling of BEST_STEP §0-§1 or §8 is touched; the ratio is called a prediction, not a theory result.
+- **R-H00 PASS.** The contract proposes no run and no code. It closes a decision the run has already taken and says no decision reads the ratio.
+- **R-H0a PASS (not_answered is right).** Lemma 4.12(1) gives a scaling of expectations; the weighted traces at real states, with V built from D's inputs (Lemma 4.12(3)), are not decided by the theory.
+- **R-H1, R-H1b, R-H2, R-H2a, R-H3, R-H7: N/A.** No method, estimate or truncation is added or changed.
+- **R-H2b.** Agrees with D4_theory.md's score row: cell `check`, "not measured", not a hit or a miss.
+- **R-H6, R-H11, R-H14 PASS.** The record gives its reason, claims no measurement, and names a new task.
+
+Checked against files: done.txt L216 ($SCRATCH/hn_logs/node/done.txt: exit 0, 01:10:17-01:17:37); RUNS.md:557; the D4 contract run (c1c77993) lists tr Q_C and tr Q_Sigma as per-state prints at L22; the installed d4_onestep.py prints them only in the non-PD branch (now L1297-1298) and refuses a folder with results.json.
+
+Not recompute from saves: confirmed for the traces. The output folder also holds perseq_k<k>.pt, which the contract's product list omits; it stores per-sequence losses (L1312), not gradients, so it does not change the conclusion.
+
+Non-blocking: the line numbers L1071 and L1480-1481 are those of md5 29675253; the installed file is now 14a855ac (M_full L1078, refusal L1497-1498).
+
+VERDICT (theory): pass
