@@ -1,0 +1,15 @@
+{
+ "range": "f0458dae511f..99a474be7a0e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/d4_m1.py:315",
+   "problem": "A late state whose two-gain M is not positive definite counts for no side, so with one of the two readable states resolved above 0 the outcome reads B although the unread state could have made it A. The contract does not fix this case and the outcome line lists the unread state. At the next code change read it as indeterminate (smoke_d4m1.sh L143 asserts the present behaviour).",
+   "must": false
+  }
+ ],
+ "job": "20261214-024154_NONE_bench_review_d171",
+ "head": "99a474b",
+ "time": "2026-12-14T02:44:12",
+ "task": "NONE"
+}
