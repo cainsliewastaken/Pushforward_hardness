@@ -1,0 +1,27 @@
+{
+ "task": "Tb.u2.u2",
+ "contract_md5": "768d3f99e177e63a32902ed3539266e9",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u2.md:39",
+   "problem": "F3 for the Muon group is given as 1/106.7; the saved files give 2170.196/20.329 = 106.754, so 1/106.8.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u2.md:35",
+   "problem": "The 'unit output metric' is I on MSE and the centring matrix on CE. They differ in the constant-output direction. Putting MSE under the centring matrix could only lower its lambda_max and F3, so item 4's direction holds; the knowledge record should name both metrics.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u2.md:52",
+   "problem": "theta50 equals theta_min at k <= 128 in the H solves of both groups as well as in Hc for the Muon group, so the k = 64 rows' F1, q and the Muon group's F2 = 1.96 are smallest-Ritz-value readings at that degree. Item 4's statements also hold at k = 250, where no theta50 is theta_min.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-102658_Tb.u2.u2_audit_6af4",
+ "head": "d960c0cc",
+ "time": "2026-12-14T10:34:29",
+ "role": "active"
+}
