@@ -1,0 +1,61 @@
+{
+ "task": "BENCH.f1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md",
+ "decision": {
+  "next": "none: the task is overtaken (d4_onestep_ce_r26 ran before the fix); no install or run follows from this contract",
+  "precision": "none needed",
+  "effort": "small",
+  "effort_why": "a record only; no code and no run",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/active/gates/notes/D4_theory.md:421"
+   ]
+  },
+  "knowledge": {
+   "answer": "not_measured",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/active/gates/notes/D4_theory.md:561"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:19"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:13"
+  },
+  {
+   "finding": "knowledge.3",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:5"
+  },
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:5"
+  },
+  {
+   "finding": "theory.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:23"
+  }
+ ],
+ "job": "20261214-012244_BENCH.f1_revise_41bf",
+ "head": "3048b90",
+ "time": "2026-12-14T01:25:07",
+ "role": "code"
+}
