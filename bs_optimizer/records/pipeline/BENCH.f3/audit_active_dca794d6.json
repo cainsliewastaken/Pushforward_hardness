@@ -1,0 +1,31 @@
+{
+ "task": "BENCH.f3",
+ "contract_md5": "dca794d6d5eb91c6b6320ab1a0d2da84",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:21",
+   "problem": "'e6s_ce need not wait' and the State item 2 'GATE OK' are false since 460a53f reverted gate_check.py to rev7: the same read-only check now prints GATE REFUSED E6S (active note E6S_active.md is not committed at HEAD), exit 77. The launch decision is answered wrongly; the contract must state the revert and that E6S is held until rev8 returns.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:27",
+   "problem": "Change (a) edits pipeline_check, which is no longer in gate_check.py; the pending coordinator request (20261214-033142_BENCH.f3_followup_c11a) names it too. Carry the refusal into the returning rev8 before its delta review (with no sys.path line the bench import scan rejects), and correct the request; (b) in pipeline.py does not depend on rev8.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/node/swarm/pipeline.py:192",
+   "problem": "The E6S record still carries its 'until revise:' hold although the revision ran: the hold is cleared only on a new contract md5, and the revision kept ed29e98c. The coordinator should lift it when rev8 returns.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:35",
+   "problem": "Nothing mechanical tracks 'the finding stays open until (a) is committed' once the coordinator job is marked done; a TRIGGER or DEBT line would.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033201_BENCH.f3_audit_0112",
+ "head": "e0004d2",
+ "time": "2026-12-14T03:36:19",
+ "role": "active"
+}
