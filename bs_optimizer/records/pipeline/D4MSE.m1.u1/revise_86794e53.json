@@ -1,0 +1,70 @@
+{
+ "task": "D4MSE.m1.u1",
+ "contract": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md",
+ "decision": {
+  "next": "Whether a loss-weighted gain in the next derived memory-gain design needs a per-loss form or constant: it does not; it takes the same per-state quantities (n, M, h, c*) on both losses and keeps h",
+  "precision": "a factor of 2 (which factor of R carries the loss difference)",
+  "effort": "small",
+  "effort_why": "CPU arithmetic on arrays two runs already saved; part restated from run d4m1u1_split, DF63 and DF80; no run, no bench code",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:394",
+    "bs_optimizer/theory/THEORY.md:397",
+    "bs_optimizer/theory/THEORY.md:445"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF80.md:30",
+    "bs_optimizer/knowledge/facts/DF80.md:38",
+    "bs_optimizer/knowledge/facts/DF63.md:28",
+    "bs_optimizer/knowledge/facts/DF63.md:30",
+    "bs_optimizer/records/scores/d4m1u1_split.json:2"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_D4/onestep_mse_r1/results.json",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:27"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:25"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:14"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:27"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:27"
+  }
+ ],
+ "job": "20261214-061659_D4MSE.m1.u1_revise_53d1",
+ "head": "31e3f60a",
+ "time": "2026-12-14T06:26:23",
+ "role": "theory"
+}
