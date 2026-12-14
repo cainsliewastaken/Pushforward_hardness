@@ -172,6 +172,8 @@ Let $d=d_{\rm GN}$ and $\cos_G(u,d)=u^\top Gd/\sqrt{u^\top Gu\,d^\top Gd}$.
 
 It is not the best step's excess (order 1, $R$ dropped; the best step minimises the summed series inside $R$ with the kernel at the end of the step, BS L21–22, §4), not the excess of a capped step (that is $\tfrac12\|\eta u-d\|_G^2\ge$ item 1), and not the realised loss. For a lagged operator $u_L=-G_{k-L}^+\bar g$ ("[stand-in: kernel lag L]") scored against $G_k$, $\hat e(L)=1-\cos^2_{G_k}(u_L,d)$. (H1) must then hold for $G_k$ on the product set, for the $\bar g$ used; removing the known symmetry null directions (§2.8) secures it only if $G$ has no other null directions that $\bar g$ reaches.
 
+- Task P7i2.u1 (signed withdrawal `theory/inbox/P7i2.u1.md`, md5 10e19540; audits active, closed, knowledge PASS): withdrawn as a duplicate of P7i2.m1, which asks for the same direct-projection reading of $\hat e(L)$. It adds no statement, derivation or number.
+
 ### Theorem 2.6 (the scale at order $k$, and the radius along $u$) [exact; analytic networks, squared error, $\Omega=0$; with L2 add $\tfrac{\lambda_2}2|\theta+\eta u|^2$]
 Let $\rho(u)$ be the radius of $\eta\mapsto\hat Y(\theta+\eta u)$; $\rho(u)\ge1/\max_sr_s(u)$, with equality under G′ (BS Theorem 3). With $a_j=\bar E\cdot P_j(u)/n$ and $b_{jl}=P_j(u)\cdot P_l(u)/n$,
 $$\phi_k(\eta)=\sum_{j=1}^k\eta^ja_j+\tfrac12\sum_{j,l=1}^k\eta^{j+l}b_{jl}$$
