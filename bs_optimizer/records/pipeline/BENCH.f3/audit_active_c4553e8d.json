@@ -1,0 +1,32 @@
+{
+ "task": "BENCH.f3",
+ "contract_md5": "c4553e8d5e8f9676cdde72b3b4752b55",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:22",
+   "problem": "Overtaken: change (b) is committed (949b84d, 03:41:28, pipeline.py check_runs with a test) and change (a) is written in gate rev9 (7c3226e, branch swarm-cost-fix, not in HEAD, delta review pending). 'Not done: the refusal, in either place' holds only at the stated HEAD 123e08d; no action is launched on it. The coordinator can close its request on (a) alone.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:27",
+   "problem": "The contract asks for a code audit before install; (b) was committed without one that I found, and the pending rev9 delta review covers only the gate_check.py diff. Add 949b84d to a bench or code review.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/node/swarm/pipeline.py:490",
+   "problem": "A command that hides runq.sh inside a quoted string (bash -c '... ./runq.sh ...') passes check_runs. The gate would refuse it at launch with exit 77, so it fails closed, but with the rerun path change (b) is meant to prevent. No current spec has that form.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:32",
+   "problem": "Coordinator job 20261214-033142_BENCH.f3_followup_c11a is still pending with the superseded text next to its correction 6f0b; drop it when 6f0b is taken.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-034330_BENCH.f3_audit_fc9c",
+ "head": "c4e8592",
+ "time": "2026-12-14T03:46:15",
+ "role": "active"
+}
