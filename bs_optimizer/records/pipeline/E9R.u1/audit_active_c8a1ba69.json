@@ -1,0 +1,26 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "c8a1ba696a591cffafefd4a74ee1b36e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:79",
+   "problem": "When the fact records end state (b), print beside it that SOAP's Verification 2 was changed after the run, that C_n's excess is offset by 1/C_g (so the next why takes C_n/C_g, not C_n alone), and that the end-state prediction gave (b) 10%.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:68",
+   "problem": "The wrong-weight residuals (0.080-0.087, 0.45-0.50) and the 0.00203/0.00209 and 0.00022/0.00021 readings come from an unsaved script. The pass does not rest on them; a fact that carries them should label them so (R-H12).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:33",
+   "problem": "Stale text: it still says the difference of the two lambdas is not known, although DF103 has it, and Lookups (line 84) does not list DF103.",
+   "must": false
+  }
+ ],
+ "job": "20261214-115709_E9R.u1_audit_4653",
+ "head": "99422f7b",
+ "time": "2026-12-14T12:05:05",
+ "role": "active"
+}
