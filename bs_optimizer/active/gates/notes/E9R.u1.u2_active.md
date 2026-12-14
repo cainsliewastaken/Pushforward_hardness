@@ -25,3 +25,29 @@ Audited `bs_optimizer/theory/inbox/E9R.u1.u2.md`, contract_md5 a41c0886493df6649
 - The off arm changes every matmul in the optimizer step (GG, QR input, rotations). In exact arithmetic with orthogonal Q the memory does not depend on Q, so (a) reads as "TF32 in the optimizer step"; "rotations" is from reading the code.
 
 QUOTE: bs_optimizer/theory/inbox/E9R.u1.u2.md | - **R-H0b knowledge: partly.**
+
+## Re-audit (job 20261214-122259_E9R.u1.u2_audit_eca0, HEAD f53c4e5b)
+
+Audited `bs_optimizer/theory/inbox/E9R.u1.u2.md`, contract_md5 722a5c51aa611d9d967a79825faaef05 (md5sum checked), whole contract. Verdict: PASS. No must finding. Labels: 1 seed, CE, two states, preliminary.
+
+## The two earlier must findings
+1. R-H00: fixed. The decision is the TF32 attribution in E9R.u1.md:69 and DF103 open point (2), with a record for each end state; L70 states why E9R.u1's end state (b) does not move. Both lines read.
+2. R-H0b: fixed. The CPU smoke is cited (smoke_r02.log L28, L62: 2.96e-06, 3.03e-06, read again) with what it lacks.
+Earlier non-blocking points are also taken up (L157-L167; |m_on - m_off| > 0 is in Verification 3; "rotations" is from reading the code).
+
+## Checked against files
+- records/facts/e9ru1_mem.json difference 2; mem/log.txt L4 (TF32 on), L28, L46, L64, L82; replay_soap.pt md5 e7be0973. As stated.
+- bench/e9ru1_mem.py: g_mu is taken before opt.step(), and the live record is 0.9 exp_avg + 0.1 project(g_{k+1}) before call k+1. The Method feeds the same gradients and records the same quantity. The memory does not depend on p or the rate (weight_decay 0).
+- The image sets TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=1 (log L4), which sets the starting state; the off arm changes the runtime flag (bso.tf32_set), and DF58 shows results that depend on that flag. Verification 3 catches a flag with no effect.
+- No entry in knowledge/INDEX.md or closed/INDEX.md has SOAP's memory with TF32 off. bench/e9ru1_soapmem.py and the output folder do not exist yet.
+
+## Rows
+- R-H00 PASS (decision, factor-10 precision, small effort). R-H0a PASS. R-H0b PASS. R-H0c PASS. R-H0p PASS (no theory object is claimed; SOAP is not a bar).
+- R-H5 PASS. R-H6 PASS (0.1, 0.5, 1e-4, 10% disclosed as chosen). R-H8 PASS (numeric; e_on disclosed as not blind). R-H10 PASS (login-node GPU, under 3 min, no allocation). R-H11 PASS. R-H12 PASS (inputs pinned by md5). R-H13: run stage. R-H14 PASS. R-H1, R-H2, R-H3, R-H4, R-H7: N/A.
+- R-S1, R-S3 PASS. R-S2 PASS with the first note below.
+
+## Non-blocking
+- End state (c) with an r between 0.1 and 0.5 would leave TF32 as part of the gap; record it as partial with the four numbers, not as a full withdrawal.
+- The replay_soap.pt row is at knowledge/ASSETS.md:397, not :396.
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u2.md | - **Next decision this changes:**
