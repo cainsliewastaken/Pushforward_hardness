@@ -1,0 +1,20 @@
+## Audit of theory/inbox/RUN.u2.md (md5 87e70c3692d758cd1e5601387b32536f), active, 2026-12-14, HEAD d4094b4, job 20261214-045745_RUN.u2_audit_be55
+
+VERDICT: BLOCK (one fix, wording and three numbers; the table and the choice "order 1 stays" hold).
+
+Read: the contract; records/pipeline/RUN.u2/draft_87e70c36.json; knowledge/facts/DF74.md; knowledge/inbox/2026-12-14_0345_theory_LSORD.u2.md; theory/THEORY.md (Corollary of 5.10, Propositions 5.12, 5.12a, 5.13, 5.13b, §9 rows O4); bench/lsord_onestep.py.
+
+Recomputed on a login-node CPU from lsord_mse.pt (md5 be6b7aff1df042f01b402faa5153959a matches), writing no file: the table's c*, T, B, 1/(1+V), the gap column and all SEs reproduce to the printed figures. No u1 step at k = 100, 300, 500 is at the cap estimate (one batch at k = 500 has order-k scale 0, the lower end, in L1-L8). m4 and m8 differ by at most 0.017 %; the degree 2, 3, 4 maximisers agree to 0.06 % and lie inside the sampled range. The identity c* = (eta+/m)/(1+V) is correct under the stated quadratic shape.
+
+Finding 1 (must). L49 and L52 price the miss by (1 - 1/c*)^2, which is only what one multiplier on the same scattered scales recovers. The batch scatter also costs directly, against F's best single scale eta+ on u1. By the contract's own shape, 1 - mean_b Delta(eta_b)/Delta(eta+) = (1 - r)^2 + r^2 V, with r = m/eta+ = 1/(T B). Measured on the same file:
+| k | lost, direct | (1 - r)^2 | r^2 V | the contract's (1 - 1/c*)^2 |
+| 100 | 1.8 % | 0.7 % | 1.1 % | 0.5 % |
+| 300 | 6.4 % | 0.0 % | 6.4 % | 0.5 % |
+| 500 | 23.1 % | 0.1 % | 23.0 % | 6.5 % |
+So "the only one of the three that costs more than 1 % of the step's decrease" is false of the scale's batch estimate: at k = 300 it costs 6.4 %, hidden because c* near 1 is T B above 1 cancelling 1/(1+V) below 1. The decision is scale estimate against line order, so this is the number a design would act on, and Done means 1 would put it into knowledge. Fix: at L49 and L52 give the loss against eta+ with its two parts, and say that (1 - 1/c*)^2 is the part a single multiplier recovers. The order-8 scales lose 1.3 %, 6.8 %, 23.8 %, so "order 1 stays" is unchanged and the case for the estimator question is stronger.
+
+Finding 2 (not must). DF74 (L26) gives a revive condition for this item (a design that steps along u1 has to choose its order or scale estimator) and no design does yet; the contract does not say so. The work is a 10 s reduction already done, so it does not block; one sentence would record it.
+
+Items: R-H00 PASS (decision named, 2 SE, effort small). R-H0a-c PASS (theory gives the split's form, not the sizes; DF74 leaves (ii) open; closed/INDEX has no such split). R-H0p PASS (orders and caps labelled as truncation and estimates; no best step, no several-step claim). R-H1 FAIL (finding 1: the "cost" is not the step's lost decrease). R-H2 PASS. R-H3 PASS (series order 8 labelled; quadratic shape checked). R-H5 PASS (not RUN.u1, not LSORD.u1/u2). R-H6 PASS. R-H8 N/A (no run). R-H10 PASS. R-H11 PASS (1 seed, post hoc, preliminary). R-H12 PASS (file md5, parent commit). R-H13 N/A (no GPU run). R-H14 PASS (new task from a fact difference). R-H15 PASS (covers (ii), leaves (i)). R-S1 PASS. R-S2 FAIL (finding 1). R-S3 PASS.
+
+QUOTE: bs_optimizer/theory/inbox/RUN.u2.md | it is the only one of the three that costs more than 1 % of the step's decrease
