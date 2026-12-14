@@ -1,0 +1,32 @@
+{
+ "task": "Tb.u2.u2.u1",
+ "contract_md5": "d1bb56b43331caf455eafe9dab497f2c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u2.u1.md:65",
+   "problem": "The closed record's line should be written as on hold (open theory question, not a research closure, no direction closed), naming both open causes and carrying T1 and T2. 'Opens no further why-task' covers only a later difference asking the same cause.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u2.u1.md:54",
+   "problem": "Item 4 bounds the Muon group only, since the head is in the aux group. The head factor 45 is of the size of the Muon group's F3^-1 (107, 127), not the aux group's (11, 12); the knowledge record should say so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u2.u1.md:42",
+   "problem": "The theta_max ratio compares the maxima of two operators, whose top vectors need not be the same, so one vector's Var_p does not set it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u2.u1.md:23",
+   "problem": "'Fourth why-task on one chain (Tb.u2.u1, Tb.u2.u2, this)' lists three.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-130130_Tb.u2.u2.u1_audit_6123",
+ "head": "085fde55",
+ "time": "2026-12-14T13:11:16",
+ "role": "active"
+}
