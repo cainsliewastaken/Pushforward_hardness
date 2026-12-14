@@ -1,0 +1,44 @@
+{
+ "task": "A1.u2.u1",
+ "contract": "bs_optimizer/theory/inbox/A1.u2.u1.md",
+ "decision": {
+  "next": "what DERIV reads DF109's Kronecker outcome (C) as, and so whether operator classes are ranked by order-1 Gauss-Newton value or by the loss along their direction inside R",
+  "precision": "yes or no: is kron-L's order-1 value on set A below identity's, and if not, where the loss of decrease arises",
+  "effort": "small",
+  "effort_why": "one CPU read of saved output, under a minute; no run, no code",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:542",
+    "bs_optimizer/theory/THEORY.md:547",
+    "bs_optimizer/theory/THEORY.md:832",
+    "bs_optimizer/theory/THEORY.md:245"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF109.md:14",
+    "bs_optimizer/knowledge/facts/DF109.md:17",
+    "bs_optimizer/knowledge/facts/DF109.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_MopD/ce/out/results.json",
+ "job": "20261214-122813_A1.u2.u1_draft_f667",
+ "head": "f6a96c90",
+ "time": "2026-12-14T12:40:58",
+ "role": "theory"
+}
