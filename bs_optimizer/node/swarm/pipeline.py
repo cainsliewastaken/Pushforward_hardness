@@ -551,7 +551,30 @@ def install(job):
     K.apply(t, _ev("install", diff_md5=t["code_pass"], src=job["id"]))
     t["next"] = "runs %s" % t.get("plan")
     K.save(t)
+    resign_others(t, done)
     return "ok", "installed %d files for %s" % (len(done), t["id"])
+
+
+def resign_others(t, done):
+    """An install that changes a file another live task installed stales that task's code signature (its runs are then
+    refused).  Queue one code review per such task against the new file (2026-12-14: D4MSE's install of
+    bench/d4_onestep.py refused D4.m1's runs, found only by the refusal)."""
+    for o in _tasks():
+        if o["id"] == t["id"] or o.get("state") in ("DONE", "CLOSED") or not o.get("installed_files"):
+            continue
+        hit = sorted(f for f, m in o["installed_files"].items() if f in done and done[f] != m)
+        if not hit:
+            continue
+        src = "records:resign:%s:%s" % (o["id"], ",".join(done[f][:8] for f in hit))
+        note = "bs_optimizer/active/gates/notes/%s_code.md" % o["id"]
+        why = ("the install of task %s changed %s, which task %s installed (%s); review %s against the new file%s: does every path "
+               "its signed runs take behave as before? Append a section ending in one line RESIGN: PASS <new md5s> or RESIGN: FAIL "
+               "<finding>" % (t["id"], ", ".join(hit), o["id"], ", ".join(o["installed_files"][f][:8] for f in hit), o["id"],
+                              "s" if len(hit) > 1 else ""))
+        j = Q.make("code", "followup", task=o["id"], source=src, fields={"item": "re-sign of %s" % o["id"], "target": note, "why": why},
+                   write=[note])
+        if not Q.find(j["id"])[0] and src not in {x["source"] for st in Q.STATES for x in Q.jobs("code", st)}:
+            Q.enqueue(j)
 
 
 def owner_yes(ref):

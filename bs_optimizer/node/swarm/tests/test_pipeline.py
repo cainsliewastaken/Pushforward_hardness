@@ -173,7 +173,12 @@ T.ok(P.run_gate(K.load("PX"), "px_a") and any("not installed" in x for x in P.ru
 debt_to_jobs()
 ij = pend("records:install:PX:")
 T.ok(len(ij) == 1 and ij[0]["kind"] == "install", "one install job (scripted)")
+_ot = K.new("POTH"); _ot.update(state="INSTALLED", installed_files={"bs_optimizer/bench/px_run.py": "0" * 32}); K.save(_ot)
 st, msg = P.install(ij[0]); done(ij[0])
+_rs = [j for st_ in Q.STATES for j in Q.jobs("code", st_) if j["source"].startswith("records:resign:POTH:")]
+T.ok(len(_rs) == 1 and _rs[0]["write"] == ["bs_optimizer/active/gates/notes/POTH_code.md"] and "px_run.py" in _rs[0]["fields"]["why"],
+     "install: a live task whose installed file changed gets one re-sign review (%s)" % [j["source"] for j in _rs])
+_ot = K.load("POTH"); _ot["state"] = "DONE"; K.save(_ot)
 t = K.load("PX")
 T.ok(st == "ok" and t["state"] == "INSTALLED" and open(os.path.join(R, "bs_optimizer/bench/px_run.py")).read() == "print(2)\n", "install: reviewed file copied, INSTALLED (%s)" % msg)
 T.ok(_env.git("log", "-1", "--format=%s").startswith("install: task PX"), "install committed")
