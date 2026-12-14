@@ -88,3 +88,40 @@ QUOTE: bs_optimizer/theory/THEORY.md | is not an unbiased reading of $\nabla L(\
 R-H0c: NOT_DONE_BEFORE
 ROW: BLOCK
 VERDICT: BLOCK (M3)
+
+## 2026-12-14: closed audit of MCOS.u2, second revision (job 20261214-065035_MCOS.u2_audit_4ac9)
+CONTRACT: bs_optimizer/theory/inbox/MCOS.u2.md md5 39c68d5a78e27a55170e701fecee8a7b
+HEAD: 3a6f9d3f
+DECISION: is it taken as a premise that the mean gradient persists over the momentum window, or is an age-by-age replay run first (the note: not taken from these states, not run)?
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+"Anything about more than one step or about the final loss." (§8, not proved). Obeyed: the causes along the trajectory are labelled "reading, not proved", and the past mean gradients' share, reversal and turnover are [open].
+
+## First item, R-H0c: NOT_DONE_BEFORE
+closed/INDEX.md (read whole when this expert was made; the cited holds re-read at lines 17, 18, 20, 22, 30) holds no entry asking why m holds little of the current mean gradient. OH2, OH3, OH5, OH1v5 and CR56 are on hold and read other things; no settle condition of theirs is met here. MCOS.m1 carries the noise share; its age-by-age replay is the run this note also holds, one run for both. Nothing is rerun.
+
+## Earlier closed findings
+M3: answered. c/S is written as sum w_j C_j plus the used-batch term N, whose size is [open] (Lemma 3.5(3)); the negative share is stated for the used batch gradients only; the inference about reversed past mean gradients is gone from the table bullets, the Answer, T2 and the merge text. The decision stands on the unchanged-mean-gradient case, where each term of N has mean zero. M1 and M2 stay answered.
+
+## Row
+R-H9: PASS. No closure; the replay is a hold whose triggers (T1 a proposing contract, T2 a design needing reversal or turnover) can both fire.
+R-H14: PASS. Same task, new contract version; no move back.
+R-H5: PASS. No run; Lookups cite DF21 and the neighbouring holds are named.
+R-H1: PASS. sd(a) recomputed from mcos_ce.log at k=105: S2 n = 5.053, sqrt(S2 n) SE_S / (2S) = 0.033, as in the note; past share (a-0.1)/0.9 = -0.09, -0.08, -0.09 at k = 105, 150, 305.
+R-H3: PASS. Order 2 along the line, first order in the noise and sigma^2 at theta_k are named.
+R-H4: N/A. Published SOAP is where the states come from.
+R-H11: PASS. 1 seed, one trajectory, 3 early states, CE, stated.
+R-H0p on this row: PASS. No cap, bar or step is at issue; R membership of the line minima is stated as unchecked.
+
+## Non-blocking (wording)
+W5. The R-H0a cite THEORY.md:903 does not land on the "more than one step or the final loss" line (line 914 at HEAD); cite section and text.
+W6. The R20 cite knowledge/SUMMARY.md:124 is now line 125 (later fact jobs).
+W7. Lookups omit Lemma 3.5(3), which the note relies on.
+W4 stands: when the note is signed, closed/INDEX.md gets one line for the replay hold, serving MCOS.u2 and MCOS.m1.
+
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | It does not give the sign of any past $C_j$: the term $N$ can make $a$ small with every $C_j\ge0$.
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | Then run MCOS.m1's age-by-age replay, one run serving both notes.
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | That reading excludes a mean gradient unchanged over the window at these states, so persistence is not taken from them
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
+VERDICT: PASS
