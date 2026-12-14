@@ -1,0 +1,32 @@
+{
+ "task": "E9R.u1.u3",
+ "contract_md5": "1533150c7000faec1335cea30dbbb8b3",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u3.md:44",
+   "problem": "False clause: 'no property of the preconditioner's eigenbasis enters the ratio'. rho_S, one factor, is the RMS of an elementwise m/sqrt(v) taken in SOAP's eigenbasis (L41); rotating back preserves that quotient's norm, but the norm depends on the basis it was taken in (same averages in the identity basis give 0.216, 0.232 against 0.222, 0.250, a reading on one trajectory). It must not enter DF103 as the account of the difference (R-H15, R-S2). Minimal fix: say the basis enters rho_S and only its norm survives the rotation back; the result 'neither' stands.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u3.md:40",
+   "problem": "'Measured sigma = 0.88, 0.83' is rho_M*sqrt(48), so implied, not measured; 'the shape and the iteration set it' leaves out the input's singular spectrum, on which the Newton-Schulz output also depends.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u3.md:31",
+   "problem": "Table prints the Muon block norm at k=150 as 24.09; the value is 24.08499, so 24.08. Also L35: rho_S's lower end over the 40 calls at k=500 is 0.225, not 0.226.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u3.md:63",
+   "problem": "The recompute script is not saved and no code commit is named; add 'script not saved; replays written at commit b0ae430e' (R-H12).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-120833_E9R.u1.u3_audit_1e67",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:21:40",
+ "role": "knowledge"
+}
