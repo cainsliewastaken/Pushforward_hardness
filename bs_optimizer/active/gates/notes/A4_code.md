@@ -28,3 +28,32 @@ L191 (not proved): "Anything about more than one step or about the final loss." 
 DECISION: whether a design carries SOAP-basis states across a refresh by permutation or by M∘M rotation, and whether one handling choice is a candidate cause of SOAP's MSE stalls.
 QUOTE: bs_optimizer/active/gates/notes/A4_theory.md | Keys the script must print:
 VERDICT: FAIL (finding 1)
+
+# A4: code review of held/A4/code_r02/ (code role, job 20261214-021932_A4_code_review_3fbe, HEAD 3bcf024)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md md5 99d6c46e1b8527c0c71816295ccb5bc9
+DIFF: $SCRATCH/hn_logs/held/A4/code_r02/ md5 d7bbf0837e9b88da078b812413222e12 (MD5SUMS checked; a4_switch.py 6e566dc360eeee69665913f6be7c2758, run_a4.sh 6dbeddab266239178aee34d3ebcfafd8). This section replaces the code_r01 verdict above.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: no partial sum, radius or fraction is computed; the harness is labelled a stand-in, never a baseline.
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: end-loss shares and stall readings are printed as measurements.
+
+## The round 1 findings
+1. (MUST) Fixed. `mode_endsum` prints `all-off max rel diff` (the six check runs against F1c) and `ce0.04 max residual over G` (three CE seeds); `mode_stepsum` prints `d max reldiff calls 2-11` (36 reads: calls 2, 3, 5, 11, nine runs); `mode_table` prints `ce0.04 f max abs share` or "not read" with the reason. The wrapper runs endsum and stepsum only after their step's runs all ended 0. `worst` gives nan if any value is not finite, so predict_score reports it as non-finite.
+2. Fixed. `wc_check_pin bso.py 9b09d4b0...` in every mode; the bench file has that md5 now.
+3. Fixed. `mode_check` returns 8 if BAD.
+
+## Rest of the diff
+The round 2 diff against round 1 adds the two summary modes, `worst`, the fourth key and the three changes above; the step, switch, shadow and share code is unchanged, so the round 1 trace (published step, switches a to f, readouts, reading rule, flops) stands.
+
+## What was run (login node, CPU, 2 threads; temporary folder under held/, removed)
+- `mode_endsum`, `mode_stepsum`, `mode_table` on made-up run files (F1c held-out lists for the check runs): all finish; each of the four PREDICT keys of A4_theory.md is matched once by predict_score.py's pattern, with the intended value; `switch_jobs` gives 120 switch runs when all three cells have a one-sign gap (contract: 108 plus up to 18, 6 shared).
+- `bash -n run_a4.sh` passes; `md5sum -c MD5SUMS` passes.
+- Not run: the wrapper (files not installed), the GPU modes, the smoke mode again (its code is unchanged since the round 1 run).
+
+## Note (not a finding against the diff)
+The stated minutes in the task record set the launcher's kill time at 1.5 times them: a4_ends 15 min (26 runs of 600 steps in 11 processes), a4_switch 52 min (up to 120 runs). Published runs took about 13 s each in F1c's log; the harness was not timed on the GPU. A kill leaves a non-empty output folder, which the wrapper then refuses.
+
+DECISION: whether a design carries SOAP-basis states across a refresh by permutation or by M∘M rotation, and whether one handling choice is a candidate cause of SOAP's MSE stalls.
+QUOTE: bs_optimizer/active/gates/notes/A4_theory.md | Keys the script must print:
+VERDICT: PASS
