@@ -1,0 +1,37 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "602b6a6fc298360da4038cc6582ca912",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:5",
+   "problem": "R-H00: the decision is whether a memory's removed share may be logged as a reading of weight displacement, but the rule only asks which factor carries the SOAP-minus-Muon log gap. s = Dbar*Gamma*(C_n/C_g)*lambda, so s reads Dbar only if the other factors' product stays about constant over the states where it would be read; 'ln Dbar carries more than half the between-arm gap' does not show that. Minimal fix, no new run (factors per arm and state are already records, L40): either tie the logging consequence to a within-arm test (theta_150 against theta_500, ln Dbar difference against ln s difference), or drop the logging consequence and name as the decision only which factor accounts for the difference E9R left open.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:8",
+   "problem": "Stop condition is not exhaustive or exclusive. Two non-Dbar factors can each have the gap's sign and more than half of it at both states (the others negative), which is neither (b) 'another single factor' nor (c) 'no factor'; Dbar plus a second carrier is not clearly assigned either. lambda already gives 0.46 of 0.55 on Muon's side. Fix: one rule that assigns every pattern of the five factors at the two states to exactly one printed end state.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:6",
+   "problem": "Say that the fourth factor of the split is 1/C_g, and what is printed if the gap with the real batch gradient is near 0 (DF66's gap used a stand-in g), where 'more than half the gap' is empty.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:47",
+   "problem": "Verification 4's bound of 1e-4 on the null fraction of float32 gradients has no source; TF32 rounding could exceed it and stop the run. Name the source, or set the bound from a float64 recompute.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:39",
+   "problem": "The Muon replay starts at state_00000.pt, whose md5 is not in d1_scale.MUON_STATES and which holds no aux Adam state: the script should pin it and handle the empty state. muon_update also changes p.grad in place, so g_t must be saved before opt.step().",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-024302_E9R.u1_audit_18e8",
+ "head": "13edff0",
+ "time": "2026-12-14T02:45:35",
+ "role": "active"
+}
