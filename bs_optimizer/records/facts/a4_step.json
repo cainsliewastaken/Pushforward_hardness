@@ -1,0 +1,13 @@
+{
+ "item": "a4_step",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "Refused before the step readout ran: exit=3, ABORT 'ends has not passed' ($SCRATCH/hn_logs/node/a4_step.log:5; node/done.txt:247). bso_A4/ holds only the earlier smoke folder; nothing was measured and no product was made. The ASSETS planned row for bso_A4/step stays planned.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-043750_A4_fact_9569",
+ "head": "3f86f56",
+ "time": "2026-12-14T04:42:21",
+ "task": "A4"
+}
