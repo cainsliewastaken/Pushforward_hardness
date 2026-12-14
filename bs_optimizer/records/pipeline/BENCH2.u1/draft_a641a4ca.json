@@ -1,0 +1,40 @@
+{
+ "task": "BENCH2.u1",
+ "contract": "bs_optimizer/theory/inbox/BENCH2.u1.md",
+ "decision": {
+  "next": "whether a GPU profile is run to attribute published SOAP's wall-time gap over Adam and Muon (contract result: not run)",
+  "precision": "yes or no; no new number is needed",
+  "effort": "small",
+  "effort_why": "arithmetic on the saved timing log and a reading of the published soap.py; no run, no code",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:633",
+    "bs_optimizer/theory/THEORY.md:634"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F26.md:21"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/node/b2_timing.log",
+ "job": "20261214-104248_BENCH2.u1_draft_3e28",
+ "head": "97ac3a7e",
+ "time": "2026-12-14T10:46:51",
+ "role": "theory"
+}
