@@ -1,0 +1,30 @@
+{
+ "range": "fadde5fbd595..763ab69d9f45",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1341",
+   "problem": "The pipeline gate accepts a dotted task id, but runq.sh:121 passes GATE to the child only for ids without a dot, so a wrapper of a dotted task would see no GATE. No current runq spec is dotted. Carried from an earlier review.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1371",
+   "problem": "A signed spec may set RUNQ_LOCK to the lane lock run_task.py already holds for a GPU run of that lane; runq.sh would then wait on it. No current spec sets RUNQ_LOCK.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1363",
+   "problem": "A REPRO_FAIL line in done.txt counts as a real exit although the command never started, so a runq.sh spec could not be relaunched. pipeline_check also imports node/swarm from the working tree without a HEAD comparison. Both carried from an earlier review.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1374",
+   "problem": "The refusal message does not show the 'runq.sh LABEL env VAR=... script' form that BENCH.f3 (a) asks it to name; the record-write check in node/swarm/pipeline.py does.",
+   "must": false
+  }
+ ],
+ "job": "20261214-050144_NONE_bench_review_4cbf",
+ "head": "763ab69",
+ "time": "2026-12-14T05:07:15",
+ "task": "NONE"
+}
