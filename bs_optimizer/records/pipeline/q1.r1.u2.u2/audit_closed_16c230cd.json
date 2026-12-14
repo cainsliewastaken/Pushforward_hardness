@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u2.u2",
+ "contract_md5": "16c230cd4aae1a0a55a3aaa13cec3608",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md:83",
+   "problem": "Lookups has no 'Tried before' line (WORKER_GUIDE section 4): add closed A2:q1 and P5 (now q1.r1), active q1.r1.u2.u3, q1.r1.u2.u1 and q1.r1.u3, and the CE solve on a null-projected m in held/P2/CODE_AUDIT.md.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md:26",
+   "problem": "read.log, read at drafting, already gives g_D's minimum-residual values at the two calls P4 is about (MR250 0.0189 and 0.0322; CG's recursive minimum 0.114 at call 52); the contract omits them. State them and label P4 a check by true residual, not an independent forecast.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md:21",
+   "problem": "'Orthogonal to the known list' is false for the LayerNorm scale direction (confirmed by algebra; size measured in the active note). Correct it before D1 is merged into THEORY 2.8; it moves no reading of this task.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-104558_q1.r1.u2.u2_audit_80c6",
+ "head": "11869a0e",
+ "time": "2026-12-14T11:00:32",
+ "role": "closed"
+}
