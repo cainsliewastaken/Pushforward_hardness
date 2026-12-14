@@ -1,0 +1,22 @@
+{
+ "task": "A4.u1",
+ "contract_md5": "c2c1596e75ad6250b6bdbe14b3229087",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u1.md:47",
+   "problem": "a4_step_r2 finished at 12:33 on 2026-12-14, after the draft, so revive trigger T2 refers to a finished but unscored run. T2 also does not say what a switch's 'effect' is (per-step mean sign or share of the end loss). On the auditor's own tabulation of the log (per-seed step means, preliminary, not the contract's reading rule), no switch a-e has a seed-6 sign at MSE 0.02 or 0.025 opposite to seeds 5 and 7, and f is at the 1e-6 level, so T2 is not met on that reading.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u1.md:36",
+   "problem": "'It is not a separate effect of the variant at seed 6' is worded too strongly: the all-switches-on effect on published SOAP does reverse sign at seed 6, per the note's own numbers. What the split supports is that the variant's end moves little with the seed and published SOAP's is lowest at seed 6.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-122926_A4.u1_audit_301b",
+ "head": "fe5f507a",
+ "time": "2026-12-14T12:41:03",
+ "role": "active"
+}
