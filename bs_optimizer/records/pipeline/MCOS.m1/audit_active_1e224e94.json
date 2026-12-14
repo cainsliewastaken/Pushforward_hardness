@@ -1,0 +1,27 @@
+{
+ "task": "MCOS.m1",
+ "contract_md5": "1e224e94cb3e5856a0b5642919d7970e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:44",
+   "problem": "Says S has no recorded SE; results.json holds euclid SE S at every state and the table's own SE of a uses it. The 'weakly resolved' reading does not change.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:45",
+   "problem": "MCOS.u1's limit is not taken: with m's batch noise along g-bar (sd(a) about 0.058 at k = 500) the past share 0.03 there is not resolved in sign, so the positive share holds from 545; the factor 60 at k = 585 is rough (about 35%). The merge text prints no value of a.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:51",
+   "problem": "The off-g-bar lag bound 'under about a twentieth at 105-305' is about a twelfth in energy at k = 305 on the note's own noise scale of 0.15.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-061505_MCOS.m1_audit_1cb1",
+ "head": "1f2d4d5c",
+ "time": "2026-12-14T06:18:26",
+ "role": "active"
+}
