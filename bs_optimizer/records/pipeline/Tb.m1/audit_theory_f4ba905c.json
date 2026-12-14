@@ -1,0 +1,26 @@
+{
+ "task": "Tb.m1",
+ "contract_md5": "f4ba905c08e56598f72c38cc76924e19",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:40",
+   "problem": "Non-blocking: the empty 'lock owner' in the log also comes from a path mismatch (the wrapper reads hn_logs/bso_runlock, run_task.py locks bso_runlock_lane0), which the Launch paragraph does not name. Dropping the check covers both.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/smoke_tbm1.sh:54",
+   "problem": "Non-blocking, for the code role: the gated refusal tests run with GATE unset and expect other messages, so a GATE refusal placed before those checks would break a rerun of the stored smoke.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/tb_m1.py:2",
+   "problem": "Non-blocking: the docstring still names contract md5 f5efcc2f. It is a comment, not a check.",
+   "must": false
+  }
+ ],
+ "job": "20261214-070413_Tb.m1_audit_1f26",
+ "head": "145c95ff",
+ "time": "2026-12-14T07:05:36",
+ "role": "theory"
+}
