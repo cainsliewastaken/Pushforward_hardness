@@ -1,0 +1,42 @@
+{
+ "run": "mop_ce",
+ "predictions": [
+  {
+   "id": "MOP_SOAP_REBUILD_MAX",
+   "quantity": "largest relative difference of the SOAP step rebuild against soap.py over the 4 states",
+   "predicted": "0..1e-3",
+   "measured": "1.7568e-05",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:266",
+   "hit": true
+  },
+  {
+   "id": "MOP_CG_PHI_VIOL",
+   "quantity": "count of (state, batch) where Phi_1 on G_O at the CG iterate's line optimum rises from k=4 to 16 or 16 to 64 beyond relative 1e-8",
+   "predicted": "0..0",
+   "measured": "0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:267",
+   "hit": true
+  },
+  {
+   "id": "MOP_NPASS_PERFLOP",
+   "quantity": "number of the 6 classes above SOAP per flop, all-in",
+   "predicted": "0..1",
+   "measured": "0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:268",
+   "hit": true
+  },
+  {
+   "id": "MOP_SHAPE_VIOL",
+   "quantity": "count of rays contradicting the assumed concave-or-monotone shape on the band",
+   "predicted": "0..0",
+   "measured": "0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:269",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-045101_A1_score_judgement_cb2f",
+ "head": "660313a",
+ "time": "2026-12-14T04:55:46",
+ "task": "A1"
+}
