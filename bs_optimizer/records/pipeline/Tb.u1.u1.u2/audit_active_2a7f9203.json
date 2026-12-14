@@ -1,0 +1,22 @@
+{
+ "task": "Tb.u1.u1.u2",
+ "contract_md5": "2a7f9203180a4932e2622677098a4fa4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.md:29",
+   "problem": "Row 2's label says the other part is taken at the tuned rate; DF85's d_mu and d_a are the call's step at the call's decayed rate (lr_M 0.03 at state 150), not the tuned initial rate. Numbers and column header are right.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.md:34",
+   "problem": "The conditional multipliers 0.099 and 0.294 are order 1; the real-loss check shows only that they lie below one half, with no SE of the differences. Knowledge should quote them with the order-1 mark.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-063854_Tb.u1.u1.u2_audit_3212",
+ "head": "197422d4",
+ "time": "2026-12-14T06:41:07",
+ "role": "active"
+}
