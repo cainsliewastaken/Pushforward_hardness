@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u2.u2",
+ "contract_md5": "6ed0f651e1270029a0e44c1fc1ccecb9",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md:68",
+   "problem": "P4 predicts g_D solves whose MR250 values (0.0189 and 0.0322 at the failing run's calls 52 and 97) were already in read.log at drafting and are not stated in the contract; the fact should label P4 a check by true residual, not an independent forecast.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md:9",
+   "problem": "q1.r1's corner c is read on P6 m but the solve is on P'm; the next split contract must state which right-hand side its c uses.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md:84",
+   "problem": "Lookups has no 'Tried before' line.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-110655_q1.r1.u2.u2_audit_5b9c",
+ "head": "4410ae01",
+ "time": "2026-12-14T11:18:28",
+ "role": "active"
+}
