@@ -1250,17 +1250,28 @@ def check(gid, label, argv, mode="gpu"):
             else:
                 keep.append((qf, qt))
         quotes = keep
-        counted = 0
-        for qf, qt in quotes:
+        counted, last_counted = 0, -1
+        gone = []      # rev7 (2026-12-14): (quote index, file) of quotes whose file is no longer committed at HEAD
+        for qi_, (qf, qt) in enumerate(quotes):
             inset = (qf == contract and role == "active") or any(re.match("(?:%s)\\Z" % a, qf) for a in ALLOWED_Q[role])
             if not inset:
                 WARN.append("%s: quote of %s ignored (outside the repo or the %s role's set)" % (tag, qf[:80], role)); continue
             qtext, e = head_read(qf)   # rev6 (a): the quoted file as committed at HEAD
             if e:
+                if "not committed at HEAD" in e:
+                    gone.append((qi_, qf, e)); continue
                 bad.append("%s: quote file %r: %s" % (tag, qf, e)); continue
             if len(qt) < MIN_QUOTE or qt not in norm(qtext):
                 bad.append("%s: quoted text (>= %d chars) not found in %s" % (tag, MIN_QUOTE, qf)); continue
             counted += 1
+            last_counted = qi_
+        # rev7: a quote of a file since moved or merged (no longer committed) is superseded when a LATER quote of the same
+        # note counts (the signer re-checked against the current files; append-only notes cannot relabel the old line)
+        for qi_, qf, e in gone:
+            if counted and last_counted > qi_:
+                WARN.append("%s: quote of %s (no longer committed) superseded by a later counted quote" % (tag, qf[:80]))
+            else:
+                bad.append("%s: quote file %r: %s" % (tag, qf, e))
         if not counted:
             bad.append("%s: no counted 'QUOTE: <repo file in the %s role's set> | <40+ characters found there>' line "
                        "(verdicts show the text they checked; quotes of held/ or $SCRATCH files do not count)" % (tag, role))
