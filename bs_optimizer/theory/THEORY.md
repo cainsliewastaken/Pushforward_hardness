@@ -569,11 +569,52 @@ Diagonal λ, moving averages, gains and the cap itself: 0 flops (elementwise); 1
 
 **Diagnostics, kept out of every step cost.** Pool root tests and the pool scale readout (`pool_check`), late-phase line readouts, chk1k, the per-direction χ̂ shadow (xchi) and κ_u, CG's true-residual product, shadow memories. One exception: where the pool series is the cap (OH1 v4 MSE, capset = pool), it is step cost (series_flops(32)·256/32, `oh1.py` L1012). Line-search arms of `oh1.py` add an elementwise term to their logged total (L1117); it is not an FL1 flop.
 
-**Open.** $1/\hat m$ (row 5c) has no count. Per-sequence readings at LLM shapes: the flop count is row 8; the transient memory depends on the implementation ($b_\varsigma$·P as coded). The per-candidate totals (D3, D4, D6 arms) for DERIV S4 are not assembled: each needs that contract's read sets $b_x$; its step is a sum of rows above.
+**Per-candidate step totals (DERIV S4, cost side)** [count: sums of the rows above]. Source: `theory/inbox/2026-12-14_0039_propose-next_theory.md`, sections "Totals" and "Totals check" (a theory fork that did not write the totals; corrections C1–C3 are applied here). CE, one step, units of F. These are counts, not decreases.
+
+Symbols, local: S = the published SOAP step, 4.136 (FL1) or 4.462 (as executed); every candidate keeps SOAP's basis work, so totals below use S. $\beta_x=b_x/B$: $\beta_u$ for $u^\top Gu$ (the training batch, 1 in every arm as coded), $\beta_I$ for a separate set for the scale's independent numerator, $\beta_\varsigma$ for the per-sequence gradients of $\hat\varsigma^2$ (1 as coded). $c_R$ = the cap: a root test of order K on $b_R$ sequences, series_flops(K)·$\beta_R$ = 72.0 $\beta_R$ (K = 24) or 106.33 $\beta_R$ (K = 32), F $\beta_R$ less if the primal is stored. $g_e$ = interval of the sampled-output backward. $n=3\beta_I$; $X=n+c_R$.
+
+| candidate | pieces | total | extra state per parameter |
+|---|---|---|---|
+| SOAP (reference) | published step, uncapped | S | 0 |
+| D3 | SOAP's direction; $u^\top G_Bu$; independent numerator; cap (`bench/s5c_readout.py` L384–404) | S + 3$\beta_u$ + n + $c_R$ | 0 |
+| D6-a | ppool gain, $\hat\varsigma^2$ per sequence; O4 scale; cap (`s5c_readout.py` L411–450) | S + 3$\beta_\varsigma$ + 3$\beta_u$ + n + $c_R$ | 0 |
+| D6-b | D6-a + sampled backward (2/$g_e$) + rotating its two halves (0.482/$g_e$) + transport in the basis (`bench/d6_onestep.py`) | D6-a + 2.482/$g_e$ | +2 |
+| D4-A1, **stand-in** | ppool gain at SOAP's own scale, no cap | S + 3$\beta_\varsigma$ | 0 |
+| D4-A3, **stand-in** | D4-A1 + weights $\hat\lambda$ from the sampled backward + O4 scale + cap | S + 3$\beta_\varsigma$ + 2.482/$g_e$ + 3$\beta_u$ + n + $c_R$ | +1 |
+
+- **D4 has no signed design cost.** Its arms read $\tilde x$ on a 1024-sequence set and A3 solves with cross-tensor Grams; those are oracle readings. The two D4 rows are a design form of the same gains (§10.3, Theorem 4.9's plug-in), not signed. The coupled gain's own design cost is **[open]**.
+- **The independent numerator.** The signed readout contract prices it at a 512-sequence gradient per step, $c_{\rm num}$ = 48 F ($\beta_I$ = 16, n = 48) for D3, D6-a and D6-b (`active/inbox/2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md` L36, `bench/s5c_readout.py` L114), a stand-in for a design's fresh-sequence numerator. The signed per-candidate costs agree with the rows above after $c_{\rm num}$ is left out on both sides. A design with $\beta_I$ = 1 has n = 3, and n = 0 where per-sequence gradients are already read on a separate set (their mean is an independent $\bar g$: D6-a, D6-b, A3 at $\beta_I=\beta_\varsigma$).
+- **Two-halves noise reading:** 0 products for one pooled gain per tensor, in place of 3$\beta_\varsigma$, at f = 1 (Proposition 5.8b).
+
+**Pairs more than 15 % apart** (ratio of totals above 1.15; FL1; $\beta_u$ = 1; a common $c_R$ and n for both; $\beta_\varsigma=g_e$ = 1 in the last column):
+
+| pair | condition | at $\beta_\varsigma=g_e=1$ |
+|---|---|---|
+| D3, D6-a | X < 20$\beta_\varsigma$ − S − 3 | X < 12.86 |
+| D6-a, D6-b (also D6-a, A3) | X < 16.55/$g_e$ − S − 3 − 3$\beta_\varsigma$ | X < 6.41 (never for $g_e\ge2$) |
+| D3, D6-b (also D3, A3) | X < 20$\beta_\varsigma$ + 16.55/$g_e$ − S − 3 | X < 29.41 |
+| D4-A1, D3 | 3 + X − 3$\beta_\varsigma$ > 0.15 (S + 3$\beta_\varsigma$) | X > 1.07 |
+| D4-A1, D6-a or D6-b or A3 | always at $\beta_\varsigma$ = 1 | always |
+| D4-A3, D6-b | identical counts | never |
+
+- **At the signed $c_{\rm num}$** (n = 48), D3, D6-a and D6-b are within 10 % of each other at any one common cap rule, including no cap: they tie on cost, and the contract's rule then decides by memory per parameter (D3 and D6-a add none, D6-b adds 2). With the caps as each contract codes them (D3 K = 32, D6 K = 24, $\beta_R$ = 1) the totals are 161.4, 130.1, 132.6: D3 reads 24 % and 22 % above the D6 arms, which is the cap's order, a parameter of the measurement protocol and not a property of the candidate. The candidates are compared at one cap rule.
+- **The cap dominates every capped total.** With a whole-batch root test, D3, D6-a and D6-b cost about 31–40× SOAP at the signed $c_{\rm num}$, and about 20–30× at $\beta_I$ = 1. Proposition 6.2 buys the cap only where a cheaper certificate cannot show the step is inside; how often each arm needs it is **[open]**, so the expected $c_R$ is not a count.
+
+**Effect on the provisional costs of DERIV stages 2–4** (`theory/inbox/merged/`).
+- Unchanged: 3 F per base batch, 3 F for the per-sequence pass at $\beta_\varsigma$ = 1, the series 72.0 F and 106.3 F, 2 F per sampled backward, 4 F per CG iteration.
+- The order-1 scale's 3 F covers numerator and denominator only when both are read on one set; an independent numerator beside a batch denominator costs 3$\beta_I$ F more.
+- Theorem 5.7's $c_0$ for SOAP is (S − 3)/3 = 0.38 (FL1) or 0.49 (as executed). A piece read on the training batch itself scales with b: at per-step cost 3Fκb + C₀, Theorem 5.7 holds with $c_0$ = C₀/(3Fκ) [exact, same proof], κ = 1 for SOAP. The FL1-to-executed change moves SOAP's $b^*$ by 13 %, inside the factor-2 precision §5 asks of $b^*$.
+- **One conclusion changes.** The earlier estimate that D3, D4 and D6 each cost 1.55–1.8× SOAP (so differ by at most 1.16×) does not hold: the totals run from 1.00× (A1 with two halves) and 1.73× (A1 per sequence) to tens of times SOAP for any candidate that pays a root test on the whole batch. That estimate left the cap out.
+
+Cost alone picks no design except between candidates tied on decrease; the decrease side needs S5's paired decreases.
+
+**Open.** $1/\hat m$ (row 5c) has no count. Per-sequence readings at LLM shapes: the flop count is row 8; the transient memory depends on the implementation ($b_\varsigma$·P as coded).
 
 Code counted (md5): `bso.py` 6e264a04, `oh1.py` d627076d, `series.py` 3ee90f93, `yardstick_seq.py` 4e4526aa, `p7i2_cg.py` 5fc66628, `soap.py` d90c23e2.
 
 OWED: reconcile DERIV stages 2–4 provisional costs with S1 and assemble the D3, D4, D6 per-candidate totals | DERIV | none
+
+DONE: reconcile DERIV stages 2–4 provisional costs with S1 and assemble the D3, D4, D6 per-candidate totals | bs_optimizer/theory/inbox/2026-12-14_0039_propose-next_theory.md:101
 
 **Setting for 5.12–5.13 (the scale along $u$ and the edge of $R$).** $u$ fixed by $\mathcal I$; $h(s)=\bar J(\theta+su)-\bar J(\theta)$ ($\bar J$ given $\mathcal I$; $u$ and $s$ are $\mathcal I$-measurable, so BS Theorem 9 applies). The cap is the edge of $R$, part of the target (§6). $\phi_k$: Theorem 2.6's order-$k$ line model **[truncation: order $k$, a parameter; squared error]**; its computable form uses batch coefficients $a_j$ ($j\ge2$ from the batch residual, no filter) **[batch estimate]**. $\hat\rho$: an estimate of $\rho(u)$, labelled, rough where $R$ is not the decision's object (factor 2; §6.2).
 
