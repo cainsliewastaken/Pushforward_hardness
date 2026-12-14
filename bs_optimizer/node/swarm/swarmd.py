@@ -814,9 +814,29 @@ def debt_caller():
     C.write_json(C.p("debt_caller.json"), st)
 
 
+def auto_cutover():
+    """`swarm start` (owner 2026-12-13): M4 -> M5 by itself once one job ended ok and the M4 hook check holds, under the
+    owner's start prompt; check_first_fork still sends MODE back to M4 if the first fork is not seen by a hook."""
+    a = C.read_json(C.p("auto_m5.json"), None)
+    if not a or mode() == "M5":
+        return
+    if not (C.read_json(C.p("hooks_verified.json"), {}) or {}).get("M4"):
+        return
+    if not any(e.get("ev") == "end" and e.get("state") == "ok" for e in C.read_jsonl(C.p("jobs.jsonl"))):
+        return
+    import swarm as S
+    msg = S.cutover("M5", int(a["prompt"]))
+    os.unlink(C.p("auto_m5.json"))
+    Q.log({"ev": "auto_cutover", "prompt": a["prompt"], "msg": msg})
+
+
 def cycle(n=0):
     C.ensure_dirs()
     heartbeat(n)
+    try:
+        auto_cutover()
+    except Exception as e:  # noqa: BLE001
+        C.alarm("swarmd", "auto cutover: %r" % e)
     try:
         debt_caller()
     except Exception as e:  # noqa: BLE001

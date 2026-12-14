@@ -17,6 +17,10 @@ session, used once).  A refused command changes nothing, alarms and exits 3.
   swarm stop --prompt n                       stop the dispatcher (Ctrl-C to tmux swarmd)
   swarm dispatcher-start --prompt n           start swarmd in tmux `swarmd` on login05
   swarm cutover M4|M5 --prompt n              M4: live for scripted jobs only; M5: all jobs, lean files removed
+  swarm start --prompt n [role=reuse|new ...] the whole start from one owner prompt containing "start the swarm"
+                                              (owner 2026-12-13): dispatcher up if it is not, every expert question
+                                              answered (new unless the prompt names role=reuse), M4, and M5 by itself
+                                              once one job has run end to end
 Every call also runs the watchdog (prints DISPATCHER STALE <age> when the heartbeat is old).
 """
 import os
@@ -190,6 +194,43 @@ def main(argv):
                 return refuse(why)
             print("EXPERTS answered; still pending: %s" % (sorted(experts.pending_roles()) or "none"))
             return 0
+        if cmd == "start":
+            # owner 2026-12-13: "If I say, 'you are the swarm coordinator, start the swarm' I shouldn't have to also then
+            # send a message to start each expert."
+            import experts
+            import swarmd
+            choices = []
+            for x in a:
+                m = __import__("re").match(r"^(\w+)=(reuse|new)$", x)
+                if not m or m.group(1) not in C.ROLES:
+                    return refuse("start takes only <role>=reuse|new, got %r" % x)
+                choices.append((m.group(1), m.group(2)))
+            O.bind(n, ["start the swarm"] + list(a), what="start %s" % " ".join(a))
+            out = []
+            if swarmd.stale_line():
+                rc = dispatch_ssh("dispatcher-start")
+                if rc != 0:
+                    return refuse("start: %s unreachable or tmux failed (%s); prompt %s is used, run again with a new prompt"
+                                  % (os.environ.get("SWARM_DISPATCH_HOST", "login05"), rc, n))
+                res = experts.startup_check(int(n))
+                out.append("DISPATCHER started; fresh experts queued for %s" % (res["made"] or "none"))
+            else:
+                out.append("DISPATCHER already running")
+            q = C.read_json(experts.qpath(), None)
+            if q and set(q.get("roles", [])) - set(q.get("answered", {})):
+                why = experts.answer(choices + [("rest", "new")], int(n))
+                if why:
+                    return refuse("start: experts: %s" % why)
+                out.append("EXPERTS: %s" % ", ".join("%s=%s" % (r, v["choice"]) for r, v in sorted(
+                    (C.read_json(experts.qpath(), {}) or {}).get("answered", {}).items())))
+            if swarmd.mode() != "M5":
+                if not C.hook_was_seen("owner", O.caller_session()):
+                    return refuse("start: hooks did not see this coordinator chat; nothing past the experts changed")
+                out.append(cutover("M4", int(n)))
+                C.write_json(C.p("auto_m5.json"), {"prompt": int(n), "time": C.now()})
+                out.append("M5 follows by itself once one job has run end to end")
+            print("\n".join(out))
+            return 0
         if cmd == "cutover":
             m = a.pop(0) if a else ""
             if m not in ("M4", "M5"):
@@ -210,16 +251,8 @@ def main(argv):
             return 0
         if cmd in ("stop", "dispatcher-start"):
             host = os.environ.get("SWARM_DISPATCH_HOST", "login05")
-            if cmd == "stop":
-                sh = "tmux send-keys -t swarmd C-c"
-            else:
-                sh = "tmux new-session -d -s swarmd 'python3 %s --loop'" % os.path.join(HERE, "swarmd.py")
             O.bind(n, [], what=cmd)
-            try:
-                rc = subprocess.call([os.environ.get("SWARM_SSH", "ssh"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, sh],
-                                     timeout=60)
-            except (subprocess.TimeoutExpired, OSError) as e:
-                rc = "%r" % e
+            rc = dispatch_ssh(cmd)
             if rc != 0:
                 return refuse("%s: %s unreachable or tmux failed (%s); nothing changed; prompt %s is used, run again with a new prompt"
                               % (cmd, host, rc, n))
@@ -236,6 +269,17 @@ def main(argv):
 
 LEAN_FILES = ["bs_optimizer/lean/ADMIN_START.md", "bs_optimizer/node/start_lean_admin.sh"]
 ROSTER_LEAN_FIELDS = ("socket", "pid", "tmux", "session_name", "lean", "session_id", "signer", "started")
+
+
+def dispatch_ssh(cmd):
+    host = os.environ.get("SWARM_DISPATCH_HOST", "login05")
+    sh = "tmux send-keys -t swarmd C-c" if cmd == "stop" else \
+        "tmux new-session -d -s swarmd 'python3 %s --loop'" % os.path.join(HERE, "swarmd.py")
+    try:
+        return subprocess.call([os.environ.get("SWARM_SSH", "ssh"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, sh],
+                               timeout=60)
+    except (subprocess.TimeoutExpired, OSError) as e:
+        return "%r" % e
 
 
 def cutover(m, n):
