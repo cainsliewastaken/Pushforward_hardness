@@ -1,0 +1,36 @@
+{
+ "task": "OH4",
+ "contract_md5": "c97bbae129e0f37c6407b89d406dc45d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:52",
+   "problem": "L52 and Done means (L58) say F7's and F9's eta p lambda readings are lower bounds in the sense of D3, and have knowledge record F9 that way. D3's inequality holds for the exact diagonal of G_Q. F9 is a maximum over directions of a 4-reading sampled estimate, labelled noise-inflated (knowledge/facts/F9.md:1,4), so it bounds the coupled value in neither direction. F7 holds no eta p lambda reading. Fix: keep D3 for the exact diagonal, say F9's sampled readings give no bound, drop F7 from the sentence, and have knowledge take no relabel of F9.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:19",
+   "problem": "R-H0b and Lookups omit DF78, which has diagonal, Kronecker and CG directions with measured one-step decreases at four published-SOAP states, plus saved direction files. Its diagonal is in weight coordinates and used as an operator direction, not as a predicting model in SOAP's basis, so it does not change D1-D3 or the decision. Cite it and state that difference.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:38",
+   "problem": "The claims about the same g-bar and 32 batches describe the current bench/xmodel.py. F7, from the same script and state, records 4 sampled-output readings, and the run's commit is not recorded. Say 'the current file' and name the conflict.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:58",
+   "problem": "The open gap 'why the diagonal model fails' is covered only by OH4 (knowledge/SUMMARY.md:117, knowledge/soap/SUMMARY.md:86), and this contract does not fully answer it. The closed/INDEX.md OH4 row must stay 'on hold'; moving the task to DONE with no held row would leave the gap with no follow-up.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:18",
+   "problem": "THEORY.md:286 was Theorem 3.7 item 2 at draft HEAD 069a4600; at the current HEAD it is at line 298.",
+   "must": false
+  }
+ ],
+ "job": "20261214-054559_OH4_audit_442a",
+ "head": "b8c110a1",
+ "time": "2026-12-14T05:55:28",
+ "role": "knowledge"
+}
