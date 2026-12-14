@@ -34,3 +34,24 @@ Nothing is derived here. No run, no GPU. Unaudited.
 
 ## Limits
 - One seed, one CE rate, published SOAP states. MSE and every other direction keep the root test.
+
+## Follow-up (theory dispatcher fork, job 20261214-042323_CAPEST_followup_1979, HEAD 9c4b98a)
+The job's write set is this file only, so none of the three edits is made here. Each goes to its file's owner as an
+outbound item. No run, no GPU.
+
+State read at this job:
+- CAPEST is DONE. `closed/SUMMARY.md` L36 is unchanged and `knowledge/facts/F21.md` has the pooled CE row only.
+- The two OWED lines are now in gate notes (`active/gates/notes/CAPEST_theory.md` L74, `CAPEST_knowledge.md` L73), but
+  the swarm's debt files hold no CAPEST item for closed or knowledge, so they are sent as requests.
+- Saved rows (`$SCRATCH/hn_logs/bso_P1_rough/summary.log`, md5 f2bdc3279ac0c4b0d6964087ba37bdef, run commit 6166b2f):
+  L73 CE, SOAP's step, r_lin: n 20, min 1.017, median 1.171, max 1.345, 0 outside [1/2, 2];
+  L68 CE, GN direction: n 20, max 2.036, 1 outside.
+
+Row text for `theory/THEORY.md` §5.14(e), "certificate and its undecided fraction $p$" (status stays open):
+"open | no certificate in hand. CAPEST (saved rows, 1 seed, preliminary): on CE along SOAP's step the linearised
+estimate 1/r_lin is within a factor 2 of the order-32 root-test estimate at 20 of 20 points and all 20 ratios are above
+1, so it is a stand-in cap and not a certificate (a binding step at it is 'left R or unclassified', §6.1(i)); no design
+uses it before `closed/SUMMARY.md` L36 is narrowed; MSE and other directions keep the root test. Then a count and a
+measurement of $p$."
+
+FOLLOW-UP: CAPEST -> answered
