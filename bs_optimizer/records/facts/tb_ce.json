@@ -1,0 +1,90 @@
+{
+ "item": "tb_ce",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF70",
+   "values": [
+    {
+     "name": "dec_d_s1_k150",
+     "value": "-1.502938e-02",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:65"
+    },
+    {
+     "name": "share_a_k150",
+     "value": "0.5412",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:65"
+    },
+    {
+     "name": "s_line_d_k150",
+     "value": "0.3522",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:68"
+    },
+    {
+     "name": "s_line_dmu_k150",
+     "value": "1.343",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:69"
+    },
+    {
+     "name": "s_line_da_k150",
+     "value": "0.3625",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:70"
+    },
+    {
+     "name": "dec_d_s1_k500",
+     "value": "1.359131e-04",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:78"
+    },
+    {
+     "name": "share_a_k500",
+     "value": "5.4279",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:78"
+    },
+    {
+     "name": "s_line_d_k500",
+     "value": "0.5287",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:81"
+    },
+    {
+     "name": "s_line_dmu_k500",
+     "value": "1.25",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:82"
+    },
+    {
+     "name": "s_line_da_k500",
+     "value": "0.7202",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:83"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why tuned Muon's s = 1 step on CE passes the line optimum of the whole step and of its aux part at states 150 and 500, but not of its Muon part (with the two groups' parts not additive)",
+   "cover": "full",
+   "task": "Tb.u1",
+   "uncovered": ""
+  },
+  {
+   "question": "Why published SOAP's late CE steps are short of their line optimum (F3, F16) while tuned Muon's whole step at state 500 is longer than its own (s_line 0.5287, 1 seed; other trajectories and line definitions, not like for like)",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The whole comparison: R16 asks about Adam's short steps only, and Tb.u1 reads Muon only.",
+   "opened": "Tb.u5"
+  },
+  {
+   "question": "Why the tuned aux rate (0.16 on CE) gives the lowest end loss although the aux part's one-step line optimum at it is below 1 (s_line 0.3625 at state 150, 0.7202 at 500)",
+   "cover": "partial",
+   "task": "Tb",
+   "uncovered": "Tb's k = 300 and MSE runs and Tb.u1 read one step at one state only. No task tests why the rate that is best over training differs from the one-step best (R8).",
+   "opened": "Tb.u6"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-031709_Tb_fact_9b90",
+ "head": "3ffc96e",
+ "time": "2026-12-14T03:31:39",
+ "task": "Tb"
+}
