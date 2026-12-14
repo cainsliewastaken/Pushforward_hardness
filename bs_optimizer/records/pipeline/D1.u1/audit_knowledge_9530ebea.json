@@ -1,0 +1,36 @@
+{
+ "task": "D1.u1",
+ "contract_md5": "9530ebeaf3228d013c51cbc830b02ef6",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:14",
+   "problem": "R-H0b: |g_D| at Muon's states is stated as not saved, but tb_u2_ce1024 (DF104) saved it at state 150: bso_Tbu2/ce1024/results.json norm_g 0.4955134 (mu, 12 tensors) and 0.2316624 (a, 8 tensors), |g_D| = 0.546993, on the same D (1024, seed 31001, TF32 off, stepgap.big_grad). The replay weights used equal the pinned state_00150.pt (max diff 0.0 on 20 tensors).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:55",
+   "problem": "R-H0b+: the predictions are contradicted by saved values. With SOAP's |g_D| 0.157212 (DF81) and the contract's b at pair 150, the |g_D| ratio is 3.48 (not within 2), T_len = 1.247, T_cos = -0.282, shares 1.29 and -0.29. So end state (dir), predicted 60%, cannot occur, len (predicted 5%) holds at that pair, and COSSHARE_150 (0.5-1.5) is already missed. Muon's |cos(g,u)| there is 0.0261 against SOAP's 0.0346, so the (dir) reading at L6 starts from a false premise at that state. Restate the decision and predictions around states 100 and 300, which are not measured, with the state-150 split given as known.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:60",
+   "problem": "PREDICT D1U1_GNORM_150 0.08-0.32 is on a quantity already measured at 0.546993, so it is not a prediction. Replace it with a reproduction check against that value and cite its source. The GNORM_100 and GNORM_300 bands rest on the same assumption and need re-deriving.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:73",
+   "problem": "Lookups omit DF104 and DF86 and the bso_Tbu2 asset rows, which hold |g_D| per group at Muon's state 150.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:15",
+   "problem": "R-H12 wording: the producing commits of d1_scale_r27 (ea91803bbc) and d3_onestep (f1d6280) are not named beside the folders.",
+   "must": false
+  }
+ ],
+ "job": "20261214-124217_D1.u1_audit_f1b7",
+ "head": "b25cc567",
+ "time": "2026-12-14T12:57:15",
+ "role": "knowledge"
+}
