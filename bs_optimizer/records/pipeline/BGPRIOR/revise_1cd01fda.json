@@ -1,0 +1,85 @@
+{
+ "task": "BGPRIOR",
+ "contract": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md",
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "bgprior_grid_ce_a2_smoke",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce YSEED=5 BG_WRAP_SMOKE=1 ./run_bgprior.sh grid_ce_a2 $SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a2 $SCRATCH/hn_logs/bso_BGPRIOR_smoke/grid_ce_a2",
+   "minutes": 2,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align_smoke",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce YSEED=5 BG_WRAP_SMOKE=1 ./run_bgprior.sh align $SCRATCH/hn_logs/bso_BESTGAIN/states_ce $SCRATCH/hn_logs/bso_BGPRIOR_smoke/align",
+   "minutes": 6,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align_mse_smoke",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=mse YSEED=5 BG_WRAP_SMOKE=1 ./run_bgprior.sh align_mse $SCRATCH/hn_logs/bso_BESTGAIN/states_mse $SCRATCH/hn_logs/bso_BGPRIOR_smoke/align_mse",
+   "minutes": 9,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_grid_ce_a2",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_bgprior.sh grid_ce_a2 $SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a2 $SCRATCH/hn_logs/bso_BGPRIOR/grid_ce_a2",
+   "minutes": 3,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_bgprior.sh align $SCRATCH/hn_logs/bso_BESTGAIN/states_ce $SCRATCH/hn_logs/bso_BGPRIOR/align $SCRATCH/hn_logs/bso_BGPRIOR/grid_ce_a2",
+   "minutes": 6,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align_mse",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgprior.sh align_mse $SCRATCH/hn_logs/bso_BESTGAIN/states_mse $SCRATCH/hn_logs/bso_BGPRIOR/align_mse",
+   "minutes": 11,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_replay_mse_a2",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgprior.sh replay_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/states_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/align $SCRATCH/hn_logs/bso_BGPRIOR/align_mse",
+   "minutes": 5,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_grid_mse_a2",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgprior.sh grid_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/states_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/grid_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/align $SCRATCH/hn_logs/bso_BGPRIOR/align_mse",
+   "minutes": 11,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgprior_align_mse_a2",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgprior.sh align_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/states_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/align_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/grid_mse_a2 $SCRATCH/hn_logs/bso_BGPRIOR/align $SCRATCH/hn_logs/bso_BGPRIOR/align_mse",
+   "minutes": 4,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [],
+ "job": "20261213-210241_BGPRIOR_revise_a872",
+ "head": "e2c3835",
+ "time": "2026-12-13T23:24:35",
+ "role": "active"
+}
