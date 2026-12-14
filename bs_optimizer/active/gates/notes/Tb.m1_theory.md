@@ -1,0 +1,23 @@
+# Tb.m1: theory audit (dispatcher fork of the theory expert, job 20261214-035854_Tb.m1_audit_b719, HEAD cbd53ff)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, contract_md5 c0f6ce8641418cf29fa869a04c3ed3ee (md5sum checked). Not the author. No SIGN line: the verdict goes in the job's record. CPU reading only; nothing run.
+
+DECISION: the contract's own, L8: "what the first component of a per-group rule (matrix group, vector group) in our design must change for that group: its operator, its information (memory and gain), both, or either."
+
+QUOTE: bs_optimizer/theory/THEORY.md | The order-1 object is $-G^+P_{\rm range}m$: project onto ${\rm range}(G)$, or remove the known exact null directions, before any solve or $G^+$ form.
+QUOTE: bs_optimizer/knowledge/facts/F20.md | CG relative residual after 250 iterations 3.41 (θ_150), 0.77 (θ_500) for c, vs 0.053, 0.072 for d; m has 8.1% / 2.5% of its norm in $G_D$'s exact null directions
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | v_x = −(CG, 250 iterations, on G_xx v = −ĝ_x): the block's exact operator, the step's information [stand-in: CG iterate].
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | K10 above, K01 below: **information** (memory and gain for that group; a better operator alone does not recover half).
+
+## Checked and in order
+- Muon as a linear operator: muon.py (md5 94073fa1, checked) L47–L48 give M = 0.05 g_B + 0.95 m′; five quintic steps on M/‖M‖ are Q X with Q a polynomial in XX^⊤, and p(y)/y > 0 (discriminant of 2.0315 t² − 4.775 t + 3.4445 is negative), so P̃ is symmetric PSD. The weight w matches the buffer recursion. The 1e-7 in the norm is not in the text (negligible unless ‖M‖ is near it).
+- Proposition 5.3 record with the solve-error term closes algebraically; X is measured and E X = 0 is not used. P̃ is rightly called not predictable.
+- Answerability (R-H0a): Proposition 5.3 and Theorem 2.5 give the split, not its sizes: a computation. R-H00: decision, precision, effort stated. R-H11: preliminary label. §2.8 is not needed for r_x (g_D is a mean gradient on D, converged rays in DF71).
+
+## Must fix
+1. v_x repeats F20's corner c. ĝ_x (m̂, M/w) is a sum of gradients at earlier weights, so it carries components in null(G_xx(θ_k)) along the θ-dependent symmetries (attention q/k, v/o, in both matrix factors; §2.8 L205). The contract solves CG on ĝ_x without projection and relies on qualifier (i), residual > 0.1. That does not protect: in F20 (SOAP's m, CE; also badly conditioned) the null share at θ_500 is 2.5%, at θ_150 8.1%, under 0.1, yet the CG residuals there were 0.77 and 3.41. A spoiled v_x lowers K01, which reads as "information" or "both": the failure is in the direction of a verdict, not only of "unreadable". Fix: before the solve, project ĝ_x onto the complement of the known exact null directions (squared error: without lin_proj's hb and head terms, §2.8 L207; DF66: six alternating rounds can be 1e-2 off, so a direct per-block projection or a printed convergence of the rounds), print the removed fraction per group, then G⁺ is read on P ĝ_x. Qualifier (i) stays.
+2. The reading rule concludes about any operator from G⁺ only. K01 uses the block's full-information pseudo-inverse on noisy information. Under noise that is not the best operator: G⁺ amplifies error on small modes (Proposition 5.2), and the best linear rule is G⁺K with shrinkage (Theorem 5.9 L499–L502); Muon's own operator may beat G⁺ there. So K01 < 0.5 does not show "a better operator alone does not recover half", nor "both: neither change alone recovers half", and "information: ... the operator stays" (L73) and "both" (L74) would steer a design on that inference. Fix (wording): say "the block's G⁺ at the step's information does not recover half; a shrunk or other operator on that information is not tested", in L51–L54 and L72–L75.
+
+## Non-blocking notes
+1. v_x is an early-stopped solve; on a noisy right-hand side the stop is itself a shrinkage. The same solve can print K01 at iterates 64 and 125 beside 250 (line searches only); if the side of 0.5 changes, say so.
+2. Qualifier (iii) has no aux counterpart: Adam's diagonal is built from a gradient history that includes the batch, so K10_a is that diagonal at the noisy history. Label it.
+3. L59's basis "the exact-operator corner on m did not" cites F20's corner c, which F20 itself says is not converged and not to be cited as an operator effect before a projection. P3 may stand as a guess; correct the basis.
