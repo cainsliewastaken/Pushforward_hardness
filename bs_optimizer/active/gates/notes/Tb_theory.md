@@ -317,3 +317,9 @@ SCORED: tb_mse | fact-based (rev 2, revised): Muon's s=1 outside {rho32 > 1} at 
 SCORED: tb_mse | fact-based: MSE (c) (60%), (b) (25%); contract: (a) on MSE (40%, leans not) | (c); (a) fails on the r_a fraction, (b) on aux share >= 0.3 | held | -
 MISS-ROUTED: tb_mse | interaction and aux s_line > 1: no task, Tb.u1 (tbu1_mse) measures why s = 1 passes the line optimum, by group. s_line band: no task, a near-even forecast. Fractions: new task, since the MSE rays are converged and uncapped at k = 500 and no task reads why each part keeps ~0.1 of its ray's decrease (Tb.u2 is about CE ray convergence)
 P6_aux_mse TEST (P6_theory.md, TEST: P6_aux_mse), read: s_line(d_a) = 0.608 (k=150), 0.690 (k=500), both in [0.5, 2] and outside the edge bands. By the rule written before the run, the per-step line scale accounts for the tuned aux rate on MSE (to the rule's factor 2). This is one step, seed 5; it says nothing about end loss (BEST_STEP §8). CE read differently (0.363 at k=150).
+
+---
+# Scoring of tb_ce_k300: theory dispatcher fork, job 20261214-050356_Tb_score_judgement_e1c2, 2026-12-14
+The run stopped before computing: `ABORT: log .../check_repro_2026-12-14_123642_1022833_O9Hz_login13.log is older than the last bs_optimizer/bench commit` (node/tb_ce_k300.log, after `TREE CLEAN`; exit 3, done.txt L252-L253). The repro check itself passed (node/tb_ce_k300_repro.log: REPRO OK 1.3642). Nothing was measured: no prediction is tested, Tb's CE outcome stays (c) PROVISIONAL, and the k = 300 state is still due.
+SCORED: tb_ce_k300 | none | none: ABORT before computing, the repro log was older than the last bs_optimizer/bench commit (node/tb_ce_k300.log) | missed | check | no prediction tested; rerun under the same RUN line
+MISS-ROUTED: tb_ce_k300 | no task: a launch refusal by the repro-age check, not a result; rerun with a fresh check_repro
