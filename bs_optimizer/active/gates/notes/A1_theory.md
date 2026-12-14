@@ -86,3 +86,6 @@ R-H7 PASS. R-H8 PASS: counts re-added (series_flops(32) on 32 sequences = 106.33
 5. Theory predictions: the rev 1 lines above stay in force and are scored together with the one below. MOP_NPASS_PERFLOP 0..1 was set on rev 1's cap-free counts; on the all-in cost the small classes' bar is about their per-step one, and I would not bound it that tightly. An append cannot replace the line, so a miss above 1 is read as that and not as a theory gap (theory gives no Δ* per class). MOP_SHAPE_VIOL = 0 is the contract's assumed shape, not theory.
 
 PREDICT: mop_ce | MOP_SHAPE_VIOL | 0 0 | A1 theory note rev 2; the contract's shape hypothesis (assumed)
+
+## mop_smoke_cpu scored (job 20261214-025923_A1_score_judgement_1c2c, HEAD ac982db)
+SCORED: mop_smoke_cpu | RUN PLAN 2: pass `MOP SMOKE OK`, stop INVESTIGATE / NONFINITE; no PREDICT line names this label (all four are on mop_ce) | mop.py reached MOP DONE ($SCRATCH/hn_logs/node/mop_smoke_cpu.log), no INVESTIGATE or NONFINITE line; the wrapper was killed by a hang-up before its exit and `MOP SMOKE OK` lines (mop_smoke_cpu.done: exit=KILLED; node/swarm/run_task.py, fix 249fac2) | check | not scorable: cut-size CPU smoke, measures nothing; the pass marker was not printed
