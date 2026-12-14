@@ -1,0 +1,31 @@
+{
+ "task": "D4",
+ "contract_md5": "16eac95a336563bb5079b39b963d66e2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:50",
+   "problem": "W14: S5COMMON rev 1.4 (approved, not run) plans real-loss readings of D4-A1 and D4-A3 at the same CE states and scoring seed 31021, and reports A3 - A1; D4 does not cite it. Not a repeat (S5COMMON's D4 arms are uncorrected, 8 batches, not ranked, with no noise-corrected A3 - A2). Name it and state the difference.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:13",
+   "problem": "W15: cite facts by id: DF20 (states), DF21 (k=150 readings), DF8 (same states saved by S5COMMON), DF22 and DF23 (loss-weighted 5W-type gain target measured on MSE, weight basis, values only). The knowledge answer to R-H0b is PARTLY_MEASURED; 'NOT_MEASURED' holds only for D4's own quantity.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:6",
+   "problem": "W16: the stage-2 hold waits for BESTGAIN's report and names an open miss, but the grids have reported (DF1, DF2) and that cause was contradicted and re-routed (DF29, DF32). Restate or drop the hold text.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:44",
+   "problem": "Outside the audited md5 (current file 678a98da, for its delta audit): the run spec gives d4_onestep_ce_r26 35 min, while the cost section allows about 20-35 min on a shared GPU and names a 60-min timeout.",
+   "must": false
+  }
+ ],
+ "job": "20261213-204308_D4_audit_932b",
+ "head": "3db1f43",
+ "time": "2026-12-13T23:26:48",
+ "role": "knowledge"
+}
