@@ -65,3 +65,34 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.m
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | OH1 v4 arm 2's ARM line, unchanged (gain=const).
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+## Rev 6 text (file name rev5), knowledge row (knowledge dispatcher fork, job 20261214-020516_BGPRIOR_audit_3b96)
+HEAD: 7035dd9
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 2383dcc7f8f3b8cb96c7ebb56c8527ca (md5sum checked)
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+RULINGS: (those the knowledge items touch)
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: every reading is one step at a saved state; the path question carries no theory claim.
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set (at 0.999 ρ̂₃₂)", never "inside R".
+
+### R-H0b (first): PARTLY_MEASURED
+Searched: the knowledge/INDEX.md and knowledge/ASSETS.md reading held by the expert; facts added since (DF56–DF63) by their INDEX lines and a grep of knowledge/facts for alignment, free-sign and same-sign (hits DF33, DF34, DF36: predictions and rulings, no result); $SCRATCH/hn_logs (bso_BESTGAIN only; no bso_BGPRIOR or bso_BGKSTEP folder); the BGKSTEP contract (md5 55ef2ec739538258f8c085840047cfff, the md5 the contract cites).
+- None of α on F, a free-sign or same-sign fitted step, the 0.1 contrasts at arm 2, or a line optimum along u(0.1) at the shared prior is measured. DF62 (memory-filter propagation error from logs) and DF63 (D4 gains at published-SOAP states) measure other quantities.
+- M1 of the last row: MET. "Shared work with BGKSTEP" (L28–L37) names the shared readings and the arm-2 MSE state, gives the run of record, why each is made twice, and the reuse rule with what BGKSTEP's save list lacks. Checked against BGKSTEP: arms (L78–L79), batches and F (L94, L228), L189, L258, L298, L305. They agree.
+- W1 of the last row: MET. R-H0b (L201) now cites DF24 and says how the planned line-optimum readout differs.
+
+### Row
+- R-H0b+ PASS: no measured value in knowledge/ contradicts a quantity the design estimates; SCALE CHECK and U CHECK compare against the grid jsons.
+- R-H2 PASS: ρ̂ is a labelled estimate; no step is read as inside R.
+- R-H11 PASS: seed 5, one bench, 8 batches, labelled preliminary.
+- R-H12 PASS, wording (W2 of the last row, still open): the reused grid numbers (L59–L63) carry file md5s but not the fact ids DF1, DF2 or the run commits 041337e, 2b86be8.
+- R-H14 PASS: no directory move.
+- R-H15 PASS: SUMMARY's R14 bullet records the per-state part as COVERED: BGPRIOR.
+- R-S1, R-S2 PASS.
+- Wording: Lookups (L213–L217) lists no facts or assets the run will produce (WORKER_GUIDE §4).
+- Knowledge-side upkeep, not a contract finding: the ASSETS planned rows for BGPRIOR still name rev 4 and lack bgprior_align_mse_a2 and the line-optimum readout.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | It is made once where possible: whichever replay runs first.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | State saves at t = 10…100: θ, m⁻, SOAP basis, λ̂, the ppool window, the ĝ vector.
+R-H0b: PARTLY_MEASURED
+ROW: PASS
