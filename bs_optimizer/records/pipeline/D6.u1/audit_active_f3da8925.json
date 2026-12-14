@@ -1,0 +1,21 @@
+{
+ "task": "D6.u1",
+ "contract_md5": "f3da8925a93d9ac77c50e7eb791c711f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u1.md:53",
+   "problem": "Q_B/Q_F mixes two effects: forming u on the same batch, and ordinary sampling of G on a 32-sequence batch. Only the first supports the named consequence (read G on sequences that did not form the direction). The same four batches serve all four arms, so 'carries in all four arms' is not independent replication, and no spread enters the rule although the precision is 0.25 of a share. Minimal fix: also read u^T G u of each u on the other three batches, split ln(Q_B/Q_F) into formation and batch-size parts, and name the factor from the formation part only; otherwise reword the consequence to say the run does not separate the two.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u1.md:16",
+   "problem": "DF110 is misdescribed as not split by these factors. It reads eta*_B/eta*_m = 0.89-0.96 with the same numerator (bench/d1_scale.py:612), that is Q_B/Q_D = 1.04-1.12 (ln 0.04-0.12) on CE at six states along Muon's step, not D6's arm directions. Against ln kappa of about 0.3 that is a share of roughly 0.1-0.4, below P3's range 0.5-1.5. DF95 (CE, order-2 against order-1 line scales within 2 SE on another direction) is also not named. Minimal fix: correct the R-H0b line and record cites, name what differs, and have P3 state why the arm directions would differ (or move its range).",
+   "must": true
+  }
+ ],
+ "job": "20261214-125132_D6.u1_audit_ebd0",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:00:10",
+ "role": "active"
+}
