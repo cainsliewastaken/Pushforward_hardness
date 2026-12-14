@@ -126,3 +126,35 @@ Searched: the change from rev 6 (git diff 70eb02b HEAD); INDEX.md and ASSETS.md 
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | U CHECK and SCALE CHECK stop a run only on the GPU
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Rev 8 text (file name rev5), knowledge row (knowledge dispatcher fork, job 20261214-021932_BGPRIOR_audit_81b0)
+HEAD: 3bcf024
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 ca5fff76bafde090c5dcfc04c1f99a88 (md5sum checked)
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+RULINGS: (those the knowledge items touch)
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: every reading is one step at a saved state.
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set (at 0.999 ρ̂₃₂)", never "inside R".
+
+### R-H0b (first): PARTLY_MEASURED
+Searched: the change from rev 7 (git diff 1d4338f HEAD); knowledge/ changes since 81603f4 (RUNS, SUMMARY pages and fact files edited; no INDEX or ASSETS change, no new fact); no bso_BGPRIOR folder in $SCRATCH/hn_logs; BGKSTEP md5 still 55ef2ec739538258f8c085840047cfff. Rev 8 changes only the U CHECK pass level and the wrapper's acceptance of the unchanged grid script's exit 3; it adds no measurement, state or product. No GPU reading of δ_u at a const-arm state exists, and the contract says so. The earlier R-H0b stands.
+
+### Rev 7 → rev 8 changes, numbers checked
+- Memory differences 1.18e-7 (k=60), 1.63e-7 (k=100) and "u max |diff| 0": agree with $SCRATCH/hn_logs/bso_BESTGAIN/states_ce_wrap/save_a2.log L8, L10.
+- Arm-1 grid logs "max |diff| 0": the five STATE U CHECK lines of grid_ce_wrap/grid.log and grid_mse_wrap/grid.log read max |diff| 0.
+- TF32 estimate 1.3e-5 to 3.5e-5, labelled estimate, not a GPU reading: agrees with BGPRIOR_theory.md, rev 7 row. The δ_u values 1.2e-3 (k=60) and 3.0e-5 (k=100) for g = 0.1 in place of w agree with the same note's earlier row.
+- The level 1e-4 is a disclosed convention; no knowledge fact gives a value for it.
+- W4 (wording, R-H12): these numbers cite "save_a2.log", "the grid logs" and "theory's audit" without run folder path or commit (DF3, commit 2a10fdf; BGPRIOR_theory.md). W2 (grid numbers without DF1, DF2 or commits 041337e, 2b86be8) and W3 (CPU mismatch 2.9e-4 to 4.7e-4 with no script or log) stay open.
+
+### Row
+- R-H0b+ PASS: no measured value in knowledge/ contradicts a quantity the design estimates.
+- R-H2 PASS. R-H11 PASS: seed 5, one bench, 8 batches, preliminary.
+- R-H12 PASS, wording: W2, W3, W4.
+- R-H14 PASS. R-H15 PASS: SUMMARY's R14 bullet records the per-state part as COVERED: BGPRIOR.
+- R-S1, R-S2 PASS.
+- Wording, still open: Lookups lists no facts or assets the run will produce (WORKER_GUIDE §4).
+- Upkeep on the knowledge side, not a contract finding: the ASSETS planned rows for BGPRIOR still name rev 4 and lack bgprior_align_mse_a2 and the line-optimum readout.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | [estimate, theory's audit: TF32 input rounding emulated on CPU at states_ce/a2 with 1-ulp memory moves, 5 draws; not a GPU reading]
+R-H0b: PARTLY_MEASURED
+ROW: PASS
