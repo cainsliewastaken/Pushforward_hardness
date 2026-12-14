@@ -1,0 +1,20 @@
+{
+ "range": "7c4dde391292..4954f7683c0a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/lsord_onestep.py:236",
+   "problem": "du = max(du, x) drops a NaN x, so a tensor whose rebuilt u is NaN passes the CE U check unseen. This predates the change, no arm uses the rebuild, and the pinned states hold only finite values.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/lsord_onestep.py:2",
+   "problem": "The docstring head still names the parent contract and its md5, while the wrapper pins theory/inbox/LSORD.u3.md.",
+   "must": false
+  }
+ ],
+ "job": "20261214-070942_NONE_bench_review_d9b1",
+ "head": "4954f768",
+ "time": "2026-12-14T07:13:43",
+ "task": "NONE"
+}
