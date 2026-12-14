@@ -1,0 +1,36 @@
+{
+ "task": "A4",
+ "contract_md5": "1741eae23919e9d0f2b29857b08f5316",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:41",
+   "problem": "Published SOAP refreshes at the end of call 11, after the parameter update (soap.py L192, L302-L303), so v permuted or rotated is first used at call 12. At call 11 the d and c shadows equal published by construction; at calls 21, 31, ... they read the previous refresh after 10 more updates of v. The D1 per-step decision (L55) therefore never reads the step that the refresh changes.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:57",
+   "problem": "A non-finite run is labelled 'left R or unclassified'. This contradicts THEORY 6.1 item 5 and class (ii) (bs_optimizer/theory/THEORY.md:603): a finite real step on this network cannot give a non-finite loss. Label it class (ii), arithmetic or code, to be found and fixed before that arm's result is used; only a finite rise is 'left R or unclassified'.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:42",
+   "problem": "A cell gets switch runs only if G has one sign at all 3 seeds, and the stall rule (L56) depends on those runs. Published SOAP does not stall at every seed of the MSE cells (F1c: at 0.025 seed 6 ends 8.70 against 23.2 and 27.1 at seeds 5 and 7), so a mixed sign is likely and would leave the stall question unanswered. In MSE, run and read the switches per (cell, seed) at the stalled pairs, as end(pub+x) - end(pub).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:55",
+   "problem": "No outcome is stated for calls or cells that resolve with opposite signs. The contrast tests only v, while oh1.py's design states are lambda (and shadows s2, n2), so carrying the reading over to them is an assumption to label. 'The design keeps 10.7's rotation' should name the code, since oh1.py permutes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:42",
+   "problem": "The arms' refresh schedule should be defined in calls, not from state['step']. With switch a on published, step equals the call number, which would move published's refresh to the end of call 10 and confound a with b.",
+   "must": false
+  }
+ ],
+ "job": "20261214-004738_A4_audit_e309",
+ "head": "4ce72f0",
+ "time": "2026-12-14T00:51:21",
+ "role": "theory"
+}
