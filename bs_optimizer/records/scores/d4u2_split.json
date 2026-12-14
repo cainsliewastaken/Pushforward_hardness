@@ -1,0 +1,66 @@
+{
+ "run": "d4u2_split",
+ "predictions": [
+  {
+   "id": "gu_k150",
+   "quantity": "best uniform gain g_u\u00b0 of batch-mean Phi_1 at k=150",
+   "predicted": "[0.21, 1.5]",
+   "measured": "0.32948 (jackknife SE 0.00345)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:20",
+   "hit": true
+  },
+  {
+   "id": "gu_k300",
+   "quantity": "best uniform gain g_u\u00b0 of batch-mean Phi_1 at k=300",
+   "predicted": "[0.14, 1.5]",
+   "measured": "0.348104 (jackknife SE 0.00408)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:48",
+   "hit": true
+  },
+  {
+   "id": "gu_k500",
+   "quantity": "best uniform gain g_u\u00b0 of batch-mean Phi_1 at k=500",
+   "predicted": "[0.11, 1.5]",
+   "measured": "0.426054 (jackknife SE 0.0109)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:76",
+   "hit": true
+  },
+  {
+   "id": "gu_k550",
+   "quantity": "best uniform gain g_u\u00b0 of batch-mean Phi_1 at k=550",
+   "predicted": "[0.11, 1.5]",
+   "measured": "0.501466 (jackknife SE 0.0162)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:104",
+   "hit": true
+  },
+  {
+   "id": "P2",
+   "quantity": "one-block gbar_I on every tensor keeps the sign of the A1-A0 contrast at all four states",
+   "predicted": "yes (80 %)",
+   "measured": "yes",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:131",
+   "hit": true
+  },
+  {
+   "id": "P3",
+   "quantity": "head has the largest |k_i| at all four states",
+   "predicted": "yes (60 %)",
+   "measured": "yes (shares 0.273, 0.340, 0.393, 0.291)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:132",
+   "hit": true
+  },
+  {
+   "id": "P4",
+   "quantity": "identity check of the recomputed batch-mean Phi_1 changes",
+   "predicted": "passes (exact)",
+   "measured": "IDENTITY OK (1e-6 relative to saved, 1e-4 to the log)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:17",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-023756_D4.u2_score_judgement_d3e8",
+ "head": "7206177",
+ "time": "2026-12-14T02:40:11",
+ "task": "D4.u2"
+}
