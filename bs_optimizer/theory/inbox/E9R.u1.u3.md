@@ -15,7 +15,7 @@ Stop: once the ratio is written as a product of measured factors that reproduces
 Result: **neither.** A design reads its step's scale from the slope and curvature along its direction (Theorem 2.4), so no published rate or direction size enters it.
 
 ## Needed? (R-H0a–c)
-R-H0a theory: partly. The one-step scale of a direction is set by slope and curvature, not by the preconditioner's normalization (bs_optimizer/theory/THEORY.md:158); the level of a published optimizer's line-optimal rate is marked not derived (bs_optimizer/theory/THEORY.md:716). Neither gives the length of a published optimizer's applied step.
+R-H0a theory: partly. The one-step scale of a direction is set by slope and curvature, not by the preconditioner's normalization (bs_optimizer/theory/THEORY.md:158); the level of a published optimizer's line-optimal rate is marked not derived (bs_optimizer/theory/THEORY.md:724). Neither gives the length of a published optimizer's applied step.
 R-H0b knowledge: partly. Both single-step ratios are measured (bs_optimizer/theory/inbox/E9R.u1.m1.md:50, bs_optimizer/theory/inbox/E9R.u1.m1.md:54); no record splits them (bs_optimizer/theory/inbox/E9R.u1.m1.md:72).
 R-H0c closed: not tried.
 
@@ -38,10 +38,10 @@ Over the 40 calls up to k, ρ_S ranges 0.196–0.234 (150) and 0.226–0.251 (50
 1. **The rates do not explain it.** Muon's rate is the larger one (0.04 against 0.025); the rates alone would give 0.625.
 2. **The direction sizes carry it** (1.74× and 2.08×). Neither size depends on the gradient's magnitude, and each comes from a different normalization:
    - Muon [exact for a square tensor]: ρ_M = σ/√48, σ the root-mean-square singular value of the five-step Newton–Schulz output (muon.py). Measured σ = 0.88, 0.83. The shape and the iteration set it.
-   - SOAP [exact]: ρ_S is the RMS of m̂/(√v̂ + ε) in the eigenbasis (the rotations are orthogonal, so the norm is unchanged). It is a ratio of averaged gradient to gradient RMS, so it follows how consistent the gradients are over the two windows.
+   - SOAP [exact]: ρ_S is the RMS of m̂/(√v̂ + ε) in SOAP's eigenbasis. Rotating back is orthogonal, so it keeps that quotient's norm; the elementwise quotient, and so its norm, depends on the basis it is taken in. It is a ratio of averaged gradient to gradient RMS, so it follows how consistent the gradients are over the two windows.
 3. **The rest is the unit.** The step is quoted relative to |θ|, and SOAP's block is smaller (1.25×, 1.16×). In absolute length the ratios are 1.09 and 1.30. The two block norms are the result of two different runs (§8).
 
-So no property of the preconditioner's eigenbasis enters the ratio: it is the two published normalizations, times two published rates chosen by end loss, over two block norms left by the two paths.
+So the ratio is the two published normalizations, times two published rates chosen by end loss, over two block norms left by the two paths. SOAP's eigenbasis enters it through ρ_S, as part of SOAP's normalization; how much of ρ_S is due to the basis is not split here.
 
 ## A reading, not an explanation
 ρ_S (0.22, 0.25) is near √((1−0.9)/(1+0.9)) = 0.229, what gradients independent from call to call with zero mean would give a 0.9 average. On SOAP's own trajectory the pooled |EMA_0.9 g|/√(EMA_0.9 |g|²) on the block is 0.215 and 0.231, against the same 0.229. The pooled ratio is not the elementwise one that SOAP divides, and batch noise was not separated from a changing mean, so why ρ_S sits there is **[open]**. No decision reads it.
