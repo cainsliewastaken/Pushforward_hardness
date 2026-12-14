@@ -1,0 +1,58 @@
+{
+ "task": "CR56.r1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md",
+ "decision": {
+  "next": "Which part of the carried prior the next design item changes: the data its slope is read on (seen against fresh), the transport (diagonal order-1 replaced by a Gauss-Newton or full product), or neither, leaving the cause to the previous step's scale and direction (BGPRIOR.u1).",
+  "precision": "Per state, the sign of alpha under each alternative at 2 SE, and each contrast against zero at 2 SE, at the five CE states (1 seed).",
+  "effort": "small",
+  "effort_why": "The existing state saver (412 s + 110 s measured), one short read script and one wrapper on the login GPU, unbilled.",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:250",
+    "bs_optimizer/theory/THEORY.md:277"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF82.md:8"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/closed/README.md:137"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "cr56_replay",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_cr56.sh replay /pscratch/sd/c/cainslie/hn_logs/bso_CR56_r1",
+   "minutes": 15,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "cr56_read",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_cr56.sh read /pscratch/sd/c/cainslie/hn_logs/bso_CR56_r1",
+   "minutes": 10,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-060021_CR56.r1_draft_7330",
+ "head": "683e4240",
+ "time": "2026-12-14T06:11:08",
+ "role": "active"
+}
