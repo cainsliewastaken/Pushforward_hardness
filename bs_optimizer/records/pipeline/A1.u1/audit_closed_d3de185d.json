@@ -1,0 +1,31 @@
+{
+ "task": "A1.u1",
+ "contract_md5": "d3de185d339db242b645c74b80724388",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:70",
+   "problem": "Lookups and the revive run do not cite the open method work next to it: the corner-c redo (active/A1_reference_and_ladder.md:208, MINRES or best iterate, residuals at 64/250/1000), F23 (null-space part of m and the fix before reuse) and DF68 (CG on m not a G+ solve at 7 of 7 states). The operator set and right-hand side differ, so it is not a repeat.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:64",
+   "problem": "The revive condition triggers G1 (and G3 with it); G2 (margin at k = 300 and 500) says what would settle it but has no trigger of its own.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:64",
+   "problem": "When the task closes it needs a closed/INDEX.md line (on hold, not a closure), which is the closed role's to add; a COVERED bullet takes an open task id, so the knowledge role needs another accepted form for DF78 difference 1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:52",
+   "problem": "'Against SOAP per flop' compares with DF78's predictable SOAP operator stand-in (110.79 F), not published SOAP's executed step.",
+   "must": false
+  }
+ ],
+ "job": "20261214-052805_A1.u1_audit_08aa",
+ "head": "7e00e6fa",
+ "time": "2026-12-14T05:35:00",
+ "role": "closed"
+}
