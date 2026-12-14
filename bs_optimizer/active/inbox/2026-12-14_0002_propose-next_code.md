@@ -45,3 +45,19 @@ dirty files; a path left dirty by any other writer would still hold a job for go
 ## Not checked
 - Whether each of the 36 held followups was since replaced by another job from a different source.
 - Whether the other roles' rows on D4, BGPRIOR and BGKSTEP would pass; only that the held audits cannot report.
+
+## Follow-up (code followup job 20261214-000417_NONE_followup_921b, HEAD adef1db)
+
+Accepted; sent to the coordinator chat (jobs never write node/). Nothing is installed or requeued by this job.
+
+Checked: 44 jobs held with "write path dirty" (36 followup, 6 audit, 1 draft, 1 fact). In node/swarm the only move out of
+held I found is `coord-done` (coordinator jobs, to done).
+
+Two points to add to the proposed fix, read in node/swarm/swarmd.py:
+- The clean-path check (`write_paths_clean`, about L924) runs before `take_locks`, and `runnable` reserves write paths
+  only against jobs picked in the same cycle. A path dirty because a running job is writing it therefore holds the next
+  job for good. The job should stay pending in that case.
+- A path left dirty with no writer stays dirty, so a retry alone does not free it: keep the alarm after a set wait.
+
+Test to add to item 4: a running job holds the write path dirty -> the second job stays pending and launches after the
+first one's commit.
