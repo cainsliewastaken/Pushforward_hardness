@@ -124,3 +124,19 @@ SCORED: e6s_ce | s', maximum over states, 0.005-0.5 (contract L61, proposer's gu
 SCORED: e6s_ce | R_W against rm/(1+rm) within 2 SE at every resolved state (rev 1 fork) | a1k60: 0.0421 (SE 0.017) M, 0.0174 (SE 0.0062) P; a2k60 P: 0.0227 (SE 0.0098); L25-L28, L137 | missed | 2.3-2.8 SE at a1k60 (M, P, I, half G) and a2k60 (P); the other states agree. SE from 8 batches, and the states share the fresh batches and pool halves, so the misses are not independent. No rule or decision reads this check; at a1k60 r from R_W and from rm differ by a factor 1.21, inside the contract's factor 2. No new task.
 
 Probabilistic guesses, not scored: s' < 0.1 at every CE state (happened); rule 1 reads "agree" on CE (did not: r is read with G, rm_P/rm_M 1.81 to 3.02, L29, L66).
+
+## Run e6s_mse, 2026-12-14T07:15:08 (theory scorer, job 20261214-071645_E6S_score_judgement_9d74)
+exit=0 (`done.txt` L288); log `$SCRATCH/hn_logs/node/e6s_mse.log`, md5 6c26e85c; table `$SCRATCH/hn_logs/bso_E6S/mse/e6s_mse.json`, md5 1620e52c. NU CHECK OK and no sequence overlap at both states (k = 100, 300); every signal resolved. 1 seed, one synthetic problem, preliminary.
+
+SCORED: e6s_mse | RW_P k100 in [0.25, 0.70] (theory) | 0.488161; L52 | held |
+SCORED: e6s_mse | RW_P k300 in [0.55, 0.92] (theory) | 0.765246; L89 | held |
+SCORED: e6s_mse | rm_P k100 in [0.33, 2.33] (theory) | 0.932378; L53 | held |
+SCORED: e6s_mse | rm_P k300 in [1.2, 11.5] (theory) | 3.225; L90 | held |
+SCORED: e6s_mse | sprime_max in [0.005, 1.5] (theory) | 0.0126818; L96 | held | rule 3 cites C/(1+r/K) at the oracle scale [truncation: ratio of expectations]
+SCORED: e6s_mse | sprime_over_r0_max in [0.005, 0.3] (theory; also "below 0.3 at every state") | 0.0245021; L97 | held |
+SCORED: e6s_mse | R_W with W=P-tilde at k=300, 0.55-0.90 (contract L58, proposer's guess) | 0.765246; L89 | held |
+SCORED: e6s_mse | R_W with W=P-tilde at k=100, 0.25-0.65 (contract L59, proposer's guess) | 0.488161; L52 | held |
+SCORED: e6s_mse | s', maximum over states, 0.005-0.6 (contract L60, proposer's guess) | 0.0126818; L96 | held |
+SCORED: e6s_mse | R_W against rm/(1+rm) within 2 SE at every resolved state (rev 1 fork) | largest |difference|/SE 0.56 (0.0112 (SE 0.02), half G); L22-L25, L59-L62 | held |
+
+Probabilistic guesses, not scored: R_M above R_I at every state (happened on MSE); s' < 0.1 at every MSE state (happened); r0_M differs from r0_P by more than 2 SE (happened). Rules on MSE (L93-L95): r is read with G (rm_P/rm_M 3.517 at k100, 1.127 at k300); unweighted noise shares may stand in (0.9596, 0.8842); C/(1+r/K) cited. Rules 1 and 2 read as on CE, so E6S.u1's revive trigger T2 is not met.
