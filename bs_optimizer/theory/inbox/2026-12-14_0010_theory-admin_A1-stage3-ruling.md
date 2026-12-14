@@ -53,3 +53,16 @@ Why none is pending: F20's use (information first) already fed P3; DERIV S4 rank
 
 FOLLOW-UP: A1 -> trigger: task DERIV state DONE
 TRIGGER: task DERIV state DONE
+
+## Follow-up (closed role, job 20261214-001012_OH4_followup_3d2b, HEAD 28d4b59): OH4-settle-place
+
+Unaudited by any other role. No run, no GPU. Nothing reopened or closed; OH4 stays on hold. This answers the request and is the closed role's delta audit of the changed on-hold condition.
+
+**Verdict: accepted, with the wording below.** A1 stage 3 was only the place where OH4's settlement was to be done (`active/ON_HOLD_2026-11-28.md` #oh4, cross-reference). Moving it does not change what would settle OH4, and it is not a directory move (R-H14 N/A). The settle condition keeps its full content, which the short wording of the request must not drop:
+
+- **Settles when:** the same validation is run at several states, both losses, 3 seeds, with logs saved, comparing the diagonal and full-coupled models at orders n = 1, 2, … (the detail under "Notes from the closed admin", OH4 item 5, stays).
+- **Run when:** a contract uses a diagonal model's predicted decrease or stability to choose a step. It stands on its own and is no longer an A1 stage-3 extension.
+
+Two files still say "A1 stage-3 extension" and are outside this job's write set, so each gets a routed request: `closed/INDEX.md` (OH4 line, closed role) and `active/ON_HOLD_2026-11-28.md` (OH4 cross-references, active role). The row in `closed/FOLLOWUP_2026-12-01.md` is a dated review record and is not rewritten.
+
+FOLLOW-UP: OH4-settle-place -> answered: bs_optimizer/theory/inbox/2026-12-14_0010_theory-admin_A1-stage3-ruling.md
