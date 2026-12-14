@@ -1,0 +1,27 @@
+{
+ "task": "LSORD.u3.u1",
+ "contract_md5": "501a79f665dc26025ced7197deaa9937",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:16",
+   "problem": "No `## Lookups` section (WORKER_GUIDE section 4; a missing Lookups section is a FAIL). Add: theory relied on (THEORY.md 'Scope of 5.13 over several steps', Proposition 5.13, BEST_STEP section 8); facts with labels (DF49, DF50, DF95, DF69, DF54, all preliminary; DF54 also re-implementation, pi1); assets reused (ASSETS rows of bso_OH1_v2_ce, _s6_r3, _s7_r3; bench/oh1.py at 5b3ebbe / 8b899a1); assets produced: none; tried before (OH1 closed; LSORD.u1 and RUN.u5 on hold; LSORD.u2, LSORD.u3); movement history (DF95 difference 1, no loop).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:52",
+   "problem": "The code is cited only as 8b899a1, but seed 5 ran at 5b3ebbe. bench/oh1.py is identical at both, so the readings hold; name both commits.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/ASSETS.md:135",
+   "problem": "For the knowledge role, with the DF50 addition: the row for the OH1 v2 CE run folders lists summary tables only; add the per-arm json (hl, diag) that this reading used.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-105922_LSORD.u3.u1_audit_b5ef",
+ "head": "3095a914",
+ "time": "2026-12-14T11:12:49",
+ "role": "knowledge"
+}
