@@ -1,0 +1,22 @@
+{
+ "task": "CR56.r1",
+ "contract_md5": "fbf9934ec6bfa63947e5b8cd4333b919",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:54",
+   "problem": "The C-R5 'not' outcome covers a case where fresh data does flip the sign. The contrast SE carries s_r^2 (1+1/16), against s_r^2/16 for the mean, so alpha_fresh can be resolved positive while the contrast is unresolved. The rule then prints 'not', and Decision (iii) says neither alone flips the sign, which is false for that state. Fix: print 'unresolved (within one draw's noise)' there and keep it out of the (iii) sentence.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:14",
+   "problem": "Decision (ii) names a Gauss-Newton or full product (THEORY 5.11b rows 9a, 9b, both order 1), but m_full reads the all-order change of the gradient with the full Hessian. 'Explains' does not show that an order-1 or Gauss-Newton transport flips the sign. Fix: say the transport's form (order, residual curvature) is the next item's to derive or read.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-063156_CR56.r1_audit_eb45",
+ "head": "df36769d",
+ "time": "2026-12-14T06:36:21",
+ "role": "theory"
+}
