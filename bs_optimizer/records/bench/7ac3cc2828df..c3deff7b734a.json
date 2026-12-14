@@ -1,0 +1,20 @@
+{
+ "range": "7ac3cc2828df..c3deff7b734a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1255",
+   "problem": "The new rule is labelled 'rev7', a label already used for an older bench/__pycache__ rule in the same file, and it sits below the existing 'rev8' rule. Rename at the next change.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1272",
+   "problem": "The later counted quote that excuses a removed-file quote need not re-check the same claim or be written after the file was removed. The stated rule allows this.",
+   "must": false
+  }
+ ],
+ "job": "20261214-020843_NONE_bench_review_4e41",
+ "head": "c3deff7",
+ "time": "2026-12-14T02:11:06",
+ "task": "NONE"
+}
