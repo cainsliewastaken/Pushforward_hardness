@@ -520,3 +520,24 @@ QUOTE: bs_optimizer/bench/cr56_read.py | stop("set overlap")
 4. bench/run_bgpu1.sh:70: asks 4096 MiB against the record's mem_mib 4000 (finding 2 of BGPRIOR.u1_code.md, unchanged).
 
 CODE: PASS
+
+## Range a495bd13b12a..b39ff28177e5, code expert fork, job 20261214-103525_NONE_bench_review_1900
+
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | Code change: `run_tbm1.sh` does not call `wc_check_runq`; in its place it refuses a gated run unless `GATE` = `Tb.m1`
+QUOTE: bs_optimizer/bench/run_tbm1.sh | CONMD5=f4ba905c08e56598f72c38cc76924e19
+
+### Checked
+- Range: diff md5 420ab896a47c03d83b956ad099013389, run_tbm1.sh and smoke_tbm1.sh only (install 5631dbff). Installed files equal held/Tb.m1/code_r03; tb_m1.py is unchanged in the range.
+- The change is the contract's Launch paragraph: GATE = Tb.m1 refusal in place of wc_check_runq, both scripts take md5 f4ba905c08e56598f72c38cc76924e19 (equal to the contract's md5 now). Every other refusal stays.
+- Lane and repro under run_task.py: a non-CPU run takes the lane's directory lock (runq_lock), runs check_repro and passes GATE and REPRO_LOG into the command's environment. The wrapper still runs wc_check_repro and the clean, contract, pin and GPU-memory checks.
+- Refusals before any write, run here (login CPU, CUDA_VISIBLE_DEVICES empty): GATE unset, GATE = Tb, wrong YCONMD5, YN set, YDEV=cpu, YLOSS=ce each exit 3 with nothing written; with GATE = Tb.m1 and REPRO_LOG=/nonexistent the run passes the GATE check and TREE CLEAN and stops at the repro refusal, nothing written.
+- Non-finite values: tb_m1.py turns a non-finite result into exit 8 (tb_m1.py end of main); the wrapper stops the state loop, prints INVESTIGATE, exits 8 and never prints TBM1 OK. Unchanged by the range.
+- bash -n of both scripts OK. pipeline.run_gate(Tb.m1, tbm1_gpu2) returns no reason. No GPU run here.
+
+### Findings (none a must)
+1. bench/run_tbm1.sh:13: GATE is an environment variable only, so a hand launch with GATE=Tb.m1 passes without the field gate or the lane lock. It is the form the contract names (run_q1r1.sh, run_tbu2.sh).
+2. bench/smoke_tbm1.sh:54: the added "GATE unset" case has not run inside the smoke (the contract states tbm1_smoke_cpu is not rerun). The same refusal was run here directly.
+
+CODE: PASS
