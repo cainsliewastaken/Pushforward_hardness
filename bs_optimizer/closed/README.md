@@ -89,7 +89,7 @@ Merged by the closed admin from `inbox/merged/2026-11-28_main_C10_exactR_stage1b
 <a id="c11"></a>
 ## C11. A4 (why the `bso.py` SOAP re-implementation differs from published SOAP): reopened as task A4 (not a research closure; nothing about it is closed)
 
-**State:** the owner opened A4 on 2026-12-13 (prompt 60: "yes" to "Do you accept group 2 as proposed, including closing DEBTROUTE and opening A4, or does it need changes?"). The owner question this entry carried (stay not created on decision value, or run it) is answered. Task state PROPOSED; contract rev 1 drafted and unsigned (`../active/inbox/2026-12-13_A4.md`); never run, no fact. Task file: `../active/A4_variant_vs_published.md`.
+**State:** the owner opened A4 on 2026-12-13 (prompt 60: "yes" to "Do you accept group 2 as proposed, including closing DEBTROUTE and opening A4, or does it need changes?"). The owner question this entry carried (stay not created on decision value, or run it) is answered. At 08760ac A4 is SIGNED, not yet run; contract of record `../active/inbox/2026-12-14_0043_propose-next_active.md` (rev 3); no fact. Task file: `../active/A4_variant_vs_published.md`.
 
 **History:**
 - 2026-11-29: proposal `../active/inbox/merged/2026-11-29_worker_A4-v1.md` (md5 31adc3920d6a2ed83f6087a9b672657e) advised not writing the contract, on decision value (charter §6); audits `../active/audits/a4_v1_*.md` (active PASS, closed PASS with conditions, knowledge PASS; no theory audit).
