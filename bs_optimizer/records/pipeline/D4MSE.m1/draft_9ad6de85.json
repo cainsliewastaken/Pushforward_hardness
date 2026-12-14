@@ -1,0 +1,59 @@
+{
+ "task": "D4MSE.m1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_D4MSE.m1.md",
+ "decision": {
+  "next": "The memory gain target of the next derived design on squared error: pooled g*_I or curvature-weighted g*_{G~,c*}, left undecided by D4MSE at the common scale c*",
+  "precision": "At k = 300, 500, 550: whether A2's decrease at its own batch line scale resolves at 2 SE, the sign of the paired real-loss contrast A3 - A2 at own scales at 2 E12 crossed SE, and whether it exceeds 20% of A2's decrease",
+  "effort": "small",
+  "effort_why": "one new loss-evaluation script on saved states and arm records, no MINRES or G products; a CPU smoke and a login-GPU run of a few minutes",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:518",
+    "bs_optimizer/theory/THEORY.md:527"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF80.md:38",
+    "bs_optimizer/knowledge/facts/DF64.md:34"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "d4mse_own_smoke_cpu",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./smoke_d4mse_own.sh",
+   "minutes": 10,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "d4mse_own_s5",
+   "command": "env YDEV=cuda YLOSS=mse YOUT=$SCRATCH/hn_logs/bso_D4/own_mse_r1 YCONMD5=$(md5sum < ../active/inbox/2026-12-14_D4MSE.m1.md | cut -c1-32) ./run_d4mse_own.sh",
+   "minutes": 20,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-053816_D4MSE.m1_draft_8453",
+ "head": "b966f312",
+ "time": "2026-12-14T05:45:23",
+ "role": "active"
+}
