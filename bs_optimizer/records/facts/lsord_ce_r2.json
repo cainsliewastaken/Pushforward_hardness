@@ -1,0 +1,67 @@
+{
+ "item": "lsord_ce_r2",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF95",
+   "values": [
+    {
+     "name": "D k=2 Cdes u_taken k=60",
+     "value": 4.85821e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_ce_r2.log:27"
+    },
+    {
+     "name": "D k=2 Cdes u_taken k=100",
+     "value": -1.78603e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_ce_r2.log:49"
+    },
+    {
+     "name": "D k=2 Cdes u_taken k=300",
+     "value": -2.28055e-06,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_ce_r2.log:71"
+    },
+    {
+     "name": "Delta_L1 Cdes k=60",
+     "value": 0.00943849,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_ce_r2.log:22"
+    },
+    {
+     "name": "Delta_L1 Cdes k=100",
+     "value": 0.00195039,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_ce_r2.log:44"
+    },
+    {
+     "name": "Delta_L1 Cdes k=300",
+     "value": 0.000450324,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_ce_r2.log:66"
+    },
+    {
+     "name": "NRAISE k=2 Cdes delta0 ce",
+     "value": 0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_ce_r2.log:91"
+    },
+    {
+     "name": "NRAISE k=2 Cdes deltak ce",
+     "value": 0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_ce_r2.log:92"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why OH1 v2's order-2 line scale ends ahead of or behind the order-1 jvp scale on CE with no consistent sign across seeds 5, 6, 7 (DF50: -0.0012 / +0.0064 / +0.0265), while on MSE it ends below at every seed (DF49), when one step on CE at three OH1 v4 states does not separate order 2 from order 1 (DF95).",
+   "cover": "partial",
+   "task": "LSORD.u3",
+   "uncovered": "LSORD.u3 reads one step only, at OH1 v4 states, and against the order-1 line scale. The several-step and end-loss CE effect on v2's own trajectories, including whether it is only seed variation, is not tested; LSORD.u1 (on hold) is MSE only.",
+   "opened": "LSORD.u3.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-072239_LSORD.u3_fact_4cdd",
+ "head": "ea6cf5f5",
+ "time": "2026-12-14T10:52:57",
+ "task": "LSORD.u3"
+}
