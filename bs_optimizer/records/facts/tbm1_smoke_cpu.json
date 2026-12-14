@@ -1,0 +1,13 @@
+{
+ "item": "tbm1_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU code smoke of the Tb.m1 wrapper at small sets (CG 20, lines marked SMOKE: not usable, theory score cell 'check'): it measured nothing and left no reusable product",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-054347_Tb.m1_fact_94d0",
+ "head": "0a6ae072",
+ "time": "2026-12-14T06:02:02",
+ "task": "Tb.m1"
+}
