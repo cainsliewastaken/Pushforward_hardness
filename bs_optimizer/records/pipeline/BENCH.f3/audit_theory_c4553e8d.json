@@ -1,0 +1,21 @@
+{
+ "task": "BENCH.f3",
+ "contract_md5": "c4553e8d5e8f9676cdde72b3b4752b55",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:22",
+   "problem": "'Not done: the refusal, in either place' was true at the stamped HEAD 123e08d, but change (b) has since been committed (949b84d, bs_optimizer/node/swarm/pipeline.py check_runs). The request to the coordinator should ask only for change (a) in rev9.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:30",
+   "problem": "The listed test 'a spec without runq.sh is unaffected by (b)' has no case in node/swarm/tests/test_pipeline.py:315-319. The code takes no action for such a spec, so this is a coverage gap only.",
+   "must": false
+  }
+ ],
+ "job": "20261214-034330_BENCH.f3_audit_7fd6",
+ "head": "c4e8592",
+ "time": "2026-12-14T03:44:49",
+ "role": "theory"
+}
