@@ -1,0 +1,43 @@
+{
+ "task": "Tb.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u1.u1.md",
+ "decision": {
+  "next": "whether SOAP's line-optimal level, the Muon-SOAP difference or the fall over steps need a measurement or change a design's scale rule (schedule factor, per-optimizer constant, scale carried across steps), or neither; answer: neither",
+  "precision": "for the fall, which of slope or curvature carries most of it (a factor 1.5 between their changes)",
+  "effort": "small",
+  "effort_why": "arithmetic on the saved A5 output, CPU seconds, no run or code",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:675",
+    "bs_optimizer/theory/THEORY.md:885"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF75.md:24"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:24"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_A5_line_r2/ce_s5.json",
+ "job": "20261214-045719_Tb.u1.u1_draft_042b",
+ "head": "47ddf1f",
+ "time": "2026-12-14T05:01:16",
+ "role": "theory"
+}
