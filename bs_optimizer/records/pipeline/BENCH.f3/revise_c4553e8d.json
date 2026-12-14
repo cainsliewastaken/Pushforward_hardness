@@ -1,0 +1,56 @@
+{
+ "task": "BENCH.f3",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md",
+ "decision": {
+  "next": "What gate rev9 must refuse before it passes its delta review, and whether a later spec with VAR= words before runq.sh is refused at record write before its label is used",
+  "precision": "Exact: a command is opened or refused",
+  "effort": "small",
+  "effort_why": "One condition in the returning gate revision, the same one in the record check, and tests; no GPU and no run",
+  "at": 4
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/active/gates/notes/E6S_code.md:49",
+    "bs_optimizer/records/pipeline/E6S/revise_ed29e98c.json:37"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:19"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:28"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:28"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:19"
+  }
+ ],
+ "job": "20261214-033935_BENCH.f3_revise_df53",
+ "head": "123e08d",
+ "time": "2026-12-14T03:43:09",
+ "role": "code"
+}
