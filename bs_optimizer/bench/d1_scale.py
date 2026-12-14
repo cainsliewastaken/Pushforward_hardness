@@ -1,7 +1,8 @@
 #!/usr/bin/env python
-"""d1_scale.py -- D1 rev 2.6 (contract active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md,
-md5 62a588cb2c9641e18a9623e25661e0c6; signed CONSOLIDATED ALL_FOUR_PASS).  MEASURE-ONLY, one step at saved states.
-Run through ./run_d1.sh (clean scoped tree, repro_ok.sh on REPRO_LOG, pinned contract, runq, PROVENANCE UNCHANGED).
+"""d1_scale.py -- D1 rev 2.7 (contract active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md,
+md5 44052316d1a90c49f785e0e27568ba36; rev 2.6 62a588cb + L79 "Sets and flags" + RUN PLAN run specs).  MEASURE-ONLY, one step at saved states.
+Real modes run through ./run_d1.sh (clean scoped tree, repro_ok.sh on REPRO_LOG, pinned contract, PROVENANCE UNCHANGED), launched
+by node/swarm/run_task.py, which holds the lane lock.
 
 Why (contract L2-6): where does published Muon's one-step decrease differ from SOAP's: the scale (s = 1 against the line optimum, and
 whether O4's eta* recovers it) and the operator (how much of the order-1 decrease available from each optimizer's OWN memory its
@@ -16,7 +17,12 @@ Modes (YMODE), in the RUN PLAN order (contract L88-98):
   ehat   readout (2) at k in {150, 500}: per (optimizer, k) 4 quarter solves + 2 full-D record solves; rule (2).  Pass: D1 EHAT OK.
 Stop markers (contract L94-97): a non-finite loss at a scored step -> "left R or unclassified" (E10 item 5), plus INVESTIGATE when
 that step's eta or s_A <= rho_hat_32/2 (CHARTER L390); a non-finite diagnostic -> INVESTIGATE; a replay mismatch ->
-REPLAY DOES NOT REPRODUCE.  Exit code 9 on any stop marker.
+REPLAY DOES NOT REPRODUCE; the run's pool md5 != POOL_MD5 -> POOL MD5 MISMATCH (before any replay or readout; bso.make_pool_at
+prints the column-0 line "POOL MD5 MISMATCH: got <md5> want <pin> INVESTIGATE", TF32POOL M2/M4).
+Exit code 9 on any stop marker.
+TF32 (contract rev 2.7 L79-L83): the reference trajectory (POOL = bso.make_pool_at(K, True, pin), replay 150 -> 160, the Muon step inside
+muon_step) at TF32 on, the setting that wrote the P6 states; D/A/F and every readout at TF32 off (KG2); one "TF32 <bool> | phase"
+line per phase.  YPOOL_MD5 (smoke only) replaces the pinned md5 to exercise the check on CPU, whose draw is not the GPU pool.
 Env: YDEV (required, = device used), YOUT (new dir, never overwritten), YMODE, YLOSS=ce, YSEED=5 (required values);
      YN YNF YNA (1024 2048 1024), YCGIT (1000), YSNAPS ("64,250,1000"), YSTATES (mode default).  Imports from this file's directory
      (bench/); the CPU smoke of a staged copy sets PYTHONPATH to bench/ (smoke only, not a RUN line).
@@ -31,7 +37,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
-CONTRACT = "active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md 62a588cb2c9641e18a9623e25661e0c6"
+CONTRACT = "active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md 44052316d1a90c49f785e0e27568ba36"
+POOL_MD5 = "718b0b1ba5c9ac500396aa6699f3d693"                     # contract rev 2.7 L81: md5 of POOL[0] bytes at TF32 on (GPU)
 LABEL = "1 seed (5), CE, single problem (synthetic teacher-sequence bench), one step only (BEST_STEP L191; F17), preliminary"
 RHO_LABEL = "[truncation: finite K = 32, batch-only] rho_hat_32 by batch k32 (F21/P1's choice): a labelled estimate of the edge of R, never 'inside R'"
 DIFF_TRAJ = "same step index on DIFFERENT trajectories (Muon's run and SOAP's F1c run), not shared states"
@@ -87,6 +94,8 @@ E = ys.E
 SMOKE = MODE == "smoke"
 if os.environ.get("YFORCE_NAN_RHO") and not SMOKE:
     sys.exit("d1_scale.py: YFORCE_NAN_RHO (negative test) is allowed only with YMODE=smoke")
+if os.environ.get("YPOOL_MD5") and not SMOKE:
+    sys.exit("d1_scale.py: YPOOL_MD5 (smoke test of the pool check) is allowed only with YMODE=smoke")
 N = int(E("YN", "32" if SMOKE else "1024"))
 NF = int(E("YNF", "32" if SMOKE else "2048"))
 NA = int(E("YNA", "32" if SMOKE else "1024"))
@@ -127,6 +136,22 @@ def dump():
 def stop(marker, why):
     RES["stop"].append("%s: %s" % (marker, why))
     log("STOP %s: %s" % (marker, why))
+
+
+class tf32:
+    """contract rev 2.7 L79-L83: set torch.backends.cuda.matmul.allow_tf32 for one phase, log it, restore the previous value"""
+    def __init__(self, on, phase):
+        self.on, self.phase = on, phase
+
+    def __enter__(self):
+        self.prev = torch.backends.cuda.matmul.allow_tf32
+        torch.backends.cuda.matmul.allow_tf32 = self.on
+        log("TF32 %s | phase %s" % (torch.backends.cuda.matmul.allow_tf32, self.phase))
+        RES.setdefault("tf32_phases", []).append([self.phase, torch.backends.cuda.matmul.allow_tf32])
+
+    def __exit__(self, *a):
+        torch.backends.cuda.matmul.allow_tf32 = self.prev
+        log("TF32 %s | phase %s" % (self.prev, "restored" if self.prev else "readouts (resumed)"))
 
 
 def load_pinned(rel, h):
@@ -318,21 +343,22 @@ def muon_step(k):
                                step=int(st["adam_step"][n]))
         steps_ok &= int(st["adam_step"][n]) == k
     x, y = POOL[0][k * ys.B:(k + 1) * ys.B], POOL[1][k * ys.B:(k + 1) * ys.B]
-    bso.muon_set_lr(opt, ARM, k + 1, K_RUN)
-    opt.zero_grad()
-    L = ys.loss_fn(ys.fwd(p, x), y)
-    L.backward()
-    g = {n: p[n].grad.detach().clone() for n in p}
-    m = {}
-    for n in mk:
-        buf = opt.state[p[n]]["momentum_buffer"].clone().lerp_(g[n], 1 - bso.MUON_MOMENTUM)
-        m[n] = g[n].clone().lerp_(buf, bso.MUON_MOMENTUM)
-    b1 = bso.AUX_BETAS[0]
-    for n in ak:
-        e1 = opt.state[p[n]]["exp_avg"].clone().lerp_(g[n], 1 - b1)
-        m[n] = e1 / (1 - b1 ** (int(st["adam_step"][n]) + 1))
-    th = {n: p[n].detach().clone() for n in p}
-    opt.step()
+    with tf32(True, "reference: muon_step k=%d (batch k+1, d_k, m^Mu)" % k):    # rev 2.7 L80: Muon's step on MF3's trajectory
+        bso.muon_set_lr(opt, ARM, k + 1, K_RUN)
+        opt.zero_grad()
+        L = ys.loss_fn(ys.fwd(p, x), y)
+        L.backward()
+        g = {n: p[n].grad.detach().clone() for n in p}
+        m = {}
+        for n in mk:
+            buf = opt.state[p[n]]["momentum_buffer"].clone().lerp_(g[n], 1 - bso.MUON_MOMENTUM)
+            m[n] = g[n].clone().lerp_(buf, bso.MUON_MOMENTUM)
+        b1 = bso.AUX_BETAS[0]
+        for n in ak:
+            e1 = opt.state[p[n]]["exp_avg"].clone().lerp_(g[n], 1 - b1)
+            m[n] = e1 / (1 - b1 ** (int(st["adam_step"][n]) + 1))
+        th = {n: p[n].detach().clone() for n in p}
+        opt.step()
     FL["F"] += 3 + sum(bso.ns_flops(p[n].shape) for n in mk) / bso.F_FWD
     d = {n: p[n].detach().to(F64) - th[n].to(F64) for n in p}
     info = {"batch_loss": float(L.detach()), "adam_step_equals_k": steps_ok, "t_bias_exponent": k + 1,
@@ -834,6 +860,9 @@ def rule1_selftest():
 
 def run_measure():
     global XD, YD, XF, YF, XA, YA
+    assert torch.backends.cuda.matmul.allow_tf32 is False, "rev 2.7 L82: D/A/F and readouts at TF32 off"
+    log("TF32 %s | phase readouts: D/A/F draws, s_A, F scores, CG, products, rho_hat_32" % torch.backends.cuda.matmul.allow_tf32)
+    RES.setdefault("tf32_phases", []).append(["readouts", torch.backends.cuda.matmul.allow_tf32])
     gD_, gF_, gA_ = (torch.Generator(device=DEV).manual_seed(s) for s in (SEED_D, SEED_F, SEED_A))
     XD, YD = ys.draw(N, gD_)
     XF, YF = ys.draw(NF, gF_)
@@ -874,16 +903,27 @@ def run_measure():
 
 def main():
     global POOL, XD, YD, XF, YF, XA, YA
-    torch.backends.cuda.matmul.allow_tf32 = False                     # contract L67 (KG2)
+    torch.backends.cuda.matmul.allow_tf32 = False                     # rev 2.7 L82 (KG2): the default for D/A/F and every readout
     RES["tf32"] = torch.backends.cuda.matmul.allow_tf32
     RES["prov_start"] = provenance()
     log("D1 %s | device %s | TF32 %s | N %d NF %d NA %d CG %d snaps %s | commit %s clean %s" % (
         MODE, DEV, RES["tf32"], N, NF, NA, CGIT, SNAPS, RES["prov_start"]["commit"][:10], RES["prov_start"]["bench_tree_clean"]))
-    POOL = bso.make_pool(K_RUN)
+    want = os.environ.get("YPOOL_MD5") if SMOKE else POOL_MD5         # smoke on CPU without YPOOL_MD5: not checked (CPU draw)
+    RES["pool_md5"] = {"got": None, "pinned": POOL_MD5, "checked_against": want}
     rc = 0
     try:
-        if MODE == "repro":
-            dmax, rel = replay(150, 160, 160)
+        try:                                                          # TF32POOL M2: bso.make_pool_at draws at TF32 on, md5 as
+            with tf32(True, "reference: POOL = bso.make_pool_at"):    # gpu_replay_test.py L33; rev 2.7 L80-L81
+                POOL, pinfo = bso.make_pool_at(K_RUN, True, want)
+            RES["pool_md5"].update(got=pinfo["md5"], flags=pinfo["flags"])
+        except bso.PoolMD5Mismatch as e_:                             # its column-0 line 'POOL MD5 MISMATCH: got .. want ..
+            RES["pool_md5"].update(got=e_.args[0]["md5"], flags=e_.args[0]["flags"])   # INVESTIGATE' is printed (M4)
+            stop("POOL MD5 MISMATCH", "pool md5 %s != %s (rev 2.7 L81); no replay, no readout" % (e_.args[0]["md5"], want))
+        if RES["stop"]:
+            pass                                                      # POOL MD5 MISMATCH: no replay, no readout; complete stays False
+        elif MODE == "repro":
+            with tf32(True, "reference: replay 150 -> 160"):           # rev 2.7 L80
+                dmax, rel = replay(150, 160, 160)
             RES["repro"] = {"max_abs": dmax, "rel": rel, "tol_max_abs": 1e-6}
             RES["repro"]["criterion"] = "max |diff| <= 1e-6 ABSOLUTE (stricter than the RUN PLAN's 1e-6 rel; fails safe) (cam S4)"
             if dmax <= 1e-6:
@@ -893,7 +933,7 @@ def main():
             RES["complete"] = True
         else:
             run_measure()
-        RES["complete"] = True
+            RES["complete"] = True
     finally:
         RES["prov_end"] = provenance()
         if RES["prov_end"]["md5"] != RES["prov_start"]["md5"]:

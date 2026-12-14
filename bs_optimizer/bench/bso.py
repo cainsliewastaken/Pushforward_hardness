@@ -67,6 +67,73 @@ def make_pool(K):
     return torch.cat([c[0] for c in ch]), torch.cat([c[1] for c in ch])
 
 
+# TF32POOL (TF32POOL_code.md M1-M4, code_auditor:cam): on GPU the CE pool depends on the global TF32 flag at draw time (the
+# teacher softmax feeds torch.multinomial).  make_pool above is unchanged; these helpers only read the flags, set-and-restore
+# them, and hash the pool.  Nothing here draws random numbers or touches a model.
+def pool_md5(pool):
+    """M1: md5 of pool[0] (the input tokens), exactly as gpu_replay_test.py L33.  Tokens only: for MSE it does not cover pool[1]."""
+    import hashlib
+    return hashlib.md5(pool[0].cpu().numpy().tobytes()).hexdigest()
+
+
+def tf32_flags():
+    """M1: the flags that set fp32 matmul arithmetic (as d4_onestep.tf32_flags)."""
+    return {"cuda.matmul.allow_tf32": bool(torch.backends.cuda.matmul.allow_tf32),
+            "cudnn.allow_tf32": bool(torch.backends.cudnn.allow_tf32),
+            "float32_matmul_precision": torch.get_float32_matmul_precision(),
+            "NVIDIA_TF32_OVERRIDE": os.environ.get("NVIDIA_TF32_OVERRIDE", "unset"),
+            "TORCH_ALLOW_TF32_CUBLAS_OVERRIDE": os.environ.get("TORCH_ALLOW_TF32_CUBLAS_OVERRIDE", "unset")}
+
+
+class tf32_set:
+    """M2: cuda.matmul and cudnn allow_tf32 = on (on: float32_matmul_precision 'high', the image default; off: 'highest') for one
+    block; the previous precision and both flags are restored on exit, also on an exception."""
+    def __init__(self, on):
+        self.on = bool(on)
+
+    def __enter__(self):
+        self.prev = (torch.get_float32_matmul_precision(), bool(torch.backends.cuda.matmul.allow_tf32),
+                     bool(torch.backends.cudnn.allow_tf32))
+        torch.backends.cuda.matmul.allow_tf32 = self.on
+        torch.backends.cudnn.allow_tf32 = self.on
+        return self
+
+    def __exit__(self, *a):
+        torch.set_float32_matmul_precision(self.prev[0])
+        torch.backends.cuda.matmul.allow_tf32 = self.prev[1]
+        torch.backends.cudnn.allow_tf32 = self.prev[2]
+        return False
+
+
+class PoolMD5Mismatch(Exception):
+    """M2/M4: raised by make_pool_at after it printed the column-0 stop line; the caller stops before using the pool."""
+
+
+def make_pool_at(K, tf32, want_md5):
+    """M2: make_pool(K) drawn under tf32_set(tf32), flags restored after; prints the md5 and the flags in effect at the draw, then
+    - want_md5 given:  'POOL MD5 OK <md5>', or the column-0 stop line
+                       'POOL MD5 MISMATCH: got <md5> want <want_md5> INVESTIGATE' (M4: INVESTIGATE is a gate stop word) and
+                       raises PoolMD5Mismatch before the pool is returned;
+    - want_md5 None:   only on CPU (TF32 acts only on GPU, so a CPU draw is a different stream): 'POOL MD5 NOT CHECKED (cpu)'.
+    Returns (pool, info) with info = {"md5", "want", "flags"}."""
+    if want_md5 is None and DEV != "cpu":
+        raise ValueError("make_pool_at: a pool md5 must be given on %s (unchecked only on cpu)" % DEV)
+    with tf32_set(tf32):
+        fl = tf32_flags()
+        pool = make_pool(K)
+    got = pool_md5(pool)
+    print("POOL MD5 %s (K %d) | TF32 FLAGS at the draw %s" % (got, K, fl), flush=True)
+    info = {"md5": got, "want": want_md5, "flags": fl}
+    if want_md5 is None:
+        print("POOL MD5 NOT CHECKED (cpu)", flush=True)
+    elif got != want_md5:
+        print("POOL MD5 MISMATCH: got %s want %s INVESTIGATE" % (got, want_md5), flush=True)
+        raise PoolMD5Mismatch(info)
+    else:
+        print("POOL MD5 OK %s" % got, flush=True)
+    return pool, info
+
+
 def sampled_vector(z, gen):
     """s with grad of (z*s).sum()/N = Psi^T s / N and E[s s^T] = output Hessian (mse: I; ce: diag p - p p^T)."""
     with torch.no_grad():
@@ -537,7 +604,7 @@ def run_muon(arm, K, pool, label):
     if sdir:
         sdir = os.path.abspath(os.path.join(sdir, "lr%g_aux%g" % (arm["lr0"], arm["lr_aux"])))
         os.makedirs(sdir, exist_ok=True)
-    meta = dict(arm=arm, K=K, loss=LOSS, seed=ys.SEED)
+    meta = dict(arm=arm, K=K, loss=LOSS, seed=ys.SEED, pool_md5=pool_md5(pool), tf32_flags=tf32_flags())   # TF32POOL M1
     saved = [muon_save(sdir, 0, p, opt, mk, ak, meta)] if sdir else []
     hl, flops, hmin, kmin, div = [], 0.0, float("inf"), None, None
     for k in range(1, K + 1):
@@ -579,6 +646,8 @@ def run_muon(arm, K, pool, label):
 def main():
     K = int(sys.argv[1])
     pool = make_pool(K)
+    pinfo = dict(pool_md5=pool_md5(pool), tf32_flags=tf32_flags())     # TF32POOL M1: the pool and the flags it was drawn under
+    print("POOL MD5 %s (K %d) | TF32 FLAGS at the draw %s" % (pinfo["pool_md5"], K, pinfo["tf32_flags"]), flush=True)
     P = sum(v.numel() for v in ys.init(ys.SEED).values())
     print("SETTINGS bso ; loss=%s seed=%d T=%d V=%d O=%d D=%d blocks=%d B=%d K=%d ; weights %d ; floor %.4f ; F(batch fwd) %.3g"
           % (LOSS, ys.SEED, T, V, O, D, NB, B, K, P, ys.FLOOR, F_FWD), flush=True)
@@ -597,7 +666,7 @@ def main():
         res.append(dict(arm=arm, hl=hl, diag=diag, mem=mem, end=end))
         res[-1].update(MUON_EXTRA.pop(label, {}))      # P6: Muon arms only (split, settings, flops, divergence record, saved states)
         if out:
-            json.dump(dict(floor=ys.FLOOR, P=P, F=F_FWD, res=res), open(out, "w"))
+            json.dump(dict(floor=ys.FLOOR, P=P, F=F_FWD, res=res, **pinfo), open(out, "w"))
     print("DONE %.0fs" % (time.time() - T0), flush=True)
 
 

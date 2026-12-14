@@ -1,9 +1,9 @@
 #!/bin/bash
-# D1 wrapper (contract active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md, md5 62a588cb2c9641e18a9623e25661e0c6).
+# D1 wrapper (contract active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md, md5 44052316d1a90c49f785e0e27568ba36; r27: pin only).
 # cam fix 3 (D1_code.md), built on run_d6.sh (3ff2f334): scoped provenance (SCOPE = bs_optimizer/bench + the pinned contract).
-#   ./check_repro.sh   (once, this node, after the last bs_optimizer/bench commit; must print REPRO OK)
-#   GATE=D1 RUNQ_LOCK=<lane lock> ./runq.sh d1_repro  env YLOSS=ce YSEED=5 YDEV=cuda YMODE=repro YOUT=$SCRATCH/hn_logs/bso_D1/d1_repro ./run_d1.sh
-# Order: provenance START; clean scoped tree; repro_ok.sh on REPRO_LOG; pinned contract; runq lock owner; (scale/ehat: the repro
+# Launched by node/swarm/run_task.py D1 <label>: it re-checks the gate, holds the lane lock and runs check_repro.sh first, so this
+# wrapper asks for no runq.sh lock owner (contract RUN PLAN, "Code needed" (iii)). The command of each label is the contract's.
+# Order: provenance START; clean scoped tree; repro_ok.sh on REPRO_LOG; pinned contract; (scale/ehat: the repro
 # provenance ends with D1 OK and names the same d1_scale.py md5); d1_scale.py; END block; PROVENANCE UNCHANGED; D1 OK.
 # Exit codes: 2 usage, 3 abort before the run, 5 provenance changed, 6 d1_scale.py exit != 0 (its stop markers give 9).
 set -u
@@ -18,13 +18,13 @@ OUTD=${YOUT:?YOUT (new directory) required}
 P="${OUTD}_provenance.txt"
 [ -e "$P" ] && { echo "ABORT: $P exists"; exit 3; }
 mkdir -p "$(dirname "$OUTD")" || { echo "ABORT: cannot create $(dirname "$OUTD")"; exit 3; }   # r26c: parent of YOUT, the provenance file and the log
-CONMD5=62a588cb2c9641e18a9623e25661e0c6
-CONTRACT=bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D1-o4-scale-on-muon-rev2.6.md
+CONMD5=44052316d1a90c49f785e0e27568ba36
+CONTRACT=bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md
 IMG=nersc/pytorch:26.01.01
 MUONPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/muon/muon.py
 REPRO_LOG=${REPRO_LOG:-$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | head -1)}
 REPRO_DIR=${YD1REPRO:-$SCRATCH/hn_logs/bso_D1/d1_repro}
-FILES="run_d1.sh d1_scale.py repro_ok.sh gate_check.py check_repro.sh bso.py yardstick_seq.py stepgap.py series.py rootR.py runq.sh"
+FILES="run_d1.sh d1_scale.py repro_ok.sh gate_check.py check_repro.sh bso.py yardstick_seq.py stepgap.py series.py rootR.py diag.py runq.sh"
 INPUTS="$MUONPY ${REPRO_LOG:-}"
 SCOPE="bs_optimizer/bench $CONTRACT"
 provcmp() {
@@ -61,10 +61,6 @@ git -C "$GITDIR" diff --quiet HEAD -- "$CONTRACT" || abort "$CONTRACT differs fr
 [ "$(md5sum < "$GITDIR/$CONTRACT" | cut -c1-32)" = "$CONMD5" ] || abort "contract md5 is not $CONMD5"
 [ "$(md5sum < "$MUONPY" | cut -c1-32)" = 94073fa1508c12445c0ffe369281d84b ] || abort "muon.py is not the pinned published file"
 echo "PINS OK (contract $CONMD5, muon.py 94073fa1)" | tee -a "$P"
-OWN=""; for i in 1 2 3 4 5 6 7 8 9 10; do OWN=$(cat ${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}/owner 2>/dev/null)
-  read -r H_ _ _ _ C_ <<< "$OWN"; [ "${H_:-}" = "$(hostname)" ] && [ "${C_:-}" = "$$" ] && break; OWN=""; sleep 1; done
-[ -n "$OWN" ] || abort "not launched by runq.sh on this node (lock owner: $(cat ${RUNQ_LOCK:-$SCRATCH/hn_logs/bso_runlock}/owner 2>/dev/null))"
-echo "RUNQ OK ($OWN)" | tee -a "$P"
 if [ "$MODE" != repro ]; then
   grep -q '^D1 OK' "${REPRO_DIR}_provenance.txt" 2>/dev/null || abort "repro ${REPRO_DIR} does not end with D1 OK"
   SELF=$(md5sum < d1_scale.py | cut -c1-32)
@@ -72,10 +68,10 @@ if [ "$MODE" != repro ]; then
   echo "REPRO RUN OK (${REPRO_DIR}, same d1_scale.py $SELF)" | tee -a "$P"
 fi
 export YDEV=${YDEV:-cuda} YLOSS YSEED YMODE YOUT
-unset YFORCE_NAN_RHO YN YNF YNA YCGIT YSNAPS PYTHONPATH          # no smoke switches or size overrides on a gated run
+unset YFORCE_NAN_RHO YPOOL_MD5 YN YNF YNA YCGIT YSNAPS PYTHONPATH          # no smoke switches or size overrides on a gated run
 timeout --signal=TERM --kill-after=30 50m shifter --image=$IMG python -u d1_scale.py > "${OUTD}.log" 2>&1
 RC=$?; echo "d1_scale.py $MODE exit $RC" | tee -a "$P"
-grep -E '(D1 (REPRO|SCALE|EHAT) OK|STOP|RULE|REPLAY|PROVENANCE|GPU max memory)' "${OUTD}.log" | tee -a "$P"
+grep -E '(D1 (REPRO|SCALE|EHAT) OK|STOP|RULE|REPLAY|PROVENANCE|GPU max memory|POOL MD5|TF32 FLAGS|TF32 (True|False) [|] phase)' "${OUTD}.log" | tee -a "$P"   # TF32POOL M4: the POOL MD5 MISMATCH ... INVESTIGATE line reaches the run's log
 END=$(prov)
 { echo "== END $(date -Is)"; echo "$END"; } >> "$P"
 provcmp | tee -a "$P"; [ ${PIPESTATUS[0]} -eq 0 ] || exit 5
