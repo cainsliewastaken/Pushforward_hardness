@@ -1,11 +1,13 @@
 #!/bin/bash
-# LSORD wrapper (contract active/inbox/2026-12-13_2359_propose-next_active.md, md5 5ae6957913da717b90930fc18e4a5ed2).
+# LSORD wrapper (contract theory/inbox/LSORD.u3.md, md5 f561ea5731eee103e3a480cedb91d636; it keeps the CE leg of the parent
+# contract active/inbox/2026-12-13_2359_propose-next_active.md unchanged apart from the CE U-check level).
 # Every refusal (args, clean tree, repro_ok, contract, pins, GPU memory, output dirs) runs BEFORE any mkdir or write (wrap_common).
-# Every label is launched by node/swarm/run_task.py LSORD <label>, which holds the lane lock, runs check_repro.sh and sets
+# Every label is launched by node/swarm/run_task.py <task> <label> (LSORD.u3 for lsord_ce_r2), which holds the lane lock, runs check_repro.sh and sets
 # GATE (every label, the smoke included) and REPRO_LOG; this wrapper takes no runq lock.
 #   lsord_smoke (login CPU):  env CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=8 bash run_lsord.sh smoke
 #   lsord_mse / lsord_ce (login GPU, lane 0, <= 6000 MiB):  bash run_lsord.sh mse | ce      (YDEV defaults to cuda)
 # Outputs: $SCRATCH/hn_logs/bso_LSORD/<mode>/ (new; never overwritten), provenance and log in bso_LSORD/<mode>_wrap/.
+#   mode ce writes bso_LSORD/ce_r2/ and ce_r2_wrap/ (ce_wrap holds the stopped run lsord_ce and is never overwritten).
 # Exit: 0 LSORD RUN OK ; 2 bad args ; 3 refused ; 5 provenance changed ; 6 python failed or GPU busy ; 8 INVESTIGATE.
 set -u
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/wrap_common.sh"
@@ -18,14 +20,15 @@ esac
 [ $# -eq 1 ] || { echo "usage: run_lsord.sh smoke|mse|ce"; exit 2; }
 wc_init LSORD
 [ "${YSEED:-5}" = 5 ] || { echo "YSEED must be 5"; exit 2; }
-CONMD5=5ae6957913da717b90930fc18e4a5ed2
-CONTRACT=bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md
+CONMD5=f561ea5731eee103e3a480cedb91d636
+CONTRACT=bs_optimizer/theory/inbox/LSORD.u3.md
 IMG=nersc/pytorch:26.01.01
 SOAPPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
 H=$SCRATCH/hn_logs
 SMS=$H/bso_MSEgap_B/mse_s5_gapB_states
 SCE=$H/bso_BESTGAIN/states_ce
-OUT=$H/bso_LSORD/$MODE; WD=$H/bso_LSORD/${MODE}_wrap
+RUNDIR=$MODE; [ "$MODE" != ce ] || RUNDIR=ce_r2
+OUT=$H/bso_LSORD/$RUNDIR; WD=$H/bso_LSORD/${RUNDIR}_wrap
 WC_FILES="run_lsord.sh wrap_common.sh lsord_onestep.py oh1.py bso.py yardstick_seq.py series.py rootR.py repro_ok.sh gate_check.py check_repro.sh runq.sh"
 # Provenance scope (contract rev 3): the contract and the files this run lists and executes, not all of bs_optimizer/bench,
 # so that an install of another task's file during the run does not give exit 5. A commit to one of these still does.

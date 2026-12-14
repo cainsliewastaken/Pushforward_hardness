@@ -26,7 +26,9 @@ Scale batches: 64 x 32 sequences, seeds 71000..71063, drawn with TF32 off, indep
 content hash against the states' xsep sets and the cap pool (any overlap: INVESTIGATE).
 Checks (any failure: INVESTIGATE, exit 8, no verdict):
   E1  on the saved xe the saved direction reproduces the stored values to 1e-3 relative (mse: u1's rho^24, rho^32 (pool union xe)
-      and eta* by a float32 jvp, as the run; ce: the U check u(g, nu) = u_taken to 1e-6 relative, and step_log eta*).
+      and eta* by a float32 jvp, as the run; ce: the U check u(g, nu) = u_taken, relative, at the level of the state's saved
+      gain_rule (U_TOL: ppool 1e-6, const 1e-4; contract theory/inbox/LSORD.u3.md, a disclosed convention; an absent or
+      other rule stops the run), and step_log eta*).
   E2  mse only: eta_L1 (after the end-point rule) = min(max(eta_jvp, 0), top) under the same cap to 1e-3 relative.  A pair no
       further apart than 1e-5 top is the contract's "same step" and also passes (its count is printed).
   E3  every scale, cap and loss finite.
@@ -68,6 +70,7 @@ KS = (2, 4, 8)
 ARMS = ("jvp", "L1", "L2", "L4", "L8")
 CAPS = ("Cdes", "Carm")
 SNAP, KSE = 1e-5, 2.0
+U_TOL = {"ppool": 1e-6, "const": 1e-4}       # CE E1 U check, by the state's saved gain_rule (LSORD.u3); same values as bgprior_align.py
 DELTA = {2: 0.18, 4: 0.45, 8: 1.07}
 DELTA2_ALT = 0.13
 MSE_STATES = [("state_k%d.pt" % k, k) for k in (60, 100, 300, 500)]
@@ -218,6 +221,9 @@ def check_e1(st, XP):
         got = dict(rho24=(r24, S["rho24"]), rho32=(r32, S["rho32"]), eta_star=(es, S["eta_star"]))
         du = None
     else:
+        rule = S.get("gain_rule")
+        if rule not in U_TOL:
+            stop("E1 k=%d: gain rule %r has no U-check level (known: %s)" % (st["k"], rule, sorted(U_TOL)))
         TT = S["tens"]
         sopt = oh1.SOAP([torch.zeros(1, device=DEV, requires_grad=True)])    # only for SOAP's project_back
         du, um = 0.0, 0.0
@@ -232,13 +238,15 @@ def check_e1(st, XP):
         du = du / um
         got = dict(eta_star=(es, S["step_log"]["eta_star"]))
     diffs = {kk: rel(a, b) for kk, (a, b) in got.items()}
-    bad = [kk for kk, v in diffs.items() if not v <= 1e-3] + ([] if du is None or du <= 1e-6 else ["U"])
+    lev = {} if du is None else dict(gain_rule=rule, u_tol=U_TOL[rule])
+    bad = [kk for kk, v in diffs.items() if not v <= 1e-3] + ([] if du is None or du <= lev["u_tol"] else ["U"])
     print("E1 k=%d %s: %s%s%s" % (st["k"], dn, " ; ".join("%s %.7g stored %.7g (rel %.2g)" % (kk, a, b, diffs[kk])
                                                           for kk, (a, b) in got.items()),
-                                  "" if du is None else " ; U check rel %.3g" % du, "" if not bad else "  NOT REPRODUCED"), flush=True)
+                                  "" if du is None else " ; U check rel %.3g (gain rule %s, level %g)" % (du, rule, lev["u_tol"]),
+                                  "" if not bad else "  NOT REPRODUCED"), flush=True)
     if bad:
         stop("E1 k=%d: stored values not reproduced: %s" % (st["k"], bad))
-    return dict(diffs=diffs, u_check=du)
+    return dict(diffs=diffs, u_check=du, **lev)
 
 
 def run_dir(st, dn, bats, XF, YF, L0, XP):
