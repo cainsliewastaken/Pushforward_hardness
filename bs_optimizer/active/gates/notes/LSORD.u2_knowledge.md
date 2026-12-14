@@ -39,3 +39,37 @@ QUOTE: bs_optimizer/theory/inbox/LSORD.u2.md | The two resolved states have **op
 R-H0b: PARTLY_MEASURED
 ROW: PASS
 VERDICT: PASS
+
+## Delta round on the revision (job 20261214-033641_LSORD.u2_audit_059c)
+CONTRACT: bs_optimizer/theory/inbox/LSORD.u2.md md5 48e73eb0fa0ed0fad91be2ea94ea90ed
+HEAD: 7e474bf
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: orders are labelled truncations and a design choice of the scale rule.
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: one step per state, no end loss.
+
+## First item, R-H0b: PARTLY_MEASURED (unchanged)
+Since the earlier round the new knowledge entry is the Tb fact (Muon group split), which holds nothing on the line order along u1. DF69 (D on u1, L18) and the reused ASSETS row (L174) stand as cited. No run, no new product.
+
+## Changes checked (diff 042c0c44 -> 48e73eb0)
+CPU recount on lsord_mse.pt (md5 be6b7aff1df042f01b402faa5153959a; login node, seconds, python -I): k = 60 C-des c*·η_1 above its cap estimate on 64 of 64 and above every applied step on 62; C-arm above its cap on 42; k = 100, 300, 500 c* = 1.08 / 0.93 / 0.80 with no scaled step above its cap, so "0.80 to 1.08" is read under the stated rule. D and the shorter / longer counts repeat. Log (md5 fa13aac3): the δ = 0 and δ = 0.18 readings (L54, L100, L146, L192) and the k = 4, 8 values (L55, L56, L193, L194) are as written. THEORY.md L868 is the O4-a/b row. W1 to W4 of the earlier round are met.
+
+## Row
+R-H0b+: N/A. No estimator is built or run.
+R-H2: PASS. Caps labelled root-test estimates; c* not read above them; the fit labelled a truncation.
+R-H11: PASS. 1 seed, MSE, post hoc, preliminary.
+R-H12: PASS. Saved file, md5, parent commit 13edff0 and the script are given.
+R-H14: PASS. New task from a fact difference; no move back.
+R-H15: PASS. No optimizer difference is added; Done means 1 records the two unread causes as open with a revive condition.
+R-S1: PASS. "Mode" is not used.
+R-S2: PASS.
+R-H0p on the whole contract: PASS. No order is called the best step, no reference is a bar, nothing about training.
+
+## Owed by knowledge (not blocking this contract)
+When the Done means 1 entry is merged: its two open causes go in knowledge/SUMMARY.md "Unexplained differences" with a COVERED: or REQUESTED: ending. The DF69 line-citation OWED line above is still open (DF69 still cites LSORD_theory.md L487-L499).
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u2.md | c* at k = 60 is not read
+QUOTE: bs_optimizer/theory/inbox/LSORD.u2.md | The same entry records as **uncovered and open**, not closed by this task
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+VERDICT: PASS
