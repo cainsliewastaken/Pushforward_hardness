@@ -1,0 +1,37 @@
+{
+ "task": "q1.r1.u3",
+ "contract_md5": "5f5b0e13f36f6acc79e8975dadfc9f1d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:36",
+   "problem": "Verification 2 (sum of c_t g_t reproduces SOAP's rebuilt m to 1e-3) is likely to fail, which by the stop condition prints no end state: the q1.r1 replay runs with TF32 on (results.json) and soap.py rotates exp_avg back and re-projects it at every call; a CPU emulation of that rounding on the saved states (not a measurement) gives 1.36e-3 to 4.78e-3 at both rates and all five calls. Set a tolerance the rebuild meets (the bench v check uses 1e-2) with its effect on s and the delta_f stated, or show by measurement that 1e-3 holds.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:13",
+   "problem": "The saved q1.r1 states hold m, gB and theta, so lambda needs no replay: at calls 22, 52, 97 ln(lambda_fail/lambda_fine) = -0.100, -0.014, -0.321 against gaps +0.89, +0.94, +0.45, so lambda cannot carry (debug, 1 seed). Cite this, reuse the states, and check the replay's theta and SOAP state against them; DLNLAM_52 is now known (-0.014).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:62",
+   "problem": "Facts used omits DF66, which measured the convergence of this kind of alternating projection (slow on CE; on the DF68 states 24 against 48 rounds agrees within 0.06%).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:64",
+   "problem": "Per-call g_t and theta_{t-1} are held in memory only; saving them (about 130 MB) and listing them under Produces lets a follow-up why reuse them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:36",
+   "problem": "Verification 3 should compare s with the full-precision values in q1r1_s6_gpu's results.json, not DF68's three-digit table.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-031146_q1.r1.u3_audit_13ed",
+ "head": "bb4cce6",
+ "time": "2026-12-14T03:17:05",
+ "role": "knowledge"
+}
