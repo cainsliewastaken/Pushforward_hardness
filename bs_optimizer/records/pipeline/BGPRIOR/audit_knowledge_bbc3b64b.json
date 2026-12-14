@@ -1,0 +1,26 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "bbc3b64b42d115c7479290bc46b3a74a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:97",
+   "problem": "Wording (R-H12): the CPU mismatch 2.9e-4 to 4.7e-4 relative (also in CHANGES rev 6 -> rev 7 item 2) names no script, log or commit, only 'seconds-long CPU read'. It gates nothing. Add the path, or 'script not saved; commit not recorded'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:59",
+   "problem": "Wording (R-H12), still open from earlier rows: the reused grid numbers carry file md5s but not the fact ids DF1, DF2 or the run commits 041337e, 2b86be8.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:213",
+   "problem": "Wording, still open: Lookups lists no facts or assets the run will produce (WORKER_GUIDE section 4).",
+   "must": false
+  }
+ ],
+ "job": "20261214-021229_BGPRIOR_audit_1bca",
+ "head": "81603f4",
+ "time": "2026-12-14T02:13:32",
+ "role": "knowledge"
+}
