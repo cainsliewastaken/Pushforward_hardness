@@ -1,6 +1,20 @@
 #!/usr/bin/env python
-"""d4_onestep.py -- D4 rev 2.2 (contract bs_optimizer/active/inbox/2026-11-30_1810_active-admin_D4-5W-gain-on-SOAP-rev2.2.md, md5
-2c432af8d49ce54734ca6cff09a93d19, CONSOLIDATED ALL_FOUR_PASS; code_r22 from the rev 2 code f48984b0: c* on set D, the E12 tests,
+"""d4_onestep.py -- D4 rev 2.8, code_r26b (contract bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md,
+md5 c1c77993d0fbb6e14c9ea96851dbfaef; file name kept).  code_r26b = code_r26 + (a) theory S-D4: D_X's linear term is n + h
+(theory/THEORY.md Theorem 4.13(1); h_i = (G~+x~)_i . (Pi m- - c* G G~+m-)_i, Pi m- = x - Pi x~ by Lemma 4.11); h is held at its
+full-data value in D_X(-j); records without h and with h(-j) = h - h[e_j]/7; (b) rev 2.7: the 1e-4 floor on the
+resolved-positive side only, the verdict-without-floor column, a state where the two differ reads indeterminate.  Gains, arms,
+thresholds, states unchanged.  The D_X formula in the rev 2.6 text below is replaced by this.
+Earlier header (code_r26): D4 rev 2.6 (contract bs_optimizer/active/inbox/2026-12-01_1317_active-admin-am4_D4-5W-gain-on-SOAP-rev2.6.md,
+md5 e906bb8476c06c30b24962d4f4d704af: rev 2.5 + theory musts M1 (the rule reads the coupled D_X jackknife) and M2 (a non-PD
+noise-corrected M reads indeterminate with a column-0 INVESTIGATE line, no exit), D4_theory.md 5845f70).  From D4 rev 2.5 (contract bs_optimizer/active/inbox/2026-11-30_1842_active-admin_D4-5W-gain-on-SOAP-rev2.5.md, md5
+7f2425ab1416f160ac78f567f01c947a, CONSOLIDATED ALL_FOUR_PASS; code_r25 from the installed rev 2.2 code adc97393 (code_r22): the
+onestep stage only (rev 2.5 reuses repro_r22's states); the replay stage is unchanged.  rev 2.5 changes (contract Method 1-3, TEST,
+Decision): x on 8 disjoint groups of 128 of D, saved; the noise-corrected P^_c = x~x~^T - C^ in every target (A1-A3); the
+delete-one 8-group jackknife of the Phi_1 decrease difference D_A3 - D_A2 at leave-one-group-out gains (z'_c, SE_c,
+XNOISE-DOMINATED); per-size noise of x (TEST); rev 2.2's x half-split stop removed (rev 2.4/2.5: no stop constant), printed
+as a record.  Rev 2.2 header follows.
+rev 2.2: code_r22 from the rev 2 code f48984b0: c* on set D, the E12 tests,
 per-sequence losses, cam's fixes 2-3, the root test on the unit direction via rootR.norms).  Why question: at SOAP's preconditioner G~ and a common step
 scale, does the order-1 loss target g*_{G~,c} = tr(Pi G~+ P) / (c tr(G~+ G G~+ S)) (MEMORY_GAIN §10.3(b)-(c), Theorem 5W; a
 design choice, not the theory's step, CHARTER L409) buy more one-step decrease on unseen sequences than the pooled target
@@ -68,10 +82,42 @@ Objects (contract Method; file:line in TRACE.md):
   r_lin    each scored step's linearised source rate on its own batch (series.taylor order 1; F21's method; an ESTIMATE):
            r_lin < 1 = "inside the r_lin estimate"; otherwise "left R or unclassified".  A non-finite loss stops the run
            (NONFINITE line), classified per E10 item 5 / CHARTER L387, L390.
-Stops (contract RUN PLAN 3): INVESTIGATE if x's half-split error > 0.1 ||x~||, G's > 0.2, the normal-equation residual of the
-x~ solve > 0.1, or ||r_x|| / ||x|| > 0.05, or rho^_32 NaN or <= 0 (c*'s cap undefined); also (code checks, a code fault if
-hit) u^T G_D u <= 0, eta* <= 0, the exact
-Phi_1 check A3 <= A2 at c*.  Non-finite: NONFINITE.  Smoke (YD4SMOKE=1, tiny model): thresholds are printed, not stops.
+rev 2.5 objects (contract rev 2.5 Method 1-3, TEST, Decision):
+  x_j      the mean CE gradient on group j of D (8 disjoint groups of 128 in index order); x = mean_j x_j (= rev 2.2's x); the
+           group means are saved to OUT/x_groups_k<k>.pt (md5 in results.json); e_j = x_j - x.
+  C^       (1/(8*7)) sum_j e_j e_j^T, unbiased for Cov eps of the 1024-mean (exact; groups i.i.d. draws from D's sampling).
+           P^_c = x~x~^T - C^ replaces x~x~^T in every target [stand-in: one realised draw minus an 8-group noise estimate, 7 dof].
+           Only weighted traces enter: tr C^ (A1, A2: per tensor), tr(Pi G~+ C^) in n, tr(G~+ G G~+ C^) in M (per-tensor Grams
+           of the 8 tangents G~+ e_j on D).  Pi e_j = e_j is used [exact: each x_j is a CE gradient on rows of D, Psi_D^T r/N with
+           r summing to zero over the classes at every position, so it lies in range(Psi_D^T H_D) = range(G_D); the printed
+           ||r_x||/||x|| bounds the numerical part], so no further least-squares solve is needed.
+  D_X(g)   (code_r26 M1, D4_theory.md 5845f70 decision 1) the COUPLED Phi_1 decrease at the fixed c*: c* g^T n - 1/2 c*^2 g^T M g,
+           M's cross-tensor blocks kept (MEMORY_GAIN §10.2(c), §10.3(b); A3's coupled target is its stationary point), with n, M
+           the full-data noise-corrected ones (the same M for both arms: same G~, same c*; W-D4).  The per-tensor sum
+           sum_i [b_i g_i - 1/2 a_i g_i^2], b_i = c* n_i, a_i = c*^2 M_ii (block-diagonal truncation), its jackknife and
+           g+ = b/a per tensor are printed as records; the rule never reads them.
+  jackknife  for each group j: the arm's own target recomputed from the other 7 groups (x(-j), C^(-j); A2: g*_I with tr P^_c(-j);
+           A3: n(-j), M(-j) with the LOO-over-groups Q_P and Q_C), the batch Sigma^ (full) and c* fixed; Delta = D_A3 - D_A2 at
+           the full-data gains, Delta(-j) at the leave-one-out gains; bias_jk = 7 (mean_j Delta(-j) - Delta); Var_jk =
+           (7/8) sum_j (Delta(-j) - mean_j Delta(-j))^2 [first order in SD; Phi_1 truncation; law-free].
+  rule     z'_c = mean z' - bias_jk; SE_c^2 = SE(z')^2 + Var_jk (z' on set A, the groups on D: disjoint data, no covariance);
+           '5W ahead' if z'_c >= 2 SE_c, 'not ahead' if <= -2 SE_c, else indeterminate; XNOISE-DOMINATED (a record) when
+           SD_jk(Delta) > SE(z').  Printed beside, records only: SD_jk(g^_X), the first-order propagation SD_prop(g^_X) through
+           C^, kappa_g (excess kurtosis of the 8 first-order group influences) and the moment form 2/7 + kappa_g/8; at
+           XNOISE-DOMINATED states also the side read at t_7 = 2.36 SE_c (tm5 W-D7; the rule reads 2 SE_c as the contract writes),
+           and at every state the Satterthwaite dof of SE_c (tm5 G7; batch B-1, sequence F-1 and jackknife 7 dof; a record).
+           Non-PD M (code_r26 M2, decision 2): where M with P^_c has smallest eigenvalue <= 0 the state reads 'indeterminate
+           (M with P^_c not positive definite)', stays among the rule's states, counts for no side, and prints a column-0
+           'INVESTIGATE k=..' line (min eig, tr Q_C, tr Q_Sigma) without exiting; the A3 <= A2 check prints 'not applicable'.
+           A per-tensor tr P^_c < 0 alone is a record, never this path.
+  TEST     the noise norm n^(m) = sqrt(tr Cov) of a size-m mean, separately per size from the spread of means of that size:
+           m = 128 from the 8 group means (7 dof), 256 from 4 pair-means (3 dof), 512 from 2 half-means (1 dof), each with its
+           effective dof (k-1)(tr C^_m)^2/tr(C^_m^2); ratio to the 1/sqrt(m) line through m = 128; > 30% off is printed
+           'NOISE SCALING OFF (dof n)', a record only; |D| = 1024 has no replicate inside D (not estimated).
+Stops (contract rev 2.5 RUN PLAN 2, rev 2.2's other checks): INVESTIGATE if G's half-split error > 0.2, the normal-equation
+residual of the x~ solve > 0.1, or ||r_x|| / ||x|| > 0.05, or rho^_32 NaN or <= 0 (c*'s cap undefined); also (code checks, a
+code fault if hit) u^T G_D u <= 0, eta* <= 0, the exact Phi_1 check A3 <= A2 at c*.  x's half-split error is a record (rev 2.2's
+0.1 stop removed by rev 2.4/2.5).  Non-finite: NONFINITE.  Smoke (YD4SMOKE=1, tiny model): thresholds are printed, not stops.
 Env: YDEV (required), YLOSS=ce, YSEED=5; smoke-only overrides YD4STATES YD4NB YD4BSZ YD4ND YD4NA YD4LSIT YD4NRHO YD4DENSE
 YD4FORCE YD4HOOKCHECK YD4FORCENANRHO (forces rho^_32 = NaN: the negative test of the INVESTIGATE stop); any mode: YD4ROWS (rows per forward-mode chunk; memory only) and YD4A3 (A3's per-tensor target:
 coupled = the exact minimiser over D(g), default; decoupled; oneblock; logged, part of the RUN line).
@@ -115,9 +161,15 @@ SEED_D, SEED_A, SEED_B0 = 31001, 31021, 41000
 G_SOAP = 0.1                           # A0: SOAP's own gain 1 - beta1 (soap.py betas (0.9, 0.95))
 RULE_FRAC = 0.2                        # contract rev 2.2 Decision: z' = (loss_A2 - loss_A3) - 0.2 (L0 - loss_A2), per unit
 RULE_K = 2.0                           # "2 SE": E12 (e)'s per-state convention, no family-wise claim
-FLOOR = 1e-4                           # E12 (d) resolvability floor, nat (knowledge/soap/FACTS.md KG1)
+FLOOR = 1e-4                           # E12 (d) floor, nat [placeholder, no measured basis (KG1)]; resolved-POSITIVE side only (rev 2.7)
 CAPLAB = "cap-set (at 0.999·rho^_32)"  # owner ruling on the 0.999 guard (CHARTER L391/L395); E12 (c) 4
-TH = {"x_half": 0.1, "G_half": 0.2, "normal_eq": 0.1, "x_range": 0.05}    # INVESTIGATE thresholds (contract RUN PLAN 3)
+TH = {"G_half": 0.2, "normal_eq": 0.1, "x_range": 0.05}    # INVESTIGATE thresholds (rev 2.2 RUN PLAN 3, kept by rev 2.5 L35)
+NGRP = 8                               # rev 2.5 Method 1: 8 disjoint groups of D (index order)
+T7 = 2.36                              # tm5 W-D7: two-sided 95% t quantile at 7 dof; printed beside the rule, never used by it
+NOISE_OFF = 0.3                        # rev 2.5 TEST: 'NOISE SCALING OFF' when a size's ratio to the 1/sqrt(m) line is > 30% off
+CONMD5_25 = "7f2425ab1416f160ac78f567f01c947a"   # contract rev 2.5 (logged in results.json)
+CONMD5_26 = "e906bb8476c06c30b24962d4f4d704af"   # contract rev 2.6 (code_r26: theory M1 coupled D_X, M2 non-PD M; logged)
+CONMD5_28 = "c1c77993d0fbb6e14c9ea96851dbfaef"   # contract rev 2.8 (code_r26b: D_X linear term n + h; floor positive side only)
 GUARD = 0.999                          # c*'s cap at 0.999 rho^_32 (CHARTER L391/L395; tm3 W5)
 C_CONTRACT = {150: 0.0188, 300: 0.0125, 500: 0.0042, 550: 0.0021}
 F5_RANGE = (0.046, 0.224)              # F5: pooled weight-basis gain along SOAP, CE, rate 0.02 (stand-in; 1 seed; preliminary)
@@ -140,7 +192,7 @@ for _k, (_v, _f) in OVR.items():
         CFG[_k] = _f(os.environ[_v])
 if not SMOKE:
     _bad = [k for k in CON if CFG[k] != CON[k]]
-    for _v in ("YD4DENSE", "YD4FORCE", "YD4HOOKCHECK"):
+    for _v in ("YD4DENSE", "YD4FORCE", "YD4HOOKCHECK", "YD4FORCENANRHO", "YD4FORCEXNOISE"):
         if E(_v, "0") != "0":
             _bad.append(_v)
     _model = {"YT": ys.T, "YV": ys.V, "YD": ys.D, "YNB": ys.NB, "YB": ys.B, "YSEED": ys.SEED, "YHO": ys.HO}
@@ -158,10 +210,13 @@ DENSE = SMOKE and E("YD4DENSE", "0") == "1"
 FORCE = SMOKE and E("YD4FORCE", "0") == "1"
 HOOKCHECK = SMOKE and E("YD4HOOKCHECK", "1") == "1"
 FORCENAN = SMOKE and E("YD4FORCENANRHO", "0") == "1"
-if NB < 3 or ND % 2 or BSZ < 2:
-    sys.exit("d4_onestep.py: needs NB >= 3 (leave-one-out Sigma^), ND even (half-split), BSZ >= 2")
+FORCEXN = SMOKE and E("YD4FORCEXNOISE", "0") == "1"   # smoke only: inflates Var_jk so the XNOISE-DOMINATED path runs (contract RUN PLAN 1)
+if NB < 3 or ND % 2 or BSZ < 2 or ND % NGRP or ND // NGRP < 2:
+    sys.exit("d4_onestep.py: needs NB >= 3 (leave-one-out Sigma^), ND even (half-split) and a multiple of %d with >= 2 rows per "
+             "group (rev 2.5 Method 1), BSZ >= 2" % NGRP)
 
 T0 = time.time()
+OUTDIR = [None]                        # cmd_onestep sets it; one_state saves x_groups_k<k>.pt there
 FT = sg.bso.F_TOK * ys.T               # forward matrix-product flops per sequence (FL1; F = FT * ys.B = bso.F_FWD)
 FL = {"replay": 0.0, "grad": 0.0, "gprod": 0.0, "fwdmode": 0.0, "gram": 0.0, "series": 0.0, "score": 0.0}
 LABEL = ("1 seed (5), CE only, single-problem (synthetic bench), 4 states (3 in the rule), preliminary; an oracle-quantity "
@@ -181,6 +236,12 @@ def fmt(v):
     if isinstance(v, float) and math.isinf(v) and v > 0:
         return "unbounded"
     return "%.6g" % v
+
+
+def num(v):
+    """a record value that may be undefined: never prints a non-finite word into a gated log"""
+    v = float(v)
+    return "%.4g" % v if math.isfinite(v) else "undefined"
 
 
 def md5f(path):
@@ -539,14 +600,23 @@ def rlin_on(th64, u, X):
     return sg.rate(th64, u, X)
 
 
-def per_tensor_grams(th64, names, xD, Am, Axt, ARs):
+def per_tensor_grams(th64, names, xD, Am, Axt, ARs, AEs=None):
     """Forward-mode products of the per-tensor vectors on D, and their CE Gauss-Newton Grams (1/N) J_a^T H J_b,
     H = diag p - p p^T per position.  Groups: 0 = G~+ m-, 1 = G~+ x~, 2.. = G~+ x^_b.  J for tensor i uses a tangent on
     tensor i only (Psi_i v_i), so G_ij blocks between tensors are kept.  Returns G0 (2nT x 2nT: m, x~), C (NB, nT, nT)
     = Gram(J_b, J_b), Y (NB, nT, nT) = Gram(J_b, J_m), X (NB, nT, nT) = Gram(Jbar, J_b), Cbar = Gram(Jbar, Jbar), with
-    Jbar = mean_b J_b = Psi G~+ xbar (linearity)."""
-    nT, K = len(names), 2 + len(ARs)
-    tang = {n: torch.stack([Am[n], Axt[n]] + [a[n] for a in ARs]) for n in names}
+    Jbar = mean_b J_b = Psi G~+ xbar (linearity).
+    rev 2.5 (code_r25): with AEs (the NGRP tangents G~+ e_j, e_j = x_j - x) also GE (NGRP, NGRP, nT, nT) = Gram(E_j, E_l) and
+    XE (NGRP, nT, nT) = Gram(J_x~, E_j) are returned, and (rev 2.8) ME (NGRP, nT, nT) = Gram(J_m-, E_j), J_m- the m- group
+    (8 values); without AEs the call and its 5 returns are rev 2.2's exactly
+    (the S5COMMON readout calls it that way; cam S-U: no file name here, so its install cannot move D4's USES)."""
+    AEs = AEs or []
+    nE = len(AEs)
+    nT, K = len(names), 2 + len(ARs) + nE
+    tang = {n: torch.stack([Am[n], Axt[n]] + [a[n] for a in ARs] + [a[n] for a in AEs]) for n in names}
+    GE = torch.zeros(nE, nE, nT, nT, dtype=F64, device=DEV)
+    XE = torch.zeros(nE, nT, nT, dtype=F64, device=DEV)
+    ME = torch.zeros(nE, nT, nT, dtype=F64, device=DEV)
     G0 = torch.zeros(2 * nT, 2 * nT, dtype=F64, device=DEV)
     C = torch.zeros(NB, nT, nT, dtype=F64, device=DEV)
     Y = torch.zeros(NB, nT, nT, dtype=F64, device=DEV)
@@ -569,7 +639,14 @@ def per_tensor_grams(th64, names, xD, Am, Axt, ARs):
         HJ = HJ.reshape(K, nT, L)
         base, Hb = J[:2].reshape(2 * nT, L), HJ[:2].reshape(2 * nT, L)
         G0 += base @ Hb.T
-        Jb, HJb = J[2:], HJ[2:]
+        if nE:
+            Je, HJe = J[2 + NB:], HJ[2 + NB:]                                          # (nE, nT, L)
+            GE += torch.einsum("jil,kml->jkim", Je, HJe)
+            XE += torch.einsum("il,jml->jim", J[1], HJe)
+            ME += torch.einsum("il,jml->jim", J[0], HJe)                               # rev 2.8: (G~+m-)_k . G_ki (G~+e_j)_i
+            FL["gram"] += 2 * L * (nE * nE * nT * nT + 2 * nE * nT * nT)
+            del Je, HJe
+        Jb, HJb = J[2:2 + NB], HJ[2:2 + NB]
         C += torch.bmm(Jb, HJb.transpose(1, 2))
         Y += (Jb.reshape(NB * nT, L) @ Hb[:nT].T).reshape(NB, nT, nT)
         Jbar, HJbar = Jb.mean(0), HJb.mean(0)
@@ -579,6 +656,8 @@ def per_tensor_grams(th64, names, xD, Am, Axt, ARs):
         FL["gram"] += 2 * L * ((2 * nT) ** 2 + 3 * NB * nT * nT + nT * nT)
         del J, HJ, base, Hb, Jb, HJb
     N = xD.shape[0] * ys.T
+    if nE:
+        return G0 / N, C / N, Y / N, X / N, Cb / N, GE / N, XE / N, ME / N
     return G0 / N, C / N, Y / N, X / N, Cb / N
 
 
@@ -633,13 +712,40 @@ def e12_crossed(z):
             "se_batch_only_record": float(bm.std(unbiased=True)) / math.sqrt(B)}
 
 
-def e12_resolve(dn):
-    """E12-INLINE (d): resolvability first: mean > 0, mean >= 2 SE, mean >= the floor.  A resolved negative is its own outcome."""
-    if dn["mean"] > 0 and dn["mean"] >= RULE_K * dn["se"] and dn["mean"] >= FLOOR:
+def e12_resolve(dn, floor=FLOOR):
+    """E12-INLINE (d), as measerr.resolve (contract rev 2.7): resolved positive iff mean > 0, mean >= 2 SE and mean >= the floor;
+    resolved negative iff mean < 0 and -mean >= 2 SE (no floor); else not resolved.  floor=0.0 gives the verdict without floor."""
+    if dn["mean"] > 0 and dn["mean"] >= RULE_K * dn["se"] and dn["mean"] >= floor:
         return "resolved"
-    if dn["mean"] < 0 and -dn["mean"] >= RULE_K * dn["se"] and -dn["mean"] >= FLOOR:
+    if dn["mean"] < 0 and -dn["mean"] >= RULE_K * dn["se"]:
         return "resolved negative"
     return "not resolved"
+
+
+NPD_SIDE = "indeterminate (M with P^_c not positive definite)"     # code_r26 M2: counts for no side; a per-tensor tr P^_c < 0 never sets it
+
+
+FLOOR_SIDE = ("indeterminate (A2's decrease floor-sensitive: the verdicts with and without the 1e-4 [placeholder] floor "
+              "differ)")                                                          # rev 2.7: counts for no side
+
+
+def state_reading(res, side, res_nofloor=None):
+    """the per-state outcome the rule reports: a non-PD M state reads NPD_SIDE whatever A2's resolvability (code_r26 M2); a
+    state whose verdicts with and without the floor differ reads FLOOR_SIDE (rev 2.7)"""
+    if side == NPD_SIDE:
+        return NPD_SIDE
+    if res_nofloor is not None and res_nofloor != res:
+        return FLOOR_SIDE
+    return side if res == "resolved" else ("A2's decrease resolved negative (own outcome; not counted)"
+                                           if res == "resolved negative" else "indeterminate (A2's decrease not resolved)")
+
+
+def satterthwaite(zp, vjk):
+    """tm5 G7 (record only): Satterthwaite dof of SE_c^2 = Var_b/B (B-1 dof) + Var_s/F (F-1 dof) + Var_jk (NGRP-1 dof)"""
+    parts = ((zp["se_batch_part"] ** 2, zp["B"] - 1), (zp["se_seq_part"] ** 2, zp["F"] - 1), (vjk, NGRP - 1))
+    den = sum(v * v / d for v, d in parts if d > 0)
+    tot = sum(v for v, _ in parts)
+    return tot * tot / den if den > 0 else None
 
 
 def e12_side(z):
@@ -666,6 +772,172 @@ def thresholds(st, hits):
     raise Stop(2, "INVESTIGATE: k=%d %s" % (st, msg))
 
 
+def a3_gain(M, n):
+    """A3's per-tensor target in the units of c M g = n (divide by the scale afterwards): the YD4A3 variant"""
+    M, n = M.to(DEV), n.to(DEV)
+    if A3V == "coupled":
+        return solve_gain(M, n)[0]
+    if A3V == "decoupled":
+        return n / torch.diagonal(M)
+    return torch.full_like(n, float(n.sum() / M.sum()))
+
+
+def noise_test(k, ee, trP_raw, trC, n_raw, ncorr):
+    """rev 2.5 TEST (tm5 D4_theory.md L305; knowledge K-D1, W11): the noise norm n^(m) = sqrt(tr Cov) of ONE size-m mean,
+    separately per size from the spread of the means of that size: m = 1 group (8 means, 7 dof), 2 groups (4 pair-means, 3 dof),
+    4 groups (2 half-means, 1 dof); C^_m = (1/(r-1)) sum_r d_r d_r^T with d_r the replicate mean minus x (their mean); effective
+    dof (r-1) (tr C^_m)^2 / tr(C^_m^2) (km3 W11; from the 8 group means' Gram, all tensors).  Ratio to the 1/sqrt(m) line through
+    the 1-group value; > 30% off prints 'NOISE SCALING OFF (dof n)', a record only (at 3 or 1 dof it can fire on noise).  The
+    full |D| has no replicate inside D (not estimated).  Also the unweighted share tr C^/tr(x~x~^T) and A3's numerator share
+    tr(Pi G~+ C^)/tr(Pi G~+ x~x~^T)."""
+    E_ = ee.sum(-1)                                                   # (8, 8): e_j . e_l over all tensors
+    gs = ND // NGRP
+    out, base = {"sizes": []}, None
+    for q in (1, 2, 4):
+        r = NGRP // q
+        A = torch.zeros(r, NGRP, dtype=F64)
+        for i in range(r):
+            A[i, i * q:(i + 1) * q] = 1.0 / q
+        Dm = A @ E_ @ A.T
+        trm = float(torch.trace(Dm)) / (r - 1)
+        trm2 = float((Dm ** 2).sum()) / (r - 1) ** 2
+        nh = math.sqrt(max(trm, 0.0))
+        eff = (r - 1) * trm * trm / trm2 if trm2 > 0 else None
+        if base is None:
+            base = nh
+        ratio = nh / (base * math.sqrt(1.0 / q)) if base > 0 else None
+        off = ratio is not None and q > 1 and abs(ratio - 1.0) > NOISE_OFF
+        out["sizes"].append({"rows": gs * q, "replicates": r, "dof": r - 1, "eff_dof": eff, "n_hat": nh,
+                             "n_hat_over_xt": nh / math.sqrt(float(trP_raw.sum())), "ratio_to_line": ratio, "off": bool(off)})
+    out["full"] = "|D| = %d: not estimated (no replicate inside D)" % ND
+    out["share_unweighted"] = float(trC.sum() / trP_raw.sum())
+    out["share_A3_numerator"] = float(ncorr.sum() / n_raw.sum()) if float(n_raw.sum()) != 0 else None
+    for s_ in out["sizes"]:
+        log("k=%d: TEST noise of a %d-row mean: n^ %.4g (%.4g |x~|) from %d means, %d dof (effective %s); ratio to the 1/sqrt(m) "
+            "line through %d rows %s%s" % (k, s_["rows"], s_["n_hat"], s_["n_hat_over_xt"], s_["replicates"], s_["dof"],
+                                          fmt(s_["eff_dof"]), gs, fmt(s_["ratio_to_line"]),
+                                          ("; NOISE SCALING OFF (dof %d)" % s_["dof"]) if s_["off"] else ""))
+    log("k=%d: TEST %s; shares: unweighted tr C^/tr(x~x~^T) %.4g, A3 numerator tr(Pi G~+ C^)/tr(Pi G~+ x~x~^T) %s (records)"
+        % (k, out["full"], out["share_unweighted"], fmt(out["share_A3_numerator"])))
+    return out
+
+
+def h_term(Av, Pim, GmA, cst):
+    """rev 2.8 (theory/THEORY.md Theorem 4.13(1)): h[v]_i = (G~+v)_i . (Pi m-)_i - c* sum_k (G~+v)_i^T G_ik (G~+m-)_k, per tensor
+    i.  Av = G~+v (dict), Pim = Pi m- (dict), GmA (nT, nT) with GmA[k, i] = (G~+m-)_k^T G_ki (G~+v)_i (a Gram block on D)."""
+    return torch.tensor([float((Av[n] * Pim[n]).sum()) for n in Pim], dtype=F64) - cst * GmA.detach().cpu().sum(0)
+
+
+def jackknife(k, names, cst, M, nv, h_full, h_e, QP_raw, QS, n_raw, trP_raw, trS, ee, eAe, xte, pAe, eAx, GE, XE, gI, g1):
+    """rev 2.8 (theory S-D4; THEORY.md Theorem 4.13(1)): D(g) = c* g^T (n + h) - 1/2 c*^2 g^T M g and b = c* (n + h) wherever
+    the text below says c* g^T n / c* n; h_full = h[x~] (nT,) is held at its full-data value in D(-j); h_e (8, nT) = h[e_j] is
+    used only by the record with h(-j) = h - h_e[j]/7.  The gains are unchanged.  Earlier text:
+    rev 2.5 Method 3 (theory S-D3; code_r26 M1, D4_theory.md 5845f70 decision 1): the delete-one 8-group jackknife of
+    Delta = D_A3 - D_A2, the COUPLED Phi_1 decrease difference at fixed c*, D(g) = c* g^T n - 1/2 c*^2 g^T M g, M's cross-tensor
+    blocks kept (MEMORY_GAIN §10.2(c), §10.3(b); A3's coupled target is its stationary point) with n, M with P^_c, full data
+    (the same M for both arms, W-D4).  The per-tensor sum sum_i [b_i g_i - 1/2 a_i g_i^2], b = c* n, a = c*^2 diag M (§10.2(c)'s
+    block-diagonal truncation) is jackknifed and printed as a record only.  For each j the arm's own target is recomputed from the other 7 groups: x(-j) = x - e_j/7,
+    deviations e_l + e_j/7 (l != j), C^(-j) with 1/(7*6); A2 g*_I(-j) = trP^_c(-j)/(trP^_c(-j) + tr Sigma^); A3 from
+    n(-j) = (Pi x~ - e_j/7).(G~+ x~ - G~+ e_j/7) - tr(Pi G~+ C^(-j)) and M(-j) = Q_P(-j) - Q_C(-j) + Q_Sigma (Pi e = e; Grams by
+    linearity of J in the tangent).  Sigma^ (batch, full) and c* fixed.  bias_jk = 7 (mean_j Delta(-j) - Delta),
+    Var_jk = (7/8) sum_j (Delta(-j) - mean)^2 [first order in SD; Phi_1 truncation; law-free].  Records: the per-tensor-summed
+    Delta (cross-tensor blocks dropped), SD_jk and SD_prop of each arm's gains, kappa_g and the moment form 2/7 + kappa_g/8."""
+    nT, J = len(names), NGRP
+    w, NN1, NN = 1.0 / (J - 1), (J - 1) * (J - 2), J * (J - 1)
+    Mc, nc = M.detach().cpu(), nv.detach().cpu()
+    hh, he = h_full.detach().cpu().to(F64), h_e.detach().cpu().to(F64)
+    lin_ = nc + hh                                                                   # rev 2.8: the linear term of D_X
+    a, b = cst * cst * torch.diagonal(Mc), cst * lin_
+    Dsum = lambda g: float((b * g - 0.5 * a * g * g).sum())                         # noqa: E731
+    Dlin = lambda g, l_: float(cst * (g @ l_) - 0.5 * cst * cst * (g @ Mc @ g))      # noqa: E731
+    Dcoup = lambda g: Dlin(g, lin_)                                                  # noqa: E731
+    g2, g3 = gI.detach().cpu().to(F64), g1.detach().cpu() / cst
+    g2j, g3j = [], []
+    for j in range(J):
+        oth = [l_ for l_ in range(J) if l_ != j]
+        trPj = trP_raw - 2 * w * xte[j] + w * w * ee[j, j]
+        trCj = sum(ee[l_, l_] + 2 * w * ee[l_, j] + w * w * ee[j, j] for l_ in oth) / NN1
+        Pc = trPj - trCj
+        g2j.append(Pc / (Pc + trS))
+        nj = n_raw - w * (pAe[j] + eAx[j]) + w * w * eAe[j, j] \
+            - sum(eAe[l_, l_] + w * (eAe[l_, j] + eAe[j, l_]) + w * w * eAe[j, j] for l_ in oth) / NN1
+        QPj = QP_raw - w * (XE[j] + XE[j].T) + w * w * GE[j, j]
+        QCj = sum(GE[l_, l_] + w * (GE[l_, j] + GE[j, l_]) + w * w * GE[j, j] for l_ in oth) / NN1
+        g3j.append(a3_gain(QPj - QCj + QS, nj).detach().cpu() / cst)
+    G2, G3 = torch.stack(g2j), torch.stack(g3j)                                      # (8, nT)
+
+    def jk(vals, full):
+        v = torch.tensor(vals, dtype=F64)
+        mj = float(v.mean())
+        return {"full": full, "loo": vals, "bias": (J - 1) * (mj - full), "var": (J - 1) / J * float(((v - mj) ** 2).sum())}
+    Ds = jk([Dsum(G3[j]) - Dsum(G2[j]) for j in range(J)], Dsum(g3) - Dsum(g2))
+    Dc = jk([Dcoup(G3[j]) - Dcoup(G2[j]) for j in range(J)], Dcoup(g3) - Dcoup(g2))
+    # rev 2.8 records, not read by the rule: h recomputed leave-one-out (theory S-D4's text), and no h (code_r26's form)
+    Dh = jk([Dlin(G3[j], lin_ - w * he[j]) - Dlin(G2[j], lin_ - w * he[j]) for j in range(J)], Dcoup(g3) - Dcoup(g2))
+    Dn0 = jk([Dlin(G3[j], nc) - Dlin(G2[j], nc) for j in range(J)], Dlin(g3, nc) - Dlin(g2, nc))
+    sdjk = {X_: ((J - 1) / J * ((GG - GG.mean(0)) ** 2).sum(0)).sqrt() for X_, GG in (("A2", G2), ("A3", G3))}
+    # first-order propagation through C^ along the 8 group deviations (records)
+    trPc = trP_raw - (torch.diagonal(ee, dim1=0, dim2=1).sum(-1) / NN)
+    inf2 = torch.stack([2 * xte[l_] * trS / (trPc + trS) ** 2 for l_ in range(J)])  # (8, nT) dg*_I along e_l
+    h = 1e-4
+    inf3 = []
+    for l_ in range(J):
+        dn = (eAx[l_] + pAe[l_]).to(DEV)
+        dM = (XE[l_] + XE[l_].T).to(DEV)
+        gp, gm = a3_gain(M + h * dM, nv + h * dn), a3_gain(M - h * dM, nv - h * dn)
+        inf3.append(((gp - gm) / (2 * h)).detach().cpu() / cst)
+    inf3 = torch.stack(inf3)
+
+    def prop(I_):
+        m2, m4 = (I_ ** 2).mean(0), (I_ ** 4).mean(0)
+        kap = torch.where(m2 > 0, m4 / m2.clamp_min(1e-300) ** 2 - 3.0, torch.zeros_like(m2))
+        return ((I_ ** 2).sum(0) / NN).sqrt(), kap
+    sp2, k2 = prop(inf2)
+    sp3, k3 = prop(inf3)
+    gdag = torch.where(a > 0, b / a.clamp_min(1e-300), torch.full_like(a, float("nan")))   # undefined where a <= 0 (record)
+    bad = [nm_ for nm_, v_ in (("Delta", Dc["full"]), ("bias_jk", Dc["bias"]), ("Var_jk", Dc["var"])) if not finite(v_)]   # M1
+    if not torch.isfinite(hh).all():
+        bad.append("h")
+    if bad or not (torch.isfinite(G2).all() and torch.isfinite(G3).all()):
+        raise Stop(3, "NONFINITE 1: k=%d jackknife %s (a leave-one-out target is not finite; code or arithmetic, CHARTER L390)"
+                   % (k, bad or "gains"))
+    out = {"a": a.tolist(), "b": b.tolist(), "g_dagger": gdag.tolist(), "n": nc.tolist(), "h": hh.tolist(), "h_e": he.tolist(),
+           "sum_n": float(nc.sum()), "sum_h": float(hh.sum()),
+           "Delta_hloo_record": Dh, "Delta_noh_record": Dn0,
+           "D_noh_record": {"A2": Dlin(g2, nc), "A3": Dlin(g3, nc)},
+           "A2": {"g": g2.tolist(), "g_loo": G2.tolist(), "sd_jk": sdjk["A2"].tolist(), "sd_prop": sp2.tolist(),
+                  "kappa_g": k2.tolist(), "D": Dcoup(g2), "D_pertensor_record": Dsum(g2)},
+           "A3": {"g": g3.tolist(), "g_loo": G3.tolist(), "sd_jk": sdjk["A3"].tolist(), "sd_prop": sp3.tolist(),
+                  "kappa_g": k3.tolist(), "D": Dcoup(g3), "D_pertensor_record": Dsum(g3)},
+           "Delta": Dc, "Delta_form": "coupled: c* g^T (n + h) - 1/2 c*^2 g^T M g, cross-tensor blocks kept (code_r26 M1; "
+                                      "h: rev 2.8, held at full data in D_X(-j))",
+           "Delta_pertensor_record": Ds, "sd_jk_Delta": math.sqrt(max(Dc["var"], 0.0)),
+           "label": "[first order in SD; Phi_1 truncation; law-free delete-one jackknife over 8 groups of D]"}
+    log("k=%d: Phi_1 per tensor at c* %s (a the same for both arms, W-D4; b = c* (n + h), a = c*^2 M_ii, with P^_c) "
+        "[block-diagonal record; the rule reads the coupled form]:" % (k, fmt(cst)))
+    for i, n in enumerate(names):
+        print("  %-6s a %s b %s g+ %s | A2 g^ %s LOO [%s] SD_jk %s SD_prop %s kappa_g %s (2/7+k/8 %s) | A3 g^ %s "
+              "LOO [%s] SD_jk %s SD_prop %s kappa_g %s (2/7+k/8 %s)"           # cam S-R: records through num()
+              % (n, num(a[i]), num(b[i]), num(gdag[i]), num(g2[i]), " ".join(num(v) for v in G2[:, i]),
+                 num(sdjk["A2"][i]), num(sp2[i]), num(k2[i]), num(2 / 7 + float(k2[i]) / 8), num(g3[i]),
+                 " ".join(num(v) for v in G3[:, i]), num(sdjk["A3"][i]), num(sp3[i]), num(k3[i]),
+                 num(2 / 7 + float(k3[i]) / 8)), flush=True)
+    log("k=%d: JACKKNIFE (coupled form, the rule's; M1) D_A2 %.6g D_A3 %.6g Delta = D_A3 - D_A2 %.6g; Delta(-j) [%s]; bias_jk %.4g; "
+        "SD_jk(Delta) %.4g %s; per-tensor-summed record (cross-tensor blocks dropped, not read by the rule): Delta %s "
+        "bias_jk %s SD_jk %s"
+        % (k, out["A2"]["D"], out["A3"]["D"], Dc["full"], " ".join("%.4g" % v for v in Dc["loo"]), Dc["bias"],
+           out["sd_jk_Delta"], out["label"], num(Ds["full"]), num(Ds["bias"]),
+           num(math.sqrt(Ds["var"]) if Ds["var"] >= 0 else float("nan"))))
+    log("k=%d: h (THEORY.md Theorem 4.13(1); linear term of D_X is n + h) per tensor n_i | h_i: %s ; sum n_i %.6g sum h_i %.6g"
+        % (k, ", ".join("%s %s | %s" % (n_, num(nc[i]), num(hh[i])) for i, n_ in enumerate(names)), out["sum_n"], out["sum_h"]))
+    for tag_, rec_, d2_, d3_ in (("the rule's (n + h, h held)", Dc, Dcoup(g2), Dcoup(g3)),
+                                 ("record: h(-j) = h - h[e_j]/7", Dh, Dcoup(g2), Dcoup(g3)),
+                                 ("record: without h", Dn0, Dlin(g2, nc), Dlin(g3, nc))):
+        log("k=%d: D_X with and without h, %s: D_A2 %.6g D_A3 %.6g Delta %.6g bias_jk %.4g SD_jk(Delta) %s"
+            % (k, tag_, d2_, d3_, rec_["full"], rec_["bias"], num(math.sqrt(rec_["var"]) if rec_["var"] >= 0 else float("nan"))))
+    return out
+
+
 def one_state(k, S, sets, refs, R):
     names = S["names"]
     xD, yD = sets["D"]
@@ -690,15 +962,24 @@ def one_state(k, S, sets, refs, R):
     dS = {n: (S["theta_next"][n].to(DEV) - th[n]).to(F64) for n in names}
     dpred = {n: -c * v for n, v in Aop(lin(1 - G_SOAP, m, G_SOAP, gB)).items()}
     rec["A0_trainbatch_vs_dSOAP_rel"] = normd(lin(1.0, dpred, -1.0, dS)) / normd(dS)
-    # ---- x on D (two halves), x~, G~+ x~, G~+ m-
+    # ---- x on D: rev 2.5 Method 1, 8 disjoint groups (index order); x = mean_j x_j (= rev 2.2's x); x~, G~+ x~, G~+ m-
     h = xD.shape[0] // 2
-    x1 = sg.big_grad(th64, xD[:h], yD[:h])
-    x2 = sg.big_grad(th64, xD[h:], yD[h:])
+    gs = xD.shape[0] // NGRP
+    xg = [sg.big_grad(th64, xD[j * gs:(j + 1) * gs], yD[j * gs:(j + 1) * gs]) for j in range(NGRP)]
     FL["grad"] += 3 * FT * xD.shape[0]
-    x = lin(0.5, x1, 0.5, x2)
+    x = {n: sum(xj[n] for xj in xg) / NGRP for n in names}
+    x1 = {n: sum(xj[n] for xj in xg[:NGRP // 2]) / (NGRP // 2) for n in names}         # rows [0, h): the rev 2.2 half
+    x2 = {n: sum(xj[n] for xj in xg[NGRP // 2:]) / (NGRP // 2) for n in names}
+    eg = [lin(1.0, xj, -1.0, x) for xj in xg]                                          # e_j = x_j - x
     xt = lin(1.0, x, -1.0, m)
     nxt = normd(xt)
-    rec["x_half_err_rel_xt"] = normd(lin(1.0, x1, -1.0, x2)) / 2 / nxt
+    rec["x_half_err_rel_xt"] = normd(lin(1.0, x1, -1.0, x2)) / 2 / nxt                 # a record since rev 2.4/2.5 (no stop)
+    xgf = os.path.join(OUTDIR[0], "x_groups_k%d.pt" % k)                             # saved before any stop of this state
+    torch.save({"k": k, "names": names, "rows_each": gs, "set": "D (seed %d), index order" % SEED_D,
+                "x_groups": {n: torch.stack([xj[n].detach().cpu() for xj in xg]) for n in names}}, xgf)
+    rec["x_groups_file"] = {"path": xgf, "md5": md5f(xgf), "groups": NGRP, "rows_each": gs,
+                            "note": "only the x group means are saved; a, b, G~, Pi are not, so z'_c is recomputed only by a GPU "
+                                    "rerun (km3 W13)"}
     rec["norms"] = {"x": normd(x), "m": normd(m), "xt": nxt, "cos_m_x": dotd(m, x) / (normd(m) * normd(x))}
     Axt, Am = Aop(xt), Aop(m)
     g1v, g2v = sg.Gv(th64, xD[:h], Axt), sg.Gv(th64, xD[h:], Axt)
@@ -721,19 +1002,18 @@ def one_state(k, S, sets, refs, R):
                     "resid_x": float(rx.norm() / fx.norm()), "x_dot_Gplus_x": float(fx @ ux)}
     phi_gn = -0.5 * float(fx @ ux)
     log("k=%d: c %.6g (contract %s; SOAP t %d, lr of call %d %.6g); |x| %.4g |m-| %.4g |x~| %.4g cos(m-, x) %.4f; x half-split "
-        "%.4f |x~| (stop > %g); G half-split %.4f (stop > %g); A0 on the training batch vs SOAP's own step rel %.3g (predictable "
-        "v^ vs v with the reading)" % (k, c, fmt(C_CONTRACT.get(k)), t, k + 1, S["lr_call"], rec["norms"]["x"], rec["norms"]["m"],
-                                       nxt, rec["norms"]["cos_m_x"], rec["x_half_err_rel_xt"], TH["x_half"],
-                                       rec["G_half_err_rel"], TH["G_half"], rec["A0_trainbatch_vs_dSOAP_rel"]))
+        "%.4f |x~| (record; no stop since rev 2.4); x from %d groups of %d (saved %s, md5 %s); G half-split %.4f (stop > %g); "
+        "A0 on the training batch vs SOAP's own step rel %.3g (predictable v^ vs v with the reading)"
+        % (k, c, fmt(C_CONTRACT.get(k)), t, k + 1, S["lr_call"], rec["norms"]["x"], rec["norms"]["m"], nxt,
+           rec["norms"]["cos_m_x"], rec["x_half_err_rel_xt"], NGRP, gs, os.path.basename(xgf), rec["x_groups_file"]["md5"],
+           rec["G_half_err_rel"], TH["G_half"], rec["A0_trainbatch_vs_dSOAP_rel"]))
     log("k=%d: MINRES on G_D (%d rows): x~ solve %d its, recursion residual %s; range residual |(I-Pi)x~|/|x~| %.4g; normal-eq "
         "residual |G r|/|G x~| %.4g (stop > %g); x solve %d its, |r_x|/|x| %.4g (stop > %g; bounds |(I-Pi)x|/|x|); "
         "Phi_1(d_GN) = -x.G+x/2 = %.6g" % (k, xD.shape[0], it_t, {i_: "%.3g" % v for i_, v in hist_t.items()},
                                            rec["solve"]["range_resid_xt"], ne_t, TH["normal_eq"], it_x,
                                            rec["solve"]["resid_x"], TH["x_range"], phi_gn))
     hits = []
-    if rec["x_half_err_rel_xt"] > (0 if FORCE else TH["x_half"]):
-        hits.append("x half-split error %.4g > %g |x~|" % (rec["x_half_err_rel_xt"], TH["x_half"]))
-    if rec["G_half_err_rel"] > TH["G_half"]:
+    if rec["G_half_err_rel"] > (0 if FORCE else TH["G_half"]):          # smoke YD4FORCE=1: forces this stop (negative test)
         hits.append("G half-split error %.4g > %g" % (rec["G_half_err_rel"], TH["G_half"]))
     if ne_t > TH["normal_eq"]:
         hits.append("normal-equation residual %.4g > %g" % (ne_t, TH["normal_eq"]))
@@ -747,7 +1027,20 @@ def one_state(k, S, sets, refs, R):
     FL["grad"] += 3 * FT * BSZ * NB
     ARs = [Aop(r_) for r_ in Rs]
     xbar = {n: sum(r_[n] for r_ in Rs) / NB for n in names}
-    trP = torch.tensor([float((xt[n] ** 2).sum()) for n in names], dtype=F64)
+    # ---- rev 2.5 Method 2: C^ = (1/(8*7)) sum_j e_j e_j^T; per-tensor traces of the group deviations (only weighted traces enter)
+    AEs = [Aop(e_) for e_ in eg]                                                       # G~+ e_j
+    Pxt_d = unflat(Pxt, like, names)                                                   # Pi x~ (MINRES)
+    tp = lambda a, b: torch.tensor([float((a[n] * b[n]).sum()) for n in names], dtype=F64)  # noqa: E731  per-tensor dot
+    ee = torch.stack([torch.stack([tp(eg[j], eg[l]) for l in range(NGRP)]) for j in range(NGRP)])     # (8, 8, nT) e_j.e_l
+    eAe = torch.stack([torch.stack([tp(eg[j], AEs[l]) for l in range(NGRP)]) for j in range(NGRP)])   # e_j . G~+ e_l
+    xte = torch.stack([tp(xt, eg[j]) for j in range(NGRP)])                            # (8, nT) x~ . e_j
+    pAe = torch.stack([tp(Pxt_d, AEs[j]) for j in range(NGRP)])                        # (Pi x~) . G~+ e_j
+    eAx = torch.stack([tp(eg[j], Axt) for j in range(NGRP)])                           # e_j . G~+ x~  (= (Pi e_j) . G~+ x~)
+    NN = NGRP * (NGRP - 1)
+    trC = torch.diagonal(ee, dim1=0, dim2=1).sum(-1) / NN                              # (nT,) tr C^ per tensor
+    ncorr = torch.diagonal(eAe, dim1=0, dim2=1).sum(-1) / NN                          # tr(Pi G~+ C^) per tensor (Pi e_j = e_j)
+    trP_raw = torch.tensor([float((xt[n] ** 2).sum()) for n in names], dtype=F64)
+    trP = trP_raw - trC                                                                # tr P^_c (rev 2.5: every target)
     sq = torch.tensor([[float((r_[n] ** 2).sum()) for n in names] for r_ in Rs], dtype=F64)      # (NB, nT)
     xb2 = torch.tensor([float((xbar[n] ** 2).sum()) for n in names], dtype=F64)
     trS_full = (sq.sum(0) - NB * xb2) / (NB - 1)
@@ -755,27 +1048,32 @@ def one_state(k, S, sets, refs, R):
     trS_loo = (sq.sum(0)[None, :] - sq - (NB - 1) * xbr) / (NB - 2)                                 # (NB, nT)
     gI_full = trP / (trP + trS_full)
     gI_loo = trP[None, :] / (trP[None, :] + trS_loo)
-    gIh = []
+    gI_unc = trP_raw / (trP_raw + trS_full)                                            # rev 2.2's (uncorrected) target: a record
+    gIh = []                                                                           # half-split spread of g*_I (uncorrected; record)
     for xh in (x1, x2):
         tP = torch.tensor([float(((xh[n] - m[n]) ** 2).sum()) for n in names], dtype=F64)
         gIh.append(tP / (tP + trS_full))
     gI_err = (gIh[0] - gIh[1]).abs() / 2
     # ---- per-tensor Grams on D
-    G0, C, Y, X, Cb = per_tensor_grams(th64, names, xD, Am, Axt, ARs)
+    G0, C, Y, X, Cb, GE, XE, ME = per_tensor_grams(th64, names, xD, Am, Axt, ARs, AEs=AEs)
     nT = len(names)
-    Gmm, Gmx, QP = G0[:nT, :nT], G0[:nT, nT:], G0[nT:, nT:]
+    Gmm, Gmx, QP_raw = G0[:nT, :nT], G0[:nT, nT:], G0[nT:, nT:]
+    QC = sum(GE[j, j] for j in range(NGRP)) / NN                                       # tr(G~+ G G~+ C^) blocks
+    QP = QP_raw - QC                                                                   # P^_c in M (rev 2.5 Method 2)
     Csum = C.sum(0)
     QS_full = (Csum - NB * Cb) / (NB - 1)
     QS_loo = []
     for b in range(NB):
         cbm = (NB ** 2 * Cb - NB * (X[b] + X[b].T) + C[b]) / (NB - 1) ** 2
         QS_loo.append((Csum - C[b] - (NB - 1) * cbm) / (NB - 2))
-    Pxt_d = unflat(Pxt, like, names)
-    nvec = torch.tensor([float((Pxt_d[n] * Axt[n]).sum()) for n in names], dtype=F64, device=DEV)
+    n_raw = tp(Pxt_d, Axt)                                                             # (Pi x~)_i . (G~+ x~)_i, rev 2.2's n
+    nvec = (n_raw - ncorr).to(DEV)                                                     # n with P^_c (rev 2.5 Method 2)
     M_full = QP + QS_full
+    g1_unc, _, _ = solve_gain(QP_raw + QS_full, n_raw.to(DEV))                         # rev 2.2's coupled target: a record
     g1_full, cond_full, how_full = solve_gain(M_full, nvec)
     g1_dec = nvec / torch.diagonal(M_full)
     g1_one = float(nvec.sum() / M_full.sum())
+    # ---- rev 2.8 (theory S-D4): h_i and h[e_j]_i, with Pi m- = x - Pi x~ (Lemma 4.11; Pi x~ by MINRES); cst is c*
     xd_m = torch.tensor([float((x[n] * Am[n]).sum()) for n in names], dtype=F64, device=DEV)
     xd_b = torch.tensor([[float((x[n] * a_[n]).sum()) for n in names] for a_ in ARs], dtype=F64, device=DEV)
     # expected Phi_1 excess (§10.3(b), per-tensor gains, cross-tensor blocks kept; oracle P^, full Sigma^)
@@ -808,8 +1106,9 @@ def one_state(k, S, sets, refs, R):
     cst = min(eta, top) if finite(eta) else eta
     rl_c = rlin_on(th64, {n: cst * v for n, v in u.items()}, xD[:NRHO]) if finite(cst) else float("nan")
     rec["cstar"] = {"set": "D", "eta_star": eta, "uGu_D": uGu, "rho32_D256": rho, "u_norm": un, "max_order_norm_unit": nkmax,
-                    "cap": top, "cap_set": bool(capset), "cap_label": CAPLAB if capset else ("no cap (rho^ unbounded)"
-                    if math.isinf(rho) else "not cap-set"), "cstar": cst,
+                    "cap": top, "cap_set": bool(capset), "cap_label": CAPLAB if capset else (
+                        "no cap (rho^ unbounded; edge not estimated: left R or unclassified)"      # cam r22 S3
+                        if math.isinf(rho) else "not cap-set"), "cstar": cst,
                     "cstar_over_c": cst / c if finite(cst) else None, "r_lin_cstar_u": rl_c,
                     "inside_r_lin_estimate": bool(finite(rl_c) and rl_c < 1)}
     log("k=%d: c* = %s (O4 eta* %s on D, u^T G_D u %.4g; rho^_32 on 256 rows of D, unit direction rescaled, %s (|u| %.4g, "
@@ -852,13 +1151,17 @@ def one_state(k, S, sets, refs, R):
                 tag.append("MISMATCH OH1v4")
         mism += [(n, t_) for t_ in tag]
         lines.append("  %-6s g*_I %.4f (half-split err %.4f; LOO mean %.4f) | OH1v4 ppool g at call %d %s | 5W at c: coupled %.4g "
-                     "decoupled %.4g | at c*: coupled %.4g decoupled %.4g | ratio c*/I %.4g %s"
+                     "decoupled %.4g | at c*: coupled %.4g decoupled %.4g | ratio c*/I %.4g | uncorrected (x~x~^T, rev 2.2; "
+                     "record): g*_I %.4f, 5W coupled at c* %.4g | tr C^/|x~_i|^2 %.4g %s"
                      % (n, float(gI_full[i]), e_, float(gI_loo[:, i].mean()), k + 1,
                         ("%.4f-%.4f" % (min(ov), max(ov))) if ov else "absent", float(g_c[i]), float(g1_dec[i] / c),
-                        float(g_cs[i]), float(g1_dec[i] / cst), float(ratio[i]), " ".join(tag)))
+                        float(g_cs[i]), float(g1_dec[i] / cst), float(ratio[i]), float(gI_unc[i]), float(g1_unc[i]) / cst,
+                        float(trC[i] / trP_raw[i]) if float(trP_raw[i]) > 0 else 0.0, " ".join(tag)))
     rec["targets"]["mismatch"] = mism
-    log("k=%d: per tensor g*_I (Theorem 5) and g*_{G~,s} (§10.3(b)-(c)), F5 range %.3f-%.3f (CE, rate 0.02, stand-in): "
-        "M cond %s (%s)" % (k, F5_RANGE[0], F5_RANGE[1], fmt(cond_full), how_full))
+    mev = float(torch.linalg.eigvalsh(M_full.detach().cpu()).min())
+    log("k=%d: per tensor g*_I (Theorem 5) and g*_{G~,s} (§10.3(b)-(c)), both with P^_c (rev 2.5), F5 range %.3f-%.3f (CE, rate "
+        "0.02, stand-in): M %s (%s; smallest eigenvalue %.4g; M with P^_c need not be PSD)"
+        % (k, F5_RANGE[0], F5_RANGE[1], ("cond %s" % fmt(cond_full)) if mev > 0 else "not positive definite", how_full, mev))
     for ln_ in lines:
         print(ln_, flush=True)
     log("k=%d: one-block g*_I %.4f, 5W at c %.4g, at c* %.4g; ratio c*/I one-block %.4g, trS-weighted mean of per-tensor %.4g; "
@@ -868,6 +1171,18 @@ def one_state(k, S, sets, refs, R):
                                                          *(("yes" if rec["targets"]["ratio_in_0.5_1.5"][kk] else "no")
                                                            for kk in ("oneblock", "trS_weighted")),
                                                          rec["targets"]["ratio_in_0.5_1.5"]["per_tensor_count"], nT, len(mism)))
+    rec["targets"].update({"trP_raw": trP_raw.tolist(), "trC": trC.tolist(), "n_raw": n_raw.tolist(), "n_corr": ncorr.tolist(),
+                           "gI_uncorrected": gI_unc.tolist(), "g5W_cstar_coupled_uncorrected": (g1_unc.cpu() / cst).tolist(),
+                           "M_min_eigenvalue": mev})
+    Pim = unflat(fx - Pxt, like, names)                                                # Pi m- (rev 2.8, contract L20)
+    h_full = h_term(Axt, Pim, Gmx, cst)                                                # h = h[x~]  (Gmx[k, i]: m- row, x~ col)
+    h_e = torch.stack([h_term(AEs[j], Pim, ME[j], cst) for j in range(NGRP)])          # (8, nT) h[e_j]
+    # ---- rev 2.5 TEST (per-size noise) and Method 3 (jackknife of D_A3 - D_A2); records and the rule's correction
+    rec["noise"] = noise_test(k, ee, trP_raw, trC, n_raw, ncorr)
+    rec["jk"] = jackknife(k, names, cst, M_full, nvec, h_full, h_e, QP_raw, QS_full, n_raw, trP_raw, trS_full, ee, eAe, xte, pAe,
+                          eAx, GE, XE,
+                          gI_full, {"coupled": g1_full, "decoupled": g1_dec, "oneblock": torch.full((nT,), g1_one, dtype=F64,
+                                                                                                    device=DEV)}[A3V])
     # ---- arms per batch
     L0s = seq_ce(th64, xA, yA)
     L0 = float(L0s.mean())
@@ -943,7 +1258,36 @@ def one_state(k, S, sets, refs, R):
            "scale_A2_minus_A1": e12_crossed(LA1 - LA2),
            "memory_A1_minus_A0": e12_crossed(LA0 - LA1)}
     e12["resolvability"] = e12_resolve(e12["Dn"])
-    e12["side"] = e12_side(e12["zprime"]) if e12["resolvability"] == "resolved" else None
+    e12["resolvability_without_floor"] = e12_resolve(e12["Dn"], 0.0)                  # rev 2.7
+    e12["floor_sensitive"] = e12["resolvability"] != e12["resolvability_without_floor"]
+    # rev 2.5 Decision: z'_c = z' - bias_jk(Delta), SE_c^2 = SE(z')^2 + Var_jk(Delta) (z' on A, the groups on D: no covariance)
+    jkD = rec["jk"]["Delta"]
+    vjk = jkD["var"] + (1e6 * e12["zprime"]["se"] ** 2 if FORCEXN else 0.0)      # smoke YD4FORCEXNOISE only
+    zc = {"mean": e12["zprime"]["mean"] - jkD["bias"], "se": math.sqrt(e12["zprime"]["se"] ** 2 + vjk),
+          "se_zprime": e12["zprime"]["se"], "bias_jk": jkD["bias"], "sd_jk_Delta": math.sqrt(vjk),
+          "forced_xnoise_smoke": FORCEXN}
+    zc["xnoise_dominated"] = bool(zc["sd_jk_Delta"] > zc["se_zprime"])
+    zc["satterthwaite_dof_record"] = satterthwaite(e12["zprime"], vjk)        # tm5 G7: printed beside the t_7 record, never used
+    zc["side_at_2"] = e12_side(zc)
+    zc["side_at_t7_record"] = e12_side({"mean": zc["mean"], "se": zc["se"] * T7 / RULE_K})     # tm5 W-D7: printed, never used
+    e12["zprime_c"] = zc
+    e12["side"] = zc["side_at_2"] if e12["resolvability"] == "resolved" else None
+    mev_ = rec["targets"]["M_min_eigenvalue"]
+    e12["M_not_pd"] = not (mev_ > 0)                                             # code_r26 M2 (D4_theory.md 5845f70 decision 2)
+    if e12["M_not_pd"]:
+        e12["side_before_npd_record"] = e12["side"]
+        e12["side"] = NPD_SIDE
+        inv_ = ("INVESTIGATE k=%d: M with P^_c not positive definite (min eig %.4g, tr Q_C %.4g, tr Q_Sigma %.4g); state "
+                "indeterminate" % (k, mev_, float(torch.trace(QC)), float(torch.trace(QS_full))))
+        print(inv_, flush=True)                                                  # column 0; no exit: the other states still run
+        rec["investigate"] = inv_
+    log("k=%d: z' mean %.6g SE(z') %.3g (E12 crossed; its across-batch part conditional on the LOO Sigma^ and c* estimates, tm5 "
+        "W7); bias_jk(D_A3 - D_A2, coupled) %.4g, SD_jk %.4g -> z'_c %.6g, SE_c %.3g (Satterthwaite dof %s, record) -> %s at "
+        "2 SE_c%s"
+        % (k, e12["zprime"]["mean"], zc["se_zprime"], zc["bias_jk"], zc["sd_jk_Delta"], zc["mean"], zc["se"],
+           num(zc["satterthwaite_dof_record"]) if zc["satterthwaite_dof_record"] is not None else "undefined", zc["side_at_2"],
+           ("; XNOISE-DOMINATED (SD_jk(Delta) > SE(z')): at t_7 = %.2f SE_c it reads %s (record, tm5 W-D7; toy rate about "
+            "0.07 at 2 SE_c)" % (T7, zc["side_at_t7_record"])) if zc["xnoise_dominated"] else ""))
     capl = " [" + CAPLAB + "]" if capset else ""
     for nm_ in ("weighting_A3_minus_A2", "scale_A2_minus_A1", "memory_A1_minus_A0"):
         pair[nm_]["e12"] = e12[nm_]
@@ -968,7 +1312,7 @@ def one_state(k, S, sets, refs, R):
         rk = [kk for kk in v if kk.startswith("rel_to_")][0]
         ee = v["e12"]
         print("  %-22s %.6g (E12 crossed SE %.3g = batch part %.3g (+) sequence part %.3g, MS_e-corrected %s; batch-only "
-              "paired SE %.2g, record; relative to %s %s)%s" % (nm_, ee["mean"], ee["se"], ee["se_batch_part"], ee["se_seq_part"],
+              "paired SE %.2g, record; across-batch part conditional on the LOO Sigma^ and c*; relative to %s %s)%s" % (nm_, ee["mean"], ee["se"], ee["se_batch_part"], ee["se_seq_part"],
                                                                sefmt(ee["se_mse_corrected"]), v["se"], rk[7:], fmt(v[rk]),
                                                                capl if v["cap_set_steps"] else ""), flush=True)
     log("k=%d: Phi_1 check (exact, §10.3(b) given the oracle quantities; coupled A3 only) expected excess A3 <= A2 at c*: %s "
@@ -976,22 +1320,27 @@ def one_state(k, S, sets, refs, R):
         "matches the real loss: %s; Phi_1(d_GN) = -x.G+x/2 by MINRES(%d) %.6g and the dropped constant 1/2 (m-G+m- + x~G+x~) %.4g "
         "are Krylov estimates (near-null eigenvalues), not used in any comparison; steps not shown inside the r_lin estimate "
         "are 'left R or unclassified'"
-        % (k, {True: "yes", False: "NO", None: "not applicable (%s)" % A3V}[sm["phi1_check_A3_le_A2"]], sm["pred_A2_minus_A3_excess"],
+        % (k, ({True: "yes (the form without h, of which the coupled gain is the minimiser)", False: "NO", None: "not applicable (%s)" % A3V}[sm["phi1_check_A3_le_A2"]]
+               if rec["targets"]["M_min_eigenvalue"] > 0 else "not applicable (M with P^_c not positive definite: the coupled "
+               "target is not a minimiser; record only)"), sm["pred_A2_minus_A3_excess"],
            sm["pred_A2_minus_A3coupled_excess"], "yes" if sm["phi1_rank_matches_real_A3_vs_A2"] else "no", LSIT, phi_gn,
            0.5 * (trBP + mGm)))
-    if sm["phi1_check_A3_le_A2"] is False:
+    if sm["phi1_check_A3_le_A2"] is False and rec["targets"]["M_min_eigenvalue"] > 0:
         raise Stop(2, "INVESTIGATE: k=%d the exact Phi_1 check A3 <= A2 is not met (a code fault)" % k)
     if DENSE:
         pdr = max(arms[a_][0]["phi1_direct_rel"] for a_ in arms)
         log("PHI1 DIRECT CHECK (smoke): Phi_1 of the explicit steps (b = 0, four arms) by a direct G-product vs the Gram formula: "
             "max rel diff %.3g" % pdr)
         rec["phi1_direct_rel_max"] = pdr
-        rec["dense_check"] = dense_check(th64, names, xD, xt, x, m, Pxt, ut, ux, Am, Axt, ARs, QP, QS_full, QS_loo[0], Gmm,
-                                         Y[0], C[0], nvec)
+        rec["dense_check"] = dense_check(th64, names, xD, xt, x, m, Pxt, ut, ux, Am, Axt, ARs, QP_raw, QS_full, QS_loo[0], Gmm,
+                                         Y[0], C[0], n_raw.to(DEV), eg=eg, AEs=AEs, QC=QC, ncorr=ncorr, GE=GE, XE=XE,
+                                         hv=(h_full, h_e, cst),
+                                         jk=(ee, eAe, xte, pAe, eAx, trP_raw, trS_full, QS_full, cst, rec["jk"]))
     return rec
 
 
-def dense_check(th64, names, xD, xt, x, m, Pxt, ut, ux, Am, Axt, ARs, QP, QS_full, QS0, Gmm, Y0, C0, nvec):
+def dense_check(th64, names, xD, xt, x, m, Pxt, ut, ux, Am, Axt, ARs, QP, QS_full, QS0, Gmm, Y0, C0, nvec, eg=None, AEs=None,
+                QC=None, ncorr=None, GE=None, XE=None, hv=None, jk=None):
     """SMOKE ONLY (tiny model): the dense G_D, its pseudo-inverse (eigh, tolerance eps * P * max |lambda|) and every quantity
     the run computes from MINRES and the per-tensor Grams, recomputed densely.  Returns the max relative differences."""
     like = th64
@@ -1032,6 +1381,91 @@ def dense_check(th64, names, xD, xt, x, m, Pxt, ut, ux, Am, Axt, ARs, QP, QS_ful
            "Y_b0": rel(Y0, Bb @ Gd @ Bm.T), "C_b0": rel(C0, Bb @ Gd @ Bb.T), "n": rel(nvec, nd), "P": P,
            "rank": int((lam > tol).sum())}
     exact = ("QP", "QSigma_full", "QSigma_loo_b0", "Gmm", "Y_b0", "C_b0")
+    if eg is not None:                                       # rev 2.5 (code_r25): the noise correction and the jackknife, densely
+        fe = [flat(e_, names) for e_ in eg]
+        out["Pi_e_max"] = max(float(((torch.eye(P, dtype=F64, device=DEV) - Pi) @ f_).norm() / max(float(f_.norm()), 1e-300))
+                              for f_ in fe)
+        NN, w = NGRP * (NGRP - 1), 1.0 / (NGRP - 1)
+        QCd = sum((lambda Bv: Bv @ Gd @ Bv.T)(blk(a_)) for a_ in AEs) / NN
+        out["QC"] = rel(QC, QCd)
+        ncd = torch.tensor([sum(float((Pi @ f_)[off[i]:off[i + 1]] @ flat(a_, names)[off[i]:off[i + 1]]) for f_, a_ in zip(fe, AEs))
+                            / NN for i in range(len(names))], dtype=F64)
+        out["n_corr"] = rel(ncorr, ncd)
+        ee, eAe, xte, pAe, eAx, trP_raw, trS, QSf, cst, rj = jk
+        # leave group 0 out, directly: x~(-0) = x~ - e_0/7, deviations d_l = e_l + e_0/7 (l != 0), C^(-0) with 1/(7*6)
+        xt0 = {n: xt[n] - w * eg[0][n] for n in names}
+        Axt0 = {n: Axt[n] - w * AEs[0][n] for n in names}
+        ds = [{n: eg[l_][n] + w * eg[0][n] for n in names} for l_ in range(1, NGRP)]
+        Ads = [{n: AEs[l_][n] + w * AEs[0][n] for n in names} for l_ in range(1, NGRP)]
+        N1 = (NGRP - 1) * (NGRP - 2)
+        Pxt0 = Pxt - w * (Pi @ fe[0])       # the run's MINRES Pi x~ (so this checks the leave-one-out algebra) and the dense Pi e_0
+        fA0 = flat(Axt0, names)
+        n0 = torch.tensor([float(Pxt0[off[i]:off[i + 1]] @ fA0[off[i]:off[i + 1]])
+                           - sum(float((Pi @ flat(d_, names))[off[i]:off[i + 1]] @ flat(a_, names)[off[i]:off[i + 1]])
+                                 for d_, a_ in zip(ds, Ads)) / N1 for i in range(len(names))], dtype=F64)
+        QP0 = (lambda Bv: Bv @ Gd @ Bv.T)(blk(Axt0))
+        QC0 = sum((lambda Bv: Bv @ Gd @ Bv.T)(blk(a_)) for a_ in Ads) / N1
+        g30 = a3_gain(QP0 - QC0 + QSf, n0).cpu() / cst
+        trP0 = torch.tensor([float((xt0[n] ** 2).sum()) for n in names], dtype=F64)
+        trC0 = torch.tensor([sum(float((d_[n] ** 2).sum()) for d_ in ds) / N1 for n in names], dtype=F64)
+        g20 = (trP0 - trC0) / (trP0 - trC0 + trS)
+        out["jk_A2_g_loo0"] = rel(torch.tensor(rj["A2"]["g_loo"][0], dtype=F64), g20)
+        out["jk_A3_g_loo0"] = rel(torch.tensor(rj["A3"]["g_loo"][0], dtype=F64), g30)
+        # code_r26 M1 (smoke): the COUPLED D_X and its jackknife over all 8 groups, recomputed independently with the dense
+        # G, Pi and the group tangents (the run's MINRES Pi x~ only): n, M, both arms' gains, D(-j), bias_jk, Var_jk
+        def dense_targets(xt_, Axt_, Pxt_, dev_, Adev_, nrm):
+            fA_ = flat(Axt_, names)
+            n_ = torch.tensor([float(Pxt_[off[i]:off[i + 1]] @ fA_[off[i]:off[i + 1]])
+                               - sum(float((Pi @ flat(d_, names))[off[i]:off[i + 1]] @ flat(a_, names)[off[i]:off[i + 1]])
+                                     for d_, a_ in zip(dev_, Adev_)) / nrm for i in range(len(names))], dtype=F64)
+            M_ = (lambda Bv: Bv @ Gd @ Bv.T)(blk(Axt_)) - sum((lambda Bv: Bv @ Gd @ Bv.T)(blk(a_)) for a_ in Adev_) / nrm + QSf
+            tP_ = torch.tensor([float((xt_[n] ** 2).sum()) for n in names], dtype=F64)
+            tC_ = torch.tensor([sum(float((d_[n] ** 2).sum()) for d_ in dev_) / nrm for n in names], dtype=F64)
+            return n_, M_.cpu(), (tP_ - tC_) / (tP_ - tC_ + trS), a3_gain(M_, n_).cpu() / cst
+        nF, MF, g2F, g3F = dense_targets(xt, Axt, Pxt, eg, AEs, NN)
+        # rev 2.8: h with the dense G (same Pi m- = x - Pi x~ as the run: algebra of the Gram blocks), with the dense Pi m-
+        # (independent of MINRES), and r = n_raw + h against the direct derivative (G~+x~)_i . (x + G d0)_i, d0 = -c* G~+ m-
+        h_run, he_run, _ = hv
+        fAm = flat(Am, names)
+        seg = lambda u, v: torch.tensor([float(u[off[i]:off[i + 1]] @ v[off[i]:off[i + 1]]) for i in range(len(names))],  # noqa: E731
+                                        dtype=F64)
+        hd = lambda Av, Pm_: seg(flat(Av, names), Pm_ - cst * (Gd @ fAm))              # noqa: E731
+        hD = hd(Axt, fx - Pxt)
+        heD = torch.stack([hd(a_, fx - Pxt) for a_ in AEs])
+        rdir = seg(flat(Axt, names), fx - cst * (Gd @ fAm))
+        n_raw_i = seg(Pxt, flat(Axt, names))
+        sc_h = max(float(n_raw_i.abs().max()), float(hD.abs().max()), 1e-300)
+        out["h_dense_G"] = float((h_run - hD).abs().max()) / sc_h
+        out["h_e_dense_G"] = float((he_run - heD).abs().max()) / max(float(heD.abs().max()), 1e-300)
+        out["h_dense_Pi"] = float((h_run - hd(Axt, Pi @ fm)).abs().max()) / sc_h
+        out["r_direct"] = float((n_raw_i + h_run - rdir).abs().max()) / sc_h
+        log("DENSE CHECK code_r26b h (smoke): h vs dense G rel %.3g, h[e_j] rel %.3g, h vs dense Pi m- rel %.3g; n_raw + h vs "
+            "the direct (G~+x~).(x + G d0) rel %.3g" % (out["h_dense_G"], out["h_e_dense_G"], out["h_dense_Pi"], out["r_direct"]))
+        lin_d = nF + hD
+        Dd = lambda g: float(cst * (g @ lin_d) - 0.5 * cst * cst * (g @ MF @ g))       # noqa: E731
+        loo = []
+        for j in range(NGRP):
+            xtj = {n: xt[n] - w * eg[j][n] for n in names}
+            Axtj = {n: Axt[n] - w * AEs[j][n] for n in names}
+            dsj = [{n: eg[l_][n] + w * eg[j][n] for n in names} for l_ in range(NGRP) if l_ != j]
+            Adsj = [{n: AEs[l_][n] + w * AEs[j][n] for n in names} for l_ in range(NGRP) if l_ != j]
+            _, _, g2j, g3j = dense_targets(xtj, Axtj, Pxt - w * (Pi @ fe[j]), dsj, Adsj, N1)
+            loo.append(Dd(g3j) - Dd(g2j))
+        full = Dd(g3F) - Dd(g2F)
+        lv = torch.tensor(loo, dtype=F64)
+        bias_d, var_d = (NGRP - 1) * (float(lv.mean()) - full), (NGRP - 1) / NGRP * float(((lv - lv.mean()) ** 2).sum())
+        rD = rj["Delta"]
+        sc = max(abs(full), float(lv.abs().max()), 1e-300)
+        out["jk_coupled_full"] = abs(rD["full"] - full) / sc
+        out["jk_coupled_loo"] = float((torch.tensor(rD["loo"], dtype=F64) - lv).abs().max()) / sc
+        out["jk_coupled_bias"] = abs(rD["bias"] - bias_d) / max(abs(bias_d), sc * 1e-3)
+        out["jk_coupled_var"] = abs(rD["var"] - var_d) / max(var_d, (sc * 1e-3) ** 2)
+        log("DENSE CHECK code_r26 M1 (smoke): coupled D_X jackknife over 8 groups recomputed with the dense G and Pi: Delta rel "
+            "%.3g, Delta(-j) max rel %.3g, bias_jk rel %.3g, Var_jk rel %.3g (linear term n + h, rev 2.8)"
+            % (out["jk_coupled_full"], out["jk_coupled_loo"], out["jk_coupled_bias"], out["jk_coupled_var"]))
+        log("DENSE CHECK rev 2.5 (smoke): max |(I-Pi) e_j|/|e_j| %.3g (Pi e_j = e_j used); Q_C (tr(G~+ G G~+ C^)) rel %.3g; "
+            "n's correction tr(Pi G~+ C^) with the dense Pi rel %.3g; leave-group-0-out targets recomputed directly (dense Pi on the "
+            "deviations, the run's MINRES Pi x~): A2 rel %.3g, A3 rel %.3g" % (out["Pi_e_max"], out["QC"], out["n_corr"], out["jk_A2_g_loo0"], out["jk_A3_g_loo0"]))
     out["worst_rel"] = max(out[kk] for kk in exact)          # closed-form pieces: must agree to rounding
     out["n_rel"] = out["n"]                                  # through MINRES's Pi x~ (iterations; the dense pinv's cutoff)
     log("DENSE CHECK (smoke): P %d rank %d (cutoff eps P max|lambda|); |(I-Pi)x|/|x| %.3g (0 in exact arithmetic); closed-form "
@@ -1046,6 +1480,7 @@ def cmd_onestep(sdir, out):
     if os.path.exists(os.path.join(out, "results.json")):
         sys.exit("d4_onestep.py: %s already holds a results.json; use a new OUT" % out)
     os.makedirs(out, exist_ok=True)
+    OUTDIR[0] = out
     RJ = json.load(open(os.path.join(sdir, "results.json")))
     if RJ["mode"] != ("smoke" if SMOKE else "full"):
         sys.exit("d4_onestep.py: states were saved in mode %s, this run is %s" % (RJ["mode"], "smoke" if SMOKE else "full"))
@@ -1058,7 +1493,9 @@ def cmd_onestep(sdir, out):
             sys.exit("d4_onestep.py: %s md5 is not the manifest's %s" % (f_, want))
     R = {"script": "d4_onestep.py onestep", "labels": LABEL, "mode": RJ["mode"], "cfg": CFG, "states_dir": sdir,
          "states_results_md5": md5f(os.path.join(sdir, "results.json")), "manifest": RJ["manifest"], "torch": torch.__version__,
-         "device": DEV, "thresholds": TH, "rule": {"states": RULE_STATES, "frac": RULE_FRAC, "k_se": RULE_K, "floor": FLOOR, "tests": "theory/ESTIMATORS.md E12 (a) 1, 3, (b), (d), (e)"}, "flags": [],
+         "device": DEV, "thresholds": TH, "rule": {"states": RULE_STATES, "frac": RULE_FRAC, "k_se": RULE_K, "floor": FLOOR, "tests": "theory/ESTIMATORS.md E12 (a) 1, 3, (b), (d), (e)",
+                                                   "contract": "rev 2.8 %s (rev 2.6 %s, rev 2.5 %s; D_X linear term n + h; floor on the resolved-positive side only, placeholder): z'_c = z' - bias_jk(D_A3 - D_A2), SE_c^2 = SE(z')^2 + Var_jk" % (CONMD5_28, CONMD5_26, CONMD5_25),
+                                                   "t7_record": T7}, "flags": [],
          "partial": {}, "complete": False}
     torch.backends.cuda.matmul.allow_tf32 = False         # every product below is float64; the draws are TF32 OFF as well
     sets, info = {}, {}
@@ -1114,6 +1551,7 @@ def cmd_onestep(sdir, out):
         code = e_.code
     R["flops"] = flops_out()
     R["timing_s"] = time.time() - T0
+    R["peak_gpu_mem_MiB"] = (torch.cuda.max_memory_allocated() / 2 ** 20) if DEV == "cuda" else None    # cam r22 S4
     if code:
         write_json(os.path.join(out, "results.json"), R)
         log("stopped (exit %d); partial results in %s" % (code, os.path.join(out, "results.json")))
@@ -1124,22 +1562,33 @@ def cmd_onestep(sdir, out):
         rs = R["states"][str(k)]
         e = rs["e12"]
         res, side = e["resolvability"], e["side"]
-        state_out = side if res == "resolved" else ("A2's decrease resolved negative (own outcome; not counted)"
-                                                    if res == "resolved negative" else "indeterminate (A2's decrease not resolved)")
+        res_nf = e["resolvability_without_floor"]                                # rev 2.7
+        state_out = state_reading(res, side, res_nf)                             # code_r26 M2 + rev 2.7
         inrule = k in RULE_STATES
         capset_k = rs["cstar"]["cap_set"]
         if inrule:
             nahead += int(side == "5W ahead")
             nnot += int(side == "not ahead")
-        rows.append({"k": k, "in_rule": inrule, "Dn": e["Dn"], "zprime": e["zprime"], "resolvability": res, "side": side,
-                     "state_outcome": state_out, "cap_set": capset_k, "cap_label": rs["cstar"]["cap_label"]})
+        zc = e["zprime_c"]
+        rows.append({"k": k, "in_rule": inrule, "Dn": e["Dn"], "zprime": e["zprime"], "zprime_c": zc, "resolvability": res,
+                     "resolvability_without_floor": res_nf, "floor_sensitive": e["floor_sensitive"], "floor_placeholder": FLOOR,
+                     "side": side, "state_outcome": state_out, "xnoise_dominated": zc["xnoise_dominated"],
+                     "side_at_t7_record": zc["side_at_t7_record"], "satterthwaite_dof_record": zc["satterthwaite_dof_record"],
+                     "M_not_pd": bool(e.get("M_not_pd")), "cap_set": capset_k, "cap_label": rs["cstar"]["cap_label"]})
         log("RULE k=%d%s: A2's decrease Dn %.6g (E12 crossed SE %.3g, MS_e-corrected %s) -> %s; z' = (loss_A2 - loss_A3) - 0.2 "
-            "(L0 - loss_A2) mean %.6g (E12 crossed SE %.3g = batch %.3g (+) sequence %.3g, MS_e-corrected %s) -> %s%s"
+            "(L0 - loss_A2) mean %.6g (E12 crossed SE %.3g = batch %.3g (+) sequence %.3g, MS_e-corrected %s); bias_jk %.4g, "
+            "SD_jk(D_A3 - D_A2) %.4g; z'_c %.6g, SE_c %.3g -> %s%s%s"
             % (k, "" if inrule else " (reported, not in the rule)", e["Dn"]["mean"], e["Dn"]["se"], sefmt(e["Dn"]["se_mse_corrected"]),
                res, e["zprime"]["mean"], e["zprime"]["se"], e["zprime"]["se_batch_part"], e["zprime"]["se_seq_part"],
-               sefmt(e["zprime"]["se_mse_corrected"]), state_out, " [" + CAPLAB + "]" if capset_k else ""))
+               sefmt(e["zprime"]["se_mse_corrected"]), zc["bias_jk"], zc["sd_jk_Delta"], zc["mean"], zc["se"], state_out,
+               ("; XNOISE-DOMINATED (record; at t_7 = %.2f SE_c: %s)" % (T7, zc["side_at_t7_record"])) if zc["xnoise_dominated"] else "",
+               " [" + CAPLAB + "]" if capset_k else ""))
+        log("RESOLVABILITY k=%d: D-bar_n %.6g, 2 SE(Dn) %.3g, floor 1e-4 [placeholder] (resolved-positive side only); verdict "
+            "with floor: %s; verdict without floor: %s%s"
+            % (k, e["Dn"]["mean"], RULE_K * e["Dn"]["se"], res, res_nf,
+               "; floor-sensitive (reads indeterminate, counts for no side)" if e["floor_sensitive"] else ""))
     if nahead >= 2:
-        outcome = "open stage 2"
+        outcome = "stage-2 case (held until BESTGAIN's T0/M1 report)"
     elif nnot >= 2:
         outcome = "5W ~ pooled at a common scale, CE, here (stage 2 not opened now; MSE re-asked after MSEgap)"
     else:
@@ -1147,12 +1596,15 @@ def cmd_onestep(sdir, out):
     R["rule"].update({"rows": rows, "n_5W_ahead_in_rule": nahead, "n_not_ahead_in_rule": nnot, "outcome": outcome})
     log("RULE OUTCOME (late states: %d '5W ahead', %d 'not ahead', of 3): %s [tests: E12 (a) 1, 3, (b), (d), (e); 2 SE is a "
         "per-state convention, no family-wise claim; E12 (c)'s band rule does not apply: the question is read at the realised "
-        "c*, not at an estimated optimum; %s; the decision is the active admin's]" % (nahead, nnot, outcome, LABEL))
+        "c*, not at an estimated optimum; z'_c and SE_c by the delete-one 8-group jackknife of D_A3 - D_A2 [first order in SD; "
+        "Phi_1 truncation]; stage 2 is held until BESTGAIN's T0/M1 report (contract rev 2.5 L6), so 'open stage 2' reads "
+        "'stage-2 case (held)'; %s; the decision is the active admin's]" % (nahead, nnot, outcome, LABEL))
     R["complete"] = True
     R.pop("partial", None)
     write_json(os.path.join(out, "results.json"), R)
-    log("FLOPS %.4g (%.0f F) ; parts %s ; wall %.0f s" % (R["flops"]["total_flops"], R["flops"]["total_F"],
-                                                          {k_: round(v) for k_, v in R["flops"]["parts_F"].items()}, R["timing_s"]))
+    log("FLOPS %.4g (%.0f F) ; parts %s ; wall %.0f s ; peak GPU memory allocated by torch %s MiB" % (
+        R["flops"]["total_flops"], R["flops"]["total_F"], {k_: round(v) for k_, v in R["flops"]["parts_F"].items()}, R["timing_s"],
+        fmt(R["peak_gpu_mem_MiB"]) if R["peak_gpu_mem_MiB"] is not None else "(cpu: not measured)"))
     if DENSE:
         worst = max(R["states"][str(k)]["dense_check"]["worst_rel"] for k in STATES)
         nrel = max(R["states"][str(k)]["dense_check"]["n_rel"] for k in STATES)
