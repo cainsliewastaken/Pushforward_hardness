@@ -1,0 +1,70 @@
+{
+ "run": "d1_scale_r27",
+ "predictions": [
+  {
+   "id": "d1_scale_etaB",
+   "quantity": "eta*_B along Muon's step at k <= 300 and at late k (500, 540, 580)",
+   "predicted": "0.5-2 at k<=300 and 1-4 late (proposer, 55%)",
+   "measured": "0.719, 0.724, 1.25 early; 3.08, 4.27, 11.6 late",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:36",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "The run's own arms locate the cause in the target. eta*_B/eta*_m is 0.89-0.96, so curvature (batch against D) is not it. eta*_m/eta*_D = m^Mu.u / g_D.u is 6.4-7.4 at k>=500, and eta*_D matches the line optimum's decrease (R 1.02-1.03). u contains the polar map of m^Mu, so m^Mu.u is positive whatever g_D says (self-projection). Same cause as D3 on SOAP (knowledge/facts/DF10.md)."
+   }
+  },
+  {
+   "id": "d1_scale_late_resolvable",
+   "quantity": "number of late states with resolvable Dn",
+   "predicted": ">= 2 (proposer, 60%)",
+   "measured": "2 (k=500, 540; k=580 unresolved)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:42",
+   "hit": true
+  },
+  {
+   "id": "d1_scale_rule1",
+   "quantity": "rule (1) branch",
+   "predicted": "(u) modal: proposer 35%, tm4 35%, theory rev 2.8 35%",
+   "measured": "(u) undecided",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:46",
+   "hit": true
+  },
+  {
+   "id": "d1_scale_mem_ratio",
+   "quantity": "eta*_m/eta*_D > 2 at >= 4 of 6 states",
+   "predicted": "yes (theory, 70%)",
+   "measured": "4 of 6 (1.56, 1.96, 2.20, 6.39, 6.39, 7.38)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:30",
+   "hit": true
+  },
+  {
+   "id": "d1_scale_reta",
+   "quantity": "r_eta of eta*_D above 0.3 at >= 1 resolvable late state",
+   "predicted": "35% (tm4), so not expected",
+   "measured": "0.108 at k=500 and 540",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:39",
+   "hit": true
+  },
+  {
+   "id": "d1_scale_nonfinite",
+   "quantity": "number of non-finite losses",
+   "predicted": "0",
+   "measured": "0 (no stop or flag; D1 SCALE OK)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:50",
+   "hit": true
+  },
+  {
+   "id": "d1_scale_sA_DF70",
+   "quantity": "s_A at k=150, 500 against DF70's line optima",
+   "predicted": "within a factor 10^(1/3) (contract L71)",
+   "measured": "0.3495 and 0.5756 against 0.3522 and 0.5287 (ratios 1.008, 1.089)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:30",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-112429_D1_score_judgement_8412",
+ "head": "b75f25be",
+ "time": "2026-12-14T11:35:00",
+ "task": "D1"
+}
