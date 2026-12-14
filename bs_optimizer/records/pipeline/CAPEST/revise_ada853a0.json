@@ -35,10 +35,10 @@
  "needs_code": false,
  "runs": [],
  "no_run": "$SCRATCH/hn_logs/bso_P1_rough/summary.log",
- "wording_only": false,
+ "wording_only": true,
  "answers": [],
- "job": "20261214-033035_CAPEST_revise_6095",
- "head": "2684b2b",
- "time": "2026-12-14T03:34:01",
+ "job": "20261214-033420_CAPEST_revise_0d21",
+ "head": "fadde5f",
+ "time": "2026-12-14T03:36:20",
  "role": "active"
 }
