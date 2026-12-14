@@ -299,3 +299,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_D4/onestep_mse_r1/` x_groups_k<k>.pt, perseq_k<k>.pt, gain_k<k>.pt, results.json, provenance.txt | 8 group means of x on D; per-sequence F-loss arrays; the arm arrays (dump of the gain solve); per-state targets, contrasts and rule lines; no new parameter state (reads DF73's) | MSE, seed 5, published SOAP 0.015, k = 150, 300, 500, 550 | d4mse_onestep_s5 | DF80 |
+
+## Our designs, fact DF83 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_q1m1/mse_s5_l0.01.json` | per-checkpoint uncapped line readings of published SOAP's step (rows: s_A, s_B, losses on sets A and B, |d|, edge_lin), held-out trajectory to step 105; no saved state | MSE, seed 5, published SOAP 0.01, steps 5, 15, …, 105 | q1m1_line_s5 | DF83 |

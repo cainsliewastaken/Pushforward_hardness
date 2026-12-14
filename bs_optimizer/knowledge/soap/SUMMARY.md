@@ -34,7 +34,7 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - MSE fails abruptly above about 0.02: the mean end ÷ floor is 10.88 at 0.015, 19.67 at 0.025 and 43.65 at 0.05, and single runs jump to 1.6–5.9× their loss at the next rate down [F1c].
 - The MSE failure depends on the seed: seed 6 is at 8.70 at rate 0.025 and 25.57 at 0.03; seed 7 is at 12.00 at 0.02 and 27.11 at 0.025 [F1c].
 - CE, rate 0.02, from step 505 (preliminary): SOAP's steps are too short; `s_line` is 1.9 up to 8, the grid top [F3].
-- MSE, rate 0.01, steps 25–105 (preliminary): `s_line` 0.017–0.47, so the step was 2–60× longer than its line optimum [F3].
+- MSE, rate 0.01, steps 25–105 (preliminary, 1 seed; membership in R not checked): the line optimum s_A is 3.24–4.44 times SOAP's step, so the step was short of it, not long; the earlier 0.017–0.47 were the line grid's cap [DF83, F3].
 - MSE 300 (one draw, preliminary): SOAP's own one-step decrease was negative [F8].
 - At CE states, directions that use more data get many times SOAP's one-step decrease (one draw per state, preliminary): `soapP_L` 6.1 / 70 / 21 / 29 and the stand-in `lbmin` 9.3 / 107 / 37 / 46 at CE 50 / 150 / 300 / 500; these ratios are a readout only under E12 [F8].
 - Caveat on that line: the 1024-sequence gradient behind `soapP_L` and `lbmin` uses 32× the data, which memory does not give, and `lbmin` is capped by the linearised estimate of R, so it is not the best step [F8].
