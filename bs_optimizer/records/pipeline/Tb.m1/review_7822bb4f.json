@@ -1,0 +1,21 @@
+{
+ "task": "Tb.m1",
+ "diff_md5": "7822bb4fd82d9778e6bc014032c75144",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/tb_m1.py:31",
+   "problem": "CONTRACT (and the header at line 2) still names contract md5 f5efcc2f, so results.json records the old md5; the contract keeps tb_m1.py unchanged and the wrapper provenance records f4ba905c",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/gates/notes/Tb.m1_theory.md:48",
+   "problem": "the theory note has no column-0 PREDICT line for the relabelled run tbm1_gpu2, which node/predict_score.py reads from that file (theory role's item, not a code fault)",
+   "must": false
+  }
+ ],
+ "job": "20261214-071433_Tb.m1_code_review_bfb0",
+ "head": "a495bd13",
+ "time": "2026-12-14T10:31:04",
+ "role": "code"
+}
