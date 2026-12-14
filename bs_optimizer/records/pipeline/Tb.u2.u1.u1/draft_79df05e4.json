@@ -1,0 +1,39 @@
+{
+ "task": "Tb.u2.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u2.u1.u1.md",
+ "decision": {
+  "next": "Whether Tb.u2.u1's item-4 reading is carried forward as a property of the two blocks or only as a reading at its own (N, k), and whether the theta50-ratio difference gets a test: a reading per (N, k), and no test.",
+  "precision": "Yes or no, from which factor of h_a/h_mu is the larger at each saved count at N = 64 and N = 1024.",
+  "effort": "small",
+  "effort_why": "Arithmetic on two saved logs; no run, no code.",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:229"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF104.md:19"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 23,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/node/tb_u2_ce1024.log",
+ "job": "20261214-115839_Tb.u2.u1.u1_draft_68e1",
+ "head": "f832cbbd",
+ "time": "2026-12-14T12:07:21",
+ "role": "theory"
+}
