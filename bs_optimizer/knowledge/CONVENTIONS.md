@@ -6,7 +6,9 @@ Read once with INDEX.md. Each fact file names its area (`Area: setup|soap|adam|m
 
 Facts about the bench, the data sets, the flop count and the measuring tools, not about one optimizer: FL1, KG1–KG3. What follows holds for every area.
 
-**Single-problem:** every fact in knowledge/ is for one problem, the synthetic teacher-sequence bench `bench/yardstick_seq.py` (CE and MSE are two losses on it). Flops: FL1.
+**Single-problem:** every fact in knowledge/ is for one problem, the synthetic teacher-sequence bench `bench/yardstick_seq.py` (CE and MSE are two losses on it), unless the fact names another. Flops: FL1.
+
+**BENCH2** (`bench/bench2.py`): further problems, named `cls` (CIFAR-100, CE), `lm` (FineWeb-Edu GPT-2 tokens, next-token CE) and `dyn` (1d_KS_var, held-out MSE ÷ Var(Δu)). F there is one forward pass on that problem's batch, not the yardstick's. So far: F24.
 
 **Bench:** transformer, 2 blocks, $D=48$, $T=32$ positions, vocabulary and outputs 256, 82 144 weights, tanh MLP, parameter-free LayerNorm, single-head causal attention; teacher of the same architecture. Fresh batch of 32 sequences per step (streaming), 600 steps, seed 5 unless stated.
 - CE floor 1.8415 (seed 5, GPU). CPU debug runs at seed 5 print CE floors 1.7920 and 1.8440 (`$SCRATCH/hn_logs/held/oh1/v3/dbg/t7*.log`, `t3c*.log`): the teacher draw, and the floor, depend on device and code path (cf. KG2). CPU numbers are not compared with GPU facts.

@@ -2,7 +2,7 @@
 
 Per-optimizer pages: `soap/SUMMARY.md`, `adam/SUMMARY.md` and `muon/SUMMARY.md`; our own designs' recorded outcomes: `designs/SUMMARY.md`; the bench, data sets, flop count and measuring tools: `setup/SUMMARY.md`. Take every number from the fact it cites [F1c, AF3, MF3, DF1].
 
-Every fact summarised here is single-problem: one synthetic teacher-sequence bench, with CE and MSE as two losses on it; the other problems in the training data are not measured yet. Costs are in one convention, matrix products only, in units of F, one forward pass on the batch; per-step costs: published SOAP 4.14 F as logged (the count `run_soap` logs; published `soap.py` executes more matrix products than it counts), Adam 3 F, Muon 3.44 F; series_flops converts to flops in the same unit [FL1].
+Every fact summarised here is on one problem, a synthetic teacher-sequence bench with CE and MSE as two losses on it, except F24, BENCH2's untuned 30-step SOAP pins on CIFAR-100, FineWeb-Edu and KS_var; no tuned reference exists on those problems and the other problems in the training data are not measured [F24]. Costs are in one convention, matrix products only, in units of F, one forward pass on the batch; per-step costs: published SOAP 4.14 F as logged (the count `run_soap` logs; published `soap.py` executes more matrix products than it counts), Adam 3 F, Muon 3.44 F; series_flops converts to flops in the same unit [FL1].
 
 ## Which optimizers have facts
 
