@@ -1,0 +1,9 @@
+{
+ "item": "p7i2m1_dproj:P7",
+ "decision": "keep_closed",
+ "reason": "P7 is now DONE from saved output (contract 2026-12-14_P7.md) with L = 10 withdrawn as a design input. DF100 (CE theta_400, one seed, stand-in, preliminary: e-hat 0.294 at L = 5, 0.707 at L = 10) does not contradict that closure and agrees with not using L = 10. It is not the quantity P7's rule used, its reopening condition (a design contract that reuses an older operator or changes the refresh interval) is not shown met, and its follow-ups are already carried (P7i2.m1.m1, P7i2.m1.m1.u1, P7i2.u2, theory row O3-a), so a reopen would duplicate them. The closed/INDEX.md P7 line is stale and needs updating.",
+ "job": "20261214-112914_NONE_closed_review_3c83",
+ "head": "e2ef4b35",
+ "time": "2026-12-14T11:35:26",
+ "task": "NONE"
+}
