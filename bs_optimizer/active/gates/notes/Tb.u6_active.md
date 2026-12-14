@@ -30,3 +30,32 @@ DECISION: whether a new test of the gap between the tuned aux rate and the one-s
 QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | Whether these two batches are typical is not measured.
 
 ROW: BLOCK
+
+# Tb.u6 active audit, contract_md5 06e2f92b56e8cc94e4c580fbdb41369a (dispatcher fork of the active expert, job 20261214-034511_Tb.u6_audit_a2c7, HEAD at job 36bdefd)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u6.md (md5sum checked: match). Active row only. The knowledge and closed records at this md5 and the 1f7fc922 records were read; finding 1 below is in none of them.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+
+DECISION: whether tbu6_ce is run as written, or its optimizer-state restore and code checks are fixed first
+
+## Checked
+- DF70 rows L10-L12, L19, L30; dec(d_mu) - dec(d) = 2.816835e-2 and 5.364861e-4 recomputed; MF3 headline; tb_ce.json difference 3; THEORY L157, L512, §8(b), and L848 at d764b30; CHARTER L409.
+- theta_150/151/500/501 of smoke_ce/replay and ce/replay have equal md5s, so the bit check against the smoke replay is a check against DF70's states. Smoke results.json md5 as cited. Seed 31111 appears in no bench script or inbox file. ys.draw exists (bench/yardstick_seq.py).
+- Optimizer restore, CPU, seconds, torch 2.10 image, pinned muon.py: Optimizer.load_state_dict deep-copies param_groups only; momentum_buffer, exp_avg, exp_avg_sq of the loaded dict are used as is. After load_state_dict(sd) and one step, those tensors of sd have changed, also when sd is a deepcopy taken once before the load. No GPU, no run.
+
+## Earlier findings (1f7fc922)
+1 answered: the estimator cause now has a test (L38-L56), with a reading rule. 2, 3, 5 answered: T1-T4 written out (L62-L66). 4 answered: "2 admissible seeds" (L59). 6 (soft) stands, no action.
+
+## Row
+- R-H0p PASS; R-H00 PASS (Down takes item 1's sign away from the step rule and holds back Tb.u1's outcome; effort small); R-H0a-c PASS; R-H5 PASS; R-H6 PASS; R-H10 PASS (login GPU, no allocation); R-H13 N/A; R-H14 PASS; R-S3 PASS.
+- R-H8 FAIL (finding 1): the code checks can pass while the fresh batches are not read at the state the contract names.
+
+## Findings
+1. MUST. L41-L43: "copy the weights and the optimizer state" once, then "restore them" before each of 65 calls, is not safe with torch's load_state_dict: the loaded copy's momentum and Adam buffers are updated in place by the call, so the next restore returns a drifted state. The listed order takes the pool batch first, so "the restored-state call on the pool batch gives theta_{k+1} bit for bit" passes and all 64 fresh batches run from moving optimizer states; dhat is then not Delta(k) and no listed check says so. Fix (two sentences): load a fresh deepcopy of the saved optimizer state before every call; repeat the pool-batch call after the 64th fresh batch and require theta_{k+1} bit for bit again. A must because audit findings that are not must do not reach the code job (node/swarm/pipeline.py code_job: only code-review musts).
+2. L53: "of a typical sign" does not follow from the mean; make it conditional on the share of batches above 0.5, or say "the batch mean has that sign". Tb.u1 reads line scales from theta, not this quantity (also in the closed record).
+3. L55: Indeterminate leaves the estimator cause open with no revive trigger; add it to the T list.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | restore the weights and the optimizer state, take that one call, record d^b
+
+ROW: BLOCK
