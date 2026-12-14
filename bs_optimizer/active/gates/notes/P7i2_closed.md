@@ -105,3 +105,44 @@ ROW: PASS
 SIGN gate=P7i2 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 # format: DECISION from committed P7i2_active.md (contract md5 76289b27; no verdict change; closed carries 1b276ac9 -> 1d406bff -> 76289b27 (P7i2_active L162, L185)), 2026-11-30
 DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), with its τ-spread (not an error bound) and d's bias stated separately, read at one new state under a rule fixed before its data.
+
+## Contract active/inbox/2026-12-14_P7i2.md (closed row), 2026-12-14, md5 c05bfb437d1fe98536ce62d2a5d1f0bf
+Job 20261214-022703_P7i2_audit_25b8 (fork of the closed expert), HEAD f0458da. Whole contract read.
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_P7i2.md md5 c05bfb437d1fe98536ce62d2a5d1f0bf
+
+RULINGS: (the BEST_STEP §0–§1 rulings and §8 non-result this contract touches)
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L22: - Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed. L21: δ = τ·λ_max is a truncation parameter of the computation of the stand-in u_L ("[truncation: δ = τ·λ_max, tol 1e-4]"), ê is "an order-1 readout (R dropped, kernel at θ)", no theory step uses it. L22: u_L is a lagged stand-in; the projection ladder removes the part of ḡ outside range(G_{k−L}) (THEORY §2.8). L191: one state, one step; no multi-step claim.
+
+### R-H0p (whole contract): PASS
+No option or reading rule makes a claim about R, the cap or the best step. ê(L) is named a stand-in readout and "not the lag of SOAP's Kronecker statistics". 0.2 is "a printed label only"; no optimizer is a bar; the τ-spread is called "not an error bound".
+
+### Already tried (R-H0c first): NOT_DONE_BEFORE
+- $SCRATCH/hn_logs/bso_P7i2/ holds solve_k500 and two CPU smoke folders only; no solve_k400_t6 or _t3. done.txt has p7i2_solve_k500 and no k = 400 label.
+- DF5 (k = 500, 6 rounds, old reading rule, side not delivered): another state; cited, not re-read.
+- DF40 (e(L) at θ_400 from 250 CG iterations, residuals 0.13–0.21) and DF27 (p7r5_item2 at k = 400: undamped, lagged solves at the cap): same state, unconverged, undamped, no projection ladder. A damped, tolerance-stopped solve with the projection carried to 200 rounds is a different quantity and can change the answer.
+- closed/INDEX.md: P7 on hold, revives when P7i2 is DONE; this contract is that task. C9, C10 untouched (no R or edge computed).
+- E9R's request to P7i2 (active/inbox/2026-12-14_E9R.md, "print ê(L, τ) at 50 rounds beside the 6-round value") is answered by the ladder r ∈ {6, 20, 50, 200}.
+
+### Row
+- R-H9: PASS. "The lag avenue is not closed by this outcome", with a revive trigger; see W1.
+- R-H14: PASS. STATUS.json P7i2 history has its first record only; since rev 1.7 the content changed (projection ladder, guard, reading rule, launcher). Not a loop.
+- R-H5: PASS. Needed? and Lookups present; k = 500 cited, not repeated. DF5's values 0.125 / 0.555 / 0.930 match knowledge/facts/DF5.md. DF27 is missing from the facts (W3).
+- R-H1: PASS. G, ḡ, u_L, d carry stand-in or truncation labels; ê is not called the excess of the best step.
+- R-H3: PASS. δ, tol, caps and projection rounds are stated parameters.
+- R-H4: N/A (no optimizer comparison; the state is on published SOAP, md5 d90c23e2…).
+- R-H11: PASS. "1 seed, 1 state, preliminary".
+
+### Findings (all WORDING; none blocks)
+- W1 (R-H9): the unresolved-at-both line says the second state "shows the cut solve cannot place ê(L) on this bench at this cost". An unresolved leg can also come from the 60-min lane limit, a failed guard b_r or a failed |ê_200 − ê_50|; none of these is evidence about placing ê(L). The MISS-ROUTED line should name which rule failed and claim no more than that; a lane cut or a failed guard is a rerun or a longer ladder, not an end.
+- W2 (R-H9, follow-up): in that branch P7i2 ends DONE, which fires closed/INDEX.md's revive condition for P7 ("Task P7i2 reaches DONE") with ê(L) unresolved. State what P7 then does (L = 10 stays the interim fallback, its derivation still open), so closed/INDEX.md can be edited in the same commit with the new revive trigger.
+- W3 (R-H5): cite DF27 (lagged solves at k = 400 hit the cap; L = 10 fallback) beside DF40 under R-H0b and Lookups.
+- W4 (R-H5): THEORY.md line numbers: at HEAD L173 is Theorem 2.5's "not the best step's excess" paragraph holding the lagged stand-in and L708 is the lag row; the working tree has moved them. Cite by section.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7i2.md | The lag avenue is not closed by this outcome.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7i2.md | The k = 400 reading has not been run
+DECISION: what theory/THEORY.md §5.14(e) carries for the row "value of an operator lag L" (now open), and so whether the next operator-class candidate may reuse an operator of age L = 5 or 10; and whether P7 comes off hold.
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
