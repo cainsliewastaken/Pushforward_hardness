@@ -1,0 +1,9 @@
+{
+ "run": "q1r1u2u1_smoke_cpu",
+ "not_scorable": "CPU code smoke with one state taken as both runs: B_fr = B_rr, B_rf = B_ff and H_P = H_th = 0 hold by construction (log L21, L26, Q1R1U2U1 SMOKE OK); no number is kept and all three PREDICT lines name q1r1u2u1_s6_gpu",
+ "predictions": [],
+ "job": "20261214-110330_q1.r1.u2.u1_score_judgement_6b36",
+ "head": "af750651",
+ "time": "2026-12-14T11:23:55",
+ "task": "q1.r1.u2.u1"
+}
