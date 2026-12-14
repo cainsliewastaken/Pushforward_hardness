@@ -1,0 +1,17 @@
+{
+ "task": "Tb.m1",
+ "contract_md5": "f5efcc2fcdc291a213f52ce98cf5a8a6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:96",
+   "problem": "Wording: 'Tried before' omits D1 rev 2.7 (planned Q_op for Muon on the matrix block, CE, own memory; knowledge/ASSETS.md:245, not run). Name it and say what differs (MSE, information corner, aux group). It does not settle this question.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-040734_Tb.m1_audit_ff80",
+ "head": "56bc440",
+ "time": "2026-12-14T04:10:41",
+ "role": "closed"
+}
