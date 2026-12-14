@@ -27,3 +27,24 @@ CODE: FAIL
 
 DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Read for a loss only if all of these hold for that loss
+
+## Review of held/BGKSTEP/code_r02/ (MD5SUMS dfff415401f57aa89131de0fe9451581; code expert dispatcher fork, job 20261214-025803_BGKSTEP_code_review_854d, HEAD 575d481)
+Contract: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 55ef2ec739538258f8c085840047cfff (unchanged since the r01 review). Files: bgk_run.py 77d1516e, bgk_read.py 5bc7f067, signfit.py d56f681f (unchanged), run_bgk.sh 894c29da; md5sum -c OK. bash -n and a Python parse are OK. Pins on disk match: oh1.py, bestgain_grid.py, bso.py, yardstick_seq.py, series.py, rootR.py. I ran no model code; R-H1 rests on the r01 review plus the diff r01 to r02.
+
+### R-H1 on the diff: no defect found
+- A3 (bgk_run.py L399-L402): the taken step's es, r32, eta and cap flag are the selection's own cell at g+. The gain used is checked against g+ (L400), u by du_max, and es, rho^_32 and eta against oh1's taken step by scale_check. Item (c) still holds.
+- A4 (L403-L404, L478-L494, L662-L665): no extra design cell; es, rho^_32, eta and the cap flag come from oh1's steps_log, which is written before opt.apply (oh1.py L1122-L1197), so they describe the design step, as the printed header says. u and lambda^ are still checked. The contract asks for the recomputed SCALE CHECK at A1 and A2 only (cause 1). fill_design runs before the step print, the state saves and steps_A4.json.
+- CELL TIME and GPU PEAK lines (L175-L181; bgk_read.py L209, L269) and the wrapper's grep are logging only. This answers code.3. code.4 is answered by the A4 header line.
+
+### Must: code.1 is still open for two labels, and a third is at risk (R-H10)
+Estimates from the earlier GPU logs named in the r01 section; no new GPU measurement. run_task.py L113-L117 kills a run at 1.5 x the stated minutes.
+- bgkstep_mse_a12: about 29 min against 17 stated, killed at 25.5 min. It is the first GPU label. The cost is the SCALE CHECK cell of A1 and A2 (bgk_run.py L397-L398), which the contract requires at every step.
+- bgkstep_mse_a3: about 64 min against 31 stated; limit 46.5 min, and run_bgk.sh L137 stops python at 55 min. The nine selection cells per step (bgk_run.py L370-L376) are the design's scale and cap at each grid point, as the contract requires. The contract splits a label projected above 55 min.
+- bgkstep_ce_run: about 19 to 21 min against 13 stated, limit 19.5 min (the code job's estimate; my own rough count from 1.4 s/step and 0.5 s/cell agrees).
+- I see no further change under the signed contract that would bring the first two inside their limits. The fix is a contract revision (minutes; mse_a3 split, or the owner's yes for a run over 1 h) and then code: run_bgk.sh pins the contract md5 (L51), and a split needs resume support in bgk_run.py. The request is filed (job 20261214-025732_BGKSTEP_followup_6ded, running at this review). A further code round before that revision has nothing it can change.
+
+### Non-blocking
+1. The code job reports 3-step CPU checks of r02; their logs are not under held/BGKSTEP (check_r01 and check_r02 are of the earlier round's bytes). bgkstep_smoke runs the installed bytes.
+2. run_requires states about 2.9 h; with the estimates above the total is near 4 h, so the owner's yes should be asked on the revised figure (in the filed request).
+
+CODE: FAIL
