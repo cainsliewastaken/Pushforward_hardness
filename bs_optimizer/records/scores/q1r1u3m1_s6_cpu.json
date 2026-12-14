@@ -1,0 +1,117 @@
+{
+ "run": "q1r1u3m1_s6_cpu",
+ "predictions": [
+  {
+   "id": "dlnlen_52",
+   "quantity": "Q1R1U3M1_DLNLEN_52 (ln L failing - ln L fine, call 52)",
+   "predicted": [
+    0,
+    0.35
+   ],
+   "measured": -0.0831797,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:32",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "experiment",
+    "cause": "path",
+    "per_step_ruled_out": [
+     "target",
+     "estimator",
+     "readout",
+     "code"
+    ],
+    "question": "Why does SOAP's step per unit rate |u_j|/lr_j become shorter in the failing MSE run (rate 0.03) than in the fine run (0.025), seed 6, after about step 40? Mean |u_j|/lr_j (fine, failing) is 104, 103 for j=1-20; 61, 57 for 21-40; 76, 55 for 41-60; 82, 45 for 61-80; 80, 55 for 81-96 ($SCRATCH/hn_logs/bso_q1r1u3m1/s6/results.json, steps), so delta_L - ln 1.2 = -0.27, -0.53, -0.40 at calls 52, 77, 97. From the saved replays (theta_{t-1}, g_t), separate what shortens the normalised step: cancellation among past gradients in the momentum, or growth of the second-moment denominator relative to the current gradient. Also say why the Dbar gap has no single carrier at call 52 (delta_L -0.08, delta_S -0.11, delta_W -0.11 of delta_D -0.31) while L carries at call 97 (end state (c)).",
+    "task": "q1.r1.u3.m1.m1"
+   }
+  },
+  {
+   "id": "dlnlen_97",
+   "quantity": "Q1R1U3M1_DLNLEN_97 (ln L failing - ln L fine, call 97)",
+   "predicted": [
+    0,
+    0.35
+   ],
+   "measured": -0.21759,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:40",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same question as miss dlnlen_52; the one task opened there covers calls 52 and 97."
+   }
+  },
+  {
+   "id": "dlnstr_52",
+   "quantity": "Q1R1U3M1_DLNSTR_52 (ln S failing - ln S fine, call 52)",
+   "predicted": [
+    -0.7,
+    -0.2
+   ],
+   "measured": -0.11461,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:33",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "The range was the residual left if delta_L were in [0, 0.35] with delta_Z and delta_W small. That premise failed on L, which the task opened at dlnlen_52 studies, including the spread at call 52."
+   }
+  },
+  {
+   "id": "dlnstr_97",
+   "quantity": "Q1R1U3M1_DLNSTR_97 (ln S failing - ln S fine, call 97)",
+   "predicted": [
+    -0.7,
+    -0.2
+   ],
+   "measured": -0.0490815,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:41",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same residual premise as miss dlnstr_52; at call 97 the gap is carried by L, studied by the task opened at dlnlen_52."
+   }
+  },
+  {
+   "id": "dlnnorm_52",
+   "quantity": "Q1R1U3M1_DLNNORM_52 (ln Z failing - ln Z fine, call 52)",
+   "predicted": [
+    -0.05,
+    0.05
+   ],
+   "measured": -0.00819465,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:34",
+   "hit": true
+  },
+  {
+   "id": "dlnw_52",
+   "quantity": "Q1R1U3M1_DLNW_52 (ln W failing - ln W fine, call 52)",
+   "predicted": [
+    -0.1,
+    0.1
+   ],
+   "measured": -0.106804,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:35",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Just below the range. The spread of the gap over L, S and W at call 52 is part of the question of the task opened at dlnlen_52."
+   }
+  },
+  {
+   "id": "end_state",
+   "quantity": "end state of the carrying-factor split at calls 52 and 97",
+   "predicted": "(a) S 55%, (c) 20%, (b) 20%, (d) 5%",
+   "measured": "(c) C_52 empty, C_97 = L only",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:44",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "The follow-up the contract requires for (c) is the task opened at dlnlen_52, whose question includes the difference between calls 52 and 97."
+   }
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-112655_q1.r1.u3.m1_score_judgement_6be1",
+ "head": "37b1eec8",
+ "time": "2026-12-14T11:45:33",
+ "task": "q1.r1.u3.m1"
+}
