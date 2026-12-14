@@ -193,3 +193,39 @@ FOLLOW-UP: FU-5b74c264ef -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 ## Follow-up of the rev 4 row's code-round traces (theory fork, job 20261213-160440_BGPRIOR_followup_faef, HEAD c3a3c9e)
 L176 names the theory R-H1b trace due at BGPRIOR's code round (L147–L155 incl. item 9; cap2 on the combined direction; M8's U/SCALE CHECK at MSE arm 2). It is carried by the open ASSIGNMENTS.json item E11 (theory R-H1b traces at code rounds; items D6, D4, BGPRIOR, D3, D1; one theory fork per code round).
 FOLLOW-UP: FU-4ee619eec6 -> assignment E11 BGPRIOR (theory R-H1b trace at BGPRIOR's code round: L147–L155 incl. item 9, cap2 on the combined direction, M8's U/SCALE CHECK at MSE arm 2)
+
+## Rev 5, theory row (theory dispatcher fork, job 20261213-232437_BGPRIOR_audit_18e1)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 1cd01fda2e5217accea5b70197d8bf1a (md5sum checked). Read: the contract in full, this note, THEORY.md Lemma/Thm 4.10–4.14, bestgain_grid.py L103–L345, oh1.py cap and transport code, the diff 796df37 → HEAD of the contract (run specs only), closed/TRIGGERS_2026-12-01.md §4, BESTGAIN grid jsons (CPU read). No run.
+
+### RULINGS (BEST_STEP §0–§1, §8, as above)
+Obeyed: the steps are design steps under the labelled guard 0.999·ρ̂32 ("cap-set", never "inside R"); order 1 is a labelled truncation and the decision reads the real loss on F; no frozen-kernel result, no distributional form, no per-mode trust level; nothing about more than one step is called theory.
+
+### M8, M9, floor (the rev 4 BLOCK and the floor answer)
+- M8 MET: bgprior_align_mse_a2 (contract L97), with U CHECK, SCALE CHECK, pass mark, RUN PLAN row and PLAN entry. M9 MET: condition (v) (L42) and owner-table row 2 (L109). Floor: δ_s = 0.1·|J̄(same-sign)| with the floor-sensitive flag (L101, code trace 12).
+
+### R-H0p, whole contract
+- The item under test (L9) rests on the reachable set of the design family, which THEORY.md Theorem 4.10 item 2 keeps "whatever the scale". The other half of L9 and L182, "with the scale optimised, g only picks the direction", holds for the oracle scale only (true x, exact G, signed, no cap), and the design's scale is noisy and capped. The files cited (MEMORY_GAIN, ESTIMATORS) are merged into THEORY.md (Theorem 4.10, §8). Wording.
+- What (b) can mean: under the hypotheses of Theorem 4.13(2) (prior error with mean 0 given the past) the step is −G̃⁺(m⁻ + gν) with a positive coefficient on both, so a resolved opposite-sign optimum says those hypotheses fail for this m⁻ (the runs' transport is the diagonal order-1 "gnd"), as much as that the combination is wrong. The DECISION's (b) and the table's row 1 read it as the combination alone; C-R5/C-R6 are what separate the two. Condition (v) guards the path reading, not the (b) reading. Also "per-step best in span{m⁻, ν}" names a fit on 32 xsep sequences (a stand-in), and (a) says only that the xsep-fitted free-sign step does not do better on F than the xsep-fitted same-sign step. Wording: the decision rule and thresholds do not change.
+- Rule (b) (L100): "c_a < 0 (opposite in sign to c_b)" leaves open a batch with both negative. Count c_a < 0 with c_b > 0. Wording (such a batch adds 0 to J̄(free) − J̄(same-sign)).
+
+### R-H1: the line-optimum key is defined wrongly (FAIL)
+- L81–L83 define V_b = η̂*_b − s_A,b (signed) and call V < 0 "short" and V > 0 "past". For a negative line optimum the labels are reversed: η̂* = −2, s_A = −1 gives V = −1, "short", for a step twice too long. This occurs at the states read: in grid_ce/grid_k100.json, η̂*(u(0.1)) is negative on 6 of 8 batches (median −0.00205; k = 300: 1 of 8; k = 60: 0 of 8). The key a3b_opposite_sides feeds closed's revive trigger (b) of A3 (closed/TRIGGERS_2026-12-01.md: "O4 short of the line optimum at ≥ 2 states of one loss, and past it at ≥ 2 states of the other"), so it could fire or stay silent wrongly.
+- Fix: V_b = sign(s_A,b)·(η̂*_b − s_A,b) (short < 0, past > 0; a scale of the other sign then counts as short); print the number of batches where sign(η̂*_b) ≠ sign(s_A,b).
+- The key also has no producer: it needs both losses, but bgprior_align takes CE states only and bgprior_align_mse (L131) takes states_mse and its out dir only. Fix: bgprior_align_mse (second in the PLAN) takes the CE align out dir as an argument and prints the key.
+
+### Other items
+- R-H0 PASS (Decision block L12–L26; Needed? L180–L192). R-H0a PASS, PARTLY_ANSWERED: Theorem 4.10 item 2 gives the order-1 step in span{a, b} as a computation; α's sign, the capped real-loss contrasts and arm 2 are measurements. R-H00 PASS on this row (overlap with BGKSTEP rev 2 is the closed row's M1).
+- R-H1 FAIL only on the item above: a, b_dir, u(g), the scale and the cap match oh1.py and bestgain_grid.py (design(), design_cap), and U CHECK and SCALE CHECK test it; α = ḡ_F·G̃⁺m⁻ and the constrained fits are correct for the convex order-1 model. R-H1b N/A until the code round (assignment E11).
+- R-H2 PASS. R-H2a PASS (root test default; cap-set labelled). R-H2b N/A (no run). R-H3 PASS. R-H6 PASS (δ_s and 1e8 disclosed and held equal). R-H7 PASS. R-H8 PASS with the lines below (the contract leaves the a3b line to theory, and M8's lines were indented until rev 5 defined the label). R-H11 PASS (seed 5, preliminary). R-H14 PASS.
+
+### PREDICT lines owed (written before any run; fact-based, seed 5, 8 batches, preliminary)
+a3b basis: it needs both MSE states resolved on one side and two CE states on the other; MSE k = 100 is likely cap-set (81 of 176 grid cells), where "past" is undecidable; MSEgap B found O4's scale and the line optimum near-equal on MSE. The prediction is for the corrected V_b.
+PREDICT: bgprior_align_mse | a3b_opposite_sides | 0 0 | BGPRIOR_theory.md rev 5 row: trigger (b) not met 90%
+PREDICT: bgprior_align_mse_a2 | alpha_a2_k100 | 0 inf | MSE: 0/176 negative-scale cells at the shared prior; alpha >= 0 or unresolved 80%
+PREDICT: bgprior_align_mse_a2 | d01_05_a2_k100 | 0 inf | at arm 1's MSE k100 state 0.657 (near-readout); at arm 2's own prior 0.1 beaten 55%
+PREDICT: bgprior_align_mse_a2 | d01_10_a2_k100 | 0 inf | as d01_05; 50%
+PREDICT: bgprior_grid_mse_a2 | gbest_lo_k100 | 0.5 1 | MSE arm-1 shared-prior argmin 0.62; at arm 2's own state 50% (readout)
+
+VERDICT: BLOCK (one must: the a3b line-optimum key, L81–L83 and L131; M8, M9 and the floor line met)
+QUOTE: bs_optimizer/theory/THEORY.md | is a statement about directions only and holds whatever the scale.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | Side test: V_b = η̂*_b − s_A,b.
