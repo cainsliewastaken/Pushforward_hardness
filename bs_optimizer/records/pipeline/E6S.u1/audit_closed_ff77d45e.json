@@ -1,0 +1,26 @@
+{
+ "task": "E6S.u1",
+ "contract_md5": "ff77d45eda8c0fe86c990c9c2c543db3",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:36",
+   "problem": "The [open] why (why signal and noise weight H differently) has no follow-up: triggers T1 and T2 (L55) do not cover it. No decision reads it, since section 4 reads r_M directly. Add 'declined: no design reads the P~ form, r_M is read by section 4', or a trigger (a design that uses the P~ reading of r or a P~ curvature reading in a decision), and give the item its closed/INDEX.md line with these revive conditions at the closed merge.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:53",
+   "problem": "'No number is claimed before e6s_mse' is out of date: e6s_mse has run (rule 1 and rule 2 as on CE, so T2 is not met; h_s/h_n is 3.52 at k100 and 1.13 at k300). The knowledge/SUMMARY.md bullet ending 'COVERED: E6S' (L96) no longer covers the why, since E6S's runs are done and do not read it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:60",
+   "problem": "Lookups has no 'Tried before' entry (WORKER_GUIDE section 4), and L18 says only 'not tried'. Add: closed/INDEX.md read; OH4 is the nearest held item and asks a different question.",
+   "must": false
+  }
+ ],
+ "job": "20261214-070824_E6S.u1_audit_9bff",
+ "head": "ee43e8e3",
+ "time": "2026-12-14T10:31:02",
+ "role": "closed"
+}
