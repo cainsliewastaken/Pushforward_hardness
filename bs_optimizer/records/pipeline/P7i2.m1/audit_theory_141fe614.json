@@ -1,0 +1,22 @@
+{
+ "task": "P7i2.m1",
+ "contract_md5": "141fe6140f686637a13988f2734b051a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:71",
+   "problem": "R-H0p and R-H6(c). L70-L71 say a candidate reusing an operator of that age carries e-hat as its predicted loss, and decide on L = 5 reuse at e-hat(5) = 0.2. e-hat is the full-information, order-1 defect of the full damped Gauss-Newton solve. THEORY Proposition 5.11 (theory/THEORY.md:527) says an operator change's value is the noisy delta-Delta*, not D_1 times a change in cos^2. L54 says 0.2 is a printed label only, and no statement or fact gives it. Fix (text only): L70 makes the section 5.14(e) row carry e-hat(L) +- 0.05 as a lag loss labelled full-information, order 1, full GN solve, with the per-flop value of reuse left [open], and keeps the P7i2 reading and the P7 release; delete L71.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:55",
+   "problem": "The cited tol/10 detector re-read u_6, not u_b. The record that covers u_b is the guide eps/(1-eps) computed on u_b with rho (L43); say so where the detector is cited.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-040734_P7i2.m1_audit_9e86",
+ "head": "56bc440",
+ "time": "2026-12-14T04:10:38",
+ "role": "theory"
+}
