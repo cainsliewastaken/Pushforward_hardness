@@ -1,0 +1,9 @@
+{
+ "run": "s5c_smoke15_cpu",
+ "not_scorable": "CPU wrapper smoke at cut sizes with GATE unset (contract ac4fb739 L52: \"No value is read\"); it passed (exit 0, S5C SMOKE OK) but measured nothing that tests a theory prediction",
+ "predictions": [],
+ "job": "20261214-054956_S5COMMON_score_judgement_bba4",
+ "head": "2499cd4d",
+ "time": "2026-12-14T05:59:50",
+ "task": "S5COMMON"
+}
