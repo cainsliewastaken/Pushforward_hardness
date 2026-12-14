@@ -39,3 +39,33 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | "h decides" a late state 
 4. Not a MUST: the MSE LABEL (L251-L253) drops the CE label's clause "5W weighting a design choice, not the theory's step"; the theory audit's W5 asked to keep it.
 
 VERDICT of this review: FAIL (findings 1 and 2).
+
+## Code review of held/D4MSE/code_r02 (dispatcher fork of the code expert, job 20261214-025627_D4MSE_code_review_8aa8, HEAD e15c1a1)
+
+diff md5 c02d9e2b4c63cef1acd2f0b60cdd0e10 (md5 of MD5SUMS; md5sum -c OK): d4_onestep.py cbef2c26bb5260d42c81ce0ca7a57f50, run_d4mse.sh ec0e15e0097b9c2ecb32247cc6f252c5, smoke_d4mse.sh 514bd1bec5929baa077029a2e255cc20. Contract md5 a49ddb9326dabfade86f373b081deca4 (recomputed; the wrapper pins it). Base: bench/d4_onestep.py md5 70ce0ef147f7a1af94cef7bfe996c3ae (D4.m1 installed, b102c66). Read only; nothing installed or rerun.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | "h decides" a late state (k = 300, 500, 550) where |c* Δᵀh| ≥ ½c*²ΔᵀMΔ
+
+### RULINGS (best_step/BEST_STEP.md, the ones the contract touches)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §1: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: one-step order-1 oracle readings at θ_k; the order and kernel truncation are stated in the contract's Object block; no claim about training, the best step or R.
+
+### The findings of the code_r01 review
+1. Met: the per-state line prints M's smallest eigenvalue, tr Q_C and tr Q_Σ whether or not M is positive definite; results.json also holds both traces and M. Smoke (3) asserts the line at both states and the saved M's smallest eigenvalue.
+2. Met: h_reading counts an unread late state toward "h decides" (ndec + nna >= 2) and says how many were not read. Smoke (7) asserts the case that failed in r01 and the case where one unread state leaves "h does not decide".
+3. Done (save of the traces and M). 4. Done (the MSE LABEL carries the design-choice clause).
+
+### End to end
+- Against code_r01 the change is the rebase on D4.m1's installed additions plus the four items above; against bench HEAD the diff holds D4MSE only. The checks of the r01 review's "found in order" section apply to unchanged lines.
+- CE path: ce_regress_r02 (md5 cbef2c26) ends SMOKE OK; CE adds only the two traces on the log line and three record fields.
+- D4.m1 path under the new file: m1_regress_r02 (md5 cbef2c26) ends SMOKE OK.
+- MSE smoke run_20261214_024205_2139114 ran the three staged md5s: SMOKE OK, dense checks and units pass, no stop marker in the passing logs.
+- Wrapper: unchanged since r01; it refuses YD4M1 and YD4M1REF in a gated run. d4_onestep.py sets repro_ok in a full replay (the flag the pool reference and onestep read).
+- Sign record (P6): the real-loss contrast is a difference of decreases (A3 minus A2), the same sense as D_A3 - D_A2.
+
+### Not a MUST
+- Installing this file changes bench/d4_onestep.py from 70ce0ef1 to cbef2c26. D4.m1's code signature was given on 70ce0ef1 and node/done.txt has no d4m1 run, so D4.m1's run needs its code md5 bound again after this install (the contract's Code section expects the shared file; the CE and D4.m1 smokes pass on the new file).
+
+CODE: PASS
