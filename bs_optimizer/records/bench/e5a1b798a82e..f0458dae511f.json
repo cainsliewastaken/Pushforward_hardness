@@ -1,0 +1,30 @@
+{
+ "range": "e5a1b798a82e..f0458dae511f",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/lsord_onestep.py:230",
+   "problem": "du = max(du, x) keeps du when x is NaN, so a NaN in one tensor's m_minus or nu can pass the CE U check (states are md5-pinned; u itself is covered by the jvp finite check).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/a4_switch.py:489",
+   "problem": "The replay check 'r > 1e-4' is passed by a NaN, and rel_diff (L345) can drop a NaN; it needs a non-finite held-out value with finite batch losses, not expected to be reachable.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_lsord.sh:19",
+   "problem": "Gated modes do not refuse without GATE (run_a4.sh does); a hand start with an accepted REPRO log would fill bso_LSORD/<mode> and then block the gated run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_a4.sh:9",
+   "problem": "The wrapper exits 6, not 8, when a4_switch.py stops with INVESTIGATE; the INVESTIGATE line still reaches the node log.",
+   "must": false
+  }
+ ],
+ "job": "20261214-022703_NONE_bench_review_119b",
+ "head": "f0458da",
+ "time": "2026-12-14T02:31:08",
+ "task": "NONE"
+}
