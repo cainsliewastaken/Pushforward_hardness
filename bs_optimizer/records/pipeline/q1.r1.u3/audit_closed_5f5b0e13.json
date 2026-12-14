@@ -1,0 +1,22 @@
+{
+ "task": "q1.r1.u3",
+ "contract_md5": "5f5b0e13f36f6acc79e8975dadfc9f1d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:37",
+   "problem": "The 24-round alternating projector (line 31) is checked only by s(24) against s(48) within 1%. DF66/E9R measured slow convergence of this scheme (on the CE Muon-group projector: e_12/e_6 = 0.754, remedy 'a direct projection, not more rounds'), and theory's diagnosis of E9R's miss is that a finite-round difference is not the distance to the limit. The check does not bound the error of s, n_t or Gamma, and may fail and leave no end state. DF66 is missing from R-H0b and Lookups. Fix: cite DF66; compute s and n_t by a direct projection (the method of bench/e9r_rounds.py Limit, extended to the squared-error directions of q1r1_parts.py), or check the 24-round s against that direct value at each read call and rate; keep the 6-round DF68 reproduction.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:63",
+   "problem": "Non-blocking: Tried before could name the held OH2/OH3 (transport of SOAP's first moment), the nearest held items on the staleness of m; E9R.u1 builds the same factors and could share one factor/projector module.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-031146_q1.r1.u3_audit_01b5",
+ "head": "bb4cce6",
+ "time": "2026-12-14T03:14:53",
+ "role": "closed"
+}
