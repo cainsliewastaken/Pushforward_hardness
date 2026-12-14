@@ -1,0 +1,31 @@
+{
+ "task": "P7i2",
+ "contract_md5": "3dfcbaa937eabfc0fa1ad187d702808d",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:19",
+   "problem": "\"The leftover's effect on \u00ea is not measured\" is stale at k = 400: DF72 has |\u00ea_200 \u2212 \u00ea_6| = 0.361 at L = 5 and 0.153 at L = 10. Scope the sentence to k = 500.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:74",
+   "problem": "Lookups still says the task produces the t3 folder under bso_P7i2, but line 60 withdraws that run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:62",
+   "problem": "The Result section reports values without the \"1 seed, 1 state, preliminary\" label, which the contract carries at line 33 and DF72 also carries.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/ASSETS.md:250",
+   "problem": "Owed by the knowledge role, not a contract defect: the planned row for solve_k400_t3 should be dropped, and the two P7i2 covers in knowledge/SUMMARY.md (lines 88-89) re-pointed to P7i2.m1.",
+   "must": false
+  }
+ ],
+ "job": "20261214-050422_P7i2_audit_8fdf",
+ "head": "2100031",
+ "time": "2026-12-14T05:07:01",
+ "role": "knowledge"
+}
