@@ -1,0 +1,47 @@
+{
+ "task": "Tb.u4",
+ "contract_md5": "0a8661965967742404967b49acc88956",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:35",
+   "problem": "F17 is cited as '3 seeds'; it has two admissible seeds (5, 7; seed 6 not admissible, knowledge/facts/F17.md L4, L20) and the quoted reading is labelled 'Interpretation (open)' (L17), yet it grounds 'a run at the tuned pair's states cannot decide it'. State two admissible seeds and the open label and rest 'cannot decide' on BEST_STEP section 8 and item 3's last sentence, or drop F17.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:32",
+   "problem": "'The whole of the lr_M x aux interaction that R11 names is the term c_mua' holds only at order 1; R11 names an end-loss interaction, and the real one-step loss also has residual curvature and higher orders. Say 'at one step and at order 1'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:44",
+   "problem": "The Tb.u1 scorer is asked to add s*_{a|mu}, which Tb.u1's signed contract does not ask for, so nothing tracks it; add a column-0 OWED line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:39",
+   "problem": "T1-T3 concern two coupled rates (R11); R8's own question recurring on BENCH2 (aux rate moving end loss far more than lr_M) has no trigger. Add it to T3 and say where the triggers are checked.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:3",
+   "problem": "'Difference 5' of records/facts/tb_ce.json is not in the committed record (30f65c4), which has three differences; the aux-rate one is difference 3, which opened Tb.u6. Name the quarantined version as the source or cite what is committed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:23",
+   "problem": "Tb.u1 is called 'running', but no tbu1 output directory exists under $SCRATCH/hn_logs/bso_Tb at this audit.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:1",
+   "problem": "R-S3 (soft): Tb.u4 and Tb.u6 both hold R8's end-loss part; one note could carry both.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-033420_Tb.u4_audit_f6f6",
+ "head": "fadde5f",
+ "time": "2026-12-14T03:39:14",
+ "role": "active"
+}
