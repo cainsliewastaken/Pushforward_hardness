@@ -1,0 +1,32 @@
+{
+ "task": "q1.r1.u3.m1.u1.m1",
+ "contract_md5": "1b887ec62719b521e84d7677ad69d5e6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.u1.m1.md:41",
+   "problem": "Verification 4 compares a float64 chain-rule product with the autograd gradient at 1e-4; the replay ran with TF32 on, and rounding alone may exceed that (not measured). Take check 4 on a backward with TF32 off or in float64.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.u1.m1.md:27",
+   "problem": "S-bar rows sum to zero, so G2 sees the keys only through differences across positions and also depends on cancellation over positions and batch; a G2 carrier does not by itself show growth of W_q or W_k.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.u1.m1.md:24",
+   "problem": "How E*S2 divides rests on the row-mean-free choice of A-bar, and E also divides by the gradient on all other weights (not only value/output); quote both delta terms beside an E carrier.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.u1.m1.md:50",
+   "problem": "End state (b) at 45% needs the third factor's delta negative at all three calls, which sits badly with P1-P3; line 8 also names no next step for end state (d).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-130130_q1.r1.u3.m1.u1.m1_audit_3b28",
+ "head": "085fde55",
+ "time": "2026-12-14T13:11:10",
+ "role": "theory"
+}
