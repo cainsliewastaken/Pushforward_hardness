@@ -1,0 +1,22 @@
+{
+ "task": "E6S.u1",
+ "contract_md5": "ff77d45eda8c0fe86c990c9c2c543db3",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:53",
+   "problem": "Written before e6s_mse ran (07:15). $SCRATCH/hn_logs/node/e6s_mse.log now has rm P over M 3.517 (k100) and 1.127 (k300), rm I over M 0.9596 and 0.8842, with reading rules 1 and 2 giving the same outcomes as CE, so revive T2 is not met and 'no number before e6s_mse' is out of date.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:36",
+   "problem": "The [open] why (signal and noise weighting H differently) is covered by neither T1 nor T2. No decision here depends on it, but the knowledge/SUMMARY.md bullet on this difference ends COVERED: E6S, whose runs do not read it; the knowledge send should restate that ending.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-070824_E6S.u1_audit_6de9",
+ "head": "ee43e8e3",
+ "time": "2026-12-14T10:26:00",
+ "role": "active"
+}
