@@ -1,0 +1,36 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "2383dcc7f8f3b8cb96c7ebb56c8527ca",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:97",
+   "problem": "U CHECK at the const-gain arm 2 compares u(0.1) with u_taken to <= 1e-6 relative, but a const arm takes g = w = (1-b1)/(1-b1^t), not 0.1 (bench/bestgain_save.py:205-209; bestgain_grid.py:166-178 uses the saved g). Saved states_ce/a2: k=60 g=0.1002000673, mismatch 1.2e-3; k=100 g=0.1000029514, mismatch 3.0e-5. The check fails by construction, so bgprior_align ends INVESTIGATE and the plan halts. Same wording at L108 and code-trace item 11 (L189). Fix: U CHECK is u(g) with the state's saved g at every state; design steps and SCALE CHECK keep g = 0.1.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:102",
+   "problem": "Wording: at a const-arm state the grid's ghat point is w (0.10018 at k=60), not 0.1, so J(ghat) - J(0.1) is not identically 0.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:114",
+   "problem": "Task decision '(a) at every state where alpha is resolved' holds vacuously if alpha is resolved at no state; require at least one.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:191",
+   "problem": "Reuse of BGKSTEP's state should check that it carries k=100 in bestgain_save's convention (state before update k); U CHECK and SCALE CHECK cannot see an index shift.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:105",
+   "problem": "Wording: part 3 header says about 16 min; the cost lines say about 20 min.",
+   "must": false
+  }
+ ],
+ "job": "20261214-020516_BGPRIOR_audit_b227",
+ "head": "7035dd9",
+ "time": "2026-12-14T02:08:32",
+ "role": "theory"
+}
