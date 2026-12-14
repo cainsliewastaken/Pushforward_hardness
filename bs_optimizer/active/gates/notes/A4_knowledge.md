@@ -100,3 +100,7 @@ Both parts are committed: the SUMMARY bullet in 408417f, the ASSETS planned rows
 
 DONE: rewrite the SUMMARY bullet on the re-implementation to COVERED: A4 and add ASSETS planned rows for bso_A4 once approved | 408417f
 FOLLOW-UP: OW-b0af5ff4e0 -> answered: 408417f
+
+## Outcome of run a4_step (knowledge, HEAD 3f86f56, job 20261214-043750_A4_fact_9569)
+
+NOT-A-RESULT: a4_step | refused before the step readout ran: exit=3, ABORT "ends has not passed" (node/a4_step.log L5; node/done.txt L247); bso_A4/ holds only the earlier smoke folder, so nothing was measured and no product was made. The repro check it ran first (REPRO OK 1.3642) is the standing check, not a result. The ASSETS planned row for bso_A4/step stays planned.
