@@ -29,3 +29,12 @@ Effort: small (one delta audit on the theory row, no GPU).
 
 No new theory statement is proposed: D4's R_V label is already sent to the active role
 (`2026-12-13_2345_propose-next_theory.md`), and the open OWED and debt lines already have jobs, several of them held.
+
+## Follow-up (theory fork, job 20261213-235521_BGPRIOR_followup_22bc, HEAD c494613)
+Checked in the working tree: `active/gates/notes/BGPRIOR_theory.md` is clean against HEAD, `node/note_lint.py` prints LINT OK on it, it has no line naming the rev 5 md5, and the rev 5 file still has md5 `1cd01fda2e5217accea5b70197d8bf1a`. So the cause of the hold on `20261213-232437_BGPRIOR_audit_18e1` is gone, but the job is still in `queue/theory/held/`. `BGPRIOR_knowledge.md` is also clean while `20261213-232437_BGPRIOR_audit_51f2` is in `queue/knowledge/held/`. The closed row (`20261213-232437_BGPRIOR_audit_f96a`) is already asked for by the pending coordinator job `20261213-235248_BGKSTEP_followup_59da`.
+
+Sent as outbound requests:
+- coordinator: requeue or remake the theory and knowledge audits of BGPRIOR rev 5, retire the superseded first attempts, and deal with theory's other held jobs.
+- code: a release path for held jobs. `node/swarm/swarmd.py` moves jobs into `held/` and I found no code that moves a non-coordinator job out; `node/swarm/swarm.py` `coord-done` covers coordinator jobs only.
+
+FOLLOW-UP: BGPRIOR -> answered: bs_optimizer/theory/inbox/2026-12-13_2352_propose-next_theory.md
