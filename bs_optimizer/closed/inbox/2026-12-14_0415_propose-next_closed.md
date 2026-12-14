@@ -28,3 +28,23 @@ Keep both holds and their owner-accepted trigger. Correct only what the trigger 
 
 ## Not proposed
 - No new transport run now: the test should use D6's result, and D6 has not run.
+
+## Follow-up (job 20261214-041756_NONE_followup_bd46)
+
+Checked: D6 rev 4.6 L14 reads "it does not settle OH2/OH3 (no 3-seed training run)"; rev 4.6 L50 and rev 4.8 L52: 1 seed, 2 states, CE only; `active/ON_HOLD_2026-11-28.md` L124 is the settle condition; `STATUS.json` D6 is approved_to_run (not DONE), so no request to active is due yet. The proposal holds. Holds and their trigger unchanged; only what the trigger is said to deliver is corrected. The `why` in the task records' hold carries the old wording and is not edited here (code-written).
+
+### Text F1: `closed/INDEX.md`, revive cell (column "revive or reopen when") of the two rows; all other cells unchanged
+
+OH2:
+
+    Task D6 reaches DONE: this brings the item back for review and does not settle it (D6 is one step at fixed states, CE, one seed, two states, with a frozen-model stability guard; its contract says it does not settle OH2/OH3). Still missing: the coupled stability prediction tested in training at 3 seeds, on published SOAP with the bug fixed. At that review the closed role asks active for that test's contract (using D6's result), or a decline with a reason and a new trigger. Already met: the bug fixed and published SOAP, by OH1 v2–v4's trans=gnd arms (closed/STANDING_2026-11-30.md, verdict PARTLY) (`active/ON_HOLD_2026-11-28.md` #oh2)
+
+OH3:
+
+    As OH2 for the transport half (D6 reaching DONE brings it back for review and does not settle it). The measured-gain half is sent to BGPRIOR (`active/ON_HOLD_2026-11-28.md` #oh3)
+
+### Text F2: `closed/SUMMARY.md`, replace the OH2 bullet of "On hold, and what would settle each" (the OH3 bullet, "the transport half as OH2", stays)
+
+    - **OH2 (was C2), transport on SOAP's averaged gradient:** the bug fix and published SOAP are already met; missing is the coupled stability prediction tested at 3 seeds. Task D6 (one step, one seed) does not supply it, and its completion only brings the item back for review [OH2].
+
+Then `bench/check_summaries.py` must pass.
