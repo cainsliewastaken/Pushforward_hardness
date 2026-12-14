@@ -1,0 +1,31 @@
+{
+ "task": "D4.m1.u1",
+ "contract_md5": "3f57c991005cbf2354ea16069bf5fdd3",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:51",
+   "problem": "The contract says F_cross cannot be separated from the saved files and its R-H0b answer says there is no factorisation. dump_u2 gain_k*.pt holds Gmm, Y, C, so M_bd/M_f = 0.2454, 0.2684, 0.2603, 0.2614 at k = 150, 300, 500, 550, and with targets.n_raw F_h*F_batch = N/n = 0.663, 0.504, 0.254, 0.168 (CPU recompute in this audit; it reproduces DF67's g_u).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:69",
+   "problem": "P1 (F_h*F_batch < 1) and P4 (F_cross < 1), with their eight PREDICT lines (L75-L78, L81-L84), are already decided by saved arrays; P3 and the reading rule still treat F_cross as unknown, though it changes by only 0.063 in ln from k = 150 to 550. Move the values to the saved-data section, state that the run adds F_tgt, F_len, F_w separately and F_h apart from F_batch, drop P1 and P4 as predictions and restate P3 and the rule.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:42",
+   "problem": "The saved-data table names no results.json md5 or code commit; the ASSETS row for dump_u2 gives HEAD 6c28d53 to 7035dd9 and d4_onestep.py md5 14a855ac (results.json md5 c5fedfc86ee735f0810c26e340f38fb4).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:92",
+   "problem": "D4.m1's replay of the same states has not run; the contract does not say whether one replay serves both (R-H0b: two contracts needing one product share one run).",
+   "must": false
+  }
+ ],
+ "job": "20261214-024706_D4.m1.u1_audit_aa72",
+ "head": "aa1b8c0",
+ "time": "2026-12-14T02:49:26",
+ "role": "knowledge"
+}
