@@ -59,3 +59,45 @@ QUOTE: bs_optimizer/knowledge/facts/DF21.md | |x| 0.1572, |m⁻| 0.07717
 QUOTE: bs_optimizer/theory/THEORY.md | The information term is in the step's own metric $M$
 ROW: BLOCK
 VERDICT: BLOCK (M1, M2)
+
+# MCOS rev 2: theory audit (theory role, dispatcher fork, job 20261214-000604_MCOS_audit_9887)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md md5 c93864b76ea171639b2dd23ba42f8197
+HEAD: 6d363c5
+DECISION: for the memory rule that replaces a fixed β1 in the design, is the next item averaging (a gain that lowers the noise in the memory) or transport (moving old gradients to the current state)?
+
+Read: the committed text (commit d5ff032). The working tree holds one uncommitted change at L46 (H's seed 31097 to 31061, md5 9f7031ad). It is a seed number on a set that is in no group; no item below depends on it.
+
+## M1 of rev 1: closed
+E = |m|² − 2c + S is unbiased for |m − ḡ|² at given m: m comes from the training stream, D, F and H from other draws, so E[mean g_j] = ḡ and E[S] = |ḡ|². ρ = V/E keeps the lag along ḡ. The weights w_i = 0.1·0.9^(k+1−i)/(1 − 0.9^k) over k calls sum to 1 and their squares to 1/19 at these k.
+
+## M2 of rev 1: closed
+|a|²_M = (Pa)ᵀG(Pa) is Proposition 5.3's information metric M, the step scale cancels in ρ_M, and ρ_M decides. H is independent of D, F and m, so the energies stay unbiased in the metric. Code: `bench/d3_scale.py` soap_parts returns m after the call (no bias factor; the factor is at measure(), as the contract says) and P as a linear map on any vector; `bench/stepgap.py` Gv holds the cross-entropy weighting. P's denominator includes ĝ, so P is not independent of the part of η that ĝ carries; named in the contract.
+
+## Items
+R-H0p: PASS. No cap, no bar, no step; nothing is called a theory result.
+R-H0a: PASS. Theorems 3.1 to 3.3 give the forms, no size at a state.
+R-H00: PASS. Effort small; three outcomes, each with its next contract.
+R-H1, R-H1b: PASS (above).
+R-H2: N/A. R is not read. R-H2b: N/A. Nothing has run.
+R-H2a, R-H3: PASS. σ² at θ_k for past states, order-2 G and 256 sequences are stated.
+R-H6: PASS. Thresholds and the 5-of-6 count are disclosed conventions in a preliminary reading.
+R-H7, R-H11, R-H14: PASS.
+R-H8: lines below.
+
+## Not blocking
+N1. V is an expected noise energy and E_M holds one realisation of m's noise. If few directions carry M, the realised value scatters around V by about sqrt(2/r_eff), r_eff = (tr)²/tr(·²) of the group noise covariance in M. r_eff comes from the stored tangents at no extra cost; printing it says whether a factor-2 reading is one realisation's scatter.
+N2. The jackknife SE of E does not carry H's draw (stated).
+
+## Predictions (R-H8)
+The theory does not decide these sizes. The rev 1 lines above stand for the cosine checks, rho_k (ρ_Q) and rhoE_k (ρ_E): those quantities are unchanged. rhoM_k is new. No fact holds any quantity in the step's metric, so the ranges rest only on the Euclidean estimates (DF21 at k = 150, F4 at k = 105) widened in both directions; they are low-confidence.
+PREDICT: mcos_ce | rhoM_105 | 0.1 0.8 | MCOS_theory F4 widened
+PREDICT: mcos_ce | rhoM_150 | 0.1 0.8 | MCOS_theory DF21 widened
+PREDICT: mcos_ce | rhoM_305 | 0.1 0.9 | MCOS_theory
+PREDICT: mcos_ce | rhoM_500 | 0.1 0.9 | MCOS_theory
+PREDICT: mcos_ce | rhoM_545 | 0.1 0.9 | MCOS_theory
+PREDICT: mcos_ce | rhoM_585 | 0.1 0.9 | MCOS_theory
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md | **ρ_M = V_M/E_M decides.** Printed beside it: ρ_E = V/E (Euclidean)
+QUOTE: bs_optimizer/theory/THEORY.md | The information term is in the step's own metric $M$
+ROW: PASS
+VERDICT: PASS
