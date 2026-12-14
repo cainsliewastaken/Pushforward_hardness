@@ -164,3 +164,26 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | Under 
 - N11 (N7 carried): "keep order 1" is the rule's default. At k = 60, 100 D = 0 under C-des by construction (the cap sets every batch), so "keep" at δ_k is the extra cost alone; k = 300 is indeterminate at δ = 0; k = 500 has Δ_1 not resolved. It is no evidence that order 2 adds nothing at states where the cap does not bind.
 - N12: "one step does not explain OH1 v2's end losses" rests on OH1 v4 states as a stand-in, and the C-arm Δ at k = 60, 100 are not inside-R gains (DF69). Read it as the rev 3 rule's outcome, not as a proof.
 - N13 (knowledge's): `knowledge/SUMMARY.md` L100 still names `lsord_ce` as the CE per-step leg; it is now LSORD.u3's `lsord_ce_r2`.
+
+# LSORD — theory audit, rev 5 (theory dispatcher fork, job 20261214-062932_LSORD_audit_651f, 2026-12-14)
+
+HEAD: 647587f1
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 c7c983ae36f933b828d5663ffb94d30a (verified)
+VERDICT: PASS
+Read: the rev 5 contract whole; its word diff against rev 4 (commit 7206f21d, md5 d43fa9a7); this file; DF69; DF79 L16; `closed/INDEX.md` L16, L37; the saved `lsord_mse` files' md5. No run, no GPU, no commit.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | `## Lookups` added and two theory line numbers updated; no rule, number or verdict changed
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | Theory relied on (no new mathematics submitted)
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | keep order 1
+
+## Checked
+- The diff against rev 4 is the title, the proposer line, the two cites (Proposition 5.13 now THEORY.md L709, the O4-a row L923) and the new Lookups section. No rule, number or verdict differs.
+- At this HEAD the cites resolve: Theorem 2.6 L177, Proposition 5.13 L709, §8(d) L881, O4-a L923.
+- Lookups: the hypotheses named for Theorem 2.6 (analytic network, squared error, Omega = 0) are those of the MSE leg. DF69, DF79 and the asset path are as described; the saved files' md5 are 9a972385 and be6b7aff.
+
+## Note (not blocking)
+- N14: "hypotheses met" covers Theorem 2.6's order-k line model and the radius along u. Its convergence of minimisers needs in addition a unique strict interior minimum, which was not checked and which the verdict does not use.
+- N10 to N13 of rev 4 stand.
+
+## Rubric, theory row
+- R-H0p, R-H0a, R-H00, R-H1, R-H2, R-H2b, R-H3, R-H6, R-H7: PASS, unchanged from the rev 4 section (nothing scored there changed). R-H1b, R-H2a, R-H8, R-H11, R-H14: N/A, as there.
