@@ -273,8 +273,12 @@ def start_job(job, kind_cmd):
     elif job["kind"] == "update":
         cmd = [C.claude_bin(), "--resume", sid, "-p", "--output-format", "json", job["text"]]
     else:
+        # 2026-12-13: forks inherit the expert's "frozen expert: UPDATE jobs only" context; 4 of 171 follow-up forks
+        # refused their job as that expert.  Each fork is told what it is.
+        note = ("You are a dispatcher fork of the %s expert, started for job %s. You are not the frozen expert itself, "
+                "so its 'UPDATE jobs only' rule does not apply to you: do this job.\n\n" % (job["role"], job["id"]))
         cmd = [C.claude_bin(), "--resume", sid, "--fork-session", "-p", "--permission-mode", "auto", "--output-format",
-               "json", text]
+               "json", note + text]
     if job["kind"] in ("expert_init", "calib_answer") and job["fields"].get("candidate") and job["fields"].get("model"):
         cmd[1:1] = ["--model", job["fields"]["model"]]
     rec = launch(job, cmd, env)
@@ -304,6 +308,42 @@ def job_usage_limited(rc, raw, err, res):
             return True
         return usage_limited(err + "\n" + str(res.get("subtype", "")) + " " + str(res.get("result", "")))
     return usage_limited(raw + "\n" + err)
+
+
+_HELD = {"built": 0.0, "since": 0.0, "files": []}
+
+
+def held_changed(hd, t0, job):
+    """Files under held/ modified after t0, as (path, rel, mtime).  2026-12-13: walking all of held/ (137k files: 162
+    old git clones, 47k files in their .git folders) after every job took ~12 s a job.  .git folders and clone trees
+    (folders with their own .git) are skipped unless a running job may write inside them (8.6k files left), and one
+    walk is shared by every job reaped within 20 s; it is rebuilt when the job ended after the walk, or started
+    before what it covers."""
+    rc = C.p("out", job["id"] + ".rc")
+    ended = os.path.getmtime(rc) if os.path.exists(rc) else C.now()
+    if C.now() - _HELD["built"] > 20 or ended >= _HELD["built"] or t0 < _HELD["since"]:
+        since = min(t0, C.now() - 6 * 3600)
+        files = []
+        wr = [w[len("held/"):] for j in Q.jobs(None, "running") for w in j.get("write", []) if w.startswith("held/")]
+        for root, dirs, names in os.walk(hd):
+            keep = []
+            for d in dirs:
+                rel_d = os.path.relpath(os.path.join(root, d), hd)
+                if d == ".git" or (os.path.exists(os.path.join(root, d, ".git"))
+                                   and not any(w == rel_d or w.startswith(rel_d + "/") for w in wr)):
+                    continue
+                keep.append(d)
+            dirs[:] = keep
+            for n in names:
+                fp = os.path.join(root, n)
+                try:
+                    mt = os.path.getmtime(fp)
+                except OSError:
+                    continue
+                if mt > since:
+                    files.append((fp, "held/" + os.path.relpath(fp, hd), mt))
+        _HELD.update(built=C.now(), since=since, files=files)
+    return [f for f in _HELD["files"] if f[2] > t0]
 
 
 def post_job_diff(job, others_write):
@@ -347,12 +387,9 @@ def post_job_diff(job, others_write):
             viol.append(f)
             shutil.copy2(C.p("out", job["id"] + ".snap", h), fp)
     hd = C.held()
-    for root, _, files in os.walk(hd):
-        for n in files:
-            fp = os.path.join(root, n)
-            rel = "held/" + os.path.relpath(fp, hd)
+    for fp, rel, mt in held_changed(hd, t0, job):
             try:
-                if os.path.getmtime(fp) > t0 and not ok_path(rel):
+                if mt > t0 and not ok_path(rel):
                     viol.append(rel)
                     q = C.p("quarantine", job["id"])
                     os.makedirs(q, exist_ok=True)
@@ -395,11 +432,31 @@ def prior_success(job, sid):
         and res.get("session_id") == sid
 
 
+def run_cost(res):
+    """This run's cost.  `claude -p --resume` reports total_cost_usd and modelUsage for the whole session, the parent
+    expert's history included (2026-12-13: three one-call forks of one expert each reported $13.05; 227 jobs reported
+    $2078 against about $117 of their own).  `usage` is this run's tokens, so the run's share of the session total is
+    taken by token weight: input 1, cache read 0.1, 5-min cache write 1.25, 1-h cache write 2, output 5.  The price
+    per token cancels."""
+    tot = res.get("total_cost_usd")
+    mus = list((res.get("modelUsage") or {}).values())
+    u = res.get("usage") or {}
+    if tot is None or len(mus) != 1:
+        return tot
+    cc = u.get("cache_creation") or {}
+    m = mus[0]
+    wj = (u.get("input_tokens", 0) + 0.1 * u.get("cache_read_input_tokens", 0) + 1.25 * cc.get("ephemeral_5m_input_tokens", 0)
+          + 2 * cc.get("ephemeral_1h_input_tokens", 0) + 5 * u.get("output_tokens", 0))
+    ws = (m.get("inputTokens", 0) + 0.1 * m.get("cacheReadInputTokens", 0) + 1.25 * m.get("cacheCreationEphemeral5mInputTokens", 0)
+          + 2 * m.get("cacheCreationEphemeral1hInputTokens", 0) + 5 * m.get("outputTokens", 0))
+    return round(tot * min(1.0, wj / ws), 6) if ws > 0 else tot
+
+
 def cost_of(res):
     if not isinstance(res, dict):
         return {}
     u = res.get("usage") or {}
-    c = {"cost_usd": res.get("total_cost_usd"), "session_id": res.get("session_id")}
+    c = {"cost_usd": run_cost(res), "session_cost_usd": res.get("total_cost_usd"), "session_id": res.get("session_id")}
     for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"):
         if k in u:
             c[k] = u[k]

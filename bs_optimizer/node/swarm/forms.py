@@ -130,8 +130,8 @@ def validate(job, text, repo=None):
     items, bad = outbound(text)
     if bad and form not in CALIB_FORMS:
         probs.append(bad)
-    if REQUESTISH.search(OUTBOUND_RE.sub("", text)) and not items and form not in ("update_ack",) + CALIB_FORMS:
-        probs.append("request-like prose with an empty outbound block (CS12)")
+    # 2026-12-13 (owner: "the dispatcher should be checking a set of variables ... why is it doing a search over a
+    # bunch of text?"): requests travel only in the outbound block; prose is not searched for request words (CS12 off).
     if any(w.endswith(("CHARTER.md", "SWARM_SETUP.md", "AUDIT_RUBRIC.md", "WORKER_GUIDE.md")) for w in job["write"]):
         for fl in awaiting_owner_fls(repo):
             if re.search(r"\b%s\b" % fl, text):
@@ -144,16 +144,22 @@ def validate(job, text, repo=None):
     return probs
 
 
+def holds(text):
+    """A hold is the kind field of a FOLLOW-UP line ('-> trigger: ...'), nothing else.  2026-12-13: the word 'hold'
+    anywhere in the prose failed 8 of 38 follow-ups whose FOLLOW-UP line was '-> answered' (owner: check variables,
+    not text)."""
+    return any(k.lower().startswith(("trigger", "hold")) for k in re.findall(r"^FOLLOW-UP: \S+ -> (\S+)", text, re.M))
+
+
 def f_followup(job, text, repo, items):
     p = []
     if re.search(r"unfiled by choice", text, re.I):
         p.append("'unfiled by choice' is refused (C7)")
     if not items and not re.search(r"^FOLLOW-UP: \S+ -> \S", text, re.M):
         p.append("followup needs an outbound block or a FOLLOW-UP line")
-    if re.search(r"\b(hold|held|on hold)\b", text, re.I) and not TRIGGER_RE.search(text):
+    if holds(text) and not TRIGGER_RE.search(text):
         p.append("a hold needs a machine TRIGGER line")
-    if re.search(r"\b(no|none|absent|not found|never)\b.*\b(in|under)\b", text, re.I) and re.search(r"\b(no such|absent|not present|nowhere)\b", text, re.I) and not GREP_RE.search(text):
-        p.append("a claim of absence needs a GREP line")
+    # absence claims are no longer searched for in prose (owner 2026-12-13); a GREP line given is still re-run
     return p + check_grep(text, repo) + check_src(_strip(text), repo)
 
 

@@ -111,6 +111,28 @@ _, st, jj = Q.find(j2["id"])
 T.ok(st == "pending" and jj["not_before"] > C.now() + 3000 and jj["attempts"] == 0, "usage_limit requeued +60 min (%s)" % st)
 T.ok(D.usage_paused(), "account paused on usage limit")
 os.unlink(C.p("usage_pause.json")); Q.move(jj, "pending", "failed", "test cleanup", result={"state": "x"})
+# 2a. 2026-12-13: a resumed fork reports its parent session's total; the job's own cost is its share by token weight
+fk = {"type": "result", "subtype": "success", "total_cost_usd": 13.05,
+      "usage": {"input_tokens": 2, "cache_read_input_tokens": 159628, "output_tokens": 890, "cache_creation": {"ephemeral_1h_input_tokens": 2070}},
+      "modelUsage": {"m": {"inputTokens": 7007, "outputTokens": 61868, "cacheReadInputTokens": 10445086,
+                           "cacheCreationEphemeral5mInputTokens": 315430, "cacheCreationEphemeral1hInputTokens": 1014461}}}
+c = D.cost_of(fk)
+T.ok(0.05 < c["cost_usd"] < 0.15 and c["session_cost_usd"] == 13.05, "fork cost: this run's share, not the session total (%s)" % c)
+T.ok(D.cost_of({"total_cost_usd": 1.25, "usage": {"input_tokens": 100}})["cost_usd"] == 1.25, "no modelUsage: the reported total")
+calls_f = [json.loads(l) for l in open(os.environ["FAKE_PLAN"] + ".calls")]
+T.ok(any("--fork-session" in x["argv"] and x["argv"][-1].startswith("You are a dispatcher fork of the knowledge expert") for x in calls_f),
+     "a fork is told it is a fork, not the frozen expert")
+import forms as F
+T.ok(not F.holds("FOLLOW-UP: D24-x -> answered: a.md\n1. No closed-role hold here; it quotes the active role's hold."),
+     "a FOLLOW-UP '-> answered' that mentions the word hold is not a hold")
+T.ok(F.holds("FOLLOW-UP: D24-x -> trigger: task Tb state done"), "a FOLLOW-UP '-> trigger' is a hold")
+T.ok(not F.holds("The task stays on hold until Tb finishes."), "prose is not searched for holds: only the FOLLOW-UP kind field counts")
+# 2c'. held walk: one shared walk, clone trees and .git skipped unless a running job writes inside
+hd_ = C.held(); os.makedirs(os.path.join(hd_, "clonex", ".git"), exist_ok=True); os.makedirs(os.path.join(hd_, "notes_x"), exist_ok=True)
+open(os.path.join(hd_, "clonex", "f.py"), "w").write("x\n"); open(os.path.join(hd_, "notes_x", "n.md"), "w").write("x\n")
+D._HELD["built"] = 0
+rels = [r for _, r, _ in D.held_changed(hd_, C.now() - 60, {"id": "none"})]
+T.ok("held/notes_x/n.md" in rels and "held/clonex/f.py" not in rels, "held walk: a clone tree is skipped, other files are seen (%s)" % rels)
 # 2b. 2026-12-13: a successful result whose JSON carries 'credential_expires_at' / 'fallback_credit' is not a usage limit
 okres = {"type": "result", "subtype": "success", "is_error": False, "result": "done", "fallback_credit": None,
          "credential_expires_at": "2026-12-29T09:23:45Z"}
@@ -261,11 +283,11 @@ run_until_idle(6)
 cj = [j for s in ("pending", "running", "done", "failed", "held") for j in Q.jobs("code", s) if j["source"] == "outbound:%s" % jro["id"]]
 T.ok(len(cj) == 1 and cj[0]["kind"] == "followup" and cj[0]["fields"]["quote"] == "check X", "outbound request routed as a code job")
 T.ok(any("may we?" in it["text"] for it in C.read_jsonl(C.p("owner/QUEUE.jsonl"))), "owner_question routed to the owner queue")
-# 13. request-like prose without outbound -> bad_form
+# 13. request-like prose without outbound: no longer a keyword rejection
 plan([{"match": "Housekeeping rq", "write": {"bs_optimizer/knowledge/rq.md": "x\n"}, "result": "Please run the check."}])
 jrq = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/rq.md"], item="rq")
 D.cycle(0); time.sleep(0.4); reap_only()
-T.ok(Q.find(jrq["id"])[2]["attempts"] == 1, "request prose with empty outbound is bad_form")
+T.ok(Q.find(jrq["id"])[1] == "done", "request words in prose are not searched for (owner 2026-12-13): the job is accepted")
 for s in ("pending", "running"):
     for j in Q.jobs(None, s):
         Q.move(j, s, "failed", "cleanup", result={"state": "x"})

@@ -358,7 +358,9 @@ def p_owner_age():
 def p_request_prose():
     sandbox()
     j = {"output": "free_files", "write": [], "role": "theory", "kind": "machinery", "fields": {}}
-    return bool(F.validate(j, "Please run the check on D4.", os.environ["SWARM_REPO"])), "request prose without an outbound block refused"
+    # C19 retired 2026-12-13 (owner: "the dispatcher should be checking a set of variables, like HOLD == True, ect. why
+    # is it doing a search over a bunch of text?"): requests travel only in the outbound block, prose is not searched.
+    return not F.validate(j, "Please run the check on D4.", os.environ["SWARM_REPO"]), "request words in prose are not searched for (C19 retired 2026-12-13)"
 
 
 def p_d28b():
