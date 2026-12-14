@@ -1,0 +1,22 @@
+{
+ "task": "q1.r1.u2.u2",
+ "contract_md5": "16c230cd4aae1a0a55a3aaa13cec3608",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md:21",
+   "problem": "D1's [exact] claim that E is orthogonal to the known null list is false: E overlaps the LayerNorm scale direction theta_S (|E^T theta_S|/|theta_S| 0.054-0.062 on 4 saved states; cos(E^T Pinf m, E^T theta_S) >= 0.999). So b* = Pinf m - E E^T Pinf m (line 44) puts 3e-5 to 1.2e-4 of |b| back along theta_S, and the E share of b comes from removing theta_S, not from rounding (line 38). Fix: add E to Pinf's base projection before theta_S is orthogonalised, use that projection as b* (and for g_D), and correct both statements. The size does not move the 0.2 reading.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md:9",
+   "problem": "q1.r1's corner c is read on P6 m but the solve is on b*; the next split contract must state which right-hand side its c uses.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-104558_q1.r1.u2.u2_audit_388d",
+ "head": "11869a0e",
+ "time": "2026-12-14T10:55:13",
+ "role": "active"
+}
