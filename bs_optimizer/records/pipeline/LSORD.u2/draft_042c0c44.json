@@ -1,0 +1,44 @@
+{
+ "task": "LSORD.u2",
+ "contract": "bs_optimizer/theory/inbox/LSORD.u2.md",
+ "decision": {
+  "next": "whether a design stepping along the pooled-gain direction keeps the order-1 line scale (treating the miss as a scale-estimate and cap question) or raises the line order",
+  "precision": "per state, the sign of D = mean(Delta_2 - Delta_1) and of the F line decrease between the two scales",
+  "effort": "small",
+  "effort_why": "one CPU reduction of the saved per-batch output, already done in the draft; no run, no code",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:667",
+    "bs_optimizer/theory/THEORY.md:653",
+    "bs_optimizer/theory/THEORY.md:868"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF69.md:18",
+    "bs_optimizer/active/gates/notes/LSORD_theory.md:97"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_LSORD/mse/lsord_mse.pt",
+ "job": "20261214-032000_LSORD.u2_draft_4d5d",
+ "head": "399dc8b",
+ "time": "2026-12-14T03:25:44",
+ "role": "theory"
+}
