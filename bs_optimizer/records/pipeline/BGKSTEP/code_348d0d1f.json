@@ -1,0 +1,26 @@
+{
+ "task": "BGKSTEP",
+ "dir": "held/BGKSTEP/code_r01/",
+ "install": [
+  {
+   "file": "bgk_run.py",
+   "to": "bs_optimizer/bench/bgk_run.py"
+  },
+  {
+   "file": "bgk_read.py",
+   "to": "bs_optimizer/bench/bgk_read.py"
+  },
+  {
+   "file": "signfit.py",
+   "to": "bs_optimizer/bench/signfit.py"
+  },
+  {
+   "file": "run_bgk.sh",
+   "to": "bs_optimizer/bench/run_bgk.sh"
+  }
+ ],
+ "job": "20261214-020516_BGKSTEP_code_d734",
+ "head": "7035dd9",
+ "time": "2026-12-14T02:40:14",
+ "role": "code"
+}
