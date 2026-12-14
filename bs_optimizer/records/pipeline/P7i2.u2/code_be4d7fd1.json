@@ -1,0 +1,38 @@
+{
+ "task": "P7i2.u2",
+ "dir": "held/P7i2.u2/code_r02/",
+ "install": [
+  {
+   "file": "p7i2.py",
+   "to": "bs_optimizer/bench/p7i2.py"
+  },
+  {
+   "file": "run_p7i2.sh",
+   "to": "bs_optimizer/bench/run_p7i2.sh"
+  },
+  {
+   "file": "p7i2_unit.py",
+   "to": "bs_optimizer/bench/p7i2_unit.py"
+  },
+  {
+   "file": "p7i2m1.py",
+   "to": "bs_optimizer/bench/p7i2m1.py"
+  },
+  {
+   "file": "run_p7i2m1.sh",
+   "to": "bs_optimizer/bench/run_p7i2m1.sh"
+  },
+  {
+   "file": "p7i2m1_unit.py",
+   "to": "bs_optimizer/bench/p7i2m1_unit.py"
+  },
+  {
+   "file": "p7i2u2_gate.py",
+   "to": "bs_optimizer/bench/p7i2u2_gate.py"
+  }
+ ],
+ "job": "20261214-043218_P7i2.u2_code_64be",
+ "head": "cff430e",
+ "time": "2026-12-14T04:50:59",
+ "role": "code"
+}
