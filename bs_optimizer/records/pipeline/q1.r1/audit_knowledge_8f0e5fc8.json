@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1",
+ "contract_md5": "8f0e5fc8540a2686d6519feda99ccacc",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:41",
+   "problem": "Prediction 3 cites F3 for s_A < 1 in failing runs, but F3 is at rate 0.01, not a failing rate; L16's 'both runs leave the root-test estimate' does not hold for F15's seed 6 fine run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:105",
+   "problem": "The F20 corner-c gap (CE, projected redo at \u03b8_150 and \u03b8_500) is marked COVERED: P5. This contract takes P5 up for MSE only, so that gap needs its own cover when P5's record changes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:57",
+   "problem": "The products this run makes (MSE states of published SOAP at 40 calls, saved corner tensors) need planned rows in knowledge/ASSETS.md once the contract is approved.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-005127_q1.r1_audit_8c5a",
+ "head": "fd38ef1",
+ "time": "2026-12-14T00:55:11",
+ "role": "knowledge"
+}
