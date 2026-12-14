@@ -275,6 +275,9 @@ T.ok(D.waits_for_active_note({"id": "c1", "role": "closed", "write": ["bs_optimi
      and not D.waits_for_active_note({"id": "c2", "role": "closed", "write": ["bs_optimizer/active/gates/notes/TY_closed.md"]}, _wr)
      and not D.waits_for_active_note({"id": "a1", "role": "active", "write": ["bs_optimizer/active/gates/notes/TX_active.md"]}, _wr),
      "audits wait for their task's active note in progress, others and active itself do not")
+T.ok(D.waits_for_active_note({"id": "c3", "role": "theory", "write": ["bs_optimizer/active/gates/notes/TX_theory.md"]},
+                             [{"id": "p1", "role": "active", "write": ["bs_optimizer/active/gates/notes/TX_active.md"]}]),
+     "a pending active job on the task also makes the audit wait (the caller passes running + pending active jobs)")
 # 12. routing: outbound request -> job for the named role; owner_question -> owner queue
 ob = '```outbound\n[{"kind": "request", "role": "code", "item": "R1", "target": "bs_optimizer/active/inbox/r1.md", "text": "check X"}, {"kind": "owner_question", "text": "may we?"}, {"kind": "owed", "role": "theory", "item": "O1", "target": "bs_optimizer/theory/o1.md", "text": "owed Y"}]\n```'
 plan([{"match": "Housekeeping ro", "write": {"bs_optimizer/knowledge/ro.md": "x\n"}, "result": "done\n" + ob}])

@@ -269,8 +269,10 @@ def clean_orphans(job, running_write):
 
 
 def waits_for_active_note(job, running):
-    """A non-active job writing a gate note of task T waits while a running job writes T's active note: note_lint reads
-    the active note at HEAD, and 14 audits on 2026-12-14 were held for 'the task's active note is not committed'."""
+    """A non-active job writing a gate note of task T waits while a running or pending job writes T's active note:
+    note_lint reads the active note at HEAD, and 14 audits on 2026-12-14 were held for 'the task's active note is not
+    committed'; two more (A1.u2, Tb.u1.u1) when active's audit was still pending at their launch and committed after
+    they ended."""
     if job["role"] == "active":
         return False
     busy = set(w for r in running for w in r.get("write", []))
@@ -1058,7 +1060,7 @@ def cycle(n=0):
             C.alarm("swarmd", "launch of %s refused: a write path differs from HEAD" % job["id"])
             Q.move(job, "pending", "held", "write path differs from HEAD", result={"state": "held", "reason": "write path dirty"})
             continue
-        if waits_for_active_note(job, Q.jobs(None, "running")):
+        if waits_for_active_note(job, Q.jobs(None, "running") + [j for j in Q.jobs("active", "pending") if j["id"] != job["id"]]):
             continue
         lockjob = dict(job, write=sorted(set(w for m in job.get("_members", [job]) for w in m["write"])))
         if not take_locks(lockjob):
