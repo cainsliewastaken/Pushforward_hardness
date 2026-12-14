@@ -1,0 +1,70 @@
+{
+ "run": "tbu1_mse",
+ "predictions": [
+  {
+   "id": "s1gn_d_k150",
+   "quantity": "s*_GN(d), MSE, k=150",
+   "predicted": "[0.3, 0.9]",
+   "measured": 0.546538,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_mse_wrap/run.log:85",
+   "hit": true
+  },
+  {
+   "id": "s1gn_a_k150",
+   "quantity": "s*_GN(d_a), MSE, k=150",
+   "predicted": "[0.2, 0.9]",
+   "measured": 0.6301,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_mse_wrap/run.log:86",
+   "hit": true
+  },
+  {
+   "id": "s1gn_mu_k150",
+   "quantity": "s*_GN(d_mu), MSE, k=150",
+   "predicted": "[1.0, 2.5]",
+   "measured": 1.5593,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_mse_wrap/run.log:87",
+   "hit": true
+  },
+  {
+   "id": "gain2_k150",
+   "quantity": "W/dec(d at s_line), MSE, k=150",
+   "predicted": "[0.0, 0.3]",
+   "measured": 0.0238873,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_mse_wrap/run.log:88",
+   "hit": true
+  },
+  {
+   "id": "P1",
+   "quantity": "code checks at states 150 and 500",
+   "predicted": "pass",
+   "measured": "all pass",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_mse_wrap/run.log:82",
+   "hit": true
+  },
+  {
+   "id": "P3_mse",
+   "quantity": "c_mua, MSE, k=150",
+   "predicted": "> 0",
+   "measured": 0.530392,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_mse_wrap/run.log:83",
+   "hit": true
+  },
+  {
+   "id": "P4",
+   "quantity": "class of d_a, MSE, k=150",
+   "predicted": "not order 1 (s*_GN outside a factor 1.25 of s_line)",
+   "measured": "order 1 (s*_GN 0.6301, s_line 0.607651, ratio 1.04)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_mse_wrap/run.log:42",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "A 60% guess from DF65 and a smoke-size parabola argument; the contract's theory gives no sign or size, and the decision rule (outcome B here) does not read the class. The full-size numbers agree with each other (s*_H 0.631042 matches s*_GN; decrease ratio 0.67 against 0.66 for a parabola). Caveat: the s_line grid ratio 1.468 is coarser than the 1.25 rule."
+   }
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-055533_Tb.u1_score_judgement_b637",
+ "head": "c449d114",
+ "time": "2026-12-14T06:18:22",
+ "task": "Tb.u1"
+}
