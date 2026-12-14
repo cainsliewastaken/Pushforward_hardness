@@ -64,3 +64,33 @@ QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | Assets reused: the Tb CE replay tens
 QUOTE: bs_optimizer/knowledge/SUMMARY.md | Why Muon's end loss depends far more on its auxiliary Adam rate than on lr_M: no task explains it; P6 only measured it [MF3].
 
 VERDICT: PASS
+
+## Revision audit, md5 369c2e2e (dispatcher fork of the knowledge expert, job 20261214-035545_Tb.u6_audit_a78a, HEAD c3f91c2)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u6.md, contract_md5 369c2e2e74316696e7f53b7ee01cf914 (md5sum checked). Not the author. No signature line: the verdict goes in the job's record. Diff 06e2f92b -> 369c2e2e read (7a4312c..001b726); the whole contract re-checked for R-H0p.
+
+DECISION: whether tbu6_ce is run as written, or its optimizer-state restore and code checks are fixed first
+
+RULINGS (best_step/BEST_STEP.md L191, verbatim):
+- "Anything about more than one step or about the final loss."
+- Obeyed: one step at two states; no end-loss value or cause is read from the run.
+
+First item, R-H0b: the answer is not measured (PASS). No fact through DF71 reads published Muon's step on a second batch (DF70, DF71 use the pool batch). No tbu6 run in done.txt. Seed 31111 is in no bench script.
+
+Changes: a fresh deepcopy of the optimizer state before every call, the pool-batch check repeated after the 64th batch, "typical" made conditional on the share of batches, T5 added. None changes a number, a fact cited or a product. THEORY L862 (at 3d5dd19) and L512 read: as cited.
+
+Row:
+- R-H0p PASS: a mean over batches of a one-step F loss difference; F a stand-in; Muon a reference, no ranking, no bar.
+- R-H0b+ PASS: the pool batch's mean of z is still checked against DF70 (2.816835e-2, 5.364861e-4).
+- R-H2 PASS. R-H11 PASS (1 seed, 2 states, one step, preliminary). R-H12 PASS. R-H14 PASS. R-S1 PASS. R-S2 PASS.
+- R-H15 PASS: the difference stays under R8; the OWED line of the 06e2f92b section is still open (knowledge's page).
+
+Findings (none blocks):
+- W1, and a correction of the 06e2f92b section: its statement that no made asset holds Muon's optimizer state is wrong. knowledge/ASSETS.md L166 lists MF3's saved states of this pair (params, momentum_buffer, exp_avg, exp_avg_sq, adam_step), state_00150.pt and state_00500.pt, md5-pinned in bench/d1_scale.py (MUON_STATES). Read on CPU now (shifter image, seconds): their params equal bso_Tb/ce/replay theta_150 and theta_500 by name, 20 of 20 tensors, max difference 0.0. So the replay to call 501 (about 3.1e11 of 2.6e12 flops) remakes states that exist. It changes no number read: the bit checks against theta_151 and theta_501 work from the loaded states too. Either load them, or say why the replay is kept; name the asset in Lookups. Not blocking: a minute of an unbilled login-GPU run, same states bit for bit.
+- W2: T1 says "after the k = 300 state and the MSE full run". The MSE full run is done (DF71, outcome (c)); only tb_ce_k300 is outstanding.
+- W3: as before, Lookups names no output folder or saved product, and not tb_ce's tensors/F_seq_losses_s1.pt (the pool batch's per-sequence losses). Name the folder and save the per-batch per-sequence z.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | Replay the run in `bso.run_muon`'s loop up to call 501 on the same pool
+QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | Assets reused: the Tb CE replay tensors, `tb_split`'s F set and per-sequence loss.
+QUOTE: bs_optimizer/knowledge/ASSETS.md | saved published-Muon training states every 10 steps (0–600)
+
+VERDICT: PASS
