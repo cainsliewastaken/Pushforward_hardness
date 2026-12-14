@@ -79,3 +79,39 @@ INDEX.md and ASSETS.md read whole by the expert this fork holds; grep for E9R in
 
 ## Still owed in the knowledge directory (not a contract finding)
 - ASSETS.md row for what the P6 saved states hold; P7i2's depth columns into E9R's fact when it is written.
+
+---
+
+# E9R knowledge audit, round 3 (dispatcher fork of the knowledge expert, job 20261214-020736_E9R_audit_964c, HEAD 58d89ac)
+Contract: bs_optimizer/active/inbox/2026-12-14_E9R.md, contract_md5 137c7da16cf97b1633e34942b2129e7a (md5sum checked). Scored on the whole contract; the change since 88d141ac is the q1.r1 row and paragraph and three lines under Left open. No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E9R.md | Not measured anywhere: the distance to the limit; D1's block projector P_mu on D1's own θ and memory.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E9R.md | **q1.r1: not covered and not held.**
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the rounds are a labelled truncation; no claim about the best step, R or the series.
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: no such claim.
+
+## First item, R-H0b: PARTLY_MEASURED, answered correctly (PASS)
+INDEX.md and ASSETS.md read whole by the expert this fork holds; no E9R row in node/done.txt or RUNS.md, and $SCRATCH/hn_logs/bso_E9R does not exist. One new reading is near the question and does not answer it: q1.r1 prints `m_outside_range_share` (CPU smoke 0.1426, MSE, its own projector, 10-iteration CG), the share P_6 removes, not the distance of P_6 from the limit. CE, P_mu and D1's states are not in it.
+
+## Changed text, checked against code and records
+- bench/q1r1_parts.py (md5 08d00e33…, commit 5b10459): 6 rounds (L186), mP = project(m) (L404), c solved on mP (L409), the other corners on dS or g_D. "Not a G+ solve" at true residual > 0.2 (CG_ACCEPT). The states are saved by the read code.
+- Item 2 at theory/THEORY.md §2.8 and item 3 at knowledge/facts/F23.md:10 ("Not re-checked"): both there. THEORY.md L207 does say every installed caller is cross-entropy only.
+- make_project callers in bench/: a1late.py, d1_scale.py, p7i2.py, q1r1_parts.py. The caller table now holds all four (p7i2_cg.py calls none).
+
+## Other rows
+- R-H0p PASS: the end states choose a code action on D1; q1.r1 is stated as not covered.
+- R-H0b+ PASS: predictions agree with F23 (2.7e-3) and P7i2's depth columns.
+- R-H2 PASS. R-H11 PASS: 1 seed, CE, two states, preliminary. R-H12 PASS: a1late.py and d1_scale.py md5 still match. R-H14 PASS: content revision, no move. R-H15 N/A. R-S1 PASS. R-S2 PASS with W3.
+
+## Wording (non-blocking)
+- W1 (still open), L48: say E9R_MU_E6_MAX reads the with-g Muon rows and list the g_sub check (≤ 1e-6) among the checks that stop an end state (L44 only says no Muon row is read).
+- W2 (still open), L74: 50 rounds is not the limit; ask for ê at the direct projection, or label it a 50-round reading.
+- W3, L36: "only its CPU smoke has run" is out of date. A q1.r1 GPU run for seed 6 started 2026-12-14 02:07:03 (login13, $SCRATCH/hn_logs/bso_q1r1/s6), 23 s before this revision was committed. E9R's arms and end states do not change. The L75 request ("before the shares i, o are read") is a CPU computation on the saved states and can still be made before anyone reads them.
+
+## Seen for other items (not E9R findings)
+- q1.r1 seed 6, first log line of corner c (run still going at 02:08): true CG residual 2.83 after 250 iterations, "NOT A G+ SOLVE". A reading of a running job, not a fact yet.
+- knowledge/ASSETS.md has no q1.r1 row (planned or made: states and corners under bso_q1r1/) and none for what the P6 saved states hold. Both rows are owed by the knowledge role.
