@@ -25,3 +25,26 @@ Minimal fix (no run): exactly one of the two contracts carries the end state. E9
 QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | - **Result:** end state **(b) several factors: Γ, C_n**, under E9R.u1's rule.
 
 Line reference, checked: the parent's Decision block is E9R.u1.md L4-L8 (not "L5-L9 region").
+
+# E9R.u1.u1: active audit of the revision (job 20261214-120833_E9R.u1.u1_audit_6a20, HEAD b131b43b)
+
+Audited `bs_optimizer/theory/inbox/E9R.u1.u1.md`, md5 a465294b8cad2fec275bbec6c3c66f80 (md5sum checked). Verdict: BLOCK, one line. Labels: 1 seed, CE, two states, preliminary.
+
+## The earlier block
+Fixed. The note has no end state and no DF103 update of its own; it closes as covered by E9R.u1 revision 1, and difference 1 of records/facts/e9ru1_mem.json points there. R-H5 and R-S3 now pass. The parent's cited lines check (E9R.u1.md L70 and L79), and ln(0.10203/0.102026), ln(0.0315278/0.031550) are under 0.001 in size.
+
+## The block (R-H9)
+L30 says the open gap (what sets Gamma, and C_n against C_g) "is filed as active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md". That file does not exist: the write was reverted (dispatcher alarm, 2026-12-14T12:07:20, job ...E9R.u1.u3_draft_31df), and no other file in active/inbox carries the request. The note closes a task on the statement that its remaining why is on record; signed as it is, end state (b) would have no follow-up and a record saying it has one. The E9R.u1 closed (L30) and knowledge (L79) audits of 12:10 found the same missing file.
+Minimal fix (no run): replace L30's first sentence. Either name a request file that exists, or state that the request is not filed (reverted), give the question in the note (what sets Gamma, and C_n against C_g; facts DF103; T1, T2) and have it filed by a job whose write set allows active/inbox.
+
+## Rows
+- R-H00 PASS: the decision (which contract carries the end state) and its precision are stated; effort small.
+- R-H0a to c PASS: Needed? block present; answers agree with THEORY 2.8, DF103, closed/INDEX OH2/OH3.
+- R-H5 PASS, R-S3 PASS (above). R-H14 PASS (no movement back). R-H13 PASS with the file claim excepted (above).
+- R-H6, R-H8, R-H10 N/A: no design, run or code.
+
+## Non-blocking
+- L27: the knowledge and closed audits of E9R.u1 revision 1 have since passed (records/pipeline/E9R.u1/audit_*_c8a1ba69.json), so the condition is met.
+- When E9R.u1's end state is recorded, the knowledge/SUMMARY.md L81 bullet is rewritten to say (b) and to end with a REQUESTED file that exists and asks the Gamma / C_n question.
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | Signed; the task closes as covered by E9R.u1.
