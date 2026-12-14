@@ -501,3 +501,43 @@ Findings for the code auditor (none is a theory must; none moves a decision quan
 - The pin is CE, seed 5, K 600. pool_md5 hashes tokens only (bso.py L73–L76). D1 is CE seed 5, so it applies as is.
 R-H1b: PASS (d1_scale.py 6143fa07, bso.py 9b09d4b0, run_d1.sh 4835f7d4: every quantity of rev 2.7 L79–L84 is computed at the flag item (iv) requires; POOL md5 checked before the replay with the column-0 INVESTIGATE line; flags restored on every path). Musts: none. R-H7 (L460) unchanged: d1_scale and d1_ehat wait for the code sign, the install and d1_repro bitwise.
 QUOTE: bs_optimizer/theory/ESTIMATORS.md | An inexact reference solve makes the computed ratio too small, i.e. it errs toward accepting the direction.
+
+## Theory audit of D1 rev 2.7, contract 41ee190f, under the current theory (theory expert fork, job 20261213-204308_D1_audit_40dc)
+HEAD: 3db1f43 at dispatch (the repository has moved on since).
+
+Version audited: md5 41ee190f68f8c6aa795a3842546ca5af, the text at a1e6cab~1, read through the diff against the file on disk. The file on disk is now md5 44052316d1a90c49f785e0e27568ba36 (a1e6cab: RUN PLAN L109-L120 and its CHANGES entry). Lines L1-L108 are identical in both. That later revision is NOT covered by this section. No SIGN line is written: note_lint compares a SIGN line's md5 with the file on disk, and theory's SIGN lines on 41ee190f are already above (tm5, 2026-12-01 delta audit).
+
+### RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: the cap is the labelled estimate of R's edge; the order-1 scale is called a stand-in and a truncation, never the theory's step.
+- L22 "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." The block solves project onto range(G_mu). The kernel is at theta_k: a truncation, D1's object is not the best step.
+- L23 "The metric is the expected loss on all the data." Readouts are on a held-out set F, a stand-in for it.
+- L191 "Anything about more than one step or about the final loss." Obeyed: MF3's end/floor motivates the question only; no branch reads an end loss.
+
+### R-H0p on the whole contract: PASS
+Arms, rules (1)-(2) and the routes claim one-step facts about named stand-ins (eta*_B, eta*_m, eta*_D, c^2_op on block mu) at one state each. No cap option, no bar, no estimate called R, no partial sum called the result. d_ref and d_m are CG iterates of the order-1 model, never called the best step. Branch (a) asks for a further contract, not a design adoption.
+
+### Items
+R-H0 PASS: Decision block and Needed? block present, with the three answers.
+R-H0a is PARTLY_ANSWERED, as before. The theory gives the order-1 scale along u for a given (g, G) (theory/THEORY.md Theorem 2.4) and the kept fraction (Theorem 2.5). It does not give the line optimum along Muon's step on the real loss, the value of c^2_op, or any statement on the polar map. One exact remark that bears on the reading: on the Muon group, m^Mu is the matrix the polar step acts on, so -m^Mu . u there is the learning rate times a sum of nuclear norms (up to the Newton-Schulz approximation) and is positive whatever the data gradient says. eta*_B and eta*_m are therefore self-projection readings; eta*_D is the arm with an independent numerator.
+R-H1 PASS: each object is named with its stand-in mark. R-H1b: the rev 2.7 TF32 code is not installed (bench/d1_scale.py 5227b20f); the staged set was traced above (code_r01). d1_repro, d1_scale, d1_ehat wait for that install.
+R-H2, R-H2a PASS: rho_hat_32 is labelled an estimate; the band rule and resolvability follow theory/THEORY.md section 8 (the contract cites it as ESTIMATORS E12; theory/history/ID_MAP.md maps the ids). One wording gap on the floor, below.
+R-H3 PASS: order 1, block restriction, loss to order 2 and the CG iteration counts are stated.
+R-H6 PASS: the constants are disclosed; the one the theory has since marked unmeasured (1e-4 nat) cannot change a branch of rule (1) (finding 1).
+R-H7 PASS: the d1_repro misses are diagnosed and routed (above). D3's cap-set eta*_B on SOAP is explained (DF10), so no open result stops this run.
+R-H8 PASS: numeric predictions present; updated below for rule (1).
+R-H11 PASS: 1 seed, CE, single problem, preliminary. R-H14 PASS: no move.
+
+### Findings (all WORDING; none blocks; apply with the next structural revision or its audit round)
+1. L27 states the floor D_n >= 1e-4 nat (KG1) as part of E12 (d). theory/THEORY.md section 8(d) now has no default floor: a contract that still prints one labels it "[placeholder, no measured basis]", prints the verdict without it beside it, and reads a state where the two differ as indeterminate. Under rule (1) a state with 2 SE <= mean < 1e-4 is not resolvable either way, so the branch is the same.
+2. Stop markers (L122 on disk, same text in 41ee190f): a non-finite loss is labelled "left R or unclassified" and gets INVESTIGATE only when the scale is at most half of rho_hat_32. theory/THEORY.md Theorem 6.1 item 5 and class (ii): on this bench a non-finite loss after any finite real step comes from the arithmetic, inside or outside R. It should read "bug; INVESTIGATE" at every scale. In the installed code every stop marker already denies the pass line and gives a nonzero exit (bench/d1_scale.py L128, L909), so no result of such a run is used; only the label is wrong.
+3. eta*_B and eta*_m use m^Mu unprojected (theory/THEORY.md section 2.8: a right-hand side not computed at theta can leave range(G)). Label the two arms as self-projection stand-ins and, if code is touched anyway, print the share of m^Mu . u that lies on the known null directions. eta*_D is unaffected.
+4. Carried from the 2026-12-01 delta audit: the RUN PLAN's "1e-6 rel" is corrected on disk; nothing left of that item.
+
+### Prediction, rule (1) (fact-based, 1 seed; replaces tm5's rule (1) numbers for scoring; rule (2) and d1_repro unchanged)
+Basis: DF10 and DF6 (on SOAP CE the self-memory numerator gave cap-set scales that raised the F loss; an independent numerator did not) and the self-projection remark above. These are other optimizer directions, so the transfer to Muon is not derived.
+eta*_m / eta*_D = (m^Mu . u) / (g_D . u) > 2 at 4 or more of the 6 states: 70%.
+Rule (1): (u) 37%, (c) 32%, (a) 8%, (b-mem) 18%, (b-op) 5%.
+
+VERDICT: PASS
+DECISION: whether a Muon-direction design derives its scale by O4
+QUOTE: bs_optimizer/theory/THEORY.md | A contract that still prints a $10^{-4}$ floor prints it as "[placeholder, no measured basis]" beside a verdict without the floor
