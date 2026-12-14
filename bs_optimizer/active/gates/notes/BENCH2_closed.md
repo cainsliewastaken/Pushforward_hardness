@@ -134,3 +134,31 @@ Decision (i) is where to run; (ii) is reference settings. The "What the runs dec
 VERDICT: PASS
 QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | The sweeps are not run specs of this revision; they are added by a later revision of this task.
 DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
+
+# BENCH2 rev 4 (stage 1) — closed expert audit (dispatcher fork, job 20261214-023537_BENCH2_audit_8810), HEAD 8bf9eee, 2026-12-14
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH2.md, md5 05fd625bb73fb223cd50e83c70c62c14 (checked). Diff against rev 3 (56cc834d, commit 9507226 to 5884bd1) read: title; the b2_timing command gains two nvidia-smi queries (L39); the Records line (L42); "Changes from rev 3". No code file, rule, threshold or prediction changed.
+
+RULINGS: (best_step/BEST_STEP.md; L9, L24, L191 as quoted verbatim in the rev 3 note above)
+- Obeyed: the changed lines concern only what the timing run logs; no cap, R, best step, bar or end-loss claim.
+
+## First item (R-H0c), NOT_DONE_BEFORE
+- closed/INDEX.md read whole at HEAD: no closed or on-hold entry runs CIFAR-100, FineWeb-Edu or KS_var, and none records a GPU timing of these lines. CAL6 G5 (a second width) is not claimed.
+- No B2 run since rev 3: no b2_ line in $SCRATCH/hn_logs/node/done.txt, no bso_B2* folder.
+
+## R-H0p (whole contract): PASS
+Decision (i) is where the sweeps run, (ii) the reference settings; the published optimizers are reference points, not bars (L26). The rules under "What the runs decide" read wall times and pin equality only.
+
+## Row
+- R-H9 PASS. Nothing is closed; stages 2 and 3 are carried as open (L61-62).
+- R-H14 PASS. A new contract version answering a block (knowledge.1); no move back to an earlier directory.
+- R-H5 PASS. Lookups unchanged and accurate on the record; the difference from rev 3 is stated (L75).
+- R-H1 PASS. The queries list every GPU and every compute process with its GPU uuid, and sweepB2.sh L88 writes the used GPU's uuid to provenance_timing.txt, so the Records line's statement can be derived from the logs. It is a reading before the run, and is stated as such.
+- R-H3 PASS. R-H4 PASS (no tuned baseline is claimed at this stage). R-H11 PASS (one seed, used only for reproduction and timing).
+
+## Non-blocking (carried from rev 3, unchanged text)
+- W1: stages 2 and 3 exist only in contract prose (L11, L61). The stage 2 revision needs a follow-up triggered by "label b2_timing exists", or the task can read DONE with that gap open (CHARTER L117).
+- W2: L46 "an upper count of 75 lines" is not an upper count (sweepB2_pool.py allows more edge rounds); read it as a planning estimate and state the sweep's time with its own margin in the stage 2 revision.
+
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | The sweeps are not run specs of this revision; they are added by a later revision of this task.
+DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
