@@ -1,0 +1,22 @@
+{
+ "task": "q1.r1.u3.m1.u1.m1",
+ "contract_md5": "1b887ec62719b521e84d7677ad69d5e6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.u1.m1.md:64",
+   "problem": "'Tried before: none' names nothing consulted; the fact and run row should name the active neighbours q1.r1.u3.m1, q1.r1.u3.u1 and E9R.u1 so their end states are read together.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.u1.m1.md:26",
+   "problem": "E's denominator |g^rest|^2 also differs between the runs, so a carrying delta_E can come from a smaller gradient on the other weights; the fact should quote the two delta terms of E before naming the why-task.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-130130_q1.r1.u3.m1.u1.m1_audit_8f86",
+ "head": "085fde55",
+ "time": "2026-12-14T13:07:38",
+ "role": "closed"
+}
