@@ -1,0 +1,22 @@
+{
+ "task": "LSORD.u1",
+ "contract_md5": "c4c9d5f546cba8f222d8bfbf78b59ca2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:52",
+   "problem": "Wording: the saved arm times are 38.8 to 45.5 s, not 40-46 s.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:60",
+   "problem": "Wording: the closed/INDEX.md line is a separate closed job (OWED, L70), so it cannot be promised for the state-change commit; its record column should name a path that survives the theory inbox merge, with the R23 request beside it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-035204_LSORD.u1_audit_8a59",
+ "head": "3d5dd19",
+ "time": "2026-12-14T03:55:21",
+ "role": "closed"
+}
