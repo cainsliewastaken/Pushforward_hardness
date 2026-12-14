@@ -1,0 +1,92 @@
+{
+ "item": "mop_diag_ce",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF109",
+   "values": [
+    {
+     "name": "identity state-mean dL_F",
+     "value": "0.000745729",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:76"
+    },
+    {
+     "name": "diag-32 state-mean dL_F",
+     "value": "-3.86783e-05",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:77"
+    },
+    {
+     "name": "kron-32 state-mean dL_F",
+     "value": "3.67867e-05",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:78"
+    },
+    {
+     "name": "diag-L state-mean dL_F",
+     "value": "0.00137632",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:79"
+    },
+    {
+     "name": "kron-L state-mean dL_F",
+     "value": "0.000327494",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:80"
+    },
+    {
+     "name": "diag-L minus identity",
+     "value": "0.000630588",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:81"
+    },
+    {
+     "name": "kron-L minus identity",
+     "value": "-0.000418235",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:82"
+    },
+    {
+     "name": "outcome diag",
+     "value": "(E)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:83"
+    },
+    {
+     "name": "outcome kron",
+     "value": "(C)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:84"
+    },
+    {
+     "name": "MOPD_DRATIO_MED",
+     "value": "5.02117e+07",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:94"
+    },
+    {
+     "name": "MOPD_REPRO_MAX",
+     "value": "0",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:95"
+    },
+    {
+     "name": "MOPD_NBACK_L",
+     "value": "0",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:96"
+    },
+    {
+     "name": "MOPD_NBELOW_L",
+     "value": "1",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:97"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does the undamped Kronecker operator still lower the one-step CE F loss less than the identity operator when its statistics come from 1024 sequences (0.000327494 against 0.000745729), while the diagonal from the same set, which keeps less of G's structure, is above identity (0.00137632)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Whether the cause is the Kronecker factorisation itself, the missing shrinkage or damping (short-rank factors, pseudo-inverse), the remaining estimate error at 1024 sequences, or the older-weights gradient (SOAP's first moment). A1.u1 decided only the CG-64 question from saved output, and OH4 concerns a diagonal model of SOAP's step.",
+   "opened": "A1.u2.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-111829_A1.u2_fact_bc67",
+ "head": "213ae5d0",
+ "time": "2026-12-14T12:28:13",
+ "task": "A1.u2"
+}
