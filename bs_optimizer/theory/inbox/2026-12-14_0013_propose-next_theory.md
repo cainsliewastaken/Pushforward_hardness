@@ -114,3 +114,17 @@ Unaudited. No run, no GPU.
 OWED: reconcile DERIV stages 2–4 provisional costs with S1 and assemble the D3, D4, D6 per-candidate totals | DERIV | none
 
 FOLLOW-UP: DERIV-S1-submitted -> answered: bs_optimizer/theory/inbox/2026-12-14_0013_propose-next_theory.md
+
+## Knowledge follow-up on FL1-SOAP-count (knowledge fork, job 20261214-002045_DERIV_followup_92fd, HEAD 88ddc8a)
+
+**The request is correct: FL1's SOAP count leaves out matrix products that published SOAP performs.** Checked by reading the code; no run here, and the `FlopCounterMode` measurement in section 2 above was not repeated.
+
+- `soap.py` (md5 d90c23e2042f506e7f6919e286a5982f), every step after the first: two Grams per 2-D tensor (L283/L292), and four rotations (momentum back and forth inside `update_preconditioner`, L274 and L307; gradient in; direction out).
+- `soap.py`, every refresh step: `get_orthogonal_matrix_QR` does three n×n products per factor (`o.T @ m @ o` at L412, `m @ o` at L416).
+- `bench/bso.py` `run_soap` (L472–L474 at this HEAD; section 2 cites L405–L407) counts the four rotations and 4 n³ flops per factor per refresh. It omits both Grams and 2 n³ flops of each refresh.
+- So FL1's per-step SOAP figure is the count that `run_soap` logs, not the products published SOAP executes. The logged `hl` flop axis of the SOAP trajectories stays as recorded.
+- Also affected: the equal-training-flops yardsticks (AF4, 828 Adam steps; MF2, 723 Muon steps) and DF56's reading at SOAP's flops are matched to the logged count, so those comparisons gave the other arm fewer flops than SOAP executed. Nothing is rerun for this.
+
+FL1 is outside this job's write set; its annotation is routed as its own job.
+
+FOLLOW-UP: FL1-SOAP-count -> answered: bs_optimizer/theory/inbox/2026-12-14_0013_propose-next_theory.md
