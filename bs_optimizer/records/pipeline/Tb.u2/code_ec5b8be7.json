@@ -1,0 +1,18 @@
+{
+ "task": "Tb.u2",
+ "dir": "held/Tb.u2/code_r01/",
+ "install": [
+  {
+   "file": "tb_u2_ritz.py",
+   "to": "bs_optimizer/bench/tb_u2_ritz.py"
+  },
+  {
+   "file": "run_tbu2.sh",
+   "to": "bs_optimizer/bench/run_tbu2.sh"
+  }
+ ],
+ "job": "20261214-024029_Tb.u2_code_5e9b",
+ "head": "8d3b3c3",
+ "time": "2026-12-14T02:46:52",
+ "role": "code"
+}
