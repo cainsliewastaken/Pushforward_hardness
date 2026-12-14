@@ -1,0 +1,32 @@
+{
+ "task": "LSORD.u3",
+ "contract_md5": "7fcf1242ad18d708ae1746918a4cdc42",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:17",
+   "problem": "No '## Lookups' section (WORKER_GUIDE \u00a74; R-H5: present and accurate, else FAIL). Add one: theory relied on (Theorem 2.4, 2.6 with its cross-entropy caveat, Prop 5.11, 5.13, 5.13a, \u00a78, \u00a76); facts used (DF24, DF49, DF50, DF69, DF79, DF82, F21); assets reused (states_ce files, lsord_onestep harness) and produced ($SCRATCH/hn_logs/bso_LSORD/ce_r2/ lsord_ce.json and .pt); tried before (OH1, LSORD.u1 on hold, LSORD.u2); movement history (LSORD -> LSORD.u3, no loop).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:18",
+   "problem": "Line cites off, in the text and the record's cites: THEORY.md:719 is the LSORD.u1 open-cause bullet, Proposition 5.13 is at L708; THEORY.md:933 is blank, row O4-a/b is at L922.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:61",
+   "problem": "R-H8 asks cost in flops and wall time; only wall time and memory are given. Point at the parent's counts.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:58",
+   "problem": "No CE smoke: the CE code after check E1 has never executed; a fault there costs this run and its label. E1 itself fails within seconds, and LSORD's audit accepted the same.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-061659_LSORD.u3_audit_12bb",
+ "head": "31e3f60a",
+ "time": "2026-12-14T06:20:41",
+ "role": "active"
+}
