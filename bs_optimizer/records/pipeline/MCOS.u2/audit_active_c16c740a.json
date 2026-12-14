@@ -1,0 +1,37 @@
+{
+ "task": "MCOS.u2",
+ "contract_md5": "c16c740ae281053b70e97c0042c3f573",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:33",
+   "problem": "sd(a) is given as 0.05, 0.06, 0.08 and the negative past share as 1.0-1.6 sd below 0, 'not resolved'. These come from MCOS.u1's superseded first draft. The saved output gives sd(a) = sqrt(S2*n)*SE_S/(2S) = 0.033, 0.030, 0.031 at k=105, 150, 305, so the past share is 2.3-2.6 sd below 0. Fix the numbers and the heading, and revisit 'add nothing along g' on line 32.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:24",
+   "problem": "1-C_j is called Theorem 3.2's transport term summed over j steps. Theorem 3.2 is the one-step change of the prior's loss gradient (posterior-mean residual), not of the true mean gradient used here. State it by the fundamental theorem of calculus on the true mean loss, name Theorem 3.2 only as the prior's counterpart, and say g is the true mean gradient (same finding as on MCOS.m1).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:18",
+   "problem": "knowledge/SUMMARY.md:123 carries this question as REQUESTED R20, and DF81.md:29 is the c/S row the table repeats. Neither is cited.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:46",
+   "problem": "A step at its line minimum removes the gradient only along that step's direction. It does not follow that earlier gradients' components along the current gradient vanish. Limit the sentence to that direction.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:60",
+   "problem": "The merge text's 'not a premise a design may take' reads as a general rule, but it rests on one seed of one trajectory, and a = 0.48 at k=585. Say 'is not taken from these states'.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-061505_MCOS.u2_audit_e468",
+ "head": "1f2d4d5c",
+ "time": "2026-12-14T06:18:26",
+ "role": "active"
+}
