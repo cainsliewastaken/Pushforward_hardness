@@ -1,64 +1,13 @@
 {
  "item": "tb_smoke_mse",
- "outcome": "fact",
- "facts": [
-  {
-   "id": "DF65",
-   "values": [
-    {
-     "name": "dec(d) at s=1, smoke F",
-     "value": "2.267948e-01",
-     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:60"
-    },
-    {
-     "name": "share_mu",
-     "value": "1.7979",
-     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:60"
-    },
-    {
-     "name": "share_a",
-     "value": "1.5527",
-     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:60"
-    },
-    {
-     "name": "s_line d",
-     "value": "0.5822",
-     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:63"
-    },
-    {
-     "name": "s_line d_mu",
-     "value": "1.601",
-     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:64"
-    },
-    {
-     "name": "s_line d_a",
-     "value": "0.5469",
-     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:65"
-    }
-   ]
-  }
- ],
- "existing": null,
- "reason": null,
- "differences": [
-  {
-   "question": "Why is tuned Muon's s = 1 step at state 150 longer than the line optimum of the whole step and of its aux part, but shorter than that of its Muon part, on both losses (MSE s_line d 0.5822, d_a 0.5469, d_mu 1.601; CE twin DF28)?",
-   "cover": "partial",
-   "task": "Tb",
-   "uncovered": "Tb measures s_line and shares at full size at k = 150 and 500 but tests no cause, and does not relate the one-step overshoot to Muon's tuned aux rate or end loss (R8/R11). Smoke, 1 seed: confirm at full size before acting on it.",
-   "opened": "Tb.u1"
-  },
-  {
-   "question": "Why do the block-restricted order-1 rays converge by 250 iterations on MSE (change 0.078 for r_mu) but not on CE (0.53, 0.45)?",
-   "cover": "partial",
-   "task": "Tb",
-   "uncovered": "Tb labels ray convergence at full size on both losses but does not test the cause (theory's near-null-tail reading, gap G2, routed to active).",
-   "opened": "Tb.u2"
-  }
- ],
+ "outcome": "not_new",
+ "facts": [],
+ "existing": "DF65",
+ "reason": "DF65 already records this run (job 20261214-021632_NONE_fact_dbdf, commit 4d4bfc2), with its INDEX.md line and ASSETS.md row; that job's record already filed the unexplained differences, so none are repeated here",
+ "differences": [],
  "bears_on_closed": [],
- "job": "20261214-021632_NONE_fact_dbdf",
+ "job": "20261214-021632_NONE_fact_9e3b",
  "head": "9b6b2b7",
- "time": "2026-12-14T02:24:00",
+ "time": "2026-12-14T02:25:27",
  "task": "NONE"
 }
