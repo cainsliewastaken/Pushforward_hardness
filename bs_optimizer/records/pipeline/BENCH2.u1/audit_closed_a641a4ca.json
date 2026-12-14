@@ -1,0 +1,22 @@
+{
+ "task": "BENCH2.u1",
+ "contract_md5": "a641a4caa6480a4e8b9a172b403758c5",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BENCH2.u1.md:47",
+   "problem": "'closes as decided' is a refusal to measure with revive T1/T2, not a CHARTER section 8 closure; closed/INDEX.md should carry it as on hold (not closed) in the commit that changes the task's state. T2 is likeliest to be met at the lm sweep.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BENCH2.u1.md:47",
+   "problem": "The gap 'stays recorded as open' in F26 and records/facts/b2_timing.json, but knowledge/SUMMARY.md 'Unexplained differences' has no bullet for it (R-H15, knowledge role).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-104749_BENCH2.u1_audit_cc3b",
+ "head": "8dcc01bb",
+ "time": "2026-12-14T11:00:33",
+ "role": "closed"
+}
