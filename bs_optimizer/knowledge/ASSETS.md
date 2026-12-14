@@ -32,8 +32,9 @@ One row per reusable product a run left. Check here (and in approved contracts) 
 | `$SCRATCH/hn_logs/held/oh1/v3/dbg/t7*.log`, `t3c*.log` | CPU debug logs giving CE floors 1.7920 and 1.8440 | CE, seed 5, CPU | — | header |
 | `bso_A1Tasym_check/` | A1-T-asym check (check.json, pred.json; position-0 functions and ρ̂) | CE, seed 5, θ_150 | A1Tasym_check | DF57, KG2 |
 | `$SCRATCH/hn_logs/held/admins/theory5/E9_spotcheck/` (`e9_spotcheck.py`, `e9_spotcheck_output.txt`) | CPU float64 spot-check script and output: range(G) projection of m, g_D, corner c, corner d with the installed projector (`bench/a1late.py` L323–L393); gauge residuals, LayerNorm cosines, removed norm shares | CE, seed 5, rate 0.025, θ_150 | (no run id in fact) | F23 |
-| `$SCRATCH/hn_logs/bso_B2_repro_pins/{cls,lm,dyn}_NVIDIA_A100-PCIE-40GB.pin` | BENCH2 reproduction pins (end held-out value, GPU, bench2.py md5, log md5); self-pinned, not yet reproduced; valid for that GPU name only | CIFAR-100 (CE), FineWeb-Edu (CE), KS_var (MSE); seed 5, SOAP 0.003, K = 30 | b2_pin | F24 |
+| `$SCRATCH/hn_logs/bso_B2_repro_pins/{cls,lm,dyn}_NVIDIA_A100-PCIE-40GB.pin` | BENCH2 reproduction pins (end held-out value, GPU, bench2.py md5, log md5); set by b2_pin, matched once by b2_repro on the same GPU; valid for that GPU name only | CIFAR-100 (CE), FineWeb-Edu (CE), KS_var (MSE); seed 5, SOAP 0.003, K = 30 | b2_pin | F24, F25 |
 | `$SCRATCH/hn_logs/bso_B2_{cls,lm,dyn}/repro/2026-12-14_*/` (repro.log, repro.json, provenance.txt) | SOAP 30-step lines: held-out at steps 0 and 30, flops, F/step, s/step, SETTINGS with data-file md5s; no state saved | as above | b2_pin | F24 |
+| `$SCRATCH/hn_logs/bso_B2_{cls,lm,dyn}/repro/2026-12-14_13*/` (repro.log, repro.json, provenance.txt) and node log `$SCRATCH/hn_logs/node/b2_repro.log` | the second run of the three SOAP 30-step lines, compared with the pins; no state saved | as above | b2_repro | F25 |
 
 ## Adam and Muon (facts AF, MF)
 

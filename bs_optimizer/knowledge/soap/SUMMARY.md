@@ -1,10 +1,10 @@
 # SOAP: summary (regenerated from the facts (`knowledge/facts/`, `Area: soap`) by the knowledge admin, 2026-11-30)
 
-Use this page to find things; take every number from the fact it cites [F1c, F16]. Every fact here except F24 is on one problem (the set-up facts FL1 and KG1–KG3 are in `knowledge/setup/SUMMARY.md`): one synthetic bench, CE and MSE as two losses on it; the flop convention is fact FL1 in `knowledge/facts/FL1.md` [F1c, FL1, F24].
+Use this page to find things; take every number from the fact it cites [F1c, F16]. Every fact here except F24 and F25 is on one problem (the set-up facts FL1 and KG1–KG3 are in `knowledge/setup/SUMMARY.md`): one synthetic bench, CE and MSE as two losses on it; the flop convention is fact FL1 in `knowledge/facts/FL1.md` [F1c, FL1, F24, F25].
 
 ## Other problems (BENCH2 pins; preliminary, not tuned)
 
-- On CIFAR-100, FineWeb-Edu and KS_var, published SOAP at the untuned rate 0.003 ran 30 steps (seed 5): held-out 4.508384, 8.372066 and 23.720036, set as reproduction pins that no second run has matched yet; these are not tuned references [F24].
+- On CIFAR-100, FineWeb-Edu and KS_var, published SOAP at the untuned rate 0.003 ran 30 steps (seed 5): held-out 4.508384, 8.372066 and 23.720036, set as reproduction pins; these are not tuned references [F24]. A second run on the same GPU matched all three, 4.508384, 8.372066 and 23.720036 [F25].
 
 ## What it is and what it does on the bench
 
