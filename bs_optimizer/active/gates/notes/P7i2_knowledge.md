@@ -214,3 +214,34 @@ INDEX.md and ASSETS.md read whole by the expert this fork holds. Opened: DF5, DF
 
 ## Owed in the knowledge directory (not a contract finding)
 - ASSETS.md planned rows for bso_P7i2/solve_k400_t6 and _t3 still name rev 1.7 and "running" and do not list the saved vectors.
+
+---
+
+# P7i2 (contract of 2026-12-14, closed from saved output): knowledge audit (dispatcher fork of the knowledge expert, job 20261214-050422_P7i2_audit_8fdf, HEAD 2100031)
+Contract: bs_optimizer/active/inbox/2026-12-14_P7i2.md, contract_md5 3dfcbaa937eabfc0fa1ad187d702808d (md5sum checked). No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7i2.md | A revised P7i2 run would make the same product a second time (R-H0b: one run).
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: u_L with δ is a labelled stand-in [truncation: δ, tol], ê an order-1 readout, the rounds a named truncation; no value is read as ê(L).
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: one state, no end-loss claim.
+
+## First item, R-H0b: PARTLY_MEASURED, the contract's answer holds (PASS)
+- INDEX.md and ASSETS.md read by the expert this fork holds, DF62-DF76 re-read at HEAD by grep. DF72 and DF5 opened: no knowledge fact holds ê(L) at k = 400 with a converged or direct projection.
+- DF72 is this run. Its ladder (L = 5: 0.688 / 0.556 / 0.422 / 0.327; L = 10: 0.887 / 0.843 / 0.793 / 0.734; gaps 0.095 / 0.059) matches the Result section. results.json md5 37a5580d7759d792eb486e3fa98f4108 checked on disk; u6, gbar6, gbar200 per lag and d_k400.pt are in out/tensors.
+- No further run here, so no product is remade. The open reading is P7i2.m1's, which reuses these vectors.
+- Cause of exit 5: node log L53 PROVENANCE CHANGED, done.txt exit=5; git diff 85244040..3d5dd19 over bench/ touches only d4_gain_split.py, d4_onestep.py, e9ru1_mem.py, as DF72 says.
+
+## Other rows
+- R-H0p PASS: an unresolved reading is stated as unresolved; 200-round values are "neither limits nor bounds"; the MISS-ROUTED line of Decision is withdrawn for its own stated reason.
+- R-H0b+ PASS. R-H2 PASS (no R or rho reading enters). R-H11 PASS with W3. R-H12 PASS (run folder, md5, both commits through DF72). R-H14 PASS (no directory move). R-H15 N/A (no comparison between optimizers). R-S1 PASS. R-S2 PASS.
+
+## Wording (non-blocking)
+- W1, L19: "The leftover's effect on ê is not measured" is stale at k = 400: DF72 has |ê_200 − ê_6| = 0.361 at L = 5 and 0.153 at L = 10. Say "at k = 500".
+- W2, L74: Lookups still says the task produces bso_P7i2/…_t3, which L60 withdraws.
+- W3, L62-L66: the Result section reports values without "1 seed, 1 state, preliminary" (carried at L33 and in DF72).
+
+## Owed in the knowledge directory (not a contract finding)
+OWED: drop the planned ASSETS.md row of bso_P7i2/solve_k400_t3 (withdrawn) and re-point the two P7i2 covers of knowledge/SUMMARY.md "Unexplained differences" to P7i2.m1 | knowledge | none
