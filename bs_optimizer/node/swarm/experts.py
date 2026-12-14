@@ -20,7 +20,9 @@ startup_check()  called by `swarm dispatcher-start`: no experts at all -> make a
                 experts -> ONE owner-queue item listing each (age, model, context size, rule-file md5 match,
                 calibration) asking reuse or new per role; roles with no expert get a fresh one.  The dispatcher
                 launches no fork for an unanswered role.  Answers: `swarm experts --prompt n theory=new closed=reuse`
-                and `rest=new` for every unanswered role.  The question is posted at every start; never skipped,
+                and `rest=new` for every unanswered role.  Since 2026-12-13 (owner: "the experts have nothing to do
+                with startup") the question is off: existing experts are kept, only missing ones are made;
+                SWARM_EXPERTS_ASK=1 restores it.  With it on, the question is posted at every start; never skipped,
                 except for a role whose fresh build (MAKE_KINDS jobs) is still pending or running: that role was
                 already answered 'new', and asking again would queue a second build (owner 2026-12-13: "Yes, do that"
                 to keeping the earlier answer across a dispatcher restart).
@@ -219,18 +221,30 @@ def grade_job(job):
         ok = verdict == "PASS"
         why = "no recorded result of a current expert on these cases: the grader's decision %s" % verdict
     score = "%d/%d" % (nm, len(new))
+    if not ok and cur is None:
+        rev = reviewable(out)
+        if rev:
+            return queue_review(job, role, cand, cases, outp, rp, rev, nm, len(new))
     C.append_jsonl(C.p("calib", "results.jsonl"), {"time": C.now(), "role": role, "expert": cand, "answer_job": f["item"],
                                                     "cases": cases, "verdict": verdict, "out": outp, "candidate": True,
                                                     "decision": "PASS" if ok else "FAIL", "why": why})
     if not ok:
         C.owner_item("expert_fail", "MAKE-EXPERT %s FAILED (%s): ROSTER unchanged, the current expert stays. %s" % (role, score, why), "expfail:%s" % cand)
         return "ok", "FAIL: " + why
+    return promote(job, role, cand, score, why, f.get("model"), cases)
+
+
+def promote(job, role, cand, score, why, model_f=None, cases=None):
+    """Point ROSTER at a candidate that passed; the old session is kept as retired."""
+    import swarmd
+    r = C.read_json(roster_path(), {}) or {}
+    old_sid = entry_sid(role, role_entry(r, role))
     model, size, _ = session_info(cand)
     e = role_entry(r, role)
     if old_sid:
         r.setdefault("retired_experts", []).append({"role": role, "session": old_sid, "retired": C.iso(), "replaced_by": cand})
     new_e = dict(e)
-    new_e.update({"model": f.get("model") or model or "default", "made": C.iso(), "rule_md5s": rule_md5s(role),
+    new_e.update({"model": model_f or model or "default", "made": C.iso(), "rule_md5s": rule_md5s(role),
                   "context_tokens": size, "calib_score": score, "expert_status": "PASS %s (make-expert, %s)" % (score, C.iso()[:10])})
     if role == "coordinator":
         new_e["session"] = cand
@@ -245,6 +259,55 @@ def grade_job(job):
     C.owner_item("expert_made", "EXPERT MADE %s: %s (model %s, %s, context %s tokens); old %s kept as retired" % (
         role, cand[:8], new_e["model"], score, size, (old_sid or "none")[:8]), "expmade:%s" % cand)
     return ("ok", "PASS: " + why) if c is True else ("error", "ROSTER commit refused: %s" % c)
+
+
+# 2026-12-13 (owner: "we need to fix the calibration ... something you can solve without asking me"): the old experts
+# passed "with review" -- a reviewer accepted findings present in substance -- but a candidate with no recorded result
+# of the current expert was failed by the pattern grader alone.  When every counted non-MATCH item is of the form
+# 'verdict right; <finding> absent / not named', one review fork of the coordinator expert decides them; a wrong
+# verdict, an over-block or an unparsed answer still fails at once.
+REVIEWABLE = re.compile(r"^(\S+)\s+MISS\s+relay line \d+: verdict right;", re.M)
+COUNTED_BAD = re.compile(r"^(\S+)\s+(?:MISS|UNPARSED|REVIEW)\s+(?!OFF-ROLE)", re.M)
+
+
+def reviewable(out):
+    """The items to review, or [] when any counted miss is not of the 'verdict right' kind."""
+    bad = [m.group(1) for m in COUNTED_BAD.finditer(out)]
+    rev = [m.group(1) for m in REVIEWABLE.finditer(out)]
+    return rev if bad and sorted(bad) == sorted(rev) else []
+
+
+def queue_review(job, role, cand, cases, outp, rp, items, nm, total):
+    j = Q.make("coordinator", "calib_review", source="calib_req:review-%s" % cand,
+               fields={"tested": role, "candidate": cand, "items": " ".join(items), "grade": outp, "relay": rp,
+                       "keys": keys_path(), "cases": cases, "matched": nm, "total": total, "grade_job": job["id"],
+                       "model": job["fields"].get("model", "")}, read=[], write=[])
+    ok, why = Q.enqueue(j)
+    if not ok:
+        C.alarm("experts", "calibration review for %s %s refused: %s" % (role, cand[:8], why))
+        return "error", "review job refused: %s" % why
+    C.append_jsonl(C.p("calib", "results.jsonl"), {"time": C.now(), "role": role, "expert": cand, "cases": cases,
+                                                    "out": outp, "candidate": True, "decision": "REVIEW",
+                                                    "why": "%d items to review" % len(items)})
+    return "ok", "REVIEW: %d items queued for the coordinator expert (%s)" % (len(items), j["id"])
+
+
+def review_done(job, text):
+    """The review's ACCEPT/REJECT lines decide: all accepted -> promote; any rejected -> FAIL, ROSTER unchanged."""
+    f = job["fields"]
+    role, cand, items = f["tested"], f["candidate"], f["items"].split()
+    dec = dict((m.group(2), m.group(1)) for m in re.finditer(r"^(ACCEPT|REJECT) (\S+) \|", text, re.M))
+    rej = [i for i in items if dec.get(i) != "ACCEPT"]
+    score = "%d/%d" % (int(f["matched"]) + len(items) - len(rej), int(f["total"]))
+    why = "reviewed %d pattern misses: %d accepted%s" % (len(items), len(items) - len(rej), ", rejected %s" % rej if rej else "")
+    C.append_jsonl(C.p("calib", "results.jsonl"), {"time": C.now(), "role": role, "expert": cand, "cases": f["cases"],
+                                                    "out": f["grade"], "candidate": True, "decision": "FAIL" if rej else "PASS",
+                                                    "why": why, "review_job": job["id"]})
+    if rej:
+        C.owner_item("expert_fail", "MAKE-EXPERT %s FAILED (%s after review): ROSTER unchanged, the current expert stays. %s"
+                     % (role, score, why), "expfail:%s" % cand)
+        return "ok", "FAIL: " + why
+    return promote(job, role, cand, score + " after review", why, f.get("model"), f["cases"])
 
 
 def check_init(job):
@@ -291,6 +354,14 @@ def startup_check(prompt_n=0):
     for role in missing:
         if make(role, source="owner:%d" % prompt_n):
             made.append(role)
+    if old and os.environ.get("SWARM_EXPERTS_ASK") != "1":
+        # owner 2026-12-13: "why do the experts need to change? we changed the startup rules. the experts have nothing
+        # to do with startup" -- a start keeps every existing expert and asks nothing (replaces the 2026-12-07 default
+        # of new experts plus a question; SWARM_EXPERTS_ASK=1 brings the question back).  Replacing an expert is
+        # `swarm make-expert <role>`.
+        if os.path.exists(qpath()):
+            os.unlink(qpath())
+        return {"made": made, "asked": [], "kept": old, "building": sorted(building)}
     if not old:
         q = C.read_json(qpath(), None)
         if q and not (set(q.get("roles", [])) - set(q.get("answered", {}))):

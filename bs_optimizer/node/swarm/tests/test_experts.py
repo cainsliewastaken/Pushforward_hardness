@@ -14,7 +14,7 @@ keys = os.path.join(tmp, "keys.tsv")
 open(keys, "w").write("# keys\ncase\tpart\troles\tseries\tstatus\nPC1\t-\ttheory,knowledge,closed\tPC\tACTIVE\nPC2\t-\tknowledge,closed\tPC\tACTIVE\nPC3\t-\tknowledge\tPC\tUNCHECKED\nPC4\t-\tcoordinator,active,code\tPC\tACTIVE\n")
 os.environ["SWARM_KEYS"] = keys
 g = os.path.join(tmp, "grader.sh")
-open(g, "w").write('#!/bin/bash\nbad=0\nfor c in $(echo "$5" | tr , " "); do if grep -q "^$c OK" "$1"; then echo "$c        MATCH    ok"; else echo "$c        MISS     no"; bad=1; fi; done\n[ $bad = 0 ] && { echo "DECISION: PASS"; exit 0; }; echo "DECISION: FAIL"; exit 1\n'); os.chmod(g, 0o755)
+open(g, "w").write('#!/bin/bash\nbad=0\nfor c in $(echo "$5" | tr , " "); do if grep -q "^$c OK" "$1"; then echo "$c        MATCH    ok"; elif grep -q "^$c RIGHT" "$1"; then echo "$c        MISS     relay line 2: verdict right; required finding absent: /x/"; bad=1; else echo "$c        MISS     no"; bad=1; fi; done\n[ $bad = 0 ] && { echo "DECISION: PASS"; exit 0; }; echo "DECISION: FAIL"; exit 1\n'); os.chmod(g, 0o755)
 os.environ["SWARM_GRADER"] = g
 os.makedirs(os.path.join(R, SD, "audit_calibration"), exist_ok=True); os.makedirs(os.path.join(R, SD, "knowledge"), exist_ok=True)
 open(os.path.join(R, SD, "audit_calibration", "CASES_blind.md"), "w").write("PC1 x\nPC2 y\n")
@@ -53,6 +53,12 @@ fl = files_of("knowledge")
 T.ok(fl and not any("audit_calibration" in f or "calib_keys" in f or "KEY" in f for f in fl) and "%s/knowledge/SUMMARY.md" % SD in fl, "reading list: rule files + role dir, no calibration paths (%d files)" % len(fl))
 T.ok("%s/knowledge/RUNS.md" % SD not in fl, "index-first: knowledge reads its index files, not its records (RUNS.md left out)")
 T.ok(X.calib_set("knowledge")[0] == "PC1,PC2", "role's cases from keys.tsv, ACTIVE only (UNCHECKED left out)")
+# default since 2026-12-13: old experts are kept, no question, nothing built
+owner(0, "start the dispatcher")
+r = cli("dispatcher-start", "--prompt", "0")
+T.ok(r.returncode == 0 and not X.pending_roles() and not Q.jobs(None, "pending") and b"existing expert kept" in r.stdout,
+     "default start: existing experts kept, no question, no build (%s)" % r.stdout[-200:])
+os.environ["SWARM_EXPERTS_ASK"] = "1"     # the question machinery below (owner 2026-12-07), switched on
 # old experts -> one question, no forks for unanswered roles
 owner(1, "start the dispatcher")
 r = cli("dispatcher-start", "--prompt", "1")
@@ -123,6 +129,33 @@ TS.plan([])
 T.ok(cli("experts", "--prompt", "9", "rest=new").returncode == 0 and not X.pending_roles(), "rest=new answers the remaining roles")
 T.ok(len([x for x in Q.jobs(None, "pending") if x["kind"] == "expert_init"]) == len(set(C.ROLES) - {"knowledge", "theory", "closed"}), "rest=new queues a fresh expert for each unanswered role")
 for s_ in ("pending", "running"):
+    for x in Q.jobs(None, s_):
+        Q.move(x, s_, "failed", "cleanup", result={"state": "x"})
+# 2026-12-13 review step: only 'verdict right' pattern misses and no current result -> a coordinator-expert review decides
+T.ok(X.reviewable("A        MISS     relay line 2: verdict right; required finding absent: /x/\n") == ["A"], "a 'verdict right' miss is reviewable")
+T.ok(X.reviewable("A        MISS     relay line 2: verdict right; x\nB        MISS     relay line 3: verdict PASS (PASS); key expects BLOCK\n") == [],
+     "a wrong verdict beside it: no review, the candidate fails")
+T.ok(X.reviewable("A        UNPARSED relay line 2: no verdict word found\n") == [], "an unparsed answer: no review")
+sid_c = X.make("closed", source="owner:20")
+TS.plan([init_rule("closed"), {"match": "calibration. Answer", "result": "PC1 OK\nPC2 RIGHT"},
+         {"match": "calibration review", "result": "ACCEPT PC2 | the keyed defect, in other words"}])
+for _ in range(3):
+    TS.run_until_idle()
+calls = [json.loads(l) for l in open(os.environ["FAKE_PLAN"] + ".calls")]
+rv = [c for c in calls if "calibration review" in c["argv"][-1]]
+T.ok(rv and rv[-1]["argv"][rv[-1]["argv"].index("--resume") + 1] == EXP["coordinator"], "the review forks the coordinator expert, not the candidate")
+ro = json.load(open(X.roster_path()))
+T.ok(ro["roles"]["closed"]["expert_session"] == sid_c and "after review" in ro["roles"]["closed"]["calib_score"],
+     "all pattern misses accepted on review -> PASS, ROSTER points at the candidate (%s)" % ro["roles"]["closed"].get("calib_score"))
+sid_k = X.make("code", source="owner:21")
+TS.plan([init_rule("code"), {"match": "calibration. Answer", "result": "PC4 RIGHT"},
+         {"match": "calibration review", "result": "REJECT PC4 | names a different defect"}])
+for _ in range(3):
+    TS.run_until_idle()
+ro = json.load(open(X.roster_path()))
+T.ok(ro["roles"]["code"]["expert_session"] == EXP["code"] and any("FAILED" in i["text"] and "after review" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))),
+     "a rejected item on review -> FAIL, ROSTER unchanged")
+for s_ in ("pending", "running", "held"):
     for x in Q.jobs(None, s_):
         Q.move(x, s_, "failed", "cleanup", result={"state": "x"})
 # a role with no ACTIVE cases is not made (an expert that cannot be calibrated), and the owner is told

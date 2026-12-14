@@ -255,7 +255,8 @@ def start_job(job, kind_cmd):
         text = job["text"]
     job["_snap"] = dirty_snapshot(job)
     C.write_json(C.p("out", job["id"] + ".snapidx"), {"snap": job["_snap"], "t0": C.now()})
-    sid = job["fields"].get("candidate") or kind_cmd["expert"]      # make-expert: the new session
+    # make-expert: the new session; a calib_review names a candidate but forks the coordinator expert
+    sid = (job["fields"].get("candidate") if job["kind"] in ("expert_init", "calib_answer") else None) or kind_cmd["expert"]
     out = C.p("out", job["id"])
     if job["kind"] == "expert_init" and prior_success(job, sid):
         # 2026-12-13: the first live start's expert_init runs succeeded but were requeued as usage_limit (the 'credit'
@@ -547,6 +548,10 @@ def reap(job, others_write):
     if probs:
         _restore_writes(job)
         return finish(job, "bad_form", "form: " + "; ".join(probs)[:300], cost, probs)
+    if job["kind"] == "calib_review":
+        import experts
+        st, why = experts.review_done(job, text)
+        return finish(job, st, why, cost)
     if job["kind"] == "update":
         set_rstate(job["fields"]["expert"], ack=job["fields"]["head"], ack_time=C.now(), context_tokens=size)
         C.append_jsonl(C.p("expert_size.jsonl"), {"time": C.now(), "expert": job["fields"]["expert"], "role": job["role"],

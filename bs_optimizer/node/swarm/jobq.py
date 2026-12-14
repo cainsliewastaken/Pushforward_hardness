@@ -26,6 +26,7 @@ FORK_KINDS = {
     "index_row": "index_row", "update": "update_ack", "calib_case": "calib_case", "closed_audit": "audit_note",
     "owner_reply_record": "owner_reply_record", "machinery": "free_files", "propose_next": "propose_next",
     "housekeeping": "free_files", "calib_answer": "calib_relay", "expert_init": "expert_init",
+    "calib_review": "calib_review",
 }
 # Scripted kinds (r3 §2k.2): output fully determined by files; the dispatcher runs a script, never a fork.
 SCRIPTED_KINDS = {
@@ -64,6 +65,12 @@ TEMPLATES = {
                           "'  Context (generated): {context}'",
     "machinery": "Role {role}, HEAD {head}. Machinery job {item} into {target}. {quote}",
     "housekeeping": "Role {role}, HEAD {head}. Housekeeping {item}: {target}.",
+    "calib_review": "Role coordinator, calibration review of the {tested} candidate {candidate}. The grader marked "
+                    "these items 'verdict right' but did not find the keyed finding by pattern: {items}. For each, read "
+                    "its row in {keys}, the answer at the relay line named in {grade}, and the answer in {relay}. ACCEPT "
+                    "an item only if the keyed finding is present in substance (other wording or another rule item for "
+                    "the same defect counts; a different defect, or the verdict alone, does not). Reply one line per "
+                    "item and nothing else: 'ACCEPT <item> | <reason>' or 'REJECT <item> | <reason>'.",
     "calib_answer": "Role {role}, calibration. Answer only the cases {cases}. Their texts are in {cases_file}; read a "
                     "fixture file only where a case names it. Do not read, search or list "
                     "audit_calibration/CASES.md, LOG.md, FAILURES.md or results/, the git history of audit_calibration/, "
@@ -95,7 +102,8 @@ RESERVED_WRITE = [
 GENERATED = ("bs_optimizer/STATUS.json", "bs_optimizer/active/gates/ROSTER.json", "bs_optimizer/active/gates/ASSIGNMENTS.json",
              "bs_optimizer/AUDIT_LOG.md")
 READ_DENY = ["bs_optimizer/audit_calibration/", "held/calib_keys/", "memory/", ".claude/projects/"]
-READ_DENY_EXCEPT = {"bs_optimizer/audit_calibration/": {"calib_case", "calib_answer"}}
+READ_DENY_EXCEPT = {"bs_optimizer/audit_calibration/": {"calib_case", "calib_answer", "calib_review"},
+                    "held/calib_keys/": {"calib_review"}}
 # 2026-12-08 (owner: experts under test never see answers or past results): calib_answer reads only the blind case
 # files and fixtures; these are refused to it (guard.py enforces the same at tool-call time, in every mode).
 CALIB_ANSWER_DENY = ["bs_optimizer/audit_calibration/CASES.md", "bs_optimizer/audit_calibration/LOG.md",

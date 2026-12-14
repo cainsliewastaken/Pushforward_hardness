@@ -18,8 +18,8 @@ session, used once).  A refused command changes nothing, alarms and exits 3.
   swarm dispatcher-start --prompt n           start swarmd in tmux `swarmd` on login05
   swarm cutover M4|M5 --prompt n              M4: live for scripted jobs only; M5: all jobs, lean files removed
   swarm start --prompt n [role=reuse|new ...] the whole start from one owner prompt containing "start the swarm"
-                                              (owner 2026-12-13): dispatcher up if it is not, every expert question
-                                              answered (new unless the prompt names role=reuse), M4, and M5 by itself
+                                              (owner 2026-12-13): dispatcher up if it is not, existing experts kept
+                                              (owner 2026-12-13; new only where a role has none), M4, and M5 by itself
                                               once one job has run end to end
 Every call also runs the watchdog (prints DISPATCHER STALE <age> when the heartbeat is old).
 """
@@ -218,11 +218,13 @@ def main(argv):
                     out.append("EXPERTS: no expert yet, fresh build queued: %s" % ", ".join(res["made"]))
                 if res.get("building"):
                     out.append("EXPERTS: fresh build already in flight, not asked again: %s" % ", ".join(res["building"]))
+                if res.get("kept"):
+                    out.append("EXPERTS: existing expert kept: %s" % ", ".join(res["kept"]))
             else:
                 out.append("DISPATCHER already running")
             q = C.read_json(experts.qpath(), None)
             if q and set(q.get("roles", [])) - set(q.get("answered", {})):
-                why = experts.answer(choices + [("rest", "new")], int(n))
+                why = experts.answer(choices + [("rest", "reuse")], int(n))   # owner 2026-12-13: keep experts
                 if why:
                     return refuse("start: experts: %s" % why)
                 ans = sorted((C.read_json(experts.qpath(), {}) or {}).get("answered", {}).items())
@@ -275,6 +277,8 @@ def main(argv):
                     print("EXPERTS: old expert found, reuse or new asked in the owner queue: %s" % ", ".join(res["asked"]))
                 if res.get("building"):
                     print("EXPERTS: fresh build already in flight, not asked again: %s" % ", ".join(res["building"]))
+                if res.get("kept"):
+                    print("EXPERTS: existing expert kept: %s" % ", ".join(res["kept"]))
             return 0
     except O.BindError as e:
         return refuse("%s: %s" % (cmd, e))

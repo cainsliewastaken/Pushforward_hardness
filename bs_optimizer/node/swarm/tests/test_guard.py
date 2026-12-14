@@ -84,7 +84,12 @@ for name, tool, inp, want in (
         ("bash cat answers", "Bash", {"command": "cat %sCASES.md" % AC}, "deny-secret"),
         ("bash glob", "Bash", {"command": "head bs_optimizer/audit_calibration/*.md"}, "deny-secret"),
         ("git log", "Bash", {"command": "git log -p -- bs_optimizer/audit_calibration"}, "deny-secret"),
-        ("git show", "Bash", {"command": "git show HEAD~3:bs_optimizer/CHARTER.md"}, "deny-secret"),
+        ("git show file at a commit", "Bash", {"command": "git show 59e7adf:bs_optimizer/knowledge/soap/FACTS.md"}, "allow"),
+        ("cd then git show | sed", "Bash", {"command": "cd %s/bs_optimizer && git show 411ef0c:bs_optimizer/bench/rootR.py | sed -n 1,80p" % R}, "allow"),
+        ("git show a commit (message)", "Bash", {"command": "git show 59e7adf"}, "deny-secret"),
+        ("git show calibration file at a commit", "Bash", {"command": "git show HEAD~3:bs_optimizer/audit_calibration/CASES.md"}, "deny-secret"),
+        ("git show file then git log", "Bash", {"command": "git show HEAD~3:bs_optimizer/CHARTER.md; git log -3"}, "deny-secret"),
+        ("git show --stat", "Bash", {"command": "git show --stat HEAD~3"}, "deny-secret"),
         ("recursive grep of cwd", "Bash", {"command": "grep -rn ESC1 ."}, "deny-secret"),
         ("rg, no path", "Bash", {"command": "rg ESC13"}, "deny-secret"),
         ("keys", "Read", {"file_path": H + "/calib_keys/script/keys.tsv"}, "deny-secret")):

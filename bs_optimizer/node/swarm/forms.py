@@ -117,15 +117,20 @@ def awaiting_owner_fls(repo):
     return out
 
 
+# 2026-12-13: a calibration answer's verdict may be 'OWNER QUESTION' or name a request; it is graded, never routed,
+# so the outbound and request-prose checks do not apply (two coordinator batches were held on them).
+CALIB_FORMS = ("calib_relay", "calib_review")
+
+
 def validate(job, text, repo=None):
     repo = repo or C.repo()
     form = job["output"]
     text = text or ""
     probs = []
     items, bad = outbound(text)
-    if bad:
+    if bad and form not in CALIB_FORMS:
         probs.append(bad)
-    if REQUESTISH.search(OUTBOUND_RE.sub("", text)) and not items and form not in ("update_ack",):
+    if REQUESTISH.search(OUTBOUND_RE.sub("", text)) and not items and form not in ("update_ack",) + CALIB_FORMS:
         probs.append("request-like prose with an empty outbound block (CS12)")
     if any(w.endswith(("CHARTER.md", "SWARM_SETUP.md", "AUDIT_RUBRIC.md", "WORKER_GUIDE.md")) for w in job["write"]):
         for fl in awaiting_owner_fls(repo):
@@ -323,6 +328,13 @@ def f_calib_relay(job, text, repo, items):
     return []
 
 
+def f_calib_review(job, text, repo, items):
+    want = job["fields"].get("items", "").split()
+    got = set(re.findall(r"^(?:ACCEPT|REJECT) (\S+) \| \S", text, re.M))
+    miss = [w for w in want if w not in got]
+    return ["no 'ACCEPT|REJECT <item> | <reason>' line for %s" % miss] if miss else []
+
+
 def f_expert_init(job, text, repo, items):
     p = []
     if not re.search(r"^RESTATEMENT: %s \| \S.{20,}$" % re.escape(job["role"]), text, re.M):
@@ -337,7 +349,7 @@ def f_expert_init(job, text, repo, items):
 FORMS = {"expert_init": f_expert_init, "calib_relay": f_calib_relay, "followup": f_followup, "fact": f_fact, "audit_note": f_audit, "propose_next": f_propose, "update_ack": f_update,
          "owner_reply_record": f_owner_reply, "revise": f_revise, "index_row": f_index_row, "free_files": f_files,
          "contract": f_contract, "consolidate": f_consolidate, "score": f_score, "code_dir": f_code_dir,
-         "calib_case": f_calib}
+         "calib_case": f_calib, "calib_review": f_calib_review}
 
 
 if __name__ == "__main__":

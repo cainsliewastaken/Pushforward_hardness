@@ -42,9 +42,10 @@ def _scr():
 
 def denied_read(path, kind):
     p = path or ""
-    if "/held/calib_keys/" in p or p.startswith("held/calib_keys/") or re.search(r"(^|/)calib_keys(/|$)", p):
+    if ("/held/calib_keys/" in p or p.startswith("held/calib_keys/") or re.search(r"(^|/)calib_keys(/|$)", p)) \
+            and kind != "calib_review":
         return "read of held/calib_keys/** (keys)"
-    if re.search(r"audit_calibration(/|$|\s)", p) and kind not in ("calib_case", "calib_answer"):
+    if re.search(r"audit_calibration(/|$|\s)", p) and kind not in ("calib_case", "calib_answer", "calib_review"):
         return "read of audit_calibration/**"
     if kind == "calib_answer":
         m = re.search(r"audit_calibration(/.*)?$", p)
@@ -73,11 +74,32 @@ def _contains_calib(p):
     return full.startswith(q + "/") or CALIB_DIR.startswith(q.lstrip("./") + "/") or q.lstrip("./") in ("Pushforward_hardness",)
 
 
+GIT_SHOW_FILES = re.compile(r"^git\s+(?:-C\s+\S+\s+)?(?:--no-pager\s+)?show\s+((?:[\w./~^@{}-]+:[^\s:]+\s*)+)$")
+
+
+def file_at_commit_only(cmd):
+    """`git show <rev>:<path> ...` of files outside audit_calibration/ and the keys, and nothing else from git: a
+    file's contents at the commit a case names, no commit message, log or diff (2026-12-13: the cases cite contracts
+    and facts at old commits; refusing every git read left those cases unanswerable, 17 answers across 5 roles)."""
+    for seg in re.split(r"&&|\|\||;|\|", cmd):
+        seg = seg.strip()
+        if not GIT_HISTORY.search(seg):
+            continue
+        m = GIT_SHOW_FILES.match(seg)
+        if not m:
+            return False
+        for spec in m.group(1).split():
+            path = spec.split(":", 1)[1]
+            if "audit_calibration" in path or "calib_keys" in path or path.startswith("held/"):
+                return False
+    return True
+
+
 def calib_answer_denied(tool, inp, cmd):
     """Searches and git history that would reach calibration answers or past results from a calib_answer fork."""
     if tool in ("Grep", "Glob") and _contains_calib(str(inp.get("path", ""))):
         return "calibration answer: search over a folder that contains audit_calibration/"
-    if cmd and GIT_HISTORY.search(cmd):
+    if cmd and GIT_HISTORY.search(cmd) and not file_at_commit_only(cmd):
         return "calibration answer: git history read (%s)" % cmd[:60]
     if cmd and SEARCH_CMD.search(cmd):
         toks = [t for t in re.split(r"[\s;&|()]+", cmd) if t and not t.startswith("-")]
