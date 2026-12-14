@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u3.m1.u1",
+ "contract_md5": "51837e439d8cbbdd41f36e805ef94f28",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md:40",
+   "problem": "The script's results.json and log.txt are not said to record the code commit and script md5 (R-H12), as the parent's did.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md:49",
+   "problem": "kappa is not computable from the saved n_over_g alone: the weights w_t need |g_t|, which is in the saved replays, not in results.json.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md:66",
+   "problem": "Lookups do not cite the parent's run q1r1u3m1_s6_cpu (shorter step per unit rate in the failing run; follow-up q1.r1.u3.m1.m1), beside which a carrier 'D' would be read.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-114838_q1.r1.u3.m1.u1_audit_9264",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T12:01:33",
+ "role": "knowledge"
+}
