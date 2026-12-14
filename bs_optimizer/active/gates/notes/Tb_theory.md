@@ -272,3 +272,12 @@ R-H0a: NOT_ANSWERED
 SIGN gate=Tb role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm5 contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0a
 ROW: PASS
 SIGN gate=Tb role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0p,R-H1b,R-H2
+
+---
+# Scoring of tb_smoke_mse: theory dispatcher fork, job 20261214-023822_Tb_score_judgement_e052, 2026-12-14
+Contract unchanged: `active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md`, md5 8d32940bed856ac2b553a5ff10d6c772. Log `$SCRATCH/hn_logs/node/tb_smoke_mse.log` (md5 b5b772d8, exit=0). Seed 5, one state (150), smoke sizes (D 64, A 64, F 128), preliminary. The forecasts are the fact-based ones in the section above (not theory).
+Checks: replay |diff| 0.0 at k = 10, 20, all steps and states 150/300/500 (L55); NONFINITE 0, FLAGS [] (L72); PROVENANCE UNCHANGED, 14 doc-only commits (L74); TB OK (L75).
+Contract reading and §8 (N4 above): dec(d) = 0.2268 on F, sd 0.0307, above 2 sd (L60; DF65), so the two readings do not differ here.
+SCORED: tb_smoke_mse | pass rule contract L27/L46 + fact-based: replay reproduces MF3-MSE to 0.0 (90%), TB OK (85%), NONFINITE 0 (90%), Muon s=1 outside {rho32 > 1} 40% (inside more likely) | replay 0.0 (L55); TB OK (L75); NONFINITE 0 (L72); s=1 inside for d, d_mu, d_a, rho32 2.705 / 3.453 / 5.475 (L63-L65) | held | mechanics and replay as specified; no share or fraction at smoke size is a T-b measurement
+SCORED: tb_smoke_mse | fact-based: at least one restricted ray unconverged at 250 iterations (80%) | both converged: r_mu residual 0.0147, r_a 0.00827 (L61, L62) | missed | CG forecast carried from the CE smoke to the squared-error operator
+MISS-ROUTED: tb_smoke_mse | no task: a fact-based CG forecast at smoke size; no theory statement or decision rests on it, and the tb_mse stage prints the same convergence readout at full size
