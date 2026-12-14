@@ -1,0 +1,42 @@
+{
+ "task": "P7i2.m1.m1",
+ "contract_md5": "3c06b092a33fc062352355bfdfb5183e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:49",
+   "problem": "R-H12: the number to be merged into THEORY 5.14(e) names no run. Add label p7i2m1_dproj, its run folder $SCRATCH/hn_logs/bso_P7i2.m1/dproj and commit b0ae430e, and say the operator and right-hand side are stand-ins under a direct projection ('full Gauss-Newton solve' does not say that).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:49",
+   "problem": "R-S2: 'not predictable from drift' is wider than item 2, which shows that no drift norm fixes e-hat over all positive definite pairs. It does not exclude an empirical relation on one network. Write 'not fixed by a drift norm'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:19",
+   "problem": "The R-H0b answer does not name DF5 (6-round readings at theta_500) or DF40 (lag error of unconverged CG directions). Neither is e-hat(L) under a direct projection, so the answer is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:42",
+   "problem": "u_b^T G_L u_b/(delta |u_b|^2) is an energy-weighted mean curvature over delta, so it supports 'most of the length', not all of it, lying in directions of a few to a few tens of delta.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:18",
+   "problem": "The lag row of THEORY.md is at L805 at HEAD (L802 was correct at the draft's HEAD a05c0d05).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:49",
+   "problem": "R-S1: 'lag loss' and the facts' 'lag error e-hat' name one quantity. Use 'lag error e-hat' in the merged row.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-104558_P7i2.m1.m1_audit_a1fc",
+ "head": "11869a0e",
+ "time": "2026-12-14T11:12:48",
+ "role": "knowledge"
+}
