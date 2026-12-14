@@ -1,0 +1,32 @@
+{
+ "task": "D4.u1",
+ "contract_md5": "889dc5368a38a7632ceb1b49ff99dbbb",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:56",
+   "problem": "The own-scale table reverses the common-scale ordering of A3 and A2 at three states (\u03a6\u2081 on D, no SE; 1.4% at k = 150), which bears on D4's 'stage 2 not opened'. The real loss at own scales is not run and 'D4.m1 is told' has no file behind it. Recorded as an OWED line in active/gates/notes/D4.u1_closed.md.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:69",
+   "problem": "Lookups does not name the reused asset (ASSETS.md row for bso_D4/onestep_r26/results.json) or the active items consulted (D4.m1, D4.u2, DF63 Open (1)).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:39",
+   "problem": "The Answer's account of the sign change rests on one seed, four states of one trajectory (CE, oracle) and is not labelled preliminary there.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u1.md:62",
+   "problem": "Items 1-4 are Proposition 5.10's quadratic on the uniform measure over the batches; merge them as its corollary, not as a second proposition.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-013653_D4.u1_audit_a3a0",
+ "head": "f537a56",
+ "time": "2026-12-14T01:38:42",
+ "role": "closed"
+}
