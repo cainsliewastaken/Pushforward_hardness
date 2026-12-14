@@ -41,3 +41,47 @@ QUOTE: bs_optimizer/knowledge/facts/DF81.md | (2) Why m's component along ḡ is
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
 VERDICT: BLOCK (M1)
+
+# MCOS.u2: knowledge audit of the revision (knowledge role, dispatcher fork, job 20261214-063457_MCOS.u2_audit_0c09)
+CONTRACT: bs_optimizer/theory/inbox/MCOS.u2.md md5 41b3efac860dc42646c9953b6c4e6023
+HEAD: 197422d4
+DECISION: does a memory design take it as a premise that the mean gradient persists over the momentum window, or is an age-by-age replay run first?
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+§8 (not proved): "Anything about more than one step or about the final loss." Obeyed: the cause along the trajectory is marked "reading, not proved"; alternation/turnover is left open.
+
+## First item, R-H0b: PARTLY_MEASURED
+Searched: knowledge/INDEX.md, ASSETS.md, SUMMARY.md (MCOS, F4, F22, imprint and seen-batch lines); DF81, DF75, DF21, DF43, F22; node/mcos_ce.log; theory/THEORY.md Lemma 3.5; bench/d4_onestep.py (what x is).
+- a = c/S is measured (DF81, run mcos_ce), the line scales are saved (DF75), and the why is REQUESTED R20. No run is asked and none is remade. No fact splits the share by age.
+
+## Earlier findings (audit of md5 c16c740a)
+M1 applied: sd of a 0.033, 0.030, 0.031; sd of the past share 0.036, 0.033, 0.034; 2.4, 2.3, 2.6 sd. All reproduce from node/mcos_ce.log (S, SE_S, S2 0.05263, n 96), as do the SE of c over S (0.002, 0.004, 0.006) and the three later states' sd. W1, W2, W4 applied. W3 applied with wrong numbers, which were mine: see W6.
+
+## M2 (must). The measured past share is not the share of the past mean gradients (R-H2, R-S2)
+L23 labels a = sum w_j C_j, C_j built from true mean gradients, "exact over the batch noise at the realised states". c = m.g(theta_k) holds sum w_j xi_(k-j).g(theta_k) beside sum w_j g(theta_(k-j)).g(theta_k), and theta_k depends on every earlier batch: theory/THEORY.md Lemma 3.5 (3) and its proof. Given the realised theta_k the past batches' noise does not have mean zero, so that term is not zero in expectation. At first order a step taken along a batch's noise lowers the later gradient along it, so the expected sign is negative, the sign that was read. Its size is open (Lemma 3.5 (3); DF43, R21). mcos_ce read no past mean gradient, so it cannot separate the two terms.
+Consequences. L37 "some are reversed along it" and L54 "That some past gradients point against the current one is read" are not established for mean gradients: all C_j could be at or above 0 with the negative reading coming from the noise term. L36's sd treats the past noise as independent of g(theta_k), so "the sign is resolved" holds for the calls' gradients as read, not for the past mean gradients.
+The earlier audit (M1 fix, mine) asked for the sentence on the past gradients and missed this.
+What stands: a is about 0.02, the momentum holds little of the current mean gradient, and with a constant mean gradient the noise term would vanish and a would be 1 in expectation. So persistence is not taken and the Decision does not change.
+Fix: write a = sum w_j C_j + sum w_j xi_(k-j).g(theta_k)/|g(theta_k)|^2, drop "exact" from the first sum alone, say the second term is not zero (Lemma 3.5 (3)), expected negative at first order, size open; state the negative past share as a reading of the calls' gradients as computed; move "reversal of the past mean gradients" to open beside turnover (L37, L54, merge text L64). No run.
+
+## Non-blocking (wording)
+W6. L17: theory/THEORY.md:268 is Lemma 3.4; the Momentum bullet is line 257. Line 912 is not the more-than-one-step line (901 at HEAD; 902 in the working tree). My W3 gave the wrong numbers.
+W7. L18: knowledge/SUMMARY.md:123 is the A1 bullet; the R20 bullet is line 124.
+W8. L36: DF21 records cos(m-, x), x the mean of D's group gradients (g_D), which DF21 reads as not resolved at its 10% stop. Write cos(m-, g_D), not the true mean gradient.
+
+## Row
+R-H0b+: N/A (no design estimate).
+R-H2: FAIL (M2).
+R-H11: PASS. 1 seed, CE, one trajectory, 3 early states, labelled preliminary.
+R-H12: PASS. Run folders, md5 and the DF75 commit named.
+R-H14: PASS. A revision with changed content.
+R-H15: PASS. No new optimizer difference; the SUMMARY bullet stays REQUESTED.
+R-S1: PASS. "Mode" is not used.
+R-S2: M2.
+
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | That some past gradients point against the current one is read
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | [exact over the batch noise at the realised states]
+QUOTE: bs_optimizer/theory/THEORY.md | A batch $B_j$, $j\le k$, used in training is not such a batch at $\theta_k$
+R-H0b: PARTLY_MEASURED
+ROW: FAIL
+VERDICT: BLOCK (M2)
