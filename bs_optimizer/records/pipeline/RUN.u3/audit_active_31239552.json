@@ -1,0 +1,32 @@
+{
+ "task": "RUN.u3",
+ "contract_md5": "31239552d3ff236d204cf2edf83c2e7c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u3.md:37",
+   "problem": "'Tried before' omits Tb.u5, whose paragraph 'Why the tuned \u03b70 sits where it does' (theory/inbox/Tb.u5.md:40) closed the same question; name it and say what is new (no single \u03b70 is line-optimal along SOAP's run, the carriers, a wider T1).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u3.md:24",
+   "problem": "'Early and middle' holds for steps 105-395 only; over steps 5-95 the median s_A is about 1 (0.92-1.08), so 'below 1' is wrong there. The ratio to the late band is 3.0-4.6, not 3-4, and the band medians are preliminary three-seed values, not '[exact]'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u3.md:28",
+   "problem": "R11 is in the 2026-11-30_1609 request file, not the 1303 file; R15 and R8 carry neighbouring questions, not why SOAP's \u03b70 sits where it does.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u3.md:34",
+   "problem": "The knowledge record keeping DF75's open item (2) should point to this closure with revive triggers T1/T2 so it is not reopened from the same difference.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-050144_RUN.u3_audit_d021",
+ "head": "763ab69",
+ "time": "2026-12-14T05:12:08",
+ "role": "active"
+}
