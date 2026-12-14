@@ -368,3 +368,10 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_S5C/s5c_readout15_ce_s5/out/` results.json, perseq_k{150,300,500,550}.pt (+ `../readout.log`, `../provenance_readout.txt`) | per state and candidate (S, D3-gD, D4-A1, D4-A3, D6-a, D6-b; numerator halves): per-sequence arrays on F, dL_F, order-1 prediction, SE, scales, ρ̂ records, cap-set counts, pair results; no parameter state (reads DF8's states) | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 | s5c_readout15_ce_s5 | DF98 |
+
+## Our designs, fact DF101 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_q1r1u3/s6/replay_r0.025.pt`, `replay_r0.03.pt` | published-SOAP replays: per call the weights θ_{t−1} and batch gradient g_t (row t−1 of `theta` and `g`), calls 1–97; replay equals F1c at the gate points | MSE, seed 6, rates 0.025 and 0.03, calls 1–97 | q1r1u3_s6_gpu | DF101 |
+| `$SCRATCH/hn_logs/bso_q1r1u3/s6/results.json` (+ log.txt) | per rate and call (22, 37, 52, 77, 97): s_p, s, the five factors, D̄ over q, k, v, o alone, d_t and null fraction by age, |N dS|/|dS|; per call the δ_f and end state | as above | q1r1u3_s6_gpu | DF101 |
