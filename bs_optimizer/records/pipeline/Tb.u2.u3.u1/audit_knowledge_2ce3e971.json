@@ -1,0 +1,22 @@
+{
+ "task": "Tb.u2.u3.u1",
+ "contract_md5": "2ce3e971cced17a051fc3e4a185fd4a9",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u3.u1.md:34",
+   "problem": "'under 2 %' holds against the converged lower bound at N = 64 (1.9 %, 1.4 %) but not against the measured fall of the iterate (0.135/3.295 = 4.1 %, 0.066/1.758 = 3.8 %). The merged record should say at most about 4 % of the fall; the conclusion is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:114",
+   "problem": "At the merge this bullet (COVERED: Tb.u2) should say that Tb.u2.u3.u1 closed the CE against MSE factor open, with label noise as a candidate under the item 2 model (q = p and the rank not shown), and give the revive trigger.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-130130_Tb.u2.u3.u1_audit_8518",
+ "head": "085fde55",
+ "time": "2026-12-14T13:11:14",
+ "role": "knowledge"
+}
