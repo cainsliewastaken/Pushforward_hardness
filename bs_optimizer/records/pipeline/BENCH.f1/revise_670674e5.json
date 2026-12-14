@@ -1,0 +1,41 @@
+{
+ "task": "BENCH.f1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md",
+ "decision": {
+  "next": "none: the start-before-or-after-the-fix decision was taken by the run; the print and save left open is carried by D4MSE's code round",
+  "precision": "none needed",
+  "effort": "small",
+  "effort_why": "a record only",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "not_measured",
+   "at": 12,
+   "cites": []
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:23"
+  }
+ ],
+ "job": "20261214-022414_BENCH.f1_revise_ff26",
+ "head": "c7c8684",
+ "time": "2026-12-14T02:26:50",
+ "role": "code"
+}
