@@ -1,0 +1,21 @@
+{
+ "range": "f0220de0043b..63dc84f84e2a",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/d4_onestep.py:1280",
+   "problem": "tr Q_C and tr Q_Sigma are printed only in the INVESTIGATE line of a non-PD state and are not saved (nor is M). Contract D4 rev 2.8 L22 lists both as printed per state, and theory's prediction tr Q_C/tr Q_Sigma in 0.015-0.06 cannot be scored from a PD run without a GPU rerun. Fix: print and save both at every state.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/bench/d4_onestep.py:715",
+   "problem": "e12_resolve no longer applies the 1e-4 floor to a resolved negative, which also changes s5c_readout.py:602. It matches E12 (d) as measerr.resolve does.",
+   "must": false
+  }
+ ],
+ "job": "20261214-004949_NONE_bench_review_4021",
+ "head": "63dc84f",
+ "time": "2026-12-14T00:55:13",
+ "task": "NONE",
+ "opened": "BENCH.f1"
+}
