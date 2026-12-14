@@ -1,0 +1,13 @@
+{
+ "item": "d4mse_own_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU smoke on a tiny model (code check only; exit 0, SMOKE OK, D4OWN OK; node/d4mse_own_smoke_cpu.log); no bench quantity, no reusable product, SCORED cell check. Tooling note: node/after_run.sh L23 refuses a GATE with a dot (after_run.log L507), so after_run did nothing for gate D4MSE.m1.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-064531_D4MSE.m1_fact_48b3",
+ "head": "87978b14",
+ "time": "2026-12-14T07:01:43",
+ "task": "D4MSE.m1"
+}
