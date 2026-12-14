@@ -1,0 +1,31 @@
+{
+ "task": "D4.u2",
+ "contract_md5": "e2bfab6cd47bdb1122276cc3d6041d7e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:46",
+   "problem": "The per-tensor n/(cM_ii) range of 1-20 is cited to DF63, which does not state it; the source is bso_D4/onestep_r26/results.json targets.g5W_c_decoupled (0.95-19.5 on the eight largest-n tensors). Cite that.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:22",
+   "problem": "The table's numbers name the log but not the code commit; add DF63's (HEAD 8a2d696 to 4b9993e, d4_onestep.py md5 29675253).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:31",
+   "problem": "'The contrast is an order-1 property of the step' rests on 1 seed and 4 states; label it preliminary and local.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:18",
+   "problem": "The saved expected-form one-block 5W gains are not cited: at c 0.4209, 0.5513, 1.1876, 2.0361 (no h); at c* 0.2107, 0.4277, 0.7422, 0.5166. State what they lack: the 64 batches' own Gmm, Y, C and h at c.",
+   "must": false
+  }
+ ],
+ "job": "20261214-013458_D4.u2_audit_0719",
+ "head": "47ebe1d",
+ "time": "2026-12-14T01:37:43",
+ "role": "knowledge"
+}
