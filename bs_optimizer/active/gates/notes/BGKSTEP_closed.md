@@ -148,3 +148,36 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Nothing in closed/ or on hold takes several steps under a greedy or free-sign gain.
 ROW: PASS
 VERDICT: PASS
+
+## Rev 6, closed row (closed dispatcher fork, job 20261214-033201_BGKSTEP_audit_f017, 2026-12-14)
+RULES_AT: e0004d2 (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 39000479615a09dc4cf25068d97f3655 (md5sum checked; diffed against the rev 5 text at bd71415, md5 55ef2ec7)
+DECISION: as rev 4.
+
+RULINGS: (BEST_STEP.md §0–§1 and §8 lines the contract touches)
+- L9 "The only cap is the edge of R": obeyed; cap-set at 0.999·ρ̂₃₂ is labelled, never "inside R".
+- L21 "no partial sum is a result": obeyed; the order-1 fits are design stand-ins, labelled order 1.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels": obeyed; one scalar gain or two coefficients per step.
+- L191 "Anything about more than one step or about the final loss" is not proved: obeyed; trajectories are labelled fact-based measurements.
+
+## R-H0c (has it been done before?)
+Rev 6 changes run cost only: two minute figures, A3 split into bgkstep_mse_a3a and bgkstep_mse_a3b, and what depends on the split. Arms, sets, readings, conditions, outcome table and PREDICT ranges are unchanged. No bgkstep run in $SCRATCH/hn_logs/node/done.txt. The only bgprior entries are two smokes (bgprior_grid_ce_a2_smoke, bgprior_align_smoke), so the contract's "none is measured yet" for BGPRIOR's shared readings still holds. Since the rev 5 audit knowledge/ adds DF64–DF70 (D4 one-step gains, Tb, E9R, q1.r1, LSORD): other questions or one-step readings at published-SOAP or other states, no trajectory under a greedy or free-sign gain. closed/ changes concern P5 and A2:q1 (now q1.r1), not this question. OH1 is closed by the owner (that task only). OH5 stays on hold until BGPRIOR is DONE. MSEgap:q2 is kept closed on this task's MSE k = 60 state and reading: rev 6 keeps both.
+a3b's replay of steps 1–50 re-runs a3a's steps on purpose, to rebuild the state at t = 50 with a check; it is not a second measurement.
+R-H0c: NOT_DONE_BEFORE
+
+## R-H0p (whole contract)
+The path reading stays last and per loss. No reading takes a run leaving R as evidence about the theory, no published optimizer is a bar, the cap is not a design option, and no outcome closes anything. The split changes where the A3 run is cut, not what A3 is: g†_t is still selected on the step's xsep, and a t = 50 state mismatch stops with INVESTIGATE.
+
+## Row items
+R-H9 PASS: no outcome row closes anything. R-H14 PASS: revised inside active/ with new content (the run plan); no directory move. R-H5 PASS: not a repeat; Lookups agree with closed/ and the facts. R-H1 PASS: stand-ins carry their own names in the body; the split A3 is the same object. R-H3 PASS: order 1 labelled; trajectories not extrapolated. R-H4 PASS: no published optimizer run or ranked. R-H11 PASS: seed 5, preliminary, seed-6 trigger per loss.
+The owner's yes on the new total (contract §"Cost") and the minutes themselves are not closed items.
+
+## Wording (never blocks)
+W6 (carried): the title keeps "per-step best gain" for stand-ins; the file is named rev2 and holds rev 6.
+W7 (carried): "rev 2 answers a first-round block" in Lookups is stale.
+W8 (carried): the modal-row score still counts rows 1–5 as "per-step", and row 1 is a replay or check failure; say rows 2–5.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Arms, sets, readings, conditions, outcome table and PREDICT ranges are unchanged.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Nothing in closed/ or on hold takes several steps under a greedy or free-sign gain.
+ROW: PASS
+VERDICT: PASS
