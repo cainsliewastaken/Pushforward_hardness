@@ -48,3 +48,19 @@ Estimates from the earlier GPU logs named in the r01 section; no new GPU measure
 2. run_requires states about 2.9 h; with the estimates above the total is near 4 h, so the owner's yes should be asked on the revised figure (in the filed request).
 
 CODE: FAIL
+
+## Review of held/BGKSTEP/code_r04/ (MD5SUMS 1a6e3f435e52d560c8dfeec405eaf909; code expert dispatcher fork, job 20261214-030734_BGKSTEP_code_review_4b6c, HEAD 8524404)
+Contract: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 55ef2ec739538258f8c085840047cfff (unchanged since the r01 and r02 reviews). Files: bgk_run.py 5bb47467, bgk_read.py 559384ac, run_bgk.sh cccc2cd6; md5sum -c OK, bash -n OK. signfit.py is no longer staged: bench/signfit.py 5e16f371 (installed by BGPRIOR, a573bb6) is imported and pinned. All other run_bgk.sh pins match the files on disk.
+
+### Change against r02 (r03 is byte-identical to r02 plus its signfit.py): no defect found
+- bgk_run.py L449-L475: order1() is moved here from the r02 signfit.py; fits() wraps the installed fit_span(), and above cond 1e8 returns free=None with same and family on the boundary lines, so A4 still takes the design step and counts it. This is the contract's shared fit module (§New code: the later code round imports the installed one).
+- CPU check on the login node (mine, not the code job's): 6000 random 2x2 cases including rank-one and near-singular ones, the new fits() against the r02 fits(): free is None in the same cases, q at free, same and family agrees to 2.3e-10 relative (cond <= 1e8); order1() identical for MSE and CE. Model code was not run.
+- bgk_read.py L109-L116 and run_bgk.sh L71: the two calls and the pin. No other line of the three scripts changed. R-H1 on the trajectory and readout code rests on the r01 review and the r02 review of its diff.
+
+### Must: the run cost found in r01 and r02 is unchanged (R-H10)
+- Contract, run specs and the costly cells (bgk_run.py L376 nine selection cells per step in A3; L398 the SCALE CHECK cell in A1 and A2) are as at the r02 review. swarm_run.py L140 limits a run to 1.5 x the stated minutes.
+- Estimates from the earlier GPU logs named in the r01 section, no new timing: mse_a12 about 29 min against 17 stated (limit 25.5); mse_a3 about 64 min against 31 (limit 46.5; run_bgk.sh L138 stops it at 55); ce_run about 19 to 21 min against 13 (limit 19.5).
+- mse_a12 is the first GPU label: installed as it is, the plan would stop there with a non-empty folder.
+- No code change under this contract removes it. The fix is the contract revision (minutes; mse_a3 split in two labels; owner's yes on the new total), then code (new contract md5 pin; resume support). Both are already requested: coordinator follow-ups 20261214-030052_BGKSTEP_followup_4de8 (revise) and 20261214-030337_BGKSTEP_followup_7b54 (hold further code rounds until it lands).
+
+CODE: FAIL
