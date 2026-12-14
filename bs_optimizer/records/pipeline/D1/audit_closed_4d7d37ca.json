@@ -1,0 +1,21 @@
+{
+ "task": "D1",
+ "contract_md5": "4d7d37ca93ec51b8629d46c81942b7fc",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:70",
+   "problem": "R-H0b/R-H0c/R-H5: 'Not measured at D1's sizes: any eta*, s_A or c^2 along Muon' is false at HEAD cff430e. DF70 (tb_ce, committed after the draft) has s_line 0.3522 and 0.5287 and the F decreases at s=1 and s_line for published Muon at D1's pair, seed, loss, states 150 and 500, sets A and F, so s_A and Dn at k=150, 500 are already measured. DF70 and bso_Tb/ce are cited nowhere, and the planned tb_ce_k300 (same d and line optimum at k=300) is not cited. Fix (text only): cite DF70 with its labels (preliminary, run exit=5 PROVENANCE CHANGED), reuse it or say why d1_scale recomputes it and what a disagreement means, and cite tb_ce_k300. eta*, c^2_op and the other states remain unmeasured, so D1 is not a repeat as a whole.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:159",
+   "problem": "Wording: 'Tried before' lists d1_repro attempts 1 and 2 only; d1_smoke_cpu_r27 and d1_repro_r27 also ran under rev 2.7 and exited 0 (node/done.txt, 2026-12-14 02:41 and 03:06).",
+   "must": false
+  }
+ ],
+ "job": "20261214-043218_D1_audit_7391",
+ "head": "cff430e",
+ "time": "2026-12-14T04:35:02",
+ "role": "closed"
+}
