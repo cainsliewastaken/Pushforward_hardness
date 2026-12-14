@@ -7,6 +7,8 @@ Area: setup
 - Not measured: the number of differing tokens at the D and F seeds themselves (`ys.draw(1024, Generator(31001))`, `ys.draw(2048, Generator(31002))` with `allow_tf32` True and False; seconds on one GPU). The cause does not wait on it, since the draw function and the flag are the same as the D1 diagnostic's. The rule stands: no number from one path is divided by or compared with one from the other. The code fix (training pool and shadow draws at the replay's setting, pool md5 asserted) is task TF32POOL (`knowledge/SUMMARY.md` L109, COVERED: TF32POOL).
 - Status: **explained** (cause), with the open ρ̂-agreement point above. Corrected in place 2026-12-13 (knowledge, from inbox `2026-12-08_main_knowledge-followups.md` item 2); the earlier text is in `knowledge/history/KG2_before_cause_confirmed_2026-12-13.md`.
 
+COVER-CHECKED: d1_repro | bs_optimizer/knowledge/facts/KG2.md | covers: both misses: a wrapper bug before any measurement, then a replay mismatch from the TF32 flag (active/gates/notes/D1_theory.md, MISS-ROUTED); seen bitwise only in an unsigned diagnostic, the signed confirmation being d1_repro_r27 under D1 rev 2.7 (not yet run) | uncovered: none
+
 ## Run labels that measured nothing (backlog, smoke / check / repro / harness)
 
 Kept here only so that each label is answered (node/FORMAT_DEBT.md §1); none of it bears on this fact. Judged from each label's knowledge/RUNS.md row (CHARTER: smoke, check and crash owe no fact; debug runs from which nothing entered knowledge are treated the same way). Numbers printed by these runs stay in RUNS.md as observations and are not results.
