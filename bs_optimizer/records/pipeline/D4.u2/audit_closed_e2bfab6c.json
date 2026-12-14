@@ -1,0 +1,32 @@
+{
+ "task": "D4.u2",
+ "contract_md5": "e2bfab6cd47bdb1122276cc3d6041d7e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:68",
+   "problem": "Lookups calls OH1 'closed'; closed/INDEX.md has OH1 on hold.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:19",
+   "problem": "OH5 is described by a cross-reference's wording. Its settle condition is a theory-backed account of why the measured gain helps (charter stage 3), then published SOAP at 3 seeds; say this task gives one part of that account and does not meet the condition.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:68",
+   "problem": "Lookups does not name the work on derived against fixed gain at other states (BESTGAIN with DF1, BGPRIOR) or the sibling draft D4.u1, with what differs.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.u2.md:41",
+   "problem": "Reading rule leaves a case unnamed: g_u deg above max(0.1, g_I) but within 2 jackknife SE at a late state is neither A nor B (for theory and active).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-013458_D4.u2_audit_cf01",
+ "head": "47ebe1d",
+ "time": "2026-12-14T01:39:46",
+ "role": "closed"
+}
