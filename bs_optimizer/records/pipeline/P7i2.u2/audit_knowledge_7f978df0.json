@@ -1,0 +1,37 @@
+{
+ "task": "P7i2.u2",
+ "contract_md5": "7f978df01c3887a2693cdc4fec015ce2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:20",
+   "problem": "The table of logged values has no line or md5 citations. Add solve_k500/out/results.json a601192a (commit 6bcdcdf) and solve_k400_t6/out/results.json 37a5580d (commit 85244040).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:44",
+   "problem": "DF40's lag error e(L), from unconverged CG iterates (another quantity), is already larger at \u03b8_400 than at \u03b8_500 (0.2343 vs 0.0369 at L=5, 1.2583 vs 0.1798 at L=10). Name it beside the D(L) > 0.1 predictions.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:13",
+   "problem": "The Needed? block has no 'R-H0b products' line. Name what is reused (solve_k400_t6/out through P7i2.m1, item 2's k=500 replay record) and what is made (solve_k500 vectors, dproj_k500).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:8",
+   "problem": "DF5 already records that its 6-round values are not to be read as \u00ea(L). The open part of the decision is the converged value and the leftover at \u03b8_500.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:62",
+   "problem": "The new run's results.json md5 cannot be pinned in advance. State what P7i2.m1's gates G1 and G2 compare against at k=500 (md5 recorded by step 1; L_D 2.5481467292).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-040927_P7i2.u2_audit_141e",
+ "head": "1d9f8dd",
+ "time": "2026-12-14T04:12:45",
+ "role": "knowledge"
+}
