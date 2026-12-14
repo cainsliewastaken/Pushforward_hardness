@@ -1,0 +1,80 @@
+{
+ "item": "q1r1u3m1_s6_cpu",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF112",
+   "values": [
+    {
+     "name": "delta_D_52",
+     "value": -0.312788,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:21"
+    },
+    {
+     "name": "delta_D_97",
+     "value": -0.310282,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:23"
+    },
+    {
+     "name": "delta_L_52",
+     "value": -0.0831797,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:32"
+    },
+    {
+     "name": "delta_S_52",
+     "value": -0.11461,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:33"
+    },
+    {
+     "name": "delta_Z_52",
+     "value": -0.00819465,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:34"
+    },
+    {
+     "name": "delta_W_52",
+     "value": -0.106804,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:35"
+    },
+    {
+     "name": "delta_L_97",
+     "value": -0.21759,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:40"
+    },
+    {
+     "name": "delta_S_97",
+     "value": -0.0490815,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/log.txt:41"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why is SOAP's step per unit rate |u_j|/lr_j shorter in the failing MSE run (rate 0.03) than in the fine run (0.025), seed 6, after about step 40 (75.9/55.0, 81.8/45.3, 80.2/54.6 over steps 41-60, 61-80, 81-96)?",
+   "cover": "full",
+   "task": "q1.r1.u3.m1.m1",
+   "uncovered": ""
+  },
+  {
+   "question": "Why do successive steps cancel more in the failing run (straightness S smaller: delta_S -0.11461 at call 52, -0.0490815 at call 97; mean cos of consecutive steps 0.866 against 0.944 over steps 41-60)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "q1.r1.u3.m1.m1 splits the preconditioned step's length (cancellation among gradients inside one step), not the turning of successive steps; its contract says why delta_S and delta_W take these values stays open.",
+   "opened": "q1.r1.u3.m1.u2"
+  },
+  {
+   "question": "Why is delta_W (the |g_t| weighting of D-bar) -0.106804 at call 52 against -0.0722042 at call 97, so that no factor carries the D-bar gap at call 52 while L does at call 97?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The |g_t| weighting of the displacement over the memory is not read by q1.r1.u3.m1.m1 (its W is a different factor, inside one step) or any other task I checked.",
+   "opened": "q1.r1.u3.m1.u3"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-112655_q1.r1.u3.m1_fact_bfda",
+ "head": "37b1eec8",
+ "time": "2026-12-14T12:43:50",
+ "task": "q1.r1.u3.m1"
+}
