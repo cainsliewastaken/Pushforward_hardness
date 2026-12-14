@@ -1,0 +1,58 @@
+{
+ "run": "lsord_mse",
+ "predictions": [
+  {
+   "id": "lsord_mse-capfrac-k60",
+   "quantity": "CAPFRAC k=2 Cdes uc k=60",
+   "predicted": "[0.8, 1.0]",
+   "measured": 1,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:212",
+   "hit": true
+  },
+  {
+   "id": "lsord_mse-D-carm-k300",
+   "quantity": "D k=2 Carm uc k=300",
+   "predicted": "[0, inf]",
+   "measured": -6.89937e-05,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:213",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "1.1 SE below 0 (SE 6.5e-05), indeterminate by the contract's 2 SE rule. The sign is explained from the run's saved file: the order-1 batch scales are above the multiplier that maximises the mean F decrease (c* = 0.94) and order 2 lengthens them on 62 of 64 batches (corollary of Proposition 5.10). Cause: target; post hoc, 1 seed."
+   }
+  },
+  {
+   "id": "lsord_mse-D-carm-k500",
+   "quantity": "D k=2 Carm uc k=500",
+   "predicted": "[0, inf]",
+   "measured": -5.99524e-05,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:214",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Why-question answered from the run's saved file (quadratic fit in the step size, max residual 3.2e-05): c* = 0.49, so the order-1 batch scales are already too long for the mean F decrease, and order 2 lengthens them on 51 batches (shorter on 2). The prediction argued from nearness to the line optimum, not from the noisy step's target s* (Proposition 5.10 and corollary). Cause: target; post hoc, 1 seed."
+   }
+  },
+  {
+   "id": "lsord_mse-nraise-delta0",
+   "quantity": "NRAISE k=2 Cdes delta0 mse",
+   "predicted": "[0, 1]",
+   "measured": 0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:215",
+   "hit": true
+  },
+  {
+   "id": "lsord_mse-nraise-deltak",
+   "quantity": "NRAISE k=2 Cdes deltak mse",
+   "predicted": "[0, 1]",
+   "measured": 0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:216",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-030719_LSORD_score_judgement_4152",
+ "head": "8524404",
+ "time": "2026-12-14T03:13:21",
+ "task": "LSORD"
+}
