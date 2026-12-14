@@ -1,0 +1,36 @@
+{
+ "task": "P7i2.u2",
+ "contract_md5": "7f978df01c3887a2693cdc4fec015ce2",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:85",
+   "problem": "R-H5. Lookups (L85-L88) lack the 'tried before (closed, on-hold, active consulted)' line and the assets reused and produced, and do not name P7i2.u1, which drafts P7i2.m1's theta_400 reading a second time and names itself as this task's base. Fix (text only): add the tried-before line (closed/INDEX.md row P7; P7i2.m1; P7i2.u1) and the assets; say the gate (L11) and the script are those of whichever of m1 and u1 runs at theta_400, m1 being the earlier draft and the one to keep.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:63",
+   "problem": "Code change names k, the lags and G3 as read from the parent's results.json, but P7i2.m1's G1 pins the theta_400 results.json md5 and its G2 pins L_D = 2.6399560149. State what both compare against at k = 500 (the md5 that step 1 records; L_D = 2.5481467292), else the projection run exits 8 at G2.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:66",
+   "problem": "R-H8 and R-H0b. Cost is stated in wall time only, with no flop figure (the parent printed 1.95e14 G-product flops for four lags at two tau), and the Needed? block has no 'R-H0b products' line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:44",
+   "problem": "R-S2. 'One range for late CE states' reaches past the two states read at one seed; write 'for theta_400 and theta_500'. The same limit applies to the Decision's carrying of an age to another state (L8): two states can refute it, not license it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:8",
+   "problem": "R-H00. Whether DF5's 0.125 / 0.555 may be cited as ehat(L) is already answered by DF5 (they are not to be read as ehat(L)); say the run tests whether they agree with the converged values.",
+   "must": false
+  }
+ ],
+ "job": "20261214-040927_P7i2.u2_audit_0b42",
+ "head": "1d9f8dd",
+ "time": "2026-12-14T04:16:09",
+ "role": "active"
+}
