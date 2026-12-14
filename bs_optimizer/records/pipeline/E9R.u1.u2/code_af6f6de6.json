@@ -1,0 +1,14 @@
+{
+ "task": "E9R.u1.u2",
+ "dir": "held/E9R.u1.u2/code_r01/",
+ "install": [
+  {
+   "file": "e9ru1_soapmem.py",
+   "to": "bs_optimizer/bench/e9ru1_soapmem.py"
+  }
+ ],
+ "job": "20261214-123543_E9R.u1.u2_code_1d6c",
+ "head": "0a173b70",
+ "time": "2026-12-14T12:41:04",
+ "role": "code"
+}
