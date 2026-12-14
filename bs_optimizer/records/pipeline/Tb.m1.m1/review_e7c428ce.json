@@ -1,0 +1,21 @@
+{
+ "task": "Tb.m1.m1",
+ "diff_md5": "e7c428cef9f58720f89588fdeeb4c1bf",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "held/Tb.m1.m1/code_r01/tb_m1m1.py:149",
+   "problem": "For the rows > cols tensors (b0.w1, b1.w1) commute_x divides by |Q_rows x| (the larger-side operator); if the contract's Q_U is the smaller-side operator that K10 applies, the denominator should be |x Q_cols|. The numerator is unchanged and no reading or PREDICT line uses the ratio.",
+   "must": false
+  },
+  {
+   "source": "held/Tb.m1.m1/code_r01/run_tbm1m1.sh:51",
+   "problem": "No end-to-end wrapper smoke was recorded (code_r01_smoke holds results.json only, no provenance.txt); the wrapper path was checked by reading and bash -n.",
+   "must": false
+  }
+ ],
+ "job": "20261214-112754_Tb.m1.m1_code_review_dc76",
+ "head": "37b1eec8",
+ "time": "2026-12-14T11:32:00",
+ "role": "code"
+}
