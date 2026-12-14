@@ -1,0 +1,14 @@
+{
+ "task": "q1.r1.u3",
+ "dir": "held/q1.r1.u3/code_r01/",
+ "install": [
+  {
+   "file": "q1r1u3_mem.py",
+   "to": "bs_optimizer/bench/q1r1u3_mem.py"
+  }
+ ],
+ "job": "20261214-033201_q1.r1.u3_code_38b9",
+ "head": "e0004d2",
+ "time": "2026-12-14T03:39:14",
+ "role": "code"
+}
