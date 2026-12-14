@@ -1,0 +1,25 @@
+{
+ "range": "63dc84f84e2a..48074d6637f5",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/q1r1_parts.py:437",
+   "problem": "The reach-only point (lines 437-440) has no finite check: line() turns a non-finite loss on A into inf and the decrease on S is stored unchecked, so a non-finite value there would not stop the run. No reading rule uses this point and its grid lies at or below about 1.1 times the already-searched line optimum.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_q1r1.sh:47",
+   "problem": "A failed or timed-out run leaves provenance.txt in its output folder, so the same RUN line refuses until the folder is moved.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/gates/notes/q1.r1_theory.md:104",
+   "problem": "The note says numeric PREDICT lines are written at the code audit and before any run; it holds none yet (theory's item, not a code change).",
+   "must": false
+  }
+ ],
+ "job": "20261214-015054_NONE_bench_review_b730",
+ "head": "48074d6",
+ "time": "2026-12-14T01:52:57",
+ "task": "NONE"
+}
