@@ -36,3 +36,42 @@ QUOTE: bs_optimizer/active/inbox/2026-11-30_1612_active-admin-am2_R10-R11-answer
 ## Verdict
 R-H0c: NOT_DONE_BEFORE
 VERDICT: PASS
+
+# Tb.u4: closed audit of md5 c8b20425 (dispatcher fork of the closed expert, job 20261214-034330_Tb.u4_audit_bd5a, HEAD c4e8592)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u4.md, contract_md5 c8b204254e55876a7807a771cd8542af (md5sum checked). Not the author. No signature line: the verdict goes in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the contract)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+- Obeyed: the end-loss dependence is not explained from one step; it stays requested.
+
+DECISION: whether a separate task on the rate dependence over training is opened now, or R8's end-loss part and R11 stay requested with stated revive triggers
+
+## What changed since md5 0a866196 (git diff 1d19bb4 40a5582)
+- Item 4 and Lookups only: F17 is dropped, and "cannot decide" now rests on BEST_STEP §8 and on item 3's last sentence (another aux rate gives other states from step 1). That closes N1 of the section above. The question, triggers, decision and asked runs (none) are unchanged.
+
+## First item, R-H0c: NOT_DONE_BEFORE (pass)
+- The section above stands: no closed, held or retired item asks whether the aux-rate dependence over training needs its own task, and no run is asked, so nothing is redone.
+
+## Row
+- R-H0p PASS (whole contract): the one-step line, its order-1 form and the 600-step dependence are kept apart; nothing about R, the best step or training is claimed; Muon is a reference, no ranking.
+- R-H9 PASS: nothing moves to closed/; R8's end-loss part and R11's rest stay "requested (not closed, not answered)".
+- R-H14 PASS: no directory move, no new attempt.
+- R-H5 PASS: Lookups present.
+- R-H1 PASS, R-H3 PASS: the parts the earlier section checked are unchanged.
+- R-H4 N/A: no comparison between optimizers, no baseline.
+- R-H11 PASS: DF70 is labelled 1 seed, preliminary; F17 is no longer relied on.
+
+## T1 checked against tb_mse (ended 2026-12-14 03:43:39, after this revision was committed)
+- $SCRATCH/hn_logs/node/tb_mse.log: "OUTCOME mse (c)", exit=0 in done.txt. T1 has not fired: MSE is (c), and CE is (c), provisional, with tb_ce_k300 not in done.txt.
+
+## Not blocking
+- W1, Active line: "MSE full-size states have not run" is out of date; tb_mse has run (above). T1's text should say MSE read (c).
+- N2-N5 of the section above still apply (L39-L41 lacks R8's own trigger, which Tb.u6 carries as T4; the P6_aux WHY-OPEN pair is not named; "difference 5" is in the quarantined record; s*_{a|mu} has no carrier).
+- Closed role's upkeep once signed: one closed/INDEX.md line for this deferral and Tb.u6's (the same R8 end-loss part), triggers T1-T4.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u4.md | R8's end-loss part and R11's rest stay **requested** (not closed, not answered).
+QUOTE: bs_optimizer/theory/inbox/Tb.u4.md | A run at those states therefore cannot decide it, and none is proposed.
+
+## Verdict
+R-H0c: NOT_DONE_BEFORE
+VERDICT: PASS
