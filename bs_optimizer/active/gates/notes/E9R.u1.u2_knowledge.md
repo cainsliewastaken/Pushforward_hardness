@@ -32,3 +32,36 @@ From replay_soap.pt: |Σc g − live|/|live| = 0.00203 (k = 150), 0.00209 (k = 5
 ## Owed in the knowledge directory (not contract findings)
 - knowledge/SUMMARY.md's DF66 bullet ends REQUESTED only; its Σc g against saved m part should read COVERED: E9R.u1.u2.
 - A planned ASSETS.md row for e9ru1_soapmem when the contract is approved.
+
+# E9R.u1.u2: knowledge audit of the revision (dispatcher fork, job 20261214-122259_E9R.u1.u2_audit_8137, HEAD f53c4e5b)
+Contract: bs_optimizer/theory/inbox/E9R.u1.u2.md, contract_md5 722a5c51aa611d9d967a79825faaef05 (md5sum checked). No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding; three non-must)
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u2.md | What the smoke lacks: the GPU, calls 150 and 500, and a contrast in which only the flag differs
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: the contract reads one code's arithmetic only.
+
+## First item, R-H0b: PARTLY_MEASURED, answered correctly (PASS)
+INDEX.md and ASSETS.md read whole earlier by this expert; rows added since (DF104 to DF109) read in INDEX.md; facts that mention TF32 off searched. No fact has SOAP's Σ c_t g_t against its own memory on the GPU with TF32 off.
+- CPU smoke: 2.96e-06 (k = 50) and 3.03e-06 (k = 60) confirmed in `$SCRATCH/hn_logs/held/E9R.u1/smoke_r02.log`; cited, with what it lacks.
+- DF101: eps 0.00121 to 0.00293 confirmed in the node log q1r1u3_s6_gpu.log; cited.
+- DF103: 0.00198, 0.00204, Muon 1.06e-07 and 9.44e-08 confirmed in bso_E9Ru1/mem/log.txt.
+- Products: replay_soap.pt reused, md5 e7be0973c85e082c74ea6b91b8b6b2ec checked; soap.py md5 d90c23e2042f506e7f6919e286a5982f checked. No soapmem folder or script exists yet.
+
+## Earlier findings (BLOCK on a41c0886)
+1 (smoke and DF101 left out): met, R-H0b paragraph. 2 (decision out of date): met; the decision is now E9R.u1.md L69's "no run isolates it" and DF103's open point (2), and says revision 1's end state does not change. 3 (a1s3_split.py): met; the text now agrees with soap_parts (rotation at the state loop's flag, back-rotation in float64). 4 (e_on is a reproduction): met in the prose of Predictions. 5 (products, DF101 in Lookups): met.
+
+## Items
+- R-H0p PASS: a measurement of one code's arithmetic; no statement about the step, R or training; the two chosen criteria are labelled. R-H2 PASS. R-H0b+ PASS: e_on is compared with the read values (Verification 2). R-H11 PASS (1 seed, preliminary). R-H12 PASS. R-H14 PASS: no move.
+- R-H15 PASS: this task covers DF103's open point (2). R-S1 PASS. R-S2: see finding 2.
+
+## Findings (none blocks)
+1. Wording. Two line citations are off: THEORY.md row 7b is at L630, not L623; the replay_soap.pt row of ASSETS.md is at L397, not L396.
+2. Non-must (R-S2). Under end state (c) the Decision withdraws the attribution even when the off arm removes most of the gap (for example r = 0.2). The fact should then give the four numbers and say how much of the gap the flag removed.
+3. Wording. "One flag changed": `bso.tf32_set(False)` also changes cudnn.allow_tf32 and float32_matmul_precision. The fact should record the logged flags of both arms, as the Method already logs them.
+
+## Owed in the knowledge directory (not contract findings)
+- knowledge/SUMMARY.md's DF66 bullet (L82) still ends REQUESTED only; its Σ c_t g_t against saved m part should read COVERED: E9R.u1.u2.
+- A planned ASSETS.md row for e9ru1_soapmem when the contract is approved.
