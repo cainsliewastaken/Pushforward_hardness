@@ -288,7 +288,6 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | path not stated (earlier TEST in `$SCRATCH/hn_logs/held/D6/test_etaD/`) | TEST completion: per-sequence SE of η, r_η, outcome T1/T2/T3 per state; no state file | CE, seed 5, published SOAP 0.025, k = 150, 500; D seed 63000; CPU | d6_test_etaD_cpu | planned: `2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md` (D6, approved; no RUN line yet) |
 | path not stated | one-step readings per state: dec_a, dec_b, gain, Z^A, Z^B four ways, cap-set counts per arm, per-sequence F losses; reads the d6_replay states | CE, seed 5, SOAP 0.025, k = 150, 500; 64 batches 61000–61063 | d6_onestep48_ce_s5 | planned: D6 rev 4.8 (no RUN line yet) |
 | `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t3/` | ê(L, τ = 3e-7) for L = 0, 5, 10 | as above | p7i2_solve_k400_t3 | planned: `2026-12-14_P7i2.md` (P7i2; theory, scoring p7i2_solve_k400_t6: τ = 3e-7 cannot resolve ê(L) unless the τ = 1e-6 leg is admitted) |
-| `$SCRATCH/hn_logs/bso_D1/d1_scale_r27/` | table of η*_B, η*_m, η*_D, s_A, ρ̂₃₂ and cap-set flags; `tensors/d_m_<k>.pt` (per the code note) | CE, Muon lr_M 0.04, aux 0.16, seed 5, k = 100, 150, 300, 500, 540, 580 (reads the P6 states) | d1_scale_r27 | planned: D1 rev 2.7 |
 | `$SCRATCH/hn_logs/bso_D1/d1_ehat_r27/` | per-quarter c²_op for Muon and SOAP on block μ, Q_op, SE, CG residuals | CE; Muon at k = 150, 500; SOAP at θ_150, θ_500 (rate 0.025) | d1_ehat_r27 | planned: D1 rev 2.7 |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/ce_run/` | states at t = 10, 20, …, 100 per arm (θ, m⁻, SOAP basis, λ̂, ppool window, ĝ vector); per-step logs | CE, seed 5; arms A1 = OH1 v4 arm 2 (g 0.1), A2 = arm 1 (ppool), A3 greedy, A4 free-sign; 100 steps | bgkstep_ce_run | planned: `2026-12-01_1304_active-admin-am4_BGKSTEP-rev1.md` (BGKSTEP, pending audit) |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/ce_read/` | readout tables at t = 10…100 at the A1–A3 states | CE, seed 5; 8 batches 41000–41007, F 2048 seed 31021 | bgkstep_ce_read | planned: BGKSTEP rev 1 |
@@ -411,3 +410,10 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | `$SCRATCH/hn_logs/bso_MopD/ce/out/` `stats_k{150,300,500,550}.pt` | per state: the diagonal of G by tensor from set O (`D32`), from set L = 1024 sequences (`DL`) and from each half of L (`DL1`, `DL2`), sampled-output estimates; Kronecker factors and ranks per tensor from set O (`kron32`) and set L (`kronL`) | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 (DF8 states) | mop_diag_ce | DF109 |
 | `$SCRATCH/hn_logs/bso_MopD/ce/out/` `directions_k{150,300,500,550}.pt` | per state: calibration and scored directions of identity, diag-32, kron-32, diag-L, kron-L | as above | mop_diag_ce | DF109 |
 | `$SCRATCH/hn_logs/bso_MopD/ce/out/` `perseq_k{150,300,500,550}.pt`, `results.json` (+ `../mop_diag.log`, `../provenance_ce.txt`) | per-sequence F losses and decreases per arm; per-state table, scales, cap-set counts, D records, outcome letters | as above | mop_diag_ce | DF109 |
+
+## Our designs, fact DF110 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_D1/d1_scale_r27/results.json` | per state: η*_B, η*_m, η*_D with SE, s_A and its grid loss, Dn, N(η*_B), R readouts, ρ̂₃₂, cap-set flags, rule (1) record | CE, Muon lr_M 0.04, aux 0.16, seed 5, k = 100, 150, 300, 500, 540, 580 | d1_scale_r27 | DF110 |
+| `$SCRATCH/hn_logs/bso_D1/d1_scale_r27/tensors/d_m_<k>.pt` | Muon's step d (k → k+1) and its momentum memory m, per tensor (no weights) | as above, six states | d1_scale_r27 | DF110 |
