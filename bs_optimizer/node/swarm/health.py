@@ -47,10 +47,16 @@ def main():
     for st in ("pending", "running", "held"):
         for j in jobs(st):
             active.setdefault(j.get("task"), []).append(st)
+    drain = C.read_json(C.p("install_drain.json"), {}) or {}
+    if drain:   # 2026-12-14: while an install drains, run launches wait by design; say so once instead of IDLE per task
+        probs.append("DRAIN install of %s waits %.0f min for runs in command; launches resume after it" % (
+            ", ".join(sorted(drain)), (NOW - min(drain.values())) / 60))
     for f in glob.glob(C.p("tasks", "*.json")):
         try:
             t = json.load(open(f))
         except ValueError:
+            continue
+        if drain and t.get("state") in ("INSTALLED", "RUNNING") and str(t.get("next", "")).startswith("runs"):
             continue
         runs_open = [l for l, st_ in (t.get("runs") or {}).items() if st_ in ("NOTICED", "RUNNING")]
         if runs_open and all(os.path.exists(C.p("runs", l + ".json")) for l in runs_open):
