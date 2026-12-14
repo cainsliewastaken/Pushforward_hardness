@@ -1,0 +1,17 @@
+{
+ "task": "BENCH.f1",
+ "contract_md5": "e37c9398c93a3817f3be5bbc101b83b1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:26",
+   "problem": "The contract requires the fix installed before d4_onestep_ce_r26 starts but says it does not hold that run, and names nothing that does. Run_launch job 20261214-005858_D4_run_launch_7bad was pending at about 01:01 PST, waiting only for a valid GPU node. If it starts on the installed d4_onestep.py (md5 29675253), the tr Q_C/tr Q_Sigma prediction (D4_theory.md:421) cannot be scored from that run, and a rerun needs a new output path. The active role should hold the run or record that it will not.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-005953_BENCH.f1_audit_1a81",
+ "head": "7b93d11",
+ "time": "2026-12-14T01:01:54",
+ "role": "closed"
+}
