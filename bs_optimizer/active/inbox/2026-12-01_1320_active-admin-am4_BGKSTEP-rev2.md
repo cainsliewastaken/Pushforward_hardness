@@ -1,5 +1,5 @@
-# BGKSTEP rev 3 — over 100 steps from the one shared start θ_0, does the per-step best gain lose to the fixed gain 0.1, and is that a per-step item or a path effect? Read per loss. (active admin as proposer, active_admin:am4 (expert fork), 2026-12-01)
-Status: rev 3, unsigned draft. It answers the BLOCK on rev 2 (md5 625a40c1): `active/gates/notes/BGKSTEP_theory.md` (M5, M6), `BGKSTEP_closed.md` (M1, M2) and `BGKSTEP_knowledge.md` (R-H0b). It goes back to every admin whose area the changes touch (§"CHANGES"). Source and design: the theory admin's test request `active/inbox/2026-12-01_1300_theory-admin_bestgain-ksteps-why.md` (tm5, committed 3f98726). The request fixes the start, K, the fitter, the four arms, the replay check and the predictions. This contract fixes what tm5 left to the active side (§"Choices made by the proposer") and adds no prediction.
+# BGKSTEP rev 4 — over 100 steps from the one shared start θ_0, does the per-step best gain lose to the fixed gain 0.1, and is that a per-step item or a path effect? Read per loss. (active admin as proposer, active_admin:am4 (expert fork), 2026-12-01)
+Status: rev 4, unsigned draft. It answers the BLOCK on rev 3 (md5 9755552d): `active/gates/notes/BGKSTEP_theory.md` (M7). It goes back to every admin whose area the changes touch (§"CHANGES"). Source and design: the theory admin's test request `active/inbox/2026-12-01_1300_theory-admin_bestgain-ksteps-why.md` (tm5, committed 3f98726). The request fixes the start, K, the fitter, the four arms, the replay check and the predictions. This contract fixes what tm5 left to the active side (§"Choices made by the proposer") and adds no prediction.
 - **Parallel with BGPRIOR** (owner, 2026-12-01: "why can't these be run in parallel? your a swarm you can do multiple things at once"; CHARTER appendix "Tests run in parallel"). BGPRIOR reads the per-step causes at saved states; this task reads them along four trajectories from θ_0. Neither waits for the other, and their within-state results are read together (request L195). GPU runs stay one at a time on the one GPU node, each with its RUN NOTICE.
 - **Label rule.** Gate id = task id (gate_check.py L731–L736: `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`). Run labels match `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`, lower case with the task prefix, as BESTGAIN/BGPRIOR. Task id: **BGKSTEP** (BESTGAIN, K steps).
 
@@ -17,7 +17,7 @@ On the arms' own runs from θ_0 the fixed gain is lower:
 ## Decision (R-H00)
 DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design (BESTGAIN, BGPRIOR, D4, D6, DERIV S2)? Or is it a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
 - **Next decisions it changes, per loss:**
-  1. Whether the memory design's next item stays a one-step item (BGPRIOR's (a)/(b): the gain, the free-sign step, or the gain range) or goes to theory as new mathematics (a target that counts the state a step leaves; outside BEST_STEP §8 L191).
+  1. Whether the memory design's next item stays a one-step item (BGPRIOR's (a)/(b): the gain, the free-sign step, or the gain range; or the carried prior's form, D6, D4) or goes to theory as new mathematics (a target that counts the state a step leaves; outside BEST_STEP §8 L191).
   2. Whether DERIV's and PERFLOP's one-step readouts stand as design targets (owner answer section 4(a)).
 - **Precision the decisions need.** Signs and counts, not sizes:
   - the sign of each cross-arm held-out difference at K = 100 and at step 10 (the MSE gap at 80–100 is +23 / +44 × floor at two seeds, far above the early ±4 band);
@@ -70,7 +70,7 @@ Per-step readings come first. The path reading is a separate reading with its ow
   - (v) The cross-arm difference grows positive, for both A2 and A3: d_<arm>_A1 at t = 100 minus d_<arm>_A1 at t = 50 > 0, and d_<arm>_A1 at t = 100 > 0, each at 2 SE_seq. SE_seq is the SE of the paired per-sequence difference over F1c's 512 held-out sequences (for the growth, of the per-sequence value at t = 100 minus that at t = 50), ÷ floor.
 
   A loss reads path only if (i) and (iv) hold and (ii), (iii) and (v) hold for BOTH A2 and A3. Anything else is "per-step cause not exhausted: no path reading" for that loss.
-  - **MSE counting (3 batch dof).** A condition that needs a resolved within-state effect ((iii)) is counted at 3.18 SE (the `_t3` counts). A condition or outcome row that reads a per-step cause ((ii), (iv), and the gain row of §"Outcome table") is counted at 2 SE. This way a per-step cause is not missed, and a path reading is not made on a 3-dof false positive. (v) has no batch or seed component, so no `_t3` count: it is counted at 2 SE_seq on both losses. On CE (7 dof) every condition is counted at 2 SE.
+  - **MSE counting (3 batch dof).** A condition that needs a resolved within-state effect ((iii)) is counted at 3.18 SE (the `_t3` counts). A condition or outcome row that reads a per-step cause ((ii), (iv), and the gain and carried-prior rows of §"Outcome table") is counted at 2 SE. This way a per-step cause is not missed, and a path reading is not made on a 3-dof false positive. (v) has no batch or seed component, so no `_t3` count: it is counted at 2 SE_seq on both losses. On CE (7 dof) every condition is counted at 2 SE.
   - **A4 gets no path reading.** Its own states are not read. On CE the free-sign step at A2's and A3's states (J̄(free) − J̄(own rule)) is printed as a readout; no outcome row reads it.
 
 ## Arms
@@ -121,11 +121,11 @@ Request L72–L85. All four arms share the batch stream, F, F1c's held-out and t
 
 ## Readings and predictions
 - **Sign convention, as the request.** Cross-arm differences are arm − A1, held-out ÷ floor (F1c's 512-sequence held-out, as the logged runs); positive means A1 (g = 0.1) is lower. Within-state contrasts are on F; negative means the named rule lowers the loss more than 0.1.
-- **Keys.** BGKSTEP_theory.md L71 defines the key conventions (d_*, d01_05, d01_10, selgap, dth_rel, dm_rel). Every key named in that note's PREDICT lines is printed exactly as `<key> = <value>`, including the `_t3` variants on MSE. `selgap` is the gap of cause 4(b) (the note's rev 2 audit at md5 625a40c1 supersedes its first definition; the n_selgap_pos ranges are unchanged). The readings of this contract also print n_ghat_pos_A2, n_gdag_pos_A3, dd_A2_A1_t50_t100, dd_A3_A1_t50_t100, and se_d_<arm>_A1_t100 and se_dd_<arm>_A1_t50_t100 for A2 and A3.
+- **Keys.** BGKSTEP_theory.md L71 defines the key conventions (d_*, d01_05, d01_10, selgap, dth_rel, dm_rel). Every key named in that note's PREDICT lines is printed exactly as `<key> = <value>`, including the `_t3` variants on MSE. `selgap` is the gap of cause 4(b) (the note's rev 2 audit at md5 625a40c1 supersedes its first definition; the n_selgap_pos ranges are unchanged). The readings of this contract also print n_ghat_pos_A2, n_gdag_pos_A3, dd_A2_A1_t50_t100, dd_A3_A1_t50_t100, se_d_<arm>_A1_t100 and se_dd_<arm>_A1_t50_t100 for A2 and A3, and n_selgap_pos_A2 and n_alpha_neg_A3 (read by condition (iv) and the artifact and carried-prior rows).
 - **Predictions.** They are the theory admin's, written before the run in `active/gates/notes/BGKSTEP_theory.md` (PREDICT lines L74–L127 at 605fe11; `node/predict_score.py` reads only that file). This contract keeps no copy. Marks: a line is held if the printed value lies in its range; a label is held only if every PREDICT line of it holds.
 - **Pattern tables** (theory: BGKSTEP_theory.md owed item (1), mark rule):
   - Each pattern table is scored as one prediction per loss: the modal row. It is held only if the outcome row recorded for that loss under this contract's rules is that row; an indeterminate outcome is a miss.
-  - Modal rows: MSE path (45%); CE per-step (50%).
+  - Modal rows: MSE path (45%); CE per-step (50%). "Per-step" is rows 1–5 of the outcome table.
   - The theory admin scores them by hand, quoting each condition (i)–(v).
 - **Readouts with no prediction** are printed with their keys and reported; none decides an outcome row on its own. They are:
   - the prespecified contrasts where the note has no line;
@@ -134,8 +134,8 @@ Request L72–L85. All four arms share the batch stream, F, F1c's held-out and t
   - the `_t3` counts on MSE wherever they are not the deciding count.
 
 ## Outcome table, read per loss
-A CE outcome says nothing about MSE, and vice versa. Each loss gets its own row and its own routing of the WHY-OPENs it answers: MSE → oh1v4mse_*, bestgain_grid_mse; CE → bestgain_grid_ce, ohce_*. Exactly one row is recorded per loss: the rows are read in the order below, and the first one that holds is the loss's row (artifact, sign, gain range, gain target or estimator, path, indeterminate).
-1. **Per-step artifact, estimator or readout** (at A2's or A3's states, in the window, a resolved selection gap or α uphill at more readouts than condition (iv) allows; or a replay failure): the cause is named and fixed per step.
+A CE outcome says nothing about MSE, and vice versa. Each loss gets its own row and its own routing of the WHY-OPENs it answers: MSE → oh1v4mse_*, bestgain_grid_mse; CE → bestgain_grid_ce, ohce_*. Exactly one row is recorded per loss: the rows are read in the order below, and the first one that holds is the loss's row (artifact, sign, gain range, gain target or estimator, carried prior, path, indeterminate).
+1. **Per-step artifact, estimator or readout** (at A2's or A3's states, in the window, a resolved selection gap at more readouts than condition (iv) allows; or a replay failure): the cause is named and fixed per step.
 2. **Per-step, sign handling:**
    - J̄(free) − J̄(same-sign) resolved < 0 at ≥ 5 of 10 readouts at A2's or A3's states;
    - and A4 ≤ A1 at K, with A2 > A1 at K (replay; same memory as A4) and A3 > A1.
@@ -146,9 +146,12 @@ A CE outcome says nothing about MSE, and vice versa. Each loss gets its own row 
 4. **Per-step, gain target or estimator at the design's own scale and cap:**
    - the arm's own rule against 0.1 resolved > 0 at ≥ 4 of 10 readouts of A2 (J̄(ĝ_t) − J̄(0.1), key n_ghat_pos_A2) or of A3 (J̄(g†_t) − J̄(0.1), key n_gdag_pos_A3), counted at 2 SE on both losses. 4 is the complement of (iii)'s 7 of 10, so (iii) cannot then hold.
    - Then: the next item is the gain (BGPRIOR's (a)); one-step targets stay valid.
-5. **Path effect** (conditions (i)–(v) for that loss): to the owner with the decomposition, and to theory as new mathematics.
-6. **Indeterminate** (no row above holds): seed 6, on that loss only.
-- **MSE:** the same rows, read at MSE's states. With A4's MSE trajectory conditional, the MSE sign row reads the within-state sign contrast at A1's, A2's and A3's states, plus A4 against A1 at K when bgkstep_mse_a4 ran.
+5. **Per-step, carried prior:**
+   - α on F resolved < 0 (cause 4(c)) at more than 1 window readout at A2's or A3's states, and rows 2–4 do not hold.
+   - Then: the next item is the prior's form (D6, D4); one-step targets stay valid.
+6. **Path effect** (conditions (i)–(v) for that loss): to the owner with the decomposition, and to theory as new mathematics.
+7. **Indeterminate** (no row above holds): seed 6, on that loss only.
+- **MSE:** the same rows, read at MSE's states. With A4's MSE trajectory conditional, the MSE sign row reads the within-state sign contrast at A2's or A3's states (A1's is a readout), plus A4 against A1 at K when bgkstep_mse_a4 ran.
 
 ## Seeds: what one seed supports
 Seed 5 only (as in the request), preliminary.
@@ -313,13 +316,8 @@ Every command runs in `bs_optimizer/bench/` through `node/swarm/run_task.py` (la
   - (i) The readout check of §"Sets and stops" runs against the md5-pinned BESTGAIN states and grid jsons.
   - (j) selgap = F loss change minus xsep loss change; SE_seq of (v) is the paired per-sequence SE.
 
-## CHANGES (rev 3; against rev 2, md5 625a40c1; rev 2's own list is in git at fe55237)
-1. **STRUCTURAL (theory M6, closed M2):** the selection-to-F gap is F loss change minus xsep loss change (cause 4(b)). Condition (iv), the artifact row and the n_selgap_pos predictions are unchanged.
-2. **STRUCTURAL (theory M5 a):** (ii), (iii), (v) must hold for both A2 and A3, and (iv) at each arm's states.
-3. **STRUCTURAL (theory M5 b):** (v) has a numerical rule, 2 SE_seq on the paired per-sequence differences, with keys; it has no `_t3` count.
-4. **STRUCTURAL (theory M5 c):** new row "per-step, gain target or estimator" (own rule loses to 0.1 at ≥ 4 of 10).
-5. **STRUCTURAL (theory M5 d):** the rows have an order: artifact, sign, gain range, gain, path, indeterminate.
-6. **STRUCTURAL (closed M1, knowledge R-H0b):** DF1, DF2 and their states are cited, the shared points named, and a readout check against them added (new stop marker; code items (i), (j)). No arm changes.
-7. **WORDING:** closed W1–W5 (OH5; DF42 arm 3 and DF46; stand-in names; the CE tie at step 600; DF35), theory W5 and W7 (A4's CE contrast is a readout; current theory ids).
+## CHANGES (rev 4; against rev 3, md5 9755552d; rev 3's own list is in git at that version)
+1. **STRUCTURAL (theory M7):** the artifact row no longer holds on an uphill α. A new row 5 "per-step, carried prior" reads it, after the sign, gain-range and gain rows; path and indeterminate are rows 6 and 7. Condition (iv) keeps its α clause. No arm, run, reading or PREDICT line changes.
+2. **WORDING:** theory W9 (two more keys printed) and W10 (A1's states are a readout in the MSE sign row). W8 is for the code round.
 
-Areas touched: theory (1–5), closed and knowledge (6, 7), active (6: effort and runs unchanged), code (1, 3, 4, 6: no code exists yet).
+Areas touched: theory (1), active (1: outcome rows; effort and runs unchanged).
