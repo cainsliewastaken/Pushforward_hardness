@@ -1,0 +1,22 @@
+{
+ "task": "P7i2",
+ "dir": "held/P7i2/code_r01/",
+ "install": [
+  {
+   "file": "p7i2.py",
+   "to": "bs_optimizer/bench/p7i2.py"
+  },
+  {
+   "file": "run_p7i2.sh",
+   "to": "bs_optimizer/bench/run_p7i2.sh"
+  },
+  {
+   "file": "p7i2_unit.py",
+   "to": "bs_optimizer/bench/p7i2_unit.py"
+  }
+ ],
+ "job": "20261214-023120_P7i2_code_57cf",
+ "head": "efe327e",
+ "time": "2026-12-14T02:44:09",
+ "role": "code"
+}
