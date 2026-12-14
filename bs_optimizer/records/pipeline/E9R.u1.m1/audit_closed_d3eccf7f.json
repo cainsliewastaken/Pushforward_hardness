@@ -1,0 +1,31 @@
+{
+ "task": "E9R.u1.m1",
+ "contract_md5": "d3eccf7fd3c3e169379005b8ad96538a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:72",
+   "problem": "The open single-step gap (SOAP 1.36-1.51x Muon) has no disposition; triggers T1 and T2 do not concern it. Add 'no task' with the reason and the trigger that would open one, and carry it in the knowledge record of the split (R-H15).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:83",
+   "problem": "Lookups lacks the tried-before, movement-history and produced-facts lines (WORKER_GUIDE section 4). Consulted and not the same question: OH5, OH2/OH3, P7, q1.r1.u3; new task, no movement; produces one fact, no asset.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:15",
+   "problem": "The result sentence gives only the window part; the movement part offsets 58% and 78% of it. State both, labelled preliminary.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:74",
+   "problem": "Outside this contract: e9ru1_mem ended at Verification 2 (exit=9), so E9R.u1's why stays open, and no active/inbox file repairs or follows it up yet. T2 and 'why s differs (E9R.u1)' depend on that follow-up.",
+   "must": false
+  }
+ ],
+ "job": "20261214-103823_E9R.u1.m1_audit_8c88",
+ "head": "1b71fd15",
+ "time": "2026-12-14T10:46:53",
+ "role": "closed"
+}
