@@ -357,3 +357,6 @@ Carried wording points, none changes a rule's outcome on the states read:
 VERDICT: PASS
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | It is never summed as a + g·b_dir
 QUOTE: bs_optimizer/theory/THEORY.md | is a statement about directions only and holds whatever the scale.
+
+## Scored (theory dispatcher fork, job 20261214-030719_BGPRIOR_score_judgement_d42d, HEAD 8524404)
+SCORED: bgprior_grid_ce_a2_smoke | contract rev 5 L182 (CPU smoke pass rule); no PREDICT line names this label | exit=0, BGPRIOR OK, PROVENANCE UNCHANGED (node/bgprior_grid_ce_a2_smoke.log L38-L39); GRID OK, gridcheck exit 0 (L35-L36); grid_k60.json and grid_k100.json written; in the wrapper's grid.log the failed check is the U CHECK (L4, L33), SETS overlaps all 0 | not scorable | CPU code smoke at cut sizes (2 batches, F 64): the smoke rule is met, but its gbest_lo, bracket and J values are not readings; the bgprior_grid_ce_a2 PREDICT lines stay unscored
