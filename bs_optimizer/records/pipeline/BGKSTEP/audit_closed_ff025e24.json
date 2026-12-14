@@ -1,0 +1,21 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "ff025e24dbe168dbc6b760527c52aafa",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:195",
+   "problem": "The R-H0b answer (L190-L195) says no free-sign or same-sign fit and no alpha on F has been measured, and that BGPRIOR's shared readings are not measured yet. DF82, DF97 and DF79 now hold them at A1's and A2's states (CE k=60, 100; MSE A2 k=100). DF82's alpha at A2's CE states is below zero by more than 2 SE at both k=60 and k=100, so condition (iv) (L75) already excludes the CE path row. Fix (text only; no arm, run, reading or rule change): cite DF79, DF82, DF97 and DF105's replayed states as known readouts, remove 'none is measured yet', and state that the CE labels choose among the per-step rows.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:134",
+   "problem": "The CE modal row 'per-step' is settled by DF82 before the run, so theory should mark it as known and not score it as a prediction. The same line also counts rows 1-5 as per-step although row 1 is a replay or check failure; it should say rows 2-5.",
+   "must": false
+  }
+ ],
+ "job": "20261214-121918_BGKSTEP_audit_5a57",
+ "head": "50895f22",
+ "time": "2026-12-14T12:24:51",
+ "role": "closed"
+}
