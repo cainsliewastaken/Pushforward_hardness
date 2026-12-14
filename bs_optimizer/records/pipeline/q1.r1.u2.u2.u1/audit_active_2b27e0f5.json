@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u2.u2.u1",
+ "contract_md5": "2b27e0f5009f5d65626d9f3edeaf82a3",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:30",
+   "problem": "The label is read from Gamma alone, but KEEP says 'those follow-ups are not limited to seed 6', and the list includes the follow-ups on Dbar and on C_n, C_g. A Gamma reading says nothing about those factors on seed 7. Apply the label to the Gamma follow-up only; the printed delta_f(7) labels the others factor by factor. No run or printed key changes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:20",
+   "problem": "'The order DF99 reports depends on the iteration at which the residual is read' holds at 4 of 5 calls only: at 64 iterations call 22 keeps the reversed order.",
+   "must": false
+  }
+ ],
+ "job": "20261214-115946_q1.r1.u2.u2.u1_audit_6fce",
+ "head": "b480f928",
+ "time": "2026-12-14T12:07:26",
+ "role": "active"
+}
