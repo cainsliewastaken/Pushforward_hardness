@@ -1,0 +1,36 @@
+{
+ "task": "E9R",
+ "contract_md5": "9428a04a690cccafe95024cbcb2904d8",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:39",
+   "problem": "The errors e_r are measured against P_200, whose own error is unstated (P7i2's saved columns show slow convergence: 6->50 = 6.2e-3, 20->50 = 3.0e-3, one round at 50 = 6.5e-5), one difference P_201 - P_200 gives no remaining distance, and end state (a) cannot follow from lower bounds. Use the limit itself as the reference: the orthogonal projection solved matrix-free by CG or LSQR, with constraint residuals printed (or rounds until those residuals are below 1e-10).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:41",
+   "problem": "The P_mu rows that decide D1 use SOAP's theta and SOAP's m, but D1 builds P_mu at Muon's theta_k (bench/d1_scale.py:714) on Muon's memory, and the null directions and convergence rate depend on theta, so the stand-in has no stated error. Read them at D1's states (k = 150 and 500 at least) from the saved Muon params and momentum_buffer (0.9025 of m^Mu with no data), naming the stand-in for the g term (the GPU batch is not reproduced by a CPU draw).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:66",
+   "problem": "The P7i2 request prints e-hat at 50 rounds; the damped solve divides the remaining null part by delta, so it should use the converged projection.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:49",
+   "problem": "The predictions do not say that they rest on facts (F23 and P7i2's depth columns) rather than on theory.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:41",
+   "problem": "P7i2's g-bar is the batch gradient (m-K, K = 1), not SOAP's m.",
+   "must": false
+  }
+ ],
+ "job": "20261214-014655_E9R_audit_35ff",
+ "head": "9124f99",
+ "time": "2026-12-14T01:52:55",
+ "role": "theory"
+}
