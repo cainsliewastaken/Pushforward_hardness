@@ -95,3 +95,44 @@ VERDICT: PASS
 NOT-A-RESULT: lsord_smoke | CPU smoke of the contract L75 (1 seed, state k=60, 2 batches, F 64): exit 0, LSORD RUN OK, checks E1-E3 only and no verdict (node/lsord_smoke.log md5 3f6df01f; SCORED held, cell check, LSORD_theory.md L83); its outputs under bso_LSORD/smoke* are not reusable products; the measurements belong to lsord_mse and lsord_ce
 
 DONE: add an ASSETS row for pools.pt of MSEgap_B and the per-sequence lists in onestep.json | d4b84c9
+
+# LSORD rev 3: knowledge audit (knowledge role, dispatcher fork, job 20261214-050144_LSORD_audit_3ee2)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 5ae6957913da717b90930fc18e4a5ed2
+HEAD: 763ab69
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: every order is labelled a truncation and a design choice of the scale rule.
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: one step is read, no end loss.
+
+## First item, R-H0b: PARTLY_MEASURED
+Searched: knowledge/INDEX.md and knowledge/ASSETS.md (whole at load; rows since, to DF76 and the pools.pt row), DF69, DF74, the LSORD.u1 and LSORD.u2 submissions.
+- MSE per step: measured (DF69, DF74). The contract cites DF69 and does not rerun it.
+- CE: no fact, asset or run folder holds a finite order k >= 2 scale against the order-1 scale at one state, direction and cap (DF70 to DF76 compare no orders; bso_LSORD/ce does not exist). lsord_ce is new.
+- Products: the three BESTGAIN CE states exist and their md5s equal the wrapper's pins; bso_LSORD/mse/ exists (lsord_mse.json md5 9a972385, lsord_mse.pt md5 be6b7aff).
+
+## Rev 3 claims checked
+The files in the wrapper's WC_FILES and the contract have no commit in 13edff0..16ac3d0; 8 commits changed bench/ in that range. run.log has "LSORD OK"; wall 1332 s. DF69 carries the exit 5, its cause and the labels 1 seed, preliminary.
+
+## Wording (non-blocking; apply with the RUN-line note)
+W1 (open since rev 1). L18 "no paired SE between the two": onestep.json saves seq_dh_i and seq_dh_ii (1024 per-sequence values), so a paired SE exists (values in the rev 2 section above).
+W2 of rev 2 is closed: ASSETS now has the pools.pt row.
+W4. The Lookups facts line omits DF69, which the contract leans on, and DF74 (MSE u1, order 2 behind at k = 60 and k = 500, post hoc, 1 seed).
+
+## Row
+R-H0b+: PASS. CE caps are the batch root-test estimate, within F21's factor 2 on CE, labelled estimates.
+R-H2: PASS. MSE answer is cited from DF69; CE objects are named; W1 enters no decision rule.
+R-H11: PASS. Seed 5, labelled preliminary; states labelled a stand-in for R23's arms.
+R-H12: PASS. Run folder, md5s and the commit range of lsord_mse are named and match; lsord_ce writes a new folder.
+R-H14: PASS. Rev 3 adds a run result (DF69) and a changed wrapper scope; no loop.
+R-H15: PASS. No new optimizer difference. The R23 bullet of knowledge/SUMMARY.md already names lsord_ce as the CE per-step leg and stays REQUESTED.
+R-S1: PASS. "Mode" is used only for the wrapper's argument, not for a direction.
+R-S2: PASS. The CE decision is limited to one step; R23 (b) stays not covered.
+R-H0p on this row: PASS. No order is called the best step, no reference is a bar, no cap is removed.
+After approval: an ASSETS planned row for $SCRATCH/hn_logs/bso_LSORD/ce/.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | CE: not measured.
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | So `lsord_mse` is not rerun.
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | no paired SE between the two, no finite order k ≥ 2, only the pool cap, MSE only.
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+VERDICT: PASS
