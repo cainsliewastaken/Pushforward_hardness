@@ -224,8 +224,18 @@ def d28():
     cut = (C.read_json(C.p("cutover.json"), {}) or {}).get("commit")
     if not cut:
         return []
-    done = set((C.read_json(C.p("d28_seen.json"), {}) or {}).get("seen", []))
-    log = C.git("log", "--format=@@%h%x09%(trailers:key=Swarm-Job,valueonly)%x09%s", "--name-only", "%s..HEAD" % cut,
+    st = C.read_json(C.p("d28_seen.json"), {}) or {}
+    done = set(st.get("seen", []))
+    head = C.git("rev-parse", "HEAD", check=False).strip()
+    # 2026-12-14 (owner: speed): scan only commits after the last scanned HEAD. Every 30 s cycle re-read all commits since
+    # the cutover (3084, 5.5 s) and rewrote a growing seen list (4614). A base that is no longer an ancestor of HEAD
+    # (history rewritten) falls back to the cutover with the seen list.
+    base = st.get("base")
+    if base and base == head:
+        return []
+    if not base or subprocess.run(["git", "-C", C.repo(), "merge-base", "--is-ancestor", base, "HEAD"]).returncode != 0:
+        base = cut
+    log = C.git("log", "--format=@@%h%x09%(trailers:key=Swarm-Job,valueonly)%x09%s", "--name-only", "%s..HEAD" % base,
                 "--", "bs_optimizer", check=False)
     out = []
     for blk in log.split("@@")[1:]:
@@ -243,7 +253,7 @@ def d28():
                 f.write(line + "\n")
             C.owner_item("d28", "commit %s %s" % (h, why), "d28:" + h)
             out.append(line)
-    C.write_json(C.p("d28_seen.json"), {"seen": sorted(done)})
+    C.write_json(C.p("d28_seen.json"), {"base": head or st.get("base"), "seen": sorted(done)})   # seen kept for a fallback
     return out
 
 

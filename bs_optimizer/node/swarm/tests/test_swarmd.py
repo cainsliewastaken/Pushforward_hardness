@@ -431,4 +431,15 @@ open(os.path.join(R, _n), "w").write("# old audit\nCONTRACT: c1\nverdict old\n\n
 D.keep_notes_appended({"id": "t-e2", "write": [_n]})
 T.ok(open(os.path.join(R, _n)).read() == "# old audit\nCONTRACT: c1\nverdict old\n\n## second\nmore\n", "an appended note is left alone")
 _g("checkout", "--", _n)
+# launches do not block the cycle (owner 2026-12-14: a 5 s wait per launch stalled cycles 2.5 min)
+os.environ["SWARM_STARTED_S"] = "5"
+plan([{"match": "Housekeeping nb", "write": {}, "sleep": 0.5}])
+_nb = [mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/nb%d.md" % i], item="nb%d" % i) for i in range(3)]
+_t = time.time(); D.cycle(0); _dt = time.time() - _t
+T.ok(_dt < 3 and all(Q.find(j["id"])[1] == "running" for j in _nb), "three launches in one cycle without the 5 s wait each (%.1fs)" % _dt)
+os.environ["SWARM_STARTED_S"] = "0.2"
+run_until_idle()
+_ev = [(e["ev"], e["id"]) for e in C.read_jsonl(C.p("jobs.jsonl")) if e.get("id") in {j["id"] for j in _nb} and e["ev"] in ("STARTED", "FAILED_START", "end")]
+T.ok(all(_ev.index(("STARTED", j["id"])) < _ev.index(("end", j["id"])) for j in _nb if ("end", j["id"]) in _ev) and
+     sum(1 for e in _ev if e[0] == "STARTED") == 3, "each launch still logs STARTED, before its end (%s)" % _ev)
 sys.exit(T.done())

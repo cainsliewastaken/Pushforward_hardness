@@ -66,4 +66,16 @@ T.ok(len(out) == 1 and "generated record" in out[0], "D28 names a generated reco
 T.ok(RC.d28() == [], "D28 flags each commit once")
 open(os.path.join(R, "README_x.md"), "w").write("x"); _env.commit("outside bs_optimizer")
 T.ok(RC.d28() == [], "commits outside bs_optimizer/ are not flagged")
+# incremental: only commits after the last scanned HEAD are read (owner 2026-12-14: 5.5 s per cycle on 3084 commits)
+_calls = []
+_g0 = C.git
+C.git = lambda *a, **k: (_calls.append(a), _g0(*a, **k))[1]
+RC.d28()
+T.ok(not any(a and a[0] == "log" for a in _calls), "D28: HEAD unchanged since the last scan, no git log")
+open(os.path.join(R, "bs_optimizer/STATUS.json"), "a").write("\n"); _env.commit("second hand edit")
+_calls.clear(); out = RC.d28()
+_lg = [a for a in _calls if a and a[0] == "log"]
+T.ok(len(out) == 1 and _lg and not any(str(x).startswith(C.read_json(C.p("cutover.json"))["commit"]) for x in _lg[0]),
+     "D28: a new commit is found by scanning from the last HEAD, not the cutover (%s)" % (_lg[0][:4] if _lg else None,))
+C.git = _g0
 sys.exit(T.done())

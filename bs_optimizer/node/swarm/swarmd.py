@@ -327,7 +327,7 @@ def _q(s):
 
 
 def start_job(job, kind_cmd):
-    """pending -> running; snapshot; launch; STARTED after kill -0 at SWARM_STARTED_S (default 5 s)."""
+    """pending -> running; snapshot; launch. STARTED is logged by confirm_starts at a later cycle (no wait here)."""
     members = job.pop("_members", None) or [job]
     if not Q.move(job, "pending", "running", "launch"):
         return False
@@ -367,13 +367,28 @@ def start_job(job, kind_cmd):
     if job["kind"] in ("expert_init", "calib_answer") and job["fields"].get("candidate") and job["fields"].get("model"):
         cmd[1:1] = ["--model", job["fields"]["model"]]
     rec = launch(job, cmd, env)
-    time.sleep(float(os.environ.get("SWARM_STARTED_S", "5")))
-    ok = _children[job["id"]].poll() is None or os.path.exists(C.p("out", job["id"] + ".rc"))
-    Q.log({"ev": "STARTED" if ok else "FAILED_START", "id": job["id"], "role": job["role"], "pid": rec["pid"],
-           "expert": sid})
-    if not ok:
-        C.alarm("swarmd", "D26 failed start of %s" % job["id"])
+    # 2026-12-14 (owner: speed): the start check no longer blocks the cycle. It slept SWARM_STARTED_S (5 s) after every
+    # launch, so a cycle launching 30 jobs stalled 2.5 min (DISPATCHER STALE all day); confirm_starts() checks at the
+    # next cycle, before any reap
+    _starting[job["id"]] = {"t": C.now(), "role": job["role"], "pid": rec["pid"], "expert": sid}
     return True
+
+
+_starting = {}
+
+
+def confirm_starts(force=False):
+    """STARTED / FAILED_START for launches at least SWARM_STARTED_S old (all of them with force: before a reap)."""
+    wait = float(os.environ.get("SWARM_STARTED_S", "5"))
+    for jid, s in list(_starting.items()):
+        if not force and C.now() - s["t"] < wait:
+            continue
+        ch = _children.get(jid)
+        ok = (ch is not None and ch.poll() is None) or os.path.exists(C.p("out", jid + ".rc"))
+        Q.log({"ev": "STARTED" if ok else "FAILED_START", "id": jid, "role": s["role"], "pid": s["pid"], "expert": s["expert"]})
+        if not ok:
+            C.alarm("swarmd", "D26 failed start of %s" % jid)
+        _starting.pop(jid)
 
 
 # ---------------- end of a job ----------------
@@ -1096,6 +1111,7 @@ def cycle(n=0):
     except Exception as e:  # noqa: BLE001
         C.alarm("swarmd", "auto cutover: %r" % e)
     lim = C.limits()
+    confirm_starts()
     running = Q.jobs(None, "running")
     members = set()
     for b in os.listdir(C.p("batches")):
@@ -1113,6 +1129,8 @@ def cycle(n=0):
         tmo = lim["TIMEOUT_S"].get(job["kind"], lim["TIMEOUT_S"]["default"])
         others = [w for j in running if j["id"] != job["id"] for w in j["write"]]
         if done or dead:
+            if job["id"] in _starting:
+                confirm_starts(force=True)    # its start line precedes its end line
             if not done and ch is None:
                 rc, raw, err, res = read_result(job)
                 if isinstance(res, dict) and "result" in res:
