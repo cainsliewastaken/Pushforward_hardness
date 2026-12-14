@@ -244,3 +244,31 @@ Gaps not closed here, for routing (owner 2026-12-01):
 - G1 (active proposer; theory audits): if dec(d) at s = 1 is ≤ 0 or unresolved at full size, the contract's share map can only give (c), and the decision ("own rule for the non-matrix tensors?") is then not informed by the s = 1 readings it does have (dec(d_μ), dec(d_a), interaction, s_line(d_a)/s_line(d_μ)). A revision that maps those to the decision is STRUCTURAL; decide after tb_ce/tb_mse, not before.
 - G2 (active proposer): the 250-iteration rays likely stay unconverged (norm growth into the near-null tail), which makes (a) unreachable by design; whether to raise the iteration count or project out the restricted near-null tail is a structural question, linked to P7i2's tail finding.
 - G3 (theory, done here as a reading convention): the [0.5, 2] rule for s_line(d_a) had no uncertainty; the edge band above is recorded; a sampling SE for s_line (A's disjoint quarters) is not computed by tb_split and is owed if the full-size value lands in the edge band.
+
+---
+# Tb verdict re-check against the current theory files (follow-up to the owner's yes, prompt 92): theory_admin:tm5 (dispatcher fork of the theory expert), 2026-12-14
+Contract unchanged: `active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md`, md5 8d32940bed856ac2b553a5ff10d6c772. ESTIMATORS.md was merged into `theory/THEORY.md` (commit 21a74a1) and is no longer committed, so L208's quote cannot be found by the gate. Job 20261214-012447_Tb_followup_d201; repo HEAD at the start 6b9dfda.
+QUOTE: bs_optimizer/theory/THEORY.md | When several directions are each scaled to their line optimum inside a region and the region binds, their decreases compare how far each ray can go inside the region
+
+## The contract's theory citations in the current files
+- **E8 → THEORY.md §2.8a** (marked [open, interpretation]): same statement. The contract's "cap-set, E8" label stands as a labelled reading; it is not a theorem.
+- **E9 → THEORY.md §2.8**, and now also Lemma 4.11 [exact]: mean loss gradients lie in range(G). For the group block, g_{D,x} = P_x Ψᵀ r/n with r in range(H_ℓ) (H_ℓ = I for squared error), so g_{D,x} is in range(P_x Ψᵀ H_ℓ^{1/2}) = range((G_D)_{xx}). The restricted rays need no projection, as the contract says.
+- **E10 → THEORY.md §6.1** (items 5 and 6 and the classification under it). **N3 (R-H0p wording; non-blocking):** §6.1 puts every non-finite loss on the bench in class (ii), a software or arithmetic fault, inside or outside R. The contract's sentence "class (i) … unless the step is shown inside R" is class (i)'s rule for a rise of the loss. Scoring reads a non-finite value as class (ii). tb_split stops the plan on one (exit 8), so no decision changes.
+- **§8 (decisions on a one-step comparison).** The contract decides a share by the bootstrap interval of the ratio and sends dec(d) ≤ 0 to (c). §8(a) and (d) would also call a share indeterminate where dec(d) > 0 but below 2 SE. **N4 (non-blocking; no rule change):** theory's SCORED line reports dec(d) against 2 SE beside the contract's reading and says where the two differ.
+- **Cap and R** (§6, §10.7): the 0.999 guard, cap-set labels and the K = 32 root-test label agree with the current text.
+- **Answerable by the theory (R-H0a):** the gain results added since (§4.9–4.14) are one gain per tensor for our memory; none says which parameter group carries Muon's decrease, and §10.8 says no theory statement gives Muon's polar factor as an approximation of G⁺. NOT_ANSWERED stands.
+
+## Code the R-H1b trace relied on (R-H1b)
+- Same md5 as traced or as installed since: tb_split.py d7d41ec6…, run_tb.sh 27e78cf3…, stepgap.py 8d397113….
+- bso.py changed, 6e264a04… → 9b09d4b0… (commit 1d382e4). Its diff adds pool-md5 and TF32-flag helpers, two metadata keys and prints; `make_pool`, `muon_split` and `run_muon`'s step loop are unchanged. The trace's line numbers moved: MUON_MD5 L512, muon_split L533, run_muon L588. R-H1b PASS carries.
+- a1s3_split.py is not imported by tb_split.py (it was the pattern tb_split was built on), so its md5 is not part of this trace.
+
+## Row
+R-H0p, R-H0, R-H00, R-H1, R-H1b, R-H2, R-H2a, R-H3, R-H6, R-H7, R-H8, R-H11 and R-H14 stand as in the rows above (rev 2 row with N1 fixed in rev 2.1/2.2). The fact-based predictions above are unchanged.
+
+## What this section does not clear
+The gate takes the latest QUOTE per quoted file. This section quotes THEORY.md, so L208's quote of ESTIMATORS.md still binds for that file, and `gate_check.py --task-start Tb` will go on refusing the theory note on "not committed at HEAD" (run before this section, at HEAD 408a160: that line for the theory note, and the same for the knowledge note's muon/FACTS.md and soap/FACTS.md quotes). Appending cannot fix it. It needs L208 relabelled by the coordinator (note_lint's rule for an earlier line, on the signer's request; theory asks for that here), or a code change in gate_check.py. No earlier line is changed by this section.
+R-H0a: NOT_ANSWERED
+SIGN gate=Tb role=theory rule=R-H0a verdict=NOT_ANSWERED by=theory_admin:tm5 contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0a
+ROW: PASS
+SIGN gate=Tb role=theory rule=ROW verdict=PASS by=theory_admin:tm5 contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0p,R-H1b,R-H2
