@@ -1,0 +1,27 @@
+{
+ "task": "Tb.u6",
+ "contract_md5": "06e2f92b56e8cc94e4c580fbdb41369a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:53",
+   "problem": "The Up branch says Tb.u1's one-batch reading is of a typical sign, but the run reads the aux part at s = 1 with the Muon part taken, while Tb.u1 reads line scales from theta. It should say that item 1's sign is typical, not Tb.u1's scales.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:75",
+   "problem": "Lookups does not name MF3's saved states at k = 150 and 500, which already hold the weights and the Muon/Adam optimizer state (knowledge/ASSETS.md L165), or say why the run replays instead.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:54",
+   "problem": "The Down branch leaves a follow-up (reading the fresh-batch line s -> E_b L) with no carrier. An OWED line naming the scorer of tbu6_ce would keep it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-034511_Tb.u6_audit_dec3",
+ "head": "36bdefd",
+ "time": "2026-12-14T03:47:43",
+ "role": "closed"
+}
