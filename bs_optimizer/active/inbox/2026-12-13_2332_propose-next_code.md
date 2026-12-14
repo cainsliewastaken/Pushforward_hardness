@@ -35,3 +35,19 @@ node/ queues one.
 ## Not checked
 - Which change re-armed each of the 27 jobs.
 - What the other roles' path lists under item 2 should be.
+
+## Follow-up (code followup job 20261213-233430_NONE_followup_5ea8)
+
+Item 1 (bug fix, no rule change): patch below, **not installed** (node/swarm/ is outside this job's write set). Tried on a
+copy of node/ with one added test (a records/-only commit queues no theory job): tests/test_sources.py 36/36 PASS.
+
+```diff
+--- node/swarm/sources.py  (changed_since)
+-        if int(ls[0].strip() or 0) > t0 and any(f not in Q.GENERATED for f in files):
++        if int(ls[0].strip() or 0) > t0 and any(f not in Q.GENERATED and not f.startswith("bs_optimizer/records/")
++                                                 for f in files):
+             return True
+```
+
+Item 2 (rule change): owner question filed, for the code role only; the other roles keep the present rule. No code until
+the owner answers yes.
