@@ -1,0 +1,17 @@
+{
+ "task": "D4.m1.u1.u3",
+ "contract_md5": "89d7346c2d66d77c7ec93fe42cd132a7",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:46",
+   "problem": "The REQUESTED line names this contract file in theory/inbox; node/FORMAT.md L84 and L87 give the form 'REQUESTED: active/inbox/<existing file>'. No decision depends on the gap, so the fact can carry it as open with its revive condition, or the request can be filed under active/inbox first.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-070824_D4.m1.u1.u3_audit_31ea",
+ "head": "ee43e8e3",
+ "time": "2026-12-14T10:25:59",
+ "role": "active"
+}
