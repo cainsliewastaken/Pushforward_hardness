@@ -1,0 +1,52 @@
+{
+ "item": "tbm1m1_dirs",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF113",
+   "values": [
+    {
+     "name": "qx_mu_500",
+     "value": 0.759149,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1m1_dirs.log:22"
+    },
+    {
+     "name": "qu_mu_500",
+     "value": 0.11348,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1m1_dirs.log:22"
+    },
+    {
+     "name": "qw_mu_500",
+     "value": 0.525839,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1m1_dirs.log:22"
+    },
+    {
+     "name": "qx_minus_qu_mu_500",
+     "value": 0.645669,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1m1_dirs.log:37"
+    },
+    {
+     "name": "qw_minus_qu_mu_500",
+     "value": 0.412359,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1m1_dirs.log:38"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "At MSE state 500 of published Muon, the matrix group reads 'information' (Muon's own map keeps 0.5252 with the exact D gradient against 0.0939 for the step): which part of the matrix group's information, batch noise or memory, loses?",
+   "cover": "partial",
+   "task": "Tb.m1.u1",
+   "uncovered": "Tb.m1.u1 tests batch noise against memory for the aux group only; its contract excludes any matrix corner, so the matrix group's split is not tested.",
+   "opened": "Tb.m1.u1.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-114011_Tb.m1.m1_fact_5755",
+ "head": "6ffba431",
+ "time": "2026-12-14T12:47:40",
+ "task": "Tb.m1.m1"
+}
