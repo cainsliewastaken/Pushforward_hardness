@@ -102,3 +102,7 @@ QUOTE: bs_optimizer/knowledge/facts/DF63.md | cos(m⁻, x) −0.1229, 0.0082, 0.
 R-H0b: PARTLY_MEASURED
 ROW: PASS
 VERDICT: PASS
+
+# MCOS: run outcome, mcos_smoke (knowledge role, dispatcher fork, job 20261214-030218_MCOS_fact_a5df)
+A CPU code smoke of the contract's script on a tiny model (T = 8, V = 32, D = 16, 2 blocks, B = 4; states 15, 25, 35), not the bench model or the six states the contract reads. It exited 0 with MCOS OK and REPLAY rel 0 at k = 15 and 35 ($SCRATCH/hn_logs/node/mcos_smoke.log). Its cos and ρ values are not readings; no fact and no ASSETS row.
+NOT-A-RESULT: mcos_smoke | CPU code smoke on a tiny model (D = 16; states 15, 25, 35); checks that the script and the replay run, measures nothing the contract reads
