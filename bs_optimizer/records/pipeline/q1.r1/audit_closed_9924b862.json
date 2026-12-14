@@ -1,0 +1,41 @@
+{
+ "task": "q1.r1",
+ "contract_md5": "9924b862d33cff7ac8333d0ee30c328d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:17",
+   "problem": "R-H5/R-H0c: protocol items 3-4 are the held P5 (information/operator split of SOAP's one-step decrease on MSE, closed/INDEX.md:26), and neither the R-H0c answer (L17) nor 'Tried before' (L57) names it or addresses its revive condition.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:24",
+   "problem": "R-H1: m is projected onto range(G_D) before all four directions, so a uses P m_proj while a1 is SOAP's unprojected step P m. C = a - a1 then mixes line scale with removal of the null part, and the reading rule and prediction 3 read it as scale. Take a on SOAP's own step, as bench/a1s3_split.py does, and project only for the P* m solve, or report the projection as its own term.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:26",
+   "problem": "'O - O_v is basis and diagonal form together' is not so: O is the symmetrised split and O_v a one-corner difference, so the remainder also holds half the interaction term.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:9",
+   "problem": "v_ex is not one of A4's switches (M\u2218M carry, v's start), so O_v cannot say whether A4's switches bear on the stall.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:35",
+   "problem": "Seed 5 at rate 0.025 is called failing, but F14 says that milder pair has no stall.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:62",
+   "problem": "The revive conditions for the two declined knowledge requests are recorded only in this task contract; they belong in the requests' answers or closed/INDEX.md.",
+   "must": false
+  }
+ ],
+ "job": "20261214-004219_q1.r1_audit_84cd",
+ "head": "bf754e7",
+ "time": "2026-12-14T00:45:32",
+ "role": "closed"
+}
