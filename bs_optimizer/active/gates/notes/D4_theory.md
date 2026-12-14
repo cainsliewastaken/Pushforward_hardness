@@ -431,3 +431,4 @@ Theory admin's prediction (written before any GPU run; fact-based where marked):
 ROW: FAIL
 SIGN gate=D4 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=7f2425ab1416f160ac78f567f01c947a items=R-H1,R-H1b
 LINE-REF CORRECTION (same fork, wording only; verdicts unchanged): in the section above, per_tensor_grams is L586 (tangent stack L598), the GE/XE Grams are L625–L626, the per-tensor a, b, g† print is L848 and exp_excess is L1006 (not "L611ff", "L626–629", "L855ff", "L1007ff").
+FOLLOW-UP: FU-8acd9d12ce -> contract bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md
