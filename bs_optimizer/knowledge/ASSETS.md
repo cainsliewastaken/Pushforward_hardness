@@ -428,3 +428,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_q1r1u3m1/s6/results.json` (+ log.txt) | per rate and call (22, 37, 52, 77, 97): the factors L, S, Z, W of D̄, also \|g_t\|-weighted and over q, k, v, o; per step j = 1–96: \|u_j\|, rate, \|u_j\|/lr_j, cos with the previous step; no state file | MSE, seed 6, rates 0.025 and 0.03 | q1r1u3m1_s6_cpu | DF112 |
+
+## Our designs, fact DF113 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_Tbm1/m1_r1/results.json` (+ run.log, provenance.txt) | per matrix tensor and pooled: q_x, q_u, q_w, q_e, the curve (q_i, s_i, h(s_i), cumulative shares of x, u, w), the two commutation residuals; no state or tensor file | MSE, Muon lr_M 0.04, aux 0.08, seed 5, states 500 and 150 | tbm1m1_dirs | DF113 |
