@@ -1,0 +1,16 @@
+{
+ "task": "D4.m1.u1.u3",
+ "contract_md5": "89d7346c2d66d77c7ec93fe42cd132a7",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:46",
+   "problem": "The REQUESTED line names this contract file in theory/inbox, not an existing active/inbox file (node/FORMAT.md L84, L87), and the path moves when the draft is merged.",
+   "must": false
+  }
+ ],
+ "job": "20261214-070824_D4.m1.u1.u3_audit_4ffd",
+ "head": "ee43e8e3",
+ "time": "2026-12-14T10:28:34",
+ "role": "closed"
+}
