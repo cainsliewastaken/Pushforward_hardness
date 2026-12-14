@@ -26,3 +26,30 @@ Wording (does not block): the open rows O4-a/b are at theory/THEORY.md:903, not 
 QUOTE: bs_optimizer/theory/inbox/RUN.u2.md | it is the only one of the three that costs more than 1 % of the step's decrease
 R-H0b: PARTLY_MEASURED
 ROW: BLOCK
+
+## Audit of theory/inbox/RUN.u2.md (revision), knowledge, 2026-12-14, job 20261214-051509_RUN.u2_audit_8e11
+
+contract_md5: c757939eb84bd0633d6558c18f7d7d6d
+
+VERDICT: PASS. The must finding of job 20261214-045745 is fixed; no new finding.
+
+RULINGS (as the contract quotes them): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1): obeyed, line orders are labelled truncations and design choices, caps root-test estimates. "Anything about more than one step or about the final loss." (§8): obeyed, one step per state.
+
+R-H0p PASS (whole file): one-step readings of a fitted quadratic line model along one direction; the best single scale is labelled an oracle reference; no claim about the best step, R, training or end loss; no reference optimizer compared.
+
+R-H0b PARTLY_MEASURED (first item). INDEX.md lines DF56-DF78 and ASSETS.md searched again. Matches: DF74 (c* on the same saved file; its open item (ii) is this question), DF69 (parent run and file), DF64 (the factor 1/(1+V) on CE gain steps), DF75 and DF77 (s_line split into line-optimal rate over schedule, other optimizers and states), and the unmerged RUN.u3 submission (SOAP CE rate against its line optimum). None splits the MSE u1 offset into truncation, batch mean and scatter.
+R-H0b products PASS: lsord_mse.pt reused (ASSETS.md row of bso_LSORD/mse/); no new product.
+
+Earlier finding 1: fixed. The file now gives the loss against the best single scale as (1 - r)^2 + r^2 V with both parts, and states what (1 - 1/c*)^2 measures.
+Recomputed with the file's own script (login-node CPU, temporary files only; input md5 be6b7aff1df042f01b402faa5153959a): both tables with their bootstrap SEs, V/(1+V) = 1.3, 5.9, 17.7 %, the measured-decrease losses 1.80, 6.37, 23.06 %, m4 against m8, and the k = 60 count (61 of 64 at the cap estimate) reproduce. No order 1-8 step at k = 100, 300, 500 is at the cap estimate. Algebra checked: one multiplier recovers (1 - 1/c*)^2/(1+V).
+
+R-H2 PASS: truncations labelled, SEs given, unresolved entries called unresolved.
+R-H11 PASS: 1 seed, post hoc, preliminary.
+R-H12 PASS: input path, md5, parent commit 13edff0 and script given.
+R-H14 PASS: new task from DF74's open item.
+R-H15 PASS: no difference between published optimizers; covers DF74 (ii), leaves (i).
+R-S1 PASS. R-S2 PASS.
+
+QUOTE: bs_optimizer/theory/inbox/RUN.u2.md | (1 − r)² is what the mean of the scales loses by missing η† (truncation and batch mean together); r²·V is what their scatter between batches loses.
+R-H0b: PARTLY_MEASURED
+ROW: PASS
