@@ -1,0 +1,42 @@
+{
+ "task": "q1.r1.u3",
+ "contract_md5": "5f5b0e13f36f6acc79e8975dadfc9f1d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:36",
+   "problem": "Check 2 requires sum c_t g_t to reproduce SOAP's m to relative 1e-3. soap.py rotates exp_avg back and forward in update_preconditioner at every call, under TF32 in this replay; the knowledge audit's emulation gives 1.4e-3 to 4.8e-3. A failed check prints no end state, so the run would likely be spent for nothing. Fix: tolerance 1e-2 (the bench's VCHECK_REL; still catches a wrong exponent in c_t), or keep 1e-3 only with a measurement that it holds.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:37",
+   "problem": "24 against 48 rounds does not bound the distance to the projector's limit: on saved seed 6 states a past-gradient analogue's removed vector is 9.0% off at 24 rounds and 7.7% at 48. The effect on the decision is small (s within 0.15% of a direct solve, worst-case norm error 0.7%). Replace with a direct projection (CG on the tangent parameters, runs on CPU) for s and n_t, and cite DF66 in Lookups.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:45",
+   "problem": "lambda is already derivable from q1.r1's saved states (ln gaps -0.10, -0.014, -0.32 at calls 22, 52, 97; it carries at none), so DLNLAM_52 is no longer a prediction. Cite the saved states as reused (line 13).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:54",
+   "problem": "The body states no wall time or memory (the draft record has 10 min, 4000 MiB), and the end-state probabilities have no PREDICT key.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:6",
+   "problem": "Delta is defined as ln(s_fail/s_fine) while the five log ratios sum to the ratio of s_p (line 27): state which the code divides by.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:64",
+   "problem": "E9R.u1 computes the same five factors with a direct solve, so share one factor and projector module. Save g_t and theta_{t-1} and list them under Produces so a follow-up can reuse them.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-031146_q1.r1.u3_audit_6b9a",
+ "head": "bb4cce6",
+ "time": "2026-12-14T03:22:42",
+ "role": "active"
+}
