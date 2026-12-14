@@ -1,0 +1,54 @@
+{
+ "task": "P12141142ac",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md",
+ "decision": {
+  "next": "what the next why of the q1.r1 line studies: growth of the output head, positions near a LayerNorm singularity, or the blocks upstream of the last LayerNorm; and whether a design's step operator has to treat single near-singular positions on their own",
+  "precision": "which of three exact log factors is at least half of ln of the body-block top-eigenvalue ratio at calls 22, 52, 97; differences below 1 in ln do not matter",
+  "effort": "small",
+  "effort_why": "one new script over six saved states, about 15 minutes on a login-node GPU, unbilled, no steps",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 18,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF92.md:21",
+    "bs_optimizer/knowledge/facts/F15.md:9"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "p12141142ac_smoke_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= YLOSS=mse YSEED=6 bash run_p12141142ac.sh smoke",
+   "minutes": 10,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "p12141142ac_s6_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=6 bash run_p12141142ac.sh run",
+   "minutes": 15,
+   "mem_mib": 2000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-114223_P12141142ac_draft_1f3d",
+ "head": "ea4f87bc",
+ "time": "2026-12-14T11:55:57",
+ "role": "active"
+}
