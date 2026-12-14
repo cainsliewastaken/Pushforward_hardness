@@ -1,0 +1,41 @@
+{
+ "task": "LSORD.u2",
+ "contract_md5": "042c0c44803aeb20e562312118ea29f6",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u2.md:51",
+   "problem": "c* = 1.30 at k = 60 (C-des) is an F optimum beyond the cap estimate: c*\u00b7eta_1 is above the batch's cap on all 64 batches and the largest is above every applied step (same kind of extrapolation for C-arm c* = 1.05 on 42 of 64). The table, this Answer and Done means 1 would record it, against line 48's own disclaimer. The same sentence says the offset is 'not of the order' while line 48 says batch versus truncation is not shown. Fix: mark the k = 60 c* values as not read (or drop them), give the range from k = 100, 300, 500 only (0.80 to 1.08), and replace 'not of the order' with what was read (orders 4 and 8 give the same D as order 2).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u2.md:58",
+   "problem": "The theory line 'so a higher order pays at a state only if it moves the batch scales toward the scoring set's line optimum' does not follow from the exact identity: it needs a shape assumption on Delta(eta) (concave on the applied range), and is then necessary, not sufficient. Fix: state the shape assumption and 'necessary, not sufficient', or record only the identity.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u2.md:12",
+   "problem": "Keep-or-raise is already readable from the parent log (all four u1 states read keep at delta = 0.18, none reads raise at delta = 0); the task adds the account of the difference. Line 51's per-state readings are the delta = 0 ones and should say so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u2.md:57",
+   "problem": "The knowledge entry should label the table and causes post hoc, preliminary, 1 seed, and point the open batch-level cause at THEORY rows O4-a and O4-b.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u2.md:43",
+   "problem": "'F's decrease is still rising over [eta_2, eta_1]' is shown only as a positive secant over that interval.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF69.md:18",
+   "problem": "DF69 cites LSORD_theory.md L493-L499, which the file does not have; the passage is at L95-L99.",
+   "must": false
+  }
+ ],
+ "job": "20261214-032656_LSORD.u2_audit_20ee",
+ "head": "7109ecf",
+ "time": "2026-12-14T03:31:41",
+ "role": "active"
+}
