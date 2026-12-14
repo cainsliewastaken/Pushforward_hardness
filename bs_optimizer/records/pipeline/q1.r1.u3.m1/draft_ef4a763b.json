@@ -1,0 +1,45 @@
+{
+ "task": "q1.r1.u3.m1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md",
+ "decision": {
+  "next": "which part of the two paths the next why on D-bar studies (step lengths, cancellation of successive steps, weight norm or |g_t| weighting), and whether the next why on Gamma takes D-bar's fall with it or studies the null fraction alone",
+  "precision": "delta_Dbar split exactly into four log ratios at calls 52 and 97; a factor carries if it supplies more than half of delta_Dbar (half-gap 0.155); 1 seed",
+  "effort": "small",
+  "effort_why": "one new CPU script over two saved replay files; no replay, no GPU",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/active/gates/notes/q1.r1.u3_theory.md:21"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3m1_s6_cpu",
+   "command": "env CUDA_VISIBLE_DEVICES= shifter --image=nersc/pytorch:26.01.01 python -u q1r1u3m1_path.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6",
+   "minutes": 2,
+   "mem_mib": 2000,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-102832_q1.r1.u3.m1_draft_a313",
+ "head": "fcfa5411",
+ "time": "2026-12-14T10:34:31",
+ "role": "active"
+}
