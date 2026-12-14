@@ -1,0 +1,69 @@
+{
+ "item": "runu1",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF96",
+   "values": [
+    {
+     "name": "T1FRAC k=500",
+     "value": 0.919355,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_RUNU1/mse_wrap/run.log:37"
+    },
+    {
+     "name": "T3SHARE k=500",
+     "value": 0.0141441,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_RUNU1/mse_wrap/run.log:38"
+    },
+    {
+     "name": "AGREE k=500",
+     "value": 1,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_RUNU1/mse_wrap/run.log:39"
+    },
+    {
+     "name": "AGREE k=60",
+     "value": 0.846154,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_RUNU1/mse_wrap/run.log:24"
+    },
+    {
+     "name": "changed batches k=500",
+     "value": 62,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_RUNU1/mse_wrap/run.log:34"
+    },
+    {
+     "name": "deciding term t1 count k=500",
+     "value": 57,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_RUNU1/mse_wrap/run.log:35"
+    },
+    {
+     "name": "deciding term t2 count k=60",
+     "value": 13,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_RUNU1/mse_wrap/run.log:22"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why do the 2048-sequence set's order-2 coefficients (a2, b12) on u1 have the signs and sizes they have at a state, so that the cross term decides the changed batches at k = 60 and 100 and the residual-curvature term at k = 300 and 500?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "All of it: the theory gives no sign or size for a2 or b12 at a state (THEORY row O4-a), RUN.u1 only compares batch with large set, and RUN.u2 splits the batch scales' offset, not the coefficients.",
+   "opened": "RUN.u1.u1"
+  },
+  {
+   "question": "At k = 60, is the order-2 move the batch sample's or the state's (AGREE 0.846154 on 13 changed batches, between the 0.5 and 0.9 readout conventions)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "All of it; the contract records a mixed reading as changing no decision.",
+   "opened": "RUN.u1.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-072406_RUN.u1_fact_b83f",
+ "head": "ea6cf5f5",
+ "time": "2026-12-14T10:58:19",
+ "task": "RUN.u1"
+}
