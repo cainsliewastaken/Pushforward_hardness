@@ -1,0 +1,68 @@
+{
+ "task": "LSORD",
+ "contract": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md",
+ "decision": {
+  "next": "whether designs keep the order-1 line scale or raise it to order 2 (or 4, 8), by Proposition 5.13's test",
+  "precision": "per state, the sign at 2 SE of Delta_k - (1+delta_k)*Delta_1 on the scoring set",
+  "effort": "medium",
+  "effort_why": "one new harness script and its code audit; about 35 minutes of login-node GPU, no allocation",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:519",
+    "bs_optimizer/theory/THEORY.md:646"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/INDEX.md:97",
+    "bs_optimizer/knowledge/INDEX.md:72",
+    "bs_optimizer/knowledge/facts/DF49.md:1"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "lsord_smoke",
+   "command": "env CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=8 bash run_lsord.sh smoke",
+   "minutes": 5,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "lsord_mse",
+   "command": "bash run_lsord.sh mse",
+   "minutes": 20,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "lsord_ce",
+   "command": "bash run_lsord.sh ce",
+   "minutes": 15,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-000106_LSORD_draft_97f4",
+ "head": "f36bdb9",
+ "time": "2026-12-14T00:35:41",
+ "role": "active"
+}
