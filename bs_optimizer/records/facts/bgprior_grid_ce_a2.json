@@ -1,0 +1,62 @@
+{
+ "item": "bgprior_grid_ce_a2",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF79",
+   "values": [
+    {
+     "name": "argmin_g_k60",
+     "value": "0.525",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_grid_ce_a2.log:18"
+    },
+    {
+     "name": "argmin_g_k100",
+     "value": "1",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_grid_ce_a2.log:25"
+    },
+    {
+     "name": "J01_minus_Jargmin_k60",
+     "value": "0.0144028",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_grid_ce_a2.log:30"
+    },
+    {
+     "name": "J01_minus_Jargmin_k100",
+     "value": "0.0120972",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_grid_ce_a2.log:32"
+    },
+    {
+     "name": "J_0.1_k60",
+     "value": "-0.011919440847123042",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR/grid_ce_a2/grid_k60.json:1"
+    },
+    {
+     "name": "J_0.1_k100",
+     "value": "-0.0024837906821630895",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR/grid_ce_a2/grid_k100.json:1"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "At OH1 v4 arm 2's own states (CE, k = 60, 100) is g = 0.1 beaten one step by a larger gain with a resolved SE, and is the carried prior the reason? The grid gives argmin 0.525 and 1, with no SE on J(0.1) - J(argmin).",
+   "cover": "full",
+   "task": "BGPRIOR",
+   "uncovered": ""
+  },
+  {
+   "question": "Why a larger gain lowers the one-step loss more at arm 2's own states, while arm 2's fixed gain 0.1 leads arm 1 early on the CE trajectories (R14).",
+   "cover": "full",
+   "task": "BGKSTEP",
+   "uncovered": ""
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-051021_BGPRIOR_fact_f1d4",
+ "head": "79b225c",
+ "time": "2026-12-14T05:27:27",
+ "task": "BGPRIOR"
+}
