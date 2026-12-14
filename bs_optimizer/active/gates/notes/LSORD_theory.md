@@ -81,3 +81,21 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | keep o
 # LSORD — scoring (theory dispatcher fork, job 20261214-023352_LSORD_score_judgement_e366, 2026-12-14)
 
 SCORED: lsord_smoke | contract L75 smoke and its checks E1–E3 (L51–L53); no PREDICT line names this label | exit 0, LSORD RUN OK, PROVENANCE UNCHANGED, no INVESTIGATE line, set overlaps all 0; E1 k=60 u1 rel: ρ̂24 1.7e-15, ρ̂32 3.6e-15, η* 8.5e-4 (bound 1e-3); E2 passed on u_c and u1, 0 batches by the same-step threshold only (node/lsord_smoke.log L12–L14, L37, L61–L64) | held | check | CPU smoke, 1 state, 2 batches, F 64, no verdict (L61); the eight predictions belong to lsord_mse and lsord_ce and none is scored from it
+
+# LSORD — scoring of lsord_mse (theory dispatcher fork, job 20261214-030719_LSORD_score_judgement_4152, 2026-12-14)
+
+Run: node/lsord_mse.log (md5 fa13aac3), 1 seed, preliminary. Wrapper exit 5 (PROVENANCE CHANGED): 8 install commits for other tasks touched bench/ during the run; the files the run lists (run_lsord.sh, wrap_common.sh, lsord_onestep.py, oh1.py, bso.py, yardstick_seq.py, series.py, rootR.py, repro_ok.sh, gate_check.py, check_repro.sh, runq.sh) and the contract have no diff between start 13edff0 and end 16ac3d0. LSORD OK (L218), E1 and E2 passed, no INVESTIGATE line. Scored on that basis.
+
+SCORED: lsord_mse (CAPFRAC) | CAPFRAC k=2 Cdes uc k=60 in [0.8, 1.0] | 1 (log L212) | held | u_c is cap-set on every batch at k=60; all line arms take the same step
+SCORED: lsord_mse (D k=300) | D k=2 Carm uc k=300 in [0, inf] | -6.89937e-05, SE 6.5e-05 (L213, L133) | missed | 1.1 SE below 0, indeterminate by the contract's 2 SE rule; cause as for k=500
+SCORED: lsord_mse (D k=500) | D k=2 Carm uc k=500 in [0, inf] | -5.99524e-05, SE 1.9e-05 (L214, L179) | missed | 3.2 SE below 0; cause: target (below)
+SCORED: lsord_mse (NRAISE delta0) | NRAISE k=2 Cdes delta0 mse in [0, 1] | 0 (L215) | held | states same, same, indeterminate, indeterminate (L206)
+SCORED: lsord_mse (NRAISE deltak) | NRAISE k=2 Cdes deltak mse in [0, 1] | 0 (L216) | held | states keep, keep, keep, indeterminate (L207)
+
+## The two misses (cause: target)
+- The sign was argued from "order 2 is nearer the line optimum" (rev 1, Basis). That is not what D reads: D is the mean decrease on F over noisy batch scales, whose target is s* (THEORY, Proposition 5.10 and its corollary), not the minimiser of one batch's line model.
+- CPU read of the run's own bso_LSORD/mse/lsord_mse.pt (post hoc, no new run). At one state u and F are fixed, so the F-mean decrease is one function of the step size; a quadratic L*eta - Q*eta^2/2 [truncation: order 2 in eta] fitted to all (eta, F-mean decrease) pairs of u_c has max residual 6.4e-05 (k=300) and 3.2e-05 (k=500). The multiplier on the order-1 batch scales that maximises the mean decrease is c* = (L/Q)*mean(eta_L1)/mean(eta_L1^2): 0.94 at k=300 and 0.49 at k=500. The order-1 steps are already longer than that.
+- Order 2 lengthens them: eta_L2 > eta_L1 on 62 of 64 batches at k=300 (shorter on 2) and 51 at k=500 (shorter on 2, the rest equal); means x1.038 and x1.022. Lengthening a step already above c* lowers the mean decrease, so D < 0 (corollary of Proposition 5.10, item 3).
+- Scope: this states why D has its sign at these two states. It says nothing about which order's model is closer to the batch's line loss, and it gives no predictable estimate of s* (still open, Proposition 5.12).
+
+MISS-ROUTED: lsord_mse | no task: sign explained from the run's own saved scales and F decreases (batch scales above c*, order 2 lengthens them; corollary of Proposition 5.10); k=300 is also inside 2 SE
