@@ -44,3 +44,47 @@ QUOTE: bs_optimizer/knowledge/facts/DF49.md | | 3: eta=line, k=2 | 4.3353 / 3.63
 R-H0b: MEASURED
 ROW: FAIL
 VERDICT: BLOCK (K1)
+
+## Re-audit of the revised draft (md5 c4c9d5f546cba8f222d8bfbf78b59ca2), dispatcher fork of the knowledge expert, job 20261214-035204_LSORD.u1_audit_fc29, HEAD 3d5dd19
+
+CPU read of the saved run folders, the run json and `bench/oh1.py` at 8b899a1. No GPU, no run.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: order 2 is named a truncation of the scale rule.
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: the several-step reading is labelled a measurement.
+
+## First item, R-H0b: MEASURED
+As in the section above: DF49 holds the answer (MSE, seeds 5, 6, 7, one run per cell, preliminary). DF69 and the rows added since (DF70, DF71: published Muon group split) do not hold or replace it. No run or product is needed; no chain should be queued.
+
+## K1 of the section above: met
+The Decision's precision line and the reading now give both comparisons with the budget named: equal steps (order 2 lower at 3 of 3) and SOAP's flop total (lower at 1 of 3), and say the per-step reading is no accuracy-per-flop result.
+
+## Checked
+- Both end tables equal DF49 and the three summary.txt files; the differences 0.9527 / 3.9332 / 0.7420 and 4.58 / 3.88 = 1.18 recompute.
+- hl ratios line/jvp at k = 50 / 100 / 600 recompute from the json; below 1 at every checkpoint from k = 70 at all three seeds.
+- 60 logged steps per arm and seed, none with a negative scale.
+- oh1.py at 8b899a1: jvp arm eta = c es dec, clipped at top; line arm line_min on (0, top) with 0 when no decrease; `capped` thresholds differ as the draft says.
+- closed/INDEX.md OH1 line: scope and "no revive condition" as quoted.
+- The readings with no fact yet are listed for DF49 with an OWED line; knowledge adds them after the pass and rewrites the "several-step effect has no contract" clause of the knowledge/SUMMARY.md R23 bullet when the task closes.
+
+## Wording (non-blocking)
+W1. "saved arm times 40-46 s each": the summary.txt s/100st values give 39-46 s.
+W2. "the unlogged steps were not read": their scales were not saved.
+W3. DF50 (CE: order 2 against order 1 has no consistent sign over seeds) may be cited so the MSE statement is not read as general.
+
+## Row
+R-H0b+: N/A. No estimator is designed or run.
+R-H2: PASS. Both comparisons stated.
+R-H11: PASS. Three seeds, one run per cell, labelled preliminary.
+R-H12: PASS. Run folders and commit 8b899a1 named; numbers trace to DF49 and the folders.
+R-H14: PASS. No move back to a directory; new content on R23 (a).
+R-H15: PASS. No new optimizer difference; the R23 bullet stays REQUESTED.
+R-S1: PASS. "Mode" is not used.
+R-S2: PASS. The 3-of-3 statement carries its budget; the cause is left unexplained.
+R-H0p on this row: PASS. No order is called the best step, no reference is a bar.
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u1.md | So on v2's own trajectories the order-2 arm ends lower at 3 of 3 seeds per step (600 steps each, at 1.18 times the jvp arm's flops) and at 1 of 3 seeds at SOAP's total flops.
+QUOTE: bs_optimizer/knowledge/facts/DF49.md | Per flop: at SOAP's budget every design arm is above SOAP's end at every seed
+R-H0b: MEASURED
+ROW: PASS
+VERDICT: PASS
