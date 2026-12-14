@@ -1,0 +1,74 @@
+{
+ "run": "d6_onestep48_ce_s5",
+ "predictions": [
+  {
+   "id": "d6_onestep48_ce_s5_branch",
+   "quantity": "CE branch under the four-way agreement rule",
+   "predicted": "(C): theory 80% (B 10%, A 10%), proposer 70%",
+   "measured": "C at (w_a, w_b) and at w = 0.9, all four readings",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_onestep48_ce_s5.log:41",
+   "hit": true
+  },
+  {
+   "id": "d6_onestep48_ce_s5_deca",
+   "quantity": "dec_a > 0 resolved at both states",
+   "predicted": "theory 92%, proposer 90%",
+   "measured": "0.008146 SE 0.00039 (k=150); 0.000963 SE 0.00016 (k=500, log line 28)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_onestep48_ce_s5.log:16",
+   "hit": true
+  },
+  {
+   "id": "d6_onestep48_ce_s5_capset",
+   "quantity": "cap-set share per arm",
+   "predicted": "<= 25% (95%)",
+   "measured": "0 of 64 in every arm, half and state (k=500 at log line 38)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_onestep48_ce_s5.log:26",
+   "hit": true
+  },
+  {
+   "id": "d6_onestep48_ce_s5_w09",
+   "quantity": "same branch at w = 0.9",
+   "predicted": "70%",
+   "measured": "C and C",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_onestep48_ce_s5.log:41",
+   "hit": true
+  },
+  {
+   "id": "d6_onestep48_ce_s5_vsSOAP",
+   "quantity": "eta*_D arm decrease > SOAP's own step decrease",
+   "predicted": "k=150 90%, k=500 60%",
+   "measured": "0.00218-0.00840 vs 0.001201 (k=150); 0.000878-0.000970 vs 0.000806 (k=500, log line 38)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_onestep48_ce_s5.log:26",
+   "hit": true
+  },
+  {
+   "id": "d6_onestep48_ce_s5_gain150",
+   "quantity": "transport gain dec_b - dec_a resolved > 0 at k=150, both halves and subsets",
+   "predicted": "40%",
+   "measured": "+0.000256 SE 1.0e-5 and +0.000253 SE 0.96e-5 (means from this log line; SE computed from out/perseq_k150.pt)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_onestep48_ce_s5.log:26",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Readout-noise forecast error, identified from this run: the paired SE is about 1e-5 against dec_a's 3.9e-4 because the two arms share batch, F and numerator. The gain's size matched the 4-batch TEST (+0.00025), and no theory statement predicted otherwise."
+   }
+  },
+  {
+   "id": "d6_onestep48_ce_s5_gain500",
+   "quantity": "transport gain dec_b - dec_a resolved > 0 at k=500, both halves and subsets",
+   "predicted": "15%",
+   "measured": "+6.8e-6 SE 1.3e-6 and +7.6e-6 SE 1.3e-6 (means from this log line; SE computed from out/perseq_k500.pt)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_onestep48_ce_s5.log:38",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same cause as gain150: paired SE 1.3e-6 against dec_a's 1.6e-4. The gain is resolved although only 0.7-0.8% of dec_a, and no theory statement predicted otherwise."
+   }
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-130015_D6_score_judgement_c6c3",
+ "head": "085fde55",
+ "time": "2026-12-14T13:11:09",
+ "task": "D6"
+}
