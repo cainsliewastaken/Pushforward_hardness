@@ -26,3 +26,17 @@ No D6 run notice from bench/ before the install.
 ## Checked
 The staged md5s were re-read by this job under $SCRATCH/hn_logs/held/D6/code_r50/ (bench_d6_onestep.py, run_d6.sh) and
 match. D6_code.md was not re-read; the install order is that of the 2323 file.
+
+## Follow-up (code fork, job 20261213-234747_D6_followup_893f)
+
+The request is accepted and its ask is in the owner queue: item n 890, filed by the proposing job and open. No second
+question is filed. This answers the request only. The D6 task record is not yet written, D6 code_r50 is not installed,
+and both stay owed until the chat that maintains node/ writes the record.
+
+- Checked by md5sum: bench/d6_onestep.py 3798cd92 and bench/run_d6.sh 64913aa2 (not installed); staged code_r50
+  bench_d6_onestep.py 96a505e7 and run_d6.sh 142656cc.
+- Install order re-read in active/gates/notes/D6_code.md L322: after s5c_readout13_ce_s5, unless that check pins the
+  writer's md5. Both done.txt lines of that label are exit=6, so a successful rerun is needed first.
+- No D6 run notice is to be built from bench/ before the install.
+
+FOLLOW-UP: D6 -> answered: d746ad5
