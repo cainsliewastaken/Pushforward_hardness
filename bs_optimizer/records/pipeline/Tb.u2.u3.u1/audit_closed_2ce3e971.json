@@ -1,0 +1,22 @@
+{
+ "task": "Tb.u2.u3.u1",
+ "contract_md5": "2ce3e971cced17a051fc3e4a185fd4a9",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u3.u1.md:34",
+   "problem": "\"under 2 %\" is wrong against the measured fall it is set beside: 0.135/(7.105-3.810) = 4.1 % and 0.066/(4.718-2.960) = 3.8 %. It holds only against the N = 64 values (1.9 %, 1.4 %). The conclusion does not change; the THEORY merge should say about 4 % of the iterate's fall.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u3.u1.md:51",
+   "problem": "Done means names no closed/ record. closed/INDEX.md needs a line for Tb.u2.u3.u1, and one for Tb.u2.u3, whose trigger this note's revive condition points to and which has no row at this HEAD. Each should write the trigger out. The closed role writes both at closing.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-130130_Tb.u2.u3.u1_audit_38ee",
+ "head": "085fde55",
+ "time": "2026-12-14T13:11:14",
+ "role": "closed"
+}
