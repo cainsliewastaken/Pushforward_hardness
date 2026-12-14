@@ -1,0 +1,13 @@
+{
+ "item": "d4m1_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": null,
+ "reason": "Refused by the field gate (exit=77: installed file bs_optimizer/bench/d4_onestep.py changed since install); the run never started, nothing measured and no product left.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-030054_D4.m1_fact_1688",
+ "head": "b23ae2a",
+ "time": "2026-12-14T03:13:22",
+ "task": "D4.m1"
+}
