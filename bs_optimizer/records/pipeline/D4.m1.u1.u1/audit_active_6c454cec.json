@@ -1,0 +1,17 @@
+{
+ "task": "D4.m1.u1.u1",
+ "contract_md5": "6c454cecbe39085e26b18c4f60185190",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:46",
+   "problem": "R-S2: 'the same overlap (0.20-0.31)' for the x-hat and m- steps; the table has 0.196-0.314, and 0.220 against 0.314 at MSE k=150. The knowledge fact should give the tabled values.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-103525_D4.m1.u1.u1_audit_37eb",
+ "head": "b39ff281",
+ "time": "2026-12-14T10:40:11",
+ "role": "active"
+}
