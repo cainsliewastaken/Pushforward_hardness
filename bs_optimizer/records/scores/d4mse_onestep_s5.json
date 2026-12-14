@@ -1,0 +1,109 @@
+{
+ "run": "d4mse_onestep_s5",
+ "predictions": [
+  {
+   "id": "P1",
+   "quantity": "expected Phi_1 excess of A3 <= A2 without h at full-data gains",
+   "predicted": "4/4 states (exact)",
+   "measured": "yes at 4/4",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:295",
+   "hit": true
+  },
+  {
+   "id": "P2",
+   "quantity": "M with P^_c positive definite",
+   "predicted": "4/4 (85%; audit 90%)",
+   "measured": "smallest eigenvalue 2.167, 3.61, 3.816, 3.466 at k=150,300,500,550",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:231",
+   "hit": true
+  },
+  {
+   "id": "P4",
+   "quantity": "trS-weighted mean of g*_{G~,c*}/g*_I in [0.4,1.2] at >=2 of 3 late states",
+   "predicted": "yes (55%); below 0.67 at >=2 of 3 (35%)",
+   "measured": "0.6947, 0.9259, 1.577: inside at 2 of 3; below 0.67 at 0 of 3",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:252",
+   "hit": true
+  },
+  {
+   "id": "P5",
+   "quantity": "|Sigma h| > 0.2 |Sigma n| at >=2 of 3 late states",
+   "predicted": "yes (60%)",
+   "measured": "|Sigma h / Sigma n| 0.029, 0.022, 0.224: 1 of 3",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:279",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "A guess carried from CE values to squared error; the contract makes Sigma h / Sigma n a printed record that decides nothing. The quantity that does decide, the h term against the weighting term, is measured per state in this run."
+   }
+  },
+  {
+   "id": "P6",
+   "quantity": "D_A3 - D_A2 with h has the real-loss contrast's sign at >=2 of 3 late states",
+   "predicted": "yes (75%; audit 70%)",
+   "measured": "same, same, opposite (k=550, both near 0): 2 of 3",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:286",
+   "hit": true
+  },
+  {
+   "id": "P7",
+   "quantity": "A2's one-step decrease resolves at all 3 late states",
+   "predicted": "yes (70%)",
+   "measured": "resolved at k=300 and 550; k=500 0.00430 (E12 crossed SE 0.0083), not resolved",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:300",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "experiment",
+    "cause": "target",
+    "question": "On squared error, with A2 and A3 each stepped at its own batch line scale s_b (THEORY Proposition 5.10 corollary) instead of the common c*, does A2's decrease resolve at k=500, and what is the sign and size of A3 - A2 at k=300, 500 and 550? At k=500 the logged Phi_1 means of A1 (at c) and A2 (at 1.069 c, same direction) put that direction's line optimum near 0.56 c. The states and gain_k<k>.pt arm arrays are saved.",
+    "task": "D4MSE.m1"
+   }
+  },
+  {
+   "id": "P8",
+   "quantity": "rule outcome over the late states",
+   "predicted": "'5W ~ pooled' 55%, undecided 30%, stage-2 case 15%",
+   "measured": "undecided: 1 '5W ahead', 0 'not ahead', of 3",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:305",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "The undecided outcome comes from k=500 (A2 unresolved, carried by the P7 task) and k=550 (contrast near 0, its two terms nearly cancelling). The contract's branch for this case records it with the per-state numbers and has D4's gap entry say what |D| or state count would settle it."
+   }
+  },
+  {
+   "id": "P9",
+   "quantity": "a state stopped by a solve threshold",
+   "predicted": "25% (audit 35%), so no stop is the likelier side",
+   "measured": "none stopped; flags none",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:307",
+   "hit": true
+  },
+  {
+   "id": "AUDIT-h",
+   "quantity": "|c* Delta^T h| >= 1/2 c*^2 Delta^T M Delta with a negative h term at >=2 late states",
+   "predicted": "yes (60%)",
+   "measured": "ratios 0.254, 0.414, 0.991, h term negative at all: 0 of 3",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:283",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "A guess transferred from the CE run (DF63). The theory gives no size for h at a state, and the contract's consequence of h not deciding applies: D4.m1's question stays a CE question."
+   }
+  },
+  {
+   "id": "AUDIT-outcome",
+   "quantity": "rule outcome '5W ~ pooled' or undecided",
+   "predicted": "yes (80%)",
+   "measured": "undecided",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:305",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-053136_D4MSE_score_judgement_2f0c",
+ "head": "0e55dcf5",
+ "time": "2026-12-14T05:38:16",
+ "task": "D4MSE"
+}
