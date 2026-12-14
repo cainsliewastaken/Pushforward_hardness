@@ -1,0 +1,32 @@
+{
+ "task": "q1.r1.u2.u3",
+ "contract_md5": "f1842e7fd87512ee22bd6ef9737cf25b",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:41",
+   "problem": "The Answer (right-hand sides do not move toward small eigenvalues; DF92's 'more weight on small eigenvalues' holds only relative to lambda_max) is false for m. From the saved alpha, beta, P_inf m weight below fixed lambda 0.1/1/10, fine -> failing: call 22 .237/.300/.402 -> .381/.592/.756; call 52 .196/.431/.610 -> .331/.551/.776; call 97 .130/.309/.545 -> .237/.434/.753, more in the failing run at 3 of 3, so line 38's 'not ordered' is wrong at these cuts. Restrict the dropped reading to g_D, keep DF92's statement for m as open in absolute units, and rewrite the Answer, the m bullet and the Decision's next why to match.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:44",
+   "problem": "'Not covered' items 1 (why lambda_max of G_D is 690-4400 times larger, named as the next why) and 2 (why d is unsolved at calls 52, 97) have no filed request or test; name or file the follow-up so neither is left unfollowed at close.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:29",
+   "problem": "The weights below fixed lambda are not stored in results.json (its cuts are relative to theta_max) and no Verification formula produces them; name the method (Jacobi matrix from solves.<b>.alpha, beta) and cite code commit 263cba94 (DF92).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF92.md:1",
+   "problem": "On signing, DF92's heading and open item need the g_D reading corrected in place (g_D sits on larger eigenvalues in the failing run).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-103823_q1.r1.u2.u3_audit_caa7",
+ "head": "1b71fd15",
+ "time": "2026-12-14T10:46:52",
+ "role": "knowledge"
+}
