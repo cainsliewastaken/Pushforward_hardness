@@ -1,0 +1,26 @@
+{
+ "task": "BENCH2",
+ "dir": "held/BENCH2/code_r01/",
+ "install": [
+  {
+   "file": "bench/bench2.py",
+   "to": "bs_optimizer/bench/bench2.py"
+  },
+  {
+   "file": "bench/sweepB2.sh",
+   "to": "bs_optimizer/bench/sweepB2.sh"
+  },
+  {
+   "file": "bench/sweepB2_pool.py",
+   "to": "bs_optimizer/bench/sweepB2_pool.py"
+  },
+  {
+   "file": "bench/check_repro_b2.sh",
+   "to": "bs_optimizer/bench/check_repro_b2.sh"
+  }
+ ],
+ "job": "20261214-023809_BENCH2_code_d148",
+ "head": "7206177",
+ "time": "2026-12-14T02:54:23",
+ "role": "code"
+}
