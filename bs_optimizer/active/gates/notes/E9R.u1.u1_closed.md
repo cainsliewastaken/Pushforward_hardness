@@ -31,3 +31,31 @@ QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | - **Result:** end state **(b) se
 VERDICT: BLOCK (M1, M2; W1, W2 wording)
 R-H0c: not_tried
 ROW: FAIL (R-H5: M1; R-H9: M2)
+
+# E9R.u1.u1: closed audit of the revision (job 20261214-120833_E9R.u1.u1_audit_f0b2, job HEAD b131b43b)
+
+Contract: bs_optimizer/theory/inbox/E9R.u1.u1.md, contract_md5 a465294b8cad2fec275bbec6c3c66f80 (md5sum checked). Verdict: BLOCK on one item, R-H9. Labels: 1 seed, CE, two states, preliminary.
+
+## RULINGS (best_step/BEST_STEP.md, the one the contract touches)
+- §8: "Anything about more than one step or about the final loss." Obeyed: no run and no code; nothing is claimed about either.
+
+## First item, R-H0c: PASS
+closed/INDEX.md and closed/SUMMARY.md: no entry asks where a memory's null part comes from. L21 names the nearest (OH2, OH3, on hold: a transport term, not this split). The parent E9R.u1 settles the question, and the note now says so and adds nothing.
+
+## Earlier findings
+- M1 (repeat of the parent): fixed. No end state and no DF103 update of its own; "covered by E9R.u1 revision 1". The parent's L70 and L79 read as cited, and records/pipeline/E9R.u1/audit_{active,knowledge,closed}_c8a1ba69.json all pass.
+- M2 (the Γ gap has no follow-up): **not fixed**. L30 says it "is filed as active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md". No such file: the write was reverted (swarm/alarms.log, 2026-12-14T12:07:20, job 20261214-114728_E9R.u1.u3_draft_31df). No other active/inbox file asks it. The 0255 knowledge request asks the parent's question (why the share is larger), not what sets Γ, and has no INDEX.md row. The queued theory followup for E9R.u1 (20261214-121144_..._3f29) writes theory/THEORY.md and knowledge/inbox/ only, so it cannot file it.
+- W1: fixed. W2 (Lookups lines, R-H0c entry): fixed.
+
+## Row
+- R-H9 FAIL: the task would close as covered on a record that says its gap is tracked when nothing tracks it (CHARTER §7: a recorded gap with no follow-up is improperly closed).
+- R-H5 PASS: covered, no repeat. R-H14 PASS: no directory move. R-H1, R-H3 N/A: nothing is computed. R-H4 N/A. R-H11 PASS: labelled 1 seed, preliminary.
+
+## Findings
+- M2' (must), L30: the request is not filed, and "revive T1, T2" points at triggers that this revision no longer defines (they stood only in the draft, 04e7bfa3, L58). Minimal fix, no run: file the request through a job that may write active/inbox/ (an outbound request item: what sets Γ, and C_n against C_g; facts DF103) and cite the file that results; or say at L30 that it is not filed and give the question and the two triggers there: (T1) a signed design contract uses the null share, or a transport or projection term, and needs Γ at its states; (T2) a second seed or problem gives a different end state.
+- W3 (wording), L27: "the knowledge and closed audits are pending" is out of date; both passed.
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | What sets Γ, and C_n against C_g, is filed as `bs_optimizer/active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md` (facts DF103; revive T1, T2).
+VERDICT: BLOCK (M2'; W3 wording)
+R-H0c: not_tried
+ROW: FAIL (R-H9: M2')
