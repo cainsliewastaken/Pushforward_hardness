@@ -1,0 +1,26 @@
+{
+ "task": "E9R.u1.u2",
+ "contract_md5": "a41c0886493df66492ae4481468f2477",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:14",
+   "problem": "R-H5: 'No record has e with TF32 off', and neither Needed? nor Lookups (L52-L55) names the prior readings: the CPU smoke of e9ru1_mem (no TF32 arithmetic; 2.96e-06 and 3.03e-06 at states 50 and 60, $SCRATCH/hn_logs/held/E9R.u1/smoke_r02.log L28, L62) and E9R.u1 revision 1 (md5 c8a1ba69), which says no run isolates TF32. Fix: cite both, say what this run adds (same GPU path and gradients, the run's states, one flag changed), and add the tried-before, movement-history and will-produce lines.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:7",
+   "problem": "The named decision (how E9R.u1.u1 treats Verification 2; whether SOAP rows of E9R.u1 are read) is already taken: E9R.u1 revision 1 reads those rows with the GPU residual recorded. Fix: name the decision the result still changes, revision 1's TF32 attribution: (a) records it as measured; (b) or (c) withdraws it and leaves the why open.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:10",
+   "problem": "Wording: end states (b) and (c) leave the why open and name no follow-up. Add that the fact job records it as a difference with a request.",
+   "must": false
+  }
+ ],
+ "job": "20261214-115709_E9R.u1.u2_audit_d201",
+ "head": "99422f7b",
+ "time": "2026-12-14T12:10:35",
+ "role": "closed"
+}
