@@ -247,3 +247,46 @@ W5–W7 of the section above stand.
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
 VERDICT: BLOCK (M5, M6 STRUCTURAL)
+
+## Rev 3 audit (theory expert, dispatcher fork; job 20261214-003340_BGKSTEP_audit_c8cc, HEAD b6a3321)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 9755552db1c69cc1094e5f73c7f4039a (md5sum checked)
+contract_md5=9755552db1c69cc1094e5f73c7f4039a
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | a resolved selection gap or α uphill at more readouts than condition (iv) allows; or a replay failure
+QUOTE: bs_optimizer/knowledge/facts/DF1.md | resolved negative (prior points uphill on fresh data) at k = 60 and 100 only
+
+### RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9 "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: cap-set labelled, never "inside R".
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the order-1 fits choose steps and are labelled; decisions read real-loss contrasts on F.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed.
+- §8 L191 "Anything about more than one step or about the final loss." Obeyed: trajectories are fact-based.
+
+### Delta on the md5 625a40c1 audit
+- M5(a) met (both A2 and A3). M5(b) met (2 SE_seq rule and keys for (v)). M5(c) met (row 4). M5(d) met as I wrote it, but see M7.
+- M6 met: selgap = F loss change minus xsep loss change (cause 4(b)); (iv), row 1 and n_selgap_pos stand.
+- Readout check against DF1/DF2 (new): objects match (same states, F, batch seeds, design scale and cap).
+
+### M7 (STRUCTURAL; R-H00, R-H0p; contract L138–L150): the artifact row, read first, takes the CE outcome before the run
+- Row 1 holds when α on F is resolved uphill at ≥ 2 window readouts at A2's or A3's states, and it is read before the sign, gain-range and gain rows.
+- An uphill carried prior is not an estimator or readout fault. It is the case the sign row is about (the step's best coefficients have opposite signs).
+- It is nearly known at CE: DF1 has the prior-only scale resolved negative on A2's own states at t = 60 and 100, both inside the CE window (that reading is η̂* on xsep, not α on F, so this is strong evidence, not a certainty). My own PREDICT n_alpha_neg_A2 is 5–10.
+- So CE records "artifact", which names no next item ("named and fixed per step", and there is nothing to fix in a prior's sign), and rows 2–4 are masked. The Decision's sign against gain-range question is then not answered on CE, and my CE modal row (sign 35%, gain range 15%) cannot be recorded.
+- This comes partly from my M5(d) ("artifact first"), which I wrote without removing the α clause from that row.
+- Minimal fix: (i) row 1 reads "a resolved selection gap at more readouts than condition (iv) allows, or a replay failure" (drop "or α uphill"); (ii) add after row 4: "per-step, carried prior: α on F resolved < 0 at more than 1 window readout at A2's or A3's states, and rows 2–4 do not hold; next item: the prior's form (D6, D4); one-step targets stay valid." Condition (iv) keeps its α clause, so a path reading is still blocked. Order: artifact, sign, gain range, gain, carried prior, path, indeterminate. No arm, reading, key or PREDICT line changes.
+- Scoring with the fix: the modal rows stand (MSE path 45%, CE per-step 50%, per-step = rows 1–4 and the carried-prior row). The gain row of M5(c) stays at 5% MSE, 10% CE.
+
+### Non-blocking
+- W8 (code round): `design()` is nested inside a function of bestgain_grid.py (L220), so it cannot be imported; bgk_read.py has to reproduce it (design_cap, L119, imports). Code item (i)'s readout check is what tests the copy; also run it on ρ̂₃₂ and η̂* for the pool cap set on MSE.
+- W9: print n_selgap_pos_A2 and n_alpha_neg_A3 too; condition (iv) and row 1 read them and the key list does not name them.
+- W10: the MSE bullet under the outcome table says the sign row reads A1's, A2's and A3's states; row 2 says A2's or A3's. Say A1's is a readout.
+
+### Row
+- R-H0p FAIL (M7: an uphill prior is read as an estimator or readout artifact).
+- R-H0 PASS (Decision, Needed?, Lookups present).
+- R-H0a PARTLY_ANSWERED: THEORY.md Theorem 4.10 and Lemma 4.1(2) give the one-step statements; contrasts at the arms' states and the trajectories are measurements.
+- R-H00 FAIL (M7: on CE the recorded row names no next decision).
+- R-H1 PASS (M6 fixed; stand-ins named). R-H1b N/A until the code round (items (a)–(j), W8).
+- R-H2 PASS. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (predictions in this note, before any run). R-H11 PASS. R-H14 PASS (new content).
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK (M7 STRUCTURAL)
