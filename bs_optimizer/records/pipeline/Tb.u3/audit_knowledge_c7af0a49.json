@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u3",
+ "contract_md5": "c7af0a49b1e04907af1a46176613fc25",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/records/facts/tb_ce.json:75",
+   "problem": "Duplicate (R-H0b, R-H15): the committed record opens this question as Tb.u5 (difference 2), and theory/inbox/Tb.u5.md answers it from the same saved outputs by the same identity. Tb.u3 does not name Tb.u5 and cites a 'difference 4' that exists only in the earlier, quarantined copy of the record. Close Tb.u3 as a duplicate, carrying its median s_A by window and matched-schedule ratios into Tb.u5 (or drop Tb.u5 and re-point the record).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u3.md:22",
+   "problem": "The saved output $SCRATCH/hn_logs/dbg_a5_f3log/out.txt (input of DF59) already holds decay x s_line per checkpoint at rate 0.02, seed 5 (column eta_line/eta0); the unit does not cite it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u3.md:1",
+   "problem": "Answer 2 (Muon not different in kind, the 2 to 4 times factor) rests on one Muon seed at two states; say so in the answer itself. Tb.u5 states 2.5 to 3.5 for a related factor, so the record should carry one. Also name run commits (A5 ac220ff, tb_ce 8456779).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:102",
+   "problem": "Knowledge's own page, not a defect of the unit: the bullet for this difference still ends REQUESTED on R16, which asks about Adam only; it should end COVERED with the surviving task id.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033420_Tb.u3_audit_b271",
+ "head": "fadde5f",
+ "time": "2026-12-14T03:36:15",
+ "role": "knowledge"
+}
