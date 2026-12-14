@@ -1,0 +1,22 @@
+{
+ "task": "Tb.u1.u1",
+ "contract_md5": "b81b3b57d66947a06aa315fd524f749c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:52",
+   "problem": "At the merge, the knowledge/SUMMARY.md bullet on published SOAP's late CE steps (it ends REQUESTED: R16, which asks about Adam only) should say that the SOAP-Muon level difference was closed by Tb.u1.u1 as not needed for a decision, is unexplained, and reopens on triggers T1/T2, so that the R16 ending is not read as its cover.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:44",
+   "problem": "The factors are of band medians, which do not multiply: slope fall times curvature rise is 2.09/2.04/2.53 against level falls 2.37/1.96/2.56. The knowledge record should state the split for CE, steps 105-495, as a reading of band medians.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-050144_Tb.u1.u1_audit_429a",
+ "head": "763ab69",
+ "time": "2026-12-14T05:43:45",
+ "role": "knowledge"
+}
