@@ -1,0 +1,18 @@
+{
+ "task": "q1.r1.u2.u2.u1",
+ "dir": "held/q1.r1.u2.u2.u1/code_r01/",
+ "install": [
+  {
+   "file": "q1r1u2u2u1_mem.py",
+   "to": "bs_optimizer/bench/q1r1u2u2u1_mem.py"
+  },
+  {
+   "file": "run_q1r1u2u2u1.sh",
+   "to": "bs_optimizer/bench/run_q1r1u2u2u1.sh"
+  }
+ ],
+ "job": "20261214-121144_q1.r1.u2.u2.u1_code_d15a",
+ "head": "a587d8b4",
+ "time": "2026-12-14T12:17:58",
+ "role": "code"
+}
