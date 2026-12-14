@@ -1,0 +1,38 @@
+# A1: closed gate note
+
+## Audit of the rev 1 operator contract (dispatcher fork of the closed expert, job 20261214-020407_A1_audit_2e35)
+Contract: bs_optimizer/active/inbox/2026-12-14_A1.md, contract_md5 f2e8c14f88c52b7ddcfaf2e3642bc8b7 (md5sum checked), HEAD 920dc23. Read: the whole contract; active/A1_reference_and_ladder.md; theory/inbox/2026-12-14_A1_stage3_ruling.md; active/inbox/2026-12-14_A1_Mop_contract.md (rev 2); closed/INDEX.md and SUMMARY.md; the OH4 section of the hold file; facts F6, F8, F9, F12, F20, F22, F23, DF8, DF27, DF28; theory/THEORY.md §5.14; DERIV rev 1.10's M-op row; D1 rev 2.7. No signature line: the verdict goes in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md, the ones the contract touches)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §1: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: order-1 directions, real loss, one step, nothing called the best step. The δ values of the diagonal and Kronecker builds are design constants, labelled, not theory. CG's null directions beyond the known ones: N2 below.
+
+### First item, R-H0c: not tried (PASS)
+- No closed entry asks which operator class gives more one-step decrease per flop at SOAP states. C10 (certifying the edge of R for a reference step) is not reopened: no reference step is built. C9 is untouched: the root test is used as the cap, as the charter allows. C6 is not touched: the SOAP arm is an operator read from saved states and checked against soap.py, not a baseline run.
+- OH4 is on hold and not settled by the diagonal arm; the contract says so.
+- F8, F20, D1 (c²_op on one block, own memory) and P7i2 (lag) do not hold the answer: the contract's account of what differs stands.
+- The four S5COMMON states exist with the md5s the contract pins (md5sum on the files).
+- No move to closed/: A1 keeps the reference fraction, the order part and more states, seeds and MSE (R-H9 N/A; R-H14 PASS).
+
+### Row
+R-H0p PASS on the closed role's reading (outcome (C) selects no piece and leaves dropping the operator direction to the owner). Needed? present. R-H1 PASS (the SOAP arm is named and checked; Kronecker and set O are stand-ins). R-H3 PASS (CG k and projection rounds are parameters). R-H4 PASS (published soap.py rebuild check at rate 0.025). R-H11 PASS (1 seed, 4 states, preliminary). R-H5 FAIL: M1.
+
+### M1 (must): the superseded file is described at a version that no longer exists, and the revision made to it is lost
+- L5 supersedes active/inbox/2026-12-14_A1_Mop_contract.md as "rev 1 ... unaudited, not run". At HEAD that file is rev 2 (commit fdeea9a, job 20261214-015951_A1_followup_27ed, one minute before this draft's commit). Rev 2 answered item A1-Mop-cap-cost: the marginal test's cost is all-in, with the root-test cap in every class's cost including SOAP's, and the cap-free contrast is a record labelled a stand-in that decides nothing.
+- This draft (L51, L53–L54) decides outcome (A) on the cap-free per-flop reading, the reading rev 2 removed from the decision. It does not mention rev 2, and L79's departures say nothing about it. Superseding the file would leave that item recorded as answered by a contract that no longer counts.
+- theory/THEORY.md §5.14, Objects and (a)–(b): a candidate's cost includes its cap, the no-cap rows are a cost floor of a stand-in, and a cost that varies between steps enters as its expectation.
+- Minimal fix: name the file as rev 2 and A1-Mop-cap-cost; either take its all-in cost as the deciding cost, or state why the cap-free cost decides here against §5.14 (for theory to judge), keeping the other as the record; update Predictions (i) and outcome (B)'s c* to the cost chosen.
+
+### Notes (wording or record; none blocks)
+- N1, L79: CG-1 (in the superseded file) is also dropped; the list of departures names only the NS-k arms.
+- N2, L36 and L42: the CG arms solve G_O u = ĝ_b with ĝ_b not in range(G_O). This is what left F20's corner c unsolved (F20, F23). The arms are still real-loss readings of a k-iteration rule, so print the residual at each k (as written) and do not let outcome (C) read a CG arm whose residual grows as that operator class's value.
+- N3, L24: the ratios 13.6/10.7/7.3 are CG iterations 1/2/8 at k = 150 against 14.8, not values at k = 150, 300, 500. F8 also has CG Gauss–Newton on the 1024-sequence gradient above SOAP's preconditioner on it (gn_L peak 108/34/41 against soapP_L 70/21/29 at CE 150/300/500). That half is the nearer prior reading for an operator piece and should be cited with it (one draw, no SE, peak over iterations).
+- N4, L75–L78 (WORKER_GUIDE §4): the facts have no labels, and active/A1's open corner-c redo is not said to be kept or replaced.
+
+DECISION: whether DERIV's next design piece is an operator piece (which class) or a memory or scale piece
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | The cap is left out of the primary per-flop reading
+VERDICT: BLOCK (M1; N1–N4 wording)
+R-H0c: not_tried
+ROW: FAIL
