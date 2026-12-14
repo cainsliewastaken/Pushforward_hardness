@@ -59,3 +59,29 @@ DECISION: whether tbu6_ce is run as written, or its optimizer-state restore and 
 QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | restore the weights and the optimizer state, take that one call, record d^b
 
 ROW: BLOCK
+
+# Tb.u6 active audit, contract_md5 369c2e2e74316696e7f53b7ee01cf914 (dispatcher fork of the active expert, job 20261214-035545_Tb.u6_audit_dca7, HEAD c3f91c2)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u6.md (md5sum checked: match). Active row only. The knowledge and closed sections and records at this md5 were read.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+
+DECISION: whether tbu6_ce is run as written
+
+## Checked
+- Diff 06e2f92b -> 369c2e2e (7a4312c..001b726): restore, pool-batch check after the 64th batch, "typical" made conditional, T5.
+- bso.muon_set_lr, muon_split, muon_state, run_muon's loop, ys.draw. THEORY lines L862 (at 3d5dd19) and L848 (at d764b30) read as cited. knowledge/ASSETS.md L166 (MF3's saved states). No GPU, no run.
+
+## My findings at 06e2f92b
+1 (must) answered: a fresh deepcopy of the saved optimizer state is loaded before every call (L41), weights copied in, rates set again, and the pool-batch call is repeated after the 64th batch with a bit-for-bit requirement (L43), so a drifting state fails a check. The save is a deepcopy of state_dict() before calls 151 and 501, and the replay ends before item 2 touches the state. 2 answered (L53). 3 answered (T5, L67).
+
+## Row
+- R-H0p PASS; R-H00 PASS; R-H0a-c PASS; R-H5 PASS (finding 1); R-H6 PASS; R-H8 PASS; R-H10 PASS (login GPU, no allocation); R-H13 N/A (tb_u6.py not written); R-H14 PASS (finding 2); R-S3 PASS.
+
+## Findings (neither is a must: neither changes a number the run prints or the reading at state 150)
+1. L76: MF3's saved states at k = 150 and 500 (ASSETS L166) are not named. The replay makes the same states, checked bit for bit, at minutes of unbilled login-GPU time; the code job may keep it. Name the asset in Lookups.
+2. L54: the Down branch's follow-up (the line s -> E_b L on fresh batches before Tb.u1's outcome is used in a design) has no OWED line. If tbu6_ce reads Down, the scorer records it.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | load a fresh `copy.deepcopy` of the saved optimizer state
+
+ROW: PASS
