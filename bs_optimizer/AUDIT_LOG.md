@@ -1222,3 +1222,10 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-12-01 12:57 | theory (theory_admin:tm5) | gate BGPRIOR ROW | FAIL | sign:8248af3058
 2026-12-01 13:06 | theory (theory_admin:tm5) | gate BGPRIOR R-H0a | PARTLY_ANSWERED | sign:d196e29f42
 2026-12-01 13:06 | theory (theory_admin:tm5) | gate BGPRIOR ROW | FAIL | sign:5029b29f6b
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-12-01 13:13 | theory (theory_admin:tm5) | gate BGPRIOR R-H0a | PARTLY_ANSWERED | sign:3d6842093c
+2026-12-01 13:13 | theory (theory_admin:tm5) | gate BGPRIOR ROW | FAIL | sign:be9fb766c5
+2026-12-01 13:15 | theory (theory_admin:tm5) | gate D4 ROW | FAIL | sign:7b789817fd
+2026-12-01 13:17 | theory (theory_admin:tm5) | gate BGKSTEP R-H0a | PARTLY_ANSWERED | sign:c84176e3a0
+2026-12-01 13:17 | theory (theory_admin:tm5) | gate BGKSTEP ROW | FAIL | sign:805ad0c42b
