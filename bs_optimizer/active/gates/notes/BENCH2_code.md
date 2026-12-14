@@ -120,3 +120,24 @@ gate at HEAD (the four scripts are not installed in bs_optimizer/bench/; repro_o
 rate grids and B2_CLASSMAP (ASSIGNMENTS E4). The signature is due after install, as the earlier audits say.
 
 CODE: PASS
+
+## Review of held/BENCH2/code_r01 (code fork, job 20261214-025439_BENCH2_code_review_1d30, HEAD 0ab91a8, 2026-12-14)
+RULINGS: BEST_STEP §8 (L191) "Anything about more than one step or about the final loss." Obeyed: no code here states a theory result; rates, grids and schedule are design choices.
+Scope: held/BENCH2/code_r01/ (MD5SUMS 66d81368c894865d99d4c524966858fa; md5sum -c all OK) against contract active/inbox/2026-12-14_BENCH2.md (md5 05fd625b); no GPU run, nothing installed, no staged file changed.
+
+Changes since code_v3 (CODE: PASS above): bench2.py (9a052031) and sweepB2_pool.py (18abf0b8) are byte-identical; sweepB2.sh (b82345bb) and check_repro_b2.sh (ab552604) add only parent-death signals (re-exec under setpriv --pdeathsig TERM, and the same on every setsid child). Read and correct: the re-exec keeps the PID, so it happens once per script; a child script inherits a different B2_PDEATH and re-execs; the signal is set on the `timeout` process, not on the setuid shifter. It is needed: run_task.py kills with SIGKILL, which runs no trap; smoke_r01/parentkill_v3.out leaves 2-4 processes with the v3 scripts, parentkill.out and parentkill_pin.out leave 0 with r01.
+
+Fit with bench/ and run_task.py at HEAD: PASS. setpriv, setsid, shifter, shifterimg, nvidia-smi, timeout and git resolve under env -i PATH=/usr/bin:/bin; GATE is set and B2_DEBUG is not; REPRO_LOG from check_repro.sh is what sweepB2.sh hands repro_ok.sh, with the same CUDA_VISIBLE_DEVICES=0; the three run commands parse to usages the scripts accept; install targets are new files under bs_optimizer/bench/, none protected, and copy2 keeps the executable bits; bench/__pycache__ is git-ignored. Stated limits (8, 8, 15 min, times 1.5) cover the command only.
+
+R-H1 / R-H1b: no theory object in this stage. bench2.py is the file traced above (metric and flop count); the pool's grids are contract L27's (sweepB2_pool.py L46-L50).
+
+Smokes: smoke_r01 reruns dyn only (cls and lm rest on the earlier smokes of the same bench2.py). Both pool attempts ended rc 4, "PROVENANCE CHANGED", after installs of other tasks into bench/ during the run: the guard working, but no r01 lane ended with its pass marker; lanes are not run specs of this contract. run_smokes.sh step 12 pointed at a missing path; rerun here with code/stopmark_check.py on the pool and timing logs: the only stop-marker lines are those three provenance lines. Not exercised by anyone: any GPU path, an A100 pin, repro_ok.sh acceptance.
+
+Notes (non-blocking):
+- N1: b2_timing calls sweepB2.sh three times in about 15 min, and each call checks repro_ok.sh (log newer than the last bench commit) and whole-bench/ provenance. An install of any other task in that window ends the run "B2 FAIL". The scope matches CHARTER's wrapper rule and the other wrappers; the cause is that pipeline.install does not wait for live runs. Coordinator or launcher: hold installs while b2_timing runs.
+- N2: check_repro_b2.sh writes md5s of bench2.py and itself but no commit; the b2_pin and b2_repro facts take the commit from the install commit (R-H12).
+- N3: the first GPU use of torch.use_deterministic_algorithms(True) with these models is b2_pin; an op without a deterministic kernel would raise there and no pin would be written.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | needs_code: the four files of held/BENCH2/code_v3/bench/ are installed into bs_optimizer/bench/ with their executable bits
+
+CODE: PASS
