@@ -1,17 +1,17 @@
 # D4MSE.m1.u1: what makes the loss-weighted/pooled target ratio and the size of h differ between squared error and cross-entropy (derivation from saved output; no run, no new bench code)
 
-Drafted by a theory-expert dispatcher fork (job 20261214-054124_D4MSE.m1.u1_draft_b966). Opened by `bs_optimizer/records/facts/d4mse_onestep_s5.json`, difference 1. Unaudited. All readings: 1 seed, single problem, preliminary; 4 states of one trajectory per loss (the two trajectories differ); oracle quantities (x read on D); gains are weight-basis stand-ins, never Theorem 12's χ_k. Φ₁ is a truncation (order 1, R dropped, kernel at θ) and one step: nothing here is about the best step, R or training.
+Drafted by a theory-expert dispatcher fork (job 20261214-054124_D4MSE.m1.u1_draft_b966). Opened by `bs_optimizer/records/facts/d4mse_onestep_s5.json`, difference 1. Revised after the audits of md5 f5c52cb0 (job 20261214-061659_D4MSE.m1.u1_revise_53d1). All readings: 1 seed, single problem, preliminary; 4 states of one trajectory per loss (the two trajectories differ); oracle quantities (x read on D); gains are weight-basis stand-ins, never Theorem 12's χ_k. At squared error k = 150 c* is cap-set (0.005856 at 0.999 ρ̂₃₂ against η* 0.007289; c*/c 0.521 against η*/c 0.648; `knowledge/facts/DF80.md` L17): that state is left R or unclassified. Φ₁ is a truncation (order 1, R dropped, kernel at θ) and one step: nothing here is about the best step, R or training.
 
 RULINGS (BEST_STEP, verbatim): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1) "Anything about more than one step or about the final loss." (§8, not proved)
 
 ## Decision (R-H00)
-Next decision: what a loss-weighted gain in the next derived memory-gain design has to read per state, and whether it needs a form per loss. Result: the loss difference sits in one ratio of two line scales (Λ below; each is a Gauss–Newton reading of the Theorem 2.4 kind), and across-tensor reweighting does nothing on either loss. A design that weights the gain reads Λ at the state, on both losses; it takes no per-loss constant; it does not drop h on cross-entropy.
-Precision: a factor of 2 in each factor.
-Effort: small (CPU arithmetic on arrays two runs already saved).
+Next decision: whether a loss-weighted gain in the next derived memory-gain design needs a per-loss form or constant. Result: no. It takes the same per-state quantities on both losses (n, M, h, c*). The loss difference in R = g₅/g_I sits in the within-tensor factor and shows in one quotient, Λ below, which describes where the difference is and is not a cheaper input than g₅. Across-tensor reweighting does not differ between the losses. h is kept on both losses (one-block, it outweighs the weighting term at every cross-entropy state and at squared error k = 550). Beside D4.m1.u1's outcome A (run d4m1u1_split, cross-entropy: F_cross or F_h in every smallest passing set, none within {F_tgt, F_len, F_w}, F_batch in every smallest set): that split is of the best uniform gain over the pooled gain, g_u°/g_I at SOAP's c, with h and the batch term in it; R has neither. It stands: nothing here says a gain can drop F_cross, F_h or F_batch.
+Precision: a factor of 2 (which factor of R carries the loss difference).
+Effort: small (CPU arithmetic on arrays two runs already saved; part restated from run d4m1u1_split, DF63 and DF80).
 
 ## Needed? (R-H0a–c)
 R-H0a theory: partly. `theory/THEORY.md` L394 (Theorem 4.9(5)) and L445–L446 (Theorem 4.13(1)) define both targets and h; L397 (4.9(6)) says when a weighting lowers the gain. None gives the size of a factor at a state.
-R-H0b knowledge: partly. `knowledge/facts/DF80.md` L30–L32 (ratio and h on squared error) and L38 (open item 1: why they differ is not derived); `knowledge/facts/DF63.md` L28–L30 (the same on cross-entropy). The factors are not split there.
+R-H0b knowledge: partly. Measured before this task: `knowledge/facts/DF80.md` L30 (squared-error R), L32 (h, Σh/Σn), L38 (why the losses differ is not derived); `knowledge/facts/DF63.md` L28–L30 (cross-entropy R, h/n, c*/c); run d4m1u1_split (`$SCRATCH/hn_logs/node/d4m1u1_split.log`, 2026-12-14 05:56, task D4.m1.u1, cross-entropy only; scored in `records/scores/d4m1u1_split.json`, no fact yet), which already splits the cross-entropy gap at SOAP's c into F_len, F_cross, F_w, F_h and others. Restated below, not new: the cross-entropy R, h/n and c*/c columns (DF63), the cross-entropy Λ (= F_len·F_cross·c/c* of that run) and F_cross (that run's, up to the noise correction of M, within 0.002), and the squared-error R and c*/c (DF80). New: F_in and F_acr on both losses, the squared-error F_cross, Λ and W, h₁ against h₂, and the one-block h against the weighting.
 R-H0c closed: not_tried. `closed/INDEX.md` L20 (OH5, on hold) compares gains over runs of several steps; it splits no target.
 
 ## Premise (R-H0p)
@@ -22,11 +22,11 @@ Object (R-H1): x = ∇L on D at SOAP's state, m⁻ SOAP's first moment before th
 
 **I1 [exact].** R = F_in · F_acr · F_cross, with M_bd = Σ_i M_ii, F_in = (n/c*)/Σ_i M_ii g_I,i (within a tensor), F_acr = (Σ_i M_ii g_I,i / M_bd)/g_I (reweighting pooled gains across tensors), F_cross = M_bd/M. The product telescopes. ∎
 
-**I2 [exact for Φ₁, one gain for all tensors].** D(g) = c* g (n+h) − ½c*² g² M, so D(g₅) − D(g_I) = ½c*² M Δ² + c* Δ h, Δ = g₅ − g_I. Hence |h term| / weighting term = 2|h/n| / |1 − 1/R|, and h decides iff |h/n| ≥ |1 − 1/R|/2. ∎ So the size of h against the weighting is set by two numbers, h/n and R.
+**I2 [exact for Φ₁, one gain for all tensors; n > 0, as at every state here].** D(g) = c* g (n+h) − ½c*² g² M, so D(g₅) − D(g_I) = ½c*² M Δ² + c* Δ h, Δ = g₅ − g_I. Hence |h term| / weighting term = 2|h/n| / |1 − 1/R|. h changes the sign of D(g₅) − D(g_I) iff hΔ < 0 and |h/n| > |1 − 1/R|/2. ∎ h < 0 at every state and Δ has the sign of R − 1: at squared error k = 150, 300, 500 (R < 1) hΔ > 0 and h cannot change the sign at any size; at the four cross-entropy states and squared error k = 550 it does (the one-block ratio below is above 1).
 
-**I3 [exact identity on the raw batch realisation].** R = Λ · W, with u = E_b ν_b·Aν_b, M_f = E_b (Aν_b)ᵀ G (Aν_b) (full, raw), Λ = u/(c* M_f) and W = R/Λ. Λ is the line scale of the preconditioned innovation step (Theorem 2.4's ratio with ν in place of the gradient, averaged over batches) over that of the preconditioned gradient step, c*. Λ = F_len · F_cross(raw) · c/c* in D4.m1.u1's factor names. ∎
+**I3 [exact identity on the raw batch realisation].** R = Λ · W, with u = E_b ν_b·Aν_b, M_f = E_b (Aν_b)ᵀ G (Aν_b) (full, raw), Λ = u/(c* M_f) and W = R/Λ. ∎ u/M_f has the form of Theorem 2.4's ratio with the batch innovation in place of the gradient (a ratio of batch means; not the line scale of a step on the loss). c* is the line scale, read on D, of A2's batch-mean pooled-gain memory step −mean_b A[m⁻ + g_I(−b)(x̂_b − m⁻)] (`bench/d4_onestep.py` L1258–L1270; DF64's "line scale of the mean step"), capped at 0.999 ρ̂₃₂. So Λ compares that reading along the innovations with the line scale of the memory step. Neither is a reading of the gradient step, whose line scale the saved arrays do not hold. In D4.m1.u1's factor names Λ = F_len · F_cross(raw) · c/c*.
 
-## Readings (CPU recompute; inputs `$SCRATCH/hn_logs/bso_D4/onestep_mse_r1/` (results.json md5 c0e3bd460338, gain_k*.pt a4f2c990, e9ab6fd9, 27545a19, ff16adc4) and `dump_m1u1/` (results.json md5 fbf85408dd8c, gain_k*.pt f85c5c70, 71d814e7, a1119cb7, 73d71e2a); g_I and g₅ equal the runs' gI_oneblock and g5W_cstar_oneblock at every printed digit; the six-factor product at scale c equals g_u°)
+## Readings (CPU recompute, script outside the repo; input runs' commits: onestep_mse_r1 start 1a38a5f1, dump_m1u1 41718b07; inputs `$SCRATCH/hn_logs/bso_D4/onestep_mse_r1/` (results.json md5 c0e3bd460338, gain_k*.pt a4f2c990, e9ab6fd9, 27545a19, ff16adc4) and `dump_m1u1/` (results.json md5 fbf85408dd8c, gain_k*.pt f85c5c70, 71d814e7, a1119cb7, 73d71e2a); g_I and g₅ equal the runs' gI_oneblock and g5W_cstar_oneblock at every printed digit; the six-factor product at scale c equals g_u°)
 
 | loss, k | R | F_in | F_acr | F_cross | Λ | W = R/Λ | h/n | one-block h/weighting | c*/c |
 |---|---|---|---|---|---|---|---|---|---|
@@ -39,22 +39,22 @@ Object (R-H1): x = ∇L on D at SOAP's state, m⁻ SOAP's first moment before th
 | MSE 500 | 0.589 | 3.13 | 0.978 | 0.193 | 1.22 | 0.48 | −0.022 | 0.062 | 1.07 |
 | MSE 550 | 1.186 | 5.03 | 1.052 | 0.224 | 1.55 | 0.76 | −0.224 | 2.85 | 2.09 |
 
-1. **Across tensors nothing differs.** F_acr is within 0.98–1.05 and F_cross within 0.19–0.27 on both losses at every state. The difference is within tensors (F_in).
-2. **Λ carries the ratio.** Cross-entropy over squared error, state by state: R 1.38, 5.0, 14.4, 6.5; Λ 1.19, 3.7, 8.6, 5.5; W 1.16, 1.35, 1.68, 1.19 (within the factor of 2). On squared error the preconditioned innovation and the preconditioned gradient have line scales within 1.55 of each other; on cross-entropy from k = 300 the innovation's is 4–10 times the gradient's: it lies in directions of lower Gauss–Newton curvature.
-3. The length factor alone (F_len at c*, F_len·c/c*) says the same: cross-entropy 5.8, 15.5, 40, 33; squared error 5.3, 5.4, 6.3, 7.0.
+1. **Across tensors no difference between the losses.** F_acr is within 0.98–1.05 and F_cross within 0.19–0.27 on both losses at every state, so the difference between the losses is within tensors (F_in). F_cross is still a factor of 4–5 inside each ratio: the cross-tensor blocks cannot be dropped.
+2. **Λ follows the ratio.** Cross-entropy over squared error, state by state: R 1.38, 5.0, 14.4, 6.5; Λ 1.19, 3.7, 8.6, 5.5; W 1.16, 1.35, 1.68, 1.19 (within the factor of 2). Λ is 1.12–1.55 on squared error and 4.2–10.5 on cross-entropy from k = 300: there the innovation reading u/M_f is that many times the memory step's line scale c*. At squared error k = 150, with η* in place of the capped c*, R, F_in and Λ would be 0.80 times the table's (0.59, 2.7, 0.95). Λ alone misses R by more than a factor of 2 at squared error k = 500 (W 0.48).
+3. The block-diagonal length factor at c*, F_len·c/c* = u/(c* M_bd), shows the same: cross-entropy 5.8, 15.5, 40, 33 (restated from run d4m1u1_split); squared error 5.3, 5.4, 6.3, 7.0.
 
 **h.** h = h₁ − h₂, h₁ = (Ax̃)·Πm⁻, h₂ = c* (Ax̃)·G(Am⁻).
 
 | loss, k | h₁/n | h₂/n | h₂/h₁ |
 |---|---|---|---|
-| CE 150, 300, 500, 550 | −0.32, −0.46, −0.67, −0.76 | −0.22, −0.09, −0.06, −0.08 | 0.69, 0.20, 0.09, 0.10 |
+| CE 150, 300, 500, 550 | −0.32, −0.46, −0.67, −0.76 | −0.22, −0.09, −0.06, −0.08 | 0.68, 0.20, 0.09, 0.10 |
 | MSE 150, 300, 500, 550 | −0.13, −0.14, −0.20, −0.34 | −0.07, −0.11, −0.17, −0.11 | 0.53, 0.80, 0.89, 0.34 |
 
-4. h/n is smaller on squared error for two reasons: h₁/n is smaller there (by 2–3 times), and the curvature term h₂ cancels most of it (k = 300, 500) where on cross-entropy h₂ removes a tenth to a fifth from k = 300. The second fits item 2: the memory step is also seen weakly by G on cross-entropy (a reading; the memory's own line scale is not saved).
+4. h/n is smaller on squared error for two reasons: h₁/n is smaller there (by 2.3–3.4 times), and h₂ cancels a larger share of it (k = 300, 500: 0.80, 0.89, against 0.09–0.20 on cross-entropy from k = 300).
 
 ## What this answers and what stays open
-Answered at order 1: the ratio differs because of the within-tensor line scale of the innovation against that of the gradient (items 1–3); h differs through h₁/n and the cancellation by h₂ (I2, item 4).
-Open, not pursued here: why the Gauss–Newton curvature along the preconditioned innovation falls so far below that along the gradient on cross-entropy and not on squared error (the softmax Hessian changing as the fit sharpens is a hypothesis, not derived; the two trajectories and their preconditioners also differ). It opens again if a design contract proposes a per-loss gain form or needs Λ predicted without reading it.
+Answered at order 1: the ratio differs between the losses through the within-tensor factor F_in, which Λ follows to within W's factor of 2 (items 1–3); h differs through h₁/n and the share h₂ cancels (I2, item 4).
+Open: why u/M_f relative to c* is larger on cross-entropy (which of the two moves, and why, is not derived; the two trajectories and their preconditioners also differ). This is what is left of DF80's open item (1); it is recorded with this task's fact as open and COVERED by no run: no design choice above depends on it, and it is REQUESTED again by any design contract that proposes a per-loss gain form or needs g₅ predicted without reading it.
 
 ## Changes
 No theory statement changes: I1–I3 are identities on Theorem 4.13(1)'s objects. No design change beyond the Decision. No run, no bench code. D4MSE.m1's A2s/A3 arms are untouched.
@@ -66,4 +66,4 @@ Signed, the task closes as decided from the saved output named above; the two ta
 Per state, from results.json (`targets.M, n_raw, n_corr, trP, trSigma_full`, `jk.h`) and gain_k<k>.pt (`c, cstar, Gmx, Gmm, Y, C, e_b, u_b`): n = n_raw − n_corr; g_I,i = P_i/(P_i+S_i); I1–I2 as written; h₂ = c*·ΣGmx, h₁ = Σh + h₂; u = mean_b Σ_i u_b; M_f = mean_b Σ_ij (C − Y − Yᵀ + Gmm)_ij; Λ = u/(c* M_f).
 
 ## Lookups
-Theory relied on: Theorem 2.4, 4.9(5)–(6), 4.13(1)–(2), Lemma 4.11. Facts: DF80, DF63 (preliminary, single-problem). D4.m1.u1's factor names and its cross-entropy dump (`dump_m1u1`, run d4m1u1_dump). No new mathematics.
+Theory relied on: Theorem 2.4, 4.9(5)–(6), 4.13(1)–(2), Lemma 4.11. Facts: DF80, DF63, DF64 (preliminary, single-problem). Run d4m1u1_split and its log; D4.m1.u1's factor names and its cross-entropy dump (`dump_m1u1`, run d4m1u1_dump). No new mathematics.
