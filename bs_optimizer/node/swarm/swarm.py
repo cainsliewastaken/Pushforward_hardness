@@ -196,6 +196,25 @@ def main(argv):
                     continue
                 print("MAKE-EXPERT %s queued: candidate %s (model %s)" % (role, sid, model or "the role's ROSTER model or the default"))
             return 1 if bad else 0
+        if cmd == "retire":
+            # owner 2026-12-14 "restart and retire them": every pending or held job created before the owner banned the
+            # old experts is retired (moved to failed, kept); then every dirty bs_optimizer/ file no running job writes is
+            # copied to SW/quarantine/orphan-retire-<n>/ and restored to HEAD (untracked: removed).
+            O.bind(n, ["retire"], what="retire pre-ban jobs")
+            import jobq as _Q, swarmd as _D
+            ban = (C.read_json(C.p("experts_banned.json"), {}) or {}).get("time") or 0
+            k = 0
+            for st in ("pending", "held"):
+                for j in _Q.jobs(None, st):
+                    if j.get("created", 0) <= ban:
+                        k += bool(_Q.move(j, st, "failed", "retired by the owner (prompt %s): made before the old experts were banned" % n,
+                                          result={"state": "retired", "prompt": int(n)}))
+            running = [w for r in _Q.jobs(None, "running") for w in r.get("write", [])]
+            cleaned = _D.clean_orphans({"id": "retire-%s" % n, "write": ["bs_optimizer/"]}, running)
+            print("RETIRE: %d pre-ban jobs retired; %d orphan files quarantined in %s" % (k, len(cleaned), C.p("quarantine", "orphan-retire-%s" % n)))
+            for f in cleaned:
+                print("  " + f)
+            return 0
         if cmd in ("expert-accept", "recalibrate"):
             # 2026-12-13 (owner: "Fix calibration first"): expert-accept promotes a candidate whose misses the owner
             # reviewed; recalibrate re-asks the latest candidates under the field grader.  Role names verbatim ('all' =

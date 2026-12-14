@@ -1,3 +1,4 @@
+import time
 """make-expert and the start-up expert check (fakes only: fake claude, fake grader; no real experts)."""
 import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -200,5 +201,22 @@ owner(12, "make-expert closed knowledge please")
 T.ok(cli("make-expert", "closed", "code", "--prompt", "12").returncode == 3, "several roles: every role must be in the prompt")
 owner(13, "make-expert closed knowledge please")
 T.ok(cli("make-expert", "closed", "knowledge", "--prompt", "13").returncode == 0, "several roles named in one prompt: one command")
+
+# retire (owner 2026-12-14 "restart and retire them"): pre-ban jobs retired, orphan dirty files quarantined
+_ban0 = C.read_json(C.p("experts_banned.json"), None)
+_old = Q.make("knowledge", "housekeeping", source="tasks:x", fields={"item": "o", "target": "-"}, write=["%s/knowledge/o.md" % SD]); Q.enqueue(_old)
+C.write_json(C.p("experts_banned.json"), {"sessions": [], "time": C.now() + 1})
+time.sleep(1.2)
+_new = Q.make("knowledge", "housekeeping", source="tasks:x", fields={"item": "n", "target": "-"}, write=["%s/knowledge/n.md" % SD]); Q.enqueue(_new)
+open(os.path.join(R, SD, "knowledge", "left.md"), "w").write("leftover\n")
+owner(40, "restart and retire them")
+_r = cli("retire", "--prompt", "40")
+T.ok(_r.returncode == 0 and Q.find(_old["id"])[1] == "failed" and Q.find(_new["id"])[1] == "pending", "retire: pre-ban job retired, post-ban job kept (%s)" % _r.stdout.decode()[-300:])
+T.ok(not os.path.exists(os.path.join(R, SD, "knowledge", "left.md")) and
+     os.path.exists(os.path.join(C.p("quarantine", "orphan-retire-40"), "%s__knowledge__left.md" % SD)), "retire: orphan dirty file quarantined")
+if _ban0 is None:
+    os.unlink(C.p("experts_banned.json"))
+else:
+    C.write_json(C.p("experts_banned.json"), _ban0)
 
 sys.exit(T.done())
