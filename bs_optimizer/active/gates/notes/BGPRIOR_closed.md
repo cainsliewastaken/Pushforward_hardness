@@ -74,3 +74,38 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.m
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
 VERDICT: PASS
+
+# BGPRIOR text bbc3b64b ("rev 7", file name rev5): closed audit (closed role, dispatcher fork, job 20261214-021229_BGPRIOR_audit_fcf0)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 bbc3b64b42d115c7479290bc46b3a74a (md5sum checked)
+HEAD: 81603f4
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+## RULINGS (best_step/BEST_STEP.md; those this row touches)
+- L191 "Anything about more than one step or about the final loss." Obeyed: every reading is one step at a saved state; the path question carries no theory claim.
+- L9 "The only cap is the edge of R". Obeyed: each fitted step carries the same guard, labelled "cap-set", never "inside R".
+
+## First item, R-H0c: NOT_DONE_BEFORE
+Since the section on 2383dcc7: the diff 70eb02b → 7821a68 changes only the U CHECK, where U CHECK and SCALE CHECK gate, the CPU smoke pass rule and two wording points; no arm, state, reading, threshold or prediction. No bso_BGPRIOR folder in $SCRATCH/hn_logs, no BGPRIOR or BGKSTEP line in node/done.txt, BGKSTEP still 55ef2ec7. closed/INDEX.md rows OH1, OH3, OH5, OH1v5, A3 and CR56 read; no revive condition is met and nothing in closed/ is rerun.
+
+## The change (R-H1, R-H5, checked)
+The saved g at a const arm is w (bestgain_save.py, `gval = w`), and bestgain_grid.py's U CHECK uses that saved g (`ghat`, L166–L178). The contract's check now names the same object; the design steps and SCALE CHECK keep g = 0.1. Both checks still stop the GPU runs. The CPU smokes no longer gate on them; a CPU smoke makes no reading, so no result rests on the weaker rule.
+
+## Row
+R-H9 PASS: the contract closes and shelves nothing; C-R5/C-R6 stay held (CR56), with no path reading while they are open.
+R-H14 PASS: no directory move; the text carries new content (the U CHECK object and where the checks gate).
+R-H5 PASS: no new run or product; the overlaps with BGKSTEP, OH3, OH5 and OH1v5 are stated as before.
+R-H1 PASS: a, b_dir, scale and cap stay tied to oh1.py and the grid by U CHECK and SCALE CHECK on the GPU; fits labelled order 1; no stand-in is called best.
+R-H3 PASS: order 1 is stated, the decision reads the real loss on F.
+R-H4 N/A: no published optimizer is compared.
+R-H11 PASS: seed 5, 8 batches, labelled preliminary.
+R-H0p on this row (whole contract): PASS. No option treats the cap or R as a choice; no reading is called a theory result.
+
+## Wording (non-blocking)
+W3, W4 of the section on 2383dcc7 are still open (name the hold CR56 for C-R5/C-R6; say A3 is closed).
+W5. The CPU reproduction figures (2.9e-4 to 4.7e-4) come from a read with no saved log. The CPU smokes print the same readouts; cite their logs once they exist.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | **Where it gates:** U CHECK and SCALE CHECK stop a run only on the GPU
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | No decision rule, threshold, state, batch, seed, prediction, run command or wall figure changed.
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
+VERDICT: PASS
