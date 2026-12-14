@@ -1,0 +1,32 @@
+{
+ "task": "D4MSE.m1.u1",
+ "contract_md5": "f5c52cb0dd19dbc8b36eb3513b91bb9d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:27",
+   "problem": "c* is not the line scale of a preconditioned gradient step. bench/d4_onestep.py computes it for A2's batch-mean pooled-gain memory direction u = -mean_b A[m- + g_I(-b)(x^_b - m-)], capped at 0.999 rho^_32, and at MSE k=150 it is cap-set (0.005856 against eta* 0.007289). So the claims about innovation against gradient line scales and lower Gauss-Newton curvature (L27, L43, L56, L57) and the Decision's 'innovation-to-gradient' reading (L8) are unsupported. Fix: name c* as the memory step's line scale, mark the cap-set state, and remove the gradient-direction claims or form that quotient from arrays that hold it.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:25",
+   "problem": "I2, marked [exact], says h decides iff |h/n| >= |1-1/R|/2 but lacks the sign condition h*Delta < 0 (Delta = g5 - g_I). With h<0 and R<1 (MSE k=150, 300, 500) h cannot change the sign at any size. Fix: add the condition.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:8",
+   "problem": "W = R/Lambda is 0.48 at MSE k=500, so Lambda*g_I misses g5 by more than the stated factor 2 there. Reading Lambda also needs c* (x on D) and M_f (cross-tensor Gauss-Newton), no less than g5 = n/(c* M) itself. State what a design gains by reading Lambda, or drop that.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:50",
+   "problem": "h2/h1 at CE k=150 recomputes to 0.68 from the saved arrays, against 0.69 in the table.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-060100_D4MSE.m1.u1_audit_4108",
+ "head": "023ae250",
+ "time": "2026-12-14T06:11:09",
+ "role": "active"
+}
