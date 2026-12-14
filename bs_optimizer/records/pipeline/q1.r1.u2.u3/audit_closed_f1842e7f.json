@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u2.u3",
+ "contract_md5": "f1842e7fd87512ee22bd6ef9737cf25b",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:41",
+   "problem": "R-H9: the task closes by dropping DF92's small-eigenvalue reading, but for P-inf m the drop is not supported. The quadrature weight below lambda = 0.1, 1 and 10 is larger in the failing run at 3 of 3 matched calls (below 1: 0.300->0.592, 0.431->0.551, 0.309->0.435). 'Not covered' (L43-45) has no item keeping that why open. Fix: state the Answer for g_D only, give the m weights, and add why m's weight below 0.1 to 10 is larger in the failing run as an open item.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:56",
+   "problem": "Lookups has no 'Tried before' line (WORKER_GUIDE section 4). Add closed A2:q1 and P5 (both now q1.r1) and active siblings q1.r1.u2.u2 and q1.r1.u2.u1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:45",
+   "problem": "Not-covered item 2 (d unsolved at failing calls 52 and 97) is already in the sibling draft q1.r1.u2.u2 (unaudited), which solves g_D at those two calls with a minimum-residual iterate. Name it so that no second follow-up is opened.",
+   "must": false
+  }
+ ],
+ "job": "20261214-103823_q1.r1.u2.u3_audit_3b88",
+ "head": "1b71fd15",
+ "time": "2026-12-14T10:46:54",
+ "role": "closed"
+}
