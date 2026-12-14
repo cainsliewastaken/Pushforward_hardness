@@ -306,3 +306,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_q1m1/mse_s5_l0.01.json` | per-checkpoint uncapped line readings of published SOAP's step (rows: s_A, s_B, losses on sets A and B, |d|, edge_lin), held-out trajectory to step 105; no saved state | MSE, seed 5, published SOAP 0.01, steps 5, 15, …, 105 | q1m1_line_s5 | DF83 |
+
+## Our designs, fact DF85 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_Tb/u1_mse/` (results.json; tensors/ d, u2, line_{d,mu,a,two}, F_seq_losses at k150 and k500) | slopes, GN and Hessian curvatures of Muon's step and group parts, per-aux-tensor parts, line optima, two-scale step; per-sequence F losses (tensor contents not opened for this row); no new parameter state | MSE, seed 5, Muon lr_M 0.04 / aux 0.08, states 150, 500 | tbu1_mse | DF85 |

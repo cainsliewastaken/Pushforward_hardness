@@ -30,3 +30,8 @@ INDEX.md and ASSETS.md read whole by the expert this fork holds; rows added sinc
 
 QUOTE: bs_optimizer/theory/inbox/Tb.u1.md | No fact has the slope, the curvature, the cross-curvature between the groups, or a two-scale step.
 QUOTE: bs_optimizer/knowledge/facts/DF65.md | Line on A, scored on F (s_line, dec_F): d 0.5822, 0.6115; d_μ 1.601, 0.4812; d_a 0.5469, 0.5049; none bound or cap-set.
+
+## Outcome record for run tbu1_mse (knowledge fork, job 20261214-055533_Tb.u1_fact_7368)
+Archived as fact DF85 (knowledge/facts/DF85.md); no signature line.
+DECISION: whether a design's per-step scale for the non-matrix tensors is set separately from the matrices' or one scale along the whole step is kept
+QUOTE: bs_optimizer/knowledge/facts/DF85.md | one scale; no per-group candidate opened by this reading
