@@ -1,0 +1,66 @@
+{
+ "run": "tbu1_ce",
+ "predictions": [
+  {
+   "id": "s1gn_d_k150",
+   "quantity": "s*_GN(d), CE, k=150",
+   "predicted": "[0.25, 0.9]",
+   "measured": 0.425245,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_ce_wrap/run.log:85",
+   "hit": true
+  },
+  {
+   "id": "s1gn_a_k150",
+   "quantity": "s*_GN(d_a), CE, k=150",
+   "predicted": "[0.25, 0.9]",
+   "measured": 0.448797,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_ce_wrap/run.log:86",
+   "hit": true
+  },
+  {
+   "id": "s1gn_mu_k150",
+   "quantity": "s*_GN(d_mu), CE, k=150",
+   "predicted": "[1.0, 2.5]",
+   "measured": 1.48616,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_ce_wrap/run.log:87",
+   "hit": true
+  },
+  {
+   "id": "gain2_k150",
+   "quantity": "W/dec(d at s_line), CE, k=150",
+   "predicted": "[0.0, 0.3]",
+   "measured": 0.131215,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_ce_wrap/run.log:88",
+   "hit": true
+  },
+  {
+   "id": "P1",
+   "quantity": "code checks at states 150 and 500",
+   "predicted": "pass",
+   "measured": "all pass",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_ce_wrap/run.log:82",
+   "hit": true
+  },
+  {
+   "id": "P3_ce",
+   "quantity": "c_mua, CE, k=150",
+   "predicted": "> 0",
+   "measured": 0.0199283,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_ce_wrap/run.log:43",
+   "hit": true
+  },
+  {
+   "id": "P5_outcome_ce",
+   "quantity": "CE outcome of the two-scale reading rule",
+   "predicted": "not A",
+   "measured": "C (indeterminate)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_Tb/u1_ce_wrap/run.log:93",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-081711_Tb.u1_score_judgement_e29e",
+ "head": "b0ae430e",
+ "time": "2026-12-14T10:25:54",
+ "task": "Tb.u1"
+}
