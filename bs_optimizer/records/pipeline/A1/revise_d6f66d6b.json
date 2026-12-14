@@ -2,10 +2,10 @@
  "task": "A1",
  "contract": "bs_optimizer/active/inbox/2026-12-14_A1.md",
  "decision": {
-  "next": "Whether DERIV's next design piece is an operator piece (which class) or a memory or scale piece",
-  "precision": "Sign of each operator class's paired one-step contrast against SOAP's operator, per step and per flop on the all-in cost (root-test cap in every arm); no relative precision on the size of a decrease",
+  "next": "whether DERIV's next design piece is an operator piece (which class) or a memory or scale piece",
+  "precision": "the sign of each class's paired contrast against SOAP's operator, per step and per flop (all-in); no relative precision on the size of a decrease",
   "effort": "medium",
-  "effort_why": "Projector, forms, root test, state loader and SOAP rebuild exist; diagonal and Kronecker builds are new and need a code audit; one GPU run of at most about 40 minutes",
+  "effort_why": "as written in the contract; the one GPU run it needed (mop_ce) has finished, so no further compute is asked",
   "at": 12
  },
  "needed": {
@@ -13,77 +13,30 @@
    "answer": "partly",
    "at": 23,
    "cites": [
-    "bs_optimizer/theory/THEORY.md:528",
-    "bs_optimizer/theory/THEORY.md:707",
-    "bs_optimizer/theory/THEORY.md:844"
+    "bs_optimizer/theory/THEORY.md:547",
+    "bs_optimizer/theory/THEORY.md:764"
    ]
   },
   "knowledge": {
-   "answer": "partly",
-   "at": 24,
+   "answer": "measured",
+   "at": 90,
    "cites": [
-    "bs_optimizer/knowledge/facts/F8.md:4",
-    "bs_optimizer/knowledge/facts/F8.md:10",
-    "bs_optimizer/knowledge/facts/F20.md:16"
+    "bs_optimizer/knowledge/RUNS.md:578",
+    "bs_optimizer/active/gates/notes/A1_theory.md:94"
    ]
   },
   "closed": {
    "answer": "not_tried",
-   "at": 30,
-   "cites": [
-    "bs_optimizer/closed/INDEX.md:14",
-    "bs_optimizer/closed/INDEX.md:19"
-   ]
+   "at": 30
   }
  },
- "needs_code": true,
- "runs": [
-  {
-   "label": "mop_smoke_cpu",
-   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= bash run_mop.sh smoke",
-   "minutes": 15,
-   "mem_mib": 8000,
-   "where": "cpu",
-   "lane": 0
-  },
-  {
-   "label": "mop_ce",
-   "command": "YDEV=cuda bash run_mop.sh run",
-   "minutes": 40,
-   "mem_mib": 8000,
-   "where": "gpu",
-   "lane": 0
-  }
- ],
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/node/mop_ce.log",
  "wording_only": false,
- "answers": [
-  {
-   "finding": "closed.1",
-   "fixed": "bs_optimizer/active/inbox/2026-12-14_A1.md:5"
-  },
-  {
-   "finding": "knowledge.1",
-   "fixed": "bs_optimizer/active/inbox/2026-12-14_A1.md:24"
-  },
-  {
-   "finding": "theory.1",
-   "fixed": "bs_optimizer/active/inbox/2026-12-14_A1.md:41"
-  },
-  {
-   "finding": "theory.2",
-   "fixed": "bs_optimizer/active/inbox/2026-12-14_A1.md:56"
-  },
-  {
-   "finding": "theory.3",
-   "fixed": "bs_optimizer/active/inbox/2026-12-14_A1.md:16"
-  },
-  {
-   "finding": "theory.4",
-   "fixed": "bs_optimizer/active/inbox/2026-12-14_A1.md:40"
-  }
- ],
- "job": "20261214-021116_A1_revise_f2b1",
- "head": "d80055f",
- "time": "2026-12-14T02:17:55",
+ "answers": [],
+ "job": "20261214-045745_A1_revise_2e6c",
+ "head": "d4094b4",
+ "time": "2026-12-14T04:59:43",
  "role": "active"
 }
