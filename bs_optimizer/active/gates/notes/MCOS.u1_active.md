@@ -12,3 +12,24 @@ Fix: drop the limit section, or restate it with the SE_S-based sd: positive past
 R-H00: PASS. R-H0a-c: PASS (DF81 and THEORY cited; line number above, soft). R-H5: PASS. R-H6: FAIL (M1). R-H8, R-H10, R-H13: N/A (no run). R-H14: PASS. R-S3: PASS.
 
 QUOTE: bs_optimizer/theory/inbox/MCOS.u1.md | The noise of $m$ along $\bar g$ is not in `results.json`.
+
+## 2026-12-14: active audit of MCOS.u1, revised version (job 20261214-063458_MCOS.u1_audit_24b7)
+
+Contract theory/inbox/MCOS.u1.md, contract_md5 7b6e97a70d3a35b8d03c25058d8d333a, read whole, with its diff from 1516af3d. HEAD 9c0084cb.
+
+**Recomputed** from $SCRATCH/hn_logs/bso_MCOS/ce/results.json (md5 cf4f5dce): sd(a) = 0.033, 0.030, 0.031, 0.058, 0.070, 0.089; (a-0.1)/sd = -2.45, -2.35, -2.61, 0.43, 2.01, 4.29; with the SE from estimating g in quadrature the last two are 1.88 and 3.59; 2 sd(a)/|1-a| = 0.067, 0.061, 0.063, 0.132, 0.184, 0.347. All as printed. The formula follows from var S = 4 g'Cg/n to first order and var of m's noise along g = S2 g'Cg/|g|^2. L41 is right: MCOS.m1 L44 says S has no recorded SE and results.json holds one.
+
+**My M1** (the noise scale of a, and the two "unresolved" readings): fixed. The limit now uses the SE_S-based sd, reads the positive past share as seen at 585, marginal at 545 and not at 500, and the factor 60 as rough and resolved.
+
+**Cited lines** checked against MCOS.m1 md5 1e224e94 (L42, 43, 44, 45, 51) and THEORY.md (L9, L248).
+
+**Rows:** R-H00 PASS (yes or no on a separate measurement or design change; nothing run). R-H0a, R-H0b, R-H0c PASS. R-H5 PASS. R-H6 PASS. R-H8, R-H10, R-H13 N/A (no run). R-H14 PASS. R-S3 PASS. The duplicate holds: records/facts/mcos_ce.json difference 1 is MCOS.m1's question.
+
+**Not required** (nothing is merged from these lines)
+- L26 "The lag is not proportional to the rate (L44)" is older than MCOS.m1's revision, whose answer is now "not decided", by range: at k = 105-305 |l|/phi is level (0.19, 0.19, 0.21); the departure is at k >= 500. The sentence holds only over the six states taken together. Its conclusion (cause [open], the decay not excluded) agrees with MCOS.m1.
+- L11 calls MCOS.m1 unaudited; it has audits now.
+
+QUOTE: bs_optimizer/theory/inbox/MCOS.u1.md | The saved jackknife SE of $S$ gives it.
+QUOTE: bs_optimizer/theory/inbox/MCOS.u1.md | MCOS.u1 closes as a duplicate of MCOS.m1.
+
+**VERDICT: PASS**
