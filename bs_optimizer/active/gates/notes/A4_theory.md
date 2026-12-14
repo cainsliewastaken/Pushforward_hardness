@@ -66,3 +66,6 @@ The four PREDICT lines of the rev 2 section (P1 to P4) stand unchanged for rev 3
 
 ## Scoring (job 20261214-024141_A4_score_judgement_fe4c, HEAD 99a474b)
 SCORED: a4_smoke | contract L71 RUN line; no PREDICT line names this label (P1–P4 are on a4_ends, a4_step, a4_switch) | exit=3, "ABORT: $SCRATCH/hn_logs/bso_A4/smoke exists and is not an empty directory" (node/a4_smoke.log L2) | not scorable | the harness never ran, so nothing is measured; the directory holds the output of the launch the old launcher timeout killed (runs_unstarted.jsonl L3, "not a result"), and it is not read here
+
+## Scoring (job 20261214-030719_A4_score_judgement_692a, HEAD 8524404)
+SCORED: a4_ends | P1 (all-off max rel diff), P2 (ce0.04 max residual over G) | exit=3, "ABORT: smoke has not passed ($SCRATCH/hn_logs/bso_A4/smoke/provenance.txt)" (node/a4_ends.log L5) | not scorable | refused before any arm ran, so nothing is measured; P1 and P2 stand unchanged for a rerun after a4_smoke has passed
