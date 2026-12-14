@@ -1,0 +1,31 @@
+{
+ "task": "LSORD",
+ "contract_md5": "9983828d5ef33f01e2fbda98682e9263",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:56",
+   "problem": "R-H0b+/R-H2: line_min returns its last bracket midpoint (bs_optimizer/bench/oh1.py:672), never the cap, while the jvp step is clipped exactly to the cap. The paired SE shrinks with the step difference, so at cap-set states (MSE u_c, k=60 and 100) a placement difference reads as resolved: D <= -2 SE can veto 'raise', and equal steps satisfy both 'raise' and 'keep'. Saved onestep.json at k=100 u_c (cap-set, etas differing by 1.3e-4 relative) already reads 2.8 SE.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:29",
+   "problem": "R-H2: on CE the jvp step minimises the Gauss-Newton quadratic (bs_optimizer/bench/oh1.py:1043) while the line arm minimises exact softmax cross-entropy of the truncated outputs (bs_optimizer/bench/oh1.py:629). Order and loss model change together, so the recorded CE fact would not be an order contrast. Add a k=1 line arm on CE and decide the order against it.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:18",
+   "problem": "Wording: onestep.json saves per-sequence decreases, so 'no paired SE between the two' is wrong. The u1 k=100 gap (-0.0288, SE 0.0066) is not quoted, and at k=100 the two u_c values are not equal (-2.55745 against -2.55765).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:19",
+   "problem": "Wording: 'pools.pt (ASSETS; DF24)' is wrong, neither ASSETS.md nor DF24 names pools.pt. Cite the folder; knowledge owes the ASSETS row (OWED line in the note).",
+   "must": false
+  }
+ ],
+ "job": "20261214-003545_LSORD_audit_2ec9",
+ "head": "f0220de",
+ "time": "2026-12-14T00:41:13",
+ "role": "knowledge"
+}
