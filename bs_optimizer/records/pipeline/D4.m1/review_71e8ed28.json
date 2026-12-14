@@ -1,0 +1,21 @@
+{
+ "task": "D4.m1",
+ "diff_md5": "71e8ed28ec13ff0c2aa90f4aabf48f1d",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D4.m1/code_r01/d4_m1.py:133",
+   "problem": "Check (ii) compares rg = n + h + c*\u00b7\u03a3Gmx (built on the MINRES estimate \u03a0x = x \u2212 r_x) with x\u00b7(G\u0303\u207ax\u0303) \u2212 ncorr to 1e-4; the two differ per tensor by exactly (G\u0303\u207ax\u0303)_i\u00b7r_x,i. r26 on the same states had |r_x|/|x| = 0.006\u20130.011, so passing needs |cos| <= 0.0052/0.0035/0.0016/0.00096 at k=150/300/500/550: the real run would very likely stop at check (ii) (exit 6, nothing read). The tiny-model smoke has no residual and cannot see it. Fix: step with the direct r_g = c*(x\u00b7(G\u0303\u207ax\u0303) \u2212 ncorr) (T1's object), check the T3 form against (fx \u2212 r_x)\u00b7(G\u0303\u207ax\u0303) \u2212 ncorr, and record the residual term; contract check (ii)/Method 1 text needs the matching revision.",
+   "must": true
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D4.m1/code_r01/d4_m1.py:289",
+   "problem": "A state counts as positive definite from the full-data M only; a non-positive-definite leave-one-out M on some batches prints INVESTIGATE but the state is still read, and outcome 'N' is not defined in the contract's reading rule.",
+   "must": false
+  }
+ ],
+ "job": "20261214-021642_D4.m1_code_review_78b7",
+ "head": "9b6b2b7",
+ "time": "2026-12-14T02:25:28",
+ "role": "code"
+}
