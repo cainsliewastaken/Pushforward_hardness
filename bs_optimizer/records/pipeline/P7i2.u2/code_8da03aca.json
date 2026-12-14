@@ -1,6 +1,6 @@
 {
  "task": "P7i2.u2",
- "dir": "held/P7i2.u2/code_r03/",
+ "dir": "held/P7i2.u2/code_r04/",
  "install": [
   {
    "file": "p7i2.py",
@@ -31,8 +31,8 @@
    "to": "bs_optimizer/bench/p7i2u2_gate.py"
   }
  ],
- "job": "20261214-045613_P7i2.u2_code_1767",
- "head": "0ed5aaa",
- "time": "2026-12-14T04:59:43",
+ "job": "20261214-050422_P7i2.u2_code_c21e",
+ "head": "2100031",
+ "time": "2026-12-14T05:07:15",
  "role": "code"
 }
