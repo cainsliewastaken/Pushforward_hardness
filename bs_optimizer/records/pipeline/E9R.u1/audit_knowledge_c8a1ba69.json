@@ -1,0 +1,31 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "c8a1ba696a591cffafefd4a74ee1b36e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:75",
+   "problem": "1/C_g at \u03b8_150 is given as \u22121.214; ln(4.69531/15.8005) = \u22121.21348. With \u22121.213 the row sums to the gap 0.597. No carry call or end state changes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:33",
+   "problem": "'SOAP's \u03bb is not saved', and the Needed? block's 'no saved output has' the per-call weights and gradients, are out of date: DF103 has \u03bb_SOAP (0.898646, 0.907465), and ASSETS.md lists replay_soap.pt, replay_muon.pt and results.json.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:84",
+   "problem": "Lookups lists DF66 and F23 only: DF103, the source of the revision's reading, and the run's products with their paths are missing.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:79",
+   "problem": "End state (b) names \u0393 and C_n, but no task or request asks what sets either factor. A \u0393 why-request was written outside its job's write set by job 20261214-114728_E9R.u1.u3_draft_31df and was quarantined; it should be filed through a proper job.",
+   "must": false
+  }
+ ],
+ "job": "20261214-115709_E9R.u1_audit_cd7e",
+ "head": "99422f7b",
+ "time": "2026-12-14T12:10:31",
+ "role": "knowledge"
+}
