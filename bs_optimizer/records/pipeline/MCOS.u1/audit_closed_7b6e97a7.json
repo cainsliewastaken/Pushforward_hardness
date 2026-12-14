@@ -1,0 +1,22 @@
+{
+ "task": "MCOS.u1",
+ "contract_md5": "7b6e97a70d3a35b8d03c25058d8d333a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u1.md:26",
+   "problem": "Cites MCOS.m1 L44 for 'the lag is not proportional to the rate', but MCOS.m1 (md5 1e224e94) now reads 'not decided', by range: lag, gradient and rate are not separated at k=105-305. The sentence holds only over the six states together. The conclusion (cause open) is unaffected and nothing is merged from this line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u1.md:45",
+   "problem": "MCOS.m1 has passed its audits without this limit in its text, so these items reach THEORY.md only if the merge takes them. They remain on record in this note.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-063458_MCOS.u1_audit_b260",
+ "head": "9c0084cb",
+ "time": "2026-12-14T06:41:06",
+ "role": "closed"
+}
