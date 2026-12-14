@@ -290,3 +290,50 @@ QUOTE: bs_optimizer/knowledge/facts/DF1.md | resolved negative (prior points uph
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
 VERDICT: BLOCK (M7 STRUCTURAL)
+
+## Rev 4 audit (theory expert, dispatcher fork; job 20261214-012351_BGKSTEP_audit_1dc0, HEAD 6b9dfda)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 8976d3887f86b2215f1ed28365424f72 (md5sum checked)
+contract_md5=8976d3887f86b2215f1ed28365424f72
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | so the xsep loss change at g†_t is optimistic. This is by design
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | a resolved selection gap at more readouts than condition (iv) allows; or a replay failure
+
+### RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9 "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: cap-set labelled, never "inside R".
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the order-1 fits choose steps and are labelled; decisions read real-loss contrasts on F.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed.
+- §8 L191 "Anything about more than one step or about the final loss." Obeyed: trajectories are fact-based; a path outcome goes to theory as new mathematics.
+
+### Delta on the rev 3 audit
+- M7 met: row 1 no longer holds on an uphill α; row 5 "per-step, carried prior" reads it after the sign, gain-range and gain rows; (iv) keeps its α clause. "Per-step" in the mark rule is rows 1–5.
+- W9 (keys n_selgap_pos_A2, n_alpha_neg_A3) and W10 (A1's states a readout in the MSE sign row) met. W8 stays with the code round.
+- The diff against 9755552d changes nothing else. R-H0p was re-run on the whole contract and found M8.
+
+### M8 (STRUCTURAL; R-H0p, R-H1, R-H00; contract L69, L119, L138): an in-sample optimism the design has by construction is read as an artifact, ahead of every target row
+- The gap is F loss change minus xsep loss change at g†_t, and the scale numerator reads the same xsep. At order 1, cap not binding, with d the unscaled direction, μ = ∇L·d and ξ = ḡ_xsep·d − μ: the step is −((μ+ξ)/d^TGd) d, and the expected gap is E ξ²/d^TGd > 0 at every g, with or without selection among gains (THEORY.md Lemma 3.5: a scale must be read apart from what it is scored on). No forecast that it is small exists: DF1 finds the per-batch CE scale sign mixed at 2/15 to 6/15 gains, so the noise is of the order of the signal at some states.
+- So a resolved positive gap at 2 or more window readouts is expected with nothing wrong. Row 1 is read first: the loss then records "artifact", which names no next item (there is nothing to fix in a by-design in-sample reading), and rows 2–5 (sign, gain range, gain, prior) are masked. This is M7's failure with the gap in place of α. L119 says the bias "enters a decision only through condition (iv)", which row 1 contradicts.
+- Nor is the gap a path blocker: every deciding contrast is on F, which the selection never sees. A selection bad enough to matter shows as the own rule losing to 0.1 on F, which (iii) and row 4 already read.
+- This comes from my own text: M5(d) "artifact first" with the gap in that row, and M6, whose sign fix made the row able to fire. I did not re-check the row after that fix.
+- Minimal fix: (i) row 1 reads "a replay or check failure (cause 1)"; (ii) drop the selection-gap clause from (iv) and keep its α clause; (iii) L119: "The bias is printed as the selection-to-F gap (cause 4b), a readout; it enters no decision. Its consequence is read on F by (iii) and row 4." Cause 4(b), the keys and the PREDICT lines stay. No arm, run or reading changes.
+- My n_selgap_pos lines (0–3) stay as written, before any run. Their stated basis ("only the selection bias is systematic") is wrong: the scale fit is in-sample too, so a miss on the high side would not be a surprise. The modal rows stand (MSE path 45%, CE per-step 50%).
+
+### Non-blocking
+- W11: the path conditions do not name the gain-range contrast. A resolved J̄(same-sign) − J̄(family) < 0 favours a larger g, so it cannot explain 0.1 ending lower; print its counts at A2's and A3's states beside any path outcome.
+- W12: (ii) and (iv) count window readouts (MSE t = 50…100), but the printed n_* keys count all 10. The window count is read from the per-readout table; print it as its own key.
+- W13: row 2 and the seed trigger use A4 − A1 at K on CE, but se_d is printed for A2 and A3 only; print se_d_A4_A1_t100.
+- W14: citations. "Per-step causes first" is CHARTER L409 (L426 is "Tests run in parallel"). "Never login05" (L271) is superseded by the owner's 2026-12-07 clarification (pick a close-to-empty node). L24 calls the E12(d) floor "under review"; THEORY.md §8(d) now sets no floor by default.
+- W15: R-H8 asks for flops; L268 defers them to the code round. The walls are given; state the printed flops in the RUN NOTE.
+
+### R-H0p on the whole contract
+Objects: the design's own one-step rules; R enters only through the labelled cap estimate; best gain, ĝ and g†_t keep separate names; no reference is a bar; no ranking; no forecast from early training; end losses are fact-based; per-step causes precede the path reading and the tests run in parallel as the owner ruled. The one reading rule the theory does not allow is M8.
+
+### Row
+- R-H0p FAIL (M8: an expected in-sample optimism read as an artifact).
+- R-H0 PASS (Decision, Needed?, Lookups present).
+- R-H0a PARTLY_ANSWERED: THEORY.md Theorem 4.10(2) and Lemma 4.1(2) give the one-step order-1 statements; real-loss contrasts at the arms' states and the trajectories are measurements.
+- R-H00 FAIL (M8: the likely recorded row names no next decision).
+- R-H1 FAIL (M8: the gap measures in-sample scale fit plus selection, not the winner's curse alone that L56 names).
+- R-H1b N/A until the code round (items (a)–(j), W8). R-H2 PASS. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (predictions in this note, before any run; walls given; W15). R-H11 PASS (seed 5, preliminary). R-H14 PASS (rev 4 answers M7 with new content).
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK (M8 STRUCTURAL)
