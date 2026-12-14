@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u1",
+ "contract_md5": "4eb7d71193e7a1f988f22dfdd40763f4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:50",
+   "problem": "R-H12: the seed 7 table is in no knowledge fact; name the script (read.py md5 db4b11c65f62b77f9b4bfbcb6d8dff32, outside the repo) and the input runs' commits (q1r1_s7_gpu b0ae430e, q1r1_s6_gpu 3a318d02, q1r1u1_s6_gpu 87978b14).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:16",
+   "problem": "DF91.md:4 is the fact's scope line, not the split table it is cited for.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:71",
+   "problem": "Follow-up for knowledge at close: the seed 7 parts (no part accounts) are held only in theory/inbox and the debug folder; record a fact from read.log and update the 'seeds 7 and 5 are not read' bullet.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-123222_q1.r1.u1_audit_2f3a",
+ "head": "2e738cc1",
+ "time": "2026-12-14T12:38:09",
+ "role": "knowledge"
+}
