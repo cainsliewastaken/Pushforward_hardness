@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u6",
+ "contract_md5": "06e2f92b56e8cc94e4c580fbdb41369a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:75",
+   "problem": "Lookups lists no facts or assets the run will produce, and the test names no output folder (WORKER_GUIDE section 4). Save the per-batch per-sequence z so a later read of the same batch population needs no second run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:75",
+   "problem": "The saved pool-batch per-sequence losses (bso_Tb/ce/s150 and s500 tensors/F_seq_losses_s1.pt) are not named under Assets reused. They allow a per-sequence pool-batch check and give the pool value's SE over sequences without a run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:76",
+   "problem": "Knowledge's own page: the R8 bullet asks only why the aux rate dominates; difference 3 of records/facts/tb_ce.json (the rate best over training is not the one-step line optimum) is not named there. Recorded as an OWED line in the knowledge note.",
+   "must": false
+  }
+ ],
+ "job": "20261214-034510_Tb.u6_audit_a4b0",
+ "head": "36bdefd",
+ "time": "2026-12-14T03:47:43",
+ "role": "knowledge"
+}
