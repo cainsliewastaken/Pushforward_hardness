@@ -224,3 +224,24 @@ QUOTE: bs_optimizer/bench/run_tbu1.sh | wc_check_pin "$YIN/results.json" "$RESMD
 3. Already noted in Tb.u1_code.md, still as installed: tb_why.py:347 counts twice the G products (cost estimate only); a line ending at the grid's lower end is classed, not marked unreadable.
 
 CODE: PASS
+
+## Range e20302a8928c..b23ae2a165bf, code expert fork, job 20261214-030109_NONE_bench_review_8cba
+Diff md5 6e95c916a07260d3ec6cc4f480468468 (recomputed, matches). Three installs: 7811096 (BENCH2 code_r01: bench2.py 9a052031, sweepB2_pool.py 18abf0b8, sweepB2.sh b82345bb, check_repro_b2.sh ab552604), 56ac610 (D4MSE code_r02: d4_onestep.py cbef2c26, run_d4mse.sh ec0e15e0, smoke_d4mse.sh 514bd1be), b0fe8f9 (Tb.u2 code_r02: tb_u2_ritz.py 744fa391, run_tbu2.sh 7dfdecfc). All nine are byte-identical to the reviewed held files. Read in this job: the d4_onestep.py diff, run_d4mse.sh, run_tbu2.sh, the shell bodies of sweepB2.sh and check_repro_b2.sh, the non-finite paths by grep; bench2.py, sweepB2_pool.py, tb_u2_ritz.py and smoke_d4mse.sh rest on their held reviews (same md5). No smoke was rerun.
+
+QUOTE: bs_optimizer/bench/d4_onestep.py | if ys.LOSS not in ("ce", "mse"):
+QUOTE: bs_optimizer/bench/run_tbu2.sh | GATE=Tb.u2 YLOSS=.. YN=.. YCGIT=.. YOUT=
+
+### Checked
+- d4_onestep.py: the CE path keeps its constants, rate, 250 MINRES iterations, pins and printed lines apart from the two added traces; the MSE branches are D4MSE's (H = I, rate 0.015, 1000 iterations, mse_s5.json, pool md5, h terms and reading); d4_m1.py's import path is unchanged.
+- Refusals before any write: run_d4mse.sh and run_tbu2.sh put every check before wc_begin. sweepB2.sh: finding 3.
+- Non-finite values: D4MSE stops on a non-finite leave-one-out target before the h terms are formed, and on non-finite arms; a NaN replay held-out reads DIFFERS. tb_u2_ritz.py returns 8 and run_tbu2.sh passes it on with no OK line. bench2.py exits on a non-finite loss and the pool halts the problem.
+
+### Findings
+1. MUST (D4.m1 cannot run). The D4MSE install replaced bench/d4_onestep.py (70ce0ef1 -> cbef2c26). D4.m1's installed_files still binds 70ce0ef1, so the field gate refuses its plan: node/done.txt has d4m1_smoke_cpu exit=77 "installed file bs_optimizer/bench/d4_onestep.py changed since install" (03:00:16). The file itself serves D4.m1 (m1_regress_r02 SMOKE OK on cbef2c26, D4MSE_code.md). Must: a D4.m1 code round on the installed d4_onestep.py that rebinds its md5 (with its CPU smoke), and the refused smoke label launched again. D4 and D4.u2 also list the file but are DONE.
+2. Tb.u2 runs will be refused (outside bench/, no code change fixes it). The run specs still launch "./runq.sh tb_u2_<x> ./run_tbu2.sh"; gate_check.py refuses the id ("bad gate id 'Tb.u2'", exit 77, read-only call repeated here). tb_u2_ce64 showed RUNNING at 03:03 with no done.txt row. The five commands must drop "./runq.sh <label>" (the forms in run_tbu2.sh L6-L7), as Tb.u2_code.md round 2 already said.
+3. sweepB2.sh (lane mode) writes OUT/lanes/L<n>.txt and provenance before the soap/muon, clean-tree and repro_ok refusals (L59 vs L101-L102), so a refused lane leaves its label used in that pool. No signed run spec starts a lane; fix before BENCH2's sweep stage.
+4. check_repro_b2.sh L91: run spec b2_pin chains three pin steps; if the second or third fails, a rerun of the label stops at the first ("pins are never overwritten") and needs a new spec for the remaining problems.
+
+OWED: Tb.u2 run specs drop ./runq.sh before the runs are launched again | coordinator | none
+
+CODE: FAIL
