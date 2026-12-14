@@ -337,3 +337,24 @@ QUOTE: bs_optimizer/bench/gate_check.py | prob = "sys.path line not recognised (
 2. Outside this range: with rev7 the scan also refuses run_tbu2.sh (tb_u2_ritz.py:74-75). Tb.u2's current specs do not call runq.sh, so no present run meets it.
 
 CODE: PASS
+
+## Range fadde5fbd595..763ab69d9f45, code expert fork, job 20261214-050144_NONE_bench_review_4cbf
+Diff md5 3a053ec296441957cf01fdc0be8d4725 (recomputed, matches). One commit, 7459e47: bench/gate_check.py only (47 added lines, md5 32d72f48). Its blob (4e52b5b2) is that of 7c3226e, which GATE-REV9 passed (E6S_code.md L54-L69). It brings back pipeline_task and pipeline_check with the two changes BENCH.f3 (a) and the last two sections asked for: a VAR= word before runq.sh other than GATE and RUNQ_LOCK is refused (L1371-L1373), and the import scan skips MACH_BENCH files (L514-L515). rev9 keeps its sys.path line; the scan no longer reads it, and gate_check.py stays compared with HEAD by runq.sh. BENCH.f3 (b) is in pipeline.py check_runs with the same pattern. Checked on the login node, read-only, no GPU, at HEAD 0ed709a (bench unchanged since 763ab69 by this range, no uncommitted bench change).
+
+QUOTE: bs_optimizer/bench/gate_check.py | elif [x for x in toks[:i[0]] if not re.match(r"^(GATE|RUNQ_LOCK)=[A-Za-z0-9._/-]*$", x)]:
+QUOTE: bs_optimizer/bench/gate_check.py | continue      # machinery: bound by HEAD checks; rev8's own import of the swarm code is not a bench import (rev9)
+
+### Checked
+- Gate as runq.sh calls it (env -i, /usr/bin/python3 3.6 -I): the signed e6s_ce command opens ('pipeline task E6S md5 ed29e98c run e6s_ce'); a changed argv, e6s_mse before e6s_ce has a fact, and s5c_readout15_ce_s5 before its smoke has a fact are refused (rc 77).
+- pipeline_check in memory on altered copies of the E6S record: opens with GATE=, no prefix, GATE= plus RUNQ_LOCK=; refuses YDEV=, YSEED=, env, bash, 'cd . &&', no runq.sh, two runq.sh. Ids '../tasks/E6S', 'E6S ', '.E6S', unknown and OH1v4MSE take the legacy path.
+- Legacy: --repro opens; the import scan of bso.py, run_oh1.sh, run_tb.sh, run_tbu1.sh and run_e6s.sh reports nothing; run_tbu2.sh is refused on tb_u2_ritz.py:74-75 as under rev7. The 215-case comparison of GATE-REV9 was not rerun.
+- E6S under run_task.py: it holds bso_runlock_lane0 and the signed runq.sh takes bso_runlock, so the two do not wait on each other; CUDA_VISIBLE_DEVICES and REPRO_LOG reach the child.
+- Refusals are exit 77 before runq.sh takes a lock or writes a done.txt line. The range handles no numbers; non-finite handling is unchanged. E6S was not launched.
+
+### Findings (none a must; 1-3 are carried from earlier sections, and no current runq spec meets 1 or 2)
+1. The pipeline gate accepts a dotted task id (L1341), but runq.sh L121 passes GATE to the child only for ids without a dot.
+2. L1371 allows RUNQ_LOCK=$SCRATCH/hn_logs/bso_runlock_lane<n>, the lock run_task.py already holds for a GPU spec of that lane; runq.sh would then wait on it.
+3. L1363 counts REPRO_FAIL as a real exit, and pipeline_check imports node/swarm/ from the working tree without a HEAD comparison.
+4. The refusal message does not show the 'runq.sh LABEL env VAR=... script' form that BENCH.f3 (a) names (the record check's message does).
+
+CODE: PASS
