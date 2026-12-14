@@ -27,3 +27,31 @@ No closed or held line asks why theta_max of G_D differs between the two runs. A
 QUOTE: bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md | FOLLOW-UP: R25 -> (a) this contract (task P12141142ac); (b) folded into q1.r1.u2.u2
 QUOTE: bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md | is taken up when q1.r1.u2.u2 is DONE
 QUOTE: bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md | - Tried before: none. Movement history: none.
+
+## Audit of the revision (closed; dispatcher fork, job 20261214-121918_P12141142ac_audit_22b2, HEAD 50895f22)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md md5 1430fc12238fe9fa2b45753e2257f367 (md5sum checked)
+VERDICT: PASS (no must finding; 3 non-blocking)
+Read: the revised contract whole; the diff e1bfea39..319a992b (title, FOLLOW-UP line, R25 paragraph; nothing else); closed/INDEX.md whole at HEAD; request active/inbox/2026-12-14_1115_theory_R-S2-request-R25.md; node/debt_extra.py:156-200; node/swarm/sources.py:303-324; the state of task q1.r1.u2.u2 (RUNNING); facts and theory files changed since 99422f7b, searched for theta_max. No GPU, no commit.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim, the ones the contract touches)
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed (unchanged by the revision).
+- L191: "Anything about more than one step or about the final loss." Obeyed: per state only.
+
+## First item, R-H0c: already tried? (PASS for part (a))
+Unchanged from the first draft's audit. No closed or held line asks why theta_max of G_D differs between the two runs. DF104 to DF107 and the theory files changed since 99422f7b add no answer: the theta_max readings there (DF104, Tb.u2.u1.u1, Tb.u2.u3) compare output weightings or arms on CE, not the two MSE runs.
+
+## Row
+- R-H0p (closed row, whole contract) PASS: per state; R, the best step and later steps are not claimed; no reference is a bar.
+- R-H9 / follow-up PASS: earlier finding 1 is fixed. L5 carries the FOLLOW-UP line in the form debt_extra accepts, its target task exists and is not DONE, and L9 says (b)'s first question is open and asked by neither task.
+- R-H14 PASS (no movement). R-H5 PASS for (a): not a repeat.
+- R-H1 PASS, R-H3 PASS (unchanged). R-H4 N/A. R-H11 PASS: 1 seed, preliminary.
+
+## Findings (none blocks)
+1. L5, L9: no code evaluates a "trigger:" FOLLOW-UP line (debt_extra.py counts it as followed; sources.py revives only HELD tasks), so "fires when q1.r1.u2.u2 is DONE" does not by itself open anything. The line is in the accepted form and the contract cannot mend the machinery. The closed role should carry R25 (b)'s first question as a held line in closed/INDEX.md (revive: q1.r1.u2.u2 DONE); it is outside this job's write set.
+2. L9: "the null part goes with q1.r1.u3's follow-ups" still points to the known-null-set task (DF101), whose set P-inf m already removes. Earlier finding 2, not applied.
+3. L65: "Tried before: none" still omits closed/INDEX.md A2:q1 (reopened as q1.r1) and the reused ASSETS.md rows. Earlier finding 3, not applied.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md | FOLLOW-UP: R25 -> trigger: task q1.r1.u2.u2 state DONE
+QUOTE: bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md | neither q1.r1.u2.u2 (md5 6ed0f651) nor this contract asks it
+QUOTE: bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md | - Tried before: none. Movement history: none.
