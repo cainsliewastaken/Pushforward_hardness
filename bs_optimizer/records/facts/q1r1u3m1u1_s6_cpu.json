@@ -1,0 +1,76 @@
+{
+ "item": "q1r1u3m1u1_s6_cpu",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF116",
+   "values": [
+    {
+     "name": "q/k share of delta M2, call 52",
+     "value": 1.00586,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:51"
+    },
+    {
+     "name": "v/o share of delta M2, call 52",
+     "value": -0.00579349,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:51"
+    },
+    {
+     "name": "B_qk fine, call 52",
+     "value": 0.0336381,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:14"
+    },
+    {
+     "name": "B_qk failing, call 52",
+     "value": 0.724415,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:29"
+    },
+    {
+     "name": "delta ln H_qk, call 52",
+     "value": 1.04012,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:51"
+    },
+    {
+     "name": "delta ln D2_qk, call 97",
+     "value": -1.11611,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:53"
+    },
+    {
+     "name": "end state",
+     "value": "(a) qk:B",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:104"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why is the share of SOAP's past gradients on the layer-0 q,k blocks larger in the failing run (rate 0.03) than in the fine run (0.025), with the v/o share correspondingly lower at calls 52 and 97?",
+   "cover": "partial",
+   "task": "q1.r1.u3.m1.u1.m1",
+   "uncovered": "The task reads which chain-rule link (loss to attention weights, softmax, query/key activations) is larger at each state. It does not read what made that link grow.",
+   "opened": "q1.r1.u3.m1.u1.m1.u1"
+  },
+  {
+   "question": "Why is the null share per unit of weight movement H larger in the failing run, on q,k at calls 22, 52, 97 (delta ln H 0.93, 1.04, 1.65) and on v,o at calls 52, 97 (0.80, 0.89)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "All of it: neither q1.r1.u3.m1.u1.m1 nor this run splits H.",
+   "opened": "q1.r1.u3.m1.u1.u1"
+  },
+  {
+   "question": "Why is the squared relative displacement D2 of the q,k blocks over the memory smaller in the failing run (delta ln D2 -0.42, -0.56, -1.12 at calls 22, 52, 97)?",
+   "cover": "partial",
+   "task": "q1.r1.u3.m1.m1",
+   "uncovered": "The task splits the whole step per unit rate, not the movement of the q,k blocks, and does not cover call 22 or the cancellation between successive steps.",
+   "opened": "q1.r1.u3.m1.m1.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-122457_q1.r1.u3.m1.u1_fact_4c90",
+ "head": "629146aa",
+ "time": "2026-12-14T13:03:19",
+ "task": "q1.r1.u3.m1.u1"
+}
