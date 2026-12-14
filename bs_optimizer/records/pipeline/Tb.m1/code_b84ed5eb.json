@@ -1,0 +1,22 @@
+{
+ "task": "Tb.m1",
+ "dir": "held/Tb.m1/code_r02/",
+ "install": [
+  {
+   "file": "tb_m1.py",
+   "to": "bs_optimizer/bench/tb_m1.py"
+  },
+  {
+   "file": "run_tbm1.sh",
+   "to": "bs_optimizer/bench/run_tbm1.sh"
+  },
+  {
+   "file": "smoke_tbm1.sh",
+   "to": "bs_optimizer/bench/smoke_tbm1.sh"
+  }
+ ],
+ "job": "20261214-042627_Tb.m1_code_2597",
+ "head": "0d6b2fc",
+ "time": "2026-12-14T04:30:33",
+ "role": "code"
+}
