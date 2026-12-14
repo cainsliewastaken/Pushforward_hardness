@@ -1,0 +1,31 @@
+{
+ "task": "q1.r1.m1.u1",
+ "contract_md5": "7a42491677eb5c4f23afa6b4859ab688",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.m1.u1.md:63",
+   "problem": "'In absolute rate, shows no gap' is stronger than the table: the \u03b7\u2020 ranges overlap, but at near-matched steps they differ by up to 1.8 in both directions, above the stated precision of 1.5, on other seeds and trajectories. Record as 'ranges overlap; not matched'; reading-rule points 1 and 2 carry the decision.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.m1.u1.md:48",
+   "problem": "The later-step values come from bso_diag, whose commit is not recorded, and the note does not say so; the recompute script is not saved (formulas only).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.m1.u1.md:59",
+   "problem": "'The smaller denominator accounts for a difference of this size' is arithmetic on one seed per side, not an established cause; the knowledge record should say so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.m1.u1.md:68",
+   "problem": "theory/THEORY.md:690, cited as keeping the level open, is the Tb.u5 readings bullet at the current HEAD; re-cite the right line at the merge.",
+   "must": false
+  }
+ ],
+ "job": "20261214-062413_q1.r1.m1.u1_audit_9929",
+ "head": "c46e8854",
+ "time": "2026-12-14T06:34:08",
+ "role": "knowledge"
+}
