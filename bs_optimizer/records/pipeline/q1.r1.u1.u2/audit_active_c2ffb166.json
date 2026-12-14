@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u1.u2",
+ "contract_md5": "c2ffb166ca1ed8216f52dadb89d1e6d0",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u2.md:50",
+   "problem": "The delta ln(a/b) line is printed only where a1, a and b are all positive in both runs (bench/q1r1u1_split.py L332). At call 77 the failing a1 is -0.101, so the log has no such line there (also affects L16); form a/b from the per-state a and b.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u2.md:73",
+   "problem": "The fine run's a at call 77 is root-test undetermined (knowledge/facts/DF91.md L23), so that point is also 'left R or unclassified' (THEORY 6.1(i)) and is not listed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u2.md:37",
+   "problem": "r fail at call 97 is 0.3415, which rounds to 0.342, not 0.341.",
+   "must": false
+  }
+ ],
+ "job": "20261214-102658_q1.r1.u1.u2_audit_5acd",
+ "head": "d960c0cc",
+ "time": "2026-12-14T10:31:03",
+ "role": "active"
+}
