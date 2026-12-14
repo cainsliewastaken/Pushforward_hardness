@@ -584,3 +584,23 @@ QUOTE: bs_optimizer/bench/d6_onestep.py | REPLAY_OK = {"3798cd92db19f40ff355d1a2
 5. bench/d6_onestep.py:683: rev 4.6's readouts rho_T, "depends on T", the gain medians and the b09 guard are no longer printed (contract: "all else unchanged"); the rev 4.6 run holds them and no branch reads them.
 
 CODE: PASS
+
+## Range 5902848c456a..b75f25bee2ff, code expert fork, job 20261214-112528_NONE_bench_review_089c
+
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md | Exactly one end state, printed by code from calls 52 and 97
+QUOTE: bs_optimizer/bench/q1r1u3m1_path.py | if not abs(u - d) <= TOL_STEP * d:
+
+### Checked
+- Range: diff md5 55c7d6fb3ff1c846616abbd6b498410c, one new file (install 950afdaa): q1r1u3m1_path.py, md5 6bbdc2a9, equal to the staged copy passed in q1.r1.u3.m1_code.md. No other bench file changed and no other bench script imports it, so no other task's script is affected.
+- Contract (md5 5cf1804f, the md5 in the run's run_task line): factors L, S, Z, W and their product, t = 2..k-1 and c_t, the q, k, v, o and g-weighted records, lr_j, the four pinned input md5s, verification 1-4, the carrying criterion, end states (a)-(d) from calls 52 and 97, the key names and the RUN line agree with the code.
+- Refusals before any write: a non-CPU YDEV exits at import and a non-empty --out is refused before the folder or log is touched. Inputs are only read.
+- Non-finite values: the replays' theta and g are checked finite; a NaN in Dbar, |u_j| or a factor fails verification 2-4 (every comparison is written "not x <= limit" or tests isfinite); verification failure and a failed log-ratio sum exit 9 with no end state and no decision key.
+- Run (read, not rerun): q1r1u3m1_s6_cpu through run_task.py, exit=0, Q1R1U3M1 OK; V2 differences 0, V3 2.5e-16, V4 5.1e-14. Spot check from the printed rows: delta_L at call 52 = ln(15.2576/16.581) = -0.083 as keyed; the carrier sets {} at 52 and {L} at 97 follow from the printed ratios, so end state (c).
+
+### Findings (none a must)
+1. bench/q1r1u3m1_path.py:204: the input md5 checks run after --out and log.txt are made, so a failed or missing input leaves a non-empty folder that the same RUN line then refuses. No end state or OK marker results.
+2. bench/q1r1u3m1_path.py:28: YDEV defaults to cpu rather than being required (SWARM_SETUP, shared login node); other values are refused. As already noted in the task's code review.
+
+CODE: PASS
