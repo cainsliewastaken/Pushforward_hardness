@@ -1,0 +1,36 @@
+{
+ "task": "D4MSE",
+ "contract_md5": "5c07cdcc9b8f7ce4db9f9c54258de8bd",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:15",
+   "problem": "The R-H0b answer says no run has published SOAP's states on squared error. F21 (knowledge/facts/F21.md:4; bso_P1_rough/mse.log) replayed this exact trajectory (rate 0.015, seed 5) to k=10,50,150,300,500 with held-out equal to F1c at rel diff 0, saving no states. F8 measured full-data Gauss-Newton directions at MSE SOAP states at rate 0.01. P3 (L39) therefore predicts at k=150,300,500 what is already measured.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:13",
+   "problem": "No R-H0b products answer in the Needed? block, and Lookups (L69-L73) names no asset reused or produced (WORKER_GUIDE section 4). Add what is reused or why the OH1 v4 MSE states will not do, and what is made, with paths and contents: MSE states, x_groups, perseq, results.json.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:71",
+   "problem": "F5's MSE gain range 0.077-0.681 was measured at rate 0.01, not the run's 0.015; state the rate.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:28",
+   "problem": "F8's log (bso_gap/mse.log) gives measured squared-error full-data CG residuals after 250 iterations at rate 0.01 (0.54, 0.12, 0.13, 0.15 at k=50,150,300,500), which bear on the 1000-iteration choice and P9 (L45); cite it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:3",
+   "problem": "Assignment E28 has no entry in active/gates/ASSIGNMENTS.json; cite active/gates/FOLLOWUP_2026-12-01.md L369 and L407.",
+   "must": false
+  }
+ ],
+ "job": "20261214-014655_D4MSE_audit_ae39",
+ "head": "9124f99",
+ "time": "2026-12-14T01:49:42",
+ "role": "knowledge"
+}
