@@ -1,0 +1,31 @@
+{
+ "task": "LSORD",
+ "contract_md5": "c7c983ae36f933b828d5663ffb94d30a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:17",
+   "problem": "Wording: theory line numbers have moved since commit 924ce74a (Proposition 5.13 is now at THEORY.md L720, the O4-a row at L934). Cite by id.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:28",
+   "problem": "Wording: the MSE verdict is labelled 1 seed, preliminary but not single-problem (one synthetic bench); the same applies at L14.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:40",
+   "problem": "Wording: DF74, the u1 reduction of the same saved output, is not listed under facts used. No decision reads u1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:23",
+   "problem": "Wording: the values 6.23e-06 / 3.06e-06 are at node/bgprior_grid_ce_a2.log:33; DF79.md:16, which is cited, carries them rounded (6.2e-06 / 3.1e-06).",
+   "must": false
+  }
+ ],
+ "job": "20261214-062932_LSORD_audit_6a96",
+ "head": "647587f1",
+ "time": "2026-12-14T06:34:10",
+ "role": "knowledge"
+}
