@@ -155,4 +155,11 @@ r = cli(oenv, "yes", "--prompt", _yn, "task:BIG", "You have the ok for the run t
 T.ok(r.returncode == 0 and any(y.get("ref") == "task:BIG" for y in C.read_jsonl(C.p("owner", "yes.jsonl"))), "yes: recorded against the owner's words (%s)" % (r.stdout + r.stderr).decode()[-500:].replace("DISPATCHER STALE never started", ""))
 r = cli(oenv, "yes", "--prompt", _yn, "task:OTHER", "words the owner never wrote")
 T.ok(r.returncode != 0 and not any(y.get("ref") == "task:OTHER" for y in C.read_jsonl(C.p("owner", "yes.jsonl"))), "yes: refused without the owner's words")
+# release: the retry carries the latest refusal reason
+_hj = Q.make("theory", "followup", source="outbound:test-rel", fields={"item": "r", "target": "bs_optimizer/theory/r.md", "why": "w", "retry": "old reason"}, write=["bs_optimizer/theory/r.md"])
+Q.enqueue(_hj); Q.move(_hj, "pending", "held", "x", result={"state": "bad_form", "reason": "form: note_lint X: LINT FAIL (1): earlier lines changed"})
+hook(oenv, "carry on again", "s-own")
+r = cli(oenv, "release", _hj["id"])
+_r = Q.find(_hj["id"])
+T.ok(r.returncode == 0 and _r[1] == "pending" and "earlier lines changed" in _r[2]["fields"]["retry"], "release: retry carries the latest reason (%s %s)" % (_r[1], (_r[2] or {}).get("fields", {}).get("retry")))
 sys.exit(T.done())

@@ -268,6 +268,11 @@ def render(kind, fields):
     if "quote" in TEMPLATES[kind] and "quote" not in f:
         f["quote"] = ""
     t = TEMPLATES[kind].format_map(f).rstrip()
+    notes = sorted({str(fields.get(k)) for k in ("note", "target") if "/gates/notes/" in str(fields.get(k) or "")})
+    if notes:   # 2026-12-14: audits rewrote earlier note lines and were refused by note_lint without knowing the rule
+        t += (" %s is append-only (node/note_lint.py): add a new section at its end, e.g. with a shell append or an "
+              "Edit that only inserts after the last line; never Write the whole file and never change an earlier line."
+              % " and ".join(notes))
     if fields.get("retry"):
         t += " RETRY (fix this): %s" % fields["retry"]
     return t

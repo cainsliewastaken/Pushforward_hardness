@@ -74,4 +74,8 @@ for w_ in ("bs_optimizer/node/swarm/sources.py", "bs_optimizer/node/", "bs_optim
 jw = Q.make("theory", "followup", source="debt:x", fields={"item": "i", "why": "w", "target": "bs_optimizer/theory/THEORY.md"}, write=["bs_optimizer/theory/THEORY.md"])
 T.ok(not Q.check(jw), "a job writing theory/THEORY.md is still allowed (%s)" % Q.check(jw))
 
+_t = Q.render("audit", {"role": "knowledge", "head": "h", "target": "c.md", "task": "X", "md5": "m", "note": "bs_optimizer/active/gates/notes/X_knowledge.md"})
+T.ok("append-only" in _t and "never change an earlier line" in _t, "render: a gate-note job is told the note is append-only")
+_t = Q.render("followup", {"role": "theory", "head": "h", "item": "i", "why": "w", "target": "bs_optimizer/theory/x.md"})
+T.ok("append-only" not in _t, "render: no append-only line for a non-note target")
 sys.exit(T.done())

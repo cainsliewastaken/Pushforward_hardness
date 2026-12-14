@@ -254,7 +254,10 @@ def main(argv):
                 if st != "held":
                     print("RELEASE %s: not held (%s)" % (i, st)); bad += 1
                     continue
-                _Q.move(j, "held", "pending", "released by the coordinator chat", result=None)
+                last = str((j.get("result") or {}).get("reason") or "")
+                if last:            # the retry must see the latest refusal, not the first one (2026-12-14)
+                    j.setdefault("fields", {})["retry"] = last[:1500]
+                _Q.move(j, "held", "pending", "released by the coordinator chat", update={"fields": j.get("fields") or {}})
                 print("RELEASE %s: pending" % i)
             return 1 if bad else 0
         if cmd == "retire":
