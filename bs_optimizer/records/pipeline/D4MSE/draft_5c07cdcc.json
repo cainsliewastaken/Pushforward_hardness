@@ -1,0 +1,69 @@
+{
+ "task": "D4MSE",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md",
+ "decision": {
+  "next": "The memory gain target of the next derived design on squared error: the pooled target (M-b, kept on CE) or the curvature-weighted one (M-c); and, from the same run, whether the cross term h is large enough on squared error that D4.m1's question (a separate weight on the memory) concerns both losses",
+  "precision": "At k=300, 500, 550: sign at 2 E12 SE of the real-loss contrast A3 minus A2 and whether it exceeds 20% of A2's decrease; g*_{G~,c*}/g*_I to a factor 1.5; sum h / sum n to 0.1",
+  "effort": "small",
+  "effort_why": "Loss branches in the existing D4 script, one CPU smoke, then one replay and one one-step run on the login GPU (about 30 minutes together, about 1.6e14 flops)",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:362",
+    "bs_optimizer/theory/THEORY.md:368",
+    "bs_optimizer/theory/THEORY.md:413"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF23.md:7",
+    "bs_optimizer/knowledge/facts/DF23.md:8",
+    "bs_optimizer/knowledge/facts/DF63.md:30"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "d4mse_smoke_cpu",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./smoke_d4mse.sh",
+   "minutes": 10,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "d4mse_repro_s5",
+   "command": "env YDEV=cuda YLOSS=mse YD4STAGE=repro YOUT=$SCRATCH/hn_logs/bso_D4/repro_mse_r1 YCONMD5=$(md5sum < ../active/inbox/2026-12-14_D4MSE.md | cut -c1-32) ./run_d4mse.sh",
+   "minutes": 15,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "d4mse_onestep_s5",
+   "command": "env YDEV=cuda YLOSS=mse YD4STAGE=onestep YD4IN=$SCRATCH/hn_logs/bso_D4/repro_mse_r1 YOUT=$SCRATCH/hn_logs/bso_D4/onestep_mse_r1 YCONMD5=$(md5sum < ../active/inbox/2026-12-14_D4MSE.md | cut -c1-32) YD4A3=coupled ./run_d4mse.sh",
+   "minutes": 35,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-014123_D4MSE_draft_ab96",
+ "head": "63df062",
+ "time": "2026-12-14T01:46:45",
+ "role": "active"
+}
