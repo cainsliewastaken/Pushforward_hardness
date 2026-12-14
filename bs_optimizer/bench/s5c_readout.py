@@ -1,5 +1,9 @@
 #!/usr/bin/env python
-"""s5c_readout.py (staged for bench/s5c_readout.py) -- S5COMMON rev 1.4 (code_r17: rev 1.4 L35, TF32 / pool md5 of the overlap
+"""s5c_readout.py (staged for bench/s5c_readout.py) -- S5COMMON rev 1.5 (contract bs_optimizer/active/inbox/
+2026-12-14_0219_propose-next_active.md, md5 ac4fb739435108c3d5916181102ae291; base rev 1.4).  rev 1.5 changes only: one cap rule for
+the ranked candidates (D3-gD capped at 0.999 rho^_24, D6's unit-direction batch root test; rho^_32 and whether the signed cap
+|eta| <= rho^_32 would have bound are logged as a record), C_i of D3 = 79.14 + c_num, the D3 / D6 labels, run label
+s5c_readout15_ce_s5.  Where the older text below differs, this paragraph holds.  Earlier history: rev 1.4 (code_r17: rev 1.4 L35, TF32 / pool md5 of the overlap
 check, see POOL_PIN; otherwise rev 1.3 as below) (contract bs_optimizer/active/inbox/
 2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md, md5 d247152572e4988bb68a4a529859bc6a, CONSOLIDATED ALL_FOUR_PASS).
 r15 (rev 1.3): no candidate's O4 scale takes its numerator from the memory that defines its own direction.  D3-gD, D6-a, D6-b
@@ -32,7 +36,8 @@ Subcommands (outputs go to NEW folders; a non-empty folder is refused):
                       S      published SOAP's own step on the batch (soap.py arithmetic), uncapped;
                       D3     SOAP's direction u = d_S at eta*_B = -m.u / u^T G_B u (D3 rev 3.6 L6; m = Q exp_avg' Q^T /
                              (1 - 0.9^t), t incl. the reading, D3 code soap_parts), capped at 0.999 rho^_32(u) (root test on
-                             the step's own batch, unit direction, rescaled: BEST_STEP Thm 3.1; a labelled estimate);
+                             the step's own batch, unit direction, rescaled: BEST_STEP Thm 3.1; a labelled estimate) [rev 1.5: capped at 0.999 rho^_24;
+                             rho^_32 is a record only];
                       D4-A1  D4's arm A1: g*_I (Theorem 5 per tensor) at c (SOAP's step size), oracle, not ranked;
                       D4-A3  D4's arm A3: g*_{G~,c*} (MEMORY_GAIN §10.3(b)-(c), coupled solve) at c*, oracle, not ranked;
                       D6-a   "D6's step rule on SOAP's memory" (a stand-in for D6's design): prior m^ = exp_avg/(1-b1^s),
@@ -89,8 +94,8 @@ SMOKE = MODE_ARG == "smoke" or WRAP_SMOKE
 LR, K = d6.LR, d6.K
 B1, B2, EPS = 0.9, 0.95, 1e-8
 RCAP = 0.999                                          # the owner's labelled guard on the estimate (CHARTER L391/L395): D6-a/b, D4 c*
-RCAP_D3 = 1.0                                         # D3 rev 3.6 L28 / D3 code RCAP = 1.0: D3 is capped at rho^_32 itself (cam fix 1)
-CAPF = {"D3gD": RCAP_D3, "D6a": RCAP, "D6b": RCAP, "D4A3": RCAP}   # one cap factor per candidate, printed (cam fix 1)
+RCAP_D3 = 1.0                                         # D3's signed cap |eta| <= 1.0 rho^_32: rev 1.5 record only, enters no step or score
+CAPF = {"D3gD": RCAP, "D6a": RCAP, "D6b": RCAP, "D4A3": RCAP}      # one cap factor per candidate, printed (rev 1.5: one rule)
 REL_F1C = 1e-6                                        # d6 replay's held-out tolerance (rel), used for every state (cam fix 2)
 
 # ------------------------------------------------------------ contract constants (rev 1.2); a full readout refuses any change
@@ -115,12 +120,12 @@ POOL_PIN = "718b0b1ba5c9ac500396aa6699f3d693"
 POOL_WANT = POOL_PIN if DEV != "cpu" else os.environ.get("S5C_SMOKE_POOL_MD5")
 if os.environ.get("S5C_SMOKE_POOL_MD5") is not None and (not SMOKE or os.environ.get("GATE") or DEV != "cpu"):
     sys.exit("s5c_readout.py: S5C_SMOKE_POOL_MD5 is smoke-only (GATE unset, YDEV=cpu)")
-# rev 1.3 L34 (F units, FL1): S 4.14; D3-gD 4.14 + 3.0 + 106.3 + c_num; D6-a 10.1 + 72.0 + c_num; D6-b 12.6 + 72.0 + c_num.
+# rev 1.5 (F units, FL1): S 4.14; D3-gD 4.14 + 3.0 + 72.0 + c_num (cap at K = 24, as D6); D6-a 10.1 + 72.0 + c_num; D6-b 12.6 + 72.0 + c_num.
 # c_num = the 512-sequence numerator gradient per step (a stand-in for a design's fresh-sequence numerator; km3 W4: it prices
 # a design's per-step numerator, not this run's compute, which draws gbar_Dh once per state): 512 / ys.B = 16 batch-equivalent
 # gradients x 3.0 F (forward + backward, FL1) = 48.0 F.  [audit point: the count is fixed here at code audit (cam, km3)]
 C_NUM = 48.0
-C_BASE = {"S": 4.14, "D3gD": 4.14 + 3.0 + 106.3, "D6a": 10.1 + 72.0, "D6b": 12.6 + 72.0, "D4A1": 7.14, "D4A3": 12.1}
+C_BASE = {"S": 4.14, "D3gD": 4.14 + 3.0 + 72.0, "D6a": 10.1 + 72.0, "D6b": 12.6 + 72.0, "D4A1": 7.14, "D4A3": 12.1}
 NUMC = ("D3gD", "D6a", "D6b")                         # the independent-numerator candidates (scaled per half h)
 HALVES = (1, 2)
 C_TAG = {"D4A3": "provisional (A3 ~12.1 at oracle)"}
@@ -144,21 +149,21 @@ def key(b_, h):
     """the score-table key of base candidate b_ read with numerator half h (S has no half: one table for both)"""
     return "%s_%d" % (b_, h) if b_ in NUMC else b_
 TCRIT = 2.64                                          # |t_7| two-sided Bonferroni over 3 tests: family rate 0.10 (|t_7| > 2.64 gives 0.1003; L11)
-D6LAB = "conditional on the ppool gain: open BESTGAIN"   # rev 1.3 L32 (T6BIAS ended: provisionally the comparator, cm W10)
-CAPLAB = {"D3gD": "cap-set (at rho^_32, batch, unit-direction estimate; may have left R)",
+D6LAB = ("at the derived ppool gain; BESTGAIN read it on OH1 v4 states, not on these; its CE per-step best g is censored at 1, "
+         "so a better gain is not excluded")           # rev 1.5 Decision
+ROWTAG = "1 seed, CE only, single synthetic problem, 4 states, one step (not training per flop), preliminary"   # rev 1.5 Reading
+CAPLAB = {"D3gD": "cap-set (at 0.999·rho^_24, batch, unit-direction estimate; may have left R)",
           "D6a": "cap-set (at 0.999·rho^_24, batch, unit-direction estimate; may have left R)",
           "D6b": "cap-set (at 0.999·rho^_24, batch, unit-direction estimate; may have left R)",
           "D4A3": "c* cap-set (at 0.999·rho^_32 on 256 rows of D; D4's own c*)"}
 OHCE_SUMMARY = os.path.join(os.environ["SCRATCH"], "hn_logs/bso_OH1_v4_ce/summary_v4.txt")
 LABEL = ("1 seed (5), CE only, single problem (synthetic bench), 4 states, preliminary.  One step, not training per flop (§8 L191).  "
-         "rev 1.3: D3-gD, D6-a, D6-b take the independent numerator gbar_Dh (set D 31001 halves, GPU generator, TF32 off; the D6 "
+         "rev 1.5: D3-gD, D6-a, D6-b are capped at 0.999 rho^_24 (one cap rule; D3's signed rho^_32 cap is a record only) and take the independent numerator gbar_Dh (set D 31001 halves, GPU generator, TF32 off; the D6 "
          "TEST used D seed 63000 on the CPU stream, this run 31001: tm5 W-E3, km3 W3); D3-gD is a new stand-in (D numerator, batch "
          "denominator), neither D3's eta*_B nor eta*_D (tm5 W-E1); a pair settles only where both halves agree.  Each half's "
          "E12 (b) crossed SE has batch dof %d (am4 W-I3).  c_num %.1f F is printed and each family pair's mean is recorded at "
          "c = c_num (decision) and c = 0 (tm5 W-E2).  "
-         "D6 rows: %s; no D6-vs-D3 design conclusion until BESTGAIN reports.  P1/P2 enter DERIV S4 only once BESTGAIN reports "
-         "(re-read under its gain target); P3 and the D1-vs-dL_F check feed S4 now (am4 W-A1).  At cap-set states a D3-D6 "
-         "difference includes the two cap orders (k32 vs k24; 24->32 spread up to 12.5%% at edge points, ACCOUNTS (7)) (tm5 W8).  "
+         "D6 rows: %s.  P1, P2, P3 and D1 against dL_F feed DERIV S4 now (rev 1.5: BESTGAIN has reported).  "
          "The dropped 256-pool rho^ check rests on F21's CE row (own caps within factor 2 at all 40 CE points); an MSE extension "
          "needs it back (F21 MSE GN direction, out 12/20) (km3 W1).  Family false-settle rate <= 0.10 is a property of the "
          "rule (E12 (e) convention), not a prediction (tm5 W10)." % (CFG["nb"] - 1, C_NUM, D6LAB))
@@ -396,26 +401,35 @@ def candidates(k, S, D4, xb, yb, soapm, gD):
     out["S"] = {n: v.to(F64) for n, v in dS.items()}
     meta["S"] = {"scale": ss, "capped": False}
     # ---- D3-gD (rev 1.3 L27): SOAP's direction u = d_S at eta = -gbar_Dh.u / u^T G_B u, h in {1, 2} (D numerator, the step's
-    #      batch denominator: a new stand-in, tm5 W-E1), capped at rho^_32(u) itself (RCAP_D3 = 1.0; D3 rev 3.6 L28), two-sided
+    #      batch denominator: a new stand-in, tm5 W-E1), rev 1.5: capped at RCAP rho^_24(u), D6's root test and unit direction,
+    #      two-sided; D3's signed cap (RCAP_D3 rho^_32) is logged as a record only
     u3 = out["S"]
     uGB = bso.uGu(th64, xb, u3)
     CNT["jvp_rows"] += xb.shape[0]
     if not (fin(uGB) and uGB > 0):
         investigate("k=%d D3-gD: u^T G_B u = %r (non-finite or non-positive denominator)" % (k, uGB))
-    r3, un3, _ = d4.rho32_on(th64, u3, xb)
+    r32, _, _ = d4.rho32_on(th64, u3, xb)              # record only (rev 1.5)
     CNT["taylor32_rows"] += xb.shape[0]
-    if math.isnan(r3) or r3 <= 0:
-        investigate("k=%d D3-gD: rho^_32 = %r (unclassified, never \"inside R\")" % (k, r3))
+    if math.isnan(r32) or r32 <= 0:
+        investigate("k=%d D3-gD: rho^_32 = %r (non-finite or non-positive record)" % (k, r32))
+    un3 = math.sqrt(sum(float((u3[n] ** 2).sum()) for n in names))
+    with torch.no_grad():                              # the same call as D6's cap below
+        r24, _ = oh1.root_R(p64, {n: u3[n] / un3 for n in names}, xb, d6.KR)
+    CNT["taylor24_rows"] += xb.shape[0]
+    r24 = r24 / un3
+    if math.isnan(r24) or r24 <= 0:
+        investigate("k=%d D3-gD: rho^_24 = %r (unclassified, never \"inside R\")" % (k, r24))
     for h in HALVES:
         num = dotd(gD[h], u3)
         if not fin(num):
             investigate("k=%d D3-gD half %d: gbar_D%d.u = %r (non-finite numerator)" % (k, h, h, num))
         es = -num / uGB
-        e3 = es if math.isinf(r3) else math.copysign(min(abs(es), RCAP_D3 * r3), es)
+        e3 = es if math.isinf(r24) else math.copysign(min(abs(es), RCAP * r24), es)
         out[key("D3gD", h)] = {n: e3 * u3[n] for n in names}
         meta[key("D3gD", h)] = {"eta_star_D": es, "eta_star_D_label": "[gbar on D%d (512 seqs), batch denominator: a stand-in]" % h,
-                                "eta": e3, "rho32": r3, "cap_factor": RCAP_D3, "capped": bool(abs(e3) < abs(es)),
-                                "negative": bool(es < 0), "noedge": bool(math.isinf(r3))}
+                                "eta": e3, "rho24": r24, "cap_factor": RCAP, "capped": bool(abs(e3) < abs(es)),
+                                "negative": bool(es < 0), "noedge": bool(math.isinf(r24)),
+                                "rho32_record": r32, "signed_cap32_would_bind_record": bool(abs(es) > RCAP_D3 * r32)}
     # ---- D4 arms (oracle; not ranked): d = -s G~+ ((1 - g) m- + g x^_b), per tensor g (d4_onestep.one_state arms)
     Ar = D4["Aop"]({n: v.to(F64) for n, v in sg.grad_on(th64, xb, yb).items()})
     CNT["grad_rows"] += xb.shape[0]
@@ -566,9 +580,9 @@ def cmd_readout(sdir, out):
     R = {"script": "s5c_readout.py", "self_md5": md5f(os.path.realpath(__file__)), "mode": "smoke" if SMOKE else "full",
          "cfg": CFG, "C_base": C_BASE, "c_num": C_NUM, "C_tags": C_TAG, "labels": LABEL, "overlaps": ov, "states": {},
          "states_dir": sdir, "replay_provenance": rj.get("provenance"), "torch": torch.__version__, "device": DEV,
-         "state_pins": STATE_PINS, "run_label": "s5c_readout13_ce_s5"}
+         "state_pins": STATE_PINS, "run_label": "s5c_readout15_ce_s5"}
     R["cap_factors"] = CAPF
-    log("S5C readout (rev 1.3): states %s; scored %d batches x F %d; candidates %s; C_i base (F, fixed before the run) %s + "
+    log("S5C readout (rev 1.5): states %s; scored %d batches x F %d; candidates %s; C_i base (F, fixed before the run) %s + "
         "c_num %.1f F for %s; cap factor per candidate (x its own rho^ estimate) %s; LABELS: %s" % (
             STATES, CFG["nb"], CFG["nf"], CANDS, C_BASE, C_NUM, list(NUMC), CAPF, LABEL))
     print("C_NUM %.1f F (512-sequence numerator gradient per step; family pairs decided at c = c_num, recorded at c = 0)" % C_NUM,
@@ -620,11 +634,17 @@ def cmd_readout(sdir, out):
             tag = "" if bc not in CAPLAB else (" [%s %d/%d]" % (CAPLAB[bc], capcnt[c_], CFG["nb"]) if capcnt[c_] else "")
             tag += " [eta < 0 on %d/%d batches]" % (negcnt[c_], CFG["nb"]) if negcnt[c_] else ""
             r_ = st["cand"][c_]["D1_over_dL"]
-            print("  %-7s dL_F %.6g (SE %.3g) %-17s | D1 %.6g (SE %.3g) | D1 - dL_F %.4g (SE %.3g) | D1/dL_F %s%s%s%s" % (
+            print("  %-7s dL_F %.6g (SE %.3g) %-17s | D1 %.6g (SE %.3g) | D1 - dL_F %.4g (SE %.3g) | D1/dL_F %s%s%s%s [%s]" % (
                 c_, e_["mean"], e_["se"], res, e1["mean"], e1["se"], ed["mean"], ed["se"],
                 "%.4g" % r_ if r_ is not None else "undefined (dL_F mean 0)", tag,
-                " (oracle; not ranked)" if c_.startswith("D4") else "", (" [" + D6LAB + "]") if c_.startswith("D6") else ""),
-                flush=True)
+                " (oracle; not ranked)" if c_.startswith("D4") else "", (" [" + D6LAB + "]") if c_.startswith("D6") else "",
+                ROWTAG), flush=True)
+        for h in HALVES:
+            m_ = [mm[key("D3gD", h)] for mm in metas]
+            print("D3 RECORD k=%d half D%d (enters no score): signed cap |eta| <= %.1f rho^_32 would have bound on %d/%d batches; "
+                  "rho^_32 per batch %s; rho^_24 per batch %s" % (
+                      k, h, RCAP_D3, sum(int(x_["signed_cap32_would_bind_record"]) for x_ in m_), len(m_),
+                      ["%.6g" % x_["rho32_record"] for x_ in m_], ["%.6g" % x_["rho24"] for x_ in m_]), flush=True)
         a31 = e12(dL["D4A3"] - dL["D4A1"])
         st["D4_A3_minus_A1"] = a31
         print("  D4 A3 - A1 (within-D4 contrast, oracle): %.6g (E12 crossed SE %.3g)" % (a31["mean"], a31["se"]), flush=True)
@@ -676,8 +696,8 @@ def cmd_readout(sdir, out):
                       fam or "rec", a_, b_, h, ph["U"]["mean"], ph["U"]["se"], ph["U"]["se_batch_part"], ph["U"]["se_seq_part"],
                       CFG["nb"] - 1, ph["t"], TCRIT, ph["settled_toward"] or "unresolved", ph["U_at_c0_record"]["mean"],
                       ph["t_at_c0_record"], ph["settled_toward_at_c0_record"] or "unresolved"), flush=True)
-        print("PAIR %-4s %s vs %s OUTCOME: %s ; cap-set counts per state %s%s" % (
-            fam or "rec", a_, b_, pairs["%s_%s" % (a_, b_)]["outcome"], capc, lab), flush=True)
+        print("PAIR %-4s %s vs %s OUTCOME: %s ; cap-set counts per state %s%s [%s]" % (
+            fam or "rec", a_, b_, pairs["%s_%s" % (a_, b_)]["outcome"], capc, lab, ROWTAG), flush=True)
     a31 = e12(sum(tabs[k]["D4A3"] - tabs[k]["D4A1"] for k in STATES) / len(STATES))
     R["pairs"], R["D4_A3_minus_A1_cross_state"] = pairs, a31
     print("D4 A3 - A1 cross-state mean (oracle, record): %.6g (SE %.3g)" % (a31["mean"], a31["se"]), flush=True)
