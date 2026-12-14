@@ -1,0 +1,41 @@
+{
+ "task": "D4.m1.u1.u3",
+ "contract_md5": "0186213efb8b78b0d5f6cf185f0f6d4c",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:8",
+   "problem": "u/M_bd is called Theorem 2.4's line scale of one direction at one state. Theorem 2.4 (THEORY L158) has the gradient in the numerator, one direction and the full G. u/M_bd is a ratio of means over 64 batch directions, with the innovation x^_b - m- in place of the gradient and G's diagonal blocks only. The fact sent to knowledge would carry the wrong label. Fix: call it the block-diagonal Gauss-Newton length on the batch innovation (DF87's F_len times c), a stand-in and not the line scale of a design's step.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:52",
+   "problem": "The recompute script is not stated to be outside the repository, and the commit of the run that made the arrays is missing (d4m1u1_dump, start commit 41718b07).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:29",
+   "problem": "The 'median' column (0.388, 0.439, 0.436, 0.449) is the lower middle value of 20 tensors; the medians are 0.393, 0.455, 0.446, 0.454.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:36",
+   "problem": "The 'rest' column needs the head's share of u (0.250, 0.249, 0.241, 0.241), which the table does not print.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:44",
+   "problem": "'Open and COVERED by no run' is neither COVERED: <task> nor REQUESTED: <file>; file the gap (why each r_i and the head's share take these values) with its revive condition.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:28",
+   "problem": "The per-tensor readings carry no SE; the knowledge fact will have to say so.",
+   "must": false
+  }
+ ],
+ "job": "20261214-065035_D4.m1.u1.u3_audit_c087",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T07:01:46",
+ "role": "knowledge"
+}
