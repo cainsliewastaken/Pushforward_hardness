@@ -1,0 +1,22 @@
+{
+ "task": "CR56.r1",
+ "dir": "held/CR56.r1/code_r02/",
+ "install": [
+  {
+   "file": "cr56_trace.py",
+   "to": "bs_optimizer/bench/cr56_trace.py"
+  },
+  {
+   "file": "cr56_read.py",
+   "to": "bs_optimizer/bench/cr56_read.py"
+  },
+  {
+   "file": "run_cr56.sh",
+   "to": "bs_optimizer/bench/run_cr56.sh"
+  }
+ ],
+ "job": "20261214-122927_CR56.r1_code_854f",
+ "head": "fe5f507a",
+ "time": "2026-12-14T12:31:11",
+ "role": "code"
+}
