@@ -1,0 +1,12 @@
+{
+ "item": "A2:q1",
+ "decision": "reopen",
+ "reason": "A2 ended without explaining the failures (branch C, preliminary, one seed per pair, contract v3 unaudited). The question was sent to no task: routing's 'not needed now' for R1 has an unfired revive trigger, and A4 carries only the v-handling leads D1/D2, not the stall question. A recorded gap with no follow-up counts as improperly closed (CHARTER section 8).",
+ "kind": "experiment",
+ "question": "At the states of published SOAP's failing and fine MSE runs during the early plateau (F14 pairs, steps 20-100), which per-step part of SOAP's step (scale, gradient estimate, or operator including its v handling) accounts for the failing run's smaller decrease on a fixed scoring set, and why does this depend on the seed?",
+ "job": "20261213-202953_NONE_closed_review_0bd9",
+ "head": "b86d025",
+ "time": "2026-12-13T23:22:39",
+ "task": "NONE",
+ "opened": "q1.r1"
+}
