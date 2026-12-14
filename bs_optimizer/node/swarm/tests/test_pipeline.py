@@ -312,6 +312,11 @@ _ct = K.new("PCF"); _ct.update(code=True, needed=list(_ct["needed"]) + ["code"],
 P._contract(_ct, {"contract": mr, "runs": [dict(RA, label="pcf_a")], "needs_code": False}, {"id": "t-pcf", "kind": "draft"})
 T.ok(_ct["code"] is False and "code" not in _ct["needed"], "a text with needs_code false clears an earlier code flag (%s %s)" % (_ct["code"], _ct["needed"]))
 T.ok(_ct["blocked_on"] == ["other"] and _ct["run_requires"] == [{"task": "Z"}], "a new text ends until-revise blockers and holds")
+# BENCH.f3 (b): only GATE= / RUNQ_LOCK= before runq.sh
+_ok = dict(RA, label="rq_a", command="GATE=X ./runq.sh rq_a env YDEV=cuda ./run.sh")
+_bad = dict(RA, label="rq_b", command="YDEV=cuda GATE=X ./runq.sh rq_b ./run.sh")
+T.ok(not [x for x in P.check_runs([_ok]) if "before runq.sh" in x] and [x for x in P.check_runs([_bad]) if "before runq.sh" in x],
+     "a variable before runq.sh is refused, GATE= and env after runq are allowed (%s)" % P.check_runs([_bad]))
 # a new text while a run is not yet recorded waits (no STUCK), then applies once the run is followed
 w("bs_optimizer/active/inbox/PCP.md", "v1\n"); _env.commit("pcp1")
 _cp = K.new("PCP"); _cp.update(state="RUNNING", kind="experiment", contract="bs_optimizer/active/inbox/PCP.md", md5=P.file_md5("bs_optimizer/active/inbox/PCP.md"),

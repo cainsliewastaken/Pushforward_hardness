@@ -481,6 +481,17 @@ def check_runs(runs):
         seen.add(r.get("label"))
         if not _s(r.get("command")) or "\n" in r["command"]:
             p.append("%s: command is one non-empty line, run in bs_optimizer/bench/" % w)
+        else:
+            import shlex
+            try:
+                tk = shlex.split(r["command"])
+            except ValueError:
+                tk = []
+            iq = [k for k, x in enumerate(tk) if x == "runq.sh" or x.endswith("/runq.sh")]
+            pre = [x for x in tk[:iq[0]] if not re.match(r"^(GATE|RUNQ_LOCK)=[A-Za-z0-9._/-]*$", x)] if iq else []
+            if pre:     # BENCH.f3 (b), 2026-12-14: runq.sh starts its child under env -i (E6S, Tb.u2 lost YDEV/YLOSS/YSEED)
+                p.append("%s: %r before runq.sh is lost (runq.sh clears the environment): only GATE=... or RUNQ_LOCK=... may "
+                         "come first; put the variables after it, e.g. './runq.sh <label> env YDEV=cuda ./run.sh'" % (w, pre))
         if not isinstance(r.get("minutes"), (int, float)) or not 0 < r["minutes"] <= 24 * 60:
             p.append("%s: minutes is the stated run time (number > 0)" % w)
         if not isinstance(r.get("mem_mib"), int) or r["mem_mib"] < 0:
