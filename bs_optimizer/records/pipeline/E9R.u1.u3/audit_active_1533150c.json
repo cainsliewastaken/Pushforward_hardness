@@ -1,0 +1,26 @@
+{
+ "task": "E9R.u1.u3",
+ "contract_md5": "1533150c7000faec1335cea30dbbb8b3",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u3.md:44",
+   "problem": "False statement: 'no property of the preconditioner's eigenbasis enters the ratio'. rho_S is the RMS of an elementwise m/sqrt(v) taken in SOAP's eigenbasis; orthogonal rotation back keeps that quotient's norm but the quotient itself depends on the basis (g=(2,\u00b11): rho^2 0.5 in the identity basis, 0.8 at 45 degrees; on the replay gradients identity basis gives 0.216, 0.232 against 0.222, 0.250). Minimal fix: say the basis enters rho_S and only the norm is preserved on rotating back; the 'neither' result stands.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u3.md:40",
+   "problem": "'Measured sigma = 0.88, 0.83' is rho_M*sqrt(48), not a measurement of the Newton-Schulz output (say 'implied'); 'the shape and the iteration set it' overstates, since the output's singular values also depend on the input spectrum and sigma differs between the states.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u3.md:63",
+   "problem": "The recompute script is not saved and no code commit is named for the replays (DF103: b0ae430e); add 'script not saved; replays from commit b0ae430e'.",
+   "must": false
+  }
+ ],
+ "job": "20261214-120833_E9R.u1.u3_audit_a131",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:17:56",
+ "role": "active"
+}
