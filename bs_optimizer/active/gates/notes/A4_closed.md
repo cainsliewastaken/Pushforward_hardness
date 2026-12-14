@@ -34,3 +34,25 @@ W3. The contract says q1.r1 saves states "on the statement that A4 reads those c
 
 ## Closed's own records (for the next closed merge, not the contract)
 closed/README.md C11 and the closed/INDEX.md C11 line still name contract rev 1 (`2026-12-13_A4.md`); rev 2 replaces it.
+
+## Audit of rev 3 (closed dispatcher fork, job 20261214-005406_A4_audit_2864)
+
+HEAD: 9dcdfb5
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md md5 99d6c46e1b8527c0c71816295ccb5bc9 (verified)
+VERDICT: PASS (no blocking finding; W3 to W5 are non-blocking)
+Read: the whole contract; its diff against rev 2 (36ada00 to f212b9b); F14 whole, F1c's header and MSE rows; the closed/INDEX.md C11 and OH1 to OH3 lines; knowledge/INDEX.md and ASSETS.md searched for refresh, rotation, permutation, DF51, DF52. No `bso_A4` log folder exists. No run, no GPU.
+
+RULINGS (unchanged from the rev 2 section above): BEST_STEP §8 L191, "Anything about more than one step or about the final loss." Obeyed as theory: the end-gap and stall shares are measurements with counts stated as conventions. BEST_STEP L21, "No damping value, radius or fraction as an input." Obeyed: the switches belong to an existing optimizer.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | - **R-H0c closed:** C6 (the variant as a baseline: closed by charter §4; stays so). C11 (this diagnostic: reopened 2026-12-01). OH1 is closed; this does not reopen it.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | A cell whose gap (below) does not have one sign at all 3 seeds gets no switch runs and is reported as "no consistent difference at this cell".
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | - **Stalls (read per run, not per cell):** F14's three stalling runs, each with its excess S over the pair's fine run (F1c ends)
+
+First item, R-H0c, PASS: never run, and no fact holds a single-switch run or a stall run with a switch. C6 closes only the variant as a baseline; C11 is reopened as this task; OH1 to OH5 are not reopened. The added stall runs remove or add one handling choice each; F14 and F15 observe the stalls and test no cause, so they are not repeated.
+
+Row. R-H9 PASS (nothing closed). R-H14 PASS (no move since rev 2). R-H5 PASS (Needed? and Lookups present, DF51 and DF52 now cited). R-H1 PASS (difference table unchanged in substance; the call-number schedule and the calls 12, 22, ... follow the end-of-call refresh cited for rev 2). R-H3 PASS. R-H4 PASS (published SOAP unmodified, F1c ends reused). R-H11 PASS (stall runs are one per (seed, rate) and labelled preliminary). The three S values agree with F14's end pairs: 16.8656, 15.1078, 54.1617.
+
+The rev 2 items W1 (dropped cells, stall question unread) and W2 (variant against the C6 table) are answered in rev 3.
+W3 (still open). The q1.r1 paragraph keeps the statement that q1.r1 saves states A4 reads; drop it at q1.r1's next revision.
+W4. In the reading rule the S values and F1c ends are end loss ÷ floor (F1c, F14 column heading); `a4_switch.py` has to form r_x and G in that unit, not from raw held-out values.
+W5. Closed's own records (closed/README.md C11, closed/INDEX.md C11) still name contract rev 1; for the next closed merge.
