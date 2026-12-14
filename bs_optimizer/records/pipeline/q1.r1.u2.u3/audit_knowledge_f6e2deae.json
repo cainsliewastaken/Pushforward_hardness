@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u2.u3",
+ "contract_md5": "f6e2deaed6eab8b905748aa6180394ba",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:60",
+   "problem": "DF101 (q1.r1.u3, committed after this revision) reads why the share of SOAP's m on the known null set is larger in the failing run. P-inf m has that set removed, so DF101 does not answer item 2, but neither the item nor request R25 (b) cites it, and R25 (b)'s task should not remeasure the known-null share.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:47",
+   "problem": "P-inf m weight below 0.01 at call 52 recomputes to 0.038, not 0.039; at line 48, the weight below 1 at call 97 (failing) is 0.435, not 0.434.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:15",
+   "problem": "Lemma 4.11 is at theory/THEORY.md:450 at HEAD 6ffba431, cited as :449.",
+   "must": false
+  }
+ ],
+ "job": "20261214-112754_q1.r1.u2.u3_audit_a843",
+ "head": "37b1eec8",
+ "time": "2026-12-14T11:42:22",
+ "role": "knowledge"
+}
