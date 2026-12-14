@@ -35,3 +35,43 @@ QUOTE: bs_optimizer/knowledge/facts/DF71.md | so information and operator are no
 ## Verdict
 R-H0c: NOT_DONE_BEFORE
 VERDICT: BLOCK
+
+# Tb.m1: closed audit of the revision (dispatcher fork of the closed expert, job 20261214-040734_Tb.m1_audit_ff80, HEAD 56bc440)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, contract_md5 f5efcc2fcdc291a213f52ce98cf5a8a6 (md5sum checked, 102 lines, read whole). Not the author. No signature line: the verdict goes in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: the 0.999 guard is the labelled line guard; order 1, K = 32, CG 250 and 6 projection rounds are labelled stand-ins (L30, L102-L103).
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: 0.5 is a disclosed reading convention (L52).
+- L191: "Anything about more than one step or about the final loss." Obeyed: L79.
+
+DECISION: per group of Muon's step, whether a per-group rule in our design must change the operator, the information, both or either
+
+## First item, R-H0c: NOT_DONE_BEFORE
+- closed/INDEX.md read whole: L26 (P5, revived as q1.r1) and F20 split SOAP's step; no closed, on-hold or retired line splits a Muon group into information and operator. DF71 L31 leaves the two unseparated.
+- Nearest planned item: D1 rev 2.7 readout (2), Q_op for Muon's polar step on the matrix block against its own memory (knowledge/ASSETS.md L245, d1_ehat_r27, planned, not run). CE, no information corner, no aux group, so it does not settle this question.
+- Not flawed by design: Proposition 5.3 gives the split's form, not its sizes.
+
+## Earlier findings of job 20261214-035854_Tb.m1_audit_1001
+- Finding 1 (sign of v_x): fixed. L30 takes the CG iterate of G_xx v = -Pi_x g_hat_x with no further sign, which matches bench/stepgap.py cg (solves G d = -g); gate 7 (L47) checks that v_x descends for its own right-hand side.
+- Finding 2 (D1 rev 2.7 under Lookups): not applied (L96). Wording, not blocking.
+
+## Row
+- R-H0p PASS: whole contract re-read; order-1 block stand-ins, one step, no ranking, no bar; each reading states that other operators are not tested (L53-L56).
+- R-H9 PASS: no closure; every outcome (L74-L78) keeps both directions open.
+- R-H14 PASS: new item, no earlier move to repeat.
+- R-H5 PASS with the wording finding: Decision, Needed? and Lookups present; the revive state of P5 is q1.r1 (closed/INDEX.md L26) and the contract names it (L17, L96).
+- R-H1 PASS: v_x is the descent solve on the step's own information; make_project(keep=) exists (bench/d1_scale.py L224, L250); K is Tb's quantity.
+- R-H3 PASS: order 1, block restriction, CG 250, 6 rounds, K = 32 named.
+- R-H4 PASS: published Muon at MF3's pair, muon.py md5 94073fa1 (re-hashed).
+- R-H11 PASS: 1 seed, MSE, state 150 record only, preliminary (L58, L102).
+
+## Findings
+1. Wording. L96: add D1 rev 2.7 (planned Q_op for Muon on the matrix block, CE, own memory) under Tried before and say what differs (MSE, information corner, aux group). Apply with the next structural revision.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | The iterate is itself the descent step, with no further minus sign
+QUOTE: bs_optimizer/bench/stepgap.py | """(Preconditioned) conjugate gradients for G d = -g from d = 0
+QUOTE: bs_optimizer/knowledge/facts/DF71.md | so information and operator are not separated
+
+## Verdict
+R-H0c: NOT_DONE_BEFORE
+VERDICT: PASS
