@@ -1,0 +1,36 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "1cd01fda2e5217accea5b70197d8bf1a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:81",
+   "problem": "R-H1: V_b = eta*_b - s_A,b keeps signs, so for a negative line optimum 'short' (V<0) and 'past' (V>0) are reversed. eta*(u(0.1)) is negative on 6/8 batches at CE k=100 (grid_ce/grid_k100.json). The key a3b_opposite_sides (L83) feeds closed's revive trigger (b) of A3 and could fire or stay silent wrongly.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:131",
+   "problem": "The key a3b_opposite_sides needs both losses, but bgprior_align gets CE states only and bgprior_align_mse gets states_mse and its out dir only, so no label can print it. Fix with the must on L81: V_b = sign(s_A,b)*(eta*_b - s_A,b), print the count of sign disagreements, and give bgprior_align_mse the CE align out dir so it prints the key.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:108",
+   "problem": "Outcome (b) is read as the step's combination rule alone. A resolved opposite-sign optimum equally says the prior is not the predictable mean (THEORY.md Theorem 4.13(2) hypotheses fail; transport is diagonal order 1), which C-R5/C-R6 separate. 'Per-step best' also names a fit on 32 xsep sequences, so (a) only compares the two xsep-fitted rules. State both; rule unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:100",
+   "problem": "'c_a < 0 (opposite in sign to c_b)' leaves batches with both coefficients negative ambiguous; count c_a < 0 with c_b > 0.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:182",
+   "problem": "'With the scale optimised, g only picks the direction' holds only for the oracle uncapped scale (THEORY.md Theorem 4.10 item 2); the reachable-set statement stands. The MEMORY_GAIN and ESTIMATORS citations should point to THEORY.md Theorem 4.10 and section 8.",
+   "must": false
+  }
+ ],
+ "job": "20261213-232437_BGPRIOR_audit_18e1",
+ "head": "a7868f7",
+ "time": "2026-12-14T00:36:55",
+ "role": "theory"
+}
