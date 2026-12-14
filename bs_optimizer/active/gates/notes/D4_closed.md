@@ -169,3 +169,29 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md | D4 is reported only as Δ₁/ΔL_F per arm and the within-D4 contrast A3 − A1.
 QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_S5COMMON-readout-rev1.2.md | They differ from D4's own cells: c* and Σ̂ come from the 56 unscored batches here
 VERDICT: PASS
+
+# D4 rev 2.7 with Run specs (md5 678a98daf381c894bacf5b4fd480e9d6) — closed dispatcher fork (job 20261213-232335_D4_audit_b32f), closed row, 2026-12-14
+RULES_AT: afd90ff (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md
+
+## What changed since the audited text
+`git diff 796df37 HEAD` on the contract: seven added lines, the "Run specs" section (0d7947c). The text at 796df37 is md5 16eac95a, the version of the closed row above (PASS). No other line differs.
+The section names the same two runs as the RUN PLAN (d4_smoke_cpu_r26, then d4_onestep_ce_r26 on repro_r22's saved states) with their commands, lanes, times and pass marks, and the code round's two files. It adds no arm, state, reading rule, prediction or number that enters a decision.
+
+RULINGS: as in the rev 2.7 section above (BEST_STEP §0–§1 lines L9, L21, L22, L23 and §8 lines L189, L191); the added section touches none of them.
+
+## R-H0p (whole contract): PASS
+The reading rule is unchanged: one-step real-loss decreases of two stand-in gains at SOAP's operator and a common scale; a non-positive-definite corrected M counts for no side; stage 2 stays held; neither branch closes anything; the 5W weighting is labelled a design choice.
+
+## R-H0c (has it been done before?): NOT_DONE_BEFORE
+Rechecked at job time. done.txt holds d4_repro_ce (exit 0) and d4_onestep_ce (rev 2.2, stopped before any arm, DF21); no r26 label and no onestep_r26 folder exists. knowledge/ASSETS.md lists onestep_r26 and the S5COMMON readout as planned products; the readout has not completed (done.txt exit=6; only a stopped1 folder). No closed/INDEX.md line names D4. The newest facts (DF54, OH1 grid; DF55, OH1-r3 timing check) are training or timing runs, not the A3 against A2 one-step contrast.
+
+## Row
+R-H9 PASS: no closure in either branch. R-H14 PASS: the addition is run specifications inside active/; no move. R-H5 PASS: not a repeat; repro_r22 is reused, not remade. R-H1 PASS, R-H3 PASS, R-H4 PASS, R-H11 PASS: unchanged text, as scored above.
+
+## Wording (never blocks)
+W-1 and W-2 of the rev 2.7 section above stand (Lookups does not name S5COMMON; the stage-2 hold condition is worded against a BESTGAIN report that has since been followed by DF29).
+
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | Run specs (in run order; each command runs in bs_optimizer/bench/ through node/swarm/run_task.py)
+VERDICT: PASS
