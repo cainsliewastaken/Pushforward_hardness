@@ -1,0 +1,31 @@
+{
+ "task": "MCOS.m1",
+ "contract_md5": "80c684f5426d187738bde13ae21fa5dd",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:44",
+   "problem": "L44, L47 and the merge text (L63) reject the rate / step-length reading of DF81 Open (1) ('not proportional to the rate', 'falls only because the gradient does'). The note's own |l|/phi is 0.19, 0.19, 0.21 at k = 105, 150, 305 while phi falls from 0.83 to 0.49, so there lag and gradient both track the rate and the two are not separated; the departure is only at k >= 500, where the lag along g is weakly resolved. 1 seed, one schedule. Merged into THEORY.md this would stand as a rejection the data do not support (R-H9: a one-seed negative is a fact with caveats).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:69",
+   "problem": "Needed? and Lookups do not cite DF81 (the record of this run, whose Open (1) is this question, holding c/S, S, sigma^2 and rho_Q) or the REQUESTED bullet at bs_optimizer/knowledge/SUMMARY.md:123.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:45",
+   "problem": "MCOS.u1 was closed as a duplicate on the understanding that this note can take its limit: the SE of a omits the realisation noise of m along g, so the late positive past share (seen weakly at k = 500) and the factor 60 at k = 585 are less firm than written.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:60",
+   "problem": "The neighbouring holds are not named: OH2, OH3, OH5 (stay on hold) and CR56 (carried prior's alignment, held until BGPRIOR is DONE), which bears on the open why of the past gradients cancelling. When signed, the age-by-age measurement is a hold with triggers T1/T2 and needs a closed/INDEX.md line from the closed role.",
+   "must": false
+  }
+ ],
+ "job": "20261214-055413_MCOS.m1_audit_14c5",
+ "head": "b9e257f6",
+ "time": "2026-12-14T06:07:55",
+ "role": "closed"
+}
