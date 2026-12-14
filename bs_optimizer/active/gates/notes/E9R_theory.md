@@ -70,3 +70,37 @@ R-H8 PASS with note 2.
 3. The SVD cut (1e-10 σ_max) is below the Sylvester cut of _sylv (eps n^2 on eigenvalues, about 7e-7 in singular value). A direction between the two would be removed by P_∞ and never by the rounds, and the residual check would not see it. If the printed smallest kept singular value is below 1e-6 σ_max, e_r has a floor and the row is to be read with that.
 4. Correction to round 1: "e_6 at θ_150 on m is at least 1.34e-3" holds for P_full only (F23's projector). It is not a bound for P_mu, which has no θ_S term.
 P7i2 request (round 1's non-blocking point stands): 50 rounds is not shown to be the limit; ask for the converged projection.
+
+# E9R: theory audit, round 3 (dispatcher fork of the theory expert, job 20261214-020736_E9R_audit_4ced, HEAD 58d89ac)
+Contract: bs_optimizer/active/inbox/2026-12-14_E9R.md, contract_md5 137c7da16cf97b1633e34942b2129e7a (md5sum checked). Scored on the whole contract. No signature line: the verdict goes in the job's record.
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- L191 (§8): "Anything about more than one step or about the final loss."
+- Obeyed: the 6 rounds are a labelled truncation and P_∞ is the limit object; δ is P7i2's solve setting read back; nothing is claimed about the best step, R or training.
+
+VERDICT: PASS (no must finding; four non-blocking notes)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E9R.md | that residual is at least the share of P_6 m in null(G_D) [exact: G_D u lies in range(G_D)]
+QUOTE: bs_optimizer/theory/THEORY.md | every installed caller is cross-entropy only, and a squared-error use must drop those two terms first.
+
+## Changed text since round 2 (md5 88d141ac), checked
+- q1.r1 caller row and paragraph (L36, L38). The bound is correct: with Π the projector onto range(G_D) and r = G_D u + P_6 m, (I − Π) r = (I − Π) P_6 m for every u, so |r| ≥ |(I − Π) P_6 m| [exact; in float32 up to rounding]. It bounds the leftover from above by the residual, not the reverse, and the contract claims no more.
+- bench/q1r1_parts.py (md5 08d00e330905c9ba1e2d3db11f290a84): L137-L148 lin_proj has no hb removal and only the dim-1 head removal (bench/d1_scale.py lin_proj has hb and both head removals); L186-L191 six rounds; L376-L384 prints the true residual and marks it above CG_ACCEPT = 0.2; L404 mP = project(m); L274-L279 saves θ and the optimizer state.
+- Under P_mu the removals q1.r1 drops are on hb and head, which the Muon mask excludes, so the D1 rows are unaffected by the difference.
+- L76-L77: items 2 and 3 are routed.
+
+## R rows
+R-H0p PASS (first, whole contract): the end states choose a code action; no theory object is offered as a design choice; 0.01 is labelled a chosen criterion; rounds are a truncation with the limit solved; no optimizer is a bar.
+R-H0a PASS: THEORY.md §2.8 (L204-L207) states the null directions and the truncation and gives no error bound. R-H00 PASS: named decision (d1_ehat at 6 rounds or revised), about 10 CPU min.
+R-H1 PASS. R-H1b PASS: q1.r1 lines above; the D1 lines as traced in round 2 (d1_scale.py md5 ac3bb8cf unchanged).
+R-H2 N/A. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS: rounds swept, SVD cut stated. R-H6 PASS. R-H7 PASS. R-H8 PASS with note 2. R-H11 PASS: 1 seed, CE, two states, preliminary. R-H14 PASS: a revision that answers the findings.
+
+## Non-blocking notes
+1. q1.r1's GPU run has started since this revision was written (seed 6, $SCRATCH/hn_logs/bso_q1r1/s6/run.log, start 2026-12-14T10:07:03+00:00, seen 02:09 local, run incomplete): "only its CPU smoke has run" (L36) is out of date. At the first state logged, corner c on P_6 m has true residual 2.83 after 250 iterations, marked not a G+ solve; corner d on g_D has 0.143. The log does not show how much of c's residual is null content: a large residual does not imply a large leftover (the bound above runs one way). The q1.r1 request under Left open (distance of P_6 m to P_∞ m from the saved states) is the measurement that separates the two, and q1.r1's owner should have it before reading c.
+2. The predictions state no basis (facts F23 and P7i2's depth columns; theory gives only e_r non-increasing, so the ratio is at most 1). Carried from round 2.
+3. The SVD cut (1e-10 σ_max) is below the Sylvester cut of _sylv (about 7e-7 in singular value). If the printed smallest kept singular value is below 1e-6 σ_max, e_r has a floor and the row is to be read with that. Carried from round 2.
+4. The P7i2 request still asks for 50 rounds; 50 is not shown to be the limit, so the converged projection is the better ask. Carried from round 2.
+
+## Theory file (owed, not part of this audit)
+THEORY.md §2.8's "every installed caller is cross-entropy only" no longer holds: q1r1_parts.py is a squared-error caller. It drops the two removals, as §2.8 requires, so the rule stands and only the inventory sentence needs the edit (a theory merge job).
