@@ -1,0 +1,21 @@
+{
+ "task": "S5COMMON",
+ "diff_md5": "1af4b3103cf3ca932f857812f1611357",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/S5COMMON/code_r01/s5c_readout.py:694",
+   "problem": "Wording: the per-half PAIR lines lack the row tag and the D6 label, and the D3 RECORD and D4 A3 - A1 lines lack the row tag, although the contract says every row carries the 1-seed preliminary label. Each pair's OUTCOME line and the labels field of results.json carry them.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/S5COMMON/code_r01/s5c_readout.py:413",
+   "problem": "A non-finite or non-positive rho_32 for D3 still stops the whole readout with exit 8, although it is now only a record that enters no score. The stop is loud and no wrong value is read.",
+   "must": false
+  }
+ ],
+ "job": "20261214-031726_S5COMMON_code_review_f36d",
+ "head": "3ffc96e",
+ "time": "2026-12-14T03:23:53",
+ "role": "code"
+}
