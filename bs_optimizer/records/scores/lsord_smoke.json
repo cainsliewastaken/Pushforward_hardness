@@ -1,0 +1,9 @@
+{
+ "run": "lsord_smoke",
+ "not_scorable": "CPU smoke (1 state, 2 batches, F 64, no verdict): checks E1-E3 passed; no prediction names lsord_smoke, and the task's eight predictions belong to lsord_mse and lsord_ce",
+ "predictions": [],
+ "job": "20261214-023352_LSORD_score_judgement_e366",
+ "head": "0f4d18a",
+ "time": "2026-12-14T02:36:45",
+ "task": "LSORD"
+}
