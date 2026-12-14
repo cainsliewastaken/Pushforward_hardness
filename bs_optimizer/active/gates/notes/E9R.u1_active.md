@@ -44,3 +44,21 @@ Non-blocking
 
 Rows: R-H00 PASS. R-H0a-c PASS (Needed? present; not tried). R-H5 PASS (DF66, F23, pool, states, Limit cited; notes 2, 3). R-H6 N/A (no design; identity exact; 1/2 and 0.1 disclosed as chosen criteria). R-H8 PASS (numeric, labelled judgement; cost stated). R-H10 PASS (login GPU, unbilled). R-H13 N/A to the text (run time). R-H14 PASS (revision with changed content). R-S3 PASS.
 ROW: PASS
+
+## Re-audit of the second revision (dispatcher fork, job 20261214-025439_E9R.u1_audit_2588, HEAD 0ab91a8)
+Contract md5 7b1521196bc33240d55b27c57a2fd072 (md5sum checked), diffed against b769b2bc (2ec4003..5ecdc16: decision L5, stop condition L8, verification 6 L48, the end-state prediction L54). The unchanged text was passed above.
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | or a gap reversed at both states (recorded as reversed; the why stays open)
+
+Changed text
+- L8 classes each state present / reversed / none at +-0.1, then (d) both none, (e) classes unequal, (f) both reversed, else both present: (a), (b) or (c) by the size of C. Exhaustive and exclusive. L5 names the matching record for each.
+- (d) now needs |gap| < 0.1 at both states, so "a product of the stand-in g" is recorded only where the real batch gradient removes the gap at both. Verification 3 ties SOAP's s and the Muon past part to DF66's rows, so that reading holds. This closes my non-blocking note 1 and the closed role's M1.
+- L54 and L48 follow the new states; probabilities still sum to 100%.
+
+Non-blocking
+1. L5 with L8 (c): C can be empty because one factor carries at theta_150 and a different one at theta_500. The fact should then name the carrier per state (all differences are printed), not call it one several-factor difference.
+2. L33 still says the difference of the two lambdas is not known, against L54's debug values; DF20's states are not listed as reused.
+3. Lookups names no products (paths of the saved per-call weights, block gradients and batches of both arms; planned ASSETS rows).
+
+Rows: R-H00 PASS (decision, precision, effort, stop condition). R-H0a-c PASS (Needed? unchanged; not tried). R-H5 PASS (notes 2, 3). R-H6 N/A (no design; identity exact; 1/2 and 0.1 stated as chosen criteria). R-H8 PASS. R-H10 PASS (login GPU, unbilled). R-H11 PASS. R-H13 N/A to the text (bench/e9ru1_mem.py still to be written and reviewed). R-H14 PASS (changed content answering a finding). R-S3 PASS.
+ROW: PASS
