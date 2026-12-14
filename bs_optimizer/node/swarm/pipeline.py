@@ -195,8 +195,10 @@ def _contract(t, rec, job):
         t["run_requires"] = [r for r in t.get("run_requires") or [] if not r.get("hold")]
     t.update(contract=rec["contract"], plan=[r["label"] for r in rec["runs"]], run_specs={r["label"]: r for r in rec["runs"]},
              no_run=(rec.get("no_run") or None) if not rec["runs"] else None)
-    if not rec["needs_code"] and t.get("code") and not t.get("installed"):
-        t["code"] = False           # 2026-12-14 (BENCH.f1): a later text with no code clears a draft's code flag
+    if not rec["needs_code"] and t.get("code") and (not t.get("installed") or t["no_run"]):
+        # 2026-12-14 (BENCH.f1): a later text with no code clears a draft's code flag; (A1, request 3f2a) so does a
+        # no_run text on a task whose code is installed: no run is made, so no code round is due
+        t["code"] = False
         t["needed"] = [r for r in t.get("needed") or [] if r != "code"]
     if rec["needs_code"] and not t.get("code"):
         t["code"] = True

@@ -332,6 +332,13 @@ _sj = P.job_for_debt("PIPE-stopped-SPX")
 T.ok(any("exited 3" in x for x in P.run_gate(K.load("SPX"), "spb")) and any(r[1] == "PIPE-stopped-SPX" for r in _o)
      and _sj and _sj["kind"] == "revise" and _sj["source"] == "records:stopped:SPX:spa", "stopped plan: gate refuses spb, one revise job")
 _sp = K.load("SPX"); _sp["state"] = "CLOSED"; K.save(_sp)
+# a no_run text on a task with installed code clears the code flag (A1, 3f2a)
+w("bs_optimizer/active/inbox/NRI.md", "no run\n"); _env.commit("nri")
+_ia = K.new("NRI"); _ia.update(state="CODE", kind="experiment", code=True, installed="x" * 32, needed=["closed", "theory", "knowledge", "active", "code"],
+                               contract="bs_optimizer/active/inbox/NRI.md", md5="e" * 32, runs={}, plan=[], blocked_on=[]); K.save(_ia)
+P._contract(_ia, {"contract": "bs_optimizer/active/inbox/NRI.md", "runs": [], "needs_code": False, "no_run": "$SCRATCH/x.log"}, {"id": "t-nri", "kind": "revise"})
+T.ok(_ia.get("code") is False and "code" not in _ia["needed"] and _ia.get("no_run"), "no_run on an installed task: code flag cleared (%s %s)" % (_ia.get("code"), _ia["needed"]))
+_ia["state"] = "CLOSED"; K.save(_ia)
 # BENCH.f3 (b): only GATE= / RUNQ_LOCK= before runq.sh
 _ok = dict(RA, label="rq_a", command="GATE=X ./runq.sh rq_a env YDEV=cuda ./run.sh")
 _bad = dict(RA, label="rq_b", command="YDEV=cuda GATE=X ./runq.sh rq_b ./run.sh")
