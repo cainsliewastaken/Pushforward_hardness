@@ -1,0 +1,41 @@
+{
+ "task": "E6S.u1",
+ "contract_md5": "ff77d45eda8c0fe86c990c9c2c543db3",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:50",
+   "problem": "'r_M' covers two ratios. L17 cites Proposition 5.10's r (r0 = noise / signal), while DF89 and section 4 use rm (noise about the prior). The unweighted stand-in is within a factor 2 for rm only; for r0 the log gives I/M = 2.15 at a1 k100 and 2.12 at a2 k60. State 'rm (noise-to-prior); not for r0'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:62",
+   "problem": "The code commit of the run behind the numbers is not named (1eb9c091; bench/e6s.py md5 0fa29e91, fact DF89) (R-H12).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:34",
+   "problem": "'At all five states' is not five independent readings: the states share the fresh batches and pool halves (DF89). Say so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:23",
+   "problem": "A Gauss-Newton form is called 'curvature' of H (R-S1, soft).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:53",
+   "problem": "'No number is claimed before e6s_mse' is out of date: e6s_mse has run (rm P/M 3.517 and 1.127; rules 1 and 2 as on CE, so revive T2 is not met). Its knowledge fact is still owed by the knowledge fact job.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.md:36",
+   "problem": "The [open] why is covered by neither T1 nor T2. Record it as declined because no decision reads it (r is read in M). The knowledge/SUMMARY.md bullet ending 'COVERED: E6S' is to be restated by the knowledge role at the merge.",
+   "must": false
+  }
+ ],
+ "job": "20261214-070824_E6S.u1_audit_ea78",
+ "head": "ee43e8e3",
+ "time": "2026-12-14T10:34:25",
+ "role": "knowledge"
+}
