@@ -1,0 +1,32 @@
+{
+ "task": "A1.u2",
+ "contract_md5": "1ef52b25e772daa76cf6324838f5a631",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "Branch (C) drops the class from DERIV's candidates on one seed, CE and an older-weights gradient; state it as preliminary and not a closure, and name what reopens it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:74",
+   "problem": "Lookups and the R-H0c answer (line 20) name no nearest entry; add OH4 (other object, revive trigger not fired) and A1.u1 (sister difference).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "'64 times the set' is wrong: 1024 sequences is 32 times set O's 32.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:47",
+   "problem": "On 'unresolved', DF78 difference 2 stays unexplained; it should remain covered (on hold, with what would settle it).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-055035_A1.u2_audit_25ff",
+ "head": "f47409a4",
+ "time": "2026-12-14T05:55:31",
+ "role": "closed"
+}
