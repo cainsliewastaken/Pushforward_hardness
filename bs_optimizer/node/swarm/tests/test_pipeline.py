@@ -164,4 +164,11 @@ mg = K.new("PM"); mg.update(state="DRAFTED", blocked_on=[]); K.save(mg)
 debt_to_jobs()
 T.ok(not [j for j in Q.jobs(None, "pending") if j["task"] == "PM"] and any("PIPE-contract-PM" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))),
      "DRAFTED with no contract: owner item, no job")
+# a superseded job does not count: its row makes the job again (template change, 2026-12-13)
+sp = K.new("PS"); sp.update(kind="experiment", blocked_on=[]); K.save(sp)
+debt_to_jobs()
+j0 = pend("records:task:PS")[0]
+Q.move(j0, "pending", "done", "superseded", result={"state": "superseded"})
+debt_to_jobs()
+T.ok(len(pend("records:task:PS")) == 1, "a superseded job is made again by its row")
 T.done()

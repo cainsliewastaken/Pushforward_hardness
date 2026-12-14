@@ -55,6 +55,8 @@ def open_sources():
     out = {}
     for st in ("pending", "running", "held", "done", "failed"):
         for j in Q.jobs(None, st):
+            if (j.get("result") or {}).get("state") == "superseded":
+                continue        # a superseded job does not count as the source's job (as runrec._job_index)
             out.setdefault(j["source"], []).append((st, j))
     return out
 
