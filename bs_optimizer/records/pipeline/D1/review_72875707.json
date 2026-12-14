@@ -1,0 +1,26 @@
+{
+ "task": "D1",
+ "diff_md5": "7287570757f6874be512a48a2e68d174",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/e9ru1_mem.py:33",
+   "problem": "Install order: e9ru1_mem (E9R.u1, not yet run, waiting for lane 0) pins d1_scale.py ac3bb8cf; installing D1's d1_scale.py 850e0f11 first halts that run. Install D1 code_r02 only after e9ru1_mem has ended. The install job does not guarantee this order.",
+   "must": false
+  },
+  {
+   "source": "held/D1/code_r02/d1_scale.py:841",
+   "problem": "DirectProj P (about 0.37 GB of float64 bases on the GPU) stays alive through the CG solves; del P after the four right-hand sides would free it.",
+   "must": false
+  },
+  {
+   "source": "held/D1/code_r02/d1_scale.py:4",
+   "problem": "Wording: the docstring and the PRED print line still cite rev 2.7 / rev 2.6 contract line numbers.",
+   "must": false
+  }
+ ],
+ "job": "20261214-044821_D1_code_review_f771",
+ "head": "c900197",
+ "time": "2026-12-14T04:52:32",
+ "role": "code"
+}
