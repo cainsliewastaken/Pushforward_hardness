@@ -1,0 +1,18 @@
+{
+ "task": "MCOS",
+ "dir": "held/MCOS/code_r02/",
+ "install": [
+  {
+   "file": "mcos.py",
+   "to": "bs_optimizer/bench/mcos.py"
+  },
+  {
+   "file": "run_mcos.sh",
+   "to": "bs_optimizer/bench/run_mcos.sh"
+  }
+ ],
+ "job": "20261214-023809_MCOS_code_a394",
+ "head": "7206177",
+ "time": "2026-12-14T02:41:40",
+ "role": "code"
+}
