@@ -1,0 +1,44 @@
+{
+ "task": "Tb.u7",
+ "contract": "bs_optimizer/theory/inbox/Tb.u7.md",
+ "decision": {
+  "next": "whether the SOAP/Muon MSE line-scale difference calls for a measurement or a design change (schedule factor or per-optimizer correction on a design's scale), or none; result: none",
+  "precision": "sign of (rate used - line-optimal rate) at the compared states; levels to a factor 1.5",
+  "effort": "small",
+  "effort_why": "arithmetic on the saved diag json and DF71; CPU, seconds",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:665",
+    "bs_optimizer/theory/THEORY.md:874"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F3.md:6",
+    "bs_optimizer/knowledge/facts/DF71.md:34"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:24"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_diag/mse-soap-0.01.json",
+ "job": "20261214-035141_Tb.u7_draft_afd3",
+ "head": "2b5d5fc",
+ "time": "2026-12-14T03:55:20",
+ "role": "theory"
+}
