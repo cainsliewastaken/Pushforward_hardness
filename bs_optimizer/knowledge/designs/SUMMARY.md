@@ -75,6 +75,7 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 
 - The installed 6-round E9 projection is up to 0.0108678 from its limit on D1's right-hand sides (SOAP's m at CE θ_150), with e_12/e_6 = 0.754, so the remedy is a direct projection, not more rounds (1 seed, two states, preliminary) [DF66].
 - On MSE (seed 6, 7 states, preliminary) the known null set removed by a direct solve still leaves corner c unsolved at 7 of 7 states; the largest δ6 = |P6m − P∞m|/|P∞m| is 0.00885, and κ of m and g_D is larger in the failing SOAP run than in the fine run at 3 of 3 matched calls [DF92].
+- On MSE at seed 7 (10 states, preliminary) the failing SOAP run's own step lowers the scoring set less than the fine run's at 4 of 5 matched calls, s_A is at least 1 at 9 of 10 states, and corner c is unsolved at 10 of 10 [DF99].
 
 ## Published Muon's step split by group (Tb; full size on CE, smoke on MSE)
 
