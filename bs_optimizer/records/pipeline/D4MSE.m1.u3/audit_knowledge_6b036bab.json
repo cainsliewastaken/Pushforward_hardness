@@ -1,0 +1,31 @@
+{
+ "task": "D4MSE.m1.u3",
+ "contract_md5": "6b036bab0ed3dc6ac5a5575f57815d0f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:25",
+   "problem": "A2's pooled gain is one value per tensor (20 tensors), not one gain for all tensors (bench/d4_onestep.py L1213-L1214 and L1373; onestep_mse_r1/results.json has 20 A2 gains per batch, batch means 0.114-0.608 at k = 500). A2 is therefore not in the subspace z = (s, sg*1), so item 2's family inclusion says nothing about these arms, the L26 'not of the two families' is wrong, and T2 (L37) compares 'both families' where there is one. Fix: state A2 as per-tensor pooled gains, drop the inclusion, and reword T2 as a comparison of the two gain targets, each at its own scale.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:25",
+   "problem": "Item 2 takes gains common to the batches, but the arms' gains are leave-one-batch-out per batch.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:31",
+   "problem": "'Positive beyond 2 SE at all four states' includes k = 150, where all 64 A3s batches and 31 A2s batches are 'left R or unclassified' (DF93 scales table); label it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:33",
+   "problem": "On merge, DF93 open item (1) and its line in knowledge/designs/SUMMARY.md should also say that no measurement is run now, with revive triggers T1-T3. DF93 and DF80 also need to say that 'pooled' means per tensor (owed by the knowledge role).",
+   "must": false
+  }
+ ],
+ "job": "20261214-104558_D4MSE.m1.u3_audit_2439",
+ "head": "11869a0e",
+ "time": "2026-12-14T10:58:20",
+ "role": "knowledge"
+}
