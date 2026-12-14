@@ -1,0 +1,50 @@
+{
+ "task": "CAPEST",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md",
+ "decision": {
+  "next": "for CE, which cap estimator the next design contracts carry per direction family, and the c_R that DERIV S4 puts in those candidates' totals",
+  "precision": "factor 2 on rho either way at every point read, no rounding",
+  "effort": "small",
+  "effort_why": "one CPU readout of 80 saved records, one note and its audits",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:656",
+    "bs_optimizer/theory/THEORY.md:538"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F21.md:9"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/closed/SUMMARY.md:36"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [
+  {
+   "label": "CAPEST_split",
+   "command": "mkdir -p $SCRATCH/hn_logs/bso_CAPEST && shifter --image=nersc/pytorch:26.01.01 python -c 'import json,sys,statistics as S;H=sys.argv[1];R=[json.loads(l) for a in (\"ce\",\"mse\") for l in open(H+\"/bso_P1_rough/\"+a+\"/points.jsonl\")];G=sorted({(r[\"loss\"],r[\"dir\"]) for r in R});G+=[(a,\"all\") for a in (\"ce\",\"mse\")];sel=lambda a,d:[r for r in R if r[\"loss\"]==a and d in (r[\"dir\"],\"all\")];[print(a,d,c,\"n\",len(v),\"median\",round(S.median(v),3),\"min\",round(min(v),3),\"max\",round(max(v),3),\"below0.5\",sum(x<0.5 for x in v),\"above2\",sum(x>2 for x in v)) for a,d in G for c in (\"rlin\",\"k24\") for v in [[r[\"ratio\"][c] for r in sel(a,d) if r[\"ratio\"][c] is not None]]];[print(\"OUT\",r[\"loss\"],r[\"dir\"],r[\"state\"],r[\"j\"],r[\"ratio\"][\"rlin\"],1/r[\"r_lin\"],r[\"ref\"][\"rho32\"]) for r in R if r[\"ratio\"][\"rlin\"] is not None and not 0.5<=r[\"ratio\"][\"rlin\"]<=2];[print(a,d,\"unit_step_disagree\",sum((1/r[\"r_lin\"]>1)!=(r[\"ref\"][\"rho32\"]>1) for r in sel(a,d))) for a,d in G]' $SCRATCH/hn_logs > $SCRATCH/hn_logs/bso_CAPEST/split.txt",
+   "minutes": 1,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-005226_CAPEST_draft_a146",
+ "head": "3101576",
+ "time": "2026-12-14T01:01:55",
+ "role": "active"
+}
