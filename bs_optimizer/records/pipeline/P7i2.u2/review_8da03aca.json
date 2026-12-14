@@ -1,0 +1,21 @@
+{
+ "task": "P7i2.u2",
+ "diff_md5": "8da03aca7ae1ff2fc86ac4be2d234345",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:60",
+   "problem": "code_r03 is byte-identical to code_r02 (only the MD5SUMS line order differs) and the condition of review finding code.1 is still unmet. The contract builds on P7i2.m1's installed code, but P7i2.m1 is CODE_PASS, not installed and not run, and P7i2.u2 has blocked_on [] and run_requires []. A PASS would install these files before P7i2.m1's runs, so run_gate refuses both as 'installed file changed since install' (no code consumes the RESIGN line), and this task's own gate needs p7i2m1_dproj's output. It also replaces p7i2.py, p7i2_unit.py and run_p7i2.sh installed by P7i2, which is under revision after its t6 exit 5. Set blocked_on until P7i2.m1 is DONE and P7i2 has no run left using those files, then resubmit unchanged, or rebase if either task's code changed.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:11",
+   "problem": "run_requires is empty: add P7i2.m1 at DONE, or p7i2u2_solve_k500 can be launched before p7i2m1_dproj has ended, be refused by the gate and use up its label.",
+   "must": false
+  }
+ ],
+ "job": "20261214-050009_P7i2.u2_code_review_5be7",
+ "head": "2675d5b",
+ "time": "2026-12-14T05:03:55",
+ "role": "code"
+}
