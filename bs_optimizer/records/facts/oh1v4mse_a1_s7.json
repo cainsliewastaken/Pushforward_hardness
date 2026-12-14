@@ -1,0 +1,13 @@
+{
+ "item": "oh1v4mse_a1_s7",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "600-step arm hit its 2841 s timeout (exit 124) before any step reading; no mse_s7_a1.json, so nothing was measured",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-030719_OH1v4MSE_fact_3b9e",
+ "head": "8524404",
+ "time": "2026-12-14T03:23:52",
+ "task": "OH1v4MSE"
+}
