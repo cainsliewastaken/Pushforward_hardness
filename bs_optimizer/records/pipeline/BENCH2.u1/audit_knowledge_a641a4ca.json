@@ -1,0 +1,21 @@
+{
+ "task": "BENCH2.u1",
+ "contract_md5": "a641a4caa6480a4e8b9a172b403758c5",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BENCH2.u1.md:41",
+   "problem": "'No output on disk separates them' is too strong. bench2.py's s/step includes step 1 (L417-L431, L458). The 30-step SOAP lines (F24, F25) and 50-step lines (F26) give, if the GPU load was alike (not recorded for the 30-step runs): cls about 0.002-0.004 s/step plus a one-off of about 1.5 s, lm about 0.11-0.12 s/step plus 1.3-1.5 s, dyn about 0.037 s/step plus 0.5 s. So the ratios against Adam and Muon are 50-step averages that may carry a large one-off. The decision not to profile is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:68",
+   "problem": "Follow-up for the knowledge role, not a fault of the note: the Unexplained differences section has no bullet for F26's SOAP wall-time gap (R-H15), and F26 does not say that its s/step includes step 1.",
+   "must": false
+  }
+ ],
+ "job": "20261214-104749_BENCH2.u1_audit_e798",
+ "head": "8dcc01bb",
+ "time": "2026-12-14T11:00:30",
+ "role": "knowledge"
+}
