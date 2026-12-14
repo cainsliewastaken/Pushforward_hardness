@@ -375,3 +375,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_q1r1u3/s6/replay_r0.025.pt`, `replay_r0.03.pt` | published-SOAP replays: per call the weights θ_{t−1} and batch gradient g_t (row t−1 of `theta` and `g`), calls 1–97; replay equals F1c at the gate points | MSE, seed 6, rates 0.025 and 0.03, calls 1–97 | q1r1u3_s6_gpu | DF101 |
 | `$SCRATCH/hn_logs/bso_q1r1u3/s6/results.json` (+ log.txt) | per rate and call (22, 37, 52, 77, 97): s_p, s, the five factors, D̄ over q, k, v, o alone, d_t and null fraction by age, |N dS|/|dS|; per call the δ_f and end state | as above | q1r1u3_s6_gpu | DF101 |
+
+## Our designs, fact DF102 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_Tb/u1_ce/` (results.json; tensors/ d, u2, line_{d,mu,a,two}, F_seq_losses at k150 and k500) | slopes, GN and Hessian curvatures of Muon's step and group parts, per-aux-tensor parts, line optima, two-scale step; per-sequence F losses (tensor contents not opened for this row); no new parameter state | CE, seed 5, Muon lr_M 0.04 / aux 0.16, states 150, 500 | tbu1_ce | DF102 |
