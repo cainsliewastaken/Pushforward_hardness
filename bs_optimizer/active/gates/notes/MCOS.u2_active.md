@@ -19,3 +19,21 @@ Not must:
 W1. knowledge/SUMMARY.md:123 carries this question as REQUESTED R20; DF81.md:29 is the c/S row the table repeats. Neither is cited.
 W2 (L46). A step at its line minimum removes the gradient's component along that one direction only; it does not follow that the earlier gradients' components along the current gradient vanish. Say "along that step only". The reading stays labelled.
 W3 (merge text). "not a premise a design may take" reads as general; the saved states are one seed of one trajectory, and a is 0.48 at k = 585. Say "is not taken from these states".
+
+## 2026-12-14: active audit of MCOS.u2, revision (job 20261214-063458_MCOS.u2_audit_bc9e)
+
+Contract theory/inbox/MCOS.u2.md, contract_md5 41b3efac860dc42646c9953b6c4e6023, read whole. HEAD 9c0084cb.
+
+**Earlier findings.** M1 (sd of the past share), M2 (1 - C_j by the fundamental theorem) and W1-W3 are answered; so are the closed and knowledge musts.
+
+**Recomputed** (login node, read only; mcos_ce.log, ce_s5.json): sd(a) 0.033, 0.030, 0.031 and the past-share sd row (all six states); past share 2.4, 2.3, 2.6 sd below 0; SE(c)/S 0.002, 0.004, 0.006; |m|^2 - V and its 0.0009; S/19; seed-5 median s by band and the short counts 0, 2, 2. All reproduce (1 - 1/s for 305-395 is -0.48 from the unrounded median; the note prints -0.49).
+
+**VERDICT: BLOCK** (1 must). The decision (persistence not taken as a premise; no replay) stands.
+
+M1 (L23, L37, L54; R-S2, R-H6). m is built from the batch gradients used in training, g_hat_{k-j} = g(theta_{k-j}) + xi_{k-j}. theta_k depends on those batches, so xi_{k-j} . g(theta_k) is not mean zero for j >= 1 (THEORY Lemma 3.5(3), L277): a step built on xi_{k-j} moves the gradient, and the move correlates with that noise. So a = sum w_j C_j is not the expected c/S "over the batch noise at the realised states" (at fixed states the batches are fixed, not averaged over), and the negative past share is a reading of sum_{j>=1} w_j g_hat_{k-j} . g(theta_k), batch gradients, not of sum w_j C_j. "Some past gradients are reversed along it [exact, for the true values]" about the MEAN gradients therefore does not follow: the negative value can come wholly from the used batches' own noise, with every g(theta_{k-j}) . g(theta_k) >= 0. It goes into the closing record as read, and it names the cause of the difference wrongly. Fix: write c/S as sum w_j C_j plus the used-batch noise term (j >= 1), say the term is not mean zero and its size is open (Lemma 3.5(3)); state the sign as read for the used batch gradients only; drop the [exact] inference about past mean gradients here and in the Answer. What stays: m holds about 0.02 of g(theta_k) (measured), and a gradient that had not moved would give no such term, so persistence with a share near 1 stays excluded.
+
+R-H00 PASS. R-H0a PASS with W1. R-H0b PASS. R-H0c PASS (INDEX lines 17, 18, 20, 22, 30 checked). R-H5 PASS. R-H6 FAIL (M1). R-H8, R-H10, R-H13 N/A (no run). R-H14 PASS. R-S3 PASS.
+
+Not must:
+W1 (L17). THEORY.md:268 and :912 are stale: the Momentum bullet is L257, the more-than-one-step line L901.
+W2 (L48). The momentum window at k = 105 lies in steps 5-105, where the seed-5 median s is 1.0 (4 of 10 short), not in the 105-395 band; "reaches its line minimum" still covers it, "goes past" does not.
