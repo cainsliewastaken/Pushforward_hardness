@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.m1.u1",
+ "contract_md5": "7a42491677eb5c4f23afa6b4859ab688",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.m1.u1.md:20",
+   "problem": "R-H0c names A3 (Adam) as the nearest closed row. RUN.u3 (where a reference's rate sits against its line optimum along its own run, from saved output) is nearer, and Tb.u5, which took the same decision first and set trigger T1, is missing from Lookups (line 74).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.m1.u1.md:18",
+   "problem": "The cited theory/THEORY.md:690 and :905 (also line 68) have drifted; at df36769d the 'Not derived [open]' line is 691 and the open list's level line is 906.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.m1.u1.md:44",
+   "problem": "The table's A and C are fitted from each row's line optimum and decrease, not computed as -g.w and w'Hw as line 30 defines them. 'Grow by 2.2-2.6 times' holds for A and C only; per unit length a grows 1.9 times and h 1.2 times.",
+   "must": false
+  }
+ ],
+ "job": "20261214-062413_q1.r1.m1.u1_audit_de79",
+ "head": "c46e8854",
+ "time": "2026-12-14T06:36:24",
+ "role": "closed"
+}
