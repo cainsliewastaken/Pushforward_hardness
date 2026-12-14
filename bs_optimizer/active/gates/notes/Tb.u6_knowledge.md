@@ -94,3 +94,5 @@ QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | Assets reused: the Tb CE replay tens
 QUOTE: bs_optimizer/knowledge/ASSETS.md | saved published-Muon training states every 10 steps (0–600)
 
 VERDICT: PASS
+
+DONE: name difference 3 of records/facts/tb_ce.json in an Unexplained-differences bullet of knowledge/SUMMARY.md, covered by Tb.u6 | bs_optimizer/knowledge/SUMMARY.md:78
