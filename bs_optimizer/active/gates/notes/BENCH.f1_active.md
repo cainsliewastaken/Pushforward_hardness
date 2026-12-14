@@ -27,3 +27,37 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | can theory's predictio
 - It is not a must finding: blocking this contract would delay the install that removes the risk.
 
 ## VERDICT (active): pass
+
+---
+
+# BENCH.f1: active role audit, round on the revised text (job 20261214-012515_BENCH.f1_audit_9154, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md, md5 ccbebe82feaaf0be28630f87c805a938 (checked on disk).
+HEAD in the job text: c83f797; the branch has moved (b808a6a at this audit). Read only; nothing run on a GPU. This fork wrote only this file.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | tr Q_C/tr Q_Sigma in 0.015-0.06
+
+The text is now a record that the task is overtaken: no code, no run (needs_code false, runs []).
+
+## Checked against disk
+- $SCRATCH/hn_logs/node/done.txt L216: d4_onestep_ce_r26 exit 0, 01:10:17 to 01:17:37, login13 (7.3 min, as L19 says).
+- bench/d4_onestep.py md5 29675253 (unchanged, fix not installed). Traces are printed only for a non-PD M (L1276-1283). A folder with a results.json is refused (L1480-1481). M_full is at L1071.
+- onestep_r26/: results.json, x_groups_k<k>.pt, perseq_k<k>.pt, provenance.txt. No key for tr Q_C, tr Q_Sigma or M. The saved trC and trSigma_full are unweighted traces (L1040, L1046), not the G~+ G G~+ weighted Q_C and Q_Sigma, so the ratio is not recoverable from them.
+- D4_theory.md:421 holds the prediction; L561 scores it "not measured", cell check.
+- D4 contract: printed list at L22; run spec 35 min, 6144 MiB at L44.
+
+## Rows
+- R-H00 (first): no fail. The text names no decision and contracts no work ("none"), with effort small. This is the form theory's finding offered (record as overtaken); R-H00 guards against spending on work that decides nothing, and none is spent.
+- R-H0a-c and Needed?: PASS. Present; "not needed" follows from them. No asset or closed entry changes it.
+- R-H5: PASS. Lookups present; not a repeat.
+- R-H6: PASS. The why question (could the prediction be scored) is answered: no.
+- R-H8: PASS. No measurement claimed; the prediction stays neither hit nor miss.
+- R-H10, R-H13: N/A (no run, no code).
+- R-H14: PASS. New task; no earlier move.
+- R-S3: PASS. No work to duplicate.
+- Earlier findings: theory.1, theory.2, knowledge.1-3 are answered (L4-8, L12-13, L17-19). closed.1 and active.1 (hold the run) are moot: the run has ended. My earlier ruling that the run waits for the install was not applied.
+
+## For the D4MSE audit and code (not a finding on this text)
+- L23 "No such run is contracted now" was true at the revision (01:25) but D4MSE was drafted at 01:46 (acbdccd) and runs bench/d4_onestep.py (d4mse_onestep_s5, own label and folder). L23's condition therefore applies to it: print and save tr Q_C, tr Q_Sigma and M at every state (directly after M_full). D4 rev 2.8 L22, which D4MSE applies unchanged, already lists both traces as printed per state. D4MSE's "Differences" and code list do not name this; its revision or code audit should.
+
+## VERDICT (active): pass
