@@ -359,3 +359,42 @@ OWED: TF32POOL-F3 only if d1_repro stops with REPLAY DOES NOT REPRODUCE, set the
 OWED: TF32POOL-F4 d1_scale.py ends a GPU smoke without YPOOL_MD5 in a stop line or refuses it, not in a ValueError traceback | D1 | FOLLOW: none
 OWED: TF32POOL-F5 print the 1e-4 nat floor as a placeholder with a "verdict without floor" column, indeterminate where the two differ, in d1_scale.py and s5c_readout.py | code | FOLLOW: none
 OWED: TF32POOL-F6 d4_onestep.py e12_resolve applies the floor on the positive side only, as E12 (d) does, in D4's restage | D4 | FOLLOW: none
+
+## Round 2 review of code_r02 (2026-12-14) — code expert dispatcher fork, job 20261214-012125_TF32POOL_code_review_d0c5
+No GPU, no install, nothing run on the bench. Bench md5s read at HEAD 5f9e383. Line numbers are the staged files'.
+
+### What is staged
+- `held/TF32POOL/code_r02/`: MD5SUMS md5 99336647d30c5d29ab6896d35d3fd668, `md5sum -c` OK on both files. s5c_readout.py 91facff1 and run_s5c.sh 27ec5d0f are byte for byte the files of round 1 (code_r01).
+- The live bench s5c_readout.py (7b10b604) and run_s5c.sh (b52b02c9) equal round 1's base/, so the install overwrites no later change.
+- Round 1's other files: bench/bso.py is 9b09d4b0 (installed, equal to the reviewed file). d1_scale.py and run_d1.sh belong to D1's own code round and are not in this set.
+
+### M1-M4 and contract S5COMMON rev 1.4 (md5 da7d0469, L35) against the staged diff
+- Pin: POOL_PIN 718b0b1b, used whenever DEV is not cpu. S5C_SMOKE_POOL_MD5 is refused outside a CPU smoke, and by run_s5c.sh L30 under GATE.
+- s5c_readout.py L269-L272: bso.make_pool_at(K, True, POOL_WANT). A mismatch prints the column-0 `POOL MD5 MISMATCH ... INVESTIGATE` and exits 8 before any overlap count or candidate reading (M2, M4).
+- s5c_readout.py L279-L283: the shadow xsep draws run at TF32 on, as d6.replay drew them (no flag set there). The flags are restored after; F, D, B, S stay at TF32 off (M3).
+- run_s5c.sh L31-L32 pins rev 1.4, L67 keeps the POOL MD5 and TF32 FLAGS lines in the provenance, L70 names the exit 8 cause.
+- R-H1: the pool hashed for the overlap stop is now the stream the states were trained on (bso.make_pool at K 600), checked by md5 rather than assumed.
+
+### Bench changes since round 1, against the reused imports
+- d4_onestep.py is now 14a855ac. Of the helpers this readout calls, two changed: per_tensor_grams gained AEs=None (without it the 5 returns are rev 2.2's), and e12_resolve now applies the 1e-4 floor on the positive side only. The second changes only the printed resolvability label (s5c_readout.py L616), which no decision line reads; it now matches E12 (d).
+- bso.py is the reviewed file. d6_onestep.py is 3798cd92, the md5 the replay provenance records, so run_s5c.sh L47-L48 accepts the saved replay directory.
+
+### CPU smoke evidence
+- Read from held/TF32POOL/review_r02_d0c5 (an earlier attempt of this job; not rerun here), staged files in a scratch clone: ok/ ends `S5C DONE`, `PROVENANCE UNCHANGED`, `S5C OK`, every overlap count 0; mism/ (forced wrong md5) prints the MISMATCH line, exits 8 and prints no PAIR line.
+- That clone held d4_onestep.py 29675253, before the D4.u2 install (f1bb815). Its diff to 14a855ac adds only the YD4DUMP option and a save inside d4's own one_state, which the readout does not call.
+
+### Not checked
+- The GPU pool md5 under the installed bso.py: no run log read here shows it. A wrong pin would stop s5c_readout13_ce_s5 with exit 8 before any reading.
+- S5COMMON's launch record (no run specs) is outside this diff.
+- Order for whoever installs D6 code_r50: run_s5c.sh refuses the saved replay once d6_onestep.py changes, so s5c_readout13_ce_s5 comes first.
+
+### Findings (none a must)
+- TF32POOL-F2 stays owed: s5c_readout.py L519 still prints "different trajectory" for a held-out evaluated at TF32 off. It gates nothing, and the reading rule above applies to the knowledge record. This restage keeps round 1's bytes, so the fix goes to the next code change of the file.
+- TF32POOL-F5 stays owed for this file: L616 records resolvability without the placeholder mark or a verdict without floor.
+- Wording: L571 still logs "rev 1.3" while the wrapper logs rev 1.4; run_s5c.sh L67 does not keep the time-stamped `SETS:` overlap line (round 1's item).
+- F6 is done in the installed d4_onestep.py:
+
+DONE: TF32POOL-F6 d4_onestep.py e12_resolve applies the floor on the positive side only, as E12 (d) does, in D4's restage | bs_optimizer/bench/d4_onestep.py:727
+
+Verdict on code_r02: PASS.
+CODE: PASS
