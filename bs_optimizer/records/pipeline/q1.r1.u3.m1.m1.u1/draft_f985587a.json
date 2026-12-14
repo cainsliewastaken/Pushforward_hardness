@@ -1,0 +1,48 @@
+{
+ "task": "q1.r1.u3.m1.m1.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u3.m1.m1.u1.md",
+ "decision": {
+  "next": "what the next why on the failing run's smaller q,k displacement studies: q,k step length, cancellation of successive q,k steps, the q,k weight norm, or which past gradients are large and on q,k; if the calls disagree, no single cause is passed on",
+  "precision": "exact log split of D^2 of the q,k blocks into five factors at calls 22, 52, 97; a factor carries a call if its failing-fine log ratio is below half the total; 1 seed",
+  "effort": "small",
+  "effort_why": "one new CPU script over two saved replays; no training or network pass; under a minute on a login node",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:311"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF116.md:15",
+    "bs_optimizer/knowledge/facts/DF112.md:19"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3m1m1u1_s6_cpu",
+   "command": "env CUDA_VISIBLE_DEVICES= shifter --image=nersc/pytorch:26.01.01 python -u q1r1u3m1m1u1_d2.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --blocks /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1u1/s6 --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1m1u1/s6",
+   "minutes": 1,
+   "mem_mib": 2000,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-130319_q1.r1.u3.m1.m1.u1_draft_a7df",
+ "head": "22202125",
+ "time": "2026-12-14T13:11:10",
+ "role": "theory"
+}
