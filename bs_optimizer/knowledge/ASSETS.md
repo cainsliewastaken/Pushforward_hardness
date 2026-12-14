@@ -97,6 +97,7 @@ No saved weights or optimizer states (θ_k files) are recorded in the Adam and M
 | `$SCRATCH/hn_logs/bso_MSEgap_A/` (summary_gap_s5.txt) | arm A trajectory and end/floor; schedule check | MSE, seed 5, 600 steps | msegap_A_s5_try3 | DF26, DF37 |
 | `$SCRATCH/hn_logs/bso_P7r5_item2/` (item2.log) | readings: lagged solve residuals and r(L) | CE, seed 5, rate 0.025, k = 400, 500, 550 | p7r5_item2 | DF27 |
 | `$SCRATCH/hn_logs/bso_Tb/smoke_ce/` (results.json, s150.log, replay.log) | smoke readings: group norms, s = 1 decreases and shares, line optima, ray residuals | CE, seed 5, Muon lr_M 0.04 / aux 0.16, state 150 (smoke sizes) | tb_smoke_ce | DF28 |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_mse/` (replay/results.json, s150/results.json, s150.log, replay.log, provenance.txt; s150/tensors: d, g_D, r_μ, r_a, line and F per-sequence loss files; replay/tensors: θ_150/151/300/301/500/501) | smoke readings at state 150: group norms, s = 1 decreases and shares, line optima, ray residuals; saved Muon step, set-D gradient and rays | MSE, seed 5, Muon lr_M 0.04 / aux 0.08 (smoke sizes) | tb_smoke_mse | DF65 |
 | MF3's json `ce_s5_l0.04.json` and MF3 saved states 150/300/500 (folder not stated in the fact) | Muon reference trajectory (held-out hl) and saved states used as replay reference by Tb | CE, seed 5, lr_M 0.04, states 150, 300, 500 | MF3 (producer); consumed by tb_smoke_ce | DF28 |
 | `grid_mse/grid_k100.json` (BESTGAIN; folder not stated in the fact) | grid of J̄(g) per batch-mean at MSE k = 100 (J(0.1) − J(1.0) = 0.47740); reference for BGPRIOR's SCALE CHECK and near-readout PREDICT lines | MSE, seed 5, k = 100 | BESTGAIN grid | DF33, DF34 |
 | grid_ce s5 (BESTGAIN; path not stated) | J̄(g) means only (per-batch J table not saved) | CE, seed 5 | BESTGAIN grid | DF38 (entry 4) |
@@ -195,6 +196,12 @@ Rows: every saved state file under the run folders above. Columns: path | conten
 | `$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay/tensors/theta_301.pt` | weights only (20 tensors) |
 | `$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay/tensors/theta_500.pt` | weights only (20 tensors) |
 | `$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay/tensors/theta_501.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay/tensors/theta_150.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay/tensors/theta_151.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay/tensors/theta_300.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay/tensors/theta_301.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay/tensors/theta_500.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay/tensors/theta_501.pt` | weights only (20 tensors) |
 
 ## Planned: products of approved or pending contracts that have not run yet
 
@@ -220,7 +227,6 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_BGPRIOR/grid_ce_a2/` | gain grid J̄(g) per state, per-batch η̂* and ρ̂₃₂ | CE, seed 5, OH1 v4 arm 2, k = 60, 100 | bgprior_grid_ce_a2 | planned: `2026-12-01_1330_active-admin-am4_BGPRIOR-rev4.md` (BGPRIOR, pending audit) |
 | `$SCRATCH/hn_logs/bso_BGPRIOR/align/`, `align_mse/` | per state α, SE(α), cos_G; per batch c_a, c_b, cond(H), cap-set flags, J; gain contrasts | CE: arm 1 k = 60, 100, 300, arm 2 k = 60, 100; MSE: arm 1 k = 100, 300; seed 5 | bgprior_align, bgprior_align_mse | planned: BGPRIOR rev 4 |
 | `$SCRATCH/hn_logs/bso_BGPRIOR/states_mse_a2/`, `grid_mse_a2/` | saved state at k = 100 (replay of OH1 v4 MSE arm 2; keys as the BESTGAIN states) and its gain grid; conditional on part 1's outcome | MSE, seed 5, OH1 v4 arm 2, k = 100 | bgprior_replay_mse_a2, bgprior_grid_mse_a2 | planned (conditional): BGPRIOR rev 4 |
-| `$SCRATCH/hn_logs/bso_Tb/smoke_mse/` | smoke at one state: group norms of d, s = 1 shares, bind flags, solve residuals | MSE, Muon lr_M 0.04, aux 0.08, seed 5 | tb_smoke_mse | planned: `2026-11-30_T-b-muon-group-split-rev2.2.md` (Tb, approved) |
 | `$SCRATCH/hn_logs/bso_Tb/ce/`, `mse/` | s = 1 shares share_μ, share_a and interaction with bootstrap intervals, each part's s_line, bind flags, solve residuals; one 600-step replay checked against MF3 (saved tensors not stated; the smoke saved weights-only θ_150/151/300/301/500/501) | CE lr_M 0.04, aux 0.16; MSE lr_M 0.04, aux 0.08; seed 5; k = 150, 500 | tb_ce, tb_mse | planned: Tb rev 2.2 |
 | `$SCRATCH/hn_logs/bso_Tb/ce_k300/`, `mse_k300/` | the same at k = 300; only if the two states' shares differ by more than 20% | as above, k = 300 | tb_ce_k300, tb_mse_k300 | planned (conditional): Tb rev 2.2 |
 | paths not stated | harness; tuned references per problem (SOAP and Adam 5 rates × 3 seeds, Muon grids), timing lines; scout one-step measurements at 2 states per problem | CIFAR-100 (CE), FineWeb-Edu (CE), KS_var (MSE); K = 1000 | not stated | planned: `2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md` (BENCH2, pending audit) |

@@ -71,6 +71,7 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 ## Published Muon's step split by group (Tb, smoke only)
 
 - Smoke at state 150, CE (smoke sizes; not a T-b measurement), scored held: Muon's s = 1 step raised the smoke-F loss as an overshoot of a downhill direction (s = 1 is about 1.94 times d's line optimum; unresolved at smoke size), not an uphill direction and not the uphill-prior finding of DF1; share_μ and interaction/dec are ratios over a denominator that crosses zero and carry no meaning; both restricted rays were unconverged (residual 0.166 / 0.171); replay exact, NONFINITE 0; theory's gaps G1–G3 went to active [DF28].
+- Smoke at state 150, MSE (smoke sizes; not a T-b measurement; not yet scored): Muon's s = 1 step lowers the smoke-F loss (dec(d) 0.2268) but is longer than its line optimum (s_line 0.5822), the aux part likewise (0.5469) and the Muon part shorter (1.601); both restricted rays converged and are cap-set [DF65].
 
 ## Own-trajectory end losses (OH1 v4)
 
