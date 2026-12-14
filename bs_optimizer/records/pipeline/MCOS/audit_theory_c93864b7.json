@@ -1,0 +1,21 @@
+{
+ "task": "MCOS",
+ "contract_md5": "c93864b76ea171639b2dd23ba42f8197",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:53",
+   "problem": "Not blocking: V_M is an expected noise energy while E_M holds one realisation of m's noise. Print r_eff = (tr)^2/tr(.^2) of the group noise covariance in M from the stored tangents, to show how far one realisation can scatter against the factor-2 precision.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:46",
+   "problem": "Not blocking: the working tree holds an uncommitted change of H's seed (31097 to 31061, md5 9f7031ad) against the audited md5 c93864b7. Commit or revert it so that the contract and code md5s match what runs.",
+   "must": false
+  }
+ ],
+ "job": "20261214-000604_MCOS_audit_9887",
+ "head": "6d363c5",
+ "time": "2026-12-14T00:10:12",
+ "role": "theory"
+}
