@@ -1,0 +1,32 @@
+{
+ "task": "q1.r1.u2",
+ "contract_md5": "efc6907ead6ef3a022f0bcb83c0ac189",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:9",
+   "problem": "M1: the 'if not' branch says no MSE task reads c or d from 250-iteration CG, but the reading rule tests c only; d is solved at 5 of 7 states of seed 6 (DF68), q1.r1.u1 item 6 reads solved d, and banning c for all MSE tasks on 1 seed is a closure charter \u00a78 does not allow ('mixed' also falls into this branch). Fix: read no c or d only at states whose own true residual is above 0.2 (q1.r1's rule); a G+ corner there needs its own solver contract.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:67",
+   "problem": "W1: Lookups omit the nearest earlier run, held/P2/CODE_AUDIT.md (CG 250 on 6-round null-projected m, CE, 1 seed: residual 1.98 to 0.93 and 0.73 to 0.57, projection helped but did not solve).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:65",
+   "problem": "W2: q1.r1.u3 works on the null part of the same m at the same states and needs the same direct squared-error projection; name it and share one module.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:26",
+   "problem": "W3: an eighth logged c state (rate 0.03, call 37, residual 15.8, state saved) is left out without a reason.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-032018_q1.r1.u2_audit_2493",
+ "head": "4dae98c",
+ "time": "2026-12-14T03:23:53",
+ "role": "closed"
+}
