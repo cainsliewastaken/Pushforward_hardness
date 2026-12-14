@@ -109,3 +109,23 @@ CODE: PASS
 
 DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | SCALE CHECK at every step of A1 and A2
+
+## Review of held/BGKSTEP/code_r13/ (MD5SUMS 050f0673e4315b7d6ccc2c8094da5070; code expert dispatcher fork, job 20261214-125448_BGKSTEP_code_review_372a, HEAD 645b508c)
+Contract: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 7b4e9b6344804ae17bf3e20849637414 (rev 8). Files: run_bgk.sh 4ab33ed5; bgk_run.py d5cd6138 and bgk_read.py db176f71, byte-identical to r12 and to the installed bench files. md5sum -c OK, bash -n OK. No model code was run.
+
+### What agrees
+- The diff against r12 (= installed bench/run_bgk.sh, e7af1bb8) is only the two label renames (spec, ORDER, smoke branch, refusal texts, smoke path, bgkstep_ce_read's three sources, header comments) and CONMD5. This is contract CHANGES rev 7 item 1. The contract diff 39000479 to 7b4e9b63 changes no arm, reading, stop rule, command, minutes or memory, so the r11/r12 end-to-end agreement of the Python files stands.
+- Run specs of the task record (bgkstep_smoke2, bgkstep_ce_run2 and the eight other labels of the plan) match the wrapper's labels and the contract's RUN PLAN. No .py or .sh under bench or node still names an old label except the installed run_bgk.sh that this replaces.
+- Reuse of bgkstep_mse_a12 (not rerun): its provenance ends "BGKSTEP OK (bgkstep_mse_a12)", its MANIFEST line names $SCRATCH/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/out/manifest.json and the md5 on disk matches (7130188e); it ran the same bgk_run.py, bgk_read.py and signfit.py. Neither Python file checks the contract md5 of a source manifest, and the wrapper asks earlier labels only for their pass marker.
+- Smoke chain: GPU labels now need ${ROOT}_smoke/bgkstep_smoke2/provenance.txt with the md5 of the four source files; the old smoke folder is left untouched and the new one does not exist yet. ce_run2's output folder does not exist.
+- Plan gate (node/swarm/pipeline.py run_gate): the plan lists a12, smoke2, ce_run2, ...; a12 is exit 0 and FOLLOWED; the stopped bgkstep_ce_run is not in the plan and does not block.
+- Pins on disk match: oh1, bestgain_grid, bso, yardstick_seq, series, rootR, signfit, soap.py. Bench installs since a12 add other tasks' files and touch none of these. BGKSTEP_theory.md already carries the bgkstep_ce_run2 PREDICT lines.
+
+### Non-blocking
+1. bgk_run.py and bgk_read.py docstrings still cite contract md5 39000479. Contract rev 7 keeps the files unchanged; wording only.
+2. Not a code item: the task's run_requires still quotes a yes for about 2.9 h, while the contract states 229 min (244 with mse_a4) and a12 took 38 min against 32.
+
+CODE: PASS
+
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Code: `bench/run_bgk.sh` only (the two labels in its spec, order, smoke branch, smoke path and bgkstep_ce_read's sources; the pinned contract md5)
