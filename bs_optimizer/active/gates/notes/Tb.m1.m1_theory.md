@@ -1,0 +1,8 @@
+# Theory notes: Tb.m1.m1
+
+## Scoring: tbm1m1_dirs (theory fork, job 20261214-114011; contract theory/inbox/Tb.m1.m1.md md5 466050e6e8844ac5caae567ca18f823f)
+Log read: $SCRATCH/hn_logs/node/tbm1m1_dirs.log (exit=0; GATE -cQx against u_mu OK at both states, L9, L23; PROVENANCE UNCHANGED, L41; TBM1M1 OK, L42). The PREDICT lines (note L67-L69, commit 5981bc1f) precede the run. State 500, published Muon MSE, seed 5, 1 run, preliminary; a reference point, no ranking. State 150 is record only.
+SCORED: tbm1m1_dirs | P1-P3, the three PREDICT ranges: qx_minus_qu_mu_500 in [0.15, 0.7], qw_minus_qu_mu_500 in [0.0, 0.6], qx_mu_500 in [0.5, 0.95] | qx - qu 0.645669 (L37), qw - qu 0.412359 (L38), qx 0.759149 (L39) | held | all three inside their ranges; guesses from items 1 and 4, not derivations, so holding them does not test a statement. No verdict depends on them (contract, "What each outcome changes").
+Reading (P1 held, as the contract states it): the linear operator built from the step's buffer, applied to x_mu, puts its length lower in M's ordering (q_u 0.113) than x_mu's own (q_x 0.759), the direction item 4 describes at this state; Muon's own map on x_mu gives q_w 0.526 (L22). No theory statement is contradicted; the matrix row "information" and its labels are unchanged by this run.
+DECISION: the contract's own, "Decision (R-H00)": "whether a per-group design contract may cite a matrix-group row of Tb.m1 at state 500, and which row."
+QUOTE: bs_optimizer/theory/inbox/Tb.m1.m1.md | No verdict depends on it. P1 held: the linear transplant moves the step toward M's weak directions, which is item 4's mechanism at this state; recorded in knowledge.
