@@ -1,0 +1,36 @@
+{
+ "task": "MCOS.u2",
+ "contract_md5": "c16c740ae281053b70e97c0042c3f573",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:33",
+   "problem": "The noise scale of the past share is superseded. The note says sd of a is about 0.05, 0.06, 0.08 and the past share 1.0 to 1.6 sd below 0, citing theory/inbox/MCOS.u1.md. The revised MCOS.u1 (md5 64e929cb) gives sd of a 0.033, 0.030, 0.031 and the early negative share 2.4-2.6 sd from zero, so the heading 'The negative sign is not resolved at one state' does not hold on its own cited source. Restate with the revised figures and say what follows for the 'cancel' reading (R-H2, R-S2). The Decision is unchanged.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:44",
+   "problem": "'Up to step 395 the step typically goes past its line minimum' is shown only for steps 105-395; in ce_s5.json checkpoints 5-55 mostly have s_A of 1 or more. Write 'steps 105-395'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:41",
+   "problem": "F4's 'along g-bar -1% to -8%' reading, which read as a share would mean a coherent memory, is not mentioned. Add one sentence: DF81 records the disagreement and MCOS.u3 reads it as a unit error.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:17",
+   "problem": "The THEORY.md line cites have moved: the Momentum bullet is now L267 (cited as L257) and the more-than-one-step line L910 (cited as L900).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:37",
+   "problem": "DF75's run commit (ac220ff) is not named beside the line-search file (R-H12).",
+   "must": false
+  }
+ ],
+ "job": "20261214-061505_MCOS.u2_audit_4f19",
+ "head": "1f2d4d5c",
+ "time": "2026-12-14T06:22:12",
+ "role": "knowledge"
+}
