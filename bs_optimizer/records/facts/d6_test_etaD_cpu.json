@@ -1,0 +1,69 @@
+{
+ "item": "d6_test_etaD_cpu",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF111",
+   "values": [
+    {
+     "name": "TEST outcome",
+     "value": "T1",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_test_etaD_cpu.log:51"
+    },
+    {
+     "name": "lowest r_eta",
+     "value": "0.045",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_test_etaD_cpu.log:22"
+    },
+    {
+     "name": "highest r_eta",
+     "value": "0.163",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_test_etaD_cpu.log:39"
+    },
+    {
+     "name": "mean eta*_D, k=150 awa",
+     "value": "0.012567",
+     "source": "bs_optimizer/knowledge/facts/DF111.md:11"
+    },
+    {
+     "name": "mean dec at eta*_D, k=150 awa",
+     "value": "0.008055",
+     "source": "bs_optimizer/knowledge/facts/DF111.md:11"
+    },
+    {
+     "name": "mean dec at SOAP's step length, k=150 awa",
+     "value": "0.008672",
+     "source": "bs_optimizer/knowledge/facts/DF111.md:11"
+    },
+    {
+     "name": "mean transport pair b09-a09, k=150",
+     "value": "+0.000367",
+     "source": "bs_optimizer/knowledge/facts/DF111.md:22"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why, at CE \u03b8_150, do the awa and bwb directions lower the F loss more at SOAP's step length (about 1.3 times \u03b7*_D) than at the order-1 independent-numerator scale \u03b7*_D, at 4/4 batches, while a09 and b09 lower it less (DF111; 1 seed, no SE over F)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Not tested: whether the real-loss line optimum is longer than \u03b7*_D on awa and bwb, and whether the order-1 truncation, the G estimate or the gradient on D causes it. The D6 readout does not read the SOAP-length scale once the TEST gives T1.",
+   "opened": "D6.u1"
+  },
+  {
+   "question": "Why is the transport pair b \u2212 a at \u03b7*_D larger for b09 \u2212 a09 than for bwb \u2212 awa, and far smaller at \u03b8_500 than at \u03b8_150 (DF111; 4 batches, no SE)?",
+   "cover": "partial",
+   "task": "D6",
+   "uncovered": "D6's 64-batch readout measures the pair sizes with a crossed SE. It does not test why they differ between the pairs or between the states.",
+   "opened": "D6.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-112429_D6_fact_74af",
+ "head": "b75f25be",
+ "time": "2026-12-14T12:38:07",
+ "task": "D6"
+}
