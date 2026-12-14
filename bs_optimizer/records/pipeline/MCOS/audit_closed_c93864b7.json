@@ -1,0 +1,16 @@
+{
+ "task": "MCOS",
+ "contract_md5": "c93864b76ea171639b2dd23ba42f8197",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:46",
+   "problem": "Wording: the file at HEAD (md5 9f7031adf211498b96804ea5e02364c2) differs from the audited md5 by one seed (H: 31097 to 31061), committed by 212e7a9, an OH1 follow-up job. No audit item depends on the seed; active should record the version of record (CARRIED line or re-queued md5).",
+   "must": false
+  }
+ ],
+ "job": "20261214-000604_MCOS_audit_5124",
+ "head": "6d363c5",
+ "time": "2026-12-14T00:35:40",
+ "role": "closed"
+}
