@@ -1,0 +1,26 @@
+{
+ "task": "P7i2.u2",
+ "diff_md5": "06ffbf92539b096d72518902032c96fe",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:63",
+   "problem": "The third Code-change bullet is not implemented: the diff has no bench/p7i2m1.py or bench/run_p7i2m1.sh (state k and lags from the parent results.json, GATE P7i2.u2 with this contract's md5, G3 references). Plan labels p7i2u2_smoke_dproj_cpu and p7i2u2_dproj_k500 cannot run. P7i2.m1's code is not installed yet (code job 20261214-042502_P7i2.m1_code_1f8c queued), so a complete round is possible only after that install.",
+   "must": true
+  },
+  {
+   "source": "held/P7i2.u2/code_r01/run_p7i2.sh:35",
+   "problem": "The contract's gate (L11: run only after P7i2.m1 has resolved \u00ea(5) or \u00ea(10) at \u03b8_400, else close with no run) is not enforced: run_requires is [] and mode k5 reads nothing from P7i2.m1's output, so p7i2u2_solve_k500 (40 GPU-min) would launch once the smoke labels have facts. A gated k5 run must refuse unless P7i2.m1's results.json shows a resolved \u00ea at L = 5 or 10.",
+   "must": true
+  },
+  {
+   "source": "held/P7i2.u2/code_r01/run_p7i2.sh:64",
+   "problem": "Installing these files while P7i2's p7i2_solve_k400_t3 is still waiting for the lane would get t3 refused (installed-file md5 check and smoke-md5 check). Install only after t3 has ended.",
+   "must": false
+  }
+ ],
+ "job": "20261214-042805_P7i2.u2_code_review_d349",
+ "head": "ebe689b",
+ "time": "2026-12-14T04:31:54",
+ "role": "code"
+}
