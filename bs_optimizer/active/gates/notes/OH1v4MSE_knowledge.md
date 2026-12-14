@@ -106,3 +106,8 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=OH1v4MSE role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:k5 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0b
 ROW: PASS
 SIGN gate=OH1v4MSE role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-H15,R-S1,R-S2
+
+## Outcome of oh1v4mse_a1_s7 (knowledge, dispatcher fork of the knowledge expert, job 20261214-030719_OH1v4MSE_fact_3b9e; HEAD 8524404)
+The run measured nothing: exit 124 at the 2841 s limit, no mse_s7_a1.json and no step line ($SCRATCH/hn_logs/node/oh1v4mse_a1_s7.log; mse_s7_a1.log ends at the pool checks, then COMPLETION FAILED). No fact is written and the ASSETS.md row for mse_s7_a1.json stays planned. The third MSE seed is still unmeasured, so DF13's comparator cannot yet be rerun at 2 dof; a trigger on "label oh1v4mse_a1_s7 exists" (T6BIAS_theory.md L321-L322) has no result file to read.
+NOT-A-RESULT: oh1v4mse_a1_s7 | timed out (exit 124 at 2841 s) before any step reading; no result file
+COVER-CHECKED: oh1v4mse_a1_s7 | bs_optimizer/active/gates/notes/OH1v4MSE_theory.md | covers: the missed score is the timeout, which the theory score traces to the login13 step rate; no quantity was measured, so no difference is left to explain | uncovered: none
