@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u1.u1.u2",
+ "contract_md5": "2a7f9203180a4932e2622677098a4fa4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/knowledge/facts/DF71.md:33",
+   "problem": "DF71 (and knowledge/SUMMARY.md:77) read 'on MSE the per-step line scale accounts for the tuned aux rate to a factor 2' from the aux part alone (0.608, 0.690). The contract's premise (Proposition 5.12c) makes the dependence the conditional multiplier 0.421 / 0.428 (order 1, 1 seed), outside [0.5, 2]. The pre-registered reading stands as scored, but the knowledge merge must state its scope; Done means names only the s = 1 line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.md:48",
+   "problem": "'(T1), (T5) cannot fire' holds only while Tb stays done; closed/INDEX.md:39 gives Tb a revive condition.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.md:29",
+   "problem": "'Other part taken at the tuned rate' means the call's step (the tuned rate after linear decay), not the initial tuned rate.",
+   "must": false
+  }
+ ],
+ "job": "20261214-063854_Tb.u1.u1.u2_audit_f0fc",
+ "head": "197422d4",
+ "time": "2026-12-14T06:45:27",
+ "role": "knowledge"
+}
