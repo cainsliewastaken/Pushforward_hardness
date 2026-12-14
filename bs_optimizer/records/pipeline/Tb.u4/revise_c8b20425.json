@@ -1,0 +1,48 @@
+{
+ "task": "Tb.u4",
+ "contract": "bs_optimizer/theory/inbox/Tb.u4.md",
+ "decision": {
+  "next": "whether a separate task on the rate dependence over training is opened now, or R8's end-loss part and R11 stay requested with stated revive triggers",
+  "precision": "yes or no on each trigger, from existing records; no number is measured",
+  "effort": "small",
+  "effort_why": "a note from theory and existing records; no run, no code",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:848"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/MF3.md:1",
+    "bs_optimizer/knowledge/facts/DF70.md:4"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "bs_optimizer/active/inbox/2026-11-30_1612_active-admin-am2_R10-R11-answer.md",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/Tb.u4.md:35"
+  }
+ ],
+ "job": "20261214-034154_Tb.u4_revise_59ac",
+ "head": "7fa17c2",
+ "time": "2026-12-14T03:43:09",
+ "role": "theory"
+}
