@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u3.m1.u2",
+ "contract_md5": "0255ba4549a9879f5cf1ead79a6d9607",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u2.md:30",
+   "problem": "S at calls 52 and 97 is already in q1r1u3m1's results.json (DF112); compare with it (relative 1e-10) instead of only printing it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u2.md:30",
+   "problem": "DF68 gives s_A >= 1 for SOAP's own step at calls 22, 37, 52 (fine) and 22, 52 (failing), so the end slope at the next call is expected to be negative or near zero there, up to single-batch noise. Print calls 23, 38, 53 beside s_A so the end-slope record is read against a measured value.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u2.md:8",
+   "problem": "DF112's cosine gap is largest in calls 21-40 (0.944 against 0.856, delta_kappa 0.088), which is only a record window here; the fact should give that window's two terms beside the end state.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-125132_q1.r1.u3.m1.u2_audit_b59e",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:07:33",
+ "role": "knowledge"
+}
