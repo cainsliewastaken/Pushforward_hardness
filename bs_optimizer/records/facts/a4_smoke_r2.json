@@ -1,0 +1,13 @@
+{
+ "item": "a4_smoke_r2",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "Smoke: a CPU code check of the A4 harness (24 calls, F of 64 sequences), exit=0 with 'A4 SMOKE OK' (node/a4_smoke_r2.log L120; md5 30bb5135). Its pass markers compare the harness with run_soap, run_bso and its own step replay; its 24-call readings are not measurements of any quantity A4 asks for. No reusable product.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-071645_A4_fact_4785",
+ "head": "ea6cf5f5",
+ "time": "2026-12-14T10:45:04",
+ "task": "A4"
+}
