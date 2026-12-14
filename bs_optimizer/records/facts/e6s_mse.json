@@ -1,0 +1,77 @@
+{
+ "item": "e6s_mse",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF94",
+   "values": [
+    {
+     "name": "rm_P_over_M_a1k100",
+     "value": "3.517",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:26"
+    },
+    {
+     "name": "rm_I_over_M_a1k100",
+     "value": "0.9596",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:27"
+    },
+    {
+     "name": "rm_P_over_M_a1k300",
+     "value": "1.127",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:63"
+    },
+    {
+     "name": "rm_I_over_M_a1k300",
+     "value": "0.8842",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:64"
+    },
+    {
+     "name": "RW_P_k100",
+     "value": "0.488161",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:52"
+    },
+    {
+     "name": "rm_P_k100",
+     "value": "0.932378",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:53"
+    },
+    {
+     "name": "RW_P_k300",
+     "value": "0.765246",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:89"
+    },
+    {
+     "name": "rm_P_k300",
+     "value": "3.225",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:90"
+    },
+    {
+     "name": "sprime_max",
+     "value": "0.0126818",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:96"
+    },
+    {
+     "name": "sprime_over_r0_max",
+     "value": "0.0245021",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_mse.log:97"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": "",
+ "differences": [
+  {
+   "question": "On MSE, why does the diagonal metric read the noise-to-prior ratio 3.517 times the step's-metric value at k = 100 but 1.127 times at k = 300, while the unweighted form stays at 0.96 and 0.88 times it (on CE the unweighted form was 1.4 to 2.0 times it)?",
+   "cover": "partial",
+   "task": "E6S.u1",
+   "uncovered": "E6S.u1 states the identity r_P/r_M = h_s/h_n and applies it to the five CE states only; it leaves open why signal and noise sit at different curvature, gives no reading for the MSE states or for why this changes between k = 100 and 300, and does not say why the unweighted form is closer than the diagonal one. It makes no run.",
+   "opened": "E6S.u1.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-071645_E6S_fact_7dcd",
+ "head": "ea6cf5f5",
+ "time": "2026-12-14T10:48:34",
+ "task": "E6S"
+}
