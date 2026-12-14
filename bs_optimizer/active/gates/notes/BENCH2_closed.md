@@ -100,3 +100,37 @@ SIGN gate=BENCH2 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_m
 
 # format: DECISION from BENCH2_active.md (no verdict change), 2026-11-30 16:19
 DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
+
+# BENCH2 rev 3 (stage 1) — closed expert audit (dispatcher fork, job 20261214-022703_BENCH2_audit_c8cd), HEAD f0458da, 2026-12-14
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH2.md, md5 56cc834dcc6d7c9dcd64d3b776a5f259 (checked, 72 lines).
+
+RULINGS: (best_step/BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L24: - Status: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions". The infinite series fits the whole space; practical optimizers are compared with the expansion truncated where appropriate, since no momentum or preconditioner models all the higher-order terms. That is a limit of computation, not of the theory.
+- L191: - Anything about more than one step or about the final loss.
+- Obeyed: no cap, fraction or R enters (root test dropped, contract L32); published optimizers are reference points only (L26); no statement on end loss is claimed (L14), predictions are labelled fact-based guesses (L51).
+
+## First item (R-H0c), NOT_DONE_BEFORE
+- closed/INDEX.md read whole: no closed or on-hold entry runs CIFAR-100, FineWeb-Edu or KS_var. C8's plan (closed/PLAN_v2_rejected.md) mentions a CIFAR-100 ResNet-18 as a later scale stage; its scope is that plan only (same finding as rev 1).
+- No run since rev 2: no B2 line in $SCRATCH/hn_logs/node/done.txt, no bso_B2_* folder. The CPU smokes in held/BENCH2 are checks, not measurements.
+- ON_HOLD G5 (one bench width, L202) is not met and not claimed: active's answer (active/inbox/2026-12-14_0230_closed_G5-bench-size-request.md) says BENCH2 adds a problem axis, not a width.
+
+## R-H0p: PASS
+Decision (i) is where to run; (ii) is reference settings. The "What the runs decide" rules read wall times and pin equality only; no theory object, bar or §8 claim.
+
+## Row
+- R-H9 PASS. Nothing is closed. Rev 2's deliverables 2 and 3 are carried as open (L61-62), the root-test check is moved to the contract that reads R (L32). See W1.
+- R-H14 PASS. One STATUS move (null to active); this is a new revision (changed: run plan, rule, ruling); no return to a directory.
+- R-H5 PASS. Lookups present; earlier audits cited; what differs from rev 2 is listed (L69-72).
+- R-H1 PASS with W2.
+- R-H3 PASS. K = 1000 is stated as a fixed parameter; no truncation is used as a target.
+- R-H4 PASS. soap.py md5 d90c23e2 and muon.py md5 94073fa1 checked on disk; code_v3 MD5SUMS 0c10d27c and the four file md5s match L30. Pins and timing use one untuned rate each and claim no baseline; tuning is stage 2.
+- R-H11 PASS. One seed, used only for reproduction and timing; no explanation rests on it.
+
+## Non-blocking
+- W1 (L11, L61): stage 2 and stage 3 exist only in contract prose. node/swarm/tasks.py L196-197 sets a task DONE when every planned run is FOLLOWED, the plan here is b2_pin, b2_repro, b2_timing, and the record's open_questions is empty, so no code row asks for the stage 2 revision. BENCH2 has already sat two weeks for a missing record. An unfollowed gap is improperly closed (CHARTER L117): the stage 2 revision must be queued when b2_timing has its fact (coordinator or active: a follow-up with trigger "label b2_timing exists"). The contract itself says the task is not finished without it, so no text change is required.
+- W2 (L46): "25·(X_soap + X_adam + X_muon), an upper count of 75 lines" is not an upper count. sweepB2_pool.py allows 2 edge extensions per side for SOAP and Adam (L47) and 3 per side for Muon's A and B steps (L51) plus a second round, so a sweep can exceed 75 lines and 25 per optimizer. Call it a planning estimate; the stage 2 revision states the sweep's time with its own margin before it starts.
+
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | The sweeps are not run specs of this revision; they are added by a later revision of this task.
+DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
