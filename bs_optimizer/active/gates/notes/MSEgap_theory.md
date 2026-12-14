@@ -938,3 +938,9 @@ FOLLOW-UP: FU-608bd51deb -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 - The flagged "pending" is the audit state of the contract the line cites, not an open follow-up: the line already names BGPRIOR rev 5 as the contract that routes the oh1v4mse labels. SRC: bs_optimizer/active/gates/notes/MSEgap_theory.md:915
 - That contract is committed and is the live revision in the inbox index (unsigned draft for the delta check), so the follow-up is the contract itself. SRC: bs_optimizer/active/inbox/INDEX.md:227
 FOLLOW-UP: FU-5859b07ea2 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up of FU-820aa1b071 (theory, dispatcher fork of expert theory2; job 20261213-183621_MSEgap_followup_eaf7, HEAD 3201d6f)
+- The flagged "contradicts" (L924) is a bullet of the FU-2c10c1d340 record (L921–L927). It names the retired cause of msegap_B_s5_etastar_k60 (the cap-bound radius of u(g), WHY-OPEN at L872 with TEST BESTGAIN rev 1) and the missing early MSE state. It is not a new gap. SRC: bs_optimizer/active/gates/notes/MSEgap_theory.md:924
+- The two causes left open there are the cap along u(g) and the prior m⁻ each arm carries. Both are read at each arm's own state over t = 10…100, which includes this label's early state k = 60, by BGKSTEP rev 2 (readout table, L33; state saves of θ, m⁻, SOAP basis, λ̂, ppool window and ĝ, L266). SRC: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:33
+- BGPRIOR rev 5 reads the prior m⁻ at the saved MSE states k = 100, 300 only, so it does not cover k = 60. The follow-up is therefore the BGKSTEP contract, as for FU-2c10c1d340 (L927). SRC: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:60
+FOLLOW-UP: FU-820aa1b071 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
