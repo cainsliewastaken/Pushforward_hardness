@@ -1,0 +1,52 @@
+{
+ "task": "BGKSTEP.u2",
+ "contract": "bs_optimizer/theory/inbox/BGKSTEP.u2.md",
+ "decision": {
+  "next": "whether the diagonal order-1 transport of the carried prior goes to theory now as a per-step cause at these states, or the shrink needs no change to the memory",
+  "precision": "the sign of <m-, gbar> at A1's t = 100 state at 2 standard errors",
+  "effort": "small",
+  "effort_why": "one read-only script on saved states, 6 states x 64 batch gradients, about 3 min of GPU",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:138",
+    "bs_optimizer/theory/THEORY.md:259",
+    "bs_optimizer/theory/THEORY.md:268",
+    "bs_optimizer/theory/THEORY.md:9"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF88.md:27",
+    "bs_optimizer/knowledge/facts/DF88.md:33",
+    "bs_optimizer/knowledge/SUMMARY.md:86"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "bgk_prior_mse",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgkprior.sh /pscratch/sd/c/cainslie/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/out /pscratch/sd/c/cainslie/hn_logs/bso_BGKSTEP/bgk_prior_mse",
+   "minutes": 3,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-065246_BGKSTEP.u2_draft_7060",
+ "head": "934b1e80",
+ "time": "2026-12-14T06:59:44",
+ "role": "theory"
+}
