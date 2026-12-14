@@ -1,0 +1,31 @@
+{
+ "task": "OH4",
+ "contract_md5": "c97bbae129e0f37c6407b89d406dc45d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:52",
+   "problem": "F7 and F9's eta*p*lambda readings are called lower bounds in the sense of D3, and 'Done means' (L58) has knowledge record it. D3's bound holds for the exact diagonal of G_Q. F9 is a maximum over directions of 4-reading sampled estimates, labelled noise-inflated (knowledge/facts/F9.md:1, knowledge/soap/SUMMARY.md:51), so it can exceed the coupled value. F7 is not an eta*p*lambda reading; it gives x_k = a*lambda/chi.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:38",
+   "problem": "D-hat 'from 32 batches' is read from the current bench/xmodel.py, while F7 (same state and script, commit not recorded) records 4 sampled-output readings; state the conflict.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:58",
+   "problem": "Signing moves the task to DONE while the settlement is unmet: say the closed/INDEX.md OH4 row stays 'on hold' (no owner-approved closure), and that the A1-DONE revive trigger came from the hold record the 2026-12-14_0010 ruling replaced.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:11",
+   "problem": "One clause should say the 'no' does not bar a diagonal or Kronecker preconditioner for the direction, judged with the coupled G (THEORY Proposition 5.10, section 5.11a).",
+   "must": false
+  }
+ ],
+ "job": "20261214-054559_OH4_audit_1b2b",
+ "head": "b8c110a1",
+ "time": "2026-12-14T05:51:52",
+ "role": "active"
+}
