@@ -1,0 +1,36 @@
+{
+ "task": "BGKSTEP.u2",
+ "contract_md5": "8528f44ea916e2711bdd957e81e270b6",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:19",
+   "problem": "R-H0b/R-H5: 'Nothing reads \u1e21 at BGKSTEP's states' omits the planned, not yet run labels bgkstep_mse_read_a1/a2 (BGKSTEP rev 6, bench/bgk_read.py L88-L97, ASSETS planned row). They read the carried prior's alignment alpha = g_F . G~+ m- on 2048 fresh sequences, with its SE, at A1's and A2's saved states t = 10..100, which covers all six states of this run. BGPRIOR's bgprior_align_mse (not yet run) reads the same alpha at A2's t = 100 state. The planned reading lacks the Euclidean <m-, \u1e21> and |\u1e21|. Fix: cite both, say why the Euclidean c is needed beside alpha and what R1-R3 do if their signs differ, then wait for alpha or share one run with the planned readout.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:32",
+   "problem": "R-H12: the part 1b table should say 'script not saved; run bgkstep_mse_a12, commit 2515e662' and name the run folder beside it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:40",
+   "problem": "A2's g is the mean of the per-tensor gains (0.09-0.84 at t = 30, 0.02-0.88 at t = 100); label it, since A2's s is then a figure at the mean gain.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:30",
+   "problem": "The 'at most 0.004 of |m-| outside range(lambda)' figure gives no threshold on lambda and was not reproduced (with lambda <= 0 the part is 0).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:45",
+   "problem": "R-S1: 'a mode' here is a weight-basis mode (SOAP's basis), not a kernel mode; write it so.",
+   "must": false
+  }
+ ],
+ "job": "20261214-070037_BGKSTEP.u2_audit_5d8c",
+ "head": "2762bfe0",
+ "time": "2026-12-14T07:11:06",
+ "role": "knowledge"
+}
