@@ -1,0 +1,68 @@
+{
+ "item": "tb_u2_ce64",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF86",
+   "values": [
+    {
+     "name": "loss_D",
+     "value": "2.83028",
+     "source": "bs_optimizer/knowledge/facts/DF86.md:6"
+    },
+    {
+     "name": "delta_H_mu_1000",
+     "value": "8.703430",
+     "source": "bs_optimizer/knowledge/facts/DF86.md:10"
+    },
+    {
+     "name": "delta_H_a_1000",
+     "value": "8.496766",
+     "source": "bs_optimizer/knowledge/facts/DF86.md:11"
+    },
+    {
+     "name": "change_500_1000_mu",
+     "value": "0.114",
+     "source": "bs_optimizer/knowledge/facts/DF86.md:16"
+    },
+    {
+     "name": "change_500_1000_a",
+     "value": "0.071",
+     "source": "bs_optimizer/knowledge/facts/DF86.md:16"
+    },
+    {
+     "name": "h_mu_250",
+     "value": "1.047",
+     "source": "bs_optimizer/knowledge/facts/DF86.md:18"
+    },
+    {
+     "name": "h_a_250",
+     "value": "8.64",
+     "source": "bs_optimizer/knowledge/facts/DF86.md:18"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why do the block-restricted order-1 CG solves converge by 250 iterations on MSE and not on CE: does CE put its decrease further down the restricted operator's spectrum (C1, q)?",
+   "cover": "full",
+   "task": "Tb.u2",
+   "uncovered": ""
+  },
+  {
+   "question": "What on CE puts the restricted rays' decrease at small Ritz values, and why does removing the output weighting H leave rho50 about unchanged for the Muon group (h 1.047) but raise it for the aux group (h 8.64 at k = 250, 20.5 at k = 1000)?",
+   "cover": "partial",
+   "task": "Tb.u2",
+   "uncovered": "Tb.u2's remaining runs repeat the H against Hc reading at N = 1024 (to k = 250) and compare CE with MSE (loss and trajectory together). No test isolates the CE state's Jacobian, or explains why the two groups differ or why the aux value depends on k.",
+   "opened": "Tb.u2.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-054956_Tb.u2_fact_4899",
+ "head": "2499cd4d",
+ "time": "2026-12-14T06:38:06",
+ "task": "Tb.u2"
+}
