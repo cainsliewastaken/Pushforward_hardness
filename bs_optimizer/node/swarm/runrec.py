@@ -7,7 +7,7 @@ without something to make sure debt is being removed. Just use variables."
 
 A score_judgement or fact fork ends its reply with one fenced block, ```record ... ```, holding JSON.  The dispatcher
 checks it field by field (validate_*), writes it to bs_optimizer/records/{scores,facts}/<run>.json, opens one task
-record per miss / contradicted statement / uncovered difference in bs_optimizer/records/tasks/<id>.json, and queues that
+record per miss / contradicted statement / uncovered difference in the task store (tasks.py, SW/tasks/<id>.json), and queues that
 task's first job.  No prose is searched: every decision below reads a JSON field or a file's existence.
 
 Score record (theory):
@@ -27,7 +27,7 @@ Fact record (knowledge):
    "bears_on_closed": ["C11", ...]}
 
 Debt (rows(), read each cycle by swdebt.py; every line is a field condition, cleared when the field changes):
-  REC-task-<id>   task opened from a record, state "proposed", with no live or finished job      (its role)
+  REC-task-<id>   task opened from a record, state PROPOSED, with no job                          (its role)
   REC-fact-<run>  score record with no fact record and no live fact job                          (knowledge)
   REC-closed-<run>-<C>  fact record names a closed item with no closed_audit job for it          (closed)
 Usage: runrec.py --help | --rows
@@ -41,11 +41,17 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 import jobq as Q  # noqa: E402
+import tasks as K  # noqa: E402   # the one task store: SW/tasks/<id>.json (owner 2026-12-13: "dont we have a task directory?")
 
 RECORD_RE = re.compile(r"```record\s*\n(.*?)\n```", re.S)
 CAUSES = ("target", "estimator", "readout", "code", "path")
 PER_STEP = ("target", "estimator", "readout", "code")
 KINDS = ("theory", "experiment")
+TASK_KINDS = ("theory", "experiment", "code")
+RECORD_KINDS = ("score_judgement", "fact", "closed_review", "bench_review")
+LIVE_OR_DONE = ("pending", "running", "done", "failed", "held")
+NEEDS_WORK = ("PROPOSED",)        # states whose next job code can name today (later states: audit records, not built yet)
+BENCH = "bs_optimizer/bench/"
 COVERS = ("full", "partial", "none")
 OUTCOMES = ("fact", "not_new", "not_a_result")
 FACT_ID = re.compile(r"^[A-Z]+\d+[A-Za-z]?$")
@@ -95,7 +101,7 @@ def _source(src, where):
 def task_exists(tid):
     if not _s(tid):
         return False
-    if os.path.exists(rdir("tasks", tid + ".json")):
+    if K.load(tid):
         return True
     st = C.read_json(os.path.join(C.bso(), "STATUS.json"), {}) or {}
     return any(e.get("id") == tid for e in st.get("directions", []))
@@ -224,21 +230,64 @@ def validate_fact(rec, job):
     return p
 
 
+def validate_closed(rec, job):
+    """closed_review: {"item", "decision": "reopen"|"keep_closed", "reason", reopen: "kind", "question"}."""
+    p = []
+    if rec.get("item") != job["fields"].get("item"):
+        p.append("record item %r is not the job's item %r" % (rec.get("item"), job["fields"].get("item")))
+    if rec.get("decision") not in ("reopen", "keep_closed"):
+        p.append("decision must be reopen or keep_closed")
+    if not _s(rec.get("reason")):
+        p.append("reason is required")
+    if rec.get("decision") == "reopen":
+        if rec.get("kind") not in KINDS:
+            p.append("a reopen needs kind theory or experiment")
+        if not _s(rec.get("question")):
+            p.append("a reopen needs the question the reopened task answers")
+    return p
+
+
+def validate_bench(rec, job):
+    """bench_review: {"range", "verdict": "pass"|"fail", "findings": [{"source": "<path>:<line>", "problem", "must"}]}."""
+    p = []
+    if rec.get("range") != job["fields"].get("item"):
+        p.append("record range %r is not the job's range %r" % (rec.get("range"), job["fields"].get("item")))
+    if rec.get("verdict") not in ("pass", "fail"):
+        p.append("verdict must be pass or fail")
+    fs = rec.get("findings", [])
+    if not isinstance(fs, list):
+        return p + ["findings must be a list"]
+    for i, f in enumerate(fs):
+        w = "finding %d" % (i + 1)
+        if not isinstance(f, dict) or not _s(f.get("problem")) or not isinstance(f.get("must"), bool):
+            p.append("%s: problem and must (true/false) are required" % w)
+            continue
+        p += _source(f.get("source"), w)
+    if rec.get("verdict") == "fail" and not any(isinstance(f, dict) and f.get("must") for f in fs):
+        p.append("a fail names at least one must finding")
+    if rec.get("verdict") == "pass" and any(isinstance(f, dict) and f.get("must") for f in fs):
+        p.append("a pass has no must finding")
+    return p
+
+
+VALIDATE = {"score_judgement": validate_score, "fact": validate_fact, "closed_review": validate_closed, "bench_review": validate_bench}
+
+
 def validate(job, text):
-    """Form check for score_judgement / fact replies; [] when the job kind has no record."""
-    if job["kind"] not in ("score_judgement", "fact"):
+    """Form check for record-returning kinds; [] for other kinds."""
+    if job["kind"] not in RECORD_KINDS:
         return []
     rec, bad = parse(text)
     if bad:
         return [bad]
-    return validate_score(rec, job) if job["kind"] == "score_judgement" else validate_fact(rec, job)
+    return VALIDATE[job["kind"]](rec, job)
 
 
 # ---------------- writing records, opening tasks ----------------
 def _new_id(parent, tag):
     base = re.sub(r"[^A-Za-z0-9.+-]", "-", parent if parent and parent != "NONE" else "RUN")
     n = 1
-    while os.path.exists(rdir("tasks", "%s.%s%d.json" % (base, tag, n))):
+    while K.load("%s.%s%d" % (base, tag, n)):
         n += 1
     return "%s.%s%d" % (base, tag, n)
 
@@ -270,19 +319,29 @@ def commit(paths, msg):
 
 
 def open_task(parent, tag, kind, question, origin):
+    """A new task in the task store (tasks.py), state PROPOSED, with the question it answers and where it came from."""
     tid = _new_id(parent, tag)
-    t = {"id": tid, "question": question, "kind": kind, "state": "proposed", "parent": parent, "origin": origin,
-         "blocked_on": [], "open_questions": [], "next": "draft the %s" % ("derivation plan" if kind == "theory" else "contract"),
-         "created": C.iso(), "reviewed": None}
-    return _write("%s/tasks/%s.json" % (REC_DIR, tid), t), t
+    t = K.new(tid)
+    t.update(question=question, kind=kind, parent=parent, origin=origin, blocked_on=[], open_questions=[],
+             next="draft the %s" % ("derivation plan" if kind == "theory" else "contract"), created=C.iso(), reviewed=None)
+    t["history"].append({"from": None, "to": "PROPOSED", "ev": "opened", "why": "from %s %s" % (origin.get("record"), origin.get("entry")),
+                         "time": C.now()})
+    K.save(t)
+    return None, t
+
+
+def role_of(t):
+    return {"theory": "theory", "code": "code"}.get(t.get("kind"), "active")
 
 
 def first_job(t):
-    """The job that starts a task opened from a record: theory drafts a theory task, active an experiment contract."""
-    role = "theory" if t["kind"] == "theory" else "active"
+    """The job that starts a PROPOSED task: theory drafts a theory task, code a code-fix plan, active an experiment contract."""
+    role = role_of(t)
     tgt = ("bs_optimizer/theory/inbox/%s.md" % t["id"]) if role == "theory" else \
           ("bs_optimizer/active/inbox/%s_%s.md" % (time.strftime("%Y-%m-%d"), t["id"]))
-    q = "Opened by %s from %s: %s" % (t["origin"].get("record"), t["origin"].get("entry"), t["question"])
+    o = t.get("origin") or {}
+    q = ("Opened by %s from %s: %s" % (o.get("record"), o.get("entry"), t.get("question"))) if o else \
+        ("Task %s (%s): %s" % (t["id"], "owner-reviewed" if t.get("reviewed") else "proposed", t.get("question")))
     return Q.make(role, "draft", task=t["id"], source="records:task:%s" % t["id"], fields={"target": tgt, "quote": q[:2000]},
                   write=[tgt])
 
@@ -292,22 +351,24 @@ def apply(job, text):
     rec, _ = parse(text)
     rec = dict(rec, job=job["id"], head=job["fields"].get("head"), time=C.iso(), task=job["task"])
     written, opened = [], []
+    if job["kind"] == "closed_review":
+        return apply_closed(job, rec)
+    if job["kind"] == "bench_review":
+        return apply_bench(job, rec)
     if job["kind"] == "score_judgement":
         run = rec["run"]
         rel = "%s/scores/%s.json" % (REC_DIR, run)
         for e in rec.get("predictions", []):
             m = e.get("miss") or {}
             if not e.get("hit") and m.get("action") == "task":
-                path, t = open_task(job["task"], "m", m["kind"], m["question"],
-                                    {"record": rel, "entry": "prediction %s" % e["id"], "run": run, "cause": m["cause"]})
+                _, t = open_task(job["task"], "m", m["kind"], m["question"],
+                                 {"record": rel, "entry": "prediction %s" % e["id"], "run": run, "cause": m["cause"]})
                 m["task"] = t["id"]
-                written.append(path)
                 opened.append(t)
         for i, e in enumerate(rec.get("contradicts", [])):
-            path, t = open_task(job["task"], "c", "theory", e["question"],
-                                {"record": rel, "entry": "contradicts %d (%s)" % (i + 1, e["statement"]), "run": run})
+            _, t = open_task(job["task"], "c", "theory", e["question"],
+                             {"record": rel, "entry": "contradicts %d (%s)" % (i + 1, e["statement"]), "run": run})
             e["task"] = t["id"]
-            written.append(path)
             opened.append(t)
     else:
         run = rec["item"]
@@ -315,10 +376,9 @@ def apply(job, text):
         for i, d in enumerate(rec.get("differences", [])):
             if d["cover"] in ("partial", "none"):
                 q = d["uncovered"] if d["cover"] == "partial" else d["question"]
-                path, t = open_task(d.get("task") or job["task"], "u", "theory", q,
-                                    {"record": rel, "entry": "difference %d" % (i + 1), "run": run, "cover": d["cover"]})
+                _, t = open_task(d.get("task") or job["task"], "u", "theory", q,
+                                 {"record": rel, "entry": "difference %d" % (i + 1), "run": run, "cover": d["cover"]})
                 d["opened"] = t["id"]
-                written.append(path)
                 opened.append(t)
     written.insert(0, _write(rel, rec))
     for t in opened:
@@ -329,11 +389,50 @@ def apply(job, text):
     return written
 
 
-def closed_job(run, cid, rel):
-    tgt = "bs_optimizer/closed/inbox/%s_%s.md" % (re.sub(r"[^A-Za-z0-9.+-]", "-", run), re.sub(r"[^A-Za-z0-9.+-]", "-", cid))
-    return Q.make("closed", "followup", task="NONE", source="records:closed:%s:%s" % (run, cid),
-                  fields={"item": "%s:%s" % (run, cid), "why": "result %s (%s) bears on closed item %s: reopen it or keep it closed, with the reason" % (run, rel, cid),
-                          "target": tgt}, write=[tgt])
+def _safe(x):
+    return re.sub(r"[^A-Za-z0-9.+-]", "-", str(x))
+
+
+def closed_job(run, cid, rel, why=None):
+    """closed_review of closed item cid in the light of a result (or of a task closed with an open question)."""
+    tgt = "bs_optimizer/closed/inbox/%s_%s.md" % (_safe(run), _safe(cid))
+    return Q.make("closed", "closed_review", task="NONE", source="records:closed:%s:%s" % (run, cid),
+                  fields={"item": "%s:%s" % (run, cid), "target": tgt,
+                          "quote": (why or "Result %s (%s) bears on closed item %s." % (run, rel, cid))[:2000]}, write=[tgt])
+
+
+def apply_closed(job, rec):
+    rel = "%s/closed/%s.json" % (REC_DIR, _safe(rec["item"]))
+    if rec["decision"] == "reopen":
+        run, _, cid = rec["item"].rpartition(":")
+        _, t = open_task(cid, "r", rec["kind"], rec["question"], {"record": rel, "entry": "reopened by closed", "run": run})
+        rec["opened"] = t["id"]
+        Q.enqueue(first_job(t))
+    return [_write(rel, rec)]
+
+
+def bench_job(base, head):
+    rng = "%s..%s" % (base[:12], head[:12])
+    note = "bs_optimizer/active/gates/notes/BENCH_code.md"
+    import hashlib
+    diff = C.git("diff", base, head, "--", BENCH, check=False)
+    return Q.make("code", "bench_review", task="NONE", source="records:bench:%s" % rng,
+                  fields={"item": rng, "target": BENCH, "md5": hashlib.md5(diff.encode()).hexdigest(), "note": note},
+                  write=[note])
+
+
+def apply_bench(job, rec):
+    rel = "%s/bench/%s.json" % (REC_DIR, _safe(rec["range"]))
+    st = C.read_json(C.p("bench_reviewed.json"), {}) or {}
+    st.update(head=rec["range"].split("..")[1], time=C.iso(), job=job["id"], verdict=rec["verdict"])
+    C.write_json(C.p("bench_reviewed.json"), st)
+    if rec["verdict"] == "fail":
+        q = "; ".join("%s: %s" % (f["source"], f["problem"]) for f in rec["findings"] if f.get("must"))
+        _, t = open_task("BENCH", "f", "code", "fix the must findings of bench review %s: %s" % (rec["range"], q),
+                         {"record": rel, "entry": "bench review %s" % rec["range"]})
+        rec["opened"] = t["id"]
+        Q.enqueue(first_job(t))
+    return [_write(rel, rec)]
 
 
 def fact_job(run, task):
@@ -348,13 +447,36 @@ def _job_index():
     """Every job ever queued, by source and by (kind, item).  A job in failed/ or held/ also counts: it is the
     owner's (D26), so a failing job never breeds new jobs."""
     by_src, by_item = set(), set()
+    LAST_JOB.clear()
     for st in Q.STATES:
         for j in Q.jobs(None, st):
             if (j.get("result") or {}).get("state") in ("superseded",):
                 continue
             by_src.add(j["source"])
             by_item.add((j["kind"], j["fields"].get("item")))
+            LAST_JOB[j["task"]] = max(LAST_JOB.get(j["task"], 0), j.get("created", 0))
     return by_src, by_item
+
+
+LAST_JOB = {}
+
+
+def _since(t):
+    """Time of the task's last state change (or owner review): jobs older than that do not count as its job."""
+    h = [x.get("time") for x in (t.get("history") or []) if isinstance(x.get("time"), (int, float))]
+    return max(h) if h else 0
+
+
+def all_tasks():
+    out = []
+    d = C.p("tasks")
+    if os.path.isdir(d):
+        for n in sorted(os.listdir(d)):
+            if n.endswith(".json"):
+                t = C.read_json(os.path.join(d, n), None)
+                if isinstance(t, dict) and t.get("id"):
+                    out.append(t)
+    return out
 
 
 def _load_dir(sub):
@@ -371,11 +493,26 @@ def _load_dir(sub):
 
 def rows(out):
     by_src, by_item = _job_index()
-    for t in _load_dir("tasks"):
-        if t.get("origin") and t.get("state") == "proposed" and "records:task:%s" % t["id"] not in by_src:
-            role = "theory" if t.get("kind") == "theory" else "active"
-            out.append((role, "REC-task-%s" % t["id"], "task %s opened from %s has no job: %s" % (t["id"], t["origin"].get("record"), t.get("question", "")[:120]),
-                        "%s/tasks/%s.json" % (REC_DIR, t["id"])))
+    for t in all_tasks():
+        # active's secondary job (owner 2026-12-13): every task in a needs-work state has a job, unless it is blocked
+        if t.get("state") in NEEDS_WORK and not t.get("blocked_on") and LAST_JOB.get(t["id"], 0) <= _since(t) \
+                and "records:task:%s" % t["id"] not in by_src:
+            out.append((role_of(t), "REC-task-%s" % t["id"], "task %s (%s) has no job: %s" % (t["id"], t["state"], str(t.get("question", ""))[:120]),
+                        "SW/tasks/%s.json" % t["id"]))
+        # closed's secondary job: a task closed or done with an open question that was sent nowhere is improperly closed
+        if t.get("state") in ("DONE", "CLOSED"):
+            for i, oq in enumerate(t.get("open_questions") or []):
+                if isinstance(oq, dict) and not oq.get("sent_to") and "records:closed:%s:q%d" % (t["id"], i + 1) not in by_src:
+                    out.append(("closed", "REC-closed-%s-q%d" % (t["id"], i + 1), "task %s is %s with open question %d sent nowhere: %s" % (t["id"], t["state"], i + 1, str(oq.get("q"))[:100]),
+                                "SW/tasks/%s.json" % t["id"]))
+    # code's secondary job: every change to the bench code is reviewed (changed paths since the last reviewed commit)
+    b = (C.read_json(C.p("bench_reviewed.json"), {}) or {}).get("head")
+    if b:
+        hd = C.git("rev-parse", "HEAD", check=False).strip()
+        if hd and not hd.startswith(b) and C.git("diff", "--name-only", b, hd, "--", BENCH, check=False).strip():
+            rng = "%s..%s" % (b[:12], hd[:12])
+            if not any(s.startswith("records:bench:%s.." % b[:12]) for s in by_src):
+                out.append(("code", "REC-bench-%s" % rng, "bench code changed since %s with no review" % b[:12], BENCH))
     facts = set(r.get("item") for r in _load_dir("facts"))
     for sc in _load_dir("scores"):
         run = sc.get("run")
@@ -392,12 +529,23 @@ def rows(out):
 def job_for_debt(did):
     """The job a REC- debt line becomes: the record's own next job, never a free-text followup.  None for other ids."""
     if did.startswith("REC-task-"):
-        t = C.read_json(rdir("tasks", did[len("REC-task-"):] + ".json"), None)
+        t = K.load(did[len("REC-task-"):])
         return first_job(t) if t else None
     if did.startswith("REC-fact-"):
         run = did[len("REC-fact-"):]
         sc = C.read_json(rdir("scores", run + ".json"), None)
         return fact_job(run, sc.get("task")) if sc else None
+    if did.startswith("REC-bench-"):
+        b, _, h = did[len("REC-bench-"):].partition("..")
+        return bench_job(b, h)
+    if did.startswith("REC-closed-") and re.search(r"-q\d+$", did):
+        tid, _, qn = did[len("REC-closed-"):].rpartition("-")
+        t = K.load(tid)
+        if t:
+            oq = (t.get("open_questions") or [])[int(qn[1:]) - 1]
+            return closed_job(tid, qn, "SW/tasks/%s.json" % tid,
+                              "Task %s is %s, but its open question %s was sent nowhere: %s. Reopen it (a task that answers "
+                              "it) or keep it closed with the reason." % (tid, t["state"], qn[1:], oq.get("q")))
     if did.startswith("REC-closed-"):
         for f in _load_dir("facts"):
             for c in f.get("bears_on_closed", []):

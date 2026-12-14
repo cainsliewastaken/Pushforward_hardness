@@ -26,7 +26,7 @@ FORK_KINDS = {
     "index_row": "index_row", "update": "update_ack", "calib_case": "calib_case", "closed_audit": "audit_note",
     "owner_reply_record": "owner_reply_record", "machinery": "free_files", "propose_next": "propose_next",
     "housekeeping": "free_files", "calib_answer": "calib_relay", "expert_init": "expert_init",
-    "calib_review": "calib_review",
+    "calib_review": "calib_review", "closed_review": "record", "bench_review": "record",
 }
 # Scripted kinds (r3 §2k.2): output fully determined by files; the dispatcher runs a script, never a fork.
 SCRIPTED_KINDS = {
@@ -75,6 +75,17 @@ TEMPLATES = {
             "tests; a partial cover states what is left. Each partial or uncovered difference becomes a new task; each "
             "closed item named goes to the closed role.",
     "followup": "Role {role}, HEAD {head}. Give the FOLLOW-UP for {item} ({why}) in {target}.",
+    "closed_review": "Role closed, HEAD {head}. {quote} Decide for {item}: reopen or keep closed. Write your reasoning to "
+                     "{target}, then end the reply with exactly one fenced ```record block holding JSON: {{\"item\": "
+                     "\"{item}\", \"decision\": \"reopen\"|\"keep_closed\", \"reason\": \"...\", \"kind\": "
+                     "\"theory\"|\"experiment\" (reopen only), \"question\": \"<what the reopened task answers>\" "
+                     "(reopen only)}}. A reopen becomes a new task.",
+    "bench_review": "Role code, HEAD {head}. Review the change to {target} in commits {item} (diff md5 {md5}) end to end: "
+                    "does each changed script still do what its contracts say; refusals before any write; non-finite values "
+                    "stop the run. Write the review to {note}, then end the reply with exactly one fenced ```record block "
+                    "holding JSON: {{\"range\": \"{item}\", \"verdict\": \"pass\"|\"fail\", \"findings\": "
+                    "[{{\"source\": \"<path>:<line>\", \"problem\": \"...\", \"must\": true|false}}]}}. A fail names at "
+                    "least one must finding and becomes a code-fix task.",
     "index_row": "Role {role}, HEAD {head}. Write the description cell for inbox file {item}.",
     "update": "UPDATE to {head}. Read these files (one Read each) and reply exactly 'UPDATED {head} <files>': {files}",
     "calib_case": "Role coordinator, HEAD {head}. Write a blind calibration case from diagnosis {item} into {target}.",

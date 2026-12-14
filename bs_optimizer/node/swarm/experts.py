@@ -344,11 +344,14 @@ def startup_check(prompt_n=0):
     """At every dispatcher start: fresh experts where none exist; one question for roles that have an old one."""
     r = C.read_json(roster_path(), {}) or {}
     building = building_roles()
-    old, missing = [], []
+    old, missing, banned = [], [], []
     for role in C.ROLES:
         if role in building:
             continue                      # a fresh build is in flight: the earlier answer stands, nothing re-queued
         sid = entry_sid(role, role_entry(r, role))
+        if sid and sid in C.banned_experts():
+            banned.append(role)           # never forked; a fresh build costs money, so it waits for the owner's make-expert
+            continue
         (old if sid else missing).append(role)
     made = []
     for role in missing:
@@ -361,14 +364,14 @@ def startup_check(prompt_n=0):
         # `swarm make-expert <role>`.
         if os.path.exists(qpath()):
             os.unlink(qpath())
-        return {"made": made, "asked": [], "kept": old, "building": sorted(building)}
+        return {"made": made, "asked": [], "kept": old, "banned": banned, "building": sorted(building)}
     if not old:
         q = C.read_json(qpath(), None)
         if q and not (set(q.get("roles", [])) - set(q.get("answered", {}))):
             pass                          # keep an answered question (its 'new' builds are the ones in flight)
         elif os.path.exists(qpath()):
             os.unlink(qpath())
-        return {"made": made, "asked": [], "building": sorted(building)}
+        return {"made": made, "asked": [], "banned": banned, "building": sorted(building)}
     lines = []
     for role in old:
         e = role_entry(r, role)

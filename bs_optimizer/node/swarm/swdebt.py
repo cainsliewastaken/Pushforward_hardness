@@ -46,7 +46,7 @@ def d19(out):
     pend = set((j["task"], j["kind"]) for st in ("pending", "running") for j in Q.jobs(None, st))
     for f in glob.glob(C.p("tasks", "*.json")):
         t = C.read_json(f, {}) or {}
-        if t.get("state") == "CODE_PASS" and (t["id"], "install") not in pend:
+        if t.get("state") == "CODE_PASS" and (t["id"], "install") not in pend and not t.get("blocked_on"):
             since = (t.get("history") or [{}])[-1].get("time", C.now())
             if C.now() - since > C.limits()["CYCLE_S"]:
                 out.append(("code", "D19-%s" % t["id"], "CODE PASS not installed and no install job", "SW/tasks/%s.json" % t["id"]))

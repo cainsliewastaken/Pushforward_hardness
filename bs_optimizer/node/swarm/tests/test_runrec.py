@@ -5,7 +5,7 @@ t = _env.fresh()
 R = os.environ["SWARM_REPO"]
 REAL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # bs_optimizer/node
 shutil.copy(os.path.join(REAL, "commit_own.sh"), os.path.join(R, "bs_optimizer/node/commit_own.sh"))
-import common as C, jobq as Q, forms as F, runrec as RR, sources as S, swdebt as SD
+import common as C, jobq as Q, forms as F, runrec as RR, sources as S, swdebt as SD, tasks as K
 T = _env.Tally("runrec")
 C.ensure_dirs()
 for rel, txt in (("bs_optimizer/runs/r1_out.txt", "loss 0.5\nheld 0.25\nmore\n"), ("bs_optimizer/theory/THEORY.md", "# theory\nstatement A\nstatement B\n"),
@@ -66,18 +66,18 @@ paths = RR.apply(sj, blk(good))
 RR.commit(paths, "records: test")
 rec = C.read_json(os.path.join(R, "bs_optimizer/records/scores/r1.json"))
 T.ok(rec and rec["job"] == sj["id"] and rec["task"] == "TK", "score record written with job and task")
-tasks = sorted(os.listdir(os.path.join(R, "bs_optimizer/records/tasks")))
+tasks = sorted(os.listdir(C.p("tasks")))
 T.ok(tasks == ["TK.c1.json", "TK.m1.json"], "one task per miss-with-task and per contradiction, none for no_task (%s)" % tasks)
-tm = C.read_json(os.path.join(R, "bs_optimizer/records/tasks/TK.m1.json"))
-T.ok(tm["kind"] == "experiment" and tm["state"] == "proposed" and tm["origin"]["cause"] == "readout" and tm["reviewed"] is None, "miss task fields")
+tm = K.load("TK.m1")
+T.ok(tm["kind"] == "experiment" and tm["state"] == "PROPOSED" and tm["origin"]["cause"] == "readout" and tm["reviewed"] is None, "miss task fields")
 T.ok(rec["predictions"][1]["miss"]["task"] == "TK.m1" and rec["contradicts"][0]["task"] == "TK.c1", "record points at the tasks it opened")
 dj = [j for j in Q.jobs(None, "pending") if j["source"].startswith("records:task:")]
 T.ok(sorted((j["role"], j["kind"], j["task"]) for j in dj) == [("active", "draft", "TK.m1"), ("theory", "draft", "TK.c1")], "experiment task -> active draft, theory task -> theory draft (%s)" % [(j["role"], j["task"]) for j in dj])
 T.ok(all(not Q.check(j) for j in dj), "the draft jobs pass the job check")
 log = subprocess.check_output(["git", "-C", R, "log", "-1", "--name-only", "--format=%s"]).decode()
-T.ok("records/scores/r1.json" in log and "records/tasks/TK.m1.json" in log, "records committed")
-T.ok(RR.apply(sj, blk(good)) and os.path.exists(os.path.join(R, "bs_optimizer/records/tasks/TK.m2.json")), "a second miss task gets the next id")
-os.remove(os.path.join(R, "bs_optimizer/records/tasks/TK.m2.json")); os.remove(os.path.join(R, "bs_optimizer/records/tasks/TK.c2.json"))
+T.ok("records/scores/r1.json" in log, "score record committed; tasks live in the task store, not the repo")
+T.ok(RR.apply(sj, blk(good)) and bool(K.load("TK.m2")), "a second miss task gets the next id")
+os.remove(K.path("TK.m2")); os.remove(K.path("TK.c2"))
 for j in Q.jobs(None, "pending"):
     if j["task"] in ("TK.m2", "TK.c2"):
         Q.move(j, "pending", "failed", "test", result={"state": "superseded"})
@@ -113,13 +113,13 @@ T.ok(len([j for j in Q.jobs("active", "pending") if j["source"] == "records:task
 # a record task's draft ending ok moves it to drafted
 dj = [j for j in Q.jobs("active", "pending") if j["source"] == "records:task:TK.m1"][0]
 S.on_end(dj, "ok")
-T.ok(C.read_json(os.path.join(R, "bs_optimizer/records/tasks/TK.m1.json"))["state"] == "drafted", "draft end moves the task to drafted")
+T.ok(K.load("TK.m1")["state"] == "DRAFTED" and K.load("TK.m1")["contract"] == dj["write"][0], "draft end moves the task to DRAFTED with its contract path")
 
 # fact records
 fk = Q.make("knowledge", "fact", task="TK", source="after_run:r1@x", fields={"item": "r1", "target": "bs_optimizer/knowledge/", "note": "-"},
             write=["bs_optimizer/knowledge/"])
 T.ok(not Q.check(fk), "fact job with the record template passes the job check")
-open(os.path.join(R, "bs_optimizer/records/tasks/TK.json"), "w").write('{"id": "TK"}\n'); _env.commit("task")
+tk = K.new("TK"); tk["state"] = "DRAFTED"; K.save(tk)
 fgood = {"item": "r1", "outcome": "fact", "facts": [{"id": "DF1", "values": [{"name": "held", "value": 0.25, "source": SRC}]}],
          "differences": [{"question": "why is held below the batch value?", "cover": "partial", "task": "TK", "uncovered": "the CE case"},
                          {"question": "why does seed 7 differ?", "cover": "none", "task": None, "uncovered": "all of it"},
@@ -144,9 +144,9 @@ fbad(lambda r_: r_.update(outcome="not_new", reason="held", existing="DF7"), "ex
 T.ok(RR.validate(fk, blk({"item": "r1", "outcome": "not_a_result", "reason": "smoke"})) == [], "not_a_result with a reason passes")
 RR.commit(RR.apply(fk, blk(fgood)), "records: fact")
 T.ok(os.path.exists(os.path.join(R, "bs_optimizer/records/facts/r1.json")), "fact record written")
-us = sorted(n for n in os.listdir(os.path.join(R, "bs_optimizer/records/tasks")) if ".u" in n)
+us = sorted(n for n in os.listdir(C.p("tasks")) if ".u" in n)
 T.ok(us == ["TK.u1.json", "TK.u2.json"], "the partial and the uncovered difference each open a task, the full cover none (%s)" % us)
-T.ok(C.read_json(os.path.join(R, "bs_optimizer/records/tasks/TK.u1.json"))["question"] == "the CE case", "a partial cover's task asks what is left")
+T.ok(K.load("TK.u1")["question"] == "the CE case", "a partial cover's task asks what is left")
 cj = [j for j in Q.jobs("closed", "pending") if j["source"] == "records:closed:r1:C11"]
 T.ok(len(cj) == 1 and not Q.check(cj[0]), "a closed item named goes to the closed role")
 T.ok(not [x for x in rows() if x[1].startswith("REC-closed")], "the closed job clears REC-closed")
@@ -155,4 +155,68 @@ T.ok(not [x for x in rows() if x[1].startswith("REC-closed")], "the closed job c
 bad_j = Q.make("knowledge", "followup", task="TK", source="debt:x", fields={"item": "i", "why": "w", "target": "bs_optimizer/records/tasks/TK.json"},
                write=["bs_optimizer/records/tasks/TK.json"])
 T.ok("dispatcher only" in (Q.check(bad_j) or ""), "a job writing records/ is refused")
+
+# ---- closed: a result naming a closed item -> closed_review record; reopen opens a task
+cj = [j for j in Q.jobs("closed", "pending") if j["source"] == "records:closed:r1:C11"][0]
+T.ok(cj["kind"] == "closed_review" and not Q.check(cj), "closed item -> closed_review job")
+T.ok(RR.validate(cj, blk({"item": "r1:C11", "decision": "reopen", "reason": "new evidence"})) != [], "a reopen without kind and question is refused")
+T.ok(RR.validate(cj, blk({"item": "r1:C11", "decision": "keep_closed"})) != [], "keep_closed without a reason is refused")
+reo = {"item": "r1:C11", "decision": "reopen", "reason": "r1 shows the two codes differ at refresh", "kind": "experiment", "question": "does re-sorting v explain the gap?"}
+T.ok(RR.validate(cj, blk(reo)) == [], "valid reopen passes")
+RR.apply(cj, blk(reo))
+T.ok(K.load("C11.r1") and K.load("C11.r1")["state"] == "PROPOSED", "a reopen opens a task")
+T.ok(any(j["source"] == "records:task:C11.r1" for j in Q.jobs("active", "pending")), "the reopened task gets its draft job")
+
+# ---- active: every PROPOSED task without a blocker has a job; blocked ones do not
+for tid, blk_on in (("PA", []), ("PB", ["owner ruling"])):
+    x = K.new(tid); x.update(question="q " + tid, kind="experiment", blocked_on=blk_on, reviewed={"date": "d"}); x["history"].append({"to": "PROPOSED", "time": C.now()}); K.save(x)
+ids = [x[1] for x in rows()]
+T.ok("REC-task-PA" in ids and "REC-task-PB" not in ids, "an unblocked PROPOSED task with no job owes active; a blocked one does not (%s)" % ids)
+pj = RR.job_for_debt("REC-task-PA")
+T.ok(pj["role"] == "active" and pj["kind"] == "draft" and not Q.check(pj), "its job is the draft")
+old = Q.make("active", "followup", task="PA", source="debt:old", fields={"item": "i", "why": "w", "target": "-"}); old["created"] = C.now() - 99999; Q.enqueue(old)
+T.ok("REC-task-PA" in [x[1] for x in rows()], "a job older than the task's last change does not count")
+Q.enqueue(pj)
+T.ok("REC-task-PA" not in [x[1] for x in rows()], "the draft job clears it")
+
+# ---- closed: a DONE task with an open question sent nowhere is improperly closed
+x = K.new("DQ"); x.update(state="DONE", open_questions=[{"q": "why seed 7?", "sent_to": None}, {"q": "ok", "sent_to": "BGPRIOR"}]); K.save(x)
+ids = [x_[1] for x_ in rows()]
+T.ok("REC-closed-DQ-q1" in ids and "REC-closed-DQ-q2" not in ids, "an open question sent nowhere on a DONE task owes closed (%s)" % ids)
+qj = RR.job_for_debt("REC-closed-DQ-q1")
+T.ok(qj["kind"] == "closed_review" and qj["source"] == "records:closed:DQ:q1" and "why seed 7?" in qj["fields"]["quote"] and not Q.check(qj), "it becomes a closed_review job")
+Q.enqueue(qj)
+T.ok("REC-closed-DQ-q1" not in [x_[1] for x_ in rows()], "the closed_review job clears it")
+
+# ---- code: every change to the bench code is reviewed
+b0 = subprocess.check_output(["git", "-C", R, "rev-parse", "HEAD"]).decode().strip()
+C.write_json(C.p("bench_reviewed.json"), {"head": b0})
+T.ok(not [x_ for x_ in rows() if x_[1].startswith("REC-bench")], "no bench change, no bench debt")
+os.makedirs(os.path.join(R, "bs_optimizer/bench"), exist_ok=True)
+open(os.path.join(R, "bs_optimizer/bench/run.py"), "w").write("print(1)\n"); _env.commit("bench change")
+open(os.path.join(R, "bs_optimizer/other.md"), "w").write("x\n"); _env.commit("other change")
+bl = [x_ for x_ in rows() if x_[1].startswith("REC-bench")]
+T.ok(len(bl) == 1 and bl[0][0] == "code", "a commit touching bench/ owes code a review (%s)" % bl)
+bj = RR.job_for_debt(bl[0][1])
+T.ok(bj["kind"] == "bench_review" and not Q.check(bj), "it becomes a bench_review job (%s)" % Q.check(bj))
+Q.enqueue(bj)
+T.ok(not [x_ for x_ in rows() if x_[1].startswith("REC-bench")], "the review job clears it")
+open(os.path.join(R, "bs_optimizer/bench/run.py"), "w").write("print(2)\n"); _env.commit("bench change 2")
+T.ok(not [x_ for x_ in rows() if x_[1].startswith("REC-bench")], "a further change waits for the review in flight")
+T.ok(RR.validate(bj, blk({"range": bj["fields"]["item"], "verdict": "fail", "findings": []})) != [], "a fail with no must finding is refused")
+fail = {"range": bj["fields"]["item"], "verdict": "fail", "findings": [{"source": "bs_optimizer/bench/run.py:1", "problem": "prints before the refusal", "must": True}]}
+T.ok(RR.validate(bj, blk(fail)) == [], "valid fail passes (%s)" % RR.validate(bj, blk(fail)))
+RR.apply(bj, blk(fail))
+T.ok(K.load("BENCH.f1") and K.load("BENCH.f1")["kind"] == "code", "a fail opens a code-fix task")
+T.ok(any(j["source"] == "records:task:BENCH.f1" and j["role"] == "code" for j in Q.jobs("code", "pending")), "the code-fix task's first job is the code role's")
+T.ok((C.read_json(C.p("bench_reviewed.json")) or {}).get("head") == bj["fields"]["item"].split("..")[1], "the review moves the reviewed head")
+T.ok([x_[1] for x_ in rows() if x_[1].startswith("REC-bench")] != [], "the change made after the reviewed range now owes its own review")
+
+# ---- banned experts are never forked
+import swarmd as D
+C.write_json(C.p("experts_banned.json"), {"sessions": ["11111111-1111-1111-1111-111111111111"]})
+rp = os.path.join(R, "bs_optimizer/active/gates/ROSTER.json"); os.makedirs(os.path.dirname(rp), exist_ok=True)
+json.dump({"roles": {"theory": {"expert_session": "11111111-1111-1111-1111-111111111111", "expert_status": "PASS"},
+                     "knowledge": {"expert_session": "22222222-2222-2222-2222-222222222222", "expert_status": "PASS"}}}, open(rp, "w"))
+T.ok(D.expert_of("theory")[0] is None and D.expert_of("knowledge")[0] == "22222222-2222-2222-2222-222222222222", "a banned expert is never returned for forking; others are")
 sys.exit(T.done())

@@ -86,6 +86,8 @@ def expert_of(role):
         sid, status, ack0 = e.get("expert_session"), str(e.get("expert_status", "")), e.get("rules_at")
     if not sid or not re.match(r"^[0-9a-f-]{36}$", str(sid)):
         return None, False, None
+    if sid in C.banned_experts():
+        return None, False, None
     st = rstate().get(sid, {})
     calib = st.get("calib") if "calib" in st else status.startswith("PASS")   # QN5 default: old sign-offs accepted
     return sid, bool(calib), st.get("ack") or ack0
@@ -574,10 +576,10 @@ def reap(job, others_write):
         _restore_writes(job)
         return finish(job, "bad_form", "commit refused: " + c, cost, [c])
     route(job, text)
-    if job["kind"] in ("score_judgement", "fact"):
+    import runrec
+    if job["kind"] in runrec.RECORD_KINDS:
         # 2026-12-13 (owner: misses and unexplained differences become new tasks; debt read from variables): the
         # record block's fields are written as a record, and each miss / contradiction / uncovered difference opens a task.
-        import runrec
         runrec.commit(runrec.apply(job, text), "records: %s %s (swarm job %s)" % (job["kind"], job["fields"].get("run") or job["fields"].get("item"), job["id"]))
     try:
         import sources

@@ -286,6 +286,12 @@ def f_score(job, text, repo, items):
     return runrec.validate(job, text)
 
 
+def f_record(job, text, repo, items):
+    """Kinds whose whole answer is a record block (closed_review, bench_review), checked by field."""
+    import runrec
+    return runrec.validate(job, text) + lint_notes(job, repo)
+
+
 def f_code_dir(job, text, repo, items):
     p = []
     for w in job["write"]:
@@ -329,7 +335,7 @@ def f_expert_init(job, text, repo, items):
 FORMS = {"expert_init": f_expert_init, "calib_relay": f_calib_relay, "followup": f_followup, "fact": f_fact, "audit_note": f_audit, "propose_next": f_propose, "update_ack": f_update,
          "owner_reply_record": f_owner_reply, "revise": f_revise, "index_row": f_index_row, "free_files": f_files,
          "contract": f_contract, "consolidate": f_consolidate, "score": f_score, "code_dir": f_code_dir,
-         "calib_case": f_calib, "calib_review": f_calib_review}
+         "calib_case": f_calib, "calib_review": f_calib_review, "record": f_record}
 
 
 if __name__ == "__main__":

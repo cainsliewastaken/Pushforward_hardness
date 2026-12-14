@@ -61,6 +61,13 @@ def p(*parts):
     return os.path.join(sw(), *parts)
 
 
+def banned_experts():
+    """Expert sessions the owner banned (SW/experts_banned.json).  Owner 2026-12-13: "We need fresh experts. NEVER use
+    the old ones".  A banned session is never forked, resumed or updated."""
+    b = read_json(p("experts_banned.json"), {}) or {}
+    return set(b.get("sessions") or [])
+
+
 def ensure_dirs():
     for r in ROLES:
         for s in ("pending", "running", "done", "failed", "held"):

@@ -444,13 +444,12 @@ def src_propose(s, seen):
 def on_end(job, text):
     """Called by the dispatcher after a job ended ok (propose_next outcome; index_row description; a record task's draft)."""
     if job["kind"] == "draft" and (job.get("source") or "").startswith("records:task:"):
-        import runrec
-        tp = runrec.rdir("tasks", job["task"] + ".json")
-        t = C.read_json(tp, None)
-        if t and t.get("state") == "proposed":
-            t.update(state="drafted", next="audit of %s" % job["write"][0], drafted=C.iso(), draft_job=job["id"])
-            runrec._write("%s/tasks/%s.json" % (runrec.REC_DIR, t["id"]), t)
-            runrec.commit([tp.split(C.repo() + "/", 1)[1]], "records: task %s drafted (job %s)" % (t["id"], job["id"]))
+        import tasks as K
+        t = K.load(job["task"])
+        if t and t.get("state") == "PROPOSED":
+            K._to(t, "DRAFTED", {"ev": "drafted", "time": C.now()}, "draft job %s wrote %s" % (job["id"], job["write"][0]))
+            t.update(contract=job["write"][0], next="audit of %s" % job["write"][0])
+            K.save(t)
     if job["kind"] == "propose_next":
         s = state()
         ps = s.setdefault("propose", {})

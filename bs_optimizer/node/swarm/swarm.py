@@ -16,6 +16,7 @@ session, used once).  A refused command changes nothing, alarms and exits 3.
   swarm gpu-node <node> --prompt n            set SW/gpu_node (any login node)
   swarm stop --prompt n                       stop the dispatcher (Ctrl-C to tmux swarmd)
   swarm dispatcher-start --prompt n           start swarmd in tmux `swarmd` on login05
+  swarm restart --prompt n                    stop, wait for swarmd to exit, start (one prompt)
   swarm cutover M4|M5 --prompt n              M4: live for scripted jobs only; M5: all jobs, lean files removed
   swarm start --prompt n [role=reuse|new ...] the whole start from one owner prompt containing "start the swarm"
                                               (owner 2026-12-13): dispatcher up if it is not, existing experts kept
@@ -260,6 +261,31 @@ def main(argv):
             msg = cutover(m, int(n))
             print(msg)
             return 0
+        if cmd == "restart":
+            # one owner prompt for stop + start (owner 2026-12-13, "fix", after a restart needed two prompts)
+            host = os.environ.get("SWARM_DISPATCH_HOST", "login05")
+            O.bind(n, [], what=cmd)
+            rc = dispatch_ssh("stop")
+            if rc != 0:
+                return refuse("restart: stop on %s failed (%s); prompt %s is used" % (host, rc, n))
+            import time as _t
+            for _ in range(60):
+                if dispatch_ssh("alive") != 0:
+                    break
+                _t.sleep(2)
+            else:
+                return refuse("restart: swarmd on %s did not stop within 120 s; nothing started; prompt %s is used" % (host, n))
+            rc = dispatch_ssh("dispatcher-start")
+            if rc != 0:
+                return refuse("restart: start on %s failed (%s); the dispatcher is DOWN; prompt %s is used" % (host, rc, n))
+            print("RESTART done on %s" % host)
+            import experts
+            res = experts.startup_check(int(n))
+            for k, label in (("made", "no expert yet, fresh build queued"), ("kept", "existing expert kept"),
+                             ("banned", "banned by the owner, never forked; a fresh one needs `swarm make-expert` (costs money)")):
+                if res.get(k):
+                    print("EXPERTS: %s: %s" % (label, ", ".join(res[k])))
+            return 0
         if cmd in ("stop", "dispatcher-start"):
             host = os.environ.get("SWARM_DISPATCH_HOST", "login05")
             O.bind(n, [], what=cmd)
@@ -279,6 +305,8 @@ def main(argv):
                     print("EXPERTS: fresh build already in flight, not asked again: %s" % ", ".join(res["building"]))
                 if res.get("kept"):
                     print("EXPERTS: existing expert kept: %s" % ", ".join(res["kept"]))
+                if res.get("banned"):
+                    print("EXPERTS: banned by the owner, never forked; a fresh one needs `swarm make-expert` (costs money): %s" % ", ".join(res["banned"]))
             return 0
     except O.BindError as e:
         return refuse("%s: %s" % (cmd, e))
@@ -291,7 +319,7 @@ ROSTER_LEAN_FIELDS = ("socket", "pid", "tmux", "session_name", "lean", "session_
 
 def dispatch_ssh(cmd):
     host = os.environ.get("SWARM_DISPATCH_HOST", "login05")
-    sh = "tmux send-keys -t swarmd C-c" if cmd == "stop" else \
+    sh = "tmux send-keys -t swarmd C-c" if cmd == "stop" else "tmux has-session -t swarmd" if cmd == "alive" else \
         "tmux new-session -d -s swarmd 'python3 %s --loop'" % os.path.join(HERE, "swarmd.py")
     try:
         return subprocess.call([os.environ.get("SWARM_SSH", "ssh"), "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, sh],
