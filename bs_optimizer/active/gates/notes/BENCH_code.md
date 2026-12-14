@@ -299,3 +299,24 @@ QUOTE: bs_optimizer/bench/e9ru1_mem.py | halt("verification failed (%s); no end 
 2. e9ru1_mem.py: the q,k,v,o share of s, d_t, |n_t|/|g_t| and the float32 gradient's null fraction are records with no finiteness test of their own. None enters a factor, an end state or a PREDICT key.
 
 CODE: PASS
+
+## Range 9d6a1166f0f7..f53331e85233, code expert fork, job 20261214-032300_NONE_bench_review_1c1f
+Diff md5 2ebb97517d829f037d001eeb91be5ac9 (recomputed, matches). One commit, e625c04: gate_check.py (md5 0e33e521) gains pipeline_task and pipeline_check (L1329-L1371), so that a task record with md5 and a signed run spec is gated by pipeline.run_gate plus the argv after runq.sh. No other bench file changed; bench has no uncommitted change. Legacy gates take the unchanged path. Checked on the login node, read-only, no GPU: the gate as runq.sh calls it (env -i, /usr/bin/python3 3.6 -I), and run_e6s.sh and run_tbu2.sh with the environment runq.sh gives its child (both refuse before any write).
+
+QUOTE: bs_optimizer/bench/gate_check.py | elif toks[i[0] + 1:] != [label] + list(argv):
+QUOTE: bs_optimizer/bench/runq.sh | KEEP=(PATH=$SYSPATH HOME=$HOME SCRATCH=$SCRATCH LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONPYCACHEPREFIX=$PYC)
+
+### Checked
+- A wrong label, a changed argv, a command without exactly one runq.sh, a label not in the plan, an earlier label without a fact and any exception all refuse (exit 77), before runq.sh writes a lock or a done.txt run line.
+- Records without md5 or run_specs still take check(). All three callers (runq.sh, login_run.sh, runner_v4.sh L192) run the checker under env -i, so SWARM_SW and the other SWARM_* variables do not reach it.
+- A gated run now leaves two done.txt lines (via=runq, then via=run_task with the same exit); runs_rows.py takes the last one.
+- Legacy SCORED, RUNS-row and INVESTIGATE checks are not applied to a pipeline task; run_task already applies only the field gate.
+- The change handles no numbers; non-finite handling is unchanged.
+
+### Findings
+1. MUST. gate_check.py L1364-L1369 compares only the words after runq.sh. The signed variables before it are not compared, and runq.sh's child runs under env -i and does not receive them (L114-L123). E6S's specs are of this form (GATE=E6S YDEV=cuda YLOSS=ce YSEED=5 ./runq.sh e6s_ce ./run_e6s.sh ...): the gate prints GATE OK for e6s_ce, and run_e6s.sh in the child's environment prints "ABORT: YDEV must be set" (exit 3). Launched as signed, it spends a check_repro, writes exit=3 lines, and L1362 then refuses the label for good. Before e625c04 the refusal was exit 77, which kept the label. Neither e6s label has run (only the 02:29 exit=77 line). Fix before e6s_ce is launched: pipeline_check refuses any VAR= word before runq.sh other than GATE and RUNQ_LOCK, and E6S's specs pass the variables as "./runq.sh e6s_ce env YDEV=cuda YLOSS=ce YSEED=5 ./run_e6s.sh ..." (the S5COMMON form). gate_check.py is in pipeline.PROTECTED, so a code job cannot make the gate change. run_e6s.sh pins the contract md5; a spec revision that changes the contract file needs that pin changed too.
+2. runq.sh L121 passes GATE to the child only for an id without a dot, while L1337 accepts dots. A dotted task's runq spec passes the gate and its wrapper sees no GATE (Tb.u2's earlier specs; revised at 03:25 to drop runq.sh). The run_task started for tb_u2_ce64 before that revision (login13 pid 2121958, still waiting for the lane lock when read) holds the old command; the gate now refuses it, so it will end exit 77 and need a relaunch.
+3. L1362 counts every exit word but 77 as a real run, including run_task's REPRO_FAIL, where the command never started. A runq.sh spec could not be relaunched after a repro failure.
+4. The pipeline path's decision now rests on node/swarm/pipeline.py and its imports, read from the working tree; runq.sh compares only runq.sh, gate_check.py and runner_v4.sh with HEAD.
+
+CODE: FAIL
