@@ -1,0 +1,34 @@
+{
+ "task": "BENCH.f4",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_BENCH.f4.md",
+ "decision": {
+  "next": "Whether E9R.u1's run e9ru1_mem can produce its numbers under its signed command, or halts at the stale d1_scale.py pin after making its output folder",
+  "precision": "Exact: md5 equality",
+  "effort": "small",
+  "effort_why": "One constant in one file and one review; no GPU and no run of its own",
+  "at": 4
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "not_measured",
+   "at": 12,
+   "cites": []
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 13,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [],
+ "job": "20261214-051838_BENCH.f4_draft_7f9f",
+ "head": "eef485f2",
+ "time": "2026-12-14T05:22:10",
+ "role": "code"
+}
