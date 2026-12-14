@@ -1,0 +1,9 @@
+{
+ "run": "q1r1u2_smoke_cpu",
+ "not_scorable": "CPU code smoke (one state, CG 10): ends in Q1R1U2 SMOKE OK, exit 0, PROVENANCE UNCHANGED; no number is read, and all five PREDICT lines name q1r1u2_s6_gpu",
+ "predictions": [],
+ "job": "20261214-055337_q1.r1.u2_score_judgement_5378",
+ "head": "b9e257f6",
+ "time": "2026-12-14T06:11:01",
+ "task": "q1.r1.u2"
+}
