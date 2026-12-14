@@ -953,7 +953,7 @@ def adopt():
 def load_scripts():
     """Register the scripted kinds' code (records.py, calib.py, swarm_run.py) on this module."""
     me = sys.modules[__name__]
-    for name in ("records", "calib", "experts", "swarm_run"):
+    for name in ("records", "calib", "experts", "swarm_run", "pipeline"):
         try:
             mod = __import__(name)
         except ImportError:

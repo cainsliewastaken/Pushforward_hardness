@@ -22,6 +22,8 @@ def clear():
 open(os.path.join(NODE, "done.txt"), "w").write("old_run exit=0 a b\n")
 _env.commit("note", bs_optimizer__active__gates__notes__TK_active_md="RUN: tk_run1 | ./x.sh\n")
 os.rename(os.path.join(R, "bs_optimizer/active/gates/notes/TK_active_md"), os.path.join(R, "bs_optimizer/active/gates/notes/TK_active.md")); _env.commit("n2")
+import tasks as K
+_tk = K.new("TK"); _tk["plan"] = ["tk_run1"]; K.save(_tk)     # the label's task is read from the plan field (2026-12-13), not the RUN line
 S.cycle()
 T.ok(not jobs_by("after_run"), "after_run: lines present at first sight are not replayed")
 open(os.path.join(NODE, "done.txt"), "a").write("tk_run1 exit=0 2026-12-04T10:00 2026-12-04T10:05 lane=1\n")

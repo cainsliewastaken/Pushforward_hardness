@@ -69,13 +69,9 @@ def _enq(job):
 
 
 def task_of_label(label):
-    out = C.git("grep", "-l", "-E", "^RUN: %s \\|" % re.escape(label), "HEAD", "--", "bs_optimizer/active/gates/notes/*_active.md",
-                check=False)
-    for l in out.split("\n"):
-        m = re.search(r"notes/([A-Za-z0-9.+-]+)_active\.md$", l)
-        if m:
-            return m.group(1)
-    return "NONE"
+    """The task whose signed plan names the label (a field; 2026-12-13, no git grep for RUN lines)."""
+    import pipeline
+    return pipeline.task_of_label(label)
 
 
 # ---------------- after_run ----------------

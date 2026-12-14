@@ -135,9 +135,13 @@ def has_yes(label):
 
 
 def launch_cmd(f, node):
-    lr = os.environ.get("SWARM_LOGIN_RUN") or os.path.join(C.bso(), "node/login_run.sh")
+    # 2026-12-13: swarm tasks run through run_task.py (the gate by task fields); login_run.sh read the note's RUN line
+    lr = os.environ.get("SWARM_LOGIN_RUN")
     tmo = int(float(f["minutes"]) * 60 * 1.5)
-    inner = "timeout %d bash %s %s %s %s" % (tmo, shlex.quote(lr), shlex.quote(f["gate"]), shlex.quote(f["label"]), shlex.quote(str(f["lane"])))
+    if lr:
+        inner = "timeout %d bash %s %s %s %s" % (tmo, shlex.quote(lr), shlex.quote(f["gate"]), shlex.quote(f["label"]), shlex.quote(str(f["lane"])))
+    else:
+        inner = "timeout %d python3 %s %s %s" % (tmo, shlex.quote(os.path.join(C.bso(), "node/swarm/run_task.py")), shlex.quote(f["gate"]), shlex.quote(f["label"]))
     wrapped = "nohup bash -lc %s > /dev/null 2>&1 & echo $!" % shlex.quote(inner)
     if node is None:
         return ["bash", "-c", wrapped]

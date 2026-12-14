@@ -50,10 +50,14 @@ dj = pend("records:task:PX")
 T.ok(len(dj) == 1 and dj[0]["kind"] == "draft" and dj[0]["output"] == "record", "PROPOSED task: one draft job with the record form")
 dj = dj[0]
 dj["write"] = [CT]
-dr = {"task": "PX", "contract": CT, "needs_code": True, "runs": ["px_a", "px_b"]}
+RA = {"label": "px_a", "command": "python3 -c 'print(1)'", "minutes": 2, "mem_mib": 0, "where": "cpu", "lane": 0}
+RB = dict(RA, label="px_b")
+dr = {"task": "PX", "contract": CT, "needs_code": True, "runs": [RA, RB]}
 T.ok(F.validate(dj, blk(dr), R) == [], "valid draft record passes the form (%s)" % F.validate(dj, blk(dr), R))
 T.ok(any("needs_code" in x for x in RR.validate(dj, blk(dict(dr, needs_code="yes")))), "needs_code must be a boolean")
-T.ok(any("run labels" in x for x in RR.validate(dj, blk(dict(dr, runs=["bad label"])))), "run labels are checked")
+T.ok(any("label must be" in x for x in RR.validate(dj, blk(dict(dr, runs=[dict(RA, label="bad label")])))), "run labels are checked")
+T.ok(any("minutes" in x for x in RR.validate(dj, blk(dict(dr, runs=[dict(RA, minutes="soon")])))), "a run states its minutes")
+T.ok(any("where is gpu or cpu" in x for x in RR.validate(dj, blk(dict(dr, runs=[dict(RA, where="slurm")])))), "Slurm runs are not automated")
 T.ok(any("write target" in x for x in RR.validate(dj, blk(dict(dr, contract="bs_optimizer/other.md")))), "the contract must be the job's target")
 RR.apply(dj, blk(dr)); done(dj)
 t = K.load("PX")
@@ -89,7 +93,7 @@ rj = pend("records:revise:PX:")
 T.ok(len(rj) == 1 and rj[0]["role"] == "active" and json.loads(rj[0]["fields"]["musts"]) == ["theory.1"], "blocked: one revise job for active, naming theory.1")
 rj = rj[0]
 w(CT, "contract v1\nline 2\nline 3 derived\n"); _env.commit("rev")
-rv = {"task": "PX", "contract": CT, "needs_code": True, "runs": ["px_a", "px_b"], "wording_only": False,
+rv = {"task": "PX", "contract": CT, "needs_code": True, "runs": [RA, RB], "wording_only": False,
       "answers": [{"finding": "theory.1", "fixed": CT + ":3"}]}
 T.ok(RR.validate(rj, blk(rv)) == [], "valid revise record (%s)" % RR.validate(rj, blk(rv)))
 T.ok(any("no answer" in x for x in RR.validate(rj, blk(dict(rv, answers=[])))), "every must finding needs an answer")
@@ -116,9 +120,13 @@ debt_to_jobs()
 cj = pend("records:code:PX:")
 T.ok(len(cj) == 1 and cj[0]["fields"]["target"] == "held/PX/code_r01/" and cj[0]["fields"]["dir_abs"].startswith(C.held()), "signed + needs_code: one code job into held/PX/code_r01/")
 cj = cj[0]
-d = os.path.join(C.held(), "PX/code_r01"); os.makedirs(d, exist_ok=True); open(os.path.join(d, "MD5SUMS"), "w").write("abc  run.py\n")
+d = os.path.join(C.held(), "PX/code_r01"); os.makedirs(d, exist_ok=True); open(os.path.join(d, "run.py"), "w").write("print(1)\n")
+import hashlib
+open(os.path.join(d, "MD5SUMS"), "w").write("%s  run.py\n" % hashlib.md5(b"print(1)\n").hexdigest())
 T.ok(any("MD5SUMS" in x for x in RR.validate(cj, blk({"task": "PX", "dir": "held/PX/code_r09/"}))), "a code record without its MD5SUMS is refused")
-RR.apply(cj, blk({"task": "PX", "dir": "held/PX/code_r01/"})); done(cj)
+T.ok(any("install must list" in x for x in RR.validate(cj, blk({"task": "PX", "dir": "held/PX/code_r01/"}))), "a code record names its install map")
+T.ok(any("not the gate machinery" in x for x in RR.validate(cj, blk({"task": "PX", "dir": "held/PX/code_r01/", "install": [{"file": "run.py", "to": "bs_optimizer/bench/runq.sh"}]}))), "the gate machinery is never an install target")
+RR.apply(cj, blk({"task": "PX", "dir": "held/PX/code_r01/", "install": [{"file": "run.py", "to": "bs_optimizer/bench/px_run.py"}]})); done(cj)
 t = K.load("PX"); dm = P.file_md5("held/PX/code_r01/MD5SUMS")
 T.ok(t["state"] == "CODE" and t["diff_md5"] == dm, "code record: CODE, diff md5 = md5 of MD5SUMS")
 debt_to_jobs()
@@ -133,8 +141,9 @@ cj2 = pend("records:code:PX:")
 T.ok(len(cj2) == 1 and cj2[0]["fields"]["target"] == "held/PX/code_r02/" and "NaN rewritten" in cj2[0]["fields"]["fix"], "failed review: a second code round with the must findings")
 T.ok(not pend("records:review:PX:"), "no review of the failed diff again")
 cj2 = cj2[0]
-d = os.path.join(C.held(), "PX/code_r02"); os.makedirs(d, exist_ok=True); open(os.path.join(d, "MD5SUMS"), "w").write("def  run.py\n")
-RR.apply(cj2, blk({"task": "PX", "dir": "held/PX/code_r02/"})); done(cj2)
+d = os.path.join(C.held(), "PX/code_r02"); os.makedirs(d, exist_ok=True); open(os.path.join(d, "run.py"), "w").write("print(2)\n")
+open(os.path.join(d, "MD5SUMS"), "w").write("%s  run.py\n" % hashlib.md5(b"print(2)\n").hexdigest())
+RR.apply(cj2, blk({"task": "PX", "dir": "held/PX/code_r02/", "install": [{"file": "run.py", "to": "bs_optimizer/bench/px_run.py"}]})); done(cj2)
 dm2 = P.file_md5("held/PX/code_r02/MD5SUMS")
 debt_to_jobs()
 vj2 = pend("records:review:PX:")
@@ -142,17 +151,57 @@ T.ok(len(vj2) == 1 and vj2[0]["fields"]["md5"] == dm2, "new diff: one new review
 RR.apply(vj2[0], blk({"task": "PX", "diff_md5": dm2, "verdict": "pass", "findings": []})); done(vj2[0])
 T.ok(K.load("PX")["state"] == "CODE_PASS", "passed review: CODE_PASS")
 
+# install by script, then the run gate by fields
+import swarmd as D
+P.register(D)
+T.ok("PIPE-install-PX" in [x[1] for x in cycle_jobs()], "CODE_PASS with an install map: install row")
+T.ok(not any(x[1] == "D19-PX" for x in (lambda o: (SD.d19(o), o)[1])([])), "D19 skips a task with an install map")
+T.ok(P.run_gate(K.load("PX"), "px_a") and any("not installed" in x for x in P.run_gate(K.load("PX"), "px_a")), "gate: code not installed refuses")
+debt_to_jobs()
+ij = pend("records:install:PX:")
+T.ok(len(ij) == 1 and ij[0]["kind"] == "install", "one install job (scripted)")
+st, msg = P.install(ij[0]); done(ij[0])
+t = K.load("PX")
+T.ok(st == "ok" and t["state"] == "INSTALLED" and open(os.path.join(R, "bs_optimizer/bench/px_run.py")).read() == "print(2)\n", "install: reviewed file copied, INSTALLED (%s)" % msg)
+T.ok(_env.git("log", "-1", "--format=%s").startswith("install: task PX"), "install committed")
+T.ok(P.run_gate(t, "px_a") == [], "gate open for the first run (%s)" % P.run_gate(t, "px_a"))
+T.ok(any("no fact yet" in x for x in P.run_gate(t, "px_b")), "gate: the second run waits for the first run's fact")
+T.ok(any("not in the signed plan" in x for x in P.run_gate(t, "px_zz")), "gate: a label outside the plan refuses")
+open(os.path.join(R, "bs_optimizer/bench/px_run.py"), "w").write("print(3)\n")
+T.ok(any("changed since install" in x for x in P.run_gate(t, "px_a")), "gate: an installed file edited afterwards refuses")
+open(os.path.join(R, "bs_optimizer/bench/px_run.py"), "w").write("print(2)\n")
+t["run_requires"] = [{"task": "PW", "state": "DONE"}, {"owner": "yes for 1 h GPU"}]; K.save(t)
+g = P.run_gate(t, "px_a")
+T.ok(any("needs task PW" in x for x in g) and any("owner's yes" in x for x in g), "gate: run_requires (task state, owner yes) by field")
+t["run_requires"] = []; K.save(t)
+debt_to_jobs()
+lj = pend("records:run:PX:")
+T.ok(len(lj) == 1 and lj[0]["kind"] == "run_launch" and lj[0]["fields"]["label"] == "px_a" and K.load("PX")["runs"].get("px_a") == "NOTICED",
+     "gate open: one run_launch job for px_a, run NOTICED")
+T.ok(S.task_of_label("px_a") == "PX", "task_of_label reads the plan field")
+# the runner: gate again, command, done line
+nd = C.p("node_test"); os.environ["SWARM_NODE_DIR"] = nd; os.environ["SWARM_SKIP_REPRO"] = "1"
+os.makedirs(os.path.join(R, "bs_optimizer/bench"), exist_ok=True)
+import run_task
+t = K.load("PX"); K.apply(t, {"ev": "running", "label": "px_a"}); K.save(t)
+rc = run_task.main("PX", "px_a")
+T.ok(rc == 0 and "px_a exit=0" in open(os.path.join(nd, "done.txt")).read() and "1" in open(os.path.join(nd, "px_a.log")).read(), "run_task runs the signed command and writes the done line")
+T.ok(run_task.main("PX", "px_b") == 77 and "refused" in open(os.path.join(nd, "done.txt")).read(), "run_task refuses a run the gate refuses")
+t = K.load("PX"); K.apply(t, {"ev": "ran", "label": "px_a"}); K.save(t)
+RR._run_events("PX", "px_a", ("scored",)); RR._run_events("PX", "px_a", ("recorded", "fact", "followed"))
+T.ok(K.load("PX")["runs"]["px_a"] == "FOLLOWED" and P.run_gate(K.load("PX"), "px_b") == [], "score and fact records advance the run; the next run's gate opens")
+
 # wording-only revision carries the roles that passed
 c2 = "bs_optimizer/active/inbox/2026-12-13_PW.md"; w(c2, "text one\n"); _env.commit("pw")
 pw = K.new("PW"); pw.update(kind="experiment", blocked_on=[]); K.save(pw)
 dj = RR.first_job(pw); dj["write"] = [c2]
-RR.apply(dj, blk({"task": "PW", "contract": c2, "needs_code": False, "runs": ["pw_a"]}))
+RR.apply(dj, blk({"task": "PW", "contract": c2, "needs_code": False, "runs": [dict(RA, label="pw_a")]}))
 m1 = K.load("PW")["md5"]
 for r in ("closed", "knowledge"):
     RR.apply(P.audit_job(K.load("PW"), r), blk({"task": "PW", "contract_md5": m1, "verdict": "pass", "findings": []}))
 RR.apply(P.audit_job(K.load("PW"), "theory"), blk({"task": "PW", "contract_md5": m1, "verdict": "block", "findings": [{"source": c2 + ":1", "problem": "typo", "must": True}]}))
 w(c2, "text one, fixed\n"); _env.commit("pw2")
-RR.apply(P.revise_job(K.load("PW")), blk({"task": "PW", "contract": c2, "needs_code": False, "runs": ["pw_a"], "wording_only": True,
+RR.apply(P.revise_job(K.load("PW")), blk({"task": "PW", "contract": c2, "needs_code": False, "runs": [dict(RA, label="pw_a")], "wording_only": True,
                                            "answers": [{"finding": "theory.1", "fixed": c2 + ":1"}]}))
 pw = K.load("PW")
 T.ok(sorted(r for r, m in pw["passed"].items() if m == pw["md5"]) == ["closed", "knowledge"], "wording-only revision carries closed and knowledge")

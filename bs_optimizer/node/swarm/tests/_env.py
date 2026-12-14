@@ -50,3 +50,8 @@ class Tally:
     def done(self):
         print("%s: %d/%d PASS" % (self.name, self.n - len(self.f), self.n))
         return 1 if self.f else 0
+
+
+def git(*a):
+    import subprocess as _sp
+    return _sp.check_output(["git", "-C", os.environ["SWARM_REPO"]] + list(a)).decode().strip()

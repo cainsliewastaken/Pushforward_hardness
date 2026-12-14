@@ -388,12 +388,29 @@ def apply(job, text):
                 d["opened"] = t["id"]
                 opened.append(t)
     written.insert(0, _write(rel, rec))
+    _run_events(job["task"], run, ("scored",) if job["kind"] == "score_judgement" else ("recorded", "fact", "followed"))
     for t in opened:
         Q.enqueue(first_job(t))
     if job["kind"] == "fact":
         for cid in rec.get("bears_on_closed", []):
             Q.enqueue(closed_job(run, cid, rel))
     return written
+
+
+def _run_events(tid, label, evs):
+    """Advance the run's state in its task (scored after a score record; recorded, fact, followed after a fact record,
+    whose differences and closed items were opened as tasks or jobs in the same step).  Loud on an illegal step."""
+    t = K.load(tid) if tid not in (None, "NONE") else None
+    if not t or label not in t.get("runs", {}):
+        return
+    try:
+        for e in evs:
+            want = K.RUN_STATES[K.RUN_STATES_EV.index(e)]
+            if K.RUN_STATES.index(t["runs"][label]) < K.RUN_STATES.index(want):
+                K.apply(t, {"ev": e, "label": label, "time": C.now()})
+    except K.Illegal as x:
+        C.alarm("runrec", "run %s of %s: %s" % (label, tid, x))
+    K.save(t)
 
 
 def _safe(x):

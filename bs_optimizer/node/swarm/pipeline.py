@@ -104,9 +104,7 @@ def validate(job, rec):
             p.append("contract %s was not written" % c)
         if not isinstance(rec.get("needs_code"), bool):
             p.append("needs_code must be true or false")
-        runs = rec.get("runs")
-        if not isinstance(runs, list) or any(not isinstance(x, str) or not LABEL.match(x) for x in runs):
-            p.append("runs must be a list of run labels ([A-Za-z0-9_.+-])")
+        p += check_runs(rec.get("runs"))
         if k == "revise":
             if not isinstance(rec.get("wording_only"), bool):
                 p.append("wording_only must be true or false")
@@ -141,6 +139,8 @@ def validate(job, rec):
         d = rec.get("dir")
         if d not in job["write"] or file_md5(str(d).rstrip("/") + "/MD5SUMS") is None:
             p.append("dir %r is not the job's code directory or has no MD5SUMS" % d)
+        else:
+            p += check_install(rec.get("install"), md5sums(d))
     elif k == "code_review":
         if rec.get("diff_md5") != job["fields"].get("md5"):
             p.append("diff_md5 %r is not the job's %s" % (rec.get("diff_md5"), job["fields"].get("md5")))
@@ -168,7 +168,7 @@ def _contract(t, rec, job):
     """A new contract text: md5 by code, then the contract event (voids audits not carried)."""
     md5 = file_md5(rec["contract"])
     prev = t.get("md5")
-    t.update(contract=rec["contract"], plan=list(rec["runs"]))
+    t.update(contract=rec["contract"], plan=[r["label"] for r in rec["runs"]], run_specs={r["label"]: r for r in rec["runs"]})
     if rec["needs_code"] and not t.get("code"):
         t["code"] = True
         if "code" not in t["needed"]:
@@ -226,6 +226,7 @@ def apply(job, rec):
         elif k == "code":
             dm = file_md5(rec["dir"].rstrip("/") + "/MD5SUMS")
             t["code_dir"] = rec["dir"]
+            t["install_map"] = rec["install"]
             K.apply(t, _ev("code", diff_md5=dm, src=job["id"]))
             t["next"] = "code review of %s (%s)" % (rec["dir"], dm[:8])
             name = "code_%s" % dm[:8]
@@ -287,6 +288,7 @@ def review_job(t):
 
 
 def rows(out, by_src):
+    run_rows(out, by_src)
     for t in _tasks():
         st, tid = t.get("state"), t["id"]
         if st not in PIPE_STATES or t.get("blocked_on"):
@@ -315,6 +317,17 @@ def rows(out, by_src):
 
 
 def job_for_debt(did):
+    if did.startswith("PIPE-install-"):
+        t = K.load(did[len("PIPE-install-"):])
+        return install_job(t) if t else None
+    if did.startswith("PIPE-run-"):
+        for t in _tasks():
+            for label in t.get("plan") or []:
+                if did == "PIPE-run-%s-%s" % (t["id"], label) and not run_gate(t, label) and t["runs"].get(label) is None:
+                    K.apply(t, _ev("notice", label=label))
+                    K.save(t)
+                    return run_job(t, label)
+        return None
     m = re.match(r"^PIPE-(audit|revise|code|review)-(.+)$", did)
     if not m:
         return None
@@ -332,3 +345,185 @@ def job_for_debt(did):
 def _tasks():
     import runrec
     return runrec.all_tasks()
+
+
+# ---------------- run specs, install, run gate (2026-12-13, owner: "Do all 3 things ... runnable in the next 30 mins") ----
+WHERE = ("gpu", "cpu")
+BENCH = "bs_optimizer/bench/"
+PROTECTED = {"bs_optimizer/bench/runq.sh", "bs_optimizer/bench/check_repro.sh", "bs_optimizer/bench/gate_check.py"}
+
+
+def check_runs(runs):
+    """runs: [{"label", "command", "minutes", "mem_mib", "where": gpu|cpu, "lane"}], in run order."""
+    if not isinstance(runs, list):
+        return ["runs must be a list of run specs"]
+    p, seen = [], set()
+    for i, r in enumerate(runs):
+        w = "run %d" % (i + 1)
+        if not isinstance(r, dict):
+            p.append("%s: a run spec is an object {label, command, minutes, mem_mib, where, lane}" % w)
+            continue
+        if not isinstance(r.get("label"), str) or not LABEL.match(r["label"]) or r["label"] in seen:
+            p.append("%s: label must be unique, [A-Za-z0-9_.+-]" % w)
+        seen.add(r.get("label"))
+        if not _s(r.get("command")) or "\n" in r["command"]:
+            p.append("%s: command is one non-empty line, run in bs_optimizer/bench/" % w)
+        if not isinstance(r.get("minutes"), (int, float)) or not 0 < r["minutes"] <= 24 * 60:
+            p.append("%s: minutes is the stated run time (number > 0)" % w)
+        if not isinstance(r.get("mem_mib"), int) or r["mem_mib"] < 0:
+            p.append("%s: mem_mib is the stated GPU memory in MiB (integer, 0 for CPU)" % w)
+        if r.get("where") not in WHERE:
+            p.append("%s: where is gpu or cpu (Slurm runs are the owner's)" % w)
+        if not isinstance(r.get("lane", 0), int) or not 0 <= r.get("lane", 0) <= 99:
+            p.append("%s: lane is an integer 0-99" % w)
+    return p
+
+
+def md5sums(d):
+    """{name: md5} from <dir>/MD5SUMS ('<md5>  <name>' per line, md5sum's own format)."""
+    fp = os.path.join(C.held(), d[len("held/"):].rstrip("/"), "MD5SUMS") if d.startswith("held/") else None
+    out = {}
+    try:
+        for l in open(fp, encoding="utf-8"):
+            parts = l.split()
+            if len(parts) == 2 and MD5.match(parts[0]):
+                out[parts[1].lstrip("*")] = parts[0]
+    except (OSError, TypeError):
+        pass
+    return out
+
+
+def check_install(inst, sums):
+    if not isinstance(inst, list) or not inst:
+        return ["install must list {file, to} for every file to install (to under %s)" % BENCH]
+    p = []
+    for i, e in enumerate(inst):
+        w = "install %d" % (i + 1)
+        if not isinstance(e, dict) or e.get("file") not in sums:
+            p.append("%s: file must be a name listed in MD5SUMS" % w)
+            continue
+        to = e.get("to")
+        if not isinstance(to, str) or not to.startswith(BENCH) or ".." in to.split("/") or to in PROTECTED:
+            p.append("%s: to must be a path under %s (not the gate machinery)" % (w, BENCH))
+    return p
+
+
+def install_job(t):
+    return Q.make("code", "install", task=t["id"], source="records:install:%s:%s" % (t["id"], t["code_pass"]),
+                  fields={"item": t["id"], "md5": t["code_pass"]}, write=[])
+
+
+def install(job):
+    """Scripted install: staged files whose md5s match the reviewed MD5SUMS are copied to their bench paths, committed,
+    and the task moves to INSTALLED.  Returns (state, message)."""
+    import shutil
+    import runrec
+    t = K.load(job["task"])
+    if not t or t.get("state") != "CODE_PASS":
+        return "error", "task %s is not CODE_PASS" % job["task"]
+    d = t["code_dir"]
+    if file_md5(d.rstrip("/") + "/MD5SUMS") != t["code_pass"]:
+        return "error", "MD5SUMS of %s is not the reviewed %s" % (d, t["code_pass"][:8])
+    sums, base = md5sums(d), os.path.join(C.held(), d[len("held/"):])
+    probs = check_install(t.get("install_map"), sums)
+    for e in t.get("install_map") or []:
+        if not probs and file_md5(d.rstrip("/") + "/" + e["file"]) != sums[e["file"]]:
+            probs.append("staged %s differs from MD5SUMS" % e["file"])
+    if probs:
+        return "error", "; ".join(probs)
+    head0 = C.git("rev-parse", "HEAD", check=False).strip()
+    done = {}
+    for e in t["install_map"]:
+        dst = os.path.join(C.repo(), e["to"])
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(os.path.join(base, e["file"]), dst)
+        done[e["to"]] = sums[e["file"]]
+    c = runrec.commit(sorted(done), "install: task %s code %s (reviewed %s)" % (t["id"], d, t["code_pass"][:8]))
+    if c is not True:
+        return "error", "install commit failed: %s" % c
+    br = C.read_json(C.p("bench_reviewed.json"), {}) or {}
+    if br.get("head") and head0.startswith(br["head"]):      # the install of reviewed code is not a new bench change
+        br.update(head=C.git("rev-parse", "HEAD", check=False).strip(), time=C.iso(), job=job["id"], verdict="install of reviewed code")
+        C.write_json(C.p("bench_reviewed.json"), br)
+    t["installed_files"] = done
+    K.apply(t, _ev("install", diff_md5=t["code_pass"], src=job["id"]))
+    t["next"] = "runs %s" % t.get("plan")
+    K.save(t)
+    return "ok", "installed %d files for %s" % (len(done), t["id"])
+
+
+def owner_yes(ref):
+    return any(y.get("ref") == ref for y in C.read_jsonl(C.p("owner", "yes.jsonl")))
+
+
+def run_gate(t, label):
+    """Every reason the run may not start, from fields only ([] = open).  Checked when the launch job is made and
+    again by run_task.py right before the command runs."""
+    p = []
+    if t.get("state") not in ("SIGNED", "INSTALLED", "RUNNING"):
+        p.append("task %s is %s (needs SIGNED, or INSTALLED for code)" % (t["id"], t.get("state")))
+    if not t.get("md5") or file_md5(t.get("contract") or "") != t["md5"]:
+        p.append("contract %s changed since it was signed" % t.get("contract"))
+    roles = audit_roles(t)
+    if any(t["passed"].get(r) != t.get("md5") for r in roles):
+        p.append("not every audit role (%s) passed md5 %s" % (",".join(roles), (t.get("md5") or "-")[:8]))
+    if t.get("code"):
+        if not t.get("installed") or t["installed"] != t.get("code_pass"):
+            p.append("code is not installed as reviewed")
+        for f, m in (t.get("installed_files") or {}).items():
+            if file_md5(f) != m:
+                p.append("installed file %s changed since install" % f)
+    plan, spec = t.get("plan") or [], (t.get("run_specs") or {}).get(label)
+    if label not in plan or not spec:
+        p.append("run %s is not in the signed plan" % label)
+        return p
+    for prev in plan[:plan.index(label)]:
+        st = t["runs"].get(prev)
+        if st is None or K.RUN_STATES.index(st) < K.RUN_STATES.index("FACT"):
+            p.append("earlier run %s has no fact yet (%s)" % (prev, st))
+    for rq in t.get("run_requires") or []:
+        if rq.get("task"):
+            o, want = K.load(rq["task"]), rq.get("state", "DONE")
+            ok = bool(o) and o.get("state") in K.ORDER and K.ORDER.index(o["state"]) >= K.ORDER.index(want) \
+                and o.get("state") not in ("HELD",)
+            if not ok:
+                p.append("needs task %s at %s (now %s)" % (rq["task"], want, o.get("state") if o else "missing"))
+        if rq.get("owner") and not owner_yes("task:%s" % t["id"]):
+            p.append("needs the owner's yes: %s (swarm answer)" % rq["owner"])
+    return p
+
+
+def run_job(t, label):
+    s = t["run_specs"][label]
+    return Q.make("code", "run_launch", task=t["id"], source="records:run:%s:%s:%s" % (t["id"], label, t["md5"]),
+                  fields={"gate": t["id"], "label": label, "lane": str(s.get("lane", 0)), "minutes": str(s["minutes"]),
+                          "mem_mib": str(s["mem_mib"]), "where": s["where"], "item": label}, write=[])
+
+
+def task_of_label(label):
+    for t in _tasks():
+        if label in (t.get("plan") or []):
+            return t["id"]
+    return "NONE"
+
+
+def run_rows(out, by_src):
+    for t in _tasks():
+        if t.get("blocked_on"):
+            continue
+        if t.get("state") == "CODE_PASS" and t.get("install_map") and \
+                "records:install:%s:%s" % (t["id"], t["code_pass"]) not in by_src:
+            out.append(("code", "PIPE-install-%s" % t["id"], "task %s: reviewed code %s not installed" % (t["id"], (t["code_pass"] or "")[:8]),
+                        t.get("code_dir") or "-"))
+        if t.get("state") not in ("SIGNED", "INSTALLED", "RUNNING") or (t.get("code") and t.get("state") == "SIGNED"):
+            continue
+        for label in t.get("plan") or []:
+            if t["runs"].get(label) is None and "records:run:%s:%s:%s" % (t["id"], label, t["md5"]) not in by_src \
+                    and not run_gate(t, label):
+                out.append(("code", "PIPE-run-%s-%s" % (t["id"], label), "task %s: run %s passes the gate and is not launched" % (t["id"], label),
+                            t["contract"]))
+                break                      # one run at a time per task, in plan order
+
+
+def register(d):
+    d.SCRIPTS["install"] = install
