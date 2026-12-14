@@ -108,7 +108,11 @@ def d23(out):
 
 
 def d24(out):
-    g = C.git("grep", "-n", "-i", "-E", "not needed now|^HOLD:|on hold", "HEAD", "--", "bs_optimizer/active/gates/notes", check=False)
+    # A hold is the column-0 HOLD: key, nothing else.  2026-12-13: matching the prose "on hold" / "not needed now"
+    # (no word boundary: it hit "revisi-on hold-ing") made ~300 follow-up jobs, most about lines holding nothing
+    # (owner: "the dispatcher should be checking a set of variables, like HOLD == True ... why is it doing a search
+    # over a bunch of text?").
+    g = C.git("grep", "-n", "-E", "^HOLD:", "HEAD", "--", "bs_optimizer/active/gates/notes", check=False)
     for l in g.split("\n"):
         m = re.match(r"^HEAD:([^:]+):(\d+):(.*)$", l)
         if not m:

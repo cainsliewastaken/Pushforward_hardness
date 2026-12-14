@@ -131,12 +131,26 @@ def debt_files(role):
 
 def src_debt(s, seen):
     for role in C.ROLES:
-        lines = []
+        lines, read_ok = [], os.path.exists(C.p("debt", "DEBT_%s.txt" % role))
         for f in debt_files(role):
             try:
                 lines += open(f, encoding="utf-8", errors="replace").read().split("\n")
-            except OSError:
+            except FileNotFoundError:
                 pass
+            except OSError:
+                read_ok = False
+        current = set()
+        for l in lines:
+            m = DEBT_RE.match(l)
+            if m and m.group(1) == role:
+                current.add(m.group(2))
+        # A pending debt job whose line is gone is closed unforked (2026-12-13: 133 D24 jobs from prose matches stayed
+        # queued after D24 stopped reporting them).  Only when this cycle's swarm debt file for the role exists.
+        if read_ok:
+            for j in Q.jobs(role, "pending"):
+                src = j.get("source") or ""
+                if j["kind"] == "followup" and src.startswith("debt:") and src[5:] not in current:
+                    Q.move(j, "pending", "done", "debt line cleared", result={"state": "cleared"})
         for l in lines:
             m = DEBT_RE.match(l)
             if not m or m.group(2) == "BACKLOG" or m.group(1) != role:

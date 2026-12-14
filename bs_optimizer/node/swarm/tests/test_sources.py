@@ -37,6 +37,11 @@ S.cycle()
 dj = jobs_by("debt:")
 T.ok(len(dj) == 1 and dj[0]["role"] == "theory" and dj[0]["write"] == ["bs_optimizer/active/gates/notes/X_theory.md"] and dj[0]["task"] == "X", "debt: one theory followup job per new id, BACKLOG not itemised")
 S.cycle(); T.ok(len(jobs_by("debt:")) == 1, "debt: no duplicate")
+os.makedirs(C.p("debt"), exist_ok=True); open(C.p("debt", "DEBT_theory.txt"), "w").write("# stamp\n")
+open(os.path.join(NODE, "debt", "DEBT_theory.txt"), "w").write("# stamp\n")
+S.cycle(); T.ok(not [j for j in Q.jobs("theory", "pending") if j["source"].startswith("debt:")] and any(j["source"] == "debt:FU-1" for j in Q.jobs("theory", "done")),
+                "debt: a pending job whose debt line is gone is closed unforked")
+open(os.path.join(NODE, "debt", "DEBT_theory.txt"), "w").write("# stamp\nDEBT theory: FU-1 | follow-up owed | active/gates/notes/X_theory.md\n")
 open(os.path.join(NODE, "debt", "DEBT_closed.check.txt"), "w").write("# stamp\nDEBT closed: DC-0123abcd | STATUS.json OH9 is on_hold but the closed index (closed/INDEX) has no line for it | closed/\n")
 S.cycle(); cj = [j for j in jobs_by("debt:") if j["role"] == "closed"]
 T.ok(len(cj) == 1 and cj[0]["write"] == ["bs_optimizer/closed/"], "debt_check items (DEBT_<role>.check.txt) become swarm tasks")

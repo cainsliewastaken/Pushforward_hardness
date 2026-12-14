@@ -46,8 +46,9 @@ s = ids(); T.ok("D21-R10" in s and "D21-R11" not in s, "D21 HIT / NON-HIT")
 C.write_json(C.p("out", "j1.json"), {"result": "REQUEST R12 to theory and REQUEST R11 to knowledge"})
 s = ids(); T.ok("D23-R12" in s and "D23-R11" not in s, "D23 HIT / NON-HIT")
 # D24
-open(os.path.join(R, "bs_optimizer/active/gates/notes/H_closed.md"), "w").write("x\nnot needed now\nend\n\nheld: on hold for data\nTRIGGER: file a exists\n"); _env.commit("d24")
-s = ids(); T.ok("D24-H_closed-L2" in s and "D24-H_closed-L5" not in s, "D24 HIT / NON-HIT")
+open(os.path.join(R, "bs_optimizer/active/gates/notes/H_closed.md"), "w").write("x\nHOLD: waiting for data\nend\n\nHOLD: waiting for b\nTRIGGER: file a exists\nnot needed now; the revision holding it is on hold\n"); _env.commit("d24")
+s = ids(); T.ok("D24-H_closed-L2" in s and "D24-H_closed-L5" not in s and "D24-H_closed-L7" not in s,
+                "D24: a HOLD: key without TRIGGER is debt; with TRIGGER it is not; prose 'on hold' is not a hold (%s)" % sorted(x for x in s if x.startswith("D24")))
 # D26
 j = Q.make("theory", "followup", source="debt:z", fields={"item": "z", "why": "w", "target": "-"}); Q.enqueue(j); Q.move(j, "pending", "held", "bad", result={"state": "bad_form", "reason": "form"})
 j2 = Q.make("theory", "followup", source="debt:y", fields={"item": "y", "why": "w", "target": "-"}); Q.enqueue(j2); Q.move(j2, "pending", "failed", "cleanup", result={"state": "superseded"})
