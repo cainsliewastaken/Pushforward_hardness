@@ -1,0 +1,10 @@
+{
+ "run": "d4m1u1_dump",
+ "not_scorable": "replay of d4_onestep_ce_r26 with a larger array save only: no PREDICT line names this label (P2, P3, P5 are read by d4m1u1_split, which has no node log yet); its 20 arm and contrast lines and its RESOLVABILITY and RULE lines equal r26's, so nothing new was measured; it saved gain_k{150,300,500,550}.pt",
+ "predictions": [],
+ "contradicts": [],
+ "job": "20261214-050119_D4.m1.u1_score_judgement_dea4",
+ "head": "763ab69",
+ "time": "2026-12-14T05:10:15",
+ "task": "D4.m1.u1"
+}
