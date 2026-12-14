@@ -1,0 +1,9 @@
+{
+ "run": "d4mse_own_smoke_cpu",
+ "not_scorable": "CPU smoke on a tiny model: it checks the code only (exit 0, SMOKE OK, D4OWN OK; node/d4mse_own_smoke_cpu.log L22-L24, L55-L61, L82). No prediction P1-P6 of the contract or T1-T3 of the theory note names this label; they belong to d4mse_own_s5.",
+ "predictions": [],
+ "job": "20261214-064531_D4MSE.m1_score_judgement_462d",
+ "head": "87978b14",
+ "time": "2026-12-14T06:55:22",
+ "task": "D4MSE.m1"
+}
