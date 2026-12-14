@@ -1,0 +1,13 @@
+{
+ "item": "d1_smoke_cpu_r28",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU code smoke of d1_scale.py at cut sizes (N 32, NF 32, NA 32, CG 8), POOL md5 not checked, ends D1 SMOKE OK [SMOKE: not usable], exit 0; scored check (D1_theory.md L664); nothing measured is kept and no reusable product is left",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-055153_D1_fact_6d10",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T06:14:20",
+ "task": "D1"
+}
