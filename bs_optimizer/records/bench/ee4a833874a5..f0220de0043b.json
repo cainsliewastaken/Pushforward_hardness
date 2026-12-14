@@ -1,0 +1,25 @@
+{
+ "range": "ee4a833874a5..f0220de0043b",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/d1_scale.py:389",
+   "problem": "Older: replay dmax is a Python max over per-tensor maxima, which ignores a NaN that is not first, so a NaN isolated to one later tensor could pass as reproduced (reachable only by an overflow in one tensor alone at the last step).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/d1_scale.py:537",
+   "problem": "Older: the L_A values on set A in shapef are not checked for finiteness, so a non-finite one raises no INVESTIGATE (record only; no rule reads it).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_d1.sh:19",
+   "problem": "Older: an abort after the provenance file is written leaves that file, so a rerun of the same label with the contract's fixed YOUT path is refused until the file is moved.",
+   "must": false
+  }
+ ],
+ "job": "20261214-003545_NONE_bench_review_53ad",
+ "head": "f0220de",
+ "time": "2026-12-14T00:41:15",
+ "task": "NONE"
+}
