@@ -1,0 +1,18 @@
+{
+ "run": "bgpu1_replay",
+ "predictions": [
+  {
+   "id": "contract Verification (theory/inbox/BGPRIOR.u1.md L63)",
+   "quantity": "both replays print REPLAY OK and SAVE OK",
+   "predicted": "REPLAY OK and SAVE OK in both replays",
+   "measured": "REPLAY OK twice (worst relative difference: held-out 0, per-step 1.08e-15 and 8.72e-16); SAVE OK 6 and 4 states; BGPU1 OK; PROVENANCE UNCHANGED",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_replay.log:31",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-094758_BGPRIOR.u1_score_judgement_9ef3",
+ "head": "b0ae430e",
+ "time": "2026-12-14T10:37:22",
+ "task": "BGPRIOR.u1"
+}
