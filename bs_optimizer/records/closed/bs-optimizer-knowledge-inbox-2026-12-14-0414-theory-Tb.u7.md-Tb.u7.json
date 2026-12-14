@@ -1,0 +1,9 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0414_theory_Tb.u7.md:Tb.u7",
+ "decision": "keep_closed",
+ "reason": "The submission (DF77) is Tb.u7's own signed output, with no run and no new premise; the only difference, 1.08 against the note's 1.09, is rounding. Neither revive trigger is met: no design contract multiplies its per-step scale by a schedule factor, and no MSE Tb run since the contract gives an s_line the identity cannot state. The open level difference is already task Tb.u1.u1.u1 (theory draft running), the tuned-rate question is covered by RUN.u3, and F3's capped values stay with q1.r1.m1. Upkeep owed: a closed/INDEX.md line for Tb.u7, proposed in the inbox note.",
+ "job": "20261214-050650_NONE_closed_review_fcd5",
+ "head": "b16449a",
+ "time": "2026-12-14T05:10:19",
+ "task": "NONE"
+}
