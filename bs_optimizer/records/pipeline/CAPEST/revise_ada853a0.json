@@ -1,0 +1,44 @@
+{
+ "task": "CAPEST",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md",
+ "decision": {
+  "next": "for CE, which cap estimator the next design contracts carry per direction family, and the c_R that DERIV S4 puts in those candidates' totals",
+  "precision": "factor 2 on rho either way at every point read, no rounding",
+  "effort": "small",
+  "effort_why": "one note on saved output and its audits; no run",
+  "at": 10
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:764",
+    "bs_optimizer/theory/THEORY.md:570"
+   ]
+  },
+  "knowledge": {
+   "answer": "measured",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F21.md:9"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/closed/SUMMARY.md:36"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_P1_rough/summary.log",
+ "wording_only": false,
+ "answers": [],
+ "job": "20261214-033035_CAPEST_revise_6095",
+ "head": "2684b2b",
+ "time": "2026-12-14T03:34:01",
+ "role": "active"
+}
