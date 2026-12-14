@@ -456,3 +456,22 @@ QUOTE: bs_optimizer/bench/d4_ownscale.py | if not diff <= max(DEC_ABS, DEC_REL *
 2. bench/run_d4mse_own.sh:21: wc_refuse_on_gate omits the tiny-model variables (YV YD YT YNB YB YHO YO YNOISE). A gated run carrying one is refused by d4_onestep.py's import check, after wc_begin has used up the one-shot YOUT.
 
 CODE: PASS
+
+## Range 69304d9d0881..7c4dde391292, code expert fork, job 20261214-064353_NONE_bench_review_203c
+Diff md5 d7655bf9885f4e0d578e4033d06fde76 (recomputed, matches). One commit, 904f3e38: A1.u2 code_r02 installed, three new files, no existing bench file changed: bench/mop_diag.py 0a8a1484, run_mop_diag.sh 464ef43d, test_mop_diag.py cc72fe7c, equal to the md5s reviewed in A1.u2_code.md (diff 01136002). Contract theory/inbox/A1.u2.md is 1ef52b25, the md5 the script and wrapper name.
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/theory/inbox/A1.u2.md | New `bench/mop_diag.py` importing `mop.py`'s functions (`mop.py` unchanged, md5 6677345579743e9d581f0153073b33a5).
+QUOTE: bs_optimizer/bench/mop_diag.py | if not (total > 0 and math.isfinite(total)):
+
+### Checked
+- Contract: the five arms, set L (1024, seed 31061, generator 4248, chunks of 32, checked for shared sequences), the D_L/D_32 and diagL records, the flags, the (E)/(C)/unresolved rule and the four printed keys match the Method, Reading rule and Predictions sections. Nothing is called the best step; no damped or floored arm (§1); one step only (§8).
+- Refusals before any write: in run_mop_diag.sh every refusal (args, device, loss, seed, output dir, clean tree, repro for ce, contract, mop.py, soap.py, parent results, four states, GPU memory) precedes wc_begin, the first mkdir.
+- Non-finite values: the common gradient estimate, every arm direction, the calibration forms, every scored and calibration loss and the cap estimate stop the run (NONFINITE / INVESTIGATE, exit 8), and the wrapper does not print MOPD OK.
+- Run here (CPU, 4 threads): test_mop_diag.py from the installed folder, TEST_MOP_DIAG OK; bash -n of the wrapper OK. GPU path not run (CPU fork). No bso_MopD folder and no mop_diag line in node/done.txt: the run has not happened.
+
+### Findings (none a must)
+1. bench/mop_diag.py:78: no explicit finite check on D, D_L1, D_L2, A, B (set O: mop.build_diag, the same); a NaN gives an all-false keep mask and zeroes that tensor. A non-finite sampled gradient also reaches a matrix tensor here (the biases share their cotangent with w1, w2, head), where the Kronecker arms stop the run (non-finite direction, or an eigh error, which exits 6 rather than 8) before any arm is scored.
+2. bench/mop_diag.py:384: makedirs(out) precedes the soap.py, mop.py and parent-results md5 refusals (L387-393). The wrapper pins all three first; a direct call that refuses leaves an empty folder.
+
+CODE: PASS
