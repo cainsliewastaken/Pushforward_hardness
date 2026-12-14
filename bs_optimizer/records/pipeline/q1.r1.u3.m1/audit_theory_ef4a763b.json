@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u3.m1",
+ "contract_md5": "ef4a763b549b833b8c81e4cc1730f1ad",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:12",
+   "problem": "R-H0/R-H0b: 'No record holds the step lengths' is wrong. $SCRATCH/hn_logs/bso_A2_steps/results_s6.json (runs.0.025 and runs.0.03, rows[].dnorm, steps 1-150; bench/a2_steps.py L167-L173) is |u_k|, so delta_L is computable without the run. The run is still needed for the other factors. Fix: cite that record under R-H0b and Lookups; add a Verification line comparing the replay's |u_j| with dnorm (j=1..96, both rates, stated tolerance); state at the delta_L PREDICT lines that delta_L was computable when they were written and whether the record had been read.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:15",
+   "problem": "delta_Gamma = delta_Nbar - delta_D is arithmetic of the definition. Nbar is not independent of the displacement, so 'the smaller Dbar supplies 3%, 20%, 24%' is not a causal share; say so where the next why on Gamma is chosen.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:11",
+   "problem": "End state (d) can occur with the gap held by several factors, each under half; at scoring it needs its own follow-up, as (c) does.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-103525_q1.r1.u3.m1_audit_9a93",
+ "head": "b39ff281",
+ "time": "2026-12-14T10:45:03",
+ "role": "theory"
+}
