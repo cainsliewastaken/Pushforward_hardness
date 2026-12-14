@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u1.u1.u1",
+ "contract_md5": "805fcbc61a38594742951dee79b71be2",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:57",
+   "problem": "R-H0b: the planned run q1r1_s5_gpu (ASSETS row bso_q1r1/s5; F14 seed 5 pair 0.02/0.025 is seed 7's rate pair) also gives a seed 5 against seed 7 comparison at one fixed rate pair, the reading that bears on 'seed against rate pair'; the submission names only the same-seed comparison of rate pairs. State it here and in T3 (line 63), with its limit (F14: that seed 5 pair is the milder one, no stall), and have T3 read those differences too. No new run.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:53",
+   "problem": "Seed 7's counts (b lower at 2 of 4, a/b at 3 of 4) are counts beyond 2 SE; on point values they are 3 of 4 and 4 of 4. Say which.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:25",
+   "problem": "R-H12: the script and hashes are named, the input runs' commits are not (q1r1_s6_gpu 3a318d02, q1r1_s7_gpu b0ae430e, q1r1u1_s6_gpu 87978b14).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-113804_q1.r1.u1.u1.u1_audit_c5a3",
+ "head": "873c7031",
+ "time": "2026-12-14T11:45:35",
+ "role": "knowledge"
+}
