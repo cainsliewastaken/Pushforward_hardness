@@ -1,0 +1,21 @@
+{
+ "task": "Tb.m1.m1",
+ "contract_md5": "466050e6e8844ac5caae567ca18f823f",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:83",
+   "problem": "Tried before omits request C-R7's polar clause (closed/TRIGGERS_2026-12-01.md L188, still owed), which item 1 bears on directly, and D1 rev 2.7 readout (2), Q_op for Muon's polar step (CE, not run). Neither settles this question.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:77",
+   "problem": "The merged \u00a75 line covers linear operators that reproduce the step at m. The derivative of T at m (the 'polar map linearised about m' of DSCOUT D2) is a different object, since DT(m)m is about 0, so the line should not be cited as settling that statement.",
+   "must": false
+  }
+ ],
+ "job": "20261214-110655_Tb.m1.m1_audit_74e7",
+ "head": "4410ae01",
+ "time": "2026-12-14T11:20:42",
+ "role": "closed"
+}
