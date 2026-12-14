@@ -582,7 +582,7 @@ def reap(job, others_write):
     if job["kind"] in runrec.RECORD_KINDS:
         # 2026-12-13 (owner: misses and unexplained differences become new tasks; debt read from variables): the
         # record block's fields are written as a record, and each miss / contradiction / uncovered difference opens a task.
-        runrec.commit(runrec.apply(job, text), "records: %s %s (swarm job %s)" % (job["kind"], job["fields"].get("run") or job["fields"].get("item"), job["id"]))
+        runrec.commit(runrec.apply(job, text), "records: %s %s (swarm job %s)" % (job["kind"], job["fields"].get("run") or job["fields"].get("item") or job.get("task"), job["id"]))
     try:
         import sources
         sources.on_end(job, text)
