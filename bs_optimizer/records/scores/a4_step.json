@@ -1,0 +1,9 @@
+{
+ "run": "a4_step",
+ "not_scorable": "exit=3 before the step readout ran: 'ABORT: ends has not passed ($SCRATCH/hn_logs/bso_A4/ends/provenance.txt)' ($SCRATCH/hn_logs/node/a4_step.log:5); a4_ends had itself refused because a4_smoke had not passed. P3 stands unchanged for a rerun.",
+ "predictions": [],
+ "job": "20261214-043750_A4_score_judgement_4c7d",
+ "head": "3f86f56",
+ "time": "2026-12-14T04:40:57",
+ "task": "A4"
+}
