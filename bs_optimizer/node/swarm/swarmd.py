@@ -357,6 +357,11 @@ def start_job(job, kind_cmd):
         if os.path.exists(out + ext):                                 # its .rc never marks the new attempt done
             os.replace(out + ext, out + ".prev" + ext)
     env = {"SWARM_JOB": job["id"], "SWARM_ROLE": job["role"]}
+    if job["kind"] in ("expert_init", "update"):
+        # 2026-12-14: the theory and active experts were auto-compacted 15 and 16 times (each near 390k tokens, after
+        # full re-reads of THEORY.md), so every fork since started from a summary, not the calibrated expert.  The
+        # expert's own session never compacts; one that grows too large is rebuilt (expert_rebuild).
+        env["DISABLE_AUTO_COMPACT"] = "1"
     if job["kind"] == "expert_init":
         cmd = [C.claude_bin(), "-p", "--session-id", sid, "--permission-mode", "auto", "--output-format", "json", job["text"]]
     elif job["kind"] == "update":
@@ -707,9 +712,10 @@ def finish(job, state, reason, cost=None, problems=None):
 
 
 def check_update_ack(job, res_text):
-    """The reply counts only if the expert's transcript shows, after the update prompt, one Read per listed file."""
+    """The reply counts only if the expert's transcript shows, after the update prompt, one Read per file it was told to
+    Read (files sent as a diff need none; an old job without the 'reads' field Reads every file)."""
     sid = job["fields"]["expert"]
-    files = job["fields"]["files"].split()
+    files = (job["fields"]["reads"] if "reads" in job["fields"] else job["fields"]["files"]).split()
     tp = None
     for d in os.listdir(C.projects()) if os.path.isdir(C.projects()) else []:
         cand = os.path.join(C.projects(), d, sid + ".jsonl")
@@ -717,8 +723,10 @@ def check_update_ack(job, res_text):
             tp = cand
     if not tp:
         return ["expert transcript %s.jsonl not found" % sid], None
-    seen_prompt, reads, size = False, set(), None
+    seen_prompt, reads, size, compacted = False, set(), None, 0
     for e in C.read_jsonl(tp):
+        if e.get("type") == "system" and e.get("subtype") == "compact_boundary":
+            compacted += 1
         msg = e.get("message") or {}
         cont = msg.get("content")
         if e.get("type") == "user" and isinstance(cont, str) and cont.startswith("UPDATE to "):
@@ -739,6 +747,8 @@ def check_update_ack(job, res_text):
             size = sum(u.get(k, 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
     if not seen_prompt:
         return ["update prompt not in the expert transcript"], size
+    if compacted:
+        set_rstate(sid, compactions=compacted)
     miss = [f for f in files if f not in reads]
     return (["no Read of %s after the update prompt" % miss] if miss else []), size
 
@@ -967,6 +977,91 @@ def deps_done(job):
     return True
 
 
+UPDATE_DIFF_MAX = 40000      # bytes of diff per update prompt; a larger change is read in full
+UPDATE_DIFF_FRAC = 0.5       # a file whose diff is over half its size is read in full
+
+
+def update_body(ack, files):
+    """2026-12-14 (hindsight check: ~220 updates re-read THEORY.md in full, 227 KB, for 385 added lines in 50 commits):
+    a file the expert already holds (present at its ack commit) is sent as the git diff since the ack; a new file, or
+    one whose diff is large, is Read in full.  Returns (body text, files to Read)."""
+    reads, diffs, total = [], [], 0
+    for f in files:
+        held = bool(ack) and C.git("cat-file", "-t", "%s:%s" % (ack, f), check=False).strip() == "blob"
+        d = C.git("diff", "--no-color", "-U3", ack, "HEAD", "--", f, check=False) if held else ""
+        try:
+            size = os.path.getsize(os.path.join(C.repo(), f))
+        except OSError:
+            size = 0
+        if not held or not d.strip() or len(d) > UPDATE_DIFF_FRAC * max(size, 1) or total + len(d) > UPDATE_DIFF_MAX:
+            reads.append(f)
+        else:
+            diffs.append(d.rstrip("\n"))
+            total += len(d)
+    body = ""
+    if reads:
+        body += "Read these files in full (one Read each): %s. " % " ".join(reads)
+    if diffs:
+        body += ("These files you already hold changed; apply this diff (from your last update %s to now) to what you "
+                 "know of them, no Read needed:\n```diff\n%s\n```\n" % (ack[:8], "\n".join(diffs)))
+    return body, reads
+
+
+UPDATE_LAZY = True          # an update waits until a fork of the role is pending (ensure_updates)
+REBUILD_GROWTH = 120000     # tokens an expert may grow past its size when made
+REBUILD_ABS = 330000        # and never past this (auto-compaction fired at 367k-439k)
+REBUILD_GAP = 6 * 3600      # at most one automatic rebuild per role in this time
+
+
+def count_compactions(sid):
+    n = 0
+    for d in os.listdir(C.projects()) if os.path.isdir(C.projects()) else []:
+        tp = os.path.join(C.projects(), d, sid + ".jsonl")
+        if os.path.exists(tp):
+            with io.open(tp, encoding="utf-8", errors="replace") as f:
+                n += sum(1 for l in f if '"compact_boundary"' in l)
+    return n
+
+
+def rebuild_reason(role, sid):
+    """Why the role's expert should be rebuilt, or None.  Owner 2026-12-14 ("sounds good" to rebuilding an expert from
+    the current files once it passes a size limit): a fork re-reads the whole expert context as cache reads (about half
+    a job's cost), and an expert that was auto-compacted is no longer the calibrated one."""
+    st = rstate().get(sid, {})
+    if "compactions" not in st:                    # scanned once per expert; later counts come from update transcripts
+        st["compactions"] = count_compactions(sid)
+        set_rstate(sid, compactions=st["compactions"])
+    if st["compactions"]:
+        return "its session was auto-compacted %d times" % st["compactions"]
+    made = (roster().get("roles") or {}).get(role, {}).get("context_tokens") or 0
+    cur = st.get("context_tokens") or 0
+    lim = min(REBUILD_ABS, made + REBUILD_GROWTH) if made else REBUILD_ABS
+    if cur > lim:
+        return "context %d tokens, over the limit %d (made at %d)" % (cur, lim, made)
+    return None
+
+
+def expert_rebuild():
+    """Queue make-expert for a role whose expert is compacted or too large: at most one build per role at a time and
+    one automatic build per REBUILD_GAP; the old expert serves until the new one passes calibration."""
+    import experts
+    building = experts.building_roles()
+    last = {}
+    for e in C.read_jsonl(C.p("experts.log")):
+        if e.get("auto"):
+            last[e.get("role")] = e.get("time", 0)
+    for role in C.ROLES:
+        sid = expert_of(role)[0]
+        if not sid or role in building or C.now() - last.get(role, 0) < REBUILD_GAP:
+            continue
+        why = rebuild_reason(role, sid)
+        if not why:
+            continue
+        cand = experts.make(role, source="dispatcher:rebuild:%s" % sid[:8])
+        C.append_jsonl(C.p("experts.log"), {"time": C.now(), "role": role, "auto": True, "old": sid, "candidate": cand, "why": why})
+        C.owner_item("expert_rebuild", "EXPERT REBUILD %s: %s; candidate %s (the old expert serves until it passes)" % (role, why, cand), "rebuild:%s" % sid)
+
+
 def ensure_updates():
     """A stale expert gets one update job (union file list); no fork of it launches meanwhile."""
     for role in C.ROLES:
@@ -977,6 +1072,10 @@ def ensure_updates():
         if not fs:
             continue
         upd = [j for s in ("pending", "running") for j in Q.jobs(role, s) if j["kind"] == "update"]
+        # 2026-12-14 (THEORY.md was committed 50 times, each a re-read by two experts): an update is made only when a
+        # fork of the role waits, so the commits in between are folded into one diff
+        if UPDATE_LAZY and not upd and not any(j["kind"] != "update" and j["kind"] not in Q.SCRIPTED_KINDS for j in Q.jobs(role, "pending")):
+            continue
         hd = C.head()
         if upd:
             j = upd[0]
@@ -987,7 +1086,9 @@ def ensure_updates():
                     continue
             else:
                 continue
-        j = Q.make(role, "update", source="rulefile:%s" % hd, fields={"head": hd, "files": " ".join(fs), "expert": sid})
+        body, reads = update_body(ack, fs)
+        j = Q.make(role, "update", source="rulefile:%s" % hd, fields={"head": hd, "files": " ".join(fs), "expert": sid,
+                                                                       "body": body, "reads": " ".join(reads)})
         Q.enqueue(j)
 
 
@@ -1190,6 +1291,11 @@ def cycle(n=0):
     except Exception as e:  # noqa: BLE001
         C.alarm("swarmd", "summary merge job: %r" % e)
     ensure_updates()
+    if mode() == "M5" and not paused():
+        try:
+            expert_rebuild()           # compacted or oversized experts are rebuilt from the current files (2026-12-14)
+        except Exception as e:  # noqa: BLE001
+            C.alarm("swarmd", "expert rebuild: %r" % e)
     release_held_dirty()
     for job, sid in runnable(Q.jobs(None, "pending")):
         if sid is None:

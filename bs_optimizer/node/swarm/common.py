@@ -126,7 +126,7 @@ def read_jsonl(path):
 # the coordinator's list (the coordinator chat and its sweeps), shown newest first and capped.
 OWNER_KINDS = ("yes_needed", "usage_limit", "experts", "gpu_node_unset", "owner_decision")
 INFO_KINDS = ("d28", "d28b", "noticed", "expert_made", "gpu_moved", "short_elsewhere", "gpu_full", "calib", "calib_pass",
-              "recalib", "hooks_blind")
+              "recalib", "hooks_blind", "expert_rebuild")
 INFO_TTL = 12 * 3600
 
 

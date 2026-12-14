@@ -123,7 +123,7 @@ TEMPLATES = {
     "index_row": "Role {role}, HEAD {head}. Write the description cell for inbox file {item}. Reply rule (checked by "
                  "code, forms.f_index_row): the reply is one line of at most 200 characters with no '|' in it; give the "
                  "item, what it holds and its status, and leave detail to the file.",
-    "update": "UPDATE to {head}. Read these files (one Read each) and reply exactly 'UPDATED {head} <files>': {files}",
+    "update": "UPDATE to {head}. {body}Reply exactly 'UPDATED {head} <files>' naming every file: {files}",
     "calib_case": "Role coordinator, HEAD {head}. Write a blind calibration case from diagnosis {item} into {target}.",
     "closed_audit": "Role closed, HEAD {head}. Argue to keep task {task} open (R-H0c); verdict KEEP-OPEN HOLDS or "
                     "KEEP-OPEN FAILS in {note}.",
@@ -297,6 +297,8 @@ def render(kind, fields):
         f.setdefault("item", "")
     if "quote" in TEMPLATES[kind] and "quote" not in f:
         f["quote"] = ""
+    if kind == "update" and "body" not in f:
+        f["body"] = "Read these files (one Read each): %s. " % f.get("files", "")
     tpl = FACT_LEGACY if kind == "fact" and "newdir" not in f else TEMPLATES[kind]
     t = tpl.format_map(f).rstrip()
     if fields.get("quote") and "{quote}" not in TEMPLATES[kind]:

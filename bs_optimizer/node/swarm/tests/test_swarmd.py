@@ -256,6 +256,13 @@ uc = [c for c in ln if c["job"] == ups[0]["id"]]
 T.ok(uc and "--fork-session" not in uc[0]["argv"], "update resumes the expert itself (no fork)")
 T.ok(D.rstate()[EXP["theory"]].get("context_tokens") == 50010, "expert context size recorded at UPDATE")
 T.ok(Q.find(js["id"])[1] == "done", "fork launched after the update")
+# lazy updates (2026-12-14): a stale expert with no pending fork gets no update yet
+_env.commit("r3c", bs_optimizer__compact__CHARTER_compact_md="c2\n")
+os.replace(os.path.join(R, "bs_optimizer/compact/CHARTER_compact_md"), os.path.join(R, "bs_optimizer/compact/CHARTER.compact.md")); _env.commit("r3d")
+D.ensure_updates()
+T.ok(not [j for j in Q.jobs("theory", "pending") if j["kind"] == "update"], "lazy update: no pending theory fork, no update job")
+D.set_rstate(D.expert_of("theory")[0], ack=C.head())    # the tests below start from an up-to-date expert
+D.UPDATE_LAZY = False                                   # and assume an update is made at once
 # 9. update ack without the Reads: bad_form
 _env.commit("r4", bs_optimizer__WORKER_GUIDE_md="w\n"); os.rename(os.path.join(R, "bs_optimizer/WORKER_GUIDE_md"), os.path.join(R, "bs_optimizer/compact/WORKER_GUIDE.compact.md")); h3 = _env.commit("r4b")
 plan([{"match": "UPDATE to", "result": "UPDATED %s bs_optimizer/compact/WORKER_GUIDE.compact.md" % h3, "reads": []}])
@@ -284,6 +291,50 @@ for s in ("pending", "held"):
     for j in Q.jobs(None, s):
         Q.move(j, s, "failed", "cleanup", result={"state": "x"})
 reset()
+# 10b. a file the expert already holds is sent as a diff (no Read); a new file is Read (2026-12-14)
+_ack = D.expert_of("theory")[2]
+_held = os.path.join(R, "bs_optimizer/compact/WORKER_GUIDE.compact.md")
+open(_held, "a").write("added line for the diff\n")
+_env.commit("r6", bs_optimizer__compact__NEWRULE_md="n\n"); os.rename(os.path.join(R, "bs_optimizer/compact/NEWRULE_md"), os.path.join(R, "bs_optimizer/compact/NEWRULE.compact.md"))
+_h = _env.commit("r6b")
+_frac0 = D.UPDATE_DIFF_FRAC; D.UPDATE_DIFF_FRAC = 100.0          # the test files are a few bytes long
+_b, _r = D.update_body(_ack, ["bs_optimizer/compact/WORKER_GUIDE.compact.md", "bs_optimizer/compact/NEWRULE.compact.md"])
+T.ok("+added line for the diff" in _b and _r == ["bs_optimizer/compact/NEWRULE.compact.md"],
+     "update body: held file as a diff, new file as a Read (%s)" % _r)
+D.ensure_updates(); u4 = [j for j in Q.jobs("theory", "pending") if j["kind"] == "update"]
+T.ok(len(u4) == 1 and "added line for the diff" in u4[0]["text"] and "WORKER_GUIDE" not in u4[0]["fields"]["reads"],
+     "update job carries the diff in its prompt; the held file needs no Read (%s)" % (u4[0]["fields"].get("reads") if u4 else None))
+plan([{"match": "UPDATE to", "result": "UPDATED %s %s" % (_h, u4[0]["fields"]["files"] if u4 else ""), "reads": (u4[0]["fields"]["reads"].split() if u4 else [])}])
+run_until_idle(10)
+T.ok(u4 and Q.find(u4[0]["id"])[1] == "done", "diff update acked with Reads of the new files only (%s)" % (Q.find(u4[0]["id"])[2] or {}).get("result") if u4 else "")
+D.UPDATE_DIFF_FRAC = _frac0
+_b2, _r2 = D.update_body(_ack, ["bs_optimizer/compact/WORKER_GUIDE.compact.md"])
+T.ok(_r2 == ["bs_optimizer/compact/WORKER_GUIDE.compact.md"], "a diff over half the file's size is Read in full")
+_old = Q.make("theory", "update", source="t", fields={"head": "x", "files": "a b", "expert": "e"})
+T.ok("Read these files (one Read each): a b" in _old["text"], "an update job without a body field renders the old Read wording")
+# 10c. expert rebuild (2026-12-14): a compacted or oversized expert gets one automatic make-expert; the update and
+# expert_init sessions never auto-compact
+_sid = D.expert_of("theory")[0]
+D.set_rstate(_sid, compactions=0, context_tokens=10)
+T.ok(D.rebuild_reason("theory", _sid) is None, "rebuild: a small uncompacted expert is kept")
+D.set_rstate(_sid, context_tokens=D.REBUILD_ABS + 1)
+T.ok("over the limit" in (D.rebuild_reason("theory", _sid) or ""), "rebuild: an expert over the size limit")
+D.set_rstate(_sid, compactions=2, context_tokens=10)
+T.ok("auto-compacted 2" in (D.rebuild_reason("theory", _sid) or ""), "rebuild: a compacted expert")
+_made = []
+import experts as _E
+_mk0 = _E.make
+_E.make = lambda role, model=None, source="": (_made.append((role, source)), "cand-1")[1]
+D.expert_rebuild(); D.expert_rebuild()
+_E.make = _mk0
+T.ok([m[0] for m in _made].count("theory") == 1 and any(it["kind"] == "expert_rebuild" for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))),
+     "rebuild: one make-expert per role per REBUILD_GAP, an INFO item (%s)" % _made)
+D.set_rstate(_sid, compactions=0, context_tokens=10)
+_ln = [json.loads(l) for l in open(os.environ["FAKE_PLAN"] + ".calls") if l.strip()]
+_uc = [c for c in _ln if "UPDATE to" in " ".join(c["argv"])]
+_fc = [c for c in _ln if "--fork-session" in c["argv"]]
+T.ok(_uc and all(c.get("nocompact") == "1" for c in _uc) and _fc and not any(c.get("nocompact") for c in _fc),
+     "updates run with DISABLE_AUTO_COMPACT=1, forks without")
 # 11. scripted kinds never forked
 jr = Q.make("coordinator", "records", source="dispatcher:t", fields={"item": "STATUS"}, write=["bs_optimizer/STATUS.json"])
 Q.enqueue(jr)

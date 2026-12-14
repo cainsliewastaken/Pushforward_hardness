@@ -8,7 +8,7 @@ sid = a[a.index("--resume") + 1] if "--resume" in a else (a[a.index("--session-i
 plan = json.load(open(os.environ["FAKE_PLAN"]))
 rule = next((r for r in plan if r.get("match", "") in prompt), {})
 with open(os.environ["FAKE_PLAN"] + ".calls", "a") as f:
-    f.write(json.dumps({"argv": a, "job": os.environ.get("SWARM_JOB")}) + "\n")
+    f.write(json.dumps({"argv": a, "job": os.environ.get("SWARM_JOB"), "nocompact": os.environ.get("DISABLE_AUTO_COMPACT")}) + "\n")
 if rule.get("hook") and os.environ.get("SWARM_JOB"):      # simulate a hook that saw the swarm env
     d = os.path.join(os.environ["SWARM_SW"], "guard_seen"); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "job_" + os.environ["SWARM_JOB"]), "w").write("fake\n")

@@ -112,7 +112,9 @@ r = hook(dict(env_sw, **OWN), {"tool_name": "Edit", "tool_input": {"file_path": 
 L = C.read_jsonl(C.p("guard.log.jsonl"))
 T.ok(r.returncode == 0 and L and L[-1]["decision"] == "deny" and L[-1]["mode"] == "log", "log-only: allowed (exit 0) and logged")
 import swdebt
-T.ok(any(x[1].startswith("GUARD-") for x in swdebt.collect()), "would-deny becomes a debt line (owner queue)")
+import owner as _O
+T.ok(not any(x[1].startswith("GUARD-") for x in swdebt.collect()) and any(l.startswith("GUARD (log-only): ") for l in _O.item_lines()),
+     "would-deny lines are one GUARD count line in the queue display, not a debt line each (2026-12-14)")
 # inside swarm, a crash is logged and (log mode) allowed
 os.rename(C.p("sessions.json"), C.p("sessions.bak")); open(C.p("sessions.json"), "w").write("{bad json")
 r = hook(dict(env_sw, **OWN), {"tool_name": "Read", "tool_input": {"file_path": "/x"}, "session_id": "own"})
