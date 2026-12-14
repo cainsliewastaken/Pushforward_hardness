@@ -434,3 +434,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_Tbm1/m1_r1/results.json` (+ run.log, provenance.txt) | per matrix tensor and pooled: q_x, q_u, q_w, q_e, the curve (q_i, s_i, h(s_i), cumulative shares of x, u, w), the two commutation residuals; no state or tensor file | MSE, Muon lr_M 0.04, aux 0.08, seed 5, states 500 and 150 | tbm1m1_dirs | DF113 |
+
+## Our designs, fact DF114 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_Tbu2/mse1024/` (results.json, run.log, provenance.txt) | per solve (arm H, groups μ and a): CG α, β, residual norms and decrease for 250 iterations, snapshots at k = 32–250 (decrease, residuals, Ritz extremes, ρ50); no saved vectors or tensors | MSE, seed 5, published Muon state 150 (Tb MSE smoke replay), D 1024 (seed 31001) | tb_u2_mse1024 | DF114 |
