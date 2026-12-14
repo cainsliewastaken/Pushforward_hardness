@@ -1,0 +1,21 @@
+{
+ "task": "E9R",
+ "contract_md5": "88d141ac0d4fa4fa5bf97c4f5c5bd17a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:28",
+   "problem": "The 'Callers and what each decides' table omits bs_optimizer/bench/q1r1_parts.py, installed by 5b10459 after the first audit round began. It runs the same 6-round projection (hb and head dim-0 removals dropped) and solves corner c on the projected m on MSE (L404, L413); q1.r1's reading of O, I and f uses c, and only its CPU smoke has run. The why question covers any installed readout, and E9R's CE rows do not measure that projector. Minimal fix: add a q1.r1 row that either measures its projector on its own right-hand side (one product shared with q1.r1) or says it is not covered and not held, why, and routes the check to q1.r1. No change to the D1 arms or predictions is needed.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:72",
+   "problem": "Items 2 and 3 of the request file are dropped with no route. Cite theory/THEORY.md \u00a72.8 (item 2) and knowledge/facts/F23.md L10 (item 3, with its trigger) so closing E31 does not lose them.",
+   "must": false
+  }
+ ],
+ "job": "20261214-015621_E9R_audit_0243",
+ "head": "7ac3cc2",
+ "time": "2026-12-14T02:05:04",
+ "role": "closed"
+}
