@@ -1,0 +1,36 @@
+{
+ "task": "BGKSTEP.u1",
+ "contract_md5": "7ea44bf55e87b01b07436ca34b33f181",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:56",
+   "problem": "The knowledge difference and R10 are asked to 'point here as their cover'; a closed note is neither an open task nor a REQUESTED file, so R10 stays REQUESTED in knowledge/SUMMARY.md.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:26",
+   "problem": "The table's numbers name run folders but no commit; DF39 (d079e83) and DF42 (per run) carry them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:36",
+   "problem": "The existing CE k = 300 one-step reading (DF82: J(0.1) - J(0.5) = 0.00462872, SE 0.000548, 1 seed) is named at L3 and in Lookups but not given in the R-H0b block or the CE bullet; it does not change 'no run now'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:46",
+   "problem": "C2 adds 'or with more seeds' to R10's earlier trigger; the recorded trigger names a design that depends on the CE gain, or a resolved difference on another problem.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:50",
+   "problem": "T1's arm-2 replay to k = 300 does not mention the planned t = 100 state of BGKSTEP's A1 (ASSETS bso_BGKSTEP/mse_a12) as a check or resume point.",
+   "must": false
+  }
+ ],
+ "job": "20261214-062126_BGKSTEP.u1_audit_f3ca",
+ "head": "04358232",
+ "time": "2026-12-14T06:34:06",
+ "role": "knowledge"
+}
