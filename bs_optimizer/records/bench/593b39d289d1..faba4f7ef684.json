@@ -1,0 +1,20 @@
+{
+ "range": "593b39d289d1..faba4f7ef684",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/gates/notes/P7i2_theory.md:478",
+   "problem": "An older PREDICT line for p7i2_solve_k400_t6 uses a key the wrapper does not print, and the contract's four P7I2_ PREDICT lines are not in the theory note (predict_score.py reads only that note), so the script writes no score for t6 as things stand; theory scores it or adds the lines before the run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/p7i2.py:622",
+   "problem": "P7I2_E5/E10 print 'none' for an unresolved leg where the contract's printed line reads e-hat_200; the raw values remain in the LADDER lines.",
+   "must": false
+  }
+ ],
+ "job": "20261214-024941_NONE_bench_review_1147",
+ "head": "faba4f7",
+ "time": "2026-12-14T02:53:00",
+ "task": "NONE"
+}
