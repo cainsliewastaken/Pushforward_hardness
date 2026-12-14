@@ -1,0 +1,32 @@
+{
+ "task": "BGPRIOR.u1",
+ "contract_md5": "f3d3cc961f3eb3ac05c683a1064cb351",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:91",
+   "problem": "Done means names output paths and md5s but not the code commit of the run (R-H12).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:32",
+   "problem": "The remainder term of Identity 1 is named R, the project's symbol for the region of convergence (R-S1).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:96",
+   "problem": "ASSETS.md line numbers are off by one: the five BESTGAIN CE state files are L217-L221 (contract: L216-L220) and bso_BGPRIOR/align/ is L281 (contract: L280, a planned BGKSTEP row).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:25",
+   "problem": "bgpu1_replay and CR56.r1's cr56_trace replay the same two runs; one replay carrying both hooks would save about 10 min. Their saved products differ, so this is optional.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-063854_BGPRIOR.u1_audit_adea",
+ "head": "69304d9d",
+ "time": "2026-12-14T06:41:05",
+ "role": "knowledge"
+}
