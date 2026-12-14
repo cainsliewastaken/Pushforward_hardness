@@ -1,0 +1,95 @@
+{
+ "item": "q1r1u3_s6_gpu",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF101",
+   "values": [
+    {
+     "name": "Q1R1U3_REPRO_MAX",
+     "value": 0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:24"
+    },
+    {
+     "name": "Gamma_fine_call52",
+     "value": 0.608686,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:28"
+    },
+    {
+     "name": "Gamma_failing_call52",
+     "value": 2.86986,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:34"
+    },
+    {
+     "name": "Dbar_fine_call52",
+     "value": 0.112851,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:28"
+    },
+    {
+     "name": "Dbar_failing_call52",
+     "value": 0.0825396,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:34"
+    },
+    {
+     "name": "d_Gamma_call22",
+     "value": 1.04511,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:38"
+    },
+    {
+     "name": "d_Gamma_call52",
+     "value": 1.55072,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:40"
+    },
+    {
+     "name": "d_Gamma_call97",
+     "value": 1.27408,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:42"
+    },
+    {
+     "name": "d_C_n_call97",
+     "value": 0.480258,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:42"
+    },
+    {
+     "name": "d_inv_C_g_call97",
+     "value": -0.681087,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:42"
+    },
+    {
+     "name": "end_state",
+     "value": "(c) C differs between calls",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6/log.txt:48"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why is the displacement over SOAP's memory, Dbar, smaller in the failing MSE run (rate 0.03) than in the fine run (0.025), seed 6, at calls 52 and 97, although its rate is 1.2 times larger: step length, cancellation of successive steps, weight norm or |g_t| weighting?",
+   "cover": "full",
+   "task": "q1.r1.u3.m1",
+   "uncovered": ""
+  },
+  {
+   "question": "Why is Gamma (null fraction of the past gradients per unit weight displacement) larger in the failing MSE run than in the fine run at calls 22, 52, 97, seed 6 (ln ratio 1.05, 1.55, 1.27)? It carries the gap in the removed share of SOAP's m at all three calls.",
+   "cover": "partial",
+   "task": "q1.r1.u3.m1",
+   "uncovered": "q1.r1.u3.m1 gives only Dbar's part of Gamma's ratio (3%, 20%, 24% at calls 22, 52, 97). Why the null fraction |N_theta g_t|/|g_t| of the past gradients is larger in the failing run is not tested.",
+   "opened": "q1.r1.u3.m1.u1"
+  },
+  {
+   "question": "Why do the past gradients (C_g) and their null parts (C_n) cancel less across SOAP's memory in the failing MSE run than in the fine run (seed 6; at call 97 ln C_n ratio +0.48, which makes C_n carry there and sets end state (c), and ln 1/C_g ratio -0.68)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "No open task reads gradient or null-part alignment between the two runs; q1.r1.u3.m1 splits the weight path only.",
+   "opened": "q1.r1.u3.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-081711_q1.r1.u3_fact_efa8",
+ "head": "b0ae430e",
+ "time": "2026-12-14T11:35:13",
+ "task": "q1.r1.u3"
+}
