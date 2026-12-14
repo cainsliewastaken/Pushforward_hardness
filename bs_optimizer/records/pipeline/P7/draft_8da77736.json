@@ -1,0 +1,45 @@
+{
+ "task": "P7",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_P7.md",
+ "decision": {
+  "next": "whether P7 gets a run of its own or closes DONE from saved output, and whether rev 5.1's unmeasured fallback L = 10 stays a design input",
+  "precision": "yes/no on whether any live contract reads L, T_avg or K from P7 (none does); the per-step cost an operator lag can save, to two digits",
+  "effort": "small",
+  "effort_why": "desk closure from saved output and counted costs: no run, no code",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:532",
+    "bs_optimizer/theory/THEORY.md:585",
+    "bs_optimizer/theory/THEORY.md:602",
+    "bs_optimizer/theory/THEORY.md:367",
+    "bs_optimizer/theory/THEORY.md:770"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF41.md:15",
+    "bs_optimizer/knowledge/facts/DF43.md:14",
+    "bs_optimizer/knowledge/facts/DF27.md:10"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 15,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_P7r5_item2/out/results.json",
+ "job": "20261214-054257_P7_draft_a4cb",
+ "head": "2e92ddc4",
+ "time": "2026-12-14T05:51:51",
+ "role": "active"
+}
