@@ -221,8 +221,16 @@ def main(argv):
             # owner 2026-12-14 "restart and retire them": every pending or held job created before the owner banned the
             # old experts is retired (moved to failed, kept); then every dirty bs_optimizer/ file no running job writes is
             # copied to SW/quarantine/orphan-retire-<n>/ and restored to HEAD (untracked: removed).
-            O.bind(n, ["retire"], what="retire pre-ban jobs", control=True)
             import jobq as _Q, swarmd as _D
+            ids = [x for x in a if not x.startswith("--")]
+            if ids:                         # retire named jobs (superseded audits and the like)
+                O.bind(n, [], what="retire %s" % " ".join(ids), control=True)
+                for i in ids:
+                    role, st, j = _Q.find(i)
+                    ok = st in ("pending", "held") and _Q.move(j, st, "failed", "retired by the coordinator chat", result={"state": "retired"})
+                    print("RETIRE %s: %s" % (i, "retired" if ok else "not pending or held (%s)" % st))
+                return 0
+            O.bind(n, ["retire"], what="retire pre-ban jobs", control=True)
             ban = (C.read_json(C.p("experts_banned.json"), {}) or {}).get("time") or 0
             k = 0
             for st in ("pending", "held"):
