@@ -104,3 +104,48 @@ FOLLOW-UP: OW-b0af5ff4e0 -> answered: 408417f
 ## Outcome of run a4_step (knowledge, HEAD 3f86f56, job 20261214-043750_A4_fact_9569)
 
 NOT-A-RESULT: a4_step | refused before the step readout ran: exit=3, ABORT "ends has not passed" (node/a4_step.log L5; node/done.txt L247); bso_A4/ holds only the earlier smoke folder, so nothing was measured and no product was made. The repro check it ran first (REPRO OK 1.3642) is the standing check, not a result. The ASSETS planned row for bso_A4/step stays planned.
+
+# A4 rev 4: knowledge audit (knowledge role, dispatcher fork, job 20261214-050144_A4_audit_1de5)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md md5 ba68fee689b12dc6b542ad934c1fe3ba
+HEAD: 763ab69
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: Lemma 4.5a's off-diagonal drop is called a truncation; no partial sum is read as a result.
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: end-loss shares and stall readings are read as measurements, not as theory.
+
+## First item, R-H0b: PARTLY_MEASURED
+Searched: the rev 2 and rev 3 searches above, and the INDEX lines added since HEAD 9dcdfb5 (DF63 to DF76) with their assets.
+- Held and reused: published SOAP ends at the three cells and the three stalling runs, seeds 5 to 7 (F1c).
+- Held in part: the variant at seed 5 (DF51, DF52; commit not recorded).
+- New since rev 3, nearby: DF68 (q1.r1, seed 6, rates 0.025 and 0.03, partial run) reads SOAP's one step and O_v (v recomputed against published) on A4's stalling run (seed 6, 0.03). It measures no switch. Its saved states do not replace a4_step_r2's shadows, which are built online from call 1.
+- Not measured: any single switch, at one step or at the end; the variant at seeds 6, 7.
+- Products of the refused launches: none (the three NOT-A-RESULT lines above). The killed smoke folder is recorded in ASSETS as not a product.
+
+## Changes from rev 3
+New labels a4_smoke_r2, a4_ends_r2, a4_step_r2; stated minutes; Lemma 4.5a in place of section 10.7 (the lemma is in theory/THEORY.md and is stated for a matrix diagonal in the old basis, off-diagonal parts dropped otherwise, as the contract says). No arm, seed, cell, reading rule or output folder changed. The cause given for the new labels matches swarm/runs_unstarted.jsonl L3 and done.txt. run_a4.sh and a4_switch.py have the md5s of the reviewed code_r02; the bso.py pin matches the file.
+
+## Non-blocking wording
+N1. R-H0b and "Shared with q1.r1": cite DF68, which now holds O_v at seed 6.
+N2. "Under 1 h" (Effort, Cost) against stated GPU minutes 20, 20 and 60: say which is the estimate and which the limit.
+
+## Row
+R-H0b+: PASS.
+R-H2: PASS. Numbers and counts unchanged from rev 3.
+R-H11: PASS. 3 seeds per cell; stall readings one run each, labelled preliminary.
+R-H12: PASS. Output folders, provenance block, script md5s.
+R-H14: PASS. No directory move; new labels answer refused runs.
+R-H15: PASS. The SUMMARY bullet on the re-implementation is COVERED: A4. No new optimizer difference.
+R-S1: PASS.
+R-S2: PASS.
+R-H0p on this row: PASS. The harness is a stand-in and never a baseline; published SOAP is a reference, not a bar.
+
+## Owed by knowledge
+OWED: rename the ASSETS planned rows for bso_A4 to the _r2 labels and the rev 4 md5 | knowledge | none
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | Nothing is measured. It needs the four-role audit and a theory prediction on the new labels.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | No fact measures any single switch.
+QUOTE: bs_optimizer/knowledge/facts/DF68.md | |O_v|/d = 0.031, 0.004, 0.013, 0.001, 0.005
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | Nothing is measured. It needs the four-role audit and a theory prediction on the new labels.
