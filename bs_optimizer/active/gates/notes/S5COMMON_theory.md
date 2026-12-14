@@ -299,3 +299,27 @@ Trace (staged line numbers):
 - The pin covers CE, seed 5, K 600 only, and pool_md5 hashes tokens only (bso.py L73–L76). S5COMMON is CE seed 5, so it applies. Any other loss or seed would stop on mismatch, which fails safe.
 R-H1b: PASS (s5c_readout.py 91facff1 with bso.py 9b09d4b0 and run_s5c.sh 27ec5d0f implement rev 1.4 L35 and L52 as item (i) requires). Musts: none. WORDING for cam / the next revision: the check_f1c label and flag (above). R-H7 unchanged: s5c_readout13_ce_s5 waits for the code sign and install only.
 QUOTE: bs_optimizer/theory/ESTIMATORS.md | An inexact reference solve makes the computed ratio too small, i.e. it errs toward accepting the direction.
+
+## Theory row, rev 1.5 (contract d5fd9c9c6979a74acd9e94b4f712de57, active/inbox/2026-12-14_0219_propose-next_active.md) — theory dispatcher fork, job 20261214-025937_S5COMMON_audit_9441
+RULES_AT: ac982db HEAD: ac982db. No GPU, no run; records, facts and code read on the login node. Audited as a whole contract (R-H0p), not only the CHANGES.
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's two arms (which step rule S4 carries), at 15 % in Δ per flop.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | A settled pair gives S4 the order of those two rules at these four states.
+
+- R-H0p PASS. The options are three computable step rules (stand-ins); S is a yardstick; the cap is ρ̂, labelled, not a design option; "31 to 32 times S" is THEORY §5.14(b)'s count (127.14/4.14 = 30.7, 130.1/4.14 = 31.4, 132.6/4.14 = 32.0), not a bar. Unsettled-as-tie is DERIV rev 1.9's signed rule (L76), used as a choice rule, not a theory claim (WORDING 1).
+- R-H0a PASS: PARTLY_ANSWERED. THEORY §5.14(a) and (e) fix the pair rule and the costs; every Δ_c is open (L712, L727). Only the open part is measured.
+- R-H00 PASS. A settled P1, P2 or P3 changes what S4 carries. Effort small. The 2.64 SE test is a sign test, inherited from the signed rev 1.4; it does not by itself deliver 15 %.
+- R-H1 PASS. One cap object for the three ranked candidates (ρ̂_24, unit direction, 0.999). D3 is already the labelled stand-in D3-ḡD; its cap now departs from D3's signed ρ̂_32 and the contract says so, with ρ̂_32 kept as a record. C_i recomputed: 79.14 / 82.1 / 84.6 without c_num, 127.14 / 130.1 / 132.6 with it: correct.
+- R-H1b N/A at the contract (code not written); the trace is owed at code audit. Read now: D6 takes ρ̂_24 by oh1.root_R at d6.KR = 24 (s5c_readout.py candidates()), D3 by d4.rho32_on; the delta must give D3 the D6 estimator. The installed LABEL still says "two cap orders (k32 vs k24)" and "until BESTGAIN reports": both false under rev 1.5 (WORDING 3).
+- R-H2 PASS. Cap-set steps stay "estimate; may have left R". R-H2a PASS with a label: F21 puts K = 24 within a factor 2 on CE along SOAP's step and the GN direction at k in {10, 50, 150, 300, 500}; k = 550 and D6's directions are outside it, and F21 has no error bound against R. Where the cap binds the scale is the estimate (THEORY Proposition 6.2); cap-set counts are printed per pair.
+- R-H2b PASS. The exit-6 attempt of s5c_readout13_ce_s5 is scored (missed, nothing measured; this note L233, cause corrected L284) (WORDING 4).
+- R-H3 PASS (Δ₁ order 1, kernel at θ, labelled). R-H6 PASS (0.999 owner guard, K = 24 by F21, c_num a stand-in, 2.64 a convention). R-H8 PASS (numbers, F and wall time). R-H11 PASS (1 seed, CE, one step, preliminary). R-H14 PASS (new content: one cap rule, P1/P2 released).
+- R-H7 PASS. BESTGAIN has reported, which was rev 1.4's condition; no new gain target came from it, and D6's gain stays a labelled ppool stand-in. The pair test reads D6's own decrease, so the open gain questions (BESTGAIN's prior why, task D4.u2) do not block the reading (WORDING 2).
+
+WORDING (none blocks):
+1. Reading: an unsettled pair is a tie in decrease per flop under DERIV rev 1.9 L76, not "equal cost within 15 %" and not a measured equality. Memory per parameter does not separate D3 from D6-a (both add 0, THEORY §5.11b totals); name what S4 carries if P1 is unsettled, or say it carries none.
+2. Re-read after BESTGAIN: add that both BESTGAIN grids were scored missed (DF1, DF2), and that on these same four states DF63's oracle pooled target against the fixed 0.1 at SOAP's scale reads +0.0098, +0.0014, −8.3e-5, −7.0e-5 (positive = loss goes down): below the fixed gain at k = 500 and 550. Call ppool a stand-in for Theorem 4.9(5)'s target (THEORY §5.14(d) item 2).
+3. Code item 2: name the two stale LABEL sentences above as removed, and D3's estimator as oh1.root_R at order 24.
+4. Needed? R-H0b: "left no score" should read "scored missed, nothing measured".
+5. Predictions: (ii) was set when D3 cost 161.44; the costs are now within 2.4 %, so the P1/P2 sign is close to the sign of the decrease difference. Theory does not decide it. Facts-based guess for this rev (not theory, preliminary): P1, P2 each unresolved 55 %, settled toward D6 25 %, toward D3 20 %; P3 unresolved 75 %.
+
+VERDICT: PASS (no must).
