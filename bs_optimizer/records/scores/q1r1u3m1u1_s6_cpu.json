@@ -1,0 +1,49 @@
+{
+ "run": "q1r1u3m1u1_s6_cpu",
+ "predictions": [
+  {
+   "id": "P1",
+   "quantity": "Q1R1U3M1U1_SHVO_52",
+   "predicted": "[0.5, 1.0] (60%)",
+   "measured": -0.00579349,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:76",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "experiment",
+    "cause": "target",
+    "question": "The rise of the null fraction sits in the q/k tangents, not v/o: at call 52 the failing run has a share B = 0.724 of its past gradients on the q and k blocks against 0.034 in the fine run, almost all in layer 0. Why is the failing run's gradient concentrated on layer-0 q,k there? Read from the two saved replays on CPU.",
+    "task": "q1.r1.u3.m1.u1.m1"
+   }
+  },
+  {
+   "id": "P2",
+   "quantity": "Q1R1U3M1U1_SHLN_52",
+   "predicted": "[-0.1, 0.1] (65%)",
+   "measured": -6.76063e-05,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:77",
+   "hit": true
+  },
+  {
+   "id": "P3",
+   "quantity": "Q1R1U3M1U1_DLNHVO_52",
+   "predicted": "[0.7, 3.0] (55%)",
+   "measured": 0.798313,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:83",
+   "hit": true
+  },
+  {
+   "id": "end_state",
+   "quantity": "Q1R1U3M1U1 end state",
+   "predicted": "(a) 40%, (c) 40%, (b) 10%, (d) 10%",
+   "measured": "(a) qk:B at calls 22, 52, 97",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u3m1u1_s6_cpu.log:104",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-122457_q1.r1.u3.m1.u1_score_judgement_ca30",
+ "head": "629146aa",
+ "time": "2026-12-14T12:47:38",
+ "task": "q1.r1.u3.m1.u1"
+}
