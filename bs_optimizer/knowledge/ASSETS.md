@@ -446,3 +446,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_BGPRIOR_u1/read/summary.json` (+ `../read_wrap/`: read.log, provenance) | per state: α, S, H₀, Q, H₀ˣ, Qˣ with SEs, N, C, R, K, c, cS, the split of ∇L_F·a_⊥, outcome, η, ρ̂₃₂; reads DF105's states; no state file | CE, seed 5, OH1 v4 arm 1 k = 60, 100, 300, arm 2 k = 60, 100 | bgpu1_read | DF115 |
+
+## Our designs, fact DF116 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_q1r1u3m1u1/s6/results.json` (+ log.txt) | per rate and call (22, 37, 52, 77, 97): M2, κ, N̄, D̄; M2 by null family (q/k, v/o, LayerNorm, mean) and B, D², H of q/k and v/o, whole and per layer; by age n_t^f/\|g_t\| and d_t; singular values of q, k, v, o over block norm; no state file | MSE, seed 6, rates 0.025 and 0.03 | q1r1u3m1u1_s6_cpu | DF116 |
