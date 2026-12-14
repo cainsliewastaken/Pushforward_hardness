@@ -63,6 +63,7 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - The gradient SOAP's memory reads (CE, rate 0.025, 1 seed, 6 states, preliminary): cos(m, $g_D$) is 0.048 / 0.049 / 0.009 / 0.075 / 0.121 / 0.160 at k 105 / 150 / 305 / 500 / 545 / 585, the same as F20 at θ_150 and θ_500; this does not contradict F4, which measures error energy, not angle [F22, F20, F4].
 
 - Cheap estimates of the edge against the order-32 pool-and-batch root test (estimate-relative, 1 seed, 5 states): on CE, k32 on the batch stays within [1/2, 2] at all 40 points (max 1.829); on MSE, along SOAP's step k32's median is 1.00 and max 4.532, while along the Gauss–Newton direction it reaches 75.84 at early states [F21].
+- Rebuilding SOAP's own step at CE θ_150 depends on arithmetic precision (debug, preliminary, 1 state): 4.9% off in float32 without TF32, 2.8e-6 with TF32 as SOAP ran it [DF58].
 
 ## Interpretations (open; marked as interpretations in the facts)
 

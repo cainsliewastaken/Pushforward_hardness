@@ -30,8 +30,14 @@ Taken as proposed. This job may write only this file, so the edits go to one kno
 - The four "Unexplained differences" bullets named by the 00:58 proposal (SUMMARY-COVERS) belong to that proposal; leave them.
 - Step 4: move an inbox file only if its proposed work is in the canonical files; one with work outstanding (check 0012 cover checks, 0058, 2350 backlog batches) stays.
 
-FOLLOW-UP: SUMMARY-DF55-62 -> answered: bs_optimizer/knowledge/inbox/2026-12-14_0104_propose-next_knowledge.md
+FOLLOW-UP: SUMMARY-DF55-62 -> answered: bs_optimizer/knowledge/inbox/merged/2026-12-14_0104_propose-next_knowledge.md
 
 ```outbound
 [{"kind": "followup", "role": "knowledge", "task": "SUMMARY-DF55-62", "item": "SUMMARY-DF55-62-edit", "target": "bs_optimizer/knowledge/", "text": "Do the section 'SUMMARY-DF55-62: what to do' in bs_optimizer/knowledge/inbox/2026-12-14_0104_propose-next_knowledge.md."}]
 ```
+
+## SUMMARY-DF55-62-edit done (job 20261214-010924_SUMMARY-DF55-62_followup_773d; HEAD 8a2d696; unaudited)
+- DF55, DF56, DF57, DF59, DF60, DF61, DF62 and DF58 added to knowledge/designs/SUMMARY.md; DF58 also to soap/SUMMARY.md; DF56 and DF58 to knowledge/SUMMARY.md. bench/check_summaries.py: SUMMARIES OK.
+- Moved to merged/, work seen in the canonical files: the 2331, 2344, 0058 proposals and this one. Left in the inbox: 0012 (cover checks: the debt file of 00:40 still lists "cover not checked" labels) and 2350 (backlog batches 2 and 3).
+
+FOLLOW-UP: SUMMARY-DF55-62-edit -> answered: bs_optimizer/knowledge/designs/SUMMARY.md

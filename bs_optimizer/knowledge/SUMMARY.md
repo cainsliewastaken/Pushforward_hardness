@@ -59,6 +59,8 @@ Every fact summarised here is single-problem: one synthetic teacher-sequence ben
 - OH1-r3 (CE, 2026-11-29): with the per-direction clipped gain pi1 every step-1 arm ends at 1.4406–1.4977 end/floor over 3 seeds (explained: the estimator); the per-step pooled gain brings seed 5 to 1.3741, and its remaining gap to the fixed-gain v2 arm is open; P3's CPU model checks show the clipped gain's weight at χ = 0 depends on the law of the readings [DF48, DF46, DF44].
 - OH1 v2 on published SOAP, 3 seeds (ungated, preliminary): on MSE the jvp and line arms end below SOAP per step at every seed and the order-2 line scale below the order-1 jvp scale at every seed, while no arm reaches SOAP's end within SOAP's flops; on CE the jvp and line arms end 0.02–0.05 below SOAP per step at 3.88–4.58× its flops [DF49, DF50].
 - Re-implementation era (seed 5, not published SOAP): the pooled measured gain ends below the fixed gain at four MSE rates and not below it at four CE rates; transport with the bug and the fixed gain blows up, with the pooled gain it does not; the 2026-11-28 grid ends 1.3451–2.4066 with three NaN arms of undetermined class [DF51, DF52, DF53, DF54].
+- OH1 v4 read at SOAP's flop total with diagnostics charged (stand-in, preliminary) gives CE 2.677–2.824 and MSE 172.4–180.5 end/floor; at that logged cost the reading falls at or before step 10, and no reading at design-only cost exists [DF56].
+- A rebuild of published SOAP's step must use SOAP's own arithmetic (debug, 1 state): at CE θ_150 it is 4.9% off in float32 without TF32 and 2.8e-6 with TF32 [DF58].
 
 ## Unexplained differences, and whether an open task covers each (R-H15)
 
