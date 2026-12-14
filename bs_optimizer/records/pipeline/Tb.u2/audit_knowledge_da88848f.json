@@ -1,0 +1,32 @@
+{
+ "task": "Tb.u2",
+ "contract_md5": "da88848f71bd5410a1805e4b5f2c1e7a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:52",
+   "problem": "C3's second trigger (\u0394_250 > loss on D, so decision (ii)) rests on a reason the facts contradict. Tb's fraction is dec_F(part at its s_line) / dec_F(ray at its s_line), real-loss decreases on F (DF28, DF65), so the order-1 \u0394 at s = 1 does not enter it. The smoke already meets the trigger at N = 64. Drop the trigger and its reason; keep \u0394_250 > loss as a printed label.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:3",
+   "problem": "'records/facts/tb_smoke_mse.json, difference 2' exists only at commit 1f3e9ed; the file at HEAD (rewritten at 854ef5e) has differences []. Cite the commit or DF28/DF65.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:24",
+   "problem": "The files the run leaves in bso_Tbu2/ are not named. Name them and save the N = 1024 rays at state 150, so Tb's planned solves of the same rays can be checked against them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:45",
+   "problem": "The smoke folders already hold g_D.pt, r_mu.pt and r_a.pt (bso_Tb/smoke_{ce,mse}/s150/tensors); check (ii) can compare the rays themselves.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-022915_Tb.u2_audit_7911",
+ "head": "1143e8b",
+ "time": "2026-12-14T02:33:51",
+ "role": "knowledge"
+}
