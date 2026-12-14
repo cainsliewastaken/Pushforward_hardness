@@ -59,7 +59,7 @@ def refuse(msg):
     return 3
 
 
-CONTROL = ("pause", "resume", "priority", "refusal-ack", "gpu-node", "retire", "release", "restart", "stop", "dispatcher-start")
+CONTROL = ("pause", "resume", "priority", "refusal-ack", "gpu-node", "retire", "release", "route", "restart", "stop", "dispatcher-start")
 
 
 def main(argv):
@@ -201,6 +201,33 @@ def main(argv):
                     continue
                 print("MAKE-EXPERT %s queued: candidate %s (model %s)" % (role, sid, model or "the role's ROSTER model or the default"))
             return 1 if bad else 0
+        if cmd == "route":
+            # the coordinator hands its requests to a role (a control; owner 2026-12-14 "the controls for the swarm is
+            # your job"): route <coord job id>[,<id>...] --role R --write p1,p2 [--task T] "<instruction>"
+            import jobq as _Q
+            role, wr, task = arg(a, "--role"), arg(a, "--write"), arg(a, "--task") or "NONE"
+            rest = [x for x in a if not x.startswith("--") and x not in (role, wr, task)]
+            if len(rest) != 2 or role not in C.ROLES or role == "coordinator" or not wr:
+                return refuse('route <coord job id>[,<id>...] --role <role> --write <p1,p2> [--task T] "<instruction>"')
+            ids, text = rest[0].split(","), rest[1]
+            src = []
+            for i in ids:
+                r_, st, j = _Q.find(i)
+                if r_ != "coordinator" or st not in ("pending", "held"):
+                    return refuse("route: %s is not a waiting coordinator job (%s %s)" % (i, r_, st))
+                src.append((st, j))
+            O.bind(n, [], what="route %s -> %s" % (rest[0], role), control=True)
+            quotes = " | ".join(str((j.get("fields") or {}).get("quote") or (j.get("fields") or {}).get("why") or "")[:900] for _, j in src)
+            ws = [w for w in wr.split(",") if w]
+            nj = _Q.make(role, "followup", task=task, source="outbound:route-%s" % ids[0], fields={"item": ",".join(ids), "why": text + " Requests: " + quotes,
+                         "target": ws[0]}, write=ws)
+            ok, why = _Q.enqueue(nj)
+            if not ok:
+                return refuse("route: job refused: %s" % why)
+            for st, j in src:
+                _Q.move(j, st, "done", "routed to %s as %s" % (role, nj["id"]), result={"state": "ok", "routed": nj["id"]})
+            print("ROUTE %s -> %s %s" % (rest[0], role, nj["id"]))
+            return 0
         if cmd == "release":
             # held -> pending for named jobs (a control; owner 2026-12-14), e.g. a job held for a write it did not make
             import jobq as _Q

@@ -139,4 +139,12 @@ T.ok(r.returncode == 3, "a dispatcher job cannot bind, even with a coordinator's
 r = cli(dict(cenv), "pause", "--prompt", str(n2), "resume everything")
 T.ok(r.returncode == 3, "no session id and no token: refused")
 T.ok("c-coord" in O.owner_sessions(), "coordinator chats count as owner sessions (D28b)")
+# route: the coordinator hands its request to a role (a control)
+_cj = Q.make("coordinator", "followup", source="outbound:test", fields={"item": "r", "target": "-", "why": "w", "quote": "please update closed pages"}, write=[])
+Q.enqueue(_cj)
+hook(oenv, "carry on", "s-own")
+r = cli(oenv, "route", _cj["id"], "--role", "closed", "--write", "bs_optimizer/closed/INDEX.md,bs_optimizer/closed/SUMMARY.md", "update both pages")
+_nj = [j for j in Q.jobs("closed", "pending") if j["source"].startswith("outbound:route-")]
+T.ok(r.returncode == 0 and Q.find(_cj["id"])[1] == "done" and _nj and _nj[0]["write"] == ["bs_optimizer/closed/INDEX.md", "bs_optimizer/closed/SUMMARY.md"]
+     and "please update closed pages" in _nj[0]["fields"]["why"], "route: request becomes a closed job; coordinator job done (%s)" % (r.stdout + r.stderr).decode()[-900:].replace("DISPATCHER STALE never started", ""))
 sys.exit(T.done())
