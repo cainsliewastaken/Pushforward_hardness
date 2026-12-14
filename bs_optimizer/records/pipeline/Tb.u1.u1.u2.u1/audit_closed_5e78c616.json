@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u1.u1.u2.u1",
+ "contract_md5": "5e78c616736e23fb6d1fcb9293020414",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:20",
+   "problem": "WORDING: line citations of theory/THEORY.md (here and L52) no longer match: at HEAD L722 is blank (Proposition 5.12c starts at L723) and the MSE reading (Tb.u1.u1.u2 bullet) is L732, not L731, which is the Tb.u6.u1 bullet; point by bullet name.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:63",
+   "problem": "WORDING: 'Tried before' should also name Tb.u4, which asked for the conditional multiplier from Tb.u1's two runs, both losses.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:44",
+   "problem": "WORDING: the 5 % range is of the order-1 s_mu* (0.393 at CE 500), while the 0.42 and MSE values it is set against include the real-line factor; say which.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:55",
+   "problem": "WORDING: Done means should have knowledge qualify the knowledge/SUMMARY.md clause 'shorter than that of its Muon part, on both losses': on CE, as on MSE, it holds with the aux part held at 0 only.",
+   "must": false
+  }
+ ],
+ "job": "20261214-114838_Tb.u1.u1.u2.u1_audit_9d29",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T12:01:37",
+ "role": "closed"
+}
