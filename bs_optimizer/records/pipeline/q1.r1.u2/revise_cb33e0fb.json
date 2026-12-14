@@ -1,0 +1,68 @@
+{
+ "task": "q1.r1.u2",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u2.md",
+ "decision": {
+  "next": "whether an MSE one-step split may use the Gauss-Newton corners c and d, and with what: the direct projection replaces the 6-round one if it makes c solve; in every case c or d is read only at states whose own true residual is at most 0.2",
+  "precision": "q1.r1's 0.2 acceptance setting and a factor 2 in the true residual; for failing against fine only the sign at matched calls",
+  "effort": "small",
+  "effort_why": "one new script on q1.r1's saved states with existing functions; no replay; about 30 min of login GPU, limit 60",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:205",
+    "bs_optimizer/theory/THEORY.md:416"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF68.md:25",
+    "bs_optimizer/knowledge/facts/DF66.md:20",
+    "bs_optimizer/knowledge/facts/F20.md:16"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u2_smoke_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= YLOSS=mse YSEED=6 bash run_q1r1u2.sh smoke",
+   "minutes": 10,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u2_s6_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=6 bash run_q1r1u2.sh run",
+   "minutes": 60,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u2.md:9"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u2.md:9"
+  }
+ ],
+ "job": "20261214-033201_q1.r1.u2_revise_4b68",
+ "head": "e0004d2",
+ "time": "2026-12-14T03:33:56",
+ "role": "theory"
+}
