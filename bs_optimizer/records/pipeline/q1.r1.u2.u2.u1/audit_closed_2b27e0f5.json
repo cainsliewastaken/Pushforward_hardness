@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u2.u2.u1",
+ "contract_md5": "2b27e0f5009f5d65626d9f3edeaf82a3",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:21",
+   "problem": "Seed 7's least Krylov residual stays unmeasured with no planned run (q1.r1.u2.u2 is seed 6). The fact this task writes should carry it as declined, because no decision reads it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:83",
+   "problem": "Lookups has no 'Tried before' line (WORKER_GUIDE section 4). Add closed A2:q1 and P5 (both now q1.r1), and active q1.r1.u3, q1.r1.u3.u1, q1.r1.u3.m1.u1, q1.r1.u2.u2 and q1.r1.u1.u1.u1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:30",
+   "problem": "The label reads Gamma alone, but KEEP also lifts the seed 6 limit on the D-bar and C_n, C_g follow-ups. No follow-up should be widened for a factor the label did not read; the printed delta_f(7) covers each one.",
+   "must": false
+  }
+ ],
+ "job": "20261214-115946_q1.r1.u2.u2.u1_audit_3c60",
+ "head": "b480f928",
+ "time": "2026-12-14T12:10:37",
+ "role": "closed"
+}
