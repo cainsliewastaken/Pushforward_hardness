@@ -1,0 +1,13 @@
+{
+ "item": "mop_diag_smoke",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "code smoke at cut sizes (1 state k=150, 1 scored and 2 calibration batches, 64 F sequences, L = 64): exit 0, MOPD SMOKE OK, PROVENANCE UNCHANGED; the log labels every value not read and all PREDICT lines name mop_diag_ce, so nothing was measured",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-073839_A1.u2_fact_5d48",
+ "head": "48510175",
+ "time": "2026-12-14T11:12:47",
+ "task": "A1.u2"
+}
