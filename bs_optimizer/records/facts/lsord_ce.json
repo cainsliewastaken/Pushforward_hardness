@@ -1,0 +1,21 @@
+{
+ "item": "lsord_ce",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "lsord_ce stopped at check E1 k=60 before any arm (CE U check rel 6.21e-06 > 1e-06, eta_star reproduced at rel 0), so no scale, decrease or NRAISE value exists and no product was left. The same a2 states' const-arm U difference is already recorded: delta_u 6.23e-06 (k=60) and 3.06e-06 (k=100), within BGPRIOR's 1e-4 (DF79; node/bgprior_grid_ce_a2.log:33). DF79's cause (const-arm memory arithmetic and TF32 rounding) is a labelled estimate, not read on the GPU.",
+ "differences": [
+  {
+   "question": "R23 CE per-step leg: does the order-2 line scale lower the F loss more than the order-1 scale at one state, direction and cap on CE?",
+   "cover": "partial",
+   "task": "LSORD",
+   "uncovered": "LSORD's contract tests this, but its CE arms were never computed. E1's 1e-6 U-check bound is below the a2 states' recorded const-arm delta_u of 6.23e-06 (DF79), so the CE bound for the a2 states needs setting to the const-arm level (through the contract and code audits) and lsord_ce rerunning.",
+   "opened": "LSORD.u3"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-055153_LSORD_fact_c202",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T06:11:04",
+ "task": "LSORD"
+}
