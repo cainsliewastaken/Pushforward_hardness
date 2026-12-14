@@ -255,3 +255,14 @@ WHY-OPEN: oh1v4mse_a2_s5 | estimator: the fixed-gain arm's own prior m⁻ differ
 WHY-OPEN: oh1v4mse_a2_s6 | estimator: as oh1v4mse_a2_s5 | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
 WHY-OPEN: oh1v4mse_paired_s5 | estimator: the arms' priors m⁻ differ; at a shared prior the gain favours ĝ (−0.658 SE 0.065 at k=100; −0.0171 SE 0.0020 at k=300) | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
 WHY-OPEN: oh1v4mse_paired_s6 | estimator: as oh1v4mse_paired_s5 | TEST: bs_optimizer/active/inbox/2026-12-01_1259_active-admin-am4_BGPRIOR-rev3.md
+
+## Follow-up for FU-f5c7119846 (theory, dispatcher fork of the theory expert, job 20261213-160440_OH1v4MSE_followup_1c49; HEAD c3a3c9e)
+The owed item at L250 is the per-step test of the prior m⁻ for the six MSE gain-family misses. It is contracted as BGPRIOR; the current revision is rev 5 (committed 796df37, INDEX.md row, status contract_pending_audit in STATUS.json). The L251ff WHY-OPEN lines still cite rev 3; the cause and R-H2b are unchanged.
+FOLLOW-UP: FU-f5c7119846 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up for RT-7da8cc9004 (theory, dispatcher fork of the theory expert, job 20261213-160440_OH1v4MSE_followup_0b86; HEAD c3a3c9e)
+The WHY-OPEN for oh1v4mse_a1_s5 at L252 names BGPRIOR rev 3 as its TEST, but INDEX.md L225 marks rev 3 as superseded. The cause it routes, the prior m⁻ each arm carries (estimator), is the question of the live BGPRIOR revision: rev 5 (INDEX.md L227, status contract_pending_audit in STATUS.json; its state table covers MSE a1 k = 100, 300, and it routes the oh1v4mse_{a1,a2,paired}_s{5,6} WHY-OPENs, rev 5 L4, L23). The routing line, re-pointed to the live contract:
+WHY-OPEN: oh1v4mse_a1_s5 | estimator: the prior m⁻ the ppool arm carries, not the gain target (at a shared m⁻ ĝ beats 0.1, MSE k=100 −0.658 SE 0.065) | TEST: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+FOLLOW-UP: RT-7da8cc9004 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+FOLLOW-UP: RT-7a47aac421 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+FOLLOW-UP: RT-d823ccb16b -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
