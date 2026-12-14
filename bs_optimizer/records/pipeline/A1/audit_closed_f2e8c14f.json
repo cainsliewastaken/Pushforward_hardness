@@ -1,0 +1,36 @@
+{
+ "task": "A1",
+ "contract_md5": "f2e8c14f88c52b7ddcfaf2e3642bc8b7",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:5",
+   "problem": "The contract supersedes 2026-12-14_A1_Mop_contract.md as 'rev 1', but at HEAD that file is rev 2 (commit fdeea9a, item A1-Mop-cap-cost): the deciding cost is all-in, root-test cap included for every class including SOAP, and the cap-free contrast is only a stand-in record. This draft decides outcome (A) on the cap-free per-flop reading (L51, L53-L54) and never mentions rev 2, so the recorded follow-up is lost; theory/THEORY.md \u00a75.14 (a)-(b) counts the cap in a candidate's cost. Fix: name rev 2 and A1-Mop-cap-cost, then either adopt the all-in cost as the deciding cost or state why not (for theory to judge), and align Predictions (i) and outcome (B)'s c*.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:79",
+   "problem": "CG-1, present in the superseded contract, is also dropped; the departures list names only the NS-k arms.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:42",
+   "problem": "The CG arms solve G_O u = g with g outside range(G_O), the failure that left F20's corner c unsolved (F20, F23). Outcome (C) should not read a CG arm whose residual grows as that operator class's value.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:24",
+   "problem": "The F8 ratios 13.6/10.7/7.3 are CG iterations 1/2/8 at k=150, not values at k=150/300/500. F8's CG Gauss-Newton on the 1024-sequence gradient, which was above SOAP's preconditioner on it (108/34/41 vs 70/21/29 at CE 150/300/500), is left out.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:75",
+   "problem": "Lookups gives no fact labels and does not say whether A1's open corner-c redo is kept or replaced.",
+   "must": false
+  }
+ ],
+ "job": "20261214-020407_A1_audit_2e35",
+ "head": "920dc23",
+ "time": "2026-12-14T02:11:05",
+ "role": "closed"
+}
