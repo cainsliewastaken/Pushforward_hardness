@@ -1,0 +1,26 @@
+{
+ "task": "BENCH.f1",
+ "contract_md5": "e37c9398c93a3817f3be5bbc101b83b1",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:5",
+   "problem": "R-H00: the decision (whether d4_onestep_ce_r26 starts on d4_onestep.py 29675253 or after this fix) has been overtaken. The run finished on 29675253 (node/done.txt L216, exit 0, 01:10-01:17, D4 OK); M was positive definite at k=150/300/500/550, so neither trace was printed or saved. No outcome of the task changes the named decision. Fix: record the task as overtaken, or restate a current decision. Theory asks for no GPU rerun for the trace ratio.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:19",
+   "problem": "The RUN spec is unchanged (label d4_onestep_ce_r26, YOUT onestep_r26). That folder now holds results.json and d4_onestep.py:1480-1481 refuses it, so the installed fix would produce no scoreable number under this contract. A revised contract needs its own label and folder.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:18",
+   "problem": "Smoke check of the saved M's smallest eigenvalue against targets.M_min_eigenvalue at rel 1e-10 is safe only if the same routine is used on the same matrix (d4_onestep.py:1161 uses eigvalsh on M_full).",
+   "must": false
+  }
+ ],
+ "job": "20261214-005952_BENCH.f1_audit_fff6",
+ "head": "7b93d11",
+ "time": "2026-12-14T01:22:35",
+ "role": "theory"
+}
