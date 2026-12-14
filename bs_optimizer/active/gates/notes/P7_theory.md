@@ -733,3 +733,27 @@ MISS-ROUTED: p7_item3_dec1_150 | no task: slightly above a fact-based band (9.2 
 ## Routing fix (DEBTROUTE format) — theory_admin:tm5 (fork), 2026-11-30
 L728–L729 used the two-line form. R-H2b stands as at L704 (solver stand-in and lagged solves; convergence why answered at class level by P7i2). One-line form, TEST = the P7i2 rev 1.7 contract that reads ê(L) at a second state:
 WHY-OPEN: p7r5_item2 | estimator: lagged operator solves have a near-null spectral tail (q 0.06–0.13), so ê(L) at a second state is still open | TEST: bs_optimizer/active/inbox/2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md
+
+## P7 closing contract (decided from saved output, no run) — theory dispatcher fork, job 20261214-055229_P7_audit_10ac, HEAD dbbe9abb, 2026-12-14
+Contract: active/inbox/2026-12-14_P7.md, md5 8da77736c8b4d5f7f617f996b20be970 (checked). Login node, reads only; no run.
+DECISION: whether P7 gets a run of its own, and whether "L = 10" stays a design input.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7.md | P7 closes DONE from saved output. L = 10 is withdrawn as a design input
+
+Read: the contract; THEORY §2.8b, §5.11, §5.11b, §5.14(e), §9, Proposition 4.7a; DF5, DF27, DF40, DF41, DF43, DF72, F20; knowledge/SUMMARY.md corner-c line; CHARTER L376; this note's p7r5_item2 scoring, STOP and WHY-OPEN lines; bench/a1s1b_red.py rho_of.
+Checked: the md5s of the three results.json files match L53. The point 3 counts recomputed from §5.11b: 4E/(10F) = 0.171, 6E/(10F) + R/F = 0.497, and the momentum-skip case 4.03 - 3.48 = 0.55. The share rule follows from Proposition 5.11: with dc = -s, the older operator pays iff its loss < decrease x s / step total. The THEORY line numbers cited resolve in the text before §2.8b was merged (b8c110a1); they are 12 lines lower now.
+
+- R-H0p PASS. No statement about R, the best step, training or end loss. Every lagged or reused operator is called a stand-in; no optimizer is a bar; withdrawing L = 10 sets no new value.
+- R-H0a PASS (partly answered). The theory gives the marginal test (Prop. 5.11) and the counts (§5.11b); the decrease a reused operator loses is open (§9 O3-a). Nothing is measured here.
+- R-H00 PASS. Decision, precision (yes/no; flop share to two digits) and effort are named. L = 10 has no use for the full Gauss-Newton solve: a G product at theta_{k-L} costs what one at theta_k costs.
+- R-H1 PASS. Points 2 and 3 are [count] and [exact for the per-step ratio] on bench shapes, labelled. R-H1b N/A (no code). R-H2, R-H2a N/A (no new estimator).
+- R-H2b PASS. The two items the p7r5_item2 STOP asked to have fixed are answered: the (H1) failure went to P7i2 (class-level cause; e-hat(L) carried by P7i2.m1 and P7i2.u2), and the rho_of overflow is fixed in bench/a1s1b_red.py (ssq_safe).
+- R-H3, R-H6 PASS. No new truncation or constant. R-H7 PASS. R-H8 N/A (no run, no prediction owed). R-H11 PASS (1 seed, preliminary, stated). R-H14 PASS (HELD -> PROPOSED on P7i2 DONE; new facts DF72).
+
+Findings, none blocking:
+1. L7 "L = 10 ... was never measured": not accurate as worded. It was rev 3's reading of e(L) < 0.2 from unconverged CG at theta_500 and theta_550, with L = 0 chosen at theta_150 and theta_400 (DF40). Say that, and that it was never read on a converged solve.
+2. L23: the operator part 0.0028 rests on corner c, which is not a G+ solve (residual 0.77 at theta_500), and F20 says the operator part is not established; at the actual first moment c - a is negative. Add "operator part not established (F20)". The CE redo is carried by knowledge/SUMMARY.md (COVERED: P5 / q1.r1); P7's decision does not read it.
+3. L21: per flop K = 1 against K = 2 is not resolved at theta_500 (THEORY §5.14(e)).
+4. Point 2 "saves no matrix product": exact per G product. An operator held over several steps would give a warm start's starting residual from the stored one (one G product per step) and allows Krylov reuse (point 4's case). One product against about 2300 iterations does not change the decision.
+5. L46 trigger: the published basis refresh interval 10 is SOAP's, not a derived value; a design that keeps it still reuses an operator built at earlier steps, so the trigger's second clause applies to it.
+
+VERDICT: PASS (no must).
