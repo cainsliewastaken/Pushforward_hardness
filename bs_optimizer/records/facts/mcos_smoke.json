@@ -1,0 +1,13 @@
+{
+ "item": "mcos_smoke",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU code smoke on a tiny model (T=8, V=32, D=16, 2 blocks, B=4; states 15, 25, 35); checks that the script and the replay run, measures nothing the contract reads",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-030218_MCOS_fact_a5df",
+ "head": "f7552e6",
+ "time": "2026-12-14T03:14:49",
+ "task": "MCOS"
+}
