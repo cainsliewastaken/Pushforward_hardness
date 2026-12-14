@@ -139,4 +139,9 @@ _s2["exits"] = {"qa": "0"}
 for e in ("scored", "recorded", "fact", "followed"):
     K.apply(_s2, {"ev": e, "label": "qa"})
 T.ok(_s2["state"] == "DONE", "exit 0 plan reaches DONE (%s)" % _s2["state"])
+_cu = K.new("CU", code=True); _cu.update(state="SIGNED", diff_md5="d" * 32, code_pass="d" * 32)
+K.apply(_cu, {"ev": "code", "diff_md5": "d" * 32, "src": "j", "time": 1})
+T.ok(_cu["state"] == "CODE_PASS", "a code round restaging the passed diff goes to CODE_PASS (%s)" % _cu["state"])
+K.apply(_cu, {"ev": "code", "diff_md5": "e" * 32, "src": "j2", "time": 2})
+T.ok(_cu["state"] == "CODE" and _cu["code_pass"] is None, "a changed diff still needs review")
 sys.exit(T.done())

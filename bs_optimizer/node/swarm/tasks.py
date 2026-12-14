@@ -162,6 +162,11 @@ def _apply(t, ev):
             raise Illegal("code in state %s" % s)
         if ev.get("diff_md5") != t["diff_md5"]:
             t["diff_md5"], t["code_pass"], t["installed"] = ev.get("diff_md5"), None, None
+        if t.get("code_pass") and t["code_pass"] == t["diff_md5"]:
+            # 2026-12-14 (A4): a code round that restages the reviewed diff unchanged needs no new review; in CODE it
+            # waited for a review job that already exists for that diff, and nothing queued one
+            _to(t, "CODE_PASS", ev, "code %s unchanged from its passed review" % t["diff_md5"][:8])
+            return
         _to(t, "CODE", ev)
         return
     if e == "code_pass":
