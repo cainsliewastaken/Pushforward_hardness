@@ -1,0 +1,21 @@
+{
+ "task": "BGPRIOR.u2",
+ "diff_md5": "ec2166bc7fa21ff076d7f6eee1e1ed9e",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/BGPRIOR.u2/code_r01/run_bgpu2.sh:84",
+   "problem": "The replay's limit is 20m, but the same replay (mse_s5_a1.json, K 600, stop 300) took 1497 s = 25.0 min under BESTGAIN (bso_BESTGAIN/states_mse_wrap/save.log:15). States 299 and 300 are written only at the end, so the gated replay would exit 6 with no usable state, and the signed RUN line could not be retried on the same root. Raise the limit well above 25 min, e.g. 50m: the CE replay of BGPRIOR.u1 ran 728 s against 412 s under BESTGAIN.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:78",
+   "problem": "The stated replay time ('about 10 min, 20 allowed') gives run_task.py a kill at 30 min (1.5 x stated), only 5 min above the measured 25. Raise the stated minutes for bgpu2_replay to about 35 along with the wrapper limit.",
+   "must": false
+  }
+ ],
+ "job": "20261214-113314_BGPRIOR.u2_code_review_0127",
+ "head": "f289379f",
+ "time": "2026-12-14T11:40:08",
+ "role": "code"
+}
