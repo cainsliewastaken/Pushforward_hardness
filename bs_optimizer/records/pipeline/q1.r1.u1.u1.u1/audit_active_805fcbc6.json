@@ -1,0 +1,32 @@
+{
+ "task": "q1.r1.u1.u1.u1",
+ "contract_md5": "805fcbc61a38594742951dee79b71be2",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:57",
+   "problem": "R-H0b/R-H5: seed 5's pair 0.02/0.025 is seed 7's rate pair, so q1r1_s5_gpu gives a cross-seed comparison at a fixed rate pair as well as the same-seed cross-pair one; the contract says only the latter. That run is queued (20261214-112528_q1.r1_run_launch_4207, awaiting the owner's yes). Say so with its limit (that seed 5 pair has no stall, so one weak seed pair), and have T3 (L63) also read seed 5 minus seed 7 at 0.02/0.025. No new run of this task.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:53",
+   "problem": "The seed 7 counts (b lower at 2 of 4, a/b at 3 of 4) are counts beyond 2 SE; on point values they are 3 of 4 and 4 of 4. State which.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:53",
+   "problem": "R-S2: call-to-call change of the larger factor does not show that no seed or rate pair can cause the differences that section 2 resolves; narrow or drop that sentence.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:10",
+   "problem": "Precision names each factor's sign, but delta ln(a1/a) is not tabled (it is in read.json).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-113804_q1.r1.u1.u1.u1_audit_4862",
+ "head": "873c7031",
+ "time": "2026-12-14T11:42:24",
+ "role": "active"
+}
