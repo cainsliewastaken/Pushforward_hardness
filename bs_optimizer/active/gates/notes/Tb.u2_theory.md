@@ -32,3 +32,10 @@ Contract as above (md5 5167eedb). Run: done.txt exit 0, git b0ae430e; log `$SCRA
 SCORED: tb_u2_ce1024 P4 | check (i) holds | max relative 2.1e-15 against 1e-6; L15 | held | exact identity up to rounding
 
 Readings with no prediction (not scored), k = 250: h = rho50(CE,Hc)/rho50(CE,H) = 1.02 (mu), 20.2 (a); Hc change 64 to 250 = 0.348 (mu), 0.023 (a); L15, L20, L25, L30. So at N = 1024 the C2 rows read "not H" for mu and "H is the cause" for a (at N = 64: "not H" and "mixed"). Arm H change 64 to 250 = 0.381 (mu), 0.350 (a), so CE is unconverged at full size too; Delta_250 = 0.792 (mu), 1.057 (a) is below loss_D 2.853 (L11, L15, L20). Limits: 1 seed, one state (150), preliminary; block-restricted order-1 stand-ins; C2 enters no branch of the decision. No statement of THEORY.md is contradicted.
+
+## tb_u2_mse1024 (dispatcher fork of the theory expert, job 20261214-120508_Tb.u2_score_judgement_a7a1)
+Contract as above (md5 5167eedb). Run: done.txt L317, exit 0; log `$SCRATCH/hn_logs/node/tb_u2_mse1024.log` (md5 a1c1081e), results.json md5 6699f318; check_i at most 1.1e-15, checks_failed 0 (L22). The only contract prediction this solve decides by itself is P4; P1 and P2 are at N = 64.
+
+SCORED: tb_u2_mse1024 P4 | check (i) holds | max relative 1.1e-15 against 1e-6; L20 | held | exact identity up to rounding
+
+Readings with no prediction (not scored), k = 250, computed from the saved results.json of tb_u2_ce1024 and this run as `bench/tb_u2_ritz.py` read does: q = rho50(CE,H)/rho50(MSE) = 0.00473 (mu), 0.00379 (a), so C1 at N = 1024 reads "tail supported" in both groups, as at N = 64. MSE Delta changes from k = 64 to 250 by 0.050 (mu), 0.057 (a), and Delta_250 = 3.81, 2.96 is below loss_D 10.99 (L11, L15, L20); rho50 and theta_min still move from 128 to 250, and no k = 500 exists at this size. `tb_u2_ritz.py read` itself has not run (no tb_u2_read row in done.txt), so the tb_u2_read PREDICT lines and C3's printed outcome stay with that run. Limits: 1 seed, one state per loss (150), preliminary; block-restricted order-1 stand-ins; C1 compares (loss, trajectory) pairs. No statement of THEORY.md is contradicted.
