@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u3.m1.u3",
+ "contract_md5": "1b65ec35ef01afb875cd33c7aba7973c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md:13",
+   "problem": "Calls 22, 37, 77 are records only, but in DF112 W is the only factor that carries at call 37 (delta_W -0.362987, its largest), and delta_W changes sign at call 77 (+0.121294). The fact should give the split at 37 and 77 beside the end state; if the part that carries at 37 is not the one in the end state, leave call 37 open with a follow-up or a stated no-task line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md:63",
+   "problem": "'Tried before: none' names nothing consulted (WORKER_GUIDE \u00a74). Name q1.r1.u3.m1.m1 (not yet run; its results.json field g is the same quantity as a_t), q1.r1.u3.m1.u2 and q1.r1.u3.m1.u1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md:19",
+   "problem": "DF112's difference 3 asks why delta_W differs between calls 52 and 97 so that nothing carries at 52; the premise check answers only the 'so that' half. The fact should give G and H at 52 against 97, so the 0.035 difference is either read from them or stated as still open.",
+   "must": false
+  }
+ ],
+ "job": "20261214-125132_q1.r1.u3.m1.u3_audit_8e7a",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:07:37",
+ "role": "closed"
+}
