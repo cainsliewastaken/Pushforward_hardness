@@ -64,3 +64,36 @@ QUOTE: bs_optimizer/active/gates/notes/D4_theory.md | print them at the next tou
 For the closed role after the record stands: closed/INDEX.md gets one line for BENCH.f1 (retired, overtaken; what revives it). Not part of this audit's write set.
 
 ## VERDICT (closed): block
+
+# BENCH.f1: closed role audit (job 20261214-022703_BENCH.f1_audit_c29d, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md, md5 670674e5582f823d28f98f6aeb02a7bf (checked).
+HEAD: f0458da. Read only; nothing run.
+
+RULINGS: none touched. The record retires a print-and-save fix and names its carrier. It changes no computed value, step, cap, R, gain or rule, and makes no claim about more than one step (BEST_STEP §0–§1, §8).
+
+## R-H0c (first): not tried
+- closed/INDEX.md read whole: no closed, on-hold or retired item concerns these outputs.
+- The print exists in neither the installed bench/d4_onestep.py (md5 14a855ac) nor the staged held/D4MSE/code_r01 (md5 f2ce476f) outside the non-PD INVESTIGATE line.
+
+## R-H0p (whole contract): PASS
+- "Decision: none" and "not needed" make no claim about a theory object. The trace ratio is called a prediction and left unscored (neither hit nor miss), as D4_theory.md:561 has it; the D4MSE traces are said not to score it (L25).
+
+## Row
+- Cited lines checked: done.txt L216, knowledge/RUNS.md:557, D4_theory.md:421, :561, :586, installed d4_onestep.py L1078, L1297, L1497-1498, staged code_r01 L1214. All agree.
+- Block of job 0c99 (no live follow-up for the print): fixed. L23 names D4MSE's code round; the follow-up job 20261214-022650_D4MSE_followup_97d4 was queued with this revision. L24 gives the fallback and the done condition.
+- R-H9: PASS. The record closes no direction; what is left open is named and tracked.
+- R-H14: PASS. Same task, content changed (carrier and follow-up).
+- R-H5: PASS. Needed? and Lookups are present; nothing is repeated.
+- R-H1: PASS. The traces the carrier is to print are those of QC and QS_full, the terms of M_full.
+- R-H3, R-H4: N/A. R-H11: N/A, no measurement claimed.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | Carrier: D4MSE's code round
+QUOTE: bs_optimizer/active/gates/notes/D4_theory.md | print them at the next touch of bench/d4_onestep.py (WORDING, code).
+
+## Non-blocking (for active)
+1. The carrier does not hold the item yet. The D4MSE contract has no line for the print, and D4MSE's code job 20261214-021343_D4MSE_code_1d44 was queued before the follow-up. The follow-up job's reply (finished, not yet routed at this audit) says the staged code still lacks it and asks the active role to add one line to the D4MSE contract or name another round. That request is the live follow-up; it should be answered before D4MSE's code is reviewed and installed, or the next round that edits the script must be named.
+2. L13 (R-H0b products) still omits bso_D4/dump_u2/.
+3. closed/INDEX.md gets one line for BENCH.f1 (retired, overtaken; carrier of the open print) once the record stands. Not part of this audit's write set.
+
+## VERDICT (closed): pass
