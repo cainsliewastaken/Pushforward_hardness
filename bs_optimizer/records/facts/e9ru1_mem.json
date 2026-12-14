@@ -1,0 +1,96 @@
+{
+ "item": "e9ru1_mem",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF103",
+   "values": [
+    {
+     "name": "s_SOAP_150",
+     "value": 0.10203,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/mem/log.txt:27"
+    },
+    {
+     "name": "s_Muon_150",
+     "value": 0.0561802,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/mem/log.txt:45"
+    },
+    {
+     "name": "s_SOAP_500",
+     "value": 0.0315278,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/mem/log.txt:63"
+    },
+    {
+     "name": "s_Muon_500",
+     "value": 0.0172738,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/mem/log.txt:81"
+    },
+    {
+     "name": "V2_SOAP_150",
+     "value": 0.00198,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/mem/log.txt:28"
+    },
+    {
+     "name": "V2_SOAP_500",
+     "value": 0.00204,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/mem/log.txt:64"
+    },
+    {
+     "name": "E9RU1_REPRO_MAX",
+     "value": 0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/mem/log.txt:11"
+    },
+    {
+     "name": "window_part_150",
+     "value": -0.497,
+     "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:39"
+    },
+    {
+     "name": "window_part_500",
+     "value": -0.589,
+     "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:40"
+    },
+    {
+     "name": "single_step_ratio_150",
+     "value": 1.36,
+     "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:50"
+    },
+    {
+     "name": "single_step_ratio_500",
+     "value": 1.51,
+     "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:54"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does SOAP's memory lose a larger null-space share than Muon's at CE theta_150 and theta_500 (0.10203 against 0.0561802; 0.0315278 against 0.0172738) with each arm's real batch gradient?",
+   "cover": "partial",
+   "task": "E9R.u1",
+   "uncovered": "E9R.u1 tests exactly this split, but its run halted at Verification 2 with no end state, so no factor is named; reading an end state needs that check repaired or explained (the next difference; one task can do both) and the run repeated.",
+   "opened": "E9R.u1.u1"
+  },
+  {
+   "question": "Why does sum c_t g_t over the replayed gradients differ from SOAP's saved first moment by 0.00198 (theta_150) and 0.00204 (theta_500), while Muon's matches its saved buffer to about 1e-07?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Cause not measured; whether published SOAP's memory is the linear sum with weights c_t that the identity assumes. The replay files of e9ru1_mem and published soap.py are the inputs.",
+   "opened": "E9R.u1.u2"
+  },
+  {
+   "question": "Why is SOAP's single step on the q,k,v,o weights 1.36 and 1.51 times Muon's at CE theta_150 and theta_500?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The rates and schedules differ and no theory statement ties step length to the preconditioner; no task tests it.",
+   "opened": "E9R.u1.u3"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-082144_E9R.u1_fact_bd2d",
+ "head": "b0ae430e",
+ "time": "2026-12-14T11:47:28",
+ "task": "E9R.u1"
+}
