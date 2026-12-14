@@ -31,3 +31,6 @@ R-H00 PASS (the next design's gain target; D4MSE undecided at a common scale; on
 R-H0a: PARTLY_ANSWERED
 VERDICT: PASS
 ROW: PASS
+
+## Scores
+SCORED: d4mse_own_smoke_cpu | contract L68 and L58 smoke (check 4, an altered dec stops, s_b two ways, Phi_1 at s_b below c*); no prediction names this label | exit 0, SMOKE OK, D4OWN OK; tiny check reproduces at 2 of 2 states, both negative tests exit 2, s_b agrees to 5e-16, Phi_1 at s_b below c* ($SCRATCH/hn_logs/node/d4mse_own_smoke_cpu.log L22-L24, L55-L61, L82) | held | check | tiny model, CPU; no P1-P6 or T1-T3 is scored from it
