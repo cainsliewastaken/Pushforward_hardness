@@ -1,0 +1,26 @@
+{
+ "task": "D4MSE.m1.u1",
+ "contract_md5": "f5c52cb0dd19dbc8b36eb3513b91bb9d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:14",
+   "problem": "R-H5: run d4m1u1_split ($SCRATCH/hn_logs/node/d4m1u1_split.log, 05:56, before this draft) already splits the cross-entropy gap (F_len, F_cross, F_w, h/n at c); the cross-entropy Lambda column equals F_len*F_cross*c/c* of that run, and h/n and R at c* are already in DF63 and DF80. The contract says the factors are not split and lists no fact or run for the split. Fix: cite the run and log, mark the cross-entropy columns as restated, state what is new (squared-error side, F_in, F_acr, h1 against h2), and state how the Decision stands beside that run's outcome A.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:27",
+   "problem": "R-H1: c* is not the line scale of a preconditioned gradient step. bench/d4_onestep.py computes it for the batch-mean pooled-gain memory direction, capped at 0.999 rho^_32; at squared error k=150 it is cap-set (c*/c 0.521 against eta*/c 0.648) and unlabelled. So the innovation-against-gradient and lower-curvature claims (L27, L43, L56, L57, Decision L8) do not follow. Fix: name c* as the memory step's line scale, label the cap-set row, and drop the gradient-direction claims or form that quotient from arrays that hold it.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:43",
+   "problem": "F_cross (0.19-0.27 on both losses) cancels between losses but is a factor of 4-5 inside each ratio, outside the factor-of-2 precision. 'Across tensors nothing differs' should say no difference between losses, not that cross-tensor blocks can be dropped.",
+   "must": false
+  }
+ ],
+ "job": "20261214-060100_D4MSE.m1.u1_audit_2fab",
+ "head": "023ae250",
+ "time": "2026-12-14T06:14:23",
+ "role": "closed"
+}
