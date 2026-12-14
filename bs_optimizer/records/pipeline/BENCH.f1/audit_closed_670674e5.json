@@ -1,0 +1,22 @@
+{
+ "task": "BENCH.f1",
+ "contract_md5": "670674e5582f823d28f98f6aeb02a7bf",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:23",
+   "problem": "The named carrier does not hold the print yet: the D4MSE contract has no line for it and its code job was queued before the follow-up. The follow-up job's request to the active role (add it to D4MSE's contract or name another round) should be answered before D4MSE's code is reviewed and installed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:13",
+   "problem": "R-H0b products omits bso_D4/dump_u2/.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-022703_BENCH.f1_audit_c29d",
+ "head": "f0458da",
+ "time": "2026-12-14T02:31:00",
+ "role": "closed"
+}
