@@ -1,0 +1,65 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0414_theory_Tb.u7.md",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF77",
+   "values": [
+    {
+     "name": "SOAP eta_dagger/eta0 at step 145 (MSE, rate 0.01)",
+     "value": "1.39",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0414_theory_Tb.u7.md:15"
+    },
+    {
+     "name": "SOAP eta_dagger/eta0 at step 165",
+     "value": "1.63",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0414_theory_Tb.u7.md:16"
+    },
+    {
+     "name": "SOAP eta_dagger/eta0 at step 505",
+     "value": "0.15",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0414_theory_Tb.u7.md:19"
+    },
+    {
+     "name": "Muon eta_dagger/eta0 at states 150 / 500",
+     "value": "0.36 / 0.084",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0414_theory_Tb.u7.md:22"
+    },
+    {
+     "name": "level ratio SOAP/Muon near step 150",
+     "value": "3.9\u20134.5",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0414_theory_Tb.u7.md:25"
+    },
+    {
+     "name": "SOAP levels divided by 1.5 at steps 145, 165, 185",
+     "value": "0.93, 1.08, 0.52",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0414_theory_Tb.u7.md:27"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "On MSE, why is eta_dagger/eta0 lower for published Muon (0.36, 0.084) than for published SOAP at rate 0.01 (1.39, 1.63 near step 150; 0.15 at step 505), and why does it fall over the run?",
+   "cover": "partial",
+   "task": "Tb.u1.u1",
+   "uncovered": "Tb.u1.u1 works on CE only, and Tb.u1 reads only Muon's line optima at MSE states 150 and 500. SOAP's MSE level and the split of its fall over steps into slope and curvature are not read. Tb.u1.u1's arguments that the level is not a one-step object and that no decision reads the ratio do not depend on the loss.",
+   "opened": "Tb.u1.u1.u1"
+  },
+  {
+   "question": "Why does each tuned rate eta0 sit where it does against the line-optimal rate on MSE?",
+   "cover": "full",
+   "task": "RUN.u3",
+   "uncovered": ""
+  }
+ ],
+ "bears_on_closed": [
+  "Tb.u7"
+ ],
+ "job": "20261214-044756_NONE_fact_8136",
+ "head": "3a99212",
+ "time": "2026-12-14T05:06:50",
+ "task": "NONE"
+}
