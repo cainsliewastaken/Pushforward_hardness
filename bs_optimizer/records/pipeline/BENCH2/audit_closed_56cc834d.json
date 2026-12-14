@@ -1,0 +1,22 @@
+{
+ "task": "BENCH2",
+ "contract_md5": "56cc834dcc6d7c9dcd64d3b776a5f259",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:61",
+   "problem": "Stages 2 and 3 exist only in contract prose. node/swarm/tasks.py:196-197 sets the task DONE once the three planned runs are FOLLOWED and open_questions is empty, so no code row asks for the stage 2 revision. Queue a follow-up triggered by 'label b2_timing exists' (coordinator or active); no contract text change is required.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:46",
+   "problem": "'25*(X_soap+X_adam+X_muon), an upper count of 75 lines' is not an upper count: sweepB2_pool.py allows 2 edge extensions per side for SOAP and Adam, 3 per side for Muon's A and B steps, and a second round. Call it a planning estimate; the stage 2 revision states the sweep's time with its own margin.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-022703_BENCH2_audit_c8cd",
+ "head": "f0458da",
+ "time": "2026-12-14T02:31:01",
+ "role": "closed"
+}
