@@ -1,0 +1,41 @@
+{
+ "task": "Tb.u6",
+ "contract_md5": "1f7fc922292bb2e08dc0ddbe89295029",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:28",
+   "problem": "The estimator cause is left open ('whether these two batches are typical is not measured') and nothing tests or revives it: Tb.u1 reuses the same states and one-batch step, tb_ce_k300 and D1 read one batch per state, and T1-T4 do not catch it. So the claim that the step-level causes are still being tested (k=300, Tb.u1) does not hold for it, against CHARTER's per-step-causes-first and every-open-why-gets-a-test. Fix: either file the cheap test (Muon's step from several fresh batches at saved states 150/500 with the same optimizer state, L(theta+d_mu) against L(theta+d) on F, a login-GPU diagnostic of minutes) by a WHY-OPEN line with its TEST file, or state why no outcome can change the decision and add a revive trigger.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:43",
+   "problem": "T4 reads s*_{a|mu} from Tb.u1's output, but Tb.u1's contract does not print or score it and the only request is in the unsigned Tb.u4; name who computes it (OWED line). An order-1 value >= 1 would also not contradict item 1's all-order sign; it would show order 1 is not the loss along that line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:42",
+   "problem": "T1-T3 are cited by line number from Tb.u4, a draft whose active row was BLOCK; write the triggers out or cite where R11's trigger is already tracked.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:36",
+   "problem": "F17 is cited as 3 seeds; it has 2 admissible seeds (5, 7; correction C1) and the reading used is labelled 'Interpretation (open)'. No decision rests on it here.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:39",
+   "problem": "R8's own question (aux rate against lr_M over training) has no trigger if BENCH2 shows it on another problem; T3 covers only the lr_M x aux interaction.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:19",
+   "problem": "Tb.u4 and Tb.u6 both hold R8's end-loss part; one note could carry both.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033641_Tb.u6_audit_124d",
+ "head": "7e474bf",
+ "time": "2026-12-14T03:40:58",
+ "role": "active"
+}
