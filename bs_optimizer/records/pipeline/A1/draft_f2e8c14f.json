@@ -1,0 +1,62 @@
+{
+ "task": "A1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_A1.md",
+ "decision": {
+  "next": "Whether DERIV's next design piece is an operator piece (which class) or a memory or scale piece",
+  "precision": "Sign of each operator class's paired one-step contrast against SOAP's operator, per step and per flop; no relative precision on the size of a decrease",
+  "effort": "medium",
+  "effort_why": "Projector, forms, root test, state loader and SOAP rebuild exist; diagonal and Kronecker builds are new and need a code audit; one GPU run of at most about 40 minutes",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 23,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:509",
+    "bs_optimizer/theory/THEORY.md:688",
+    "bs_optimizer/theory/THEORY.md:820"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 24,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F8.md:4",
+    "bs_optimizer/knowledge/facts/F8.md:10",
+    "bs_optimizer/knowledge/facts/F20.md:16"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 30,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:14",
+    "bs_optimizer/closed/INDEX.md:19"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "mop_smoke_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= bash run_mop.sh smoke",
+   "minutes": 15,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "mop_ce",
+   "command": "YDEV=cuda bash run_mop.sh run",
+   "minutes": 40,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-015823_A1_draft_3c26",
+ "head": "6c28d53",
+ "time": "2026-12-14T02:03:56",
+ "role": "active"
+}
