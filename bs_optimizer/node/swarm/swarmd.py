@@ -1062,6 +1062,28 @@ def expert_rebuild():
         C.owner_item("expert_rebuild", "EXPERT REBUILD %s: %s; candidate %s (the old expert serves until it passes)" % (role, why, cand), "rebuild:%s" % sid)
 
 
+STATUS_GAP = 300
+
+
+def status_job():
+    """2026-12-14 (hindsight check): nothing queued the scripted 'records' job, so STATUS.json was last written on
+    12-08 and propose_next read stale open items from it.  One STATUS-only records job when a task changed since the
+    last one, at most every STATUS_GAP seconds."""
+    if any(j["kind"] == "records" for st in ("pending", "running") for j in Q.jobs("coordinator", st)):
+        return
+    last = (C.read_json(C.p("status_job.json"), {}) or {}).get("time", 0)
+    if C.now() - last < STATUS_GAP:
+        return
+    import glob
+    newest = max([os.path.getmtime(f) for f in glob.glob(C.p("tasks", "*.json"))] or [0])
+    if newest <= last:
+        return
+    j = Q.make("coordinator", "records", source="dispatcher:status:%d" % int(C.now()), fields={"item": "status"},
+               write=["bs_optimizer/STATUS.json"])
+    if Q.enqueue(j)[0]:
+        C.write_json(C.p("status_job.json"), {"time": C.now(), "job": j["id"]})
+
+
 def ensure_updates():
     """A stale expert gets one update job (union file list); no fork of it launches meanwhile."""
     for role in C.ROLES:
@@ -1285,6 +1307,10 @@ def cycle(n=0):
         _O.sweep_queue()               # owner-queue items whose cause is gone close (2026-12-14)
     except Exception as e:  # noqa: BLE001
         C.alarm("swarmd", "queue sweep: %r" % e)
+    try:
+        status_job()                   # STATUS.json from the task store (none was queued since 12-08)
+    except Exception as e:  # noqa: BLE001
+        C.alarm("swarmd", "status job: %r" % e)
     try:
         import runrec
         runrec.summary_job()          # queued SUMMARY.md changes of finished facts: one merge job at a time

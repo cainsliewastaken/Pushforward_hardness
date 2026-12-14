@@ -335,6 +335,14 @@ _uc = [c for c in _ln if "UPDATE to" in " ".join(c["argv"])]
 _fc = [c for c in _ln if "--fork-session" in c["argv"]]
 T.ok(_uc and all(c.get("nocompact") == "1" for c in _uc) and _fc and not any(c.get("nocompact") for c in _fc),
      "updates run with DISABLE_AUTO_COMPACT=1, forks without")
+# 10d. STATUS.json: one records job when a task changed, at most every STATUS_GAP (2026-12-14)
+C.write_json(C.p("tasks", "ST1.json"), {"id": "ST1", "state": "DRAFTED", "history": []})
+D.status_job(); D.status_job()
+_sj = [j for j in Q.jobs("coordinator", "pending") if j["kind"] == "records" and j["source"].startswith("dispatcher:status:")]
+T.ok(len(_sj) == 1 and _sj[0]["fields"]["item"] == "status" and _sj[0]["write"] == ["bs_optimizer/STATUS.json"], "status job: one STATUS-only records job")
+Q.move(_sj[0], "pending", "done", "t", result={"state": "ok"})
+D.status_job()
+T.ok(not [j for j in Q.jobs("coordinator", "pending") if j["kind"] == "records" and j["source"].startswith("dispatcher:status:")], "status job: not again within STATUS_GAP")
 # 11. scripted kinds never forked
 jr = Q.make("coordinator", "records", source="dispatcher:t", fields={"item": "STATUS"}, write=["bs_optimizer/STATUS.json"])
 Q.enqueue(jr)

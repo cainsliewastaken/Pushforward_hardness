@@ -423,8 +423,8 @@ def state_fp(job):
 
 def loop_check(job):
     """None, or the reason the job is refused as a loop.  Records every enqueue's state in SW/loops.json."""
-    if job.get("kind") in LOOP_EXEMPT:
-        return None
+    if job.get("kind") in LOOP_EXEMPT or (job.get("kind") in SCRIPTED_KINDS and job.get("kind") != "run_launch"):
+        return None           # scripted kinds cost no tokens and their sources are code; a run relaunch is guarded
     # the state says something only for a task's job or when everything it writes exists: a job writing a new file
     # (propose_next's timestamped note) has no state to compare
     if job.get("task") in (None, "NONE") and not all(os.path.exists(_wpath(w)) for w in job.get("write") or []):
