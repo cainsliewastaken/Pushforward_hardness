@@ -1,0 +1,32 @@
+{
+ "task": "A4.u1",
+ "contract_md5": "c2c1596e75ad6250b6bdbe14b3229087",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u1.md:39",
+   "problem": "'COVERED' overstates the cover. The q1.r1 tasks read the failing-minus-fine split per step, say their pairs give no cause (q1.r1.u1.u1.u1, a draft, leaves seed against rate pair open), and do not read why seed 6 ends low at rate 0.02 or at the tuned rate 0.015. State that the cause of the end-loss seed dependence stays open and is recorded at knowledge/SUMMARY.md:71 (REQUESTED), and cite q1.r1.u1.u1 and q1.r1.u1.u1.u1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u1.md:46",
+   "problem": "Revive trigger T3 fires only if the seed dependence is moved to closed/. It should also fire if q1.r1 and its follow-ups all end or are held with the dependence still unread.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u1.md:40",
+   "problem": "A4.u2 and A4.u3 are unaudited drafts, so 'COVERED' at lines 40 and 42 is only planned cover. A4.u3 asks whether one handling choice is needed at the stall runs, not why the variant's end varies less with the seed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u1.md:36",
+   "problem": "The limits omit that G's sign at seed 6 (+0.84, +3.54) may be small against run-to-run spread. The A4.u3 draft (unaudited, citing A4.u2) reports two roundings of one algorithm up to 3.6 floor units apart on MSE.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-122926_A4.u1_audit_fdda",
+ "head": "fe5f507a",
+ "time": "2026-12-14T12:47:42",
+ "role": "closed"
+}
