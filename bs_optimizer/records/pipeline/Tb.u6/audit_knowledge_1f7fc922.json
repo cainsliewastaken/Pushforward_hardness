@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u6",
+ "contract_md5": "1f7fc922292bb2e08dc0ddbe89295029",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:37",
+   "problem": "F17 is cited as '3 seeds', but F17 has two admissible seeds (5, 7); seed 6 is not admissible. knowledge/CONVENTIONS.md:19 carries the same error for F17.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:30",
+   "problem": "dec(d) - dec(d_mu) at state 500 is -5.365e-4 from DF70's printed digits, not -5.366e-4; the reading is one seed and should be labelled preliminary where it is stated.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:40",
+   "problem": "The note says the difference stays inside R8's end-loss part, but R8 as filed asks why the aux rate dominates lr_M, not why the rate best over training differs from the one-step best; knowledge/SUMMARY.md's R8 bullet should name this second question.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:42",
+   "problem": "Revive trigger T4 reads s*_{a|mu} from Tb.u1's output, but Tb.u1's contract asks no one to compute it, so the trigger has no carrier; an OWED line naming the Tb.u1 scorer would keep it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033641_Tb.u6_audit_3445",
+ "head": "7e474bf",
+ "time": "2026-12-14T03:39:10",
+ "role": "knowledge"
+}
