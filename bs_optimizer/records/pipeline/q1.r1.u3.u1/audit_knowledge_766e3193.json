@@ -1,0 +1,32 @@
+{
+ "task": "q1.r1.u3.u1",
+ "contract_md5": "766e3193ce86d6d376299a1a70da9be2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:63",
+   "problem": "The full-data gradients of the two evaluation sets (t = 2..96, both rates) are not saved (Method L32, Produces L63), although the path-part follow-up named in the Decision needs them. Save them (about 125 MB) and list them under Produces with seeds and TF32 flag.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:61",
+   "problem": "Facts used omits DF103, which measured C_g and C_n of SOAP's past gradients on CE.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:15",
+   "problem": "The C_g and C_n factor values are cited at DF101.md:18; they are at line 17.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:44",
+   "problem": "The prediction basis 'the failing run's loss levels off' names no source. The held-out values are in bso_q1r1u3/s6/log.txt (steps 10-90: 125.0 to 103.0 at rate 0.03, 126.1 to 42.4 at 0.025).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-114838_q1.r1.u3.u1_audit_6e8e",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T12:10:30",
+ "role": "knowledge"
+}
