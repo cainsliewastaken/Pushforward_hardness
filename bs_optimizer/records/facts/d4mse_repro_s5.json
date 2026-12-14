@@ -1,0 +1,59 @@
+{
+ "item": "d4mse_repro_s5",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF73",
+   "values": [
+    {
+     "name": "held_k150",
+     "value": "46.33623886",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_repro_s5.log:25"
+    },
+    {
+     "name": "held_k300",
+     "value": "21.04294968",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_repro_s5.log:26"
+    },
+    {
+     "name": "held_k500",
+     "value": "16.50803375",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_repro_s5.log:27"
+    },
+    {
+     "name": "held_k550",
+     "value": "16.00613785",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_repro_s5.log:28"
+    },
+    {
+     "name": "rebuild_rel_k550",
+     "value": "3.91e-05",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_repro_s5.log:28"
+    },
+    {
+     "name": "pool_md5_tokens",
+     "value": "434a8f75da70814c78cbce28541b6fb7",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_repro_s5.log:24"
+    },
+    {
+     "name": "pool_md5_targets",
+     "value": "55ac80ca714a6f966d458bdca30bffb9",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_repro_s5.log:24"
+    },
+    {
+     "name": "replay_F",
+     "value": "2281",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_repro_s5.log:29"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-043750_D4MSE_fact_da4f",
+ "head": "3f86f56",
+ "time": "2026-12-14T04:44:02",
+ "task": "D4MSE"
+}
