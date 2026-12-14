@@ -1,0 +1,21 @@
+{
+ "task": "E9R.u1.u1",
+ "contract_md5": "b60a029aaa2f9bcec17a284b6056aac4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30",
+   "problem": "Wording: 'Not filed' and 'no write of this task can reach that folder' were true of the revision job; the task's follow-up job does hold the request file in its write set and has since written it (uncommitted at audit time).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF103.md:14",
+   "problem": "Outside this note: DF103 and knowledge/SUMMARY.md:82 do not yet carry end state (b) at HEAD 2e738cc1; E9R.u1 (Verification 6, 'fact updated') has to record it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-123222_E9R.u1.u1_audit_8b3b",
+ "head": "2e738cc1",
+ "time": "2026-12-14T12:38:12",
+ "role": "active"
+}
