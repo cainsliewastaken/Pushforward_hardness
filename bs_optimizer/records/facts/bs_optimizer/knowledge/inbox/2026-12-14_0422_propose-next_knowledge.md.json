@@ -1,0 +1,13 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0422_propose-next_knowledge.md",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "A propose_next proposal to merge theory submissions; no run, measurement or product. The merge it asks for is its PROPOSE followup line and was not done in this job.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-042741_NONE_fact_8db3",
+ "head": "0d6b2fc",
+ "time": "2026-12-14T04:30:32",
+ "task": "NONE"
+}
