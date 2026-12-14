@@ -1,0 +1,62 @@
+{
+ "task": "BGKSTEP.u1",
+ "contract": "bs_optimizer/theory/inbox/BGKSTEP.u1.md",
+ "decision": {
+  "next": "whether a test of the arms' difference past k = 100 is run now, for CE and for MSE, or held until a later result or design needs it",
+  "precision": "yes or no per loss: whether a current choice depends on the gain past k = 100, or (CE) the logged seeds give a resolved paired difference there",
+  "effort": "small",
+  "effort_why": "reading saved output; no run",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 18
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF35.md:8",
+    "bs_optimizer/knowledge/facts/DF42.md:1",
+    "bs_optimizer/knowledge/facts/DF39.md:15",
+    "bs_optimizer/knowledge/facts/DF2.md:11",
+    "bs_optimizer/knowledge/facts/DF24.md:8",
+    "bs_optimizer/knowledge/facts/DF39.md:29",
+    "bs_optimizer/knowledge/SUMMARY.md:87",
+    "bs_optimizer/knowledge/facts/DF42.md:27",
+    "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:147"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_OH1_v4_ce/",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:37"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:37"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:38"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:41"
+  }
+ ],
+ "job": "20261214-061659_BGKSTEP.u1_revise_2f93",
+ "head": "31e3f60a",
+ "time": "2026-12-14T06:20:37",
+ "role": "theory"
+}
