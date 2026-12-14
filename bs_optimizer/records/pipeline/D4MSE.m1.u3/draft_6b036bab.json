@@ -1,0 +1,43 @@
+{
+ "task": "D4MSE.m1.u3",
+ "contract": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md",
+ "decision": {
+  "next": "whether the 20 % margin of the loss-weighted gain over the pooled gain is measured further before a squared-error memory-gain design is written, that is, whether any design choice depends on which side of 0.2 it lies",
+  "precision": "a yes or no on that dependence, from the theory's per-flop rule (Proposition 5.11) and from what arms A2s and A3s are",
+  "effort": "small",
+  "effort_why": "a derivation on saved output; no run and no code",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:407",
+    "bs_optimizer/theory/THEORY.md:418",
+    "bs_optimizer/theory/THEORY.md:563"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF93.md:37",
+    "bs_optimizer/knowledge/facts/DF93.md:39",
+    "bs_optimizer/knowledge/facts/DF93.md:43"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_D4/own_mse_r1/results.json",
+ "job": "20261214-103724_D4MSE.m1.u3_draft_60eb",
+ "head": "2760cefd",
+ "time": "2026-12-14T10:45:03",
+ "role": "theory"
+}
