@@ -1,0 +1,37 @@
+{
+ "task": "A4.u3",
+ "contract_md5": "13caf2924df5c75f2c826af555e4da06",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:49",
+   "problem": "s_drop = [v - end(var - x)]/G takes its reference v from bso.run_bso and its arm from the harness. DF107 measures the offset between them with all switches on at (seed 7, 0.025): 10.2023 against v = 13.7741, G = -13.3338. A switch with no effect there reads s_drop = -0.268: not 'no part' (|s_drop| <= 0.25), and it trips the L54 veto (s_drop < -0.25). The L51 guard (0.5 |G|) does not catch it. Fix so a no-effect switch reads 'no part' and does not veto, e.g. reference s_drop to end(all on) of the same run.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:26",
+   "problem": "The Needed? block and Lookups list neither the products made or reused (bso_A4/ends/, the planned a4_switch, bso_A4u3/) nor the movement history (WORKER_GUIDE section 4); say the 6 off/var gate runs repeat held ends to check the new script.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:64",
+   "problem": "DF107's exact repeat of DF51/DF52 is seed 5 at MSE 0.02, 0.025 and CE 0.04 to 4 decimals, none a stall run; P2 rests on that plus code determinism.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:31",
+   "problem": "The 3.6 floor units is DF107's on - var at (7, 0.025), one pair; 'two roundings of one algorithm' is A4.u2's reading of it. Cite both.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:12",
+   "problem": "The v and all-on values lack the producing commit (DF107: 6c0615e9).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-124217_A4.u3_audit_5d3a",
+ "head": "b25cc567",
+ "time": "2026-12-14T12:53:29",
+ "role": "knowledge"
+}
