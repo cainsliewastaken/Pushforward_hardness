@@ -1,0 +1,42 @@
+{
+ "task": "BGPRIOR.u2.u1",
+ "contract": "bs_optimizer/theory/inbox/BGPRIOR.u2.u1.md",
+ "decision": {
+  "next": "whether any next design item on the previous step's scale is specific to a loss: whether the side the step ended on is fixed by the state or by the one set of 32 sequences it read",
+  "precision": "per state, the fraction of draws ending on the observed side, well enough to tell it from 0.9; MSE k=300 waits for BGPRIOR.u2's read",
+  "effort": "small",
+  "effort_why": "arithmetic on saved read summaries; no run, no code, no GPU",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:293"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF115.md:13",
+    "bs_optimizer/knowledge/facts/DF97.md:10"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:30"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_BGPRIOR_u1/read/summary.json",
+ "job": "20261214-125714_BGPRIOR.u2.u1_draft_1c86",
+ "head": "e98ecf32",
+ "time": "2026-12-14T13:11:07",
+ "role": "theory"
+}
