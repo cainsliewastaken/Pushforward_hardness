@@ -264,3 +264,20 @@ QUOTE: bs_optimizer/bench/run_bgprior.sh | wc_check_contract "$CONTRACT" "$CONMD
 4. run_bgprior.sh records bestgain_grid.py's md5 in the provenance but does not check it against 109620eb.
 
 CODE: PASS
+
+## Range fc500de235d1..b83f39115ce2, code expert fork, job 20261214-031511_NONE_bench_review_aa4b
+Diff md5 c81c4fce414474840f32400796faeae3 (recomputed, matches). One code install, 0d51f1a (D4.m1.u1 code_r01): d4_onestep.py 3e6387fd and d4_gain_split.py 90822f57, the md5s reviewed in D4.m1.u1_code.md (diff 37050680); bench has no uncommitted change. Contract theory/inbox/D4.m1.u1.md md5 90e4344e. No d4m1u1 run is in done.txt; the driver smoke was not rerun.
+
+QUOTE: bs_optimizer/bench/d4_gain_split.py | print("CHECK FAIL (%s): a code fault; nothing is read" % ", ".join(bad), flush=True)
+
+### Checked
+- Contract: Method 1's per-tensor arrays are all added inside the YD4DUMP block from arrays the run already formed (h at scale c, not c*); no line outside that block changes. Method 2's six factors, the checks (i)-(iv), the jackknife SE, h/n, the solve residual, g_u(c*), the needed set S, the outcomes and the two PREDICT keys are what the contract says. The D4.u2 output is unchanged.
+- Other contracts on d4_onestep.py (D4, D4.u2, D4.m1, D4MSE, S5c): the added code runs only with YD4DUMP=1. The install stales other tasks' signatures of the file; D4.m1_code.md records RESIGN: PASS 3e6387fd, and that the runs stay refused until run_gate's installed_files md5 is updated (node/swarm, filed there, not a bench change).
+- Refusals before any write: d4_gain_split.py writes no file; a partial or wrong-shaped set of the new arrays, or arrays in some states only, exits 3 before any reading.
+- Non-finite values: checked here (CPU, read-only, the author's smoke dump, one NaN put into each input of the split in turn). A NaN in Gmx, h_c, n_raw, trP_raw, trP, trSigma_full, xAxt, e_b, u_b, xd_m, xd_b, Gmm, Y, C or c stops it (exit 2 or 3).
+
+### Findings (none a must)
+1. d4_gain_split.py: a NaN in trSigma_loo alone prints "SE nan" for F_tgt, and a NaN in cstar or in the two solve residuals prints nan, each with exit 0. None enters a factor, S or a PREDICT key, and trSigma_loo shares its inputs with trSigma_full, which stops.
+2. d4_gain_split.py: a dump without the new arrays gives the D4.u2 output and exit 0, with no "D4M1U1 SPLIT DONE". The d4m1u1_split command reads dump_m1u1, which d4m1u1_dump writes with the arrays.
+
+CODE: PASS
