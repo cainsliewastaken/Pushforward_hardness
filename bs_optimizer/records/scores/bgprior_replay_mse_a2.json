@@ -1,0 +1,18 @@
+{
+ "run": "bgprior_replay_mse_a2",
+ "predictions": [
+  {
+   "id": "BGPRIOR.rev5.L166",
+   "quantity": "replay pass marker (REPLAY of OH1 v4 MSE arm 2, seed 5, to k = 100)",
+   "predicted": "REPLAY OK",
+   "measured": "REPLAY OK (10 held-out points; worst relative difference held 0, per-step eta/eta*/rho 1.83e-15; 0 differences > 1e-6); SAVE OK, 1 state",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_replay_mse_a2.log:29",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-111255_BGPRIOR_score_judgement_c907",
+ "head": "d46ba3e6",
+ "time": "2026-12-14T11:18:24",
+ "task": "BGPRIOR"
+}
