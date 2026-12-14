@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u3",
+ "contract_md5": "c7af0a49b1e04907af1a46176613fc25",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/records/facts/tb_ce.json:75",
+   "problem": "Duplicate (R-H0b, R-H5): the committed record holds three differences and opens this question as difference 2, task Tb.u5; theory/inbox/Tb.u5.md answers it from the same saved outputs by the same identity. Tb.u3 cites a 'difference 4' the record does not have and does not name Tb.u5. Close Tb.u3 as a duplicate of Tb.u5 with no further revision of its content; Tb.u5 takes over what only Tb.u3 holds (median s_A by window; matched-step SOAP/Muon ratios 1.9-2.2 near step 150 and 2.4-4.5 near step 500).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u3.md:24",
+   "problem": "'closed: not_tried' is inaccurate: active/inbox/2026-11-29_1800_worker_A5-contract-v2.md:47 already reads for SOAP that the linear decay crosses below the slowly falling line-optimal rate near step 500, and answer 1 restates that. No closed direction is reopened.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u3.md:57",
+   "problem": "Answer 2 rests on one Muon seed at two states; 'preliminary, 1 seed' belongs in the answer itself, including in whatever is carried into Tb.u5.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033420_Tb.u3_audit_94ce",
+ "head": "fadde5f",
+ "time": "2026-12-14T03:41:34",
+ "role": "active"
+}
