@@ -1,0 +1,43 @@
+{
+ "task": "BGPRIOR.m1",
+ "contract": "bs_optimizer/theory/inbox/BGPRIOR.m1.md",
+ "decision": {
+  "next": "Whether a later contract may carry a best-gain number (setting, target or prediction) read under one memory to a state with another prior, or must state the reading-to-prior norm ratio there or fit the two coefficients",
+  "precision": "Which of size, direction, or cap and higher orders carries more than half of ln(O1/O2) = 1.80",
+  "effort": "small",
+  "effort_why": "A 5-unknown least-squares fit per batch on numbers already saved in the two grid jsons; login-node CPU, seconds, no run",
+  "at": 19
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 25,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:434",
+    "bs_optimizer/theory/THEORY.md:444"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 26,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF88.md:27",
+    "bs_optimizer/knowledge/facts/DF108.md:8"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 27,
+   "cites": [
+    "bs_optimizer/closed/SUMMARY.md:26"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_BGPRIOR/grid_mse_a2/grid_k100.json",
+ "job": "20261214-125713_BGPRIOR.m1_draft_257d",
+ "head": "16ad868d",
+ "time": "2026-12-14T13:11:06",
+ "role": "theory"
+}
