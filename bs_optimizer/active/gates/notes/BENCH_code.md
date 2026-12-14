@@ -61,3 +61,22 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_q1.r1.md | - **Stop:** reproduction 
 3. Not code: q1.r1_theory.md says the numeric PREDICT lines are written at the code audit and before any run; the note holds none yet (theory's item).
 
 CODE: PASS
+
+## Range 48074d6637f5..7ac3cc2828df, code expert fork, job 20261214-015621_NONE_bench_review_2b95
+Diff md5 949e2e8db73f0d0b39c49e09667ff2c0 (recomputed, matches). One code commit: f1bb815 (D4.u2 code_r01 install). Installed d4_onestep.py 14a855ac and d4_gain_split.py cfe8b5fb are the files D4.u2_code.md signed. Contracts: D4.u2 (theory/inbox/D4.u2.md) and, for the run d4_onestep.py keeps serving, D4 rev 2.8. No run in this review (the signed files' CPU tests are in D4.u2_code.md).
+
+QUOTE: bs_optimizer/theory/inbox/D4.u2.md | (i) identity check: the mean over b of Φ_b at A0 and A1 reproduces the saved batch means to 1e-6 relative (and these the log's printed values to 1e-4); a failure is a code fault and nothing is read.
+
+### Checked
+- d4_onestep.py: the diff is the docstring, the YD4DUMP check and one save block. The block writes the arrays the arm loop used (L1213-1216: xd_m, xd_b, Gmm, Y, C, gI_loo, c) and changes no number. It runs after the arm loop's non-finite stop, so no state with a non-finite arm value is dumped.
+- d4_gain_split.py against Method 2: phi_b equals the arm loop's phi; grad_b, k_i, g_u, the jackknife, the gbar contrast, the maximiser over per-tensor gains and the A / B / neither reading match the contract.
+- Refusals before any write: YD4DUMP is checked at import, before cmd_onestep makes OUT. d4_gain_split.py writes no file; it refuses a missing input, a dump run without 'D4 OK' and a dump whose md5 is not the run's.
+- Non-finite: a NaN in any array entering Phi_b, or in a saved or printed mean, fails the identity check (exit 2, nothing read); a NaN sum or curvature fails the sum k_i check or refuses. One field is outside these checks (finding 1).
+- The d4u2_split command in the draft record matches the script's arguments; the default reference log is the one the contract names.
+
+### Findings (none blocking)
+1. d4_gain_split.py:214-216: the saved gI_oneblock is not checked for finiteness, and the identity check does not use it. A NaN there gives max(0.1, nan) = 0.1, so the outcome A or B would be read against 0.1 alone. The producer's value is trP.sum()/(trP.sum() + trS_full.sum()), and a NaN in those sums also reaches gI_loo and stops the A1 arm, so a dump from a passing run is not expected to hold one. Add a refusal on a non-finite gbar at the next code change.
+2. d4_gain_split.py:32: YDEV defaults to cpu instead of being required. The signed d4u2_split command sets none (D4.u2_code.md observation 1).
+3. Outside this range: the tr Q_C / tr Q_Sigma must finding of the f0220de..63dc84 section still stands in d4_onestep.py at this HEAD; it is task BENCH.f1.
+
+CODE: PASS
