@@ -1,0 +1,18 @@
+{
+ "task": "LSORD",
+ "dir": "held/LSORD/code_r02/",
+ "install": [
+  {
+   "file": "lsord_onestep.py",
+   "to": "bs_optimizer/bench/lsord_onestep.py"
+  },
+  {
+   "file": "run_lsord.sh",
+   "to": "bs_optimizer/bench/run_lsord.sh"
+  }
+ ],
+ "job": "20261214-012244_LSORD_code_947f",
+ "head": "3048b90",
+ "time": "2026-12-14T01:25:07",
+ "role": "code"
+}
