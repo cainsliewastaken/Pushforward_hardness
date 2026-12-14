@@ -40,3 +40,32 @@ QUOTE: bs_optimizer/active/inbox/2026-11-29_1800_worker_A5-contract-v2.md | the 
 ## Verdict
 R-H0c: DONE_BEFORE (Tb.u5)
 VERDICT: BLOCK
+
+## Delta audit of the closure revision, contract_md5 557486f9633d3567586fd11c91f513a6 (job 20261214-035352_Tb.u3_audit_ded8, HEAD 7a9fdc3)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u3.md (md5sum checked). Not the author. No signature line: the verdict goes in the job's record.
+
+RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the unit drafts): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1): obeyed, the unit states no result. "Anything about more than one step or about the final loss." (§8, not proved): obeyed.
+
+First item, R-H0c PASS: DONE_BEFORE (Tb.u5), and the unit now says so. It closes as a duplicate with no run, no code and no number of its own, which is what the must finding above asked for.
+
+Checked: records/facts/tb_ce.json L75 opens Tb.u5; theory/THEORY.md L665, L666, L669 (Proposition 5.12b, identity, decision and triggers); the three records of the earlier draft (audit_{active,closed,knowledge}_c7af0a49.json) are "block" for duplication; the three records of Tb.u5 are "pass"; knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md L14 (median s_A by window) and L31 (matched-position ratios); the replaced draft at commit 8a08834 has md5 c7af0a49b1e04907af1a46176613fc25.
+
+Row
+- R-H9 PASS: retirement of a duplicate unit, not a research closure; no direction, optimizer or schedule line is closed, and Tb.u5 keeps its own revive triggers.
+- R-H14 PASS: no existing item moves.
+- R-H5 PASS: the duplicate is named and nothing from it is remade.
+- R-H1, R-H3, R-H4 N/A: no estimator, truncation or baseline.
+- R-H11 PASS: no claim of its own; the carried readings keep their labels in the Tb.u5 submission.
+
+Closed role's upkeep, outside this job's write set (not defects of the unit)
+- closed/INDEX.md has no line for Tb.u3 (retired, duplicate of Tb.u5) or for Tb.u5's answer (triggers T1, T2).
+- Tb.u5's open level difference (eta-dagger/eta0, SOAP against Muon, and its fall over the run) is recorded in THEORY.md L875 and the Tb.u5 submission but has no carrier task; check it when the knowledge role marks the SUMMARY bullet.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u3.md | Result: taken by Tb.u5: no measurement and no design change
+QUOTE: bs_optimizer/theory/THEORY.md | Task Tb.u5 (signed derivation `theory/inbox/Tb.u5.md`, md5 3351ba2c; audits active, closed, knowledge PASS)
+
+## Verdict
+R-H0c: DONE_BEFORE (Tb.u5)
+VERDICT: PASS
+
+DECISION: whether SOAP's late short CE steps against Muon call for a measurement or a design change (taken by Tb.u5: neither)
