@@ -1,0 +1,21 @@
+{
+ "task": "P12141142ac",
+ "diff_md5": "20b7dcf623917d02d9ad64788af52f0a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:52",
+   "problem": "The three PREDICT lines are in the contract only; node/predict_score.py reads <ID>_theory.md and P12141142ac_theory.md has none, so the run will not be auto-scored unless the lines are in that note before it starts.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/P12141142ac/code_r01/p12141142ac_top.py:399",
+   "problem": "R*K*U equals mean|head dc|^2, so comparing it with the Gv Rayleigh quotient at 1e-10 holds the 1e-8 check above it to 1e-10. This follows the contract's number; a failure would be exit 8 with nothing read.",
+   "must": false
+  }
+ ],
+ "job": "20261214-122927_P12141142ac_code_review_03d4",
+ "head": "fe5f507a",
+ "time": "2026-12-14T12:34:33",
+ "role": "code"
+}
