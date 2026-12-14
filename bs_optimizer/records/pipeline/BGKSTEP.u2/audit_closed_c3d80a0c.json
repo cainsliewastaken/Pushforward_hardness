@@ -1,0 +1,17 @@
+{
+ "task": "BGKSTEP.u2",
+ "contract_md5": "c3d80a0c44105031e811991abb217888",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:22",
+   "problem": "Wording: bgprior_align_mse is listed under '(not run)' but it ran (done.txt L292, exit=0; BGPRIOR_theory.md L398-L407). It gives alpha = 51.325 (SE 1.53) at A2's t = 100 state, 1 seed, preliminary. The note's rows read A1 only, so the decision does not change.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-102658_BGKSTEP.u2_audit_8c25",
+ "head": "d960c0cc",
+ "time": "2026-12-14T10:37:27",
+ "role": "closed"
+}
