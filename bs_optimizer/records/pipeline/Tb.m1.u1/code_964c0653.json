@@ -1,0 +1,22 @@
+{
+ "task": "Tb.m1.u1",
+ "dir": "held/Tb.m1.u1/code_r01/",
+ "install": [
+  {
+   "file": "tb_m1u1.py",
+   "to": "bs_optimizer/bench/tb_m1u1.py"
+  },
+  {
+   "file": "run_tbm1u1.sh",
+   "to": "bs_optimizer/bench/run_tbm1u1.sh"
+  },
+  {
+   "file": "smoke_tbm1u1.sh",
+   "to": "bs_optimizer/bench/smoke_tbm1u1.sh"
+  }
+ ],
+ "job": "20261214-123543_Tb.m1.u1_code_74a0",
+ "head": "0a173b70",
+ "time": "2026-12-14T12:43:54",
+ "role": "code"
+}
