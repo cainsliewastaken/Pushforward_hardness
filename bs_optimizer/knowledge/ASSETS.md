@@ -313,3 +313,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_Tb/u1_mse/` (results.json; tensors/ d, u2, line_{d,mu,a,two}, F_seq_losses at k150 and k500) | slopes, GN and Hessian curvatures of Muon's step and group parts, per-aux-tensor parts, line optima, two-scale step; per-sequence F losses (tensor contents not opened for this row); no new parameter state | MSE, seed 5, Muon lr_M 0.04 / aux 0.08, states 150, 500 | tbu1_mse | DF85 |
 | `$SCRATCH/hn_logs/bso_Tbu2/ce64/` (results.json, run.log, provenance.txt) | per solve (arms H and Hc, groups μ and a): CG α, β, residual norms and decrease for 1000 iterations, snapshots at k = 32–1000 (decrease, residuals, Ritz extremes, ρ50); no saved vectors or tensors | CE, seed 5, published Muon state 150 (Tb CE smoke replay), D 64 (seed 31001) | tb_u2_ce64 | DF86 |
+
+## Our designs, fact DF87 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/node/d4m1u1_split.log` | per state the six factors of g_u°/ḡ_I with jackknife SE, h/n, g_u° at c*, needed sets and changes of ln; also repeats d4u2_split's lines; no file written by the script | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 (reads dump_m1u1) | d4m1u1_split | DF87 |
