@@ -1,0 +1,40 @@
+{
+ "task": "D4.m1.u3",
+ "contract": "bs_optimizer/theory/inbox/D4.m1.u3.md",
+ "decision": {
+  "next": "which D4-A3 number a statement about the loss-weighted coupled target at these states cites (DF63's or DF98's), and whether DF98's D4-A3 column bears on D4.m1",
+  "precision": "which of the noise correction, the Sigma-hat set or the 8 batches carries more than half of the difference; factor 2",
+  "effort": "small",
+  "effort_why": "arithmetic on saved per-batch blocks; CPU, seconds; no run",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:454"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF98.md:27",
+    "bs_optimizer/knowledge/facts/DF63.md:32"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_D4/dump_u2/gain_k150.pt",
+ "job": "20261214-111010_D4.m1.u3_draft_ff1f",
+ "head": "facf4b15",
+ "time": "2026-12-14T11:18:24",
+ "role": "theory"
+}
