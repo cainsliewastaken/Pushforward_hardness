@@ -54,3 +54,58 @@ PREDICT: e6s_mse | sprime_over_r0_max | 0.005 0.3 | E6S_theory.md (s' = r0/N_eff
 PREDICT: e6s_ce | sprime_over_r0_max | 0.003 0.3 | E6S_theory.md (s' = r0/N_eff reading)
 
 OWED: correct THEORY.md Proposition 5.10 (K readings): C/(1+r/K) at the oracle scale needs s' ≪ K, not s' ≪ r | theory | none
+
+---
+
+# Gate note: E6S rev 2, theory fork, not the author, job 20261214-015159_E6S_audit_b59b, 2026-12-14
+- **Audited:** `bs_optimizer/active/inbox/2026-12-14_E6S.md`, md5 ed29e98c258df0f1132a7683829880f4. Second theory round; the whole contract re-read (R-H0p first), not only M1 and M2.
+
+DECISION: which r the data-per-step choice reads (the diagonal form or the form with G), and whether C/(1+r/K) may be cited at the oracle scale without the s' factor.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | **Next decision it changes:** which r DERIV's data-per-step (and refresh) choice reads
+
+NEEDED? (R-H0), theory side: partly. Proposition 5.10 defines r and s', Theorem 5.7 takes r_k; neither gives a value. One exact case: at P̃ = G⁺, M = G⁺GG⁺ = G⁺, so rm_M = rm_P̃ identically. The run measures the departure that the diagonal P̃ makes, which the theory does not decide.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | **R-H0a theory:** partly.
+
+RULINGS (BEST_STEP): L191 (nothing beyond one step) obeyed; L9 (the only cap is the edge of R) not touched; L23 (no distributional form) obeyed in the protocol.
+OWNER QUESTION: none.
+
+## Verdict: PASS (no must finding)
+
+### Round-1 musts
+- M1 (integrity check): fixed. The pool is redrawn under TF32 on, step k's rows are used, g is the two-half mean, and the smoke skips the check with a label. Checked against `bench/oh1.py` L915-L932 (pool rows; `need_h` holds for both arms: prec gn with transport gnd) and L505-L508 (ν = P(g) − prior).
+  QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | take rows (k−1)·32 to k·32 of x and y (the training batch behind ν, `oh1.py` L915)
+- M2 (s' rule): fixed. s' is read per one batch; the why question, precision and predictions match.
+  QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | s' below 0.1 by 2 SE at every resolved state of a loss
+
+### Premise and estimators on the whole contract (R-H0p, R-H1)
+- rm_W is Theorem 5.7's ratio: Lemma 5.6 splits the error into the prior mean (energy A) and the unknown part (variance S_k); with the memory's prior m⁻ as the mean, the noise-to-prior ratio is noise over (x − m⁻)'s energy. One state gives one realisation of it (labelled).
+  QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | the noise-to-prior ratio that Theorem 5.7 uses when the prior mean is m⁻; one-state reading of σ²
+- N_W is unbiased for tr(WΣ) of a 32-sequence mean (fresh i.i.d. draws, no finite-pool factor). g_A, g_B independent give unbiased xᵀWx, (x−m⁻)ᵀW(x−m⁻) and xᵀP̃ΣP̃x for W independent of them. The G set is independent of every vector it is applied to, so each M-form is unbiased for the population G form. r, s' and s'/r0 do not change with a common scale of P̃.
+- s' divides by (g_AᵀP̃g_B)², whose expectation exceeds (xᵀP̃x)² by its variance: s' is biased low, by about s'/8 relative at 16 batches per half. At the threshold 0.1 this is about 1 %. No change.
+- State inputs: P̃, λ, m⁻ and G are formed without the fresh batches (predictable). λ includes step k's training-batch reading, which is not a fresh batch.
+
+### R-H1b
+N/A until code. The code audit traces P̃ (`bestgain_grid.py` L162-L171), G (`design`, the jvp form) and m⁻ (`TT[nm]["m_minus"]`, basis Q).
+
+### Non-blocking (no round)
+- Rule 1 and rule 2 still read "agree" from point estimates while "disagree" needs 2 SE. The table carries the SEs. Theory's fact line will say so wherever an "agree" has ratio ± 2 SE outside [1/2, 2]; the active admin may state the stricter rule in the RUN-line note before the run.
+  QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | Agree: DERIV may read r from the diagonal form on that loss.
+- The b* record still sets A = 0. A_M = m⁻ᵀMm⁻ costs one direction; Theorem 5.7(3)/(4) with A = A_M gives a smaller b* than √(r c₀). Print A_M/Sm_M beside it. b* is a record only; no rule reads it.
+  QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | **Records:** b* = √(rm_M · c₀) in 32-sequence batches
+- The oracle-scale form C(1+s'/K)/(1+r/K) keeps its own label [truncation: ratio of expectations] in any citation, whatever s' reads.
+  QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | C/(1+r/K) is cited for the oracle scale on that loss
+- For the scorer: print the keys below exactly, with the value as the LAST number on its line (`node/FORMAT.md`: the script takes the last number after the key, so an SE goes before the key or on another line).
+
+### Rubric
+- R-H00: PASS (decision named, factor 2, effort small). R-H0 / R-H0a: PASS (above). R-H0p: PASS. R-H1: PASS (estimators above; integrity check fixed). R-H1b: N/A until code.
+- R-H2: PASS (split halves, two-sided SE, unresolved outcome allowed). R-H2a: PASS (the simpler diagonal form is the thing tested; 270 jvp directions, minutes). R-H3: PASS (order 1, G set finite, one-state σ² labelled). R-H6: PASS. R-H7: PASS. R-H8: PASS with the predictions here and in round 1. R-H11: PASS. R-H14: PASS.
+
+## Theory prediction (rev 2; the round-1 PREDICT lines above stand, the quantities are unchanged)
+- rm_W against R_W is an identity in expectation, rm = R/(1−R). The two lines below are round 1's R_W ranges carried through it (they rest on DF23: another estimator, plug-in, λ̂ for G).
+- rm_P̃/rm_M: exactly 1 at P̃ = G⁺. For the diagonal P̃ the theory gives no number, and no fact measures P̃GP̃ against P̃; no numeric prediction.
+- CE values of rm: no fact in this estimator; no numeric prediction.
+
+PREDICT: e6s_mse | rm_P k100 | 0.33 2.33 | E6S_theory.md (R/(1-R) of the RW_P k100 range; DF23, facts-based)
+PREDICT: e6s_mse | rm_P k300 | 1.2 11.5 | E6S_theory.md (R/(1-R) of the RW_P k300 range; DF23, facts-based)
+
+The OWED line above stands: `theory/THEORY.md` Proposition 5.10 still reads s'≪r.
