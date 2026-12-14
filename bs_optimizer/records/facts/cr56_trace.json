@@ -1,0 +1,13 @@
+{
+ "item": "cr56_trace",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": null,
+ "reason": "Killed by signal 15 (exit=KILLED) during arm a1's replay; trace_ce/a1 is empty and no trace.pt or reading was saved, so nothing was measured and no asset was left.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-095238_CR56.r1_fact_1f84",
+ "head": "b0ae430e",
+ "time": "2026-12-14T12:10:29",
+ "task": "CR56.r1"
+}
