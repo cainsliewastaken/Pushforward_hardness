@@ -127,3 +127,40 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | So `ls
 # LSORD — scoring of lsord_ce (theory dispatcher fork, job 20261214-055153_LSORD_score_judgement_db8c, 2026-12-14)
 
 SCORED: lsord_ce | contract L84 (CE: E1 and E3 pass) and the two PREDICT lines NRAISE k=2 Cdes delta0/deltak ce | none: exit 8 at check E1 k=60, before any arm; U check rel 6.21e-06 > 1e-06, eta_star rel 0 (node/lsord_ce.log; bso_LSORD/ce_wrap/run.log) | not scorable | the run measured nothing; both CE predictions stay unscored and unchanged. The check that fired is the contract's (L57), in float32 range; whether the 6e-6 is arithmetic or a different direction is not verified
+
+# LSORD — theory audit, rev 4 (theory dispatcher fork, job 20261214-062126_LSORD_audit_69ca, 2026-12-14)
+
+HEAD 6d99844c at writing (the job named 04358232). CONTRACT `active/inbox/2026-12-13_2359_propose-next_active.md`, md5 d43fa9a79492990560590bb6ef2489f7 (verified). Read: the whole contract; the compact rubric; this file; DF69; DF79 L16; `records/facts/lsord_ce.json`, `lsord_mse.json`; `theory/inbox/LSORD.u3.md`; `node/lsord_mse.log` (verdict and per-state lines), `node/lsord_ce.log` E1 lines; md5 of the two saved `lsord_mse` files. No run, no GPU, no commit.
+
+## VERDICT: PASS
+
+The whole contract is scored. It carries no run and no code: it records the MSE verdict that rev 3's rule gives on saved output, and sends the CE leg to LSORD.u3.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | Under C-des on u_c, **keep order 1** for k = 2, 4, 8 at δ = 0 and δ = δ_k. States k = 60, 100 are cap-set with every batch the same step; k = 500 has Δ_1 not resolved positive. 4 states, 1 seed, preliminary; states of OH1 v4's trajectory, a stand-in for current designs' states.
+
+## Checked against sources
+- Verdict text: log VERDICT lines give keep order 1 for k = 2, 4, 8 at both δ; DF69 and the scoring above (L89–L93) agree. The saved files' md5 are 9a972385 (json) and be6b7aff (pt), as named.
+- "Under neither cap is order 2 ahead on u_c": D (k=2) is 0, −1.8e-3 (SE 1.2e-3), −6.9e-5 (SE 6.5e-5), −6.0e-5 (SE 1.9e-5) at k = 60, 100, 300, 500 under C-arm, and 0, 0, −6.9e-5, −6.0e-5 under C-des. True as written.
+- CE: E1 read 6.21e-06 against 1e-6 and stopped before any arm; DF79's 6.23e-06 / 3.06e-06 are the same quantity on the a2 states. LSORD.u3 carries the CE arms, the δ rule unchanged, the check level and two PREDICT lines under `lsord_ce_r2`. The R23 (a) CE leg has a carrier and is not closed here.
+- Theory cites: THEORY.md L708 and L177 are correct at this HEAD. L922 was the O4-a row at 04358232; commit 5b93e70d moved it to L923. The cite resolves at the job's HEAD.
+
+## Rubric, theory row
+| check | score | evidence |
+|---|---|---|
+| R-H0p | PASS | the split's premise (E1 level, not the arms, stopped `lsord_ce`) is read from `node/lsord_ce.log` and the fact record |
+| R-H0a | PASS | 5.13 gives the rule; the shortfall by order is open (§9 O4-a) |
+| R-H00 | PASS | the decision (order of the line scale on squared error) is read from output already paid for; no cost |
+| R-H1, R-H1b | PASS / N/A | orders labelled truncations and design choices (L5–L8), one step only; no code |
+| R-H2, R-H2a | PASS / N/A | no statement is added to theory; nothing about several steps or end loss is claimed beyond "one step does not explain" by the rule |
+| R-H2b | PASS | the two `lsord_mse` misses are MISS-ROUTED above (L95–L101); `lsord_ce` made no reading |
+| R-H3 | PASS | 4 states, 1 seed, preliminary, stand-in states, stated |
+| R-H6 | PASS | caps are those of rev 3 (root-test estimates); note N10 |
+| R-H7 | PASS | 2 SE with δ_k, as rev 3 |
+| R-H8 | N/A | no run; the two `lsord_ce` lines stay unscored; LSORD.u3 carries new-label lines |
+| R-H11, R-H14 | N/A | no literature claim or new derivation |
+
+## Notes (not blocking)
+- N10: the MSE verdict section names C-des and C-arm without saying they are root-test estimates, never R. Rev 3 and DF69 say it.
+- N11 (N7 carried): "keep order 1" is the rule's default. At k = 60, 100 D = 0 under C-des by construction (the cap sets every batch), so "keep" at δ_k is the extra cost alone; k = 300 is indeterminate at δ = 0; k = 500 has Δ_1 not resolved. It is no evidence that order 2 adds nothing at states where the cap does not bind.
+- N12: "one step does not explain OH1 v2's end losses" rests on OH1 v4 states as a stand-in, and the C-arm Δ at k = 60, 100 are not inside-R gains (DF69). Read it as the rev 3 rule's outcome, not as a proof.
+- N13 (knowledge's): `knowledge/SUMMARY.md` L100 still names `lsord_ce` as the CE per-step leg; it is now LSORD.u3's `lsord_ce_r2`.
