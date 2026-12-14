@@ -221,6 +221,7 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_A4/ends/` | 26 endpoint runs, one json per run (arm, end, floor, held-out trajectory `hl`), provenance.txt, run.log: harness all switches off (6 runs), `bso.run_bso` unchanged (11), harness all switches on (9); plus the endsum keys | MSE 0.02/0.025 and CE 0.04, seeds 5-7, 600 steps; stall runs MSE (6, 0.03), (7, 0.025), (5, 0.05) | a4_ends_r2 | DF107 |
+| `$SCRATCH/hn_logs/bso_A4/step/` | 9 step json files (per switch and call: step norms, cosine, published's F decrease, paired contrast with SE; v rotated against permuted at each refresh; replay difference, pool md5), provenance.txt, run.log; no weights or optimizer states saved | MSE 0.02/0.025 and CE 0.04, seeds 5-7; calls 1 (switch a), 2, 3, 5, 11, 12, 21, 22, …, 151, 152 | a4_step_r2 | DF117 |
 
 ## State files on disk: what each one holds (read from the files themselves)
 
@@ -298,7 +299,6 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_BGPRIOR/grid_mse_a2/` | gain grid J̄(g) of the DF108 state; conditional on part 1's outcome | MSE, seed 5, OH1 v4 arm 2, k = 100 | bgprior_grid_mse_a2 | planned (conditional): BGPRIOR rev 5 |
 | paths not stated | tuned references per problem (SOAP and Adam 5 rates × 3 seeds, Muon grids), timing lines; scout one-step measurements at 2 states per problem | CIFAR-100 (CE), FineWeb-Edu (CE), KS_var (MSE); K = 1000 | not stated | planned: `2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md` (BENCH2, pending audit); the harness is installed as `bench/bench2.py`, its pins are made (F24) and its timing lines are made (F26); tuned references and scout measurements are not |
 | `$SCRATCH/hn_logs/bso_q1r1/s5/` | states, corners and results.json as bso_q1r1/s6 (DF68) | MSE, seed 5 rates 0.02, 0.025, 0.04, 0.05; calls 22, 37, 52, 77, 97 | q1r1_s5_gpu | planned: `2026-12-13_q1.r1.md` v2 (q1.r1) |
-| `$SCRATCH/hn_logs/bso_A4/step/` | per-switch per-step readings along replayed published SOAP: step difference, cosine, paired ΔL_F contrast with SE, v rotated against permuted at each refresh | the three cells, seeds 5–7; calls 1 (switch a), 2, 3, 5, 11, 12, 21, 22, …, 151, 152 | a4_step_r2 | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 4, md5 ba68fee6) |
 | `$SCRATCH/hn_logs/bso_A4/switch/` | published + one switch and variant − one switch, one json per arm, and the share table | the three cells, seeds 5–7, 600 steps; stall runs published + x at MSE (seed 6, 0.03), (seed 7, 0.025), (seed 5, 0.05) | a4_switch | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 4, md5 ba68fee6) |
 
 Not a product: the folder of the killed first `a4_smoke` launch was renamed from `$SCRATCH/hn_logs/bso_A4/smoke` to `$SCRATCH/hn_logs/bso_A4/smoke_killed_0232`, contents unchanged (job 20261214-044756_A4_followup_17c6). Older notes that name `bso_A4/smoke` mean this folder; a `bso_A4/smoke` made by a later launch holds different files.

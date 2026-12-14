@@ -123,6 +123,10 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 - Transport with the known bug and the fixed gain blows up (CE 0.04 2.8349, MSE 0.01 90.2778, MSE 0.02 62.5602, all finite; class undetermined); with the pooled gain it does not [DF53].
 - The OH1 grid of 2026-11-28: 16 of 19 arms end finite (15 CE, the MSE baseline), the λ-average arm lowest at 1.3451; arms 14, 16, 19 end NaN (class undetermined, conditional on the self-memory numerator); at the variant's flop budget every finite design arm is at 1.5682–2.3402 against 1.3644 [DF54].
 
+## Handling choices in SOAP's basis (A4 per-step, published SOAP's states)
+
+- Per step, the permuted second moment's step lowers the F loss more than the M∘M-rotated one at 132 of 135 post-refresh reads and less at 1 (MSE 0.02 / 0.025 and CE 0.04, seeds 5-7; MSE preliminary); the rotated step is also shorter, and the contract's rule reads mixed, unresolved [DF117].
+
 ## Theory findings of 2026-12-01 (diagnoses, rulings, predictions; recorded as facts)
 
 - At a shared prior the earlier cause of the OH1 v4 MSE gain misses ("ppool's target sits above the per-step optimum") is contradicted: the per-step best gain is 0.52–0.72 at MSE k = 100 and 0.45–0.55 at k = 300, and ĝ beats 0.1 by −0.658 (SE 0.065) and −0.0171 (SE 0.0020); the six oh1v4mse WHY-OPENs now name the prior m⁻ [DF29].
