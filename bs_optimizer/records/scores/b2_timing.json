@@ -1,0 +1,134 @@
+{
+ "run": "b2_timing",
+ "predictions": [
+  {
+   "id": "F_adam_cls",
+   "quantity": "Adam F/step, cls",
+   "predicted": "3.000",
+   "measured": "3.0000",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:7",
+   "hit": true
+  },
+  {
+   "id": "F_adam_lm",
+   "quantity": "Adam F/step, lm",
+   "predicted": "3.000",
+   "measured": "3.0000",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:11",
+   "hit": true
+  },
+  {
+   "id": "F_adam_dyn",
+   "quantity": "Adam F/step, dyn",
+   "predicted": "3.000",
+   "measured": "3.0000",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:15",
+   "hit": true
+  },
+  {
+   "id": "F_muon_cls",
+   "quantity": "Muon F/step, cls",
+   "predicted": "3.09 +- 0.01",
+   "measured": "3.0892",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:8",
+   "hit": true
+  },
+  {
+   "id": "F_muon_lm",
+   "quantity": "Muon F/step, lm",
+   "predicted": "3.04 +- 0.01",
+   "measured": "3.0418",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:12",
+   "hit": true
+  },
+  {
+   "id": "F_muon_dyn",
+   "quantity": "Muon F/step, dyn",
+   "predicted": "3.005 +- 0.01",
+   "measured": "3.0051",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:16",
+   "hit": true
+  },
+  {
+   "id": "F_soap_cls",
+   "quantity": "SOAP F/step, cls (factor-update flops not counted)",
+   "predicted": "> 3",
+   "measured": "3.0601",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:6",
+   "hit": true
+  },
+  {
+   "id": "F_soap_lm",
+   "quantity": "SOAP F/step, lm (factor-update flops not counted)",
+   "predicted": "3.1 to 3.3",
+   "measured": "3.1750",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:10",
+   "hit": true
+  },
+  {
+   "id": "F_soap_dyn",
+   "quantity": "SOAP F/step, dyn (factor-update flops not counted)",
+   "predicted": "> 3",
+   "measured": "3.0160",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:14",
+   "hit": true
+  },
+  {
+   "id": "P2_cls",
+   "quantity": "one-line estimate, cls, SOAP / Adam / Muon (s)",
+   "predicted": "15 to 45 each",
+   "measured": "42 / 22 / 28",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:6",
+   "hit": true
+  },
+  {
+   "id": "P2_lm",
+   "quantity": "one-line estimate, lm, SOAP / Adam / Muon (s)",
+   "predicted": "45 to 150 each",
+   "measured": "149 / 65 / 101",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:10",
+   "hit": true
+  },
+  {
+   "id": "P2_dyn",
+   "quantity": "one-line estimate, dyn, SOAP / Adam / Muon (s)",
+   "predicted": "15 to 45 each",
+   "measured": "51 / 23 / 29",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:14",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "A 50% guess with no A100 measurement behind it, missed by 6 s on one optimizer. The decision it feeds is unchanged (T_dyn = 43 min, under 60 min), and the stage-2 revision reads the measured times directly. The reading was taken on a GPU another user's process was using (log lines 3 and 5)."
+   }
+  },
+  {
+   "id": "P3_cls",
+   "quantity": "T_cls = 25 x sum of one-line estimates (min)",
+   "predicted": "<= 60",
+   "measured": "38",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:6",
+   "hit": true
+  },
+  {
+   "id": "P3_dyn",
+   "quantity": "T_dyn = 25 x sum of one-line estimates (min)",
+   "predicted": "<= 60",
+   "measured": "43",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:14",
+   "hit": true
+  },
+  {
+   "id": "P3_lm",
+   "quantity": "T_lm = 25 x sum of one-line estimates (min)",
+   "predicted": "> 60",
+   "measured": "131",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:10",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-071344_BENCH2_score_judgement_3002",
+ "head": "a495bd13",
+ "time": "2026-12-14T10:34:21",
+ "task": "BENCH2"
+}
