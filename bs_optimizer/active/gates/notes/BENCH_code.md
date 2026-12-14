@@ -320,3 +320,20 @@ QUOTE: bs_optimizer/bench/runq.sh | KEEP=(PATH=$SYSPATH HOME=$HOME SCRATCH=$SCRA
 4. The pipeline path's decision now rests on node/swarm/pipeline.py and its imports, read from the working tree; runq.sh compares only runq.sh, gate_check.py and runner_v4.sh with HEAD.
 
 CODE: FAIL
+
+## Range f53331e85233..fadde5fbd595, code expert fork, job 20261214-033420_NONE_bench_review_6d38
+Diff md5 4cbf61e32e16173acf5edea8f2da34b4 (recomputed, matches). One commit, 460a53f: gate_check.py loses pipeline_task and pipeline_check and is byte-identical to the reviewed rev7 at f08c678 (md5 92e373e3; blob 42870ffe at f08c678, fadde5f and HEAD). No other bench file changed; bench has no uncommitted change. The range handles no numbers. Checked on the login node, read-only, no GPU.
+
+QUOTE: bs_optimizer/bench/gate_check.py |     return check(gid, label, argv)
+QUOTE: bs_optimizer/bench/gate_check.py | prob = "sys.path line not recognised (%s)" % m.group(1).strip()[:80]
+
+### Checked
+- Cause of the revert: rev8 put a sys.path line in gate_check.py that the legacy scan (path_target) does not resolve. At HEAD gate_check.py has no such line, and the scan reports no unrecognised line among the files used by run_tb.sh, run_tbu1.sh or run_oh1.sh.
+- Refusals before any write: the legacy path is rev7's, unchanged. Run read-only, E6S e6s_ce is refused (no committed E6S_active.md), before runq.sh writes a lock or a run line.
+- The must finding of the section above (signed VAR= words not compared) concerns code that is no longer in the file. It applies again if rev8 returns.
+
+### Findings (none a must)
+1. E6S's signed specs call runq.sh (e6s_ce, e6s_mse), so both are refused again until rev8 returns. Fail-closed: the labels are kept. Its return needs a delta review, a form the scan accepts (no unresolved sys.path line in a bench file), and the refusal of VAR= words before runq.sh other than GATE and RUNQ_LOCK.
+2. Outside this range: with rev7 the scan also refuses run_tbu2.sh (tb_u2_ritz.py:74-75). Tb.u2's current specs do not call runq.sh, so no present run meets it.
+
+CODE: PASS
