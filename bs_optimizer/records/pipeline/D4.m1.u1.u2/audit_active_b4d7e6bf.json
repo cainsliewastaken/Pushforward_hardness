@@ -1,0 +1,31 @@
+{
+ "task": "D4.m1.u1.u2",
+ "contract_md5": "b4d7e6bff72ffe8834c675749a69f533",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:55",
+   "problem": "The left-out products with F_h' left out are printed as 0.57, 0.49, 0.29, 0.23; the saved arrays give 0.563, 0.495, 0.290, 0.224 (0.56 and 0.22 at k = 150 and 550). The needed set is unchanged; the fact should carry the recomputed values.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:10",
+   "problem": "'A reading of h is needed' is against the realised-state oracle gain g_u, where h != 0 (Theorem 4.13(3)); the averaged target of Theorem 4.13(2) has E h = 0 under an unbiased prior. The fact should name the target the need refers to.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:56",
+   "problem": "D4.m1.u2, drafted at the same time, reads h/n at c with the raw n (which holds D's noise) while this note corrects it to h/n_c; the two knowledge entries and D4.m1.u2's audit must say which n each uses.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:68",
+   "problem": "The producing script is not in the repo, so the fact should label it 'script outside the repo' (R-H12); the corrected F_w' and F_h' table carries the open R_V truncation as J2's F_batch does (L25) and should keep that label.",
+   "must": false
+  }
+ ],
+ "job": "20261214-065035_D4.m1.u1.u2_audit_3068",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T06:57:07",
+ "role": "active"
+}
