@@ -1,0 +1,36 @@
+{
+ "task": "D4.m1.u1.u2",
+ "contract_md5": "b4d7e6bff72ffe8834c675749a69f533",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:55",
+   "problem": "The left-out product printed as 0.57, 0.49, 0.29, 0.23 matches neither reading at all four states: F_tgt' F_w' F_h' is 0.570, 0.470, 0.299, 0.232, and with F_batch' too it is 0.563, 0.495, 0.290, 0.224. The conclusion does not change. The fact should carry one recomputed line and name its set.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:62",
+   "problem": "h/n of -0.21 to -0.74 is over the noise-corrected n_c, while DF87 and D4.m1.u2 use h/n over the raw n. The fact should write h/n_c and also rewrite DF87 L23, which compares DF63's n_c-based ratios with the raw-n ones.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:58",
+   "problem": "The open question (why the corrected signal falls while D's noise does not) has no filed cover. 'REQUESTED again by a design contract' is not a request. The fact job must record it as COVERED or REQUESTED.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:52",
+   "problem": "The corrected split's F_w', F_h' and F_batch' carry the same dropped R_V as J2 (L25). The fact should keep that label on the second table.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:68",
+   "problem": "No script is kept for the recompute. The fact should say 'script not kept; recipe in contract L68' and name the input commit (dump start 41718b07).",
+   "must": false
+  }
+ ],
+ "job": "20261214-065035_D4.m1.u1.u2_audit_851a",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T07:01:45",
+ "role": "knowledge"
+}
