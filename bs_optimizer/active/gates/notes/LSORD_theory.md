@@ -47,3 +47,33 @@ PREDICT: lsord_mse | NRAISE k=2 Cdes delta0 mse: | 0 1 | LSORD_theory
 PREDICT: lsord_mse | NRAISE k=2 Cdes deltak mse: | 0 1 | LSORD_theory
 PREDICT: lsord_ce | NRAISE k=2 Cdes delta0 ce: | 0 1 | LSORD_theory
 PREDICT: lsord_ce | NRAISE k=2 Cdes deltak ce: | 0 1 | LSORD_theory
+
+# LSORD — theory audit, rev 2 (theory dispatcher fork, job 20261214-004328_LSORD_audit_2999, 2026-12-14)
+
+HEAD: c7041d8
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 d6e6765a2536e2b23fd6616009552dd7 (verified)
+VERDICT: PASS (both must items of rev 1 are fixed; three notes, none blocking)
+Read: the rev 2 contract whole; bench/oh1.py line_min (L648-L673) and the jvp scale (L1030-L1085); theory/THEORY.md §2.4, §2.6, §5.11b-5.13a, §8, §9. No run, no GPU, no commit.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | A batch with |η_k − η_L1| ≤ 1e-5·top is "same step"
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | So the order is decided between line arms only: order k against the line arm at k = 1
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | keep order 1 if no state says "raise" ("same" states included)
+
+## Rev 1 items
+- M1 fixed (L43, L58): a line scale within 1e-5 of top is set to top, and equal steps give differences that are exactly 0. line_min returns the last bracket midpoint when the minimiser is the end point, about top·(1 − 6e-7), inside the threshold; its interior precision, about 3e-6 relative, is inside it too.
+- M2 fixed (L29-L30, L42): the decision compares line arms only, so the loss model, the sign of η and the cap are shared, and only the order differs.
+- E2 is consistent with the code: for η1 < 0 the loss rises along the whole grid and line_min returns exactly 0.
+- δ_4 = 0.45, δ_8 = 1.07 and the 0.13 series-only value reproduce from 5.13a with a = 1/12 and a step of 3.88 × 4.14 F.
+
+## Notes (not blocking)
+- N4 (for the code audit, R-H1b). Veto at all-same states. L59 reads "none has D ≤ −2 SE". At a state whose batches are all "same step", D = 0 and SE = 0, so a literal D ≤ −2·SE is true, at δ > 0 ("keep") as at δ = 0 ("same"). D = 0 is not a negative difference (L58 says so for "same"): the code vetoes only when D < 0 and D ≤ −2 SE.
+- N5. The per-loss rule is applied once per δ reading, and the two verdicts are reported side by side. If several k give "raise", report the k with the largest Δ_k/(1 + δ_k) (Proposition 5.11's ratio). A loss whose states are all "indeterminate" reads "keep order 1" as a default for the designs; it is not evidence that order 2 adds nothing (R-S2).
+- N6. The harness prints the metric keys of the rev 1 PREDICT lines, value last on the line.
+
+## Rubric, theory row
+- R-H0p PASS: orders are labelled truncations of the scale rule (L8); caps are estimates, no step is called inside R (L48); no reference is a bar; one step only, no end-loss reading.
+- R-H0a PASS: Proposition 5.13 gives the rule; the shortfall it needs is open (§9, O4-a), so it is measured.
+- R-H00 PASS: decision, precision and effort named (L11-L13).
+- R-H1 / R-H1b PASS: num, den and line objective agree with Theorems 2.4 and 2.6 as batch estimates; the CE jvp against line difference is named and kept out of the decision.
+- R-H2 PASS (ρ̂ labelled estimates, 0.999 guard on the estimate). R-H2a PASS. R-H2b N/A (no run). R-H3 PASS: k is a parameter. R-H6 PASS: δ constants disclosed, with the 0.13 alternative. R-H7 PASS. R-H11 PASS: seed 5, preliminary. R-H14 PASS: no earlier state.
+- R-H8 PASS: the eight rev 1 PREDICT lines above stand unchanged for rev 2 (the CE count is now against the line arm at k = 1; the basis there is unchanged: the theory does not decide it, low confidence). They are not repeated here.
