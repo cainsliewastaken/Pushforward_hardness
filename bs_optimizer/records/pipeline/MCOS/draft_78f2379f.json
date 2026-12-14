@@ -1,0 +1,54 @@
+{
+ "task": "MCOS",
+ "contract": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md",
+ "decision": {
+  "next": "For the memory rule that replaces a fixed beta1 in the design: is the next item averaging (a gain that lowers the noise in the memory) or transport (moving old gradients to the current state)?",
+  "precision": "A factor of 2 on one ratio per state (rho = V/Q).",
+  "effort": "small",
+  "effort_why": "One script, about 1 min of login-node GPU.",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 18,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/INDEX.md:36",
+    "bs_optimizer/knowledge/INDEX.md:34"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 21,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "mcos_smoke",
+   "command": "./run_mcos.sh smoke",
+   "minutes": 5,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "mcos_ce",
+   "command": "./run_mcos.sh ce",
+   "minutes": 5,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261213-235603_MCOS_draft_160c",
+ "head": "4de5785",
+ "time": "2026-12-13T23:56:54",
+ "role": "active"
+}
