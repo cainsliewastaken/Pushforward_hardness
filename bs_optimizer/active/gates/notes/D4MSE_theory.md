@@ -136,3 +136,6 @@ The previous section's prediction stands.
 R-H0a: PARTLY_ANSWERED
 VERDICT: PASS
 ROW: PASS
+
+## Scoring (job 20261214-030507_D4MSE_score_judgement_dad9, HEAD 16ac3d0)
+SCORED: d4mse_smoke_cpu | contract Run specs, PASSMARK `SMOKE OK`; P1 to P9 and the fact-based guesses above name the MSE states of the replay and one-step runs, none this label | SMOKE OK, rc=0, 26 `ok:` lines and no FAIL line, D4 OK in the dense-check and 1000-iteration runs, PROVENANCE UNCHANGED (repro wrapper) ($SCRATCH/hn_logs/node/d4mse_smoke_cpu.log L22, L51, L64, L102-L103) | held | check | CPU code smoke on a tiny model (states 10, 20); its gains, h terms and Phi_1 lines are not readings and no prediction is scored from them
