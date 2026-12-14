@@ -26,3 +26,9 @@ INDEX.md and ASSETS.md were read by the expert this fork holds; rows added since
 - W1: L17 and the Lookups (L78-L84) name the new folder $SCRATCH/hn_logs/bso_D4/own_mse_r1/ but not what it will hold (WORKER_GUIDE §4: each produced fact and asset with path and contents). State the files and contents (e.g. per-sequence F losses of the four arms per batch, results.json, provenance) so the planned ASSETS.md row can be written.
 
 VERDICT: pass
+
+## Outcome of d4mse_own_smoke_cpu (knowledge, job 20261214-064531_D4MSE.m1_fact_48b3, 2026-12-14)
+
+NOT-A-RESULT: d4mse_own_smoke_cpu | CPU smoke on a tiny model (YD 8, YT 8, 4 batches, states k = 10, 20): it checks the code only (exit 0, SMOKE OK, D4OWN OK; $SCRATCH/hn_logs/node/d4mse_own_smoke_cpu.log L1-L83); its printed numbers are not bench quantities and it leaves no reusable product; SCORED with cell check (D4MSE.m1_theory.md L36)
+
+Tooling, not a result: node/after_run.sh L23 refuses a GATE containing a dot, so after_run did nothing for this run ($SCRATCH/hn_logs/node/after_run.log L507: "refused: bad GATE or LABEL (D4MSE.m1 / d4mse_own_smoke_cpu); nothing done"); the same would hold for the real run d4mse_own_s5 under gate D4MSE.m1.
