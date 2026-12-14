@@ -1,0 +1,27 @@
+{
+ "task": "P12141142ac",
+ "contract_md5": "79e05d0f10b66fda9998ff539bcb5d4c",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:9",
+   "problem": "R25 (b) is called folded into q1.r1.u2.u2 (also L5), but that contract (theory/inbox/q1.r1.u2.u2.md, md5 6ed0f651e1270029a0e44c1fc1ccecb9) asks only (b)'s second question. The first (why the failing run's m carries more weight below lambda = 1 and 10) is deferred in prose ('taken up when q1.r1.u2.u2 is DONE'), with no hold, trigger or request, while R25 will count as followed up by this contract, so the gap would be lost. Fix: record the open part in a tracked form, e.g. a column-0 'FOLLOW-UP: R25 -> trigger: task q1.r1.u2.u2 state DONE' saying the weight question (and the null part if unsolved) is open, and do not call it folded.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:9",
+   "problem": "'The null part is asked with q1.r1.u3's follow-ups' points to the wrong place: q1.r1.u3 (DF101) reads the known null set, which P-inf m has removed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:65",
+   "problem": "Lookups 'Tried before: none' omits the entry consulted (closed/INDEX.md A2:q1, reopened as q1.r1) and the knowledge/ASSETS.md rows of the reused states and results.json.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-115709_P12141142ac_audit_7c66",
+ "head": "99422f7b",
+ "time": "2026-12-14T12:01:40",
+ "role": "closed"
+}
