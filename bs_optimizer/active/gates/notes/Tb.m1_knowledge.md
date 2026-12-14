@@ -67,3 +67,27 @@ NOT-A-RESULT: tbm1_smoke_cpu | CPU code smoke of the Tb.m1 wrapper at small sets
 ## Run tbm1_gpu (dispatcher fork of the knowledge expert, job 20261214-064109_Tb.m1_fact_9f5e, HEAD b59dec73)
 Launch refusal, exit=3, before any computation: `ABORT: not launched by runq.sh on this node (lock owner: )` ($SCRATCH/hn_logs/node/tbm1_gpu.log L2); no bso_Tbm1 output directory; theory score "not scorable". No K, I, O, X or ROW reading, no product; the planned bso_Tbm1/mse_r1 products remain unmade.
 NOT-A-RESULT: tbm1_gpu | launch refusal before any computation (exit=3, wrapper lock check): it measured nothing and left no reusable product
+
+## Revision for the tbm1_gpu launch stop (dispatcher fork of the knowledge expert, job 20261214-070413_Tb.m1_audit_5e8b, HEAD 145c95ff)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, contract_md5 f4ba905c08e56598f72c38cc76924e19 (md5sum checked). Not the author. No signature line: the verdict goes in the job's record.
+
+DECISION: which single change the first component of a per-group rule (matrix group, vector group) makes for that group: its information under its own operator, or its operator as the block Gauss–Newton solve on the step's own information; both; or either
+
+RULINGS (best_step/BEST_STEP.md L191, verbatim):
+- "Anything about more than one step or about the final loss."
+- Obeyed: one step per state; the contract says nothing about training, the end loss, the best step or R (L81). Muon is a reference point (L3). Rays, v_x and K are labelled stand-ins (L104): obeyed.
+
+First item, R-H0b (PARTLY_MEASURED, PASS): diff against the version passed above (md5 f5efcc2fcdc291a213f52ce98cf5a8a6, commit dee4688d): the Launch paragraph (L40), run label tbm1_gpu2 (L70-L73, L93), the Proposition 5.3 line citation (theory/THEORY.md L485, checked) and the header line. Question, object, gates, reading rule and prediction ranges are unchanged. K10 and K01 per Muon group are still not measured: INDEX lines through DF90 hold no information/operator split of Muon's groups; DF90 (block CG on g_D at MSE state 150, N = 64, no saved vectors) and DF85 (line optima of d and its group parts) are neighbours on other quantities or sets. tbm1_gpu measured nothing (tbm1_gpu.log L2, done.txt L280, fact line NOT-A-RESULT above); bso_Tbm1/ does not exist, so nothing is remade. Reused products re-checked: both MF3 states, r_mu, r_a, g_D and results.json at both states match the md5s of L16; d.pt exists.
+
+Row:
+- R-H0p PASS (whole contract): one-step measurement of named stand-ins; the launch change alters no object, option or reading.
+- R-H0b+ PASS (as above). R-H2 PASS. R-H11 PASS (1 seed, one step per state, preliminary, L81, L104). R-H12 PASS (files, md5s, output folder, log line of the stop).
+- R-H14 PASS (new content: the launch change after the refusal). R-H15 PASS: knowledge/SUMMARY.md L106 COVERED: Tb.m1.
+- R-S1 PASS. R-S2: the wording notes below.
+
+Wording, none blocks, none enters the record: W1 (L64 basis reads F20's corner c without its stand-in label), W2 (L32 "head mean removals" should say head dim-0; code role) and W3 (D1's planned d1_ehat not mentioned) of the second round stand as they were. ASSETS planned rows for bso_Tbm1/mse_r1 are still owed (knowledge's page).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | launch check only (Method, Launch); the question, object, reading rule and prediction ranges are unchanged
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | with the same output directory (never created)
+
+VERDICT: PASS (knowledge row).
