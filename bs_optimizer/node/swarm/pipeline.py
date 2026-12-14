@@ -105,6 +105,9 @@ def validate(job, rec):
         if not isinstance(rec.get("needs_code"), bool):
             p.append("needs_code must be true or false")
         p += check_runs(rec.get("runs"))
+        tk = K.load(job["task"]) or {}
+        if tk.get("kind", "experiment") == "experiment" and isinstance(rec.get("runs"), list) and not rec["runs"]:
+            p.append("an experiment contract lists at least one run spec")
         if k == "revise":
             if not isinstance(rec.get("wording_only"), bool):
                 p.append("wording_only must be true or false")
@@ -268,6 +271,15 @@ def revise_job(t):
                           "musts": json.dumps(sorted(f["id"] for f in musts))}, write=[t["contract"]])
 
 
+def runs_job(t):
+    """Revise job for a contract with no run specs: the author adds them (no must findings to answer)."""
+    why = ("the contract has no run specs in the record: add each run's label, the exact command run in "
+           "bs_optimizer/bench/, stated minutes, GPU memory in MiB, gpu or cpu, and lane, in run order; change nothing else "
+           "unless the command needs it")
+    return Q.make(author(t), "revise", task=t["id"], source="records:revise:%s:%s" % (t["id"], t["md5"]),
+                  fields={"target": t["contract"], "md5": t["md5"], "block": why, "musts": "[]"}, write=[t["contract"]])
+
+
 def code_round(t):
     return 1 + sum(1 for h in t.get("history", []) if h.get("ev") == "code")
 
@@ -297,6 +309,11 @@ def rows(out, by_src):
             if st in ("DRAFTED", "AUDITING", "AUDITED"):
                 out.append(("coordinator", "PIPE-contract-%s" % tid, "task %s is %s with no contract path or md5 in its "
                             "record: name the contract file" % (tid, st), "SW/tasks/%s.json" % tid))
+            continue
+        if st == "DRAFTED" and t.get("kind", "experiment") == "experiment" and not t.get("run_specs"):
+            # a contract from before the record format names no runs: its author adds them before any audit
+            if "records:revise:%s:%s" % (tid, t["md5"]) not in by_src:
+                out.append((author(t), "PIPE-runs-%s" % tid, "task %s: experiment contract with no run specs" % tid, t["contract"]))
             continue
         if st in ("DRAFTED", "AUDITING"):
             for r in audit_roles(t):
@@ -328,6 +345,9 @@ def job_for_debt(did):
                     K.save(t)
                     return run_job(t, label)
         return None
+    if did.startswith("PIPE-runs-"):
+        t = K.load(did[len("PIPE-runs-"):])
+        return runs_job(t) if t and t.get("md5") else None
     m = re.match(r"^PIPE-(audit|revise|code|review)-(.+)$", did)
     if not m:
         return None

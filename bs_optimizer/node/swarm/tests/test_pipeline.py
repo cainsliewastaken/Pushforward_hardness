@@ -220,4 +220,16 @@ j0 = pend("records:task:PS")[0]
 Q.move(j0, "pending", "done", "superseded", result={"state": "superseded"})
 debt_to_jobs()
 T.ok(len(pend("records:task:PS")) == 1, "a superseded job is made again by its row")
+# a migrated experiment contract with no run specs: its author adds them before any audit
+mr = "bs_optimizer/active/inbox/2026-12-13_PR.md"; w(mr, "old contract\n"); _env.commit("pr")
+pr = K.new("PR"); pr.update(state="DRAFTED", kind="experiment", contract=mr, md5=P.file_md5(mr), blocked_on=[]); K.save(pr)
+debt_to_jobs()
+T.ok(not [j for j in pend("records:audit:PR:")] and len(pend("records:revise:PR:")) == 1, "no run specs: one revise job, no audits")
+rj = pend("records:revise:PR:")[0]
+T.ok(any("at least one run spec" in x for x in RR.validate(rj, blk({"task": "PR", "contract": mr, "needs_code": False, "runs": [], "wording_only": False, "answers": []}))),
+     "an experiment record with no runs is refused")
+w(mr, "old contract\nruns added\n"); _env.commit("pr2")
+RR.apply(rj, blk({"task": "PR", "contract": mr, "needs_code": False, "runs": [dict(RA, label="pr_a")], "wording_only": False, "answers": []})); done(rj)
+debt_to_jobs()
+T.ok(len(pend("records:audit:PR:")) == 3 and K.load("PR")["plan"] == ["pr_a"], "run specs added: audits on the new md5")
 T.done()
