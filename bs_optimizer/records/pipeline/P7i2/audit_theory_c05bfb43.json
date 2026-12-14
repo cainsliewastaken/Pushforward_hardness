@@ -1,0 +1,26 @@
+{
+ "task": "P7i2",
+ "contract_md5": "c05bfb437d1fe98536ce62d2a5d1f0bf",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:5",
+   "problem": "No value of \u00ea maps to 'may reuse' or 'may not reuse'. \u00ea is the full-information order-1 loss of the full Gauss-Newton solve, and THEORY.md:514 (Proposition 5.11) says reuse is decided by the noisy \u0394*, not D1\u00b7\u03b4cos\u00b2. The \u00a75.14(e) row should carry \u00ea as a lag loss with that label, leaving its value per flop open.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:30",
+   "problem": "The reading rule should say that the admission \u00ea(0,\u03c4) is \u00ea_200, that \u03b7* and \u03a61 in every \u00ea_r use \u1e21_6 at \u03b8_k, that the other \u03c4 leg enters the \u03c4-spread only if it is also projection-admitted, and what number makes z_r 'negligible' (the installed code has 1e-9).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.md:8",
+   "problem": "The pre-written MISS-ROUTED line overstates. k=500 was unresolved because of the \u03c4=1e-4 admission rule, not the solve (its \u03c4=1e-6 legs converged), so one more unresolved run would not show that the cut solve cannot place \u00ea(L). The scorer should take the cause from the printed reason (cap, lane cut, guard, detector or admission).",
+   "must": false
+  }
+ ],
+ "job": "20261214-022702_P7i2_audit_fb56",
+ "head": "f0458da",
+ "time": "2026-12-14T02:30:54",
+ "role": "theory"
+}
