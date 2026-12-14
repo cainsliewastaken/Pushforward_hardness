@@ -1,0 +1,57 @@
+{
+ "task": "E9R.u1.u3",
+ "contract": "bs_optimizer/theory/inbox/E9R.u1.u3.md",
+ "decision": {
+  "next": "whether the gap between SOAP's and Muon's single steps on the q,k,v,o weights is owed a run or a theory statement tying step length to the preconditioner, or changes a design's scale rule, or neither (result: neither)",
+  "precision": "which factors carry the ratio and which way each acts, about 0.1 in the logarithm",
+  "effort": "small",
+  "effort_why": "arithmetic on two saved replay files, CPU, seconds; no run or code change",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:158",
+    "bs_optimizer/theory/THEORY.md:724"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/theory/inbox/E9R.u1.m1.md:50",
+    "bs_optimizer/theory/inbox/E9R.u1.m1.md:54",
+    "bs_optimizer/theory/inbox/E9R.u1.m1.md:72"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_E9Ru1/mem/replay_soap.pt",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u3.md:44"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u3.md:44"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u3.md:44"
+  }
+ ],
+ "job": "20261214-122259_E9R.u1.u3_revise_129a",
+ "head": "f53c4e5b",
+ "time": "2026-12-14T12:28:12",
+ "role": "theory"
+}
