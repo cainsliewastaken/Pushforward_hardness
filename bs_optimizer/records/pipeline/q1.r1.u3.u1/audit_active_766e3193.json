@@ -1,0 +1,31 @@
+{
+ "task": "q1.r1.u3.u1",
+ "contract_md5": "766e3193ce86d6d376299a1a70da9be2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:6",
+   "problem": "P comes from one draw of E1 and E2 and is printed with no error; a share near one half would set the end state by the draw. A rough, unmeasured estimate says the set noise is small against half the gap. Cheap fix: print an SE of each share over groups of each set and read a share within 2 SE of one half as undetermined.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:8",
+   "problem": "'P alone carries all four gaps' does not say whether K or N may also be above half, which can happen when a third part is negative.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:28",
+   "problem": "The null-part split does not say that N_theta is taken at the read call's theta_{k-1}. Each set gradient is orthogonal to the null directions at its own theta, so n_t comes from the turning of the null space; the fact should say so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:7",
+   "problem": "No wall time or memory is stated, and the count of 384 gradients omits the batch gradients (about 190); the set gradients number 380.",
+   "must": false
+  }
+ ],
+ "job": "20261214-114838_q1.r1.u3.u1_audit_9cd4",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T12:05:05",
+ "role": "active"
+}
