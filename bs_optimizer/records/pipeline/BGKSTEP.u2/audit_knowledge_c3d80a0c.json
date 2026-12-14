@@ -1,0 +1,17 @@
+{
+ "task": "BGKSTEP.u2",
+ "contract_md5": "c3d80a0c44105031e811991abb217888",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:19",
+   "problem": "Wording: L19 and the L22 heading say the planned fresh-gradient reads are not run, but bgprior_align_mse ended exit=0 on 2026-12-14 07:31 (no fact yet) and reads alpha = 51.325 (SE 1.53, 1 seed, preliminary) at this note's A2 t = 100 state. The decision reads A1 states only and does not change.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-102657_BGKSTEP.u2_audit_71f6",
+ "head": "d960c0cc",
+ "time": "2026-12-14T10:37:25",
+ "role": "knowledge"
+}
