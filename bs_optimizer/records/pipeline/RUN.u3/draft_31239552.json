@@ -1,0 +1,46 @@
+{
+ "task": "RUN.u3",
+ "contract": "bs_optimizer/theory/inbox/RUN.u3.md",
+ "decision": {
+  "next": "whether any design or run must take account of where a reference optimizer's tuned eta0 sits against its one-step line optimum; result: none",
+  "precision": "whether (rate used - line-optimal rate) has one sign along a tuned run; levels to a factor 1.5",
+  "effort": "small",
+  "effort_why": "arithmetic already recorded with DF75 and MF3; no run",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:671",
+    "bs_optimizer/theory/THEORY.md:677",
+    "bs_optimizer/theory/THEORY.md:887"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF75.md:24",
+    "bs_optimizer/knowledge/facts/F1c.md:1",
+    "bs_optimizer/knowledge/facts/MF3.md:1"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/SUMMARY.md:24",
+    "bs_optimizer/closed/INDEX.md:35"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_A5_line_r2/ce_s5.json",
+ "job": "20261214-045719_RUN.u3_draft_826b",
+ "head": "47ddf1f",
+ "time": "2026-12-14T05:01:15",
+ "role": "theory"
+}
