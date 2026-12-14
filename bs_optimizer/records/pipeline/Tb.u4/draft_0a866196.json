@@ -1,0 +1,40 @@
+{
+ "task": "Tb.u4",
+ "contract": "bs_optimizer/theory/inbox/Tb.u4.md",
+ "decision": {
+  "next": "whether a separate task on the dependence of Muon's end loss on its aux Adam rate is opened now, or R8's end-loss part and R11 stay requested with revive triggers",
+  "precision": "yes or no on each of the three triggers, from existing records; no new measurement",
+  "effort": "small",
+  "effort_why": "a derivation and lookup note; no run and no code",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:848"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/MF3.md:15",
+    "bs_optimizer/knowledge/facts/DF70.md:10"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "job": "20261214-033022_Tb.u4_draft_4837",
+ "head": "2684b2b",
+ "time": "2026-12-14T03:33:54",
+ "role": "theory"
+}
