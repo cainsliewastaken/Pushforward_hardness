@@ -14,10 +14,16 @@ Both obeyed: order 2 is a truncation of the scale rule, not the best step; every
 - Stop: the reading below. It changes no order rule: the one-step rule stays (Proposition 5.13; DF95 reads keep order 1 on CE), and it is not revised from an end loss.
 
 ## Needed? (R-H0)
-- R-H0a theory: NOT ANSWERED. BEST_STEP §8 proves nothing about more than one step or the final loss; `theory/THEORY.md` L738 states the same scope for Proposition 5.13.
+- R-H0a theory: NOT ANSWERED. BEST_STEP §8 proves nothing about more than one step or the final loss; `theory/THEORY.md` L740 states the same scope for Proposition 5.13.
 - R-H0b knowledge: PARTLY. DF50 (`knowledge/facts/DF50.md` L11, L13, L17) measures the two arms on their own trajectories, seeds 5, 6, 7, one run per cell, preliminary. It does not test the difference against the seed spread. DF95 (L21) records that the sign is not consistent and is not tested there. The reading below adds the test from the same saved output.
 - R-H0b products: reused: `$SCRATCH/hn_logs/bso_OH1_v2_ce/`, `bso_OH1_v2_ce_s6_r3/`, `bso_OH1_v2_ce_s7_r3/` (summary.txt; ce_s*_a1.json, a3.json with `hl` and `diag`). Made: nothing.
 - R-H0c closed: TRIED. These runs belong to OH1, closed by the owner (`closed/INDEX.md` L16). The MSE side of the question is LSORD.u1, on hold inconclusive (`closed/INDEX.md` L37). Nothing is rerun.
+
+## Lookups
+- Theory relied on: BEST_STEP §8 (L191: nothing about more than one step or the final loss); `theory/THEORY.md` "Scope of 5.13 over several steps" (L740), Proposition 5.13 (L731, one step) and §8(e) (L905, "2 SE" is a convention). New mathematics submitted: none.
+- Facts used, all preliminary: DF49 (MSE, seeds 5, 6, 7), DF50 (CE, seeds 5, 6, 7), DF95 (CE, 1 seed, one step), DF69 (MSE, 1 seed, one step), DF54 (re-implementation era, pi1, seed 5; its line-order grid is prior work only). Assets reused: the `knowledge/ASSETS.md` rows of `bso_OH1_v2_ce`, `bso_OH1_v2_ce_s6_r3`, `bso_OH1_v2_ce_s7_r3` (L29, L135); `bench/oh1.py` at 8b899a1 (seed 5 ran at 5b3ebbe; the file is the same at both commits). Facts and assets this task produces: no new fact id (readings for DF50 below); no asset.
+- Tried before: OH1, closed (`closed/INDEX.md` L16); LSORD.u1, on hold (`closed/INDEX.md` L37), and RUN.u5, on hold under it (`theory/THEORY.md` L743); LSORD.u2 (one-step, pooled-gain direction, MSE); LSORD.u3 (one step, CE, DF95); DF54's grid. What is different: the CE several-step difference of DF50 is read against the three-seed spread.
+- Movement history checked: opened from DF95 difference 1 (stuck loop: no).
 
 ## The reading (post hoc; CE; one run per (arm, seed); preliminary)
 Arm 1 = jvp (order-1 quadratic scale), arm 3 = line, k = 2. Values are end over floor (DF50); lower is better; difference = arm 3 minus arm 1.
