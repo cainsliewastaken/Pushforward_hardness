@@ -1,0 +1,16 @@
+{
+ "task": "q1.r1.u3.m1.m1",
+ "diff_md5": "739b670051393e7dcfad7c5fb1f28cf2",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/q1.r1.u3.m1.m1/code_r02/q1r1u3m1m1_precond.py:402",
+   "problem": "Standing must from code_r01: the |ln rho| <= 0.01 halt (contract bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.m1.md L40, and L26 'rounding only') cannot be met with SOAP's TF32 arithmetic. From the GPU-saved states ln rho is 0.055 to 0.174, so the GPU run ends INVESTIGATE with no end state. The code follows the contract, so another code round cannot clear this: it needs a contract revision (carry or record rho as its own factor, or redefine the split, with a check float32/TF32 can meet), keeping the written predictions, then code. The hold and revise request is pending as coordinator follow-up 20261214-124354_q1.r1.u3.m1.m1_followup_a82f.",
+   "must": true
+  }
+ ],
+ "job": "20261214-124510_q1.r1.u3.m1.m1_code_review_79bf",
+ "head": "520a1218",
+ "time": "2026-12-14T12:50:19",
+ "role": "code"
+}
