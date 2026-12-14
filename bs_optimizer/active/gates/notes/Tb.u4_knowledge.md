@@ -29,3 +29,36 @@ INDEX.md and ASSETS.md read whole by the expert this fork holds. Opened at HEAD:
 
 QUOTE: bs_optimizer/theory/inbox/Tb.u4.md | R8's end-loss part and R11's rest stay **requested** (not closed, not answered).
 QUOTE: bs_optimizer/knowledge/facts/F17.md | CE, rate 0.025; seeds 5, 7 admissible, **seed 6 not admissible**
+
+## Revision audit: knowledge, dispatcher fork, job 20261214-034330_Tb.u4_audit_c693 (HEAD 36bdefd)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u4.md, contract_md5 c8b204254e55876a7807a771cd8542af (md5sum checked). Not the author. Whole contract re-read, not only the two changed lines.
+
+### RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the contract)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+- Obeyed: the end-loss dependence is left unexplained and requested; one-step numbers are read as one-step numbers.
+
+### First item, R-H0b: PASS. No fact and no unfacted log links either rate to the end loss; no run or product is asked for
+INDEX.md and ASSETS.md as read by the expert this fork holds, plus the INDEX tail at HEAD. Opened: MF3, DF70, node/tb_mse.log, the RUNS.md tb_mse row, done.txt, theory/inbox/Tb.u1.md, Tb rev 2.2 L3, THEORY.md L157-L159 and L848 at 2684b2b.
+tb_mse finished at 03:43:39 (done.txt L243, exit=0), after the revision (40a5582, 03:43:09). It has no fact yet. It prints OUTCOME mse (c) (log L91), so T1 does not hold and the deferral stands.
+
+### Row
+- R-H0p PASS: nothing about the best step, R or training is claimed; Muon is a reference, no ranking.
+- R-H0b+ N/A: no estimator.
+- R-H2 PASS: Phi_1 and line quantities are named.
+- R-H11 PASS: seed counts and preliminary labels present; the F17 citation of the earlier version is gone (W1 closed).
+- R-H12 PASS with W2: facts by id and path, request files by path and line.
+- R-H14 PASS: a deferral with revive triggers, no new attempt.
+- R-H15 PASS: R8 and R11 keep their REQUESTED bullets (knowledge/SUMMARY.md L76-L77, muon/SUMMARY.md L17-L18).
+- R-S1 PASS. R-S2 PASS with W6.
+
+### Findings (all wording or follow-up detail; none changes the deferral)
+- W2 (item 3, still open): 1.359131e-04 - 6.723992e-04 = -5.3649e-04, so -5.365e-4, not -5.366e-4.
+- W3 (still open): the P6_aux WHY-OPEN pair (active/gates/notes/P6_theory.md L627-L628, TEST = Tb) is not named under Active.
+- W4 (still open): T3 covers the lr_M x aux interaction on BENCH2 (R11), not the aux rate's dominance there (R8).
+- W5 (still open): s*_{a|mu} "recorded in their facts" has no carrier in Tb.u1's contract; the knowledge role computes it from the printed a_a, c_mua, c_aa when it writes the tbu1 facts.
+- W6 (item 2): "the whole of the lr_M x aux interaction" is c_mua at order 1 (Phi_1) only; the real-loss interaction measured by DF70 and tb_mse holds higher orders too.
+- W7 (Active; R-H0b): "MSE full-size states have not run" is out of date (tb_mse, above): at states 150 / 500 dec(d) - dec(d_mu) is -0.1861 and -0.0122 (log L66, L79; 1 seed, preliminary, no SE of the difference), the same sign as item 3 on CE. DF65 (MSE smoke) is also not named. Tb.u1 has no run in done.txt ("running" means the task, not a run).
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u4.md | R8's end-loss part and R11's rest stay **requested** (not closed, not answered).
+VERDICT: PASS
+DECISION: whether a separate task on the rate dependence over training is opened now, or R8's end-loss part and R11 stay requested with stated revive triggers
