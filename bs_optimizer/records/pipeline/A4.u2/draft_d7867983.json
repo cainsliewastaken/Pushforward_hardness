@@ -1,0 +1,42 @@
+{
+ "task": "A4.u2",
+ "contract": "bs_optimizer/theory/inbox/A4.u2.md",
+ "decision": {
+  "next": "Whether A4's switch list misses a handling choice that a design keeping states in SOAP's basis would have to take over, so that a seventh switch is added. Result: no missing choice, no switch added.",
+  "precision": "Yes or no: is there a difference between the two arms that survives in exact arithmetic.",
+  "effort": "small",
+  "effort_why": "Code reading and saved output; no run and no new code.",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 19,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF107.md:14",
+    "bs_optimizer/knowledge/facts/DF107.md:16",
+    "bs_optimizer/knowledge/facts/DF107.md:17",
+    "bs_optimizer/knowledge/facts/DF107.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:15"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_A4/ends/run.log",
+ "job": "20261214-121749_A4.u2_draft_c483",
+ "head": "f660c081",
+ "time": "2026-12-14T12:31:07",
+ "role": "theory"
+}
