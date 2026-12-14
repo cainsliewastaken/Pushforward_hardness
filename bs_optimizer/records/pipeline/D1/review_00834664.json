@@ -1,0 +1,21 @@
+{
+ "task": "D1",
+ "diff_md5": "00834664b2313720906607c4b3dbedbc",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D1/code_r01/d1_scale.py:883",
+   "problem": "Wording: the PRED line (and the docstring at line 18) still cites rev 2.6 contract line numbers; no computed value or decision is affected.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D1/code_r01/README.md:26",
+   "problem": "Task record, not this code: D1's run_requires wants TF32POOL INSTALLED, but TF32POOL is in CODE with no code_dir, so run_gate will refuse D1's runs after install until the coordinator clears that entry or closes TF32POOL as superseded.",
+   "must": false
+  }
+ ],
+ "job": "20261214-002908_D1_code_review_d2d4",
+ "head": "1846010",
+ "time": "2026-12-14T00:34:51",
+ "role": "code"
+}
