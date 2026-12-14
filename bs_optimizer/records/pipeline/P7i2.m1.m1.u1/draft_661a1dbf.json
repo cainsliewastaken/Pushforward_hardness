@@ -1,0 +1,42 @@
+{
+ "task": "P7i2.m1.m1.u1",
+ "contract": "bs_optimizer/theory/inbox/P7i2.m1.m1.u1.md",
+ "decision": {
+  "next": "whether a later contract that reuses lagged operator blocks may choose the tensors to refresh from a tensor-wise split of the lag error measured at this state, or must read the lag error of each refresh set on its own blocks",
+  "precision": "yes or no, from exact statements; no new number",
+  "effort": "small",
+  "effort_why": "algebra only; no run, no code",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:164",
+    "bs_optimizer/theory/THEORY.md:231",
+    "bs_optimizer/theory/THEORY.md:809"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF100.md:9"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:27"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "job": "20261214-112914_P7i2.m1.m1.u1_draft_c9fb",
+ "head": "e2ef4b35",
+ "time": "2026-12-14T11:35:09",
+ "role": "theory"
+}
