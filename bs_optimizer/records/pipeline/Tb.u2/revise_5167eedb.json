@@ -35,7 +35,7 @@
  "runs": [
   {
    "label": "tb_u2_ce64",
-   "command": "GATE=Tb.u2 YLOSS=ce YN=64 YCGIT=1000 YOUT=$SCRATCH/hn_logs/bso_Tbu2/ce64 ./runq.sh tb_u2_ce64 ./run_tbu2.sh",
+   "command": "GATE=Tb.u2 YLOSS=ce YN=64 YCGIT=1000 YOUT=$SCRATCH/hn_logs/bso_Tbu2/ce64 ./run_tbu2.sh",
    "minutes": 10,
    "mem_mib": 6144,
    "where": "gpu",
@@ -43,7 +43,7 @@
   },
   {
    "label": "tb_u2_mse64",
-   "command": "GATE=Tb.u2 YLOSS=mse YN=64 YCGIT=1000 YOUT=$SCRATCH/hn_logs/bso_Tbu2/mse64 ./runq.sh tb_u2_mse64 ./run_tbu2.sh",
+   "command": "GATE=Tb.u2 YLOSS=mse YN=64 YCGIT=1000 YOUT=$SCRATCH/hn_logs/bso_Tbu2/mse64 ./run_tbu2.sh",
    "minutes": 10,
    "mem_mib": 6144,
    "where": "gpu",
@@ -51,7 +51,7 @@
   },
   {
    "label": "tb_u2_ce1024",
-   "command": "GATE=Tb.u2 YLOSS=ce YN=1024 YCGIT=250 YOUT=$SCRATCH/hn_logs/bso_Tbu2/ce1024 ./runq.sh tb_u2_ce1024 ./run_tbu2.sh",
+   "command": "GATE=Tb.u2 YLOSS=ce YN=1024 YCGIT=250 YOUT=$SCRATCH/hn_logs/bso_Tbu2/ce1024 ./run_tbu2.sh",
    "minutes": 30,
    "mem_mib": 8192,
    "where": "gpu",
@@ -59,7 +59,7 @@
   },
   {
    "label": "tb_u2_mse1024",
-   "command": "GATE=Tb.u2 YLOSS=mse YN=1024 YCGIT=250 YOUT=$SCRATCH/hn_logs/bso_Tbu2/mse1024 ./runq.sh tb_u2_mse1024 ./run_tbu2.sh",
+   "command": "GATE=Tb.u2 YLOSS=mse YN=1024 YCGIT=250 YOUT=$SCRATCH/hn_logs/bso_Tbu2/mse1024 ./run_tbu2.sh",
    "minutes": 30,
    "mem_mib": 8192,
    "where": "gpu",
@@ -67,7 +67,7 @@
   },
   {
    "label": "tb_u2_read",
-   "command": "GATE=Tb.u2 YOUT=$SCRATCH/hn_logs/bso_Tbu2/read ./runq.sh tb_u2_read ./run_tbu2.sh read",
+   "command": "GATE=Tb.u2 YOUT=$SCRATCH/hn_logs/bso_Tbu2/read ./run_tbu2.sh read",
    "minutes": 2,
    "mem_mib": 0,
    "where": "cpu",
@@ -75,22 +75,9 @@
   }
  ],
  "wording_only": false,
- "answers": [
-  {
-   "finding": "active.1",
-   "fixed": "bs_optimizer/theory/inbox/Tb.u2.md:52"
-  },
-  {
-   "finding": "closed.1",
-   "fixed": "bs_optimizer/theory/inbox/Tb.u2.md:52"
-  },
-  {
-   "finding": "knowledge.1",
-   "fixed": "bs_optimizer/theory/inbox/Tb.u2.md:52"
-  }
- ],
- "job": "20261214-023537_Tb.u2_revise_7c68",
- "head": "8bf9eee",
- "time": "2026-12-14T02:37:52",
+ "answers": [],
+ "job": "20261214-032412_Tb.u2_revise_4cbf",
+ "head": "deb223b",
+ "time": "2026-12-14T03:25:16",
  "role": "theory"
 }
