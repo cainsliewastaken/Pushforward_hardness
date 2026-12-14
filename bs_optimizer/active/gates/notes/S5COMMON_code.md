@@ -344,3 +344,26 @@ Musts 1–4 of a38ec81 are met:
 The bso.py helpers it calls passed in TF32POOL_code.md, and no line traces to none.
 Code_r17: PASS. Sign at the install HEAD: the RUN line and runs= are unchanged; the USES md5s and the bench tree change; first run a fresh check_repro on the GPU node.
 CODE: PASS
+
+## Code review, rev 1.5, held/S5COMMON/code_r01/ (diff md5 1af4b3103cf3ca932f857812f1611357) — code expert fork, job 20261214-031726_S5COMMON_code_review_f36d, 2026-12-14
+RULINGS: cap = edge of R with the 0.999 guard as a labelled numerical guard (CHARTER §2); obeyed: D3, D6-a, D6-b capped at 0.999 rho^_24, labelled an estimate, "may have left R". No bar: S rows labelled "yardstick". One step only (§8): every outcome line says one step.
+Reviewed: s5c_readout.py 19258792, run_s5c.sh d9952865 (MD5SUMS 1af4b310) against contract rev 1.5 (active/inbox/2026-12-14_0219_propose-next_active.md, md5 ac4fb739, committed) and the diff to the installed bench files (91facff1, 27ec5d0f).
+
+Contract "Code" items, each traced:
+- Item 1: run_s5c.sh L33-L34 CONMD5 / CONTRACT pin rev 1.5; L56 log text "rev 1.5". DONE.
+- Item 2, D3 cap: s5c_readout.py L415-L421 calls oh1.root_R(p64, u3/|u3|, xb, d6.KR) with d6.KR = 24 (d6_onestep.py L65), the same call as D6's cap at L461-L467; r24 = r24/|u3|; L427 caps at RCAP = 0.999. NaN or <= 0 exits 8. AGREES with "the batch root test at K = 24 on the scored batch, with the unit-direction estimate D6 already uses".
+- Item 2, record: L411-L414 rho^_32 (d4.rho32_on, order 32, same batch); L432 signed_cap32_would_bind_record = |eta*| > 1.0 rho^_32; L642-L647 prints it. Neither enters out[], C_i or capcnt. AGREES.
+- Item 2, cost: L128 C_BASE D3gD = 4.14 + 3.0 + 72.0 = 79.14, D6a 82.1, D6b 84.6, C_NUM 48: 127.14 / 130.1 / 132.6 as the contract's table. AGREES.
+- Item 2, labels: CAPF / CAPLAB D3 (L98, L155), D6LAB (L152) verbatim from the Decision block, ROWTAG (L154), run_label s5c_readout15_ce_s5 (L583). No other reader of the renamed meta key rho32 for D3.
+- run_s5c.sh L69 grep keeps "D3 RECORD"; L76 prints "S5C SMOKE OK" only for a wrapper-smoke readout that exited 0 (RUN PLAN 1's pass marker); it cannot print on a gated run (WC_SMOKE is refused when GATE is set).
+- Unchanged and checked: state pins, seeds, TF32 handling, pool md5 pin, estimator, pair test. d6_onestep.py is 3798cd92, the md5 in bso_S5C/s5c_ce_s5/provenance_replay.txt, which ends S5C REPLAY OK: the gated replay-directory check passes without a new replay.
+No diff line is outside the contract's two items and its run plan.
+
+Run (FL30): login05 CPU, 4 threads, scratch clone at HEAD 9d6a116 with the two staged files committed; contract's s5c_smoke15_cpu command with directories under held/S5COMMON/code_review_r01/ (replay then readout). Exit 0, 3 min 36 s: CONTRACT OK (ac4fb739), S5C REPLAY OK, REPLAY DIR OK, D3 RECORD lines in provenance, S5C DONE, PROVENANCE UNCHANGED, S5C OK, S5C SMOKE OK. smoke.log md5 b8301e4f. Cut sizes: no value is read.
+
+WORDING (non-blocking):
+- s5c_readout.py L694: the per-half PAIR lines carry neither ROWTAG nor D6LAB, and the D3 RECORD and D4 A3 - A1 lines no ROWTAG; the contract says "Every row carries". Each pair's OUTCOME line and results.json "labels" carry them.
+- s5c_readout.py L413-L414: a non-finite or non-positive rho^_32, now a record that enters no score, still exits 8 (the earlier stop kept). It stops loudly; nothing wrong is read.
+Not shown by CPU: POOL MD5 OK on the real pool and the GPU memory use (8192 MiB is the contract's estimate).
+Verdict: PASS.
+CODE: PASS
