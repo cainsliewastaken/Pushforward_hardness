@@ -1,0 +1,9 @@
+{
+ "run": "d4m1_smoke_cpu",
+ "not_scorable": "the run never started: field gate refused it (exit=77, installed file bs_optimizer/bench/d4_onestep.py changed since install; $SCRATCH/hn_logs/node/done.txt:229); no PREDICT line names this label",
+ "predictions": [],
+ "job": "20261214-030054_D4.m1_score_judgement_fa28",
+ "head": "b23ae2a",
+ "time": "2026-12-14T03:07:10",
+ "task": "D4.m1"
+}
