@@ -111,3 +111,46 @@ vector (none if the design already holds it), and a few scalars. Against the sig
   Nothing about training or the final loss. Not the best step: one scale on a given direction.
 - Before any design uses it: a second theory fork checks items 1-4; then the estimate is read at saved states against s_b
   (which needs gradients at stepped points, so a contract).
+
+## P12140254th-check: items 1-4 (theory dispatcher fork that did not write them, job 20261214-025913_P12140254th_followup_0d09, HEAD 2a4480c)
+By hand; no run, no GPU. Verdict: items 1-4 HOLD with corrections K1-K5. None changes the estimator or its fixed point.
+
+Checked:
+- Item 1. u_j and theta_{j+1} are functions of I_j; B_{j+1} is fresh, so the batch gradient is unbiased for x_{j+1} (Theorem 3.3).
+- Item 2. y = m + A, so s sum A / sum y = s iff sum m = 0. Order 1: E m = sQ - N, E A = N + g tr(P Sigma). Hence
+  1/s_new - 1/s* = [r_u/(1+r_u)] (1/s - 1/s*). Near s = 0, s_new/s = (N+tau)/tau > 1.
+- Item 3. u_b is affine in half b's gradient, so E u_b = E u; independent of g_a, E[-g_a.u_b] = N. Then E(m + N_hat) = sQ, so s_new = N/Q in
+  means. g_a.P g_b is read in the rotated basis; the other half is the full gradient minus one half: one extra rotation.
+- Item 4. s_t using m_j with j <= t-2 is a function of I_{t-1}.
+
+Corrections:
+- K1 (item 1). x_{j+1} is not I_j-measurable (I_j holds only the seen targets). The line is E[m_j | targets, I_j] = x_{j+1}.u_j = h_j'(s_j),
+  and E[m_j | I_j] = E[h_j'(s_j) | I_j].
+- K2 (items 1, 2). N > 0 and Q > 0 are hypotheses, with g >= 0 and P positive semi-definite (so tau >= 0). Without N > 0 the one
+  stationary point need not be a minimum on s >= 0, and the contraction statement fails.
+- K3 (item 3). E N_hat = N needs u affine in the batch gradient with g, P, m^- fixed before the batch. u in item 2 is
+  u = -P(m^- + g (g_j - m^-)).
+- K4 (item 4). The j <= t-2 exclusion is what (H-pred) needs. Lemma 3.5(1) alone would also allow m_{t-1}.
+- K5 (item 5, cap). The update and its fixed point are stated for a block with one applied scale. "Between the applied scale and s*" is
+  order 1, in means. With applied scales that differ inside a block (a cap binding on some steps), nothing is proved [open].
+
+### Merge text (for THEORY.md section 5, after Proposition 5.12)
+**Proposition 5.12a (a scale read from past end slopes) [item 1 exact; items 2-3 order 1, one state repeated, ratio of means].** Symbols m,
+A, y, N, Q, tau, r_u are local. theta_{j+1} = theta_j + s_j u_j, x_j the full-data gradient, g_j the batch gradient, B_{j+1} fresh (Theorem
+3.3), s_j fixed before B_j is read. Readings: m_j = g_{j+1}.u_j, A_j = -g_j.u_j, y_j = m_j + A_j.
+1. E[m_j | targets, I_j] = x_{j+1}.u_j = d/ds J(theta_j + s u_j) at s = s_j, all orders. So E m = 0 marks a stationary point of the expected
+   line objective of the noisy step.
+2. Over a block with one scale s, s_new = s sum A_j / sum y_j (both sums positive) equals s iff sum m_j = 0. Order 1, with u =
+   -P(m^- + g (g_j - m^-)), P, g >= 0, m^- fixed before the batch, N = E[-x.u] > 0, Q = E u^T G u > 0: s* = N/Q (Proposition 5.10), E A = N + tau,
+   tau = g tr(P Sigma), r_u = tau/N, and 1/s_new - 1/s* = [r_u/(1+r_u)] (1/s - 1/s*) [truncation: ratio of means].
+3. With independent halves a, b of B_j and u_a, u_b built from one half, N_hat = -(g_a.u_b + g_b.u_a)/2 has E N_hat = N, and
+   s sum N_hat / sum (m_j + N_hat) = s* in means [truncation: |B|/n without replacement]. One extra rotation per tensor (§5.11b row 8c).
+Step t's scale uses m_j with j <= t-2 only. Count: inner products only; one weight-sized vector kept for one step if not already held.
+**Left out, each with its parameter:** drift of s* (lag about block length T times (1+r_u); [truncation: first order in the drift]; size
+[open]); noise of the block sums, relative sd falling as 1/sqrt(T) (size [open]); ratio-of-sums bias of order 1/T; a cap computed from u_j
+(s_j then depends on B_j; applied scales differing inside a block [open]); u^T G u near zero (no estimate when sum y_j <= 0); a preconditioner
+that includes the current batch (item 1 stands, items 2-3 need P fixed). Not the best step: one scale on a given direction; nothing about
+training or the final loss. Before a design uses it, the estimate is read at saved states against s_b.
+
+FOLLOW-UP: P12140254th -> answered: bs_optimizer/theory/inbox/2026-12-14_0250_propose-next_theory.md
+FOLLOW-UP: P12140254th-check -> answered: bs_optimizer/theory/inbox/2026-12-14_0250_propose-next_theory.md
