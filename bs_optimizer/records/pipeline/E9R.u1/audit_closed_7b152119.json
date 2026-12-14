@@ -1,0 +1,26 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "7b1521196bc33240d55b27c57a2fd072",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:67",
+   "problem": "Lookups still has no movement-history line and no line for the produced fact, run row and planned assets (WORKER_GUIDE \u00a74).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:33",
+   "problem": "'the difference of the two \u03bb ... is not known' is out of date against the debug \u03bb_SOAP reading cited at L54, and DF20's repro_r22 states are not listed as reused at L13.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:5",
+   "problem": "End state (c) also covers one factor carrying at \u03b8_150 and a different one at \u03b8_500; recording it as 'a several-factor one' would overstate. Record it as 'no factor at both states' with the per-state carriers.",
+   "must": false
+  }
+ ],
+ "job": "20261214-025438_E9R.u1_audit_96c1",
+ "head": "0ab91a8",
+ "time": "2026-12-14T02:56:10",
+ "role": "closed"
+}
