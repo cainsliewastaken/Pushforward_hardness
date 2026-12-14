@@ -1,0 +1,47 @@
+{
+ "task": "q1.r1.u3.m1.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md",
+ "decision": {
+  "next": "what the next why on \u0393 studies: the q/k or v/o symmetry family and, within it, where the gradient sits, how far those weights moved, or the null share per unit of movement; or the spread of the null fraction over ages",
+  "precision": "an exact split; a family carries if it holds more than half of the rise in the mean squared null fraction, a factor if its log ratio exceeds half of the family's (chosen criteria); 1 seed, result labelled seed 6 only",
+  "effort": "small",
+  "effort_why": "one new CPU script over the parent's two saved replays; no replay, no GPU, no solve",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:207"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF101.md:25"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3m1u1_s6_cpu",
+   "command": "env CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=mse YSEED=6 shifter --image=nersc/pytorch:26.01.01 python -u q1r1u3m1u1_null.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1u1/s6",
+   "minutes": 5,
+   "mem_mib": 3000,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-113513_q1.r1.u3.m1.u1_draft_c31b",
+ "head": "338fc179",
+ "time": "2026-12-14T11:47:26",
+ "role": "theory"
+}
