@@ -22,3 +22,9 @@ Check at its HEAD that DERIV is not yet DONE and that active's answer is unchang
 ## Open items of this role: nothing new
 - A1: already followed up; the closed audit comes with its contract.
 - OH6: held on the owner's condition (`closed/INDEX.md`); I saw no fact that meets it.
+
+## Follow-up recorded (job 20261214-022648_TG-a6497d971d_followup_235c)
+Checked: DERIV is not DONE in STATUS.json (its status is the running main line), and active's answer is unchanged. The second bench width stays owed by the first contract, after DERIV, that would adopt a design or make a per-flop claim from it; until then results are labelled one width.
+
+FOLLOW-UP: TG-a6497d971d -> trigger: task DERIV state DONE
+TRIGGER: task DERIV state DONE
