@@ -1,0 +1,22 @@
+{
+ "task": "D4MSE",
+ "dir": "held/D4MSE/code_r02/",
+ "install": [
+  {
+   "file": "d4_onestep.py",
+   "to": "bs_optimizer/bench/d4_onestep.py"
+  },
+  {
+   "file": "run_d4mse.sh",
+   "to": "bs_optimizer/bench/run_d4mse.sh"
+  },
+  {
+   "file": "smoke_d4mse.sh",
+   "to": "bs_optimizer/bench/smoke_d4mse.sh"
+  }
+ ],
+ "job": "20261214-024029_D4MSE_code_a9eb",
+ "head": "8d3b3c3",
+ "time": "2026-12-14T02:56:10",
+ "role": "code"
+}
