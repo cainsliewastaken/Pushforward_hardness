@@ -1,0 +1,27 @@
+{
+ "task": "A1.u2",
+ "contract_md5": "71671ff1bbb78906fd9f365de708dca5",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:45",
+   "problem": "Outcome (E) fires whenever X-L is not resolved below identity. That includes a flagged arm (SE_s/s_P > 0.32 or a shape violation, which the parent's compare returns as unresolved, bench/mop.py:560-583) and a merely noisier X-L, so 'the shortfall is attributed to the 32-sequence estimate' would reach DERIV on non-significance. Minimal fix: (E) needs X-32 resolved below identity, X-L read with no flag and not resolved below, and the paired state-mean X-L minus X-32 decrease (same batches and F) resolved positive at 2 SE; anything else is unresolved. State which flags apply to the identity-reference comparison.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "1024 sequences against 32 is 32 times the set, not 64 times.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "Outcome (C) rests on 1 seed and 4 states; record it as a preliminary candidate-list decision, not a closure (R-H9).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-052554_A1.u2_audit_d633",
+ "head": "e87cb65d",
+ "time": "2026-12-14T05:33:08",
+ "role": "active"
+}
