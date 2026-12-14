@@ -1,0 +1,31 @@
+{
+ "task": "OH4",
+ "contract_md5": "c97bbae129e0f37c6407b89d406dc45d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:58",
+   "problem": "R-H9: 'OH4 is then decided' plus signing a no-run theory contract sends the task to DONE (status done) while the hold record's settlement is unmet (one state, one seed) and the owner has approved no closure (charter section 8). D2 shows no guarantee, not failure along SOAP's steps: only a design rule is decided, the account is neither adopted nor refuted. Fix: say DONE covers the derivation task only; OH4 stays 'on hold: inconclusive' in closed/INDEX.md and ON_HOLD #oh4 with unchanged settle and run conditions.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:52",
+   "problem": "R-H1: D3's lower bound holds for the exact diagonal of G_Q; F9 is a maximum of 4-reading sampled, noise-inflated estimates and can exceed the coupled value; F7 is not an eta*p*lambda reading. Fix: say the sampled readings bound the coupled value in neither direction, drop F7 there, and drop the knowledge relabel in 'Done means'.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:52",
+   "problem": "Dependants (ON_HOLD closed-admin note, OH4 item 6): the OH2 account uses the with-transport bound eta*p*lambda < 2, on which D3 claims nothing; say it stays a diagonal-model statement and OH2's coupled stability prediction is still missing.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/OH4.md:54",
+   "problem": "After signing, no machine trigger watches OH4 (the A1-DONE trigger is spent); say the run condition lives only in the closed/INDEX.md row and the ON_HOLD entry.",
+   "must": false
+  }
+ ],
+ "job": "20261214-054559_OH4_audit_a472",
+ "head": "b8c110a1",
+ "time": "2026-12-14T05:55:30",
+ "role": "closed"
+}
