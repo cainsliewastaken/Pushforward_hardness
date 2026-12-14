@@ -104,6 +104,8 @@ No saved weights or optimizer states (θ_k files) are recorded in the Adam and M
 | `grid_mse/grid_k100.json` (BESTGAIN; folder not stated in the fact) | grid of J̄(g) per batch-mean at MSE k = 100 (J(0.1) − J(1.0) = 0.47740); reference for BGPRIOR's SCALE CHECK and near-readout PREDICT lines | MSE, seed 5, k = 100 | BESTGAIN grid | DF33, DF34 |
 | grid_ce s5 (BESTGAIN; path not stated) | J̄(g) means only (per-batch J table not saved) | CE, seed 5 | BESTGAIN grid | DF38 (entry 4) |
 | saved F20 θ_150 tensors (path not stated here) | weights at state 150, proposed input for E9 spot-check | CE, seed 5, rate 0.025, k = 150 | F20 | DF38 (entry 6) |
+| `$SCRATCH/hn_logs/bso_MSEgap_B/mse_s5_gapB_states/pools.pt` | the replay's cap pools: xp, yp (256 sequences) and x1k, y1k (1024 check sequences), with their seeds and hash-list md5s (keys and sizes as saved by `bench/oh1.py` L1182–L1185; file not opened) | MSE, seed 5 | msegap_B_s5_try3 (producer, per folder) | DF24 |
+| `$SCRATCH/hn_logs/bso_MSEgap_B/mse_s5_gapB_onestep/onestep.json` | per state and per direction (u1, uc): per-sequence lists `seq_dh_i`, `seq_dh_ii`, 1024 entries each; also the pool hashes | MSE, seed 5, k = 60, 100, 300, 500 | msegap_B_s5_try3 | DF24 |
 
 ## Our designs, facts DF39–DF55
 
@@ -254,6 +256,9 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_Tb/ce_k300/` | the same as bso_Tb/ce at k = 300 (CE only: MSE's two states differ by at most 16.8 %, so no `tb_mse_k300`, DF71) | CE, seed 5, k = 300 | tb_ce_k300 | planned (conditional): Tb rev 2.2 |
 | paths not stated | harness; tuned references per problem (SOAP and Adam 5 rates × 3 seeds, Muon grids), timing lines; scout one-step measurements at 2 states per problem | CIFAR-100 (CE), FineWeb-Edu (CE), KS_var (MSE); K = 1000 | not stated | planned: `2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md` (BENCH2, pending audit) |
 | `$SCRATCH/hn_logs/bso_q1r1/s7/`, `s5/` | states, corners and results.json as bso_q1r1/s6 (DF68) | MSE, seed 7 rates 0.02, 0.025; seed 5 rates 0.02, 0.025, 0.04, 0.05; calls 22, 37, 52, 77, 97 | q1r1_s7_gpu, q1r1_s5_gpu | planned: `2026-12-13_q1.r1.md` v2 (q1.r1) |
+| `$SCRATCH/hn_logs/bso_A4/ends/` | endpoint runs, one json per run with held-out trajectory: harness all switches off, `bso.run_bso` unchanged (ARM0), harness all switches on | MSE rates 0.02, 0.025 and CE rate 0.04, seeds 5–7, 600 steps; all-off only at seed 5 and the stall runs; ARM0 also MSE (seed 6, 0.03) and (seed 5, 0.05) | a4_ends | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 3, md5 99d6c46e) |
+| `$SCRATCH/hn_logs/bso_A4/step/` | per-switch per-step readings along replayed published SOAP: step difference, cosine, paired ΔL_F contrast with SE, v rotated against permuted at each refresh | the three cells, seeds 5–7; calls 1 (switch a), 2, 3, 5, 11, 12, 21, 22, …, 151, 152 | a4_step | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 3, md5 99d6c46e) |
+| `$SCRATCH/hn_logs/bso_A4/switch/` | published + one switch and variant − one switch, one json per arm, and the share table | the three cells, seeds 5–7, 600 steps; stall runs published + x at MSE (seed 6, 0.03), (seed 7, 0.025), (seed 5, 0.05) | a4_switch | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 3, md5 99d6c46e) |
 
 ## Made, no fact yet
 
