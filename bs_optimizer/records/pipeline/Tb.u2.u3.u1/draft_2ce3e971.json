@@ -1,0 +1,41 @@
+{
+ "task": "Tb.u2.u3.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u2.u3.u1.md",
+ "decision": {
+  "next": "whether the label noise of the two losses gets a test as the cause of the CE and MSE difference in the fall with N (result: no)",
+  "precision": "yes or no; for the cause, which part of the in-sample value falls with N",
+  "effort": "small",
+  "effort_why": "one identity per loss and arithmetic on saved output; no run, no code",
+  "at": 15
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:452",
+    "bs_optimizer/theory/THEORY.md:216"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF114.md:18",
+    "bs_optimizer/knowledge/facts/DF104.md:20"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 23,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_Tbu2/mse1024/results.json",
+ "job": "20261214-125328_Tb.u2.u3.u1_draft_dd15",
+ "head": "fd184577",
+ "time": "2026-12-14T13:00:09",
+ "role": "theory"
+}
