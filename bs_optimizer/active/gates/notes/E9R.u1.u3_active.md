@@ -26,3 +26,12 @@ Minimal fix: replace L44 by what holds, e.g. "rho_S is taken in SOAP's eigenbasi
 QUOTE: bs_optimizer/theory/inbox/E9R.u1.u3.md | So no property of the preconditioner's eigenbasis enters the ratio
 
 Correction to the header line: the parenthesis there is a typing error. md5sum of the audited file is 1533150c7000faec1335cea30dbbb8b3, equal to the job's contract_md5.
+
+## Re-audit of the revision (job 20261214-122926_E9R.u1.u3_audit_9e94, HEAD fe5f507a)
+
+Audited md5 8a88ace0431f4140a1c04ed054061d83 (md5sum checked). Verdict: PASS. Labels: 1 seed (5), CE, two states, preliminary.
+
+- The diff against 1533150c touches three places: the THEORY cite (now L724, which holds "level of the line-optimal rate ... not derived"), the SOAP bullet, and the closing sentence of the answer. The false clause is gone. The new text says the elementwise quotient depends on the basis, rotating back keeps only its norm, the basis enters the ratio through rho_S, and its share is not split. That answers the must finding of all three earlier audits.
+- Recomputed on CPU from the two replay files (same script as the last audit): rho 0.22240, 0.24976 (SOAP), 0.12755, 0.11980 (Muon); block norms 19.28, 25.06 (SOAP), 24.08, 29.00 (Muon); pooled ratio 0.215, 0.231. The table and the products 1.36, 1.51 stand.
+- Rows: R-H00, R-H0a, R-H0b, R-H0c, R-H0p, R-H1, R-H5, R-H11, R-H14, R-S3 PASS. R-H6, R-H8, R-H10, R-H13 N/A (no design, run or code). Result "neither" opens no run; revive T1, T2 are stated.
+- Left as they were, non-blocking, not filed as findings on a pass: sigma is implied by rho_M*sqrt(48), not measured; 24.09 should read 24.08 and the k = 500 lower rho_S 0.225; the recompute script is not saved and the replays' commit (b0ae430e, DF103) is not named; "Tried before" could name E9R.u1.m1. The knowledge record should take "implied" for sigma.
