@@ -1,0 +1,18 @@
+{
+ "run": "a4_step_r2",
+ "predictions": [
+  {
+   "id": "P3",
+   "quantity": "d max reldiff calls 2-11",
+   "predicted": "0 to 1e-6 (code order, exact)",
+   "measured": "0 (36 reads: calls 2, 3, 5, 11, 3 cells x 3 seeds)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_step_r2.log:1986",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-123436_A4_score_judgement_fe8f",
+ "head": "0a173b70",
+ "time": "2026-12-14T12:47:39",
+ "task": "A4"
+}
