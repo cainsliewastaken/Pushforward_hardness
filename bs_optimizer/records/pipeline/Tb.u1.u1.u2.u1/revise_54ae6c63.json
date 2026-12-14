@@ -1,0 +1,53 @@
+{
+ "task": "Tb.u1.u1.u2.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md",
+ "decision": {
+  "next": "Whether the CE multipliers need a run, or change a design's scale rule (one scale or one per group; a rate taken from Muon), or neither.",
+  "precision": "The sign of each conditional multiplier; for the joint Muon multiplier, the range over which the order-1 decrease stays within 5 % of the joint optimum; a yes or no on each revive trigger.",
+  "effort": "small",
+  "effort_why": "Arithmetic on saved output (DF102, DF85); CPU, seconds.",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:724",
+    "bs_optimizer/theory/THEORY.md:733"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF102.md:18",
+    "bs_optimizer/knowledge/facts/DF102.md:25",
+    "bs_optimizer/knowledge/facts/DF102.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 21,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_Tb/u1_ce/results.json",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:44"
+  },
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:44"
+  }
+ ],
+ "job": "20261214-120247_Tb.u1.u1.u2.u1_revise_11b8",
+ "head": "2cf41632",
+ "time": "2026-12-14T12:07:22",
+ "role": "theory"
+}
