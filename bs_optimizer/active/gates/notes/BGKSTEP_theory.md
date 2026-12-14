@@ -414,3 +414,6 @@ The five lines above that name bgkstep_mse_a3 are superseded; that label no long
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
 VERDICT: PASS
+
+### Score: bgkstep_smoke (job 20261214-052521_BGKSTEP_score_judgement_646e)
+SCORED: bgkstep_smoke | contract rev 2: the nine labels run with YSMOKE=1 on CPU and print `BGKSTEP OK (bgkstep_smoke)` last; no PREDICT line names this label | 9 of 9 STEP lines exit 0; `BGKSTEP OK (bgkstep_smoke)`; PROVENANCE UNCHANGED ($SCRATCH/hn_logs/node/bgkstep_smoke.log L496; md5 59654960) | check | not scorable: cut-size CPU smoke (3 steps, F 256, 2 batches), code paths only, no number read
