@@ -35,3 +35,15 @@ Done means: after the commit, `DEBT_closed.txt` lists none of the ten ids.
 - The closed BACKLOG lines (`DEBT_closed.backlog.txt`) are still owed; `sources.py` L156 queues no job for a BACKLOG count. A batch for them is separate work.
 - `closed/INDEX.md` C11 still says A4 is PROPOSED with contract rev 1, and A2:q1 says q1.r1 is a draft. Both tasks are in audit; update the lines when their contracts are signed.
 - A1 and OH6, the open items of the job: A1's ruling was already raised (`closed/inbox/2026-12-14_0000_propose-next_closed.md`); no fact seen here fires OH6's owner trigger.
+
+## Checks (job 20261214-005359_NONE_followup_5b1c, checked at 70d674b to 7ca9288; unaudited)
+TRIGGER-CHECKED: TG-ac93a9831e | not fired | OH1 v4 CE runs in node/done.txt are seeds 5-7 only, and no contract in active/inbox/ names bias_lw
+TRIGGER-CHECKED: TG-4cfb318a2e | not fired | ON_HOLD_2026-11-28.md L5 is a preamble sentence with no condition of its own; each entry's condition is in closed/INDEX.md
+TRIGGER-CHECKED: TG-5791144e2a | not fired | L185 is the 2026-12-13 check of OH6's owner trigger; STATUS.json OH6 still reads not fired, no contract seen that declares a constant underivable
+TRIGGER-CHECKED: TG-9676e62895 | not fired | L188 is a follow-up line quoting OH6's condition; same evidence as TG-5791144e2a
+TRIGGER-CHECKED: TG-c414d0c393 | not fired | T-R16a/b replaced by (a)-(c) of closed/TRIGGERS_2026-12-01.md §4 (2026-12-13_2345_knowledge_R16-trigger-request.md); BGPRIOR, BGKSTEP, R15 unrun; A3 since closed by the owner
+TRIGGER-CHECKED: TG-339fd91788 | not fired | no fact or R20 contract line found that reads a full-data reference's decrease on F; R18 itself (E24) has no result and no ASSIGNMENTS.json entry, already raised in 2026-12-13_2332_propose-next_closed.md
+FOLLOW-UP: FU-fbf8f674b3 -> assignment oh1v4mse_a1_s7
+FOLLOW-UP: FU-897a49d397 -> declined: A3 closed by the owner 2026-12-13 (closed/INDEX.md A3; only a new task with a why question reopens it)
+FOLLOW-UP: FU-0785f30bff -> declined: A6 closed by the owner 2026-12-13 (closed/INDEX.md A6; superseded, each consumer measures its own facts)
+FOLLOW-UP: FU-03df941795 -> answered: c3f9577
