@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u2",
+ "diff_md5": "f6a673ca0b40880662c382bec5454047",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/q1.r1.u2/code_r01/q1r1u2_cg.py:168",
+   "problem": "pair_columns (bench/e9r_rounds.py:172) allocates on the CPU, so the SVD basis u is a CPU tensor; in run mode line 182 computes u @ (u.T @ v) with v on cuda (first reached through base(ts) at line 190), raising a device mismatch on the first state. The GPU run produces nothing and the CPU smoke cannot detect it. Fix: move the columns (or u) to DEV, e.g. torch.linalg.svd(pair_columns(th, b, pair).to(DEV), full_matrices=False).",
+   "must": true
+  },
+  {
+   "source": "held/q1.r1.u2/code_r01/q1r1u2_cg.py:214",
+   "problem": "The true residual is not tested for finiteness, unlike q^T G q and |r|^2; a NaN would be read as 'not leftover' instead of exiting 8.",
+   "must": false
+  }
+ ],
+ "job": "20261214-034636_q1.r1.u2_code_review_582d",
+ "head": "458866a",
+ "time": "2026-12-14T03:50:15",
+ "role": "code"
+}
