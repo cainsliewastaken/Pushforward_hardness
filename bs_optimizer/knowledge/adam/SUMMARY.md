@@ -28,7 +28,7 @@ Use this page to find things; take every number from the fact it cites [AF1, AF2
 
 ## Unexplained, and the open task that covers it
 
-- Why Adam's step is often short of its line optimum on CE but not consistently on MSE: A3 is on hold and its stage 2a was answered not needed now without a why question, so no task covers it [AF1, AF3]. REQUESTED: active/inbox/2026-12-01_1250_knowledge-admin-km3_R-S2-requests-R14-R16.md (R16)
+- Why Adam's step is often short of its line optimum on CE but not consistently on MSE: A3 is on hold and its stage 2a has not run [AF1, AF3]. Answer of record: active/inbox/2026-12-01_1340_active-admin-am4_followup-answers.md §R16, revive triggers T-R16a and T-R16b. closed/TRIGGERS_2026-12-01.md §4 writes narrower triggers (a)–(c), and no record read here says which set holds (asked of active). COVERED: A3
 - Why Adam's early MSE steps go past the estimated edge (`edge_lin` 1.88 at step 25): no task (A2, which covered SOAP only, is done) [AF1]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R2)
 - Why the measured gain differs from the fixed $1-\beta_1$ for Adam: no task yet (OH5 concerns SOAP) [AF2, OH5]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R5)
 - Whether Adam's non-monotone MSE rates have the cause of SOAP's: no task (A2, which covered SOAP only, is done) [AF3, F14]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R4)
