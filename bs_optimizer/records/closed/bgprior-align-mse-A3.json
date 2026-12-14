@@ -1,0 +1,9 @@
+{
+ "item": "bgprior_align_mse:A3",
+ "decision": "keep_closed",
+ "reason": "A3's revive trigger (b) is read directly by this run and is not met: a3b_opposite_sides = 0 (node log L79), with V resolved short or past at none of 5 CE and 2 MSE states (DF97, DF82; seed 5, preliminary). Triggers (a) and (c) are not touched: no Adam direction, and no missed or WHY-OPEN label naming a loss-dependent one-step scale target. The CE/MSE sign difference of the carried prior is a different question (memory prior direction, not Adam's step against its line optimum); CR56 holds related requests.",
+ "job": "20261214-110322_NONE_closed_review_9614",
+ "head": "4b7fa625",
+ "time": "2026-12-14T11:05:52",
+ "task": "NONE"
+}
