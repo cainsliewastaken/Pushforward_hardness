@@ -186,3 +186,44 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | It is 
 R-H0b: MEASURED
 ROW: PASS
 VERDICT: BLOCK (M1: no Lookups section)
+
+# LSORD rev 5: knowledge audit (knowledge role, dispatcher fork, job 20261214-062932_LSORD_audit_6a96)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 c7c983ae36f933b828d5663ffb94d30a
+HEAD: 647587f1
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: every order is called a truncation and a design choice of the scale rule (L8).
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: one step is read, nothing about end loss.
+
+## First item, R-H0b: MEASURED (the MSE leg, the only thing this revision decides)
+Searched: knowledge/INDEX.md and knowledge/ASSETS.md (whole at load; LSORD rows since), DF69, DF74, DF79. No lsord_ce_r2 run is in done.txt.
+DF69 holds the verdict the contract records; it cites it and runs nothing. No product is made. CE is not measured and is handed to LSORD.u3; nothing about CE is decided.
+
+## Rev 4 finding M1 (no Lookups section): met
+Diff 7206f21d..924ce74a: Lookups added (contract L38-L43), the Proposition 5.13 line number updated, header relabelled; no rule, number or verdict changed.
+Lookups checked: DF69 and DF79 with their labels; ASSETS.md:183 is the bso_LSORD/mse/ row; closed/INDEX.md L16 (OH1) and L37 (LSORD.u1, on hold); LSORD has no STATUS.json entry; theory lines 709, 881 and 923 held Proposition 5.13, section 8(d) and O4-a at the revise commit 924ce74a.
+
+## Wording (non-blocking; apply with the next structural revision)
+W1. Theory lines have moved since 924ce74a (Proposition 5.13 is at L720, O4-a at L934). Cite by id.
+W2. L14 and L28: add single-problem (one synthetic bench) beside 1 seed, preliminary.
+W3. L40: DF74 (the u1 reduction of the same saved output; post hoc, 1 seed) is not listed under Facts used; no decision reads u1.
+W4. L23: 6.23e-06 / 3.06e-06 are at node/bgprior_grid_ce_a2.log L33; DF79.md L16 carries them rounded (6.2e-06 / 3.1e-06). This corrects my rev 4 note, which placed the three-digit values at DF79.md L16.
+W5. Knowledge's own: the R23 bullet of knowledge/SUMMARY.md still names lsord_ce as the CE per-step leg; it is now LSORD.u3 (lsord_ce_r2).
+
+## Row
+R-H0b+: N/A. No run, no new estimate.
+R-H2: PASS. The MSE verdict is DF69's, under caps DF69 labels estimates.
+R-H11: PASS. "4 states, 1 seed, preliminary", stand-in states.
+R-H12: PASS. Run output, md5s and fact named; DF69 carries the commit 13edff0.
+R-H14: PASS. Rev 5 answers the rev 4 block with the added section; no loop.
+R-H15: PASS. No new optimizer difference; R23 (a) CE stays owed (LSORD.u3), R23 (b) stays REQUESTED.
+R-S1: PASS. "Mode" is not used.
+R-S2: PASS. One step only; CE left open; R23 (a) stated open.
+R-H0p on this row: PASS. No order is called the best step, no reference is a bar, no cap is removed.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | MEASURED on squared error (`knowledge/facts/DF69.md:6`, from `lsord_mse`)
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | It is not rerun.
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | Assets: reused, `$SCRATCH/hn_logs/bso_LSORD/mse/`
+R-H0b: MEASURED
+ROW: PASS
+VERDICT: PASS
