@@ -1,0 +1,40 @@
+{
+ "task": "MCOS.u1",
+ "contract": "bs_optimizer/theory/inbox/MCOS.u1.md",
+ "decision": {
+  "next": "whether MCOS.u1 calls for a measurement or design change of its own, apart from MCOS.m1 (result: no)",
+  "precision": "yes or no",
+  "effort": "small",
+  "effort_why": "duplicate of MCOS.m1 on the same saved output; nothing to run",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:248",
+    "bs_optimizer/theory/THEORY.md:899"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF81.md:37"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_MCOS/ce/results.json",
+ "job": "20261214-055334_MCOS.u1_draft_8984",
+ "head": "f427d700",
+ "time": "2026-12-14T05:59:53",
+ "role": "theory"
+}
