@@ -22,3 +22,27 @@ R-H00: PASS. Decision, precision and effort are named; no run. L14 gives "not or
 - R-S3: PASS.
 
 Required fixes: (1) cite DF81 and SUMMARY.md:123 in the Needed? block and Lookups and state what is new; (2) correct the Theorem 3.2 attribution in L22, L47 and the merge text; (3) restate the rate claim by range in L44 and L63.
+
+## 2026-12-14: active audit of MCOS.m1, revised version (job 20261214-061505_MCOS.m1_audit_1cb1)
+
+Contract theory/inbox/MCOS.m1.md, contract_md5 1e224e94cb3e5856a0b5642919d7970e, read whole, with its diff from 80c684f5. HEAD 1f2d4d5c.
+
+**Recomputed** from $SCRATCH/hn_logs/bso_MCOS/ce/results.json (md5 cf4f5dce): the table, |l|, |l|/phi (0.194, 0.187, 0.211, 0.364, 0.513, 0.797), the point-5 values and E - (Q + (1-a)^2 S) = 0 reproduce. The new cited lines (DF81 L13, 29, 34, 37; SUMMARY.md L123; THEORY.md L248, L900) hold what they are cited for.
+
+**My three required fixes**
+1. DF81 and SUMMARY.md:123 are cited in R-H0b and Lookups, and what is new is stated. Done.
+2. The lag is now stated by the fundamental theorem of calculus on the true mean loss, with Theorem 3.2's term named only as the prior's counterpart (also in the merge text). Done.
+3. The rate reading is stated by range, neither supported nor rejected, in point 3, point 6 and the merge text. Done.
+
+**Rows:** R-H00 PASS (decision, precision, effort; no run; the precision is met, 16.5 against 3.6). R-H0a, R-H0b, R-H0c PASS. R-H5 PASS. R-H6 PASS. R-H8, R-H10, R-H13 N/A (no run). R-H14 PASS. R-S3 PASS.
+
+**Not required**
+- Point 3 says S has no recorded SE. It has: results.json euclid SE S at each state (7.8e-4 at k = 105 to 1.35e-4 at k = 585), and the note's own table header uses it for the SE of a. The reading "weakly resolved at k >= 500" does not change.
+- MCOS.u1's limit is not taken: with m's batch noise along g (sd(a) 0.058 at k = 500) the past share 0.03 there is not resolved in sign, so point 4's "from k = 500" holds only from 545; the factor 60 at k = 585 is rough (about 35%). The merge text prints no value of a, so nothing wrong is merged.
+- Limits: the off-g lag bound "a twentieth at 105-305" is about a twelfth in energy at 305 on the note's own scale of 0.15.
+- The age-by-age measurement is a hold (T1, T2); its closed/INDEX.md line is the closed role's.
+
+QUOTE: bs_optimizer/theory/inbox/MCOS.m1.md | Whether the lag goes with the rate is not decided.
+QUOTE: bs_optimizer/theory/inbox/MCOS.m1.md | Theorem 3.2's transport term is the prior's counterpart
+
+**VERDICT: PASS**
