@@ -1,0 +1,13 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0422_theory_P7i2.u1.md",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "P7i2.u1 was withdrawn as a duplicate of P7i2.m1: no run, no code, no new number. The question it asked is carried by P7i2.m1.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-044756_NONE_fact_b872",
+ "head": "3a99212",
+ "time": "2026-12-14T05:12:06",
+ "task": "NONE"
+}
