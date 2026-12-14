@@ -40,3 +40,22 @@ INDEX.md and ASSETS.md (made and planned rows) judged by what was measured; also
 Planned ASSETS row: $SCRATCH/hn_logs/bso_E6S/{ce,mse}/ (per state: r0, rm, R_W, s' per metric with SEs; per-batch and per-chunk terms; per-tensor r for W = P̃). One fact (1 seed, preliminary).
 
 ## VERDICT (knowledge): pass
+
+## Round 2: rev 2 (job 20261214-015159_E6S_audit_a13b, HEAD a2d81e2, 2026-12-14)
+
+contract_md5=ed29e98c258df0f1132a7683829880f4
+Read only; nothing run on a GPU. Diff rev 1 → rev 2 read whole: the integrity check redraws the training batch (theory M1), the s' rule reads s' itself (theory M2), predictions restated. The quoted line of round 1 (products) is unchanged.
+
+RULINGS (BEST_STEP §8): L189 (no per-mode form for cross-entropy) and L191 (nothing about more than one step or the final loss): both still obeyed; rev 2 adds no step, cap or distributional form.
+R-H0p (whole contract): PASS. No reference optimizer is a bar; unresolved signals are not read.
+
+R-H0b: PASS. The redrawn training batch is regenerated from bso.make_pool(600) and needs no stored product (states_mse/pools.pt is the 256-sequence cap pool, not this batch). No $SCRATCH/hn_logs/bso_E6S; no fact added since round 1 measures r or s' in the trace form at these states; new knowledge/SUMMARY.md and soap/SUMMARY.md lines (F23 null-space part) do not bear on it. The seven state md5s of the contract equal the files on disk (md5sum). DF23 numbers unchanged and correct.
+R-H0b+: PASS. R-H2: PASS. R-H11: PASS (1 seed, preliminary). R-H12: PASS (states by md5, output folder, PROVENANCE CHANGED stop marker). R-H14: PASS (first contract, revised for two audit findings). R-H15: PASS (no optimizer difference). R-S1: PASS. R-S2: PASS with wording finding 2.
+
+Wording findings (none blocks; round 1's 1, 3 and 4 are still open, round 1's 2 is extended):
+1. L58-L59: say that DF23's R_W (W = P̃ and I, same θ) is printed beside e6s_mse's at k = 100 and 300, estimator differences named.
+2. L17: DF23's readings are one-step plug-ins, not window plug-ins; "any CE value of r" should read "no CE value of r in the trace form at these states": DF43 has an inferred fresh-law r of about 12 at CE θ_500 (a fit, other state), and round 1 did not name it. DF42's per-tensor noise share (noise against prior error) is a neighbour too.
+3. L57: cite the MSE N̂_eff source as active/gates/notes/OH1v4MSE_theory.md L135–L136.
+4. L79: name BGPRIOR's planned align run at the same seven states; it forms no r or s'.
+
+VERDICT: PASS
