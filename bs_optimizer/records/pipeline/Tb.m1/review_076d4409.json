@@ -1,0 +1,31 @@
+{
+ "task": "Tb.m1",
+ "diff_md5": "076d4409c65cb6e49cbda6c514619759",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/Tb.m1/code_r01/tb_m1.py:303",
+   "problem": "pub[n] = -lrM * upd is computed in bfloat16 (upd is muon_update's bfloat16 output and a Python float does not promote it); the published p.add_(upd, alpha=-lr) forms the product in float32. Measured on CPU with the saved states, the two differ by 1.73e-3 (k=150) and 1.64e-3 (k=500) of |d_mu|, above gate 2's 1e-3, so tbm1_gpu would exit 8 at both states with no reading; with upd.float() first the difference is under 1e-5. Fix: use upd.float(), or q = param.clone(); q.add_(upd, alpha=-lrM); pub = q - param.",
+   "must": true
+  },
+  {
+   "source": "held/Tb.m1/code_r01/tb_m1.py:470",
+   "problem": "KEPT lines are marked only when z's own line is cap-set; at state 150 the denominator ray r_x is cap-set and the line does not say so (only the ROW note does).",
+   "must": false
+  },
+  {
+   "source": "held/Tb.m1/code_r01/tb_m1.py:454",
+   "problem": "good() tests cap_set only; a line ending at the low end of the grid (grid_end 'lo') would be read as a line optimum. None occurred in the smoke.",
+   "must": false
+  },
+  {
+   "source": "held/Tb.m1/code_r01/tb_m1.py:317",
+   "problem": "Gate 2 is not gated in the smoke, so the smoke cannot catch a wrong published-update reconstruction; a CPU comparison of pub against add_ on the same batch would.",
+   "must": false
+  }
+ ],
+ "job": "20261214-042018_Tb.m1_code_review_7cab",
+ "head": "64e2650",
+ "time": "2026-12-14T04:26:03",
+ "role": "code"
+}
