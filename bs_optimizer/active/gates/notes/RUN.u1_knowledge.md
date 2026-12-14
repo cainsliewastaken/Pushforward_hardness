@@ -25,3 +25,7 @@ Wording findings (none blocks):
 QUOTE: bs_optimizer/knowledge/facts/DF74.md | Not explained (**open**, THEORY rows O4-a, O4-b; no task, no run asked): (i) why the batch's order-2 term has its sign at a state
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Run outcome: runu1_smoke (job 20261214-055727_RUN.u1_fact_da33)
+
+NOT-A-RESULT: runu1_smoke | CPU code-path smoke (2 batches, F 64, state k=60 only); the log says "smoke: C3 only, no reading" and C1, C2 are not judged ($SCRATCH/hn_logs/node/runu1_smoke.log)
