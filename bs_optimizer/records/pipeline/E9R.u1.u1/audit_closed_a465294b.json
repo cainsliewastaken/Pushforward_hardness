@@ -1,0 +1,21 @@
+{
+ "task": "E9R.u1.u1",
+ "contract_md5": "a465294b8cad2fec275bbec6c3c66f80",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30",
+   "problem": "R-H9: the note says the open gap (what sets \u0393, and C_n against C_g) is filed as active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md. That file does not exist: the write was reverted (swarm alarms.log, 2026-12-14T12:07:20). No other active/inbox file asks the question, and the queued E9R.u1 theory followup cannot write active/inbox/. 'revive T1, T2' also points at triggers this revision no longer defines. Minimal fix, no run: file the request through a job allowed to write active/inbox/ (question; facts DF103) and cite the resulting file, or state at L30 that it is not filed and give the question and both triggers there: (T1) a signed design contract uses the null share, or a transport or projection term, and needs \u0393 at its states; (T2) a second seed or problem gives a different end state.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:27",
+   "problem": "Wording: 'the knowledge and closed audits are pending' is out of date; both passed (records/pipeline/E9R.u1/audit_knowledge_c8a1ba69.json, audit_closed_c8a1ba69.json).",
+   "must": false
+  }
+ ],
+ "job": "20261214-120833_E9R.u1.u1_audit_f0b2",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:17:53",
+ "role": "closed"
+}
