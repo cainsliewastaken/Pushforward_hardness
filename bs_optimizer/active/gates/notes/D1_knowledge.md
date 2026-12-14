@@ -106,3 +106,7 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muo
 DECISION: whether a Muon-direction design derives its scale by O4
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Run d1_smoke_cpu_r27 (job 20261214-024413_D1_fact_71ea)
+
+NOT-A-RESULT: d1_smoke_cpu_r27 | CPU code smoke of d1_scale.py at cut sizes (N 32, NF 32, NA 32, CG 8), ends D1 SMOKE OK [SMOKE: not usable], exit 0; scored check (D1_theory.md L587); its printed eta, s_A and c2 values are not measurements (contract rev 2.7); no reusable product
