@@ -1,0 +1,59 @@
+{
+ "task": "LSORD.u3.u1",
+ "contract": "bs_optimizer/theory/inbox/LSORD.u3.u1.md",
+ "decision": {
+  "next": "whether a new paired several-step CE chain (order-1 against order-2 line scale) is queued, or the effect is taken from the saved runs; taken: no run",
+  "precision": "per seed 5, 6, 7 the sign of arm 3 minus arm 1 at equal steps and at equal flops, and whether the equal-steps mean is 2 SE from zero over the three seeds (convention, n = 3)",
+  "effort": "small",
+  "effort_why": "no run and no code are needed",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:740"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF50.md:11",
+    "bs_optimizer/knowledge/facts/DF50.md:13",
+    "bs_optimizer/knowledge/facts/DF50.md:17"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16",
+    "bs_optimizer/closed/INDEX.md:37"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "bs_optimizer/knowledge/facts/DF50.md",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:22"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:22"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:22"
+  }
+ ],
+ "job": "20261214-111355_LSORD.u3.u1_revise_fffc",
+ "head": "d46ba3e6",
+ "time": "2026-12-14T11:23:56",
+ "role": "theory"
+}
