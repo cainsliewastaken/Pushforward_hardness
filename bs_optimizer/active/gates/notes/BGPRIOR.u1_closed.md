@@ -34,3 +34,44 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_CR56.r1.md | saving steps 59, 60, 99
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
 VERDICT: BLOCK
+
+# BGPRIOR.u1 rev: closed re-audit (closed role, dispatcher fork, job 20261214-062413_BGPRIOR.u1_audit_9a28)
+CONTRACT: bs_optimizer/theory/inbox/BGPRIOR.u1.md md5 cce31e4340f71723efc4390de8672ee5
+HEAD: df36769d
+DECISION: what made the sign of α (DF82): the previous step's scale (slope estimate, curvature estimate, order) or the direction G̃⁺m⁻ having moved away from the previous step
+
+## RULINGS (best_step/BEST_STEP.md)
+- §1 "No damping value, radius or fraction as an input ... no partial sum is a result." Obeyed: nothing is set; the order-1 terms are stated as a truncation and the remainder is a printed term.
+- §8 "Anything about more than one step or about the final loss." Obeyed: one previous step is read; nothing is claimed about training.
+
+## First item, R-H0c: NOT_DONE_BEFORE
+No closed, held or active item reads the previous step's end slope S, or H0, Q, H0x, Qx, at these states (closed/INDEX.md, closed/SUMMARY.md, records/closed/bgprior-align-CR56.json, knowledge/INDEX.md, CR56.r1). CR56.r1 reads other objects (seen against fresh batches, transport).
+
+## Earlier findings
+M1 (CR56 as on hold): answered; CR56.r1 is named with what each task reads. Its sharing sentence is now stale (W1).
+M2 (cap): answered. Read again in both jsons, by the records' k field: capped 0 and eta = eta_star at steps 59, 99, 299 (arm 1) and 59, 99 (arm 2); the cap is out of the decision, K stays as a code check, the cap prediction is gone.
+M3 (Lookups): answered (on-hold entries, difference, assets, movement history).
+
+## Row
+R-H9: PASS. Nothing is closed or shelved.
+R-H14: PASS. New task on a new difference; no directory move. CR56 held -> reopened once, with DF82 new.
+R-H5: PASS. The question is not a repeat and the difference is stated; W1 changes nothing this task runs.
+R-H1: PASS. eta = num/den on the step's xsep sequences and the prior includes the transport (arm configs, as in my first audit); Identities 1 and 2 hold.
+R-H3: PASS. The curvature terms are stated as order 1; the remainder is printed.
+R-H4: N/A. No published optimizer is compared.
+R-H11: PASS. Done means labels the fact 1 seed (5), CE, preliminary.
+R-H0p on this row: PASS. No option or reading treats R or the cap as a choice.
+
+## Non-blocking (wording; no round)
+W1. L25: CR56.r1 was revised after this draft (c71f7f3a, 06:31, after 54ca2ebd) and now says no run is shared: it records every step by its own trace hook. Drop "CR56.r1 reuses it by its own REUSE branch" and the cr56_replay launch order. The two tasks then replay the same two runs once each (about 10 min of unbilled login GPU); one replay carrying both read-only hooks would serve both, if the code jobs run together.
+W2. L95: DF1 covers arm 1's three states only, not five.
+W3. L96: the BESTGAIN state files are knowledge/ASSETS.md L217-L221 (L216 is theta_500), and the bso_BGPRIOR/align row is L281 (L280 is BGKSTEP).
+W4. Identity 1 still names the remainder R, the project's symbol for the region of convergence; it also holds the residual-curvature part.
+Own debt, not this contract's: closed/INDEX.md row CR56 still reads on hold.
+
+QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u1.md | **one replay run**, this task's `bgpu1_replay`, and **one state folder**
+QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u1.md | So K = 0 (Identity 1) at all five states, known before any run.
+QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u1.md | What is different: no arm and no training; a one-step reading at saved states of the previous step's end slope
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
+VERDICT: PASS
