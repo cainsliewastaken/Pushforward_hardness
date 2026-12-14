@@ -666,3 +666,27 @@ QUOTE: bs_optimizer/bench/q1r1u3m1u1_null.py | if not x["kappa"] <= 1 + TOL_KAP:
 2. bench/q1r1u3m1u1_null.py:312: the input md5 check runs after --out exists; a mismatch stops with exit 9 and leaves a non-empty folder that the same RUN line then refuses. No result is read.
 
 CODE: PASS
+
+## Range 50895f225e04..c89d9a2378be, code expert fork, job 20261214-123928_NONE_bench_review_9baa
+
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md | 3. Σ_f X_f = Δ_p(7) − Δ_p(6) to 1e-8 at all five calls.
+QUOTE: bs_optimizer/theory/inbox/q1.r1.u3.u1.md | 4. P + K + N = C² to 1e-10.
+QUOTE: bs_optimizer/bench/q1r1u3u1_align.py | if not worst_s <= TOL_SUM:
+
+### Checked
+- Range: diff md5 97b3b050903004dde23f3d33adaca610, three new files (installs 02ead8fd, 77031e86), no earlier bench file changed: q1r1u2u2u1_mem.py f8e8ca74, run_q1r1u2u2u1.sh 285f10b3, q1r1u3u1_align.py 0140c4cb, each equal to its staged copy passed in q1.r1.u2.u2.u1_code.md and q1.r1.u3.u1_code.md (MD5SUMS md5 455f1d5d and 6bc1cce9).
+- Contracts (md5 2b27e0f5 and 766e3193, unchanged since those reviews): read whole against the installed code. Seeds and rates, the factors and their identity, the label and carrier rules, end states, verifications, keys, PREDICT and RUN labels and the OK / INVESTIGATE markers agree.
+- q1r1u2u2u1_mem.py against its parent q1r1u3_mem.py (058e44fc): the diff (read to the start of seed_compare, the rest in the whole file) holds the changes the contract names.
+- On disk now: the pinned inputs of both tasks (two replays, three json files) and q1r1u3_mem.py match their md5; the wrapper's eight listed bench modules exist; bash -n passes; bench/ is clean; neither task has an output folder.
+- Refusals before any write: env values, device, a non-empty --out and, for u2u2u1, the wrapper's md5, clean-tree, smoke, repro and memory checks are all refused before a write.
+- Non-finite values: u2u2u1 tests the step, the gate ratios and every factor finite, and its limits are written "not x <= limit". u3u1 tests the replays, the held gradients and the regenerated gradient; a non-finite C_g or C_n fails verification 3. Each halt exits 9 with no end state.
+- Not rerun here: the authors' CPU smokes of the same md5.
+
+### Findings (none a must)
+1. bench/q1r1u3u1_align.py:379: max() over the sum_err values drops a NaN that is not first, and Null.worst (q1r1u3_mem.py) uses max(old, new), which drops one too. A NaN P, K or N would need a non-finite a1, a2 or null of them while the held gradients and the null parts of g_t are finite; no such path was found. It would read as "not carried".
+2. bench/q1r1u3u1_align.py:295: the input md5 checks run after --out exists; a mismatch ends in exit 9 with a non-empty folder that the same RUN line then refuses. No result is read.
+3. bench/run_q1r1u2u2u1.sh:35: the contract is under theory/inbox/ and enters only the provenance md5 list; a move by a theory merge during the run ends it with PROVENANCE CHANGED (exit 5), no OK marker.
+
+CODE: PASS
