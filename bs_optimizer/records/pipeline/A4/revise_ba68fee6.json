@@ -1,0 +1,78 @@
+{
+ "task": "A4",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md",
+ "decision": {
+  "next": "whether a design that keeps per-direction states in SOAP's basis carries them across a basis refresh as published SOAP does (permute) or by M\u2218M rotation; and whether one of these handling choices is a candidate cause of SOAP's MSE stalls (C-R1 ii)",
+  "precision": "a factor of 2 on each switch's share of the end gap; per step, the sign of each switch's effect on the one-step decrease at 2 SE; for the stalls, a factor of 2 on the share of a stalling run's excess end loss that a switch removes",
+  "effort": "small",
+  "effort_why": "one diagnostic script, already installed, and under 2 h of login-node GPU",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:348"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F1c.md:25",
+    "bs_optimizer/closed/README.md:14",
+    "bs_optimizer/knowledge/facts/DF51.md:11"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/README.md:8",
+    "bs_optimizer/closed/README.md:90"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "a4_smoke_r2",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= bash run_a4.sh smoke",
+   "minutes": 15,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "a4_ends_r2",
+   "command": "YDEV=cuda bash run_a4.sh ends",
+   "minutes": 20,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "a4_step_r2",
+   "command": "YDEV=cuda bash run_a4.sh step",
+   "minutes": 20,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "a4_switch",
+   "command": "YDEV=cuda bash run_a4.sh switch",
+   "minutes": 60,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [],
+ "job": "20261214-045745_A4_revise_ef72",
+ "head": "d4094b4",
+ "time": "2026-12-14T05:01:17",
+ "role": "active"
+}
