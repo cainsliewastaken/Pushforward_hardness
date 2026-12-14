@@ -1,0 +1,27 @@
+{
+ "task": "D1",
+ "contract_md5": "47f12e6d23eaf3ba08a34174cf138cb1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:27",
+   "problem": "Wording: the 1e-4 nat floor lacks the '[placeholder, no measured basis]' label and no-floor verdict of theory/THEORY.md section 8(d), and theory/ESTIMATORS.md no longer exists (merged into THEORY.md section 8). No branch changes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:20",
+   "problem": "Wording: range(G_mu) is stated as equal to the complement of the known null directions; equality is not proved (THEORY.md section 2.8). The 'Range projection' section states the object correctly.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:144",
+   "problem": "Wording: a non-finite loss on this bench comes from the arithmetic at every scale (THEORY.md Theorem 6.1 item 5), so it should be labelled a bug, not 'left R or unclassified'.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-043939_D1_audit_865e",
+ "head": "902571d",
+ "time": "2026-12-14T04:42:20",
+ "role": "theory"
+}
