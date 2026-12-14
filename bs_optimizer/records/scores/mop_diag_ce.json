@@ -1,0 +1,42 @@
+{
+ "run": "mop_diag_ce",
+ "predictions": [
+  {
+   "id": "P1",
+   "quantity": "MOPD_DRATIO_MED",
+   "predicted": "[3, 1e8]",
+   "measured": 50211700.0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:94",
+   "hit": true
+  },
+  {
+   "id": "P2",
+   "quantity": "MOPD_REPRO_MAX",
+   "predicted": "[0, 0.01]",
+   "measured": 0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:95",
+   "hit": true
+  },
+  {
+   "id": "P3",
+   "quantity": "MOPD_NBACK_L",
+   "predicted": "[0, 1]",
+   "measured": 0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:96",
+   "hit": true
+  },
+  {
+   "id": "P4",
+   "quantity": "MOPD_NBELOW_L",
+   "predicted": "[0, 1]",
+   "measured": 1,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_diag_ce.log:97",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-111829_A1.u2_score_judgement_1b9d",
+ "head": "213ae5d0",
+ "time": "2026-12-14T11:23:57",
+ "task": "A1.u2"
+}
