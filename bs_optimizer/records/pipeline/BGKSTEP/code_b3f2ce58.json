@@ -1,0 +1,22 @@
+{
+ "task": "BGKSTEP",
+ "dir": "held/BGKSTEP/code_r12/",
+ "install": [
+  {
+   "file": "bgk_run.py",
+   "to": "bs_optimizer/bench/bgk_run.py"
+  },
+  {
+   "file": "bgk_read.py",
+   "to": "bs_optimizer/bench/bgk_read.py"
+  },
+  {
+   "file": "run_bgk.sh",
+   "to": "bs_optimizer/bench/run_bgk.sh"
+  }
+ ],
+ "job": "20261214-035545_BGKSTEP_code_592a",
+ "head": "c3f91c2",
+ "time": "2026-12-14T04:05:49",
+ "role": "code"
+}
