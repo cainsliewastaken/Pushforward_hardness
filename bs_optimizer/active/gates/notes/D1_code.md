@@ -262,3 +262,24 @@ Rev 2.7 delta: PASS. Sign at the install HEAD:
 - The USES md5s (bso, d1_scale, run_d1) and the bench tree change.
 - First run a fresh check_repro on the GPU node, and clear the d1_repro output path.
 CODE: PASS
+
+## Code review of held/D1/code_r01/ (rev 2.7, run specs), code expert fork, job 20261214-002908_D1_code_review_d2d4
+Scope: $SCRATCH/hn_logs/held/D1/code_r01/ (MD5SUMS 00834664b2313720906607c4b3dbedbc, all entries verify): bso.py 9b09d4b0, d1_scale.py ac3bb8cf, run_d1.sh 069b0dd7. Contract 44052316d1a90c49f785e0e27568ba36 (on disk matches). Base installed bso.py 6e264a04, d1_scale.py 5227b20f, run_d1.sh b7b86967. HEAD a503fc7/121072b (record commits only; bench clean). No GPU run by me; checks: diffs, source, the worker's smoke_code_r01 logs, ast parse of both .py, bash -n.
+
+### Against the contract, end to end
+- L80 (TF32 on): POOL = bso.make_pool_at(K_RUN, True, want) inside tf32(True) in main(); replay(150, 160, 160) inside tf32(True); muon_step's set_lr, forward, backward, m^Mu and opt.step inside tf32(True). The state load and muon_build before the block do no matrix products. PASS.
+- L81 (POOL md5): pin 718b0b1b in d1_scale.py, checked before replay or readout; mismatch prints the column-0 "POOL MD5 MISMATCH ... INVESTIGATE" line, stops (python 9, wrapper 6). YPOOL_MD5 refused outside smoke and unset by the wrapper. bso.make_pool_at refuses an unchecked draw off CPU. PASS.
+- L82 (TF32 off): main() sets matmul off; every tf32 block restores; run_measure asserts off before drawing D, F, A. POOL is read only in muon_step and replay(), both inside on-regions. PASS.
+- L83 (logged per phase): on at each entry, off on each exit (S-D1 applied); wrapper grep carries the lines into provenance. PASS.
+- bso.py: identical (md5) to the TF32POOL copy reviewed 2026-12-01; diff against installed is additions only (helpers, pool md5/flags in meta and JSON, one print). No RNG draw added, the ARM line is unchanged, so check_repro's parse is unaffected. PASS.
+- R-H1/R-H1b: no estimator, rule, size, seed, readout or stop marker of rev 2.6's audited code changes apart from the TF32 regions and the pool check (diff vs installed read in full). The objects of L129-L134 stand as audited.
+- RUN PLAN "Code needed": (i) done; (ii) CONTRACT and CONMD5 = 44052316; (iii) the runq lock-owner block is removed. run_task.py re-checks the gate, holds the lane flock and runs check_repro.sh, then passes REPRO_LOG; run_d1.sh still requires a clean scoped tree, repro_ok.sh on that log (host, GPU, md5s, age), the pinned contract and muon.py, provenance unchanged. A bare launch is no longer refused by the wrapper itself (README states it); R-H13 is still enforced. PASS.
+- The four commands: labels, YOUT (new, none exist) and YD1REPRO agree with the wrapper's repro-provenance check (d1_repro_r27_provenance.txt ending "D1 OK", same d1_scale.py md5). Pass markers D1 SMOKE OK / REPRO OK / SCALE OK / EHAT OK are printed only with no stop and unchanged provenance.
+- Worker checks read: smoke exit 0, D1 SMOKE OK; wrapper repro on CPU with repro_ok stubbed in a clone only: PINS OK, POOL MD5 MISMATCH, exit 9 / 6. Not exercised (GPU only): POOL MD5 OK, the bitwise replay, repro_ok on a run_task log. d1_repro_r27 (2 min) exercises all three first and fails closed.
+
+### Not blocking
+- W1: d1_scale.py still cites rev 2.6 line numbers (docstring "contract L94-97"; PRED line "tm5 rev 2.6 (contract L85-L92)").
+- For the coordinator (task records, not this code): D1's run_requires wants TF32POOL INSTALLED, which is in CODE with no code_dir, so run_gate will refuse D1's runs after install until that entry is cleared or TF32POOL closed as superseded by this install. TF32POOL's STATE.txt asked to install bso.py after Tb and P7i2; neither task lists a run in the store, so the field gate voids nothing pending.
+
+VERDICT: PASS (code_r01 implements contract rev 2.7 L79-L83 and the RUN PLAN "Code needed" items; no must finding)
+CODE: PASS
