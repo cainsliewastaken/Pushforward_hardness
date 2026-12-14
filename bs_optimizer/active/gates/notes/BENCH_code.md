@@ -281,3 +281,21 @@ QUOTE: bs_optimizer/bench/d4_gain_split.py | print("CHECK FAIL (%s): a code faul
 2. d4_gain_split.py: a dump without the new arrays gives the D4.u2 output and exit 0, with no "D4M1U1 SPLIT DONE". The d4m1u1_split command reads dump_m1u1, which d4m1u1_dump writes with the arrays.
 
 CODE: PASS
+
+## Range b83f39115ce2..9d6a1166f0f7, code expert fork, job 20261214-031858_NONE_bench_review_6d6b
+Diff md5 af390c527333dfe79abfac23f9f33d66 (recomputed, matches). One code install, 7c8c9e8 (E9R.u1 code_r01): new file e9ru1_mem.py b788ab5c, the md5 reviewed in E9R.u1_code.md (staged diff f1da78d5); bench has no uncommitted change. Contract theory/inbox/E9R.u1.md md5 7b152119, the one the script cites. No e9ru1 run is in done.txt; the smoke was not rerun (smoke_r02 results.json: this md5, complete, no stop).
+
+QUOTE: bs_optimizer/bench/e9ru1_mem.py | halt("verification failed (%s); no end state" % "; ".join(fails))
+
+### Checked
+- Contract: the weights c_t of both memories, the identity's five factors and s, the two replays, Limit taken by ast from e9r_rounds.py 36cef7cb, Verification 1-5 with their tolerances, the end states (d), (e), (f), (a), (b), (c) in the Stop condition's order, and the five PREDICT keys are what the contract says.
+- Other contracts: the range adds one file and changes no existing bench file.
+- Refusals before any write: arguments, loss, seed, existing output folder and device exit before the folder is made. The output folder bso_E9Ru1 does not exist.
+- Non-finite values: V1 halts on a non-finite or large replay difference before any factor; V2-V5 are written as "not v <= tol", so a NaN fails them; a non-finite or non-positive s or factor fails; a log-difference sum that does not equal the gap, NaN included, halts. A pool md5 mismatch raises before the pool is returned.
+- Real-mode inputs the smoke does not use (checked here, CPU, read-only): the pinned states 0, 150 and 500 and theta_150/500, m.pt load with their pinned md5s, the asserted metadata, matching keys and shapes, and finite values.
+
+### Findings (none a must)
+1. e9ru1_mem.py: the pin checks (soap.py, bench extracts, saved states) halt after the output folder is made, and the Muon state_00000 pin is checked only after the SOAP replay has been saved. Nothing is read from a wrong input; a rerun needs a new --out.
+2. e9ru1_mem.py: the q,k,v,o share of s, d_t, |n_t|/|g_t| and the float32 gradient's null fraction are records with no finiteness test of their own. None enters a factor, an end state or a PREDICT key.
+
+CODE: PASS
