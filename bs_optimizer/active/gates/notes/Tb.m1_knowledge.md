@@ -26,3 +26,36 @@ QUOTE: bs_optimizer/knowledge/facts/DF68.md | is **not a G⁺ solve at 7 of 7 st
 QUOTE: bs_optimizer/knowledge/facts/F20.md | Corner c is a stand-in, not $-G_D^+m$
 
 VERDICT: BLOCK (knowledge row: K1).
+
+## Revised contract (dispatcher fork of the knowledge expert, job 20261214-040734_Tb.m1_audit_17bb, HEAD 56bc440)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, contract_md5 f5efcc2fcdc291a213f52ce98cf5a8a6 (md5sum checked). Not the author. No signature line: the verdict goes in the job's record.
+
+DECISION: which single change the first component of a per-group rule (matrix group, vector group) makes for that group: its information under its own operator, or its operator as the block Gauss–Newton solve on the step's own information; both; or either
+
+RULINGS (best_step/BEST_STEP.md L191, verbatim):
+- "Anything about more than one step or about the final loss."
+- Obeyed: one step per state; the contract says nothing about training, the end loss, the best step or R (L79). Muon is a reference point (L3). Rays, v_x and K are labelled stand-ins (L102).
+
+First item, R-H0b (PARTLY_MEASURED, PASS): INDEX.md and ASSETS.md as read through DF71; new since the first round only DF72 (P7i2, CE) and a theory inbox file, neither measures this. K10, K01 per Muon group are not measured. Nearest matches as in the first round (DF71, F20, DF68, DF65, planned d1_ehat). Reused products verified on disk: both MF3 states, r_mu, r_a, g_D and results.json at both states match the md5s of L16; theta_k.pt and d.pt exist; tb_mse.log L61 has saved states 0.0. Made products (batch gradient, u_x, w_mu, v_x) are in no ASSETS row and go to a new folder.
+
+K1 of the first round: met. DF68 and F23 are cited in R-H0b (L15); v_x's right-hand side is projected per group with the removed share printed; K01 is defined at any residual, labelled truncated solve above 0.1, and then cited only for that iterate (L57), so an unsolved solve still gives a usable reading.
+
+Row:
+- R-H0p PASS: one-step measurement of named stand-ins; no theory object is an option; 0.5 is disclosed.
+- R-H0b+ PASS: the recorded solve failures (DF68, F20) are cited and the reading rule covers them; gate 5 (L45) checks Tb's recorded lines, those of DF71.
+- R-H2 PASS. R-H11 PASS (1 seed, one step per state, preliminary, L79, L102). R-H12 PASS (files, md5s, output folder).
+- R-H14 PASS (new content after the block). R-H15 PASS: the SUMMARY bullet on the 0.1 fractions is COVERED: Tb.m1.
+- R-S1 PASS. R-S2: W3 below.
+
+Findings (wording, none blocks):
+- W1: the prediction basis (L61) reads F20's corner c as "the exact-operator corner on m did not" without its labels: c is a stand-in, not a G^+ solve, 1 seed, and F20 says not to cite it as an operator effect before the projected redo. Only guesses rest on it; add the label.
+- W2: L30 drops "the hb and head mean removals" of lin_proj as cross-entropy only. lin_proj has two on head: dim 0 (cross-entropy only) and dim 1 (LayerNorm centring, null for squared error too, kept by bench/q1r1_parts.py, the MSE copy behind DF68). Say "head dim-0"; the code role checks it.
+- W3: D1's planned d1_ehat (Muon's operator error on block mu, CE) is still not mentioned.
+- W4: ASSETS planned rows for bso_Tbm1/mse_r1 are owed when the contract is approved (knowledge's page).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | says nothing about G⁺
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | the exact-operator corner on m did not
+QUOTE: bs_optimizer/knowledge/facts/F20.md | Corner c is a stand-in, not $-G_D^+m$
+QUOTE: bs_optimizer/knowledge/facts/DF68.md | is **not a G⁺ solve at 7 of 7 states**
+
+VERDICT: PASS (knowledge row).
