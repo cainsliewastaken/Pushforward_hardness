@@ -1,0 +1,130 @@
+{
+ "run": "tb_ce",
+ "predictions": [
+  {
+   "id": "identities",
+   "quantity": "share_mu + share_a + interaction/dec(d); |d_mu + d_a - d|/|d|",
+   "predicted": "1 by construction; <= 1e-6",
+   "measured": "1.000 at k=150 and k=500; 0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:65",
+   "hit": true
+  },
+  {
+   "id": "replay",
+   "quantity": "replay difference from MF3 at steps 10 and 20 (pass rule)",
+   "predicted": "<= 1e-6",
+   "measured": "0.0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:60",
+   "hit": true
+  },
+  {
+   "id": "nonfinite",
+   "quantity": "non-finite values (90%)",
+   "predicted": "0",
+   "measured": "0 at both states",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:92",
+   "hit": true
+  },
+  {
+   "id": "ray_unconverged",
+   "quantity": "restricted rays unconverged at 250 iterations (>=1: 60%; at full size: 70%)",
+   "predicted": "unconverged",
+   "measured": "all four unconverged (changes 0.35-0.40)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:66",
+   "hit": true
+  },
+  {
+   "id": "cost",
+   "quantity": "cost in flops (total 6.5e13 for both losses)",
+   "predicted": "about 3.25e13 for CE",
+   "measured": "1.37e13 + 1.32e13 + 3.1e11 replay = 2.72e13",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:75",
+   "hit": true
+  },
+  {
+   "id": "dec_d_k150",
+   "quantity": "dec(d) at s=1, k=150, F=2048 (60%; <=0 60%)",
+   "predicted": "[-0.020, +0.005], <= 0",
+   "measured": "-0.01503",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:65",
+   "hit": true
+  },
+  {
+   "id": "a_not_reached",
+   "quantity": "outcome (a) not reached while rays unconverged (70%)",
+   "predicted": "not (a)",
+   "measured": "not (a)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:90",
+   "hit": true
+  },
+  {
+   "id": "outcome",
+   "quantity": "CE outcome (theory (c) 70%; proposer (b) 35%, otherwise (c))",
+   "predicted": "(c)",
+   "measured": "(c), provisional until k=300",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:90",
+   "hit": true
+  },
+  {
+   "id": "sline_da_order",
+   "quantity": "s_line(d_a) at k=500 above k=150 (70%)",
+   "predicted": "k500 > k150",
+   "measured": "0.720 > 0.363",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:83",
+   "hit": true
+  },
+  {
+   "id": "aux_share_k150",
+   "quantity": "CE aux share at s=1, k=150 (50%)",
+   "predicted": "0.2-0.5",
+   "measured": "0.541 [0.453, 0.604], a ratio of two negative decreases",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:65",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Readout: dec(d) is resolved negative, so the ratio is not a share of a decrease (THEORY \u00a78(a)1). The contract already reads this state as (c), the numerators are recorded, and Tb.u1 measures why s=1 overshoots."
+   }
+  },
+  {
+   "id": "interaction",
+   "quantity": "|interaction| < 0.2 dec(d) at s=1 (55-60%)",
+   "predicted": "below 0.2 dec(d)",
+   "measured": "-0.0200 against dec(d) -0.0150 (k=150); -0.00127 against +0.00014 (k=500)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:65",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "The cross-curvature between the two groups (c_mu,a) behind this is already a reading of task Tb.u1 (run tbu1_ce)."
+   }
+  },
+  {
+   "id": "sline_da_band",
+   "quantity": "s_line(d_a) in [0.5, 2] at both CE states (50%)",
+   "predicted": "both in [0.5, 2]",
+   "measured": "0.363 (k=150), 0.720 (k=500)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:70",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Why the aux step passes its line optimum is what Tb.u1 measures (s*_GN and s*_H for d_a). The P6_aux_ce WHY-OPEN goes to Tb's (a)/(b)/(c) reading and stays open until k=300."
+   }
+  },
+  {
+   "id": "fractions_k500",
+   "quantity": "k=500 line-optimum fractions d_mu/r_mu and d_a/r_a (50%)",
+   "predicted": "0.2-0.6 and 0.3-0.8",
+   "measured": "0.031 and 0.028",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_ce.log:86",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Readout: the rays are unconverged and cap-set, so the fraction compares ray length inside the estimate, not operator quality (THEORY \u00a72.8a). No decision rests on it, since the shares already fix the outcome."
+   }
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-031709_Tb_score_judgement_e244",
+ "head": "3ffc96e",
+ "time": "2026-12-14T03:25:15",
+ "task": "Tb"
+}
