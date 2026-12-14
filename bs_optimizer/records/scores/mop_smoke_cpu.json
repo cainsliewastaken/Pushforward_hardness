@@ -1,0 +1,9 @@
+{
+ "run": "mop_smoke_cpu",
+ "not_scorable": "Cut-size CPU code smoke (1 state, 1 scored and 2 calibration batches, 64 F sequences, k <= 4) that measures nothing, and no PREDICT line names this label (theory's four are on mop_ce). mop.py reached MOP DONE with no INVESTIGATE/NONFINITE line, but the wrapper was killed by a hang-up before printing MOP SMOKE OK ($SCRATCH/hn_logs/node/mop_smoke_cpu.done: exit=KILLED; launcher fix 249fac2), so the contract's smoke pass marker was not met.",
+ "predictions": [],
+ "job": "20261214-025923_A1_score_judgement_1c2c",
+ "head": "ac982db",
+ "time": "2026-12-14T03:07:10",
+ "task": "A1"
+}
