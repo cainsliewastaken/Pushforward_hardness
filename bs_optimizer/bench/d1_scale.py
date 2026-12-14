@@ -1,6 +1,7 @@
 #!/usr/bin/env python
-"""d1_scale.py -- D1 rev 2.7 (contract active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md,
-md5 44052316d1a90c49f785e0e27568ba36; rev 2.6 62a588cb + L79 "Sets and flags" + RUN PLAN run specs).  MEASURE-ONLY, one step at saved states.
+"""d1_scale.py -- D1 rev 2.9 (contract active/inbox/2026-12-14_0253_propose-next_active.md,
+md5 47f12e6d23eaf3ba08a34174cf138cb1; rev 2.7 + rev 2.8 "Range projection": every projected right-hand side of readout (2) is
+solved directly; contract line numbers below are rev 2.7's).  MEASURE-ONLY, one step at saved states.
 Real modes run through ./run_d1.sh (clean scoped tree, repro_ok.sh on REPRO_LOG, pinned contract, PROVENANCE UNCHANGED), launched
 by node/swarm/run_task.py, which holds the lane lock.
 
@@ -19,6 +20,10 @@ Stop markers (contract L94-97): a non-finite loss at a scored step -> "left R or
 that step's eta or s_A <= rho_hat_32/2 (CHARTER L390); a non-finite diagnostic -> INVESTIGATE; a replay mismatch ->
 REPLAY DOES NOT REPRODUCE; the run's pool md5 != POOL_MD5 -> POOL MD5 MISMATCH (before any replay or readout; bso.make_pool_at
 prints the column-0 line "POOL MD5 MISMATCH: got <md5> want <pin> INVESTIGATE", TF32POOL M2/M4).
+Range projection (rev 2.8): P_inf, the limit of the alternating rounds, solved directly (class DirectProj; pair_columns copied from
+bench/e9r_rounds.py md5 36cef7cb9dc64849226f6f9b4e9ee940, class Limit's cut and pair solve).  Per right-hand side x = P a must have
+|x - lin_proj x|/|a| <= 1e-10 and |nl_null x|/|a| <= 1e-10, else "PROJECTOR RESIDUAL ... INVESTIGATE" and the run halts before any
+solve of that (optimizer, k).  The installed 6 rounds enter a record only (|P6 a - x|/|x|), no solved right-hand side.
 Exit code 9 on any stop marker.
 TF32 (contract rev 2.7 L79-L83): the reference trajectory (POOL = bso.make_pool_at(K, True, pin), replay 150 -> 160, the Muon step inside
 muon_step) at TF32 on, the setting that wrote the P6 states; D/A/F and every readout at TF32 off (KG2); one "TF32 <bool> | phase"
@@ -37,7 +42,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
-CONTRACT = "active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md 44052316d1a90c49f785e0e27568ba36"
+CONTRACT = "active/inbox/2026-12-14_0253_propose-next_active.md 47f12e6d23eaf3ba08a34174cf138cb1"
 POOL_MD5 = "718b0b1ba5c9ac500396aa6699f3d693"                     # contract rev 2.7 L81: md5 of POOL[0] bytes at TF32 on (GPU)
 LABEL = "1 seed (5), CE, single problem (synthetic teacher-sequence bench), one step only (BEST_STEP L191; F17), preliminary"
 RHO_LABEL = "[truncation: finite K = 32, batch-only] rho_hat_32 by batch k32 (F21/P1's choice): a labelled estimate of the edge of R, never 'inside R'"
@@ -256,6 +261,128 @@ def make_project(th, scale_term=True, keep=None):
             r = m_(lin_proj(r))
         return r
     return project
+
+
+# ------------------------------------------------------------------------------------------------ range projection, solved directly
+# contract rev 2.8 "Range projection".  pair_columns: verbatim from bench/e9r_rounds.py (md5 36cef7cb9dc64849226f6f9b4e9ee940); the cut
+# and the pair solve are class Limit's there.  lin_proj, _sylv and make_project above are unchanged (test_mop.py, mop.py use them).
+CUT = 1e-10              # [numerical rank cut, stated parameter] singular values <= CUT * sigma_max are cut (e9r_rounds.py)
+TOL_PROJ = 1e-10         # contract: both residuals of x = P a, relative to |a| (E9R's TOL_REF)
+
+
+class ProjectorResidual(Exception):
+    pass
+
+
+def pair_columns(th, b, pair):
+    """[mean directions | symmetry tangent directions] of one (block, pair) in the coordinates (vec X, vec Y), row-major.
+    (q,k): lin_proj removes the mean over axis 1 of q and of k; tangent (M q, -M^T k).
+    (v,o): lin_proj removes the mean over axis 1 of v and over axis 0 of o; tangent (M v, -o M)."""
+    X, Y = (th["b%d.%s" % (b, s)] for s in pair)
+    d = X.shape[0]
+    assert X.shape == (d, d) and Y.shape == (d, d), "square blocks expected"
+    n = d * d
+    A = torch.zeros(2 * n, 2 * d + n, dtype=F64)
+    for i in range(d):                                      # mean directions
+        A[i * d:(i + 1) * d, i] = 1.0                       # row i of X
+        if pair == "qk":
+            A[n + i * d:n + (i + 1) * d, d + i] = 1.0       # row i of Y = k
+        else:
+            A[n + i:2 * n:d, d + i] = 1.0                   # column i of Y = o
+    col = 2 * d
+    for i in range(d):                                      # tangent directions, M = e_i e_j^T
+        for j in range(d):
+            A[i * d:(i + 1) * d, col] = X[j, :]             # row i of M X is row j of X
+            if pair == "qk":
+                A[n + j * d:n + (j + 1) * d, col] = -Y[i, :]        # row j of -M^T k is -row i of k
+            else:
+                A[n + j:2 * n:d, col] = -Y[:, i]                    # column j of -o M is -column i of o
+            col += 1
+    return A
+
+
+def cell(fn, name):
+    """a free variable of an installed closure (the projector's own nl_null, and nl_null's S)"""
+    return dict(zip(fn.__code__.co_freevars, (c.cell_contents for c in fn.__closure__)))[name]
+
+
+class DirectProj:
+    """P_inf at theta, block mu and full.  Local null span: the mean directions of lin_proj and the q/k, v/o symmetry tangents, block
+    diagonal, so local(a) = lin_proj(a) on every tensor except q, k, v, o, which get the dense pair solve (lin_proj's part of w1, w2
+    is their mean removal).  block(a): input and output masked to mu.  full(a): local(a), then theta_S by one Gram-Schmidt step
+    against t = local(theta_S) (exact for span(local) + span(theta_S); theta_S is null only up to eps_LN, THEORY 2.8).
+    The SVD is float64 on the CPU (E9R's arithmetic); only the kept left vectors move to the device."""
+    def __init__(self, th, keep, tag):
+        want = {"b%d.%s" % (b, s) for b in range(ys.NB) for s in ("q", "k", "v", "o", "w1", "w2")}
+        assert set(keep) == want, "block mu differs: %s" % sorted(set(keep) ^ want)
+        self.keep, self.tag = set(keep), tag
+        self.P6_mu = make_project(th, scale_term=False, keep=self.keep)      # installed, 6 rounds: record only
+        self.P6_full = make_project(th, scale_term=True)                     # installed, 6 rounds: record only
+        self.nl_mu, self.nl_full = cell(self.P6_mu, "nl_null"), cell(self.P6_full, "nl_null")
+        thc = {k: v.detach().to("cpu", F64) for k, v in th.items()}
+        self.U, self.stats, self.checks = {}, {}, {}
+        t0 = time.time()
+        for b in range(ys.NB):
+            for pair in ("qk", "vo"):
+                A = pair_columns(thc, b, pair)
+                U, S, _ = torch.linalg.svd(A, full_matrices=False)
+                smax = float(S[0])
+                kept = S > CUT * smax
+                self.U[(b, pair)] = U[:, kept].to(DEV)
+                st = {"columns": int(A.shape[1]), "kept": int(kept.sum()), "smallest_kept_over_max": float(S[kept].min()) / smax,
+                      "largest_cut_over_max": float(S[~kept].max()) / smax if bool((~kept).any()) else None}
+                self.stats["b%d.%s" % (b, pair)] = st
+                log("PINF %s b%d %s: columns %d rank kept %d smallest kept/max %.3g largest cut/max %s" % (
+                    tag, b, pair, st["columns"], st["kept"], st["smallest_kept_over_max"],
+                    "none" if st["largest_cut_over_max"] is None else "%.3g" % st["largest_cut_over_max"]))
+        thS = to64(th)
+        S_names = set(cell(self.nl_full, "S"))                               # make_project's own S
+        self.t = self.local(mask(thS, S_names))
+        self.tt = dot(self.t, self.t)
+        assert self.tt > 0, "theta_S lies in the local null span"
+        log("PINF %s: SVDs %.0f s | |local theta_S|/|theta_S| %.3g" % (tag, time.time() - t0, math.sqrt(self.tt) / norm(mask(thS, S_names))))
+
+    def local(self, a):
+        x = lin_proj(a)
+        for b in range(ys.NB):
+            for pair in ("qk", "vo"):
+                names = ["b%d.%s" % (b, s) for s in pair]
+                v = torch.cat([a[n].reshape(-1) for n in names])
+                U = self.U[(b, pair)]
+                v = v - U @ (U.T @ v)
+                m = a[names[0]].numel()
+                x[names[0]] = v[:m].reshape(a[names[0]].shape).clone()
+                x[names[1]] = v[m:].reshape(a[names[1]].shape).clone()
+        return x
+
+    def block(self, a):
+        return mask(self.local(mask(to64(a), self.keep)), self.keep)
+
+    def full(self, a):
+        y = self.local(to64(a))
+        return add(y, self.t, -dot(y, self.t) / self.tt)
+
+    def checked(self, name, a, full=False):
+        """x = P a with the contract's two residuals (N = the installed nl_null), the removed share and the record against 6 rounds"""
+        a = to64(a) if full else mask(to64(a), self.keep)
+        x = self.full(a) if full else self.block(a)
+        na, nx = norm(a), norm(x)
+        Nx = self.nl_full(x) if full else mask(self.nl_mu(x), self.keep)
+        res_lin, res_nl = norm(add(x, lin_proj(x), -1.0)) / na, norm(Nx) / na
+        removed = norm(add(a, x, -1.0)) / na
+        p6 = norm(add((self.P6_full if full else self.P6_mu)(a, rounds=6), x, -1.0)) / nx
+        ok = res_lin <= TOL_PROJ and res_nl <= TOL_PROJ                      # a NaN fails
+        self.checks[name] = {"projector": "full" if full else "block", "res_lin_proj": res_lin, "res_nl_null": res_nl, "ok": ok,
+                             "removed_share": removed, "record_P6a_minus_x_over_x": p6}
+        log("PROJ %s %-12s %-5s | removed |a-x|/|a| %.6g | res lin_proj %.3g nl_null %.3g (limit %g) %s | record |P6 a - x|/|x| %.6g"
+            % (self.tag, name, "full" if full else "block", removed, res_lin, res_nl, TOL_PROJ, "OK" if ok else "FAIL", p6))
+        if not ok:
+            why = "%s %s: lin_proj %.3g nl_null %.3g > %g" % (self.tag, name, res_lin, res_nl, TOL_PROJ)
+            print("PROJECTOR RESIDUAL: %s INVESTIGATE" % why, flush=True)
+            stop("PROJECTOR RESIDUAL", why + " INVESTIGATE; no number is read")
+            RES["projector_failed"] = {"at": why, "checks": self.checks}
+            raise ProjectorResidual(why)
+        return x
 
 
 # ------------------------------------------------------------------------------------------------ forms from forward-mode only
@@ -711,12 +838,11 @@ def readout2_state(k, X):
     names = set(mk)
     gD = to64(sg.big_grad({k_: v for k_, v in th.items()}, XD, YD))
     FL["F"] += 3 * N / ys.B
-    P_mu = make_project(th, scale_term=False, keep=names)
-    P_full = make_project(th, scale_term=True)
+    P = DirectProj(th, names, "%s k=%d" % (X, k))                 # contract rev 2.8 "Range projection": no rounds argument here
     m_mu = mask(m, names)
-    rhs_mu = P_mu(m_mu)
-    full_on_mu = mask(P_full(m_mu), names)
-    rhs_full, rhs_ref = P_full(m), P_full(gD)
+    rhs_mu = P.checked("P_mu m", m_mu)
+    full_on_mu = mask(P.checked("P_full m_mu", m_mu, full=True), names)
+    rhs_full, rhs_ref = P.checked("P_full m", m, full=True), P.checked("P_full g_D", gD, full=True)
     rec = {"optimizer": X, "k": k, "info": info, "labels": [LABEL, MEM_LABEL[X], G_LABEL, BLOCK_LABEL, ORDER1_LABEL, CG_LABEL],
            "H1": {"block_mu: |P_mu m - proj|/|P_mu m| (within-mu symmetry nulls; E9 restricted to the block)":
                       norm(add(m_mu, rhs_mu, -1)) / norm(m_mu),
@@ -727,7 +853,9 @@ def readout2_state(k, X):
                   "norm_projected_block_memory": norm(rhs_mu),
                   "note": "the projector removes the symmetry nulls only; a quarter's own data nulls are not removed, the CG gate "
                           "(true residual <= 0.1) catches a failure of (H1) on a quarter"},
-           "H2": {"block_rhs_norm": norm(rhs_mu), "full_rhs_norm": norm(rhs_full), "gD_norm": norm(rhs_ref)}}
+           "H2": {"block_rhs_norm": norm(rhs_mu), "full_rhs_norm": norm(rhs_full), "gD_norm": norm(rhs_ref)},
+           "projector": {"method": "direct solve (contract rev 2.8 'Range projection')", "cut": CUT, "tol": TOL_PROJ,
+                         "pairs": P.stats, "checks": P.checks}}
     u_mu = mask(u, names)
     q = N // 4
     qs, cg_q, uGu_q = [], [], []
@@ -932,8 +1060,11 @@ def main():
                 stop("REPLAY DOES NOT REPRODUCE", "150 -> 160 max |diff| %.3g > 1e-6" % dmax)
             RES["complete"] = True
         else:
-            run_measure()
-            RES["complete"] = True
+            try:
+                run_measure()
+                RES["complete"] = True
+            except ProjectorResidual:                                 # stop recorded and printed; complete stays False, rc 9
+                pass
     finally:
         RES["prov_end"] = provenance()
         if RES["prov_end"]["md5"] != RES["prov_start"]["md5"]:

@@ -1,5 +1,5 @@
 #!/bin/bash
-# D1 wrapper (contract active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md, md5 44052316d1a90c49f785e0e27568ba36; r27: pin only).
+# D1 wrapper (contract active/inbox/2026-12-14_0253_propose-next_active.md, md5 47f12e6d23eaf3ba08a34174cf138cb1; rev 2.9: pin, grep).
 # cam fix 3 (D1_code.md), built on run_d6.sh (3ff2f334): scoped provenance (SCOPE = bs_optimizer/bench + the pinned contract).
 # Launched by node/swarm/run_task.py D1 <label>: it re-checks the gate, holds the lane lock and runs check_repro.sh first, so this
 # wrapper asks for no runq.sh lock owner (contract RUN PLAN, "Code needed" (iii)). The command of each label is the contract's.
@@ -18,8 +18,8 @@ OUTD=${YOUT:?YOUT (new directory) required}
 P="${OUTD}_provenance.txt"
 [ -e "$P" ] && { echo "ABORT: $P exists"; exit 3; }
 mkdir -p "$(dirname "$OUTD")" || { echo "ABORT: cannot create $(dirname "$OUTD")"; exit 3; }   # r26c: parent of YOUT, the provenance file and the log
-CONMD5=44052316d1a90c49f785e0e27568ba36
-CONTRACT=bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md
+CONMD5=47f12e6d23eaf3ba08a34174cf138cb1
+CONTRACT=bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md
 IMG=nersc/pytorch:26.01.01
 MUONPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/muon/muon.py
 REPRO_LOG=${REPRO_LOG:-$(ls -t $SCRATCH/hn_logs/check_repro_*_$(hostname).log 2>/dev/null | head -1)}
@@ -71,7 +71,7 @@ export YDEV=${YDEV:-cuda} YLOSS YSEED YMODE YOUT
 unset YFORCE_NAN_RHO YPOOL_MD5 YN YNF YNA YCGIT YSNAPS PYTHONPATH          # no smoke switches or size overrides on a gated run
 timeout --signal=TERM --kill-after=30 50m shifter --image=$IMG python -u d1_scale.py > "${OUTD}.log" 2>&1
 RC=$?; echo "d1_scale.py $MODE exit $RC" | tee -a "$P"
-grep -E '(D1 (REPRO|SCALE|EHAT) OK|STOP|RULE|REPLAY|PROVENANCE|GPU max memory|POOL MD5|TF32 FLAGS|TF32 (True|False) [|] phase)' "${OUTD}.log" | tee -a "$P"   # TF32POOL M4: the POOL MD5 MISMATCH ... INVESTIGATE line reaches the run's log
+grep -E '(D1 (REPRO|SCALE|EHAT) OK|STOP|RULE|REPLAY|PROVENANCE|GPU max memory|POOL MD5|PROJECTOR RESIDUAL|TF32 FLAGS|TF32 (True|False) [|] phase)' "${OUTD}.log" | tee -a "$P"   # TF32POOL M4: the POOL MD5 MISMATCH ... INVESTIGATE line reaches the run's log
 END=$(prov)
 { echo "== END $(date -Is)"; echo "$END"; } >> "$P"
 provcmp | tee -a "$P"; [ ${PIPESTATUS[0]} -eq 0 ] || exit 5
