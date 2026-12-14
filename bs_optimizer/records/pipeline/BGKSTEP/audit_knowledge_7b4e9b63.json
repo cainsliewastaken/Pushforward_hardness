@@ -1,0 +1,16 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "7b4e9b6344804ae17bf3e20849637414",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:191",
+   "problem": "Wording: BGPRIOR's planned grid and alignment at MSE arm 2 k=100 (bgprior_grid_mse_a2, started during this audit, and bgprior_align_mse_a2) are at this contract's A1 t=100 state, one of bgkstep_mse_read_a1's states. Name them as shared products and print their values beside the label's, as for DF82 and DF97.",
+   "must": false
+  }
+ ],
+ "job": "20261214-123927_BGKSTEP_audit_403c",
+ "head": "c89d9a23",
+ "time": "2026-12-14T12:43:51",
+ "role": "knowledge"
+}
