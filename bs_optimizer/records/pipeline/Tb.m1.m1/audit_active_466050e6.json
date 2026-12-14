@@ -1,0 +1,36 @@
+{
+ "task": "Tb.m1.m1",
+ "contract_md5": "466050e6e8844ac5caae567ca18f823f",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:77",
+   "problem": "The line to merge into THEORY drops item 1's conditions (m.y0 > 0 and Pm = y0) and calls the set a half-space; with the constraint it is y0(y0.x)/(m.y0) plus {0} or an open half of the hyperplane orthogonal to m.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:36",
+   "problem": "'The gap between u_mu and w_mu is set by how x's content is spread over s_i' is stronger than the identity: T(x) also depends on x's own singular vectors, and K depends on G.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:42",
+   "problem": "The 'information' row for the matrix group does not license Theorem 4.9(5) or 4.13(2) for the Newton-Schulz map, which is not linear; the knowledge entry should also carry 'post hoc'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:74",
+   "problem": "No decision reads the run's q values; they are to be cited as description only.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:55",
+   "problem": "The pooled q_e has no formula: the pooled q_z formula carries no h or per-tensor scale weight.",
+   "must": false
+  }
+ ],
+ "job": "20261214-110655_Tb.m1.m1_audit_2730",
+ "head": "4410ae01",
+ "time": "2026-12-14T11:15:39",
+ "role": "active"
+}
