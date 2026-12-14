@@ -27,3 +27,27 @@ VERDICT: BLOCK (2 musts, 3 shoulds).
 - S1: L48 rule 1 comes before rule 2, so an unresolved S hides "direction moved" even when |grad_F . a_perp| > |alpha|/2 is resolved, which needs no S. Run rule 2 first, with SE on grad_F . a_perp.
 - S2: L50 names a term by X/S > 1/2 from point values; only S and H0 carry SEs (L42). N, C, R can be large and cancel, and F's noise in H0 can exceed S/2. Print paired per-sequence SEs for H0, Q, N, C, R and read "several" where X/S - 1/2 is within 2 SE.
 - S3: L82 gives no flop count for the replay and read.
+
+## Re-audit of the revision (job 20261214-062413_BGPRIOR.u1_audit_344b, HEAD c46e8854)
+
+CONTRACT: bs_optimizer/theory/inbox/BGPRIOR.u1.md md5 cce31e4340f71723efc4390de8672ee5
+DECISION: what made the sign of α (DF82): the previous step's scale (slope estimate, curvature estimate, order) or the direction G̃⁺m⁻ having moved away from the previous step
+QUOTE: bs_optimizer/CHARTER.md | Per-step causes first; path effects last
+
+VERDICT: PASS (no musts).
+
+## Earlier musts
+- M1 (R-H0b): closed. L19 cites res[0].info.steps_log; capped = 0 and eta = eta_star > 0 at the five previous steps, as read in the two JSONs. The cap is out of the decision (L12) and of the outcomes (L56); K stays as a code check (L32-L33, L67). The cap prediction is gone.
+- M2 (R-H5): closed. Needed? has a products line (L20-L24). Lookups (L93-L99) has fact labels, ASSETS rows, produced paths and contents, tried-before and movement history. The ASSETS line numbers match the committed file; the working tree's uncommitted extra row shifts them by one.
+- closed 1-3 and knowledge 1-2: answered. CR56.r1 is named; active/inbox/2026-12-14_CR56.r1.md L38 reuses bso_BGPRIOR_u1/states_ce when SAVE OK holds, as L25 says.
+
+## Checked again
+- Identities 1 and 2 hold. "linked" (|grad_F . a_perp| <= |alpha|/2) gives -cS the sign of alpha and a size within a factor 2 of it.
+- bench/bestgain_save.py unchanged can save k = 59, 99, 299: a step that is not a multiple of xchi prints a NOTE only (L125-L126). bench/oh1.py md5 is d627076d, as the saver expects.
+- eta over the replayed steps: -0.0039 to 0.023 (arm 1), 0 to 0.038 (arm 2), as L39 says.
+- R-H00 pass, R-H0a-c pass, R-H5 pass, R-H6 pass, R-H10 pass (no allocation), R-H13 pass (check_repro, L82), R-H14 pass (no loop).
+
+## Left as shoulds (not blocking; for the code stage and the closure)
+- Rule 2 needs no S: print grad_F . a_perp with its SE at every state, including those read "end slope unresolved" by rule 1.
+- Print paired per-sequence SEs for H0, Q, N, C, R beside the point values used to name a term.
+- The fact should also name the code commit (R-H12). Identity 1's term name R collides with the region R (R-S1).
