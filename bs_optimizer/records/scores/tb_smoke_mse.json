@@ -3,7 +3,7 @@
  "predictions": [
   {
    "id": "Tb_theory.md:L237-replay",
-   "quantity": "max |replay - MF3-MSE| held-out value at steps 10, 20 (and saved states)",
+   "quantity": "max |replay - MF3-MSE| held-out value at steps 10, 20 and saved states",
    "predicted": "0.0 (90%)",
    "measured": "0.0",
    "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:55",
@@ -29,26 +29,26 @@
    "id": "Tb_theory.md:L237-rays",
    "quantity": "at least one restricted ray unconverged at 250 iterations",
    "predicted": "yes (80%)",
-   "measured": "no: r_mu and r_a both converged (order-1 decrease change about 8% and 7%, limit 20%)",
+   "measured": "no: r_mu and r_a both converged (relative residuals 0.0147 and 0.0083; order-1 decrease up about 8% and 7% from iteration 64 to 250)",
    "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:70",
    "hit": false,
    "miss": {
     "action": "no_task",
-    "reason": "A fact-based forecast about CG at smoke size (D = 64), carried from the CE smoke to the squared-error operator; no theory statement or decision rests on it, and the already planned tb_mse run prints the same convergence readout at full size."
+    "reason": "A fact-based forecast about CG at smoke size, carried from the CE smoke to the squared-error operator. No theory statement or decision rests on this smoke reading, and the planned tb_mse run prints the same convergence readout at full size."
    }
   },
   {
    "id": "Tb_theory.md:L237-s1",
    "quantity": "Muon's s = 1 step outside {rho_32 > 1} at k = 150",
-   "predicted": "outside with probability 40% (so inside is the more likely)",
-   "measured": "inside: s = 1 inside the estimate for d, d_mu, d_a (rho32 along d 2.705)",
+   "predicted": "outside with probability 40% (inside the more likely)",
+   "measured": "inside for d, d_mu, d_a (rho32 2.705, 3.453, 5.475)",
    "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:70",
    "hit": true
   }
  ],
  "contradicts": [],
- "job": "20261214-021632_NONE_score_judgement_9a41",
+ "job": "20261214-021632_NONE_score_judgement_6ff6",
  "head": "9b6b2b7",
- "time": "2026-12-14T02:20:43",
+ "time": "2026-12-14T02:22:38",
  "task": "NONE"
 }
