@@ -1,0 +1,21 @@
+{
+ "task": "E9R.u1.u3",
+ "contract_md5": "1533150c7000faec1335cea30dbbb8b3",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u3.md:44",
+   "problem": "'No property of the preconditioner's eigenbasis enters the ratio' is false. rho_S is the RMS of an elementwise m/sqrt(v) quotient formed in SOAP's eigenbasis; rotating back preserves that quotient's norm, but the quotient depends on the basis (g=(2,\u00b11) alternating: rho^2 0.5 in the identity basis, 0.8 at 45 degrees). Minimal fix: say the basis enters rho_S and only the norm is preserved on rotating back; keep the result 'neither'.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u3.md:66",
+   "problem": "'Tried before: none found' should name the nearest work (E9R.u1.m1 L72, Tb.u5, Tb.u1.u1's SOAP step length, D4.m1.u1.u3), none of which holds this split; Lookups also lacks the movement-history line (new task, no moves).",
+   "must": false
+  }
+ ],
+ "job": "20261214-120833_E9R.u1.u3_audit_2c3c",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:21:43",
+ "role": "closed"
+}
