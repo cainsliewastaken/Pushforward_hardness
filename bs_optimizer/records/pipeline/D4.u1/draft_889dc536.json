@@ -1,0 +1,45 @@
+{
+ "task": "D4.u1",
+ "contract": "bs_optimizer/theory/inbox/D4.u1.md",
+ "decision": {
+  "next": "the step scale at which the next memory-gain design steps and at which gains are compared (D4.m1 included): the mean direction's line scale c*, or the batch step's own line scale (Proposition 5.10's s*)",
+  "precision": "the identity is exact; the decision needs signs and a factor of 2 in the ratio of the two scales",
+  "effort": "small",
+  "effort_why": "algebra on numbers already printed and saved; one theory statement and one fact submission; no compute",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "answered",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:485",
+    "bs_optimizer/theory/THEORY.md:489",
+    "bs_optimizer/theory/THEORY.md:621"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF63.md:12",
+    "bs_optimizer/knowledge/facts/DF63.md:21"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20",
+    "bs_optimizer/closed/INDEX.md:22"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "job": "20261214-012954_D4.u1_draft_7228",
+ "head": "fece3d0",
+ "time": "2026-12-14T01:36:44",
+ "role": "theory"
+}
