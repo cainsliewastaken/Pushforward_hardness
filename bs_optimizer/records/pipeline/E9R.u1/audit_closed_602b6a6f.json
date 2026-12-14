@@ -1,0 +1,21 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "602b6a6fc298360da4038cc6582ca912",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:67",
+   "problem": "Lookups has no 'tried before', 'movement history' or 'facts and assets it will produce' line (WORKER_GUIDE \u00a74), and the R-H0c line (L14) names no entry. Add: OH2/OH3 (on hold, neither met nor addressed), P7i2 and DF62 consulted; no movement history; produces one fact, a run row and the saved per-call weights and mu-block gradients of both arms.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:8",
+   "problem": "End states (b) and (c) rest on one seed: say they set what this contract logs and close nothing (CHARTER \u00a78), and that after a failed Verification check the why stays open with a follow-up.",
+   "must": false
+  }
+ ],
+ "job": "20261214-024302_E9R.u1_audit_2ae4",
+ "head": "13edff0",
+ "time": "2026-12-14T02:48:21",
+ "role": "closed"
+}
