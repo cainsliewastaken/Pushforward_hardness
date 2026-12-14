@@ -96,3 +96,33 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.m
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | State saves at t = 10…100: θ, m⁻, SOAP basis, λ̂, the ppool window, the ĝ vector.
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Rev 7 text (file name rev5), knowledge row (knowledge dispatcher fork, job 20261214-021229_BGPRIOR_audit_1bca)
+HEAD: 81603f4
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 bbc3b64b42d115c7479290bc46b3a74a (md5sum checked)
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+RULINGS: (those the knowledge items touch)
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: every reading is one step at a saved state.
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set (at 0.999 ρ̂₃₂)", never "inside R".
+
+### R-H0b (first): PARTLY_MEASURED
+Searched: the change from rev 6 (git diff 70eb02b HEAD); INDEX.md and ASSETS.md changes since 7035dd9; no bso_BGPRIOR or bso_BGKSTEP folder in $SCRATCH/hn_logs; BGKSTEP md5 still 55ef2ec739538258f8c085840047cfff. Rev 7 changes only which g the U CHECK uses and where the two checks gate; it adds no measurement, state or product. The last row's R-H0b stands.
+
+### Rev 6 → rev 7 changes, knowledge items
+- U CHECK with the saved g: agrees with the producing code (bestgain_save.py L205–L209; bestgain_grid.py L166, L172–L178). The grid's "ghat" point at a const arm is w, as rev 7 now says.
+- "u max |diff| 0" on the GPU: confirmed, $SCRATCH/hn_logs/bso_BESTGAIN/states_ce_wrap/save_a2.log L8, L10.
+- W3 (wording, R-H12): the CPU mismatch "2.9e-4 to 4.7e-4 relative" (L97, CHANGES rev 6 → rev 7 item 2) names no script, log or commit ("seconds-long CPU read"). It gates nothing: GPU checks keep 1e-6 and CPU smokes print readouts. Add the script or log path, or "script not saved; commit not recorded".
+
+### Row
+- R-H0b+ PASS: no measured value in knowledge/ contradicts a quantity the design estimates.
+- R-H2 PASS. R-H11 PASS: seed 5, one bench, 8 batches, preliminary.
+- R-H12 PASS, wording: W3 above; W2 of the earlier rows still open (the reused grid numbers carry file md5s, not DF1, DF2 or commits 041337e, 2b86be8).
+- R-H14 PASS. R-H15 PASS: SUMMARY's R14 bullet records the per-state part as COVERED: BGPRIOR.
+- R-S1, R-S2 PASS.
+- Wording, still open: Lookups lists no facts or assets the run will produce (WORKER_GUIDE §4).
+- Upkeep on the knowledge side, not a contract finding: the ASSETS planned rows for BGPRIOR still name rev 4 and lack bgprior_align_mse_a2 and the line-optimum readout.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | U CHECK and SCALE CHECK stop a run only on the GPU
+R-H0b: PARTLY_MEASURED
+ROW: PASS
