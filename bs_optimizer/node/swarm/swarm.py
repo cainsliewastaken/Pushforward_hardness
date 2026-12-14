@@ -91,6 +91,10 @@ def main(argv):
         if bad:
             return refuse("done: %s not open coordinator items (OWNER items take 'swarm answer')" % sorted(bad))
         C.close_items(lambda it: it.get("n") in ns, a[1], None, "coordinator")
+        import jobq as _Q
+        for k in ns:
+            if q[k]["kind"] == "loop":
+                _Q.loop_clear(q[k]["key"].split("|loop:", 1)[-1])
         print("DONE %s" % sorted(ns))
         return 0
     if cmd == "status":

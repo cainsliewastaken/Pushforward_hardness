@@ -464,10 +464,25 @@ def role_has_work(role, seen_all):
     return False
 
 
-def changed_since(t0):
-    """A qualifying change since t0: a bs_optimizer/ commit other than generated records, a new owner prompt, a fired
-    TRIGGER (a new fact is a knowledge commit)."""
-    log = C.git("log", "--since=@%d" % int(t0), "--name-only", "--format=@@%ct", "--", "bs_optimizer", check=False)
+def role_inputs(role):
+    """What a role's propose_next reads: its expert's files, its own and its proposal directory, and the knowledge
+    index (a new result is indexed there)."""
+    sd = os.path.basename(C.bso())
+    out = ["%s/%s/" % (sd, role), "%s/%s/" % (sd, PROPOSE_DIR.get(role, role)), "%s/knowledge/INDEX.md" % sd]
+    try:
+        import experts
+        out += experts.role_files(role)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def changed_since(t0, role=None):
+    """A qualifying change since t0: a commit other than generated records to what the role reads (role_inputs; any
+    bs_optimizer/ file when no role is given), a new owner prompt, a fired TRIGGER.  2026-12-14: with any bs_optimizer/
+    commit counting, the code role answered NOTHING 28 times (the swarm commits every few minutes)."""
+    scope = role_inputs(role) if role else ["bs_optimizer"]
+    log = C.git("log", "--since=@%d" % int(t0), "--name-only", "--format=@@%ct", "--", *scope, check=False)
     for blk in log.split("@@")[1:]:
         ls = blk.split("\n")
         files = [x for x in ls[1:] if x.strip()]
@@ -503,7 +518,7 @@ def src_propose(s, seen):
         if role_has_work(role, seen):
             continue
         last = ps.get(role)
-        if last and last.get("nothing") and not changed_since(last["start"]):
+        if last and last.get("nothing") and not changed_since(last["start"], role):
             continue
         fn = "bs_optimizer/%s/%s_propose-next_%s.md" % (PROPOSE_DIR[role], time.strftime("%Y-%m-%d_%H%M", time.localtime(C.now())), role)
         j = Q.make(role, "propose_next", source="propose_next:%s:%d" % (role, int(C.now())),

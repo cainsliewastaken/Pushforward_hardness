@@ -258,6 +258,11 @@ def apply(job, rec):
             dm = file_md5(rec["dir"].rstrip("/") + "/MD5SUMS")
             t["code_dir"] = rec["dir"]
             t["install_map"] = rec["install"]
+            # 2026-12-14: BGPRIOR.u2 ran 21 code rounds that each restaged the refused code unchanged (diff ff6d5986);
+            # every round met 'code_failed == diff_md5' and queued the next.  Restages are counted; see rows()
+            same = dm == t.get("code_failed")
+            t["code_restaged"] = (t.get("code_restaged", 0) if t.get("restaged_md5") == t["md5"] else 0) + 1 if same else 0
+            t["restaged_md5"] = t["md5"]
             K.apply(t, _ev("code", diff_md5=dm, src=job["id"]))
             t["next"] = "code review of %s (%s)" % (rec["dir"], dm[:8])
             name = "code_%s" % dm[:8]
@@ -322,14 +327,30 @@ def code_round(t):
     return 1 + sum(1 for h in t.get("history", []) if h.get("ev") == "code")
 
 
+RESTAGE_MAX = 2      # code rounds that restage the refused code unchanged before the contract's author is asked
+
+
 def code_job(t):
     n = code_round(t)
     d = "held/%s/code_r%02d/" % (t["id"], n)
     fix = "; ".join("%s %s: %s" % (f["id"], f["source"], f["problem"]) for f in t.get("code_findings", []) if f.get("must")) \
         if t.get("code_failed") else ""
+    if fix and t.get("code_restaged"):
+        fix = ("The last round staged the refused code unchanged (md5 %s). Change the code to answer each finding; if a "
+               "finding cannot be met under the signed contract, say which and why in your reply. " % t["code_failed"][:8]) + fix
     return Q.make("code", "code", task=t["id"], source="records:code:%s:%s:r%d" % (t["id"], t["md5"], n),
                   fields={"target": d, "dir_abs": os.path.join(C.held(), d[len("held/"):]), "contract": t["contract"],
                           "fix": fix[:3000] or "-"}, write=[d])
+
+
+def restaged_job(t):
+    """The code author restaged the refused code RESTAGE_MAX times: the review's findings go to the contract's author."""
+    fs = "; ".join("%s %s: %s" % (f["id"], f["source"], f["problem"]) for f in t.get("code_findings", []) if f.get("must"))
+    why = ("the code review refused code %s and the code author staged it unchanged %d times, so the findings are not met "
+           "under this contract: revise the contract so that the code can meet them (or so that they no longer apply, "
+           "with the reason). Findings: %s" % (t["code_failed"][:8], t.get("code_restaged", 0), fs or "-"))
+    return Q.make(author(t), "revise", task=t["id"], source="records:restaged:%s:%s:%s" % (t["id"], t["code_failed"], t["md5"]),
+                  fields={"target": t["contract"], "md5": t["md5"], "block": why[:3500], "musts": "[]"}, write=[t["contract"]])
 
 
 def review_job(t):
@@ -387,7 +408,12 @@ def rows(out, by_src):
         if st == "AUDITED" and t.get("block") and "records:revise:%s:%s" % (tid, t["md5"]) not in by_src:
             out.append((author(t), "PIPE-revise-%s" % tid, "task %s: blocked audits of %s and no revise job" % (tid, t["md5"][:8]),
                         t["contract"]))
-        if t.get("code") and (st == "SIGNED" or (st == "CODE" and t.get("code_failed") == t.get("diff_md5"))) and \
+        if st == "CODE" and t.get("code_failed") and t.get("code_failed") == t.get("diff_md5") and \
+                t.get("code_restaged", 0) >= RESTAGE_MAX and "records:restaged:%s:%s:%s" % (tid, t["code_failed"], t["md5"]) not in by_src:
+            out.append((author(t), "PIPE-restaged-%s" % tid, "task %s: code %s refused and restaged unchanged %d times" %
+                        (tid, t["code_failed"][:8], t["code_restaged"]), t["contract"]))
+        if t.get("code") and (st == "SIGNED" or (st == "CODE" and t.get("code_failed") == t.get("diff_md5")
+                                                  and t.get("code_restaged", 0) < RESTAGE_MAX)) and \
                 "records:code:%s:%s:r%d" % (tid, t["md5"], code_round(t)) not in by_src:
             out.append(("code", "PIPE-code-%s" % tid, "task %s: %s and no code job" %
                         (tid, "signed" if st == "SIGNED" else "code review failed"), t["contract"]))
@@ -414,6 +440,9 @@ def job_for_debt(did):
     if did.startswith("PIPE-stopped-"):
         t = K.load(did[len("PIPE-stopped-"):])
         return stopped_job(t) if t and t.get("stopped") else None
+    if did.startswith("PIPE-restaged-"):
+        t = K.load(did[len("PIPE-restaged-"):])
+        return restaged_job(t) if t and t.get("code_restaged", 0) >= RESTAGE_MAX else None
     if did.startswith("PIPE-runs-"):
         t = K.load(did[len("PIPE-runs-"):])
         return runs_job(t) if t and t.get("md5") else None

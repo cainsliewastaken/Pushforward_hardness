@@ -9,6 +9,8 @@ the job in failed/ with the reason.  Text is a per-kind template filled from `fi
 Usage: jobq.py --help | --selftest | list [--role R] [--state S] | show <id>
 """
 import fnmatch
+import hashlib
+import json
 import os
 import random
 import re
@@ -359,10 +361,107 @@ def log(ev):
     C.append_jsonl(C.p("jobs.jsonl"), ev)
 
 
+# ---------------- loop guard (2026-12-14) ----------------
+# Owner: "this is a genuine problem. there used to be loop detection in the old, llm based version of the swarm. We need
+# a new method to do this."  A job is looping when the same work (role, kind, task and its source with round counters,
+# hashes and times blanked) is queued again from the same state (its task's state fields and the content of what it
+# would write) LOOP_N times in a row.  The next one is refused and the coordinator gets one 'loop' item; the guard
+# lifts by itself when the state changes, or when the coordinator closes the item ('swarm done').
+LOOP_N = 3
+LOOP_EXEMPT = ("update", "expert_init", "calib_answer", "expert_grade", "calib_review", "calib_case")
+TASK_FP_FIELDS = ("state", "md5", "diff_md5", "code_failed", "code_pass", "passed", "verdicts", "block", "plan", "runs",
+                  "stopped", "installed", "merge_pending", "contract_pending")
+
+
+LOOP_VOLATILE = ("head",)
+
+
+def _norm(s):
+    s = re.sub(r"\b[0-9a-f]{7,40}\b", "#", str(s))
+    return re.sub(r"\d{5,}", "#", re.sub(r"([:_]r)\d+\b", r"\1#", s))
+
+
+def loop_key(job):
+    """role|kind|task|source, plus a digest of the fields (the work asked for), round numbers, hashes and times blanked."""
+    f = {k: _norm(v) for k, v in (job.get("fields") or {}).items() if k not in LOOP_VOLATILE}
+    fd = hashlib.md5(json.dumps(f, sort_keys=True).encode()).hexdigest()[:8]
+    return "%s|%s|%s|%s|%s" % (job.get("role"), job.get("kind"), job.get("task"), _norm(job.get("source", "")), fd)
+
+
+def _wpath(w):
+    return os.path.join(C.held(), w[len("held/"):]) if w.startswith("held/") else os.path.join(C.repo(), w)
+
+
+def _content_md5(h, path, depth=0):
+    if os.path.isfile(path):
+        h.update(path.encode())
+        if os.path.getsize(path) <= (8 << 20):
+            h.update(C.md5_file(path).encode())
+        else:
+            h.update(str(os.path.getsize(path)).encode())
+    elif os.path.isdir(path) and depth < 4:
+        for n in sorted(os.listdir(path))[:500]:
+            _content_md5(h, os.path.join(path, n), depth + 1)
+
+
+def state_fp(job):
+    """md5 of the job's task state fields and of the content of its write paths (repo or held/)."""
+    h = hashlib.md5()
+    t = C.read_json(C.p("tasks", "%s.json" % job.get("task")), None) if job.get("task") not in (None, "NONE") else None
+    if isinstance(t, dict):
+        h.update(json.dumps({k: t.get(k) for k in TASK_FP_FIELDS}, sort_keys=True, default=str).encode())
+    for w in sorted(job.get("write") or []):
+        h.update(b"|" + _norm(w).encode())
+        _content_md5(h, _wpath(w))
+    return h.hexdigest()
+
+
+def loop_check(job):
+    """None, or the reason the job is refused as a loop.  Records every enqueue's state in SW/loops.json."""
+    if job.get("kind") in LOOP_EXEMPT:
+        return None
+    # the state says something only for a task's job or when everything it writes exists: a job writing a new file
+    # (propose_next's timestamped note) has no state to compare
+    if job.get("task") in (None, "NONE") and not all(os.path.exists(_wpath(w)) for w in job.get("write") or []):
+        return None
+    key, fp = loop_key(job), state_fp(job)
+    L = C.read_json(C.p("loops.json"), {}) or {}
+    e = L.get(key) or {}
+    n = e.get("n", 0) + 1 if e.get("fp") == fp else 1
+    if n > LOOP_N and e.get("cleared") != fp:
+        if e.get("flagged") != fp:
+            e["flagged"] = fp
+            L[key] = e
+            C.write_json(C.p("loops.json"), L)
+            C.owner_item("loop", "LOOP %s: queued %d times from the same state (task fields and write contents unchanged; "
+                         "last jobs %s). Refused until the state changes; find why its source keeps queuing it, then "
+                         "'swarm done <n>' lifts the guard" % (key, n - 1, ", ".join(e.get("jobs", [])[-3:])), "loop:%s" % key)
+            return "loop: %s queued %d times from the same state" % (key, n - 1)
+        return "loop (flagged): %s" % key
+    L[key] = {"fp": fp, "n": n, "time": C.now(), "cleared": e.get("cleared"),
+              "jobs": (e.get("jobs", []) if e.get("fp") == fp else [])[-4:] + [job.get("id")]}
+    C.write_json(C.p("loops.json"), L)
+    return None
+
+
+def loop_clear(key):
+    """The coordinator closed the loop item: the current state may queue again (once more past LOOP_N)."""
+    L = C.read_json(C.p("loops.json"), {}) or {}
+    if key in L:
+        L[key]["cleared"] = L[key].get("fp")
+        L[key]["n"] = 0
+        C.write_json(C.p("loops.json"), L)
+
+
 def enqueue(job):
     """Validate and put the job in pending/ (or failed/ with the reason).  Returns (ok, reason)."""
     C.ensure_dirs()
     why = check(job)
+    if not why and isinstance(job, dict):
+        lw = loop_check(job)
+        if lw and lw.startswith("loop (flagged)"):
+            return False, lw          # already reported: no failed record per attempt
+        why = lw
     role = job.get("role") if isinstance(job, dict) and job.get("role") in C.ROLES else "coordinator"
     jid = job.get("id") if isinstance(job, dict) and isinstance(job.get("id"), str) and "/" not in job.get("id") else \
         "%s_NONE_refused_%04x" % (time.strftime("%Y%m%d-%H%M%S"), random.getrandbits(16))

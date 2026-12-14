@@ -82,4 +82,32 @@ _r = Q.render("followup", {"role": "theory", "head": "h", "item": "I1", "why": "
 T.ok("please check Y at L3" in _r, "a followup prompt carries the request text (quote)")
 T.ok("FOLLOW-UP: <task id> -> answered:" in Q.render("followup", {"role": "theory", "head": "h", "item": "I", "why": "w", "target": "x.md"}),
      "the followup prompt states the FOLLOW-UP line format (OH4 ce5e held twice)")
+# loop guard (2026-12-14): same work from the same state LOOP_N times in a row -> the next is refused, one 'loop' item
+import json as _json
+C.write_json(C.p("tasks", "LP.json"), {"id": "LP", "state": "CODE", "md5": "m1", "diff_md5": "d1", "code_failed": "d1"})
+def _code(r):
+    return Q.make("code", "code", task="LP", source="records:code:LP:%s:r%d" % ("a" * 32, r),
+                  fields={"target": "held/LP/code_r%02d/" % r, "dir_abs": "/h/LP/code_r%02d/" % r, "contract": "c.md", "fix": "f1", "head": "h%d" % r}, write=["held/LP/code_r%02d/" % r])
+T.ok(Q.loop_key(_code(2)) == Q.loop_key(_code(7)), "loop key blanks round numbers and hashes")
+_res = [Q.enqueue(_code(r)) for r in range(1, Q.LOOP_N + 2)]
+T.ok(all(x[0] for x in _res[:Q.LOOP_N]) and not _res[Q.LOOP_N][0] and _res[Q.LOOP_N][1].startswith("loop:"),
+     "loop: %d queued, the next refused (%s)" % (Q.LOOP_N, _res[Q.LOOP_N][1]))
+_it = [i for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if i["kind"] == "loop"]
+T.ok(len(_it) == 1 and "LP" in _it[0]["text"], "one coordinator 'loop' item")
+_nf = len(Q.jobs("code", "failed"))
+_r = Q.enqueue(_code(9))
+T.ok(not _r[0] and len(Q.jobs("code", "failed")) == _nf and len([i for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if i["kind"] == "loop"]) == 1,
+     "a flagged loop is refused quietly (no failed record, no second item)")
+C.write_json(C.p("tasks", "LP.json"), {"id": "LP", "state": "CODE", "md5": "m1", "diff_md5": "d2", "code_failed": "d1"})
+T.ok(Q.enqueue(_code(10))[0], "a changed task state lifts the guard")
+C.write_json(C.p("tasks", "LP.json"), {"id": "LP", "state": "CODE", "md5": "m1", "diff_md5": "d1", "code_failed": "d1"})
+_ = [Q.enqueue(_code(r)) for r in range(11, 11 + Q.LOOP_N + 1)]
+Q.loop_clear(Q.loop_key(_code(1)))
+T.ok(Q.enqueue(_code(20))[0], "loop_clear (swarm done on the item) lets the same state queue again")
+_d = {"x": "1"}
+_np = [Q.enqueue(Q.make("code", "propose_next", source="propose_next:code:%d" % (1797000000 + i), fields={"items": "none"},
+                        write=["bs_optimizer/active/inbox/2026-12-14_%04d_propose-next_code.md" % i])) for i in range(6)]
+T.ok(all(x[0] for x in _np), "a no-task job writing a new file is never flagged (no state to compare)")
+T.ok(all(Q.enqueue(Q.make("theory", "update", source="rulefile:%07x" % i, fields={"head": "h", "files": "a", "expert": "e"}))[0] for i in range(6)),
+     "update jobs are exempt")
 sys.exit(T.done())

@@ -170,6 +170,8 @@ time.sleep(1.1)
 S.cycle(); T.ok(not [j for j in Q.jobs("theory", "pending") if j["kind"] == "propose_next"], "NOTHING -> no requeue without a change")
 open(os.path.join(R, "bs_optimizer/STATUS.json"), "w").write('{"directions": [1]}\n'); _env.commit("generated only")
 S.cycle(); T.ok(not [j for j in Q.jobs("theory", "pending") if j["kind"] == "propose_next"], "a generated-record commit does not re-arm")
+_env.commit("other role", bs_optimizer__closed__other_md="x\n")
+S.cycle(); T.ok(not [j for j in Q.jobs("theory", "pending") if j["kind"] == "propose_next"], "a commit to another role's files does not re-arm (2026-12-14)")
 _env.commit("real", bs_optimizer__theory__new_md="x\n")
 S.cycle(); T.ok(len([j for j in Q.jobs("theory", "pending") if j["kind"] == "propose_next"]) == 1, "a qualifying commit re-arms")
 ac = [j for j in Q.jobs("active", "pending") if j["kind"] == "propose_next"][0]
