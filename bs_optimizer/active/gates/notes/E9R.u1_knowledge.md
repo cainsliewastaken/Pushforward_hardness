@@ -107,3 +107,38 @@ DF66 is still the only fact with the quantity ("Open" in DF66); the facts added 
 ## Owed in the knowledge directory (not contract findings)
 - knowledge/SUMMARY.md's DF66 share bullet ends REQUESTED: the request file; it should end COVERED: E9R.u1 once the task is open.
 - A planned ASSETS.md row for e9ru1_mem when the contract is approved.
+
+# E9R.u1: knowledge delta audit of revision 1, written after run e9ru1_mem (dispatcher fork, job 20261214-115709_E9R.u1_audit_cd7e, HEAD 99422f7b)
+Contract: bs_optimizer/theory/inbox/E9R.u1.md, contract_md5 c8a1ba696a591cffafefd4a74ee1b36e (md5sum checked), diffed against 7b152119 (5ecdc163..f8447f7f). No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding; four non-must)
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | **End state (b): several factors, Γ and C_n.** The nearest carry line is more than 0.09 in the logarithm away
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed.
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: the reading splits a stored memory's removed share only.
+
+## First item, R-H0b: MEASURED, answered correctly (PASS)
+DF103 holds every factor for both arms at θ_150 and θ_500 and reads no end state; no fact reads one. No further run is asked, and none is needed: the reading is arithmetic on DF103's saved factors.
+
+## Numbers checked (login-node CPU, seconds; read only; the few-line check scripts were not kept)
+- Factor table, gaps, δ/Δ and end state recomputed from DF103's factors: agree, except 1/C_g at θ_150 (finding 1). Γ and C_n carry at both states, λ at θ_150 only.
+- From replay_soap.pt and the saved m: Σc_t g_t against the replay's own memory 0.00203 / 0.00209; that memory against the saved m 0.00022 / 0.00021; β1 = 0.89 or 0.91 gives 0.080–0.087; weights against gradients one call off give 0.45–0.50. All agree.
+- smoke_r02.log L28, L62: 2.96e-06, 3.03e-06. DF66's and DF103's cited lines hold what the contract says.
+
+## Items
+- R-H0p PASS: the change of Verification 2 and 6 after the run is stated as such; the identity, thresholds, order of end states and predictions are unchanged.
+- R-H2 PASS: the split quantity is stated as that of Σc_t g_t, with its distance from SOAP's saved m; the TF32 attribution is labelled as not isolated.
+- R-H11 PASS (1 seed, preliminary). R-H12 PASS: results.json and replay_soap.pt by md5; the commit is in DF103. R-H14 PASS: no move.
+- R-H15 PASS for the contract. R-S1, R-S2 PASS.
+
+## Findings (non-must)
+1. 1/C_g at θ_150 is ln(4.69531/15.8005) = −1.213, not −1.214 (with −1.213 the row sums to the gap 0.597).
+2. "SOAP's λ is not saved" and "per-call weights ... no saved output has them" are out of date: DF103 has λ_SOAP (0.898646, 0.907465) and ASSETS.md has replay_soap.pt, replay_muon.pt and results.json.
+3. Lookups: DF103, the source of the reading, and the run's products are not listed.
+4. End state (b) names Γ and C_n, and no task or request asks what sets either (a Γ why-request was written outside its job's write set by 20261214-114728_E9R.u1.u3_draft_31df and quarantined). File it through a proper job.
+
+## Owed in the knowledge directory (not contract findings)
+- DF103, its INDEX line and the knowledge/SUMMARY.md share bullet still say no end state: once this revision is signed they record end state (b), Γ and C_n, with "Verification 2 changed after the run".
+- The same bullet still ends REQUESTED; it should end COVERED by the open task for Γ and C_n, when one exists.
