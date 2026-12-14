@@ -169,9 +169,12 @@ def main(argv):
             # mins"); the prompt must contain every role name verbatim.
             model = arg(a, "--model")
             roles = [x for x in a if not x.startswith("--")]
+            words = roles
+            if roles == ["all"]:            # owner 2026-12-13 "Make the experts": every role, bound to the word "experts"
+                roles, words = list(C.ROLES), ["experts"]
             if not roles or any(r not in C.ROLES for r in roles):
-                return refuse("make-expert wants one or more roles in %s" % (C.ROLES,))
-            O.bind(n, roles, what="make-expert %s" % " ".join(roles))
+                return refuse("make-expert wants 'all' or one or more roles in %s" % (C.ROLES,))
+            O.bind(n, words, what="make-expert %s" % " ".join(roles))
             import experts
             bad = 0
             for role in roles:
