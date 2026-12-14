@@ -45,3 +45,43 @@ QUOTE: bs_optimizer/knowledge/facts/F14.md | the milder pair has no stall
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
 VERDICT: BLOCK (K1)
+
+# A4 rev 3: knowledge audit (knowledge role, dispatcher fork, job 20261214-005406_A4_audit_ad08)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md md5 99d6c46e1b8527c0c71816295ccb5bc9
+HEAD: 9dcdfb5
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the §10.7 carry is called a truncation; no partial sum is read as a result.
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: end-loss shares and stall readings are read as measurements, not as theory.
+
+## First item, R-H0b: PARTLY_MEASURED
+Searched: the rev 2 search above, and the knowledge/ changes since HEAD 4ce72f0 (DF57–DF62, KG2's NOT-A-RESULT lines, new ASSETS rows): none measures a switch.
+- Held and reused: published SOAP ends at the three cells and at the three stalling runs, seeds 5–7 (F1c).
+- Held in part: the variant at seed 5 (DF51, DF52; commit not recorded). Now cited, and compared in a4_ends.
+- Not measured: any single switch, at the end or at one step; the variant at seeds 6, 7.
+- Planned nearby: q1.r1's O_v. Why a4_step makes its own replay is stated and holds (online shadow states from call 1, calls past 102, CE and rate 0.025).
+
+## Earlier findings
+K1 (must): met. The stall question is read per (seed, rate) on F14's three stalling runs, outside the cell sign rule, one run each, labelled preliminary. The excesses 16.8656, 15.1078 and 54.1617 recompute from F1c's ends, with F14's fine runs as pairs; F14's milder pair is rightly left out.
+W1: met (DF51, DF52 cited; const-arm ends 10.6034, 10.6712, 1.3502 match the facts). W2: met, see N1. W3: met. W4: met.
+
+## Non-blocking wording
+N1. "Shared with q1.r1": O_v is read at every q1.r1 state, so on its failing rates too, not only on the rate-0.02 runs. The reason for two replays does not change.
+
+## Row
+R-H0b+: PASS.
+R-H2: PASS. The count of at most 146 runs adds up (6 check, 11 variant, 9 all-on, 108 switch, 12 stall beyond the shared 6).
+R-H11: PASS. 3 seeds per cell; stall readings one run each and labelled preliminary.
+R-H12: PASS. Output folder, provenance block, script md5s; reused variant values come from facts labelled commit not recorded.
+R-H14: PASS. As rev 2: the owner's 2026-12-01 rule and the opening of A4 are new.
+R-H15: PASS. A4 covers the SUMMARY bullet on the re-implementation against published SOAP (still REQUESTED; the OWED line above stands). No new optimizer difference.
+R-S1: PASS. "Mode" is not used for a basis direction.
+R-S2: PASS.
+R-H0p on this row: PASS. The harness is a stand-in and never a baseline; published SOAP is a reference, not a bar; a candidate is stated not to explain the stall.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | A candidate is not an explanation of the stall.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | **Stall runs, not gated by that rule:** published + x (6 arms) at
+QUOTE: bs_optimizer/knowledge/facts/F14.md | the milder pair has no stall
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+VERDICT: PASS
