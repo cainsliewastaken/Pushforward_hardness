@@ -1,0 +1,27 @@
+{
+ "task": "D4MSE.m1.u2",
+ "contract_md5": "46e2153b63715e2a172d012ace9a6d10",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:64",
+   "problem": "Tried before lists D4.u1 only; the sibling D4MSE.u1 carries the same V and s_b/c for A1 from the same results.json (not the c* against c contrast). The knowledge fact should hold those numbers once and cite both tasks.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:40",
+   "problem": "The two gaps (why V stays 0.69-0.90; why r crosses 1) are recorded with no revive condition and L43 opens no follow-up. The decision needs neither, so no task is owed now; the fact should keep both open, revived by a design that needs V or r predicted without reading it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:35",
+   "problem": "'At k = 150 the cap breaks that bound': s_b <= c* still holds there (s_b/c 0.383, c*/c 0.521), and c_u/c 0.648 is below the midpoint 0.760 c, so c* is better on Phi_1 for every V >= 0 at k = 150 too; only the form s_b = c*/(1+V) fails. The answer is unchanged.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-055035_D4MSE.m1.u2_audit_de5c",
+ "head": "f47409a4",
+ "time": "2026-12-14T06:03:40",
+ "role": "closed"
+}
