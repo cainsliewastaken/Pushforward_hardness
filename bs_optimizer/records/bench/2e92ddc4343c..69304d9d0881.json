@@ -1,0 +1,20 @@
+{
+ "range": "2e92ddc4343c..69304d9d0881",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/d4_ownscale.py:152",
+   "problem": "makedirs(out) precedes the script's own record, md5 and manifest refusals; the wrapper's pins cover these, but a direct call that refuses leaves an empty folder.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_d4mse_own.sh:21",
+   "problem": "wc_refuse_on_gate omits the tiny-model variables (YV YD YT YNB YB YHO YO YNOISE); a gated run carrying one is refused by d4_onestep.py's import check after wc_begin has used up the one-shot YOUT.",
+   "must": false
+  }
+ ],
+ "job": "20261214-063854_NONE_bench_review_403a",
+ "head": "197422d4",
+ "time": "2026-12-14T06:43:06",
+ "task": "NONE"
+}
