@@ -1,0 +1,22 @@
+{
+ "task": "E9R.u1.u1",
+ "contract_md5": "ca35bea0b61e5897fc6d8ca343b469f9",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:17",
+   "problem": "R-H5: repeats E9R.u1 revision 1 (commit f8447f7f, md5 c8a1ba696a591cffafefd4a74ee1b36e, E9R.u1.md:65-79), committed after this draft, which reads the same end state (b) Gamma, C_n from the same results.json by the same rule and records the same account of DF66's difference. No difference that could change the answer: the eta bound is weaker than the parent's measured share of the saved m (under 0.001 in ln) and moves no carry test, and L51 and L66 are now out of date. Minimal fix, no run: exactly one contract carries the end state. If revision 1 passes its audits, revise this note to 'covered by E9R.u1 revision 1' (no end state or DF103 update of its own) and point difference 1 of records/facts/e9ru1_mem.json at E9R.u1; if revision 1 is blocked on reading the end state, re-submit this note saying so.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:12",
+   "problem": "u2's next decision is how E9R.u1.u1 treats Verification 2. If u1.u1 closes as covered, point that line at E9R.u1 revision 1.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-115424_E9R.u1.u1_audit_1774",
+ "head": "82aaf67f",
+ "time": "2026-12-14T11:58:39",
+ "role": "active"
+}
