@@ -1,0 +1,31 @@
+{
+ "task": "q1.r1",
+ "contract_md5": "9924b862d33cff7ac8333d0ee30c328d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:38",
+   "problem": "M1: $SCRATCH/hn_logs/bso_A2_steps/results_s{5,6,7}.json (the F15 run, 4bec5b8) already holds dL_P of SOAP's actual step at every step 1-150 for the same eight (seed, rate) runs, on a 256-sequence set. The failing run's decrease is below the fine run's at 5 of 5 read steps in the three clear pairs and mixed in the mild one, so prediction 1 is already read from saved data. Cite it, state it in place of the guess, add the files to the reused assets, and say what the new run adds (the split, on a fixed S with bootstrap SE).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:16",
+   "problem": "M2: F8 is not cited in Needed? or Lookups. It is the existing MSE one-step comparison at states 50, 150 and 500 of SOAP's step against its preconditioner on batch and 1024-sequence gradients and CG Gauss-Newton. Cite it and state what differs: ratios only, one draw, one seed, linearised cap, not the F14 pair states, no scale or v-handling part, no identity.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:40",
+   "problem": "N1: prediction 3 cites F3 for s_A < 1 in failing runs, but F3 is at rate 0.01, which is not a failing rate.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:16",
+   "problem": "N2: 'both runs leave the root-test estimate' does not hold for F15's seed 6 fine run, which stays near or inside (share 0.360).",
+   "must": false
+  }
+ ],
+ "job": "20261214-004219_q1.r1_audit_f48f",
+ "head": "bf754e7",
+ "time": "2026-12-14T00:46:37",
+ "role": "knowledge"
+}
