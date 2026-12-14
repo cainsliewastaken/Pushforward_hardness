@@ -1,0 +1,45 @@
+{
+ "task": "q1.r1.m1.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.m1.u1.md",
+ "decision": {
+  "next": "Whether SOAP's early MSE level eta_dagger/eta0, or its gap to q1.r1's s_A, needs a measurement or changes a design's scale rule (schedule factor, per-optimizer constant, scale carried across steps). Result: neither.",
+  "precision": "a factor 1.5, in the level and between the changes of slope and curvature",
+  "effort": "small",
+  "effort_why": "arithmetic on saved JSON, CPU seconds; no run, no code",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:690",
+    "bs_optimizer/theory/THEORY.md:905"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF83.md:25",
+    "bs_optimizer/knowledge/facts/DF77.md:26",
+    "bs_optimizer/knowledge/facts/DF68.md:14"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:24"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_q1m1/mse_s5_l0.01.json",
+ "job": "20261214-061824_q1.r1.m1.u1_draft_2229",
+ "head": "938b115b",
+ "time": "2026-12-14T06:23:26",
+ "role": "theory"
+}
