@@ -113,3 +113,38 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=D1 role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=71156becbf2375f5e3ca253bc60a0457 items=R-H0c
 ROW: PASS
 SIGN gate=D1 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=71156becbf2375f5e3ca253bc60a0457 items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 2.7, closed row (closed expert fork, job 20261213-204308_D1_audit_878a)
+HEAD: b919fc5 (job issued at 3db1f43)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md, md5 41ee190f68f8c6aa795a3842546ca5af (checked)
+The last closed row on a full text was on rev 2 (71156bec); revs 2.6 and 2.7 came by CARRIED lines. This row reads the whole of rev 2.7 against the records at HEAD.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L19: - Definition: "its the best step within the radius of convergence." The region can be open: "we can just take the limit or the supremum. gradient descent is also only valid on the same open set". The only cap is the edge of the region of convergence: "there should be no ball or anything similar". The output weights are free.
+- L191: - Anything about more than one step or about the final loss.
+- Obeyed: ρ̂₃₂ is a labelled estimate of the edge and never "inside R" (contract L85); one step only, no end-loss attribution (L6).
+
+## R-H0c (first): NOT_DONE_BEFORE
+- D1's own runs: only d1_repro, stopped (exit 6, replay at TF32 off); $SCRATCH/hn_logs/bso_D1 holds d1_repro alone. d1_scale and d1_ehat never ran; the rev 2.7 rerun has not run.
+- closed/INDEX.md read whole: no entry asks D1's question. C11 (bso.py v handling), C6, C8-C10 untouched; OH4 (diagonal model) and OH6 (settings solve) not used.
+- Nearest records: DF10 (D3, the same readout and rules on SOAP's direction) and DF28 (Tb smoke, published Muon's s = 1 against its line optimum at one state, smoke sizes). Neither measures D1's quantities on Muon at its states and sizes: not a repeat.
+
+## Row
+- R-H0p PASS: rev 2.7 changes only how the reference trajectory is computed (L80); readings as before. No bar, no estimate called R.
+- R-H9 PASS, wording: no closure. Rule (2)'s (op-SOAP) and (same) texts (L51-L52) still carry no "own states, 1 seed, preliminary, not a closure" label (cm W5, carried, not applied).
+- R-H14 PASS: same item, new content (TF32 flag, pool md5 pin); no move between directories.
+- R-H5 PASS, wording. Lookups are present (L130-L135), but two records bear on the run and are not stated:
+  1. DF10: D3 is named "the SOAP twin" (L70) and in Tried before (L133) without its result. D3 took branch (u); η*_B and η*_m were cap-set at every state and the η*_B step raised the F loss at every state; the cause is the self-projection numerator. D1's η*_B and η*_m have the same form (L18). The survey active/inbox/2026-11-30_1934_active-admin_O4-self-numerator-survey.md judged D1 "not affected" (self by design) and asked that η_m and η_B be named self-projection readings; rev 2.7 does not. Not a must: the side of 0.5 is scored on the independent set F, so the bias cannot make branch (a) pass falsely; Muon's direction differs from SOAP's, so D3 does not decide D1's outcome; (c) uses η*_D (independent). It does raise the chance of (u) for (b-mem) and (b-op), which exclude cap-set states.
+  2. DF28: L66 "Not measured: any η*, s_A or c² along Muon" is out of date for the line optimum: the Tb smoke has d's line optimum 0.5144 on A at θ_150 (s = 1 about 1.94 times it). Smoke sizes, one state, 1 seed: cite it; it does not replace s_A.
+  3. Carried, not applied: L69 "R9: not needed now" omits that MF3 meets R9's first trigger condition (cm W6).
+- R-H1 PASS: objects and stand-ins named (L14-L25); the TF32 setting now makes d_k the step along MF3's trajectory. Wording: L127 says "r_η > 0.3" where L28 sets r_max ≈ 0.316 (theory's W3, carried to code).
+- R-H3 PASS, wording: c²_op and d_m still lack "[truncation: order 1, R dropped; E11]" (cm W9).
+- R-H4 PASS: published Muon at MF3's pair, published SOAP states at F1c's rate; per step, labelled not equal-flop.
+- R-H11 PASS with the W5 wording above: "1 seed, CE, single-problem, preliminary" (L134).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | Not measured: any η*, s_A or c² along Muon.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | D3 is the SOAP twin.
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
