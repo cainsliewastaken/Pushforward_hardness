@@ -1,0 +1,21 @@
+{
+ "task": "A1.u2",
+ "diff_md5": "59c534fda9e7ef1dfdf4bdefa228af61",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/A1.u2/code_r01/run_mop_diag.sh:18",
+   "problem": "The signed mop_diag_smoke command is 'YDEV=cuda bash run_mop_diag.sh smoke' (where gpu; run_task.py sets CUDA_VISIBLE_DEVICES=0), but the smoke case accepts only YDEV=cpu with CUDA_VISIBLE_DEVICES empty: the run exits 3, the plan stops and mop_diag_ce never starts. Let smoke also accept YDEV=cuda (keep the CPU form), run wc_check_gpu_mem 8000 for a cuda smoke (L53), and adjust the header (L7) and log text (L58).",
+   "must": true
+  },
+  {
+   "source": "held/A1.u2/code_r01/run_mop_diag.sh:64",
+   "problem": "The provenance grep '^TEST:' never matches: mop_diag.py prints that line through log() with a time prefix, so it is in mop_diag.log only.",
+   "must": false
+  }
+ ],
+ "job": "20261214-060420_A1.u2_code_review_105b",
+ "head": "66b5715b",
+ "time": "2026-12-14T06:07:57",
+ "role": "code"
+}
