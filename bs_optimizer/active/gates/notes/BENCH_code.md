@@ -134,3 +134,23 @@ QUOTE: bs_optimizer/bench/e9r_rounds.py | if not SMOKE and not abs(f23 / F23_VAL
 3. e9r_rounds.py:30: the JSON labels string does not name the g_sub stand-in of the Muon rows; the fact from this run has to say it (noted in E9R_code.md).
 
 CODE: PASS
+
+## Range e5a1b798a82e..f0458dae511f, code expert fork, job 20261214-022703_NONE_bench_review_119b
+Diff md5 ecc34c4500c7cc419f26f8ab6486c516 (recomputed, matches). Three code installs: 5f9e383 (A4 code_r02: new a4_switch.py, run_a4.sh), cde6c46 (LSORD code_r02: new lsord_onestep.py, run_lsord.sh), a6e4444 (TF32POOL code_r02: run_s5c.sh, s5c_readout.py). All six installed files are byte-identical to the held staging signed in A4_code.md, LSORD_code.md and TF32POOL_code.md. Contract md5s recomputed: A4 rev 3 99d6c46e, LSORD rev 2 d6e6765a, S5COMMON rev 1.4 da7d0469 (the last two match the wrappers' pins). Login node, no run: bash -n on the three wrappers and an ast parse of the three scripts pass; bench has no uncommitted change. The CPU smokes of the earlier reviews were not rerun.
+
+QUOTE: bs_optimizer/bench/a4_switch.py | ok = all(abs(resid[s]) <= 0.1 * abs(G[s]) for s in SEEDS)
+
+### Checked
+- A4 against its contract: the four modes chain on the earlier pass marker and the same a4_switch.py; cells, seeds, stall runs, per-step calls, the d rows (15 post-refresh steps), the residual limit, the share labels, the stall reading r_x and the flop totals are as written. soap.py, bso.py and the six F1c files are md5-pinned.
+- LSORD against its contract: states pinned, scales, two caps, same-step rule, E1 to E3, the decision rule and the printed PREDICT keys are as written.
+- S5COMMON rev 1.4 L35: the training pool is drawn at TF32 on and checked against 718b0b1b before the overlap count; a mismatch prints the INVESTIGATE line and exits 8 with no reading; run_s5c.sh pins rev 1.4, refuses S5C_SMOKE_POOL_MD5 under GATE and keeps the POOL MD5 lines in the provenance.
+- Refusals before any write: in the three wrappers every refusal precedes wc_begin and the first mkdir; lsord_onestep.py refuses a non-empty output folder before any work.
+- Non-finite values: A4 marks a non-finite end or step loss, prints INVESTIGATE and exits 8 (the wrapper then exits 6 and prints no OK line); LSORD stops with exit 8 on a non-finite scale, cap or loss and on no usable root-test edge.
+
+### Findings (none a must)
+1. lsord_onestep.py:230: du = max(du, x) keeps du when x is NaN, so a NaN in one tensor's m_minus or nu can pass the CE U check. The states are md5-pinned and u itself is covered by the jvp finite check. Make the NaN stop at the next code change.
+2. a4_switch.py:489: the replay check reads `r > 1e-4`, which a NaN passes, and rel_diff (L345) can drop a NaN. It needs a non-finite held-out value with finite batch losses, not expected to be reachable. Use `not r <= 1e-4` and `worst` at the next code change.
+3. run_lsord.sh: the gated modes do not refuse without GATE (run_a4.sh does). A hand start of mse or ce with an accepted REPRO log would fill bso_LSORD/<mode>, which then blocks the gated run. Runs start through run_task.py.
+4. Wording: run_a4.sh exits 6, not 8, when a4_switch.py stops with INVESTIGATE; the line reaches the node log.
+
+CODE: PASS
