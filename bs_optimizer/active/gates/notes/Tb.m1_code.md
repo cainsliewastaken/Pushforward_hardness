@@ -25,3 +25,24 @@ Read: the contract (md5 f5efcc2f), tb_m1.py, run_tbm1.sh, smoke_tbm1.sh, tb_spli
 - The smoke does not exercise item 1. A CPU check of `pub` against `add_` on the same batch would.
 
 QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | 2. `muon_update` and `adam_update` (the published functions, on clones of the saved buffers and g_B) with the call's rates give −d to ‖Δ‖/‖d‖ ≤ 1e-3 per group;
+
+## Code review of held/Tb.m1/code_r02 (diff md5 b84ed5ebf39a5e4a1df85a9689503a86), fork of the code expert, job 20261214-043058_Tb.m1_code_review_fa4e, HEAD 40b11e1
+
+VERDICT: PASS
+
+RULINGS: MEASURE-ONLY task. No ball, damping or trust level enters; rho_hat_32 is used only through Tb's line rule, labelled a root-test estimate of R [truncation: K = 32]. No §8 non-result is read: one step per state, nothing about training or the end loss.
+
+### The must finding of code_r01 is fixed
+- `applied()` (tb_m1.py L303-L309) forms theta_{k+1} - theta_k with `q.add_(update, alpha=-lr)` on the float32 weight, the operation of muon.py L269 and L284; it is used for both groups (L313, L317). The difference in float64 is formed as Tb forms d (tb_split.py `d = A.add(th1, th, -1.0)`).
+- A smoke-only PUB CHECK (L318-L338) compares it with `SingleDeviceMuonWithAuxAdam.step` on the same batch and buffers: 0 for both groups at states 150 and 500 (held/Tb.m1/smoke_r02.log). Its 1e-6 tolerance is below the 1.6e-3 the old line gave, so it would have caught it. The class gets clones; the saved buffers are not written.
+
+### The rest
+- The diff against code_r01 is that function, the PUB CHECK, TOL_PUB, and the two grep patterns and one `need` line in the wrapper and smoke. MD5SUMS matches the three files; the smoke ran these md5s and ended SMOKE OK, rc 0, provenance unchanged.
+- Re-checked: muon_update's blend against the linear form (M = 0.05 g_B + 0.95 m'), the scale factor max(1, rows/cols)^0.5, adam_update's moments, bias correction and eps against the diagonal operator, `muon_set_lr` (dec = 1 - k/600 at call k+1), the reading rule with qualifiers (i)-(iv), and the PRED keys against the four PREDICT metric keys (state 500, none in a smoke). The contract md5 is f5efcc2f. The other items listed for code_r01 are in unchanged lines.
+- Gate 2 is gated only in the GPU run and has not been exercised on the GPU; the CPU check bears on the rounding only, the batch gradient is what gate 2 itself tests.
+
+### Not blocking (unchanged from code_r01)
+- A KEPT line is marked cap-set only for z's own line; at state 150 the rays are cap-set and the ratio line does not say so (the ROW note does).
+- good() tests cap_set only; a line ending at the low end of the grid (grid_end "lo") would be read as an optimum. Neither smoke shows one.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | 2. `muon_update` and `adam_update` (the published functions, on clones of the saved buffers and g_B) with the call's rates give −d to ‖Δ‖/‖d‖ ≤ 1e-3 per group;
