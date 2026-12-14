@@ -1,0 +1,46 @@
+{
+ "task": "q1.r1.u3.m1.u1.m1.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.m1.u1.md",
+ "decision": {
+  "next": "which weight group's difference the next why follows along the run: layer-0 W_q,W_k; embedding and position tables; layer-0 W_v,W_o; or all other weights",
+  "precision": "an exact Shapley split of each chain link's log ratio over 4 weight groups; a group carries a link if its value is more than half the link's log ratio, at calls 22, 52, 97; 1 seed, preliminary",
+  "effort": "small",
+  "effort_why": "one new measure-only script, 1520 single-batch forward and backward passes, a few minutes on a login-node GPU, unbilled, no training run",
+  "at": 7
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 14,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF116.md:14",
+    "bs_optimizer/knowledge/facts/DF116.md:16"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3m1u1m1u1_s6_gpu",
+   "command": "env YLOSS=mse YSEED=6 YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u q1r1u3m1u1m1u1_swap.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --parent /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1u1m1/s6 --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1u1m1u1/s6",
+   "minutes": 5,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-130319_q1.r1.u3.m1.u1.m1.u1_draft_cdb8",
+ "head": "22202125",
+ "time": "2026-12-14T13:11:11",
+ "role": "theory"
+}
