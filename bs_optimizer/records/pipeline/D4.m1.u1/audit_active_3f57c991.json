@@ -1,0 +1,47 @@
+{
+ "task": "D4.m1.u1",
+ "contract_md5": "3f57c991005cbf2354ea16069bf5fdd3",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:51",
+   "problem": "M1: the contract says F_cross is not separable from the saved files. gain_k*.pt (Gmm, Y, C, xd) and results.json n_raw give F_cross = 0.245, 0.268, 0.260, 0.261 and F_h*F_batch = N/n = 0.663, 0.504, 0.254, 0.167 at k = 150, 300, 500, 550, so the cross-tensor part of the decision is already on disk. Move these values and their source to the saved-data section and state what the run adds (F_tgt, F_len, F_w apart; F_h apart from F_batch).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:75",
+   "problem": "M2: P1 (F_h*F_batch < 1) and P4 (F_cross < 1) and their eight PREDICT lines score values fixed by the saved dump before the run. Drop them and restate P3 as F_len against F_w.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:59",
+   "problem": "With F_cross near 0.26 known, outcome B (S inside F_tgt, F_len, F_w) can pass only if factors left out of S cancel F_cross*F_h*F_batch. Restate A and B with the known values and say when B rests on such a cancellation.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:61",
+   "problem": "The reading rule has outcomes that are neither A nor B (e.g. S = {F_batch, F_w}), while Done means says 'outcome A or B'. Add a third outcome.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:92",
+   "problem": "No CPU smoke of the changed dump and the split's second mode is named. Code task: run smoke_d4.sh with YD4DUMP=1, then d4_gain_split.py on its output, before the GPU run (R-H10).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:92",
+   "problem": "D4.m1's d4m1_onestep_ce replays the same states and has not run. Say whether one replay serves both contracts (R-H0b).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:65",
+   "problem": "'g proportional to 1/c' holds for Theorem 4.9(5)'s expected form; at a realised state N also depends on c through h.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-024707_D4.m1.u1_audit_e821",
+ "head": "aa1b8c0",
+ "time": "2026-12-14T02:51:45",
+ "role": "active"
+}
