@@ -32,3 +32,31 @@ ROW: BLOCK (M1)
 - N3: give the total wall time in "Run and cost", and a PREDICT line for chg_<x>_64 (P3).
 
 QUOTE: bs_optimizer/theory/inbox/Tb.u2.md | since a fraction against a ray whose decrease exceeds the loss compares with an object the loss cannot realise.
+
+## Round 2: delta audit of the revision (job 20261214-023809_Tb.u2_audit_c922, HEAD 7206177)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u2.md, contract_md5 5167eedba1f5c472b1bfee54f79e819d (md5sum checked, 77 lines). Not the author. This is the active row only; no consolidated verdict of the four roles here.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the contract)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1)
+- "Anything about more than one step or about the final loss." (§8)
+- Obeyed: unchanged by the revision.
+
+DECISION: how Tb's full-size ray fractions on CE are read: more CG iterations, or the restricted-ray fraction removed from Tb's outcome (a)
+
+## Earlier finding M1: met
+- Diff d268284..cf5ca73 (C3, P3, Done means only). The second trigger and its reason are gone; `over_loss_<x>_<N>` is a printed label that enters no rule. The new reason matches bench/tb_split.py L31 and line_dir (L472-L515): fractions are ratios of dec_F, each direction at its s_line.
+- P3 is restated against the remaining rule (both groups, 55%), and agrees with DF28's changes 0.53 and 0.452 from 64 to 250. The mixed case (each group follows its own row) is defined.
+
+## Row
+- R-H00 PASS: decision, precision, small effort and stop condition unchanged. R-H0a-c PASS. R-H5 PASS. R-H6 PASS (the 20% of C3 is a disclosed convention, the contract Tb's own). R-H8 PASS with N3. R-H10 PASS (login GPU, no allocation). R-H13 N/A to the text. R-H14 PASS. R-S3 PASS.
+ROW: PASS
+
+## Not blocking (round 1's, unchanged by the revision)
+- N1: no branch of the decision uses C1 or C2, and C3 reads N = 64 only; say what C1/C2 and the N = 1024 runs change.
+- N2: compare Delta_64 and Delta_250 at both sizes before N = 64's iteration count is carried to N = 1024.
+- N3: no total wall time under "Run and cost"; P3 has no PREDICT line (chg_<x>_64).
+- N4, L52: "each ray at its own line optimum" is the line over (0, 0.999 rho_hat_32]; CE r_mu was cap-set at smoke size (DF28). The reason for dropping the trigger is unaffected.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u2.md | is printed as a label (`over_loss_<x>_<N>`) and enters no rule
+
+DECISION: how Tb's full-size ray fractions on CE are read: more CG iterations, or the restricted-ray fraction removed from Tb's outcome (a)
