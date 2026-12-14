@@ -1,0 +1,26 @@
+{
+ "task": "D6.u2",
+ "contract_md5": "1adfed99253d1ff09561fab0a5977c23",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:10",
+   "problem": "R-H5/R-H0b: DF98 (s5c_readout15_ce_s5) is not named. It measured the measured-weight transport pair (D6-b minus D6-a, independent-numerator scale) on published SOAP's states 150, 300, 500, 550, with 8 batches, F 1024 and saved per-sequence arrays. Relative pair gain is 3.4, 0.9, 2.4, 0.1 %. At theta_500 it reads 2.4 % against the draft's 0.5-1.0 % (L36, L40), so the fall from theta_150 is 1.4 times, not about 4, outside the stated factor-2 precision (different D draw, batches and F; 1 seed). Fix: cite DF98 and its ASSETS row, set its pairs beside D3, restate L40, L44, L48.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:25",
+   "problem": "R-H1: u is unnormalised, so s and c change by +/-2 ln(mu) when u_b is rescaled; only s+c, D and D_b-D_a are properties of the pair. At equal step length the theta_150 bwb-awa slope part changes sign (+0.007..+0.013) and the curvature parts of the two pairs differ (0.028..0.031 against 0.020..0.022). Fix: state the unit of length and recompute, or report only s+c, D_a and the pair; restate L39, L45, L50 and revive T2.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:8",
+   "problem": "R-H5: no Lookups section (WORKER_GUIDE section 4). Add theory relied on, facts used (DF98, DF111, DF9), saved files read, tried before and movement history.",
+   "must": true
+  }
+ ],
+ "job": "20261214-125132_D6.u2_audit_f575",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:07:35",
+ "role": "closed"
+}
