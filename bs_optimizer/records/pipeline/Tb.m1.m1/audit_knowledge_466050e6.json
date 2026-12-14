@@ -1,0 +1,27 @@
+{
+ "task": "Tb.m1.m1",
+ "contract_md5": "466050e6e8844ac5caae567ca18f823f",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:15",
+   "problem": "R-H0b cites Tb.m1_theory.md:69 for the four corners; L68 holds K10 and K01, L69 holds K10r, neither holds K00. Cite $SCRATCH/hn_logs/node/tbm1_gpu2.log L71-L74.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:39",
+   "problem": "R-H12: the corner numbers come from run tbm1_gpu2 but no commit is named; bso_Tbm1/mse_r1/provenance.txt records git 11869a0e.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.m1.md:50",
+   "problem": "R-S1: 'no grouping of modes' refers to M's singular directions, which are weight-basis directions, not kernel modes.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-110655_Tb.m1.m1_audit_ed27",
+ "head": "4410ae01",
+ "time": "2026-12-14T11:18:25",
+ "role": "knowledge"
+}
