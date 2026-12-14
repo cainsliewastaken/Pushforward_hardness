@@ -1,0 +1,26 @@
+{
+ "task": "D4.m1.u1",
+ "contract_md5": "90e4344e9773ab1e961c188dc206dc43",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:67",
+   "problem": "It says |x~|^2 is not saved, but dump_u2/results.json holds it per tensor and state as targets.trP_raw. The conclusion (F_tgt, F_len, F_w not separable) still holds because |nu_b|^2 and u are not saved.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:53",
+   "problem": "The recomputed grouped factors name no results.json md5 or dump code commit, and do not say the recompute script is outside the repo (md5 c5fedfc8, start commit 6c28d53, d4_onestep.py md5 14a855ac).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:98",
+   "problem": "D4.m1's replay of the same four states has not run. Code should check whether that replay, with YD4DUMP=1 and the added fields, also serves d4m1u1_dump.",
+   "must": false
+  }
+ ],
+ "job": "20261214-025438_D4.m1.u1_audit_51f3",
+ "head": "0ab91a8",
+ "time": "2026-12-14T02:57:30",
+ "role": "knowledge"
+}
