@@ -918,3 +918,10 @@ FOLLOW-UP: FU-4411a8f49c -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 ## Follow-up for FU-e11b4cac41 (L892) — theory fork, job 20261213-160440_MSEgap_followup_f269, HEAD c3a3c9e
 L892 says the test of the prior-m⁻ cause named by request 2026-12-01_1227_theory-admin_bestgain-prior-why.md runs in BGPRIOR, at rev 3. rev 3 was superseded by rev 4 and rev 4 by rev 5 (active/inbox/INDEX.md L225–L227). rev 5 is the live, committed contract for the same cause (L898, L902). So the follow-up L892 points to is that contract.
 FOLLOW-UP: FU-e11b4cac41 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up of FU-2c10c1d340 (theory, dispatcher fork of expert theory2; job 20261213-160440_MSEgap_followup_25fd)
+- The WHY-OPEN for msegap_B_s5_etastar_k60 names BESTGAIN rev 1 as its TEST and the cap-bound radius of u(g) as its cause. SRC: bs_optimizer/active/gates/notes/MSEgap_theory.md:872
+- BESTGAIN's later scoring contradicts that cause at the next MSE state, and BESTGAIN saved no early MSE state, so the superseded TEST no longer runs this test; the cause left open is the cap along u(g) or the prior m⁻ each arm carries. SRC: bs_optimizer/active/gates/notes/MSEgap_theory.md:887
+- BGKSTEP rev 2 saves θ, m⁻, the SOAP basis, λ̂, the ppool window and ĝ over its early cadence on both arms' trajectories. SRC: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:266
+- It reads the per-state contrasts at each read arm's own state over that cadence, which covers this label's early state. SRC: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:33
+FOLLOW-UP: FU-2c10c1d340 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
