@@ -245,3 +245,22 @@ QUOTE: bs_optimizer/bench/run_tbu2.sh | GATE=Tb.u2 YLOSS=.. YN=.. YCGIT=.. YOUT=
 OWED: Tb.u2 run specs drop ./runq.sh before the runs are launched again | coordinator | none
 
 CODE: FAIL
+
+## Range b23ae2a165bf..fc500de235d1, code expert fork, job 20261214-030502_NONE_bench_review_32c6
+Diff md5 c1834774bf3dbfbc6953343cf5877346 (recomputed, matches). One code install, a573bb6 (task BGPRIOR code_r01): three new bench files, bgprior_align.py 0c45e127, signfit.py 5e16f371, run_bgprior.sh 968729b3, byte-identical to $SCRATCH/hn_logs/held/BGPRIOR/code_r01/ and to the md5s in BGPRIOR_code.md (diff 9b9674a9). No existing bench file changed; bestgain_grid.py 109620eb, bestgain_save.py 109dd186 and oh1.py d627076d are the md5s the contract names. Contract md5 f9721c2a (recomputed, matches the wrapper's CONMD5). All three files read in full against the contract's Method, Reading rule, RUN PLAN and New code sections. Login node: bash -n on the wrapper and an ast parse of both python files pass; bench has no uncommitted change. bgprior_grid_ce_a2_smoke ran under run_task at 16ac3d0 (exit 0, BGPRIOR OK); the two align smokes had not finished when this was read, and no GPU label has run.
+
+QUOTE: bs_optimizer/bench/bgprior_align.py | stop("non-finite J at %s b=%d %s" % (st.tag, j, n))
+QUOTE: bs_optimizer/bench/run_bgprior.sh | wc_check_contract "$CONTRACT" "$CONMD5"
+
+### Checked
+- Contract: the states per mode, seeds, a and b_dir, alpha with its SE, the free, same-sign and family fits with the Gram guard, the whole-direction two-sided cap, the design steps by one back-projection, the contrasts, the (a)/(b)/floor rules, the task decision, part 3's condition, the line-optimum readout and its key, the U CHECK and SCALE CHECK levels, the const-arm grid acceptance, the reuse of BGKSTEP's state, the run-spec argument counts and the chain between labels are what the contract says. The launcher sets GATE and REPRO_LOG, which the wrapper reads. PREDICT keys are printed with the value directly after the key, which predict_score.py reads.
+- Refusals before any write: arguments, loss, seed, device and gate, smoke variables, tree, contract, chain, part-3 condition, output folders, repro, soap.py pin, replay behind the states and GPU memory all precede wc_begin. The python refuses before it makes its output folder.
+- Non-finite values: alpha, H, r, den, a1, eta*, every scored J, the contrasts and the line-optimum losses stop with INVESTIGATE (exit 8); rho^_32 NaN or <= 0 stops; a NaN printed on stdout exits 8 through bestgain_grid.py's guard, and the wrapper turns both into exit 8.
+
+### Findings (none a must)
+1. bgprior_align.py L320-L322: if a reference grid json had r32 = Infinity where this script's is finite, rel() is NaN and max(rel_es, NaN) drops it, so the SCALE CHECK would pass that batch. The five arm-1 jsons hold no Infinity; the arm-2 json is made by this plan.
+2. run_bgprior.sh: in the not-run case the conditional labels exit 0 with the "not run:" line and print none of the RUN PLAN's pass markers (REPLAY OK, GRID OK, ALIGN OK). The contract asks for that record; the run specs carry no pass-marker field.
+3. run_bgprior.sh: a grid step killed by timeout ends exit 8 (gridcheck prints INVESTIGATE) and a REPLAY DIFFERS ends exit 6, the reverse of the header's codes. Both stop the run.
+4. run_bgprior.sh records bestgain_grid.py's md5 in the provenance but does not check it against 109620eb.
+
+CODE: PASS
