@@ -31,3 +31,35 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md | The finding is dischar
 1. closed/INDEX.md gets a line for this machinery record once it stands (open until the refusal is committed). Not in this job's write set.
 
 ## VERDICT (closed): block
+
+## Round 2: revision c4553e8d (job 20261214-034330_BENCH.f3_audit_9a0a, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md, md5 c4553e8d5e8f9676cdde72b3b4752b55 (checked on disk).
+Job HEAD c4e8592; read at d764b30. Login node, reads only; this section is the fork's only write.
+
+RULINGS: no BEST_STEP §0–§1 ruling or §8 non-result is touched; no theory object enters (contract L11).
+
+### R-H0c (first): not tried, not closed, not on hold
+- closed/INDEX.md: no item concerns the pipeline gate or signed run specs.
+- The work is partly made already, see the non-blocking items: (b) is committed (949b84d, 03:41, after the contract's stamped HEAD 123e08d); (a) is written as rev9 on branch swarm-cost-fix (7c3226e, not in HEAD).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md | **rev8 is reverted.** 460a53f put bench/gate_check.py back to rev7
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md | **(a) in gate rev9, pipeline_check, as part of rev9's delta review:** when the signed command calls runq.sh once, add a refusal if any word before it is not `GATE=...` or `RUNQ_LOCK=...`.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md | The finding is discharged only when (b) is committed and a gate revision that opens pipeline tasks (rev9) is committed with (a).
+
+### Round 1 MUST (R-H1, R-H9): met
+- The revert is stated (L18); (a) and the discharge condition are bound to rev9 and its delta review (L28, L38); e6s_ce and e6s_mse wait for rev9 (L19); job c11a is corrected (L32; pending coordinator job 20261214-034309_BENCH.f3_followup_6f0b carries the same text and conditions).
+- L19-L20 checked: the command gives GATE REFUSED E6S (E6S_active.md not committed at HEAD); done.txt has one e6s_ce row (exit=77) and none for e6s_mse; E6S contract md5 ed29e98c matches run_e6s.sh.
+
+### R-H0p (whole contract): PASS
+- No decision option or reading rule claims anything about R, the best step, a reference or an estimator.
+
+### Row
+- R-H0c PASS. R-H9 PASS (no research direction closed; the owed change has a done condition and a pending request). R-H14 PASS (same item, new content). R-H5 PASS (Needed? and Lookups present; the E6S code audit's clone run is cited, not repeated). R-H1 PASS (the named objects are placed where they are at the stamped HEAD). R-H3, R-H4, R-H11: N/A.
+
+### Non-blocking (no round)
+1. L22 and coordinator job 6f0b still ask for (b): pipeline.py check_runs has it since 949b84d, with a test (test_pipeline.py:315-319). Only (a) with rev9 is owed. The request asks for a code audit before install; this audit saw no code record for 949b84d and did not search for one (code role).
+2. rev9 exists as 7c3226e (branch swarm-cost-fix; its message says it holds (a)); the request should name it so it is reviewed and merged, not written a second time. It keeps a sys.path line and has the bench import scan skip machinery files; whether that meets L28's condition is for rev9's delta review.
+3. closed/INDEX.md gets a line for this machinery record once it stands (open until rev9 is committed with (a)). Not in this job's write set.
+
+## VERDICT (closed): pass
