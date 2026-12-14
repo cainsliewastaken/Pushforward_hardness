@@ -1,0 +1,21 @@
+{
+ "task": "MCOS.u1",
+ "contract_md5": "1516af3daf3621dc2e94494007b593b3",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u1.md:31",
+   "problem": "The limit takes the noise of m along g as V/r_eff (the average direction), giving sd_a 0.05-0.21, and so calls the late positive past share unresolved and the factor 60 not resolved (L31-L33). The saved jackknife SE of S gives that noise to first order: sd_a = sqrt(S2*n)/2*SE_S/S = 0.033, 0.030, 0.031, 0.058, 0.070, 0.089 at k = 105..585. Then a_past at k = 585 (+0.43) is 4.3 sd from 0 and at k = 545 (+0.16) 2.0 sd; only k = 500 is unresolved. The wrong reading would go into MCOS.m1's merge text.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u1.md:20",
+   "problem": "The more-than-one-step statement is at THEORY.md:900, not :899.",
+   "must": false
+  }
+ ],
+ "job": "20261214-060100_MCOS.u1_audit_c0d5",
+ "head": "023ae250",
+ "time": "2026-12-14T06:11:05",
+ "role": "knowledge"
+}
