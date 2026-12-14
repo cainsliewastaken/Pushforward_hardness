@@ -1,0 +1,57 @@
+{
+ "task": "A1",
+ "contract_md5": "f2e8c14f88c52b7ddcfaf2e3642bc8b7",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:41",
+   "problem": "Kronecker direction is written with 'proportional to' and drops the per-tensor factor tr(A_mu); with one scale s_P per state and diagonal tensors alongside, this re-weights tensors and is a different operator. Fix: u_mu = tr(A_mu)(A+delta_A)^-1 g_mu (B+delta_B)^-1, unit-checked against the dense A(x)B/tr A solve, same G/T normalisation as the diagonal tensors.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:56",
+   "problem": "Band rule applies THEORY 8(c) to a difference of two separately scaled steps: the 9 points do not bound max l_SOAP for 'above', and T points taken at the other scale's centre do not bound 'below'; no shape hypothesis is stated. Fix: state concavity or monotonicity of l along each ray; per arm and state lo = min(l(a), l(c)), hi = max(l(a), l(b), l(c), T_R, T_L); average over states; above iff c_S lo_P - c_P hi_S > t SE, below iff c_S hi_P - c_P lo_S < -t SE; apply the SE_s/s > 0.32 rule to SOAP's arm too.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:16",
+   "problem": "Outcome (C) claims 'memory or scale is' the next piece and the why question asks 'at any cost', but diagonal, Kronecker and CG come from one 32-sequence set without accumulation, and memory and scale are not measured; 'no class is above' also covers the all-unresolved case that is (D). Fix: (C) = every class resolved below SOAP per step as built (32 sequences, one draw), no operator piece selected and no class rejected; otherwise (D) when there is no (A) or (B); drop 'at any cost' or name it unanswered.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:40",
+   "problem": "Diagonal and Kronecker operators carry an underived damping delta = 1e-4 x mean on which the decision depends (R-H6(c)); THEORY 5.14(d)3 allows no damping constant, the 1e-6 value is only printed and Kronecker has no second value. Fix: damping-free primary (pseudo-inverse with a stated numerical-rank tolerance) with delta as records, or run both deltas through the same test for both classes, label conditional on delta and read 'above' only if above at both.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:38",
+   "problem": "The SOAP arm excludes the current reading from v, so it is not the executed step: label it a stand-in (predictable SOAP operator) and state sqrt(v_hat) + eps.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:76",
+   "problem": "A CG-k iterate is not a linear predictable operator (its polynomial depends on g_b), so the Delta* record for CG classes is not Proposition 5.10's value; label it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:44",
+   "problem": "When every calibration step is cap-set the calibration mean is flat in s: state the tie rule (smallest s attaining the maximum), skip the parabola on a plateau and report it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:54",
+   "problem": "Outcome (A) should require both decreases resolved positive before the per-flop order is read (THEORY 5.14(a)).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:73",
+   "problem": "For the theory PREDICT lines to be scored, mop_ce must print MOP_SOAP_REBUILD_MAX, MOP_CG_PHI_VIOL and MOP_NPASS_PERFLOP.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-020407_A1_audit_37e7",
+ "head": "920dc23",
+ "time": "2026-12-14T02:09:39",
+ "role": "theory"
+}
