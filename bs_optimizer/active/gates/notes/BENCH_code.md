@@ -206,3 +206,21 @@ QUOTE: bs_optimizer/bench/p7i2.py | return A.add(u6, A.add(g6, gr, -1.0), 1.0 / 
 Not checked: GPU wall time and memory with the ladder (a leg cut at the 60-min budget reads unresolved, as the contract says).
 
 CODE: PASS
+
+## Range faba4f7ef684..e20302a8928c, code expert fork, job 20261214-025315_NONE_bench_review_69ff
+Diff md5 cc785f250448d8c0e7b125276c3f11dd (recomputed, matches). One code install, 8868870 (Tb.u1 code_r01): two new bench files, tb_why.py 7f91d4d3 and run_tbu1.sh c0b577d8, byte-identical to held/Tb.u1/code_r01/ and to the md5s signed in Tb.u1_code.md (diff 2615f369). No existing bench file changed. Contract theory/inbox/Tb.u1.md md5 7a66ed13 (recomputed, matches the wrapper pin and tb_why.py's CONTRACT). Both replay results.json md5s match the wrapper pins. Login node: bash -n on the wrapper and an ast parse of tb_why.py pass; bench has no uncommitted change. The end-to-end CPU smoke of the code review was not rerun; no tbu1 run is in done.txt and no u1_* output folder exists.
+
+QUOTE: bs_optimizer/bench/tb_why.py | RES["nonfinite_paths"] = tb.check_finite(RES["states"])
+QUOTE: bs_optimizer/bench/run_tbu1.sh | wc_check_pin "$YIN/results.json" "$RESMD5" "Tb replay $YIN/results.json"
+
+### Checked
+- Contract: states, sets and seeds, slopes and curvatures on A, s*_GN and s*_H, the two-scale solve, the four line optima, W and its paired SE, the rate readout, the listed code checks and tolerances, the A/B/C reading and the scored key names are what the contract's Method, Reading rule and Done means sections say. The direction keys read from Tb's full runs (d, d_mu, d_a) are the ones tb_split.py writes. No other bench script or contract uses the two files.
+- Refusals before any write: argument, variable, loss, seed, device, smoke-variable, output-folder, tree, repro, contract, pin and GPU-memory checks all precede wc_begin, the first mkdir. The python creates $YOUT only after that.
+- Non-finite values: a NaN in a code check fails its comparison and exits 8 before any reading; check_finite scans all of RES["states"] before the outcome and exits 8; the wrapper turns exit 8 or an INVESTIGATE line into exit 8 and prints no RUN OK line.
+
+### Findings (none a must)
+1. node/predict_score.py:38 reads only active/gates/notes/Tb.u1_theory.md, which does not exist; the eight PREDICT lines are in the contract (theory/inbox/Tb.u1.md:57-64). The script will not score either label; theory scores them by hand, or files the lines in that note before the run (a later line is post-hoc to the script).
+2. run_tbu1.sh: a failed or timed-out label leaves bso_Tb/u1_<loss> and its _wrap folder, and the same pinned command is then refused until they are moved. GATE is not required, so a hand start with an accepted REPRO log would fill those folders and block the gated run.
+3. Already noted in Tb.u1_code.md, still as installed: tb_why.py:347 counts twice the G products (cost estimate only); a line ending at the grid's lower end is classed, not marked unreadable.
+
+CODE: PASS
