@@ -1,0 +1,63 @@
+{
+ "task": "MCOS.u2",
+ "contract": "bs_optimizer/theory/inbox/MCOS.u2.md",
+ "decision": {
+  "next": "whether a memory design takes it as a premise that the mean gradient persists over the momentum window (an untransported average carried as the prior), or whether an age-by-age replay is run first",
+  "precision": "yes or no: does the mean gradient stay the same over the window, so that an untransported average of the used batch gradients holds gbar (share near 1); the past mean gradients' own share and its split by age are not needed by any decision now",
+  "effort": "small",
+  "effort_why": "arithmetic on two saved files; no run",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:138",
+    "bs_optimizer/theory/THEORY.md:268",
+    "bs_optimizer/theory/THEORY.md:903"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF81.md:29",
+    "bs_optimizer/knowledge/facts/DF81.md:34",
+    "bs_optimizer/knowledge/facts/F22.md:9",
+    "bs_optimizer/knowledge/facts/DF21.md:5",
+    "bs_optimizer/knowledge/facts/DF75.md:12",
+    "bs_optimizer/knowledge/SUMMARY.md:124"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:17"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_MCOS/ce/results.json",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u2.md:38"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u2.md:23"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u2.md:55"
+  }
+ ],
+ "job": "20261214-064353_MCOS.u2_revise_bf5d",
+ "head": "7c4dde39",
+ "time": "2026-12-14T06:49:41",
+ "role": "theory"
+}
