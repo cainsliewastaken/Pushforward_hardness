@@ -1,0 +1,22 @@
+{
+ "task": "Tb.m1",
+ "contract_md5": "c0f6ce8641418cf29fa869a04c3ed3ee",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:30",
+   "problem": "v_x is written as -(CG on G_xx v = -g_hat_x). The solution of G v = -g_hat is already the descent step (the convention of bench/stepgap.py cg, and of r_x), so the extra minus gives +G^+ g_hat, an ascent direction. Coded as written, K01 reads below 0.5 whatever the operator, P3 holds by construction, and no gate checks v_x.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:94",
+   "problem": "Lookups omits D1 rev 2.7, the active signed task that plans an operator readout (c2_op) of Muon's polar step on the matrix block (CE, own memory, not yet run). Name it and say what differs: MSE, the information corner and the aux group.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-035854_Tb.m1_audit_1001",
+ "head": "cbd53ff",
+ "time": "2026-12-14T04:01:20",
+ "role": "closed"
+}
