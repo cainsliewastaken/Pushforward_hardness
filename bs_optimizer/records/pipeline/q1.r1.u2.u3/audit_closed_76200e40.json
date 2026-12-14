@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u2.u3",
+ "contract_md5": "76200e404a42cf84989820467ce36b22",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:56",
+   "problem": "R-H3: the sign of the P-inf m weight difference below lambda = 0.1 depends on the Krylov degree. Failing exceeds fine at only 107, 84, 77 of the 201 degrees 50..250 (calls 22, 52, 97), and at degree 125 the failing weight is 0 against 0.237, 0.202, 0.133. At lambda = 1 and 10 failing is higher at every degree at 3 of 3. Fix: at L9, L51, L56, L60 and in the DF92 update of L64 keep m's reading at lambda = 1 and 10 and give 0.1 as not decided (degree-dependent).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:59",
+   "problem": "R-H9: Not-covered items 1 and 2 say REQUESTED, but no active/inbox request or task id asks either. DF92's summary bullet ends at request R1 (2026-11-30, why SOAP fails on MSE), which asks neither. Signed with no run, the task goes straight to DONE, so no fact job follows to open them. Fix: file one request for both (question, facts, why unexplained) and cite it at L59-L60, or name the open task that asks them.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:61",
+   "problem": "Item 3 is left to q1.r1.u2.u2, which is not signed (active block on md5 16c230cd). If that task ends without the g_D solves at failing calls 52 and 97, the item is open again.",
+   "must": false
+  }
+ ],
+ "job": "20261214-105359_q1.r1.u2.u3_audit_93a0",
+ "head": "b40a27e7",
+ "time": "2026-12-14T11:05:51",
+ "role": "closed"
+}
