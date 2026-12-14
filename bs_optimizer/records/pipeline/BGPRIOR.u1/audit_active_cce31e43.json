@@ -1,0 +1,11 @@
+{
+ "task": "BGPRIOR.u1",
+ "contract_md5": "cce31e4340f71723efc4390de8672ee5",
+ "verdict": "pass",
+ "findings": [],
+ "question": "",
+ "job": "20261214-062413_BGPRIOR.u1_audit_344b",
+ "head": "c46e8854",
+ "time": "2026-12-14T06:31:10",
+ "role": "active"
+}
