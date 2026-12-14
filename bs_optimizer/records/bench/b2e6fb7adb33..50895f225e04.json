@@ -1,0 +1,20 @@
+{
+ "range": "b2e6fb7adb33..50895f225e04",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/q1r1u3m1u1_null.py:187",
+   "problem": "Running maxima (split, parts; Null.worst in q1r1u3_mem.py) use max(old, new), which drops a NaN new value, and LN and mean M2 have no finiteness test of their own. No path was found where these are NaN while |n|^2 is finite, and a NaN |n|^2 fails the kappa check.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/q1r1u3m1u1_null.py:312",
+   "problem": "The input md5 check runs after --out is created; a mismatch stops with exit 9 and leaves a non-empty folder that the same RUN line then refuses. No result is read.",
+   "must": false
+  }
+ ],
+ "job": "20261214-121919_NONE_bench_review_cac4",
+ "head": "50895f22",
+ "time": "2026-12-14T12:24:54",
+ "task": "NONE"
+}
