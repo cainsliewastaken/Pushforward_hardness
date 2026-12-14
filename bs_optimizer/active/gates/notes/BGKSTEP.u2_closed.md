@@ -33,3 +33,31 @@ QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u2.md | Nothing reads ḡ at BGKSTEP's 
 QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u2.md | Record |ḡ| and close with that.
 ROW: FAIL
 VERDICT: BLOCK
+
+## Re-audit of the revision, closed row (closed dispatcher fork, job 20261214-102658_BGKSTEP.u2_audit_8c25, 2026-12-14)
+RULES_AT: d960c0cc (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/theory/inbox/BGKSTEP.u2.md md5 c3d80a0c44105031e811991abb217888 (md5sum checked)
+DECISION: whether the diagonal order-1 transport of the carried prior goes to theory now as a per-step cause of A1's shrink; the note's answer is "not from this item".
+
+RULINGS: (BEST_STEP.md §1 and §8 lines the note touches)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1): obeyed; the diagonal order-1 transport is called a stand-in, the recursion is labelled exact on range(λ) with its truncation, ρ̂ is called a root-test estimate.
+- "Anything about more than one step or about the final loss." (§8, not proved): obeyed; no statement about the loss or later steps.
+
+## R-H0c (done, planned or closed before?): PASS
+The new first draft's run is dropped. The note now names bgkstep_mse_read_a1 and _a2, bgprior_align_mse and the conditional _a2, and CR56.r1, and applies its rows to α_F from bgkstep_mse_read_a1. No closed or held entry settles the question. M1 of the audit above is met.
+One status is stale (wording, W1 below): bgprior_align_mse has run (node/done.txt L292, exit=0, 07:31; scored in BGPRIOR_theory.md L398-L407). It reads α at OH1 v4 MSE arm 1 = A2 only: alpha_a1_k100 = 51.325 (SE 1.53), positive, at the state bench/bgk_read.py pins for t = 100. The rows of this note read A1 at t = 80, 90, 100, which that run does not reach (bgprior_align_mse_a2 has not run), so neither the decision nor the rows change.
+
+## R-H9 (closing): PASS
+The difference is held, not closed: DF88 Open (2) stays open for the factor of about 4 and, until α_F lands, for the sign, with what settles or reopens it (the α_F reads in BGKSTEP's signed plan, a per-step replay, a second seed, a design contract that uses the prior's norm). M2 is met.
+
+## Other row items
+R-H14 PASS: no directory move; a revision with new content. R-H5 PASS: planned work and Lookups name BGKSTEP rev 6, BGPRIOR rev 5 and CR56.r1. R-H1 PASS: m⁻, x̂, ḡ_F, the gains and α are named; the proxy α_t is kept apart from the fresh-set reading. R-H3 PASS: order 1, diagonal and the refresh permutation are labelled; the factor 2.1 is labelled a constant-g, η truncation. R-H4 N/A: no published optimizer. R-H11 PASS: preliminary, one run, one seed, post hoc.
+
+## Wording (never blocks)
+W1. L22-L24: "(not run)" is wrong for bgprior_align_mse. It ran; cite its α at A2's t = 100 state (and k = 300) as read, one seed, preliminary. It is the A2 side of the sign only.
+W2. closed/INDEX.md's CR56 row still reads on hold although CR56 is reopened as CR56.r1; that update is the closed role's.
+
+QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u2.md | ## Planned work that reads these states (not run)
+QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u2.md | DF88's Open (2) stays open for the factor of about 4
+ROW: PASS
+VERDICT: PASS
