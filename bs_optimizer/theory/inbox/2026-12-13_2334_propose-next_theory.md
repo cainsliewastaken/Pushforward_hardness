@@ -49,3 +49,9 @@ Consequences for the merge:
 Check the corrected statement independently (a random low-rank G with a non-zero m⁻ and a fixed x̃, so that h ≠ 0),
 merge S1, S2, the corrected S3 and S4 into `theory/THEORY.md` after Theorem 4.10, replace the merge record in the
 merged/ copy with a true one, and move the original out of `theory/inbox/`.
+
+## Follow-up (theory fork, job 20261213-233652_D4_followup_f2be, HEAD 6c035d1)
+- Finding 2 and the corrected statement: confirmed by hand. d − d_GN = μ + (G⁺ − A𝔇)x̃ − A𝔇ξ, so with x̃ fixed the term
+  −μᵀGA𝔇(g)x̃ is linear in g, and collecting the linear terms gives n + h. No numeric check was run in this job.
+- The merge into THEORY.md is sent on as an outbound job (write path THEORY.md only, which is clean at HEAD). The false
+  merge record in the untracked merged/ copy, and the move of the original out of inbox/, go to the coordinator.
