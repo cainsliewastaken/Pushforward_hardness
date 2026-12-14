@@ -654,9 +654,18 @@ def finish(job, state, reason, cost=None, problems=None):
     if state == "ok":
         Q.move(job, "running", "done", reason, result=res)
     elif state == "usage_limit":
-        nb = C.now() + 3600
-        C.write_json(C.p("usage_pause.json"), {"until": nb, "job": job["id"], "reason": reason[:200]})
-        Q.move(job, "running", "pending", "usage_limit", update={"not_before": nb})
+        # owner 2026-12-14: "make usage-limit pauses wait for my explicit resume". A usage limit pauses the swarm
+        # (SW/PAUSE) and all forks (usage_pause.json with no end time) until `swarm resume`; nothing retries on a timer
+        # (until then a timed one-hour pause re-launched every pending job each hour and resumed by itself at 10:21)
+        first = not usage_paused()
+        C.write_json(C.p("usage_pause.json"), {"until_resume": True, "time": C.now(), "job": job["id"], "reason": reason[:200]})
+        if not os.path.exists(C.p("PAUSE")):
+            C.write_json(C.p("PAUSE"), {"time": C.now(), "words": "usage limit (%s); waits for the owner's swarm resume" % reason[:120],
+                                        "by": "swarmd", "job": job["id"]})
+        Q.move(job, "running", "pending", "usage_limit")
+        if first:
+            C.owner_item("usage_limit", "usage limit hit by %s: the swarm is paused until you run swarm resume" % job["id"], "usage_limit")
+            C.alarm("swarmd", "usage limit (%s): swarm paused until the owner's resume" % job["id"])
     elif state in ("error", "timeout", "bad_form"):
         n = job["attempts"] + 1
         cap = lim["RETRIES_BAD_FORM"] if state == "bad_form" else lim["RETRIES_ERROR"]
@@ -918,7 +927,7 @@ def paused():
 
 def usage_paused():
     u = C.read_json(C.p("usage_pause.json"), None)
-    return bool(u and C.now() < u.get("until", 0))
+    return bool(u and (u.get("until_resume") or C.now() < u.get("until", 0)))
 
 
 def priority_key(job):

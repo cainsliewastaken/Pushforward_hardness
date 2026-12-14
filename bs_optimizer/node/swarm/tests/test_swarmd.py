@@ -108,9 +108,13 @@ plan([{"match": "Housekeeping u1", "raw": "", "stderr": "You are out of usage cr
 j2 = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/u1.md"], item="u1")
 D.cycle(0); time.sleep(0.4); D.cycle(1)
 _, st, jj = Q.find(j2["id"])
-T.ok(st == "pending" and jj["not_before"] > C.now() + 3000 and jj["attempts"] == 0, "usage_limit requeued +60 min (%s)" % st)
-T.ok(D.usage_paused(), "account paused on usage limit")
-os.unlink(C.p("usage_pause.json")); Q.move(jj, "pending", "failed", "test cleanup", result={"state": "x"})
+T.ok(st == "pending" and jj["attempts"] == 0, "usage_limit: job requeued, nothing failed (%s)" % st)
+T.ok(D.usage_paused() and os.path.exists(C.p("PAUSE")), "usage limit pauses forks and the swarm")
+os.environ["SWARM_NOW"] = str(time.time() + 30 * 86400)
+T.ok(D.usage_paused() and D.runnable([jj]) == [], "still paused a month later: no timer ends it, the job is not launched")
+os.environ.pop("SWARM_NOW")
+T.ok(any(it.get("kind") == "usage_limit" for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "owner told to resume")
+os.unlink(C.p("usage_pause.json")); os.unlink(C.p("PAUSE")); Q.move(jj, "pending", "failed", "test cleanup", result={"state": "x"})
 # 2a. 2026-12-13: a resumed fork reports its parent session's total; the job's own cost is its share by token weight
 fk = {"type": "result", "subtype": "success", "total_cost_usd": 13.05,
       "usage": {"input_tokens": 2, "cache_read_input_tokens": 159628, "output_tokens": 890, "cache_creation": {"ephemeral_1h_input_tokens": 2070}},

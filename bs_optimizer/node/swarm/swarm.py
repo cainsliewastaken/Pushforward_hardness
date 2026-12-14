@@ -115,8 +115,10 @@ def main(argv):
             e = O.bind(n, [words], what=cmd, control=True)
             if cmd == "pause":
                 C.write_json(C.p("PAUSE"), {"time": C.now(), "words": words, "prompt": int(n)})
-            elif os.path.exists(C.p("PAUSE")):
-                os.unlink(C.p("PAUSE"))
+            else:
+                for f in ("PAUSE", "usage_pause.json"):     # a usage-limit pause also ends only here (owner 2026-12-14)
+                    if os.path.exists(C.p(f)):
+                        os.unlink(C.p(f))
             Q.log({"ev": "owner_" + cmd, "prompt": int(n), "words": words})
             print("%s (owner prompt %s)" % (cmd.upper() + "D", e["n"]))
             return 0
