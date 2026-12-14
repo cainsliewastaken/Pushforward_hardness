@@ -1,0 +1,26 @@
+{
+ "task": "BENCH.f1",
+ "contract_md5": "ccbebe82feaaf0be28630f87c805a938",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:23",
+   "problem": "The follow-up is conditional on a later contract running bench/d4_onestep.py and says 'No such run is contracted now'. At HEAD c83f797 this is false: D4MSE (in audit, run d4mse_onestep_s5) edits and runs the script, D4.m1 edits it, and neither carries the print and save. D4_theory.md:586 asked for it at the next touch; D4.u2 has since touched and run the script without it. Nothing tracks the gap.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:23",
+   "problem": "Line numbers and script identity predate the D4.u2 install: M_full is at d4_onestep.py:1078 (not :1071), the results.json refusal is at :1497-1498 (not :1480-1481), and the installed md5 is no longer 29675253. Update them in the next revision.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:13",
+   "problem": "R-H0b products omits $SCRATCH/hn_logs/bso_D4/dump_u2/ (second copies of the onestep_r26 products plus gain_k<k>.pt with C). It does not change the no-recompute conclusion, since Cbar and GE are not saved.",
+   "must": false
+  }
+ ],
+ "job": "20261214-012515_BENCH.f1_audit_0c99",
+ "head": "c83f797",
+ "time": "2026-12-14T02:24:01",
+ "role": "closed"
+}
