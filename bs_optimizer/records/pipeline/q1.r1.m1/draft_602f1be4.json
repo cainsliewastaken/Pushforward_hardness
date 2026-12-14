@@ -1,0 +1,45 @@
+{
+ "task": "q1.r1.m1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md",
+ "decision": {
+  "next": "Whether 'SOAP's early squared-error step is too long' stays a premise for a design's scale rule (and q1.r1's scale part and A6's F3 squared-error item), and whether a task on the rate 0.01 versus 0.025/0.03 difference is opened",
+  "precision": "The side of 1 of the line optimum at F3's states, at the grid's 17% spacing; one seed, preliminary",
+  "effort": "small",
+  "effort_why": "bench/a5_line.py runs unchanged at these settings (uncapped grid with s=1, the needed checkpoints, replay check against F1c); one login-GPU run of a few minutes, no new code",
+  "at": 16
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 22,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 23,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F3.md:6"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 24,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [
+  {
+   "label": "q1m1_line_s5",
+   "command": "test ! -e $SCRATCH/hn_logs/bso_q1m1 && mkdir -p $SCRATCH/hn_logs/bso_q1m1 && git rev-parse HEAD && git status --porcelain -- . && shifter --image=nersc/pytorch:26.01.01 env YDEV=cuda YLOSS=mse YSEED=5 YLR=0.01 YKSTOP=105 YREF=$SCRATCH/hn_logs/bso_A1_sweep0b/mse_s5.json YOUT=$SCRATCH/hn_logs/bso_q1m1/mse_s5_l0.01.json python -u a5_line.py 600",
+   "minutes": 3,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-030052_q1.r1.m1_draft_6c5e",
+ "head": "1745bc4",
+ "time": "2026-12-14T03:11:27",
+ "role": "active"
+}
