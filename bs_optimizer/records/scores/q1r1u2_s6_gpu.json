@@ -1,0 +1,55 @@
+{
+ "run": "q1r1u2_s6_gpu",
+ "predictions": [
+  {
+   "id": "1",
+   "quantity": "Q1R1U2_NSOLVED",
+   "predicted": "[0, 1]",
+   "measured": 0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:69",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "2",
+   "quantity": "Q1R1U2_NHELPED",
+   "predicted": "[0, 2]",
+   "measured": 1,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:70",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "3",
+   "quantity": "Q1R1U2_DELTA6_MAX",
+   "predicted": "[1e-4, 0.1]",
+   "measured": 0.00884996,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:71",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "4",
+   "quantity": "Q1R1U2_KM_UP",
+   "predicted": "[2, 3]",
+   "measured": 3,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:72",
+   "hit": true,
+   "miss": null
+  },
+  {
+   "id": "5",
+   "quantity": "Q1R1U2_KD_UP",
+   "predicted": "[2, 3]",
+   "measured": 3,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:73",
+   "hit": true,
+   "miss": null
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-070854_q1.r1.u2_score_judgement_14ba",
+ "head": "4954f768",
+ "time": "2026-12-14T10:25:48",
+ "task": "q1.r1.u2"
+}
