@@ -1,0 +1,10 @@
+{
+ "run": "e6s_ce",
+ "not_scorable": "refused by the audit gate before starting (done.txt:221 exit=77; runq.log:1193: E6S_active.md not committed at HEAD); nothing measured",
+ "predictions": [],
+ "contradicts": [],
+ "job": "20261214-023109_E6S_score_judgement_9480",
+ "head": "efe327e",
+ "time": "2026-12-14T02:35:22",
+ "task": "E6S"
+}
