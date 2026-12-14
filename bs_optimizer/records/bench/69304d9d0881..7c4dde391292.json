@@ -1,0 +1,20 @@
+{
+ "range": "69304d9d0881..7c4dde391292",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/mop_diag.py:78",
+   "problem": "No explicit finite check on D, D_L1, D_L2, A, B (set O's mop.build_diag is the same): a NaN gives an all-false keep mask and silently zeroes that tensor. In this model a non-finite sampled gradient also reaches a matrix tensor, where the Kronecker arms stop the run before any arm is scored (an eigh error would exit 6 rather than 8).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/mop_diag.py:384",
+   "problem": "makedirs(out) precedes the soap.py, mop.py and parent-results md5 refusals. The wrapper pins all three before any write, but a direct call that refuses leaves an empty folder.",
+   "must": false
+  }
+ ],
+ "job": "20261214-064353_NONE_bench_review_203c",
+ "head": "7c4dde39",
+ "time": "2026-12-14T06:47:58",
+ "task": "NONE"
+}
