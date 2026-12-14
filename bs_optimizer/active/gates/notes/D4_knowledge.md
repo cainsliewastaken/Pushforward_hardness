@@ -276,3 +276,41 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-
 VERDICT: PASS (no must finding; W14–W17 wording)
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Rev 2.8 (c1c77993): knowledge row (dispatcher fork of the knowledge expert, job 20261214-003003_D4_audit_5fb3, HEAD 7554a52)
+Contract: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md (file name kept), contract_md5 c1c77993d0fbb6e14c9ea96851dbfaef (md5sum checked; commit af3db7d). Word diff against 678a98da (0d7947c, the text of the row above) read in full; the rest is the text that row covers. No signature line is written: the verdict goes in the job's record.
+
+RULINGS (BEST_STEP.md, verbatim; obeyed or not)
+- L9: "**Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated."
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- L23: "Batch: the step is computed from the batch; the full dataset is used only by the theory, to judge a step once it is fixed. The full kernel and the uncertainty on each true kernel mode are taken as known ("left as an infinite series on the moments"). No distributional form (no Gaussian) is assumed. No per-mode trust levels. The metric is the expected loss on all the data."
+- L189: "The per-mode form of the expected residual for cross-entropy."
+- L191: "Anything about more than one step or about the final loss."
+- Obeyed: order 1 labelled a truncation (L9, L21); gains per tensor from second moments and a jackknife, the 5W weighting a labelled design choice (L23); no per-mode cross-entropy claim (L189); one step at replayed states, end loss not decided (L191). The added h term is from THEORY.md Theorem 4.13(1), labelled there "exact for Φ₁; truncation: order 1".
+
+### First item, R-H0b: PARTLY_MEASURED (PASS as answered)
+INDEX.md and ASSETS.md read whole (by the expert this fork holds).
+- Not measured: the real-loss contrast A3 − A2 at noise-corrected gains with D_X linear term n + h; nor h or n per tensor at any state. No folder bso_D4/onestep_r26 exists.
+- Reused: repro_r22's four states (DF20). results.json 4b6c066e and the four state md5s rechecked; onestep_r22.log c3c27760 (DF21).
+- Rev 2.8 adds no run and no saved product: n_i, h_i and D_X with and without h are printed readings.
+- W14 (kept): S5COMMON rev 1.4's planned readout (s5c_readout13_ce_s5; stopped once with no measurement) would read D4-A1 and D4-A3 at the same states and scoring seed, uncorrected and with no A3 − A2 at corrected gains. Not a repeat; name it and state the difference.
+- W15 (kept): cite DF20 and DF21 by id; DF22 and DF23 are a related loss-weighted target on MSE (stand-in).
+
+### Row
+- R-H0p PASS: the change makes D_X the g-dependent part of the arm's Φ₁ decrease at the replayed state (Theorem 4.13(1); n_i, h_i as written match it). It adds no option or reading rule: gains, arms and thresholds are unchanged; A0 stays a reference. Checked: "h is zero only in expectation over the law of x̃, not at one replayed state". The leave-one-out choice for h (CHANGES rev 2.8 item 2) is theory's to judge.
+- R-H0b+ PASS: the new fact-based prediction uses ‖m⁻‖/‖x̃‖ = 0.42 (0.07717/0.1835) and cos(m⁻, x) = −0.12, both from DF21 and labelled 1 seed, one state; g*_I is still printed beside F5 and the OH1 v4 CE ppool readings.
+- R-H2 PASS: stand-ins and estimates stay labelled.
+- R-H11 PASS: "Labels: 1 seed, 4 states (3 in the rule), CE, single-problem, preliminary".
+- R-H12 PASS: cited hashes rechecked; check24.py is 1fe08d74.
+- R-H14 PASS: same item, new content; no move.
+- R-H15 N/A: no comparison between optimizers.
+- R-S1, R-S2 PASS.
+- W16 (kept): the stage-2 hold still waits for BESTGAIN's report, which has come (DF1, DF2, DF29, DF32).
+- W17 (kept; active and code rows): run spec 35 min against L33's 20–35 min on a shared GPU and 60-min timeout.
+- Knowledge's own follow-up: the ASSETS planned row for onestep_r26 still names rev 2.6 and does not list the n_i, h_i records.
+
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | h is zero only in expectation over the law of x̃, not at one replayed state.
+VERDICT: PASS (no must finding; W14–W17 wording)
+R-H0b: PARTLY_MEASURED
+ROW: PASS
