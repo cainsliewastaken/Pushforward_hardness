@@ -1,0 +1,26 @@
+{
+ "task": "P7i2.m1",
+ "contract_md5": "e8ba03acf25bca08d20ade0d11660696",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:26",
+   "problem": "Marked [exact] but false since this revision: P now includes the translation directions (emb[t] += c, pos[s] -= c, L28), which `project` (bench/a1late.py nl_null) never removes, so the alternation converges to P', the projector without translations, not to P. This also holds for a gradient, because the translations are not orthogonal to the scale direction. Fix (text only): the alternation converges to P'; P adds the translations, exact null directions of G_{k-L} that the alternation leaves.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:48",
+   "problem": "The unit test requires project(a, rounds=R) to approach P a. It cannot on a correct projector: on random vectors with this support pattern the gap stays at 0.16 up to 5000 rounds, while the gap to the translation-free projector falls to about 1e-15. Fix: compare project(a, R) with the dense projector without translations, and keep the dense comparison of P with all generators.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:35",
+   "problem": "The correction check restarts CG from zero to relative residual 0.1, a weaker detector than the parent's tol/10 continuation: it can stop early without reaching the small-eigenvalue directions that move \u00ea. Report its iteration count beside |\u00ea_c - \u00ea_b| and label 'resolved' as resting on a detector, not a bound.",
+   "must": false
+  }
+ ],
+ "job": "20261214-041632_P7i2.m1_audit_a248",
+ "head": "3058539",
+ "time": "2026-12-14T04:19:51",
+ "role": "theory"
+}
