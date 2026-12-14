@@ -1,0 +1,57 @@
+{
+ "task": "q1.r1.u2.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u2.u1.md",
+ "decision": {
+  "next": "what the next why on h_P studies: the failing run's SOAP preconditioner (an operator a squared-error design would replace) or the two weight states (no operator change is taken from h_P), or neither",
+  "precision": "per part, the sign of h_P and more than half its size beyond 2 paired SE, at 3 or more of the calls with a resolved h_P (at least three quarters of them)",
+  "effort": "small",
+  "effort_why": "one new script on q1.r1's saved states with q1.r1's own functions; two new crossed corners per call; no CG, no replay; minutes of login GPU",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:499"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF91.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u2u1_smoke_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= YLOSS=mse YSEED=6 bash run_q1r1u2u1.sh smoke",
+   "minutes": 10,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u2u1_s6_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=6 bash run_q1r1u2u1.sh run",
+   "minutes": 14,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-070851_q1.r1.u2.u1_draft_3cd1",
+ "head": "c50fef4e",
+ "time": "2026-12-14T10:25:47",
+ "role": "theory"
+}
