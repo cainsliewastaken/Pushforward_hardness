@@ -1,0 +1,47 @@
+{
+ "task": "E9R.u1.u2",
+ "contract": "bs_optimizer/theory/inbox/E9R.u1.u2.md",
+ "decision": {
+  "next": "How E9R.u1.u1 treats the Verification 2 that halted E9R.u1: if the gap is TF32 rounding, the split is read on sum c_t g_t and the weights c_t are checked with rounding removed; if not, no SOAP row is read until the cause is named",
+  "precision": "The gap with TF32 matmul off told apart from the gap with it on by a factor of 10",
+  "effort": "small",
+  "effort_why": "One new script, no training: published soap.py fed the saved gradients twice, under 3 GPU minutes, unbilled",
+  "at": 6
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:620",
+    "bs_optimizer/theory/THEORY.md:207"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/knowledge/SUMMARY.md:66"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 15
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "e9ru1_soapmem",
+   "command": "env YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u e9ru1_soapmem.py --out /pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/soapmem",
+   "minutes": 3,
+   "mem_mib": 2000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-114728_E9R.u1.u2_draft_b5fc",
+ "head": "84b9b44d",
+ "time": "2026-12-14T11:55:55",
+ "role": "theory"
+}
