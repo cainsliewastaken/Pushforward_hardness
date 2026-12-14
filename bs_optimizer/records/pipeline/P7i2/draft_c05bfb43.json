@@ -1,0 +1,56 @@
+{
+ "task": "P7i2",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_P7i2.md",
+ "decision": {
+  "next": "what THEORY.md 5.14(e) carries for the open row 'value of an operator lag L', so whether the next operator-class candidate may reuse an operator of age L = 5 or 10; and whether P7 comes off hold",
+  "precision": "e-hat(L) to +-0.05 absolute at L = 5 and 10 (stated precision, not an error bound)",
+  "effort": "medium",
+  "effort_why": "one small code delta (projection ladder, launcher check), a CPU smoke and two GPU runs of about 45 min each",
+  "at": 4
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:173",
+    "bs_optimizer/theory/THEORY.md:708"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF5.md:5"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 13,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "p7i2_solve_k400_t6",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 YSMOKE=$SCRATCH/hn_logs/held/P7i2/smoke_r18/o6 ./run_p7i2.sh t6 $SCRATCH/hn_logs/bso_P7i2/solve_k400_t6",
+   "minutes": 45,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "p7i2_solve_k400_t3",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 YSMOKE=$SCRATCH/hn_logs/held/P7i2/smoke_r18/o3 ./run_p7i2.sh t3 $SCRATCH/hn_logs/bso_P7i2/solve_k400_t3 $SCRATCH/hn_logs/bso_P7i2/solve_k400_t6",
+   "minutes": 45,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-022252_P7i2_draft_3521",
+ "head": "e5a1b79",
+ "time": "2026-12-14T02:26:49",
+ "role": "active"
+}
