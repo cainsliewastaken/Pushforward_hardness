@@ -1,0 +1,9 @@
+{
+ "item": "a4_ends_r2:C6",
+ "decision": "keep_closed",
+ "reason": "C6 closes only the use of bso.py's SOAP re-implementation as a baseline (charter \u00a74). DF107 (MSE preliminary) supports that with seeds 5-7: a diagnostic harness with all switches off reproduces published SOAP exactly, while the bso.py variant differs from it (below at CE 0.04 on all seeds; on MSE 0.02/0.025 below at seeds 5 and 7, above at seed 6). Nothing contradicts the entry. The open cause is tracked by task A4 (C11) and tasks A4.u1-u3, so a reopen would duplicate them. Wording update noted for the next closed merge (entry says seed 5 only).",
+ "job": "20261214-121749_NONE_closed_review_771f",
+ "head": "f660c081",
+ "time": "2026-12-14T12:21:45",
+ "task": "NONE"
+}
