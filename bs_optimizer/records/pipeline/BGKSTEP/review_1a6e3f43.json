@@ -1,0 +1,16 @@
+{
+ "task": "BGKSTEP",
+ "diff_md5": "1a6e3f435e52d560c8dfeec405eaf909",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/BGKSTEP/code_r04/bgk_run.py:398",
+   "problem": "Run cost, unchanged since the r01 and r02 reviews (estimates from earlier GPU logs, no new timing). bgkstep_mse_a12 takes about 29 min against 17 stated and is killed at 25.5 min; it is the first GPU label. bgkstep_mse_a3 takes about 64 min against 31 stated (limit 46.5 min; run_bgk.sh:138 stops it at 55 min). bgkstep_ce_run takes about 19 to 21 min against 13 stated (limit 19.5 min). The contract requires these cells, so no code change under md5 55ef2ec7 removes it: revise the contract first (minutes, mse_a3 split in two labels, owner's yes on the new total of about 4 h), then a code round (new contract md5 pin, resume support). Already requested in 20261214-030052_BGKSTEP_followup_4de8; hold code rounds until it lands (20261214-030337_BGKSTEP_followup_7b54).",
+   "must": true
+  }
+ ],
+ "job": "20261214-030734_BGKSTEP_code_review_4b6c",
+ "head": "8524404",
+ "time": "2026-12-14T03:11:29",
+ "role": "code"
+}
