@@ -1,0 +1,21 @@
+{
+ "task": "MCOS.u2",
+ "contract_md5": "41b3efac860dc42646c9953b6c4e6023",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:37",
+   "problem": "c/S reads m dot g(theta_k), with m built from batch gradients used in training. For j>=1 the batch noise moved theta_k, so its product with g(theta_k) is not mean zero (THEORY Lemma 3.5(3)). The note equates the reading with sum w_j C_j over mean gradients (L23, 'exact over the batch noise') and concludes '[exact]' that some past mean gradients are reversed (L37, repeated in the Answer). A negative past share can come from used-batch noise with every C_j >= 0, so the record and the held replay would carry a cause that was not read. Fix: write c/S as sum w_j C_j plus the used-batch noise term (size open), state the sign for the used batch gradients only, and drop the inference about past mean gradients. The decision is unchanged.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/closed/INDEX.md:30",
+   "problem": "closed/INDEX.md has no line yet for MCOS.m1's age-by-age replay hold. The closed role adds one line covering MCOS.m1 and MCOS.u2 when the notes are signed.",
+   "must": false
+  }
+ ],
+ "job": "20261214-063458_MCOS.u2_audit_a463",
+ "head": "9c0084cb",
+ "time": "2026-12-14T06:41:06",
+ "role": "closed"
+}
