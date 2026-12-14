@@ -1,0 +1,32 @@
+{
+ "task": "D4.m1.u1",
+ "contract_md5": "90e4344e9773ab1e961c188dc206dc43",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:76",
+   "problem": "Smallest sets can tie between one with F_batch and one with F_cross or F_h, none within {F_tgt, F_len, F_w}; then none of the three listed outcomes holds (L95 says 'A or B'). Print it as 'neither'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:76",
+   "problem": "A smallest set holding F_h can coexist with a larger passing set within {F_tgt, F_len, F_w}; outcome A's 'cannot reach a factor of 2' should be read only if no such set passes, so print whether one does.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:97",
+   "problem": "No CPU smoke of the changed dump (YD4DUMP=1) and of the split's second mode is named before the GPU run; for the code task.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:98",
+   "problem": "D4.m1's replay d4m1_onestep_ce (no output yet) uses the same states and file; the code role should say whether one replay serves both.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-025439_D4.m1.u1_audit_e638",
+ "head": "0ab91a8",
+ "time": "2026-12-14T03:02:17",
+ "role": "active"
+}
