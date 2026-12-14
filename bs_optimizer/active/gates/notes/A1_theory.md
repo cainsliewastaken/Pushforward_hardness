@@ -89,3 +89,11 @@ PREDICT: mop_ce | MOP_SHAPE_VIOL | 0 0 | A1 theory note rev 2; the contract's sh
 
 ## mop_smoke_cpu scored (job 20261214-025923_A1_score_judgement_1c2c, HEAD ac982db)
 SCORED: mop_smoke_cpu | RUN PLAN 2: pass `MOP SMOKE OK`, stop INVESTIGATE / NONFINITE; no PREDICT line names this label (all four are on mop_ce) | mop.py reached MOP DONE ($SCRATCH/hn_logs/node/mop_smoke_cpu.log), no INVESTIGATE or NONFINITE line; the wrapper was killed by a hang-up before its exit and `MOP SMOKE OK` lines (mop_smoke_cpu.done: exit=KILLED; node/swarm/run_task.py, fix 249fac2) | check | not scorable: cut-size CPU smoke, measures nothing; the pass marker was not printed
+
+## mop_ce scored (job 20261214-045101_A1_score_judgement_cb2f)
+Run: exit 0, MOP OK, PROVENANCE UNCHANGED (doc-only commits since start). Label: CE, 1 seed, 4 states, one draw of O and of the calibration batches, one-step, preliminary. Log /pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log (lines 266-269).
+SCORED: mop_ce | MOP_SOAP_REBUILD_MAX 0..1e-3 | 1.7568e-05 | check (DF58) | hit
+SCORED: mop_ce | MOP_CG_PHI_VIOL 0..0 | 0 | theory (CG on nested Krylov spaces) | hit
+SCORED: mop_ce | MOP_NPASS_PERFLOP 0..1 | 0 | not theory (counts, F8) | hit
+SCORED: mop_ce | MOP_SHAPE_VIOL 0..0 | 0 | the contract's assumed shape | hit
+Scope: none of the four predicts a decrease per class (THEORY §5.11a open), so the run's outcome (B, cg64; log line 264) tests no theory statement. The CG arms carry "solve not converged": their values are those iterates', not the class's.
