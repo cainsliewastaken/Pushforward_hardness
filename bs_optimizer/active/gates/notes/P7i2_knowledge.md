@@ -174,3 +174,43 @@ ROW: PASS
 SIGN gate=P7i2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=1b276ac94b72b0848569c2635efb4a59 items=R-H0p,R-H0b,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
 (format only, knowledge_admin:km3, 2026-11-30, am4 request for gate rev7: rev 1.7 decision text; no verdict change)
 DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the size of a lagged operator estimator's loss ê(L), with its τ-spread (not an error bound) and d's bias stated separately, read at one new state under a rule fixed before its data.
+
+---
+
+# P7i2 (contract of 2026-12-14, revises rev 1.7): knowledge audit (dispatcher fork of the knowledge expert, job 20261214-022702_P7i2_audit_39bf, HEAD f0458da)
+Contract: bs_optimizer/active/inbox/2026-12-14_P7i2.md, contract_md5 c05bfb437d1fe98536ce62d2a5d1f0bf (md5sum checked). No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7i2.md | Nothing measured at k = 400 with a damped solve or a converged projection.
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: u_L with δ = τ·λ_max is a labelled stand-in [truncation: δ, tol] (L17), not the theory's step; ê is labelled an order-1 readout (L18); 0.2 is a printed label that decides nothing (L36).
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: one state, no end-loss claim.
+
+## First item, R-H0b: PARTLY_MEASURED, the contract's answer holds (PASS)
+INDEX.md and ASSETS.md read whole by the expert this fork holds. Opened: DF5, DF40, DF27 (grep lines), KG2 line, P7i2 solve_k500 results.json (md5 a601192a), P7r5 item2.log, the E9R contract and notes.
+- k = 400, damped solve or converged projection: not measured. bso_P7i2/ holds only smoke_cpu and solve_k500; no k = 400 label in node/done.txt or RUNS.md. item2.log L374 and L408 give ê at k = 400 for unconverged CG iterates (0.9976 at L = 5 and 10; true residual 0.607, 0.949): a different object.
+- DF5 as cited: ê = 0.1254536 / 0.5552342 / 0.9302367 at L = 5 / 10 / 30, τ = 1e-6, matches results.json.
+- Depth numbers (L19): 6 → 50 = 1.34e-3 (L = 5) to 6.20e-3 (L = 30); f_δ 0.006328 → 0.006015 (5%), 0.008305 → 0.007382 (11%), 0.014908 → 0.012055 (19%). All match.
+- E9R (not run; bso_E9R does not exist) reads P_mu at θ_150 and θ_500, not P_full at k = 400: no shared product. Its request to P7i2 (ê at a deeper projection beside 6 rounds) is met by the ladder.
+- Products: reused item2 results.json (31fc66ff… checked), item 2's k = 400 record (r5_k400_dseq_F.pt 09ddf860…, the wrapper's pin) and state500; no saved ḡ or damped solve at k = 400 exists, so u_6, ḡ_6, ḡ_200 are new.
+- R-H0c entry (closed/INDEX.md): P7 is on hold and revives when P7i2 is DONE; cited correctly.
+
+## Other rows
+- R-H0p PASS: outcomes change what §5.14(e) carries; no theory object is treated as a choice; the τ-spread is labelled "not an error bound".
+- R-H0b+ PASS with W1.
+- R-H2 PASS: no ρ̂ or R reading enters the rule.
+- R-H11 PASS: "1 seed, 1 state, preliminary" (L33).
+- R-H12 PASS with W2: state, md5s and commit 6699a9e (code_r17) named.
+- R-H14 PASS: a new state and rule; the k = 500 run is cited, not re-read.
+- R-H15 N/A: no comparison between optimizers. R-S1 PASS. R-S2 PASS.
+
+## Wording (non-blocking)
+- W1, L48–L49: the prediction bands come from k = 500. DF40's lag error e(L) (unconverged CG, another quantity) is 6.3 and 7.0 times larger at θ_400 than at θ_500 (0.2343 / 0.0369 at L = 5, 1.2583 / 0.1798 at L = 10), and DF41 has drift falling with k. Say so beside the predictions; a miss high would not be new information against DF40.
+- W2, L19: the depth numbers are cited through E9R; name the run itself (bso_P7i2/solve_k500/out/results.json, md5 a601192a, commit 6bcdcdf).
+- W3, L12: add DF27 (k = 400 lagged CG iterates, none converged) to the R-H0b answer.
+- W4, L10–L14 and L74: the Needed? block has no "R-H0b products" line (WORKER_GUIDE §4), and Lookups names the two output folders without their contents. State them: per leg u_6, ḡ_6, ḡ_200; the ê ladder, f_δ, q, CG residuals; t6's L = 0 solve d, which t3 reads.
+
+## Owed in the knowledge directory (not a contract finding)
+- ASSETS.md planned rows for bso_P7i2/solve_k400_t6 and _t3 still name rev 1.7 and "running" and do not list the saved vectors.
