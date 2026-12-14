@@ -1,6 +1,6 @@
 {
  "task": "A1",
- "dir": "held/A1/code_r01/",
+ "dir": "held/A1/code_r02/",
  "install": [
   {
    "file": "mop.py",
@@ -15,8 +15,8 @@
    "to": "bs_optimizer/bench/test_mop.py"
   }
  ],
- "job": "20261214-022059_A1_code_afaa",
- "head": "6179e6d",
- "time": "2026-12-14T02:38:23",
+ "job": "20261214-052554_A1_code_1c28",
+ "head": "e87cb65d",
+ "time": "2026-12-14T05:29:24",
  "role": "code"
 }
