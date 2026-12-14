@@ -1,0 +1,52 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0359_theory_LSORD.u1.md",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF49",
+   "values": [
+    {
+     "name": "line/jvp held-out ratio at k=50/100/600, MSE seed 5",
+     "value": "0.986 / 0.813 / 0.820",
+     "source": "bs_optimizer/knowledge/facts/DF49.md:22"
+    },
+    {
+     "name": "line/jvp held-out ratio at k=50/100/600, MSE seed 6",
+     "value": "0.924 / 0.383 / 0.481",
+     "source": "bs_optimizer/knowledge/facts/DF49.md:22"
+    },
+    {
+     "name": "line/jvp held-out ratio at k=50/100/600, MSE seed 7",
+     "value": "1.022 / 0.762 / 0.869",
+     "source": "bs_optimizer/knowledge/facts/DF49.md:22"
+    },
+    {
+     "name": "line arm end/floor at SOAP's flop total, seeds 5/6/7",
+     "value": "25.0708 / 13.6129 / 18.1510",
+     "source": "bs_optimizer/knowledge/facts/DF49.md:25"
+    },
+    {
+     "name": "jvp arm end/floor at SOAP's flop total, seeds 5/6/7",
+     "value": "23.0247 / 22.0220 / 16.0514",
+     "source": "bs_optimizer/knowledge/facts/DF49.md:25"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why the order-2 line-scale arm ends lower per step than the order-1 jvp arm over several steps on MSE (OH1 v2's own trajectories, 3 seeds), while one step at four OH1 v4 states (DF69) does not put order 2 ahead",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The cause. It is on hold as inconclusive (LSORD.u1 in closed/INDEX.md; R23 (a), MSE) and no open task tests it. Settling it needs the per-step pair at OH1 v2's own states (v2 saved none), then if needed a paired several-step chain. It revives when a design contract needs the cause or makes its order choice depend on the several-step MSE effect.",
+   "opened": "RUN.u5"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-044756_NONE_fact_b6af",
+ "head": "3a99212",
+ "time": "2026-12-14T05:03:51",
+ "task": "NONE"
+}
