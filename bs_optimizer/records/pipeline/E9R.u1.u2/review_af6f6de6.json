@@ -1,0 +1,21 @@
+{
+ "task": "E9R.u1.u2",
+ "diff_md5": "af6f6de6dfb2294286b4f637205b3c30",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "held/E9R.u1.u2/code_r01/e9ru1_soapmem.py:193",
+   "problem": "The two arms' first-moment vectors are not saved. The contract's Lookups product list (log.txt, results.json) is met, but its R-H0b products line also says the two first moments are made. Saving them would avoid a rerun for a later question.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/node/predict_score.py:38",
+   "problem": "The PREDICT lines are only in the contract file. predict_score reads active/gates/notes/E9R.u1.u2_theory.md, which does not exist, so theory has to score this run by hand unless that note is written before the run. This is not part of the diff.",
+   "must": false
+  }
+ ],
+ "job": "20261214-124218_E9R.u1.u2_code_review_c79c",
+ "head": "b25cc567",
+ "time": "2026-12-14T12:47:45",
+ "role": "code"
+}
