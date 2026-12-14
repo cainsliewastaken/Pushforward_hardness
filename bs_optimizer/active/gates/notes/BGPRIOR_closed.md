@@ -143,3 +143,37 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.m
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
 VERDICT: PASS
+
+# BGPRIOR text f9721c2a ("rev 9", file name rev5): closed audit (closed role, dispatcher fork, job 20261214-022540_BGPRIOR_audit_579b)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 f9721c2a9d7cd86389e5f17272744337 (md5sum checked)
+HEAD: d106372
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+## RULINGS (best_step/BEST_STEP.md; those this row touches)
+- L191 "Anything about more than one step or about the final loss." Obeyed: every reading is one step at a saved state; the path question carries no theory claim.
+- L9 "The only cap is the edge of R". Obeyed: each fitted and design step carries the same guard, labelled "cap-set", never "inside R".
+
+## First item, R-H0c: NOT_DONE_BEFORE
+Since the section on ca5fff76: the diff ac41fb5 → cbafb49 changes only how u(g) is formed for the design steps, the SCALE CHECK and u(0.1) (one back-projection, as bestgain_grid.py u_of, L170-L171), with the matching New code and trace item 3 text. No arm, state, reading, decision rule, threshold or prediction changes. No bso_BGPRIOR or bso_BGKSTEP folder in $SCRATCH/hn_logs, no BGPRIOR or BGKSTEP line in node/done.txt, BGKSTEP still 55ef2ec7, no commit under closed/ since af2390c. closed/INDEX.md rows OH1, OH3, OH5, OH1v5, A3 and CR56 stand as before; no revive condition is met and nothing in closed/ is rerun.
+
+## The change (R-H1, R-H5, checked)
+The design steps now name the same object the grid scored: u_of applies one project_back to pinv(lambda^)(m + g nu). The SCALE CHECK reads that u(g) against the grid jsons, and the contract states that it does not cover the separately formed b_dir of the fits, which goes to code-audit trace item 3. Each decision contrast compares two steps of one arithmetic.
+
+## Row
+R-H9 PASS: the contract closes and shelves nothing; C-R5/C-R6 stay held (CR56), with no path reading while they are open.
+R-H14 PASS: no directory move; the text carries new content (the design steps' arithmetic).
+R-H5 PASS: no new run or product; the overlaps with BGKSTEP, OH3, OH5 and OH1v5 are stated as before.
+R-H1 PASS: u(g), scale and cap are tied to oh1.py and the grid by U CHECK and SCALE CHECK on the GPU; a and b_dir of the fits are a code-audit trace; fits labelled order 1; no stand-in is called best.
+R-H3 PASS: order 1 is stated, the decision reads the real loss on F.
+R-H4 N/A: no published optimizer is compared.
+R-H11 PASS: seed 5, 8 batches, labelled preliminary.
+R-H0p on this row (whole contract): PASS. No option treats the cap or R as a choice; no reading is called a theory result.
+
+## Wording (non-blocking)
+W3, W4 (section on 2383dcc7) and W5 (section on bbc3b64b) are still open.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | no decision contrast mixes the two arithmetics.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | No threshold, state, seed, batch, prediction, decision rule, run command or wall figure changed.
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
+VERDICT: PASS
