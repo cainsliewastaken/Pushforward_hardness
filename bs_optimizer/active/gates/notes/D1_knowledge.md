@@ -152,3 +152,33 @@ QUOTE: bs_optimizer/knowledge/facts/DF70.md | Line optima on A, inside 0.999·ρ
 DECISION: whether a Muon-direction design derives its scale by O4
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+# D1 rev 2.9 (DF70 cited) — knowledge audit (knowledge role, swarm job 20261214-043939_D1_audit_af49, HEAD 902571d, 2026-12-14)
+
+Audited: active/inbox/2026-12-14_0253_propose-next_active.md, contract_md5=47f12e6d23eaf3ba08a34174cf138cb1 (md5sum of the file).
+
+VERDICT: PASS
+
+Delta from the version passed above (4d7d37ca, `git diff 13e46fb 7f4a808`): R-H0b and R-H0c rewritten around DF70, DF70 in Lookups, two THEORY.md line numbers in R-H0a, one CHANGES entry. Question, arms, rules (1)–(2), predictions, cost and run labels are unchanged. R-H0p re-read on the whole contract.
+
+## Rulings (BEST_STEP) touched
+- L9, L21, L23, §8 L191: obeyed, as in the sections above; the delta adds no object, cap, fraction or claim.
+
+## Items
+- R-H0p PASS. One-step readings along published Muon's step; stand-ins and truncations named; no optimizer is a bar.
+- Item R-H0b (PARTLY_MEASURED). DF70 is restated correctly against the fact and node/tb_ce.log: s_line 0.3522 / 0.5287 (DF70 L23), dec(d) -1.502938e-02 / 1.359131e-04 (L10), Dn by subtraction 3.31e-02 / 1.35e-03, no SE of Dn, exit=5 (L36), replay 0.0 (log L60), one seed, one step per state. Both codes call `stepgap.line` (bench/tb_split.py L489, Tb's cap from rho_of on D), so the grid argument for a difference up to 10^{1/3} holds under the stated shape. The recomputation is justified: rule (1) needs the three losses paired per sequence on F, and no rule reads DF70. No fact measures η*_B, η*_m, η*_D or c²_op along Muon, or s_A at k = 100, 300, 540, 580. W6 of the rev 2.8 section is met.
+- R-H0b products. ASSETS.md `tb_ce_k300` (L256) is planned and not run (no bso_Tb/ce_k300); D1 cites it and does not wait. No d1_scale output exists, so nothing is remade.
+- R-H0b+ PASS. No estimator changed. The proposer's η*_B band (late 1–4) against DF70's line optima 0.5287 (k = 500) stands as noted above: a warning about the prediction, which the contract now says preceded DF70.
+- R-H2, R-H11, R-H14, R-S1, R-S2 PASS. R-H12 PASS with W5. R-H15 N/A at contract stage.
+
+## Wording findings (none blocks)
+- W3, W4, W5 of the sections above are not applied and still stand. W6 is met.
+
+## Follow-on for the knowledge role
+- ASSETS.md planned rows still read `_r27` / "D1 rev 2.7": d1_ehat becomes d1_ehat_r28, add d1_repro_r28, cite rev 2.9 in "planned by".
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md | Not measured: η*_B, η*_m, η*_D or c²_op along Muon; s_A and Dn at states 100, 300, 540 and 580.
+QUOTE: bs_optimizer/knowledge/facts/DF70.md | Line optima on A, inside 0.999·ρ̂32, none cap-set (s_line; F decrease there).
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0b: PARTLY_MEASURED
+ROW: PASS
