@@ -1,0 +1,22 @@
+{
+ "task": "BENCH2.u1",
+ "contract_md5": "a641a4caa6480a4e8b9a172b403758c5",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BENCH2.u1.md:23",
+   "problem": "The premise omits that F24 (30 steps, same harness, SOAP only) records SOAP at 0.0531/0.1626/0.0536 s/step against F26's 0.0336/0.1425/0.0468 (1.58/1.14/1.15 times). Step counts differ and loads are not compared, so the SOAP:Adam and SOAP:Muon ratios are less settled than one reading per cell suggests.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BENCH2.u1.md:28",
+   "problem": "The heading 'extra matrix-product volume does not set the gap' is stronger than the arithmetic, which shows only that the gap does not scale with flop volume. Small-product rates of 1.4-9.6 GFLOP/s are not measured, so their share of the cls and dyn gaps is not bounded.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-104749_BENCH2.u1_audit_9e00",
+ "head": "8dcc01bb",
+ "time": "2026-12-14T10:55:14",
+ "role": "active"
+}
