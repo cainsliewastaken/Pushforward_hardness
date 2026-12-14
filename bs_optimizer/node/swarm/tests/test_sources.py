@@ -40,6 +40,10 @@ S.cycle()
 lg = [j for j in jobs_by("after_run") if "lg_run" in j["source"]]
 T.ok(len(lg) == 3 and all(j["task"] == "LG" for j in lg), "after_run: one job set for a legacy run, task from gate= (%s)" % [(j["kind"], j["task"], j["source"]) for j in lg])
 T.ok([j for j in lg if j["kind"] == "score_judgement"][0]["write"] == ["bs_optimizer/active/gates/notes/LG_theory.md"], "after_run: the legacy score job may write the task's theory note")
+# a gate refusal (exit=77) makes no score or fact job
+open(os.path.join(NODE, "done.txt"), "a").write("tk_ref exit=77 2026-12-14T03:00 2026-12-14T03:00 host=h gate=TK via=run_task refused: gate refused: x\n")
+S.cycle()
+T.ok(not [j for j in jobs_by("after_run") if "tk_ref" in j["source"]], "after_run: a refused run (exit=77) makes no jobs")
 # debt lines (only the swarm's own debt files, SW/debt; node/debt_check.py lines are not jobs since 2026-12-13)
 os.makedirs(C.p("debt"), exist_ok=True)
 open(C.p("debt", "DEBT_theory.txt"), "w").write("# stamp\nDEBT theory: FU-1 | follow-up owed | active/gates/notes/X_theory.md\nDEBT theory: BACKLOG C1 190 | items | list\n")

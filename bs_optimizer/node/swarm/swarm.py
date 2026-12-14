@@ -60,7 +60,7 @@ def refuse(msg):
     return 3
 
 
-CONTROL = ("pause", "resume", "priority", "refusal-ack", "gpu-node", "retire", "release", "route", "restart", "stop", "dispatcher-start")
+CONTROL = ("pause", "resume", "priority", "refusal-ack", "gpu-node", "retire", "release", "route", "revise", "restart", "stop", "dispatcher-start")
 
 
 def main(argv):
@@ -240,6 +240,40 @@ def main(argv):
             for st, j in src:
                 _Q.move(j, st, "done", "routed to %s as %s" % (role, nj["id"]), result={"state": "ok", "routed": nj["id"]})
             print("ROUTE %s -> %s %s" % (rest[0], role, nj["id"]))
+            return 0
+        if cmd == "revise":
+            # the author's revision of a task's current contract, in any state (a control; 2026-12-14: E6S, Tb.u2,
+            # BGKSTEP and D1 needed contract changes in states where the pipeline makes no revise job):
+            # revise <task> [<coord job id>[,<id>...]] "<what must change>"
+            import jobq as _Q
+            import tasks as _K
+            import pipeline as _P
+            rest = [x for x in a if not x.startswith("--")]
+            if len(rest) not in (2, 3):
+                return refuse('revise <task> [<coord job id>,...] "<what must change>"')
+            t = _K.load(rest[0])
+            if not t or not t.get("contract") or not t.get("md5") or _P.file_md5(t["contract"]) != t["md5"]:
+                return refuse("revise: task %s has no current contract with a matching md5" % rest[0])
+            ids = [i for i in rest[1].split(",") if i] if len(rest) == 3 else []
+            src = []
+            for i in ids:
+                r_, st, j = _Q.find(i)
+                if r_ != "coordinator" or st not in ("pending", "held"):
+                    return refuse("revise: %s is not a waiting coordinator job (%s %s)" % (i, r_, st))
+                src.append((st, j))
+            O.bind(n, [], what="revise %s" % rest[0], control=True)
+            k = 1 + sum(1 for h in t.get("history", []) if h.get("ev") == "coordinator_revise")
+            nj = _Q.make(_P.author(t), "revise", task=t["id"], source="records:revise:%s:%s#coord%d" % (t["id"], t["md5"], k),
+                         fields={"target": t["contract"], "md5": t["md5"], "block": rest[-1][:3000], "musts": "[]"},
+                         write=[t["contract"]])
+            ok, why = _Q.enqueue(nj)
+            if not ok:
+                return refuse("revise: job refused: %s" % why)
+            t.setdefault("history", []).append({"ev": "coordinator_revise", "time": C.now(), "job": nj["id"], "why": rest[-1][:300]})
+            _K.save(t)
+            for st, j in src:
+                _Q.move(j, st, "done", "revise queued as %s" % nj["id"], result={"state": "ok", "routed": nj["id"]})
+            print("REVISE %s -> %s %s" % (t["id"], nj["role"], nj["id"]))
             return 0
         if cmd == "release":
             # held -> pending for named jobs (a control; owner 2026-12-14), e.g. a job held for a write it did not make

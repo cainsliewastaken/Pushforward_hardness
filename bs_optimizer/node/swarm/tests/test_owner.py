@@ -162,4 +162,16 @@ hook(oenv, "carry on again", "s-own")
 r = cli(oenv, "release", _hj["id"])
 _r = Q.find(_hj["id"])
 T.ok(r.returncode == 0 and _r[1] == "pending" and "earlier lines changed" in _r[2]["fields"]["retry"], "release: retry carries the latest reason (%s %s)" % (_r[1], (_r[2] or {}).get("fields", {}).get("retry")))
+# revise control: the author's revise job of the task's current contract, any state
+import tasks as _K, pipeline as _P
+_c = "bs_optimizer/active/inbox/RV.md"; os.makedirs(os.path.join(R, "bs_optimizer/active/inbox"), exist_ok=True)
+open(os.path.join(R, _c), "w").write("contract\n")
+subprocess.run(["git", "-C", R, "add", _c]); subprocess.run(["git", "-C", R, "commit", "-qm", "rv"])
+_rv = _K.new("RV"); _rv.update(state="CODE", kind="experiment", contract=_c, md5=_P.file_md5(_c)); _K.save(_rv)
+hook(oenv, "carry on with the swarm", "s-own")
+r = cli(oenv, "revise", "RV", "change the minutes of a to 32")
+_rj = [j for j in Q.jobs("active", "pending") if j["task"] == "RV" and j["kind"] == "revise"]
+T.ok(r.returncode == 0 and len(_rj) == 1 and _rj[0]["write"] == [_c] and "minutes of a" in _rj[0]["fields"]["block"], "revise: one active revise job of the current contract (%s)" % r.stdout.decode()[-200:])
+hook(oenv, "and again", "s-own")
+T.ok(cli(oenv, "revise", "NOPE", "x").returncode != 0, "revise: a task with no contract is refused")
 sys.exit(T.done())

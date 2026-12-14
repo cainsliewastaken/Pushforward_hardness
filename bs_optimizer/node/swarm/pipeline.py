@@ -181,6 +181,9 @@ def _contract(t, rec, job):
     """A new contract text: md5 by code, then the contract event (voids audits not carried)."""
     md5 = file_md5(rec["contract"])
     prev = t.get("md5")
+    if md5 != prev:     # holds placed until the next text (coordinator, 2026-12-14) end with it
+        t["blocked_on"] = [b for b in t.get("blocked_on") or [] if not str(b).startswith("until revise:")]
+        t["run_requires"] = [r for r in t.get("run_requires") or [] if not r.get("hold")]
     t.update(contract=rec["contract"], plan=[r["label"] for r in rec["runs"]], run_specs={r["label"]: r for r in rec["runs"]},
              no_run=(rec.get("no_run") or None) if not rec["runs"] else None)
     if not rec["needs_code"] and t.get("code") and not t.get("installed"):
@@ -636,6 +639,10 @@ def run_gate(t, label):
         if st is None or K.RUN_STATES.index(st) < K.RUN_STATES.index("FACT"):
             p.append("earlier run %s has no fact yet (%s)" % (prev, st))
     for rq in t.get("run_requires") or []:
+        if rq.get("labels") and label not in rq["labels"]:
+            continue                    # a hold of named labels only (2026-12-14, D1: d1_ehat_r27 alone)
+        if rq.get("hold"):
+            p.append("run %s is held: %s" % (label, rq["hold"]))
         if rq.get("task"):
             o, want = K.load(rq["task"]), rq.get("state", "DONE")
             ok = bool(o) and o.get("state") in K.ORDER and K.ORDER.index(o["state"]) >= K.ORDER.index(want) \

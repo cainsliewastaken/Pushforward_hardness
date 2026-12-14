@@ -103,6 +103,13 @@ def src_after_run(s, seen):
         g = re.search(r" gate=([A-Za-z0-9][A-Za-z0-9._+-]*)", line)
         if task == "NONE" and g:     # a legacy task has no plan field; its runner names the gate (2026-12-14: the
             task = g.group(1)        # score job for tb_smoke_mse had no write target, so no SCORED line was possible)
+        if m.group(2) == "exit=77":  # the gate refused it: no run happened, nothing to score (2026-12-14: E6S's refused
+            try:                     # e6s_ce got score and fact jobs and blocked its label); the run goes back to unrun
+                import run_task
+                run_task.unstart(task, label, "gate refusal (exit=77): " + line[:200])
+            except Exception as e:  # noqa: BLE001
+                C.alarm("sources", "unstart of refused %s: %r" % (label, e))
+            continue
         rr = Q.make("knowledge", "runs_rows", task=task, source=src, fields={"item": label}, write=[])
         sj = Q.make("theory", "score_judgement", task=task, source=src, fields={"labels": label, "run": label},
                     write=["bs_optimizer/active/gates/notes/%s_theory.md" % task] if task != "NONE" else [], deps=[rr["id"]])
