@@ -1,0 +1,22 @@
+{
+ "task": "P7",
+ "contract_md5": "8da77736c8b4d5f7f617f996b20be970",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7.md:13",
+   "problem": "Wording: theory line citations are off (also at the draft commit): THEORY.md:532 for Proposition 5.11 is at L544, :367 for Proposition 4.7a is at L376, :770 for the open lag row is at L782; line 46's :907 for row O3-a is at L920.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7.md:21",
+   "problem": "R-S2: 'K = 1 per flop at \u03b8_150 and \u03b8_500' omits that DF43 has \u03b8_500 not resolved between K = 1 and K = 2.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-055230_P7_audit_8c7c",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T05:55:29",
+ "role": "knowledge"
+}
