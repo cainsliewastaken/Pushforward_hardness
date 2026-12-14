@@ -1,0 +1,27 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "b769b2bc8c5b06dbe02628ce8fc04f1e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:8",
+   "problem": "End state (d) tests \u0394_k < 0.1 at either state, so it also prints \"no gap\" for a reversed gap (Muon's share the larger), and re-records DF66's gap as a product of its stand-in g even if the other state keeps its gap. Print the sign and record per state.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:33",
+   "problem": "\"SOAP's \u03bb is not saved ... is not known\" is out of date: it follows from F20's m and DF20's gB (0.899, 0.908; debug, preliminary, 1 seed), which the Predictions section cites. DF20's states (knowledge/ASSETS.md) are still not listed as reused.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:67",
+   "problem": "Lookups still names no products (WORKER_GUIDE \u00a74): give the path and contents of the saved per-call \u03b8_{t\u22121}, g_t and batch of both arms so the ASSETS row can be planned.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-025047_E9R.u1_audit_f800",
+ "head": "e53940b",
+ "time": "2026-12-14T02:52:57",
+ "role": "knowledge"
+}
