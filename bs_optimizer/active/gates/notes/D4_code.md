@@ -220,3 +220,29 @@ Status after this review (housekeeping fork, 2026-12-01; no finding changed): th
 DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
 QUOTE: bs_optimizer/bench/wrap_common.sh | [ "$free" -ge "$need" ] || { echo "ABORT: GPU $idx has $free MiB free, need $need (busy; retry the same RUN line later)"; exit 6; }
 Code-row result of this review, written as prose and not as a gate line: no musts found in staged code_r25 against rev 2.5 (a PASS of that review only). It is not a column-0 CODE line because the gate reads the last column-0 CODE line of this note for the current contract (rev 2.6) and the code that will run (code_r26); a PASS line here would stand for code that theory has since failed and that will not be installed. It covers the staged d4_onestep.py 3f8cd3375381e0c8e8b901fc887dfeef and run_d4.sh ca1cc91a9ee08047c71048c952299c8f against contract rev 2.5 (7f2425ab…). No musts. Sign at the install HEAD after the TF32POOL install (and after S5COMMON code_r17's install unless S-U is applied), with tm5's R-H1b trace, theory's rulings on (7) 1–2, the new RUN lines and a fresh run_d4.sh QUOTE; no BENCH_TREE or signature line now.
+
+## Code review of round r01 (code_r26b) against rev 2.8, code expert fork, job 20261214-004219_D4_code_review_bd15, 2026-12-14
+Scope. Contract bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md, md5 c1c77993d0fbb6e14c9ea96851dbfaef (recomputed; the file name keeps 'rev2.7'). Staged $SCRATCH/hn_logs/held/D4/code_r01/: d4_onestep.py 29675253d61b7e15155e51c75a1d9915, run_d4.sh 61c7257a88069cbadffa9dd82dca58a1, smoke_d4.sh d9e77f2d2290355a56ee51e206ecdf04; MD5SUMS (md5 c94999eae33d63681520687c99d32fde) all OK. Review only: nothing installed, committed or run on a GPU. Read: README, the diffs of d4_onestep.py and run_d4.sh against code_r26, smoke_d4.sh, the smoke output. The r25 algebra was checked in the code_r25 section above.
+
+R-H1 / R-H1b (theory to code).
+- h_term (L825-828) is h_i = (G~+v)_i.(Pi m-)_i - c* sum_k (G~+v)_i^T G_ik (G~+m-)_k, THEORY.md Theorem 4.13(1) and contract L20. Block indices agree: Gmx[k,i] and ME[j][k,i] have the m- tensor in the row and are summed over the row. ME (L646-L647) is Gram(J_m-, E_j).
+- L1177: Pi m- = x - Pi x~, with xt = x - m (L974) and x in range(G_D). The line-1080 form, Pi x - Pi x~, differs by x's MINRES residual.
+- D_X = c* g^T(n+h) - 1/2 c*^2 g^T M g with b = c*(n+h); h held at full data in D_X(-j), as the contract's L20; the two records (h(-j), no h) are not read by the rule; the rule's z'_c reads rec['jk']['Delta'], the n+h coupled form. Gains, arms and thresholds unchanged.
+- M2 (non-PD M): side set to NPD_SIDE, counted for neither side, column-0 INVESTIGATE, no exit.
+- Floor (rev 2.7): e12_resolve applies 1e-4 to the resolved-positive side only. The count uses e['side'], which is None whenever the verdict with floor is not 'resolved', so a floor-sensitive state counts for neither side.
+- The A3 <= A2 exact check stays on the form without h; only its printed wording changed.
+
+Wrapper and smoke (R-H10, R-H13).
+- run_d4.sh pins contract rev 2.8 and drops wc_check_runq, as the contract's Run specs ask (run_task.py holds the lane lock and runs check_repro). The other refusals are unchanged. bash -n passes on both scripts.
+- The nine pinned inputs match their md5s (recomputed now), and repro_r22/results.json is 4b6c066e.
+- Smoke held/D4/smoke_r26/run_20261214_083628_1257484: SMOKE OK on files with the staged md5s. h against the dense G 2e-16 / 7e-17; h against the dense Pi m- 0.0037 / 0.0081 (MINRES error); n_raw + h against the direct derivative 1e-16. Tiny model: code paths, not values.
+
+Ruling on contract 2a. A run with a non-PD state printing 'D4 OK' with exit 0 is accepted. node/swarm/run_task.py has no stop-word scan, so 'held until INVESTIGATED' is not enforced by the launcher; the scoring job must read the INVESTIGATE line before the outcome.
+
+Non-blocking.
+1. e12_resolve is shared with s5c_readout.py:602, whose resolved-negative side loses the floor after install. This matches E12 (d).
+2. h_e and h carry x~'s MINRES error on the real states; it is not printed for h itself. Read h beside the printed |r_x|/|x|.
+3. The 2a wording should follow the ruling above.
+
+CODE: PASS
+No musts. Covers the three staged files above against contract c1c77993.
