@@ -229,3 +229,37 @@ PREDICT: bgprior_grid_mse_a2 | gbest_lo_k100 | 0.5 1 | MSE arm-1 shared-prior ar
 VERDICT: BLOCK (one must: the a3b line-optimum key, L81–L83 and L131; M8, M9 and the floor line met)
 QUOTE: bs_optimizer/theory/THEORY.md | is a statement about directions only and holds whatever the scale.
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | Side test: V_b = η̂*_b − s_A,b.
+
+## Rev 6 text (file name keeps "rev5"), theory row (theory dispatcher fork, job 20261214-020516_BGPRIOR_audit_b227)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 2383dcc7f8f3b8cb96c7ebb56c8527ca (md5sum checked; HEAD 7035dd9). Read: the contract in full, this note in full, diff 82fb5df → 70eb02b, bench/bestgain_grid.py (L103–L343), bench/bestgain_save.py in full, the oh1.py scale and cap lines, BGKSTEP's arm, save and shared-point lines, THEORY.md Theorem 4.10. One CPU read of the saved arm-2 CE states (login node, seconds). No run, no GPU.
+
+### RULINGS
+As in the rev 5 row above (BEST_STEP §0–§1, §8): obeyed. The diff touches no theory object.
+
+### The previous must (a3b key): met
+- V_b = sign(s_A,b)·(η̂*_b − s_A,b) (contract L92): short < 0 and past > 0 for either sign of s_A; the sign-disagreement count is printed. The key has a producer (L94, the CE align out dir as third argument; smoke and GPU commands carry it).
+
+### R-H1b on the existing code the design reuses or copies: one FAIL
+- Design scale: η̂* = −a1h/den with the softmax-Fisher den: bestgain_grid.py L233–L237 and oh1.py L1039–L1045, L1069. Agree.
+- Cap: two-sided at 0.999·ρ̂32: bestgain_grid.py design_cap L119 (called at L258). Agrees with the contract.
+- Directions: u(g) = −G̃⁺(m⁻ + gν): bestgain_grid.py u_of L170. Agrees.
+- **U CHECK at a const-gain state: disagrees (must).** A const arm does not take g = 0.1. SOAP's bias-corrected average has the weight w = (1 − b1)/(1 − b1^t) (bestgain_save.py L205–L209, saved as g; bestgain_grid.py L166 reads it as ĝ and its U CHECK L172–L178 uses it). The contract's U CHECK at arm 2 compares u(0.1) with u_taken to ≤ 1e-6 relative (L97; L108 and code-trace item 11 at MSE arm 2). Read from the saved states (b1 = 0.9): states_ce/a2/state_k60.pt has g = 0.1002000673 (t = 59), and max|u(0.1) − u(g)| / max|u_taken| = 1.2e-3; state_k100.pt has g = 0.1000029514 (t = 99), 3.0e-5. Both exceed 1e-6, so the check fails by construction: INVESTIGATE at bgprior_align, the plan halts, and bgprior_align_mse never runs. Fix: the U CHECK at every state is u(g) with the state's saved g (w at a const arm), as bestgain_grid.py forms it, at L97, L108 and L189. The design steps and SCALE CHECK keep g = 0.1.
+- This line has been in the contract since rev 2. The earlier theory rows passed it; they traced the formula, not the gain the const arm takes.
+
+### R-H0p, whole contract
+No further premise failure. The decision reads within one state, at one step, on the real loss; (b) and (a) are statements about two xsep-fitted steps scored on F; the path question carries no theory claim. Carried wording points from the rev 5 row stand (L9 "with the scale optimised" holds for the oracle scale only; (b) also reads as the unbiased-prior hypothesis failing).
+
+### Non-blocking
+- L102: the grid's ĝ point at arm 2 is w (0.10018 at k = 60), not 0.1, so J̄(ĝ) − J̄(0.1) is small, not identically 0.
+- Task decision (L114): "(a) at every state where α is resolved" holds vacuously if α is resolved at no state; add "and at least one". Unlikely: arm 1 at k = 100 has η̂*(u(0)) < 0 on 8 of 8 batches.
+- L105 "≈ 16 min" against ≈ 20 min elsewhere.
+- Code trace item 14: the reused BGKSTEP state should be checked to carry k = 100 in bestgain_save's convention (state before update k). Neither U CHECK nor SCALE CHECK can see an index shift.
+
+### Row
+- R-H0p PASS. R-H0a PASS (PARTLY_ANSWERED: Theorem 4.10 item 2 gives the order-1 step in span{a, b} as a computation; α's sign, the capped real-loss contrasts and arm 2 are measurements). R-H00 PASS. R-H1 FAIL (the U CHECK). R-H1b FAIL (the same, traced above); the new code's traces stay due at the code round (assignment E11). R-H2 PASS. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (the PREDICT lines above stand; no quantity changed). R-H11 PASS (seed 5, preliminary). R-H14 PASS.
+- R-S1 PASS. R-S2 PASS (L102 aside, wording). R-S3 PASS (no new agents or runs beyond the independent questions).
+- Required fix: 1. The U CHECK uses the state's saved g (L97, L108, L189).
+
+VERDICT: BLOCK (one must: the U CHECK at the const-gain arm-2 states)
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | at arm 2, u(0.1) from the saved ν reproduces u_taken to ≤ 1e-6 relative
+QUOTE: bs_optimizer/bench/bestgain_save.py | w = (1 - b1) / (1 - b1 ** r["t"])
