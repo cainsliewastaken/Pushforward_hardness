@@ -1,0 +1,81 @@
+{
+ "run": "p7i2_solve_k400_t6",
+ "predictions": [
+  {
+   "id": "p7i2_solve_k400_t6_E5",
+   "quantity": "P7I2_E5: e-hat(5) at CE k=400, tau 1e-6, projection-admitted",
+   "predicted": "0.08 to 0.22",
+   "measured": "none (unresolved: |e200-e50| = 0.0954 > 0.01; unadmitted e200 = 0.327)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:195",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "experiment",
+    "cause": "estimator",
+    "question": "What are e-hat(5), e-hat(10) and e-hat(30) at CE k=400 (tau 1e-6) when gbar is projected onto range(G_{k-L}) by a direct orthogonal projection run to its own tolerance (QR of the null spanning set, or CG on its Gram) instead of alternating rounds, using the saved u_6 and gbar_6 and u = u_6 + z/delta under the existing b guard? Alternating rounds gave 0.688, 0.556, 0.422, 0.327 at L=5 for 6, 20, 50, 200 rounds and had not converged.",
+    "task": "P7i2.m1"
+   }
+  },
+  {
+   "id": "p7i2_solve_k400_t6_E10",
+   "quantity": "P7I2_E10: e-hat(10) at CE k=400, tau 1e-6, projection-admitted",
+   "predicted": "0.35 to 0.66",
+   "measured": "none (unresolved: |e200-e50| = 0.0594 > 0.01; unadmitted e200 = 0.734)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:197",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same cause as the E5 miss (unconverged alternating projection); the task from E5 reads L=10 too."
+   }
+  },
+  {
+   "id": "p7i2_solve_k400_t6_DPROJ5",
+   "quantity": "P7I2_DPROJ5: |e-hat_200 - e-hat_6| at L=5",
+   "predicted": "0 to 0.05",
+   "measured": "0.360865",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:196",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "The cause is identified: u_r - u_6 = z_r/delta, with z_r null for G_{k-L} but not for G_k, so the leftover is amplified by 1/delta (L=0 is unchanged to printed precision, as this requires). The converged value is what the task from E5 measures."
+   }
+  },
+  {
+   "id": "p7i2_solve_k400_t6_DPROJ10",
+   "quantity": "P7I2_DPROJ10: |e-hat_200 - e-hat_6| at L=10",
+   "predicted": "0 to 0.05",
+   "measured": "0.153158",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:198",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same cause as DPROJ5; covered by the task from E5."
+   }
+  },
+  {
+   "id": "p7i2_solve_k400_t6_proj",
+   "quantity": "|e-hat_200 - e-hat_50| at L=5 and L=10",
+   "predicted": "at most 0.01 at both",
+   "measured": "0.09537 (L=5), 0.05939 (L=10)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:186",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "This is the unconverged projection itself; the task from E5 replaces the alternating rounds with a direct projection."
+   }
+  },
+  {
+   "id": "p7i2_solve_k400_t6_soap_call",
+   "quantity": "soap_call P(m)_vs_d_SOAP_rel",
+   "predicted": "2.5e-4 to 3.6e-4",
+   "measured": "3.0456e-4",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/out/results.json:129",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-035322_P7i2_score_judgement_6712",
+ "head": "cd69db8",
+ "time": "2026-12-14T03:59:59",
+ "task": "P7i2"
+}
