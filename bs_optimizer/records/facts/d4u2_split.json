@@ -1,0 +1,67 @@
+{
+ "item": "d4u2_split",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF67",
+   "values": [
+    {
+     "name": "best uniform gain g_u k=150",
+     "value": 0.32948,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:20"
+    },
+    {
+     "name": "best uniform gain g_u k=300",
+     "value": 0.348104,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:48"
+    },
+    {
+     "name": "best uniform gain g_u k=500",
+     "value": 0.426054,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:76"
+    },
+    {
+     "name": "best uniform gain g_u k=550",
+     "value": 0.501466,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:104"
+    },
+    {
+     "name": "one-block pooled gain k=150",
+     "value": 0.207432,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:21"
+    },
+    {
+     "name": "one-block pooled gain k=550",
+     "value": 0.0667213,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:105"
+    },
+    {
+     "name": "D(A1)-D(A0) k=150",
+     "value": 0.010177455,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:22"
+    },
+    {
+     "name": "D(A1)-D(A0) k=550",
+     "value": -6.5265451e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4u2_split.log:106"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "At published SOAP's CE states and scale c, why does the best uniform gain of the batch-mean Phi_1 decrease (0.329 rising to 0.501 over k = 150-550) sit far above the one-block pooled gain (0.207 falling to 0.067)? 1 seed, order 1, one step, oracle quantities.",
+   "cover": "partial",
+   "task": "D4.m1",
+   "uncovered": "D4.m1 reads h, the weighted gain and the two-gain step at the scale c*; it does not compute the best uniform gain at c or split its gap to the pooled gain into curvature weighting, cross-tensor terms and h at c, or explain the opposite trends over states.",
+   "opened": "D4.m1.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-023756_D4.u2_fact_fa5d",
+ "head": "7206177",
+ "time": "2026-12-14T02:42:47",
+ "task": "D4.u2"
+}
