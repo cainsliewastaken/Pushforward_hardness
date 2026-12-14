@@ -1,0 +1,37 @@
+{
+ "task": "E9R.u1.u2",
+ "contract_md5": "a41c0886493df66492ae4481468f2477",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:14",
+   "problem": "R-H0b: 'No record has e with TF32 off' and 'None of this separates TF32 from another cause' omit two measurements. The CPU smoke of the same code (held/E9R.u1/smoke_r02.log L28, L62; results.json device cpu; cited at E9R.u1.md:67) gives 3.0e-6 for SOAP without TF32 arithmetic, and DF101 gives 0.00121-0.00293 with TF32 on. Cite both, say what the smoke lacks (GPU, calls 150 and 500, only the flag differing) and why the run can still change the answer, and use it as the basis of the e_off prediction.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:7",
+   "problem": "R-H0p: the decision is out of date. E9R.u1 revision 1 already changed Verification 2 and reads end state (b) on sum c g, and E9R.u1.u1 is recorded as covered by it. 'V2 stays failed, no SOAP row of E9R.u1 is read' contradicts that: s from sum c g agrees with s from the saved m to under 0.001 in the logarithm (E9R.u1.md:70). Name the decision that still depends on the cause, or say that none does.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:20",
+   "problem": "'a1s3_split.py, which wrote m, rebuilds the last call with TF32 off (KG2)' is wrong. soap_parts rotates the last gradient with the state loop's flag, read before it is set off (bench/a1s3_split.py soap_arith); only the back-rotation is float64, and KG2's TF32-off refers to the draw.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:35",
+   "problem": "e_on at theta_150 and theta_500 is already read (0.00203, 0.00209, and Verification 2 compares against it). Label the two e_on PREDICT lines as a reproduction.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:52",
+   "problem": "Lookups do not name the run's products (log, per-tensor e, max|Q^TQ - I|, folder bso_E9Ru1/soapmem) for a planned ASSETS row, and do not list DF101.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-115709_E9R.u1.u2_audit_6334",
+ "head": "99422f7b",
+ "time": "2026-12-14T12:14:16",
+ "role": "knowledge"
+}
