@@ -52,3 +52,38 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/knowledge/facts/DF1.md | States: OH1 v4 CE arm 1 (gain = ppool) at k = 60, 100, 300, replayed exactly (DF3).
 ROW: FAIL
 VERDICT: BLOCK
+
+## Rev 3, closed row (closed dispatcher fork, job 20261214-003340_BGKSTEP_audit_ff25, 2026-12-14)
+RULES_AT: b6a3321 (job HEAD; contract md5 unchanged in the working tree). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 9755552db1c69cc1094e5f73c7f4039a (md5sum checked)
+DECISION: unchanged from the rev 2 section; the contract adds the gain range to the per-step causes.
+
+RULINGS: (BEST_STEP.md §0–§1 and §8 lines the contract touches)
+- L9 "The only cap is the edge of R": obeyed; cap-set at 0.999·ρ̂₃₂ is labelled, never "inside R".
+- L21 "no partial sum is a result": obeyed; the order-1 fits are design stand-ins, labelled order 1.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels": obeyed; one scalar gain or two coefficients per step.
+- L191 "Anything about more than one step or about the final loss" is not proved: obeyed; trajectories are labelled fact-based measurements.
+
+## R-H0c (has it been done before?)
+closed/INDEX.md and SUMMARY.md, knowledge/INDEX.md and ASSETS.md, $SCRATCH/hn_logs/node/done.txt: no bgkstep or bgprior run; no fact records a trajectory under a greedy or free-sign rule; the BGKSTEP rows in ASSETS.md are planned products of this task. OH1 is closed by the owner (scope that task only; no revive condition); no OH1-r3 line is run. OH5 is on hold until BGPRIOR is DONE; the contract names it, says it is half answered here and not settled. Not a repeat.
+R-H0c: NOT_DONE_BEFORE
+
+## Findings of the rev 2 section (md5 625a40c1), checked on this text
+M1 fixed: the Needed? block cites DF1, DF2 and their states, names the shared points as known readouts, and §"Sets and stops" adds a readout check against them with its own stop marker. The values match DF1.md and DF2.md; states_ce/a1/state_k60.pt, state_k100.pt and states_mse/state_k100.pt exist.
+M2 fixed: the gap is F loss change minus xsep loss change, positive when xsep is more optimistic, so condition (iv) now fails on a resolved selection bias.
+W1 (OH5), W2 (DF42 arm 3, DF46), W4 (CE tie at step 600) and W5 (DF35): applied. W3: applied in the why question; the title still says "per-step best gain".
+
+## R-H0p (whole contract)
+Path effect is read last and per loss, only after the per-step readings. No reading takes a run leaving R as evidence about the theory, no published optimizer is a bar, the cap is not a design option. The new gain row (own rule against 0.1 at 4 or more of 10) is the complement of condition (iii)'s 7 of 10, so the two cannot both hold.
+
+## Other row items
+R-H5 PASS: not a repeat; Lookups and the Needed? block now agree with the facts. R-H1 PASS: ĝ, g†_t and the order-1 fits carry their own names; the selection gap says what condition (iv) reads. R-H9 PASS: no outcome row closes anything. R-H14 PASS: revised inside active/; no directory move. R-H3 PASS: order 1 labelled; trajectories not extrapolated. R-H4 PASS: no published optimizer run or ranked. R-H11 PASS: seed 5, preliminary, seed-6 trigger per loss.
+
+## Wording (never blocks)
+W6. The title says "rev 3" in a file named rev2, and it keeps "per-step best gain" for stand-ins.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | the selection-to-F gap, F loss change minus xsep loss change at g†_t
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | OH5 (on hold; its revive question is why the derived gain beats fixed 0.1 in one step and loses over the arms' runs) is half answered by this task and is not settled here.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | They are read again so that all 10 readouts of a count come from one code path
+ROW: PASS
+VERDICT: PASS
