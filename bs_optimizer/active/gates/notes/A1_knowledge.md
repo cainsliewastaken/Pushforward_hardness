@@ -40,3 +40,30 @@ Wording:
 
 ## For knowledge (not the contract's fix)
 OWED: F8 does not record the kdiag_L, gn_it and pcg_it arms of bso_gap/ce.log and mse.log | knowledge | none
+
+## Delta audit, rev 2 (knowledge expert fork, job 20261214-021807_A1_audit_f96d, HEAD 2d7b328)
+Contract: bs_optimizer/active/inbox/2026-12-14_A1.md, contract_md5 d6f66d6b3c855a67262750e2ee13a0d4 (md5sum checked). The verdict goes in the job's record.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | No coordinate-diagonal or Kronecker-factor class has been read
+
+## RULINGS (BEST_STEP, verbatim; the ones the contract touches)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1)
+- "Status: the best step is \"a theoretical object that can't ever be computed. its just the guide for design decisions\"." (§1)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+- Obeyed: order-1 directions labelled, no reference or best step built, nothing claimed past one step, no damping in a deciding arm (the damped arms are records outside the test).
+
+## First item, R-H0b: PARTLY_MEASURED (PASS)
+- The must finding of the first audit is met. The contract now states the common-gradient readings: F8's gn_L against soapP_L (checked against F8's table), the kdiag_L, gn_it4/16/64 and pcg_it4/16/64 arms of $SCRATCH/hn_logs/bso_gap/ce.log (md5 cdbed3d34eb07482c49b4da045b0362d checked; every quoted number and "above soapP_L" statement checked against the log's lines), F20's corners d and b, and what each lacks. "no diagonal or Kronecker class" is dropped.
+- The run's answer (one-step decrease per operator class on SOAP's m, predictable operator, root-test cap, SE, per flop) is still neither measured nor planned. D6's Gauss–Newton diagonal is in SOAP's basis and enters the transport of m, not the operator.
+- Products: the four states exist (md5s re-computed, equal to the contract's). No record holds per-class directions or losses.
+- W1, W2, W3 of the first audit: applied (pcgB's preconditioner and F20's labels; F21's factor carried over; the three SOAP costs, FL1's 4.14 logged and 4.462 as executed).
+
+## Row
+- R-H0p PASS; R-H0b+ PASS (cap estimate labelled; see N1); R-H2 PASS ("cap-set (estimate; may have left R)"); R-H11 PASS (CE, 1 seed, 4 states, preliminary); R-H12 PASS (state md5s, run folder, log md5 named; commit and provenance are the gate's); R-H14 PASS (revision with changed content); R-H15 N/A (no fact yet shows a new difference between optimizers); R-S1 PASS; R-S2 PASS.
+- Numbers checked: all-in costs and their ratios (series_flops(32) = 106.33 F against FL1); compute 1.7e5 F = 2.6e13 flops; 2.9 ms per F from OH1v4MSE_theory.md L116 (3.09 s / 1073.6 F).
+
+## Wording notes (no round)
+- N1: the projection check prints ‖ĝ_b − m_b‖/‖m_b‖; F23 [F23] measured the removed part of SOAP's m at θ_150 as 0.082 of ‖m‖ (other batch, 1 seed). Cite it and compare the printed value.
+- N2: "No coordinate-diagonal ... class" means a diagonal of G. Adam's step is a coordinate diagonal of squared gradients [AF1, AF3], a different operator.
+
+VERDICT knowledge: PASS
