@@ -1,0 +1,26 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "c351f144384c761228240e249d9ce425",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:95",
+   "problem": "R-H0b. Part 3's bgprior_replay_mse_a2 replays OH1 v4 MSE arm 2 to k=100, while BGKSTEP rev 2 (arm A1 = that ARM line from theta_0, run bgkstep_mse_a12) already plans states saved along the same run (theta, m-, SOAP basis, lambda). The contract does not name this planned product. Name it and either reuse it (the two contracts share one run) or state what it lacks (step convention, capset pool) and why part 3 must replay.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:187",
+   "problem": "R-H0b/R-S2, wording. 'No real-loss line optimum along a design direction is logged at any of these states, on either loss' is wrong for MSE: DF24 (msegap_B_s5) logged line optima at k=100 and 300 along u1 and uc. State that, and that the planned readout differs (u(0.1) at the shared prior, 8 batches).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:196",
+   "problem": "R-H12, wording. The reused BESTGAIN grids and states are not cited by fact id or run commit in Lookups; add DF1-DF4 (grid commits 041337e, 2b86be8).",
+   "must": false
+  }
+ ],
+ "job": "20261213-204308_BGPRIOR_audit_dccb",
+ "head": "3db1f43",
+ "time": "2026-12-13T23:26:47",
+ "role": "knowledge"
+}
