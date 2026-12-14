@@ -1,0 +1,21 @@
+{
+ "task": "LSORD",
+ "contract_md5": "9983828d5ef33f01e2fbda98682e9263",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:29",
+   "problem": "On cross-entropy, jvp against line at order k differs in loss model as well as order: jvp minimises the Gauss-Newton quadratic, line_min the exact softmax cross-entropy of the output series. The list of differences other than order omits this, so a CE verdict cannot answer the order question (R23 (a), L11).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:56",
+   "problem": "line_min returns about top*(1-6e-7), not top, at cap-set states, while jvp is clipped to top. D is then a rounding-sized negative number that can exceed 2 SE and veto 'raise' (L57). With exact equality and delta = 0, both 'raise' and 'keep' hold. Set eta_k = top when the argmin is the end point and give equal scales their own reading.",
+   "must": true
+  }
+ ],
+ "job": "20261214-003545_LSORD_audit_623e",
+ "head": "f0220de",
+ "time": "2026-12-14T00:41:14",
+ "role": "closed"
+}
