@@ -18,3 +18,9 @@ The job's reply says it wrote the note "replacing the rev 2 note". `node/note_li
 1. Ask the coordinator to retire `20261214-003340_BGKSTEP_audit_ff25` and queue the closed audit of md5 9755552d again, or release it.
 2. That audit appends its rev 3 section below the rev 2 text in `BGKSTEP_closed.md` and changes no earlier line.
 3. The verdict in ff25's rejected reply was never counted; the new audit reaches its own.
+
+## Follow-up filed (job 20261214-004323_BGKSTEP_followup_9bf3, HEAD 90348af)
+Re-checked: ff25 is still held; no other closed job for BGKSTEP is pending, running or held; the contract file's md5 is still 9755552db1c69cc1094e5f73c7f4039a; the note has no uncommitted change; BGKSTEP.json has no closed, active or code verdict.
+- `node/note_lint.py` refuses changed earlier lines of a gate note. That this is what failed ff25 is still inferred.
+- `swarm release` moves a held job back to pending with its text unchanged (`node/swarm/swarm.py`, release). ff25's text carries only its first retry reason, so a plain release does not tell the rerun to append. A requeued job with that instruction is preferred.
+- Sent as an outbound request to the coordinator. Not closed, not reopened, no job touched by this fork.
