@@ -1,0 +1,17 @@
+{
+ "task": "D1",
+ "contract_md5": "4d7d37ca93ec51b8629d46c81942b7fc",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:70",
+   "problem": "Out of date (wording): DF70 (tb_ce, committed after the draft) measured s_A of published Muon's step at CE theta_150 and theta_500 at full size (0.3522, 0.5287) on the same pair and sets; cite it and restate as no eta*, c^2, or s_A at the other four states. No run, rule or cost changes.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-043218_D1_audit_c765",
+ "head": "cff430e",
+ "time": "2026-12-14T04:35:02",
+ "role": "knowledge"
+}
