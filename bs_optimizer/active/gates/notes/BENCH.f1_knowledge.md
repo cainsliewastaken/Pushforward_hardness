@@ -31,3 +31,36 @@ RULINGS: no BEST_STEP §0–§1 ruling or §8 non-result is touched; the contrac
 1. Rewrite the Decision, L12, Method 3 and the Dependency section for the run having ended: say how tr Q_C / tr Q_Sigma at the four states is to be obtained and why the prediction is still worth it. The two routes visible from the record are a recompute from the saved x_groups_k<k>.pt and the repro_r22 states (cheapest to price first), or a second run with its own output path and run spec. If neither is worth its cost, say so and record the trace part of D4_theory.md:421 as unscored.
 
 ## VERDICT (knowledge): block
+
+---
+
+# BENCH.f1: knowledge role audit, round on the revised text (job 20261214-012515_BENCH.f1_audit_a280, 2026-12-14, retry)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md, md5 ccbebe82feaaf0be28630f87c805a938 (checked on disk).
+HEAD in the job text: c83f797; the branch has moved (6179e6d at this audit). Read only; nothing run on a GPU. This fork wrote only this file.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | tr Q_C/tr Q_Sigma in 0.015-0.06
+
+RULINGS: no BEST_STEP §0–§1 ruling or §8 non-result is touched; the text is a record that no code and no run follow.
+
+## R-H0b (first): PASS
+- not_measured holds: DF63 L32 ("tr Q_C and tr Q_Σ are not saved for positive-definite states"); no INDEX line or ASSETS row reports either trace (INDEX and ASSETS as held by the expert, plus the DF56–DF64 lines by grep).
+- Products: bso_D4/onestep_r26/ holds results.json, x_groups_k<k>.pt, perseq_k<k>.pt (arm x batch x sequence losses), provenance.txt; none holds Q_C, Q_Sigma or M.
+- Made since the revision: bso_D4/dump_u2/gain_k{150,300,500,550}.pt (run d4u2_dump, 01:58–02:06, ASSETS DF63 rows) holds Gmm, Y, C and xd_m, xd_b. Loaded on CPU: no Cbar and no GE block, which QS_full = (Csum - 64 Cb)/63 and QC = sum GE[j,j]/56 need. So the ratio still cannot be recomputed from saves; the contract's conclusion stands.
+- done.txt L216 (exit 0, 01:10:17–01:17:37), RUNS.md:557 and D4_theory.md:421, :561 checked against disk.
+
+## Row
+- R-H0b+: N/A (no estimator).
+- R-H2: N/A.
+- R-H11: PASS (no measurement claimed; the line stays unscored).
+- R-H12: PASS (run, log line and script md5 29675253 named).
+- R-H14: PASS (new task, no earlier move).
+- R-H15: N/A (no optimizer difference).
+- R-S1, R-S2: PASS.
+- My earlier fix 1 is met: the text states the run has ended, that a recompute is not possible from saves, and records the trace part as unscored with the reason.
+
+## Non-blocking (wording; no round)
+1. L23 "No such run is contracted now": since the revision d4u2_dump has run bench/d4_onestep.py (md5 14a855ac, no trace print; L1297 still prints them only for a non-PD state), and D4MSE (md5 a49ddb93) contracts further runs of it without naming the print. L23's condition applies to D4MSE; its audit or code round should settle it. Theory asks for no rerun for the ratio, and no decision reads it.
+2. The cited script lines are those of md5 29675253; on 14a855ac they have moved (M_full :1078, output-folder refusal :1497-1498).
+
+## VERDICT (knowledge): pass
