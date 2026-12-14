@@ -1,0 +1,31 @@
+{
+ "task": "E9R.u1.u1",
+ "contract_md5": "ca35bea0b61e5897fc6d8ca343b469f9",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:17",
+   "problem": "R-H5: repeat. E9R.u1 revision 1 (bs_optimizer/theory/inbox/E9R.u1.md:79, md5 c8a1ba69, committed after this draft, no audit record yet) reads the same end state (b), Gamma and C_n, from the same results.json by the same rule. The added eta bound moves no carry test. Fix, no run: one contract carries the end state. If revision 1 passes, record this task as covered by it (no own end state or DF103 update; e9ru1_mem.json difference 1 points at E9R.u1). If revision 1 is blocked on reading it there, re-submit this note saying so.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:58",
+   "problem": "R-H9: the open gap (why Gamma is about 1.5 times larger on SOAP's trajectory) opens no task, and its revive triggers T1/T2 sit only inside this note: no active/ request, closed/INDEX.md line or machine trigger will fire them. E9R.u1 revision 1 names no follow-up either, so covering this task by it does not discharge the gap. Fix: whichever contract carries the end state files one active/inbox request (what sets Gamma, and C_n against C_g; facts DF103; revive T1, T2) or names the tracked item that holds it.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:51",
+   "problem": "Wording: L51 and L66 are out of date now that E9R.u1 reads the end state itself.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:68",
+   "problem": "Wording: Lookups has no tried-before, movement-history or facts-to-produce line, and the R-H0c line (L22) names no closed or on-hold entry.",
+   "must": false
+  }
+ ],
+ "job": "20261214-115424_E9R.u1.u1_audit_ed72",
+ "head": "82aaf67f",
+ "time": "2026-12-14T12:01:39",
+ "role": "closed"
+}
