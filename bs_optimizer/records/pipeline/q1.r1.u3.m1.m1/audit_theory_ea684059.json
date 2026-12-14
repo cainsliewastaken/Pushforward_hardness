@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u3.m1.m1",
+ "contract_md5": "ea68405990465ceff6fcb569027352fe",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.m1.md:23",
+   "problem": "H_j is entrywise and |g_j|/H_j is a gradient-weighted effective denominator: H can fall because g_j turns toward entries with larger V, or through V's basis mismatch (soap.py re-sorts exp_avg_sq and does not rotate it), not only because the denominator grew.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.m1.md:5",
+   "problem": "An H that carries does not say whether past gradient size, alignment or basis mismatch causes it; the next why should open with that three-way question.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.m1.md:2",
+   "problem": "The Why line names two candidates (cancellation, denominator) while the split has three (C, W, H); the fact should name all three.",
+   "must": false
+  }
+ ],
+ "job": "20261214-120833_q1.r1.u3.m1.m1_audit_3fae",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:21:38",
+ "role": "theory"
+}
