@@ -1,0 +1,14 @@
+{
+ "task": "q1.r1.u3.m1.u1",
+ "dir": "held/q1.r1.u3.m1.u1/code_r01/",
+ "install": [
+  {
+   "file": "q1r1u3m1u1_null.py",
+   "to": "bs_optimizer/bench/q1r1u3m1u1_null.py"
+  }
+ ],
+ "job": "20261214-120248_q1.r1.u3.m1.u1_code_24b1",
+ "head": "2cf41632",
+ "time": "2026-12-14T12:07:27",
+ "role": "code"
+}
