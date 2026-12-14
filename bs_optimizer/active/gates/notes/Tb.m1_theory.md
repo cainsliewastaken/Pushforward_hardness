@@ -21,3 +21,25 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | K10 above, K01 below: **i
 1. v_x is an early-stopped solve; on a noisy right-hand side the stop is itself a shrinkage. The same solve can print K01 at iterates 64 and 125 beside 250 (line searches only); if the side of 0.5 changes, say so.
 2. Qualifier (iii) has no aux counterpart: Adam's diagonal is built from a gradient history that includes the batch, so K10_a is that diagonal at the noisy history. Label it.
 3. L59's basis "the exact-operator corner on m did not" cites F20's corner c, which F20 itself says is not converged and not to be cited as an operator effect before a projection. P3 may stand as a guess; correct the basis.
+
+## Re-audit of the revised contract (dispatcher fork of the theory expert, job 20261214-040734_Tb.m1_audit_d2f8, HEAD 56bc440)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, contract_md5 f5efcc2fcdc291a213f52ce98cf5a8a6 (md5sum checked). Not the author. No SIGN line: the verdict goes in the job's record. CPU reading only; nothing run.
+
+DECISION: the contract's own, L8: "which single change the first component of a per-group rule (matrix group, vector group) in our design makes for that group: its information (memory and gain) under its own operator, or its operator, tested as the block Gauss–Newton solve on the step's own information; both; or either."
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | the block solve on the step's information does not. Other operators are not tested
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | Printed per group: the removed share ‖ĝ_x − Π_xĝ_x‖/‖ĝ_x‖ and the CG and true residuals at 64 and 250.
+QUOTE: bs_optimizer/theory/THEORY.md | is minimised by $\tilde P^*=G^+K$
+QUOTE: bs_optimizer/knowledge/facts/DF66.md | the installed 6-round E9 projection is up to 1.09e-2 from its limit
+
+Must-fix items of the section above, checked against this md5:
+1. Projection: done. L30 projects ĝ_x by the §2.8 range projection within the group, drops the two cross-entropy-only mean removals (right for squared error), prints the removed share, and gates 6 and 7 (L46–L47) check the projector on x_x and the sign of the solve. `d1_scale.make_project(th, scale_term=False, keep=x)` has that signature (read).
+2. Wording: done. L8, L53–L56 and L75 confine every row to the two tested changes; "other operators are not tested" is printed with "information" and "both".
+
+Also checked: L24–L26 (P̃ symmetric PSD, not predictable, X measured) is unchanged in substance from the version checked above; the Proposition 5.3 identity at L35 with its solve-error term closes by expanding Φ₁ about r_x; v_x's sign follows stepgap.cg (G d = −g), and gate 7 catches a flip; PREDICT lines precede the run; labels state 1 seed, MSE, preliminary, stand-ins. No R-H failure found.
+
+Non-blocking notes (none changes which side of 0.5 a clean run reads):
+1. The label `G+` at true residual ≤ 0.1 (L57) does not bound ‖v_x − G⁺ĝ‖ on an ill-conditioned block: small modes can be unsolved at that residual. Cite a row as a statement about the 250-iteration iterate, with its residual.
+2. Π_x stays at 6 rounds. DF66 found 6 rounds short of the limit by up to 1.09e-2 (CE, SOAP's m; 3.7e-3 on Muon's blend), which the removed share does not show. The leftover is far below the 0.1 label threshold; printing ‖Π(Πĝ) − Πĝ‖/‖ĝ‖ beside the share would record it at no real cost.
+3. "operator must change" (L57, qualifier (i)) rests on K10 alone: it says the exact gradient under the step's operator does not recover half, not that no other input to that operator could.
+4. L61 still cites F20's corner c ("the exact-operator corner on m did not") as part of P1–P4's basis, although F20 says c is not a G⁺ solve and is not to be cited as an operator effect. The values are stated as guesses; the basis clause is best dropped.
