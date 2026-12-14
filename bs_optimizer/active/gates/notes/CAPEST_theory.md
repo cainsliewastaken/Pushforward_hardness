@@ -38,3 +38,37 @@ S + 3β_u + n + c_R with S = 4.136: 116.47, 13.14, 10.14 at n = 3 and 161.47, 58
 ## Required fixes (minimal)
 1. Remove CAPEST_split, its PREDICT line and "fixed before the readout"; write the decision from summary.log L68 and L73 with md5 and commit.
 2. Add the one-cap-rule sentence of finding 2 to rule A.
+
+# CAPEST: theory audit, round 2 on the revised contract (job 20261214-041128_CAPEST_audit_e1c3, HEAD 863034f)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md md5 ada853a0f137e0e022fded93612571f9 (md5sum run)
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md | **Cost comparisons between candidates use one cap rule** (THEORY.md §5.11b). r_lin enters such a comparison only if it is validated for every compared direction.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md | - **The error is one-sided.** All 20 CE ratios along SOAP's step are above 1 (min 1.017, max 1.345)
+
+VERDICT: PASS (no must; three wording items).
+Read: the contract whole; this note's round 1; the closed and knowledge sections on this md5; `$SCRATCH/hn_logs/bso_P1_rough/summary.log` (md5 f2bdc3279ac0c4b0d6964087ba37bdef) and ce.log L25–L32; bench/p1_rough.py L395–420; bench/series.py L1–45; facts F21; CHARTER.md owner rulings on R. No run, no GPU.
+
+## Rulings (BEST_STEP, verbatim)
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Kept: 1/r_lin is a computed, labelled estimate of ρ(u).
+- L191 "Anything about more than one step or about the final loss." Kept: nothing is claimed about training.
+
+## Round-1 findings
+1 (saved split, PREDICT): answered; no run, no PREDICT line, the table is from summary.log L8, L68, L73, L78, L83 (all five rows match). 2 (one cap rule): answered in the "one cap rule" bullet. 3 (one-sided error): answered in Limits. 4 (split chosen after the pooled row): answered in Limits, with the wording item W1.
+
+## Row
+- R-H0p PASS: the cap stays the edge of R; r_lin is never R or a certificate; a binding step at it is "left R or unclassified" (THEORY §6.1(i), Proposition 6.2(2)).
+- R-H0a PASS: no statement bounds the error of 1/r_lin (§2.7 rates are truncations), so the decision rests on the saved measurement.
+- R-H00 PASS: decision, factor 2 and effort stated.
+- R-H1 PASS: stand-ins named (1/r_lin on the batch over the order-32 pool-and-batch estimate).
+- R-H1b PASS: p1_rough.py takes rlin as the largest rate of an order-1 series.taylor pass and stores 1/rlin.
+- R-H2 PASS; R-H2a PASS: the cheap estimate is judged against the owner's factor 2. R-H2b N/A: no run.
+- R-H3 PASS: truncations named. R-H6 PASS: rests on Proposition 6.2, §5.11b rows 5, 5b, and F21.
+- R-H7 PASS: nothing is built. R-H8 PASS: no prediction is made and the contract says so. R-H11 PASS: one seed, one rate, preliminary. R-H14 PASS: the content changed in answer to round 1.
+- Arithmetic: S = 4.136 gives 116.47, 13.14, 10.14 (n = 3) and 161.47, 58.14 (n = 48).
+
+## Wording (none blocks)
+- W1: "after P1's pooled CE rule had refused r_lin": r_lin was left out of P1's choice by the closed line (summary.log L90), not refused by P1's rule. My round-1 finding 4 had the same error.
+- W2: where the root test is kept, its order K is not named. On CE the saved k24 rows have 0 of 40 points outside a factor 2 (summary.log L10) at 72F against k32's 106.33F; a later design contract states its K.
+- W3: the closed narrowing request sits in active/inbox, which the debt check does not read; filed here.
+
+OWED: narrow closed/SUMMARY.md L36 for CE, SOAP's step (1/r_lin as stand-in cap, never R, preliminary), after CAPEST is signed | closed | none
