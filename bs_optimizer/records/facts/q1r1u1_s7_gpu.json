@@ -1,0 +1,13 @@
+{
+ "item": "q1r1u1_s7_gpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "killed at the 540 s run limit (exit=124); only provenance.txt and an empty run.log were left (no split.json, no corners), so no state was read",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-085457_q1.r1.u1_fact_2344",
+ "head": "b0ae430e",
+ "time": "2026-12-14T12:01:31",
+ "task": "q1.r1.u1"
+}
