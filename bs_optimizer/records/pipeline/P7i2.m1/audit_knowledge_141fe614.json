@@ -1,0 +1,27 @@
+{
+ "task": "P7i2.m1",
+ "contract_md5": "141fe6140f686637a13988f2734b051a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:16",
+   "problem": "Wording: the new direct projector does not cite bench/e9r_rounds.py class Limit with pair_columns (DF66) or D1 rev 2.8's planned P_inf built from it. Both are P_mu without the scaling direction, while P_full needs it. Cite them and reuse the pair blocks, or say why not; the value read does not change.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:14",
+   "problem": "Wording: theory/THEORY.md:757 is the row 'Delta* and cross term per operator class'; the row 'value of an operator lag L' is at line 758.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:91",
+   "problem": "Wording: name the parent run's commit (85244040, DF72) beside the reused outputs.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-040734_P7i2.m1_audit_7aff",
+ "head": "56bc440",
+ "time": "2026-12-14T04:10:39",
+ "role": "knowledge"
+}
