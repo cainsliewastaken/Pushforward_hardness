@@ -1,0 +1,22 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "2383dcc7f8f3b8cb96c7ebb56c8527ca",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:60",
+   "problem": "The reused grid numbers carry file md5s but not the fact ids DF1, DF2 or the run commits 041337e, 2b86be8 (R-H12, wording).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:213",
+   "problem": "Lookups lists no facts or assets the run will produce (WORKER_GUIDE section 4, wording).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-020516_BGPRIOR_audit_3b96",
+ "head": "7035dd9",
+ "time": "2026-12-14T02:07:25",
+ "role": "knowledge"
+}
