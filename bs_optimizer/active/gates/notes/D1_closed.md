@@ -211,3 +211,32 @@ QUOTE: bs_optimizer/knowledge/facts/DF70.md | published Muon's s = 1 step passes
 DECISION: whether a Muon-direction design derives its scale by O4
 R-H0c: DONE_IN_PART (DF70; s_A and Dn at k = 150, 500)
 ROW: FAIL
+
+## Rev 2.9, closed row (closed expert fork, job 20261214-043939_D1_audit_b9df)
+HEAD: 902571d
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md, md5 47f12e6d23eaf3ba08a34174cf138cb1 (checked)
+Delta against my rev 2.8 row (4d7d37ca): title, the two THEORY.md line cites, the R-H0b DF70 bullets, R-H0c, Lookups Facts, CHANGES (rev 2.9). Question, arms, rules (1)-(2), predictions, cost and RUN lines are unchanged. The whole contract was re-read for R-H0p.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L19: - Definition: "its the best step within the radius of convergence." The region can be open: "we can just take the limit or the supremum. gradient descent is also only valid on the same open set". The only cap is the edge of the region of convergence: "there should be no ball or anything similar". The output weights are free.
+- L191: - Anything about more than one step or about the final loss.
+- Obeyed: rho_32 stays a labelled estimate; the DF70 comparison is one-step; no new cap, ball or damping.
+
+## R-H0c (first): DONE_IN_PART, now stated
+- Finding 1 of the rev 2.8 row is met. L70 cites DF70 with its labels (1 seed, preliminary, one step per state, exit=5 PROVENANCE CHANGED). The numbers match DF70 L10 and L23 (s_line 0.3522, 0.5287; F decreases); Dn by subtraction is 3.31e-02 and 1.35e-03 (checked). Replay 0.0: node/tb_ce.log L60 (checked).
+- L71 says why d1_scale computes s_A and Dn again (paired per-sequence Z_i and N in one pass; no rule reads DF70) and what a disagreement means. The caps differ as stated: Tb's from set D (tb_split.py header L30), D1's from the batch (d1_scale.py L494-L502). L72 cites tb_ce_k300 (ASSETS.md L256, not run). L73 and L75 are corrected; L161 lists DF70.
+- Since DF70 nothing has measured eta*_B, eta*_m, eta*_D, c²_op along Muon, or s_A and Dn at states 100, 300, 540, 580. DF71 is the MSE leg; D1 is CE. No `_r28` label and no d1_scale or d1_ehat has run (node/done.txt; bso_D1).
+
+## Row
+- R-H0p PASS (whole contract): readings unchanged; the DF70 comparison is a code check, labelled [shape: L_A unimodal], with no theory claim.
+- R-H5 PASS. Wording, non-blocking: the existing per-sequence F losses (bso_Tb/ce/s150, s500: F_seq_losses_s1.pt, F_seq_losses_line.pt) are not named; recomputing them inside D1's one pass is small against about 9e3 F, so nothing changes.
+- R-H9 PASS: no closure. R-H14 PASS: same item, new content; no move.
+- R-H1, R-H3, R-H4, R-H11 PASS: objects, truncations, baselines and labels unchanged.
+- Carried wording from the rev 2.8 row (finding 2, non-blocking): "Tried before" (L162) still omits d1_smoke_cpu_r27 and d1_repro_r27 (exit 0 under rev 2.7). The planned ASSETS rows' `_r28` folder names are knowledge's to update.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md | s_A and Dn at k = 150, 500: DF70, above; the rest of D1 not done before
+QUOTE: bs_optimizer/knowledge/facts/DF70.md | published Muon's s = 1 step passes the line optimum of the whole step and of its aux part at states 150 and 500
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0c: DONE_IN_PART (DF70; s_A and Dn at k = 150, 500; cited)
+ROW: PASS
