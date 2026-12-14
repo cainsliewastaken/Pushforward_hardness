@@ -403,3 +403,11 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_BGPRIOR_u1/states_ce/a1/state_k<k>.pt` (+ replay.json; `../../states_ce_wrap/`: logs, provenance) | OH1 v4 arm-1 states: m-, nu, lambda^, v^, Q, u, g per tensor and diag(Q^T G Q) (as the log prints), saved as the BESTGAIN states; k = 59, 99, 299 are the steps before k = 60, 100, 300 | CE, seed 5, OH1 v4 arm 1, k = 59, 60, 99, 100, 299, 300 | bgpu1_replay | DF105 |
 | `$SCRATCH/hn_logs/bso_BGPRIOR_u1/states_ce/a2/state_k<k>.pt` (+ replay.json) | as above, arm 2 | CE, seed 5, OH1 v4 arm 2 (g 0.1), k = 59, 60, 99, 100 | bgpu1_replay | DF105 |
+
+## Our designs, fact DF109
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_MopD/ce/out/` `stats_k{150,300,500,550}.pt` | per state: the diagonal of G by tensor from set O (`D32`), from set L = 1024 sequences (`DL`) and from each half of L (`DL1`, `DL2`), sampled-output estimates; Kronecker factors and ranks per tensor from set O (`kron32`) and set L (`kronL`) | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 (DF8 states) | mop_diag_ce | DF109 |
+| `$SCRATCH/hn_logs/bso_MopD/ce/out/` `directions_k{150,300,500,550}.pt` | per state: calibration and scored directions of identity, diag-32, kron-32, diag-L, kron-L | as above | mop_diag_ce | DF109 |
+| `$SCRATCH/hn_logs/bso_MopD/ce/out/` `perseq_k{150,300,500,550}.pt`, `results.json` (+ `../mop_diag.log`, `../provenance_ce.txt`) | per-sequence F losses and decreases per arm; per-state table, scales, cap-set counts, D records, outcome letters | as above | mop_diag_ce | DF109 |
