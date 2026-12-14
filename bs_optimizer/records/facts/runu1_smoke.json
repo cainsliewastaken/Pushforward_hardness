@@ -1,0 +1,13 @@
+{
+ "item": "runu1_smoke",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU code-path smoke (2 batches, F 64, state k=60 only); the log says 'smoke: C3 only, no reading' and C1, C2 are not judged ($SCRATCH/hn_logs/node/runu1_smoke.log)",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-055727_RUN.u1_fact_da33",
+ "head": "14ae50ef",
+ "time": "2026-12-14T06:43:02",
+ "task": "RUN.u1"
+}
