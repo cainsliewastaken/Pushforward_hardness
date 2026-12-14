@@ -1,0 +1,13 @@
+{
+ "item": "mop_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "Cut-size CPU code smoke of mop.py (1 state, 1 scored and 2 calibration batches, 64 F sequences, k <= 4); it measures nothing. mop.py reached MOP DONE but the wrapper was killed before printing MOP SMOKE OK (exit=KILLED), so the smoke pass marker was not met. Scored check.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-025923_A1_fact_dcd3",
+ "head": "ac982db",
+ "time": "2026-12-14T03:08:48",
+ "task": "A1"
+}
