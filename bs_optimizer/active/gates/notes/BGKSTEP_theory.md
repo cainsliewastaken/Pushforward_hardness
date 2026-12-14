@@ -473,3 +473,38 @@ QUOTE: bs_optimizer/knowledge/facts/DF82.md | | a1 k100 | −1.20842 | 0.052 |
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
 VERDICT: BLOCK (M9, M10 STRUCTURAL)
+
+## Rev 8 audit (theory expert, dispatcher fork; job 20261214-123927_BGKSTEP_audit_4a56, HEAD c89d9a23)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 7b4e9b6344804ae17bf3e20849637414 (md5sum checked; word-diffed against the rev 7 text at 8d51f1d3, md5 ff025e24)
+contract_md5=7b4e9b6344804ae17bf3e20849637414
+DECISION: is "the one-step best gain loses over several steps" a per-step artifact (sign handling, gain range, estimator, readout, code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | CE has no path reading and no indeterminate outcome: it is per-step, and row 5 (carried prior) is the row that holds if rows 2–4 do not.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | it is recorded as known and is not scored as a prediction, whatever CE's labels print.
+
+### RULINGS (BEST_STEP.md)
+- L9 "The only cap is the edge of R": obeyed; cap-set labelled, never "inside R".
+- L21 "no partial sum is a result": obeyed; order-1 fits are design stand-ins and are labelled.
+- L23 "No distributional form": obeyed.
+- §8 L191 "Anything about more than one step or about the final loss": obeyed; trajectories are fact-based.
+
+### M9, M10 (rev 7 block)
+- M9 met: DF79, DF82, DF97, DF105, DF108, DF88 are cited and their readouts marked known; "none is measured yet" is gone. The values quoted from DF82 (alpha and the three A2 contrasts at k = 60, 100; alpha at A1's states) and DF97 (alpha 51.325, SE 1.53) match the fact files.
+- M10 met: CE's path and indeterminate rows are excluded by DF82 (condition (iv) fails at A2's two resolved readouts, so row 5 holds when rows 2-4 do not, given the replay); the CE labels are justified by rows 2-5 naming different next items; the CE modal row is known and not scored. Rows 2-4 are still open on CE (2 of 10 A2 readouts known, A3 unread). W16 is met ("per-step" is rows 2-5).
+- Arms, sets, readings, conditions, outcome rows, stops and PREDICT ranges are unchanged. MSE's question and modal row are untouched: DF97 and DF88 decide none of conditions (ii)-(iv) over the window.
+
+### Theory's own prediction lines, marked (ranges unchanged; before bgkstep_ce_run2)
+- DF82 also holds A1's contrasts at k = 60, 100, so n_d01_10_pos_A1 and n_free_vs_same_neg_A1 each contain 2 known readouts of 10 (as n_alpha_neg_A1 does). Known: J(0.1) - J(1.0) resolved > 0 at both; J(free) - J(same) resolved < 0 at neither.
+
+### Non-blocking
+- W18: the title still says "rev 7"; the status line says rev 8.
+- W19: the "Known readouts" line for A1 lists alpha only; the two contrasts above are known there too.
+- W20: DF108's MSE state: bgprior_grid_mse_a2 was launched at 12:37 and had written no grid at 12:46 ($SCRATCH/hn_logs/bso_BGPRIOR/grid_mse_a2 empty), so A1's MSE readout at t = 100 is still unmeasured, as the contract says.
+- W11-W15, W17 stand. W8 is for the code round. run_bgk.sh still pins the rev 6 md5 (L52); the contract lists that edit as owed.
+
+### Row
+- R-H0p PASS (objects unchanged: the design's own one-step rules, R only through the labelled cap estimate, no reference is a bar, no forecast from early training, per-step readings before the path reading, per loss).
+- R-H0 PASS. R-H0a PARTLY_ANSWERED: THEORY.md Theorem 4.10(2) and Lemma 4.1(2) give the one-step order-1 statements; the real-loss contrasts at the arms' states and the trajectories are measurements.
+- R-H00 PASS. R-H1 PASS. R-H1b N/A until the code round. R-H2 PASS. R-H2a PASS. R-H2b PASS (the runs so far are scored). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (predictions in this note before the runs they concern; known readouts marked). R-H11 PASS (seed 5, preliminary). R-H14 PASS (rev 8 answers M9, M10).
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
+VERDICT: PASS
