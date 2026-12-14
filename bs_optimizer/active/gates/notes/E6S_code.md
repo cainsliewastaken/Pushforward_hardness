@@ -28,3 +28,25 @@ L9 (the only cap is the edge of R): not touched; no step is taken or capped. L23
 DECISION: which r DERIV's data-per-step (and refresh) choice reads, and whether DERIV may cite C/(1+r/K) without the s' term at the oracle scale.
 QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | **Next decision it changes:** which r DERIV's data-per-step (and refresh) choice reads
 VERDICT: PASS (no must finding)
+
+## gate_check rev8 review (code role, job 20261214-023619_E6S_followup_f992, HEAD 8bf9eee)
+
+Reviewed: f441e5f (branch swarm-cost-fix), $SCRATCH/hn_logs/held/review/gate_check_rev8.diff md5 2ebb97517d829f037d001eeb91be5ac9. It adds pipeline_task and pipeline_check; check() is not edited.
+Tests: fresh clones and scripts in $SCRATCH/hn_logs/held/review/rev8_e2e_2100775/ (login05, CPU, no GPU work); logs a_c.log, b.log, r.log, runq_e2e.log, runq_env.log.
+
+(a) e6s_ce with its signed argv opens ('GATE OK E6S pipeline task E6S md5 ed29e98c run e6s_ce'), also through runq.sh. Refused (exit 77): changed loss argument, extra argument, added env words, unexpanded $SCRATCH; label outside the plan (falls to the legacy check, which has no E6S active note); e6s_mse before e6s_ce has a fact; a done.txt line exit=0, 3, REPRO_FAIL or KILLED; state AUDITED; theory audit missing or on another md5; code not installed; signed command without runq.sh; contract changed; installed file changed.
+(b) Legacy path: old and new gate_check.py, each executed as the repo's bench/gate_check.py on the same inputs, gave identical exit code, stdout and stderr in 255 of 255 cases (--repro, --task-start, every RUN line of the active notes, unknown labels, bad ids; 70 gate ids). Tb and OH1v4MSE records have no md5 and no run_specs. Records with md5 and run_specs that also have legacy RUN lines now take the pipeline path: BGKSTEP, D4, P7i2 (11 labels). All 11 are refused by the old and by the new code today (r.log), so nothing that opened stops opening; their signed commands do not call runq.sh, so the new path would refuse them if a wrapper called it.
+(c) Refused: gate ids '', '../tasks/E6S', 'E6S/../E6S', 'E6S ', '-E6S', '.E6S', '$(id)', 'E6S\nx'; task file missing, empty or corrupt (legacy check, no notes); JSON list and a record without fields ('checker error'); pipeline.py with a syntax error, a failing import, or absent ('checker error').
+(d) Safe for gate_check.py itself: runq.sh runs "$BENCH/gate_check.py" by that fixed path, refuses unless it is itself $BENCH/runq.sh, and same_as_head compares gate_check.py, runq.sh and runner_v4.sh with HEAD. It does not cover what the new path imports: an uncommitted edit of node/swarm/pipeline.py (run_gate) or its imports is used (a comment appended to jobq.py still opened). The same files are already trusted by run_task.py and the dispatcher.
+
+Findings, none a must for this diff:
+1. The pipeline path checks only the contract md5 and the installed files. A change to bench/bso.py still opens; the legacy path binds the bench tree. E6S's wrapper refuses uncommitted bench changes (wc_check_clean), not commits made after the code review.
+2. node/swarm/ is not compared with HEAD (see (d)).
+3. run_gate does not read blocked_on: with a hold set the gate still opens.
+4. A done.txt that cannot be read is treated as empty, which skips the once-only check.
+5. runq.sh exports GATE to the child only for ids without a dot, so Tb.u1, D4.u2 and q1.r1 runs would start with GATE unset.
+
+Outside this diff, must be fixed before E6S is launched again: both signed E6S commands put YDEV, YLOSS and YSEED before ./runq.sh, and runq.sh starts the child under env -i without them. Run in the clone, the signed e6s_ce command opened the gate and then stopped with 'ABORT: YDEV must be set (cpu or cuda)', exit 3 (runq_e2e.log). On the real tree that exit=3 line in done.txt would block the label from running again. The form 'GATE=E6S ./runq.sh e6s_ce env YDEV=cuda YLOSS=ce YSEED=5 ./run_e6s.sh ce $SCRATCH/hn_logs/bso_E6S/ce' passed the gate, the runq owner check and the clean-tree check, and stopped only at the missing check_repro log (runq_env.log). The Tb.u2 run specs have the same form as E6S's. The E6S record also shows e6s_ce as SCORED from the refused launch.
+The commit is not on branch bs-optimizer at this HEAD; the gate change takes effect only once merged.
+
+GATE-REV8: PASS
