@@ -18,3 +18,9 @@ Ask the coordinator to include C11 in that same closed job (not a second job):
 
 ## Also checked, nothing to propose
 Theorems 4.11-4.14 (merged into `theory/THEORY.md` since d5d361b) meet no hold condition. They are one-step statements about Φ_1 for a gain per tensor. They give no account of why OH5's measured gain lowers the loss on the bench, no coupled stability prediction for OH2/OH3, and no underivable constant for OH6's trigger.
+
+## Follow-up (job 20261213-234514_A4_followup_a218, HEAD 0effdd3)
+Checked: `tasks/A4.json` reads PROPOSED with `reviewed.owner_prompt` 60; job `…233252_NONE_followup_9e5d` is still pending and its full quoted text does not name C11.
+Sent to the coordinator (in the job reply): add C11 to the closed job asked for by `closed-pages-2026-12-13`, with C11 in the three pages reading as follows.
+- State: reopened; opened by the owner 2026-12-13 (prompt 60) as task A4; contract drafted (`active/inbox/2026-12-13_A4.md`), task state PROPOSED; never run, no fact. The owner question is answered. Nothing about A4 is closed.
+- C6, and OH1–OH5, are unchanged.
