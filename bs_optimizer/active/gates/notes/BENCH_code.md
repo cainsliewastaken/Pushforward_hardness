@@ -358,3 +358,23 @@ QUOTE: bs_optimizer/bench/gate_check.py | continue      # machinery: bound by HE
 4. The refusal message does not show the 'runq.sh LABEL env VAR=... script' form that BENCH.f3 (a) names (the record check's message does).
 
 CODE: PASS
+
+## Range 763ab69d9f45..23113852c443, code expert fork, job 20261214-050742_NONE_bench_review_f8ae
+Diff md5 2b460c0a627844c3b1a1f89f366b0e3d (recomputed with core.abbrev=7, matches). Nine code installs: D1, P7i2.m1, Tb.m1, Tb.u6, BGKSTEP, q1.r1.u1, q1.r1.u2, q1.r1.u3, S5COMMON; 20 bench files. Each held directory's MD5SUMS has the md5 its code review passed, and every installed bench file is byte-identical to it. The content of each file was reviewed under its task; this section checks what the install does to the bench as a whole.
+
+QUOTE: bs_optimizer/bench/e9ru1_mem.py | halt("%s md5 %s != %s" % (name, got, PINS[name]))
+QUOTE: bs_optimizer/bench/e9ru1_mem.py | os.makedirs(ARGS.out)
+
+### Checked
+- Contracts: for all nine tasks the committed contract file has the md5 of the task record. The wrappers that pin a contract md5 (run_d1, run_s5c, run_p7i2m1, run_tbm1, run_tbu6, run_bgk) pin that one. run_q1r1u1.sh and run_q1r1u2.sh pin none; the field gate compares it (pipeline.py run_gate).
+- Pins of bench files by other bench files: all current except the two on d1_scale.py below.
+- Shared files changed (run_d1.sh, d1_scale.py, run_s5c.sh, s5c_readout.py): d1_scale.py keeps lin_proj, _sylv, make_project, mask, to64, MUON_DIR, MUON_STATES, SOAP_FILES, ARM and K_RUN identical by AST to 763ab69.
+- Refusals before any write: the new wrappers refuse through wrap_common.sh before wc_begin; q1r1u3_mem.py, which runs with no wrapper, refuses a non-empty output folder and a wrong device before it makes the folder.
+- Non-finite values: tb_u6.py and q1r1u3_mem.py stop on them; run_bgk.sh, run_q1r1u2.sh, run_tbm1.sh, run_p7i2m1.sh and run_s5c.sh pass the python stop on as a non-zero exit. s5c_readout.py now investigates a non-finite or non-positive rho^_24, the value that caps D3.
+
+### Findings
+1. MUST. e9ru1_mem.py L33 pins d1_scale.py at ac3bb8cf, the file before this range; the installed file is 850e0f11 (D1 code_r02). E9R.u1's signed run e9ru1_mem was launched on login13 at 05:05 (run_task.py pid 1420462, still waiting when read at 05:16, no done.txt line, no bso_E9Ru1 folder). It will halt at the extract of d1_scale.py, after making bso_E9Ru1/mem and after its check_repro, with exit 9 and nothing measured. Fix: set only the d1_scale.py pin in e9ru1_mem.py to 850e0f11951bdf1ad85d67ac25e2d13d (the installed file; the extracted names are unchanged), then the code review and run spec follow as for any E9R.u1 code change; a relaunch needs a new --out if the folder was made. Do not edit e9r_rounds.py for this: e9ru1_mem.py and run_q1r1u2.sh pin its md5.
+2. e9r_rounds.py L31 carries the same stale pin. E9R is DONE, so no present run meets it; a rerun would halt the same way.
+3. run_bgk.sh and run_tbm1.sh do not themselves require GATE, unlike the other new wrappers; a hand launch with a repro log would run without the field gate. run_task.py launches are gated.
+
+CODE: FAIL
