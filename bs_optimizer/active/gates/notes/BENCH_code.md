@@ -541,3 +541,23 @@ QUOTE: bs_optimizer/bench/run_tbm1.sh | CONMD5=f4ba905c08e56598f72c38cc76924e19
 2. bench/smoke_tbm1.sh:54: the added "GATE unset" case has not run inside the smoke (the contract states tbm1_smoke_cpu is not rerun). The same refusal was run here directly.
 
 CODE: PASS
+
+## Range b39ff28177e5..3095a9140ca2, code expert fork, job 20261214-105922_NONE_bench_review_4a58
+
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/theory/inbox/q1.r1.u2.u1.md | 2. The recomputed B_rr and B_ff match the saved b on S to 1e-3 relative at all ten states; otherwise abort.
+QUOTE: bs_optimizer/bench/q1r1u2u1_exch.py | if not bool(torch.isfinite(dec).all()):
+
+### Checked
+- Range: diff md5 a94e220e57be65618f14f2613f89565c, two new files (install 9bd2dba5): q1r1u2u1_exch.py (md5 7794c113) and run_q1r1u2u1.sh (md5 d11a90c1). Both equal the staged held/q1.r1.u2.u1/code_r01 copies reviewed in q1.r1.u2.u1_code.md. No other bench file changed, so no other task's script is affected.
+- Contract (md5 21dc0d2f, equal to the md5 in the smoke's run_task line): corners and their (state, preconditioner) keys, H_P / H_th / J, the reading rule's counting, pass, accounts, ordering dependence and end states P/S/E/N, the capped split and its limit, verification 1-4, the three PREDICT keys and the RUN lines agree with the code.
+- Refusals before any write: every wc_refuse, the repro check and the GPU memory check precede wc_begin. bso_q1r1 and bso_q1r1u1 are only read; all ten states and ten corner files exist now.
+- Non-finite values: a non-finite decrease on S (uncapped or capped) stops with INVESTIGATE (status 7, wrapper exit 6, no OK marker); a NaN fails the rebuild, saved-loss, saved-b and identity checks; a non-finite root test leaves the capped split unprinted.
+- Smoke: q1r1u2u1_smoke_cpu ran through run_task.py during this review, exit=0 (done.txt), SMOKE CHECK OK, Q1R1U2U1 SMOKE OK, PROVENANCE UNCHANGED. Its provenance.txt matches both patterns the GPU mode greps for. Run here (login node, read only): bash -n of the wrapper and ast parse of the script, pass. No GPU run here.
+
+### Findings (none a must)
+1. bench/q1r1u2u1_exch.py:38: a failed check goes through q1r1_parts.stop, which writes results.json labelled task q1.r1 (empty states) into this task's output folder, beside exch.json. The INVESTIGATE line and the exit code are correct.
+2. bench/run_q1r1u2u1.sh:27: WC_CONTRACT is a theory/inbox path whose md5 is part of the start/end provenance comparison; a merge that moves the file during the run ends it with PROVENANCE CHANGED (exit 5), no OK marker. The run is minutes long.
+
+CODE: PASS
