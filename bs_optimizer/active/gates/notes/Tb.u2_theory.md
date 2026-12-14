@@ -16,3 +16,12 @@ SCORED: tb_u2_ce64 P3 | CE Delta changes by more than 20 % from 500 to 1000 iter
 SCORED: tb_u2_ce64 P4 | check (i) holds | max relative 5.4e-15 against 1e-6; L22 | held | exact identity up to rounding
 
 Limits: 1 seed, one state (150), N = 64, preliminary; block-restricted order-1 stand-ins. C3 is a 20 % change between two saved iterates. It is not a bound on the converged value: Delta still rises from 500 to 1000 and theta_min still falls. rho50 of arm H also still moves with k (L15-L17, L22-L24). No statement of THEORY.md is contradicted.
+
+## tb_u2_mse64 (dispatcher fork of the theory expert, job 20261214-064800_Tb.u2_score_judgement_6fff)
+Contract as above (md5 5167eedb). Run: exit 0 (`$SCRATCH/hn_logs/node/tb_u2_mse64.done`), log `$SCRATCH/hn_logs/node/tb_u2_mse64.log`; check_i at most 1.7e-15, check_ii at most 1.3e-15, checks_failed 0 (L26). q = rho50(CE,H) / rho50(MSE) at k = 250, as `bench/tb_u2_ritz.py` read does; CE values from L15, L22 of the tb_u2_ce64 log. The read mode itself needs all four solves (the 1024 pair is not scored here), so q is computed from the two saved results.json.
+
+SCORED: tb_u2_mse64 P1 mu | q_mu_64 in [0.001, 0.1] (75 % for q <= 0.1 in both groups) | q = 0.00832 (rho50 2.825e-05 CE / 3.395e-03 MSE; k = 1000: 0.0024); L15 | held | C1: tail supported; CE unconverged biases q upward, so the support holds
+SCORED: tb_u2_mse64 P1 a | q_a_64 in [0.001, 0.1] (same P1) | q = 0.0159 (5.924e-05 / 3.729e-03; k = 1000: 0.0065); L22 | held | C1: tail supported
+SCORED: tb_u2_mse64 P4 | check (i) holds | max relative 1.7e-15 against 1e-6 | held | exact identity up to rounding
+
+C1 at N = 64: "tail supported" in both groups. MSE Delta changes by 0.12 % (mu) and 0.015 % (a) from k = 500 to 1000, and Delta_250 is below loss_D 10.98 (L11, L15, L22). Limits: 1 seed, one state (150), N = 64, preliminary. No statement of THEORY.md is contradicted.
