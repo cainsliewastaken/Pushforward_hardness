@@ -6,3 +6,120 @@ Area: setup
 - So "seed 31001/31002" does not name a set: the two paths evaluate different teacher sequences; both are real losses. **Label on F13, F18, F19, F20 and every fact citing them:** "D/F drawn under TF32 on (F10–F13, a1late_state) / off (F18–F20); L values from different paths are not comparable, and SOAP's change of $L_D$ at θ_150 (|Δ| ≤ 1.3e-5) has no reliable sign."
 - Not measured: the number of differing tokens at the D and F seeds themselves (`ys.draw(1024, Generator(31001))`, `ys.draw(2048, Generator(31002))` with `allow_tf32` True and False; seconds on one GPU). The cause does not wait on it, since the draw function and the flag are the same as the D1 diagnostic's. The rule stands: no number from one path is divided by or compared with one from the other. The code fix (training pool and shadow draws at the replay's setting, pool md5 asserted) is task TF32POOL (`knowledge/SUMMARY.md` L109, COVERED: TF32POOL).
 - Status: **explained** (cause), with the open ρ̂-agreement point above. Corrected in place 2026-12-13 (knowledge, from inbox `2026-12-08_main_knowledge-followups.md` item 2); the earlier text is in `knowledge/history/KG2_before_cause_confirmed_2026-12-13.md`.
+
+## Run labels that measured nothing (backlog, smoke / check / repro / harness)
+
+Kept here only so that each label is answered (node/FORMAT_DEBT.md §1); none of it bears on this fact. Judged from each label's knowledge/RUNS.md row (CHARTER: smoke, check and crash owe no fact; debug runs from which nothing entered knowledge are treated the same way). Numbers printed by these runs stay in RUNS.md as observations and are not results.
+
+NOT-A-RESULT: A1_sweep0b_smoke | smoke run
+NOT-A-RESULT: A1s1a_smoke | smoke, crashed before any number (rc 6)
+NOT-A-RESULT: A1s1a_smoke2 | smoke run
+NOT-A-RESULT: OH1_T3c | reproduction or equality check
+NOT-A-RESULT: OH1_v1_smoke | smoke run
+NOT-A-RESULT: OH1_v1_smoke_a1_s5 | smoke run
+NOT-A-RESULT: OH1r3_diag_smoke_a10 | smoke run
+NOT-A-RESULT: OH1r3_diag_smoke_a9 | smoke run
+NOT-A-RESULT: OH1r3_smoke | smoke run
+NOT-A-RESULT: P1_rough_smoke | smoke run
+NOT-A-RESULT: P6_agsmoke_ce | smoke run
+NOT-A-RESULT: P6_smoke_ce | smoke run
+NOT-A-RESULT: SP-a | code-audit dry run or equality check, CPU
+NOT-A-RESULT: SP-c | code-audit dry run or equality check, CPU
+NOT-A-RESULT: SP-d_0…d_6 | code-audit dry run or equality check, CPU
+NOT-A-RESULT: SP-e | code-audit dry run or equality check, CPU
+NOT-A-RESULT: SP-p9 | code-audit dry run or equality check, CPU
+NOT-A-RESULT: a1s1b_smoke | smoke run
+NOT-A-RESULT: a1s3_smoke | smoke run
+NOT-A-RESULT: a1s3_test | code or wrapper test
+NOT-A-RESULT: a1s3_test2 | code or wrapper test
+NOT-A-RESULT: a2_smoke | smoke run
+NOT-A-RESULT: bso_A1_sweep0_smoke | smoke run
+NOT-A-RESULT: bso_A1s1b_red_smoke | smoke run
+NOT-A-RESULT: d4_smoke_cpu | smoke run
+NOT-A-RESULT: dbg_a2 | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_a2_rt | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_a3_bso | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_a3_smoke | smoke run
+NOT-A-RESULT: dbg_a3_smoke2 | smoke run
+NOT-A-RESULT: dbg_a3_time | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_a5_smoke | smoke run
+NOT-A-RESULT: dbg_a5_smoke2 | smoke run
+NOT-A-RESULT: dbg_a5_tail1 | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_oh1_cpu | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_oh1_gpu2 | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_oh1_nest | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_oh1_v2reg | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_s1bred_1 | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_s1bred_2 | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_s1bred_3 | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_s1bred_rt | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_s1bred_work | debug run (code, timing or determinism check)
+NOT-A-RESULT: dbg_s2 | debug run (code, timing or determinism check)
+NOT-A-RESULT: holdtest | test of the run tooling, not an optimizer measurement
+NOT-A-RESULT: oh1v4_T3c | reproduction or equality check
+NOT-A-RESULT: oh1v4_smoke | smoke run
+NOT-A-RESULT: oh1v4mse_smoke | smoke run
+NOT-A-RESULT: p7_item1_smoke | smoke run
+NOT-A-RESULT: p7_item2_smoke | smoke run
+NOT-A-RESULT: p7_item3_smoke | smoke run
+NOT-A-RESULT: p7i2_smoke_cpu | smoke run
+NOT-A-RESULT: p7r5_item2_smoke | smoke run
+NOT-A-RESULT: repro_s1b | reproduction check with an empty log
+NOT-A-RESULT: s2_smoke | smoke run
+NOT-A-RESULT: s2_smoke_r2 | smoke run
+NOT-A-RESULT: s2_smoke_r3 | smoke run
+NOT-A-RESULT: s2_smoke_r4 | smoke run
+NOT-A-RESULT: s2_smoke_r5 | smoke run
+NOT-A-RESULT: s5c_readout13_ce_s5 | stopped on the replay check before any measurement (exit 6; RUNS.md path note)
+NOT-A-RESULT: stale_test | test of the run tooling, not an optimizer measurement
+
+Labels containing spaces (a `NOT-A-RESULT:` line cannot take them; naming them in a fact file records them):
+
+- `OH1v3 T1`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T2`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T3a_v2`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T3a_v3`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T3b_1`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T3b_2`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T3b_3`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T3c_v2`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T3c_v3`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T4`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `OH1v3 T5`: debug run of the v3 code (equality, timing or dry run; several timed out or were killed)
+- `P1 test_harness`: harness, K-length or reproduction test
+- `P1 test_klen`: harness, K-length or reproduction test
+- `P1 test_repro_cpu`: harness, K-length or reproduction test
+- `P1 test_repro_cpu2`: harness, K-length or reproduction test
+- `P1 test_repro_cpu3`: harness, K-length or reproduction test
+- `P2 test 1 smoke150`: smoke run
+- `P2 test 10 abort3`: smoke or wrapper test of the split code
+- `P2 test 3 smoke500`: smoke run
+- `P2 test 4 state500`: smoke or wrapper test of the split code
+- `P2 test 5 n128_cg70`: smoke or wrapper test of the split code
+- `P2 test 7 combine`: smoke or wrapper test of the split code
+- `P2 test 9 split() units`: smoke or wrapper test of the split code
+- `SP t2`: test of the run tooling, not an optimizer measurement
+- `SP-t3c, SP-t6, SP-t3n`: code-audit dry run or equality check, CPU
+- `dbg t10`: debug run (code, timing or determinism check)
+- `dbg t13_t3c`: debug run (code, timing or determinism check)
+- `dbg t13_t6`: debug run (code, timing or determinism check)
+- `gate attack test`: test of the run tooling, not an optimizer measurement
+- `gate tests v2, v4`: test of the run tooling, not an optimizer measurement
+- `inner smoke a10_s5`: smoke run
+- `inner smoke a1_s5`: smoke run
+- `inner smoke a1_s6`: smoke run
+- `inner smoke a1_s7`: smoke run
+- `inner smoke a2_s5`: smoke run
+- `inner smoke a2_s6`: smoke run
+- `inner smoke a2_s7`: smoke run
+- `inner smoke a7_s5`: smoke run
+- `inner smoke a7_s6`: smoke run
+- `inner smoke a7_s7`: smoke run
+- `inner smoke a8_s5`: smoke run
+- `inner smoke a8_s6`: smoke run
+- `inner smoke a8_s7`: smoke run
+- `inner smoke a9_s5`: smoke run
+- `late_state test_smoke`: smoke run
+- `late_state test_state150`: code or wrapper test
+- `late_state test_state500`: code or wrapper test
+- `late_state test_wrapper`: code or wrapper test
