@@ -97,3 +97,30 @@ SCORED: mop_ce | MOP_CG_PHI_VIOL 0..0 | 0 | theory (CG on nested Krylov spaces) 
 SCORED: mop_ce | MOP_NPASS_PERFLOP 0..1 | 0 | not theory (counts, F8) | hit
 SCORED: mop_ce | MOP_SHAPE_VIOL 0..0 | 0 | the contract's assumed shape | hit
 Scope: none of the four predicts a decrease per class (THEORY §5.11a open), so the run's outcome (B, cg64; log line 264) tests no theory statement. The CG arms carry "solve not converged": their values are those iterates', not the class's.
+
+## A1 rev 3 (no_run): theory audit (dispatcher fork of the theory expert, job 20261214-051731_A1_audit_3541, HEAD b858fc3a)
+Contract: bs_optimizer/active/inbox/2026-12-14_A1.md (rev 2 text + "Rev 3"), contract_md5 5954e1ad3bd1bcb35bdbb7b427d6f47f (md5sum checked). Premise check on the whole contract. No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding; notes 1-4)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | answers the Why question. No smoke rerun and no new label
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | CG-64 is not selected as it stands.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | the value is that iterate's, not the exact operator's
+QUOTE: bs_optimizer/theory/THEORY.md | The order is read only between candidates whose $\Delta$ is positive
+
+Checked against saved output: mop_ce.log md5 c50b74d2, results.json md5 5c681eea, bench/mop.py md5 66773455 as stated; log lines 250-264 give L91's verdicts, ratios, c* and CG-64's per-state signs; c* = 110.79 x 1.497 = 165.8 F and c* - 106.33 = 59.5 F re-computed; smoke log has MOP DONE, rebuild 3.1e-5, no INVESTIGATE or NONFINITE; records/scores/mop_ce.json has four hits.
+
+## Rubric, theory row (rev 3)
+R-H0p PASS: the text claims only outcome (B) of the pre-registered Test, for classes as built, one cap rule, 4 states, one step; no reference or best step.
+R-H0a PASS: the value per operator class was open (THEORY §5.14); what a run could give is now in the saved log, hence no_run.
+R-H00 PASS: (B) was pre-registered; it sends c* to DERIV and selects nothing.
+R-H1 PASS: c* is the break-even all-in cost of the CG-64 iterate under the root-test cap, not of G_O+ or of a cheaper form (note 1).
+R-H1b PASS: opened bench/mop.py: diag / Kronecker pseudo-inverse with the numerical-rank rule (L267-313), CG with no damping or preconditioner (L321-353), cap 0.999 x rho^_32 (L225-247), band (L488-507), compare / outcome (L560-599), counts (L602-611) match the rev 2 text.
+R-H2 PASS. R-H2a PASS. R-H2b PASS: mop_smoke_cpu and mop_ce are both scored above. R-H3 PASS.
+R-H6 PASS: rev 3 adds no constant. R-H7 PASS. R-H8 PASS: predictions scored; no new run, no cost. R-H11 PASS. R-H14 PASS.
+
+## Notes (not blocking)
+1. CG-64's scored steps are interior at all four states (cap-set 0/8; log L76, L131, L186, L241). A cheaper form of its direction is a different step: DERIV may carry c* as a bar for it, not the 0.00222 decrease, which would have to be measured for that step.
+2. "Identity, diagonal, Kronecker ... below SOAP per step as built": for diag and Kronecker the state k = 550 is a backward readout (s_P = 0, decrease exactly 0; log L229, L232), while their damped records there are positive (L244, L247). The verdict is about operator plus its scale readout as built, not about the operator class.
+3. The log marks CG-16 'sign differs across states' too (L261: unresolved at 150, 300, 500, above at 550); L91 says so only of CG-64.
+4. The smoke pass marker was not printed; L87 states the departure. The knowledge fact for mop_ce (L90) is the knowledge role's.
