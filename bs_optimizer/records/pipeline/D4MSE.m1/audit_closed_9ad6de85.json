@@ -1,0 +1,22 @@
+{
+ "task": "D4MSE.m1",
+ "contract_md5": "9ad6de850aa8ac8ae1698893185e4ff1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.m1.md:60",
+   "problem": "The 'not ahead' outcome does not say that A3's gains were solved for c* (L23), so the curvature-weighted target at A3's own scale is not tested; it also does not call the pooled default a stand-in (THEORY \u00a75.14(d)2; carried from D4MSE_closed D1).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.m1.md:81",
+   "problem": "Lookups does not list the fact this task will produce, or the contents of own_mse_r1/ (WORKER_GUIDE \u00a74).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-054559_D4MSE.m1_audit_1316",
+ "head": "b8c110a1",
+ "time": "2026-12-14T05:51:51",
+ "role": "closed"
+}
