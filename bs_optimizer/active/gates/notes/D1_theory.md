@@ -660,3 +660,5 @@ QUOTE: bs_optimizer/theory/THEORY.md | so the default is no floor.
 DECISION: whether a Muon-direction design derives its scale by O4
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+SCORED: d1_smoke_cpu_r28 | ends in `D1 SMOKE OK` (contract rev 2.8 and 2.9 RUN PLAN, active/inbox/2026-12-14_0253_propose-next_active.md) | `D1 SMOKE OK [SMOKE: not usable]`, exit 0 (node/done.txt L267), PROVENANCE UNCHANGED (node/d1_smoke_cpu_r28.log L61-L62, md5 c7a58c55); the direct projector's residual lines read OK at k=150 (L29-L32, L45-L48) | held | check | code smoke on CPU at cut sizes (N 32, NF 32, NA 32, CG 8), POOL md5 not checked: nothing measured is kept; the record expectations of "Range projection" and PRED (1), (2) belong to d1_ehat/d1_scale and are not scored here
