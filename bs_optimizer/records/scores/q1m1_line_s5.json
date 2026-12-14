@@ -1,0 +1,42 @@
+{
+ "run": "q1m1_line_s5",
+ "predictions": [
+  {
+   "id": "contract",
+   "quantity": "number of read states (k=25,45,65,85,105) that are not below 1 (s_A and s_B both >= 0.9)",
+   "predicted": "4 of 5 or more (artefact)",
+   "measured": "5 of 5 (s_A 3.79, 3.24, 3.79, 4.44, 3.79; s_B 3.79 at all five)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:13",
+   "hit": true
+  },
+  {
+   "id": "P1",
+   "quantity": "not below 1 at 4 of 5 states or more (stated at about 60%)",
+   "predicted": "4 of 5 or more",
+   "measured": "5 of 5",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:21",
+   "hit": true
+  },
+  {
+   "id": "P2",
+   "quantity": "s_A at k=25 (stated at about 70%)",
+   "predicted": ">= 1",
+   "measured": "3.79",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:13",
+   "hit": true
+  },
+  {
+   "id": "P3",
+   "quantity": "replay check, and |d| and edge_lin at the five states against F3's saved values",
+   "predicted": "REPRO OK; |d| within 1%, edge_lin within 5%",
+   "measured": "REPRO OK (10 values); |d| within 2e-8 relative, edge_lin identical",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:23",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-055154_q1.r1.m1_score_judgement_f908",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T06:10:59",
+ "task": "q1.r1.m1"
+}
