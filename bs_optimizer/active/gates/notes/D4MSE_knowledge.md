@@ -62,3 +62,21 @@ DECISION: the memory gain target of the next derived design on squared error: po
 VERDICT: PASS
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Delta audit of the second revision (dispatcher fork of the knowledge expert, job 20261214-021116_D4MSE_audit_6f02, HEAD d80055f)
+Contract: bs_optimizer/active/inbox/2026-12-14_D4MSE.md, contract_md5 a49ddb9326dabfade86f373b081deca4 (md5sum checked). Replaces the verdict above, which was given on e874aed5. Diff read against e874aed5 (commit 3701b15): Decision block, four THEORY line numbers, one commit label, the definition of "h decides" and its branches. Arms, method, predictions, cost, run specs and products are unchanged.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | Σh/Σn is printed as a record and decides nothing.
+
+RULINGS: as in the first section; unchanged and obeyed (order-1 truncation named, oracle one-step readings, the labels claim nothing about training, the best step or R).
+
+First item, R-H0b: PARTLY_MEASURED (PASS). No fact or asset added since e874aed5 measures g*_{G~,c*} against g*_I on squared error: the new records are the D4.u2 dump (CE; DF63 and its ASSETS rows) and no MSE run folder exists under bso_D4/. The "h decides" test uses the two terms of D_A3 - D_A2 that the script already computes, so no new product is needed.
+
+Row: R-H0p PASS (the branches turn on the two terms of Phi_1's contrast, Theorem 4.13(1); no theory object is made a choice). R-H0b+ PASS. R-H2 PASS: THEORY.md L381, L387, L432, L433 and 73428f7 L903, L909 hold the cited statements; DF63's Sigma h / Sigma n range is unchanged. R-H11 PASS. R-H12 PASS. R-H14 PASS. R-H15 N/A (one optimizer). R-S1 PASS. R-S2 PASS.
+Wording (non-blocking, carried): L16 "for q1.r1, at rate 0.02": q1.r1 replays several rates from 0.02 up; none is 0.015.
+Owed at archiving: the planned ASSETS rows for repro_mse_r1 and onestep_mse_r1 once the contract is approved.
+
+DECISION: the memory gain target of the next derived design on squared error: pooled (M-b) or curvature-weighted (M-c)
+VERDICT: PASS
+R-H0b: PARTLY_MEASURED
+ROW: PASS
