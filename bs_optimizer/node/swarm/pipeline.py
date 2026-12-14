@@ -93,6 +93,16 @@ def _musts(rec):
 
 
 # ---------------- validation (forms) ----------------
+LOOKUPS = re.compile(r"^#{1,4}[ \t]*Lookups\b", re.M)
+
+
+def _read(rel):
+    try:
+        return open(os.path.join(C.repo(), rel), encoding="utf-8", errors="replace").read()
+    except OSError:
+        return ""
+
+
 def validate(job, rec):
     k, p = job["kind"], []
     if rec.get("task") != job["task"]:
@@ -105,6 +115,11 @@ def validate(job, rec):
             p.append("contract %s was not written" % c)
         if not isinstance(rec.get("needs_code"), bool):
             p.append("needs_code must be true or false")
+        if file_md5(c or "") is not None and not LOOKUPS.search(_read(c)):
+            # 2026-12-14 (hindsight check): 19 audit blocks were only "no '## Lookups' section" (R-H5, WORKER_GUIDE
+            # section 4), each by up to three roles; its presence is checked here, its accuracy stays the audits'
+            p.append("the contract has no '## Lookups' section (WORKER_GUIDE section 4: theory relied on, facts used, "
+                     "tried before, movement history); audits would FAIL it (R-H5)")
         p += check_runs(rec.get("runs"))
         if file_md5(c or "") is not None:
             p += check_decision(rec, c, (C.read_json(C.p("out", job["id"] + ".snapidx"), {}) or {}).get("head"))

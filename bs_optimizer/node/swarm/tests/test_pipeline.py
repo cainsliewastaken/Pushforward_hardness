@@ -15,7 +15,7 @@ def w(rel, txt):
     fp = os.path.join(R, rel); os.makedirs(os.path.dirname(fp), exist_ok=True); open(fp, "w").write(txt)
 
 
-w(CT, "contract v1\nline 2\nline 3\n"); w("bs_optimizer/theory/THEORY.md", "a\nb\nc\n")
+w(CT, "contract v1\nline 2\nline 3\n## Lookups\n- theory relied on: none\n"); w("bs_optimizer/theory/THEORY.md", "a\nb\nc\n")
 _env.commit("fixtures")
 
 
@@ -58,6 +58,10 @@ RB = dict(RA, label="px_b")
 dr = {"task": "PX", "contract": CT, **DEC, "needs_code": True, "runs": [RA, RB]}
 T.ok(F.validate(dj, blk(dr), R) == [], "valid draft record passes the form (%s)" % F.validate(dj, blk(dr), R))
 T.ok(any("needs_code" in x for x in RR.validate(dj, blk(dict(dr, needs_code="yes")))), "needs_code must be a boolean")
+# 2026-12-14: a contract with no '## Lookups' section is refused before any audit
+_ct0 = open(os.path.join(R, CT)).read(); open(os.path.join(R, CT), "w").write(_ct0.replace("## Lookups", "## Other"))
+T.ok(any("no '## Lookups' section" in x for x in RR.validate(dj, blk(dr))), "a contract without a Lookups section is refused by code")
+open(os.path.join(R, CT), "w").write(_ct0)
 # R-H00 / R-H0 as fields (owner 2026-12-13): a missing Decision or Needed? item is refused by code
 _nod = {k: v for k, v in dr.items() if k != "decision"}
 T.ok(any("decision is required" in x for x in RR.validate(dj, blk(_nod))), "no decision: refused")
@@ -117,7 +121,7 @@ debt_to_jobs()
 rj = pend("records:revise:PX:")
 T.ok(len(rj) == 1 and rj[0]["role"] == "active" and json.loads(rj[0]["fields"]["musts"]) == ["theory.1"], "blocked: one revise job for active, naming theory.1")
 rj = rj[0]
-w(CT, "contract v1\nline 2\nline 3 derived\n"); _env.commit("rev")
+w(CT, "contract v1\nline 2\nline 3 derived\n## Lookups\n- theory relied on: none\n"); _env.commit("rev")
 rv = {"task": "PX", "contract": CT, **DEC, "needs_code": True, "runs": [RA, RB], "wording_only": False,
       "answers": [{"finding": "theory.1", "fixed": CT + ":3"}]}
 T.ok(RR.validate(rj, blk(rv)) == [], "valid revise record (%s)" % RR.validate(rj, blk(rv)))
