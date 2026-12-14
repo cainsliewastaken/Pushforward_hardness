@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u1.u2",
+ "contract_md5": "c2ffb166ca1ed8216f52dadb89d1e6d0",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u2.md:65",
+   "problem": "Lookups omit the open lines bearing on why the failing run keeps the smaller fraction (q1.r1.u3, null share of m; DF92, kappa of m and g_D). Neither reads a/b, so neither answers it; naming them keeps the [open] line from being lost.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u2.md:50",
+   "problem": "The revive condition is prose, not a machine trigger; it should be kept with q1.r1's follow-ups when indexed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u2.md:16",
+   "problem": "DF68 already holds a and b of seed 6 at calls 22, 52, 97, so r at those calls also follows from a recorded fact, not only the node log.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-102658_q1.r1.u1.u2_audit_4b94",
+ "head": "d960c0cc",
+ "time": "2026-12-14T10:34:27",
+ "role": "closed"
+}
