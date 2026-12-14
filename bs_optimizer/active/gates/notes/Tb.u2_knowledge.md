@@ -37,3 +37,33 @@ QUOTE: bs_optimizer/theory/inbox/Tb.u2.md | since a fraction against a ray whose
 QUOTE: bs_optimizer/knowledge/facts/DF65.md | Fractions dec_F(part)/dec_F(ray): μ 0.4634 ([0.4345, 0.4914]), a 0.3636
 
 DECISION: how Tb's full-size ray fractions on CE are read: more CG iterations, or the restricted-ray fraction removed from Tb's outcome (a)
+
+## Round 2: delta audit of the revision (job 20261214-023809_Tb.u2_audit_3f93, HEAD 7206177)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u2.md, contract_md5 5167eedba1f5c472b1bfee54f79e819d (md5sum checked, 77 lines). Not the author. No signature line: the verdict goes in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the contract)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1)
+- "Anything about more than one step or about the final loss." (§8)
+- Obeyed: unchanged by the revision.
+
+DECISION: how Tb's full-size ray fractions on CE are read: raise the CG iteration count in a revision of Tb, or remove the restricted-ray fraction from Tb's outcome (a)
+
+## First item, R-H0b: not measured; unchanged (PASS)
+The revision (diff d268284..cf5ca73: C3, P3, Done means) adds no run and no product; over_loss is a label from quantities already listed. DF66 (archived since round 1) measures the E9 projection, not a CG spectrum.
+
+## Earlier finding
+- K1 met: the second trigger and its reason are gone; Delta_250 > loss is a printed label that enters no rule. The stated reason matches bench/tb_split.py L31 and L472-L515 (read at HEAD): dec_F ratios, each direction at its s_line.
+
+## Row
+- R-H0p PASS (whole contract re-read): no option or reading claims anything about R, the best step or training.
+- R-H0b+ PASS: P3 (now both groups) agrees with DF28's changes 0.53 and 0.452.
+- R-H2 PASS, R-H11 PASS, R-H12 PASS (W1), R-H14 PASS, R-H15 PASS, R-S1 PASS, R-S2 PASS (W4).
+
+## Not blocking
+- W1, W2, W3 of round 1 stand (L3, L24 / L71, L45 are unchanged).
+- W4, L52: "each ray at its own line optimum" is over (0, 0.999 rho_hat_32]; CE r_mu was cap-set at smoke size (DF28), so there it is the cap-set scale, not a line optimum. Say "s_line, cap-set where flagged". The reason for dropping the trigger is unaffected.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u2.md | is printed as a label (`over_loss_<x>_<N>`) and enters no rule
+QUOTE: bs_optimizer/knowledge/facts/DF28.md | r_μ 0.02204, 1.2004e-02, cap-set (bind True, m 0.9876
+
+DECISION: how Tb's full-size ray fractions on CE are read: more CG iterations, or the restricted-ray fraction removed from Tb's outcome (a)
