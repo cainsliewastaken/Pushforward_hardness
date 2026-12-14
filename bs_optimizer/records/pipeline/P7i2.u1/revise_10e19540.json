@@ -1,0 +1,61 @@
+{
+ "task": "P7i2.u1",
+ "contract": "bs_optimizer/theory/inbox/P7i2.u1.md",
+ "decision": {
+  "next": "None from this task: it is withdrawn as a duplicate. THEORY 5.14(e)'s operator-lag row and P7's hold are decided by P7i2.m1's reading.",
+  "precision": "none needed here; P7i2.m1 states +-0.05",
+  "effort": "small",
+  "effort_why": "a withdrawal note only; no code, run or GPU",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:173",
+    "bs_optimizer/theory/THEORY.md:205",
+    "bs_optimizer/theory/THEORY.md:759"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF72.md:15"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:27"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/P7i2.u1.md:6"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/P7i2.u1.md:24"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/P7i2.u1.md:18"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/P7i2.u1.md:3"
+  }
+ ],
+ "job": "20261214-041512_P7i2.u1_revise_bc58",
+ "head": "8136e83",
+ "time": "2026-12-14T04:17:55",
+ "role": "theory"
+}
