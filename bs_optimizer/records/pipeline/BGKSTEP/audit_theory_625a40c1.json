@@ -1,0 +1,37 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "625a40c1f654fcacd4c25d5a29de418f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:56",
+   "problem": "M6 (STRUCTURAL; R-H0p, R-H1; also L69, L146): the selection-to-F gap is defined as xsep loss change minus F loss change at g\u2020_t and read as 'resolved > 0'. With loss change = after minus before, an optimistic xsep (g\u2020 minimises the xsep loss) makes this gap negative, so condition (iv) passes however large the winner's curse is, the artifact row never fires on it, and a selection bias can be read as a path effect. Minimal fix: define the gap as F loss change minus xsep loss change at g\u2020_t (loss change = after minus before; positive = xsep more optimistic); (iv), the artifact row and key n_selgap_pos then stand.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:70",
+   "problem": "M5 (STRUCTURAL; R-H0p, R-H00; also L65-L72, L136-L148), unchanged by the run-specs revision: the per-loss outcome row is not determined by the printed numbers. (a) Conditions (ii) and (v) say 'that arm' but there is one row per loss. (b) Condition (v) 'grows positive over steps 50-100' has no numerical rule or key, and its per-sequence SE has no _t3 count though MSE counting assigns one. (c) No row covers the arm's own rule losing to 0.1 at its own states, so it falls to 'Indeterminate: seed 6' with no next item. (d) The rows have no precedence: sign or gain-range and artifact can both hold. Minimal fix: (a) require (ii), (iii), (v) for both A2 and A3; (b) d_arm_A1 at t=100 minus at t=50 > 0 and at t=100 > 0, each at 2 paired per-sequence SE, keys printed; (c) add a row 'per-step, gain target or estimator': own rule minus 0.1 resolved > 0 at >= 4 of 10 readouts of A2 or A3, next item the gain (BGPRIOR (a)); (d) read the artifact row first, then sign, then gain range.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:74",
+   "problem": "W5: the CE reading J(free) - J(own rule) is used by no row of the outcome table; label it a readout or name it in the sign row.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:146",
+   "problem": "W6: a path outcome's decomposition should name the carried prior (THEORY.md 10.9 leaves it open); a shadow-prior contrast at A2's states would separate memory from theta. Optional.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:195",
+   "problem": "W7: theory is cited by pre-merge ids; current ids are MEMORY_GAIN 11.2 = Theorem 4.10(2), Lemma 0(ii) = Lemma 4.1(2), E10 item 5 = Theorem 6.1, E12 = THEORY.md section 8.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261213-232335_BGKSTEP_audit_804f",
+ "head": "afd90ff",
+ "time": "2026-12-13T23:30:24",
+ "role": "theory"
+}
