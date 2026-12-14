@@ -1,0 +1,20 @@
+{
+ "range": "fc500de235d1..b83f39115ce2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/d4_gain_split.py:216",
+   "problem": "A NaN in trSigma_loo alone prints 'SE nan' for F_tgt, and a NaN in cstar or the solve residuals prints nan, each with exit 0. None enters a factor, the needed set or a PREDICT key, and trSigma_loo shares its inputs with trSigma_full, which stops the run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/d4_gain_split.py:455",
+   "problem": "A dump without the D4.m1.u1 arrays gives the D4.u2 output and exit 0, with no 'D4M1U1 SPLIT DONE'. The d4m1u1_split command reads dump_m1u1, which d4m1u1_dump writes with the arrays.",
+   "must": false
+  }
+ ],
+ "job": "20261214-031511_NONE_bench_review_aa4b",
+ "head": "b83f391",
+ "time": "2026-12-14T03:18:41",
+ "task": "NONE"
+}
