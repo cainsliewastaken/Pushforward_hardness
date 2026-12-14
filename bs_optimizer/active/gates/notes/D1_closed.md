@@ -148,3 +148,32 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muo
 DECISION: whether a Muon-direction design derives its scale by O4
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+## Rev 2.7 with run specs, closed row (closed expert fork, job 20261213-232437_D1_audit_014f)
+HEAD: a7868f7
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md, md5 44052316d1a90c49f785e0e27568ba36 (checked)
+Delta against my last row (41ee190f, = a1e6cab~1): the diff of a1e6cab is the RUN PLAN (L109-L120) and its CHANGES entry (L195-L196). Question, arms, rules (1)-(2), predictions and cost are unchanged.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L191: - Anything about more than one step or about the final loss.
+- Obeyed: the change adds commands, labels, times and memory; the cap stays the labelled ρ̂₃₂; one step only.
+
+## R-H0c (first): NOT_DONE_BEFORE
+- D1 launches in node/done.txt are all d1_repro (exit 6, or 77 refusals). $SCRATCH/hn_logs/bso_D1 holds d1_repro alone. No `_r27` label has run; d1_scale and d1_ehat never ran.
+- held/D1/smoke_r27 holds smokes of the staged code (checks, not the contract's runs).
+- d1_gpu_replay_diag (unsigned, login06; RUNS L539, KG2) already saw 150 -> 160 bitwise at TF32 on. d1_repro_r27 repeats it as the gated reproduction step on the run's node, stated at L84 and L98: allowed.
+- Since my last row, closed/ and knowledge/ did not change. The D4, BGKSTEP and BGPRIOR revisions in between are other questions.
+
+## Row
+- R-H0p PASS (whole contract): no reading changed. "1e-6" at L113 (was "1e-6 rel") agrees with the absolute criterion at L98.
+- R-H9 PASS: no closure. R-H14 PASS: no move. The `_r27` labels are new content, and attempts 1 and 2 stay scored and routed (D1_theory.md L389-L390, L411, L459).
+- R-H5 PASS, wording: the new labels write to d1_repro_r27/, d1_scale_r27/, d1_ehat_r27/, while the planned rows in knowledge/ASSETS.md (L188-L190) still name d1_repro/, d1_scale/, d1_ehat/ (knowledge to update).
+- R-H1, R-H3, R-H4, R-H11 PASS: objects, truncations, baselines and labels unchanged.
+- Carried wording from the 41ee190f row, still not applied, none blocking: DF10's D3 result and the self-projection label (L70); DF28 against "Not measured ... along Muon" (L66); R9's first trigger condition met (L69); "own states, 1 seed, not a closure" on rule (2)'s branches (L51-L52); "[truncation: order 1, R dropped; E11]" (L23).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | the `_r27` labels keep the outputs of the earlier `d1_repro` attempts untouched
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | Question, arms, rules (1)–(2), predictions and cost unchanged.
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
