@@ -1,0 +1,54 @@
+{
+ "run": "tb_smoke_mse",
+ "predictions": [
+  {
+   "id": "Tb_theory.md:L237-replay",
+   "quantity": "max |replay - MF3-MSE| held-out value at steps 10, 20 (and saved states)",
+   "predicted": "0.0 (90%)",
+   "measured": "0.0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:55",
+   "hit": true
+  },
+  {
+   "id": "Tb_theory.md:L237-tbok",
+   "quantity": "run ends TB OK",
+   "predicted": "TB OK (85%)",
+   "measured": "TB OK",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:75",
+   "hit": true
+  },
+  {
+   "id": "Tb_theory.md:L237-nonfinite",
+   "quantity": "non-finite count at state 150",
+   "predicted": "0 (90%)",
+   "measured": "0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:72",
+   "hit": true
+  },
+  {
+   "id": "Tb_theory.md:L237-rays",
+   "quantity": "at least one restricted ray unconverged at 250 iterations",
+   "predicted": "yes (80%)",
+   "measured": "no: r_mu and r_a both converged (order-1 decrease change about 8% and 7%, limit 20%)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:70",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "A fact-based forecast about CG at smoke size (D = 64), carried from the CE smoke to the squared-error operator; no theory statement or decision rests on it, and the already planned tb_mse run prints the same convergence readout at full size."
+   }
+  },
+  {
+   "id": "Tb_theory.md:L237-s1",
+   "quantity": "Muon's s = 1 step outside {rho_32 > 1} at k = 150",
+   "predicted": "outside with probability 40% (so inside is the more likely)",
+   "measured": "inside: s = 1 inside the estimate for d, d_mu, d_a (rho32 along d 2.705)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_smoke_mse.log:70",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-021632_NONE_score_judgement_9a41",
+ "head": "9b6b2b7",
+ "time": "2026-12-14T02:20:43",
+ "task": "NONE"
+}
