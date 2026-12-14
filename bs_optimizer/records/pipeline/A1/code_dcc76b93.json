@@ -1,0 +1,22 @@
+{
+ "task": "A1",
+ "dir": "held/A1/code_r01/",
+ "install": [
+  {
+   "file": "mop.py",
+   "to": "bs_optimizer/bench/mop.py"
+  },
+  {
+   "file": "run_mop.sh",
+   "to": "bs_optimizer/bench/run_mop.sh"
+  },
+  {
+   "file": "test_mop.py",
+   "to": "bs_optimizer/bench/test_mop.py"
+  }
+ ],
+ "job": "20261214-022059_A1_code_afaa",
+ "head": "6179e6d",
+ "time": "2026-12-14T02:38:23",
+ "role": "code"
+}
