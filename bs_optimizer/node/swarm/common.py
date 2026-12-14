@@ -120,16 +120,63 @@ def read_jsonl(path):
     return out
 
 
+# 2026-12-14 (owner: the swarm is semi-autonomous; the owner answers only what costs compute or sets the project's
+# direction, and is often asleep): the queue had 6126 open items and 1 closed, so real requests were lost.
+# OWNER kinds are shown to the owner in full; INFO kinds are counted only and close after INFO_TTL; everything else is
+# the coordinator's list (the coordinator chat and its sweeps), shown newest first and capped.
+OWNER_KINDS = ("yes_needed", "usage_limit", "experts", "gpu_node_unset", "owner_decision")
+INFO_KINDS = ("d28", "d28b", "noticed", "expert_made", "gpu_moved", "short_elsewhere", "gpu_full", "calib", "calib_pass",
+              "recalib", "hooks_blind")
+INFO_TTL = 12 * 3600
+
+
+class _QLock(object):
+    """The queue file is appended by owner_item and rewritten by close_items, from several processes."""
+    def __enter__(self):
+        os.makedirs(p("owner"), exist_ok=True)
+        self.f = open(p("owner", "QUEUE.lock"), "a")
+        fcntl.flock(self.f, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *a):
+        fcntl.flock(self.f, fcntl.LOCK_UN)
+        self.f.close()
+
+
+def close_items(pred, why, prompt=None, by="code"):
+    """Close every open queue item for which pred(item) is true; returns how many.  One rewrite of the file."""
+    with _QLock():
+        return _close_items(pred, why, prompt, by)
+
+
+def _close_items(pred, why, prompt=None, by="code"):
+    q = p("owner", "QUEUE.jsonl")
+    L = read_jsonl(q)
+    n = 0
+    for it in L:
+        if not it.get("closed") and pred(it):
+            it["closed"] = {"time": now(), "answer": why, "prompt": prompt, "by": by}
+            n += 1
+    if n:
+        tmp = q + ".tmp"
+        with io.open(tmp, "w", encoding="utf-8") as f:
+            for it in L:
+                f.write(json.dumps(it, sort_keys=True) + "\n")
+        os.replace(tmp, q)
+    return n
+
+
 def owner_item(kind, text, ref=None):
     """Append an open owner-queue item (G5).  The queue is code-written; the owner-turn hook prints open items."""
     q = p("owner", "QUEUE.jsonl")
-    items = read_jsonl(q)
-    key = "%s|%s" % (kind, ref or text)
-    for it in items:
-        if it.get("key") == key and not it.get("closed"):
-            return it
-    it = {"n": len(items) + 1, "key": key, "kind": kind, "text": text, "time": now(), "closed": None}
-    append_jsonl(q, it)
+    with _QLock():
+        items = read_jsonl(q)
+        key = "%s|%s" % (kind, ref or text)
+        for it in items:
+            if it.get("key") == key and not it.get("closed"):
+                return it
+        it = {"n": len(items) + 1, "key": key, "kind": kind, "text": text, "time": now(), "closed": None}
+        append_jsonl(q, it)
     return it
 
 

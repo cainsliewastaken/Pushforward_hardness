@@ -235,17 +235,30 @@ def d28():
         return []
     if not base or subprocess.run(["git", "-C", C.repo(), "merge-base", "--is-ancestor", base, "HEAD"]).returncode != 0:
         base = cut
-    log = C.git("log", "--format=@@%h%x09%(trailers:key=Swarm-Job,valueonly)%x09%s", "--name-only", "%s..HEAD" % base,
-                "--", "bs_optimizer", check=False)
+    # 2026-12-14: Swarm-Role (the dispatcher's own record commits) and a registered Swarm-Chat (the coordinator chat)
+    # count as swarm commits, as in sources.src_unregistered; 2217 such commits had been flagged to the owner
+    log = C.git("log", "--format=@@%h%x09%(trailers:key=Swarm-Job,valueonly,separator=%x2C)%x2C%(trailers:key=Swarm-Role,"
+                "valueonly,separator=%x2C)%x09%s%x09%(trailers:key=Swarm-Chat,valueonly,separator=%x2C)", "--name-only",
+                "%s..HEAD" % base, "--", "bs_optimizer", check=False)
+    reg = None             # registered sessions, read only when a commit has neither Swarm-Job nor Swarm-Role
     out = []
     for blk in log.split("@@")[1:]:
         ls = blk.split("\n")
-        h, tr, subj = (ls[0].split("\t") + ["", ""])[:3]
+        h, tr, subj, chat = (ls[0].split("\t") + ["", "", ""])[:4]
         files = [x for x in ls[1:] if x.strip()]
         if h in done:
             continue
         done.add(h)
-        if not tr.strip():
+        if not tr.replace(",", "").strip() and chat.strip():
+            if reg is None:
+                try:
+                    import sources as _S
+                    reg = _S.registered_sessions()
+                except Exception:  # noqa: BLE001
+                    reg = set()
+            if any(c.strip() in reg for c in chat.split(",") if c.strip()):
+                tr = "chat"
+        if not tr.replace(",", "").strip():
             gen = [f for f in files if f in Q.GENERATED]
             why = "changes generated record(s) %s without a Swarm-Job trailer" % gen if gen else "touches bs_optimizer/ without a Swarm-Job trailer"
             line = "DEBT coordinator: D28-%s | commit %s (%s) | %s" % (h, why, subj[:80], " ".join(files[:5]))

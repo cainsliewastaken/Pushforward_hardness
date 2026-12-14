@@ -193,7 +193,7 @@ def size_lines():
     return ["EXPERT %s %s: %s tokens at %s" % (r, (e.get("expert") or "")[:8], e.get("tokens"), e.get("head")) for r, e in sorted(last.items())]
 
 
-def queue_lines():
+def queue_lines(all_items=False):
     out = []
     pz = C.read_json(C.p("PAUSE"), None) if os.path.exists(C.p("PAUSE")) else None
     if pz is not None:
@@ -205,9 +205,7 @@ def queue_lines():
             out.append(st)
     except Exception as e:  # noqa: BLE001
         out.append("DISPATCHER STATE UNKNOWN: %r" % e)
-    for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl")):
-        if not it.get("closed"):
-            out.append("OPEN %d [%s] %.1f h: %s" % (it["n"], it["kind"], (C.now() - it["time"]) / 3600, it["text"][:240]))
+    out += item_lines(all_items)
     # 2026-12-13 (owner: "what... you are the coordinator"): the coordinator role is this chat; its jobs are never
     # forked and are listed here for it to do (closed with `swarm coord-done <id> "<what was done>"`)
     import jobq as Q
@@ -221,20 +219,64 @@ def queue_lines():
     return out + cost_lines() + size_lines()
 
 
-def close_item(n, answer, prompt_n):
-    L = C.read_jsonl(C.p("owner", "QUEUE.jsonl"))
-    hit = None
-    for it in L:
-        if it.get("n") == n and not it.get("closed"):
-            it["closed"] = {"time": C.now(), "answer": answer, "prompt": prompt_n}
-            hit = it
+def close_item(n, answer, prompt_n, by="owner"):
+    hit = []
+    C.close_items(lambda it: it.get("n") == n and not hit.append(it), answer, prompt_n, by)
     if hit:
-        tmp = C.p("owner", ".QUEUE.tmp")
-        with open(tmp, "w") as f:
-            for it in L:
-                f.write(json.dumps(it, sort_keys=True) + "\n")
-        os.replace(tmp, C.p("owner", "QUEUE.jsonl"))
-    return hit
+        hit[0]["closed"] = {"time": C.now(), "answer": answer, "prompt": prompt_n, "by": by}
+    return hit[0] if hit else None
+
+
+def sweep_queue():
+    """Close items whose cause is gone (each dispatcher cycle; cheap): INFO kinds and alarms after INFO_TTL (alarms.log
+    and the logs keep them), job_held / job_failed once the job left that state.  Debt items close in sources when
+    their debt line is gone."""
+    import jobq as Q
+    now = C.now()
+    def gone(it):
+        k = it.get("kind")
+        if k in C.INFO_KINDS or k == "alarm":
+            return now - it.get("time", now) > C.INFO_TTL
+        if k in ("job_held", "job_failed"):
+            jid = it.get("key", "").split("|", 1)[-1]
+            return Q.find(jid)[1] != k[4:]
+        return False
+    return C.close_items(gone, "cleared: its cause is gone (code)")
+
+
+QUEUE_SHOW = 15
+
+
+def item_lines(all_items=False):
+    """FOR THE OWNER (compute, direction) in full; the coordinator's list newest first (QUEUE_SHOW unless all); INFO as
+    counts."""
+    items = [it for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if not it.get("closed")]
+    own = [it for it in items if it["kind"] in C.OWNER_KINDS]
+    info = [it for it in items if it["kind"] in C.INFO_KINDS]
+    coord = [it for it in items if it["kind"] not in C.OWNER_KINDS and it["kind"] not in C.INFO_KINDS]
+    fmt = lambda it, w: "%d [%s] %.1f h: %s" % (it["n"], it["kind"], (C.now() - it["time"]) / 3600, it["text"][:w])  # noqa: E731
+    out = []
+    if own:
+        out.append("FOR THE OWNER (%d):" % len(own))
+        out += ["  OWNER " + fmt(it, 600) for it in own]
+    if coord:
+        coord.sort(key=lambda it: -it["time"])
+        shown = coord if all_items else coord[:QUEUE_SHOW]
+        kinds = {}
+        for it in coord:
+            kinds[it["kind"]] = kinds.get(it["kind"], 0) + 1
+        out.append("COORDINATOR LIST (%d open: %s)%s:" % (len(coord), ", ".join("%s %d" % kv for kv in sorted(kinds.items())),
+                                                          "" if all_items or len(coord) <= QUEUE_SHOW else "; newest %d, all with 'swarm queue --all'" % QUEUE_SHOW))
+        out += ["  " + fmt(it, 240) for it in shown]
+    if info:
+        kinds = {}
+        for it in info:
+            kinds[it["kind"]] = kinds.get(it["kind"], 0) + 1
+        out.append("INFO (counted, close after %d h): %s" % (C.INFO_TTL // 3600, ", ".join("%s %d" % kv for kv in sorted(kinds.items()))))
+    g = [e for e in C.read_jsonl(C.p("guard.log.jsonl")) if str(e.get("decision", "")).startswith("deny")]
+    if g:
+        out.append("GUARD (log-only): %d would-deny lines in SW/guard.log.jsonl, last %s" % (len(g), C.iso(g[-1].get("time") or 0) if isinstance(g[-1].get("time"), (int, float)) else g[-1].get("time", "?")))
+    return out
 
 
 def _record(d, sid):

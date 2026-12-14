@@ -177,4 +177,26 @@ _rj = [j for j in Q.jobs("active", "pending") if j["task"] == "RV" and j["kind"]
 T.ok(r.returncode == 0 and len(_rj) == 1 and _rj[0]["write"] == [_c] and "minutes of a" in _rj[0]["fields"]["block"], "revise: one active revise job of the current contract (%s)" % r.stdout.decode()[-200:])
 hook(oenv, "and again", "s-own")
 T.ok(cli(oenv, "revise", "NOPE", "x").returncode != 0, "revise: a task with no contract is refused")
+# 2026-12-14 queue: owner kinds in full, the coordinator list capped and newest first, INFO counted, causes-gone close
+for _i in range(30):
+    C.owner_item("alarm", "ALARM x%d" % _i, "ax%d" % _i)
+C.owner_item("d28", "commit abc", "d28:abc")
+C.owner_item("yes_needed", "YES NEEDED run r1 (60 min)", "yes:r1")
+_L = O.queue_lines()
+T.ok(any(l.startswith("FOR THE OWNER (1)") for l in _L) and any("YES NEEDED run r1" in l for l in _L), "owner items listed in full under FOR THE OWNER")
+T.ok(any(l.startswith("COORDINATOR LIST (") and "newest %d" % O.QUEUE_SHOW in l for l in _L) and sum(1 for l in _L if "ALARM x" in l) == O.QUEUE_SHOW
+     and any("ALARM x29" in l for l in _L), "the coordinator list is capped, newest first")
+T.ok(any(l.startswith("INFO") and "d28 1" in l for l in _L) and not any("commit abc" in l for l in _L), "INFO kinds are counted, not listed")
+T.ok(sum(1 for l in O.queue_lines(True) if "ALARM x" in l) == 30, "queue --all lists the whole coordinator list")
+_n = [it["n"] for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if it["text"] == "ALARM x0"][0]
+_ny = [it["n"] for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if it["kind"] == "yes_needed"][0]
+T.ok(cli(oenv, "done", str(_n), "looked at it").returncode == 0 and not any(it["n"] == _n and not it.get("closed") for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))),
+     "swarm done closes a coordinator item")
+T.ok(cli(oenv, "done", str(_ny), "x").returncode != 0, "swarm done refuses an OWNER item")
+os.environ["SWARM_NOW"] = str(time.time() + C.INFO_TTL + 60)
+O.sweep_queue()
+os.environ.pop("SWARM_NOW")
+_open = [it for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if not it.get("closed")]
+T.ok(not any(it["kind"] in ("alarm", "d28") for it in _open) and any(it["kind"] == "yes_needed" for it in _open),
+     "after the TTL the sweep closes alarms and INFO items; owner items stay")
 sys.exit(T.done())

@@ -587,7 +587,8 @@ def post_job_diff(job, others_write):
 
 
 def _owner_written_by_code():
-    return {"QUEUE.jsonl", "OWNER_LOG.jsonl", "used.jsonl", "sessions.json", "yes.jsonl"}   # yes.jsonl: swarm answer / yes
+    return {"QUEUE.jsonl", "OWNER_LOG.jsonl", "used.jsonl", "sessions.json", "yes.jsonl",   # yes.jsonl: swarm answer / yes
+            "QUEUE.lock", "QUEUE.jsonl.tmp"}                                                 # the queue lock and rewrite (2026-12-14)
 
 
 def read_result(job):
@@ -1178,6 +1179,11 @@ def cycle(n=0):
         records.d28()
     except Exception as e:  # noqa: BLE001
         C.alarm("swarmd", "d28 scan: %r" % e)
+    try:
+        import owner as _O
+        _O.sweep_queue()               # owner-queue items whose cause is gone close (2026-12-14)
+    except Exception as e:  # noqa: BLE001
+        C.alarm("swarmd", "queue sweep: %r" % e)
     try:
         import runrec
         runrec.summary_job()          # queued SUMMARY.md changes of finished facts: one merge job at a time

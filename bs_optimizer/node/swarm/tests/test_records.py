@@ -78,4 +78,15 @@ _lg = [a for a in _calls if a and a[0] == "log"]
 T.ok(len(out) == 1 and _lg and not any(str(x).startswith(C.read_json(C.p("cutover.json"))["commit"]) for x in _lg[0]),
      "D28: a new commit is found by scanning from the last HEAD, not the cutover (%s)" % (_lg[0][:4] if _lg else None,))
 C.git = _g0
+# 2026-12-14: the dispatcher's record commits (Swarm-Role) and a registered chat's commits (Swarm-Chat) are not flagged
+open(os.path.join(R, "bs_optimizer/x_role.md"), "w").write("r")
+subprocess.check_call(["git", "-C", R, "add", "-A"]); subprocess.check_call(["git", "-C", R, "commit", "-qm", "rec", "-m", "Swarm-Role: dispatcher"])
+T.ok(RC.d28() == [], "D28: a commit with Swarm-Role is the dispatcher's, not flagged")
+C.write_json(C.p("sessions.json"), {"sessions": ["chat-reg-1"]})
+open(os.path.join(R, "bs_optimizer/x_chat.md"), "w").write("c")
+subprocess.check_call(["git", "-C", R, "add", "-A"]); subprocess.check_call(["git", "-C", R, "commit", "-qm", "coord", "-m", "Swarm-Chat: chat-reg-1"])
+T.ok(RC.d28() == [], "D28: a registered chat's Swarm-Chat commit is not flagged")
+open(os.path.join(R, "bs_optimizer/x_chat.md"), "w").write("d")
+subprocess.check_call(["git", "-C", R, "add", "-A"]); subprocess.check_call(["git", "-C", R, "commit", "-qm", "stranger", "-m", "Swarm-Chat: not-registered"])
+T.ok(len(RC.d28()) == 1, "D28: an unregistered Swarm-Chat commit is flagged")
 sys.exit(T.done())

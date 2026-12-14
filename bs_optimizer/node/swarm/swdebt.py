@@ -98,10 +98,9 @@ def d29(out):
 
 
 def dguard(out):
-    for i, e in enumerate(C.read_jsonl(C.p("guard.log.jsonl"))):
-        if str(e.get("decision", "")).startswith("deny"):
-            out.append(("coordinator", "GUARD-%d" % (i + 1), "guard (%s) would %s: %s" % (e.get("mode"), e.get("decision"), str(e.get("reason"))[:120]),
-                        "SW/guard.log.jsonl"))
+    """2026-12-14: the guard is log-only (a week of logs for the owner's enforce decision). Each logged call was a debt
+    line and an owner item that never cleared (2300 by then); the queue display now carries one GUARD summary line."""
+    return
 
 
 def dcompact(out):

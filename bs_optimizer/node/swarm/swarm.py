@@ -4,7 +4,8 @@
 session, used once).  A refused command changes nothing, alarms and exits 3.
 
   swarm owner-start [claude args...]          register a token and start the owner chat's claude (SWARM_ROLE=owner)
-  swarm queue | status                        read-only: owner queue / dispatcher and queue counts
+  swarm queue [--all] | status                read-only: owner queue / dispatcher and queue counts
+  swarm done <n>[,n] "<what was done>"         close items of the coordinator list (not OWNER items)
   swarm pause  --prompt n "<owner words>"     SW/PAUSE (no new work; in-flight jobs finish)
   swarm resume --prompt n "<owner words>"
   swarm answer --prompt n <item>=<text> ...   close owner-queue items with the owner's verbatim words; an answer to a
@@ -78,7 +79,19 @@ def main(argv):
     cmd = a.pop(0)
     C.ensure_dirs()
     if cmd == "queue":
-        print("\n".join(O.queue_lines()) or "QUEUE EMPTY")
+        print("\n".join(O.queue_lines("--all" in a)) or "QUEUE EMPTY")
+        return 0
+    if cmd == "done":
+        # 2026-12-14: the coordinator closes items of its own list (never an OWNER item: those take the owner's answer)
+        if len(a) != 2 or not re.match(r"^\d+(,\d+)*$", a[0]):
+            return refuse('done <n>[,<n>...] "<what was done>"')
+        ns = set(int(x) for x in a[0].split(","))
+        q = {it["n"]: it for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))}
+        bad = [k for k in ns if k not in q or q[k].get("closed") or q[k]["kind"] in C.OWNER_KINDS]
+        if bad:
+            return refuse("done: %s not open coordinator items (OWNER items take 'swarm answer')" % sorted(bad))
+        C.close_items(lambda it: it.get("n") in ns, a[1], None, "coordinator")
+        print("DONE %s" % sorted(ns))
         return 0
     if cmd == "status":
         import swarmd

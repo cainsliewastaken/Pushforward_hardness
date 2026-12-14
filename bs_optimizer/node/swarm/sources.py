@@ -171,6 +171,7 @@ def debt_source(did, seen):
 
 
 def src_debt(s, seen):
+    live, all_ok = set(), True
     for role in C.ROLES:
         lines, read_ok = [], os.path.exists(C.p("debt", "DEBT_%s.txt" % role))
         for f in debt_files(role):
@@ -185,6 +186,8 @@ def src_debt(s, seen):
             m = DEBT_RE.match(l)
             if m and m.group(1) == role:
                 current.add(m.group(2))
+        live |= current
+        all_ok = all_ok and read_ok
         # A pending debt job whose line is gone is closed unforked (2026-12-13: 133 D24 jobs from prose matches stayed
         # queued after D24 stopped reporting them).  Only when this cycle's swarm debt file for the role exists.
         if read_ok:
@@ -222,6 +225,9 @@ def src_debt(s, seen):
                        fields={"item": did, "why": "%s (debt line at %s; FOLLOW-UP lines count in %s)"
                                % (m.group(3)[:300], where, debt_ledger(role)), "target": target}, write=write)
             _enq(j)
+    if all_ok:     # 2026-12-14: a debt item closes when its line is gone (3029 stayed open, none ever closed)
+        C.close_items(lambda it: it.get("kind") == "debt" and it.get("key", "").startswith("debt|debt:")
+                      and it["key"][len("debt|debt:"):] not in live, "cleared: the debt line is gone (code)")
 
 
 # ---------------- inbox ----------------

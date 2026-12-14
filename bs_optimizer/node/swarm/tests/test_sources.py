@@ -185,4 +185,14 @@ for r in C.ROLES:
     S.state()
 st = S.state(); st["propose"] = {}; S.save_state(st)
 S.cycle(); T.ok(not [j for j in Q.jobs(None, "pending") if j["kind"] == "propose_next"], "PAUSE -> no propose_next")
+# 2026-12-14: an owner-only debt item closes once its debt line is gone (all roles' debt files read this cycle)
+for _r in C.ROLES:
+    open(C.p("debt", "DEBT_%s.txt" % _r), "w").write("# stamp\n" + ("DEBT coordinator: D26-jobx | job x in failed: y | SW/queue/x\n" if _r == "coordinator" else ""))
+S.src_debt({}, {})
+_it = [i for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if i.get("key") == "debt|debt:D26-jobx"]
+T.ok(_it and not _it[0].get("closed"), "an owner-only debt line becomes a queue item")
+open(C.p("debt", "DEBT_coordinator.txt"), "w").write("# stamp\n")
+S.src_debt({}, {})
+_it = [i for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if i.get("key") == "debt|debt:D26-jobx"]
+T.ok(_it and _it[0].get("closed"), "the item closes when the debt line is gone")
 sys.exit(T.done())
