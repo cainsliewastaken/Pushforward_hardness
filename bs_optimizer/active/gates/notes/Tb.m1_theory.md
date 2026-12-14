@@ -46,3 +46,18 @@ Non-blocking notes (none changes which side of 0.5 a clean run reads):
 
 SCORED: tbm1_smoke_cpu | contract RUN PLAN pass `SMOKE OK`; the four PREDICT lines all name tbm1_gpu, none this label | SMOKE OK, TBM1 WRAP SMOKE OK, rc=0, PROVENANCE UNCHANGED; gates 1, 3, 6, 7 OK and two ROW lines marked SMOKE at both states ($SCRATCH/hn_logs/node/tbm1_smoke_cpu.log L14-L60, L63-L64, L83-L84) | held | check | CPU code smoke at small sets, CG 20: its K, I, O, X values and ROW verdicts are not readings and P1-P5 are not scored from them. h(s)X 3.6e-15 (L13) and the identity at most 9e-17 (L30, L35, L55, L60) meet the contract's 1e-10 and 1e-8. Gates 2, 4, 5 printed outside their tolerances, not gated in a smoke (L16-L18, L22, L41-L43, L47); the cause was not checked, and all three are gated in tbm1_gpu.
 SCORED: tbm1_gpu | the four PREDICT lines: K10_mu_500 in [0.1, 0.6], K10_a_500 in [0.1, 0.7], K01_mu_500 in [0.0, 0.5], K01_a_500 in [0.0, 0.5] | not measured: refused before any computation, exit=3, `ABORT: not launched by runq.sh on this node (lock owner: )` ($SCRATCH/hn_logs/node/tbm1_gpu.log L2, tbm1_gpu.done L1); no bso_Tbm1 output directory | not scorable | launch | No metric exists, so no prediction is held or missed. P1-P5 stay open for a launch through runq.sh with the RUN PLAN command unchanged.
+
+## Audit of the launch revision (dispatcher fork of the theory expert, job 20261214-070413_Tb.m1_audit_1f26, HEAD 145c95ff)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, contract_md5 f4ba905c08e56598f72c38cc76924e19 (md5sum checked). Not the author. No SIGN line: the verdict goes in the job's record. CPU reading only; nothing run.
+
+DECISION: the contract's own, L8, unchanged: "which single change the first component of a per-group rule (matrix group, vector group) in our design makes for that group: its information (memory and gain) under its own operator, or its operator, tested as the block Gauss–Newton solve on the step's own information; both; or either."
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | launch check only (Method, Launch); the question, object, reading rule and prediction ranges are unchanged.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | `run_tbm1.sh` does not call `wc_check_runq`; in its place it refuses a gated run unless `GATE` = `Tb.m1`
+
+Checked: the diff against md5 f5efcc2f (commit dee4688d to 92a14daa) is the header sentence, the THEORY line numbers of Proposition 5.3 (L485-L491, correct at this HEAD), the Launch paragraph, and the run label tbm1_gpu to tbm1_gpu2 in the four PREDICT lines and the RUN PLAN. The four ranges are identical. $SCRATCH/hn_logs/bso_Tbm1 does not exist, so no metric was seen before the relabel. The theory items of the two sections above are untouched. The launch claim holds: wrap_common.sh wc_check_runq wants a fifth field equal to the shell's pid, run_task.py runq_lock writes four, and run_task.py itself holds the lane lock, runs check_repro and sets GATE and REPRO_LOG. No R-H failure.
+
+Non-blocking notes (for the code role; none touches a reading):
+1. The log's empty "lock owner:" has a second cause the Launch paragraph does not name: the wrapper reads $SCRATCH/hn_logs/bso_runlock (RUNQ_LOCK unset), run_task.py locks bso_runlock_lane0. The fix (dropping the check) covers both.
+2. smoke_tbm1.sh's gated refusal tests run with GATE unset and expect other refusal messages; a GATE refusal placed before them would make the stored smoke script fail if rerun.
+3. tb_m1.py's docstring (L2) still names md5 f5efcc2f; it is a comment, not a check.
