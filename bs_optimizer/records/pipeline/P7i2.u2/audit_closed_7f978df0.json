@@ -1,0 +1,31 @@
+{
+ "task": "P7i2.u2",
+ "contract_md5": "7f978df01c3887a2693cdc4fec015ce2",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:11",
+   "problem": "R-H5: the gate (L11) and the code change rest on P7i2.m1 alone. P7i2.u1 is a second draft of the same theta_400 reading, only one of the two may run (P7i2.m1_closed.md M1), and u1 says later lag reads (P7i2.u2) use u1's projector. If m1 is withdrawn or merged into u1, this gate never opens and its script pointer has no object. The Lookups (L85-L88) do not name u1 and lack the WORKER_GUIDE \u00a74 tried-before line. Fix (text only): name P7i2.u1, say which survivor this task builds on (or that gate and script follow whichever of m1 and u1 runs at theta_400), and add the tried-before line (closed/INDEX.md row P7; P7i2.m1, P7i2.u1).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:11",
+   "problem": "R-H9 wording: 'this task closes with no run ... and it opens again when' describes a hold, not a closure. Say it goes on hold, with that revive trigger.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:46",
+   "problem": "R-H0p wording: 'the drift reading is contradicted at these two states' reads drift at theta_400, which the contract says is not measured (L82; DF41 has k = 300 and 500 only). Say the sign is opposite to what DF41's fall in drift would suggest.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:15",
+   "problem": "R-H5 wording: whether DF5's 0.125 / 0.555 may be cited as \u00ea(L) is already answered for the values as read (DF5: not to be read as \u00ea(L)). Say the run tests whether they agree with the converged values.",
+   "must": false
+  }
+ ],
+ "job": "20261214-040927_P7i2.u2_audit_1815",
+ "head": "1d9f8dd",
+ "time": "2026-12-14T04:12:46",
+ "role": "closed"
+}
