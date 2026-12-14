@@ -37,3 +37,28 @@ QUOTE: bs_optimizer/knowledge/facts/DF102.md | so the one-step loss hardly separ
 
 R-H0c: NOT_DONE_BEFORE
 VERDICT: PASS
+
+## Delta audit of the revision (dispatcher fork of the closed expert, job 20261214-120833_Tb.u1.u1.u2.u1_audit_6b30, HEAD b131b43b)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md
+contract_md5 54ae6c6362b52f857c735ebc97768a24 (md5sum checked). Not the author. Diff 5e78c616 -> 54ae6c63 read (ebd8b8bb..0bc1eb27): the two theory line citations, reading 3, one sentence in Done means.
+
+RULINGS: the two quoted above (L21, L191) are unchanged and obeyed; reading 3 is labelled order 1 without the real-line factor.
+
+First item, R-H0c: NOT_DONE_BEFORE, unchanged. closed/INDEX.md at HEAD: the Tb row is done at (c), its revive condition (group split near CE k = 300, or DF70 withdrawn) not met; no row reads how sharply one step fixes a two-rate split. The RUN.u3 row and the theory bullets for Tb.u6.u1 and RUN.u4 concern the link to end-loss rates, which this contract leaves with R8.
+
+Row (whole contract):
+- R-H0p PASS: order-1 one-step statements only; no claim on R, the best step or the end loss; Muon a reference, no ranking.
+- R-H9 PASS: not a research closure; R8's end-loss part and R11 stay requested.
+- R-H14 PASS: no directory move. R-H5 PASS: MSE analogue declared, saved output reused, no run.
+- R-H1 PASS: recomputed (CPU) from DF102's a, c, c_mua: joint 0.989/0.316 and 0.393/0.605, conditional -0.086/-0.220, ranges 0.54 to 1.43 and -0.15 to 0.93, CE 500 cost 5.8 / 6.1 / 6.3 % at 0.976 / 0.989 / 1.
+- R-H3 PASS, R-H4 N/A, R-H11 PASS (seed 5, two states, one step, preliminary).
+
+Findings (WORDING, none blocks):
+D1. Reading 3 "common multiplier" means one Muon-part value at both states with the aux part re-optimised at each; DF102 uses "common multiplier" for one scale on both parts (0.565 on both at CE 150 is 18.4 % below D*). Done means says "common Muon multiplier ... aux part re-optimised"; the THEORY.md and knowledge records should use that and not DF102's term.
+N2 (also name Tb.u4 under Tried before) and N4 (knowledge/SUMMARY.md L106 "shorter than that of its Muon part, on both losses" holds with the aux part held at 0 only) still stand; N4 is already carried by the OWED line above. N1 is fixed; N3 is met by reading 3's last sentence.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md | a common Muon multiplier in 0.54–0.93 is within 5 % of D* at both CE states
+QUOTE: bs_optimizer/knowledge/facts/DF102.md | so the one-step loss hardly separates this from one common multiplier
+
+R-H0c: NOT_DONE_BEFORE
+VERDICT: PASS
