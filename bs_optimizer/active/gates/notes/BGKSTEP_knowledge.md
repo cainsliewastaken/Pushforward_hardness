@@ -178,3 +178,6 @@ ROW: PASS
 
 ## bgkstep_smoke (job 20261214-052521_BGKSTEP_fact_b3c5)
 NOT-A-RESULT: bgkstep_smoke | cut-size CPU smoke of code paths (3 steps, F 256, 2 batches): nine STEP lines exit 0 and BGKSTEP OK, no number read, no reusable product ($SCRATCH/hn_logs/node/bgkstep_smoke.log L495-L496, md5 59654960)
+
+## bgkstep_ce_run (job 20261214-093239_BGKSTEP_fact_55cc)
+NOT-A-RESULT: bgkstep_ce_run | check_repro did not print REPRO OK before the run (done.txt L304 exit=REPRO_FAIL, login13), so no arm ran and no product was made; the planned ASSETS row stays planned ($SCRATCH/hn_logs/node/bgkstep_ce_run.log L1, md5 b7199501; bgkstep_ce_run_repro.log L1, md5 e23307ef)
