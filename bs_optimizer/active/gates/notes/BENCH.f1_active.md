@@ -61,3 +61,36 @@ The text is now a record that the task is overtaken: no code, no run (needs_code
 - L23 "No such run is contracted now" was true at the revision (01:25) but D4MSE was drafted at 01:46 (acbdccd) and runs bench/d4_onestep.py (d4mse_onestep_s5, own label and folder). L23's condition therefore applies to it: print and save tr Q_C, tr Q_Sigma and M at every state (directly after M_full). D4 rev 2.8 L22, which D4MSE applies unchanged, already lists both traces as printed per state. D4MSE's "Differences" and code list do not name this; its revision or code audit should.
 
 ## VERDICT (active): pass
+
+---
+
+# BENCH.f1: active role audit, round on the second revision (job 20261214-022703_BENCH.f1_audit_9504, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md, md5 670674e5582f823d28f98f6aeb02a7bf (checked on disk).
+HEAD: f0458da. Read only apart from this note; nothing run on a GPU. A dispatcher fork of the active expert.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | so the request is filed with this revision as a follow-up to the code role on task D4MSE.
+
+The change since the last round is "Left open, and who carries it": the print and save now have a named carrier. This answers closed.1.
+
+## Checked against disk
+- bench/d4_onestep.py md5 14a855ac; M_full at L1078; the traces appear only in the non-PD INVESTIGATE line (L1297); a folder with a results.json is refused (L1497-1498). As the text says.
+- Staged held/D4MSE/code_r01/d4_onestep.py md5 f2ce476f, M_full at L1214, no saved traces. As the text says.
+- D4_theory.md:586 asks for the print at the next touch of the script. As the text says.
+- The follow-up is filed: job 20261214-022650_D4MSE_followup_97d4 (role code). Its reply: not done yet, the running D4MSE code job does not read it, and it sends a request to the active role to add the line to D4MSE's contract (item BENCH.f1-trQ-print).
+
+## Rows
+- R-H00 (first): PASS. The text names no decision and contracts no work ("none"), effort small, a record only. Nothing is spent on a result that decides nothing.
+- R-H0a-c and Needed?: PASS. theory not_answered, knowledge not_measured, closed not_tried; "not needed" follows.
+- R-H5: PASS. Lookups present; not a repeat.
+- R-H6: PASS. The why question (could the prediction be scored from D4's run) is answered: no.
+- R-H8: PASS. No measurement claimed; the trace part stays unscored, neither hit nor miss.
+- R-H10, R-H13: N/A (no run, no code).
+- R-H14: PASS. Revisions of one task; the gap it leaves has a named carrier and a fallback.
+- R-S3: PASS. No work duplicated: the print goes into a script D4MSE already edits and runs.
+
+## Non-blocking
+1. The carrier is named but not yet binding: D4MSE's contract has no line for the print, so neither its code job nor its code review is required to add it. Active role's ruling: the request from job 022650 is to be taken up by putting that line in D4MSE's contract, or by a must finding at D4MSE's code review. Nothing in BENCH.f1 has to change for this.
+2. The product list omits bso_D4/onestep_r26/perseq_k<k>.pt and bso_D4/dump_u2/. Neither holds Cbar or the G_E blocks, so "not possible to recompute" is unaffected.
+
+## VERDICT (active): pass
