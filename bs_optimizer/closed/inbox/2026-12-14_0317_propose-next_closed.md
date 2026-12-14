@@ -21,3 +21,24 @@ The job reads the task records and `done.txt` at its own HEAD first, since q1.r1
 ## Not proposed
 - No second task for the split: it would duplicate q1.r1 (R-H5).
 - OH6: on hold; I found no result that meets its revive trigger in the index or task records. A1 is running.
+
+## Exact edits (follow-up job 20261214-032000_P5_followup_7b2d, checked at HEAD 2bb25f0; unaudited)
+This job may write only this note, so the two canonical files are routed as follow-ups. State read: q1.r1 RUNNING, q1.r1.m1 RUNNING, q1.r1.u1 and q1.r1.u2 DRAFTED, q1.r1.u3 AUDITING; q1r1_s6_gpu exit=124 in `done.txt`, recorded in DF68. If a state has moved when the edit is made, write the state read then.
+
+`closed/INDEX.md`, replace the line beginning `| P5 |` with:
+
+| P5 | revived as q1.r1 (closed review of q1r1_s6_gpu; hold was the owner's) | P2's information/operator split of SOAP's one-step decrease, re-measured on MSE | Nothing ran under P5. q1.r1 takes up the split with its why question; its seed 6 run did not establish information against operator (corner c unsolved, DF68) | Only through q1.r1 and its follow-ups; no separate P5 task while they are open | `active/inbox/2026-12-13_q1.r1.md`, `closed/inbox/q1r1-s6-gpu_P5.md`, `active/ON_HOLD_2026-11-28.md#p5` |
+
+`closed/INDEX.md`, replace the line beginning `| A2:q1 |` with:
+
+| A2:q1 | reopened (closed review, 2026-12-13) as task q1.r1 | Why published SOAP's MSE failures above rate 0.02 are abrupt and seed-dependent (knowledge R1); A2 itself stays done | A2 ended without an explanation (branch C, preliminary, one seed per pair, contract v3 unaudited) and the question was sent to no task. q1.r1 asks it per step (scale, gradient estimate, operator); its seed 6 GPU run stopped part way (exit=124, DF68); the question is open | — (open: the task is in active/) | `records/closed/A2-q1.json`, `closed/inbox/A2_q1.md`, `active/inbox/2026-12-13_q1.r1.md` |
+
+`closed/SUMMARY.md`, replace the bullet beginning `- **A2:q1, reopened as task q1.r1` with:
+
+- **A2:q1, reopened as task q1.r1 (seed 6 run stopped part way, open):** why published SOAP's MSE failures above rate 0.02 are abrupt and seed-dependent; A2 ended with one seed per pair and no explanation [F14, F1c, DF68].
+
+`closed/SUMMARY.md`, replace the bullet beginning `- **P5, P2's information/operator split on MSE:**` with:
+
+- **P5, P2's information/operator split on MSE:** revived as q1.r1 (the owner's hold was not a closure); the split is not established on seed 6, and no separate P5 task is opened while q1.r1 and its follow-ups are open. P4 was merged into P7, neither held nor closed [P5, DF68].
+
+After the SUMMARY edit, run `bench/check_summaries.py`. The header of `closed/SUMMARY.md` and its `On hold` section title need no change.
