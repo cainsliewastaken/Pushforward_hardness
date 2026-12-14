@@ -1,0 +1,9 @@
+{
+ "run": "oh1v4mse_a1_s7",
+ "not_scorable": "timed out: exit 124 at the 2841 s limit (1.5 x 600 x 3.156 s/step), no mse_s7_a1.json and no step line (node/oh1v4mse_a1_s7.log L19-L21); the smoke on login13 ran at 722.4 s per 100 steps against T6's 315.6",
+ "predictions": [],
+ "job": "20261214-030719_OH1v4MSE_score_judgement_9908",
+ "head": "8524404",
+ "time": "2026-12-14T03:13:21",
+ "task": "OH1v4MSE"
+}
