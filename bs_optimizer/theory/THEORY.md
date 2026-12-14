@@ -520,7 +520,7 @@ $$\Delta^*(\tilde P)=\tfrac12(\mathbb Ex^\top\tilde P\hat g)^2/\mathbb E\hat g^\
 - For symmetric $\tilde P$, $s_b$ is Proposition 5.10's $s^*$ under the uniform measure over the $B$ batches. The target of a noisy step's scale is $s^*$.
 - **A comparison of gains or memories states the scale at which each arm is stepped.**
 - $c_u$ and $s_b$ read on a set $D$ use $x$: they are oracle readings, not a design's estimator. A predictable estimate of $s^*$ stays **[open]** (Proposition 5.12).
-- Measured readings of this split: `inbox/D4.u1.md` (preliminary; no number is taken here).
+- Task D4.u1 (signed derivation `theory/inbox/D4.u1.md`, md5 889dc536). Its measured readings of this split are the knowledge fact DF64 (preliminary; no number is taken here).
 
 **Proposition 5.11 (marginal test) [exact for the per-step ratio].** A change adding δΔ at cost change δc ($c$, $c+\delta c>0$) raises ε = Δ/c iff $c\,\delta\Delta>\Delta\,\delta c$; for an extra cost $\delta c>0$ this is $\delta\Delta/\delta c>\Delta/c$ (for $\delta c<0$ the ratio inequality reverses).
 *Proof.* $(\Delta+\delta\Delta)/(c+\delta c)>\Delta/c\iff c\,\delta\Delta>\Delta\,\delta c$, multiplying by $c(c+\delta c)>0$. ∎
