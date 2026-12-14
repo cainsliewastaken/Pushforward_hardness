@@ -1,0 +1,11 @@
+{
+ "task": "CAPEST",
+ "contract_md5": "ada853a0f137e0e022fded93612571f9",
+ "verdict": "pass",
+ "findings": [],
+ "question": "",
+ "job": "20261214-041128_CAPEST_audit_f4b9",
+ "head": "863034f",
+ "time": "2026-12-14T04:12:46",
+ "role": "knowledge"
+}
