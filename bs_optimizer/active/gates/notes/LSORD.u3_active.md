@@ -33,3 +33,29 @@ Fix: add `## Lookups`: theory relied on (Theorem 2.4, 2.6 with its cross-entropy
 - Code plan checked: the level change sits in check_e1's CE branch; CONTRACT/CONMD5 and new ce_r2 paths in run_lsord.sh are enough (ce_wrap exists and is not reused; wc_refuse_on_gate LSORD_SMOKE is an environment check, not a smoke-passed gate). The verdict rule in the text matches state_verdict and loss_verdicts.
 
 VERDICT: BLOCK
+
+# LSORD.u3: active audit, revised contract (dispatcher fork of the active expert, job 20261214-063156_LSORD.u3_audit_dab4, 2026-12-14)
+
+HEAD: df36769d
+CONTRACT: bs_optimizer/theory/inbox/LSORD.u3.md contract_md5=f561ea5731eee103e3a480cedb91d636 (verified)
+VERDICT: PASS
+Read: the contract; its diff from 7fcf1242 (git 9e540237..42f60ca5: two line cites, one R-H0b products line, the Lookups section; no rule, level, scale, code plan or run changed); the three 7fcf1242 audit records and the revise record; records/facts/lsord_ce.json; bench/run_lsord.sh; bench/wrap_common.sh; lsord_onestep.py check_e1; knowledge facts DF3, DF24, DF49, DF50, DF69, DF79, DF82, F21 (opening lines); closed/INDEX.md L16, L37; knowledge/ASSETS.md state rows; theory/THEORY.md L177, L709, L923; node/done.txt lsord lines. No run, no GPU, no commit.
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.md | **Movement history.** LSORD (CE leg not computed
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.md | - R-H0b products: the three states are reused
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.md | 1e-4 is a disclosed convention
+
+## Earlier findings
+- M1 (no Lookups section): closed. The section gives the theory relied on with its limits, the facts with labels, assets reused and produced, tried before (with active/) and the movement history. What it says of each was checked against the files above and holds.
+- N1 (line cites): closed. L709 is Proposition 5.13, L923 is row O4-a/b, L177 is Theorem 2.6.
+- N2 (cost in flops): still open, not a must; the parent's counts apply unchanged.
+- N3, N4, N5: unchanged.
+
+## Notes for the launch and the code audit (not findings against the contract)
+- `lsord_ce` is in node/done.txt with exit=8. The closed audit asks for its `INVESTIGATED:` line before lsord_ce_r2 launches; the outcome to write is in the contract's Premise section and records/facts/lsord_ce.json.
+- run_lsord.sh pins CONTRACT under theory/inbox/; that file must stay there, committed and unedited, until the run has started and ended.
+
+## Rubric, active row
+- R-H00 PASS. R-H0a-c PASS (theory partly, knowledge partly, closed not tried; products line present). R-H5 PASS (was M1). R-H6 PASS. R-H8 PASS (N2). R-H10 PASS. R-H13 N/A before the run. R-H14 PASS. R-S3 PASS.
+
+VERDICT: PASS
