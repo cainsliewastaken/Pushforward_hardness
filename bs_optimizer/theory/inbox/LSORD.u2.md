@@ -26,36 +26,39 @@ The difference holds in the saved output at C-des: D = −0.0049125 (SE 0.0016) 
 
   D = mean_b s_b (η_2,b − η_1,b)   (same-step batches contribute 0).
 
-So the sign of D is fixed by which way order 2 moves each batch scale and whether F's curve rises or falls there. No model enters. Separately, a least-squares fit Δ(η) ≈ aη − ½hη² to all distinct (η, Δ) points of the five arms is printed as a description **[truncation: order 2 in η]**; c* is the multiplier on the order-1 batch scales that maximises the fitted mean decrease.
+So the sign of D is fixed by which way order 2 moves each batch scale and whether F's curve rises or falls there. No model enters. Separately, a least-squares fit Δ(η) ≈ aη − ½hη² to all distinct (η, Δ) points of the five arms is printed as a description **[truncation: order 2 in η]**; c* is the multiplier on the order-1 batch scales that maximises the fitted mean decrease; it is read only where no scaled step c*·η_1 lies above its batch's cap estimate.
 
 ## Result (from `lsord_mse.pt`, md5 be6b7aff1df042f01b402faa5153959a; script below)
 u1, C-des, order 2 against order 1.
 
 | k | D (SE) | batches shorter / longer / same | secant sign on the changed batches | c* (fit) | D from fit |
 |---|---|---|---|---|---|
-| 60 | −0.0049125 (0.0016) | 13 / 0 / 51 | positive on 13 of 13 | 1.30 | −0.0050 |
+| 60 | −0.0049125 (0.0016) | 13 / 0 / 51 | positive on 13 of 13 | not read | −0.0050 |
 | 100 | +0.0041 (0.0022), unresolved | 0 / 64 / 0 | positive 42, negative 22 | 1.08 | +0.0042 |
 | 300 | −0.00012 (7.6e-05), unresolved | 0 / 64 / 0 | positive 30, negative 34 | 0.93 | −0.00012 |
 | 500 | −6.79686e-05 (2.9e-05) | 1 / 62 / 1 | longer batches: positive 29, negative 33 | 0.80 | −6.8e-05 |
 
+c* at k = 60 is not read: the fitted multiplier puts c*·η_1 above the batch's cap estimate on all 64 batches, and above every applied step on 62.
+
 The two resolved states have **opposite causes**.
 
-- **k = 60: order 2 shortens a step that should not be shortened.** All of D comes from 13 batches where η_2 < η_1. On 10 of them η_1 sits at the cap estimate and η_2 sits at none of them (median η_2/top = 0.950). F's decrease is still rising over [η_2, η_1] on all 13. The order-2 batch model turns up before the cap where the order-1 batch model does not. This is not the overshoot found on u_c.
+- **k = 60: order 2 shortens a step that should not be shortened.** All of D comes from 13 batches where η_2 < η_1. On 10 of them η_1 sits at the cap estimate and η_2 sits at none of them (median η_2/top = 0.950). F's secant over [η_2, η_1] is positive on all 13. The order-2 batch model turns up before the cap where the order-1 batch model does not. This is not the overshoot found on u_c.
 - **k = 500: order 2 lengthens a step that is already long on average.** 62 batches have η_2 > η_1; their part of D is −6.9e-05. The fitted multiplier is 0.80, so the order-1 batch scales are on average above F's line optimum and order 2 moves them further. Lengthening still helps the batches below the optimum (secant positive on 29) and costs those above it (33). This is the u_c account (c* = 0.49 there) on u1.
 
-Under C-arm: at k = 60, D = −0.00696 (SE 0.0033), 43 batches shorter and none longer, secant positive on 30 and negative on 13, c* = 1.05; 58 of 64 order-1 steps there are above the C-des estimate, "left R or unclassified". At k = 500 the numbers equal C-des's to the printed figures (no step is capped).
+Under C-arm: at k = 60, D = −0.00696 (SE 0.0033), 43 batches shorter and none longer, secant positive on 30 and negative on 13, c* not read (the fitted multiplier puts 42 of 64 scaled steps above their cap estimate); 58 of 64 order-1 steps there are above the C-des estimate, "left R or unclassified". At k = 500 the numbers equal C-des's to the printed figures (no step is capped).
 
 What this does not show: why the batch's order-2 term has the sign it has at a state (its sign is not fixed by the theory: the residual-curvature coefficient a_2 = r_0·z_2/N is signed); whether the offset of the batch scales from F's optimum comes from the 32-sequence batch or from the truncation; anything about several steps or end loss. At cap-set points the F optimum beyond the cap estimate is not claimed: only secants between two applied scales are used.
 
 ## Answer to the decision
-Keep the order-1 line scale. On u1 the order-2 scale is ahead by 2 SE at none of the four states and behind by 2 SE at two (the parent's rule, applied to u1, reads "keep" at k = 60 and 500 and "indeterminate" at k = 100 and 300: `lsord_mse.log` L54, L100, L146, L192). Raising the order moves each batch scale by the batch's own order-2 term, which at these states is not a move toward F's optimum in any consistent direction. The offset that remains (c* from 0.80 to 1.30) is a matter of the scale's estimate and of the cap, not of the order.
+Keep the order-1 line scale. On u1 the order-2 scale is ahead by 2 SE at none of the four states and behind by 2 SE at two (the parent's rule, applied to u1 at δ = 0, reads "keep" at k = 60 and 500 and "indeterminate" at k = 100 and 300; at δ = 0.18 it reads "keep" at all four: `lsord_mse.log` L54, L100, L146, L192). Raising the order moves each batch scale by the batch's own order-2 term, which at these states is not a move toward F's optimum in any consistent direction. An offset remains where it is read (c* from 0.80 to 1.08 at k = 100, 300, 500). Line orders 4 and 8 give D close to order 2's (k = 60: −0.0042 against −0.0049, L55, L56; k = 500: −6.77e-05 against −6.80e-05, L193, L194). Whether the offset comes from the 32-sequence batch or from the truncation is not read.
 
 ## Predictions
 None: every number is computed from the output of a finished run.
 
 ## Done means
-1. A knowledge inbox submission records the table and the two causes with the labels above, naming the saved file, its md5 and the parent's commit (13edff0).
-2. One line in theory/THEORY.md beside Proposition 5.13: D = mean_b s_b(η_k − η_1) exactly, so a higher order pays at a state only if it moves the batch scales toward the scoring set's line optimum.
+1. A knowledge inbox submission records the table and the two causes with the labels above (post hoc, 1 seed, preliminary), naming the saved file, its md5 and the parent's commit (13edff0).
+   The same entry records as **uncovered and open**, not closed by this task: (i) why the batch's order-2 term has its sign at a state; (ii) whether the offset of the batch scales from F's optimum comes from the 32-sequence batch or from the truncation. Both point at the open rows O4-a and O4-b (theory/THEORY.md:868). Revive condition for both: a design that steps along the pooled-gain direction has to choose its line order or its scale estimator. No run is asked for.
+2. One line in theory/THEORY.md beside Proposition 5.13: D = mean_b s_b(η_k − η_1) exactly (one direction, one scoring set; s_b the secant slope of the scoring set's line decrease Δ(η)). [shape: Δ concave in η on the applied range] Then D_b > 0 implies Δ'(η_1,b)(η_k,b − η_1,b) > 0: a move uphill from η_1 is necessary, not sufficient, for a batch to gain, and a gain must also exceed the order's cost (Proposition 5.13).
 
 ## Run and cost
 No run, no code. The reduction was done in the drafting session on a login-node CPU (seconds, no GPU, nothing written outside this file). Script, for the audit (`shifter --image=nersc/pytorch:26.01.01 python -I`):
@@ -92,4 +95,5 @@ for key, R in S['raw'].items():
 ## Lookups
 Theory relied on: Theorem 2.6 (theory/THEORY.md:175); Propositions 5.12, 5.13; Theorem 6.1 (classification of steps above an estimate).
 Facts used: DF69 (preliminary, 1 seed, MSE).
-Tried before: none found in closed/INDEX.md for the order of one step's line scale. Movement history: new task from fact difference 2; no stuck loop.
+Tried before: none found in closed/INDEX.md for the order of one step's line scale. In active/: the sibling LSORD.u1 (several steps, order 2 against jvp) and request R23; the one-step u1 reading here settles neither R23 (a) nor the several-step order question.
+Reused product: `bso_LSORD/mse/lsord_mse.pt` (knowledge/ASSETS.md:174); the fact produced is the entry of Done means 1. Movement history: new task from fact difference 2; no stuck loop.
