@@ -1,0 +1,31 @@
+{
+ "task": "MCOS.m1",
+ "contract_md5": "80c684f5426d187738bde13ae21fa5dd",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:18",
+   "problem": "R-H0b: knowledge/facts/DF81.md, the record of the run this note reads, is cited nowhere, nor is knowledge/SUMMARY.md L123 (same question, REQUESTED R20). 'No record splits the rise into its parts' is wrong: DF81 splits E against V and m along g, and its Open (1) is this question. Fix: cite both in R-H0b and Lookups and state what is new (the factoring into S/sigma^2 and (1-a)^2); DF81 also supplies the run's code commit.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:30",
+   "problem": "The SE of a leaves out m's noise along g. With it (about 0.03 to 0.09) a_past = 0.03 at k = 500 is not resolved; the positive past share holds at 545 and 585.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:44",
+   "problem": "Over k = 105 to 305 |l|/phi is 0.19, 0.19, 0.21, so the data there do not separate 'lag follows the rate' from 'lag follows |g|'; at k >= 500 the lag falls more slowly than the rate. State both ranges, also in the merge text (L63).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:63",
+   "problem": "The merge text calls (1-a)^2 S the transport term; it is an estimate that holds m's batch noise along g, on a quantity where DF81 and F4 disagree (open).",
+   "must": false
+  }
+ ],
+ "job": "20261214-055413_MCOS.m1_audit_6fcb",
+ "head": "b9e257f6",
+ "time": "2026-12-14T06:07:54",
+ "role": "knowledge"
+}
