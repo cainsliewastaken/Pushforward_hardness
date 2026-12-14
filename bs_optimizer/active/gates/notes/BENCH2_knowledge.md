@@ -90,3 +90,35 @@ R-H0b: NOT_MEASURED
 SIGN gate=BENCH2 role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km2 contract_md5=638d357183eff166b16a645e0973718a items=R-H0b
 ROW: PASS
 SIGN gate=BENCH2 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=638d357183eff166b16a645e0973718a items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 3 (active/inbox/2026-12-14_BENCH2.md, md5 56cc834dcc6d7c9dcd64d3b776a5f259), knowledge expert fork, job 20261214-022702_BENCH2_audit_0eea, HEAD f0458da
+
+RULINGS:
+- BEST_STEP §8: "Anything about more than one step or about the final loss" — obeyed: contract L14 answers R-H0a not_answered for end losses; P1-P3 are labelled fact-based guesses (L51).
+- CHARTER §1 (owner): "There is no bar" — obeyed: SOAP, Adam, Muon are tuned as reference points; no arm is passed or failed against them.
+- CHARTER §2 R definitions / R not the focus — obeyed: no root test or R reading in this revision (L32).
+
+R-H0p (whole contract): PASS. This stage installs a harness, pins a reproduction value and times lines; no option or reading rule claims anything about R, the best step, Phi_k or the gain.
+
+### Prior measurements: none (R-H0b passes)
+- Run's answer and products: three pins, three repro checks, nine timing lines (s/step, F/step), the installed harness. INDEX.md and ASSETS.md read whole: no fact and no made asset on CIFAR-100, FineWeb-Edu or KS_var; RUNS.md has no b2_ row. ASSETS.md holds only the planned harness row (rev 2 file; knowledge's own update when this revision is approved, not a contract fault). $SCRATCH/hn_logs has no bso_B2_* or dbg_b2_* folder; node/*.log names none of the three; the held/BENCH2 smokes are CPU (YDEV=cpu in smoke2/timing_dyn provenance), so no A100 pin or timing exists. Contract L15, L17 are accurate.
+- The four staged files match the md5 prefixes of L30 (bench2.py 9a052031, sweepB2.sh 8084c139, sweepB2_pool.py 18abf0b8, check_repro_b2.sh 8b4c9345).
+
+### Row
+- R-H0b+: PASS. No knowledge/ fact measures a quantity estimated here. Stage-2 grids contain the yardstick's tuned rates (F1c, AF3, MF3), used only to place them (L66).
+- R-H2: PASS. No R estimate.
+- R-H11: PASS. Seed 5 pins and timings feed no explanation; stage-2 labels are named (L61).
+- R-H12: FAIL (K1). Provenance of harness, data and pins is recorded (sweepB2.sh prov: git HEAD, bench md5s, soap/muon/adam md5s, data md5s; pin line: host, GPU uuid, bench2 md5, log md5). The GPU occupancy that L42 says the timing row states is recorded nowhere.
+- R-H14: PASS. New content (run plan, classmap ruling); no move.
+- R-H15: N/A (no run that compares end losses).
+- R-S1: PASS. R-S2: PASS.
+
+### Findings
+- K1 (must): L42 "b2_timing's row states whether other jobs held the GPU (nvidia-smi before the run)". No step runs that query: the b2_timing command (L39) does not, sweepB2.sh records only GPU name, uuid and driver, node/swarm/run_task.py records none, check_repro.sh records only the uuid, and swarm_run.py reads memory.free to choose a node without logging it on a normal launch. It cannot be recovered after the run, and the timing is the sole input of decision (i) (60 min, precision 1.3 on a shared login GPU). Minimal fix: begin the b2_timing run-spec command with `nvidia-smi --query-gpu=name,memory.used,utilization.gpu --format=csv && nvidia-smi --query-compute-apps=pid,used_memory --format=csv && ` (output goes to the run log).
+- K2 (non-blocking, for the active and theory rows): L46 "T_p = 25·(X_soap + X_adam + X_muon), an upper count of 75 lines" weights the three optimizers equally; the lines are 15 SOAP, 15 Adam, up to 45 Muon, so it bounds the time only if X_muon is not the largest. 15·X_soap + 15·X_adam + 45·X_muon is the bound.
+- K3 (non-blocking, fact labels): the F/step of a 50-step timing line includes the step-1 refresh averaged over 50 steps, so it is filed as F/step at K = 50 (not the K = 1000 value), one seed, one host; SOAP's with its uncounted factor updates (L42).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | b2_timing's row states whether other jobs held the GPU (nvidia-smi before the run)
+DECISION: from this stage, where the tuned-reference sweeps run (login GPU or node sessions)
+R-H0b: NOT_MEASURED
+ROW: FAIL
