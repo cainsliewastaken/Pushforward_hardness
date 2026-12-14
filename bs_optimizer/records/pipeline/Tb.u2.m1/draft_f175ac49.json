@@ -1,0 +1,40 @@
+{
+ "task": "Tb.u2.m1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u2.m1.md",
+ "decision": {
+  "next": "whether Tb.u2 C3's outcome (i), more CG iterations for the CE ray fractions, is carried into a revision of Tb",
+  "precision": "yes or no; no new number is measured",
+  "effort": "small",
+  "effort_why": "a derivation (two CG identities) and a lookup of saved results; no run, no code",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:224",
+    "bs_optimizer/theory/THEORY.md:798"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF70.md:28"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 21,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_Tb/ce/s150/results.json",
+ "job": "20261214-063403_Tb.u2.m1_draft_c61e",
+ "head": "0afcce24",
+ "time": "2026-12-14T06:38:04",
+ "role": "theory"
+}
