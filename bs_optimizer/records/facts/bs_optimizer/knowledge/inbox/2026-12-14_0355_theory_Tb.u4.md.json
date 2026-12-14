@@ -1,0 +1,43 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0355_theory_Tb.u4.md",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF76",
+   "values": [
+    {
+     "name": "dec(d) - dec(d_mu), CE state 150",
+     "value": "-2.816835e-02",
+     "source": "bs_optimizer/knowledge/facts/DF76.md:12"
+    },
+    {
+     "name": "dec(d) - dec(d_mu), CE state 500",
+     "value": "-5.364861e-04",
+     "source": "bs_optimizer/knowledge/facts/DF76.md:13"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why does published Muon's 600-step end loss depend on the auxiliary Adam rate, including its interaction with lr_M (MF3)? The one-step reading in DF76 says nothing about it.",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The whole end-loss dependence. It is already requested as R8 (end-loss part) and R11 (rest), and Tb.u4 records a signed deferral with triggers T1-T3, none met at its signing. A new task would repeat those requests.",
+   "opened": "RUN.u4"
+  },
+  {
+   "question": "Does the sign at s = 1 (the aux part raises the F loss once the Muon part is taken), read on one batch per state, hold over fresh batches at CE states 150 and 500?",
+   "cover": "full",
+   "task": "Tb.u6",
+   "uncovered": "nothing on the sign at these two states; tbu6_ce had not run at archiving"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-044756_NONE_fact_33f8",
+ "head": "3a99212",
+ "time": "2026-12-14T04:59:36",
+ "task": "NONE"
+}
