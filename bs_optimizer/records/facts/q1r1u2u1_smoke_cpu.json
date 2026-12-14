@@ -1,0 +1,13 @@
+{
+ "item": "q1r1u2u1_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU code smoke of q1.r1.u2.u1 (log $SCRATCH/hn_logs/node/q1r1u2u1_smoke_cpu.log): one state taken as both runs, so the equalities hold by construction; no number is read, no reusable product is left, and the SCORED line in q1.r1.u2.u1_theory.md marks it check.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-110330_q1.r1.u2.u1_fact_57ea",
+ "head": "af750651",
+ "time": "2026-12-14T12:21:39",
+ "task": "q1.r1.u2.u1"
+}
