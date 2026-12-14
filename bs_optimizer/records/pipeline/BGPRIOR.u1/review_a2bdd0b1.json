@@ -1,0 +1,26 @@
+{
+ "task": "BGPRIOR.u1",
+ "diff_md5": "a2bdd0b11d9d229699f8f097f931374b",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/oh1.py:912",
+   "problem": "Contract premise, not a code error: with gne 2 lambda^ is not read at the even steps k=60, 100, 300 and no basis refresh falls between k-1 and k, so a = (1-eta)u_{k-1} exactly and alpha = -((1-eta)/eta) S. 'direction moved' cannot occur, BGPU1_LINKED_N and BGPU1_SIGN_N are met by construction, and lambda^'s average and the basis are not tested; the contract and its fact must say so (theory).",
+   "must": false
+  },
+  {
+   "source": "held/BGPRIOR.u1/code_r01/run_bgpu1.sh:70",
+   "problem": "The wrapper requires 4096 MiB free GPU memory while the latest contract record states mem_mib 4000; a launch with free memory between the two is refused with exit 6.",
+   "must": false
+  },
+  {
+   "source": "held/BGPRIOR.u1/code_r01/run_bgpu1.sh:12",
+   "problem": "The CPU smoke's logs exist only in /tmp/bgpu1smoke.4VIDfL on login05, not under held/, so the debug evidence will not persist.",
+   "must": false
+  }
+ ],
+ "job": "20261214-070037_BGPRIOR.u1_code_review_02ed",
+ "head": "2762bfe0",
+ "time": "2026-12-14T07:05:38",
+ "role": "code"
+}
