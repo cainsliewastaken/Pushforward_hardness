@@ -93,3 +93,10 @@ NOT-A-RESULT: a4_smoke | refused before the harness ran: exit=3, ABORT because $
 ## Outcome of run a4_ends (knowledge, HEAD 8524404, job 20261214-030719_A4_fact_4036)
 
 NOT-A-RESULT: a4_ends | refused before any arm ran: exit=3, ABORT "smoke has not passed" (node/a4_ends.log L5; node/done.txt, run of 2026-12-14T03:06:24); nothing was measured and no product was made. The repro check it ran first (REPRO OK 1.3642) is the standing check, not a result.
+
+## Follow-up OW-b0af5ff4e0 (knowledge, job 20261214-041756_A4_followup_85a2)
+
+Both parts are committed: the SUMMARY bullet in 408417f, the ASSETS planned rows for bso_A4 in d4b84c9.
+
+DONE: rewrite the SUMMARY bullet on the re-implementation to COVERED: A4 and add ASSETS planned rows for bso_A4 once approved | 408417f
+FOLLOW-UP: OW-b0af5ff4e0 -> answered: 408417f
