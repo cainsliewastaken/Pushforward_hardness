@@ -209,7 +209,7 @@ def main(argv):
             rest = [x for x in a if not x.startswith("--") and x not in (role, wr, task)]
             if len(rest) != 2 or role not in C.ROLES or role == "coordinator" or not wr:
                 return refuse('route <coord job id>[,<id>...] --role <role> --write <p1,p2> [--task T] "<instruction>"')
-            ids, text = rest[0].split(","), rest[1]
+            ids, text = [i for i in rest[0].split(",") if i != "-"], rest[1]
             src = []
             for i in ids:
                 r_, st, j = _Q.find(i)
@@ -219,7 +219,8 @@ def main(argv):
             O.bind(n, [], what="route %s -> %s" % (rest[0], role), control=True)
             quotes = " | ".join(str((j.get("fields") or {}).get("quote") or (j.get("fields") or {}).get("why") or "")[:900] for _, j in src)
             ws = [w for w in wr.split(",") if w]
-            nj = _Q.make(role, "followup", task=task, source="outbound:route-%s" % ids[0], fields={"item": ",".join(ids), "why": text + " Requests: " + quotes,
+            nj = _Q.make(role, "followup", task=task, source="outbound:route-%s" % (ids[0] if ids else "coord-%d" % int(C.now())),
+                         fields={"item": ",".join(ids) or task, "why": text + (" Requests: " + quotes if ids else ""),
                          "target": ws[0]}, write=ws)
             ok, why = _Q.enqueue(nj)
             if not ok:

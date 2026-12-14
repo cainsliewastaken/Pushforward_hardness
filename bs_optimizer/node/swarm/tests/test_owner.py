@@ -147,4 +147,6 @@ r = cli(oenv, "route", _cj["id"], "--role", "closed", "--write", "bs_optimizer/c
 _nj = [j for j in Q.jobs("closed", "pending") if j["source"].startswith("outbound:route-")]
 T.ok(r.returncode == 0 and Q.find(_cj["id"])[1] == "done" and _nj and _nj[0]["write"] == ["bs_optimizer/closed/INDEX.md", "bs_optimizer/closed/SUMMARY.md"]
      and "please update closed pages" in _nj[0]["fields"]["why"], "route: request becomes a closed job; coordinator job done (%s)" % (r.stdout + r.stderr).decode()[-900:].replace("DISPATCHER STALE never started", ""))
+r = cli(oenv, "route", "-", "--role", "theory", "--write", "bs_optimizer/theory/x.md", "--task", "A1", "give the ruling")
+T.ok(r.returncode == 0 and [j for j in Q.jobs("theory", "pending") if j["task"] == "A1" and j["source"].startswith("outbound:route-coord")], "route -: the coordinator's own request (%s)" % (r.stdout + r.stderr).decode()[-200:])
 sys.exit(T.done())
