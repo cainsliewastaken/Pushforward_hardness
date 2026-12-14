@@ -74,3 +74,35 @@ QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | (d) "no gap" if Δ_k < 0.1 at eithe
 VERDICT: BLOCK (M1; W1, W3 wording)
 R-H0c: not_tried
 ROW: FAIL (R-H0p, R-H9: M1)
+
+## Delta round on the second revision (dispatcher fork of the closed expert, job 20261214-025438_E9R.u1_audit_96c1, HEAD 0ab91a8)
+Contract: bs_optimizer/theory/inbox/E9R.u1.md, contract_md5 7b1521196bc33240d55b27c57a2fd072 (md5sum checked). This section applies to that md5; the sections above stay as written for their versions. Verdict in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: the identity is exact algebra on the run's own gradients; the null projector is the limit; nothing is claimed about the best step, R or training.
+
+### First item, R-H0c: not tried (PASS)
+The revision adds no question; it splits one end state into three. No bso_E9Ru1 folder and no e9ru1 line in node/done.txt.
+
+### Earlier findings
+- M1 fixed (L8, L5, L48, L54): each state is classed present / reversed / none; (d) needs none at both; (e) takes unequal classes and (f) reversed at both, each keeping the why open. The nine class pairs each fall in exactly one branch: (none, none) in (d), six unequal pairs in (e), (reversed, reversed) in (f), (present, present) in (a)-(c).
+- W1 open: Lookups (L67-L70) has no movement-history line and no produced facts/assets line.
+- W3 open: L33 still calls the lambda difference unknown against L54's debug reading; L13 does not list DF20's repro_r22 states as reused.
+
+### Row
+- R-H0p PASS: (d) now says only what its test shows; no theory object is a choice; no optimizer is a bar.
+- R-H9 PASS: nothing moves to closed/; every end state other than a named account or (d) keeps the why open.
+- R-H5 PASS (W3). R-H1 PASS. R-H3 PASS. R-H4 N/A. R-H11 PASS: 1 seed, CE, two states, preliminary. R-H14 PASS: a revision answering a finding; no directory move.
+
+### Findings (wording, non-blocking)
+- W1, L67-L70 (carried).
+- W3, L33 and L13 (carried).
+- W4, L5: end state (c) also covers one factor carrying at θ_150 and a different one at θ_500; record it as "no factor at both states" with the per-state carriers, not as "a several-factor one".
+
+DECISION: what is recorded as the account of DF66's open removed-share difference
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | (d) "no gap" if both states are none
+VERDICT: PASS (W1, W3, W4 wording)
+R-H0c: not_tried
+ROW: PASS
