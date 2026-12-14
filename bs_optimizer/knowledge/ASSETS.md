@@ -163,6 +163,14 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 | `$SCRATCH/hn_logs/bso_E9R/rounds/` (results.json, log.txt; node log `node/e9r_rounds.log`) | per-row e_r table (r = 1, 2, 6, 12, 50, 200) against the direct P_mu limit for SOAP's m, the Muon-arm right-hand side and buf alone, g_D, corner d; reference checks; no vectors | CE, seed 5, θ_150 and θ_500 (SOAP 0.025; Muon lr_M 0.04 aux 0.16) | e9r_rounds | DF66 |
 | `$SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce/states/ce_s5_l0.04/lr0.04_aux0.16/state_?????.pt` | saved published-Muon training states every 10 steps (0–600): params, momentum_buffer, exp_avg, exp_avg_sq, adam_step (input of `bench/d1_scale.py` MUON_STATES and of e9r_rounds) | CE, seed 5, lr_M 0.04, aux 0.16 | (MF3's lrgrid_ce run) | MF3 (read by DF66) |
 
+## Our designs, fact DF68 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_q1r1/s6/states/s6_r{0.025,0.03}_k{22,37,52,77,97}.pt` | 10 published-SOAP states at read calls: θ, SOAP's step, SOAP's optimizer state before the call, batch gradient, rate, TF32 flag, v recomputed in the current basis; replay equals F1c exactly | MSE, seed 6, rates 0.025 and 0.03, calls 22, 37, 52, 77, 97 | q1r1_s6_gpu | DF68 |
+| `$SCRATCH/hn_logs/bso_q1r1/s6/corners/s6_r*_k*.pt` (7 files) | scaled steps per scored point, per-sequence S-set decreases and loss at θ (the pair bootstrap, not run, can be computed from them) | MSE, seed 6, rate 0.025 calls 22, 37, 52, 97; rate 0.03 calls 22, 52, 97 | q1r1_s6_gpu | DF68 |
+| `$SCRATCH/hn_logs/bso_q1r1/s6/results.json` (+ run.log, provenance.txt) | per state: decreases a1, a, b, c, d, a_v, line scales, CG residuals, shares, root-test bands, inside-R reach points; `complete` false | as the corners | q1r1_s6_gpu | DF68 |
+
 ## State files on disk: what each one holds (read from the files themselves)
 
 Rows: every saved state file under the run folders above. Columns: path | contents (step and top-level keys; "weights only" = parameters, no optimizer state). In the D4 files `state` is SOAP's optimizer state; in the D6 and S5COMMON files `sopt` is SOAP's optimizer state and `gains` the shadow readings. The facts and rows above say which run made each file.
@@ -210,6 +218,7 @@ Rows: every saved state file under the run folders above. Columns: path | conten
 | `$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay/tensors/theta_301.pt` | weights only (20 tensors) |
 | `$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay/tensors/theta_500.pt` | weights only (20 tensors) |
 | `$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay/tensors/theta_501.pt` | weights only (20 tensors) |
+| `$SCRATCH/hn_logs/bso_q1r1/s6/states/s6_r{0.025,0.03}_k{22,37,52,77,97}.pt` (10 files) | keys: th, dS, pre (SOAP's optimizer state), gB, lr_call, tf32, v_ex, rate, k (from the saving code `bench/q1r1_parts.py`) |
 
 ## Planned: products of approved or pending contracts that have not run yet
 
@@ -238,6 +247,7 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_Tb/ce/`, `mse/` | s = 1 shares share_μ, share_a and interaction with bootstrap intervals, each part's s_line, bind flags, solve residuals; one 600-step replay checked against MF3 (saved tensors not stated; the smoke saved weights-only θ_150/151/300/301/500/501) | CE lr_M 0.04, aux 0.16; MSE lr_M 0.04, aux 0.08; seed 5; k = 150, 500 | tb_ce, tb_mse | planned: Tb rev 2.2 |
 | `$SCRATCH/hn_logs/bso_Tb/ce_k300/`, `mse_k300/` | the same at k = 300; only if the two states' shares differ by more than 20% | as above, k = 300 | tb_ce_k300, tb_mse_k300 | planned (conditional): Tb rev 2.2 |
 | paths not stated | harness; tuned references per problem (SOAP and Adam 5 rates × 3 seeds, Muon grids), timing lines; scout one-step measurements at 2 states per problem | CIFAR-100 (CE), FineWeb-Edu (CE), KS_var (MSE); K = 1000 | not stated | planned: `2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md` (BENCH2, pending audit) |
+| `$SCRATCH/hn_logs/bso_q1r1/s7/`, `s5/` | states, corners and results.json as bso_q1r1/s6 (DF68) | MSE, seed 7 rates 0.02, 0.025; seed 5 rates 0.02, 0.025, 0.04, 0.05; calls 22, 37, 52, 77, 97 | q1r1_s7_gpu, q1r1_s5_gpu | planned: `2026-12-13_q1.r1.md` v2 (q1.r1) |
 
 ## Made, no fact yet
 
