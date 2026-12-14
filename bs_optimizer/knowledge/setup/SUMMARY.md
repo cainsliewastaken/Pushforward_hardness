@@ -2,6 +2,10 @@
 
 Facts about the bench, the data sets, the flop count and the measuring tools, rather than about one optimizer. Use this page to find things; take every number from the fact it cites [FL1, KG1, KG2, KG3].
 
+## Cost on the BENCH2 problems (timing lines; preliminary)
+
+- On a shared login A100, one 50-step run each: s/step SOAP 0.0336 / 0.1425 / 0.0468, Adam 0.0129 / 0.0587 / 0.0189, Muon 0.0195 / 0.0940 / 0.0250 on CIFAR-100 / FineWeb-Edu / KS_var; F/step between 3.0000 and 3.1750, SOAP's factor update not counted; wall time is not a flop count [F26, FL1].
+
 ## How flops are counted
 
 - Matrix products only, in units of F = one forward pass on the batch (150994944 flops); elementwise arithmetic and held-out evaluation are not counted; wall time is not a flop count [FL1].
