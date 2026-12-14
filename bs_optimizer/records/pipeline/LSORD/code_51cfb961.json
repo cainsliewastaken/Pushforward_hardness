@@ -1,0 +1,14 @@
+{
+ "task": "LSORD",
+ "dir": "held/LSORD/code_r03/",
+ "install": [
+  {
+   "file": "run_lsord.sh",
+   "to": "bs_optimizer/bench/run_lsord.sh"
+  }
+ ],
+ "job": "20261214-050742_LSORD_code_d9cc",
+ "head": "d836e83",
+ "time": "2026-12-14T05:12:10",
+ "role": "code"
+}
