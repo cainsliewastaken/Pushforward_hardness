@@ -1,0 +1,9 @@
+{
+ "run": "q1r1_vh_smoke_cpu",
+ "not_scorable": "CPU code smoke of the q1.r1 v-handling reading on seed 6's saved corner files (values already seen; Q1R1VH SMOKE OK, exit 0, CHECK seed 6 OK: $SCRATCH/hn_logs/bso_q1r1_vh/smoke/run.log): seed 6 is not counted by the contract's reading rule, and the one PREDICT line names q1r1_vh_cpu",
+ "predictions": [],
+ "job": "20261214-055533_q1.r1_score_judgement_4ffa",
+ "head": "c449d114",
+ "time": "2026-12-14T06:11:02",
+ "task": "q1.r1"
+}
