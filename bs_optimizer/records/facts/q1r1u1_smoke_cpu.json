@@ -1,0 +1,13 @@
+{
+ "item": "q1r1u1_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": null,
+ "reason": "CPU code smoke of q1.r1.u1 (seed 6, one state, small sets; exit 0, Q1R1U1 SMOKE OK; the log says nothing measured is kept); no fact and no ASSETS row, its bso_q1r1u1/smoke/ outputs are not a reusable product",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-055533_q1.r1.u1_fact_d336",
+ "head": "c449d114",
+ "time": "2026-12-14T06:24:42",
+ "task": "q1.r1.u1"
+}
