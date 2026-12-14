@@ -1,0 +1,57 @@
+{
+ "task": "Tb.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u1.md",
+ "decision": {
+  "next": "whether a design sets the per-step scale of the non-matrix tensors separately from the matrices' (two-scale step from one order-1 solve, then a line scale; candidate for Proposition 5.11's marginal test) or keeps one scale along the whole step (Theorem 2.4)",
+  "precision": "each line optimum to a factor 1.25; the two-scale step's gain over the one-scale step to +-0.05 of the one-scale decrease",
+  "effort": "small",
+  "effort_why": "one new script on tb_split's helpers, saved Tb replay states, two runs of minutes on the login GPU; no replay, no CG",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:159"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF65.md:10",
+    "bs_optimizer/knowledge/facts/DF28.md:12"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "tbu1_mse",
+   "command": "YLOSS=mse YIN=$SCRATCH/hn_logs/bso_Tb/smoke_mse/replay YOUT=$SCRATCH/hn_logs/bso_Tb/u1_mse ./run_tbu1.sh",
+   "minutes": 6,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "tbu1_ce",
+   "command": "YLOSS=ce YIN=$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay YOUT=$SCRATCH/hn_logs/bso_Tb/u1_ce ./run_tbu1.sh",
+   "minutes": 6,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-022400_Tb.u1_draft_49d7",
+ "head": "4d4bfc2",
+ "time": "2026-12-14T02:28:58",
+ "role": "theory"
+}
