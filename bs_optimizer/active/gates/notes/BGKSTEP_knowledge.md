@@ -1,0 +1,47 @@
+# BGKSTEP — knowledge note
+
+## Rev 2, knowledge row (knowledge dispatcher fork, job 20261213-232335_BGKSTEP_audit_0fbc)
+HEAD: afd90ff
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 625a40c1f654fcacd4c25d5a29de418f
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+
+RULINGS: (the two the knowledge items touch)
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set (at 0.999 ρ̂₃₂)", never "inside R".
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: the trajectories are read as facts; no theory claim is made about them.
+
+## R-H0b (first): PARTLY_MEASURED
+Searched knowledge/INDEX.md and knowledge/ASSETS.md whole; opened DF1, DF2, DF24, DF26, DF33, DF35, DF36, DF39, DF42; grepped knowledge/RUNS.md and knowledge/facts for bgprior, bgkstep, free-sign, greedy, same-sign; read BGPRIOR rev 5; checked that no bso_BGKSTEP or bso_BGPRIOR run folder exists.
+
+Not measured: any trajectory from θ_0 under a greedy or free-sign rule; readings at the A3 states; readouts at the A1 and A2 states at t = 10…50 and 70…90, and at MSE t = 60. The task stands.
+
+Measured, and the contract says it is not:
+- DF1 (run bestgain_grid_ce): J̄(ĝ), J̄(0.1), J̄(1) and J̄(ĝ) − J̄(0.1) with E12 (b) SE at OH1 v4 CE arm-1 states k = 60 and 100 (also 300), on F 2048 seed 31021 with batches 41000–41007, at the design's scale and cap. OH1 v4 arm 1 is this contract's A2, so these are A2's own states at t = 60 and 100 and the same contrasts, batches and F as bgkstep_ce_read.
+- DF2 (run bestgain_grid_mse): the same at the MSE arm-1 state k = 100 (A2 at t = 100; 8 batches, against 4 here), J̄(ĝ) − J̄(0.1) = −0.6583 (SE 0.0648).
+- The saved states exist: `$SCRATCH/hn_logs/bso_BESTGAIN/states_ce/a1/state_k{60,100}.pt`, `states_ce/a2/state_k{60,100}.pt` (arm 2 = this contract's A1) and `states_mse/state_k100.pt` (ASSETS, state-file table).
+The contract's Needed? block L178 says no within-state reading at the arms' own states between t = 10 and 100 exists other than msegap_B's, and L172 says the grids are cited and not re-measured. Its own why question (L7–L8) quotes three of those readings (and two at k = 300).
+
+Planned, and not listed: BGPRIOR (rev 5, not yet run) makes products this contract also makes.
+- bgprior_grid_ce_a2: J̄(g) at OH1 v4 CE arm 2 states k = 60, 100 (A1's states at t = 60, 100).
+- bgprior_align and bgprior_align_mse: α on F, the same-sign and free-sign fits and the 0.1 contrasts at CE arm-1 and arm-2 states k = 60, 100 and the MSE arm-1 state k = 100.
+- bgprior_replay_mse_a2 (conditional): replays OH1 v4 MSE arm 2 to k = 100 and saves the state, which is bgkstep_mse_a12's arm A1 (BGPRIOR rev 5 L95).
+L3 and L203 name BGPRIOR as parallel and earlier work, but the R-H0b answer names none of these products, which run shares them, or what BGKSTEP's copy adds.
+
+The fix is small and changes no arm: cite DF1, DF2 and the saved states; say at which (arm, t, contrast) the reading already exists or is planned by BGPRIOR; reuse it or state what differs (4 MSE batches against 8, TF32, one shared code path for the count over 10 readouts); and use the existing grid numbers as a check of bgk_read.py where state, batches and F coincide.
+
+## Row
+- R-H0b+ PASS: no quantity the design estimates contradicts a measured value in knowledge/. The replay and SCALE CHECK guard the logged values.
+- R-H2 PASS: ρ̂ is a labelled estimate; no step is read as inside R.
+- R-H11 PASS: seed 5, labelled preliminary, with what one seed supports stated (L150–L162).
+- R-H12 PASS, wording: the reused numbers cite line ranges and file paths, not fact ids or run commits. Cite DF1, DF2, DF24, DF26, DF39, DF42 and DF35.
+- R-H14 PASS: no directory move; rev 2 is a new content version.
+- R-H15 PASS: SUMMARY's R14 bullet already records the several-step part as COVERED: BGKSTEP.
+- R-S1 PASS.
+- R-S2 FAIL: the absence claim at L178 is wrong (above); it is part of the R-H0b finding.
+- Numbers checked against facts: the BESTGAIN contrasts (DF1, DF2), +7.36 / +6.69 (DF39), the gap opening at steps 50–80 (DF35), 11.6658 against 11.3533 (DF26), msegap_B −1.06 and −1.80 (DF24). All agree.
+- Knowledge-side upkeep, not a contract finding: the ASSETS planned rows for BGKSTEP still name rev 1 and rev 1's folder names (ce_run, mse_a12); rev 2 writes `<root>/<label>/`.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | any within-state reading at the arms' own states between t = 10 and 100, other than msegap_B's k=60 and 100
+QUOTE: bs_optimizer/knowledge/facts/DF1.md | States: OH1 v4 CE arm 1 (gain = ppool) at k = 60, 100, 300, replayed exactly (DF3).
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | replays OH1 v4 MSE arm 2 (mse_s5_a2.json d9fc47f0), seed 5, K 600, stop and save at 100
+R-H0b: PARTLY_MEASURED
+ROW: FAIL
