@@ -1,0 +1,26 @@
+{
+ "run": "d6_test_etaD_cpu",
+ "predictions": [
+  {
+   "id": "D6-proposer-L32",
+   "quantity": "TEST outcome (proposer, contract rev 4.8)",
+   "predicted": "T1 at 80% once r_eta is computed",
+   "measured": "ETAD TEST DONE outcome=T1",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_test_etaD_cpu.log:51",
+   "hit": true
+  },
+  {
+   "id": "D6-theory-L685",
+   "quantity": "TEST outcome (theory, D6_theory.md L660, L685)",
+   "predicted": "T1 80%, T2 18%, T3 2%",
+   "measured": "T1; r_eta 0.045-0.102 at k=150 and 0.111-0.163 at k=500 (r_max 0.316); eta_D below the cap 32/32",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d6_test_etaD_cpu.log:51",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-112429_D6_score_judgement_ca44",
+ "head": "b75f25be",
+ "time": "2026-12-14T11:35:04",
+ "task": "D6"
+}
