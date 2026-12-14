@@ -51,3 +51,40 @@ QUOTE: bs_optimizer/active/gates/notes/MCOS.u1_closed.md | Then a_past = 0.16 at
 R-H0c: NOT_DONE_BEFORE
 ROW: BLOCK
 VERDICT: BLOCK (M1, M2)
+
+## 2026-12-14: closed audit of MCOS.u2, revision (job 20261214-063458_MCOS.u2_audit_a463)
+CONTRACT: bs_optimizer/theory/inbox/MCOS.u2.md md5 41b3efac860dc42646c9953b6c4e6023
+HEAD: 9c0084cb
+DECISION: is it taken as a premise that the mean gradient persists over the momentum window, or is an age-by-age replay run first (the note: not taken from these states, not run)?
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+"Anything about more than one step or about the final loss." (§8, not proved). Obeyed: the cause along the trajectory stays "reading, not proved" and the alternation/turnover split is [open].
+
+## First item, R-H0c: NOT_DONE_BEFORE
+closed/INDEX.md and closed/SUMMARY.md, MCOS.m1, DF81, DF21, DF75, F22: no closed or held entry asks why m holds little of the current mean gradient. OH2, OH3, OH5, OH1v5 and CR56 (named in the note) read other things. Nothing is rerun.
+
+## Earlier closed findings
+M1 (sd of the past share): answered; 0.033, 0.030, 0.031 and 2.4, 2.3, 2.6 sd recomputed from the EST lines of node/mcos_ce.log. M2 (merge text and T1): answered; the sentence is limited to these states and T1 fires on a proposing contract. W1-W3: answered.
+
+## Row
+R-H9: PASS. No closure; the replay is left as a hold with two triggers that can both fire.
+R-H14: PASS. Same task, new contract version; no move back.
+R-H5: PASS. No run; Lookups cite DF21 and the holds are named.
+R-H1: FAIL (M3).
+R-H3: PASS. Order 2 along the line and sigma^2 at theta_k are named.
+R-H4: N/A.
+R-H11: PASS. 1 seed, one trajectory, 3 early states, CE, stated.
+R-H0p on this row: PASS. No cap, bar or step is at issue.
+
+M3 (must). c/S reads m.g(theta_k), where m is built from the batch gradients that were used in training. For j >= 1 the noise of batch k-j moved theta_k, so its product with g(theta_k) is not mean zero (THEORY Lemma 3.5(3)). The note identifies the reading with sum w_j C_j over the MEAN gradients ("exact over the batch noise at the realised states", then "[exact, for the true values]") and reads some past mean gradients as reversed. A negative past share can come from the used batches' own noise with every C_j >= 0. I did not catch this in my first section. It matters for this row because the merge text and the open part (alternation against turnover) would keep a cause that was not read, and the held replay would be set up to split a reversal that may not exist. Fix: write c/S as sum w_j C_j plus the used-batch noise term (j >= 1, not mean zero, size [open]); state the negative sign for the used batch gradients only; drop the inference about past mean gradients here and in the Answer. The decision stands: a mean gradient that had not moved would give no such term, so a share near 1 stays excluded.
+
+## Non-blocking
+W4. closed/INDEX.md has no line yet for MCOS.m1's replay hold; the closed role adds one line for both notes when they are signed.
+
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | [exact over the batch noise at the realised states]
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | A negative weighted sum with positive weights needs some past gradients with a negative component along the current mean gradient [exact, for the true values].
+QUOTE: bs_optimizer/theory/inbox/MCOS.u2.md | Persistence of the mean gradient over the window is not taken from these states; this says nothing about other states or designs.
+QUOTE: bs_optimizer/theory/THEORY.md | is not an unbiased reading of $\nabla L(\theta_k)$
+R-H0c: NOT_DONE_BEFORE
+ROW: BLOCK
+VERDICT: BLOCK (M3)
