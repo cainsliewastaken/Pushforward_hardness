@@ -425,3 +425,51 @@ SCORED: bgkstep_mse_a12 | this note, dm_rel_A2_t100 0.5 to 3 (60%) | dm_rel_A2_t
 
 ### Score: bgkstep_ce_run (job 20261214-093239_BGKSTEP_score_judgement_86e6)
 SCORED: bgkstep_ce_run | this note and request L133-L138 (the bgkstep_ce_run PREDICT lines) | none: the pre-run reproduction check did not print REPRO OK (the Shifter image failed to mount on login13), so no arm ran ($SCRATCH/hn_logs/node/bgkstep_ce_run_repro.log L1; check_repro_2026-12-14_165439_2302405_Rqoy_login13.log L1-L5; bgkstep_ce_run.done: exit=REPRO_FAIL) | check | not scorable: no prediction tested, all stay open for a rerun under the same RUN line; a node or filesystem failure, not a reading of the code or of the theory
+
+## Rev 7 audit (theory expert, dispatcher fork; job 20261214-121918_BGKSTEP_audit_2079, HEAD 50895f22)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 ff025e24dbe168dbc6b760527c52aafa (md5sum checked; word-diffed against the rev 6 text at 5e32b643, md5 39000479)
+contract_md5=ff025e24dbe168dbc6b760527c52aafa
+DECISION: is "the one-step best gain loses over several steps" a per-step artifact (sign handling, gain range, estimator, readout, code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+
+### RULINGS (BEST_STEP.md)
+- L9 "The only cap is the edge of R": obeyed; cap-set labelled, never "inside R".
+- L21 "no partial sum is a result": obeyed; order-1 fits are design stand-ins and are labelled.
+- L23 "No distributional form": obeyed.
+- §8 L191 "Anything about more than one step or about the final loss": obeyed; trajectories are fact-based.
+
+### The rev 7 change
+Two labels renamed (bgkstep_ce_run2, bgkstep_smoke2) after a container mount failure before any arm ran; the measured walls recorded. Arms, sets, readings, conditions, outcome table and ranges unchanged. No objection. The measured 38 min for bgkstep_mse_a12 against 32 stated puts a3b near 48 min at the same ratio, still under the 55-min split line (not blocking).
+
+### Re-check of the whole contract against facts made since the rev 6 audit (DF79, DF82, DF97, DF105, DF88)
+M9 (STRUCTURAL; R-H0 wrong answer, R-H00). The Needed? block says these readings are not measured ("none is measured yet", L195; L190-L193 list alpha on F and the free-sign and same-sign fits as absent). DF82 (CE, OH1 v4 arm 1 = A2 at k = 60, 100, arm 2 = A1 at k = 60, 100; F seed 31021, batches 41000-41007, signfit.py) and DF97 (MSE, A2 at k = 100) hold them.
+M10 (STRUCTURAL; R-H00, R-H8). DF82 has alpha on F at A2's states -0.556515 (SE 0.0638) at k = 60 and -1.20842 (SE 0.052) at k = 100: resolved < 0 at two window readouts, so condition (iv) fails on CE whatever the other labels print (given the replay, which DF105 already reproduced for this run). So on CE no path reading is possible, and with a passing replay the outcome cannot be indeterminate: row 5 holds when rows 2-4 do not. The contract still asks CE's per-step-against-path question (L24), scores "CE per-step (50%)" as a prediction (L134) and keeps a CE indeterminate trigger. What the CE labels still decide is which per-step row holds, hence the next item (free sign, gain range, gain, or prior's form). Minimal fix, no arm, run, reading or rule changed: cite DF79, DF82, DF97, DF105, DF88 as known readouts at those points; state that CE's path row is excluded by DF82 and that row 5 is the known fallback, not a product of these runs; mark the CE modal row as known in advance.
+
+### Theory's own prediction lines, marked (written before bgkstep_ce_run2; ranges unchanged)
+- "CE modal row: per-step (50%)" is decided by DF82 as above: it is known and is not scored.
+- Known readouts inside the CE counts (2 of 10 each, t = 60, 100 at A2's states): n_alpha_neg_A2 (both resolved < 0); n_free_vs_same_neg_A2 (neither resolved < 0); n_same_vs_fam_neg_A2 (k = 100 resolved < 0, k = 60 not); n_d01_05_pos_A2 and n_d01_10_pos_A2 (both positive). At A1's states (DF82 arm 2): n_alpha_neg_A1 has k = 100 negative and k = 60 positive.
+- MSE, A2 at t = 100 (DF97): alpha > 0 and free = same = family are known readouts; its contrasts were read on 8 batches, the contract's 4 among them.
+
+### PREDICT lines for the renamed label (contract: the theory admin renames them; this note is append-only, so they are re-stated here; ranges, references and probabilities unchanged, written before any run of the label)
+PREDICT: bgkstep_ce_run2 | d_A2_A1_t10 | 0.10935 0.10945 | request L133, 95% [known readout: replay of ce_s5_a{1,2}.json, 0.109376]
+PREDICT: bgkstep_ce_run2 | d_A2_A1_t100 | 0.01805 0.01815 | request L134, 95% [known readout: replay, 0.018133]
+PREDICT: bgkstep_ce_run2 | d_A3_A1_t10 | 0.05 0.2 | request L135, 65% [fact]
+PREDICT: bgkstep_ce_run2 | d_A3_A1_t100 | 0.01 0.06 | request L136, 60% [fact]
+PREDICT: bgkstep_ce_run2 | d_A4_A1_t10 | -inf 0 | request L137, 55% [derived: MEMORY_GAIN §11.2 + fact]
+PREDICT: bgkstep_ce_run2 | d_A4_A1_t100 | -inf 0 | request L138, 50% [derived + fact]
+PREDICT: bgkstep_ce_run2 | dth_rel_A2_t100 | 0.1 0.8 | 55% [fact: CE gap +0.018 × floor at t=100, small against MSE's]
+PREDICT: bgkstep_ce_run2 | dm_rel_A2_t100 | 0.3 2 | 55% [fact]
+PREDICT: bgkstep_ce_run2 | dth_rel_A3_t100 | 0.2 1.0 | 55% [fact: A3 censored at g = 1 follows the reading in full]
+PREDICT: bgkstep_ce_run2 | censor_top_A3 | 50 100 | 70% [fact: CE g† = 1 at all three BESTGAIN states; percent of steps with g† = 1]
+The ten lines above that name bgkstep_ce_run are superseded; that label measured nothing (scored as check) and they are not scored again.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | MSE arm 1 k = 100); none is measured yet.
+QUOTE: bs_optimizer/knowledge/facts/DF82.md | | a1 k60 | −0.556515 | 0.0638 |
+QUOTE: bs_optimizer/knowledge/facts/DF82.md | | a1 k100 | −1.20842 | 0.052 |
+
+### Row
+- R-H0p PASS (objects unchanged: the design's own one-step rules, R only through the labelled cap estimate, no reference is a bar, no forecast from early training, per loss).
+- R-H0 FAIL (M9). R-H0a PARTLY_ANSWERED: THEORY.md Theorem 4.10(2) and Lemma 4.1(2) give the one-step order-1 statements; the real-loss contrasts at the arms' states and the trajectories are measurements.
+- R-H00 FAIL (M10). R-H1 PASS. R-H1b N/A (code round; run_bgk.sh labels). R-H2 PASS. R-H2a PASS. R-H2b PASS (the three runs so far are scored). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 FAIL (M10: the CE modal row is scored as a prediction though decided). R-H11 PASS (seed 5, preliminary). R-H14 PASS.
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK (M9, M10 STRUCTURAL)
