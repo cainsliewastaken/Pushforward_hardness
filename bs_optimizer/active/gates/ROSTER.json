@@ -176,6 +176,12 @@
    "retired": "2026-12-13T23:19:51",
    "role": "theory",
    "session": "76634f35-29c3-474d-bb8e-604bfea0230f"
+  },
+  {
+   "replaced_by": "f84c21ff-e7a2-465f-8662-221c213d7b12",
+   "retired": "2026-12-13T23:19:51",
+   "role": "knowledge",
+   "session": "fa37d919-38f1-4ec3-9369-d95dac828d51"
   }
  ],
  "retired_sessions": [
@@ -271,10 +277,25 @@
    "rules_at": "66e622a"
   },
   "knowledge": {
+   "calib_score": "22/28",
    "calibrated": "audit_calibration/LOG.md (2026-11-30 km3 line, script + review, PASS)",
-   "expert_session": "fa37d919-38f1-4ec3-9369-d95dac828d51",
-   "expert_status": "PASS (knowledge2, session fa37d919-38f1-4ec3-9369-d95dac828d51; owner ruling 2026-12-01 on PS11, option (b): \"b\" - a FLAG that holds the commit counts; audit_calibration/LOG.md 2026-12-01 line)",
+   "context_tokens": 128731,
+   "expert_session": "f84c21ff-e7a2-465f-8662-221c213d7b12",
+   "expert_status": "PASS 22/28 (make-expert, 2026-12-13)",
+   "made": "2026-12-13T23:19:51",
    "model": "claude-sonnet-5-5",
+   "rule_md5s": {
+    "bs_optimizer/compact/AUDIT_RUBRIC.compact.md": "55e0f94a8e529ae457eaa5c15bcc9e06",
+    "bs_optimizer/compact/CHARTER.compact.md": "39f7b0ca3fd1a17a6e1da78ae9e51125",
+    "bs_optimizer/compact/SWARM_SETUP.compact.md": "af3804dee91f0e2858ac89cc6448107d",
+    "bs_optimizer/compact/WORKER_GUIDE.compact.md": "4bff6410261be8d43344d98e3e8265c7",
+    "bs_optimizer/knowledge/ASSETS.md": "a912dd97c43e1ee9161474c0be1cea5d",
+    "bs_optimizer/knowledge/CONVENTIONS.md": "4417e012aaa0f8332d91a34fc572b56d",
+    "bs_optimizer/knowledge/INDEX.md": "43113b6d654d753146bf095c9f4806df",
+    "bs_optimizer/knowledge/SUMMARY.md": "99d8da9066991b1afc40215d3e6e88b5",
+    "bs_optimizer/node/FORMAT.md": "b79e4204fa9fa5d99f8731bc87847210",
+    "bs_optimizer/node/FORMAT_DEBT.md": "7715470ea65163d164cc555af45aa33e"
+   },
    "rules_at": "c3f9577"
   },
   "theory": {
