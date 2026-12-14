@@ -1,0 +1,22 @@
+{
+ "task": "q1.r1.u3",
+ "contract_md5": "ce7be0a26cc03fb9592cb0520c8a6ce1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:27",
+   "problem": "Non-blocking: q1.r1.u2 also builds a direct P_inf for the same null set, and E9R.u1 the same five factors. One shared projector module would serve them, and one of the two projectors could check the other.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:63",
+   "problem": "Non-blocking: Tried before could name the held OH2/OH3 (transport of SOAP's first moment) as the held items nearest to the staleness of m.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-032851_q1.r1.u3_audit_0929",
+ "head": "c674ed5",
+ "time": "2026-12-14T03:30:03",
+ "role": "closed"
+}
