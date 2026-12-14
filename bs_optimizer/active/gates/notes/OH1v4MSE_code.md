@@ -179,3 +179,16 @@ RUN: oh1v4mse_a3_s5 | ARMSET=v4 ARMI=3 YSEEDS=5 SPS=3.091 YLOSS=mse YCONMD5=fa27
 BENCH_TREE: a8d7697095071958036aa54d894c582c66a1a51c
 CODE: PASS
 SIGN gate=OH1v4MSE role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=fa272f218e0563c44ea6325b95e44c96 bench_tree=a8d7697095071958036aa54d894c582c66a1a51c runs=6654129e2dbb9da9e0252b99160ddcbe items=R-H1,R-H1b,R-H13
+
+## Re-sign at bench tree a5021b3c (fork of the code expert, job 20261214-012446_Tb_followup_b7ad)
+
+Checked `git diff a8d76970 HEAD:bs_optimizer/bench` against what run_oh1.sh loads (the gate's walk, listed in USES below; run_oh1.sh itself is unchanged).
+rootR.py and oh1.py: the rho_fix overflow-safe norms (per-order 2-norms kept unsquared, combined by ssq_safe), audited in RHOFIX_code.md and intended for these runs; equal to the earlier values to floating-point rounding where those were finite. So oh1v4mse_a1_s7, a2_s7, a3_s5 are not bitwise the code of the earlier s5/s6 runs.
+bso.py (D1 install 1d382e4, TF32POOL round 1): oh1.py uses make_pool, run_soap, sampled_vector, pi1_update, kurt; none changed (the change adds pool-hash and TF32 helpers, run_muon meta and main() logging).
+CPU import of bso, rootR, oh1 on the login node passed; no training or GPU run. A USES line is added so that bench installs that touch none of these files no longer void this sign.
+CODE verdict: PASS. This signs the code only; the knowledge note quotes knowledge/soap/FACTS.md, no longer at HEAD, which still refuses the runs.
+
+BENCH_TREE: a5021b3cf84dd4b74aa27a361efdecc190319507
+USES: a1s1a.py a1s1b_red.py a2_steps.py a3_summary.py analyze.py bso.py diag.py mse_gap_onestep.py mse_gap_sched.py mse_gap_sched_s5.json mse_gap_sched_s6.json muon_replay.py oh1.py oh1v4_summary.py rootR.py run_a1s1a.sh run_a1s1b_red.sh run_a2_steps.sh run_oh1.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py test_oh1.py validate_rootR.py yardstick_seq.py
+SIGN gate=OH1v4MSE role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=fa272f218e0563c44ea6325b95e44c96 bench_tree=a5021b3cf84dd4b74aa27a361efdecc190319507 runs=6654129e2dbb9da9e0252b99160ddcbe uses=cfff900f46d83de381422e18533199d5 items=R-H1,R-H1b,R-H13
+QUOTE: bs_optimizer/bench/bso.py | """M1: md5 of pool[0] (the input tokens), exactly as gpu_replay_test.py L33.

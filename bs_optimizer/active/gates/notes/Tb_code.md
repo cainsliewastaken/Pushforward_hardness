@@ -302,3 +302,15 @@ CODE: PASS
 SIGN gate=Tb role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=8d32940bed856ac2b553a5ff10d6c772 bench_tree=0983efa239feca045e5700d91b8cdfc4d882f5aa runs=84c7aa7d94f48ca4d8fa45262253671e uses=f7eea338e86444f66837d3c0acee94c9 items=R-H1,R-H1b,R-H6,R-H10,R-H13,R-H0p
 QUOTE: bs_optimizer/bench/run_tb.sh | wc_check_pin "$MUONPY" 94073fa1508c12445c0ffe369281d84b "muon.py (the pinned published file)"
 QUOTE: bs_optimizer/bench/tb_split.py | torch.backends.cuda.matmul.allow_tf32 = False                # a1s3_split.py:234 (analysis and draws TF32 off)
+
+## Re-sign at bench tree a5021b3c: bso.py changed by D1's install 1d382e4 (fork of the code expert, job 20261214-012446_Tb_followup_b7ad)
+
+Checked `git diff 0983efa2 HEAD:bs_optimizer/bench`. Of the USES files only bso.py changed (the others changed are not in USES: check_summaries.py d1_scale.py d4_onestep.py gate_check.py run_d1.sh run_d4.sh smoke_d4.sh).
+The bso.py change is TF32POOL round 1: new helpers pool_md5, tf32_flags, tf32_set, PoolMD5Mismatch, make_pool_at (none called by tb_split.py or the other Tb files); run_muon adds pool_md5 and tf32_flags to its saved-state meta; main() prints and stores them.
+tb_split.py calls bso.make_pool and bso.run_muon: make_pool is unchanged, and the two added meta fields only read the pool tensor and the backend flags (no random draw, no flag set, no weight touched). The replayed Muon steps are the audited ones. CPU import of bso, rootR, oh1 on the login node passed; no training or GPU run.
+CODE verdict: PASS. This signs the code only; the theory and knowledge notes of this task quote files no longer at HEAD (theory/ESTIMATORS.md, knowledge/muon/FACTS.md, knowledge/soap/FACTS.md), which still refuses the runs.
+
+BENCH_TREE: a5021b3cf84dd4b74aa27a361efdecc190319507
+USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a3_summary.py bso.py diag.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py oh1.py rootR.py run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_tb.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py validate_rootR.py wrap_common.sh yardstick_seq.py
+SIGN gate=Tb role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=8d32940bed856ac2b553a5ff10d6c772 bench_tree=a5021b3cf84dd4b74aa27a361efdecc190319507 runs=84c7aa7d94f48ca4d8fa45262253671e uses=f7eea338e86444f66837d3c0acee94c9 items=R-H1,R-H1b,R-H6,R-H10,R-H13,R-H0p
+QUOTE: bs_optimizer/bench/bso.py | """M1: md5 of pool[0] (the input tokens), exactly as gpu_replay_test.py L33.
