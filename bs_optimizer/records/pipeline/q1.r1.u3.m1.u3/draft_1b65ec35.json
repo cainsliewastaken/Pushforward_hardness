@@ -1,0 +1,47 @@
+{
+ "task": "q1.r1.u3.m1.u3",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md",
+ "decision": {
+  "next": "which why, if any, follows on delta_W: the gradient-norm history (trend carries), no cause passed on (scatter carries), or the path tasks q1.r1.u3.m1.m1 and m1.u2 with no new task (displacement profile carries)",
+  "precision": "delta_W split exactly into gradient-trend, gradient-scatter and displacement parts at calls 52 and 97; a part carries if it is more than half of delta_W; 1 seed",
+  "effort": "small",
+  "effort_why": "one new CPU script over two saved replay files and the parent's results.json; no replay, no GPU",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 16,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF112.md:12",
+    "bs_optimizer/knowledge/facts/DF112.md:14",
+    "bs_optimizer/knowledge/facts/DF112.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 18,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3m1u3_s6_cpu",
+   "command": "env CUDA_VISIBLE_DEVICES= shifter --image=nersc/pytorch:26.01.01 python -u q1r1u3m1u3_w.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --path /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6/results.json --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1u3/s6",
+   "minutes": 2,
+   "mem_mib": 2000,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-124350_q1.r1.u3.m1.u3_draft_e598",
+ "head": "95e894e9",
+ "time": "2026-12-14T12:50:14",
+ "role": "theory"
+}
