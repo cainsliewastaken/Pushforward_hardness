@@ -1,0 +1,13 @@
+{
+ "item": "s5c_smoke15_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU wrapper smoke of S5COMMON's replay and readout at cut sizes (GATE unset, runq and repro stubbed; exit 0, S5C SMOKE OK); the contract reads no value from it; its smoke states and readout files are not reusable products",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-054956_S5COMMON_fact_77b3",
+ "head": "2499cd4d",
+ "time": "2026-12-14T06:05:34",
+ "task": "S5COMMON"
+}
