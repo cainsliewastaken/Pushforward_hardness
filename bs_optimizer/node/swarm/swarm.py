@@ -213,7 +213,9 @@ def main(argv):
                     return refuse("start: %s unreachable or tmux failed (%s); prompt %s is used, run again with a new prompt"
                                   % (os.environ.get("SWARM_DISPATCH_HOST", "login05"), rc, n))
                 res = experts.startup_check(int(n))
-                out.append("DISPATCHER started; fresh experts queued for %s" % (res["made"] or "none"))
+                out.append("DISPATCHER started")
+                if res["made"]:
+                    out.append("EXPERTS: no expert yet, fresh build queued: %s" % ", ".join(res["made"]))
             else:
                 out.append("DISPATCHER already running")
             q = C.read_json(experts.qpath(), None)
@@ -221,8 +223,13 @@ def main(argv):
                 why = experts.answer(choices + [("rest", "new")], int(n))
                 if why:
                     return refuse("start: experts: %s" % why)
-                out.append("EXPERTS: %s" % ", ".join("%s=%s" % (r, v["choice"]) for r, v in sorted(
-                    (C.read_json(experts.qpath(), {}) or {}).get("answered", {}).items())))
+                ans = sorted((C.read_json(experts.qpath(), {}) or {}).get("answered", {}).items())
+                new = [r for r, v in ans if v["choice"] == "new"]
+                reuse = [r for r, v in ans if v["choice"] == "reuse"]
+                if new:
+                    out.append("EXPERTS: old expert replaced, fresh build queued: %s" % ", ".join(new))
+                if reuse:
+                    out.append("EXPERTS: old expert reused: %s" % ", ".join(reuse))
             if swarmd.mode() != "M5":
                 if not C.hook_was_seen("owner", O.caller_session()):
                     return refuse("start: hooks did not see this coordinator chat; nothing past the experts changed")
@@ -260,7 +267,10 @@ def main(argv):
             if cmd == "dispatcher-start":           # only once the dispatcher really started
                 import experts
                 res = experts.startup_check(int(n))
-                print("EXPERTS: fresh experts queued for %s; question posted for %s" % (res["made"] or "none", res["asked"] or "none"))
+                if res["made"]:
+                    print("EXPERTS: no expert yet, fresh build queued: %s" % ", ".join(res["made"]))
+                if res["asked"]:
+                    print("EXPERTS: old expert found, reuse or new asked in the owner queue: %s" % ", ".join(res["asked"]))
             return 0
     except O.BindError as e:
         return refuse("%s: %s" % (cmd, e))

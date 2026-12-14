@@ -310,7 +310,15 @@ def registered_sessions():
     for e in C.read_jsonl(C.p("jobs.jsonl")):
         if e.get("session_id"):
             reg.add(e["session_id"])
+    try:                    # owner-start sessions and coordinator chats (SW/owner/coordinators.txt) are registered
+        import owner
+        reg |= owner.owner_sessions()
+    except Exception:  # noqa: BLE001
+        pass
     return reg
+
+
+NULL_REDIR = re.compile(r"(\d*|&)>>?\s*(/dev/null\b|&\d+|&-)")   # as guard.py: 2>/dev/null, 2>&1, &>/dev/null write nothing
 
 
 def src_unregistered(s, seen):
@@ -340,7 +348,7 @@ def src_unregistered(s, seen):
                         v = str(inp.get(k, ""))
                         if c.get("name") in ("Write", "Edit", "NotebookEdit") and ("bs_optimizer/" in v or swp in v):
                             hit = v[:120]
-                        elif c.get("name") == "Bash" and re.search(r"(>|\bmv\b|\bcp\b|\brm\b|sed -i|git commit).*(bs_optimizer/|%s)" % re.escape(swp), v):
+                        elif c.get("name") == "Bash" and re.search(r"(>|\bmv\b|\bcp\b|\brm\b|sed -i|git commit).*(bs_optimizer/|%s)" % re.escape(swp), NULL_REDIR.sub(" ", v)):
                             hit = v[:120]
             if hit:
                 break

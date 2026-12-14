@@ -111,6 +111,13 @@ _, st, jj = Q.find(j2["id"])
 T.ok(st == "pending" and jj["not_before"] > C.now() + 3000 and jj["attempts"] == 0, "usage_limit requeued +60 min (%s)" % st)
 T.ok(D.usage_paused(), "account paused on usage limit")
 os.unlink(C.p("usage_pause.json")); Q.move(jj, "pending", "failed", "test cleanup", result={"state": "x"})
+# 2b. 2026-12-13: a successful result whose JSON carries 'credential_expires_at' / 'fallback_credit' is not a usage limit
+okres = {"type": "result", "subtype": "success", "is_error": False, "result": "done", "fallback_credit": None,
+         "credential_expires_at": "2026-12-29T09:23:45Z"}
+T.ok(not D.job_usage_limited(0, json.dumps(okres), "", okres), "success JSON with 'credit' key names is not a usage limit")
+bad = {"type": "result", "subtype": "error", "is_error": True, "result": "Claude AI usage limit reached"}
+T.ok(D.job_usage_limited(1, json.dumps(bad), "", bad), "an error result naming a usage limit is one")
+T.ok(D.job_usage_limited(1, "", "You are out of usage credits", None), "stderr naming a usage limit with no JSON is one")
 # 3. crash: 2 retries then failed + owner item + debt line
 plan([{"match": "Housekeeping c1", "raw": "", "stderr": "Traceback boom", "exit": 1}])
 j3 = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/c1.md"], item="c1")

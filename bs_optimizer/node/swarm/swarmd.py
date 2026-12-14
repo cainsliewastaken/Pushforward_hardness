@@ -282,6 +282,19 @@ def usage_limited(txt):
     return any(pat in t for pat in C.limits()["USAGE_LIMIT_PATTERNS"])
 
 
+def job_usage_limited(rc, raw, err, res):
+    """A usage limit, judged only on a job that did not succeed.  A successful result's JSON always carries key names
+    such as credential_expires_at and fallback_credit, so the raw JSON is never scanned when it parses: only stderr
+    and the result text are (2026-12-13: every expert_init that succeeded was requeued as usage_limit on 'credit')."""
+    if isinstance(res, dict):
+        if rc == 0 and not res.get("is_error") and res.get("subtype") == "success":
+            return False
+        if res.get("api_error_status") == 429:
+            return True
+        return usage_limited(err + "\n" + str(res.get("subtype", "")) + " " + str(res.get("result", "")))
+    return usage_limited(raw + "\n" + err)
+
+
 def post_job_diff(job, others_write):
     """Changes outside the job's write set (and other running jobs' write sets) since the job started: reverted."""
     idx = C.read_json(C.p("out", job["id"] + ".snapidx"), {}) or {}
@@ -490,8 +503,7 @@ def reap(job, others_write):
     rc, raw, err, res = read_result(job)
     cost = cost_of(res)
     text = res.get("result", "") if isinstance(res, dict) else ""
-    blob = raw + "\n" + err
-    if usage_limited(blob) or (isinstance(res, dict) and usage_limited(str(res.get("subtype", "")) + " " + text)):
+    if job_usage_limited(rc, raw, err, res):
         post_job_diff(job, others_write)
         return finish(job, "usage_limit", "usage limit: " + (err or text)[-200:], cost)
     viol = post_job_diff(job, others_write)
@@ -542,7 +554,7 @@ def reap_batch(lead, mem, others_write):
     cost = cost_of(res)
     text = res.get("result", "") if isinstance(res, dict) else ""
     os.unlink(C.p("batches", lead["id"] + ".json"))
-    if usage_limited(raw + "\n" + err):
+    if job_usage_limited(rc, raw, err, res):
         post_job_diff(union, others_write)
         for j in allj:
             finish(j, "usage_limit", "usage limit (batch %s)" % lead["id"], cost if j is lead else {"batch": lead["id"]})
