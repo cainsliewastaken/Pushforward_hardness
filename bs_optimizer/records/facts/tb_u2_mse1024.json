@@ -1,0 +1,79 @@
+{
+ "item": "tb_u2_mse1024",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF114",
+   "values": [
+    {
+     "name": "loss_D",
+     "value": "10.9907",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse1024.log:11"
+    },
+    {
+     "name": "delta_H_mu_k64",
+     "value": "3.617760e+00",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse1024.log:13"
+    },
+    {
+     "name": "delta_H_mu_k250",
+     "value": "3.809512e+00",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse1024.log:15"
+    },
+    {
+     "name": "rho50_H_mu_k250",
+     "value": "1.520e-02",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse1024.log:15"
+    },
+    {
+     "name": "delta_H_a_k64",
+     "value": "2.790170e+00",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse1024.log:18"
+    },
+    {
+     "name": "delta_H_a_k250",
+     "value": "2.959538e+00",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse1024.log:20"
+    },
+    {
+     "name": "rho50_H_a_k250",
+     "value": "1.725e-02",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse1024.log:20"
+    },
+    {
+     "name": "q_mu_1024",
+     "value": "0.00473",
+     "source": "bs_optimizer/knowledge/facts/DF114.md:16"
+    },
+    {
+     "name": "q_a_1024",
+     "value": "0.00379",
+     "source": "bs_optimizer/knowledge/facts/DF114.md:16"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "At state 150, why does the block-restricted order-1 decrease at k = 250 fall by 8.14x (Muon group) and 6.36x (aux group) from N = 64 to N = 1024 on CE, but only by 1.87x and 1.59x on MSE, while rho50 rises by 2.55x and 1.10x on CE and by 4.48x and 4.63x on MSE?",
+   "cover": "partial",
+   "task": "Tb.u2.u3",
+   "uncovered": "Tb.u2.u3 reads the CE dependence. Its items 1-2 give only the sign, in expectation, for the converged value; they give no factor and were not tested. The MSE ratios appear only in its knowledge audit note (K1). Why CE's factor is several times MSE's is not derived or tested. One draw of D per size, 1 seed, one state per loss. No decision reads it.",
+   "opened": "Tb.u2.u3.u1"
+  },
+  {
+   "question": "Why does CE's rho50 stay far below MSE's at N = 1024 (q = 0.00473 Muon group, 0.00379 aux group), with CE's arm H still unconverged at 250 iterations where MSE's is close to converged?",
+   "cover": "partial",
+   "task": "Tb.u2.u2",
+   "uncovered": "Tb.u2.u2 split q from the N = 64 output only and ran no test. DF114 applies the same identity at N = 1024: the theta_max ratio carries the Muon group, and H plus theta_max carry the aux group. Still open: why the CE pair's largest Ritz value is larger (trained weights or CE's inputs, so loss against trajectory), and why H lowers the aux group's theta50. No decision reads it.",
+   "opened": "Tb.u2.u2.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-120508_Tb.u2_fact_b0f1",
+ "head": "1f0cd894",
+ "time": "2026-12-14T12:53:28",
+ "task": "Tb.u2"
+}
