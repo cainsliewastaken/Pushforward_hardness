@@ -1,0 +1,113 @@
+{
+ "item": "d4m1u1_split",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF87",
+   "values": [
+    {
+     "name": "g_u_k150",
+     "value": "0.32948",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:144"
+    },
+    {
+     "name": "g_u_over_gbar_k150",
+     "value": "1.58838",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:144"
+    },
+    {
+     "name": "g_u_over_gbar_k550",
+     "value": "7.51583",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:168"
+    },
+    {
+     "name": "h_over_n_k150",
+     "value": "-0.178665",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:144"
+    },
+    {
+     "name": "h_over_n_k550",
+     "value": "-0.500937",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:168"
+    },
+    {
+     "name": "F_len_k150",
+     "value": "11.4909",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:146"
+    },
+    {
+     "name": "F_len_k550",
+     "value": "128.118",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:170"
+    },
+    {
+     "name": "F_cross_k150",
+     "value": "0.245435",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:148"
+    },
+    {
+     "name": "F_cross_k550",
+     "value": "0.261442",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:172"
+    },
+    {
+     "name": "F_batch_change_ln_k150_550",
+     "value": "-0.878162",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:185"
+    },
+    {
+     "name": "smallest_needed_set",
+     "value": "{F_len, F_cross, F_batch}",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:181"
+    },
+    {
+     "name": "dln_len",
+     "value": "2.411392372",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:186"
+    },
+    {
+     "name": "len_lead",
+     "value": "2.196105508",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4m1u1_split.log:187"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why is the block-diagonal M only about a quarter of the full M (F_cross 0.245-0.268 at all four CE states), so that cross-tensor blocks alone put a per-tensor gain reading out by about a factor of 4?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The cause is not derived. D4MSE.m1.u1 reports F_cross on both losses (0.19-0.22 on squared error) and concludes the blocks cannot be dropped, but does not say why they have this size.",
+   "opened": "D4.m1.u1.u1"
+  },
+  {
+   "question": "Why does F_batch (the 64-batch mean against D) fall from 0.808 at k = 150 to 0.336 at k = 550, keeping it in every smallest needed set?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Neither the fall nor how much of it is D-side draw noise (not in the SE) has been read or derived.",
+   "opened": "D4.m1.u1.u2"
+  },
+  {
+   "question": "Why does |h/n| at SOAP's scale c grow from 0.18 to 0.50 over the states?",
+   "cover": "partial",
+   "task": "D4.m1",
+   "uncovered": "D4.m1 tests whether E[x - m^- | past] != 0 accounts for h and for the weighted arm's loss, in steps at c*. It does not test why |h/n| grows with k at c.",
+   "opened": "D4.m1.u2"
+  },
+  {
+   "question": "F_len's growth is mostly SOAP's falling rate (by arithmetic, ln of the c ratio is 2.197 of 2.411), but why is the innovation length ratio u/M_bd about 0.22-0.27, which leaves c 11 to 128 times shorter than the Gauss-Newton length on the innovation?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The level of u/(c M_bd) at a state is not derived. D4MSE.m1.u1 records the related u/M_f against c* as open and covered by no run.",
+   "opened": "D4.m1.u1.u3"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-055727_D4.m1.u1_fact_4a8e",
+ "head": "14ae50ef",
+ "time": "2026-12-14T06:45:26",
+ "task": "D4.m1.u1"
+}
