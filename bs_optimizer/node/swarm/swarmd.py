@@ -219,6 +219,58 @@ def dirty_snapshot(job):
     return snap
 
 
+def committed_since(f, t0):
+    """True if a commit after t0 touched f (then HEAD, not a job-start copy, is its right state)."""
+    ct = C.git("log", "-1", "--format=%ct", "--", f, check=False).strip()
+    return ct.isdigit() and int(ct) > t0
+
+
+def clean_orphans(job, running_write):
+    """2026-12-13: a dirty write path that no running job writes is an orphan (a reverted or refused job's leftover,
+    or an old session's): it is copied to SW/quarantine/orphan-<job>/ and restored to HEAD (an untracked file is
+    removed), so the job can launch instead of being held for ever.  Returns the paths cleaned."""
+    rp = [w for w in job["write"] if w.startswith("bs_optimizer/")]
+    if not rp:
+        return []
+    por = C.git("status", "--porcelain", "-uall", "--", *rp, check=False)
+    done = []
+    for l in por.split("\n"):
+        if len(l) <= 3:
+            continue
+        st, f = l[:2], l[3:].split(" -> ")[-1]
+        if any(f == w or (w.endswith("/") and f.startswith(w)) for w in running_write):
+            continue
+        fp = os.path.join(C.repo(), f)
+        q = C.p("quarantine", "orphan-" + job["id"])
+        os.makedirs(q, exist_ok=True)
+        if os.path.isfile(fp):
+            shutil.copy2(fp, os.path.join(q, f.replace("/", "__")))
+        if st == "??":
+            os.unlink(fp)
+        else:
+            C.git("checkout", "--", f, check=False)
+        done.append(f)
+    if done:
+        C.alarm("swarmd", "orphan dirty paths of %s cleaned (copies in quarantine/orphan-%s): %s" % (job["id"], job["id"], done[:5]))
+    return done
+
+
+def release_held_dirty():
+    """Held 'write path dirty' jobs go back to pending once no running job writes their dirty paths (the launch loop
+    then cleans the orphans).  Jobs created before the owner banned the old experts are not released: they were made
+    for those experts' work and wait for the owner (2026-12-13)."""
+    ban = (C.read_json(C.p("experts_banned.json"), {}) or {}).get("time") or 0
+    running = [w for r in Q.jobs(None, "running") for w in r.get("write", [])]
+    for j in Q.jobs(None, "held"):
+        if (j.get("result") or {}).get("reason") != "write path dirty" or j.get("created", 0) <= ban:
+            continue
+        rp = [w for w in j["write"] if w.startswith("bs_optimizer/")]
+        if any(w == r or w.startswith(r) or r.startswith(w) for w in rp for r in running if r.endswith("/") or w.endswith("/")) or \
+                any(w in running for w in rp):
+            continue
+        Q.move(j, "held", "pending", "released: its dirty paths have no running writer; cleaned at launch")
+
+
 def write_paths_clean(job):
     rp = [w for w in job["write"] if w.startswith("bs_optimizer/")]
     if not rp:
@@ -342,8 +394,10 @@ def post_job_diff(job, others_write):
         os.makedirs(q, exist_ok=True)
         if cur:
             shutil.copy2(fp, os.path.join(q, f.replace("/", "__")))
-        if f in snap:
+        if f in snap and not committed_since(f, t0):
             shutil.copy2(C.p("out", job["id"] + ".snap", snap[f]), fp)
+        elif f in snap:
+            C.git("checkout", "--", f, check=False)      # committed since the job started: HEAD is right
         elif st == "??":
             os.unlink(fp)
         else:
@@ -351,7 +405,7 @@ def post_job_diff(job, others_write):
     # tracked files that were dirty before and are now clean (job reverted another chat's edit): restore
     for f, h in snap.items():
         fp = os.path.join(C.repo(), f)
-        if not ok_path(f) and (not os.path.isfile(fp) or C.md5_file(fp) != h) and f not in viol:
+        if not ok_path(f) and (not os.path.isfile(fp) or C.md5_file(fp) != h) and f not in viol and not committed_since(f, t0):
             viol.append(f)
             shutil.copy2(C.p("out", job["id"] + ".snap", h), fp)
     # held/ is scratch outside the repo; it is no longer walked after each job (2026-12-13)
@@ -915,12 +969,15 @@ def cycle(n=0):
     except Exception as e:  # noqa: BLE001
         C.alarm("swarmd", "d28 scan: %r" % e)
     ensure_updates()
+    release_held_dirty()
     for job, sid in runnable(Q.jobs(None, "pending")):
         if sid is None:
             run_script(job)
             continue
         if not fork_allowed(job):
             continue
+        if not write_paths_clean(job):
+            clean_orphans(job, [w for r in Q.jobs(None, "running") for w in r.get("write", [])])
         if not write_paths_clean(job):
             C.alarm("swarmd", "launch of %s refused: a write path differs from HEAD" % job["id"])
             Q.move(job, "pending", "held", "write path differs from HEAD", result={"state": "held", "reason": "write path dirty"})
