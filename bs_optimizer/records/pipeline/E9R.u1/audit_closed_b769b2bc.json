@@ -1,0 +1,26 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "b769b2bc8c5b06dbe02628ce8fc04f1e",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:8",
+   "problem": "End state (d) 'no gap if \u0394_k < 0.1 at either state' also fires when the gap is present at one state and not the other (e.g. \u0394_150=0.55, \u0394_500=0.05) and when it is large and reversed (e.g. \u0394=-0.5). L5 then records 'no gap once the real batch gradient is used' and re-records DF66's gap as a product of its stand-in g, which is false for those inputs and drops an open difference. Minimal fix, no new run: (d) requires |\u0394_k| < 0.1 at both states; a gap at one state only, or of opposite sign at the two, gets its own printed end state that keeps the why open and names the state(s); a reversed gap at both states is printed as reversed.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:33",
+   "problem": "'the difference of the two \u03bb ... is not known' is out of date against the debug \u03bb_SOAP reading cited at L54, and DF20's repro_r22 states (gB and SOAP state at k=150 and 500) are still not listed as reused (L13).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:67",
+   "problem": "Lookups still has no movement-history line and no line for the produced fact, run row and planned assets (WORKER_GUIDE \u00a74).",
+   "must": false
+  }
+ ],
+ "job": "20261214-025047_E9R.u1_audit_0baa",
+ "head": "e53940b",
+ "time": "2026-12-14T02:52:58",
+ "role": "closed"
+}
