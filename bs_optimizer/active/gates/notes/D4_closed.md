@@ -195,3 +195,42 @@ W-1 and W-2 of the rev 2.7 section above stand (Lookups does not name S5COMMON; 
 DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | Run specs (in run order; each command runs in bs_optimizer/bench/ through node/swarm/run_task.py)
 VERDICT: PASS
+
+# D4 rev 2.8 (file name kept; md5 c1c77993d0fbb6e14c9ea96851dbfaef) — closed dispatcher fork (job 20261214-003003_D4_audit_adf0), closed row, 2026-12-14
+RULES_AT: 7554a52 (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md
+
+## What changed since the text I passed (678a98da, 0d7947c)
+`git diff 0d7947c af3db7d` on the contract: L1, L3, L7, L12, L20, L22, L30, L33, L39, L50 and the CHANGES (rev 2.8) section. One structural change (theory's S-D4): D_X's linear term is n + h (THEORY.md Theorem 4.13(1)), with h and the variants without h and with leave-one-out h printed. Gains, arms, thresholds, states and runs are unchanged. The old version is in git (0d7947c).
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim lines as quoted in the rev 2 section above)
+L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level": obeyed; no such input, no step is called inside R.
+L21 "no partial sum is a result": obeyed; Φ₁ is a labelled order-1 truncation, checked on the real loss.
+L22 "the kernel is the one at the end of the step": kernel at θ, labelled truncation.
+L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels.": obeyed; the delete-one jackknife is law-free; one gain per tensor, labelled a design choice.
+L189 "The per-mode form of the expected residual for cross-entropy.": no per-mode claim.
+L191 "Anything about more than one step or about the final loss.": one step at replayed states only.
+
+## R-H0p (whole contract): PASS
+The rule still reads one-step real-loss decreases of two stand-in gains at SOAP's operator and a common scale. D_X is now described as the g-dependent part of Φ₁ at the replayed state, and the text says A3's target is not its maximiser there (h ≠ 0), which matches Theorem 4.13(3). Stage 2 stays held; neither branch closes anything.
+
+## R-H0c (has it been done before?): NOT_DONE_BEFORE
+done.txt has no d4_smoke_cpu_r26 or d4_onestep_ce_r26 line; bso_D4/ holds only repro_r22 and onestep_r22 (stopped before any arm, DF21). No fact holds h or the A3 against A2 contrast; DF55 and DF56 are training runs. closed/INDEX.md and closed/SUMMARY.md have no D4 line. s5c_readout13_ce_s5 is still exit=6.
+
+## Row
+R-H9 PASS: no closure in either branch.
+R-H14 PASS: rev 2.8 answers a new theory finding (S-D4); no move.
+R-H5 PASS: the change from 678a98da is stated (CHANGES rev 2.8); Lookups is present and now names Lemma 4.11 and Theorem 4.13; repro_r22 reused.
+R-H1 PASS: h_i and h[v] in L7/L20 match Theorem 4.13(1); Πm⁻ = x − Πx̃ follows from Lemma 4.11. Holding h at full data in D_X(−j) differs from theory's S-D4 text; it is disclosed (CHANGES item 2), the other version is printed, and it is left to theory's delta check.
+R-H3 PASS: order 1, R dropped, kernel at θ, one gain per tensor, first order in SD, all labelled.
+R-H4 PASS: published SOAP at its tuned CE rate; no per-flop or bar claim.
+R-H11 PASS: 1 seed, CE, preliminary.
+
+## Wording (never blocks)
+W-1 and W-2 of the rev 2.7 section stand (Lookups does not name S5COMMON; the stage-2 hold condition is worded against a BESTGAIN report since followed by DF29).
+W-3: L33 "never login05" is stale: CHARTER now excludes no login node by name.
+
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | gains, arms, thresholds and runs unchanged
+QUOTE: bs_optimizer/theory/THEORY.md | At one realised state $M^{-1}n/c$ (with the realised $\tilde x\tilde x^\top$ for $\mathbf P$) is **not** the maximiser
+VERDICT: PASS
