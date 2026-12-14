@@ -92,3 +92,23 @@ SIGN gate=Tb role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract
 
 Format-only addition by knowledge_admin:km2 at the coordinator's request (term 2, 2026-11-30): the task's decision text, verbatim from the contract, so the gate finds it in this note; no verdict is changed and the signed lines above are the retired km's, committed before its retirement.
 DECISION: whether a design task is opened to give the non-matrix tensors (embedding, head, LayerNorm) their own rule in our design (OH1 v4 and later apply one per-tensor rule to all tensors), or R8's step-level part is answered provisionally with one rule kept (1 seed, preliminary: a fact with caveats, not a closure, R-H9).
+
+## Re-check against the reorganized knowledge files (2026-12-14, job 20261214-012447_Tb_followup_b508)
+Written and signed by a dispatcher fork of the knowledge expert, under the signing name of this note's earlier rounds. HEAD 6b9dfda; contract rev 2.2 unchanged (md5 8d32940bed856ac2b553a5ff10d6c772). No earlier line is changed.
+RULINGS: as round 1 above (BEST_STEP L191, L24, L21, L9/L19; owner "no bar" and no rankings); contract unchanged, all obeyed.
+The files quoted in round 1, knowledge/muon/FACTS.md and knowledge/soap/FACTS.md, are no longer committed. Their facts are now knowledge/facts/MF1.md, MF3.md and F17.md.
+- R-H0p (whole contract): PASS, contract unchanged.
+- R-H0b stays PARTLY_MEASURED. INDEX.md and ASSETS.md read whole. The motivating end-loss rate dependence is measured (MF1) and the tuned pair is settled (MF3), so the contract's MF3 wait is over. The one new Tb measurement is DF28, a CE smoke at smoke sizes that says itself it answers neither T-b's decision nor R8; the per-group split at full size is not measured (ASSETS.md planned rows tb_ce, tb_mse; no such run folder in $SCRATCH/hn_logs/bso_Tb/).
+- R-H0b+: N/A, as before (no design estimator with a measured counterpart). DF28 reports both restricted rays unconverged at smoke size; that is carried to the real runs' residual readout, not a knowledge-row fail.
+- R-H2, R-H11, R-H12: PASS (stand-in, truncation and preliminary labels unchanged; DF28 names its run folder and commit).
+- R-H14: PASS (running the signed task; no move). R-H15: PASS (MF1 carries COVER-CHECKED lines naming Tb rev 2.2 for the one-step part and a REQUESTED file for the end-loss part). R-S1: PASS. R-S2: PASS (K1 fixed in rev 2; F17 still states that one-step readings do not predict end-loss effects).
+- Open, not blocking this row: DF28's G1 (if dec(d) at s = 1 is not resolved above zero at full size, the share map can only give outcome (c)) is for active and theory.
+VERDICT: PASS (knowledge row, unchanged).
+
+QUOTE: bs_optimizer/knowledge/facts/MF1.md | **Not tuned:** the aux rate moves the end loss far more than lr_M.
+QUOTE: bs_optimizer/knowledge/facts/F17.md | one-step additive estimates don't predict end-loss effects, not even the sign.
+QUOTE: bs_optimizer/knowledge/facts/DF28.md | Smoke numbers at smoke sizes (N 64, NA 64, NF 128, smoke=True), not a T-b measurement
+R-H0b: PARTLY_MEASURED
+SIGN gate=Tb role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0b
+ROW: PASS
+SIGN gate=Tb role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-H15,R-S1,R-S2

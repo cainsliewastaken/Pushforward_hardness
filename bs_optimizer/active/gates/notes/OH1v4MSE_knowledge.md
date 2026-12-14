@@ -84,3 +84,25 @@ FLAG: (to theory and active admins) The pre-run check was not acted on. bso_OH1_
 FLAG: (to the theory admin, R-H2b) The run's own printed THEORY CHECKS miss their printed predictions. The corrected-estimator bias against the long-window reference is −0.02395 / −0.03754 (s5, k ≤ 100 / 100–300) and −0.0648 / −0.05443 (s6), against "< 1e-3". The clip bias bound at s5, k ≤ 100 is 0.06684, against 0.002–0.04.
 FLAG: (to theory and active admins, R-H7) The paired result is summary verdict (c), "a finding to explain": arm 1 lies above arm 2 by 7.36 / 6.69 at two seeds, and the summary's paired SE is 0.34 (1 dof). Nothing new should be built on ppool for MSE before it is explained. Whether a1_s7, a2_s7 and a3_s5 still run is the active master's call (the theory note at line 160 says they add no decision value).
 RUNS: oh1v4mse_a1_s5 oh1v4mse_a1_s6 oh1v4mse_a2_s5 oh1v4mse_a2_s6 ROWS WRITTEN SIGN by=knowledge_admin:km2
+
+
+## Re-check against the reorganized knowledge files (2026-12-14, job 20261214-012447_Tb_followup_b508)
+Written and signed by a dispatcher fork of the knowledge expert, under the signing name of rounds 1 and 2. HEAD 6b9dfda; contract rev 2 unchanged (md5 fa272f218e0563c44ea6325b95e44c96). No earlier line is changed.
+RULINGS: as rounds 1 and 2 (BEST_STEP L9, L40, L191); contract unchanged, all obeyed.
+The file quoted in rounds 1 and 2, knowledge/soap/FACTS.md, is no longer committed. Its facts are now knowledge/facts/F17.md, F1c.md, F15.md and F21.md.
+- R-H0p (whole contract): PASS, contract unchanged.
+- R-H0b (the three signed runs not yet run: oh1v4mse_a1_s7, a2_s7, a3_s5): PARTLY_MEASURED stands. INDEX.md and ASSETS.md read whole. Seeds 5 and 6 of arms 1 and 2 are measured (DF39); arm 1 and arm 2 at seed 7 and arm 3 (per-step pool) on MSE are not (ASSETS.md planned rows; no json or log for them in $SCRATCH/hn_logs/bso_OH1_v4_mse/). DF46 is a per-step pooled gain on CE, another loss and design version. MSEgap (DF24, DF26) reuses seed 5 and does not replace these runs.
+- What they can add: a1_s7 and a2_s7 take DF39 from two seeds to three; a3_s5 is the only MSE reading of the per-step pool. The theory note (L159-L160) says a3_s5 bears on the diagnosis and the seed-7 pair adds no decision value; the owner approved all three, so that call is not this row's.
+- R-H0b+: PASS (the content-hash disjointness check of rev 2 was applied in the runs already made: the run ledger above records 0 overlap and logged hash lists).
+- R-H2, R-H11, R-H12: PASS (estimate, cap-set and preliminary labels unchanged; DF39 names run folder and commit).
+- R-H14: PASS (signed lines of the same task; no move). R-H15: PASS (DF39 carries COVER-CHECKED lines for the missed labels, each with a REQUESTED file). R-S1: PASS. R-S2: PASS.
+- The run-ledger flag that nothing new be built on ppool for MSE before the gap is explained still applies to new designs; DF26 explains only that the gain's level carries the gap (seed 5).
+VERDICT: PASS (knowledge row, unchanged).
+
+QUOTE: bs_optimizer/knowledge/facts/DF39.md | MSE; seeds 5, 6, one run per (arm, seed); **preliminary** (2 seeds).
+QUOTE: bs_optimizer/knowledge/facts/F17.md | CE, rate 0.025; seeds 5, 7 admissible, **seed 6 not admissible**
+QUOTE: bs_optimizer/knowledge/facts/F1c.md | MSE fails abruptly and seed-dependently above about 0.02
+R-H0b: PARTLY_MEASURED
+SIGN gate=OH1v4MSE role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:k5 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0b
+ROW: PASS
+SIGN gate=OH1v4MSE role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 contract_md5=fa272f218e0563c44ea6325b95e44c96 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-H15,R-S1,R-S2
