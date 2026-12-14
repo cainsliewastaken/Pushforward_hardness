@@ -561,3 +561,26 @@ QUOTE: bs_optimizer/bench/q1r1u2u1_exch.py | if not bool(torch.isfinite(dec).all
 2. bench/run_q1r1u2u1.sh:27: WC_CONTRACT is a theory/inbox path whose md5 is part of the start/end provenance comparison; a merge that moves the file during the run ends it with PROVENANCE CHANGED (exit 5), no OK marker. The run is minutes long.
 
 CODE: PASS
+
+## Range 3095a9140ca2..5902848c456a, code expert fork, job 20261214-111642_NONE_bench_review_484b
+
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md | A state counts toward (A) or (B) only where all four readings agree; otherwise the state reads (C).
+QUOTE: bs_optimizer/bench/d6_onestep.py | REPLAY_OK = {"3798cd92db19f40ff355d1a233ea1d10"}    # the d6_onestep.py md5 that wrote the rev 4.6 replay states (read, not rerun)
+
+### Checked
+- Range: diff md5 90ecb1524f91ad5cad3070ffe3961049, d6_onestep.py and run_d6.sh only (install 41b87ec6, D6 code_r50). Installed md5s 96a505e7 and 142656cc equal the held/D6/code_r50 files passed in D6_code.md; wrap_common.sh is unchanged (7cf5f346); the contract is rev 4.8, md5 c82b7b98, as pinned.
+- D6 against rev 4.8: TEST outcomes T1/T2/T3, D seed 31003 split in halves, the signed two-sided capped step, Z^A, Z^B, the dec_a precondition, the four readings, the guard at 90/95/99%, routing and pass markers agree with the contract and the tm5 ruling.
+- Importer of the changed script: s5c_readout.py uses K, KR, LR, replay, transport; only replay's two INVESTIGATE exits changed (1 to 8), which run_s5c.sh passes through as 8.
+- Run here (login CPU, 4 threads, wrapper smoke, outputs in $SCRATCH/hn_logs/held/bench_review_484b/): test on the real replay states: ETAD TEST DONE outcome=T2, D6 TEST OK, exit 0; onestep: ONESTEP DONE, BRANCH CE, D6 OK, exit 0; a smoke hook without the smoke switch: ABORT exit 3, no directory made. Cut sizes: no value is read. bash -n and an ast parse pass.
+- Refusals before any write: all wc_refuse calls and the GPU memory check precede wc_begin. Non-finite values: arm, scale, g_D, TEST and scored-loss checks exit 8 and the wrapper passes 8 through.
+
+### Findings (none a must)
+1. bench/run_s5c.sh:50 and bench/s5c_readout.py:491: both require the installed d6_onestep.py to be the replay's writer (3798cd92; now 96a505e7), so reusing the bso_S5C replay now refuses (before any write in the wrapper). s5c_readout15_ce_s5 ended before this install. A rerun, or new code calling load_states on those states, needs the writer md5 pinned as d6_onestep.py REPLAY_OK does.
+2. bench/d6_onestep.py:699: the contract names the shadow draws among the sets D is disjoint from and an overlap print; the code checks F, G~ and the scored batches, not the shadow draws, and prints only on failure.
+3. bench/d6_onestep.py:780: ZTEST prints dec_a, Z^A, Z^B but not the gain with its SE, which the theory prediction for rev 4.8 reads; it follows from the three saved SEs in onestep.json.
+4. bench/d6_onestep.py:734: the self-projection eta* readout prints nan when u^T G u is not positive, with no INVESTIGATE under T2; never read by the branch.
+5. bench/d6_onestep.py:683: rev 4.6's readouts rho_T, "depends on T", the gain medians and the b09 guard are no longer printed (contract: "all else unchanged"); the rev 4.6 run holds them and no branch reads them.
+
+CODE: PASS
