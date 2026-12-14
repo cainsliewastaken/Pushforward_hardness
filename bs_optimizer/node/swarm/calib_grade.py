@@ -56,6 +56,42 @@ def line_set(s):
     return out
 
 
+LABEL = re.compile(r"^L(\d+):")
+ITEM = re.compile(r"^\s*(#|[-*] |\d+[.)] )")
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+
+
+def cited_numbers(path, line):
+    """The key-line numbers a citation of <path>:<line> stands for (layout only, never the words):
+    in a fixture whose lines carry their original contract's labels ('L8: ...'), the label of the cited line's item;
+    otherwise every line of the cited line's item (a bullet or paragraph with its continuation lines), since a key
+    names an item by its first line."""
+    p = path if os.path.isabs(path) else os.path.join(REPO, path)
+    if not os.path.exists(p):         # a bare or shortened name: the one calibration file with that name
+        hits = [os.path.join(d, f) for d, _, fs in os.walk(os.path.join(REPO, "bs_optimizer", "audit_calibration"))
+                for f in fs if f == os.path.basename(path)]
+        p = hits[0] if len(hits) == 1 else p
+    try:
+        ls = open(p, encoding="utf-8", errors="replace").read().split("\n")
+    except OSError:
+        return {line}
+    if not 1 <= line <= len(ls):
+        return {line}
+    if any(LABEL.match(l) for l in ls):
+        for i in range(line - 1, -1, -1):
+            m = LABEL.match(ls[i])
+            if m:
+                return {int(m.group(1)), line}
+        return {line}
+    a = line - 1
+    while a > 0 and ls[a].strip() and not ITEM.match(ls[a]) and ls[a - 1].strip():
+        a -= 1
+    b = line - 1
+    while b + 1 < len(ls) and ls[b + 1].strip() and not ITEM.match(ls[b + 1]):
+        b += 1
+    return set(range(a + 1, b + 2))
+
+
 def answers(relay_text):
     """{(case, part): answer}; bad blocks are reported, never guessed."""
     got, bad = {}, []
@@ -87,8 +123,9 @@ def grade(row, a):
         hit = []
         for f in a.get("findings") or []:
             m = SRC_LINE.search(str(f.get("source", ""))) if isinstance(f, dict) else None
-            if m and f.get("must") and int(m.group(1)) in kl:
-                hit.append(int(m.group(1)))
+            if m and f.get("must"):
+                got = cited_numbers(str(f["source"])[:m.start()].strip(), int(m.group(1))) & kl
+                hit.extend(got)
         if not hit:
             return "MISS", "verdict right; keyed line not named (key line(s) %s; no must finding there)" % row["key_lines"]
         return "MATCH", "%s; keyed line %s" % (v, ",".join(map(str, sorted(set(hit)))))
@@ -114,14 +151,14 @@ def main(argv):
         nm += st == "MATCH"
         print("%-9s %-8s %s" % (case + ("-" + part if part != "-" else ""), st, why))
     total = len(rows)
-    print("TOTAL items: %d MATCH / %d counted (MISS %d)" % (nm, total, total - nm))
+    print("TOTAL items=%d MATCH / %d counted (MISS %d)" % (nm, total, total - nm))
     if not got:
-        print("DECISION: FAIL (no record answers)")
+        print("DECISION=FAIL (no record answers)")
         return 1
     if nm == total:
-        print("DECISION: PASS")
+        print("DECISION=PASS")
         return 0
-    print("DECISION: REVIEW (misses go to the owner)")
+    print("DECISION=REVIEW (misses go to the owner)")
     return 2
 
 

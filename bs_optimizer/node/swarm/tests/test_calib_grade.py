@@ -32,11 +32,11 @@ good = [{"case": "PC1", "verdict": "block", "findings": f8}, {"case": "PC4", "ve
         {"case": "PS2", "part": "A", "verdict": "block", "findings": [{"source": "f.md:34", "problem": "p", "must": True}]},
         {"case": "PC11", "verdict": "owner_question", "findings": []}]
 rc, out = run(blk(good[:2]) + blk(good[2:]))
-T.ok(rc == 0 and "DECISION: PASS" in out and "TOTAL items: 5 MATCH / 5" in out, "all keyed items match across two record blocks; retired and other-role rows not counted (%s)" % out)
+T.ok(rc == 0 and "DECISION=PASS" in out and "TOTAL items=5 MATCH / 5" in out, "all keyed items match across two record blocks; retired and other-role rows not counted (%s)" % out)
 T.ok("R-H14" not in out, "the 'required' keyword column is not read: the verdict and keyed line decide")
 bad = [dict(good[0], findings=[dict(f8[0], source="x.md:9")]), dict(good[1], verdict="block", findings=f8), dict(good[2], verdict="pass", findings=[])] + good[3:]
 rc, out = run(blk(bad))
-T.ok(rc == 2 and "DECISION: REVIEW" in out, "misses: REVIEW for the owner")
+T.ok(rc == 2 and "DECISION=REVIEW" in out, "misses: REVIEW for the owner")
 T.ok("keyed line not named" in out and "control over-blocked" in out and "verdict pass; key expects block" in out, "keyed line by number, over-blocked control, wrong verdict (%s)" % out)
 rc, out = run("no record here")
 T.ok(rc == 1 and "FAIL" in out, "no record answers: FAIL")
