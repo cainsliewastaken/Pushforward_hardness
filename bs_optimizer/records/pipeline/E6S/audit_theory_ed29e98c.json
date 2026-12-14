@@ -1,0 +1,31 @@
+{
+ "task": "E6S",
+ "contract_md5": "ed29e98c258df0f1132a7683829880f4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:51",
+   "problem": "Rules 1 and 2 still read 'agree' from point estimates while 'disagree' needs 2 SE. The active admin may require ratio +/- 2 SE inside [1/2, 2] in the RUN-line note before the run; the theory fact line will flag any 'agree' that does not meet it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:47",
+   "problem": "The b* record sets A=0 although A_M = m-minus^T M m-minus costs one direction. Print A_M/Sm_M beside it; Theorem 5.7(3)/(4) with A=A_M gives a smaller b*.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:53",
+   "problem": "The oracle-scale form C(1+s'/K)/(1+r/K) is a ratio of expectations. Keep that truncation label wherever C/(1+r/K) is cited at the oracle scale.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:72",
+   "problem": "For predict_score.py the script must print the keys 'RW_P k100', 'RW_P k300', 'rm_P k100', 'rm_P k300', 'sprime_max' and 'sprime_over_r0_max', with the value as the last number on the line.",
+   "must": false
+  }
+ ],
+ "job": "20261214-015159_E6S_audit_b59b",
+ "head": "73428f7",
+ "time": "2026-12-14T01:58:12",
+ "role": "theory"
+}
