@@ -79,3 +79,40 @@ QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u1.md | CR56.r1 reuses it by its own RE
 QUOTE: bs_optimizer/active/inbox/2026-12-14_CR56.r1.md | BGPRIOR.u1's replay saves selected steps only and cannot serve this read, so no run is shared
 ROW: FAIL
 VERDICT: BLOCK
+
+## Re-audit of the second revision (dispatcher fork, job 20261214-063854_BGPRIOR.u1_audit_adea, HEAD 69304d9d)
+
+CONTRACT: bs_optimizer/theory/inbox/BGPRIOR.u1.md md5 f3d3cc961f3eb3ac05c683a1064cb351
+DECISION: what made the sign of α (DF82): the previous step's scale (slope estimate, curvature estimate, order) or the direction G̃⁺m⁻ having moved away from the previous step
+
+### RULINGS (best_step/BEST_STEP.md)
+- §1 "No damping value, radius or fraction as an input ... no partial sum is a result." Obeyed: nothing is set; the order-1 terms are a stated truncation and the remainder is read.
+- §8 "Anything about more than one step or about the final loss." Obeyed: one previous step per state; no claim about training.
+
+### First item, R-H0b
+The only changes since md5 cce31e43 are the two Needed? lines on CR56.r1 (git diff 54ca2ebd..899fd2c1). CR56.r1 at HEAD (md5 fbf9934ec6bfa63947e5b8cd4333b919) opened; INDEX lines DF83-DF86 and the BGPRIOR rows of ASSETS.md checked: none holds S, H0, Q, H0x, Qx or the split of alpha; bso_BGPRIOR_u1 does not exist.
+- Earlier M1 (the shared replay that did not exist): met. L21 and L25 now say cr56_trace replays the same two runs separately and why its output does not serve this read; this matches CR56.r1 L47 and its RUN lines L84-L85.
+- The states at k-1 are made here and by nobody else; the states at k are remade as the check against ASSETS L217-L221, stated as such.
+
+R-H0b: PASS
+
+### Row
+R-H0b+: PASS. Unchanged text; eta range and alpha target checked in the previous rounds.
+R-H2: PASS. The cap is called an estimate and the curvature terms a truncation.
+R-H11: PASS. The fact is labelled 1 seed (5), CE, preliminary; DF82 and DF1 are labelled.
+R-H12: PASS with W1.
+R-H14: PASS. New task on DF82's open difference; no return move.
+R-H15: PASS. records/facts/bgprior_align.json difference 1; knowledge/SUMMARY.md has the bullet (L86).
+R-S1: PASS with W2.
+R-S2: PASS. One previous step, CE, one seed.
+
+### Non-blocking
+W1. Done means names output paths and md5s but not the code commit (R-H12).
+W2. The remainder term is still named R, the symbol for the region of convergence.
+W3. ASSETS.md line numbers: the five state files are L217-L221 (contract: L216-L220); bso_BGPRIOR/align/ is L281 (contract: L280, a planned BGKSTEP row).
+W4. bgpu1_replay and cr56_trace replay the same two runs; one replay carrying both hooks would save one replay of about 10 min. Their products differ, so this is optional.
+
+QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u1.md | That trace records θ_j, g_j, T_j and χ_j per step and lacks `xe`, `ye`, λ̂, the basis and `u_taken` at k−1, so it cannot serve this read.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_CR56.r1.md | BGPRIOR.u1's replay saves selected steps only and cannot serve this read, so no run is shared
+ROW: PASS
+VERDICT: PASS
