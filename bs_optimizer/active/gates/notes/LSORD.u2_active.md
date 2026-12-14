@@ -31,3 +31,30 @@ Fix: state the line with "[shape: Δ concave in η on the applied range]" and "n
 - N3. The batch-level cause (why the batch order-2 term has its sign; batch size against direction or truncation error) stays open; the submission should point it at THEORY's open rows O4-a and O4-b, so it is not read as explained.
 - N4. "F's decrease is still rising over [η_2, η_1]" (L43): what is shown is a positive secant over that interval.
 - N5. DF69 cites LSORD_theory.md L493-L499, which the file does not have (the passage is at L95-L99): a knowledge fix, as L18 of the contract says.
+
+# LSORD.u2: active audit, delta round on the revision (dispatcher fork of the active expert, job 20261214-033641_LSORD.u2_audit_d9f1, 2026-12-14)
+
+HEAD: 7e474bf
+CONTRACT: bs_optimizer/theory/inbox/LSORD.u2.md contract_md5=48e73eb0fa0ed0fad91be2ea94ea90ed (verified)
+VERDICT: PASS
+Read: the revised contract whole; the diff against the version blocked here (042c0c44); log node/lsord_mse.log (md5 fa13aac3) L49-L56, L100, L146, L187-L194; records/pipeline/LSORD.u2/revise_48e73eb0.json; knowledge/facts/DF69.md; records/facts/lsord_mse.json.
+Checked on CPU (login node, seconds, script read from stdin, outside the repo) on bso_LSORD/mse/lsord_mse.pt (md5 be6b7aff1df042f01b402faa5153959a): u1 D and shorter/longer counts as in the table; k = 60 C-des c* c·η_1 above its batch's cap on 64 of 64 and above every applied step on 62; C-arm above its cap on 42; c* = 1.08 / 0.93 / 0.80 at k = 100 / 300 / 500 with no scaled step above its cap. The log lines cited for δ = 0, δ = 0.18 and orders 4 and 8 read as written.
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u2.md | c* at k = 60 is not read
+QUOTE: bs_optimizer/theory/inbox/LSORD.u2.md | is necessary, not sufficient, for a batch to gain
+
+## Earlier findings
+- M1 met: k = 60 c* is "not read", the range is 0.80 to 1.08 from k = 100, 300, 500, and "not of the order" is replaced by the k = 4, 8 readings and "is not read".
+- M2 met: the line of Done means 2 carries the concave shape and "necessary, not sufficient"; under concavity Δ(η_k) − Δ(η_1) <= Δ'(η_1)(η_k − η_1), so the implication holds.
+- N1 to N4 met (δ labelled; post hoc, preliminary; the two causes recorded open with O4-a/b and a revive condition; "secant"). N5 is knowledge's, still owed, not this contract's.
+
+## Rubric, active row (whole contract)
+- R-H00 PASS: decision, precision (sign per state of D) and effort (small, reason) named; no run.
+- R-H0a-c PASS: block present and its three answers stand: theory gives the rule (Proposition 5.13), not the sign at a state; DF69 has D, not the u1 cause; closed not tried.
+- R-H0p PASS: orders are labelled truncations and a design choice, caps root-test estimates, c* not read above them, one step, no reference used as a bar, nothing about training or the end loss.
+- R-H5 PASS: Lookups now name the sibling LSORD.u1 and R23 and say this reading settles neither. The new knowledge/inbox DF49 readings are several-step readings and hold no one-step u1 value.
+- R-H6 N/A: no constant enters the reading (δ = 0.18 is the parent's readout). R-H8 N/A: no run; post hoc, labelled. R-H10 PASS: CPU read. R-H13 N/A: no run. R-H14 PASS: a new content version of a new task.
+- R-S3 PASS: one CPU reduction, no run.
+
+R-H0a–c, R-H00, R-H5, R-H10, R-H14, R-S3: PASS; R-H6, R-H8, R-H13: N/A.
+VERDICT: PASS
