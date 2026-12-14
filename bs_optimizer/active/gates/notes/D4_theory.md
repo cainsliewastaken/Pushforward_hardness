@@ -479,3 +479,36 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-
 - New, fact-based: |Σ_i h_i| > 0.2·|Σ_i n_i| at k=150 (60%), from ‖m⁻‖/‖x̃‖ = 0.42 and cos(m⁻, x) = −0.12 (1 seed, one state).
 
 Wording, non-blocking: L7's "not ahead" also covers A3 worse than A2, so "5W ≈ pooled" should read "5W not ahead by 20%".
+
+## Round: D4 rev 2.7 as issued (md5 16eac95a336563bb5079b39b963d66e2) — theory expert fork (job 20261213-204308_D4_audit_9229)
+RULES_AT: 3db1f43 (job HEAD at issue).
+Audited text: the contract as at 796df37. The working file is now 678a98da (0d7947c adds "Run specs", L41–L46; L1–L39 unchanged). My row on 678a98da (job 232335_D4_audit_34ac, above) read the same mathematics; this row covers 16eac95a only. No gate signature line is written: the verdict goes in the job's record.
+
+RULINGS:
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: order 1 is a labelled truncation; the 20% is a decision precision.
+- L22 "the kernel is the one at the end of the step." — kernel at θ, labelled.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: delete-one jackknife; one gain per tensor, a design choice.
+- L189 "The per-mode form of the expected residual for cross-entropy." — no per-mode claim.
+- L191 "Anything about more than one step or about the final loss." — one step at replayed states.
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | D_X = c*·gᵀn − ½c*²·gᵀMg the Φ₁ decrease of arm X at its gains g
+
+### S-D4 (structural, must; R-H1, R-H2a)
+- The decision rule's D_X (L7, L20) is not the g-dependent part of the arm's Φ₁ decrease at the replayed state. theory/THEORY.md Theorem 4.13 gives the linear term as c·gᵀr with r_i = n_i + h_i, h_i = (G̃⁺x̃)_i·(Πm⁻ − c·GG̃⁺m⁻)_i, Π = GG⁺. The contract keeps n_i only.
+- h is zero in expectation over the law of x̃ (the step used by Theorem 4.9(5)), not at the one x̃ of a replayed state, where z' is measured.
+- So bias_jk and Var_jk differentiate the wrong function: A3's first-order gain noise cancels in D_X while the realised decrease keeps c*·hᵀδg. SE_c omits part of the common-mode draw, in either direction, and a state can count "ahead" or "not ahead" on gain noise. Size not known: ‖m⁻‖/‖x̃‖ = 0.42 at k=150 (onestep_r22).
+- Own escape: the form came from my rev-2.4 fix text.
+- Fix, no new gradient cost: D_X = c*·gᵀ(n + h) − ½c*²·gᵀMg in L7 and L20, h recomputed leave-one-out (linear in x̃); gains unchanged; print D_X with and without h.
+
+### Row
+- R-H0 pass (Needed? block present, three answers). R-H0p pass: one-step, common-scale contrasts of two labelled stand-in gains; no bar, no multi-step claim. R-H0a partly answered: the size of the difference on the real loss is not decided by the theory.
+- R-H00 pass: decision, 20% precision, effort small, stop.
+- R-H1 and R-H2a FAIL (S-D4). The coupled form and the non-PD state (my earlier M1, M2) are in the text.
+- R-H2 pass. R-H2b pass (earlier runs scored, miss routed). R-H3 pass (order 1, R dropped, kernel at θ, first order in SD). R-H6 pass (old theory file names are stale: wording). R-H7 pass. R-H8 pass. R-H11 pass (1 seed, preliminary). R-H14 pass.
+
+### Prediction (before any r26 run)
+- M positive definite at all 4 states (95%); tr Q_C/tr Q_Σ in 0.015–0.06 (80%); late-state outcome undecided (60%), "5W ≈ pooled" (25%), stage-2 case (≤ 10%).
+- Fact-based: |Σ_i h_i| > 0.2·|Σ_i n_i| at k=150 (60%).
+
+Row verdict for 16eac95a: block (S-D4).
