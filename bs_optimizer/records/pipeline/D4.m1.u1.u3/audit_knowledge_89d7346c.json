@@ -1,0 +1,22 @@
+{
+ "task": "D4.m1.u1.u3",
+ "contract_md5": "89d7346c2d66d77c7ec93fe42cd132a7",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:46",
+   "problem": "Wording: the REQUESTED line names this draft in theory/inbox, which moves at merge; a cover takes REQUESTED: active/inbox/<existing file> or COVERED: <task> (node/FORMAT.md). The fact job should carry the gap with its revive condition and point at the merged record.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:13",
+   "problem": "Wording: the citation (L705, L707) for 'stated as not derived' is off by one line; THEORY.md L705 is the Tb.u5 decision line and the 'Not derived [open]' text is L707 alone.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-070824_D4.m1.u1.u3_audit_67d9",
+ "head": "ee43e8e3",
+ "time": "2026-12-14T10:31:01",
+ "role": "knowledge"
+}
