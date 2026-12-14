@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u3.m1",
+ "contract_md5": "ef4a763b549b833b8c81e4cc1730f1ad",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:8",
+   "problem": "End state (d), no factor carries, can occur while two factors together hold the gap (for example -0.155 each against delta_D = -0.313). The Decision block gives a follow-up only for differing calls, so at scoring (d) needs its own follow-up.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:63",
+   "problem": "Lookups could name DF68 and the q1.r1 saved states, which hold SOAP's step at calls 22, 37, 52, 77 and 97 for both rates and give a free cross-check of |u_j| there. The replay is still needed for the other calls.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:39",
+   "problem": "Verification 3's L*S*Z*W = D-bar holds by the definition of W, so it checks no arithmetic. Verification 2 and the bounds on S are the checks with content.",
+   "must": false
+  }
+ ],
+ "job": "20261214-103525_q1.r1.u3.m1_audit_9625",
+ "head": "b39ff281",
+ "time": "2026-12-14T10:40:10",
+ "role": "closed"
+}
