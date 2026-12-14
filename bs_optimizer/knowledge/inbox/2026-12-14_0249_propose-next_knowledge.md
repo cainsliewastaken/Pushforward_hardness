@@ -29,3 +29,10 @@ Next decision: whether the active role opens a task, or records why not, for the
 
 ## Lookups
 INDEX.md, `knowledge/SUMMARY.md` "Unexplained differences" and facts DF63, DF66, DF67 read. DF67's and DF63's open items are already `COVERED: D4.m1`. The knowledge queue held no pending job at HEAD faba4f7. No new measurement, so no R-H0b product.
+
+## R-H15-DF66: follow-up (job 20261214-025145_R-H15-DF66_followup_7593; HEAD 7117479; unaudited)
+Accepted as proposed. Checked at this HEAD: DF66 has its INDEX.md line and is named in neither `knowledge/SUMMARY.md` nor `knowledge/designs/SUMMARY.md`. This job writes only this file, so the work goes to two follow-up jobs:
+- request job: "Work" step 3, file `active/inbox/2026-12-14_0255_knowledge_R-H15-DF66-projection-share-request.md`, first line `# R-H15 request: DF66 projection share`.
+- summary job: "Work" steps 1, 2, 4 and 5; the new bullet of step 1 ends `REQUESTED:` with the path above.
+
+FOLLOW-UP: R-H15-DF66 -> answered: bs_optimizer/knowledge/inbox/2026-12-14_0249_propose-next_knowledge.md
