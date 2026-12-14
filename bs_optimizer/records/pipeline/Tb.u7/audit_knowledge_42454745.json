@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u7",
+ "contract_md5": "42454745a4f2122e33b35fb6cc7a7a0d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u7.md:54",
+   "problem": "Done means says active/inbox/2026-11-30_A1-T-rootlin-rev2_T-a.md L3 quotes the same 2-60 and tells knowledge to flag it. That line is about steps lying 2-60x beyond the linearised edge (F2: edge_lin 59.6 at step 25), not beyond F3's line optimum. It is correct and the grid cap does not touch it.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u7.md:42",
+   "problem": "The F3 grid-cap finding is presented as new and q1.r1.m1 is not cited. active/inbox/2026-12-14_q1.r1.m1.md already states it from the same json, plans run q1m1_line_s5 (not yet run) for the uncapped optimum this note calls not measured, and its knowledge note carries the relabel as OWED for F3, AF1, their INDEX lines and the summaries. AF1 is missing from this note's correction.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u7.md:18",
+   "problem": "The cite of THEORY.md:874 (and 'L874' further down) for the underived level of the line-optimal rate should be line 875.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u7.md:35",
+   "problem": "Item 4 leaves out the near-matched schedule pair already in items 2-3: Muon at state 500 (phi 1/6, eta+/eta0 0.084) against SOAP at step 505 (phi 0.16, 0.15). knowledge/SUMMARY.md L104 asks about state 500.",
+   "must": false
+  }
+ ],
+ "job": "20261214-035545_Tb.u7_audit_2ee7",
+ "head": "c3f91c2",
+ "time": "2026-12-14T03:58:30",
+ "role": "knowledge"
+}
