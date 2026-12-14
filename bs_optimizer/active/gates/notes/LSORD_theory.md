@@ -1,0 +1,49 @@
+# LSORD — theory audit, rev 1 (theory dispatcher fork, job 20261214-003545_LSORD_audit_b8f1, 2026-12-14)
+
+HEAD: f0220de
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 9983828d5ef33f01e2fbda98682e9263 (verified)
+VERDICT: BLOCK (two items, both minimal: M1 decision rule at cap-set states, M2 one missing CE arm)
+Read: the contract whole; theory/THEORY.md §0, §2.4, §2.6, §5 (5.11–5.13a), §8; bench/oh1.py (cap, jvp scale, line_min; v2 lines at 8b899a1 by grep); bench/mse_gap_onestep.py onestep; bench/bestgain_grid.py grid_state (head); knowledge DF24, DF49; `bso_MSEgap_B/mse_s5_gapB_onestep/onestep.json` (read on CPU). No run, no GPU, no commit.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | "keep": Z ≤ −2 SE, or all batches give identical scales (cap-set) with δ > 0.
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | Two code differences other than order, both counted
+QUOTE: bs_optimizer/theory/THEORY.md | Raise the scale's order
+
+## Findings
+
+**M1 (must). The decision rule returns a verdict from line-search rounding at cap-set states.**
+`line_min` (bench/oh1.py L648–L673) does not return `top` when the loss falls all the way to the cap. Its bracket is [0.794·top, top] and after 25 golden steps it returns the midpoint, top·(1 − about 6e-7). The jvp arm is clipped to exactly `top`. So at a cap-set state η_k ≠ η1 by 6e-7 relative, on every batch with the same sign. D is then a tiny negative number whose SE is tiny in the same proportion: its ratio to SE is that of the directional derivative over F, which is large (at MSE k = 60 the saved step change is −2.14 with SE 0.026). The state reads D ≤ −2 SE, and the per-loss rule (contract L57) lets that veto "raise". With exact equality instead (Z = D = 0, SE = 0, δ = 0), "raise" (0 ≥ 2·0 twice) and "keep" (0 ≤ −2·0) both hold. MSE k = 60 is cap-set for both directions in the saved data (u_c: η* = 0.0194 against a cap of 0.0066) and so is u_c at k = 100 (0.077 against 0.048), so this is the expected case, not a corner.
+Fix: when the line search's argmin is the end point and the returned η ≥ top·(1 − 1e-5), set η_k = top; a batch with |η_k − η1| ≤ 1e-5·top is "same step", with Δ_k − Δ_1 = 0 exactly. A state whose batches are all "same step" reads "keep" for δ > 0 and "same" for δ = 0 (not a "raise", not a veto).
+
+**M2 (must). On cross-entropy the contrast does not isolate the order.**
+η1 (jvp) minimises the Gauss–Newton quadratic of cross-entropy (Theorem 2.4; bench/oh1.py L1039–L1063: den = Σ p·z1² − (Σ p·z1)²). The line arm at order k minimises the exact softmax cross-entropy of z0 + Σ_{j≤k} η^j z_j (`batch_loss_grid`). The two differ in the loss model as well as in the order, a third difference the contract does not count (L29). Proposition 5.13 compares order k with order k + 1 of one scale rule. A CE "raise to 2" could come entirely from reading the exact softmax on the order-1 outputs, which needs no further series term, so the design decision (pay for order 2 or not) would not follow.
+Fix: add the arm "line at k = 1" on CE (`line_min` on zs[:2]; loss evaluations only, no new series). Decide the order on CE by Δ_k against the k = 1 line arm, with δ_k counted from it; report jvp against k = 1 line as its own line. On MSE the two coincide (check E2), so nothing changes there.
+
+**N1 (note). Which verdict is the per-loss one.** δ is read twice (L55) but the per-loss rule (L57) names one verdict. State that there is one per δ reading (δ = 0 for designs computing K = 32 every step; δ_k for carried caps), and when several k pass, take the largest Δ_k/(1 + δ_k) (Proposition 5.11's ratio).
+
+**N2 (note). CE radius wording.** L23 says the CE order-k line model has no radius guarantee. Theorem 2.6's caveat is about expanding the loss itself in η. The code's model keeps the softmax exact and truncates only the outputs, so it converges inside ρ(u) by continuity of the loss. It is still a truncation at order k.
+
+**N3 (note). Keys.** The code prints the four quantities below with exactly these keys, the value last on the line.
+
+## Rubric, theory row
+- R-H0p PASS: every order is labelled a truncation and a design choice (L8); caps are estimates and no step is called inside R (L45); no reference is a bar; no end-loss reading; one step only.
+- R-H0a PASS: Proposition 5.13 gives the rule, the shortfall it needs is open (§9, O4-a), so the contrast is measured. The expected step cost is in the rule as 5.11 states it: Δ_k > (1 + δ_k)·Δ_1.
+- R-H00 PASS with M1: the decision (order 1 or order k for the line scale) is named with its precision.
+- R-H1 / R-H1b: num = −a1, den = uᵀGu and the MSE line objective agree with Theorems 2.4 and 2.6 (batch estimates, raw residual); FAIL on CE (M2). E2 checks the MSE identity.
+- R-H2 PASS: ρ̂32 (pool ∪ batch on MSE, batch on CE per F21) and ρ̂24 labelled estimates; the 0.999 guard is on the estimate. R-H2a PASS: K = 32 root test on coefficients already needed. R-H2b N/A (no run).
+- R-H3 PASS: k is a parameter (2 decides, 4 and 8 by the same rule). R-H6 PASS: δ constants disclosed; a k = 2 verdict that depends on 0.18 against 0.13 is "indeterminate".
+- R-H7 PASS. R-H8: predictions below. R-H11 PASS: seed 5 only, labelled preliminary. R-H14 PASS: no earlier state.
+
+## Predictions (before any run; valid for a revision that makes the two fixes)
+Basis. The theory does not decide the sign or size of the order-1 to order-2 difference at these states (§9, O4-a). What it gives: for η ≪ ρ(u) the order-2 model adds the leading dropped term a_2η², so its minimiser is nearer the line optimum when the batch a_2 is informative (not a theorem: a_2 is read from the raw batch residual); and at a cap-set state both orders take the same step. Facts: DF24 and its onestep.json (MSE k = 60, u_c: η* = 2.9 × cap; k = 300, 500: caps do not bind, η*/ρ̂ ≤ 0.13), DF49 and DF50 (end losses only; they do not fix a per-step sign).
+- MSE k = 60, u_c: the order-2 step is at the C-des cap on most batches.
+- MSE k = 300, 500 under C-arm: caps do not bind, so C-arm equals C-des there up to η1 < 0 batches, and D ≥ 0 (weak; the batch a_2 is noisy).
+- Raising is not supported per loss: at most one state of each loss says "raise" for k = 2, under either δ reading (MSE: two of four states are cap-set for u_c, and the other two have η ≪ ρ, where order 2 moves the scale little; CE: no theory basis either way, low confidence).
+
+PREDICT: lsord_mse | CAPFRAC k=2 Cdes uc k=60: | 0.8 1.0 | LSORD_theory
+PREDICT: lsord_mse | D k=2 Carm uc k=300: | 0 inf | LSORD_theory
+PREDICT: lsord_mse | D k=2 Carm uc k=500: | 0 inf | LSORD_theory
+PREDICT: lsord_mse | NRAISE k=2 Cdes delta0 mse: | 0 1 | LSORD_theory
+PREDICT: lsord_mse | NRAISE k=2 Cdes deltak mse: | 0 1 | LSORD_theory
+PREDICT: lsord_ce | NRAISE k=2 Cdes delta0 ce: | 0 1 | LSORD_theory
+PREDICT: lsord_ce | NRAISE k=2 Cdes deltak ce: | 0 1 | LSORD_theory
