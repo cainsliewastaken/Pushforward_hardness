@@ -1,0 +1,21 @@
+{
+ "task": "BENCH.f2",
+ "contract_md5": "a704ddace05b551430745230fed163f7",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f2.md:34",
+   "problem": "'it passed on cbef2c26' refers to the review smoke m1_regress_r02 (line 12), not to the label d4m1_smoke_cpu, which has never run (its only done.txt row is exit=77). Wording.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f2.md:27",
+   "problem": "Change (b) removes a refused label from the task's runs; the done.txt row and log should stay and a history event should record the removal, as unstart() does. For the code audit of the swarm change.",
+   "must": false
+  }
+ ],
+ "job": "20261214-030911_BENCH.f2_audit_eae7",
+ "head": "8456779",
+ "time": "2026-12-14T03:11:16",
+ "role": "knowledge"
+}
