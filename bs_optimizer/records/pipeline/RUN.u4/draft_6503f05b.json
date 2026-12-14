@@ -1,0 +1,43 @@
+{
+ "task": "RUN.u4",
+ "contract": "bs_optimizer/theory/inbox/RUN.u4.md",
+ "decision": {
+  "next": "whether a test of the aux-rate dependence of Muon's end loss is opened now, or R8's end-loss part and R11 stay requested under Tb.u4's triggers T1-T3 (result: no new test)",
+  "precision": "yes or no on each trigger from existing records; no new number measured",
+  "effort": "small",
+  "effort_why": "lookup and arithmetic on MF3's saved cells; no run, no code",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:681",
+    "bs_optimizer/theory/THEORY.md:687",
+    "bs_optimizer/theory/THEORY.md:882"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/MF3.md:11",
+    "bs_optimizer/knowledge/facts/MF3.md:14",
+    "bs_optimizer/knowledge/facts/DF76.md:19",
+    "bs_optimizer/knowledge/facts/DF71.md:13"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "job": "20261214-045936_RUN.u4_draft_9728",
+ "head": "2803907",
+ "time": "2026-12-14T05:06:38",
+ "role": "theory"
+}
