@@ -1,0 +1,31 @@
+{
+ "task": "MCOS.u2",
+ "contract_md5": "41b3efac860dc42646c9953b6c4e6023",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:37",
+   "problem": "The measured past share is taken as the share of past true mean gradients. c = m.gbar(theta_k) also holds sum_j w_j xi_{k-j}.gbar(theta_k), and theta_k depends on every earlier batch (theory/THEORY.md:278, Lemma 3.5(3)), so this term does not have mean zero; at first order its expected sign is negative, the sign that was read. So 'some are reversed along it' (L37), 'some past gradients point against the current one is read' (L54), the 'exact' label on a = sum w_j C_j (L23) and the sign's sd (L36, past noise taken as independent) are not established for mean gradients. Fix: write both terms of a, state the second is nonzero (size open), call the negative share a reading of the calls' gradients as computed, and move reversal of past mean gradients to open beside turnover, also in the merge text (L64). The Decision does not change; no run.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:17",
+   "problem": "Wording: theory/THEORY.md:268 is Lemma 3.4, the Momentum bullet is line 257; line 912 is not the more-than-one-step line (901 at HEAD, 902 in the working tree). The wrong numbers came from the earlier knowledge audit (W3).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:18",
+   "problem": "Wording: knowledge/SUMMARY.md:123 is the A1 bullet; the R20 bullet is line 124.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:36",
+   "problem": "Wording: DF21 records cos(m-, x) with x the D-sample gradient g_D, which DF21 reads as not resolved at its 10% stop; write cos(m-, g_D), not cos(m-, gbar).",
+   "must": false
+  }
+ ],
+ "job": "20261214-063457_MCOS.u2_audit_0c09",
+ "head": "9c0084cb",
+ "time": "2026-12-14T06:43:03",
+ "role": "knowledge"
+}
