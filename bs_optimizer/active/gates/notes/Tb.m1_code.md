@@ -46,3 +46,27 @@ RULINGS: MEASURE-ONLY task. No ball, damping or trust level enters; rho_hat_32 i
 - good() tests cap_set only; a line ending at the low end of the grid (grid_end "lo") would be read as an optimum. Neither smoke shows one.
 
 QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | 2. `muon_update` and `adam_update` (the published functions, on clones of the saved buffers and g_B) with the call's rates give −d to ‖Δ‖/‖d‖ ≤ 1e-3 per group;
+
+## Code review of held/Tb.m1/code_r03 (diff md5 7822bb4fd82d9778e6bc014032c75144), fork of the code expert, job 20261214-071433_Tb.m1_code_review_bfb0, HEAD a495bd13
+
+VERDICT: PASS
+
+RULINGS: MEASURE-ONLY task. No ball, damping or trust level enters; rho_hat_32 is used only through Tb's line rule, labelled a root-test estimate of R [truncation: K = 32]. No §8 non-result is read: one step per state, nothing about training or the end loss.
+
+Read: the contract at md5 f4ba905c and its diff from f5efcc2f (commit dee4688d), the three held files and MD5SUMS, node/swarm/run_task.py, pipeline.run_gate, bench/wrap_common.sh, check_repro.sh, repro_ok.sh, the task record, tbm1_gpu.log, and tb_m1.py whole.
+
+### The change against code_r02
+- tb_m1.py is byte-identical (1ad505c4), the md5 installed in bench. run_tbm1.sh: the contract md5, `wc_check_runq` removed, a refusal unless GATE = Tb.m1 (or the wrapper smoke). smoke_tbm1.sh: the contract md5, GATE and REPRO_LOG in the refusal environment, one added refusal (GATE unset). This is the contract's Launch paragraph and nothing more.
+- The cause is as stated: tbm1_gpu.log L2 is the runq owner-line refusal; wc_check_runq wants a five-field line ending in the shell's pid, and run_task.py holds the lane lock with a four-field line, sets GATE and REPRO_LOG and runs check_repro itself. Lane exclusion stays with run_task.py.
+
+### The path the first launch never reached
+- Run from a scratch clone holding the three files, under run_task.py's environment (env -i, PATH=/usr/bin:/bin, GATE=Tb.m1): with the signed md5 and the real YOUT the wrapper passes the GATE, usage, loss, md5, size-variable, device, absent and clean checks and stops at repro_ok on the placeholder log. Five of the refusal cases (GATE unset, wrong md5, YN, cpu, ce) exit 3 and write nothing; the sixth (a smoke YOUT outside held/Tb.m1) is on unchanged lines and was not run. bso_Tbm1 still does not exist.
+- The 16 pinned files match their md5s. shifter, shifterimg, nvidia-smi, git, timeout and hostname are on that PATH. Other gated wrappers started by run_task.py have passed repro_ok (node/tb_u2_ce64.log, tbu1_mse.log).
+- tb_m1.py on the GPU: the state file and theta are compared on the CPU, adam_step is an int, the tensors it mixes are moved to the device. Tb's d and r lines at both states carry s_line and dec_F, so gate 5 has its four lines. Gates 2, 4 and 5 have still never been gated on a GPU; a stop there is the contract's exit 8.
+
+### Not blocking
+- tb_m1.py:2 and L31 still name the contract at md5 f5efcc2f, so results.json's `contract` field will carry the old md5. The contract keeps tb_m1.py unchanged; the wrapper's provenance records f4ba905c.
+- smoke_tbm1.sh at these md5s was not run whole (the contract says tbm1_smoke_cpu is not rerun). Its refusal cases were reproduced as above; sections (1) and (2) differ only in the contract md5.
+- active/gates/notes/Tb.m1_theory.md has no column-0 PREDICT line for tbm1_gpu2 (theory role's file; node/predict_score.py reads them there).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | Code change: `run_tbm1.sh` does not call `wc_check_runq`; in its place it refuses a gated run unless `GATE` = `Tb.m1`
