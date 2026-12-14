@@ -1,0 +1,75 @@
+{
+ "task": "A4",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md",
+ "decision": {
+  "next": "whether a design that keeps per-direction states in SOAP's basis carries them across a basis refresh as published SOAP does (permute) or by M\u2218M rotation; and whether one of these handling choices is a candidate cause of SOAP's MSE stalls (C-R1 ii)",
+  "precision": "a factor of 2 on each switch's share of the end gap; per step, the sign of each switch's effect on the one-step decrease at 2 SE",
+  "effort": "small",
+  "effort_why": "one diagnostic script and under 1 h of login-node GPU",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:805"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F1c.md:25",
+    "bs_optimizer/closed/README.md:14"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/README.md:8",
+    "bs_optimizer/closed/README.md:90"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "a4_smoke",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= bash run_a4.sh smoke",
+   "minutes": 5,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "a4_ends",
+   "command": "YDEV=cuda bash run_a4.sh ends",
+   "minutes": 10,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "a4_step",
+   "command": "YDEV=cuda bash run_a4.sh step",
+   "minutes": 10,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "a4_switch",
+   "command": "YDEV=cuda bash run_a4.sh switch",
+   "minutes": 30,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-004533_A4_draft_7d4a",
+ "head": "b14d77c",
+ "time": "2026-12-14T00:47:33",
+ "role": "active"
+}
