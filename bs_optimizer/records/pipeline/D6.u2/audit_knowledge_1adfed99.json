@@ -1,0 +1,36 @@
+{
+ "task": "D6.u2",
+ "contract_md5": "1adfed99253d1ff09561fab0a5977c23",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:25",
+   "problem": "s = 2 ln(A_b/A_a) and c = -ln(C_b/C_a) depend on the unnamed length of u (u -> mu*u shifts s by 2 ln mu and c by -2 ln mu; only s+c, D and the pair are invariant). At equal step length from the same json (|u_b|/|u_a| 0.988-0.990 at theta_150), 150 bwb-awa s is +0.007..+0.013, not -0.018..-0.011, and c is 0.028..0.031 (b09-a09) against 0.020..0.022 (bwb-awa), so the L39 statements on the measured-weight slope and on equal curvature parts do not hold in that unit. Fix: name the unit, recompute D3/D4 and restate L39, L40, L44, L45, L50 and T2; or record only s+c, D_a and the pair.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:36",
+   "problem": "D_a upper end for 500 bwb-awa is printed 0.0014; awa's fitted D is 0.00082-0.00135, so 0.0013 (0.0014 is bwb's).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:19",
+   "problem": "The |g_a - g_b| medians and maxima are DF9's (knowledge/facts/DF9.md:9, run d6_onestep_ce_s5) and no source is named.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:10",
+   "problem": "DF6 L19 already holds the same pairs with their relative gains (same batches and D seed); only DF111 is cited.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:44",
+   "problem": "The factor 4.5 also assumes SOAP's step length per unit rate and the base direction's length are held; neither was read (d is in the saved states).",
+   "must": false
+  }
+ ],
+ "job": "20261214-125132_D6.u2_audit_c170",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:07:32",
+ "role": "knowledge"
+}
