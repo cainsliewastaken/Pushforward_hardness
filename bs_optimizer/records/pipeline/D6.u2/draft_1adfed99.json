@@ -1,0 +1,40 @@
+{
+ "task": "D6.u2",
+ "contract": "bs_optimizer/theory/inbox/D6.u2.md",
+ "decision": {
+  "next": "whether any further run is needed to explain the pair sizes, and whether a design takes a transport weight, state rule or on/off switch from them (contract's result: neither)",
+  "precision": "a factor 2 in the slope part and the curvature part of each pair",
+  "effort": "small",
+  "effort_why": "arithmetic on one saved json; no run, no code",
+  "at": 6
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 9,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:262",
+    "bs_optimizer/theory/THEORY.md:157"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 10,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF111.md:22"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 11,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_D6/d6_test_etaD_cpu/out/etad_test.json",
+ "job": "20261214-123807_D6.u2_draft_ab90",
+ "head": "c8ac84b4",
+ "time": "2026-12-14T12:50:13",
+ "role": "theory"
+}
