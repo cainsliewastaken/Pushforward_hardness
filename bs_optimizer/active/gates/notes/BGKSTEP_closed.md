@@ -87,3 +87,33 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | They are read again so that all 10 readouts of a count come from one code path
 ROW: PASS
 VERDICT: PASS
+
+## Rev 4, closed row (closed dispatcher fork, job 20261214-012351_BGKSTEP_audit_616c, 2026-12-14)
+RULES_AT: 6b9dfda (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 8976d3887f86b2215f1ed28365424f72 (md5sum checked; diffed against the rev 3 text at 136ccee, md5 9755552d)
+DECISION: as rev 3; decision 1 now also names the carried prior's form (D6, D4) as a possible next one-step item.
+
+RULINGS: (BEST_STEP.md §0–§1 and §8 lines the contract touches)
+- L9 "The only cap is the edge of R": obeyed; cap-set at 0.999·ρ̂₃₂ is labelled, never "inside R".
+- L21 "no partial sum is a result": obeyed; the order-1 fits are design stand-ins, labelled order 1.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels": obeyed; one scalar gain or two coefficients per step.
+- L191 "Anything about more than one step or about the final loss" is not proved: obeyed; trajectories are labelled fact-based measurements.
+
+## R-H0c (has it been done before?)
+Rev 4 changes no arm, run, reading or PREDICT line. Since the rev 3 audit: no bgkstep or bgprior run in node/done.txt; knowledge/INDEX.md and ASSETS.md hold no greedy or free-sign trajectory (only this task's planned rows); the closed/INDEX.md and SUMMARY.md changes concern A4 and q1.r1 (published SOAP), not this question. OH5 stays on hold until BGPRIOR is DONE, which the contract does not claim. The new row 5 routes to D6 and D4, which are live tasks in STATUS.json, and opens no duplicate of them. MSEgap:q2 (kept closed on this task's MSE k = 60 state and reading): both are kept.
+R-H0c: NOT_DONE_BEFORE
+
+## R-H0p (whole contract)
+The artifact row no longer reads an uphill carried prior as an estimator or readout fault; row 5 reads it after the sign, gain-range and gain rows, and it is the complement of condition (iv)'s α clause (at most 1 readout at each arm's states), so a path row still cannot hold beside it. The path reading stays last and per loss. No reading takes a run leaving R as evidence about the theory, no published optimizer is a bar, the cap is not a design option.
+
+## Row items
+R-H9 PASS: no outcome row closes anything. R-H14 PASS: revised inside active/ with new content; no directory move. R-H5 PASS: not a repeat; Lookups agree with closed/ and the facts. R-H1 PASS: stand-ins carry their own names in the body. R-H3 PASS: order 1 labelled; trajectories not extrapolated. R-H4 PASS: no published optimizer run or ranked. R-H11 PASS: seed 5, preliminary, seed-6 trigger per loss.
+
+## Wording (never blocks)
+W6 (carried): the title keeps "per-step best gain" for stand-ins; the file is named rev2 and holds rev 4.
+W7. L216 "rev 2 answers a first-round block" is stale: the current text is rev 4.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | α on F resolved < 0 (cause 4(c)) at more than 1 window readout at A2's or A3's states, and rows 2–4 do not hold.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Nothing in closed/ or on hold takes several steps under a greedy or free-sign gain.
+ROW: PASS
+VERDICT: PASS
