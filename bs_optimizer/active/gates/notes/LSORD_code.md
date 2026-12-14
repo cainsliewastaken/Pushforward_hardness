@@ -34,3 +34,39 @@ N1. E1 depends on TF32 (the image sets TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=1). In t
 N2. The smoke runs MSE only; the CE loader and CE E1 are first run by the gated path on the GPU.
 
 CODE: FAIL (M1, M2)
+
+# LSORD: code review of held/LSORD/code_r02 (code expert fork, job 20261214-012515_LSORD_code_review_ded0, 2026-12-14)
+
+HEAD: c83f797 (job)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 d6e6765a2536e2b23fd6616009552dd7 (recomputed)
+Staged: $SCRATCH/hn_logs/held/LSORD/code_r02/ (diff md5 0ffe159b5fe478ce6774631464b6d302 = md5 of MD5SUMS); lsord_onestep.py 793a6983, run_lsord.sh 9127b03f, both match MD5SUMS. The r01 review is in git history.
+VERDICT: PASS (no must finding)
+
+## RULINGS (best_step/BEST_STEP.md)
+L21 (no partial sum as a result) is obeyed: every order is printed as a truncation of the scale rule. §8 L191 (nothing about more than one step) is obeyed: one step is read.
+
+QUOTE: bs_optimizer/node/swarm/run_task.py | "CUDA_VISIBLE_DEVICES": "0", "GATE": tid}
+
+## The r01 musts
+Diff r01 to r02 (both files compared): only the header comments, the two refusals and the runq call changed.
+- M1 fixed: the smoke no longer refuses GATE (wrapper refusal dropped; lsord_onestep.py:368 keeps only DEV == cpu). wrap_common's wc_init refuses GATE only under LSORD_WRAP_SMOKE=1, which run_task's `env -i` does not carry. No GATE refusal in oh1.py, bso.py, yardstick_seq.py, series.py or rootR.py (grep).
+- M2 fixed: wc_check_runq is gone; run_task holds the lane flock and runs check_repro; the gated path keeps wc_check_repro on the REPRO_LOG that run_task passes (the path cut from check_repro's final "REPRO OK (...; log <path>)" line), with CUDA_VISIBLE_DEVICES=0 on both sides of repro_ok.sh's GPU check.
+
+## Path under run_task
+Task record: plan lsord_smoke, lsord_mse, lsord_ce; commands equal the contract's three lines; install map puts both files in bs_optimizer/bench. The smoke command overrides CUDA_VISIBLE_DEVICES to empty and sets YDEV=cpu; gated labels default YDEV=cuda before wc_init. shifter and shifterimg are in /usr/bin (run_task's PATH). bench has no uncommitted change now. Every file in WC_FILES other than the two new ones is in the bench.
+
+## Trace (R-H1, R-H1b): agrees
+- jvp scale (lsord_onestep.py, jvp_scale): -a1/den with a1 = r0.z1/N on the raw residual (oh1.resid0), den = u^T G u (CE: sum p z1^2 - (sum p z1)^2), den <= 0 gives 0.
+- Line scale (line_scale): oh1.line_min (L648-673) unchanged on zs[:k+1], dl = [], on (0, 0.999 rho^]; its end-point midpoint is within about 1e-6 of top, inside the 1e-5 snap; same-step rule 1e-5 top.
+- Caps (run_dir): C-des = rho^32 of pool union batch on MSE (oh1.pool_norms, oh1._nadd), of the batch on CE; C-arm = rho^24 of the batch. Root-test estimates, labelled; no step is called inside R.
+- Delta on fresh sequences in float64; two-term SE (crossed); state_verdict and loss_verdicts follow the contract's rule (no veto at D = 0; delta_2 = 0.13 changing the verdict gives "indeterminate"; Z <= -2 SE keep only where Delta_1 is resolved).
+- E1-E3, the set-overlap check and the state pins are present. The theory note's PREDICT keys are printed with the value last and pass the wrapper's grep.
+
+## Non-blocking
+N1. E1 runs under the image's TF32 default. In the earlier CPU logs ($SCRATCH/hn_logs/bso_codereview_LSORD_b0FX/, read for the r01 note, not rerun) the CE U check missed 1e-6 on CPU; on GPU it is not yet shown on the pinned a2 states. A miss stops with INVESTIGATE before any arm, so it cannot give a wrong result.
+N2. The smoke runs MSE k = 60 only; the CE loader and CE E1 are first run by lsord_ce.
+N3. The 25 and 20 min run times are the contract's estimates, not timed; the wrapper stops at 55 min.
+N4. Wording: the contract says the runs go through bench/runq.sh; they go through node/swarm/run_task.py.
+Nothing was run for this review except file reads, md5sum, diff and a read of the task record.
+
+CODE: PASS
