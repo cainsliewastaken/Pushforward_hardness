@@ -80,3 +80,21 @@ QUOTE: bs_optimizer/theory/inbox/D4.u2.md | (i) identity check: the mean over b 
 3. Outside this range: the tr Q_C / tr Q_Sigma must finding of the f0220de..63dc84 section still stands in d4_onestep.py at this HEAD; it is task BENCH.f1.
 
 CODE: PASS
+
+## Range 7ac3cc2828df..c3deff7b734a, code expert fork, job 20261214-020843_NONE_bench_review_4e41
+Diff md5 78fb52a557df99b16e18c7f64d486dca (recomputed, matches). Two code commits: 1704115 (gate_check rev7) and f08c678 (its K11 delta). Only bench/gate_check.py changed; the installed file is identical to 792d797, the commit that passed the delta review (Tb_code.md, 'gate_check rev7 delta review', with the clone e2e cases K1-K13, A1-A3, T1). Login node, CPU only; nothing run on a GPU.
+
+QUOTE: bs_optimizer/bench/gate_check.py | # rev7: a quote of a file since moved or merged (no longer committed) is superseded when a LATER quote of the same
+
+### Checked
+- The rule does what the header (L14-L18) and the loop comment say: the excuse needs head_read's 'not committed at HEAD' and a non-empty `git rev-list -1 HEAD -- <path>`, then a counted quote placed after it. A never-committed path, a failing git call, a removed quote with no later counted quote, and a later quote that is not found or out of the role's set all refuse. A note still needs one counted quote; found-text and role-set checks are unchanged.
+- Refusals before any write: gate_check.py writes no file; the new git call only reads.
+- Non-finite values: the change handles no numbers.
+- Run at HEAD c3deff7, `--task-start`: Tb passes with the three removed-file quotes warned; OH1v4MSE passes with one.
+
+### Findings (none blocking)
+1. gate_check.py:1255 and :1269: the new rule is labelled 'rev7', a label the file already uses for an older bench/__pycache__ rule (L298), and it sits below the existing rev8 one. Rename it at the next change.
+2. gate_check.py:1272: the later counted quote need not re-check the same claim or be written after the file was removed. The stated rule allows this (noted in Tb_code.md).
+3. Outside this range: the tr Q_C / tr Q_Sigma must finding (range f0220de..63dc84) is task BENCH.f1; this range does not touch d4_onestep.py.
+
+CODE: PASS
