@@ -1,0 +1,17 @@
+{
+ "task": "LSORD.u3",
+ "contract_md5": "7fcf1242ad18d708ae1746918a4cdc42",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:17",
+   "problem": "No `## Lookups` section, and the Needed? block has no R-H0b products line (WORKER_GUIDE section 4; a missing Lookups section is a FAIL). Add theory relied on; facts DF69, DF79, DF82, DF49, DF50, DF24, F21 with their labels (1 seed, preliminary); reused assets (the ASSETS rows of bso_BESTGAIN/states_ce a2 k=60, 100 and a1 k=300, DF3); the product $SCRATCH/hn_logs/bso_LSORD/ce_r2/ (lsord_ce.json, lsord_ce.pt); tried before (OH1, LSORD.u1 on hold, LSORD.u2); movement history.",
+   "must": true
+  }
+ ],
+ "question": "",
+ "job": "20261214-061659_LSORD.u3_audit_c382",
+ "head": "31e3f60a",
+ "time": "2026-12-14T06:23:28",
+ "role": "knowledge"
+}
