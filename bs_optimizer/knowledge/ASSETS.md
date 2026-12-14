@@ -30,7 +30,7 @@ One row per reusable product a run left. Check here (and in approved contracts) 
 | `$SCRATCH/hn_logs/bso_OH1_v4_{ce,mse}/summary_v4.txt` | per-step flop breakdown per arm (series_flops convention) | CE and MSE, OH1 v4 arms 1, 2 | bso_OH1_v4_ce, bso_OH1_v4_mse | FL1 |
 | `$SCRATCH/hn_logs/held/knowledge_admin5/FLOP_RULING_2026-11-30.md` | the flop ruling (matrix products only) | all | — | FL1 |
 | `$SCRATCH/hn_logs/held/oh1/v3/dbg/t7*.log`, `t3c*.log` | CPU debug logs giving CE floors 1.7920 and 1.8440 | CE, seed 5, CPU | — | header |
-| `bso_A1Tasym_check/` | A1-T-asym check (position-0 functions and ρ̂) | CE, seed 5, θ_150 | bso_A1Tasym_check | KG2 |
+| `bso_A1Tasym_check/` | A1-T-asym check (check.json, pred.json; position-0 functions and ρ̂) | CE, seed 5, θ_150 | A1Tasym_check | DF57, KG2 |
 | `$SCRATCH/hn_logs/held/admins/theory5/E9_spotcheck/` (`e9_spotcheck.py`, `e9_spotcheck_output.txt`) | CPU float64 spot-check script and output: range(G) projection of m, g_D, corner c, corner d with the installed projector (`bench/a1late.py` L323–L393); gauge residuals, LayerNorm cosines, removed norm shares | CE, seed 5, rate 0.025, θ_150 | (no run id in fact) | F23 |
 
 ## Adam and Muon (facts AF, MF)
@@ -130,6 +130,14 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 | `closed/C1_bench_snapshot/bso.py` | code snapshot of the earlier login-node start (not shown to be the code that ran) | — | — | DF54 |
 | `$SCRATCH/hn_logs/bso_OH1_v3_T6/` (t6.log, t6.json, info.txt) and `$SCRATCH/hn_logs/node/OH1_T6.log` | timing and finiteness check of three OH1-r3 arms (gain = pi1): F/step, end/floor at k = 100, pi1 mean χ̂ and η at 10 checkpoints; no saved state named in the fact | CE, seed 5, 100 steps | OH1_T6 | DF55 |
 
+## Our designs, facts DF57–DF61
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_OH1_v4_mse_T6/` (mse_s5_a{1,2,3}.json, logs, summary_v4.txt) | per-step logs as the OH1 v4 MSE runs, 100 steps | MSE, seed 5, OH1 v4 arms 1–3 | oh1v4mse_T6_a1, oh1v4mse_T6_a2, oh1v4mse_T6_a3 | DF61 |
+| `$SCRATCH/hn_logs/bso_OH1_v4_T6/` (ce_s5_a{1,2,3}.json, logs, summary_v4.txt) | per-step logs as the OH1 v4 CE runs, 100 steps | CE, seed 5, OH1 v4 arms 1–3 | oh1v4_T6_a1, oh1v4_T6_a2, oh1v4_T6_a3 | DF60 |
+| `$SCRATCH/hn_logs/dbg_a5_f3log/out.txt` | per-checkpoint s_line and loss differences re-read from the F3 diagnostic logs | CE, seed 5, rate 0.02, k = 5–585 | dbg_a5_f3log | DF59 |
+| `$SCRATCH/hn_logs/held/P2/debug/dbg_soap.py` | script rebuilding SOAP's step in float32 / float64 (no saved output) | CE, seed 5, θ_150 | P2 debug dbg_soap | DF58 |
+
 ## State files on disk: what each one holds (read from the files themselves)
 
 Rows: every saved state file under the run folders above. Columns: path | contents (step and top-level keys; "weights only" = parameters, no optimizer state). In the D4 files `state` is SOAP's optimizer state; in the D6 and S5COMMON files `sopt` is SOAP's optimizer state and `gains` the shadow readings. The facts and rows above say which run made each file.
@@ -206,4 +214,3 @@ Rows: one per product (or per group from one run label) that a contract will mak
 
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
-| `$SCRATCH/hn_logs/bso_OH1_v4_mse_T6/` (mse_s5_a{1,2,3}.json, logs, summary_v4.txt) | per-step logs as the OH1 v4 MSE runs, 100 steps | MSE, seed 5, OH1 v4 arms 1–3 | oh1v4mse_T6_a1, _a2, _a3 | none yet (DF38 lists it only as a recorded gap) |
