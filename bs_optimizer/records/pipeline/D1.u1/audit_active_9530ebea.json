@@ -1,0 +1,37 @@
+{
+ "task": "D1.u1",
+ "contract_md5": "9530ebeaf3228d013c51cbc830b02ef6",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:66",
+   "problem": "R-H8: no cost in flops and wall time is stated anywhere in the contract (only 'Effort: small' and 'unbilled'). Add both: gradients at six saved Muon states on 1024 sequences plus two half sets; D1's readouts took 9 s.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:50",
+   "problem": "Verification 4 is true by construction: D3 saves no cos(g,u), so cos = b/|g_D| and |g_D| times it returns b. Read SOAP's |g_D| from mcos_ce's results.json (md5 pinned) and check DF81's cos(m,g_D) against D3's cos_m_gD, which tests that both files hold the same g_D.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:6",
+   "problem": "The decision names no consequence for the (mixed) end state, which the contract predicts at 35%.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:6",
+   "problem": "The (dir) branch attributes the result to 'the polar step', but u also holds the Adam (aux) tensors and the states are not matched, so a larger cos is not yet the operator's. Say 'why cos is larger at Muon's states (part and state not separated here)'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:43",
+   "problem": "T_len uses |g_D|, which holds D's sampling noise (13-20% of |g_D|^2 on SOAP). The split of b is still exact; also print the split with sqrt(S) as a record, since a share near one half can move.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-124218_D1.u1_audit_825d",
+ "head": "b25cc567",
+ "time": "2026-12-14T12:50:17",
+ "role": "active"
+}
