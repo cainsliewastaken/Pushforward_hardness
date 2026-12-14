@@ -64,3 +64,31 @@ RULINGS: no BEST_STEP §0–§1 ruling or §8 non-result is touched; the text is
 2. The cited script lines are those of md5 29675253; on 14a855ac they have moved (M_full :1078, output-folder refusal :1497-1498).
 
 ## VERDICT (knowledge): pass
+
+---
+
+# BENCH.f1: knowledge role audit, round on the carrier revision (job 20261214-022702_BENCH.f1_audit_6b6f, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md, md5 670674e5582f823d28f98f6aeb02a7bf (checked on disk).
+HEAD: f0458da. Read only; nothing run on a GPU. This fork wrote only this section.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md | this contract installs nothing and runs nothing
+
+RULINGS: no BEST_STEP §0–§1 ruling or §8 non-result is touched; the text is a record plus a print/save carried by another task's code round.
+
+## R-H0b (first): PASS
+- not_measured holds: DF63 (L32) states tr Q_C and tr Q_Sigma are not saved for positive-definite states; INDEX and ASSETS report neither trace.
+- Products: none added by this contract. bso_D4/onestep_r26/ holds results.json, x_groups_k<k>.pt, perseq_k<k>.pt, provenance.txt; the D4.u2 dump adds no block that would give either trace (previous section). No D4MSE run or folder exists yet (no d4mse line in done.txt, no bso_D4MSE/).
+- Carrier claims checked: installed d4_onestep.py md5 14a855ac, M_full L1078, print only for non-PD M (L1297), refusal of a used folder L1497-1498; held/D4MSE/code_r01 md5 f2ce476f, M_full L1214, print only for non-PD M (L1437); D4 rev 2.7 L22 lists both traces as printed per state; D4_theory.md:586 asks for the print at the next touch.
+- The follow-up to the code role is filed: swarm queue job 20261214-022650_D4MSE_followup_97d4 (item BENCH.f1-trQ-print, task D4MSE), running at this audit.
+
+## Row
+- R-H0b+: N/A (no estimator).
+- R-H2: N/A.
+- R-H11: PASS (no measurement claimed; D4_theory.md:421 stays unscored; D4MSE's squared-error traces are stated not to score it).
+- R-H12: PASS (run, log line, script and staged-code md5s named).
+- R-H14: PASS (new task, no earlier move).
+- R-H15: N/A (no optimizer difference).
+- R-S1, R-S2: PASS.
+
+## VERDICT (knowledge): pass
