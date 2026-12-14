@@ -327,3 +327,11 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/out/states_A1/state_t{10,…,100}.pt`, `states_A2/…` | saved states of both arms every 10 steps; keys t, arm, seed, loss, names, shapes, theta, Q, mm, nu, mh, lam, m_weight (carried prior), u_taken, g, ghat, window, xe, ye, xsep_hashes, step | MSE, seed 5; A1 = OH1 v4 arm 2 (g 0.1), A2 = arm 1 (ppool); t = 10, 20, …, 100 | bgkstep_mse_a12 | DF88 |
 | same `out/`: `steps_A{1,2}.json`, `heldseq_A{1,2}.pt`, `pools.pt`, `train_hashes.pt`, `manifest.json` | per-step g, η*, taken η, cap-set flag, ρ̂₃₂, α_t; held-out trajectory `hl` and diag rows; per-sequence held-out losses every 10 steps (512 sequences); pools and training hashes | as above, steps 1–100 | bgkstep_mse_a12 | DF88 |
+
+## Our designs, fact DF89 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_E6S/ce/e6s_ce.json` | per state: N, signals, r0, rm, R_W, s′ per metric (M, P̃, I, M on half the G set) with SEs, per-batch and per-chunk terms, ĝ per tensor, per-tensor r for W = P̃; seeds; rule outcomes (no weights or gradients) | CE, seed 5, OH1 v4 arms 1 (k = 60, 100, 300) and 2 (k = 60, 100), BESTGAIN states | e6s_ce | DF89 |
+
+Planned (E6S rev 2, not run): `$SCRATCH/hn_logs/bso_E6S/mse/`, the same for MSE, seed 5, k = 100, 300 (`e6s_mse`).
