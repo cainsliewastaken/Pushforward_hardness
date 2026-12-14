@@ -34,3 +34,32 @@ R-H0p on this row: PASS. No order is called the best step, caps are estimates, n
 R-H0c: NOT_TRIED
 ROW: FAIL
 VERDICT: BLOCK
+
+## Delta round on the revision (closed dispatcher fork, job 20261214-033641_LSORD.u2_audit_4643, 2026-12-14)
+
+HEAD: 7e474bf (job)
+CONTRACT: bs_optimizer/theory/inbox/LSORD.u2.md contract_md5=48e73eb0fa0ed0fad91be2ea94ea90ed (verified)
+Read: the diff 5a9e6c8..e536ffa of the contract whole; closed/INDEX.md (read at HEAD: the OH1, OH2, OH4 rows; the rest as held); knowledge/facts/DF69.md; the open table of theory/THEORY.md (L868); lines L54-L56 and L192-L194 of node/lsord_mse.log. No run, no GPU.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: orders are labelled truncations of the scale rule.
+L191 (§8): "Anything about more than one step or about the final loss." Obeyed: one step per state, no end loss.
+
+## First item: R-H0c, already tried?
+PASS, not tried (unchanged). Lookups now names LSORD.u1 and R23 as well as closed/INDEX.md; neither settles this reading. No closed or held item asks it.
+
+## Earlier findings
+M1 (R-H9) resolved: "Done means" 1 now records both unread parts as uncovered and open, with their open-table rows (O4-a, O4-b) and a revive condition; no run is asked for.
+W1 resolved: active/ consulted and named. W2 resolved: the Answer now says batch against truncation is not read.
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u2.md | The same entry records as **uncovered and open**, not closed by this task
+QUOTE: bs_optimizer/theory/inbox/LSORD.u2.md | Revive condition for both: a design that steps along the pooled-gain direction has to choose its line order or its scale estimator.
+QUOTE: bs_optimizer/theory/inbox/LSORD.u2.md | the one-step u1 reading here settles neither R23 (a) nor the several-step order question.
+
+## Row
+R-H9 PASS: nothing moves to closed/; no closed/INDEX.md line changes; the unread parts carry a follow-up line and a revive condition.
+R-H14 PASS. R-H5 PASS (not a repeat; saved lsord_mse.pt reused). R-H1 PASS. R-H3 PASS (orders 2, 4, 8 as parameters; the fit labelled order 2 in eta). R-H4 N/A. R-H11 PASS (1 seed, MSE, preliminary).
+R-H0p on this row: PASS. No order is called the best step, caps are estimates, no reference is a bar.
+R-H0c: NOT_TRIED
+ROW: PASS
+VERDICT: PASS
