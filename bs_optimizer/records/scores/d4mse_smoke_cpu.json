@@ -1,0 +1,9 @@
+{
+ "run": "d4mse_smoke_cpu",
+ "not_scorable": "CPU code smoke on a tiny model (states 10, 20). It passed its pass rule (SMOKE OK, rc=0, no FAIL line; node/d4mse_smoke_cpu.log L102-L103), but no prediction of the contract or the theory note names this label, so nothing is measured against them.",
+ "predictions": [],
+ "job": "20261214-030507_D4MSE_score_judgement_dad9",
+ "head": "16ac3d0",
+ "time": "2026-12-14T03:08:47",
+ "task": "D4MSE"
+}
