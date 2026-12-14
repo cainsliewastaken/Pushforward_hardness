@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u1",
+ "diff_md5": "2615f369da59b92ccf0af1a39aa42034",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "held/Tb.u1/code_r01/tb_why.py:347",
+   "problem": "The flop estimate counts 4 G products per state (4 * 3) where the code makes 2; this affects the cost figure only and is small beside the root tests.",
+   "must": false
+  },
+  {
+   "source": "held/Tb.u1/code_r01/tb_why.py:84",
+   "problem": "A line optimum at the grid's lower end (grid_end 'lo') is not marked unreadable and would be classed against the grid bottom; no smoke direction did this.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/tb_split.py:476",
+   "problem": "The line records in results.json carry tb_split's label ('a partial answer to R8 (F17)'), which the Tb.u1 contract does not claim; the knowledge fact should use this contract's labels.",
+   "must": false
+  },
+  {
+   "source": "held/Tb.u1/code_r01/run_tbu1.sh:30",
+   "problem": "The wrapper refuses YDEV=cpu even with TBU1_WRAP_SMOKE=1, so its smoke branch cannot be run as shipped.",
+   "must": false
+  }
+ ],
+ "job": "20261214-024426_Tb.u1_code_review_eaf7",
+ "head": "2405228",
+ "time": "2026-12-14T02:50:32",
+ "role": "code"
+}
