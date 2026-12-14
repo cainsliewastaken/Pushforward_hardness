@@ -1,0 +1,36 @@
+{
+ "task": "D4.m1.u1.u1",
+ "contract_md5": "a3ad346e07f448f7cd6e86b54e03744e",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:8",
+   "problem": "R-H00: branch (a) needs no reading (with one gain for all tensors, Theorem 4.13(1)'s quadratic 1'M1 is the whole step's product). Branch (b) says cross blocks are needed for per-tensor gains and no pair list or coarse grouping stands in, but the only reading is F_cross of one gain for all tensors, and line 18 says the per-tensor gain error is a different system that is not read. No reading bears on (b) at the stated factor-of-2 precision. Fix: either read the per-tensor gain solve with full, grouped and diagonal M from the same saved arrays and state (b) from it, or drop (b)'s claim and name a decision the one-gain reading can change.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:47",
+   "problem": "The block grouping ratio on squared error is 0.522-0.544, inside the stated factor of 2 at all four MSE states, so 'Grouping does not remove it' and line 8's 'no ... coarse grouping by layer stands in' are false there; only CE (0.445-0.449) is outside. State it per loss against the precision.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:59",
+   "problem": "R-H5: Lookups lacks 'Tried before' and the movement-history line (WORKER_GUIDE section 4) and omits D4MSE.m1.u1, which already computed F_cross on both losses from the same saved arrays and concluded the blocks cannot be dropped (its line 42). Add them and say what is new (N_a, rho, pair and grouping readings).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:45",
+   "problem": "R-S2: 'neither batch noise nor the stale first moment is its source' does not follow: the x-hat step carries the batch noise, so it does not separate noise from signal, and at MSE 150 the x-hat and m- steps differ (F 0.220 against 0.314, rho 0.33 against 0.20).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:44",
+   "problem": "R-S2: '~11 comparably acting tensors' overstates: head carries 0.49-0.52 of M_bd on CE; N_a is a participation ratio of a_i, not of the energies a_i^2 (also lines 23 and 50).",
+   "must": false
+  }
+ ],
+ "job": "20261214-065035_D4.m1.u1.u1_audit_1c05",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T06:57:06",
+ "role": "active"
+}
