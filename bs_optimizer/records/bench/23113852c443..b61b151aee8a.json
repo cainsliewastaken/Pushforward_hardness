@@ -1,0 +1,20 @@
+{
+ "range": "23113852c443..b61b151aee8a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/run_lsord.sh:29",
+   "problem": "The task record's installed_files lists run_lsord.sh only, so the gate's installed-file check no longer covers lsord_onestep.py (equal to the reviewed 793a6983 now).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_lsord.sh:29",
+   "problem": "The provenance scope includes gate_check.py, runq.sh and check_repro.sh, so another task's install of one of these during lsord_ce would still give exit 5, as the contract specifies.",
+   "must": false
+  }
+ ],
+ "job": "20261214-053344_NONE_bench_review_baa7",
+ "head": "50e66329",
+ "time": "2026-12-14T05:35:01",
+ "task": "NONE"
+}
