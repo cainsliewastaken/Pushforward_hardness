@@ -2,7 +2,7 @@
 
 Per-optimizer pages: `soap/SUMMARY.md`, `adam/SUMMARY.md` and `muon/SUMMARY.md`; our own designs' recorded outcomes: `designs/SUMMARY.md`; the bench, data sets, flop count and measuring tools: `setup/SUMMARY.md`. Take every number from the fact it cites [F1c, AF3, MF3, DF1].
 
-Every fact summarised here is single-problem: one synthetic teacher-sequence bench, with CE and MSE as two losses on it; the other problems in the training data are not measured yet. Costs are in one convention, matrix products only, in units of F, one forward pass on the batch; published per-step costs SOAP 4.14 F, Adam 3 F, Muon 3.44 F; series_flops converts to flops in the same unit [FL1].
+Every fact summarised here is single-problem: one synthetic teacher-sequence bench, with CE and MSE as two losses on it; the other problems in the training data are not measured yet. Costs are in one convention, matrix products only, in units of F, one forward pass on the batch; per-step costs: published SOAP 4.14 F as logged (the count `run_soap` logs; published `soap.py` executes more matrix products than it counts), Adam 3 F, Muon 3.44 F; series_flops converts to flops in the same unit [FL1].
 
 ## Which optimizers have facts
 
@@ -119,5 +119,5 @@ Every fact summarised here is single-problem: one synthetic teacher-sequence ben
 - These end losses are recorded only to place our own designs; which published optimizer is lower is not a finding until a theory-based explanation says why and what it implies for our optimizer. Paired differences and their SEs are in the cited facts [AF4, MF2, MF3].
 - Equal training flops, CE end ÷ floor, 3 seeds: Adam 1.3225 (828 steps, rate 0.02), SOAP 1.3419 (600 steps, rate 0.025), Muon 1.1706 (723 steps, MF3 pair) [AF4, F1c, MF2].
 - Equal training flops, MSE (preliminary): Adam 11.9150 (rate 0.01), SOAP 10.8754 (rate 0.015), Muon 2.1933 [AF4, F1c, MF2].
-- Training flops: Adam 3.714e11, SOAP 3.753e11, Muon 3.739e11; matrix products only [AF4, MF2].
+- Training flops: Adam 3.714e11, SOAP 3.753e11 (the logged count, below what published `soap.py` executes; the equal-training-flops rows above are matched to it), Muon 3.739e11; matrix products only [AF4, MF2, FL1].
 - Per step (600 steps each, not equal-flop): CE SOAP 1.3419, Adam 1.3748, Muon 1.1957; MSE SOAP 10.8754, Adam 16.2942, Muon 2.5458; Muon at 3.116e11 flops per run [F1c, AF3, MF3].
