@@ -1,0 +1,57 @@
+{
+ "task": "E9R.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/E9R.u1.u1.md",
+ "decision": {
+  "next": "Which contract carries the end state and the DF103 update: E9R.u1 alone; E9R.u1.u1 closes as covered and adds neither",
+  "precision": "Same question, saved results.json, rule and end state (b) in both contracts",
+  "effort": "small",
+  "effort_why": "Reading two contract texts; no run and no code",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:207"
+   ]
+  },
+  "knowledge": {
+   "answer": "measured",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF103.md:9",
+    "bs_optimizer/theory/inbox/E9R.u1.md:79"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:17"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_E9Ru1/mem/results.json",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30"
+  }
+ ],
+ "job": "20261214-121918_E9R.u1.u1_revise_1465",
+ "head": "50895f22",
+ "time": "2026-12-14T12:31:08",
+ "role": "theory"
+}
