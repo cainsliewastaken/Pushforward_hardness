@@ -1,0 +1,37 @@
+{
+ "task": "D4.m1.u1.u1",
+ "contract_md5": "a3ad346e07f448f7cd6e86b54e03744e",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:8",
+   "problem": "Decision (b) says no short list of pairs or coarse grouping by layer stands in for the cross blocks; at the stated factor-2 precision the same saved arrays give F >= 0.5 with the 6-7 largest pairs of 190 on CE and 11-12 on MSE (L44's 13-20 pairs is the half-of-cross-sum threshold, about a third is enough), and the submission's own block grouping is 0.522-0.544 on MSE (L37-L40, L47), inside factor 2 at all four states; it fails on CE only.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:8",
+   "problem": "Decision (b) says the cross blocks are needed for per-tensor gains, but L18 states the diagonal per-tensor gain reading solves a different system and its error is not read; F_cross is the split of one gain for all tensors. State (b) as not decided or read that error.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:60",
+   "problem": "The MSE arrays are run d4mse_onestep_s5's (DF80; SOAP rate 0.015, seed 5, dump commit 1a38a5f), not cited; CE rate and dump commit 41718b07 not stated; the reduction script is outside the repo and at the hn_logs root, not in held/ or a bso_ folder.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:45",
+   "problem": "Batch-step and memory-step overlaps are 0.196-0.267 and 0.227-0.314 (0.220 against 0.314 at MSE k=150), not the same value; both showing overlap does not show batch noise adds none.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:57",
+   "problem": "At merge: ASSETS rows for d4m1u1u1_cross.py and its log, and the knowledge fact for the table.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-065035_D4.m1.u1.u1_audit_a30b",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T07:01:44",
+ "role": "knowledge"
+}
