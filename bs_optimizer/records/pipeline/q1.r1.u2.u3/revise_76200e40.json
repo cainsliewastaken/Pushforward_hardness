@@ -1,0 +1,55 @@
+{
+ "task": "q1.r1.u2.u3",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md",
+ "decision": {
+  "next": "What the follow-up on DF92's second open item studies: two whys, why G_D's largest eigenvalue is far larger in the failing run (g_D's kappa excess) and why m's weight below lambda 0.1 to 10 is larger there; the small-eigenvalue reading is dropped for g_D only",
+  "precision": "for g_D the sign of each factor of kappa at 3 of 3 matched calls; for m the sign of the weight difference below each fixed lambda 0.01, 0.1, 1, 10, 100 at 3 of 3; no tolerance",
+  "effort": "small",
+  "effort_why": "arithmetic on DF92's saved results.json; no code, no run",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:206",
+    "bs_optimizer/theory/THEORY.md:446"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF92.md:21"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_q1r1u2/s6/results.json",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:56"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:60"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:56"
+  }
+ ],
+ "job": "20261214-104749_q1.r1.u2.u3_revise_03e7",
+ "head": "8dcc01bb",
+ "time": "2026-12-14T10:52:56",
+ "role": "theory"
+}
