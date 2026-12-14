@@ -626,3 +626,37 @@ QUOTE: bs_optimizer/theory/THEORY.md | The order-1 object is $-G^+P_{\rm range}m
 DECISION: whether a Muon-direction design derives its scale by O4
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
+
+## Rev 2.9 (DF70 cited), theory audit (dispatcher fork of the theory expert, job 20261214-043939_D1_audit_865e, HEAD 902571d)
+Contract: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md, contract_md5 47f12e6d23eaf3ba08a34174cf138cb1 (md5sum checked). Scored on the whole contract. No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding; three wording notes)
+
+Delta against 4d7d37ca (git diff 13e46fb 7f4a808, read): title, the two THEORY.md line cites in R-H0a, R-H0b's DF70 bullets, R-H0c, Lookups, CHANGES (rev 2.9). Question, arms, rules (1)-(2), range projection, predictions, cost, run plan and stop markers are unchanged, so the rev 2.8 section's checks stand.
+
+### RULINGS (BEST_STEP.md) touched
+L9 (the only cap is the edge of R), L22 (kernel at the end of the step; theta_k is a truncation), L191 (one step only). Obeyed. DF70's s_line is a measured line optimum on set A along Muon's own step, a stand-in; the text calls it nothing more.
+
+### Checked here
+- THEORY.md:207 and :209 hold the two statements R-H0a cites.
+- DF70 (knowledge/facts/DF70.md:10, 19-25): the values match; Dn = 1.8107e-02 + 1.5029e-02 = 3.31e-02 and 1.4809e-03 - 1.359e-04 = 1.35e-03. tb_ce.log's replay line shows saved states 0.0 at 150, 300, 500.
+- "s_A may differ by up to 10^{1/3} [shape: L_A unimodal]" is right: both grids have ratio 10^{1/6} (bench/stepgap.py:137-141), and on a unimodal L_A each grid minimiser is within one ratio of the optimum.
+- "Delta L_F(1) agrees to DF70's printed digits": both codes score per sequence in float64 on the same F seed and size at TF32 off (bench/d1_scale.py seq_losses, bench/tb_split.py seq_losses).
+
+### Row
+- R-H0p PASS (whole contract). R-H0 PASS. R-H00 PASS: DF70 gives no eta* and no c^2, so decisions (1) and (2) are open.
+- R-H0a PARTLY_ANSWERED, unchanged. R-H0b PARTLY_MEASURED and R-H0c DONE_IN_PART now agree with DF70.
+- R-H1 PASS; R-H1b on the contract text only, as for rev 2.8 (bench/d1_scale.py ac3bb8cf, projector not yet written; its trace is owed at the code round).
+- R-H2, R-H2a, R-H3, R-H6, R-H7 PASS. R-H2b N/A (no new run). R-H11 PASS: 1 seed, CE, single problem, preliminary. R-H14 PASS.
+- R-H8 PASS: the contract's predictions are unchanged and it says DF70 came after them. The rev 2.8 section's numbers were written with DF70 seen and stand for this md5; no d1_scale log exists yet.
+
+### Wording (none blocks)
+1. L27: still a 1e-4 nat floor without the label of theory/THEORY.md section 8(d), and theory/ESTIMATORS.md no longer exists (merged into THEORY.md section 8). No branch changes: a state where floor and no-floor verdicts differ reads indeterminate under 8(d), and is not counted either way. At k = 500 DF70's Dn is 13 times the floor.
+2. L20: "range(G_mu) = the complement of null(G_D) ∩ span(mu)": the projector removes the known nulls only (THEORY.md 2.8); equality is not proved. The "Range projection" section states the object correctly.
+3. Stop markers: a non-finite loss on this bench is arithmetic at every scale (THEORY.md Theorem 6.1 item 5); "left R or unclassified" should read as a bug.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md | Question, arms, rules (1)–(2), predictions, cost, RUN lines and run labels (`_r28`) are unchanged.
+QUOTE: bs_optimizer/theory/THEORY.md | so the default is no floor.
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
