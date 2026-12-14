@@ -1,0 +1,9 @@
+{
+ "run": "runu1_smoke",
+ "not_scorable": "CPU code-path smoke (2 batches, F 64, state k=60 only): it prints no metric key, C1 and C2 are not judged, and both PREDICT lines of RUN.u1 name label runu1, not runu1_smoke",
+ "predictions": [],
+ "job": "20261214-055727_RUN.u1_score_judgement_bfdf",
+ "head": "14ae50ef",
+ "time": "2026-12-14T06:11:03",
+ "task": "RUN.u1"
+}
