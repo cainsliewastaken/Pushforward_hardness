@@ -1,0 +1,31 @@
+{
+ "task": "q1.r1.u1",
+ "diff_md5": "c4c084e6dfc1b47ab63ba35f18ae57d6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/q1.r1.u1/code_r01/q1r1u1_split.py:421",
+   "problem": "The combination is printed only by a run that finds all three seeds' split.json complete. A seed refused by the gate, a run cut at its time limit, or two seeds running at once leave no combination, and the contract does not say how such a seed counts.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/q1.r1.u1/code_r01/run_q1r1u1.sh:34",
+   "problem": "A run cut at 30 min leaves a non-empty output folder, so the same RUN line is refused and the states it computed are not reused.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/q1.r1.u1/code_r01/q1r1u1_split.py:74",
+   "problem": "q1.r1's reused decreases are accepted on the q1r1_parts.py md5 only; the other bench module md5s in its results.json are not compared with the current ones. The item 8 and theta-loss checks cover this in part.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/q1.r1.u1/code_r01/run_q1r1u1.sh:24",
+   "problem": "The contract path is in theory/inbox; if the file is moved to merged/, its md5 line in the provenance fails without refusing the run.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033641_q1.r1.u1_code_review_44dd",
+ "head": "7e474bf",
+ "time": "2026-12-14T03:40:59",
+ "role": "code"
+}
