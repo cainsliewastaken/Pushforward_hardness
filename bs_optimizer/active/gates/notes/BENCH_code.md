@@ -646,3 +646,23 @@ QUOTE: bs_optimizer/bench/q1r1u2u2_mr.py | if not sn <= snorm[-1] * (1.0 + MONO_
 4. bench/run_q1r1u2u2.sh:37: the 75 min limit leaves about 9 min over the stated worst case on an unshared GPU; a timeout leaves partial results and a folder that the same RUN line refuses.
 
 CODE: PASS
+
+## Range b2e6fb7adb33..50895f225e04, code expert fork, job 20261214-121919_NONE_bench_review_cac4
+
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md | M2_f = B·D²·H to 1e-10; R ≤ 1 + 1e-10 for qk and vo; κ ≤ 1 + 1e-12.
+QUOTE: bs_optimizer/bench/q1r1u3m1u1_null.py | if not x["kappa"] <= 1 + TOL_KAP:
+
+### Checked
+- Range: diff md5 13ef88999dbacf2017c13a4251fdd5b5, one new file (install a7fa84ad): q1r1u3m1u1_null.py, md5 dc57d2db, equal to the staged copy passed in q1.r1.u3.m1.u1_code.md. No other bench file changed.
+- Contract (md5 51837e43): the parts of N_theta g, M2_f, B, D2, H, kappa, the carriers, the four end states, calls 22/52/97 deciding, verifications 1-4, the keys, the PREDICT and RUN labels and the OK / INVESTIGATE markers agree with the code. The two parent files it takes code from match their pinned md5 on disk now.
+- Refusals before any write: the three env values, the two code md5 values and a non-empty --out are refused before anything is written.
+- Non-finite values: replay theta and g are tested finite; a non-finite null part reaches nu, Nbar, M2 and kappa, and "not kappa <= limit" fails; factors are tested finite and positive; a failed check exits 9 with no end state and no decision key.
+- Not rerun here: the CPU tests of the same md5 in q1.r1.u3.m1.u1_code.md. The RUN has not started (no output folder).
+
+### Findings (none a must)
+1. bench/q1r1u3m1u1_null.py:187: the running maxima (split, parts here; Null.worst in q1r1u3_mem.py) use max(old, new), which drops a NaN new value, and lines 206-208 keep LN and mean M2 without their own finiteness test. No path was found where these are NaN while |n|^2 is finite (same inputs), and a NaN |n|^2 fails kappa.
+2. bench/q1r1u3m1u1_null.py:312: the input md5 check runs after --out exists; a mismatch stops with exit 9 and leaves a non-empty folder that the same RUN line then refuses. No result is read.
+
+CODE: PASS
