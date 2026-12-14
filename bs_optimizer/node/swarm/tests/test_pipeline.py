@@ -312,6 +312,18 @@ _ct = K.new("PCF"); _ct.update(code=True, needed=list(_ct["needed"]) + ["code"],
 P._contract(_ct, {"contract": mr, "runs": [dict(RA, label="pcf_a")], "needs_code": False}, {"id": "t-pcf", "kind": "draft"})
 T.ok(_ct["code"] is False and "code" not in _ct["needed"], "a text with needs_code false clears an earlier code flag (%s %s)" % (_ct["code"], _ct["needed"]))
 T.ok(_ct["blocked_on"] == ["other"] and _ct["run_requires"] == [{"task": "Z"}], "a new text ends until-revise blockers and holds")
+# a new text while a run is not yet recorded waits (no STUCK), then applies once the run is followed
+w("bs_optimizer/active/inbox/PCP.md", "v1\n"); _env.commit("pcp1")
+_cp = K.new("PCP"); _cp.update(state="RUNNING", kind="experiment", contract="bs_optimizer/active/inbox/PCP.md", md5=P.file_md5("bs_optimizer/active/inbox/PCP.md"),
+                              runs={"pcp_a": "RAN"}, plan=["pcp_a"], blocked_on=[]); K.save(_cp)
+w("bs_optimizer/active/inbox/PCP.md", "v2\n"); _env.commit("pcp2")
+P._contract(_cp, {"contract": "bs_optimizer/active/inbox/PCP.md", "runs": [dict(RA, label="pcp_b")], "needs_code": False}, {"id": "t-pcp", "kind": "revise"}); K.save(_cp)
+T.ok(_cp["state"] == "RUNNING" and _cp.get("contract_pending") and _cp["plan"] == ["pcp_a"], "new text during an unrecorded run: pending, state kept (%s)" % _cp["state"])
+_cp = K.load("PCP"); _cp["runs"]["pcp_a"] = "FOLLOWED"; K.save(_cp)
+debt_to_jobs()
+_cp = K.load("PCP")
+T.ok(not _cp.get("contract_pending") and _cp["md5"] == P.file_md5("bs_optimizer/active/inbox/PCP.md") and _cp["plan"] == ["pcp_b"] and _cp["state"] != "STUCK",
+     "pending text applied once the run is followed (%s %s)" % (_cp["state"], _cp["plan"]))
 w(mr, "old contract\nruns added\n"); _env.commit("pr2")
 RR.apply(rj, blk({"task": "PR", "contract": mr, **DEC, "needs_code": False, "runs": [dict(RA, label="pr_a")], "wording_only": False, "answers": []})); done(rj)
 debt_to_jobs()

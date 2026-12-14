@@ -181,6 +181,14 @@ def _contract(t, rec, job):
     """A new contract text: md5 by code, then the contract event (voids audits not carried)."""
     md5 = file_md5(rec["contract"])
     prev = t.get("md5")
+    busy = [l for l, s in (t.get("runs") or {}).items() if s in K.RUN_STATES[1:6]]
+    if md5 != prev and busy and t.get("state") == "RUNNING":
+        # 2026-12-14 (D1): a new text that lands while a run is not yet recorded waits for it, instead of a STUCK task;
+        # rows() applies it once every run is FOLLOWED or back to unrun
+        t["contract_pending"] = {"rec": {k: rec.get(k) for k in ("contract", "runs", "needs_code", "no_run", "wording_only")},
+                                 "job": {"id": job["id"], "kind": job["kind"]}, "md5": md5, "waits_for": busy}
+        t["next"] = "new contract %s (md5 %s) waits for runs %s to be recorded" % (rec["contract"], md5[:8], ", ".join(busy))
+        return
     if md5 != prev:     # holds placed until the next text (coordinator, 2026-12-14) end with it
         t["blocked_on"] = [b for b in t.get("blocked_on") or [] if not str(b).startswith("until revise:")]
         t["run_requires"] = [r for r in t.get("run_requires") or [] if not r.get("hold")]
@@ -320,6 +328,13 @@ def rows(out, by_src):
     run_rows(out, by_src)
     for t in _tasks():
         st, tid = t.get("state"), t["id"]
+        cp = t.get("contract_pending")
+        if cp and not [l for l, s in (t.get("runs") or {}).items() if s in K.RUN_STATES[1:6]]:
+            t.pop("contract_pending")
+            if file_md5(cp["rec"]["contract"]) == cp["md5"]:
+                _contract(t, cp["rec"], cp["job"])
+            K.save(t)
+            st = t.get("state")
         if st == "DONE" and t.get("merge_pending") and "records:merge:%s:%s" % (tid, t["merge_pending"]) not in by_src:
             out.append(("theory", "PIPE-merge-%s" % tid, "task %s: signed derivation %s not merged into THEORY.md" % (tid, t["contract"]),
                         t.get("contract") or "-"))
