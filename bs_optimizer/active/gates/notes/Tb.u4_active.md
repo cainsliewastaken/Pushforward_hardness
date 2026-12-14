@@ -31,3 +31,35 @@ Findings.
 7. R-S3, soft: Tb.u4 and Tb.u6 both hold R8's end-loss part; one note could carry both.
 
 ROW: BLOCK
+
+## Active audit of the revision, md5 c8b204254e55876a7807a771cd8542af (active fork, job 20261214-034330_Tb.u4_audit_9cc0, 2026-12-14)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u4.md
+contract_md5 c8b204254e55876a7807a771cd8542af (md5sum checked). Active row only, not the consolidated verdict. The other roles' records on this md5 were not read.
+DECISION: whether a separate task on the rate dependence over training is opened now, or R8's end-loss part and R11 stay requested with stated revive triggers
+QUOTE: bs_optimizer/theory/inbox/Tb.u4.md | A run at those states therefore cannot decide it, and none is proposed.
+
+Checked: the diff from md5 0a866196 (commit 40a5582: item 4 and Lookups only, F17 removed); my finding 1; the reading rule against the tb_mse output that arrived after the draft ($SCRATCH/hn_logs/node/tb_mse.log, OUTCOME mse (c), unscored), so T1 does not hold on either loss (CE (c), provisional). No GPU, no run.
+
+Finding 1 (MUST, F17) is fixed: "cannot decide" now rests on BEST_STEP section 8 and item 3's last sentence, and that sentence supports it (another aux rate gives other states from step 1).
+
+R-H00: PASS
+R-H0a: PASS
+R-H0b: PASS
+R-H0c: PASS
+R-H5: PASS
+R-H6: PASS
+R-H8: N/A
+R-H10: PASS
+R-H11: PASS
+R-H13: N/A
+R-H14: PASS
+R-S3: PASS
+
+Open, none MUST (no decision changes):
+- L32: "the whole of the lr_M x aux interaction" is the order-1 statement (item 2's mark says so; the sentence should too).
+- L44: s*_{a|mu} has no carrier; a column-0 OWED line would keep it.
+- L39-L41: T3 has no trigger for R8's own difference (aux rate over lr_M) on another problem.
+- L3: "difference 5" is in the quarantined record only; the committed tb_ce.json has three.
+- L23: the MSE full-size states have now run (tb_mse, RUNS.md, unscored); k = 300 has not. T1 is read when Tb's final readings are in.
+
+ROW: PASS
