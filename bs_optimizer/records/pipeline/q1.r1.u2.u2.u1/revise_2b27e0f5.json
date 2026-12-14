@@ -1,0 +1,67 @@
+{
+ "task": "q1.r1.u2.u2.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md",
+ "decision": {
+  "next": "Whether the follow-ups of q1.r1.u3 (q1.r1.u3.m1, q1.r1.u3.m1.u1, q1.r1.u3.u1) study a mark of the failing run or are labelled seed 6 only: KEEP if delta_Gamma(7) >= delta_Gamma(6)/2 at all of calls 22, 52, 97, else SEED6.",
+  "precision": "The split is exact; the label uses a chosen line of half of seed 6's delta_Gamma at each call; one seed pair, no spread measured.",
+  "effort": "small",
+  "effort_why": "q1.r1.u3's script with another seed, rate pair and reference files; its GPU run took 18 s inside the script.",
+  "at": 29
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 36,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:207",
+    "bs_optimizer/theory/THEORY.md:216"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 37,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF99.md:27",
+    "bs_optimizer/knowledge/facts/DF92.md:23",
+    "bs_optimizer/knowledge/facts/DF101.md:1"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 38,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u2u2u1_smoke_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= YLOSS=mse YSEED=7 bash run_q1r1u2u2u1.sh smoke",
+   "minutes": 5,
+   "mem_mib": 4000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u2u2u1_s7_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=7 bash run_q1r1u2u2u1.sh run",
+   "minutes": 5,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:30"
+  }
+ ],
+ "job": "20261214-115424_q1.r1.u2.u2.u1_revise_9867",
+ "head": "82aaf67f",
+ "time": "2026-12-14T11:58:38",
+ "role": "theory"
+}
