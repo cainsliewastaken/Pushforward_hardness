@@ -37,5 +37,6 @@ Paired neighbour − tuned: 0.01 +0.4567 (SE 0.2603), all three seeds; 0.02 +0.9
 - In time (F14): failing MSE runs stall on the early plateau, no upward held-out moves in steps 10–150; failure not monotone in rate at seeds 5, 6.
 Saved: seven F1c run files, incl. `mse_s{5,6,7}.json` (field `hl`: held-out trajectory every 10 steps, read by F14); A3 checked them unchanged after the OH1 v2 reproductions. F16, F17, F21, F22 replay F1c's trajectory as reference.
 Run: `$SCRATCH/hn_logs/bso_A1_sweep0b/` (e4910df). **Open** (task A2): MSE failure above about 0.02.
+Run labels in full: A1_sweep0b.
 
 Records (contracts, submissions and runs this fact was taken from): `2026-11-28_1920_worker_A1-stage1a-result.md`

@@ -138,6 +138,12 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 | `$SCRATCH/hn_logs/dbg_a5_f3log/out.txt` | per-checkpoint s_line and loss differences re-read from the F3 diagnostic logs | CE, seed 5, rate 0.02, k = 5–585 | dbg_a5_f3log | DF59 |
 | `$SCRATCH/hn_logs/held/P2/debug/dbg_soap.py` | script rebuilding SOAP's step in float32 / float64 (no saved output) | CE, seed 5, θ_150 | P2 debug dbg_soap | DF58 |
 
+## Our designs, fact DF62
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/held/OH1v5/code/debug_run{1,2}/` (item0_*.out, oh1v5_q.py) | per-tensor late q̂, block SEs, gains and branch verdicts from OH1 v4 arm-1 logs | CE seeds 5–7, MSE seeds 5, 6, steps 301–600 | oh1v5_item0_ce_debug, oh1v5_item0_mse_debug, oh1v5_item0_ce_debug_r24, oh1v5_item0_mse_debug_r24 | DF62 |
+
 ## State files on disk: what each one holds (read from the files themselves)
 
 Rows: every saved state file under the run folders above. Columns: path | contents (step and top-level keys; "weights only" = parameters, no optimizer state). In the D4 files `state` is SOAP's optimizer state; in the D6 and S5COMMON files `sopt` is SOAP's optimizer state and `gains` the shadow readings. The facts and rows above say which run made each file.

@@ -125,3 +125,26 @@ Labels containing spaces (a `NOT-A-RESULT:` line cannot take them; naming them i
 - `late_state test_state150`: code or wrapper test
 - `late_state test_state500`: code or wrapper test
 - `late_state test_wrapper`: code or wrapper test
+
+NOT-A-RESULT: bso_grid | cancelled, no arm output
+NOT-A-RESULT: bso_grid_mse | killed at the SETTINGS line
+NOT-A-RESULT: bso_slurm/arm17 | cancelled, SETTINGS line only
+NOT-A-RESULT: bso_slurm/arm18 | cancelled, no result
+NOT-A-RESULT: bso_slurm/arm23 | cancelled, no result
+NOT-A-RESULT: bso_slurm/arm24 | cancelled, no result
+NOT-A-RESULT: a1s3_abort | wrapper abort tests, no measurement
+NOT-A-RESULT: msegap_A_s5_try2 | stopped (exit 143) before a training step was logged
+NOT-A-RESULT: msegap_B_s5_try1 | refused by the gate, nothing ran
+NOT-A-RESULT: oh1_ce | terminated (exit 143), no output
+NOT-A-RESULT: s2_full | skipped, never ran
+NOT-A-RESULT: s2_full_r2 | skipped, never ran
+NOT-A-RESULT: s2_full_r3 | skipped, never ran
+NOT-A-RESULT: s2_full_r4 | aborted on the 1b verdict, no output
+NOT-A-RESULT: s2_full_r5 | CUDA out of memory, no output
+
+Backlog labels with spaces (the NOT-A-RESULT form cannot take them), each with no result:
+- `bso_interactive 62179422.0–.3`: all four steps failed at once
+- `bso_interactive 62179422.8`: an 8 s step with no log identified
+- `code auditor 2`: no output files kept
+- `edge_solver N128 proj`: CPU test, killed (exit 143); its partial lines are not a result
+- `edge_solver lbmin proj N1024`: CPU test, aborted; its partial lines are not a result

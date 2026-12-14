@@ -12,5 +12,6 @@ Seed 5, rate 0.003. Rows: quantity; columns: CE, MSE.
 - MSE `s_line` below 1 at steps 25, 65, 145, 225, 285, 325, 345, 365, 385, 425, 565 (list corrected 2026-11-29 from `mse-adam-0.003.log`).
 - `frac`: one-step decreases on fresh data, one draw per state, no SE; under theory/THEORY.md §8 (formerly ESTIMATORS E12) (a) item 4 a **readout only**, never a decision term.
 Run: `$SCRATCH/hn_logs/bso_diag/` (commit not recorded). **Open.**
+Run labels in full: bso_diag/mse-adam-0.003.
 
 Records (contracts, submissions and runs this fact was taken from): `bso_diag/ce-adam-0.003.log`
