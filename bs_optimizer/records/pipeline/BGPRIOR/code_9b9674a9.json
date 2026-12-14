@@ -1,0 +1,22 @@
+{
+ "task": "BGPRIOR",
+ "dir": "held/BGPRIOR/code_r01/",
+ "install": [
+  {
+   "file": "bgprior_align.py",
+   "to": "bs_optimizer/bench/bgprior_align.py"
+  },
+  {
+   "file": "signfit.py",
+   "to": "bs_optimizer/bench/signfit.py"
+  },
+  {
+   "file": "run_bgprior.sh",
+   "to": "bs_optimizer/bench/run_bgprior.sh"
+  }
+ ],
+ "job": "20261214-022915_BGPRIOR_code_a3c0",
+ "head": "1143e8b",
+ "time": "2026-12-14T02:52:59",
+ "role": "code"
+}
