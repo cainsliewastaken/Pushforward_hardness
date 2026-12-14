@@ -270,3 +270,9 @@ FOLLOW-UP: RT-d823ccb16b -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 ## Follow-up for FU-e2ef506498 (theory, dispatcher fork of the theory expert, job 20261213-180708_OH1v4MSE_followup_e172; HEAD 47a6044)
 The hit is the prose line of the FU-f5c7119846 section that restates the owed item at L250: the per-step test of the prior m⁻ for the six MSE gain-family misses. Its follow-up is the same live contract: BGPRIOR rev 5 (active/inbox/INDEX.md L227, md5 896046e1ec3ecc36336000035d96a369, unsigned draft for the delta check). No new item is opened.
 FOLLOW-UP: FU-e2ef506498 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Score of oh1v4mse_a1_s7 (theory, dispatcher fork of the theory expert, job 20261214-030719_OH1v4MSE_score_judgement_9908; HEAD 8524404)
+The run measured nothing. The 600-step arm hit its timeout (exit 124, node/oh1v4mse_a1_s7.log L19) and wrote no mse_s7_a1.json and no step line, so no part of the a1_s5 predictions (end/floor, bind, batch÷pool, pool check, late g) is read at seed 7.
+The limit was 2841 s (bso_OH1_v4_mse/provenance_a1_s7.txt L31: 1.5 × 600 × SPS = 3.156, measured in T6). The same job's 20-step smoke on login13 (A100-PCIE-40GB) ran at 722.4 s per 100 steps (smoke_a1_s7.log L10), 2.3 times T6's 315.6, so 600 steps need about 4300 s there [estimate from 20 steps]. Cause: the run, not the theory. A rerun of this RUN line on a GPU of that speed would time out again.
+SCORED: oh1v4mse_a1_s7 | as oh1v4mse_a1_s5 | none: exit 124 at the 2841 s limit, no result file (node/oh1v4mse_a1_s7.log L19-L21) | missed | check | no prediction tested; nothing measured
+MISS-ROUTED: oh1v4mse_a1_s7 | no task: timed out before any reading; arm 1 against arm 2 is already read at seeds 5 and 6 and a third seed changes no decision (this note, R-H7 ruling on the remaining MSE arms); whether to rerun is the active master's call
