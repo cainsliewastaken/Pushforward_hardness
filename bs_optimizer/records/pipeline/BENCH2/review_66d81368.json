@@ -1,0 +1,26 @@
+{
+ "task": "BENCH2",
+ "diff_md5": "66d81368c894865d99d4c524966858fa",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "held/BENCH2/code_r01/bench/sweepB2.sh:51",
+   "problem": "An install by another task into bs_optimizer/bench/ during b2_timing (three sweepB2.sh calls, about 15 min) ends it 'B2 FAIL' through the provenance check or repro_ok.sh freshness, as happened in both r01 pool smokes; pipeline.install does not wait for live runs, so installs should be held while b2_timing runs.",
+   "must": false
+  },
+  {
+   "source": "held/BENCH2/code_r01/bench/check_repro_b2.sh:98",
+   "problem": "The pin and repro provenance records script md5s but no git commit; the b2_pin and b2_repro facts need the commit taken from the install commit (R-H12).",
+   "must": false
+  },
+  {
+   "source": "held/BENCH2/code_r01/bench/bench2.py:68",
+   "problem": "No GPU path has run: with torch.use_deterministic_algorithms(True), an op without a deterministic kernel would first raise in b2_pin, and no pin would be written.",
+   "must": false
+  }
+ ],
+ "job": "20261214-025439_BENCH2_code_review_1d30",
+ "head": "0ab91a8",
+ "time": "2026-12-14T02:59:13",
+ "role": "code"
+}
