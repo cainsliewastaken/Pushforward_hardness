@@ -27,3 +27,30 @@ R-H00: the decision is real and the effort small; decision (1) is answered wrong
 2. Nothing tracks "open until (a) is committed" once the coordinator job is marked done; a TRIGGER or DEBT line would.
 
 ## VERDICT (active): block
+
+# BENCH.f3: active role audit of the revision (job 20261214-034330_BENCH.f3_audit_fc9c, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md, md5 c4553e8d5e8f9676cdde72b3b4752b55 (checked on disk).
+HEAD c4e8592 (d764b30 by the time of the checks). Login node, read only; this fork wrote only this note.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md | **That adds no refusal.** The finding is discharged only when (b) is committed and a gate revision that opens pipeline tasks (rev9) is committed with (a).
+
+## The must findings on dca794d6
+- active.1 and closed.2 (launch claim false after the revert): answered, State items 1-2; the E6S task record is blocked_on "until gate rev9".
+- active.2 and closed.1 (change (a) aimed at an absent function): answered, (a) is now part of rev9 and its delta review; (b) stands apart. Coordinator job 20261214-034309_BENCH.f3_followup_6f0b corrects the first request.
+
+## State since the revision (checked)
+- (b) is committed: 949b84d (03:41:28), pipeline.py check_runs, with a test. It is not in 123e08d, the HEAD the contract states, so State item 5 and "Not done: the refusal, in either place" were overtaken before the text was written at 03:43.
+- (a) is written in rev9, 7c3226e on branch swarm-cost-fix, not in HEAD; its pipeline_check has the same GATE=/RUNQ_LOCK= rule. Delta review is job 20261214-034057_E6S_followup_a6c0; no GATE-REV9 line yet.
+- check_runs run by this fork on the specs of E6S (2), Tb.u2 (5) and S5COMMON (2): none refused for runq.sh. Refused as intended: env/bash/VAR= words before runq.sh. The gate side and the test suite were not run here.
+
+## R rows
+R-H00: the decision (what rev9 and the record check refuse) is real, exact and small; its two answers match what was written. The stop condition is open only on rev9's review and commit. R-H0a-c: PASS. R-H5: PASS. R-H6: PASS at the stated HEAD (see above for later). R-H8: exact, no GPU. R-H10, R-H13: N/A (no run). R-H14: PASS. R-S3: PASS.
+
+## Non-blocking
+1. The stale "not done" state leads to no wrong action: nothing is launched on it, E6S stays held, and signing closes with no code round. Because it names a done condition, the coordinator can close the request on (a) alone.
+2. The contract asks for a code audit before install. (b) went in without one that I found; the pending delta review covers only the gate_check.py diff. Coordinator: add 949b84d to a bench or code review.
+3. A command that hides runq.sh in a quoted string (bash -c '... ./runq.sh ...') passes check_runs. The gate would refuse it at launch (no runq.sh token), so it fails closed, with the exit=77 rerun path the contract's (b) describes. No current spec has that form.
+4. Job c11a is still pending with the superseded text; drop it when 6f0b is taken.
+
+## VERDICT (active): pass
