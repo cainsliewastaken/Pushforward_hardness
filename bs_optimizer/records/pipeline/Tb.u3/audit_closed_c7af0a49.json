@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u3",
+ "contract_md5": "c7af0a49b1e04907af1a46176613fc25",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/THEORY.md:669",
+   "problem": "R-H0c, R-H5: already answered by Tb.u5 (same question, same saved outputs, same identity; audits active, closed, knowledge PASS; merged as Proposition 5.12b; its knowledge submission carries Tb.u3's median s_A by window and matched-position SOAP/Muon ratios). Close Tb.u3 as a duplicate of Tb.u5, with no revision or further audit of its content.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u3.md:24",
+   "problem": "'closed: not_tried' holds for the Muon comparison only: A5 contract v2 (active/inbox/2026-11-29_1800_worker_A5-contract-v2.md L30-L47) already has the identity and the SOAP reading that the decay crosses below the line-optimal rate near step 500 (rate 0.02, seed 5).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u3.md:57",
+   "problem": "Answer 2 rests on Muon seed 5 at two states; 'preliminary, 1 seed' belongs with it wherever it is quoted.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033420_Tb.u3_audit_ecf3",
+ "head": "fadde5f",
+ "time": "2026-12-14T03:51:42",
+ "role": "closed"
+}
