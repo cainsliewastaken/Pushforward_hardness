@@ -1,0 +1,22 @@
+{
+ "task": "P7i2.u1",
+ "contract_md5": "10e1954000fc6519208463055df3eb74",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:11",
+   "problem": "Non-blocking: L11 and L90 of P7i2.u2 still treat the withdrawn P7i2.u1 as a live draft; fix at P7i2.u2's next revision.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/closed/inbox/p7i2-solve-k400-t6_P7.md:17",
+   "problem": "Non-blocking: this closed-role inbox file (L17, L21, L25) names P7i2.u1 as the open follow-up of DF72's first gap; the closed merge should read P7i2.m1 instead.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-041820_P7i2.u1_audit_21d0",
+ "head": "66a50ba",
+ "time": "2026-12-14T04:21:44",
+ "role": "closed"
+}
