@@ -33,6 +33,13 @@ T.ok(sorted(j["kind"] for j in ar) == ["fact", "runs_rows", "score_judgement"] a
 sj = [j for j in ar if j["kind"] == "score_judgement"][0]; fj = [j for j in ar if j["kind"] == "fact"][0]
 T.ok(fj["deps"] == [sj["id"]], "fact waits on the score")
 S.cycle(); T.ok(len(jobs_by("after_run")) == 3, "after_run: no duplicate on the next cycle")
+# a legacy run: inner runq line skipped, task from the outer line's gate= (no plan field)
+open(os.path.join(NODE, "done.txt"), "a").write("lg_run exit=0 2026-12-14T10:11:54+00:00 x gate=LG host=h pid=1 via=runq\n"
+                                                "lg_run exit=0 2026-12-14T02:11:18-08:00 y host=h gate=LG via=login_run\n")
+S.cycle()
+lg = [j for j in jobs_by("after_run") if "lg_run" in j["source"]]
+T.ok(len(lg) == 3 and all(j["task"] == "LG" for j in lg), "after_run: one job set for a legacy run, task from gate= (%s)" % [(j["kind"], j["task"], j["source"]) for j in lg])
+T.ok([j for j in lg if j["kind"] == "score_judgement"][0]["write"] == ["bs_optimizer/active/gates/notes/LG_theory.md"], "after_run: the legacy score job may write the task's theory note")
 # debt lines (only the swarm's own debt files, SW/debt; node/debt_check.py lines are not jobs since 2026-12-13)
 os.makedirs(C.p("debt"), exist_ok=True)
 open(C.p("debt", "DEBT_theory.txt"), "w").write("# stamp\nDEBT theory: FU-1 | follow-up owed | active/gates/notes/X_theory.md\nDEBT theory: BACKLOG C1 190 | items | list\n")

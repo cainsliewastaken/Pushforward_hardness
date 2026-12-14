@@ -94,10 +94,15 @@ def src_after_run(s, seen):
         if not m:
             continue
         label = m.group(1)
+        if " via=runq" in line:      # runq.sh's inner line; the outer runner (login_run / run_task) writes its own
+            continue                 # (2026-12-14: tb_smoke_mse got two job sets, one per line)
         src = "after_run:%s@%s" % (label, line.split()[2] if len(line.split()) > 2 else "")
         if src in seen:
             continue
         task = task_of_label(label)
+        g = re.search(r" gate=([A-Za-z0-9][A-Za-z0-9._+-]*)", line)
+        if task == "NONE" and g:     # a legacy task has no plan field; its runner names the gate (2026-12-14: the
+            task = g.group(1)        # score job for tb_smoke_mse had no write target, so no SCORED line was possible)
         rr = Q.make("knowledge", "runs_rows", task=task, source=src, fields={"item": label}, write=[])
         sj = Q.make("theory", "score_judgement", task=task, source=src, fields={"labels": label, "run": label},
                     write=["bs_optimizer/active/gates/notes/%s_theory.md" % task] if task != "NONE" else [], deps=[rr["id"]])
