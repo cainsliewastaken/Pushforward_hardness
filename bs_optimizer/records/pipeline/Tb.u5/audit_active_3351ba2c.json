@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u5",
+ "contract_md5": "3351ba2ca8e104c58712f6e5b2da5812",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:55",
+   "problem": "Lookups says first contract for this difference and does not name theory/inbox/Tb.u3.md, which asks the same question and should be closed as the duplicate. Tb.u3 was committed while this note was being drafted.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:38",
+   "problem": "The factor 2.5 to 3.5 between the SOAP and Muon levels holds at the late state (step about 500) only; near step 150 it is about 2. State which state it refers to.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:41",
+   "problem": "F17 is cited without its label (2 admissible seeds, rate 0.025, preliminary, interpretation open). No decision rests on it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:40",
+   "problem": "Why the level eta-dagger/eta0 differs between SOAP and Muon stays unexplained and neither T1 nor T2 revives it. The knowledge SUMMARY bullet, once marked COVERED, should keep that part named as open.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033641_Tb.u5_audit_fe4e",
+ "head": "7e474bf",
+ "time": "2026-12-14T03:40:58",
+ "role": "active"
+}
