@@ -1,0 +1,20 @@
+{
+ "range": "a495bd13b12a..b39ff28177e5",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/run_tbm1.sh:13",
+   "problem": "GATE is only an environment variable, so a hand launch with GATE=Tb.m1 passes without the field gate or the lane lock. The contract names this form (as in run_q1r1.sh and run_tbu2.sh).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/smoke_tbm1.sh:54",
+   "problem": "The added 'GATE unset' refusal case has not run inside the smoke, since the contract says tbm1_smoke_cpu is not rerun. The same refusal was run directly in this review.",
+   "must": false
+  }
+ ],
+ "job": "20261214-103525_NONE_bench_review_1900",
+ "head": "b39ff281",
+ "time": "2026-12-14T10:40:12",
+ "task": "NONE"
+}
