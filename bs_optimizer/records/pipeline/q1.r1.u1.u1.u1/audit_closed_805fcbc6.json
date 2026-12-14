@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u1.u1.u1",
+ "contract_md5": "805fcbc61a38594742951dee79b71be2",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:57",
+   "problem": "Omits that seed 5 has seed 7's rate pair 0.02/0.025 (F14; q1.r1 L27), so the signed q1r1_s5_gpu run (launch job waiting for the owner's yes) also compares two seeds at a fixed rate pair, the reading that bears on 'seed or rate pair'; T3 (L63) does not read it, leaving it without follow-up. Fix: state it with its limit (that pair has no stall; a1 lower in the failing run at 2 of 5 read steps) and have T3 read the seed 5 minus seed 7 differences at 0.02/0.025. No new run of this task.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:53",
+   "problem": "Seed 7 counts '2 of 4' and '3 of 4' are beyond-2-SE counts (point values give 3 of 4 and 4 of 4); say which.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:62",
+   "problem": "T2 changes q1.r1.u1.u1's T2 (sign of h_info) to the sign of delta ln(a/b) without saying it replaces it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-113804_q1.r1.u1.u1.u1_audit_10a4",
+ "head": "873c7031",
+ "time": "2026-12-14T11:47:29",
+ "role": "closed"
+}
