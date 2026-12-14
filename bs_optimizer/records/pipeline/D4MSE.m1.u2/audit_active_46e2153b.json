@@ -1,0 +1,36 @@
+{
+ "task": "D4MSE.m1.u2",
+ "contract_md5": "46e2153b63715e2a172d012ace9a6d10",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:9",
+   "problem": "The Decision (s_b or c* as the estimator's target) is already fixed by THEORY's corollary of Proposition 5.10; what the arithmetic settles is that difference 3 is read at order 1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:64",
+   "problem": "'Tried before' omits theory/inbox/D4MSE.u1.md, which already holds V and s_b/c of arm A1 from the same results.json.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:35",
+   "problem": "'At k = 150 the cap breaks that bound': s_b <= c* still holds there; only the form s_b = c*/(1+V) fails. The sign statement is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:37",
+   "problem": "c > 2 s_b raising mean Phi_1 above no step follows from corollary item 3, not item 4 (which is stated for c_u).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:40",
+   "problem": "The 'left R or unclassified' note covers only k = 150; at k = 300 some batches are also outside r_lin (56 and 63 of 64 inside). The midpoint ratio 2.39 should read 2.38.",
+   "must": false
+  }
+ ],
+ "job": "20261214-055035_D4MSE.m1.u2_audit_c84b",
+ "head": "f47409a4",
+ "time": "2026-12-14T06:24:43",
+ "role": "active"
+}
