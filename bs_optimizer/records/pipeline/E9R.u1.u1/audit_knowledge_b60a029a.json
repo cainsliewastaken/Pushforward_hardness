@@ -1,0 +1,22 @@
+{
+ "task": "E9R.u1.u1",
+ "contract_md5": "b60a029aaa2f9bcec17a284b6056aac4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30",
+   "problem": "Wording: 'Not filed' and 'Until that file exists, the gap has no cover' were true of the revision; the request file active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md has since been written (commit 5420fe53) and answered 'not now' with 'TRIGGER: task DERIV state DONE'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:82",
+   "problem": "Outside this contract, owed by knowledge: the bullet and DF103's open item (1) do not yet carry end state (b) (Gamma and C_n, with SOAP's Verification 2 changed after the run); what sets Gamma, and C_n against C_g, then becomes the open difference, requested by the 1205 file.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-123222_E9R.u1.u1_audit_eef2",
+ "head": "2e738cc1",
+ "time": "2026-12-14T12:41:00",
+ "role": "knowledge"
+}
