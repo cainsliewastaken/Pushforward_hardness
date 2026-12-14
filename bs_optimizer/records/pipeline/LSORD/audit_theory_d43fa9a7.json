@@ -1,0 +1,31 @@
+{
+ "task": "LSORD",
+ "contract_md5": "d43fa9a79492990560590bb6ef2489f7",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:28",
+   "problem": "The verdict section names C-des and C-arm without saying they are root-test estimates, never R (rev 3 and DF69 say it).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:28",
+   "problem": "'Keep order 1' is the rule's default: at k=60 and 100 D=0 by construction because the cap sets every batch, k=300 is indeterminate at delta=0, and k=500 has Delta_1 not resolved. It is no evidence that order 2 adds nothing where the cap does not bind.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:30",
+   "problem": "'One step does not explain OH1 v2's end losses' rests on OH1 v4 states as a stand-in, and the C-arm decreases at k=60 and 100 are not inside-R gains; it is the rev 3 rule's outcome, not a proof.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:100",
+   "problem": "Still names lsord_ce as the CE per-step leg; it is now LSORD.u3's lsord_ce_r2 (for the knowledge role).",
+   "must": false
+  }
+ ],
+ "job": "20261214-062126_LSORD_audit_69ca",
+ "head": "04358232",
+ "time": "2026-12-14T06:24:41",
+ "role": "theory"
+}
