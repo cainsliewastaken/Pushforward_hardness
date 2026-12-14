@@ -331,6 +331,10 @@ def start_job(job, kind_cmd):
     members = job.pop("_members", None) or [job]
     if not Q.move(job, "pending", "running", "launch"):
         return False
+    try:
+        os.unlink(C.p("out", job["id"] + ".pid"))   # a .pid only of this attempt: none at restart = never launched
+    except OSError:
+        pass
     batch = [m for m in members if m["id"] != job["id"] and Q.move(m, "pending", "running", "batch %s" % job["id"])]
     if batch:
         C.write_json(C.p("batches", job["id"] + ".json"), {"leader": job["id"], "members": [job["id"]] + [m["id"] for m in batch]})
@@ -339,7 +343,7 @@ def start_job(job, kind_cmd):
     else:
         text = job["text"]
     job["_snap"] = dirty_snapshot(job)
-    C.write_json(C.p("out", job["id"] + ".snapidx"), {"snap": job["_snap"], "t0": C.now()})
+    C.write_json(C.p("out", job["id"] + ".snapidx"), {"snap": job["_snap"], "t0": C.now(), "head": C.head()})
     # make-expert: the new session; a calib_review names a candidate but forks the coordinator expert
     sid = (job["fields"].get("candidate") if job["kind"] in ("expert_init", "calib_answer") else None) or kind_cmd["expert"]
     out = C.p("out", job["id"])
@@ -882,8 +886,9 @@ def _restore_writes(job):
                 q = C.p("quarantine", job["id"])
                 os.makedirs(q, exist_ok=True)
                 fp = os.path.join(C.repo(), w)
-                if os.path.isfile(fp):
-                    shutil.move(fp, os.path.join(q, w.replace("/", "__")))
+                if os.path.isfile(fp) or (os.path.isdir(fp) and st.strip() == "?? " + w.rstrip("/") + "/"):
+                    # a folder counts only when all of it is untracked (a fact job's own facts/new/<id>/, 2026-12-14)
+                    shutil.move(fp.rstrip("/"), os.path.join(q, w.rstrip("/").replace("/", "__")))
             elif st.strip():
                 C.git("checkout", "--", w, check=False)
 
@@ -997,9 +1002,19 @@ def runnable(cands):
     """Select jobs to launch this cycle (FIFO with reservation so an older blocked job is not starved)."""
     out, reserved, groups = [], set(), {}
     pz = paused()
+    # 2026-12-14 (parallel facts): code appends INDEX.md / ASSETS.md when a fact job ends, so a fact job never runs
+    # beside a job that edits those files (locks are exact paths and would not see knowledge/ vs facts/new/<id>/).
+    # A shared-file job that waits for facts stops new facts launching, so it is not starved.
+    rn = Q.jobs(None, "running")
+    facts_on, shared_on, hold_facts = any(Q.new_fact(j) for j in rn), any(Q.edits_shared(j) for j in rn), False
     for job in sorted(cands, key=priority_key):
         sid, calib, ack = expert_of(job["role"])
         if job["not_before"] > C.now() or not deps_done(job):
+            continue
+        if Q.new_fact(job) and (shared_on or hold_facts):
+            continue
+        if Q.edits_shared(job) and facts_on:
+            hold_facts = True
             continue
         if pz and job["kind"] not in PAUSE_OK_KINDS and job["kind"] != "update":
             continue
@@ -1007,6 +1022,7 @@ def runnable(cands):
             if set(job["write"]) & reserved:
                 continue
             out.append((job, None))
+            shared_on |= Q.edits_shared(job)
             continue
         if job["kind"] in ("expert_init", "calib_answer") and job["fields"].get("candidate"):
             if usage_paused():
@@ -1044,13 +1060,15 @@ def runnable(cands):
             continue
         reserved |= set(job["write"])
         out.append((job, sid))
+        facts_on |= Q.new_fact(job)
+        shared_on |= Q.edits_shared(job)
     lim = C.limits()
     for (role, kind), g in sorted(groups.items(), key=lambda kv: kv[1][0][0]["created"]):
         g = g[:lim["BATCH_MAX"]]
         waited = C.now() - min(j["created"] for j, _ in g)
         if len(g) >= lim["BATCH_MAX"] or waited >= lim["BATCH_WAIT_CYCLES"] * lim["CYCLE_S"]:
             ws = set(w for j, _ in g for w in j["write"])
-            if ws & reserved:
+            if ws & reserved or (facts_on and any(Q.edits_shared(j) for j, _ in g)):
                 continue
             reserved |= ws
             lead = g[0][0]
@@ -1160,6 +1178,11 @@ def cycle(n=0):
         records.d28()
     except Exception as e:  # noqa: BLE001
         C.alarm("swarmd", "d28 scan: %r" % e)
+    try:
+        import runrec
+        runrec.summary_job()          # queued SUMMARY.md changes of finished facts: one merge job at a time
+    except Exception as e:  # noqa: BLE001
+        C.alarm("swarmd", "summary merge job: %r" % e)
     ensure_updates()
     release_held_dirty()
     for job, sid in runnable(Q.jobs(None, "pending")):
@@ -1183,8 +1206,18 @@ def cycle(n=0):
 
 
 def adopt():
-    """On restart: adopt a running job only if its pid lives with the same start time and cmdline names the job."""
+    """On restart: adopt a running job only if its pid lives with the same start time and cmdline names the job.
+    A batch member is the leader's (2026-12-14: members were failed as 'not adoptable' at each restart, 8 index_row
+    jobs that day); a job claimed but never launched goes back to pending, with its batch."""
+    batches = {}
+    for b in os.listdir(C.p("batches")):
+        bm = C.read_json(C.p("batches", b), {}) or {}
+        if bm.get("leader"):
+            batches[bm["leader"]] = bm.get("members", [])[1:]
+    members = set(m for ms in batches.values() for m in ms)
     for job in Q.jobs(None, "running"):
+        if job["id"] in members:
+            continue
         rec = C.read_json(C.p("out", job["id"] + ".pid"), {}) or {}
         ok = C.alive(rec)
         if ok and rec.get("host") == C.host():
@@ -1194,6 +1227,17 @@ def adopt():
                 ok = False
         if ok:
             Q.log({"ev": "adopted", "id": job["id"], "pid": rec.get("pid")})
+            continue
+        if not os.path.exists(C.p("out", job["id"] + ".pid")) and not os.path.exists(C.p("out", job["id"] + ".rc")) \
+                and not os.path.exists(C.p("out", job["id"] + ".json")):
+            # 2026-12-14: the dispatcher stopped between claiming the job and launching its fork; nothing ran
+            Q.move(job, "running", "pending", "never launched: the dispatcher stopped before the fork started")
+            for mid in batches.get(job["id"], []):
+                _, st, mj = Q.find(mid)
+                if st == "running":
+                    Q.move(mj, "running", "pending", "never launched: batch %s" % job["id"])
+            if job["id"] in batches:
+                os.unlink(C.p("batches", job["id"] + ".json"))
             continue
         if not os.path.exists(C.p("out", job["id"] + ".rc")):
             rc, raw, err, res = read_result(job)

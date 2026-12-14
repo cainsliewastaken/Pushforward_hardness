@@ -124,6 +124,10 @@ T.ok(K.load("TK.m1")["state"] == "DRAFTED" and K.load("TK.m1")["contract"] == dj
 # fact records
 fk = Q.make("knowledge", "fact", task="TK", source="after_run:r1@x", fields={"item": "r1", "target": "bs_optimizer/knowledge/", "note": "-"},
             write=["bs_optimizer/knowledge/"])
+T.ok(fk["write"] == [fk["fields"]["newdir"]], "a fact job's knowledge/ write becomes its own folder")
+fk["fields"].pop("newdir"); fk["write"] = ["bs_optimizer/knowledge/"]   # a job queued before parallel facts: old form
+fk["text"] = Q.render("fact", fk["fields"])
+T.ok("knowledge/facts/<ID>.md" in fk["text"], "an old-form fact job (no newdir) keeps its old prompt on a re-render")
 T.ok(not Q.check(fk), "fact job with the record template passes the job check")
 tk = K.new("TK"); tk["state"] = "DRAFTED"; K.save(tk)
 fgood = {"item": "r1", "outcome": "fact", "facts": [{"id": "DF1", "values": [{"name": "held", "value": 0.25, "source": SRC}]}],
@@ -228,4 +232,53 @@ T.ok(D.expert_of("theory")[0] is None and D.expert_of("knowledge")[0] == "222222
 os.makedirs(os.path.join(C.held(), "ZZ/code_r01"), exist_ok=True)
 open(os.path.join(C.held(), "ZZ/code_r01/a.py"), "w").write("x\ny\n")
 T.ok(RR._source("held/ZZ/code_r01/a.py:2", "f") == [] and RR._source("held/ZZ/code_r01/a.py:3", "f"), "source: held/ paths resolve in the held dir")
+# ---- parallel facts (owner 2026-12-14): own folder, code gives the id, appends INDEX/ASSETS, queues SUMMARY changes
+for rel, txt in (("bs_optimizer/knowledge/INDEX.md", "# idx\n\n| id | area | outcome | labels | status | run |\n|---|---|---|---|---|---|\n| DF1 | designs | old | — | — | x |\n"),
+                 ("bs_optimizer/knowledge/ASSETS.md", "# assets\n")):
+    open(os.path.join(R, rel), "w").write(txt)
+_env.commit("knowledge index")
+fa = RR.fact_job("r2", "TK"); fb = RR.fact_job("r3", "TK2"); fc = RR.fact_job("r4", "NONE")
+T.ok(fa["fields"]["newdir"] + "NEW1.md" in fa["text"] and "knowledge/INDEX.md, ASSETS.md" in fa["text"], "the prompt names its folder and the files it must not edit")
+T.ok(fa["write"][0] == "bs_optimizer/knowledge/facts/new/%s/" % fa["id"] and not any(w == "bs_optimizer/knowledge/" for w in fa["write"]),
+     "a fact job writes only its own folder (%s)" % fa["write"])
+T.ok(not set(fa["write"]) & set(fb["write"]) and not Q.check(fa), "fact jobs of different tasks share no write path: they run in parallel (one task's facts share its gate note)")
+_fu = Q.make("knowledge", "followup", task="TK", source="debt:x", fields={"item": "i", "why": "w", "target": "bs_optimizer/knowledge/INDEX.md"}, write=["bs_optimizer/knowledge/INDEX.md"])
+T.ok(Q.edits_shared(_fu) and not Q.edits_shared(fa) and Q.new_fact(fa) and not Q.new_fact(fk), "INDEX.md editors and parallel facts are told apart (the launch rule keeps them apart)")
+T.ok(fc["write"] == [fc["fields"]["newdir"]], "a fact with no task writes only its folder")
+_nd = os.path.join(R, fa["fields"]["newdir"]); os.makedirs(_nd)
+open(os.path.join(_nd, "NEW1.md"), "w").write("# NEW1. held is 0.25\nArea: designs\nsee NEW1 and %sNEW1.md\n" % fa["fields"]["newdir"])
+_env.commit("fork writes NEW1")
+fnew = {"item": "r2", "outcome": "fact",
+        "facts": [{"id": "NEW1", "area": "designs", "index": {"outcome": "held is 0.25", "labels": "prelim", "status": "open", "run": "`$SCRATCH/r2/`"},
+                   "values": [{"name": "held", "value": 0.25, "source": SRC}]}],
+        "assets": [{"path": "`$SCRATCH/r2/state.pt`", "what": "state at k=150", "setting": "CE, seed 5", "run": "r2", "fact": "NEW1"}],
+        "summary": ["add: r2's held value differs from DF1"], "differences": [{"question": "why does r2 differ from DF1?", "cover": "none", "uncovered": "all"}]}
+T.ok(RR.validate(fa, blk(fnew)) == [], "new-form fact record passes (%s)" % RR.validate(fa, blk(fnew)))
+_b = json.loads(json.dumps(fnew)); _b["facts"][0]["id"] = "DF5"
+T.ok(any("NEW1" in x for x in RR.validate(fa, blk(_b))), "a new-form job may not pick its own id")
+_b = json.loads(json.dumps(fnew)); _b["facts"][0].pop("index")
+T.ok(any("index" in x for x in RR.validate(fa, blk(_b))), "the INDEX cells are required")
+_w = RR.apply(fa, blk(fnew)); RR.commit(_w, "records: fact r2")
+_f = os.path.join(R, "bs_optimizer/knowledge/facts/DF2.md")
+T.ok(os.path.exists(_f) and open(_f).read().startswith("# DF2. held is 0.25") and "facts/DF2.md" in open(_f).read() and not os.path.exists(_nd),
+     "the fact got the next designs id DF2, its own references were rewritten, its folder removed")
+_ix = open(os.path.join(R, "bs_optimizer/knowledge/INDEX.md")).read()
+T.ok(_ix.rstrip().endswith("| DF2 | designs | held is 0.25 | prelim | open | `$SCRATCH/r2/` |"), "INDEX.md line appended by code")
+_as = open(os.path.join(R, "bs_optimizer/knowledge/ASSETS.md")).read()
+T.ok("fact DF2 (made" in _as and "| `$SCRATCH/r2/state.pt` | state at k=150 | CE, seed 5 | r2 | DF2 |" in _as, "ASSETS.md section appended by code")
+T.ok(json.load(open(os.path.join(R, "bs_optimizer/records/facts/r2.json")))["facts"][0]["id"] == "DF2", "the record names the real id")
+T.ok(subprocess.check_output(["git", "-C", R, "status", "--porcelain", "--", "bs_optimizer/knowledge"]).decode().strip() == "", "all of it committed")
+_sj = [j for j in Q.jobs("knowledge", "pending") if j["source"].startswith("records:summary:")]
+T.ok(len(_sj) == 1 and "r2's held value differs from DF1" in Q.render("housekeeping", _sj[0]["fields"]) and "tasks opened for its differences: TK.u3" in _sj[0]["fields"]["quote"] and
+     set(_sj[0]["write"]) == set(RR.SUMMARY_FILES) and not Q.check(_sj[0]), "SUMMARY changes go to one merge job")
+C.append_jsonl(C.p("summary_pending.jsonl"), {"time": 1, "job": "jx", "item": "r9", "facts": [], "text": "later change"})
+T.ok(RR.summary_job() is None, "no second merge job while one is pending")
+Q.move(_sj[0], "pending", "done", "merged", result={"state": "ok"})
+_sj2 = RR.summary_job()
+T.ok(_sj2 and "later change" in _sj2["fields"]["quote"] and "r2's held" not in _sj2["fields"]["quote"], "the next merge job takes only the changes not yet assigned")
+import swarmd as D
+_fd = RR.fact_job("r5", "NONE"); _p = os.path.join(R, _fd["fields"]["newdir"]); os.makedirs(_p); open(_p + "NEW1.md", "w").write("x")
+D._restore_writes(_fd)
+T.ok(not os.path.exists(_p) and os.listdir(C.p("quarantine", _fd["id"])), "a refused fact job's folder goes to quarantine, so a retry starts clean")
+T.ok(RR.next_fact_id("DF") == "DF3" and RR.next_fact_id("AF") == "AF1", "next id per area")
 sys.exit(T.done())

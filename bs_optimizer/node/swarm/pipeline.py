@@ -107,7 +107,7 @@ def validate(job, rec):
             p.append("needs_code must be true or false")
         p += check_runs(rec.get("runs"))
         if file_md5(c or "") is not None:
-            p += check_decision(rec, c)
+            p += check_decision(rec, c, (C.read_json(C.p("out", job["id"] + ".snapidx"), {}) or {}).get("head"))
         tk = K.load(job["task"]) or {}
         if tk.get("kind", "experiment") == "experiment" and isinstance(rec.get("runs"), list) and not rec["runs"]:
             nr = rec.get("no_run")      # 2026-12-14 (CAPEST): a question answered by saved output needs no run
@@ -458,7 +458,7 @@ def _line_ok(rel, n):
     return isinstance(n, int) and 1 <= n <= len(ls) and bool(ls[n - 1].strip())
 
 
-def check_decision(rec, contract):
+def check_decision(rec, contract, launch_head=None):
     """R-H00 and R-H0 as fields (owner 2026-12-13: a missing decision, effort or Needed? block is refused by code,
     before any auditor).  decision: {next, precision, effort: small|medium|large, effort_why, at};
     needed: {theory|knowledge|closed: {answer, at, cites: ["<path>:<line>", ...]}}.  'at' is the contract line where
@@ -492,9 +492,28 @@ def check_decision(rec, contract):
             p.append("needed.%s: '%s' cites the fact, note or closed entry (<path>:<line>)" % (role, a["answer"]))
         for ct in cites:
             path, _, ln = str(ct).rpartition(":")
-            if not ln.isdigit() or not _line_ok(path, int(ln)):
-                p.append("needed.%s: cite %r is not an existing line" % (role, ct))
+            if not ln.isdigit() or not _cite_ok(path, int(ln), launch_head):
+                p.append("needed.%s: cite %r is not an existing non-blank line (now or at the job's start, %s)" % (role, ct, launch_head or "-"))
     return p
+
+
+BSO_REL = "bs_optimizer"
+
+
+def _cite_ok(path, n, head=None):
+    """2026-12-14: 38 drafts were refused on cites. Half named paths from bs_optimizer/ (theory/THEORY.md:152), the
+    rest lines of THEORY.md that moved while the fork worked (it was committed 5 times in 45 min). A cite is good if
+    the line is non-blank now, or was in the file at the commit the job started from; a path may omit bs_optimizer/."""
+    cands = [path] + ([BSO_REL + "/" + path] if not path.startswith((BSO_REL + "/", "held/", "/")) else [])
+    for rel in cands:
+        if _line_ok(rel, n):
+            return True
+        if head and not rel.startswith(("held/", "/")):
+            old = C.git("show", "%s:%s" % (head, rel), check=False)
+            ls = old.split("\n") if old else []
+            if 1 <= n <= len(ls) and ls[n - 1].strip():
+                return True
+    return False
 
 
 def check_runs(runs):

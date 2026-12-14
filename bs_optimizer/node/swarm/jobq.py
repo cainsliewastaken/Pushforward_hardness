@@ -43,13 +43,13 @@ TEMPLATES = {
     "draft": "Role {role}, HEAD {head}. Draft the contract for task {task} into {target}. {quote} Then end the reply with exactly one fenced ```record block holding JSON: "
              "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"decision\": {{\"next\": \"<the next decision the result changes>\", \"precision\": \"<what it needs>\", \"effort\": \"small|medium|large\", \"effort_why\": \"...\", \"at\": <contract line>}}, \"needed\": {{\"theory\": {{\"answer\": \"not_answered|partly|answered\", \"at\": <line>, \"cites\": [\"<path>:<line>\"]}}, \"knowledge\": {{\"answer\": \"not_measured|partly|measured\", ...}}, \"closed\": {{\"answer\": \"not_tried|tried\", ...}}}}, \"needs_code\": true|false, \"runs\": "
              "[{{\"label\": \"<run label>\", \"command\": \"<one line, run in bs_optimizer/bench/>\", \"minutes\": <n>, \"mem_mib\": <n>, \"where\": \"gpu|cpu\", \"lane\": 0}}, ...]}}. needs_code is true when the contract needs new or changed code; runs lists the "
-             "run specs in the order they run ([] for a derivation with no run). An experiment whose question is answered by output that already exists lists no runs and adds \"no_run\": \"<path of that saved output: repo path or $SCRATCH/...>\"; signed, it closes as decided from it. decision and needed are the contract's Decision and Needed? blocks as fields (R-H00, R-H0a-c): at is the contract line where each is written; any answer but the first cites existing lines; code refuses a record without them.",
+             "run specs in the order they run ([] for a derivation with no run). An experiment whose question is answered by output that already exists lists no runs and adds \"no_run\": \"<path of that saved output: repo path or $SCRATCH/...>\"; signed, it closes as decided from it. decision and needed are the contract's Decision and Needed? blocks as fields (R-H00, R-H0a-c): at is the contract line where each is written; any answer but the first cites existing non-blank lines as repo paths (bs_optimizer/theory/THEORY.md:<line>); code refuses a record without them.",
     "revise": "Role {role}, HEAD {head}. Revise {target} (task {task}, md5 {md5}) for these must findings: {block}. Then end the reply with exactly one fenced ```record block holding JSON: "
               "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"decision\": {{\"next\": \"<the next decision the result changes>\", \"precision\": \"<what it needs>\", \"effort\": \"small|medium|large\", \"effort_why\": \"...\", \"at\": <contract line>}}, \"needed\": {{\"theory\": {{\"answer\": \"not_answered|partly|answered\", \"at\": <line>, \"cites\": [\"<path>:<line>\"]}}, \"knowledge\": {{\"answer\": \"not_measured|partly|measured\", ...}}, \"closed\": {{\"answer\": \"not_tried|tried\", ...}}}}, \"needs_code\": true|false, \"runs\": "
               "[{{\"label\": \"<run label>\", \"command\": \"<one line, run in bs_optimizer/bench/>\", \"minutes\": <n>, \"mem_mib\": <n>, \"where\": \"gpu|cpu\", \"lane\": 0}}, ...], \"wording_only\": true|false, \"answers\": [{{\"finding\": \"<id>\", \"fixed\": "
               "\"<path>:<line>\"}} or {{\"finding\": \"<id>\", \"disputed\": \"<reason>\"}}]}}, one answer for each "
               "of {musts}. An experiment whose question is answered by output that already exists lists no runs and adds \"no_run\": \"<path of that saved output: repo path or $SCRATCH/...>\"; signed, it closes as decided from it. wording_only is true only if no number, threshold, decision, cited path or run changed; then "
-              "the roles that passed the previous text carry over. decision and needed are the contract's Decision and Needed? blocks as fields (R-H00, R-H0a-c): at is the contract line where each is written; any answer but the first cites existing lines; code refuses a record without them.",
+              "the roles that passed the previous text carry over. decision and needed are the contract's Decision and Needed? blocks as fields (R-H00, R-H0a-c): at is the contract line where each is written; any answer but the first cites existing non-blank lines as repo paths (bs_optimizer/theory/THEORY.md:<line>); code refuses a record without them.",
     "audit": "Role {role}, HEAD {head}. Audit {target} (task {task}, contract_md5 {md5}) under the rubric; "
              "write your reasoning to {note}. Then end the reply with exactly one fenced ```record block holding JSON: "
              "{{\"task\": \"{task}\", \"contract_md5\": \"{md5}\", \"verdict\": \"pass\"|\"block\"|"
@@ -80,14 +80,21 @@ TEMPLATES = {
                        "{{\"statement\": \"<path>:<line>\", \"result\", \"question\"}} of contradicts. A run that measured "
                        "nothing (smoke, crash, refusal): {{\"run\": \"{run}\", \"not_scorable\": \"<reason>\", "
                        "\"predictions\": []}}.",
-    "fact": "Role knowledge, HEAD {head}. Run or item {item} has an outcome to record. Read its output and archive "
-            "the result as knowledge/INDEX.md says (knowledge/facts/<ID>.md naming {item}, its INDEX.md line, an ASSETS.md "
-            "row for each product it left; under {target}), then reply one 'FACT: <ID> | {item}' line per fact written. "
+    "fact": "Role knowledge, HEAD {head}. Run or item {item} has an outcome to record. Read its output. Write each new "
+            "fact to {newdir}NEW1.md (then NEW2.md, ...) in the fact form INDEX.md gives ('# NEW1. <outcome>', 'Area:', body, "
+            "'Run:' line, status); code gives it its real id at the end (the next of its area) and moves it into "
+            "knowledge/facts/. Do not edit knowledge/INDEX.md, ASSETS.md or any SUMMARY.md: code appends the INDEX.md line "
+            "and ASSETS.md rows from your record, and a merge job applies your SUMMARY.md changes, so facts run in parallel. "
+            "Reply one 'FACT: NEW1 | {item}' line per fact written. "
             "If an existing fact already holds it, or it measured nothing (smoke, check, crash, refusal), write "
             "'NOT-NEW: {item} | <reason>' or 'NOT-A-RESULT: {item} | <reason>' at column 0 in {note} and reply with "
             "that line ({note} '-' means no task: the reply alone). Then end the reply with exactly one fenced ```record "
             "block holding JSON: {{\"item\": \"{item}\", \"outcome\": \"fact\"|\"not_new\"|\"not_a_result\", "
-            "\"facts\": [{{\"id\": \"DF..\", \"values\": [{{\"name\", \"value\", \"source\": \"<path>:<line>\"}}]}}], "
+            "\"facts\": [{{\"id\": \"NEW1\", \"area\": \"designs|soap|adam|muon|setup\", \"index\": {{\"outcome\", "
+            "\"labels\", \"status\", \"run\"}} (its INDEX.md cells; '—' for none), \"values\": [{{\"name\", \"value\", "
+            "\"source\": \"<path>:<line>\"}}]}}], \"assets\": [{{\"path\", \"what\", \"setting\" (loss, seed, rate, "
+            "steps), \"run\", \"fact\": \"NEW1\"}}] (one per reusable product the run left; [] if none), \"summary\": "
+            "[\"<one change to SUMMARY.md's Unexplained differences, per INDEX.md's 'Then compare' rule>\"] ([] if none), "
             "\"existing\": \"<fact id, for not_new>\", \"reason\": \"<for not_new / not_a_result>\", "
             "\"differences\": [{{\"question\", \"cover\": \"full\"|\"partial\"|\"none\", \"task\": \"<task id or "
             "null>\", \"uncovered\": \"<what is left>\"}}], \"bears_on_closed\": [\"<closed item id>\"]}}. List every "
@@ -112,7 +119,10 @@ TEMPLATES = {
                     "holding JSON: {{\"range\": \"{item}\", \"verdict\": \"pass\"|\"fail\", \"findings\": "
                     "[{{\"source\": \"<path>:<line>\", \"problem\": \"...\", \"must\": true|false}}]}}. A fail names at "
                     "least one must finding and becomes a code-fix task.",
-    "index_row": "Role {role}, HEAD {head}. Write the description cell for inbox file {item}.",
+    # 2026-12-14: 84 of 115 failed index_row replies broke this rule, which the prompt never stated (forms.f_index_row)
+    "index_row": "Role {role}, HEAD {head}. Write the description cell for inbox file {item}. Reply rule (checked by "
+                 "code, forms.f_index_row): the reply is one line of at most 200 characters with no '|' in it; give the "
+                 "item, what it holds and its status, and leave detail to the file.",
     "update": "UPDATE to {head}. Read these files (one Read each) and reply exactly 'UPDATED {head} <files>': {files}",
     "calib_case": "Role coordinator, HEAD {head}. Write a blind calibration case from diagnosis {item} into {target}.",
     "closed_audit": "Role closed, HEAD {head}. Argue to keep task {task} open (R-H0c); verdict KEEP-OPEN HOLDS or "
@@ -260,6 +270,23 @@ def check(job, state="pending"):
     return None
 
 
+# a fact job queued before 2026-12-14's parallel facts (no newdir field) keeps its old prompt on a retry
+FACT_LEGACY = ("Role knowledge, HEAD {head}. Run or item {item} has an outcome to record. Read its output and archive "
+        "the result as knowledge/INDEX.md says (knowledge/facts/<ID>.md naming {item}, its INDEX.md line, an ASSETS.md "
+        "row for each product it left; under {target}), then reply one 'FACT: <ID> | {item}' line per fact written. "
+        "If an existing fact already holds it, or it measured nothing (smoke, check, crash, refusal), write "
+        "'NOT-NEW: {item} | <reason>' or 'NOT-A-RESULT: {item} | <reason>' at column 0 in {note} and reply with "
+        "that line ({note} '-' means no task: the reply alone). Then end the reply with exactly one fenced ```record "
+        "block holding JSON: {{\"item\": \"{item}\", \"outcome\": \"fact\"|\"not_new\"|\"not_a_result\", "
+        "\"facts\": [{{\"id\": \"DF..\", \"values\": [{{\"name\", \"value\", \"source\": \"<path>:<line>\"}}]}}], "
+        "\"existing\": \"<fact id, for not_new>\", \"reason\": \"<for not_new / not_a_result>\", "
+        "\"differences\": [{{\"question\", \"cover\": \"full\"|\"partial\"|\"none\", \"task\": \"<task id or "
+        "null>\", \"uncovered\": \"<what is left>\"}}], \"bears_on_closed\": [\"<closed item id>\"]}}. List every "
+        "difference this result leaves unexplained. Before calling a cover full, check what the covering task actually "
+        "tests; a partial cover states what is left. Each partial or uncovered difference becomes a new task; each "
+        "closed item named goes to the closed role.")
+
+
 def render(kind, fields):
     class D(dict):
         def __missing__(self, k):
@@ -270,7 +297,8 @@ def render(kind, fields):
         f.setdefault("item", "")
     if "quote" in TEMPLATES[kind] and "quote" not in f:
         f["quote"] = ""
-    t = TEMPLATES[kind].format_map(f).rstrip()
+    tpl = FACT_LEGACY if kind == "fact" and "newdir" not in f else TEMPLATES[kind]
+    t = tpl.format_map(f).rstrip()
     if fields.get("quote") and "{quote}" not in TEMPLATES[kind]:
         # 2026-12-14 (closed, request d175): templates without {quote} (followup among them) dropped the routed
         # request's text, so the fork saw only its item label
@@ -285,6 +313,19 @@ def render(kind, fields):
     return t
 
 
+KNOWLEDGE_SHARED = ("bs_optimizer/knowledge/INDEX.md", "bs_optimizer/knowledge/ASSETS.md")
+
+
+def new_fact(job):
+    """A fact job of the parallel form: code appends INDEX.md and ASSETS.md at its end."""
+    return job["kind"] == "fact" and job["fields"].get("newdir") not in (None, "-")
+
+
+def edits_shared(job):
+    """A job whose write set reaches INDEX.md or ASSETS.md (the file, knowledge/ or a parent folder)."""
+    return any(w == s or (w.endswith("/") and s.startswith(w)) for w in job.get("write", []) for s in KNOWLEDGE_SHARED)
+
+
 def make(role, kind, task="NONE", source="dispatcher:cycle", fields=None, read=None, write=None, deps=None, parent=None,
          not_before=0, batchable=None):
     fields = dict(fields or {})
@@ -296,6 +337,11 @@ def make(role, kind, task="NONE", source="dispatcher:cycle", fields=None, read=N
     if kind in SCRIPTED_KINDS:
         fields.setdefault("script", SCRIPTED_KINDS[kind])
         fields.setdefault("item", "")
+    if kind == "fact" and fields.get("newdir") in (None, "-"):
+        # 2026-12-14 (owner: speed): a fact job writes only its own folder, never the whole knowledge/ (which made the
+        # day's 111 fact jobs run one at a time); code gives ids and appends INDEX/ASSETS at its end (runrec.place_facts)
+        fields["newdir"] = "bs_optimizer/knowledge/facts/new/%s/" % jid
+        write = [fields["newdir"]] + [w for w in (write or []) if not w.startswith("bs_optimizer/knowledge/")]
     return {"id": jid, "role": role, "kind": kind, "task": task, "source": source, "text": render(kind, fields),
             "fields": fields, "read": list(read or []), "write": list(write or []), "output": KINDS[kind],
             "parent": parent, "deps": list(deps or []), "created": t, "attempts": 0, "not_before": not_before,

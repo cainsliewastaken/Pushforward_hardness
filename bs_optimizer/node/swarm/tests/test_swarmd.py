@@ -115,6 +115,25 @@ T.ok(D.usage_paused() and D.runnable([jj]) == [], "still paused a month later: n
 os.environ.pop("SWARM_NOW")
 T.ok(any(it.get("kind") == "usage_limit" for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "owner told to resume")
 os.unlink(C.p("usage_pause.json")); os.unlink(C.p("PAUSE")); Q.move(jj, "pending", "failed", "test cleanup", result={"state": "x"})
+# 2b. 2026-12-14 parallel facts: fact jobs run side by side, never beside a job that edits INDEX.md / ASSETS.md
+_fa = Q.make("knowledge", "fact", task="TA", source="records:fact:ra", fields={"item": "ra", "target": "bs_optimizer/knowledge/", "note": "-"})
+_fb = Q.make("knowledge", "fact", task="TB", source="records:fact:rb", fields={"item": "rb", "target": "bs_optimizer/knowledge/", "note": "-"})
+_fu = Q.make("knowledge", "followup", task="TC", source="debt:x", fields={"item": "i", "why": "w", "target": "bs_optimizer/knowledge/"}, write=["bs_optimizer/knowledge/"])
+for _k, _j in enumerate((_fa, _fb, _fu)):
+    _j["created"] = 1000 + _k; Q.enqueue(_j)
+_ids = lambda r: sorted(j["id"] for j, _ in r)
+T.ok(_ids(D.runnable([_fa, _fb, _fu])) == sorted([_fa["id"], _fb["id"]]), "two fact jobs launch together; the knowledge/ follow-up waits")
+_fu["created"] = 1
+T.ok(_ids(D.runnable([_fa, _fb, _fu])) == [_fu["id"]], "an older knowledge/ follow-up goes first and the facts wait")
+_fu["created"] = 1002
+Q.move(_fa, "pending", "running", "test")
+T.ok(_ids(D.runnable([_fb, _fu])) == [_fb["id"]], "a fact runs: another fact may start, the follow-up may not")
+_fu["created"] = 1
+T.ok(D.runnable([_fb, _fu]) == [], "a follow-up waiting on running facts holds new facts back, so it is not starved")
+for _j in (_fa,):
+    Q.move(_j, "running", "failed", "test cleanup", result={"state": "x"})
+for _j in (_fb, _fu):
+    Q.move(_j, "pending", "failed", "test cleanup", result={"state": "x"})
 # 2a. 2026-12-13: a resumed fork reports its parent session's total; the job's own cost is its share by token weight
 fk = {"type": "result", "subtype": "success", "total_cost_usd": 13.05,
       "usage": {"input_tokens": 2, "cache_read_input_tokens": 159628, "output_tokens": 890, "cache_creation": {"ephemeral_1h_input_tokens": 2070}},

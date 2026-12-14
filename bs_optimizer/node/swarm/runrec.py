@@ -32,6 +32,7 @@ Debt (rows(), read each cycle by swdebt.py; every line is a field condition, cle
   REC-closed-<run>-<C>  fact record names a closed item with no closed_audit job for it          (closed)
 Usage: runrec.py --help | --rows
 """
+import hashlib
 import json
 import os
 import re
@@ -187,6 +188,7 @@ def validate_fact(rec, job):
     if oc not in OUTCOMES:
         return p + ["outcome must be one of %s" % (OUTCOMES,)]
     fd = os.path.join(C.bso(), "knowledge", "facts")
+    nd = job["fields"].get("newdir") or "-"
     if oc == "fact":
         fs = rec.get("facts")
         if not isinstance(fs, list) or not fs:
@@ -194,11 +196,23 @@ def validate_fact(rec, job):
             fs = []
         for i, f in enumerate(fs):
             w = "fact %d" % (i + 1)
-            if not isinstance(f, dict) or not FACT_ID.match(str(f.get("id", ""))):
-                p.append("%s: id like DF56 is required" % w)
-                continue
-            if not os.path.exists(os.path.join(fd, f["id"] + ".md")):
-                p.append("%s: knowledge/facts/%s.md not written" % (w, f["id"]))
+            if nd == "-":        # a job made before 2026-12-14's parallel facts: the old form
+                if not isinstance(f, dict) or not FACT_ID.match(str(f.get("id", ""))):
+                    p.append("%s: id like DF56 is required" % w)
+                    continue
+                if not os.path.exists(os.path.join(fd, f["id"] + ".md")):
+                    p.append("%s: knowledge/facts/%s.md not written" % (w, f["id"]))
+            else:
+                if not isinstance(f, dict) or not NEW_ID.match(str(f.get("id", ""))):
+                    p.append("%s: id must be NEW1, NEW2, ... (code gives the real id)" % w)
+                    continue
+                if not os.path.exists(os.path.join(C.repo(), nd, f["id"] + ".md")):
+                    p.append("%s: %s%s.md not written" % (w, nd, f["id"]))
+                if f.get("area") not in AREA_PREFIX:
+                    p.append("%s: area must be one of %s" % (w, sorted(AREA_PREFIX)))
+                ix = f.get("index")
+                if not isinstance(ix, dict) or not all(_s(ix.get(k)) for k in ("outcome", "labels", "status", "run")):
+                    p.append("%s: index {outcome, labels, status, run} (its INDEX.md cells; '—' for none) is required" % w)
             vs = f.get("values")
             if not isinstance(vs, list) or not vs:
                 p.append("%s: values (each with name, value, source) are required" % w)
@@ -230,6 +244,15 @@ def validate_fact(rec, job):
     bc = rec.get("bears_on_closed", [])
     if not isinstance(bc, list) or any(not _s(x) for x in bc):
         p.append("bears_on_closed must be a list of closed item ids")
+    if nd != "-":
+        news = {f.get("id") for f in rec.get("facts") or [] if isinstance(f, dict)}
+        for k, a in enumerate(rec.get("assets") or []):
+            if not isinstance(a, dict) or not all(_s(a.get(x)) for x in ("path", "what", "setting", "run")):
+                p.append("asset %d: path, what, setting, run are required" % (k + 1))
+            elif len(news) > 1 and a.get("fact") not in news:
+                p.append("asset %d: fact (NEW<n>) is required when the record has several facts" % (k + 1))
+        if not isinstance(rec.get("summary", []), list) or any(not _s(x) for x in rec.get("summary") or []):
+            p.append("summary must be a list of changes (text) for SUMMARY.md")
     return p
 
 
@@ -381,6 +404,9 @@ def apply(job, text):
             opened.append(t)
     else:
         run = rec["item"]
+        if job["kind"] == "fact" and rec.get("outcome") == "fact" and (job["fields"].get("newdir") or "-") != "-":
+            w2, _ = place_facts(job, rec)
+            written += w2
         rel = "%s/facts/%s.json" % (REC_DIR, run)
         for i, d in enumerate(rec.get("differences", [])):
             if d["cover"] in ("partial", "none"):
@@ -389,6 +415,8 @@ def apply(job, text):
                                  {"record": rel, "entry": "difference %d" % (i + 1), "run": run, "cover": d["cover"]})
                 d["opened"] = t["id"]
                 opened.append(t)
+    if job["kind"] == "fact" and (job["fields"].get("newdir") or "-") != "-":
+        queue_summary(job, rec)
     written.insert(0, _write(rel, rec))
     _run_events(job["task"], run, ("scored",) if job["kind"] == "score_judgement" else ("recorded", "fact", "followed"))
     for t in opened:
@@ -465,7 +493,121 @@ def fact_job(run, task):
     kn = "bs_optimizer/active/gates/notes/%s_knowledge.md" % task if task not in (None, "NONE") else "-"
     return Q.make("knowledge", "fact", task=task or "NONE", source="records:fact:%s" % run,
                   fields={"item": run, "target": "bs_optimizer/knowledge/", "note": kn},
-                  write=["bs_optimizer/knowledge/"] + ([kn] if kn != "-" else []))
+                  write=[kn] if kn != "-" else [])
+
+
+# ---------------- facts in parallel (owner 2026-12-14: speed) ----------------
+# Every fact job locked the whole knowledge/ folder (it edited the shared INDEX.md, ASSETS.md and SUMMARY.md), so the
+# 111 fact jobs of 2026-12-14 ran one at a time: median queue wait 19 min, 90th percentile 3.4 h, and the run gate waits
+# for each run's fact. Now a fact job writes only its own folder knowledge/facts/new/<job id>/ (NEW1.md, NEW2.md, ...);
+# at its end code gives each fact the next id of its area, moves it into facts/, appends its INDEX.md line and ASSETS.md
+# rows, and queues its SUMMARY.md changes for one batched merge job (the prose summary is not code's to write).
+NEW_DIR = "bs_optimizer/knowledge/facts/new"
+AREA_PREFIX = {"designs": "DF", "soap": "F", "adam": "AF", "muon": "MF", "setup": "KG"}
+AREA_TITLE = {"designs": "Our designs", "soap": "SOAP", "adam": "Adam", "muon": "Muon", "setup": "Set-up"}
+SUMMARY_FILES = ["bs_optimizer/knowledge/SUMMARY.md"] + ["bs_optimizer/knowledge/%s/SUMMARY.md" % a for a in AREA_PREFIX]
+NEW_ID = re.compile(r"^NEW\d+$")
+
+
+def next_fact_id(prefix):
+    fd = os.path.join(C.bso(), "knowledge", "facts")
+    nums = [int(m.group(1)) for f in (os.listdir(fd) if os.path.isdir(fd) else [])
+            for m in [re.match(r"^%s(\d+)[a-z]?\.md$" % re.escape(prefix), f)] if m]
+    try:
+        idx = open(os.path.join(C.bso(), "knowledge", "INDEX.md"), errors="replace").read()
+    except OSError:
+        idx = ""
+    nums += [int(n) for n in re.findall(r"^\| %s(\d+)[a-z]? \|" % re.escape(prefix), idx, re.M)]
+    return "%s%d" % (prefix, max(nums or [0]) + 1)
+
+
+def _cell(x):
+    return str(x).replace("\n", " ").replace("|", "/").strip()
+
+
+def place_facts(job, rec):
+    """Move a valid fact record's NEW<n> files to their ids; append INDEX.md and ASSETS.md; queue SUMMARY changes.
+    Returns (repo paths written, {NEWn: id}); rec is rewritten in place to name the real ids and paths."""
+    nd = job["fields"]["newdir"]
+    ids, written = {}, []
+    for f in rec.get("facts", []):
+        ids[f["id"]] = next_fact_id(AREA_PREFIX[f["area"]])
+        while ids[f["id"]] in ids.values() and list(ids.values()).count(ids[f["id"]]) > 1:   # two of one area
+            ids[f["id"]] = "%s%d" % (AREA_PREFIX[f["area"]], int(re.sub(r"\D", "", ids[f["id"]])) + 1)
+    def fix(s):
+        s = s.replace(nd, "bs_optimizer/knowledge/facts/")
+        for old, new in ids.items():
+            s = re.sub(r"\b%s\.md\b" % old, new + ".md", s)
+            s = re.sub(r"\b%s\b" % old, new, s)
+        return s
+    date = C.iso()[:10]
+    idx = os.path.join(C.bso(), "knowledge", "INDEX.md")
+    ast = os.path.join(C.bso(), "knowledge", "ASSETS.md")
+    for f in rec.get("facts", []):
+        new = ids[f["id"]]
+        src = os.path.join(C.repo(), nd, f["id"] + ".md")
+        dst = os.path.join(C.bso(), "knowledge", "facts", new + ".md")
+        open(dst, "w").write(fix(open(src, errors="replace").read()))
+        os.unlink(src)
+        written += ["%s%s.md" % (nd, f["id"]), "bs_optimizer/knowledge/facts/%s.md" % new]
+        i = f["index"]
+        body = open(idx, errors="replace").read()
+        line = "| %s | %s | %s | %s | %s | %s |\n" % (new, f["area"], _cell(fix(i["outcome"])), _cell(i["labels"]), _cell(i["status"]), _cell(fix(i["run"])))
+        open(idx, "w").write(body + ("" if body.endswith("\n") else "\n") + line)
+        rows = [a for a in rec.get("assets", []) if a.get("fact", f["id"]) == f["id"]]
+        if rows:
+            body = open(ast, errors="replace").read()
+            sec = "\n## %s, fact %s (made %s)\n\n| path | what it holds | loss, seed, rate, step(s) | run id | fact id |\n|---|---|---|---|---|\n" % (
+                AREA_TITLE[f["area"]], new, date)
+            sec += "".join("| %s | %s | %s | %s | %s |\n" % (_cell(fix(a["path"])), _cell(fix(a["what"])), _cell(a["setting"]), _cell(a["run"]), new) for a in rows)
+            open(ast, "w").write(body + ("" if body.endswith("\n") else "\n") + sec)
+        f["id"] = new
+    try:
+        os.rmdir(os.path.join(C.repo(), nd))
+    except OSError:
+        pass
+    if rec.get("facts"):
+        written += ["bs_optimizer/knowledge/INDEX.md"] + (["bs_optimizer/knowledge/ASSETS.md"] if rec.get("assets") else [])
+    for v in [x for f in rec.get("facts", []) for x in f.get("values", [])]:
+        v["source"] = fix(str(v.get("source", "")))
+    rec["summary"] = [fix(str(s)) for s in rec.get("summary", []) or []]
+    return written, ids
+
+
+def queue_summary(job, rec):
+    """After the record's differences opened their tasks: queue its SUMMARY.md changes with those task ids."""
+    tids = [d["opened"] for d in rec.get("differences", []) if d.get("opened")]
+    for s in rec.get("summary", []) or []:
+        C.append_jsonl(C.p("summary_pending.jsonl"), {"time": C.now(), "job": job["id"], "item": rec.get("item"),
+                                                       "facts": sorted(f["id"] for f in rec.get("facts", []) if isinstance(f, dict)),
+                                                       "tasks": tids, "text": str(s)})
+    summary_job()
+
+
+def summary_job():
+    """One knowledge job at a time merges the queued SUMMARY.md changes of finished facts (batched)."""
+    pend = C.read_jsonl(C.p("summary_pending.jsonl"))
+    done = set(x for e in C.read_jsonl(C.p("summary_assigned.jsonl")) for x in e.get("keys", []))
+    todo = [e for e in pend if "%s|%s" % (e["job"], e["text"][:80]) not in done]
+    if not todo:
+        return None
+    if any(j["kind"] == "housekeeping" and j["source"].startswith("records:summary:") for st in ("pending", "running")
+           for j in Q.jobs("knowledge", st)):
+        return None
+    keys = ["%s|%s" % (e["job"], e["text"][:80]) for e in todo]
+    text = "\n".join("- [%s, %s%s] %s" % (", ".join(e["facts"]) or "no new fact", e["item"],
+                                          "; tasks opened for its differences: " + ", ".join(e["tasks"]) if e.get("tasks") else "",
+                                          e["text"]) for e in todo)
+    item = ("merge %d queued change(s) into the 'Unexplained differences' section of knowledge/SUMMARY.md (and an area's "
+            "SUMMARY.md where one belongs), as INDEX.md's 'Then compare' rule says: each bullet ends 'COVERED: <task id>' or "
+            "'REQUESTED: active/inbox/<file>'; a bullet a new fact explains is removed or rewritten to cite it. Edit only "
+            "those files; the changes are listed below" % len(todo))
+    j = Q.make("knowledge", "housekeeping", task="NONE", source="records:summary:%s" % hashlib.md5("".join(keys).encode()).hexdigest()[:12],
+               fields={"item": item, "target": "bs_optimizer/knowledge/SUMMARY.md", "quote": text[:6000]}, write=list(SUMMARY_FILES))
+    ok = Q.enqueue(j)[0]
+    if ok:
+        C.append_jsonl(C.p("summary_assigned.jsonl"), {"time": C.now(), "job": j["id"], "keys": keys})
+    return j if ok else None
 
 
 # ---------------- debt, from fields ----------------

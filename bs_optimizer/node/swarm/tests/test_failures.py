@@ -90,8 +90,8 @@ TS.plan([{"match": "Housekeeping kf", "write": {"bs_optimizer/knowledge/kf.md": 
 f = Q.make("knowledge", "housekeeping", source="tasks:x", fields={"item": "kf", "target": "bs_optimizer/knowledge/kf.md"}, write=["bs_optimizer/knowledge/kf.md"]); Q.enqueue(f)
 p = subprocess.Popen([sys.executable, os.path.join(PKG, "swarmd.py"), "--loop"], env=dict(os.environ))
 for _ in range(240):                   # up to 60 s: a busy login node slows the first cycle
-    if Q.find(f["id"])[1] == "running":
-        break
+    if Q.find(f["id"])[1] == "running" and os.path.exists(C.p("out", f["id"] + ".pid")):
+        break                          # the fork has launched (claimed-only jobs are requeued at restart, test G)
     time.sleep(0.25)
 was_running = Q.find(f["id"])[1] == "running"
 p.send_signal(signal.SIGKILL); p.wait()
@@ -99,4 +99,21 @@ time.sleep(4.5)
 r = subprocess.run([sys.executable, os.path.join(PKG, "swarmd.py"), "--once"], env=dict(os.environ), stderr=subprocess.PIPE)
 T.ok(was_running and r.returncode == 0, "restart after SIGKILL: flock released, second start ok (rc %d)" % r.returncode)
 T.ok(Q.find(f["id"])[1] == "done" and trailer_count(f["id"]) == 1, "fork outlived the killed dispatcher and was reaped once (%s)" % Q.find(f["id"])[1])
+# G. 2026-12-14: at restart a batch member is left to its leader; a claimed but never launched batch goes back to pending
+_ids = []
+for _i in range(3):
+    _j = Q.make("knowledge", "index_row", source="inbox:g%d" % _i, fields={"item": "bs_optimizer/knowledge/inbox/g%d.md" % _i}, write=[])
+    Q.enqueue(_j); _ids.append(_j)
+for _j in _ids:
+    Q.move(_j, "pending", "running", "test: claimed")
+C.write_json(C.p("batches", _ids[0]["id"] + ".json"), {"leader": _ids[0]["id"], "members": [j["id"] for j in _ids]})
+D.adopt()
+T.ok(all(Q.find(j["id"])[1] == "pending" for j in _ids) and not os.path.exists(C.p("batches", _ids[0]["id"] + ".json")),
+     "a never-launched batch returns to pending whole (%s)" % [Q.find(j["id"])[1] for j in _ids])
+for _j in _ids:
+    Q.move(Q.find(_j["id"])[2], "pending", "running", "test: claimed")
+C.write_json(C.p("batches", _ids[0]["id"] + ".json"), {"leader": _ids[0]["id"], "members": [j["id"] for j in _ids]})
+open(C.p("out", _ids[0]["id"] + ".json"), "w").write(json.dumps({"result": "### x"}))
+D.adopt()
+T.ok(all(Q.find(j["id"])[1] == "running" for j in _ids), "a launched batch's members are not failed at restart (%s)" % [Q.find(j["id"])[1] for j in _ids])
 sys.exit(T.done())

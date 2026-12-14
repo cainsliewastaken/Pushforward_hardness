@@ -116,7 +116,7 @@ def src_after_run(s, seen):
         kn = "bs_optimizer/active/gates/notes/%s_knowledge.md" % task if task != "NONE" else "-"
         fj = Q.make("knowledge", "fact", task=task, source=src,
                     fields={"item": label, "target": "bs_optimizer/knowledge/", "note": kn},
-                    write=["bs_optimizer/knowledge/"] + ([kn] if kn != "-" else []), deps=[sj["id"]])
+                    write=[kn] if kn != "-" else [], deps=[sj["id"]])
         for j in (rr, sj, fj):
             _enq(j)
         try:

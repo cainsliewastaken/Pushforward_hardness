@@ -66,7 +66,19 @@ T.ok(any("needed is required" in x for x in RR.validate(dj, blk({k: v for k, v i
 _nd = json.loads(json.dumps(DEC["needed"])); _nd["knowledge"] = {"answer": "measured", "at": 1}
 T.ok(any("cites the fact" in x for x in RR.validate(dj, blk(dict(dr, needed=_nd)))), "'measured' without a cite: refused")
 _nd["knowledge"]["cites"] = ["bs_optimizer/nowhere.md:3"]
-T.ok(any("not an existing line" in x for x in RR.validate(dj, blk(dict(dr, needed=_nd)))), "a cite to a missing line: refused")
+T.ok(any("not an existing non-blank line" in x for x in RR.validate(dj, blk(dict(dr, needed=_nd)))), "a cite to a missing line: refused")
+# 2026-12-14: a path from bs_optimizer/ is accepted; a line that moved after the job started is checked at its start commit
+_th = os.path.join(R, "bs_optimizer/theory/THM.md"); os.makedirs(os.path.dirname(_th), exist_ok=True)
+open(_th, "w").write("# t\n\nstatement A\nstatement B\n"); _env.commit("thm")
+C.write_json(C.p("out", dj["id"] + ".snapidx"), {"snap": {}, "t0": C.now(), "head": C.head()})
+_nd["knowledge"]["cites"] = ["theory/THM.md:3"]
+T.ok(not [x for x in RR.validate(dj, blk(dict(dr, needed=_nd))) if "cite" in x], "a cite with a path from bs_optimizer/ passes")
+open(_th, "w").write("# t\n\n\n\nstatement A\n"); _env.commit("thm moved")
+_nd["knowledge"]["cites"] = ["bs_optimizer/theory/THM.md:4"]
+T.ok(not [x for x in RR.validate(dj, blk(dict(dr, needed=_nd))) if "cite" in x], "a line blank now but good at the job's start passes")
+_nd["knowledge"]["cites"] = ["bs_optimizer/theory/THM.md:2"]
+T.ok(any("non-blank" in x for x in RR.validate(dj, blk(dict(dr, needed=_nd)))), "a line blank then and now is refused")
+os.unlink(C.p("out", dj["id"] + ".snapidx"))
 T.ok(any("decision.at" in x for x in RR.validate(dj, blk(dict(dr, decision=dict(DEC["decision"], at=999))))), "decision.at must be a contract line")
 T.ok(any("label must be" in x for x in RR.validate(dj, blk(dict(dr, runs=[dict(RA, label="bad label")])))), "run labels are checked")
 T.ok(any("minutes" in x for x in RR.validate(dj, blk(dict(dr, runs=[dict(RA, minutes="soon")])))), "a run states its minutes")

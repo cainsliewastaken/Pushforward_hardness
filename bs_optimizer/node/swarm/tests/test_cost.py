@@ -25,6 +25,10 @@ j = Q.make("knowledge", "index_row", source="inbox:x2", fields={"item": "bs_opti
 TS.plan([{"match": "BATCH of 3", "result": "\n".join("### %s\nrow for %s" % (i, i[-4:]) for i in ids)}])
 n0 = TS.ncalls()
 D.cycle(1)
+for _ in range(100):          # launches no longer wait for the fork to start (2026-12-14): give the fake fork its moment
+    if TS.ncalls() > n0:
+        break
+    time.sleep(0.05)
 T.ok(all(Q.find(i)[1] == "running" for i in ids) and TS.ncalls() == n0 + 1, "BATCH_MAX reached: one fork for 3 jobs")
 TS.run_until_idle()
 T.ok(all(Q.find(i)[1] == "done" for i in ids), "each batch item ends ok separately")
