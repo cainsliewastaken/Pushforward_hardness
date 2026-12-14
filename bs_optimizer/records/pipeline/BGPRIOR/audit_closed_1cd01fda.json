@@ -1,0 +1,26 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "1cd01fda2e5217accea5b70197d8bf1a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:197",
+   "problem": "R-H5: BGKSTEP rev 2 (625a40c1, unsigned) plans alpha on F, the free-sign, same-sign and family fits and J(0.1)-J(0.5), J(0.1)-J(1.0) at both OH1 v4 arms' t=10..100 states with the same F and batch seeds. This covers BGPRIOR's CE arm 1 k=60,100, CE arm 2 k=60,100 and MSE arm 1 k=100 (4 of 8 batches). Its bgkstep_mse_a12 also replays MSE arm 2 to k=100, the run of part 3's bgprior_replay_mse_a2. The contract names that task only for M5 condition (iii) (L5), not in R-H0b products, R-H0c or Tried before. Fix: name it, state which contract is the run of record for the shared readings and the arm-2 state and why any is made twice, and reuse the state from whichever replay runs first.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:190",
+   "problem": "R-H0c answer and Lookups are stale and incomplete: 'OH1 and OH5 are on hold and not touched'. OH1 was closed by the owner on 2026-12-13 (closed/INDEX.md L16). OH5's revive condition is BGPRIOR DONE on the same question (L20), OH3's measured-gain half is sent to BGPRIOR (L18) and OH1v5 revives on BGPRIOR DONE (L22); OH3 and OH1v5 are not named. Fix: state OH1 closed, name OH3, OH5 and OH1v5, and say for each what BGPRIOR's outcome settles, what it leaves, and what differs from the one-seed variant runs.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:187",
+   "problem": "Wording: the claim that no real-loss line optimum along a design direction is logged at these states on either loss is wrong for MSE; DF24 logged one at MSE k=100 and 300 along u1 and uc.",
+   "must": false
+  }
+ ],
+ "job": "20261213-232437_BGPRIOR_audit_f96a",
+ "head": "a7868f7",
+ "time": "2026-12-14T00:25:58",
+ "role": "closed"
+}
