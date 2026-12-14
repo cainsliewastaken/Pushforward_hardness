@@ -1,0 +1,47 @@
+{
+ "task": "q1.r1",
+ "contract_md5": "9924b862d33cff7ac8333d0ee30c328d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:24",
+   "problem": "m is projected onto range(G_D) before corner a (P m), but a1 is SOAP's actual step with m unprojected, so scale C = a - a1 mixes the line factor with a change of direction (R-H1). Take a as the line optimum of SOAP's own step and project only the right-hand side of the P* m solve. Same finding as the closed row's M2.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:28",
+   "problem": "A CG residual above 0.2 withdraws only O, but I uses corner c too and f, i, o, c all divide by d (R-H1, R-H3). If c is unsolved, I and O are not established at that state; if d is unsolved, d, f, I, O and all shares are not established. A verdict needs 4 of 5 established steps, otherwise indeterminate.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:24",
+   "problem": "For squared error the LayerNorm-centring directions are exact nulls too, not only the attention ones; the harness should drop exactly the hb line and the head dim-0 line of lin_proj.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:27",
+   "problem": "d names both SOAP's step and corner d's decrease; the line grid's range is not stated. Rename one, include s = 1 in the grid and refine the argmin.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:34",
+   "problem": "d is called the reference; it is an order-1 stand-in's line optimum, possibly outside R. A d not resolvable at 2 SE makes that state's shares indeterminate.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:9",
+   "problem": "Whether A4's v switches bear on the stall is a many-step claim; a per-step run can only say whether v handling changes the per-step decrease.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0035_propose-next_active.md:26",
+   "problem": "State that v_ex averages over SOAP's calls 2..k including the current one (soap.py skips call 1).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-004219_q1.r1_audit_fb2c",
+ "head": "bf754e7",
+ "time": "2026-12-14T00:48:48",
+ "role": "theory"
+}
