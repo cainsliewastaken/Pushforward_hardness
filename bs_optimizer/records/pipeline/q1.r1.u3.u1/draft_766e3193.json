@@ -1,0 +1,54 @@
+{
+ "task": "q1.r1.u3.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md",
+ "decision": {
+  "next": "what a further why on the fine/failing MSE pair studies: the full-data gradients along the failing path (path part carries), the batch-noise share of the memory that a memory gain reads (noise part carries), or neither, in which case no single cause is passed on",
+  "precision": "an exact three-part additive split (path, cross, noise) of the gap in C_g^2 and C_n^2 at calls 52 and 97; a part carries if above half the gap; 1 seed",
+  "effort": "small",
+  "effort_why": "one new script over the parent's two saved replays; 384 gradients of the tiny bench, no optimizer replay",
+  "at": 4
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 14,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF101.md:18",
+    "bs_optimizer/knowledge/facts/DF81.md:1"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3u1_smoke_cpu",
+   "command": "env YLOSS=mse YSEED=6 YDEV=cpu CUDA_VISIBLE_DEVICES= shifter --image=nersc/pytorch:26.01.01 python -u q1r1u3u1_align.py --smoke --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3u1/smoke",
+   "minutes": 5,
+   "mem_mib": 4000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u3u1_s6_gpu",
+   "command": "env YLOSS=mse YSEED=6 YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u q1r1u3u1_align.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3u1/s6",
+   "minutes": 5,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-113513_q1.r1.u3.u1_draft_8405",
+ "head": "338fc179",
+ "time": "2026-12-14T11:47:27",
+ "role": "theory"
+}
