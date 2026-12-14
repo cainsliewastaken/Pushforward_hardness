@@ -1,0 +1,78 @@
+{
+ "item": "bgkstep_mse_a12",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF88",
+   "values": [
+    {
+     "name": "d_A2_A1_t10",
+     "value": "4.15625",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgkstep_mse_a12.log:254"
+    },
+    {
+     "name": "A2_A1_t30",
+     "value": "-3.5921",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgkstep_mse_a12.log:246"
+    },
+    {
+     "name": "d_A2_A1_t100",
+     "value": "24.0103",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgkstep_mse_a12.log:255"
+    },
+    {
+     "name": "se_d_A2_A1_t100",
+     "value": "0.08576",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgkstep_mse_a12.log:256"
+    },
+    {
+     "name": "dd_A2_A1_t50_t100",
+     "value": "21.8194",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgkstep_mse_a12.log:257"
+    },
+    {
+     "name": "dth_rel_A2_t100",
+     "value": "0.79133",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgkstep_mse_a12.log:269"
+    },
+    {
+     "name": "dm_rel_A2_t100",
+     "value": "7.6337",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgkstep_mse_a12.log:270"
+    },
+    {
+     "name": "A1_prior_norm_t100",
+     "value": "1.84",
+     "source": "bs_optimizer/knowledge/facts/DF88.md:27"
+    },
+    {
+     "name": "A2_prior_norm_t100",
+     "value": "14.4",
+     "source": "bs_optimizer/knowledge/facts/DF88.md:27"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does the pooled-gain arm end 24 x floor above the fixed-gain arm on its own MSE trajectory at t = 100 when its gain wins one step at a shared prior: a per-step cause or a path effect?",
+   "cover": "full",
+   "task": "BGKSTEP",
+   "uncovered": ""
+  },
+  {
+   "question": "Why does the fixed-gain arm's carried prior shrink from norm 31.3 to 1.84 over t = 30-100 while the pooled-gain arm's stays 11.5-24.6?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "BGKSTEP's readouts read the carried prior's direction (alpha on F), not its norm; the states at t = 10..100 are saved, so a CPU read of them can test it",
+   "opened": "BGKSTEP.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-063629_BGKSTEP_fact_b9d4",
+ "head": "cc7d93fe",
+ "time": "2026-12-14T06:52:46",
+ "task": "BGKSTEP"
+}
