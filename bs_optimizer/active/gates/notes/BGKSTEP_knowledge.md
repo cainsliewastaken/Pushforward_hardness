@@ -112,3 +112,35 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/knowledge/facts/DF1.md | resolved negative (prior points uphill on fresh data) at k = 60 and 100 only
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Rev 5, knowledge row (knowledge dispatcher fork, job 20261214-020303_BGKSTEP_audit_82f0)
+HEAD: 23f3a64
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 55ef2ec739538258f8c085840047cfff
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+
+RULINGS: (the two the knowledge items touch)
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set", never "inside R".
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: the trajectories are read as fact-based measurements.
+
+### R-H0b (first): PARTLY_MEASURED
+Diff against rev 4 (8976d388, d2368fa): condition (iv) drops the selection-gap clause, outcome row 1 reads only a replay or check failure, the selection-to-F gap becomes a readout. No arm, run, reading, product or cost changes.
+Checked on the whole contract against what knowledge/ gained since rev 4's audit (6b9dfda): DF63 (D4 one-step at published SOAP's states k = 150-550) and the FL1 note on SOAP's logged flop count. DF63 holds no OH1 trajectory, state or readout of this task, and the contract uses no published-SOAP flop total. No bso_BGKSTEP or bso_BGPRIOR run folder exists. No knowledge/ fact measures a selection-to-F gap at a greedy gain.
+
+### Row
+- R-H0b PASS.
+- R-H0b+ PASS: no quantity the design estimates contradicts a measured value in knowledge/.
+- R-H2 PASS; R-H11 PASS (seed 5, preliminary); R-H12 PASS (reused numbers tied to DF facts); R-H14 PASS (no directory move; new content version).
+- R-H15 PASS: SUMMARY's R14 bullet keeps the several-step part COVERED: BGKSTEP.
+- R-S1 PASS. R-S2 PASS.
+
+### Wording, not blocking (rev 4's items, still open)
+- Say next to the CE modal row (L128) that DF1 already has the carried prior pointing uphill, resolved, at two of A2's CE window states (t = 60, 100); its reading is the per-batch scale sign, not this contract's alpha on F, so it does not decide condition (iv) or row 5.
+- L186-L189: name BGPRIOR's arm-2 CE grid and its conditional MSE arm-2 replay to k = 100 (A1's state at t = 100), so that whichever runs second reuses them.
+- L228: arm 2's saved states at k = 60, 100 (states_ce/a2, ASSETS) could check A1's theta and prior the same way.
+- L271: "never login05" is no longer the node rule.
+Knowledge-side upkeep, not a contract finding: the ASSETS planned rows for BGKSTEP still name rev 1 and its folder names.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | The selection-to-F gap is a readout that decides nothing
+QUOTE: bs_optimizer/knowledge/facts/DF1.md | resolved negative (prior points uphill on fresh data) at k = 60 and 100 only
+R-H0b: PARTLY_MEASURED
+ROW: PASS
