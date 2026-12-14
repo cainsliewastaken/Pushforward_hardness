@@ -1,0 +1,21 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "ff025e24dbe168dbc6b760527c52aafa",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:195",
+   "problem": "The Needed? answer is now false (R-H0). L190-L195 say that no free-sign or same-sign fitted step and no alpha on F has been measured, and that BGPRIOR's shared readings are not measured yet. DF82 holds them for CE at A2's and A1's states (k=60, 100) and DF97 for MSE at A2's k=100 state. Cite DF79, DF82, DF97, DF105 and DF88 as known readouts at those points and remove 'none is measured yet'. No arm, run or rule changes.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:134",
+   "problem": "CE's per-step-against-path question (L24) is already decided (R-H00, R-H8). DF82 has alpha on F resolved < 0 at A2's states at both k=60 and k=100, so condition (iv) fails on CE whatever the other labels print: no CE path reading and, with a passing replay, no indeterminate outcome. State that CE's path row is excluded by DF82 and that row 5 is the known fallback when rows 2-4 do not hold. State that the CE labels now decide only which per-step row holds, and mark the CE modal row 'per-step' as known in advance rather than a scored prediction.",
+   "must": true
+  }
+ ],
+ "job": "20261214-121918_BGKSTEP_audit_2079",
+ "head": "50895f22",
+ "time": "2026-12-14T12:31:08",
+ "role": "theory"
+}
