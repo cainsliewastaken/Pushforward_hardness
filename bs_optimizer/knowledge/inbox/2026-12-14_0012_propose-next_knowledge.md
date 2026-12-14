@@ -23,3 +23,7 @@ For each label: read its SCORED / WHY-OPEN lines in the task's theory note and t
 SW/queue/knowledge/held/ has seven jobs, among them knowledge audits of BGKSTEP, D4, BGPRIOR, D1 and MCOS (reasons: write outside set, write path dirty, note lint). Those signatures are still missing.
 
 PROPOSE: followup | COVER | cover checks for the 64 "cover not checked" labels, one job per task group | bs_optimizer/knowledge/inbox/2026-12-14_0012_propose-next_knowledge.md
+
+## Follow-up (job 20261214-001411_COVER_followup_5052, HEAD f3c12d0; unaudited)
+
+Accepted. Label count re-read from `$SCRATCH/hn_logs/node/debt/DEBT_knowledge.check.txt`: 64, unchanged. Nine followup jobs for knowledge are filed as outbound items, each writing knowledge/ only: OH1r3 (13 labels); P1, P3, P6 (8); bestgain (2); d1, d3, d4, d6 (8); s5c and a1s3 (3); msegap (6); oh1v4 CE and ohce (7); oh1v4 MSE (10); p7, p7i2, p7r5 (7). No label is judged covered or uncovered here.
