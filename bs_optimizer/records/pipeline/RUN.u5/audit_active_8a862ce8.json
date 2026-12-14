@@ -1,0 +1,21 @@
+{
+ "task": "RUN.u5",
+ "contract_md5": "8a862ce865f798b5c07d85478348a6e8",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u5.md:28",
+   "problem": "The revive check names only the 2026-12-14 contracts. OH1v4_MSE (approved_to_run, unrun lines) and OH1v5 (on hold) are not mentioned. The OH1 v4 design reads the order-1 jvp scale, so no order choice there depends on the several-step effect and the result holds.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u5.md:34",
+   "problem": "The note asks that the knowledge record's difference point to closed/INDEX.md:37 but names no role to do it. The record still has cover none and opened RUN.u5, so after this close it points at a closed task.",
+   "must": false
+  }
+ ],
+ "job": "20261214-050742_RUN.u5_audit_72b8",
+ "head": "d836e83",
+ "time": "2026-12-14T05:12:10",
+ "role": "active"
+}
