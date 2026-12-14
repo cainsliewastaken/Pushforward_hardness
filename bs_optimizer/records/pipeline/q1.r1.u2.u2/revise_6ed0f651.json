@@ -1,0 +1,65 @@
+{
+ "task": "q1.r1.u2.u2",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md",
+ "decision": {
+  "next": "Whether an MSE one-step split of information and operator (q1.r1's question) may use corner c = -G_D^+ on SOAP's m, and with which solver",
+  "precision": "The 0.2 acceptance setting on the true residual |G_D u + b|/|b|; no tolerance on anything else",
+  "effort": "small",
+  "effort_why": "One new script that loads saved right-hand sides and states and adds three vector updates to the existing CG recursion; no replay, no new state; about 50 min of login GPU",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:206",
+    "bs_optimizer/theory/THEORY.md:209"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF92.md:27"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u2u2_smoke_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= YLOSS=mse YSEED=6 bash run_q1r1u2u2.sh smoke",
+   "minutes": 5,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u2u2_s6_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=6 bash run_q1r1u2u2.sh run",
+   "minutes": 50,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u2.u2.md:21"
+  }
+ ],
+ "job": "20261214-110135_q1.r1.u2.u2_revise_c723",
+ "head": "ab28364f",
+ "time": "2026-12-14T11:05:46",
+ "role": "theory"
+}
