@@ -1,0 +1,58 @@
+{
+ "task": "BGPRIOR.u2",
+ "contract": "bs_optimizer/theory/inbox/BGPRIOR.u2.md",
+ "decision": {
+  "next": "Which part of the previous step's scale the next design item on the carried prior changes on squared error (32-sequence slope reading, 32-sequence curvature reading, line-model order, or none because the cap held the step short), and whether it is the same part BGPRIOR.u1 names on cross-entropy.",
+  "precision": "Per state (MSE k=100, 300), one term carrying more than half of the end slope S, or 'several'; S is already resolved.",
+  "effort": "small",
+  "effort_why": "One replay of arm 1 to step 300 with the existing state saver, a thin driver over BGPRIOR.u1's read and one wrapper, on the unbilled login GPU.",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 35,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:138",
+    "bs_optimizer/theory/THEORY.md:694"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 36,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF97.md:10"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 37,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:30"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "bgpu2_replay",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgpu2.sh replay /pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR_u2",
+   "minutes": 20,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgpu2_read",
+   "command": "env YDEV=cuda YLOSS=mse YSEED=5 ./run_bgpu2.sh read /pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR_u2",
+   "minutes": 10,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-110321_BGPRIOR.u2_draft_00e2",
+ "head": "4b7fa625",
+ "time": "2026-12-14T11:10:09",
+ "role": "theory"
+}
