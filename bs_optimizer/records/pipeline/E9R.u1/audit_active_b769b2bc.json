@@ -1,0 +1,27 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "b769b2bc8c5b06dbe02628ce8fc04f1e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:8",
+   "problem": "End state (d) is tested 'at either state' and also catches a negative gap, yet is described as 'no gap once the real batch gradient is used'. That sentence is false if only one state is below 0.1 or the gap reverses. The fact should say 'stand-in product' only for states with |gap| < 0.1 and keep a remaining or reversed gap as an unexplained difference (R-S2, R-H15). The signed gap at both states is printed, so no contract change is required.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:33",
+   "problem": "L33 still says SOAP's lambda is not known, while L54 cites the knowledge audit's debug values (0.899, 0.908). DF20's states (gB and SOAP state) are not listed as reused.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:67",
+   "problem": "Lookups lists no products: the saved per-call weights and block gradients of both arms need planned ASSETS rows.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-025047_E9R.u1_audit_9d90",
+ "head": "e53940b",
+ "time": "2026-12-14T02:52:59",
+ "role": "active"
+}
