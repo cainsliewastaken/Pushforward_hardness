@@ -1,0 +1,44 @@
+{
+ "task": "A1.u1",
+ "contract": "bs_optimizer/theory/inbox/A1.u1.md",
+ "decision": {
+  "next": "whether DERIV takes CG-64's direction as the target of an operator piece, to be reproduced at lower cost (answer from saved output: no)",
+  "precision": "yes or no: whether the measured gain can be attributed to an operator (G_O+ or G+) or only to the k = 64 iterate",
+  "effort": "small",
+  "effort_why": "one read of the saved Mop results and log; no run, no code",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:150",
+    "bs_optimizer/theory/THEORY.md:207",
+    "bs_optimizer/theory/THEORY.md:508"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF78.md:18",
+    "bs_optimizer/knowledge/facts/DF78.md:31",
+    "bs_optimizer/knowledge/facts/F8.md:10",
+    "bs_optimizer/knowledge/facts/F20.md:16"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_Mop/ce/out/results.json",
+ "job": "20261214-051632_A1.u1_draft_b055",
+ "head": "5f034772",
+ "time": "2026-12-14T05:27:27",
+ "role": "theory"
+}
