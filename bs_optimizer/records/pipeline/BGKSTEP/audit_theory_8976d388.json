@@ -1,0 +1,42 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "8976d3887f86b2215f1ed28365424f72",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:138",
+   "problem": "M8 (structural; R-H0p, R-H1, R-H00): row 1 reads a resolved selection-to-F gap as an estimator/readout artifact and is read first, but the gap has positive expectation by design (the scale numerator and the gap's in-sample loss use the same xsep; L119), with or without gain selection. The loss can then record 'artifact', which names no next item and masks the sign, gain-range, gain and carried-prior rows. L119 also says the bias enters only through condition (iv). Fix: row 1 reads 'a replay or check failure (cause 1)'; drop the selection-gap clause from condition (iv) (L69) and keep its alpha clause; L119 makes the gap a readout that decides nothing, its consequence being read on F by (iii) and row 4. Keys, PREDICT lines, arms and runs are unchanged.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:66",
+   "problem": "W11: path conditions do not name the gain-range contrast; it favours larger g so cannot explain 0.1 ending lower, but print its counts at A2's and A3's states beside any path outcome.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:64",
+   "problem": "W12: conditions (ii) and (iv) count window readouts (MSE t=50..100) but the printed n_* keys count all 10; print the window count as its own key.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:124",
+   "problem": "W13: row 2 and the seed trigger use A4 minus A1 at K on CE, but se_d is printed only for A2 and A3; print se_d_A4_A1_t100.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:39",
+   "problem": "W14: stale citations. 'Per-step causes first' is CHARTER L409, not L426; 'never login05' (L271) is superseded by the 2026-12-07 clarification; THEORY.md 8(d) now sets no floor by default, so L24's 'under review' is out of date.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:268",
+   "problem": "W15: R-H8 asks for flops, deferred here to the code round; state the printed flops in the RUN NOTE.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-012351_BGKSTEP_audit_1dc0",
+ "head": "6b9dfda",
+ "time": "2026-12-14T01:59:48",
+ "role": "theory"
+}
