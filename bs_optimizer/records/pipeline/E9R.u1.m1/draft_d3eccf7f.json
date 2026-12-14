@@ -1,0 +1,42 @@
+{
+ "task": "E9R.u1.m1",
+ "contract": "bs_optimizer/theory/inbox/E9R.u1.m1.md",
+ "decision": {
+  "next": "whether E9R.u1's open question spends a further run or derivation on the factor Dbar, or takes Dbar's gap as set by the two memory windows and looks at the other factors",
+  "precision": "sign and rough size (about 0.1 in the logarithm) of the window part and of the movement part at both states",
+  "effort": "small",
+  "effort_why": "arithmetic on files already saved by e9ru1_mem; no run and no code change",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/inbox/E9R.u1.md:24",
+    "bs_optimizer/theory/THEORY.md:207"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/active/gates/notes/E9R.u1_theory.md:19",
+    "bs_optimizer/active/gates/notes/E9R.u1_theory.md:20",
+    "bs_optimizer/knowledge/SUMMARY.md:80"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_E9Ru1/mem/results.json",
+ "job": "20261214-102555_E9R.u1.m1_draft_063b",
+ "head": "a39bbeba",
+ "time": "2026-12-14T10:37:22",
+ "role": "theory"
+}
