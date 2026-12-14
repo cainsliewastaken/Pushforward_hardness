@@ -129,3 +129,43 @@ ROW: PASS
 SIGN gate=D4 role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=0057e81cf2247db5c0a9e52ea8215b8a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
 # format: DECISION from committed D4_active.md (contract md5 7f2425ab; no verdict change; closed carries 0057e81c -> 2.3 -> 50d35c88 -> 7f2425ab (D4_active L183, L209)), 2026-11-30
 DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a)
+
+# D4 rev 2.7 (2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md) — closed expert fork (job 20261213-204308_D4_audit_ba60), closed row, 2026-12-13
+RULES_AT: 3db1f43 (job HEAD). Audited text: md5 16eac95a336563bb5079b39b963d66e2 (the version at 796df37). The working file has since gained a "Run specs" section (0d7947c, md5 678a98da); that section is not part of this verdict.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md
+No gate signature lines are written here: the verdict goes to code in the job's record block.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262; the lines quoted verbatim in the rev 2 section above)
+L9 (only cap is the edge of R; no ball, damping, fraction): obeyed; no such input, and no step is called inside R.
+L21 (no partial sum is a result): obeyed; the coupled Φ₁ form is a labelled order-1 truncation, checked on the real loss.
+L22 (kernel at the end of the step): obeyed as a labelled truncation (kernel at θ).
+L23 (no distributional form; no per-mode trust levels): obeyed; the jackknife is stated law-free; the 5W weighting is labelled a design choice (CHARTER L409).
+L189 (per-mode CE form not proved): obeyed; one scalar gain per tensor, no per-mode χ.
+L191 (nothing about several steps or the final loss): obeyed; one step only, no training run.
+
+## R-H0p (whole contract): PASS
+The rule reads one-step real-loss decreases of two stand-in gains at SOAP's operator. A non-positive-definite corrected M is a failed reading that counts for no side. The 20% threshold is a design priority, not a bar. Stage 2 stays held, and neither branch closes anything.
+
+## R-H0c (has it been done before?): NOT_DONE_BEFORE
+No run or fact compares the real-loss decrease of A3 and A2 at SOAP's operator and a common scale. d4_onestep_ce (rev 2.2) stopped before any arm (DF21), and no r26 run exists in done.txt. DF22 and DF23 are MSE gain values, not this contrast. DF46, DF51 and DF52 are training runs on other gain estimators.
+S5COMMON's readout (planned asset in knowledge/ASSETS.md, contract rev 1.4) will report D4-A1 and D4-A3 per state and their contrast A3 − A1. It does not settle D4's question: A1 is stepped at c and A3 at c*, so that contrast mixes scale with weighting; there is no A2 arm, no noise correction, 8 batches against D4's 64, and the D4 arms are unranked there. Its readout has not completed (done.txt: exit=6).
+OH5 is not settled and not claimed settled. Closed C6 is respected (published SOAP states from repro_r22).
+
+## Row
+R-H9 PASS: the negative branch is a labelled preliminary reading, "5W ≈ pooled at a common scale, CE, here"; no closure.
+R-H14 PASS: a revision inside active/; each version since 2.5 answers a new theory finding.
+R-H5 PASS with W-1: the change from the last version is stated and Lookups is present.
+R-H1 PASS: A3's coupled target and the coupled D_X are the same object; the per-tensor sum is a labelled record (theory owns the trace).
+R-H3 PASS: order 1, R dropped, kernel at θ, scalar per tensor, first order in SD, all labelled.
+R-H4 PASS: published SOAP at its tuned CE rate; no per-flop or bar claim.
+R-H11 PASS: 1 seed, 4 states, CE, preliminary.
+
+## Wording (never blocks)
+W-1 (R-H5, R-H0b products): Lookups does not name S5COMMON, which plans D4-A1 and D4-A3 readings on common CE states. Name it and say what differs (above).
+W-2 (stale premise): the stage-2 hold reads "until BESTGAIN's T0/M1 report". BESTGAIN rev 1.5 has since run and been diagnosed (DF29 contradicts the earlier "target above the loss-optimal gain" cause at a shared prior). The scoring of D4 should state the hold's condition against that record.
+
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | Rev 2.4 reruns only the onestep stage, on rev 2.2's saved states (repro_r22), because the first run stopped before any arm.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md | D4 is reported only as Δ₁/ΔL_F per arm and the within-D4 contrast A3 − A1.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_1840_active-admin_S5COMMON-readout-rev1.2.md | They differ from D4's own cells: c* and Σ̂ come from the 56 unscored batches here
+VERDICT: PASS
