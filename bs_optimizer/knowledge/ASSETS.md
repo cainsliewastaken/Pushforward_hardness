@@ -151,6 +151,8 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 | `$SCRATCH/hn_logs/bso_D4/onestep_r26/x_groups_k<k>.pt` | 8 group means of the gradient per tensor over D (1024, seed 31001, split 8 × 128) | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 (repro_r22 states) | d4_onestep_ce_r26 | DF63 |
 | `$SCRATCH/hn_logs/bso_D4/onestep_r26/perseq_k<k>.pt` | per-sequence losses (per the BENCH.f1 audit notes; arms × batches not stated in the fact) | as above | d4_onestep_ce_r26 | DF63 |
 | `$SCRATCH/hn_logs/bso_D4/onestep_r26/results.json` (+ `provenance.txt`, node log `node/d4_onestep_ce_r26.log`) | per arm and tensor a, b, ĝ, jackknife gains, n, h; per state arm decreases on A (seed 31021), contrasts, rule outcome; no weights or optimizer state | as above | d4_onestep_ce_r26 | DF63 |
+| `$SCRATCH/hn_logs/bso_D4/dump_u2/gain_k{150,300,500,550}.pt` | arrays of Φ_b(g) per state: names, c, c*, g_A0, xd_m, xd_b, Gmm, Y, C, 64 leave-one-batch-out and the one-block g*_I, per-batch and mean Φ₁ changes of A0 and A1; no weights (D4.u2; read by d4u2_split) | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 (repro_r22 states; batches 41000–41063, D seed 31001) | d4u2_dump | DF63 (same numbers; replay with save; HEAD 6c28d53 to 7035dd9, d4_onestep.py md5 14a855ac) |
+| `$SCRATCH/hn_logs/bso_D4/dump_u2/` other files: x_groups_k<k>.pt, perseq_k<k>.pt, results.json, provenance.txt (+ node log `node/d4u2_dump.log`) | second copies of the onestep_r26 products; results.json equal to it apart from paths, timing and the gain_dump record | as above | d4u2_dump | DF63 |
 
 ## State files on disk: what each one holds (read from the files themselves)
 
