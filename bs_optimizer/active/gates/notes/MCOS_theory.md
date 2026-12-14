@@ -1,0 +1,61 @@
+# MCOS rev 1: theory audit (theory role, dispatcher fork, job 20261213-235657_MCOS_audit_db91)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md md5 78f2379f771493a24b1d2fd4dc3eb61a
+HEAD: 491832e
+DECISION: for the memory rule that replaces a fixed β1 in the design, is the next item averaging (a gain that lowers the noise in the memory) or transport (moving old gradients to the current state)?
+
+## Premise check, PASS (R-H0p)
+No option treats the cap or R as a choice, no reference optimizer is a bar, nothing is called a theory result, and no step is taken. The reading is about the memory at one state, so BEST_STEP §8 is not touched.
+
+## Answerable by the theory, PASS (R-H0a)
+Theorems 3.1 to 3.3 give the transport term and the gain's form. They give no size for either at a state. The sizes are a measurement.
+
+## Decision value, PASS (R-H00)
+Effort is small (one script, about 1 min). The filter of Theorem 3.3 uses both items (a gain applied to a transported prior), so the outcome only orders them. The contract says so (L15).
+
+## Estimator and object, FAIL with two findings (R-H1, R-H2a)
+
+M1 (must). L39 to L47: the statistic does not measure the split the DECISION asks about. The memory's error as an estimate of the current gradient is m − ḡ(θ_k): batch noise Σw_i ξ_i plus the lag Σw_i ḡ(θ_i) − ḡ(θ_k). This is the reading-minus-truth of Theorem 3.3 applied to SOAP's memory. Q = |m|² − c²/S keeps only the part of m off ḡ(θ_k). It drops the lag along ḡ(θ_k), the amount of the current gradient that m lacks, which is pure old-gradient error.
+DF21's readings at θ_150 show that this decides the class. |g_D| = 0.1572 and its half-split error is 0.3338 × 0.1835 = 0.061, so σ² ≈ 32 × 0.061² = 0.12 and V = σ²/19 ≈ 0.0063. |m⁻| = 0.0772, so |m|² ≈ 0.0063 and Q ≈ 0.0063. Then ρ ≈ 1, class "noise". The memory's whole error is |m − ḡ|² = |m|² − 2 m·ḡ + |ḡ|² with |ḡ|² ≈ 0.1572² − 0.061² = 0.021, so |m − ḡ|² ≈ 0.026 and V/|m − ḡ|² ≈ 0.24, class "old gradients". These are estimates: |m| is taken from |m⁻| (m = 0.9 m⁻ + 0.1 ĝ, ĝ not printed) and σ² from one half-split. The two statistics still give opposite next items.
+Fix: replace Q by E = |m|² − 2c + S, unbiased for |m − ḡ|² given m, and read ρ = V/E with the same thresholds. 1 − ρ is then the lag share. No ratio c²/S is left in the rule. Q may stay as a printed column.
+
+M2 (must). L34 to L39: every energy is Euclidean in weight space, and the contract neither names this as a stand-in nor states its error. The loss of an error η in the gradient estimate is ½ηᵀMη with M = P̃ᵀGP̃ (Proposition 5.3; ½ηᵀG⁺η at the exact operator). Directions can differ in weight by orders of magnitude, so a factor-2 reading on the Euclidean ratio does not carry to the step.
+Fix: print the same split in the step's loss metric, with m and each group gradient passed through SOAP's operator P (returned by soap_parts) and inner products taken as (P a)ᵀG(P b), G from forward-mode products on sequences that are in no group (256 sequences, 96 vectors: about 2,300 F, 3.5e11 flops; G is the order-2 cross-entropy truncation, named). This ratio decides the reading. The Euclidean ratio is printed beside it. If cost must stay lower, keep the Euclidean rule and let it order the two items only where both ratios give the same class.
+
+## Other items
+R-H1b: PASS. m as bias-corrected after the call's update agrees with bench/d3_scale.py L568 and L578. Training batches are sequential fresh slices of make_pool(K) (d3_scale.py L279, bso.py L64 to L67), B = 32, so V with one batch's noise energy over 19 is the right size and D and F are draws from the same distribution.
+R-H2: N/A. R is not read.
+R-H2b: N/A. Nothing has run.
+R-H3: PASS. σ² at θ_k for past states and the dropped dependence of later θ on earlier noise are stated (L42). Because of that dependence the noise and lag parts are not orthogonal, so ρ is a ratio and can exceed 1.
+R-H6: PASS. The thresholds 0.5 and 0.25 and the 5-of-6 count are disclosed conventions in a reading labelled preliminary.
+R-H7: PASS. No method is built.
+R-H8: predictions below.
+R-H11: PASS. One seed, labelled preliminary.
+R-H14: PASS. First contract for R20.
+
+## Predictions (R-H8)
+The theory does not decide these sizes. They rest on DF21 (θ_150), F22 and F4. The values at the other five states assume the θ_150 regime carries over, so their ranges are wide. rho is the contract's V/Q. rhoE is M1's V/|m − ḡ|², Euclidean. No prediction is made for the loss-metric ratio: no fact holds it.
+The cosine is a replay of F22 and should land within 0.0006.
+PREDICT: mcos_ce | cos_105 | 0.0474 0.0486 | MCOS_theory cosine check
+PREDICT: mcos_ce | cos_150 | 0.0484 0.0496 | MCOS_theory cosine check
+PREDICT: mcos_ce | cos_305 | 0.0084 0.0096 | MCOS_theory cosine check
+PREDICT: mcos_ce | cos_500 | 0.0744 0.0756 | MCOS_theory cosine check
+PREDICT: mcos_ce | cos_545 | 0.1204 0.1216 | MCOS_theory cosine check
+PREDICT: mcos_ce | cos_585 | 0.1594 0.1606 | MCOS_theory cosine check
+PREDICT: mcos_ce | rho_150 | 0.5 1.5 | MCOS_theory DF21 estimate
+PREDICT: mcos_ce | rho_105 | 0.2 1.5 | MCOS_theory
+PREDICT: mcos_ce | rho_305 | 0.3 1.5 | MCOS_theory
+PREDICT: mcos_ce | rho_500 | 0.3 1.5 | MCOS_theory
+PREDICT: mcos_ce | rho_545 | 0.3 1.5 | MCOS_theory
+PREDICT: mcos_ce | rho_585 | 0.3 1.5 | MCOS_theory
+PREDICT: mcos_ce | rhoE_150 | 0.12 0.45 | MCOS_theory DF21 estimate
+PREDICT: mcos_ce | rhoE_105 | 0.1 0.5 | MCOS_theory F4
+PREDICT: mcos_ce | rhoE_305 | 0.1 0.7 | MCOS_theory
+PREDICT: mcos_ce | rhoE_500 | 0.1 0.7 | MCOS_theory
+PREDICT: mcos_ce | rhoE_545 | 0.1 0.8 | MCOS_theory
+PREDICT: mcos_ce | rhoE_585 | 0.1 0.8 | MCOS_theory
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md | Q = |m|² − c²/S: the energy of m off ḡ. ρ = V/Q.
+QUOTE: bs_optimizer/knowledge/facts/DF21.md | |x| 0.1572, |m⁻| 0.07717
+QUOTE: bs_optimizer/theory/THEORY.md | The information term is in the step's own metric $M$
+ROW: BLOCK
+VERDICT: BLOCK (M1, M2)
