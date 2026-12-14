@@ -41,3 +41,24 @@ DECISION: the memory gain target of the next derived design on squared error: po
 VERDICT: BLOCK
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+## Delta audit of the revision (dispatcher fork of the knowledge expert, job 20261214-020138_D4MSE_audit_e66e, HEAD 813782e)
+Contract: bs_optimizer/active/inbox/2026-12-14_D4MSE.md, contract_md5 e874aed5744d1fb83df47206db159cff (md5sum checked). Replaces the verdict above, which was given on 5c07cdcc.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | MSE seed 5, plug-in gains at OH1 v4 (ppool) states
+
+RULINGS: as in the section above; unchanged and obeyed (order-1 truncation named, oracle one-step readings, L85 claims nothing about training, the best step or R).
+
+First item, R-H0b: PARTLY_MEASURED, now with correct grounds (PASS).
+- Must 1 met. L15 names F21 (bit-exact MSE replay of this trajectory, nothing saved) and F8 with what each lacks; checked against bso_P1_rough/mse.log L14-L18 (rel diff 0 at k = 10-500, no .pt in the folder) and bso_gap/mse.log (cg250 0.54, 0.12, 0.13, 0.15 at k = 50, 150, 300, 500). P3 (L43) is restated on F21.
+- Must 2 met. L16 and L78 give the products reused (no saved state) and made (states, x_groups, perseq, gain, results.json). The listed state contents agree with bench/d4_onestep.py (state record L366-L439, torch.save L484, x_groups L984, gain L1261, perseq L1559) and with the ASSETS rows of the CE run. No ASSETS row or planned contract holds published SOAP states at MSE rate 0.015 (q1.r1 and A4 use rates 0.02 and above).
+- New rows of INDEX.md (to DF63) and the knowledge commits since 9124f99: no measurement of g*_{G~,c*} against g*_I on squared error.
+
+Row: R-H0p PASS (the added h-large branch in What each outcome changes and in the Decision block sends the target decision to D4.m1's arms; no theory object is made a choice). R-H0b+ PASS. R-H2 PASS (DF23 0.569/0.856 and 0.225/0.389, F8 residuals, DF63 3.3-8.5 match). R-H11 PASS. R-H12 PASS. R-H14 PASS. R-H15 N/A. R-S1 PASS. R-S2 PASS. W1-W3 of the section above are met.
+Wording (non-blocking): L16 "for q1.r1, at rate 0.02": q1.r1 replays several rates from 0.02 up (seed 5: 0.02, 0.025, 0.04, 0.05); none is 0.015.
+Owed at archiving: the planned ASSETS rows for repro_mse_r1 and onestep_mse_r1 once the contract is approved.
+
+DECISION: the memory gain target of the next derived design on squared error: pooled (M-b) or curvature-weighted (M-c)
+VERDICT: PASS
+R-H0b: PARTLY_MEASURED
+ROW: PASS
