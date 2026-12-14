@@ -1,0 +1,31 @@
+{
+ "task": "CR56.r1",
+ "contract_md5": "daa1680da47f79105e3a6fb1ac8d2c07",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:45",
+   "problem": "The C-R5 verdict does not separate its cause from the transport (R-H0a, R-H2). alpha_seen scores each seen batch's gradient, weighted by w_j, against a prior that contains that batch with the same weight w_j (L29). This adds a positive self term of order sum_j w_j^2 |noise_j|^2 in the G+ norm whether or not theta depends on the batches. With theta fixed and no transport, alpha_seen = |m-|^2 > 0 identically. With a pure transport error common to seen and fresh data, alpha_seen = alpha_F + self term, which can print \"explains\". The \"contributes\" contrast alpha_seen - alpha_F contains the same term. Fix: score on F a prior built with the same weights and points theta_j from fresh batches, and give the verdict on alpha(m_fresh;F) and alpha(m_fresh;F) - alpha(m-;F). Keep alpha_seen as a printed number without a verdict.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:33",
+   "problem": "The missing part of the transport is read for the last step only (R-H00, R-H0a). m_A replaces T_k alone, while the earlier diagonal transports stay in the memory. Arm 1's logged gain of 0.30, 0.22 and 0.11 at k = 60, 100 and 300, and arm 2's b1 = 0.9, mean the memory carries about 3 to 10 of them. DECISION (ii) (L14) would replace T at every step, so a \"not\" from L46 would drop that option without reading the accumulated omission. Fix: build the full-transport prior by the recursion over the same theta_j window as the fresh-prior fix, or state that \"not\" cannot drop option (ii).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:41",
+   "problem": "The SE of alpha(m_A;F) is over F's sequences only and omits A's sampling noise in T_A. Two halves of A give a spread, not an SE at the 2 SE level that L46 uses. State the A-noise part, for example half the difference between the two half-A alphas, and add it in quadrature.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:45",
+   "problem": "The reading rule yields \"contributes\" verdicts, but DECISION (L14) maps only explaining causes to (i) or (ii), and neither to (iii). State which option \"contributes\" selects.",
+   "must": false
+  }
+ ],
+ "job": "20261214-061152_CR56.r1_audit_c626",
+ "head": "50df9766",
+ "time": "2026-12-14T06:18:23",
+ "role": "theory"
+}
