@@ -1,0 +1,16 @@
+{
+ "task": "BENCH.f3",
+ "contract_md5": "dca794d6d5eb91c6b6320ab1a0d2da84",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:2",
+   "problem": "Wording: runq.sh also reads and forwards CUDA_VISIBLE_DEVICES, NODE_LANE and REPRO_LOG from its environment, so change (a), which allows only GATE and RUNQ_LOCK, also refuses those three in a signed spec. No current spec sets them; the code audit should state this or allow them.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033201_BENCH.f3_audit_2466",
+ "head": "e0004d2",
+ "time": "2026-12-14T03:33:58",
+ "role": "knowledge"
+}
