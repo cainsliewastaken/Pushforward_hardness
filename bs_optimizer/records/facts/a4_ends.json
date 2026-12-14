@@ -1,0 +1,13 @@
+{
+ "item": "a4_ends",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": null,
+ "reason": "refused before any arm ran: exit=3, ABORT 'smoke has not passed' (node/a4_ends.log L5); nothing measured, no product made",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-030719_A4_fact_4036",
+ "head": "8524404",
+ "time": "2026-12-14T03:21:27",
+ "task": "A4"
+}
