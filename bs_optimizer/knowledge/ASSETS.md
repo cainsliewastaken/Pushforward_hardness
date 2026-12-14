@@ -277,7 +277,7 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_S5C/s5c_readout13_ce_s5/` | per-state table: ΔL_F and Δ₁ per candidate (S, D3, D4-A1, D4-A3, D6-a, D6-b) and per numerator half, SE, cap-set counts; reads the s5c_ce_s5 states; one stopped attempt kept as `.stopped1` | CE, seed 5, SOAP 0.025, k = 150, 300, 500, 550 | s5c_readout13_ce_s5 | planned: `2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md` (S5COMMON, approved) |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/ce_run/` | states at t = 10, 20, …, 100 per arm (θ, m⁻, SOAP basis, λ̂, ppool window, ĝ vector); per-step logs | CE, seed 5; arms A1 = OH1 v4 arm 2 (g 0.1), A2 = arm 1 (ppool), A3 greedy, A4 free-sign; 100 steps | bgkstep_ce_run | planned: `2026-12-01_1304_active-admin-am4_BGKSTEP-rev1.md` (BGKSTEP, pending audit) |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/ce_read/` | readout tables at t = 10…100 at the A1–A3 states | CE, seed 5; 8 batches 41000–41007, F 2048 seed 31021 | bgkstep_ce_read | planned: BGKSTEP rev 1 |
-| `$SCRATCH/hn_logs/bso_BGKSTEP/mse_a12/`, `mse_a3/`, `mse_a4/` | A1, A2 (and A3) states at t = 10…100 as ce_run; A4 trajectory and per-step logs | MSE, seed 5, arms as ce_run, 100 steps | bgkstep_mse_a12, _a3, _a4 | planned: BGKSTEP rev 1 |
+| `$SCRATCH/hn_logs/bso_BGKSTEP/{bgkstep_mse_a3a,bgkstep_mse_a3b,bgkstep_mse_a4}/` | A3 states at t = 10…100 and per-step rows; A4 trajectory and per-step logs (conditional) | MSE, seed 5, 100 steps | bgkstep_mse_a3a, _a3b, _a4 | planned: BGKSTEP rev 6 |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/mse_read_a{1,2,3}/` | readout tables at each arm's states t = 10…100 | MSE, seed 5; 4 batches 41000–41003 | bgkstep_mse_read_a1, _a2, _a3 | planned: BGKSTEP rev 1 |
 | `$SCRATCH/hn_logs/bso_BGPRIOR/align/` (summary.json, lineopt.json; + `../align_wrap/`: align.log, provenance) | per state α, SE(α), cos_G, fitted-direction and g = 0.1 / 0.5 / 1 losses and contrasts; per batch c_a, c_b, cond(H), scales, cap-set flags; line-optimum readout s_A, V | CE, seed 5, arm 1 k = 60, 100, 300, arm 2 k = 60, 100 (reads states_ce) | bgprior_align | DF82 |
 | `$SCRATCH/hn_logs/bso_BGPRIOR/align_mse/` | the same quantities on MSE | MSE, seed 5, arm 1 k = 100, 300 | bgprior_align_mse | planned: `2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md` (BGPRIOR rev 9) |
@@ -320,3 +320,10 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/node/d4m1u1_split.log` | per state the six factors of g_u°/ḡ_I with jackknife SE, h/n, g_u° at c*, needed sets and changes of ln; also repeats d4u2_split's lines; no file written by the script | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 (reads dump_m1u1) | d4m1u1_split | DF87 |
+
+## Our designs, fact DF88 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/out/states_A1/state_t{10,…,100}.pt`, `states_A2/…` | saved states of both arms every 10 steps; keys t, arm, seed, loss, names, shapes, theta, Q, mm, nu, mh, lam, m_weight (carried prior), u_taken, g, ghat, window, xe, ye, xsep_hashes, step | MSE, seed 5; A1 = OH1 v4 arm 2 (g 0.1), A2 = arm 1 (ppool); t = 10, 20, …, 100 | bgkstep_mse_a12 | DF88 |
+| same `out/`: `steps_A{1,2}.json`, `heldseq_A{1,2}.pt`, `pools.pt`, `train_hashes.pt`, `manifest.json` | per-step g, η*, taken η, cap-set flag, ρ̂₃₂, α_t; held-out trajectory `hl` and diag rows; per-sequence held-out losses every 10 steps (512 sequences); pools and training hashes | as above, steps 1–100 | bgkstep_mse_a12 | DF88 |

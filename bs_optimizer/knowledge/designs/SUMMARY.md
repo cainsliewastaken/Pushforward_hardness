@@ -93,6 +93,7 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 - MSE: the cap binds on 77–93 of the first 99 steps and on none after step 300 in every run; the derived gain's late median stays at 0.4102 / 0.2995 [DF39].
 - CE, seeds 5, 6, 7, 600 steps: derived gain against fixed gain −0.0229 / +0.0333 / +0.0026, mean +0.004346 (SE 0.01626, 2 dof), a tie whose sign changes across seeds; per-step pool (seed 5) 1.3681 [DF42].
 - CE: the derived gain levels off at about 0.1 late (k > 300 medians 0.09552 / 0.1196 / 0.09486); the cap binds almost only in the first 100 steps, more often for the fixed gain [DF42].
+- BGKSTEP's replay to step 100 on MSE (seed 5): the derived gain's arm minus the fixed gain's is +4.1562 at t = 10, -3.5921 at t = 30 and +24.01 at t = 100 (× floor; SE over sequences only); the fixed-gain arm's carried-prior norm falls from 31.3 to 1.84 while the derived arm's stays 11.5 to 24.6 at t = 30–100 [DF88].
 
 ## Kernel drift and memory readouts (P7 items 1–3)
 
