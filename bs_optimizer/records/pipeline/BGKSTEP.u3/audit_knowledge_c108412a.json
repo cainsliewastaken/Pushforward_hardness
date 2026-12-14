@@ -1,0 +1,11 @@
+{
+ "task": "BGKSTEP.u3",
+ "contract_md5": "c108412a718c7ea569eedacc756ec4fa",
+ "verdict": "pass",
+ "findings": [],
+ "question": "",
+ "job": "20261214-110849_BGKSTEP.u3_audit_49d0",
+ "head": "eafafa2a",
+ "time": "2026-12-14T11:18:26",
+ "role": "knowledge"
+}
