@@ -1,0 +1,62 @@
+{
+ "task": "OH4",
+ "contract": "bs_optimizer/theory/inbox/OH4.md",
+ "decision": {
+  "next": "May a contract choose a step from a diagonal (weight-basis) model's predicted decrease or stability, in place of the coupled product with G? Only this design rule is decided; OH4 itself stays on hold: inconclusive.",
+  "precision": "Yes or no; needs either a guarantee for the diagonal model or a measurement that replaces one.",
+  "effort": "small",
+  "effort_why": "Algebra on two quadratics and records already written; no run, no code.",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:152",
+    "bs_optimizer/theory/THEORY.md:298"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F6.md:1",
+    "bs_optimizer/knowledge/soap/SUMMARY.md:86",
+    "bs_optimizer/active/gates/notes/BESTGAIN_theory.md:392"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:19"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/OH4.md:52"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/OH4.md:58"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/theory/inbox/OH4.md:52"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/OH4.md:52"
+  }
+ ],
+ "job": "20261214-055610_OH4_revise_1db5",
+ "head": "c449d114",
+ "time": "2026-12-14T05:59:54",
+ "role": "theory"
+}
