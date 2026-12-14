@@ -1,0 +1,22 @@
+{
+ "task": "D4MSE.m1",
+ "dir": "held/D4MSE.m1/code_r01/",
+ "install": [
+  {
+   "file": "d4_ownscale.py",
+   "to": "bs_optimizer/bench/d4_ownscale.py"
+  },
+  {
+   "file": "run_d4mse_own.sh",
+   "to": "bs_optimizer/bench/run_d4mse_own.sh"
+  },
+  {
+   "file": "smoke_d4mse_own.sh",
+   "to": "bs_optimizer/bench/smoke_d4mse_own.sh"
+  }
+ ],
+ "job": "20261214-055230_D4MSE.m1_code_82b7",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T06:03:41",
+ "role": "code"
+}
