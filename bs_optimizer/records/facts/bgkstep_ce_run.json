@@ -1,0 +1,13 @@
+{
+ "item": "bgkstep_ce_run",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "check_repro did not print REPRO OK before the run (done.txt L304 exit=REPRO_FAIL, login13), so no arm ran and no product was made",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-093239_BGKSTEP_fact_55cc",
+ "head": "b0ae430e",
+ "time": "2026-12-14T12:05:04",
+ "task": "BGKSTEP"
+}
