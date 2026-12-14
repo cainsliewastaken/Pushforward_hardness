@@ -24,10 +24,16 @@ Labels: 1 seed (5), CE, two states, single synthetic problem, preliminary. Nothi
 The draft's one addition was a bound, |ln s(m) − ln s(a)| ≤ 0.070, between SOAP's saved first moment m and the sum a that is split. E9R.u1 revision 1 compares the two measured shares instead: they agree to under 0.001 in the logarithm (bs_optimizer/theory/inbox/E9R.u1.md:70). Both leave every carry test as it is.
 
 ## Condition
-E9R.u1 revision 1 has passed the active audit (`records/pipeline/E9R.u1/audit_active_c8a1ba69.json`); the knowledge and closed audits are pending. If it is blocked on reading the end state there, this note is re-submitted saying so. A block on anything else does not move this note.
+E9R.u1 revision 1 has passed the active, closed and knowledge audits (`records/pipeline/E9R.u1/audit_closed_c8a1ba69.json`, `audit_knowledge_c8a1ba69.json`, `audit_active_c8a1ba69.json`). If its end state there is later withdrawn or changed, this note is re-submitted saying so. A block on anything else does not move this note.
 
 ## The open gap (R-H9)
-What sets Γ, and C_n against C_g, is filed as `bs_optimizer/active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md` (facts DF103; revive T1, T2). The other two differences of the same record are E9R.u1.u2 (Verification 2's residual) and E9R.u1.u3 (step length). E9R.u1.u2's line about "how E9R.u1.u1 treats Verification 2" now reads on E9R.u1 revision 1.
+**Not filed.** No request file in `active/inbox/` carries this gap: an earlier job's write of one was reverted (dispatcher alarm 2026-12-14T12:07:20), and no write of this task can reach that folder. This note states the request; this revision's job sends it as an outbound follow-up to the active role, whose write set can hold the file. Until that file exists, the gap has no cover.
+- **Question** (CE, θ_150 and θ_500, published SOAP against published Muon, each on its own trajectory; 1 seed, preliminary): what sets Γ, the null response of the past gradients per unit displacement (higher for SOAP), and what sets C_n against C_g, the coherence of the null parts against that of the gradients?
+- **Facts:** DF103 (`knowledge/facts/DF103.md`).
+- **Why unexplained:** E9R.u1's identity is an accounting split and does not say what sets a factor; no theory statement gives Γ or C_n/C_g.
+- **Revive triggers, if not taken now:** (T1) a signed design contract uses the null share, or a transport or projection term, and needs Γ at its states; (T2) a second seed or problem gives a different end state.
+
+The other two differences of the same record are E9R.u1.u2 (Verification 2's residual) and E9R.u1.u3 (step length). E9R.u1.u2's line about "how E9R.u1.u1 treats Verification 2" now reads on E9R.u1 revision 1.
 
 ## Merge text for THEORY.md
 None.
@@ -38,4 +44,4 @@ Signed; the task closes as covered by E9R.u1. Difference 1 of `records/facts/e9r
 ## Lookups
 Theory relied on: THEORY.md §2.8. Facts used: DF103 (1 seed, preliminary); no asset reused and none produced. Tried before: closed/INDEX.md OH2, OH3 (above); active: E9R.u1. Movement history: E9R.u1, E9R.u1.u1; stuck loop: no.
 
-CHANGES: STRUCTURAL L1-L41 areas=active,closed,knowledge | the note's own end state is withdrawn in favour of E9R.u1 revision 1
+CHANGES: STRUCTURAL L27-L47 areas=active,closed,knowledge | the open gap is stated as not filed, with its question, facts and both revive triggers; the condition line reports the audits as passed
