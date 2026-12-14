@@ -323,3 +323,23 @@ WORDING (none blocks):
 5. Predictions: (ii) was set when D3 cost 161.44; the costs are now within 2.4 %, so the P1/P2 sign is close to the sign of the decrease difference. Theory does not decide it. Facts-based guess for this rev (not theory, preliminary): P1, P2 each unresolved 55 %, settled toward D6 25 %, toward D3 20 %; P3 unresolved 75 %.
 
 VERDICT: PASS (no must).
+
+## Theory row, rev 1.5 revised (contract ac4fb739435108c3d5916181102ae291, active/inbox/2026-12-14_0219_propose-next_active.md) — theory dispatcher fork, job 20261214-030734_S5COMMON_audit_2b50
+RULES_AT: 8524404 HEAD: 8524404. No GPU, no run; contract, records and facts read on the login node. Audited as a whole contract (R-H0p), not only the changes.
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's two arms (which step rule S4 carries), at 15 % in Δ per flop.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | A settled pair gives S4 the order of those two rules at these four states.
+
+Against d5fd9c9c (git diff 8ef4184~1 8ef4184) the changes are L17 (readout13 wording), the new Lookups section (L58–65) and the CHANGES line (L68). Decision, candidates, cap rule, costs, pair test, predictions and runs are unchanged, so the items of the d5fd9c9c row were re-checked against the unchanged text and carry.
+
+- R-H0p PASS. The options are three computable step rules (stand-ins); S is a yardstick; the cap is the estimate ρ̂_24, not a design option; no reference is a bar. The Lookups section adds no claim about R, the best step or a gain: it says "No new mathematics is submitted" and labels DF63, DF64, DF67 as oracle, one seed, not this contract's candidates.
+- R-H0a PASS: PARTLY_ANSWERED. THEORY §5.14(a) and (e) fix the pair rule and the costs; the decreases Δ_c are open there. Only the open part is measured.
+- R-H00, R-H1, R-H2, R-H2a, R-H2b, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 PASS, evidence as in the d5fd9c9c row. R-H1b N/A until the code exists.
+- Lookups, theory citations: §5.11b, §5.14, Theorems 4.9(5) and 4.13(2), §6.1–6.2 and §8 are the statements the contract uses; the section and line ranges match THEORY.md as read.
+
+WORDING (none blocks):
+1. L56: an unsettled pair is a tie in decrease per flop under DERIV rev 1.9 L76, not "equal cost within 15 %" and not a measured equality. Memory per parameter does not separate D3 from D6-a (both add 0, THEORY §5.11b totals); name what S4 carries if P1 is unsettled, or say it carries none.
+2. L12: the Lookups section now names DF63, DF67 and the scored misses of DF1, DF2; the D6 label itself does not. Add there that on these four states DF63's oracle pooled target against the fixed 0.1 at SOAP's scale reads +0.0098, +0.0014, −8.3e-5, −7.0e-5 (positive = loss goes down), and call ppool a stand-in for Theorem 4.9(5)'s target (THEORY §5.14(d)).
+3. L39, code audit: the installed LABEL sentences "two cap orders (k32 vs k24)" and "until BESTGAIN reports" are false under rev 1.5 and are to be removed; D3's cap estimator is to be oh1.root_R at order 24, as D6 takes it.
+4. L46: prediction (ii) was set when D3 cost 161.44; the ranked costs are now within 2.4 %. Theory does not decide it. Facts-based guess (not theory, preliminary): P1 and P2 each unresolved 55 %, settled toward D6 25 %, toward D3 20 %; P3 unresolved 75 %.
+
+VERDICT: PASS (no must).
