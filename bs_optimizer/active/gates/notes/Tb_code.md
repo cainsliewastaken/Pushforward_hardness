@@ -314,3 +314,35 @@ BENCH_TREE: a5021b3cf84dd4b74aa27a361efdecc190319507
 USES: a1late.py a1late_state.py a1s1a.py a1s1b_red.py a1s2_ladder.py a1s3_split.py a3_summary.py bso.py diag.py mse_gap_onestep.py mse_gap_sched.py muon_replay.py oh1.py rootR.py run_a1s1a.sh run_a1s1b_red.sh run_a1s2_ladder.sh run_a1s3.sh run_tb.sh series.py stepgap.py sweep0b.sh sweepA3.sh sweepM.sh sweepM_summary.py sweep_summary.py tb_split.py validate_rootR.py wrap_common.sh yardstick_seq.py
 SIGN gate=Tb role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=8d32940bed856ac2b553a5ff10d6c772 bench_tree=a5021b3cf84dd4b74aa27a361efdecc190319507 runs=84c7aa7d94f48ca4d8fa45262253671e uses=f7eea338e86444f66837d3c0acee94c9 items=R-H1,R-H1b,R-H6,R-H10,R-H13,R-H0p
 QUOTE: bs_optimizer/bench/bso.py | """M1: md5 of pool[0] (the input tokens), exactly as gpu_replay_test.py L33.
+
+## gate_check rev7 review (fork of the code expert, job 20261214-014051_Tb_followup_07a0)
+
+Reviewed: commit c2df04f (branch swarm-cost-fix), bench/gate_check.py only; diff $SCRATCH/hn_logs/held/review/gate_check_rev7.diff, md5 60940e9a. Its parent's gate_check.py equals the working branch's, so it installs cleanly.
+
+Method: old and new gate run in a clone of the repo at 36ad9d9 on Tb's notes and on variants of their QUOTE lines (login node, CPU). Harness, logs: $SCRATCH/hn_logs/held/review/rev7_e2e_1659957/ (h/e2e.py, e2e.log; h/fix.py, fix.log).
+
+On Tb's committed notes, task mode: old refuses with the three removed-file quotes (theory/ESTIMATORS.md, knowledge/muon/FACTS.md, knowledge/soap/FACTS.md); new passes. Run mode on the six RUN labels (tb_smoke_ce, tb_smoke_mse, tb_ce, tb_mse, tb_ce_k300, tb_mse_k300): old refuses all, new passes all.
+
+As the stated rule asks:
+- Removed quote, then a counted quote: warns. Only counted quote before the removed one: refuses. Counted, removed, counted: warns. Two removed with one counted between them: the second refuses.
+- A later quote that is not found, or is outside the role's set, does not excuse; a removed quote alone refuses twice (file, and no counted quote).
+- rev6 (c): only the latest quote of each file is placed, so a removed file quoted again after the last counted quote refuses; a good file re-quoted after the removed one counts as later.
+- Active role: a removed bench quote before the contract quote warns, after it refuses. A quote of another contract revision's path is outside the set and ignored, as before. An uncommitted current contract is refused earlier in check().
+- Unnormalised paths still refuse. gate_check.py is machinery, not in Tb's USES, so the install does not stale the CODE signature.
+
+Defect: the new branch keys on head_read's "is not committed at HEAD", which also covers a file that was NEVER committed (a mistyped path, or a draft still only in the working tree). Test K11 (never-committed path, then a counted quote): old refuses, new passes with the warning "no longer committed". The rule under review excuses only a file that is no longer committed and says it otherwise still refuses; this loosens the gate beyond it and the warning states something false.
+
+Fix (one line, tested as h/gc_fix.py): replace
+    if "not committed at HEAD" in e:
+with
+    if "not committed at HEAD" in e and git("--literal-pathspecs", "rev-list", "-1", "HEAD", "--", qf)[1].strip():
+With it K11 refuses, a failing git call refuses, Tb passes in task mode and on all six RUN labels, and the other knowledge, theory and order cases are unchanged (the synthetic active case with an invented bench path now refuses, correctly).
+
+Noted, not blocking (the stated rule allows it): the later counted quote need not be a re-check of the same claim, nor written after the file was removed. The older comment above the loop ("or the file is not committed ... refused") should say that a removed file is the exception.
+
+GATE-REV7: FAIL a quote of a never-committed file is also excused by a later counted quote (test K11); apply the one-line history check above and send the new commit for a delta review
+
+The two relabel requests: theory's L208 and knowledge's L44 and L45 are not relabelled (they are those roles' notes, and the coordinator chose the gate change instead). They clear when the fixed gate change is installed; until then the gate still refuses the tb_* runs.
+
+FOLLOW-UP: 20261214-013742_Tb_followup_e644 -> answered: bs_optimizer/active/gates/notes/Tb_code.md
+FOLLOW-UP: 20261214-013841_Tb_followup_3cd3 -> answered: bs_optimizer/active/gates/notes/Tb_code.md
