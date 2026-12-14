@@ -1,0 +1,37 @@
+{
+ "task": "BGPRIOR.u1",
+ "contract_md5": "3809eb710b3dd2a091c0731ed4967e17",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:19",
+   "problem": "R-H0b: the contract says the run's step records are every 10 steps (L19) and that whether arm 2's step 59 was capped is not known (L67). res[0].info.steps_log of bso_OH1_v4_ce/ce_s5_a1.json and ce_s5_a2.json has one record for each of the 600 steps: capped=0 at arm 1 steps 59, 99, 299 and arm 2 steps 59, 99, with eta = eta_star > 0. So K = 0 at all five states by Identity 1, the 'its cap' decision option is already excluded and the L67 cap prediction is moot. Fix: cite these records and what they lack (S, H0, Q, H0x, Qx), drop K/cap as an open outcome (keep it as the code check), and correct L19 and L67.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:87",
+   "problem": "R-H5: Lookups is not in the WORKER_GUIDE section 4 form. It has no fact labels, no ASSETS.md rows for the BESTGAIN states, replays or OH1 v4 reference logs, no produced assets with path and contents, and no movement-history/stuck-loop line; Needed? has no products line. Fix: add them, saying the k = 59, 99, 299 states are made because BESTGAIN holds step k only.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:48",
+   "problem": "Rule 1 (S unresolved) comes before rule 2, so it can hide a resolved 'direction moved' (|grad_F . a_perp| > |alpha|/2), which does not need S. Fix: apply rule 2 first, with an SE on grad_F . a_perp.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:50",
+   "problem": "A term is named by X/S > 1/2 from point values, while only S and H0 carry SEs. N, C and R can be large and cancel. Fix: print paired per-sequence SEs for H0, Q, N, C and R, and read 'several' where X/S - 1/2 is within 2 SE.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:82",
+   "problem": "R-H8: no flop count is given for the replay and read.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-060614_BGPRIOR.u1_audit_0027",
+ "head": "0cc62334",
+ "time": "2026-12-14T06:11:11",
+ "role": "active"
+}
