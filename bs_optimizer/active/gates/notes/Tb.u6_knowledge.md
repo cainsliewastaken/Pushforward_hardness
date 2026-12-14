@@ -29,3 +29,38 @@ INDEX.md and ASSETS.md read whole by the expert this fork holds; rows DF56-DF70 
 
 QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | Result: **no new test.** It stays where it is (rule below).
 QUOTE: bs_optimizer/knowledge/facts/F17.md | CE, rate 0.025; seeds 5, 7 admissible, **seed 6 not admissible**
+
+## Revision audit, md5 06e2f92b (dispatcher fork of the knowledge expert, job 20261214-034510_Tb.u6_audit_a4b0, HEAD 458866a)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u6.md, contract_md5 06e2f92b56e8cc94e4c580fbdb41369a (md5sum checked). Not the author. No signature line: the verdict goes in the job's record. It now asks for one run (tbu6_ce), so the whole contract is read again, not only the diff.
+
+DECISION: whether a new test of the gap between the tuned aux rate and the one-step best is opened now, or it stays with R8's end-loss part and the open P6_aux WHY held by Tb
+
+RULINGS (best_step/BEST_STEP.md L191, verbatim):
+- "Anything about more than one step or about the final loss."
+- Obeyed: the run reads one step at two states; no end-loss value or cause is read from it.
+
+First item, R-H0b: not measured; the run is needed (PASS). INDEX.md and ASSETS.md as held by this fork, DF65-DF70 rows re-read at HEAD. No fact reads published Muon's step on a second batch: DF28, DF65 and DF70 use the pool batch; DF43 and F4 read published SOAP. No made asset holds Muon's optimizer state (the Tb replay tensors are weights only; D1's replay folders hold no saved state), so the replay to call 501 is needed. Seed 31111 is used by no other file here. Reused and correctly cited: MF3, DF70, the Tb CE replay tensors, F (seed 31002).
+
+Row:
+- R-H0p PASS: Delta(k) is a mean over batches of a one-step F loss difference, stated as such; F called a stand-in; Muon a reference, no ranking, no bar.
+- R-H0b+ PASS: the pool batch's mean of z is checked against DF70. Recomputed from bso_Tb/ce/s150 and s500 results.json: 0.028168348930 and 5.3648604588e-4, within 1e-8 of the contract's targets.
+- R-H2 PASS: rho-hat labelled a root-test estimate; no stand-in taken for a theory object.
+- R-H11 PASS: 1 seed, 2 states, one step, preliminary. F17 now reads 2 admissible seeds.
+- R-H12 PASS with W1: facts cited by id and line (theory L157, L512, L848 at d764b30 checked; L848 is L854 at HEAD).
+- R-H14 PASS: a new test that reads a cause none of Tb, Tb.u1, Tb.u4 reads.
+- R-H15 PASS with W3.
+- R-S1 PASS. R-S2 PASS.
+
+Findings (none blocks; no number or decision changes):
+- W1: Lookups lists no facts or assets the run will produce, and the test names no output folder (WORKER_GUIDE section 4). Name the folder and save the per-batch per-sequence z (64 x 2048 per state), so a later read of the same population needs no second run.
+- W2: bso_Tb/ce/s150 and s500 tensors/F_seq_losses_s1.pt (ASSETS.md, tb_ce row) already hold the pool batch's per-sequence losses (theta, d, mu, a). Name it under Assets reused: the pool-batch check can be made per sequence, and the pool value's SE over sequences ("at state 500 it is not shown resolved") can be read from it without a run.
+- W3: knowledge's own page: the R8 bullet of knowledge/SUMMARY.md asks only why the aux rate dominates; difference 3 of records/facts/tb_ce.json (the rate best over training is not the one-step line optimum) is not named there.
+- Note: tb_mse has run (done.txt, TB OK) and has no fact yet; it changes T1's wording only ("after ... the MSE full run") once that fact is read.
+
+OWED: name difference 3 of records/facts/tb_ce.json in an Unexplained-differences bullet of knowledge/SUMMARY.md, covered by Tb.u6 | knowledge | none
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | DF70 has one batch per state.
+QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | Assets reused: the Tb CE replay tensors, `tb_split`'s F set and per-sequence loss.
+QUOTE: bs_optimizer/knowledge/SUMMARY.md | Why Muon's end loss depends far more on its auxiliary Adam rate than on lr_M: no task explains it; P6 only measured it [MF3].
+
+VERDICT: PASS
