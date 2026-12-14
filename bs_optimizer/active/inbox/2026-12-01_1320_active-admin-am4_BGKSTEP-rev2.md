@@ -223,7 +223,7 @@ Seed 5 only (as in the request), preliminary.
   wrap_common's exit 6 (GPU busy) is a retry, not a result.
 - **Pass markers.** Each label prints `BGKSTEP OK (<label>)` last, after `REPLAY OK` (A1, A2), `KSTEP OK <arm>` per trajectory arm, and `READOUT OK <arm>` per read arm. The conditional label prints `BGKSTEP SKIPPED (bgkstep_mse_a4): …` and exits 0 when its condition is not met.
 - **Smokes.** They run on login CPU, before any GPU label, and are scored and given RUNS rows.
-  - Each exact command runs with YSMOKE=1: 3 steps, 1 readout at t = 2, F cut to 256, 2 batches.
+  - They are one run, bgkstep_smoke (§"RUN PLAN"). Each of the eight GPU labels runs with YSMOKE=1: 3 steps, 1 readout at t = 2, F cut to 256, 2 batches.
   - Each smoke prints every key above and the per-cell wall time.
   - The RUN NOTE recomputes the cost table from the smoke's per-cell times. Any label projected above 55 min is split before the node request.
 
@@ -254,10 +254,25 @@ Labels in RUN PLAN order (MSE answered earliest; theory's order, BGKSTEP_theory.
 - **Node:** the swarm's one GPU node, never login05, on a GPU free enough that the run is not slowed (CHARTER L432 as changed at def7b26).
 - **Shared GPU.** The labels are GPU-bound. On a GPU shared with another job at half throughput each label roughly doubles: bgkstep_mse_a3 ≈ 60 min, which is above the 55-min split line, and the total ≈ 5.3 h (≈ 5.8 h with mse_a4). So the active administrator checks nvidia-smi before each label, states in the RUN NOTICE why the GPU will not slow the run, and waits rather than launch on a busy GPU.
 
-## RUN PLAN (interface the code round implements; commands exact once code_r01 is installed)
+## RUN PLAN (the exact commands; the code round implements this interface)
+Every command runs in `bs_optimizer/bench/` through `node/swarm/run_task.py` (lane lock, check_repro, `GATE`), not through runq.sh, so run_bgk.sh makes no runq-owner check. The first argument of run_bgk.sh is the run label; the second is the output root. Each label writes `<root>/<label>/` (new or empty) and reads earlier labels' outputs under the same root by md5.
+
+| # | label | command | minutes | mem_mib | where | lane |
+|---|---|---|---|---|---|---|
+| 0 | bgkstep_smoke | `YDEV=cpu CUDA_VISIBLE_DEVICES= YSMOKE=1 ./run_bgk.sh bgkstep_smoke $SCRATCH/hn_logs/bso_BGKSTEP_smoke` | 30 | 0 | cpu | 0 |
+| 1 | bgkstep_mse_a12 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a12 $SCRATCH/hn_logs/bso_BGKSTEP` | 17 | 6144 | gpu | 0 |
+| 2 | bgkstep_ce_run | `YDEV=cuda YLOSS=ce YSEED=5 ./run_bgk.sh bgkstep_ce_run $SCRATCH/hn_logs/bso_BGKSTEP` | 13 | 4096 | gpu | 0 |
+| 3 | bgkstep_mse_read_a2 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a2 $SCRATCH/hn_logs/bso_BGKSTEP` | 27 | 6144 | gpu | 0 |
+| 4 | bgkstep_mse_read_a1 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a1 $SCRATCH/hn_logs/bso_BGKSTEP` | 25 | 6144 | gpu | 0 |
+| 5 | bgkstep_mse_a3 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a3 $SCRATCH/hn_logs/bso_BGKSTEP` | 31 | 6144 | gpu | 0 |
+| 6 | bgkstep_mse_read_a3 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a3 $SCRATCH/hn_logs/bso_BGKSTEP` | 25 | 6144 | gpu | 0 |
+| 7 | bgkstep_ce_read | `YDEV=cuda YLOSS=ce YSEED=5 ./run_bgk.sh bgkstep_ce_read $SCRATCH/hn_logs/bso_BGKSTEP` | 20 | 4096 | gpu | 0 |
+| 8 | bgkstep_mse_a4 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a4 $SCRATCH/hn_logs/bso_BGKSTEP` | 15 | 6144 | gpu | 0 |
+
+- **bgkstep_smoke** runs the eight labels below in this order with `YSMOKE=1` (§"Sets and stops", Smokes), each into its own folder under the smoke root; the mse_a4 step runs in the smoke whatever its condition. It prints `BGKSTEP OK (bgkstep_smoke)` last. Its 30 minutes are an assumption (no CPU time measured).
 - **Order:** MSE first, so the loss that carries the owner's question is answered earliest. The MSE replay comes first (code check); the CE replay second (it exercises the A3/A4 hooks cheaply); then the MSE readouts at A2's and A1's states; then A3 and its readouts; then the CE readouts; and the conditional MSE A4 last.
 - **Dependencies:** each label needs every earlier label of the plan to have exited 0 with its pass marker. A readout label also needs its arm's trajectory label, and reads that label's saved states by md5. bgkstep_mse_a4 also reads the three MSE readout outputs for its condition.
-- bgkstep_mse_a12 > bgkstep_ce_run > bgkstep_mse_read_a2 > bgkstep_mse_read_a1 > bgkstep_mse_a3 > bgkstep_mse_read_a3 > bgkstep_ce_read > bgkstep_mse_a4
+- bgkstep_smoke > bgkstep_mse_a12 > bgkstep_ce_run > bgkstep_mse_read_a2 > bgkstep_mse_read_a1 > bgkstep_mse_a3 > bgkstep_mse_read_a3 > bgkstep_ce_read > bgkstep_mse_a4
 
 ## New code (code auditor's review; nothing is installed before its CODE PASS; oh1.py, bestgain_grid.py, bestgain_save.py and bso.py unchanged)
 - **`bench/bgk_run.py` (new): the trajectory runner.**
@@ -270,7 +285,7 @@ Labels in RUN PLAN order (MSE answered earliest; theory's order, BGKSTEP_theory.
   - Same-sign, family and free-sign fits come from the shared fit module.
   - It does not call `measerr.resolve` or `d4_onestep.e12_resolve` on contrasts: "resolved" is |mean| ≥ 2 SE (or 3.18 SE for `_t3`) with the E12 (b) crossed SE, and no floor.
 - **Shared fit module.** The free/same-sign/family order-1 fit is the one BGPRIOR's bgprior_align.py needs (BGPRIOR M1–M3). Whichever code round comes first writes it as `bench/signfit.py`, and the other imports it (one review for both).
-- **`bench/run_bgk.sh` (new):** sources wrap_common.sh (7cf5f346); refusals come before any write; CONMD5 pins this contract; it holds the code rule for bgkstep_mse_a4's condition (§Choices 2).
+- **`bench/run_bgk.sh` (new):** sources wrap_common.sh (7cf5f346); refusals come before any write; CONMD5 pins this contract; takes `<label> <output root>` as in §"RUN PLAN", runs under run_task.py (no wc_check_runq), and accepts YSMOKE=1 only for bgkstep_smoke; it holds the code rule for bgkstep_mse_a4's condition (§Choices 2).
 - **Code-audit items (R-H1, R-H1b; theory's trace items (a)–(e), BGKSTEP_theory.md L44, carried):**
   - (a) A1 and A2 are the logged runs: the held-out at t = 10…100 is bitwise equal, and every logged diag row (η, χ, R, capped at k = 10…100) matches.
   - (b) The pool hashlist equals the logged POOLS md5s.
@@ -296,5 +311,6 @@ Labels in RUN PLAN order (MSE answered earliest; theory's order, BGKSTEP_theory.
     - Code-audit items (a)–(e) are carried from the note.
     - The why question cites design fact r3 (b1e26f27) in place of r2.
     - The R15–R17 lines point to the answers of record (2026-12-01_1340 followup-answers; closed/TRIGGERS_2026-12-01.md §4 for R16).
+11. **STRUCTURAL (run specs):** §"RUN PLAN" gives each run's label, command, minutes, mem_mib, gpu/cpu and lane in run order. The smokes become one listed CPU run, bgkstep_smoke, ahead of the eight GPU labels; run_bgk.sh's interface follows from the commands. No arm, reading, threshold, decision or prediction changed. Areas: active, code.
 
 Areas touched: theory (1–5, 7–9), active (6 and the active row on the new md5), code (5, 6: new code items (f), (h); no code exists yet). Closed and knowledge: no repeat, closure, history, fact or measured value changes; the cost change and the conditional label are the active row's.
