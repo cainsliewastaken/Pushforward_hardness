@@ -82,3 +82,33 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/knowledge/facts/DF1.md | States: OH1 v4 CE arm 1 (gain = ppool) at k = 60, 100, 300, replayed exactly (DF3).
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Rev 4, knowledge row (knowledge dispatcher fork, job 20261214-012351_BGKSTEP_audit_c44d)
+HEAD: 6b9dfda
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 8976d3887f86b2215f1ed28365424f72
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+
+RULINGS: (the two the knowledge items touch)
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set", never "inside R".
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: the trajectories are read as fact-based measurements.
+
+### R-H0b (first): PARTLY_MEASURED
+Diff against rev 3 (9755552d, 136ccee): outcome row 1 loses its uphill-α clause, new row 5 "carried prior" reads it, two more printed keys, W9/W10. No arm, run, product or cost changes.
+Checked on the whole contract against what knowledge/ gained since rev 3's audit (f0220de): DF57-DF62, KG2's reading rule and the cover lines in DF24, DF26, DF39, DF42. None measures or holds a product of this task. DF60 and DF61 are 100-step T6 runs of OH1 v4 arms 1-3 with K = 100 steps; this contract's arms run the 600-step schedule stopped at 100 (L77), so they are not its trajectories. No bso_BGKSTEP or bso_BGPRIOR run folder exists.
+
+### Row
+- R-H0b PASS.
+- R-H0b+ PASS: no quantity the design estimates contradicts a measured value in knowledge/.
+- R-H2 PASS; R-H11 PASS (seed 5, preliminary); R-H12 PASS (reused numbers tied to DF facts); R-H14 PASS (no directory move; new content version).
+- R-H15 PASS: SUMMARY's R14 bullet keeps the several-step part COVERED: BGKSTEP.
+- R-S1 PASS. R-S2 PASS.
+
+### Wording, not blocking
+- Row 5 and condition (iv) on CE: DF1 already has the carried prior pointing uphill, resolved, at two of this contract's CE window states of A2 (t = 60, 100). DF1's reading is the sign of the per-batch scale on the prior direction (8 batches), not this contract's α on F with a per-sequence SE, so it does not decide the count. If α on F agrees, (iv) fails at CE (no CE path reading) and the CE row is row 5 unless rows 1-4 hold first. Say so next to the CE modal row (L128), citing DF1.
+- L189, L230, L271 as in rev 3's wording items (BGPRIOR's arm-2 products; arm 2's saved states as an A1 check; "never login05" is no longer the node rule).
+Knowledge-side upkeep, not a contract finding: the ASSETS planned rows for BGKSTEP still name rev 1 and its folder names.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | at more than 1 window readout at A2's or A3's states, and rows 2–4 do not hold.
+QUOTE: bs_optimizer/knowledge/facts/DF1.md | resolved negative (prior points uphill on fresh data) at k = 60 and 100 only
+R-H0b: PARTLY_MEASURED
+ROW: PASS
