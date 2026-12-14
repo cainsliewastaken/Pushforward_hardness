@@ -12,7 +12,8 @@ registered owner session; n is newer than the item acted on; every stored text i
 text; n was not used before (SW/owner/used.jsonl).  Failures are loud and change nothing.
 Coordinator chats (owner, 2026-12-13: "My issue is with the command, and the fact that I can't just make a chat the
 coordinator"): any chat in the repo becomes a coordinator chat when one of its prompts names the coordinator
-(owner_hook.sh lets only such a prompt, or a registered chat, start Python); its session id goes to
+(only a direct statement such as "you are the swarm coordinator" claims a chat; owner_hook.sh lets only prompts
+that contain the word, or a registered chat, start Python); its session id goes to
 SW/owner/coordinators.txt and from then on its prompts are recorded as above.  bind() accepts a prompt from the
 caller's own chat (CLAUDE_CODE_SESSION_ID, set by Claude Code for every tool call) when that chat is a coordinator chat,
 or from a session of the caller's owner token (swarm owner-start, still supported).  Never from a dispatcher job.
@@ -32,7 +33,14 @@ SESS = lambda: C.p("sessions.json")                # noqa: E731
 
 
 COORD = lambda: C.p("owner", "coordinators.txt")  # noqa: E731
-CLAIM_RE = __import__("re").compile(r"coordinator", __import__("re").I)
+# Only a direct statement claims a chat, never a passing mention (owner 2026-12-13: "uhhh, thats not good..." on
+# "a passing mention does it"): "you are (now) the swarm coordinator" / "you are (now) the coordinator for|of the
+# (optimizer) swarm".
+CLAIM_RE = __import__("re").compile(
+    r"\byou(?:'re| are) (?:now )?the (?:swarm coordinator|coordinator (?:for|of) the (?:optimizer )?swarm)\b", __import__("re").I)
+
+
+QUOTED_RE = __import__("re").compile(r'"[^"]*"|\u201c[^\u201d]*\u201d|(?<!\w)\'[^\']*\'(?!\w)')
 
 
 def coordinators():
@@ -243,7 +251,8 @@ def hook(stdin_text, chat=False):
             d = json.loads(stdin_text or "{}")
             sid = d.get("session_id")
             if sid not in coordinators():
-                if not (sid and CLAIM_RE.search(d.get("prompt", "") or "")):
+                said = QUOTED_RE.sub(" ", d.get("prompt", "") or "")      # a quoted phrase is talk about it, not a claim
+                if not (sid and CLAIM_RE.search(said)):
                     return 0
                 claim(sid)
                 print("COORDINATOR CHAT: this chat (session %s) is now a swarm coordinator chat. Read "
