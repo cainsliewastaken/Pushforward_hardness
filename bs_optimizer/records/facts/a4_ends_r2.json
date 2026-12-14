@@ -1,0 +1,160 @@
+{
+ "item": "a4_ends_r2",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF107",
+   "values": [
+    {
+     "name": "all-off max rel diff",
+     "value": "0",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:104"
+    },
+    {
+     "name": "ce0.04 max residual over G",
+     "value": "0.035918",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:105"
+    },
+    {
+     "name": "variant CE 0.04 s5 end/floor",
+     "value": "1.3502",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:80"
+    },
+    {
+     "name": "variant CE 0.04 s6 end/floor",
+     "value": "1.3097",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:89"
+    },
+    {
+     "name": "variant CE 0.04 s7 end/floor",
+     "value": "1.3357",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:97"
+    },
+    {
+     "name": "all-on CE 0.04 s5 end/floor",
+     "value": "1.3459",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:82"
+    },
+    {
+     "name": "all-on CE 0.04 s6 end/floor",
+     "value": "1.3121",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:90"
+    },
+    {
+     "name": "all-on CE 0.04 s7 end/floor",
+     "value": "1.3390",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:98"
+    },
+    {
+     "name": "variant MSE 0.02 s5 end/floor",
+     "value": "10.6034",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:46"
+    },
+    {
+     "name": "variant MSE 0.02 s6 end/floor",
+     "value": "9.8214",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:59"
+    },
+    {
+     "name": "variant MSE 0.02 s7 end/floor",
+     "value": "9.6416",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:70"
+    },
+    {
+     "name": "variant MSE 0.025 s5 end/floor",
+     "value": "10.6712",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:49"
+    },
+    {
+     "name": "variant MSE 0.025 s6 end/floor",
+     "value": "12.2448",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:61"
+    },
+    {
+     "name": "variant MSE 0.025 s7 end/floor",
+     "value": "13.7741",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:72"
+    },
+    {
+     "name": "all-on MSE 0.02 s5 end/floor",
+     "value": "10.9445",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:48"
+    },
+    {
+     "name": "all-on MSE 0.02 s6 end/floor",
+     "value": "9.8986",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:60"
+    },
+    {
+     "name": "all-on MSE 0.02 s7 end/floor",
+     "value": "10.4921",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:71"
+    },
+    {
+     "name": "all-on MSE 0.025 s5 end/floor",
+     "value": "10.6032",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:51"
+    },
+    {
+     "name": "all-on MSE 0.025 s6 end/floor",
+     "value": "10.4167",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:62"
+    },
+    {
+     "name": "all-on MSE 0.025 s7 end/floor",
+     "value": "10.2023",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:73"
+    },
+    {
+     "name": "variant MSE 0.03 s6 end/floor",
+     "value": "16.9806",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:63"
+    },
+    {
+     "name": "variant MSE 0.05 s5 end/floor",
+     "value": "24.6880",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:52"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Which of the handling choices a-f accounts for the variant ending below published SOAP on CE rate 0.04 at seeds 5, 6, 7?",
+   "cover": "full",
+   "task": "A4",
+   "uncovered": ""
+  },
+  {
+   "question": "Why does the variant-minus-published end loss on MSE rates 0.02 and 0.025 change sign at seed 6 (below at seeds 5 and 7, above at seed 6)?",
+   "cover": "partial",
+   "task": "A4",
+   "uncovered": "a4_switch runs no switch end losses in cells without a one-sign gap, so MSE 0.02 and 0.025 get only the stall runs (none at seed 6 at these rates); a4_step reads per-step contrasts there but nothing tests why the end-loss sign differs by seed",
+   "opened": "A4.u1"
+  },
+  {
+   "question": "What carries the difference between the all-switches-on harness and the variant on MSE, where |on - var| exceeds 0.1|G| at seed 7 rate 0.02 and seeds 6, 7 rate 0.025?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "whether it is the unswitched choices (half-batch gradient averaging, float types of the first eigh) or the MSE run's sensitivity to small differences; A4 only reports the residual and reads no share there",
+   "opened": "A4.u2"
+  },
+  {
+   "question": "Why does the variant end far below published SOAP at the three stalling MSE runs (seed 6 0.03, seed 7 0.025, seed 5 0.05)?",
+   "cover": "partial",
+   "task": "A4",
+   "uncovered": "a4_switch reads published + one switch at these runs and names at most a candidate cause, not an explanation of the stall; variant minus switch is not run there",
+   "opened": "A4.u3"
+  }
+ ],
+ "bears_on_closed": [
+  "C6",
+  "C11"
+ ],
+ "job": "20261214-105826_A4_fact_3812",
+ "head": "3095a914",
+ "time": "2026-12-14T12:17:49",
+ "task": "A4"
+}
