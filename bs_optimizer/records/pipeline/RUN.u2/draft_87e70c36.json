@@ -1,0 +1,41 @@
+{
+ "task": "RUN.u2",
+ "contract": "bs_optimizer/theory/inbox/RUN.u2.md",
+ "decision": {
+  "next": "whether a design stepping along the pooled-gain direction u1 treats the miss of its order-1 line scale as a question of the scale's batch estimate (Propositions 5.12, 5.12a) or of the line order (Proposition 5.13)",
+  "precision": "per state, which factor of c* (order truncation or batch) is larger, at 2 SE of a crossed bootstrap over batches and F sequences",
+  "effort": "small",
+  "effort_why": "one login-CPU reduction of the saved lsord_mse.pt, about 10 s, done in drafting; no run, no code change",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:518",
+    "bs_optimizer/theory/THEORY.md:901"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF74.md:26",
+    "bs_optimizer/knowledge/facts/DF64.md:1"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_LSORD/mse/lsord_mse.pt",
+ "job": "20261214-045231_RUN.u2_draft_7938",
+ "head": "e3a95fc",
+ "time": "2026-12-14T04:57:18",
+ "role": "theory"
+}
