@@ -1,0 +1,37 @@
+{
+ "task": "RUN.u3",
+ "contract_md5": "31239552d3ff236d204cf2edf83c2e7c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u3.md:37",
+   "problem": "Tried-before omits Tb.u5, whose signed closure (theory/inbox/Tb.u5.md L40-L46) already answers why \u03b70 sits where it does (end-loss choice, no design reads it, closed as decided). Name it and say what is new here: item 2, the carriers and the wider T1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u3.md:17",
+   "problem": "closed/SUMMARY.md:24 (A2:q2) is about why the MSE end loss is non-monotone in the rate, not why it depends on the rate.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u3.md:28",
+   "problem": "R11 is requested in active/inbox/2026-11-30_1609_knowledge-admin-km2_R-S2-requests-R10-R11.md, not in the 1303 file. R15's scope is the tail steps' per-step readout and R membership, so it does not carry why \u03b70 sits where it does.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u3.md:24",
+   "problem": "The saved files also hold steps 5-95 (median s_A 1.00/0.92/1.08), and steps 405-495 are 0.92-1.09, so 'early and middle' means steps 105-395. The factor between bands is 3 to 4.6, not 3 to 4. That s_line is not constant is a measured reading, not exact. The sign conclusion is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u3.md:34",
+   "problem": "Done means should have the knowledge SUMMARY bullet point to this closure with T1 and T2, so item (2) is not reopened without a new fact. It should also add a closed/INDEX.md line: kept closed with revive conditions, not a research closure.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-050144_RUN.u3_audit_1e3d",
+ "head": "763ab69",
+ "time": "2026-12-14T05:07:04",
+ "role": "closed"
+}
