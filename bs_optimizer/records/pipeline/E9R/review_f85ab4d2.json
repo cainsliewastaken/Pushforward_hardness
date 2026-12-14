@@ -1,0 +1,21 @@
+{
+ "task": "E9R",
+ "diff_md5": "f85ab4d23df0b9c69c48c733a920ac14",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "held/E9R/code_r01/e9r_rounds.py:30",
+   "problem": "The stand-in used for the g term of the Muon rows (CPU-drawn batch) is named in the docstring and by its seed in results.json settings, but not in the JSON labels string; the fact written from this run should state it.",
+   "must": false
+  },
+  {
+   "source": "held/E9R/code_r01/e9r_rounds.py:59",
+   "problem": "An unset YDEV is accepted (default cpu) rather than required; any other value or a non-CPU device exits. The signed RUN line sets no YDEV, so requiring it would break the run.",
+   "must": false
+  }
+ ],
+ "job": "20261214-021642_E9R_code_review_4688",
+ "head": "9b6b2b7",
+ "time": "2026-12-14T02:20:47",
+ "role": "code"
+}
