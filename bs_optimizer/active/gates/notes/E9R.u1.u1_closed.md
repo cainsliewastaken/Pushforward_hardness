@@ -59,3 +59,33 @@ QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | What sets Γ, and C_n against C_
 VERDICT: BLOCK (M2'; W3 wording)
 R-H0c: not_tried
 ROW: FAIL (R-H9: M2')
+
+# E9R.u1.u1: closed audit of the second revision (job 20261214-123222_E9R.u1.u1_audit_e29d, job HEAD 2e738cc1)
+
+Contract: bs_optimizer/theory/inbox/E9R.u1.u1.md, contract_md5 b60a029aaa2f9bcec17a284b6056aac4 (md5sum checked). Verdict: PASS. Labels: 1 seed, CE, two states, preliminary.
+
+## RULINGS (best_step/BEST_STEP.md, the one the contract touches)
+- §8: "Anything about more than one step or about the final loss." Obeyed: no run and no code; nothing is claimed about either.
+
+## First item, R-H0c: PASS
+closed/INDEX.md and closed/SUMMARY.md: no entry asks where a memory's null part comes from (OH2, OH3 on hold ran a transport term, not this split). The parent E9R.u1 (task state DONE; contract md5 c8a1ba69, the version its audits passed) settles the question, and the note adds nothing to it.
+
+## Earlier finding M2' (the Γ gap has no follow-up): fixed
+L30-L34 take the second minimal fix: the request is stated as not filed, with its question, facts and both triggers. It has since been filed: active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md (commit 5420fe53, 12:34:32, after this revision, 0fd2a8cb, 12:31:08). Active answers "not now" (its L18-L24) with `TRIGGER: task DERIV state DONE` (its L26). DERIV is a swarm task in state SIGNED, so the trigger's form can come true. The gap is recorded and tracked.
+W3 (audit status line): fixed at L27.
+
+## Row
+- R-H9 PASS: the task closes as covered, not as a research closure; nothing moves to closed/; its gap has a follow-up.
+- R-H14 PASS: no directory move.
+- R-H5 PASS: covered by E9R.u1, no end state or DF103 update of its own.
+- R-H1, R-H3 N/A: nothing is computed. R-H4 N/A: nothing is ranked and no optimizer is a bar. R-H11 PASS: labelled 1 seed, preliminary.
+
+## Findings (none blocks)
+- W4 (wording), L30: "Not filed" and "the gap has no cover" are out of date since 5420fe53; the line should cite the request file and active's answer.
+- W5 (not the contract's text), request file L24: T2 (a second seed or problem gives a different end state) has no machine form and depends on whoever records such a result reopening the file.
+
+DECISION: which record carries the account of DF66's open removed-share difference
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | **Not filed.** No request file in `active/inbox/` carries this gap
+VERDICT: PASS (W4, W5 wording; no must finding)
+R-H0c: not_tried
+ROW: PASS
