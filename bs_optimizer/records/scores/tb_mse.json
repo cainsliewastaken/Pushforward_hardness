@@ -1,0 +1,109 @@
+{
+ "run": "tb_mse",
+ "predictions": [
+  {
+   "id": "Tb_theory.md:mechanics",
+   "quantity": "replay reproduces MF3-MSE; share identities and d_mu+d_a=d; non-finite count; cost within 6.5e13 total",
+   "predicted": "replay 0.0; identities exact; 0 non-finite (90%); within budget",
+   "measured": "0.0; 1.000 at both states; 0; 2.69e13 MSE (5.4e13 with CE)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:61",
+   "hit": true
+  },
+  {
+   "id": "Tb_theory.md:aux-share-k150",
+   "quantity": "aux share at s=1, MSE k=150",
+   "predicted": ">= 0.5 (55%)",
+   "measured": "1.615 [1.553, 1.689] over dec(d)=0.213, sd 0.0096",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:76",
+   "hit": true
+  },
+  {
+   "id": "Tb_theory.md:interaction",
+   "quantity": "|interaction|/dec(d) at s=1, k=150 and 500",
+   "predicted": "< 0.2 (55-60%)",
+   "measured": "2.489, 2.206 (negative interaction)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:89",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "The two parts are not additive at s=1; Tb.u1 (run tbu1_mse) already measures the cross-curvature between the groups."
+   }
+  },
+  {
+   "id": "Tb_theory.md:fractions-k500",
+   "quantity": "line-optimum fractions d_mu/r_mu and d_a/r_a, MSE k=500",
+   "predicted": "0.2-0.6 and 0.3-0.8 (50%)",
+   "measured": "0.0939 [0.0910, 0.0967] and 0.1103 [0.1079, 0.1127]; rays converged, not cap-set",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:87",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "experiment",
+    "cause": "estimator",
+    "question": "At Tb's saved MSE states, how much of the shortfall of each part of Muon's step (matrix, aux) against its restricted order-1 ray comes from the information in the step (batch and memory against the ray's D-set gradient) and how much from the operator (polar factor, Adam diagonal, against the block of G+), in the sense of Proposition 5.3's I and O terms; and which term would a per-group rule in our design have to remove?",
+    "task": "Tb.m1"
+   }
+  },
+  {
+   "id": "Tb_theory.md:aux-sline-gt1",
+   "quantity": "aux s_line > 1 at both MSE states",
+   "predicted": "> 1 (60%)",
+   "measured": "0.608, 0.690",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:71",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Why s=1 passes the line optimum of the aux part is Tb.u1's question, with an MSE run (tbu1_mse)."
+   }
+  },
+  {
+   "id": "Tb_theory.md:aux-sline-band",
+   "quantity": "s_line(d_a) in [0.5, 2] at both MSE states",
+   "predicted": "in band at both: 45% (leans no)",
+   "measured": "in band at both: 0.608, 0.690",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:84",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "A near-even fact-based forecast. The reading itself answers the pre-written P6_aux_mse test, so nothing further depends on the forecast."
+   }
+  },
+  {
+   "id": "Tb_theory.md:sline-k500-above-k150",
+   "quantity": "s_line(d_a) at k=500 above k=150",
+   "predicted": "yes (70%)",
+   "measured": "0.690 > 0.608",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:84",
+   "hit": true
+  },
+  {
+   "id": "Tb_theory.md:cap-binds-k150",
+   "quantity": "cap binds some line-optimised direction at k=150 on MSE",
+   "predicted": "yes (65%)",
+   "measured": "r_mu and r_a bind and are cap-set",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:72",
+   "hit": true
+  },
+  {
+   "id": "Tb_theory.md:s1-outside-k150",
+   "quantity": "Muon's s=1 step outside {rho32 > 1} at k=150",
+   "predicted": "outside 40% (inside more likely)",
+   "measured": "inside for d, d_mu, d_a (rho32 2.234, 2.433, 4.144)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:69",
+   "hit": true
+  },
+  {
+   "id": "Tb_theory.md:outcome",
+   "quantity": "Tb outcome on MSE",
+   "predicted": "(c) 60%, (b) 25%; contract: (a) 40%",
+   "measured": "(c)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:91",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-034451_Tb_score_judgement_60b3",
+ "head": "36bdefd",
+ "time": "2026-12-14T03:48:52",
+ "task": "Tb"
+}
