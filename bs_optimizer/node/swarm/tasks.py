@@ -183,6 +183,9 @@ def _apply(t, ev):
             raise Illegal("install of %s in state %s (reviewed %s)" % (ev["diff_md5"][:8], s, t["code_pass"]))
         t["installed"] = ev["diff_md5"]
         _to(t, "INSTALLED", ev)
+        if not t.get("plan") and (t.get("kind") == "code" or t.get("no_run")):
+            # 2026-12-14 (BENCH.f4): a code task, or one decided with no run, has nothing left after its install
+            _to(t, "DONE", ev, "installed %s; no run in the plan" % ev["diff_md5"][:8])
         return
     if e in RUN_STATES_EV:
         lab = ev["label"]
