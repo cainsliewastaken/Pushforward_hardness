@@ -254,38 +254,27 @@ def trig_true(form):
 
 
 def src_triggers(s, seen):
-    out = C.git("grep", "-n", "-E", "^TRIGGER: ", "HEAD", "--", "bs_optimizer", check=False)
-    fired = s.setdefault("fired", [])
-    week = time.strftime("%G-W%V", time.localtime(C.now()))
-    for l in out.split("\n"):
-        m = re.match(r"^HEAD:([^:]+):(\d+):TRIGGER: (.*)$", l)
-        if not m:
+    """A HELD task revives when its trigger field is true (2026-12-13, owner: "no more string reading, use variables and
+    booleans"; replaces the git grep for 'TRIGGER:' lines in notes).  t["hold"] = {"trigger": {"task": X, "state": S}}
+    (true once task X reaches S; DONE also counts CLOSED) or {"owner": "<condition>"} (the owner checks it; never fires
+    by code).  A fired trigger moves the task to PROPOSED with no blocker, so active's debt row gives it a draft job."""
+    import tasks as K
+    import runrec
+    for t in runrec.all_tasks():
+        if t.get("state") != "HELD":
             continue
-        f, ln, form = m.group(1), m.group(2), m.group(3).strip()
-        key = "%s:%s:%s" % (f, ln, form)
-        tm = re.search(r"notes/([A-Za-z0-9.+-]+)_(\w+)\.md$", f)
-        task, role = (tm.group(1), tm.group(2)) if tm else ("NONE", "closed")
-        role = role if role in C.ROLES else "closed"
-        v = trig_true(form)
-        if v is None:
-            src = "trigger:weekly:%s:%s" % (week, key[:150])
-            if src not in seen:
-                _enq(Q.make("closed", "followup", task=task, source=src, fields={"item": "%s:L%s" % (f, ln), "why": "TRIGGER not in a machine form (weekly check)", "target": "-"}))
+        trig = (t.get("hold") or {}).get("trigger") if isinstance(t.get("hold"), dict) else None
+        if not isinstance(trig, dict) or not trig.get("task"):
             continue
-        if v and key not in fired:
-            fired.append(key)
-            C.append_jsonl(C.p("triggers_fired.jsonl"), {"time": C.now(), "key": key})
-            src = "trigger:%s" % key[:200]
-            if src not in seen:
-                _enq(Q.make(role, "followup", task=task, source=src, fields={"item": "%s:L%s" % (f, ln), "why": "TRIGGER true: " + form, "target": f}, write=[f]))
-            try:
-                import tasks as K
-                t = K.load(task)
-                if t and t["state"] == "HELD":
-                    t["history"].append({"from": "HELD", "to": "HELD", "ev": "trigger_fired", "why": form, "time": C.now()})
-                    K.save(t)
-            except ImportError:
-                pass
+        other = K.load(trig["task"])
+        want = trig.get("state", "DONE")
+        if not other or not (other.get("state") == want or (want == "DONE" and other.get("state") == "CLOSED")):
+            continue
+        why = "trigger fired: task %s reached %s" % (trig["task"], other["state"])
+        K._to(t, "PROPOSED", {"ev": "trigger_fired", "time": C.now()}, why)
+        t.update(blocked_on=[], next="revive: %s; draft what is left of: %s" % (why, t.get("question")))
+        K.save(t)
+        C.append_jsonl(C.p("triggers_fired.jsonl"), {"time": C.now(), "task": t["id"], "trigger": trig})
 
 
 # ---------------- diagnosed errors -> calib_case ----------------
