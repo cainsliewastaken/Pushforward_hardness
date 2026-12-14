@@ -1,0 +1,13 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0300_theory_D4.u1-merge.md",
+ "outcome": "not_new",
+ "facts": [],
+ "existing": "DF64",
+ "reason": "Theory merge note for D4.u1: no new fact, run or product; the derivation (md5 889dc536, checked) is already DF64. The requested edit (statement is in theory/THEORY.md, Corollary of Proposition 5.10, section 5) was made in knowledge/facts/DF64.md; labels and values unchanged.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-044756_NONE_fact_d923",
+ "head": "3a99212",
+ "time": "2026-12-14T04:49:35",
+ "task": "NONE"
+}
