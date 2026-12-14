@@ -1,0 +1,37 @@
+{
+ "task": "E9R.u1.m1",
+ "contract_md5": "d3eccf7fd3c3e169379005b8ad96538a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:29",
+   "problem": "R-H12: the run folder and md5 sums are named but not the commit of the run that wrote the files (b0ae430e, log.txt L3), and the script that made the table is not said to be unsaved.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:34",
+   "problem": "D\u0304(0.95,S) at k = 150 = 0.33807 keeps SOAP's t = 1 weight; with it set to zero, as L25 states, it is 0.33803. No three-digit part changes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:15",
+   "problem": "'D\u0304's gap is the window' leaves out the movement part (+0.29, +0.46), which offsets 58% and 78% of the window part; the record should state both.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:72",
+   "problem": "The open single-step difference (SOAP 1.36 and 1.51 times Muon's) has no revive trigger; it needs an Unexplained-differences bullet with a REQUESTED file in knowledge/SUMMARY.md, owed by the knowledge role.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:74",
+   "problem": "The replay files (per-call theta and g of both arms, 501 calls) are reusable and have no ASSETS.md row. That row, the e9ru1_mem fact and RUNS row, and the stale 'not yet run' text at knowledge/SUMMARY.md L80 are owed by the knowledge role.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-103823_E9R.u1.m1_audit_92d0",
+ "head": "1b71fd15",
+ "time": "2026-12-14T10:46:52",
+ "role": "knowledge"
+}
