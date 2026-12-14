@@ -1,0 +1,26 @@
+{
+ "task": "A4.u1",
+ "contract_md5": "c2c1596e75ad6250b6bdbe14b3229087",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u1.md:30",
+   "problem": "'v spans 9.64-9.82' at rate 0.02 omits seed 5 (DF107: 10.6034); the span is 9.64-10.60. The reading is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u1.md:16",
+   "problem": "R-H0a cites theory/THEORY.md:937, which is not the end-loss statement; that is line 939 (section 9), with the scope line 9.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u1.md:39",
+   "problem": "q1.r1 contrasts failing and fine runs within a seed, not seeds at one rate, and A4.u3 does not ask why the variant's end varies less with the seed; the two COVERED lines (39-40) overstate coverage. Write as covered in part or not asked, held by the revive triggers.",
+   "must": false
+  }
+ ],
+ "job": "20261214-122926_A4.u1_audit_f345",
+ "head": "fe5f507a",
+ "time": "2026-12-14T12:47:41",
+ "role": "knowledge"
+}
