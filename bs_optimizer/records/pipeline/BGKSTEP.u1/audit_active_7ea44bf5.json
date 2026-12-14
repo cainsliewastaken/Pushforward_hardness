@@ -1,0 +1,31 @@
+{
+ "task": "BGKSTEP.u1",
+ "contract_md5": "7ea44bf55e87b01b07436ca34b33f181",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:38",
+   "problem": "DF26 is listed in Lookups but unused: on MSE seed 5 the end gap is carried by the gain's level, not ppool's per-step noise (1 seed, preliminary). State it beside 'no measured per-step cause'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:52",
+   "problem": "T3 does not cover an MSE row that is still indeterminate after its second seed. 'Ends with no per-step or path row' would; T4 still brings it back when a design needs it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:56",
+   "problem": "A closed task is not a cover: the knowledge record should point at the closed/INDEX.md hold line carrying C1-C3 and T1-T4, and the MSE part stays REQUESTED (R14).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:37",
+   "problem": "Line cites have shifted by one: the R10 bullet is at knowledge/SUMMARY.md L88 at this audit, and the 'more than one step' line cited from line 19 is at theory/THEORY.md L901.",
+   "must": false
+  }
+ ],
+ "job": "20261214-062126_BGKSTEP.u1_audit_b924",
+ "head": "04358232",
+ "time": "2026-12-14T06:31:08",
+ "role": "active"
+}
