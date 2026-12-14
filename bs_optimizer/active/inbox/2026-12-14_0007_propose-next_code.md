@@ -45,3 +45,27 @@ older code. That does not change this defect.
 ## Not checked
 - Whether other held bad_form jobs have the same cause; only the two files above were traced.
 - Whether a running job can still be blamed through the first loop (porcelain) after the fix.
+
+## Follow-up (code followup job 20261214-001223_NONE_followup_f307, HEAD a33e518)
+
+Accepted; sent to the coordinator chat (jobs never write node/). Nothing is installed, moved or requeued by this job.
+
+Checked in node/swarm/swarmd.py: the second loop of `post_job_diff` restores any snapshot path outside the allowed set
+that is missing or changed, unless `committed_since`; it does not ask who changed it. Both files under "Observed" are in
+the tree with the md5 of their quarantine copy (theory 0003 e138b7eb, closed 0005 4ac7eaf0).
+
+Seen again after the proposal, on tracked files (SW/alarms.log):
+- 00:12:01 login39: `clean_orphans` for retire-84 restored dirty paths to HEAD (copies in quarantine/orphan-retire-84).
+- 00:12:22 login05: job 20261214-001017_NONE_index_row_7fb9 was then blamed for PROGRESS.md, BESTGAIN_theory.md,
+  BGKSTEP_knowledge.md and others, and they were put back. PROGRESS.md and MCOS_closed.md now have the md5 of their
+  orphan-retire-84 copy, so the cleanup was undone for these.
+
+Changes to the proposed fix:
+- Item 1 also covers tracked files restored by checkout, and removals by a process other than the dispatcher
+  (`clean_orphans` run from the CLI): the list is a file in SW. Record the state left (md5, or absent) and skip a path
+  only if it is still in that state, so a later revert by the job itself is still caught.
+- Drop item 2: allowing the write sets of all jobs that ran meanwhile would let a job revert those paths unnoticed.
+- Item 3: the files to recheck are those in quarantine/orphan-retire-84 too, not only the two traced files.
+
+Test to add to item 4: the same sequence with a tracked, modified file (A writes it, B starts, A ends bad_form, B ends
+ok; the file stays at HEAD), and one where B itself reverts a path another writer left dirty (still a violation).
