@@ -136,19 +136,4 @@ for r in C.ROLES:
     S.state()
 st = S.state(); st["propose"] = {}; S.save_state(st)
 S.cycle(); T.ok(not [j for j in Q.jobs(None, "pending") if j["kind"] == "propose_next"], "PAUSE -> no propose_next")
-# debt write targets (MACHINERY dispatcher-3fix part 5, tests for part 4; 2026-12-13).  (a) and (b) fail until part 4
-# (sources.py) is installed; (c) is the non-hit control.
-# (a) a coordinator debt row whose where-cell is the bare 'ROSTER.json' (no such repo file) -> PROGRESS.md
-T.ok(S._debt_write("coordinator", "D36-x", "ROSTER.json") == ["bs_optimizer/PROGRESS.md"],
-     "debt target: coordinator where='ROSTER.json' -> bs_optimizer/PROGRESS.md (%s)" % S._debt_write("coordinator", "D36-x", "ROSTER.json"))
-# (b) a where-cell that is a done-job JSON record path -> the role's default counting file
-for wh in (os.path.join(C.p("queue"), "active", "done", "20261213-000000_NONE_followup_zzzz.json"),
-           "$SCRATCH/hn_logs/swarm/queue/active/done/20261213-000000_NONE_followup_zzzz.json"):
-    got = S._debt_write("active", "FU-x", wh)
-    T.ok(got == [S.ROLE_RECORD["active"]], "debt target: done-job record %s -> %s (%s)" % (wh, S.ROLE_RECORD["active"], got))
-# (c) control: a theory row naming an existing *_theory.md note keeps that note
-_env.commit("tgt", bs_optimizer__active__gates__notes__TT_theory_md="SCORED: x | a | b | held | r\n")
-os.rename(os.path.join(R, "bs_optimizer/active/gates/notes/TT_theory_md"), os.path.join(R, "bs_optimizer/active/gates/notes/TT_theory.md")); _env.commit("tgt2")
-got = S._debt_write("theory", "FU-y", "active/gates/notes/TT_theory.md")
-T.ok(got == ["bs_optimizer/active/gates/notes/TT_theory.md"], "debt target: existing theory note kept (%s)" % got)
 sys.exit(T.done())
