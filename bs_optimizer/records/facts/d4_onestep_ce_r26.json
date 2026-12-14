@@ -1,0 +1,80 @@
+{
+ "item": "d4_onestep_ce_r26",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF63",
+   "values": [
+    {
+     "name": "A2 real-loss decrease k=150",
+     "value": -0.00571986,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4_onestep_ce_r26.log:83"
+    },
+    {
+     "name": "A3 real-loss decrease k=150",
+     "value": -0.00669402,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4_onestep_ce_r26.log:84"
+    },
+    {
+     "name": "A3 minus A2 k=300",
+     "value": -0.00142639,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4_onestep_ce_r26.log:150"
+    },
+    {
+     "name": "A3 minus A2 k=500",
+     "value": -0.00710724,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4_onestep_ce_r26.log:215"
+    },
+    {
+     "name": "A3 minus A2 k=550",
+     "value": -0.0071897,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4_onestep_ce_r26.log:280"
+    },
+    {
+     "name": "A1 minus A0 k=500",
+     "value": -8.2736e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4_onestep_ce_r26.log:217"
+    },
+    {
+     "name": "sum h k=550 (sum n 4.68263)",
+     "value": -3.21111,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4_onestep_ce_r26.log:270"
+    },
+    {
+     "name": "rule outcome",
+     "value": "5W ~ pooled at a common scale, stage 2 not opened (0 ahead, 3 not ahead)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4_onestep_ce_r26.log:292"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does the loss-weighted (5W) coupled gain lower the real loss less than the pooled gain at SOAP's operator and a common step scale, and raise it at k=150, 500, 550?",
+   "cover": "full",
+   "task": "D4.m1",
+   "uncovered": ""
+  },
+  {
+   "question": "At published SOAP's CE states, why does the pooled gain stepped at the scale c* raise the loss at k=150 where the same gain at SOAP's scale c lowers it, and why does c* against c change sign across states (A2 - A1 negative at k=150 and 300, positive at 500 and 550; 1 seed)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Why the effect of the scale c* against c changes sign across states, and whether the k=150 loss increase is a step that left R (only the r_lin estimate is printed). D4.m1 asks about the gains and h, not the step scale.",
+   "opened": "D4.u1"
+  },
+  {
+   "question": "At published SOAP's CE states and scale c, why does the pooled derived gain lower the loss more than the fixed gain 0.1 at k=150 and 300 and slightly less at k=500 and 550 (A1 - A0 resolved at all four; 1 seed)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The late sign of derived against fixed gain on published SOAP's trajectory. Theory's scoring opened no task for it (no theory statement behind the prediction), D4.m1 does not compare with the fixed gain, and BGPRIOR reads OH1 v4 states, not these.",
+   "opened": "D4.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-011817_D4_fact_0f41",
+ "head": "f91aded",
+ "time": "2026-12-14T01:29:54",
+ "task": "D4"
+}
