@@ -475,3 +475,23 @@ QUOTE: bs_optimizer/bench/mop_diag.py | if not (total > 0 and math.isfinite(tota
 2. bench/mop_diag.py:384: makedirs(out) precedes the soap.py, mop.py and parent-results md5 refusals (L387-393). The wrapper pins all three first; a direct call that refuses leaves an empty folder.
 
 CODE: PASS
+
+## Range 7c4dde391292..4954f7683c0a, code expert fork, job 20261214-070942_NONE_bench_review_d9b1
+Diff md5 a1b57bd7d08314e484cba05d54090361 (recomputed, matches). One bench commit, 7e249dce: LSORD.u3 code_r01 installed, two changed files, bench/lsord_onestep.py 0c9333a0 and run_lsord.sh 9825a2d8, equal to the md5s reviewed in LSORD.u3_code.md (diff 96d9cb64). Contract theory/inbox/LSORD.u3.md is f561ea57, the md5 the wrapper pins.
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.md | the level is set by the state's saved `gain_rule`, as in BGPRIOR's signed contract
+QUOTE: bs_optimizer/bench/lsord_onestep.py | if rule not in U_TOL:
+
+### Checked
+- Contract "Code" items 1 and 2: the CE U check uses ppool 1e-6 (a1 k=300) and const 1e-4 (a2 k=60, 100), an absent or other rule stops, the E1 line prints rule and level, the returned E1 dict records both; the wrapper pins this contract and mode ce writes ce_r2 and ce_r2_wrap. MSE branch, arms, scales, caps and decision rule: unchanged. No arm uses the rebuilt u.
+- The other importer, runu1_coeffs.py (through run_runu1.sh), does not call check_e1; no name it uses changes.
+- Refusals before any write: every refusal in run_lsord.sh (args, seed, device, smoke variables, output dirs, clean tree, repro, contract, soap.py and state pins, GPU memory) precedes wc_begin, the first mkdir.
+- Non-finite values: du <= level is false for a NaN du; E3 and the scale, cap and loss checks are unchanged (finding 1 for the one gap).
+- Run here (login CPU): bash -n OK; the three pinned CE states hold only finite lam, m_minus, nu, u_taken, g and Q in all 20 tensors. The GPU path was not run. No lsord_ce_r2 line in node/done.txt and no bso_LSORD/ce_r2 folder: the run has not happened.
+
+### Findings (none a must)
+1. bench/lsord_onestep.py, CE branch of check_e1 (`du = max(du, ...)`): max drops a NaN second argument, so a tensor whose rebuild is NaN passes the U check unseen. Present before this change; the check decides only whether to stop, the arms step along the saved u_taken, and the pinned states are finite.
+2. bench/lsord_onestep.py:2: the docstring head still names the parent contract and its md5.
+
+CODE: PASS
