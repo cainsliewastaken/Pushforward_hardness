@@ -1,0 +1,31 @@
+{
+ "task": "LSORD.u3.u1",
+ "contract_md5": "501a79f665dc26025ced7197deaa9937",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:16",
+   "problem": "No '## Lookups' section (R-H5, WORKER_GUIDE section 4). Add it: theory relied on (THEORY 'Scope of 5.13 over several steps', Proposition 5.13, section 8(e); BEST_STEP section 8); facts with labels (DF49, DF50, DF95, DF69, preliminary); assets reused (the three run folders, oh1.py at 8b899a1), none produced; tried before (OH1 closed, LSORD.u1 and RUN.u5 on hold, LSORD.u2, LSORD.u3) and movement history (from DF95 difference 1; no loop).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:34",
+   "problem": "A third difference between the arms is omitted: at 8b899a1 the jvp cap is one-sided (eta > top), so negative jvp steps are not capped against the root-test estimate; where |eta| exceeds it they are 'left R or unclassified' (THEORY section 6.1).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:32",
+   "problem": "Arms 1 and 3 have no lr decay, and at SOAP's flop total arm 3 has taken about 131 steps against about 155 for arm 1 (from the flop ratios 4.58 and 3.88). The equal-flops sign can come from the cost difference alone; say so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:18",
+   "problem": "R-H0b does not name DF54's several-step CE grid among line k = 2, 4, 8 (variant, seed 5, pi1). It has no order-1 line arm and does not answer the question; name it in Lookups.",
+   "must": false
+  }
+ ],
+ "job": "20261214-105922_LSORD.u3.u1_audit_13b2",
+ "head": "3095a914",
+ "time": "2026-12-14T11:07:49",
+ "role": "active"
+}
