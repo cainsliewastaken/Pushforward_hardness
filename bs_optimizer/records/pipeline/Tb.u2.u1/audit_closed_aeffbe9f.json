@@ -1,0 +1,22 @@
+{
+ "task": "Tb.u2.u1",
+ "contract_md5": "aeffbe9f72424a26294d90c4ed124941",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u1.md:52",
+   "problem": "Item 6 calls tb_u2_mse64 'planned'; it has run (done.txt exit=0, 06:42-06:45, results.json saved) and no fact names it yet. Item 6 reads no number from it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u1.md:50",
+   "problem": "The attribution of the k dependence to the unconverged H solve is stated for group a only; the knowledge record should not carry it to the Muon group.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-064353_Tb.u2.u1_audit_5440",
+ "head": "7c4dde39",
+ "time": "2026-12-14T06:59:46",
+ "role": "closed"
+}
