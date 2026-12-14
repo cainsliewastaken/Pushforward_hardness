@@ -667,6 +667,12 @@ $$\frac1{s_{\rm new}}-\frac1{s^*}=\frac{r_u}{1+r_u}\Big(\frac1s-\frac1{s^*}\Big)
 **Proposition 5.13 (when a higher order pays) [exact for the per-step ratio; Proposition 5.11].** Raise the scale's order $k\to k+1$ iff $\mathbb E[h(s_k)-h(s_{k+1})]>\varepsilon\cdot({\rm series\_flops}(k+1)-{\rm series\_flops}(k))$.
 - **Cross-entropy.** Theorem 2.6's cross-entropy caveat applies; the cap is still $\rho(u)$ ($R$ is defined on the outputs, BS §3).
 
+**Proposition 5.13b (the decrease an order change makes on a scoring set) [identity exact; the implication under the stated shape].** One direction $u$, one scoring set $F$; $\Delta_F(\eta)$ the mean over $F$ of the real-loss decrease at $\theta+\eta u$ (one deterministic curve per state; local symbol). For batches $b$ with applied order-1 and order-$k$ scales $\eta_{1,b}$, $\eta_{k,b}$, and $s_b$ the secant slope of $\Delta_F$ between them (no term where they are equal),
+$$D={\rm mean}_b\,[\Delta_F(\eta_{k,b})-\Delta_F(\eta_{1,b})]={\rm mean}_b\,s_b(\eta_{k,b}-\eta_{1,b}).$$
+**[shape: $\Delta_F$ differentiable and concave on the applied range]** Then $D_b>0$ implies $\Delta_F'(\eta_{1,b})(\eta_{k,b}-\eta_{1,b})>0$: moving uphill from $\eta_{1,b}$ is necessary, not sufficient, for a batch to gain (an overshoot moves uphill at first and loses), and a gain must also exceed the order's cost (Proposition 5.13).
+*Proof.* The secant slope times the difference is the difference. Concavity: $\Delta_F(\eta_{k,b})-\Delta_F(\eta_{1,b})\le\Delta_F'(\eta_{1,b})(\eta_{k,b}-\eta_{1,b})$. ∎
+- Task LSORD.u2 (signed derivation `theory/inbox/LSORD.u2.md`, md5 48e73eb0). Its readings on the pooled-gain direction at MSE states (post hoc, 1 seed, preliminary) go to knowledge (`knowledge/inbox/2026-12-14_0345_theory_LSORD.u2.md`); no number is taken here. Why the batch's order-2 term has its sign at a state, and whether the offset of the batch scales from $F$'s line optimum comes from the batch or from the truncation, are **[open]** (rows O4-a, O4-b of §9).
+
 ### 5.14 The per-flop objective on cross-entropy (DERIV stage S4)
 
 Source: `theory/inbox/2026-12-14_0106_propose-next_theory.md`, section "S4 statement", with corrections C1–C8 of its section "S4 check" applied (a theory fork that did not write the statement). No run, no GPU. It replaces §10.2 "The per-flop template" (old text: commit 08760ac).
