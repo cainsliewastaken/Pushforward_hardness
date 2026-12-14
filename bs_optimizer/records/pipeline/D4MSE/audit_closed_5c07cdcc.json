@@ -1,0 +1,37 @@
+{
+ "task": "D4MSE",
+ "contract_md5": "5c07cdcc9b8f7ce4db9f9c54258de8bd",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:48",
+   "problem": "'M-c is not carried further' on one seed reads as dropping it. State that the pooled target stays the design's default and M-c is not closed (charter \u00a78).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:48",
+   "problem": "At a realised state A3 is not the maximiser when h != 0 (Theorem 4.13(3)). If |sum h| > 0.2|sum n| (P5, 60%), '5W ~ pooled' does not separate the weighted target from the missing h. Say that the L48 decision then waits on D4.m1's arms (also L51).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:16",
+   "problem": "C-R7 (closed/TRIGGERS_2026-12-01.md L178-L197), whose MSE leg this is for SOAP's operator, and DF22 are not cited. E28's own text (active/gates/FOLLOWUP_2026-12-01.md:347) named BESTGAIN states_mse at k=100 and 300; say why published SOAP's states replace them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:69",
+   "problem": "Lookups has no stuck-loop line and no assets reused or produced (repro_mse_r1 states, onestep_mse_r1). 'Tried before' omits C-R7, D4.u2 and BGPRIOR with what differs (WORKER_GUIDE \u00a74).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:33",
+   "problem": "D4.u2 also edits d4_onestep.py to save the arm arrays. Name it beside D4.m1; if its save is installed first, keep it on MSE so those arrays need no second run.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-014655_D4MSE_audit_fce2",
+ "head": "9124f99",
+ "time": "2026-12-14T01:50:45",
+ "role": "closed"
+}
