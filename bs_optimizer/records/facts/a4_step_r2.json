@@ -1,0 +1,78 @@
+{
+ "item": "a4_step_r2",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF117",
+   "values": [
+    {
+     "name": "d max reldiff calls 2-11",
+     "value": "0",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_step_r2.log:1986"
+    },
+    {
+     "name": "replay max relative difference, MSE seed 5 rate 0.02",
+     "value": "0",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_step_r2.log:225"
+    },
+    {
+     "name": "call 1 switch a contrast, MSE seed 5 rate 0.02",
+     "value": "+7.106e+01",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_step_r2.log:11"
+    },
+    {
+     "name": "refresh |v_rot - v_perm|/|v_perm|, CE seed 5, end of call 11",
+     "value": "0.4313",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_step_r2.log:1347"
+    },
+    {
+     "name": "refresh |v_rot - v_perm|/|v_perm|, CE seed 7, end of call 151",
+     "value": "0.09916",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_step_r2.log:1973"
+    },
+    {
+     "name": "post-refresh reads where permutation lowers more beyond 2 SE (of 135)",
+     "value": "132",
+     "source": "bs_optimizer/knowledge/facts/DF117.md:27"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why, at published SOAP's states, does the permuted second moment give a step that lowers the F loss more than the M\u2218M-rotated one (132 of 135 post-refresh reads)? Is it step length or direction?",
+   "cover": "partial",
+   "task": "A4",
+   "uncovered": "a4_switch reads only the end-loss share of switch d. No task rescales the two steps to one length or separates direction from length at these states.",
+   "opened": "A4.u4"
+  },
+  {
+   "question": "Why does an eigh refresh (switch c) lower the loss more than published's one power iteration and QR at most later reads?",
+   "cover": "partial",
+   "task": "A4",
+   "uncovered": "a4_switch reads only end losses. The per-step cause is not tested.",
+   "opened": "A4.u5"
+  },
+  {
+   "question": "Why does the variant's basis schedule (switch b) lower the loss more at every CE seed but not at MSE seed 6 (summed contrast -0.015 and -0.011 of published's decrease)?",
+   "cover": "partial",
+   "task": "A4",
+   "uncovered": "a4_switch gives switch runs to the CE cell and the stall runs only. The MSE cells at seed 6, rates 0.02 and 0.025, get no end-loss reading of b, and no task reads the per-step cause.",
+   "opened": "A4.u6"
+  },
+  {
+   "question": "Why do switches a and e lower the loss less per step at nearly all MSE reads while the variant ends below published SOAP at MSE seeds 5 and 7?",
+   "cover": "partial",
+   "task": "A4",
+   "uncovered": "Only the stall runs get published + x end losses on MSE. The other MSE cell-seeds have no end-loss counterpart to the per-step reads.",
+   "opened": "A4.u7"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-123436_A4_fact_9a2b",
+ "head": "0a173b70",
+ "time": "2026-12-14T13:07:30",
+ "task": "A4"
+}
