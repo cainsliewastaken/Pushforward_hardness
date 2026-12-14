@@ -1,0 +1,16 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "ca5fff76bafde090c5dcfc04c1f99a88",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:85",
+   "problem": "The design steps are written as c(g)(a + g\u00b7b_dir), with a and b_dir two separate back-projections (also line 174). The SCALE CHECK (lines 103 and 187) requires \u03b7\u0302*(u(g)) and \u03c1\u0302\u2083\u2082 to match the grid json to 1e-6 relative, and bestgain_grid.py u_of forms u(g) with one back-projection of pinv(m\u207b + g\u03bd). Under TF32 the two differ: in a CPU emulation on three saved CE states, u differs by 3e-4 to 6.4e-4 relative and \u03b7\u0302* by 9e-6 to 1e-3 (estimate, not the GPU's bit pattern). A faithful code round would stop with INVESTIGATE at bgprior_align. Fix: form u(g) for the design steps at g in {0, 0.1, 0.5, 1.0}, for the SCALE CHECK and for u(0.1) with one back-projection, as u_of does, under the grid's TF32 setting; form a and b_dir separately only for the free-sign, same-sign and family fits. No threshold, state, seed or prediction changes.",
+   "must": true
+  }
+ ],
+ "job": "20261214-021932_BGPRIOR_audit_cb9b",
+ "head": "3bcf024",
+ "time": "2026-12-14T02:22:38",
+ "role": "theory"
+}
