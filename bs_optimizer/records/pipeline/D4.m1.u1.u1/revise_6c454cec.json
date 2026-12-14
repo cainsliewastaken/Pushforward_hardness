@@ -1,0 +1,53 @@
+{
+ "task": "D4.m1.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md",
+ "decision": {
+  "next": "whether the next derived memory-gain design forms per-tensor Gauss-Newton products for the cross-tensor part (result: no; one gain from the whole step's product, and no diagonal or four-block stand-in for M in a per-tensor solve of this r; other per-tensor rules are not decided)",
+  "precision": "a factor of 2 in the gain at each state",
+  "effort": "small",
+  "effort_why": "CPU seconds on arrays two runs already saved",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:405",
+    "bs_optimizer/theory/THEORY.md:228",
+    "bs_optimizer/theory/THEORY.md:458",
+    "bs_optimizer/theory/THEORY.md:469"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF87.md:25",
+    "bs_optimizer/knowledge/facts/DF63.md:6",
+    "bs_optimizer/knowledge/facts/DF80.md:6"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/d4m1u1u1_pertensor.log",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:8"
+  }
+ ],
+ "job": "20261214-102657_D4.m1.u1.u1_revise_59cd",
+ "head": "d960c0cc",
+ "time": "2026-12-14T10:34:24",
+ "role": "theory"
+}
