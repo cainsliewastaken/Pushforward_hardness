@@ -1,0 +1,72 @@
+{
+ "item": "s5c_readout15_ce_s5",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF98",
+   "values": [
+    {
+     "name": "D3-gD_1 dL_F k=150",
+     "value": "0.00150585",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:31"
+    },
+    {
+     "name": "D6-a_1 dL_F k=150",
+     "value": "0.00656332",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:35"
+    },
+    {
+     "name": "D6-b_1 dL_F k=150",
+     "value": "0.00678671",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:37"
+    },
+    {
+     "name": "D3-gD_1 dL_F k=550",
+     "value": "0.00122621",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:83"
+    },
+    {
+     "name": "D6-a_1 dL_F k=550",
+     "value": "0.00115445",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:87"
+    },
+    {
+     "name": "P1 U mean half D1",
+     "value": "-0.209196",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:104"
+    },
+    {
+     "name": "P2 U mean half D1",
+     "value": "-0.214882",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:107"
+    },
+    {
+     "name": "P3 U mean half D1",
+     "value": "-0.00170474",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:110"
+    },
+    {
+     "name": "D4 A3 - A1 cross-state mean",
+     "value": "-0.0191232",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:113"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does D4-A3 here differ from DF63's A3, including a sign change at k = 300 (-0.00980801 here, +0.000509614 in DF63) and about 3x the loss rise at k = 500 and 550?",
+   "cover": "partial",
+   "task": "D4.m1",
+   "uncovered": "D4.m1 addresses the omitted cross term h in the 5W target. It does not separate the arm revision (rev 2.2 without the noise correction), the different Sigma-hat set or the 8 batches against 64. The arm is oracle and not ranked, and theory's scoring says no decision reads it.",
+   "opened": "D4.m1.u3"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-073839_S5COMMON_fact_3bc7",
+ "head": "48510175",
+ "time": "2026-12-14T11:10:10",
+ "task": "S5COMMON"
+}
