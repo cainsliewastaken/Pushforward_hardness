@@ -175,3 +175,6 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/knowledge/facts/DF1.md | resolved negative (prior points uphill on fresh data) at k = 60 and 100 only
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## bgkstep_smoke (job 20261214-052521_BGKSTEP_fact_b3c5)
+NOT-A-RESULT: bgkstep_smoke | cut-size CPU smoke of code paths (3 steps, F 256, 2 batches): nine STEP lines exit 0 and BGKSTEP OK, no number read, no reusable product ($SCRATCH/hn_logs/node/bgkstep_smoke.log L495-L496, md5 59654960)
