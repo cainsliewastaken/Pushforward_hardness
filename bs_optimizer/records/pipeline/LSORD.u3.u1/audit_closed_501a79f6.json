@@ -1,0 +1,26 @@
+{
+ "task": "LSORD.u3.u1",
+ "contract_md5": "501a79f665dc26025ced7197deaa9937",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:16",
+   "problem": "R-H5: no '## Lookups' section (WORKER_GUIDE section 4). Add it: theory relied on (BEST_STEP section 8; THEORY 'Scope of 5.13 over several steps', Proposition 5.13, section 8(e)); facts with labels (DF49, DF50, DF95, DF69, preliminary); assets reused (the three OH1 v2 CE run folders, oh1.py at 8b899a1), none produced; tried before (OH1 closed, LSORD.u1 on hold, LSORD.u2, LSORD.u3, DF54's grid); movement history (from DF95 difference 1, no loop). No reading, number or decision changes.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:41",
+   "problem": "Settle condition names only a paired several-step chain. Per-step causes come first: start with the one-step line k=1 against k=2 pair at OH1 v2's own states, as LSORD.u1's condition does. The chain settles the order effect, not why arm 3 minus arm 1 has its values, which also includes differences (a) and (b).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.u1.md:20",
+   "problem": "'R-H0c closed: TRIED' reads as if the question had been settled. The arm pair was run under OH1, but no closed or held item settles the several-step CE order question.",
+   "must": false
+  }
+ ],
+ "job": "20261214-105922_LSORD.u3.u1_audit_9cad",
+ "head": "3095a914",
+ "time": "2026-12-14T11:12:50",
+ "role": "closed"
+}
