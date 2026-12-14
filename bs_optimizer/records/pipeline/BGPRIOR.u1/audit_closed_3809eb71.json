@@ -1,0 +1,32 @@
+{
+ "task": "BGPRIOR.u1",
+ "contract_md5": "3809eb710b3dd2a091c0731ed4967e17",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:20",
+   "problem": "CR56 is stated as on hold and not revived (L20, L88), but it was reopened before this draft was committed (records/closed/bgprior-align-CR56.json) and is now drafted as CR56.r1, which contracts the same replay (same two runs and steps). Name CR56.r1, fix one shared state folder and one replay run that the other task reuses, and say what each reads differs.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:19",
+   "problem": "L19 (step records every 10 steps) and L67 (not known whether step 59 was capped) are false: res[0].info.steps_log in $SCRATCH/hn_logs/bso_OH1_v4_ce/ce_s5_a1.json and ce_s5_a2.json has all 600 steps, with capped = 0 and eta = eta_star at all five previous steps, so K = 0 is known before the run. Cite the records, drop the cap from the decision options and outcomes (keep K as a code check), and remove the L67 cap prediction.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:88",
+   "problem": "Lookups lacks the WORKER_GUIDE section 4 parts: on-hold entries consulted (OH3, OH5, OH1v5, CR56), what is different, reused and produced assets with paths, and the movement-history check.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:26",
+   "problem": "The remainder term is named R, the project's symbol for the region of convergence, and it holds the residual-curvature part as well as higher orders. Rename it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-060614_BGPRIOR.u1_audit_c61f",
+ "head": "0cc62334",
+ "time": "2026-12-14T06:16:15",
+ "role": "closed"
+}
