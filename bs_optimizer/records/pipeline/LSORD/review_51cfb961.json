@@ -1,0 +1,16 @@
+{
+ "task": "LSORD",
+ "diff_md5": "51cfb961d8c7119bf5b1cd58919eeaa0",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/node/swarm/pipeline.py:663",
+   "problem": "The install map lists only run_lsord.sh, and _install sets installed_files to the copied files only, so after this install the gate's 'installed file changed' check no longer covers bench/lsord_onestep.py (currently equal to the reviewed 793a6983; the wrapper does not pin it either).",
+   "must": false
+  }
+ ],
+ "job": "20261214-051302_LSORD_code_review_4980",
+ "head": "961a4037",
+ "time": "2026-12-14T05:16:33",
+ "role": "code"
+}
