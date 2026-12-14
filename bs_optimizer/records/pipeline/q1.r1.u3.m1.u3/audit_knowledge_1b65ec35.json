@@ -1,0 +1,22 @@
+{
+ "task": "q1.r1.u3.m1.u3",
+ "contract_md5": "1b65ec35ef01afb875cd33c7aba7973c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md:19",
+   "problem": "R-H0b does not name the planned product of q1.r1.u3.m1.m1 (results.json field g, the total norm of g_j by call, j = 2..96, both rates), which is the same quantity as a_t. Name it and compare a_t with it if it exists when the run starts, or say a_t is recomputed from the replay because that costs under a second.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md:62",
+   "problem": "Lookups lists only DF112 under facts used. Add DF101, whose fact and ASSETS rows hold the two replays this run reuses.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-125132_q1.r1.u3.m1.u3_audit_a4d1",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:03:21",
+ "role": "knowledge"
+}
