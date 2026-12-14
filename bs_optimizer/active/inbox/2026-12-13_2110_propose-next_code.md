@@ -35,3 +35,17 @@ Then the code role reviews the diff before install.
 ## For the follow-up
 File one well-formed outbound item (kind "request", with "text") asking for the MACHINERY job, pointing here. Nothing was
 edited, installed or run by this proposal.
+
+## Follow-up (code followup job 20261213-211232_NONE_followup_c1e7, HEAD 199b946)
+FOLLOW-UP: NONE -> declined: no MACHINERY request filed; it could not become a job, and D36 lines no longer spend jobs.
+
+- Commit 50f2021 (owner 2026-12-13) makes jobq.check refuse any job whose write set is in or above bs_optimizer/node/.
+  Changes to the swarm's code go through the owner's coordinator chat, without the swarm's audits. This replaces
+  step "code role reviews the diff before install" above.
+- node/swarm/sources.py L126-L130: the dispatcher no longer turns node/debt_extra.py lines into jobs. The "fewer spent
+  jobs" value above no longer applies. The DEBT_coordinator.txt cited above is the 19:05 file of 2026-12-13.
+- The fault is still in node/debt_extra.py: it accepts only "UPDATE:" and does not skip compaction summaries. It shows
+  only when debt_check is run (node/commit_own.sh still calls debt_run.sh).
+- Missed above: a D36 fix was written and committed (081bd1e, active followup job), then reverted (b94ad88). It matched
+  the full update template; it did not skip compaction summaries.
+- Sent to the owner as an owner_question, for the coordinator chat.
