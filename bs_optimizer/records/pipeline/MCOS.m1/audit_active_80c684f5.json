@@ -1,0 +1,37 @@
+{
+ "task": "MCOS.m1",
+ "contract_md5": "80c684f5426d187738bde13ae21fa5dd",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:18",
+   "problem": "R-H0b/R-H5: knowledge/facts/DF81.md, the record of this run, is not cited in the Needed? block or in Lookups (L69). It already holds c, S, sigma^2, E/sigma^2, rho_Q, the derived c/S, the reading that m lacks the current gradient, and the open question. L18 says no record splits the rise. knowledge/SUMMARY.md:123 (REQUESTED R20) carries the same question and is also uncited. Cite both and state what is new: the factoring of the fall into S/sigma^2 and (1-a)^2.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:22",
+   "problem": "R-H6: the measured lag is called Theorem 3.2's transport term (also in the merge text, L63). Theorem 3.2's T is the change of the gradient of the prior's loss (posterior-mean residual) over one step, and its g-bar also moves by learning, so the differences of the run's true mean gradient are not sums of T. State the lag by the fundamental theorem of calculus on the true mean loss, and name Theorem 3.2's term only as the prior's counterpart.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:44",
+   "problem": "R-H6: 'not proportional to the rate' and 'does not account for it through the rate' (also L63) omit that |l|/phi = 0.19, 0.19, 0.21 at k = 105-305, where S/sigma^2 carries the whole fall; there, lag proportional to the rate and lag following the gradient are not separated. The departure is at k >= 500, where the lag falls slower than the rate. State both ranges.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:45",
+   "problem": "R-S2: the SE of a omits m's own batch noise along g-bar (about 0.03-0.09, estimated from S's jackknife SE). a_past at k = 500 (0.03 +- 0.06) is not resolved; the positive past share is seen at 545 (about 2 SE) and 585 (about 4 SE). The split in points 1-2 stands.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.m1.md:63",
+   "problem": "'The second term the transport term over the window along g-bar' is an estimate that also holds m's noise along g-bar (at most about 3% of the term); say so.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-055413_MCOS.m1_audit_b595",
+ "head": "b9e257f6",
+ "time": "2026-12-14T06:03:41",
+ "role": "active"
+}
