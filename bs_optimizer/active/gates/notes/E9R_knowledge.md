@@ -43,3 +43,39 @@ Wording (non-blocking):
 ## For the knowledge role's own directory (not a finding on this contract)
 - knowledge/ASSETS.md has no row for what the P6 saved states hold (params, momentum_buffer, exp_avg, every 10 steps, CE lr_M 0.04 aux 0.16 seed 5); L46 lists those folders only as end/floor cells. The row is owed; it is probably why the states were missed.
 - P7i2's depth columns are in no fact (DF5); they should be added when E9R's fact is written.
+
+---
+
+# E9R knowledge audit, revision round (dispatcher fork of the knowledge expert, job 20261214-015621_E9R_audit_9669, HEAD 7ac3cc2)
+Supersedes the BLOCK above, which was on contract_md5 9428a04a690cccafe95024cbcb2904d8. Revised contract: bs_optimizer/active/inbox/2026-12-14_E9R.md, contract_md5 88d141ac0d4fa4fa5bf97c4f5c5bd17a (md5sum checked).
+
+VERDICT: PASS
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E9R.md | Not measured anywhere: the distance to the limit; D1's block projector P_mu on D1's own θ and memory.
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed, as above.
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: no such claim.
+
+## First item, R-H0b: PARTLY_MEASURED, answered correctly (PASS)
+INDEX.md and ASSETS.md read whole by the expert this fork holds; grep for E9R in RUNS.md and node/done.txt: no run, and $SCRATCH/hn_logs/bso_E9R does not exist. F23 and P7i2's depth columns are cited and reused. The distance to the limit and D1's P_mu on D1's own states are not measured. Reused states are on disk and listed.
+
+## The two earlier must findings
+1. D1's inputs: met. Muon arm uses the saved params and momentum_buffer of state_00150/00500 (md5 4e756b89…, ee55b7be… checked against the files); 0.9025 buf + 0.0975 g is muon_step's formula (lerp 0.05, then 0.95). SOAP arm uses SOAP_FILES, D1's own θ and m. The only stand-in, the CPU-drawn g batch, is named and lies outside what is projected away (checked by the script). The teacher weights are drawn on the CPU generator (yardstick_seq.py init), so "same teacher" holds.
+2. Reference: met. P_∞ is solved directly by SVD, with constraint residuals and monotone e_r checked; no lower-bound branch remains.
+
+## Other rows
+- R-H0p PASS: end states choose a code action.
+- R-H0b+ PASS: predictions agree with F23 (2.7e-3) and P7i2's depth columns.
+- R-H2 PASS: stand-in named, reference converged by construction, factor-2 precision stated.
+- R-H11 PASS: "1 seed (5), CE, two states, preliminary".
+- R-H12 PASS: inputs pinned by md5 (a1late.py, d1_scale.py match), output folder named; the script's commit is recorded at the run.
+- R-H14 PASS: a content revision of the first contract on E31; no move.
+- R-H15 N/A: no comparison between optimizers. R-S1 PASS. R-S2 PASS.
+
+## Wording (non-blocking)
+- W1, L45 and L50: say that E9R_MU_E6_MAX reads the with-g Muon rows, and list the g_sub check (≤ 1e-6) among the checks that stop an end state, so a failed g check cannot leave end state (a) resting on the SOAP rows alone.
+- W2, L71: the requested ê at 50 rounds is not the limit (50 is still moving, L12); ask for it at the direct projection, or label it a 50-round reading.
+
+## Still owed in the knowledge directory (not a contract finding)
+- ASSETS.md row for what the P6 saved states hold; P7i2's depth columns into E9R's fact when it is written.
