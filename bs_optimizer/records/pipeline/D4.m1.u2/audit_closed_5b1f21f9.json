@@ -1,0 +1,26 @@
+{
+ "task": "D4.m1.u2",
+ "contract_md5": "5b1f21f9c12e71b4afc72b86f2e736a4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:34",
+   "problem": "h/n uses the raw n. The sibling D4.m1.u1.u2 (line 56) says D's noise in that n hid h's share, and the Lookups do not cite it. With n - n_corr, h/n is -0.21 to -0.74 and |dq_H|/|dq_c| is 4.9 (3.0 raw), so the decision is unchanged. The fact should cite the sibling and print both, so DF87's open (3) is not narrowed to the raw levels only.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:43",
+   "problem": "X carries D's noise self-product (about 2.2 at every state), so 'X falls 2.7x' and Q/X 0.35 to 1.05 are raw values. With the noise removed, X falls 5.5x and Q/X goes 0.44 to 2.74.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:50",
+   "problem": "The open item (why X falls while Q does not) is the same gap as D4.m1.u1.u2's open item on the fall of the corrected signal. At close it needs one tracked place naming both tasks (a knowledge 'Unexplained differences' bullet, or a closed/INDEX.md hold line with its revive trigger), since a trigger kept only in theory/inbox is not read by the standing triggers.",
+   "must": false
+  }
+ ],
+ "job": "20261214-065035_D4.m1.u2_audit_8c59",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T07:01:49",
+ "role": "closed"
+}
