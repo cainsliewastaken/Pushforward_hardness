@@ -31,7 +31,8 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 
 ## Lag error of the operator (P7i2)
 
-- At θ_500 the lag error ê at τ = 1e-6 is 0.0008430959320752901 / 0.1254536329230441 / 0.5552342023428534 / 0.9302367013592233 at L = 0 / 5 / 10 / 30; the side-of-0.2 decision was not delivered (W12 excluded every τ = 1e-4 side); covered by P7i2 rev 1.7 [DF5].
+- At θ_500 the lag error ê at τ = 1e-6 is 0.0008430959320752901 / 0.1254536329230441 / 0.5552342023428534 / 0.9302367013592233 at L = 0 / 5 / 10 / 30; the side-of-0.2 decision was not delivered (W12 excluded every τ = 1e-4 side); these are 6-projection-round readings, not ê(L); covered by P7i2 [DF5, DF72].
+- At θ_400 (p7i2_solve_k400_t6, τ = 1e-6) no ê(L) is resolved at L = 5, 10, 30: ê falls with the projection rounds (L = 5: 0.6875242485123686 at 6, 0.32665944028628713 at 200; L = 10: 0.8868270630924272, 0.7336689369152681), while every CG leg is a tol stop [DF72].
 - P7 rev 5.1 item 2, the run before P7i2: 4 of 15 lagged-operator solves converge, no lag's r(L) is resolved, and the design lag falls back to L = 10; covered by P7i2 [DF27].
 
 ## Gain-readout bias checks (T6BIAS, T6BIASMSE)

@@ -174,6 +174,12 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 | `$SCRATCH/hn_logs/bso_q1r1/s6/results.json` (+ run.log, provenance.txt) | per state: decreases a1, a, b, c, d, a_v, line scales, CG residuals, shares, root-test bands, inside-R reach points; `complete` false | as the corners | q1r1_s6_gpu | DF68 |
 | `$SCRATCH/hn_logs/bso_LSORD/mse/` (`lsord_mse.pt`, `lsord_mse.json`) | per state (k60…k500) and direction (u_c, u1): per-batch scales per arm, raw η_jvp, caps (top), ρ̂, and per-sequence F decreases D; E1 values, set overlaps; reads the MSEgap_B states; no new parameter state | MSE, seed 5, k = 60, 100, 300, 500; batches 71000–71063, F seed 71900 | lsord_mse | DF69 |
 
+## Our designs, fact DF72 (made 2026-12-14)
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t6/` (solve.log, out/results.json, provenance.txt) | ê(L, r) readings at projection rounds r = 6, 20, 50, 200 for L = 0, 5, 10, 30, τ = 1e-6, with f_δ, CG residuals, line readings on set F; no ê(L) resolved at L > 0 | CE, seed 5, published SOAP 0.025, k = 400 | p7i2_solve_k400_t6 | DF72 |
+| `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t6/out/tensors/` | `d_k400.pt` (L = 0 solve d); per L = 0, 5, 10, 30: `p7i2_u6_*`, `p7i2_gbar6_*`, `p7i2_gbar200_*`, and `p7i2_dseqF_*_c{24,32}.pt` (file names; contents of dseqF not stated in the log); no state file | as above | p7i2_solve_k400_t6 | DF72 |
+
 ## State files on disk: what each one holds (read from the files themselves)
 
 Rows: every saved state file under the run folders above. Columns: path | contents (step and top-level keys; "weights only" = parameters, no optimizer state). In the D4 files `state` is SOAP's optimizer state; in the D6 and S5COMMON files `sopt` is SOAP's optimizer state and `gains` the shadow readings. The facts and rows above say which run made each file.
@@ -234,8 +240,7 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_OH1_v4_mse/mse_s5_a3.json` (+ log, provenance) | as above | MSE, seed 5, OH1 v4 arm 3, 600 steps | oh1v4mse_a3_s5 | planned: OH1v4-MSE rev 2 |
 | path not stated (earlier TEST in `$SCRATCH/hn_logs/held/D6/test_etaD/`) | TEST completion: per-sequence SE of η, r_η, outcome T1/T2/T3 per state; no state file | CE, seed 5, published SOAP 0.025, k = 150, 500; D seed 63000; CPU | d6_test_etaD_cpu | planned: `2026-11-30_1938_active-admin_D6-GN-diag-transport-rev4.8.md` (D6, approved; no RUN line yet) |
 | path not stated | one-step readings per state: dec_a, dec_b, gain, Z^A, Z^B four ways, cap-set counts per arm, per-sequence F losses; reads the d6_replay states | CE, seed 5, SOAP 0.025, k = 150, 500; 64 batches 61000–61063 | d6_onestep48_ce_s5 | planned: D6 rev 4.8 (no RUN line yet) |
-| `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t6/` | lag error ê(L, τ = 1e-6) for L = 0, 5, 10, 30, f_δ, q, CG residuals; the L = 0 solve d (read by t3); no state file | CE, seed 5, published SOAP 0.025, k = 400 | p7i2_solve_k400_t6 | planned: `2026-11-30_2024_active-admin_P7i2-lag-convergence-why-rev1.7.md` (P7i2, running) |
-| `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t3/` | ê(L, τ = 3e-7) for L = 0, 5, 10 | as above | p7i2_solve_k400_t3 | planned: P7i2 rev 1.7 |
+| `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t3/` | ê(L, τ = 3e-7) for L = 0, 5, 10 | as above | p7i2_solve_k400_t3 | planned: `2026-12-14_P7i2.md` (P7i2; theory, scoring p7i2_solve_k400_t6: τ = 3e-7 cannot resolve ê(L) unless the τ = 1e-6 leg is admitted) |
 | `$SCRATCH/hn_logs/bso_D1/d1_scale_r27/` | table of η*_B, η*_m, η*_D, s_A, ρ̂₃₂ and cap-set flags; `tensors/d_m_<k>.pt` (per the code note) | CE, Muon lr_M 0.04, aux 0.16, seed 5, k = 100, 150, 300, 500, 540, 580 (reads the P6 states) | d1_scale_r27 | planned: D1 rev 2.7 |
 | `$SCRATCH/hn_logs/bso_D1/d1_ehat_r27/` | per-quarter c²_op for Muon and SOAP on block μ, Q_op, SE, CG residuals | CE; Muon at k = 150, 500; SOAP at θ_150, θ_500 (rate 0.025) | d1_ehat_r27 | planned: D1 rev 2.7 |
 | `$SCRATCH/hn_logs/bso_S5C/s5c_readout13_ce_s5/` | per-state table: ΔL_F and Δ₁ per candidate (S, D3, D4-A1, D4-A3, D6-a, D6-b) and per numerator half, SE, cap-set counts; reads the s5c_ce_s5 states; one stopped attempt kept as `.stopped1` | CE, seed 5, SOAP 0.025, k = 150, 300, 500, 550 | s5c_readout13_ce_s5 | planned: `2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md` (S5COMMON, approved) |
