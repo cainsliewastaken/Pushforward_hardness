@@ -1,0 +1,87 @@
+{
+ "item": "e6s_ce",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF89",
+   "values": [
+    {
+     "name": "rm_P_over_M_a1k60",
+     "value": "1.812",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:29"
+    },
+    {
+     "name": "rm_I_over_M_a1k60",
+     "value": "1.438",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:30"
+    },
+    {
+     "name": "rm_P_over_M_a1k100",
+     "value": "3.023",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:66"
+    },
+    {
+     "name": "rm_I_over_M_a1k100",
+     "value": "1.852",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:67"
+    },
+    {
+     "name": "rm_P_over_M_a1k300",
+     "value": "1.968",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:103"
+    },
+    {
+     "name": "rm_I_over_M_a1k300",
+     "value": "1.484",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:104"
+    },
+    {
+     "name": "rm_P_over_M_a2k60",
+     "value": "2.57",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:140"
+    },
+    {
+     "name": "rm_I_over_M_a2k60",
+     "value": "1.984",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:141"
+    },
+    {
+     "name": "rm_P_over_M_a2k100",
+     "value": "2.515",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:177"
+    },
+    {
+     "name": "rm_I_over_M_a2k100",
+     "value": "1.752",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:178"
+    },
+    {
+     "name": "sprime_max",
+     "value": "0.00967755",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:210"
+    },
+    {
+     "name": "sprime_over_r0_max",
+     "value": "0.00309792",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:211"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does the diagonal metric P-tilde read the noise-to-prior ratio 1.8 to 3.0 times higher than the step's metric P-tilde G P-tilde, further from it than the unweighted form (1.4 to 2.0 times), and can a design correct for this from its own state?",
+   "cover": "partial",
+   "task": "E6S",
+   "uncovered": "E6S measures the size of the ratio (e6s_mse still to run, for MSE) but has no label that reads why the diagonal metric departs, or tests a correction.",
+   "opened": "E6S.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-064109_E6S_fact_a27a",
+ "head": "b59dec73",
+ "time": "2026-12-14T06:57:06",
+ "task": "E6S"
+}
