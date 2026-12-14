@@ -1,0 +1,9 @@
+{
+ "run": "q1r1u1_smoke_cpu",
+ "not_scorable": "CPU code smoke (seed 6, one state, small sets, exit 0, Q1R1U1 SMOKE OK): nothing measured is kept, and both PREDICT lines name q1r1u1_s6_gpu",
+ "predictions": [],
+ "job": "20261214-055533_q1.r1.u1_score_judgement_1c1b",
+ "head": "c449d114",
+ "time": "2026-12-14T06:14:19",
+ "task": "q1.r1.u1"
+}
