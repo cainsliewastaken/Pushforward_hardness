@@ -622,7 +622,7 @@ for i, (s1, e1, h1, l1) in enumerate(_big):
                 % (l1, h1, l2, h2), "done.txt")
 
 # D36 (coordinator): an expert is frozen and only forked.  In each ROSTER expert's own session transcript, every owner-
-# side prompt after the first (its start / calibration prompt) must be an update prompt (_is_update).  Reads prompts only.
+# side prompt after the first (its start / calibration prompt) must be an 'UPDATE:' prompt.  Reads prompts only.
 PROJ = os.environ.get("DEBT_CLAUDE_PROJECTS") or os.path.expanduser("~/.claude/projects")
 try:
     _ro = json.load(open(os.path.join(BSO, "active/gates/ROSTER.json")))
@@ -635,33 +635,6 @@ if isinstance(_ce, dict) and _ce.get("expert_session"):
     _experts["coordinator"] = _ce["expert_session"]
 elif isinstance(_ce, str):
     _experts["coordinator"] = _ce
-# An update prompt is either the dispatcher's update template in full (node/swarm/jobq.py TEMPLATES['update']: each
-# {placeholder} a non-greedy group, the rest literal) or an older prompt starting 'UPDATE:'.  The template is read with
-# ast from jobq.py (no import, so no side effects); if it cannot be read, only 'UPDATE:' counts and that is reported.
-def _update_re():
-    import ast
-    p_ = os.path.join(BSO, "node/swarm/jobq.py")
-    for n in ast.walk(ast.parse(io.open(p_, encoding="utf-8").read(), p_)):
-        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "TEMPLATES" for t in n.targets):
-            tpl = ast.literal_eval(n.value)["update"]
-            parts = re.split(r"(\{[A-Za-z_]\w*\})", tpl)
-            return re.compile("".join("(.+?)" if re.fullmatch(r"\{[A-Za-z_]\w*\}", s) else re.escape(s) for s in parts), re.S)
-    raise ValueError("TEMPLATES not found in node/swarm/jobq.py")
-
-
-try:
-    _UPD = _update_re()
-except (OSError, ValueError, KeyError, SyntaxError) as e_:
-    _UPD = None
-    owe("coordinator", "D36", "D36-template", "D36 reads only 'UPDATE:' prompts: jobq.py TEMPLATES['update'] unreadable (%s)"
-        % str(e_)[:80], "node/swarm/jobq.py")
-
-
-def _is_update(t):
-    t = t.strip()
-    return t.startswith("UPDATE:") or bool(_UPD and _UPD.fullmatch(t))
-
-
 for r, sid in sorted(_experts.items()):
     tx = glob.glob(os.path.join(PROJ, "*", "%s.jsonl" % sid))
     if not tx:
@@ -680,7 +653,7 @@ for r, sid in sorted(_experts.items()):
         if not t_.strip() or t_.lstrip().startswith("<task-notification>"):
             continue
         n_ += 1
-        if n_ > 1 and not _is_update(t_):
+        if n_ > 1 and not t_.lstrip().startswith("UPDATE:"):
             owe("coordinator", "D36", "D36-%s-%s" % (r, d_.get("uuid", str(n_))[:8]), "expert %s (%s) was worked in directly at %s: %r"
                 % (r, sid[:8], d_.get("timestamp", "?")[:16], norm(t_)[:80]), "ROSTER.json")
 
