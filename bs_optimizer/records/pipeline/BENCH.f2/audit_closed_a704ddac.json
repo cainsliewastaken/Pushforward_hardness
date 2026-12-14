@@ -1,0 +1,27 @@
+{
+ "task": "BENCH.f2",
+ "contract_md5": "a704ddace05b551430745230fed163f7",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f2.md:28",
+   "problem": "Overtaken by D4.m1.u1's install (0d51f1a): d4_onestep.py is now 3e6387fd, so (c)'s PASS cbef2c26 branch cannot apply. One re-sign under (a) against 3e6387fd is needed; the queued job 20261214-031407_D4.m1_followup_5ef7 predates (a). The L34 prediction's smoke was not run on 3e6387fd.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f2.md:32",
+   "problem": "D4MSE now has the same fault (binds cbef2c26, d4mse_onestep_s5 unrun). Its re-sign job 20261214-031408_D4MSE_followup_eeb9 predates (a) and is not queued again for that md5. The done condition and (c) name D4.m1 only; the coordinator follow-up should re-sign every live task refused this way.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f2.md:25",
+   "problem": "The same swarm change is requested twice: 20261214-030854_D4.m1_followup_b16d (coordinator) and 20261214-031324_D4.m1_followup_abfb (code). One should carry it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-030911_BENCH.f2_audit_f7d4",
+ "head": "8456779",
+ "time": "2026-12-14T03:17:06",
+ "role": "closed"
+}
