@@ -1,0 +1,46 @@
+{
+ "task": "CAPEST",
+ "contract_md5": "8182c5321c74be9a31d3049259fbc39d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:26",
+   "problem": "R-H0b: CAPEST_split remakes a saved product. $SCRATCH/hn_logs/bso_P1_rough/summary.log (the run of F21) already gives r_lin and k24 per loss and direction: CE SOAP step n=20, min 1.017, median 1.171, max 1.345, 0 out (L73); CE GN n=20, max 2.036, 1 out (L68); the point out is ce.log L29 (k=10, j=12, gn). The extra items the run would print are not decision terms (contract L34), and summary.json holds the same tables.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:18",
+   "problem": "The Needed? R-H0b answer and L24 say which direction holds the one CE point is not recorded. It is recorded in summary.log and summary.json. Revise to a no-run decision that cites these rows and applies rule A, labelled 1 seed, one rate, preliminary.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:37",
+   "problem": "PREDICT soap_ce_out 0..0 is of a value saved on 2026-11-30, so it is not a prediction, and the rule at L30 cannot be called fixed before the data. Drop the PREDICT and that wording.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:19",
+   "problem": "'F21 is the first measurement of its ratio to the order-32 estimate' is wrong: F12 (CE theta_150, ratio 0.99/1.03 at SOAP's step) and F2 (order 8) predate it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:14",
+   "problem": "116.47F, 13.14F, 10.14F, 161.47F and 58.14F are not printed in THEORY.md section 5.11b (it gives the formula and 161.4). State that they are arithmetic from that formula at S=4.136. 116.47 also appears in the unmerged theory/inbox/2026-12-14_0039_propose-next_theory.md.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:27",
+   "problem": "R-H12: the run folder is named without its commit (6166b2f).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/F21.md:9",
+   "problem": "Knowledge's own gap, not a contract fix: F21 gives CE r_lin pooled only; the CE per-direction rows in summary.log should be added to F21.",
+   "must": false
+  }
+ ],
+ "job": "20261214-010201_CAPEST_audit_912f",
+ "head": "56e5de5",
+ "time": "2026-12-14T01:04:17",
+ "role": "knowledge"
+}
