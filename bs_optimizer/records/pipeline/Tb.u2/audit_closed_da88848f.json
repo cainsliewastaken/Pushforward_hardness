@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u2",
+ "contract_md5": "da88848f71bd5410a1805e4b5f2c1e7a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:52",
+   "problem": "C3's second trigger (Delta_250 > loss on D at N = 1024 gives decision (ii)) compares the wrong object: Tb's fraction is a ratio of real-loss decreases on F, each at its own line optimum (bench/tb_split.py L31, L472-L515; DF28), and the order-1 Delta at s = 1 does not enter it. The smoke already has Delta_250 = 6.45 and 6.72 against 2.830, so data in hand can fix (ii) whatever the k = 1000 solves show. Fix: drop the trigger and its reason; keep it as a printed label.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:16",
+   "problem": "Decision (ii) would rest on 1 seed, state 150, N = 64 and plain CG to k = 1000, while Tb reads states 150 and 500 at N = 1024. State that only the plain-CG reading is dropped, and that a projected-tail or preconditioned solve (Tb gap G2) stays open and is recorded as a gap.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:76",
+   "problem": "Lookups omit P7i2 / DF5 (why a lagged operator solve does not converge) and D1's planned block-mu CG solves; neither asks this question, and each should get one line saying what differs.",
+   "must": false
+  }
+ ],
+ "job": "20261214-022915_Tb.u2_audit_0a6d",
+ "head": "1143e8b",
+ "time": "2026-12-14T02:35:23",
+ "role": "closed"
+}
