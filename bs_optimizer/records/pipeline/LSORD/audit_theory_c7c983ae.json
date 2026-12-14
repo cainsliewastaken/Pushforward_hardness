@@ -1,0 +1,16 @@
+{
+ "task": "LSORD",
+ "contract_md5": "c7c983ae36f933b828d5663ffb94d30a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:39",
+   "problem": "'hypotheses met' for Theorem 2.6 covers the order-k line model and the radius along u; its minimiser-convergence clause also needs a unique strict interior minimum, which was not checked and which the verdict does not use.",
+   "must": false
+  }
+ ],
+ "job": "20261214-062932_LSORD_audit_651f",
+ "head": "647587f1",
+ "time": "2026-12-14T06:31:08",
+ "role": "theory"
+}
