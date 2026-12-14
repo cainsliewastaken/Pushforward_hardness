@@ -35,7 +35,7 @@ Candidate causes, not verified:
 
 **Why recorded here:** the charter (§4), approved by the owner, makes published SOAP the only baseline (charter §8: a consequence of a charter rule).
 
-**See also C11** (A4, the diagnostic of why the two codes differ: not created under §6, the owner's confirmation pending). The flop difference above is partly a counting-rule difference (A4 v1; C11).
+**See also C11** (A4, the diagnostic of why the two codes differ: reopened, now task A4, not yet run). The flop difference above is partly a counting-rule difference (A4 v1; C11).
 
 <a id="c8"></a>
 ## C8. Plan v2 ("tune SOAP's settings by the derivative, then design")
@@ -87,48 +87,50 @@ The mergeable parts of the derivation are not merged into `theory/`, since they 
 Merged by the closed admin from `inbox/merged/2026-11-28_main_C10_exactR_stage1b.md`.
 
 <a id="c11"></a>
-## C11. A4 (why the `bso.py` SOAP re-implementation differs from published SOAP): not created under charter §6; **the owner's confirmation is pending** (not a research closure)
+## C11. A4 (why the `bso.py` SOAP re-implementation differs from published SOAP): reopened as task A4 (not a research closure; nothing about it is closed)
 
-**Reopened 2026-12-01 (closed admin cm fork, followup_1), see active/ (request C-R1 in `FOLLOWUP_2026-12-01.md`, sent by the closed administrator to the active administrator).** Ground: a recorded gap with no follow-up counts as improperly closed (CHARTER L134, L445). The owner question below was never put (PROGRESS L101: "Open owner questions: none"), and knowledge R6 was answered "not needed now" on that pending question (routing L17). Lead D1 bears on our own design (oh1.py inherits it, L126 below), and A2's test of D1/D2 (L128) was never requested.
+**State:** the owner opened A4 on 2026-12-13 (prompt 60: "yes" to "Do you accept group 2 as proposed, including closing DEBTROUTE and opening A4, or does it need changes?"). The owner question this entry carried (stay not created on decision value, or run it) is answered. Task state PROPOSED; contract rev 1 drafted and unsigned (`../active/inbox/2026-12-13_A4.md`); never run, no fact. Task file: `../active/A4_variant_vs_published.md`.
 
-**Status: owner's open question.** Recorded here at the request of the A4 v1 audits (closed admin, Condition 2). It is **not** a closure under the §8 standard, which A4 does not meet (it was never run). The owner may reopen it at any time. Until the owner answers, nothing about A4 is settled beyond "no contract is written now".
+**History:**
+- 2026-11-29: proposal `../active/inbox/merged/2026-11-29_worker_A4-v1.md` (md5 31adc3920d6a2ed83f6087a9b672657e) advised not writing the contract, on decision value (charter §6); audits `../active/audits/a4_v1_*.md` (active PASS, closed PASS with conditions, knowledge PASS; no theory audit).
+- 2026-12-01: reopened by the closed role (request C-R1 in `FOLLOWUP_2026-12-01.md`): a recorded gap with no follow-up, and the owner question had not been put.
+- 2026-12-13: opened by the owner.
 
-**The question for the owner:** should A4 stay not created on decision value (charter §6: "If no plausible outcome changes the next decision, the task is not created"), with the reopen conditions below? Or should it be run now as a diagnostic? Drafted by the closed admin (instance c3), 2026-11-29. The main agent puts it to the owner, labelled "recorded as a §6 consequence; the owner may reopen" (`../active/audits/a4_v1_closed.md`, Condition 1).
+**Not part of C11, unchanged:** the four switches as design ideas, and OH1–OH5. The former reopen conditions (a)–(d) no longer apply.
 
-**Done:**
-- proposal `../active/inbox/merged/2026-11-29_worker_A4-v1.md` (md5 31adc3920d6a2ed83f6087a9b672657e): do not write the contract;
-- audits `../active/audits/a4_v1_*.md`: active PASS, closed PASS with conditions, knowledge PASS. **No theory audit was asked for.**
-- No run, no fact.
-
-**Ground (charter §6, a judgement of decision value; quoted for that reason, since it is closer to a priority judgement than C6's mechanical rule).** The proposal checked five decisions, and none would change:
-1. Reading OH1–OH5: every settle condition already asks for published SOAP at 3 seeds.
-2. A1: it already uses the published class.
-3. The baseline: fixed by charter §4 and C6.
-4. A design hint from the four switches: it would have no theory statement behind it (§5.8, R-H6) and would skip stages 1–3.
-5. A2: a switch ablation helps only once A2 names a mechanism.
-
-**Scope (if confirmed):** only the stand-alone diagnostic "why `bso.py`'s SOAP differs from published SOAP", as of 2026-11-29. Not closed: the four switches as design ideas, and OH1–OH5.
-
-**Reopen when any one holds:**
-- (a) A2's theory-backed account names a mechanism that one of the four switches tests. The switch then runs inside A2, on published SOAP plus that one change.
-- (b) A1 stage 3 finds the operator part of SOAP's gap large, with basis staleness as the candidate. F20 (P2) does not decide this at θ_150: O there is undetermined in sign, because corner c is a CG(250) stand-in. Re-check after the corner-c redo.
-- (c) a design is to be built on `bso.py`'s SOAP code (the OH settle conditions already rule this out).
-- (d) the variant's seed-5 lead over published SOAP is replicated at 3 seeds by any later run (CE best 1.3459 against 1.3604; MSE 0.02: 10.60 against 14.53).
-
-**Open, not mine to decide:**
-- the knowledge admin's confirmation that the variant is outside `knowledge/`'s optimizer scope (charter §7: every difference between optimizers is explained or has an open task). If it is inside that scope, A4 stays in `active/` on hold instead.
-  - **Update (closed admin cm fork, 2026-11-30):** `knowledge/SUMMARY.md` (regenerated at 803b04e, L53) now lists "why the re-implementation differs from published SOAP" in its R-S2 "Unexplained differences" section; no explicit scope confirmation by the knowledge admin is on record. If that listing is the confirmation, the sentence above puts A4 in `active/` on hold, not "not created" (for the knowledge admin to confirm and the active admin to record); STATUS.json still shows A4 as `proposed`, next `contract`. Proposed to the active admin and the main agent; the owner's question above is unchanged and still open. No reopen condition (a)–(d) is met by the facts merged since 2026-11-29 (F20, F21, MF1 and the OH1 v4 CE runs do not bear on them).
-- The unlinked lead (merge triage G3 F-7): the variant does not fail at MSE 0.02 and 0.025 at seed 5 (10.60 and 10.67 against 14.53 and 23.21). That may bear on A2, whose run ended without a mechanism.
-
-**Kept for whoever reopens it:**
+**Kept for task A4:**
 - the C6 table and its logs;
 - the four candidate causes;
 - the flop-count difference, which is partly a counting rule: `bso.py` line 192 charges 10(m³+n³)+4(m³+n³) per refresh, against `run_soap` lines 401–402.
-- **two more implementation differences, leads under reopen condition (a), not demonstrated causes** (code auditor 3, `$SCRATCH/hn_logs/held/code_auditor3/C11_v_at_refresh.md`; lines re-read by the closed admin c4, 2026-11-29, against `soap.py` md5 d90c23e2042f506e7f6919e286a5982f and `bso.py` md5 567a977ac9d93cb6a6525179399a6761):
+- **two more implementation differences, leads, not demonstrated causes** (code auditor 3, `$SCRATCH/hn_logs/held/code_auditor3/C11_v_at_refresh.md`; lines re-read by the closed admin c4, 2026-11-29, against `soap.py` md5 d90c23e2042f506e7f6919e286a5982f and `bso.py` md5 567a977ac9d93cb6a6525179399a6761):
   - **D1, v at a basis refresh.** Published SOAP re-sorts v along the new eigenvalue order but does not rotate it into the new basis (`soap.py` lines 412–414: `est_eig = diag(oᵀ m o)`, `exp_avg_sq.index_select(ind, sort_idx)`). `bso.py` carries v's diagonal into the new basis by `Ms[0] @ v @ Ms[1]` (lines 191–196). `oh1.py` follows published SOAP for its own diagonal states (λ, ς̂², ν̂²; `oh1.py` 114–124, md5 14479047…), so it inherits D1.
   - **D2, v at step 1.** `bso.py` starts v at g² and still divides by 1 − β₂^t (lines 273–276), so v̂ is about 20× too large at step 1 (β₂ = 0.95), with the excess decaying like β₂^t. Published SOAP starts v at zero and skips step 1.
-  - Both act early in training, where F14/F15 place SOAP's MSE stalls. Nothing shows that either causes the C6 differences. Testing one would need a single-switch run on published SOAP inside A2 (reopen condition (a)).
+  - Both act early in training, where F14/F15 place SOAP's MSE stalls. Nothing shows that either causes the C6 differences. Testing one would need a single-switch run on published SOAP inside A2.
 
-Code: `../bench/bso.py`. Task file: `../active/A4_variant_vs_published.md`.
+Code: `../bench/bso.py`.
+
+<a id="oh1"></a>
+## OH1. The full derived design: closed on the owner's decision (2026-12-13)
+
+**Scope:** task OH1 only; no research avenue. **Why closed:** the owner accepted the review group (prompt 64, "Yes, accept all 12"); task record reason: superseded by OH1v4 (done) and its successors.
+
+**Not done under its old settle condition:** the charter stage-3 placement against the best step, and accuracy per flop at 3 seeds on both losses. **What exists since:** OH1 v4 CE at seeds 5, 6, 7 (DF42: derived and fixed gain tie at the end, paired mean +0.0043, SE 0.0163); the MSE leg at seeds 5, 6 (DF39: paired arm 1 − arm 2 +7.029, preliminary); a reading at SOAP's flop total (DF56: stand-in, diagnostics charged, no claim on accuracy per flop). 3 further signed MSE runs (OH1v4MSE) await the owner's yes. Record: `../active/ON_HOLD_2026-11-28.md` #oh1.
+
+<a id="a3"></a>
+## A3. Why Adam is short of its line optimum on CE but not consistently on MSE: closed on the owner's decision (2026-12-13)
+
+**Scope:** task A3 only. **Why closed:** prompt 64, "Yes, accept all 12"; no why question tied to a decision (as P5). Stage 2a (line optima at the tuned rates) never ran. Revive only as a new task with a why question tied to a design decision (earlier trigger: `TRIGGERS_2026-12-01.md` §4). Record: `../active/A3_adam_vs_soap.md`.
+
+<a id="a6"></a>
+## A6. Re-measuring SOAP facts F2–F9 with seeds and logs: closed on the owner's decision (2026-12-13)
+
+**Scope:** task A6 only. **Why closed:** prompt 64, "Yes, accept all 12"; superseded: each consumer measures its own facts (F2/F8 A1-T-rootlin, F6/F7 OH4, F9 OH2, F5 OH1v4 and P7). The held consumers have not necessarily measured theirs. Record: `../active/A6_remeasure_soap_facts.md`.
+
+<a id="g1"></a>
+## DSCOUT, G1 and G2: closed on the owner's decision (2026-12-13)
+
+**Why closed:** the owner accepted the review group (prompt 66, "Sure, sounds good").
+- DSCOUT (design scout ranking candidates by predicted accuracy per flop): superseded by DERIV stage S4 for design choice; the fact-based ranking is kept as a reference.
+- G1, G2 (gate installs): swarm machinery, not optimizer work; no optimizer question is closed.
 
 `C1_bench_snapshot/` and `logs/` hold code and logs that the OH entries cite.
