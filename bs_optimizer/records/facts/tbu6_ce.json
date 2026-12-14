@@ -1,0 +1,62 @@
+{
+ "item": "tbu6_ce",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF84",
+   "values": [
+    {
+     "name": "delta_hat_k150",
+     "value": 0.01869968,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:29"
+    },
+    {
+     "name": "se_two_term_k150",
+     "value": 0.0017,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:29"
+    },
+    {
+     "name": "share_positive_k150",
+     "value": 1.0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:32"
+    },
+    {
+     "name": "pool_batch_z_k150",
+     "value": 0.02816835,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:29"
+    },
+    {
+     "name": "delta_hat_k500",
+     "value": 0.0003817989,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:33"
+    },
+    {
+     "name": "se_two_term_k500",
+     "value": 0.0003371,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:33"
+    },
+    {
+     "name": "share_positive_k500",
+     "value": 0.609375,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:36"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why the aux rate that is best over 600 steps (MF3, 0.16 on CE) is not Muon's one-step best along the aux part (DF70)",
+   "cover": "partial",
+   "task": "Tb.u6",
+   "uncovered": "Tb.u6 tested only batch noise, ruled out for the sign at state 150 and undecided at state 500. The link from a one-step scale to the end loss is untested: no theory statement reaches it, and the contract defers it with revive triggers T1-T5 under request R8.",
+   "opened": "Tb.u6.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-055337_Tb.u6_fact_79fe",
+ "head": "b9e257f6",
+ "time": "2026-12-14T06:20:38",
+ "task": "Tb.u6"
+}
