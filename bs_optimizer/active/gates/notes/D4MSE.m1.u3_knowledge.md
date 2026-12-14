@@ -31,3 +31,38 @@ M1. L25-L26, L37: A2's pooled gain is one value per tensor (20 tensors), not one
 - W3: on merge, DF93 open item (1) and the line of knowledge/designs/SUMMARY.md on it ("to be settled by more states or a larger D") stay open and should also say that no measurement is run now, with T1-T3. DF93 and DF80 do not say that "pooled" means per tensor; the knowledge role adds that to the facts.
 
 VERDICT: block
+
+## Second audit (dispatcher fork of the knowledge expert, job 20261214-110655_D4MSE.m1.u3_audit_cf8a)
+Submission: bs_optimizer/theory/inbox/D4MSE.m1.u3.md, contract_md5 3e8d4e30ecb14f284dacf666aca4df32 (md5sum checked). Job names HEAD 4410ae01; checkout HEAD at the audit d46ba3e6.
+
+QUOTE: bs_optimizer/theory/inbox/D4MSE.m1.u3.md | A2 takes g*_I per tensor, not solved jointly with s; A3 carries gains solved for c*, not for s_b,A3 (DF93 L6).
+
+## RULINGS (BEST_STEP, verbatim; the ones the submission touches)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+- Obeyed: Φ₁ is named a truncation and item 2 is stated as about Φ₁ only; nothing is claimed about training, the best step or R. See C2 for the k = 150 label.
+
+## First item, R-H0b: PARTLY_MEASURED (PASS)
+INDEX.md and ASSETS.md were read by the expert this fork holds; rows added since were searched at HEAD.
+- The margin on squared error with each arm at its own batch line scale: DF93 only (1 seed, undecided). No other seed, state set or D has it. DF98 is cross-entropy at SOAP's states, another loss and other arms' scales. D4.m1's cross-entropy own-scale arms are not run (node/done.txt L229 refused; no later D4.m1 arm run).
+- Products: own_mse_r1/results.json (md5 f024ffe71fc3bee904d8049193388246, recomputed) reused. Nothing new is made. No run.
+
+## The first audit's M1: fixed
+- A2 is now per-tensor pooled gains, 20 values. Recomputed from onestep_mse_r1/results.json (md5 c0e3bd460338d0a559290c92407219ec): every A2 batch has 20 gains at all four states, batch means 0.086 to 0.702. bench/d4_onestep.py L1214 (gI_loo, batches × tensors) as cited.
+- The family inclusion and "not of the two families" are gone; T2 reads the two targets' gain vectors, each at its own scale.
+
+## Row
+- R-H0b+ N/A (no estimator is built).
+- R-H2 PASS: ratios 0.23 / 0.08 / 0.28 match DF93 L37, "2.3 SE" at k = 500 matches, DF93 L6, L39, L43 hold what is cited, THEORY.md L408, L419, L564, L656 and D4MSE.m1 L87 as cited.
+- R-H11 PASS: "Preliminary, single-problem; squared error; 1 seed (5); three late states of one trajectory".
+- R-H12 PASS: results.json path and md5 named; no new number is produced.
+- R-H14 PASS: opened from difference 1 of records/facts/d4mse_own_s5.json; no move.
+- R-H15 N/A: two gain targets of one design; no difference between optimizers; no new bullet owed.
+- R-S1 PASS. R-S2 PASS: the margin is left open and neither target is closed or set as default.
+
+## Wording findings (do not block)
+- C1: item 2 takes gains common to the batches; the arms' gains are leave-one-batch-out per batch. The text says so in brackets; the algebra is about the family, not the arms as run.
+- C2: "positive beyond 2 SE at all four states" includes k = 150, where all 64 A3s batches and 31 A2s batches are "left R or unclassified" (DF93 scales table). Label it where merged.
+- C3: on merge, DF93 open item (1) and the DF93 line of knowledge/designs/SUMMARY.md ("to be settled by more states or a larger D") stay open and also say that no measurement is run now, with T1-T3. DF93 and DF80 do not say that "pooled" means one value per tensor; the knowledge role adds that to the facts.
+
+VERDICT: pass
