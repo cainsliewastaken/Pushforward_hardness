@@ -32,3 +32,29 @@ DECISION: how Tb's full-size ray fractions on CE are read: more CG iterations, o
 
 QUOTE: bs_optimizer/theory/inbox/Tb.u2.md | since a fraction against a ray whose decrease exceeds the loss compares with an object the loss cannot realise
 QUOTE: bs_optimizer/closed/SUMMARY.md | No stand-in called "best": `s_line`, the diagonal model's optimum and `lbmin` are stand-ins [F3, F6, F8].
+
+## Round 2: delta audit of the revision (closed fork, job 20261214-023809_Tb.u2_audit_ae49)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u2.md, contract_md5 5167eedba1f5c472b1bfee54f79e819d (md5sum checked, 77 lines). Not the author. No signature line: the verdict goes in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the contract)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1)
+- "Anything about more than one step or about the final loss." (§8)
+- Obeyed: unchanged; block-restricted order-1 rays at one state per loss, labelled stand-ins.
+
+## First item, R-H0c: NOT_DONE_BEFORE (pass), unchanged
+- Changes since the first round (diff d268284..HEAD): closed/INDEX.md unchanged; knowledge/INDEX.md adds DF66 (E9 projection distance, another question); bso_Tb/ holds smoke_ce and smoke_mse only, so Tb's full runs have not run. The run is still not a repeat.
+
+## Earlier finding M1: fixed
+- L52: the Delta_250 > loss trigger and its reason are gone; over_loss_<x>_<N> is a printed label that enters no rule; C3 decides from the change 500 to 1000 iterations alone, with a per-group rule when the groups differ. P3 (L59) is restated against that rule; L68 prints the label.
+
+## Row, on the revised contract as a whole
+- R-H0p PASS (closed row): no rule reads an order-1 Delta at s = 1 as a property of the real-loss fraction.
+- R-H1 PASS: L52's account of Tb's fraction matches bench/tb_split.py L31 and line_dir (L472 on), unchanged since the first round.
+- R-H3, R-H5, R-H11, R-H14 PASS as before; R-H4 N/A; R-H9 PASS (nothing moves to closed/).
+
+## Not blocking (carried, not applied in this revision)
+- N1, L16 and L52: decision (ii) would rest on 1 seed, state 150, N = 64, plain CG to k = 1000. Tb's revision should drop only the plain-CG reading and record the projected-tail or preconditioned solve (gap G2) as open, not closed.
+- N2, L75-L76: Lookups still cite neither P7i2 / DF5 nor D1's planned block-mu solves; one line each on what differs.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u2.md | Whether Δ_250 exceeds the loss on D is printed as a label (`over_loss_<x>_<N>`) and enters no rule
+QUOTE: bs_optimizer/closed/SUMMARY.md | No stand-in called "best": `s_line`, the diagonal model's optimum and `lbmin` are stand-ins [F3, F6, F8].
