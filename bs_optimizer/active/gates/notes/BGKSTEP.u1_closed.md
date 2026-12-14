@@ -33,3 +33,31 @@ QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u1.md | No several-step test past k = 1
 QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u1.md | There is no resolved difference for a run past k = 100 to explain.
 ROW: FAIL
 VERDICT: BLOCK
+
+## Audit of theory/inbox/BGKSTEP.u1.md, revision md5 7ea44bf5, closed row (closed dispatcher fork, job 20261214-062126_BGKSTEP.u1_audit_9897, 2026-12-14)
+RULES_AT: 04358232 (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/theory/inbox/BGKSTEP.u1.md md5 7ea44bf55e87b01b07436ca34b33f181 (md5sum checked)
+DECISION: whether a test of the arms' difference past k = 100 runs now or is held, per loss. Under the 8154b71f block: CE is now held, not closed.
+
+RULINGS: (BEST_STEP.md §1 and §8 lines the note touches)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1): obeyed; no run, no series object used.
+- "Anything about more than one step or about the final loss." (§8, not proved): obeyed; the logged differences are read as measurements, not as theory, and the premise section says so (R-H0p PASS).
+
+## R-H0c (has it been done before?): NOT_DONE_BEFORE, PASS
+closed/INDEX.md and SUMMARY.md read whole at this expert's making, R10, R14, R15, MSEgap:q2 and CR56 lines searched now. No several-step run or test of the derived-vs-fixed gain past k = 100 has been run, closed or held; R15 (on hold) is several steps of SOAP's own scale, a different question. done.txt has no bgprior_align_mse run and only the BGKSTEP smoke; bgkstep_mse_a12 is running (log 06:16) and has no outcome row, as the note says.
+
+## R-H9 (closing): PASS
+M1 of the 8154b71f audit is answered: CE past k = 100 is held open with R10 named and triggers C1–C3; MSE past k = 100 is held open with T1–T4. Nothing is closed as a research direction. C-R3's fired trigger is recorded, and the note states that BGKSTEP (to k = 100) does not by itself answer R10.
+
+## Other row items
+R-H14 PASS: a new item, no directory move. R-H5 PASS: Needed? and Lookups now carry R10, DF42, C-R3, OH5, MSEgap:q2 and CR56. R-H1 PASS: both gains named stand-ins; the excess ratio is defined. R-H3 N/A: no truncation. R-H4 PASS: no published optimizer. R-H11 PASS: preliminary, post hoc, one run per (seed, arm).
+Table and CE sign counts recomputed from the ten logged jsons (res[0].hl): they match (MSE seed 5 excess ratio at k = 300 gives 2.57 with floor 1.28 against the note's 2.58, rounding).
+
+## Wording (never blocks)
+W1. The holds need a closed/INDEX.md line (CE: R10 with C1–C3; MSE: T1–T4). That is the closed role's file, written when it merges this; "Done means" names only the note and the knowledge cover as the record.
+W2. The MSE bullet cites DF24's k = 300 and 500 readings but does not name msegap_B's sign turn between k = 100 and 300 (R14, REQUESTED; BGKSTEP says it is not covered). T1–T4 should be read as carrying it.
+
+QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u1.md | No several-step test past k = 100 has been run, and none is closed.
+QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u1.md | Result: **no run now, CE and MSE; both held with the triggers below.**
+ROW: PASS
+VERDICT: PASS
