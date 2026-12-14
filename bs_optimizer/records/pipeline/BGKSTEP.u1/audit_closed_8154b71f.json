@@ -1,0 +1,32 @@
+{
+ "task": "BGKSTEP.u1",
+ "contract_md5": "8154b71fa0e6ea6e0fe1cadd5ad325da",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:36",
+   "problem": "CE is closed ('no test', 'no resolved difference to explain', also L49) with no revive condition, and the recorded open question R10 (why the CE derived-minus-fixed end difference changes sign across seeds; knowledge/SUMMARY.md R10 REQUESTED, DF42 'Open') is not named. R10's trigger fired and its answer of record was BGKSTEP, which reads CE only to k = 100. The sign split forms after k = 100: seed 6 stays positive at all 50 logged points past k = 100, seed 5 is negative at 40 of 50 (one run per (seed, arm), preliminary). Name R10 and DF42's open line and hold the CE part past k = 100 with a revive trigger, e.g. a design contract whose decision depends on the CE gain past k = 100, or a resolved difference on another problem or with more seeds. 'No run now' stands.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:37",
+   "problem": "msegap_B's sign turn between k = 100 and 300 (DF24; R14, REQUESTED), which BGKSTEP says it does not cover, is not named in the MSE hold. Name it so that T1-T4 carry it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:43",
+   "problem": "T1 should reuse what exists at arm 1's k = 300: the saved bso_BESTGAIN/states_mse/state_k300.pt and the readings in DF2 (shared prior) and DF24 (own memories). Only arm 2's k = 300 state and reading are missing.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:49",
+   "problem": "The MSE hold needs a closed/INDEX.md line with T1-T4 (written by the closed role when it merges this). 'Done means' should record the hold there, not offer this note as the cover.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-060241_BGKSTEP.u1_audit_7776",
+ "head": "55806237",
+ "time": "2026-12-14T06:14:23",
+ "role": "closed"
+}
