@@ -1,0 +1,9 @@
+{
+ "item": "a4_ends_r2:C11",
+ "decision": "keep_closed",
+ "reason": "No second reopening; not a research closure. C11 is already reopened and carried by the owner-opened task A4. a4_ends_r2 (DF107; MSE preliminary, single problem) shows the variant below published SOAP on CE 0.04 at seeds 5, 6, 7, and an end-loss sign on MSE that depends on the seed. It measures no switch share and reads no cause, so it neither answers C11 nor contradicts the reopening's premise. The per-switch shares and per-step contrasts remain with A4 (a4_switch, a4_step_r2), and the three uncovered differences have opened tasks (A4.u1, A4.u2, A4.u3, all PROPOSED), so a new task would duplicate them. Check C11 again if A4 ends without a4_step_r2 and a4_switch, or if A4.u1-u3 are dropped unanswered.",
+ "job": "20261214-121749_NONE_closed_review_bcc4",
+ "head": "f660c081",
+ "time": "2026-12-14T12:21:46",
+ "task": "NONE"
+}
