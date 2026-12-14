@@ -1,0 +1,22 @@
+{
+ "task": "Tb.u2.u1.u1",
+ "contract_md5": "79df05e47012db32dc4e72789434a711",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u1.u1.md:18",
+   "problem": "The Result line says item 4 is a reading at (N = 64, k). This is narrower than the Reading rule at line 53, under which it also holds at N = 1024, k = 32, 64, 128. The knowledge record and index line should carry line 53's wording.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/closed/INDEX.md:40",
+   "problem": "Closed-role upkeep, not a fault of this contract: there is no line for Tb.u2.u1, whose cause was recorded open with revive triggers. One line should cover it and Tb.u2.u1.u1 (no test of its own; revive on T1 or T2).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-120833_Tb.u2.u1.u1_audit_fe68",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:17:55",
+ "role": "closed"
+}
