@@ -185,6 +185,7 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 | `$SCRATCH/hn_logs/bso_q1r1u1/s6/corners/s6_r*_k*.pt` (3 files) | per-sequence decreases on S of a1, a, b, a_v at the states DF68's run did not score; completes the 10 states with DF68's 7 corner files | MSE, seed 6, rate 0.025 call 77; rate 0.03 calls 37, 77 | q1r1u1_s6_gpu | DF91 |
 | `$SCRATCH/hn_logs/bso_q1r1u1/s6/split.json` (+ run.log, provenance.txt) | per state decreases and root-test bands; per call failing − fine δa1, h_P, h_info, h_scale with bootstrap SE | MSE, seed 6, rates 0.025/0.03, calls 22, 37, 52, 77, 97 | q1r1u1_s6_gpu | DF91 |
 | `$SCRATCH/hn_logs/bso_LSORD/mse/` (`lsord_mse.pt`, `lsord_mse.json`) | per state (k60…k500) and direction (u_c, u1): per-batch scales per arm, raw η_jvp, caps (top), ρ̂, and per-sequence F decreases D; E1 values, set overlaps; reads the MSEgap_B states; no new parameter state | MSE, seed 5, k = 60, 100, 300, 500; batches 71000–71063, F seed 71900 | lsord_mse | DF69 (re-read by DF74) |
+| `$SCRATCH/hn_logs/bso_LSORD/ce_r2/` (`lsord_ce.pt`, `lsord_ce.json`) | per state (k60, k100, k300), direction u_taken: per-batch scales per arm (jvp, L1–L8) under both caps and per-sequence F decreases; reads the BESTGAIN states_ce; no new parameter state | CE, seed 5, k = 60, 100 (arm 2), 300 (arm 1); 64 batches from seed 71000, F seed 71900 | lsord_ce_r2 | DF95 |
 
 ## Our designs, fact DF72 (made 2026-12-14)
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
