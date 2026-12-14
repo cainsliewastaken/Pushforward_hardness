@@ -587,3 +587,42 @@ VERDICT: PASS
 SCORED: d1_smoke_cpu_r27 | ends in `D1 SMOKE OK` (contract rev 2.7 L111) | `D1 SMOKE OK [SMOKE: not usable]`, exit 0, PROVENANCE UNCHANGED (node/d1_smoke_cpu_r27.log L43-L44) | held | check | code smoke on CPU at cut sizes: nothing measured is kept; PRED (1) and (2) are about d1_scale/d1_ehat and are not scored here
 
 SCORED: d1_repro_r27 | replay 150 → 160 max|diff| 0 (bitwise) at TF32 on, 90%; held if ≤ 1e-6 abs and `D1 REPRO OK`, missed otherwise or on `POOL MD5 MISMATCH` (contract rev 2.7 L113; theory tm5 rev 2.7 decision) | max|diff| 0 abs, rel 0; `POOL MD5 OK` 718b0b1b; `REPRO OK` on the lane (login13, A100-PCIE-40GB); `D1 REPRO OK`, `D1 OK`, exit 0, PROVENANCE UNCHANGED (node/d1_repro_r27.log L3, L8, L14-L17) | held | check | reproduction check only (seed 5, CE, 1 seed, preliminary): PRED (1) and (2) are about d1_scale/d1_ehat and are not scored here
+
+## Rev 2.8 (direct range projection), theory audit (dispatcher fork of the theory expert, job 20261214-043218_D1_audit_2f67, HEAD cff430e)
+Contract: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md, contract_md5 4d7d37ca93ec51b8629d46c81942b7fc (md5sum checked). Scored on the whole contract. No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding; non-blocking notes below)
+
+### RULINGS (BEST_STEP.md) touched
+L9 and L21 (the only cap is the edge of R; no damping, radius or fraction; no partial sum as a result), L22 (kernel at the end of the step: theta_k is a truncation, D1's objects are never called the best step), L191 (one step only). Obeyed. The 1e-10 residual bound and rank cut are parameters of the projection's arithmetic, not of the step.
+
+### Checked here
+- R-H0p PASS (whole contract): one-step readings of named stand-ins at saved states; rev 2.8 changes how P_range is computed, not which object; no cap option, no bar, no estimate called R.
+- Block projector [exact]: q, k, v, o, w1, w2 are all in mu, so every symmetry tangent lies in the block; the SVD of [mean | tangent] directions per block and pair gives the limit of the rounds (E9R round 1 and round 2; bench/e9r_rounds.py md5 36cef7cb, pair_columns and Limit read).
+- Full projector [exact]: the local constraint space is an orthogonal sum over disjoint tensors, so x = P_loc a - (P_loc a . t / |t|^2) t with t = P_loc theta_S projects onto the complement of span(local) + span(theta_S), the limit of the installed full rounds. For that x the installed nl_null vanishes (x . theta_S = 0 because x is in range(P_loc) and x . t = 0), so the stated residual check is the right one. theta_S is null only up to eps_LN, as stated; these solves gate nothing.
+- CG has no projector inside (bench/stepgap.py cg, L94-L121): projecting the right-hand side is the whole change, and in exact arithmetic the iterates stay in range(G).
+- Rule (1)'s path calls no projector (make_project is called only at bench/d1_scale.py L714-L715, readout (2)), so d1_scale_r27 keeping its label is right.
+
+### Row
+- R-H0 PASS. R-H00 PASS: decisions (1) and (2) are still open (DF70 has no eta* and no c^2).
+- R-H0a PARTLY_ANSWERED: THEORY.md 2.8 gives the object, Theorems 2.4 and 2.5 the order-1 scale and kept fraction for a given (g, G). Propositions 5.12b and 5.12c (merged since the last audit) are identities about a scheduled step and about one part of Muon's step; they give no eta*, s_A or c^2.
+- R-H1 PASS. R-H1b PASS on the contract text: the rev 2.8 code is not written (bench/d1_scale.py ac3bb8cf); the trace of the copied projector is owed at the code round (columns equal pair_columns, on the run's device, theta_S step, no rounds argument on a solved right-hand side).
+- R-H2, R-H2a PASS: residual bound and stop marker fail safe; more rounds is rejected on DF66's e_12/e_6 = 0.754. R-H2b N/A (no new run). R-H3 PASS. R-H6 PASS. R-H7 PASS: d1_repro_r28 precedes d1_scale_r27 and d1_ehat_r28.
+- R-H8 PASS, updated below. R-H11 PASS: 1 seed, CE, single problem, preliminary. R-H14 PASS: a revision on new evidence (DF66), no move.
+
+### Notes (WORDING, none blocks)
+1. L20 "range(G_mu) = the complement of null(G_D) ∩ span(mu)": P_inf removes the KNOWN symmetry nulls only. range(G_mu) lies inside the complement of their span; equality is not proved (THEORY.md 2.8 and Theorem 2.5; the code's H1 note says the same and the CG gate catches a failure). The "Range projection" section states the object correctly.
+2. Carried: the 1e-4 nat floor is labelled "[placeholder, no measured basis]" (THEORY.md 8(d)); a non-finite loss on this bench is arithmetic at every scale (Theorem 6.1 item 5).
+3. DF70 (committed after the draft) has s_A of Muon's step at theta_150 and theta_500, CE: 0.3522 and 0.5287. L70's "any ... s_A" is out of date (the knowledge and closed sections carry this).
+
+### Predictions (fact-based, 1 seed; written before d1_scale or d1_ehat has run)
+- d1_repro_r28: max|diff| 0 (bitwise), 95% (d1_repro_r27 held; rev 2.8 does not touch the replay).
+- DF70 changes the basis. [truncation: quadratic line model] R(eta) > 0.5 iff |eta - s_A| < |1 - s_A|/sqrt 2, so at s_A = 0.53 an arm counts above for eta in (0.20, 0.86); at theta_150 the measured s = 1 value is far from the quadratic one, so the interval is not used there. eta*_D is unmeasured.
+- Rule (1): (u) 35%, (b-mem) 30%, (c) 20%, (a) 10%, (b-op) 5% (replaces the numbers for 41ee190f/44052316). The proposer's late eta*_B band 1-4 reaching s_A: unlikely, since s_A is 0.53 at theta_500.
+- Rule (2): unchanged from tm4's: (same) 35%, (u2) 40%, (op-SOAP) 15%, (op-Mu) 10%.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md | so the target is the one rev 2.7 named; only its computation changes.
+QUOTE: bs_optimizer/theory/THEORY.md | The order-1 object is $-G^+P_{\rm range}m$: project onto ${\rm range}(G)$
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
