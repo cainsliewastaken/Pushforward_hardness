@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u1.u1.u2.u1",
+ "contract_md5": "5e78c616736e23fb6d1fcb9293020414",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:44",
+   "problem": "Reading 3 says '0.42 against MSE's value near 1' is not resolved at the 5 % level and that the CE 500 gain 0.005 says the same. The draft's own CE 500 range does not support this: with the aux part re-optimised the order-1 loss below D* is 4.8 % of D* at 0.920, 5.8 % at 0.976, 6.1 % at 0.989 and 6.3 % at 1. Overlapping ranges show only that a common value exists. The gain 0.005 is about the common multiplier 0.565, not about 1 (DF102 says 'common multiplier'). The sentence also sets the factor-scaled 0.42 against ranges in order-1 units (0.39). State instead that a common multiplier in 0.54 to 0.93 is within 5 % at both CE states and that a multiplier near 1 costs about 6 % of D* at CE 500; carry that wording into the THEORY.md and knowledge records.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:57",
+   "problem": "Scope omits that the multipliers are those of one batch's call (the run's pool batch). DF84: at state 150 the pool batch's aux-sign quantity is above the mean over 64 fresh batches (0.0282 against 0.0187), and at state 500 the sign holds only for the pool batch (share positive 0.609). The reading and the knowledge table should say 'one batch per state'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:45",
+   "problem": "'No SE of the difference is saved' holds for results.json only. Paired values from the saved F per-sequence losses: dec(d)-dec(d_mu) = -5.36e-4 se 3.69e-4 at state 500, so the conclusion stands. Reading 1's 'below 0' is likewise a point value: on F, with c_mumu from A, a_mu - c_mua is -5.6e-4 se 4.7e-4 (150) and -1.8e-4 se 1.2e-4 (500).",
+   "must": false
+  }
+ ],
+ "job": "20261214-114838_Tb.u1.u1.u2.u1_audit_f2be",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T12:01:32",
+ "role": "knowledge"
+}
