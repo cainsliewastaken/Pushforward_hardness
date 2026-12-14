@@ -397,3 +397,23 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | A comm
 2. WC_SCOPE includes gate_check.py, runq.sh and check_repro.sh, so another task's install of one of these during lsord_ce still gives exit 5. The contract asks for this.
 
 CODE: PASS
+
+## Range b61b151aee8a..069a4600f6ad, code expert fork, job 20261214-053853_NONE_bench_review_41f2
+Diff md5 d53bbcfda70f86144a1d67332f75dc25 (recomputed, matches). Two installs, four new files, no existing file changed: d5de7d7a (q1.r1 code_r02: bench/q1r1_vh.py 2fec0bf7, run_q1r1_vh.sh 7027d9bb, reviewed 2a8ec0c9) and 8504952e (RUN.u1 code_r01: bench/runu1_coeffs.py 5e31f814, run_runu1.sh 1fd1bf2d, reviewed e2d1ff74). The installed md5s equal the reviewed ones; contracts are 17ff9e68 (q1.r1) and 241859ed (RUN.u1), as in those reviews.
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_q1.r1.md | - h_v = −δ(a_v − a): the part of δa1 that would be absent if both runs used v_ex, at the line optima.
+QUOTE: bs_optimizer/theory/inbox/RUN.u1.md | - C3: every coefficient finite; `lsord_mse.pt` and state md5s as stated.
+
+### Checked
+- Contracts: the reader's h_v, delta a1, paired bootstrap (1000, seed 46000 + seed), pair and three-pair rules match q1.r1's Reading rule, and the record fields it reads are the ones q1r1_parts.py and q1r1u1_split.py write. runu1's identity terms, changed sets, deciding term, AGREE, thresholds, C1-C3 and metric keys match RUN.u1.
+- Refusals before any write: in both wrappers every wc_refuse and pin check precedes wc_begin, the first mkdir. The seed gate the reader calls is stdlib and writes nothing.
+- Non-finite values: the reader stops (INVESTIGATE, exit 7) on a non-finite decrease or a record mean that differs; runu1 stops (exit 8) on a non-finite coefficient, scale or decrease, and no readout is printed before every state's checks.
+- Run here (login CPU, output to a temp folder since removed, not a result): q1r1_vh.py smoke on the saved seed 6 files exit 0, CHECK seed 6 OK; runu1_coeffs.py CPU smoke exit 0, C3 finite. The wrappers were not run. No GPU.
+
+### Findings (none a must)
+1. run_q1r1_vh.sh L31: 'run' needs only the seeds' .done files and its output folder is one-shot. If q1r1_s5_gpu ends at its time limit, or a seed's run is refused, the reading made then has fewer counted steps (the contract's "otherwise not counted") and cannot be remade. Queue q1r1u1_s5_gpu before q1r1_vh_cpu in that case.
+2. run_q1r1_vh.sh L21: WC_CONTRACT is logged but wc_check_contract is not called (run_runu1.sh checks its contract md5).
+3. run_runu1.sh L19: GATE is not required by the wrapper; a hand launch with a repro log would run without the field gate. run_task.py launches are gated.
+
+CODE: PASS
