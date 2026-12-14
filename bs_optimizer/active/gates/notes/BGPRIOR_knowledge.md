@@ -32,3 +32,36 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.m
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | OH1 v4 arm 2's ARM line, unchanged (gain=const).
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+## Rev 5 at the HEAD md5, knowledge row (knowledge dispatcher fork, job 20261213-232437_BGPRIOR_audit_51f2)
+HEAD: a7868f7 (job's HEAD)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 1cd01fda2e5217accea5b70197d8bf1a
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+RULINGS: (those the knowledge items touch)
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: every reading is one step at a saved state; the path question carries no theory claim.
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set (at 0.999 ρ̂₃₂)", never "inside R".
+
+## R-H0b (first): PARTLY_MEASURED
+Searched knowledge/INDEX.md and knowledge/ASSETS.md whole; opened DF1, DF2, DF24, DF34; checked $SCRATCH/hn_logs/node/msegap_B_s5.log (L79–L92), bso_MSEgap_B/mse_s5_gapB_onestep/onestep.json and the BGKSTEP contract (file ...BGKSTEP-rev2.md, md5 8976d3887f86b2215f1ed28365424f72, its current text).
+- Reused correctly: the grids (DF1, DF2) and states (DF3, DF4). The five grid json md5s and the arm-2 CE and arm-1 MSE state md5s the contract cites match the files on disk.
+- Not measured: α on F, any fitted free-sign or same-sign span step, M4's contrasts at arm 2, a line optimum along u(0.1) at the shared prior over 8 batches.
+- M1 (must). Planned product not named. BGKSTEP arm A1 is "OH1 v4 arm 2's ARM line, unchanged (gain=const)" from θ_0, and bgkstep_mse_a12 runs it 100 steps and saves states at t = 10…100 (θ, m⁻, SOAP basis, λ̂; ASSETS planned row mse_a12). Part 3's bgprior_replay_mse_a2 (L95) replays the same MSE seed-5 arm-2 run to k = 100. The contract mentions the several-step task (L5) but not this product. Two contracts needing one product share one run: name it and reuse it, or state what it lacks (the BESTGAIN state keys bestgain_grid.py reads, the step convention, the capset pool, the order in which the two would run).
+- W1 (wording). L187 says no real-loss line optimum along a design direction is logged at these states "on either loss". For MSE, DF24 logs it at k = 100 and 300 (also 60, 500) along u1 (arm 1's ppool direction) and uc (fixed-gain shadow, own memory), one batch per state, 1024 pool. The planned readout still differs (u(0.1) at the shared prior, 8 batches), so the measurement stands; the sentence should cite DF24 and say what differs.
+- W2 (wording, R-H12). The reused grid numbers carry file md5s but not the fact ids or run commits (DF1 041337e, DF2 2b86be8).
+
+## Row
+- R-H0b+ PASS: no measured value in knowledge/ contradicts a quantity the design estimates; SCALE CHECK and U CHECK compare against the grid jsons.
+- R-H2 PASS: ρ̂ is a labelled estimate; no step is read as inside R.
+- R-H11 PASS: seed 5, one bench, 8 batches, labelled preliminary.
+- R-H12 PASS (W2).
+- R-H14 PASS: no directory move.
+- R-H15 PASS: SUMMARY's R14 bullet records the per-state part as COVERED: BGPRIOR.
+- R-S1 PASS. R-S2 FAIL, soft (W1).
+- Not a finding: the run logs every J, so it can also report the SE of J̄(0.1) at CE that DF1 lacks (active/inbox/2026-12-01_1301_theory-admin_followup-requests.md (4)).
+- Upkeep on the knowledge side: the ASSETS planned rows for BGPRIOR still name rev 4 and lack bgprior_align_mse_a2 and the line-optimum readout.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | No real-loss line optimum along a design direction is logged at any of these states, on either loss
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | OH1 v4 arm 2's ARM line, unchanged (gain=const).
+R-H0b: PARTLY_MEASURED
+ROW: FAIL
