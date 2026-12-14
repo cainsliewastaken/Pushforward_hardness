@@ -1,0 +1,49 @@
+{
+ "task": "q1.r1.u3.m1.m1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.m1.md",
+ "decision": {
+  "next": "what the next why on the failing run's short SOAP steps studies: the denominator against the current gradient, cancellation in the momentum, or small past gradients; if the windows disagree, no single cause is passed on",
+  "precision": "exact log split of |u_j|/lr_j per call; a factor carries a window (calls 41-60, 61-80, 81-96) if its failing-fine difference is below half the total; 1 seed",
+  "effort": "small",
+  "effort_why": "one new script; SOAP's state is rebuilt from saved gradients with no training or network pass; a few minutes on a login-node GPU",
+  "at": 4
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:322"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF101.md:18",
+    "bs_optimizer/knowledge/ASSETS.md:377",
+    "bs_optimizer/knowledge/ASSETS.md:270"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3m1m1_s6_gpu",
+   "command": "env YLOSS=mse YSEED=6 YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u q1r1u3m1m1_precond.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --states /pscratch/sd/c/cainslie/hn_logs/bso_q1r1/s6/states --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1m1/s6",
+   "minutes": 3,
+   "mem_mib": 2000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-114533_q1.r1.u3.m1.m1_draft_8ab0",
+ "head": "9e78bec5",
+ "time": "2026-12-14T12:07:24",
+ "role": "active"
+}
