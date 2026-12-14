@@ -1,0 +1,27 @@
+{
+ "task": "BGKSTEP.u2",
+ "contract_md5": "8528f44ea916e2711bdd957e81e270b6",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:19",
+   "problem": "R-H0c / R-H5: 'Nothing reads \u1e21 at BGKSTEP's states' is wrong, and the Needed? block and Lookups omit the work that does. BGKSTEP rev 6's signed, not yet run labels bgkstep_mse_read_a1 and _a2 (bench/bgk_read.py) read alpha_F = gbar_F . G~+ m- with a per-sequence SE at every saved state t = 10..100 of A1 and A2, on F = 2048 sequences. All six rows of Part 2 are among them. BGPRIOR rev 5's bgprior_align_mse(_a2) also plans alpha at A1 and A2 t = 100. Name them, then either drop Part 2 and apply the rows to alpha_F when those reads land, or state what the unweighted product and |gbar| add that alpha_F cannot, why that can change the decision, and order the run after those reads.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:54",
+   "problem": "R-H9: R2 (line 53, 'No memory change from this item') and R3 ('close with that') end DF88's recorded open difference on one seed and one state with no revive condition. R2 also leaves the roughly fourfold factor of part 1a untested. Hold the difference and name what would settle it (the planned alpha reads, a second seed, consecutive readings saved).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:20",
+   "problem": "Wording: CR56 is no longer on hold. records/closed/bgprior-align-CR56.json reopened it (drafted as CR56.r1, CE). The closed/INDEX.md row that still reads on hold is the closed role's to update.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-070037_BGKSTEP.u2_audit_b74a",
+ "head": "2762bfe0",
+ "time": "2026-12-14T07:08:52",
+ "role": "closed"
+}
