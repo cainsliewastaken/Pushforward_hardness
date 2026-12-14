@@ -1,0 +1,84 @@
+{
+ "task": "D4.m1.u1",
+ "contract": "bs_optimizer/theory/inbox/D4.m1.u1.md",
+ "decision": {
+  "next": "Which readings the next derived memory-gain design's estimator forms: per-tensor inner products in SOAP's basis only, one step-length reading (a Jacobian-vector product), a joint Gauss-Newton product over all tensors, and/or a reading of h",
+  "precision": "A factor of 2 in the gain at each of k = 150, 300, 500, 550",
+  "effort": "small",
+  "effort_why": "More scalars in the existing dump, one replay of about 8 minutes on the login GPU and one CPU reduction; no new method, Gram block, batch or state",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:378",
+    "bs_optimizer/theory/THEORY.md:381",
+    "bs_optimizer/theory/THEORY.md:429"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF67.md:24",
+    "bs_optimizer/knowledge/facts/DF63.md:28",
+    "bs_optimizer/knowledge/facts/DF63.md:30"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "d4m1u1_dump",
+   "command": "env YDEV=cuda YD4STAGE=onestep YD4DUMP=1 YD4IN=$SCRATCH/hn_logs/bso_D4/repro_r22 YOUT=$SCRATCH/hn_logs/bso_D4/dump_m1u1 YCONMD5=$(md5sum < ../active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | cut -c1-32) YD4A3=coupled ./run_d4.sh",
+   "minutes": 10,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "d4m1u1_split",
+   "command": "shifter --image=nersc/pytorch:26.01.01 python -u d4_gain_split.py $SCRATCH/hn_logs/bso_D4/dump_m1u1",
+   "minutes": 1,
+   "mem_mib": 2000,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.u1.md:53"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.u1.md:86"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.u1.md:55"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.u1.md:57"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.u1.md:84"
+  }
+ ],
+ "job": "20261214-025202_D4.m1.u1_revise_40a6",
+ "head": "001dca8",
+ "time": "2026-12-14T02:54:21",
+ "role": "theory"
+}
