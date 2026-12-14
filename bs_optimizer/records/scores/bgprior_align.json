@@ -1,0 +1,139 @@
+{
+ "run": "bgprior_align",
+ "predictions": [
+  {
+   "id": "alpha_a1_k100",
+   "quantity": "prior alignment alpha, CE a1 k=100",
+   "predicted": [
+    "-inf",
+    0
+   ],
+   "measured": -1.20842,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:46",
+   "hit": true
+  },
+  {
+   "id": "alpha_a1_k60",
+   "quantity": "prior alignment alpha, CE a1 k=60",
+   "predicted": [
+    "-inf",
+    0
+   ],
+   "measured": -0.556515,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:16",
+   "hit": true
+  },
+  {
+   "id": "alpha_a2_k60",
+   "quantity": "prior alignment alpha, CE a2 k=60",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": 0.121933,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:106",
+   "hit": true
+  },
+  {
+   "id": "alpha_a2_k100",
+   "quantity": "prior alignment alpha, CE a2 k=100",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": -0.133575,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:135",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Already covered by the held requests C-R5 (alpha of the prior on the batches that built it against F) and C-R6 (transported prior against carried), closed/INDEX.md CR56. They were held until bgprior_align exists, which it now does. Their read should include CE a2 k=60 and 100, where alpha changes sign (+0.12 to -0.13)."
+   }
+  },
+  {
+   "id": "ca_a1_k100",
+   "quantity": "median free-sign coefficient c_a over 8 batches, CE a1 k=100 (held on the median; c_a<0 on only 4/8 batches)",
+   "predicted": [
+    "-inf",
+    0
+   ],
+   "measured": -0.00055817,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:65",
+   "hit": true
+  },
+  {
+   "id": "dJ_free_same_a1_k100",
+   "quantity": "J(free) - J(same-sign) on F, CE a1 k=100",
+   "predicted": [
+    "-inf",
+    0
+   ],
+   "measured": 0.000349534,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:66",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Unresolved (SE 0.000318, 1.1 SE) and within delta_s 0.001757, so the contract's verdict at this state is (a) and no decision changes. free <= same-sign is exact on the xsep fitting model, not on F. Reading the sign on F as fit noise is untested."
+   }
+  },
+  {
+   "id": "dJ_same_family_a1_k100",
+   "quantity": "J(same-sign) - J(design family) on F, CE a1 k=100",
+   "predicted": [
+    "-inf",
+    0
+   ],
+   "measured": -0.00108538,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:68",
+   "hit": true
+  },
+  {
+   "id": "d01_05_a2_k60",
+   "quantity": "J(g=0.1) - J(g=0.5), CE a2 k=60",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": 0.0143968,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:129",
+   "hit": true
+  },
+  {
+   "id": "d01_05_a2_k100",
+   "quantity": "J(g=0.1) - J(g=0.5), CE a2 k=100",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": 0.0115195,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:158",
+   "hit": true
+  },
+  {
+   "id": "d01_10_a2_k60",
+   "quantity": "J(g=0.1) - J(g=1.0), CE a2 k=60",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": 0.0139941,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:130",
+   "hit": true
+  },
+  {
+   "id": "d01_10_a2_k100",
+   "quantity": "J(g=0.1) - J(g=1.0), CE a2 k=100",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": 0.0120972,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align.log:159",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-054125_BGPRIOR_score_judgement_6cb6",
+ "head": "ab317e5c",
+ "time": "2026-12-14T05:51:49",
+ "task": "BGPRIOR"
+}
