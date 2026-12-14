@@ -146,3 +146,41 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_P7i2.md | The k = 400 reading has no
 DECISION: what theory/THEORY.md §5.14(e) carries for the row "value of an operator lag L" (now open), and so whether the next operator-class candidate may reuse an operator of age L = 5 or 10; and whether P7 comes off hold.
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+## Contract active/inbox/2026-12-14_P7i2.md (closed row), revision "closed from saved output", 2026-12-14, md5 3dfcbaa937eabfc0fa1ad187d702808d
+Job 20261214-050422_P7i2_audit_b06f (fork of the closed expert), HEAD 2100031. Whole contract read; diff against md5 c05bfb43 (2182995 to 7d812d4) read.
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_P7i2.md md5 3dfcbaa937eabfc0fa1ad187d702808d
+
+RULINGS: (the BEST_STEP §0–§1 rulings and §8 non-result this contract touches)
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L22: - Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed. L21: δ = τ·λ_max and the projection rounds are labelled truncations of a stand-in solve. L22: u_L is a lagged stand-in. L191: one state, one step.
+
+### R-H0p (whole contract): PASS
+No theory object is a design choice, no optimizer is a bar, ê(L) is a named stand-in readout, 0.2 decides nothing. The Result claims no limit and no bound from the 200-round values.
+
+### Already tried (R-H0c first): NOT_DONE_BEFORE
+- The revision runs nothing and builds nothing. The one run of this question is its own p7i2_solve_k400_t6 (done.txt, exit=5; DF72), with no ê(L) read at any lag; no closed/ entry holds the reading.
+- The open reading goes to P7i2.m1 (direct projection from this run's saved vectors; notes P7i2.m1_closed/theory/knowledge/code). One product, one run. A rerun of the same ladder would repeat DF72.
+
+### Row
+- R-H9: PASS. Not a closure: "the §5.14(e) lag row stays [open] from this task", with a named live follow-up (P7i2.m1) and theory's MISS-ROUTED. The pre-written branch whose wording claimed more than the run shows (W1 of the previous section) is stated not to apply.
+- R-H14: PASS. STATUS.json P7i2 history holds its first record only; no move back to a directory.
+- R-H5: PASS. Needed? and Lookups present; DF72 and DF5 cited for what they hold (see W2).
+- R-H1: PASS. G, ḡ, u_L, d keep their stand-in and truncation labels.
+- R-H3: PASS. δ, tol, caps, rounds stated.
+- R-H4: N/A. No optimizer comparison.
+- R-H11: PASS. "1 seed, 1 state, preliminary" (reading rule; DF72).
+
+### Findings (all WORDING; none blocks)
+- W1 (R-H9, follow-up; the closed role's own upkeep): when P7i2 goes DONE, P7's revive condition in closed/INDEX.md fires with no ê(L). The P7 row is then edited in the same commit as the state change: DF72 read no ê(L), the reading is P7i2.m1's, L = 10 stays the interim fallback (not derived), and what remains to settle P7's item 2 is that reading.
+- W2 (R-H5): Lookups still reads as before the run: "Facts and assets" omits DF72 and DF27; "Produces" lists `…_t3`, which is withdrawn; "Tried before" omits p7i2_solve_k400_t6 itself.
+- W3: "Code change" and the first two Verification bullets still read as owed work; mark them superseded, as the third bullet is.
+- W4 (follow-up of a gap): "Lag of SOAP's own Kronecker statistics ... if ê(L) here is small" now hangs on P7i2.m1's ê(L); P7i2.m1's scoring carries that condition (its Left open lists the gap without it).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7i2.md | the §5.14(e) lag row stays [open] from this task
+QUOTE: bs_optimizer/active/inbox/2026-12-14_P7i2.md | P7 keeps L = 10 as its interim fallback, labelled not derived, until P7i2.m1 reads
+DECISION: what theory/THEORY.md §5.14(e) carries for the row "value of an operator lag L" (now open), and so whether the next operator-class candidate may reuse an operator of age L = 5 or 10; and whether P7 comes off hold.
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
