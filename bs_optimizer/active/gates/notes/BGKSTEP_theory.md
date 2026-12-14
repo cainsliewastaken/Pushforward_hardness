@@ -337,3 +337,41 @@ Objects: the design's own one-step rules; R enters only through the labelled cap
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
 VERDICT: BLOCK (M8 STRUCTURAL)
+
+## Rev 5 audit (theory expert, dispatcher fork; job 20261214-020303_BGKSTEP_audit_8797, HEAD 23f3a64)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 55ef2ec739538258f8c085840047cfff (md5sum checked; diffed against the rev 4 text at d2368fa, md5 8976d388)
+contract_md5=55ef2ec739538258f8c085840047cfff
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | The selection-to-F gap is a readout that decides nothing; its consequence is read on F by (iii) and row 4.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | A replay or check failure (cause 1):** a code fault; it is named and fixed before any other row is read.
+
+### RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9 "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: cap-set labelled, never "inside R".
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the order-1 fits choose steps and are labelled; decisions read real-loss contrasts on F.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed.
+- §8 L191 "Anything about more than one step or about the final loss." Obeyed: trajectories are fact-based; a path outcome goes to theory as new mathematics.
+
+### Delta on the rev 4 audit
+- M8 met, as the minimal fix: row 1 reads only a replay or check failure; (iv) keeps its alpha clause only; the selection-to-F gap is a readout (contract L119, L124). Keys, PREDICT lines, arms and runs unchanged.
+- A winner's curse in g†_t is still read per step: g† is selected on xsep and scored on F, so (iii) and row 4 see it before any path reading.
+- THEORY.md changed since rev 4's audit (bb998bf: new §5.14, §10.2 replaced). The contract cites neither and makes no per-flop decision. No bearing.
+
+### R-H0p on the whole contract
+Objects are the design's own one-step rules; R enters only through the labelled cap estimate; ĝ and g†_t keep their names apart from the best gain; no published optimizer is run or ranked; no forecast from early training; end losses are fact-based; per-step readings come before the path reading, per loss; the runs in parallel with BGPRIOR follow the owner's ruling. Every recordable row names a next step (R-H00): rows 2-5 an item, row 6 owner and theory, row 7 seed 6, row 1 a code fix. PASS.
+
+### Before any run: scoring of the modal rows (mark rule, owed item (1))
+Row 1 is now only a code fault, so it is not a scored outcome. "Per-step" for the pattern score is rows 2-5 (contract L129 says 1-5). If row 1 holds, the fault is fixed, the runs are redone, and the row recorded then is scored. Probabilities unchanged: MSE path 45%, CE per-step 50%.
+
+### Non-blocking (no revision needed for these)
+- W16: L129 "rows 1-5" should read "rows 2-5" (as above).
+- Still open from rev 4: W11 (print the gain-range counts beside a path outcome), W12 (print window counts for (ii) and (iv)), W13 (se_d_A4_A1_t100), W14 (citations; "never login05" at L271 is superseded), W15 (flops in the RUN NOTE). W8 is for the code round.
+
+### Row
+- R-H0p PASS.
+- R-H0 PASS (Decision, Needed?, Lookups present).
+- R-H0a PARTLY_ANSWERED: THEORY.md Theorem 4.10(2) and Lemma 4.1(2) give the one-step order-1 statements; real-loss contrasts at the arms' states and the trajectories are measurements.
+- R-H00 PASS. R-H1 PASS. R-H1b N/A until the code round (code items (a)-(j), W8).
+- R-H2 PASS. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (predictions in this note, before any run; walls given; W15). R-H11 PASS (seed 5, preliminary). R-H14 PASS (rev 5 answers M8 with new content).
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
+VERDICT: PASS
