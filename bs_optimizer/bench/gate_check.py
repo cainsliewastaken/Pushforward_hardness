@@ -1240,7 +1240,8 @@ def check(gid, label, argv, mode="gpu"):
                 quotes.append((m.group(1), norm(m.group(2))))
         # v5.1: today's notes also quote held/ proposals ($SCRATCH paths) and files outside the role's set; those lines
         # are ignored (warning).  A quote of an in-set repo file counts only if committed and found; if it is not found
-        # (or the file is not committed) the note is refused.  At least one counted quote per note.
+        # (or the file is not committed) the note is refused, except rev7: a file once committed and since removed, when a
+        # later quote of the note counts.  At least one counted quote per note.
         # rev6 (c): only the LATEST column-0 QUOTE line per quoted file binds; an earlier QUOTE of the same file is superseded
         # (checked for a warning only, never refuses).
         keep = []
@@ -1258,7 +1259,7 @@ def check(gid, label, argv, mode="gpu"):
                 WARN.append("%s: quote of %s ignored (outside the repo or the %s role's set)" % (tag, qf[:80], role)); continue
             qtext, e = head_read(qf)   # rev6 (a): the quoted file as committed at HEAD
             if e:
-                if "not committed at HEAD" in e:
+                if "not committed at HEAD" in e and git("--literal-pathspecs", "rev-list", "-1", "HEAD", "--", qf)[1].strip():   # removed, not never committed (review K11)
                     gone.append((qi_, qf, e)); continue
                 bad.append("%s: quote file %r: %s" % (tag, qf, e)); continue
             if len(qt) < MIN_QUOTE or qt not in norm(qtext):
