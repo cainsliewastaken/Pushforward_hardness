@@ -39,3 +39,32 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | R-H0c closed: not_tried. 
 VERDICT: PASS (no must finding; W1–W5 wording)
 R-H0c: not_tried
 ROW: PASS
+
+## Delta audit of the revision (dispatcher fork of the closed expert, job 20261214-020138_D4MSE_audit_f5e7)
+Contract: bs_optimizer/active/inbox/2026-12-14_D4MSE.md, contract_md5 e874aed5744d1fb83df47206db159cff (md5sum checked), HEAD 813782e. Read: the whole contract and its diff from 9124f99 (md5 5c07cdcc). No signature line: the verdict goes in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md, the ones the contract touches)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §1: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: order 1, R dropped, kernel at θ_k and the MINRES truncation are labelled (Object block); one step; the label block claims nothing about training, the best step or R.
+
+### First item, R-H0c: not tried (PASS)
+- Still not tried. closed/INDEX.md's new line since the first audit, CR56 (alignment of the carried prior at BGPRIOR's states, on hold), is another question. OH5 (L20) unchanged and not claimed.
+- No saved state of published SOAP on MSE at rate 0.015: the MSE state files listed in knowledge/ASSETS.md are on OH1 v4 arm trajectories, so the replay duplicates no product. E6S reads r and s' at those states, not the weighted target.
+- theory/THEORY.md §5.14 (merged bb998bf, after the first audit) does not settle it: (e) leaves the value of the target and the heterogeneity of χ under W open.
+
+### Row
+- The first audit's W1–W5 are applied: M-c "not closed" (W1); the h-large branch waits on D4.m1's arms (W2); C-R7, DF22 and E28 cited with why published SOAP's states replace BESTGAIN's (W3); stuck-loop line, assets reused and produced, "Tried before" (W4); YD4DUMP=1 and D4.u2 (W5).
+- R-H0p PASS on the whole contract: arms are gain targets at one step against a fixed 0.1 reference; no outcome reads R, the best step or training; the h-large branch sets no target from a contrast that mixes two terms (Theorem 4.13(3)).
+- Needed? R-H0a–c PASS. R-H9 N/A (nothing moves to closed/). R-H14 PASS (new task; no directory move). R-H5 PASS. R-H1 PASS (D4 rev 2.8's arms; MSE differences listed 1–10). R-H3 PASS. R-H4 PASS (unchanged: published SOAP, F1c's rate). R-H11 PASS (1 seed, preliminary, labelled).
+
+### Findings (wording; none blocks)
+- D1, Decision and outcome bullet "h not large, 5W ~ pooled": theory/THEORY.md §5.14(d)2 names the target as the maximiser of Theorem 4.13(2) and the pooled g*_I as a stand-in. Cite it and call the pooled default a stand-in.
+- D2, header: C-R7 is marked OWED (closed/TRIGGERS_2026-12-01.md L179). This task carries only its MSE, SOAP-operator part; the G̃ = G and diagonal Adam readings stay owed, so the active admin's follow-up entry for C-R7 should say which parts remain.
+
+DECISION: the memory gain target of the next derived design on squared error: pooled tr P/tr S (a stand-in) or the curvature-weighted target at SOAP's operator
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | R-H0c closed: not_tried. The D4 contract held this leg ("MSE after MSEgap"); MSEgap is DONE.
+VERDICT: PASS (no must finding; D1, D2 wording)
+R-H0c: not_tried
+ROW: PASS
