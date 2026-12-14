@@ -144,3 +144,45 @@ The check that fired is not a new measurement. BGPRIOR's grid read the same two 
 So the CE per-step leg of R23 is still unmeasured, and a rerun needs E1's CE bound set to the const-arm level on the a2 states.
 
 NOT-A-RESULT: lsord_ce | exit 8 at check E1 k=60 before any arm (CE U check rel 6.21e-06 over the 1e-6 bound); nothing measured; the CE per-step order comparison is still owed
+
+# LSORD rev 4: knowledge audit (knowledge role, dispatcher fork, job 20261214-062126_LSORD_audit_583a)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 d43fa9a79492990560590bb6ef2489f7
+HEAD: 51a64b80 at reading (the job named 04358232)
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: every order is called a truncation and a design choice of the scale rule (L8).
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: one step is read, nothing about end loss.
+
+## First item, R-H0b: MEASURED (the MSE leg; the only thing this revision decides)
+Searched: knowledge/INDEX.md and knowledge/ASSETS.md (whole at load; LSORD rows since), DF69, DF79, records/facts/lsord_ce.json.
+DF69 holds the verdict the revision records; it cites it and runs nothing. No product is made. CE is not measured (lsord_ce stopped at E1) and is handed to LSORD.u3; nothing about CE is decided.
+
+## Numbers checked
+Matching: DF69.md L6 (keep order 1); md5 9a972385 and be6b7aff of the two saved files (md5sum); E1 6.21e-06 with eta_star rel 0 and exit 8 (node/lsord_ce.log); 6.23e-06 / 3.06e-06 at DF79.md L16 with its cause labelled an estimate; DF69's exit 5 account; closed/INDEX.md L16 (OH1) and L37 (LSORD.u1).
+
+## Findings
+**M1 (must). The contract has no Lookups section (R-H5; WORKER_GUIDE section 4; AUDIT_RUBRIC R-H5: "a contract without it is a FAIL").**
+Rev 3 had one; rev 4 dropped it, and the revision record holds only decision and needed fields. Missing: theory relied on, facts used with labels (DF69, DF79), assets (bso_LSORD/mse/ reused, none produced), tried before, movement history.
+Fix: add the section, four lines. No number, rule or decision changes.
+
+## Wording (non-blocking)
+W1. L17 cites THEORY.md L708 and L922: Proposition 5.13 is at L709 and the O4-a row at L923 now. Cite by id.
+W2. L14 and L28: add that the verdict is from one synthetic problem (single-problem), beside 1 seed, preliminary.
+W3. Knowledge's own: SUMMARY.md R23 bullet still names lsord_ce as the CE per-step leg; it is now LSORD.u3 (lsord_ce_r2).
+
+## Row
+R-H0b+: N/A. No run, no new estimate.
+R-H2: PASS. The MSE verdict is DF69's, under caps it labels estimates in rev 3 and DF69.
+R-H11: PASS. "4 states, 1 seed, preliminary", stand-in states.
+R-H12: PASS. Run output, md5s and fact named; DF69 carries the commit 13edff0.
+R-H14: PASS. Rev 4 follows a new run outcome (lsord_ce exit 8); no loop.
+R-H15: PASS. No new optimizer difference; R23 (a) CE stays owed (LSORD.u3), R23 (b) stays REQUESTED.
+R-S1: PASS. "Mode" is not used.
+R-S2: PASS. One step only; CE left open; R23 (a) stated open.
+R-H0p on this row: PASS. No order is called the best step, no reference is a bar, no cap is removed.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | MEASURED on squared error (`knowledge/facts/DF69.md:6`, from `lsord_mse`)
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | It is not rerun.
+R-H0b: MEASURED
+ROW: PASS
+VERDICT: BLOCK (M1: no Lookups section)
