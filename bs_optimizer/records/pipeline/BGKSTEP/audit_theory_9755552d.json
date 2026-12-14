@@ -1,0 +1,31 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "9755552db1c69cc1094e5f73c7f4039a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:138",
+   "problem": "M7 (R-H00, R-H0p): row 1 (artifact) holds on '\u03b1 uphill' and is read before the sign, gain-range and gain rows. An uphill carried prior is the sign row's case, not an estimator or readout fault, and DF1 already shows the prior uphill at A2's CE states t=60 and 100, so CE would very likely record 'artifact' with no next item and mask rows 2-4. Fix: row 1 reads 'a resolved selection gap at more readouts than condition (iv) allows, or a replay failure'; add after row 4: 'per-step, carried prior: \u03b1 on F resolved < 0 at more than 1 window readout at A2's or A3's states and rows 2-4 do not hold; next item: the prior's form (D6, D4); one-step targets stay valid'. Condition (iv) keeps its \u03b1 clause.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/bench/bestgain_grid.py:220",
+   "problem": "W8: design() is nested inside a function, so bgk_read.py cannot import it as the contract says; the code round must reproduce it, and the readout check should test the copy (\u03b7\u0302* and \u03c1\u030232 with the MSE pool cap set included).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:138",
+   "problem": "W9: n_selgap_pos_A2 and n_alpha_neg_A3 are read by condition (iv) and row 1 but are not in the list of printed keys.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:150",
+   "problem": "W10: the MSE bullet has the sign row read A1's, A2's and A3's states while row 2 says A2's or A3's; state that A1's is a readout.",
+   "must": false
+  }
+ ],
+ "job": "20261214-003340_BGKSTEP_audit_c8cc",
+ "head": "b6a3321",
+ "time": "2026-12-14T00:36:56",
+ "role": "theory"
+}
