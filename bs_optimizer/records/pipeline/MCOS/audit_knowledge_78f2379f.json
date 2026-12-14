@@ -1,0 +1,21 @@
+{
+ "task": "MCOS",
+ "contract_md5": "78f2379f771493a24b1d2fd4dc3eb61a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:19",
+   "problem": "R-H0b: DF21 is not cited. It holds |g_D| 0.1572, |m-| 0.07717, cos(m-,g_D) -0.1229 and a half-split noise reading at theta_150 of published SOAP on the same D, while the contract says only the cosine is measured and at L53 repeats F22's reading that |m| is about 20 times |g|, which these norms contradict.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:39",
+   "problem": "R-H0b+/R-H2: Q = |m|^2 - c^2/S drops the part of m - g along g. On DF21's numbers (auditor's rough arithmetic on m-, one half split) V/Q is about 1.1 (noise) while V/|m- - g|^2 is about 0.21 (old gradients, under the 0.25 line). Print the unbiased |m - g|^2 = |m|^2 - 2c + S and decide on V against it, or justify from theory leaving out the along-g part; compare with F4's 0.20.",
+   "must": true
+  }
+ ],
+ "job": "20261213-235657_MCOS_audit_903d",
+ "head": "491832e",
+ "time": "2026-12-14T00:02:28",
+ "role": "knowledge"
+}
