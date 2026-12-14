@@ -1,0 +1,55 @@
+{
+ "item": "p7i2m1_dproj",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF100",
+   "values": [
+    {
+     "name": "ehat_L5_direct",
+     "value": 0.293842,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2.m1/dproj/solve.log:77"
+    },
+    {
+     "name": "ehat_L10_direct",
+     "value": 0.706583,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2.m1/dproj/solve.log:78"
+    },
+    {
+     "name": "ehat_L30_direct_unchecked",
+     "value": 0.938918,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2.m1/dproj/solve.log:79"
+    },
+    {
+     "name": "abs_ehat_a_minus_ehat_b_L10",
+     "value": 3.89424e-06,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2.m1/dproj/solve.log:80"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why do the 6-round lag errors at L = 5, 10 differ between CE theta_400 (0.688 / 0.887) and theta_500 (0.125 / 0.555), and what is the direct-projection e-hat at theta_500?",
+   "cover": "full",
+   "task": "P7i2.u2",
+   "uncovered": ""
+  },
+  {
+   "question": "What sets the size of the lag error and its growth with the lag (0.294 at L = 5, 0.707 at L = 10 at theta_400)?",
+   "cover": "partial",
+   "task": "P7i2.m1.m1",
+   "uncovered": "P7i2.m1.m1 (drafted) shows that no function of the operator drift acting on d, or of its norm, gives e-hat(L). Which tensors carry the lag loss at this state is not computed; the draft holds it until a signed design contract reuses a lagged operator and chooses which tensors to refresh.",
+   "opened": "P7i2.m1.m1.u1"
+  }
+ ],
+ "bears_on_closed": [
+  "P7"
+ ],
+ "job": "20261214-081317_P7i2.m1_fact_9573",
+ "head": "b0ae430e",
+ "time": "2026-12-14T11:29:14",
+ "task": "P7i2.m1"
+}
