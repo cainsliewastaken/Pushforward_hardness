@@ -174,3 +174,31 @@ R-H0c: NOT_DONE_BEFORE
 SIGN gate=S5COMMON role=closed rule=R-H0c verdict=NOT_DONE_BEFORE by=closed_admin:cm contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0c
 ROW: PASS
 SIGN gate=S5COMMON role=closed rule=ROW verdict=PASS by=closed_admin:cm contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0p,R-H9,R-H14,R-H5,R-H1,R-H3,R-H4,R-H11
+
+## Rev 1.5 audit (closed row), 2026-12-14, contract md5 d5fd9c9c6979a74acd9e94b4f712de57 (closed expert fork, job 20261214-025937_S5COMMON_audit_091d, HEAD ac982db)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md md5 d5fd9c9c6979a74acd9e94b4f712de57
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed: caps are labelled root-test estimates (contract L23), no fraction or damping as an input beyond the labelled 0.999 guard; every row is one step, not training per flop (L56).
+
+First item, R-H0c: NOT_DONE_BEFORE. closed/INDEX.md read whole: no closed, held or retired line ran a per-flop pair test on common states. DSCOUT (L29, cited at contract L18) ranked from facts without runs; C9 (L13) closed only the root-test stability task, not the root test as a cap estimate, so the K = 32 to K = 24 change for D3 is outside it. done.txt: s5c_readout13_ce_s5 exit=6 twice, no readout result, so the readout is not a repeat; the replay states are reused, not rerun.
+
+R-H0p (whole contract): PASS for this row. No theory object is made an option (one cap rule, all ranked candidates capped); S is a reference point (L9, L13); a non-settled pair is recorded unsettled and drops no candidate (L56).
+R-H9: PASS. Nothing is closed; D4 is unranked, not dropped.
+R-H14: PASS. No state move; new content (cap rule, run labels, re-read after BESTGAIN).
+R-H5: FAIL. The contract has no Lookups section (WORKER_GUIDE section 4). L3 reads only what is "named unchanged" in rev 1.4, and Lookups is not named; CHANGES L59 says "lookups point to theory/THEORY.md" but none is written. So theory relied on, facts used, assets reused and produced, tried-before and movement history are not stated for rev 1.5. Rev 1.4's section predates DF63, DF64 and DF67, which were measured on these four states. Required: add the section (short), with those facts, the reused states (knowledge/ASSETS.md L60), the products of s5c_readout15_ce_s5 and their paths, closed/INDEX.md lines consulted, stuck loop no.
+R-H1: PASS. D3 at rho_24 is stated as a change from its signed cap (L23), and rho_32 is logged as a record.
+R-H3: PASS. K is named (24; 32 as record).
+R-H4: PASS. S is published SOAP at its tuned rate 0.025; one count rule for C_i (table L27-L32).
+R-H11: PASS. L56 carries 1 seed, CE only, single problem, 4 states, one step, preliminary.
+
+Finding 2 (non-blocking; knowledge's area also). L12 releases P1 and P2 on BESTGAIN's OH1 v4 readings and says of D6's gain that "a better gain is not excluded". On these four states more is already measured: DF67 puts the best uniform order-1 gain at 0.329 / 0.348 / 0.426 / 0.501 (oracle, SOAP's scale) against one-block pooled 0.207 / 0.131 / 0.087 / 0.067, and DF63's real-loss A1 - A0 has the pooled gain behind fixed 0.1 at k = 500 and 550. D6's shadow ppool gain is a different estimator (DF8 medians 0.161, 0.156, 0.102, 0.095), also far below those best uniform values. The release itself stands (BESTGAIN has reported, rev 1.4's condition), but the D6 label should cite DF67/DF63, so that a pair settled against a D6 arm is read as a statement at that gain, not about D6's step rule.
+
+ROW: BLOCK
+VERDICT: BLOCK
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | This file is the contract. What is named "unchanged" below is read in rev 1.4; everything changed is written here.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | BESTGAIN read it on OH1 v4 states, not on these; its CE per-step best g is censored at 1, so a better gain is not excluded
