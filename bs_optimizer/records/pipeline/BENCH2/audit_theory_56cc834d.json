@@ -1,0 +1,17 @@
+{
+ "task": "BENCH2",
+ "contract_md5": "56cc834dcc6d7c9dcd64d3b776a5f259",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:46",
+   "problem": "75 lines is called an upper count, but sweepB2_pool.py allows about 140 (SOAP and Adam 21 each; Muon about 100 with 3 extensions per axis and a second round). At the 60-min routing limit a maximal sweep would need about 110 min, the B2_TALL default. The stage-2 revision should call 25 lines per optimizer a sizing count and state B2_TALL or the deadline rule.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-022702_BENCH2_audit_f78c",
+ "head": "f0458da",
+ "time": "2026-12-14T02:30:50",
+ "role": "theory"
+}
