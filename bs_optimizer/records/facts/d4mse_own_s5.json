@@ -1,0 +1,61 @@
+{
+ "item": "d4mse_own_s5",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF93",
+   "values": [
+    {
+     "name": "A2s_dec_k500",
+     "value": "0.0688041 (SE 0.00347)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:52"
+    },
+    {
+     "name": "A3s_minus_A2s_k150",
+     "value": "0.121003 (SE 0.00941)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:34"
+    },
+    {
+     "name": "A3s_minus_A2s_k300",
+     "value": "0.0629059 (SE 0.00496)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:44"
+    },
+    {
+     "name": "A3s_minus_A2s_k500",
+     "value": "0.00539478 (SE 0.00238)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:54"
+    },
+    {
+     "name": "A3s_minus_A2s_k550",
+     "value": "0.00557038 (SE 0.000661)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:64"
+    },
+    {
+     "name": "rule_outcome",
+     "value": "undecided (0 '5W ahead', 0 'not ahead', of 3)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:69"
+    }
+   ]
+  }
+ ],
+ "differences": [
+  {
+   "question": "On squared error, with each arm at its own batch line scale, does the loss-weighted gain's lead over the pooled gain exceed 20% of the pooled arm's decrease? It is 0.23, 0.08 and 0.28 of that decrease at k = 300, 500, 550, and the rule is indeterminate at all three.",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Undecided on 1 seed, one trajectory and D of 1024; the contract (D4MSE.m1 L61) names more states or a larger D as what would settle it and opens no follow-up itself. The weighted arm also carries gains solved for c*, not for its own scale.",
+   "opened": "D4MSE.m1.u3"
+  },
+  {
+   "question": "Does the loss-weighted gain's real-loss lead at each arm's own scale, seen on squared error, also appear on cross-entropy, where it was behind at the common scale c* (DF63)? DF64 has only Phi_1 at own scales there. The covering task has not run yet: its smoke was refused because bench/d4_onestep.py changed since install (done.txt L229).",
+   "cover": "full",
+   "task": "D4.m1",
+   "uncovered": ""
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-071516_D4MSE.m1_fact_bf16",
+ "head": "a495bd13",
+ "time": "2026-12-14T10:37:24",
+ "task": "D4MSE.m1"
+}
