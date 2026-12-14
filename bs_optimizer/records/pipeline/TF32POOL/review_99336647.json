@@ -1,0 +1,31 @@
+{
+ "task": "TF32POOL",
+ "diff_md5": "99336647d30c5d29ab6896d35d3fd668",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "held/TF32POOL/code_r02/s5c_readout.py:519",
+   "problem": "TF32POOL-F2 is still owed: check_f1c evaluates the held-out at TF32 off and labels the difference from F1c 'different trajectory'. It gates nothing.",
+   "must": false
+  },
+  {
+   "source": "held/TF32POOL/code_r02/s5c_readout.py:616",
+   "problem": "TF32POOL-F5 is still owed for this file: resolvability is recorded without the placeholder mark on the floor or a verdict without floor. Record only.",
+   "must": false
+  },
+  {
+   "source": "held/TF32POOL/code_r02/s5c_readout.py:571",
+   "problem": "The log line still says 'rev 1.3' while the wrapper logs rev 1.4 (wording).",
+   "must": false
+  },
+  {
+   "source": "held/TF32POOL/code_r02/run_s5c.sh:67",
+   "problem": "The provenance grep does not keep the time-stamped 'SETS:' overlap-count line (wording, carried from round 1).",
+   "must": false
+  }
+ ],
+ "job": "20261214-012125_TF32POOL_code_review_d0c5",
+ "head": "33d8207",
+ "time": "2026-12-14T02:24:02",
+ "role": "code"
+}
