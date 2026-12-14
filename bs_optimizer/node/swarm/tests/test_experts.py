@@ -138,6 +138,22 @@ for s_ in ("pending",):
 json.dump({"roles": {}}, open(X.roster_path(), "w")); os.unlink(C.p("experts_question.json")) if os.path.exists(C.p("experts_question.json")) else None
 res = X.startup_check(10)
 T.ok(sorted(res["made"]) == sorted(C.ROLES) and not res["asked"] and not os.path.exists(C.p("experts_question.json")), "no experts in ROSTER: a fresh one per role, no question")
+# a restart while those builds are in flight (owner 2026-12-13: "Yes, do that"): nothing re-queued, nothing asked
+n_init = len([x for x in Q.jobs(None, "pending") if x["kind"] == "expert_init"])
+res = X.startup_check(10)
+T.ok(not res["made"] and not res["asked"] and sorted(res["building"]) == sorted(C.ROLES), "restart with builds in flight: no second build, no question")
+T.ok(len([x for x in Q.jobs(None, "pending") if x["kind"] == "expert_init"]) == n_init, "restart with builds in flight: expert_init count unchanged")
+# old experts everywhere, a build in flight for theory only: theory is not asked, the rest are
+for x in Q.jobs(None, "pending"):
+    if x["role"] != "theory":
+        Q.move(x, "pending", "failed", "cleanup", result={"state": "x"})
+json.dump({"roles": {r: {"expert_session": "%08d-1111-2222-3333-444444444444" % i} for i, r in enumerate(C.ROLES) if r != "coordinator"},
+           "coordinator_expert": {"session": "99999999-1111-2222-3333-444444444444"}}, open(X.roster_path(), "w"))
+res = X.startup_check(10)
+T.ok(res["building"] == ["theory"] and "theory" not in res["asked"] and sorted(res["asked"]) == sorted(r for r in C.ROLES if r != "theory"),
+     "build in flight for one role: that role is not asked again (%s)" % res)
+for x in Q.jobs(None, "pending"):
+    Q.move(x, "pending", "failed", "cleanup", result={"state": "x"})
 owner(11, "make-expert theory now")
 T.ok(cli("make-expert", "theory", "--prompt", "11").returncode == 0 and cli("make-expert", "theory", "--prompt", "11").returncode == 3, "make-expert bound to a prompt, used once")
 sys.exit(T.done())

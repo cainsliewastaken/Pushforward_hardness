@@ -216,6 +216,8 @@ def main(argv):
                 out.append("DISPATCHER started")
                 if res["made"]:
                     out.append("EXPERTS: no expert yet, fresh build queued: %s" % ", ".join(res["made"]))
+                if res.get("building"):
+                    out.append("EXPERTS: fresh build already in flight, not asked again: %s" % ", ".join(res["building"]))
             else:
                 out.append("DISPATCHER already running")
             q = C.read_json(experts.qpath(), None)
@@ -271,6 +273,8 @@ def main(argv):
                     print("EXPERTS: no expert yet, fresh build queued: %s" % ", ".join(res["made"]))
                 if res["asked"]:
                     print("EXPERTS: old expert found, reuse or new asked in the owner queue: %s" % ", ".join(res["asked"]))
+                if res.get("building"):
+                    print("EXPERTS: fresh build already in flight, not asked again: %s" % ", ".join(res["building"]))
             return 0
     except O.BindError as e:
         return refuse("%s: %s" % (cmd, e))

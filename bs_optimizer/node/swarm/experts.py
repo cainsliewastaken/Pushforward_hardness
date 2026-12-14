@@ -20,7 +20,10 @@ startup_check()  called by `swarm dispatcher-start`: no experts at all -> make a
                 experts -> ONE owner-queue item listing each (age, model, context size, rule-file md5 match,
                 calibration) asking reuse or new per role; roles with no expert get a fresh one.  The dispatcher
                 launches no fork for an unanswered role.  Answers: `swarm experts --prompt n theory=new closed=reuse`
-                and `rest=new` for every unanswered role.  The question is posted at every start; never skipped.
+                and `rest=new` for every unanswered role.  The question is posted at every start; never skipped,
+                except for a role whose fresh build (MAKE_KINDS jobs) is still pending or running: that role was
+                already answered 'new', and asking again would queue a second build (owner 2026-12-13: "Yes, do that"
+                to keeping the earlier answer across a dispatcher restart).
 Default model: the role's 'model' in ROSTER, else the default (no --model).
 Usage: experts.py --help | status
 """
@@ -277,8 +280,11 @@ def pending_roles():
 def startup_check(prompt_n=0):
     """At every dispatcher start: fresh experts where none exist; one question for roles that have an old one."""
     r = C.read_json(roster_path(), {}) or {}
+    building = building_roles()
     old, missing = [], []
     for role in C.ROLES:
+        if role in building:
+            continue                      # a fresh build is in flight: the earlier answer stands, nothing re-queued
         sid = entry_sid(role, role_entry(r, role))
         (old if sid else missing).append(role)
     made = []
@@ -286,9 +292,12 @@ def startup_check(prompt_n=0):
         if make(role, source="owner:%d" % prompt_n):
             made.append(role)
     if not old:
-        if os.path.exists(qpath()):
+        q = C.read_json(qpath(), None)
+        if q and not (set(q.get("roles", [])) - set(q.get("answered", {}))):
+            pass                          # keep an answered question (its 'new' builds are the ones in flight)
+        elif os.path.exists(qpath()):
             os.unlink(qpath())
-        return {"made": made, "asked": []}
+        return {"made": made, "asked": [], "building": sorted(building)}
     lines = []
     for role in old:
         e = role_entry(r, role)
@@ -305,7 +314,12 @@ def startup_check(prompt_n=0):
                       "every unanswered role). No fork runs for a role until it is answered. " + " | ".join(lines),
                       "experts:%d" % int(C.now()))
     C.write_json(qpath(), {"time": C.now(), "roles": old, "answered": {}, "item": it["n"]})
-    return {"made": made, "asked": old}
+    return {"made": made, "asked": old, "building": sorted(building)}
+
+
+def building_roles():
+    """Roles with an expert build (expert_init / calib_answer / expert_grade) pending or running."""
+    return set(j["role"] for st in ("pending", "running") for j in Q.jobs(None, st) if j.get("kind") in MAKE_KINDS)
 
 
 def answer(pairs, prompt_n):

@@ -256,6 +256,16 @@ def start_job(job, kind_cmd):
     job["_snap"] = dirty_snapshot(job)
     C.write_json(C.p("out", job["id"] + ".snapidx"), {"snap": job["_snap"], "t0": C.now()})
     sid = job["fields"].get("candidate") or kind_cmd["expert"]      # make-expert: the new session
+    out = C.p("out", job["id"])
+    if job["kind"] == "expert_init" and prior_success(job, sid):
+        # 2026-12-13: the first live start's expert_init runs succeeded but were requeued as usage_limit (the 'credit'
+        # false match); a rerun cannot reuse --session-id <candidate>.  Its complete output is reaped as it stands.
+        open(out + ".reused", "w").write(sid + "\n")
+        Q.log({"ev": "REUSED_PRIOR", "id": job["id"], "role": job["role"], "expert": sid})
+        return True
+    for ext in (".json", ".err", ".rc", ".reused"):                  # a retry: the last attempt's files move aside, so
+        if os.path.exists(out + ext):                                 # its .rc never marks the new attempt done
+            os.replace(out + ext, out + ".prev" + ext)
     env = {"SWARM_JOB": job["id"], "SWARM_ROLE": job["role"]}
     if job["kind"] == "expert_init":
         cmd = [C.claude_bin(), "-p", "--session-id", sid, "--permission-mode", "auto", "--output-format", "json", job["text"]]
@@ -375,6 +385,13 @@ def read_result(job):
     except ValueError:
         res = None
     return rc, raw, err, res
+
+
+def prior_success(job, sid):
+    """The job's last output is a complete, successful run of session sid."""
+    rc, raw, err, res = read_result(job)
+    return rc == 0 and isinstance(res, dict) and res.get("subtype") == "success" and not res.get("is_error") \
+        and res.get("session_id") == sid
 
 
 def cost_of(res):
@@ -502,6 +519,8 @@ def reap(job, others_write):
         return reap_batch(job, mem, others_write)
     rc, raw, err, res = read_result(job)
     cost = cost_of(res)
+    if os.path.exists(C.p("out", job["id"] + ".reused")):     # its cost was recorded at the first end
+        cost = {"session_id": cost.get("session_id"), "reused_prior_run": True}
     text = res.get("result", "") if isinstance(res, dict) else ""
     if job_usage_limited(rc, raw, err, res):
         post_job_diff(job, others_write)

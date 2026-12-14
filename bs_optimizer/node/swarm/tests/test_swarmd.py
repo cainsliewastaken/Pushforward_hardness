@@ -118,6 +118,32 @@ T.ok(not D.job_usage_limited(0, json.dumps(okres), "", okres), "success JSON wit
 bad = {"type": "result", "subtype": "error", "is_error": True, "result": "Claude AI usage limit reached"}
 T.ok(D.job_usage_limited(1, json.dumps(bad), "", bad), "an error result naming a usage limit is one")
 T.ok(D.job_usage_limited(1, "", "You are out of usage credits", None), "stderr naming a usage limit with no JSON is one")
+# 2c. a retry never inherits the last attempt's .rc (it would be reaped as done while still running)
+plan([{"match": "Housekeeping r1", "result": "new attempt", "sleep": 1.2}])
+j2c = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/r1.md"], item="r1")
+o2c = C.p("out", j2c["id"]); os.makedirs(os.path.dirname(o2c), exist_ok=True)
+open(o2c + ".rc", "w").write("1\n"); open(o2c + ".json", "w").write('{"type": "result", "is_error": true, "result": "old"}')
+D.cycle(0); time.sleep(0.5); D.cycle(1)
+_, st, _ = Q.find(j2c["id"])
+T.ok(st == "running" and os.path.exists(o2c + ".prev.rc"), "retry: the old .rc moved aside, the new attempt not reaped early (%s)" % st)
+reset()
+# 2d. an expert_init whose last output is a complete success of its own session is reaped, not rerun
+cand = "12345678-aaaa-bbbb-cccc-1234567890ab"
+j2d = Q.make("theory", "expert_init", source="owner:1", fields={"files": "bs_optimizer/x.md", "candidate": cand, "model": ""}, read=[], write=[])
+T.ok(Q.enqueue(j2d)[0], "expert_init enqueued")
+o2d = C.p("out", j2d["id"])
+open(o2d + ".rc", "w").write("0\n")
+open(o2d + ".json", "w").write(json.dumps({"type": "result", "subtype": "success", "is_error": False, "session_id": cand,
+                                          "result": "RESTATEMENT: theory | x", "total_cost_usd": 0.6, "fallback_credit": None}))
+ncalls = len(open(os.environ["FAKE_PLAN"] + ".calls").read().splitlines())
+_, _, jj = Q.find(j2d["id"])
+T.ok(D.start_job(jj, {"expert": None}) is True and os.path.exists(o2d + ".reused"), "expert_init with a prior success: not relaunched")
+T.ok(len(open(os.environ["FAKE_PLAN"] + ".calls").read().splitlines()) == ncalls, "no claude call for the reused run")
+T.ok(any(e.get("ev") == "REUSED_PRIOR" and e["id"] == j2d["id"] for e in C.read_jsonl(C.p("jobs.jsonl"))), "REUSED_PRIOR logged")
+reap_only()
+ends = [e for e in C.read_jsonl(C.p("jobs.jsonl")) if e.get("ev") == "end" and e["id"] == j2d["id"]]
+T.ok(ends and ends[-1].get("reused_prior_run") and not ends[-1].get("cost_usd"), "reused run: no second cost (%s)" % (ends[-1] if ends else None))
+reset()
 # 3. crash: 2 retries then failed + owner item + debt line
 plan([{"match": "Housekeeping c1", "raw": "", "stderr": "Traceback boom", "exit": 1}])
 j3 = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/c1.md"], item="c1")
