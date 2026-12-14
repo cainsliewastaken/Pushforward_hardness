@@ -27,3 +27,24 @@ The LSORD.u1 index line also does not record that task RUN.u5 asked the same ope
 - RUN.u2 (done 05:18): the other half of DF74's open item is task RUN.u1, so no new hold line.
 
 PROPOSE: followup | LSORD.u1 | add the missing R15, LSORD.u1 and RUN.u3 entries to closed/SUMMARY.md and note RUN.u5's repeat pass on the LSORD.u1 line of closed/INDEX.md | bs_optimizer/closed/inbox/2026-12-14_0520_propose-next_closed.md
+
+## Follow-up (job 20261214-052335_LSORD.u1_followup_892f, HEAD 5abba36b)
+
+This job may write only this file, so the two canonical edits are routed as closed follow-up jobs. Text to apply follows.
+
+### For `closed/SUMMARY.md`
+Under "Reviews of single open questions" (date in the heading: 2026-12-13 and 2026-12-14):
+
+- **RUN.u3, kept closed with revive conditions:** where SOAP's tuned CE rate sits against the line optimum along its own run; no single multiple of the tuned rate is at the line optimum at all states of the run (preliminary, saved states), and why the end loss picks that rate stays open; it revives if a design contract takes a rate or schedule from a reference's tuned rate or chooses one over a training run, or if R15 or R8 revives (R15 has, so the question goes with that task) [DF75].
+
+Under "On hold, and what would settle each":
+
+- **R15 (FU-K15b), why SOAP's tail steps at their one-step line optimum raised the end loss (the open part):** on hold, not a closure, nothing run for that part; its revive condition (task BGKSTEP state INSTALLED) was met on 2026-12-14, so active writes the contract or declines it with a reason [F16, F17].
+- **LSORD.u1, why the order-2 line-scale arm ends lower per step than the order-1 jvp arm on MSE:** on hold as inconclusive; settled by the per-step pair at OH1 v2's own states, then a paired several-step chain if that does not account for the end difference; revives on a design contract that needs this cause or whose order choice depends on the several-step MSE effect; RUN.u5 asked it again with no new fact [DF49, DF69].
+
+### For `closed/INDEX.md`
+- Line LSORD.u1, "how it ended": add "Asked again by RUN.u5 (2026-12-14), no new fact, stays here". Record cell: add `theory/inbox/RUN.u5.md`. No change of state or revive condition.
+- Line R15 (FU-K15b): the trigger has fired. Task BGKSTEP went to INSTALLED and then RUNNING on 2026-12-14 (its task record's history). Replace the sentence saying its state is CODE and the trigger has not fired; state "on hold, trigger fired 2026-12-14, with active".
+
+### R15's trigger (found while doing this job)
+The trigger line is in `active/inbox/2026-12-13_2335_active_FU-K15b-followup.md`. The dispatcher's `src_triggers` (`node/swarm/sources.py`) acts only on HELD tasks, and R15 is not one, so no code job follows from it. Sent to active as a request.
