@@ -1,0 +1,9 @@
+{
+ "run": "mcos_smoke",
+ "not_scorable": "CPU code smoke at cut sizes (states k = 15, 25, 35; D = 16); every MCOS PREDICT line names mcos_ce, so no prediction applies. Code checks passed: exit 0, MCOS OK, SELFTEST stats OK, replay rel 0 ($SCRATCH/hn_logs/node/mcos_smoke.log L7-L10, L44-L47).",
+ "predictions": [],
+ "job": "20261214-030218_MCOS_score_judgement_eb35",
+ "head": "f7552e6",
+ "time": "2026-12-14T03:07:11",
+ "task": "MCOS"
+}
