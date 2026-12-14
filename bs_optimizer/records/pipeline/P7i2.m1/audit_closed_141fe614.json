@@ -1,0 +1,36 @@
+{
+ "task": "P7i2.m1",
+ "contract_md5": "141fe6140f686637a13988f2734b051a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:90",
+   "problem": "Duplicate draft: theory/inbox/P7i2.u1.md (md5 a7b85b96, uncommitted when read) asks the same question on the same state and saved vectors with its own script and GPU label, and Needed?/Lookups do not name it (R-H5; R-H0b, two contracts needing one product share one run). Name it, and withdraw or merge one before either gets a code round or launch. P7i2.u2 builds on m1's script; if m1 is kept, carry over u1's G_{k-L} state check, CG correction solve, translation direction and statement that no value of e-hat maps to 'may reuse', or say why not.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:91",
+   "problem": "Lookups omit DF66 and the direct projectors already available (bench/e9r_rounds.py Limit; theory/inbox/q1.r1.u3.md's one-pass Sylvester projector, checked against dense SVD at 1.3e-13). Cite them or say why a third construction is built.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:70",
+   "problem": "L54 calls 0.2 a printed label only, but L70 decides reuse at age 5 on it from one seed and one state, while THEORY Proposition 5.11 weighs the decrease against cost. Drop the rule or make the two lines agree (substance is the theory row's).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:69",
+   "problem": "State what P7 does if L = 5 or 10 is unresolved and P7i2 still reaches DONE, which fires P7's revive condition in closed/INDEX.md (L = 10 stays the interim fallback, not derived).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/gates/notes/P7i2_theory.md:536",
+   "problem": "Outside this contract: the parent's p7i2_solve_k400_t3 (tau = 3e-7) was still queued at 04:08 (job 20261214-040319_P7i2_run_launch_9f5a, waiting for GPU memory), although theory scoring says it cannot resolve e-hat(L). The active role should withdraw it or say what else it delivers.",
+   "must": false
+  }
+ ],
+ "job": "20261214-040734_P7i2.m1_audit_7380",
+ "head": "56bc440",
+ "time": "2026-12-14T04:10:41",
+ "role": "closed"
+}
