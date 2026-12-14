@@ -93,3 +93,4 @@ Use this page to find things; take every number from the fact it cites [F1c, F16
 - Why θ_150's $L_F$ is 3.045070 in F18 and 3.045327 in F13 at the same set seeds, and θ_500's $L_D$ 2.548147 against 2.549817: known gap KG2; until it is recorded, numbers from the two paths are not compared [KG2, F13, F18, F20].
 - Whether orders 2–3 change the ladder's rung at θ_150: A1 stage 2 (orders 2 and 3 did not move) [F19].
 - Corner c (residual 3.41 at θ_150, 0.77 at θ_500; m partly in the null directions of $G_D$) is a stand-in; O with a null-projected, converged solve is not yet measured: the task that would redo it (P5) is on hold by the owner [F20].
+- At CE θ_150 (1 seed, one state, preliminary; CPU spot-check), SOAP's first moment m has a null-space part of about 8% of its norm (the installed projector removes 0.082 of ‖m‖), while g_D and corner d lie in range(G) to rounding; the sub-auditor's 2e-2 is not reproduced to 2 digits [F23].
