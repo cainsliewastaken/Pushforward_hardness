@@ -1,0 +1,58 @@
+{
+ "task": "q1.r1.u2.u2.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md",
+ "decision": {
+  "next": "whether the follow-ups of q1.r1.u3 (Gamma, and D-bar in q1.r1.u3.m1) study a mark of the failing run or a difference between seed 6's two runs",
+  "precision": "exact factor split; a factor carries if X_f < (Delta_p(7) - Delta_p(6))/2 (chosen criterion); one seed pair, no spread measured",
+  "effort": "small",
+  "effort_why": "q1.r1.u3's script with another seed, rate pair and reference files; its GPU run took 18 s inside the script",
+  "at": 29
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 35,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:207",
+    "bs_optimizer/theory/THEORY.md:216"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 36,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF99.md:27"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 37,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u2u2u1_smoke_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= YLOSS=mse YSEED=7 bash run_q1r1u2u2u1.sh smoke",
+   "minutes": 5,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u2u2u1_s7_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=7 bash run_q1r1u2u2u1.sh run",
+   "minutes": 5,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-112359_q1.r1.u2.u2.u1_draft_0d1c",
+ "head": "0f59e99f",
+ "time": "2026-12-14T11:34:57",
+ "role": "theory"
+}
