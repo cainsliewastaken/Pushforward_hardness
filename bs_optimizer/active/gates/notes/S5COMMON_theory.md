@@ -343,3 +343,5 @@ WORDING (none blocks):
 4. L46: prediction (ii) was set when D3 cost 161.44; the ranked costs are now within 2.4 %. Theory does not decide it. Facts-based guess (not theory, preliminary): P1 and P2 each unresolved 55 %, settled toward D6 25 %, toward D3 20 %; P3 unresolved 75 %.
 
 VERDICT: PASS (no must).
+
+SCORED: s5c_smoke15_cpu | pass S5C SMOKE OK (contract ac4fb739, RUN PLAN L52: "No value is read") | exit 0; S5C REPLAY OK, REPLAY DIR OK, S5C DONE, PROVENANCE UNCHANGED, S5C OK, S5C SMOKE OK ($SCRATCH/hn_logs/node/s5c_smoke15_cpu.log L15-L59, md5 9403a353) | not scorable | CPU wrapper smoke at cut sizes, GATE unset: the code path ran; no theory prediction (P1-P3 are for the readout) is tested.
