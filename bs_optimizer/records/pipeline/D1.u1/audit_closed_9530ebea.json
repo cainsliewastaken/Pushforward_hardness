@@ -1,0 +1,22 @@
+{
+ "task": "D1.u1",
+ "contract_md5": "9530ebeaf3228d013c51cbc830b02ef6",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:14",
+   "problem": "Done in part and not stated (R-H0c, R-H5). Run Tb (commit 8456779) saved Muon's d and the set-D g_D (seed 31001) at states 150 and 500 in $SCRATCH/hn_logs/bso_Tb/ce/s150|s500/tensors/; at 150, |d| equals D1's and b = 0.014271 equals the contract's. So |g_D| = 0.546993 at 150 (0.289973 at 500), and pair 150/150 is already split: length share 1.29, cosine share -0.29. Fix: cite these files with md5 and commit, plus DF70 and DF104, in R-H0b, products reused and Lookups (L74 says 'Tried before: none'); reuse them; take new gradients only at states 100 and 300.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D1.u1.md:10",
+   "problem": "The decision, stop condition and predictions treat pair 150 as open. End state (dir) can no longer occur, and the ranges D1U1_GNORM_150 (0.08-0.32) and D1U1_COSSHARE_150 (0.5-1.5) are already contradicted by saved files (0.547, -0.29), yet would be scored as predictions. Fix: remove them as predictions, restate the end states as length or mixed, and name what each changes (L6 gives 'mixed' nothing); if neither changes the next why, the saved values answer it and no run is needed.",
+   "must": true
+  }
+ ],
+ "question": "",
+ "job": "20261214-124217_D1.u1_audit_20d7",
+ "head": "b25cc567",
+ "time": "2026-12-14T12:57:17",
+ "role": "closed"
+}
