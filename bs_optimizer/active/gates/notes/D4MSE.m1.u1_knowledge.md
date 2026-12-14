@@ -30,3 +30,31 @@ INDEX.md and ASSETS.md were read by the expert this fork holds. Opened: DF63, DF
 - N6: I2's "h decides" is DF80's size reading; a change of sign also needs hΔ < 0, which fails at MSE k = 150, 300, 500.
 
 VERDICT: block
+
+## Re-audit of md5 86794e53 (dispatcher fork of the knowledge expert, job 20261214-062724_D4MSE.m1.u1_audit_91fa, HEAD 33b583c8)
+Submission: bs_optimizer/theory/inbox/D4MSE.m1.u1.md, contract_md5 86794e53d17b622f4ad03438e7a12e9d (md5sum checked). Read whole, with the diff 9820eabc..14851eb6.
+
+QUOTE: bs_optimizer/theory/inbox/D4MSE.m1.u1.md | Neither is a reading of the gradient step, whose line scale the saved arrays do not hold.
+
+## RULINGS (BEST_STEP, verbatim)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+- Obeyed: Φ₁ named a truncation, one step, no claim about the best step, R or training.
+
+## First item, R-H0b: PARTLY_MEASURED (PASS)
+The earlier split of the CE gap (run d4m1u1_split, no fact yet) is now named, its restated numbers listed, and its outcome A kept beside the Decision (checked against node/d4m1u1_split.log: smallest sets, F_batch, F_cross values). DF80 L38 open (1) is still the unmeasured part. No new product; inputs are the two ASSETS rows.
+
+## Earlier findings
+- M1 met: c* is named as A2's mean memory step's line scale (bench/d4_onestep.py u, eta), MSE k = 150 labelled cap-set and left R or unclassified, gradient-direction and curvature claims removed.
+- N1, N2, N3, N4, N6 met. N5: see W1.
+
+## Row
+- R-H0b+ PASS: CE R, h/n, c*/c against DF63 (Σh/Σn and targets); MSE against DF80; CE Λ and F_len·c/c* reproduced from the split log's factors and c*/c; R·c*/c, the cross-loss ratios, W and I2's one-block ratios recomputed by hand from the table; per-tensor |h term|/weighting on CE (1.10, 1.20, 1.52, 1.66) from DF63's D values. The table differs from the md5 f5c52cb0 one, checked there from results.json and gain_k*.pt, only in CE k = 150 h2/h1 (0.69 to 0.68).
+- R-H2 PASS. R-H11 PASS (1 seed, preliminary, oracle). R-H12 PASS (input run commits match the provenance files; script outside the repo). R-H14 PASS. R-H15 PASS with W1. R-S1 PASS. R-S2 PASS.
+
+## Wording (none blocks)
+- W1: the open why ("COVERED by no run ... REQUESTED again by any design contract") is not a SUMMARY ending. When the fact is archived the knowledge/SUMMARY.md bullet needs COVERED: <open task> or REQUESTED: <active/inbox file>.
+- W2: "F_cross is still a factor of 4–5" is 3.7–5.2 on the table's 0.193–0.270.
+- W3: the MSE h/n column also restates DF80 L32 (Σh/Σn), not only R and c*/c.
+
+VERDICT: pass
