@@ -1,0 +1,13 @@
+{
+ "item": "a4_smoke",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "Refused before the harness ran: exit=3, ABORT because $SCRATCH/hn_logs/bso_A4/smoke already existed and was not empty (node/a4_smoke.log L2; node/done.txt L225). Nothing measured, no product. The folder's files are from the earlier launch of this label killed by the old launcher timeout (swarm/runs_unstarted.jsonl L3, not a result); CPU smoke, not archived.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-024141_A4_fact_3c5c",
+ "head": "99a474b",
+ "time": "2026-12-14T02:45:34",
+ "task": "A4"
+}
