@@ -1,0 +1,26 @@
+{
+ "task": "LSORD.u1",
+ "contract_md5": "2884688990d65decfc1e4c80b5370846",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:36",
+   "problem": "M1 (R-H4): the arms are compared at equal steps (600), not equal flops. The line arm spends 4.58 against 3.88 SOAP flops. At SOAP's total flops (DF49 @Fsoap) line/jvp end over floor is 25.0708/23.0247 (seed 5, line higher), 13.6129/22.0220 (seed 6), 18.1510/16.0514 (seed 7, line higher), so 'order 2 ends lower at 3 of 3' holds per step only. Fix: state both readings, with the budget named, in the Decision precision and in the reading.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:50",
+   "problem": "M2 (R-H9, follow-up): the task closes with the cause unread (L42; DF69 says one step does not explain the end losses) and the revive condition (L44) sits only in this inbox file, where no standing trigger reads it; its first branch is what L14 says is not done. Fix: Done means states that the task closes the reading only; the why (R23 (a), MSE, several steps) is on hold, inconclusive, not closed; what would settle it is the per-step pair at v2's own states, then if needed a paired several-step chain; closed/INDEX.md gets that line with the revive condition in the commit that changes the state (written by the closed role).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:44",
+   "problem": "The saved arm times are 38.8 to 45.5 s, not 40-46 s.",
+   "must": false
+  }
+ ],
+ "job": "20261214-032656_LSORD.u1_audit_47d9",
+ "head": "7109ecf",
+ "time": "2026-12-14T03:34:00",
+ "role": "closed"
+}
