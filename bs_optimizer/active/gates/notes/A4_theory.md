@@ -98,3 +98,7 @@ PREDICT: a4_step_r2 | d max reldiff calls 2-11 | 0 1e-6 | A4_theory P3 (code ord
 
 ## Scoring (job 20261214-071645_A4_score_judgement_691d, HEAD ea6cf5f5)
 SCORED: a4_smoke_r2 | contract L71 RUN line; no PREDICT line names this label (P1–P3 are on a4_ends_r2 and a4_step_r2, P4 on a4_switch) | exit=0, "A4 SMOKE OK" (node/a4_smoke_r2.log L120; md5 30bb5135) | not scorable | a CPU smoke of the harness (24 calls, F of 64 sequences) measures none of the predicted keys' runs; its pass markers (L9, L11, L58, L66, L68, L115) are code checks, and no number from it scores or revises P1–P4, which stand unchanged
+
+## Scoring (job 20261214-105826_A4_score_judgement_ccb0, HEAD ab28364f)
+SCORED: a4_ends_r2 | P1 (all-off max rel diff, 0 to 1e-4) | 0 over 6 runs against F1c (node/a4_ends_r2.log L104; per run L11, L13, L15, L23, L31, L39; md5 177aacd1) | hit | harness with switches off reproduces published SOAP's recorded held-out values
+SCORED: a4_ends_r2 | P2 (ce0.04 max residual over G, 0 to 0.1) | 0.035918, max over CE seeds 5, 6, 7 (node/a4_ends_r2.log L105) | hit | a code-and-facts reading, not theory (P2's ground); it covers CE only and no MSE residual was predicted. P3 (a4_step_r2) and P4 (a4_switch) stand unchanged. No THEORY statement is tested or contradicted by these two numbers
