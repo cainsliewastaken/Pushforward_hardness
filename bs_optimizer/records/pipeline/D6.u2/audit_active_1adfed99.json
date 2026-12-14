@@ -1,0 +1,32 @@
+{
+ "task": "D6.u2",
+ "contract_md5": "1adfed99253d1ff09561fab0a5977c23",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:22",
+   "problem": "The D2 split is not a property of the pair. u = -P~ mix is unnormalised, and u_b -> mu u_b shifts s by +2 ln mu and c by -2 ln mu; only s+c, D and the pair are unchanged. The lengths are recoverable from the saved json (|u| eta_T2 = |d_SOAP|, common to a batch's arms, T2_capset 0). At equal step length, 150 bwb-awa s is +0.007..+0.013 (contract -0.018..-0.011, opposite sign). The curvature parts are 0.028..0.031 (b09-a09) and 0.020..0.022 (bwb-awa), not the same. So L39, L40, L44, L45, L50 and revive T2 rest on an unstated choice of unit. Fix: state the unit of length, recompute D3 and D4 in it and restate those lines, or report only s+c, D_a and the pair.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:13",
+   "problem": "No '## Lookups' section (WORKER_GUIDE section 4; rubric R-H5: present and accurate, else FAIL). Fix: add theory relied on, facts used (DF111, DF9), the saved json, tried before and movement history.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:19",
+   "problem": "The |g_a - g_b| readings are DF9's and no source is named.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u2.md:44",
+   "problem": "The fall by 4.5 needs the lengths of the base direction and of SOAP's step per unit rate held too, not only directions. D6.u1's planned run (N, a_F, Q_B, Q_F, H_F and a 13-point line curve on the same 32 cells) tests D2's two-point order-2 cut and can be named in place of a later line-curve read (T1).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-125132_D6.u2_audit_0a74",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:00:11",
+ "role": "active"
+}
