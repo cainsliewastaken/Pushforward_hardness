@@ -1,0 +1,9 @@
+{
+ "item": "A2:q2",
+ "decision": "keep_closed",
+ "reason": "Already answered 'not needed now' (R4, active routing 2026-11-30). SOAP's 3-seed MSE means are monotone on both sides of the tuned rate, so the non-monotonicity is only which single run stalls, which is A2:q1; Adam's one reversed pair of means is not resolved (SEs 12.09 and 6.93). No design chooses a rate and BEST_STEP section 8 says nothing about final loss. Revive if a design's MSE run stays above 100 held-out past step 100, a decision depends on a reference optimizer's MSE result away from its tuned rate, or a theory statement on rate dependence is merged. Details: bs_optimizer/closed/inbox/A2_q2.md.",
+ "job": "20261213-202953_NONE_closed_review_0b17",
+ "head": "b86d025",
+ "time": "2026-12-13T23:22:39",
+ "task": "NONE"
+}
