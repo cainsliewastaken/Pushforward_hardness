@@ -49,14 +49,14 @@ N = 64 (the observed facts' size) runs to k = 1000; N = 1024 (Tb's full size) to
 The thresholds are reading conventions, not theory. Both groups must agree, else "mixed".
 - C1, tail: q := ρ₅₀(CE, H)/ρ₅₀(MSE) at the same N and k = 250. q ≤ 1/10: the tail reading is supported. q ≥ 1/3: rejected. Between: undecided. Where CE is unconverged its ρ₅₀ is biased upward, so q is biased toward rejection.
 - C2, weighting: h := ρ₅₀(CE, Hc)/ρ₅₀(CE, H). h ≥ 10 and `Hc` converged (Δ change 64→250 ≤ 20 %): CE's output weighting H is the cause. h ≤ 3 and `Hc` unconverged: not H; the CE state's Ψ. Otherwise mixed.
-- C3, what Tb does: at N = 64, |Δ_1000 − Δ_500|/Δ_1000 ≤ 20 % on CE: decision (i), with the smallest saved k whose Δ is within 20 % of Δ_1000. Above 20 %, or Δ_250 > the loss on D at N = 1024: decision (ii), since a fraction against a ray whose decrease exceeds the loss compares with an object the loss cannot realise.
+- C3, what Tb does: at N = 64, |Δ_1000 − Δ_500|/Δ_1000 ≤ 20 % on CE: decision (i), with the smallest saved k whose Δ is within 20 % of Δ_1000. Above 20 %: decision (ii). If the two groups differ ("mixed"), each group's fraction follows its own row. Whether Δ_250 exceeds the loss on D is printed as a label (`over_loss_<x>_<N>`) and enters no rule: Tb's fraction is a ratio of real-loss decreases on F, each ray at its own line optimum (`bench/tb_split.py` L31, L472-L515; DF28), so the ray's order-1 Δ at s = 1 does not enter it.
 Labels: 1 seed, one state per loss (150), preliminary; block-restricted order-1 stand-ins. The MSE and CE states belong to different trajectories, so C1 compares (loss, trajectory) pairs; only C2 isolates one factor.
 
 ## Predictions (before the run)
 Basis: the DF28 and DF65 readings (decrease still growing by half between 64 and 250 on CE, by 8 % on MSE) and item 1; the location of the CE mass is not derived. C2 is a guess with a mechanism, not a theory result.
 - P1 (75 %): q ≤ 0.1 at N = 64, both groups.
 - P2 (55 %): h ≥ 10 and `Hc` converged.
-- P3 (65 %): CE Δ still changes by more than 20 % from 500 to 1000 iterations at N = 64 in at least one group, so decision (ii).
+- P3 (55 %): CE Δ still changes by more than 20 % from 500 to 1000 iterations at N = 64 in both groups, so decision (ii).
 - P4 (exact up to rounding): check (i) holds.
 
 PREDICT: tb_u2_read | q_mu_64 | 0.001 0.1 | Tb.u2 P1
@@ -65,7 +65,7 @@ PREDICT: tb_u2_read | h_mu_64 | 10 10000 | Tb.u2 P2
 PREDICT: tb_u2_read | h_a_64 | 10 10000 | Tb.u2 P2
 
 ## Done means
-`tb_u2_ritz.py read` prints the checks, then `q_<x>_<N>`, `h_<x>_<N>`, `chg_<x>_<N>` (the C3 change), B and the outcome of C1, C2, C3; the result is scored and submitted as a fact.
+`tb_u2_ritz.py read` prints the checks, then `q_<x>_<N>`, `h_<x>_<N>`, `chg_<x>_<N>` (the C3 change), `over_loss_<x>_<N>` (label), B and the outcome of C1, C2, C3; the result is scored and submitted as a fact.
 
 ## Run and cost
 Login GPU, lane 0, no allocation, no replay. Per CG iteration about 4F on D (§5.11b row 2). N = 1024: 3.6e12 per solve (Tb's own estimate), 6 solves ≈ 2.2e13; N = 64 to k = 1000: ≈ 9e11 per solve, 6 solves ≈ 5.4e12; total ≈ 2.7e13 flops. Times are estimated from the smoke's RAY seconds (16–45 s per 250 iterations at N = 64).
