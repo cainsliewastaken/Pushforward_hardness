@@ -1,0 +1,17 @@
+{
+ "task": "E9R",
+ "contract_md5": "137c7da16cf97b1633e34942b2129e7a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:55",
+   "problem": "Wording: done-means names only the P7i2 request. Add the q1.r1 request (and the theory/THEORY.md \u00a72.8 sentence for the theory role) so neither is dropped when E31 closes.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-020736_E9R_audit_fe01",
+ "head": "58d89ac",
+ "time": "2026-12-14T02:09:42",
+ "role": "closed"
+}
