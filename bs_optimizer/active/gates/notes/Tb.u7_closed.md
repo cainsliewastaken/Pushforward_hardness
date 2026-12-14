@@ -36,3 +36,37 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md | are cap values, not li
 ## Verdict
 R-H0c: NOT_DONE_BEFORE
 VERDICT: BLOCK
+
+# Tb.u7: closed delta audit of the revision (dispatcher fork of the closed expert, job 20261214-040734_Tb.u7_audit_c4e1, HEAD 56bc440)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u7.md, contract_md5 c24b9e8be489991665cf0e201790b1c6 (md5sum checked). Not the author. Read: the diff 20b55a3..HEAD of the contract, and the whole contract for R-H0p.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the contract)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1): obeyed; line optima at one state only, capped grid values called caps.
+- "Anything about more than one step or about the final loss." (§8, not proved): obeyed; L48 says the numbers carry no statement about the loss after more than one step.
+
+DECISION: whether the MSE side of the SOAP/Muon scale difference calls for a measurement or a design change, or none
+
+## First item, R-H0c: NOT_DONE_BEFORE (unchanged; the F3 capped-grid finding is now credited to q1.r1.m1)
+- closed/INDEX.md: no closed or held item compares SOAP's and Muon's line-optimal rates on MSE. A3 is Adam, CE against MSE.
+
+## Earlier findings of this role (md5 42454745)
+1. MUST, fixed: L54 now says A1-T-rootlin rev2 L3 cites F2's multiple of the linearised edge and stands. F2 gives 59.6 at step 25 and 2.12 at step 105, which are edge factors.
+2. Fixed: q1.r1.m1 is named in the side section (L42-L43), Done means and Lookups; "until then it is not measured" stands. q1m1_line_s5 has no line in $SCRATCH/hn_logs/node/done.txt, so "planned, not run" holds.
+3. Fixed: L18 and L46 cite theory/THEORY.md L879, the level line at HEAD (the working tree, with an uncommitted theory edit, has it at L880).
+4. Fixed: L43 says s = 1 lay outside the grid at steps 5-105.
+
+## Row
+- R-H0p PASS (whole contract): a line optimum is read along the published step, never as R's membership or a best step; the grid cap is a named truncation; reference points, no ranking.
+- R-H9 PASS: ends a why-task with the answer "none"; nothing moves to closed/. Once signed by all, closed/INDEX.md owes one line (this difference only; triggers T1, T2; the level difference unexplained).
+- R-H14 PASS: no directory move. R-H5 PASS: Lookups present; the repeat of q1.r1.m1's reading is stated and left to that task.
+- R-H1 PASS: F2's edge factor and F3's line reading are now separate quantities.
+- R-H3 PASS. R-H4 PASS (published SOAP and Muon; 0.01 stated as not SOAP's tuned rate). R-H11 PASS (1 seed each, preliminary).
+- SOAP table rechecked from mse-soap-0.01.json (md5 e73ed5be): s_best times phi matches item 2; capped at k = 5 to 125 only.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u7.md | cites F2's multiple of the linearised edge, not a line optimum; it stands.
+QUOTE: bs_optimizer/theory/inbox/Tb.u7.md | this task adds nothing to it.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md | are cap values, not line optima. This corrects F3 whatever the run below gives.
+
+## Verdict
+R-H0c: NOT_DONE_BEFORE
+VERDICT: PASS
