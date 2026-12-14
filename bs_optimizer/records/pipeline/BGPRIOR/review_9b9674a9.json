@@ -1,0 +1,31 @@
+{
+ "task": "BGPRIOR",
+ "diff_md5": "9b9674a917903889d2f33cdb4d004348",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "held/BGPRIOR/code_r01/bgprior_align.py:268",
+   "problem": "The CE curvature multiplies pr*d1*d2, which rounds unlike the grid's pr*(dz**2); the CPU SCALE CHECK still passes (1.7e-7 against 1e-6). Writing pr*(d1*d2), with the matching product of means, would give the grid's arithmetic and more margin on the GPU.",
+   "must": false
+  },
+  {
+   "source": "held/BGPRIOR/code_r01/bgprior_align.py:458",
+   "problem": "The line optimum s_A is a point on a 25-point log grid (neighbours a factor 1.47 apart) and V's SE has no term for this; it is Tb's s_line grid as the contract names it and no rule reads it, but any fact taken from it should say so.",
+   "must": false
+  },
+  {
+   "source": "held/BGPRIOR/code_r01/bgprior_align.py:108",
+   "problem": "keycheck does not test that a reused BGKSTEP state uses bestgain_save.py's step index; the contract's trace item 14 does not require it and BGKSTEP has not run.",
+   "must": false
+  },
+  {
+   "source": "held/BGPRIOR/code_r01/run_bgprior.sh:66",
+   "problem": "The 7-state task decision is printed only by the conditional modes; the unconditional labels print per-loss outcomes only. The plan launches the conditional modes in either case.",
+   "must": false
+  }
+ ],
+ "job": "20261214-025315_BGPRIOR_code_review_531e",
+ "head": "e20302a",
+ "time": "2026-12-14T03:00:53",
+ "role": "code"
+}
