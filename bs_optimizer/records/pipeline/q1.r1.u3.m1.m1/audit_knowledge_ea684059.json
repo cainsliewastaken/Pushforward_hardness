@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u3.m1.m1",
+ "contract_md5": "ea68405990465ceff6fcb569027352fe",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.m1.md:44",
+   "problem": "DF101's fact holds no |g|-weighted total (also cited at line 60); it is field rows.<rate_call>.T of q1r1u3's results.json (md5 f5f1cd9db3b4a52e11b5c5a75b3ba2a9). The values bear out 'several times' (76.9/9.55, 59.3/9.69, 68.4/10.19 at calls 52, 77, 97); cite the file.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.m1.md:13",
+   "problem": "The producing commits are not named (replays b0ae430e, q1r1u3m1 results b75f25be), and the new results.json is not stated to record its commit and script md5.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.m1.md:26",
+   "problem": "'rounding only' is not a known fact: DF103 found sum c_t g_t off SOAP's saved m by 0.002 (CE, cause not measured), and the effect after division by d_j is unmeasured. Verification 4 already stops the end state if it is large.",
+   "must": false
+  }
+ ],
+ "job": "20261214-120833_q1.r1.u3.m1.m1_audit_c89f",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:14:18",
+ "role": "knowledge"
+}
