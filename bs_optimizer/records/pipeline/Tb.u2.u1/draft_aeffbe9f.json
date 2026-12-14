@@ -1,0 +1,40 @@
+{
+ "task": "Tb.u2.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u2.u1.md",
+ "decision": {
+  "next": "Whether why CE's restricted decrease sits at small Ritz values gets a test of its own (one isolating the state's Jacobian): no test.",
+  "precision": "Yes or no; for the group difference and the k dependence, which factor of h carries it.",
+  "effort": "small",
+  "effort_why": "Arithmetic on one saved results.json and two short proofs; no run, no code.",
+  "at": 15
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:218"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF86.md:18",
+    "bs_optimizer/knowledge/facts/DF28.md:11"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 23,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_Tbu2/ce64/results.json",
+ "job": "20261214-063806_Tb.u2.u1_draft_a5b3",
+ "head": "846700c2",
+ "time": "2026-12-14T06:43:02",
+ "role": "theory"
+}
