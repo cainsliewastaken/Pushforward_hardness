@@ -378,3 +378,22 @@ QUOTE: bs_optimizer/bench/e9ru1_mem.py | os.makedirs(ARGS.out)
 3. run_bgk.sh and run_tbm1.sh do not themselves require GATE, unlike the other new wrappers; a hand launch with a repro log would run without the field gate. run_task.py launches are gated.
 
 CODE: FAIL
+
+## Range 23113852c443..b61b151aee8a, code expert fork, job 20261214-053344_NONE_bench_review_baa7
+Diff md5 5d98e223ea90c1111ff924aad09cf3af (recomputed, matches). One commit, c46dfa9c: LSORD code_r03 installed, bench/run_lsord.sh only. The installed file is edf85d4b, byte-identical to held/LSORD/code_r03/ (reviewed 51cfb961, LSORD_code.md). The change is the header md5, CONMD5 and WC_SCOPE. Checked on the login node at HEAD 50e66329, read-only, no GPU, no uncommitted change in bench or the contract.
+
+QUOTE: bs_optimizer/bench/run_lsord.sh | for f in $WC_FILES; do WC_SCOPE="$WC_SCOPE bs_optimizer/bench/$f"; done
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | A commit to one of the run's own files still gives exit 5.
+
+### Checked
+- Contract: the file is committed with md5 5ae69579, equal to CONMD5 and to the task record; its "Wrapper fix" asks for exactly this WC_SCOPE and CONMD5.
+- WC_SCOPE: the contract plus the twelve WC_FILES, all tracked. It is assigned after wc_init's default and before wc_check_clean, wc_prov and wc_end, so all three use it. The bench files the run loads (lsord_onestep, oh1, bso, yardstick_seq, series, rootR, by their import lines) are all in it; soap.py and the states are md5-pinned.
+- Refusals before any write: order and conditions unchanged; wc_begin is still the first mkdir. bash -n passes.
+- Non-finite values: the INVESTIGATE (exit 8) and python-status (exit 6) lines are unchanged, and lsord_onestep.py is still 793a6983.
+- lsord_ce: the task record shows it RUNNING; no run.log, ce folder or done.txt line at 05:34. It was not launched or touched by this review.
+
+### Findings (none a must)
+1. installed_files of the task record lists run_lsord.sh only, so the gate's installed-file check does not cover lsord_onestep.py (equal to the reviewed file now; N1 of the r03 review).
+2. WC_SCOPE includes gate_check.py, runq.sh and check_repro.sh, so another task's install of one of these during lsord_ce still gives exit 5. The contract asks for this.
+
+CODE: PASS
