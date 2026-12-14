@@ -1,0 +1,68 @@
+{
+ "item": "tbm1_gpu2",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF106",
+   "values": [
+    {
+     "name": "K00_mu_500",
+     "value": 0.0939,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:71"
+    },
+    {
+     "name": "K10_mu_500",
+     "value": 0.184563,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:78"
+    },
+    {
+     "name": "K01_mu_500",
+     "value": 0.282249,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:79"
+    },
+    {
+     "name": "K10r_mu_500",
+     "value": 0.5252,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:74"
+    },
+    {
+     "name": "K00_a_500",
+     "value": 0.1103,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:80"
+    },
+    {
+     "name": "K10_a_500",
+     "value": 0.56393,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:85"
+    },
+    {
+     "name": "K01_a_500",
+     "value": 0.045867,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:86"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "On the same D gradient at MSE state 500, why does Muon's matrix rule keep 0.5252 of the ray's decrease while the linear operator built from the step's buffer keeps 0.1846, and what is a matrix-group row read on?",
+   "cover": "full",
+   "task": "Tb.m1.m1",
+   "uncovered": ""
+  },
+  {
+   "question": "Why does the block solve on the step's own information keep more than Muon's step on the matrix group (0.2822 against 0.0939) but less than Adam's diagonal step on the aux group (0.0459 against 0.1103), and which part of the aux group's information (batch noise or memory) loses?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "No task splits batch noise from memory for Muon's groups or explains the group-dependent sign; filed in bs_optimizer/active/inbox/2026-12-14_knowledge_R-H15-DF106-information-request.md",
+   "opened": "Tb.m1.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-105048_Tb.m1_fact_7b06",
+ "head": "6c0615e9",
+ "time": "2026-12-14T12:14:15",
+ "task": "Tb.m1"
+}
