@@ -1,0 +1,16 @@
+{
+ "task": "D4MSE",
+ "diff_md5": "c02d9e2b4c63cef1acd2f0b60cdd0e10",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/run_d4m1.sh:40",
+   "problem": "Installing D4MSE changes bench/d4_onestep.py from md5 70ce0ef1 to cbef2c26. D4.m1's code signature was given on 70ce0ef1 and node/done.txt shows no d4m1 run, so D4.m1's code md5 has to be bound again before its run. Its CPU smoke passes on the new file.",
+   "must": false
+  }
+ ],
+ "job": "20261214-025627_D4MSE_code_review_8aa8",
+ "head": "e15c1a1",
+ "time": "2026-12-14T02:59:14",
+ "role": "code"
+}
