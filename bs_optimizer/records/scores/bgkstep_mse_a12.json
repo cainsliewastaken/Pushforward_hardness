@@ -1,0 +1,46 @@
+{
+ "run": "bgkstep_mse_a12",
+ "predictions": [
+  {
+   "id": "P-d_A2_A1_t10",
+   "quantity": "d_A2_A1_t10",
+   "predicted": "4.155 to 4.165 (95%, known readout)",
+   "measured": "4.15625",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/run.log:244",
+   "hit": true
+  },
+  {
+   "id": "P-d_A2_A1_t100",
+   "quantity": "d_A2_A1_t100",
+   "predicted": "24.005 to 24.015 (95%, known readout)",
+   "measured": "24.0103",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/run.log:245",
+   "hit": true
+  },
+  {
+   "id": "P-dth_rel_A2_t100",
+   "quantity": "dth_rel_A2_t100",
+   "predicted": "0.2 to 1.0 (60%)",
+   "measured": "0.79133",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/run.log:259",
+   "hit": true
+  },
+  {
+   "id": "P-dm_rel_A2_t100",
+   "quantity": "dm_rel_A2_t100",
+   "predicted": "0.5 to 3 (60%)",
+   "measured": "7.6337",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/run.log:260",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Cause is the readout's normalisation, read post hoc on CPU from the saved m_weight of both arms: |m-(A1)| falls from 31.3 (t=30) to 1.84 (t=100) while |m-(A2)| stays 11.5 to 24.6, so the distance over |m-(A1)| grows; over |m-(A2)| it is 0.98 at t=100. No decision, pattern condition or theory statement reads this key."
+   }
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-063629_BGKSTEP_score_judgement_1e7a",
+ "head": "cc7d93fe",
+ "time": "2026-12-14T06:43:01",
+ "task": "BGKSTEP"
+}
