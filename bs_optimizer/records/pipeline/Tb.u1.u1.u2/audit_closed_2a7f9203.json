@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u1.u1.u2",
+ "contract_md5": "2a7f9203180a4932e2622677098a4fa4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.md:51",
+   "problem": "Done means carries the correction only to the s = 1 step line. DF71 and knowledge/SUMMARY.md L77 answer P6_aux_mse from s_line(d_a) from theta (0.6077, 0.6899, inside [0.5, 2]); with the Muon part taken, which the note says is the dependence, the multiplier is 0.421 and 0.428 [order 1], outside that range.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.md:59",
+   "problem": "Tried before omits RUN.u3 and Tb.u1.u1, which deferred the same kind of question (a one-step scale against a tuned rate).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.md:36",
+   "problem": "'Under 5 % in decrease' omits that the state 500 value, 0.048, is within one se of the 0.05 threshold (DF85).",
+   "must": false
+  }
+ ],
+ "job": "20261214-063854_Tb.u1.u1.u2_audit_3d18",
+ "head": "197422d4",
+ "time": "2026-12-14T06:45:29",
+ "role": "closed"
+}
