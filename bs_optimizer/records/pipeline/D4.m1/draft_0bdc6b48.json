@@ -1,0 +1,60 @@
+{
+ "task": "D4.m1",
+ "contract": "bs_optimizer/theory/inbox/D4.m1.md",
+ "decision": {
+  "next": "Memory form of the next derived design: m- kept at weight 1 with one derived gain on the innovation, or a derived weight of its own on m- (which may equal g, i.e. the reading alone)",
+  "precision": "At each of k=300, 500, 550, the sign at 2 E12 SE of the real-loss decrease of the two-gain step minus A2 and of the reading-only step minus A2",
+  "effort": "small",
+  "effort_why": "Two arms added to bench/d4_onestep.py from Gram blocks it already forms; one CPU smoke and one login-GPU replay of about 10 minutes on saved states",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:410",
+    "bs_optimizer/theory/THEORY.md:413",
+    "bs_optimizer/theory/THEORY.md:226"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF63.md:30",
+    "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:12"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "d4m1_smoke_cpu",
+   "command": "./smoke_d4m1.sh",
+   "minutes": 15,
+   "mem_mib": 8192,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "d4m1_onestep_ce",
+   "command": "env YDEV=cuda YD4IN=$SCRATCH/hn_logs/bso_D4/repro_r22 YOUT=$SCRATCH/hn_logs/bso_D4/onestep_m1 YCONMD5=$(md5sum < ../theory/inbox/D4.m1.md | cut -c1-32) ./run_d4m1.sh",
+   "minutes": 15,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-012343_D4.m1_draft_dc2d",
+ "head": "c22052f",
+ "time": "2026-12-14T01:41:13",
+ "role": "theory"
+}
