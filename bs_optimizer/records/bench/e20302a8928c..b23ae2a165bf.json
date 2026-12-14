@@ -1,0 +1,31 @@
+{
+ "range": "e20302a8928c..b23ae2a165bf",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/d4_onestep.py:1",
+   "problem": "The D4MSE install replaced the shared d4_onestep.py (70ce0ef1 -> cbef2c26); D4.m1 still binds 70ce0ef1, so the field gate refuses its plan (d4m1_smoke_cpu exit=77, 'installed file changed since install'). The file itself passes D4.m1's smoke (m1_regress_r02 SMOKE OK). Needs a D4.m1 code round on the installed file that rebinds its md5, then a relaunch of the smoke.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/bench/run_tbu2.sh:6",
+   "problem": "Tb.u2's run specs still launch './runq.sh tb_u2_<x> ./run_tbu2.sh'; gate_check.py refuses the id 'Tb.u2' (exit 77). The wrapper is right and the records are wrong: the coordinator must drop './runq.sh <label>' from the five commands.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/sweepB2.sh:59",
+   "problem": "In lane mode the lane file and provenance are written before the soap/muon, clean-tree and repro_ok refusals, so a refused lane leaves its label used in that pool. No signed run spec starts a lane; fix before the sweep stage.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/check_repro_b2.sh:62",
+   "problem": "Run spec b2_pin chains three pin steps; if a later one fails, a rerun stops at the first ('pins are never overwritten') and the remaining problems need a new spec.",
+   "must": false
+  }
+ ],
+ "job": "20261214-030109_NONE_bench_review_8cba",
+ "head": "07e7055",
+ "time": "2026-12-14T03:04:46",
+ "task": "NONE",
+ "opened": "BENCH.f2"
+}
