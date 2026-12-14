@@ -1,0 +1,86 @@
+{
+ "item": "d4mse_onestep_s5",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF80",
+   "values": [
+    {
+     "name": "A3_minus_A2_k150",
+     "value": "0.207153 (SE 0.019)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:88"
+    },
+    {
+     "name": "A3_minus_A2_k300",
+     "value": "0.180189 (SE 0.0137)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:156"
+    },
+    {
+     "name": "A3_minus_A2_k500",
+     "value": "0.0591584 (SE 0.00676)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:224"
+    },
+    {
+     "name": "A3_minus_A2_k550",
+     "value": "-0.000140343 (SE 0.00113)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:292"
+    },
+    {
+     "name": "A1_minus_A0_k150",
+     "value": "-1.44764 (SE 0.088)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:90"
+    },
+    {
+     "name": "A1_minus_A0_k300",
+     "value": "-0.903937 (SE 0.0524)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:158"
+    },
+    {
+     "name": "A2_decrease_k500",
+     "value": "0.00430302 (SE 0.00829)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:300"
+    },
+    {
+     "name": "rule_outcome",
+     "value": "undecided (1 '5W ahead', 0 'not ahead', of 3)",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:305"
+    },
+    {
+     "name": "flops_F",
+     "value": "1052039",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_onestep_s5.log:306"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "At the common scale c*, the loss-weighted (5W coupled) gain is ahead of the pooled gain on MSE at k = 150, 300, 500 (DF80) but behind it on CE at all late states (DF63). The one-block 5W/pooled ratio is 0.59-1.19 on MSE and 3.3-8.5 on CE, and the h term is smaller than the weighting term on MSE but larger on CE. Why?",
+   "cover": "partial",
+   "task": "D4MSE.m1",
+   "uncovered": "D4MSE.m1 reads A3 - A2 on MSE with each arm at its own line scale, so it tests only whether the MSE sign depends on the common scale. Why the target ratio and the size of h differ between the losses is untested; D4.m1 is CE only.",
+   "opened": "D4MSE.m1.u1"
+  },
+  {
+   "question": "At published SOAP's scale c, the pooled gain raises the real loss at k = 150 and 300 on MSE, where the fixed 0.1 lowers it (DF80). On CE the pooled gain beats 0.1 at those states (DF63, DF67), and at other MSE states (OH1 v4) the derived gain lowered the loss more than the fixed gain at k = 300 (DF24). Why?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "All of it. D4MSE.m1 steps A2 and A3 only, and the gain-split tasks on A0 and A1 (D4.u2, D4.m1.u1) are CE only.",
+   "opened": "D4MSE.u1"
+  },
+  {
+   "question": "On MSE the common scale c* does better than SOAP's c for the pooled gain at k = 150 and 300 and worse at k = 500 and 550 (A2 - A1, DF80). DF64 reads this sign from the spread V of the batch steps, but only on CE. Does the same reading hold on MSE?",
+   "cover": "partial",
+   "task": "D4MSE.m1",
+   "uncovered": "D4MSE.m1 uses the batch line scale s_b for A2 and A3, which gives V at k = 300, 500, 550, but it does not contract the reading of c* against c, or k = 150.",
+   "opened": "D4MSE.m1.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-053136_D4MSE_fact_4eb1",
+ "head": "0e55dcf5",
+ "time": "2026-12-14T05:41:24",
+ "task": "D4MSE"
+}
