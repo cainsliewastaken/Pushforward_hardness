@@ -33,3 +33,35 @@ QUOTE: bs_optimizer/theory/inbox/OH4.md | OH4 is then decided: the diagonal acco
 QUOTE: bs_optimizer/theory/inbox/OH4.md | F7 and F9's ηpλ readings are diagonal-model quantities: read them as lower bounds in the sense of D3, not as stability margins.
 QUOTE: bs_optimizer/closed/INDEX.md | | OH4 | on hold |
 QUOTE: bs_optimizer/knowledge/facts/F9.md | (noise-inflated)
+
+## Delta audit of the revision (job 20261214-060100_OH4_audit_06aa)
+
+HEAD: 023ae250 (job). Contract: bs_optimizer/theory/inbox/OH4.md contract_md5=b6b14eadd2375ed558d3382d34008310 (md5sum checked; diff 2d137c4a..33ad2527 read). VERDICT: PASS (no must; three notes).
+
+### RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "- No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed on the closed row: order-1 quadratics labelled truncation; D3 labelled a frozen-recursion design guard.
+L191: "- Anything about more than one step or about the final loss." Obeyed: D3 is not a statement about training.
+
+### First item
+R-H0c PASS. OH4 is tried and on hold (closed/INDEX.md:19; active/ON_HOLD_2026-11-28.md #oh4). The revision is a derivation on two quadratics plus a design rule, with no run and no settlement claimed. No closed entry is contradicted.
+
+### Row
+R-H0p PASS: the diagonal model is a named truncation; no run leaving R and no reference optimizer is read.
+R-H9 PASS: earlier M1 fixed. L14 and L58 decide only the design rule; OH4 stays "on hold: inconclusive" with settle and run conditions unchanged; no closure proposed; the run condition at L54 matches the INDEX row.
+R-H14 PASS: no move to closed/; new content since the hold (D1-D3, the design rule).
+R-H5 PASS: no run repeated; Lookups present (see N3).
+R-H1 PASS: earlier M2 fixed. D3 is stated for the exact diagonal of G_Q; F9's sampled maxima bound it in neither direction; F7 and the knowledge relabel are dropped.
+R-H3 PASS: order 1, frozen, no transport, stated.
+R-H4 N/A: no baseline arm.
+R-H11 PASS: F6 and F9 readings kept preliminary.
+
+### Findings
+No must. Notes:
+N1. L14 says no step is chosen on the diagonal model's prediction "alone"; L54 requires the settlement whenever a contract uses that prediction to choose a step. L54 and the INDEX row are the stricter and govern.
+N2. After signing, the task record reads done while the direction stays on hold; the hold and its run condition live in closed/INDEX.md:19 and the ON_HOLD entry, which closed keeps.
+N3. Lookups omit DF78 (A1 mop_ce, CE, four states, one seed, preliminary): the undamped diagonal operator's one-step F-loss decrease is below the SOAP operator's. It does not compare predicted with measured decrease, so it neither meets nor changes the settle condition; closed cross-references it on the OH4 entry at its next merge.
+
+QUOTE: bs_optimizer/theory/inbox/OH4.md | OH4 is not closed or decided by it
+QUOTE: bs_optimizer/theory/inbox/OH4.md | So only a design rule is decided
+QUOTE: bs_optimizer/theory/inbox/OH4.md | so those values bound the coupled one in neither direction and are not stability margins.
+QUOTE: bs_optimizer/closed/INDEX.md | | OH4 | on hold |
