@@ -1,0 +1,47 @@
+{
+ "task": "BENCH.f1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md",
+ "decision": {
+  "next": "whether d4_onestep_ce_r26 starts on the installed d4_onestep.py or only after this fix",
+  "precision": "the run's own float64 block traces and M as computed; no new estimate or tolerance",
+  "effort": "small",
+  "effort_why": "print and save of objects the script already holds, plus one CPU smoke",
+  "at": 4
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/active/gates/notes/D4_theory.md:421"
+   ]
+  },
+  "knowledge": {
+   "answer": "not_measured",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/INDEX.md:69"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 13,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "bench_f1_smoke_cpu",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./smoke_d4.sh",
+   "minutes": 8,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-005513_BENCH.f1_draft_5224",
+ "head": "0254239",
+ "time": "2026-12-14T00:59:46",
+ "role": "code"
+}
