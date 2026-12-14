@@ -1,0 +1,9 @@
+{
+ "run": "d4u2_dump",
+ "not_scorable": "replay of d4_onestep_ce_r26 with an array save only: no prediction of D4.u2 is on this label (P1-P4 are read by d4u2_split, not yet in done.txt), and its 28 arm and contrast lines equal r26's, so nothing new was measured; it saved gain_k{150,300,500,550}.pt",
+ "predictions": [],
+ "job": "20261214-020635_D4.u2_score_judgement_3ec9",
+ "head": "3a318d0",
+ "time": "2026-12-14T02:09:40",
+ "task": "D4.u2"
+}
