@@ -1,0 +1,17 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "bbc3b64b42d115c7479290bc46b3a74a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:97",
+   "problem": "U CHECK at the const-gain arm-2 states keeps a 1e-6 relative pass level that float32 rounding under TF32 is likely to exceed. u_taken is formed from mh = ea/(1-b1^t), while the check forms m- + w*nu; bestgain_save.py's HOOK CHECK gives the two as 1.18e-7 and 1.63e-7 apart, not identical, so the cited 'u max |diff| 0' (which used mh) does not cover it. CPU estimate (TF32 input rounding emulated, 1-ulp memory moves; not verified on GPU): max|du|/max|u_taken| = 1.3e-5 to 3.5e-5 at states_ce/a2. The unchanged bestgain_grid.py runs the same check, so bgprior_grid_ce_a2 (first GPU label, pass mark GRID OK) would exit 3 and halt the plan; the same applies to bgprior_align at arm 2 and to part 3 at MSE arm 2. Fix: set the U CHECK level at const-gain states above TF32's response (e.g. <= 1e-4 relative, value printed; arm 1 keeps 1e-6), and for the grid script either let its a2 GPU modes accept exit 3 when that is the only failed check within the level, or give bestgain_grid.py the const-arm level (new md5, code audit). A seconds-long GPU read of u(w) against u_taken would replace the estimate.",
+   "must": true
+  }
+ ],
+ "question": "",
+ "job": "20261214-021229_BGPRIOR_audit_8038",
+ "head": "81603f4",
+ "time": "2026-12-14T02:16:23",
+ "role": "theory"
+}
