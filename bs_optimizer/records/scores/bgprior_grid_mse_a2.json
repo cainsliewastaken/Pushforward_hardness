@@ -1,0 +1,28 @@
+{
+ "run": "bgprior_grid_mse_a2",
+ "predictions": [
+  {
+   "id": "gbest_lo_k100",
+   "quantity": "lower end of the 2-SE union of the per-step best gain g at the design's scale and cap, MSE arm 2, k=100",
+   "predicted": [
+    0.5,
+    1
+   ],
+   "measured": 0.175,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_grid_mse_a2.log:29",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "theory",
+    "cause": "estimator",
+    "question": "At the MSE arm-2 state k=100, what puts the best gain of the design's scale and cap at 0.2125 (2-SE union [0.175, 0.25]) when arm 1's shared-prior state gave 0.62: how does the prior that arm 2 carries differ from ppool's (Theorem 4.10 places the best gain at one prior only)? Read from the two grid jsons and bgprior_align_mse_a2's output at this state once it has run; no new run unless these cannot separate it.",
+    "task": "BGPRIOR.m1"
+   }
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-124750_BGPRIOR_score_judgement_3c3c",
+ "head": "c312e0ef",
+ "time": "2026-12-14T12:57:13",
+ "task": "BGPRIOR"
+}
