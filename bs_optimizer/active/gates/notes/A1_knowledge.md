@@ -70,3 +70,36 @@ VERDICT knowledge: PASS
 
 ## mop_smoke_cpu outcome (job 20261214-025923_A1_fact_dcd3, HEAD ac982db)
 NOT-A-RESULT: mop_smoke_cpu | cut-size CPU code smoke of mop.py (1 state, 1 scored and 2 calibration batches, 64 F sequences, k <= 4; no value is read); reached MOP DONE but the wrapper was killed before MOP SMOKE OK (done: exit=KILLED); scored check
+
+## Delta audit, rev 3 (knowledge expert fork, job 20261214-051731_A1_audit_2024, HEAD bb162fa9)
+Contract: bs_optimizer/active/inbox/2026-12-14_A1.md, contract_md5 5954e1ad3bd1bcb35bdbb7b427d6f47f (md5sum checked). Lines 1-83 are identical to rev 2 (commit 2bfd2778, md5 d6f66d6b3c855a67262750e2ee13a0d4); only the Rev 3 section is new. The verdict goes in the job's record.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | **R-H0b:** measured, by `mop_ce` itself
+
+## RULINGS (BEST_STEP, verbatim; the ones the contract touches)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1)
+- "Status: the best step is \"a theoretical object that can't ever be computed. its just the guide for design decisions\"." (§1)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+- Obeyed: rev 3 reports one-step readings of order-1 directions, builds no reference or best step, and says nothing over more than one step (L92).
+
+## First item, R-H0b: MEASURED (PASS)
+- The run the contract asks for has finished (RUNS.md row mop_ce, L578) and its fact is DF78 [DF78], with INDEX line and ASSETS rows. Deciding the task from the saved output, with no rerun, is what R-H0b asks. No further product is needed: per-class directions and per-sequence losses are held (ASSETS, DF78).
+- mop_smoke_cpu needs no rerun for this decision: it measured nothing (NOT-A-RESULT above); its log has no INVESTIGATE or NONFINITE line, SOAP rebuild 3.10653e-05, done exit=KILLED. The unprinted pass marker is stated as a departure (L87).
+
+## Row
+- Numbers of L88 and L91 checked against $SCRATCH/hn_logs/node/mop_ce.log: md5 c50b74d2, results.json md5 5c681eea, mop.py md5 66773455 all equal; SOAP arm 0.001481 (SE 0.000122); CG-64 ratio 1.497 per step, 0.4527 per flop, c* 165.8 / 165.3 F, c* - c_R 59.5 / 59.01 F, above at k = 150 and 550; the other classes' verdicts and the four printed keys as stated; outcome line (B) (log L264). PASS.
+- R-H0p PASS: (B) is read by the pre-registered rule, CG-64 is labelled an unconverged iterate and not selected, the scope is bounded (L92).
+- R-H0b+ PASS: the printed ||g^ - m||/||m|| at k = 150 (0.080 to 0.083) agrees with F23's removed share 0.082 of ||m|| [F23] (N1 of the rev 2 audit). Cap estimate labelled as before.
+- R-H2 PASS. R-H11 PASS (CE, 1 seed, 4 states, preliminary). R-H12 PASS (log, output folder, md5s named; see N4). R-H14 PASS. R-H15 N/A (operator stand-ins of our own design against SOAP's operator stand-in; no new difference between published optimizers). R-S1 PASS. R-S2 PASS (see N3).
+
+## Wording notes (no round)
+- N3, L88: "theory's four predictions hit" are the theory role's four lines; only MOP_CG_PHI_VIOL rests on theory (A1_theory.md L95-L98), and the outcome (B) tests no theory statement (A1_theory.md, "Scope" line).
+- N4, L88: name the run's commit (3f86f562 at start, d09db744 at end, doc-only between), as DF78 does.
+- N5, L90: "its knowledge fact is still to be written" is out of date; it is DF78 (written 05:16, after rev 3).
+
+## Follow-up (not the contract's fix)
+The pre-registered (B) rule sends c* to DERIV (L15, L91); at this HEAD no file under theory/, active/ or ASSIGNMENTS.json records it outside this contract.
+
+OWED: DERIV takes A1's (B) break-even all-in cost c* 165.8 / 165.3 F of the CG-64 direction (DF78) and decides whether a cheaper form is designed | active | none
+
+VERDICT knowledge: PASS
