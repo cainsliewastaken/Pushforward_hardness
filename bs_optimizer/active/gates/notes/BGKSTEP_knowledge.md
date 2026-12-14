@@ -181,3 +181,43 @@ NOT-A-RESULT: bgkstep_smoke | cut-size CPU smoke of code paths (3 steps, F 256, 
 
 ## bgkstep_ce_run (job 20261214-093239_BGKSTEP_fact_55cc)
 NOT-A-RESULT: bgkstep_ce_run | check_repro did not print REPRO OK before the run (done.txt L304 exit=REPRO_FAIL, login13), so no arm ran and no product was made; the planned ASSETS row stays planned ($SCRATCH/hn_logs/node/bgkstep_ce_run.log L1, md5 b7199501; bgkstep_ce_run_repro.log L1, md5 e23307ef)
+
+## Rev 7, knowledge row (knowledge dispatcher fork, job 20261214-121918_BGKSTEP_audit_e751)
+HEAD: 50895f22
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 ff025e24dbe168dbc6b760527c52aafa
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+
+RULINGS: (the two the knowledge items touch)
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set", never "inside R".
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: the trajectories are read as fact-based measurements.
+
+### R-H0b (first): PARTLY_MEASURED
+Rev 7's own change (relabel after the REPRO_FAIL stop) is right: the cited check_repro logs, the two later REPRO OK 1.3642 and the absent bgkstep_ce_run folder are as stated.
+On the whole contract, the Needed? block is now false against facts made after rev 6's audit (DF79, DF82, DF97, DF105, DF88).
+
+1. BGPRIOR has run. The contract says of its products "none is measured yet" (L195) and lists as not measured "α on F" and any free-sign or same-sign fitted step (L192).
+- DF82 (bgprior_align): α on F with per-sequence SE, the free, same-sign and family fits, and g = 0.1 / 0.5 / 1, at CE arm 1 (= A2) k = 60, 100 and arm 2 (= A1) k = 60, 100, on F seed 31021 (2048) and batches 41000–41007, through the same bench/signfit.py that bgk_read.py imports.
+- DF97 (bgprior_align_mse): the same at the MSE arm-1 state k = 100 (A2 at t = 100; 8 batches, this contract reads 4 of them).
+- DF79: the gain grid at CE arm 2's states k = 60, 100 (A1 at t = 60, 100).
+- DF105 and ASSETS: saved states at those points; bgprior_replay_mse_a2 (done.txt L310, exit 0) saved the MSE arm-2 state folder (A1 at t = 100).
+So A1's and A2's readouts at CE t = 60, 100 and A2's at MSE t = 100 are known. They are to be cited, marked known, and used in the readout check, or what differs stated.
+
+2. DF82 already decides part of the CE outcome. At A2's states α on F is −0.556515 (SE 0.0638) at k = 60 and −1.20842 (SE 0.052) at k = 100: both "resolved < 0" under cause 4(c)'s rule. Condition (iv) allows that at ≤ 1 window readout, so (iv) fails on CE whatever the remaining labels print: no CE path reading; CE can only be one of rows 1–5 (row 5 if rows 2–4 do not hold), never indeterminate. The contract's CE modal row "per-step" (L134) and its seed-6 trigger on an indeterminate CE outcome must say so. This holds if bgkstep_ce_run2's A2 replays the logged run, as DF105's replay of the same run did.
+On MSE nothing is decided: DF97's A2 prior at k = 100 is downhill. DF88 (bgkstep_mse_a12) already gives A2's half of condition (v) on MSE (growth t = 50 to 100: 21.8194, SE 0.1044).
+
+Minimal fix, no arm changed: cite DF79, DF82, DF97, DF105 and DF88 in R-H0b and Lookups; delete L195's "none is measured yet" and correct L190–L193; state that the CE per-step-against-path question is answered by DF82 (condition (iv)) and that the CE labels now ask which per-step row; theory marks the CE modal-row prediction as known in advance. Whether the CE labels are still worth their minutes is the active role's R-H00 call: rows 2–4 against row 5 name different next items.
+
+### Row
+- R-H0b FAIL (items 1 and 2).
+- R-H0b+ PASS: no quantity the design estimates contradicts a measured value in knowledge/.
+- R-H2 PASS; R-H11 PASS (seed 5, preliminary); R-H12 PASS (the stop section's log claims checked); R-H14 PASS (no directory move; new content version).
+- R-H15 PASS: SUMMARY's R14 bullet keeps the several-step part COVERED: BGKSTEP.
+- R-S1 PASS.
+- R-S2 FAIL: the absence claims at L190–L195 are wrong (part of the R-H0b finding).
+Knowledge-side upkeep, not a contract finding: the ASSETS planned rows for BGKSTEP still name ce_run/ and label bgkstep_ce_run; the run is now bgkstep_ce_run2.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | none is measured yet. This contract reads them itself so that its counts come from one code path.
+QUOTE: bs_optimizer/knowledge/facts/DF82.md | | a1 k60 | −0.556515 | 0.0638 |
+QUOTE: bs_optimizer/knowledge/facts/DF82.md | | a1 k100 | −1.20842 | 0.052 |
+R-H0b: PARTLY_MEASURED
+ROW: FAIL
