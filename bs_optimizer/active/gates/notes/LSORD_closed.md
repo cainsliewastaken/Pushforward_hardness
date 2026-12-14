@@ -58,3 +58,24 @@ M2 fixed: L43 sets a line scale to top within 1e-5 of it, and L58 gives equal st
 Row: R-H9 PASS (closes nothing; R23 (b) stays REQUESTED, L61). R-H14 PASS (no move back). R-H5 PASS (not a repeat; DF24 cited with what differs; states reused). R-H1 PASS (objects are what the text says). R-H3 PASS (k is a parameter). R-H4 N/A. R-H11 PASS (seed 5, preliminary, L38). R-H0p on this row: PASS (both caps are root-test estimates, neither called R; no end-loss reading).
 
 Not blocking, for whoever records the outcome: under L59 a loss whose states are all "indeterminate" reads "keep order 1". That is the default staying in place, not a result that order k gives nothing; it does not close R23 (a) or the order question (R-S2).
+
+## rev 3 (closed dispatcher fork, job 20261214-050144_LSORD_audit_76b3, 2026-12-14)
+
+HEAD: 763ab69 (job); 0ed709a at the time of reading
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 5ae6957913da717b90930fc18e4a5ed2 (verified)
+VERDICT: PASS
+Read: the rev 3 contract whole and its diff from rev 2; closed/INDEX.md whole at HEAD; knowledge/facts/DF69.md; knowledge/INDEX.md and ASSETS.md LSORD lines; the R23 bullet of knowledge/SUMMARY.md; LSORD_theory.md (PREDICT and SCORED lines); bench/run_lsord.sh and the imports of the files it runs; bso_LSORD/mse_wrap/provenance.txt; git log 13edff0..16ac3d0 on the WC_FILES and the contract; node/done.txt. No run, no GPU.
+
+RULINGS as above, unchanged: BEST_STEP L21, "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." and §8 L191, "Anything about more than one step or about the final loss." Both obeyed (contract L6 to L8).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | - R-H0c closed: not tried. OH1 is closed (owner, 2026-12-13; closed/INDEX L16)
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | MSE is read (keep order 1, DF69; rev 3 section).
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | So `lsord_mse` is not rerun.
+
+First item, R-H0c: PASS. The remaining run, lsord_ce, has not been made (no done.txt line, no bso_LSORD/ce). No closed or held item compares scale orders per step on CE: OH1 closed (this task only, end-loss arms); LSORD.u1 (on hold, closed/INDEX L37) is the several-step cause on MSE, a different question; OH4 is a diagonal model. DF49 and DF50 are end losses, DF69 and DF74 are MSE.
+
+Rev 3 changes. Not rerunning lsord_mse: PASS. git log over the twelve WC_FILES and the contract is empty between 13edff0 and 16ac3d0, the python chain (lsord_onestep, oh1, yardstick_seq, series, rootR, bso) lies inside WC_FILES, so exit 5 came from other files under bench/. Rerunning would repeat DF69. The wrapper change is the code role's to check.
+
+Row: R-H9 PASS (closes nothing; R23 stays REQUESTED). R-H14 PASS (no STATUS.json entry, no move back). R-H5 PASS (MSE is cited from DF69 and not remade; CE not measured). R-H1 PASS (scales, caps and arms unchanged from rev 2). R-H3 PASS (k is a parameter). R-H4 N/A. R-H11 PASS (1 seed, preliminary). R-H0p on this row: PASS (the decision and the reading are per step; caps called estimates, never R).
+
+Not blocking (wording): the Lookups (L31) and L11 do not name closed/INDEX L37, LSORD.u1, or DF74. "keep order 1" on MSE is the per-step reading only; the several-step order-2 effect (DF49) stays on hold there, with its revive condition (a design contract whose order choice depends on it). A design that cites MSE order 1 for a several-step or end-loss reason meets that condition.
