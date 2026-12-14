@@ -1,0 +1,32 @@
+{
+ "task": "Tb.m1.u1",
+ "contract_md5": "6345020dc0b1449579a67a897125df6c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:15",
+   "problem": "'DF106 has the four corners (L14-L16)': those lines of DF106.md hold the aux rows only.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:16",
+   "problem": "R-H12: the reused numbers and tensors come from run tbm1_gpu2, and the contract names no commit; bso_Tbm1/mse_r1/provenance.txt records git 11869a0e.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:31",
+   "problem": "The group-dependent sign is restated by items 1-2 as an identity; why the matrix group's information is nearer x stays item 4's guess, so the DF106 difference is only partly covered on that half.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:70",
+   "problem": "Done means saves no fresh-batch gradient or moment; a per-group design contract on the noise side would need the same draws. Saving the aux-group m_f per draw, and saying so, would let it reuse them.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-122259_Tb.m1.u1_audit_3d21",
+ "head": "f53c4e5b",
+ "time": "2026-12-14T12:34:27",
+ "role": "knowledge"
+}
