@@ -1,0 +1,43 @@
+{
+ "task": "E9R.u1",
+ "contract": "bs_optimizer/theory/inbox/E9R.u1.md",
+ "decision": {
+  "next": "Record DF66's open difference as a several-factor one carried by Gamma (null response per unit displacement) and C_n (coherence of the null parts), so the next why asks what sets those two, with the near-cancellation of C_n by 1/C_g stated beside it",
+  "precision": "Each factor's share delta_f/Delta against 1/2 at theta_150 and theta_500; the nearest carry line is over 0.09 in ln away, against a 0.002 memory residual",
+  "effort": "small",
+  "effort_why": "Arithmetic on the saved results.json of e9ru1_mem; no run and no code",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:207"
+   ]
+  },
+  "knowledge": {
+   "answer": "measured",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF103.md:9",
+    "bs_optimizer/knowledge/facts/DF103.md:14",
+    "bs_optimizer/knowledge/facts/DF66.md:24"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_E9Ru1/mem/results.json",
+ "wording_only": false,
+ "answers": [],
+ "job": "20261214-114838_E9R.u1_revise_291d",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T11:55:56",
+ "role": "theory"
+}
