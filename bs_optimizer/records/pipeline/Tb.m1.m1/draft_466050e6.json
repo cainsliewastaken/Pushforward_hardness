@@ -1,0 +1,50 @@
+{
+ "task": "Tb.m1.m1",
+ "contract": "bs_optimizer/theory/inbox/Tb.m1.m1.md",
+ "decision": {
+  "next": "whether a per-group design contract may cite a matrix-group row of Tb.m1 at state 500, and which row",
+  "precision": "K10r and K01 each placed above or below 0.5 by their 90% bootstrap intervals (already measured); the direction record changes no verdict, shares to 0.01",
+  "effort": "small",
+  "effort_why": "a derivation, saved fractions and one CPU script of about 80 lines on saved tensors; no model evaluation",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:490",
+    "bs_optimizer/theory/THEORY.md:219"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/active/gates/notes/Tb.m1_theory.md:69"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:39"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "tbm1m1_dirs",
+   "command": "env CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 YOUT=$SCRATCH/hn_logs/bso_Tbm1/m1_r1 ./run_tbm1m1.sh",
+   "minutes": 5,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-105817_Tb.m1.m1_draft_ed65",
+ "head": "4288ae12",
+ "time": "2026-12-14T11:05:45",
+ "role": "theory"
+}
