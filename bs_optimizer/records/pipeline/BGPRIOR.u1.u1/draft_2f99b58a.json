@@ -1,0 +1,42 @@
+{
+ "task": "BGPRIOR.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/BGPRIOR.u1.u1.md",
+ "decision": {
+  "next": "whether the next design item on the carried prior's previous-step scale corrects the estimator of the slope reading (a bias) or deals with its sampling noise",
+  "precision": "whether the reading's expectation differs from the full-data slope (yes or no); its noise SD at each state to a factor of 2",
+  "effort": "small",
+  "effort_why": "a derivation and one saved summary; no run, no code, no GPU",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "answered",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:288",
+    "bs_optimizer/theory/THEORY.md:294",
+    "bs_optimizer/bench/oh1.py:956"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF115.md:13",
+    "bs_optimizer/knowledge/facts/DF115.md:31"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_BGPRIOR_u1/read/summary.json",
+ "job": "20261214-125714_BGPRIOR.u1.u1_draft_e37a",
+ "head": "e98ecf32",
+ "time": "2026-12-14T13:11:06",
+ "role": "theory"
+}
