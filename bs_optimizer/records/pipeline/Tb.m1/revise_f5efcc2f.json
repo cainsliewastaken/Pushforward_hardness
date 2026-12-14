@@ -1,0 +1,80 @@
+{
+ "task": "Tb.m1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md",
+ "decision": {
+  "next": "which single change the first component of a per-group rule (matrix group, vector group) in our design makes for that group: its information under its own operator, or its operator tested as the block Gauss-Newton solve on the step's own information; both; or either",
+  "precision": "K10 and K01 at state 500, per group, each placed above or below 0.5 by its 90% bootstrap interval on F",
+  "effort": "small",
+  "effort_why": "one script of about 200 lines on saved states and saved rays, one CPU smoke, one login-GPU run of about 10 minutes; no replay, no training step",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:456",
+    "bs_optimizer/theory/THEORY.md:164"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF71.md:31",
+    "bs_optimizer/knowledge/facts/F20.md:4",
+    "bs_optimizer/knowledge/facts/DF68.md:25",
+    "bs_optimizer/knowledge/facts/F23.md:1"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:26"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "tbm1_smoke_cpu",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./smoke_tbm1.sh",
+   "minutes": 15,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "tbm1_gpu",
+   "command": "env YDEV=cuda YLOSS=mse YOUT=$SCRATCH/hn_logs/bso_Tbm1/mse_r1 YCONMD5=$(md5sum < ../active/inbox/2026-12-14_Tb.m1.md | cut -c1-32) ./run_tbm1.sh",
+   "minutes": 30,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:30"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:57"
+  },
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:30"
+  },
+  {
+   "finding": "theory.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:8"
+  }
+ ],
+ "job": "20261214-040319_Tb.m1_revise_f651",
+ "head": "e84b368",
+ "time": "2026-12-14T04:07:12",
+ "role": "active"
+}
