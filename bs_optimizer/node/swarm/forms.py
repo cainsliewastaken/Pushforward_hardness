@@ -109,7 +109,10 @@ def lint_notes(job, repo):
             out = r.stdout.decode(errors="replace")
             last = out.strip().split("\n")[-1] if out.strip() else "(no output)"
             if "LINT OK" not in last:
-                probs.append("note_lint %s: %s" % (w, last[:160]))
+                # 2026-12-14: the LINT: lines are what a retry must fix; 7 audits were held after a retry that only saw
+                # "LINT FAIL (1)"
+                why = [l[5:].strip()[:220] for l in out.split("\n") if l.startswith("LINT:")][:6]
+                probs.append("note_lint %s: %s%s" % (w, last[:60], (": " + " | ".join(why)) if why else ""))
     return probs
 
 
