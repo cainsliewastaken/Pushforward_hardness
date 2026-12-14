@@ -1,0 +1,20 @@
+{
+ "range": "b75f25bee2ff..873c7031f810",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/run_tbm1m1.sh:22",
+   "problem": "The contract is pinned under theory/inbox/ and its md5 is part of the start/end provenance comparison; a merge that moves the file refuses the run or ends it with PROVENANCE CHANGED (exit 5), no OK marker.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/tb_m1m1.py:149",
+   "problem": "On the rows > cols tensors (b0.w1, b1.w1) commute_x divides by the rows (larger-side) operator, as the contract's formula reads; cite those two values with that denominator. No PREDICT line uses them.",
+   "must": false
+  }
+ ],
+ "job": "20261214-113805_NONE_bench_review_b01b",
+ "head": "873c7031",
+ "time": "2026-12-14T11:42:26",
+ "task": "NONE"
+}
