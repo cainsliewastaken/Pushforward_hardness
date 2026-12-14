@@ -1,0 +1,69 @@
+{
+ "task": "MCOS.m1",
+ "contract": "bs_optimizer/theory/inbox/MCOS.m1.md",
+ "decision": {
+  "next": "whether a second measurement (the change of the gradient age by age over the memory window) is run now, before any memory design takes a rule from this rise",
+  "precision": "which of two parts carries most of the fall of E/sigma^2 (current gradient against noise, or relative size of the lag), to a factor 2; and yes or no whether a signed contract reads the age-by-age size",
+  "effort": "small",
+  "effort_why": "arithmetic on one saved file; no run",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:248",
+    "bs_optimizer/theory/THEORY.md:900"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF81.md:13",
+    "bs_optimizer/knowledge/facts/DF81.md:29",
+    "bs_optimizer/knowledge/facts/DF81.md:34",
+    "bs_optimizer/knowledge/facts/DF81.md:37",
+    "bs_optimizer/knowledge/SUMMARY.md:123",
+    "bs_optimizer/knowledge/facts/F22.md:9",
+    "bs_optimizer/knowledge/facts/DF21.md:5"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_MCOS/ce/results.json",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.m1.md:18"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.m1.md:22"
+  },
+  {
+   "finding": "active.3",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.m1.md:44"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.m1.md:44"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.m1.md:18"
+  }
+ ],
+ "job": "20261214-060837_MCOS.m1_revise_b8c9",
+ "head": "fd2693a6",
+ "time": "2026-12-14T06:14:19",
+ "role": "theory"
+}
