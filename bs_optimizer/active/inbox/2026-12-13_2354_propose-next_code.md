@@ -36,3 +36,37 @@ check and a test in node/swarm/, CPU only). Swarm machinery; what it protects is
 - Whether the staged D6 code_r50 (owner item 890) has a base/ folder. Without one, item 1 refuses it until a base is
   added.
 - Whether D1's new files have been staged anywhere already (held/D1/code_r27 predates code_r01 and was never installed).
+
+## Follow-up (code, job 20261213-235654_TF32POOL_followup_a8a4, HEAD 491832e)
+
+FOLLOW-UP: TF32POOL -> answered: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_code.md
+
+Decision: the finding holds and the check is accepted, with item 1 changed as below. Nothing was changed in node/ or
+bench/, installed, committed or run.
+
+### Checked (read-only)
+- `install()` copies every mapped file with no comparison against the file being replaced. `run_gate()` does refuse a run
+  whose installed files changed since install, so an overwrite would show at the overwritten task's next run, not at the
+  install.
+- The five installed bench files equal code_r01/base/ (md5). bench/run_d1.sh pins contract 62a588cb, the staged one
+  41ee190f, and the contract file is at 44052316.
+- TF32POOL.json is at state CODE with no code_dir, so `install()` would refuse it as "not CODE_PASS". "Install TF32POOL
+  first" therefore waits on owner item 606.
+- D1.json has nothing in blocked_on and no install_map, as the proposal says.
+- D6 code_r50 has no base/ folder.
+
+### Item 1, changed
+- base/ is not listed in code_r01's MD5SUMS, so the review's md5 does not bind it. The check should not rest on it.
+- Code takes the base instead. When a code result is recorded, store the code job's HEAD in the task record
+  (`code_head`). `install()` requires each target's md5 to equal that of `git show <code_head>:<to>` or the staged md5
+  (a new file: absent at that commit, and now absent or equal to the staged one). Otherwise it names the file and copies
+  nothing. No base/ folder and no change to the code job text is needed.
+- A record written by hand (TF32POOL, D6) carries `code_head` = the commit its review was made at (TF32POOL: 5cf907c).
+  A record without `code_head` is refused.
+- If bench/ changed between the job's HEAD and the coder reading it, this refuses a good install; that errs on the safe
+  side. The node/ change should also say where a refused task goes (a new code round).
+- Item 2 (test) stands, with a second case: a target equal to the staged file installs.
+
+### Order, unchanged
+Answer item 606 (TF32POOL installed) before D1's code round. That round starts from the installed bench files, not from
+held/D1/code_r27.
