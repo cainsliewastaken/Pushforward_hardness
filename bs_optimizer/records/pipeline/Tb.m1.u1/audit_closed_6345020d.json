@@ -1,0 +1,21 @@
+{
+ "task": "Tb.m1.u1",
+ "contract_md5": "6345020dc0b1449579a67a897125df6c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:11",
+   "problem": "The run reads the aux group only; the matrix half of the why question gets the identity of items 1-2 and the untested guess of item 4. Record the difference's cover as partial, with its own request or trigger for the matrix half, so the gap is not left without follow-up.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:109",
+   "problem": "The cover line ends REQUESTED with a file that does not exist in active/inbox/ (reverted; restore proposed in active/inbox/2026-12-14_1219_propose-next_active.md). After the restore or merge it should point at Tb.m1.u1 for the aux half only.",
+   "must": false
+  }
+ ],
+ "job": "20261214-122259_Tb.m1.u1_audit_a133",
+ "head": "f53c4e5b",
+ "time": "2026-12-14T12:34:29",
+ "role": "closed"
+}
