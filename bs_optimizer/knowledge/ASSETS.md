@@ -193,6 +193,11 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 | `$SCRATCH/hn_logs/bso_Mop/ce/out/` `directions_k{150,300,500,550}.pt` | per state: the directions of the operator classes (SOAP predictable operator, identity, diagonal, Kronecker, CG-4/16/64) at the DF8 states (keys not stated in the log) | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 | mop_ce | DF78 |
 | `$SCRATCH/hn_logs/bso_Mop/ce/out/` `perseq_k{150,300,500,550}.pt`, `results.json` (+ `../mop.log`, `../provenance_run.txt`) | per-sequence F-loss decreases per class and batch; per-state table, scales, cap-set counts, verdicts | as above | mop_ce | DF78 |
 
+## Our designs, fact DF79 (made 2026-12-14)
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_BGPRIOR/grid_ce_a2/` (grid_k60.json, grid_k100.json; + `../grid_ce_a2_wrap/`: grid.log, gridcheck.out, provenance) | one-scalar gain grid J̄(g) per state, per-batch η̂* and ρ̂₃₂, fits; reads the BESTGAIN states_ce/a2 states; reference for BGPRIOR part 1's arm-2 SCALE CHECK | CE, seed 5, OH1 v4 arm 2, k = 60, 100 | bgprior_grid_ce_a2 | DF79 |
+
 ## State files on disk: what each one holds (read from the files themselves)
 
 Rows: every saved state file under the run folders above. Columns: path | contents (step and top-level keys; "weights only" = parameters, no optimizer state). In the D4 files `state` is SOAP's optimizer state; in the D6 and S5COMMON files `sopt` is SOAP's optimizer state and `gains` the shadow readings. The facts and rows above say which run made each file.
@@ -265,7 +270,6 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_BGKSTEP/ce_read/` | readout tables at t = 10…100 at the A1–A3 states | CE, seed 5; 8 batches 41000–41007, F 2048 seed 31021 | bgkstep_ce_read | planned: BGKSTEP rev 1 |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/mse_a12/`, `mse_a3/`, `mse_a4/` | A1, A2 (and A3) states at t = 10…100 as ce_run; A4 trajectory and per-step logs | MSE, seed 5, arms as ce_run, 100 steps | bgkstep_mse_a12, _a3, _a4 | planned: BGKSTEP rev 1 |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/mse_read_a{1,2,3}/` | readout tables at each arm's states t = 10…100 | MSE, seed 5; 4 batches 41000–41003 | bgkstep_mse_read_a1, _a2, _a3 | planned: BGKSTEP rev 1 |
-| `$SCRATCH/hn_logs/bso_BGPRIOR/grid_ce_a2/` | gain grid J̄(g) per state, per-batch η̂* and ρ̂₃₂ | CE, seed 5, OH1 v4 arm 2, k = 60, 100 | bgprior_grid_ce_a2 | planned: `2026-12-01_1330_active-admin-am4_BGPRIOR-rev4.md` (BGPRIOR, pending audit) |
 | `$SCRATCH/hn_logs/bso_BGPRIOR/align/`, `align_mse/` | per state α, SE(α), cos_G; per batch c_a, c_b, cond(H), cap-set flags, J; gain contrasts | CE: arm 1 k = 60, 100, 300, arm 2 k = 60, 100; MSE: arm 1 k = 100, 300; seed 5 | bgprior_align, bgprior_align_mse | planned: BGPRIOR rev 4 |
 | `$SCRATCH/hn_logs/bso_BGPRIOR/states_mse_a2/`, `grid_mse_a2/` | saved state at k = 100 (replay of OH1 v4 MSE arm 2; keys as the BESTGAIN states) and its gain grid; conditional on part 1's outcome | MSE, seed 5, OH1 v4 arm 2, k = 100 | bgprior_replay_mse_a2, bgprior_grid_mse_a2 | planned (conditional): BGPRIOR rev 4 |
 | `$SCRATCH/hn_logs/bso_Tb/ce_k300/` | the same as bso_Tb/ce at k = 300 (CE only: MSE's two states differ by at most 16.8 %, so no `tb_mse_k300`, DF71) | CE, seed 5, k = 300 | tb_ce_k300 | planned (conditional): Tb rev 2.2 |
