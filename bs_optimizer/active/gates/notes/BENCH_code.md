@@ -43,3 +43,21 @@ QUOTE: bs_optimizer/bench/d4_onestep.py | "indeterminate" % (k, mev_, float(torc
 2. Non-blocking. d4_onestep.py:715: e12_resolve no longer applies the 1e-4 floor to a resolved negative, which also changes s5c_readout.py:602. It matches E12 (d) as measerr.resolve does.
 
 CODE: FAIL
+
+## Range 63dc84f84e2a..48074d6637f5, code expert fork, job 20261214-015054_NONE_bench_review_b730
+Diff md5 335430f40ee75fd2185280eba07ec3f7 (recomputed, matches). One code commit: 5b10459 (q1.r1 code_r01 install), two new files, no existing bench file changed. Installed q1r1_parts.py 08d00e33 and run_q1r1.sh 360f6a87 are byte-identical to the staged files signed in q1.r1_code.md (MD5SUMS md5 af06a8ae). Contract: q1.r1 v2, md5 8f0e5fc8540a2686d6519feda99ccacc (recomputed). Read only: both files, wrap_common.sh, run_task.py, the contract. No run in this review (the staged files' CPU smoke is in q1.r1_code.md).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_q1.r1.md | - **Stop:** reproduction or step-rebuild check fails (a bug: fix, do not read); smoke projection above 1 h for one seed (cut read steps to 22, 52, 97 and say so).
+
+### Checked
+- Contract: replay rates, read calls, sets D/A/S and seeds, the five corners, CG residual rule, identity, reading and seed rules, saved per-sequence losses and corner tensors, and the printed rebuild residual and m-outside-range share are all in the code. Every bench module it imports is in WC_FILES; the files exist.
+- Under run_task.py: the four RUN lines match the wrapper's arguments; GATE and REPRO_LOG reach it; a non-zero python exit becomes wrapper exit 6 and is recorded as is.
+- Refusals before any write: every wc_refuse, wc_check_* in run_q1r1.sh precedes wc_begin, the first mkdir or write. The GPU run needs the smoke's 'Q1R1 SMOKE OK' and the same q1r1_parts.py md5.
+- Non-finite: held-out replay gate, v check and step rebuild stop (NaN fails `<=`); a non-finite line point inside the estimate and a non-finite decrease of any scored point stop with INVESTIGATE (exit 7); a non-finite CG residual marks the corner unsolved, and its step then stops at scoring.
+
+### Findings (none blocking)
+1. q1r1_parts.py:437-440: the reach-only point does not check its values: line() turns a non-finite loss on A into inf, and dec on S is stored without a finite check. No reading rule uses the point, and its grid lies at or below about 1.1 times the line optimum already searched, so a case is unlikely. Add the same finite check as score() at the next code change.
+2. run_q1r1.sh:47: a failed or timed-out run leaves provenance.txt in its output folder, so the same RUN line refuses until the folder is moved.
+3. Not code: q1.r1_theory.md says the numeric PREDICT lines are written at the code audit and before any run; the note holds none yet (theory's item).
+
+CODE: PASS
