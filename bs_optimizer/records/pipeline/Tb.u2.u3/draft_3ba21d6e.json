@@ -1,0 +1,41 @@
+{
+ "task": "Tb.u2.u3",
+ "contract": "bs_optimizer/theory/inbox/Tb.u2.u3.md",
+ "decision": {
+  "next": "whether the dependence of the block-restricted order-1 decrease on N gets a test of its own (result: no)",
+  "precision": "yes or no; for the cause, the sign of the N dependence",
+  "effort": "small",
+  "effort_why": "two short convexity proofs and arithmetic on saved logs; no run, no code",
+  "at": 15
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:225",
+    "bs_optimizer/theory/THEORY.md:451"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF104.md:20",
+    "bs_optimizer/knowledge/facts/DF86.md:10"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 23,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_Tbu2/ce1024/results.json",
+ "job": "20261214-115839_Tb.u2.u3_draft_b9e7",
+ "head": "f832cbbd",
+ "time": "2026-12-14T12:07:21",
+ "role": "theory"
+}
