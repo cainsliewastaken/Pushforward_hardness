@@ -1,0 +1,22 @@
+{
+ "task": "BENCH.f4",
+ "contract_md5": "5da6190b8030139d2260525db0307364",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f4.md:26",
+   "problem": "The run_requires hold on e9ru1_mem was not yet in place at 05:27 (coordinator job 20261214-052518_E9R.u1_followup_c85c pending). Only LSORD's waiting install held the launch; if it drains first, the run halts at the stale pin.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f4.md:17",
+   "problem": "D1 is still RUNNING with d1_scale.py in its install map. A further D1 code install before e9ru1_mem runs would make the new pin stale the same way; order any such install after the run.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-052244_BENCH.f4_audit_063d",
+ "head": "b858fc3a",
+ "time": "2026-12-14T05:27:28",
+ "role": "active"
+}
