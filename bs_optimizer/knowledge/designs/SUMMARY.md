@@ -23,6 +23,11 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 - At η_D the transport arms (b) decrease more than (a) at 4/4 batches in every pair, about 3–15% of dec_a at k = 150; no SE, a readout [DF6].
 - D4 at CE θ_150 stopped by its designed INVESTIGATE before any arm was compared: the oracle x on D has a half-split error 0.3338 of |x̃| against the 0.1 stop, and cos(m⁻, x) is −0.1229; routed to D4 rev 2.3 [DF21].
 
+## Step scale of a batch step (D4, D4.u1)
+
+- At four CE states of published SOAP (1 seed, preliminary, oracle) the line scale of the mean step, c*, is past twice the batch steps' line scale at k = 150 (c*/s_b = 2.232), where Φ₁ and the real loss rise; the spread V of the batch steps about the mean step falls from 1.232 to 0.097 by k = 550 [DF64, DF63].
+- At each arm's own batch line scale Φ₁ on D (not the real loss, no SE) puts the 5W coupled gain ahead of the pooled gain at three states and behind at k = 550 [DF64].
+
 ## Lag error of the operator (P7i2)
 
 - At θ_500 the lag error ê at τ = 1e-6 is 0.0008430959320752901 / 0.1254536329230441 / 0.5552342023428534 / 0.9302367013592233 at L = 0 / 5 / 10 / 30; the side-of-0.2 decision was not delivered (W12 excluded every τ = 1e-4 side); covered by P7i2 rev 1.7 [DF5].
