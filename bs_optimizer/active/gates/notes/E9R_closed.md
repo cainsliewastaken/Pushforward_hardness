@@ -65,3 +65,32 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_E9R.md | Does any installed readout'
 VERDICT: BLOCK (M2; W1 wording)
 R-H0c: not_tried
 ROW: FAIL (R-H1, R-H5: M2)
+
+## Delta round on the second revision (dispatcher fork of the closed expert, job 20261214-020736_E9R_audit_fe01, HEAD 58d89ac)
+Contract: bs_optimizer/active/inbox/2026-12-14_E9R.md, contract_md5 137c7da16cf97b1633e34942b2129e7a (md5sum checked). This section applies to that md5; the sections above stay as written. Verdict in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: rounds are a labelled truncation; P_inf is the limit object; the q1.r1 paragraph claims no bound on corner c's decrease; no claim about the best step, R or training.
+
+### First item, R-H0c: not tried (PASS)
+No closed or on-hold entry and no saved output measures the distance of P_6 to the limit. q1.r1's only run is q1r1_smoke_cpu (node/done.txt), and q1r1_parts records the share P_6 removes (m_outside_range_share), not that distance. No bso_E9R folder exists.
+
+### Earlier findings
+- M2 fixed: the q1.r1 row and paragraph are in "Callers and what each decides". Checked in bench/q1r1_parts.py (md5 08d00e33…): project at L186-L191 (6 rounds), mP = project(m) L404, cg_solve on mP L409, CG_ACCEPT 0.2 on the true residual (L78, L382), states saved with th, pre, gB (L275-L279). A grep of bench/ for make_project / nl_null finds no other installed caller (the other .project calls are SOAP's basis projection).
+- "Not covered, not held" is acceptable for this contract: its end states concern D1 only, and the check is routed to q1.r1 on the CPU from saves q1.r1 makes anyway, so no product is made twice.
+- W1 fixed (items 2 and 3 routed: theory/THEORY.md §2.8 L207; knowledge/facts/F23.md L10 with its trigger).
+
+### Row
+- R-H0p PASS: end states choose a code action; no theory object is a choice; no optimizer is a bar.
+- R-H0 PASS. R-H1 PASS (caller table matches the installed callers). R-H3 PASS. R-H4 N/A. R-H5 PASS. R-H9 N/A: nothing moves to closed/. R-H11 PASS: 1 seed, CE, two states, preliminary. R-H14 PASS: each revision answers a finding; no directory move.
+
+### Wording (non-blocking)
+- W2: the Verification section's done-means names only the P7i2 request; add the q1.r1 request (and the THEORY §2.8 sentence for the theory role) so neither is dropped when E31 closes.
+
+DECISION: whether d1_ehat launches with the installed 6 rounds or D1 is revised first
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E9R.md | **q1.r1: not covered and not held.**
+VERDICT: PASS (W2 wording)
+R-H0c: not_tried
+ROW: PASS
