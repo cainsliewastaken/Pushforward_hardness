@@ -1,0 +1,45 @@
+{
+ "task": "A4.u1",
+ "contract": "bs_optimizer/theory/inbox/A4.u1.md",
+ "decision": {
+  "next": "whether the seed-6 sign change needs a run of its own (switch runs in the MSE cells or a seed-6 run) or is held by the open work on published SOAP's seed dependence; it is held, so no run",
+  "precision": "whether published SOAP's between-seed difference carries more than half of the change in the gap between seed 6 and each other seed (factor 2)",
+  "effort": "small",
+  "effort_why": "arithmetic on DF107's saved table; no run",
+  "at": 10
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 16,
+   "cites": [
+    "best_step/BEST_STEP.md:191",
+    "bs_optimizer/theory/THEORY.md:937"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF107.md:12",
+    "bs_optimizer/knowledge/facts/DF107.md:15",
+    "bs_optimizer/knowledge/facts/DF107.md:26",
+    "bs_optimizer/knowledge/SUMMARY.md:71"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/node/a4_ends_r2.log",
+ "job": "20261214-121749_A4.u1_draft_6dfc",
+ "head": "f660c081",
+ "time": "2026-12-14T12:28:10",
+ "role": "theory"
+}
