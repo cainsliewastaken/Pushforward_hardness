@@ -52,3 +52,53 @@ QUOTE: bs_optimizer/knowledge/facts/F22.md | a cosine near 0.05 needs only $|m|\
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
 VERDICT: BLOCK (M1, M2)
+
+# MCOS rev 2: knowledge audit (knowledge role, dispatcher fork, job 20261214-000604_MCOS_audit_a1ad)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md md5 c93864b76ea171639b2dd23ba42f8197
+HEAD: 6d363c5
+DECISION: for the memory rule that replaces a fixed β1 in the design, is the next item averaging (a gain that lowers the noise in the memory) or transport (moving old gradients to the current state)?
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L9: "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Not touched: no step is taken and no cap is read.
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: no theory result is claimed.
+L23: "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed: the estimators need independent groups only.
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: the reading is of the memory at a state.
+
+## First item, R-H0b: PARTLY_MEASURED
+Searched: knowledge/INDEX.md and knowledge/ASSETS.md (whole at the rev 1 audit; the rows added since); F4, F22, DF6, DF9, DF21, DF62, DF63, DF64; bso_D4/onestep_r26/results.json (norms, x_groups md5s).
+- The split (unbiased |ḡ|², one-batch noise energy, noise share of |m − ḡ|², and that share in the step's metric) is held by no fact or file at the contract's six states. The run is new, and ρ_M, which decides, needs the 96 groups and the G products that nothing saved holds.
+- Held and cited by the contract: F22 and F20 (cos), DF21 (norms at 150), F4, F5, DF6, DF9.
+- Held and not cited (all made after the contract was written): run d4_onestep_ce_r26 [DF63, DF64]. It has |g_D| and |m⁻| at k = 150 and 500 (500: 0.09506, 0.08177, cos 0.0189), the x half-split and noise share of g_D, and the 8 D group means at k = 150, 300, 500, 550 (x_groups_k<k>.pt, ASSETS made row). See W1–W3.
+- Products. repro_r22 state_k150 and state_k500: reused. 105, 305, 545, 585 have no saved exp_avg, so the replay is needed. D group means at 150 and 500: already made by D4, not "planned".
+
+## The two blocking findings of the rev 1 audit
+- M1 (DF21 missing, "20 times" quoted): met. R-H0b and Lookups give DF21's numbers, the sentence is corrected, and |g_D| and |m⁻| are checks at k = 150.
+- M2 (the deciding ratio dropped the part of m − ḡ along ḡ): met. E = |m|² − 2c + S covers the whole error, ρ_M = V_M/E_M decides, ρ_Q is printed only, and E/σ² is set against F4's 0.20.
+
+## Row
+R-H0b+: PASS. The estimates are compared against held values (cos from F22, norms from DF21, E/σ² against F4).
+R-H2: PASS. The stand-ins (G at order 2 on 256 sequences, P with ĝ, σ² at θ_k) are named; the reading is labelled as one.
+R-H11: PASS. One seed, one loss, one trajectory, labelled preliminary.
+R-H12: PASS. State paths and md5s were checked at the rev 1 audit and are unchanged; F = 1.51e8 flops agrees with FL1; outputs carry provenance.txt.
+R-H14: PASS. First contract for R20.
+R-H15: PASS. No new optimizer difference. The R20 bullet of knowledge/SUMMARY.md becomes COVERED: MCOS when this contract is approved.
+R-S1: PASS. "Mode" is not used.
+R-S2: PASS. The thresholds are labelled a convention and the limit of the states is stated.
+R-H0p on the whole contract: PASS on this row. No reading is called a theory result, no optimizer is treated as a bar, no option is closed.
+
+## Wording (non-blocking; apply with the RUN-line note; no decision, arm or estimator changes)
+W1. L29 and L73: D4's group means are made (`$SCRATCH/hn_logs/bso_D4/onestep_r26/x_groups_k150.pt` md5 7262183ee3a8a4cc641c490c42b3a945, `x_groups_k500.pt` md5 c28f7f31bbaf962c0ae452f7e4c45235). MCOS need not make them for D4; it should check that the mean of each four consecutive D groups equals D4's x_j at k = 150 and 500.
+W2. L40: add at k = 500 the checks |g_D| = 0.09506 and |m⁻| = 0.08177 (results.json of onestep_r26).
+W3. R-H0b knowledge and Lookups: cite DF63 and DF64 (run d4_onestep_ce_r26, code d4_onestep.py md5 29675253). DF62 (late propagation error q̂ of the memory filter on OH1 v4 logs) is a stand-in reading of the lag on design states, not on SOAP's.
+W4. The run makes exp_avg and gB at 105, 305, 545 and 585; L73 saves no states. Saving those two (small) would spare the next replay.
+W5. After approval knowledge adds an ASSETS planned row for $SCRATCH/hn_logs/bso_MCOS/results.json.
+
+## Owed by knowledge (F22's reading against DF21)
+OWED: F22 rewrite its reading that a cosine near 0.05 needs |m| about 20 times |g| in the light of DF21's norms at state 150 | knowledge | none
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md | D4 rev 2.6/2.7 plans 8 group means of D at k = 150 and 500
+QUOTE: bs_optimizer/knowledge/ASSETS.md | 8 group means of the gradient per tensor over D
+QUOTE: bs_optimizer/knowledge/facts/DF63.md | cos(m⁻, x) −0.1229, 0.0082, 0.0189, 0.1053
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+VERDICT: PASS
