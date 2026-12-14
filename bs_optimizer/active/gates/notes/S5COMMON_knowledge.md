@@ -214,3 +214,35 @@ R-H0b: NOT_MEASURED
 SIGN gate=S5COMMON role=knowledge rule=R-H0b verdict=NOT_MEASURED by=knowledge_admin:km3 contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0b
 ROW: PASS
 SIGN gate=S5COMMON role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km3 contract_md5=d247152572e4988bb68a4a529859bc6a items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## Rev 1.5 audit (knowledge role, job 20261214-025937_S5COMMON_audit_6d59, HEAD ac982db)
+Contract: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md, md5 d5fd9c9c6979a74acd9e94b4f712de57 (md5sum checked). Read against rev 1.4 (da7d046987297deb6463448ba0d22034).
+
+### RULINGS
+- "The only cap is the edge of $R$" (BEST_STEP): obeyed for the theory. The 0.999·ρ̂_24 factor is on a root-test estimate; capped steps keep rev 1.4's label "cap-set (estimate; may have left R)".
+- "Anything about more than one step or about the final loss" is not proved: obeyed ("one step (not training per flop)").
+- "No distributional form (no Gaussian)": no claim made.
+
+### R-H0p (whole contract): PASS
+D3, D4, D6 are our design steps and S is a yardstick. Δ is a one-step real-loss decrease. ρ̂ is an estimate of R's edge, not R. No bar; the per-flop multiple of S is stated as a count from the cost table. Single problem, 1 seed, CE only, preliminary.
+
+### Already measured? No (the contract is correct)
+INDEX.md and ASSETS.md changes since 436eb78 read; DF8, DF63, DF67, F21 opened.
+- Products needed: the four s5c_ce_s5 states (DF8, reused; replay.log L18-26). No replay.
+- U_ij at common states, batches and F: no fact holds it. s5c_readout13_ce_s5 stopped before any reading (S5COMMON_theory.md L233). bso_S5C/ holds no other readout output.
+- DF6, DF9, DF10, DF63, DF64: stand-in decreases or a different protocol; none paired with S on this F.
+- DF67 (match not cited by the contract): on the same trajectory and steps (published SOAP, CE seed 5, rate 0.025, k = 150, 300, 500, 550), at SOAP's scale c, the uniform gain that maximises the batch-mean Φ₁ decrease on D is 0.329 / 0.348 / 0.426 / 0.501, and the one-block pooled oracle gain is 0.207 / 0.131 / 0.087 / 0.067. It differs from D6's candidate in scale (c, not O4), prior (m⁻), batches (64), order-1 Φ₁ on D. So it is not a U reading and does not replace the run.
+
+### R-H0b+ : PASS with W1
+The D6 gain the readout uses is the shadow's ppool g_a, saved in the states: medians 0.161 / 0.156 / 0.102 / 0.095 at k = 150 / 300 / 500 / 550 (DF8; replay.log L18-26). DF67's best uniform gain at these step numbers is about 2 to 5 times that. The D6 label says BESTGAIN read the gain on OH1 v4 states, "not on these", and that "a better gain is not excluded". A measurement on this trajectory's states exists. W1: cite DF8's medians and DF67 in the D6 label, with DF67's limits (oracle, order 1, scale c), so that an unsettled or lost D6 pair is read as "D6 at its coded ppool gain". The label already limits the claim, and the method and decision do not change, so this is wording.
+The cap change for D3 (ρ̂_24): F21's CE row gives k24 median 1.061, max 1.818, 0 of 40 outside [1/2, 2], at 72.0 F. Matches.
+C_i recomputed: 79.14 / 82.1 / 84.6 without c_num, 127.14 / 130.1 / 132.6 with 48; 161.44 / 130.1 = 1.241. All match theory/THEORY.md's totals to rounding.
+
+### Other rows
+- R-H2: PASS. R-H11: PASS (every row labelled 1 seed, CE only, single problem, preliminary). R-H14: PASS (new content; TF32POOL installed at a6e4444). R-H15: N/A until the readout runs. R-S1, R-S2: PASS.
+- R-H12: PASS with W2, W3. W2: "s5c_readout13_ce_s5 ended with exit 6 and left no score": it has a SCORED line (missed, nothing measured; S5COMMON_theory.md L233, routing corrected L284); say "measured nothing". W3: name the gated readout's output directory, and restate the facts and assets the run will produce (the Lookups section of rev 1.4 is not restated).
+- Knowledge follow-up, not on the contract: ASSETS.md's planned row for s5c_readout13_ce_s5 takes the new label s5c_readout15_ce_s5 when this revision is approved.
+
+VERDICT: PASS (knowledge). No must finding; 3 wording (W1-W3).
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | No U_ij has been read: s5c_readout13_ce_s5 ended with exit 6 and left no score.
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms
