@@ -1,0 +1,98 @@
+{
+ "task": "q1.r1.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u1.md",
+ "decision": {
+  "next": "whether a squared-error design replaces SOAP's gradient estimate (the memory m) or the step's scale first; no operator target is named by this split",
+  "precision": "for information and scale, the sign of the failing-minus-fine difference and at least half its size, beyond 2 paired SE, at 4 of the 5 read steps of a pair, combined over the three unread pairs by the fixed rule",
+  "effort": "small",
+  "effort_why": "one new script reusing q1.r1's functions, saved states and per-sequence losses; three line searches per unscored state; no CG, no replay; minutes of login GPU",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:468"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF68.md:22",
+    "bs_optimizer/knowledge/facts/DF68.md:14"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32",
+    "bs_optimizer/closed/INDEX.md:26"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u1_smoke_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= YLOSS=mse YSEED=6 bash run_q1r1u1.sh smoke",
+   "minutes": 10,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u1_s6_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=6 bash run_q1r1u1.sh run",
+   "minutes": 5,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u1_s7_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=7 bash run_q1r1u1.sh run",
+   "minutes": 6,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u1_s5_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=5 bash run_q1r1u1.sh run",
+   "minutes": 12,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.md:36"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.md:40"
+  },
+  {
+   "finding": "active.3",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.md:35"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.md:36"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.md:40"
+  }
+ ],
+ "job": "20261214-031726_q1.r1.u1_revise_7466",
+ "head": "3ffc96e",
+ "time": "2026-12-14T03:19:59",
+ "role": "theory"
+}
