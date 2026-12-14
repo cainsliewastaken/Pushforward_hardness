@@ -1,5 +1,13 @@
 #!/usr/bin/env python
-"""d4_onestep.py -- D4 rev 2.8, code_r26b (contract bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md,
+"""d4_onestep.py -- D4MSE (contract bs_optimizer/active/inbox/2026-12-14_D4MSE.md): with YLOSS=mse the D4 rev 2.8 objects on
+squared error (l = 0.5 sum_O (z - y)^2, mean over positions; O = 256; H = I, so G = Psi_D^T Psi_D / N is the kernel on D, not a
+Gauss-Newton approximation), published SOAP at rate 0.015 (F1c), MINRES 1000 iterations, F1c's mse_s5.json as the replay
+reference (bitwise, or <= 1e-4 relative and labelled 'not bitwise'), token and target md5 of the pool recorded and, given
+YD4POOLREF=<an earlier replay's results.json>, asserted; a threshold hit at k = 150 is flagged and does not stop; no CE-only
+pins, references or strings; per state the two terms of D_A3 - D_A2 (Method 9) and after the rule the h reading.  YLOSS=ce is
+unchanged; the text below is the CE contract's.
+
+d4_onestep.py -- D4 rev 2.8, code_r26b (contract bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md,
 md5 c1c77993d0fbb6e14c9ea96851dbfaef; file name kept).  code_r26b = code_r26 + (a) theory S-D4: D_X's linear term is n + h
 (theory/THEORY.md Theorem 4.13(1); h_i = (G~+x~)_i . (Pi m- - c* G G~+m-)_i, Pi m- = x - Pi x~ by Lemma 4.11); h is held at its
 full-data value in D_X(-j); records without h and with h(-j) = h - h[e_j]/7; (b) rev 2.7: the 1e-4 floor on the
@@ -156,15 +164,17 @@ from soap import SOAP  # noqa: E402
 DEV, F64, E = ys.DEV, torch.float64, ys.E
 if os.environ["YDEV"] != DEV:
     sys.exit("d4_onestep.py: YDEV=%s but the device picked is %s" % (os.environ["YDEV"], DEV))
-if ys.LOSS != "ce":
-    sys.exit("d4_onestep.py: D4 is CE only (YLOSS=ce); the MSE leg waits for MSEgap (contract)")
+if ys.LOSS not in ("ce", "mse"):
+    sys.exit("d4_onestep.py: YLOSS must be ce (D4) or mse (D4MSE)")
+MSE = ys.LOSS == "mse"                 # D4MSE Method 1
 SMOKE = E("YD4SMOKE", "0") == "1"
 ints = lambda s: [int(v) for v in s.replace(",", " ").split()]  # noqa: E731
 
 # ---------------------------------------------------------------- contract constants (rev 2.2); a full run refuses any change
-CON = {"states": [150, 300, 500, 550], "nb": 64, "bsz": 32, "nd": 1024, "na": 1024, "lsit": 250, "nrho": 256}
+CON = {"states": [150, 300, 500, 550], "nb": 64, "bsz": 32, "nd": 1024, "na": 1024, "lsit": 1000 if MSE else 250, "nrho": 256}
+# D4MSE Method 5: 1000 MINRES iterations on squared error [choice, not derived]
 RULE_STATES = (300, 500, 550)          # k = 150 is reported, not in the rule (contract Decision)
-LR, KSCH = 0.025, 600                  # F1c's tuned CE rate; linear decay over 600 calls (a1late_state.py)
+LR, KSCH = 0.015 if MSE else 0.025, 600   # F1c's tuned rate (MSE / CE); linear decay over 600 calls (a1late_state.py)
 SEED_D, SEED_A, SEED_B0 = 31001, 31021, 41000
 G_SOAP = 0.1                           # A0: SOAP's own gain 1 - beta1 (soap.py betas (0.9, 0.95))
 RULE_FRAC = 0.2                        # contract rev 2.2 Decision: z' = (loss_A2 - loss_A3) - 0.2 (L0 - loss_A2), per unit
@@ -183,6 +193,7 @@ C_CONTRACT = {150: 0.0188, 300: 0.0125, 500: 0.0042, 550: 0.0021}
 F5_RANGE = (0.046, 0.224)              # F5: pooled weight-basis gain along SOAP, CE, rate 0.02 (stand-in; 1 seed; preliminary)
 HELD500 = 2.5505597591400146           # F20: held-out at theta_500 (= F1c's)
 SC = os.environ["SCRATCH"]
+HELD_REL = 1e-4                        # D4MSE Method 3: held-out vs F1c, relative; above it the replay is not read
 PINS = {150: (os.path.join(SC, "hn_logs/bso_A1s1a_pilot/tensors"), "theta_150.pt", "9fd7c9601cce8b81fea396943c7a8da1",
               "6c6fbf1ac84672432e815d5111702b1c"),
         500: (os.path.join(SC, "hn_logs/bso_A1s3_r1/state500/tensors"), "theta_500.pt", "abecb63c0f48c130eec4fb0405605ad8",
@@ -191,6 +202,9 @@ F1C = (os.path.join(SC, "hn_logs/bso_A1_sweep0b/ce_s5.json"), "a9cde7cfa7983fead
 OH1V4 = {os.path.join(SC, "hn_logs/bso_OH1_v4_ce/ce_s5_a1.json"): "9827064c9ab612698a0f51db3d497da9",
          os.path.join(SC, "hn_logs/bso_OH1_v4_ce/ce_s6_a1.json"): "63248db7891f5c748cdc7e492d1c0af6",
          os.path.join(SC, "hn_logs/bso_OH1_v4_ce/ce_s7_a1.json"): "b9d3ca82f34649a7934c9342bc95c226"}
+if MSE:        # D4MSE Methods 3, 6, 8: no CE pins, contract step sizes or OH1 v4 logs; the F1c reference is the MSE file
+    PINS, OH1V4, C_CONTRACT = {}, {}, {}
+    F1C = (os.path.join(SC, "hn_logs/bso_A1_sweep0b/mse_s5.json"), "a9c0fb6cf1e25e3021ed3687fa3335ba")
 
 OVR = {"states": ("YD4STATES", ints), "nb": ("YD4NB", int), "bsz": ("YD4BSZ", int), "nd": ("YD4ND", int), "na": ("YD4NA", int),
        "lsit": ("YD4LSIT", int), "nrho": ("YD4NRHO", int)}
@@ -206,9 +220,14 @@ if not SMOKE:
     _model = {"YT": ys.T, "YV": ys.V, "YD": ys.D, "YNB": ys.NB, "YB": ys.B, "YSEED": ys.SEED, "YHO": ys.HO}
     if _model != {"YT": 32, "YV": 256, "YD": 48, "YNB": 2, "YB": 32, "YSEED": 5, "YHO": 512}:
         _bad.append("model/seed %s" % _model)
+    if MSE and (ys.O, ys.NOISE) != (256, 0.1):
+        _bad.append("YO/YNOISE %s" % ((ys.O, ys.NOISE),))
     if _bad:
         sys.exit("d4_onestep.py: a full run needs the contract's constants and model; changed: %s" % _bad)
 STATES = sorted(CFG["states"])
+# D4MSE Method 5: on squared error a threshold hit at k = 150 (outside the rule, first in order) is flagged and does not stop; the
+# smoke applies this to its first state so both paths run
+NOSTOP = () if not MSE else ((STATES[0],) if SMOKE else (150,))
 NB, BSZ, ND, NA, LSIT, NRHO = CFG["nb"], CFG["bsz"], CFG["nd"], CFG["na"], CFG["lsit"], CFG["nrho"]
 ROWS = int(E("YD4ROWS", "8"))
 A3V = E("YD4A3", "coupled")            # A3's per-tensor target: coupled (default; exact minimiser over D(g)) | decoupled | oneblock
@@ -240,6 +259,10 @@ FL = {"replay": 0.0, "grad": 0.0, "gprod": 0.0, "fwdmode": 0.0, "gram": 0.0, "se
 LABEL = ("1 seed (5), CE only, single-problem (synthetic bench), 4 states (3 in the rule), preliminary; an oracle-quantity "
          "comparison (same oracle quantities in every arm), expected but not proved to bound what an estimator of either target "
          "can buy on the real loss; 5W weighting a design choice, not the theory's step (CHARTER L409)")
+if MSE:
+    LABEL = ("1 seed (5), squared error, single problem (synthetic bench), 4 states of one trajectory (3 late), oracle-quantity "
+             "one-step readings, preliminary; nothing about training, the best step or R, and no ranking of optimizers is read; 5W weighting a design choice, not the "
+             "theory's step")
 
 
 def log(*a):
@@ -350,18 +373,65 @@ def series_flops_rows(k, rows):
     return ((1 + 2 * k) * (1 - att) + (k + 1) * (k + 2) / 2 * att) * FT * rows
 
 
+# ================================================================ D4MSE: replay reference and h reading
+def f1c_held(path, want_md5, lr):
+    """{k: held-out} of F1c's arm at rate lr (field hl = [k, flops, held-out]); md5 pinned"""
+    if md5f(path) != want_md5:
+        sys.exit("d4_onestep.py: %s md5 is not %s" % (path, want_md5))
+    for arm in json.load(open(path))["res"]:
+        if abs(float(arm["arm"]["lr0"]) - lr) < 1e-12:
+            return {k_: h_ for k_, _, h_ in arm["hl"]}
+    return None
+
+
+def held_mse(ref, got):
+    """D4MSE Method 3: (relative difference, readable, text): same, or <= HELD_REL ('not bitwise'), else DIFFERS"""
+    rel = abs(got / ref - 1) if ref else None
+    if ref == got:
+        return rel, True, "same"
+    if rel is not None and rel <= HELD_REL:
+        return rel, True, "not bitwise, rel %.3g <= %g" % (rel, HELD_REL)
+    return rel, False, "DIFFERS"
+
+
+def h_reading(nahead, nnot, late):
+    """D4MSE 'What each outcome changes': late = the h_terms of the late states; 'h does not decide' only if h was read as not
+    deciding at all but at most one of them.  A state with M not positive definite is not read (h_decides None) and counts
+    toward 'h decides' (the contract defines no exclusion, and h there was never read); the reading says how many"""
+    ndec = sum(t_["h_decides"] is True for t_ in late)
+    nna = sum(t_["h_decides"] is None for t_ in late)
+    decides = ndec + nna >= 2
+    if nahead >= 2:
+        reading = ("stage-2 case, whether h decides or not: a squared-error design question is opened for the weighted target, "
+                   "with a predictable estimator of it; no training run follows from this task")
+    elif decides:
+        reading = ("h decides and the outcome is not 'ahead': it sets no memory target and is not read against the weighted "
+                   "one; the target decision waits on D4.m1's arms on squared error")
+    elif nnot >= 2:
+        reading = ("h does not decide, 5W ~ pooled: the pooled target stays the next derived design's default on squared error "
+                   "(M-c not closed: one step, one seed, preliminary)")
+    else:
+        reading = "h does not decide, undecided: recorded with the SE and the state-by-state numbers"
+    if nna:
+        reading += (" [%d late state(s) not read (M not positive definite), counted as deciding; h read as deciding at %d]"
+                    % (nna, ndec))
+    return {"n_h_decides": ndec, "n_not_applicable": nna, "h_decides": decides, "reading": reading}
+
+
 # ================================================================ replay (state save)
 def _copy_state(st):
     return {"exp_avg": st["exp_avg"].detach().clone(), "exp_avg_sq": st["exp_avg_sq"].detach().clone(),
             "Q": [q.detach().clone() if len(q) else [] for q in st["Q"]], "step": int(st["step"])}
 
 
-def run_loop(states, hooks):
+def run_loop(states, hooks, check_pool=None):
     """a1late_state.py's loop (= a1s1a.py L199-219): calls 1 .. max(states)+1, torch defaults (no TF32 override).  hooks=True
     clones (read-only) theta_k, SOAP's state after call k, call k+1's batch gradient and theta_{k+1} for k in states; the held-out
     loss at theta_k is read in both modes (the comparison of the hook check)"""
     need = max(states) + 1
     pool = sg.bso.make_pool(KSCH)
+    if check_pool is not None:        # D4MSE Method 7: before the pool is used
+        check_pool(pool)
     p = {k: v.clone().requires_grad_(True) for k, v in ys.init(ys.SEED).items()}
     names = list(p.keys())
     opt = SOAP(list(p.values()), lr=LR, betas=(0.9, 0.95), weight_decay=0.0, precondition_frequency=10)
@@ -416,10 +486,32 @@ def cmd_replay(out):
     R = {"script": "d4_onestep.py replay", "labels": LABEL, "mode": "smoke" if SMOKE else "full", "cfg": CFG,
          "model": {"T": ys.T, "V": ys.V, "D": ys.D, "NB": ys.NB, "B": ys.B, "seed": ys.SEED, "loss": ys.LOSS},
          "torch": torch.__version__, "device": DEV, "tf32_in_replay": tf32_flags(), "flags": [], "checks": {}}
-    log("D4 replay: published SOAP (%s), CE, rate %g, K %d, seed %d; states %s; mode %s; TF32 (torch defaults, F20's path) %s"
-        % (os.path.join(SOAP_DIR, "soap.py"), LR, KSCH, ys.SEED, STATES, R["mode"], R["tf32_in_replay"]))
+    log("D4 replay: published SOAP (%s), %s, rate %g, K %d, seed %d; states %s; mode %s; TF32 (torch defaults, F20's path) %s"
+        % (os.path.join(SOAP_DIR, "soap.py"), ys.LOSS.upper(), LR, KSCH, ys.SEED, STATES, R["mode"], R["tf32_in_replay"]))
     log("soap.py md5 %s" % md5f(os.path.join(SOAP_DIR, "soap.py")))
-    saves, held, final, pool, need, names = run_loop(set(STATES), hooks=True)
+    check_pool = None
+    if MSE:
+        ref_p = E("YD4POOLREF", "")
+        want = None
+        if ref_p:
+            want = json.load(open(ref_p)).get("pool_md5")
+            if not want:
+                sys.exit("d4_onestep.py: YD4POOLREF %s holds no pool_md5" % ref_p)
+
+        def check_pool(pool_):
+            got = {"x": md5t(pool_[0]), "y": md5t(pool_[1])}
+            R["pool_md5"] = got
+            R["pool_md5_ref"] = ref_p or None
+            if want is None:
+                log("POOL MD5 recorded (no earlier value on record): tokens %s targets %s" % (got["x"], got["y"]))
+            elif got != want:
+                print("POOL MD5 MISMATCH: got tokens %s targets %s want tokens %s targets %s INVESTIGATE"
+                      % (got["x"], got["y"], want["x"], want["y"]), flush=True)
+                sys.exit(1)
+            else:
+                log("POOL MD5 OK tokens %s targets %s (as %s)" % (got["x"], got["y"], ref_p))
+        R["not_bitwise"] = []
+    saves, held, final, pool, need, names = run_loop(set(STATES), hooks=True, check_pool=check_pool)
     ok = True
     if HOOKCHECK:
         _, held2, final2, _, _, _ = run_loop(set(STATES), hooks=False)
@@ -437,11 +529,9 @@ def cmd_replay(out):
     R["pool_hashes"] = {"file": "pool_hashes.json", "rows": need * ys.B, "md5": md5f(os.path.join(out, "pool_hashes.json"))}
     f1c = None
     if not SMOKE:
-        if md5f(F1C[0]) != F1C[1]:
-            sys.exit("d4_onestep.py: %s md5 is not %s" % F1C)
-        for arm in json.load(open(F1C[0]))["res"]:
-            if abs(float(arm["arm"]["lr0"]) - LR) < 1e-12:
-                f1c = {k_: h_ for k_, _, h_ in arm["hl"]}
+        f1c = f1c_held(F1C[0], F1C[1], LR)
+        if MSE and f1c is None:
+            sys.exit("d4_onestep.py: %s holds no arm at rate %g" % (F1C[0], LR))
     R["states"] = {}
     for k in STATES:
         rec = saves[k]
@@ -457,7 +547,18 @@ def cmd_replay(out):
                 R["flags"].append("k=%d: SOAP's call %d not rebuilt (rel %.3g > 1e-4)" % (k, k + 1, rel))
             else:
                 R["flags"].append("CPU: k=%d rebuild rel %.3g > 1e-4 (GPU stops here)" % (k, rel))
-        if f1c is not None:
+        if f1c is not None and MSE:                    # D4MSE Method 3
+            ref = f1c.get(k)
+            s["F1c_held"] = ref
+            s["F1c_same"] = (ref == held[k])
+            s["F1c_rel"], within, tag_ = held_mse(ref, held[k])
+            line += "; F1c's logged held-out at k=%d %s (%s)" % (k, fmt(ref), tag_)
+            if not within:
+                ok = False
+                R["flags"].append("k=%d: held %.10g differs from F1c's %s by more than %g relative" % (k, held[k], ref, HELD_REL))
+            elif ref != held[k]:
+                R["not_bitwise"].append("k=%d rel %.3g" % (k, s["F1c_rel"]))
+        elif f1c is not None:
             ref = f1c.get(k)
             s["F1c_held"] = ref
             s["F1c_same"] = (ref == held[k])
@@ -482,7 +583,7 @@ def cmd_replay(out):
             line += "; pins theta %s d_SOAP %s (max |diff| %.3g, %.3g)" % (
                 "same" if pin["theta"]["max_abs_diff"] == 0 else "DIFFER", "same" if pin["d_soap"]["max_abs_diff"] == 0
                 else "DIFFER", pin["theta"]["max_abs_diff"], pin["d_soap"]["max_abs_diff"])
-        if not SMOKE and k == 500:
+        if not SMOKE and not MSE and k == 500:
             s["held500_pinned"] = HELD500
             line += "; held-out at k=500 vs the pinned %.17g: %s" % (HELD500, "same" if held[k] == HELD500 else "DIFFERS")
             if held[k] != HELD500:
@@ -571,6 +672,9 @@ def seq_ce(p64, X, Y):
     with torch.no_grad():
         for i in range(0, X.shape[0], 128):
             z = ys.fwd(p64, X[i:i + 128])
+            if MSE:        # yardstick_seq.loss_fn per sequence: 0.5 sum_O (z - y)^2, mean over the T positions
+                out.append(0.5 * ((z - Y[i:i + 128].to(z.dtype)) ** 2).sum(-1).mean(-1))
+                continue
             out.append(torch.nn.functional.cross_entropy(z.reshape(-1, ys.O), Y[i:i + 128].reshape(-1), reduction="none")
                        .reshape(-1, ys.T).mean(1))
     FL["score"] += FT * X.shape[0]
@@ -583,6 +687,9 @@ def uGu_on(th64, X, u):
     for i in range(0, X.shape[0], 128):
         xc = X[i:i + 128]
         z, dz = jvp(lambda q: ys.fwd(q, xc), (th64,), (u,))
+        if MSE:                                                  # H = I
+            tot += float((dz ** 2).sum())
+            continue
         pr = torch.softmax(z, -1)
         tot += float(((pr * dz ** 2).sum(-1) - (pr * dz).sum(-1) ** 2).sum())
     FL["fwdmode"] += 2 * FT * X.shape[0]
@@ -642,16 +749,20 @@ def per_tensor_grams(th64, names, xD, Am, Axt, ARs, AEs=None):
     Cb = torch.zeros(nT, nT, dtype=F64, device=DEV)
     for i in range(0, xD.shape[0], ROWS):
         xc = xD[i:i + ROWS]
-        with torch.no_grad():
-            pr = torch.softmax(ys.fwd(th64, xc), -1)
+        if not MSE:
+            with torch.no_grad():
+                pr = torch.softmax(ys.fwd(th64, xc), -1)
         Js = []
         for n in names:
             f = (lambda nn: (lambda w: ys.fwd({**th64, nn: w}, xc)))(n)
             Js.append(vmap(lambda tt: jvp(f, (th64[n],), (tt,))[1])(tang[n]))       # (K, R, T, O)
         J = torch.stack(Js, 1)                                                          # (K, nT, R, T, O)
         del Js
-        HJ = pr * J
-        HJ = HJ - pr * HJ.sum(-1, keepdim=True)
+        if MSE:                                                  # H = I (D4MSE Method 4)
+            HJ = J
+        else:
+            HJ = pr * J
+            HJ = HJ - pr * HJ.sum(-1, keepdim=True)
         L = J[0, 0].numel()
         J = J.reshape(K, nT, L)
         HJ = HJ.reshape(K, nT, L)
@@ -956,6 +1067,31 @@ def jackknife(k, names, cst, M, nv, h_full, h_e, QP_raw, QS, n_raw, trP_raw, trS
     return out
 
 
+def h_split(k, cst, M, jk, mev):
+    """D4MSE Method 9 (THEORY.md Theorem 4.13(1),(3), Proposition 4.14): at the full-data gains, Delta = g3 - g_I, the two terms of
+    D_A3 - D_A2: the weighting term 1/2 c*^2 Delta^T M Delta (= D_A3 - D_A2 without h for the coupled A3 gain) and the h term
+    c* Delta^T h (= with h minus without).  'h decides' iff |h term| >= weighting term, read only with M positive definite."""
+    T_ = lambda v: torch.tensor(v, dtype=F64)  # noqa: E731
+    d = T_(jk["A3"]["g"]) - T_(jk["A2"]["g"])
+    wt = float(0.5 * cst * cst * (d @ M.detach().cpu() @ d))
+    ht = float(cst * (d @ T_(jk["h"])))
+    with_h, without = jk["Delta"]["full"], jk["Delta_noh_record"]["full"]
+    scale = max(abs(with_h), abs(without), abs(wt), abs(ht), 1e-300)
+    out = {"weighting_term": wt, "h_term": ht, "D_diff_with_h": with_h, "D_diff_without_h": without,
+           "identity_rel_weighting": abs(without - wt) / scale, "identity_rel_h": abs((with_h - without) - ht) / scale,
+           "abs_h_over_weighting": abs(ht) / wt if wt > 0 else None,
+           "h_decides": bool(abs(ht) >= wt) if mev > 0 else None,
+           "sum_h_over_sum_n": jk["sum_h"] / jk["sum_n"] if jk["sum_n"] != 0 else None}
+    log("k=%d: TERMS of D_A3 - D_A2 at the full-data gains (Delta = g3 - g_I): weighting 1/2 c*^2 Delta^T M Delta %.6g (D_A3 - D_A2 "
+        "without h %.6g); h term c* Delta^T h %.6g (with minus without %.6g); with h %.6g; |h term| / weighting %s; h decides: %s; "
+        "Sigma h / Sigma n %s (record)"
+        % (k, wt, without, ht, with_h - without, with_h,
+           "undefined" if out["abs_h_over_weighting"] is None else num(out["abs_h_over_weighting"]),
+           "n/a (M not positive definite)" if out["h_decides"] is None else ("yes" if out["h_decides"] else "no"),
+           "undefined" if out["sum_h_over_sum_n"] is None else "%.2f" % out["sum_h_over_sum_n"]))
+    return out
+
+
 def one_state(k, S, sets, refs, R):
     names = S["names"]
     xD, yD = sets["D"]
@@ -1019,10 +1155,10 @@ def one_state(k, S, sets, refs, R):
                     "range_resid_xt": float(rt.norm() / fxt.norm()), "normal_eq_resid_xt": ne_t,
                     "resid_x": float(rx.norm() / fx.norm()), "x_dot_Gplus_x": float(fx @ ux)}
     phi_gn = -0.5 * float(fx @ ux)
-    log("k=%d: c %.6g (contract %s; SOAP t %d, lr of call %d %.6g); |x| %.4g |m-| %.4g |x~| %.4g cos(m-, x) %.4f; x half-split "
+    log("k=%d: c %.6g (%sSOAP t %d, lr of call %d %.6g); |x| %.4g |m-| %.4g |x~| %.4g cos(m-, x) %.4f; x half-split "
         "%.4f |x~| (record; no stop since rev 2.4); x from %d groups of %d (saved %s, md5 %s); G half-split %.4f (stop > %g); "
         "A0 on the training batch vs SOAP's own step rel %.3g (predictable v^ vs v with the reading)"
-        % (k, c, fmt(C_CONTRACT.get(k)), t, k + 1, S["lr_call"], rec["norms"]["x"], rec["norms"]["m"], nxt,
+        % (k, c, "" if MSE else "contract %s; " % fmt(C_CONTRACT.get(k)), t, k + 1, S["lr_call"], rec["norms"]["x"], rec["norms"]["m"], nxt,
            rec["norms"]["cos_m_x"], rec["x_half_err_rel_xt"], NGRP, gs, os.path.basename(xgf), rec["x_groups_file"]["md5"],
            rec["G_half_err_rel"], TH["G_half"], rec["A0_trainbatch_vs_dSOAP_rel"]))
     log("k=%d: MINRES on G_D (%d rows): x~ solve %d its, recursion residual %s; range residual |(I-Pi)x~|/|x~| %.4g; normal-eq "
@@ -1039,7 +1175,12 @@ def one_state(k, S, sets, refs, R):
         hits.append("|(I-Pi)x|/|x| (solve residual) %.4g > %g" % (rec["solve"]["resid_x"], TH["x_range"]))
     rec["threshold_hits"] = hits
     R["partial"][str(k)] = rec
-    thresholds(k, hits)
+    if hits and k in NOSTOP:
+        rec["threshold_flag_no_stop"] = "; ".join(hits)
+        R["flags"].append("k=%d threshold flagged, no stop: %s" % (k, "; ".join(hits)))
+        log("THRESHOLD FLAG (outside the rule; not a stop, D4MSE Method 5): k=%d %s" % (k, "; ".join(hits)))
+    else:
+        thresholds(k, hits)
     # ---- readings on 64 batches of 32 at fixed theta_k
     Rs = [sg.grad_on(th64, *sets["B"][b]) for b in range(NB)]
     FL["grad"] += 3 * FT * BSZ * NB
@@ -1159,7 +1300,7 @@ def one_state(k, S, sets, refs, R):
     for i, n in enumerate(names):
         e_ = float(gI_err[i])
         tag = []
-        if not (F5_RANGE[0] - e_ <= float(gI_full[i]) <= F5_RANGE[1] + e_):
+        if not MSE and not (F5_RANGE[0] - e_ <= float(gI_full[i]) <= F5_RANGE[1] + e_):
             tag.append("MISMATCH F5")
         ov = [v.get(k + 1, {}).get(n) for v in refs.values()]
         ov = [v for v in ov if v is not None]
@@ -1168,30 +1309,34 @@ def one_state(k, S, sets, refs, R):
             if not (min(ov) - e_ <= float(gI_full[i]) <= max(ov) + e_):
                 tag.append("MISMATCH OH1v4")
         mism += [(n, t_) for t_ in tag]
-        lines.append("  %-6s g*_I %.4f (half-split err %.4f; LOO mean %.4f) | OH1v4 ppool g at call %d %s | 5W at c: coupled %.4g "
+        ohs = "" if MSE else "OH1v4 ppool g at call %d %s | " % (k + 1, ("%.4f-%.4f" % (min(ov), max(ov))) if ov else "absent")
+        lines.append("  %-6s g*_I %.4f (half-split err %.4f; LOO mean %.4f) | %s5W at c: coupled %.4g "
                      "decoupled %.4g | at c*: coupled %.4g decoupled %.4g | ratio c*/I %.4g | uncorrected (x~x~^T, rev 2.2; "
                      "record): g*_I %.4f, 5W coupled at c* %.4g | tr C^/|x~_i|^2 %.4g %s"
-                     % (n, float(gI_full[i]), e_, float(gI_loo[:, i].mean()), k + 1,
-                        ("%.4f-%.4f" % (min(ov), max(ov))) if ov else "absent", float(g_c[i]), float(g1_dec[i] / c),
+                     % (n, float(gI_full[i]), e_, float(gI_loo[:, i].mean()), ohs, float(g_c[i]), float(g1_dec[i] / c),
                         float(g_cs[i]), float(g1_dec[i] / cst), float(ratio[i]), float(gI_unc[i]), float(g1_unc[i]) / cst,
                         float(trC[i] / trP_raw[i]) if float(trP_raw[i]) > 0 else 0.0, " ".join(tag)))
     rec["targets"]["mismatch"] = mism
     mev = float(torch.linalg.eigvalsh(M_full.detach().cpu()).min())
-    log("k=%d: per tensor g*_I (Theorem 5) and g*_{G~,s} (§10.3(b)-(c)), both with P^_c (rev 2.5), F5 range %.3f-%.3f (CE, rate "
-        "0.02, stand-in): M %s (%s; smallest eigenvalue %.4g; M with P^_c need not be PSD)"
-        % (k, F5_RANGE[0], F5_RANGE[1], ("cond %s" % fmt(cond_full)) if mev > 0 else "not positive definite", how_full, mev))
+    f5s = "" if MSE else ", F5 range %.3f-%.3f (CE, rate 0.02, stand-in)" % F5_RANGE
+    log("k=%d: per tensor g*_I (Theorem 5) and g*_{G~,s} (§10.3(b)-(c)), both with P^_c (rev 2.5)%s: M %s (%s; smallest eigenvalue "
+        "%.4g, tr Q_C %.4g, tr Q_Sigma %.4g; M with P^_c need not be PSD)"
+        % (k, f5s, ("cond %s" % fmt(cond_full)) if mev > 0 else "not positive definite", how_full, mev,
+           float(torch.trace(QC)), float(torch.trace(QS_full))))
     for ln_ in lines:
         print(ln_, flush=True)
     log("k=%d: one-block g*_I %.4f, 5W at c %.4g, at c* %.4g; ratio c*/I one-block %.4g, trS-weighted mean of per-tensor %.4g; "
-        "in [0.5, 1.5] (proposer's and theory admin's prediction): one-block %s, trS-weighted %s, per tensor %d/%d; "
-        "mismatches beyond the half-split error: %d" % (k, rec["targets"]["gI_oneblock"], g1_one / c, g1_one / cst,
+        "in [0.5, 1.5] (%s): one-block %s, trS-weighted %s, per tensor %d/%d%s" % (k, rec["targets"]["gI_oneblock"], g1_one / c, g1_one / cst,
                                                          rec["targets"]["ratio_oneblock"], rec["targets"]["ratio_trS_weighted_mean"],
+                                                         "record" if MSE else "proposer's and theory admin's prediction",
                                                          *(("yes" if rec["targets"]["ratio_in_0.5_1.5"][kk] else "no")
                                                            for kk in ("oneblock", "trS_weighted")),
-                                                         rec["targets"]["ratio_in_0.5_1.5"]["per_tensor_count"], nT, len(mism)))
+                                                         rec["targets"]["ratio_in_0.5_1.5"]["per_tensor_count"], nT,
+                                                         "" if MSE else "; mismatches beyond the half-split error: %d" % len(mism)))
     rec["targets"].update({"trP_raw": trP_raw.tolist(), "trC": trC.tolist(), "n_raw": n_raw.tolist(), "n_corr": ncorr.tolist(),
                            "gI_uncorrected": gI_unc.tolist(), "g5W_cstar_coupled_uncorrected": (g1_unc.cpu() / cst).tolist(),
-                           "M_min_eigenvalue": mev})
+                           "M_min_eigenvalue": mev, "tr_QC": float(torch.trace(QC)), "tr_QSigma": float(torch.trace(QS_full)),
+                           "M": M_full.detach().cpu().tolist()})
     Pim = unflat(fx - Pxt, like, names)                                                # Pi m- (rev 2.8, contract L20)
     h_full = h_term(Axt, Pim, Gmx, cst)                                                # h = h[x~]  (Gmx[k, i]: m- row, x~ col)
     h_e = torch.stack([h_term(AEs[j], Pim, ME[j], cst) for j in range(NGRP)])          # (8, nT) h[e_j]
@@ -1201,6 +1346,8 @@ def one_state(k, S, sets, refs, R):
                           eAx, GE, XE,
                           gI_full, {"coupled": g1_full, "decoupled": g1_dec, "oneblock": torch.full((nT,), g1_one, dtype=F64,
                                                                                                     device=DEV)}[A3V])
+    if MSE:
+        rec["h_terms"] = h_split(k, cst, M_full, rec["jk"], rec["targets"]["M_min_eigenvalue"])
     # ---- arms per batch
     L0s = seq_ce(th64, xA, yA)
     L0 = float(L0s.mean())
@@ -1320,6 +1467,11 @@ def one_state(k, S, sets, refs, R):
     for nm_ in ("weighting_A3_minus_A2", "scale_A2_minus_A1", "memory_A1_minus_A0"):
         pair[nm_]["e12"] = e12[nm_]
         pair[nm_]["cap_set_steps"] = bool(capset and nm_ != "memory_A1_minus_A0")
+    if MSE:        # D4MSE prediction P6: sign of Phi_1's difference with h against the real-loss contrast (a record)
+        same = (rec["jk"]["Delta"]["full"] > 0) == (pair["weighting_A3_minus_A2"]["mean"] > 0)
+        rec["h_terms"]["sign_with_h_matches_real"] = bool(same)
+        log("k=%d: sign of D_A3 - D_A2 with h (%.6g) and of the real-loss contrast A3 - A2 (%.6g): %s (record)"
+            % (k, rec["jk"]["Delta"]["full"], pair["weighting_A3_minus_A2"]["mean"], "same" if same else "opposite"))
     rec["_perseq"] = {"perseq": perseq, "L0s": L0s.to(F64).cpu()}
     phi_rank = sm["A3"]["exp_excess"] < sm["A2"]["exp_excess"]
     real_rank = pair["weighting_A3_minus_A2"]["mean"] > 0
@@ -1521,6 +1673,8 @@ def cmd_onestep(sdir, out):
     os.makedirs(out, exist_ok=True)
     OUTDIR[0] = out
     RJ = json.load(open(os.path.join(sdir, "results.json")))
+    if RJ.get("model", {}).get("loss", "ce") != ys.LOSS:
+        sys.exit("d4_onestep.py: the states at %s are %s, this run is %s" % (sdir, RJ.get("model", {}).get("loss"), ys.LOSS))
     if RJ["mode"] != ("smoke" if SMOKE else "full"):
         sys.exit("d4_onestep.py: states were saved in mode %s, this run is %s" % (RJ["mode"], "smoke" if SMOKE else "full"))
     if not SMOKE and not RJ.get("repro_ok"):
@@ -1536,6 +1690,13 @@ def cmd_onestep(sdir, out):
                                                    "contract": "rev 2.8 %s (rev 2.6 %s, rev 2.5 %s; D_X linear term n + h; floor on the resolved-positive side only, placeholder): z'_c = z' - bias_jk(D_A3 - D_A2), SE_c^2 = SE(z')^2 + Var_jk" % (CONMD5_28, CONMD5_26, CONMD5_25),
                                                    "t7_record": T7}, "flags": [],
          "partial": {}, "complete": False}
+    if MSE:
+        R["d4mse"] = {"contract_md5": E("YCONMD5", ""), "pool_md5": RJ.get("pool_md5"), "replay_not_bitwise": RJ.get("not_bitwise")}
+        R["rule"]["contract"] = "D4MSE (contract md5 %s): D4 rev 2.8's rule and tests unchanged, loss MSE" % E("YCONMD5", "not given")
+        if RJ.get("not_bitwise"):
+            R["flags"].append("replay not bitwise: %s" % RJ["not_bitwise"])
+        log("D4MSE: replay held-out against F1c: %s" % (("not bitwise (%s)" % ", ".join(RJ["not_bitwise"])) if RJ.get("not_bitwise")
+                                                        else "bitwise at every state" if not SMOKE else "not applicable (smoke)"))
     torch.backends.cuda.matmul.allow_tf32 = False         # every product below is float64; the draws are TF32 OFF as well
     sets, info = {}, {}
     for nm_, sd_, n_ in (("D", SEED_D, ND), ("A", SEED_A, NA)):
@@ -1570,7 +1731,8 @@ def cmd_onestep(sdir, out):
         R["flags"].append("overlap between sets: %s" % ov)
     refs = oh1v4_refs(OH1V4)
     R["oh1v4_refs"] = {k_: OH1V4[os.path.join(SC, "hn_logs/bso_OH1_v4_ce", k_)] for k_ in refs}
-    log("OH1 v4 CE arm-1 (gain=ppool, its own trajectory; side by side only) logs read: %s" % (sorted(refs) or "none"))
+    if not MSE:
+        log("OH1 v4 CE arm-1 (gain=ppool, its own trajectory; side by side only) logs read: %s" % (sorted(refs) or "none"))
     code = 0
     try:
         for k in STATES:
@@ -1626,18 +1788,33 @@ def cmd_onestep(sdir, out):
             "with floor: %s; verdict without floor: %s%s"
             % (k, e["Dn"]["mean"], RULE_K * e["Dn"]["se"], res, res_nf,
                "; floor-sensitive (reads indeterminate, counts for no side)" if e["floor_sensitive"] else ""))
-    if nahead >= 2:
+    if MSE:
+        outcome = ("stage-2 case (a squared-error design question for the weighted target; no training run from this task)"
+                   if nahead >= 2 else "5W ~ pooled at a common scale, MSE, here" if nnot >= 2
+                   else "undecided (the per-state table is reported)")
+    elif nahead >= 2:
         outcome = "stage-2 case (held until BESTGAIN's T0/M1 report)"
     elif nnot >= 2:
         outcome = "5W ~ pooled at a common scale, CE, here (stage 2 not opened now; MSE re-asked after MSEgap)"
     else:
         outcome = "undecided (stage 2 not opened now; the per-state table is reported)"
     R["rule"].update({"rows": rows, "n_5W_ahead_in_rule": nahead, "n_not_ahead_in_rule": nnot, "outcome": outcome})
-    log("RULE OUTCOME (late states: %d '5W ahead', %d 'not ahead', of 3): %s [tests: E12 (a) 1, 3, (b), (d), (e); 2 SE is a "
-        "per-state convention, no family-wise claim; E12 (c)'s band rule does not apply: the question is read at the realised "
-        "c*, not at an estimated optimum; z'_c and SE_c by the delete-one 8-group jackknife of D_A3 - D_A2 [first order in SD; "
-        "Phi_1 truncation]; stage 2 is held until BESTGAIN's T0/M1 report (contract rev 2.5 L6), so 'open stage 2' reads "
-        "'stage-2 case (held)'; %s; the decision is the active admin's]" % (nahead, nnot, outcome, LABEL))
+    if MSE:
+        late = [k for k in STATES if k in RULE_STATES]
+        hr = h_reading(nahead, nnot, [R["states"][str(k)]["h_terms"] for k in late])
+        R["rule"]["h"] = dict(hr, late_states=late)
+        log("H TERM (late states): h decides at %d of %d (M not positive definite, not read: %d, counted as deciding); D4.m1's question is %s; %s"
+            % (hr["n_h_decides"], len(late), hr["n_not_applicable"],
+               "asked on squared error too" if hr["h_decides"] else "a CE question only", hr["reading"]))
+        log("RULE OUTCOME (late states: %d '5W ahead', %d 'not ahead', of 3): %s [tests: E12 (a) 1, 3, (b), (d), (e); 2 SE is a "
+            "per-state convention, no family-wise claim; z'_c and SE_c by the delete-one 8-group jackknife of D_A3 - D_A2 [first "
+            "order in SD; Phi_1 truncation]; %s; the decision is the active admin's]" % (nahead, nnot, outcome, LABEL))
+    else:
+        log("RULE OUTCOME (late states: %d '5W ahead', %d 'not ahead', of 3): %s [tests: E12 (a) 1, 3, (b), (d), (e); 2 SE is a "
+            "per-state convention, no family-wise claim; E12 (c)'s band rule does not apply: the question is read at the realised "
+            "c*, not at an estimated optimum; z'_c and SE_c by the delete-one 8-group jackknife of D_A3 - D_A2 [first order in SD; "
+            "Phi_1 truncation]; stage 2 is held until BESTGAIN's T0/M1 report (contract rev 2.5 L6), so 'open stage 2' reads "
+            "'stage-2 case (held)'; %s; the decision is the active admin's]" % (nahead, nnot, outcome, LABEL))
     if M1:
         import d4_m1
         R["m1"] = d4_m1.outcome(R["states"], [k for k in RULE_STATES if k in STATES] or STATES, log)
