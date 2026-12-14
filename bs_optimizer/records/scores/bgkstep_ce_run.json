@@ -1,0 +1,9 @@
+{
+ "run": "bgkstep_ce_run",
+ "not_scorable": "No arm ran: the pre-run reproduction check did not print REPRO OK (Shifter image failed to mount on login13; $SCRATCH/hn_logs/check_repro_2026-12-14_165439_2302405_Rqoy_login13.log L1-L5; bgkstep_ce_run.done exit=REPRO_FAIL)",
+ "predictions": [],
+ "job": "20261214-093239_BGKSTEP_score_judgement_86e6",
+ "head": "b0ae430e",
+ "time": "2026-12-14T10:28:34",
+ "task": "BGKSTEP"
+}
