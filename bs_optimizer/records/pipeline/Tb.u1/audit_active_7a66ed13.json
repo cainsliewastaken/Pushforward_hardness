@@ -1,0 +1,42 @@
+{
+ "task": "Tb.u1",
+ "contract_md5": "7a66ed13181818599b51f2cba8f4d6b9",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.md:44",
+   "problem": "Outcome B says 'No per-group scale', but only Muon's step (not a design's) is measured, at the order-1 ratio, with no SE or cap-set condition; record B as 'this reading opens no candidate'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.md:35",
+   "problem": "stepgap.line is an unrefined 25-point log grid (ratio 1.468): s_line is within about 1.23 and loses up to about 4% of the decrease, close to the 1.25 and 0.05 thresholds; refine around the best point or print the resolution.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.md:27",
+   "problem": "The non-parabola reading of DF65 is not supported: a parabola with optimum 0.65 still gives grid s_line 0.547 and dec(1) about 0.37 (measured 0.352).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.md:26",
+   "problem": "'A positive c_mu_a shortens the whole step's optimum below what each part alone would give' is false in general; it lowers it below (a_mu+a_a)/(c_mumu+c_aa), not below both parts.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.md:41",
+   "problem": "The order-1 / residual-curvature / higher-orders classes answer the why question, but only W enters the decision.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.md:70",
+   "problem": "line_dir runs two root tests per direction (about 8 per state, not 4), and 1.65e12 flops was three root tests; the stated total stays on the high side.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-022915_Tb.u1_audit_5369",
+ "head": "1143e8b",
+ "time": "2026-12-14T02:37:54",
+ "role": "active"
+}
