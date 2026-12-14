@@ -1,0 +1,21 @@
+{
+ "task": "BGKSTEP",
+ "diff_md5": "dfff415401f57aa89131de0fe9451581",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/BGKSTEP/code_r02/bgk_run.py:398",
+   "problem": "Run cost, still open from the r01 review (estimates from earlier GPU logs, no new measurement). bgkstep_mse_a12 takes about 29 min against 17 stated and run_task.py kills it at 25.5 min; it is the first GPU label. bgkstep_mse_a3 takes about 64 min against 31 stated (limit 46.5 min; run_bgk.sh:137 stops it at 55 min). bgkstep_ce_run takes about 19 to 21 min against 13 stated (limit 19.5 min). The cells left are ones the signed contract requires, so the fix is a contract revision first (restate the minutes; split mse_a3 or get the owner's yes for a run over 1 h), then code (new contract md5 pin in run_bgk.sh; resume support in bgk_run.py if split). The request is filed to the active role; a code round before that revision has nothing to change.",
+   "must": true
+  },
+  {
+   "source": "held/BGKSTEP/code_r02/bgk_run.py:403",
+   "problem": "The logs of the 3-step CPU checks of r02 reported by the code job are not under held/BGKSTEP, so they could not be verified; bgkstep_smoke runs the installed bytes.",
+   "must": false
+  }
+ ],
+ "job": "20261214-025803_BGKSTEP_code_review_854d",
+ "head": "575d481",
+ "time": "2026-12-14T03:00:53",
+ "role": "code"
+}
