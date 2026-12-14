@@ -33,3 +33,32 @@ INDEX.md and ASSETS.md read whole by the expert this fork holds; DF103, DF66 and
 
 ## Owed in the knowledge directory (not contract findings)
 - DF103's open item (1) and the SUMMARY.md bullet at L81 ("no factor is named") change once the carrying contract is signed; the bullet then records Γ as the open difference (finding 4).
+
+# E9R.u1.u1: knowledge audit of the revision (dispatcher fork of the knowledge expert, job 20261214-120833_E9R.u1.u1_audit_24b4, job HEAD b131b43b)
+Contract: bs_optimizer/theory/inbox/E9R.u1.u1.md, contract_md5 a465294b8cad2fec275bbec6c3c66f80 (md5sum checked). Labels: 1 seed, CE, two states, preliminary.
+
+VERDICT: BLOCK (one must finding; two non-must)
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | Signed; the task closes as covered by E9R.u1. Difference 1 of `records/facts/e9ru1_mem.json` is answered there.
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: nothing is claimed about either.
+
+## First item, R-H0b: PASS
+"Measured" is right: DF103 has every factor and E9R.u1 revision 1 (L79) reads end state (b) from the same results.json (md5 6c7acfd83152a963d9eddbad10efc323, checked). The note makes and remakes nothing. My earlier finding 1 (two contracts carrying one read) is fixed; findings 2 and 3 go with the withdrawn table.
+
+## Row
+- R-H0p PASS: no theory object is a choice. R-H0b+ N/A. R-H2 N/A: no estimate made.
+- L25, L70 of the parent: ln(0.10203/0.102026) and ln(0.0315278/0.031550) are under 0.001 in size. PASS.
+- R-H11 PASS: 1 seed, two states, preliminary.
+- R-H12 FAIL: finding 1 (a record named that does not exist).
+- R-H14 PASS: no move. R-H15 FAIL: finding 1.
+- R-S1 PASS. R-S2 PASS.
+
+## Findings
+1. (must) L30 says the open gap (what sets Γ, and C_n against C_g) is filed as active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md. No such file exists, and no other active/inbox file asks the question (grep). The one request on the SUMMARY.md L81 bullet (2026-12-14_0255, the share difference) is what end state (b) answers in part; it does not ask what sets Γ. So the difference left after (b) has no cover or request, and the note says it has one. Minimal fix, no run: name a request file that exists, or say the request is not filed, state the question, facts (DF103) and revive triggers, and have it filed by a job that may write active/inbox.
+2. (non-must, wording) L30 cites triggers "T1, T2" that this revision no longer defines (they are in the draft, commit 04e7bfa3).
+3. (non-must, wording) L27 is out of date: the knowledge and closed audits of E9R.u1 revision 1 have passed (records/pipeline/E9R.u1/audit_*_c8a1ba69.json).
+
+## Owed in the knowledge directory (not contract findings)
+- DF103's open item (1) and the SUMMARY.md L81 bullet ("no factor is named") are updated when end state (b) is recorded: Γ, and C_n against C_g, become the open difference and the bullet ends REQUESTED or COVERED on a file or task that exists.
