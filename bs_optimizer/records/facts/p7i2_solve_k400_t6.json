@@ -1,0 +1,81 @@
+{
+ "item": "p7i2_solve_k400_t6",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF72",
+   "values": [
+    {
+     "name": "ehat_L5_r6",
+     "value": 0.6875242485123686,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:131"
+    },
+    {
+     "name": "ehat_L5_r200_unadmitted",
+     "value": 0.32665944028628713,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:126"
+    },
+    {
+     "name": "ehat_L10_r6",
+     "value": 0.8868270630924272,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:97"
+    },
+    {
+     "name": "ehat_L10_r200_unadmitted",
+     "value": 0.7336689369152681,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:92"
+    },
+    {
+     "name": "ehat_L30_r6",
+     "value": 0.9853693407215518,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:184"
+    },
+    {
+     "name": "ehat_L30_r200_unadmitted",
+     "value": 0.9514783509896052,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:179"
+    },
+    {
+     "name": "abs_ehat200_minus_ehat6_L5",
+     "value": 0.360865,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:196"
+    },
+    {
+     "name": "abs_ehat200_minus_ehat6_L10",
+     "value": 0.153158,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:198"
+    },
+    {
+     "name": "g_product_flops",
+     "value": 179000000000000.0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2/solve_k400_t6/solve.log:201"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "What is the lag error \u00ea(L) at \u03b8_400 for L = 5, 10, 30? The leftover of the alternating range projection, divided by \u03b4, makes \u00ea fall with the rounds, so no lagged leg is admitted.",
+   "cover": "partial",
+   "task": "P7i2",
+   "uncovered": "\u00ea(L) by a direct orthogonal projection onto range(G_{k-L}) from the saved u_6, \u1e21_6, \u1e21_200. P7i2's remaining planned label p7i2_solve_k400_t3 (\u03c4 = 3e-7) cannot resolve it.",
+   "opened": "P7i2.u1"
+  },
+  {
+   "question": "Why is the 6-round \u00ea at L = 5 equal to 0.688 at \u03b8_400 but 0.125 at \u03b8_500 (L = 10: 0.887 against 0.555)? Kernel drift falling with k would point the same way, but that is not established.",
+   "cover": "none",
+   "task": null,
+   "uncovered": "A converged-projection \u00ea(L) at both states. The \u03b8_500 run saved no vectors for this label's projection ladder that the fact records.",
+   "opened": "P7i2.u2"
+  }
+ ],
+ "bears_on_closed": [
+  "P7"
+ ],
+ "job": "20261214-035322_P7i2_fact_5816",
+ "head": "cd69db8",
+ "time": "2026-12-14T04:02:57",
+ "task": "P7i2"
+}
