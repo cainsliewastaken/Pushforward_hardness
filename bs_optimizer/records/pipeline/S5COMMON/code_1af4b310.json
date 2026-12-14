@@ -1,0 +1,18 @@
+{
+ "task": "S5COMMON",
+ "dir": "held/S5COMMON/code_r01/",
+ "install": [
+  {
+   "file": "s5c_readout.py",
+   "to": "bs_optimizer/bench/s5c_readout.py"
+  },
+  {
+   "file": "run_s5c.sh",
+   "to": "bs_optimizer/bench/run_s5c.sh"
+  }
+ ],
+ "job": "20261214-031146_S5COMMON_code_e866",
+ "head": "bb4cce6",
+ "time": "2026-12-14T03:17:08",
+ "role": "code"
+}
