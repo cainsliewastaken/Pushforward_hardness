@@ -1,0 +1,55 @@
+{
+ "task": "MCOS.u1",
+ "contract": "bs_optimizer/theory/inbox/MCOS.u1.md",
+ "decision": {
+  "next": "whether this task calls for a measurement or a design change of its own, apart from MCOS.m1",
+  "precision": "yes or no",
+  "effort": "small",
+  "effort_why": "nothing to run; a duplicate read from saved output",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:248",
+    "bs_optimizer/theory/THEORY.md:9"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF81.md:37"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_MCOS/ce/results.json",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u1.md:29"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u1.md:35"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u1.md:39"
+  }
+ ],
+ "job": "20261214-061152_MCOS.u1_revise_a718",
+ "head": "50df9766",
+ "time": "2026-12-14T06:34:03",
+ "role": "theory"
+}
