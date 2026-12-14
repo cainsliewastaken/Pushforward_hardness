@@ -1,0 +1,25 @@
+{
+ "range": "3bcf0246105d..e5a1b798a82e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/e9r_rounds.py:375",
+   "problem": "E9R_M150_RATIO becomes nan when e_6 is exactly 0; the nan key is printed and the run still ends 'E9R OK' (not expected to be reachable).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/e9r_rounds.py:59",
+   "problem": "An unset YDEV is read as cpu instead of being required; the CPU device is still enforced.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/e9r_rounds.py:30",
+   "problem": "The JSON labels string does not name the g_sub stand-in used in the Muon rows; the fact from this run has to state it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-022252_NONE_bench_review_5319",
+ "head": "e5a1b79",
+ "time": "2026-12-14T02:26:50",
+ "task": "NONE"
+}
