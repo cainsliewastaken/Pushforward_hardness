@@ -1,0 +1,31 @@
+{
+ "task": "D4.m1.u2",
+ "contract_md5": "5b1f21f9c12e71b4afc72b86f2e736a4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:45",
+   "problem": "Q = m-^T A Pi m- is not the memory's squared A-length (A does not commute with Pi, P != B, m- has a null-space part, F23); L51 also writes Q = m-^T A m- where T2 has A Pi. Call it the memory's range-side product.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:44",
+   "problem": "A rise of B and P lowers |q_H| only where X > Q; at k = 550 (Q 3.885 > X 3.688) it raises |q_H| by about 0.001.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:32",
+   "problem": "Add the dump's start commit 41718b07 (DF87) and say the recompute script is not in the repo.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:51",
+   "problem": "The [open] item (why X falls while Q does not) has only a prose revive trigger; record it as DF87's narrowed open (3) with a COVERED or REQUESTED cover. CE only, no MSE reading.",
+   "must": false
+  }
+ ],
+ "job": "20261214-065035_D4.m1.u2_audit_ad08",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T07:01:47",
+ "role": "knowledge"
+}
