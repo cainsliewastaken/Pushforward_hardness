@@ -33,3 +33,35 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_E9R.md | whether D1's `d1_scale` / `
 VERDICT: BLOCK (M1; W1 wording)
 R-H0c: not_tried
 ROW: FAIL (R-H1, R-H0p: M1)
+
+## Delta round on the revision (dispatcher fork of the closed expert, job 20261214-015621_E9R_audit_0243, HEAD 7ac3cc2)
+Contract: bs_optimizer/active/inbox/2026-12-14_E9R.md, contract_md5 88d141ac0d4fa4fa5bf97c4f5c5bd17a (md5sum checked). This section applies to that md5; the section above stays as written for 9428a04a. Verdict in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: rounds are a labelled truncation; P_inf is the limit object, not a partial sum; no claim about the best step, R or training.
+
+### First item, R-H0c: not tried (PASS)
+No closed or on-hold entry and no saved output measures the distance of P_6 to the limit. q1r1_parts records the share P_6 removes (m_outside_range_share), not that distance.
+
+### Earlier findings
+- M1 fixed: Decision, stop condition and caller rows name d1_ehat (c²_op, Q_op); d1_scale is stated unaffected. Checked in bench/d1_scale.py: make_project is built only at L714-L715 (readout2_state), reached in modes smoke/ehat.
+- W1 open (wording): items 2 and 3 of the request are still dropped with no route; cite theory/THEORY.md §2.8 (item 2) and knowledge/facts/F23.md L10 (item 3, with its trigger).
+
+### Changed text, checked
+- SOAP arm inputs (theta_k, m from SOAP_FILES) and the Muon memory 0.9025 buf + 0.0975 g match readout2_state (L702-L711) and muon_step (L329-L362).
+
+### Row
+- R-H0p PASS: end states choose a code action; no theory object is a choice; no optimizer is a bar.
+- R-H0 PASS. R-H9 N/A. R-H3 PASS: rounds swept, limit solved. R-H4 N/A. R-H11 PASS: 1 seed, CE, two states, preliminary. R-H14 PASS: first version audited and revised, no directory move.
+- R-H5 FAIL and R-H1 FAIL (M2): the caller table is not the set of installed callers.
+
+### Finding
+- M2 (must), "Callers and what each decides": bench/q1r1_parts.py is an installed caller and is not listed. It was installed by 5b10459 (2026-12-14 01:50), after the first round began (01:46), so it is new since the section above. It copies make_project with the hb and head dim-0 removals dropped, runs the default 6 rounds (L186-L191), and solves corner c on P_6 m (mP = project(m), L404; cg_solve(th, xD, mP), L413) on MSE. q1.r1's reading of O, I and f uses c, and only its CPU smoke has run (node/done.txt, q1r1_smoke_cpu). So the why question ("any installed readout") has a live reader that the table leaves out. E9R's CE rows with lin_proj do not measure that projector. Fix, minimal: add a q1.r1 row saying whether this task's end states cover or hold it. Either measure its own projector on its own right-hand side (saved corners, with q1.r1's owner sharing one product), or say it is not covered and not held, why, and route the check to q1.r1. No change to the D1 arms or predictions is needed.
+
+DECISION: whether d1_ehat launches with the installed 6 rounds or D1 is revised first
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E9R.md | Does any installed readout's decision quantity depend on the projection beyond a tenth of that readout's stated precision?
+VERDICT: BLOCK (M2; W1 wording)
+R-H0c: not_tried
+ROW: FAIL (R-H1, R-H5: M2)
