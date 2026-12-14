@@ -144,3 +144,34 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/knowledge/facts/DF1.md | resolved negative (prior points uphill on fresh data) at k = 60 and 100 only
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Rev 6, knowledge row (knowledge dispatcher fork, job 20261214-033201_BGKSTEP_audit_9d17)
+HEAD: e0004d2
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 39000479615a09dc4cf25068d97f3655
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+
+RULINGS: (the two the knowledge items touch)
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set", never "inside R".
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: the trajectories are read as fact-based measurements.
+
+### R-H0b (first): PARTLY_MEASURED
+Diff against rev 5 (55ef2ec7, bd71415): run cost only (two label times, A3 split into a3a and a3b, totals, plan, smoke list, dependencies, owner's yes). No arm, set, reading, condition or prediction changes. a3b re-runs a3a's steps 1-50 to resume; it makes no second copy of a product (states t = 10..50 from a3a, 60..100 from a3b).
+Checked on the whole contract against what knowledge/ gained since rev 5's audit (23f3a64): DF64-DF70 and their ASSETS rows. None holds a trajectory, saved state or gain contrast of this task (DF69 reads order-1 and order-2 line scales on u_c and u1 at MSEgap_B states; D4, E9R, Tb and q1.r1 facts are other states or optimizers). No bso_BGKSTEP run folder exists. BGPRIOR has CPU smokes only (bso_BGPRIOR_smoke: cut sizes, not gated), so none of its planned products is made.
+
+### Row
+- R-H0b PASS.
+- R-H0b+ PASS: no quantity the design estimates contradicts a measured value in knowledge/. The new step times agree with the code review's figures (records/pipeline/BGKSTEP/review_1a6e3f43.json: a12 29 min, ce_run 19-21, A3 64 in one label).
+- R-H2 PASS; R-H11 PASS (seed 5, preliminary); R-H12 PASS (reused numbers tied to DF facts; the new minutes cite the review in the status line and are marked as estimates to be replaced by printed wall times); R-H14 PASS (no directory move; new content version).
+- R-H15 PASS: SUMMARY's R14 bullet keeps the several-step part COVERED: BGKSTEP.
+- R-S1 PASS. R-S2 PASS.
+- Sums checked: the eight unconditional labels give 229 min, 244 with mse_a4.
+
+### Wording, not blocking
+- Earlier items still open: DF1's uphill carried prior next to the CE modal row; BGPRIOR's arm-2 CE grid and conditional MSE arm-2 replay as shared products; arm 2's saved states as an A1 check; L279 "never login05" is no longer the node rule.
+- BGPRIOR's CPU smoke log (node/bgprior_align_smoke.log) prints an alpha at CE arm-1 k = 60 on 64 F sequences: a smoke line, not a measurement, and it decides nothing here.
+Knowledge-side upkeep, not a contract finding: the ASSETS planned rows for BGKSTEP still name rev 1 and its folder names (and now one mse_a3 label).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Arms, sets, readings, conditions, outcome table and PREDICT ranges are unchanged.
+QUOTE: bs_optimizer/knowledge/facts/DF1.md | resolved negative (prior points uphill on fresh data) at k = 60 and 100 only
+R-H0b: PARTLY_MEASURED
+ROW: PASS
