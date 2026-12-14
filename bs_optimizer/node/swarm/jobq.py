@@ -268,6 +268,10 @@ def render(kind, fields):
     if "quote" in TEMPLATES[kind] and "quote" not in f:
         f["quote"] = ""
     t = TEMPLATES[kind].format_map(f).rstrip()
+    if fields.get("quote") and "{quote}" not in TEMPLATES[kind]:
+        # 2026-12-14 (closed, request d175): templates without {quote} (followup among them) dropped the routed
+        # request's text, so the fork saw only its item label
+        t += " The request, verbatim: \"%s\"" % str(fields["quote"]).replace("\n", " ")
     notes = sorted({str(fields.get(k)) for k in ("note", "target") if "/gates/notes/" in str(fields.get(k) or "")})
     if notes:   # 2026-12-14: audits rewrote earlier note lines and were refused by note_lint without knowing the rule
         t += (" %s is append-only (node/note_lint.py): add a new section at its end, e.g. with a shell append or an "

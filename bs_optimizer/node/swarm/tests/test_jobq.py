@@ -78,4 +78,6 @@ _t = Q.render("audit", {"role": "knowledge", "head": "h", "target": "c.md", "tas
 T.ok("append-only" in _t and "never change an earlier line" in _t, "render: a gate-note job is told the note is append-only")
 _t = Q.render("followup", {"role": "theory", "head": "h", "item": "i", "why": "w", "target": "bs_optimizer/theory/x.md"})
 T.ok("append-only" not in _t, "render: no append-only line for a non-note target")
+_r = Q.render("followup", {"role": "theory", "head": "h", "item": "I1", "why": "request", "target": "x.md", "quote": "please check Y at L3"})
+T.ok("please check Y at L3" in _r, "a followup prompt carries the request text (quote)")
 sys.exit(T.done())
