@@ -1,0 +1,36 @@
+{
+ "task": "P7i2.m1.m1",
+ "contract_md5": "3c06b092a33fc062352355bfdfb5183e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:48",
+   "problem": "The proof is over arbitrary positive definite pairs A, B, so it rules out a general statement and not a relation on the bench's Gauss-Newton operators along a trajectory. The merged sentence 'A drift reading does not give a lag loss' should say it is for general operators and that no bench-specific relation was tested.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:54",
+   "problem": "The left-open item 'A computable upper bound tighter than a solve: none derived' has no revive condition or follow-up.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:62",
+   "problem": "Tried before omits DF40 and DF27 (lagged-solve readings).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:18",
+   "problem": "Cited THEORY.md:802 is now the H_aff row; the operator-lag row is at :805.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.m1.m1.md:48",
+   "problem": "P7i2.m1's theory note also puts e-hat(L) in the section 5.14(e) row; write the values once, with their fact id once knowledge has recorded it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-104558_P7i2.m1.m1_audit_04b1",
+ "head": "11869a0e",
+ "time": "2026-12-14T11:12:49",
+ "role": "closed"
+}
