@@ -1,0 +1,22 @@
+{
+ "task": "A1.u2",
+ "dir": "held/A1.u2/code_r02/",
+ "install": [
+  {
+   "file": "mop_diag.py",
+   "to": "bs_optimizer/bench/mop_diag.py"
+  },
+  {
+   "file": "run_mop_diag.sh",
+   "to": "bs_optimizer/bench/run_mop_diag.sh"
+  },
+  {
+   "file": "test_mop_diag.py",
+   "to": "bs_optimizer/bench/test_mop_diag.py"
+  }
+ ],
+ "job": "20261214-060837_A1.u2_code_eb9f",
+ "head": "fd2693a6",
+ "time": "2026-12-14T06:11:12",
+ "role": "code"
+}
