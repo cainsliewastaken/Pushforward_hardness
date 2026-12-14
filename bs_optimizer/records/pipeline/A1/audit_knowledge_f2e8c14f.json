@@ -1,0 +1,32 @@
+{
+ "task": "A1",
+ "contract_md5": "f2e8c14f88c52b7ddcfaf2e3642bc8b7",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:24",
+   "problem": "R-H0b answer incomplete and partly false (also line 78, Tried before). It cites only F8's batch-only pcgB arms. It omits F8's gn_L (CG Gauss-Newton) above soapP_L (SOAP's preconditioner) on the same 1024-sequence gradient at CE 50/150/300/500, F20 corner d against corner b, and the unrecorded arms of $SCRATCH/hn_logs/bso_gap/ce.log: kdiag_L (Gauss-Newton diagonal in SOAP's basis, lines 8/34/60/86) and gn_it4/16/64 and pcg_it4/16/64. 'No diagonal or Kronecker class' is false for a weight-basis diagonal. Fix: state these with what each lacks, and say 'no coordinate-diagonal or Kronecker-factor class'. The answer stays 'partly' and the task stays a measurement.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:24",
+   "problem": "pcgB was preconditioned by the Gauss-Newton diagonal in SOAP's basis (bench/stepgap.py lines 220-229), not by 'SOAP's diagonal'. Line 7 also quotes F20's 'mostly in its gradient estimate' without saying it is a readout on 2 states and 1 seed, not decided under E12.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:44",
+   "problem": "F21's factor-2 agreement was measured with the step's own batch, along SOAP's step and the batch Gauss-Newton direction. This cap set (32 sequences of seed 31001) and most classes differ, so the factor is carried over, not measured here.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:48",
+   "problem": "4.462 F is theory/THEORY.md's count, which FL1 labels unaudited. FL1's logged figure is 4.14; 4.136 is theory's count of the same code, not FL1's.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-020407_A1_audit_5fe9",
+ "head": "920dc23",
+ "time": "2026-12-14T02:09:41",
+ "role": "knowledge"
+}
