@@ -77,3 +77,7 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | keep o
 - R-H1 / R-H1b PASS: num, den and line objective agree with Theorems 2.4 and 2.6 as batch estimates; the CE jvp against line difference is named and kept out of the decision.
 - R-H2 PASS (ρ̂ labelled estimates, 0.999 guard on the estimate). R-H2a PASS. R-H2b N/A (no run). R-H3 PASS: k is a parameter. R-H6 PASS: δ constants disclosed, with the 0.13 alternative. R-H7 PASS. R-H11 PASS: seed 5, preliminary. R-H14 PASS: no earlier state.
 - R-H8 PASS: the eight rev 1 PREDICT lines above stand unchanged for rev 2 (the CE count is now against the line arm at k = 1; the basis there is unchanged: the theory does not decide it, low confidence). They are not repeated here.
+
+# LSORD — scoring (theory dispatcher fork, job 20261214-023352_LSORD_score_judgement_e366, 2026-12-14)
+
+SCORED: lsord_smoke | contract L75 smoke and its checks E1–E3 (L51–L53); no PREDICT line names this label | exit 0, LSORD RUN OK, PROVENANCE UNCHANGED, no INVESTIGATE line, set overlaps all 0; E1 k=60 u1 rel: ρ̂24 1.7e-15, ρ̂32 3.6e-15, η* 8.5e-4 (bound 1e-3); E2 passed on u_c and u1, 0 batches by the same-step threshold only (node/lsord_smoke.log L12–L14, L37, L61–L64) | held | check | CPU smoke, 1 state, 2 batches, F 64, no verdict (L61); the eight predictions belong to lsord_mse and lsord_ce and none is scored from it
