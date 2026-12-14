@@ -1,0 +1,54 @@
+{
+ "task": "E9R.u1",
+ "contract": "bs_optimizer/theory/inbox/E9R.u1.md",
+ "decision": {
+  "next": "What is recorded as the account of DF66's open null-share difference, and so what the next why studies: one named factor, several, a several-factor difference with no single carrier, no gap at either state with the real batch gradient, a gap that differs between states, or a gap reversed at both.",
+  "precision": "Each state's gap \u0394_k = ln(s_SOAP/s_Muon) classed at \u00b10.1; split exactly into five factor differences from the run's own gradients; a factor carries if its difference over \u0394_k exceeds 1/2 at both states. One seed, preliminary.",
+  "effort": "small",
+  "effort_why": "One new script: two 501-call replays on the tiny bench and the direct solve E9R already has; a few unbilled GPU minutes on the login node.",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:205"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF66.md:24"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "e9ru1_mem",
+   "command": "env YLOSS=ce YSEED=5 YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u e9ru1_mem.py --out /pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/mem",
+   "minutes": 12,
+   "mem_mib": 3000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.md:8"
+  }
+ ],
+ "job": "20261214-025315_E9R.u1_revise_040a",
+ "head": "e20302a",
+ "time": "2026-12-14T02:54:22",
+ "role": "theory"
+}
