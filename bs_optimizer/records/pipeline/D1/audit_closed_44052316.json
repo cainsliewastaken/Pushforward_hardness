@@ -1,0 +1,41 @@
+{
+ "task": "D1",
+ "contract_md5": "44052316d1a90c49f785e0e27568ba36",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/knowledge/ASSETS.md:188",
+   "problem": "Planned rows L188-L190 name bso_D1/d1_repro/, d1_scale/ and d1_ehat/, but the run specs (contract L111-L118) now write to the _r27 folders; knowledge should update the rows so a product search finds them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:70",
+   "problem": "Carried from the 41ee190f row: D3 is named the SOAP twin without its result (DF10), and eta*_B and eta*_m are not labelled self-projection readings.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:66",
+   "problem": "Carried: 'Not measured: any eta*, s_A or c^2 along Muon' omits DF28's smoke line optimum of published Muon's step at theta_150.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:69",
+   "problem": "Carried: 'R9: not needed now' omits that MF3 meets R9's first trigger condition.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:51",
+   "problem": "Carried: rule (2)'s branch texts (L51-L52) lack the label 'each operator at its own state, 1 seed, preliminary, not a closure'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:23",
+   "problem": "Carried: c^2_op and d_m lack the label '[truncation: order 1, R dropped; E11]'.",
+   "must": false
+  }
+ ],
+ "job": "20261213-232437_D1_audit_014f",
+ "head": "a7868f7",
+ "time": "2026-12-13T23:26:50",
+ "role": "closed"
+}
