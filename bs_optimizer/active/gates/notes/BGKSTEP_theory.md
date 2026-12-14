@@ -157,3 +157,52 @@ FOLLOW-UP: FU-91f44a8bbd -> contract bs_optimizer/active/inbox/2026-12-01_1320_a
 FOLLOW-UP: FU-8bcab9b390 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
 FOLLOW-UP: FU-33d0f30339 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
 FOLLOW-UP: FU-cca051ff58 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
+
+## Rev 2 audit (theory expert, dispatcher fork; job 20261213-204308_BGKSTEP_audit_8148, HEAD 3db1f43)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 9d097bcef0c0c8bdf825fbdb83cc1f99
+contract_md5=9d097bcef0c0c8bdf825fbdb83cc1f99
+Version audited: the one the job pins (commit 796df37). While this job ran, the file was revised (commit fe55237, md5 625a40c1). That diff changes run specs only (bgkstep_smoke listed, commands, run_bgk.sh interface, CHANGES item 11); no arm, reading, threshold, decision rule or prediction. M5 below applies to both. No SIGN line is written: this is a block, and the file on disk is no longer the audited md5.
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Read for a loss only if all of these hold for that loss
+
+### RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9 "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: cap-set labelled, never "inside R".
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the order-1 fits choose steps and are labelled; decisions read real-loss contrasts on F.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed.
+- §8 L191 "Anything about more than one step or about the final loss." Obeyed: trajectories are fact-based, a path outcome goes to theory as new mathematics.
+
+### Delta on round 1
+- M1 (per loss) met: path conditions, outcome table, routing and seed trigger read per loss.
+- M2 (own rule; A4 no path reading) met.
+- M3 (window thresholds, MSE SE multiples) met as I wrote it; its wording for (v) does not work, see M5.
+- M4 (design-family label, censoring, sign against gain-range rows, gain-range contrast) met.
+- Floor change met: no nat floor on contrasts (contract §Decision, code item (f)); now THEORY.md §8(d).
+- Owed items (mark rule, "α < 0", PREDICT lines) adopted by reference. The PREDICT keys and labels still match rev 2's arms.
+
+### R-H0p on the whole contract
+- Objects are the design's own steps; the cap is the labelled estimate; no reference is a bar; no ranking; no forecast from early training; the end loss is fact-based. Allowed.
+- FAIL on the reading rule: the per-loss outcome row, which is the contract's decision and the thing the mark rule scores, is not a function of the printed numbers in three cases (M5). M2 and M3 are partly my own text; I missed this in round 1.
+
+### M5 (STRUCTURAL; R-H0p, R-H00): the outcome row is not determined by the readings
+- (a) Which arm. Conditions (ii) and (v) say "that arm"/"the arm"; the row is one per loss. A2 can meet all five while A3 fails (iii) or (v), and no rule says whether that loss reads "path".
+- (b) Condition (v), "grows positive over steps 50–100", has no numerical rule and no key. Its SE is a per-sequence SE over F1c's 512 sequences, so it has no batch dof and no `_t3` count, although §"MSE counting" says (v) is counted with `_t3`.
+- (c) No row for the own rule losing at its own states. If J̄(ĝ_t) − J̄(0.1) (or J̄(g†_t) − J̄(0.1) at A3) is resolved > 0 at many readouts, (iii) fails, so no path reading; the artifact row lists only selection gap, α and replay; the result falls to "Indeterminate: seed 6". That spends a second seed on a resolved per-step result and names no next item, although the Decision asks for one.
+- Minimal fix. (a) "A loss reads path only if (i), (iv) hold and (ii), (iii), (v) hold for BOTH A2 and A3" (or name one arm). (b) "(v) d_arm_A1 at t = 100 minus d_arm_A1 at t = 50 > 0 and d_arm_A1 at t = 100 > 0, each at 2 SE_seq of the paired per-sequence difference, both losses"; print both. (c) Add a row "per-step, gain target or estimator at the design's own scale and cap: own rule against 0.1 resolved > 0 at ≥ 4 of 10 readouts of A2 or A3 (so (iii) cannot hold); next item: the gain, BGPRIOR's (a)". The count 4 is the complement of (iii)'s 7 of 10, not a new constant.
+- Scoring: my modal rows (MSE path 45%, CE per-step 50%) stand. The new row of (c), if added, counts as per-step on its loss; I put it at 5% MSE and 10% CE, taken from the indeterminate share. Written before any run.
+
+### Non-blocking
+- W5: §"Per-step causes" says A4's CE row reads J̄(free) − J̄(own rule), but no row of the outcome table uses that contrast; call it a readout or name it in the sign row.
+- W6: a path outcome's "decomposition" should name the carried prior. msegap_B (A2's states, one batch, preliminary) has the fixed-gain shadow memory ahead of ppool's step at k = 60, 100, while BESTGAIN at a shared prior has ĝ ahead of 0.1 at k = 100; THEORY.md §10.9 leaves the prior m⁻ open. A difference through the prior is a path effect through the memory, so the path label stays right; a shadow-prior contrast at A2's states would separate memory from θ. Proposer's choice; not required.
+- W7: cite theory by its current ids (theory/history/ID_MAP.md): MEMORY_GAIN §11.2 = Theorem 4.10(2), Lemma 0(ii) = Lemma 4.1(2), E10 item 5 = Theorem 6.1, E12 = §8, ESTIMATORS floor note = §8(d).
+
+### Row
+- R-H0p FAIL (M5).
+- R-H0 PASS (Decision, Needed?, Lookups present).
+- R-H0a PARTLY_ANSWERED, as round 1: Theorem 4.10(2) and Lemma 4.1(2) give the one-step order-1 statements; real-loss contrasts at the arms' states and the trajectories are measurements.
+- R-H00 FAIL (M5: in case (c) no next decision is named).
+- R-H1 PASS (arms and contrasts are what the text says; every stand-in named).
+- R-H1b N/A until the code round (traces carried as code items (a)–(e)).
+- R-H2 PASS. R-H2a PASS (3 batch dof handled; no floor). R-H2b N/A (no run). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (predictions in this note, before any run). R-H11 PASS (seed 5, preliminary). R-H14 PASS (rev 2 has new content).
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK (M5 STRUCTURAL)
