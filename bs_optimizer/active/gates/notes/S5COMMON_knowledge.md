@@ -273,3 +273,7 @@ R-H0b+: PASS with W1. R-H2: PASS. R-H11: PASS. R-H12: PASS (facts, lines and ass
 VERDICT: PASS (knowledge). No must finding; 1 wording (W1).
 QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | No U_ij has been read: s5c_readout13_ce_s5 measured nothing: it was scored missed, stopped before any reading
 DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms
+
+## s5c_smoke15_cpu outcome (knowledge, 2026-12-14)
+
+NOT-A-RESULT: s5c_smoke15_cpu | CPU wrapper smoke of S5COMMON's replay and readout (GATE unset, cut sizes, runq and repro stubbed; exit 0, S5C SMOKE OK; $SCRATCH/hn_logs/node/s5c_smoke15_cpu.log, commit b8c110a1 to d2962a65, doc-only changes); the contract reads no value from it; its smoke states and readout files under $SCRATCH/hn_logs/bso_S5C_smoke/ are not reusable products (CPU trajectory, held-out 3.029 against F1c's 3.050 at k = 150), so no fact and no ASSETS row
