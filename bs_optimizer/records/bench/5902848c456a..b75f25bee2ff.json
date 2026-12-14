@@ -1,0 +1,20 @@
+{
+ "range": "5902848c456a..b75f25bee2ff",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/q1r1u3m1_path.py:204",
+   "problem": "Input md5 checks run after the --out folder and log.txt are created, so a failed or missing input leaves a non-empty folder that the same RUN line then refuses (no end state or OK marker results).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/q1r1u3m1_path.py:28",
+   "problem": "YDEV defaults to cpu instead of being required as SWARM_SETUP asks of Python entry points; other values are refused.",
+   "must": false
+  }
+ ],
+ "job": "20261214-112528_NONE_bench_review_089c",
+ "head": "b75f25be",
+ "time": "2026-12-14T11:29:15",
+ "task": "NONE"
+}
