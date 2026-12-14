@@ -1,0 +1,31 @@
+{
+ "task": "D4MSE.m1.u3",
+ "contract_md5": "6b036bab0ed3dc6ac5a5575f57815d0f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:25",
+   "problem": "Item 2 defines the pooled family as z=(s, sg*1), one scalar gain for all tensors, and lines 25-26 apply its inclusion in the weighted family to these arms. A2's g*_I is one value per tensor (bench/d4_onestep.py:1213-1214, 1373; 20 values, batch means 0.114 to 0.608 at k=500 in onestep_mse_r1/results.json), so A2 is not in that subspace and A2 and A3 are two points of the same per-tensor family. Minimal fix: state A2 as per-tensor pooled gains and drop the family inclusion and the 'not of the two families' reading; the joint per-tensor solve may stay, noting that its optimum is neither arm.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:37",
+   "problem": "T2's settle reading, the joint solve of item 2 'for both families', would compare one scalar gain with per-tensor gains, not the pooled target with the weighted one. Rewrite it as a comparison of the two targets, each gain vector as its target gives it at its own scale.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:25",
+   "problem": "Item 2 assumes gains common to the batches; the arms' gains are leave-one-batch-out per batch (bench/d4_onestep.py:1214, 1373), so say the algebra does not describe the arms exactly.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:33",
+   "problem": "'No design choice depends on which side of 0.2 it lies' does not name the parent contract's branch that opens a squared-error design question for the weighted target on '5W ahead'. Say that an undecided 20 % neither opens nor bars it and that T1 is the route.",
+   "must": false
+  }
+ ],
+ "job": "20261214-104558_D4MSE.m1.u3_audit_acdd",
+ "head": "11869a0e",
+ "time": "2026-12-14T10:55:12",
+ "role": "active"
+}
