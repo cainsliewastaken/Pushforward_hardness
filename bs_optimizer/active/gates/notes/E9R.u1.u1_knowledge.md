@@ -62,3 +62,32 @@ QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | Signed; the task closes as cover
 
 ## Owed in the knowledge directory (not contract findings)
 - DF103's open item (1) and the SUMMARY.md L81 bullet ("no factor is named") are updated when end state (b) is recorded: Γ, and C_n against C_g, become the open difference and the bullet ends REQUESTED or COVERED on a file or task that exists.
+
+# E9R.u1.u1: knowledge audit of revision 2 (dispatcher fork of the knowledge expert, job 20261214-123222_E9R.u1.u1_audit_eef2, job HEAD 2e738cc1, read at c89d9a23)
+Contract: bs_optimizer/theory/inbox/E9R.u1.u1.md, contract_md5 b60a029aaa2f9bcec17a284b6056aac4 (md5sum checked). Labels: 1 seed, CE, two states, preliminary.
+
+VERDICT: PASS (no must finding; two non-must)
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | Signed; the task closes as covered by E9R.u1. Difference 1 of `records/facts/e9ru1_mem.json` is answered there.
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: nothing is claimed about either.
+
+## First item, R-H0b: PASS
+DF103 has every factor and E9R.u1 revision 1 (md5 c8a1ba696a591cffafefd4a74ee1b36e, checked) reads end state (b), Γ and C_n, from them. The note makes and remakes nothing. INDEX.md and ASSETS.md held whole by the expert this fork comes from.
+
+## Delta against revision a465294b (commit 0fd2a8cb), then the whole note
+- Finding 1 of the last round is fixed: no record that does not exist is named; the gap is stated as not filed, with its question, facts (DF103), why unexplained and both triggers. Findings 2 (T1, T2 defined) and 3 (audits reported passed; records/pipeline/E9R.u1/audit_{active,closed,knowledge}_c8a1ba69.json read, all pass) are fixed.
+- The request now exists: active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md (commit 5420fe53), answered by active "not now" with "TRIGGER: task DERIV state DONE" (T1); T2 kept in prose. The difference has its cover or request.
+
+## Row
+- R-H0p PASS: no theory object is a choice. R-H0b+ N/A. R-H2 N/A: no estimate made.
+- R-H11 PASS: 1 seed, two states, preliminary. R-H12 PASS: every record named exists. R-H14 PASS: no move.
+- R-H15 PASS for the contract; see owed items. R-S1 PASS. R-S2 PASS.
+
+## Findings
+1. (non-must, wording) "Not filed" (section "The open gap") was true of the revision; the file has since been written and answered (commit 5420fe53).
+2. (non-must, wording) "Until that file exists, the gap has no cover" is likewise past; apply with the next revision, if any.
+
+## Owed in the knowledge directory (not contract findings)
+- DF103's open item (1) and the SUMMARY.md share-difference bullet (L82, "no factor is named") have to carry end state (b): Γ and C_n, with SOAP's Verification 2 changed after the run. What sets Γ, and C_n against C_g, is then the open difference, requested by the 1205 file above (not taken now, trigger DERIV done).
