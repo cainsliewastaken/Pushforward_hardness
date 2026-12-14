@@ -1,0 +1,27 @@
+{
+ "task": "D4.m1.u3",
+ "contract_md5": "0142228d4531dd24865795839e23028e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u3.md:57",
+   "problem": "c* is not read from the arm's own gains: it is read along the batch-mean A2 (pooled-gain) direction, over 56 batches in s5c_readout.py L352 and 64 in d4_onestep.py L1256. In S5COMMON those A2 gains are also uncorrected, so part of c - b may belong to the correction. The conclusion does not change.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u3.md:28",
+   "problem": "DF63's full-data Sigma-hat is over 64 batches (63 degrees of freedom), not '63 batches' (also L22 and L30); S5COMMON's is over 56 batches (55 dof).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u3.md:98",
+   "problem": "Lookups and Needed? do not name the ASSETS.md row of the reused dump_u2 gain arrays (knowledge/ASSETS.md L165).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-111928_D4.m1.u3_audit_aaac",
+ "head": "213ae5d0",
+ "time": "2026-12-14T11:40:05",
+ "role": "closed"
+}
