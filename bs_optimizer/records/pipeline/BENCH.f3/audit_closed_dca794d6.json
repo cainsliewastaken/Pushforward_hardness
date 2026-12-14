@@ -1,0 +1,21 @@
+{
+ "task": "BENCH.f3",
+ "contract_md5": "dca794d6d5eb91c6b6320ab1a0d2da84",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:27",
+   "problem": "Change (a) and the done condition name bench/gate_check.py pipeline_check, which is not at HEAD since 460a53f put the gate back to rev7. Signing closes the code task with the refusal owed against an absent function, so a returning gate revision can lack it. Fix: state the revert, bind the refusal and discharge condition to the returning revision (rev9) as part of its delta review, and correct coordinator job 20261214-033142_BENCH.f3_followup_c11a. Change (b) stands.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:19",
+   "problem": "The GATE OK result and 'e6s_ce need not wait' no longer hold: the rerun gives GATE REFUSED E6S, and the E6S task record is blocked_on 'until gate rev9'.",
+   "must": true
+  }
+ ],
+ "job": "20261214-033201_BENCH.f3_audit_ced7",
+ "head": "e0004d2",
+ "time": "2026-12-14T03:39:11",
+ "role": "closed"
+}
