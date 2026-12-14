@@ -163,11 +163,52 @@ def src_debt(s, seen):
             if src in seen:
                 continue
             where = m.group(4).strip()
-            tgt = "bs_optimizer/" + where if re.match(r"^[\w./+-]+$", where) and not where.startswith(("held/", "/")) else "-"
-            tm = re.search(r"notes/([A-Za-z0-9.+-]+)_", where)
+            write = _debt_write(role, did, where)
+            tgt = write[0] if write else "-"
+            tm = re.search(r"notes/([A-Za-z0-9.+-]+)_", " ".join(write) or where)
             j = Q.make(role, "followup", task=tm.group(1) if tm else "NONE", source=src,
-                       fields={"item": did, "why": m.group(3)[:300], "target": tgt}, write=[tgt] if tgt != "-" else [])
+                       fields={"item": did, "why": m.group(3)[:300], "target": tgt}, write=write)
             _enq(j)
+
+
+# A role's own record file, where a FOLLOW-UP line counts for it (debt_extra OWNFILES) when the DEBT row's where is not
+# a repo file.  Theory and knowledge have no single record file; their clears go to the file the row names.
+ROLE_RECORD = {"active": "bs_optimizer/active/gates/FOLLOWUP_2026-12-01.md",
+               "closed": "bs_optimizer/closed/FOLLOWUP_2026-12-01.md",
+               "coordinator": "bs_optimizer/PROGRESS.md"}
+
+
+def _repo_target(where):
+    where = (where or "").strip()
+    if where.startswith("bs_optimizer/"):
+        where = where[len("bs_optimizer/"):]
+    if not re.match(r"^[\w./+-]+$", where) or where.startswith(("held/", "/", "SW/", "-")):
+        return None
+    return "bs_optimizer/" + where
+
+
+def _debt_write(role, did, where, depth=0):
+    """Write set of a DEBT-row job.  A D30 row's where is SW/queue/<role>/done/<job>.json (not in the repo): take the
+    re-raised debt's own target from that job, plus the role's record file (D30-write-target, 2026-12-13).  Any other
+    row whose where is not a repo file gets the role's record file, so the clearing line has a committed place."""
+    out = []
+    mq = re.match(r"^(?:bs_optimizer/)?SW/queue/(\w+)/(\w+)/([\w.+-]+)\.json$", (where or "").strip())
+    if mq:
+        j = C.read_json(C.p("queue", mq.group(1), mq.group(2), mq.group(3) + ".json")) or {}
+        for prev in [(j.get("fields") or {}).get("target") or ""] + list(j.get("write") or []):
+            if depth < 3 and re.match(r"^(?:bs_optimizer/)?SW/queue/", prev):
+                out += [t for t in _debt_write(role, did, prev, depth + 1) if t != ROLE_RECORD.get(role)]
+            elif _repo_target(prev):
+                out.append(_repo_target(prev))
+    else:
+        t = _repo_target(where)
+        if t:
+            out.append(t)
+    rec = ROLE_RECORD.get(role)
+    if rec and (mq or not out) and rec not in out:
+        out.append(rec)
+    seen = set()
+    return [t for t in out if not (t in seen or seen.add(t))]
 
 
 # ---------------- inbox ----------------
