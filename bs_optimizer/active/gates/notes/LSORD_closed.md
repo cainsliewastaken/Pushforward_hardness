@@ -100,3 +100,24 @@ Row: R-H9 PASS (closes nothing; R23 stays REQUESTED, LSORD.u1 stays on hold). R-
 M1 (must). The contract has no `## Lookups` section: rev 4 removed rev 3's (theory, facts, tried before, movement history). AUDIT_RUBRIC R-H5 and SWARM_SETUP's audit text make a missing Lookups section a FAIL, and rev 3, cited at L3, is not the contract of record. Fix, a few lines: Theory (Theorem 2.6, Proposition 5.13, §8(d), cap = edge of R); Facts (DF69, DF79 with labels); assets reused (the ASSETS.md row of bso_LSORD/mse/; none produced); Tried before (closed/INDEX OH1 and LSORD.u1, and LSORD.u3 as the CE carrier); movement history (no STATUS.json entry; no loop). No rule, number or verdict needs to change.
 
 Not blocking (wording): L17 cites THEORY.md:708 and :922, which at HEAD are lines 709 and 923. L30's "one step does not explain" rests on four OH1 v4 states, 1 seed (L28 says so); it is not the per-step pair at OH1 v2's own states, which LSORD.u1's hold still asks for. L28's "keep order 1" at delta = 0 is the default staying in place (states same, same, indeterminate, indeterminate), not a finding that order k gives nothing.
+
+## rev 5 (closed dispatcher fork, job 20261214-062932_LSORD_audit_83e3, 2026-12-14)
+
+HEAD: 647587f1
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 c7c983ae36f933b828d5663ffb94d30a (verified)
+VERDICT: PASS
+Read: the rev 5 contract whole and its diff from rev 4 (7206f21d..924ce74a); closed/INDEX.md rows OH1 and LSORD.u1; knowledge/facts/DF69.md, DF79.md; knowledge/ASSETS.md L183; theory/inbox/LSORD.u3.md; records/facts/lsord_ce.json; theory/THEORY.md at the cited lines as committed; md5 of the two saved lsord_mse files. No run, no GPU, no commit.
+
+RULINGS as above, unchanged: BEST_STEP L21, "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." and §8 L191, "Anything about more than one step or about the final loss." Both obeyed (contract L6 to L8).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | - Tried before: OH1 (`closed/INDEX.md:16`; order-k arms compared by end loss, not one step's scale order) and LSORD.u1
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | - Movement history: LSORD has no `STATUS.json` entry; revs 1 to 5 of this draft; stuck loop: no.
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | - R23 (a): under neither cap is order 2 ahead on u_c, so one step does not explain OH1 v2's end losses; it stays open (LSORD.u1). R23 (b) stays REQUESTED.
+
+First item, R-H0c: PASS. Not tried. OH1 (closed/INDEX L16, closed by the owner, this task only) compared order-k arms by end loss; LSORD.u1 (L37, on hold) is the several-step cause and its hold is neither met nor closed. The verdict reads saved output, no run. The CE leg is carried by the LSORD.u3 draft and stays owed.
+
+Earlier finding. M1 (rev 4, Lookups missing) fixed: L38 to L43 give theory, facts with labels, the reused asset (ASSETS L183 is that row; md5 9a972385 / be6b7aff match), tried before and movement history. The diff changes the header, two theory line numbers and adds that section; no rule, number or verdict.
+
+Row: R-H9 PASS (closes nothing; R23 stays REQUESTED). R-H14 PASS (no STATUS.json entry, no move back). R-H5 PASS (not a repeat; Lookups present and accurate). R-H1 PASS (the MSE verdict is DF69's; states named a stand-in). R-H3 PASS (k is a parameter). R-H4 N/A. R-H11 PASS (4 states, 1 seed, preliminary). R-H0p on this row: PASS (per-step reading only; caps are labelled estimates, L40; no end-loss reading).
+
+Not blocking: the THEORY.md line numbers (L177, L709, L881, L923) hold in the committed file; an uncommitted edit in the working tree shifts the later ones (wording). "keep order 1" on MSE remains the per-step default reading (N7 of theory; my rev 3 note on LSORD.u1's revive condition stands).
