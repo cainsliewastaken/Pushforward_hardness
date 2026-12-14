@@ -1,0 +1,18 @@
+{
+ "task": "Tb.u6",
+ "dir": "held/Tb.u6/code_r01/",
+ "install": [
+  {
+   "file": "tb_u6.py",
+   "to": "bs_optimizer/bench/tb_u6.py"
+  },
+  {
+   "file": "run_tbu6.sh",
+   "to": "bs_optimizer/bench/run_tbu6.sh"
+  }
+ ],
+ "job": "20261214-040319_Tb.u6_code_8bfc",
+ "head": "e84b368",
+ "time": "2026-12-14T04:12:47",
+ "role": "code"
+}
