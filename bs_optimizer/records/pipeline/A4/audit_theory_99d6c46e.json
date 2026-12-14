@@ -1,0 +1,17 @@
+{
+ "task": "A4",
+ "contract_md5": "99d6c46e1b8527c0c71816295ccb5bc9",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:57",
+   "problem": "The stall candidate label compares one end loss with one end loss and has no null arm, so r_x >= 0.5 can arise from trajectory sensitivity (F14: seed- and rate-dependent plateau escape). Add three published-plus-float-perturbation runs at the stalling runs, or state that sensitivity was not measured.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-005406_A4_audit_cc7f",
+ "head": "9dcdfb5",
+ "time": "2026-12-14T01:00:52",
+ "role": "theory"
+}
