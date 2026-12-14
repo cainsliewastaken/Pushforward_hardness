@@ -1,0 +1,18 @@
+{
+ "task": "q1.r1.u2.u2",
+ "dir": "held/q1.r1.u2.u2/code_r01/",
+ "install": [
+  {
+   "file": "q1r1u2u2_mr.py",
+   "to": "bs_optimizer/bench/q1r1u2u2_mr.py"
+  },
+  {
+   "file": "run_q1r1u2u2.sh",
+   "to": "bs_optimizer/bench/run_q1r1u2u2.sh"
+  }
+ ],
+ "job": "20261214-112528_q1.r1.u2.u2_code_508a",
+ "head": "b75f25be",
+ "time": "2026-12-14T11:31:59",
+ "role": "code"
+}
