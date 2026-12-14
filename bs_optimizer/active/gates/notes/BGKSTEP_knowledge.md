@@ -45,3 +45,40 @@ QUOTE: bs_optimizer/knowledge/facts/DF1.md | States: OH1 v4 CE arm 1 (gain = ppo
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | replays OH1 v4 MSE arm 2 (mse_s5_a2.json d9fc47f0), seed 5, K 600, stop and save at 100
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
+
+## Rev 3, knowledge row (knowledge dispatcher fork, job 20261214-003340_BGKSTEP_audit_2775)
+HEAD: f0220de
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 9755552db1c69cc1094e5f73c7f4039a
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+
+RULINGS: (the two the knowledge items touch)
+- BEST_STEP.md L9: "The only cap is the edge of R." Obeyed: cap-set steps are labelled "cap-set", never "inside R".
+- BEST_STEP.md L191: "Anything about more than one step or about the final loss." Obeyed: the trajectories are read as fact-based measurements.
+
+### R-H0b (first): PARTLY_MEASURED
+The rev 2 finding is answered. L175 now cites DF1, DF2, their saved states and grids; L179 names the shared points and why they are read again; L184 limits the absence claim to what DF1, DF2 and msegap_B do not hold; L227-L231 add a readout check against them.
+Checked for rev 3: INDEX and ASSETS changes since rev 2's audit (DF55, DF56, edits to DF1, DF2, DF13): none measures or holds a product of this task. No bso_BGKSTEP or bso_BGPRIOR run folder exists.
+Readout check inputs checked on disk: grid_ce/grid_k60.json, grid_k100.json and grid_mse/grid_k100.json hold i.info[g].J (batch mean), .es and .r32 (8 per-batch values) for g = 0.100000, ghat and 1.000000; no per-batch J. So L230-L231 can be run as written. The states of L228 are in ASSETS' state-file table.
+Not measured: any trajectory under a greedy or free-sign rule, any reading at A3's states, any fitted free-sign or same-sign step, alpha on F.
+
+### Row
+- R-H0b PASS.
+- R-H0b+ PASS: no quantity the design estimates contradicts a measured value in knowledge/.
+- R-H2 PASS: cap estimates are labelled; no step is read as inside R.
+- R-H11 PASS: seed 5, preliminary, with what one seed supports (L153-L165).
+- R-H12 PASS: reused numbers are tied to DF1, DF2, DF24, DF26, DF35, DF39, DF42 (L174-L177, L210).
+- R-H14 PASS: no directory move; rev 3 is a new content version.
+- R-H15 PASS: SUMMARY's R14 bullet keeps the several-step part COVERED: BGKSTEP.
+- R-S1 PASS. R-S2 PASS.
+- Numbers checked against facts: the grid contrasts of L7-L8 (DF1, DF2), DF35's gap and early band, the CE seed differences of L160, DF24's -1.06 and -1.80, DF26's 11.6658 and 11.3533. All agree.
+
+### Wording, not blocking
+- L186: BGPRIOR rev 5 also plans a CE grid at arm 2's states and, conditionally, a replay of MSE arm 2 to k = 100 with its saved state (rev 5 L95), which is this contract's A1 state at t = 100. Name them, so that whichever runs second reuses the state.
+- L228: arm 2's saved states at k = 60, 100 (states_ce/a2, ASSETS) are A1's own states at t = 60, 100 and could check A1's theta and prior the same way.
+- L268: "never login05" (CHARTER L432) is no longer the node rule; the charter now excludes no node by name.
+Knowledge-side upkeep, not a contract finding: the ASSETS planned rows for BGKSTEP still name rev 1 and its folder names.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | They are read again so that all 10 readouts of a count come from one code path
+QUOTE: bs_optimizer/knowledge/facts/DF1.md | States: OH1 v4 CE arm 1 (gain = ppool) at k = 60, 100, 300, replayed exactly (DF3).
+R-H0b: PARTLY_MEASURED
+ROW: PASS
