@@ -1,0 +1,22 @@
+{
+ "task": "Tb.u6.u1",
+ "contract_md5": "98cd8874fc4b51055d10afd5307dfecc",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.u1.md:31",
+   "problem": "'This is what is left' rests on Tb.u6's list of causes. Tb.u1's CE reading, named as the step-level part of P6_aux_ce (closed/inbox/2026-12-14_0537_propose-next_closed.md L50), has no output yet. It reads why s = 1 passes the line optimum, not the end loss, so the decision is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.u1.md:48",
+   "problem": "Lookups omit RUN.u3, which settled the same shape of question for a tuned peak rate and left why end loss picks it open. It agrees with the draft.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-062526_Tb.u6.u1_audit_8b00",
+ "head": "56dc67f2",
+ "time": "2026-12-14T06:31:11",
+ "role": "active"
+}
