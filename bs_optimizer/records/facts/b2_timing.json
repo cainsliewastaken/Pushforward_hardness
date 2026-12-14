@@ -1,0 +1,97 @@
+{
+ "item": "b2_timing",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "F26",
+   "values": [
+    {
+     "name": "gpu_utilisation_before_run_percent",
+     "value": 97,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:3"
+    },
+    {
+     "name": "other_process_gpu_memory_MiB",
+     "value": 22060,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:5"
+    },
+    {
+     "name": "cls_soap_s_per_step",
+     "value": 0.0336,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:6"
+    },
+    {
+     "name": "cls_adam_s_per_step",
+     "value": 0.0129,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:7"
+    },
+    {
+     "name": "cls_muon_s_per_step",
+     "value": 0.0195,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:8"
+    },
+    {
+     "name": "lm_soap_s_per_step",
+     "value": 0.1425,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:10"
+    },
+    {
+     "name": "lm_adam_s_per_step",
+     "value": 0.0587,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:11"
+    },
+    {
+     "name": "lm_muon_s_per_step",
+     "value": 0.094,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:12"
+    },
+    {
+     "name": "dyn_soap_s_per_step",
+     "value": 0.0468,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:14"
+    },
+    {
+     "name": "dyn_adam_s_per_step",
+     "value": 0.0189,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:15"
+    },
+    {
+     "name": "dyn_muon_s_per_step",
+     "value": 0.025,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:16"
+    },
+    {
+     "name": "cls_soap_F_per_step",
+     "value": 3.0601,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:6"
+    },
+    {
+     "name": "lm_soap_F_per_step",
+     "value": 3.175,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:10"
+    },
+    {
+     "name": "dyn_soap_F_per_step",
+     "value": 3.016,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log:14"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does published SOAP take about 2.4 to 2.6 times Adam's wall time per step (and 1.5 to 1.9 times Muon's) on cls, lm and dyn when the counted F/step are within 6% of each other?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The whole gap. SOAP's uncounted factor update is too small in flops to account for it by itself. The readings are one 50-step run each on a GPU shared with another user's process. Wall time is not a flop count (FL1), so no accuracy-per-flop decision depends on this; 'not needed' is a reasonable answer to the task.",
+   "opened": "BENCH2.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-071344_BENCH2_fact_e590",
+ "head": "a495bd13",
+ "time": "2026-12-14T10:42:48",
+ "task": "BENCH2"
+}
