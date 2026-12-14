@@ -512,3 +512,39 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-
 - Fact-based: |Σ_i h_i| > 0.2·|Σ_i n_i| at k=150 (60%).
 
 Row verdict for 16eac95a: block (S-D4).
+
+## Round: D4 rev 2.8 (md5 c1c77993d0fbb6e14c9ea96851dbfaef), delta on S-D4 — theory expert fork (job 20261214-003003_D4_audit_0693), 2026-12-14
+RULES_AT: 7554a52 (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md (md5 verified).
+
+RULINGS:
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: order 1 is a labelled truncation; the 20% is a decision precision.
+- L22 "the kernel is the one at the end of the step." — kernel at θ, labelled truncation.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: delete-one jackknife; one gain per tensor, a design choice.
+- L189 "The per-mode form of the expected residual for cross-entropy." — no per-mode claim.
+- L191 "Anything about more than one step or about the final loss." — one step at replayed states.
+
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | h is zero only in expectation over the law of x̃, not at one replayed state
+
+### S-D4: RESOLVED
+- L7, L20: D_X = c*·gᵀ(n + h) − ½c*²·gᵀMg; h_i = (G̃⁺x̃)_i·(Πm⁻ − c*·GG̃⁺m⁻)_i. Both agree with THEORY.md Theorem 4.13(1) term by term. L12's b = c*·(n + h) agrees with Proposition 4.14. n stays noise-corrected; h is linear in x̃ and needs no correction (for G held fixed; the R_V term of Lemma 4.12(3) stays open and is unchanged by this revision).
+- CHANGES 2 (h held at its full-data value in D_X(−j)): ACCEPTED; my S-D4 text "h recomputed leave-one-out" is withdrawn. z' is scored on set A at fixed gains, so it depends on D's noise through the gains only (and c*, held). The jackknife must perturb the argument of a fixed function. Recomputing h(−j) would add the error of the estimated coefficient to Var_jk and a δg·δh covariance to bias_jk, which z' does not carry. The estimation error of the held coefficient enters bias_jk only times the gain bias, one order higher. `Delta_hloo_record` and `Delta_noh_record` are records.
+- A3 ≤ A2 exact check (L7): it is a statement about the form without h (code_r26 exp_excess: gᵀM g and gᵀ n), of which the coupled gain is the minimiser. r26b must leave that check on that form; on D_X with h it is not exact and would raise a false INVESTIGATE. L12 already says A3 is not the stationary point of D_X (wording for the code round).
+
+### Row (delta over the 16eac95a / 678a98da rounds)
+- R-H0 PASS: Needed? block and Decision block present; answers right.
+- R-H0p PASS: one-step, common-scale contrasts of two labelled stand-in gains; stage 2 held; no bar, no R question, no multi-step claim.
+- R-H0a PARTLY_ANSWERED: the targets are computed; the size of their difference on the real loss is not decided by the theory.
+- R-H00 PASS: decision, 20% precision, effort small, stop.
+- R-H1 PASS (the rule's D_X is now the arm's Φ₁ decrease at the state). R-H2a PASS (SE_c carries the first-order gain noise of both arms; the error left is higher order, first-order jackknife labelled).
+- R-H1b N/A at this stage: h is not yet coded (staged r26, d4_onestep.py 50a19ddd, has no h). Owed on r26b before GPU time (contract RUN PLAN L39, trace item iv), including that the A3 ≤ A2 check stays on the form without h.
+- R-H2, R-H2b, R-H3, R-H6, R-H7, R-H8, R-H11, R-H14 PASS: as in the 678a98da round; CHANGES 2.8 answers a new finding (not a loop).
+
+### Prediction (before any r26b run; unchanged)
+M positive definite at all 4 states (95%); tr Q_C/tr Q_Σ in 0.015–0.06 (80%); late-state outcome undecided (60%), "5W ≈ pooled" (25%), stage-2 case (≤ 10%); |Σ_i h_i| > 0.2·|Σ_i n_i| at k=150 (60%, fact-based, 1 seed, one state).
+
+Wording, non-blocking: the coupled maximiser M⁻¹(n + h)/c* is not among the printed records (L22 prints the per-tensor g† = b/a only); L50 still says the new mathematics is to be filed (it is in THEORY.md 4.11–4.14); "not ahead" read as "5W not ahead by 20%".
+
+Row verdict for c1c77993: pass.
