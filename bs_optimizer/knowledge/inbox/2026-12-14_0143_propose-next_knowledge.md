@@ -17,3 +17,18 @@ Next decision: whether a task is still needed for the null-space finding, which 
 
 ## Lookups
 INDEX.md and the facts F23, DF56 read; the earlier knowledge proposals in `inbox/merged/` of 2026-12-13 and 2026-12-14 read at their heads: none names F23 (0104 covers DF55–DF62, 0058 the covers by closed tasks). No new measurement, so no R-H0b product.
+
+## F23: what to do
+Checked at HEAD 7032954 against knowledge/facts/F23.md. This job's write set is this file only, so the edits go to a follow-up job.
+
+1. `knowledge/soap/SUMMARY.md`, new bullet directly after the corner-c bullet (L95):
+
+   - At CE θ_150 (1 seed, one state, preliminary; CPU spot-check), SOAP's first moment m has a null-space part of about 8% of its norm (the installed projector removes 0.082 of ‖m‖), while g_D and corner d lie in range(G) to rounding; the sub-auditor's 2e-2 is not reproduced to 2 digits [F23].
+
+2. `knowledge/SUMMARY.md`: delete the bullet at L89 ("Whether m's component along G's exact null directions ... reproduces"; F23 answers it, DF38 entry 6).
+3. `knowledge/SUMMARY.md`, the corner-c bullet ending `COVERED: P5` (L105 before step 2): insert before `COVERED: P5` the sentence below. It carries the one part F23 leaves open.
+
+   F23 measured the null-space part of m at θ_150 (the projector removes 0.082 of ‖m‖) and did not re-check that the growth of corner c's CG residual comes from it [F23].
+
+4. Run `python bench/check_summaries.py` (must exit 0).
+5. Move this file to `knowledge/inbox/merged/`.
