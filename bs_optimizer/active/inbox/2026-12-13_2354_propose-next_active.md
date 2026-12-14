@@ -43,7 +43,7 @@ DECISION: for the memory rule that replaces a fixed β1 in the design, is the ne
 Per state k ∈ {105, 150, 305, 500, 545, 585}, CE, seed 5, rate 0.025, TF32 off at draws and measurements:
 1. Replay published SOAP to call 586 (`d3_scale.replay`, with its F1c held-out check). At 150 and 500, m from the replay equals m from the saved files (relative difference ≤ 1e-6).
 2. Group gradients at θ_k: D (1024 sequences, seed 31001) as 32 consecutive groups and F (2048, seed 31002) as 64 groups of 32 iid sequences. g_D is the mean over D's groups. These sequences are not in SOAP's training stream.
-3. Step metric (Proposition 5.3): |a|²_M = (Pa)ᵀG(Pa), P = SOAP's operator at the state from `soap_parts` (a scalar step size cancels in the ratios), G = Ψᵀ H Ψ on H (256 sequences, seed 31097, in no group), by one forward-mode product per vector (m and the 96 g_j; the sum by linearity). Stand-ins: G is the order-2 cross-entropy truncation on 256 sequences, and P's denominator includes ĝ.
+3. Step metric (Proposition 5.3): |a|²_M = (Pa)ᵀG(Pa), P = SOAP's operator at the state from `soap_parts` (a scalar step size cancels in the ratios), G = Ψᵀ H Ψ on H (256 sequences, seed 31061, in no group), by one forward-mode product per vector (m and the 96 g_j; the sum by linearity). Stand-ins: G is the order-2 cross-entropy truncation on 256 sequences, and P's denominator includes ĝ.
 4. From the n = 96 groups g_j, in the Euclidean norm and again in |·|_M:
    - S = (|Σg_j|² − Σ|g_j|²) / (n(n−1)): unbiased for |ḡ|².
    - σ² = Σ|g_j − mean|² / (n−1): one batch's noise energy.

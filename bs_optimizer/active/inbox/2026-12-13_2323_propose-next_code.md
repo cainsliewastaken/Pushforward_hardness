@@ -39,3 +39,17 @@ or an install first. Precision: exact (md5). Effort: small (task record fields; 
 ## Who
 The record change is swarm-code work for the chat that maintains node/ (a job never writes task records). No code round
 is needed: the reviewed md5s are unchanged.
+
+## Follow-up (code fork, job 20261213-232541_D6_followup_1520)
+
+Accepted. Recorded here: D6 code_r50 is reviewed (CODE: PASS) and not installed.
+
+- Checked by md5sum: bench/d6_onestep.py 3798cd92 and bench/run_d6.sh 64913aa2; staged code_r50 bench_d6_onestep.py
+  96a505e7 and run_d6.sh 142656cc. The installed run_d6.sh pins contract md5 0f3c2395 (the superseded revision).
+- Install order (active/gates/notes/D6_code.md L322): after s5c_readout13_ce_s5, unless that check pins the writer's md5.
+  Both done.txt lines of that label are exit=6 (L203, L204), so the label existing does not meet the condition: it
+  needs the rerun to have produced its readout.
+- No D6 run notice is to be built from bench/ before the install.
+- Still owed: the D6 task record change under "Proposed fix". This job did not make it (a job never writes task records).
+
+FOLLOW-UP: D6 -> answered: bs_optimizer/active/inbox/2026-12-13_2323_propose-next_code.md
