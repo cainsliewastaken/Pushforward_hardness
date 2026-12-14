@@ -326,3 +326,34 @@ No premise failure. Carried wording points stand (L9 "with the scale optimised" 
 VERDICT: BLOCK (one must: u(g) for the design steps and SCALE CHECK is one back-projection, not a + g·b_dir)
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | **Design steps** c(g)(a + g·b_dir) with design_cap
 QUOTE: bs_optimizer/bench/bestgain_grid.py | # U CHECK: the grid's u formula on the saved nu reproduces the taken u (exactly, same arithmetic)
+
+## Rev 9 text (file name keeps "rev5"), theory row (theory dispatcher fork, job 20261214-022540_BGPRIOR_audit_d77e)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 f9721c2a9d7cd86389e5f17272744337 (md5sum checked; HEAD d106372). Read: the contract in full, this note in full, diff ac41fb5 → HEAD of the contract (rev 8 → rev 9), bench/bestgain_grid.py (L100–L345), the BESTGAIN grid wrapper logs and grid_ce/grid_k100.json keys. No GPU, no run, no emulation, no commit.
+
+### RULINGS
+As in the rev 5 row above (BEST_STEP §0–§1, §8): obeyed. The diff touches no theory object.
+
+### The previous must (design steps' arithmetic): met
+- L85: design steps are c(g)·u(g), u(g) one back-projection of pinv(λ̂)(m⁻ + gν_b) as bestgain_grid.py u_of (L170–L171); never a + g·b_dir. The same u(g) is used by the SCALE CHECK (L103), u(0.1) (L88), the new-code line (L174) and trace item 3 (L187). No other "a + g·b_dir" remains.
+- The two fit contrasts and the two design contrasts each use one arithmetic. J̄(free) − J̄(same-sign) compares two fitted steps; J̄(0.1) − J̄(0.5), J̄(0.1) − J̄(1.0) two design steps.
+
+### R-H1 / R-H1b: PASS on the code the design copies or reuses
+- u_of L170–L171; batch ν from two half gradients projected into the basis, L204–L213; design scale −a1h/den with the softmax or plain den, L224–L237; two-sided cap, L119–L128 called at L258; capset pool root test, L246–L251; TF32 off for the draws only, L180–L187. All agree with the contract.
+- The SCALE CHECK references were made by the installed code: both grid wrapper logs print bestgain_grid.py 109620eb, oh1.py d627076d and U CHECK max |diff| 0 (MSE k = 100, 300 read).
+- The new code's traces stay due at the code round (assignment E11).
+
+### R-H0p, whole contract
+No premise failure. The decision reads within one state, at one step, on the real loss; the path question carries no theory claim.
+Carried wording points, none changes a rule's outcome on the states read:
+- L9 "with the scale optimised, g only picks the direction" holds for the oracle scale only (THEORY.md Theorem 4.10 item 2); the reachable set it is used for holds whatever the scale.
+- A resolved (b) also reads as the unbiased-prior hypothesis of Theorem 4.13(2) failing for this m⁻; C-R5/C-R6 separate the two.
+- L119 "(a) if (a) is supported at every state where α is resolved" holds vacuously if α is resolved at no state; "and at least one" would close it.
+
+### Row
+- R-H0 PASS. R-H0a PASS (PARTLY_ANSWERED: Theorem 4.10 item 2 gives the order-1 step in span{a, b} as a computation; α's sign, the capped real-loss contrasts and arm 2 are measurements). R-H00 PASS.
+- R-H1 PASS. R-H1b PASS (existing code, above). R-H2 PASS. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (the PREDICT lines above stand; no quantity changed). R-H11 PASS (seed 5, preliminary). R-H14 PASS.
+- R-S1 PASS. R-S2 PASS. R-S3 PASS.
+
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | It is never summed as a + g·b_dir
+QUOTE: bs_optimizer/theory/THEORY.md | is a statement about directions only and holds whatever the scale.
