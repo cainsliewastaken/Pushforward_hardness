@@ -908,3 +908,9 @@ FOLLOW-UP: RT-a28dbac1e5 -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 - It reads the per-state contrasts at each read arm's own state over the same cadence, which includes the early-MSE state of both arms. SRC: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:33
 - The follow-up file assigned this item to that revision (E14), but E14 is not an item in ASSIGNMENTS.json, so the follow-up is the contract itself (committed, unsigned; STATUS BGKSTEP contract_pending_audit). SRC: bs_optimizer/active/gates/FOLLOWUP_2026-12-01.md:287
 FOLLOW-UP: FU-6d521e7964 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
+
+## Follow-up of FU-4411a8f49c (theory, dispatcher fork of expert theory2; job 20261213-160440_MSEgap_followup_61e7, HEAD c3a3c9e)
+- L888 says the four oh1v4mse WHY-OPEN lines at L846–L849 (TEST BESTGAIN rev 1, cause: a gain target without c(g) and the cap) carry the contradicted cause and are re-routed in OH1v4MSE_theory.md. SRC: bs_optimizer/active/gates/notes/MSEgap_theory.md:888
+- There, the same labels now carry the per-step estimator cause, the prior m⁻ each arm carries, with BGPRIOR rev 5 as their TEST. SRC: bs_optimizer/active/gates/notes/OH1v4MSE_theory.md:265
+- BGPRIOR rev 5 is committed (pending audit) and names these labels: "routes the oh1v4mse_{a1,a2,paired}_s{5,6} WHY-OPENs of OH1v4MSE_theory.md". Its per-state table includes MSE a1 k = 100 and 300. SRC: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:4
+FOLLOW-UP: FU-4411a8f49c -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
