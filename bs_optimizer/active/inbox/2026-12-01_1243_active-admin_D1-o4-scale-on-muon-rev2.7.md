@@ -106,12 +106,18 @@ No reading attributes the end-loss gap (L191; at most a facts-based account). **
 - **Total ≈ 1.7e14 flops.** At ≈ 5.6e-12 s/flop (an estimate from Tb's cost line, not a fact) ≈ 16 min compute, ≈ 35 min wall.
 - Runs in the login-GPU lane (CHARTER "Login-GPU runs as a class"), scheduled by the coordinator.
 
-## RUN PLAN (RUN lines come from the code note; order fixed in code)
-- **Order:**
-  1. `d1_smoke_cpu`: login CPU, `env CUDA_VISIBLE_DEVICES= YDEV=cpu`, θ_150; pass `D1 SMOKE OK`.
-  2. `d1_repro`: lane check_repro `REPRO OK`, and replay 150 → 160 to 1e-6 rel; pass `D1 REPRO OK`.
-  3. `d1_scale`: pass `D1 SCALE OK`, with table (1) and the branch.
-  4. `d1_ehat`: pass `D1 EHAT OK`, with table (2), the record columns, Φ₁ per iteration count, f̂, and the branch.
+## RUN PLAN (run specs; order fixed in code)
+- **Order** (commands run in `bs_optimizer/bench/` by `node/swarm/run_task.py`; lane 0; the `_r27` labels keep the outputs of the earlier `d1_repro` attempts untouched):
+  1. `d1_smoke_cpu_r27` (cpu, 3 min, 0 MiB): login CPU, θ_150; pass `D1 SMOKE OK`.
+     `CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=8 YLOSS=ce YSEED=5 YMODE=smoke YOUT=$SCRATCH/hn_logs/bso_D1/d1_smoke_cpu_r27 shifter --image=nersc/pytorch:26.01.01 python -u d1_scale.py`
+  2. `d1_repro_r27` (gpu, 2 min, 1000 MiB): check_repro `REPRO OK`, and replay 150 → 160 to 1e-6; pass `D1 REPRO OK`, then `D1 OK`. The d1_repro rerun prediction (Predictions) applies to this label.
+     `YLOSS=ce YSEED=5 YDEV=cuda YMODE=repro YOUT=$SCRATCH/hn_logs/bso_D1/d1_repro_r27 ./run_d1.sh`
+  3. `d1_scale_r27` (gpu, 5 min, 4000 MiB): pass `D1 SCALE OK`, with table (1) and the branch.
+     `YLOSS=ce YSEED=5 YDEV=cuda YMODE=scale YOUT=$SCRATCH/hn_logs/bso_D1/d1_scale_r27 YD1REPRO=$SCRATCH/hn_logs/bso_D1/d1_repro_r27 ./run_d1.sh`
+  4. `d1_ehat_r27` (gpu, 35 min, 4000 MiB): pass `D1 EHAT OK`, with table (2), the record columns, Φ₁ per iteration count, f̂, and the branch.
+     `YLOSS=ce YSEED=5 YDEV=cuda YMODE=ehat YOUT=$SCRATCH/hn_logs/bso_D1/d1_ehat_r27 YD1REPRO=$SCRATCH/hn_logs/bso_D1/d1_repro_r27 ./run_d1.sh`
+- **GPU memory basis:** d1_repro attempt 2 allocated 0.11 GB; A1 stage 3's smoke on 1024 rows peaked at 3.04 GB (`bso_A1s3_smoke`); D1's scale and ehat are not measured.
+- **Code needed before these commands run:** (i) the rev 2.7 TF32 and POOL md5 change (d1_scale.py, bso.py) installed; it is not installed. (ii) d1_scale.py and run_d1.sh pin this file's md5. (iii) run_d1.sh stops requiring a runq.sh lock owner: run_task.py holds the lane lock itself and does not launch through runq.sh, so the installed check would abort every GPU run.
 - **Stop markers:**
   - A non-finite loss at a scored step → "left R or unclassified" (E10 item 5). If that step's η or s_A ≤ ρ̂₃₂/2, also `INVESTIGATE` (CHARTER L390).
   - A non-finite diagnostic → `INVESTIGATE`.
@@ -186,3 +192,5 @@ No reading attributes the end-loss gap (L191; at most a facts-based account). **
 1. STRUCTURAL (theory tm5, D1_theory.md L434–L460, fb06096; R-H1 object identity): L79 "Sets and flags": the reference trajectory (POOL, replay 150 → 160, muon_step: batch k+1, d_k, m^Mu) runs at TF32 on, the setting that wrote the P6 states; D, A, F and every readout stay at TF32 off (KG2); the setting is logged per phase; POOL md5 pinned 718b0b1ba5c9ac500396aa6699f3d693 with stop marker `POOL MD5 MISMATCH`. The rev 2.6 text "TF32 off" for everything made d1_repro stop (0.364). No regeneration, no tolerance. L77, L106 (bitwise, 1e-6) and L112 unchanged; the question, arms, rules (1)–(2), predictions, cost and RUN lines are unchanged.
 2. WORDING: tm5's rev 2.7 prediction for the d1_repro rerun added; Lookups cite the theory section and the two scored d1_repro attempts; RULES_AT/HEAD updated.
 3. Classification: STRUCTURAL for the theory and code areas only (how the reference object is computed; d1_scale.py changes). Theory: delta check of the revised L79 against D1_theory.md L434–L460. Code: delta audit of the d1_scale.py change (tm5 code items (1)–(3), D1_theory.md L458). Closed and knowledge are not touched (no repeat, closure, history, fact or measured value changes; KG2 already records the flag dependence): their rows carry under CHARTER L419 / SWARM_SETUP §0c "Structural vs wording vs code".
+## CHANGES (run specs, 2026-12-13)
+1. STRUCTURAL: RUN PLAN lists each run's label, command, minutes, GPU memory, gpu/cpu and lane; labels take `_r27`; the code the commands need is stated. Question, arms, rules (1)–(2), predictions and cost unchanged.
