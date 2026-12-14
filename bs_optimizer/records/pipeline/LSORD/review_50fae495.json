@@ -1,0 +1,31 @@
+{
+ "task": "LSORD",
+ "diff_md5": "50fae495e459e32308115d35d6a2f3ce",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/LSORD/code_r01/run_lsord.sh:33",
+   "problem": "The smoke label cannot run: node/swarm/run_task.py sets GATE=LSORD for every label and the planned smoke command does not unset it, so the wrapper refuses with exit 3 (lsord_onestep.py:368-369 would refuse again). Accept GATE in smoke mode: drop this line and the GATE part of lsord_onestep.py:368; keep YDEV=cpu and the empty CUDA_VISIBLE_DEVICES.",
+   "must": true
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/LSORD/code_r01/run_lsord.sh:39",
+   "problem": "No gated run can start: wc_check_runq needs the runq.sh lock directory with this shell's pid, but run_task.py takes an fcntl flock and writes no owner file, so lsord_mse and lsord_ce exit 3 before any work. Drop the call, as bench/run_d4.sh does (run_task.py holds the lane lock and runs check_repro); keep wc_check_repro.",
+   "must": true
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/LSORD/code_r01/lsord_onestep.py:235",
+   "problem": "E1 depends on TF32, so it must keep running under the image's default flags, as staged (CPU logs of the earlier attempt miss MSE eta* by 1.5e-2 at k=500 and the CE U check by 2.6e-4 to 4.7e-4; the MSE values reproduced at rel 0 on GPU). The CE U check on the pinned a2 states at k=60 and 100 has not been shown on GPU, so lsord_ce could stop at E1.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/LSORD/code_r01/run_lsord.sh:12",
+   "problem": "The smoke runs MSE only, so the CE loader and CE E1 are first run by the gated path on the GPU.",
+   "must": false
+  }
+ ],
+ "job": "20261214-005801_LSORD_code_review_73de",
+ "head": "078ef58",
+ "time": "2026-12-14T01:22:37",
+ "role": "code"
+}
