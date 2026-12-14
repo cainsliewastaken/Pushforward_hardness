@@ -1,0 +1,42 @@
+{
+ "task": "Tb.u1.u1.u2.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md",
+ "decision": {
+  "next": "whether the CE conditional and joint multipliers need a run or change a design's scale rule (one scale or one per group, a rate taken from Muon); result: neither",
+  "precision": "sign of each conditional multiplier; the range of the joint Muon multiplier within 5 % of the order-1 joint decrease; yes or no on each revive trigger",
+  "effort": "small",
+  "effort_why": "arithmetic on saved output of Tb.u1 (DF102, DF85); CPU, seconds; no run and no code",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:722",
+    "bs_optimizer/theory/THEORY.md:731"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF102.md:18",
+    "bs_optimizer/knowledge/facts/DF102.md:25",
+    "bs_optimizer/knowledge/facts/DF102.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 21,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/node/tbu1_ce.log",
+ "job": "20261214-114221_Tb.u1.u1.u2.u1_draft_2af3",
+ "head": "7f3c57b1",
+ "time": "2026-12-14T11:47:27",
+ "role": "theory"
+}
