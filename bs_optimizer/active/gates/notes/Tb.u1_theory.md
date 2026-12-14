@@ -21,3 +21,22 @@ s*_{a|mu} = (a_a − c_mua)/c_aa, beside a_a/c_aa:
 - k = 500 (L75, L76): (0.105457 − 0.031263)/0.173438 = 0.428, beside 0.608.
 
 No statement of THEORY.md is contradicted: the two exact identities of the contract give no sign or size.
+
+## Run `tbu1_ce` (dispatcher fork of the theory expert, job 20261214-081711_Tb.u1_score_judgement_e29e, HEAD b0ae430e)
+`$SCRATCH/hn_logs/bso_Tb/u1_ce_wrap/run.log` (C below; md5 cada5fdaf79bc41ed58d6fdd52e5ac98). CE, 1 seed, 2 states (k = 150, 500), preliminary; full information on A (oracle slopes, not predictable); one step. Muon is a reference point; no ranking. CPU reading only.
+
+SCORED: tbu1_ce | P1: the code checks pass | CODECHECKS all pass at states 150, 500 (C82); Tb s_line reproduced, rel diff 0 (C46-C48, C79-C81) | held | exact item.
+SCORED: tbu1_ce | s1gn_d_k150 in [0.25, 0.9] (P2) | 0.425245 (C85) | held | k = 500: 0.565364 (C89).
+SCORED: tbu1_ce | s1gn_a_k150 in [0.25, 0.9] (P2) | 0.448797 (C86) | held | k = 500: 0.669319 (C90).
+SCORED: tbu1_ce | s1gn_mu_k150 in [1.0, 2.5] (P2) | 1.48616 (C87) | held | k = 500: 1.3323 (C91). With the MSE half, P2 holds on both losses.
+SCORED: tbu1_ce | P3 (CE half): c_mua > 0 at k = 150 | c_mua 0.0199283 (C43); 0.00131045 at k = 500 (C76) | held | h_mua 0.0201486, 0.00130479.
+SCORED: tbu1_ce | gain2_k150 in [0.0, 0.3] (P5) | 0.131215 (C88; W 2.375934e-03, se 3.471e-04, C44) | held | k = 500: -0.0441363 (C92; W -6.536e-05, se 4.06e-05, C77).
+SCORED: tbu1_ce | P5: outcome A not reached | OUTCOME ce C, indeterminate (C93) | held | k = 150 alone meets A's bar (W/dec 0.131, 6.8 SE), k = 500 does not; neither A nor B. P5 holds on both losses.
+
+Readout beside the scores: every direction is classed "order 1" at both states (C40-C42, C73-C75). At k = 150, s*_GN/s_line is 1.21 (d) and 1.24 (d_a), close under the rule's 1.25, with a line grid ratio 1.468 (C43), so those two classes are not fixed by this grid. No prediction reads them on CE.
+
+s*_{a|mu} = (a_a − c_mua)/c_aa, beside a_a/c_aa (Proposition 5.12c, Tb.u4 bullet; arithmetic on C42-C43, C75-C76; not a prediction):
+- k = 150: (0.0667766 − 0.0199283)/0.14879 = 0.315, beside 0.449.
+- k = 500: (0.00537243 − 0.00131045)/0.00802671 = 0.506, beside 0.669.
+
+No statement of THEORY.md is contradicted by `tbu1_ce`.
