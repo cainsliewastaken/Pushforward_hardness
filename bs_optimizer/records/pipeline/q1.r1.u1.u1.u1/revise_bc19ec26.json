@@ -1,0 +1,58 @@
+{
+ "task": "q1.r1.u1.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md",
+ "decision": {
+  "next": "whether a run is spent on the cause of the seed difference (seed against rate pair), and whether q1.r1.u1's killed seed 7 run is still wanted",
+  "precision": "per call, the sign of each part and of each factor's delta beyond 2 paired SE over S; q1.r1.u1's pass counts for seed 7; no tolerance on anything else",
+  "effort": "small",
+  "effort_why": "arithmetic on 20 saved per-sequence files; CPU, under a minute on a login node",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:506",
+    "bs_optimizer/theory/THEORY.md:9"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF91.md:26",
+    "bs_optimizer/knowledge/facts/DF99.md:32"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/dbg_q1r1u1u1u1_theory/read.json",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:57"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:63"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.u1.u1.md:57"
+  }
+ ],
+ "job": "20261214-114838_q1.r1.u1.u1.u1_revise_226f",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T11:53:17",
+ "role": "theory"
+}
