@@ -165,7 +165,8 @@ def f_followup(job, text, repo, items):
     if re.search(r"unfiled by choice", text, re.I):
         p.append("'unfiled by choice' is refused (C7)")
     if not items and not re.search(r"^FOLLOW-UP: \S+ -> \S", text, re.M):
-        p.append("followup needs an outbound block or a FOLLOW-UP line")
+        p.append("followup needs an outbound block or a line 'FOLLOW-UP: <task id> -> answered: <file or commit>' "
+                 "(or -> contract / assignment / declined: / trigger:) at column 0")
     if holds(text) and not TRIGGER_RE.search(text):
         p.append("a hold needs a machine TRIGGER line")
     # absence claims are no longer searched for in prose (owner 2026-12-13); a GREP line given is still re-run

@@ -97,7 +97,10 @@ TEMPLATES = {
     "followup": "Role {role}, HEAD {head}. Give the FOLLOW-UP for {item} ({why}) in {target}. Reply rule (checked by "
                 "code, forms.check_src): every line of your reply outside the outbound block that states a decimal number "
                 "must end with 'SRC: <path>:<line>', and that line of that file must contain the number as written; a number "
-                "you derive goes, with its derivation, on a line of {target}, which you then cite.",
+                "you derive goes, with its derivation, on a line of {target}, which you then cite. End the reply with an "
+                "outbound block, or with one line at column 0 in exactly this form (checked by code, forms.f_followup): "
+                "'FOLLOW-UP: <task id> -> answered: <committed file or commit>' (or '-> contract <active/inbox file>', "
+                "'-> assignment <item>', '-> declined: <reason>', '-> trigger: <TRIGGER form>').",
     "closed_review": "Role closed, HEAD {head}. {quote} Decide for {item}: reopen or keep closed. Write your reasoning to "
                      "{target}, then end the reply with exactly one fenced ```record block holding JSON: {{\"item\": "
                      "\"{item}\", \"decision\": \"reopen\"|\"keep_closed\", \"reason\": \"...\", \"kind\": "

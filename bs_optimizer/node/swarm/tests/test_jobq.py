@@ -80,4 +80,6 @@ _t = Q.render("followup", {"role": "theory", "head": "h", "item": "i", "why": "w
 T.ok("append-only" not in _t, "render: no append-only line for a non-note target")
 _r = Q.render("followup", {"role": "theory", "head": "h", "item": "I1", "why": "request", "target": "x.md", "quote": "please check Y at L3"})
 T.ok("please check Y at L3" in _r, "a followup prompt carries the request text (quote)")
+T.ok("FOLLOW-UP: <task id> -> answered:" in Q.render("followup", {"role": "theory", "head": "h", "item": "I", "why": "w", "target": "x.md"}),
+     "the followup prompt states the FOLLOW-UP line format (OH4 ce5e held twice)")
 sys.exit(T.done())
