@@ -1,0 +1,81 @@
+{
+ "task": "D4.m1",
+ "contract": "bs_optimizer/theory/inbox/D4.m1.md",
+ "decision": {
+  "next": "Per tensor: whether m- keeps weight 1 (one common step scale, per-tensor gains on the innovation) or gets per-tensor weights of its own, possibly equal to the gains (reading alone)",
+  "precision": "Sign at 2 E12 SE, at k=300,500,550, of the real-loss decrease of the two-gain step A4 minus the weight-1 step at its own scale A6s, and of the reading-only step A5 minus A6s",
+  "effort": "small",
+  "effort_why": "Six arms added to bench/d4_onestep.py from arrays the code already forms; one CPU smoke and one replay of about 10 minutes on the login GPU",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:410",
+    "bs_optimizer/theory/THEORY.md:413",
+    "bs_optimizer/theory/THEORY.md:226"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF63.md:19",
+    "bs_optimizer/knowledge/facts/F8.md:7",
+    "bs_optimizer/knowledge/facts/DF1.md:8",
+    "bs_optimizer/knowledge/facts/DF2.md:8",
+    "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:12",
+    "bs_optimizer/active/inbox/2026-12-01_1304_active-admin-am4_BGKSTEP-rev1.md:28"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "d4m1_smoke_cpu",
+   "command": "./smoke_d4m1.sh",
+   "minutes": 10,
+   "mem_mib": 4000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "d4m1_onestep_ce",
+   "command": "env YDEV=cuda YD4STAGE=onestep YD4IN=$SCRATCH/hn_logs/bso_D4/repro_r22 YOUT=$SCRATCH/hn_logs/bso_D4/onestep_m1 YCONMD5=c6c495a22dec0d24545bc8d2bfc0839c YD4A3=coupled ./run_d4m1.sh",
+   "minutes": 10,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.md:58"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.md:59"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.md:18"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.md:76"
+  }
+ ],
+ "job": "20261214-014539_D4.m1_revise_0aac",
+ "head": "073c4c1",
+ "time": "2026-12-14T01:50:43",
+ "role": "theory"
+}
