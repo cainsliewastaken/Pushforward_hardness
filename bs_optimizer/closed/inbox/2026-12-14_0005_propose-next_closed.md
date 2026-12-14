@@ -23,3 +23,10 @@ Next decision: every closed audit and every R-H0c check, which read `closed/SUMM
 ## Open items of this role: nothing new
 - A1: the hold and the OH4 re-keying are an owner question (job `…001222_A1_followup_844a`).
 - OH6: held on the owner's trigger (`closed/INDEX.md`).
+
+## Follow-up (job 20261214-003540_NONE_followup_d9bc, HEAD f0220de)
+Unaudited. The gap holds: `closed/SUMMARY.md` and `closed/README.md` are still at 3693d18. Three closed follow-ups are requested in this job's outbound block, one per file, because a routed job writes only its target: SUMMARY.md, README.md, and INDEX.md (the C11 line and the four 2026-12-13 reviews, which INDEX.md also lacks). They cover what the coordinator requests 9e5d and d05e ask of the closed role, so no second closed job is needed for those. The coordinator's part of 9e5d (why no job was queued) stays with it.
+
+Correction to item 2: `knowledge/INDEX.md` now has a per-flop reading of OH1 v4 (DF56, stand-in; CE seeds 5–7, MSE seeds 5, 6) and the MSE leg has run (DF39). The pages must not say either is missing without stating what these two cover.
+
+FOLLOW-UP: NONE -> answered: bs_optimizer/closed/inbox/2026-12-14_0005_propose-next_closed.md
