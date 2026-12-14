@@ -1,0 +1,16 @@
+{
+ "task": "BGPRIOR.u2",
+ "diff_md5": "ff6d5986b58987f2e03ed115ab0a02ec",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:78",
+   "problem": "The replay is still killed at 30 min: run_task's limit is 1.5 x the stated 20 min (swarm_run.py:140), so the wrapper's 50m never applies and the r01 finding is not fixed in effect. The same replay took 1497 s under BESTGAIN, and at the 1.77x slowdown the CE replay showed on login13 it would take about 2650 s. States are written only at the end, so a kill stops the plan and needs a new label. Theory must state 40 min for bgpu2_replay (run record and contract); the code then updates only CONMD5.",
+   "must": true
+  }
+ ],
+ "job": "20261214-114334_BGPRIOR.u2_code_review_6adc",
+ "head": "b2e6fb7a",
+ "time": "2026-12-14T11:47:31",
+ "role": "code"
+}
