@@ -1,0 +1,26 @@
+{
+ "task": "D4MSE.m1.u2",
+ "contract_md5": "46e2153b63715e2a172d012ace9a6d10",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:15",
+   "problem": "The R-H0b answer and the Lookups do not name theory/inbox/D4MSE.u1.md (same batch, unaudited), whose table already holds s_b/c and V of arm A1 at the four states. The new content here is the comparison of c* against c (r, c*/s_b, the contrast sign). Record V and s_b/c only once when archiving.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:35",
+   "problem": "(c + c*)/2 at k = 300 is 2.38 times s_b (2.3849), not 2.39.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u2.md:60",
+   "problem": "The Lookups do not name the fact this reading will produce (WORKER_GUIDE section 4). A preliminary knowledge fact holding the L27-L32 table is owed once it is signed.",
+   "must": false
+  }
+ ],
+ "job": "20261214-055035_D4MSE.m1.u2_audit_c5f9",
+ "head": "f47409a4",
+ "time": "2026-12-14T06:03:39",
+ "role": "knowledge"
+}
