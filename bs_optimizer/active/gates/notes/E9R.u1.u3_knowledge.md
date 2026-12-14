@@ -32,3 +32,22 @@ The same m/√v averages taken in the identity basis on SOAP's own gradients giv
 
 QUOTE: bs_optimizer/theory/inbox/E9R.u1.u3.md | So no property of the preconditioner's eigenbasis enters the ratio
 QUOTE: bs_optimizer/knowledge/facts/DF103.md | (3) why SOAP's single step on these weights is 1.36–1.51 times Muon's
+
+## Re-audit of the revision (job 20261214-122926_E9R.u1.u3_audit_994b, HEAD fe5f507a)
+
+Audited md5 8a88ace0431f4140a1c04ed054061d83 (md5sum checked). Verdict: PASS. Labels: 1 seed (5), CE, two states, preliminary.
+
+RULINGS (BEST_STEP, verbatim, the one the contract touches):
+- "Anything about more than one step or about the final loss." (§8, not proved). Obeyed: block norms are attributed to the two runs' paths.
+
+- Finding 1 of the first audit (must) is answered: the SOAP bullet and the closing sentence now say the elementwise quotient depends on the basis, the rotation back keeps only its norm, the basis enters the ratio through rho_S, and its share is not split.
+- R-H0p on the whole note: PASS. Published optimizers are reference points; no theory object is a choice; no several-step claim. THEORY.md L158 and L724 hold what the note cites them for.
+- R-H0b PASS: the knowledge lines added since b131b43b (DF106-DF110 and their assets) hold no split of the step-length ratio into rate, direction size and block norm.
+- The diff against 1533150c changes no number (THEORY cite, SOAP bullet, closing sentence), so the first audit's recompute stands; both replay files still have the md5 the note names.
+- R-H11, R-H12, R-H14 PASS; R-H15 PASS (the step-length why is carried by the knowledge/SUMMARY.md L82 bullet with its request); R-S1, R-S2 PASS. R-H0b+ N/A.
+- Wording, not blocking and not filed as findings: sigma is implied by rho_M*sqrt(48), not measured; |theta^M| at 150 prints 24.08; rho_S's lower end at 500 is 0.225; the recompute script is not saved, and the replays' commit is b0ae430e (DF103).
+
+Owed in the knowledge directory when the note is archived: add the split to DF103 item (3), rho_S's level still [open], sigma labelled implied. DF103 item (3) says "rates and schedules differ": the two arms use the same linear decay over 600 calls (bench/e9ru1_mem.py L235; bench/bso.py muon_set_lr L561); only the rates differ.
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u3.md | SOAP's eigenbasis enters it through ρ_S, as part of SOAP's normalization
+QUOTE: bs_optimizer/knowledge/facts/DF103.md | (3) why SOAP's single step on these weights is 1.36–1.51 times Muon's
