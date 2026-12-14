@@ -338,7 +338,11 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_E6S/ce/e6s_ce.json` | per state: N, signals, r0, rm, R_W, s′ per metric (M, P̃, I, M on half the G set) with SEs, per-batch and per-chunk terms, ĝ per tensor, per-tensor r for W = P̃; seeds; rule outcomes (no weights or gradients) | CE, seed 5, OH1 v4 arms 1 (k = 60, 100, 300) and 2 (k = 60, 100), BESTGAIN states | e6s_ce | DF89 |
 
-Planned (E6S rev 2, not run): `$SCRATCH/hn_logs/bso_E6S/mse/`, the same for MSE, seed 5, k = 100, 300 (`e6s_mse`).
+## Our designs, fact DF94 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_E6S/mse/e6s_mse.json` | per state: the same table as DF89's CE file (N, signals, r0, rm, R_W, s′ per metric with SEs, per-batch and per-chunk terms, ĝ and per-tensor r; rule outcomes; no weights or gradients) | MSE, seed 5, OH1 v4 arm 1 (k = 100, 300), BESTGAIN states | e6s_mse | DF94 |
 
 ## Our designs, fact DF92 (made 2026-12-14)
 
