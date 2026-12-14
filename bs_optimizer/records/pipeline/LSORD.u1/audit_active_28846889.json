@@ -1,0 +1,32 @@
+{
+ "task": "LSORD.u1",
+ "contract_md5": "2884688990d65decfc1e4c80b5370846",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:36",
+   "problem": "The reading compares the two arms only at equal step count (600 steps), where the order-2 arm spends 1.18 times the order-1 arm's flops (4.58 against 3.88 SOAP flops, DF49). DF49's common-budget column is left out: at SOAP's total flops the order-2 line arm ends higher at seeds 5 and 7 (25.0708 against 23.0247; 18.1510 against 16.0514) and lower at seed 6 (13.6129 against 22.0220). Held-out line/jvp from hl at a quarter of the jvp arm's total flops is 1.119 / 0.567 / 1.139, and at its total is 0.895 / 0.504 / 0.990. The target is accuracy per flop, so '3 of 3 lower' read alone would mislead a later order choice. Fix: state both readings, equal steps and equal flops with the budget named, in the Decision precision line and in the reading.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:50",
+   "problem": "Done means closes the task with no knowledge submission, so the new readings (per-checkpoint held-out ratios, no negative eta at the 60 logged jvp steps, the arm-difference reading of oh1.py, the equal-flop comparison) reach no fact. Fix: add a knowledge inbox submission for DF49 with these readings, their labels (MSE, seeds 5, 6, 7, one run per cell, preliminary, post hoc), the source folders and commit 8b899a1.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:44",
+   "problem": "The saved arm times are 39-46 s (jvp 38.8-39.7, line 44.3-45.5), not 40-46 s.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:40",
+   "problem": "The unlogged steps' scales are not saved, so 'were not read' should say 'were not saved'.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-032656_LSORD.u1_audit_050e",
+ "head": "7109ecf",
+ "time": "2026-12-14T03:30:04",
+ "role": "active"
+}
