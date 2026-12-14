@@ -1,0 +1,26 @@
+{
+ "run": "runu1",
+ "predictions": [
+  {
+   "id": "T1FRAC k=500",
+   "quantity": "share of changed batches at k=500 decided by t1",
+   "predicted": "[0.75, 1]",
+   "measured": 0.919355,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_RUNU1/mse_wrap/run.log:37",
+   "hit": true
+  },
+  {
+   "id": "T3SHARE k=500",
+   "quantity": "median |t3/S| over changed batches at k=500",
+   "predicted": "[0, 0.2]",
+   "measured": 0.0141441,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_RUNU1/mse_wrap/run.log:38",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-072406_RUN.u1_score_judgement_96ee",
+ "head": "ea6cf5f5",
+ "time": "2026-12-14T10:34:22",
+ "task": "RUN.u1"
+}
