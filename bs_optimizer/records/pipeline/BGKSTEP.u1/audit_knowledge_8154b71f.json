@@ -1,0 +1,31 @@
+{
+ "task": "BGKSTEP.u1",
+ "contract_md5": "8154b71fa0e6ea6e0fe1cadd5ad325da",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:37",
+   "problem": "R-H0b: the note says the late MSE part has no measured per-step cause and no reading that excludes one, but does not name the planned, unrun label bgprior_align_mse (BGPRIOR run plan, unconditional), which reads free-sign against same-sign, J(0.1)-J(0.5), J(0.1)-J(1.0) and the carried prior's alignment at the saved OH1 v4 MSE arm-1 states k = 100 and 300. 'Why no run now' and T1 (L40, L43) would ask for these readings again.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:43",
+   "problem": "R-H0b: T1 and the cost at L40 (two replays, about 51 min) remake a saved product. Arm 1's MSE k = 300 state is in knowledge/ASSETS.md (bso_BESTGAIN/states_mse/state_k300.pt, DF4), so only arm 2 needs a replay; reuse the state and list it in Lookups.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:49",
+   "problem": "R-H15 cover: a closed task or a theory note is not a valid SUMMARY bullet ending. The MSE part past k = 100 stays REQUESTED (R14), as the DF39 cover-check lines already record.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u1.md:26",
+   "problem": "R-H12: the table's numbers go to knowledge without a commit; add d079e83 (MSE) and the CE per-run commits of DF42.",
+   "must": false
+  }
+ ],
+ "job": "20261214-060241_BGKSTEP.u1_audit_90af",
+ "head": "55806237",
+ "time": "2026-12-14T06:16:13",
+ "role": "knowledge"
+}
