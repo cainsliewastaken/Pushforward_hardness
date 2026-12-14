@@ -1,0 +1,43 @@
+{
+ "task": "q1.r1.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u1.u1.md",
+ "decision": {
+  "next": "whether q1.r1.u1's split names the part (gradient memory or step scale) a squared-error design replaces first, and whether its unrun seeds can still change that; result: no part is named",
+  "precision": "for seed 7's pair, the number of steps each part can pass under q1.r1.u1's rule; no new number is measured",
+  "effort": "small",
+  "effort_why": "arithmetic on one saved results.json; no run and no code",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:499",
+    "bs_optimizer/theory/THEORY.md:9"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF91.md:18",
+    "bs_optimizer/knowledge/facts/DF91.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_q1r1/s7/results.json",
+ "job": "20261214-070851_q1.r1.u1.u1_draft_c816",
+ "head": "c50fef4e",
+ "time": "2026-12-14T10:25:46",
+ "role": "theory"
+}
