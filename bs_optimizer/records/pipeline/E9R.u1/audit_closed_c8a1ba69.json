@@ -1,0 +1,31 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "c8a1ba696a591cffafefd4a74ee1b36e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30",
+   "problem": "What sets Gamma, and C_n against C_g, stays open after end state (b), and E9R.u1 names no follow-up file. This line says the request was filed as active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md, but that file does not exist: the dispatcher reverted it (alarms.log, 2026-12-14T12:07:20). File it again as an outbound request item. At the DF103 update the knowledge/SUMMARY.md bullet must not be treated as explained by (b) and must end REQUESTED naming an existing file.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:84",
+   "problem": "Lookups has no movement-history line and no produced facts/assets line, and 'Facts used' does not name DF103.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:67",
+   "problem": "The 3.0e-6 CPU smoke residual is at calls 50 and 60 (61 replayed), while the GPU run's residuals are at calls 150 and 500; say so beside the CPU/GPU contrast.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:69",
+   "problem": "Name E9R.u1.u2 as the open test of the TF32 attribution. Its draft says no SOAP row is read unless the gap is rounding, which revision 1 does not follow; say why the reading does not depend on u1.u2's outcome (the split share agrees with the saved m's share to under 0.001 in ln).",
+   "must": false
+  }
+ ],
+ "job": "20261214-115709_E9R.u1_audit_6efd",
+ "head": "99422f7b",
+ "time": "2026-12-14T12:10:36",
+ "role": "closed"
+}
