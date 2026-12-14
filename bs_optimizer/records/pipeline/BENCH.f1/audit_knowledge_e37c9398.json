@@ -1,0 +1,26 @@
+{
+ "task": "BENCH.f1",
+ "contract_md5": "e37c9398c93a3817f3be5bbc101b83b1",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:19",
+   "problem": "Method 3 keeps label d4_onestep_ce_r26 and YOUT onestep_r26 and names no other run, but that run has already ended (exit 0, 2026-12-14 01:10-01:17, d4_onestep.py md5 29675253; knowledge/RUNS.md:557) and d4_onestep.py:1480-1481 refuses an OUT that holds a results.json. The installed print would read no real state. Say how tr Q_C and tr Q_Sigma at the four states are to be obtained (price a recompute from the saved x_groups_k<k>.pt and repro_r22 states first, else a second run with its own output and run spec), or record the trace part of D4_theory.md:421 as unscored.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:12",
+   "problem": "R-H0b products: the statement that the planned asset bso_D4/onestep_r26/ gains tr_QC, tr_QSigma and M no longer holds. The folder is made without tr Q_C or the full M; it holds M's smallest eigenvalue, M's diagonal (as jk.a), trSigma_full, trC, trP_raw and x_groups_k<k>.pt.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:5",
+   "problem": "The Decision and the Dependency section (L26) ask whether d4_onestep_ce_r26 starts before or after the fix. It has started and ended, so no outcome changes that decision.",
+   "must": true
+  }
+ ],
+ "job": "20261214-005952_BENCH.f1_audit_8a06",
+ "head": "7b93d11",
+ "time": "2026-12-14T01:22:36",
+ "role": "knowledge"
+}
