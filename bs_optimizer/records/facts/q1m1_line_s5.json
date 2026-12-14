@@ -1,0 +1,62 @@
+{
+ "item": "q1m1_line_s5",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF83",
+   "values": [
+    {
+     "name": "s_A at k=25 (s_B 3.79)",
+     "value": "3.79",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:13"
+    },
+    {
+     "name": "s_A at k=45 (s_B 3.79)",
+     "value": "3.24",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:15"
+    },
+    {
+     "name": "s_A at k=65 (s_B 3.79)",
+     "value": "3.79",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:17"
+    },
+    {
+     "name": "s_A at k=85 (s_B 3.79)",
+     "value": "4.44",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:19"
+    },
+    {
+     "name": "s_A at k=105 (s_B 3.79)",
+     "value": "3.79",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:21"
+    },
+    {
+     "name": "eta_line/lr at k=25",
+     "value": "3.641",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:13"
+    },
+    {
+     "name": "replay check, held-out values matched",
+     "value": "10",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1m1_line_s5.log:23"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why is published SOAP's early MSE step (rate 0.01, seed 5) short of its real-loss line optimum by 3.24-4.44 (eta_line/eta0 3.00-3.82 at steps 25-105), falling to eta_line/eta0 1.39-1.63 at steps 145-165, and above q1.r1's s_A 0.84-2.66 at rates 0.025/0.03 (seed 6)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The level and fall of eta_line/eta0 are not derived (DF77 gives only the identity), and no task reads them. Rate and seed both differ against DF68, so they are not separated. Adam's early MSE line optimum has only grid-cap values (AF1), so there is no Adam comparison at these steps.",
+   "opened": "q1.r1.m1.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-055154_q1.r1.m1_fact_cf81",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T06:18:24",
+ "task": "q1.r1.m1"
+}
