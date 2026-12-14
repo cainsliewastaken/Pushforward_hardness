@@ -70,3 +70,41 @@ QUOTE: bs_optimizer/knowledge/facts/DF70.md | states 150 and 500, 1 seed, prelim
 ## Verdict
 R-H0c: NOT_DONE_BEFORE
 VERDICT: PASS
+
+# Tb.u6: closed audit of the revision for the optimizer-state restore (dispatcher fork of the closed expert, job 20261214-035545_Tb.u6_audit_2fb1, HEAD c3f91c2)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u6.md, contract_md5 369c2e2e74316696e7f53b7ee01cf914 (md5sum checked, 76 lines). Not the author. Read whole, with the diff against 06e2f92b (7a4312c..001b726). No signature line: the verdict goes in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the contract)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+- Obeyed: the run reads one step at two states; no end-loss value or cause is read from it (L17, L56, L59).
+
+DECISION: whether tbu6_ce is run as written, or its optimizer-state restore and code checks are fixed first
+Decision of this contract (L14): whether the one-batch sign of the aux part at s = 1 (DF70) is the step rule's sign at that state or only that batch's.
+
+## First item, R-H0c: NOT_DONE_BEFORE (pass)
+- closed/INDEX.md: no closed, held or retired item reads Muon's step, or a group of it, over a population of batches. A5 (F17, SOAP's tail) is another optimizer and question; cited, not transferred (L59).
+- The revision changes how the state is restored (a fresh deep copy before every call, a repeated pool-batch check), adds trigger T5 and narrows the Up reading. The question, the states, the arms and the predictions are unchanged, so the earlier finding of no repeat stands.
+- Since that revision: theory/inbox/Tb.u7.md (MSE, SOAP's short steps against Muon's whole step, no run) asks another question. active/inbox/2026-12-14_E6S.md draws fresh batches at published-SOAP states for r and the s' term, not Muon's aux part. No tbu6 line in $SCRATCH/hn_logs/node/done.txt and no bench/tb_u6.py yet. So tbu6_ce repeats nothing.
+
+## Row
+- R-H0p PASS: the step rule's mean over fresh batches at a fixed state and optimizer state is kept apart from the one batch and from the 600-step rate (L26-L32); no claim on R, the best step or training; predictions labelled fact-based; Muon is a reference, no ranking.
+- R-H9 PASS: nothing moves to closed/; the end-loss difference is recorded with triggers T1-T5 written out (L61-L67), not closed. Upkeep once signed: a closed/INDEX.md line for the deferral with T1-T5.
+- R-H14 PASS: no directory move. The third reading of R8 adds a test the others do not run (L76).
+- R-H5 PASS with finding 1: Lookups present (L75-L76), the replay tensors reused.
+- R-H1 PASS: z_bs = loss(theta + d^b) - loss(theta + d_mu^b) equals dec(d_mu) - dec(d), DF70's 2.816835e-2 (150) and 5.364861e-4 (500). The restore of L41 loads a fresh copy before every call and the pool-batch call is repeated after the 64th, so the batches are read at one state.
+- R-H3 PASS: the unimodality assumption of item 1 is stated (L30).
+- R-H4 N/A: no comparison between optimizers.
+- R-H11 PASS: 1 seed, 2 states, preliminary (L56); MF3 3 seeds; F17 "2 admissible seeds" (L59).
+
+## Findings (none blocks: none changes the run or what state 150 decides)
+Of the 06e2f92b findings, the first is answered (L53: a typical batch's sign only if the share of positive batches is above 0.5). Two stand:
+1. L76: MF3's saved states at k = 150 and 500 hold weights and Muon/Adam optimizer state (knowledge/ASSETS.md, lrgrid_ce states row). Name them in Lookups and say why the run replays instead (the bit check against Tb's tensors under the replay's flags).
+2. L54: the Down branch leaves a follow-up (the line s -> E_b L on fresh batches, read before Tb.u1's outcome is used in a design) with no carrier; T5 covers Indeterminate only. An OWED line naming the scorer of tbu6_ce would keep it.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | state 150 reads Indeterminate here and a design contract, or Tb.u1's outcome as used by one, relies on item 1's sign
+QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | No outcome opens a test of the end loss: no statement of the theory reaches it
+QUOTE: bs_optimizer/knowledge/facts/DF70.md | states 150 and 500, 1 seed, preliminary; one step per state
+
+## Verdict
+R-H0c: NOT_DONE_BEFORE
+VERDICT: PASS
