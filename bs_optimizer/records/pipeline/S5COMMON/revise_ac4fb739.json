@@ -1,0 +1,66 @@
+{
+ "task": "S5COMMON",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md",
+ "decision": {
+  "next": "DERIV S4's one-step per-flop ranking among D3, D6-a and D6-b: which step rule S4 carries",
+  "precision": "15% in loss decrease per flop, settled by the pair test (|mean U| > 2.64 SE over 4 states, both numerator halves agreeing)",
+  "effort": "small",
+  "effort_why": "pin and cost-rule change to installed code, one CPU smoke and one GPU readout on states that already exist",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:682",
+    "bs_optimizer/theory/THEORY.md:712",
+    "bs_optimizer/theory/THEORY.md:727"
+   ]
+  },
+  "knowledge": {
+   "answer": "not_measured",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/knowledge/SUMMARY.md:48"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:29"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "s5c_smoke15_cpu",
+   "command": "env -u GATE S5C_WRAP_SMOKE=1 CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce YSEED=5 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 bash -c './run_s5c.sh replay $SCRATCH/hn_logs/bso_S5C_smoke/rev15_replay && ./run_s5c.sh readout $SCRATCH/hn_logs/bso_S5C_smoke/rev15_replay $SCRATCH/hn_logs/bso_S5C_smoke/rev15_readout'",
+   "minutes": 20,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "s5c_readout15_ce_s5",
+   "command": "GATE=S5COMMON ./runq.sh s5c_readout15_ce_s5 env YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_s5c.sh readout $SCRATCH/hn_logs/bso_S5C/s5c_ce_s5 $SCRATCH/hn_logs/bso_S5C/s5c_readout15_ce_s5",
+   "minutes": 20,
+   "mem_mib": 8192,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:58"
+  }
+ ],
+ "job": "20261214-030353_S5COMMON_revise_81cf",
+ "head": "73a53c2",
+ "time": "2026-12-14T03:07:17",
+ "role": "active"
+}
