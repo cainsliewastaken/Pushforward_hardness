@@ -1,0 +1,31 @@
+{
+ "task": "BGKSTEP",
+ "diff_md5": "348d0d1f11d3a1774cc6db4a10b436a7",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/BGKSTEP/code_r01/bgk_run.py:383",
+   "problem": "Run cost: the hooks add one kR=32 pool+xsep design cell per step in every arm (L383) and nine more per step in A3 (L357-L361); each costs about a whole oh1 MSE step. Estimated from earlier GPU logs (5.0 s/step, <=3.9 s/cell): bgkstep_mse_a12 about 29 min against 17 stated (run_task kills it at 25.5 min; it is the first GPU label); bgkstep_mse_a3 about 70 min against 31 stated (limit 46.5 min, and run_bgk.sh:137 stops it at 55 min). Fix: restate the minutes in the run specs and split mse_a3 (needs resume support) or get the owner's yes for a longer run; this is a contract revision by the active role together with the code round.",
+   "must": true
+  },
+  {
+   "source": "held/BGKSTEP/code_r01/bgk_run.py:525",
+   "problem": "The CE checks ran an earlier bgk_run.py (a7d72979) and the mse_a3 cross-arm path was not exercised (check_r02/mse_a34 stopped on a harness cadence mismatch); the planned bgkstep_smoke covers both with the installed bytes.",
+   "must": false
+  },
+  {
+   "source": "held/BGKSTEP/code_r01/bgk_run.py:624",
+   "problem": "The smoke prints wall time per arm, not per cell, and no GPU peak memory (contract section Cost).",
+   "must": false
+  },
+  {
+   "source": "held/BGKSTEP/code_r01/bgk_run.py:415",
+   "problem": "For A4, oh1's per-step record (eta, cls, pool and late readouts) describes the design step, not the applied free-sign step; read A4 from bgk_run's own step line.",
+   "must": false
+  }
+ ],
+ "job": "20261214-024029_BGKSTEP_code_review_7c3e",
+ "head": "8d3b3c3",
+ "time": "2026-12-14T02:46:51",
+ "role": "code"
+}
