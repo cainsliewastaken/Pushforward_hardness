@@ -1,0 +1,22 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "7b1521196bc33240d55b27c57a2fd072",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:33",
+   "problem": "'SOAP's \u03bb is not saved ... is not known' is out of date against the Predictions section (0.899, 0.908; debug, preliminary, 1 seed); DF20's states (gB and SOAP state at k = 150, 500) are not listed as reused.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:67",
+   "problem": "Lookups names no products (per-call \u03b8_{t\u22121}, g_t and batch of both arms; path, contents), so the planned ASSETS row cannot be written from it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-025438_E9R.u1_audit_0cde",
+ "head": "0ab91a8",
+ "time": "2026-12-14T02:56:09",
+ "role": "knowledge"
+}
