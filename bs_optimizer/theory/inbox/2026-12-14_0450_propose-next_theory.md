@@ -34,3 +34,9 @@ In §2.8: add the centring nulls to the list of exact null directions with the t
 - Size of the effect of the error: these directions do not move with θ, so gradients and their averages have only rounding
   parts along them; no recorded number is expected to change.
 - R-H0a theory: yes, by inspection of the model. R-H0b knowledge: not needed. R-H0c closed: not a retried idea.
+
+## Follow-up (theory dispatcher fork, job 20261214-045231_q1.r1_followup_0a78; no run, unaudited)
+Checked by inspection at HEAD 49f7a60: `ln` and `fwd` of `bench/yardstick_seq.py`, `lin_proj` of `bench/a1late.py` and of
+`bench/q1r1_parts.py`. The Gap and Edit sections hold. One precision for the merge: in `a1late.py` the `hb` mean shares its
+condition with `c2`, so a squared-error use drops the `hb` term of that line, not the line; the `c2` mean stays.
+This job's write set does not hold THEORY.md: the merge is routed as a theory follow-up with target `theory/THEORY.md`.
