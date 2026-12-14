@@ -1,0 +1,13 @@
+{
+ "item": "d4mse_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": null,
+ "reason": "CPU code smoke on a tiny model (states 10, 20; SMOKE OK, rc=0; scored check): checks wrappers, dense-matrix identities and refusals; no readings and no reusable product",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-030507_D4MSE_fact_34fe",
+ "head": "16ac3d0",
+ "time": "2026-12-14T03:17:04",
+ "task": "D4MSE"
+}
