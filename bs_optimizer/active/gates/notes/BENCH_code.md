@@ -604,3 +604,23 @@ QUOTE: bs_optimizer/bench/q1r1u3m1_path.py | if not abs(u - d) <= TOL_STEP * d:
 2. bench/q1r1u3m1_path.py:28: YDEV defaults to cpu rather than being required (SWARM_SETUP, shared login node); other values are refused. As already noted in the task's code review.
 
 CODE: PASS
+
+## Range b75f25bee2ff..873c7031f810, code expert fork, job 20261214-113805_NONE_bench_review_b01b
+
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/theory/inbox/Tb.m1.m1.md | Gate (exit 8 if missed): −cQx rebuilt from these reproduces u_mu to 1e-8 relative per tensor
+QUOTE: bs_optimizer/bench/tb_m1m1.py | if not gate_rel[n] <= TOL_U:
+
+### Checked
+- Range: diff md5 2ae5024aa60621cbd8a93217355ebe1a, two new files (install 167ae3c5): tb_m1m1.py (md5 6dee978f) and run_tbm1m1.sh (md5 2e4ef547). Both equal the staged $SCRATCH/hn_logs/held/Tb.m1.m1/code_r01 copies passed in Tb.m1.m1_code.md. No other bench file changed and no other bench or node script names them, so no other task's script is affected.
+- Contract (md5 466050e6, as pinned): M, x, the rank q_i, q_x, q_u, q_w, q_e, the pooled sums, the two commutator ratios, the u_mu gate, the input md5s, the three PREDICT keys and label, the RUN line and the pass marker agree with the code.
+- Refusals before any write: every wc_refuse, the pin checks, the contract check and the output-absent check precede wc_begin; a smoke switch with GATE set is refused. Inputs are only read.
+- Non-finite values: a NaN or zero u_mu fails the gate (every comparison "not x <= limit"); any non-finite reading stops after both states with INVESTIGATE (exit 8, passed through by the wrapper), no PRED line and no OK marker.
+- Run here (login node, CPU, 4 threads): bash -n and an ast parse pass; the wrapper smoke (the first end to end; output $SCRATCH/hn_logs/held/Tb.m1.m1/bench_review_b01b/): PINS OK, gate 3.99e-13 (500) and 6.46e-13 (150) against 1e-8, PROVENANCE UNCHANGED, TBM1M1 WRAP SMOKE OK, exit 0. Its readings are on random tensors and no value is used.
+
+### Findings (none a must)
+1. bench/run_tbm1m1.sh:22: the contract is pinned under theory/inbox/ and its md5 is in the start/end provenance comparison; a merge that moves the file refuses the run (before any write) or, during the run, ends it with PROVENANCE CHANGED (exit 5), no OK marker.
+2. bench/tb_m1m1.py:149: on b0.w1 and b1.w1 (rows > cols) commute_x divides by the rows operator, the larger side. This follows the contract's formula with Q_U on the rows; cite the two values with that denominator. No PREDICT line uses it.
+
+CODE: PASS
