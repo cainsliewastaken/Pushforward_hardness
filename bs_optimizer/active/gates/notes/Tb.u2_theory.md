@@ -25,3 +25,10 @@ SCORED: tb_u2_mse64 P1 a | q_a_64 in [0.001, 0.1] (same P1) | q = 0.0159 (5.924e
 SCORED: tb_u2_mse64 P4 | check (i) holds | max relative 1.7e-15 against 1e-6 | held | exact identity up to rounding
 
 C1 at N = 64: "tail supported" in both groups. MSE Delta changes by 0.12 % (mu) and 0.015 % (a) from k = 500 to 1000, and Delta_250 is below loss_D 10.98 (L11, L15, L22). Limits: 1 seed, one state (150), N = 64, preliminary. No statement of THEORY.md is contradicted.
+
+## tb_u2_ce1024 (dispatcher fork of the theory expert, job 20261214-082603_Tb.u2_score_judgement_e534)
+Contract as above (md5 5167eedb). Run: done.txt exit 0, git b0ae430e; log `$SCRATCH/hn_logs/node/tb_u2_ce1024.log` (md5 87a8fe1f), results.json md5 31b413cf; check_i at most 2.1e-15, checks_failed 0 (L32). The only contract prediction this solve decides is P4. P1 (q) needs the MSE solve at the same N, and the PREDICT lines of P1 and P2 are at N = 64; P3 is at N = 64.
+
+SCORED: tb_u2_ce1024 P4 | check (i) holds | max relative 2.1e-15 against 1e-6; L15 | held | exact identity up to rounding
+
+Readings with no prediction (not scored), k = 250: h = rho50(CE,Hc)/rho50(CE,H) = 1.02 (mu), 20.2 (a); Hc change 64 to 250 = 0.348 (mu), 0.023 (a); L15, L20, L25, L30. So at N = 1024 the C2 rows read "not H" for mu and "H is the cause" for a (at N = 64: "not H" and "mixed"). Arm H change 64 to 250 = 0.381 (mu), 0.350 (a), so CE is unconverged at full size too; Delta_250 = 0.792 (mu), 1.057 (a) is below loss_D 2.853 (L11, L15, L20). Limits: 1 seed, one state (150), preliminary; block-restricted order-1 stand-ins; C2 enters no branch of the decision. No statement of THEORY.md is contradicted.
