@@ -1,0 +1,26 @@
+{
+ "task": "RUN.u1.u1",
+ "contract_md5": "6a4b19cdd4f42318690fc70f24beba0b",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.u1.md:48",
+   "problem": "The change of deciding term is put down to the alignment of z_2 with z_1 against its alignment with the residual. |t_2/t_1| = 3 eta_1 |b_12| / (2 |a_2|) also depends on eta_1, |z_1| and |r|, which are not split out: from k = 60 to 100 |cos(z_1,z_2)| falls from 0.556 to 0.327 while the median ratio rises from 1.02 to 8.15. t_2 decides at both k = 60 and 100, so the change of term is from 100 to 300.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.u1.md:18",
+   "problem": "theory/THEORY.md line citations are off by one at HEAD: the LSORD.u2 bullet is L738 and row O4-a/b is L945 (L944 is O3-a). Also at L58 and L65. Row O4-a's text is the order shortfall, not the signs of the coefficients.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.u1.md:59",
+   "problem": "The knowledge inbox note should name the producing commit ea6cf5f5 and the md5 of runu1_mse.pt (caeb7fe6), and say that the table is a reduction not saved to a file.",
+   "must": false
+  }
+ ],
+ "job": "20261214-110655_RUN.u1.u1_audit_54f7",
+ "head": "4410ae01",
+ "time": "2026-12-14T11:24:01",
+ "role": "knowledge"
+}
