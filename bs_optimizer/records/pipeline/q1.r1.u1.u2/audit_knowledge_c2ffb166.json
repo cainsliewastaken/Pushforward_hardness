@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u1.u2",
+ "contract_md5": "c2ffb166ca1ed8216f52dadb89d1e6d0",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u2.md:50",
+   "problem": "The node log has no \u03b4 ln(a/b) line for call 77 (the failing a1 is negative), so 'read with a/b from the same log line' fails there and may fail on seeds 7 and 5; form a/b from the per-state a and b in split.json. Line 16 is affected too.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.u2.md:37",
+   "problem": "r fail at call 97 is 0.34150, which rounds to 0.342, not 0.341.",
+   "must": false
+  }
+ ],
+ "job": "20261214-102658_q1.r1.u1.u2_audit_813c",
+ "head": "d960c0cc",
+ "time": "2026-12-14T10:34:26",
+ "role": "knowledge"
+}
