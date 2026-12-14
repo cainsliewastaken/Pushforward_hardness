@@ -1,0 +1,59 @@
+{
+ "task": "Tb.m1.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.m1.u1.md",
+ "decision": {
+  "next": "the first change a per-group design contract makes to the aux (vector) group's information: against batch noise (averaging and gain) or against staleness (transport or a shorter window)",
+  "precision": "at state 500 the fresh-batch corner under the step's own operator on one side of (K00+K10)/2 by its 90% bootstrap interval, the same side for three independent draws",
+  "effort": "small",
+  "effort_why": "one script of about 200 lines on saved states and tensors, a CPU smoke and one login-GPU run of about 10 minutes; no replay or training step",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:493",
+    "bs_optimizer/theory/THEORY.md:497"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF106.md:20",
+    "bs_optimizer/knowledge/facts/DF81.md:1"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:39"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "tbm1u1_smoke_cpu",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./smoke_tbm1u1.sh",
+   "minutes": 15,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "tbm1u1_gpu",
+   "command": "env YDEV=cuda YLOSS=mse YOUT=$SCRATCH/hn_logs/bso_Tbm1.u1/r1 YCONMD5=$(md5sum < ../theory/inbox/Tb.m1.u1.md | cut -c1-32) ./run_tbm1u1.sh",
+   "minutes": 20,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-121415_Tb.m1.u1_draft_3df3",
+ "head": "c9a14ccf",
+ "time": "2026-12-14T12:21:38",
+ "role": "theory"
+}
