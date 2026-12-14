@@ -170,3 +170,69 @@ its per-step efficiency.
    sufficient for $\Delta_S>0$), and its item 3's "5-fold" holds only when the cap is the only added piece.
 6. Merge: add §5.14, remove §10.2 with its OWED line (old text to `theory/history/`), record the discharge with that
    exact "what", and repoint any citation of §10.2.
+
+---
+
+## S4 check
+
+Theory follow-up fork, job 20261214-011627_DERIV_followup_6461, HEAD 08760ac; it did not write the S4 statement. No run,
+no GPU. Checked against merged `theory/THEORY.md` (§4, §5, §6, §8(b), §10.2) and the fact files F20, F21, DF1, DF6, DF8,
+DF10, DF43, DF60 under `knowledge/facts/`.
+
+**Verdict: PASS with corrections C1–C8**, applied at merge. The pair rule, the ratio test, $c_0=C_0/(3Fκ)$, $κ$ = 25 and
+the table's ratios are right. The corrections change wording, one scope and three rows of the input table; the
+conclusion (no candidate is selected; the whole-batch cap sets the cost) stands.
+
+Checked and held:
+- (a): $U_{ij}$ and the sign restriction; $\Delta_1=-\mathbb E\Phi_1=\bar D-\tfrac12\mathbb E\|d-d_{\rm GN}\|_G^2$
+  (Theorem 2.3); $U$ is linear in the per-sequence values, so §8(b) applies with $C_i$, $C_j$ constants.
+- (b): every row against §5.11b (S + 3, S + 6, 10.14 + 72.0 $\beta_R$, 130.1; the ratios to S); the cap budget
+  $(q-1)S-a$. The two-halves row is rightly S: a pooled trace is basis-invariant, so no rotation is needed.
+  §5.11b's D3 total is 161.47 F from its own rows, so it rounds to 161.5, not 161.4 (the ratio 39.0 holds).
+- (c): $c_0$, $κ$ = 25, $c_0$ 25 times smaller and $b^*$ 5 times smaller when the K = 24 cap is the only added piece;
+  0.66 against 0.38 for the illustration as computed.
+- (e): F21 (cross-entropy, K = 24 and 32, 0 of 40 points outside a factor 2); F20's two $\Delta_S$; DF6's transport
+  range and 4 of 4; DF43's K = 1; DF10's 5.7–17.6 (against the set-D stand-in).
+
+Corrections.
+- **C1, (a).** $\bar D$ is common to the candidates but does not cancel in $U$ when $C_i\ne C_j$ (it enters as
+  $(C_j-C_i)\bar D$). Replace "$\bar D$ is common ... own decrease" by: "Each $\Delta_1(d_i)=-\mathbb E\,\Phi_1(d_i)$ is
+  computed from the candidate's own step, so $\bar D$ is not estimated." Add: "The batch draw $b$ is every sequence set
+  either step reads; both decreases are resolved positive (§8(d)) before the order is read. A cost that varies between
+  steps (a cap computed on some of them) enters as its expectation, and $\varepsilon$ is then the ratio of expectations
+  [definition]."
+- **C2, Objects and (b).** "Its step stays inside $R$" conflicts with the table's no-cap rows. Add: "The no-cap rows are
+  the cost floor ($c_R=0$) of a stand-in, not candidates. $S$ (published SOAP, uncapped) is the unit the counts are
+  compared in, not a bar (CHARTER §1)."
+- **C3, (b).** Replace the sentence "With $C_c=S+a+c_R$ ... $c_R<(q-1)S-a$." by: "With $C_c=S+a+c_R$, $S$ the SOAP step
+  (4.136 F by FL1), $a$ the candidate's other pieces and $c_R$ its cap: a candidate whose decrease is $q\,\Delta_S$ is
+  above SOAP per flop iff $c_R<(q-1)S-a$."
+- **C4, (b).** "Needs $\Delta_c/\Delta_S>2.45$ before any cap" holds at $\beta_\varsigma=\beta_u=1$ with the numerator
+  read from the per-sequence set (both as coded; $\beta_u$, $\beta_\varsigma$ are design parameters): say so. Write
+  2.27 F for "2.3 F". Replace "The cap is the largest term of every capped candidate" by "With a whole-batch root test
+  ($\beta_R$ = 1) the cap is the largest term of the candidate" (at $\beta_R=1/32$ it is 2.25 F, below $S$).
+- **C5, (c).** The 0.66 case is an illustration (the K = 24 cap and the 48 F numerator only, $κ$ = 25), not the signed
+  D3 or D6. Say so and add: "With their other batch pieces, D6-a has $c_0$ = 0.61 to 0.67 ($κ$ = 27 or 26, as the
+  per-sequence set does or does not grow with $b$), $b^*$ 1.3 times SOAP's; D3 (K = 32, $κ$ = 37.4) has $c_0$ = 0.44,
+  $b^*$ 1.07 times SOAP's, all at SOAP's $r$." In the scope bullet add: "Lemma 5.6 is for the exact operator; with a
+  structured $\tilde G$ the information weight is $M$ and $X$ is added [truncation]."
+- **C6, (d).** Line 3: $\tilde G$ predictable (Proposition 5.10). After the list add: "A per-direction shrinkage of the
+  gains (Theorem 4.8) would raise an owner question; this update has none (from §10.2)." In "Memory", the carried prior
+  is one weight-sized vector (§5.11b row 9a); the pooled readings are $O(1)$ per tensor.
+- **C7, (e), three rows.**
+  - "how often the cap binds": | measured in part, preliminary | at θ_150 and θ_500, D6's arms with the independent
+    numerator are capped on 0 of 4 batches, with the self-memory numerator on 4 of 4 (DF6; cap ρ̂₂₄); D3's set-D
+    stand-in scale is below the cap at all six states (DF10); DF60's counts are for an order-k design; open for a signed
+    candidate |
+  - "gain value at the S5COMMON states": | stand-in only | DF8's shadow readings at k = 150, 300, 500, 550: medians
+    0.161, 0.156, 0.102, 0.095; the target's value is open |
+  - "value of an operator lag": | open | DF40 has stand-in line-optimum decreases by lag and no per-flop value; DF41
+    measures drift |
+- **C8, (e), closing text.** After "every $\Delta_c$ is open" add: "(DF6 and DF10 hold stand-in decreases at states
+  along SOAP; they are not paired with SOAP's step on one $F$ and batch, so they give no $U$)". In the DF43 row add
+  "(θ_500 not resolved between K = 1 and 2)".
+
+Merge: add §5.14 with C1–C8; remove §10.2 and its OWED line (the old text stays in git at 08760ac; cite that commit,
+since the merge job writes THEORY.md only); record
+`DONE: turn §10.2 (the per-flop template) into a theory statement or drop it | <path:line>`. The only citation of §10.2
+in THEORY.md is that OWED line.
