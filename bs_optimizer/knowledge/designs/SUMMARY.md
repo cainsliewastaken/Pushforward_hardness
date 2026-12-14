@@ -89,6 +89,7 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 - Tb.u1 (`tbu1_mse`, MSE, 1 seed, one step, preliminary): the line optima of Muon's step and of each part are the order-1 Gauss–Newton ones; a two-scale step gains W/dec 0.0238873 and 0.0484415 at states 150 and 500, outcome B (one scale) [DF85].
 - Tb.u2 (`tb_u2_ce64`, CE, state 150, N = 64, 1 seed, preliminary): the block-restricted order-1 solves are unconverged at 1000 iterations but their decrease changes only 0.114 (μ), 0.071 (a) from 500 to 1000, so more CG iterations is the reading; removing CE's output weighting does not account for where the Muon group's decrease sits (h 1.047), and is mixed for the aux group (h 8.64) [DF86].
 - Tb.u2 (`tb_u2_mse64`, MSE, state 150, N = 64, 1 seed, preliminary): the solves are close to converged (decrease changes 0.0012 (μ), 0.00015 (a) from 500 to 1000) and CE's ρ50 at k = 250 is 0.00832 (μ), 0.0159 (a) of MSE's, so the near-null-tail reading is supported between the two (loss, trajectory) pairs; it isolates no cause [DF90].
+- RUN.u1 (`runu1`, MSE, pooled-gain direction, post hoc, 1 seed, one step, preliminary): at k = 500 a 2048-sequence set's order-2 correction has the batch's sign on all changed batches and the residual-curvature term decides 57 of 62; at k = 60 the share is 0.846154 (mixed) and the cross term decides all 13 [DF96].
 
 ## Own-trajectory end losses (OH1 v4)
 
