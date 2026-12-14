@@ -1,0 +1,109 @@
+{
+ "run": "bgprior_align_mse",
+ "predictions": [
+  {
+   "id": "alpha_a1_k100",
+   "quantity": "prior alignment alpha, MSE a1 k=100",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": 51.325,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:17",
+   "hit": true
+  },
+  {
+   "id": "alpha_a1_k300",
+   "quantity": "prior alignment alpha, MSE a1 k=300",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": 1.33397,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:47",
+   "hit": true
+  },
+  {
+   "id": "ca_a1_k100",
+   "quantity": "median free-sign coefficient c_a over 8 batches, MSE a1 k=100",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": 0.0159693,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:36",
+   "hit": true
+  },
+  {
+   "id": "ca_a1_k300",
+   "quantity": "median free-sign coefficient c_a over 8 batches, MSE a1 k=300",
+   "predicted": [
+    0,
+    "inf"
+   ],
+   "measured": 0.0156827,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:66",
+   "hit": true
+  },
+  {
+   "id": "dJ_free_same_a1_k100",
+   "quantity": "J(free) - J(same-sign) on F, MSE a1 k=100",
+   "predicted": [
+    -0.09,
+    0.05
+   ],
+   "measured": 0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:37",
+   "hit": true
+  },
+  {
+   "id": "dJ_free_same_a1_k300",
+   "quantity": "J(free) - J(same-sign) on F, MSE a1 k=300",
+   "predicted": [
+    -0.003,
+    0.002
+   ],
+   "measured": 0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:67",
+   "hit": true
+  },
+  {
+   "id": "d01_05_a1_k100",
+   "quantity": "J(g=0.1) - J(g=0.5), MSE a1 k=100 (near-readout reproduction, excluded from tallies)",
+   "predicted": [
+    0.64,
+    0.67
+   ],
+   "measured": 0.659625,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:40",
+   "hit": true
+  },
+  {
+   "id": "d01_10_a1_k100",
+   "quantity": "J(g=0.1) - J(g=1.0), MSE a1 k=100 (known readout reproduction, excluded from tallies)",
+   "predicted": [
+    0.47,
+    0.485
+   ],
+   "measured": 0.477396,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:41",
+   "hit": true
+  },
+  {
+   "id": "a3b_opposite_sides",
+   "quantity": "A3 revive trigger (b): scale resolved short of the line optimum in one loss and past it in the other",
+   "predicted": [
+    0,
+    0
+   ],
+   "measured": 0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:79",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-073119_BGPRIOR_score_judgement_7fce",
+ "head": "e7e4cd21",
+ "time": "2026-12-14T10:25:52",
+ "task": "BGPRIOR"
+}
