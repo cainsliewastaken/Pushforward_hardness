@@ -1,0 +1,13 @@
+{
+ "item": "q1r1u3_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU smoke of the code path only: CPU random stream, calls up to 22, no gate or DF68 check, end state not read, output marked 'SMOKE: not usable' (bso_q1r1u3/smoke/log.txt); scored check, no prediction names this label",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-054956_q1.r1.u3_fact_faac",
+ "head": "2499cd4d",
+ "time": "2026-12-14T06:07:53",
+ "task": "q1.r1.u3"
+}
