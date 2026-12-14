@@ -69,3 +69,6 @@ SCORED: a4_smoke | contract L71 RUN line; no PREDICT line names this label (P1â€
 
 ## Scoring (job 20261214-030719_A4_score_judgement_692a, HEAD 8524404)
 SCORED: a4_ends | P1 (all-off max rel diff), P2 (ce0.04 max residual over G) | exit=3, "ABORT: smoke has not passed ($SCRATCH/hn_logs/bso_A4/smoke/provenance.txt)" (node/a4_ends.log L5) | not scorable | refused before any arm ran, so nothing is measured; P1 and P2 stand unchanged for a rerun after a4_smoke has passed
+
+## Scoring (job 20261214-043750_A4_score_judgement_4c7d, HEAD 3f86f56)
+SCORED: a4_step | P3 (d max reldiff calls 2-11) | exit=3, "ABORT: ends has not passed ($SCRATCH/hn_logs/bso_A4/ends/provenance.txt)" (node/a4_step.log L5) | not scorable | refused before the step readout ran, so nothing is measured; P3 stands unchanged for a rerun after a4_ends has passed
