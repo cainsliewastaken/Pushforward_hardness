@@ -133,4 +133,13 @@ Code: `../bench/bso.py`.
 - DSCOUT (design scout ranking candidates by predicted accuracy per flop): superseded by DERIV stage S4 for design choice; the fact-based ranking is kept as a reference.
 - G1, G2 (gate installs): swarm machinery, not optimizer work; no optimizer question is closed.
 
+<a id="cr56"></a>
+## CR56. Requests C-R5 and C-R6 (the carried prior's alignment): on hold, not a closure
+
+**Scope:** task CR56 (FU-CR5, FU-CR6; earlier assignment E22). Nothing about it is closed.
+- C-R5: the alignment of the carried prior on the batches that built it (seen), against the fresh set.
+- C-R6: the alignment of the transported prior, against the carried one.
+
+**State:** never run; no fact. Held until task BGPRIOR is DONE, because it reuses `bgprior_align` at BGPRIOR's states. The task record was re-checked when this entry was written: CR56 is held, and BGPRIOR is not DONE (in audit). Requests: `FOLLOWUP_2026-12-01.md` (C-R5, C-R6). Answers of record: `../active/inbox/2026-12-01_1340_active-admin-am4_followup-answers.md`.
+
 `C1_bench_snapshot/` and `logs/` hold code and logs that the OH entries cite.
