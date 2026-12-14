@@ -59,7 +59,7 @@ def refuse(msg):
     return 3
 
 
-CONTROL = ("pause", "resume", "priority", "refusal-ack", "gpu-node", "retire", "restart", "stop", "dispatcher-start")
+CONTROL = ("pause", "resume", "priority", "refusal-ack", "gpu-node", "retire", "release", "restart", "stop", "dispatcher-start")
 
 
 def main(argv):
@@ -200,6 +200,22 @@ def main(argv):
                     bad += 1
                     continue
                 print("MAKE-EXPERT %s queued: candidate %s (model %s)" % (role, sid, model or "the role's ROSTER model or the default"))
+            return 1 if bad else 0
+        if cmd == "release":
+            # held -> pending for named jobs (a control; owner 2026-12-14), e.g. a job held for a write it did not make
+            import jobq as _Q
+            ids = [x for x in a if not x.startswith("--")]
+            if not ids:
+                return refuse("release <job id> ...")
+            O.bind(n, [], what="release %s" % " ".join(ids), control=True)
+            bad = 0
+            for i in ids:
+                role, st, j = _Q.find(i)
+                if st != "held":
+                    print("RELEASE %s: not held (%s)" % (i, st)); bad += 1
+                    continue
+                _Q.move(j, "held", "pending", "released by the coordinator chat", result=None)
+                print("RELEASE %s: pending" % i)
             return 1 if bad else 0
         if cmd == "retire":
             # owner 2026-12-14 "restart and retire them": every pending or held job created before the owner banned the

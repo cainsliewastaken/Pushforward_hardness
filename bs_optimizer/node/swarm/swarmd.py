@@ -225,6 +225,17 @@ def committed_since(f, t0):
     return ct.isdigit() and int(ct) > t0
 
 
+def cleaned_by_code(f, t0):
+    """True if code (clean_orphans / swarm retire) reset f after t0 and f is still in that state: a running job's
+    end must neither count it as the job's write nor put the job-start copy back (2026-12-14)."""
+    fp = os.path.join(C.repo(), f)
+    cur = C.md5_file(fp) if os.path.isfile(fp) else None
+    for e in reversed(C.read_jsonl(C.p("cleaned.jsonl"))):
+        if e.get("path") == f and e.get("time", 0) > t0:
+            return e.get("md5") == cur
+    return False
+
+
 def clean_orphans(job, running_write):
     """2026-12-13: a dirty write path that no running job writes is an orphan (a reverted or refused job's leftover,
     or an old session's): it is copied to SW/quarantine/orphan-<job>/ and restored to HEAD (an untracked file is
@@ -249,6 +260,8 @@ def clean_orphans(job, running_write):
             os.unlink(fp)
         else:
             C.git("checkout", "--", f, check=False)
+        C.append_jsonl(C.p("cleaned.jsonl"), {"time": C.now(), "path": f, "by": job["id"],
+                                               "md5": C.md5_file(fp) if os.path.isfile(fp) else None})
         done.append(f)
     if done:
         C.alarm("swarmd", "orphan dirty paths of %s cleaned (copies in quarantine/orphan-%s): %s" % (job["id"], job["id"], done[:5]))
@@ -385,6 +398,8 @@ def post_job_diff(job, others_write):
         cur = C.md5_file(fp) if os.path.isfile(fp) else None
         if f in snap and snap[f] == cur:
             continue          # unchanged since the job started (another chat's earlier edit)
+        if cleaned_by_code(f, t0):
+            continue          # code reset it during the job (orphan cleanup, retire)
         if f not in snap and cur and os.path.getmtime(fp) <= t0:
             continue          # not touched since the job started
         if ok_path(f):
@@ -405,7 +420,7 @@ def post_job_diff(job, others_write):
     # tracked files that were dirty before and are now clean (job reverted another chat's edit): restore
     for f, h in snap.items():
         fp = os.path.join(C.repo(), f)
-        if not ok_path(f) and (not os.path.isfile(fp) or C.md5_file(fp) != h) and f not in viol and not committed_since(f, t0):
+        if not ok_path(f) and (not os.path.isfile(fp) or C.md5_file(fp) != h) and f not in viol and not committed_since(f, t0) and not cleaned_by_code(f, t0):
             viol.append(f)
             shutil.copy2(C.p("out", job["id"] + ".snap", h), fp)
     # held/ is scratch outside the repo; it is no longer walked after each job (2026-12-13)

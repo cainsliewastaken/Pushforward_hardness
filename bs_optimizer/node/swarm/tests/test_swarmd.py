@@ -348,4 +348,18 @@ open(os.path.join(R, f2), "w").write("final\n"); _g("add", f2); _g("commit", "-q
 D.post_job_diff(jr, [])
 T.ok(_g("status", "--porcelain", "--", f2).strip() == "", "committed-since file left at HEAD, not restored to the job-start copy")
 Q.move(jr, "pending", "failed", "test cleanup", result={"state": "x"})
+# (c) a file code cleans while a job runs is neither the job's write nor put back at its end
+f3 = "bs_optimizer/knowledge/left3.md"
+open(os.path.join(R, f3), "w").write("base\n"); _g("add", f3); _g("commit", "-qm", "left3 base")
+open(os.path.join(R, f3), "w").write("leftover\n")
+jc = mk("theory", "housekeeping", ["bs_optimizer/theory/y.md"], item="c")
+_snap3 = D.dirty_snapshot(jc)
+_tm.sleep(1.1)
+C.write_json(C.p("out", jc["id"] + ".snapidx"), {"snap": _snap3, "t0": _tm.time()})   # job starts after the base commit
+_tm.sleep(1.1)
+D.clean_orphans({"id": "retire-t", "write": ["bs_optimizer/"]}, [])
+T.ok(_g("status", "--porcelain", "--", f3).strip() == "", "cleanup reset left3.md")
+_v = D.post_job_diff(jc, [])
+T.ok(f3 not in _v and _g("status", "--porcelain", "--", f3).strip() == "", "job end: cleaned file not counted, not restored (%s)" % _v)
+Q.move(jc, "pending", "failed", "test cleanup", result={"state": "x"})
 sys.exit(T.done())
