@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u1.u1.u2.u1",
+ "contract_md5": "54ae6c6362b52f857c735ebc97768a24",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:44",
+   "problem": "WORDING: 'a common multiplier' here means one Muon-part value at both states with the aux part re-optimised at each; DF102 uses 'common multiplier' for one scale on both parts (0.565 on both is 18.4 % below D* at CE 150). THEORY.md and knowledge records should use the Done-means phrasing, not DF102's term.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:63",
+   "problem": "WORDING: 'Tried before' should also name Tb.u4, which asked for the conditional multiplier from Tb.u1's two runs.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:55",
+   "problem": "WORDING: knowledge should qualify the knowledge/SUMMARY.md clause 'shorter than that of its Muon part, on both losses': on CE, as on MSE, it holds with the aux part held at 0 only (already carried by the OWED line in the closed note).",
+   "must": false
+  }
+ ],
+ "job": "20261214-120833_Tb.u1.u1.u2.u1_audit_6b30",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:17:54",
+ "role": "closed"
+}
