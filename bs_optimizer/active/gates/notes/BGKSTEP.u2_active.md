@@ -19,3 +19,17 @@ Non-blocking.
 Items: R-H00 PASS (decision, precision and effort stated; R1's content is Must 2). R-H0a PASS. R-H0b-c FAIL (Must 1). R-H5 FAIL (Must 1). R-H6 PASS (small, about 3 min, read only). R-H8 PASS (one script and wrapper, states reused). R-H10 PASS (stand-ins, post hoc and preliminary labelled). R-H13 N/A. R-H14 PASS. R-S3 PASS.
 
 QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u2.md | it compares the transported and carried priors at BGPRIOR's states, not at these.
+
+## Re-audit of theory/inbox/BGKSTEP.u2.md (md5 c3d80a0c44105031e811991abb217888), active, 2026-12-14, HEAD d960c0cc, job 20261214-102658_BGKSTEP.u2_audit_6fad
+
+VERDICT: PASS (no must). The three musts of the 8528f44e audit are answered.
+
+Must 1: the run of the first draft is dropped; bgkstep_mse_read_a1/_a2, both BGPRIOR MSE labels and CR56.r1 are named, and the rows are applied to alpha_F. read_a1 has run in smoke only (node log bgkstep_smoke.log L192-L242), so it is still planned. Must 2: row 1 records the sign with the cause not identified and opens the separating read. Must 3: row 2 claims only "not uphill", row 3 is "not resolved", and DF88 Open (2) is held with what would settle it and a trigger.
+
+Checked (CPU, login node, read only): |m-|, |x|, ratio and cos of the part 1b rows and the A1 t = 90 cos; the gains; alpha_t at A1 t = 30, 60, 80, 90 (355, 209, 24, 6.0), 100 (2.2) and the one negative step 97; the cap counts 90 of 99 and A2 eta <= 0.024; s = 0.99, 0.92, 0.68, 0.48 and the factors 1.91, 8.9, 2.1. The recursion was checked against oh1.py in the earlier audit and is unchanged. Sign convention of alpha in bench/bgk_read.py L90-L95 matches the rows (negative = uphill).
+
+Non-blocking.
+- N1 (L53). "The read that separates them is CR56.r1's method": that method separates the seen-batch reading and the transport. It does not by itself separate averaging over steps or the previous step's scale. Read "separates the first and third". No decision changes, since row 1 names no cause.
+- N2 (L46). cos < 0 has other possible sources than the two listed (a gradient that moved within the window); "not separated" holds either way.
+
+Items: R-H00 PASS. R-H0a-c PASS. R-H5 PASS. R-H6 PASS (no run). R-H8 PASS. R-H10 PASS (post hoc, preliminary, one seed; truncations named). R-H13 N/A. R-H14 PASS. R-S3 PASS.
