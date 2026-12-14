@@ -1,0 +1,34 @@
+{
+ "run": "tbu6_ce",
+ "predictions": [
+  {
+   "id": "auxs1_k150",
+   "quantity": "auxs1_k150",
+   "predicted": "0.003 to 0.06",
+   "measured": 0.0186997,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:31",
+   "hit": true
+  },
+  {
+   "id": "auxs1_frac_k150",
+   "quantity": "auxs1_frac_k150",
+   "predicted": "0.7 to 1.0",
+   "measured": 1.0,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:32",
+   "hit": true
+  },
+  {
+   "id": "auxs1_k500",
+   "quantity": "auxs1_k500",
+   "predicted": "-0.001 to 0.003",
+   "measured": 0.000381799,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu6_ce.log:35",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-055337_Tb.u6_score_judgement_fbdc",
+ "head": "b9e257f6",
+ "time": "2026-12-14T06:11:00",
+ "task": "Tb.u6"
+}
