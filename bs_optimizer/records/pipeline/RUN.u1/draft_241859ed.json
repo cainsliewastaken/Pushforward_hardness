@@ -1,0 +1,60 @@
+{
+ "task": "RUN.u1",
+ "contract": "bs_optimizer/theory/inbox/RUN.u1.md",
+ "decision": {
+  "next": "What a design raising the line order on the pooled-gain direction u1 would have to estimate better: (A) the large set makes the batch's move, so it is the state's and order 1 stays on u1; (B) it does not, so an order above 1 needs the deciding coefficient read on more or independent data",
+  "precision": "per resolved state (k=60, 500), the fraction of changed batches where the large set's correction has the batch's sign, against 0.9 and 0.5, and the count of batches each term decides",
+  "effort": "small",
+  "effort_why": "one short script reusing lsord_onestep.py, one code audit, a login-GPU run of a few minutes, no allocation",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:177",
+    "bs_optimizer/theory/THEORY.md:901"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF74.md:12",
+    "bs_optimizer/knowledge/facts/DF74.md:15",
+    "bs_optimizer/knowledge/facts/DF74.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:37"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "runu1_smoke",
+   "command": "env CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=8 bash run_runu1.sh smoke",
+   "minutes": 5,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "runu1",
+   "command": "bash run_runu1.sh mse",
+   "minutes": 5,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-045231_RUN.u1_draft_00f2",
+ "head": "e3a95fc",
+ "time": "2026-12-14T04:55:46",
+ "role": "theory"
+}
