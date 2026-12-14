@@ -1,0 +1,36 @@
+{
+ "task": "D1",
+ "contract_md5": "41ee190f68f8c6aa795a3842546ca5af",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/knowledge/facts/DF10.md:17",
+   "problem": "R-H5, wording. The contract names D3 as the SOAP twin (L70, L133) without its result: eta*_B and eta*_m were cap-set at every state, the eta*_B step raised the loss, and D3 ended (u). D1's eta*_B and eta*_m have the same self-projection numerator. Cite DF10, say why Muon's direction may differ, and label eta_m and eta_B as self-projection readings, as the self-numerator survey asked.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF28.md:13",
+   "problem": "R-H5, wording. Contract L66 ('Not measured: any eta*, s_A or c^2 along Muon') is out of date for the line optimum. The Tb smoke measured Muon's s=1 at theta_150 as about 1.94 times d's line optimum (smoke sizes, 1 seed). Cite it; it does not replace s_A.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:51",
+   "problem": "R-H9/R-H11, wording, carried from rev 2. Rule (2)'s (op-SOAP) and (same) readings (L51-L52) lack 'own states, 1 seed, preliminary, not a closure of D2 or of R9's operator part'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:69",
+   "problem": "R-H5, wording, carried from rev 2. 'R9: not needed now' omits that MF3 meets R9's first trigger condition.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:127",
+   "problem": "R-H1, wording. The code-audit item says r_eta > 0.3, while L28 sets r_max = sqrt(0.1), about 0.316.",
+   "must": false
+  }
+ ],
+ "job": "20261213-204308_D1_audit_878a",
+ "head": "3db1f43",
+ "time": "2026-12-13T23:23:32",
+ "role": "closed"
+}
