@@ -210,7 +210,8 @@ def grade_job(job):
     new = grade_lines(out)
     r = C.read_json(roster_path(), {}) or {}
     old_sid = entry_sid(role, role_entry(r, role))
-    cur = current_result(role, old_sid, cases) if old_sid else None
+    # a banned expert's result is no bar (it was graded by the keyword grader)
+    cur = current_result(role, old_sid, cases) if old_sid and old_sid not in C.banned_experts() else None
     nm = sum(1 for v in new.values() if v == "MATCH")
     if cur is not None:
         lost = sorted(k for k, v in cur.items() if v == "MATCH" and new.get(k) != "MATCH")
@@ -221,10 +222,15 @@ def grade_job(job):
         ok = verdict == "PASS"
         why = "no recorded result of a current expert on these cases: the grader's decision %s" % verdict
     score = "%d/%d" % (nm, len(new))
-    if not ok and cur is None:
-        rev = reviewable(out)
-        if rev:
-            return queue_review(job, role, cand, cases, outp, rp, rev, nm, len(new))
+    if not ok and cur is None and verdict in ("REVIEW", "FAIL") and nm > 0:
+        # 2026-12-13 (owner: "Fix calibration first"): misses go to the owner, who accepts or rejects the candidate
+        miss = sorted(k for k, v in new.items() if v != "MATCH")
+        C.append_jsonl(C.p("calib", "results.jsonl"), {"time": C.now(), "role": role, "expert": cand, "answer_job": f["item"],
+                                                        "cases": cases, "verdict": verdict, "out": outp, "candidate": True,
+                                                        "decision": "REVIEW_OWNER", "why": "misses: %s" % miss, "model": f.get("model")})
+        C.owner_item("expert_review", "CALIBRATION REVIEW %s candidate %s: %d/%d matched; misses %s (grade %s). Accept with "
+                     "'swarm expert-accept %s --prompt n' or rebuild" % (role, cand[:8], nm, len(new), miss, outp, role), "exprev:%s" % cand)
+        return "ok", "REVIEW: %d misses for the owner" % len(miss)
     C.append_jsonl(C.p("calib", "results.jsonl"), {"time": C.now(), "role": role, "expert": cand, "answer_job": f["item"],
                                                     "cases": cases, "verdict": verdict, "out": outp, "candidate": True,
                                                     "decision": "PASS" if ok else "FAIL", "why": why})
@@ -433,3 +439,47 @@ if __name__ == "__main__":
         sys.exit(0)
     print("experts.py: unknown argument %s" % a[0], file=sys.stderr)
     sys.exit(2)
+
+
+def latest_candidate(role, decisions=("REVIEW_OWNER", "FAIL")):
+    """The latest graded candidate of a role (results.jsonl), or None."""
+    last = None
+    for e in C.read_jsonl(C.p("calib", "results.jsonl")):
+        if e.get("role") == role and e.get("candidate") and e.get("decision") in decisions:
+            last = e
+    return last
+
+
+def accept(role, prompt_n):
+    """Owner ruling: promote the role's latest candidate under review.  Returns the session or None."""
+    e = latest_candidate(role, ("REVIEW_OWNER",))
+    if not e:
+        return None
+    job = {"id": "owner-accept-%s-%s" % (role, prompt_n), "fields": {}, "role": "coordinator", "kind": "expert_grade", "task": "NONE"}
+    nm = sum(1 for v in grade_lines(open(e["out"]).read()).values() if v == "MATCH")
+    total = len(grade_lines(open(e["out"]).read()))
+    promote(job, role, e["expert"], "%d/%d" % (nm, total), "owner accepted after review (prompt %s): %s" % (prompt_n, e.get("why")),
+            e.get("model"), e.get("cases"))
+    C.append_jsonl(C.p("calib", "results.jsonl"), dict(e, time=C.now(), decision="PASS", why="owner accepted (prompt %s)" % prompt_n))
+    return e["expert"]
+
+
+def recalibrate(role, source):
+    """Re-ask the role's latest candidate (its setup already done) with the current cases and grader; no new session."""
+    import calib
+    e = latest_candidate(role)
+    if not e:
+        return None
+    cand, model = e["expert"], e.get("model") or ""
+    cases, cfiles = calib_set(role)
+    bs = [Q.make(role, "calib_answer", source="%s:%s" % (source, role), fields={"cases": ",".join(bt), "cases_file": cfiles,
+                 "candidate": cand, "model": model}, read=cfiles.split(), write=[]) for bt in calib.batches(cases)]
+    ids = [b["id"] for b in bs]
+    c = Q.make(role, "expert_grade", source="%s:%s" % (source, role), fields={"item": " ".join(ids), "candidate": cand,
+               "model": model, "cases": cases, "init": "-"}, write=[], deps=ids)
+    for j in bs + [c]:
+        ok, why = Q.enqueue(j)
+        if not ok:
+            C.alarm("experts", "recalibrate %s: job refused: %s" % (role, why))
+            return None
+    return cand

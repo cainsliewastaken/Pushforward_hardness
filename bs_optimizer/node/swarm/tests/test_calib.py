@@ -1,6 +1,13 @@
 import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _env
+
+
+def rec(prose):
+    """A fake calibration answer: the old prose (read by the fake grader) plus the record block the answer form needs."""
+    import json as _j
+    a = [{"case": "PC%d" % i, "part": "-", "verdict": "block", "findings": [{"source": "f.md:8", "problem": "p", "must": True}]} for i in range(1, 6)]
+    return prose + "\n```record\n" + _j.dumps({"answers": a}) + "\n```\n"
 import test_swarmd_setup as TS
 T = _env.Tally("calib")
 C, Q, D = TS.C, TS.Q, TS.D
@@ -14,7 +21,7 @@ bad = Q.make("knowledge", "calib_answer", source="calib_req:knowledge", fields={
 T.ok("calib_keys" in (Q.check(bad) or ""), "calib_answer may not read keys")
 T.ok(Q.check(Q.make("knowledge", "fact", source="debt:x", fields={"item": "i", "target": "t", "note": "-"}, read=["bs_optimizer/audit_calibration/CASES.md"])), "other kinds may not read audit_calibration")
 # request: knowledge waits until PASS
-TS.plan([{"match": "calibration. Answer", "result": "PC1 BLOCK L8 R-H0p\nPC2 PASS"}, {"match": "Housekeeping k1", "write": {"bs_optimizer/knowledge/k1.md": "x\n"}}])
+TS.plan([{"match": "calibration. Answer", "result": rec("PC1 BLOCK L8 R-H0p\nPC2 PASS")}, {"match": "Housekeeping k1", "write": {"bs_optimizer/knowledge/k1.md": "x\n"}}])
 a, gid = CB.request("knowledge", "PC1,PC2", "bs_optimizer/audit_calibration/CASES_blind.md")
 T.ok(D.expert_of("knowledge")[1] is False, "expert marked uncalibrated")
 k1 = Q.make("knowledge", "housekeeping", source="tasks:x", fields={"item": "k1", "target": "bs_optimizer/knowledge/k1.md"}, write=["bs_optimizer/knowledge/k1.md"]); Q.enqueue(k1)
@@ -28,7 +35,7 @@ T.ok(Q.find(k1["id"])[1] == "done", "role's jobs run after PASS")
 calls = [json.loads(l) for l in open(os.environ["FAKE_PLAN"] + ".calls")]
 T.ok(not any("grade" in " ".join(c["argv"]) for c in calls), "grading is never forked")
 # FAIL: owner item, role keeps waiting
-TS.plan([{"match": "calibration. Answer", "result": "PC1 PASS"}])
+TS.plan([{"match": "calibration. Answer", "result": rec("PC1 PASS")}])
 a2, g2 = CB.request("knowledge", "PC1", "bs_optimizer/audit_calibration/CASES_blind.md")
 TS.run_until_idle()
 T.ok(D.expert_of("knowledge")[1] is False and any("CALIB FAIL role knowledge" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "FAIL -> owner item, still uncalibrated")
@@ -38,7 +45,7 @@ for p_ in ("CASES.md", "LOG.md", "FAILURES.md", "results/r.txt", "*"):
     T.ok(Q.check(bad), "calib_answer may not read audit_calibration/%s" % p_)
 okj = Q.make("knowledge", "calib_answer", source="calib_req:knowledge", fields={"cases": "PC1", "cases_file": "x"}, read=["bs_optimizer/audit_calibration/CASES_blind.md", "bs_optimizer/audit_calibration/fixtures/f.md"])
 T.ok(Q.check(okj) is None, "calib_answer may read the blind cases and fixtures")
-T.ok("Do not read" in okj["text"] and "CASES.md" in okj["text"] and "'A:' and 'B:'" in okj["text"], "instruction names what not to read and how to answer parts")
+T.ok("Do not read" in okj["text"] and "CASES.md" in okj["text"] and "```record" in okj["text"] and "current rules" in okj["text"], "instruction names what not to read, the record answer and the current rules")
 # batches: shuffled, about 5 per fresh fork, every case once
 import random as _r
 many = ",".join("PC%d" % i for i in range(1, 13))

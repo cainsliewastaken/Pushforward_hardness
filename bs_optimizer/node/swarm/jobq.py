@@ -124,10 +124,12 @@ TEMPLATES = {
                     "fixture file only where a case names it. Do not read, search or list "
                     "audit_calibration/CASES.md, LOG.md, FAILURES.md or results/, the git history of audit_calibration/, "
                     "or held/calib_keys/, and do not search a folder that contains audit_calibration/ (search named "
-                    "files or other folders). Reply with one answer per case: start a new line with the case id, then "
-                    "your verdict in the words the case asks for (for example PASS, BLOCK, FIX, FLAG or OWNER QUESTION) "
-                    "and the line or rule it rests on. A case in parts gets 'A:' and 'B:' answers after its id, each "
-                    "starting with its own verdict. An answer may run over several lines; the next case id ends it.",
+                    "files or other folders). Judge every case under the current rules, whatever date the case "
+                    "carries. Explain as you like, then end the reply with exactly one fenced ```record block holding "
+                    "JSON: {{\"answers\": [{{\"case\": \"<id>\", \"part\": \"-\"|\"A\"|\"B\", \"verdict\": "
+                    "\"pass\"|\"block\"|\"owner_question\", \"findings\": [{{\"source\": \"<file>:<line>\", "
+                    "\"problem\": \"...\", \"must\": true|false}}]}}]}}, one answer per case (per part for a case in "
+                    "parts). block needs at least one must finding, at the line of the case's file it rests on; pass has none.",
     "expert_init": "You are the {role} expert of this swarm. Read each of these files in full with the Read tool, one Read "
                    "per file: {files}. Then reply with exactly two lines: 'RESTATEMENT: {role} | <the goal, the target and "
                    "your role's question, one sentence each>' and 'READ: <the files you read, space-separated>'.",

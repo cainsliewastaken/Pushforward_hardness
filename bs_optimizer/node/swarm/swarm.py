@@ -185,6 +185,24 @@ def main(argv):
                     continue
                 print("MAKE-EXPERT %s queued: candidate %s (model %s)" % (role, sid, model or "the role's ROSTER model or the default"))
             return 1 if bad else 0
+        if cmd in ("expert-accept", "recalibrate"):
+            # 2026-12-13 (owner: "Fix calibration first"): expert-accept promotes a candidate whose misses the owner
+            # reviewed; recalibrate re-asks the latest candidates under the field grader.  Role names verbatim ('all' =
+            # the word 'experts').
+            roles = [x for x in a if not x.startswith("--")]
+            words = roles
+            if roles == ["all"]:
+                roles, words = [r for r in C.ROLES if r != "coordinator"], ["experts"]
+            if not roles or any(r not in C.ROLES for r in roles):
+                return refuse("%s wants 'all' or roles in %s" % (cmd, C.ROLES))
+            O.bind(n, words, what="%s %s" % (cmd, " ".join(roles)))
+            import experts
+            bad = 0
+            for role in roles:
+                sid = experts.accept(role, n) if cmd == "expert-accept" else experts.recalibrate(role, "calib_req")
+                print("%s %s: %s" % (cmd.upper(), role, sid or "nothing to do (no candidate)"))
+                bad += not sid
+            return 1 if bad else 0
         if cmd == "experts":
             import experts
             pairs = []

@@ -26,7 +26,8 @@ import jobq as Q  # noqa: E402
 
 
 def grader():
-    return os.environ.get("SWARM_GRADER") or os.path.join(C.held(), "calib_keys/script/grade_calib.py")
+    # 2026-12-13 (owner: "Fix calibration first"): the field grader; the keys stay in held/calib_keys
+    return os.environ.get("SWARM_GRADER") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "calib_grade.py")
 
 
 BATCH = 5     # about 5 cases per fresh fork (owner 2026-12-08)

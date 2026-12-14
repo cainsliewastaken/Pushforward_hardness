@@ -307,11 +307,31 @@ def f_calib(job, text, repo, items):
 
 
 def f_calib_relay(job, text, repo, items):
+    """calib_answer: one record block; every asked case answered; verdict and findings by field (2026-12-13)."""
+    import runrec
+    rec, bad = runrec.parse(text)
+    if bad:
+        return [bad]
     want = [c for c in re.split(r"[ ,]+", job["fields"].get("cases", "")) if c]
-    got = set(m.group(1) for m in re.finditer(r"^(P[A-Z]*\d+[A-Za-z0-9-]*|[A-Z]+\d+[A-Za-z0-9-]*)\b", text, re.M))
-    if not got:
-        return ["calibration relay has no case lines"]
-    return []
+    ans = rec.get("answers") if isinstance(rec, dict) else None
+    if not isinstance(ans, list):
+        return ["the record needs answers: a list"]
+    p, got = [], set()
+    for i, a in enumerate(ans):
+        if not isinstance(a, dict) or a.get("verdict") not in ("pass", "block", "owner_question"):
+            p.append("answer %d: verdict must be pass, block or owner_question" % (i + 1))
+            continue
+        got.add(a.get("case"))
+        fs = a.get("findings") or []
+        if not isinstance(fs, list) or any(not isinstance(f, dict) or not isinstance(f.get("must"), bool) or
+                                           not re.search(r":\d+\s*$", str(f.get("source", ""))) for f in fs):
+            p.append("answer %d (%s): each finding needs source '<file>:<line>' and must true/false" % (i + 1, a.get("case")))
+        if a["verdict"] == "block" and not any(isinstance(f, dict) and f.get("must") for f in fs):
+            p.append("answer %d (%s): block needs a must finding" % (i + 1, a.get("case")))
+    miss = [c for c in want if c not in got]
+    if miss:
+        p.append("cases not answered: %s" % miss)
+    return p
 
 
 def f_calib_review(job, text, repo, items):

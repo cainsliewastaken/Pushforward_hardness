@@ -2,6 +2,13 @@
 import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _env
+
+
+def rec(prose):
+    """A fake calibration answer: the old prose (read by the fake grader) plus the record block the answer form needs."""
+    import json as _j
+    a = [{"case": "PC%d" % i, "part": "-", "verdict": "block", "findings": [{"source": "f.md:8", "problem": "p", "must": True}]} for i in range(1, 6)]
+    return prose + "\n```record\n" + _j.dumps({"answers": a}) + "\n```\n"
 import test_swarmd_setup as TS
 T = _env.Tally("experts")
 C, Q, D, O = TS.C, TS.Q, TS.D, TS.owner
@@ -80,7 +87,7 @@ TS.run_until_idle()
 T.ok(Q.find(hk["id"])[1] == "done", "answered role's job runs")
 # theory=new: fresh session, restatement + Read check, calibration fork of the NEW session, PASS -> ROSTER points at it
 owner(4, "theory=new")
-TS.plan([init_rule("theory"), {"match": "calibration. Answer", "result": "PC1 OK"}])
+TS.plan([init_rule("theory"), {"match": "calibration. Answer", "result": rec("PC1 OK")}])
 T.ok(cli("experts", "--prompt", "4", "theory=new").returncode == 0, "theory=new bound")
 TS.run_until_idle(); TS.run_until_idle()
 calls = [json.loads(l) for l in open(os.environ["FAKE_PLAN"] + ".calls")]
@@ -96,21 +103,21 @@ T.ok(any(x["session"] == EXP["theory"] for x in ro.get("retired_experts", [])) a
 T.ok("Swarm-Job:" in subprocess.check_output(["git", "-C", R, "log", "-1", "--format=%B"]).decode(), "ROSTER change committed with a trailer")
 # FAIL keeps the old expert (closed: cases PC1,PC2; answers only PC1)
 owner(5, "closed=new")
-TS.plan([init_rule("closed"), {"match": "calibration. Answer", "result": "PC1 OK\nPC2 wrong"}])
+TS.plan([init_rule("closed"), {"match": "calibration. Answer", "result": rec("PC1 OK\nPC2 wrong")}])
 cli("experts", "--prompt", "5", "closed=new"); TS.run_until_idle(); TS.run_until_idle()
 ro = json.load(open(X.roster_path()))
-T.ok(ro["roles"]["closed"]["expert_session"] == EXP["closed"] and any("MAKE-EXPERT closed FAILED" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "FAIL: ROSTER unchanged, owner line")
+T.ok(ro["roles"]["closed"]["expert_session"] == EXP["closed"] and any("CALIBRATION REVIEW closed" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "misses: ROSTER unchanged, owner review line")
 # strict: same score but a case the current expert matched is lost -> FAIL
 C.append_jsonl(C.p("calib", "results.jsonl"), {"role": "knowledge", "expert": EXP["knowledge"], "cases": "PC1,PC2", "verdict": "FAIL", "out": os.path.join(tmp, "cur.txt")})
 open(os.path.join(tmp, "cur.txt"), "w").write("PC1        MATCH    ok\nPC2        MISS     no\n")
 sid = X.make("knowledge", source="owner:6")
-TS.plan([init_rule("knowledge"), {"match": "calibration. Answer", "result": "PC2 OK"}])
+TS.plan([init_rule("knowledge"), {"match": "calibration. Answer", "result": rec("PC2 OK")}])
 TS.run_until_idle(); TS.run_until_idle()
 ro = json.load(open(X.roster_path()))
 T.ok(ro["roles"]["knowledge"]["expert_session"] == EXP["knowledge"], "strict: equal score but a lost case the current expert matched -> FAIL")
 open(os.path.join(tmp, "cur.txt"), "w").write("PC1        MATCH    ok\nPC2        MISS     no\n")
 sid2 = X.make("knowledge", source="owner:7")
-TS.plan([init_rule("knowledge"), {"match": "calibration. Answer", "result": "PC1 OK\nPC2 OK"}])
+TS.plan([init_rule("knowledge"), {"match": "calibration. Answer", "result": rec("PC1 OK\nPC2 OK")}])
 TS.run_until_idle(); TS.run_until_idle()
 T.ok(json.load(open(X.roster_path()))["roles"]["knowledge"]["expert_session"] == sid2, "strict: at least as good and nothing lost -> PASS, even though the current one never passed")
 # transcript Read check: a session that did not read every file -> bad_form
@@ -136,25 +143,24 @@ T.ok(X.reviewable("A        MISS     relay line 2: verdict right; required findi
 T.ok(X.reviewable("A        MISS     relay line 2: verdict right; x\nB        MISS     relay line 3: verdict PASS (PASS); key expects BLOCK\n") == [],
      "a wrong verdict beside it: no review, the candidate fails")
 T.ok(X.reviewable("A        UNPARSED relay line 2: no verdict word found\n") == [], "an unparsed answer: no review")
+# 2026-12-13 (owner: "Fix calibration first"): a candidate with misses goes to the owner; expert-accept promotes it
 sid_c = X.make("closed", source="owner:20")
-TS.plan([init_rule("closed"), {"match": "calibration. Answer", "result": "PC1 OK\nPC2 RIGHT"},
-         {"match": "calibration review", "result": "ACCEPT PC2 | the keyed defect, in other words"}])
+TS.plan([init_rule("closed"), {"match": "calibration. Answer", "result": rec("PC1 OK\nPC2 RIGHT")}])
 for _ in range(3):
     TS.run_until_idle()
 calls = [json.loads(l) for l in open(os.environ["FAKE_PLAN"] + ".calls")]
-rv = [c for c in calls if "calibration review" in c["argv"][-1]]
-T.ok(rv and rv[-1]["argv"][rv[-1]["argv"].index("--resume") + 1] == EXP["coordinator"], "the review forks the coordinator expert, not the candidate")
+T.ok(not [c for c in calls if "calibration review" in c["argv"][-1]], "no coordinator review fork: misses go to the owner")
+T.ok(any("CALIBRATION REVIEW closed" in i["text"] and "PC2" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "owner item lists the misses")
 ro = json.load(open(X.roster_path()))
-T.ok(ro["roles"]["closed"]["expert_session"] == sid_c and "after review" in ro["roles"]["closed"]["calib_score"],
-     "all pattern misses accepted on review -> PASS, ROSTER points at the candidate (%s)" % ro["roles"]["closed"].get("calib_score"))
-sid_k = X.make("code", source="owner:21")
-TS.plan([init_rule("code"), {"match": "calibration. Answer", "result": "PC4 RIGHT"},
-         {"match": "calibration review", "result": "REJECT PC4 | names a different defect"}])
-for _ in range(3):
-    TS.run_until_idle()
+T.ok(ro["roles"]["closed"].get("expert_session") != sid_c, "under review: ROSTER unchanged")
+owner(30, "accept closed")
+_r = cli("expert-accept", "closed", "--prompt", "30")
+T.ok(_r.returncode == 0, "expert-accept bound to the role word (%s)" % (_r.stdout.decode() + _r.stderr.decode())[-400:])
 ro = json.load(open(X.roster_path()))
-T.ok(ro["roles"]["code"]["expert_session"] == EXP["code"] and any("FAILED" in i["text"] and "after review" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))),
-     "a rejected item on review -> FAIL, ROSTER unchanged")
+T.ok(ro["roles"]["closed"]["expert_session"] == sid_c and ro["roles"]["closed"]["calib_score"] == "1/2", "accepted: ROSTER points at the candidate (%s)" % ro["roles"]["closed"].get("calib_score"))
+owner(31, "recalibrate the experts")
+T.ok(cli("recalibrate", "all", "--prompt", "31").returncode in (0, 1) and any(j["kind"] == "calib_answer" and j["fields"]["candidate"] == sid_c for j in Q.jobs("closed", "pending")),
+     "recalibrate re-asks the latest candidate (no new session)")
 for s_ in ("pending", "running", "held"):
     for x in Q.jobs(None, s_):
         Q.move(x, s_, "failed", "cleanup", result={"state": "x"})
