@@ -198,3 +198,10 @@ VERDICT (theory): pass
 # BENCH2 b2_pin scored (theory, job 20261214-045233_BENCH2_score_judgement_f59e, HEAD 3f426a2)
 
 SCORED: b2_pin | no prediction names this label: P1 and the "b2_repro equals b2_pin" expectation are about b2_repro; P2, P3 and the F/step expectations are about b2_timing; contract "Done means: three pins" | exit=0; three pins set on NVIDIA_A100-PCIE-40GB (login13): cls 4.508384, lm 8.372066, dyn 23.720036 ($SCRATCH/hn_logs/node/b2_pin.log L2, L6, L10); B2 PIN DONE for all three; installed bench md5s = code_r01 | not scorable | self-pinned first measurement: the pins reproduce nothing until b2_repro; SOAP F/step and s/step on these 30-step lines are not the b2_timing readings and are not scored here
+
+----
+
+# BENCH2 b2_repro scored (theory, job 20261214-055957_BENCH2_score_judgement_b4fc, HEAD 1503dbe9)
+
+SCORED: b2_repro | P1: REPRO OK on all three at first try (85%; contract L52) | REPRO OK and B2 REPRO PASS for cls, lm, dyn; one b2_repro entry in done.txt (L276), exit=0 ($SCRATCH/hn_logs/node/b2_repro.log L4-5, L8-9, L12-13) | hit | fact-based guess, not theory
+SCORED: b2_repro | equals b2_pin to the 6 printed decimals on all three (rev 3 note above) | cls 4.508384, lm 8.372066, dyn 23.720036, each equal to its pin; pin md5s 14e2c759, 0f1637a2, ad029356 as set by b2_pin (b2_repro.log L3-4, L7-8, L11-12) | hit | same login13 GPU uuid as the pin step, so it says nothing about another GPU; the F/step, s/step and P2/P3 predictions are about b2_timing and are not scored here
