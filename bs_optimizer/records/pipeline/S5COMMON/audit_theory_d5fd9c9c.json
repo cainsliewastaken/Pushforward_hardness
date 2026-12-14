@@ -1,0 +1,36 @@
+{
+ "task": "S5COMMON",
+ "contract_md5": "d5fd9c9c6979a74acd9e94b4f712de57",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:56",
+   "problem": "Wording: an unsettled pair is a tie in decrease per flop (DERIV rev 1.9 L76), not 'equal cost within 15 %' or a measured equality. Memory per parameter does not separate D3 from D6-a (both add 0), so name what S4 carries if P1 is unsettled, or say it carries none.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:12",
+   "problem": "Wording: the BESTGAIN re-read omits that both grids were scored missed (DF1, DF2). It also omits that on these four states DF63's oracle pooled target against the fixed 0.1 at SOAP's scale reads +0.0098, +0.0014, -8.3e-5, -7.0e-5 (positive = loss goes down), so it is below the fixed gain at k = 500 and 550. Call ppool a stand-in for Theorem 4.9(5)'s target.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:39",
+   "problem": "For the code audit: the installed LABEL still says 'two cap orders (k32 vs k24)' and 'until BESTGAIN reports', both false under rev 1.5. D3's cap should use the D6 estimator (oh1.root_R at order 24).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:17",
+   "problem": "Wording: s5c_readout13_ce_s5 did not 'leave no score'; it was scored missed with nothing measured (S5COMMON_theory.md L233, cause corrected at L284).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:46",
+   "problem": "Prediction (ii) was set when D3 cost 161.44 F. The ranked costs are now within 2.4 %, so the P1/P2 sign is close to the sign of the decrease difference. Theory does not decide it; a facts-based guess for this revision is in the theory note.",
+   "must": false
+  }
+ ],
+ "job": "20261214-025937_S5COMMON_audit_9441",
+ "head": "ac982db",
+ "time": "2026-12-14T03:03:36",
+ "role": "theory"
+}
