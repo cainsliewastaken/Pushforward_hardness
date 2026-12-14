@@ -1,0 +1,94 @@
+{
+ "item": "mop_ce",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF78",
+   "values": [
+    {
+     "name": "SOAP operator arm state-mean dL_F",
+     "value": "0.001481",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:251"
+    },
+    {
+     "name": "identity dL_F",
+     "value": "0.000745729",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:252"
+    },
+    {
+     "name": "diagonal dL_F",
+     "value": "-3.86783e-05",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:254"
+    },
+    {
+     "name": "Kronecker dL_F",
+     "value": "3.67867e-05",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:256"
+    },
+    {
+     "name": "CG-4 dL_F",
+     "value": "0.000744486",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:258"
+    },
+    {
+     "name": "CG-16 dL_F",
+     "value": "0.0017896",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:260"
+    },
+    {
+     "name": "CG-64 dL_F",
+     "value": "0.00221673",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:262"
+    },
+    {
+     "name": "CG-64 per-step ratio to SOAP arm",
+     "value": "1.497",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:262"
+    },
+    {
+     "name": "CG-64 per-flop ratio to SOAP arm",
+     "value": "0.4527",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:262"
+    },
+    {
+     "name": "outcome",
+     "value": "(B) cg64",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:264"
+    },
+    {
+     "name": "MOP_SOAP_REBUILD_MAX",
+     "value": "1.7568e-05",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:266"
+    },
+    {
+     "name": "MOP_NPASS_PERFLOP",
+     "value": "0",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mop_ce.log:268"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does the CG-64 iterate (operator from 32 sequences, applied to SOAP's first moment, relative residual above 1) lower the one-step CE F loss more than SOAP's predictable operator on the state mean (ratio 1.497), above at k = 150 and 550 but unresolved at 300 and 500?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Both the source of the gain (the operator or the particular unconverged iterate) and its dependence on the state; no converged solve, no other operator-set size, seed or loss was run",
+   "opened": "A1.u1"
+  },
+  {
+   "question": "Why do the undamped diagonal and Kronecker operators built from set O fall below the identity operator (no resolved decrease; backward scale at k = 500 and 550), while their damped records lower the F loss?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Whether the cause is the 32-sequence estimate, the missing damping (null and near-zero entries) or the operator class itself; OH4 tests a diagonal model of SOAP's step, not this",
+   "opened": "A1.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-045101_A1_fact_b9de",
+ "head": "660313a",
+ "time": "2026-12-14T05:16:32",
+ "task": "A1"
+}
