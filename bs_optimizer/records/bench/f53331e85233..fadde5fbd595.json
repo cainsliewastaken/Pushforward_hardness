@@ -1,0 +1,20 @@
+{
+ "range": "f53331e85233..fadde5fbd595",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1329",
+   "problem": "With rev8 reverted, E6S's signed specs (e6s_ce, e6s_mse), which call runq.sh, are refused by the legacy check again (fail-closed, labels kept). rev8's return needs a delta review, no sys.path line the bench import scan cannot resolve, and refusal of VAR= words before runq.sh other than GATE and RUNQ_LOCK.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/tb_u2_ritz.py:74",
+   "problem": "Outside this range: the rev7 import scan refuses run_tbu2.sh because of the sys.path lines at tb_u2_ritz.py:74-75. Tb.u2's current specs do not call runq.sh, so no present run meets it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033420_NONE_bench_review_6d38",
+ "head": "fadde5f",
+ "time": "2026-12-14T03:39:15",
+ "task": "NONE"
+}
