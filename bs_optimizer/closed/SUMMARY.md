@@ -60,7 +60,7 @@ Kept by the closed role (charter §7); brought up to date on 2026-12-14 for the 
 - C1–C5 and C7 were closed too quickly and moved back to `../active/ON_HOLD_2026-11-28.md` as **on hold: inconclusive**; none met the closure standard of charter §8; OH1 has since been closed on the owner's decision (above), and the others stay on hold [OH1, OH2, OH3, OH4, OH5, OH6].
 - **OH1 v4 results (read with the OH1 closure above):** CE at seeds 5, 6, 7, the derived and fixed gain tie at the end, paired mean +0.0043 (SE 0.0163), sign changing across seeds; MSE at seeds 5, 6, paired derived minus fixed +7.029, preliminary [DF42, DF39].
 - **OH1 v4 per flop:** a reading at SOAP's flop total exists (stand-in, diagnostics charged); it makes no claim about accuracy per flop [DF56].
-- **OH2 (was C2), transport on SOAP's averaged gradient:** held until task D6 is done, whose question is the coupled stability prediction at 3 seeds; the bug fix and published SOAP are already met [OH2].
+- **OH2 (was C2), transport on SOAP's averaged gradient:** the bug fix and published SOAP are already met; missing is the coupled stability prediction tested at 3 seeds. Task D6 (one step, one seed) does not supply it, and its completion only brings the item back for review [OH2].
 - **OH3 (was C3), transport + measured gain:** the transport half as OH2; the measured-gain half is sent to BGPRIOR [OH3, OH2].
 - **OH4 (was C4), the diagonal order-1 account of SOAP:** the same validation at several states, both losses, 3 seeds, with the logs saved, standing on its own; run when a contract uses a diagonal model's prediction to choose a step [OH4].
 - **OH5 (was C5), a measured gain in place of SOAP's fixed β1:** held until BGPRIOR is done (same question), then published SOAP at 3 seeds [OH5].
