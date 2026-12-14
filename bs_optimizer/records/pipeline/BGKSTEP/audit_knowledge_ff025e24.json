@@ -1,0 +1,21 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "ff025e24dbe168dbc6b760527c52aafa",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:195",
+   "problem": "R-H0b: the Needed? block says BGPRIOR's products are not measured yet (L195) and lists alpha on F, same-sign and free-sign fits and A1/A2 within-state readings as unmeasured (L190-L193). They exist: DF82 (CE, A1 and A2 at k = 60, 100: alpha, fits, g = 0.1/0.5/1, same F and batches, same signfit.py), DF97 (MSE, A2 at k = 100), DF79 (grid at A1's CE k = 60, 100), DF105 and the MSE arm-2 replay (saved states). Fix: cite DF79, DF82, DF97, DF105 and DF88 in R-H0b and Lookups, mark those readouts as known and use them in the readout check (or state what differs), and correct L190-L195.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF82.md:11",
+   "problem": "DF82 already decides part of the CE outcome: at A2's states alpha on F is -0.556515 (SE 0.0638) at k = 60 and -1.20842 (SE 0.052) at k = 100, both resolved below 0, while condition (iv) allows at most 1 such window readout. So CE cannot read path or indeterminate (given A2 replays the logged run), only rows 1-5. The contract must say so: the CE labels now ask only which per-step row, the CE modal row 'per-step' (L134) is known in advance (theory's scoring), and the CE seed-6 indeterminate trigger cannot fire. Whether the CE labels stay worth their minutes is the active role's R-H00 call.",
+   "must": true
+  }
+ ],
+ "job": "20261214-121918_BGKSTEP_audit_e751",
+ "head": "50895f22",
+ "time": "2026-12-14T12:24:50",
+ "role": "knowledge"
+}
