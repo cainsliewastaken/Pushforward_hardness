@@ -1,0 +1,36 @@
+{
+ "task": "Tb.u4",
+ "contract_md5": "0a8661965967742404967b49acc88956",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:35",
+   "problem": "F17 is given as 3 seeds; it has two admissible seeds (5, 7; seed 6 not admissible) and its reading is labelled 'Interpretation (open)'. The deferral does not rest on it (BEST_STEP \u00a78 and item 3 suffice).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:41",
+   "problem": "Trigger T3 covers only the lr_M x aux interaction (R11); R8's own difference (the aux rate moving the end loss far more than lr_M) on another problem has no trigger.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:48",
+   "problem": "Lookups omit the open P6_aux_ce/P6_aux_mse WHY-OPEN pair (P6_theory.md L619-L628), whose test reads Tb's s_line(d_a), and closed/FOLLOWUP_2026-12-01.md row 14.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:3",
+   "problem": "'Difference 5' of records/facts/tb_ce.json exists only in the quarantined version; the committed record has three differences.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:44",
+   "problem": "The s*_{a|mu} readout has no carrier (Tb.u1's contract does not ask it), although Tb.u6's trigger T4 reads it; an OWED line would keep it from being lost.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033420_Tb.u4_audit_bce0",
+ "head": "fadde5f",
+ "time": "2026-12-14T03:41:33",
+ "role": "closed"
+}
