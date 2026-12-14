@@ -109,3 +109,37 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.m
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
 VERDICT: PASS
+
+# BGPRIOR text ca5fff76 ("rev 8", file name rev5): closed audit (closed role, dispatcher fork, job 20261214-021932_BGPRIOR_audit_da78)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 ca5fff76bafde090c5dcfc04c1f99a88 (md5sum checked)
+HEAD: af2390c
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+## RULINGS (best_step/BEST_STEP.md; those this row touches)
+- L191 "Anything about more than one step or about the final loss." Obeyed: every reading is one step at a saved state; the path question carries no theory claim.
+- L9 "The only cap is the edge of R". Obeyed: each fitted step carries the same guard, labelled "cap-set", never "inside R".
+
+## First item, R-H0c: NOT_DONE_BEFORE
+Since the section on bbc3b64b: the diff 7821a68 → ac41fb5 changes only the U CHECK pass level at const-arm states (δ_u ≤ 1e-4, ppool stays 1e-6), the wrapper's acceptance of the unchanged grid script's exit 3 for that check alone, and a Labels line. No arm, state, reading, threshold of the decision or prediction changes. No bso_BGPRIOR or bso_BGKSTEP folder in $SCRATCH/hn_logs, no bgprior line in done.txt or runq.log, BGKSTEP still 55ef2ec7, no commit under closed/ since 81603f4. closed/INDEX.md rows OH1, OH3, OH5, OH1v5, A3 and CR56 stand as before; no revive condition is met and nothing in closed/ is rerun.
+
+## The change (R-H1, R-H5, checked)
+The compared object is unchanged: u(saved g) against u_taken, as bestgain_grid.py forms it. The level is stated before any GPU run of this task, labelled a disclosed convention, resting on a CPU estimate labelled as such. The contract states what 1e-4 does not catch (g = 0.1 for w at k = 100, δ_u 3.0e-5) and sends it to code-audit trace item 11. The wrapper accepts exit 3 only with every requested json written, only the U CHECK lines failing and δ_u ≤ 1e-4; the raw lines stay in grid.log. No decision quantity reads the level.
+
+## Row
+R-H9 PASS: the contract closes and shelves nothing; C-R5/C-R6 stay held (CR56), with no path reading while they are open.
+R-H14 PASS: no directory move; the text carries new content (the pass level and the wrapper's acceptance rule).
+R-H5 PASS: no new run or product; the overlaps with BGKSTEP, OH3, OH5 and OH1v5 are stated as before.
+R-H1 PASS: a, b_dir, scale and cap stay tied to oh1.py and the grid by U CHECK and SCALE CHECK on the GPU; fits labelled order 1; no stand-in is called best.
+R-H3 PASS: order 1 is stated, the decision reads the real loss on F.
+R-H4 N/A: no published optimizer is compared.
+R-H11 PASS: seed 5, 8 batches, labelled preliminary.
+R-H0p on this row (whole contract): PASS. No option treats the cap or R as a choice; no reading is called a theory result.
+
+## Wording (non-blocking)
+W3, W4 (section on 2383dcc7) and W5 (section on bbc3b64b) are still open.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | **U CHECK pass level, by the state's saved gain_rule:**
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | No decision rule, science threshold, state, batch, seed, prediction, run command or wall figure changed.
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
+VERDICT: PASS
