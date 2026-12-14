@@ -72,3 +72,26 @@ SCORED: a4_ends | P1 (all-off max rel diff), P2 (ce0.04 max residual over G) | e
 
 ## Scoring (job 20261214-043750_A4_score_judgement_4c7d, HEAD 3f86f56)
 SCORED: a4_step | P3 (d max reldiff calls 2-11) | exit=3, "ABORT: ends has not passed ($SCRATCH/hn_logs/bso_A4/ends/provenance.txt)" (node/a4_step.log L5) | not scorable | refused before the step readout ran, so nothing is measured; P3 stands unchanged for a rerun after a4_ends has passed
+
+# A4 rev 4, theory delta audit (job 20261214-050144_A4_audit_e694, HEAD 763ab69)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md md5 ba68fee689b12dc6b542ad934c1fe3ba
+DECISION: whether a design carries SOAP-basis states across a refresh by permutation or by M∘M rotation, and whether one handling choice is a candidate cause of SOAP's MSE stalls.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | THEORY Lemma 4.5a gives the M∘M carry as the exact new-basis diagonal of an operator diagonal in the old basis
+
+VERDICT: PASS. No must finding. This section replaces the rev 3 verdict above.
+
+## What changed from rev 3 (diff of commit 9efda07), checked
+- Labels a4_smoke_r2, a4_ends_r2, a4_step_r2; a4_switch keeps its label. Commands, cells, seeds, switches, readouts and reading rule are unchanged. run_a4.sh (md5 6dbeddab) and a4_switch.py (md5 6e566dc3) are the reviewed files; they write by mode, not by label, and $SCRATCH/hn_logs/bso_A4 holds only smoke_killed_0232, so no earlier folder blocks a rerun and no result exists to read.
+- Citation: former §10.7 is now Lemma 4.5a. The contract states it correctly: exact for the diagonal of an operator diagonal in the old basis, off-diagonal parts dropped otherwise [truncation]. It is not a statement about a step's decrease or about end loss, and the contract says so. THEORY §8(a) and §6.1 are unchanged in what the contract takes from them.
+- R-H00, R-H0, R-H0p, R-H7: as in the rev 3 section. N1 (stall reading has no null arm) stands, not a must.
+
+## Non-must
+N2. Under R-H0a the word "partly" rests on Lemma 4.5a alone; the decision it informs (which handling lowers the loss more per step) is still unanswered by theory, so the measurement is needed.
+
+## Prediction (R-H8), on the new labels
+The same numbers and grounds as P1 to P3 of the rev 2 section, restated because scoring is by label. Nothing has been measured since they were written. P4 is on a4_switch, whose label is unchanged: its line in the rev 2 section stands and is not repeated. No prediction for r_x or for switches a, b, c, d, e on end loss (BEST_STEP §8; no fact on a single switch).
+
+PREDICT: a4_ends_r2 | all-off max rel diff | 0 1e-4 | A4_theory P1 (code + F1c)
+PREDICT: a4_ends_r2 | ce0.04 max residual over G | 0 0.1 | A4_theory P2 (facts + code)
+PREDICT: a4_step_r2 | d max reldiff calls 2-11 | 0 1e-6 | A4_theory P3 (code order, exact)
