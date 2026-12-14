@@ -1,0 +1,35 @@
+{
+ "range": "3095a9140ca2..5902848c456a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/run_s5c.sh:50",
+   "problem": "run_s5c.sh and s5c_readout.py:491 require the installed d6_onestep.py to be the replay's writer (3798cd92, now 96a505e7), so reusing the bso_S5C replay refuses. s5c_readout15_ce_s5 ended before the install; a rerun, or new code calling load_states on those states, needs the writer md5 pinned.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/d6_onestep.py:699",
+   "problem": "Contract rev 4.8 names the shadow draws among the sets D is disjoint from and asks for an overlap print; the code checks F, G~ and the scored batches only and prints only on failure.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/d6_onestep.py:780",
+   "problem": "ZTEST does not print the transport gain with its SE, which the theory prediction reads; it is derivable from the saved SEs of dec_a, Z^A and Z^B.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/d6_onestep.py:734",
+   "problem": "The self-projection eta* readout prints nan when u^T G u is not positive, with no INVESTIGATE under T2; no branch reads it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/d6_onestep.py:683",
+   "problem": "rev 4.6's readouts (rho_T, 'depends on T', gain medians, b09 guard) are no longer printed although rev 4.8 says all else is unchanged; the rev 4.6 run holds them and no branch reads them.",
+   "must": false
+  }
+ ],
+ "job": "20261214-111642_NONE_bench_review_484b",
+ "head": "b8c6c41e",
+ "time": "2026-12-14T11:24:11",
+ "task": "NONE"
+}
