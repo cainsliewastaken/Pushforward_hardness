@@ -548,3 +548,7 @@ M positive definite at all 4 states (95%); tr Q_C/tr Q_Σ in 0.015–0.06 (80%);
 Wording, non-blocking: the coupled maximiser M⁻¹(n + h)/c* is not among the printed records (L22 prints the per-tensor g† = b/a only); L50 still says the new mathematics is to be filed (it is in THEORY.md 4.11–4.14); "not ahead" read as "5W not ahead by 20%".
 
 Row verdict for c1c77993: pass.
+
+## Scoring of d4_smoke_cpu_r26 (theory expert fork, job 20261214-005400_D4_score_judgement_d4ba, 2026-12-14; HEAD 9dcdfb5)
+Prediction (contract rev 2.8, md5 c1c77993d0fbb6e14c9ea96851dbfaef, RUN PLAN 1): pass `SMOKE OK` with the forced cases; a pass/stop prediction, no numeric one (tiny model, numbers not usable). Read: $SCRATCH/hn_logs/node/d4_smoke_cpu_r26.log (login05, YDEV=cpu, HEAD 20fdf34, d4_onestep.py 29675253d61b7e15155e51c75a1d9915, run_d4.sh 61c7257a88069cbadffa9dd82dca58a1). Closed-form Grams worst rel 1.04e-15 (< 1e-10), n via MINRES worst rel 0.0062 (< 0.02), h against the dense G rel <= 2.06e-16, coupled jackknife against dense rel <= 1.81e-07; non-PD M at k=10 printed one INVESTIGATE line and the run went on; INVESTIGATE/nan elsewhere only in the forced logs; exit 0, SMOKE OK. R-H1b on h is not part of this scoring and stays owed before GPU time (round on rev 2.8).
+SCORED: d4_smoke_cpu_r26 | contract rev 2.8 RUN PLAN 1: SMOKE OK | SMOKE OK, rc=0 (d4_smoke_cpu_r26.log L163-L164); dense checks within bounds (L66) | held | check | code smoke on a tiny model; measures nothing
