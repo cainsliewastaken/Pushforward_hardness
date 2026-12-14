@@ -33,3 +33,28 @@ QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u2.md | N, C or R on both losses means 
 
 DECISION: which part of the previous step's scale the next design item on the carried prior changes on squared error, and whether it is the part BGPRIOR.u1 names on cross-entropy
 QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u2.md | N, C or R on both losses means one item
+
+## code review of held/BGPRIOR.u2/code_r02 (diff md5 ff6d5986b58987f2e03ed115ab0a02ec), contract cdbc12613fcd44261888fa627ec9aae6, job 20261214-114334_BGPRIOR.u2_code_review_6adc
+
+### RULINGS (BEST_STEP, as quoted in the contract; obeyed by the code?)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." No step and no statement about R in the code; G_F and Q are labelled an order-1 truncation and rho^_32 an ESTIMATE. Obeyed.
+- "Anything about more than one step or about the final loss." One previous step is read at each of two saved states. Obeyed.
+
+### Files
+bgpu2_read.py 53897928 (byte-identical to r01), run_bgpu2.sh 1e751859. The only change from r01 is line 84, the replay's inner limit 20m -> 50m. CONMD5 = the contract's md5 at HEAD. Today's md5 of soap.py, mse_s5_a1.json, BESTGAIN states k100 and k300 and align_mse/summary.json equal the pins; the two state md5s equal DF97's state_md5 (tags a1_k100, a1_k300).
+
+### Theory-to-code trace (R-H1, R-H1b)
+Read again on the staged files: per_seq_mse (mean over positions of (z - y).dz and dz1.dz2, summed over outputs); S, H0, Q, H0x, Qx, N, C, R, K from the imported read_state with that per_seq; alpha and a = -G~^+ m^- as in DF97; the checks of the contract's Verification with its tolerances, a failure exiting 8 before any table line; the reading rule X/S > 1/2 over N, C, R, K; the four PREDICT keys. All agree with the contract. The non-smoke branch was not run by the smoke; checked by reading.
+
+### Finding (must): the replay is still killed at 30 min
+The r01 finding is not fixed in effect. swarm_run.py L140 gives the whole wrapper a limit of 1.5 x the stated minutes, and the signed run record states 20 for bgpu2_replay (contract L78 "about 10 min, 20 allowed"): 1800 s, after which run_task.py kills the process group. The wrapper's 50m never applies. The same replay took 1497 s under BESTGAIN (states_mse_wrap/save.log, "RUN steps 300"); the CE arm a1 replay under BGPRIOR.u1 on login13, the present GPU node, took 728 s against 412 s under BESTGAIN (1.77 x), which would put this one near 2650 s. login13's GPU read 100 % utilisation and 37233 of 40960 MiB used at this review. States are written only at the end (bestgain_save.py L299-L309), so a kill leaves no state, the plan stops and the rerun needs a revised contract with a new label.
+No file of the code job can change this. The fix is the theory author's: state 40 min for bgpu2_replay (limit 3600 s, above the wrapper's 3000 s, still class (a)) in the run record and contract L78; the next code round then changes only CONMD5 (run_bgpu2.sh L2 and L21).
+
+### Wrapper
+As at r01: refusals precede writes; read refuses unless the replay's provenance ends BGPU2 OK with the current bestgain_save.py and oh1.py; INVESTIGATE and NONFINITE give exit 8.
+
+Verdict on code_r02: FAIL.
+CODE: FAIL
+
+DECISION: which part of the previous step's scale the next design item on the carried prior changes on squared error
+QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u2.md | N, C or R on both losses means one item
