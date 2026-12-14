@@ -495,3 +495,28 @@ QUOTE: bs_optimizer/bench/lsord_onestep.py | if rule not in U_TOL:
 2. bench/lsord_onestep.py:2: the docstring head still names the parent contract and its md5.
 
 CODE: PASS
+
+## Range 4954f7683c0a..a495bd13b12a, code expert fork, job 20261214-071433_NONE_bench_review_a71b
+Diff md5 7c8321e35366ed2642728b4a341b0b0e (recomputed, matches). Two bench commits, five new files, no existing bench file changed: a1f4abe2 (BGPRIOR.u1: bgpu1_read.py f358ec6e, run_bgpu1.sh 44bab978) and 5bde2748 (CR56.r1: cr56_trace.py fcd8494e, cr56_read.py 61bd4c35, run_cr56.sh 65c5e148). The md5s equal those reviewed in BGPRIOR.u1_code.md and CR56.r1_code.md. Contracts theory/inbox/BGPRIOR.u1.md f3d3cc96 and active/inbox/2026-12-14_CR56.r1.md fbf9934e are the ones the wrappers pin.
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u1.md | - θ_k of the new states equals the BESTGAIN state's, relative difference ≤ 1e-6 (`BGPU1_STATE_MAX`).
+QUOTE: bs_optimizer/bench/bgpu1_read.py | N, C, R, K = H0 - H0x, Q - Qx, S - H0 - Q, H0x + Qx
+QUOTE: bs_optimizer/active/inbox/2026-12-14_CR56.r1.md | - Memory rebuilt: s⁻_k + u⁻_k equals the saved `m_minus` (rotated to weight space), relative ≤ 1e-3 per state (`CR56_MEM_MAX`).
+QUOTE: bs_optimizer/bench/cr56_read.py | stop("set overlap")
+
+### Checked
+- BGPRIOR.u1: Identity 1 (S = N + C + R + K) and Identity 2 (alpha = -cS - grad.a_perp, signs against bga.State.back = -G+v and alpha_on_F), the reading rule's order and thresholds, the five Verification levels (a failure stops before any table line, NaN compares false) and the four PREDICT keys agree with the contract. The read mode requires the replay's BGPU1 OK with the current bestgain_save.py and oh1.py.
+- CR56.r1: the memory recursion and telescoped m_full, the two SE formulas, the C-R5 and C-R6 verdict rules, the four PREDICT keys, the overlap and verification stops and the trace's eta/g_ew check agree with the contract. Both reference logs hold eta and g_ew at every step used (a1 1..300, a2 1..100).
+- Refusals before any write: in both wrappers every refusal (args, loss, seed, device, gate, smoke variables, clean tree, contract, output dirs, chain, repro, pins, GPU memory) precedes wc_begin, the first mkdir.
+- Non-finite values: cr56_read finite-checks every verification and verdict number; bgpu1_read finite-checks the table's point values and its checks fail on NaN; the stdout guard exits 8 on any printed NaN, and the wrappers also exit 8 on NONFINITE or INVESTIGATE lines and do not print the OK marker.
+- Run here (login CPU): bash -n of both wrappers and a compile of the three scripts OK. No GPU path run in this fork.
+- State of the runs: bgpu1_replay exit=0 (BGPU1 OK); cr56_trace exit=KILLED (run_task: signal 15) on login13; no bgpu1_read or cr56_read line in node/done.txt yet.
+
+### Findings (none a must)
+1. bench/run_cr56.sh:42: the killed cr56_trace left bso_CR56_r1/trace_wrap (provenance and log) and an empty trace_ce/a1, so the same signed RUN line is now refused ("exists and is not an empty directory") until that partial output is moved aside. The refusal is as designed (never overwritten); the relaunch needs the move.
+2. bench/bgpu1_read.py:207 and bench/cr56_trace.py:72: makedirs precedes a later md5 refusal (align/summary.json, reference json). The wrappers pin both first; a direct call leaves only an empty folder.
+3. bench/cr56_read.py:305: C-R6 prints "contributes" where alpha_full is resolved positive on A but not on a half of A, a case the contract's two clauses do not settle (N1 of CR56.r1_code.md). All values are saved.
+4. bench/run_bgpu1.sh:70: asks 4096 MiB against the record's mem_mib 4000 (finding 2 of BGPRIOR.u1_code.md, unchanged).
+
+CODE: PASS
