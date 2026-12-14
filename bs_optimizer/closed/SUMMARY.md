@@ -18,12 +18,13 @@ Kept by the closed role (charter §7); brought up to date on 2026-12-14 for the 
 - **A3 and A6, closed on the owner's decision (prompt 64):** A3 had no why question tied to a decision; A6 was superseded because each consumer measures its own facts, though the held consumers have not necessarily done so [A3, A6].
 - **DSCOUT, G1, G2, closed on the owner's decision (prompt 66):** DSCOUT is superseded by DERIV stage S4; G1 and G2 are swarm machinery [G1].
 
-## Reviews of single open questions (2026-12-13)
+## Reviews of single open questions (2026-12-13 and 2026-12-14)
 
 - **A2:q1, reopened as task q1.r1 (seed 6 run stopped part way, open):** why published SOAP's MSE failures above rate 0.02 are abrupt and seed-dependent; A2 ended with one seed per pair and no explanation [F14, F1c, DF68].
 - **A2:q2, kept closed with revive conditions:** why MSE end loss is non-monotone in the rate; SOAP's 3-seed means are monotone on both sides of the tuned rate and no design chooses a rate [F1c, AF3].
 - **A5:q1, kept closed:** the stage-2 result holds on seeds 5 and 7 (preliminary); seed 6 is inadmissible and could not change the decision [F17].
 - **MSEgap:q2, kept closed:** the cause at k = 60 (cap or prior) is unproven and BGKSTEP already carries its test; reopen if BGKSTEP is dropped, held, closed, loses that reading or leaves it undecided [DF38].
+- **RUN.u3, kept closed with revive conditions:** where SOAP's tuned CE rate sits against the line optimum along its own run; no single multiple of the tuned rate is at the line optimum at all states of the run (preliminary, saved states), and why the end loss picks that rate stays open. It revives if a design contract takes a rate or a schedule from a reference's tuned rate or chooses one of its own over a training run, or if R15 or R8 revives, and the question then goes with that task; R15's condition has been met (below), although R15's own scope does not carry why the tuned rate sits where it does [DF75].
 - The revive conditions of these lines are in `closed/INDEX.md` [F14, F17].
 
 ## What must not be repeated
@@ -66,6 +67,8 @@ Kept by the closed role (charter §7); brought up to date on 2026-12-14 for the 
 - **OH5 (was C5), a measured gain in place of SOAP's fixed β1:** held until BGPRIOR is done (same question), then published SOAP at 3 seeds [OH5].
 - **OH6 (was C7), the derivative-of-the-gap solve of SOAP's settings:** R from the exact source zeros of BEST_STEP Theorem 3, as refined by `theory/THEORY.md §1` (formerly H1_removable_sources), with the root test as a cross-check only, a proper constrained solve, and the owner's view of where it fits in the method (the derivative of the gap: theory/THEORY.md §7) [OH6].
 - **P5, P2's information/operator split on MSE:** revived as q1.r1 (the owner's hold was not a closure); the split is not established on seed 6, and no separate P5 task is opened while q1.r1 and its follow-ups are open. P4 was merged into P7, neither held nor closed [P5, DF68].
+- **R15 (FU-K15b), why SOAP's tail steps at their one-step line optimum raised the end loss (the open part):** on hold, not a closure, nothing run for that part; its revive condition (task BGKSTEP state INSTALLED) has been met, so active writes the contract or declines it with a reason [F16, F17].
+- **LSORD.u1, why the order-2 line-scale arm ends lower per step than the order-1 jvp arm over several steps on MSE:** on hold as inconclusive; settled by the per-step pair at OH1 v2's own states, then a paired several-step chain if that does not account for the end difference; revives on a design contract that needs this cause or whose order choice depends on the several-step MSE effect; RUN.u5 asked it again with no new fact [DF49, DF69].
 - OH1v5, A1-T-rootlin and P7 are also on hold; their conditions are in `closed/INDEX.md` [OH1, P5].
 - **CR56, requests C-R5 and C-R6 (the carried prior's alignment on seen against fresh batches, and the transported prior against the carried one):** never run and not a closure; held until task BGPRIOR is DONE, because it reuses `bgprior_align` at BGPRIOR's states [CR56].
 - The closed auditor's further findings on each (calibration case CAL6) are merged into `../active/ON_HOLD_2026-11-28.md` ("Notes from the closed admin", from `../active/inbox/merged/2026-11-28_1800_closed-lead_onhold-notes.md`) [OH1, OH2, OH3, OH4, OH5, OH6].
