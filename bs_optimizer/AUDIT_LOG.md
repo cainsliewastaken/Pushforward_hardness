@@ -1229,3 +1229,11 @@ One entry per audit: `date | auditor role | item audited | verdict | rubric item
 2026-12-01 13:15 | theory (theory_admin:tm5) | gate D4 ROW | FAIL | sign:7b789817fd
 2026-12-01 13:17 | theory (theory_admin:tm5) | gate BGKSTEP R-H0a | PARTLY_ANSWERED | sign:c84176e3a0
 2026-12-01 13:17 | theory (theory_admin:tm5) | gate BGKSTEP ROW | FAIL | sign:805ad0c42b
+
+## Gate verdicts synced from committed SIGN lines (node/auditlog_sync.py)
+2026-12-14 01:35 | knowledge (knowledge_admin:k5) | gate OH1v4MSE ROW | PASS | sign:e2dc7cf9a7
+2026-12-14 01:35 | knowledge (knowledge_admin:km) | gate Tb ROW | PASS | sign:2c42ed7617
+2026-12-14 01:37 | theory (theory_admin:tm5) | gate Tb R-H0a | NOT_ANSWERED | sign:96a4470c08
+2026-12-14 01:37 | theory (theory_admin:tm5) | gate Tb ROW | PASS | sign:30da685fc0
+2026-12-14 01:41 | code (code_auditor:cam) | gate OH1v4MSE CODE | PASS | sign:2a3a421f3c
+2026-12-14 01:41 | code (code_auditor:cam) | gate Tb CODE | PASS | sign:71b2a89d2a
