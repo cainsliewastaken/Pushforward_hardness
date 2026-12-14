@@ -119,4 +119,24 @@ for tid, (st, blk, must) in EXPECT.items():
     seen = [h["to"] for h in r["history"]]
     T.ok(r["state"] == st and r["block"] == blk and all(m in seen for m in must),
          "replay %s: %s block=%s (expected %s block=%s, path has %s)" % (tid, r["state"], r["block"], st, blk, must))
+# a non-zero exit stops the plan (request c074): not DONE, the next label is refused
+_s = K.new("STP", plan=["sa", "sb"]); _s["state"] = "INSTALLED"
+for e in ("notice", "running", "ran"):
+    K.apply(_s, {"ev": e, "label": "sa"})
+_s["exits"] = {"sa": "3"}
+for e in ("scored", "recorded", "fact", "followed"):
+    K.apply(_s, {"ev": e, "label": "sa"})
+try:
+    K.apply(_s, {"ev": "notice", "label": "sb"}); _ref = False
+except K.Illegal:
+    _ref = True
+T.ok(_s.get("stopped") == "sa" and _s["state"] != "DONE" and _ref and "plan stopped at sa" in _s.get("next", ""),
+     "exit 3 stops the plan: %s stopped=%s next refused=%s" % (_s["state"], _s.get("stopped"), _ref))
+_s2 = K.new("STQ", plan=["qa"]); _s2["state"] = "INSTALLED"
+for e in ("notice", "running", "ran"):
+    K.apply(_s2, {"ev": e, "label": "qa"})
+_s2["exits"] = {"qa": "0"}
+for e in ("scored", "recorded", "fact", "followed"):
+    K.apply(_s2, {"ev": e, "label": "qa"})
+T.ok(_s2["state"] == "DONE", "exit 0 plan reaches DONE (%s)" % _s2["state"])
 sys.exit(T.done())

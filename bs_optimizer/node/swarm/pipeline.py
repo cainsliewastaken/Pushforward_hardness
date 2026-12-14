@@ -191,6 +191,7 @@ def _contract(t, rec, job):
         return
     if md5 != prev:     # holds placed until the next text (coordinator, 2026-12-14) end with it
         t["blocked_on"] = [b for b in t.get("blocked_on") or [] if not str(b).startswith("until revise:")]
+        t.pop("stopped", None)       # a new text answers the stop
         t["run_requires"] = [r for r in t.get("run_requires") or [] if not r.get("hold")]
     t.update(contract=rec["contract"], plan=[r["label"] for r in rec["runs"]], run_specs={r["label"]: r for r in rec["runs"]},
              no_run=(rec.get("no_run") or None) if not rec["runs"] else None)
@@ -296,6 +297,16 @@ def revise_job(t):
                           "musts": json.dumps(sorted(f["id"] for f in musts))}, write=[t["contract"]])
 
 
+def stopped_job(t):
+    lab = t["stopped"]
+    why = ("run %s exited %s (done.txt; its log $SCRATCH/hn_logs/node/%s.log), so the plan stops there (SWARM_SETUP L20): "
+           "find the cause in the log, then either revise the contract (fix it; the rerun takes a new label, and later "
+           "labels keep their order) or end the task with a no_run naming the saved output that answers it"
+           % (lab, (t.get("exits") or {}).get(lab), lab))
+    return Q.make(author(t), "revise", task=t["id"], source="records:stopped:%s:%s" % (t["id"], lab),
+                  fields={"target": t["contract"], "md5": t["md5"], "block": why, "musts": "[]"}, write=[t["contract"]])
+
+
 def runs_job(t):
     """Revise job for a contract with no run specs: the author adds them (no must findings to answer)."""
     why = ("the contract has no run specs in the record: add each run's label, the exact command run in "
@@ -338,6 +349,9 @@ def rows(out, by_src):
         if st == "DONE" and t.get("merge_pending") and "records:merge:%s:%s" % (tid, t["merge_pending"]) not in by_src:
             out.append(("theory", "PIPE-merge-%s" % tid, "task %s: signed derivation %s not merged into THEORY.md" % (tid, t["contract"]),
                         t.get("contract") or "-"))
+        if st == "RUNNING" and t.get("stopped") and "records:stopped:%s:%s" % (tid, t["stopped"]) not in by_src:
+            out.append((author(t), "PIPE-stopped-%s" % tid, "task %s: plan stopped at %s (exit %s)" % (
+                tid, t["stopped"], (t.get("exits") or {}).get(t["stopped"])), t["contract"]))
         if st not in PIPE_STATES or t.get("blocked_on"):
             continue
         if not t.get("contract") or not t.get("md5"):
@@ -383,6 +397,9 @@ def job_for_debt(did):
                     K.save(t)
                     return run_job(t, label)
         return None
+    if did.startswith("PIPE-stopped-"):
+        t = K.load(did[len("PIPE-stopped-"):])
+        return stopped_job(t) if t and t.get("stopped") else None
     if did.startswith("PIPE-runs-"):
         t = K.load(did[len("PIPE-runs-"):])
         return runs_job(t) if t and t.get("md5") else None
@@ -702,6 +719,8 @@ def run_gate(t, label):
         st = t["runs"].get(prev)
         if st is None or K.RUN_STATES.index(st) < K.RUN_STATES.index("FACT"):
             p.append("earlier run %s has no fact yet (%s)" % (prev, st))
+        elif str((t.get("exits") or {}).get(prev, "0")) != "0":
+            p.append("earlier run %s exited %s: the plan stops there (revise or close)" % (prev, t["exits"][prev]))
     for rq in t.get("run_requires") or []:
         if rq.get("labels") and label not in rq["labels"]:
             continue                    # a hold of named labels only (2026-12-14, D1: d1_ehat_r27 alone)

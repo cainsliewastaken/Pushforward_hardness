@@ -122,6 +122,9 @@ def src_after_run(s, seen):
         try:
             import tasks as K
             t = K.load(task)
+            if t:                    # the exit, read by the plan rule (a non-zero exit stops the plan; request c074)
+                t.setdefault("exits", {})[label] = m.group(2)[5:] if m.group(2).startswith("exit=") else "DID_NOT_RUN"
+                K.save(t)
             if t and t["runs"].get(label) == "RUNNING":
                 K.apply(t, {"ev": "ran", "label": label, "src": src})
                 K.save(t)

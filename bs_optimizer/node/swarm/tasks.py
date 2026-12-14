@@ -192,6 +192,8 @@ def _apply(t, ev):
             for prev in plan[:plan.index(lab)] if lab in plan else []:
                 if RUN_STATES.index(t["runs"].get(prev, "NOTICED")) < RUN_STATES.index("FACT"):
                     raise Illegal("run %s refused: earlier run %s lacks its FACT (step 15)" % (lab, prev))
+                if str((t.get("exits") or {}).get(prev, "0")) != "0":
+                    raise Illegal("run %s refused: earlier run %s exited %s; the plan stops there" % (lab, prev, t["exits"][prev]))
         else:
             if cur is None or RUN_STATES.index(want) != RUN_STATES.index(cur) + 1:
                 raise Illegal("run %s: %s -> %s" % (lab, cur, want))
@@ -199,8 +201,13 @@ def _apply(t, ev):
         if t["state"] != "RUNNING":
             _to(t, "RUNNING", ev, "run %s %s" % (lab, want))
         plan = t["plan"] or list(t["runs"])
-        if all(t["runs"].get(l) == "FOLLOWED" for l in plan):
-            _to(t, "DONE", ev, "every run of the plan FOLLOWED")
+        if want == "FOLLOWED" and str((t.get("exits") or {}).get(lab, "0")) != "0":
+            # 2026-12-14 (request c074, SWARM_SETUP L20): a planned label starts only after earlier ones exited 0, so a
+            # non-zero exit stops the plan; the task is not DONE, its author revises (fix, new label) or closes it
+            t["stopped"] = lab
+            t["next"] = "plan stopped at %s (exit %s): revise the contract (fix, new label) or close" % (lab, t["exits"][lab])
+        elif all(t["runs"].get(l) == "FOLLOWED" for l in plan) and not t.get("stopped"):
+            _to(t, "DONE", ev, "every run of the plan FOLLOWED with exit 0")
         return
     if e == "hold":
         if not TRIGGER_RE.match(ev.get("trigger", "")):

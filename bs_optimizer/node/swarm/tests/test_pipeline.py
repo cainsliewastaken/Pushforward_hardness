@@ -323,6 +323,15 @@ _nr = K.new("NRX"); _nr.update(state="DRAFTED", kind="experiment", contract="bs_
 _o = []; P.rows(_o, set())
 T.ok(any(r[1].startswith("PIPE-audit-NRX-") for r in _o) and not any(r[1] == "PIPE-runs-NRX" for r in _o), "no_run contract goes to audit (%s)" % [r[1] for r in _o if "NRX" in r[1]])
 K.load("NRX"); _nr["state"] = "CLOSED"; K.save(_nr)
+# a stopped plan: run_gate refuses the next label and the author gets one revise job (request c074)
+_sp = K.new("SPX"); _sp.update(state="RUNNING", kind="experiment", contract="bs_optimizer/active/inbox/PCP.md", md5=P.file_md5("bs_optimizer/active/inbox/PCP.md"),
+                               run_specs={"spa": dict(RA, label="spa"), "spb": dict(RA, label="spb")}, plan=["spa", "spb"],
+                               runs={"spa": "FOLLOWED"}, exits={"spa": "3"}, stopped="spa", blocked_on=[]); K.save(_sp)
+_o = []; P.rows(_o, set())
+_sj = P.job_for_debt("PIPE-stopped-SPX")
+T.ok(any("exited 3" in x for x in P.run_gate(K.load("SPX"), "spb")) and any(r[1] == "PIPE-stopped-SPX" for r in _o)
+     and _sj and _sj["kind"] == "revise" and _sj["source"] == "records:stopped:SPX:spa", "stopped plan: gate refuses spb, one revise job")
+_sp = K.load("SPX"); _sp["state"] = "CLOSED"; K.save(_sp)
 # BENCH.f3 (b): only GATE= / RUNQ_LOCK= before runq.sh
 _ok = dict(RA, label="rq_a", command="GATE=X ./runq.sh rq_a env YDEV=cuda ./run.sh")
 _bad = dict(RA, label="rq_b", command="YDEV=cuda GATE=X ./runq.sh rq_b ./run.sh")
