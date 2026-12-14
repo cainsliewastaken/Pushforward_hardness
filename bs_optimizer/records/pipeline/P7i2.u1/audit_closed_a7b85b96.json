@@ -1,0 +1,27 @@
+{
+ "task": "P7i2.u1",
+ "contract_md5": "a7b85b961340d2978b1e80986986e43f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u1.md:69",
+   "problem": "R-H5 and R-H0b (two contracts needing one product share one run): this repeats bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md (md5 141fe614, drafted first), with the same quantity, state, lags, saved u_6 and gbar_6, and direct projection, under its own script and GPU label. Needed? and Lookups do not name it, and line 7 says P7i2.u2 may use this projector although u2 is drafted on m1's script. Fix: withdraw u1 (no code round or launch) and keep m1. m1 takes over, or says why not: the G_{k-L} state check through lambda_max, the CG correction solve, the emb/pos translation direction, and the statement that no value of e-hat maps to 'may reuse'.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u1.md:69",
+   "problem": "Wording: Lookups omit DF27, DF40 (same state, unconverged, undamped), DF66 (alternating rounds converge slowly; remedy a direct projection) and the direct projectors already available (bench/e9r_rounds.py class Limit; theory/inbox/q1.r1.u3.md). Carry to m1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u1.md:45",
+   "problem": "Wording: state what P7 does if L = 5 or 10 is unresolved and P7i2 still reaches DONE, which fires P7's revive condition in closed/INDEX.md (L = 10 stays the interim fallback, not derived). Carry to m1.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-040927_P7i2.u1_audit_b5fd",
+ "head": "1d9f8dd",
+ "time": "2026-12-14T04:11:06",
+ "role": "closed"
+}
