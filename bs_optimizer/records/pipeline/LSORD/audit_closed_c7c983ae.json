@@ -1,0 +1,11 @@
+{
+ "task": "LSORD",
+ "contract_md5": "c7c983ae36f933b828d5663ffb94d30a",
+ "verdict": "pass",
+ "findings": [],
+ "question": "",
+ "job": "20261214-062932_LSORD_audit_83e3",
+ "head": "647587f1",
+ "time": "2026-12-14T06:34:12",
+ "role": "closed"
+}
