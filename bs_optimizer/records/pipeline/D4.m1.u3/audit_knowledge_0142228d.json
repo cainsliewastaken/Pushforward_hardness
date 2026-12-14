@@ -1,0 +1,31 @@
+{
+ "task": "D4.m1.u3",
+ "contract_md5": "0142228d4531dd24865795839e23028e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u3.md:28",
+   "problem": "The uncorrected g is solved with Sigma-hat over all 64 batches (bench/d4_onestep.py L1228, L1236), not 63; 63 is the leave-one-out count of DF63's stepped A3 arm. No reading changes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u3.md:61",
+   "problem": "The medians quoted in this section (0.2421/0.2240, 0.0928/0.0665) are of the pooled gain g*_I, not of the coupled gains the A3 arm steps (0.2862/0.2296 at k=150, 0.9968/0.6896 at k=550, uncorrected first). The fact entry should use the coupled ones.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u3.md:97",
+   "problem": "Lookups name run folders and md5s but no producing commits; the fact entry takes them from DF63 and its ASSETS rows and from DF98 (e7e4cd21).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u3.md:23",
+   "problem": "The identity of S5COMMON's set F with DF63's set A rests on the equal seed (31021) and TF32 off; the S5COMMON log prints no token hash for F.",
+   "must": false
+  }
+ ],
+ "job": "20261214-111928_D4.m1.u3_audit_0994",
+ "head": "213ae5d0",
+ "time": "2026-12-14T11:42:21",
+ "role": "knowledge"
+}
