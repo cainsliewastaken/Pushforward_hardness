@@ -1,0 +1,41 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "625a40c1f654fcacd4c25d5a29de418f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:178",
+   "problem": "M1 (R-H0b answer / R-H5): the claim that no within-state reading at the arms' own states between t=10 and 100 exists beyond msegap_B's is false. DF1 holds J(0.1), J(g-hat), J(1) and J(g-hat) minus J(0.1) at CE arm-1 (= A2) states k=60 and 100 on the contract's batches and F; DF2 holds the same at MSE arm-1 k=100; the states are saved. Fix: cite DF1, DF2 and the states, name the shared points, and use the existing values as a check where state, batches and F coincide. No arm changes. Same finding as knowledge.1.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:56",
+   "problem": "M2 (R-H1): the selection-to-F gap is xsep loss change minus F loss change at g-dagger, read as 'resolved > 0' (L69). A decrease is negative, so an optimistic xsep gives a negative gap, condition (iv) passes however large the selection bias is, and the bias can be read as a path effect. Fix: define the gap as F loss change minus xsep loss change. Same finding as theory's M6 (theory.1).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:181",
+   "problem": "Wording: Needed? and Lookups (L181, L203) do not name OH5 (on hold), whose recorded revive question (why the derived gain wins one step but loses over the runs) this task half answers. Name it and say OH5 is not settled here.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:203",
+   "problem": "Wording: cite the per-step pooled-gain trajectories already run on CE (DF42 arm 3, DF46) as rules different from A3.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:13",
+   "problem": "Wording: the title and L13 call g-hat and the greedy g-dagger the 'per-step best gain' (both are stand-ins); and the CE lead from step 10 is given without saying the two arms tie at step 600 (DF42), so the CE several-step question covers the first 100 steps only.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:12",
+   "problem": "Wording: cite DF35 for the trajectory numbers in place of request line ranges.",
+   "must": false
+  }
+ ],
+ "job": "20261213-232335_BGKSTEP_audit_43e9",
+ "head": "afd90ff",
+ "time": "2026-12-14T00:29:57",
+ "role": "closed"
+}
