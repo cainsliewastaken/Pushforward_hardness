@@ -1,0 +1,46 @@
+{
+ "task": "q1.r1.u3.m1.u1.m1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.u1.m1.md",
+ "decision": {
+  "next": "which link the next why on the layer-0 q,k concentration studies: the loss's reaction to the attention weights (value/output side), the softmax passage (row sharpness), or the score-to-weight map (query/key activations and W_q, W_k growth)",
+  "precision": "an exact identity split of the odds into three factors; a factor carries at a call if its log ratio is more than half that of the odds, at calls 22, 52, 97; 1 seed, preliminary",
+  "effort": "small",
+  "effort_why": "one new measure-only script, 190 single-batch forward and backward passes, a few minutes on a login-node GPU, unbilled, no training run",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 14,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/records/scores/q1r1u3m1u1_s6_cpu.json:15",
+    "bs_optimizer/knowledge/facts/DF101.md:25"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3m1u1m1_s6_gpu",
+   "command": "env YLOSS=mse YSEED=6 YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u q1r1u3m1u1m1_qk.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --parent /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1u1/s6 --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1u1m1/s6",
+   "minutes": 3,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-124738_q1.r1.u3.m1.u1.m1_draft_0434",
+ "head": "a0f2c201",
+ "time": "2026-12-14T13:00:09",
+ "role": "active"
+}
