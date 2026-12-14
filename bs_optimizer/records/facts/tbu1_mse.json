@@ -1,0 +1,65 @@
+{
+ "item": "tbu1_mse",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF85",
+   "values": [
+    {
+     "name": "s1gn_d_k150",
+     "value": 0.546538,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_mse.log:79"
+    },
+    {
+     "name": "s1gn_a_k150",
+     "value": 0.6301,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_mse.log:80"
+    },
+    {
+     "name": "s1gn_mu_k150",
+     "value": 1.5593,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_mse.log:81"
+    },
+    {
+     "name": "gain2_k150",
+     "value": 0.0238873,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_mse.log:82"
+    },
+    {
+     "name": "s1gn_d_k500",
+     "value": 0.551036,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_mse.log:83"
+    },
+    {
+     "name": "s1gn_a_k500",
+     "value": 0.608035,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_mse.log:84"
+    },
+    {
+     "name": "s1gn_mu_k500",
+     "value": 1.49521,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_mse.log:85"
+    },
+    {
+     "name": "gain2_k500",
+     "value": 0.0484415,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_mse.log:86"
+    }
+   ]
+  }
+ ],
+ "differences": [
+  {
+   "question": "Why the MF3 rates, tuned on end loss, leave Muon's aux part longer and its Muon part shorter than their one-step line optima (MSE, states 150 and 500). This run shows the optima are the order-1 slope/curvature ones, not why the tuned rates sit off them.",
+   "cover": "partial",
+   "task": "Tb.u1.u1",
+   "uncovered": "Tb.u1.u1 asks only whether the level, the Muon\u2013SOAP difference and its fall need a measurement or change a design's scale rule. The link from the one-step optima to the end-loss-tuned rates per group stays deferred under R8 (REQUESTED, with revive triggers).",
+   "opened": "Tb.u1.u1.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-055533_Tb.u1_fact_7368",
+ "head": "c449d114",
+ "time": "2026-12-14T06:34:05",
+ "task": "Tb.u1"
+}
