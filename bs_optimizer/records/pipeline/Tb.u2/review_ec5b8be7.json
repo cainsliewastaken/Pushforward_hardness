@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u2",
+ "diff_md5": "ec5b8be7294a10eaa3cec97828bb0ea8",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/Tb.u2/code_r01/run_tbu2.sh:28",
+   "problem": "No run can start. L28-L29 require a runq.sh launch (wc_check_runq, label read from the runq lock) and the run specs use './runq.sh tb_u2_<x> ./run_tbu2.sh', but runq.sh's gate_check.py:811 refuses a task id with a dot (read-only call: \"bad gate id 'Tb.u2'\", exit 77). Running the wrapper directly under run_task.py is refused by wc_check_runq. Fix as bench/run_d4.sh does: no runq lock requirement, take the label from an argument or YOUT (run_task.py holds the lane lock and runs check_repro). The run spec commands in the contract record (theory role) must drop './runq.sh <label>' to match; do not edit runq.sh or gate_check.py.",
+   "must": true
+  },
+  {
+   "source": "held/Tb.u2/code_r01/tb_u2_ritz.py:322",
+   "problem": "The C3 decision string includes the smallest saved k, so two groups that both decide (i) with different k print 'C3: mixed'; the contract's 'mixed' means (i) against (ii). Per-group lines are correct.",
+   "must": false
+  },
+  {
+   "source": "held/Tb.u2/code_r01/tb_u2_ritz.py:196",
+   "problem": "No snapshot is saved at the iteration where CG stops (stepgap.cg saves one): the last iterate's values are lost, and a stop before k=32 leaves snapshots empty, so read's max() raises.",
+   "must": false
+  }
+ ],
+ "job": "20261214-024707_Tb.u2_code_review_1d54",
+ "head": "aa1b8c0",
+ "time": "2026-12-14T02:51:46",
+ "role": "code"
+}
