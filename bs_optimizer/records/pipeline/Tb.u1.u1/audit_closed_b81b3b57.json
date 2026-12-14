@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u1.u1",
+ "contract_md5": "b81b3b57d66947a06aa315fd524f749c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:60",
+   "problem": "The note does not say that parts (1) and (2), the answer that no decision reads the fall, and trigger T1 are already Tb.u5's (theory/THEORY.md Proposition 5.12b). 'Tried before' omits A5 (its data source; contract v2 already reads that the line-optimal rate falls), R15 (on hold) and Tb.u7, and A5:q1 and R15 are nearer closed rows than A3.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:34",
+   "problem": "The tabled A and C are parabola-fit quantities (A = 2D/level, C = 2D/level^2, so A/C equals the level on every row by construction), not the -g.w and w'Hw of line 26. They should be headed 'fitted slope' and 'fitted curvature'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:17",
+   "problem": "The stated precision is a factor 1.5 between the changes of slope and curvature. The fitted ratios are 1.35, 1.37 and 1.77 for seeds 5, 6 and 7, so two of three seeds fall short. No decision reads the sentence; record it with these ratios.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:34",
+   "problem": "A recompute from the three files gives check 1.08 (note: 1.09, seed 5, steps 205-295), C 0.0317 (0.0318, seed 5, 405-495) and |w| 1.74 (1.75, seed 7, 505-595).",
+   "must": false
+  }
+ ],
+ "job": "20261214-050144_Tb.u1.u1_audit_760b",
+ "head": "763ab69",
+ "time": "2026-12-14T05:07:04",
+ "role": "closed"
+}
