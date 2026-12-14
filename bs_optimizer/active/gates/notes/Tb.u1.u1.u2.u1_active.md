@@ -25,3 +25,26 @@ Findings
 Verdict: BLOCK (finding 1). The decision "neither: no run" is sound and does not change with the fix.
 
 QUOTE: bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md | is not a difference that one step's loss resolves at the 5 % level
+
+## Active audit, job 20261214-120833_Tb.u1.u1.u2.u1_audit_9827 (md5 54ae6c6362b52f857c735ebc97768a24, HEAD b131b43b)
+
+RULINGS (best_step/BEST_STEP.md, verbatim): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (L21) "Anything about more than one step or about the final loss." (L191)
+
+Row
+R-H00: PASS. The decision (run, change of a scale rule, or neither) is named; arithmetic on saved output; no run.
+- R-H0a-c: PASS. The cites now match THEORY.md L724 (Proposition 5.12c), L732, L733; DF102 L18, L25-L26 as before.
+- R-H5: PASS. R-H6: PASS (the 5 % is Tb.u1's bar, disclosed). R-H8, R-H10, R-H13: N/A (no run). R-H14: PASS. R-S3: PASS.
+
+Checked (login node, CPU, stdout only; nothing changed)
+- Diff ebd8b8bb to 0bc1eb27: line cites, reading 3 and the Done means sentence. The other readings and the table are unchanged, so last audit's recompute of them stands.
+- My finding 1 (MUST, md5 5e78c616) is fixed: reading 3 and Done means say a value in 0.54-0.93 is within 5 % at both CE states and that near 1 costs about 6 % at CE 500, in order-1 units.
+- Recomputed: ranges 0.543-1.434 (CE 150) and -0.149-0.934 (CE 500). Aux re-optimised, Muon at 0.565: 4.5 % (150), 0.5 % (500) below D*. One multiplier for BOTH parts at 0.565: 18.3 % below D* at CE 150; the best such (0.425) is 8.4 % below. So the range holds for the Muon part with the aux part re-optimised, not for one scale on the whole step.
+
+Findings (none must)
+1. Reading 3 (L44) says "a common multiplier there" and gives "the CE 500 common multiplier, 0.565", DF102's term for one scale on both parts. Read that way the sentence is false at CE 150 (above). The Done means sentence says "common Muon multiplier" and "aux part re-optimised", and the Reading rule keeps "no one-scale conclusion on CE", so the intended sense is recoverable. The THEORY.md and knowledge records should write "one Muon-part value used at both states, the aux part re-optimised at each; not one scale for both parts".
+2. Still open from last audit: reading 1's "below 0" has no error (on F about 1.2 and 1.5 se below 0; below 1/2 is clear), and reading 4's SEs can be computed from the saved per-sequence losses (dec(d) - dec(d_mu) at 500: -5.4e-4 se 3.7e-4).
+3. Still open: Reading rule "with the flat range stated" rests on the reporting bar, not on a theory statement.
+
+Verdict: PASS. The decision "neither: no run" is sound.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md | Both records carry reading 3 in these words
