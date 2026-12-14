@@ -1,0 +1,22 @@
+{
+ "task": "D4MSE",
+ "contract_md5": "e874aed5744d1fb83df47206db159cff",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:54",
+   "problem": "THEORY.md \u00a75.14(d)2 (merged bb998bf) names the memory gain target as the maximiser of Theorem 4.13(2) and the pooled g*_I as a stand-in. The Decision block and this outcome bullet make the pooled target the design's default without citing that or calling it a stand-in.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:3",
+   "problem": "C-R7 is still marked OWED (closed/TRIGGERS_2026-12-01.md L179) and this task carries only its MSE, SOAP-operator part. The active role's follow-up entry for C-R7 should say that the G\u0303 = G and diagonal Adam readings remain owed.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-020138_D4MSE_audit_f5e7",
+ "head": "813782e",
+ "time": "2026-12-14T02:03:56",
+ "role": "closed"
+}
