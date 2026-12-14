@@ -95,3 +95,6 @@ The same numbers and grounds as P1 to P3 of the rev 2 section, restated because 
 PREDICT: a4_ends_r2 | all-off max rel diff | 0 1e-4 | A4_theory P1 (code + F1c)
 PREDICT: a4_ends_r2 | ce0.04 max residual over G | 0 0.1 | A4_theory P2 (facts + code)
 PREDICT: a4_step_r2 | d max reldiff calls 2-11 | 0 1e-6 | A4_theory P3 (code order, exact)
+
+## Scoring (job 20261214-071645_A4_score_judgement_691d, HEAD ea6cf5f5)
+SCORED: a4_smoke_r2 | contract L71 RUN line; no PREDICT line names this label (P1–P3 are on a4_ends_r2 and a4_step_r2, P4 on a4_switch) | exit=0, "A4 SMOKE OK" (node/a4_smoke_r2.log L120; md5 30bb5135) | not scorable | a CPU smoke of the harness (24 calls, F of 64 sequences) measures none of the predicted keys' runs; its pass markers (L9, L11, L58, L66, L68, L115) are code checks, and no number from it scores or revises P1–P4, which stand unchanged
