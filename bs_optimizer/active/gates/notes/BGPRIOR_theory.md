@@ -189,3 +189,7 @@ FOLLOW-UP: FU-3ca30d370e -> answered: 378b6dc
 FOLLOW-UP: FU-d28709cab9 -> answered: 378b6dc
 FOLLOW-UP: FU-6cb27f22ed -> answered: 378b6dc
 FOLLOW-UP: FU-5b74c264ef -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up of the rev 4 row's code-round traces (theory fork, job 20261213-160440_BGPRIOR_followup_faef, HEAD c3a3c9e)
+L176 names the theory R-H1b trace due at BGPRIOR's code round (L147–L155 incl. item 9; cap2 on the combined direction; M8's U/SCALE CHECK at MSE arm 2). It is carried by the open ASSIGNMENTS.json item E11 (theory R-H1b traces at code rounds; items D6, D4, BGPRIOR, D3, D1; one theory fork per code round).
+FOLLOW-UP: FU-4ee619eec6 -> assignment E11 BGPRIOR (theory R-H1b trace at BGPRIOR's code round: L147–L155 incl. item 9, cap2 on the combined direction, M8's U/SCALE CHECK at MSE arm 2)
