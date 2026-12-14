@@ -1,0 +1,45 @@
+{
+ "task": "P7i2",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_P7i2.md",
+ "decision": {
+  "next": "What theory/THEORY.md \u00a75.14(e) carries for the row 'value of an operator lag L', and so whether P7 comes off hold; from this task the row stays [open] and the \u00ea(L) reading passes to P7i2.m1.",
+  "precision": "\u00ea(L) to \u00b10.05 absolute at L = 5 and 10",
+  "effort": "small",
+  "effort_why": "No further run or code under P7i2: the saved legs decide its pre-registered rule (unresolved), and P7i2.m1 already takes the direct-projection reading from the saved vectors.",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:173",
+    "bs_optimizer/theory/THEORY.md:765"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF5.md:8",
+    "bs_optimizer/knowledge/facts/DF72.md:1"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:27"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_P7i2/solve_k400_t6/out/results.json",
+ "wording_only": false,
+ "answers": [],
+ "job": "20261214-045745_P7i2_revise_df19",
+ "head": "d4094b4",
+ "time": "2026-12-14T05:03:54",
+ "role": "active"
+}
