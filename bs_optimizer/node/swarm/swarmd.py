@@ -444,7 +444,7 @@ def post_job_diff(job, others_write):
 
 
 def _owner_written_by_code():
-    return {"QUEUE.jsonl", "OWNER_LOG.jsonl", "used.jsonl", "sessions.json"}
+    return {"QUEUE.jsonl", "OWNER_LOG.jsonl", "used.jsonl", "sessions.json", "yes.jsonl"}   # yes.jsonl: swarm answer / yes
 
 
 def read_result(job):
