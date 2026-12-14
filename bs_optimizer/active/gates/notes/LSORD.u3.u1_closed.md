@@ -35,3 +35,42 @@ R-H0p on this row: PASS. No order is called the best step, the cap is not called
 R-H0c: NOT_TRIED
 ROW: FAIL
 VERDICT: BLOCK
+
+# LSORD.u3.u1: closed audit, revision (closed dispatcher fork, job 20261214-112528_LSORD.u3.u1_audit_7f1a, 2026-12-14)
+
+HEAD: b75f25be (job); f289379f at the time of writing
+CONTRACT: bs_optimizer/theory/inbox/LSORD.u3.u1.md contract_md5=6947d8649b2248171ff4ab00a0942cf3 (verified)
+Read: the whole contract and its diff 96b981d1 to e9cdd015; the closed note on 501a79f6 and the active note on it; closed/INDEX.md (OH1, LSORD.u1, RUN.u3, Tb rows) and the OH1 lines of closed/SUMMARY.md at f289379f; the LSORD rows of knowledge/INDEX.md and ASSETS.md; THEORY "Scope of 5.13 over several steps" and the RUN.u5 bullet. No run, no GPU.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: order 2 is named a truncation of the scale rule.
+L191 (§8): "Anything about more than one step or about the final loss." Obeyed: every several-step reading is called a measurement.
+
+## First item: R-H0c, already tried?
+PASS. Unchanged from the first audit: no closed or held item settles the CE several-step or end-loss effect of the order. OH1 (closed by the owner, this task only; closed/INDEX.md L16) produced the runs and drew no order conclusion; LSORD.u1 (on hold, with RUN.u5 under it) is the MSE cause; DF54's grid has no order-1 line arm. No new closed or held line since bears on it. Nothing is rerun.
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.u1.md | - Tried before: OH1, closed (`closed/INDEX.md` L16); LSORD.u1, on hold (`closed/INDEX.md` L37)
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.u1.md | So arm 3 minus arm 1 is not an order-2 minus order-1 line effect
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.u1.md | **State of the cause.** This task closes the reading.
+
+## Findings
+M1 of the first audit is met: `## Lookups` is present with theory, facts with labels, assets reused (none produced), tried before with what differs, and movement history.
+
+Not blocking:
+W1 (carried). "R-H0c closed: TRIED" means the arm pair was run (OH1), not that the question was settled.
+W2 (carried). The settle condition names only the paired several-step chain. LSORD.u1's starts with the per-step pair at OH1 v2's own states; DF95's pair is at OH1 v4's states, a stand-in. The closed/INDEX.md line carries both, per-step first: the chain reads the order effect, and it alone does not say why arm 3 minus arm 1 has its values ((a), (b)).
+W3. The THEORY.md line pointers in Needed? and Lookups are a few lines off at HEAD (Scope of 5.13 is L743, RUN.u5 L746); the names identify the statements.
+W4. The cause goes to closed/INDEX.md and closed/SUMMARY.md as on hold, inconclusive, in the commit that changes the task's state (the contract's OWED line).
+
+## Row
+R-H9 PASS: nothing is closed as research; the cause is held as inconclusive with what would settle it (W2).
+R-H14 PASS: a new task from DF95's difference 1; no return to a directory.
+R-H5 PASS: Lookups present; the task is not a repeat.
+R-H1 PASS: arm 1 and arm 3 are what the text says; the difference is not called an order effect.
+R-H3 PASS: orders are named (1 and 2), as truncations.
+R-H4 N/A: no published-optimizer value enters the decision.
+R-H11 PASS: 3 seeds, one run per cell, CE, labelled preliminary.
+R-H0p on the whole contract: PASS. No order is called the best step, the cap is not called R, no reference is a bar, no end loss revises the order rule.
+R-H0c: NOT_TRIED
+ROW: PASS
+VERDICT: PASS
