@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1",
+ "contract_md5": "17ff9e6805583e6c26cec321ea5071df",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:14",
+   "problem": "'whether A4's v switches bear on the stall' does not follow from O_v, which is none of A4's switches; A4 reads this itself from its stall runs and is missing from 'Tried before' (line 62). Drop the clause and add A4 with what differs.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:30",
+   "problem": "The reading takes u1's corners for unscored states, but line 51 and the RUN order put the reading before q1r1u1_s5_gpu and its output folder is never written over. If seed 5 ends at the 65 min limit, losing calls 77 and 37 makes its pairs indeterminate; in that case run the reading after q1r1u1_s5_gpu.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:67",
+   "problem": "The revive conditions of the two declined knowledge requests are recorded only in this task contract.",
+   "must": false
+  }
+ ],
+ "job": "20261214-051509_q1.r1_audit_059e",
+ "head": "19aa451a",
+ "time": "2026-12-14T05:18:37",
+ "role": "closed"
+}
