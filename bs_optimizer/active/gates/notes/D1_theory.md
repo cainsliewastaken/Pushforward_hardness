@@ -541,3 +541,45 @@ Rule (1): (u) 37%, (c) 32%, (a) 8%, (b-mem) 18%, (b-op) 5%.
 VERDICT: PASS
 DECISION: whether a Muon-direction design derives its scale by O4
 QUOTE: bs_optimizer/theory/THEORY.md | A contract that still prints a $10^{-4}$ floor prints it as "[placeholder, no measured basis]" beside a verdict without the floor
+
+## Rev 2.7 with run specs, theory audit (theory expert fork, job 20261213-232437_D1_audit_3964)
+HEAD: a7868f7
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md
+contract_md5: 44052316d1a90c49f785e0e27568ba36 (checked)
+
+Delta against the version of my last section (41ee190f): the RUN PLAN (L109-L120) and its CHANGES entry (L195-L196). L1-L108 are unchanged.
+
+### RULINGS (BEST_STEP.md; obeyed?)
+- L9 "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: the cap is the labelled estimate of R's edge; every order-1 object is named a stand-in or truncation.
+- L22 "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step." The block solves project onto range(G_mu); the kernel is at theta_k, a truncation. D1's objects are never called the best step.
+- L23 "The metric is the expected loss on all the data." Set F is a stand-in for it.
+- L191 "Anything about more than one step or about the final loss." Obeyed: one step only.
+
+### R-H0p on the whole contract: PASS
+In BEST_STEP terms: rule (1) reads where the line optimum along Muon's step lies against s = 1, and which order-1 scale of the Phi_1 truncation recovers it; rule (2) reads the fraction of the order-1 block decrease each operator keeps from its own memory. Both are one-step readings of named stand-ins at saved states. Neither is a claim about d* or about R. No cap option, no bar, no estimate called R, no end-loss reading. The new run specs add labels, commands, times and memory, and no option or reading.
+
+### Row
+- R-H0 PASS: Decision and Needed? blocks present.
+- R-H0a PARTLY_ANSWERED: Theorems 2.4 and 2.5 give the order-1 scale and kept fraction for a given (g, G); the real-loss line optimum along Muon, c^2_op and the polar map are not given.
+- R-H00 PASS: the decision, the precision (factor 2; eta to 10%) and the effort are named.
+- R-H1 PASS. R-H1b PASS on the contract text: the run specs compute no theory quantity. The trace of the TF32 set (code_r01) stands; the code round that installs it and pins this md5 is the code role's, and it returns to theory if a theory quantity's code path changes.
+- R-H2, R-H2a PASS: unchanged; the floor wording below.
+- R-H2b N/A for the new labels (none has run); the two d1_repro misses stay scored and routed.
+- R-H3 PASS: unchanged.
+- R-H6 PASS: the added numbers (minutes, MiB) are run settings, not theory constants.
+- R-H7 PASS: d1_scale and d1_ehat still require a passed d1_repro by the same d1_scale.py md5 (bench/run_d1.sh), and the plan orders d1_repro_r27 first.
+- R-H8 PASS: the d1_repro prediction is assigned to d1_repro_r27. The rule (1) numbers in my section for 41ee190f carry to this md5 unchanged: (u) 37%, (c) 32%, (a) 8%, (b-mem) 18%, (b-op) 5%.
+- R-H11 PASS. R-H14 PASS: new labels, no move.
+
+### Wording (none blocks; carried from the 41ee190f section, still not applied)
+1. L27: the 1e-4 nat floor is no longer a default (theory/THEORY.md section 8(d)); label it "[placeholder, no measured basis]" and print the verdict without it. No branch changes.
+2. Stop markers: on this bench a non-finite loss comes from the arithmetic at every scale (theory/THEORY.md Theorem 6.1 item 5); label it a bug.
+3. eta*_B and eta*_m are self-projection stand-ins with m^Mu unprojected (theory/THEORY.md section 2.8).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | Question, arms, rules (1)–(2), predictions and cost unchanged.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | No reading attributes the end-loss gap (L191; at most a facts-based account).
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
+
+VERDICT: PASS
