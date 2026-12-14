@@ -1,0 +1,18 @@
+{
+ "run": "d4mse_repro_s5",
+ "predictions": [
+  {
+   "id": "P3",
+   "quantity": "replay held-out loss equal to F1c's logged value at k = 150, 300, 500, 550 (number of states equal)",
+   "predicted": "4/4 (90%)",
+   "measured": "4/4 equal (46.33623886, 21.04294968, 16.50803375, 16.00613785); D4 REPRO OK",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_repro_s5.log:25",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-043750_D4MSE_score_judgement_3461",
+ "head": "3f86f56",
+ "time": "2026-12-14T04:40:58",
+ "task": "D4MSE"
+}
