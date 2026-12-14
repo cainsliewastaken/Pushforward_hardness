@@ -40,11 +40,15 @@ open(os.path.join(R, "bs_optimizer/knowledge/inbox/2026-12-01_req_R10_x.md") if 
 os.makedirs(os.path.join(R, "bs_optimizer/knowledge/inbox"), exist_ok=True)
 open(os.path.join(R, "bs_optimizer/knowledge/inbox/2026-12-01_req_R10_x.md"), "w").write("r")
 open(os.path.join(R, "bs_optimizer/knowledge/inbox/2026-12-01_req_R11_x.md"), "w").write("r")
-open(os.path.join(R, "bs_optimizer/knowledge/SUMMARY.md"), "w").write("- R11 cover: COVERED by F3\n"); _env.commit("d21")
+open(os.path.join(R, "bs_optimizer/knowledge/inbox/2026-12-01_req_R12_x.md"), "w").write("r")
+open(os.path.join(R, "bs_optimizer/knowledge/inbox/2026-12-01_req_R13_x.md"), "w").write("r")
+# R11: id before the marker; R12: id after the marker (fix 2f9a946); R13: id on a bullet with no marker, still debt
+open(os.path.join(R, "bs_optimizer/knowledge/SUMMARY.md"), "w").write("- R11 cover: COVERED by F3\n- x REQUESTED: a (R12)\n- R13 open, nothing filed yet\n"); _env.commit("d21")
 s = ids(); T.ok("D21-R10" in s and "D21-R11" not in s, "D21 HIT / NON-HIT")
+T.ok("D21-R12" not in s and "D21-R13" in s, "D21 id after the marker counts (R12); id without a marker is still debt (R13)")
 # D23
-C.write_json(C.p("out", "j1.json"), {"result": "REQUEST R12 to theory and REQUEST R11 to knowledge"})
-s = ids(); T.ok("D23-R12" in s and "D23-R11" not in s, "D23 HIT / NON-HIT")
+C.write_json(C.p("out", "j1.json"), {"result": "REQUEST R14 to theory and REQUEST R11 to knowledge"})
+s = ids(); T.ok("D23-R14" in s and "D23-R11" not in s, "D23 HIT / NON-HIT")
 # D24
 open(os.path.join(R, "bs_optimizer/active/gates/notes/H_closed.md"), "w").write("x\nHOLD: waiting for data\nend\n\nHOLD: waiting for b\nTRIGGER: file a exists\nnot needed now; the revision holding it is on hold\n"); _env.commit("d24")
 s = ids(); T.ok("D24-H_closed-L2" in s and "D24-H_closed-L5" not in s and "D24-H_closed-L7" not in s,
