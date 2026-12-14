@@ -85,6 +85,7 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 - Tb.u6 (`tbu6_ce`, CE, 1 seed, one step, preliminary): over 64 fresh batches Muon's aux part at s = 1 raises the F loss after the Muon part at state 150 (mean 1.869968e-02, SE 1.700e-03, share 1.0000; pool batch 2.816835e-02) and is indeterminate at state 500 (3.817989e-04, SE 3.371e-04, share 0.6094) [DF84].
 - Full size, MSE (`tb_mse`, 1 seed, preliminary): at states 150 and 500 Muon's s = 1 step lowers the F loss (dec(d) 2.129844e-01, 1.415395e-02) but is longer than the line optimum of the whole step (s_line 0.4808, 0.5014) and of its aux part (0.6077, 0.6899) and shorter than that of its Muon part (1.656, 1.391); the parts are not additive; the restricted rays converged; scale-removed fractions 0.0939 (μ) and 0.1103 (a) at state 500; outcome (c) [DF71].
 - Tb.u1 (`tbu1_mse`, MSE, 1 seed, one step, preliminary): the line optima of Muon's step and of each part are the order-1 Gauss–Newton ones; a two-scale step gains W/dec 0.0238873 and 0.0484415 at states 150 and 500, outcome B (one scale) [DF85].
+- Tb.u2 (`tb_u2_ce64`, CE, state 150, N = 64, 1 seed, preliminary): the block-restricted order-1 solves are unconverged at 1000 iterations but their decrease changes only 0.114 (μ), 0.071 (a) from 500 to 1000, so more CG iterations is the reading; removing CE's output weighting does not account for where the Muon group's decrease sits (h 1.047), and is mixed for the aux group (h 8.64) [DF86].
 
 ## Own-trajectory end losses (OH1 v4)
 
