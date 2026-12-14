@@ -1,0 +1,31 @@
+{
+ "task": "D1",
+ "contract_md5": "41ee190f68f8c6aa795a3842546ca5af",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:66",
+   "problem": "Needed? block is stale: it says no \u03b7*, s_A or c\u00b2 was measured along Muon and that Tb has not run; DF28 (Tb smoke, smoke size, unresolved) is a reading along Muon's step and is not cited.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF10.md:20",
+   "problem": "DF10 (with DF6, DF9) is not cited: along SOAP the same self-memory \u03b7*_B is cap-set and raises the F loss; a training-stage contract opened by branch (a) must answer this as well as F17.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md:10",
+   "problem": "The '+0.48\u20130.72\u00d7 SOAP per step' figure is a cost line and is not labelled as cost; the 'MF3 L210' citation points at a file since split.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/KG1.md:4",
+   "problem": "The contract's resolvability floor of 1e-4 nat, cited to KG1, is a convention and not a measured spread; it is not labelled so.",
+   "must": false
+  }
+ ],
+ "job": "20261213-204308_D1_audit_83ad",
+ "head": "3db1f43",
+ "time": "2026-12-13T23:26:48",
+ "role": "knowledge"
+}
