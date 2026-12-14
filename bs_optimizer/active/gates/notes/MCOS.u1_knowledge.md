@@ -41,3 +41,38 @@ QUOTE: bs_optimizer/knowledge/facts/DF81.md | (1) Why the noise share rises alon
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
 VERDICT: BLOCK (M1)
+
+## Round 2: revised note (knowledge role, dispatcher fork, job 20261214-063457_MCOS.u1_audit_5d66)
+CONTRACT: bs_optimizer/theory/inbox/MCOS.u1.md md5 7b6e97a70d3a35b8d03c25058d8d333a
+HEAD: 9c0084cb (job) / 197422d4 (read)
+DECISION: does this task call for a measurement or a design change of its own, apart from MCOS.m1?
+
+RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+§8 (not proved): "Anything about more than one step or about the final loss." Obeyed: the cause along the trajectory stays [open] and the decay is not ruled out.
+
+First item, R-H0b: PARTLY_MEASURED. The split is measured and archived (DF81); its cause is not. No run is asked and none is remade. The same question is MCOS.m1's (records/facts/mcos_ce.json difference 1); DF81 is cited.
+
+M1 of round 1: met. The limit now uses the saved jackknife SE of S.
+- Recomputed from bso_MCOS/ce/results.json (md5 cf4f5dce), k = 105 to 585: sd(a) 0.0327, 0.0297, 0.0310, 0.0576, 0.0698, 0.0894; (a - 0.1)/sd(a) -2.45, -2.35, -2.61, 0.43, 2.01, 4.29; 2 sd(a)/|1-a| 0.067, 0.061, 0.063, 0.132, 0.184, 0.347. They match the note's table and percentages.
+- With MCOS.m1's SE of a added in quadrature, k = 545 and 585 give 1.87 and 3.58: as written.
+- "S has no recorded SE" (MCOS.m1 L44) is indeed wrong: node/mcos_ce.log EST lines carry it.
+
+Row
+R-H0b+: N/A (no design estimate).
+R-H2: PASS. The added sd is labelled first order, with its truncation.
+R-H11: PASS. 1 seed, CE, one trajectory, labelled preliminary.
+R-H12: PASS. The numbers trace to the named log, results.json and, through DF81, to bench/mcos.py and HEAD c46dfa9c.
+R-H14: PASS. No move back; a revision of the first pass.
+R-H15: PASS. No new optimizer difference; the knowledge/SUMMARY.md L124 bullet (REQUESTED R20) stays.
+R-S1: PASS.
+R-S2: PASS. The late readings are stated at their resolution.
+
+Wording (non-blocking)
+W1. The lag's relative sd counts the noise of m only, not the SE of S in (1-a)^2 S (3 to 8 per cent); no reading changes.
+
+QUOTE: bs_optimizer/theory/inbox/MCOS.u1.md | The saved jackknife SE of $S$ gives it.
+QUOTE: bs_optimizer/theory/inbox/MCOS.u1.md | is away from zero at $k=585$, marginal at 545 (about 2 sd) and not resolved from zero at 500.
+QUOTE: bs_optimizer/knowledge/facts/DF81.md | (1) Why the noise share rises along the trajectory.
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+VERDICT: PASS
