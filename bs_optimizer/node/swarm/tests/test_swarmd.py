@@ -270,13 +270,15 @@ T.ok(len(open(os.environ["FAKE_PLAN"] + ".calls").read().split("\n")) == n0, "sc
 T.ok(not D.fork_allowed(jr), "fork_allowed refuses a scripted kind")
 Q.move(Q.jobs("coordinator", "pending")[0], "pending", "failed", "cleanup", result={"state": "x"}) if Q.jobs("coordinator", "pending") else None
 # 12. routing: outbound request -> job for the named role; owner_question -> owner queue
-ob = '```outbound\n[{"kind": "request", "role": "code", "item": "R1", "target": "bs_optimizer/active/inbox/r1.md", "text": "check X"}, {"kind": "owner_question", "text": "may we?"}]\n```'
+ob = '```outbound\n[{"kind": "request", "role": "code", "item": "R1", "target": "bs_optimizer/active/inbox/r1.md", "text": "check X"}, {"kind": "owner_question", "text": "may we?"}, {"kind": "owed", "role": "theory", "item": "O1", "target": "bs_optimizer/theory/o1.md", "text": "owed Y"}]\n```'
 plan([{"match": "Housekeeping ro", "write": {"bs_optimizer/knowledge/ro.md": "x\n"}, "result": "done\n" + ob}])
 jro = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/ro.md"], item="ro")
 run_until_idle(6)
 cj = [j for s in ("pending", "running", "done", "failed", "held") for j in Q.jobs("code", s) if j["source"] == "outbound:%s" % jro["id"]]
 T.ok(len(cj) == 1 and cj[0]["kind"] == "followup" and cj[0]["fields"]["quote"] == "check X", "outbound request routed as a code job")
 T.ok(any("may we?" in it["text"] for it in C.read_jsonl(C.p("owner/QUEUE.jsonl"))), "owner_question routed to the owner queue")
+tj = [j for s_ in ("pending", "running", "done", "failed", "held") for j in Q.jobs("theory", s_) if j["source"] == "outbound:%s" % jro["id"]]
+T.ok(len(tj) == 1 and tj[0]["kind"] == "followup" and tj[0]["fields"].get("quote") == "owed Y", "owed item for a non-knowledge role: a follow-up with its text (%s)" % [(j["kind"], j["fields"].get("quote")) for j in tj])
 # 13. request-like prose without outbound: no longer a keyword rejection
 plan([{"match": "Housekeeping rq", "write": {"bs_optimizer/knowledge/rq.md": "x\n"}, "result": "Please run the check."}])
 jrq = mk("knowledge", "housekeeping", ["bs_optimizer/knowledge/rq.md"], item="rq")

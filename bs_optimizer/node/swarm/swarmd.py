@@ -790,6 +790,8 @@ def route(job, text):
             C.owner_item("owner_question", "%s (from %s): %s" % (it.get("task", job["task"]), job["id"], it["text"][:300]), job["id"] + it["text"][:40])
             continue
         role = it.get("role") or default_role or job["role"]
+        if kind == "fact" and role != "knowledge":   # 2026-12-14: an 'owed' item for the coordinator became a knowledge
+            kind = "followup"                         # fact template with its text dropped; it is a request to that role
         if role not in C.ROLES:
             C.alarm("swarmd", "outbound item with unknown role %r from %s" % (role, job["id"]))
             continue
