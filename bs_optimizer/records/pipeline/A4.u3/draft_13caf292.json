@@ -1,0 +1,53 @@
+{
+ "task": "A4.u3",
+ "contract": "bs_optimizer/theory/inbox/A4.u3.md",
+ "decision": {
+  "next": "whether one handling choice (a-f) is named as what removes published SOAP's stall at these runs, so q1.r1 treats it as a factor of the stall and a squared-error design in SOAP's basis states it as a design choice, or whether nothing changes",
+  "precision": "per run, whether x accounts for at least half of the variant-minus-published gap both added to published and dropped from the variant, with the spread under rounding-size perturbations below half the gap",
+  "effort": "small",
+  "effort_why": "one short script importing a4_switch and one wrapper; 44 runs of 600 steps, under 20 min of unbilled login-GPU time",
+  "at": 19
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 25,
+   "cites": [
+    "best_step/BEST_STEP.md:191",
+    "bs_optimizer/theory/THEORY.md:939"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 26,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF107.md:17",
+    "bs_optimizer/knowledge/facts/DF107.md:23",
+    "bs_optimizer/knowledge/facts/F14.md:9"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 27,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32",
+    "bs_optimizer/closed/INDEX.md:15"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "a4u3_stall",
+   "command": "YDEV=cuda bash run_a4u3.sh",
+   "minutes": 20,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-121749_A4.u3_draft_aa4f",
+ "head": "f660c081",
+ "time": "2026-12-14T12:40:57",
+ "role": "theory"
+}
