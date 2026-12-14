@@ -1,0 +1,22 @@
+{
+ "task": "D1",
+ "dir": "held/D1/code_r01/",
+ "install": [
+  {
+   "file": "bso.py",
+   "to": "bs_optimizer/bench/bso.py"
+  },
+  {
+   "file": "d1_scale.py",
+   "to": "bs_optimizer/bench/d1_scale.py"
+  },
+  {
+   "file": "run_d1.sh",
+   "to": "bs_optimizer/bench/run_d1.sh"
+  }
+ ],
+ "job": "20261214-002353_D1_code_cb1d",
+ "head": "b55bf52",
+ "time": "2026-12-14T00:29:04",
+ "role": "code"
+}
