@@ -19,3 +19,5 @@ Run: `$SCRATCH/hn_logs/bso_BESTGAIN/grid_mse/` (2b86be8). Scored: missed (both d
 - Per-batch scale sign (from `knowledge/inbox/merged/2026-12-07_1800_main_theory-merge-facts.md`, merged 2026-12-08) (theory MEMORY_GAIN §11.2 scope note): mixed at 0/22 and 0/19 gains (k = 100, 300; no negative scale in 176 and 152 cells). Cap-set cells 81/176 (k = 100), 0/152 (k = 300).
 
 Records (contracts, submissions and runs this fact was taken from): `2026-12-07_1800_main_theory-merge-facts.md`
+
+COVER-CHECKED: bestgain_grid_mse | active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | covers: the prior m⁻ setting the sign of the derived-minus-fixed gain difference at shared MSE states, by BGPRIOR (unsigned draft, audit blocks open; not yet run) | uncovered: the arms' own-memory MSE sign turn past k = 100 | REQUESTED: active/inbox/2026-12-01_1250_knowledge-admin-km3_R-S2-requests-R14-R16.md
