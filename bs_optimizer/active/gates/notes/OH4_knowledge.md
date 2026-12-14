@@ -34,3 +34,32 @@ W4. THEORY.md:286 was Theorem 3.7 item 2 at the draft HEAD 069a4600; at HEAD tha
 
 QUOTE: bs_optimizer/theory/inbox/OH4.md | F7 and F9's ηpλ readings are diagonal-model quantities: read them as lower bounds in the sense of D3, not as stability margins.
 QUOTE: bs_optimizer/knowledge/facts/F9.md | (noise-inflated)
+
+# OH4 re-audit, knowledge role (job 20261214-060100_OH4_audit_3b60)
+
+HEAD: fd2693a6 (job 023ae250). Contract: bs_optimizer/theory/inbox/OH4.md contract_md5=b6b14eadd2375ed558d3382d34008310 (md5sum checked). Diff read against the audited c97bbae1 (commit 2d137c4a -> 33ad2527). VERDICT: PASS.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: Phi_G, Phi_D labelled order-1 truncations; D3 a frozen recursion model, a design guard.
+L191 (§8): "Anything about more than one step or about the final loss." Obeyed: D3 is not a statement about training.
+
+## First item: R-H0b - PARTLY_MEASURED
+F6, F7, F9, DF1, DF2 and DF78 as in the first audit. New since then: DF79-DF82 (INDEX lines read); none reads a diagonal model in SOAP's basis, predicted against measured. No planned ASSETS row makes d.Gd / d.Dd at other states. The contract's "not measured" holds.
+
+## ROW
+- R-H0p: PASS. Only a design rule is decided; the diagonal account is neither adopted nor refuted.
+- R-H0b+: N/A (no estimate, no run).
+- R-H2: PASS. M1 of the first audit is met: D3's inequality is kept to the exact diagonal of G_Q, F9's 4-reading sampled maxima are said to bound the coupled value in neither direction (facts/F9.md L1, L4), F7 is dropped from that sentence, and no fact is relabelled. Table lines facts/F6.md L8-L10 unchanged and correct.
+- R-H11: PASS. F6 labelled one state, one seed, preliminary; the decision rests on D2.
+- R-H12: PASS (the fact states commit not recorded; contract says log not saved).
+- R-H14: PASS (held item stays held).
+- R-H15: PASS. No new optimizer difference; the knowledge/SUMMARY.md gap stays unanswered and the OH4 held row stays.
+- R-S1: PASS. R-S2: PASS ("nothing guarantees it, not that it fails").
+
+## Warnings (not must)
+W1 (stands). Lookups omit DF78 (knowledge/facts/DF78.md L12, L32: weight-coordinate diagonal of G_O used as an operator direction, measured one step, not a predicting model in SOAP's basis); it neither settles OH4 nor changes D1-D3. The revive settlement can reuse its states (DF8).
+W2 (stands). L38 describes the current bench/xmodel.py ("32 batches"); F7 (same script and state) records 4 sampled-output readings and F6's run commit is not recorded.
+W3. knowledge/SUMMARY.md keeps "COVERED: OH4" for why the diagonal model fails; once this derivation task is DONE that cover names the held direction, not an open task (node/FORMAT.md "COVERED: <open task id>"). Knowledge's page to keep; no change to the contract needed.
+
+QUOTE: bs_optimizer/theory/inbox/OH4.md | so those values bound the coupled one in neither direction and are not stability margins
+QUOTE: bs_optimizer/theory/inbox/OH4.md | No knowledge fact is relabelled.
