@@ -1,0 +1,13 @@
+{
+ "item": "oh1v4mse_a2_s7",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "600-step arm timed out at 2779 s (exit 124) with no mse_s7_a2.json and no step line; only the 20-step smoke ran, so nothing was measured at seed 7",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-043626_OH1v4MSE_fact_2f58",
+ "head": "2a92138",
+ "time": "2026-12-14T04:40:58",
+ "task": "OH1v4MSE"
+}
