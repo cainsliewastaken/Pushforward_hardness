@@ -89,3 +89,7 @@ VERDICT: PASS
 ## Outcome of run a4_smoke (knowledge, HEAD 99a474b, job 20261214-024141_A4_fact_3c5c)
 
 NOT-A-RESULT: a4_smoke | refused before the harness ran: exit=3, ABORT because $SCRATCH/hn_logs/bso_A4/smoke already existed and was not empty (node/a4_smoke.log L2; node/done.txt L225); nothing was measured and no product was made. The files in that folder are from the earlier launch of the same label that the old launcher timeout killed (swarm/runs_unstarted.jsonl L3, not a result); they are a CPU smoke and are not archived.
+
+## Outcome of run a4_ends (knowledge, HEAD 8524404, job 20261214-030719_A4_fact_4036)
+
+NOT-A-RESULT: a4_ends | refused before any arm ran: exit=3, ABORT "smoke has not passed" (node/a4_ends.log L5; node/done.txt, run of 2026-12-14T03:06:24); nothing was measured and no product was made. The repro check it ran first (REPRO OK 1.3642) is the standing check, not a result.
