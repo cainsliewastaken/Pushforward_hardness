@@ -80,3 +80,7 @@ DECISION: the memory gain target of the next derived design on squared error: po
 VERDICT: PASS
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## d4mse_smoke_cpu outcome (knowledge, job 20261214-030507_D4MSE_fact_34fe)
+
+NOT-A-RESULT: d4mse_smoke_cpu | CPU code smoke on a tiny model (states 10, 20; SMOKE OK, rc=0; SCORED check in D4MSE_theory.md): it checks wrappers, dense-matrix identities and refusals, its gains and Phi_1 lines are not readings, and it left no reusable product
