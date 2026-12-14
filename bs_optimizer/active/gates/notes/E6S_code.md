@@ -50,3 +50,20 @@ Outside this diff, must be fixed before E6S is launched again: both signed E6S c
 The commit is not on branch bs-optimizer at this HEAD; the gate change takes effect only once merged.
 
 GATE-REV8: PASS
+
+## gate_check rev9 delta review (code role, job 20261214-034057_E6S_followup_a6c0, HEAD 6d37c9d)
+
+Reviewed: 7c3226e (branch swarm-cost-fix), `git diff e625c04 7c3226e -- bs_optimizer/bench/gate_check.py` (6 added lines, nothing removed). e625c04's gate_check.py is blob 7ebbf68, the same as f441e5f, which GATE-REV8 passed. On bs-optimizer the file is still rev7 (blob 42870ff).
+Tests: throwaway clones in $SCRATCH/hn_logs/held/review/rev9_e2e_226098/ (login node, CPU, no GPU work; only the REPO line patched); logs eq2.jsonl, t9.log, r8.log, r8b.log; scripts in scripts/.
+
+(1) Import scan. The added lines skip MACH_BENCH basenames in import_state. The only .py among them at the top of bench/ is gate_check.py, so only its lines leave the scan. It stays bound: runq.sh same_as_head and repro() committed(). No bench .py imports it. rev7 has no sys.path line, so no env name or refusal that rev7 produced is lost. A bad sys.path line in a committed non-machinery bench file is still refused under rev9 (t9.log).
+(2) Prefix rule. It is inside pipeline_check, adds a refusal only, and check() does not use it. E6S e6s_ce opens with the signed command, with no prefix, with GATE=, and with GATE= plus RUNQ_LOCK=; refused: YDEV=, env, 'bash -p', 'cd . &&', XGATE=, an extra argument (t9.log). Of the signed run specs that call runq.sh exactly once in the task records today, none is newly refused.
+Legacy, rev7 against rev9, each installed and committed in its own clone: 215 of 215 cases gave the same exit code, stdout and stderr (hashes and clone paths normalised): --repro, --task-start, every legacy RUN line of the active notes (112), and an unknown label per gate (eq2.jsonl). No legacy check loosens.
+Control: rev8 installed the same way refuses 77 of those 112 RUN-line cases on 'gate_check.py:1355 sys.path line not recognised'; rev9 names that line in none (r8b.log). The OH1v4MSE cases, a3_s5 among them, open under rev9 as under rev7.
+
+Findings, none a must:
+1. The rev8 review's legacy comparison (255 of 255 identical) could not see this defect, and I passed it: its driver ran the new code with the old bench/gate_check.py still on disk, and import_state reads the disk file. A gate_check change must be tested installed and committed in a clone. This is a code-role escape, for a FAILURES entry.
+2. GATE-REV8 findings 1 to 4 (pipeline path binding, blocked_on, unreadable done.txt) are unchanged by rev9.
+7c3226e is not on bs-optimizer at this HEAD; it takes effect only once installed.
+
+GATE-REV9: PASS 7c3226e
