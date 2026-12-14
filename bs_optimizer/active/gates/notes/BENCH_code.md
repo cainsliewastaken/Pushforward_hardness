@@ -98,3 +98,21 @@ QUOTE: bs_optimizer/bench/gate_check.py | # rev7: a quote of a file since moved 
 3. Outside this range: the tr Q_C / tr Q_Sigma must finding (range f0220de..63dc84) is task BENCH.f1; this range does not touch d4_onestep.py.
 
 CODE: PASS
+
+## Range c3deff7b734a..3bcf0246105d, code expert fork, job 20261214-021932_NONE_bench_review_697b
+Diff md5 27289e376827513739f1a0d1239713e6 (recomputed, matches). One code commit: 93dbb87 (E6S code_r01 install), three new files (e6s.py, run_e6s.sh, test_e6s.py), no existing bench file changed. The installed files are byte-identical to held/E6S/code_r01, signed in E6S_code.md. Contract: E6S rev 2, md5 ed29e98c258df0f1132a7683829880f4 (recomputed, matches the pin). Login node, CPU: the installed test_e6s.py, 'E6S TESTS OK', exit 0. No GPU run.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E6S.md | **Stop condition:** the per-state table of r, R_W and s' in the three metrics with their SEs
+
+### Checked
+- Contract: the seven states and md5s, sets and seeds, the metrics M, P~, I and M on half the G set, N, S0, Sm, R_W, s', both jackknives, the lower bound below 2 SE, the four reading rules, the b* and per-tensor records and the saved per-batch and per-chunk terms are all in the code. No training step.
+- Refusals before any write: every wc_refuse and wc_check in run_e6s.sh precedes wc_begin, the first mkdir or write. e6s.py refuses a wrong mode, seed or batch size and an existing result file before it makes its output folder.
+- Non-finite: check_finite covers the nu check, every term and every statistic of each state and stops with INVESTIGATE (exit 8); the result JSON is written with allow_nan=False.
+- Keys: the printed E6SKEY lines match the keys of the PREDICT lines in E6S_theory.md. The CPU wrapper smoke (wrap_smoke_r01, mse, same e6s.py md5) ends 'E6S SMOKE OK', PROVENANCE UNCHANGED.
+
+### Findings (none blocking)
+1. e6s.py loaded state (torch.load in main): lambda and u_taken get no finite check. A NaN in lambda makes pinv_of return zeros for that tensor without a stop, and max(urel, nan) drops a NaN from the u record. The states are md5-pinned and the save run checked u, so this is not expected to be reachable. Add check_finite on the loaded tensors at the next code change.
+2. run_e6s.sh: only E6S_SMOKE is refused on a gated run. A stray YT, YV, YD, YTEMP or YNOISE would change the teacher; on the GPU the nu check would be what catches it, and the provenance file lists env Y*.
+3. e6s.py prints 'E6S OK' into its log, which the wrapper copies to stdout before wc_end. On PROVENANCE CHANGED the output shows 'E6S OK' although the wrapper exits 5; the exit code and the PROVENANCE line are what count.
+
+CODE: PASS
