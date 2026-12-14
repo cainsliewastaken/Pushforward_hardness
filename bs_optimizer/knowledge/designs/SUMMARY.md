@@ -73,10 +73,11 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 
 - The installed 6-round E9 projection is up to 0.0108678 from its limit on D1's right-hand sides (SOAP's m at CE θ_150), with e_12/e_6 = 0.754, so the remedy is a direct projection, not more rounds (1 seed, two states, preliminary) [DF66].
 
-## Published Muon's step split by group (Tb, smoke only)
+## Published Muon's step split by group (Tb; full size on CE, smoke on MSE)
 
 - Smoke at state 150, CE (smoke sizes; not a T-b measurement), scored held: Muon's s = 1 step raised the smoke-F loss as an overshoot of a downhill direction (s = 1 is about 1.94 times d's line optimum; unresolved at smoke size), not an uphill direction and not the uphill-prior finding of DF1; share_μ and interaction/dec are ratios over a denominator that crosses zero and carry no meaning; both restricted rays were unconverged (residual 0.166 / 0.171); replay exact, NONFINITE 0; theory's gaps G1–G3 went to active [DF28].
 - Smoke at state 150, MSE (smoke sizes; not a T-b measurement; not yet scored): Muon's s = 1 step lowers the smoke-F loss (dec(d) 0.2268) but is longer than its line optimum (s_line 0.5822), the aux part likewise (0.5469) and the Muon part shorter (1.601); both restricted rays converged and are cap-set [DF65].
+- Full size, CE (`tb_ce`, 1 seed, preliminary): at states 150 and 500 Muon's s = 1 step is longer than the line optimum of the whole step (s_line 0.3522, 0.5287) and of its aux part (0.3625, 0.7202) and shorter than that of its Muon part (1.343, 1.25); at 150 it raises the F loss (dec(d) -1.502938e-02, sd 0.00186); the two parts are not additive; all four restricted rays are unconverged and cap-set; outcome (c), provisional until `tb_ce_k300` [DF70].
 
 ## Own-trajectory end losses (OH1 v4)
 
