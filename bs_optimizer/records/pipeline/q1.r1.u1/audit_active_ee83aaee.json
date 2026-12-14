@@ -1,0 +1,32 @@
+{
+ "task": "q1.r1.u1",
+ "contract_md5": "ee83aaeef65a8fe04559ae69f325e30c",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:35",
+   "problem": "R-H0p: 'only h_P accounts -> the design's first target is P' reads a remainder as the operator, though L24 says h_P holds the two states and their two P together. Logged seed 6 call 22 (1 seed, preliminary): h_P = -0.517 = delta d (-5.040) minus delta(d-b) (-4.523), so SOAP's P is nearer the order-1 reference at the failing state. Fix: name no first target when only h_P accounts, or name P only under a stated pass rule on delta(d-b); make L9 match.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:41",
+   "problem": "R-H8/R-H0b: P2 and PREDICT ninfo_s6 in [0,3] cannot miss. h_info - da1/2 is positive at calls 52 and 97 (+0.607, +0.796) on values the run reuses, so information passes at most 3 of 5 whatever the SEs; scale passes at most 2. Fix: drop P2 and its PREDICT line, and state under 'Already read' that neither information nor scale can account at seed 6.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:33",
+   "problem": "R-H00: the reading rule gives one verdict per seed pair (four pairs: seed 6, seed 7, two of seed 5) but the decision is one part to replace first; no rule combines pairs or breaks ties between several accounting parts. Fix: state the combination and tie rule before the run.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:36",
+   "problem": "DF68: at calls 22, 37, 52 every scored point is outside the order-24 root-test estimate of R [truncation: finite K], and a design stays in R. State that a named part is conditional at states where its line optima are estimated outside R.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-031146_q1.r1.u1_audit_0870",
+ "head": "bb4cce6",
+ "time": "2026-12-14T03:17:07",
+ "role": "active"
+}
