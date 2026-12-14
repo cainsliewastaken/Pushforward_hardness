@@ -206,3 +206,44 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 R-H0a: PARTLY_ANSWERED
 ROW: FAIL
 VERDICT: BLOCK (M5 STRUCTURAL)
+
+## Rev 2 audit at md5 625a40c1 (theory expert, dispatcher fork; job 20261213-232335_BGKSTEP_audit_804f)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 625a40c1f654fcacd4c25d5a29de418f (md5sum checked)
+contract_md5=625a40c1f654fcacd4c25d5a29de418f
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | the selection-to-F gap (xsep loss change at g†_t minus F loss change at g†_t)
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | cross-arm difference of the arm against A1 grows positive over steps 50–100
+
+### RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9 "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: cap-set labelled, never "inside R".
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the order-1 fits choose steps and are labelled; decisions read real-loss contrasts on F.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed.
+- §8 L191 "Anything about more than one step or about the final loss." Obeyed: trajectories are fact-based; a path outcome goes to theory as new mathematics.
+
+### Scope
+Since md5 9d097bce (my last audit) the diff (796df37..fe55237) is run specs only: bgkstep_smoke listed, commands, run_bgk.sh interface, CHANGES item 11. No arm, reading, threshold, decision rule or prediction changed. So M5 stands unchanged. R-H0p was re-run on the whole contract and found M6.
+
+### M5 (STRUCTURAL; R-H0p, R-H00; contract L65–L72, L136–L148): still open, the revision does not answer it
+The text and minimal fix are in the section above (job 20261213-204308): (a) "that arm" is undefined with one row per loss; (b) "grows positive" has no numerical rule or key, and its per-sequence SE has no `_t3` count; (c) no row when the arm's own rule loses to 0.1 at its own states. Added:
+- (d) The rows have no precedence: the sign (or gain-range) row and the artifact row (selection gap or α beyond the counts) can both hold, and the mark rule scores one row. Fix: the artifact row is read first (an estimator or readout fault is fixed before the target rows are read), then sign, then gain range.
+
+### M6 (STRUCTURAL; R-H0p, R-H1; contract L56, L69, L146): the selection-to-F gap has the wrong sign
+- The contract defines the gap as xsep loss change minus F loss change, and reads "resolved > 0" as the winner's curse. A loss change is loss after minus before (negative = a decrease; J̄ is a loss, L123). g† is picked to minimise the xsep loss, so an optimistic xsep gives xsep change < F change: the gap as written is NEGATIVE.
+- So condition (iv) "resolved > 0 at ≤ 1" passes however large the winner's curse is, the artifact row never fires on it, and a selection bias can be read as a path effect.
+- Minimal fix (L56): "the selection-to-F gap: F loss change at g†_t minus xsep loss change at g†_t (loss change = after minus before; positive = xsep more optimistic)". (iv), the artifact row and the key n_selgap_pos then stand.
+- This is partly my text: this note's definition read "ΔL_xsep(g†) − ΔL_F(g†) as loss changes, positive = xsep more optimistic", which contradicts itself. That definition (line 71) is superseded here, before any run: selgap = F loss change minus xsep loss change at g†. The PREDICT lines n_selgap_pos (0–3, MSE and CE) predict resolved optimism counts and are unchanged.
+
+### Non-blocking
+W5–W7 of the section above stand.
+
+### Row
+- R-H0p FAIL (M5, M6).
+- R-H0 PASS (Decision, Needed?, Lookups present).
+- R-H0a PARTLY_ANSWERED: THEORY.md Theorem 4.10(2) and Lemma 4.1(2) give the one-step order-1 statements; real-loss contrasts at the arms' states and the trajectories are measurements.
+- R-H00 FAIL (M5: in case (c) no next decision is named).
+- R-H1 FAIL (M6: the printed gap as defined is not the winner's curse the text names).
+- R-H1b N/A until the code round (code items (a)–(h)).
+- R-H2 PASS. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (predictions in this note, before any run; modal rows MSE path 45%, CE per-step 50%). R-H11 PASS. R-H14 PASS.
+R-H0a: PARTLY_ANSWERED
+ROW: FAIL
+VERDICT: BLOCK (M5, M6 STRUCTURAL)
