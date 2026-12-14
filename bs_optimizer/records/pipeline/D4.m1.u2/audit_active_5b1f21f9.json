@@ -1,0 +1,26 @@
+{
+ "task": "D4.m1.u2",
+ "contract_md5": "5b1f21f9c12e71b4afc72b86f2e736a4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:32",
+   "problem": "The knowledge record needs the producing code's version: DF87 gives the dump start commit 41718b07 and d4_onestep.py md5 3e6387fd, and the note names only the array md5s.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:50",
+   "problem": "The ratio 3.0 holds at SOAP's c. At c* (from the same arrays) h/n = -0.086, -0.289, -0.433, -0.462, and the change from k = 150 to 550 splits with ratio 1.8. The levels at k = 300, 500, 550 (q_H over q_c 4.9 to 11) support the same decision, and this should be printed beside the reading.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u2.md:14",
+   "problem": "D4.m1 attributes h's memory term to the step on m- being much shorter than its Gauss-Newton length. One sentence should reconcile the two: h vanishes at a multiplier on m- of 0.055-0.081, above both c and c*, so it takes a multiplier on m- of its own and not the common step scale.",
+   "must": false
+  }
+ ],
+ "job": "20261214-065035_D4.m1.u2_audit_426a",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T06:57:09",
+ "role": "active"
+}
