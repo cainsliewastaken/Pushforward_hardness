@@ -1,0 +1,68 @@
+{
+ "task": "A4.u3",
+ "contract": "bs_optimizer/theory/inbox/A4.u3.md",
+ "decision": {
+  "next": "Whether one handling choice (a-f) is named as what removes published SOAP's stall at the three stalling MSE runs, so that q1.r1 treats it as a factor of the stall and a squared-error design in SOAP's basis states it as a design choice; otherwise none is named and nothing changes.",
+  "precision": "Per run, whether x accounts for at least half of G both when added to published and when dropped from the all-on harness (factor 2), with the spread from rounding-size perturbations below half of |G|.",
+  "effort": "small",
+  "effort_why": "One short script importing a4_switch, one wrapper, 45 runs of 600 steps, under 20 min of unbilled login-GPU time.",
+  "at": 19
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 25,
+   "cites": [
+    "best_step/BEST_STEP.md:191",
+    "bs_optimizer/theory/THEORY.md:942"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 26,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF107.md:17",
+    "bs_optimizer/knowledge/facts/DF107.md:23",
+    "bs_optimizer/knowledge/facts/F14.md:9"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 27,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32",
+    "bs_optimizer/closed/INDEX.md:15"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "a4u3_stall",
+   "command": "YDEV=cuda bash run_a4u3.sh",
+   "minutes": 20,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/A4.u3.md:49"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/A4.u3.md:49"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/A4.u3.md:49"
+  }
+ ],
+ "job": "20261214-125840_A4.u3_revise_d16b",
+ "head": "d26ba811",
+ "time": "2026-12-14T13:11:08",
+ "role": "theory"
+}
