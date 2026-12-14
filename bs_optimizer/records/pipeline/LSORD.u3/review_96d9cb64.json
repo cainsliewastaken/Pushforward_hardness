@@ -1,0 +1,31 @@
+{
+ "task": "LSORD.u3",
+ "diff_md5": "96d9cb646136750fbcb625ad7dc496f4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:41",
+   "problem": "The GPU U-check values at the three states are taken from cited logs and facts, not read in this review; a miss stops with INVESTIGATE before any arm.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/lsord_onestep.py:2",
+   "problem": "Wording: the module docstring still names the parent contract and its md5.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/lsord_onestep.py:230",
+   "problem": "Pre-existing: du = max(du, x) drops a NaN x, so a NaN rebuild would pass E1; it affects only the check, not any arm.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u3.md:58",
+   "problem": "The PREDICT lines are in the contract and no LSORD.u3_theory.md exists, so predict_score.py will not score lsord_ce_r2; the theory scoring job has to.",
+   "must": false
+  }
+ ],
+ "job": "20261214-064353_LSORD.u3_code_review_9d23",
+ "head": "7c4dde39",
+ "time": "2026-12-14T06:47:57",
+ "role": "code"
+}
