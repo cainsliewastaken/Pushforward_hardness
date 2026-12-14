@@ -1,0 +1,31 @@
+{
+ "task": "D4MSE.u1",
+ "contract_md5": "a15de0343dd772c9561d8e52e1419944",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.u1.md:37",
+   "problem": "At k=150 both c (0.01125) and c_u (0.00729) exceed 0.999*rho_hat_32 (0.00586) along the mean direction (DF80 cap-set), which is not said; items 1-2 there are properties of Phi_1, not of the loss.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.u1.md:43",
+   "problem": "r_lin is a linearised estimate, so the rise at k=300 is also 'left R or unclassified', whatever the count inside it (56 of 64).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.u1.md:40",
+   "problem": "The knowledge fact should name the CE source of item 5 (onestep_r26/results.json md5 2429893c), the run's commit and script md5, and that the recompute script is outside the repo.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.u1.md:13",
+   "problem": "The corollary's line citation (L518-L527) is from the drafting HEAD; at current HEAD it starts at L530.",
+   "must": false
+  }
+ ],
+ "job": "20261214-055230_D4MSE.u1_audit_5972",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T06:11:08",
+ "role": "active"
+}
