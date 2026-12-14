@@ -432,3 +432,50 @@ ROW: FAIL
 SIGN gate=D4 role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=7f2425ab1416f160ac78f567f01c947a items=R-H1,R-H1b
 LINE-REF CORRECTION (same fork, wording only; verdicts unchanged): in the section above, per_tensor_grams is L586 (tangent stack L598), the GE/XE Grams are L625–L626, the per-tensor a, b, g† print is L848 and exp_excess is L1006 (not "L611ff", "L626–629", "L855ff", "L1007ff").
 FOLLOW-UP: FU-8acd9d12ce -> contract bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md
+
+## Round: D4 rev 2.7 (md5 678a98daf381c894bacf5b4fd480e9d6) — theory expert fork (job 20261213-232335_D4_audit_34ac), 2026-12-13
+RULES_AT: afd90ff (job HEAD). No theory row exists on rev 2.6 or 2.7; my last row (on rev 2.5) was FAIL (musts M1, M2).
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md (L1–L39 as at 796df37; L41–L46 "Run specs" added by 0d7947c).
+No gate signature lines are written here: the verdict goes to code in the job's record block.
+
+RULINGS:
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." — obeyed: order 1 is a labelled truncation; the 20% is a decision precision.
+- L22 "the kernel is the one at the end of the step." — obeyed as a labelled truncation (kernel at θ).
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." — obeyed: delete-one jackknife; one scalar gain per tensor, labelled a design choice.
+- L189 "The per-mode form of the expected residual for cross-entropy." — obeyed: no per-mode claim.
+- L191 "Anything about more than one step or about the final loss." — obeyed: one step at replayed states.
+DECISION: whether D4 supports opening stage 2 (a predictable estimator of g*_{G̃,c} for SOAP-basis memory, then a training run), or SOAP-basis memory keeps the pooled target (M-b) / fixed β (M-a) on CE.
+
+### R-H0p (whole contract): PASS
+The options are one-step, common-scale contrasts of two labelled stand-in gains on the real loss. A3 is the target of THEORY.md Theorem 4.9(5) [order 1, R dropped, kernel at θ, one gain per tensor], labelled a design choice; A2 is the pooled target (Theorem 4.6). Neither is called the best step; stage 2 stays held. A non-PD corrected M counts for no side. No bar, no R question, no multi-step claim.
+
+### S-D4 (STRUCTURAL, must; R-H1, R-H2a): D_X is not the Φ₁ decrease of the arm at the replayed state
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | D_X = c*·gᵀn − ½c*²·gᵀMg the Φ₁ decrease of arm X at its gains g
+- The arms step d = −c*·G̃⁺(m⁻ + D(g)ν_b) (A = G̃⁺, ν = x̃ + ξ, x = m⁻ + x̃). Averaged over the batch noise ξ, the g-dependent part of −Φ₁(d) at the state's x is c*·gᵀ(n + h) − ½c*²·gᵀMg, with n_i = (Πx̃)_i·(Ax̃)_i and h_i = (Ax̃)_i·(Πm⁻)_i − c*·Σ_j (Ax̃)_iᵀ G_ij (Am⁻)_j [exact for Φ₁].
+- The contract's D_X drops h. h vanishes in Theorem 4.9(5)'s expectation over the law of x̃ (mean zero given the past). It does not vanish at the one realised x̃ of a replayed state, which is what z' is measured at. My rev-2 R-H1b trace above records this term ("§10.3(b) drops by E x̃ = 0").
+- Consequence. bias_jk and Var_jk perturb the gains inside the wrong function. A3's gain maximises D_X, so its first-order gain noise cancels in D_X while the realised decrease keeps c*·hᵀδg; A2's first-order term is (n + h − c*Mg)·c*δg, not (n − c*Mg)·c*δg. SE_c then omits part of the common-mode draw that L7 says it carries, in either direction, and a state can count "ahead" or "not ahead" on gain noise. L12's "A3's expected excess is never above A2's" is a statement over the law, not about this state.
+- Size: not known. ‖m⁻‖/‖x̃‖ = 0.42 at k=150 (onestep_r22), and c*·GG̃⁺ ≠ Π for SOAP's operator, so h is not small a priori.
+- This is my own escape: the form came from my rev-2.4 S-D3 fix text and passed my rev-2.5 round; the toy that checked it had no prior mean m⁻.
+- Fix, no new gradient cost. In L7 and L20: D_X = c*·gᵀ(n + h) − ½c*²·gᵀMg, "the g-dependent part of the arm's Φ₁ decrease at this state"; in D_X(−j) recompute h with x̃ replaced by x̃ − e_j/7 (h is linear in x̃, so it needs no noise correction). The gains stay as written (A3 stays Theorem 4.9(5)'s target). Πm⁻ is already in the code (d4_onestep.py L1033, staged r26); the Am⁻–Ax̃ Gram is in G0 (groups 0 and 1); the Am⁻–Ae_j products come from the same tangent pass. Print h per tensor, D_X with and without h, and as a record the gain solving c*·Mg = n + h. r26b is owed anyway (floor, contract pin), so the fix lands in that code round.
+
+### Row
+- R-H0 PASS: Needed? block present and answers the three.
+- R-H0a PARTLY_ANSWERED: the two targets are computed; the size of their difference on the real loss is not decided by the theory.
+- R-H00 PASS: decision, 20% precision, effort small, stop. The stage-2 hold makes the result conditional, not useless.
+- R-H1 FAIL (S-D4). M1 (coupled form) and M2 (non-PD state indeterminate) are adopted in L7, L20, L38–L39 as I asked.
+- R-H1b, staged r26 code (50a19ddd, not installed): M1 agrees (L843–L844 jackknife both forms; the rule reads the coupled one, L1211); M2 agrees (L1221–L1231, column-0 INVESTIGATE, no exit). The code prints "P^_c" for line 2a's "P̂_c": confirmed, same marker. The floor item and the pin are owed in r26b (STATE.txt), so e12_resolve is not traced here.
+- R-H2 PASS: ρ̂ is a rough labelled estimate.
+- R-H2a FAIL (S-D4: SE_c's error against the 2-SE reading). The floor wording agrees with THEORY.md §8(d).
+- R-H2b PASS: d4_repro_ce and d4_onestep_ce are scored and the miss routed; no r26 run exists.
+- R-H3 PASS: order 1, R dropped, kernel at θ, scalar per tensor, first order in SD, labelled.
+- R-H6 PASS: cites the statements (now THEORY.md Theorems 4.6, 4.9, §8; the old file names are stale, wording) and facts; constants disclosed.
+- R-H7 PASS: no open result bears on a fixed-operator, common-scale contrast beyond the held stage-2 branch.
+- R-H8 PASS: predictions are numbers, cost stated.
+- R-H11 PASS: 1 seed, CE, preliminary.
+- R-H14 PASS: each version since 2.5 answers a new finding.
+
+### Prediction (before any r26 run)
+- Unchanged from my earlier rows: M positive definite at all 4 states (95%); tr Q_C/tr Q_Σ in 0.015–0.06 (80%); late-state outcome undecided (60%), "5W ≈ pooled" (25%), stage-2 case (≤ 10%).
+- New, fact-based: |Σ_i h_i| > 0.2·|Σ_i n_i| at k=150 (60%), from ‖m⁻‖/‖x̃‖ = 0.42 and cos(m⁻, x) = −0.12 (1 seed, one state).
+
+Wording, non-blocking: L7's "not ahead" also covers A3 worse than A2, so "5W ≈ pooled" should read "5W not ahead by 20%".
