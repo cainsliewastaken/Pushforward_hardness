@@ -1,0 +1,37 @@
+{
+ "task": "D4.m1",
+ "contract_md5": "0bdc6b48c66301b1cee3cf7509af8acd",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:53",
+   "problem": "The arm formulas (L53-L54) omit the preconditioner: T1 has d = -c*G~+(D(a)m- + D(g)nu), but A4 and A5 are written as -c*(...) without G~+.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:70",
+   "problem": "P3's basis says forced a=1 means (1-g)/g >= 1.3 at A3's one-block gains; with g = 0.428, 0.742, 0.517 at k = 300, 500, 550 it is 1.34, 0.35, 0.94, so at k = 500 a=1 lies inside P3's range and P3 does not separate the two cases.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:54",
+   "problem": "Existing evidence on a reading-only direction (BESTGAIN CE grid argmin g = 1 at all three OH1 v4 states, BGPRIOR rev5 L51, preliminary) is not cited beside arm A5.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:62",
+   "problem": "Both D4.m1 and BGPRIOR decide how m- and nu are combined in the step; the contract does not say which decides the next design if both read, and 'BGPRIOR keeps the gain question' misstates BGPRIOR rev5, whose item under test is not the gain.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:96",
+   "problem": "D4.u2 replays the same run on the same states; if neither has run, one replay with its array save and arms A4, A5 would serve both.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-014123_D4.m1_audit_1ade",
+ "head": "63df062",
+ "time": "2026-12-14T01:44:31",
+ "role": "closed"
+}
