@@ -1,0 +1,58 @@
+{
+ "task": "CR56.r1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md",
+ "decision": {
+  "next": "which part of the carried prior the next design item changes: the data its slope is read on (C-R5), the transport (C-R6), or neither alone",
+  "precision": "per state, the sign of alpha under each alternative and each contrast against zero at 2 SE (1 seed, CE, preliminary)",
+  "effort": "small",
+  "effort_why": "one trace replay of two arms and one read script on the login-node GPU, unbilled; the code exists, only the wrapper's contract pin changes",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:262",
+    "bs_optimizer/theory/THEORY.md:295"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF82.md:10"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "cr56_trace_r2",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_cr56.sh trace /pscratch/sd/c/cainslie/hn_logs/bso_CR56_r1_2",
+   "minutes": 15,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "cr56_read",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_cr56.sh read /pscratch/sd/c/cainslie/hn_logs/bso_CR56_r1_2",
+   "minutes": 20,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [],
+ "job": "20261214-121144_CR56.r1_revise_c2ea",
+ "head": "a587d8b4",
+ "time": "2026-12-14T12:17:57",
+ "role": "active"
+}
