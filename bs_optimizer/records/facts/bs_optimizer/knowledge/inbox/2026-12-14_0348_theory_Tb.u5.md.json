@@ -1,0 +1,69 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF75",
+   "values": [
+    {
+     "name": "SOAP eta_dagger/eta0 medians, steps 105-195, seeds 5/6/7",
+     "value": "0.59 / 0.56 / 0.61",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md:16"
+    },
+    {
+     "name": "SOAP eta_dagger/eta0 medians, steps 405-495, seeds 5/6/7",
+     "value": "0.25 / 0.29 / 0.24",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md:19"
+    },
+    {
+     "name": "SOAP eta_dagger/eta0 medians, steps 505-595, seeds 5/6/7",
+     "value": "0.26 / 0.24 / 0.30",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md:20"
+    },
+    {
+     "name": "Muon eta_dagger/eta0 at states 150 / 500",
+     "value": "0.264 / 0.088",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md:25"
+    },
+    {
+     "name": "SOAP eta_dagger/eta0 at theta_150 / theta_500",
+     "value": "0.395 / 0.316",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md:30"
+    },
+    {
+     "name": "SOAP s_A over Muon s_line, near step 150",
+     "value": "1.9\u20132.2",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md:31"
+    },
+    {
+     "name": "SOAP s_A over Muon s_line, near step 500",
+     "value": "2.4\u20134.5",
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md:31"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why is eta_dagger/eta0 lower for published Muon than for published SOAP on CE at matched states (0.264 / 0.088 against 0.395 / 0.316), and why does it fall over the run?",
+   "cover": "partial",
+   "task": "Tb.u1",
+   "uncovered": "Tb.u1 reads which curvature model accounts for Muon's line optima at states 150 and 500 only. SOAP's level, the Muon-SOAP difference and the fall over steps are not tested; Proposition 5.12b marks them open and says no decision reads them.",
+   "opened": "Tb.u1.u1"
+  },
+  {
+   "question": "Why does each tuned rate eta0 sit where it does against the line-optimal rate, so that late steps are short for SOAP and Muon's step at states 150 and 500 is long?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "An end-loss choice (BEST_STEP \u00a78). Tb.u6 does not test the end loss. R15 (SOAP's tail) is on hold and R8's end-loss part stays requested, with revive triggers T1-T3 in THEORY.md under Proposition 5.12c.",
+   "opened": "RUN.u3"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-044756_NONE_fact_ffd2",
+ "head": "3a99212",
+ "time": "2026-12-14T04:57:19",
+ "task": "NONE"
+}
