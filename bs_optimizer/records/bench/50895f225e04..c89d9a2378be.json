@@ -1,0 +1,25 @@
+{
+ "range": "50895f225e04..c89d9a2378be",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/q1r1u3u1_align.py:379",
+   "problem": "max() over the sum_err values drops a NaN that is not first, and Null.worst in q1r1u3_mem.py uses max(old, new), which drops one too. A NaN P, K or N would read as 'not carried'; no path was found that produces one while the held gradients and the null parts of g_t are finite.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/q1r1u3u1_align.py:295",
+   "problem": "The input md5 checks run after --out is created; a mismatch ends in exit 9 with a non-empty folder that the same RUN line then refuses. No result is read.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_q1r1u2u2u1.sh:35",
+   "problem": "The contract is under theory/inbox/ and enters only the provenance md5 list; a move by a theory merge during the run ends it with PROVENANCE CHANGED (exit 5) and no OK marker.",
+   "must": false
+  }
+ ],
+ "job": "20261214-123928_NONE_bench_review_9baa",
+ "head": "c89d9a23",
+ "time": "2026-12-14T12:43:55",
+ "task": "NONE"
+}
