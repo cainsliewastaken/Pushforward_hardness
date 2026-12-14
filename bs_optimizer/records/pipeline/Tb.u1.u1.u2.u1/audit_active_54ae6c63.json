@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u1.u1.u2.u1",
+ "contract_md5": "54ae6c6362b52f857c735ebc97768a24",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:44",
+   "problem": "Reading 3 says 'a common multiplier there' and cites 'the CE 500 common multiplier, 0.565', which is DF102's term for one scale on both parts. In that sense the sentence is false at CE 150: 0.565 on both parts is 18 % below D*, and the best single scale is 8.4 % below. The Done means wording ('common Muon multiplier', aux part re-optimised) is correct. The THEORY.md and knowledge records should say: one Muon-part value used at both states, the aux part re-optimised at each, not one scale for both parts.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:42",
+   "problem": "Reading 1's 'below 0' carries no error; on set F it is only about 1.2 and 1.5 se below 0 (below 1/2 is clear). Reading 4's missing SE can be computed from the saved per-sequence losses (dec(d)-dec(d_mu) at 500: -5.4e-4, se 3.7e-4).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.u1.md:50",
+   "problem": "The reading rule's 'with the flat range stated' adds a requirement on later designs that rests on the 5 % reporting bar, not on a theory statement.",
+   "must": false
+  }
+ ],
+ "job": "20261214-120833_Tb.u1.u1.u2.u1_audit_9827",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:14:20",
+ "role": "active"
+}
