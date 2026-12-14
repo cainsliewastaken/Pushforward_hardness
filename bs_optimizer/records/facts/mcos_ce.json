@@ -1,0 +1,94 @@
+{
+ "item": "mcos_ce",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF81",
+   "values": [
+    {
+     "name": "rho_M_105",
+     "value": "0.1092",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:72"
+    },
+    {
+     "name": "rho_M_150",
+     "value": "0.1214",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:73"
+    },
+    {
+     "name": "rho_M_305",
+     "value": "0.2363",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:74"
+    },
+    {
+     "name": "rho_M_500",
+     "value": "0.5006",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:75"
+    },
+    {
+     "name": "rho_M_545",
+     "value": "0.498",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:76"
+    },
+    {
+     "name": "rho_M_585",
+     "value": "0.9777",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:77"
+    },
+    {
+     "name": "rho_E_585",
+     "value": "0.9332",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:77"
+    },
+    {
+     "name": "cos_105",
+     "value": "0.0477935",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:15"
+    },
+    {
+     "name": "cos_585",
+     "value": "0.160294",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:26"
+    },
+    {
+     "name": "norm_m_105",
+     "value": "0.0799362",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:14"
+    },
+    {
+     "name": "norm_m_585",
+     "value": "0.0829065",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:25"
+    }
+   ]
+  }
+ ],
+ "differences": [
+  {
+   "question": "Why the noise share of the error of SOAP's first moment in the step metric rises from 0.11 at k = 105 to 0.98 at k = 585 on CE (lag share falling), and whether the rate decay shrinking the past steps is the cause",
+   "cover": "none",
+   "task": null,
+   "uncovered": "No run measures the transport term against the past steps or the decay; rhoM_585 and rhoE_585 are above theory's ranges; one seed, one loss",
+   "opened": "MCOS.u1"
+  },
+  {
+   "question": "Why m has so little of the current mean gradient at k = 105 to 305 (m along the mean gradient is 0.02 to 0.03 of it), although an EMA of recent gradients was expected to hold most of it",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Whether the past mean gradients cancel over the EMA window; the V about equal to |m|^2 reading rests on sigma^2 at the current state and overstates V in the step metric by up to 29%",
+   "opened": "MCOS.u2"
+  },
+  {
+   "question": "F4 reads m minus the mean gradient, along the mean gradient, at -1% to -8% of it (rate 0.02, step 105); this run reads -0.98 of it at k = 105, rate 0.025",
+   "cover": "none",
+   "task": null,
+   "uncovered": "F4 has no saved log; rate, mean-gradient sample size and per-tensor reading differ, and which of them accounts for the gap is untested",
+   "opened": "MCOS.u3"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-053502_MCOS_fact_98fe",
+ "head": "9e9676f8",
+ "time": "2026-12-14T05:53:34",
+ "task": "MCOS"
+}
