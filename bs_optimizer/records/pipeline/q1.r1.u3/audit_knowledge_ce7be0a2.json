@@ -1,0 +1,31 @@
+{
+ "task": "q1.r1.u3",
+ "contract_md5": "ce7be0a26cc03fb9592cb0520c8a6ce1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:64",
+   "problem": "g_t (t>=2) and theta_{t-1} are held in memory only and not listed under Produces; saving them (some 130 MB) would let a follow-up why reuse the replay.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:61",
+   "problem": "Lookups do not cite q1.r1.u2 (draft), which computes the direct projection of SOAP's m on the same seven saved seed 6 states; cite it and use it as a cross-check of this projector.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:46",
+   "problem": "The value -0.014 is given without a log path; it is in $SCRATCH/hn_logs/dbg_q1r1u3_active/proj_check.log.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:31",
+   "problem": "The dense reference in direct_check.py is its own SVD (pair_columns plus a rank-one LayerNorm removal), not the Limit class of bench/e9r_rounds.py called directly; the statement that it is the limit Limit computes rests on the construction.",
+   "must": false
+  }
+ ],
+ "job": "20261214-032851_q1.r1.u3_audit_920e",
+ "head": "c674ed5",
+ "time": "2026-12-14T03:31:39",
+ "role": "knowledge"
+}
