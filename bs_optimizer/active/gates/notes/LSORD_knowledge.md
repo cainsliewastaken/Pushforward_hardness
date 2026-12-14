@@ -46,3 +46,45 @@ QUOTE: bs_optimizer/bench/oh1.py | eta = 0.5 * (lo + hi) if min(v) < 0 else 0.0
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
 VERDICT: BLOCK (K1, K2)
+
+# LSORD rev 2: knowledge audit (knowledge role, dispatcher fork, job 20261214-004328_LSORD_audit_e417)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 d6e6765a2536e2b23fd6616009552dd7
+HEAD: b14d77c
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: every order is labelled a truncation and a design choice of the scale rule.
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: one step is read, no end loss.
+
+## First item, R-H0b: PARTLY_MEASURED
+Searched: knowledge/INDEX.md and knowledge/ASSETS.md (whole, plus DF55 and DF56, added since); DF24, DF49, DF50, DF56, the R23 request, bso_MSEgap_B/mse_s5_gapB_onestep/onestep.json (CPU read). No fact, asset or run folder holds a finite order k >= 2 scale against the order-1 scale at one state, direction and cap; DF56 reads arms at a flop total and does not compare orders. The run is new. Products reused exist on disk: the MSEgap_B states with pools.pt, the BESTGAIN CE states a2 k = 60, 100 and a1 k = 300.
+
+## Rev 1 findings
+K1 (held data: placement of a cap-set line step reads as resolved): met by the end-point and same-step rule (contract L43) and the "same" / "keep" split at delta 0 and delta > 0 (L58).
+K2 (CE: order and loss model changed together): met by the line arm at k = 1 (L30, L42); jvp is reported separately with no decision.
+
+## Wording (non-blocking; apply with the RUN-line note)
+W1 (from rev 1, still open). L18 says "no paired SE between the two": onestep.json saves seq_dh_i and seq_dh_ii (1024 per-sequence values). Computed from them (one scale batch per state, not a fact), line optimum minus order-1 scale on u_c: 0 (k=60), -0.000196 SE 0.000069 (k=100), -0.000517 SE 0.00034 (k=300), -0.00111 SE 0.00053 (k=500); on u1 at k=100 -0.0288 SE 0.0066. At k=100 the two u_c decreases are not equal (-2.557451 against -2.557648), only both cap-set.
+W2 (from rev 1, still open). L19 "pools.pt (ASSETS; DF24)": neither names pools.pt; cite the folder. The ASSETS row is knowledge's own OWED line above.
+W3. The verdicts and SCORED lines are one problem, one seed: the fact will carry both labels.
+
+## Numbers checked
+L18 -0.0113 / -0.0108 and -0.0023 / -0.0012 match onestep.json; L57 delta_2 = 4.58/3.88 - 1 matches DF49; delta_4 0.45, delta_8 1.07 and the series-only 0.13 recomputed from Proposition 5.13a with a = 0.0833 and 3.88 x 4.14 F; L18 DF49/DF50 order statements and L24 F21 limits match their facts.
+
+## Row
+R-H0b+: PASS. The cheap caps follow F21 (MSE pool and batch, CE batch), labelled estimates.
+R-H2: PASS. Objects compared are named; wording W1 does not enter any decision rule.
+R-H11: PASS. Seed 5, labelled preliminary; states labelled a stand-in for R23's arms.
+R-H12: PASS. Code commit 8b899a1, new output folder bso_LSORD named, numbers trace as above.
+R-H14: PASS. Rev 2 answers rev 1's findings with changed arms and rules; no STATUS history, no loop.
+R-H15: PASS. No new optimizer difference. The R23 bullet of knowledge/SUMMARY.md becomes COVERED: LSORD for part (a) on approval; part (b) stays REQUESTED.
+R-S1: PASS. "Mode" is not used.
+R-S2: PASS. Reading limited to one step; R23 (b) stated as not covered.
+R-H0p on this row: PASS. No order is called the best step, no reference is a bar, no cap is removed.
+After approval: an ASSETS planned row for $SCRATCH/hn_logs/bso_LSORD/.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | A batch with |η_k − η_L1| ≤ 1e-5·top is "same step": η_k is set to η_L1
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | So the order is decided between line arms only: order k against the line arm at k = 1
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | no paired SE between the two, no finite order k ≥ 2, only the pool cap, MSE only.
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+VERDICT: PASS
