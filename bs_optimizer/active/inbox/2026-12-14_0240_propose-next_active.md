@@ -22,3 +22,11 @@ No new experiment is proposed. Two written contracts are stuck before their audi
 - In node/swarm, blocked_on is emptied only when a new task is made (runrec.py) or a held task's trigger fires (sources.py); neither applies. Request sent to the coordinator.
 
 FOLLOW-UP: S5COMMON -> contract active/inbox/2026-12-14_0219_propose-next_active.md
+
+## Follow-up of item 2 (job 20261214-024409_CAPEST_followup_f6a5, HEAD 4db5e15)
+- Checked: SW/tasks/CAPEST.json is AUDITED with BLOCK on md5 8182c532; CAPEST_revise_fa72 is in queue/active/held.
+- A release alone does not pass. The coordinator released it with run-spec guidance; the fork again returned `runs: []`, as the musts require (drop CAPEST_split), and was refused. Its contract edit is not in the tree (the file is unchanged in git).
+- node/swarm/pipeline.py needs three changes for a no-run decision contract: validate() (L111) accepts empty runs when the record says no run is needed; rows() (L315) does not then ask for run specs; a signed task with an empty plan reaches DONE (now only run events reach it, node/swarm/tasks.py). The empty list then replaces the old plan and run_specs (L176), so CAPEST_split does not launch.
+- The held job's `fields.retry` asks for a run spec; it has to be cleared at the rerun.
+
+FOLLOW-UP: CAPEST -> request to code (no-run contracts), then the coordinator releases CAPEST_revise_fa72
