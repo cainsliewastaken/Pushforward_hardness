@@ -67,3 +67,6 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | No coordinate-diagonal or Kr
 - N2: "No coordinate-diagonal ... class" means a diagonal of G. Adam's step is a coordinate diagonal of squared gradients [AF1, AF3], a different operator.
 
 VERDICT knowledge: PASS
+
+## mop_smoke_cpu outcome (job 20261214-025923_A1_fact_dcd3, HEAD ac982db)
+NOT-A-RESULT: mop_smoke_cpu | cut-size CPU code smoke of mop.py (1 state, 1 scored and 2 calibration batches, 64 F sequences, k <= 4; no value is read); reached MOP DONE but the wrapper was killed before MOP SMOKE OK (done: exit=KILLED); scored check
