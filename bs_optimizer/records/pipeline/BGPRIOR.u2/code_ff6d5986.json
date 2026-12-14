@@ -1,6 +1,6 @@
 {
  "task": "BGPRIOR.u2",
- "dir": "held/BGPRIOR.u2/code_r02/",
+ "dir": "held/BGPRIOR.u2/code_r03/",
  "install": [
   {
    "file": "bgpu2_read.py",
@@ -11,8 +11,8 @@
    "to": "bs_optimizer/bench/run_bgpu2.sh"
   }
  ],
- "job": "20261214-114115_BGPRIOR.u2_code_2912",
- "head": "6ffba431",
- "time": "2026-12-14T11:42:26",
+ "job": "20261214-114838_BGPRIOR.u2_code_5cc3",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T11:50:01",
  "role": "code"
 }
