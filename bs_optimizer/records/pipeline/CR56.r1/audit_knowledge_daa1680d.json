@@ -1,0 +1,31 @@
+{
+ "task": "CR56.r1",
+ "contract_md5": "daa1680da47f79105e3a6fb1ac8d2c07",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:21",
+   "problem": "DF43, the nearest seen-against-fresh measurement (published SOAP theta_150 and theta_500, a different object), is not cited; cite it and say how it differs.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:38",
+   "problem": "theory/inbox/BGPRIOR.u1.md plans the identical replay and has no reuse clause, so if CR56 runs first the same states are replayed twice; add the reverse reuse clause to BGPRIOR.u1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:61",
+   "problem": "'The logged eta is below 0.04' has no source line (it is BGPRIOR.u1's reading of the BESTGAIN step records).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:79",
+   "problem": "Done means lists output paths and md5s but not the code commit that R-H12 requires; knowledge takes it from the run's provenance.",
+   "must": false
+  }
+ ],
+ "job": "20261214-061152_CR56.r1_audit_0612",
+ "head": "50df9766",
+ "time": "2026-12-14T06:20:39",
+ "role": "knowledge"
+}
