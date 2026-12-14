@@ -1,0 +1,58 @@
+{
+ "run": "q1r1_s7_gpu",
+ "predictions": [
+  {
+   "id": "C1",
+   "quantity": "a1 (decrease of SOAP's actual step on S), failing run (rate 0.025) against fine run (0.02) at calls 22, 37, 52, 77, 97; the contract's consistency check",
+   "predicted": "failing below fine at 5 of 5 read steps",
+   "measured": "failing - fine = +0.019(0.012), -0.132(0.015), -0.294(0.022), -0.148(0.026), -0.516(0.026): below at 4 of 5",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:97",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Only call 22 disagrees, by +0.019 with SE 0.012, so the opposite sign is not established at 2 SE. The contract's reading rule counts a shortfall only when da1 < -2 SE, so no decision reads this step. The expectation came from A2's dL_P, which is a different quantity on a different scoring set."
+   }
+  },
+  {
+   "id": "v3-P1",
+   "quantity": "b (line optimum of P g_D on S), failing run against fine run, seed 7 pair",
+   "predicted": "lower in the failing run at >= 4 of 5 read steps",
+   "measured": "fine/failing 0.591/0.443, 0.416/0.231, 0.816/0.504, 0.652/0.639, 0.829/0.873: lower at 4 of 5 (point values, no SE)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:42",
+   "hit": true
+  },
+  {
+   "id": "v3-P2",
+   "quantity": "gap b_fine - b_failing against half the gap a1_fine - a1_failing",
+   "predicted": "at least half at >= 4 of 5 read steps, so no part accounts in nats",
+   "measured": "b gap / a1 gap = 0.148/-0.019, 0.185/0.132, 0.312/0.294, 0.012/0.148, -0.045/0.516: at most 3 of 5",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:92",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "At calls 77 and 97 the a1 gap lies outside b, with b - a at 0.013 fine against 0.221 failing and 0.019 against 0.678 (post hoc, 1 seed, point values). The existing task q1.r1.u1 reads exactly this information and scale split in nats on these states with paired SEs. Its seed 7 run q1r1u1_s7_gpu ended with exit 124 at its 540 s limit, so that reading is still to be obtained under q1.r1.u1."
+   }
+  },
+  {
+   "id": "v3-P3",
+   "quantity": "s_A (line optimum along SOAP's P m on A) at read states with k <= 52",
+   "predicted": ">= 1 at most read states",
+   "measured": "1.84, 1.79, 2.15 (rate 0.02), 2.06, 1.44, 1.24 (rate 0.025): 6 of 6; points outside the root-test estimate of R",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_q1r1/s7/results.json:82",
+   "hit": true
+  },
+  {
+   "id": "v3-P4",
+   "quantity": "|O_v|/d, the v-handling effect as a share of d",
+   "predicted": "below 0.1 at most states",
+   "measured": "max 0.043 over 10 states; 0.008, 0.007, 0.004 at the 3 d-solved states",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:48",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-080440_q1.r1_score_judgement_bc7b",
+ "head": "b0ae430e",
+ "time": "2026-12-14T10:25:53",
+ "task": "q1.r1"
+}
