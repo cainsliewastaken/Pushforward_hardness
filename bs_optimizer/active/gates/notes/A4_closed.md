@@ -56,3 +56,26 @@ The rev 2 items W1 (dropped cells, stall question unread) and W2 (variant agains
 W3 (still open). The q1.r1 paragraph keeps the statement that q1.r1 saves states A4 reads; drop it at q1.r1's next revision.
 W4. In the reading rule the S values and F1c ends are end loss ÷ floor (F1c, F14 column heading); `a4_switch.py` has to form r_x and G in that unit, not from raw held-out values.
 W5. Closed's own records (closed/README.md C11, closed/INDEX.md C11) still name contract rev 1; for the next closed merge.
+
+## Audit of rev 4 (closed dispatcher fork, job 20261214-050144_A4_audit_4a3a)
+
+HEAD: 763ab69
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md md5 ba68fee689b12dc6b542ad934c1fe3ba (verified)
+VERDICT: PASS (no blocking finding; W6 to W8 are non-blocking)
+Read: the whole contract; its diff against rev 3 (f212b9b to 9efda07); `bench/run_a4.sh`; the stall and D1 readout of `bench/a4_switch.py`; $SCRATCH/hn_logs/node/a4_smoke.log, a4_ends.log, a4_step.log; the a4 lines of done.txt and runs_unstarted.jsonl; the `bso_A4/` listing; knowledge/INDEX.md and ASSETS.md searched for refresh, rotation, permutation, A4, q1.r1; DF68 whole; closed/README.md C11 and the closed/INDEX.md C11 line. No run, no GPU, no commit.
+
+RULINGS (unchanged from the sections above): BEST_STEP §8 L191, "Anything about more than one step or about the final loss." Obeyed as theory: the end-gap and stall shares are measurements with counts stated as conventions. BEST_STEP L21, "No damping value, radius or fraction as an input." Obeyed: the switches belong to an existing optimizer.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | - **R-H0c closed:** C6 (the variant as a baseline: closed by charter §4; stays so). C11 (this diagnostic: reopened 2026-12-01). OH1 is closed; this does not reopen it.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | No code change: the installed `run_a4.sh` and `a4_switch.py` are used as reviewed. Nothing is measured.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | - **Tried before:** C6, C11; proposal A4 v1
+
+First item, R-H0c, PASS: still not run. The three earlier launches ended exit=3 before any arm (the three logs), a4_switch's command never started, and `bso_A4/` holds only the killed smoke's folder, so the _r2 labels repeat no result. C6 closes only the variant as a baseline; C11 is reopened as this task; no closed or held item is reopened by rev 4.
+DF68 (q1.r1 seed 6, committed after the rev 3 audit) is the one new nearby fact: per step, one seed, partial run, v recomputed in the current basis against SOAP's stored v (|O_v|/d at most 0.031 at five states). It has no permuted-against-rotated arm and no switched end loss, so it answers neither the switch shares, the D1 contrast nor the stall reading.
+
+Row. R-H9 PASS (nothing closed). R-H14 PASS (a relaunch of the same task after a launcher failure, not a move). R-H5 PASS (not a repeat; Needed? and Lookups present). R-H1 PASS (difference table unchanged; no code change). R-H3 PASS (the M∘M carry is named a truncation, now cited as Lemma 4.5a). R-H4 PASS (published SOAP unmodified, F1c ends reused). R-H11 PASS (3 seeds, 3 cells; stall runs labelled preliminary).
+
+W4 from the rev 2 and 3 audits is answered in the code: r_x, S and G are formed from F1c's `end` field, in end ÷ floor.
+W6. DF68 is not cited: Lookups and the q1.r1 paragraph predate q1.r1's seed-6 run. Cite DF68 (1 seed, preliminary) with the stall question at the next revision or in A4's fact. W3 falls with the same paragraph.
+W7. The status says `a4_switch` "never launched"; it was launched and its command never started (runs_unstarted.jsonl L31, signal 15). The label is still unused in done.txt.
+W8. Closed's own records (closed/INDEX.md C11: rev 3, RUNNING; closed/README.md C11: SIGNED, rev 3) are behind rev 4; for the next closed merge.
