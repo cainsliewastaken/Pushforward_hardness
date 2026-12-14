@@ -1,0 +1,36 @@
+{
+ "task": "LSORD",
+ "contract_md5": "9983828d5ef33f01e2fbda98682e9263",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:56",
+   "problem": "At cap-set states the rule yields a verdict from line-search rounding: line_min (bench/oh1.py L648-L673) returns about top*(1-6e-7) while the jvp arm is exactly top, so D is a tiny same-sign number with a proportionally tiny SE and can read D <= -2 SE (vetoing 'raise'); with exact equality and delta=0 both 'raise' and 'keep' hold. Fix: set eta_k=top when the argmin is the end point and eta >= top*(1-1e-5); a batch with |eta_k-eta1| <= 1e-5*top is 'same step' (difference exactly 0); a state with all batches same reads 'keep' for delta>0 and 'same' (no raise, no veto) for delta=0.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:29",
+   "problem": "On cross-entropy the contrast does not isolate order: the jvp scale minimises the Gauss-Newton quadratic, the line arms minimise the exact softmax cross-entropy of the truncated outputs, so a 'raise to 2' could come from the loss model alone, which needs no extra series. Fix: add the line k=1 arm on CE (loss evaluations only), decide order k against it with delta_k counted from it, and report jvp against it separately.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:57",
+   "problem": "delta is read twice but the per-loss rule names one verdict: give one verdict per delta reading, and when several k pass take the largest Delta_k/(1+delta_k).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:23",
+   "problem": "The CE order-k line model used by the code keeps the softmax exact and truncates only the outputs, so it converges inside rho(u); Theorem 2.6's caveat concerns expanding the loss itself. Reword the 'no radius guarantee' label.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/gates/notes/LSORD_theory.md:36",
+   "problem": "The code must print the four predicted quantities with the exact PREDICT keys (CAPFRAC, D, NRAISE lines), value last on the line.",
+   "must": false
+  }
+ ],
+ "job": "20261214-003545_LSORD_audit_b8f1",
+ "head": "f0220de",
+ "time": "2026-12-14T00:38:52",
+ "role": "theory"
+}
