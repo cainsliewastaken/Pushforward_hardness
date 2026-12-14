@@ -1,0 +1,30 @@
+{
+ "range": "b23ae2a165bf..fc500de235d1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/bgprior_align.py:322",
+   "problem": "SCALE CHECK: if the reference grid json had r32 = Infinity where the script's value is finite, rel() gives NaN and max(rel_es, NaN) drops it, so that batch would pass. The arm-1 jsons hold no Infinity; the arm-2 json is made by this plan.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_bgprior.sh:90",
+   "problem": "In the not-run case the conditional labels exit 0 with the 'not run:' line and print none of the run plan's pass markers. The contract asks for that record and the run specs carry no pass-marker field.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_bgprior.sh:181",
+   "problem": "Exit codes differ from the header: a grid step killed by timeout ends exit 8 and a REPLAY DIFFERS ends exit 6. Both still stop the run.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_bgprior.sh:42",
+   "problem": "bestgain_grid.py's md5 is recorded in the provenance but not checked against 109620eb, the version the contract names (it matches now).",
+   "must": false
+  }
+ ],
+ "job": "20261214-030502_NONE_bench_review_32c6",
+ "head": "16ac3d0",
+ "time": "2026-12-14T03:11:28",
+ "task": "NONE"
+}
