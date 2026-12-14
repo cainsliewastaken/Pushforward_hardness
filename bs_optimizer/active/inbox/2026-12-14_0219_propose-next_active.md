@@ -14,7 +14,7 @@ The per-flop update needs one step rule to carry into DERIV stage S4. The theory
 
 ## Needed? (R-H0)
 - **R-H0a theory: partly answered.** The pair rule, the per-candidate totals and the D3 / D6 cap costs are fixed (theory/THEORY.md L670, L682); each Δ_c at common states is open (L712, L727).
-- **R-H0b knowledge: not measured.** The state replays exist and match F20's states (knowledge/SUMMARY.md L48). No U_ij has been read: s5c_readout13_ce_s5 ended with exit 6 and left no score. DF6, DF10 and DF63 are stand-in decreases, not paired with S on one F and batch.
+- **R-H0b knowledge: not measured.** The state replays exist and match F20's states (knowledge/SUMMARY.md L48). No U_ij has been read: s5c_readout13_ce_s5 measured nothing: it was scored missed, stopped before any reading (active/gates/notes/S5COMMON_theory.md L233, routing corrected L284). DF6, DF10 and DF63 are stand-in decreases, not paired with S on one F and batch.
 - **R-H0c closed: not tried.** No closed item ran this pair test. DSCOUT ranked candidates from facts, without runs, and was superseded by DERIV S4 (closed/INDEX.md L29).
 
 ## Protocol
@@ -55,5 +55,14 @@ About 4.8e4 F for the readout (rev 1.4) plus D3's second root test (about 2.3e3 
 ## Reading
 As rev 1.4, with the changes above. A settled pair gives S4 the order of those two rules at these four states. An unsettled pair is recorded as unsettled with its mean and SE, and S4 then takes the cost-table rule (equal cost within 15 %: decide by memory per parameter, theory/THEORY.md L632). Every row carries: 1 seed, CE only, single synthetic problem, 4 states, one step (not training per flop), preliminary.
 
+## Lookups
+- **Theory relied on** (theory/THEORY.md): Theorem 2.4 (scale); §5.11b (cost table and per-candidate totals, L545–L645); §5.14 (pair rule, what is open; L660–L727); Theorems 4.9(5), 4.13(2) (gain target); §6.1–6.2 (cap, rough ρ̂); §8(a)–(b), (e) (paired contrast, two-term SE). No new mathematics is submitted.
+- **Facts used** (all preliminary unless said): FL1 (flop convention); F20 (state pins); F21 (cap estimates); DF1, DF2 (BESTGAIN; both runs scored missed); DF6, DF10 (stand-in decreases); DF7, DF8 (replays; reproduction facts with shadow readings); DF63, DF64, DF67 (order-1 and real-loss readings on these four states: oracle, 1 seed, CE, one step; D4's gains and scales, not this contract's candidates).
+- **Assets reused:** `$SCRATCH/hn_logs/bso_S5C/s5c_ce_s5/` (knowledge/ASSETS.md:60; the four state files, ASSETS.md:205–208). Sets D and F are redrawn from their seeds.
+- **Produced by s5c_readout15_ce_s5:** `$SCRATCH/hn_logs/bso_S5C/s5c_readout15_ce_s5/` with `out/` (per-state table: ΔL_F and Δ₁ per candidate and numerator half, SE, cap-set counts, P1–P3), `readout.log`, `provenance_readout.txt`; node log `$SCRATCH/hn_logs/node/s5c_readout15_ce_s5.log`. One knowledge fact (DF, next free id) is owed from it.
+- **Smoke products** (not results): `$SCRATCH/hn_logs/bso_S5C_smoke/rev15_replay/`, `rev15_readout/`.
+- **Tried before** (closed/INDEX.md lines consulted): DSCOUT (L29, ranking from facts, no runs); OH1 (L16, full derived design, run over training, not this one-step pair test); OH4 (L19, a diagonal model's predicted decrease: not used here, decreases are on the real loss); OH5, OH1v5 (L20, L22, gain over training and transport: other questions). None ran this pair test. What differs: independent numerator and one cap rule for the ranked three.
+- **Movement history:** active since 11-30 (rev 1.0–1.4, then 1.5); one run attempted (s5c_readout13_ce_s5, nothing measured). Stuck loop: no.
+
 ## CHANGES (rev 1.5)
-Record format with run specs; TF32POOL code recorded as installed; new run labels; one cap rule (ρ̂_24, 0.999) for D3, D6-a, D6-b and the C_i that follow; R-H00 re-read after BESTGAIN (P1 and P2 feed S4 now, D6 label replaced); lookups point to theory/THEORY.md.
+Record format with run specs; TF32POOL code recorded as installed; new run labels; one cap rule (ρ̂_24, 0.999) for D3, D6-a, D6-b and the C_i that follow; R-H00 re-read after BESTGAIN (P1 and P2 feed S4 now, D6 label replaced); Lookups section written (DF63, DF64, DF67 added); the readout13 score stated.
