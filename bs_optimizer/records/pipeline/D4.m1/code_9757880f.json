@@ -1,0 +1,26 @@
+{
+ "task": "D4.m1",
+ "dir": "held/D4.m1/code_r02/",
+ "install": [
+  {
+   "file": "d4_onestep.py",
+   "to": "bs_optimizer/bench/d4_onestep.py"
+  },
+  {
+   "file": "d4_m1.py",
+   "to": "bs_optimizer/bench/d4_m1.py"
+  },
+  {
+   "file": "run_d4m1.sh",
+   "to": "bs_optimizer/bench/run_d4m1.sh"
+  },
+  {
+   "file": "smoke_d4m1.sh",
+   "to": "bs_optimizer/bench/smoke_d4m1.sh"
+  }
+ ],
+ "job": "20261214-022540_D4.m1_code_1cb4",
+ "head": "d106372",
+ "time": "2026-12-14T02:36:45",
+ "role": "code"
+}
