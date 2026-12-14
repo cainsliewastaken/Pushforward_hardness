@@ -1,0 +1,26 @@
+{
+ "task": "A4",
+ "diff_md5": "e8c197f58ac6a0aa8c32d936759c3cf9",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/A4/code_r01/a4_switch.py:381",
+   "problem": "None of the four keys the signed theory predictions are stated on is printed ('all-off max rel diff', 'ce0.04 max residual over G', 'd max reldiff calls 2-11', 'ce0.04 f max abs share'; A4_theory.md: 'Keys the script must print'). a4_ends prints neither G nor the residual. Fix: print each key once with its value: the first two from a summary over the JSONs at the end of 'ends', the third after the step processes, the fourth in the table ('not read' where the share is not read). Output folders cannot be rewritten, so adding this after a run means a rerun.",
+   "must": true
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/A4/code_r01/run_a4.sh:35",
+   "problem": "soap.py and the F1c files are pinned but bso.py, the variant under test (contract md5 9b09d4b0...), is not, and the chain between modes compares a4_switch.py only; a bso.py change between 'ends' and 'switch' would mix variants. Add wc_check_pin bso.py 9b09d4b0fe409783ad74536429127b6c.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/A4/code_r01/a4_switch.py:386",
+   "problem": "mode_check ignores BAD, and rel_diff's max() drops a nan that is not the first element, so a nan at the last held-out point of the all-off check would read OK and exit 0. Return 8 if BAD.",
+   "must": false
+  }
+ ],
+ "job": "20261214-020005_A4_code_review_ec45",
+ "head": "0953a43",
+ "time": "2026-12-14T02:16:30",
+ "role": "code"
+}
