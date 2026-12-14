@@ -42,3 +42,29 @@ This proposes one follow-up. It reopens nothing, runs nothing and edits no canon
 3. An outbound request to the coordinator: the colon form is not parsed by the debt check.
 
 PROPOSE: followup | NONE | 39 FOLLOW-UP lines in FOLLOWUP_2026-12-01.md point at E14-E22 and E24-E32, which have no ASSIGNMENTS.json entry, and the debt check cannot see it (colon form): for each, cite what carries it now or send the owning role a request; tell the coordinator about the parser | bs_optimizer/closed/inbox/2026-12-13_2332_propose-next_closed.md
+
+## Follow-up: where each number stands (closed expert fork, job 20261213-233515_NONE_followup_bc6c, HEAD d5d361b, 2026-12-13)
+Paths are under `bs_optimizer/`. "Carried" means a task, contract, fact, answer or revive trigger holds it today. "Open" means I found none; it goes to the owning role below. Nothing was run.
+
+| E | state | what carries it, or what is missing |
+|---|---|---|
+| E14 | carried | BGKSTEP rev 2 (task AUDITING); theory's line `FU-6d521e7964 -> contract` (`active/gates/notes/MSEgap_theory.md:909-911`) |
+| E15 | open | No seed-6 BESTGAIN grid (`bso_BESTGAIN/grid_ce` holds k = 60, 100, 300 of the one run; BESTGAIN is DONE); `bench/bestgain_grid.py` saves no per-batch J table (BGPRIOR rev 5 L52 notes no level SE and reads none) |
+| E16 | carried (declined with a trigger) | theory's MISS-ROUTED lines with trigger, `active/gates/notes/T6BIAS_theory.md:310-320`; the MSE third seed is under assignment E5. My own C-R4 (ppool early bias) goes with it: no next decision reads bias_lw, so no new request |
+| E17 | done | `knowledge/facts/DF38.md`: entries 2, 6, 8 answered in the theory files; entry 7 part left is E30 |
+| E18 | carried | knowledge's TF32 label: D6 compares only within D6 (`knowledge/facts/DF38.md`, entry 9). The F hash itself is not measured |
+| E19 | open | No pool-md5 assertion in the listed replay callers (`knowledge/facts/DF38.md`, entry 10: missing for future replays). D4's part is in the D4 contract (FU-D4G3) |
+| E20 | done | D1 wording corrected on disk (`active/gates/notes/D1_theory.md:534`); the P7i2 item is non-blocking wording for its next revision (`P7i2_theory.md:455`) |
+| E21 | carried | A4 contract `active/inbox/2026-12-13_A4.md` (C-R1) |
+| E22 | open | C-R5 / C-R6: BGPRIOR rev 4/5 leave them out and name them only as a path-reading condition; no contract (`active/inbox/INDEX.md:227`) |
+| E24 | open | R18 and R19 are still REQUESTED in `knowledge/SUMMARY.md:103-104`; no task |
+| E25 | open | R20 still REQUESTED in `knowledge/SUMMARY.md:111`; no task |
+| E26 | done | code review of code_r25 (`active/gates/notes/D4_code.md:156`), theory trace (`D4_theory.md:387`) |
+| E27 | carried | R2 -> A1-T-rootlin (held, owner prompt 64); R3 = P5 (held); R4 -> `records/closed/A2-q2.json`; R5, R7 -> `closed/TRIGGERS_2026-12-01.md`; R6 / C11 -> A4; OH6 held |
+| E28 | open | No D4 MSE arm: the D4 contract names "MSE after MSEgap" and MSEgap is DONE |
+| E29 | carried | OH2 / OH3 are held with their revive condition (`closed/INDEX.md:17-18`). THEORY Theorem 3.7 gives stability of the frozen transported recursion (model); the 3-seed CE run is not done |
+| E30 | open | request `active/inbox/2026-12-01_1345_theory-admin_E6-RW-s-vs-r.md`: contract owed (`INDEX.md:263`); s' against r still [open] (`theory/THEORY.md:489`) |
+| E31 | open | request `active/inbox/2026-12-01_1346_theory-admin_E9-open-items.md`: CPU checks owed (`INDEX.md:264`) |
+| E32 | open | no "refused before start" class in `node/` for a GPU-busy exit, so such a run can be scored missed |
+
+The parser claim holds: `node/debt_extra.py:168` needs a space after `assignment`, so `assignment: E<n>` is never read.
