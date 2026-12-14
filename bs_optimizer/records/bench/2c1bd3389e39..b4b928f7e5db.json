@@ -1,0 +1,35 @@
+{
+ "range": "2c1bd3389e39..b4b928f7e5db",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/e9ru1_soapmem.py:64",
+   "problem": "The output folder and log are created before the input md5 checks (L177-L181) and the layout check (L188); a failed check halts with no end state but leaves the folder, so the same RUN line is then refused.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/tb_m1u1.py:302",
+   "problem": "A corner with cos^2 undefined or exactly 0 (L284, L289) formats None and crashes with a TypeError (wrapper exit 9) instead of printing an INVESTIGATE line; check_finite does not see None. No reading results.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/e9ru1_soapmem.py:127",
+   "problem": "max(worst, x) drops a NaN orthogonality defect of Q; it is a record only, and m_arm is tested finite.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/e9ru1_soapmem.py:42",
+   "problem": "--smoke is not refused when GATE is set; only the signed command keeps it off (smoke keys carry the SMOKE_ prefix).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:61",
+   "problem": "Neither Tb.m1.u1 nor E9R.u1.u2 has a _theory.md gate note with its PREDICT lines, so node/predict_score.py will not score either run by script (theory role's files).",
+   "must": false
+  }
+ ],
+ "job": "20261214-130442_NONE_bench_review_0d96",
+ "head": "c0f0fb78",
+ "time": "2026-12-14T13:11:17",
+ "task": "NONE"
+}
