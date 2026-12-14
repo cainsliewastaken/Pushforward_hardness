@@ -19,3 +19,19 @@ One knowledge job, write access to knowledge/:
 
 ## Not proposed
 A3 (the one open item): closed on the owner's decision (closed/INDEX.md, A3 line); no knowledge work on it here. The bullets still naming A3 as cover are the subject of the 0058 proposal.
+
+## Follow-up (job 20261214-010742_SUMMARY-DF55-62_followup_1675; HEAD 1575171)
+
+Taken as proposed. This job may write only this file, so the edits go to one knowledge job (outbound below). Checked at this HEAD: none of DF55–DF62 is cited in knowledge/SUMMARY.md or any knowledge/*/SUMMARY.md (grep).
+
+### SUMMARY-DF55-62: what to do
+- "Proposed work" steps 1–4 above.
+- The 01:06 file (2026-12-14_0106_propose-next_knowledge.md) proposes the same work under the same title; it was uncommitted when checked. Move it to merged/ with this one if it is committed by then.
+- The four "Unexplained differences" bullets named by the 00:58 proposal (SUMMARY-COVERS) belong to that proposal; leave them.
+- Step 4: move an inbox file only if its proposed work is in the canonical files; one with work outstanding (check 0012 cover checks, 0058, 2350 backlog batches) stays.
+
+FOLLOW-UP: SUMMARY-DF55-62 -> answered: bs_optimizer/knowledge/inbox/2026-12-14_0104_propose-next_knowledge.md
+
+```outbound
+[{"kind": "followup", "role": "knowledge", "task": "SUMMARY-DF55-62", "item": "SUMMARY-DF55-62-edit", "target": "bs_optimizer/knowledge/", "text": "Do the section 'SUMMARY-DF55-62: what to do' in bs_optimizer/knowledge/inbox/2026-12-14_0104_propose-next_knowledge.md."}]
+```
