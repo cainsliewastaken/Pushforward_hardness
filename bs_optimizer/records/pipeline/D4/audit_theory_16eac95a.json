@@ -1,0 +1,21 @@
+{
+ "task": "D4",
+ "contract_md5": "16eac95a336563bb5079b39b963d66e2",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:20",
+   "problem": "STRUCTURAL (R-H1, R-H2a; also L7): D_X = c*\u00b7g\u1d40n \u2212 \u00bdc*\u00b2\u00b7g\u1d40Mg is not the g-dependent \u03a6\u2081 decrease of an arm at the replayed state. It drops c*\u00b7g\u1d40h, h_i = (G\u0303\u207ax\u0303)_i\u00b7(\u03a0m\u207b \u2212 c*\u00b7GG\u0303\u207am\u207b)_i (theory/THEORY.md Theorem 4.13), which is zero only in expectation over the law of x\u0303. bias_jk and Var_jk are therefore taken of the wrong function, so SE_c omits part of the common-mode gain draw, in either direction. Fix: D_X = c*\u00b7g\u1d40(n+h) \u2212 \u00bdc*\u00b2\u00b7g\u1d40Mg in L7 and L20, with h recomputed leave-one-out (linear in x\u0303); gains unchanged; print D_X with and without h. No new gradient cost.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:7",
+   "problem": "WORDING: \"not ahead\" includes A3 being worse than A2, so \"5W \u2248 pooled at a common scale\" should read \"5W not ahead by 20%\". The theory file names cited at L50 are superseded by theory/THEORY.md (Theorems 4.6 and 4.9, \u00a78).",
+   "must": false
+  }
+ ],
+ "job": "20261213-204308_D4_audit_9229",
+ "head": "3db1f43",
+ "time": "2026-12-14T00:27:12",
+ "role": "theory"
+}
