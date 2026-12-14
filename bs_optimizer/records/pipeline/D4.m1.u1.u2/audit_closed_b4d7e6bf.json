@@ -1,0 +1,31 @@
+{
+ "task": "D4.m1.u1.u2",
+ "contract_md5": "b4d7e6bff72ffe8834c675749a69f533",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:55",
+   "problem": "The left-out products with F_h' left out are printed as 0.57, 0.49, 0.29, 0.23; the saved arrays give 0.563, 0.495, 0.290, 0.224. The needed set is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:59",
+   "problem": "The open why (the corrected signal falls while D's noise does not) is close to D4.m1.u2's [open] item (why x^T A x falls while m^-^T A m^- does not). One open entry in knowledge should name both, with one follow-up and one revive condition.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:71",
+   "problem": "Lookups omit D4.m1.u1's 'Already answered' table, which already gave n raw / n corrected (1.18 to 1.48) at these states.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u2.md:65",
+   "problem": "The correction must reach every place that states the raw split's needed set: DF87 (set, interpretation, open (2)), DF87's line in knowledge/INDEX.md, and theory/inbox/D4MSE.m1.u1.md:10, which says F_batch cannot be dropped.",
+   "must": false
+  }
+ ],
+ "job": "20261214-065035_D4.m1.u1.u2_audit_04d9",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T07:01:47",
+ "role": "closed"
+}
