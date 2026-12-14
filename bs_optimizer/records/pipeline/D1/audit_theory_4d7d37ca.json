@@ -1,0 +1,31 @@
+{
+ "task": "D1",
+ "contract_md5": "4d7d37ca93ec51b8629d46c81942b7fc",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:20",
+   "problem": "Writes range(G_mu) = the complement of null(G_D) within span(mu), but P_inf removes only the known symmetry nulls, so equality is not proved (THEORY 2.8, Theorem 2.5). The Range projection section states the object correctly.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:27",
+   "problem": "Carried: the 1e-4 nat floor should be labelled '[placeholder, no measured basis]' (THEORY 8(d)); no branch changes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:141",
+   "problem": "Carried: on this bench a non-finite loss after a finite real step comes from the arithmetic at every scale (Theorem 6.1 item 5), so it should be labelled a bug rather than 'left R or unclassified'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md:70",
+   "problem": "'Not measured: any s_A along Muon' is out of date: DF70 has s_line 0.3522 and 0.5287 at CE theta_150 and theta_500. This is R-H0b, carried by the knowledge and closed roles.",
+   "must": false
+  }
+ ],
+ "job": "20261214-043218_D1_audit_2f67",
+ "head": "cff430e",
+ "time": "2026-12-14T04:36:24",
+ "role": "theory"
+}
