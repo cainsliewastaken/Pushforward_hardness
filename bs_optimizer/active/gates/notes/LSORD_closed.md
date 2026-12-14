@@ -79,3 +79,24 @@ Rev 3 changes. Not rerunning lsord_mse: PASS. git log over the twelve WC_FILES a
 Row: R-H9 PASS (closes nothing; R23 stays REQUESTED). R-H14 PASS (no STATUS.json entry, no move back). R-H5 PASS (MSE is cited from DF69 and not remade; CE not measured). R-H1 PASS (scales, caps and arms unchanged from rev 2). R-H3 PASS (k is a parameter). R-H4 N/A. R-H11 PASS (1 seed, preliminary). R-H0p on this row: PASS (the decision and the reading are per step; caps called estimates, never R).
 
 Not blocking (wording): the Lookups (L31) and L11 do not name closed/INDEX L37, LSORD.u1, or DF74. "keep order 1" on MSE is the per-step reading only; the several-step order-2 effect (DF49) stays on hold there, with its revive condition (a design contract whose order choice depends on it). A design that cites MSE order 1 for a several-step or end-loss reason meets that condition.
+
+## rev 4 (closed dispatcher fork, job 20261214-062126_LSORD_audit_a610, 2026-12-14)
+
+HEAD: 04358232 (job); 56dc67f2 at the time of writing
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 d43fa9a79492990560590bb6ef2489f7 (verified)
+VERDICT: BLOCK (M1: the Lookups section is gone)
+Read: the rev 4 contract whole; rev 3's Lookups (git show b5f1fcbc); closed/INDEX.md rows C11, OH1, OH2, OH1v5, A6, LSORD.u1 at HEAD (the rest as held); knowledge/facts/DF69.md; knowledge INDEX, ASSETS and SUMMARY LSORD lines; LSORD_theory.md PREDICT and SCORED lines; theory/inbox/LSORD.u3.md; records/facts/lsord_ce.json; theory/THEORY.md at the cited lines. No run, no GPU.
+
+RULINGS as above, unchanged: BEST_STEP L21, "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." and §8 L191, "Anything about more than one step or about the final loss." Both obeyed (contract L6 to L8).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | - R-H0c closed: not tried. OH1 (`closed/INDEX.md:16`) compared order-k arms by end loss
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | So this task does not plan the same rerun: LSORD.u3 carries the CE contrast
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | - R23 (a): under neither cap is order 2 ahead on u_c, so one step does not explain OH1 v2's end losses; it stays open (LSORD.u1). R23 (b) stays REQUESTED.
+
+First item, R-H0c: PASS. Not tried. OH1 (closed/INDEX L16, closed by the owner, this task only) compared order-k arms by end loss; LSORD.u1 (L37, on hold) is the several-step cause. Rev 4 reads saved output and runs nothing. The CE leg is not dropped: LSORD.u3 is drafted (theory/inbox/LSORD.u3.md, label lsord_ce_r2) and the contract keeps R23 (a)'s CE leg owed, so this is no duplicate and no closure.
+
+Row: R-H9 PASS (closes nothing; R23 stays REQUESTED, LSORD.u1 stays on hold). R-H14 PASS (no STATUS.json entry for LSORD; no move back). R-H5 FAIL (M1). R-H1 PASS (the MSE verdict is DF69's, rev 3's rule unchanged; states named a stand-in). R-H3 PASS (k is a parameter). R-H4 N/A. R-H11 PASS (4 states, 1 seed, preliminary). R-H0p on this row: PASS (per-step reading only; no end-loss reading; no cap called R).
+
+M1 (must). The contract has no `## Lookups` section: rev 4 removed rev 3's (theory, facts, tried before, movement history). AUDIT_RUBRIC R-H5 and SWARM_SETUP's audit text make a missing Lookups section a FAIL, and rev 3, cited at L3, is not the contract of record. Fix, a few lines: Theory (Theorem 2.6, Proposition 5.13, §8(d), cap = edge of R); Facts (DF69, DF79 with labels); assets reused (the ASSETS.md row of bso_LSORD/mse/; none produced); Tried before (closed/INDEX OH1 and LSORD.u1, and LSORD.u3 as the CE carrier); movement history (no STATUS.json entry; no loop). No rule, number or verdict needs to change.
+
+Not blocking (wording): L17 cites THEORY.md:708 and :922, which at HEAD are lines 709 and 923. L30's "one step does not explain" rests on four OH1 v4 states, 1 seed (L28 says so); it is not the per-step pair at OH1 v2's own states, which LSORD.u1's hold still asks for. L28's "keep order 1" at delta = 0 is the default staying in place (states same, same, indeterminate, indeterminate), not a finding that order k gives nothing.
