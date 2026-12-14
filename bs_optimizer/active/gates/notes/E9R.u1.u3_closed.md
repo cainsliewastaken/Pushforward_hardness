@@ -30,3 +30,25 @@ QUOTE: bs_optimizer/theory/inbox/E9R.u1.u3.md | So no property of the preconditi
 VERDICT: BLOCK (M1; one wording item)
 R-H0c: not_tried
 ROW: FAIL (R-H1: M1)
+
+## Re-audit of the revision (dispatcher fork of the closed expert, job 20261214-122926_E9R.u1.u3_audit_4228, job HEAD fe5f507a)
+
+Contract: bs_optimizer/theory/inbox/E9R.u1.u3.md, contract_md5 8a88ace0431f4140a1c04ed054061d83 (md5sum checked). Verdict: PASS. No run is needed. Labels: 1 seed (5), CE, states θ_150 and θ_500, preliminary.
+
+RULINGS (best_step/BEST_STEP.md): §8, "Anything about more than one step or about the final loss": obeyed, as before; the revision adds no claim about training.
+
+First item, R-H0c: not tried. closed/INDEX.md and closed/SUMMARY.md hold no split of one optimizer's applied step length against another's; the revision does not change the question.
+
+Delta (git diff 82bc048c 43cc7704, three places): the THEORY cite (L724, which holds the [open] line on the level of the line-optimal rate), the SOAP bullet and the closing sentence of the answer.
+- M1 is answered. The false clause is gone. The bullet now says the rotation back keeps only the quotient's norm and that the elementwise quotient depends on the basis; the closing sentence says the basis enters the ratio through ρ_S and that its share is not split. The result "neither" is unchanged.
+- R-H0p on the whole contract: the two published optimizers are reference points, no theory object is a choice, nothing is ranked.
+
+Row: R-H9 PASS (nothing moves to closed/; closed/INDEX.md is owed one line when the task is done). R-H14 PASS (same task, new contract version). R-H5 PASS (splits a ratio E9R.u1.m1 left open, on saved files). R-H1 PASS (the SOAP bullet and the closing sentence now describe soap.py's update). R-H3 N/A. R-H4 PASS. R-H11 PASS (labels, L8).
+
+Wording (non-blocking, left as it was): L66 "Tried before: none found" should name the nearest work (E9R.u1.m1; Tb.u1.u1's step length per unit rate) and lacks the movement-history line.
+
+DECISION: whether the SOAP/Muon single-step gap is owed a run or a theory statement tying step length to the preconditioner, changes a design's scale rule, or neither
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u3.md | SOAP's eigenbasis enters it through ρ_S, as part of SOAP's normalization
+VERDICT: PASS
+R-H0c: not_tried
+ROW: PASS
