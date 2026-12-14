@@ -585,3 +585,5 @@ ROW: PASS
 VERDICT: PASS
 
 SCORED: d1_smoke_cpu_r27 | ends in `D1 SMOKE OK` (contract rev 2.7 L111) | `D1 SMOKE OK [SMOKE: not usable]`, exit 0, PROVENANCE UNCHANGED (node/d1_smoke_cpu_r27.log L43-L44) | held | check | code smoke on CPU at cut sizes: nothing measured is kept; PRED (1) and (2) are about d1_scale/d1_ehat and are not scored here
+
+SCORED: d1_repro_r27 | replay 150 → 160 max|diff| 0 (bitwise) at TF32 on, 90%; held if ≤ 1e-6 abs and `D1 REPRO OK`, missed otherwise or on `POOL MD5 MISMATCH` (contract rev 2.7 L113; theory tm5 rev 2.7 decision) | max|diff| 0 abs, rel 0; `POOL MD5 OK` 718b0b1b; `REPRO OK` on the lane (login13, A100-PCIE-40GB); `D1 REPRO OK`, `D1 OK`, exit 0, PROVENANCE UNCHANGED (node/d1_repro_r27.log L3, L8, L14-L17) | held | check | reproduction check only (seed 5, CE, 1 seed, preliminary): PRED (1) and (2) are about d1_scale/d1_ehat and are not scored here
