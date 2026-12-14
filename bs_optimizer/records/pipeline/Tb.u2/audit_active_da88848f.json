@@ -1,0 +1,32 @@
+{
+ "task": "Tb.u2",
+ "contract_md5": "da88848f71bd5410a1805e4b5f2c1e7a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:52",
+   "problem": "C3's second trigger (\u0394_250 > loss on D at N = 1024 gives decision (ii)) rests on a wrong reason. Tb's fraction is dec_F(d_x at its s_line) / dec_F(r_x at its s_line), both real-loss decreases at line optima inside {\u03c1\u030232 > 1} (Tb rev 2.2 L30; bench/tb_split.py fractions block). The CG iterate enters only as a direction, so its order-1 \u0394 exceeding the loss does not make the fraction's denominator unrealisable. The trigger also settles (ii) before the run (smoke \u0394_250 = 6.45 and 6.72 against loss 2.830 at N = 64), and P3 (65% on (ii)) does not match the rule. Minimal fix: drop the trigger, or base it on the quantity the fraction uses, keep \u0394_250 > loss as a printed label, and restate P3.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:50",
+   "problem": "C1 and C2 explain the difference, but no branch of the decision uses them (C3 alone picks (i) or (ii)). State what their outcome changes, e.g. the choice under Tb's gap G2.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:52",
+   "problem": "Decision (i) takes its iteration count from N = 64 and applies it to N = 1024. \u0394_64 and \u0394_250 exist at both sizes; say they are compared before the count is carried over.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.md:71",
+   "problem": "No total wall time is given under Run and cost, and P3 has no PREDICT line (chg_<x>_64).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-022915_Tb.u2_audit_90c0",
+ "head": "1143e8b",
+ "time": "2026-12-14T02:32:36",
+ "role": "active"
+}
