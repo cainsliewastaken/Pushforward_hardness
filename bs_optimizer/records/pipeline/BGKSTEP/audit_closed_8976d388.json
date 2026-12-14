@@ -1,0 +1,22 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "8976d3887f86b2215f1ed28365424f72",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:1",
+   "problem": "Wording: the title keeps 'per-step best gain' for the stand-ins \u011d and g\u2020_t, and the file is named rev2 but holds rev 4.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:216",
+   "problem": "Wording: the movement-history line still says 'rev 2 answers a first-round block'; the current text is rev 4.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-012351_BGKSTEP_audit_616c",
+ "head": "6b9dfda",
+ "time": "2026-12-14T01:28:39",
+ "role": "closed"
+}
