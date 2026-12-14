@@ -1,0 +1,42 @@
+{
+ "task": "q1.r1",
+ "contract_md5": "7c84463d55f640b538ceb1497f264de4",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:30",
+   "problem": "Repeats q1.r1.u1 (signed, installed; theory/inbox/q1.r1.u1.md:23): the same identity I = b - a, C = a - a1 on the same states, sets, pairs and read steps, which u1 waits to read from q1.r1's seed 7 and 5 runs. v3 judges shares of b per pair; u1 judges absolute differences combined over the three unread pairs, so one design decision could get two verdicts. v3 does not name u1. Fix: keep one reader, either q1.r1 drops the information and scale reading and only produces what u1 reads, or u1 is withdrawn and the contract says why its rule replaces u1's.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:52",
+   "problem": "Editing bench/q1r1_parts.py (md5 08d00e33) and renaming s6/ before a rerun breaks installed code of u1 (run_q1r1u1.sh:37, q1r1u1_split.py:61-75), u2 (run_q1r1u2.sh:38-39) and u3 (q1r1u3_mem.py:42-45, 393), and the paths cited by DF68 and knowledge/ASSETS.md:175-177. The seed 6 rerun also recomputes seven states already saved and recorded in DF68, and the unread items (rate 0.03 call 37 scores, call 77, bootstrap) are read by u1 from saved states without a replay. Fix: no seed 6 rerun, leave s6/ in place, and either keep the pinned md5 (new file) or revise the siblings' pins and u1's gate in the same round and say so.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:21",
+   "problem": "Needed? and Lookups are not true at HEAD: line 21 says there are no saved MSE states or optimizer states of published SOAP (ten are saved, knowledge/ASSETS.md:175 and :237); DF68 is missing from Facts used; q1.r1.u1, u2, u3 and m1 are missing from Tried before and Movement history. Fix: add them and reuse the seed 6 assets.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:3",
+   "problem": "The contract says it supersedes active/inbox/2026-12-13_q1.r1.md, which is its own path.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:22",
+   "problem": "P5's operator half is now read only where d solves; the contract should say its open why (the unsolved G+ solve) is q1.r1.u2's, so the P5 index line keeps a follow-up for it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:32",
+   "problem": "The symbol d names both SOAP's step (Protocol 6) and the decrease along P* g_D (Protocols 3-4).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-050144_q1.r1_audit_d42e",
+ "head": "763ab69",
+ "time": "2026-12-14T05:07:05",
+ "role": "closed"
+}
