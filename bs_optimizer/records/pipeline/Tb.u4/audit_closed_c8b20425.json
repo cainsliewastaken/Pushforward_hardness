@@ -1,0 +1,10 @@
+{
+ "task": "Tb.u4",
+ "contract_md5": "c8b204254e55876a7807a771cd8542af",
+ "verdict": "pass",
+ "findings": [],
+ "job": "20261214-034330_Tb.u4_audit_bd5a",
+ "head": "c4e8592",
+ "time": "2026-12-14T03:48:53",
+ "role": "closed"
+}
