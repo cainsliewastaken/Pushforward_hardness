@@ -925,3 +925,7 @@ FOLLOW-UP: FU-e11b4cac41 -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 - BGKSTEP rev 2 saves θ, m⁻, the SOAP basis, λ̂, the ppool window and ĝ over its early cadence on both arms' trajectories. SRC: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:266
 - It reads the per-state contrasts at each read arm's own state over that cadence, which covers this label's early state. SRC: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:33
 FOLLOW-UP: FU-2c10c1d340 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
+
+## Follow-up of FU-e890d0f809 (theory expert fork, job 20261213-180708_MSEgap_followup_2d7d, HEAD 47a6044)
+L898 is the record of the earlier follow-up (FU-0c064b12f7); its word "contradicted" names the retired cause, not a new gap. Its follow-up is the same: the replacing per-step estimator cause (the prior m⁻ each arm carries, L894–L895) is tested by the BGPRIOR contract, current revision rev 5 (active/inbox/INDEX.md L227, md5 896046e1…, pending the delta check). The k=60 part stays owed under L893 (follow-up request 2026-12-01_1301 item 1), not under this id.
+FOLLOW-UP: FU-e890d0f809 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
