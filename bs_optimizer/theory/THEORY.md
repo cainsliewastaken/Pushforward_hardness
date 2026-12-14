@@ -662,6 +662,14 @@ $$\frac1{s_{\rm new}}-\frac1{s^*}=\frac{r_u}{1+r_u}\Big(\frac1s-\frac1{s^*}\Big)
 - **Not** the best step: one scale on a given direction; nothing about training or the final loss. Before a design uses it, the estimate is read at saved states against $s_b$.
 - **That read: REQUESTED, not covered** (P12140254th-read). D4.m1's scaled arms use $s_b$ read on the set $D$ (oracle), and no contract or fact reads $m_j$ at stepped points. It is needed only when a memory-gain design has to choose its scale estimator; revive when D4.m1 is done, or with any earlier contract that makes that choice. No run is asked for now.
 
+**Proposition 5.12b (the line scale of a scheduled step) [exact].** At a fixed network and optimizer state, let the published step be $\eta v$ with $v$ independent of the rate $\eta$ (weight decay 0; a method with several rates scales them together). Let $\eta_k=\eta_0\varphi_k$ be the rate used at step $k$ and $\eta^\dagger_k$ the line-optimal rate along $v$, under one line rule (same grid, cap and set). Then the line scale of the step taken is
+$$s_{\rm line}(k)=\eta^\dagger_k/\eta_k=(\eta^\dagger_k/\eta_0)/\varphi_k.$$
+So the step is short of its line optimum iff $\varphi_k<\eta^\dagger_k/\eta_0$ and passes it iff $\varphi_k>\eta^\dagger_k/\eta_0$: the sign compares the schedule's factor, an imposed number, with one number of the state and direction. It is not by itself a property of the direction.
+*Proof.* The line objective along $\eta_kv$ is that along $v$ with the scale multiplied by $\eta_k$. ∎
+- Task Tb.u5 (signed derivation `theory/inbox/Tb.u5.md`, md5 3351ba2c; audits active, closed, knowledge PASS). Decision: no measurement and no design change. A design reads its scale per step from the line optimum (Theorem 2.4) with no schedule factor. It opens again if a design contract multiplies its per-step scale by a schedule factor, or if a Tb run gives an $s_{\rm line}$ the identity cannot state (a capped or uncomputable line optimum on the whole step).
+- Its readings (published SOAP against tuned Muon on CE; preliminary; reference points, no ranking) go to knowledge (`knowledge/inbox/2026-12-14_0348_theory_Tb.u5.md`). One derived reading is set here: at the states F20 and DF70 share, $\eta^\dagger/\eta_0=s\,\varphi$ with $\varphi_k=1-(k-1)/600$. SOAP (F20's $s_A$): $0.527\times0.75=0.395$ at $\theta_{150}$ and $1.894/6=0.316$ at $\theta_{500}$. Muon (DF70's $s_{\rm line}$): $0.3522\times0.75=0.264$ and $0.5287/6=0.088$. The ratio SOAP/Muon is $0.395/0.264=1.5$ and $0.316/0.088=3.6$. One seed each, different states and line rules.
+- Not derived **[open]**: the level of $\eta^\dagger_k/\eta_0$ for either optimizer, why it differs between them, and why it falls over the run; why the tuned $\eta_0$ sits where it does (an end-loss choice, BS §8).
+
 **Proposition 5.13a (the cost of an order-$k$ scale) [count, FL1 §4, not re-derived here].** ${\rm series\_flops}(k)=[(1+2k)(1-a)+(k+1)(k+2)a/2]\cdot F$, $a$ the attention share (0.0833 on the bench). Order 1 (one Jacobian–vector product) $\approx3F$; each further order $\approx[2(1-a)+(2k+3)a/2]F$, that is $\approx2F$ at low $k$ and $\approx4F$ per order at $k=24$ (the attention part grows linearly in $k$). So ${\rm series\_flops}(24)=72.0F$ and ${\rm series\_flops}(32)=106.3F$. A root-test estimate $\hat\rho_K$ at $K=k$ comes from the same coefficients at no extra matrix-product cost.
 
 **Proposition 5.13 (when a higher order pays) [exact for the per-step ratio; Proposition 5.11].** Raise the scale's order $k\to k+1$ iff $\mathbb E[h(s_k)-h(s_{k+1})]>\varepsilon\cdot({\rm series\_flops}(k+1)-{\rm series\_flops}(k))$.
@@ -856,6 +864,7 @@ The transport term (Theorem 3.2) is one such element for SOAP: no SOAP setting p
 - The per-step cost of $1/\hat m$ on the pre-LN bench (§6.2).
 - A warmup rule; a learning-rate schedule outside Theorem 3.6's first case; a rule for the basis-refresh interval; a rule for averaging the kernel estimate.
 - Applications of the explicit best step, none derived: the end kernel (BS Theorem 6.1, 8.4), the multiplier (BS Theorem 8.2), the Laplace family (BS Theorem 5), the operator comparison (BS §7).
+- The level of a published optimizer's line-optimal rate in units of its tuned peak rate, and its change over steps (Proposition 5.12b).
 - Owner question Q4: is an order-1 direction, with order $k$ only in the scale along it, acceptable for now?
 
 **Open quantities of §5.** Rows: an open quantity. Columns: its id; the quantity.
