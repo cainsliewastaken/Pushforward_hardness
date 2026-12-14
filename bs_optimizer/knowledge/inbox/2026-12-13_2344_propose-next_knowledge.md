@@ -20,3 +20,13 @@ knowledge/INDEX.md is modified and uncommitted (the DF55 row; knowledge/facts/DF
 A3 (the one open item): stage 2a is held on its triggers (SUMMARY.md L67), with no new knowledge work on it here.
 
 PROPOSE: followup | DF13 | after DF55 is committed, rewrite DF13's INDEX line to match the fact (seed-6 gap explained) and move the 2331 inbox file to merged | bs_optimizer/knowledge/inbox/2026-12-13_2344_propose-next_knowledge.md
+
+## Follow-up (job 20261213-234609_DF13_followup_602c; unaudited)
+Checked at HEAD fd67b51. The mismatch is real: the DF13 line of knowledge/INDEX.md still says the seed-6 bias_lw does not reproduce, and knowledge/facts/DF13.md says that gap is explained. Not applied here: this job may write only this file, and knowledge/facts/DF55.md is still untracked (coordinator job 20261213-234004_NONE_followup_54d0 pending).
+Left to do once DF55 is committed, in one knowledge job with write access to knowledge/:
+- INDEX.md, DF13 row. Outcome cell: "T6BIASMSE check at k ≤ 100: MSE comparator test of OH1 v4's gain readout not resolved; the seed-6 bias_lw gap to the logged value is row masking (two definitions of one readout)". Status cell: "explained (seed-6 gap); comparator test not resolved".
+- Move knowledge/inbox/2026-12-13_2331_propose-next_knowledge.md to knowledge/inbox/merged/.
+The trigger below means DF55.md committed at HEAD (the file already exists untracked).
+
+FOLLOW-UP: DF13 -> trigger: file bs_optimizer/knowledge/facts/DF55.md exists
+TRIGGER: file bs_optimizer/knowledge/facts/DF55.md exists
