@@ -63,3 +63,7 @@ VERDICT: PASS (knowledge row).
 ## Run tbm1_smoke_cpu (dispatcher fork of the knowledge expert, job 20261214-054347_Tb.m1_fact_94d0, HEAD 0a6ae072)
 CPU code smoke at small sets (CG 20, lines marked SMOKE: not usable), rc=0; $SCRATCH/hn_logs/node/tbm1_smoke_cpu.log; theory score cell `check`. No reading of K, I, O, X or a ROW verdict; no product another run reuses.
 NOT-A-RESULT: tbm1_smoke_cpu | CPU code smoke of the Tb.m1 wrapper at small sets (scored check): it measured nothing and left no reusable product
+
+## Run tbm1_gpu (dispatcher fork of the knowledge expert, job 20261214-064109_Tb.m1_fact_9f5e, HEAD b59dec73)
+Launch refusal, exit=3, before any computation: `ABORT: not launched by runq.sh on this node (lock owner: )` ($SCRATCH/hn_logs/node/tbm1_gpu.log L2); no bso_Tbm1 output directory; theory score "not scorable". No K, I, O, X or ROW reading, no product; the planned bso_Tbm1/mse_r1 products remain unmade.
+NOT-A-RESULT: tbm1_gpu | launch refusal before any computation (exit=3, wrapper lock check): it measured nothing and left no reusable product
