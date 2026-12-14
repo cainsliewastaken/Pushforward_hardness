@@ -5,7 +5,7 @@ Facts about the bench, the data sets, the flop count and the measuring tools, ra
 ## How flops are counted
 
 - Matrix products only, in units of F = one forward pass on the batch (150994944 flops); elementwise arithmetic and held-out evaluation are not counted; wall time is not a flop count [FL1].
-- Per step: SOAP 4.14 F, Adam 3 F, Muon 3.44 F [FL1].
+- Per step: SOAP 4.14 F, Adam 3 F, Muon 3.44 F; SOAP's figure is the count `run_soap` logs, not the matrix products published `soap.py` executes [FL1].
 - OH1 v4 per step, design only: CE about 119.5 F, MSE about 969.9 F [FL1].
 
 ## Known gaps (open)
