@@ -268,6 +268,20 @@ def clean_orphans(job, running_write):
     return done
 
 
+def waits_for_active_note(job, running):
+    """A non-active job writing a gate note of task T waits while a running job writes T's active note: note_lint reads
+    the active note at HEAD, and 14 audits on 2026-12-14 were held for 'the task's active note is not committed'."""
+    if job["role"] == "active":
+        return False
+    busy = set(w for r in running for w in r.get("write", []))
+    for m in job.get("_members", [job]):
+        for w in m.get("write", []):
+            g = re.match(r"^(bs_optimizer/active/gates/notes/)(.+)_[a-z]+\.md$", w)
+            if g and "%s%s_active.md" % (g.group(1), g.group(2)) in busy:
+                return True
+    return False
+
+
 def release_held_dirty():
     """Held 'write path dirty' jobs go back to pending once no running job writes their dirty paths (the launch loop
     then cleans the orphans).  Jobs created before the owner banned the old experts are not released: they were made
@@ -1043,6 +1057,8 @@ def cycle(n=0):
         if not write_paths_clean(job):
             C.alarm("swarmd", "launch of %s refused: a write path differs from HEAD" % job["id"])
             Q.move(job, "pending", "held", "write path differs from HEAD", result={"state": "held", "reason": "write path dirty"})
+            continue
+        if waits_for_active_note(job, Q.jobs(None, "running")):
             continue
         lockjob = dict(job, write=sorted(set(w for m in job.get("_members", [job]) for w in m["write"])))
         if not take_locks(lockjob):

@@ -269,6 +269,12 @@ D.cycle(0)
 T.ok(len(open(os.environ["FAKE_PLAN"] + ".calls").read().split("\n")) == n0, "scripted kind not forked")
 T.ok(not D.fork_allowed(jr), "fork_allowed refuses a scripted kind")
 Q.move(Q.jobs("coordinator", "pending")[0], "pending", "failed", "cleanup", result={"state": "x"}) if Q.jobs("coordinator", "pending") else None
+# a non-active note write waits while the task's active note is being written
+_wr = [{"id": "r1", "role": "active", "write": ["bs_optimizer/active/gates/notes/TX_active.md"]}]
+T.ok(D.waits_for_active_note({"id": "c1", "role": "closed", "write": ["bs_optimizer/active/gates/notes/TX_closed.md"]}, _wr)
+     and not D.waits_for_active_note({"id": "c2", "role": "closed", "write": ["bs_optimizer/active/gates/notes/TY_closed.md"]}, _wr)
+     and not D.waits_for_active_note({"id": "a1", "role": "active", "write": ["bs_optimizer/active/gates/notes/TX_active.md"]}, _wr),
+     "audits wait for their task's active note in progress, others and active itself do not")
 # 12. routing: outbound request -> job for the named role; owner_question -> owner queue
 ob = '```outbound\n[{"kind": "request", "role": "code", "item": "R1", "target": "bs_optimizer/active/inbox/r1.md", "text": "check X"}, {"kind": "owner_question", "text": "may we?"}, {"kind": "owed", "role": "theory", "item": "O1", "target": "bs_optimizer/theory/o1.md", "text": "owed Y"}]\n```'
 plan([{"match": "Housekeeping ro", "write": {"bs_optimizer/knowledge/ro.md": "x\n"}, "result": "done\n" + ob}])
