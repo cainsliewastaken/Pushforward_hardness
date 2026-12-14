@@ -198,6 +198,13 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_BGPRIOR/grid_ce_a2/` (grid_k60.json, grid_k100.json; + `../grid_ce_a2_wrap/`: grid.log, gridcheck.out, provenance) | one-scalar gain grid J̄(g) per state, per-batch η̂* and ρ̂₃₂, fits; reads the BESTGAIN states_ce/a2 states; reference for BGPRIOR part 1's arm-2 SCALE CHECK | CE, seed 5, OH1 v4 arm 2, k = 60, 100 | bgprior_grid_ce_a2 | DF79 |
 
+## Our designs, fact DF81
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_MCOS/ce/` (results.json, table.txt) | per state: |m|, |m⁻|, |g_D|, |ĝ|, cos, S, c, σ², E, V, ρ_M, ρ_E, ρ_Q with jackknife SEs, Euclidean and step metric | CE, seed 5, published SOAP 0.025, k = 105, 150, 305, 500, 545, 585 | mcos_ce | DF81 |
+| `$SCRATCH/hn_logs/bso_MCOS/ce/x_groups_k150.pt`, `x_groups_k500.pt` (md5 369f5b120cecc999b81a7f48bbace654, 154a2c9b8b5af8a160143f4ee25f7992) | D's 8 group means of the gradient (128 sequences each), in d4_onestep's x_groups layout; equal to D4's to max rel 6.51e-16 | CE, seed 5, rate 0.025, k = 150, 500 | mcos_ce | DF81 |
+
 ## State files on disk: what each one holds (read from the files themselves)
 
 Rows: every saved state file under the run folders above. Columns: path | contents (step and top-level keys; "weights only" = parameters, no optimizer state). In the D4 files `state` is SOAP's optimizer state; in the D6 and S5COMMON files `sopt` is SOAP's optimizer state and `gains` the shadow readings. The facts and rows above say which run made each file.

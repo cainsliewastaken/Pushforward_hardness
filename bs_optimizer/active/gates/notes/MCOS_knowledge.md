@@ -106,3 +106,7 @@ VERDICT: PASS
 # MCOS: run outcome, mcos_smoke (knowledge role, dispatcher fork, job 20261214-030218_MCOS_fact_a5df)
 A CPU code smoke of the contract's script on a tiny model (T = 8, V = 32, D = 16, 2 blocks, B = 4; states 15, 25, 35), not the bench model or the six states the contract reads. It exited 0 with MCOS OK and REPLAY rel 0 at k = 15 and 35 ($SCRATCH/hn_logs/node/mcos_smoke.log). Its cos and ρ values are not readings; no fact and no ASSETS row.
 NOT-A-RESULT: mcos_smoke | CPU code smoke on a tiny model (D = 16; states 15, 25, 35); checks that the script and the replay run, measures nothing the contract reads
+
+# MCOS: run outcome, mcos_ce (knowledge role, dispatcher fork, job 20261214-053502_MCOS_fact_98fe)
+Archived as DF81 (knowledge/facts/DF81.md). F22 rewritten against the measured norms; the earlier version is in knowledge/history/.
+DONE: F22 rewrite its reading that a cosine near 0.05 needs |m| about 20 times |g| in the light of DF21's norms at state 150 | bs_optimizer/knowledge/facts/F22.md:12
