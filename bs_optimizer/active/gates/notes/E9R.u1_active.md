@@ -25,3 +25,22 @@ QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | whether a contract with a carried m
 ROW: BLOCK
 
 Correction to the line references above: finding 1 reads contract L5 and L8 against the identity (L29-L33 section); the per-arm factor records are at L40, not L49. Finding 2 reads L6 and L8.
+
+## Re-audit of the revised contract (dispatcher fork, job 20261214-025047_E9R.u1_audit_9d90, HEAD e53940b)
+Contract md5 b769b2bc8c5b06dbe02628ce8fc04f1e (md5sum checked). Whole contract read, not only the changed lines.
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | The result does not license logging the removed share as a reading of weight displacement: two arms at two states do not show that the other factors stay constant.
+
+Earlier must findings
+- Finding 1 (logging licence): answered. L5 drops the licence; the decision is what is recorded for DF66's difference and what the next why studies.
+- Finding 2 (end states): answered. L8 tests (d), then |C| = 1, >= 2, 0: exactly one state for every pattern.
+
+Checked: identity multiplies out to |N p|/|a|; N a = N p; 1/C_g named; verification 4 now a float64 bound; Muon start state pinned and g_t saved before opt.step(); e9r_rounds.py md5 matches; bench/e9ru1_mem.py does not exist yet (needs code review).
+
+Non-blocking
+1. (d) is tested "at either state" and also catches a negative gap. L5 and L8 then call it "no gap once the real batch gradient is used". With one state below 0.1 and the other not, or a reversed sign, that sentence is false. The code prints the signed gap at both states; the fact must say "stand-in product" only for the state(s) with |gap| < 0.1, and keep a remaining or reversed gap as an unexplained difference (R-S2, R-H15).
+2. L33 still says SOAP's lambda is not known; L54 cites the knowledge audit's debug values (0.899, 0.908). DF20's states (gB, SOAP state) are not listed as reused.
+3. Lookups lists no products (per-call weights and block gradients of both arms, planned ASSETS rows).
+
+Rows: R-H00 PASS. R-H0a-c PASS (Needed? present; not tried). R-H5 PASS (DF66, F23, pool, states, Limit cited; notes 2, 3). R-H6 N/A (no design; identity exact; 1/2 and 0.1 disclosed as chosen criteria). R-H8 PASS (numeric, labelled judgement; cost stated). R-H10 PASS (login GPU, unbilled). R-H13 N/A to the text (run time). R-H14 PASS (revision with changed content). R-S3 PASS.
+ROW: PASS
