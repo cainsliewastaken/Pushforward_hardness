@@ -1,0 +1,37 @@
+{
+ "task": "P7",
+ "contract_md5": "8da77736c8b4d5f7f617f996b20be970",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7.md:7",
+   "problem": "'L = 10 ... was never measured' is not accurate as worded: it was rev 3's reading of e(L) < 0.2 from unconverged CG at theta_500 and theta_550, with L = 0 chosen at theta_150 and theta_400 (DF40). Say that, and that it was never read on a converged solve.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7.md:23",
+   "problem": "The operator part 0.0028 rests on corner c, which is not a G+ solve (residual 0.77 at theta_500); F20 says the operator part is not established. Add that label; the CE redo is carried in knowledge/SUMMARY.md (COVERED: P5 / q1.r1).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7.md:21",
+   "problem": "Per-flop K = 1 against K = 2 is not resolved at theta_500 (THEORY 5.14(e)); state it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7.md:27",
+   "problem": "'Saves no matrix product' is exact per G product. An operator held over several steps would give a warm start's starting residual from the stored one (one G product per step) and allows Krylov reuse (point 4's case). This does not change the decision.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7.md:46",
+   "problem": "The published refresh interval 10 is not a derived value; a design that keeps it still reuses an operator built at earlier steps, so the trigger's second clause applies to it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-055229_P7_audit_10ac",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T05:59:52",
+ "role": "theory"
+}
