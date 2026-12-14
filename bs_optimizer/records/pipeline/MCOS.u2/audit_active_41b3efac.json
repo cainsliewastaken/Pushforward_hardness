@@ -1,0 +1,26 @@
+{
+ "task": "MCOS.u2",
+ "contract_md5": "41b3efac860dc42646c9953b6c4e6023",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:37",
+   "problem": "m is built from the batch gradients used in training (mean gradient plus noise xi), and theta_k depends on those batches, so xi_{k-j}\u00b7gbar(theta_k) is not mean zero for j>=1 (THEORY Lemma 3.5(3), THEORY.md:277). So a = sum w_j C_j (L23, '[exact over the batch noise at the realised states]') is not the expectation of c/S, and the negative past share does not show that past MEAN gradients are reversed ('[exact, for the true values]', repeated in the Answer at L54): it can come wholly from the used batches' own noise, with every C_j >= 0. Fix: write c/S as sum w_j C_j plus the used-batch noise term, state that the term's size is open, state the negative sign for the used batch gradients only, and drop the [exact] inference about past mean gradients. The persistence decision stands.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:17",
+   "problem": "The THEORY.md line cites are stale: :268 should be :257 (Momentum bullet) and :912 should be :901 (more than one step).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:48",
+   "problem": "The momentum window at k=105 lies in steps 5-105, where the seed-5 median s is 1.0 (4 of 10 checkpoints short), not in the 105-395 band the reading cites. 'Reaches its line minimum' still covers it; 'goes past' does not.",
+   "must": false
+  }
+ ],
+ "job": "20261214-063458_MCOS.u2_audit_bc9e",
+ "head": "9c0084cb",
+ "time": "2026-12-14T06:38:08",
+ "role": "active"
+}
