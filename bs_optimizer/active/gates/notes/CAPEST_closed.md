@@ -42,3 +42,42 @@ M2. Under branch A, state that the closed role revises closed/SUMMARY.md:36 (sco
 ## Non-blocking
 N1. The pooled CE rule of P1 refused r_lin; choosing by direction is a choice made after that result, and with one point out of 40 one direction had to be clean. Say so beside L41.
 N2. The CE per-direction row is a saved result that F21 does not carry: request knowledge to add it.
+
+# CAPEST — closed audit, round 2 on the revised contract (closed dispatcher fork, job 20261214-041128_CAPEST_audit_9ecd, 2026-12-14)
+
+HEAD: 863034f
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md md5 ada853a0f137e0e022fded93612571f9 (verified)
+VERDICT: PASS (M1 and M2 of round 1 are answered; three wording items, none blocks)
+Read: the contract whole; closed/INDEX.md whole; closed/SUMMARY.md; this note's round 1; facts F21, F8, F2; summary.log whole and ce.log L29 in $SCRATCH/hn_logs/bso_P1_rough/; P1 rev 12.2 L12-30; bench/p1_rough.py by grep; ON_HOLD OH6 by grep; theory/THEORY.md §5.11b and its per-candidate totals; CHARTER.md L370-385. No run, no GPU, no commit.
+
+## RULINGS
+BEST_STEP L21, "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: 1/r_lin is a computed estimate of rho(u), not an input radius (contract L8, L54).
+BEST_STEP L191, "Anything about more than one step or about the final loss." Obeyed: no claim about training or the end loss.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md | **Not before closed acts.** No design uses r_lin until the closed role narrows `closed/SUMMARY.md` L36.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md | The split by direction was chosen after P1's pooled CE rule had refused r_lin.
+QUOTE: bs_optimizer/closed/SUMMARY.md | No use of the linearised, batch-only estimate of R as R, as a cap or as a constraint.
+QUOTE: bs_optimizer/active/inbox/2026-11-30_P1-cheap-R-rev12.2.md | **Rule:** among candidates 2–5, the cheapest with ρ̂_m/ρ̂_ref in [1/2, 2] at every point is chosen.
+
+### R-H0p (whole contract): PASS
+The cap stays the edge of R (L8); r_lin is called a stand-in and never R (L35, L43); a step at it is "left R or unclassified" (L51); the one-sided error is stated; ratios are against an estimate, labelled so (L58); MSE and the GN direction keep the root test (L37-L38). No optimizer is a bar; nothing reads a run leaving R.
+
+### Already tried (R-H0c first): tried, and the difference is stated
+P1 measured 1/r_lin and left it out of the choice on closed/SUMMARY.md:36 (rule over candidates 2-5 only; bench/p1_rough.py L51). The contract runs nothing and takes the decision P1 could not: per loss and direction, from the same saved rows (summary.log L8, L68, L73, L78, L83: all match the contract's table; md5 f2bdc3279ac0c4b0d6964087ba37bdef). closed/INDEX.md: C9, C10 do not ask this; A1-T-rootlin's three revive triggers are not met ((c): bench/srcR.py has no commit after 9bca3d6, 2026-11-28).
+
+### The closed line
+The closed role does not object to the narrowing the contract requests (L43): CE, SOAP's step only, 1/r_lin as a labelled stand-in cap, never R, one seed, preliminary, MSE unchanged, with the root-test return condition of L53. SUMMARY.md:36 rests on F8 (an MSE step), and OH6's overshoot is not evidence against the estimate (ON_HOLD OH6 note 2). The edit is made after all four passes, not before.
+
+### Row
+- R-H9 PASS: the contract closes nothing and no closed/INDEX.md item changes state.
+- R-H14 PASS: CAPEST is new; the revision answers round 1 (content changed).
+- R-H5 PASS: round 1's M1 and M2 are answered (no readout step or PREDICT line; L22-L32 from summary.log; L36, L43 name the revision step). Lookups present.
+- R-H1 PASS: the ratio is P1's, stand-in named (L22, L54).
+- R-H3 PASS: truncations named (L54).
+- R-H4 N/A: no optimizer comparison.
+- R-H11 PASS: one seed, preliminary (L23, L49).
+
+### Findings (WORDING; none blocks)
+- W1 (L50): "after P1's pooled CE rule had refused r_lin" is not what P1 did. P1's rule was over candidates 2-5, at every point of both losses; r_lin was excluded by the closed line, not refused by a rule. Correct form: r_lin was excluded by closed/SUMMARY.md, its pooled CE row has 1 of 40 outside, and the split by direction was chosen after that row was seen. The sentence repeats round 1's N1 of this note, which was wrong in the same way.
+- W2 (L59): A1-T-rootlin's revive condition (c) (source-radius evaluation in minutes per point) is not about MSE. None of the three is met.
+- W3 (L45-L46): debt_check reads OWED lines in gate notes and theory/ only (node/FORMAT.md), so the two lines here are not tracked. File the two requests as tracked items when CAPEST is signed. Until then designs keep the root test, so nothing unsafe follows if this is late.
