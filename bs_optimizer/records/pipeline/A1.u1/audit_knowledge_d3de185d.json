@@ -1,0 +1,27 @@
+{
+ "task": "A1.u1",
+ "contract_md5": "d3de185d339db242b645c74b80724388",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:19",
+   "problem": "Wording: 'preconditioned CG gets worse with iterations' holds in F8 only at CE 150/300/500 and MSE 500 (CE 50 flat, MSE 150 rises; no SE; capped at the linearised edge estimate). F8's CG peak on a 1024-sequence gradient is not named; it uses another gradient and does not answer the question.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:34",
+   "problem": "Wording: the producing run's commit (3f86f562 at start, d09db744 at end) and mop.py md5 66773455 are not named in the note (they are in DF78); the new A/O ratios have no saved script.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:64",
+   "problem": "Wording: DF78 difference 1 stays unexplained after the task closes; its cover should read as recorded open (G1-G3 and the revive condition), not as explained.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-052805_A1.u1_audit_03b3",
+ "head": "7e00e6fa",
+ "time": "2026-12-14T05:34:59",
+ "role": "knowledge"
+}
