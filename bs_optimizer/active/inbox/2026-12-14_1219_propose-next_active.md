@@ -54,3 +54,8 @@ The job named in each alarm is not the job that asked. The E9R request says it w
 ## Limits
 - The 10:43 proposal (D4.m1's stuck smoke run) is already routed: coordinator job `..._D4.m1_followup_f555` is pending. It is not proposed again.
 - Not checked: whether other reverted files older than these two are cited the same way.
+
+## Answers (active follow-up, job 20261214-122814_NONE_followup_5c5e)
+- **DF106 request:** answered by `theory/inbox/Tb.m1.u1.md` (committed, 62a8370c; state AUDITING when read). Its why question holds both parts of the lost request: the group-dependent sign, and batch noise or memory for the aux group. No second task is opened and the file is not restored; the verbatim text above is its record. If Tb.m1.u1 is dropped before a run or a derived answer, the question comes back to this role.
+- **E9R.u1 gamma request:** left to job 20261214-123108_E9R.u1.u1_followup_101b (running when read), whose write set holds the request file. Nothing is decided here, so there are not two answers.
+- `knowledge/SUMMARY.md:109` and `records/facts/tbm1_gpu2.json:59` still name the DF106 path that does not exist. The SUMMARY line is sent to knowledge to repoint; the record file is history and is read with this note.
