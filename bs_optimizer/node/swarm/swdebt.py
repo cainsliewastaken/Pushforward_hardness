@@ -94,7 +94,8 @@ def d21(out):
         if not m:
             continue
         rid = m.group(1)
-        if not re.search(r"^\s*[-*].*\b%s\b.*\b(COVERED|REQUESTED)\b" % rid, summ, re.M):
+        # the id may stand before or after the marker on the bullet line ('... REQUESTED: <file> (R17)')
+        if not re.search(r"^\s*[-*].*(\b%s\b.*\b(COVERED|REQUESTED)\b|\b(COVERED|REQUESTED)\b.*\b%s\b)" % (rid, rid), summ, re.M):
             out.append(("knowledge", "D21-%s" % rid, "request %s has no SUMMARY bullet COVERED/REQUESTED" % rid, f))
 
 
