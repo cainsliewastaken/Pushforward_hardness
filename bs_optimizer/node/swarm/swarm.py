@@ -25,6 +25,7 @@ session, used once).  A refused command changes nothing, alarms and exits 3.
 Every call also runs the watchdog (prints DISPATCHER STALE <age> when the heartbeat is old).
 """
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -136,6 +137,15 @@ def main(argv):
                 it = O.close_item(k, v, int(n))
                 act_on_answer(it, v, int(n))
             print("ANSWERED %s (owner prompt %s)" % ([k for k, _ in pairs], n))
+            return 0
+        if cmd == "yes":
+            # an owner yes given before its YES NEEDED item exists: yes <task:ID|run:LABEL> "<the owner's words>" (bound,
+            # single use; the words must be in the prompt verbatim)
+            if len(a) != 2 or not re.match(r"^(task|run):\S+$", a[0]):
+                return refuse('yes <task:ID|run:LABEL> "<owner words>"')
+            O.bind(n, [a[1]], what="yes %s" % a[0])
+            C.append_jsonl(C.p("owner", "yes.jsonl"), {"time": C.now(), "ref": a[0], "prompt": int(n), "words": a[1]})
+            print("YES %s recorded (owner prompt %s)" % (a[0], n))
             return 0
         if cmd == "fork":
             role, kind, task = arg(a, "--role"), arg(a, "--kind"), arg(a, "--task", "NONE")
