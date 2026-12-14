@@ -45,6 +45,11 @@ T.ok(r[1] == "done" and "D4 r_fit 1" in launched() and "login12" in open(os.path
 T.ok(any("NOTICED r_fit login12 20 min" in i["text"] for i in items("noticed")), "notice before launch")
 T.ok(C.read_json(C.p("runs", "r_fit.json"))["class"] == "a", "run record written")
 T.ok("timeout 1800" in " ".join(SR.launch_cmd({"minutes": "20", "gate": "D4", "label": "x", "lane": "1"}, "login12")), "timeout = 1.5 x stated time")
+_lr = os.environ.pop("SWARM_LOGIN_RUN", None)
+_c = " ".join(SR.launch_cmd({"minutes": "20", "gate": "D4", "label": "x", "lane": "1"}, "login12"))
+T.ok("SWARM_RUN_LIMIT_S=1800" in _c and "timeout 1800" not in _c, "run_task path: limit passed to run_task, no outer timeout over the lock wait")
+if _lr is not None:
+    os.environ["SWARM_LOGIN_RUN"] = _lr
 T.ok(not os.path.exists(C.p("notify.log.jsonl")), "notification off by default (no SW/notify.json)")
 nt = os.path.join(t, "notify.sh"); open(nt, "w").write('#!/bin/bash\necho "$@" >> %s/notified\n' % t); os.chmod(nt, 0o755)
 C.write_json(C.p("notify.json"), {"enabled": True, "command": [nt]})

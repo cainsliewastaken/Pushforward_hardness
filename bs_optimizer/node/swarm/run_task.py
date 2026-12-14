@@ -11,6 +11,7 @@
    and node/after_run.sh runs.  A non-finite value or a non-zero exit is never rewritten: the exit code is the record.
 """
 import fcntl
+import signal
 import os
 import socket
 import subprocess
@@ -27,6 +28,28 @@ def iso():
     return time.strftime("%Y-%m-%dT%H:%M:%S%z")
 
 
+def unstart(tid, label, why):
+    """A launched run whose command never started: clear its launch record, its run state and its launch job, so the
+    pipeline queues it again (logged in SW/runs_unstarted.jsonl)."""
+    import jobq as Q
+    rp = C.p("runs", label + ".json")
+    rec = C.read_json(rp, {}) or {}
+    if os.path.exists(rp):
+        os.remove(rp)
+    t = K.load(tid)
+    if t and t.get("runs", {}).get(label) in ("NOTICED", "RUNNING"):
+        t["runs"].pop(label)
+        t.setdefault("history", []).append({"ev": "unstarted", "label": label, "why": why, "time": C.now()})
+        K.save(t)
+    if rec.get("job"):
+        r = Q.find(rec["job"])
+        if r and r[2]:
+            j = r[2]
+            j["result"] = dict(j.get("result") or {}, state="superseded", reason="run %s never started: %s" % (label, why))
+            C.write_json(Q.path(j["role"], r[1], j["id"]), j)
+    C.append_jsonl(C.p("runs_unstarted.jsonl"), {"time": C.now(), "task": tid, "label": label, "why": why, "job": rec.get("job")})
+
+
 def main(tid, label):
     node = os.environ.get("SWARM_NODE_DIR") or os.path.join(C.SCRATCH, "hn_logs/node")
     os.makedirs(node, exist_ok=True)
@@ -40,6 +63,18 @@ def main(tid, label):
                                                                              (" refused: " + why[:300]) if why and rc == 77 else ""))
         open(done, "w").write("exit=%s\n" % rc)
         return rc if isinstance(rc, int) else 3
+
+    started = {"cmd": None}
+
+    def on_term(sig, _frm):
+        if started["cmd"] is None:      # never ran: put the run back so the pipeline launches it again
+            unstart(tid, label, "signal %d before the command started" % sig)
+            sys.exit(143)
+        started["cmd"].kill()
+        end("KILLED", "signal %d during the command" % sig, started.get("t0"))
+        sys.exit(143)
+    signal.signal(signal.SIGTERM, on_term)
+    signal.signal(signal.SIGHUP, on_term)
 
     t = K.load(tid)
     if not t:
@@ -63,11 +98,20 @@ def main(tid, label):
             return end("REPRO_FAIL", "check_repro did not print REPRO OK (see %s_repro.log)" % label)
         env["REPRO_LOG"] = ok[-1].rsplit("log ", 1)[-1].rstrip(")")
     t0 = iso()
+    lim = int(os.environ.get("SWARM_RUN_LIMIT_S") or 0) or None
     with open(log, "w") as f:
         f.write("run_task %s %s %s md5 %s command: %s\n" % (tid, label, t0, t["md5"], spec["command"]))
         f.flush()
-        rc = subprocess.run(["/bin/bash", "--noprofile", "--norc", "-c", spec["command"]], cwd=bench, env=env,
-                            stdout=f, stderr=subprocess.STDOUT).returncode
+        pr = subprocess.Popen(["/bin/bash", "--noprofile", "--norc", "-c", spec["command"]], cwd=bench, env=env,
+                              stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
+        started.update(cmd=pr, t0=t0)
+        try:
+            rc = pr.wait(timeout=lim)
+        except subprocess.TimeoutExpired:
+            os.killpg(pr.pid, signal.SIGKILL)
+            pr.wait()
+            f.write("run_task: killed at the limit of %d s (1.5 x the stated minutes)\n" % lim)
+            rc = 124
     end(rc, None, t0)
     ar = os.path.join(C.bso(), "node/after_run.sh")
     if os.path.exists(ar):

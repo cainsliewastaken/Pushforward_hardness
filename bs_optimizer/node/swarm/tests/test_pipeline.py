@@ -1,4 +1,4 @@
-import json, os, shutil, sys
+import json, os, re, shutil, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _env
 _env.fresh()
@@ -200,6 +200,21 @@ t = K.load("PX"); K.apply(t, {"ev": "running", "label": "px_a"}); K.save(t)
 rc = run_task.main("PX", "px_a")
 T.ok(rc == 0 and "px_a exit=0" in open(os.path.join(nd, "done.txt")).read() and "1" in open(os.path.join(nd, "px_a.log")).read(), "run_task runs the signed command and writes the done line")
 T.ok(run_task.main("PX", "px_b") == 77 and "refused" in open(os.path.join(nd, "done.txt")).read(), "run_task refuses a run the gate refuses")
+# the limit covers the command only; a run over it is killed and recorded as exit=124
+t = K.load("PX"); _cmd = t["run_specs"]["px_a"]["command"]; t["run_specs"]["px_a"]["command"] = "sleep 20"; K.save(t)
+os.environ["SWARM_RUN_LIMIT_S"] = "1"; _t0 = time.time()
+rc = run_task.main("PX", "px_a")
+T.ok(rc == 124 and time.time() - _t0 < 10 and "killed at the limit" in open(os.path.join(nd, "px_a.log")).read()
+     and re.search(r"^px_a exit=124 ", open(os.path.join(nd, "done.txt")).read(), re.M), "run_task: over the limit -> killed, exit=124 recorded")
+del os.environ["SWARM_RUN_LIMIT_S"]; t = K.load("PX"); t["run_specs"]["px_a"]["command"] = _cmd; K.save(t)
+# a run killed before its command started is put back: no launch record, no run state, launch job superseded
+_lj = Q.make("code", "run_launch", task="PX", source="records:run:PX:px_b:test", fields={"gate": "PX", "label": "px_b", "lane": "0", "minutes": "1", "mem_mib": "1", "where": "cpu", "item": "px_b"}, write=[])
+Q.enqueue(_lj)
+C.write_json(C.p("runs", "px_b.json"), {"launched": 1, "job": _lj["id"]})
+t = K.load("PX"); t["runs"]["px_b"] = "RUNNING"; K.save(t)
+run_task.unstart("PX", "px_b", "test")
+T.ok(not os.path.exists(C.p("runs", "px_b.json")) and "px_b" not in K.load("PX")["runs"]
+     and Q.find(_lj["id"])[2]["result"]["state"] == "superseded", "unstart: record cleared, run state removed, launch job superseded")
 t = K.load("PX"); K.apply(t, {"ev": "ran", "label": "px_a"}); K.save(t)
 RR._run_events("PX", "px_a", ("scored",)); RR._run_events("PX", "px_a", ("recorded", "fact", "followed"))
 T.ok(K.load("PX")["runs"]["px_a"] == "FOLLOWED" and P.run_gate(K.load("PX"), "px_b") == [], "score and fact records advance the run; the next run's gate opens")
