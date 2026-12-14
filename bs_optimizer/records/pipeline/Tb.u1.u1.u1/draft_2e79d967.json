@@ -1,0 +1,43 @@
+{
+ "task": "Tb.u1.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md",
+ "decision": {
+  "next": "Whether SOAP's MSE line-optimal level, or what its fall over steps is made of, needs a measurement or changes a design's scale rule (schedule factor, per-optimizer constant, scale carried across steps), or neither; result: neither",
+  "precision": "for the fall, which of slope or curvature carries it, a factor 1.5 between their changes; nothing finer",
+  "effort": "small",
+  "effort_why": "arithmetic on two saved JSON files, CPU seconds; no run, no new code",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:677",
+    "bs_optimizer/theory/THEORY.md:887"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF77.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:24"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_diag/mse-soap-0.01.json",
+ "job": "20261214-050650_Tb.u1.u1.u1_draft_ea36",
+ "head": "b16449a",
+ "time": "2026-12-14T05:10:16",
+ "role": "theory"
+}
