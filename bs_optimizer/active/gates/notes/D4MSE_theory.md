@@ -64,3 +64,45 @@ Wording:
 R-H0a: PARTLY_ANSWERED
 VERDICT: BLOCK
 ROW: FAIL
+
+## Delta audit of the revision (dispatcher fork of the theory expert, job 20261214-020138_D4MSE_audit_0b05, HEAD 813782e)
+Contract: bs_optimizer/active/inbox/2026-12-14_D4MSE.md, contract_md5 e874aed5744d1fb83df47206db159cff (md5sum checked). Replaces the verdict above, which was given on 5c07cdcc. The whole contract was audited again.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | "h large" means |Σh| > 0.2·|Σn| (sums over tensors, at c*) at 2 or more of the late states k = 300, 500, 550.
+
+RULINGS: as in the section above; unchanged and obeyed (order-1 one-step oracle readings; L85 claims nothing about training, the best step or R).
+
+### First item, R-H0p: premise check over the whole contract (FAIL on one premise)
+- Hold: g*_{G~,c*} and g*_I are Theorem 4.9(5), 4.13(2) and the pool (Theorem 4.6), read as oracle quantities; for squared error H = I, so G on D is the kernel on D and (I - Pi)x = 0, Pi e_j = e_j (Lemma 4.11); no outcome is read as a statement about R, the best step or training.
+- Fails: L52 to L54, the premise that |Σh| <= 0.2 |Σn| leaves the real-loss contrast a reading of the weighting. The contrast's Φ₁ form is 1/2 c*^2 Δ^T M Δ + c* Δ^T h (Method 9). Σh/Σn compares two sums over tensors, unweighted by Δ; it does not bound c* Δ^T h against 1/2 c*^2 Δ^T M Δ. The first is first order in Δ and the second is second order, so the smaller the two targets' difference, the more h decides.
+- Measured counterexample (DF63, CE, 1 seed, preliminary): at k = 150 Σh/Σn = -0.101, "not large" under L52, and h flips the sign: D_A3 - D_A2 = +0.00947 without h, -0.00090 with it (h term -0.01037, 1.09 times the weighting term). At k = 300, 500, 550 |Σh/Σn| = 0.37, 0.61, 0.69 and the h term is 1.20, 1.52, 1.66 times the weighting term.
+- The 0.2 criterion was this role's own wording in the section above (M1). It was wrong: the two terms themselves are the test.
+
+### First item of the role, the theory answer
+Derived: the targets (4.9(5), 4.13(2)) and the two-term split (4.13(1), Proposition 4.14). Not derived: the sign of Cov_S(w, χ) on squared error (4.9(6) L362; L368 a labelled hypothesis), the size of h at SOAP's states, the real-loss contrast.
+
+### Theory to code (R-H1b)
+The table in the section above still matches the installed bench/d4_onestep.py (read again: L155, L454, seq_ce L557, uGu_on L569, per_tensor_grams L610, h_term L832, exp_excess L1094, check L1250; stepgap.Gv has the mse branch; bso.make_pool draws the MSE pool). rootR and series act on the read-out series, so the cap needs no loss branch. The split of Method 9 is arithmetic on D_X with and without h, both already computed (jackknife L880 to L884).
+
+### Other items
+- R-H00 FAIL and R-H6 FAIL: the outcome-to-decision map turns on the underived 0.2 on a quantity that does not measure h's effect (must below). Constants otherwise listed.
+- R-H1 PASS. R-H2 N/A. R-H2a PASS: MINRES 1000 is a labelled choice with printed residuals. R-H2b N/A before the run. R-H3 PASS with W3. R-H5 PASS. R-H7 PASS. R-H8 PASS: added flops check against the CE parts (gprod 193920 F at 250 iterations; 1000 iterations add 5.76e5 F). R-H11 PASS. R-H14 PASS. R-S1 to R-S3 PASS.
+
+### Prediction (before the run)
+- Exact: the form without h at full-data gains has A3 at or below A2 in excess where M is positive definite. No guarantee on the sign with h at a realised state (4.13(3)).
+- Fact-based (from DF63, a CE run): M with P^_c positive definite at 4/4 (90%); |c* Δ^T h| >= 1/2 c*^2 Δ^T M Δ with a negative h term at 2 or more late states (60%); rule outcome "5W ~ pooled" or undecided (80%); Φ₁ with h has the real contrast's sign at 2 or more late states (70%); a solve threshold stops a late state (35%, above the contract's 25%: F8's full-data CG residuals after 250 iterations are 0.12 to 0.15 at rate 0.01, another solver and trajectory, against the 0.05 bound on |r_x|/|x|).
+
+### Findings
+Must:
+- M1, L52 to L55 (with L8, L57). Define "h decides a state" from the two terms Method 9 records, not from Σh/Σn: at a late state h decides where |c* Δ^T h| >= 1/2 c*^2 Δ^T M Δ (no new constant; it flags all four DF63 states, including k = 150, which L52 misses). Where h decides at 2 or more late states, a "not ahead" or undecided outcome sets no target (L53 as written); L54 applies otherwise. Σh/Σn stays a printed record and P5 may stay; L57's D4.m1 question uses the same test. No added compute.
+
+Wording:
+- W1, L31: "these read solver convergence" holds for the normal-equation and |r_x|/|x| thresholds, not for the G half-split, which reads D's sampling.
+- W2, L37: the code change also covers Method 8 (strings), Method 9 (the printed terms) and Method 5's no-stop at k = 150.
+- W3, L21: also name one scalar gain per tensor, the P^_c stand-in, and R_V open for a weight built from D (Lemma 4.12(3)).
+- W4, L84: the 1e-4 floor is a CE number in nats; the squared-error loss has another scale. THEORY §8(d)'s default is no floor; printing both verdicts complies. The MSE log should not call it nat.
+- W5, L5: say that the weighted gain is a labelled design choice, not the theory's step (owner; THEORY, "Use in a design" under Theorem 4.9), and keep that in the MSE LABEL.
+
+R-H0a: PARTLY_ANSWERED
+VERDICT: BLOCK
+ROW: FAIL
