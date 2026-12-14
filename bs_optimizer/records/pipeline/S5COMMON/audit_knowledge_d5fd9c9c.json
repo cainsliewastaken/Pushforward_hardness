@@ -1,0 +1,27 @@
+{
+ "task": "S5COMMON",
+ "contract_md5": "d5fd9c9c6979a74acd9e94b4f712de57",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:14",
+   "problem": "The D6 label says BESTGAIN read the gain on OH1 v4 states, not on these, and omits DF67: at k = 150/300/500/550 of the same published-SOAP trajectory, the best uniform gain of Phi_1 at SOAP's scale is 0.329/0.348/0.426/0.501, against the D6 shadow's g_a medians 0.161/0.156/0.102/0.095 (DF8). Cite both, with DF67's limits (oracle, order 1, SOAP's scale, not O4).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:21",
+   "problem": "'s5c_readout13_ce_s5 ended with exit 6 and left no score': the run has a SCORED line (missed, nothing measured; S5COMMON_theory.md L233, routing corrected at L284). Say that it measured nothing.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:48",
+   "problem": "The gated readout's output directory is not named ('into a new directory'), and the facts and assets the run will produce are not restated; rev 1.4's Lookups section is not carried explicitly.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-025937_S5COMMON_audit_6d59",
+ "head": "ac982db",
+ "time": "2026-12-14T03:02:11",
+ "role": "knowledge"
+}
