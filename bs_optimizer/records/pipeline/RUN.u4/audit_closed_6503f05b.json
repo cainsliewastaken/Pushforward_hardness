@@ -1,0 +1,21 @@
+{
+ "task": "RUN.u4",
+ "contract_md5": "6503f05b7393a94176ffe8ff78c4ac7c",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u4.md:36",
+   "problem": "R-H1: 'the interaction ... has opposite signs' holds only for doubling the aux rate (the only side computed, lines 32-35), and line 53 hands those values to knowledge. Recomputed from MF3.md lines 10-15 at a1 = a0/2, seeds 5,6,7: CE mean +0.0135 (se 0.0032), MSE mean +0.589 (se 0.047), both positive, so CE changes sign between the two sides. Fix: give both sides and name the side wherever a sign is stated.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u4.md:47",
+   "problem": "T3 is still not met, but 'BENCH2 has no RUN lines' is no longer the right reason: b2_pin, a repro pin step and not Muon tuning, has run. State that no per-problem Muon tuning on BENCH2 has run.",
+   "must": false
+  }
+ ],
+ "job": "20261214-050742_RUN.u4_audit_33a8",
+ "head": "d836e83",
+ "time": "2026-12-14T05:16:33",
+ "role": "closed"
+}
