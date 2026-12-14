@@ -1,0 +1,32 @@
+{
+ "task": "CR56.r1",
+ "contract_md5": "edba63386f5ca58a88d85969624fccb4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:47",
+   "problem": "Wording: DF105 now holds BGPRIOR.u1's CE states at the five states and the step before each; cite it at the next wording change. The contract's statement that they cannot serve the per-step read still holds.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_cr56.sh:20",
+   "problem": "CONMD5 still pins fbf9934e; the contract says it is set to edba6338 for the rerun (code role).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:93",
+   "problem": "The slope on the batches that built the prior (FU-CR5 as filed) is replaced by a fresh-batch prior on F and is not read; the closed entry must say so when the task is read.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/closed/INDEX.md:30",
+   "problem": "The closed role's own item, not this contract: the CR56 row and closed/README.md#cr56 still say on hold after records/closed/bgprior-align-CR56.json reopened it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-121918_CR56.r1_audit_60b6",
+ "head": "50895f22",
+ "time": "2026-12-14T12:21:47",
+ "role": "closed"
+}
