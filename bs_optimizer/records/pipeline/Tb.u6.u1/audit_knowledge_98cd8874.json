@@ -1,0 +1,27 @@
+{
+ "task": "Tb.u6.u1",
+ "contract_md5": "98cd8874fc4b51055d10afd5307dfecc",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.u1.md:27",
+   "problem": "DF70 and DF84 are read without their label (1 seed, 2 states, one step, preliminary).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.u1.md:37",
+   "problem": "'No CE output of Tb.u1 was found' should say that tbu1_ce is planned (theory/inbox/Tb.u1.md L61-L70) and has not run, so T2 can still fire through its outcome.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.u1.md:36",
+   "problem": "T1 'can no longer fire' holds only while Tb stays done; closed/INDEX.md L39 gives Tb a revive condition.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-062526_Tb.u6.u1_audit_e580",
+ "head": "56dc67f2",
+ "time": "2026-12-14T06:34:09",
+ "role": "knowledge"
+}
