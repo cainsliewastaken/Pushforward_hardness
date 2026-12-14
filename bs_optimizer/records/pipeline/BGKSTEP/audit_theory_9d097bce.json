@@ -1,0 +1,31 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "9d097bcef0c0c8bdf825fbdb83cc1f99",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:70",
+   "problem": "M5 (STRUCTURAL; R-H0p, R-H00): the per-loss outcome row is not determined by the printed numbers. (a) Conditions (ii) and (v) say 'that arm' but there is one row per loss, so it is undefined what happens when A2 meets the path conditions and A3 does not. (b) Condition (v) 'grows positive over steps 50-100' has no numerical rule or key, and as a cross-arm difference with a per-sequence SE it has no _t3 count, although the MSE counting rule assigns it one. (c) No row covers the arm's own rule losing to 0.1 at its own states: (iii) fails, the artifact row does not list it, and it falls to 'Indeterminate: seed 6' with no next item named. Minimal fix: (a) require (ii), (iii), (v) for both A2 and A3, or name one arm; (b) d_arm_A1 at t=100 minus at t=50 > 0 and at t=100 > 0, each at 2 paired per-sequence SE, keys printed; (c) add a row 'per-step, gain target or estimator': own rule minus 0.1 resolved > 0 at >= 4 of 10 readouts of A2 or A3, next item the gain (BGPRIOR (a)).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:74",
+   "problem": "W5: the CE reading J(free) - J(own rule) is used by no row of the outcome table; label it a readout or name it in the sign row.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:146",
+   "problem": "W6: a path outcome's decomposition should name the carried prior (THEORY.md 10.9 leaves it open; msegap_B has the fixed-gain shadow memory ahead at k=60, 100). A shadow-prior contrast at A2's states would separate memory from theta; optional.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:195",
+   "problem": "W7: theory is cited by pre-merge ids; current ids are MEMORY_GAIN 11.2 = Theorem 4.10(2), Lemma 0(ii) = Lemma 4.1(2), E10 item 5 = Theorem 6.1, E12 and the floor note = THEORY.md section 8.",
+   "must": false
+  }
+ ],
+ "job": "20261213-204308_BGKSTEP_audit_8148",
+ "head": "3db1f43",
+ "time": "2026-12-13T23:28:37",
+ "role": "theory"
+}
