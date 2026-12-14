@@ -47,6 +47,7 @@ def main():
     for st in ("pending", "running", "held"):
         for j in jobs(st):
             active.setdefault(j.get("task"), []).append(st)
+    waiting = []
     drain = C.read_json(C.p("install_drain.json"), {}) or {}
     if drain:   # 2026-12-14: while an install drains, run launches wait by design; say so once instead of IDLE per task
         probs.append("DRAIN install of %s waits %.0f min for runs in command; launches resume after it" % (
@@ -61,11 +62,16 @@ def main():
         runs_open = [l for l, st_ in (t.get("runs") or {}).items() if st_ in ("NOTICED", "RUNNING")]
         if runs_open and all(os.path.exists(C.p("runs", l + ".json")) for l in runs_open):
             continue        # its runs are launched (queued for a lane or in their command): not idle (2026-12-14)
+        if t.get("state") in OPEN_TASK and not active.get(t["id"]) and t.get("blocked_on"):
+            waiting.append(t["id"])   # 2026-12-14: held on purpose by a recorded block; listed once, not as IDLE
+            continue
         if t.get("state") in OPEN_TASK and not active.get(t["id"]):
             upd = max([h.get("time", 0) for h in t.get("history") or []] or [0])
             if NOW - upd > 1800:
                 probs.append("IDLE task %s %s (no job for %.0f min): blocked_on=%s next=%s" % (
                     t["id"], t["state"], (NOW - upd) / 60, str(t.get("blocked_on"))[:160], str(t.get("next"))[:120]))
+    if waiting:
+        probs.append("WAITING (blocked_on, no action): %s" % ", ".join(sorted(waiting)))
     for j in jobs("pending"):
         if j["role"] == "coordinator":
             probs.append("COORDINATOR JOB %s: %s" % (j["id"], str((j.get("fields") or {}).get("quote") or (j.get("fields") or {}).get("why"))[:200]))
