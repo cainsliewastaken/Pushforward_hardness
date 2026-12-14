@@ -1,0 +1,13 @@
+{
+ "item": "q1r1u2u2_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU smoke of the minimum-residual code (MSE seed 6, degree <= 20; the log says 'SMOKE, no number is read'): self-test OK, exit 0, SMOKE OK; no reading, state or product to reuse",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-114734_q1.r1.u2.u2_fact_cbc6",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T12:50:15",
+ "task": "q1.r1.u2.u2"
+}
