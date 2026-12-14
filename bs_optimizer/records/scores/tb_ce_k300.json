@@ -1,0 +1,9 @@
+{
+ "run": "tb_ce_k300",
+ "not_scorable": "refusal: run aborted before computing (exit 3) because the check_repro log was older than the last bs_optimizer/bench commit ($SCRATCH/hn_logs/node/tb_ce_k300.log; done.txt L252-L253); nothing measured, rerun needed with a fresh check_repro",
+ "predictions": [],
+ "job": "20261214-050356_Tb_score_judgement_e1c2",
+ "head": "2100031",
+ "time": "2026-12-14T05:10:16",
+ "task": "Tb"
+}
