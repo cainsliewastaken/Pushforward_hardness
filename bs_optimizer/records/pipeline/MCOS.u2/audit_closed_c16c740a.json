@@ -1,0 +1,32 @@
+{
+ "task": "MCOS.u2",
+ "contract_md5": "c16c740ae281053b70e97c0042c3f573",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:33",
+   "problem": "R-H1: the note calls the negative past share unresolved, using sd(a) of 0.05, 0.06, 0.08 from MCOS.u1.md L30, which is a labelled reading that assumes the noise along the mean gradient is V/r_eff. The saved jackknife SE of S gives sd(a) = sqrt(S2 n) SE_S/(2S) = 0.033, 0.030, 0.031, so the past share is 2.4, 2.3, 2.6 sd below 0 at k = 105, 150, 305. Fix: use these values, state the sign as resolved at about 2.5 sd per state (1 seed), and carry that into the Answer and the open line.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:60",
+   "problem": "R-H9: the merge text says persistence of the mean gradient over the window is not a premise a design may take, from 1 seed, one trajectory, one problem (a = 0.48 at k = 585 on the same run). Revive trigger T1 (L57) fires only on a signed contract resting on that premise, which the merged sentence forbids, so the avenue is closed on a one-seed reading. Fix: limit the sentence to what was read at these states with no prohibition on designs, and let T1 fire on a contract that proposes the premise.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF21.md:5",
+   "problem": "Not cited: DF21 already measured the carried memory before the current batch against the gradient at theta_150 (cos -0.1229), the past share's sign read directly (same D draw as MCOS). Cite it in R-H0b and Lookups.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:19",
+   "problem": "Name the neighbouring holds OH2, OH3, OH5, OH1v5 and CR56 (task CR56.r1 now drafted); when signed, the age-by-age replay is a hold with a closed/INDEX.md line beside MCOS.m1's, so one run serves both.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-061505_MCOS.u2_audit_37b2",
+ "head": "1f2d4d5c",
+ "time": "2026-12-14T06:22:13",
+ "role": "closed"
+}
