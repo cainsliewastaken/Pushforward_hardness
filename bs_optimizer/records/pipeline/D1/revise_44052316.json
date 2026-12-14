@@ -1,0 +1,45 @@
+{
+ "task": "D1",
+ "contract": "bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md",
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "d1_smoke_cpu_r27",
+   "command": "CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=8 YLOSS=ce YSEED=5 YMODE=smoke YOUT=$SCRATCH/hn_logs/bso_D1/d1_smoke_cpu_r27 shifter --image=nersc/pytorch:26.01.01 python -u d1_scale.py",
+   "minutes": 3,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "d1_repro_r27",
+   "command": "YLOSS=ce YSEED=5 YDEV=cuda YMODE=repro YOUT=$SCRATCH/hn_logs/bso_D1/d1_repro_r27 ./run_d1.sh",
+   "minutes": 2,
+   "mem_mib": 1000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "d1_scale_r27",
+   "command": "YLOSS=ce YSEED=5 YDEV=cuda YMODE=scale YOUT=$SCRATCH/hn_logs/bso_D1/d1_scale_r27 YD1REPRO=$SCRATCH/hn_logs/bso_D1/d1_repro_r27 ./run_d1.sh",
+   "minutes": 5,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "d1_ehat_r27",
+   "command": "YLOSS=ce YSEED=5 YDEV=cuda YMODE=ehat YOUT=$SCRATCH/hn_logs/bso_D1/d1_ehat_r27 YD1REPRO=$SCRATCH/hn_logs/bso_D1/d1_repro_r27 ./run_d1.sh",
+   "minutes": 35,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [],
+ "job": "20261213-210241_D1_revise_acfe",
+ "head": "e2c3835",
+ "time": "2026-12-13T23:24:35",
+ "role": "active"
+}
