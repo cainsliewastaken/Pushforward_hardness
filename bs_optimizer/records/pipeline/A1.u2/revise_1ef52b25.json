@@ -1,0 +1,64 @@
+{
+ "task": "A1.u2",
+ "contract": "bs_optimizer/theory/inbox/A1.u2.md",
+ "decision": {
+  "next": "whether DERIV's operator piece keeps the undamped diagonal and Kronecker classes as candidates to be read with a better estimate of their statistics, or takes them off the candidate list in this form",
+  "precision": "per class: state-mean one-step F decrease resolved below identity or not (2 SE, two-term SE, band test) with statistics from 1024 sequences; for (E) also the paired 1024-minus-32 decrease resolved positive at 2 SE",
+  "effort": "small",
+  "effort_why": "one new bench script reusing mop.py and one GPU run of about 10 minutes of compute",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:219",
+    "bs_optimizer/theory/THEORY.md:503",
+    "bs_optimizer/theory/THEORY.md:508"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF78.md:12",
+    "bs_optimizer/knowledge/facts/DF78.md:38"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "mop_diag_smoke",
+   "command": "YDEV=cuda bash run_mop_diag.sh smoke",
+   "minutes": 5,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "mop_diag_ce",
+   "command": "YDEV=cuda bash run_mop_diag.sh ce",
+   "minutes": 25,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/A1.u2.md:45"
+  }
+ ],
+ "job": "20261214-054422_A1.u2_revise_2ec6",
+ "head": "0a6ae072",
+ "time": "2026-12-14T05:49:53",
+ "role": "theory"
+}
