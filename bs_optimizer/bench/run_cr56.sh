@@ -1,5 +1,5 @@
 #!/bin/bash
-# run_cr56.sh -- CR56.r1 wrapper (contract bs_optimizer/active/inbox/2026-12-14_CR56.r1.md, md5 fbf9934ec6bfa63947e5b8cd4333b919),
+# run_cr56.sh -- CR56.r1 wrapper (contract bs_optimizer/active/inbox/2026-12-14_CR56.r1.md, md5 edba63386f5ca58a88d85969624fccb4),
 # on wrap_common.sh with run_bgprior.sh's refusals.  Every refusal runs before any write.
 #   ./run_cr56.sh trace <OUT>     cr56_trace.py a1 and a2 -> <OUT>/trace_ce/{a1,a2}/trace.pt
 #   ./run_cr56.sh read  <OUT>     cr56_read.py -> <OUT>/read/summary.json   (needs the trace step's "CR56 OK")
@@ -17,7 +17,7 @@ case "$MODE" in trace) NEWD="$OUT/trace_ce"; TMIN=22;; read) NEWD="$OUT/read"; T
 WD="$OUT/${MODE}_wrap"
 [ "${YLOSS:-ce}" = ce ] || { echo "YLOSS must be ce"; exit 2; }
 [ "${YSEED:-5}" = 5 ] || { echo "YSEED must be 5"; exit 2; }
-CONMD5=fbf9934ec6bfa63947e5b8cd4333b919
+CONMD5=edba63386f5ca58a88d85969624fccb4
 CONTRACT=bs_optimizer/active/inbox/2026-12-14_CR56.r1.md
 IMG=nersc/pytorch:26.01.01
 SOAPPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
