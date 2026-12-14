@@ -69,6 +69,10 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 - A5 tail estimate from the F3 diagnostic logs, CE rate 0.02 (debug, stand-in, 1 seed): G(k ≥ 505) = 0.067444 nats = 0.0366 × floor from 5 checkpoints; replaced by F16 [DF59, F16].
 - OH1v5 item 0 on OH1 v4 arm-1 logs (CPU debug, stand-in, unaudited): the memory filter's late propagation error q̂ is positive beyond 2 SE at CE seeds 5–7 and MSE seeds 5, 6; q̂/ΣS̄ is 0.0100–0.0142 on CE and 0.1248–0.1858 on MSE, resting on half the network or less at some seeds; CE is not resolvable under the rev 2.4 SE rule, MSE lacks a third seed, and the task is on hold [DF62].
 
+## E9 projection distance (E9R)
+
+- The installed 6-round E9 projection is up to 0.0108678 from its limit on D1's right-hand sides (SOAP's m at CE θ_150), with e_12/e_6 = 0.754, so the remedy is a direct projection, not more rounds (1 seed, two states, preliminary) [DF66].
+
 ## Published Muon's step split by group (Tb, smoke only)
 
 - Smoke at state 150, CE (smoke sizes; not a T-b measurement), scored held: Muon's s = 1 step raised the smoke-F loss as an overshoot of a downhill direction (s = 1 is about 1.94 times d's line optimum; unresolved at smoke size), not an uphill direction and not the uphill-prior finding of DF1; share_μ and interaction/dec are ratios over a denominator that crosses zero and carry no meaning; both restricted rays were unconverged (residual 0.166 / 0.171); replay exact, NONFINITE 0; theory's gaps G1–G3 went to active [DF28].

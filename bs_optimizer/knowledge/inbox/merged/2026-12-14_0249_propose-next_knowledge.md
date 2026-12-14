@@ -35,4 +35,7 @@ Accepted as proposed. Checked at this HEAD: DF66 has its INDEX.md line and is na
 - request job: "Work" step 3, file `active/inbox/2026-12-14_0255_knowledge_R-H15-DF66-projection-share-request.md`, first line `# R-H15 request: DF66 projection share`.
 - summary job: "Work" steps 1, 2, 4 and 5; the new bullet of step 1 ends `REQUESTED:` with the path above.
 
-FOLLOW-UP: R-H15-DF66 -> answered: bs_optimizer/knowledge/inbox/2026-12-14_0249_propose-next_knowledge.md
+FOLLOW-UP: R-H15-DF66 -> answered: bs_optimizer/knowledge/inbox/merged/2026-12-14_0249_propose-next_knowledge.md
+
+## R-H15-DF66-summary (job 20261214-025258_R-H15-DF66_followup_7150; unaudited)
+Steps 1, 2, 4 and 5 done. The step 1 bullet says E9R.u1 (contract drafted after the proposal, not yet run) takes the split into factors, in place of "no task tests it". Merged: knowledge/SUMMARY.md, knowledge/designs/SUMMARY.md.

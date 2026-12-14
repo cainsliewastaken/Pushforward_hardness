@@ -74,6 +74,7 @@ Every fact summarised here is single-problem: one synthetic teacher-sequence ben
 - Whether the linearised estimate of R is reliable enough to compare optimizers by: A1-T-rootlin (proposed) covers SOAP; Adam's `edge_lin` values are linearised only and no task covers them [F12, AF1]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R7)
 - Why Muon's end loss depends far more on its auxiliary Adam rate than on lr_M: no task explains it; P6 only measured it [MF3]. REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md (R8)
 - Why Muon's MSE end loss depends on the interaction of lr_M and the aux rate (aux 0.16: 8.4938 at lr_M 0.04, 2.9650 at lr_M 0.02): no task asks why [MF3]. REQUESTED: active/inbox/2026-11-30_1609_knowledge-admin-km2_R-S2-requests-R10-R11.md (R11)
+- Why the range(G) projection removes a larger share of SOAP's m than of Muon's memory at both states (0.102 against 0.0587 at θ_150; 0.0315 against 0.0172 at θ_500; CE, 1 seed, preliminary; different weights and memories, so not a like-for-like pair): no fact explains it; the split into factors is drafted as E9R.u1, not yet run [DF66, F23]. REQUESTED: active/inbox/2026-12-14_0255_knowledge_R-H15-DF66-projection-share-request.md
 
 
 ### Unexplained differences in our own design's facts and in one-step against end-loss readings (R-H15, CHARTER appendix "The theory and knowledge admins propose tasks themselves"; added by knowledge_admin:km3, 2026-12-01)
