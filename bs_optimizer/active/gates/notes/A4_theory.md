@@ -102,3 +102,6 @@ SCORED: a4_smoke_r2 | contract L71 RUN line; no PREDICT line names this label (P
 ## Scoring (job 20261214-105826_A4_score_judgement_ccb0, HEAD ab28364f)
 SCORED: a4_ends_r2 | P1 (all-off max rel diff, 0 to 1e-4) | 0 over 6 runs against F1c (node/a4_ends_r2.log L104; per run L11, L13, L15, L23, L31, L39; md5 177aacd1) | hit | harness with switches off reproduces published SOAP's recorded held-out values
 SCORED: a4_ends_r2 | P2 (ce0.04 max residual over G, 0 to 0.1) | 0.035918, max over CE seeds 5, 6, 7 (node/a4_ends_r2.log L105) | hit | a code-and-facts reading, not theory (P2's ground); it covers CE only and no MSE residual was predicted. P3 (a4_step_r2) and P4 (a4_switch) stand unchanged. No THEORY statement is tested or contradicted by these two numbers
+
+## Scoring (job 20261214-123436_A4_score_judgement_fe8f, HEAD 0a173b70)
+SCORED: a4_step_r2 | P3 (d max reldiff calls 2-11, 0 to 1e-6) | 0 over 36 reads, calls 2, 3, 5, 11 on 3 cells x 3 seeds (node/a4_step_r2.log L1986; md5 bc01a4b9) | hit | a code-order reading, not theory (P3's ground): the permuted and rotated v shadows cannot differ from published before the first refresh acts at call 12. It says nothing about switch d's effect from call 12 on, for which nothing was predicted. P4 (a4_switch) stands unchanged. No THEORY statement is tested or contradicted by this number
