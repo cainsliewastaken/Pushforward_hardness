@@ -1,0 +1,36 @@
+{
+ "task": "q1.r1",
+ "diff_md5": "af06a8ae7c2658bf27d63a8392c87b54",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/q1.r1/code_r01/q1r1_parts.py:631",
+   "problem": "The 1 h cut rule is applied to the first GPU state, not the CPU smoke (disclosed). A cut leaves 3 read steps, so every verdict is indeterminate and the run still continues.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/q1.r1/code_r01/q1r1_parts.py:419",
+   "problem": "A non-finite decrease on S of any scored point stops the whole seed, even if the step left the estimated R; the contract's stop names only reproduction and rebuild.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/q1.r1/code_r01/q1r1_parts.py:410",
+   "problem": "It is unknown whether CG for d reaches residual 0.2 in 250 iterations on squared error. If not, every part is indeterminate. The 10-iteration smoke gave d 0.36 and c 5.6; check the first STATE line of the GPU run.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/q1.r1/code_r01/q1r1_parts.py:640",
+   "problem": "The contract says the smoke measures GPU memory; a CPU smoke cannot, and the peak is printed only at the end of a GPU run.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/q1.r1/code_r01/q1r1_parts.py:145",
+   "problem": "The comment about hb sits on the c2 line; the code itself is correct.",
+   "must": false
+  }
+ ],
+ "job": "20261214-014440_q1.r1_code_review_04bf",
+ "head": "72c2d24",
+ "time": "2026-12-14T01:49:45",
+ "role": "code"
+}
