@@ -1,0 +1,36 @@
+{
+ "task": "q1.r1.u2",
+ "contract_md5": "cb33e0fb18d510a9d985a83138549234",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:65",
+   "problem": "Lookups omit theory/inbox/q1.r1.u3.md (same states, truncated rounds of the null projection); cite it and share P_inf.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:16",
+   "problem": "'F20 has the CE analogue of the unsolved c': F20 solved on unprojected m (F23); say so and cite F23.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:68",
+   "problem": "P_inf m and the solve iterates are not saved; save them if the projection is to replace the 6 rounds, and list them under Made.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:22",
+   "problem": "D2's 'residuals that never go below 0.8' is c's saved true residual at 250, not the recursive residual at every step.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:9",
+   "problem": "'If the direct projection makes c solve' does not say which reading triggers the replacement; name it (leftover, at least 6 of 7 states).",
+   "must": false
+  }
+ ],
+ "job": "20261214-033420_q1.r1.u2_audit_242f",
+ "head": "fadde5f",
+ "time": "2026-12-14T03:36:16",
+ "role": "knowledge"
+}
