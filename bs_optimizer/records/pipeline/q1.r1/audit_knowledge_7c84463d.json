@@ -1,0 +1,41 @@
+{
+ "task": "q1.r1",
+ "contract_md5": "7c84463d55f640b538ceb1497f264de4",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:61",
+   "problem": "Task q1.r1.u1 (signed, code installed) is not looked up. It reads a1 = b - I_P - C on q1.r1's saved states, with no CG and no replay, for the information and scale parts on seeds 6, 7 and 5. That is v3's information and scale reading. u1 judges absolute decreases and v3 judges shares of b, so the two rules can give different verdicts on the same data. State which task gives these verdicts and under which single rule (supersede u1, or have q1.r1 only make the states and read v handling and d).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:52",
+   "problem": "Editing bench/q1r1_parts.py changes md5 08d00e33, which u1's seed gate requires of the bench file and of each seed's results.json, and which u2's wrapper pins. Renaming bso_q1r1/s6 and writing a new one removes results.json md5 e2ce2345, pinned by u2 and u3. It also makes DF68's run path and ASSETS L175-177 and L237 point at another run's files. Keep the script and s6 as they are (new script and output folder), or name each dependant and what replaces its pin and path.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:62",
+   "problem": "DF68 and the seed-6 assets already made are not cited. The MSE states are listed as still to be made, and the 7 finished states are recomputed without saying what the saved states and corner files lack (all 10 states are saved; only rate 0.03 call 37 and call 77 of both rates are unscored). Prediction 3 (L46) restates s_A < 1 in failing runs and the partner-rate claim after DF68 measured s_A of 1.00 and 1.47 at failing calls 22 and 52, and theory scored both claims missed (open as q1.r1.m1).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:45",
+   "problem": "With shares of b, the seed-6 values already seen give i below half of f at the fine states of calls 22 and 52, against prediction 2. Say that these values were seen.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:7",
+   "problem": "The header's residual and timing numbers cite only the node log. Cite DF68 (commit 3a318d02) for them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/ASSETS.md:263",
+   "problem": "The planned s7/s5 row names contract v2 as the planning contract. Update it at merge.",
+   "must": false
+  }
+ ],
+ "job": "20261214-050144_q1.r1_audit_06e5",
+ "head": "763ab69",
+ "time": "2026-12-14T05:06:52",
+ "role": "knowledge"
+}
