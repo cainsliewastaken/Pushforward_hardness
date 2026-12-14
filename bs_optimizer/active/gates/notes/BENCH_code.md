@@ -170,3 +170,21 @@ QUOTE: bs_optimizer/bench/d4_m1.py | if not (chk_ii["rg_rel"] <= TOL_II and chk_
 1. d4_m1.py:315 (reading): a late state whose two-gain M is not positive definite counts for no side, so with one of the two readable states resolved above 0 and the other not, the outcome reads B ("no per-tensor weight on m- is adopted") although the unread state could have made it A. The contract says only "as D4's M2" and does not fix this case; the outcome line lists the unread state. The two-gain M's smallest eigenvalue cannot exceed that of its M_full block (0.0145, 0.0132 printed by r26 at k = 150, 300), so the case is possible. At the next code change read it as indeterminate; smoke_d4m1.sh L143 asserts the present behaviour.
 
 CODE: PASS
+
+## Range 99a474be7a0e..593b39d289d1, code expert fork, job 20261214-024550_NONE_bench_review_10b8
+Diff md5 7c0ab600c812f5d16c31d085f7af43b7 (recomputed, matches). Two code installs, five new bench files, no existing bench file changed: 3d896bf (A1 code_r01: mop.py 66773455, run_mop.sh 5b09fd26, test_mop.py 3bbbe5b7; signed in A1_code.md) and 90907f5 (MCOS code_r02: mcos.py c5e6d376, run_mcos.sh c43c602c; signed in MCOS_code.md). All five are byte-identical to the held staging. Contract md5s at HEAD: A1 rev 2 d6f66d6b (matches the wrapper pin, mop.py and the task record); MCOS c93864b7 (matches the pin and the record; the seed line was restored by 7fc3bb7, so the OWED item of the MCOS code review is met). The task records' commands carry the variables the wrappers require (mop_smoke_cpu sets YDEV=cpu and an empty CUDA_VISIBLE_DEVICES; run_mcos.sh sets them itself). Login node, no run: bash -n on both wrappers and an ast parse of the three scripts pass; bench has no uncommitted change. The smokes and test_mop.py were not rerun (held/A1 test_r01b.log has TEST_MOP OK).
+
+QUOTE: bs_optimizer/bench/mop.py | if not (math.isfinite(rel) and rel <= REBUILD_TOL):
+QUOTE: bs_optimizer/bench/mcos.py | need_finite("k=%d: group gradients" % k, A)
+
+### Checked
+- Contracts: the installed bytes are those traced against the contracts in A1_code.md and MCOS_code.md (arms, scale and cap rule, tests and outcomes for A1; sets, estimators, reading rule and checks for MCOS). Nothing was installed beyond them.
+- Refusals before any write: in run_mop.sh and run_mcos.sh every argument, device, contract, pin, tree, repro, output-folder and GPU-memory check precedes wc_begin, the first mkdir. test_mop.py writes nothing.
+- Non-finite values: mop.py stops with exit 8 on a non-finite common gradient, class direction, CG q^T G q, calibration form or loss, held-out loss or cap estimate; mcos.py raises on a non-finite m, group gradient, H product, estimator or SE before a reading, and its check comparisons are written so NaN fails. Both wrappers turn the INVESTIGATE / NONFINITE line into exit 8 and print no OK line.
+
+### Findings (none a must)
+1. mop.py:270 (build_diag): a non-finite per-sequence gradient V would make the kept-entry mask false and zero those entries without a stop. The CG product on the same states and set O stops first on a non-finite network, so only a fault in V alone would pass. Add finite_tree(V) at the next code change.
+2. run_mcos.sh:34: a failed or killed label leaves bso_MCOS/<mode> and <mode>_wrap, and the same label is then refused until they are moved (run_mop.sh takes <mode>_r2.._r9). The ce branch also does not require GATE, so a hand start with an accepted REPRO log would fill bso_MCOS/ce and block the gated run.
+3. run_mcos.sh:50: the GPU check asks 6000 MiB and the run spec 12000; the launcher waits for the larger figure (already noted in MCOS_code.md).
+
+CODE: PASS
