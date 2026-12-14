@@ -1,0 +1,22 @@
+{
+ "task": "D4.m1.u1.u1",
+ "contract_md5": "9cced7ed662b7d4926ceabd59b8a932d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:8",
+   "problem": "'A later design that needs per-tensor gains forms the full 20 x 20 M' rules out every per-tensor rule without the full M, but only the diagonal and four-block solves were read. DF67's per-tensor pooled gains g*_I (run d4u2_split), which form no cross-tensor product, keep Phi_1 below g = 0 at all four CE states (0.84, 0.59, 0.35, 0.23 of the full solve's D, computed in this audit from the saved arrays; below g = 0.1 at k = 500, 550) and are not set against the sentence. Fix: limit it to the diagonal and four-block solves of this r, and say other per-tensor rules (DF67's g*_I, pair lists, other partitions) are not decided here.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u1.md:46",
+   "problem": "'The same overlap (0.20-0.31)' for the x-hat step and the m- step: the table has 0.196-0.314, and 0.220 against 0.314 at MSE 150. Say similar, with the tabled range.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-070824_D4.m1.u1.u1_audit_209a",
+ "head": "ee43e8e3",
+ "time": "2026-12-14T10:25:58",
+ "role": "closed"
+}
