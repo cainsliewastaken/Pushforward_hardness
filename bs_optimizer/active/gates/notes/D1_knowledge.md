@@ -182,3 +182,7 @@ QUOTE: bs_optimizer/knowledge/facts/DF70.md | Line optima on A, inside 0.999·ρ
 DECISION: whether a Muon-direction design derives its scale by O4
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+## Run d1_smoke_cpu_r28 (job 20261214-055153_D1_fact_6d10)
+
+NOT-A-RESULT: d1_smoke_cpu_r28 | CPU code smoke of d1_scale.py at cut sizes (N 32, NF 32, NA 32, CG 8), POOL md5 not checked, ends D1 SMOKE OK [SMOKE: not usable], exit 0, PROVENANCE UNCHANGED; scored check (D1_theory.md L664); its printed eta, s_A, c2 and removed-share values are not measurements; its results.json and tensors/d_m_150.pt are smoke-size, no reusable product
