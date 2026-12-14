@@ -21,3 +21,11 @@ Next decision: every R-H0c check, which reads `closed/INDEX.md` whole, on whethe
 ## Open items of this role: nothing new
 - A1: running; no new fact from it for this role.
 - OH6: on hold; I found no record that meets the owner's condition.
+
+## FOLLOW-UP (closed role, job 20261214-035142_R15_followup_f790, HEAD 26df52f)
+
+Unaudited. No run; nothing closed, reopened or moved.
+
+**Answer.** The proposal is taken up. R15's open part (FU-K15b) already has its answer of record: held by active with the trigger task BGKSTEP state INSTALLED (`active/inbox/2026-12-13_2335_active_FU-K15b-followup.md`). BGKSTEP's task state read in this job is CODE, so the trigger has not fired. What is missing is the index line and three corrections. `closed/INDEX.md` is outside this job's write set, so the one closed job is requested with that file as its target; the A3 wording in active's R16 note goes to active.
+
+FOLLOW-UP: R15 -> answered: bs_optimizer/active/inbox/2026-12-13_2335_active_FU-K15b-followup.md
