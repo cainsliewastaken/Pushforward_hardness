@@ -275,7 +275,6 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_Tb/ce_k300/` | the same as bso_Tb/ce at k = 300 (CE only: MSE's two states differ by at most 16.8 %, so no `tb_mse_k300`, DF71) | CE, seed 5, k = 300 | tb_ce_k300 | planned (conditional): Tb rev 2.2 |
 | paths not stated | tuned references per problem (SOAP and Adam 5 rates × 3 seeds, Muon grids), timing lines; scout one-step measurements at 2 states per problem | CIFAR-100 (CE), FineWeb-Edu (CE), KS_var (MSE); K = 1000 | not stated | planned: `2026-11-30_1614_active-admin_BENCH2-multi-problem-rev2.md` (BENCH2, pending audit); the harness is installed as `bench/bench2.py` and its pins are made (F24) |
 | `$SCRATCH/hn_logs/bso_q1r1/s7/`, `s5/` | states, corners and results.json as bso_q1r1/s6 (DF68) | MSE, seed 7 rates 0.02, 0.025; seed 5 rates 0.02, 0.025, 0.04, 0.05; calls 22, 37, 52, 77, 97 | q1r1_s7_gpu, q1r1_s5_gpu | planned: `2026-12-13_q1.r1.md` v2 (q1.r1) |
-| `$SCRATCH/hn_logs/bso_D4/onestep_mse_r1/` | x_groups_k<k>.pt, perseq_k<k>.pt, gain_k<k>.pt, results.json: one-step gain targets and real-loss contrasts per state; reads the repro_mse_r1 states (DF73) | MSE, seed 5, published SOAP 0.015, k = 150, 300, 500, 550 | d4mse_onestep_s5 | planned: `2026-12-14_D4MSE.md` (D4MSE) |
 | `$SCRATCH/hn_logs/bso_A4/ends/` | endpoint runs, one json per run with held-out trajectory: harness all switches off, `bso.run_bso` unchanged (ARM0), harness all switches on | MSE rates 0.02, 0.025 and CE rate 0.04, seeds 5–7, 600 steps; all-off only at seed 5 and the stall runs; ARM0 also MSE (seed 6, 0.03) and (seed 5, 0.05) | a4_ends | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 3, md5 99d6c46e) |
 | `$SCRATCH/hn_logs/bso_A4/step/` | per-switch per-step readings along replayed published SOAP: step difference, cosine, paired ΔL_F contrast with SE, v rotated against permuted at each refresh | the three cells, seeds 5–7; calls 1 (switch a), 2, 3, 5, 11, 12, 21, 22, …, 151, 152 | a4_step | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 3, md5 99d6c46e) |
 | `$SCRATCH/hn_logs/bso_A4/switch/` | published + one switch and variant − one switch, one json per arm, and the share table | the three cells, seeds 5–7, 600 steps; stall runs published + x at MSE (seed 6, 0.03), (seed 7, 0.025), (seed 5, 0.05) | a4_switch | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 3, md5 99d6c46e) |
@@ -287,3 +286,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_D1/d1_repro_r27/` (results.json; `tensors/` empty) | replay check 150 → 160 at TF32 on with the pool md5 check: max\|diff\| 0, commit 875125a928; no saved state | CE, Muon lr_M 0.04, aux 0.16, seed 5 | d1_repro_r27 | none (scored check, owes no fact; cause recorded in KG2) |
+
+## Our designs, fact DF80 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_D4/onestep_mse_r1/` x_groups_k<k>.pt, perseq_k<k>.pt, gain_k<k>.pt, results.json, provenance.txt | 8 group means of x on D; per-sequence F-loss arrays; the arm arrays (dump of the gain solve); per-state targets, contrasts and rule lines; no new parameter state (reads DF73's) | MSE, seed 5, published SOAP 0.015, k = 150, 300, 500, 550 | d4mse_onestep_s5 | DF80 |
