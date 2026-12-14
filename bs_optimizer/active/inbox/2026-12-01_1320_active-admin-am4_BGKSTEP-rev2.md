@@ -1,5 +1,5 @@
-# BGKSTEP rev 5 — over 100 steps from the one shared start θ_0, does the per-step best gain lose to the fixed gain 0.1, and is that a per-step item or a path effect? Read per loss. (active admin as proposer, active_admin:am4 (expert fork), 2026-12-01)
-Status: rev 5, unsigned draft. It answers the BLOCK on rev 4 (md5 8976d388): `active/gates/notes/BGKSTEP_theory.md` (M8). It goes back to every admin whose area the changes touch (§"CHANGES"). Source and design: the theory admin's test request `active/inbox/2026-12-01_1300_theory-admin_bestgain-ksteps-why.md` (tm5, committed 3f98726). The request fixes the start, K, the fitter, the four arms, the replay check and the predictions. This contract fixes what tm5 left to the active side (§"Choices made by the proposer") and adds no prediction.
+# BGKSTEP rev 6 — over 100 steps from the one shared start θ_0, does the per-step best gain lose to the fixed gain 0.1, and is that a per-step item or a path effect? Read per loss. (active admin as proposer, active_admin:am4 (expert fork), 2026-12-01)
+Status: rev 6, unsigned draft. It answers the code finding code.1 on rev 5 (md5 55ef2ec7; run cost; review `records/pipeline/BGKSTEP/review_1a6e3f43.json`). It goes back to every admin whose area the changes touch (§"CHANGES"). Source and design: the theory admin's test request `active/inbox/2026-12-01_1300_theory-admin_bestgain-ksteps-why.md` (tm5, committed 3f98726). The request fixes the start, K, the fitter, the four arms, the replay check and the predictions. This contract fixes what tm5 left to the active side (§"Choices made by the proposer") and adds no prediction.
 - **Parallel with BGPRIOR** (owner, 2026-12-01: "why can't these be run in parallel? your a swarm you can do multiple things at once"; CHARTER appendix "Tests run in parallel"). BGPRIOR reads the per-step causes at saved states; this task reads them along four trajectories from θ_0. Neither waits for the other, and their within-state results are read together (request L195). GPU runs stay one at a time on the one GPU node, each with its RUN NOTICE.
 - **Label rule.** Gate id = task id (gate_check.py L731–L736: `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`). Run labels match `[A-Za-z0-9][A-Za-z0-9_.-]{0,127}`, lower case with the task prefix, as BESTGAIN/BGPRIOR. Task id: **BGKSTEP** (BESTGAIN, K steps).
 
@@ -26,7 +26,7 @@ DECISION: is "the one-step best gain loses over several steps" (owner answer sec
   - sizes to a factor of 2.
 - **Expected effort: medium.**
   - New code: one trajectory runner, one readout script and one wrapper around the installed oh1.py, bestgain_grid.py and bestgain_save.py. None of the three is edited (§"New code").
-  - GPU: ≈ 158 min in 7 labels, plus a conditional eighth label of ≈ 15 min, each label ≤ 35 min (§"Cost").
+  - GPU: 229 min in 8 labels, plus a conditional ninth label of 15 min, each label ≤ 40 min (§"Cost").
   - Medium because the MSE readouts dominate and cannot go below 4 batches without losing the SE.
 - **Stop condition.**
   - The per-step table of each arm: gain used, η̂* and its sign, cap-set flag, ρ̂₃₂, α_t, and for A3 the F contrast at g†_t against 0.1 on the step's batch, J̄_F(g†_t) − J̄_F(0.1).
@@ -238,9 +238,14 @@ Seed 5 only (as in the request), preliminary.
   - a refusal.
 
   wrap_common's exit 6 (GPU busy) is a retry, not a result.
-- **Pass markers.** Each label prints `BGKSTEP OK (<label>)` last, after `REPLAY OK` (A1, A2), `KSTEP OK <arm>` per trajectory arm, and `READOUT OK <arm>` per read arm. The conditional label prints `BGKSTEP SKIPPED (bgkstep_mse_a4): …` and exits 0 when its condition is not met.
+- **Pass markers.** Each label prints `BGKSTEP OK (<label>)` last, after `REPLAY OK` (A1, A2), `KSTEP OK <arm>` per trajectory arm (both A3 labels print `KSTEP OK A3`; a3b also prints `REPLAY OK (A3)`), and `READOUT OK <arm>` per read arm. The conditional label prints `BGKSTEP SKIPPED (bgkstep_mse_a4): …` and exits 0 when its condition is not met.
+- **A3 in two labels (MSE only; CE's A3 stays inside bgkstep_ce_run).**
+  - bgkstep_mse_a3a runs A3 for steps 1–50 with the selection, saves its states at t = 10…50, its per-step rows and the g† of every step.
+  - bgkstep_mse_a3b starts again from θ_0, replays steps 1–50 with the g† values a3a recorded (no grid; one design cell per step, for the SCALE CHECK), and checks its t = 50 state (θ and m⁻) against a3a's to relative ≤ 1e-9, the replay tolerance of cause 1, printing the maximum relative difference. A failure prints `INVESTIGATE: REPLAY MISMATCH` and stops. It then selects for steps 51–100 and saves the states at t = 60…100.
+  - bgkstep_mse_a3b prints every A3 trajectory key over the whole run: the cross-arm keys, dth_rel and dm_rel, and censor_top_A3 / censor_bot_A3 over the selected steps 2–100 (steps 2–50 from a3a's recorded g†).
+  - PREDICT lines of `BGKSTEP_theory.md` that name the label bgkstep_mse_a3 are scored on bgkstep_mse_a3b; the theory admin renames the label there (ranges unchanged) and commits it before a3b starts.
 - **Smokes.** They run on login CPU, before any GPU label, and are scored and given RUNS rows.
-  - They are one run, bgkstep_smoke (§"RUN PLAN"). Each of the eight GPU labels runs with YSMOKE=1: 3 steps, 1 readout at t = 2, F cut to 256, 2 batches.
+  - They are one run, bgkstep_smoke (§"RUN PLAN"). Each of the nine GPU labels runs with YSMOKE=1: 3 steps (a3a: steps 1–2; a3b: replay of steps 1–2, state check at t = 2, step 3), 1 readout at t = 2, F cut to 256, 2 batches.
   - Each smoke prints every key above and the per-cell wall time.
   - The RUN NOTE recomputes the cost table from the smoke's per-cell times. Any label projected above 55 min is split before the node request.
 
@@ -255,21 +260,24 @@ Labels in RUN PLAN order (MSE answered earliest; theory's order, BGKSTEP_theory.
 
 | # | label | content | wall (min) | cumulative | GPU memory |
 |---|---|---|---|---|---|
-| 1 | bgkstep_mse_a12 | A1, A2, 100 steps, replay, states saved | ≈ 17 | 17 | ≤ 6 GB |
-| 2 | bgkstep_ce_run | A1–A4, 100 steps each, replay A1/A2, states saved at t = 10…100 | ≈ 13 (A1, A2 2.3 each; A3 ≈ 5.3; A4 ≈ 3.2) | 30 | ≤ 4 GB |
-| 3 | bgkstep_mse_read_a2 | 10 readouts × 4 batches × (6 + 3.6 + 1 ĝ) cells × 3.7 s | ≈ 27 | 57 | ≤ 6 GB |
-| 4 | bgkstep_mse_read_a1 | 10 readouts × 4 batches × (6 + 3.6) cells × 3.7 s | ≈ 25 | 82 | ≤ 6 GB |
-| 5 | bgkstep_mse_a3 | A3 greedy: 5.1 s + 9 × 0.4 × 3.7 s per step | ≈ 31 | 113 | ≤ 6 GB |
-| 6 | bgkstep_mse_read_a3 | as read_a1 | ≈ 25 | 138 | ≤ 6 GB |
-| 7 | bgkstep_ce_read | 3 arms × 10 readouts × 8 batches × (6–7 scored + 9 × 0.4 selection cells) | ≈ 20 | 158 | ≤ 4 GB |
-| 8 | bgkstep_mse_a4 (conditional, §Choices 2; theory puts the condition at 20%) | A4 free-sign: 5.1 s + ≈ 1 cell per step | ≈ 15 | 173 | ≤ 6 GB |
+| 1 | bgkstep_mse_a12 | A1, A2, 100 steps, replay, states saved; one design cell per step per arm | 32 | 32 | ≤ 6 GB |
+| 2 | bgkstep_ce_run | A1–A4, 100 steps each, replay A1/A2, states saved at t = 10…100 | 25 | 57 | ≤ 4 GB |
+| 3 | bgkstep_mse_read_a2 | 10 readouts × 4 batches × (6 + 3.6 + 1 ĝ) cells × 3.7 s | 27 | 84 | ≤ 6 GB |
+| 4 | bgkstep_mse_read_a1 | 10 readouts × 4 batches × (6 + 3.6) cells × 3.7 s | 25 | 109 | ≤ 6 GB |
+| 5 | bgkstep_mse_a3a | A3 greedy, steps 1–50 with selection (9 cells per step), states at t = 10…50 | 35 | 144 | ≤ 6 GB |
+| 6 | bgkstep_mse_a3b | replay of steps 1–50 at a3a's recorded g† (no grid), t = 50 state check, selection for steps 51–100, states at t = 60…100 | 40 | 184 | ≤ 6 GB |
+| 7 | bgkstep_mse_read_a3 | as read_a1 | 25 | 209 | ≤ 6 GB |
+| 8 | bgkstep_ce_read | 3 arms × 10 readouts × 8 batches × (6–7 scored + 9 × 0.4 selection cells) | 20 | 229 | ≤ 4 GB |
+| 9 | bgkstep_mse_a4 (conditional, §Choices 2; theory puts the condition at 20%) | A4 free-sign: 5.1 s + ≈ 1 cell per step | 15 | 244 | ≤ 6 GB |
 
-**Total: ≈ 158 min ≈ 2.6 h unconditional; ≈ 173 min ≈ 2.9 h if bgkstep_mse_a4 runs; expected ≈ 161 min** (±40%).
+**Total: 229 min ≈ 3.8 h unconditional; 244 min ≈ 4.1 h if bgkstep_mse_a4 runs; expected ≈ 232 min** (±40%).
+- **Basis of the changed rows** (rev 6): the rev 5 figures for labels 1, 2 and A3 (17, 13 and 31 min) left out the design cell the hooks add at every step of every arm, and A3's nine per step. The code review's estimates from earlier GPU logs, with no new timing, are ≈ 29 min (a12), ≈ 19–21 min (ce_run) and ≈ 64 min (A3 in one label). The minutes above are set from those estimates; the smoke and each label's printed wall time replace them.
+- **Owner's yes:** the yes given for BGKSTEP (prompt 93) covered ≈ 2.9 h. This revision asks 229 min (244 with mse_a4), which is above it. No GPU label of this revision starts before the owner confirms the new total.
 - **Flops:** not estimated here. The code round computes them from the code with oh1.series_flops and prints them per label; the wall figures above come from logged runs and do not depend on them.
 - **GPU memory:** bounds from BESTGAIN's runs (`node/bestgain_*.log` peak lines), to be printed by the smoke.
 - **Class:** each label is within the login-GPU class (≤ 1 h, CHARTER L415). The total needs the owner's yes, asked by the lean coordinator with this table.
 - **Node:** the swarm's one GPU node, never login05, on a GPU free enough that the run is not slowed (CHARTER L432 as changed at def7b26).
-- **Shared GPU.** The labels are GPU-bound. On a GPU shared with another job at half throughput each label roughly doubles: bgkstep_mse_a3 ≈ 60 min, which is above the 55-min split line, and the total ≈ 5.3 h (≈ 5.8 h with mse_a4). So the active administrator checks nvidia-smi before each label, states in the RUN NOTICE why the GPU will not slow the run, and waits rather than launch on a busy GPU.
+- **Shared GPU.** The labels are GPU-bound. On a GPU shared with another job at half throughput each label roughly doubles: bgkstep_mse_a3b ≈ 80 min, which is above the 55-min split line, and the total ≈ 7.6 h (≈ 8.1 h with mse_a4). So the active administrator checks nvidia-smi before each label, states in the RUN NOTICE why the GPU will not slow the run, and waits rather than launch on a busy GPU.
 
 ## RUN PLAN (the exact commands; the code round implements this interface)
 Every command runs in `bs_optimizer/bench/` through `node/swarm/run_task.py` (lane lock, check_repro, `GATE`), not through runq.sh, so run_bgk.sh makes no runq-owner check. The first argument of run_bgk.sh is the run label; the second is the output root. Each label writes `<root>/<label>/` (new or empty) and reads earlier labels' outputs under the same root by md5.
@@ -277,19 +285,20 @@ Every command runs in `bs_optimizer/bench/` through `node/swarm/run_task.py` (la
 | # | label | command | minutes | mem_mib | where | lane |
 |---|---|---|---|---|---|---|
 | 0 | bgkstep_smoke | `YDEV=cpu CUDA_VISIBLE_DEVICES= YSMOKE=1 ./run_bgk.sh bgkstep_smoke $SCRATCH/hn_logs/bso_BGKSTEP_smoke` | 30 | 0 | cpu | 0 |
-| 1 | bgkstep_mse_a12 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a12 $SCRATCH/hn_logs/bso_BGKSTEP` | 17 | 6144 | gpu | 0 |
-| 2 | bgkstep_ce_run | `YDEV=cuda YLOSS=ce YSEED=5 ./run_bgk.sh bgkstep_ce_run $SCRATCH/hn_logs/bso_BGKSTEP` | 13 | 4096 | gpu | 0 |
+| 1 | bgkstep_mse_a12 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a12 $SCRATCH/hn_logs/bso_BGKSTEP` | 32 | 6144 | gpu | 0 |
+| 2 | bgkstep_ce_run | `YDEV=cuda YLOSS=ce YSEED=5 ./run_bgk.sh bgkstep_ce_run $SCRATCH/hn_logs/bso_BGKSTEP` | 25 | 4096 | gpu | 0 |
 | 3 | bgkstep_mse_read_a2 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a2 $SCRATCH/hn_logs/bso_BGKSTEP` | 27 | 6144 | gpu | 0 |
 | 4 | bgkstep_mse_read_a1 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a1 $SCRATCH/hn_logs/bso_BGKSTEP` | 25 | 6144 | gpu | 0 |
-| 5 | bgkstep_mse_a3 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a3 $SCRATCH/hn_logs/bso_BGKSTEP` | 31 | 6144 | gpu | 0 |
-| 6 | bgkstep_mse_read_a3 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a3 $SCRATCH/hn_logs/bso_BGKSTEP` | 25 | 6144 | gpu | 0 |
-| 7 | bgkstep_ce_read | `YDEV=cuda YLOSS=ce YSEED=5 ./run_bgk.sh bgkstep_ce_read $SCRATCH/hn_logs/bso_BGKSTEP` | 20 | 4096 | gpu | 0 |
-| 8 | bgkstep_mse_a4 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a4 $SCRATCH/hn_logs/bso_BGKSTEP` | 15 | 6144 | gpu | 0 |
+| 5 | bgkstep_mse_a3a | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a3a $SCRATCH/hn_logs/bso_BGKSTEP` | 35 | 6144 | gpu | 0 |
+| 6 | bgkstep_mse_a3b | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a3b $SCRATCH/hn_logs/bso_BGKSTEP` | 40 | 6144 | gpu | 0 |
+| 7 | bgkstep_mse_read_a3 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_read_a3 $SCRATCH/hn_logs/bso_BGKSTEP` | 25 | 6144 | gpu | 0 |
+| 8 | bgkstep_ce_read | `YDEV=cuda YLOSS=ce YSEED=5 ./run_bgk.sh bgkstep_ce_read $SCRATCH/hn_logs/bso_BGKSTEP` | 20 | 4096 | gpu | 0 |
+| 9 | bgkstep_mse_a4 | `YDEV=cuda YLOSS=mse YSEED=5 ./run_bgk.sh bgkstep_mse_a4 $SCRATCH/hn_logs/bso_BGKSTEP` | 15 | 6144 | gpu | 0 |
 
-- **bgkstep_smoke** runs the eight labels below in this order with `YSMOKE=1` (§"Sets and stops", Smokes), each into its own folder under the smoke root; the mse_a4 step runs in the smoke whatever its condition. It prints `BGKSTEP OK (bgkstep_smoke)` last. Its 30 minutes are an assumption (no CPU time measured).
-- **Order:** MSE first, so the loss that carries the owner's question is answered earliest. The MSE replay comes first (code check); the CE replay second (it exercises the A3/A4 hooks cheaply); then the MSE readouts at A2's and A1's states; then A3 and its readouts; then the CE readouts; and the conditional MSE A4 last.
-- **Dependencies:** each label needs every earlier label of the plan to have exited 0 with its pass marker. A readout label also needs its arm's trajectory label, and reads that label's saved states by md5. bgkstep_mse_a4 also reads the three MSE readout outputs for its condition.
-- bgkstep_smoke > bgkstep_mse_a12 > bgkstep_ce_run > bgkstep_mse_read_a2 > bgkstep_mse_read_a1 > bgkstep_mse_a3 > bgkstep_mse_read_a3 > bgkstep_ce_read > bgkstep_mse_a4
+- **bgkstep_smoke** runs the nine labels below in this order with `YSMOKE=1` (§"Sets and stops", Smokes), each into its own folder under the smoke root; the mse_a4 step runs in the smoke whatever its condition. It prints `BGKSTEP OK (bgkstep_smoke)` last. Its 30 minutes are an assumption (no CPU time measured).
+- **Order:** MSE first, so the loss that carries the owner's question is answered earliest. The MSE replay comes first (code check); the CE replay second (it exercises the A3/A4 hooks cheaply); then the MSE readouts at A2's and A1's states; then A3 (in two labels) and its readouts; then the CE readouts; and the conditional MSE A4 last.
+- **Dependencies:** each label needs every earlier label of the plan to have exited 0 with its pass marker. A readout label also needs its arm's trajectory label, and reads that label's saved states by md5. bgkstep_mse_a3b reads bgkstep_mse_a3a's g† values and t = 50 state by md5; bgkstep_mse_read_a3 reads both A3 labels' states by md5 (t = 10…50 from a3a, t = 60…100 from a3b). bgkstep_mse_a4 also reads the three MSE readout outputs for its condition.
+- bgkstep_smoke > bgkstep_mse_a12 > bgkstep_ce_run > bgkstep_mse_read_a2 > bgkstep_mse_read_a1 > bgkstep_mse_a3a > bgkstep_mse_a3b > bgkstep_mse_read_a3 > bgkstep_ce_read > bgkstep_mse_a4
 
 ## New code (code auditor's review; nothing is installed before its CODE PASS; oh1.py, bestgain_grid.py, bestgain_save.py and bso.py unchanged)
 - **`bench/bgk_run.py` (new): the trajectory runner.**
@@ -297,13 +306,13 @@ Every command runs in `bs_optimizer/bench/` through `node/swarm/run_task.py` (la
   - A3's per-step selection and A4's free-sign step, as hooks.
   - State saves at t = 10…100: θ, m⁻, SOAP basis, λ̂, the ppool window, the ĝ vector.
   - Replay and pool checks; per-step logs, including J̄_F(g†_t) − J̄_F(0.1) for A3.
-  - Per-sequence held-out losses at t = 10…100 for every arm, saved for condition (v) (bgkstep_mse_a3 reads A1's from bgkstep_mse_a12's output by md5), with the dd and se_d keys.
+  - Per-sequence held-out losses at t = 10…100 for every arm, saved for condition (v) (bgkstep_mse_a3b reads A1's from bgkstep_mse_a12's output by md5), with the dd and se_d keys.
 - **`bench/bgk_read.py` (new): readouts at saved states.**
   - Imports bestgain_grid.py's design()/design_cap()/scoring and the E12 (b) SE functions read-only.
   - Same-sign, family and free-sign fits come from the shared fit module.
   - It does not call `measerr.resolve` or `d4_onestep.e12_resolve` on contrasts: "resolved" is |mean| ≥ 2 SE (or 3.18 SE for `_t3`) with the E12 (b) crossed SE, and no floor.
 - **Shared fit module.** The free/same-sign/family order-1 fit is the one BGPRIOR's bgprior_align.py needs (BGPRIOR M1–M3). Whichever code round comes first writes it as `bench/signfit.py`, and the other imports it (one review for both).
-- **`bench/run_bgk.sh` (new):** sources wrap_common.sh (7cf5f346); refusals come before any write; CONMD5 pins this contract; takes `<label> <output root>` as in §"RUN PLAN", runs under run_task.py (no wc_check_runq), and accepts YSMOKE=1 only for bgkstep_smoke; it holds the code rule for bgkstep_mse_a4's condition (§Choices 2).
+- **`bench/run_bgk.sh` (new):** sources wrap_common.sh (7cf5f346); refusals come before any write; CONMD5 pins this contract; takes `<label> <output root>` as in §"RUN PLAN" (including the two A3 labels: a3b resumes by replay from a3a's md5-pinned output, not from a saved optimizer state), runs under run_task.py (no wc_check_runq), and accepts YSMOKE=1 only for bgkstep_smoke; it holds the code rule for bgkstep_mse_a4's condition (§Choices 2).
 - **Code-audit items (R-H1, R-H1b; theory's trace items (a)–(e), BGKSTEP_theory.md L44, carried):**
   - (a) A1 and A2 are the logged runs: the held-out at t = 10…100 is bitwise equal, and every logged diag row (η, χ, R, capped at k = 10…100) matches.
   - (b) The pool hashlist equals the logged POOLS md5s.
@@ -316,7 +325,8 @@ Every command runs in `bs_optimizer/bench/` through `node/swarm/run_task.py` (la
   - (i) The readout check of §"Sets and stops" runs against the md5-pinned BESTGAIN states and grid jsons.
   - (j) selgap = F loss change minus xsep loss change; SE_seq of (v) is the paired per-sequence SE.
 
-## CHANGES (rev 5; against rev 4, md5 8976d388; earlier lists are in git at those versions)
-1. **STRUCTURAL (theory M8):** outcome row 1 reads only a replay or check failure (cause 1). Condition (iv) drops the selection-gap clause and keeps its α clause. The selection-to-F gap is a readout that decides nothing; its consequence is read on F by (iii) and row 4. Cause 4(b), the keys, the PREDICT lines, arms and runs are unchanged.
+## CHANGES (rev 6; against rev 5, md5 55ef2ec7; earlier lists are in git at those versions)
+1. **STRUCTURAL (code finding code.1):** run cost. bgkstep_mse_a12 17 → 32 min; bgkstep_ce_run 13 → 25 min; bgkstep_mse_a3 split into bgkstep_mse_a3a (35 min) and bgkstep_mse_a3b (40 min). With them: the per-label bound (≤ 40 min), the label count, the cost table and totals (229 min, 244 with mse_a4), the RUN PLAN, the smoke's label list, the dependency chain and bgkstep_mse_read_a3's inputs. Arms, sets, readings, conditions, outcome table and PREDICT ranges are unchanged.
+2. **Owner:** the yes of prompt 93 covered ≈ 2.9 h; the new total needs the owner's confirmation before any GPU label.
 
-Areas touched: theory (1), active (1: condition (iv) and outcome row 1; effort and runs unchanged).
+Areas touched: code (1: minutes, two A3 labels, t = 50 state check), active (1: cost and owner's yes), theory (1: the PREDICT label of the split run).
