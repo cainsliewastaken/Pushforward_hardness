@@ -1,0 +1,58 @@
+{
+ "task": "q1.r1.u1",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u1.md",
+ "decision": {
+  "next": "whether a squared-error design replaces SOAP's gradient estimate or the step's scale first: neither is named by this task, so no design takes a first replacement from this split and state against P stays open",
+  "precision": "for information and scale: sign of the failing-minus-fine difference and at least half its size, beyond 2 paired SE, at 4 of 5 read steps of a pair, combined over the unread pairs",
+  "effort": "small",
+  "effort_why": "seed 6 was read by its run and seed 7 by a saved CPU bootstrap on saved per-sequence losses; nothing more is run",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:509"
+   ]
+  },
+  "knowledge": {
+   "answer": "measured",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF91.md:4",
+    "bs_optimizer/knowledge/facts/DF99.md:23"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32",
+    "bs_optimizer/closed/INDEX.md:26"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/dbg_q1r1u1u1u1_theory/read.log",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.md:62"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.md:16"
+  },
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/q1.r1.u1.md:62"
+  }
+ ],
+ "job": "20261214-122259_q1.r1.u1_revise_d8ef",
+ "head": "f53c4e5b",
+ "time": "2026-12-14T12:31:09",
+ "role": "theory"
+}
