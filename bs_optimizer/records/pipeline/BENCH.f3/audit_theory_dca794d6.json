@@ -1,0 +1,22 @@
+{
+ "task": "BENCH.f3",
+ "contract_md5": "dca794d6d5eb91c6b6320ab1a0d2da84",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:27",
+   "problem": "The rule allows only GATE= and RUNQ_LOCK= before runq.sh, although L2 excuses the variables runq.sh itself reads: runq.sh also reads RUNQ_NOWAIT and passes CUDA_VISIBLE_DEVICES, NODE_LANE and REPRO_LOG to the child. No current spec sets any of them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md:36",
+   "problem": "The task closes with the refusal not made; the request to the coordinator has to be recorded as open until change (a) is committed.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-033201_BENCH.f3_audit_d9ba",
+ "head": "e0004d2",
+ "time": "2026-12-14T03:33:55",
+ "role": "theory"
+}
