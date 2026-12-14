@@ -1,0 +1,113 @@
+{
+ "item": "bgpu1_read",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF115",
+   "values": [
+    {
+     "name": "state_rel_max",
+     "value": "0",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:18"
+    },
+    {
+     "name": "alpha_repro_max",
+     "value": "0",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:19"
+    },
+    {
+     "name": "S_a1_k60",
+     "value": "0.00532535",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:20"
+    },
+    {
+     "name": "N_a1_k60",
+     "value": "0.00351028",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:20"
+    },
+    {
+     "name": "S_a1_k100",
+     "value": "0.0180028",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:23"
+    },
+    {
+     "name": "N_a1_k100",
+     "value": "0.0156267",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:23"
+    },
+    {
+     "name": "S_a1_k300",
+     "value": "0.00104704",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:26"
+    },
+    {
+     "name": "N_a1_k300",
+     "value": "0.000704521",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:26"
+    },
+    {
+     "name": "S_a2_k60",
+     "value": "-0.00223459",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:29"
+    },
+    {
+     "name": "R_order_a2_k60",
+     "value": "-0.0013203",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:29"
+    },
+    {
+     "name": "S_a2_k100",
+     "value": "0.00172956",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:32"
+    },
+    {
+     "name": "N_a2_k100",
+     "value": "0.00221763",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:32"
+    },
+    {
+     "name": "linked_n",
+     "value": "5",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:35"
+    },
+    {
+     "name": "sign_n",
+     "value": "5",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgpu1_read.log:36"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does the previous step's slope reading on its 32 xsep sequences differ from F's, so that the step went past F's line minimum at OH1 v4 CE arm 1 k = 60, 100, 300 and arm 2 k = 100 (N carries S) but stopped short at arm 2 k = 60: sampling noise of 32 sequences or a bias?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "bgpu1_read gives one draw of the reading per state and does not separate noise from bias. BGPRIOR.u2 reads the same split on MSE only.",
+   "opened": "BGPRIOR.u1.u1"
+  },
+  {
+   "question": "Why is arm 2's k = 60 end slope carried by the order-above-1 remainder (R -0.0013203 of S -0.00223459) while N carries it at the other four CE states?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The size and sign of the order-above-1 terms at these states are read but not explained.",
+   "opened": "BGPRIOR.u1.u2"
+  },
+  {
+   "question": "Why is the carried prior downhill on fresh F at MSE k = 100, 300 (previous step short of F's line minimum) and uphill at four CE states (previous step past it)?",
+   "cover": "partial",
+   "task": "BGPRIOR.u2",
+   "uncovered": "BGPRIOR.u2 (draft, unaudited, not run) reads which term carries the end slope on MSE at k = 100, 300 and compares with the CE rows. It does not test why that term has its sign on either loss.",
+   "opened": "BGPRIOR.u2.u1"
+  }
+ ],
+ "bears_on_closed": [
+  "CR56"
+ ],
+ "job": "20261214-121427_BGPRIOR.u1_fact_d7bb",
+ "head": "f663629c",
+ "time": "2026-12-14T12:57:14",
+ "task": "BGPRIOR.u1"
+}
