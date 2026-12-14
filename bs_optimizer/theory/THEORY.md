@@ -509,6 +509,19 @@ $$\Delta^*(\tilde P)=\tfrac12(\mathbb Ex^\top\tilde P\hat g)^2/\mathbb E\hat g^\
 - **Where it breaks.** (i) $\mathbb E\hat g^\top M\hat g\to0$ ($u$ in or near null$(G)$; for cross-entropy $\Psi u\ne0$ does not give $u^\top Gu>0$, Theorem 2.5's hypothesis): $s^*$ and $\Delta^*$ are undefined or unstable, and a decision may not be read there. (ii) $\Delta^*$ is for a **predictable** $s$; a scale read on the same batch is not $s^*$ and its value is not $\Delta^*$ (Lemma 4.1(2) against Theorem 4.2). (iii) The moments are conditional on $\mathcal I_{t-1}$ at one state; a plug-in from a window drifting over steps is **[truncation: constant moments over the window]** (Theorem 4.4).
 *Proof.* $\Phi_1(d)=x^\top d+\tfrac12d^\top Gd$; substitute; a quadratic in $s$ with positive leading coefficient when $\mathbb E\hat g^\top M\hat g>0$. η = 0: $x^\top\tilde PGG^+x=x^\top\tilde Px$ since $GG^+x=x$, and $(x^\top\tilde Px)^2/(x^\top Mx\cdot x^\top G^+x)=\cos^2_G$. K readings: substitute the moments. ∎
 
+**Corollary of Proposition 5.10 (the line scale of batch steps against that of their mean direction) [exact for $\Phi_1$; finite batch set; truncation: order 1, $R$ dropped, kernel at θ].** Batch steps $d_b=-s\tilde Pm_b$, $b=1..B$, with the same $m_b$ at every scale $s$. Let $u=-\frac1B\sum_b\tilde Pm_b$, $w_b=-\tilde Pm_b-u$, $L=-x^\top u>0$, $u^\top Gu>0$, and $V=\frac1B\sum_bw_b^\top Gw_b/u^\top Gu$ (the spread of the batch steps about the mean step, in the $G$ metric). The symbols $L$, $V$, $Q$ are local to this corollary.
+1. $\frac1B\sum_b\Phi_1(d_b)=-sL+\tfrac12s^2Q$, $Q=u^\top Gu\,(1+V)$.
+2. The line scale of $u$ is $c_u=L/u^\top Gu$ (Theorem 2.4). The line scale of the batch steps is $s_b=L/Q=c_u/(1+V)\le c_u$.
+3. For two scales $c,c'$: mean $\Phi_1$ at $c'$ minus mean $\Phi_1$ at $c$ equals $L(c'-c)\big[(c+c')/(2s_b)-1\big]$.
+4. With $c'=c_u=rc$, $c>0$, $r>1$: stepping at $c_u$ gives a smaller mean decrease than stepping at $c$ iff $V>(r-1)/(r+1)$. The step at $c_u$ raises the mean $\Phi_1$ above no step iff $V>1$.
+
+*Proof.* Expand the quadratic at $d_b=s(u+w_b)$: the cross term $s^2u^\top G\frac1B\sum_bw_b$ vanishes because $\frac1B\sum_bw_b=0$, and $x^\top\frac1B\sum_bd_b=-sL$. Items 2 and 3: minimise over $s$, and factor the difference $-L(c'-c)+\tfrac12Q(c'^2-c^2)$. Item 4: the bracket of item 3 is positive iff $(1+r)(1+V)>2r$; against no step set $c=0$. ∎
+
+- For symmetric $\tilde P$, $s_b$ is Proposition 5.10's $s^*$ under the uniform measure over the $B$ batches. The target of a noisy step's scale is $s^*$.
+- **A comparison of gains or memories states the scale at which each arm is stepped.**
+- $c_u$ and $s_b$ read on a set $D$ use $x$: they are oracle readings, not a design's estimator. A predictable estimate of $s^*$ stays **[open]** (Proposition 5.12).
+- Measured readings of this split: `inbox/D4.u1.md` (preliminary; no number is taken here).
+
 **Proposition 5.11 (marginal test) [exact for the per-step ratio].** A change adding δΔ at cost change δc ($c$, $c+\delta c>0$) raises ε = Δ/c iff $c\,\delta\Delta>\Delta\,\delta c$; for an extra cost $\delta c>0$ this is $\delta\Delta/\delta c>\Delta/c$ (for $\delta c<0$ the ratio inequality reverses).
 *Proof.* $(\Delta+\delta\Delta)/(c+\delta c)>\Delta/c\iff c\,\delta\Delta>\Delta\,\delta c$, multiplying by $c(c+\delta c)>0$. ∎
 - **For an operator change, δΔ is the noisy value:** $\Delta^*(\tilde P_2)-\Delta^*(\tilde P_1)$ at each one's own predictable scale (Proposition 5.10), or at $s=1$ by Proposition 5.3, $-\delta O-\delta I-\delta X$. **Not** $D_1\delta\cos^2_G$ (full information), which over- or under-states it by the change in the noise terms.
