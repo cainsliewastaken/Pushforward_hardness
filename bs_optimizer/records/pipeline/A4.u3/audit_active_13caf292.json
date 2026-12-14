@@ -1,0 +1,42 @@
+{
+ "task": "A4.u3",
+ "contract_md5": "13caf2924df5c75f2c826af555e4da06",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:49",
+   "problem": "s_drop = [v - end(var - x)]/G takes its reference v from bso.run_bso and its arm from the harness, so one rounding draw of v enters all six s_drop of a run. At (seed 7, 0.025), v = 13.7741, all on = 10.2023, G = -13.3338 (DF107): a switch with no effect reads s_drop = -0.268, past both 0.25 lines. It cannot read 'no part', it vetoes naming at L54, and 'accounts' needs a true drop of 0.77.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:41",
+   "problem": "a4_switch.one_run runs the harness for any arm name but 'var' and writes its JSON with mode 'x', so the perturbed var draws need their own OUT subfolder or a direct run_bso call; the max-over-three-runs keys need a cross-process step.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:66",
+   "problem": "No smoke of the new wrapper, the init wrapper and a drop arm before the GPU run (R-H10).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:50",
+   "problem": "A perturbed published end below p - 0.5 S shows the stall end is sensitive to the start, not that no handling choice affects it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:54",
+   "problem": "Null spreads between 0.25 and 0.5 |G| count as resolved while the 0.25 lines lie inside them; print the spread beside each label and say whether unresolved runs count in the veto.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u3.md:44",
+   "problem": "Cost is stated in runs and minutes, not flops (about 2e13).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-124218_A4.u3_audit_5d61",
+ "head": "b25cc567",
+ "time": "2026-12-14T12:50:16",
+ "role": "active"
+}
