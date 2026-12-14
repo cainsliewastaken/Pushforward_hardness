@@ -205,3 +205,19 @@ SCORED: b2_pin | no prediction names this label: P1 and the "b2_repro equals b2_
 
 SCORED: b2_repro | P1: REPRO OK on all three at first try (85%; contract L52) | REPRO OK and B2 REPRO PASS for cls, lm, dyn; one b2_repro entry in done.txt (L276), exit=0 ($SCRATCH/hn_logs/node/b2_repro.log L4-5, L8-9, L12-13) | hit | fact-based guess, not theory
 SCORED: b2_repro | equals b2_pin to the 6 printed decimals on all three (rev 3 note above) | cls 4.508384, lm 8.372066, dyn 23.720036, each equal to its pin; pin md5s 14e2c759, 0f1637a2, ad029356 as set by b2_pin (b2_repro.log L3-4, L7-8, L11-12) | hit | same login13 GPU uuid as the pin step, so it says nothing about another GPU; the F/step, s/step and P2/P3 predictions are about b2_timing and are not scored here
+
+----
+
+# BENCH2 b2_timing scored (theory, job 20261214-071344_BENCH2_score_judgement_3002)
+
+Log: /pscratch/sd/c/cainslie/hn_logs/node/b2_timing.log (exit=0, login13, 07:09-07:12). The GPU was shared: before the run another user's process held 22060 MiB at 97% utilisation on GPU-f1359c3f (L3, L5), the uuid on the gpu line of all three timing folders' provenance_timing.txt. The seconds are readings under that load. SOAP F/step excludes its factor-update flops (L6, L10, L14). The theory decides no seconds: P2 and P3 are fact-based guesses.
+
+SCORED: b2_timing | Adam F/step = 3.000 on all three [count] | 3.0000, 3.0000, 3.0000 (L7, L11, L15) | hit |
+SCORED: b2_timing | Muon F/step cls 3.09, lm 3.04, dyn 3.005, each to about 0.01 [count] | 3.0892, 3.0418, 3.0051 (L8, L12, L16) | hit |
+SCORED: b2_timing | SOAP F/step above 3 on all three; lm between 3.1 and 3.3 [count, rough] | 3.0601, 3.1750, 3.0160 (L6, L10, L14) | hit |
+SCORED: b2_timing | P2 cls: one-line estimate 15-45 s for every optimizer | SOAP 42, Adam 22, Muon 28 s (L6-8) | hit |
+SCORED: b2_timing | P2 lm: 45-150 s | SOAP 149, Adam 65, Muon 101 s (L10-12) | hit | SOAP 1 s inside the edge
+SCORED: b2_timing | P2 dyn: 15-45 s | SOAP 51, Adam 23, Muon 29 s (L14-16) | miss (SOAP, 6 s over) | 50% guess with no A100 measurement; shared GPU; T_dyn stays under 60 min
+SCORED: b2_timing | P3: T_cls <= 60 min | 25 x (42+22+28) = 2300 s = 38 min (L6-8) | hit |
+SCORED: b2_timing | P3: T_dyn <= 60 min | 25 x (51+23+29) = 2575 s = 43 min (L14-16) | hit | margin 1.40, against the estimate's stated 1.3
+SCORED: b2_timing | P3: T_lm > 60 min | 25 x (149+65+101) = 7875 s = 131 min (L10-12) | hit | batch assembly is left out of s/step (rev 4 note), which can only raise T_lm
