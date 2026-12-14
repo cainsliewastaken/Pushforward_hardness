@@ -1,0 +1,13 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0407_theory_Tb.u3.md",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "Closure of Tb.u3 as a duplicate of Tb.u5 (theory/THEORY.md L678): no run, no code, no new number. Its readings and the SUMMARY.md difference bullet are carried by the Tb.u5 submission.",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-044756_NONE_fact_d7f6",
+ "head": "3a99212",
+ "time": "2026-12-14T05:10:17",
+ "task": "NONE"
+}
