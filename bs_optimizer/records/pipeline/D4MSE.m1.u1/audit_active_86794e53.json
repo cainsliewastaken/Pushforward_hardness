@@ -1,0 +1,22 @@
+{
+ "task": "D4MSE.m1.u1",
+ "contract_md5": "86794e53d17b622f4ad03438e7a12e9d",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:54",
+   "problem": "'h2 cancels a larger share' does not hold at k = 150 (h2/h1 0.53 squared error, 0.68 cross-entropy); there the smaller h/n comes from h1/n alone. The knowledge fact should say 'from k = 300'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:57",
+   "problem": "'F_in, which Lambda follows to within W's factor of 2': what agrees within 2 is the cross-entropy over squared-error quotient of Lambda and of F_in; Lambda itself is 0.29-0.39 of F_in at every state. The fact should word it as the loss quotient.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-062724_D4MSE.m1.u1_audit_3062",
+ "head": "33b583c8",
+ "time": "2026-12-14T06:31:12",
+ "role": "active"
+}
