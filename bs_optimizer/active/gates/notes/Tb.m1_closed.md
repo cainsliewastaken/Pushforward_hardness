@@ -1,0 +1,37 @@
+# Tb.m1: closed audit (dispatcher fork of the closed expert, job 20261214-035854_Tb.m1_audit_1001, HEAD cbd53ff)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, contract_md5 c0f6ce8641418cf29fa869a04c3ed3ee (md5sum checked, 100 lines). Not the author. No signature line: the verdict goes in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: the 0.999 guard is the labelled line guard; order 1 and K = 32 are labelled stand-ins.
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the 0.5 threshold is a disclosed reading convention, not an input of a theory object (L50).
+- L191: "Anything about more than one step or about the final loss." Obeyed: L77.
+
+DECISION: per group of Muon's step, whether a per-group rule in our design must change the operator, the information, both or either
+
+## First item, R-H0c: NOT_DONE_BEFORE
+- closed/INDEX.md: L26 (P5, revived as q1.r1) and F20 split SOAP's step, not Muon's groups. No closed, on-hold or retired line splits a Muon group into information and operator. Tb itself measured the groups' fractions and left the two unseparated (DF71 L31).
+- knowledge/INDEX.md: no fact holds K10 or K01 for Muon. Nearest active item: D1 rev 2.7 (c2_op of Muon's polar step on the matrix block against its own memory, CE, states 150 and 500), signed, d1_repro_r27 run, d1_ehat not run. It is CE, has no information corner and no aux group, so it does not settle this question (finding 2).
+- Not flawed by design: theory gives the split's form (Proposition 5.3), not its sizes.
+- Assets re-hashed: the two Muon states, r_mu, r_a, g_D and results.json at 150 and 500 match the md5s at L16.
+
+## Row
+- R-H0p PASS: order-1 stand-ins, one step, no ranking, no bar; Muon's step is decomposed, not judged.
+- R-H9 PASS: no closure; every outcome (L72-L76) keeps both directions open.
+- R-H14 PASS: new item, no STATUS.json history.
+- R-H5 PASS with finding 2: Decision, Needed? and Lookups present; the cited lines (closed/INDEX.md L26, DF71 L31) check.
+- R-H1 FAIL (finding 1): v_x as written has the wrong sign.
+- R-H3 PASS: order 1, block restriction, CG 250, K = 32 named.
+- R-H4 PASS: published Muon at MF3's pair, muon.py 94073fa1.
+- R-H11 PASS: 1 seed, MSE, preliminary (L100).
+
+## Findings
+1. MUST. L30: "v_x = -(CG, 250 iterations, on G_xx v = -g_hat)" is +G^+ g_hat, an ascent direction: the solution of G v = -g_hat is already the descent step (bench/stepgap.py cg(p, x, g) solves G d = -g, the convention of r_x at L20). Coded as written, K01 is at or below zero whatever the operator, reads "below 0.5", and P3 holds by construction; no gate (L40-L45) checks v_x and the cap flag does not mark a line that ends at the grid's low end. Fix: v_x = the 250th CG iterate of G_xx v = -g_hat_x (cg with right-hand side g_hat_x), no further sign; print g_hat_x . v_x < 0.
+2. Wording. L94-L95: name D1 rev 2.7 (planned c2_op for Muon on the matrix block, CE, own memory) under Lookups and say what differs (MSE, information corner, aux group); "first split of Muon's parts" stays true.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | v_x = −(CG, 250 iterations, on G_xx v = −ĝ_x)
+QUOTE: bs_optimizer/bench/stepgap.py | """(Preconditioned) conjugate gradients for G d = -g from d = 0
+QUOTE: bs_optimizer/knowledge/facts/DF71.md | so information and operator are not separated
+
+## Verdict
+R-H0c: NOT_DONE_BEFORE
+VERDICT: BLOCK
