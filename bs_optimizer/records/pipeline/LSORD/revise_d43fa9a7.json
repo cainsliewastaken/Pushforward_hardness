@@ -1,0 +1,46 @@
+{
+ "task": "LSORD",
+ "contract": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md",
+ "decision": {
+  "next": "whether designs on squared error keep the order-1 line scale or raise it to order 2, 4 or 8 (Proposition 5.13); read from saved lsord_mse output: keep order 1; the cross-entropy decision is task LSORD.u3's",
+  "precision": "per state, the sign at 2 SE of delta_k minus (1+delta_k) times delta_1 on the scoring set; 1 seed, preliminary",
+  "effort": "small",
+  "effort_why": "the output exists and is scored; no run and no code",
+  "at": 10
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:708",
+    "bs_optimizer/theory/THEORY.md:177",
+    "bs_optimizer/theory/THEORY.md:922"
+   ]
+  },
+  "knowledge": {
+   "answer": "measured",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF69.md:6"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16",
+    "bs_optimizer/closed/INDEX.md:37"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_LSORD/mse/lsord_mse.json",
+ "wording_only": false,
+ "answers": [],
+ "job": "20261214-061152_LSORD_revise_9881",
+ "head": "50df9766",
+ "time": "2026-12-14T06:20:41",
+ "role": "active"
+}
