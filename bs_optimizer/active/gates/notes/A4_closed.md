@@ -1,0 +1,36 @@
+# A4 — closed audit, rev 2 (closed dispatcher fork, job 20261214-004739_A4_audit_930a, 2026-12-14)
+
+HEAD: 4ce72f0
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md md5 1741eae23919e9d0f2b29857b08f5316 (verified)
+VERDICT: PASS (no blocking finding; W1 to W3 are non-blocking)
+Read: the contract and rev 1 (`2026-12-13_A4.md`) whole; closed/README.md C6 to C11; closed/FOLLOWUP_2026-12-01.md C-R1; closed/TRIGGERS_2026-12-01.md R6 lines; closed/INDEX.md (as held, C11 line at HEAD); `active/A4_variant_vs_published.md`; `active/inbox/2026-12-13_q1.r1.md`; STATUS.json A2 and A4; facts F1c, F14, F15; `bench/bso.py` (md5 9b09d4b0, matches) and `soap.py` (md5 d90c23e2, matches) at the cited lines and the step and refresh paths. No run, no GPU, no commit.
+
+## RULINGS
+BEST_STEP §8 L191, "Anything about more than one step or about the final loss." Obeyed as theory: the switch shares of the end gap are measurements of two codes, with counts stated as conventions (contract, Reading rule); nothing is called a theory result and the all-off check and shares are left to theory's prediction.
+BEST_STEP L21, "No damping value, radius or fraction as an input." Obeyed: the switches are handling choices of an existing optimizer, not part of the theory's step; a non-finite run is "left R or unclassified".
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | - **R-H0c closed:** C6 (the variant as a baseline: closed by charter §4; stays so). C11 (this diagnostic: reopened 2026-12-01). OH1 is closed; this does not reopen it.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | A cell whose gap (below) does not have one sign at all 3 seeds gets no switch runs.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | - **Tried before:** C6, C11; proposal A4 v1
+
+## First item: R-H0c, already tried?
+Never run. C11 is the entry for this question: not created on 2026-11-29 (decision value), reopened 2026-12-01 (C-R1), opened by the owner 2026-12-13 (closed/README.md C11, prompt 60). No fact holds a single-switch run.
+C6 closes only the use of the re-implementation as a baseline. The contract runs `bso.run_bso` as the object being explained, not as a baseline, and its harness is labelled a stand-in. The variant ends at seed 5 exist (C6 table); they are re-measured here with 3 seeds, one pool and flags, and the contract states the C6 commit is not recorded.
+OH1 (closed by the owner) and OH2 to OH5 are not reopened. q1.r1 (A2:q1, drafted, never run) splits one step of published SOAP and measures v handling against an exactly recomputed v; A4's switch d is permuted against M∘M-rotated v, and its states are its own. Not a duplicate.
+
+## Row
+R-H9 PASS: nothing is closed. The four C6 candidate causes and the leads D1, D2 are all switches (a to f), so the residual trigger left open in TRIGGERS_2026-12-01 §2 is covered; the residual check reports an incomplete list.
+R-H14 PASS: one move in STATUS history (closed to active), then the owner's opening; a new reason each time.
+R-H5 PASS: not a repeat; Needed? and Lookups present; differences from C6, C11 and proposal v1 stated; movement history stated.
+R-H1 PASS: the six rows of the difference table match the code at the cited lines (bso.py L261 to L267, L344 to L348, L474; soap.py L153, L170, L180 to L182, L300 to L303, L412 to L417). The half-batch gradient and float types are named as non-switches and fall in the residual.
+R-H3 PASS: the M∘M carry is named a truncation (THEORY §10.7).
+R-H4 PASS: published SOAP is unmodified; F1c ends are reused; the harness is "never a baseline".
+R-H11 PASS: 3 seeds, 3 cells; F14, F15 and the C6 table carried as preliminary.
+
+## Non-blocking
+W1. The gap-sign rule (contract, Runs 4) can drop both MSE cells: published SOAP at MSE 0.02 and 0.025 spreads 8.70 to 27.11 over seeds (F1c), and the variant is known at seed 5 only. A dropped cell then has no label, the stop condition names no such branch, and C-R1 (ii) (stalls) goes unread. Add to the reading rule: a cell with mixed gap sign is reported as "no consistent difference at this cell" (that answers C-R1 (i) there), and C-R1 (ii) is recorded as not read, staying open.
+W2. `run_bso` seed 5 is not compared with the C6 table (10.60, 10.67, 1.3502). `bso.py` has changed since (md5 now 9b09d4b0), so print the difference; if the variant does not reproduce, G describes today's code and not C6's difference.
+W3. The contract says q1.r1 saves states "on the statement that A4 reads those calls" and that A4 does not use them. q1.r1's saving of A4 states is then unused; drop it at q1.r1's next revision.
+
+## Closed's own records (for the next closed merge, not the contract)
+closed/README.md C11 and the closed/INDEX.md C11 line still name contract rev 1 (`2026-12-13_A4.md`); rev 2 replaces it.
