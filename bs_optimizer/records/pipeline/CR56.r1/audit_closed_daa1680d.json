@@ -1,0 +1,27 @@
+{
+ "task": "CR56.r1",
+ "contract_md5": "daa1680da47f79105e3a6fb1ac8d2c07",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:33",
+   "problem": "The C-R6 'missing part' contrast replaces only the last step's transport (m_A = m- - T + T_A); earlier transports stay diagonal order 1. From the logged g_ew, batch k-1 holds only 0.30/0.23/0.11 of arm 1's memory at k=60/100/300 and 0.10 of arm 2's. A 'not' reading therefore does not rule out transport, yet Decision (iii) (L14) and the reading rule (L46) would send the cause to the previous step and Done means (L79) would mark C-R6 read. Fix: scope the verdict to the last step's missing transport, say (iii) does not follow from 'not', and record the earlier steps' omitted transport as open in the fact and the CR56 entry (OH2, OH3, OH1v5); or add a reading that covers the memory window.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:19",
+   "problem": "No '## Lookups' section (WORKER_GUIDE \u00a74; R-H5: missing is a FAIL). Absent: theory relied on, facts used with labels (DF82, DF3, DF43), assets reused and produced with paths and contents, tried-before with the on-hold entries consulted (OH2, OH3, OH1v5, P7 item 3) and why this differs, and the movement-history line.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:23",
+   "problem": "CR56.r1 reuses BGPRIOR.u1's states if they exist, but BGPRIOR.u1 replays the same two runs and steps into its own folder with no reuse rule. One product needs one run (R-H0b): name the task that makes the states.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-061152_CR56.r1_audit_b266",
+ "head": "50df9766",
+ "time": "2026-12-14T06:16:16",
+ "role": "closed"
+}
