@@ -1,0 +1,13 @@
+{
+ "item": "d1_repro_r28",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": null,
+ "reason": "reproduction check only (CE, seed 5): Muon replay 150 -> 160 at TF32 on is bitwise (max|diff| 0), scored held with cell check; no D1 quantity computed, no reusable product; TF32 cause already recorded in KG2",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-074005_D1_fact_7ce8",
+ "head": "b0ae430e",
+ "time": "2026-12-14T11:15:37",
+ "task": "D1"
+}
