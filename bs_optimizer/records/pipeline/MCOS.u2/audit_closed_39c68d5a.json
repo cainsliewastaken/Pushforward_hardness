@@ -1,0 +1,27 @@
+{
+ "task": "MCOS.u2",
+ "contract_md5": "39c68d5a78e27a55170e701fecee8a7b",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:17",
+   "problem": "Wording: the cite THEORY.md:903 does not land on the 'more than one step or about the final loss' line (line 914 at HEAD); cite section and text.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:18",
+   "problem": "Wording: the R20 cite knowledge/SUMMARY.md:124 is now line 125.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u2.md:71",
+   "problem": "Wording: Lookups omit Lemma 3.5(3), which the note relies on.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-065035_MCOS.u2_audit_4ac9",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T07:01:50",
+ "role": "closed"
+}
