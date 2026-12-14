@@ -1,0 +1,13 @@
+{
+ "item": "p7i2m1_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": null,
+ "reason": "CPU code smoke at k = 40, tau = 1e-3 (exit 0, P7I2M1 SMOKE OK); no e-hat is read from it and it leaves no reusable product",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-053703_P7i2.m1_fact_e5b2",
+ "head": "162baa8b",
+ "time": "2026-12-14T05:45:22",
+ "task": "P7i2.m1"
+}
