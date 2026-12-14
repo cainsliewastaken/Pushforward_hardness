@@ -1,0 +1,26 @@
+{
+ "task": "RUN.u4",
+ "contract_md5": "6503f05b7393a94176ffe8ff78c4ac7c",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u4.md:36",
+   "problem": "The interaction is computed only at a1 = 2*a0 (L33-L34) and then said to have opposite signs on the two losses; L53 sends only those values to knowledge. The same MF3 cells (tables A and C) hold a1 = a0/2 and give I = +0.0135 (se 0.0032) on CE and +0.589 (se 0.047) on MSE, both positive. So the opposite signs hold for doubling the aux rate only, and on CE the interaction changes sign between the two sides. Fix: name the side at L36 and L53 and give the halved-side values beside the doubled-side ones.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u4.md:16",
+   "problem": "Wording: 'one-step parts measured on both losses' cites DF71 (MSE) only; add DF70 for CE.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u4.md:56",
+   "problem": "Wording: the knowledge entry made from these MF3 cells must carry MF3's run commits (4380677, d6bd4f7, d5afca4, 5de925d).",
+   "must": false
+  }
+ ],
+ "job": "20261214-050742_RUN.u4_audit_3e20",
+ "head": "d836e83",
+ "time": "2026-12-14T05:14:34",
+ "role": "knowledge"
+}
