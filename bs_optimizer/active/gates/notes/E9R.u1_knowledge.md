@@ -41,3 +41,38 @@ INDEX.md and ASSETS.md read whole by the expert this fork holds. Opened: DF66, D
 ## Owed in the knowledge directory (not contract findings)
 - knowledge/SUMMARY.md has no "Unexplained differences" bullet for DF66's SOAP-against-Muon share; it should end COVERED: E9R.u1.
 - A planned ASSETS.md row for e9ru1_mem when the contract is approved.
+
+# E9R.u1: knowledge delta audit of the revision (dispatcher fork, job 20261214-025047_E9R.u1_audit_f800, HEAD e53940b)
+Contract: bs_optimizer/theory/inbox/E9R.u1.md, contract_md5 b769b2bc8c5b06dbe02628ce8fc04f1e (md5sum checked), diffed against 602b6a6f (commits 0a13361, 2ec4003). No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding; three non-must)
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | The result does not license logging the removed share as a reading of weight displacement: two arms at two states do not show that the other factors stay constant.
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed.
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed.
+
+## First item, R-H0b: PARTLY_MEASURED, answered correctly (PASS)
+DF66 (shares and bufonly rows; "Open" at L24) still the only fact with the quantity; no knowledge commit since 13edff0 adds one. Per-call weights and gradients are saved nowhere, so the two replays are needed.
+
+## Earlier findings (602b6a6f) on the revision
+- 2 (precedence of end states): met; C is a set and exactly one state prints.
+- 4 (licence from two arms at two states): met; the licence is dropped, and one seed is labelled preliminary.
+- 1 (DF20 states not listed as reused): not addressed.
+- 3 (no products line in Lookups): not addressed; L13 says per-call weights and block gradients are made, without a path.
+
+## Revised items
+- R-H0p PASS: end states say what is recorded; no theory object is a choice.
+- Verification 4: the 1e-8 bound on a float64 recompute agrees with DF66's g_sub residuals (1.15e-14, 1.14e-13).
+- Predictions: 0.899, 0.908 and "carries at θ_150 and not at θ_500" match this note's section above (debug, preliminary, 1 seed).
+- R-H2, R-H11, R-H12, R-H14 PASS as before. R-H15: it is the task for DF66's open difference.
+
+## Findings (non-must)
+1. Stop condition: (d) tests Δ_k < 0.1 at either state, so it also prints "no gap" for a reversed gap (Δ_k < 0, Muon's share the larger), and re-records DF66's gap as a stand-in product even if the other state keeps its gap. Print the sign and record per state.
+2. "SOAP's λ is not saved ... is not known" is out of date: it follows from F20's m and DF20's gB (0.899, 0.908), which the Predictions section cites; list DF20's states as reused.
+3. Lookups: name the products (per-call θ_{t−1}, g_t, batch of both arms; path, contents) so the ASSETS row can be planned.
+
+## Owed in the knowledge directory (not contract findings)
+- knowledge/SUMMARY.md still has no "Unexplained differences" bullet for DF66's SOAP-against-Muon share; it should end COVERED: E9R.u1.
+- A planned ASSETS.md row for e9ru1_mem when the contract is approved.
