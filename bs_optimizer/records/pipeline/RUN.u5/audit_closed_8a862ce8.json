@@ -1,0 +1,21 @@
+{
+ "task": "RUN.u5",
+ "contract_md5": "8a862ce865f798b5c07d85478348a6e8",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u5.md:34",
+   "problem": "Done means asks that the knowledge record's difference point to closed/INDEX.md:37, but the record still reads cover 'none', opened 'RUN.u5', and no role is named to change it. The knowledge role should set the cover, or the same open item can open a third task with no new fact.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u5.md:28",
+   "problem": "'Nothing new bearing on the cause is recorded since LSORD.u1' does not name LSORD.u2 (DF74, Proposition 5.13b). That reads the pooled-gain direction u1 at one step, not the arms' u_c over several steps, so it does not bear; one clause would say so.",
+   "must": false
+  }
+ ],
+ "job": "20261214-050742_RUN.u5_audit_0aed",
+ "head": "d836e83",
+ "time": "2026-12-14T05:14:35",
+ "role": "closed"
+}
