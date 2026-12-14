@@ -27,3 +27,12 @@ The staged smoke (held/E9R.u1/smoke_r02.log) ends SMOKE_E9RU1 OK in 191 s for 61
 1. Whether the replays reach the saved states within 1e-5 is not testable on CPU; if not, the run halts at V1 and no number is read.
 2. The run leaves replay_soap.pt and replay_muon.pt (per-call theta and g_t of mu, a few hundred MB each); the knowledge role should list them in ASSETS.md.
 3. The PREDICT lines are in the contract file (theory/inbox/E9R.u1.md); node/predict_score.py reads only active/gates/notes/<ID>_theory.md, and no E9R.u1_theory.md exists at bb4cce6. Without such a note the run is not scored by script and theory must score it before the next run. Not part of this diff.
+
+## Re-sign after BENCH.f4 changed bench/e9ru1_mem.py (dispatcher fork of the code expert, job 20261214-054106_E9R.u1_followup_a010, HEAD 02761ead)
+Reviewed: bs_optimizer/bench/e9ru1_mem.py md5 efa25aa213de0d5af41c102b9791fa68 against the signed b788ab5c4a49ce05f070c4e632a89a90 (commit 7c8c9e8c). One line of 506 differs, L33: the PINS entry for d1_scale.py goes from ac3bb8cf to 850e0f11951bdf1ad85d67ac25e2d13d, which is bench/d1_scale.py at HEAD (D1 code_r02, commit 611c8b87).
+
+The pin admits a changed d1_scale.py, so the code taken from it was compared. e9ru1_mem takes by ast lin_proj, _sylv, make_project, mask, to64 and POOL_MD5, MUON_DIR, MUON_STATES, SOAP_FILES, ARM, K_RUN, and nothing else from that file. ast.dump of these 11 nodes is equal, in the same order, between 7c8c9e8c and HEAD (login node CPU, shifter). The D1 rev 2.9 additions (CUT, TOL_PROJ, ProjectorResidual, pair_columns, cell, DirectProj, the readout2_state and main changes) are not in the extract lists and are not executed. e9r_rounds.py still matches its pin 36cef7cb9dc64849226f6f9b4e9ee940. yardstick_seq.py, bso.py and the contract (md5 7b1521196bc33240d55b27c57a2fd072) are unchanged since the install.
+
+Every path of the signed runs (smoke and real) computes as before. The only differences in output are the recorded md5s of e9ru1_mem.py and bench/d1_scale.py, and traceback line numbers inside the extracted functions.
+
+RESIGN: PASS efa25aa213de0d5af41c102b9791fa68
