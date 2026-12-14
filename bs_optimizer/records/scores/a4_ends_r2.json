@@ -1,0 +1,26 @@
+{
+ "run": "a4_ends_r2",
+ "predictions": [
+  {
+   "id": "P1",
+   "quantity": "all-off max rel diff",
+   "predicted": "0 to 1e-4 (code + F1c)",
+   "measured": "0 (6 runs against F1c)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:104",
+   "hit": true
+  },
+  {
+   "id": "P2",
+   "quantity": "ce0.04 max residual over G",
+   "predicted": "0 to 0.1 (facts + code)",
+   "measured": "0.035918 (max over CE seeds 5, 6, 7)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/a4_ends_r2.log:105",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-105826_A4_score_judgement_ccb0",
+ "head": "3095a914",
+ "time": "2026-12-14T11:03:21",
+ "task": "A4"
+}
