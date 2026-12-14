@@ -1,0 +1,77 @@
+{
+ "item": "q1r1_s7_gpu",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF99",
+   "values": [
+    {
+     "name": "a1 failing minus fine, call 22",
+     "value": 0.01883,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:97"
+    },
+    {
+     "name": "a1 failing minus fine, call 37",
+     "value": -0.1319,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:98"
+    },
+    {
+     "name": "a1 failing minus fine, call 52",
+     "value": -0.2937,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:99"
+    },
+    {
+     "name": "a1 failing minus fine, call 77",
+     "value": -0.1482,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:100"
+    },
+    {
+     "name": "a1 failing minus fine, call 97",
+     "value": -0.5157,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:101"
+    },
+    {
+     "name": "c residual, rate 0.025 call 97",
+     "value": 6.01,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:68"
+    },
+    {
+     "name": "d residual, rate 0.025 call 37",
+     "value": 0.0585,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:80"
+    },
+    {
+     "name": "run wall seconds inside script",
+     "value": 1399,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s7_gpu.log:104"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Which part of SOAP's step carries the failing-minus-fine shortfall at seed 7 (MSE), and why does the split differ from seed 6? The b gap is less than half the a1 gap at calls 77 and 97.",
+   "cover": "partial",
+   "task": "q1.r1.u1.u1",
+   "uncovered": "q1.r1.u1.u1 reads the information, scale and h_P split from this run's saved output as point values and says the cause is not tested. Still open: the cause of the difference (seed or rate pair), SEs on the parts, and the operator part, since corner c is unsolved at 10 of 10 states.",
+   "opened": "q1.r1.u1.u1.u1"
+  },
+  {
+   "question": "At seed 6, corner c's residual and m's share outside range(G_D) were larger in the failing run at each matched call. Why does this not recur at seed 7, where c's residual is smaller in the failing run at 5 of 5 and m's share has no consistent order?",
+   "cover": "partial",
+   "task": "q1.r1.u2.u2",
+   "uncovered": "q1.r1.u2.u2 asks why CG leaves c unsolved on seed 6 only. Nothing tests why the failing-against-fine order of the residual or the null share changes at seed 7.",
+   "opened": "q1.r1.u2.u2.u1"
+  }
+ ],
+ "bears_on_closed": [
+  "A2:q1",
+  "P5"
+ ],
+ "job": "20261214-080440_q1.r1_fact_cd21",
+ "head": "b0ae430e",
+ "time": "2026-12-14T11:23:59",
+ "task": "q1.r1"
+}
