@@ -1,0 +1,34 @@
+{
+ "item": "b2_pin",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "F24",
+   "values": [
+    {
+     "name": "cls SOAP end held-out CE at step 30 (pin)",
+     "value": 4.508384,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_pin.log:2"
+    },
+    {
+     "name": "lm SOAP end held-out next-token CE at step 30 (pin)",
+     "value": 8.372066,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_pin.log:6"
+    },
+    {
+     "name": "dyn SOAP end held-out MSE/Var(du) at step 30 (pin)",
+     "value": 23.720036,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/b2_pin.log:10"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-045233_BENCH2_fact_c8bd",
+ "head": "3f426a2",
+ "time": "2026-12-14T05:20:18",
+ "task": "BENCH2"
+}
