@@ -1,0 +1,26 @@
+{
+ "task": "BENCH.f4",
+ "contract_md5": "5da6190b8030139d2260525db0307364",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f4.md:26",
+   "problem": "The hold and md5-write steps the done condition needs were asked of the coordinator only as prose; no outbound item or coordinator job carried them. This audit's outbound block routes them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/gates/notes/D1_code.md:308",
+   "problem": "The owed install order (D1 code_r02 only after e9ru1_mem ended) was not kept: 611c8b87 installed it first. Nothing enforced the order and the line has follow-up 'none'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f4.md:34",
+   "problem": "Bench-review findings 2 (stale pin in e9r_rounds.py) and 3 (run_bgk.sh, run_tbm1.sh without GATE) are left unaddressed with no task or request; routed to active by this audit's outbound block.",
+   "must": false
+  }
+ ],
+ "job": "20261214-052244_BENCH.f4_audit_50f5",
+ "head": "b858fc3a",
+ "time": "2026-12-14T05:25:18",
+ "role": "closed"
+}
