@@ -1,0 +1,11 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "7b4e9b6344804ae17bf3e20849637414",
+ "verdict": "pass",
+ "findings": [],
+ "question": "",
+ "job": "20261214-123927_BGKSTEP_audit_4a56",
+ "head": "c89d9a23",
+ "time": "2026-12-14T12:47:40",
+ "role": "theory"
+}
