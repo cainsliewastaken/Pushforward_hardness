@@ -1,0 +1,22 @@
+{
+ "task": "MCOS.u1",
+ "contract_md5": "1516af3daf3621dc2e94494007b593b3",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u1.md:31",
+   "problem": "The limit section (L31-L35) says the noise of m along g-bar is not in results.json and takes it as V/r_eff, giving sd(a) 0.05-0.21; on that scale it calls the late positive past share unresolved and the factor 60 not resolved, to be merged into MCOS.m1. The saved output gives it to first order: sd_a^2 = S2*SE_S^2*n/(4*S^2) with S's jackknife SE (n=96, S2=0.05263), giving 0.033, 0.030, 0.031, 0.058, 0.070, 0.089 at k=105..585. The past share +0.16 at k=545 is then 2.0 sd from zero and +0.43 at k=585 is 4.3 sd; only k=500 is unresolved from zero; the factor 60 is rough (about 35% at 585), not unresolved. Fix: drop the limit section or restate it with these values; also the lag along g-bar is computed from a and S, not as a difference of E/sigma^2 and the noise share.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u1.md:25",
+   "problem": "THEORY.md:899 is the Theorem 7.1 line; the 'more than one step' line cited is THEORY.md:900.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-060100_MCOS.u1_audit_407a",
+ "head": "023ae250",
+ "time": "2026-12-14T06:07:56",
+ "role": "active"
+}
