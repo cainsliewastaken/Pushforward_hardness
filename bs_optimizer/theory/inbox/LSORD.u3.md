@@ -15,8 +15,9 @@ Every order here is a truncation and a design choice of the scale rule, not the 
 - Stop: the per-state verdicts and the CE verdict by the rule below. No several-step chain.
 
 ## Needed? (R-H0a–c)
-- R-H0a theory: partly. Proposition 5.13 (bs_optimizer/theory/THEORY.md:719) gives the rule for raising the order, and Theorem 2.6 (bs_optimizer/theory/THEORY.md:177) the order-k model. The shortfall by order that the rule needs is listed open (§9 O4-a, bs_optimizer/theory/THEORY.md:933). So the CE contrast is a measurement.
+- R-H0a theory: partly. Proposition 5.13 (bs_optimizer/theory/THEORY.md:709) gives the rule for raising the order, and Theorem 2.6 (bs_optimizer/theory/THEORY.md:177) the order-k model. The shortfall by order that the rule needs is listed open (§9 O4-a, bs_optimizer/theory/THEORY.md:923). So the CE contrast is a measurement.
 - R-H0b knowledge: partly. MSE is measured and CE is not (bs_optimizer/knowledge/facts/DF69.md:23). `lsord_ce` stopped at E1 before any arm (bs_optimizer/records/scores/lsord_ce.json:3).
+- R-H0b products: the three states are reused: `bso_BESTGAIN/states_ce` a2/state_k60.pt, a2/state_k100.pt, a1/state_k300.pt (ASSETS.md rows of the state files and of the CE replay, DF3). The harness `bench/lsord_onestep.py` is reused. The CE scales, caps and per-sequence F decreases are made, because `lsord_ce` stopped at E1 and saved none.
 - R-H0c closed: not_tried. OH1 (bs_optimizer/closed/INDEX.md:16) compared order-k arms by end loss, not the order of one step's scale; nothing closed is rerun. LSORD.u1 (bs_optimizer/closed/INDEX.md:37, on hold) is the several-step MSE cause, a different question.
 
 ## Premise (R-H0p): why `lsord_ce` stopped, and why the level is what changes
@@ -66,3 +67,26 @@ Label `lsord_ce_r2` (`lsord_ce` has an exit line in `done.txt`; a used label is 
 2. A table per state (scales, caps, Δ_k, Z, D, SEs, fractions) and the CE verdict by the rule.
 3. SCORED lines against the two `lsord_ce_r2` PREDICT lines.
 4. A knowledge fact and ASSETS row, labelled 1 seed, preliminary, stating that E1's U check at a2 ran at 1e-4 and printing the values read.
+
+## Lookups
+**Theory relied on** (`theory/THEORY.md`; no new mathematics submitted):
+- Theorem 2.4 [exact for Φ₁]: the order-1 scale. Used only for the reported jvp scale.
+- Theorem 2.6 (order-k line model, truncation k): its radius statement is for squared error. On cross-entropy the order-k series has no radius guarantee (its caveat), disclosed above.
+- Propositions 5.11 and 5.13 [exact for the per-step ratio]: the decision rule. Proposition 5.13a [count]: the order's cost.
+- §6 (the cap is the edge of R): both caps here are estimates of ρ(u), so a step at one is "left R or unclassified". §8 (b), (d): the two-term SE and resolvability.
+
+**Facts used** (all 1 seed, preliminary unless stated):
+- DF69: MSE read of this contract's question (keep order 1); CE "not measured".
+- DF79, DF82: the U check values at these states, level 1e-4 on a2; DF79's cause of the a2 value is a labelled estimate.
+- DF24: one-step MSE contrast of fixed against pooled gain directions. Context for why both gain rules' states appear; no number is taken and it is not a CE reading.
+- DF49 (MSE) and DF50 (CE), seeds 5, 6, 7, one run per cell: several-step and end-loss order-2 line against order-1 jvp arms. No number is taken; they do not decide a one-step order.
+- F21 (seed 5): on CE the order-32 root test on the batch is within a factor 2 of the pool-and-batch order-32 estimate (not an error against R). It bears on C-des.
+
+**Assets.** Reused: the state files above (ASSETS.md, DF3) and the harness. Produced, in `$SCRATCH/hn_logs/bso_LSORD/ce_r2/`: `lsord_ce.pt` (meta and raw per-state, per-batch scales, caps and per-sequence F decreases) and `lsord_ce.json` (the per-state table, E checks and verdicts); log and provenance in `ce_r2_wrap/`. One knowledge fact and one ASSETS row follow.
+
+**Tried before.**
+- OH1 (closed): compared order-k arms by end loss. This reads one step's decrease at saved states.
+- LSORD.u1 (on hold) and LSORD.u2 (signed, saved output): the several-step MSE cause and a reading on the MSE pooled-gain direction. Neither has a CE one-step order contrast, and this task does not settle LSORD.u1.
+- active/: LSORD (`active/inbox/2026-12-13_2359_propose-next_active.md`) is the parent contract; its MSE leg is DF69 and its CE run `lsord_ce` stopped at E1. No other contract computes the CE leg.
+
+**Movement history.** LSORD (CE leg not computed, `records/facts/lsord_ce.json` difference 1) → LSORD.u3. One rerun with one check level changed; no earlier move is repeated, so no stuck loop.
