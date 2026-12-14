@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u2.u3",
+ "contract_md5": "f1842e7fd87512ee22bd6ef9737cf25b",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:41",
+   "problem": "The Answer says the failing run's right-hand sides do not move toward small eigenvalues and that DF92's reading holds only relative to lambda_max; for m the saved results.json contradicts this. P-inf m quadrature weight (fine -> failing, calls 22/52/97) is larger in the failing run at 3 of 3 below lambda 0.1 (0.237->0.381, 0.196->0.331, 0.130->0.237), below 1 (0.300->0.592, 0.431->0.551, 0.309->0.435) and below 10 (0.402->0.756, 0.610->0.776, 0.545->0.753); order reversed below 0.01, fine higher below 100. L38 calls these weights not ordered, quoting one call. |m|^2/Sigma is at best an upper bound on mu (CG not converged), so it does not order mu even with m in range(G_D). Fix: state the Answer for g_D only; report the m weights and that DF92's reading is not removed for m [truncation: degree 250, no reorthogonalisation]; add why m's weight below 0.1-10 is larger in the failing run as an open item under Not covered.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:20",
+   "problem": "mu(b) = |b|^2/(b^T G^+ b) is the harmonic mean over b's part in range(G) only when b lies in range(G).",
+   "must": false
+  }
+ ],
+ "job": "20261214-103823_q1.r1.u2.u3_audit_b778",
+ "head": "1b71fd15",
+ "time": "2026-12-14T10:42:52",
+ "role": "active"
+}
