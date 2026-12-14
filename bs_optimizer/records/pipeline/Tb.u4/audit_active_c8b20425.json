@@ -1,0 +1,37 @@
+{
+ "task": "Tb.u4",
+ "contract_md5": "c8b204254e55876a7807a771cd8542af",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:32",
+   "problem": "'The whole of the lr_M x aux interaction is c_mua' holds at order 1; item 2's mark says so, the sentence should too.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:44",
+   "problem": "Adding s*_{a|mu} to the Tb.u1 facts has no carrier; add a column-0 OWED line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:39",
+   "problem": "T3 has no trigger for R8's own difference (aux rate moving end loss far more than lr_M) on another problem.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:3",
+   "problem": "'Difference 5' of tb_ce.json is in the quarantined record only; the committed record has three differences.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u4.md:23",
+   "problem": "The MSE full-size states have since run (tb_mse, unscored, log prints OUTCOME mse (c)); T1 still does not hold.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-034330_Tb.u4_audit_9cc0",
+ "head": "c4e8592",
+ "time": "2026-12-14T03:46:16",
+ "role": "active"
+}
