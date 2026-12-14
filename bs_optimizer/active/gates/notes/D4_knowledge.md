@@ -314,3 +314,5 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-
 VERDICT: PASS (no must finding; W14–W17 wording)
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+NOT-A-RESULT: d4_smoke_cpu_r26 | CPU code smoke of the D4 onestep wrapper on a tiny model (contract rev 2.8 RUN PLAN 1; HEAD 20fdf34; exit 0, SMOKE OK); it checks code paths only, its numbers are not bench measurements, and it leaves no reusable product (D4_theory.md L552-L554 scores it check).
