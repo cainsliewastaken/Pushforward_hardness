@@ -117,3 +117,34 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Nothing in closed/ or on hold takes several steps under a greedy or free-sign gain.
 ROW: PASS
 VERDICT: PASS
+
+## Rev 5, closed row (closed dispatcher fork, job 20261214-020303_BGKSTEP_audit_9a16, 2026-12-14)
+RULES_AT: 23f3a64 (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 55ef2ec739538258f8c085840047cfff (md5sum checked; diffed against the rev 4 text at d2368fa, md5 8976d388)
+DECISION: as rev 4.
+
+RULINGS: (BEST_STEP.md §0–§1 and §8 lines the contract touches)
+- L9 "The only cap is the edge of R": obeyed; cap-set at 0.999·ρ̂₃₂ is labelled, never "inside R".
+- L21 "no partial sum is a result": obeyed; the order-1 fits are design stand-ins, labelled order 1.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels": obeyed; one scalar gain or two coefficients per step.
+- L191 "Anything about more than one step or about the final loss" is not proved: obeyed; trajectories are labelled fact-based measurements.
+
+## R-H0c (has it been done before?)
+Rev 5 changes no arm, run, key or PREDICT line. No bgkstep or bgprior run in $SCRATCH/hn_logs/node/done.txt. Since the rev 4 audit, knowledge/ adds DF63 (D4 one-step gains at published SOAP states: another question and other states) and closed/ adds CR56 (carried-prior alignment, on hold until BGPRIOR is DONE: not this question, nothing run). OH5 stays on hold. Not a repeat.
+R-H0c: NOT_DONE_BEFORE
+
+## R-H0p (whole contract)
+The selection-to-F gap, positive in expectation by design, no longer decides a row or a path condition. A winner's curse in g†_t is still read per step: g†_t is selected on xsep and scored on F, so condition (iii) and row 4 see its consequence before any path reading. The path reading stays last and per loss. No reading takes a run leaving R as evidence about the theory, no published optimizer is a bar, the cap is not a design option, and no outcome closes anything.
+
+## Row items
+R-H9 PASS: no outcome row closes anything. R-H14 PASS: revised inside active/ with new content (outcome row 1 and condition (iv)); no directory move. R-H5 PASS: not a repeat; Lookups agree with closed/ and the facts. R-H1 PASS: stand-ins carry their own names in the body. R-H3 PASS: order 1 labelled; trajectories not extrapolated. R-H4 PASS: no published optimizer run or ranked. R-H11 PASS: seed 5, preliminary, seed-6 trigger per loss.
+
+## Wording (never blocks)
+W6 (carried): the title keeps "per-step best gain" for stand-ins; the file is named rev2 and holds rev 5.
+W7 (carried): "rev 2 answers a first-round block" in Lookups is stale.
+W8. L128 still counts rows 1–5 as "per-step" for the modal-row score, and row 1 is now only a replay or check failure. A code fault should not score as a held "per-step" prediction: say rows 2–5.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | The selection-to-F gap is a readout that decides nothing; its consequence is read on F by (iii) and row 4.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Nothing in closed/ or on hold takes several steps under a greedy or free-sign gain.
+ROW: PASS
+VERDICT: PASS
