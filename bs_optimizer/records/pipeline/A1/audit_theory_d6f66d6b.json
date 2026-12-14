@@ -1,0 +1,37 @@
+{
+ "task": "A1",
+ "contract_md5": "d6f66d6b3c855a67262750e2ee13a0d4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:42",
+   "problem": "CG's residual norm is not monotone even for a consistent solve, so a residual rise alone does not show 'solve not converged'. This affects only which arms reading (C) counts, and (C) selects and rejects nothing.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:35",
+   "problem": "Set O is one draw and is outside the two-term SE, although THEORY 5.14(a) puts every set a step reads in the batch draw, so each sign is conditional on this operator (labelled on every outcome). A fresh set O per scored batch would put that spread into the SE at about 3 F per batch and state.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:56",
+   "problem": "When the cap differs between batches, the batch mean of the capped decrease need not be concave or monotone in the scale even if each ray is. The shape hypothesis should be stated on the batch mean, or cap-set counts reported beside any verdict resting on a capped arm.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:53",
+   "problem": "At all-in cost ratios of 1.01-1.02 the diagonal and Kronecker per-flop tests are almost per-step tests, so the cap-free column should be quoted beside any outcome (A).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/gates/notes/A1_theory.md:39",
+   "problem": "The rev 1 prediction MOP_NPASS_PERFLOP 0..1 was set on cap-free counts and stays in the append-only note. A miss above 1 should be read as that, not as a gap in the theory.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-021807_A1_audit_6917",
+ "head": "2d7b328",
+ "time": "2026-12-14T02:20:44",
+ "role": "theory"
+}
