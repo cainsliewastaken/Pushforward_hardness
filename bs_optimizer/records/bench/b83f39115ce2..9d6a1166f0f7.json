@@ -1,0 +1,20 @@
+{
+ "range": "b83f39115ce2..9d6a1166f0f7",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/e9ru1_mem.py:406",
+   "problem": "The pin checks (soap.py, bench extracts, saved states) halt after the output folder is made, and the Muon state_00000 pin (line 257) is checked only after the SOAP replay is saved; nothing is read from a wrong input, but a rerun needs a new --out.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/e9ru1_mem.py:339",
+   "problem": "The q,k,v,o share of s, d_t, |n_t|/|g_t| and the float32 gradient's null fraction are records with no finiteness test of their own; none enters a factor, an end state or a PREDICT key.",
+   "must": false
+  }
+ ],
+ "job": "20261214-031858_NONE_bench_review_6d6b",
+ "head": "9d6a116",
+ "time": "2026-12-14T03:21:29",
+ "task": "NONE"
+}
