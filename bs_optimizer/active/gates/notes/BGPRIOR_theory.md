@@ -375,3 +375,21 @@ SCORED: bgprior_grid_ce_a2 | L105 gbest_lo_k100 in [0.5, 1] | gbest_lo_k100 = 0.
 MISS-ROUTED: bgprior_grid_ce_a2 | no task: the key is the lower end of the 2-SE union, not the best g; at k = 60 the argmin (0.525) and bracket are above 0.5, and g = 0.4 stays in the union (J(0.4) − J(0.525) = +1.6e-4, SE 9.4e-5) while 0.35 does not (+4.1e-4, SE 1.5e-4)
 - Reading (R-H2b): "best g ≥ 0.5" is not resolved at k = 60 with these 8 batches; it is at k = 100. The contract's path condition (ii) (L50) is read with the BGPRIOR decision after bgprior_align; this run decides nothing alone.
 - Scope: the grid's best g is the best under the design's scale and estimated cap (cap-set cells 75 of 152 at k = 60, 29 of 120 at k = 100; "left R or unclassified", THEORY.md §6). The printed J̄(0.1) − J̄(argmin) is selected on the scored set and stays a readout. No THEORY.md statement is contradicted (Theorem 4.10 gives no location of g°).
+
+## Scored (theory dispatcher fork, job 20261214-054125_BGPRIOR_score_judgement_6cb6, HEAD ab317e5c)
+Run bgprior_align: CE, OH1 v4 states a1 k = 60, 100, 300 and a2 k = 60, 100, seed 5, 8 batches, F 2048; exit=0, ALIGN OK, BGPRIOR OK, PROVENANCE UNCHANGED; U CHECK and SCALE CHECK yes at all 5 states. "node/log" below is node/bgprior_align.log. α here is ḡ_F·G̃⁺m⁻ (α < 0: the prior step is uphill). All readings preliminary, 1 seed. PREDICT lines of 2026-12-01 (L99-L103, L109-L114).
+SCORED: bgprior_align | L99 alpha_a1_k100 in (-inf, 0] | alpha_a1_k100 = -1.20842, SE 0.052 (node/log L46) | held | resolved
+SCORED: bgprior_align | L100 alpha_a1_k60 in (-inf, 0] | alpha_a1_k60 = -0.556515, SE 0.0638 (node/log L16) | held | resolved
+SCORED: bgprior_align | L101 alpha_a2_k60 in [0, inf) | alpha_a2_k60 = 0.121933, SE 0.0279 (node/log L106) | held | resolved
+SCORED: bgprior_align | L102 alpha_a2_k100 in [0, inf) | alpha_a2_k100 = -0.133575, SE 0.0253 (node/log L135) | missed | resolved negative (given 20% at L46)
+SCORED: bgprior_align | L103 ca_a1_k100 in (-inf, 0] | ca_a1_k100 = -0.00055817 (node/log L65) | held | the key (median) holds; the L47 reading "c_a < 0 on >= 6/8 batches" does not: 4 of 8
+SCORED: bgprior_align | L109 dJ_free_same_a1_k100 in (-inf, 0] | dJ_free_same_a1_k100 = +0.000349534, SE 0.000318 (node/log L66) | missed | unresolved (1.1 SE); |value| below delta_s 0.001757
+SCORED: bgprior_align | L110 dJ_same_family_a1_k100 in (-inf, 0] | dJ_same_family_a1_k100 = -0.00108538, SE 0.000252 (node/log L68) | held | resolved (the g > 1 part)
+SCORED: bgprior_align | L111 d01_05_a2_k60 in [0, inf) | d01_05_a2_k60 = 0.0143968, SE 0.000693 (node/log L129) | held | resolved
+SCORED: bgprior_align | L112 d01_05_a2_k100 in [0, inf) | d01_05_a2_k100 = 0.0115195, SE 0.000721 (node/log L158) | held | resolved
+SCORED: bgprior_align | L113 d01_10_a2_k60 in [0, inf) | d01_10_a2_k60 = 0.0139941, SE 0.000768 (node/log L130) | held | resolved
+SCORED: bgprior_align | L114 d01_10_a2_k100 in [0, inf) | d01_10_a2_k100 = 0.0120972, SE 0.000741 (node/log L159) | held | resolved; 0.1 beaten at both arm-2 states (given 40% at L49)
+MISS-ROUTED: bgprior_align alpha_a2_k100 | no new task: the two estimator causes of an uphill carried prior are the held requests C-R5 (the batches that built m⁻ against F) and C-R6 (transported prior against carried), closed/INDEX.md CR56, held until bgprior_align exists, which it now does; their read should include a2 k = 60 and 100, where α changes sign (+0.12, -0.13)
+MISS-ROUTED: bgprior_align dJ_free_same_a1_k100 | no task: unresolved and within delta_s, so the contract's verdict at this state is (a) (node/log L72). free <= same-sign is exact on the fitting model (b's xsep sequences), not on F; the sign on F is read as fit noise of two coefficients (c_a < 0 on 4 of 8 batches) [reading, not tested]
+- Reading (R-H2b): RULE is (a) at a1 k60, a1 k100, a2 k60, a2 k100 and indeterminate at a1 k300 (node/log L42, L72, L102, L131, L160); (b) at no CE state; CE outcome indeterminate (L162). The task decision waits for bgprior_align_mse; this run decides nothing alone.
+- Scope: order-1 fits with R dropped and the kernel at θ, scored on F; several steps are capped at 0.999 ρ̂₃₂ ("left R or unclassified", THEORY.md §6). No THEORY.md statement is contradicted: Theorem 4.10 states no sign of α and no location of g°.
