@@ -38,3 +38,28 @@ R-S1: PASS with W3. R-S2: PASS.
 VERDICT: BLOCK (M1, a drafting and run-sharing fix; the question itself is not yet answered by any measurement).
 
 QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u2.md | Nothing reads ḡ at BGKSTEP's states.
+
+# BGKSTEP.u2 revision: knowledge audit (knowledge role, dispatcher fork, job 20261214-102657_BGKSTEP.u2_audit_71f6)
+CONTRACT: bs_optimizer/theory/inbox/BGKSTEP.u2.md md5 c3d80a0c44105031e811991abb217888
+HEAD: d960c0cc (job); checked in the working tree
+DECISION: does the diagonal order-1 transport of the carried prior go to theory now as a per-step cause of A1's shrink (draft: not from this item).
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+§1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: no design constant; eta is labelled a root-test estimate.
+§8 (not proved): "Anything about more than one step or about the final loss." Obeyed: Done means makes no statement about the loss or later steps.
+
+## First item, R-H0b: PARTLY_MEASURED
+- M1 of the md5 8528f44e round: met. The planned alpha_F reads (bgkstep_mse_read_a1/_a2, BGPRIOR align_mse and align_mse_a2) are cited, the own 64-batch run is dropped, the rows are on alpha_F, the unweighted product is said not to change the decision.
+- W1-W3 of that round: met (script not saved, commit 2515e662, run folder; g labelled a mean over tensors; weight-basis direction).
+- Citations checked: DF88 L27 (norms) and L33 (Open), SUMMARY.md L86 (CE sign, cause open), THEORY.md L138/L259/L268/L9, bench/bgk_read.py L90 and L95 (alpha and its SE over sequences).
+- Per-step alpha_t in out/steps_A1.json: 354.7, 208.7, 24.1, 6.0, 2.2 at t = 30, 60, 80, 90, 100 and -0.033 at t = 97, as written. Part 1b's six rows are unchanged from the last round, where they reproduced.
+
+## W5 (wording, not blocking): one of the planned reads has run
+bgprior_align_mse ended exit=0 at 2026-12-14T07:31 (done.txt L292; RUNS.md L595; commit ea6cf5f5; no fact yet). Its a1_k100 state is OH1 v4 MSE arm 1 at k = 100, this note's A2 at t = 100 (replay exact, DF88): alpha = 51.325 (SE 1.53 over 2048 sequences of F; 1 seed, preliminary), node log $SCRATCH/hn_logs/node/bgprior_align_mse.log. So L19 and the heading at L22 ("not run") are out of date. The prior there is downhill in the step's metric, while part 1b's one-batch cos(m-, x) is -0.29. The decision and the rows read A1 at t = 80, 90, 100 only, so nothing changes. The run's outcome, (a) at every resolved MSE state, also meets the run condition of bgprior_align_mse_a2 (BGPRIOR M7), which reads A1's k = 100 state.
+Fix at the next structural revision: move bgprior_align_mse to "run", cite the value or its fact.
+
+## Row
+R-H0b+: N/A (no design estimate). R-H2: PASS. R-H11: PASS (one seed, one batch per state, preliminary, post hoc). R-H12: PASS. R-H14: PASS. R-H15: PASS (the item covers DF88 Open 2; the SUMMARY page's wording is knowledge's). R-S1: PASS. R-S2: PASS (factor of about 4 left as a residual; no row claims a cause).
+VERDICT: PASS.
+
+QUOTE: bs_optimizer/theory/inbox/BGKSTEP.u2.md | The same reading on these MSE states is planned and not run (below).
