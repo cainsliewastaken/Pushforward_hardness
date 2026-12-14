@@ -165,17 +165,23 @@ def main(argv):
             print("GPU NODE %s" % node)
             return 0
         if cmd == "make-expert":
-            role = a.pop(0) if a else ""
+            # several roles may share one owner prompt (2026-12-13, owner: "Do all 3 things ... runnable in the next 30
+            # mins"); the prompt must contain every role name verbatim.
             model = arg(a, "--model")
-            if role not in C.ROLES:
-                return refuse("make-expert wants a role in %s" % (C.ROLES,))
-            O.bind(n, [role], what="make-expert %s" % role)
+            roles = [x for x in a if not x.startswith("--")]
+            if not roles or any(r not in C.ROLES for r in roles):
+                return refuse("make-expert wants one or more roles in %s" % (C.ROLES,))
+            O.bind(n, roles, what="make-expert %s" % " ".join(roles))
             import experts
-            sid = experts.make(role, model, source="owner:%s" % n)
-            if not sid:
-                return refuse("make-expert %s: nothing queued (see the owner queue)" % role)
-            print("MAKE-EXPERT %s queued: candidate %s (model %s)" % (role, sid, model or "the role's ROSTER model or the default"))
-            return 0
+            bad = 0
+            for role in roles:
+                sid = experts.make(role, model, source="owner:%s" % n)
+                if not sid:
+                    print("MAKE-EXPERT %s: nothing queued (see the owner queue)" % role)
+                    bad += 1
+                    continue
+                print("MAKE-EXPERT %s queued: candidate %s (model %s)" % (role, sid, model or "the role's ROSTER model or the default"))
+            return 1 if bad else 0
         if cmd == "experts":
             import experts
             pairs = []

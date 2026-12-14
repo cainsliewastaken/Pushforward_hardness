@@ -189,4 +189,8 @@ for x in Q.jobs(None, "pending"):
     Q.move(x, "pending", "failed", "cleanup", result={"state": "x"})
 owner(11, "make-expert theory now")
 T.ok(cli("make-expert", "theory", "--prompt", "11").returncode == 0 and cli("make-expert", "theory", "--prompt", "11").returncode == 3, "make-expert bound to a prompt, used once")
+owner(12, "make-expert closed knowledge please")
+T.ok(cli("make-expert", "closed", "code", "--prompt", "12").returncode == 3, "several roles: every role must be in the prompt")
+owner(13, "make-expert closed knowledge please")
+T.ok(cli("make-expert", "closed", "knowledge", "--prompt", "13").returncode == 0, "several roles named in one prompt: one command")
 sys.exit(T.done())
