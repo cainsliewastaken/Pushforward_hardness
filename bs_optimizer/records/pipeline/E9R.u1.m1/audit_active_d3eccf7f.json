@@ -1,0 +1,27 @@
+{
+ "task": "E9R.u1.m1",
+ "contract_md5": "d3eccf7fd3c3e169379005b8ad96538a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:15",
+   "problem": "The headline \"D\u0304's gap is the window\" is shorter than the result: the window part (-0.50, -0.59) sets the sign, while the movement part (+0.29, +0.46) is of the same order and offsets 58% and 78% of it. A record should state both parts.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:72",
+   "problem": "The open single-step difference (SOAP 1.36-1.51 times Muon's) has no revive trigger of its own; knowledge should decide whether it needs a REQUESTED line (R-H15).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.m1.md:35",
+   "problem": "The script behind the table is not saved; the values are recomputable from the named files and formula, and matched when recomputed.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-103823_E9R.u1.m1_audit_392a",
+ "head": "1b71fd15",
+ "time": "2026-12-14T10:42:51",
+ "role": "active"
+}
