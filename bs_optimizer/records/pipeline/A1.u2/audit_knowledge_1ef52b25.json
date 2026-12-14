@@ -1,0 +1,27 @@
+{
+ "task": "A1.u2",
+ "contract_md5": "1ef52b25e772daa76cf6324838f5a631",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "Wording: 'at 64 times the set' should be 32 times (1024 against 32 sequences); the fact and DERIV must not restate 64.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:58",
+   "problem": "Wording: the contract does not say what mop_diag_ce saves; it should keep D for set O, set L and both halves, the Kronecker factors of both sets and the per-sequence decreases, so the ASSETS row can name them and a later reading does not rebuild set L.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "Wording: the reading is CE, 1 seed, 4 states; the fact and DERIV record it as preliminary, and outcome (C) is not a closure.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-055035_A1.u2_audit_f860",
+ "head": "f47409a4",
+ "time": "2026-12-14T05:55:28",
+ "role": "knowledge"
+}
