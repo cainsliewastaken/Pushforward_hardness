@@ -1,0 +1,27 @@
+{
+ "task": "LSORD",
+ "contract_md5": "d43fa9a79492990560590bb6ef2489f7",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:16",
+   "problem": "R-H5: the contract of record has no '## Lookups' section (rev 4 removed rev 3's). A missing Lookups section is a FAIL (AUDIT_RUBRIC R-H5, WORKER_GUIDE section 4). Add a few lines: theory relied on (Theorem 2.6, Proposition 5.13, section 8(d), cap = edge of R); facts DF69 and DF79 with labels; reused asset (ASSETS row of bso_LSORD/mse/), none produced; tried before (closed/INDEX OH1 and LSORD.u1, with LSORD.u3 as the CE carrier); movement history (no STATUS.json entry, no loop). No rule, number or verdict needs to change.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:17",
+   "problem": "Wording: theory/THEORY.md:708 and :922 are lines 709 and 923 at HEAD.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:30",
+   "problem": "Scope (R-S2): 'one step does not explain OH1 v2's end losses' rests on four OH1 v4 states at 1 seed, not the per-step pair at OH1 v2's own states that LSORD.u1's hold still asks for. 'Keep order 1' at delta = 0 is the default staying in place (same, same, indeterminate, indeterminate), not a finding that order k gives nothing.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-062126_LSORD_audit_a610",
+ "head": "04358232",
+ "time": "2026-12-14T06:26:25",
+ "role": "closed"
+}
