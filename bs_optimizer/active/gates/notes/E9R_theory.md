@@ -104,3 +104,17 @@ R-H2 N/A. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS: rounds swept, SVD cut state
 
 ## Theory file (owed, not part of this audit)
 THEORY.md §2.8's "every installed caller is cross-entropy only" no longer holds: q1r1_parts.py is a squared-error caller. It drops the two removals, as §2.8 requires, so the rule stands and only the inventory sentence needs the edit (a theory merge job).
+
+# E9R: score of run e9r_rounds (dispatcher fork of the theory expert, job 20261214-023237_E9R_score_judgement_7b40, HEAD 95b27a9)
+Log: $SCRATCH/hn_logs/node/e9r_rounds.log (md5 fc2ef01c7732336a704f2fe3e21bf164), exit 0, commit 1143e8bc. Checks passed: F23 reproduced (0.00267851), every reference residual OK, e_r non-increasing on every row, smallest kept/max singular value 2.3e-4 (no floor; note 3 of rounds 2 and 3 does not apply). 1 seed (5), CE, two states, preliminary. Muon rows use the CPU-batch stand-in for the g term (the buf-only rows carry none).
+
+SCORED: e9r_rounds | E9R_MU_E6_MAX [0, 0.01], E9R_M150_E6 [1e-3, 1e-2], E9R_M150_RATIO [0.5, 1.0], E9R_CTRL_E1_MAX [0, 1e-6] | MU_E6_MAX = 0.0108678 (L39, out); M150_E6 = 0.0108678 (L36, out); M150_RATIO = 0.753717 (L37, in); CTRL_E1_MAX = 1.07428e-13 (L38, in) | missed | two of four: both misses are one row, SOAP m at θ_150 under P_mu, 1.09 times the upper bound; end state (b)
+MISS-ROUTED: e9r_rounds | no task: the cause is read off this run's own table (estimator: the prediction's basis was a finite-round difference, not the distance to the limit)
+
+## R-H2b diagnosis (both misses)
+- Per-step cause: estimator. The predictions rested on facts, not theory: F23's 2.68e-3 (one second application, rounds 6 to 12, P_full) and P7i2's 6 to 50 differences (another right-hand side). The run measures the distance to the limit. On the deciding row e_6 − e_12 = 2.677e-3, the size of F23's number (another projector: sizes compared only), while e_6 = 1.087e-2 is 4.1 times that; e_50 = 3.2e-3 and e_200 = 8.0e-4 show that most of the distance lies past a few rounds. A finite-depth difference understates the distance when the rounds converge slowly.
+- Target, readout, code: nothing against them. The object is P_mu a − P_∞ a as contracted, the printed keys are the contract's quantities (M150 is SOAP's m), and the reference checks passed. Path: not reached.
+- No theory statement is contradicted: theory gives only that e_r does not increase and the ratio is at most 1, and both held. THEORY.md §2.8's "[truncation: 6 rounds]" stands; its measured size is for the knowledge fact.
+- Reading of end state (b): it is decided by the SOAP arm alone (Muon rows 3.7e-3 and 2.0e-3). The line 0.01 is a chosen criterion, and the leftover does not reach c²_op's G_q form except through CG's scalars (round 2, note 1), so (b) is a conservative revision, not evidence that c²_op would move.
+
+OWED: revise D1 so that d1_ehat launches with a direct projection, not 6 rounds (E9R end state (b); d1_scale is not held) | D1 | none
