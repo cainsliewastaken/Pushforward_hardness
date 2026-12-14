@@ -62,3 +62,22 @@ Non-blocking
 
 Rows: R-H00 PASS (decision, precision, effort, stop condition). R-H0a-c PASS (Needed? unchanged; not tried). R-H5 PASS (notes 2, 3). R-H6 N/A (no design; identity exact; 1/2 and 0.1 stated as chosen criteria). R-H8 PASS. R-H10 PASS (login GPU, unbilled). R-H11 PASS. R-H13 N/A to the text (bench/e9ru1_mem.py still to be written and reviewed). R-H14 PASS (changed content answering a finding). R-S3 PASS.
 ROW: PASS
+
+## Audit of revision 1 (dispatcher fork, job 20261214-115709_E9R.u1_audit_4653, HEAD 99422f7b)
+Contract md5 c8a1ba696a591cffafefd4a74ee1b36e (md5sum checked). Whole contract read; diffed against 7b152119. Written after the run exited 9; no run, no code.
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | this is a change of a check after the run, and is labelled so wherever the end state is cited
+
+Checked against files
+- results.json (md5 6c7acfd8 matches): the five ln differences recomputed from the saved factors give the table (gaps 0.597, 0.602; delta/Delta -0.35/-0.22, 0.77/0.71, 1.95/1.65, -2.03/-1.49, 0.67/0.35). C = {Gamma, C_n}; end state (b) follows from L8 as it stood before the run. Nearest carry line: lambda at theta_500, 0.092 in ln.
+- Run log and results: V1 0.0; V2 SOAP 0.00198, 0.00204 (failed), Muon 1e-7; V3, V5 within limits; V4 float64 at most 1.7e-13. smoke_r02.log L28, L62: SOAP V2 2.96e-6, 3.03e-6. E9R.u1_code.md L21 carries 0.102026, 0.031550.
+- The changed check (V2 for SOAP) catches a wrong c_t through the CPU smoke (saved log) and ties s to the saved m through V3 (saved). The factors, thresholds and end-state order are unchanged, and the 0.002 residual cannot move a factor across the 1/2 line (margin 0.092 in ln). Disclosed as post-run; the TF32 attribution is labelled as read, not isolated.
+- ln(C_n/C_g) = -0.050, 0.098: the carried C_n is offset by 1/C_g, and the contract says so (end of Revision 1).
+
+Non-blocking
+1. When the fact takes end state (b) it prints beside it: V2 for SOAP changed after the run; C_n's excess is offset by 1/C_g (so the next why takes C_n/C_g, not C_n alone); the end-state prediction gave (b) 10%.
+2. The wrong-weight residuals (0.080-0.087, 0.45-0.50) and 0.00203/0.00209, 0.00022/0.00021 come from an unsaved script; nothing in the pass rests on them; a fact that carries them labels them so (R-H12).
+3. L33 still says the difference of the two lambdas is not known (DF103 has it); Lookups L85 does not list DF103.
+
+Rows: R-H00 PASS (decision, precision, effort small: arithmetic on saved output). R-H0a-c PASS (Needed? updated to "measured", DF103.md:9 and :14 cited; not tried). R-H5 PASS (no remake; note 3). R-H6 N/A (no design; identity exact; 1/2 and 0.1 chosen criteria, unchanged). R-H8 PASS (predictions unchanged, scored). R-H10 PASS (no run). R-H11 PASS (1 seed, preliminary). R-H13 N/A (no run). R-H14 PASS (revision with new content). R-S2 PASS. R-S3 PASS.
+ROW: PASS
