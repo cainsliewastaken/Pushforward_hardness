@@ -30,3 +30,26 @@ Verdict: fail (finding 1).
 DECISION: how Tb's full-size ray fractions on CE are read: raise the CG iteration count in a revision of Tb, or remove the restricted-ray fraction from Tb's outcome (a)
 QUOTE: bs_optimizer/theory/inbox/Tb.u2.md | is printed as a label (`over_loss_<x>_<N>`) and enters no rule
 DECISION: how Tb's full-size ray fractions on CE are read: more CG iterations, or the restricted-ray fraction removed from Tb's outcome (a)
+
+# Tb.u2 code review, round 2 (held/Tb.u2/code_r02/, MD5SUMS md5 c12c2e7aee23a5f0b00ee4e3ba4f22c0; HEAD e15c1a1)
+
+RULINGS (as in round 1) and whether the code obeys them:
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1): obeyed; CG has M = identity, everything is Phi_1 and labelled a stand-in (tb_u2_ritz.py L2-L4, L31).
+- "Status: the best step is "a theoretical object that can't ever be computed. its just the guide for design decisions"." (§1): obeyed; nothing is called a best step.
+- "Anything about more than one step or about the final loss." (§8): obeyed; one saved state per loss.
+
+Files: tb_u2_ritz.py md5 744fa391472d08fefb2cf32cfea9f425, run_tbu2.sh md5 7dfdecfc3b06f91024bffffbcd560150 (match MD5SUMS). Contract md5 5167eedba1f5c472b1bfee54f79e819d = the file = CONMD5 (run_tbu2.sh L22) = CONTRACT (tb_u2_ritz.py L30).
+
+Round-1 findings:
+- code.1, wrapper half: fixed. No runq lock requirement; the label follows from YOUT (L28-L37), a differing YLOSS/YN/YCGIT is refused (L41-L43), GATE=Tb.u2 is required (L20). bash -n passes; four refusals run on the smoke copy (same md5) each gave exit 3 and wrote nothing. Under run_task.py the command gets GATE, REPRO_LOG, SCRATCH and lane 0, which is all the wrapper needs. TLIM is inside run_task's 1.5 x stated minutes for all five labels.
+- code.1, record half: NOT done (below).
+- code.2: fixed (L337-L344): "mixed" now only when the two groups' outcomes differ, not their smallest k.
+- code.3: fixed (L194-L213): a stop keeps the last completed iterate; rn = 0 counts the step (beta 0 is outside quadrature's beta[:k-1]); no iteration is a failed check. smoke_r02/stop4: stop at iteration 39, snapshot k=38 saved, check (i) holds. A non-finite |r|^2 exits 8, so the d already updated there is never read.
+
+Trace against the contract (R-H1): the CG loop, T_k, Hc, B, D, groups, checks (i), (ii) and rows C1-C3 are unchanged from round 1 apart from the lines above and agree. The four pinned md5 match the files on disk. $SCRATCH/hn_logs/bso_Tbu2 does not exist yet.
+
+Time note, not a finding: scaling the smoke's 16-45 s per 250 iterations at N = 64 linearly to N = 1024 and four CE solves gives up to about 48 min against the 44 min limit of ce1024; scaling below linear is expected. A timeout leaves complete = false and the readout refuses it.
+
+Open, outside this diff (not fixable by a code round): the contract record's five run commands still start "./runq.sh <label>" (records/pipeline/Tb.u2/revise_5167eedb.json, and the task's run_specs). bench/gate_check.py refuses the id "Tb.u2" (read-only call repeated today: "bad gate id 'Tb.u2'", exit 77), so as recorded no run of this task can start, with this code or any other the code role may install. Each command has to become "GATE=Tb.u2 ... ./run_tbu2.sh [read]" (the forms in run_tbu2.sh L6-L7) before the first launch. No revise job is made for this by the pipeline (the record has run specs and no audit must), so it is sent to the coordinator. If code is installed first, the launch of tb_u2_ce64 will spend a check_repro run and then be refused with exit 77.
+
+Verdict: pass (the staged code). It does not mean the runs can start; see the open item.
