@@ -1,0 +1,31 @@
+{
+ "task": "LSORD.u1",
+ "contract_md5": "2884688990d65decfc1e4c80b5370846",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:36",
+   "problem": "K1: the reading gives only DF49's equal-step end loss ('order 2 ends lower at 3 of 3 seeds'). The line arm spends 4.58 against 3.88 SOAP flops, and DF49's equal-flop column (@Fsoap, line/jvp: 25.0708/23.0247, 13.6129/22.0220, 18.1510/16.0514) has order 2 lower at only 1 of 3 seeds. State both comparisons with the budget named, in the Decision precision line (L12) and in the reading; the no-chain decision is unchanged.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:50",
+   "problem": "K2: the new readings (per-checkpoint held-out ratios, no negative logged jvp scales, code difference between the arms) are in no fact and Done means submits nothing. Knowledge adds them to DF49 and extends the ASSETS row (OWED lines in the gate note).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:18",
+   "problem": "W1: DF50 (CE: order 2 against order 1 has no consistent sign) may be cited so the MSE statement is not read as general.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u1.md:40",
+   "problem": "W2: the unlogged steps' scales were not saved; say 'not saved' rather than 'not read'.",
+   "must": false
+  }
+ ],
+ "job": "20261214-032656_LSORD.u1_audit_bcc7",
+ "head": "7109ecf",
+ "time": "2026-12-14T03:33:57",
+ "role": "knowledge"
+}
