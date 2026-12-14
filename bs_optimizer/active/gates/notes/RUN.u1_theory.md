@@ -1,3 +1,6 @@
 # RUN.u1 — theory note
 
 SCORED: runu1_smoke | contract RUN.u1, Method (CPU smoke: C3 only, no metric key); no PREDICT line names this label | exit 0, RUNU1 RUN OK; C3 10 batch and 5 F coefficients finite; provenance unchanged | held | check | CPU draws, 2 batches, F 64, state k=60 only; C1 and C2 not judged; both predictions belong to runu1 and none is scored from it ($SCRATCH/hn_logs/bso_RUNU1/smoke_wrap/run.log, md5 ded016e5)
+QUOTE: bs_optimizer/theory/inbox/RUN.u1.md | This is a truncation heuristic about coefficient size, not a theorem: Theorem 2.6 bounds no single coefficient.
+SCORED: runu1 | contract RUN.u1, Predictions: T1FRAC k=500 in [0.75, 1] | T1FRAC k=500: = 0.919355 (L37) | held | 57 of the 62 changed batches decided by t1, 5 by t2, 0 by t3 (L35); C1-C3 passed at all four states (L9-L20); seed 5 only, preliminary ($SCRATCH/hn_logs/bso_RUNU1/mse_wrap/run.log, md5 204661a4)
+SCORED: runu1 | contract RUN.u1, Predictions: T3SHARE k=500 in [0, 0.2] | T3SHARE k=500: = 0.0141441 (L38) | held | median t_i/S at k=500: t1 0.849, t2 0.163, t3 -0.0141 (L35); no prediction for k=60 or for AGREE: AGREE k=60 0.846 reads mixed (L24-L25), AGREE k=500 1 reads A (L39-L40) ($SCRATCH/hn_logs/bso_RUNU1/mse_wrap/run.log, md5 204661a4)
