@@ -1,10 +1,46 @@
 {
  "run": "e6s_ce",
- "not_scorable": "refused by the audit gate before starting (done.txt:221 exit=77; runq.log:1193: E6S_active.md not committed at HEAD); nothing measured",
- "predictions": [],
+ "predictions": [
+  {
+   "id": "sprime_max",
+   "quantity": "maximum of s' over resolved CE states",
+   "predicted": "0.003 to 0.6 (theory, E6S_theory.md)",
+   "measured": 0.00967755,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:210",
+   "hit": true
+  },
+  {
+   "id": "sprime_over_r0_max",
+   "quantity": "maximum of s'/r0_M over resolved CE states",
+   "predicted": "0.003 to 0.3 (theory, E6S_theory.md)",
+   "measured": 0.00309792,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:211",
+   "hit": true
+  },
+  {
+   "id": "sprime_max_contract",
+   "quantity": "maximum of s' over states, proposer's guess (contract 2026-12-14_E6S.md:61)",
+   "predicted": "0.005 to 0.5",
+   "measured": 0.00967755,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:210",
+   "hit": true
+  },
+  {
+   "id": "rw_identity",
+   "quantity": "R_W minus rm/(1+rm) within 2 SE at every resolved state",
+   "predicted": "within 2 SE at every state (identity in expectation)",
+   "measured": "a1k60 W=M: 0.0421 (SE 0.017); a1k60 W=P: 0.0174 (SE 0.0062); a2k60 W=P: 0.0227 (SE 0.0098)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e6s_ce.log:25",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "2.3 to 2.8 SE at 2 of 5 states (a1k60 in all metrics, a2k60 in W=P). The SE rests on 8 batches, and the states share the fresh batches and pool halves, so these are not independent misses. No reading rule or decision reads this check. At a1k60, W=M, r from R_W (2.30) and from rm (1.90) differ by a factor 1.21, inside the contract's factor-2 precision."
+   }
+  }
+ ],
  "contradicts": [],
- "job": "20261214-023109_E6S_score_judgement_9480",
- "head": "efe327e",
- "time": "2026-12-14T02:35:22",
+ "job": "20261214-064109_E6S_score_judgement_b2a1",
+ "head": "b59dec73",
+ "time": "2026-12-14T06:47:54",
  "task": "E6S"
 }
