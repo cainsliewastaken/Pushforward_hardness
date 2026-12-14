@@ -1,0 +1,27 @@
+{
+ "task": "P12141142ac",
+ "contract_md5": "1430fc12238fe9fa2b45753e2257f367",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:5",
+   "problem": "No code evaluates a 'trigger:' FOLLOW-UP line (debt_extra counts it as followed; src_triggers revives only HELD tasks), so R25 (b)'s first question will not be reopened by itself when q1.r1.u2.u2 is DONE. The closed role should carry it as a held line in closed/INDEX.md (revive: q1.r1.u2.u2 DONE).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:9",
+   "problem": "'The null part goes with q1.r1.u3's follow-ups' still points to the known-null-set task (DF101), whose set P-inf m already removes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:65",
+   "problem": "Lookups 'Tried before: none' still omits the entry consulted (closed/INDEX.md A2:q1, reopened as q1.r1) and the knowledge/ASSETS.md rows of the reused states and results.json.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-121918_P12141142ac_audit_22b2",
+ "head": "50895f22",
+ "time": "2026-12-14T12:21:48",
+ "role": "closed"
+}
