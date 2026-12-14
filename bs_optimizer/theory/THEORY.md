@@ -213,6 +213,18 @@ DONE: THEORY §2.8 lists only the attention symmetries (and the CE shift) as the
 ### 2.8a Rays scaled inside a binding region [open, interpretation]
 When several directions are each scaled to their line optimum inside a region and the region binds, their decreases compare how far each ray can go inside the region; they do not compare the operators that produced the rays. At the edge, the best step is fixed by BS Theorem 8's multipliers on the active sources' gradients.
 
+### 2.8b A CG iterate is not an operator applied to its right-hand side [exact, exact arithmetic]
+$G_O$ symmetric PSD, fixed (the operator of a set $O$), $r$ a right-hand side, $\Phi_{1,O}(u)=\tfrac12u^\top G_Ou-r^\top u$ (the step is $-u$), $u_k$ the $k$-th conjugate-gradient iterate on $G_Ou=r$ from 0, no preconditioner and no shift. The symbols are local.
+1. $u_k$ minimises $\Phi_{1,O}$ over the Krylov space ${\rm span}(r,G_Or,\dots,G_O^{k-1}r)$. So $r^\top u_k=u_k^\top G_Ou_k$, and $\Phi_{1,O}(u_k)$ does not increase with $k$.
+2. $u_k=p_{k-1}(G_O)r$ with the polynomial $p_{k-1}$ depending on $r$ through the Ritz values. It is not a linear operator applied to $r$: Theorem 2.2's filters at fixed $K$, Theorem 5.9's class and Proposition 5.10 do not give its value.
+3. If $r$ has a part in ${\rm null}(G_O)$, $\Phi_{1,O}$ is unbounded below and the iterates have no limit (§2.8). Removing the known exact null directions does not remove the further ones an operator of few sequences can have.
+
+*Proof.* (1) The conjugate-gradient optimality property [quoted]; the residual $r-G_Ou_k$ is orthogonal to the Krylov space, which contains $u_k$; the spaces are nested. (2) By construction. (3) $\Phi_{1,O}(\tau z)=-\tau r^\top z$ for $G_Oz=0$, and a symmetric system with $r\notin{\rm range}(G_O)$ has no solution. ∎
+
+- So the object a CG-$k$ arm measures is defined by $(G_O,r,k)$, not by $G_O^+$ or $G^+$. $k$ is a parameter no rule here derives; it acts as a damping input, and a design with a fixed $k$ raises an owner question.
+- Task A1.u1 (signed derivation `theory/inbox/A1.u1.md`, md5 d3de185d; audits active, closed, knowledge PASS; decided from saved output, no run, no code): why CG-64's iterate lowers the one-step cross-entropy loss more than the predictable SOAP operator (difference 1 of fact DF78). Decision: DERIV does not take CG-64's direction as the target of an operator piece, since nothing measured attributes its gain to a pseudo-inverse. Its readings (preliminary; no number is taken here) go to knowledge (`knowledge/inbox/2026-12-14_0552_theory_A1.u1.md`). A low-rank or Krylov form reused across steps is not excluded (§5.11b row 10; refresh lag, §9 O3-a): it would be its own design contract.
+- Open **[open]**: the value on the scoring set of the converged step at fixed information; why the margin over SOAP differs between states; whether $r$ lies in ${\rm range}(G_O)$. Revive when a design contract uses a Krylov or low-rank filter of an operator, or names $G^+$ at fixed information as its reference and needs that value; that solve reuses the earlier minimum-residual work (`active/A1_reference_and_ladder.md`; knowledge F23, DF68) on this operator set. The margin by state has what would settle it (more draws and seeds) and no trigger of its own.
+
 ### 2.9 Block-diagonal operators [exact for $\Phi_1$]
 For $\tilde P={\rm blockdiag}_\mu(G_\mu^+)$, the operator term $O$ of Proposition 5.3 vanishes for every $x\in{\rm range}(G)$ iff $(\tilde P-G^+)x\in{\rm null}(G)$ for all such $x$, which holds when $G$ is block-diagonal **[truncation: cross-tensor blocks dropped]**.
 
@@ -890,6 +902,7 @@ The transport term (Theorem 3.2) is one such element for SOAP: no SOAP setting p
 - A warmup rule; a learning-rate schedule outside Theorem 3.6's first case; a rule for the basis-refresh interval; a rule for averaging the kernel estimate.
 - Applications of the explicit best step, none derived: the end kernel (BS Theorem 6.1, 8.4), the multiplier (BS Theorem 8.2), the Laplace family (BS Theorem 5), the operator comparison (BS §7).
 - The level of a published optimizer's line-optimal rate in units of its tuned peak rate, and its change over steps (Proposition 5.12b).
+- The value of the converged step at fixed information behind a CG iterate, and why the iterate's margin over SOAP's operator differs between states (§2.8b).
 - Owner question Q4: is an order-1 direction, with order $k$ only in the scale along it, acceptable for now?
 
 **Open quantities of §5.** Rows: an open quantity. Columns: its id; the quantity.
