@@ -1,0 +1,27 @@
+{
+ "task": "LSORD",
+ "contract_md5": "d6e6765a2536e2b23fd6616009552dd7",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:59",
+   "problem": "The veto 'D <= -2 SE' is literally true at all-'same step' states (D = 0, SE = 0), at delta > 0 as well as delta = 0, although L58 treats D = 0 as not a veto.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:59",
+   "problem": "The per-loss rule does not say it is applied once per delta reading, or which k is taken when several say 'raise' (the largest Delta_k/(1+delta_k)); an all-indeterminate loss reading 'keep order 1' is a default, not evidence.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:69",
+   "problem": "The harness must print the metric keys of the theory PREDICT lines, value last on the line.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-004328_LSORD_audit_2999",
+ "head": "c7041d8",
+ "time": "2026-12-14T00:47:31",
+ "role": "theory"
+}
