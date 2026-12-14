@@ -263,3 +263,34 @@ No further premise failure. The decision reads within one state, at one step, on
 VERDICT: BLOCK (one must: the U CHECK at the const-gain arm-2 states)
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | at arm 2, u(0.1) from the saved ν reproduces u_taken to ≤ 1e-6 relative
 QUOTE: bs_optimizer/bench/bestgain_save.py | w = (1 - b1) / (1 - b1 ** r["t"])
+
+## Rev 7 text (file name keeps "rev5"), theory row (theory dispatcher fork, job 20261214-021229_BGPRIOR_audit_8038)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 bbc3b64b42d115c7479290bc46b3a74a (md5sum checked; HEAD 81603f4). Read: the contract in full, this note in full, diff 70eb02b → 7821a68, bench/bestgain_grid.py (L100–L520), bench/bestgain_save.py (the hook and HOOK CHECK), the CE arm-2 save log. Three CPU reads of saved CE states (login node, seconds to a minute). No GPU, no run, no commit.
+
+### RULINGS
+As in the rev 5 row above (BEST_STEP §0–§1, §8): obeyed. The diff touches no theory object.
+
+### The previous must (U CHECK gain): met as to the gain
+The contract now forms u(g) with the state's saved g (w at a const arm) at part 1, part 3 and trace item 11 (L97, L108, L189).
+
+### R-H1b on the existing check, traced once more: FAIL at the const-gain states
+- At arm 1 the saved memory is exactly m⁻ + gν (bestgain_save.py requires md_mem == 0), so the grid's U CHECK reproduces u_taken bit for bit on the GPU (grid logs: max |diff| 0).
+- At a const arm it is not. u_taken and the HOOK CHECK's "max |diff| 0" are formed from mh = ea/(1 − b1^t) (bestgain_save.py, u_rec from mh). The U CHECK forms m⁻ + wν instead, and save_a2.log gives mh against m⁻ + gν as 1.18e-07 (k = 60) and 1.63e-07 (k = 100) relative, not 0. So the contract's citation for bit-exactness (L97) does not cover the arithmetic the check runs.
+- The GPU product is at TF32 level: the contract's own CPU read is 2.9e-4 to 4.7e-4, and CPU float32 and float64 agree with each other there (2.9e-4 at a1 k = 60 in both), so the difference is the GPU's.
+- Estimate of what a last-bit difference in the memory does under TF32 [estimate: TF32 input rounding emulated on CPU, the second float32 memory modelled as 1-ulp moves on a random half of the entries; not the GPU's bit pattern, not mh]: at states_ce/a2, 5 to 11 entries round differently and max|Δu|/max|u_taken| = 1.3e-5 (k = 60) and 1.6e-5 to 3.5e-5 (k = 100), over 5 draws each. The tolerance is 1e-6.
+- Consequence: the unchanged bestgain_grid.py runs the same check (L170–L178) at arm 2 and returns exit 3 without GRID OK; it is the first GPU label (bgprior_grid_ce_a2, pass mark GRID OK), so the plan would halt there. The same holds for bgprior_align at arm 2 and for part 3 at MSE arm 2. Not verified on the GPU (this node is login05).
+- Required fix (must): at const-gain states set a U CHECK pass level above TF32's response to float32 rounding, e.g. ≤ 1e-4 relative, the value printed; arm 1 keeps 1e-6. For the unchanged grid script, either its grid_ce_a2 / grid_mse_a2 GPU modes accept exit 3 when the only failed check is that U CHECK within the level (the rule already written for the smokes), or bestgain_grid.py takes the level for a const arm (new md5, code audit). A seconds-long GPU read of u(w) against u_taken at state_k60.pt before the text is fixed would replace the estimate by the number.
+- The two earlier theory rows passed this check with 1e-6; neither traced the memory the const arm is saved with.
+
+### R-H0p, whole contract
+No premise failure. Carried wording points stand (L9 "with the scale optimised" holds for the oracle scale only; (b) also reads as the unbiased-prior hypothesis failing; the task decision's "(a) at every state where α is resolved" should add "and at least one").
+
+### Row
+- R-H0 PASS. R-H0a PASS (PARTLY_ANSWERED, unchanged: Theorem 4.10 item 2 gives the order-1 step in span{a, b} as a computation; α's sign, the capped real-loss contrasts and arm 2 are measurements). R-H00 PASS.
+- R-H1 FAIL (the U CHECK level). R-H1b FAIL (the same, traced above); the new code's traces stay due at the code round (assignment E11).
+- R-H2 PASS. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (the PREDICT lines above stand; no quantity changed). R-H11 PASS (seed 5, preliminary). R-H14 PASS.
+- R-S1 PASS. R-S2 PASS. R-S3 PASS.
+
+VERDICT: BLOCK (one must: the U CHECK pass level at the const-gain arm-2 states)
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | U CHECK and SCALE CHECK stop a run only on the GPU, the arithmetic that saved the states and wrote the grid jsons
+QUOTE: bs_optimizer/bench/bestgain_save.py | u_rec = self.project_back(-(pinv * mh), {"Q": r["Q"]})
