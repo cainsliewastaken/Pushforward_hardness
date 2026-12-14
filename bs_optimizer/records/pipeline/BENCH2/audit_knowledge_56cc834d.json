@@ -1,0 +1,26 @@
+{
+ "task": "BENCH2",
+ "contract_md5": "56cc834dcc6d7c9dcd64d3b776a5f259",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:42",
+   "problem": "The contract says b2_timing's row states whether other jobs held the GPU (nvidia-smi before the run), but no step records it: the b2_timing command (L39), sweepB2.sh (GPU name, uuid, driver only), run_task.py and check_repro.sh (uuid only) run no occupancy query. It cannot be recovered after the run, and the timing on a shared login GPU is the sole input of decision (i).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:46",
+   "problem": "T_p = 25*(X_soap+X_adam+X_muon) is called an upper count, but the lines are 15 SOAP, 15 Adam and up to 45 Muon, so it is not a bound when Muon is the slowest; 15*X_soap+15*X_adam+45*X_muon is.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:43",
+   "problem": "Timing facts should be labelled F/step at K=50 (the step-1 refresh is averaged over 50 steps, not 1000), one seed, one host; SOAP's with its factor updates uncounted.",
+   "must": false
+  }
+ ],
+ "job": "20261214-022702_BENCH2_audit_0eea",
+ "head": "f0458da",
+ "time": "2026-12-14T02:30:55",
+ "role": "knowledge"
+}
