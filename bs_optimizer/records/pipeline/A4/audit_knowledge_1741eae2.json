@@ -1,0 +1,36 @@
+{
+ "task": "A4",
+ "contract_md5": "1741eae23919e9d0f2b29857b08f5316",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:56",
+   "problem": "The stall rule cannot give its reading on the cells it names. A switch qualifies only if it 'accounts' (seed means, one sign at all 3 seeds) in an MSE cell where published SOAP stalls. In cells 0.02 and 0.025, only one of the six runs is a stalling run of F14's clear pairs (seed 7 at 0.025). F14 says the seed 5 mild pair has no stall, and seed 6 at 0.025 is that pair's fine run and its lowest published end (8.7015, F1c). The cell gap-sign rule (L42) can also drop the 0.025 switch runs on seed 6, where the variant is not measured. Fix: read the stall question per (seed, rate) on F14's stalling runs, not gated by the cell sign rule and labelled one run per cell (seed 6 0.03 and seed 5 0.05 may be added, published ends in F1c); or drop the stall question from the DECISION and leave it to q1.r1.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:16",
+   "problem": "The facts holding the variant's seed-5 ends (DF51, DF52) are not cited, and a4_ends does not compare run_bso at seed 5 with their const-arm values (MSE 0.02 10.6034, 0.025 10.6712, CE 0.04 1.3502). bso.py has changed since those runs.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:46",
+   "problem": "The q1.r1 sharing statement omits that q1.r1's O_v measures a v-handling effect (recomputed average in the current basis against published) on the same MSE runs; say how switch d differs from it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:8",
+   "problem": "'D1' and 'D2' name the C11 leads and also tasks, and the contract uses both senses ('D1 bears on designs', 'since the D1 install'); write 'lead D1'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:78",
+   "problem": "The labels of the fact to be produced are not stated: single problem, switch harness a stand-in, MSE preliminary.",
+   "must": false
+  }
+ ],
+ "job": "20261214-004738_A4_audit_7cf4",
+ "head": "4ce72f0",
+ "time": "2026-12-14T00:49:43",
+ "role": "knowledge"
+}
