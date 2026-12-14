@@ -10,6 +10,6 @@ Rows: loss and Adam rate; values seeds 5 / 6 / 7 → mean.
 Run: `$SCRATCH/hn_logs/bso_A3_eqflop_r2/` (cfd9594). **Open:** the difference on each loss and why its sign differs between CE and MSE (needs an active task).
 Run labels in full: a3_eqflop_r2.
 NOT-NEW: a3_eqflop | same numbers as a3_eqflop_r2; not traceable (rc=4, provenance changed), so it was rerun
-- Scored (from `knowledge/inbox/merged/2026-12-07_1800_main_theory-merge-facts.md`, merged 2026-12-08) (theory ACCOUNTS (6)): A3 (AF3, AF4) scoring: 3 parts held, 2 parts missed; cause of the misses: weak [W] bases. These were per-flop and end-loss predictions, facts-based, outside the theory's scope (BEST_STEP §8 line 191; t6, 2026-11-29).
+- Scored (from `knowledge/inbox/merged/2026-12-07_1800_main_theory-merge-facts.md`, merged 2026-12-08) (theory ACCOUNTS (6), at commit bb998bf): A3 (AF3, AF4) scoring: 3 parts held, 2 parts missed; cause of the misses: weak [W] bases. These were per-flop and end-loss predictions, facts-based, outside the theory's scope (BEST_STEP §8 line 191; t6, 2026-11-29).
 
 Records (contracts, submissions and runs this fact was taken from): `2026-12-07_1800_main_theory-merge-facts.md`
