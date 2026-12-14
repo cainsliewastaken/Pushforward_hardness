@@ -106,3 +106,39 @@ QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | (d) "no gap" if both states are non
 VERDICT: PASS (W1, W3, W4 wording)
 R-H0c: not_tried
 ROW: PASS
+
+## Delta round on revision 1, after the run (dispatcher fork of the closed expert, job 20261214-115709_E9R.u1_audit_6efd, HEAD 99422f7b)
+Contract: bs_optimizer/theory/inbox/E9R.u1.md, contract_md5 c8a1ba696a591cffafefd4a74ee1b36e (md5sum checked). This section applies to that md5; the sections above stay as written for their versions. Verdict in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: the identity is exact algebra on the run's own gradients; nothing is claimed about the best step, R or training.
+
+### First item, R-H0c: not tried (PASS)
+The revision adds no question and no run. closed/INDEX.md has no E9R entry. E9R.u1.u1 (same question) stands as covered by this contract, so the end state and the DF103 update are carried once.
+
+### Checked against files
+- results.json md5 6c7acfd83152a963d9eddbad10efc323; done.txt: e9ru1_mem exit=9, gate=E9R.u1.
+- The table at L73-L77 recomputed from DF103's rows: all ten log differences, both gaps and the δ/Δ row agree. By the unchanged rule, C = {Γ, C_n} and both gaps are present: (b).
+- V2 change (L66-L70): made after the numbers were seen and labelled so. The split sum's share agrees with the share from the saved m to under 0.001 in ln, so the reading does not rest on the cause of the 0.2% residual. Not flawed by design.
+
+### Row
+- R-H0p PASS: the end state records factors; no theory object is a choice; nothing is ranked.
+- R-H9 PASS: nothing moves to closed/; one seed, preliminary, closes nothing (L8). Follow-up: see W5.
+- R-H14 PASS: a revision after a run, with a new result; no directory move.
+- R-H5 PASS (W1): no rerun (L70); DF103 is this contract's own run.
+- R-H1 PASS (W6): the split object is the exact-arithmetic sum, named as such and set against the saved m.
+- R-H3 PASS: no truncation. R-H4 N/A: published codes as reference memories. R-H11 PASS: 1 seed, CE, two states, preliminary.
+
+### Findings (wording, non-blocking)
+- W1 (carried), L82-L85: Lookups has no movement-history line and no produced facts/assets line, and "Facts used" does not name DF103.
+- W5: (b) names Γ and C_n; what sets Γ, and C_n against C_g, stays open, and this contract names no follow-up file. theory/inbox/E9R.u1.u1.md:30 says it was filed as active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md. That file does not exist: the dispatcher reverted it (hn_logs/swarm/alarms.log, 2026-12-14T12:07:20). The request has to be filed again, as an outbound request item. When DF103 is updated, the knowledge/SUMMARY.md bullet on this difference is not explained by (b) and ends REQUESTED naming a file that exists.
+- W6, L67: the 3.0e-6 CPU smoke residual is at calls 50 and 60 (61 replayed), the GPU run's at 150 and 500; say so beside the CPU/GPU contrast.
+- W7, L69: E9R.u1.u2 is the open test of the TF32 attribution; name it. Its draft says no SOAP row is read unless the gap is rounding (theory/inbox/E9R.u1.u2.md, Decision), which revision 1 does not follow; say why the reading does not depend on u1.u2's outcome.
+
+DECISION: what is recorded as the account of DF66's open removed-share difference
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | **End state (b): several factors, Γ and C_n.**
+VERDICT: PASS (W1, W5, W6, W7 wording)
+R-H0c: not_tried
+ROW: PASS
