@@ -181,3 +181,35 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | Nothing in closed/ or on hold takes several steps under a greedy or free-sign gain.
 ROW: PASS
 VERDICT: PASS
+
+## Rev 7, closed row (closed dispatcher fork, job 20261214-121918_BGKSTEP_audit_5a57, 2026-12-14)
+RULES_AT: 50895f22 (job HEAD). No gate signature lines: the verdict goes to code in the job's record block.
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 ff025e24dbe168dbc6b760527c52aafa (md5sum checked; diffed against the rev 6 text at 5e32b643, md5 39000479)
+DECISION: as rev 4.
+
+RULINGS: (BEST_STEP.md §0–§1 and §8 lines the contract touches)
+- L9 "The only cap is the edge of R": obeyed; cap-set at 0.999·ρ̂₃₂ is labelled, never "inside R".
+- L21 "no partial sum is a result": obeyed; the order-1 fits are design stand-ins, labelled order 1.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels": obeyed; one scalar gain or two coefficients per step.
+- L191 "Anything about more than one step or about the final loss" is not proved: obeyed; trajectories are labelled fact-based measurements.
+
+## R-H0c (has it been done before?)
+Rev 7 changes two labels only (bgkstep_ce_run2, bgkstep_smoke2). bgkstep_ce_run ended REPRO_FAIL before its command (node/bgkstep_ce_run.done; done.txt) and bso_BGKSTEP holds no ce_run folder, so ce_run2 repeats nothing. bgkstep_mse_a12 ran (DF88) and is not rerun. The smoke reruns for the new md5 pin and is a check, not a measurement. BGKSTEP.u1 (OH1 v4 logs past k = 100) is another window of logged runs. No trajectory under a greedy or free-sign gain in knowledge/ or closed/. No directory move (R-H14 PASS); no outcome row closes anything (R-H9 PASS).
+R-H0c: NOT_DONE_BEFORE
+
+## Needed? R-H0b answer and R-H5 (Lookups accurate): FAIL
+M3. L190–L195 say no free-sign or same-sign fitted step and no α on F has been measured, and that BGPRIOR's shared readings are not measured yet. That was true at rev 6 (03:31) and is false for rev 7 (12:17): DF82 (05:57), DF97 (11:03) and DF79 hold them.
+- DF82: α on F, the free-sign / same-sign / family fits, J̄(0.1) − J̄(0.5) and J̄(0.1) − J̄(1) at CE arm-1 states (= A2's) k = 60, 100 and arm-2 states (= A1's) k = 60, 100, batches 41000–41007, F seed 31021, signfit.py. DF97: the same at MSE arm-1 state k = 100. DF79: the gain grid at A1's CE states.
+- This bears on the reading, not only on the citation. DF82's α at A2's CE states is below zero by more than 2 SE at both k = 60 and k = 100. Condition (iv) (L75) allows at most 1 such readout per arm, so CE cannot read "path" on these states, whatever the CE runs print at the other eight readouts; nor can CE be indeterminate unless a replay or check fails (row 5 holds if rows 2–4 do not). What the CE labels still decide is which per-step row holds.
+Minimal fix (text only; no arm, run, reading or rule changes): cite DF79, DF82, DF97 (and DF105's replayed states) as known readouts at those points, remove "none is measured yet", and state that CE's path row is already excluded by DF82 so the CE labels choose among the per-step rows. The CE modal row "per-step" (L134) is then known before the run and is not a prediction (theory's line to mark). run_bgk.sh does not yet carry the rev 7 labels and bgkstep_smoke2 has not run, so the fix costs no rerun.
+
+## Other row items
+R-H1 PASS: stand-ins carry their own names in the body. R-H3 PASS: order 1 labelled; trajectories not extrapolated. R-H4 PASS: no published optimizer run or ranked. R-H11 PASS: seed 5, preliminary, seed-6 trigger per loss. R-H0p PASS: the rerun paragraph attributes the stop to the node and reads nothing about the theory from it.
+
+## Wording (never blocks)
+W6, W7, W8 (carried): the title keeps "per-step best gain"; "rev 2 answers a first-round block" in Lookups is stale; the modal-row score counts rows 1–5 as "per-step" (say 2–5).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | MSE arm 1 k = 100); none is measured yet.
+QUOTE: bs_optimizer/knowledge/facts/DF82.md | the carried prior's direction is uphill at all three of OH1 v4 arm 1's states
+ROW: FAIL
+VERDICT: BLOCK
