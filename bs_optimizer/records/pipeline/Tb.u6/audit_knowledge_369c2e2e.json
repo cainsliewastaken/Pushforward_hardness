@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u6",
+ "contract_md5": "369c2e2e74316696e7f53b7ee01cf914",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/knowledge/ASSETS.md:166",
+   "problem": "MF3's saved published-Muon states (params, momentum_buffer, exp_avg, exp_avg_sq, adam_step) at k=150 and 500 exist for this pair; their params equal bso_Tb/ce/replay theta_150/500 (20/20 tensors, max difference 0.0). The contract replays to call 501 (~3.1e11 flops) without naming them; load them or say why the replay is kept, and name the asset in Lookups. This corrects the knowledge note's 06e2f92b section, which said no asset held the optimizer state.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:63",
+   "problem": "T1 still waits for the MSE full run, which is done (DF71, outcome (c)); only tb_ce_k300 is outstanding.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:76",
+   "problem": "Lookups names no output folder or saved product, nor tb_ce's tensors/F_seq_losses_s1.pt (pool batch per-sequence losses); name the folder and save the per-batch per-sequence z so a later read needs no second run.",
+   "must": false
+  }
+ ],
+ "job": "20261214-035545_Tb.u6_audit_a78a",
+ "head": "c3f91c2",
+ "time": "2026-12-14T03:58:30",
+ "role": "knowledge"
+}
