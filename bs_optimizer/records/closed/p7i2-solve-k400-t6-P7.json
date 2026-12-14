@@ -1,0 +1,9 @@
+{
+ "item": "p7i2_solve_k400_t6:P7",
+ "decision": "keep_closed",
+ "reason": "P7 is on hold and its revive condition (P7i2 reaches DONE) is not met: STATUS.json has P7i2 as running. DF72 (one seed, one state, stand-in, preliminary) reads no lag error at L = 5, 10 or 30, so it shows the interim fallback L = 10 neither right nor wrong. Both gaps it leaves are already opened as tasks under P7i2 (u1: direct orthogonal projection; u2: difference between theta_400 and theta_500), so reopening P7 would duplicate them. When P7i2 reaches DONE, the review must check whether the lag error was actually resolved.",
+ "job": "20261214-040257_NONE_closed_review_939c",
+ "head": "f999667",
+ "time": "2026-12-14T04:04:32",
+ "task": "NONE"
+}
