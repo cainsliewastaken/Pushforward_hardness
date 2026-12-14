@@ -188,3 +188,27 @@ DECISION: what DERIV's refresh L (DERIV rev 1.10 S1/S3, held [open]) uses as the
 CODE: PASS
 SIGN gate=P7i2 role=code rule=CODE verdict=PASS by=code_auditor:cam contract_md5=76289b271db12ec39c431925b316feda bench_tree=1470fd31e394cebb6c7b6635f7683443d9335a4d runs=a2e31183bb396afa393b402b3f592392 uses=1a4b1548879affdb0b5b5e1bc8275fe1 items=R-H1,R-H1b
 Tree note (fork p7i2_resign_3, 2026-12-01, HEAD f6abfec): while this sign was written, am4 installed Tb code_r01 at 6bba9fc. `git diff 1470fd31e394 0983efa239fe` changes bench/run_tb.sh only (27e78cf3), and run_tb.sh is not in this task's 34-file USES. With USES, gate rev7 binds the USES blobs to the signed tree (uses=1a4b1548), not the whole bench, and only warns "bench tree moved since the code audit; none of the 34 USES files changed". So the sign stays at tree 1470fd31. Test clone ($SCRATCH/hn_logs/held/admins/experts/code/forks/p7i2_resign_3/clone, f6abfec + this note committed, REPO line patched): p7i2_solve_k400_t6 GATE OK (exit 0); p7i2_solve_k400_t3 refused only by the PLAN rule (t6 not finished), as intended.
+
+## Code review of held/P7i2/code_r01/ against contract 2026-12-14_P7i2.md (code fork, job 20261214-024426_P7i2_code_review_fc5a, 2026-12-14)
+contract_md5: c05bfb437d1fe98536ce62d2a5d1f0bf
+diff_md5: 2682518cc42850653b157c06a33de480 (MD5SUMS; p7i2.py b57a5bb6, run_p7i2.sh 4d9db721, p7i2_unit.py dea9ec03; all three match the files)
+
+RULINGS (digest, those the code touches): no partial sum as a result (e-hat is an order-1 readout, labelled, not the realised loss: obeyed); no damping or trust level in the theory (delta is a truncation of the stand-in solve u_L, labelled: obeyed); R not used by the reading; nothing about more than one step (one state, one step: obeyed).
+
+Read: the diff against installed r17 (bench p7i2.py ac5c5f83, run_p7i2.sh 1cdfdcd4, p7i2_unit.py dff71cd0); the held p7i2.py from main() to the end; the held run_p7i2.sh from line 38; wrap_common.sh; run_task.py; a1late.ehat_of; d1_scale.make_project; p7i2_cg f_delta and power_lmax; smoke_r18 (driver, results, both provenance files, unit.log).
+
+R-H1 / R-H1b (theory to code):
+- Ladder identity: with (G+delta)u6 + gbar6 = r6 and z = gbar6 - gbar_r, (G+delta)(u6 + z/delta) + gbar_r = r6 + G z/delta. ladder_u (p7i2.py L142) and the guard b_r = ||G_{k-L} z_r||/(delta ||gbar_r||) (L147) agree with contract Method 2-3, sign included. Unit test 8 matches the direct solve to 9e-12 and the guard passes and fails as it should (b 1.5e-11, b 121).
+- e-hat: ehat_of gives (Phi1(eta* u) - Phi1(d))/(-Phi1(d)) = 1 - cos^2_{G_k} at an exact d, with gbar6 at theta_k for eta* and Phi1 (stand-ins labelled; d's low bias printed apart).
+- Reading rule against the contract, clause by clause: read value e-hat_200; projection admitted (b_200, b_50 valid and |e200 - e50| <= 0.01); tau admission (e-hat(0) <= 0.05, L = 0 tol stop, d converged, 6->50 change <= 1e-6, detector at 1e-6); L resolved; tau-spread from an admitted and resolved other leg only; raw q at 6 and 200 rounds with no class; the 0.2 label. All agree. Unit test 9 covers a failed guard and a failed |e200 - e50|.
+- t3 reads t6's ladder, projection depth and detector from results.json in the flat form main() writes; the CPU smoke ran that path.
+
+Wrapper: the runq lock check is replaced by GATE = P7i2 as the contract says; contract path and md5 are this contract; pins, replay target, caps, lags, p7i2_cg.py, p7i2_logtable.py and wrap_common.sh are unchanged. The refusals run before any write (smoke_r18 R1-R4 left no residue). The run specs' YSMOKE folders (smoke_r18/o6, o3) carry the md5s of all five P7i2 files and end P7I2 SMOKE OK (t6)/(t3), import subset check exit 0; forced non-finite exits 8. The other bench files in WC_FILES are the same at HEAD as in the smoke clone. The wrapper's 65 min hard cap is inside the launcher's 67.5 min.
+
+Non-blocking:
+- P7I2_E5/E10 print "none" when the leg is not resolved (p7i2.py L622), where the contract's printed line reads e-hat_200 at the label's tau. A PREDICT line for such a label is then not auto-scored; theory scores it from the LADDER lines, which keep the raw values.
+- The unresolved-at-both outcome line (L633) prints the contract's MISS-ROUTED text for every cause, lane cut and failed guard included; it names the printed reasons, and the scorer should take the cause from them, not copy the sentence (cf. closed.1, theory.3).
+
+Not checked: GPU wall time and memory with the ladder (smoke is CPU at small sizes); check_repro on the run node.
+
+CODE: PASS
