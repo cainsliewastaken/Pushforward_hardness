@@ -1,0 +1,17 @@
+{
+ "task": "BENCH.f1",
+ "contract_md5": "670674e5582f823d28f98f6aeb02a7bf",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f1.md:13",
+   "problem": "The product list of bso_D4/onestep_r26/ omits perseq_k<k>.pt. It holds per-sequence losses, not gradients, so the 'not recomputable from saves' conclusion is unaffected.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-022702_BENCH.f1_audit_ec51",
+ "head": "f0458da",
+ "time": "2026-12-14T02:29:00",
+ "role": "theory"
+}
