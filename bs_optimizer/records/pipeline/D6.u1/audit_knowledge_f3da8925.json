@@ -1,0 +1,31 @@
+{
+ "task": "D6.u1",
+ "contract_md5": "f3da8925a93d9ac77c50e7eb791c711f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u1.md:16",
+   "problem": "The R-H0b account is wrong: it says DF110 and DF102 are 'not split by these factors'. DF102 (CE, published Muon, states 150/500) has c, h and s_line per direction, which separates residual curvature (c/h = 0.999-1.013 at 150) from the higher orders (s_line/s*_H = 0.81-1.08). DF110 (CE, six states) reads batch against set-D Gauss-Newton along Muon's step (eta*_m/eta*_B = 1.05-1.12). Fix: name both with what differs (other directions, other trajectory) and add DF10's s_A/eta*_D along SOAP's direction (0.99 and 1.29 at 150/500). The answer 'partly' and the run stand.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u1.md:62",
+   "problem": "P3 (batch G carries) needs u'G_B u / u'G_F u of at least about 1.14-1.17 at theta_150, but DF110's batch/set-D ratio on Muon's steps is 1.05-1.12. Say why D6's arm directions would differ, or record the measured value beside P3.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u1.md:20",
+   "problem": "The fitted table's source run is named without its commit (7e1439bf, knowledge/RUNS.md:601).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D6.u1.md:40",
+   "problem": "d6_onestep48_ce_s5 has run (knowledge/RUNS.md:604; ASSETS.md:288 still says planned) and should be named: it has 64-batch decreases of the same arms at one scale each, with no line optimum, Q_F or H_F. Also save the per-cell N, a_F, Q_B, Q_F, H_F and grid values to a json so the fact and asset row can point to a file.",
+   "must": false
+  }
+ ],
+ "job": "20261214-125132_D6.u1_audit_9d60",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:07:31",
+ "role": "knowledge"
+}
