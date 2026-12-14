@@ -1,0 +1,22 @@
+{
+ "task": "P7i2.m1",
+ "contract_md5": "e8ba03acf25bca08d20ade0d11660696",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:9",
+   "problem": "Wording: 'L = 30 is read by the same rule' conflicts with the reading rule, which gives L = 30 no correction solve and labels it unchecked. The reading rule is the one that holds; the P7I2M1_E30 score should carry 'unchecked'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md:96",
+   "problem": "Wording: Lookups omit DF27 and DF40 (DF40 is the same state with unconverged solves and another quantity).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-041632_P7i2.m1_audit_6b2d",
+ "head": "3058539",
+ "time": "2026-12-14T04:19:54",
+ "role": "closed"
+}
