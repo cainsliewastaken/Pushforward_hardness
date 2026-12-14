@@ -1,0 +1,22 @@
+{
+ "task": "D4.m1.u3",
+ "contract_md5": "0142228d4531dd24865795839e23028e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/d4_onestep.py:1236",
+   "problem": "The contract calls the uncorrected gains 63-batch Sigma-hat (and '56 unscored batches against 63'), but g5W_cstar_coupled_uncorrected is solved with QS_full over all 64 batches; 63 is the leave-one-out count of DF63's stepped A3 arm. No reading changes (d - c is at most 0.02 of the difference); the knowledge edit at the merge should say 64.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u3.md:54",
+   "problem": "The A1 Phi1 figure (+0.00107) and the median pooled gains are not printed by the recompute block and their source keys are not named; both reproduce (targets.gI_uncorrected and gI_full in the D4 results.json, numpy median).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-111928_D4.m1.u3_audit_8622",
+ "head": "213ae5d0",
+ "time": "2026-12-14T11:31:57",
+ "role": "active"
+}
