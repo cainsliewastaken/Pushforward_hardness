@@ -1,0 +1,72 @@
+{
+ "task": "E9R",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_E9R.md",
+ "decision": {
+  "next": "whether D1's d1_ehat (c2_op, Q_op) launches with the installed 6 projection rounds, or D1 is revised first (stated round count or direct projection); d1_scale is unaffected and not held",
+  "precision": "e_6 = |P_6 a - P_inf a|/|P_inf a| to within a factor of 2, read against 0.01, on D1's own theta_150 and theta_500, both arms",
+  "effort": "small",
+  "effort_why": "one new CPU script on saved states and vectors, 16 dense SVDs and two forward-backward passes; no replay, no solve, no GPU",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:207"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F23.md:8"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/closed/inbox/2026-12-13_2332_propose-next_closed.md:67"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "e9r_rounds",
+   "command": "env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 YLOSS=ce YSEED=5 shifter --image=nersc/pytorch:26.01.01 python -u e9r_rounds.py --out /pscratch/sd/c/cainslie/hn_logs/bso_E9R/rounds",
+   "minutes": 10,
+   "mem_mib": 8192,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_E9R.md:5"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_E9R.md:41"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_E9R.md:42"
+  },
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_E9R.md:42"
+  },
+  {
+   "finding": "theory.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_E9R.md:41"
+  }
+ ],
+ "job": "20261214-015306_E9R_revise_6135",
+ "head": "b808a6a",
+ "time": "2026-12-14T01:56:12",
+ "role": "active"
+}
