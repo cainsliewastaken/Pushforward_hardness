@@ -188,3 +188,21 @@ QUOTE: bs_optimizer/bench/mcos.py | need_finite("k=%d: group gradients" % k, A)
 3. run_mcos.sh:50: the GPU check asks 6000 MiB and the run spec 12000; the launcher waits for the larger figure (already noted in MCOS_code.md).
 
 CODE: PASS
+
+## Range 593b39d289d1..faba4f7ef684, code expert fork, job 20261214-024941_NONE_bench_review_1147
+Diff md5 c67c3e20815c125c99f4c0e6f0d8aee7 (recomputed, matches). One code install, f113413 (P7i2 code_r01): p7i2.py b57a5bb6, p7i2_unit.py dea9ec03, run_p7i2.sh 4d9db721, the md5s signed in P7i2_code.md (diff 2682518c). Contract active/inbox/2026-12-14_P7i2.md md5 c05bfb437d1fe98536ce62d2a5d1f0bf (recomputed, matches the wrapper pin, p7i2.py's CON and the run-spec draft). Login node: p7i2_unit.py rerun on the installed files (CPU, P7I2 UNIT OK); bash -n on the wrapper passes; bench has no uncommitted change. Both run specs' YSMOKE folders (held/P7i2/smoke_r18/o6, o3) carry the md5s of all five P7i2 files and end P7I2 SMOKE OK. The wrapper smoke was not rerun; done.txt has no k = 400 run.
+
+QUOTE: bs_optimizer/bench/p7i2.py | return A.add(u6, A.add(g6, gr, -1.0), 1.0 / delta)
+
+### Checked
+- Contract: the ladder 6/20/50/200 with no second CG solve, the guard b_r, the saved u_6, gbar_6 and gbar_200, the reading rule and the four READING P7I2_ lines are what the contract's Method, Reading rule and Code change sections say; state, solves, caps, lags, pins and p7i2_cg.py are unchanged. No other bench script or contract uses the three files.
+- Refusals before any write: the wrapper's argument, GATE, smoke-variable, output-folder, tree, repro, contract, pin, t6-folder and smoke-md5 checks all precede wc_begin, the first mkdir. The removed runq-lock check is replaced by GATE = P7i2; run_task.py sets GATE and REPRO_LOG and holds the lane flock.
+- Non-finite values: check_finite scans all of RES["p7i2"] (ladder, guard, null check, reading) and p7i2.py exits 8; the wrapper passes 8 through and prints no OK line. A NaN fails the admission comparisons (written as `not x <= tol`), and a NaN guard b_r makes e-hat_r invalid and is stored, so it stops too.
+
+### Findings (none a must)
+1. P7i2_theory.md:478: the older line PREDICT: p7i2_solve_k400_t6 | soap_call P(m)_vs_d_SOAP_rel is a PREDICT for the same label, its key is not in the lines the wrapper prints, and the contract's four PREDICT lines are not in the theory note (predict_score.py reads only that note). As it stands the script writes no score for t6; theory scores it, or adds the four P7I2_ lines before the run.
+2. p7i2.py (reading_rule): P7I2_E5/E10 print "none" for an unresolved leg where the contract's line reads e-hat_200; the raw values stay in the LADDER lines (already noted in P7i2_code.md).
+
+Not checked: GPU wall time and memory with the ladder (a leg cut at the 60-min budget reads unresolved, as the contract says).
+
+CODE: PASS
