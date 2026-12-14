@@ -196,6 +196,7 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t6/` (solve.log, out/results.json, provenance.txt) | ê(L, r) readings at projection rounds r = 6, 20, 50, 200 for L = 0, 5, 10, 30, τ = 1e-6, with f_δ, CG residuals, line readings on set F; no ê(L) resolved at L > 0 | CE, seed 5, published SOAP 0.025, k = 400 | p7i2_solve_k400_t6 | DF72 |
 | `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t6/out/tensors/` | `d_k400.pt` (L = 0 solve d); per L = 0, 5, 10, 30: `p7i2_u6_*`, `p7i2_gbar6_*`, `p7i2_gbar200_*`, and `p7i2_dseqF_*_c{24,32}.pt` (file names; contents of dseqF not stated in the log); no state file | as above | p7i2_solve_k400_t6 | DF72 |
+| `$SCRATCH/hn_logs/bso_P7i2.m1/dproj/` (solve.log, out/results.json, provenance.txt; out/tensors/ per L = 0, 5, 10, 30: `p7i2m1_gbardir_L*.pt`, `p7i2m1_ub_L*.pt`) | ê(L) with a direct projection, correction-solve checks; the projected right-hand side ḡ_dir and projected lagged solution u_b per lag; no state file | CE, seed 5, published SOAP 0.025, k = 400, τ = 1e-6 | p7i2m1_dproj | DF100 |
 
 ## Our designs, fact DF78 (made 2026-12-14)
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
