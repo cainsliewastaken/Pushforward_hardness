@@ -24,3 +24,6 @@ All other cells and `closed/SUMMARY.md` are unchanged (its MSE reading at seeds 
 - OH2, OH3, OH5, OH1v5, P7: their trigger tasks (D6, BGPRIOR, P7i2) are not DONE.
 
 PROPOSE: closed_index | OH1 | correct the OH1 revive cell, which still says the two seed-7 MSE runs await the owner's yes | bs_optimizer/closed/inbox/2026-12-14_0435_propose-next_closed.md
+
+## Follow-up (job 20261214-043749_OH1_followup_765e, HEAD 3f86f56)
+Checked: the node logs read "seed 7 arm 1 exit 124" (`node/oh1v4mse_a1_s7.log` L19) and "seed 7 arm 2 exit 124" (`node/oh1v4mse_a2_s7.log` L24), both then "COMPLETION FAILED"; `bso_OH1_v4_mse/` has no `mse_s7_a1.json`, `mse_s7_a2.json` or arm-3 file. The proposed edit stands. This job writes only this file, so the edit to the OH1 row is sent to a closed job with `closed/INDEX.md` as its target (outbound item of the reply).
