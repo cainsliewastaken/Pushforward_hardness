@@ -12,7 +12,8 @@ form 'DEBT <role>: <id> | <owed> | <where>'), which sources.py turns into jobs l
   D26 job in failed/ or held/ (not refused/superseded/cleanup); task STUCK                   (coordinator)
   D27 unacknowledged refusal                                                                 (coordinator)
   D29 update job pending past one cycle while its expert has queued jobs                     (coordinator)
-  D30 a debt id still listed 3 cycles after its job ended ok (re-raised with the job id)       (its role)
+  REC (runrec.rows, 2026-12-13): a task opened from a run record with no job; a scored run with no fact record;
+      a result naming a closed item with no closed job.  Fields only; each line clears when its field changes.
 Usage: swdebt.py --help | --write | --print
 """
 import glob
@@ -104,7 +105,12 @@ def dcompact(out):
 
 
 # 2026-12-13 (owner: "get rid of this now", after "why is it reading all this?"): the dispatcher cycle reads only its queue, task, owner and run records.  Checks that scanned text or held/ (D16 STATUS.json, D18 all of held/ ~49 s a cycle, D21 SUMMARY text, D23 every job output, D24 note text, D30 node debt files) were removed, and node/debt_check.py lines no longer become jobs.
-ROWS = [dcompact, dguard, d17, d19, d26, d27, d29]
+def drec(out):
+    import runrec
+    runrec.rows(out)
+
+
+ROWS = [dcompact, dguard, d17, d19, d26, d27, d29, drec]
 
 
 def collect():

@@ -36,7 +36,7 @@ SCRIPTED_KINDS = {
 }
 KINDS = dict(FORK_KINDS)
 KINDS.update({k: "script" for k in SCRIPTED_KINDS})
-BATCHABLE = {"index_row", "fact", "score_judgement", "records"}   # r3 §2k.3: records, index rows, NOT-NEW lines, scoring
+BATCHABLE = {"index_row", "records"}   # score_judgement and fact each return one record block: never batched (2026-12-13)   # r3 §2k.3: records, index rows, NOT-NEW lines, scoring
 
 TEMPLATES = {
     "draft": "Role {role}, HEAD {head}. Draft the contract for task {task} into {target}. {quote}",
@@ -47,13 +47,33 @@ TEMPLATES = {
     "consolidate": "Role {role}, HEAD {head}. Consolidate the audits of task {task} on md5 {md5}: {notes}.",
     "code": "Role code, HEAD {head}. Write the code for task {task} into {target} per {contract}.",
     "code_review": "Role code, HEAD {head}. Review {target} (diff md5 {md5}) for task {task}; write {note}.",
-    "score_judgement": "Role theory, HEAD {head}. Score the labels {labels} of run {run} (task {task}).",
+    "score_judgement": "Role theory, HEAD {head}. Score the labels {labels} of run {run} (task {task}) against the task's "
+                       "predictions; write the SCORED line(s) in the task's theory note as before. Then end the reply with "
+                       "exactly one fenced ```record block holding JSON: {{\"run\": \"{run}\", \"predictions\": [{{\"id\", "
+                       "\"quantity\", \"predicted\", \"measured\", \"source\": \"<path>:<line> of the measured value\", "
+                       "\"hit\": true|false, \"miss\": ...}}], \"contradicts\": [...]}}. Every miss must say why it will be "
+                       "found out: \"miss\": {{\"action\": \"task\", \"kind\": \"theory\"|\"experiment\", \"cause\": "
+                       "\"target\"|\"estimator\"|\"readout\"|\"code\"|\"path\", \"question\": \"<what the new task finds "
+                       "out>\"}} (check the per-step causes target, estimator, readout and code before path; cause \"path\" "
+                       "needs \"per_step_ruled_out\": [all four]), or {{\"action\": \"no_task\", \"reason\": \"...\"}}. "
+                       "Each miss with action task becomes a new task. A theory statement this result contradicts is an entry "
+                       "{{\"statement\": \"<path>:<line>\", \"result\", \"question\"}} of contradicts. A run that measured "
+                       "nothing (smoke, crash, refusal): {{\"run\": \"{run}\", \"not_scorable\": \"<reason>\", "
+                       "\"predictions\": []}}.",
     "fact": "Role knowledge, HEAD {head}. Run or item {item} has an outcome to record. Read its output and archive "
             "the result as knowledge/INDEX.md says (knowledge/facts/<ID>.md naming {item}, its INDEX.md line, an ASSETS.md "
             "row for each product it left; under {target}), then reply one 'FACT: <ID> | {item}' line per fact written. "
             "If an existing fact already holds it, or it measured nothing (smoke, check, crash, refusal), write "
             "'NOT-NEW: {item} | <reason>' or 'NOT-A-RESULT: {item} | <reason>' at column 0 in {note} and reply with "
-            "that line ({note} '-' means no task: the reply alone).",
+            "that line ({note} '-' means no task: the reply alone). Then end the reply with exactly one fenced ```record "
+            "block holding JSON: {{\"item\": \"{item}\", \"outcome\": \"fact\"|\"not_new\"|\"not_a_result\", "
+            "\"facts\": [{{\"id\": \"DF..\", \"values\": [{{\"name\", \"value\", \"source\": \"<path>:<line>\"}}]}}], "
+            "\"existing\": \"<fact id, for not_new>\", \"reason\": \"<for not_new / not_a_result>\", "
+            "\"differences\": [{{\"question\", \"cover\": \"full\"|\"partial\"|\"none\", \"task\": \"<task id or "
+            "null>\", \"uncovered\": \"<what is left>\"}}], \"bears_on_closed\": [\"<closed item id>\"]}}. List every "
+            "difference this result leaves unexplained. Before calling a cover full, check what the covering task actually "
+            "tests; a partial cover states what is left. Each partial or uncovered difference becomes a new task; each "
+            "closed item named goes to the closed role.",
     "followup": "Role {role}, HEAD {head}. Give the FOLLOW-UP for {item} ({why}) in {target}.",
     "index_row": "Role {role}, HEAD {head}. Write the description cell for inbox file {item}.",
     "update": "UPDATE to {head}. Read these files (one Read each) and reply exactly 'UPDATED {head} <files>': {files}",
@@ -92,9 +112,10 @@ REQUIRED = ("id", "role", "kind", "task", "source", "text", "fields", "read", "w
             "created", "attempts", "not_before", "batchable")
 OPTIONAL = ("result",)          # set by the dispatcher when a job ends
 SOURCES = ("calib_req", "after_run", "debt", "inbox", "rulefile", "owner", "outbound", "trigger", "calib", "dispatcher", "propose_next",
-           "tasks", "selftest", "unregistered")
+           "tasks", "selftest", "unregistered", "records")
 # write allow table (r2 §2a): exact prefixes reserved to some kinds
 SWARM_CODE = "bs_optimizer/node/"   # never written by a job (owner 2026-12-13)
+RECORDS = "bs_optimizer/records/"   # score, fact and task records: the dispatcher writes them from a job's record block
 RESERVED_WRITE = [
     ("bs_optimizer/audit_calibration/", {"calib_case"}),
     ("held/calib_keys/", {"calib_case"}),
@@ -150,7 +171,7 @@ def check(job, state="pending"):
         return "bad source %r (want <component>:<trigger>)" % src
     if not isinstance(job["fields"], dict) or any(not isinstance(v, (str, int)) for v in job["fields"].values()):
         return "fields must be a flat object of strings"
-    if "quote" in job["fields"] and job["fields"]["quote"] and src.split(":")[0] not in ("owner", "outbound", "propose_next"):
+    if "quote" in job["fields"] and job["fields"]["quote"] and src.split(":")[0] not in ("owner", "outbound", "propose_next", "records"):
         return "free text (quote) only from an owner-log line or an outbound item"
     try:
         want = render(job["kind"], job["fields"])
@@ -168,6 +189,8 @@ def check(job, state="pending"):
         # audits"): the swarm's own code is never written by a job; changes to it go through the owner's coordinator chat.
         if w.rstrip("/").startswith(SWARM_CODE.rstrip("/")) or SWARM_CODE.startswith(w.rstrip("/") + "/"):
             return "write %r: the swarm's own code (%s) is never written by a job" % (w, SWARM_CODE)
+        if w.rstrip("/").startswith(RECORDS.rstrip("/")) or RECORDS.startswith(w.rstrip("/") + "/"):
+            return "write %r: run and task records (%s) are written by the dispatcher only" % (w, RECORDS)
         for pre, kinds in RESERVED_WRITE:
             if (w == pre or w.startswith(pre)) and job["kind"] not in kinds:
                 return "write %r is reserved to kinds %s" % (w, sorted(kinds))

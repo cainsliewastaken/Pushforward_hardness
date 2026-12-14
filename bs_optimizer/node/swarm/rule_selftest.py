@@ -236,36 +236,44 @@ def p_status_generated():
     return bool(e) and e[0]["status"] == "contract_pending_audit", "STATUS generated from the task state"
 
 
+def _fact_job(item):
+    return {"output": "fact", "write": [], "role": "knowledge", "kind": "fact", "fields": {"item": item, "note": "-"}}
+
+
+def _blk(o):
+    return "```record\n%s\n```" % json.dumps(o)
+
+
 def p_fact_src():
+    """2026-12-13: a fact's values carry a '<path>:<line>' source that must exist (record field, not reply text)."""
     sandbox()
     r = os.environ["SWARM_REPO"]
     open(os.path.join(r, "bs_optimizer/x.txt"), "w").write("loss 0.512\n")
     os.makedirs(os.path.join(r, "bs_optimizer/knowledge/facts"), exist_ok=True)
     open(os.path.join(r, "bs_optimizer/knowledge/facts/DF99.md"), "w").write("# DF99. x\nRun: run_a\n")
-    open(os.path.join(r, "bs_optimizer/knowledge/INDEX.md"), "w").write("- DF99 x\n")
-    j = {"output": "fact", "write": [], "role": "knowledge", "kind": "fact", "fields": {"item": "run_a", "note": "-"}}
-    bad = F.validate(j, "FACT: DF99 | run_a\nthe loss was 0.611 SRC: bs_optimizer/x.txt:1", r)
-    good = F.validate(j, "FACT: DF99 | run_a\nthe loss was 0.512 SRC: bs_optimizer/x.txt:1", r)
-    return bool(bad) and not good, "a number not at its SRC line is refused"
+    rec = {"item": "run_a", "outcome": "fact", "facts": [{"id": "DF99", "values": [{"name": "loss", "value": 0.512, "source": "bs_optimizer/x.txt:1"}]}]}
+    good = F.validate(_fact_job("run_a"), _blk(rec), r)
+    rec["facts"][0]["values"][0]["source"] = "bs_optimizer/x.txt:7"
+    bad = F.validate(_fact_job("run_a"), _blk(rec), r)
+    return bool(bad) and not good, "a fact value whose source line does not exist is refused"
 
 
 def p_fact_form():
+    """2026-12-13: the fact record's outcome, fact files and reasons are checked by field."""
     sandbox()
     r = os.environ["SWARM_REPO"]
     os.makedirs(os.path.join(r, "bs_optimizer/knowledge/facts"), exist_ok=True)
-    os.makedirs(os.path.join(r, "bs_optimizer/active/gates/notes"), exist_ok=True)
     open(os.path.join(r, "bs_optimizer/knowledge/facts/DF98.md"), "w").write("# DF98. x\nRun: run_b\n")
-    open(os.path.join(r, "bs_optimizer/knowledge/INDEX.md"), "w").write("- DF98 x\n")
-    j = {"output": "fact", "write": [], "role": "knowledge", "kind": "fact",
-         "fields": {"item": "run_b", "note": "bs_optimizer/active/gates/notes/T_knowledge.md"}}
-    ok_fact = not F.validate(j, "FACT: DF98 | run_b", r)
-    no_file = bool(F.validate(j, "FACT: DF97 | run_b", r))
-    old_form = bool(F.validate(j, "F1: something", r))
-    no_note = bool(F.validate(j, "NOT-A-RESULT: run_b | smoke test", r))
-    open(os.path.join(r, "bs_optimizer/active/gates/notes/T_knowledge.md"), "w").write("NOT-A-RESULT: run_b | smoke test\n")
-    in_note = not F.validate(j, "NOT-A-RESULT: run_b | smoke test", r)
-    ok = ok_fact and no_file and old_form and no_note and in_note
-    return ok, "FACT line checked against facts/ and INDEX; NOT-A-RESULT must be in the note (%s)" % [ok_fact, no_file, old_form, no_note, in_note]
+    open(os.path.join(r, "bs_optimizer/x.txt"), "w").write("v 1\n")
+    v = [{"name": "v", "value": 1, "source": "bs_optimizer/x.txt:1"}]
+    j = _fact_job("run_b")
+    ok_fact = not F.validate(j, _blk({"item": "run_b", "outcome": "fact", "facts": [{"id": "DF98", "values": v}]}), r)
+    no_file = bool(F.validate(j, _blk({"item": "run_b", "outcome": "fact", "facts": [{"id": "DF97", "values": v}]}), r))
+    old_form = bool(F.validate(j, "FACT: DF98 | run_b", r))
+    no_reason = bool(F.validate(j, _blk({"item": "run_b", "outcome": "not_a_result"}), r))
+    with_reason = not F.validate(j, _blk({"item": "run_b", "outcome": "not_a_result", "reason": "smoke test"}), r)
+    ok = ok_fact and no_file and old_form and no_reason and with_reason
+    return ok, "fact record: fact files exist, the old reply line is refused, not_a_result needs a reason (%s)" % [ok_fact, no_file, old_form, no_reason, with_reason]
 
 
 def p_paths():
@@ -379,9 +387,12 @@ def p_debt_callers():
     co = open(os.path.join(NODE, "commit_own.sh")).read()
     ar = open(os.path.join(NODE, "after_run.sh")).read()
     sd = open(os.path.join(HERE, "swarmd.py")).read()
-    # 2026-12-13 (owner: "get rid of this now"): debt_check.py is no longer run by commits or the dispatcher cycle.
-    ok = "debt_run.sh" in ar and "debt_after_commit;" not in co and "debt_caller()" not in sd
-    return ok, "debt_check.py runs only at run end (after_run); not per commit, not per cycle"
+    dr = open(os.path.join(HERE, "swdebt.py")).read()
+    # 2026-12-13 (owner: "we can have a variable based debt check ... Just use variables"): the text debt_check.py is run
+    # by nothing; debt is read every cycle from record fields (swdebt.drec -> runrec.rows).
+    ok = "debt_run.sh\" \"after_run" not in ar and "nohup \"$HERE/debt_run.sh\"" not in ar and "debt_after_commit;" not in co \
+        and "debt_caller()" not in sd and "drec" in dr
+    return ok, "the text debt_check.py runs nowhere; debt comes from record fields each cycle"
 
 
 def p_sign_fl36():

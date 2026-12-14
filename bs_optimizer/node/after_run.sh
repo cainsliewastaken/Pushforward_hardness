@@ -57,13 +57,7 @@ PY
 )
   echo "$(date -Is) $G $L ${INFO:-exit=? result=no}" >> "$N/finished.txt"
   echo "finished.txt: $G $L ${INFO:-exit=? result=no}"
-  # r3b (owner 2026-12-01: "All debt is to be removed the second it is detected"): debt_check at every run end, through
-  # debt_run.sh (hard timeout; "DEBT_CHECK DID NOT RUN: <reason>" / "DEBT_CHECK SLOW <s>" in this log, in
-  # $N/debt_status.txt and $N/DEBT_CHECK_FAILURES.log). In the background, so a slow or hung check never holds the lane.
-  if [ -x "$HERE/debt_run.sh" ]; then
-    DEBT_RUN_NODE="$N" nohup "$HERE/debt_run.sh" "after_run:$G:$L" >> "$LOG" 2>&1 < /dev/null &
-  else
-    echo "DEBT_CHECK DID NOT RUN: node/debt_run.sh missing or not executable (after_run $G $L)" | tee -a "$N/DEBT_CHECK_FAILURES.log"
-  fi
+  # 2026-12-13: the text-scanning debt_check no longer runs at run end.  Debt after a run is the dispatcher's: the run's
+  # score and fact jobs return records, and node/swarm/runrec.py reads the debt from their fields every cycle.
 } >> "$LOG" 2>&1
 exit 0

@@ -574,6 +574,11 @@ def reap(job, others_write):
         _restore_writes(job)
         return finish(job, "bad_form", "commit refused: " + c, cost, [c])
     route(job, text)
+    if job["kind"] in ("score_judgement", "fact"):
+        # 2026-12-13 (owner: misses and unexplained differences become new tasks; debt read from variables): the
+        # record block's fields are written as a record, and each miss / contradiction / uncovered difference opens a task.
+        import runrec
+        runrec.commit(runrec.apply(job, text), "records: %s %s (swarm job %s)" % (job["kind"], job["fields"].get("run") or job["fields"].get("item"), job["id"]))
     try:
         import sources
         sources.on_end(job, text)

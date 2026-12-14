@@ -156,6 +156,12 @@ def src_debt(s, seen):
             if not m or m.group(2) == "BACKLOG" or m.group(1) != role:
                 continue
             did = m.group(2)
+            if did.startswith("REC-"):
+                import runrec
+                rj = runrec.job_for_debt(did)
+                if rj is not None and rj["source"] not in seen:
+                    _enq(rj)
+                continue
             if OWNER_ONLY_DEBT.match(did):
                 C.owner_item("debt", "DEBT %s: %s | %s" % (role, did, m.group(3)[:200]), "debt:" + did)
                 continue
@@ -436,7 +442,15 @@ def src_propose(s, seen):
 
 
 def on_end(job, text):
-    """Called by the dispatcher after a job ended ok (propose_next outcome; index_row description)."""
+    """Called by the dispatcher after a job ended ok (propose_next outcome; index_row description; a record task's draft)."""
+    if job["kind"] == "draft" and (job.get("source") or "").startswith("records:task:"):
+        import runrec
+        tp = runrec.rdir("tasks", job["task"] + ".json")
+        t = C.read_json(tp, None)
+        if t and t.get("state") == "proposed":
+            t.update(state="drafted", next="audit of %s" % job["write"][0], drafted=C.iso(), draft_job=job["id"])
+            runrec._write("%s/tasks/%s.json" % (runrec.REC_DIR, t["id"]), t)
+            runrec.commit([tp.split(C.repo() + "/", 1)[1]], "records: task %s drafted (job %s)" % (t["id"], job["id"]))
     if job["kind"] == "propose_next":
         s = state()
         ps = s.setdefault("propose", {})

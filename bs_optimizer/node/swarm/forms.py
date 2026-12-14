@@ -178,35 +178,10 @@ def _names(text, ident):
 
 
 def f_fact(job, text, repo, items):
-    """The reply is 'FACT: <ID> | <item>' per fact written (knowledge/facts/<ID>.md exists, names the item, and has its
-    INDEX.md line), or the NOT-NEW / NOT-A-RESULT line for the item, which must also stand at column 0 in the job's
-    knowledge note when it has one (the gate reads the note, not the reply)."""
-    p = check_src(_strip(text), repo)
-    item = job["fields"].get("item", "")
-    note = job["fields"].get("note", "-")
-    facts = FACT_RE.findall(text)
-    answered = [m.group(1) for m in KANSWER_RE.finditer(text)]
-    if not facts and item not in answered:
-        p.append("fact needs 'FACT: <ID> | %s' per fact written, or 'NOT-NEW: %s | <reason>' / 'NOT-A-RESULT: %s | <reason>'"
-                 % (item, item, item))
-    kd = os.path.join(repo, "bs_optimizer/knowledge")
-    idx = open(os.path.join(kd, "INDEX.md")).read() if os.path.exists(os.path.join(kd, "INDEX.md")) else ""
-    for fid, lab in facts:
-        fp = os.path.join(kd, "facts", fid + ".md")
-        if lab != item:
-            p.append("FACT %s names %s, not the job's item %s" % (fid, lab, item))
-        if not os.path.exists(fp):
-            p.append("FACT %s: knowledge/facts/%s.md not written" % (fid, fid))
-            continue
-        if not _names(open(fp).read(), item):
-            p.append("knowledge/facts/%s.md does not name %s" % (fid, item))
-        if not _names(idx, fid):
-            p.append("knowledge/INDEX.md has no line for %s" % fid)
-    if item in answered and not facts and note not in ("-", "", None):
-        np = os.path.join(repo, note)
-        if not os.path.exists(np) or item not in [m.group(1) for m in KANSWER_RE.finditer(open(np).read())]:
-            p.append("the NOT-NEW / NOT-A-RESULT line for %s is not at column 0 in %s" % (item, note))
-    return p + lint_notes(job, repo)
+    """Checked by the record block's fields (runrec.validate_fact): outcome, facts with sourced values and their
+    knowledge/facts/<ID>.md files, differences with their cover, closed items (2026-12-13: no reply-text patterns)."""
+    import runrec
+    return runrec.validate(job, text) + lint_notes(job, repo)
 
 
 def f_audit(job, text, repo, items):
@@ -307,9 +282,8 @@ def f_consolidate(job, text, repo, items):
 
 
 def f_score(job, text, repo, items):
-    if not re.search(r"^SCORED: \S+ \|", text, re.M):
-        return ["score needs SCORED: lines"]
-    return []
+    import runrec
+    return runrec.validate(job, text)
 
 
 def f_code_dir(job, text, repo, items):
