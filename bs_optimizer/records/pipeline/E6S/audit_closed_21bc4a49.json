@@ -1,0 +1,26 @@
+{
+ "task": "E6S",
+ "contract_md5": "21bc4a493a23891e2fa4fa5b3bc25ada",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:17",
+   "problem": "'any CE value of r ... are not measured' is too broad. E6-model-inferred values of r at CE exist (DF43: fresh-law r about 12 at theta_500; P7_theory.md: about 1.9 from the seen-batch fit). They are not Proposition 5.10's trace form and are at other states, so nothing is reused. Say 'no CE value of r in the trace form'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:80",
+   "problem": "Lookups omits DF38 row 7 (the record of this gap) and theory/inbox/D4.u1.md (unaudited: V/g^2 = 29, 24, 24, 22 at four CE states of published SOAP, the spread of the batch steps in the G metric over the mean step's energy). That is a partial reading with a different denominator, not a duplicate. Cite it and set it beside r in the knowledge fact.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:26",
+   "problem": "The states are on OH1 v4 design trajectories (arm 1 ppool, arm 2 const 0.1; DF3, DF4), not on a published SOAP trajectory. P-tilde and r depend on the trajectory, so the labels and the knowledge fact must say which.",
+   "must": false
+  }
+ ],
+ "job": "20261214-014539_E6S_audit_af41",
+ "head": "073c4c1",
+ "time": "2026-12-14T01:48:20",
+ "role": "closed"
+}
