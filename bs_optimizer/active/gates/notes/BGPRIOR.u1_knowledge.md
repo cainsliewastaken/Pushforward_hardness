@@ -39,3 +39,43 @@ QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u1.md | the BESTGAIN states hold step k
 QUOTE: bs_optimizer/active/inbox/2026-12-14_CR56.r1.md | BGPRIOR.u1 (theory/inbox/BGPRIOR.u1.md) asks the same why through the previous step's end slope
 ROW: FAIL
 VERDICT: BLOCK
+
+## Re-audit of the revision (dispatcher fork, job 20261214-062413_BGPRIOR.u1_audit_1b5c, HEAD c46e8854)
+
+CONTRACT: bs_optimizer/theory/inbox/BGPRIOR.u1.md md5 cce31e4340f71723efc4390de8672ee5
+DECISION: what made the sign of α (DF82): the previous step's scale (slope estimate, curvature estimate, order) or the direction G̃⁺m⁻ having moved away from the previous step
+
+### RULINGS (best_step/BEST_STEP.md)
+- §1 "No damping value, radius or fraction as an input ... no partial sum is a result." Obeyed: nothing is set; the order-1 terms are a stated truncation and the remainder is read.
+- §8 "Anything about more than one step or about the final loss." Obeyed: one previous step per state; no claim about training.
+
+### First item, R-H0b
+INDEX.md, ASSETS.md and SUMMARY.md read; DF82, records/facts/bgprior_align.json and the CR56.r1 contract at HEAD (md5 fbf9934ec6bfa63947e5b8cd4333b919) opened; newer design facts DF56-DF85 judged from their INDEX lines.
+- The measurement (S, H0, Q, H0x, Qx, the split of alpha) is not measured: no fact holds it. PASS.
+- Earlier M1 (cap): met. L19 cites the step records and L12 removes the cap from the decision.
+- Earlier M2 (products): the products, labels, paths and "made, because BESTGAIN holds step k only" are now listed. The sharing statement is false at HEAD (M1 below).
+
+R-H0b: FAIL (M1)
+
+### M1 (must): the shared replay described here does not exist
+L21 and L25 say CR56.r1 plans the same replay, reuses this task's states through a REUSE branch, and that cr56_replay is launched after bgpu1_replay and replays nothing. CR56.r1 was revised after this revision (c71f7f3a, 06:31, against 54ca2ebd, 06:23). It now runs cr56_trace, a full replay of the same two runs (per step theta_j, g_j, T_j, chi_j), has no run cr56_replay, and says no run is shared (its Method item 1). Fix (text only; no decision, method or run of this task changes): state that CR56.r1's cr56_trace replays the same two runs separately, and why its output does not serve this read (it records no xe, ye, lambda-hat, basis or u_taken at k-1); delete the REUSE, "one replay run" and cr56_replay sentences.
+
+### Row
+R-H0b+: PASS. eta -0.004 to 0.038 matches the BESTGAIN replay step records; alpha is checked against DF82 (BGPU1_ALPHA_REPRO_MAX); the sign convention matches DF82 L6.
+R-H2: PASS. The cap is called an estimate and the curvature terms a truncation.
+R-H11: PASS. L91 labels the fact 1 seed (5), CE, preliminary; DF82 and DF1 are labelled.
+R-H12: PASS with W1.
+R-H14: PASS. New task on DF82's open difference; no return move.
+R-H15: PASS. records/facts/bgprior_align.json difference 1; knowledge/SUMMARY.md has the bullet.
+R-S1: PASS with W2.
+R-S2: PASS. One previous step, CE, one seed; MSE, other seeds and end loss are not read (L91).
+
+### Non-blocking
+W1. Done means names output paths and md5s but not the code commit (R-H12).
+W2. The remainder term is still named R, the symbol for the region of convergence.
+W3. ASSETS.md line numbers: the five state files are L217-L221 (contract: L216-L220); bso_BGPRIOR/align/ is L281 (contract: L280, which is a planned BGKSTEP row).
+
+QUOTE: bs_optimizer/theory/inbox/BGPRIOR.u1.md | CR56.r1 reuses it by its own REUSE branch (SAVE OK for both arms), so `cr56_replay` is launched after `bgpu1_replay` and replays nothing.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_CR56.r1.md | BGPRIOR.u1's replay saves selected steps only and cannot serve this read, so no run is shared
+ROW: FAIL
+VERDICT: BLOCK
