@@ -1,0 +1,20 @@
+{
+ "range": "b39ff28177e5..3095a9140ca2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/q1r1u2u1_exch.py:38",
+   "problem": "A failed check goes through q1r1_parts.stop, which writes a results.json labelled task q1.r1 (empty states) into this task's output folder beside exch.json; the INVESTIGATE line and exit code are correct.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_q1r1u2u1.sh:27",
+   "problem": "The contract under theory/inbox is part of the start/end provenance comparison; if a merge moves it during the run, the run ends with PROVENANCE CHANGED (exit 5) and no OK marker.",
+   "must": false
+  }
+ ],
+ "job": "20261214-105922_NONE_bench_review_4a58",
+ "head": "3095a914",
+ "time": "2026-12-14T11:03:25",
+ "task": "NONE"
+}
