@@ -279,7 +279,6 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_P7i2/solve_k400_t3/` | ê(L, τ = 3e-7) for L = 0, 5, 10 | as above | p7i2_solve_k400_t3 | planned: `2026-12-14_P7i2.md` (P7i2; theory, scoring p7i2_solve_k400_t6: τ = 3e-7 cannot resolve ê(L) unless the τ = 1e-6 leg is admitted) |
 | `$SCRATCH/hn_logs/bso_D1/d1_scale_r27/` | table of η*_B, η*_m, η*_D, s_A, ρ̂₃₂ and cap-set flags; `tensors/d_m_<k>.pt` (per the code note) | CE, Muon lr_M 0.04, aux 0.16, seed 5, k = 100, 150, 300, 500, 540, 580 (reads the P6 states) | d1_scale_r27 | planned: D1 rev 2.7 |
 | `$SCRATCH/hn_logs/bso_D1/d1_ehat_r27/` | per-quarter c²_op for Muon and SOAP on block μ, Q_op, SE, CG residuals | CE; Muon at k = 150, 500; SOAP at θ_150, θ_500 (rate 0.025) | d1_ehat_r27 | planned: D1 rev 2.7 |
-| `$SCRATCH/hn_logs/bso_S5C/s5c_readout13_ce_s5/` | per-state table: ΔL_F and Δ₁ per candidate (S, D3, D4-A1, D4-A3, D6-a, D6-b) and per numerator half, SE, cap-set counts; reads the s5c_ce_s5 states; one stopped attempt kept as `.stopped1` | CE, seed 5, SOAP 0.025, k = 150, 300, 500, 550 | s5c_readout13_ce_s5 | planned: `2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md` (S5COMMON, approved) |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/ce_run/` | states at t = 10, 20, …, 100 per arm (θ, m⁻, SOAP basis, λ̂, ppool window, ĝ vector); per-step logs | CE, seed 5; arms A1 = OH1 v4 arm 2 (g 0.1), A2 = arm 1 (ppool), A3 greedy, A4 free-sign; 100 steps | bgkstep_ce_run | planned: `2026-12-01_1304_active-admin-am4_BGKSTEP-rev1.md` (BGKSTEP, pending audit) |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/ce_read/` | readout tables at t = 10…100 at the A1–A3 states | CE, seed 5; 8 batches 41000–41007, F 2048 seed 31021 | bgkstep_ce_read | planned: BGKSTEP rev 1 |
 | `$SCRATCH/hn_logs/bso_BGKSTEP/{bgkstep_mse_a3a,bgkstep_mse_a3b,bgkstep_mse_a4}/` | A3 states at t = 10…100 and per-step rows; A4 trajectory and per-step logs (conditional) | MSE, seed 5, 100 steps | bgkstep_mse_a3a, _a3b, _a4 | planned: BGKSTEP rev 6 |
@@ -358,3 +357,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_D4/own_mse_r1/` perseq_k{150,300,500,550}.pt, results.json, provenance.txt (+ node log `node/d4mse_own_s5.log`) | per-sequence F-loss arrays of A2, A3 at c* and at their own s_b (64 batches); per state the scales, r_lin at s_b, contrasts and rule lines; no parameter state, no step vectors (reads DF73's states and DF80's results.json) | MSE, seed 5, published SOAP 0.015, k = 150, 300, 500, 550 | d4mse_own_s5 | DF93 |
+
+## Our designs, fact DF98 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_S5C/s5c_readout15_ce_s5/out/` results.json, perseq_k{150,300,500,550}.pt (+ `../readout.log`, `../provenance_readout.txt`) | per state and candidate (S, D3-gD, D4-A1, D4-A3, D6-a, D6-b; numerator halves): per-sequence arrays on F, dL_F, order-1 prediction, SE, scales, ρ̂ records, cap-set counts, pair results; no parameter state (reads DF8's states) | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 | s5c_readout15_ce_s5 | DF98 |
