@@ -1,0 +1,31 @@
+{
+ "task": "q1.r1.u2.u2.u1",
+ "contract_md5": "b3af32b897638299848e9e8575ffc495",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:82",
+   "problem": "Every seed 6 number the reading rule subtracts from is in DF101, but DF101 is not cited; Facts used names only DF68 and DF99.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:36",
+   "problem": "'The residuals at iteration 64 are in ... no fact' holds for seed 7 only: DF92 states R = 2.972 at iteration 64 for seed 6, rate 0.025, call 22, and that the residual at 250 is not stable. Cite DF92.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:26",
+   "problem": "Delta_S(7) at calls 22 and 97 comes from DF99's three-decimal table; results.json gives -2.337 and -0.048, not -2.31 and -0.04. The stated gap changes are unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:40",
+   "problem": "'With only these changes' omits that q1r1u3_mem.py hard-codes DF68's seven states, YSEED=6 and its own carrier rule; this run needs ten states and the X_f rule.",
+   "must": false
+  }
+ ],
+ "job": "20261214-113804_q1.r1.u2.u2.u1_audit_27ea",
+ "head": "873c7031",
+ "time": "2026-12-14T11:53:19",
+ "role": "knowledge"
+}
