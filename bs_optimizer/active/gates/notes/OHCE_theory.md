@@ -243,3 +243,7 @@ FOLLOW-UP: FU-c4415e6e80 -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 ## Follow-up for FU-80c641a4bc (theory expert fork, job 20261213-182351_OHCE_followup_3677)
 The hit is the prose of the follow-up section for FU-1562099c2c, which quotes the estimator item's wording. The two readings it names (arm 2's own carried prior; the ppool arm's prior at the late CE state) are read by the live BGPRIOR contract, rev 5 (INDEX.md L227).
 FOLLOW-UP: FU-80c641a4bc -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up for FU-2b67ba9afd (theory expert fork, job 20261213-182821_OHCE_followup_cb2a)
+The hit is the prose of the follow-up section for FU-c4415e6e80, which quotes the CHARTER rule's name. The test it names (the prior m⁻ each arm carries, read at arm 2's own saved CE states k=60, 100) is read by the live BGPRIOR contract, rev 5 (INDEX.md L227).
+FOLLOW-UP: FU-2b67ba9afd -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
