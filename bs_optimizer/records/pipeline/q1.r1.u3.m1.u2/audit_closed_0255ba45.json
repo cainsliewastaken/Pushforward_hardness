@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u3.m1.u2",
+ "contract_md5": "0255ba4549a9879f5cf1ead79a6d9607",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u2.md:8",
+   "problem": "Calls 21-40 are a record only, but the failing-minus-fine gap in mean kappa is largest there (0.088, against 0.078, 0.032, 0.043 in the deciding windows), and DF112's delta_S is largest at call 37 (-0.152). The fact should give the 21-40 split beside the end state; if a different term carries it, leave that part open with a follow-up or a stated no-task line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u2.md:59",
+   "problem": "'Tried before: none' names nothing consulted. Name q1.r1.u3.m1.m1 (not yet run; rebuilds the same SOAP state from the same replays, so the two could share one rebuild) and OH2/OH3.",
+   "must": false
+  }
+ ],
+ "job": "20261214-125132_q1.r1.u3.m1.u2_audit_3530",
+ "head": "2c1bd338",
+ "time": "2026-12-14T13:07:36",
+ "role": "closed"
+}
