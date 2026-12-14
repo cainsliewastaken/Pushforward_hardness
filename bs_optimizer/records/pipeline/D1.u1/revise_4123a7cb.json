@@ -1,0 +1,73 @@
+{
+ "task": "D1.u1",
+ "contract": "bs_optimizer/theory/inbox/D1.u1.md",
+ "decision": {
+  "next": "Whether a further why on the self-memory ratio studies the step's direction. From saved output it does not: at pair 150 the cosine share of ln(b_Muon/b_SOAP) is -0.29, so the direction end state cannot occur, and neither 'length' nor 'mixed' opens a direction why.",
+  "precision": "Whether Muon's cosine share is above one half at one of the three required pairs; it is -0.29 at pair 150 (1 seed, preliminary).",
+  "effort": "small",
+  "effort_why": "Arithmetic on saved tensors and results files; no GPU and no run.",
+  "at": 6
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF110.md:18",
+    "bs_optimizer/knowledge/facts/DF110.md:23",
+    "bs_optimizer/knowledge/facts/DF10.md:20",
+    "bs_optimizer/knowledge/facts/DF81.md:10",
+    "bs_optimizer/knowledge/facts/DF70.md:36",
+    "bs_optimizer/knowledge/facts/DF104.md:4"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:39"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_Tb/ce/s150/tensors/g_D.pt",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/D1.u1.md:63"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/D1.u1.md:17"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/theory/inbox/D1.u1.md:7"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/D1.u1.md:15"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/theory/inbox/D1.u1.md:7"
+  },
+  {
+   "finding": "knowledge.3",
+   "fixed": "bs_optimizer/theory/inbox/D1.u1.md:60"
+  }
+ ],
+ "job": "20261214-125840_D1.u1_revise_cebd",
+ "head": "d26ba811",
+ "time": "2026-12-14T13:11:08",
+ "role": "theory"
+}
