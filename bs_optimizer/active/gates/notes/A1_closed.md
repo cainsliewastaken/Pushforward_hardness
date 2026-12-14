@@ -63,3 +63,30 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | Its all-in cost (root-test c
 VERDICT: PASS
 R-H0c: not_tried
 ROW: PASS
+
+## Audit of rev 3, no further run (dispatcher fork of the closed expert, job 20261214-051731_A1_audit_28c5)
+Contract: bs_optimizer/active/inbox/2026-12-14_A1.md, contract_md5 5954e1ad3bd1bcb35bdbb7b427d6f47f (md5sum checked), HEAD bb162fa9. Read: the whole contract; the rev 2 section above (md5 of the file at 2bfd2778 is d6f66d6b3c855a67262750e2ee13a0d4, and def5198f removes no line of it); $SCRATCH/hn_logs/node/mop_ce.log (lines 3, 11, 31-36, 250-274; md5 as stated, as is results.json's), mop_smoke_cpu.log and .done; node/done.txt L228, L249; records/scores/mop_ce.json; records/facts/mop_ce.json; knowledge/facts/DF78.md; active/gates/notes/A1_theory.md L90-L98. No signature line: the verdict goes in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md, the ones the contract touches)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §1: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: rev 3 adds no arm and no claim beyond one step; it restates the pre-registered outcome of one run, labelled preliminary.
+
+### First item, R-H0c: not tried (PASS)
+- Unchanged from rev 2. No closed or held entry asked the question; the run that answers it is this contract's own. Rev 3 asks for no run and no smoke rerun, so nothing is repeated.
+- No move to closed/: A1 keeps the reference fraction, the order part, more states, seeds, MSE and the corner-c redo (R-H9 N/A; R-H14 PASS: a new result and a new contract version).
+
+### Row
+R-H0p PASS (outcome (B) selects no class and rejects none; CG-64's value is called the iterate's). R-H1, R-H3, R-H4 unchanged from rev 2. R-H5 PASS (no_run points at the saved log of the run; its pass markers, mop.py md5, the four MOP_ keys and the class verdicts at L250-L264 agree with rev 3). R-H11 PASS (1 seed, 4 states, preliminary). The departure from the run plan (MOP SMOKE OK not printed) is stated.
+- Follow-up: the result's two open whys are opened as A1.u1 (CG-64's gain: operator or iterate) and A1.u2 (diagonal and Kronecker below identity) in records/facts/mop_ce.json.
+
+### Notes (wording; none blocks)
+- N1: CG-4 and CG-16 are also labelled "solve not converged" (log L258, L260; relative residual above 1 at k = 4, 16, 64, DF78), not CG-64 alone; "CG-4 ... below SOAP per step as built" is that iterate's value and rejects no CG operator class.
+- N2: "its knowledge fact is still to be written" was true when rev 3 was committed; DF78 has since been made (5f034772).
+
+DECISION: whether DERIV's next design piece is an operator piece (which class) or a memory or scale piece
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | a rerun of a code check for a run that has finished changes no decision
+VERDICT: PASS (N1, N2 wording)
+R-H0c: not_tried
+ROW: PASS
