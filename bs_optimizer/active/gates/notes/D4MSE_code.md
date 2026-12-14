@@ -69,3 +69,22 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | "h decides" a late state 
 - Installing this file changes bench/d4_onestep.py from 70ce0ef1 to cbef2c26. D4.m1's code signature was given on 70ce0ef1 and node/done.txt has no d4m1 run, so D4.m1's run needs its code md5 bound again after this install (the contract's Code section expects the shared file; the CE and D4.m1 smokes pass on the new file).
 
 CODE: PASS
+
+## Re-sign of D4MSE after the install of D4.m1.u1 (dispatcher fork of the code expert, job 20261214-031408_D4MSE_followup_eeb9, HEAD 0b8da0e)
+
+bench/d4_onestep.py is now md5 3e6387fdab71a1b1bbb29eca1f4765ab (install 0d51f1a); D4MSE installed cbef2c26bb5260d42c81ce0ca7a57f50 (56ac610). run_d4mse.sh ec0e15e0097b9c2ecb32247cc6f252c5 and smoke_d4mse.sh 514bd1bec5929baa077029a2e255cc20 are unchanged and pin no md5 of d4_onestep.py.
+
+QUOTE: bs_optimizer/theory/inbox/D4.m1.u1.md | (ii) the product of the factors equals g_u° to 1e-9 relative
+
+### What changed, and the signed runs
+- Diff cbef2c26 -> 3e6387fd: a docstring paragraph (L136-L140) and additions inside the `if DUMP:` block of one_state (L1425-L1438). No line outside them.
+- d4mse_repro_s5: stage repro, YD4DUMP unset; the block is not reached. Same path as before.
+- d4mse_onestep_s5: YD4DUMP=1, so the block runs. It forms h_c (h_term at c), xAxt, e_b, u_b and adds them, with arrays the run already holds, to gain_k<k>.pt. Every name it reads is bound at one_state's top level (no branch, no MSE/CE condition); it rebinds none; no product with J or G; the readings, rule, log values and results.json fields are computed from the same arrays as before. Two things differ: gain_k<k>.pt has more keys, so its md5 (recorded in gain_dump) differs. Extra memory is one parameter-sized difference per tensor at a time.
+- The new keys are D4.m1.u1's; no D4MSE reading or PREDICT key reads the gain file.
+- Run: the installed smoke_d4mse.sh on the installed files (login05, CPU, HEAD 0b8da0e, the D4MSE files are HEAD's): SMOKE OK, every check met, including dense checks on squared error with YD4DUMP=1 and the saved gain arrays. Log $SCRATCH/hn_logs/held/D4MSE/smoke_stdout_resign_eeb9.txt; outputs held/D4MSE/smoke/run_20261214_031648_59645.
+
+### For the coordinator (not a finding against D4MSE)
+- The RESIGN line below has no reader: the only RESIGN string under node/ and bench/ is the job text in node/swarm/pipeline.py (resign_others). The task record swarm/tasks/D4MSE.json still has installed_files d4_onestep.py = cbef2c26, and run_gate (pipeline.py, "installed file %s changed since install") will refuse d4mse_repro_s5 and d4mse_onestep_s5.
+
+FOLLOW-UP: D4MSE-resign -> answered: bs_optimizer/active/gates/notes/D4MSE_code.md
+RESIGN: PASS 3e6387fdab71a1b1bbb29eca1f4765ab
