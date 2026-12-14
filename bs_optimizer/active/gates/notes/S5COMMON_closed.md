@@ -202,3 +202,35 @@ ROW: BLOCK
 VERDICT: BLOCK
 QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | This file is the contract. What is named "unchanged" below is read in rev 1.4; everything changed is written here.
 QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | BESTGAIN read it on OH1 v4 states, not on these; its CE per-step best g is censored at 1, so a better gain is not excluded
+
+## Rev 1.5 revised (closed row, delta round with whole-contract premise check), 2026-12-14, contract md5 ac4fb739435108c3d5916181102ae291 (closed expert fork, job 20261214-030734_S5COMMON_audit_c3aa, HEAD 8524404)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md md5 ac4fb739435108c3d5916181102ae291
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms at 15% precision
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L21: - No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result.
+- L191: - Anything about more than one step or about the final loss.
+Obeyed: caps are labelled root-test estimates with the labelled 0.999 guard (contract L23); Δ₁ stays beside the real-loss ΔL_F; every row is one step, not training per flop (L56).
+
+Diff from the version audited above (d5fd9c9c, commit 97834e6 to 8ef4184): L17 (the readout13 statement), the new Lookups section (L58-L65), and the CHANGES line. No method, arm, cap, cost, prediction or reading rule changed.
+
+First item, R-H0c: NOT_DONE_BEFORE. closed/INDEX.md and closed/SUMMARY.md read whole at HEAD: no closed, held or retired line ran a per-flop pair test on common states. s5c_readout13_ce_s5 measured nothing (done.txt L203/L204 exit=6; S5COMMON_theory.md L233, L284), so the readout is not a repeat; the replay states are reused, not rerun (the four state files are on disk).
+
+R-H0p (whole contract): PASS for this row, as in the section above. No theory object is made an option; S is a reference point; an unsettled pair is recorded unsettled and drops no candidate.
+R-H9: PASS. Nothing is closed; D4 is unranked, not dropped.
+R-H14: PASS. No state move; loop no (L65).
+R-H5: PASS. My block on d5fd9c9c is met: the Lookups section is present (L58-L65) with theory relied on, facts used (DF63, DF64, DF67 added), assets reused and produced, closed lines consulted with what differs, and movement history. ASSETS.md L60 and L205-L208 and closed/INDEX.md L16, L19, L20, L22, L29 hold what is cited.
+R-H1: PASS. Candidates and caps unchanged since d5fd9c9c.
+R-H3: PASS. K named (24; 32 as record).
+R-H4: PASS. S is published SOAP; states trained at rate 0.025.
+R-H11: PASS. L56 carries 1 seed, CE only, single problem, 4 states, one step, preliminary.
+
+WORDING (never block)
+- W11: finding 2 of the section above still stands. L12's D6 label says "a better gain is not excluded", while on these four states DF67 reads the best uniform order-1 gain above the one-block pooled gain at every state (oracle; a different pooled estimator from D6's ppool). DF67 and DF63 are now in Lookups; cite them in the label, so a pair settled against a D6 arm is read as a statement at that gain.
+- W12: "Tried before" (L64) names closed lines only. A1 stage 3 / F20 (stand-in corners) and the D3 run and D6 TEST, which rev 1.4 listed, are not named as tried-before (DF6, DF10 and F20 appear as facts only).
+
+ROW: PASS
+VERDICT: PASS
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | None ran this pair test. What differs: independent numerator and one cap rule for the ranked three.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | one run attempted (s5c_readout13_ce_s5, nothing measured). Stuck loop: no.
