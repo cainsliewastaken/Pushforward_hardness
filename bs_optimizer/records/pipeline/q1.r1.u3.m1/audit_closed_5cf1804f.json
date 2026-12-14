@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u3.m1",
+ "contract_md5": "5cf1804f00ef3cb7f7b991d2615e9f38",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:44",
+   "problem": "delta_L is computable from A2's recorded dnorm (disclosed), so the two delta_L PREDICT lines are not an out-of-sample test when scored.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:8",
+   "problem": "End state (d) can occur with the gap held by several factors each below delta_D/2; at scoring it needs its own follow-up, as (c) does.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:39",
+   "problem": "Verification 3's L*S*Z*W = D-bar holds by the definition of W; the checks with content are Verifications 2 and 4 and S in (0, 1].",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-105638_q1.r1.u3.m1_audit_6f31",
+ "head": "3ed6ae0a",
+ "time": "2026-12-14T11:00:34",
+ "role": "closed"
+}
