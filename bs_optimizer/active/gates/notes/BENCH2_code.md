@@ -84,3 +84,39 @@ Should: S1 above (refuse B2_DEBUG under GATE/RUNQ_LOCK); the TIMING "+" sign.
 
 CODE: FAIL
 Sign after install (USES line, RUN lines, bench_tree), once P1 is staged and delta-checked.
+
+## Delta audit, code_v3 (code fork, job 20261213-210718_BENCH2_followup_cd14, HEAD e36690b)
+Copied from bs_optimizer/active/inbox/2026-12-13_2106_propose-next_code.md, section "Follow-up: delta review done", by job 20261213-210936_BENCH2_followup_a986. md5sum -c MD5SUMS rerun at HEAD 2bcb7f7 (all OK); the review itself was not redone.
+
+This fork did not write code_v3. No GPU, no install, no staged file changed; no SIGN. Folder:
+$SCRATCH/hn_logs/held/BENCH2/code_v3/.
+
+Delta verdict on code_v2 -> code_v3: PASS (P1, S1 and the TIMING "+" are fixed; no required fix).
+
+Checked: `md5sum -c MD5SUMS` all OK; check_repro_b2.sh 8b4c934591e17cc3eba6504dd8213d09, sweepB2.sh
+8084c13957e8ec94f6329bc32e5a22a1; bench2.py and sweepB2_pool.py identical to code_v2; `bash -n` on both scripts OK;
+both diffs read in full; smoke2/run_smokes.sh and run_smokes.out read.
+
+- P1: fixed. Check mode, before any run or directory creation (check_repro_b2.sh L73-L86), requires a one-line pin,
+  matching class and classmap, the label, a regular non-link log at log=, its md5 = log_md5=, exactly one END line equal
+  to the pin value, and the exact PIN SET line in the pin step's provenance.txt. The pin line and pin md5 are printed
+  (L75) and written to provenance (L96); REPRO OK carries the UUID and pin md5 (L125). The pin line has gpu_uuid (L115)
+  and the pin step is labelled self-pinned (L118). Smokes 6g, 6h, 6i, 6j refuse as intended (6g: 0 runs made); 6k passes.
+- S1: fixed. B2_DEBUG under GATE or RUNQ_LOCK aborts in both scripts before any write (check_repro_b2.sh L46, sweepB2.sh
+  debug branch); smokes 6l, 6m rc 2.
+- TIMING "+": fixed (smoke2/timing_dyn.out: "+0.0028 F/step").
+- Pool: the first smoke attempt ended rc 4 (run_smokes.out 8c, 8d; TRACE §7.8: bench commits during the run); the rerun
+  pool_rerun_L1.out and L3.out show REPRO OK and SWEEP DONE, and stopmark_check.py on those, the rerun pin log and the
+  timing log finds 0 stop-marker lines.
+
+Non-blocking:
+- N1: the check binds value, log md5, class and classmap, not host, date, md5_bench2 or gpu_uuid (smoke 6g2). An edit of
+  pin, pin-step log and provenance together passes the script. The pin step's RUNS row should record the pin md5 so a
+  later check's printed md5 can be compared with it.
+- N2: gpu_uuid is recorded, not compared; with a non-numeric CUDA_VISIBLE_DEVICES it is the first GPU listed (L65).
+
+Not checked: a real GPU UUID or A100 pin, repro_ok.sh and the clean-tree refusal (no GPU); the fit with the bench and
+gate at HEAD (the four scripts are not installed in bs_optimizer/bench/; repro_ok.sh is). BENCH2 stays blocked on the
+rate grids and B2_CLASSMAP (ASSIGNMENTS E4). The signature is due after install, as the earlier audits say.
+
+CODE: PASS
