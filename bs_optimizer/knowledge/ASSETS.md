@@ -102,9 +102,9 @@ No saved weights or optimizer states (θ_k files) are recorded in the Adam and M
 | grid_ce s5 (BESTGAIN; path not stated) | J̄(g) means only (per-batch J table not saved) | CE, seed 5 | BESTGAIN grid | DF38 (entry 4) |
 | saved F20 θ_150 tensors (path not stated here) | weights at state 150, proposed input for E9 spot-check | CE, seed 5, rate 0.025, k = 150 | F20 | DF38 (entry 6) |
 
-## Our designs, facts DF39–DF54
+## Our designs, facts DF39–DF55
 
-No fact in DF39–DF54 saves a parameter state (θ_k) or an optimizer state. The reusable outputs they record are result files, readings and scripts:
+No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The reusable outputs they record are result files, readings and scripts:
 
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
@@ -128,6 +128,7 @@ No fact in DF39–DF54 saves a parameter state (θ_k) or an optimizer state. The
 | `bs_optimizer/closed/logs/soapT_transport_test.log` | logged gain at 10/50/100% for the soapT arms (also cited by DF51) | as above | bso_soapT_* | DF53 |
 | `$SCRATCH/hn_logs/bso_slurm/` (per-arm json and logs) | json `res[0].end`, `hl` (held-out, flops per evaluation), logged gain; used for @F0 | CE (arm 20 MSE), seed 5, 600 steps | bso_slurm arm0–16, 19, 20 | DF54 |
 | `closed/C1_bench_snapshot/bso.py` | code snapshot of the earlier login-node start (not shown to be the code that ran) | — | — | DF54 |
+| `$SCRATCH/hn_logs/bso_OH1_v3_T6/` (t6.log, t6.json, info.txt) and `$SCRATCH/hn_logs/node/OH1_T6.log` | timing and finiteness check of three OH1-r3 arms (gain = pi1): F/step, end/floor at k = 100, pi1 mean χ̂ and η at 10 checkpoints; no saved state named in the fact | CE, seed 5, 100 steps | OH1_T6 | DF55 |
 
 ## State files on disk: what each one holds (read from the files themselves)
 
