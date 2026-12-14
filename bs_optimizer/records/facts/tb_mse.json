@@ -1,0 +1,117 @@
+{
+ "item": "tb_mse",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF71",
+   "values": [
+    {
+     "name": "dec_d_s1_k150",
+     "value": "2.129844e-01",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:66"
+    },
+    {
+     "name": "share_a_k150",
+     "value": "1.6151",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:66"
+    },
+    {
+     "name": "s_line_d_k150",
+     "value": "0.4808",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:69"
+    },
+    {
+     "name": "s_line_dmu_k150",
+     "value": "1.656",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:70"
+    },
+    {
+     "name": "s_line_da_k150",
+     "value": "0.6077",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:71"
+    },
+    {
+     "name": "dec_d_s1_k500",
+     "value": "1.415395e-02",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:79"
+    },
+    {
+     "name": "share_a_k500",
+     "value": "1.3444",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:79"
+    },
+    {
+     "name": "s_line_d_k500",
+     "value": "0.5014",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:82"
+    },
+    {
+     "name": "s_line_dmu_k500",
+     "value": "1.391",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:83"
+    },
+    {
+     "name": "s_line_da_k500",
+     "value": "0.6899",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:84"
+    },
+    {
+     "name": "fraction_mu_k500",
+     "value": "0.0939",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:87"
+    },
+    {
+     "name": "fraction_a_k500",
+     "value": "0.1103",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_mse.log:88"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why is Muon's s = 1 step on MSE longer than the line optimum of the whole step and of its aux part but shorter than that of its Muon part, at states 150 and 500?",
+   "cover": "full",
+   "task": "Tb.u1",
+   "uncovered": ""
+  },
+  {
+   "question": "Why are the two groups' parts not additive at s = 1 (interaction/dec(d) -2.4890 and -2.2056), so that each part alone lowers the loss more than the whole step?",
+   "cover": "full",
+   "task": "Tb.u1",
+   "uncovered": ""
+  },
+  {
+   "question": "Why does each part of Muon's step keep only about 0.1 of its restricted order-1 ray's decrease at MSE state 500, with rays converged and not cap-set (information against operator)?",
+   "cover": "full",
+   "task": "Tb.m1",
+   "uncovered": ""
+  },
+  {
+   "question": "Why do the block-restricted order-1 rays converge by 250 iterations on MSE and not on CE?",
+   "cover": "full",
+   "task": "Tb.u2",
+   "uncovered": ""
+  },
+  {
+   "question": "Why is s_line(d_a) inside [0.5, 2] at both MSE states (0.6077, 0.6899) but 0.3625 at CE state 150?",
+   "cover": "full",
+   "task": "Tb.u1",
+   "uncovered": ""
+  },
+  {
+   "question": "Why does published SOAP's MSE step have s_line 1.1-2.2 at steps 125-185 (rate 0.01, F3) while tuned Muon's whole step at state 150 has 0.4808 (1 seed each; other trajectories and line definitions, not like for like)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "the MSE side of SOAP against Muon; Tb.u3 and Tb.u5 read CE only",
+   "opened": "Tb.u7"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-034451_Tb_fact_d6e7",
+ "head": "36bdefd",
+ "time": "2026-12-14T03:51:41",
+ "task": "Tb"
+}
