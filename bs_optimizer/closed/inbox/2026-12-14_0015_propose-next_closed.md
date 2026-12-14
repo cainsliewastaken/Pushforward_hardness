@@ -19,3 +19,8 @@ Next decision: every R-H0c check, which reads `closed/INDEX.md` whole, on whethe
 4. Revive column of OH2, OH3, OH5, OH1v5, P7 and A1-T-rootlin: the hold condition in the task record. OH4's line is already restated (0902e38); its record trigger is in the code role's A1-hold request.
 
 `closed/SUMMARY.md` and the C11 line are left to the closed job already asked for (`closed-pages-2026-12-13`, C11 follow-up). Held job 9774 is superseded by this one.
+
+## Follow-up (job 20261214-001730_NONE_followup_f018, HEAD 5cd2119)
+The edit is queued from this proposal's request as job `20261214-001730_OH1_followup_b200` (writes `closed/INDEX.md` only; running when this line was written). No second edit is made here. Checked: the task records agree with items 1–4 above on each state and hold. `closed/INDEX.md` is unchanged at this HEAD, so the gap stays open until that job's commit.
+
+FOLLOW-UP: NONE -> declined: no separate action; the index edit is job 20261214-001730_OH1_followup_b200
