@@ -1,0 +1,36 @@
+{
+ "task": "BGPRIOR.u2",
+ "contract_md5": "cdbc12613fcd44261888fa627ec9aae6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:13",
+   "problem": "The decision has no rule for two squared-error states that name different terms, or for 'several'. K can occur only at k=100, so a split is likely. State how the two states combine.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:44",
+   "problem": "X/S > 1/2 is read from point values although read_state already returns H0_se and Q_se. Print them with a paired SE for R and read 'several' within 2 SE of 1/2. Label N and C as one 32-sequence draw per state.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:93",
+   "problem": "The reason given for reading no A3 scale trigger is wrong: at uncapped steps the sign of S is O4's scale short of or past F's line minimum. Saved output gives 1 uncapped MSE state short and 3 CE states past, so TRIGGERS_2026-12-01 section 4(b) is not met; the fact should record that count.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:75",
+   "problem": "Runs and cost gives wall minutes but no flops (R-H8).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u2.md:53",
+   "problem": "The comparison 'owed by BGPRIOR.u1's closure' is not in BGPRIOR.u1's signed contract. The fact should write it as an OWED line.",
+   "must": false
+  }
+ ],
+ "job": "20261214-111112_BGPRIOR.u2_audit_d7e5",
+ "head": "8422e1ed",
+ "time": "2026-12-14T11:15:41",
+ "role": "active"
+}
