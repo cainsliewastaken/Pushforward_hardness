@@ -1,0 +1,57 @@
+{
+ "item": "tb_u2_mse64",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF90",
+   "values": [
+    {
+     "name": "rho50_mu_mse_k250",
+     "value": "3.395e-03",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse64.log:15"
+    },
+    {
+     "name": "rho50_a_mse_k250",
+     "value": "3.729e-03",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse64.log:22"
+    },
+    {
+     "name": "delta_mu_mse_k1000",
+     "value": "7.157058",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse64.log:17"
+    },
+    {
+     "name": "delta_a_mse_k1000",
+     "value": "4.730295",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_mse64.log:24"
+    },
+    {
+     "name": "q_mu_64",
+     "value": "0.00832",
+     "source": "bs_optimizer/active/gates/notes/Tb.u2_theory.md:23"
+    },
+    {
+     "name": "q_a_64",
+     "value": "0.0159",
+     "source": "bs_optimizer/active/gates/notes/Tb.u2_theory.md:24"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why does the order-1 decrease of the block-restricted rays at Muon's state 150 sit at much smaller Ritz values on CE than on MSE (rho50 ratio 0.00832 for the Muon group, 0.0159 for the aux group at k = 250), with CE's CG still unconverged at 1000 iterations?",
+   "cover": "partial",
+   "task": "Tb.u2",
+   "uncovered": "What in the CE state (Jacobian, or where g lies) produces it, and whether the loss or the trajectory does: the two states differ in both. Tb.u2 measured the ratio and its one-factor arm on H came out mixed. The follow-up draft theory/inbox/Tb.u2.u1.md proposes no test and leaves the cause open, with revive triggers. 1 seed, one state per loss, N = 64 only.",
+   "opened": "Tb.u2.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-064800_Tb.u2_fact_b09c",
+ "head": "263cba94",
+ "time": "2026-12-14T07:05:36",
+ "task": "Tb.u2"
+}
