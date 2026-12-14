@@ -1,0 +1,22 @@
+{
+ "task": "D4MSE.m1",
+ "contract_md5": "9ad6de850aa8ac8ae1698893185e4ff1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.m1.md:40",
+   "problem": "The parent rule subtracted bias_jk from z' (z'_c); this rule names the SE proxy but not the bias term (parent values at most 17% of SE(z') at k=300, 500, 550). Print the reading with the c* bias_jk subtracted as well, and read a state where the two differ as indeterminate; do the same for the 1e-4 floor (THEORY section 8(d)).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.m1.md:59",
+   "problem": "The outcome record should say that A3s carries the gains solved for c*, not the weighted target at its own scale (Theorem 4.9(5): gain proportional to 1/c), and that the weighted gain is a labelled design choice, not the theory's step.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-054559_D4MSE.m1_audit_5a14",
+ "head": "b8c110a1",
+ "time": "2026-12-14T05:51:50",
+ "role": "theory"
+}
