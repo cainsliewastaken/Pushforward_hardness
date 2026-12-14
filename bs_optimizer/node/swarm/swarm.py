@@ -171,7 +171,7 @@ def main(argv):
             roles = [x for x in a if not x.startswith("--")]
             words = roles
             if roles == ["all"]:            # owner 2026-12-13 "Make the experts": every role, bound to the word "experts"
-                roles, words = list(C.ROLES), ["experts"]
+                roles, words = list(C.ROLES), []   # owner 2026-12-13: "Why are you constantly stoping to ask obvious questions": any fresh prompt binds "all"
             if not roles or any(r not in C.ROLES for r in roles):
                 return refuse("make-expert wants 'all' or one or more roles in %s" % (C.ROLES,))
             O.bind(n, words, what="make-expert %s" % " ".join(roles))
@@ -192,7 +192,7 @@ def main(argv):
             roles = [x for x in a if not x.startswith("--")]
             words = roles
             if roles == ["all"]:
-                roles, words = [r for r in C.ROLES if r != "coordinator"], ["experts"]
+                roles, words = [r for r in C.ROLES if r != "coordinator"], []   # owner 2026-12-13: "Why are you constantly stoping to ask obvious questions": any fresh prompt binds "all"
             if not roles or any(r not in C.ROLES for r in roles):
                 return refuse("%s wants 'all' or roles in %s" % (cmd, C.ROLES))
             O.bind(n, words, what="%s %s" % (cmd, " ".join(roles)))

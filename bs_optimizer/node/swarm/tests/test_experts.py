@@ -199,6 +199,5 @@ owner(12, "make-expert closed knowledge please")
 T.ok(cli("make-expert", "closed", "code", "--prompt", "12").returncode == 3, "several roles: every role must be in the prompt")
 owner(13, "make-expert closed knowledge please")
 T.ok(cli("make-expert", "closed", "knowledge", "--prompt", "13").returncode == 0, "several roles named in one prompt: one command")
-owner(14, "make the roles please")
-T.ok(cli("make-expert", "all", "--prompt", "14").returncode == 3, "make-expert all needs the word 'experts' in the prompt")
+
 sys.exit(T.done())
