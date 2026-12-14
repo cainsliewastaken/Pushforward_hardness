@@ -1,0 +1,36 @@
+{
+ "task": "E6S",
+ "contract_md5": "21bc4a493a23891e2fa4fa5b3bc25ada",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:31",
+   "problem": "The integrity check recomputes nu from the saved xe, ye, but these are the xsep sequences (bestgain_save.py saves the last ys.draw before direction; oh1.py L956), not the training batch behind nu (oh1.py L915, pool[0][(k-1)*32:k*32]). It would stop all seven states with NU CHECK FAIL. Fix: redraw make_pool(600) under the save run's TF32 flags, take step k's rows and compute g as oh1.py does; the CPU smoke skips this check, labelled.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:53",
+   "problem": "Rule 3 reads s'/r0_M < 0.1 as licensing C/(1+r/K) at the oracle scale. The omitted factor is (1+s'/K), so the condition is s' << K, not s' << r (r=100, s'=10 passes the rule with a factor of 11 at K=1). Fix: decide on s' per one batch (< 0.1 by 2 SE), print s'/r0_M as a record, and restate the why question, precision and predictions. The error originates in theory/THEORY.md:489.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:51",
+   "problem": "Rule 1 reads 'agree' from point estimates while 'disagree' needs 2 SE; require ratio +/- 2 SE inside [1/2, 2] to agree.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:47",
+   "problem": "The b* record sets A=0 although the prior mean is m-minus and A_M = m-minus^T M m-minus is free to compute; also print b* from Theorem 5.7(3) with A_M.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:58",
+   "problem": "Fix the printed metric keys (RW_P k100, RW_P k300, sprime_max, sprime_over_r0_max) in the RUN-line note so the theory PREDICT lines can be scored.",
+   "must": false
+  }
+ ],
+ "job": "20261214-014539_E6S_audit_41df",
+ "head": "073c4c1",
+ "time": "2026-12-14T01:48:17",
+ "role": "theory"
+}
