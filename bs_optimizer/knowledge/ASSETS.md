@@ -389,3 +389,10 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_E9Ru1/mem/replay_soap.pt`, `replay_muon.pt` | per call t = 1..501: θ_{t−1} and g_t of the Muon block group (theta_mu, g_mu) and the batch (x, y); full θ before calls 101, 141, 151, 451, 491, 501; the optimizer's memory at k = 150, 500 (live_memory); replays equal the saved θ_150, θ_500 exactly | CE, seed 5; published SOAP 0.025 and published Muon lr_M 0.04, aux 0.16; calls 1..501 (TF32 on) | e9ru1_mem | DF103 |
 | `$SCRATCH/hn_logs/bso_E9Ru1/mem/results.json` (+ log.txt) | per arm and state: s, the five factors, d_t and \|n_t\|/\|g_t\| by age, verification readings; no end state (complete = false) | CE, seed 5, k = 150, 500 | e9ru1_mem | DF103 |
+
+## Our designs, fact DF105 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_BGPRIOR_u1/states_ce/a1/state_k<k>.pt` (+ replay.json; `../../states_ce_wrap/`: logs, provenance) | OH1 v4 arm-1 states: m-, nu, lambda^, v^, Q, u, g per tensor and diag(Q^T G Q) (as the log prints), saved as the BESTGAIN states; k = 59, 99, 299 are the steps before k = 60, 100, 300 | CE, seed 5, OH1 v4 arm 1, k = 59, 60, 99, 100, 299, 300 | bgpu1_replay | DF105 |
+| `$SCRATCH/hn_logs/bso_BGPRIOR_u1/states_ce/a2/state_k<k>.pt` (+ replay.json) | as above, arm 2 | CE, seed 5, OH1 v4 arm 2 (g 0.1), k = 59, 60, 99, 100 | bgpu1_replay | DF105 |
