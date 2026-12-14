@@ -1,0 +1,61 @@
+{
+ "task": "P7i2.m1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_P7i2.m1.md",
+ "decision": {
+  "next": "What THEORY.md \u00a75.14(e) carries for the row 'value of an operator lag L', so whether the next operator-class candidate may reuse an operator of age L = 5 or 10, and whether P7 comes off hold",
+  "precision": "e-hat(L) to +-0.05 absolute at L = 5 and 10 (L = 30 reported, decides nothing alone)",
+  "effort": "small",
+  "effort_why": "one new script, wrapper and unit test; one GPU label of a few minutes reusing saved u_6, gbar_6 and d; no CG and no power iteration",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:173",
+    "bs_optimizer/theory/THEORY.md:205",
+    "bs_optimizer/theory/THEORY.md:207",
+    "bs_optimizer/theory/THEORY.md:757"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF72.md:15",
+    "bs_optimizer/knowledge/facts/DF72.md:17"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:27"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "p7i2m1_smoke_cpu",
+   "command": "env -u GATE W7SMOKE=1 CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce YSEED=5 YLR=0.025 YK=600 YN=32 YNA=32 YNF=64 Y7K=40 Y7TAUS=1e-3 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./run_p7i2m1.sh $SCRATCH/hn_logs/held/P7i2.m1/smoke $SCRATCH/hn_logs/held/P7i2/smoke_r18/o6",
+   "minutes": 10,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "p7i2m1_dproj",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 YSMOKE=$SCRATCH/hn_logs/held/P7i2.m1/smoke ./run_p7i2m1.sh $SCRATCH/hn_logs/bso_P7i2.m1/dproj $SCRATCH/hn_logs/bso_P7i2/solve_k400_t6",
+   "minutes": 8,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-035959_P7i2.m1_draft_74e7",
+ "head": "d480579",
+ "time": "2026-12-14T04:07:12",
+ "role": "active"
+}
