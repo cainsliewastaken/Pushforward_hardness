@@ -583,3 +583,5 @@ R-H0a: PARTLY_ANSWERED
 ROW: PASS
 
 VERDICT: PASS
+
+SCORED: d1_smoke_cpu_r27 | ends in `D1 SMOKE OK` (contract rev 2.7 L111) | `D1 SMOKE OK [SMOKE: not usable]`, exit 0, PROVENANCE UNCHANGED (node/d1_smoke_cpu_r27.log L43-L44) | held | check | code smoke on CPU at cut sizes: nothing measured is kept; PRED (1) and (2) are about d1_scale/d1_ehat and are not scored here
