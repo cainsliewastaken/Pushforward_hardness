@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1",
+ "diff_md5": "2a8ec0c9a07405f75ea4f98bd1e05794",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/gates/notes/q1.r1_code.md:47",
+   "problem": "Non-blocking: q1r1_vh.py L343-346 withholds npairs_v when it is 0 and a pair has fewer than 4 counted steps, so predict_score.py finds no value for the PREDICT line and theory must score it by hand (disclosed in the script head).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/gates/notes/q1.r1_code.md:48",
+   "problem": "Non-blocking: states taken from u1's computed files have no root-test band for a_v, printed as 'not recorded' (q1r1_vh.py L175-176).",
+   "must": false
+  }
+ ],
+ "job": "20261214-052554_q1.r1_code_review_e723",
+ "head": "e87cb65d",
+ "time": "2026-12-14T05:31:34",
+ "role": "code"
+}
