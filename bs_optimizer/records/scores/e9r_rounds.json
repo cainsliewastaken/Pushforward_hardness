@@ -1,0 +1,50 @@
+{
+ "run": "e9r_rounds",
+ "predictions": [
+  {
+   "id": "E9R_MU_E6_MAX",
+   "quantity": "max e_6 = ||P_6 a - P_inf a||/||P_inf a|| over the four P_mu decision rows",
+   "predicted": "[0, 0.01]",
+   "measured": 0.0108678,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:39",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Cause read off this run's table (estimator): the prediction rested on finite-round differences (F23 2.68e-3, P7i2 6 to 50), not the distance to the limit; on the deciding row e_6 - e_12 = 2.68e-3 while e_6 = 1.09e-2. No theory statement predicted it. The end-state action (revise D1) is recorded as an OWED line in E9R_theory.md."
+   }
+  },
+  {
+   "id": "E9R_M150_E6",
+   "quantity": "e_6 of SOAP's m at theta_150 under P_mu",
+   "predicted": "[0.001, 0.01]",
+   "measured": 0.0108678,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:36",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same row and same cause as E9R_MU_E6_MAX (estimator: a finite-round difference was used as the basis for the distance to the limit); target, readout and code show nothing against them."
+   }
+  },
+  {
+   "id": "E9R_M150_RATIO",
+   "quantity": "e_12/e_6 of SOAP's m at theta_150 under P_mu",
+   "predicted": "[0.5, 1.0]",
+   "measured": 0.753717,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:37",
+   "hit": true
+  },
+  {
+   "id": "E9R_CTRL_E1_MAX",
+   "quantity": "max e_1 over the controls g_D and corner d at both states",
+   "predicted": "[0, 1e-6]",
+   "measured": 1.07428e-13,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/e9r_rounds.log:38",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-023237_E9R_score_judgement_7b40",
+ "head": "95b27a9",
+ "time": "2026-12-14T02:36:45",
+ "task": "E9R"
+}
