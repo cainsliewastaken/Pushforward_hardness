@@ -1,0 +1,85 @@
+{
+ "task": "P7i2.u2",
+ "contract": "bs_optimizer/theory/inbox/P7i2.u2.md",
+ "decision": {
+  "next": "whether THEORY.md \u00a75.14(e)'s row 'value of an operator lag L' may carry one \u00ea(L) for late CE states or must state it state by state",
+  "precision": "difference of the converged \u00ea(L) between \u03b8_400 and \u03b8_500 to \u00b10.1",
+  "effort": "medium",
+  "effort_why": "one new label of the installed solve at k = 500, one parameter in P7i2.m1's script, CPU smokes, at most about 65 GPU-min on one login GPU",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:173",
+    "bs_optimizer/theory/THEORY.md:207",
+    "bs_optimizer/theory/THEORY.md:759"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF72.md:20",
+    "bs_optimizer/knowledge/facts/DF5.md:8"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "p7i2u2_smoke_solve_cpu",
+   "command": "env -u GATE W7SMOKE=1 CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce YSEED=5 YLR=0.025 YK=600 YN=32 YNA=32 YNF=64 Y7K=40 Y7TAUS=1e-3 Y7CAP=400 Y7RECAP=600 Y7POWER=10 Y7BUDGET=900 Y7DREF_CAP=600 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./run_p7i2.sh k5 $SCRATCH/hn_logs/held/P7i2.u2/smoke_solve",
+   "minutes": 15,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "p7i2u2_smoke_dproj_cpu",
+   "command": "env -u GATE W7SMOKE=1 CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce YSEED=5 YLR=0.025 YK=600 YN=32 YNA=32 YNF=64 Y7K=40 Y7TAUS=1e-3 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./run_p7i2m1.sh $SCRATCH/hn_logs/held/P7i2.u2/smoke_dproj $SCRATCH/hn_logs/held/P7i2.u2/smoke_solve",
+   "minutes": 15,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "p7i2u2_solve_k500",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 YSMOKE=$SCRATCH/hn_logs/held/P7i2.u2/smoke_solve ./run_p7i2.sh k5 $SCRATCH/hn_logs/bso_P7i2.u2/solve_k500",
+   "minutes": 40,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "p7i2u2_dproj_k500",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 YSMOKE=$SCRATCH/hn_logs/held/P7i2.u2/smoke_dproj ./run_p7i2m1.sh $SCRATCH/hn_logs/bso_P7i2.u2/dproj_k500 $SCRATCH/hn_logs/bso_P7i2.u2/solve_k500",
+   "minutes": 40,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/P7i2.u2.md:90"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/P7i2.u2.md:11"
+  }
+ ],
+ "job": "20261214-041632_P7i2.u2_revise_40ec",
+ "head": "3058539",
+ "time": "2026-12-14T04:17:55",
+ "role": "theory"
+}
