@@ -1,0 +1,41 @@
+{
+ "task": "A1",
+ "diff_md5": "dcc76b93b7dd8d55355a379e2aa4983d",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "held/A1/code_r01/mop.py:292",
+   "problem": "Contract property, not a code defect: at k=150 the diagonal arm's |u|^2 is 99% in one emb row (token 59, once in set O), from a one-draw near-zero diagonal entry under the undamped pseudo-inverse; the smoke's diag arm is backward. Read any diag verdict as that of this one-draw diagonal.",
+   "must": false
+  },
+  {
+   "source": "held/A1/code_r01/mop.py:356",
+   "problem": "cg_unsolved counts the starting residual 1 as a smaller k, so CG-4 is flagged whenever its residual exceeds 1; the contract's wording can be read either way. It changes only which arms outcome (C) counts.",
+   "must": false
+  },
+  {
+   "source": "held/A1/code_r01/run_mop.sh:60",
+   "problem": "The provenance grep anchors ^COSTS, ^TEST:, ^SOAP arm, but mop.py prints these with a time prefix, so they stay in mop.log only.",
+   "must": false
+  },
+  {
+   "source": "held/A1/code_r01/mop.py:800",
+   "problem": "An arm with s_P = 0 and nonzero SE prints 'SE_s/s_P inf'; the field gate reads no stop markers and the comparison is unresolved as the ratio rule gives.",
+   "must": false
+  },
+  {
+   "source": "held/A1/code_r01/mop.py:769",
+   "problem": "MOP_CG_PHI_VIOL counts scored batches only; the contract says (state, batch).",
+   "must": false
+  },
+  {
+   "source": "held/A1/code_r01/mop.py:13",
+   "problem": "Docstring says test_mop.py compares each copied function with its source; it does so only for the projector and seq_losses.",
+   "must": false
+  }
+ ],
+ "job": "20261214-023837_A1_code_review_3cc8",
+ "head": "86c3f70",
+ "time": "2026-12-14T02:44:10",
+ "role": "code"
+}
