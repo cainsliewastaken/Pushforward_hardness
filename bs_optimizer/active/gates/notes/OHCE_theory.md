@@ -231,3 +231,7 @@ WHY-OPEN: ohce_readout_k100_resolved | estimator: as ohce_readout_k100_sign (sam
 ## Follow-up for RT-8d6368a779 (theory expert fork, job 20261213-160440_OHCE_followup_970f)
 The WHY-OPEN for ohce_readout_k100_resolved (L229) names BGPRIOR rev 3, which INDEX marks superseded. The test it routes to (the prior m⁻ each arm carries, read at arm 2's own CE states k=60, 100) continues in the live BGPRIOR contract, rev 5.
 FOLLOW-UP: RT-8d6368a779 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up for FU-1562099c2c (theory expert fork, job 20261213-160440_OHCE_followup_b0d5)
+The phrase "unresolved" in the estimator item of the routing section above leaves the fixed-gain arm's own carried prior unread and the late-state reading of the ppool arm's prior open. Both are what the live BGPRIOR contract reads (the prior each arm carries, at the saved CE states of both arms), so the follow-up is that contract.
+FOLLOW-UP: FU-1562099c2c -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
