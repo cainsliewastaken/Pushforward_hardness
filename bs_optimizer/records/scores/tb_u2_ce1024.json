@@ -1,0 +1,18 @@
+{
+ "run": "tb_u2_ce1024",
+ "predictions": [
+  {
+   "id": "P4",
+   "quantity": "check (i): quadrature of T_k equals the alpha sum, relative, all solves at N=1024",
+   "predicted": "at most 1e-6",
+   "measured": 2.1e-15,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce1024.log:15",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-082603_Tb.u2_score_judgement_e534",
+ "head": "b0ae430e",
+ "time": "2026-12-14T10:28:33",
+ "task": "Tb.u2"
+}
