@@ -338,3 +338,10 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | `$SCRATCH/hn_logs/bso_E6S/ce/e6s_ce.json` | per state: N, signals, r0, rm, R_W, s′ per metric (M, P̃, I, M on half the G set) with SEs, per-batch and per-chunk terms, ĝ per tensor, per-tensor r for W = P̃; seeds; rule outcomes (no weights or gradients) | CE, seed 5, OH1 v4 arms 1 (k = 60, 100, 300) and 2 (k = 60, 100), BESTGAIN states | e6s_ce | DF89 |
 
 Planned (E6S rev 2, not run): `$SCRATCH/hn_logs/bso_E6S/mse/`, the same for MSE, seed 5, k = 100, 300 (`e6s_mse`).
+
+## Our designs, fact DF92 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_q1r1u2/s6/vectors/s6_r{0.025,0.03}_k*.pt` (7 files) | per state the right-hand sides b and the CG 250 iterates u for P6m, P∞m (m with the known null set removed by a direct solve) and g_D, float64, per tensor | MSE, seed 6, rate 0.025 calls 22, 37, 52, 97; rate 0.03 calls 22, 52, 97 (states of DF68) | q1r1u2_s6_gpu | DF92 |
+| `$SCRATCH/hn_logs/bso_q1r1u2/s6/results.json` (+ run.log, provenance.txt) | per state and b: CG α, β, residuals at 64 and 250, quadrature κ and small-Ritz weights, ρ, δ6, projector SVD readings | as above | q1r1u2_s6_gpu | DF92 |
