@@ -1,0 +1,14 @@
+{
+ "task": "E9R.u1",
+ "dir": "held/E9R.u1/code_r01/",
+ "install": [
+  {
+   "file": "e9ru1_mem.py",
+   "to": "bs_optimizer/bench/e9ru1_mem.py"
+  }
+ ],
+ "job": "20261214-025803_E9R.u1_code_fadc",
+ "head": "575d481",
+ "time": "2026-12-14T03:11:28",
+ "role": "code"
+}
