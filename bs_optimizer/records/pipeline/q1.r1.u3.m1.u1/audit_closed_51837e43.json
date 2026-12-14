@@ -1,0 +1,17 @@
+{
+ "task": "q1.r1.u3.m1.u1",
+ "contract_md5": "51837e439d8cbbdd41f36e805ef94f28",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md:67",
+   "problem": "'Tried before: none' names no active neighbour that was consulted; the fact and run row should name q1.r1.u3.u1, q1.r1.u2.u2.u1 and E9R.u1 (same null set, CE, SOAP against Muon, no split by family) so their end states are read together.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-114838_q1.r1.u3.m1.u1_audit_da97",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T12:01:38",
+ "role": "closed"
+}
