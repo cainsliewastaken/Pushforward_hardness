@@ -1,0 +1,31 @@
+{
+ "task": "E6S",
+ "contract_md5": "21bc4a493a23891e2fa4fa5b3bc25ada",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:42",
+   "problem": "R-H0b+: DF23's MSE R_W (W = P\u0303 and I) is at bit-identical \u03b8 (k = 100, 300), but the contract does not say it is printed beside e6s_mse's R_W and R_I with the estimator differences named.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:17",
+   "problem": "DF23's readings are one-step plug-ins, not window plug-ins; DF42's CE per-tensor noise share (noise against prior error, not r) is a measured neighbour that is not named beside 'any CE value of r'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:57",
+   "problem": "R-H12: 'MSE 41\u201365 (source note)' names no run or line; the source is bs_optimizer/active/gates/notes/OH1v4MSE_theory.md L135-L136 (bso_OH1_v4_mse arm 1, seeds 5 and 6, plug-in).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E6S.md:79",
+   "problem": "Lookups omits BGPRIOR's planned align run at the same seven states (G-quadratic forms on training batches, no r or s'; no shared product).",
+   "must": false
+  }
+ ],
+ "job": "20261214-014539_E6S_audit_571a",
+ "head": "073c4c1",
+ "time": "2026-12-14T01:48:18",
+ "role": "knowledge"
+}
