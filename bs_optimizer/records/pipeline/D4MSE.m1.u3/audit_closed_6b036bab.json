@@ -1,0 +1,31 @@
+{
+ "task": "D4MSE.m1.u3",
+ "contract_md5": "6b036bab0ed3dc6ac5a5575f57815d0f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:25",
+   "problem": "Item 2 defines the pooled family as z=(s, sg*1), one gain for all tensors, and applies its inclusion in the weighted family to these arms. A2's g*_I is one value per tensor (bench/d4_onestep.py:1213-1214, stepped at 1373; 64 batches x 20 tensors in onestep_mse_r1/results.json, batch means 0.114 to 0.608 at k=500), so A2 is not in that subspace and A2, A3 are two points of one per-tensor family.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:37",
+   "problem": "T2's reading, the joint solve of item 2 for both families, would compare one scalar gain with per-tensor gains, not the pooled target with the weighted one. Rewrite it as a comparison of the two targets' gain vectors, each at its own scale, and drop 'not of the two families' with the inclusion.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:33",
+   "problem": "'No design choice depends on which side of 0.2 it lies' does not name the parent D4MSE.m1 branch that opens a squared-error design question on '5W ahead' at 2 or more of 3 states. Say that undecided neither opens nor bars it and that T1 is the route; keep T1-T3 beside DF93 open item (1) at the theory merge.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u3.md:47",
+   "problem": "Lookups 'Tried before' omits D4MSE.u1, D4MSE.m1.u1 and D4MSE.m1.u2, earlier derivations on saved output from the same results.",
+   "must": false
+  }
+ ],
+ "job": "20261214-104558_D4MSE.m1.u3_audit_edc4",
+ "head": "11869a0e",
+ "time": "2026-12-14T11:00:31",
+ "role": "closed"
+}
