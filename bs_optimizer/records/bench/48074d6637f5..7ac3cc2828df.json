@@ -1,0 +1,25 @@
+{
+ "range": "48074d6637f5..7ac3cc2828df",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/d4_gain_split.py:214",
+   "problem": "The saved gI_oneblock is not checked for finiteness and the identity check does not use it; max(0.1, nan) returns 0.1, so a NaN would let outcome A or B be read against 0.1 alone. A dump from a passing d4_onestep.py run is not expected to hold one. Refuse a non-finite gbar at the next code change.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/d4_gain_split.py:32",
+   "problem": "YDEV defaults to cpu instead of being required (SWARM_SETUP entry-point rule); the signed d4u2_split command sets no YDEV.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/d4_onestep.py:1280",
+   "problem": "Outside this range: the earlier must finding (tr Q_C and tr Q_Sigma not printed or saved at every state) still stands at this HEAD; it is task BENCH.f1.",
+   "must": false
+  }
+ ],
+ "job": "20261214-015621_NONE_bench_review_2b95",
+ "head": "7ac3cc2",
+ "time": "2026-12-14T01:59:52",
+ "task": "NONE"
+}
