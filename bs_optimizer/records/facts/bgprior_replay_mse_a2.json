@@ -1,0 +1,44 @@
+{
+ "item": "bgprior_replay_mse_a2",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF108",
+   "values": [
+    {
+     "name": "held-out points compared, worst relative difference held",
+     "value": "10 points, 0",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_replay_mse_a2.log:28"
+    },
+    {
+     "name": "eta* at k=100",
+     "value": "0.10604",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_replay_mse_a2.log:32"
+    },
+    {
+     "name": "taken eta at k=100",
+     "value": "0.097728",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_replay_mse_a2.log:32"
+    },
+    {
+     "name": "rho^32 at k=100 (root-test estimate)",
+     "value": "0.097826",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_replay_mse_a2.log:32"
+    },
+    {
+     "name": "capped at k=100",
+     "value": "1",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_replay_mse_a2.log:32"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-111255_BGPRIOR_fact_59a2",
+ "head": "d46ba3e6",
+ "time": "2026-12-14T12:24:49",
+ "task": "BGPRIOR"
+}
