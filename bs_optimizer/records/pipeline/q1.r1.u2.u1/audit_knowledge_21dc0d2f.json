@@ -1,0 +1,17 @@
+{
+ "task": "q1.r1.u2.u1",
+ "contract_md5": "21dc0d2f01d6ac8a5f31c04667d0590a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u1.md:30",
+   "problem": "The capped secondary does not cite values already measured: bso_q1r1/s6/results.json points/b/inside_reach_only holds the line optimum on A over (0, 0.999*s/m] for the own-P b corner at six of ten states (cap_set true at all six, so the same step as the capped corner where m >= 1; mean S decrease only). Cite them, compare the recomputed capped means with them, and drop 'not shown to minimise' where they apply. No per-sequence values or crossed corners exist, so the task still stands.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-102658_q1.r1.u2.u1_audit_5560",
+ "head": "d960c0cc",
+ "time": "2026-12-14T10:40:06",
+ "role": "knowledge"
+}
