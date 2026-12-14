@@ -1,0 +1,27 @@
+{
+ "task": "A1.u2",
+ "contract_md5": "1ef52b25e772daa76cf6324838f5a631",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "Branch (C) says '64 times the set'; 1024 sequences against 32 is 32 times. Correct it when the fact is written.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "Branch (C) rests on CE, 1 seed, 4 states, statistics from 1024 sequences and SOAP's older-weight first moment. The fact and DERIV should record it as preliminary and on hold, not a closure (R-H9).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:45",
+   "problem": "The paired test shows the 32-sequence estimate accounts for at least part of the shortfall, not necessarily all of it. If X-L's mean is still below identity's, the fact should say 'at least in part' and print both means with SEs (R-S2).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-055035_A1.u2_audit_dd12",
+ "head": "f47409a4",
+ "time": "2026-12-14T05:53:35",
+ "role": "active"
+}
