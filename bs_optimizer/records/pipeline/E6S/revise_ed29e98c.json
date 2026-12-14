@@ -1,0 +1,66 @@
+{
+ "task": "E6S",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_E6S.md",
+ "decision": {
+  "next": "Which r DERIV's data-per-step (and refresh) choice reads (the diagonal form in SOAP's basis or the form with G), and whether DERIV may cite C/(1+r/K) without the s' term at the oracle scale",
+  "precision": "A factor of 2 on r; for s' per one 32-sequence batch, only whether it is below 0.1 (by 2 SE)",
+  "effort": "small",
+  "effort_why": "The states exist and the run is one readout of minutes per loss; the code is one new script and wrapper",
+  "at": 10
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:489"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF23.md:13"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "e6s_ce",
+   "command": "GATE=E6S YDEV=cuda YLOSS=ce YSEED=5 ./runq.sh e6s_ce ./run_e6s.sh ce $SCRATCH/hn_logs/bso_E6S/ce",
+   "minutes": 10,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "e6s_mse",
+   "command": "GATE=E6S YDEV=cuda YLOSS=mse YSEED=5 ./runq.sh e6s_mse ./run_e6s.sh mse $SCRATCH/hn_logs/bso_E6S/mse",
+   "minutes": 10,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_E6S.md:31"
+  },
+  {
+   "finding": "theory.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_E6S.md:53"
+  }
+ ],
+ "job": "20261214-014829_E6S_revise_bc83",
+ "head": "90b799e",
+ "time": "2026-12-14T01:51:50",
+ "role": "active"
+}
