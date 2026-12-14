@@ -1,0 +1,32 @@
+{
+ "task": "S5COMMON",
+ "contract_md5": "ac4fb739435108c3d5916181102ae291",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:56",
+   "problem": "An unsettled pair is a tie in decrease per flop under DERIV rev 1.9 L76, not 'equal cost within 15 %'. Memory per parameter does not separate D3 from D6-a (both add 0), so name what S4 carries if P1 is unsettled, or say it carries none.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:12",
+   "problem": "The D6 label omits DF63's oracle pooled gain against the fixed 0.1 on these four states (+0.0098, +0.0014, -8.3e-5, -7.0e-5; positive = loss goes down). It should also call ppool a stand-in for the target of Theorem 4.9(5) (THEORY 5.14(d)).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:39",
+   "problem": "For code audit: remove the installed LABEL sentences 'two cap orders (k32 vs k24)' and 'until BESTGAIN reports', which are false under rev 1.5. D3's cap estimator should be oh1.root_R at order 24, as for D6.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:46",
+   "problem": "Prediction (ii) was set at D3 cost 161.44, and the ranked costs are now within 2.4 %. Facts-based guess, not theory: P1 and P2 each unresolved 55 %, settled toward D6 25 %, toward D3 20 %; P3 unresolved 75 %.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-030734_S5COMMON_audit_2b50",
+ "head": "8524404",
+ "time": "2026-12-14T03:11:15",
+ "role": "theory"
+}
