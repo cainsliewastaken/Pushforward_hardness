@@ -26,3 +26,12 @@ Contract rule, per loss, at states 150 and 500 (L11–L14). CE readings from `tb
 - **Revive:** a design contract needs the group split at a CE state near k = 300, or DF70 is withdrawn.
 
 PROPOSE: ruling | Tb | close CE at (c) without tb_ce_k300 or a tb_ce rerun (no outcome of either changes the contract's verdict), record tb_mse_k300 as not due, and release the task from its finished driver | bs_optimizer/active/inbox/2026-12-14_0520_propose-next_active.md
+
+## FOLLOW-UP (active role; job 20261214-052336_Tb_followup_343c, HEAD 4dba3368)
+
+Verdict on the proposal: agreed. It takes effect only after the closed, theory and knowledge notes agree, because it departs from the stop condition of the signed contract (rev 2.2 L18). No run, no GPU.
+
+- **A shorter reason why k = 300 cannot change CE.** DF70 L14: share_a at state 150 is 0.5412, interval [0.4533, 0.6043]. The interval contains 0.5, so by the contract's Thresholds line (rev 2.2 L15) it is not placed for (a) and the outcome on the loss is (c). The whole interval is above 0.3, so (b), "< 0.3 at both states", fails too. No third state enters either rule. This does not depend on the rays or on reading a share over a negative dec(d).
+- **"Not checked" in the proposal, now checked.** `tb_ce` started at 8456779 and ended at b83f391 (`$SCRATCH/hn_logs/node/tb_ce.log` L94–L95). The one scope commit between them, 0d51f1a1, changes only `bench/d4_gain_split.py` and `bench/d4_onestep.py`. Neither is in `WC_FILES` of `bench/run_tb.sh`; `bench/bso.py` names `d4_onestep` in a docstring only (L80). So the exit 5 does not touch what `tb_ce` ran, and DF70 stands as CE's reading, still labelled with its exit 5.
+- **The open why does not close with the task.** DF70 L30 and `theory/inbox/Tb.u6.md` L23 park the P6_aux_ce why "with Tb until k = 300". The test (s_line(d_a) in [0.5, 2] at both states) has already failed at state 150. Its why stays unexplained and goes to R8's end-loss part and R11 (requested, `theory/inbox/RUN.u4.md` L50).
+- **Owner.** The Tb hold records an owner yes (prompt 95) for `tb_ce_k300` and `tb_mse_k300`. The coordinator reports that neither was run again, and that the `tb_ce` rerun is no longer asked for.
