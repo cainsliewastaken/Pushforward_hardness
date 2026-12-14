@@ -1,0 +1,21 @@
+{
+ "task": "MCOS",
+ "contract_md5": "78f2379f771493a24b1d2fd4dc3eb61a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:39",
+   "problem": "Q = |m|^2 - c^2/S keeps only the part of m off gbar(theta_k) and drops the lag along gbar, which is old-gradient error, so V/Q does not answer averaging vs transport. From DF21 at theta_150 (estimates): V/Q is about 1 (noise) while V/|m-gbar|^2 is about 0.24 (old gradients). Fix: replace Q by E = |m|^2 - 2c + S (unbiased for |m-gbar|^2 given m), read rho = V/E with the same thresholds, and keep Q only as a printed column.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:34",
+   "problem": "All energies are Euclidean in weight space, an unnamed stand-in with no stated error; the loss of a gradient-estimate error is in the step's metric P^T G P (theory/THEORY.md Proposition 5.3). Fix: print the split with m and group gradients passed through SOAP's P and G products taken on sequences in no group (256 sequences, about 3.5e11 flops) and let that ratio decide; or keep the Euclidean rule and order the two items only where both ratios give the same class.",
+   "must": true
+  }
+ ],
+ "job": "20261213-235657_MCOS_audit_db91",
+ "head": "491832e",
+ "time": "2026-12-14T00:03:25",
+ "role": "theory"
+}
