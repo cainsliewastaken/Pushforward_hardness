@@ -189,3 +189,7 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.m
 QUOTE: bs_optimizer/active/gates/notes/BGPRIOR_theory.md | TF32 input rounding emulated on CPU, the saved ν in place of a batch ν
 R-H0b: PARTLY_MEASURED
 ROW: PASS
+
+### Run bgprior_grid_ce_a2_smoke (knowledge, 2026-12-14)
+Read: $SCRATCH/hn_logs/node/bgprior_grid_ce_a2_smoke.log and records/scores/bgprior_grid_ce_a2_smoke.json. CPU code smoke of the contract md5 f9721c2a wrapper at cut sizes (2 batches, F 64), not a gated run; its J, bracket and gbest_lo numbers are not readings and no contract relies on them.
+NOT-A-RESULT: bgprior_grid_ce_a2_smoke | CPU code smoke at cut sizes (2 batches, F 64, GATE unset, runq and repro stubbed); it checked that the wrapper runs and measured nothing
