@@ -1,0 +1,67 @@
+{
+ "item": "tbu1_ce",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF102",
+   "values": [
+    {
+     "name": "s1gn_d_k150",
+     "value": 0.425245,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_ce.log:79"
+    },
+    {
+     "name": "s1gn_a_k150",
+     "value": 0.448797,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_ce.log:80"
+    },
+    {
+     "name": "s1gn_mu_k150",
+     "value": 1.48616,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_ce.log:81"
+    },
+    {
+     "name": "gain2_k150",
+     "value": 0.131215,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_ce.log:82"
+    },
+    {
+     "name": "s1gn_d_k500",
+     "value": 0.565364,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_ce.log:83"
+    },
+    {
+     "name": "s1gn_a_k500",
+     "value": 0.669319,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_ce.log:84"
+    },
+    {
+     "name": "s1gn_mu_k500",
+     "value": 1.3323,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_ce.log:85"
+    },
+    {
+     "name": "gain2_k500",
+     "value": -0.0441363,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbu1_ce.log:86"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why the MF3 rates, tuned on end loss, leave Muon's aux part longer and its Muon part shorter than their one-step line optima with the other part held at 0 (both losses, states 150 and 500).",
+   "cover": "partial",
+   "task": "Tb.u1.u1.u2",
+   "uncovered": "Tb.u1.u1.u2 decides from the MSE output only. The CE conditional and joint multipliers are recorded in DF102 as arithmetic but no task has read them: the joint Muon multiplier is 1.09 at state 150 and 0.42 at state 500, unlike MSE's value near 1, with an order-1 two-scale gain of only 0.005 at 500. The link from the one-step ratios to the end-loss-tuned rates stays deferred under R8 (requested, with revive triggers).",
+   "opened": "Tb.u1.u1.u2.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-081711_Tb.u1_fact_b77a",
+ "head": "b0ae430e",
+ "time": "2026-12-14T11:42:21",
+ "task": "Tb.u1"
+}
