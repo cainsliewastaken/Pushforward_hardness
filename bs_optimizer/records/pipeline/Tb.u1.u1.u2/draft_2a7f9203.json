@@ -1,0 +1,43 @@
+{
+ "task": "Tb.u1.u1.u2",
+ "contract": "bs_optimizer/theory/inbox/Tb.u1.u1.u2.md",
+ "decision": {
+  "next": "Whether the gap between Muon's end-loss-tuned per-group rates and the one-step line optima needs a run or changes a design's scale rule (one scale or one per group; a rate taken from Muon), or neither",
+  "precision": "The side of 1 on which each group's one-step best multiplier lies, with what is held stated; yes or no on each revive trigger",
+  "effort": "small",
+  "effort_why": "Arithmetic and lookup on saved output (DF85, MF3); CPU, seconds; no run, no code",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:699",
+    "bs_optimizer/theory/THEORY.md:705",
+    "bs_optimizer/theory/THEORY.md:901"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF85.md:11",
+    "bs_optimizer/knowledge/facts/DF85.md:12",
+    "bs_optimizer/knowledge/facts/DF85.md:20",
+    "bs_optimizer/knowledge/facts/MF3.md:14"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 21
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_Tb/u1_mse/results.json",
+ "job": "20261214-063405_Tb.u1.u1.u2_draft_6995",
+ "head": "d4f58d8e",
+ "time": "2026-12-14T06:38:04",
+ "role": "theory"
+}
