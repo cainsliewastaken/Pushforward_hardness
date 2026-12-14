@@ -1,0 +1,27 @@
+{
+ "task": "E9R.u1.u1",
+ "contract_md5": "a465294b8cad2fec275bbec6c3c66f80",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:30",
+   "problem": "R-H9: the note says the open gap (what sets \u0393, and C_n against C_g) is filed as active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md. That file does not exist: the write was reverted (dispatcher alarm 2026-12-14T12:07:20), and no other active/inbox file carries the request. Signed as is, end state (b) would have no follow-up while the record says it has one. Minimal fix, no run: name a request file that exists, or state that the request is not filed, give the question (\u0393, C_n against C_g; DF103; T1, T2) and have it filed by a job whose write set allows active/inbox.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:27",
+   "problem": "Stale: the knowledge and closed audits of E9R.u1 revision 1 have since passed (records/pipeline/E9R.u1/audit_*_c8a1ba69.json), so the condition is met.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/SUMMARY.md:81",
+   "problem": "When E9R.u1's end state is recorded, rewrite this bullet to state (b) and end it with a REQUESTED file that exists and asks the \u0393 / C_n question.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-120833_E9R.u1.u1_audit_6a20",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:14:19",
+ "role": "active"
+}
