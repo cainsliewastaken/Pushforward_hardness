@@ -1,0 +1,42 @@
+{
+ "task": "D4.m1",
+ "contract_md5": "0bdc6b48c66301b1cee3cf7509af8acd",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:60",
+   "problem": "No arm steps the alternative named in the Decision (L12): m- at weight 1 with the derived one gain g = M^-1 (n+h)/c (Theorem 4.13(1), THEORY.md L412). A3 drops h and A2 is pooled without h. The contract's own table has the h term larger than A3's advantage at all four states, so A4-A2 > 0 can come from putting h into the one gain or from per-tensor coupled solves, and branch A would adopt a weight on m- never shown to be needed. Add the arm a=1, g = M_full^-1 (n+h_full)/c* (arrays exist, no new Gram or Jacobian product) and read branch A on A4 minus it, with paired SE and r_lin.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/gates/notes/D4.u1_closed.md:36",
+   "problem": "OWED on this contract is unmet: D4.m1 neither includes the real-loss one-step decrease of A2 and A3 at their own batch line scales nor records why not; it states no scale rule (D4.u1.md Done means 3) and its Lookups omit D4.u1. It bears on the decision: A4 and A5 have free gains, so they step at their own oracle scale, while A2 steps at c*, which is 1.42, 1.19 and 1.10 times its batch line scale at k = 300, 500, 550, so part of A4-A2 can be A2's scale. Add those arms, state each arm's scale and read the comparator at its own scale, or record the reason not to.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:70",
+   "problem": "'(1-g)/g >= 1.3 at A3's one-block gains' is false at k=500 (0.35) and k=550 (0.94); A3's one-block gains at c* are 0.211, 0.428, 0.742, 0.517. At k=500 the forced a=1 already satisfies P3's bound.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:62",
+   "problem": "Branch B is also reached when A4-A2 is positive but not resolved at 2 SE. That is 'not decided', not evidence that the Phi1 account does not carry to the real loss.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:90",
+   "problem": "Flops are not given as a number (replay count plus two arms).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:13",
+   "problem": "Precision names the sign of A5-A2, but no branch of the reading rule uses it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-014123_D4.m1_audit_ca63",
+ "head": "63df062",
+ "time": "2026-12-14T01:45:30",
+ "role": "active"
+}
