@@ -1,0 +1,78 @@
+{
+ "task": "E9R.u1.u2",
+ "contract": "bs_optimizer/theory/inbox/E9R.u1.u2.md",
+ "decision": {
+  "next": "whether the TF32 attribution in E9R.u1 revision 1 and open point (2) of DF103 are recorded as measured or withdrawn",
+  "precision": "the gap with TF32 matmul off told apart from the gap with it on by a factor of 10",
+  "effort": "small",
+  "effort_why": "one new script, no training: published soap.py fed the saved gradients twice, under 3 GPU minutes on a login node, unbilled",
+  "at": 7
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:623",
+    "bs_optimizer/theory/THEORY.md:207"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/theory/inbox/E9R.u1.md:67",
+    "bs_optimizer/knowledge/facts/DF101.md:19",
+    "bs_optimizer/knowledge/SUMMARY.md:67",
+    "bs_optimizer/knowledge/ASSETS.md:396"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "e9ru1_soapmem",
+   "command": "env YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u e9ru1_soapmem.py --out /pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/soapmem",
+   "minutes": 3,
+   "mem_mib": 2000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u2.md:7"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u2.md:14"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u2.md:14"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u2.md:7"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u2.md:14"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/theory/inbox/E9R.u1.u2.md:7"
+  }
+ ],
+ "job": "20261214-121534_E9R.u1.u2_revise_7818",
+ "head": "5177995a",
+ "time": "2026-12-14T12:21:39",
+ "role": "theory"
+}
