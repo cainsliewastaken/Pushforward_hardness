@@ -1,0 +1,21 @@
+{
+ "task": "D4.m1.u1",
+ "contract_md5": "3f57c991005cbf2354ea16069bf5fdd3",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:51",
+   "problem": "The contract says F_cross is not separable from the saved files, but it is, and so is F_h*F_batch = N/n. Recomputed on CPU from dump_u2 (Gmm, Y, C, xd) and results.json n_raw (1 seed, CE, preliminary): at k=150,300,500,550, F_cross = 0.245, 0.268, 0.260, 0.261, F_h*F_batch = 0.663, 0.504, 0.254, 0.167, and n/(c*M_bd) = F_len*F_w*(s/e) = 2.02, 2.57, 6.44, 11.45. P1 and P4 (8 of the 10 PREDICT lines, L75-L84) are therefore fixed by saved data before the run. Fix: state these values under 'Already answered' with their source, remove or relabel P1 and P4 and their PREDICT lines, narrow P3 to F_len against F_w, and narrow the open part to F_len/F_w, F_h/F_batch and F_tgt.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:92",
+   "problem": "d4m1_onestep_ce (D4.m1, not run) replays the same states. One replay with YD4DUMP=1 and the added dump keys could serve both tasks, if its code is not yet frozen.",
+   "must": false
+  }
+ ],
+ "job": "20261214-024706_D4.m1.u1_audit_aba3",
+ "head": "aa1b8c0",
+ "time": "2026-12-14T02:50:31",
+ "role": "closed"
+}
