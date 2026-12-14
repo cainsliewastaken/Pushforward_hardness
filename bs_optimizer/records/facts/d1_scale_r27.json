@@ -1,0 +1,70 @@
+{
+ "item": "d1_scale_r27",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF110",
+   "values": [
+    {
+     "name": "R_etaB_k100",
+     "value": 0.879,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:13"
+    },
+    {
+     "name": "R_etaB_k150",
+     "value": 0.746,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:19"
+    },
+    {
+     "name": "R_etaB_k300",
+     "value": -1.83,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:25"
+    },
+    {
+     "name": "R_etaB_k500",
+     "value": -26.9,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:31"
+    },
+    {
+     "name": "R_etaB_k540",
+     "value": -148,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:37"
+    },
+    {
+     "name": "R_etaD_k100",
+     "value": 1.06,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:15"
+    },
+    {
+     "name": "R_etaD_k150",
+     "value": 1.02,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:21"
+    },
+    {
+     "name": "R_etaD_k300",
+     "value": 1.05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:27"
+    },
+    {
+     "name": "R_etaD_k500",
+     "value": 1.02,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_D1/d1_scale_r27.log:33"
+    }
+   ]
+  }
+ ],
+ "differences": [
+  {
+   "question": "Why is the ratio m.u / g_D.u (eta*_m/eta*_D, the memory's overlap with the step's operator image against the data gradient's) 1.56 to 2.20 for published Muon at k = 100, 150, 300 but 5.7 to 17.6 for published SOAP at its six D3 states, so that the self-memory numerator scale eta*_B beats Muon's own step at k = 100, 150 while it is worse than SOAP's own step at every state (CE, 1 seed, preliminary; other trajectories, states and memories, not like for like) [DF110, DF10]?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "No fact or task measures what sets the size of the self-projection numerator early on Muon against SOAP; D1's d1_ehat reads operator alignment c2_op, not this ratio.",
+   "opened": "D1.u1"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-112429_D1_fact_cb64",
+ "head": "b75f25be",
+ "time": "2026-12-14T12:34:26",
+ "task": "D1"
+}
