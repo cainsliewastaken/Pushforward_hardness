@@ -579,6 +579,8 @@ def check_runs(runs):
             p.append("%s: where is gpu or cpu (Slurm runs are the owner's)" % w)
         if not isinstance(r.get("lane", 0), int) or not 0 <= r.get("lane", 0) <= 99:
             p.append("%s: lane is an integer 0-99" % w)
+        if not isinstance(r.get("smoke", False), bool):
+            p.append("%s: smoke is true or false" % w)
     return p
 
 

@@ -111,6 +111,14 @@ def src_after_run(s, seen):
                 C.alarm("sources", "unstart of refused %s: %r" % (label, e))
             continue
         rr = Q.make("knowledge", "runs_rows", task=task, source=src, fields={"item": label}, write=[])
+        ok = smoke_passed(task, label, m.group(2))
+        if ok:                       # 2026-12-14: 34 score and 33 fact forks on smoke runs cost about $425
+            sm = Q.make("theory", "smoke_record", task=task, source=src, fields={"item": label, "line": ok},
+                        write=["bs_optimizer/active/gates/notes/%s_theory.md" % task], deps=[rr["id"]])
+            for j in (rr, sm):
+                _enq(j)
+            _ran(task, label, m.group(2), src)
+            continue
         sj = Q.make("theory", "score_judgement", task=task, source=src, fields={"labels": label, "run": label},
                     write=["bs_optimizer/active/gates/notes/%s_theory.md" % task] if task != "NONE" else [], deps=[rr["id"]])
         kn = "bs_optimizer/active/gates/notes/%s_knowledge.md" % task if task != "NONE" else "-"
@@ -119,17 +127,49 @@ def src_after_run(s, seen):
                     write=[kn] if kn != "-" else [], deps=[sj["id"]])
         for j in (rr, sj, fj):
             _enq(j)
-        try:
-            import tasks as K
-            t = K.load(task)
-            if t:                    # the exit, read by the plan rule (a non-zero exit stops the plan; request c074)
-                t.setdefault("exits", {})[label] = m.group(2)[5:] if m.group(2).startswith("exit=") else "DID_NOT_RUN"
-                K.save(t)
-            if t and t["runs"].get(label) == "RUNNING":
-                K.apply(t, {"ev": "ran", "label": label, "src": src})
-                K.save(t)
-        except Exception as e:  # noqa: BLE001 - a task event failure is loud, never silent
-            C.alarm("sources", "after_run task event for %s: %r" % (label, e))
+        _ran(task, label, m.group(2), src)
+
+
+def _ran(task, label, ex, src):
+    try:
+        import tasks as K
+        t = K.load(task)
+        if t:                    # the exit, read by the plan rule (a non-zero exit stops the plan; request c074)
+            t.setdefault("exits", {})[label] = ex[5:] if ex.startswith("exit=") else "DID_NOT_RUN"
+            K.save(t)
+        if t and t["runs"].get(label) == "RUNNING":
+            K.apply(t, {"ev": "ran", "label": label, "src": src})
+            K.save(t)
+    except Exception as e:  # noqa: BLE001 - a task event failure is loud, never silent
+        C.alarm("sources", "after_run task event for %s: %r" % (label, e))
+
+
+SMOKE_OK = re.compile(r"\bSMOKE OK\b")
+
+
+def smoke_passed(task, label, ex):
+    """The log line that shows a declared smoke passed, or None (then the run gets score and fact forks as before):
+    the signed run spec says smoke: true, the run exited 0, its log has a SMOKE OK line, and the task's theory note
+    exists (the SCORED line goes there; code cannot write a note's QUOTE line)."""
+    if ex != "exit=0" or task == "NONE":
+        return None
+    try:
+        import tasks as K
+        t = K.load(task)
+    except Exception:  # noqa: BLE001
+        return None
+    spec = ((t or {}).get("run_specs") or {}).get(label) or {}
+    if spec.get("smoke") is not True:
+        return None
+    if not os.path.exists(os.path.join(C.bso(), "active/gates/notes/%s_theory.md" % task)):
+        return None
+    lp = os.path.join(node(), label + ".log")
+    try:
+        lines = open(lp, encoding="utf-8", errors="replace").read().split("\n")
+    except OSError:
+        return None
+    hits = [(i + 1, l.strip()) for i, l in enumerate(lines) if SMOKE_OK.search(l)]
+    return ("%s L%d: %s" % (lp.replace(C.SCRATCH, "$SCRATCH"), hits[-1][0], hits[-1][1][:200])) if hits else None
 
 
 # ---------------- debt lines ----------------

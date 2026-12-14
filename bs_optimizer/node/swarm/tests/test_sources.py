@@ -1,4 +1,4 @@
-import subprocess, json, os, sys, time
+import subprocess, json, os, shutil, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _env
 t = _env.fresh()
@@ -44,6 +44,34 @@ T.ok([j for j in lg if j["kind"] == "score_judgement"][0]["write"] == ["bs_optim
 open(os.path.join(NODE, "done.txt"), "a").write("tk_ref exit=77 2026-12-14T03:00 2026-12-14T03:00 host=h gate=TK via=run_task refused: gate refused: x\n")
 S.cycle()
 T.ok(not [j for j in jobs_by("after_run") if "tk_ref" in j["source"]], "after_run: a refused run (exit=77) makes no jobs")
+# 2026-12-14: a declared smoke (run spec smoke: true) that exits 0 with a SMOKE OK line is recorded by code
+_sm = K.new("SM"); _sm["plan"] = ["sm_smoke", "sm_run", "sm_bad"]
+_sm["run_specs"] = {"sm_smoke": {"label": "sm_smoke", "where": "cpu", "smoke": True}, "sm_run": {"label": "sm_run", "where": "cpu"},
+                    "sm_bad": {"label": "sm_bad", "where": "cpu", "smoke": True}}
+K.save(_sm)
+_env.commit("sm note", bs_optimizer__active__gates__notes__SM_theory_md="QUOTE: x | y\n")
+os.rename(os.path.join(R, "bs_optimizer/active/gates/notes/SM_theory_md"), os.path.join(R, "bs_optimizer/active/gates/notes/SM_theory.md")); _env.commit("sm2")
+open(os.path.join(NODE, "sm_smoke.log"), "w").write("start\nSM SMOKE OK (sm_smoke)\n")
+open(os.path.join(NODE, "sm_run.log"), "w").write("SM SMOKE OK\n")
+open(os.path.join(NODE, "sm_bad.log"), "w").write("no marker\n")
+open(os.path.join(NODE, "done.txt"), "a").write("sm_smoke exit=0 a b gate=SM\nsm_run exit=0 a b gate=SM\nsm_bad exit=0 a b gate=SM\n")
+S.cycle()
+_k = lambda lab: sorted(j["kind"] for j in jobs_by("after_run:%s@" % lab))  # noqa: E731
+T.ok(_k("sm_smoke") == ["runs_rows", "smoke_record"], "a passed declared smoke: runs_rows + smoke_record, no forks (%s)" % _k("sm_smoke"))
+_sr = [j for j in jobs_by("after_run:sm_smoke@") if j["kind"] == "smoke_record"][0]
+T.ok("SM SMOKE OK (sm_smoke)" in _sr["fields"]["line"] and " L2: " in _sr["fields"]["line"], "the record cites the SMOKE OK log line")
+T.ok(_k("sm_run") == ["fact", "runs_rows", "score_judgement"], "a run not declared smoke keeps its score and fact forks")
+T.ok(_k("sm_bad") == ["fact", "runs_rows", "score_judgement"], "a declared smoke without SMOKE OK keeps its forks")
+_sm = K.load("SM"); _sm["runs"]["sm_smoke"] = "RAN"; K.save(_sm)
+shutil.copy(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "commit_own.sh"), os.path.join(R, "bs_optimizer/node/"))
+open(os.path.join(R, "bs_optimizer/node/note_lint.py"), "w").write("print('LINT OK')\n")   # the real lint needs the gate files
+import records as RC
+_st, _msg = RC.smoke_record_job(_sr)
+_note = open(os.path.join(R, "bs_optimizer/active/gates/notes/SM_theory.md")).read()
+T.ok(_st == "ok" and "SCORED: sm_smoke | " in _note and "| held | check |" in _note, "smoke_record: SCORED line with held and check (%s %s)" % (_st, _msg))
+T.ok(json.load(open(os.path.join(R, "bs_optimizer/records/facts/sm_smoke.json")))["outcome"] == "not_a_result"
+     and json.load(open(os.path.join(R, "bs_optimizer/records/scores/sm_smoke.json")))["not_scorable"], "smoke_record: score not_scorable, fact not_a_result")
+T.ok(K.load("SM")["runs"]["sm_smoke"] == "FOLLOWED", "smoke_record: the run reaches FOLLOWED (%s)" % K.load("SM")["runs"]["sm_smoke"])
 # debt lines (only the swarm's own debt files, SW/debt; node/debt_check.py lines are not jobs since 2026-12-13)
 os.makedirs(C.p("debt"), exist_ok=True)
 open(C.p("debt", "DEBT_theory.txt"), "w").write("# stamp\nDEBT theory: FU-1 | follow-up owed | active/gates/notes/X_theory.md\nDEBT theory: BACKLOG C1 190 | items | list\n")

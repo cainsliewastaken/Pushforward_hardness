@@ -23,6 +23,8 @@ import common as C  # noqa: E402
 import pipeline as P  # noqa: E402
 import tasks as K  # noqa: E402
 
+CPU_SLOTS = int(os.environ.get("SWARM_CPU_SLOTS") or 3)   # CPU runs at once (2026-12-14)
+
 
 def iso():
     return time.strftime("%Y-%m-%dT%H:%M:%S%z")
@@ -151,15 +153,38 @@ def main(tid, label):
     # next to the node dir: $SCRATCH/hn_logs live; a test's own dir in tests (2026-12-14: the suite waited on a live lock)
     # CPU runs take their own lock: they need no GPU lane (2026-12-14: three 1-5 min CPU smokes on login05 waited behind
     # five GPU runs on login13 for the one lane-0 lock)
-    lname = "bso_runlock_cpu.flock" if spec.get("where") == "cpu" else "bso_runlock_lane%d.flock" % int(spec.get("lane", 0))
-    lk = open(os.path.join(os.path.dirname(os.path.abspath(node)), lname), "w")
-    while True:     # 2026-12-14 (3f8c): an install waiting for runs to end gets its window: no command starts meanwhile
-        while drained():
-            time.sleep(15)
-        fcntl.flock(lk, fcntl.LOCK_EX)
-        if not drained():
-            break
-        fcntl.flock(lk, fcntl.LOCK_UN)
+    # 2026-12-14 (hindsight check): one CPU lock made 10 smokes wait up to 50 min behind an 18-min smoke; CPU runs take
+    # one of CPU_SLOTS locks (slot 0 keeps the old name)
+    hl = os.path.dirname(os.path.abspath(node))
+    if spec.get("where") == "cpu":
+        lk = None
+        while lk is None:
+            while drained():
+                time.sleep(15)
+            for k in range(CPU_SLOTS):
+                f = open(os.path.join(hl, "bso_runlock_cpu%s.flock" % ("" if k == 0 else k)), "w")
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except OSError:
+                    f.close()
+                    continue
+                if drained():
+                    fcntl.flock(f, fcntl.LOCK_UN)
+                    f.close()
+                    break
+                lk = f
+                break
+            if lk is None:
+                time.sleep(5)
+    else:
+        lk = open(os.path.join(hl, "bso_runlock_lane%d.flock" % int(spec.get("lane", 0))), "w")
+        while True:     # 2026-12-14 (3f8c): an install waiting for runs to end gets its window: no command starts meanwhile
+            while drained():
+                time.sleep(15)
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            if not drained():
+                break
+            fcntl.flock(lk, fcntl.LOCK_UN)
     if spec.get("where") != "cpu":
         rq = os.path.join(os.path.dirname(os.path.abspath(node)), "bso_runlock_lane%d" % int(spec.get("lane", 0)))
         started["rq"] = (rq, runq_lock(rq, label))

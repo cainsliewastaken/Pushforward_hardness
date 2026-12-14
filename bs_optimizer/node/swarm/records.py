@@ -208,6 +208,33 @@ def script_job(job):
     return ("ok", "wrote %s" % paths) if c is True else ("error", "commit refused: %s" % c)
 
 
+def smoke_record_job(job):
+    """A declared smoke that passed (sources.smoke_passed): the score record (not_scorable), the fact record
+    (not_a_result), a SCORED line with the check cell in the task's theory note, and the run's state to FOLLOWED.
+    Owner 2026-12-07 (option (a)): a run that measured nothing carries the check cell and owes no knowledge fact."""
+    import runrec
+    label, task, line = job["fields"]["item"], job["task"], job["fields"].get("line", "")
+    why = "smoke check passed (run spec smoke: true): %s" % line
+    base = {"job": job["id"], "time": C.iso(), "task": task, "by": "code"}
+    w = [runrec._write("%s/scores/%s.json" % (runrec.REC_DIR, label), dict(base, run=label, not_scorable=why, predictions=[])),
+         runrec._write("%s/facts/%s.json" % (runrec.REC_DIR, label), dict(base, item=label, outcome="not_a_result", why=why))]
+    note = "bs_optimizer/active/gates/notes/%s_theory.md" % task
+    fp = os.path.join(C.repo(), note)
+    if not os.path.exists(fp):
+        return "error", "theory note %s missing" % note
+    txt = open(fp, encoding="utf-8", errors="replace").read()
+    with open(fp, "a", encoding="utf-8") as f:
+        f.write(("" if txt.endswith("\n") or not txt else "\n") +
+                "SCORED: %s | run spec smoke: true; no prediction names this label | exit 0, %s | held | check | "
+                "a smoke measures nothing; recorded by code (job %s)\n" % (label, line, job["id"]))
+    w.append(note)
+    c = commit(w, job)
+    if c is not True:
+        return "error", c
+    runrec._run_events(task, label, ("scored", "recorded", "fact", "followed"))
+    return "ok", "smoke %s recorded by code" % label
+
+
 def runs_rows_job(job):
     s = os.path.join(C.bso(), "node/runs_rows.py")
     r = subprocess.run([sys.executable, "-I", s, "--label", job["fields"].get("item", ""), "--apply"], cwd=C.repo(),
@@ -275,6 +302,7 @@ def register(d):
     for k in ("records", "roster", "index_structure", "auditlog_sync", "update_notice"):
         d.SCRIPTS[k] = script_job
     d.SCRIPTS["runs_rows"] = runs_rows_job
+    d.SCRIPTS["smoke_record"] = smoke_record_job
 
 if __name__ == "__main__":
     a = sys.argv[1:]

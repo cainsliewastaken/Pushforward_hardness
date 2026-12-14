@@ -40,7 +40,7 @@ RULEFILES_EXTRA = {"theory": ["best_step/BEST_STEP.md", "bs_optimizer/theory/"],
                    "active": ["best_step/BEST_STEP.md", "bs_optimizer/theory/"]}
 UPDATE_DENY = re.compile(r"(^|/)audit_calibration/|KEY|calib_keys|(^|/)CASES\.md$|(^|/)LOG\.md$|calib.*result", re.I)
 # 2026-12-13: a pause runs no fork at all (revise and fact were forks allowed through a pause); scripted record kinds only
-PAUSE_OK_KINDS = {"records", "auditlog_sync", "runs_rows", "roster", "index_structure", "update_notice", "sign", "debt_run"}
+PAUSE_OK_KINDS = {"records", "auditlog_sync", "runs_rows", "smoke_record", "roster", "index_structure", "update_notice", "sign", "debt_run"}
 ROUTE = {"request": ("followup", None), "followup": ("followup", None), "contradicts": ("followup", "theory"),
          "owed": ("fact", "knowledge"), "owner_question": (None, None)}
 SCRIPTS = {}   # kind -> fn(job) -> (state, message); filled by records.py / calib.py / swarm_run.py when present
