@@ -1,0 +1,45 @@
+{
+ "task": "RUN.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/RUN.u1.u1.md",
+ "decision": {
+  "next": "whether a run is spent on the cause of the signs of a2 and b12 on u1, and whether a rule that raises the line order may assume either sign without reading it at the state",
+  "precision": "yes or no on each; the signs and the ratio |t2/t1| from saved output",
+  "effort": "small",
+  "effort_why": "one derivation and one CPU reading of a saved file; no run, no code",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:177",
+    "bs_optimizer/theory/THEORY.md:737",
+    "bs_optimizer/theory/THEORY.md:944"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF96.md:12",
+    "bs_optimizer/knowledge/facts/DF96.md:23",
+    "bs_optimizer/knowledge/facts/DF96.md:32"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:37"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_RUNU1/mse/runu1_mse.pt",
+ "job": "20261214-105819_RUN.u1.u1_draft_a9a2",
+ "head": "80cbb8e2",
+ "time": "2026-12-14T11:05:45",
+ "role": "theory"
+}
