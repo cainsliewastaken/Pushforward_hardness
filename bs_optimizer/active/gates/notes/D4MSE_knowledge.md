@@ -1,0 +1,43 @@
+# D4MSE: knowledge audit (dispatcher fork of the knowledge expert, job 20261214-014655_D4MSE_audit_ae39, HEAD 9124f99)
+Contract: bs_optimizer/active/inbox/2026-12-14_D4MSE.md, contract_md5 5c07cdcc9b8f7ce4db9f9c54258de8bd (md5sum checked). No signature line: the verdict goes in the job's record.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | No run has, on squared error, published SOAP's states
+
+## RULINGS (BEST_STEP, verbatim; the ones the contract touches)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1)
+- "Status: the best step is \"a theoretical object that can't ever be computed. its just the guide for design decisions\"." (§1)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+- Obeyed: Φ₁ is named an order-1 truncation; oracle gains, one step; L77 claims nothing about training, the best step or R.
+
+## First item, R-H0b: PARTLY_MEASURED; the verdict word is right, its grounds are wrong (FAIL)
+INDEX.md and ASSETS.md read whole by the expert this fork holds; rows added since (DF56 to DF63) read at HEAD. Opened: DF22, DF23, DF63, F1c, F5, F8, F21; bso_P1_rough/mse.log; bso_gap/mse.log; bso_A1_sweep0b/mse_s5.json (md5 a9c0fb6c, matches L26).
+- The run's answer (g*_{G̃,c*} against g*_I with the cross-tensor G on D, and real-loss A3 − A2, at published SOAP's squared-error states): not measured, not planned. Neighbours: DF23 and DF22 (diagonal proxy G, OH1 v4 states), DF63 (CE).
+- L15 says no run has, on squared error, published SOAP's states. False:
+  - F21 (knowledge/facts/F21.md L4; bso_P1_rough/mse.log, "F1c cross-check"): published SOAP, MSE, rate 0.015, seed 5, replayed to k = 10, 50, 150, 300, 500 with held-out equal to F1c at rel diff 0. No state file was saved (no .pt in the folder), so the replay is still needed for the tensors.
+  - F8 (bso_gap/mse.log): published SOAP, MSE, rate 0.01, states 50, 150, 300, 500, full-data Gauss–Newton CG directions and their one-step decreases. No gain target and no A2 or A3; other rate.
+- So P3 (L39, 85%, "from the CE replay being bitwise") predicts, at three of its four states, what F21 already measured on this very trajectory. Only k = 550 is new.
+- Products: the contract has no "R-H0b products" line and Lookups names no asset reused or produced (WORKER_GUIDE §4). The run makes saved MSE states, x_groups, perseq and results.json (bso_D4/repro_mse_r1, onestep_mse_r1). No ASSETS row holds MSE states of published SOAP: the MSE states on disk are on OH1 v4 arm trajectories (BESTGAIN, MSEgap). Making them is justified; the contract must say so.
+
+## Row
+- R-H0p PASS: oracle one-step readings; the outcomes choose a memory target and claim nothing about R, the best step or training.
+- R-H0b+ PASS: DF23's proxy ratio is cited for P4; no smoke quantity on the tiny model can be compared with a bench fact.
+- R-H2 PASS: DF23 L7–L9 (0.569/0.856, 0.225/0.389, corr ≈ 0), DF63 L30 Σh/Σn (late −0.37 to −0.69), one-block ratios 3.3 to 8.5, 476039 F, F1c rate 0.015 and F5 0.077–0.681 match.
+- R-H11 PASS: 1 seed, preliminary, squared-error seed spread stated (L77).
+- R-H12 PASS: reference md5 and field named; run folders named; code md5 and commit go to provenance. Pool identity (item 7, L30): accepted. Held-out equality with F1c depends on tokens and targets, F21 has shown it bitwise at three states, and the two md5s are recorded for later replays; the outcome fact will carry them.
+- R-H14 PASS: new task from a recorded follow-up (FU-A13, FU-A51; FOLLOWUP_2026-12-01.md L369, L407); no move.
+- R-H15 N/A: one optimizer.
+- R-S1 PASS. R-S2: W1, W2.
+
+## Findings
+Must:
+1. L15: replace "No run has, on squared error, published SOAP's states …" with what was measured: F21 (bit-exact MSE replay of this trajectory to k = 500, nothing saved) and F8 (full-data GN directions at MSE SOAP states, rate 0.01), each with what it lacks; still PARTLY. L39: restate P3 on F21 (k = 150, 300, 500 already measured equal; the guess is for k = 550 and the changed code path).
+2. L13–L17 and L69–L73: add the R-H0b products answer and the Lookups assets: what is reused (none for MSE states, why the OH1 v4 states will not do) and what is made (paths and contents of the states, x_groups, perseq, results.json).
+Wording:
+- W1, L71: F5's MSE gain range is at rate 0.01, not the run's 0.015.
+- W2, L28 and L45: F8's log gives the only measured squared-error solver residuals on published SOAP states (rate 0.01, full-data GN CG after 250 iterations: 0.54, 0.12, 0.13, 0.15 at k = 50, 150, 300, 500); cite it beside item 5 and P9.
+- W3, L3: E28 has no entry in ASSIGNMENTS.json; cite FOLLOWUP_2026-12-01.md L369, L407.
+
+DECISION: the memory gain target of the next derived design on squared error: pooled (M-b) or curvature-weighted (M-c)
+VERDICT: BLOCK
+R-H0b: PARTLY_MEASURED
+ROW: FAIL
