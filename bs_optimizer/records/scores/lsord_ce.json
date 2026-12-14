@@ -1,0 +1,9 @@
+{
+ "run": "lsord_ce",
+ "not_scorable": "exit 8 at check E1 k=60 before any arm: CE U check rel 6.21e-06 > 1e-06 (eta_star reproduced, rel 0); no scale, decrease or NRAISE value was produced ($SCRATCH/hn_logs/node/lsord_ce.log:17)",
+ "predictions": [],
+ "job": "20261214-055153_LSORD_score_judgement_db8c",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T05:57:24",
+ "task": "LSORD"
+}
