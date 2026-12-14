@@ -1,0 +1,32 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "602b6a6fc298360da4038cc6582ca912",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:33",
+   "problem": "D4's repro_r22 states (DF20; knowledge/ASSETS.md:62, 185, 187) hold SOAP's state and gB at k=150 and 500 and are not listed as reused. SOAP's lambda is computable without a replay (this audit, debug, preliminary, 1 seed: 0.8987 and 0.9075), and the SOAP replay can be checked against theta and gB.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:8",
+   "problem": "No precedence between end states (a) and (b) is stated for the case where ln D-bar and another factor (Gamma, C_n or C_g) both carry at both states, although exactly one end state is to be printed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:67",
+   "problem": "Lookups lists no products (WORKER_GUIDE section 4): it does not say whether the per-call theta and gradients of both arms are written to disk, with path and contents for a planned ASSETS row, and has no movement-history line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:8",
+   "problem": "End state (a) would license logging the removed share as a displacement reading from a difference between two optimizers at two states of one seed; the licence should be labelled preliminary (R-S2).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-024302_E9R.u1_audit_4c48",
+ "head": "13edff0",
+ "time": "2026-12-14T02:46:50",
+ "role": "knowledge"
+}
