@@ -1,0 +1,27 @@
+{
+ "task": "E9R.u1",
+ "contract_md5": "7b1521196bc33240d55b27c57a2fd072",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:8",
+   "problem": "End state (c) 'no factor at both states' can arise because one factor carries at theta_150 and a different one at theta_500. L5 records this as a several-factor difference; the fact should name the carrier per state (all differences are printed).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:33",
+   "problem": "L33 says the difference of the two lambdas is not known, while the Predictions section cites debug values (0.899, 0.908). DF20's states (gB and SOAP state at k=150 and 500) are not listed as reused.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.md:67",
+   "problem": "Lookups names no products: the paths of the saved per-call weights, block gradients and batches of both arms are needed for the planned ASSETS rows.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-025439_E9R.u1_audit_2588",
+ "head": "0ab91a8",
+ "time": "2026-12-14T02:57:32",
+ "role": "active"
+}
