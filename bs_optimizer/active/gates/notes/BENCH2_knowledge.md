@@ -122,3 +122,38 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | b2_timing's row states w
 DECISION: from this stage, where the tuned-reference sweeps run (login GPU or node sessions)
 R-H0b: NOT_MEASURED
 ROW: FAIL
+
+## Rev 4 (active/inbox/2026-12-14_BENCH2.md, md5 05fd625bb73fb223cd50e83c70c62c14), knowledge expert fork, job 20261214-023537_BENCH2_audit_99e7, HEAD 8bf9eee
+
+RULINGS:
+- BEST_STEP §8: "Anything about more than one step or about the final loss" — obeyed: contract L14 answers R-H0a not_answered for end losses; P1-P3 are labelled fact-based guesses (L51).
+- CHARTER §1 (owner): "There is no bar" — obeyed: SOAP, Adam, Muon are tuned as reference points; no arm is passed or failed against them.
+- CHARTER §2 R definitions / R not the focus — obeyed: no root test or R reading in this revision (L32).
+
+R-H0p (whole contract): PASS. The stage installs a harness, pins a reproduction value and times lines; no option or reading rule claims anything about R, the best step, Phi_k or the gain. The only change from rev 3 (git diff 5884bd1) is the b2_timing command, the Records line and the change note.
+
+### K1 (rev 3, must): met
+- L39 now starts b2_timing with `nvidia-smi --query-gpu=index,uuid,name,utilization.gpu,memory.used` and `--query-compute-apps=gpu_uuid,pid,process_name,used_memory`. node/swarm/run_task.py runs the command with `bash -c` (L105) and its output goes to the run log; nvidia-smi is /usr/bin/nvidia-smi, on the run's PATH.
+- L42 names the matching key: the uuid on the `gpu` line of provenance_timing.txt. sweepB2.sh L88 writes that line (name, uuid, driver), and the CPU smoke smoke2/timing_dyn/provenance_timing.txt carries it. The reading is scoped "as read before the run".
+
+### Prior measurements: none (R-H0b passes)
+- Unchanged from the rev 3 section: no fact, made asset or RUNS row on CIFAR-100, FineWeb-Edu or KS_var; no b2_ run; no A100 pin or timing. The knowledge commits since f0458da are RUNS rows of other labels (lsord_smoke, e9r_rounds). ASSETS.md holds only the planned harness row, still citing rev 2 (knowledge's own update on approval).
+- The staged bench files still match the md5 prefixes of L30.
+
+### Row
+- R-H0b+: PASS. No knowledge/ fact measures a quantity estimated here.
+- R-H2: PASS. No R estimate.
+- R-H11: PASS. Seed 5 pins and timings feed no explanation; stage-2 labels are named (L61).
+- R-H12: PASS. Harness, data and pins are recorded (sweepB2.sh prov, the pin line, L42); GPU occupancy is now in the run log.
+- R-H14: PASS. New content in the run command; no move.
+- R-H15: N/A (no run that compares end losses).
+- R-S1: PASS. R-S2: PASS.
+
+### Findings (non-blocking)
+- K2 (for the active and theory rows, carried): L46 T_p = 25·(X_soap + X_adam + X_muon) bounds the 15 SOAP + 15 Adam + up to 45 Muon lines only if X_muon is not the largest; 15·X_soap + 15·X_adam + 45·X_muon is the bound.
+- K3 (fact labels, carried): F/step of a 50-step timing line includes the step-1 refresh over 50 steps, so it is filed as F/step at K = 50, one seed, one host; SOAP's with its uncounted factor updates (L42).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | so both are in the run's log; its row states whether other jobs held the GPU the lines ran on
+DECISION: from this stage, where the tuned-reference sweeps run (login GPU or node sessions)
+R-H0b: NOT_MEASURED
+ROW: PASS
