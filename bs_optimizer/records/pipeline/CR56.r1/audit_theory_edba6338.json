@@ -1,0 +1,26 @@
+{
+ "task": "CR56.r1",
+ "contract_md5": "edba63386f5ca58a88d85969624fccb4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:54",
+   "problem": "Non-blocking, carried from the earlier round: a state where alpha_fresh is resolved positive but the contrast with alpha(m-) is not prints 'not', and Decision (iii) then says neither cause alone flips the sign. The fact should call such a state unresolved.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_CR56.r1.md:14",
+   "problem": "Non-blocking, carried from the earlier round: option (ii) names Gauss-Newton or full products (order 1), while m_full is the all-order change with the full Hessian. 'Explains' does not show that an order-1 transport flips the sign; the fact should say so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_cr56.sh:20",
+   "problem": "Non-blocking: the wrapper still pins the previous contract md5 (fbf9934e). The contract says the pin is updated before cr56_trace_r2; that change needs its code audit, and with the old pin the wrapper refuses.",
+   "must": false
+  }
+ ],
+ "job": "20261214-121918_CR56.r1_audit_26a3",
+ "head": "50895f22",
+ "time": "2026-12-14T12:28:11",
+ "role": "theory"
+}
