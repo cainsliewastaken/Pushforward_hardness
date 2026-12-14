@@ -1,0 +1,9 @@
+{
+ "item": "q1r1_s6_gpu:P5",
+ "decision": "keep_closed",
+ "reason": "P5's revive condition (a why question the MSE split answers, tied to a named design decision) was already met by q1.r1 v2, which names itself as P5's revival; q1r1_s6_gpu is that task's first GPU run. The split is still not established (corner c unsolved at 7 of 7 states), and q1.r1 with follow-ups u1 and u2 carries it, so a task reopened from P5 would be a duplicate. P5 is an owner hold, not a research closure; its closed/INDEX.md line should say it was revived as q1.r1.",
+ "job": "20261214-030445_NONE_closed_review_ac06",
+ "head": "78eca5e",
+ "time": "2026-12-14T03:07:17",
+ "task": "NONE"
+}
