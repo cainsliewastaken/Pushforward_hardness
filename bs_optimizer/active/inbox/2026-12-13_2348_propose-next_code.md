@@ -43,3 +43,26 @@ None of them blocks the TF32POOL install (note L306: "the set may be installed a
 
 ## Not re-filed
 The TF32POOL, D6, BENCH2 and P7i2 record changes are already owner questions (owner queue n 606, 890, 897, 672).
+
+## FOLLOW-UP (job 20261213-235151_TF32POOL_followup_25e1, HEAD 0633908)
+Decision: record them. One follow-up job of the code role appends the lines below to
+active/gates/notes/TF32POOL_code.md (outbound item in the job's reply).
+
+Checked, replacing the first two "Not checked" items:
+- F6 holds in the installed file: bench/d4_onestep.py L640 applies FLOOR to a resolved negative.
+- F2 holds in the installed file too: bench/s5c_readout.py L505 prints "different trajectory". The TF32POOL set is not
+  installed (bench/bso.py has no make_pool_at).
+- A `FOLLOW: none` OWED line is a debt line (node/debt_extra.py L529-L537), and node/swarm/sources.py makes one follow-up
+  job per new debt line. Seven lines, so up to seven such jobs. A line clears only by a `DONE:` line with the same "what"
+  or a `FOLLOW:` to a live contract or open assignment.
+
+F2 is split in two, because a who of "code; knowledge" matches no role and would be raised to the active role.
+Lines to append, at column 0, unchanged (heading in the note: "## Owed lines for the open items above"):
+
+    OWED: TF32POOL-F1 move the remaining replay pools to bso.make_pool_at with a pin and save pool md5 and TF32 flags in every SOAP-state save, in each owning task's next code round and before any such replay runs with the flag set before make_pool | code | FOLLOW: none
+    OWED: TF32POOL-F2 check_f1c evaluates the held-out inside bso.tf32_set(True) and its line drops "different trajectory", in S5COMMON's next code round or any re-stage of s5c_readout.py | code | FOLLOW: none
+    OWED: TF32POOL-F2 reading rule, until check_f1c is fixed the CROSS-RUN RECORD line of s5c_readout13_ce_s5 is recorded as same trajectory with held-out evaluated at TF32 off, its rel being the flag effect | knowledge | FOLLOW: none
+    OWED: TF32POOL-F3 only if d1_repro stops with REPLAY DOES NOT REPRODUCE, set the diagnostic's deterministic flags for the reference phase of d1_scale.py with a GPU smoke before the rerun, else close on that run's REPLAY line | D1 | FOLLOW: none
+    OWED: TF32POOL-F4 d1_scale.py ends a GPU smoke without YPOOL_MD5 in a stop line or refuses it, not in a ValueError traceback | D1 | FOLLOW: none
+    OWED: TF32POOL-F5 print the 1e-4 nat floor as a placeholder with a "verdict without floor" column, indeterminate where the two differ, in d1_scale.py and s5c_readout.py | code | FOLLOW: none
+    OWED: TF32POOL-F6 d4_onestep.py e12_resolve applies the floor on the positive side only, as E12 (d) does, in D4's restage | D4 | FOLLOW: none
