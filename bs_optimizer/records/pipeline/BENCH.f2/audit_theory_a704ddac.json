@@ -1,0 +1,17 @@
+{
+ "task": "BENCH.f2",
+ "contract_md5": "a704ddace05b551430745230fed163f7",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH.f2.md:28",
+   "problem": "bench/d4_onestep.py is now 3e6387fd (D4.m1.u1 install 0d51f1a), so job 7033's PASS cbef2c26 is stale; change (c)'s else branch applies, with one re-sign against 3e6387fd that covers D4.m1's paths",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-030911_BENCH.f2_audit_c01a",
+ "head": "8456779",
+ "time": "2026-12-14T03:18:38",
+ "role": "theory"
+}
