@@ -1,0 +1,22 @@
+{
+ "task": "RUN.u4",
+ "contract_md5": "6503f05b7393a94176ffe8ff78c4ac7c",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u4.md:36",
+   "problem": "'The interaction is resolved on both losses and has opposite signs' holds only for a1 = 2 a0. At a1 = a0/2 the same MF3 cells (MF3.md:10-15), with the L32 formula and seeds 5,6,7, give CE +0.0190,+0.0078,+0.0136 (mean +0.0135, se 0.0032) and MSE +0.496,+0.638,+0.632 (mean +0.589, se 0.047), both positive, so on CE the interaction changes sign between the two sides. L53 sends only the doubled-side values to knowledge. Fix: state the side (aux x 2) in L36 and L53 and give the a0/2 values beside it.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u4.md:31",
+   "problem": "The numbers derived from MF3 cells and bound for knowledge name no run folder or commit here; the knowledge entry should carry the ones MF3 lists (R-H12).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-050742_RUN.u4_audit_8dfa",
+ "head": "d836e83",
+ "time": "2026-12-14T05:12:09",
+ "role": "active"
+}
