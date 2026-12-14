@@ -933,3 +933,8 @@ FOLLOW-UP: FU-e890d0f809 -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 ## Follow-up of FU-608bd51deb (theory expert fork, job 20261213-182821_MSEgap_followup_ef5b, HEAD e1aaf9f)
 L888 says the four oh1v4mse WHY-OPEN lines at L846–L849 (TEST BESTGAIN rev 1; cause: a gain target without c(g) and the cap) carry the contradicted cause. Those labels (oh1v4mse_a1_s5, _a1_s6, _paired_s5, _paired_s6) are now routed where they are scored. In OH1v4MSE_theory.md (L265 onward) the cause is the per-step estimator cause, the prior m⁻ each arm carries, and the TEST is the BGPRIOR contract, current revision rev 5 (2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md, md5 896046e1…, INDEX.md row; STATUS BGPRIOR contract_pending_audit). L846–L849 no longer route these labels (last line wins in their own note).
 FOLLOW-UP: FU-608bd51deb -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up of FU-5859b07ea2 (theory, dispatcher fork of expert theory2; job 20261213-182821_MSEgap_followup_71df, HEAD e1aaf9f)
+- The flagged "pending" is the audit state of the contract the line cites, not an open follow-up: the line already names BGPRIOR rev 5 as the contract that routes the oh1v4mse labels. SRC: bs_optimizer/active/gates/notes/MSEgap_theory.md:915
+- That contract is committed and is the live revision in the inbox index (unsigned draft for the delta check), so the follow-up is the contract itself. SRC: bs_optimizer/active/inbox/INDEX.md:227
+FOLLOW-UP: FU-5859b07ea2 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
