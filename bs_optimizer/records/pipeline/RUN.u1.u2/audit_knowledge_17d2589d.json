@@ -1,0 +1,10 @@
+{
+ "task": "RUN.u1.u2",
+ "contract_md5": "17d2589d97c49d4a7881abd2b498a7e8",
+ "verdict": "pass",
+ "findings": [],
+ "job": "20261214-110849_RUN.u1.u2_audit_14d0",
+ "head": "eafafa2a",
+ "time": "2026-12-14T11:24:04",
+ "role": "knowledge"
+}
