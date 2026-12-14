@@ -1,0 +1,114 @@
+{
+ "run": "d4mse_own_s5",
+ "predictions": [
+  {
+   "id": "P1",
+   "quantity": "A2, A3 per-batch decreases at c* against D4MSE's saved values",
+   "predicted": "reproduce at 4/4 states (90%)",
+   "measured": "reproduce at 4/4, max rel 1.3e-11",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:27",
+   "hit": true
+  },
+  {
+   "id": "P2",
+   "quantity": "A2s real decrease at k=500",
+   "predicted": "resolves (85%), in [0.04, 0.09]",
+   "measured": "0.0688 (SE 0.0035), resolved",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:52",
+   "hit": true
+  },
+  {
+   "id": "P3",
+   "quantity": "A2s real decrease at k=300",
+   "predicted": "above 0.152 (85%), in [0.18, 0.30]",
+   "measured": "0.2759 (SE 0.0080)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:42",
+   "hit": true
+  },
+  {
+   "id": "P4",
+   "quantity": "A3s - A2s at k=300, 500, 550",
+   "predicted": "positive at 300 and 550; at 500 below 0.2 of A2s's decrease, in [-0.01, 0.015]",
+   "measured": "0.0629, 0.0054, 0.0056 at k=300, 500, 550",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:54",
+   "hit": true
+  },
+  {
+   "id": "P5-k300",
+   "quantity": "rule outcome at k=300",
+   "predicted": "indeterminate (50%)",
+   "measured": "indeterminate",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:47",
+   "hit": true
+  },
+  {
+   "id": "P5-k500",
+   "quantity": "rule outcome at k=500",
+   "predicted": "not ahead (60%)",
+   "measured": "indeterminate (z' -0.0084; SE 0.0029 gives not ahead, proxy SE 0.0093 does not)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:57",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Fact-based single-state guess, not theory; the side is set by the unproved D-draw SE proxy (readout). The undecided overall outcome was predicted (P6, T3), and the contract records the open contrast in the D4 gap entry with what would settle it."
+   }
+  },
+  {
+   "id": "P5-k550",
+   "quantity": "rule outcome at k=550",
+   "predicted": "5W ahead (40%)",
+   "measured": "indeterminate (z' 0.00163, SE 0.00090)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:67",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Fact-based single-state guess at 40%, not theory; z' is 1.8 SE on set A (readout). The contract records the open contrast in the D4 gap entry with more states or a larger D as what would settle it."
+   }
+  },
+  {
+   "id": "P6",
+   "quantity": "overall rule outcome over the late states",
+   "predicted": "undecided (60%)",
+   "measured": "undecided (0 '5W ahead', 0 'not ahead' of 3)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:69",
+   "hit": true
+  },
+  {
+   "id": "identity",
+   "quantity": "Phi_1 on D at s_b for A2 and A3",
+   "predicted": "equals the contract's table; decrease at least that at c*",
+   "measured": "equals the table; Phi_1 at s_b below c* for both arms at 4/4 states",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:28",
+   "hit": true
+  },
+  {
+   "id": "T1",
+   "quantity": "A2s real decrease at k=300, 500, 550",
+   "predicted": "resolves (85%)",
+   "measured": "0.2759, 0.0688, 0.0197, all resolved",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:62",
+   "hit": true
+  },
+  {
+   "id": "T2",
+   "quantity": "sign and size of A3s - A2s",
+   "predicted": "> 0 at k=300 (85%) and k=550 (70%); below 0.2 of A2s's decrease at k=500 (80%)",
+   "measured": "0.0629, 0.0056 positive; 0.0054 < 0.0138 at k=500",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:64",
+   "hit": true
+  },
+  {
+   "id": "T3",
+   "quantity": "rule outcome",
+   "predicted": "undecided (65%)",
+   "measured": "undecided",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d4mse_own_s5.log:69",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-071516_D4MSE.m1_score_judgement_dbac",
+ "head": "a495bd13",
+ "time": "2026-12-14T10:25:49",
+ "task": "D4MSE.m1"
+}
