@@ -35,3 +35,29 @@ R-H0c: not_tried
 ROW: FAIL (R-H1)
 
 Correction to C2: the "Tried before" line is L47 of the contract, not L57.
+
+## Second audit (dispatcher fork of the closed expert, job 20261214-110655_D4MSE.m1.u3_audit_61c7)
+Contract: bs_optimizer/theory/inbox/D4MSE.m1.u3.md, contract_md5 3e8d4e30ecb14f284dacf666aca4df32 (md5sum checked). Job names HEAD 4410ae01; checkout HEAD at the audit 41b87ec6. Delta against 6b036bab (git diff: line numbers in Needed? and item 3, Object, item 2, T2), with R-H0p re-read on the whole. No signature line: the verdict goes in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md, the ones the contract touches)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: Φ₁ is labelled order 1, R dropped, kernel at θ; one step; the label block claims nothing about training, the best step or R.
+
+### First item, R-H0c: not tried (PASS)
+Unchanged: closed/INDEX.md has no line on this margin; OH5 is a several-step hold on another question; DF93 L43 open item (1) is the gap answered. T3 is not yet met: node/done.txt has no run of D4.m1's one-step arms (only the refused smoke d4m1_smoke_cpu).
+
+### Earlier findings
+- M1 repaired. L21 states A2 as 20 per-tensor leave-one-out pooled gains (checked: bench/d4_onestep.py gI_loo, stepped as arm A2); the family inclusion and "not of the two families" are gone; L23-L26 put A2 and A3 in one per-tensor family; T2 (L37) compares the two targets' gain vectors, each at its own scale.
+- C1 (wording, open): L33 does not name the parent D4MSE.m1 branch ("5W ahead" at >= 2 of 3 opens a design question). Undecided neither opens nor bars it; T1 is the route. At the theory merge keep T1–T3 beside DF93's open item (1).
+- C2 (wording, open): "Tried before" (L47) omits D4MSE.u1, D4MSE.m1.u1 and .u2.
+- C3 (wording, new): L23 and L26 say "best point" and "at a best step" for the Φ₁ optimum of the per-tensor family. That is a stand-in, not the best step (charter §4): say "the family's Φ₁ optimum" where merged.
+
+### Row
+R-H9 N/A (nothing closed or held; the margin stays [open], no closed/INDEX.md line owed). R-H14 PASS (no directory move). R-H5 PASS (no run; DF93 reused). R-H1 PASS (arms match the code and DF93). R-H3 PASS (order 1 stated). R-H4 N/A (no baseline run or compared). R-H11 PASS (1 seed, preliminary, labelled). R-H0p PASS (no theory object made a design choice; the 20 % is called not derived).
+
+DECISION: whether the 20 % margin of the loss-weighted over the pooled gain is measured further before a squared-error memory-gain design is written
+QUOTE: bs_optimizer/theory/inbox/D4MSE.m1.u3.md | So the ratio 0.23 / 0.08 / 0.28 is the margin between these two target constructions, and the joint solve does not give what that margin would be at a best step.
+VERDICT: PASS (no must finding; C1–C3 wording)
+R-H0c: not_tried
+ROW: PASS
