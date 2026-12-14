@@ -1,0 +1,9 @@
+{
+ "run": "bgprior_align_mse_smoke",
+ "not_scorable": "CPU code smoke of the align_mse command at cut sizes (2 batches, F 64, A 64, cap pool 32); the smoke pass rule is met (exit=0, ALIGN OK, BGPRIOR OK, PROVENANCE UNCHANGED, node/bgprior_align_mse_smoke.log L60-L64), no value is a reading, and the PREDICT lines name the GPU label bgprior_align_mse",
+ "predictions": [],
+ "job": "20261214-033916_BGPRIOR_score_judgement_7e57",
+ "head": "123e08d",
+ "time": "2026-12-14T03:44:47",
+ "task": "BGPRIOR"
+}
