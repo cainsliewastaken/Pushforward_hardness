@@ -1,0 +1,31 @@
+{
+ "task": "D4.m1.u1.u3",
+ "contract_md5": "0186213efb8b78b0d5f6cf185f0f6d4c",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:8",
+   "problem": "u/M_bd is called Theorem 2.4's line scale of one direction at one state. Theorem 2.4 (theory/THEORY.md:158) has the gradient in the numerator and G in the denominator; u/M_bd has the batch innovation x^_b - m- and only G's diagonal blocks. The sibling D4MSE.m1.u1.md:27 says the same form is not the line scale of a step on the loss. Name it as the block-diagonal Gauss-Newton length on the batch innovation (DF87's F_len times c), a stand-in.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:40",
+   "problem": "The level is given on CE only. On squared error the saved arrays of onestep_mse_r1 give u/M_bd = 0.031, 0.022, 0.017, 0.018 at k = 150, 300, 500, 550 (1 seed, preliminary, different trajectory; also implied by D4MSE.m1.u1 item 3), 7 to 16 times below CE. State it, or say in the fact that 0.22-0.27 is a CE level.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:44",
+   "problem": "The open why has no task, and 'COVERED by no run ... REQUESTED again by any design contract' is neither a COVERED: nor a REQUESTED: line. The knowledge fact should carry it as open with the revive condition and 'no task: no decision depends on it', so it is not read as closed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:56",
+   "problem": "Lookups has no 'Tried before' or 'Movement history' line (WORKER_GUIDE section 4); the tried-before content is in the R-H0c line and there is no stuck loop.",
+   "must": false
+  }
+ ],
+ "job": "20261214-065035_D4.m1.u1.u3_audit_d1cf",
+ "head": "3a6f9d3f",
+ "time": "2026-12-14T07:01:48",
+ "role": "closed"
+}
