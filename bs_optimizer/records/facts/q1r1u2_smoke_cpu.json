@@ -1,0 +1,13 @@
+{
+ "item": "q1r1u2_smoke_cpu",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU code smoke (seed 6 MSE, one state rate 0.025 call 22, CG 10, exit 0, Q1R1U2 SMOKE OK, commit dbbe9abb): the run keeps no number and all five PREDICT lines name q1r1u2_s6_gpu; bso_q1r1u2/smoke/ (incl. vectors/s6_r0.025_k22.pt from a CPU TF32 replay) is not a reusable product",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-055337_q1.r1.u2_fact_7a70",
+ "head": "b9e257f6",
+ "time": "2026-12-14T06:22:11",
+ "task": "q1.r1.u2"
+}
