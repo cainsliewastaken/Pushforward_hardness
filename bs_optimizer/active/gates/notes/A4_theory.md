@@ -39,3 +39,27 @@ PREDICT: a4_switch | ce0.04 f max abs share | 0 0.25 | A4_theory P4 (reasoning, 
 
 ## Scope
 One seed set, one synthetic problem; end shares are fact-based, never theory results. Per-step ΔL_F (THEORY §8(a)) is a paired one-step reading at published SOAP's states.
+
+# A4 rev 3, theory delta audit (job 20261214-005406_A4_audit_cc7f, HEAD 9dcdfb5)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md md5 99d6c46e1b8527c0c71816295ccb5bc9
+DECISION: whether a design carries SOAP-basis states across a refresh by permutation or by M∘M rotation, and whether one handling choice is a candidate cause of SOAP's MSE stalls.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md | A non-finite loss is THEORY §6.1 class (ii), arithmetic or code
+
+VERDICT: PASS. No must finding. This section replaces the rev 2 verdict above.
+
+## The rev 2 findings in rev 3
+1. Readout timing. Fixed. Calls 12, 22, …, 152 carry the first step after each published refresh (soap.py L302 refreshes where step % 10 == 0 and step > 0, which is the end of call 11, after the weight update), and 11, 21, … carry the variant's schedule. The lead D1 rule reads 12 to 152.
+2. Non-finite loss. Fixed: class (ii), found and fixed before the arm's result is used; a finite rise is "left R or unclassified" (THEORY §6.1).
+3. Stall question. Fixed: read per (seed, rate), outside the gap-sign gate. The three excesses check against F1c and F14: 25.5671 − 8.7015 = 16.8656, 27.1079 − 12.0001 = 15.1078, 65.3068 − 11.1451 = 54.1617.
+4. Mixed signs, the carry-over assumption to a design's states, and which code permutes and which rotates are stated. Fixed.
+5. Refresh schedules are defined by call number. Fixed.
+
+## Non-must finding
+N1 (stall reading, contract L57). A candidate is called from one end loss against one end loss. F14 reads the stall as a seed- and rate-dependent plateau escape, and F1c shows single MSE runs moving by factors of 1.6 to 5.9 with the rate, so any change to the trajectory may remove a stall. With six switches and three stalling runs, r_x ≥ 0.5 can arise by chance and no arm measures how often. A null arm costs three runs of about 13 s (published plus a float-level perturbation at the three stalling runs); without it the candidate label should say that sensitivity to perturbation was not measured. No theory statement and no design rests on the label (the contract states it is not an explanation), so this does not block. It is also a multi-step reading (BEST_STEP §8), facts only.
+
+## Scope note
+THEORY §10.7 is under "Not yet theory"; "the theory's stated truncation" in the lead D1 fallback is a stated implementation truncation, not a theorem. The M∘M carry is exact for the diagonal of a matrix diagonal in the old basis; a permutation is exact only when M is a permutation, so the fallback's choice follows the better-justified handling.
+
+## Prediction (R-H8)
+The four PREDICT lines of the rev 2 section (P1 to P4) stand unchanged for rev 3: nothing they rest on changed (all-off check, CE residual, switch d identical to published through call 11, switch f on CE). No prediction for the stall ratios r_x or for switches a, b, c, d, e on end loss: BEST_STEP §8 and no fact on a single switch.
