@@ -437,3 +437,22 @@ QUOTE: bs_optimizer/bench/e9ru1_mem.py | PINS = {"e9r_rounds.py": "36cef7cb9dc64
 2. bench/e9r_rounds.py:31 still pins d1_scale.py at ac3bb8cf; E9R is DONE, a rerun would halt.
 
 CODE: PASS
+
+## Range 2e92ddc4343c..69304d9d0881, code expert fork, job 20261214-063854_NONE_bench_review_403a
+Diff md5 134b5a6a56e44ca784f761733374e569 (recomputed, matches). One commit, ed285bfb: D4MSE.m1 code_r01 installed, three new files, no existing bench file changed: bench/d4_ownscale.py dabbed13, run_d4mse_own.sh 085fa769, smoke_d4mse_own.sh f331e917, equal to the md5s reviewed in D4MSE.m1_code.md (diff 4f17fe60). Contract active/inbox/2026-12-14_D4MSE.m1.md is 9ad6de85, the md5 the wrapper pins.
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.m1.md | every per-batch decrease of A2 and A3 at c* equals results.json's `dec` within max(1e-6 nat, 1e-4 relative)
+QUOTE: bs_optimizer/bench/d4_ownscale.py | if not diff <= max(DEC_ABS, DEC_REL * abs(row["dec"])):
+
+### Checked
+- Contract: the step, s_b (xd = phi1 - dGd/2 from the records, as d4_onestep.py stores phi1 = xd + dGd/2), the four arms, the check before any reading, the printed quantities, the rule (k = 300, 500, 550; A2s resolved with and without floor; z'; the Var_jk proxy) and the outcome counts match Object and Method 1-6. The operator and step lines match d4_onestep.py one_state.
+- Refusals before any write: in run_d4mse_own.sh every refusal, contract check and pin check precedes wc_begin (L58), the first mkdir. A gated run pins both input results.json files and the four states.
+- Non-finite values: a NaN or inf c* loss fails the check (`not diff <=`), INVESTIGATE, exit 2; any other non-finite per-sequence loss stops with NONFINITE n, exit 2; a non-positive or non-finite s_b stops; all states are computed before any is read. The record fields used (g, phi1, dGd, dec, r_lin, c*, Var_jk, min eigenvalue) are all finite in the pinned onestep_mse_r1/results.json (read here).
+- The CPU smoke was not rerun. Its log (held/D4MSE.m1/smoke_r01.out, run_20261214_055759_1177895) ran the three installed md5s: SMOKE OK. No d4mse_own_s5 line in node/done.txt and no bso_D4/own_mse_r1 folder: the full run has not happened.
+
+### Findings (none a must)
+1. bench/d4_ownscale.py:152: makedirs(out) precedes the script's own record, md5 and manifest refusals (L153-164). Under the wrapper the pins cover these and YOUT already exists; a direct call that refuses leaves an empty folder.
+2. bench/run_d4mse_own.sh:21: wc_refuse_on_gate omits the tiny-model variables (YV YD YT YNB YB YHO YO YNOISE). A gated run carrying one is refused by d4_onestep.py's import check, after wc_begin has used up the one-shot YOUT.
+
+CODE: PASS
