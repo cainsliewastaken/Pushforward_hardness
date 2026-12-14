@@ -57,8 +57,8 @@ def main():
             t = json.load(open(f))
         except ValueError:
             continue
-        if drain and t.get("state") in ("INSTALLED", "RUNNING") and str(t.get("next", "")).startswith("runs"):
-            continue
+        if drain and t.get("state") in ("INSTALLED", "RUNNING") and any((t.get("runs") or {}).get(l) is None for l in t.get("plan") or []):
+            continue      # an unrun plan label waits for the drain (its next text can be stale)
         runs_open = [l for l, st_ in (t.get("runs") or {}).items() if st_ in ("NOTICED", "RUNNING")]
         if runs_open and all(os.path.exists(C.p("runs", l + ".json")) for l in runs_open):
             continue        # its runs are launched (queued for a lane or in their command): not idle (2026-12-14)

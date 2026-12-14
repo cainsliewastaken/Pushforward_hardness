@@ -150,4 +150,7 @@ T.ok(_ci["state"] == "DONE", "a code task with no run ends DONE at its install (
 _ce = K.new("CE", code=True); _ce.update(state="CODE_PASS", kind="experiment", diff_md5="f" * 32, code_pass="f" * 32, plan=["r1"])
 K.apply(_ce, {"ev": "install", "diff_md5": "f" * 32, "src": "j", "time": 1})
 T.ok(_ce["state"] == "INSTALLED", "an experiment with runs stays INSTALLED")
+_cv = K.new("CV", code=True); _cv.update(state="SIGNED", diff_md5="d" * 32, code_pass="d" * 32, installed="d" * 32)
+K.apply(_cv, {"ev": "code", "diff_md5": "d" * 32, "src": "j", "time": 1})
+T.ok(_cv["state"] == "INSTALLED", "restaged diff that is reviewed and installed goes to INSTALLED (%s)" % _cv["state"])
 sys.exit(T.done())
