@@ -1,0 +1,9 @@
+{
+ "item": "q1r1_s6_gpu:A2:q1",
+ "decision": "keep_closed",
+ "reason": "No second reopening; not a research closure. A2:q1 is already reopened as q1.r1, which is running (seed 6 followed, seed 7 running, seed 5 planned). This result is its first seed (1 seed, preliminary, 7 of 10 states): it confirms the smaller decrease in the failing run at calls 22, 52 and 97 and explains none of it. The open parts have tasks (q1.r1, q1.r1.u1, u2, u3, m1), so a new task would duplicate q1.r1. Check A2:q1 again if q1.r1 ends and the proposed follow-ups do not move.",
+ "job": "20261214-030445_NONE_closed_review_0c94",
+ "head": "78eca5e",
+ "time": "2026-12-14T03:07:16",
+ "task": "NONE"
+}
