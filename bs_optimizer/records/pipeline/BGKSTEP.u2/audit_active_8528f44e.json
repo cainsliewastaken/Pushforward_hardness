@@ -1,0 +1,37 @@
+{
+ "task": "BGKSTEP.u2",
+ "contract_md5": "8528f44ea916e2711bdd957e81e270b6",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:20",
+   "problem": "R-H5 / R-H0b-c: the note omits BGPRIOR rev 5's MSE labels bgprior_align_mse and bgprior_align_mse_a2 (planned, not run). They read gbar_F . Gtilde+ m- on fresh data on the same OH1 v4 MSE runs: arm 1 (= BGKSTEP A2) at k=100 and 300, arm 2 (= A1) at k=100. A1 t=100 is this contract's decision state. It also says CR56 is on hold, but records/closed/bgprior-align-CR56.json reopened it and CR56.r1 (CE, not run) reads transport and seen batches.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:52",
+   "problem": "R1: c < -2 SE shows only that the carried prior has a negative product with the fresh mean gradient. Trained-on batches read at older weights (Lemma 3.5(3), open), averaging over steps, the transport and the previous step's scale can each give it. R1 nevertheless sends the diagonal order-1 transport to theory as the per-step cause. Record the sign with the cause not identified and name the read that separates the causes (CR56.r1's method on MSE), or add that separation to the run.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:53",
+   "problem": "R2 states 'batch noise' and 'averaging of noisy readings', which c > 0 does not separate from a mean gradient that moved between steps. It must use the |gbar| and median |g_j| the run already prints, or claim only that the prior is not uphill. R3 (line 54) closes an unresolved difference with no revive condition; hold it with what would settle it.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:13",
+   "problem": "The step is -Gtilde+ m, so the sign that bears on the loss is gbar . Gtilde+ m-, not the Euclidean product. Print both; lambda is in the saved state.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:57",
+   "problem": "The knowledge cover should say which factors of the 17x are explained (1.9, 2.1) and that the factor of about 4 is a residual not attributed to a cause.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-070037_BGKSTEP.u2_audit_557e",
+ "head": "2762bfe0",
+ "time": "2026-12-14T07:05:38",
+ "role": "active"
+}
