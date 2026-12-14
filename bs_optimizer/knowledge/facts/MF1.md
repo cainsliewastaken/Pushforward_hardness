@@ -22,3 +22,6 @@ Rows: lr_M; columns: end ÷ floor at seeds 5 / 6 / 7, mean; then paired differen
 Run: `$SCRATCH/hn_logs/bso_P6_muon/sweep_{ce,mse}/` (6166b2f) (runs P6_sweep_ce, P6_sweep_mse). Scored: held (both sweeps). **Open.**
 
 Records (contracts, submissions and runs this fact was taken from): `2026-11-30_1215_knowledge-admin_MF1-draft.md`, `2026-11-30_P6-muon-rev6.1.md`
+
+COVER-CHECKED: P6_aux_ce | bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md | covers: the per-step part, which parameter group carries Muon's one-step decrease at MF3's pair (Tb rev 2.2, approved, not run; WHY-OPEN TEST) | uncovered: why the 600-step end loss depends on the auxiliary rate far more than on lr_M (R8's end-loss part) | REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md
+COVER-CHECKED: P6_aux_mse | bs_optimizer/active/inbox/2026-11-30_T-b-muon-group-split-rev2.2.md | covers: the per-step part, which parameter group carries Muon's one-step decrease at MF3's pair (Tb rev 2.2, approved, not run; WHY-OPEN TEST) | uncovered: why the 600-step end loss depends on the auxiliary rate far more than on lr_M (R8's end-loss part) | REQUESTED: active/inbox/2026-11-30_1303_knowledge-admin-km_R-S2-requests.md
