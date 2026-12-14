@@ -323,3 +323,9 @@ P6_aux_mse TEST (P6_theory.md, TEST: P6_aux_mse), read: s_line(d_a) = 0.608 (k=1
 The run stopped before computing: `ABORT: log .../check_repro_2026-12-14_123642_1022833_O9Hz_login13.log is older than the last bs_optimizer/bench commit` (node/tb_ce_k300.log, after `TREE CLEAN`; exit 3, done.txt L252-L253). The repro check itself passed (node/tb_ce_k300_repro.log: REPRO OK 1.3642). Nothing was measured: no prediction is tested, Tb's CE outcome stays (c) PROVISIONAL, and the k = 300 state is still due.
 SCORED: tb_ce_k300 | none | none: ABORT before computing, the repro log was older than the last bs_optimizer/bench commit (node/tb_ce_k300.log) | missed | check | no prediction tested; rerun under the same RUN line
 MISS-ROUTED: tb_ce_k300 | no task: a launch refusal by the repro-age check, not a result; rerun with a fresh check_repro
+
+---
+# Scoring of tb_ce_k300, second launch: theory dispatcher fork, job 20261214-053309_Tb_score_judgement_b427, 2026-12-14
+The second launch (done.txt L257-L258, exit 3) also stopped before computing: `ABORT: first call .../bso_Tb/ce does not end with TB OK` (node/tb_ce_k300.log L52), after the repro check passed (L48). `bso_Tb/ce/provenance.txt` has no TB OK (the `tb_ce` run ended exit 5, done.txt L238-L239). This is the refusal named in theory/inbox/2026-12-14_0530_active_Tb-k300-ruling.md L15. Nothing was measured and no prediction is tested. It supersedes "rerun under the same RUN line" above: that line cannot pass this check.
+SCORED: tb_ce_k300 | none | none: ABORT before computing, the first call bso_Tb/ce does not end with TB OK (node/tb_ce_k300.log L52) | missed | check | no prediction tested; this RUN line cannot run on the current first-call folder
+MISS-ROUTED: tb_ce_k300 | no task: a launch refusal, not a result; whether Tb closes without k = 300 is the ruling in theory/inbox/2026-12-14_0530_active_Tb-k300-ruling.md
