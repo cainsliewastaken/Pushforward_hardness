@@ -1,0 +1,47 @@
+{
+ "task": "E9R.u1",
+ "contract": "bs_optimizer/theory/inbox/E9R.u1.md",
+ "decision": {
+  "next": "whether a contract with a carried memory may log the memory's removed share as a no-product reading of weight displacement when deciding on a transport term, or may not because the share is set by the current gradient's weight, cancellation or state geometry",
+  "precision": "ln(s_SOAP/s_Muon) split into five factors that multiply to s exactly; a factor carries if its difference has the gap's sign and exceeds half the gap at both theta_150 and theta_500",
+  "effort": "small",
+  "effort_why": "one new script: two 501-call replays on the tiny bench plus E9R's existing direct solve; a few unbilled GPU minutes on the login node",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:205"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF66.md:24"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "e9ru1_mem",
+   "command": "env YLOSS=ce YSEED=5 YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u e9ru1_mem.py --out /pscratch/sd/c/cainslie/hn_logs/bso_E9Ru1/mem",
+   "minutes": 12,
+   "mem_mib": 3000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-023822_E9R.u1_draft_7993",
+ "head": "29437cb",
+ "time": "2026-12-14T02:42:47",
+ "role": "theory"
+}
