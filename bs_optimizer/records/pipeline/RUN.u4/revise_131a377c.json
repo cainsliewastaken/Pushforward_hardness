@@ -1,0 +1,60 @@
+{
+ "task": "RUN.u4",
+ "contract": "bs_optimizer/theory/inbox/RUN.u4.md",
+ "decision": {
+  "next": "whether RUN.u4 opens a test now, or R8's end-loss part and R11 stay requested with Tb.u4's triggers T1-T3",
+  "precision": "yes or no on each trigger from existing records; no new number is measured",
+  "effort": "small",
+  "effort_why": "lookup and arithmetic on MF3's saved per-seed cells; no run, no code",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:682",
+    "bs_optimizer/theory/THEORY.md:688",
+    "bs_optimizer/theory/THEORY.md:884"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/MF3.md:11",
+    "bs_optimizer/knowledge/facts/MF3.md:14",
+    "bs_optimizer/knowledge/facts/DF76.md:19",
+    "bs_optimizer/knowledge/facts/DF70.md:10",
+    "bs_optimizer/knowledge/facts/DF71.md:13"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "bs_optimizer/knowledge/facts/MF3.md",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/RUN.u4.md:36"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/RUN.u4.md:36"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/RUN.u4.md:53"
+  }
+ ],
+ "job": "20261214-051731_RUN.u4_revise_6977",
+ "head": "bb162fa9",
+ "time": "2026-12-14T05:23:34",
+ "role": "theory"
+}
