@@ -1,0 +1,74 @@
+{
+ "item": "bs_optimizer/knowledge/inbox/2026-12-14_0345_theory_LSORD.u2.md",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF74",
+   "values": [
+    {
+     "name": "D k=2 Cdes u1 k=60",
+     "value": -0.0049125,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:54"
+    },
+    {
+     "name": "D k=2 Cdes u1 k=500",
+     "value": -6.79686e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:192"
+    },
+    {
+     "name": "D k=2 Carm u1 k=60",
+     "value": -0.00696203,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/lsord_mse.log:64"
+    },
+    {
+     "name": "c* u1 Cdes k=100",
+     "value": 1.08,
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0345_theory_LSORD.u2.md:12"
+    },
+    {
+     "name": "c* u1 Cdes k=300",
+     "value": 0.93,
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0345_theory_LSORD.u2.md:13"
+    },
+    {
+     "name": "c* u1 Cdes k=500",
+     "value": 0.8,
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0345_theory_LSORD.u2.md:14"
+    },
+    {
+     "name": "shortened batches u1 Cdes k=60",
+     "value": 13,
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0345_theory_LSORD.u2.md:11"
+    },
+    {
+     "name": "lengthened batches u1 Cdes k=500",
+     "value": 62,
+     "source": "bs_optimizer/knowledge/inbox/2026-12-14_0345_theory_LSORD.u2.md:14"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why the batch's order-2 term has the sign it has at a state on the pooled-gain direction u1 (MSE): it shortens 13 batch steps at k=60 and lengthens 62 at k=500, both losing F decrease against order 1 (DF74).",
+   "cover": "none",
+   "task": null,
+   "uncovered": "THEORY rows O4-a/O4-b are open; no task tests them and LSORD.u2 asked for no run. Revive condition: a design that steps along the pooled-gain direction has to choose its line order or scale estimator. Post hoc, 1 seed.",
+   "opened": "RUN.u1"
+  },
+  {
+   "question": "Whether the offset of the batch order-1 scales from F's line optimum on u1 (fitted c* 1.08 / 0.93 / 0.80 at k=100/300/500) comes from the 32-sequence batch or from the order truncation (DF74).",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Not read by any task; request R23 does not test it. Same revive condition as above. c* rests on an order-2 fit in eta; 1 seed.",
+   "opened": "RUN.u2"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-044756_NONE_fact_5319",
+ "head": "3a99212",
+ "time": "2026-12-14T04:52:31",
+ "task": "NONE"
+}
