@@ -246,3 +246,30 @@ C_i recomputed: 79.14 / 82.1 / 84.6 without c_num, 127.14 / 130.1 / 132.6 with 4
 VERDICT: PASS (knowledge). No must finding; 3 wording (W1-W3).
 QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | No U_ij has been read: s5c_readout13_ce_s5 ended with exit 6 and left no score.
 DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms
+
+## Rev 1.5 re-audit (knowledge role, job 20261214-030734_S5COMMON_audit_2737, HEAD 8524404)
+Contract: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md, md5 ac4fb739435108c3d5916181102ae291 (md5sum checked). Diff against d5fd9c9c (97834e6 to 8ef4184): the R-H0b line on s5c_readout13_ce_s5, a new Lookups section, the CHANGES text. No change to method, arms, caps, C_i, predictions or decision.
+
+### RULINGS
+- "The only cap is the edge of $R$" (BEST_STEP): obeyed for the theory; the 0.999·ρ̂_24 factor is on a root-test estimate (unchanged text).
+- "Anything about more than one step or about the final loss" is not proved: obeyed ("one step (not training per flop)").
+- "No distributional form (no Gaussian)": no claim made.
+
+### R-H0p (whole contract): PASS
+D3, D4, D6 are our design steps and S is a yardstick; Δ is a one-step real-loss decrease; ρ̂ is an estimate of R's edge. No bar, no ranking of published optimizers. 1 seed, CE only, single problem, preliminary. The new Lookups section adds no claim.
+
+### Already measured, made or planned? No
+Knowledge changes since the earlier section (ac982db to HEAD): DF68 (opened) with its ASSETS rows, one SUMMARY bullet, q1.r1's planned s7/s5 row. DF68 is MSE, seeds 6, published SOAP's information/operator split; none of D3, D4, D6 and no U_ij. The earlier section's matches (DF6, DF9, DF10, DF63, DF64, DF67) are unchanged. The four s5c_ce_s5 states are reused (ASSETS.md L60, L205-L208, checked at HEAD).
+
+### Earlier findings
+- W2: fixed. The line now says s5c_readout13_ce_s5 measured nothing, scored missed (S5COMMON_theory.md L233, L284: both lines checked).
+- W3: fixed. Lookups names the gated readout's output directory, logs, the fact owed and the smoke directories.
+- W1 (wording, not applied, non-blocking): the D6 label still cites no measured value for this trajectory's gain. DF8: shadow ppool medians 0.161 / 0.156 / 0.102 / 0.095 at k = 150 / 300 / 500 / 550; DF67: best uniform gain 0.329 to 0.501 at the same step numbers (oracle, order 1, scale c, 1 seed). Cite both when a D6 row is read.
+- Follow-up for the knowledge role, not on the contract: ASSETS.md L239's planned row takes the label s5c_readout15_ce_s5 when this revision is approved.
+
+### Rows
+R-H0b+: PASS with W1. R-H2: PASS. R-H11: PASS. R-H12: PASS (facts, lines and asset paths cited in Lookups checked). R-H14: PASS. R-H15: N/A until the readout runs. R-S1, R-S2: PASS.
+
+VERDICT: PASS (knowledge). No must finding; 1 wording (W1).
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md | No U_ij has been read: s5c_readout13_ce_s5 measured nothing: it was scored missed, stopped before any reading
+DECISION: DERIV S4's one-step per-flop ranking among D3 and D6's arms
