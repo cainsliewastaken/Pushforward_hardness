@@ -37,7 +37,7 @@ Columns: id | area | outcome (the fact's heading) | limiting labels | explanatio
 | F23 | soap | SOAP's first moment m at CE θ_150 has a null-space part of about 8% of its norm (the projector removes 0.082 of ‖m‖); g_D and corner d lie in range(G) to rounding (E9 spot-check, CPU float64) | prelim, 1 seed | open | `$SCRATCH/hn_logs/held/admins/theory5/E9_spotcheck/` (script outside the repo, in the folder; commit not recorded) |
 | FL1 | setup | The flop convention: matrix products only, in units of F = one forward pass on the batch (convention and computation; not a measurement) | — | — | — |
 | KG1 | setup | The 1024-sequence set D is used as "the data" and has never been checked as such (open) | — | open | — |
-| KG2 | setup | The F13 path and the F18/F19/F20 path give different losses at the same state and set seeds (open) | — | open | — |
+| KG2 | setup | The F13 path and the F18/F19/F20 path give different losses at the same state and set seeds; cause: the TF32 flag at the GPU draw (explained in mechanism; the token count at seeds 31001/31002 not measured) | — | explained | `$SCRATCH/hn_logs/held/D1/diag_replay/` (d1_gpu_replay_diag, unsigned diagnostic) |
 | KG3 | setup | The root test's error at edge and solver points is not validated (open) | — | open | — |
 | AF1 | adam | At rate 0.003, Adam's step is often short of its line optimum on CE, not consistently on MSE; MSE starts past the estimated edge | — | open | `$SCRATCH/hn_logs/bso_diag/` (commit not recorded) |
 | AF2 | adam | Pooled measured gain from step 105 on: CE 0.038–0.241, MSE 0.016–0.741 (Adam's 1−β₁ = 0.1) | stand-in | — | `$SCRATCH/hn_logs/bso_diag/` (commit not recorded) |
