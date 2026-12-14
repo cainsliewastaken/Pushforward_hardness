@@ -68,3 +68,29 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | R-H0c closed: not_tried. 
 VERDICT: PASS (no must finding; D1, D2 wording)
 R-H0c: not_tried
 ROW: PASS
+
+## Delta audit of the second revision (dispatcher fork of the closed expert, job 20261214-021116_D4MSE_audit_d6d4)
+Contract: bs_optimizer/active/inbox/2026-12-14_D4MSE.md, contract_md5 a49ddb9326dabfade86f373b081deca4 (md5sum checked), HEAD d80055f. Read: the whole contract and its diff from 3701b15 (md5 e874aed5). No signature line: the verdict goes in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md, the ones the contract touches)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §1: "Null space: nothing in the kernel's null space is fitted; the kernel is the one at the end of the step."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: order 1, R dropped, kernel at θ_k and the MINRES truncation are labelled; one step; the label block claims nothing about training, the best step or R.
+
+### First item, R-H0c: not tried (PASS)
+- closed/ unchanged since the last delta audit (813782e to HEAD). The new fact rows (D4.u2's dump_u2 arrays) are CE only. No new active/ file asks for the weighted target against the pooled one on squared error.
+- THEORY.md changed (33ace39, former §10 discharged); it does not settle the question: Proposition 5.8a (L490-L493) leaves which side wins at a state to a measurement, and §9's O2-c stays open. The cited lines L381, L387, L432, L433 and 73428f7 L903, L909 hold the cited text.
+
+### Row
+- R-H0p PASS on the whole contract: arms are gain targets at one step against a fixed 0.1 reference; no outcome reads R, the best step or training. "h decides" compares the two exact terms of D_A3 - D_A2 (Method 9) and adds no constant; where it holds at 2 or more late states, a not-ahead or undecided outcome sets no target.
+- Needed? R-H0a-c PASS. R-H9 N/A (nothing moves to closed/). R-H14 PASS (same task, changed content; no directory move). R-H5 PASS. R-H1 PASS. R-H3 PASS. R-H4 PASS (unchanged: published SOAP, F1c's rate). R-H11 PASS (1 seed, preliminary, labelled).
+
+### Findings (wording; none blocks)
+- D1 of the previous section is not applied: the outcome bullet "h does not decide, 5W ~ pooled" should call the pooled default a stand-in (theory/THEORY.md §5.14(d)2, "The pooled g*_I (Theorem 4.6) is a **stand-in** for it").
+
+DECISION: the memory gain target of the next derived design on squared error: pooled tr P/tr S (a stand-in) or the curvature-weighted target at SOAP's operator
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | R-H0c closed: not_tried. The D4 contract held this leg ("MSE after MSEgap"); MSEgap is DONE.
+VERDICT: PASS (no must finding)
+R-H0c: not_tried
+ROW: PASS
