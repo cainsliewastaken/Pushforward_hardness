@@ -266,3 +266,7 @@ WHY-OPEN: oh1v4mse_a1_s5 | estimator: the prior m⁻ the ppool arm carries, not 
 FOLLOW-UP: RT-7da8cc9004 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
 FOLLOW-UP: RT-7a47aac421 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
 FOLLOW-UP: RT-d823ccb16b -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up for FU-e2ef506498 (theory, dispatcher fork of the theory expert, job 20261213-180708_OH1v4MSE_followup_e172; HEAD 47a6044)
+The hit is the prose line of the FU-f5c7119846 section that restates the owed item at L250: the per-step test of the prior m⁻ for the six MSE gain-family misses. Its follow-up is the same live contract: BGPRIOR rev 5 (active/inbox/INDEX.md L227, md5 896046e1ec3ecc36336000035d96a369, unsigned draft for the delta check). No new item is opened.
+FOLLOW-UP: FU-e2ef506498 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
