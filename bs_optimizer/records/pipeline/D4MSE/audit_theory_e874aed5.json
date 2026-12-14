@@ -1,0 +1,42 @@
+{
+ "task": "D4MSE",
+ "contract_md5": "e874aed5744d1fb83df47206db159cff",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:52",
+   "problem": "'h large' = |Sum h| > 0.2|Sum n| does not test whether h decides the contrast D_A3 - D_A2 = 1/2 c*^2 D^T M D + c* D^T h (D = g3 - g_I): the h term is first order in D, the weighting term second order, and 0.2 is underived. DF63 k=150: Sum h/Sum n = -0.101 (not large) but h flips the sign (+0.00947 to -0.00090). Fix (L52-L55, with L8, L57): at a late state h decides where |c* D^T h| >= 1/2 c*^2 D^T M D, using the two terms Method 9 already records; where it decides at 2 or more late states, a 'not ahead' or undecided outcome sets no target. Sum h/Sum n stays a printed record. No added compute. (The 0.2 wording was the theory role's own in the first audit.)",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:31",
+   "problem": "'These read solver convergence' holds for the normal-equation and |r_x|/|x| thresholds, not for the G half-split, which reads D's sampling.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:37",
+   "problem": "The code change also covers Method 8 (strings), Method 9 (printed terms) and Method 5's no-stop at k=150, not only items 1-6.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:21",
+   "problem": "Also name the one-scalar-gain-per-tensor truncation, the noise-corrected P stand-in, and R_V open for a weight built from D (Lemma 4.12(3)).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:84",
+   "problem": "The 1e-4 floor is a CE number in nats and the squared-error loss has another scale; THEORY 8(d)'s default is no floor (printing both verdicts complies). The MSE log should not call it nat.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:5",
+   "problem": "Say the weighted gain is a labelled design choice, not the theory's step (owner; THEORY 'Use in a design'), and keep that in the MSE label string.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-020138_D4MSE_audit_0b05",
+ "head": "813782e",
+ "time": "2026-12-14T02:06:33",
+ "role": "theory"
+}
