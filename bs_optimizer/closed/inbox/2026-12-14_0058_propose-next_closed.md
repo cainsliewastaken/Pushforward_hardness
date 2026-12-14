@@ -17,6 +17,13 @@ Next decision: whether q1.r1 (the reopened A2:q1, `closed/INDEX.md`) leaves AUDI
 2. Retire `20261214-005127_q1.r1_audit_bcac` and queue the closed delta audit of md5 8f0e5fc8 again. The new audit reaches its own verdict.
 3. The same "write outside set" reason, naming another role's gate note, is in the retry field of `…003340_BGKSTEP_audit_ff25` (`BGPRIOR_knowledge.md`). If the cause in step "Observed" holds, the write-set check in `node/swarm/swarmd.py` (L625) is charging one job with a concurrent job's write; that is for the code role.
 
+## Follow-up as sent (job 20261214-010053_q1.r1_followup_9b3d, HEAD e3524a7; unaudited)
+This replaces steps 1 and 2 above; step 3 stands. It is sent to the coordinator as an outbound request.
+- Ask: run `release 20261214-005127_q1.r1_audit_bcac` (held -> pending; `node/swarm/swarm.py` L231-L246 names this case, a job held for a write it did not make).
+- The dirty note needs no hand clearing: before a launch, `clean_orphans` (`node/swarm/swarmd.py` L994-L995) copies a dirty write path that no running job writes to quarantine and restores it to HEAD. The released audit writes its section again and reaches its own verdict.
+- Do not use `retire`: it leaves the job in `failed/` with state "retired", and only "superseded" jobs stop counting as their source's job (`node/swarm/sources.py` L58, `node/swarm/runrec.py` L477). So, as read from the code, the closed audit would not be queued again.
+- At HEAD e3524a7: q1.r1 is AUDITING with no closed verdict, `bcac` is in `queue/closed/held`, and no other closed audit of q1.r1 is pending or running.
+
 ## Open items of this role: nothing new
 - A1: its blocking ruling was raised in `2026-12-14_0000_propose-next_closed.md`.
 - OH6: held on the owner's trigger (`closed/INDEX.md`); I saw no fact that fires it.
