@@ -59,6 +59,9 @@ def refuse(msg):
     return 3
 
 
+CONTROL = ("pause", "resume", "priority", "refusal-ack", "gpu-node", "retire", "restart", "stop", "dispatcher-start")
+
+
 def main(argv):
     a = list(argv)
     try:
@@ -101,12 +104,14 @@ def main(argv):
         print("COORD-DONE %s" % a[0])
         return 0
     n = arg(a, "--prompt")
+    if n is None and cmd in CONTROL:     # a control: the chat's latest owner prompt (owner 2026-12-14)
+        n = str(O.next_n() - 1)
     if n is None:
         return refuse("%s needs --prompt <n> (an owner prompt from OWNER_LOG)" % cmd)
     try:
         if cmd in ("pause", "resume"):
             words = " ".join(a).strip()
-            e = O.bind(n, [words], what=cmd)
+            e = O.bind(n, [words], what=cmd, control=True)
             if cmd == "pause":
                 C.write_json(C.p("PAUSE"), {"time": C.now(), "words": words, "prompt": int(n)})
             elif os.path.exists(C.p("PAUSE")):
@@ -151,7 +156,7 @@ def main(argv):
             return 0
         if cmd == "priority":
             lst = " ".join(a).strip()
-            O.bind(n, [lst], what="priority")
+            O.bind(n, [lst], what="priority", control=True)
             C.write_json(C.p("PRIORITY"), [x.strip() for x in lst.split(",") if x.strip()])
             print("PRIORITY %s" % lst)
             return 0
@@ -162,7 +167,7 @@ def main(argv):
             hit = [x for x in rs if x.get("n") == r]
             if not hit:
                 return refuse("no refusal %d" % r)
-            O.bind(n, [line], after=hit[0].get("time", 0), what="refusal-ack %d" % r)
+            O.bind(n, [line], after=hit[0].get("time", 0), what="refusal-ack %d" % r, control=True)
             C.append_jsonl(C.p("refusals.jsonl"), {"n": r, "acked": True, "time": C.now(), "line": line, "prompt": int(n)})
             print("ACKED refusal %d" % r)
             return 0
@@ -170,7 +175,7 @@ def main(argv):
             node = a.pop(0) if a else ""
             if not node.startswith("login"):
                 return refuse("gpu-node must be a login node")
-            O.bind(n, [node], what="gpu-node %s" % node)
+            O.bind(n, [node], what="gpu-node %s" % node, control=True)
             open(C.p("gpu_node"), "w").write(node + "\n")
             C.append_jsonl(C.p("gpu_node.log"), {"time": C.now(), "node": node, "by": "owner prompt %s" % n})
             print("GPU NODE %s" % node)
@@ -200,7 +205,7 @@ def main(argv):
             # owner 2026-12-14 "restart and retire them": every pending or held job created before the owner banned the
             # old experts is retired (moved to failed, kept); then every dirty bs_optimizer/ file no running job writes is
             # copied to SW/quarantine/orphan-retire-<n>/ and restored to HEAD (untracked: removed).
-            O.bind(n, ["retire"], what="retire pre-ban jobs")
+            O.bind(n, ["retire"], what="retire pre-ban jobs", control=True)
             import jobq as _Q, swarmd as _D
             ban = (C.read_json(C.p("experts_banned.json"), {}) or {}).get("time") or 0
             k = 0
@@ -325,7 +330,7 @@ def main(argv):
         if cmd == "restart":
             # one owner prompt for stop + start (owner 2026-12-13, "fix", after a restart needed two prompts)
             host = os.environ.get("SWARM_DISPATCH_HOST", "login05")
-            O.bind(n, [], what=cmd)
+            O.bind(n, [], what=cmd, control=True)
             rc = dispatch_ssh("stop")
             if rc != 0:
                 return refuse("restart: stop on %s failed (%s); prompt %s is used" % (host, rc, n))
@@ -349,7 +354,7 @@ def main(argv):
             return 0
         if cmd in ("stop", "dispatcher-start"):
             host = os.environ.get("SWARM_DISPATCH_HOST", "login05")
-            O.bind(n, [], what=cmd)
+            O.bind(n, [], what=cmd, control=True)
             rc = dispatch_ssh(cmd)
             if rc != 0:
                 return refuse("%s: %s unreachable or tmux failed (%s); nothing changed; prompt %s is used, run again with a new prompt"

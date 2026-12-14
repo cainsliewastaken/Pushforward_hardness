@@ -98,8 +98,12 @@ def owner_sessions():
     return set(x for t in (s.get("tokens") or {}).values() for x in t.get("sessions", [])) | coordinators()
 
 
-def bind(n, texts=(), after=0.0, what=""):
-    """Check prompt n backs a state-changing command; mark it used.  Raises BindError (caller alarms, exits non-zero)."""
+def bind(n, texts=(), after=0.0, what="", control=False):
+    """Check prompt n backs a state-changing command; mark it used.  Raises BindError (caller alarms, exits non-zero).
+    control=True (owner 2026-12-14: "the controls for the swarm is your job"): an operational control of the
+    coordinator chat (pause, resume, priority, refusal-ack, gpu-node, retire, restart, stop, dispatcher-start) needs
+    only a recorded prompt of this chat: no verbatim words and no single use.  Commands that spend money or record an
+    owner ruling still bind as before."""
     if os.environ.get("SWARM_JOB"):
         raise BindError("a dispatcher job cannot act as the owner")
     mine = caller_sessions()
@@ -120,6 +124,9 @@ def bind(n, texts=(), after=0.0, what=""):
         raise BindError("owner prompt %d is from another chat" % n)
     if e.get("time", 0) <= after:
         raise BindError("owner prompt %d is older than the item it acts on" % n)
+    if control:
+        C.append_jsonl(USED(), {"n": n, "time": C.now(), "what": what, "control": True})
+        return e
     for t in texts:
         if not t or t not in e.get("text", ""):
             raise BindError("%r is not a verbatim substring of owner prompt %d" % ((t or "")[:80], n))
