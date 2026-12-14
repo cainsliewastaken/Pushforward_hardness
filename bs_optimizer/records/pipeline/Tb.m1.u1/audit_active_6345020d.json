@@ -1,0 +1,31 @@
+{
+ "task": "Tb.m1.u1",
+ "contract_md5": "6345020dc0b1449579a67a897125df6c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:60",
+   "problem": "N and L are one order of removal (noise removed at theta_k with no staleness). The stale noise-free corner is not measured, so a 'memory' reading does not show that more averaging of the stale m-hat gains nothing; say 'more averaging is not taken first'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:42",
+   "problem": "L also contains the coupling of P-tilde with m-hat (v-hat is built from m-hat's batches and none of the fresh ones; Proposition 5.3, scale read on the same batch), which transport or a shorter window does not by itself remove; name it among L's parts.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:27",
+   "problem": "The group-dependent sign is answered only as the identity of items 1-2; why the matrix group's information is nearer x stays item 4's untested guess. Record the difference's cover as partial for that half.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.m1.u1.md:15",
+   "problem": "'DF106 has the four corners (L14-L16)': those lines of DF106 hold the aux rows only.",
+   "must": false
+  }
+ ],
+ "job": "20261214-122259_Tb.m1.u1_audit_d335",
+ "head": "f53c4e5b",
+ "time": "2026-12-14T12:28:15",
+ "role": "active"
+}
