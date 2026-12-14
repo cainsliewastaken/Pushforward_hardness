@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u2.u1",
+ "contract_md5": "aeffbe9f72424a26294d90c4ed124941",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u1.md:52",
+   "problem": "Item 6 calls tb_u2_mse64 planned; it has run (done.txt exit=0 at 06:45:59, results.json md5 b6e14ade1fc30ee680b12abcf02032a0) and has no fact or RUNS row yet. The contract rests nothing on it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u1.md:33",
+   "problem": "The table's producing commit (2e92ddc, DF86) and the reused ASSETS.md row for bso_Tbu2/ce64/ (L316) are not named.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u1.md:60",
+   "problem": "Done means puts the record beside DF86 only; the knowledge SUMMARY R-H15 bullet (L107, COVERED: Tb.u2) should also point the open part to this closure with triggers T1 and T2.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u1.md:31",
+   "problem": "'Neither is a converged value' is stronger than the saved output shows for the Hc aux solve (decrease 0.024851 at 500 and 0.024871 at 1000 iterations, residual 0.0028). No reading uses it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-064353_Tb.u2.u1_audit_c365",
+ "head": "7c4dde39",
+ "time": "2026-12-14T06:52:47",
+ "role": "knowledge"
+}
