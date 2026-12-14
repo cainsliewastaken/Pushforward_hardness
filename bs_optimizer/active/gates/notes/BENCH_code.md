@@ -26,3 +26,20 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muo
 3. run_d1.sh:19 (older): an abort after the provenance file is written (dirty tree, repro, pin) leaves it, and the contract's fixed YOUT path then refuses a rerun of that label until the file is moved.
 
 CODE: PASS
+
+## Range f0220de0043b..63dc84f84e2a, code expert fork, job 20261214-004949_NONE_bench_review_4021
+Diff md5 cce1d08eac1d0dd2aa53faadb5e2e386 (recomputed, matches). One code commit: da3872d (D4 code_r01 install). Installed d4_onestep.py 29675253, run_d4.sh 61c7257a, smoke_d4.sh d9e77f2d are the files the code_r01 review covered (D4_code.md). Contract: D4 rev 2.8, md5 c1c77993d0fbb6e14c9ea96851dbfaef (file name keeps rev2.7). Nothing run on a GPU by this review.
+
+QUOTE: bs_optimizer/bench/d4_onestep.py | "indeterminate" % (k, mev_, float(torch.trace(QC)), float(torch.trace(QS_full))))
+
+### Checked
+- Refusals before any write: every wc_refuse and wc_check in run_d4.sh precedes wc_begin, the first mkdir or write. d4_onestep.py refuses a mismatched mode, a bad size and an existing results.json before writing.
+- Non-finite: a leave-one-out target, D_X difference, bias, variance or h that is not finite raises exit 3 (NONFINITE); a non-finite arm loss, decrease, Phi_1 or r_lin stops at its batch; rho_hat_32 NaN or <= 0 raises exit 2. The wrapper turns both into exit 6 and prints no 'D4 OK'.
+- per_tensor_grams without AEs keeps its 5 returns, which s5c_readout.py (the only importer) uses; every d4 name it reads exists.
+- Smoke of the installed files: node log d4_smoke_cpu_r26, exit 0, 'SMOKE OK' (smoke_r26/run_20261214_085039_1349422). Tiny model: code paths only.
+
+### Findings
+1. MUST. d4_onestep.py:1280: tr Q_C and tr Q_Sigma are printed only inside the INVESTIGATE line of a non-PD state, and results.json does not hold them or the M they come from (checked on the smoke results.json, k=10 and k=20). Contract rev 2.8 L22 lists both as printed per state. D4_theory.md predicts tr Q_C / tr Q_Sigma in 0.015-0.06 (80%) and M positive definite at all 4 states (95%), so the gated run would leave that prediction unscoreable without a GPU rerun. Fix: print and save both traces at every state. The code_r01 review and this smoke did not catch it.
+2. Non-blocking. d4_onestep.py:715: e12_resolve no longer applies the 1e-4 floor to a resolved negative, which also changes s5c_readout.py:602. It matches E12 (d) as measerr.resolve does.
+
+CODE: FAIL
