@@ -43,3 +43,30 @@ PREDICT: e9r_rounds | E9R_MU_E6_MAX | 0 0.01 | E9R contract, Predictions; facts 
 PREDICT: e9r_rounds | E9R_M150_E6 | 0.001 0.01 | E9R contract, Predictions; facts F23 and P7i2 depth columns
 PREDICT: e9r_rounds | E9R_M150_RATIO | 0.5 1.0 | E9R contract, Predictions; theory bounds it by 1
 PREDICT: e9r_rounds | E9R_CTRL_E1_MAX | 0 1e-6 | E9R contract, Predictions; Lemma 4.11 for g_D, E9 spot-check for corner d
+
+
+# E9R: theory audit, round 2 (dispatcher fork of the theory expert, job 20261214-015621_E9R_audit_07ed, HEAD 7ac3cc2)
+Contract: bs_optimizer/active/inbox/2026-12-14_E9R.md, contract_md5 88d141ac0d4fa4fa5bf97c4f5c5bd17a (md5sum checked). Scored on the whole contract. No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (both must findings of round 1 are fixed; four non-blocking notes)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_E9R.md | P_∞ is solved directly, not by rounds
+QUOTE: bs_optimizer/theory/THEORY.md | The order-1 object is $-G^+P_{\rm range}m$: project onto ${\rm range}(G)$
+
+## Round 1 findings
+Must 1 (reference): fixed. P_∞ by dense SVD of the constraint directions, residuals checked in the installed operators' terms. Dimensions checked: the Muon group is q, k, v, o, w1, w2 (bench/bso.py L533-L539), so mean removal plus the two tangent families is the whole constraint set; (q,k) 4608 x (96 + 2304), (v,o) the same.
+Must 2 (state): fixed. The Muon rows are at D1's saved θ and momentum_buffer; m^Mu = 0.9025 buf + 0.0975 g matches bench/d1_scale.py muon_step (buf.lerp(g, 0.05) then g.lerp(buf, 0.95)); the SOAP rows are D1's SOAP_FILES; P_mu matches L714 and RAT_STATES = (150, 500).
+
+## R rows
+R-H0p PASS: the end states choose a code action; no theory object is a design choice; 0.01 is labelled a chosen criterion; no BEST_STEP ruling is touched.
+R-H0a PASS: THEORY.md §2.8 gives the object and names the truncation, not its size at D1's states. R-H00 PASS: named decision, about 10 CPU min; a failed D1 solve gate costs a GPU run.
+R-H1 PASS. R-H1b PASS: d1_scale.py L224-L258 (rounds), L714 (P_mu), muon_step and SOAP_FILES (inputs), L654-L656 (the true residual includes the leftover), L673-L677 (c2 is a G_q form). The g stand-in is orthogonal to the constraint set, so it enters only the denominator.
+R-H2 N/A (no radius). R-H2a PASS: a right-hand-side number is the simplest quantity that screens the choice. R-H2b N/A. R-H3 PASS: rounds swept, SVD cut stated. R-H6 PASS. R-H7 PASS. R-H11 PASS: 1 seed, CE, two states, preliminary. R-H14 PASS: revision that answers the findings.
+R-H8 PASS with note 2.
+
+## Non-blocking notes
+1. What theory adds on the readout: for z in null(G), G^+(b + z) = G^+ b [exact], and c2_op is a G_q form that does not see null components. The leftover therefore reaches c2_op only through CG's scalars (r^T r contains |z|^2), and a large one shows in the true-residual gate. So end state (b) just above 0.01 is a conservative revision, not evidence that c2_op would move.
+2. The predictions state no basis (facts F23 and P7i2's depth columns; theory gives only e_r non-increasing, so the ratio is at most 1). The PREDICT lines are those recorded in round 1, unchanged.
+3. The SVD cut (1e-10 σ_max) is below the Sylvester cut of _sylv (eps n^2 on eigenvalues, about 7e-7 in singular value). A direction between the two would be removed by P_∞ and never by the rounds, and the residual check would not see it. If the printed smallest kept singular value is below 1e-6 σ_max, e_r has a floor and the row is to be read with that.
+4. Correction to round 1: "e_6 at θ_150 on m is at least 1.34e-3" holds for P_full only (F23's projector). It is not a bound for P_mu, which has no θ_S term.
+P7i2 request (round 1's non-blocking point stands): 50 rounds is not shown to be the limit; ask for the converged projection.
