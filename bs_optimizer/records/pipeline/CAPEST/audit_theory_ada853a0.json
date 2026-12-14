@@ -1,0 +1,27 @@
+{
+ "task": "CAPEST",
+ "contract_md5": "ada853a0f137e0e022fded93612571f9",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:50",
+   "problem": "Wording: says P1's pooled CE rule refused r_lin; P1 left r_lin out of its choice because of the closed line (summary.log L90), its rule did not refuse it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:37",
+   "problem": "Wording: the order K of the retained root test is not named; on CE the saved k24 rows have 0 of 40 points outside a factor 2 at 72F against 106.33F for k32. A later design contract states its K.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:45",
+   "problem": "The closed/SUMMARY.md L36 narrowing is an OWED line in active/inbox, which the debt check does not read; filed as an OWED line in CAPEST_theory.md.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-041128_CAPEST_audit_e1c3",
+ "head": "863034f",
+ "time": "2026-12-14T04:14:48",
+ "role": "theory"
+}
