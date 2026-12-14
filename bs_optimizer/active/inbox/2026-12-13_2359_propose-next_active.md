@@ -1,6 +1,6 @@
-# LSORD rev 4: the MSE leg, decided from `lsord_mse`'s saved output; the CE leg is task LSORD.u3
+# LSORD rev 5: the MSE leg, decided from `lsord_mse`'s saved output; the CE leg is task LSORD.u3
 
-Proposer: active role (dispatcher jobs 20261214-000106_LSORD_draft_97f4, 004120 (rev 2), 045745 (rev 3), 061152 (rev 4)). Unsigned draft for audit. No run and no code. Rev 3 (commit b5f1fcbc, md5 5ae6957913da717b90930fc18e4a5ed2) holds the arms, checks and rule under which `lsord_mse` is read; they are not changed here.
+Proposer: active role (dispatcher jobs 20261214-000106_LSORD_draft_97f4, 004120 (rev 2), 045745 (rev 3), 061152 (rev 4), 062724 (rev 5: `## Lookups` added and two theory line numbers updated; no rule, number or verdict changed)). Unsigned draft for audit. No run and no code. Rev 3 (commit b5f1fcbc, md5 5ae6957913da717b90930fc18e4a5ed2) holds the arms, checks and rule under which `lsord_mse` is read; they are not changed here.
 
 ## RULINGS (verbatim, BEST_STEP)
 - L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
@@ -14,7 +14,7 @@ So every order here is a truncation, a design choice of the scale rule, never th
 - Stop: the MSE verdict below. The cross-entropy decision is not taken here.
 
 ## Needed? (R-H0)
-- R-H0a theory: PARTLY. Proposition 5.13 gives the rule (`theory/THEORY.md:708`) and Theorem 2.6 the order-k model (`theory/THEORY.md:177`); the shortfall by order that the rule needs is listed open (§9 O4-a, `theory/THEORY.md:922`).
+- R-H0a theory: PARTLY. Proposition 5.13 gives the rule (`theory/THEORY.md:709`) and Theorem 2.6 the order-k model (`theory/THEORY.md:177`); the shortfall by order that the rule needs is listed open (§9 O4-a, `theory/THEORY.md:923`).
 - R-H0b knowledge: MEASURED on squared error (`knowledge/facts/DF69.md:6`, from `lsord_mse`).
 - R-H0c closed: not tried. OH1 (`closed/INDEX.md:16`) compared order-k arms by end loss, not the order of one step's scale. LSORD.u1 (`closed/INDEX.md:37`, on hold) is the several-step MSE cause, a different question.
 
@@ -34,3 +34,10 @@ None.
 
 ## Done means
 The MSE verdict is recorded as decided from the saved output; the two CE predictions of LSORD_theory.md for label `lsord_ce` are not scored (the run made no reading); CE is LSORD.u3's.
+
+## Lookups
+- Theory relied on (no new mathematics submitted): Theorem 2.6 (`theory/THEORY.md:177`; squared error, the order-k line model and the radius along u, hypotheses met on the MSE leg); Proposition 5.13 (`theory/THEORY.md:709`; one-step per-flop test of an order raise); §8(d) resolvability (`theory/THEORY.md:881`); the cap is the edge of R (§6, Theorem 6.1), with ρ̂ a labelled estimate.
+- Facts used: DF69 (`knowledge/facts/DF69.md`; MSE, seed 5, 1 seed, preliminary; 4 states of OH1 v4's trajectory, a stand-in). DF79 (`knowledge/facts/DF79.md`; CE, seed 5, 1 seed, preliminary; used only for the U-check level in the CE note).
+- Assets: reused, `$SCRATCH/hn_logs/bso_LSORD/mse/` (`lsord_mse.json`, `lsord_mse.pt`; ASSETS row `knowledge/ASSETS.md:183`). Produced: none.
+- Tried before: OH1 (`closed/INDEX.md:16`; order-k arms compared by end loss, not one step's scale order) and LSORD.u1 (`closed/INDEX.md:37`, on hold; the several-step MSE cause, which this verdict neither meets nor closes). What differs here: the one-step per-state test of Proposition 5.13 on saved output. The CE rerun is carried by LSORD.u3 (`theory/inbox/LSORD.u3.md`), not repeated here.
+- Movement history: LSORD has no `STATUS.json` entry; revs 1 to 5 of this draft; stuck loop: no.
