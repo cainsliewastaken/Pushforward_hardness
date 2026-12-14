@@ -391,6 +391,35 @@ Hypotheses of item 6 in full: $\mathbb E[\varepsilon_F\mid x,u,\text{targets}]=0
 
 No closed form of $g^\circ$, no sign or size of the plug-in shift, and no statement that $\hat\rho(\hat u(g))$ falls with $g$ are claimed. The design's own $\bar J(g)$ on the bench is item 5's capped form with item 6's noisy numerator at cap-set states and item 6's uncapped form elsewhere, not item 2's $f$ (counts of cap-set cells and of mixed-sign scales: knowledge, BESTGAIN rev 1.5, preliminary).
 
+**4.11–4.14: one gain per tensor on a scoring set** (the D4 note's S2, S1, S3, S4). Setting: one step at a fixed θ; $x$ the gradient that defines $\Phi_1$ (on a finite scoring set $D$, the mean gradient over $D$, with $G$ of $D$ or of a set containing it); tensors $i=1..n_T$; $\tilde G$ symmetric PSD and block-diagonal over them; $m^-$ the prior, $\tilde x=x-m^-$. These are statements about $\Phi_1$ with $R$ dropped, not about the best step, one step only, with no per-mode cross-entropy claim; only second moments enter.
+
+### Lemma 4.11 (mean loss gradients lie in range(G)) [exact; squared error, or cross-entropy with finite logits]
+Let $G=G_E$ be the matrix of §0 on a data set $E$ and Π the orthogonal projector onto ${\rm range}(G_E)$. The mean loss gradient over any subset $U\subseteq E$, and any difference of such gradients, lies in ${\rm range}(G_E)$. So for equal-sized groups with gradients $x_j$, $x=\frac1J\sum_jx_j$ and $e_j=x_j-x$ in $E$: $\Pi x=x$, $\Pi e_j=e_j$, and ${\rm tr}(\Pi B\,e_je_j^\top)={\rm tr}(B\,e_je_j^\top)$ for every matrix $B$.
+*Proof.* The gradient over $U$ is $\Psi_U^\top r_U/|U|$, $r$ the loss's output gradient. For cross-entropy every $p_c>0$, so ${\rm null}(H_\ell)={\rm span}(1)$ at each position, and $1^\top r=1^\top(p-y)=0$ puts $r$ in ${\rm range}(H_\ell)$; for squared error $H_\ell=I$. So $\Psi_U^\top r_U\in{\rm range}(\Psi_E^\top H_\ell)\subseteq{\rm range}(\Psi_E^\top H_\ell^{1/2})={\rm range}(G_E)$. The trace identity is $(\Pi e)^\top Be=e^\top Be$. ∎
+
+### Lemma 4.12 (the noise-corrected traces) [exact for a weight independent of $D$; open for a weight built from $D$]
+Let $x_1,\dots,x_J$ be iid with finite second moments (mean gradients of disjoint equal groups of iid sequences; the sequence is the sampling unit), $x$ their mean, $x_{\rm pop}=\mathbb Ex$, $m^-$ fixed, $\hat C=\frac1{J(J-1)}\sum_je_je_j^\top$, $\hat P_c=\tilde x\tilde x^\top-\hat C$, $\tilde x_{\rm pop}=x_{\rm pop}-m^-$, $\delta=x-x_{\rm pop}$.
+1. $\mathbb E\hat C={\rm Cov}(x)={\rm Cov}(x_j)/J$.
+2. For a matrix $V$ independent of $D$: $\mathbb E\,{\rm tr}(V\hat P_c)={\rm tr}(\mathbb EV\,\tilde x_{\rm pop}\tilde x_{\rm pop}^\top)$.
+3. For $V$ built from the inputs of $D$ (e.g. $G$ of $D$), with $\bar V=\mathbb EV$: $\mathbb E\,{\rm tr}(V\hat P_c)={\rm tr}(\bar V\tilde x_{\rm pop}\tilde x_{\rm pop}^\top)+R_V$, $R_V=\mathbb E\,{\rm tr}\big((V-\bar V)(\delta\tilde x_{\rm pop}^\top+\tilde x_{\rm pop}\delta^\top)\big)+\mathbb E\,{\rm tr}\big((V-\bar V)(\delta\delta^\top-\hat C)\big)$. The first term is of order $|D|^{-1}$ **[truncation: first order]**, the same order as the $\hat C$ correction; $\hat C$ does not remove it, nor does a jackknife that holds $V$ fixed. Its size is **[open]**.
+
+*Proof.* (1) With $x_j=x_{\rm pop}+\epsilon_j$ and ${\rm Cov}\,\epsilon_j=C$: $\sum_je_je_j^\top=\sum_j\epsilon_j\epsilon_j^\top-J\bar\epsilon\bar\epsilon^\top$, with expectation $(J-1)C$. (2) $\mathbb E\tilde x\tilde x^\top=\tilde x_{\rm pop}\tilde x_{\rm pop}^\top+{\rm Cov}(x)$. (3) Write $V=\bar V+(V-\bar V)$ and expand $\tilde x=\tilde x_{\rm pop}+\delta$; the $\tilde x_{\rm pop}\tilde x_{\rm pop}^\top$ term of the second part has mean zero. ∎
+
+### Theorem 4.13 (the coupled block gain) [exact for $\Phi_1$; truncation: order 1, $R$ dropped, kernel at θ, cross-entropy to order 2, one scalar gain per tensor]
+Let the reading be $\nu=\tilde x+\xi$ with $\mathbb E\xi=0$ over the batch draw, $\Sigma={\rm Cov}\,\xi$; $c>0$, the gains $g\in\mathbb R^{n_T}$ and $\tilde G$ independent of ξ; $A=c\tilde G^+$, $\mathfrak D(g)={\rm blockdiag}(g_iI)$, $d(g)=-A(m^-+\mathfrak D(g)\nu)$, $d_0=d(0)$, $x\in{\rm range}(G)$.
+1. **Realised state** ($x$, $m^-$ fixed; $S=\tilde x\tilde x^\top+\Sigma$). $\mathbb E_\xi[\Phi_1(d(g))-\Phi_1(d_{\rm GN})]=K_0-\mathcal D(g)$, $K_0$ free of $g$, and $\mathcal D(g)=\Phi_1(d_0)-\mathbb E_\xi\Phi_1(d(g))=c\,g^\top r-\tfrac12c^2g^\top Mg$, with
+$$M_{ij}={\rm tr}(\tilde G_i^+G_{ij}\tilde G_j^+S_{ji}),\qquad r_i=(\tilde G^+\tilde x)_i\cdot(x+Gd_0)_i=n_i+h_i,$$
+$n_i=(\tilde G^+\tilde x)_i\cdot(\Pi\tilde x)_i$, $h_i=(\tilde G^+\tilde x)_i\cdot(\Pi m^--c\,G\tilde G^+m^-)_i$, $\Pi=GG^+$. $M$ is symmetric PSD; if it is positive definite, the unique maximiser is $g^\circ=M^{-1}r/c$.
+2. **Averaged over the prior error** ($\mathbb E\tilde x=0$ given the past; $m^-,G,\tilde G,c$ predictable; $\mathbf P={\rm Cov}\,\tilde x$, $\mathbf S=\mathbf P+\boldsymbol\Sigma$, $\boldsymbol\Sigma=\mathbb E\Sigma$). $\mathbb E h=0$, so $\mathcal D$ has $n_i={\rm tr}(\tilde G_i^+(\Pi\mathbf P)_{ii})$ and $M_{ij}={\rm tr}(\tilde G_i^+G_{ij}\tilde G_j^+\mathbf S_{ji})$, and the maximiser is $M^{-1}n/c$. At $n_T=1$ it is Theorem 4.9(5)'s $g^*_{\tilde G}$; it is the block-gain form of Theorem 4.9(3) with the operator error kept in $n$.
+3. At one realised state $M^{-1}n/c$ (with the realised $\tilde x\tilde x^\top$ for $\mathbf P$) is **not** the maximiser: $h\ne0$ in general.
+4. The per-tensor sum $\mathcal D_{\rm sum}(g)=\sum_i(c\,r_ig_i-\tfrac12c^2M_{ii}g_i^2)$ is $\mathcal D$ with the off-diagonal blocks $M_{\rm off}$ dropped **[truncation: cross-tensor blocks]**; $\nabla\mathcal D_{\rm sum}(g^\circ)=c^2M_{\rm off}g^\circ$.
+
+*Proof.* (1) $d(g)=d_0-A\mathfrak D\nu$, so $\mathbb E_\xi\Phi_1(d(g))=\Phi_1(d_0)-(x+Gd_0)^\top A\mathfrak D\tilde x+\tfrac12{\rm tr}(\mathfrak DAGA\mathfrak DS)$. The linear term is $c\,g^\top r$ and the quadratic $\tfrac12c^2g^\top Mg$; $K_0$ follows from Theorem 2.3. $x+Gd_0=\Pi x+Gd_0=\Pi\tilde x+\Pi m^--GAm^-$. $g^\top Mg=\mathbb E_\xi(\mathfrak D\nu)^\top\tilde G^+G\tilde G^+\mathfrak D\nu\ge0$. (2) $h_i$ is linear in $\tilde x$ with predictable coefficients. (3)–(4) Differentiate. ∎
+
+### Proposition 4.14 (the gain-error decomposition) [exact for $\Phi_1$; symmetric $M$]
+For the $\mathcal D$ of Theorem 4.13(1), any $g_X$ and any error δ: $\mathcal D(g_X)-\mathcal D(g_X+\delta)=-(c\,r-c^2Mg_X)^\top\delta+\tfrac12c^2\delta^\top M\delta$. With $M$ invertible and $g^\dagger=M^{-1}r/c$ it is $-c^2(g^\dagger-g_X)^\top M\delta+\tfrac12c^2\delta^\top M\delta$. So at this state's maximiser an error in the gain costs at second order only. At $g_X=M^{-1}n/c$ a first-order term $-c\,h^\top\delta$ remains; that gain has no first-order term only for the averaged $\mathcal D$ of Theorem 4.13(2). A pooled gain ($g_X=g_I{\bf 1}\ne g^\dagger$) keeps a first-order term.
+*Proof.* Expand the quadratic, using $M=M^\top$; substitute $c\,r=c^2Mg^\dagger$. ∎
+
 ---
 
 ## 5. The value of a step, per flop
@@ -594,6 +623,7 @@ The transport term (Theorem 3.2) is one such element for SOAP: no SOAP setting p
 - Whether H_aff (degree 1) holds on the bench; estimators of the $2m$-th prior moments and the gain from $m>1$ (§4).
 - The |B|/n terms written out; the mode-rotation drift (§4).
 - A first-order variance correction to the plug-in best gain; the sign and size of the noisy-numerator shift (Theorem 4.10).
+- The size of the input-correlation term $R_V$ for a weight built from the scoring set's own inputs (Lemma 4.12(3)); how far the coupled and per-tensor gain forms differ at real states, i.e. the size of $M_{\rm off}$ (Theorem 4.13(4)).
 - The bias of a same-batch scale (Proposition 5.12); whether greedy marginal addition reaches the maximum of ε (Proposition 5.11).
 - The effect on later steps of settings that act through the state (Theorem 7.1).
 - Anything about more than one step or about the final loss (BS §8), including how any gain choice maps to the end loss. Δ in §4 is a one-step error of the filtered gradient, nothing more.
