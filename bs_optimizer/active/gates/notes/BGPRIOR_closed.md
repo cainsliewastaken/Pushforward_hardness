@@ -34,3 +34,43 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.m
 R-H0c: NOT_DONE_BEFORE
 ROW: FAIL
 VERDICT: BLOCK (M1, M2)
+
+# BGPRIOR text 2383dcc7 ("rev 6", file name rev5): closed audit (closed role, dispatcher fork, job 20261214-020516_BGPRIOR_audit_c336)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 2383dcc7f8f3b8cb96c7ebb56c8527ca (md5sum checked)
+HEAD: 7035dd9
+DECISION: is the memory design's next item (for D4, D6, DERIV S2) (a) the gain (BESTGAIN's (a)/(b)/(c)), or (b) the sign handling of prior and reading, i.e. how m⁻ and ν are combined in the step (one signed scale on −G̃⁺(m⁻ + gν), against two coefficients of free sign)?
+
+## RULINGS (best_step/BEST_STEP.md; those this row touches)
+- L191 "Anything about more than one step or about the final loss." Obeyed: every reading is one step at a saved state; the path question carries no theory claim.
+- L9 "The only cap is the edge of R". Obeyed: each fitted step carries the same guard, labelled "cap-set", never "inside R".
+
+## First item, R-H0c: NOT_DONE_BEFORE
+Checked closed/INDEX.md (rows OH1, OH2, OH3, OH5, OH1v5, A3, CR56), closed/SUMMARY.md, the BGKSTEP text 55ef2ec7 and $SCRATCH/hn_logs (no bso_BGPRIOR or bso_BGKSTEP folder). No run has made any of the readings; nothing in closed/ is rerun.
+
+## Earlier findings (of the section above, on 1cd01fda)
+M1 MET. New section "Shared work with BGKSTEP" names the shared readings, the run of record, why they are made twice, the single fit code and the reuse of the arm-2 MSE state from whichever replay runs first; part 3, trace item 14, R-H0b and Tried before follow it. BGKSTEP L78-L79 (arm map A1 = arm 2, A2 = arm 1), L189, L298, L305 checked.
+M2 MET. OH1 is stated closed; OH3, OH5 and OH1v5 are each named with what is settled, what is left and how the runs differ. Checked against closed/INDEX.md L16, L18, L20, L22 and the variant numbers there.
+W1 (DF24) MET. W2 (STATUS.json names rev 3) is code's.
+
+## The line-optimum readout (R-H5, checked)
+It serves trigger (b) of closed/TRIGGERS_2026-12-01.md §4 for the closed row A3. That set is the one of record (active/inbox/2026-12-13_2345_knowledge_R16-trigger-request.md), and the readout reopens nothing: a fired trigger still needs a new task with a why question.
+
+## Row
+R-H9 PASS: the contract closes and shelves nothing; C-R5/C-R6 stay held (CR56), with no path reading while they are open.
+R-H14 PASS: no directory move; the text carries new content (shared-work section, sign of V_b, key producer).
+R-H5 PASS: repeats and overlaps are named with what differs.
+R-H1 PASS: a, b_dir, scale and cap are tied to oh1.py and the grid by U CHECK and SCALE CHECK; the fits are labelled order 1; s_A is a readout and no stand-in is called best.
+R-H3 PASS: order 1 is stated, the decision reads the real loss on F.
+R-H4 N/A: no published optimizer is compared.
+R-H11 PASS: seed 5, 8 batches, labelled preliminary.
+R-H0p on this row: PASS. No option treats the cap or R as a choice; no reading is called a theory result.
+
+## Wording (non-blocking)
+W3. R-H0c and CHANGES rev 3 -> 4 item 4 send C-R5/C-R6 to "the follow-up list"; they are now the hold CR56 (closed/INDEX.md L30), which revives when BGPRIOR is DONE. Name it.
+W4. The line-optimum bullet can say that A3 is closed (owner, 2026-12-13) and that trigger (b) is the set of record.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | its closure does not settle stage-3 placement or accuracy per flop at 3 seeds.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | **Run of record:** this contract, for every reading at its own states
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
+VERDICT: PASS
