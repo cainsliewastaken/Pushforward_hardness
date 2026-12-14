@@ -1,0 +1,31 @@
+{
+ "task": "E9R.u1.u1",
+ "contract_md5": "ca35bea0b61e5897fc6d8ca343b469f9",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:17",
+   "problem": "R-H0b: E9R.u1 revision 1 (commit f8447f7f, md5 c8a1ba696a591cffafefd4a74ee1b36e), committed after this draft, plans the same product: end state (b), Gamma and C_n, read from the same results.json by the same rule. This note states nothing the parent lacks that changes the answer. Exactly one of the two may carry the end state and the DF103 update (L65-L66): if revision 1 passes, revise this note to 'covered by E9R.u1 revision 1'; if revision 1 is blocked on reading the end state there, re-submit this note saying so.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:69",
+   "problem": "R-H12 wording: the commit of the run that wrote results.json (b0ae430e) is not named, and the table's script is not said to be unsaved.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:59",
+   "problem": "'Not measured' is out of date against the parent's revision 1 (E9R.u1.md:68), which reads from replay_soap.pt the sum against the replay's own memory (0.00203, 0.00209) and that memory against the saved m (0.00022, 0.00021). These bear on E9R.u1.u2.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u1.md:58",
+   "problem": "R-H15: why Gamma is about 1.5 times larger on SOAP's trajectory is an unexplained difference between the two optimizers, and no task is opened. Whichever contract carries the end state, knowledge/SUMMARY.md needs a bullet for it with a cover or a request.",
+   "must": false
+  }
+ ],
+ "job": "20261214-115424_E9R.u1.u1_audit_42a3",
+ "head": "82aaf67f",
+ "time": "2026-12-14T12:01:34",
+ "role": "knowledge"
+}
