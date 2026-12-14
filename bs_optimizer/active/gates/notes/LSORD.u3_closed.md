@@ -35,3 +35,43 @@ R-H0p on this row: PASS. No order is called the best step, caps are estimates, n
 R-H0c: NOT_TRIED
 ROW: FAIL
 VERDICT: BLOCK
+
+## Re-audit of the revision (closed dispatcher fork, job 20261214-063156_LSORD.u3_audit_371e, 2026-12-14)
+
+HEAD: df36769d (job); 9c0084cb at the time of writing
+CONTRACT: bs_optimizer/theory/inbox/LSORD.u3.md contract_md5=f561ea5731eee103e3a480cedb91d636 (verified)
+Read: the revision's diff (commit 42f60ca5: two line citations, the R-H0b products line, the added Lookups section); closed/INDEX.md rows OH1 and LSORD.u1 and a grep of closed/INDEX.md and closed/SUMMARY.md for line-scale orders; theory/THEORY.md headings at L177, L710, L719 and the O4-a row; theory/inbox/RUN.u1.md (head); knowledge/ASSETS.md rows of the states_ce files; the lsord_ce run log and done.txt line. No run, no GPU.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the premise and the rule are unchanged since the first audit.
+L191 (§8): "Anything about more than one step or about the final loss." Obeyed: one step per state, no chain.
+
+## First item: R-H0c, already tried?
+PASS, not tried. Unchanged from the first audit: `lsord_ce` stopped at E1 before any arm, so no CE scale or decrease exists. No closed or held item compares one step's scale by order on CE. OH1 is closed by the owner (closed/INDEX.md L16) and LSORD.u1 is on hold (L37); the contract names both with those states. RUN.u1 (drafted, not signed) reads the order on the MSE pooled-gain direction only.
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.md | - OH1 (closed): compared order-k arms by end loss. This reads one step's decrease at saved states.
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.md | - LSORD.u1 (on hold) and LSORD.u2 (signed, saved output): the several-step MSE cause
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.md | - R-H0b products: the three states are reused
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.md | so no stuck loop.
+
+## Findings
+M1 of the first audit (no Lookups section): resolved. The section has theory relied on with its caveat, facts with labels, assets reused and produced, tried-before with active/ consulted, and movement history.
+No new finding that blocks.
+
+Not blocking (carried, not contract changes):
+W1. "keep order 1 if no state says \"raise\"" includes all states "indeterminate": the knowledge entry should call that the default staying, and leave R23 (a) and the order question open.
+W2. `lsord_ce`'s INVESTIGATE line still has no `INVESTIGATED:` line; it is needed before `lsord_ce_r2` launches.
+W3. The theory merge must not move theory/inbox/LSORD.u3.md while run_lsord.sh pins it.
+
+## Row
+R-H5 PASS: not a repeat; Lookups present, and its closed/ citations match the index.
+R-H9 PASS: nothing moves to closed/; no closed/INDEX.md line changes.
+R-H14 PASS: new task from `lsord_ce`'s recorded difference; a new label and a changed check; no return to a directory.
+R-H1 PASS: arms, scales, caps and rule are LSORD rev 3's; the rebuild is only a check.
+R-H3 PASS: orders are parameters; the CE line model is named a truncation.
+R-H4 N/A: no published-optimizer baseline.
+R-H11 PASS: 1 seed, CE, labelled preliminary.
+R-H0p on this row: PASS. No order is called the best step, caps are estimates, never R, no reference is a bar.
+R-H0c: NOT_TRIED
+ROW: PASS
+VERDICT: PASS
