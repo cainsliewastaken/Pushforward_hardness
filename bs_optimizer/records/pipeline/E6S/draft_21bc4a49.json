@@ -1,0 +1,73 @@
+{
+ "task": "E6S",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_E6S.md",
+ "decision": {
+  "next": "which r DERIV's data-per-step (and refresh) choice reads, the diagonal form in SOAP's basis or the form with G, and whether C/(1+r/K) may be cited without the s' term at the oracle scale",
+  "precision": "a factor of 2 on r; for s'/r only whether it is below 0.1",
+  "effort": "small",
+  "effort_why": "saved states exist; one readout of minutes per loss; one new script and wrapper",
+  "at": 10
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:489",
+    "bs_optimizer/theory/THEORY.md:462"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF23.md:13",
+    "bs_optimizer/knowledge/INDEX.md:71"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "e6s_smoke_ce",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce YSEED=5 E6S_WRAP_SMOKE=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./run_e6s.sh ce $SCRATCH/hn_logs/bso_E6S_smoke/ce",
+   "minutes": 8,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "e6s_smoke_mse",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=mse YSEED=5 E6S_WRAP_SMOKE=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./run_e6s.sh mse $SCRATCH/hn_logs/bso_E6S_smoke/mse",
+   "minutes": 8,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "e6s_ce",
+   "command": "GATE=E6S YDEV=cuda YLOSS=ce YSEED=5 ./runq.sh e6s_ce ./run_e6s.sh ce $SCRATCH/hn_logs/bso_E6S/ce",
+   "minutes": 15,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "e6s_mse",
+   "command": "GATE=E6S YDEV=cuda YLOSS=mse YSEED=5 ./runq.sh e6s_mse ./run_e6s.sh mse $SCRATCH/hn_logs/bso_E6S/mse",
+   "minutes": 10,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-014123_E6S_draft_77ef",
+ "head": "63df062",
+ "time": "2026-12-14T01:45:30",
+ "role": "active"
+}
