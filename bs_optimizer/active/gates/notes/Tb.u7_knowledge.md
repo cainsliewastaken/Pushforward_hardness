@@ -33,3 +33,29 @@ INDEX.md and ASSETS.md read whole by the expert this fork holds; later lines DF5
 QUOTE: bs_optimizer/theory/inbox/Tb.u7.md | `active/inbox/2026-11-30_A1-T-rootlin-rev2_T-a.md` L3 quotes the same 2–60; knowledge to flag it there.
 QUOTE: bs_optimizer/active/inbox/2026-11-30_A1-T-rootlin-rev2_T-a.md | 2–60× beyond the linearised one (F2)
 QUOTE: bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md | - So F3's "0.017-0.47" and "2-60x too long" are cap values, not line optima. This corrects F3 whatever the run below gives.
+
+## Delta audit of the revision (dispatcher fork of the knowledge expert, job 20261214-040734_Tb.u7_audit_7f15)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u7.md, contract_md5 c24b9e8be489991665cf0e201790b1c6 (md5sum checked). HEAD 56bc440. Not the author. No signature line: the verdict goes in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the contract)
+- "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." (§1): obeyed, one-state line readings only.
+- "Anything about more than one step or about the final loss." (§8, not proved): obeyed, item 5 and Limits claim no sign for the tuned rate and nothing after one step.
+
+## First item, R-H0b: as above, and now stated in the contract (PASS)
+- K1 closed: "Done means" now says the A1-T-rootlin T-a L3 figure is F2's edge multiple and stands.
+- K2 closed: the F3 section and Lookups cite q1.r1.m1, its unrun q1m1_line_s5 (no done.txt line, no bso_q1m1 folder at this HEAD) and its OWED relabel; this task adds nothing to that.
+- N1 closed: THEORY.md L879 at HEAD is the level line.
+- Checked again: items 1-5 and the capped-row statements against mse-soap-0.01.json (md5 e73ed5be) and DF71; the cited lines F3 L6, DF71 L34, closed/INDEX.md L24, q1.r1.m1 L12, q1.r1.m1_knowledge.md L35, diag.py L113.
+
+## Row
+R-H0p PASS (whole contract), R-H0b+ N/A, R-H2 PASS, R-H11 PASS, R-H12 PASS, R-H14 PASS, R-H15 PASS, R-S1 PASS, R-S2 PASS.
+
+## Wording (never blocks)
+- W1. Item 5: 1.6257 / 1.5 = 1.08; 1.09 comes from the rounded 1.63.
+- W2 (for the knowledge merge, not the contract). knowledge/SUMMARY.md L105 says "no task reads the MSE side"; the merge of this note replaces that sentence, keeps the difference of the two levels named as not derived, and pairs state 500 with step 505 (eta+/eta0 0.084 against 0.15, schedule factor 1/6 against 0.16).
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u7.md | cites F2's multiple of the linearised edge, not a line optimum; it stands.
+QUOTE: bs_optimizer/theory/inbox/Tb.u7.md | The relabel of F3, AF1, their INDEX lines and the summaries is q1.r1.m1's OWED line
+
+## Verdict
+VERDICT: PASS
