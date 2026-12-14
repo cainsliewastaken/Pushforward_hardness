@@ -1,0 +1,41 @@
+{
+ "task": "q1.r1.u2",
+ "contract_md5": "efc6907ead6ef3a022f0bcb83c0ac189",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:9",
+   "problem": "The reading rule judges corner c only, yet the 'if not' branch bars every MSE task from reading c or d from 250-iteration CG. d is solved by the 0.2 acceptance at 5 of 7 states (DF68), q1.r1.u1 item 6 reads d there, and nothing in this run can change those residuals. It also bars a c that solves at individual states ('helped' or 'mixed', 1 seed). Fix: no c or d is read at a state whose own true residual is above 0.2 (q1.r1's acceptance, unchanged); a G+ corner at such states needs its own solver contract.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:26",
+   "problem": "An eighth state has a logged c and a saved state: rate 0.03 call 37 (residual 15.8, DF68). Add it, adjusting the 6-of-7 rule and counts, or say why it is left out.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:29",
+   "problem": "quadrature of tb_u2_ritz.py returns delta_quad, theta_max, theta_min, theta50 and rho50, not the Ritz values and weights; stepgap.cg returns no alpha or beta. State that the script has its own recursion and eigendecomposition, checked against delta_quad.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:28",
+   "problem": "Save the right-hand sides and iterates per state only if a later task is named for them (with its planned asset row); otherwise the coefficients suffice.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:60",
+   "problem": "No time limit is stated. 21 solves at 70 s is 1470 s before states, SVDs and setup, and q1.r1's first run was cut by an 1800 s timeout. State about 60 min and write results after every solve.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.md:27",
+   "problem": "q1.r1.u3 also computes the limit projection. Name it and share one P_inf, or compare the two on one vector.",
+   "must": false
+  }
+ ],
+ "job": "20261214-032018_q1.r1.u2_audit_66d9",
+ "head": "4dae98c",
+ "time": "2026-12-14T03:31:40",
+ "role": "active"
+}
