@@ -27,3 +27,28 @@ M1 (must, L36). The arms are compared at the same 600 steps, not the same flops:
 M2 (must, L50). The task ends with the cause unread: L42 says the per-step pair on v2's own states has not been read, DF69 says one step does not explain the end losses, and its cover line leaves the several-step effect uncovered. The revive condition at L44 sits only in this inbox file, where no standing trigger reads it, and its first branch (choosing order 2 from an end loss) is what L14 says is not done. Fix: Done means states that the task closes the reading only; the why (R23 (a), MSE, several steps) is not closed but on hold, inconclusive; what would settle it is the per-step pair at v2's own states and, if that does not settle it, a paired several-step chain (R23's order); closed/INDEX.md gets that line with the revive condition in the commit that changes the state (the closed role writes it).
 
 Not blocking: L44 "40–46 s" is 38.8 to 45.5 s in the saved json.
+
+# LSORD.u1 — closed delta audit of the revision (closed dispatcher fork, job 20261214-035204_LSORD.u1_audit_8a59, 2026-12-14)
+
+HEAD: 3d5dd19 (job)
+CONTRACT: bs_optimizer/theory/inbox/LSORD.u1.md md5 c4c9d5f546cba8f222d8bfbf78b59ca2 (verified)
+VERDICT: PASS (M1 and M2 of the block on md5 2884688990d65decfc1e4c80b5370846 are fixed; two wording points, not blocking)
+Read: the revised contract whole and its diff from 7109ecf; closed/INDEX.md OH1 row; DF49, DF69; request R23 and its follow-up lines in active/inbox/2026-12-14_0015_propose-next_active.md; LSORD.u2's draft head. No run, no GPU, no commit.
+
+## RULINGS
+BEST_STEP L21, "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: order 2 is named a truncation of the scale rule (contract L8).
+BEST_STEP §8 L191, "Anything about more than one step or about the final loss." Obeyed: the several-step reading is called a measurement (contract L8, L17).
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u1.md | Order 2 is lower at 3 of 3 seeds at equal steps and at 1 of 3 at equal flops. The saved runs give both.
+QUOTE: bs_optimizer/theory/inbox/LSORD.u1.md | This task closes the reading only.
+QUOTE: bs_optimizer/theory/inbox/LSORD.u1.md | The per-step reading is not an accuracy-per-flop result and is not a ground for choosing order 2.
+
+## First item: R-H0c, already tried?
+PASS. The contract says tried: the runs are OH1 v2's, OH1 is closed by the owner (closed/INDEX.md OH1 row: this task only, no research avenue, no revive condition); nothing is rerun. The several-step part of R23 (a) has no other live task: LSORD covered one step, LSORD.u2 reads the u1 direction at one step.
+
+## Row
+R-H9 PASS (M2 fixed: the task closes the reading only, contract L52, L60; the cause is on hold, inconclusive, with what would settle it, L52, and a revive condition, L54; OWED line L70 files the closed/INDEX.md line; R23 stays in active/inbox as the open request). R-H14 PASS (new item, nothing moves back). R-H5 PASS (no repeat, no run). R-H1 PASS (arm difference as read in oh1.py at 8b899a1, checked in the first audit, text unchanged). R-H3 PASS (order stated). R-H4 PASS (M1 fixed: both budgets named, L12 and L36-L44; @Fsoap 25.0708/23.0247, 13.6129/22.0220, 18.1510/16.0514 and flops 4.58 / 3.88 match DF49). R-H11 PASS (seeds 5, 6, 7, one run per cell, preliminary). R-H0p on the whole: no theory object made a design choice; no several-step reading called theory.
+
+## Findings (wording, not blocking)
+W1 (L52). "40–46 s" is 38.8 to 45.5 s in the saved json.
+W2 (L60, L70). The closed/INDEX.md line is a closed job of its own, so it cannot be promised for the state-change commit; its record column should name a path that survives the theory inbox merge, with the R23 request beside it.
