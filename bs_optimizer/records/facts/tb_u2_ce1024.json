@@ -1,0 +1,85 @@
+{
+ "item": "tb_u2_ce1024",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF104",
+   "values": [
+    {
+     "name": "loss_D",
+     "value": "2.85298",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce1024.log:11"
+    },
+    {
+     "name": "delta_H_mu_k250",
+     "value": "7.921405e-01",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce1024.log:15"
+    },
+    {
+     "name": "rho50_H_mu_k250",
+     "value": "7.190e-05",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce1024.log:15"
+    },
+    {
+     "name": "delta_H_a_k250",
+     "value": "1.056738e+00",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce1024.log:20"
+    },
+    {
+     "name": "rho50_H_a_k250",
+     "value": "6.543e-05",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce1024.log:20"
+    },
+    {
+     "name": "rho50_Hc_mu_k250",
+     "value": "7.335e-05",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce1024.log:25"
+    },
+    {
+     "name": "rho50_Hc_a_k250",
+     "value": "1.324e-03",
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/tb_u2_ce1024.log:30"
+    },
+    {
+     "name": "h_mu_250",
+     "value": "1.02",
+     "source": "bs_optimizer/knowledge/facts/DF104.md:18"
+    },
+    {
+     "name": "h_a_250",
+     "value": "20.2",
+     "source": "bs_optimizer/knowledge/facts/DF104.md:18"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "At N = 1024, why does removing CE's output weighting H leave rho50 about unchanged for the Muon group (h 1.02) and raise it 20.2x for the aux group? Tb.u2.u1 item 4 (N = 64) put the larger part of the group difference in the theta_max ratio; at N = 1024 the theta_max ratios (4.33) and theta50 ratios (4.58) carry about equal parts.",
+   "cover": "partial",
+   "task": "Tb.u2.u1",
+   "uncovered": "Tb.u2.u1 split h from the N = 64 output only and ran no test. Whether its item-4 reading should be limited to N = 64 is not recorded in it, and why the theta50 ratios differ between the groups is not derived. The aux H solve is unconverged at 250. No decision reads it (Tb is done at (c)); 1 seed, one state.",
+   "opened": "Tb.u2.u1.u1"
+  },
+  {
+   "question": "Why is the order-1 decrease of arm H at k = 250 smaller at N = 1024 than at N = 64 (8.14x Muon group, 6.36x aux group), with rho50 larger by 2.55x and 1.10x, at the same state?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "No test separates the sample size of D from anything else, and no derivation of the dependence on N was read. The same pair of decreases is already in DF28 and DF70. No decision reads it.",
+   "opened": "Tb.u2.u3"
+  },
+  {
+   "question": "Does CE's rho50 stay far below MSE's at N = 1024 (C1, q), as it does at N = 64?",
+   "cover": "full",
+   "task": "Tb.u2",
+   "uncovered": ""
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-082603_Tb.u2_fact_a1a5",
+ "head": "b0ae430e",
+ "time": "2026-12-14T11:58:39",
+ "task": "Tb.u2"
+}
