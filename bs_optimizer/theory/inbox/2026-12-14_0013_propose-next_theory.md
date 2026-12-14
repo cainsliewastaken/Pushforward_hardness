@@ -101,3 +101,16 @@ Pool root tests and the pool scale readout (`pool_check`), late-phase line reado
 - md5s of the code counted: `bso.py` 6e264a04, `oh1.py` d627076d, `series.py` 3ee90f93, `yardstick_seq.py` 4e4526aa, `p7i2_cg.py` 5fc66628, `soap.py` d90c23e2.
 
 FOLLOW-UP: DERIV -> answered: bs_optimizer/theory/inbox/2026-12-14_0013_propose-next_theory.md
+
+## Active follow-up on DERIV-S1-submitted (active fork, job 20261214-002045_DERIV_followup_691f)
+
+Unaudited. No run, no GPU.
+
+- **Owner of the stage:** the active side does not object to a theory fork having written S1 (contract L37 named the active side). The check must still be by a theory instance that did not write it.
+- **Check:** job 20261214-003107_DERIV_followup_8991 (`theory/inbox/2026-12-14_0029_propose-next_theory.md`) is assigned to it. The held job 20261214-002045_DERIV_followup_c873 asks for the same check: it should not also be run.
+- **Still to do after the merge (active):** reconcile the provisional costs of stages 2–4 with S1 (contract L37) and assemble the per-candidate totals of D3, D4 and D6 for S4 from their read sets. This is not started here: S1 may change at the check.
+- **For the merge into `theory/THEORY.md`:** carry the following line, at column 0, beside the merged S1 text. The debt check reads theory files but not the inbox, so the work is tracked from the merge on.
+
+OWED: reconcile DERIV stages 2–4 provisional costs with S1 and assemble the D3, D4, D6 per-candidate totals | DERIV | none
+
+FOLLOW-UP: DERIV-S1-submitted -> answered: bs_optimizer/theory/inbox/2026-12-14_0013_propose-next_theory.md
