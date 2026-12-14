@@ -1,0 +1,43 @@
+{
+ "task": "D4MSE.u1",
+ "contract": "bs_optimizer/theory/inbox/D4MSE.u1.md",
+ "decision": {
+  "next": "whether DF80's loss rise at SOAP's scale c counts against the pooled gain target in the next derived memory-gain design on squared error (result: it does not; the design takes its scale from the line optimum, and the target choice stays with D4MSE.m1)",
+  "precision": "at each of the four states, whether c exceeds twice the batch line scale s_b, with s_b to a few per cent",
+  "effort": "small",
+  "effort_why": "arithmetic on arrays the D4MSE run already saved; no run and no code",
+  "at": 7
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:518",
+    "bs_optimizer/theory/THEORY.md:522"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF80.md:38",
+    "bs_optimizer/knowledge/facts/DF64.md:6"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_D4/onestep_mse_r1/results.json",
+ "job": "20261214-054124_D4MSE.u1_draft_e242",
+ "head": "5c8514b6",
+ "time": "2026-12-14T05:51:49",
+ "role": "theory"
+}
