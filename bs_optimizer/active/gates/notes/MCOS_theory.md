@@ -104,3 +104,14 @@ VERDICT: PASS
 
 ## Scoring (job 20261214-030218_MCOS_score_judgement_eb35, HEAD f7552e6)
 SCORED: mcos_smoke | contract RUN line only; every PREDICT line above names mcos_ce | exit 0, MCOS OK, MCOS RUN OK, SELFTEST stats OK, REPLAY rel 0 at k=15 and k=35, PROVENANCE UNCHANGED ($SCRATCH/hn_logs/node/mcos_smoke.log L7-L10, L44-L47) | not scorable | CPU code smoke at cut sizes (states 15, 25, 35; D = 16); its ρ values are not readings and no range above is changed by them
+
+## Scoring (job 20261214-053502_MCOS_score_judgement_aa7a, HEAD 9e9676f8)
+Run mcos_ce: $SCRATCH/hn_logs/node/mcos_ce.log (md5 e6c8acf15d987084e32227e703e8e38d), exit 0, MCOS RUN OK, TREE CLEAN, SELFTEST stats OK, F1c 58/58, replay rel 0. 1 seed (5), CE, published SOAP's trajectory: preliminary.
+SCORED: mcos_ce | cos_105, 150, 305, 500, 545, 585 | 0.04779, 0.04877, 0.008698, 0.07459, 0.1209, 0.1603 (L15-L26) | 6 of 6 hit | the replay reproduces F22's cosines
+SCORED: mcos_ce | rho_105 to rho_585 (rho_Q) | 0.964, 1.024, 1.026, 0.985, 0.961, 0.998 (L34-L69) | 6 of 6 hit | Q drops the lag along g, as M1 of rev 1 said: rho_Q is near 1 at every state
+SCORED: mcos_ce | rhoE_105, 150, 305, 500, 545 | 0.192, 0.236, 0.363, 0.625, 0.717 (L33-L61) | 5 hits |
+SCORED: mcos_ce | rhoE_585 | 0.933, SE 0.022 (L68) | MISS (predicted 0.1-0.8) | target: the range carried the theta_150 regime to late states; the theory sizes neither part
+SCORED: mcos_ce | rhoM_105, 150, 305, 500, 545 | 0.109, 0.121, 0.236, 0.501, 0.498 (L32-L60) | 5 hits |
+SCORED: mcos_ce | rhoM_585 | 0.978, SE 0.062 (L67) | MISS (predicted 0.1-0.9), within 2 SE of the bound | same cause as rhoE_585
+Reading (L71-L78), by the contract's rule: not ordered (old gradients 3, noise 2, mixed 1; 5 of 6 needed). k = 500 counts as noise by 0.0006 with SE 0.029; the outcome does not depend on it.
+V/sigma^2 = 0.0526 at every state by construction, so the rise of rho_E with k is the fall of E/sigma^2 (0.274 to 0.056; L29-L70). [reading, not proved] Theorem 3.2's transport term is proportional to the past steps, which the decay shrinks late in the run; this run does not measure that. No THEORY.md statement is contradicted.
