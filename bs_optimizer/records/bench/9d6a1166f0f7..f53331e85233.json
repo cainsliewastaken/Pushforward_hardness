@@ -1,0 +1,31 @@
+{
+ "range": "9d6a1166f0f7..f53331e85233",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1368",
+   "problem": "pipeline_check compares only the words after runq.sh; the signed VAR= words before it are dropped by runq.sh's env -i child. E6S's specs open the gate, then run_e6s.sh aborts 'YDEV must be set' (exit 3), consuming the label (L1362). Refuse VAR= prefixes other than GATE/RUNQ_LOCK and revise E6S's specs to the 'runq.sh LABEL env VAR=... script' form before e6s_ce is launched; gate_check.py is in pipeline.PROTECTED.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1337",
+   "problem": "Dotted task ids are accepted here, but runq.sh L121 does not pass a dotted GATE to the child, so a dotted task's runq spec passes the gate and its wrapper sees no GATE. The tb_u2_ce64 run_task started with the old spec will now end exit 77 and need a relaunch.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1362",
+   "problem": "Every exit word but 77 counts as a real run, including run_task's REPRO_FAIL where the command never started, so a runq.sh spec could not be relaunched.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/gate_check.py:1355",
+   "problem": "The pipeline path imports node/swarm/pipeline.py and its modules from the working tree; runq.sh's HEAD check does not cover them.",
+   "must": false
+  }
+ ],
+ "job": "20261214-032300_NONE_bench_review_1c1f",
+ "head": "f53331e",
+ "time": "2026-12-14T03:28:33",
+ "task": "NONE",
+ "opened": "BENCH.f3"
+}
