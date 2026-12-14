@@ -1,0 +1,41 @@
+{
+ "task": "Tb.u2.u2.u1",
+ "contract": "bs_optimizer/theory/inbox/Tb.u2.u2.u1.md",
+ "decision": {
+  "next": "whether the cause of CE's larger top Ritz value and of the aux group's lower theta50 under H gets a crossed run (each saved state on each input law) or a further why-task, or neither",
+  "precision": "yes or no; for the theta_max gap, which side (weights or inputs) carries it, to a factor of about 3",
+  "effort": "small",
+  "effort_why": "arithmetic on saved logs, two exact statements and one seconds-long CPU read of two saved weight files; no run and no code",
+  "at": 15
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:229",
+    "bs_optimizer/theory/THEORY.md:216"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF114.md:17",
+    "bs_optimizer/knowledge/facts/DF90.md:16"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 23,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/node/tb_u2_ce1024.log",
+ "job": "20261214-125328_Tb.u2.u2.u1_draft_f331",
+ "head": "fd184577",
+ "time": "2026-12-14T13:00:08",
+ "role": "theory"
+}
