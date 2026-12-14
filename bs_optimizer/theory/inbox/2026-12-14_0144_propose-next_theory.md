@@ -35,3 +35,13 @@ Nothing is derived here. No run, no GPU.
 Other theory jobs are held the same way and will not run again by themselves: the audits of BGKSTEP rev 2
 (`20261214-012351_BGKSTEP_audit_1dc0`) and BENCH.f1 (`20261214-012515_BENCH.f1_audit_5eaf`), both refused on note lint,
 and `20261214-012506_NONE_followup_6010`. Putting a held job back is code's mechanism, not a theory task.
+
+## Follow-up (job 20261214-014645_DERIV_followup_8283, HEAD bac2b63)
+- The proposal stands. `theory/THEORY.md` was last changed by commit 678143c and has no §5.14; the S4 file's md5 is the
+  one stated above.
+- This job's write set is this file only, so the merge is filed again as an outbound follow-up whose target is
+  `theory/THEORY.md`.
+- The held job's recorded reason is a write to `SW/owner/yes.jsonl`. `node/swarm/swarmd.py` `_owner_written_by_code`
+  now lists that file as code-written, so the same attribution is not expected to hold the new job.
+- Also for the merge: the check's "Checked and held" list says §5.11b's D3 total rounds to 161.5 F, not the 161.4
+  printed there.
