@@ -164,7 +164,7 @@ def recorded(ident):
 # answered by a recorded answer) and 'trigger: <machine TRIGGER form>' (held with a machine-checkable revive trigger,
 # SPEC_r2 §2d.3: label <L> exists | file <p> exists | task <ID> state <S> | date <YYYY-MM-DD> | fact <F#> exists).
 TRIGFORM = r"(?:label[ \t]+\S+[ \t]+exists|file[ \t]+\S+[ \t]+exists|task[ \t]+\S+[ \t]+state[ \t]+\S+|date[ \t]+\d{4}-\d\d-\d\d|fact[ \t]+\S+[ \t]+exists)"
-FUP = re.compile(r"^FOLLOW-UP:[ \t]*(\S+)[ \t]*->[ \t]*(contract[ \t]+\S+|assignment[ \t]+\S.*?|declined:[ \t]*\S.*?|"
+FUP = re.compile(r"^FOLLOW-UP:[ \t]*(\S+)[ \t]*->[ \t]*(contract:?[ \t]+\S+|assignment:?[ \t]+\S.*?|declined:[ \t]*\S.*?|"
                  r"answered:[ \t]*\S+|trigger:[ \t]*" + TRIGFORM + r")[ \t]*$", re.M)
 OWNFILES = {"theory": lambda p: p.startswith(B + "/theory/") or (p.startswith(NOTES) and p.endswith("_theory.md")),
             "closed": lambda p: p.startswith(B + "/closed/") or (p.startswith(NOTES) and p.endswith("_closed.md")),
@@ -188,12 +188,12 @@ def followed(role, ident):
 
 # C5 [active]: a FOLLOW-UP whose target does not exist
 for (r, ident), (tgt, p) in sorted(FOLLOW.items()):
-    m = re.match(r"contract[ \t]+(\S+)", tgt)
+    m = re.match(r"contract:?[ \t]+(\S+)", tgt)      # 'contract <f>' or 'contract: <f>' (2026-12-14)
     if m:
         f = m.group(1).strip("`")
         if not any(q.endswith("/" + os.path.basename(f)) for q in HT) or not os.path.basename(f).endswith(".md"):
             owe("active", "C5", ident, "FOLLOW-UP names contract %s, which is not committed" % f, p)
-    m = re.match(r"assignment[ \t]+(.+)", tgt)
+    m = re.match(r"assignment:?[ \t]+(.+)", tgt)
     if m and not any(m.group(1).strip() in i or i in m.group(1) for i in OPEN_ITEMS if len(i) > 2):
         owe("active", "C5", ident, "FOLLOW-UP names assignment %r, which is not an open item of ASSIGNMENTS.json" % m.group(1)[:60], p)
     m = re.match(r"answered:[ \t]*(\S+)", tgt)   # M1: the answer must exist (a committed path, or a commit)

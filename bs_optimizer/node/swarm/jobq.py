@@ -59,7 +59,9 @@ TEMPLATES = {
     "consolidate": "Role {role}, HEAD {head}. Consolidate the audits of task {task} on md5 {md5}: {notes}.",
     "code": "Role code, HEAD {head}. Write the code for task {task} into the directory {dir_abs} (record name {target}) per {contract}, with an MD5SUMS file "
             "of every file there. Must findings of the last review to fix ('-' if none): {fix}. Then end the reply with exactly one fenced ```record block holding JSON: "
-            "{{\"task\": \"{task}\", \"dir\": \"{target}\"}}.",
+            "{{\"task\": \"{task}\", \"dir\": \"{target}\", \"install\": [{{\"file\": \"<name in MD5SUMS>\", \"to\": "
+            "\"bs_optimizer/bench/<path>\"}}, ...]}}. install maps each staged file to where it is installed after review "
+            "(under bs_optimizer/bench/; never runq.sh, check_repro.sh or gate_check.py).",
     "code_review": "Role code, HEAD {head}. Review {target} (diff md5 {md5}) for task {task} against its contract, end to "
                    "end; write your reasoning to {note}. Then end the reply with exactly one fenced ```record block holding JSON: "
                    "{{\"task\": \"{task}\", \"diff_md5\": \"{md5}\", \"verdict\": \"pass\"|\"fail\", "
