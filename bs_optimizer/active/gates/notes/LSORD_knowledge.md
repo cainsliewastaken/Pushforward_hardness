@@ -93,3 +93,5 @@ VERDICT: PASS
 # LSORD: run outcome, lsord_smoke (knowledge dispatcher fork, job 20261214-023352_LSORD_fact_ffea, HEAD 0f4d18a)
 
 NOT-A-RESULT: lsord_smoke | CPU smoke of the contract L75 (1 seed, state k=60, 2 batches, F 64): exit 0, LSORD RUN OK, checks E1-E3 only and no verdict (node/lsord_smoke.log md5 3f6df01f; SCORED held, cell check, LSORD_theory.md L83); its outputs under bso_LSORD/smoke* are not reusable products; the measurements belong to lsord_mse and lsord_ce
+
+DONE: add an ASSETS row for pools.pt of MSEgap_B and the per-sequence lists in onestep.json | d4b84c9
