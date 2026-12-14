@@ -177,3 +177,37 @@ QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muo
 DECISION: whether a Muon-direction design derives its scale by O4
 R-H0c: NOT_DONE_BEFORE
 ROW: PASS
+
+## Rev 2.8, closed row (closed expert fork, job 20261214-043218_D1_audit_7391)
+HEAD: cff430e
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md, md5 4d7d37ca93ec51b8629d46c81942b7fc (checked)
+Read against my last rows (41ee190f, 44052316) and the records at HEAD. Rev 2.8 changes the projector (E9R end state (b)) and takes up the carried wording items.
+
+RULINGS: (BEST_STEP.md md5 3840590332a7191c9955fa8656912262, verbatim)
+- L9: - **Definition.** The best step is the lowest-loss step inside the region of convergence $R$ of the expansion of the network in its weights about the current weights (§3). The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated.
+- L19: - Definition: "its the best step within the radius of convergence." The region can be open: "we can just take the limit or the supremum. gradient descent is also only valid on the same open set". The only cap is the edge of the region of convergence: "there should be no ball or anything similar". The output weights are free.
+- L191: - Anything about more than one step or about the final loss.
+- Obeyed: rho_32 stays a labelled estimate; one step only; the projector change touches no cap, ball or damping.
+
+## R-H0c (first): DONE IN PART, not stated in the contract
+- DF70 (tb_ce, made 2026-12-14 03:29, after the draft was committed at 03:03) has, for published Muon at D1's pair, loss, seed and states 150 and 500, the line optimum of the whole step on D1's set A (1024, seed 31021), TF32 off, under 0.999 rho_32: s_line 0.3522 and 0.5287, with the F decreases at s = 1 and at s_line on set F (2048, seed 31002). Tb's replay equals the saved states 150, 300, 500 to 0.0 (node/tb_ce.log L60), so the step is D1's d_k.
+- These are D1's s_A and the two terms of Dn at k = 150 and at the late state 500. Contract L70 says "Not measured at D1's sizes: any η*, s_A or c² along Muon", which is false at HEAD. DF70 is cited nowhere (L65-L71, L74, L158-L159), and bso_Tb/ce (saved d, per-sequence F losses; ASSETS) is not listed as reused.
+- tb_ce_k300 (ASSETS planned row, Tb rev 2.2; due per DF70) would produce the same d and line optimum at k = 300, D1's third state. Not cited.
+- Not measured by DF70, so D1 is not a repeat as a whole: eta*_B, eta*_m, eta*_D, the states 100, 300, 540, 580, and c²_op on block mu (Tb's fractions are against g_D rays, not the memory). Rules (1) and (2) are still open.
+
+## Row
+- R-H0p PASS (whole contract): readings unchanged; no bar, no estimate called R; rule (2)'s branches now carry "own state, 1 seed, preliminary, not a closure" (L48).
+- R-H9 PASS: no closure. R-H14 PASS: same item, new content (E9R end state (b), DF66); no move.
+- R-H5 FAIL: finding 1 below. The E9R relation is stated correctly (L73; DF66 L19-L20 checked); e9r_rounds.py md5 36cef7cb checked.
+- R-H1 PASS: the projector's target is the one rev 2.7 named; the direct solve's rank cut 1e-10 is stated.
+- R-H3 PASS: truncations labelled (L17, L19-L23). R-H4 PASS: published Muon and published SOAP, per step, not equal-flop. R-H11 PASS: "1 seed, CE, single-problem, preliminary" (L160).
+
+## Findings
+1. MUST (R-H0b/R-H0c/R-H5; L65-L76, L159): cite DF70 and correct L70; say that s_A and Dn at k = 150, 500 are already measured, and either reuse bso_Tb/ce (s150, s500) or say that d1_scale recomputes them and why (for example a cross-check at small cost, with what a disagreement means); cite tb_ce_k300 as the same product at k = 300. DF70 is preliminary and its run ended exit=5 (PROVENANCE CHANGED): carry that label. Text only; no change to arms, rules or RUN lines is asked.
+2. WORDING (R-H5; L159, L127-L128): "Tried before" names d1_repro attempts 1 and 2 only; d1_smoke_cpu_r27 and d1_repro_r27 also ran under rev 2.7 and exited 0 (node/done.txt, 2026-12-14 02:41, 03:06).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md | Not measured at D1's sizes: any η*, s_A or c² along Muon
+QUOTE: bs_optimizer/knowledge/facts/DF70.md | published Muon's s = 1 step passes the line optimum of the whole step and of its aux part at states 150 and 500
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0c: DONE_IN_PART (DF70; s_A and Dn at k = 150, 500)
+ROW: FAIL
