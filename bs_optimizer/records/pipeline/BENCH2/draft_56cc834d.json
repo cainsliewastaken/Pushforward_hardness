@@ -1,0 +1,59 @@
+{
+ "task": "BENCH2",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md",
+ "decision": {
+  "next": "where the tuned-reference sweeps run (login GPU or an owner-approved node) with what lane plan, leading to the tuned SOAP, Adam and Muon settings per problem that later comparisons use",
+  "precision": "each problem's one-lane sweep time on the right side of 60 min (timing estimate, about a factor 1.3); pins exact to 6 decimals; in stage 2, each neighbour of the tuned rate worse at >= 2 of 3 paired seeds",
+  "effort": "medium",
+  "effort_why": "code written and audited up to install; this stage is a fit check, review, install and three login-GPU runs under 1 h in all; the task as a whole is large",
+  "at": 7
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 14,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "not_measured",
+   "at": 15,
+   "cites": []
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 16,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "b2_pin",
+   "command": "./check_repro_b2.sh cls pin && ./check_repro_b2.sh lm pin && ./check_repro_b2.sh dyn pin",
+   "minutes": 8,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "b2_repro",
+   "command": "./check_repro_b2.sh cls && ./check_repro_b2.sh lm && ./check_repro_b2.sh dyn",
+   "minutes": 8,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "b2_timing",
+   "command": "./sweepB2.sh cls timing && ./sweepB2.sh lm timing && ./sweepB2.sh dyn timing",
+   "minutes": 15,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-022252_BENCH2_draft_952d",
+ "head": "e5a1b79",
+ "time": "2026-12-14T02:26:49",
+ "role": "active"
+}
