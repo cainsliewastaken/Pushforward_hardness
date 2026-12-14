@@ -1,0 +1,17 @@
+{
+ "task": "S5COMMON",
+ "contract_md5": "ac4fb739435108c3d5916181102ae291",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:12",
+   "problem": "Wording: the D6 label cites no measured gain for this trajectory's states; cite DF8's shadow ppool medians (0.161/0.156/0.102/0.095) and DF67's best uniform gain (0.329 to 0.501; oracle, order 1, scale c, 1 seed) when a D6 row is read.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-030734_S5COMMON_audit_2737",
+ "head": "8524404",
+ "time": "2026-12-14T03:08:53",
+ "role": "knowledge"
+}
