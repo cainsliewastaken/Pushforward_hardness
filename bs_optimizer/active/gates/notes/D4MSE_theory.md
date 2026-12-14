@@ -106,3 +106,33 @@ Wording:
 R-H0a: PARTLY_ANSWERED
 VERDICT: BLOCK
 ROW: FAIL
+
+## Delta audit of the second revision (dispatcher fork of the theory expert, job 20261214-021116_D4MSE_audit_dc71, HEAD d80055f)
+Contract: bs_optimizer/active/inbox/2026-12-14_D4MSE.md, contract_md5 a49ddb9326dabfade86f373b081deca4 (md5sum checked). Diff read against e874aed5 (commit bbcf280): the definition of "h decides" (L52), its uses (L8, L53 to L57), Precision (L9), and line citations.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_D4MSE.md | "h decides" a late state (k = 300, 500, 550) where |c* Δᵀh| ≥ ½c*²ΔᵀMΔ
+
+RULINGS: as in the first section; unchanged and obeyed (order-1 one-step oracle readings; L85 claims nothing about training, the best step or R).
+
+### First item, R-H0p: premise check over the whole contract (PASS)
+- The must of the previous section is answered: the test is now on the two terms of D_A3 - D_A2 themselves. Checked: with g3 = M^{-1} n / c* and Δ = g3 - g_I, D(g3) - D(g_I) = 1/2 c*^2 Δ^T M Δ + c* Δ^T h [exact for Φ₁]; the installed A3 gain is the unclipped coupled solve (bench/d4_onestep.py L1243), and pred_A2_minus_A3coupled_excess (L1249) is the weighting term.
+- Where M is not positive definite the inequality can hold trivially, so h "decides" and no target is set: the conservative side; such a state already prints INVESTIGATE.
+- THEORY.md changed after the last audit (33ace39). Theorem 4.9(5), (6), Theorem 4.13(1) to (3) and Lemma 4.11 stand; the cited lines L381, L387, L432, L433 are right in this tree; §10.8 and §10.9 are gone from it and are cited at commit 73428f7 (L903, L909 checked).
+
+### First item of the role, the theory answer
+Unchanged: the targets and the two-term split are derived; the sign of Cov_S(w, χ) on squared error, the size of h at SOAP's states and the real-loss contrast are not. The new §5.14 is scoped to cross-entropy and leaves squared error open.
+
+### Theory to code and other items
+bench/d4_onestep.py last changed at f1bb815, as read in the sections above. R-H00 PASS (the outcome map now turns on a derived split, no new constant). R-H6 PASS. The other rows are as in the previous section: no text they rest on changed.
+
+### Prediction (before the run)
+The previous section's prediction stands.
+
+### Wording, not blocking (no contract revision asked)
+- W1 to W5 of the previous section are not taken up and stand as notes for the code and the readout.
+- W6, L55: a stage-2 case in which h is positive and decides is not evidence for the weighting. A predictable gain has E h = 0 (Theorem 4.13(2)), so that part of the decrease need not carry over; the design question it opens should quote the two terms per state.
+- W7, L54: §5.14(d) item 2 names g*_I a stand-in for the order-1 target; the record of a "pooled stays default" outcome should keep that label.
+
+R-H0a: PARTLY_ANSWERED
+VERDICT: PASS
+ROW: PASS
