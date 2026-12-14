@@ -35,3 +35,26 @@ M1 (must). On cross-entropy, jvp against line at order k changes two things at o
 M2 (must). `line_min` does not return `top` when the loss falls to the cap: it returns the golden-section midpoint of [lo, top], about 6e-7 of top below it. The jvp arm is clipped to exactly `top`. At a cap-set state D is then a small negative number whose ratio to its SE is that of the directional derivative (stored at MSE k = 60: dh −2.139, SE 0.026), so D ≤ −2 SE can hold from rounding and veto "raise" (L57) under δ = 0. With exact equality, "raise" (L56: 0 ≥ 2·0) and "keep" (0 ≤ −2·0) both hold at δ = 0. u_c is cap-set at MSE k = 60 and 100 (DF24), so the case occurs. Fix: set η_k = top when the argmin is the end point; treat equal scales as "same step" (D = 0 exactly) with its own reading at δ = 0.
 
 Both findings match theory's M1 and M2 (LSORD_theory.md); checked here against the code, not taken from that note.
+
+## rev 2 (closed dispatcher fork, job 20261214-004328_LSORD_audit_4865, 2026-12-14)
+
+HEAD: c7041d8 (job); b14d77c at the time of writing
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 d6e6765a2536e2b23fd6616009552dd7 (verified)
+VERDICT: PASS
+Read: the rev 2 contract whole; closed/INDEX.md rows C8 to OH5 at HEAD (the rest as held); `bench/oh1.py` batch_loss_grid and line_min at HEAD; knowledge/facts/DF24.md; the Unexplained-differences line for R23 in knowledge/SUMMARY.md. No run, no GPU.
+
+RULINGS as above, unchanged: BEST_STEP L21 and §8 L191 are obeyed (contract L6 to L8).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | So the order is decided between line arms only: order k against the line arm at k = 1
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | A batch with |η_k − η_L1| ≤ 1e-5·top is "same step"
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | - R-H0c closed: not tried. OH1 is closed (owner, 2026-12-13; closed/INDEX L16)
+
+First item, R-H0c: PASS. Not tried. The OH1 row (closed/INDEX L16) reads "closed (owner, 2026-12-13)", scope this task only, no revive condition: as the contract states. LSORD compares line scales by order at OH1 v4 states, which is not a rerun of an OH1 arm. OH4's revive condition (a contract that uses a diagonal model's decrease or stability to choose a step) is not met: the line scale here is on the output series. C9 and A1-T-rootlin are untouched: the root test is used as a labelled cap estimate and is not studied.
+
+Earlier findings.
+M1 fixed: the order-1 arm of the decision is the line search at k = 1 (L30, L42, L57), same loss, cap and batch; jvp is reported with no decision. `batch_loss_grid` takes zs = [z0, z1], so k = 1 needs no new code path.
+M2 fixed: L43 sets a line scale to top within 1e-5 of it, and L58 gives equal steps at δ = 0 their own reading "same". The threshold is above line_min's midpoint offset (25 golden-section steps from the last log interval leave about 6e-7 of top).
+
+Row: R-H9 PASS (closes nothing; R23 (b) stays REQUESTED, L61). R-H14 PASS (no move back). R-H5 PASS (not a repeat; DF24 cited with what differs; states reused). R-H1 PASS (objects are what the text says). R-H3 PASS (k is a parameter). R-H4 N/A. R-H11 PASS (seed 5, preliminary, L38). R-H0p on this row: PASS (both caps are root-test estimates, neither called R; no end-loss reading).
+
+Not blocking, for whoever records the outcome: under L59 a loss whose states are all "indeterminate" reads "keep order 1". That is the default staying in place, not a result that order k gives nothing; it does not close R23 (a) or the order question (R-S2).
