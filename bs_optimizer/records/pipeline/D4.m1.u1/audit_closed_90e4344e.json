@@ -1,0 +1,22 @@
+{
+ "task": "D4.m1.u1",
+ "contract_md5": "90e4344e9773ab1e961c188dc206dc43",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:67",
+   "problem": "Wording: the contract says |x_tilde|^2 is not saved, but dump_u2/results.json holds it per tensor (targets.trP_raw) and per state (norms.xt). e and u are not saved, so no factor is fixed by it and the conclusion stands.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.u1.md:100",
+   "problem": "Wording, carried from the last round: the contract does not say whether one replay serves both this task and D4.m1's d4m1_onestep_ce, which replays the same states and has no done.txt line.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-025438_D4.m1.u1_audit_eac2",
+ "head": "0ab91a8",
+ "time": "2026-12-14T02:57:31",
+ "role": "closed"
+}
