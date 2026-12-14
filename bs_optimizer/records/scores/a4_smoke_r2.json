@@ -1,0 +1,9 @@
+{
+ "run": "a4_smoke_r2",
+ "not_scorable": "smoke: a CPU check of the harness (24 calls, F of 64 sequences), exit=0 with 'A4 SMOKE OK' ($SCRATCH/hn_logs/node/a4_smoke_r2.log:120); no PREDICT line names this label (P1-P3 are on a4_ends_r2 and a4_step_r2, P4 on a4_switch), so nothing predicted was measured and no number from it scores or revises P1-P4",
+ "predictions": [],
+ "job": "20261214-071645_A4_score_judgement_691d",
+ "head": "ea6cf5f5",
+ "time": "2026-12-14T10:25:50",
+ "task": "A4"
+}
