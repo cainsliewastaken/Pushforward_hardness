@@ -1,0 +1,36 @@
+{
+ "task": "E9R",
+ "contract_md5": "137c7da16cf97b1633e34942b2129e7a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:36",
+   "problem": "'only its CPU smoke has run' is out of date: q1.r1's GPU run (seed 6) started 2026-12-14T10:07:03Z; at its first logged state corner c on P_6 m has true residual 2.83 (not a G+ solve; corner d 0.143). The cause is not shown; the q1.r1 request under Left open would separate leftover null content from CG non-convergence and should reach q1.r1's owner before c is read.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:57",
+   "problem": "The predictions state no basis (facts F23 and P7i2's depth columns; theory gives only that e_r does not increase).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:45",
+   "problem": "The SVD cut 1e-10 sigma_max is below _sylv's Sylvester cut (about 7e-7 in singular value); if the smallest kept singular value is below 1e-6 sigma_max, e_r has a floor and the row must be read with that.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:74",
+   "problem": "The P7i2 request asks for 50 rounds, which is not shown to be the limit; ask for the converged projection.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/THEORY.md:207",
+   "problem": "Owed theory edit, not part of this contract: 'every installed caller is cross-entropy only' no longer holds, since bench/q1r1_parts.py is a squared-error caller (it drops the two removals, as the rule requires).",
+   "must": false
+  }
+ ],
+ "job": "20261214-020736_E9R_audit_4ced",
+ "head": "58d89ac",
+ "time": "2026-12-14T02:09:40",
+ "role": "theory"
+}
