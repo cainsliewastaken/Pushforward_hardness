@@ -1,0 +1,18 @@
+{
+ "run": "d1_repro_r27",
+ "predictions": [
+  {
+   "id": "D1-repro-rerun",
+   "quantity": "replay 150 -> 160 max|diff| against the saved P6 state at TF32 on, with D1 REPRO OK and POOL MD5 check",
+   "predicted": "max|diff| 0 (bitwise), 90%; held if <= 1e-6 abs and D1 REPRO OK; missed otherwise or on POOL MD5 MISMATCH",
+   "measured": "max|diff| 0 abs, rel 0; POOL MD5 OK 718b0b1ba5c9ac500396aa6699f3d693; D1 REPRO OK; D1 OK; exit 0; PROVENANCE UNCHANGED",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/d1_repro_r27.log:14",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-030719_D1_score_judgement_b126",
+ "head": "8524404",
+ "time": "2026-12-14T03:11:09",
+ "task": "D1"
+}
