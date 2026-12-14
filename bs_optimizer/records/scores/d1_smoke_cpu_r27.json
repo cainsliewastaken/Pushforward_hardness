@@ -1,0 +1,9 @@
+{
+ "run": "d1_smoke_cpu_r27",
+ "not_scorable": "CPU code smoke at cut sizes (N 32, NF 32, NA 32, CG 8, one state k=150), labelled SMOKE: not usable; its only pass rule, D1 SMOKE OK (contract rev 2.7 L111), held; predictions (1) and (2) belong to d1_scale and d1_ehat",
+ "predictions": [],
+ "job": "20261214-024413_D1_score_judgement_5390",
+ "head": "2405228",
+ "time": "2026-12-14T02:46:50",
+ "task": "D1"
+}
