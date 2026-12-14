@@ -1,0 +1,69 @@
+{
+ "task": "MCOS.u2",
+ "contract": "bs_optimizer/theory/inbox/MCOS.u2.md",
+ "decision": {
+  "next": "Whether a memory design takes it as a premise that the mean gradient persists over the momentum window, or whether an age-by-age replay is run first (result: premise not taken from these states, replay not run)",
+  "precision": "Coherent past gradients (share of the current mean gradient near 1) against not coherent (near 0), yes or no",
+  "effort": "small",
+  "effort_why": "Arithmetic on saved files; no run",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:138",
+    "bs_optimizer/theory/THEORY.md:268",
+    "bs_optimizer/theory/THEORY.md:912"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF81.md:29",
+    "bs_optimizer/knowledge/facts/DF81.md:34",
+    "bs_optimizer/knowledge/facts/F22.md:9",
+    "bs_optimizer/knowledge/facts/DF21.md:5",
+    "bs_optimizer/knowledge/facts/DF75.md:12",
+    "bs_optimizer/knowledge/SUMMARY.md:123"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_MCOS/ce/results.json",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u2.md:36"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u2.md:25"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u2.md:36"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u2.md:64"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/MCOS.u2.md:36"
+  }
+ ],
+ "job": "20261214-062256_MCOS.u2_revise_9c30",
+ "head": "6d99844c",
+ "time": "2026-12-14T06:34:04",
+ "role": "theory"
+}
