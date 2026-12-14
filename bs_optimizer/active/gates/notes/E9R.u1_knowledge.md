@@ -76,3 +76,34 @@ DF66 (shares and bufonly rows; "Open" at L24) still the only fact with the quant
 ## Owed in the knowledge directory (not contract findings)
 - knowledge/SUMMARY.md still has no "Unexplained differences" bullet for DF66's SOAP-against-Muon share; it should end COVERED: E9R.u1.
 - A planned ASSETS.md row for e9ru1_mem when the contract is approved.
+
+# E9R.u1: knowledge delta audit of the second revision (dispatcher fork, job 20261214-025438_E9R.u1_audit_0cde, HEAD 0ab91a8)
+Contract: bs_optimizer/theory/inbox/E9R.u1.md, contract_md5 7b1521196bc33240d55b27c57a2fd072 (md5sum checked), diffed against b769b2bc (2ec4003..5ecdc16: decision, stop condition, verification 6, one prediction line). No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding; two non-must)
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | (d) "no gap" if both states are none; (e) "gap differs between states: θ_150 <class>, θ_500 <class>" if the two classes are not equal
+
+## RULINGS (verbatim, best_step/BEST_STEP.md)
+- L21 (§1): "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed.
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed.
+
+## First item, R-H0b: PARTLY_MEASURED, answered correctly (PASS)
+DF66 is still the only fact with the quantity ("Open" in DF66); the facts added since e53940b do not measure a memory's null part. The replays are still needed.
+
+## Earlier findings (b769b2bc)
+- 1 ((d) covered a reversed or one-state gap): met. Each state is classed present / reversed / none; (d) needs none at both; (e) and (f) keep the why open. The classes and states (a)-(f) are exhaustive and exclusive. DF66's gaps recompute to 0.553 and 0.605.
+- 2 (λ_SOAP "is not known"; DF20's states not listed as reused): not addressed.
+- 3 (no products line in Lookups): not addressed.
+
+## Revised items
+- R-H0p PASS; R-H2, R-H11, R-H12, R-H14 PASS as before. R-H0b+ PASS: predictions unchanged but for the end-state line, which keeps the debug-reading label.
+- R-H15: the contract is the task for DF66's open difference.
+
+## Findings (non-must)
+1. L33: "the difference of the two λ ... is not known" is out of date against the Predictions section (0.899, 0.908; debug, preliminary, 1 seed); list DF20's states (gB, SOAP state at k = 150, 500) as reused.
+2. Lookups: name the products (per-call θ_{t−1}, g_t, batch of both arms; path, contents) so the planned ASSETS row can be written.
+
+## Owed in the knowledge directory (not contract findings)
+- knowledge/SUMMARY.md's DF66 share bullet ends REQUESTED: the request file; it should end COVERED: E9R.u1 once the task is open.
+- A planned ASSETS.md row for e9ru1_mem when the contract is approved.
