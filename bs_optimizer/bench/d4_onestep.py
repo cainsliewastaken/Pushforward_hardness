@@ -125,6 +125,10 @@ D4.u2 (bs_optimizer/theory/inbox/D4.u2.md, Method 1): YD4DUMP=1 (default 0; any 
 with the arrays of Theorem 4.13(1)'s Phi_1 for the gain split (d4_gain_split.py): names, c, c*, xd_m, xd_b, Gmm, Y, C, the NB
 leave-one-batch-out g*_I vectors, the one-block g*_I and the batch-mean Phi_1 changes of A0 and A1 (md5 in results.json,
 states[k].gain_dump).  It only adds that file and that record; no number of the run changes.
+D4.m1 (bs_optimizer/theory/inbox/D4.m1.md): YD4M1=1 (default 0; needs YD4A3=coupled) adds, after each state's A0-A3, the arms
+A4, A5, A6, A6s, A2s, A3s with their checks (i)-(iii), contrasts, gains and records (d4_m1.py, imported only then; record
+states[k].m1, file OUT/perseq_m1_k<k>.pt), and after the rule the outcome A/B/C and the PREDICT keys.  A0-A3 and the rule are
+unchanged.  Check (i) reads run d4_onestep_ce_r26's results.json (pinned md5); smoke only: YD4M1REF=<results.json>.
 """
 import hashlib
 import json
@@ -213,6 +217,13 @@ if A3V not in ("coupled", "decoupled", "oneblock"):
 if E("YD4DUMP", "0") not in ("0", "1"):
     sys.exit("d4_onestep.py: YD4DUMP must be 0 or 1")
 DUMP = E("YD4DUMP", "0") == "1"        # D4.u2: save the Phi_1 arrays of each state
+if E("YD4M1", "0") not in ("0", "1"):
+    sys.exit("d4_onestep.py: YD4M1 must be 0 or 1")
+M1 = E("YD4M1", "0") == "1"            # D4.m1: two gains per tensor (d4_m1.py)
+if M1 and A3V != "coupled":
+    sys.exit("d4_onestep.py: YD4M1=1 needs YD4A3=coupled")
+if not SMOKE and "YD4M1REF" in os.environ:
+    sys.exit("d4_onestep.py: YD4M1REF is a smoke variable; a full run reads the pinned reference")
 DENSE = SMOKE and E("YD4DENSE", "0") == "1"
 FORCE = SMOKE and E("YD4FORCE", "0") == "1"
 HOOKCHECK = SMOKE and E("YD4HOOKCHECK", "1") == "1"
@@ -1353,6 +1364,17 @@ def one_state(k, S, sets, refs, R):
                                          Y[0], C[0], n_raw.to(DEV), eg=eg, AEs=AEs, QC=QC, ncorr=ncorr, GE=GE, XE=XE,
                                          hv=(h_full, h_e, cst),
                                          jk=(ee, eAe, xte, pAe, eAx, trP_raw, trS_full, QS_full, cst, rec["jk"]))
+    if M1:          # D4.m1 (contract Method 1-7): new arms from the arrays above; nothing above is recomputed or changed
+        import d4_m1
+        rec["m1"] = d4_m1.one_state({
+            "k": k, "names": names, "NB": NB, "c": float(c), "cst": float(cst), "G_SOAP": G_SOAP, "smoke": SMOKE, "dense": DENSE,
+            "Gmm": Gmm, "Gmx": Gmx, "Y": Y, "C": C, "QP": QP, "QS_full": QS_full, "QS_loo": QS_loo, "xd_m": xd_m, "xd_b": xd_b,
+            "nvec": nvec, "ncorr": ncorr, "h_full": h_full, "gI_full": gI_full, "gI_loo": gI_loo, "g3s": g3s, "g1_full": g1_full,
+            "x_dot_Axt": torch.tensor([float((x[n] * Axt[n]).sum()) for n in names], dtype=F64),
+            "rx_dot_Axt": tp(unflat(rx, like, names), Axt),     # r_x = fx - G u_x, the x solve's residual (a record)
+            "x": x, "Am": Am, "Axt": Axt, "ARs": ARs, "AEs": AEs, "th64": th64, "sets": sets, "arms": arms, "perseq": perseq,
+            "L0s": L0s, "solve": solve_gain, "rlin": rlin_on, "seq_ce": seq_ce, "e12": e12_crossed, "dotd": dotd,
+            "Gv": lambda v: sg.Gv(th64, xD, v), "md5f": md5f, "log": log, "Stop": Stop, "outdir": OUTDIR[0]})
     return rec
 
 
@@ -1616,6 +1638,9 @@ def cmd_onestep(sdir, out):
         "c*, not at an estimated optimum; z'_c and SE_c by the delete-one 8-group jackknife of D_A3 - D_A2 [first order in SD; "
         "Phi_1 truncation]; stage 2 is held until BESTGAIN's T0/M1 report (contract rev 2.5 L6), so 'open stage 2' reads "
         "'stage-2 case (held)'; %s; the decision is the active admin's]" % (nahead, nnot, outcome, LABEL))
+    if M1:
+        import d4_m1
+        R["m1"] = d4_m1.outcome(R["states"], [k for k in RULE_STATES if k in STATES] or STATES, log)
     R["complete"] = True
     R.pop("partial", None)
     write_json(os.path.join(out, "results.json"), R)
@@ -1637,7 +1662,11 @@ def main():
     a = sys.argv[1:]
     log("d4_onestep.py md5 %s ; mode %s ; device %s ; cfg %s ; rows per forward-mode chunk %d" % (
         md5f(os.path.realpath(__file__)), "smoke" if SMOKE else "full", DEV, CFG, ROWS))
-    for mod in (ys, series, rootR, sg, sg.bso, sys.modules["diag"], sys.modules["soap"]):
+    mods = [ys, series, rootR, sg, sg.bso, sys.modules["diag"], sys.modules["soap"]]
+    if M1:
+        import d4_m1
+        mods.append(d4_m1)
+    for mod in mods:
         log("import md5 %s  %s" % (md5f(mod.__file__), os.path.realpath(mod.__file__)))
     if len(a) == 2 and a[0] == "replay":
         return cmd_replay(a[1])
