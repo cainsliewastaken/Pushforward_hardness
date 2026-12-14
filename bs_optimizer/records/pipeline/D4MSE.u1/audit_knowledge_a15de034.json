@@ -1,0 +1,32 @@
+{
+ "task": "D4MSE.u1",
+ "contract_md5": "a15de0343dd772c9561d8e52e1419944",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.u1.md:18",
+   "problem": "The R-H0b answer and the Lookups do not name active/inbox/2026-12-14_D4MSE.m1.md L27-L32 (s_b/c* of A2, so s_b/c of A1) or theory/inbox/D4MSE.m1.u2.md (s_b/c and V of A1, same values). Record them once when archiving.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.u1.md:30",
+   "problem": "The CPU recompute script is not included or named, and the dump_u2 arrays have no md5 (9209bf2a, 7572626e, d8490005, 198087c6). The fact should say the recompute script is outside the repo.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.u1.md:55",
+   "problem": "The Lookups omit the reused assets and the fact to be produced (WORKER_GUIDE section 4). 'Done means' names two tables where there is one plus items 3-5. One preliminary fact with the table and items 3 and 5 is owed on signing.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.u1.md:13",
+   "problem": "The corollary of Proposition 5.10 starts at THEORY.md L530 at HEAD dbbe9abb, not L518.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-055229_D4MSE.u1_audit_b40d",
+ "head": "dbbe9abb",
+ "time": "2026-12-14T06:14:20",
+ "role": "knowledge"
+}
