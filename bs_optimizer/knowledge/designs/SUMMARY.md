@@ -27,6 +27,7 @@ Use this page to find things; take every number from the fact it cites [DF1, DF2
 
 - At four CE states of published SOAP (1 seed, preliminary, oracle) the line scale of the mean step, c*, is past twice the batch steps' line scale at k = 150 (c*/s_b = 2.232), where Φ₁ and the real loss rise; the spread V of the batch steps about the mean step falls from 1.232 to 0.097 by k = 550 [DF64, DF63].
 - At each arm's own batch line scale Φ₁ on D (not the real loss, no SE) puts the 5W coupled gain ahead of the pooled gain at three states and behind at k = 550 [DF64].
+- On squared error with the real loss at each arm's own batch line scale (1 seed, preliminary, oracle), the 5W gain's decrease exceeds the pooled gain's by 0.121003, 0.0629059, 0.00539478, 0.00557038 at k = 150, 300, 500, 550; the 20 % rule is undecided at the three late states, to be settled by more states or a larger D; the 5W gains are the ones solved for c*, not for these scales [DF93].
 - At the same states and SOAP's scale the gain, equal on all tensors, that maximises the Φ₁ decrease on D is 0.32948, 0.348104, 0.426054, 0.501466, above the fixed 0.1 and the one-block pooled gain at every state; the pooled gain's Φ₁ contrast with 0.1 is positive at k = 150, 300 and negative at k = 500, 550 [DF67].
 
 ## Lag error of the operator (P7i2)

@@ -345,3 +345,9 @@ Planned (E6S rev 2, not run): `$SCRATCH/hn_logs/bso_E6S/mse/`, the same for MSE,
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_q1r1u2/s6/vectors/s6_r{0.025,0.03}_k*.pt` (7 files) | per state the right-hand sides b and the CG 250 iterates u for P6m, P∞m (m with the known null set removed by a direct solve) and g_D, float64, per tensor | MSE, seed 6, rate 0.025 calls 22, 37, 52, 97; rate 0.03 calls 22, 52, 97 (states of DF68) | q1r1u2_s6_gpu | DF92 |
 | `$SCRATCH/hn_logs/bso_q1r1u2/s6/results.json` (+ run.log, provenance.txt) | per state and b: CG α, β, residuals at 64 and 250, quadrature κ and small-Ritz weights, ρ, δ6, projector SVD readings | as above | q1r1u2_s6_gpu | DF92 |
+
+## Our designs, fact DF93 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_D4/own_mse_r1/` perseq_k{150,300,500,550}.pt, results.json, provenance.txt (+ node log `node/d4mse_own_s5.log`) | per-sequence F-loss arrays of A2, A3 at c* and at their own s_b (64 batches); per state the scales, r_lin at s_b, contrasts and rule lines; no parameter state, no step vectors (reads DF73's states and DF80's results.json) | MSE, seed 5, published SOAP 0.015, k = 150, 300, 500, 550 | d4mse_own_s5 | DF93 |
