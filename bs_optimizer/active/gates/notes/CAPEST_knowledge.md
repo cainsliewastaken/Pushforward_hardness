@@ -76,3 +76,7 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md | P1 sav
 
 VERDICT: PASS
 contract_md5: ada853a0f137e0e022fded93612571f9
+
+# CAPEST: knowledge follow-up (job 20261214-042906_CAPEST_followup_43b9)
+
+DONE: add P1's CE per-direction r_lin rows (summary.log L68, L73) to F21 | bs_optimizer/knowledge/facts/F21.md:15
