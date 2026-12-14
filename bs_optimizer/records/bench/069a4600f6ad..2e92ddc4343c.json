@@ -1,0 +1,20 @@
+{
+ "range": "069a4600f6ad..2e92ddc4343c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/e9ru1_mem.py:73",
+   "problem": "makedirs(--out) precedes the module and input pin checks, so a pin halt uses up the one-shot output folder. Older than this range.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/e9r_rounds.py:31",
+   "problem": "Still pins d1_scale.py at ac3bb8cf; E9R is DONE, but a rerun would halt. Older than this range.",
+   "must": false
+  }
+ ],
+ "job": "20261214-054257_NONE_bench_review_7910",
+ "head": "2e92ddc4",
+ "time": "2026-12-14T05:49:55",
+ "task": "NONE"
+}
