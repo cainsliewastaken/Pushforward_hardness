@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u3",
+ "contract_md5": "ce7be0a26cc03fb9592cb0520c8a6ce1",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:49",
+   "problem": "The only numeric predictions on the factors are for D-bar (DLND_22/52/97); the end-state probabilities have no PREDICT key.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:64",
+   "problem": "g_t and theta_{t-1} are kept in memory only and not listed under Produces, so a follow-up why would have to remake the replay.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.md:13",
+   "problem": "The reuse line does not say that lambda is derivable from the saved states, although L46 says it was computed from them; the run can check its replayed lambda against that debug reading.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-032851_q1.r1.u3_audit_eb7a",
+ "head": "c674ed5",
+ "time": "2026-12-14T03:31:42",
+ "role": "active"
+}
