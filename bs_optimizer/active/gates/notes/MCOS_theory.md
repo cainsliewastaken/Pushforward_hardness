@@ -101,3 +101,6 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md | **ρ_M
 QUOTE: bs_optimizer/theory/THEORY.md | The information term is in the step's own metric $M$
 ROW: PASS
 VERDICT: PASS
+
+## Scoring (job 20261214-030218_MCOS_score_judgement_eb35, HEAD f7552e6)
+SCORED: mcos_smoke | contract RUN line only; every PREDICT line above names mcos_ce | exit 0, MCOS OK, MCOS RUN OK, SELFTEST stats OK, REPLAY rel 0 at k=15 and k=35, PROVENANCE UNCHANGED ($SCRATCH/hn_logs/node/mcos_smoke.log L7-L10, L44-L47) | not scorable | CPU code smoke at cut sizes (states 15, 25, 35; D = 16); its ρ values are not readings and no range above is changed by them
