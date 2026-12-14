@@ -1,0 +1,44 @@
+{
+ "task": "BGKSTEP.u3",
+ "contract": "bs_optimizer/theory/inbox/BGKSTEP.u3.md",
+ "decision": {
+  "next": "whether a test of the two arms' MSE states past k = 100 (arm 2's own state and prior at k = 300, or a chain longer than 100 steps) is run now, or stays held under BGKSTEP.u1's triggers T1-T4",
+  "precision": "yes or no: whether a trigger T1-T4 has fired, or DF97 or DF88 changes what a later reading would be used for",
+  "effort": "small",
+  "effort_why": "reading saved records; no run and no code",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:9",
+    "bs_optimizer/theory/THEORY.md:439",
+    "bs_optimizer/theory/THEORY.md:443"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF2.md:11",
+    "bs_optimizer/knowledge/facts/DF97.md:30",
+    "bs_optimizer/knowledge/facts/DF39.md:29"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:443"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "job": "20261214-110321_BGKSTEP.u3_draft_b618",
+ "head": "4b7fa625",
+ "time": "2026-12-14T11:07:47",
+ "role": "theory"
+}
