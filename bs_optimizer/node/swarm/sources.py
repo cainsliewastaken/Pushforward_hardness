@@ -122,7 +122,7 @@ def src_after_run(s, seen):
 # ---------------- debt lines ----------------
 # D19 (CODE PASS not installed): no install script exists (jobq kind 'install' has none registered), so no job can
 # clear it; it is the owner's until one does (2026-12-13).
-OWNER_ONLY_DEBT = re.compile(r"^(D19|D26|D27|D29|MACH|GUARD)-")     # never forked (a failing job must not breed jobs): owner queue
+OWNER_ONLY_DEBT = re.compile(r"^(D19|D26|D27|D29|MACH|GUARD|PIPE-contract)-")     # never forked (a failing job must not breed jobs): owner queue
 
 
 def debt_files(role):
@@ -158,7 +158,7 @@ def src_debt(s, seen):
             if not m or m.group(2) == "BACKLOG" or m.group(1) != role:
                 continue
             did = m.group(2)
-            if did.startswith("REC-"):
+            if did.startswith("REC-") or (did.startswith("PIPE-") and not OWNER_ONLY_DEBT.match(did)):
                 import runrec
                 rj = runrec.job_for_debt(did)
                 if rj is not None and rj["source"] not in seen:
@@ -187,14 +187,13 @@ def src_inbox(s, seen):
             names = sorted(n for n in os.listdir(ib) if n.endswith(".md") and n != "INDEX.md")
         except OSError:
             continue
-        try:
-            itxt = open(idx, encoding="utf-8", errors="replace").read()
-        except OSError:
-            itxt = ""
+        # 2026-12-13 (owner: "no more string searches"): indexed = a key of SW/inbox_indexed.json (written by
+        # records.write_index when it adds a row), never a search of INDEX.md's text.
+        indexed = C.read_json(C.p("inbox_indexed.json"), {}) or {}
         tracked = set(C.git("ls-files", "--", "bs_optimizer/%s/inbox/" % d, check=False).split("\n"))
         for n in names:
-            if n in itxt or "bs_optimizer/%s/inbox/%s" % (d, n) not in tracked:
-                continue            # listed, or not committed (another chat's draft)
+            if "bs_optimizer/%s/inbox/%s" % (d, n) in indexed or "bs_optimizer/%s/inbox/%s" % (d, n) not in tracked:
+                continue            # indexed, or not committed (another chat's draft)
             src = "inbox:%s/%s" % (d, n)
             if src in seen:
                 continue
@@ -332,11 +331,25 @@ def registered_sessions():
 NULL_REDIR = re.compile(r"(\d*|&)>>?\s*(/dev/null\b|&\d+|&-)")   # as guard.py: 2>/dev/null, 2>&1, &>/dev/null write nothing
 
 
+def _swarm_path(v):
+    """A tool call's file path (a field) resolves inside the repo's bs_optimizer/ or the swarm directory."""
+    if not isinstance(v, str) or not v.startswith("/"):
+        return False
+    rp = os.path.realpath(v)
+    return any(rp == b or rp.startswith(b + "/") for b in (os.path.realpath(C.bso()), os.path.realpath(C.sw())))
+
+
 def src_unregistered(s, seen):
+    """Changes to swarm paths by chats the swarm does not know (2026-12-13, owner: "no more string searches"; the Bash
+    command parser flagged read-only commands such as 'env | grep swarm' and 'swarm status').  Two field checks:
+    (1) a Write/Edit/NotebookEdit tool call (tool name field) whose file_path resolves under bs_optimizer/ or SW, in a
+        transcript of an unregistered session;
+    (2) a commit touching bs_optimizer/ (git's changed-path list) with none of the trailers Swarm-Job, Swarm-Role, or
+        Swarm-Chat naming a registered session (git's trailer fields).  Shell commands are not parsed: a shell write by
+        an unregistered chat is seen only when it is committed."""
     reg = registered_sessions()
     flagged = s.setdefault("d28b", [])
     cut = C.now() - 86400
-    swp = C.sw()
     for f in glob.glob(os.path.join(C.projects(), "*", "*.jsonl")):
         sid = os.path.basename(f)[:-6]
         if sid in reg or sid in flagged:
@@ -350,24 +363,37 @@ def src_unregistered(s, seen):
         for e in C.read_jsonl(f):
             msg = e.get("message") if isinstance(e, dict) else None
             cont = msg.get("content") if isinstance(msg, dict) else None
-            if not isinstance(cont, list):
-                continue
-            for c in cont:
-                if isinstance(c, dict) and c.get("type") == "tool_use":
+            for c in cont if isinstance(cont, list) else []:
+                if isinstance(c, dict) and c.get("type") == "tool_use" and c.get("name") in ("Write", "Edit", "NotebookEdit"):
                     inp = c.get("input") or {}
-                    for k in ("file_path", "path", "command", "notebook_path"):
-                        v = str(inp.get(k, ""))
-                        if c.get("name") in ("Write", "Edit", "NotebookEdit") and ("bs_optimizer/" in v or swp in v):
-                            hit = v[:120]
-                        elif c.get("name") == "Bash" and re.search(r"(>|\bmv\b|\bcp\b|\brm\b|sed -i|git commit).*(bs_optimizer/|%s)" % re.escape(swp), NULL_REDIR.sub(" ", v)):
-                            hit = v[:120]
+                    v = inp.get("file_path") or inp.get("notebook_path")
+                    if _swarm_path(v):
+                        hit = "%s %s" % (c["name"], v)
             if hit:
                 break
         if hit:
             flagged.append(sid)
-            with open(C.p("debt_d28b.txt"), "a") as fh:
-                fh.write("DEBT coordinator: D28b-%s | unregistered session wrote swarm paths (%s) | %s\n" % (sid[:8], hit, f))
-            C.owner_item("d28b", "unregistered chat %s touched swarm paths: %s" % (sid[:8], hit), sid)
+            C.owner_item("d28b", "unregistered chat %s wrote a swarm path: %s" % (sid[:8], hit[:160]), sid)
+    head = C.git("rev-parse", "HEAD", check=False).strip()
+    base = s.get("d28b_head")
+    if not base:
+        s["d28b_head"] = head            # first run: history before it is not checked
+        return
+    if not head or head == base:
+        return
+    fmt = "%H%x1f%(trailers:key=Swarm-Job,valueonly,separator=%x2C)%x1f%(trailers:key=Swarm-Role,valueonly,separator=%x2C)" \
+          "%x1f%(trailers:key=Swarm-Chat,valueonly,separator=%x2C)%x1f%s"
+    for l in C.git("log", "--format=" + fmt, "%s..%s" % (base, head), "--", "bs_optimizer", check=False).split("\n"):
+        parts = l.split("\x1f")
+        if len(parts) != 5:
+            continue
+        h, job, role, chat, subj = parts
+        chats = [x.strip() for x in chat.split(",") if x.strip()]
+        if job.strip() or role.strip() or any(c in reg for c in chats):
+            continue
+        C.owner_item("d28b", "commit %s changed bs_optimizer/ with no swarm trailer (Swarm-Job, Swarm-Role or a registered "
+                     "Swarm-Chat): %s" % (h[:10], subj[:120]), "commit:" + h)
+    s["d28b_head"] = head
 
 
 # ---------------- propose_next (r3 §2d.6) ----------------
@@ -434,13 +460,6 @@ def src_propose(s, seen):
 
 def on_end(job, text):
     """Called by the dispatcher after a job ended ok (propose_next outcome; index_row description; a record task's draft)."""
-    if job["kind"] == "draft" and (job.get("source") or "").startswith("records:task:"):
-        import tasks as K
-        t = K.load(job["task"])
-        if t and t.get("state") == "PROPOSED":
-            K._to(t, "DRAFTED", {"ev": "drafted", "time": C.now()}, "draft job %s wrote %s" % (job["id"], job["write"][0]))
-            t.update(contract=job["write"][0], next="audit of %s" % job["write"][0])
-            K.save(t)
     if job["kind"] == "propose_next":
         s = state()
         ps = s.setdefault("propose", {})

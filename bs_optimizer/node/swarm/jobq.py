@@ -21,8 +21,8 @@ import common as C  # noqa: E402
 STATES = ("pending", "running", "done", "failed", "held")
 # Forked kinds (judgement in an expert fork) and their output form ids (forms.py).
 FORK_KINDS = {
-    "draft": "contract", "revise": "revise", "audit": "audit_note", "consolidate": "consolidate", "code": "code_dir",
-    "code_review": "audit_note", "score_judgement": "score", "fact": "fact", "followup": "followup",
+    "draft": "record", "revise": "record", "audit": "record", "consolidate": "consolidate", "code": "record",
+    "code_review": "record", "score_judgement": "score", "fact": "fact", "followup": "followup",
     "index_row": "index_row", "update": "update_ack", "calib_case": "calib_case", "closed_audit": "audit_note",
     "owner_reply_record": "owner_reply_record", "machinery": "free_files", "propose_next": "propose_next",
     "housekeeping": "free_files", "calib_answer": "calib_relay", "expert_init": "expert_init",
@@ -39,14 +39,32 @@ KINDS.update({k: "script" for k in SCRIPTED_KINDS})
 BATCHABLE = {"index_row", "records"}   # score_judgement and fact each return one record block: never batched (2026-12-13)   # r3 §2k.3: records, index rows, NOT-NEW lines, scoring
 
 TEMPLATES = {
-    "draft": "Role {role}, HEAD {head}. Draft the contract for task {task} into {target}. {quote}",
-    "revise": "Role {role}, HEAD {head}. Revise {target} (task {task}, md5 {md5}) for the BLOCK in {block}. "
-              "Output CHANGES: lines, one per change.",
+    # 2026-12-13 (owner: "so convert this"): the pipeline's forks return record blocks (pipeline.py); no verdict lines
+    "draft": "Role {role}, HEAD {head}. Draft the contract for task {task} into {target}. {quote} Then end the reply with exactly one fenced ```record block holding JSON: "
+             "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"needs_code\": true|false, \"runs\": "
+             "[\"<run label>\", ...]}}. needs_code is true when the contract needs new or changed code; runs lists the "
+             "run labels in the order they run ([] for a derivation with no run).",
+    "revise": "Role {role}, HEAD {head}. Revise {target} (task {task}, md5 {md5}) for these must findings: {block}. Then end the reply with exactly one fenced ```record block holding JSON: "
+              "{{\"task\": \"{task}\", \"contract\": \"{target}\", \"needs_code\": true|false, \"runs\": "
+              "[...], \"wording_only\": true|false, \"answers\": [{{\"finding\": \"<id>\", \"fixed\": "
+              "\"<path>:<line>\"}} or {{\"finding\": \"<id>\", \"disputed\": \"<reason>\"}}]}}, one answer for each "
+              "of {musts}. wording_only is true only if no number, threshold, decision, cited path or run changed; then "
+              "the roles that passed the previous text carry over.",
     "audit": "Role {role}, HEAD {head}. Audit {target} (task {task}, contract_md5 {md5}) under the rubric; "
-             "write the note to {note}.",
+             "write your reasoning to {note}. Then end the reply with exactly one fenced ```record block holding JSON: "
+             "{{\"task\": \"{task}\", \"contract_md5\": \"{md5}\", \"verdict\": \"pass\"|\"block\"|"
+             "\"owner_question\", \"findings\": [{{\"source\": \"<path>:<line>\", \"problem\": \"...\", "
+             "\"must\": true|false}}], \"question\": \"<owner_question only: the question with its context>\"}}. "
+             "block needs at least one must finding; pass has none.",
     "consolidate": "Role {role}, HEAD {head}. Consolidate the audits of task {task} on md5 {md5}: {notes}.",
-    "code": "Role code, HEAD {head}. Write the code for task {task} into {target} per {contract}.",
-    "code_review": "Role code, HEAD {head}. Review {target} (diff md5 {md5}) for task {task}; write {note}.",
+    "code": "Role code, HEAD {head}. Write the code for task {task} into the directory {dir_abs} (record name {target}) per {contract}, with an MD5SUMS file "
+            "of every file there. Must findings of the last review to fix ('-' if none): {fix}. Then end the reply with exactly one fenced ```record block holding JSON: "
+            "{{\"task\": \"{task}\", \"dir\": \"{target}\"}}.",
+    "code_review": "Role code, HEAD {head}. Review {target} (diff md5 {md5}) for task {task} against its contract, end to "
+                   "end; write your reasoning to {note}. Then end the reply with exactly one fenced ```record block holding JSON: "
+                   "{{\"task\": \"{task}\", \"diff_md5\": \"{md5}\", \"verdict\": \"pass\"|\"fail\", "
+                   "\"findings\": [{{\"source\": \"<path>:<line>\", \"problem\": \"...\", \"must\": true|false}}]}}. "
+                   "fail needs at least one must finding; pass has none.",
     "score_judgement": "Role theory, HEAD {head}. Score the labels {labels} of run {run} (task {task}) against the task's "
                        "predictions; write the SCORED line(s) in the task's theory note as before. Then end the reply with "
                        "exactly one fenced ```record block holding JSON: {{\"run\": \"{run}\", \"predictions\": [{{\"id\", "

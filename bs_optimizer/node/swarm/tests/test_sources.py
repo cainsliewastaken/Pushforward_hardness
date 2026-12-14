@@ -1,4 +1,4 @@
-import json, os, sys, time
+import subprocess, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _env
 t = _env.fresh()
@@ -47,6 +47,7 @@ T.ok(not cj, "node/debt_check.py items (DEBT_<role>.check.txt) are not jobs (own
 # inbox
 _env.commit("ib", bs_optimizer__closed__inbox__INDEX_md="| a.md | x |\n")
 os.rename(os.path.join(R, "bs_optimizer/closed/inbox/INDEX_md"), os.path.join(R, "bs_optimizer/closed/inbox/INDEX.md"))
+C.write_json(C.p("inbox_indexed.json"), {"bs_optimizer/closed/inbox/a.md": {"job": "seed"}})   # indexed by field, not INDEX.md text
 open(os.path.join(R, "bs_optimizer/closed/inbox/a.md"), "w").write("a"); open(os.path.join(R, "bs_optimizer/closed/inbox/b.md"), "w").write("b")
 _env.commit("ib2")
 open(os.path.join(R, "bs_optimizer/closed/inbox/c.md"), "w").write("uncommitted")
@@ -99,14 +100,27 @@ C.write_json(C.p("sessions.json"), {"sessions": ["11111111-aaaa-bbbb-cccc-000000
 tx("22222222-aaaa-bbbb-cccc-000000000005", "Edit", {"file_path": R + "/bs_optimizer/x.md"})
 os.makedirs(C.p("owner"), exist_ok=True)
 open(C.p("owner", "coordinators.txt"), "w").write("22222222-aaaa-bbbb-cccc-000000000005\n")
-tx("33333333-aaaa-bbbb-cccc-000000000006", "Bash", {"command": "cd %s && x status 2>&1 | head; cat a 2>/dev/null; python3 bs_optimizer/node/swarm/swarm.py queue" % R})
-tx("44444444-aaaa-bbbb-cccc-000000000007", "Bash", {"command": "cd %s 2>/dev/null; echo hi > bs_optimizer/x.md" % R})
+tx("33333333-aaaa-bbbb-cccc-000000000006", "Bash", {"command": "cd %s && echo hi > bs_optimizer/x.md; env | grep -i swarm" % R})
 S.cycle()
-d = open(C.p("debt_d28b.txt")).read()
-T.ok("D28b-11111111" in d and d.count("D28b-11111111") == 1, "D28b: the unregistered writer is flagged once")
-T.ok("D28b-22222222" not in d, "D28b: a coordinator chat is registered")
-T.ok("D28b-33333333" not in d, "D28b: 2>&1 and 2>/dev/null before a swarm path are not writes")
-T.ok("D28b-44444444" in d, "D28b: a real redirect into bs_optimizer/ after a null redirect is still a write")
+q = [i for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if i.get("kind") == "d28b"]
+T.ok(len([i for i in q if "11111111" in i["text"]]) == 1, "D28b: the unregistered Edit of a swarm path is one owner item")
+T.ok(not [i for i in q if "22222222" in i["text"] or "11111111-aaaa-bbbb-cccc-000000000003" in i["text"]], "D28b: a coordinator chat and a non-swarm path are not flagged")
+T.ok(not [i for i in q if "33333333" in i["text"]], "D28b: shell commands are not parsed")
+# commits: a change to bs_optimizer/ needs a Swarm-Job, Swarm-Role or registered Swarm-Chat trailer
+_env.commit("no trailer", bs_optimizer__u1_md="x\n")
+subprocess.check_call(["git", "-C", R, "commit", "-q", "--allow-empty", "-m", "outside"])
+open(os.path.join(R, "bs_optimizer/u2.md"), "w").write("y\n"); subprocess.check_call(["git", "-C", R, "add", "-A"])
+subprocess.check_call(["git", "-C", R, "commit", "-qm", "chat\n\nSwarm-Chat: 22222222-aaaa-bbbb-cccc-000000000005"])
+open(os.path.join(R, "bs_optimizer/u3.md"), "w").write("z\n"); subprocess.check_call(["git", "-C", R, "add", "-A"])
+subprocess.check_call(["git", "-C", R, "commit", "-qm", "job\n\nSwarm-Job: j1\nSwarm-Role: theory"])
+open(os.path.join(R, "bs_optimizer/u4.md"), "w").write("w\n"); subprocess.check_call(["git", "-C", R, "add", "-A"])
+subprocess.check_call(["git", "-C", R, "commit", "-qm", "stranger\n\nSwarm-Chat: 99999999-0000"])
+S.cycle()
+q = [i for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if i.get("kind") == "d28b" and "commit" in i["text"]]
+subs = [i["text"].rsplit(": ", 1)[1] for i in q]
+T.ok("no trailer" in subs and "stranger" in subs and "chat" not in subs and "job" not in subs, "D28b: commits without a known trailer are owner items; Swarm-Job and a registered Swarm-Chat are not")
+S.cycle()
+T.ok(len([i for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl")) if i.get("kind") == "d28b" and "commit" in i["text"]]) == len(q), "D28b: a commit is flagged once")
 # propose_next (r3 §2d.6)
 clear()
 for r in C.ROLES:

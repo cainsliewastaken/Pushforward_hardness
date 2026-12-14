@@ -113,7 +113,10 @@ T.ok(len([j for j in Q.jobs("active", "pending") if j["source"] == "records:task
 # a record task's draft ending ok moves it to drafted
 dj = [j for j in Q.jobs("active", "pending") if j["source"] == "records:task:TK.m1"][0]
 S.on_end(dj, "ok")
-T.ok(K.load("TK.m1")["state"] == "DRAFTED" and K.load("TK.m1")["contract"] == dj["write"][0], "draft end moves the task to DRAFTED with its contract path")
+T.ok(K.load("TK.m1")["state"] == "PROPOSED", "a draft job's end alone moves nothing: its record does (pipeline.py)")
+os.makedirs(os.path.dirname(os.path.join(R, dj["write"][0])), exist_ok=True); open(os.path.join(R, dj["write"][0]), "w").write("contract\n")
+RR.apply(dj, blk({"task": "TK.m1", "contract": dj["write"][0], "needs_code": False, "runs": []}))
+T.ok(K.load("TK.m1")["state"] == "DRAFTED" and K.load("TK.m1")["contract"] == dj["write"][0], "the draft record moves the task to DRAFTED with its contract path")
 
 # fact records
 fk = Q.make("knowledge", "fact", task="TK", source="after_run:r1@x", fields={"item": "r1", "target": "bs_optimizer/knowledge/", "note": "-"},

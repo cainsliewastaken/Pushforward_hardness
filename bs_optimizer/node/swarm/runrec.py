@@ -48,7 +48,8 @@ CAUSES = ("target", "estimator", "readout", "code", "path")
 PER_STEP = ("target", "estimator", "readout", "code")
 KINDS = ("theory", "experiment")
 TASK_KINDS = ("theory", "experiment", "code")
-RECORD_KINDS = ("score_judgement", "fact", "closed_review", "bench_review")
+RECORD_KINDS = ("score_judgement", "fact", "closed_review", "bench_review", "draft", "revise", "audit", "code", "code_review")
+PIPELINE_KINDS = ("draft", "revise", "audit", "code", "code_review")   # pipeline.py
 LIVE_OR_DONE = ("pending", "running", "done", "failed", "held")
 NEEDS_WORK = ("PROPOSED",)        # states whose next job code can name today (later states: audit records, not built yet)
 BENCH = "bs_optimizer/bench/"
@@ -280,6 +281,9 @@ def validate(job, text):
     rec, bad = parse(text)
     if bad:
         return [bad]
+    if job["kind"] in PIPELINE_KINDS:
+        import pipeline
+        return pipeline.validate(job, rec)
     return VALIDATE[job["kind"]](rec, job)
 
 
@@ -351,6 +355,9 @@ def apply(job, text):
     rec, _ = parse(text)
     rec = dict(rec, job=job["id"], head=job["fields"].get("head"), time=C.iso(), task=job["task"])
     written, opened = [], []
+    if job["kind"] in PIPELINE_KINDS:
+        import pipeline
+        return pipeline.apply(job, rec)
     if job["kind"] == "closed_review":
         return apply_closed(job, rec)
     if job["kind"] == "bench_review":
@@ -524,10 +531,15 @@ def rows(out):
             if "records:closed:%s:%s" % (f.get("item"), cid) not in by_src:
                 out.append(("closed", "REC-closed-%s-%s" % (f.get("item"), cid), "result %s bears on closed item %s" % (f.get("item"), cid),
                             "%s/facts/%s.json" % (REC_DIR, f.get("item"))))
+    import pipeline
+    pipeline.rows(out, by_src)
 
 
 def job_for_debt(did):
-    """The job a REC- debt line becomes: the record's own next job, never a free-text followup.  None for other ids."""
+    """The job a REC- or PIPE- debt line becomes: the record's own next job, never a free-text followup.  None for other ids."""
+    if did.startswith("PIPE-"):
+        import pipeline
+        return pipeline.job_for_debt(did)
     if did.startswith("REC-task-"):
         t = K.load(did[len("REC-task-"):])
         return first_job(t) if t else None

@@ -135,6 +135,7 @@ def write_assignments():
 
 def write_index():
     st = C.read_json(C.p("index_done.json"), {}) or {}
+    indexed = C.read_json(C.p("inbox_indexed.json"), {}) or {}      # file -> {"job", "md5", "time"}: the indexed set (2026-12-13)
     out = set()
     for e in C.read_jsonl(C.p("index_rows.jsonl")):
         if e.get("job") in st:
@@ -148,7 +149,7 @@ def write_index():
         if not _clean("bs_optimizer/%s/inbox/INDEX.md" % m.group(1)):
             continue                      # retried next time; the row is not lost
         txt = open(idx, encoding="utf-8").read() if os.path.exists(idx) else "# %s/inbox INDEX (generated rows)\n\nfile | task | version (md5) | status | cited by\n---|---|---|---|---\n" % m.group(1)
-        if m.group(2) in txt:
+        if f in indexed:
             st[e["job"]] = "already listed"
             continue
         fp = os.path.join(C.repo(), f)
@@ -160,7 +161,9 @@ def write_index():
             fh.write(txt if txt.endswith("\n") else txt + "\n")
             fh.write(row)
         st[e["job"]] = "row"
+        indexed[f] = {"job": e["job"], "md5": md5, "time": C.now()}
         out.add("bs_optimizer/%s/inbox/INDEX.md" % m.group(1))
+    C.write_json(C.p("inbox_indexed.json"), indexed)
     C.write_json(C.p("index_done.json"), st)
     return sorted(out)
 

@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""The task pipeline by fields: draft -> audits -> revise or consolidate -> signed -> code -> code review.
+
+Owner 2026-12-13: "no more string reading, use variables and booleans"; "so convert this" (the audit pipeline, which
+decided pass or block from verdict lines in prose and had no code that queued audits at all).
+
+Every fork in the pipeline ends its reply with one fenced ```record block holding JSON (runrec.parse).  The dispatcher
+checks it field by field, writes it under bs_optimizer/records/pipeline/<task>/, applies the matching tasks.py event,
+and the next job comes from a debt row (rows()), so a step with no job is debt the same cycle.
+
+  draft / revise (author role):
+    {"task": <id>, "contract": "<path written>", "needs_code": true|false, "runs": ["<label>", ...],
+     revise only: "answers": [{"finding": "<role>.<n>", "fixed": "<path>:<line>" | "disputed": "<reason>"}],
+                  "wording_only": true|false}
+    The contract md5 is computed by code from the committed file.  A wording_only revision carries the roles that
+    passed the previous text; any other revision is audited again by every audit role.
+  audit (each audit role):
+    {"task", "contract_md5": <32 hex>, "verdict": "pass"|"block"|"owner_question",
+     "findings": [{"source": "<path>:<line>", "problem", "must": true|false}], "question": <owner_question only>}
+    block needs a must finding, pass has none.  owner_question holds the whole task for the owner (HOLD_OWNER).
+  code (code role): writes held/<task>/code_r<n>/ with an MD5SUMS file; record {"task", "dir": "held/<task>/code_r<n>/"}.
+    The diff md5 is the md5 of that MD5SUMS file, computed by code.
+  code_review (code role, another fork): {"task", "diff_md5", "verdict": "pass"|"fail", "findings": [...]}.
+
+Consolidation and signing are code: when every audit role passed the current md5, the task goes CONSOLIDATED and
+SIGNED in the same step.  Audit roles = the task's needed roles minus its author role and minus code.
+
+Debt rows (each a field condition; the job it becomes is job_for_debt):
+  PIPE-audit-<task>-<role>     DRAFTED/AUDITING, the role has no verdict on the current md5, no audit job for it
+  PIPE-revise-<task>           AUDITED with a block on the current md5, no revise job for it
+  PIPE-code-<task>             SIGNED (or CODE after a failed review) with needs_code, no code job for that round
+  PIPE-review-<task>           CODE with a diff md5, no review of it
+  PIPE-contract-<task>         DRAFTED.. with no contract path (a migrated task): the owner's, never a job
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C  # noqa: E402
+import jobq as Q  # noqa: E402
+import tasks as K  # noqa: E402
+
+KINDS = ("draft", "revise", "audit", "code", "code_review")
+VERDICTS = {"pass": "PASS", "block": "BLOCK", "owner_question": "OWNER QUESTION"}
+LABEL = re.compile(r"^[A-Za-z0-9_.+-]+$")
+MD5 = re.compile(r"^[0-9a-f]{32}$")
+REC_DIR = "bs_optimizer/records/pipeline"
+PIPE_STATES = ("DRAFTED", "AUDITING", "AUDITED", "CONSOLIDATED", "SIGNED", "CODE", "CODE_PASS")
+
+
+def author(t):
+    return {"theory": "theory", "code": "code"}.get(t.get("kind"), "active")
+
+
+def audit_roles(t):
+    a = author(t)
+    return [r for r in t.get("needed", []) if r not in (a, "code")]
+
+
+def file_md5(rel):
+    """md5 of a committed file's bytes, or None.  held/... paths resolve under the held directory."""
+    fp = os.path.join(C.held(), rel[len("held/"):]) if rel.startswith("held/") else os.path.join(C.repo(), rel)
+    try:
+        with open(fp, "rb") as f:
+            return hashlib.md5(f.read()).hexdigest()
+    except OSError:
+        return None
+
+
+def _s(x):
+    return isinstance(x, str) and bool(x.strip())
+
+
+def _findings(rec, w="finding"):
+    import runrec
+    p, fs = [], rec.get("findings", [])
+    if not isinstance(fs, list):
+        return ["findings must be a list"]
+    for i, f in enumerate(fs):
+        if not isinstance(f, dict) or not _s(f.get("problem")) or not isinstance(f.get("must"), bool):
+            p.append("%s %d: problem and must (true/false) are required" % (w, i + 1))
+            continue
+        p += runrec._source(f.get("source"), "%s %d" % (w, i + 1))
+    return p
+
+
+def _musts(rec):
+    return [f for f in rec.get("findings", []) if isinstance(f, dict) and f.get("must")]
+
+
+# ---------------- validation (forms) ----------------
+def validate(job, rec):
+    k, p = job["kind"], []
+    if rec.get("task") != job["task"]:
+        p.append("record task %r is not the job's task %r" % (rec.get("task"), job["task"]))
+    if k in ("draft", "revise"):
+        c = rec.get("contract")
+        if c not in job["write"]:
+            p.append("contract %r is not the job's write target %s" % (c, job["write"]))
+        elif file_md5(c) is None:
+            p.append("contract %s was not written" % c)
+        if not isinstance(rec.get("needs_code"), bool):
+            p.append("needs_code must be true or false")
+        runs = rec.get("runs")
+        if not isinstance(runs, list) or any(not isinstance(x, str) or not LABEL.match(x) for x in runs):
+            p.append("runs must be a list of run labels ([A-Za-z0-9_.+-])")
+        if k == "revise":
+            if not isinstance(rec.get("wording_only"), bool):
+                p.append("wording_only must be true or false")
+            want = set(json.loads(job["fields"].get("musts") or "[]"))
+            ans = rec.get("answers")
+            if not isinstance(ans, list):
+                p.append("answers must be a list")
+                ans = []
+            got = set()
+            for i, a in enumerate(ans):
+                if not isinstance(a, dict) or a.get("finding") not in want:
+                    p.append("answer %d names no must finding of this revision (%s)" % (i + 1, sorted(want)))
+                    continue
+                if not (_s(a.get("fixed")) or _s(a.get("disputed"))):
+                    p.append("answer %d: fixed (<path>:<line>) or disputed (<reason>)" % (i + 1))
+                got.add(a["finding"])
+            if want - got:
+                p.append("must findings with no answer: %s" % sorted(want - got))
+    elif k == "audit":
+        if rec.get("contract_md5") != job["fields"].get("md5"):
+            p.append("contract_md5 %r is not the job's %s" % (rec.get("contract_md5"), job["fields"].get("md5")))
+        if rec.get("verdict") not in VERDICTS:
+            p.append("verdict must be pass, block or owner_question")
+        p += _findings(rec)
+        if rec.get("verdict") == "block" and not _musts(rec):
+            p.append("a block names at least one must finding")
+        if rec.get("verdict") == "pass" and _musts(rec):
+            p.append("a pass has no must finding")
+        if rec.get("verdict") == "owner_question" and not _s(rec.get("question")):
+            p.append("owner_question needs the question, with its context")
+    elif k == "code":
+        d = rec.get("dir")
+        if d not in job["write"] or file_md5(str(d).rstrip("/") + "/MD5SUMS") is None:
+            p.append("dir %r is not the job's code directory or has no MD5SUMS" % d)
+    elif k == "code_review":
+        if rec.get("diff_md5") != job["fields"].get("md5"):
+            p.append("diff_md5 %r is not the job's %s" % (rec.get("diff_md5"), job["fields"].get("md5")))
+        if rec.get("verdict") not in ("pass", "fail"):
+            p.append("verdict must be pass or fail")
+        p += _findings(rec)
+        if rec.get("verdict") == "fail" and not _musts(rec):
+            p.append("a fail names at least one must finding")
+        if rec.get("verdict") == "pass" and _musts(rec):
+            p.append("a pass has no must finding")
+    return p
+
+
+# ---------------- applying records ----------------
+def _rel(t, name):
+    return "%s/%s/%s.json" % (REC_DIR, re.sub(r"[^A-Za-z0-9.+-]", "-", t["id"]), name)
+
+
+def _ev(e, **kw):
+    kw.update(ev=e, time=C.now())
+    return kw
+
+
+def _contract(t, rec, job):
+    """A new contract text: md5 by code, then the contract event (voids audits not carried)."""
+    md5 = file_md5(rec["contract"])
+    prev = t.get("md5")
+    t.update(contract=rec["contract"], plan=list(rec["runs"]))
+    if rec["needs_code"] and not t.get("code"):
+        t["code"] = True
+        if "code" not in t["needed"]:
+            t["needed"].append("code")
+    carried = []
+    if job["kind"] == "revise" and rec.get("wording_only") and prev:
+        carried = [r for r in audit_roles(t) if t["passed"].get(r) == prev]
+        t.setdefault("carry_pending", {})[md5] = carried
+    K.apply(t, _ev("contract", md5=md5, src=job["id"]))
+    t["next"] = "audits of %s (md5 %s)%s" % (rec["contract"], md5[:8], "; carried %s" % carried if carried else "")
+    _consolidate(t, job)
+
+
+def _consolidate(t, job):
+    """Consolidation and signing by code: every audit role passed the current md5 and none blocks."""
+    if t["state"] not in ("DRAFTED", "AUDITING", "AUDITED") or not t.get("md5"):
+        return
+    roles = audit_roles(t)
+    if not all(t["passed"].get(r) == t["md5"] for r in roles) or t.get("block"):
+        return
+    if t["state"] == "DRAFTED":
+        K._to(t, "AUDITING", _ev("carried", src=job["id"]), "every audit role carried")
+    t["passed"]["active"] = t["md5"]
+    for r in ("active",):
+        t["verdicts"].setdefault(r, "PASS")
+    K._to(t, "CONSOLIDATED", _ev("consolidate", src=job["id"]), "every audit role (%s) passed %s" % (",".join(roles), t["md5"][:8]))
+    K.apply(t, _ev("signed", src=job["id"]))
+    t["next"] = "code round" if t.get("code") else "runs %s" % (t.get("plan") or "(none named)")
+
+
+def apply(job, rec):
+    """Apply a valid pipeline record to its task.  Returns the repo paths written."""
+    t = K.load(job["task"])
+    if not t:
+        C.alarm("pipeline", "record of job %s names task %s, which is not in the store" % (job["id"], job["task"]))
+        return []
+    k = job["kind"]
+    try:
+        if k in ("draft", "revise"):
+            if t["state"] == "PROPOSED":
+                K._to(t, "DRAFTED", _ev("drafted", src=job["id"]), "draft job %s" % job["id"])
+            _contract(t, rec, job)
+            name = "%s_%s" % (k, t["md5"][:8])
+        elif k == "audit":
+            role = job["role"]
+            K.apply(t, _ev("audit", role=role, verdict=VERDICTS[rec["verdict"]], md5=rec["contract_md5"], src=job["id"]))
+            t.setdefault("findings", {})[role] = [dict(f, id="%s.%d" % (role, i + 1)) for i, f in enumerate(rec.get("findings", []))]
+            if rec["verdict"] == "owner_question":
+                t["owner_question"] = {"role": role, "question": rec["question"], "md5": rec["contract_md5"]}
+            roles = audit_roles(t)
+            if t["state"] == "AUDITING" and all(r in t["verdicts"] for r in roles) and t.get("block"):
+                K._to(t, "AUDITED", _ev("audits_in", src=job["id"]), "BLOCK: revise job owed")
+            _consolidate(t, job)
+            name = "audit_%s_%s" % (role, rec["contract_md5"][:8])
+        elif k == "code":
+            dm = file_md5(rec["dir"].rstrip("/") + "/MD5SUMS")
+            t["code_dir"] = rec["dir"]
+            K.apply(t, _ev("code", diff_md5=dm, src=job["id"]))
+            t["next"] = "code review of %s (%s)" % (rec["dir"], dm[:8])
+            name = "code_%s" % dm[:8]
+        elif k == "code_review":
+            if rec["verdict"] == "pass":
+                K.apply(t, _ev("code_pass", diff_md5=rec["diff_md5"], src=job["id"]))
+                t["next"] = "install of %s" % t.get("code_dir")
+            else:
+                t["code_findings"] = [dict(f, id="code.%d" % (i + 1)) for i, f in enumerate(rec.get("findings", []))]
+                t["code_failed"] = rec["diff_md5"]
+                t["next"] = "code round answering the review of %s" % rec["diff_md5"][:8]
+            name = "review_%s" % rec["diff_md5"][:8]
+        else:
+            return []
+    except K.Illegal as e:
+        K.save(t)
+        C.alarm("pipeline", "task %s: %s record refused by the state machine: %s" % (t["id"], k, e))
+        return []
+    K.save(t)
+    import runrec
+    return [runrec._write(_rel(t, name), dict(rec, job=job["id"], role=job["role"], time=C.iso()))]
+
+
+# ---------------- jobs ----------------
+def _note(t, role):
+    return "bs_optimizer/active/gates/notes/%s_%s.md" % (t["id"], role)
+
+
+def audit_job(t, role):
+    return Q.make(role, "audit", task=t["id"], source="records:audit:%s:%s:%s" % (t["id"], role, t["md5"]),
+                  fields={"target": t["contract"], "md5": t["md5"], "note": _note(t, role)}, write=[_note(t, role)])
+
+
+def revise_job(t):
+    musts = [f for r in audit_roles(t) for f in (t.get("findings") or {}).get(r, []) if f.get("must")]
+    block = "; ".join("%s %s: %s" % (f["id"], f["source"], f["problem"]) for f in musts)
+    return Q.make(author(t), "revise", task=t["id"], source="records:revise:%s:%s" % (t["id"], t["md5"]),
+                  fields={"target": t["contract"], "md5": t["md5"], "block": block[:3000],
+                          "musts": json.dumps(sorted(f["id"] for f in musts))}, write=[t["contract"]])
+
+
+def code_round(t):
+    return 1 + sum(1 for h in t.get("history", []) if h.get("ev") == "code")
+
+
+def code_job(t):
+    n = code_round(t)
+    d = "held/%s/code_r%02d/" % (t["id"], n)
+    fix = "; ".join("%s %s: %s" % (f["id"], f["source"], f["problem"]) for f in t.get("code_findings", []) if f.get("must")) \
+        if t.get("code_failed") else ""
+    return Q.make("code", "code", task=t["id"], source="records:code:%s:%s:r%d" % (t["id"], t["md5"], n),
+                  fields={"target": d, "dir_abs": os.path.join(C.held(), d[len("held/"):]), "contract": t["contract"],
+                          "fix": fix[:3000] or "-"}, write=[d])
+
+
+def review_job(t):
+    return Q.make("code", "code_review", task=t["id"], source="records:review:%s:%s" % (t["id"], t["diff_md5"]),
+                  fields={"target": t["code_dir"], "md5": t["diff_md5"], "note": _note(t, "code")}, write=[_note(t, "code")])
+
+
+def rows(out, by_src):
+    for t in _tasks():
+        st, tid = t.get("state"), t["id"]
+        if st not in PIPE_STATES or t.get("blocked_on"):
+            continue
+        if not t.get("contract") or not t.get("md5"):
+            if st in ("DRAFTED", "AUDITING", "AUDITED"):
+                out.append(("coordinator", "PIPE-contract-%s" % tid, "task %s is %s with no contract path or md5 in its "
+                            "record: name the contract file" % (tid, st), "SW/tasks/%s.json" % tid))
+            continue
+        if st in ("DRAFTED", "AUDITING"):
+            for r in audit_roles(t):
+                if t["passed"].get(r) != t["md5"] and r not in t["verdicts"] and \
+                        "records:audit:%s:%s:%s" % (tid, r, t["md5"]) not in by_src:
+                    out.append((r, "PIPE-audit-%s-%s" % (tid, r), "task %s: no %s audit of md5 %s" % (tid, r, t["md5"][:8]),
+                                t["contract"]))
+        if st == "AUDITED" and t.get("block") and "records:revise:%s:%s" % (tid, t["md5"]) not in by_src:
+            out.append((author(t), "PIPE-revise-%s" % tid, "task %s: blocked audits of %s and no revise job" % (tid, t["md5"][:8]),
+                        t["contract"]))
+        if t.get("code") and (st == "SIGNED" or (st == "CODE" and t.get("code_failed") == t.get("diff_md5"))) and \
+                "records:code:%s:%s:r%d" % (tid, t["md5"], code_round(t)) not in by_src:
+            out.append(("code", "PIPE-code-%s" % tid, "task %s: %s and no code job" %
+                        (tid, "signed" if st == "SIGNED" else "code review failed"), t["contract"]))
+        if st == "CODE" and t.get("diff_md5") and t.get("code_dir") and t.get("code_failed") != t["diff_md5"] and \
+                "records:review:%s:%s" % (tid, t["diff_md5"]) not in by_src:
+            out.append(("code", "PIPE-review-%s" % tid, "task %s: code %s has no review" % (tid, t["diff_md5"][:8]), t["code_dir"]))
+
+
+def job_for_debt(did):
+    m = re.match(r"^PIPE-(audit|revise|code|review)-(.+)$", did)
+    if not m:
+        return None
+    k, rest = m.groups()
+    if k == "audit":
+        tid, _, role = rest.rpartition("-")
+        t = K.load(tid)
+        return audit_job(t, role) if t and t.get("md5") else None
+    t = K.load(rest)
+    if not t:
+        return None
+    return {"revise": revise_job, "code": code_job, "review": review_job}[k](t)
+
+
+def _tasks():
+    import runrec
+    return runrec.all_tasks()

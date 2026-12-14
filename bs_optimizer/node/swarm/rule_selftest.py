@@ -378,9 +378,10 @@ def p_d28b():
     pd = os.path.join(C.projects(), "-r")
     os.makedirs(pd, exist_ok=True)
     open(os.path.join(pd, "99999999-0000-0000-0000-000000000000.jsonl"), "w").write(json.dumps(
-        {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write", "input": {"file_path": "/x/bs_optimizer/a.md"}}]}}) + "\n")
+        {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write", "input": {"file_path": os.path.join(C.bso(), "a.md")}}]}}) + "\n")
     S.src_unregistered(S.state(), {})
-    return os.path.exists(C.p("debt_d28b.txt")), "an unregistered chat writing swarm paths is D28b"
+    q = C.read_jsonl(C.p("owner", "QUEUE.jsonl"))
+    return any(i.get("kind") == "d28b" for i in q), "an unregistered chat writing swarm paths is an owner item (field check)"
 
 
 def p_debt_callers():

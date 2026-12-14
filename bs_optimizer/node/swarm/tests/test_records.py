@@ -39,6 +39,9 @@ T.ok(RC.write_index() == ["bs_optimizer/active/inbox/INDEX.md"], "INDEX row writ
 txt = open(os.path.join(R, "bs_optimizer/active/inbox/INDEX.md")).read()
 T.ok("2026-12-04_1200_x_BGK-req.md | BGK |" in txt and "request / for BGK" in txt, "INDEX row structure by code, '|' escaped")
 T.ok(RC.write_index() == [], "INDEX row not repeated")
+T.ok("bs_optimizer/active/inbox/2026-12-04_1200_x_BGK-req.md" in C.read_json(C.p("inbox_indexed.json"), {}), "the row is recorded in the indexed set")
+C.append_jsonl(C.p("index_rows.jsonl"), {"role": "active", "file": "bs_optimizer/active/inbox/2026-12-04_1200_x_BGK-req.md", "desc": "again", "job": "j-ir2"})
+T.ok(RC.write_index() == [], "a second row for an indexed file is not written (field check)")
 # dirty generated record (another chat's edit) is not written over
 _env.commit("rows")
 open(os.path.join(R, "bs_optimizer/STATUS.json"), "a").write(" ")
