@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u3.u1",
+ "diff_md5": "6bc1cce95011217bb916d78e533dfc0e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "held/q1.r1.u3.u1/code_r01/q1r1u3u1_align.py:404",
+   "problem": "The halt on Delta(C^2) <= 0 is not named in the contract, whose 'anything else' end state is (c). It cannot fire once Verification 3 passes, because the four saved gaps are positive.",
+   "must": false
+  },
+  {
+   "source": "held/q1.r1.u3.u1/code_r01/q1r1u3u1_align.py:196",
+   "problem": "If some two-set product <x^E1, x^E2> is <= 0, the records A_x and R_x leave that t out of the denominator while a1 and a2 keep it. These are records only, and X_missing counts the cases.",
+   "must": false
+  }
+ ],
+ "job": "20261214-121918_q1.r1.u3.u1_code_review_7295",
+ "head": "50895f22",
+ "time": "2026-12-14T12:24:53",
+ "role": "code"
+}
