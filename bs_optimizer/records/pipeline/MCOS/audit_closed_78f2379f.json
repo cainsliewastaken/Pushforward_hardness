@@ -1,0 +1,41 @@
+{
+ "task": "MCOS",
+ "contract_md5": "78f2379f771493a24b1d2fd4dc3eb61a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:19",
+   "problem": "M1 (R-H5): the R-H0b answer gives only the cosine as measured. knowledge/facts/DF21.md holds, at theta_150 of published SOAP (rate 0.025) on the same D (1024, seed 31001, TF32 off), |g_D| = 0.1572, pre-reading memory |m-| = 0.07717, cos(m-, g_D) = -0.1229 and a half-split noise reading of g_D. DF21 is in no Lookups line. Fix: cite it, say how m- differs from the contract's m and what MCOS adds, and use |g_D| as a second check at k = 150.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:64",
+   "problem": "M2 (R-H5): neither option of the DECISION is traced to its records. Not named: on-hold OH2 and OH3 (transport on SOAP's averaged gradient) and OH5 (measured gain in place of fixed beta1); DF6 and DF9 (transport and gain readings on SOAP's memory at theta_150 and theta_500); approved and queued D6 rev 4.8, which tests transport over SOAP's carried m on 64 batches; S5COMMON readout rev 1.4 (D6-a, D6-b). None gives the noise/old-gradient split. Fix: name them, say MCOS reads an energy share and not a loss, and say what each outcome changes beside D6.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:26",
+   "problem": "W1: soap_parts (bench/d3_scale.py L327-L350) returns m without the bias correction; d3_scale.py L578 applies 1/(1 - 0.9^t). The code must take that line too.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:47",
+   "problem": "W2: no rule for Q <= 0 (c^2/S above |m|^2); a negative rho would read 'old gradients'. Count such a state as unresolved.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:20",
+   "problem": "W3: D4's planned x_groups_k150 and k500 (8 group means of the same D; ASSETS row for rev 2.6, current contract rev 2.7) are not named. Say whether MCOS's 32 D groups serve both.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:3",
+   "problem": "W4: active/inbox/2026-12-13_2345_active_R20-contract.md is byte-identical to the audited file and the FOLLOW-UP line points to that copy. Active to keep one of record.",
+   "must": false
+  }
+ ],
+ "job": "20261213-235657_MCOS_audit_e55b",
+ "head": "491832e",
+ "time": "2026-12-14T00:00:15",
+ "role": "closed"
+}
