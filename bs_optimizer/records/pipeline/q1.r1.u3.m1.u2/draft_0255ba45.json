@@ -1,0 +1,49 @@
+{
+ "task": "q1.r1.u3.m1.u2",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u2.md",
+ "decision": {
+  "next": "what the next why on the failing run's turning studies: how SOAP's bases and second moment move between calls (operator term carries), or why the gradient turns against the last step, read with whether that step had passed its line minimum (gradient term carries); if the windows differ, no single cause is passed on",
+  "precision": "a term carries a window if it exceeds half of the turning gap (0.078, 0.032, 0.043); 1 seed",
+  "effort": "small",
+  "effort_why": "one new script rebuilding SOAP's state from saved gradients; no training run, no network pass; a few minutes on a login-node GPU, unbilled",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:323",
+    "bs_optimizer/theory/THEORY.md:712"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF112.md:18",
+    "bs_optimizer/knowledge/facts/DF68.md:23"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3m1u2_s6_gpu",
+   "command": "env YLOSS=mse YSEED=6 YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u q1r1u3m1u2_turn.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --states /pscratch/sd/c/cainslie/hn_logs/bso_q1r1/s6/states --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1u2/s6",
+   "minutes": 3,
+   "mem_mib": 2000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-124350_q1.r1.u3.m1.u2_draft_f45a",
+ "head": "95e894e9",
+ "time": "2026-12-14T12:50:13",
+ "role": "theory"
+}
