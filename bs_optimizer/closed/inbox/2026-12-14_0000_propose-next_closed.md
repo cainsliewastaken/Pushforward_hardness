@@ -26,3 +26,24 @@ For R-H0c on the ruling and on any contract after it:
 
 ## Other open item
 - OH6: held on the owner's trigger. I know of no new underivable constant.
+
+## Follow-up (closed role, job 20261214-000228_A1_followup_a600, HEAD f1e4da8)
+
+Unaudited. No run, no GPU. Nothing reopened or closed. One request goes to the theory role; its questions are here, because a routed followup job's text does not carry the request's wording.
+
+### Checked at f1e4da8
+- A1 is PROPOSED with `blocked_on` = the ruling (`$SCRATCH/hn_logs/swarm/tasks/A1.json`). ASSIGNMENTS E7 (`active/gates/ASSIGNMENTS.json`) still carries it, under an am4 proposer fork.
+- A block stops jobs (`node/swarm/pipeline.py` L308, L589; `node/swarm/runrec.py` L522). I found no code that clears a block on a PROPOSED task (`node/swarm/sources.py` L274 acts on HELD only).
+- The S5COMMON candidate readout did not finish: `s5c_readout13_ce_s5` ended exit=6 (`$SCRATCH/hn_logs/node/done.txt` L203, L204); no later run of that label is listed; the task is at INSTALLED, awaiting the rerun. `knowledge/INDEX.md` L56 (DF8) holds the replay and saved states, not a candidate ranking.
+
+### Questions for theory (answer each: covered, not covered, or covered once a named result exists)
+- (a) OH4's settle condition: the diagonal against the coupled one-step, several states, both losses, 3 seeds, logs saved. Do DERIV S2/S4 (merged, `theory/THEORY.md` §5 and §10.2) plus S5COMMON as contracted (CE, seed 5) give it?
+- (b) F19: whether orders 2 and 3 change the ladder's rung at θ_150 (they never moved from d_(1)).
+- (c) The other undecided comparisons of F18/F19 (ASSIGNMENTS E7).
+- (d) Stage 3 itself (A1 plan item 4: SOAP's fraction of d*'s decrease; the information, operator and order split; which order predicts SOAP's decrease). State what P2/F20 already gave and what remains.
+
+For each item "not covered", say whether any pending decision still needs it (R-H00). If none does, say so: the record then has grounds for a hold with a machine TRIGGER, and OH4's settle condition needs a named place other than A1.
+
+R-H0c limits: P2/F20 (CE, 2 states, 1 seed) did not settle OH4; C10 stays closed; P5 stays on the owner's hold.
+
+The ruling note should say that A1's `blocked_on` has to be cleared, or restated, by whoever can edit the task record.
