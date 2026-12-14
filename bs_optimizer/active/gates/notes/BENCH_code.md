@@ -417,3 +417,23 @@ QUOTE: bs_optimizer/theory/inbox/RUN.u1.md | - C3: every coefficient finite; `ls
 3. run_runu1.sh L19: GATE is not required by the wrapper; a hand launch with a repro log would run without the field gate. run_task.py launches are gated.
 
 CODE: PASS
+
+## Range 069a4600f6ad..2e92ddc4343c, code expert fork, job 20261214-054257_NONE_bench_review_7910
+Diff md5 139d462d33f583f42da1fa17b9e48940 (recomputed, matches). One commit, 02761ead: BENCH.f4 code_r01 installed, bench/e9ru1_mem.py line 33 only, PINS["d1_scale.py"] ac3bb8cf -> 850e0f11. The installed file is efa25aa2, the md5 reviewed in BENCH.f4_code.md (diff 62a30040). This closes must finding 1 of range 763ab69d9f45..23113852c443.
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH.f4.md | - **Stop condition:** the installed e9ru1_mem.py pins d1_scale.py at 850e0f11951bdf1ad85d67ac25e2d13d and E9R.u1's gate is open for that file.
+QUOTE: bs_optimizer/bench/e9ru1_mem.py | PINS = {"e9r_rounds.py": "36cef7cb9dc64849226f6f9b4e9ee940", "d1_scale.py": "850e0f11951bdf1ad85d67ac25e2d13d"}
+
+### Checked
+- On disk: bench/d1_scale.py is 850e0f11 and bench/e9r_rounds.py 36cef7cb, both equal to their pins. Contract theory/inbox/E9R.u1.md is 7b152119, the md5 the script names.
+- Run here (login13, CPU, 4 threads, --smoke, output to a temp folder since removed, not a result), at HEAD 2e92ddc4: exit 0, SMOKE_E9RU1 OK, 196 s. Both extracts, the soap.py md5 and the saved-state md5s passed; V2, V4, V5 did not halt. No GPU; --smoke reads no saved-state value (V1, V3 are real-mode only).
+- Refusals before any write: order unchanged; the env, existing --out and device refusals precede makedirs (L54-73).
+- Non-finite values: unchanged. V1 requires isfinite, V2-V5 use `not x <= limit`, and s and every factor must be finite and > 0 (L472) before any end state.
+- State: e9ru1_mem has not run (no bso_E9Ru1 folder). E9R.u1's record still holds e9ru1_mem.py b788ab5c and a run_requires hold on the label until its re-sign review passes; that is BENCH.f4's step (b), not part of this diff.
+
+### Findings (none a must; both older than this range)
+1. bench/e9ru1_mem.py:73: makedirs(--out) precedes the module and input pin checks (L130, L120, L400), so a pin halt uses up the one-shot output folder.
+2. bench/e9r_rounds.py:31 still pins d1_scale.py at ac3bb8cf; E9R is DONE, a rerun would halt.
+
+CODE: PASS
