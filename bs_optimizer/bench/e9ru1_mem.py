@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 BENCH = os.environ.get("YBENCH", HERE)                      # staged copy: the bench modules (in the repo HERE is bench)
 CONTRACT = "theory/inbox/E9R.u1.md 7b1521196bc33240d55b27c57a2fd072"
 LABEL = "1 seed (5), CE, two states, single problem (synthetic teacher-sequence bench), preliminary"
-PINS = {"e9r_rounds.py": "36cef7cb9dc64849226f6f9b4e9ee940", "d1_scale.py": "ac3bb8cf6418ce6e54a7c594b70a87ba"}
+PINS = {"e9r_rounds.py": "36cef7cb9dc64849226f6f9b4e9ee940", "d1_scale.py": "850e0f11951bdf1ad85d67ac25e2d13d"}
 SOAP_DIR_REL = "swin_long24/code/optimizer/bench/third_party/soap"
 SOAP_MD5 = "d90c23e2042f506e7f6919e286a5982f"
 MUON_STATE0_MD5 = "e39cac94d13b22f4faaa24ce9c048b90"        # D1's run at k = 0 (not in d1_scale.MUON_STATES)
