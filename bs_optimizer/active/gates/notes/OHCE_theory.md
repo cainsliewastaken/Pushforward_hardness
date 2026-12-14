@@ -239,3 +239,7 @@ FOLLOW-UP: FU-1562099c2c -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 ## Follow-up for FU-c4415e6e80 (theory expert fork, job 20261213-160440_OHCE_followup_695a)
 The "owed" item at L227 is the test the CHARTER rule "debt_check: tests and outcomes owed" requires for the WHY-OPEN lines of ohce_readout_k100_sign and ohce_readout_k100_resolved: the prior m⁻ each arm carries, read at arm 2's own saved CE states k=60, 100. L227 named BGPRIOR rev 3. INDEX.md now marks revs 1–4 superseded, and the test continues in the live BGPRIOR contract, rev 5 (md5 896046e1ec3ecc36336000035d96a369), which has its own INDEX row.
 FOLLOW-UP: FU-c4415e6e80 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up for FU-80c641a4bc (theory expert fork, job 20261213-182351_OHCE_followup_3677)
+The hit is the prose of the follow-up section for FU-1562099c2c, which quotes the estimator item's wording. The two readings it names (arm 2's own carried prior; the ppool arm's prior at the late CE state) are read by the live BGPRIOR contract, rev 5 (INDEX.md L227).
+FOLLOW-UP: FU-80c641a4bc -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
