@@ -32,7 +32,7 @@ Active: Tb (R8's step-level part; its k = 300 and MSE full-size states have not 
    Φ₁(d_μ + s d_a) − Φ₁(d_μ) = −s (a_a − c_μa) + ½ s² c_aa,
    so the order-1 best multiplier given the Muon part is s*_{a|μ} = (a_a − c_μa)/c_aa = s*_GN(d_a) − c_μa/c_aa. At one step the whole of the lr_M × aux interaction that R11 names is the term c_μa (and the same with the roles exchanged for lr_M). Tb.u1 prints a_a, c_μa and c_aa at states 150 and 500 of both losses, so s*_{a|μ} follows from its output by arithmetic. **No further run is asked.** When tbu1_mse and tbu1_ce are scored, s*_{a|μ} is computed beside s*_GN(d_a) and recorded in their facts.
 3. **[arithmetic of DF70's point values, 1 seed, preliminary]** dec(d) − dec(d_μ) on F is −2.817e-2 at state 150 and −5.366e-4 at state 500: at s = 1, adding d_a to d_μ raised the F loss at both states. No SE of this difference is recorded, and at state 500 neither term's difference is shown resolved. It says nothing about other aux rates' end losses: a different rate gives different states from step 1 on.
-4. **Not covered, and not derivable here:** why the 600-step end loss depends on the aux rate. No statement of the theory reaches it (BEST_STEP §8), and one-step decreases have not predicted end-loss effects on this bench (F17, `knowledge/INDEX.md` L31; SOAP, 3 seeds, preliminary). A run at the tuned pair's states therefore cannot decide it, and none is proposed.
+4. **Not covered, and not derivable here:** why the 600-step end loss depends on the aux rate. No statement of the theory reaches it (BEST_STEP §8), and by item 3's last sentence a reading at the tuned pair's states says nothing about other aux rates' end losses. A run at those states therefore cannot decide it, and none is proposed.
 
 ## Reading rule and revive triggers
 R8's end-loss part and R11's rest stay **requested** (not closed, not answered). A task is opened for them when any of these holds:
@@ -45,4 +45,4 @@ None holds at HEAD 2684b2b. The one-step aux multiplier (item 2) is a readout, n
 This note is signed; Tb.u4 closes as a deferral with T1–T3; the Tb.u1 scorer adds s*_{a|μ} (item 2) to the two facts.
 
 ## Lookups
-Theory relied on: Theorem 2.3, Theorem 2.4; the identity of item 2 is proved by expanding Φ₁. Facts: MF3, DF70; F17. Tried before: Tb, Tb.u1; R9/R11 answers. Movement: a repeat of R8/R11, recorded as a deferral; no stuck loop (no new attempt is made).
+Theory relied on: Theorem 2.3, Theorem 2.4; the identity of item 2 is proved by expanding Φ₁. Facts: MF3, DF70. Tried before: Tb, Tb.u1; R9/R11 answers. Movement: a repeat of R8/R11, recorded as a deferral; no stuck loop (no new attempt is made).
