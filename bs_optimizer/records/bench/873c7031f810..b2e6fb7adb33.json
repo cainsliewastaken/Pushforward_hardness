@@ -1,0 +1,30 @@
+{
+ "range": "873c7031f810..b2e6fb7adb33",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/q1r1u2u2_mr.py:331",
+   "problem": "State and vector md5s are checked only in python after the output folder exists (the wrapper pins results.json, not these); a mismatch ends in exit 8 with a non-empty folder that the same RUN line then refuses. No result is read.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_q1r1u2u2.sh:30",
+   "problem": "The contract under theory/inbox/ enters only the provenance md5 list; a move by a theory merge during the run ends it with PROVENANCE CHANGED (exit 5) and no OK marker.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/q1r1u2u2_mr.py:262",
+   "problem": "classify() returns a class 'stopped' that the contract's reading rule does not name; it counts as unsolved, and a fact that meets it should say so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_q1r1u2u2.sh:37",
+   "problem": "The 75 min limit leaves about 9 min over the stated worst case on an unshared GPU; a timeout leaves partial results and a non-empty folder that the same RUN line refuses.",
+   "must": false
+  }
+ ],
+ "job": "20261214-114335_NONE_bench_review_5bd7",
+ "head": "b2e6fb7a",
+ "time": "2026-12-14T11:47:32",
+ "task": "NONE"
+}
