@@ -40,3 +40,36 @@ QUOTE: bs_optimizer/theory/inbox/LSORD.u3.u1.md | **Not resolved**: seed variati
 R-H0b: PARTLY_MEASURED
 ROW: FAIL
 VERDICT: BLOCK (K1)
+
+# LSORD.u3.u1: knowledge audit, revised contract (knowledge role, dispatcher fork, job 20261214-112528_LSORD.u3.u1_audit_e080, 2026-12-14)
+CONTRACT: bs_optimizer/theory/inbox/LSORD.u3.u1.md md5 6947d8649b2248171ff4ab00a0942cf3 (verified)
+HEAD: b75f25be
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: order 2 is named a truncation of the scale rule; neither arm is called the best step.
+L191 (not proved): "Anything about more than one step or about the final loss." Obeyed: every several-step reading is stated as a measurement, and no order rule is revised from it.
+
+## First item, R-H0b: PARTLY_MEASURED
+The diff from md5 501a79f6 (96b981d1 to e9cdd015) adds the `## Lookups` section and changes one THEORY.md line number; no reading, number or decision changes. INDEX rows since that audit's HEAD (to DF101) hold no several-step or end-loss CE comparison of line-scale orders. DF50 holds the end values; the seed-spread SE, the along-run counts and the two further differences between the arms are new readings of the same saved output. Nothing is rerun and no product is remade. The numbers checked in the first section carry.
+
+## Earlier findings
+K1: met. The `## Lookups` section gives the theory relied on, facts with labels (DF49, DF50, DF95, DF69, DF54; all preliminary; DF54 re-implementation era, pi1), the reused assets (ASSETS rows L29 and L135, bench/oh1.py), what is produced (no fact id, no asset), tried before (OH1, LSORD.u1, RUN.u5, LSORD.u2, LSORD.u3, DF54's grid) and movement history.
+N1: met (seed 5 at 5b3ebbe, the file the same at both commits).
+N2: stays with the knowledge role at the DF50 addition: the ASSETS rows of these folders list summary tables only; add the per-arm json (`hl`, `diag`).
+
+## Row
+R-H0b+: PASS. No estimate of a measured quantity enters a decision.
+R-H2: PASS. No estimate is stated as a theory quantity; the jvp and line models are labelled.
+R-H11: PASS. 3 seeds, one run per cell, labelled preliminary and post hoc.
+R-H12: PASS. Run folders and both code commits are named.
+R-H14: PASS. Opened from DF95 difference 1; no move back.
+R-H15: PASS. No new difference between optimizers; the CE order difference between our arms stays on hold with what would settle it, and R23 stays in knowledge/SUMMARY.md.
+R-S1: PASS. R-S2: PASS. "Not resolved" is stated with "a zero effect is not shown".
+R-H0p on this row (whole contract): PASS. No order is called the best step, no reference is a bar, no cap is removed.
+
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.u1.md | Facts used, all preliminary: DF49 (MSE, seeds 5, 6, 7)
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.u1.md | R-H0b products: reused:
+QUOTE: bs_optimizer/theory/inbox/LSORD.u3.u1.md | **Not resolved**: seed variation alone is not excluded, and a zero effect is not shown
+R-H0b: PARTLY_MEASURED
+ROW: PASS
+VERDICT: PASS
