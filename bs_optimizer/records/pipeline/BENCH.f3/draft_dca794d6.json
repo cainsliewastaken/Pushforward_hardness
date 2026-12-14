@@ -1,0 +1,37 @@
+{
+ "task": "BENCH.f3",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_BENCH.f3.md",
+ "decision": {
+  "next": "Whether e6s_ce can be launched with its current spec, and whether a later spec with VAR= words before runq.sh is refused before its label is used up",
+  "precision": "Exact: a command is opened or refused",
+  "effort": "small",
+  "effort_why": "One condition in gate_check.py, the same one in the record check, and tests; no GPU and no run",
+  "at": 4
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/active/gates/notes/E6S_code.md:49",
+    "bs_optimizer/records/pipeline/E6S/revise_ed29e98c.json:37"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "job": "20261214-032833_BENCH.f3_draft_c78a",
+ "head": "372daf5",
+ "time": "2026-12-14T03:31:42",
+ "role": "code"
+}
