@@ -1,0 +1,56 @@
+{
+ "task": "q1.r1.u3",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u3.md",
+ "decision": {
+  "next": "Which cause the next why on q1.r1's failing-minus-fine difference studies: the failing run's weight movement, the null directions' response or alignment, cancellation among its past gradients, or the past share of m; if none carries at all three calls, the difference stays open and no single cause is passed to q1.r1.u1 or q1.r1.m1",
+  "precision": "the gap ln(s_fail/s_fine) at calls 22, 52, 97 split exactly into five log ratios; a factor carries if it exceeds half the gap (chosen criterion); 1 seed closes nothing beyond what the contract logs",
+  "effort": "small",
+  "effort_why": "one new script: two 97-call replays of the tiny bench with the existing loop, gate and projector, no CG",
+  "at": 4
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 11,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:205",
+    "bs_optimizer/theory/inbox/E9R.u1.md:29"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF68.md:14"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3_smoke_cpu",
+   "command": "env YLOSS=mse YSEED=6 YDEV=cpu CUDA_VISIBLE_DEVICES= shifter --image=nersc/pytorch:26.01.01 python -u q1r1u3_mem.py --smoke --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/smoke",
+   "minutes": 10,
+   "mem_mib": 4000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1u3_s6_gpu",
+   "command": "env YLOSS=mse YSEED=6 YDEV=cuda shifter --image=nersc/pytorch:26.01.01 --module=gpu python -u q1r1u3_mem.py --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6",
+   "minutes": 10,
+   "mem_mib": 4000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-030445_q1.r1.u3_draft_26dc",
+ "head": "78eca5e",
+ "time": "2026-12-14T03:11:07",
+ "role": "theory"
+}
