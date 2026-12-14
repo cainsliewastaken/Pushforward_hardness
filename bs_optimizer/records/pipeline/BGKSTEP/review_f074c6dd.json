@@ -1,0 +1,26 @@
+{
+ "task": "BGKSTEP",
+ "diff_md5": "f074c6dd83a044c485bd8fb6d1a63644",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/BGKSTEP/code_r11/bgk_run.py:404",
+   "problem": "At the const arm A1 the SCALE CHECK forms u from m- + w nu, while oh1.py (L498-L503, L567) forms the taken u from mh = ea/(1-b1^t). The memories differ by about 1.2e-7 to 1.6e-7 relative, and with TF32 on (GPU default here) project_back amplifies this to about 1e-5 (CPU emulation 4.3e-5 to 4.6e-5; BGPRIOR's CPU estimate 1.3e-5 to 3.5e-5; no GPU reading; CPU smoke without TF32 reads 2.87e-7). The 1e-6 check would stop bgkstep_mse_a12 after A1's 100 steps, and bgkstep_ce_run likewise. Fix (code only): form mh in oh1's order from copies and use u_of(mh) for A1's SCALE CHECK.",
+   "must": true
+  },
+  {
+   "source": "held/BGKSTEP/code_r11/bgk_read.py:84",
+   "problem": "U CHECK at A1's states reconstructs u from the saved m- + w nu against u_taken with tol 1e-6, so for the same reason bgkstep_mse_read_a1 and bgkstep_ce_read would stop on a GPU. Fix: save mh in A1's state files and use it in the U CHECK; the readout designs keep m- + g nu.",
+   "must": true
+  },
+  {
+   "source": "held/BGKSTEP/code_r11/run_bgk.sh:21",
+   "problem": "Timing margin: bgkstep_mse_read_a2 is about 32 min by the per-cell estimate against 27 stated (limit 40.5), and bgkstep_mse_a3b about 41 against 40 (limit 60, wrapper 55). Inside the limits, so nothing to change now.",
+   "must": false
+  }
+ ],
+ "job": "20261214-034913_BGKSTEP_code_review_7432",
+ "head": "d77d07f",
+ "time": "2026-12-14T03:55:24",
+ "role": "code"
+}
