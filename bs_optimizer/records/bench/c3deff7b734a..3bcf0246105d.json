@@ -1,0 +1,25 @@
+{
+ "range": "c3deff7b734a..3bcf0246105d",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/e6s.py:434",
+   "problem": "Loaded state tensors get no finite check: a NaN lambda makes pinv_of return zeros without stopping, and a NaN in u_taken is dropped from the u record. States are md5-pinned, so not expected to be reachable.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_e6s.sh:35",
+   "problem": "Only E6S_SMOKE is refused on a gated run; a stray YT/YV/YD/YTEMP/YNOISE would change the teacher and would be caught only by the nu check on the GPU.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/e6s.py:548",
+   "problem": "e6s.py prints 'E6S OK' into the log the wrapper copies to stdout before wc_end, so the marker also appears when the wrapper then exits 5 on PROVENANCE CHANGED.",
+   "must": false
+  }
+ ],
+ "job": "20261214-021932_NONE_bench_review_697b",
+ "head": "3bcf024",
+ "time": "2026-12-14T02:22:41",
+ "task": "NONE"
+}
