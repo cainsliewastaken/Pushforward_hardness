@@ -1,0 +1,43 @@
+{
+ "task": "LSORD.u1",
+ "contract": "bs_optimizer/theory/inbox/LSORD.u1.md",
+ "decision": {
+  "next": "whether a new paired several-step MSE chain (order-1 against order-2 line scale) is queued, or the effect is taken from the saved runs and no run is queued",
+  "precision": "the sign of the end-loss difference at each of seeds 5, 6, 7",
+  "effort": "small",
+  "effort_why": "no run and no code are needed: the saved runs hold the answer",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 17,
+   "cites": [
+    "best_step/BEST_STEP.md:191"
+   ]
+  },
+  "knowledge": {
+   "answer": "measured",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF49.md:11",
+    "bs_optimizer/knowledge/facts/DF49.md:13",
+    "bs_optimizer/knowledge/facts/DF49.md:16"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "bs_optimizer/knowledge/facts/DF49.md",
+ "job": "20261214-032000_LSORD.u1_draft_3f4f",
+ "head": "399dc8b",
+ "time": "2026-12-14T03:25:43",
+ "role": "theory"
+}
