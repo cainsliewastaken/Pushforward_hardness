@@ -110,3 +110,7 @@ ROW: PASS
 ## Run d1_smoke_cpu_r27 (job 20261214-024413_D1_fact_71ea)
 
 NOT-A-RESULT: d1_smoke_cpu_r27 | CPU code smoke of d1_scale.py at cut sizes (N 32, NF 32, NA 32, CG 8), ends D1 SMOKE OK [SMOKE: not usable], exit 0; scored check (D1_theory.md L587); its printed eta, s_A and c2 values are not measurements (contract rev 2.7); no reusable product
+
+## Run d1_repro_r27 (job 20261214-030719_D1_fact_aa72)
+
+NOT-A-RESULT: d1_repro_r27 | reproduction check only (CE, seed 5): the Muon replay 150 → 160 at TF32 on is bitwise (max|diff| 0, POOL MD5 OK, D1 REPRO OK, exit 0, commit 875125a928, node/d1_repro_r27.log); scored held with cell check (D1_theory.md L589); no D1 quantity computed, tensors/ is empty; the TF32 cause it confirms is recorded in KG2

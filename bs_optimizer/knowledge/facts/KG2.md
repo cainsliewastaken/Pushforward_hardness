@@ -8,7 +8,7 @@ Area: setup
 - **Reading rule (interim):** until check_f1c is fixed (code item TF32POOL-F2), the CROSS-RUN RECORD line of s5c_readout13_ce_s5 is recorded as same trajectory with held-out evaluated at TF32 off, its rel being the flag effect; it is not a trajectory difference (`active/gates/notes/TF32POOL_code.md`, Round 1 item 1 and the OWED line at L357).
 - Status: **explained** (cause), with the open ρ̂-agreement point above. Corrected in place 2026-12-13 (knowledge, from inbox `2026-12-08_main_knowledge-followups.md` item 2); the earlier text is in `knowledge/history/KG2_before_cause_confirmed_2026-12-13.md`.
 
-COVER-CHECKED: d1_repro | bs_optimizer/knowledge/facts/KG2.md | covers: both misses: a wrapper bug before any measurement, then a replay mismatch from the TF32 flag (active/gates/notes/D1_theory.md, MISS-ROUTED); seen bitwise only in an unsigned diagnostic, the signed confirmation being d1_repro_r27 under D1 rev 2.7 (not yet run) | uncovered: none
+COVER-CHECKED: d1_repro | bs_optimizer/knowledge/facts/KG2.md | covers: both misses: a wrapper bug before any measurement, then a replay mismatch from the TF32 flag (active/gates/notes/D1_theory.md, MISS-ROUTED); seen bitwise in an unsigned diagnostic and confirmed by the signed run d1_repro_r27 under D1 rev 2.7 (max abs diff 0, commit 875125a928, scored check) | uncovered: none
 
 ## Run labels that measured nothing (backlog, smoke / check / repro / harness)
 
