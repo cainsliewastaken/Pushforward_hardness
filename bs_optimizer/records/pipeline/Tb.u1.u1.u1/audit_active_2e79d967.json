@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u1.u1.u1",
+ "contract_md5": "2e79d96791c04f332a4479d6b5a579c2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:49",
+   "problem": "The tables leave out bands with 5 usable rows (steps 305-385 at both rates, 505-585 at rate 0.01), although the check ranges include them. At rate 0.01, from 405-485 to 505-585 the level falls 1.38 with slope A flat (1.04) and curvature C up 1.24, so 'the slope's change is the larger' holds only for the four listed comparisons. The headline 'neither is shown to carry the fall' stands; the knowledge record should carry this comparison too.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:29",
+   "problem": "The tabled A and C are fitted from (D, level), not the g.w and w'Hw of the order-2 line, and should be headed as fitted. The letter a is used both for 2D/s in the per-row recipe and for A/||w|| in the table.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:53",
+   "problem": "The opening difference also asks about Muon against SOAP on MSE. The closing rule does not mention that ratio; one sentence restating that no decision reads it would close it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-051047_Tb.u1.u1.u1_audit_14d7",
+ "head": "79b225cb",
+ "time": "2026-12-14T05:14:37",
+ "role": "active"
+}
