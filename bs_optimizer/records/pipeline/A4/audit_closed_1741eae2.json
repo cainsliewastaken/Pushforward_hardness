@@ -1,0 +1,26 @@
+{
+ "task": "A4",
+ "contract_md5": "1741eae23919e9d0f2b29857b08f5316",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:42",
+   "problem": "The gap-sign rule can drop both MSE cells (published SOAP spreads widely over seeds there, F1c; variant known at seed 5 only). A dropped cell has no label, the stop condition has no branch for it, and C-R1 (ii) goes unread. State that a mixed-sign cell is reported as no consistent difference and that C-R1 (ii) stays open for it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:39",
+   "problem": "run_bso seed 5 is not compared with the C6 table (10.60, 10.67, 1.3502) although bso.py has changed since. Print the difference; if it does not reproduce, G describes today's code, not C6's difference.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0043_propose-next_active.md:46",
+   "problem": "q1.r1 saves states at A4's read calls that A4 does not use; drop that saving at q1.r1's next revision.",
+   "must": false
+  }
+ ],
+ "job": "20261214-004739_A4_audit_930a",
+ "head": "4ce72f0",
+ "time": "2026-12-14T00:50:38",
+ "role": "closed"
+}
