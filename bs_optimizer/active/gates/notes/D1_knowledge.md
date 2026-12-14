@@ -114,3 +114,41 @@ NOT-A-RESULT: d1_smoke_cpu_r27 | CPU code smoke of d1_scale.py at cut sizes (N 3
 ## Run d1_repro_r27 (job 20261214-030719_D1_fact_aa72)
 
 NOT-A-RESULT: d1_repro_r27 | reproduction check only (CE, seed 5): the Muon replay 150 → 160 at TF32 on is bitwise (max|diff| 0, POOL MD5 OK, D1 REPRO OK, exit 0, commit 875125a928, node/d1_repro_r27.log); scored held with cell check (D1_theory.md L589); no D1 quantity computed, tensors/ is empty; the TF32 cause it confirms is recorded in KG2
+
+# D1 rev 2.8 (direct range projection) — knowledge audit (knowledge role, swarm job 20261214-043218_D1_audit_c765, HEAD cff430e, 2026-12-14)
+
+Audited: active/inbox/2026-12-14_0253_propose-next_active.md, contract_md5=4d7d37ca93ec51b8629d46c81942b7fc (md5sum of the file).
+
+VERDICT: PASS
+
+## Rulings (BEST_STEP) touched
+- L9 and L21 (only cap is the edge of R; no damping, radius or fraction; no partial sum as a result): obeyed. The 1e-10 residual bound and the 1e-10 σ_max rank cut belong to the projection's arithmetic, stated as numerical parameters; no cap or radius on the step.
+- L23 (no distributional form, no per-mode trust levels): obeyed.
+- §8 L191 (more than one step, final loss): obeyed. One step only.
+
+## Items
+- R-H0p PASS. Whole contract re-read: one-step readings along published Muon's step; η*, Φ₁, s_A and c²_op are named stand-ins and truncations; rev 2.8 changes how P_range is computed, not which object; no optimizer is a bar; "left R or unclassified" kept.
+- Item R-H0b (PARTLY_MEASURED). INDEX.md read whole at this expert's build, its lines DF55–DF72 read now; facts opened: DF66, DF70, DF71. DF66's numbers are restated correctly (e_6 1.09e-2, e_12/e_6 0.754, direct solve's reference residuals ≤ 1e-10, stand-in Muon row 3.66e-3, 66.9 s CPU). No fact measures η*, c² or c²_op along Muon's step. Partial match the contract does not have (W6): DF70 (committed after the draft) has s_A of published Muon's step at θ_150 and θ_500, CE, same pair, seed, step and sets A, F, D, none cap-set: s_line 0.3522 and 0.5287; F decreases at s = 1 of -1.502938e-02 and 1.359131e-04, at the line optimum 1.8107e-02 and 1.4809e-03. It covers D1's s_A at 2 of 6 states; it has no η*, no other state and no c². d1_scale_r27 recomputes those two to pair them with η* per sequence, so no run or cost changes; DF70 is then its cross-check (its cap ρ̂₃₂ is evaluated on D, D1's on the batch; neither binds at these points).
+- R-H0b products. Reused: the P6 lrgrid CE states (ASSETS row), F20's θ_150 and θ_500, m and g_D. E9R saved no vectors, so the projections are remade. bso_Tb/ce holds d and F per-sequence losses at states 150 and 500 (ASSETS row; contents not opened here).
+- R-H0b+ PASS. The projector's record quantity |P₆a − x|/|x| has its measured counterpart in DF66, and the stated expectation brackets it for SOAP's m (0.0108678). The proposer's η*_B band (late 1–4) sits above the measured line optima 0.3522 and 0.5287 of DF70 (η* is not measured; a warning about the prediction, not a mismatch of an estimator).
+- R-H2 PASS. ρ̂₃₂ labelled; f̂ a spread, not a bound.
+- R-H11 PASS. One seed, CE, single-problem, preliminary; per state.
+- R-H12 PASS with W5 (0.11 GB and 3.04 GB name no commit: d1_repro.log 5daf403d0f; knowledge/RUNS.md bso_A1s3_smoke).
+- R-H14 PASS. New contract version on new evidence (DF66); no move between directories.
+- R-H15 N/A at contract stage. The DF66 projection-share bullet of SUMMARY.md stays REQUESTED; the contract's appendix answers the request "no active task", which this role accepts for D1 (no decision depends on the reason).
+- R-S1 PASS. R-S2 PASS with W6.
+
+## Wording findings (none blocks; for the author)
+- W6: R-H0b "Not measured at D1's sizes: any η*, s_A or c² along Muon (DF28's smoke line optimum is the one reading along Muon)" is out of date: cite DF70 (s_A at θ_150 and θ_500, CE, full size); DF71 and DF65 are the MSE twins. Restate as "no η*, c² or s_A at k = 100, 300, 540, 580".
+- W3 (carried): "MF3 L210" points at a file since split, cite [MF3]; "+0.48–0.72× SOAP per step" is DSCOUT's cost line, write "cost"; "P7 rev 5.1 item 2 (RUNS L447)" is better cited as [DF27].
+- W4 (carried): "D̄n ≥ 1e-4 nat (KG1)" is a convention, not a measured spread (KG1's own text).
+- W5: above.
+
+## Follow-on for the knowledge role
+- ASSETS.md planned rows: d1_ehat_r27 becomes d1_ehat_r28 (contract rev 2.8), and a row for d1_repro_r28 (results.json only). d1_scale_r27 keeps its row. Cite rev 2.8 in "planned by".
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0253_propose-next_active.md | Not measured at D1's sizes: any η*, s_A or c² along Muon (DF28's smoke line optimum is the one reading along Muon).
+QUOTE: bs_optimizer/knowledge/facts/DF70.md | Line optima on A, inside 0.999·ρ̂32, none cap-set (s_line; F decrease there).
+DECISION: whether a Muon-direction design derives its scale by O4
+R-H0b: PARTLY_MEASURED
+ROW: PASS
