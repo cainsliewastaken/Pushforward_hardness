@@ -46,3 +46,33 @@ QUOTE: bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md | so whi
 
 VERDICT: BLOCK
 contract_md5: 8182c5321c74be9a31d3049259fbc39d
+
+# CAPEST: knowledge audit, revision (job 20261214-041128_CAPEST_audit_f4b9; HEAD 863034f)
+
+Contract: `bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md`, contract_md5 ada853a0f137e0e022fded93612571f9.
+
+## RULINGS (BEST_STEP, verbatim)
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: 1/r_lin is a computed estimate of ρ, a labelled stand-in, never R.
+- L191 (§8): "Anything about more than one step or about the final loss." Obeyed: no such claim.
+
+## First item: R-H0b (already measured, made or planned?) — PASS
+The contract makes no run and reads the saved product. Checked against `$SCRATCH/hn_logs/bso_P1_rough/summary.log` (md5 f2bdc3279ac0c4b0d6964087ba37bdef): the five table rows (L8, L73, L68, L83, L78) match it in n, min, median, max and count outside [1/2, 2]; `ce.log` L29 is the one CE point out (k = 10, j = 12, GN, x2.04). F21 carries CE pooled only, as stated. No other fact or asset row gives the split.
+
+## R-H0 (Needed? block): PASS. R-H0b "measured" is now right.
+
+## Row
+- R-H0p (on this row): PASS. The cap stays the edge of R; only its estimator and cost are chosen.
+- R-H0b+: PASS. F10 and F12 (linearised against root test at SOAP's CE θ_150 step) agree with the saved CE SOAP range.
+- R-H2: PASS. Stand-in labelled; one-sided direction stated (all 20 ratios above 1); ρ̂32 has no error bound (KG3, Lookups).
+- R-H11: PASS (one seed, one rate, preliminary). R-H12: PASS (run folder, md5, commit 6166b2f).
+- R-H14: PASS (new item). R-H15: N/A (no optimizer difference). R-S1, R-S2: PASS (scope limited to CE, SOAP's step).
+- Numbers: 116.47, 106.33, 13.14, 10.14, 161.47, 58.14 follow from the §5.11b formula at S = 4.136; 116.47 is otherwise only in an unmerged theory inbox file.
+
+Not blocking: the two `OWED:` lines in the contract sit in active/inbox, where debt_extra does not read them. The F21 one is mine and is recorded here; the closed/SUMMARY narrowing is the closed role's.
+
+OWED: add P1's CE per-direction r_lin rows (summary.log L68, L73) to F21 | knowledge | none
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md | P1 saved the ratio per loss and direction
+
+VERDICT: PASS
+contract_md5: ada853a0f137e0e022fded93612571f9
