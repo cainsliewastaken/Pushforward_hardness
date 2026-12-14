@@ -1,0 +1,50 @@
+{
+ "task": "P7i2.u1",
+ "contract": "bs_optimizer/theory/inbox/P7i2.u1.md",
+ "decision": {
+  "next": "whether THEORY.md 5.14(e)'s row 'value of an operator lag L' carries a labelled full-information lag loss e-hat(L) at L = 5, 10 or stays [open], and whether later lag reads (P7i2.u2) use the direct projector",
+  "precision": "e-hat(L) to +-0.05 absolute at L = 5 and 10",
+  "effort": "small",
+  "effort_why": "one new script on saved vectors, a CPU unit test and one login-GPU run of at most 30 min",
+  "at": 7
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:173",
+    "bs_optimizer/theory/THEORY.md:204",
+    "bs_optimizer/theory/THEORY.md:757"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF72.md:15",
+    "bs_optimizer/knowledge/facts/DF5.md:8"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "p7i2u1_proj_k400",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 YLR=0.025 YK=600 ./run_p7i2u1.sh $SCRATCH/hn_logs/bso_P7i2u1/proj_k400",
+   "minutes": 30,
+   "mem_mib": 8000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-040257_P7i2.u1_draft_a7b4",
+ "head": "f999667",
+ "time": "2026-12-14T04:09:03",
+ "role": "theory"
+}
