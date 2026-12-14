@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u2.u3",
+ "contract_md5": "3ba21d6ec3f97f648317eba24448ff0e",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u3.md:61",
+   "problem": "Done means names THEORY and the knowledge record but no closed/INDEX.md line, although item 4 is left [open] with a revive condition (L53, L58).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u3.md:21",
+   "problem": "'No statement there says how the order-1 decrease depends on the data set' is too wide: THEORY.md Lemma 5.6 and Theorem 5.7 give how the expected exact-operator decrease depends on the amount of data. It is a different quantity, so the answer is unchanged; cite it in Lookups and in the section 2.8b bullet.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.u3.md:50",
+   "problem": "'The fall with N does not come from the count' rests on an iterate plateau and small residual, which do not bound the converged value from above; record it as a reading on the saved counts.",
+   "must": false
+  }
+ ],
+ "job": "20261214-120833_Tb.u2.u3_audit_1134",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:21:44",
+ "role": "closed"
+}
