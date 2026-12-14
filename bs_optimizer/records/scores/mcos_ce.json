@@ -1,0 +1,213 @@
+{
+ "run": "mcos_ce",
+ "predictions": [
+  {
+   "id": "cos_105",
+   "quantity": "cos(m, g_D) at k=105",
+   "predicted": "0.0474 0.0486",
+   "measured": 0.0477935,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:15",
+   "hit": true
+  },
+  {
+   "id": "cos_150",
+   "quantity": "cos(m, g_D) at k=150",
+   "predicted": "0.0484 0.0496",
+   "measured": 0.0487737,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:17",
+   "hit": true
+  },
+  {
+   "id": "cos_305",
+   "quantity": "cos(m, g_D) at k=305",
+   "predicted": "0.0084 0.0096",
+   "measured": 0.00869825,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:19",
+   "hit": true
+  },
+  {
+   "id": "cos_500",
+   "quantity": "cos(m, g_D) at k=500",
+   "predicted": "0.0744 0.0756",
+   "measured": 0.0745878,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:21",
+   "hit": true
+  },
+  {
+   "id": "cos_545",
+   "quantity": "cos(m, g_D) at k=545",
+   "predicted": "0.1204 0.1216",
+   "measured": 0.120892,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:24",
+   "hit": true
+  },
+  {
+   "id": "cos_585",
+   "quantity": "cos(m, g_D) at k=585",
+   "predicted": "0.1594 0.1606",
+   "measured": 0.160294,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:26",
+   "hit": true
+  },
+  {
+   "id": "rho_105",
+   "quantity": "rho_Q at k=105",
+   "predicted": "0.2 1.5",
+   "measured": 0.963657,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:34",
+   "hit": true
+  },
+  {
+   "id": "rho_150",
+   "quantity": "rho_Q at k=150",
+   "predicted": "0.5 1.5",
+   "measured": 1.02441,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:41",
+   "hit": true
+  },
+  {
+   "id": "rho_305",
+   "quantity": "rho_Q at k=305",
+   "predicted": "0.3 1.5",
+   "measured": 1.02582,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:48",
+   "hit": true
+  },
+  {
+   "id": "rho_500",
+   "quantity": "rho_Q at k=500",
+   "predicted": "0.3 1.5",
+   "measured": 0.985486,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:55",
+   "hit": true
+  },
+  {
+   "id": "rho_545",
+   "quantity": "rho_Q at k=545",
+   "predicted": "0.3 1.5",
+   "measured": 0.961022,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:62",
+   "hit": true
+  },
+  {
+   "id": "rho_585",
+   "quantity": "rho_Q at k=585",
+   "predicted": "0.3 1.5",
+   "measured": 0.998215,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:69",
+   "hit": true
+  },
+  {
+   "id": "rhoE_105",
+   "quantity": "rho_E at k=105",
+   "predicted": "0.1 0.5",
+   "measured": 0.192276,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:33",
+   "hit": true
+  },
+  {
+   "id": "rhoE_150",
+   "quantity": "rho_E at k=150",
+   "predicted": "0.12 0.45",
+   "measured": 0.23648,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:40",
+   "hit": true
+  },
+  {
+   "id": "rhoE_305",
+   "quantity": "rho_E at k=305",
+   "predicted": "0.1 0.7",
+   "measured": 0.363092,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:47",
+   "hit": true
+  },
+  {
+   "id": "rhoE_500",
+   "quantity": "rho_E at k=500",
+   "predicted": "0.1 0.7",
+   "measured": 0.625209,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:54",
+   "hit": true
+  },
+  {
+   "id": "rhoE_545",
+   "quantity": "rho_E at k=545",
+   "predicted": "0.1 0.8",
+   "measured": 0.716856,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:61",
+   "hit": true
+  },
+  {
+   "id": "rhoE_585",
+   "quantity": "rho_E at k=585",
+   "predicted": "0.1 0.8",
+   "measured": 0.93317,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:68",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "theory",
+    "cause": "target",
+    "question": "Why does the noise share of the error of SOAP's first moment m rise along the CE trajectory (rho_E 0.19 at k=105 to 0.93 at k=585; rho_M 0.11 to 0.98)? V/sigma^2 is fixed at 0.0526, so E/sigma^2 falls from 0.27 to 0.056. Does the size of Theorem 3.2's transport term over the memory window, under the decaying rate, account for this? Start from the saved mcos_ce output and the schedule, and state what, if anything, would need a new measurement.",
+    "task": "MCOS.m1"
+   }
+  },
+  {
+   "id": "rhoM_105",
+   "quantity": "rho_M at k=105",
+   "predicted": "0.1 0.8",
+   "measured": 0.109196,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:32",
+   "hit": true
+  },
+  {
+   "id": "rhoM_150",
+   "quantity": "rho_M at k=150",
+   "predicted": "0.1 0.8",
+   "measured": 0.121367,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:39",
+   "hit": true
+  },
+  {
+   "id": "rhoM_305",
+   "quantity": "rho_M at k=305",
+   "predicted": "0.1 0.9",
+   "measured": 0.236287,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:46",
+   "hit": true
+  },
+  {
+   "id": "rhoM_500",
+   "quantity": "rho_M at k=500",
+   "predicted": "0.1 0.9",
+   "measured": 0.500553,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:53",
+   "hit": true
+  },
+  {
+   "id": "rhoM_545",
+   "quantity": "rho_M at k=545",
+   "predicted": "0.1 0.9",
+   "measured": 0.497996,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:60",
+   "hit": true
+  },
+  {
+   "id": "rhoM_585",
+   "quantity": "rho_M at k=585",
+   "predicted": "0.1 0.9",
+   "measured": 0.977714,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/mcos_ce.log:67",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same state and same cause as the rhoE_585 miss, whose task asks about rho_M's rise too. The value (SE 0.062) is also within 2 SE of the predicted upper bound 0.9."
+   }
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-053502_MCOS_score_judgement_aa7a",
+ "head": "9e9676f8",
+ "time": "2026-12-14T05:49:52",
+ "task": "MCOS"
+}
