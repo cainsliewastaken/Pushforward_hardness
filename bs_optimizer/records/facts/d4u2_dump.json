@@ -1,0 +1,13 @@
+{
+ "item": "d4u2_dump",
+ "outcome": "not_new",
+ "facts": [],
+ "existing": "DF63",
+ "reason": "replay of d4_onestep_ce_r26 with an array save only: log differs only in run metadata and 4 'gain arrays saved' lines, results.json only in paths, timing and the gain_dump record; products gain_k{150,300,500,550}.pt listed in knowledge/ASSETS.md",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-020635_D4.u2_fact_e744",
+ "head": "3a318d0",
+ "time": "2026-12-14T02:11:04",
+ "task": "D4.u2"
+}
