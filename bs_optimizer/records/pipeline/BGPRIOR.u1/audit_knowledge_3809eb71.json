@@ -1,0 +1,31 @@
+{
+ "task": "BGPRIOR.u1",
+ "contract_md5": "3809eb710b3dd2a091c0731ed4967e17",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:19",
+   "problem": "R-H0b: the contract says the run's step records are every 10 steps and (L67) that the cap at arm 2 step 59 is not known. ce_s5_a1.json and ce_s5_a2.json hold one record per step; capped = 0 and eta = eta* at arm 1 steps 59, 99, 299 and arm 2 steps 59, 99, so K = 0 at all five states before any run. Cite the records, remove the cap from the decision options and outcomes (K stays as the code check), and correct L19 and L67.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:20",
+   "problem": "R-H0b: CR56.r1 (active/inbox/2026-12-14_CR56.r1.md) plans the same replay of the same two runs and steps, while this contract calls CR56 on hold and not revived. Needed? has no products line, and Lookups lacks fact labels, ASSETS rows and produced assets with paths. Name CR56.r1, say which task makes the states and where and that the other reuses them, and add the lines.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:85",
+   "problem": "R-H12: Done means should say the fact names the run folder and the code commit.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:67",
+   "problem": "R-S1: the remainder term is named R, the project's symbol for the region of convergence; rename it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-060613_BGPRIOR.u1_audit_4d60",
+ "head": "0cc62334",
+ "time": "2026-12-14T06:18:25",
+ "role": "knowledge"
+}
