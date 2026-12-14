@@ -1,0 +1,26 @@
+{
+ "task": "A1",
+ "contract_md5": "5954e1ad3bd1bcb35bdbb7b427d6f47f",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:91",
+   "problem": "c* = 165.8 / 165.3 F belongs to the CG-64 iterate under the root-test cap (scored steps interior at all four states). A cheaper form of the direction is a different step: DERIV may use c* as a bar for it but may not carry the 0.00222 decrease over.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:91",
+   "problem": "The diagonal and Kronecker 'below per step' verdicts include a backward readout at k = 550 (s_P = 0, decrease exactly 0; mop_ce.log L229, L232), while their damped records there are positive. Read the verdicts as operator plus scale readout as built, not as verdicts on the operator class.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_A1.md:91",
+   "problem": "The log also marks CG-16 'sign differs across states' (mop_ce.log L261); the text says so only of CG-64.",
+   "must": false
+  }
+ ],
+ "job": "20261214-051731_A1_audit_3541",
+ "head": "bb162fa9",
+ "time": "2026-12-14T05:25:16",
+ "role": "theory"
+}
