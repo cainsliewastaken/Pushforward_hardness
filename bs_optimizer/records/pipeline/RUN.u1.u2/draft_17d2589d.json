@@ -1,0 +1,44 @@
+{
+ "task": "RUN.u1.u2",
+ "contract": "bs_optimizer/theory/inbox/RUN.u1.u2.md",
+ "decision": {
+  "next": "Whether a design raising the line order on u1 has to read its order-2 coefficients on more data than the batch at a state like k = 60, or whether what makes the move is something a better order-2 estimate does not contain (the order-1 scale's position against the cap)",
+  "precision": "counts over the 13 changed batches of the sign of the line model's slope at eta_1 with the batch's coefficients replaced by F's, first the order-2 ones, then all",
+  "effort": "small",
+  "effort_why": "one CPU reduction of saved coefficients, already done in the draft; no run, no code change",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:177",
+    "bs_optimizer/theory/THEORY.md:737",
+    "bs_optimizer/theory/THEORY.md:944"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF96.md:6",
+    "bs_optimizer/knowledge/facts/DF96.md:12"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:37"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_RUNU1/mse/runu1_mse.pt",
+ "job": "20261214-105819_RUN.u1.u2_draft_ed21",
+ "head": "80cbb8e2",
+ "time": "2026-12-14T11:07:47",
+ "role": "theory"
+}
