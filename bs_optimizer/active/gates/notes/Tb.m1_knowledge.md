@@ -59,3 +59,7 @@ QUOTE: bs_optimizer/knowledge/facts/F20.md | Corner c is a stand-in, not $-G_D^+
 QUOTE: bs_optimizer/knowledge/facts/DF68.md | is **not a G⁺ solve at 7 of 7 states**
 
 VERDICT: PASS (knowledge row).
+
+## Run tbm1_smoke_cpu (dispatcher fork of the knowledge expert, job 20261214-054347_Tb.m1_fact_94d0, HEAD 0a6ae072)
+CPU code smoke at small sets (CG 20, lines marked SMOKE: not usable), rc=0; $SCRATCH/hn_logs/node/tbm1_smoke_cpu.log; theory score cell `check`. No reading of K, I, O, X or a ROW verdict; no product another run reuses.
+NOT-A-RESULT: tbm1_smoke_cpu | CPU code smoke of the Tb.m1 wrapper at small sets (scored check): it measured nothing and left no reusable product
