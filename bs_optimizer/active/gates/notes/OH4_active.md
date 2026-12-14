@@ -30,3 +30,27 @@ N3. The decision's "no" is about choosing a step from a diagonal model's predict
 
 QUOTE: bs_optimizer/theory/inbox/OH4.md | F7 and F9's ηpλ readings are diagonal-model quantities: read them as lower bounds in the sense of D3, not as stability margins.
 QUOTE: bs_optimizer/knowledge/facts/F9.md | (noise-inflated)
+
+## Re-audit of the revision (job 20261214-060100_OH4_audit_9bdc)
+
+HEAD: 023ae250 (job). Contract: bs_optimizer/theory/inbox/OH4.md contract_md5=b6b14eadd2375ed558d3382d34008310 (md5sum checked; revision 33ad2527 of 2d137c4a). VERDICT: PASS (no must).
+
+### RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: order-1 truncations and the frozen recursion model are labelled.
+L191: "Anything about more than one step or about the final loss." Obeyed: D3 is a design guard, not a statement about training.
+
+### Earlier musts (read against the revision's diff; no run)
+- F9 as a lower bound (this note's M1, closed M2, knowledge M1): fixed. D3 keeps the bound for the exact diagonal of G_Q only, says a sampled estimate carries none; F9's values bound the coupled one in neither direction; F7 is dropped from the sentence; no knowledge fact is relabelled.
+- "OH4 is then decided" (closed M1): fixed. Decided is the design rule; DONE covers the derivation task only; OH4 stays "on hold: inconclusive" in closed/INDEX.md and ON_HOLD #oh4 with settle and run conditions unchanged.
+
+### Items
+- D1, D2, D3 re-checked: correct. Table gaps match knowledge/facts/F6.md. THEORY.md:152, :158, :298 point at Theorem 2.3, the one-forward-product statement and Theorem 3.7 item 2.
+- R-H00 PASS (narrowly, as before). R-H0a-c, R-H0p PASS. R-H5 PASS. R-H6, R-H8, R-H10, R-H13 N/A (no design, no run). R-H14 PASS. R-S3 PASS. Record accuracy PASS.
+
+### Not must (carried, unchanged by the revision)
+- L38 "D-hat ... from 32 batches" is the current bench/xmodel.py; F7, same state and script, records 4 sampled-output readings and the run's commit is not recorded. Neither D1-D3 nor the rule depends on the count: the contract already says each gap holds sampling error.
+- DF78 and its saved directions are not in Lookups (knowledge W1); its diagonal is in weight coordinates and used as a direction, so it does not bear on the rule.
+
+QUOTE: bs_optimizer/theory/inbox/OH4.md | So only a design rule is decided: no contract chooses a step on the diagonal model's prediction alone.
+QUOTE: bs_optimizer/theory/inbox/OH4.md | those values bound the coupled one in neither direction and are not stability margins.
+QUOTE: bs_optimizer/knowledge/facts/F9.md | (noise-inflated)
