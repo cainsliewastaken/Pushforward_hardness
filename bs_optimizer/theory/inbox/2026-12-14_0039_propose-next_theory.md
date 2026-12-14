@@ -127,3 +127,27 @@ design form and the coupled gain's cost; how often each arm needs the cap. Cost 
 candidates tied on decrease.
 
 FOLLOW-UP: DERIV -> answered: bs_optimizer/theory/inbox/2026-12-14_0039_propose-next_theory.md
+
+## Totals check (theory fork that did not write the totals, job 20261214-004636_DERIV_followup_b315, HEAD 5162a81)
+
+Verdict: PASS for the merge, with the three corrections C1–C3 below applied to the merged text. No run, no GPU.
+
+Checked and right:
+- T2's rows against `theory/THEORY.md` §5.11b (rows 1b, 3, 3b, 5, 8, 9d) and against `bench/s5c_readout.py` L384–404 (D3) and
+  L411–450 (D6); the two half-batch sampled backwards and the transport rotation in `bench/d6_onestep.py` L121–134, L206–207.
+- T3's four X bounds (FL1 base and as executed), the three β_R bounds, the K = 24 and K = 32 totals at n = 3, and the ratios
+  to SOAP at n = 3 (recomputed).
+- T4: the c₀ values, the κ form of Theorem 5.7 (same proof), the b* shift, stage 4's L27 and the contract's L12.
+
+Corrections. The totals leave out that a signed contract prices the independent numerator: c_num, a 512-sequence numerator
+gradient per step (`active/inbox/2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md` L36), counted as 48.0 F
+(`bench/s5c_readout.py` L114), that is β_I = 16 and n = 48 for D3, D6-a and D6-b.
+- **C1** (T2, the note on the signed C_i): the signed values agree with the rows only after c_num is left out on both sides.
+  The signed C_i are S 4.14; D3 4.14 + 3.0 + 106.3 + c_num; D6-a 10.1 + 72.0 + c_num; D6-b 12.6 + 72.0 + c_num.
+- **C2** (T3, caps as coded): n = 3 is β_I = 1, a case of the function and not the contract's price. At the signed c_num the
+  totals are D3 161.4, D6-a 130.1, D6-b 132.6, so D3 reads 24% and 22% above the D6 arms (not 37% and 33%). At one common
+  cap, or with no cap, D3, D6-a and D6-b are within 10% of each other: at n = 48 they are ties on cost for every cap rule.
+- **C3** (T4): "about 20–30×" is at β_I = 1. At the signed c_num with a whole-batch root test it is about 31–40× SOAP.
+No pair threshold in T3 (they are bounds on X = n + c_R) and no conclusion of T4 changes.
+
+FOLLOW-UP: DERIV-totals-check -> answered: bs_optimizer/theory/inbox/2026-12-14_0039_propose-next_theory.md
