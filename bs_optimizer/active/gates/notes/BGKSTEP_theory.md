@@ -149,3 +149,8 @@ R-H0a: PARTLY_ANSWERED
 SIGN gate=BGKSTEP role=theory rule=R-H0a verdict=PARTLY_ANSWERED by=theory_admin:tm5 contract_md5=274764cf9c46c5bf355407fcf9360884 items=R-H0a
 ROW: FAIL
 SIGN gate=BGKSTEP role=theory rule=ROW verdict=FAIL by=theory_admin:tm5 contract_md5=274764cf9c46c5bf355407fcf9360884 items=R-H0p,R-H1,R-H2a
+
+## Follow-up of "Owed by theory" (theory expert fork, job 20261213-160440_BGKSTEP_followup_6690)
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+The three owed items (mark rule, the "α < 0" definition, the PREDICT lines) were delivered in this note at 605fe11, and BGKSTEP rev 2 adopts all three: its L2, L57 and L124–L126 cite owed items (1)–(3).
+FOLLOW-UP: FU-91f44a8bbd -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
