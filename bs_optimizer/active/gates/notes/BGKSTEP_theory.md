@@ -155,3 +155,4 @@ DECISION: is "the one-step best gain loses over several steps" (owner answer sec
 The three owed items (mark rule, the "α < 0" definition, the PREDICT lines) were delivered in this note at 605fe11, and BGKSTEP rev 2 adopts all three: its L2, L57 and L124–L126 cite owed items (1)–(3).
 FOLLOW-UP: FU-91f44a8bbd -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
 FOLLOW-UP: FU-8bcab9b390 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
+FOLLOW-UP: FU-33d0f30339 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
