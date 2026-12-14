@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u2.u3",
+ "contract_md5": "f6e2deaed6eab8b905748aa6180394ba",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:61",
+   "problem": "Item 3 cites q1.r1.u2.u2 at md5 16c230cd; the current draft is 6ed0f651, which still solves g_D at the two calls.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:47",
+   "problem": "Two table weights differ from results.json in the third decimal: P-inf m fine call 52 below 0.01 is 0.03847 (table 0.039), and failing call 97 below 1 is 0.43454 (table 0.434, line 48). No sign or reading changes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1115_theory_R-S2-request-R25.md:1",
+   "problem": "Request R25 has no row in active/inbox/INDEX.md at this HEAD; the row is written by code, and a missing row is tracked as active debt.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-112754_q1.r1.u2.u3_audit_d64f",
+ "head": "37b1eec8",
+ "time": "2026-12-14T11:40:06",
+ "role": "closed"
+}
