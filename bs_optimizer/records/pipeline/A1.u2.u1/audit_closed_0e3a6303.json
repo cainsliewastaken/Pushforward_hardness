@@ -1,0 +1,22 @@
+{
+ "task": "A1.u2.u1",
+ "contract_md5": "0e3a630312d3bd5048352547846b8094",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.u1.md:15",
+   "problem": "The answer 'kron-L's order-1 value is highest at all four states' (also table 1 and L62) holds only for the maximum at s0, which L45 puts outside the estimated radius for kron-L at every state. At min(s0, smallest calibration cap) kron-L's Phi_1 on A is 0.000566, 0.00139, 0.000205, 0.000839 against identity 0.000837, 0.00267, 0.00096, 0.000206: below identity at 3 of 4 states. Fix: add the in-radius value to table 1, state both readings in the Result and L62 with the cap labelled a root-test estimate (a factor 2 can move k=150), and keep the ranking decision on the ground that the target is the real loss inside R.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.u1.md:75",
+   "problem": "The revive condition 'uses a Kronecker-factored operator' also matches SOAP's Kronecker eigenbasis, so it would fire on any SOAP-based design. Name the object tried (pseudo-inverse of the factorised model a_i b_j / tr A, no floor). Say that DF109 outcome (C) is preliminary and not a closure of the class.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-124217_A1.u2.u1_audit_dcc7",
+ "head": "b25cc567",
+ "time": "2026-12-14T13:03:22",
+ "role": "closed"
+}
