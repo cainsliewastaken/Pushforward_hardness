@@ -417,3 +417,8 @@ VERDICT: PASS
 
 ### Score: bgkstep_smoke (job 20261214-052521_BGKSTEP_score_judgement_646e)
 SCORED: bgkstep_smoke | contract rev 2: the nine labels run with YSMOKE=1 on CPU and print `BGKSTEP OK (bgkstep_smoke)` last; no PREDICT line names this label | 9 of 9 STEP lines exit 0; `BGKSTEP OK (bgkstep_smoke)`; PROVENANCE UNCHANGED ($SCRATCH/hn_logs/node/bgkstep_smoke.log L496; md5 59654960) | check | not scorable: cut-size CPU smoke (3 steps, F 256, 2 batches), code paths only, no number read
+
+### Score: bgkstep_mse_a12 (job 20261214-063629_BGKSTEP_score_judgement_1e7a)
+SCORED: bgkstep_mse_a12 | request L108, L109 (d_A2_A1_t10, d_A2_A1_t100; known readouts) | d_A2_A1_t10 = 4.15625 in [4.155, 4.165]; d_A2_A1_t100 = 24.0103 in [24.005, 24.015] ($SCRATCH/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/run.log L244-L245; REPLAY OK for A1 and A2, L119-L120, L230-L231) | held | the replayed arms are the logged runs; seed 5, preliminary
+SCORED: bgkstep_mse_a12 | this note, dth_rel_A2_t100 0.2 to 1.0 (60%) | dth_rel_A2_t100 = 0.79133 (run.log L259) | held | seed 5, preliminary
+SCORED: bgkstep_mse_a12 | this note, dm_rel_A2_t100 0.5 to 3 (60%) | dm_rel_A2_t100 = 7.6337 (run.log L260) | missed | cause readout (the normalisation): the distance is divided by the norm of m-(A1), which falls from 31.3 (t=30) to 1.84 (t=100) while m-(A2) stays 11.5 to 24.6 (CPU read of out/states_A1, states_A2 m_weight); divided by m-(A2) it is 0.98 at t=100; the value was 0.45 to 0.97 up to t=60 (run.log L249-L254). Post hoc. No decision, condition (i)-(v) or theory statement reads this key, so no new task
