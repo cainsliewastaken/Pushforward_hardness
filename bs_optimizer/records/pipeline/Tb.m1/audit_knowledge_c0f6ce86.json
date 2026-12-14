@@ -1,0 +1,21 @@
+{
+ "task": "Tb.m1",
+ "contract_md5": "c0f6ce8641418cf29fa869a04c3ed3ee",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:55",
+   "problem": "v_x = -(CG 250 on G_xx v = -g_hat_x), with g_hat_x a momentum average, makes K01 unreadable above residual 0.1. Recorded solves of this kind did not meet such a limit: DF68 (SOAP's m, MSE) corner c not a G+ solve at 7 of 7 states (residual 0.867 to 50.1) even with the right-hand side projected onto range(G_D); F20 (CE) 3.41 and 0.77; F23 puts about 8% of m in G's null space. The contract does not cite DF68, gives an unreadable K01 cell 30%, and forbids a second pass; with K01 unreadable only 'operator must / need not change' is returned and the information half of the decision stays open. Fix: cite DF68 and F23 (the MSE split was attempted and failed), and either fix before the run how v_x is made solvable (per-group E9 projection with removed share printed, best-residual or MINRES iterate, residual snapshots and pass limit) or restate Decision, Reading rule and P5 so an unsolved v_x still gives a usable reading.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:91",
+   "problem": "Lookups omits D1's planned d1_ehat (ASSETS planned rows), which measures Muon's block operator error on CE at k = 150, 500.",
+   "must": false
+  }
+ ],
+ "job": "20261214-035854_Tb.m1_audit_9e55",
+ "head": "cbd53ff",
+ "time": "2026-12-14T04:01:19",
+ "role": "knowledge"
+}
