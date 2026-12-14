@@ -120,7 +120,9 @@ def src_after_run(s, seen):
 
 
 # ---------------- debt lines ----------------
-OWNER_ONLY_DEBT = re.compile(r"^(D26|D27|D29|MACH|GUARD)-")     # never forked (a failing job must not breed jobs): owner queue
+# D19 (CODE PASS not installed): no install script exists (jobq kind 'install' has none registered), so no job can
+# clear it; it is the owner's until one does (2026-12-13).
+OWNER_ONLY_DEBT = re.compile(r"^(D19|D26|D27|D29|MACH|GUARD)-")     # never forked (a failing job must not breed jobs): owner queue
 
 
 def debt_files(role):

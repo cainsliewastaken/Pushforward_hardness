@@ -46,5 +46,6 @@ for st in ("pending",):
         Q.move(x, st, "done", "t", result={"state": "ok", "end": C.now()})
 S.src_debt(S.state(), S.open_sources())
 T.ok(not [x for x in Q.jobs(None, "pending") if x["source"].startswith("debt:D26-")] and any("D26-" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))), "D26 goes to the owner queue, not a job")
-T.ok(any(x["source"] == "debt:D19-CP" for x in Q.jobs("code", "pending")), "D19 becomes a code job")
+T.ok(not any(x["source"] == "debt:D19-CP" for x in Q.jobs(None, "pending")) and any("D19-CP" in i["text"] for i in C.read_jsonl(C.p("owner", "QUEUE.jsonl"))),
+     "D19 goes to the owner queue (no install script exists), never a free-text job")
 sys.exit(T.done())
