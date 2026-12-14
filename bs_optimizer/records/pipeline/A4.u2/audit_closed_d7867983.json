@@ -1,0 +1,27 @@
+{
+ "task": "A4.u2",
+ "contract_md5": "d7867983fdcd8023a3bc8c5e1a795d7f",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u2.md:54",
+   "problem": "'q1.r1's question' overstates the cover of the open why: q1.r1 reads why published SOAP fails abruptly and seed-dependently on MSE, not why two roundings of the variant part on MSE and not on CE. Record the gap as unexplained in knowledge (no task needed, no decision reads it).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u2.md:58",
+   "problem": "The rounding spread bears on later readings: one-run MSE end differences up to 3.5718 floor units between two roundings of one algorithm (rates 0.02, 0.025; not measured at the tuned rate 0.015). The knowledge record should carry the number with this scope.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A4.u2.md:61",
+   "problem": "The reopen condition needs a closed/INDEX.md line for A4.u2 to be found; the C11 line's 'Nothing measured, no fact' is also out of date since DF107 (closed's own record).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-123222_A4.u2_audit_b818",
+ "head": "2e738cc1",
+ "time": "2026-12-14T12:53:30",
+ "role": "closed"
+}
