@@ -1,0 +1,11 @@
+{
+ "task": "MCOS",
+ "contract_md5": "c93864b76ea171639b2dd23ba42f8197",
+ "verdict": "pass",
+ "findings": [],
+ "question": "",
+ "job": "20261214-000604_MCOS_audit_a1ad",
+ "head": "6d363c5",
+ "time": "2026-12-14T02:23:59",
+ "role": "knowledge"
+}
