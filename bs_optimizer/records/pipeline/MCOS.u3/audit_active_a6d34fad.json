@@ -1,0 +1,27 @@
+{
+ "task": "MCOS.u3",
+ "contract_md5": "a6d34fad5f00b0af5b8a87c4d20d8292",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u3.md:30",
+   "problem": "The symbol a in (a-1)|g| is not defined; it is results.json states/105/a = m.g_D/|g_D|^2, uncorrected.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF81.md:37",
+   "problem": "DF81's 'Open. (3) F4 against c/S' is closed by the same correction as L35, but the note's list of places to correct names L35 only.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/MCOS.u3.md:33",
+   "problem": "F4's relative component is unknown, so whether the two runs differ at rate 0.02 is not decided; the merge text should keep this sentence.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-060241_MCOS.u3_audit_f61c",
+ "head": "55806237",
+ "time": "2026-12-14T06:11:11",
+ "role": "active"
+}
