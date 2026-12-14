@@ -1,0 +1,58 @@
+{
+ "task": "Tb.u6",
+ "contract": "bs_optimizer/theory/inbox/Tb.u6.md",
+ "decision": {
+  "next": "whether DF70's one-step sign for the aux part (at s = 1 it raises the F loss with the Muon part taken) is a statement about the step rule at that state, so item 1 stands, or only about the one batch read; no outcome opens an end-loss test",
+  "precision": "the sign of the mean over fresh batches at 2 SE, state 150 deciding; no magnitude",
+  "effort": "small",
+  "effort_why": "one new script on tb_split's helpers and one login-GPU run of minutes; no allocation",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:512",
+    "bs_optimizer/theory/THEORY.md:862",
+    "best_step/BEST_STEP.md:191"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/MF3.md:1",
+    "bs_optimizer/knowledge/facts/DF70.md:10"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "tbu6_ce",
+   "command": "YLOSS=ce YIN=$SCRATCH/hn_logs/bso_Tb/smoke_ce/replay YOUT=$SCRATCH/hn_logs/bso_Tb/u6_ce ./run_tbu6.sh",
+   "minutes": 5,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/Tb.u6.md:41"
+  }
+ ],
+ "job": "20261214-035204_Tb.u6_revise_2baf",
+ "head": "3d5dd19",
+ "time": "2026-12-14T03:55:20",
+ "role": "theory"
+}
