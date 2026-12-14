@@ -70,3 +70,33 @@ N4. Wording: the contract says the runs go through bench/runq.sh; they go throug
 Nothing was run for this review except file reads, md5sum, diff and a read of the task record.
 
 CODE: PASS
+
+# LSORD: code review of held/LSORD/code_r03 (code expert fork, job 20261214-051302_LSORD_code_review_4980, 2026-12-14)
+
+HEAD: 961a4037 (job)
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 5ae6957913da717b90930fc18e4a5ed2 (rev 3, recomputed)
+Staged: $SCRATCH/hn_logs/held/LSORD/code_r03/ (diff md5 51cfb961d8c7119bf5b1cd58919eeaa0 = md5 of MD5SUMS); one file, run_lsord.sh edf85d4b, matches MD5SUMS; bash -n passes. r01 and r02 reviews are above.
+VERDICT: PASS (no must finding)
+
+## RULINGS (best_step/BEST_STEP.md)
+L21 (no partial sum as a result) is obeyed: every order is printed as a truncation of the scale rule. §8 L191 (nothing about more than one step) is obeyed: one step is read. No computed quantity changed from r02.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | A commit to one of the run's own files still gives exit 5.
+
+## Change from the installed wrapper (9127b03f), by diff
+Header comment, CONMD5, and WC_SCOPE = the contract plus each WC_FILES name as bs_optimizer/bench/<name>. This is what rev 3 asks for. wrap_common.sh (7cf5f346) and lsord_onestep.py (793a6983) are unchanged and not in the install map. The R-H1/R-H1b trace of r02 therefore stands.
+
+## Checked
+- WC_SCOPE covers what the run executes from the bench: lsord_onestep imports oh1 (series and rootR through it); oh1 imports yardstick_seq, series, rootR, bso (grep of import lines). soap.py and the states are md5-pinned outside the bench. Every WC_FILES name is tracked. wc_init sets a default WC_SCOPE before the wrapper's assignment, so the narrower one is the one used by wc_check_clean, wc_prov and wc_end.
+- Exit 5 is kept for a commit or an uncommitted change to the contract or a listed file during the run.
+- lsord_ce, the one label left in the plan: the three CE state md5s and soap.py on disk equal the wrapper's pins; bso_LSORD/ce and ce_wrap do not exist, so no refusal on the outputs; YDEV defaults to cuda; REPRO_LOG comes from run_task.
+- Locks: run_task holds bso_runlock_lane0 (directory and flock); check_repro.sh runs runq.sh on the default bso_runlock, a different directory; the wrapper takes none. No self-wait.
+- The two CE PREDICT lines of LSORD_theory.md are already in the note.
+
+## Non-blocking
+N1. The install map lists run_lsord.sh only, and pipeline._install sets installed_files to the files it copied (node/swarm/pipeline.py L663). After this install the gate's "installed file changed" check no longer covers bench/lsord_onestep.py. It equals the reviewed 793a6983 now; a committed change before lsord_ce would not be refused (the wrapper does not pin it either).
+N2. As before: E1's CE U check (1e-6) is not yet shown on GPU on the pinned a2 states; a miss stops with INVESTIGATE before any arm, so it cannot give a wrong result. The CE loader is first run by lsord_ce. The 20 min is not timed; the wrapper stops at 55 min.
+N3. Unchanged from r02: repro_ok needs the check_repro log to be newer than the last bench commit, so an install between check_repro and the wrapper's check gives a refusal (exit 3, nothing written).
+Nothing was run for this review except file reads, md5sum, diff, bash -n, git reads and reads of the task record and logs.
+
+CODE: PASS
