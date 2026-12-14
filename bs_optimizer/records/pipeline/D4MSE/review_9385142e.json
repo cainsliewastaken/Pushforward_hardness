@@ -1,0 +1,31 @@
+{
+ "task": "D4MSE",
+ "diff_md5": "9385142e69aa5485f53cfe7b458f58fb",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "held/D4MSE/code_r01/d4_onestep.py:1306",
+   "problem": "tr Q_C and tr Q_Sigma are not printed at every state; they appear only in the non-PD INVESTIGATE line (L1437-L1438), while the per-state line prints M's smallest eigenvalue only. The ruling in D4MSE_code.md (D4 contract L22) requires all three at every state. Fix: add float(torch.trace(QC)) and float(torch.trace(QS_full)) to that line.",
+   "must": true
+  },
+  {
+   "source": "held/D4MSE/code_r01/d4_onestep.py:390",
+   "problem": "h_reading does not count a late state with non-PD M (h_decides None, L1067) toward 'h decides' and then asserts 'h does not decide'. With one such state, one deciding state and two 'not ahead' states it sets the pooled target as the squared-error default and calls D4.m1 a CE question only, although h at one late state was never read. The contract defines no such exclusion and the theory audit read such a state as deciding (no target set). Fix: count unread states in the reading (ndec + nna >= 2 reads as 'h decides', stating how many were not read) and change the assertion at smoke_d4mse.sh L156.",
+   "must": true
+  },
+  {
+   "source": "held/D4MSE/code_r01/d4_onestep.py:1214",
+   "problem": "The two traces and the full M are not saved; D4MSE_code.md asks for this in the same code round.",
+   "must": false
+  },
+  {
+   "source": "held/D4MSE/code_r01/d4_onestep.py:251",
+   "problem": "The MSE LABEL drops the clause that the 5W weighting is a design choice, not the theory's step (theory audit W5).",
+   "must": false
+  }
+ ],
+ "job": "20261214-023404_D4MSE_code_review_2925",
+ "head": "0f4d18a",
+ "time": "2026-12-14T02:40:14",
+ "role": "code"
+}
