@@ -1,0 +1,17 @@
+{
+ "task": "LSORD",
+ "contract_md5": "5ae6957913da717b90930fc18e4a5ed2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:31",
+   "problem": "Wording, not blocking: Lookups and the Decision (L11) do not name closed/INDEX L37 (LSORD.u1, on hold: cause of the several-step MSE order-2 effect) or DF74. 'keep order 1' on MSE is the per-step reading only; say so and cite LSORD.u1 and its revive condition.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-050144_LSORD_audit_76b3",
+ "head": "763ab69",
+ "time": "2026-12-14T05:07:03",
+ "role": "closed"
+}
