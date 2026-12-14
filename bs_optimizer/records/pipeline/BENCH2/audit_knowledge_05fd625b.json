@@ -1,0 +1,22 @@
+{
+ "task": "BENCH2",
+ "contract_md5": "05fd625bb73fb223cd50e83c70c62c14",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:46",
+   "problem": "T_p = 25*(X_soap+X_adam+X_muon) bounds 15 SOAP + 15 Adam + up to 45 Muon lines only if X_muon is not the largest; 15*X_soap+15*X_adam+45*X_muon is the bound (non-blocking, for the active and theory rows).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:43",
+   "problem": "Fact labels: F/step from a 50-step timing line includes the step-1 refresh averaged over 50 steps, so file it as F/step at K=50, one seed, one host; SOAP's with its uncounted factor updates (non-blocking).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-023537_BENCH2_audit_99e7",
+ "head": "8bf9eee",
+ "time": "2026-12-14T02:37:52",
+ "role": "knowledge"
+}
