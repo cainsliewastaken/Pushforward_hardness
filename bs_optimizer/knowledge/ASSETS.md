@@ -422,3 +422,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_D6/d6_test_etaD_cpu/out/etad_test.json` | per state, batch and arm: η*_D, SE, r_η, cap flag, admission, outcome T1; reads the d6_replay states; no state file | CE, seed 5, published SOAP 0.025, k = 150, 500; 4 batches 61000–61003; D seed 63000; CPU | d6_test_etaD_cpu | DF111 |
+
+## Our designs, fact DF112 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_q1r1u3m1/s6/results.json` (+ log.txt) | per rate and call (22, 37, 52, 77, 97): the factors L, S, Z, W of D̄, also \|g_t\|-weighted and over q, k, v, o; per step j = 1–96: \|u_j\|, rate, \|u_j\|/lr_j, cos with the previous step; no state file | MSE, seed 6, rates 0.025 and 0.03 | q1r1u3m1_s6_cpu | DF112 |
