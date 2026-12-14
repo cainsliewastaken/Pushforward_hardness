@@ -1,6 +1,6 @@
 {
  "task": "BGKSTEP",
- "dir": "held/BGKSTEP/code_r02/",
+ "dir": "held/BGKSTEP/code_r03/",
  "install": [
   {
    "file": "bgk_run.py",
@@ -19,8 +19,8 @@
    "to": "bs_optimizer/bench/run_bgk.sh"
   }
  ],
- "job": "20261214-024707_BGKSTEP_code_d388",
- "head": "aa1b8c0",
- "time": "2026-12-14T02:57:32",
+ "job": "20261214-030109_BGKSTEP_code_75e9",
+ "head": "07e7055",
+ "time": "2026-12-14T03:03:37",
  "role": "code"
 }
