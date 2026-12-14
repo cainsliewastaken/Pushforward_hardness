@@ -1,0 +1,43 @@
+{
+ "task": "q1.r1.u1.u2",
+ "contract": "bs_optimizer/theory/inbox/q1.r1.u1.u2.md",
+ "decision": {
+  "next": "whether a failing-against-fine reading of SOAP's memory, on which a squared-error design would replace the gradient estimate first, is read from the difference h_info or from the fraction a/b that SOAP's direction keeps",
+  "precision": "the signs of the two terms of h_info at the five calls, in both orderings of the split; point values",
+  "effort": "small",
+  "effort_why": "arithmetic on one saved split.json; seconds on a login node",
+  "at": 9
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:501"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF91.md:12",
+    "bs_optimizer/knowledge/facts/DF91.md:26"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:26",
+    "bs_optimizer/closed/INDEX.md:32"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_q1r1u1/s6/split.json",
+ "job": "20261214-070851_q1.r1.u1.u2_draft_dc8b",
+ "head": "c50fef4e",
+ "time": "2026-12-14T10:25:47",
+ "role": "theory"
+}
