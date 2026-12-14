@@ -154,3 +154,19 @@ QUOTE: bs_optimizer/bench/a4_switch.py | ok = all(abs(resid[s]) <= 0.1 * abs(G[s
 4. Wording: run_a4.sh exits 6, not 8, when a4_switch.py stops with INVESTIGATE; the line reaches the node log.
 
 CODE: PASS
+
+## Range f0458dae511f..99a474be7a0e, code expert fork, job 20261214-024154_NONE_bench_review_d171
+Diff md5 7892f53f334c46256f2f1020901c19af (recomputed, matches). One code commit: b102c66 (D4.m1 code_r02 install): new d4_m1.py, run_d4m1.sh, smoke_d4m1.sh; d4_onestep.py gains the YD4M1 switch (14a855ac to 70ce0ef1). The four installed files are byte-identical to held/D4.m1/code_r02, signed in D4.m1_code.md. Contract theory/inbox/D4.m1.md md5 c6c495a22dec0d24545bc8d2bfc0839c (recomputed, matches the wrapper's pin). Login node, no run: bash -n on the two wrappers and an ast parse of the two scripts pass; bench has no uncommitted change. The CPU smoke was not rerun: run_20261214_022754_1986527 (rc 0) ran files with the installed md5s. done.txt has no D4.m1 run.
+
+QUOTE: bs_optimizer/bench/d4_m1.py | if not (chk_ii["rg_rel"] <= TOL_II and chk_ii["a3_gain_rel"] <= TOL_II):
+
+### Checked
+- Contract: the arms A4, A5, A6, A6s, A2s, A3s, checks (i)-(iii), the contrasts, records, PREDICT keys and the A/B/C reading are those signed in D4.m1_code.md. With YD4M1 unset the diff adds only argument refusals, so run_d4.sh, D4.u2's dump and s5c_readout.py (which imports d4_onestep) compute what they did.
+- Refusals before any write: run_d4m1.sh's contract, variable, device, stage, path, tree, repro, pin, replay-input and GPU-memory checks all precede wc_begin; the python refuses YD4M1REF on a full run and YD4M1=1 without YD4A3=coupled at import.
+- Non-finite values: a NaN in check (i) or (ii) fails the comparison and stops; a non-finite per-batch decrease, Phi_1, d^T G d or r_lin raises Stop(3) (partial results.json, wrapper exit 6, no 'D4M1 OK'); a NaN A2s or A3s scale reaches that stop.
+- The staged D4MSE code_r02 (d4_onestep.py cbef2c26) carries the YD4M1 lines, so its install would not drop this change; code_r01 (f2ce476f) does not and must not be installed over it.
+
+### Findings (none a must)
+1. d4_m1.py:315 (reading): a late state whose two-gain M is not positive definite counts for no side, so with one of the two readable states resolved above 0 and the other not, the outcome reads B ("no per-tensor weight on m- is adopted") although the unread state could have made it A. The contract says only "as D4's M2" and does not fix this case; the outcome line lists the unread state. The two-gain M's smallest eigenvalue cannot exceed that of its M_full block (0.0145, 0.0132 printed by r26 at k = 150, 300), so the case is possible. At the next code change read it as indeterminate; smoke_d4m1.sh L143 asserts the present behaviour.
+
+CODE: PASS
