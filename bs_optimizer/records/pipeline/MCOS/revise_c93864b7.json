@@ -1,0 +1,89 @@
+{
+ "task": "MCOS",
+ "contract": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md",
+ "decision": {
+  "next": "for the memory rule that replaces a fixed beta1: is the next new contract after D6 and S5COMMON a gain that lowers the memory's noise (averaging) or transport of old gradients",
+  "precision": "a factor of 2 on rho_M per state (noise share of the memory's gradient-estimate error in the step's metric)",
+  "effort": "small",
+  "effort_why": "one script reusing d3_scale replay and stepgap Gv; a few minutes of login-node GPU, about 2.7e12 flops, not billed",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 23,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:237",
+    "bs_optimizer/theory/THEORY.md:437"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 24,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF21.md:5",
+    "bs_optimizer/knowledge/facts/F22.md:12",
+    "bs_optimizer/knowledge/facts/F20.md:15"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 30,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:17",
+    "bs_optimizer/active/ON_HOLD_2026-11-28.md:106",
+    "bs_optimizer/knowledge/facts/DF6.md:19"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "mcos_smoke",
+   "command": "bash run_mcos.sh smoke",
+   "minutes": 5,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "mcos_ce",
+   "command": "bash run_mcos.sh ce",
+   "minutes": 10,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:26"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:30"
+  },
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:51"
+  },
+  {
+   "finding": "theory.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:46"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:26"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_2354_propose-next_active.md:53"
+  }
+ ],
+ "job": "20261214-000329_MCOS_revise_b966",
+ "head": "fe73f62",
+ "time": "2026-12-14T00:06:00",
+ "role": "active"
+}
