@@ -1,0 +1,27 @@
+{
+ "task": "q1.r1.u2.u2.u1",
+ "contract_md5": "b3af32b897638299848e9e8575ffc495",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:29",
+   "problem": "The reading rule does not fix the decision. The label (is \u0393 a mark of the failing run on seed 7 too) depends on \u03b4_\u0393(7), but the rule reads X_\u0393 = \u03b4_\u0393(7) \u2212 \u03b4_\u0393(6) against half the gap change. X_\u0393 can carry while \u0393 is still larger in the failing run (call 97: X_\u0393=-0.3 gives \u03b4_\u0393(7)=0.97; call 52: -0.7 gives 0.85, both inside the predicted ranges), and can fail to carry while the mark is gone (call 22: -1.0 gives 0.05). 'Stays near' has no line, and no end state (a)-(d) is mapped to keep or drop. Minimal fix: fix before the run a rule on \u03b4_\u0393(7) at calls 22, 52, 97 with a stated chosen line, printed by code along with \u03b4_f(7) for every factor; keep the X_f carriers as the answer to the why, not as the label. No change to the run.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:29",
+   "problem": "The decision block names \u0393 and D\u0304 in q1.r1.u3.m1, but not the follow-ups on \u0393's null fraction and on C_n/C_g (q1.r1.u3.m1.u1, q1.r1.u3.u1) that the label also reaches.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u2.u1.md:20",
+   "problem": "'Belongs to the iteration at which the residual is read, not to seed 7's states alone' rests on 4 of 5 calls at 64 iterations; call 22 keeps the reversed order. Say the order depends on the iteration count.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-113804_q1.r1.u2.u2.u1_audit_351a",
+ "head": "873c7031",
+ "time": "2026-12-14T11:47:30",
+ "role": "active"
+}
