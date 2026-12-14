@@ -52,6 +52,9 @@ def main():
             t = json.load(open(f))
         except ValueError:
             continue
+        runs_open = [l for l, st_ in (t.get("runs") or {}).items() if st_ in ("NOTICED", "RUNNING")]
+        if runs_open and all(os.path.exists(C.p("runs", l + ".json")) for l in runs_open):
+            continue        # its runs are launched (queued for a lane or in their command): not idle (2026-12-14)
         if t.get("state") in OPEN_TASK and not active.get(t["id"]):
             upd = max([h.get("time", 0) for h in t.get("history") or []] or [0])
             if NOW - upd > 1800:
