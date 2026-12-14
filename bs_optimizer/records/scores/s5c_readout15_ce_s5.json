@@ -1,0 +1,106 @@
+{
+ "run": "s5c_readout15_ce_s5",
+ "predictions": [
+  {
+   "id": "proposer-i",
+   "quantity": "pair P3 (D6-a vs D6-b) outcome",
+   "predicted": "unresolved, 70%",
+   "measured": "settled D6-b at c = c_num (t -3.62 and -4.07); settled D6-a at c = 0",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:112",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Found from this run (readout): the pair test reads a sign at any size. D6-b/D6-a per flop is 1.004 at c_num and 0.993 at c = 0, so the cost rule sets the sign, inside the decision's 15% precision."
+   }
+  },
+  {
+   "id": "proposer-ii",
+   "quantity": "at least one of pairs P1, P2 unresolved",
+   "predicted": "yes, 65%",
+   "measured": "both settled toward D6 (t -12.8 to -14.4)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:106",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Per-step cause is the target: D3-gD and D6-a share preconditioner, numerator, denominator and cap and differ only in the memory gain (s5c_readout.py:395-455). The per-state pattern matches DF63's pooled-target-against-0.1 contrast."
+   }
+  },
+  {
+   "id": "proposer-iii",
+   "quantity": "D4-A3 minus A1 unresolved at 3 or more of 4 states",
+   "predicted": "yes, 60%",
+   "measured": "resolved negative at 4 of 4: -0.0272, -0.0129, -0.0183, -0.0180; cross-state -0.0191 (SE 0.0013)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:113",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Recorded target cause: the coupled loss-weighted target drops the cross term h (DF63, Theorem 4.13(3), task D4.m1). The arm here is rev 2.2's uncorrected target at c* against A1 at c; it is oracle, not ranked, and no decision reads it."
+   }
+  },
+  {
+   "id": "proposer-iv",
+   "quantity": "at most 1 of 3 independent-scale candidates cap-set on 2 or more of 8 batches at any state",
+   "predicted": "yes, 70%",
+   "measured": "cap-set count 0 for D3-gD, D6-a and D6-b at every state and half",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:109",
+   "hit": true
+  },
+  {
+   "id": "theory-P1",
+   "quantity": "pair P1 (D3 vs D6-a) outcome",
+   "predicted": "unresolved 55%, D6 25%, D3 20%",
+   "measured": "settled D6-a, both halves (t -14.3, -12.8)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:106",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same miss and cause as proposer-ii: the memory gain (target) is the only difference between the two steps. The facts-based guess did not use DF63."
+   }
+  },
+  {
+   "id": "theory-P2",
+   "quantity": "pair P2 (D3 vs D6-b) outcome",
+   "predicted": "unresolved 55%, D6 25%, D3 20%",
+   "measured": "settled D6-b, both halves (t -14.4, -12.9)",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:109",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same cause as theory-P1: D6-b is D6-a with a transported prior, which moves its mean decrease by about 2%."
+   }
+  },
+  {
+   "id": "theory-P3",
+   "quantity": "pair P3 (D6-a vs D6-b) outcome",
+   "predicted": "unresolved, 75%",
+   "measured": "settled D6-b at c = c_num",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:112",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same miss as proposer-i: a 0.4% per-flop difference whose sign depends on the cost rule (readout)."
+   }
+  },
+  {
+   "id": "theory-resolved",
+   "quantity": "real-loss decrease resolved positive at all 4 states",
+   "predicted": "D6-a and D6-b 85%, D3 70%",
+   "measured": "resolved positive for D3-gD, D6-a and D6-b, both halves, at all 4 states",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:31",
+   "hit": true
+  },
+  {
+   "id": "theory-capset",
+   "quantity": "cap-set on at most 1 of 8 batches at every state",
+   "predicted": "D6 arms 85%, D3 75%",
+   "measured": "0 of 8 at every state",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_S5C/s5c_readout15_ce_s5/readout.log:109",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-073839_S5COMMON_score_judgement_b582",
+ "head": "48510175",
+ "time": "2026-12-14T10:28:32",
+ "task": "S5COMMON"
+}
