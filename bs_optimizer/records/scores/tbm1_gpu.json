@@ -1,0 +1,9 @@
+{
+ "run": "tbm1_gpu",
+ "not_scorable": "refusal: run_tbm1.sh stopped before any computation or output with 'ABORT: not launched by runq.sh on this node (lock owner: )', exit=3 ($SCRATCH/hn_logs/node/tbm1_gpu.log:2, tbm1_gpu.done:1); no metric exists for any of the four PREDICT lines",
+ "predictions": [],
+ "job": "20261214-064109_Tb.m1_score_judgement_f249",
+ "head": "b59dec73",
+ "time": "2026-12-14T06:47:55",
+ "task": "Tb.m1"
+}
