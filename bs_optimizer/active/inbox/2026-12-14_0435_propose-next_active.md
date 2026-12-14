@@ -19,7 +19,12 @@ The signed MSEgap contract (rev 5.2, md5 090e6bf1, ALL_FOUR_PASS: `active/gates/
 - **If revived, the signed lines cannot be reused as they are** [estimate]. `a3_s5`'s limit is 1.5 × 600 × 3.091 = 2782 s. On login13 the `a1_s7` smoke ran at 722 s per 100 steps, about 4300 s for 600 steps (theory's score note). A revived line needs its step time measured on the card it will run on.
 
 ## To record
-- Task OH1v4MSE: no run is pending; the three lines are closed as above. `a2_s7` is still to be scored by theory.
+- Task OH1v4MSE: no run is pending; the three lines are closed as above. `a2_s7` is scored (theory, "Score of oh1v4mse_a2_s7": nothing measured; knowledge: not_a_result).
 - The closed role's OH1 index correction (`closed/inbox/2026-12-14_0435_propose-next_closed.md`) can cite this note once audited: no rerun is wanted.
 
 PROPOSE: ruling | OH1v4MSE | record that oh1v4mse a1_s7, a2_s7 and a3_s5 are not to be (re)run, per signed MSEgap rev 5.2 decision 2; clears the owner wait on a1_s7 | bs_optimizer/active/inbox/2026-12-14_0435_propose-next_active.md
+
+## Follow-up (active role; job 20261214-044059_OH1v4MSE_followup_d3d8)
+Checked against the signed contract (md5 090e6bf1, L15 and L21), theory's two score notes, `knowledge/RUNS.md` L568 and L575, and `active/gates/ASSIGNMENTS.json`. The ruling above holds. It also answers the open assignment E5 (R-H00 call on the three lines): drop all three.
+Login GPU spent on the two seed-7 runs, from `$SCRATCH/hn_logs/node/done.txt` L236 and L246: 02:15:53 to 03:06:59 is 51 min, 03:45:46 to 04:35:47 is 50 min, 101 min in total.
+FOLLOW-UP: OH1v4MSE -> declined: a1_s7, a2_s7 not rerun and a3_s5 not run; signed MSEgap rev 5.2 decision (2); no decision depends on them (R-H00)
