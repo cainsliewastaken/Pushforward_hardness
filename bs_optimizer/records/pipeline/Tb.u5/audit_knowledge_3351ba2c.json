@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u5",
+ "contract_md5": "3351ba2ca8e104c58712f6e5b2da5812",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:19",
+   "problem": "F20 is not cited: it holds SOAP's s_A at theta_150 (0.527) and theta_500 (1.894), the two states DF70 uses. This gives eta+/eta0 of 0.395 and 0.316, a matched-state reading of item 4; its sign and level hold at theta_500.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:19",
+   "problem": "'none compares the two optimizers' is loose: DF70 places SOAP's and Muon's line readings side by side and says no fact explains the difference.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:26",
+   "problem": "The A5 numbers name the run folder and md5s but not the producing commit (ac220ff, recorded in F16).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u5.md:41",
+   "problem": "The unexplained remainder (why eta0 sits where it does relative to the line-optimal rate) does not name its carriers: Tb.u6 with R8's end-loss part for Muon's aux rate, and R15 for SOAP's tail. The knowledge SUMMARY bullet should keep that part as open and point to them.",
+   "must": false
+  }
+ ],
+ "job": "20261214-033641_Tb.u5_audit_8c98",
+ "head": "7e474bf",
+ "time": "2026-12-14T03:39:10",
+ "role": "knowledge"
+}
