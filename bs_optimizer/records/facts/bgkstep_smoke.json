@@ -1,0 +1,13 @@
+{
+ "item": "bgkstep_smoke",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "cut-size CPU smoke of code paths (3 steps, F 256, 2 batches): nine STEP lines exit 0 and BGKSTEP OK, no number read, no reusable product",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-052521_BGKSTEP_fact_b3c5",
+ "head": "e87cb65d",
+ "time": "2026-12-14T05:34:58",
+ "task": "BGKSTEP"
+}
