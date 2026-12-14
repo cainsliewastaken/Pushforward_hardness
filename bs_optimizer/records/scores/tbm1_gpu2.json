@@ -1,0 +1,81 @@
+{
+ "run": "tbm1_gpu2",
+ "predictions": [
+  {
+   "id": "P1 (PREDICT K10_mu_500)",
+   "quantity": "kept fraction K10 of Muon's matrix operator applied to the D gradient, state 500",
+   "predicted": "[0.1, 0.6], below 0.5",
+   "measured": 0.184563,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:78",
+   "hit": true
+  },
+  {
+   "id": "PREDICT K10_a_500",
+   "quantity": "kept fraction K10 of the aux Adam diagonal applied to the D gradient, state 500",
+   "predicted": "[0.1, 0.7]",
+   "measured": 0.56393,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:85",
+   "hit": true
+  },
+  {
+   "id": "P3 (PREDICT K01_mu_500)",
+   "quantity": "kept fraction K01 of the block Gauss-Newton solve on the step's information, matrix group, state 500",
+   "predicted": "[0.0, 0.5]",
+   "measured": 0.282249,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:79",
+   "hit": true
+  },
+  {
+   "id": "P3 (PREDICT K01_a_500)",
+   "quantity": "kept fraction K01 of the block Gauss-Newton solve on the step's information, aux group, state 500",
+   "predicted": "[0.0, 0.5]",
+   "measured": 0.045867,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:86",
+   "hit": true
+  },
+  {
+   "id": "P2",
+   "quantity": "K10_a at state 500 below 0.5",
+   "predicted": "below 0.5 (60%)",
+   "measured": "0.5639 [0.5588, 0.5692], above 0.5",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:81",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "A guess with no derivation (60%). The measured value is the reading the contract asked for and it already sets the aux row ('information'). No theory statement gives or is contradicted by its size."
+   }
+  },
+  {
+   "id": "P4",
+   "quantity": "row of each group at state 500",
+   "predicted": "both groups read 'both' (50%)",
+   "measured": "mu not-separable (qualifier iii: K10 0.1846, K10r 0.5252); a information",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:77",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "theory",
+    "cause": "target",
+    "question": "Tb.m1's matrix group, state 500 (MSE, seed 5, 1 run, preliminary): on the same D gradient, Muon's rule (five Newton-Schulz steps) keeps 0.525 of the block ray's decrease, but the linear operator Q/||M|| built from the step's own blended buffer keeps 0.185, so qualifier (iii) gives no operator verdict. How does the matrix operator's effect depend on its input (which singular directions of M against those of the D gradient carry the gap), and what object should a matrix-group row be read on when the operator is input-dependent, so that the operator and information terms can be separated? Start from the saved u_mu, w_mu, d_mu and M.",
+    "task": "Tb.m1.m1"
+   }
+  },
+  {
+   "id": "P5",
+   "quantity": "true CG residual of v_x at 250 iterations, state 500",
+   "predicted": "at least one group above 0.1 (70%)",
+   "measured": "mu 0.0746, a 0.0102, both at most 0.1",
+   "source": "/pscratch/sd/c/cainslie/hn_logs/node/tbm1_gpu2.log:63",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "A guess about solver convergence that no decision rests on. Both rows carry the label G+ and are cited as statements about the 250-iteration iterate with its residual (audit note 1). The a residual is at log line 64."
+   }
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-105048_Tb.m1_score_judgement_324f",
+ "head": "6c0615e9",
+ "time": "2026-12-14T10:58:17",
+ "task": "Tb.m1"
+}
