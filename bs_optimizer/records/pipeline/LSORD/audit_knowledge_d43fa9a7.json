@@ -1,0 +1,26 @@
+{
+ "task": "LSORD",
+ "contract_md5": "d43fa9a79492990560590bb6ef2489f7",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:16",
+   "problem": "The contract has no Lookups section (R-H5; WORKER_GUIDE section 4; AUDIT_RUBRIC.md:57 says a contract without it is a FAIL). Rev 3 had one, rev 4 dropped it, and the revision record holds only decision and needed fields. Add it: theory relied on, facts used with labels (DF69, DF79), assets (bso_LSORD/mse/ reused, none produced), tried before, movement history. No number, rule or decision changes.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:17",
+   "problem": "Stale theory line cites: Proposition 5.13 is now at THEORY.md L709 (cited L708) and the O4-a row at L923 (cited L922). Cite by id.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:14",
+   "problem": "The verdict is labelled 1 seed, preliminary, but not that it comes from one synthetic problem (single-problem).",
+   "must": false
+  }
+ ],
+ "job": "20261214-062126_LSORD_audit_583a",
+ "head": "04358232",
+ "time": "2026-12-14T06:26:24",
+ "role": "knowledge"
+}
