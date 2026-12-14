@@ -34,3 +34,16 @@ record fields now; one rule and one test in node/swarm/). No GPU.
 - Whether the launcher retries e9ru1_mem by itself once the two fields are fixed (the record shows two "unstarted"
   entries, signal 15).
 - Of the other records, only D4, D4.u2 and TF32POOL differ from their installed_files at this HEAD; all three are DONE.
+
+## Code follow-up (job 20261214-055336_E9R.u1_followup_8c7b, HEAD b9e257f6)
+Confirmed; nothing is fixed yet. `run_gate(E9R.u1, e9ru1_mem)`, called read-only at this HEAD, returns two refusals:
+"installed file bs_optimizer/bench/e9ru1_mem.py changed since install" and the c85c hold. The file's md5 is
+efa25aa213de0d5af41c102b9791fa68, the md5 on the note's RESIGN: PASS line, so both conditions of the hold are met.
+
+For the coordinator (no job writes the record):
+1. In SW/tasks/E9R.u1.json set installed_files["bs_optimizer/bench/e9ru1_mem.py"] to
+   efa25aa213de0d5af41c102b9791fa68 and remove the run_requires hold. Then check that run_gate returns [] and that a
+   launch job for e9ru1_mem appears (three earlier launches are recorded "unstarted").
+2. File the node/swarm/ change in "Proposed" items 2 and 3 as machinery (code role audits before install). Two points
+   for it: match the RESIGN md5 against the file's current md5, so an older PASS line changes nothing; and give a hold
+   that only waits for a re-sign a field code can clear (pipeline.py drops holds only on a new contract text).
