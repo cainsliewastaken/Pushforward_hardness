@@ -1,0 +1,37 @@
+{
+ "task": "q1.r1.u3.m1.u1",
+ "contract_md5": "51837e439d8cbbdd41f36e805ef94f28",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md:24",
+   "problem": "D^2 and H use raw weights, which include movement along the exactly inert mean directions; print centred-weight values beside them (debug read: the fail/fine log ratio of D^2 shifts by at most 0.085).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md:22",
+   "problem": "Gradients are orthogonal to the fixed mean directions, so the mean part of N_theta g_t is zero to rounding and cannot carry; print it as a check.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md:31",
+   "problem": "A family is judged against Delta M2 even if kappa holds most of delta_Nbar, so its factors could enter C_k while M2 carries little; not live on a c-weighted proxy from saved output. State delta_kappa beside C_k in the fact.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md:8",
+   "problem": "The decision does not say what the next why studies if the LN direction carries.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u1.md:43",
+   "problem": "'CPU against GPU float64' is wrong: the parent's analysis ran in CPU float64; the 1e-6 criterion stays valid.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-114838_q1.r1.u3.m1.u1_audit_f324",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T11:56:00",
+ "role": "active"
+}
