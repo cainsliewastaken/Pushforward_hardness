@@ -624,3 +624,25 @@ QUOTE: bs_optimizer/bench/tb_m1m1.py | if not gate_rel[n] <= TOL_U:
 2. bench/tb_m1m1.py:149: on b0.w1 and b1.w1 (rows > cols) commute_x divides by the rows operator, the larger side. This follows the contract's formula with Q_U on the rows; cite the two values with that denominator. No PREDICT line uses it.
 
 CODE: PASS
+
+## Range 873c7031f810..b2e6fb7adb33, code expert fork, job 20261214-114335_NONE_bench_review_5bd7
+
+VERDICT: PASS (no must)
+
+QUOTE: bs_optimizer/theory/inbox/q1.r1.u2.u2.md | The wrapper checks the clean tree, the md5 pins, the smoke's OK from the same script and `repro_ok.sh`.
+QUOTE: bs_optimizer/bench/q1r1u2u2_mr.py | if not sn <= snorm[-1] * (1.0 + MONO_REL):
+
+### Checked
+- Range: diff md5 205b6d5c4298d9c593d876ff8baba7da, two new files (install af9d7c74): q1r1u2u2_mr.py (md5 ff4e763b) and run_q1r1u2u2.sh (md5 aa269861). Both equal the staged code_r01 copies passed in q1.r1.u2.u2_code.md. No other bench file changed and no other bench or node script names them, so no other task's script is affected.
+- Contract (md5 6ed0f651): right-hand sides, P' = the pinned limit_projection with E removed inside its base, the smoothed CG, the 125/250/2000 stop rule, verifications 1-4, the reading rule, the four keys, the PREDICT and RUN labels, the wrapper's limits and the pass marker agree with the code.
+- Refusals before any write: GATE, loss, seed, smoke variables, device, non-empty output, clean tree, the four wrapper pins, smoke-before-run on the same script md5, repro and GPU memory all precede wc_begin. Inputs are only read; the 14 state and vector files and results.json match their pinned md5s on disk now.
+- Non-finite values: q^TGq, |r|^2 and the true residuals are tested finite; verifications 1-4 are written "not x <= limit", so a NaN halts; each halt exits 8, which the wrapper passes through with no OK marker and no PRED key.
+- Run here: bash -n and an ast parse pass. The script's CPU smoke (dbg_q1r1u2u2_code/, same md5) was read, not rerun. The wrapper has not run end to end: it requires GATE, so its first run is the RUN smoke line.
+
+### Findings (none a must)
+1. bench/q1r1u2u2_mr.py:331: the state and vector md5s are checked only in python, after the output folder exists (the wrapper pins results.json, not these); a mismatch ends in exit 8 with a non-empty folder that the same RUN line then refuses. No result is read.
+2. bench/run_q1r1u2u2.sh:30: the contract is under theory/inbox/ and enters only the provenance md5 list; a move by a theory merge during the run ends it with PROVENANCE CHANGED (exit 5), no OK marker.
+3. bench/q1r1u2u2_mr.py:262: classify() has a class "stopped" that the contract's reading rule does not name; it counts as unsolved. A fact that meets it says so.
+4. bench/run_q1r1u2u2.sh:37: the 75 min limit leaves about 9 min over the stated worst case on an unshared GPU; a timeout leaves partial results and a folder that the same RUN line refuses.
+
+CODE: PASS
