@@ -1,0 +1,88 @@
+{
+ "task": "BGPRIOR.u1",
+ "contract": "bs_optimizer/theory/inbox/BGPRIOR.u1.md",
+ "decision": {
+  "next": "What made the sign of the carried prior's alignment \u03b1 (DF82), and so what the next design item on the carried prior is: the previous step's scale (slope estimate, curvature estimate or order) or the direction G\u0303\u207am\u207b having moved away from the previous step; D4, D6 and DERIV S2 read it.",
+  "precision": "Per state, one term carrying more than half of the end slope S, or 'several'; the link between \u03b1 and S to a factor of 2; S resolved at 2 SE over F.",
+  "effort": "small",
+  "effort_why": "One replay of the two arms by the existing state saver (412 s + 110 s measured), one short read script and one wrapper; login-node GPU, unbilled.",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:675",
+    "bs_optimizer/theory/THEORY.md:138"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF82.md:8",
+    "bs_optimizer/knowledge/ASSETS.md:69"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 25,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "bgpu1_replay",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_bgpu1.sh replay /pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR_u1",
+   "minutes": 15,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "bgpu1_read",
+   "command": "env YDEV=cuda YLOSS=ce YSEED=5 ./run_bgpu1.sh read /pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR_u1",
+   "minutes": 8,
+   "mem_mib": 4096,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:19"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:94"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:25"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:19"
+  },
+  {
+   "finding": "closed.3",
+   "fixed": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:98"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:19"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/theory/inbox/BGPRIOR.u1.md:21"
+  }
+ ],
+ "job": "20261214-061909_BGPRIOR.u1_revise_0c04",
+ "head": "c126eabf",
+ "time": "2026-12-14T06:23:26",
+ "role": "theory"
+}
