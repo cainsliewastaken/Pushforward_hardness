@@ -283,3 +283,29 @@ Scope: $SCRATCH/hn_logs/held/D1/code_r01/ (MD5SUMS 00834664b2313720906607c4b3dbe
 
 VERDICT: PASS (code_r01 implements contract rev 2.7 L79-L83 and the RUN PLAN "Code needed" items; no must finding)
 CODE: PASS
+
+## Code review of held/D1/code_r02/ (rev 2.9, range projection), code expert fork, job 20261214-044821_D1_code_review_f771
+Scope: $SCRATCH/hn_logs/held/D1/code_r02/ (MD5SUMS 7287570757f6874be512a48a2e68d174, all entries verify): d1_scale.py 850e0f11, run_d1.sh 9f6a444b. Contract 47f12e6d23eaf3ba08a34174cf138cb1 (on disk matches, committed, unmodified). Base = installed d1_scale.py ac3bb8cf, run_d1.sh 069b0dd7 (both diffs read in full). No GPU run by me; checks: diffs, source, comparison with bench/e9r_rounds.py, bash -n, the worker's smoke_code_r02 log and results.json.
+RULINGS: none of BEST_STEP §0–§1 or §8 is touched by this delta (how the reference's right-hand side is computed); no new theory quantity is claimed.
+
+### Against the contract, end to end
+- "Range projection", block: pair_columns is textually identical to e9r_rounds.py (36cef7cb); DirectProj.block = lin_proj (mean removal on w1, w2) with q,k / v,o replaced by the dense pair solve (float64 SVD on CPU, cut 1e-10 sigma_max), input and output masked to mu. Same operator as class Limit. The smoke's record |P6 a - x|/|x| for SOAP's m at theta_150 is 0.0108678, DF66's e_6 to all printed digits. PASS.
+- Full projector: the same local basis, then theta_S by one Gram-Schmidt step against t = local(theta_S), S taken from make_project's own nl_null. The removed part lies in the column span of the kept singular vectors and t, so it cannot remove more than the null span. PASS.
+- "Applied to": the four right-hand sides of readout2_state (P_mu m, full-on-mu record, P_full m, P_full g_D) all go through P.checked; no rounds argument reaches a solved right-hand side (the only rounds=6 use is the record). grep finds no other projector call on a solved path. PASS.
+- "Unchanged": lin_proj, _sylv, make_project textually identical to installed; readout (1), rules (1)-(2), CG, sets, seeds, TF32 regions, pool check unchanged (diff). PASS.
+- "Check" and "Printed": both residuals relative to |a| with N = installed nl_null (mu-masked for block, theta_S term for full), limit 1e-10, NaN fails; failure prints column-0 "PROJECTOR RESIDUAL ... INVESTIGATE", records the stop and raises before any solve of that (optimizer, k); complete stays False, exit 9, wrapper 6. Removed share, per-pair columns / rank / smallest kept / largest cut and the P6 record are printed and stored in results.json. PASS.
+- Code needed (ii): run_d1.sh pins the rev 2.9 path and md5 and greps PROJECTOR RESIDUAL into provenance. PASS. (iii): the e9r_rounds.py pin is not edited. PASS.
+- R-H1/R-H1b: the object (projection onto the complement of the known null directions) is the contract's; CUT is a stated parameter; residuals on the smoke are <= 4.9e-15.
+- Smoke: results.json names d1_scale md5 850e0f11 (the staged file), no stop, no flags, complete; D1 SMOKE OK.
+
+### Not exercised
+GPU, k = 500, and the halting path (no failing input). All fail closed. d1_repro_r28 does not call DirectProj; d1_ehat_r28 is its first GPU use.
+
+### Not blocking
+- Install order: bench/e9ru1_mem.py:33 pins d1_scale.py ac3bb8cf, and E9R.u1's run e9ru1_mem (task RUNNING; run_task.py pid 252251 on login13 waiting for lane 0, no log, no bso_E9Ru1 output at this review) has not run. Installing this file first makes it halt on the pin (fails closed, E9R.u1 then needs a new round). The install job only waits while a lane lock is held or a command is going, and at most 2 h (node/swarm/pipeline.py, install()), so it does not guarantee the order.
+- GPU memory: DirectProj P stays alive through the CG solves of readout2_state (about 0.37 GB of float64 bases for four 4800 x 2399 blocks); `del P` after the four right-hand sides would free it. ehat's peak is not measured (spec 4000 MiB).
+- WORDING: d1_scale.py docstring and PRED line still cite rev 2.7 / 2.6 line numbers.
+OWED: install of D1 code_r02 (d1_scale.py 850e0f11) only after run e9ru1_mem has ended | coordinator | none
+
+VERDICT: PASS (code_r02 implements contract 47f12e6d "Range projection" and "Code needed" (i)-(iii); no must finding)
+CODE: PASS
