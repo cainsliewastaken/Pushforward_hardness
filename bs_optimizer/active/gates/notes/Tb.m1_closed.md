@@ -75,3 +75,37 @@ QUOTE: bs_optimizer/knowledge/facts/DF71.md | so information and operator are no
 ## Verdict
 R-H0c: NOT_DONE_BEFORE
 VERDICT: PASS
+
+# Tb.m1: closed audit of the launch-check revision (dispatcher fork of the closed expert, job 20261214-070413_Tb.m1_audit_69e4, HEAD 145c95ff)
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, contract_md5 f4ba905c08e56598f72c38cc76924e19 (md5sum checked, 104 lines, read whole). Not the author. No signature line: the verdict goes in the job's record. Reading only; nothing run.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim as quoted and hashed in the section above)
+- L9: "The only cap is the edge of $R$. There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: the 0.999 guard is the labelled line guard; order 1, K = 32, CG 250 and 6 projection rounds are labelled stand-ins.
+- L21: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: 0.5 is a disclosed reading convention.
+- L191: "Anything about more than one step or about the final loss." Obeyed: contract L81.
+
+DECISION: per group of Muon's step, whether a per-group rule in our design must change the operator, the information, both or either
+
+## First item, R-H0c: NOT_DONE_BEFORE
+- Changes against the version passed at 56bc440 (git diff): header note, the Proposition 5.3 line numbers (THEORY.md L485-L491, checked), the Launch paragraph, the RUN label tbm1_gpu2 in the RUN PLAN and the four PREDICT lines. Question, object, gates, reading rule and prediction ranges are unchanged.
+- tbm1_gpu2 is not a repeat: tbm1_gpu ended exit=3 before any computation (node/tbm1_gpu.log L2, done.txt), no bso_Tbm1 directory, knowledge line NOT-A-RESULT. tbm1_smoke_cpu passed with the lock check stubbed and is not rerun.
+- closed/INDEX.md lines changed since 56bc440: none splits a Muon group into information and operator. The new Tb line (done at (c), no per-group design task from Tb) does not close this question: its ruling (closed/inbox/2026-12-14_0530_active_Tb-k300-ruling.md L11) keeps a per-group rule open and names Tb.m1 as the MSE split.
+
+## Row
+- R-H0p PASS: whole contract re-read; order-1 block stand-ins, one step, no ranking, no bar.
+- R-H9 PASS: no closure; every outcome keeps both directions open.
+- R-H14 PASS: no move between directories.
+- R-H5 PASS with the wording finding below.
+- R-H1 PASS: Object unchanged; tb_m1.py md5 1ad505c4 (unchanged, as stated). The Launch cause checks against bench/wrap_common.sh wc_check_runq and node/swarm/run_task.py runq_lock; run_task sets GATE to the task id and runs check_repro.
+- R-H3 PASS. R-H4 PASS: published Muon inputs unchanged. R-H11 PASS: 1 seed, MSE, preliminary.
+
+## Findings
+1. Wording, not blocking (carried from the section above, still not applied): Tried before does not name D1 rev 2.7 (planned Q_op for Muon on the matrix block, CE, own memory). It does not settle this question (CE, no information corner, no aux group).
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | the question, object, reading rule and prediction ranges are unchanged.
+QUOTE: bs_optimizer/active/inbox/2026-12-14_Tb.m1.md | The rerun is `tbm1_gpu2`, with the same output directory (never created).
+QUOTE: bs_optimizer/closed/inbox/2026-12-14_0530_active_Tb-k300-ruling.md | a per-group rule stays open (Tb.m1 drafts the MSE operator/information split)
+
+## Verdict
+R-H0c: NOT_DONE_BEFORE
+VERDICT: PASS
