@@ -1,0 +1,56 @@
+{
+ "task": "LSORD",
+ "contract": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md",
+ "decision": {
+  "next": "whether designs on cross-entropy keep the order-1 line scale or raise it to order 2 (or 4, 8), by Proposition 5.13's test; MSE is already read (keep order 1, DF69)",
+  "precision": "per CE state, the sign at 2 SE of Delta_k - (1+delta_k)*Delta_1 on the scoring set, under delta = 0 and delta = delta_k",
+  "effort": "small",
+  "effort_why": "the harness exists and is audited; a two-line wrapper change and one run of about 20 minutes of login-node GPU, no allocation",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:691",
+    "bs_optimizer/theory/THEORY.md:903",
+    "bs_optimizer/theory/THEORY.md:177"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/INDEX.md:117",
+    "bs_optimizer/knowledge/INDEX.md:97",
+    "bs_optimizer/knowledge/INDEX.md:98",
+    "bs_optimizer/knowledge/INDEX.md:72"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:16"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "lsord_ce",
+   "command": "bash run_lsord.sh ce",
+   "minutes": 20,
+   "mem_mib": 6000,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [],
+ "job": "20261214-045745_LSORD_revise_4d55",
+ "head": "d4094b4",
+ "time": "2026-12-14T05:01:17",
+ "role": "active"
+}
