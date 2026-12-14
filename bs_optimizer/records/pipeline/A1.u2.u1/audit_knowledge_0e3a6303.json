@@ -1,0 +1,36 @@
+{
+ "task": "A1.u2.u1",
+ "contract_md5": "0e3a630312d3bd5048352547846b8094",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.u1.md:15",
+   "problem": "The answer that kron-L's order-1 value is the highest of the three at all four states is the maximum at s0, and the note (L45) puts kron-L's s0 outside the estimated radius at all four states. At min(s0, smallest calibration cap) kron-L is 0.000566 / 0.00139 / 0.000205 / 0.000839 against identity 0.000837 / 0.00267 / 0.00096 / 0.000206 (k=150/300/500/550), so it is below identity at 3 of 4 states. L78 would record this as a knowledge fact. Fix: add the in-cap value to table 1 and limit Result, L62 and L78 to it. The ranking decision still has support, since the in-cap value exceeds the loss at s_P 1.7 to 9 times and misorders kron-L against diag-L at k=550.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.u1.md:45",
+   "problem": "Wording: s_P is the line optimum, not where the loss leaves the order-1 model. At s_P the loss is 1.36 / 0.91 / 0.69 / 0.77 times the model for kron-L. On the saved grid it falls well below the model at about s/s0 = 0.06 / 0.125 / 0.016 / 0.25.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.u1.md:26",
+   "problem": "Wording: the run's code is not named (mop_diag_ce, HEAD 41b87ec6, mop_diag.py md5 0a8a1484, mop.py md5 66773455). The fact made from this note should carry these.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.u1.md:78",
+   "problem": "G1-G4 stay open and the note is to cover DF109 difference 1, but a COVERED bullet needs an open task and this one closes on signature. knowledge/SUMMARY.md has no bullet for the difference yet. Done means should name what holds G1-G4 afterwards (a hold with the revive condition, or a REQUESTED file).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.u1.md:59",
+   "problem": "Soft (R-S1): 'curvature' is used for the Gauss-Newton quadratic form (also L71).",
+   "must": false
+  }
+ ],
+ "job": "20261214-124217_A1.u2.u1_audit_1f9b",
+ "head": "b25cc567",
+ "time": "2026-12-14T13:03:20",
+ "role": "knowledge"
+}
