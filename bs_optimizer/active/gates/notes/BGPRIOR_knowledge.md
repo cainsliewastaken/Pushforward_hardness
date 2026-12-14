@@ -197,3 +197,7 @@ NOT-A-RESULT: bgprior_grid_ce_a2_smoke | CPU code smoke at cut sizes (2 batches,
 ### Run bgprior_align_smoke (knowledge, 2026-12-14)
 Read: $SCRATCH/hn_logs/node/bgprior_align_smoke.log. CPU code smoke of the contract md5 f9721c2a wrapper at cut sizes (2 batches, F 64, A 64; GATE unset, runq and repro stubbed), exit 0 with ALIGN OK. Its alpha, ca, dJ, RULE, OUTCOME, LINEOPT and SCALE CHECK values are not readings and no contract relies on them; its output folder bso_BGPRIOR_smoke/align is not a reusable asset.
 NOT-A-RESULT: bgprior_align_smoke | CPU code smoke at cut sizes (2 batches, F 64, A 64, GATE unset, runq and repro stubbed); it checked that the wrapper runs and measured nothing
+
+### Run bgprior_align_mse_smoke (knowledge, 2026-12-14)
+Read: $SCRATCH/hn_logs/node/bgprior_align_mse_smoke.log and records/scores/bgprior_align_mse_smoke.json. CPU code smoke of the contract md5 f9721c2a wrapper in align_mse mode at cut sizes (2 batches, F 64, A 64, cap pool 32; GATE unset, runq and repro stubbed), exit 0 with ALIGN OK. Its alpha, ca, dJ, d01, RULE, OUTCOME, LINEOPT, a3b and SCALE CHECK values are not readings and no contract relies on them; its output folder bso_BGPRIOR_smoke/align_mse is not a reusable asset.
+NOT-A-RESULT: bgprior_align_mse_smoke | CPU code smoke at cut sizes (2 batches, F 64, A 64, cap pool 32, GATE unset, runq and repro stubbed); it checked that the wrapper runs and measured nothing
