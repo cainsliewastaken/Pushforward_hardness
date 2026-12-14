@@ -90,3 +90,22 @@ CODE: FAIL
 
 DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | SCALE CHECK at every step of A1 and A2
+
+## Review of held/BGKSTEP/code_r12/ (MD5SUMS b3f2ce58a4a0c5a72d1cadbbf4867a34; code expert dispatcher fork, job 20261214-040610_BGKSTEP_code_review_4165, HEAD 6bc8291)
+Contract: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 39000479615a09dc4cf25068d97f3655 (unchanged since the r11 review). Files: bgk_run.py d5cd6138, bgk_read.py db176f71, run_bgk.sh e7af1bb8 (byte-identical to r11); md5sum -c OK, bash -n OK, Python parse OK. Pins on disk match: oh1.py, bestgain_grid.py, bso.py, yardstick_seq.py, series.py, rootR.py, signfit.py.
+
+### The r11 must is closed
+- bgk_run.py L346-L352: for the const arm the hook forms mh from a clone of exp_avg in oh1.py's own operations and order (oh1.py L498-L505: add T with alpha 1 - b1^(t-1), mul b1, add gp with 1 - b1, divide by 1 - b1^t). exp_avg itself is not touched.
+- L413-L414: the SCALE CHECK's u is u_of(mh) for A1, so eta* and rho^_32 of the recomputed cell come from it too; A2, A3, A4 keep m- + g nu. L433: mh is saved in A1's states. bgk_read.py L81-L84: the U CHECK of A1 uses the saved mh.
+- CPU check of the code job with TF32 input rounding emulated in SOAP's project and project_back (held/BGKSTEP/check_r04, drv.py): the r11 bytes read u 4.79e-05 and stop with "SCALE CHECK failure (A1)"; the r12 bytes read u, lambda, eta*, rho^_32 and eta all 0 for A1 and A2, and the readouts of A1 and A2 pass (READOUT OK). The r11 failure agrees with the 4.3e-5 to 4.6e-5 of the r11 review. No GPU reading exists.
+- Rest of the three scripts: the diff r11 to r12 is these lines only; the r11 review's end-to-end agreement stands. The added work is one clone per tensor per A1 step, so the stated minutes are unaffected.
+
+### Non-blocking
+1. For A1 the U CHECK no longer touches the saved m- and nu, and the A1 readouts build their designs from m-. My CPU load of check_r04/code_r12_run/states_A1/state_t3.pt: m- + g nu against mh, max relative difference 1.19e-7, so they agree there. A later round may print that difference in bgk_read.py's U CHECK (memory level, not through project_back).
+2. The smoke does not emulate TF32, so it cannot show this class of check failure; on a GPU the first reading is bgkstep_mse_a12's SCALE CHECK A1.
+3. The owner's yes of prompt 93 covered about 2.9 h; the contract asks 229 min before any GPU label (r11 item, not a code item).
+
+CODE: PASS
+
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | SCALE CHECK at every step of A1 and A2
