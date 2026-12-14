@@ -48,3 +48,23 @@ Minimal fix (no run): replace L30's first sentence. Either name a request file t
 - When E9R.u1's end state is recorded, the knowledge/SUMMARY.md L81 bullet is rewritten to say (b) and to end with a REQUESTED file that exists and asks the Gamma / C_n question.
 
 QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | Signed; the task closes as covered by E9R.u1.
+
+# E9R.u1.u1: active audit of the second revision (job 20261214-123222_E9R.u1.u1_audit_8b3b, HEAD 2e738cc1)
+
+Audited `bs_optimizer/theory/inbox/E9R.u1.u1.md`, md5 b60a029aaa2f9bcec17a284b6056aac4 (md5sum checked). Verdict: PASS. Labels: 1 seed, CE, two states, preliminary.
+
+## The earlier block
+Fixed. L30 no longer says the request is filed: it says not filed, gives the question, facts (DF103) and both revive triggers (L31-L34), and sends it as an outbound follow-up. The reverted write it cites is in alarms.log (12:07:20). The follow-up ran (job 20261214-123108_E9R.u1.u1_followup_101b): at 12:34 `active/inbox/2026-12-14_1205_theory_why-task-request-E9R.u1-gamma.md` exists, not yet committed, with the same question and triggers and an active answer "not now" (TRIGGER: task DERIV state DONE). L27: the three E9R.u1 audit records of md5 c8a1ba69 read pass, and E9R.u1.md still has that md5.
+
+## Rows
+- R-H00 PASS: the decision (which contract carries the end state) and its precision are stated; effort small.
+- R-H0a to c PASS: cited lines checked (THEORY.md:207, DF103.md:9, E9R.u1.md:70 and :79, closed/INDEX.md:17).
+- R-H5, R-S3 PASS: no end state and no DF103 update of its own. R-H14 PASS (no movement back).
+- R-H9 PASS: the gap is stated and has its follow-up. R-H11 PASS (labelled preliminary). R-H13 PASS.
+- R-H6, R-H8, R-H10 N/A: no design, run or code.
+
+## Non-blocking
+- L30: "Not filed" and "no write of this task can reach that folder" were true of the revision job; the task's follow-up job does hold that file in its write set and has written it.
+- `knowledge/facts/DF103.md` L14 and `knowledge/SUMMARY.md` L82 did not yet carry end state (b) at this HEAD. It is E9R.u1's to record (its Verification 6, "fact updated"), not this note's.
+
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u1.md | **Not filed.** No request file in `active/inbox/` carries this gap
