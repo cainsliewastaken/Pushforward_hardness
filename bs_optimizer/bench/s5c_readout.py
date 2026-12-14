@@ -1,5 +1,6 @@
 #!/usr/bin/env python
-"""s5c_readout.py (staged for bench/s5c_readout.py) -- S5COMMON rev 1.3 (contract bs_optimizer/active/inbox/
+"""s5c_readout.py (staged for bench/s5c_readout.py) -- S5COMMON rev 1.4 (code_r17: rev 1.4 L35, TF32 / pool md5 of the overlap
+check, see POOL_PIN; otherwise rev 1.3 as below) (contract bs_optimizer/active/inbox/
 2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md, md5 d247152572e4988bb68a4a529859bc6a, CONSOLIDATED ALL_FOUR_PASS).
 r15 (rev 1.3): no candidate's O4 scale takes its numerator from the memory that defines its own direction.  D3-gD, D6-a, D6-b
 are scaled by eta = -gbar_Dh.u / u^T G u with gbar_Dh the mean training-loss gradient at theta_k on HALF h of set D
@@ -107,6 +108,13 @@ if not SMOKE and (ys.SEED, LR, K, ys.T, ys.V, ys.D, ys.NB, ys.B) != (5, 0.025, 6
 STATES = CFG["states"]
 if FORCE_NONFINITE and (not SMOKE or os.environ.get("GATE")):
     sys.exit("s5c_readout.py: S5C_SMOKE_FORCE_NONFINITE is smoke-only (GATE unset, smoke sizes)")
+# rev 1.4 L35 (code_r17, TF32POOL M2-M3): the training pool of the overlap check is drawn at the replay's flags (TF32 on) and its md5
+# (pool[0] of bso.make_pool(600), as gpu_replay_test.py L33) must be POOL_PIN on GPU; on the CPU smoke it is not checkable
+# ("POOL MD5 NOT CHECKED (cpu)"), unless S5C_SMOKE_POOL_MD5 (smoke only) gives a value to compare, to exercise the stop.
+POOL_PIN = "718b0b1ba5c9ac500396aa6699f3d693"
+POOL_WANT = POOL_PIN if DEV != "cpu" else os.environ.get("S5C_SMOKE_POOL_MD5")
+if os.environ.get("S5C_SMOKE_POOL_MD5") is not None and (not SMOKE or os.environ.get("GATE") or DEV != "cpu"):
+    sys.exit("s5c_readout.py: S5C_SMOKE_POOL_MD5 is smoke-only (GATE unset, YDEV=cpu)")
 # rev 1.3 L34 (F units, FL1): S 4.14; D3-gD 4.14 + 3.0 + 106.3 + c_num; D6-a 10.1 + 72.0 + c_num; D6-b 12.6 + 72.0 + c_num.
 # c_num = the 512-sequence numerator gradient per step (a stand-in for a design's fresh-sequence numerator; km3 W4: it prices
 # a design's per-step numerator, not this run's compute, which draws gbar_Dh once per state): 512 / ys.B = 16 batch-equivalent
@@ -258,15 +266,21 @@ def draw_sets(replay_info):
     hB = set().union(*[hashes(x) for x, _ in sets["B"]])
     hS = set().union(*[hashes(x) for x, _ in sets["S"]])
     need = (max(STATES) + 1) * ys.B
-    pool = bso.make_pool(K)                            # the training pool (seed 555 + 1000 (SEED - 5))
+    try:                                               # code_r17 musts 1-2: the training pool (seed 555 + 1000 (SEED - 5)) at the
+        pool, _ = bso.make_pool_at(K, True, POOL_WANT)  # replay's flags (TF32 on), md5 checked; prints its flags and md5 (M1)
+    except bso.PoolMD5Mismatch:                        # 'POOL MD5 MISMATCH: got .. want .. INVESTIGATE' printed: no overlap
+        sys.exit(8)                                    # check, no reading (rev 1.4 L35, exit 8)
     hP = hashes(pool[0][:need])
     hH = hashes(ys.XH)                                 # held-out set (seed 77 + SEED)
     # D6's ppool shadow along the replay: xsep sequences, one draw of B per shadow reading, generator 7070 + SEED (d6 replay)
     nread = sum(int(v["readings"]) for v in replay_info["states"].values())
     gsep = torch.Generator(device=DEV).manual_seed(7070 + ys.SEED)
     hX = set()
-    for _ in range(nread):
-        hX |= hashes(ys.draw(ys.B, gsep)[0])
+    with bso.tf32_set(True):                           # code_r17 must 1: at the replay's flags (d6.replay drew them at the default)
+        print("TF32 FLAGS shadow xsep draws %s" % bso.tf32_flags(), flush=True)
+        for _ in range(nread):
+            hX |= hashes(ys.draw(ys.B, gsep)[0])
+    print("TF32 FLAGS after the overlap draws (readout) %s" % bso.tf32_flags(), flush=True)
     ov = {"D1_D2": len(hD1 & hD2), "F_D": len(hF & hD), "F_scored": len(hF & hB), "F_sigma": len(hF & hS), "F_train": len(hF & hP), "F_held": len(hF & hH),
           "F_shadow": len(hF & hX), "D_scored": len(hD & hB), "D_sigma": len(hD & hS), "D_train": len(hD & hP),
           "D_held": len(hD & hH), "D_shadow": len(hD & hX), "scored_sigma": len(hB & hS), "scored_train": len(hB & hP),

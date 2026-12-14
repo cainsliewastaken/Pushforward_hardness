@@ -1,5 +1,7 @@
 #!/bin/bash
-# S5COMMON wrapper r15 (contract active/inbox/2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md, md5 d247152572e4988bb68a4a529859bc6a).
+# S5COMMON wrapper r17 (contract active/inbox/2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md, md5 da7d046987297deb6463448ba0d22034).
+# r17 (rev 1.4, TF32POOL): pins rev 1.4 (L35: pool md5 pinned, POOL MD5 MISMATCH ... INVESTIGATE, exit 8); the provenance grep keeps the
+# POOL MD5 / TF32 FLAGS lines (must 3); S5C_SMOKE_POOL_MD5 (CPU smoke only, refused with GATE) forces the pool check to compare.
 # r15 (rev 1.3): the readout REUSES the saved replay states (no replay): the replay dir must end with S5C REPLAY OK and be written by
 # the same d6_onestep.py; s5c_readout.py itself changed (r14 -> r15), so its md5 is no longer required to match the replay's; the
 # states are checked by md5 against the contract's pins inside s5c_readout.py (STATE MD5 MISMATCH, exit 6 via its exit 1).
@@ -25,9 +27,9 @@ case "$MODE" in replay) OUTD=${2:-}; [ -n "$OUTD" ] || { echo "usage: run_s5c.sh
                 *) echo "usage: run_s5c.sh replay <DIR> | readout <DIR> <OUT>"; exit 2;; esac
 [ "${YLOSS:-}" = ce ] || { echo "YLOSS must be ce (MSE held)"; exit 2; }
 [ "$WC_SMOKE" = 1 ] || [ "$YDEV" = cuda ] || wc_refuse "a gated run needs YDEV=cuda"
-wc_refuse_on_gate SMOKE D6_SMOKE_FORCE_RHO D6_SMOKE_THETA_MD5 YD4SMOKE S5C_SMOKE_FORCE_NONFINITE
-CONMD5=d247152572e4988bb68a4a529859bc6a
-CONTRACT=bs_optimizer/active/inbox/2026-11-30_1945_active-admin_S5COMMON-readout-rev1.3.md
+wc_refuse_on_gate SMOKE D6_SMOKE_FORCE_RHO D6_SMOKE_THETA_MD5 YD4SMOKE S5C_SMOKE_FORCE_NONFINITE S5C_SMOKE_POOL_MD5
+CONMD5=da7d046987297deb6463448ba0d22034
+CONTRACT=bs_optimizer/active/inbox/2026-12-01_1251_active-admin_S5COMMON-readout-rev1.4.md
 IMG=nersc/pytorch:26.01.01
 SOAPPY=$SCRATCH/swin_long24/code/optimizer/bench/third_party/soap/soap.py
 WC_FILES="run_s5c.sh wrap_common.sh s5c_readout.py d6_onestep.py d4_onestep.py stepgap.py diag.py repro_ok.sh gate_check.py check_repro.sh oh1.py bso.py yardstick_seq.py series.py rootR.py runq.sh"
@@ -49,10 +51,10 @@ fi
 WC_INPUTS="$SOAPPY $SCRATCH/hn_logs/bso_OH1_v4_ce/summary_v4.txt ${REPRO_LOG:-}"
 # ---- all checks passed: create, then write ----
 wc_begin "$OUTD/provenance_$MODE.txt" "$OUTD"
-wc_log "S5C $MODE (rev 1.3): CE seed 5, rate 0.025, K 600; label: 1 seed, CE only, single problem, 4 states, preliminary; independent numerator gbar_D (halves D1/D2); D6 rows conditional on the ppool gain (BESTGAIN)"
+wc_log "S5C $MODE (rev 1.4): CE seed 5, rate 0.025, K 600; label: 1 seed, CE only, single problem, 4 states, preliminary; independent numerator gbar_D (halves D1/D2); D6 rows conditional on the ppool gain (BESTGAIN)"
 wc_log "image $(shifterimg lookup $IMG 2>/dev/null) ($IMG)"
 export YDEV YLOSS YSEED=${YSEED:-5} YLR=${YLR:-0.025} YK=${YK:-600}
-if [ "$WC_SMOKE" = 1 ]; then export S5C_WRAP_SMOKE=1 ${S5C_SMOKE_FORCE_NONFINITE:+S5C_SMOKE_FORCE_NONFINITE} OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${MKL_NUM_THREADS:-4}
+if [ "$WC_SMOKE" = 1 ]; then export S5C_WRAP_SMOKE=1 ${S5C_SMOKE_FORCE_NONFINITE:+S5C_SMOKE_FORCE_NONFINITE} ${S5C_SMOKE_POOL_MD5:+S5C_SMOKE_POOL_MD5} OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${MKL_NUM_THREADS:-4}
   wc_log "WRAPPER SMOKE: cut sizes, GATE unset, YDEV=cpu (not a gated run)"
 else unset S5C_WRAP_SMOKE SMOKE; fi
 if [ "$MODE" = replay ]; then
@@ -62,10 +64,10 @@ if [ "$MODE" = replay ]; then
 else
   timeout --signal=TERM --kill-after=30 30m shifter --image=$IMG python -u s5c_readout.py readout "$SD" "$OUTD/out" > "$OUTD/readout.log" 2>&1
   RC=$?; wc_log "s5c_readout.py readout exit $RC"
-  grep -E '^(CROSS-RUN RECORD|REPLAY MISMATCH|C_NUM|PAIR|D4 A3|S5C DONE|INVESTIGATE|OVERLAP|STATE MD5)' "$OUTD/readout.log" | tee -a "$WC_P"
+  grep -E '^(CROSS-RUN RECORD|REPLAY MISMATCH|C_NUM|PAIR|D4 A3|S5C DONE|INVESTIGATE|OVERLAP|STATE MD5|POOL MD5|TF32 FLAGS)' "$OUTD/readout.log" | tee -a "$WC_P"   # code_r17 must 3
 fi
 wc_end || exit 5
-[ $RC -eq 8 ] && { wc_log "INVESTIGATE: s5c_readout.py stopped on a non-finite value (exit 8)"; exit 8; }
+[ $RC -eq 8 ] && { wc_log "INVESTIGATE: s5c_readout.py stopped with exit 8 (a non-finite value, or POOL MD5 MISMATCH; lines above)"; exit 8; }
 [ $RC -eq 0 ] || exit 6
 [ "$MODE" = replay ] && wc_log "S5C REPLAY OK"
 [ "$MODE" = readout ] && wc_log "S5C OK"
