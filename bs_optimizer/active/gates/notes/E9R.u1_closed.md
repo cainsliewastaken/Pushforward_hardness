@@ -37,3 +37,40 @@ QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | No closed task asks where a memory'
 VERDICT: PASS (W1, W2 wording)
 R-H0c: not_tried
 ROW: PASS
+
+## Delta round on the revision (dispatcher fork of the closed expert, job 20261214-025047_E9R.u1_audit_0baa, HEAD e53940b)
+Contract: bs_optimizer/theory/inbox/E9R.u1.md, contract_md5 b769b2bc8c5b06dbe02628ce8fc04f1e (md5sum checked). This section applies to that md5; the section above stays as written for 602b6a6f. Verdict in the job's record.
+
+### RULINGS (best_step/BEST_STEP.md)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: the identity is exact algebra on the run's own gradients; the null projector is the limit; nothing is claimed about the best step, R or training.
+
+### First item, R-H0c: not tried (PASS)
+The revision adds no question. No bso_E9Ru1 folder exists. L14 now names OH2/OH3 (on hold, a transport term, not this split), P7i2 and DF62.
+
+### Earlier findings
+- W1 partly fixed: L14 names the items consulted. Lookups (L67-L70) still has no movement-history line and no produced facts/assets line.
+- W2 fixed: L8 says one seed closes nothing and that after a failed check the why stays open.
+
+### Changed text, checked
+- Decision: the displacement-logging licence is dropped; the decision is the record of DF66's difference.
+- Stop condition (d), L5 and L8: fails, see M1.
+- L38-L39, L47-L48: Muon state pin, g_t saved before opt.step(), the float64 recompute and |N p|/|a| as the split s are consistent with the identity (L29).
+- L54: the lambda_SOAP debug values and "carries at theta_150, not at theta_500" match E9R.u1_knowledge.md (0.355 against half-gap 0.275; 0.215 against 0.305).
+
+### Row
+- R-H0p FAIL (M1): end state (d) says more than its test shows. No theory object is a choice; no optimizer is a bar.
+- R-H9 FAIL (M1): under (d) a gap present at one state can be recorded as a stand-in product and left with no follow-up.
+- R-H5 PASS (W3). R-H1 PASS. R-H3 PASS. R-H4 N/A. R-H11 PASS: 1 seed, CE, two states, preliminary. R-H14 PASS: a revision answering findings; no directory move.
+
+### Findings
+- M1 (must), L8 with L5: "(d) \"no gap\" if Δ_k < 0.1 at either state" fires (i) when the gap is present at one state and not the other (e.g. Delta_150 = 0.55, Delta_500 = 0.05), and (ii) when the gap is large and reversed (e.g. Delta = -0.5, Muon's share the larger). L5 then records "no gap once the real batch gradient is used" and re-records DF66's gap as a product of its stand-in g. Both are false for those inputs and drop an open difference. Fix, minimal, no run or prediction change beyond the names: (d) requires |Delta_k| < 0.1 at both states; a gap at one state only, or of opposite sign at the two, gets its own printed end state that keeps the why open and names the state(s); a reversed gap at both states is printed as reversed (the carry rule delta/Delta > 1/2 already handles the sign).
+- W3 (wording), L33 and L13: "the difference of the two λ, which is what counts, is not known" is out of date against L54's debug reading; DF20's repro_r22 states (gB, SOAP state at k = 150 and 500) are still not listed as reused.
+- W1 (wording, carried), L67-L70: add the movement-history line and the produced fact, run row and planned assets.
+
+DECISION: what is recorded as the account of DF66's open removed-share difference
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.md | (d) "no gap" if Δ_k < 0.1 at either state
+VERDICT: BLOCK (M1; W1, W3 wording)
+R-H0c: not_tried
+ROW: FAIL (R-H0p, R-H9: M1)
