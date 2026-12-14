@@ -1,0 +1,22 @@
+{
+ "task": "RUN.u1",
+ "contract_md5": "241859ed648fc78f09791ac84d4971cd",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.md:58",
+   "problem": "The prediction basis calls stored eta* 0.00885 'the parent's step'; it is the MSEgap_B state's eta_star (lsord_mse.log line 21), not LSORD's batch order-1 step, whose median on u1 at k=500 is 0.01083 (C-des, arm L1; ratio about 0.068 to the median cap). No log path is cited.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.md:23",
+   "problem": "Line citations drifted: row O4-a/b is theory/THEORY.md:903 (cited as :901); Proposition 5.13 is at :691 and 5.13b at :694 (cited as :692).",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-045613_RUN.u1_audit_860d",
+ "head": "0ed5aaa",
+ "time": "2026-12-14T05:03:51",
+ "role": "knowledge"
+}
