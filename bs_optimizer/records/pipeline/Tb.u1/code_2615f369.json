@@ -1,0 +1,18 @@
+{
+ "task": "Tb.u1",
+ "dir": "held/Tb.u1/code_r01/",
+ "install": [
+  {
+   "file": "tb_why.py",
+   "to": "bs_optimizer/bench/tb_why.py"
+  },
+  {
+   "file": "run_tbu1.sh",
+   "to": "bs_optimizer/bench/run_tbu1.sh"
+  }
+ ],
+ "job": "20261214-023809_Tb.u1_code_71cf",
+ "head": "7206177",
+ "time": "2026-12-14T02:44:10",
+ "role": "code"
+}
