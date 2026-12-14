@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u1",
+ "contract_md5": "9d1fab93c16905fc5e60463835609dd9",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:35",
+   "problem": "The decision is already fixed by saved output. Information or scale qualifies only if it accounts in every unread pair that is not indeterminate. From the logged seed 7 values (node/q1r1_s7_gpu.log; 1 seed, preliminary) the pair has a shortfall at calls 37, 52, 77, 97, information passes at most 3 steps (52, 77, 97) and scale 0, whatever the SEs of h. So neither can qualify and no part is named, whatever the seed 7 rerun and seed 5 give (h_P is never named). L40's statement that the seed 7 pass counts and verdicts are unread does not hold for these two verdicts. Fix: close from saved output (no part named; state against P stays open) and remove the q1r1u1_s7r1_gpu and q1r1u1_s5_gpu RUN lines; h SEs for seed 7, if wanted, are a CPU bootstrap on saved corner losses. Do not drop seed 7 from the combination after its values were read; a run kept for the seed reading needs a decision that reads it.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:59",
+   "problem": "The RUN line's mv runs before the wrapper's checks, so after a refusal (GPU busy, exit 6) the same line cannot be retried: mv fails on the missing s7 folder. Moot if the run is removed.",
+   "must": false
+  }
+ ],
+ "job": "20261214-120834_q1.r1.u1_audit_066e",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:17:57",
+ "role": "active"
+}
