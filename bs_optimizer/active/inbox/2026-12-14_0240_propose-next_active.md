@@ -16,3 +16,9 @@ No new experiment is proposed. Two written contracts are stuck before their audi
 - The revise job 20261214-010607_CAPEST_revise_fa72 is held: "an experiment contract lists at least one run spec" (node/swarm/pipeline.py validate(), lines 111-112). Its edits were reverted (alarms.log 01:20:14; copies in quarantine/).
 - The held job keeps its source key, so no second revise is issued.
 - Needed: the code role either sets the task kind to a non-experiment kind or lets validate() accept a no-run decision contract, then reruns the revise.
+
+## Follow-up of item 1 (job 20261214-024409_S5COMMON_followup_c9af, HEAD 4db5e15)
+- Checked: SW/tasks/S5COMMON.json is DRAFTED on md5 d5fd9c9c, with no verdicts and the old blocked_on entry.
+- In node/swarm, blocked_on is emptied only when a new task is made (runrec.py) or a held task's trigger fires (sources.py); neither applies. Request sent to the coordinator.
+
+FOLLOW-UP: S5COMMON -> contract active/inbox/2026-12-14_0219_propose-next_active.md
