@@ -376,4 +376,15 @@ T.ok("bs_optimizer/theory/b4.md" not in _v and os.path.exists(os.path.join(R, "b
 for _j in (ja, jb):
     Q.move(_j, "pending", "failed", "test", result={"state": "x"})
 os.unlink(os.path.join(R, "bs_optimizer/theory/b4.md"))
+# (e) a fork that rewrote a whole gate note: committed lines restored, its content appended
+_n = "bs_optimizer/active/gates/notes/Q_knowledge.md"
+open(os.path.join(R, _n), "w").write("# old audit\nCONTRACT: c1\nverdict old\n"); _g("add", _n); _g("commit", "-qm", "q note")
+open(os.path.join(R, _n), "w").write("# new audit\nCONTRACT: c2\nverdict new\n")
+D.keep_notes_appended({"id": "t-e", "write": [_n]})
+_c = open(os.path.join(R, _n)).read()
+T.ok(_c.startswith("# old audit\nCONTRACT: c1\nverdict old\n") and "# new audit\nCONTRACT: c2\nverdict new" in _c, "rewritten note: history kept, new section appended (%r)" % _c)
+open(os.path.join(R, _n), "w").write("# old audit\nCONTRACT: c1\nverdict old\n\n## second\nmore\n")
+D.keep_notes_appended({"id": "t-e2", "write": [_n]})
+T.ok(open(os.path.join(R, _n)).read() == "# old audit\nCONTRACT: c1\nverdict old\n\n## second\nmore\n", "an appended note is left alone")
+_g("checkout", "--", _n)
 sys.exit(T.done())

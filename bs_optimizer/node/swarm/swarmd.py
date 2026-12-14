@@ -387,6 +387,33 @@ def note_ended(job):
     C.append_jsonl(C.p("ended_writes.jsonl"), {"time": C.now(), "id": job["id"], "write": sorted(set(ws))})
 
 
+def keep_notes_appended(job):
+    """Gate notes are append-only (note_lint).  Forks rewrote a whole note with Write despite the prompt (2026-12-14:
+    MCOS, BENCH.f1, LSORD audits held on 'earlier lines changed').  Restore the committed lines unchanged and append
+    what the fork wrote after the longest common prefix, so the history stays and the new section is kept."""
+    for w in job.get("write") or []:
+        if "/gates/notes/" not in w or not w.endswith(".md"):
+            continue
+        fp = os.path.join(C.repo(), w)
+        head = C.git("show", "HEAD:" + w, check=False)
+        if not head or not os.path.isfile(fp):
+            continue
+        cur = io.open(fp, encoding="utf-8", errors="replace").read()
+        if cur.startswith(head) or cur.startswith(head.rstrip("\n")):
+            continue
+        hl, cl = head.rstrip("\n").split("\n"), cur.split("\n")
+        k = 0
+        while k < min(len(hl), len(cl)) and hl[k] == cl[k]:
+            k += 1
+        tail = [l for l in cl[k:]]
+        new = "\n".join(hl) + "\n\n" + "\n".join(tail).lstrip("\n")
+        if not new.endswith("\n"):
+            new += "\n"
+        io.open(fp, "w", encoding="utf-8").write(new)
+        C.append_jsonl(C.p("notes_reappended.jsonl"), {"time": C.now(), "job": job["id"], "note": w,
+                                                       "head_lines": len(hl), "kept_from": k, "appended": len(tail)})
+
+
 def post_job_diff(job, others_write):
     """Changes outside the job's write set (and other running jobs' write sets) since the job started: reverted."""
     idx = C.read_json(C.p("out", job["id"] + ".snapidx"), {}) or {}
@@ -636,6 +663,7 @@ def reap(job, others_write):
     if viol:
         C.alarm("swarmd", "job %s wrote outside its write set: %s (reverted)" % (job["id"], viol[:5]))
         return finish(job, "bad_form", "wrote outside its write set: %s" % viol[:5], cost, ["write outside set: %s" % v for v in viol])
+    keep_notes_appended(job)
     probs = F.validate(job, text)
     size = None
     if job["kind"] == "expert_init" and not probs:
@@ -699,6 +727,7 @@ def reap_batch(lead, mem, others_write):
             _restore_writes(j)
             finish(j, "bad_form", "batch reply has no '### %s' section" % j["id"], c, ["missing batch section"])
             continue
+        keep_notes_appended(j)
         probs = F.validate(j, parts[j["id"]])
         if probs:
             _restore_writes(j)

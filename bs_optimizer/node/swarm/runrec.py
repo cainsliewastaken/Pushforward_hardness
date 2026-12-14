@@ -90,6 +90,8 @@ def _source(src, where):
     if not ln.isdigit() or int(ln) < 1:
         return ["%s: source line must be a positive number (%r)" % (where, src)]
     fp = path if os.path.isabs(path) else os.path.join(C.repo(), path)
+    if not os.path.isfile(fp) and path.startswith("held/"):
+        fp = os.path.join(C.held(), path[len("held/"):])    # staged code lives in the held dir (code_dir 'held/...')
     if not os.path.isfile(fp):
         return ["%s: source file %s does not exist" % (where, path)]
     with open(fp, "rb") as f:

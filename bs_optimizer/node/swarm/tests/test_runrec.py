@@ -225,4 +225,7 @@ rp = os.path.join(R, "bs_optimizer/active/gates/ROSTER.json"); os.makedirs(os.pa
 json.dump({"roles": {"theory": {"expert_session": "11111111-1111-1111-1111-111111111111", "expert_status": "PASS"},
                      "knowledge": {"expert_session": "22222222-2222-2222-2222-222222222222", "expert_status": "PASS"}}}, open(rp, "w"))
 T.ok(D.expert_of("theory")[0] is None and D.expert_of("knowledge")[0] == "22222222-2222-2222-2222-222222222222", "a banned expert is never returned for forking; others are")
+os.makedirs(os.path.join(C.held(), "ZZ/code_r01"), exist_ok=True)
+open(os.path.join(C.held(), "ZZ/code_r01/a.py"), "w").write("x\ny\n")
+T.ok(RR._source("held/ZZ/code_r01/a.py:2", "f") == [] and RR._source("held/ZZ/code_r01/a.py:3", "f"), "source: held/ paths resolve in the held dir")
 sys.exit(T.done())
