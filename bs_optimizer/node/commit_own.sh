@@ -24,7 +24,7 @@ trailers="Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 # COMMIT_OWN_TRIES: tries at 5 s while another commit holds index.lock (default 24 = 2 min; the dispatcher uses 3, CS5)
 for i in $(seq 1 ${COMMIT_OWN_TRIES:-24}); do
   if [ ! -e .git/index.lock ]; then
-    git add -- "$@" && git commit -q -m "$msg" -m "$trailers" -- "$@" && { git log -1 --oneline; debt_after_commit; exit 0; }
+    git add -- "$@" && git commit -q -m "$msg" -m "$trailers" -- "$@" && { git log -1 --oneline; exit 0; }
     [ -e .git/index.lock ] || { echo "commit failed (not a lock)" >&2; exit 4; }
   fi
   sleep 5

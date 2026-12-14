@@ -217,7 +217,8 @@ def p_inbox_debt_jobs():
     open(os.path.join(r, "bs_optimizer/active/inbox/INDEX.md"), "w").write("idx\n")
     open(os.path.join(r, "bs_optimizer/active/inbox/new.md"), "w").write("x\n")
     _env.commit("inbox")
-    open(os.path.join(os.environ["DEBT_NODE"], "debt", "DEBT_theory.txt"), "w").write("DEBT theory: D1-x | theory inbox unmerged | theory/inbox/a.md\n")
+    os.makedirs(C.p("debt"), exist_ok=True)   # the swarm's own debt file (node/debt_check.py lines are not jobs, 2026-12-13)
+    open(C.p("debt", "DEBT_theory.txt"), "w").write("DEBT theory: D1-x | theory inbox unmerged | theory/inbox/a.md\n")
     S.cycle()
     kinds = sorted((j["kind"], j["source"].split(":")[0]) for j in Q.jobs(None, "pending") if j["kind"] != "propose_next")
     return ("index_row", "inbox") in kinds and ("followup", "debt") in kinds, "inbox file -> index_row job; debt line -> job in one cycle"
@@ -378,8 +379,9 @@ def p_debt_callers():
     co = open(os.path.join(NODE, "commit_own.sh")).read()
     ar = open(os.path.join(NODE, "after_run.sh")).read()
     sd = open(os.path.join(HERE, "swarmd.py")).read()
-    ok = "debt_run.sh" in co and "debt_run.sh" in ar and "def debt_caller" in sd and "debt_caller()" in sd
-    return ok, "debt callers: commit path, after_run, dispatcher cycle"
+    # 2026-12-13 (owner: "get rid of this now"): debt_check.py is no longer run by commits or the dispatcher cycle.
+    ok = "debt_run.sh" in ar and "debt_after_commit;" not in co and "debt_caller()" not in sd
+    return ok, "debt_check.py runs only at run end (after_run); not per commit, not per cycle"
 
 
 def p_sign_fl36():
@@ -395,22 +397,13 @@ def p_detect(token, files=("debt_check.py", "debt_extra.py")):
 
 
 def p_d18():
-    sandbox()
     import swdebt as W
-    os.makedirs(os.path.join(C.held(), "x"), exist_ok=True)
-    open(os.path.join(C.held(), "x", "n.md"), "w").write("FOLLOW-UP: FU-1 -> contract Y\n")
-    return any(x[1] == "D18-FU-1" for x in W.collect()), "follow-up only in held is D18"
+    return not hasattr(W, 'd18'), 'D18 (all of held/ each cycle) removed 2026-12-13'
 
 
 def p_d21():
-    sandbox()
     import swdebt as W
-    import _env
-    r = os.environ["SWARM_REPO"]
-    os.makedirs(os.path.join(r, "bs_optimizer/knowledge/inbox"), exist_ok=True)
-    open(os.path.join(r, "bs_optimizer/knowledge/inbox/2026-12-01_R10_req.md"), "w").write("r")
-    _env.commit("r10")
-    return any(x[1] == "D21-R10" for x in W.collect()), "R10 request without a SUMMARY bullet is D21"
+    return not hasattr(W, 'd21'), 'D21 (SUMMARY text search) removed 2026-12-13'
 
 
 def p_usage_never_answered():

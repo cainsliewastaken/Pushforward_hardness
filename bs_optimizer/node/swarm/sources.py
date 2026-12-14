@@ -125,8 +125,8 @@ OWNER_ONLY_DEBT = re.compile(r"^(D26|D27|D29|MACH|GUARD)-")     # never forked (
 
 def debt_files(role):
     """debt_extra.py's items, debt_check.py's own items (DEBT_<role>.check.txt), and the swarm's own debt."""
-    return [os.path.join(node(), "debt", "DEBT_%s.txt" % role), os.path.join(node(), "debt", "DEBT_%s.check.txt" % role),
-            C.p("debt", "DEBT_%s.txt" % role)]
+    # 2026-12-13 (owner: "get rid of this now", after "why is it reading all this?"): the dispatcher cycle reads only its queue, task, owner and run records.  Checks that scanned text or held/ (D16 STATUS.json, D18 all of held/ ~49 s a cycle, D21 SUMMARY text, D23 every job output, D24 note text, D30 node debt files) were removed, and node/debt_check.py lines no longer become jobs.
+    return [C.p("debt", "DEBT_%s.txt" % role)]
 
 
 def src_debt(s, seen):

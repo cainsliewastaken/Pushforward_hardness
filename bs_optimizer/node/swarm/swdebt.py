@@ -31,21 +31,6 @@ def _node():
     return os.environ.get("DEBT_NODE") or os.path.join(C.SCRATCH, "hn_logs/node")
 
 
-def d16(out):
-    st = C.read_json(os.path.join(C.bso(), "STATUS.json"), {}) or {}
-    cut = C.now() - 3600
-    for e in st.get("directions", []) if isinstance(st.get("directions"), list) else []:
-        if not isinstance(e, dict) or e.get("status") != "running":
-            continue
-        tid = e.get("id")
-        note = C.git("show", "HEAD:bs_optimizer/active/gates/notes/%s_active.md" % tid, check=False)
-        labels = re.findall(r"^RUN: (\S+) \|", note, re.M)
-        live = any((C.read_json(C.p("runs", l + ".json"), {}) or {}).get("launched", 0) > cut for l in labels)
-        live |= any(os.path.exists(os.path.join(_node(), l + ".log")) and os.path.getmtime(os.path.join(_node(), l + ".log")) > cut for l in labels)
-        if not live:
-            out.append(("coordinator", "D16-%s" % tid, "STATUS says running with no run launched and no log in the last hour", "STATUS.json"))
-
-
 def d17(out):
     for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl")):
         if it.get("kind") != "noticed":
@@ -56,24 +41,6 @@ def d17(out):
             out.append(("coordinator", "D17-%s" % lab, "NOTICED %s not launched within 10 min" % lab, "SW/runs/%s.json" % lab))
 
 
-def d18(out):
-    cut = C.now() - 7 * 86400
-    for f in glob.glob(os.path.join(C.held(), "**", "*.md"), recursive=True):
-        try:
-            if os.path.getmtime(f) < cut or "calib_keys" in f:
-                continue
-            lines = [l.strip() for l in open(f, encoding="utf-8", errors="replace") if l.startswith("FOLLOW-UP:")]
-        except OSError:
-            continue
-        for l in lines:
-            if C.git("grep", "-l", "-F", "-e", l, "HEAD", "--", "bs_optimizer", check=False).strip():
-                continue
-            m = re.search(r"/(theory|knowledge|closed|active|code)[^/]*/", f)
-            fid = re.match(r"FOLLOW-UP: (\S+)", l)
-            out.append((m.group(1) if m else "coordinator", "D18-%s" % (fid.group(1) if fid else C.md5_file(f)[:8]),
-                        "follow-up only in held (no committed copy): %s" % l[:120], f))
-
-
 def d19(out):
     pend = set((j["task"], j["kind"]) for st in ("pending", "running") for j in Q.jobs(None, st))
     for f in glob.glob(C.p("tasks", "*.json")):
@@ -82,49 +49,6 @@ def d19(out):
             since = (t.get("history") or [{}])[-1].get("time", C.now())
             if C.now() - since > C.limits()["CYCLE_S"]:
                 out.append(("code", "D19-%s" % t["id"], "CODE PASS not installed and no install job", "SW/tasks/%s.json" % t["id"]))
-
-
-def d21(out):
-    summ = ""
-    for s in glob.glob(os.path.join(C.bso(), "*", "SUMMARY.md")):
-        summ += open(s, encoding="utf-8", errors="replace").read()
-    files = C.git("ls-files", "--", "bs_optimizer/*/inbox/*", check=False).split("\n")
-    for f in files:
-        m = re.search(r"[_-](R\d+)[_.-]", os.path.basename(f))
-        if not m:
-            continue
-        rid = m.group(1)
-        # the id may stand before or after the marker on the bullet line ('... REQUESTED: <file> (R17)')
-        if not re.search(r"^\s*[-*].*(\b%s\b.*\b(COVERED|REQUESTED)\b|\b(COVERED|REQUESTED)\b.*\b%s\b)" % (rid, rid), summ, re.M):
-            out.append(("knowledge", "D21-%s" % rid, "request %s has no SUMMARY bullet COVERED/REQUESTED" % rid, f))
-
-
-def d23(out):
-    names = " ".join(C.git("ls-files", "--", "bs_optimizer/*/inbox/*", check=False).split("\n"))
-    for f in glob.glob(C.p("out", "*.json")):
-        res = C.read_json(f, {}) or {}
-        for rid in set(re.findall(r"\bREQUEST (R\d+)\b", str(res.get("result", "")))):
-            if not re.search(r"[_-]%s[_.-]" % rid, names):
-                out.append(("coordinator", "D23-%s" % rid, "request %s in a job output has no inbox file" % rid, f))
-
-
-def d24(out):
-    # A hold is the column-0 HOLD: key, nothing else.  2026-12-13: matching the prose "on hold" / "not needed now"
-    # (no word boundary: it hit "revisi-on hold-ing") made ~300 follow-up jobs, most about lines holding nothing
-    # (owner: "the dispatcher should be checking a set of variables, like HOLD == True ... why is it doing a search
-    # over a bunch of text?").
-    g = C.git("grep", "-n", "-E", "^HOLD:", "HEAD", "--", "bs_optimizer/active/gates/notes", check=False)
-    for l in g.split("\n"):
-        m = re.match(r"^HEAD:([^:]+):(\d+):(.*)$", l)
-        if not m:
-            continue
-        f, ln = m.group(1), int(m.group(2))
-        body = C.git("show", "HEAD:" + f, check=False).split("\n")
-        win = body[ln - 1:ln + 3]
-        if not any(x.startswith("TRIGGER: ") for x in win):
-            r = re.search(r"_(\w+)\.md$", f)
-            role = r.group(1) if r and r.group(1) in C.ROLES else "coordinator"
-            out.append((role, "D24-%s-L%d" % (os.path.basename(f)[:-3], ln), "hold without a TRIGGER line", "%s:%d" % (f, ln)))
 
 
 def d26(out):
@@ -158,24 +82,6 @@ def d29(out):
                         "SW/queue/%s/pending" % role))
 
 
-def d30(out):
-    cyc = C.limits()["CYCLE_S"]
-    listed = {}
-    for f in glob.glob(os.path.join(_node(), "debt", "DEBT_*.txt")):
-        for l in open(f, encoding="utf-8", errors="replace"):
-            m = DEBT_RE.match(l.strip())
-            if m:
-                listed[m.group(2)] = m.group(1)
-    for j in Q.jobs(None, "done"):
-        if not j["source"].startswith("debt:"):
-            continue
-        did = j["source"][5:]
-        end = (j.get("result") or {}).get("end", C.now())
-        if did in listed and C.now() - end > 3 * cyc:
-            out.append((listed[did], "D30-%s" % did, "debt %s still open 3 cycles after job %s ended" % (did, j["id"]),
-                        "SW/queue/%s/done/%s.json" % (j["role"], j["id"])))
-
-
 def dguard(out):
     for i, e in enumerate(C.read_jsonl(C.p("guard.log.jsonl"))):
         if str(e.get("decision", "")).startswith("deny"):
@@ -197,7 +103,8 @@ def dcompact(out):
                         "bs_optimizer/compact/%s.compact.md" % n))
 
 
-ROWS = [dcompact, dguard, d16, d17, d18, d19, d21, d23, d24, d26, d27, d29, d30]
+# 2026-12-13 (owner: "get rid of this now", after "why is it reading all this?"): the dispatcher cycle reads only its queue, task, owner and run records.  Checks that scanned text or held/ (D16 STATUS.json, D18 all of held/ ~49 s a cycle, D21 SUMMARY text, D23 every job output, D24 note text, D30 node debt files) were removed, and node/debt_check.py lines no longer become jobs.
+ROWS = [dcompact, dguard, d17, d19, d26, d27, d29]
 
 
 def collect():

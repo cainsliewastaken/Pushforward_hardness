@@ -127,12 +127,6 @@ T.ok(not F.holds("FOLLOW-UP: D24-x -> answered: a.md\n1. No closed-role hold her
      "a FOLLOW-UP '-> answered' that mentions the word hold is not a hold")
 T.ok(F.holds("FOLLOW-UP: D24-x -> trigger: task Tb state done"), "a FOLLOW-UP '-> trigger' is a hold")
 T.ok(not F.holds("The task stays on hold until Tb finishes."), "prose is not searched for holds: only the FOLLOW-UP kind field counts")
-# 2c'. held walk: one shared walk, clone trees and .git skipped unless a running job writes inside
-hd_ = C.held(); os.makedirs(os.path.join(hd_, "clonex", ".git"), exist_ok=True); os.makedirs(os.path.join(hd_, "notes_x"), exist_ok=True)
-open(os.path.join(hd_, "clonex", "f.py"), "w").write("x\n"); open(os.path.join(hd_, "notes_x", "n.md"), "w").write("x\n")
-D._HELD["built"] = 0
-rels = [r for _, r, _ in D.held_changed(hd_, C.now() - 60, {"id": "none"})]
-T.ok("held/notes_x/n.md" in rels and "held/clonex/f.py" not in rels, "held walk: a clone tree is skipped, other files are seen (%s)" % rels)
 # 2b. 2026-12-13: a successful result whose JSON carries 'credential_expires_at' / 'fallback_credit' is not a usage limit
 okres = {"type": "result", "subtype": "success", "is_error": False, "result": "done", "fallback_credit": None,
          "credential_expires_at": "2026-12-29T09:23:45Z"}

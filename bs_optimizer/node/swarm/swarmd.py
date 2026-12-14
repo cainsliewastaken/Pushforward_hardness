@@ -310,42 +310,6 @@ def job_usage_limited(rc, raw, err, res):
     return usage_limited(raw + "\n" + err)
 
 
-_HELD = {"built": 0.0, "since": 0.0, "files": []}
-
-
-def held_changed(hd, t0, job):
-    """Files under held/ modified after t0, as (path, rel, mtime).  2026-12-13: walking all of held/ (137k files: 162
-    old git clones, 47k files in their .git folders) after every job took ~12 s a job.  .git folders and clone trees
-    (folders with their own .git) are skipped unless a running job may write inside them (8.6k files left), and one
-    walk is shared by every job reaped within 20 s; it is rebuilt when the job ended after the walk, or started
-    before what it covers."""
-    rc = C.p("out", job["id"] + ".rc")
-    ended = os.path.getmtime(rc) if os.path.exists(rc) else C.now()
-    if C.now() - _HELD["built"] > 20 or ended >= _HELD["built"] or t0 < _HELD["since"]:
-        since = min(t0, C.now() - 6 * 3600)
-        files = []
-        wr = [w[len("held/"):] for j in Q.jobs(None, "running") for w in j.get("write", []) if w.startswith("held/")]
-        for root, dirs, names in os.walk(hd):
-            keep = []
-            for d in dirs:
-                rel_d = os.path.relpath(os.path.join(root, d), hd)
-                if d == ".git" or (os.path.exists(os.path.join(root, d, ".git"))
-                                   and not any(w == rel_d or w.startswith(rel_d + "/") for w in wr)):
-                    continue
-                keep.append(d)
-            dirs[:] = keep
-            for n in names:
-                fp = os.path.join(root, n)
-                try:
-                    mt = os.path.getmtime(fp)
-                except OSError:
-                    continue
-                if mt > since:
-                    files.append((fp, "held/" + os.path.relpath(fp, hd), mt))
-        _HELD.update(built=C.now(), since=since, files=files)
-    return [f for f in _HELD["files"] if f[2] > t0]
-
-
 def post_job_diff(job, others_write):
     """Changes outside the job's write set (and other running jobs' write sets) since the job started: reverted."""
     idx = C.read_json(C.p("out", job["id"] + ".snapidx"), {}) or {}
@@ -386,16 +350,7 @@ def post_job_diff(job, others_write):
         if not ok_path(f) and (not os.path.isfile(fp) or C.md5_file(fp) != h) and f not in viol:
             viol.append(f)
             shutil.copy2(C.p("out", job["id"] + ".snap", h), fp)
-    hd = C.held()
-    for fp, rel, mt in held_changed(hd, t0, job):
-            try:
-                if mt > t0 and not ok_path(rel):
-                    viol.append(rel)
-                    q = C.p("quarantine", job["id"])
-                    os.makedirs(q, exist_ok=True)
-                    shutil.move(fp, os.path.join(q, rel.replace("/", "__")))
-            except OSError:
-                pass
+    # held/ is scratch outside the repo; it is no longer walked after each job (2026-12-13)
     od = C.p("owner")
     for n in os.listdir(od) if os.path.isdir(od) else []:
         if n not in ("QUEUE.jsonl",) and os.path.getmtime(os.path.join(od, n)) > t0 and n not in _owner_written_by_code():
@@ -879,33 +834,6 @@ def fork_allowed(job):
     return True
 
 
-def debt_caller():
-    """r2 §2h caller (iii): the dispatcher cycle starts node/debt_run.sh in the background every DEBT_EVERY_S (and at
-    start), and reads node/debt_status_ok.sh: a STARTED line older than DEBT_LIMIT is DID NOT RUN (alarm, D25)."""
-    lim = C.limits()
-    st = C.read_json(C.p("debt_caller.json"), {}) or {}
-    node = os.environ.get("DEBT_RUN_NODE") or os.path.join(C.SCRATCH, "hn_logs/node")
-    ok_sh = os.path.join(C.bso(), "node/debt_status_ok.sh")
-    if os.path.exists(ok_sh) and st.get("last_start"):
-        r = subprocess.run(["bash", ok_sh], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           env=dict(os.environ, DEBT_RUN_NODE=node))
-        line = r.stdout.decode(errors="replace").strip().split("\n")[-1:][0] if r.stdout.strip() else ""
-        if r.returncode and line != st.get("last_bad"):
-            C.alarm("debt", "D25 debt check not OK: %s" % line[:200])
-            st["last_bad"] = line
-        elif not r.returncode:
-            st["last_bad"] = None
-    if C.now() - st.get("last_start", 0) >= lim.get("DEBT_EVERY_S", 600):
-        dr = os.path.join(C.bso(), "node/debt_run.sh")
-        if os.path.exists(dr):
-            subprocess.Popen(["bash", dr, "dispatcher"], cwd=C.repo(), start_new_session=True, stdin=subprocess.DEVNULL,
-                             stdout=open(os.path.join(node, "dispatcher_debt.log"), "a") if os.path.isdir(node) else subprocess.DEVNULL,
-                             stderr=subprocess.STDOUT, env=dict(os.environ, DEBT_RUN_NODE=node))
-            st["last_start"] = C.now()
-        else:
-            C.alarm("debt", "D33 node/debt_run.sh missing: the dispatcher cycle caller cannot run")
-    C.write_json(C.p("debt_caller.json"), st)
-
 
 def auto_cutover():
     """`swarm start` (owner 2026-12-13): M4 -> M5 by itself once one job ended ok and the M4 hook check holds, under the
@@ -930,10 +858,6 @@ def cycle(n=0):
         auto_cutover()
     except Exception as e:  # noqa: BLE001
         C.alarm("swarmd", "auto cutover: %r" % e)
-    try:
-        debt_caller()
-    except Exception as e:  # noqa: BLE001
-        C.alarm("swarmd", "debt caller: %r" % e)
     lim = C.limits()
     running = Q.jobs(None, "running")
     members = set()
