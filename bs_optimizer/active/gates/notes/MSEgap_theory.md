@@ -901,3 +901,10 @@ FOLLOW-UP: FU-0c064b12f7 -> contract bs_optimizer/active/inbox/2026-12-01_1415_a
 ## Follow-up of a superseded TEST (theory, dispatcher fork of expert theory2, 2026-12-13; job 20261213-160440_MSEgap_followup_6699)
 The WHY-OPEN for msegap_B_s5_etastar_late at L894 names BGPRIOR rev 3 as its TEST. rev 3 was superseded by rev 4, and rev 4 by rev 5 (active/inbox/INDEX.md L225–L227). rev 5 is the live contract for the same per-step cause, the prior m⁻: its per-state table includes MSE a1 k = 100 and 300 (rev 5 L23), and condition (iii) re-reads the msegap_B trajectory readout (rev 5 L40). STATUS BGPRIOR is contract_pending_audit.
 FOLLOW-UP: RT-a28dbac1e5 -> contract bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md
+
+## Follow-up of FU-6d521e7964 (theory, dispatcher fork of expert theory2; job 20261213-160440_MSEgap_followup_c9f7)
+- The correction for msegap_B_s5_etastar_k60 leaves its early-MSE cause open: the cap along u(g) or the prior m⁻ each arm carries. Testing it needs a saved MSE state at k=60 on both arms, and BESTGAIN saved none. SRC: bs_optimizer/active/gates/notes/MSEgap_theory.md:887
+- BGKSTEP rev 2 saves θ, m⁻, the SOAP basis, λ̂, the ppool window and ĝ at t = 10…100 on its trajectory labels. SRC: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:266
+- It reads the per-state contrasts at each read arm's own state over the same cadence, which includes the early-MSE state of both arms. SRC: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:33
+- The follow-up file assigned this item to that revision (E14), but E14 is not an item in ASSIGNMENTS.json, so the follow-up is the contract itself (committed, unsigned; STATUS BGKSTEP contract_pending_audit). SRC: bs_optimizer/active/gates/FOLLOWUP_2026-12-01.md:287
+FOLLOW-UP: FU-6d521e7964 -> contract bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md
