@@ -1,0 +1,32 @@
+{
+ "task": "P12141142ac",
+ "contract_md5": "79e05d0f10b66fda9998ff539bcb5d4c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:28",
+   "problem": "S is each state's median s, so a collapse of s at all last-LayerNorm positions is counted in U, not K; print \u0394ln mean|e|^2 and -2\u0394ln S beside \u0394_U before reading U as upstream sensitivity.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:27",
+   "problem": "K reads the last LayerNorm only; single positions near a singularity at an inner LayerNorm fall inside U, so a U-carries outcome does not answer the design question about such positions.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:12",
+   "problem": "R is the gain along the dc of v, not the head's size, and each run is split at its own maximiser; the fact should say the split describes theta_b and is not a cause or a one-factor counterfactual.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_1133_propose-next_active.md:67",
+   "problem": "The labels omit [truncation: order 1 Gauss-Newton G_D on D, 1024 sequences].",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-115709_P12141142ac_audit_f82b",
+ "head": "99422f7b",
+ "time": "2026-12-14T12:14:11",
+ "role": "theory"
+}
