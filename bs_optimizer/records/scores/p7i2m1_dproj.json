@@ -1,0 +1,57 @@
+{
+ "run": "p7i2m1_dproj",
+ "predictions": [
+  {
+   "id": "P7I2M1_E5",
+   "quantity": "lag error e-hat_b at L=5, k=400, tau=1e-6, direct projection",
+   "predicted": "[0.05, 0.25]",
+   "measured": 0.293842,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2.m1/dproj/solve.log:77",
+   "hit": false,
+   "miss": {
+    "action": "task",
+    "kind": "theory",
+    "cause": "estimator",
+    "question": "The lagged operator G_{k-L}, used as the estimator of G_k, loses e-hat = 0.294 at L=5 and 0.707 at L=10 (CE, seed 5, k=400, preliminary), and no theory statement gives a size. Which statement gives e-hat(L) from the operator drift G_k - G_{k-L} acting on d (which blocks or directions carry it), without solving the lagged system, and does it reproduce these two values from the saved vectors?",
+    "task": "P7i2.m1.m1"
+   }
+  },
+  {
+   "id": "P7I2M1_E10",
+   "quantity": "lag error e-hat_b at L=10",
+   "predicted": "[0.2, 0.65]",
+   "measured": 0.706583,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2.m1/dproj/solve.log:78",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "Same quantity and same cause as the E5 miss; the task opened from E5 covers L=5 and L=10. The value is resolved: gates G1-G5 met, correction solve a tol stop, |e-hat_c - e-hat_b| = 1.5e-5."
+   }
+  },
+  {
+   "id": "P7I2M1_E30",
+   "quantity": "lag error e-hat_b at L=30 (unchecked)",
+   "predicted": "[0.5, 0.93]",
+   "measured": 0.938918,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2.m1/dproj/solve.log:79",
+   "hit": false,
+   "miss": {
+    "action": "no_task",
+    "reason": "0.009 above the upper edge, inside the +-0.05 spread; the contract's reading rule labels L=30 unchecked and it decides nothing. The question of what sets e-hat(L) is in the task opened from E5."
+   }
+  },
+  {
+   "id": "P7I2M1_DAB10",
+   "quantity": "|e-hat_a - e-hat_b| at L=10",
+   "predicted": "[0, 0.01]",
+   "measured": 3.89424e-06,
+   "source": "/pscratch/sd/c/cainslie/hn_logs/bso_P7i2.m1/dproj/solve.log:80",
+   "hit": true
+  }
+ ],
+ "contradicts": [],
+ "job": "20261214-081317_P7i2.m1_score_judgement_578d",
+ "head": "b0ae430e",
+ "time": "2026-12-14T10:34:24",
+ "task": "P7i2.m1"
+}
