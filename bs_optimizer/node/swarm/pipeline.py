@@ -354,6 +354,16 @@ def rows(out, by_src):
         if st == "RUNNING" and t.get("stopped") and "records:stopped:%s:%s" % (tid, t["stopped"]) not in by_src:
             out.append((author(t), "PIPE-stopped-%s" % tid, "task %s: plan stopped at %s (exit %s)" % (
                 tid, t["stopped"], (t.get("exits") or {}).get(t["stopped"])), t["contract"]))
+        rw = t.get("release_when")
+        if rw and t.get("blocked_on"):
+            # 2026-12-14 (D6, request b5dd): a hold that ends when another task reaches a state is released by code:
+            # release_when = {"task", "state", "prefix"} drops the blocked_on entries starting with prefix
+            o = K.load(rw["task"])
+            if o and o.get("state") in K.ORDER and K.ORDER.index(o["state"]) >= K.ORDER.index(rw.get("state", "DONE")):
+                t["blocked_on"] = [b for b in t["blocked_on"] if not str(b).startswith(rw.get("prefix", ""))]
+                t.pop("release_when")
+                t.setdefault("history", []).append({"ev": "released", "time": C.now(), "why": "%s reached %s" % (rw["task"], o["state"])})
+                K.save(t)
         if st not in PIPE_STATES or t.get("blocked_on"):
             continue
         if not t.get("contract") or not t.get("md5"):

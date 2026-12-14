@@ -339,6 +339,15 @@ _ia = K.new("NRI"); _ia.update(state="CODE", kind="experiment", code=True, insta
 P._contract(_ia, {"contract": "bs_optimizer/active/inbox/NRI.md", "runs": [], "needs_code": False, "no_run": "$SCRATCH/x.log"}, {"id": "t-nri", "kind": "revise"})
 T.ok(_ia.get("code") is False and "code" not in _ia["needed"] and _ia.get("no_run"), "no_run on an installed task: code flag cleared (%s %s)" % (_ia.get("code"), _ia["needed"]))
 _ia["state"] = "CLOSED"; K.save(_ia)
+# release_when: a hold ends by code when another task reaches its state (D6 after S5COMMON DONE)
+_rb = K.new("RWB"); _rb.update(state="SIGNED"); K.save(_rb)
+_rw = K.new("RWA"); _rw.update(state="CODE_PASS", blocked_on=["install after RWB DONE", "other"], release_when={"task": "RWB", "state": "DONE", "prefix": "install after RWB"}); K.save(_rw)
+P.rows([], set())
+T.ok(K.load("RWA")["blocked_on"] == ["install after RWB DONE", "other"], "release_when: hold kept while RWB is SIGNED")
+_rb["state"] = "DONE"; K.save(_rb); P.rows([], set())
+T.ok(K.load("RWA")["blocked_on"] == ["other"] and not K.load("RWA").get("release_when"), "release_when: hold dropped once RWB is DONE (%s)" % K.load("RWA")["blocked_on"])
+for _x in ("RWA", "RWB"):
+    _y = K.load(_x); _y["state"] = "CLOSED"; _y["blocked_on"] = []; K.save(_y)
 # BENCH.f3 (b): only GATE= / RUNQ_LOCK= before runq.sh
 _ok = dict(RA, label="rq_a", command="GATE=X ./runq.sh rq_a env YDEV=cuda ./run.sh")
 _bad = dict(RA, label="rq_b", command="YDEV=cuda GATE=X ./runq.sh rq_b ./run.sh")
