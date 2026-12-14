@@ -1,0 +1,26 @@
+{
+ "task": "q1.r1.u2.u3",
+ "contract_md5": "76200e404a42cf84989820467ce36b22",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:56",
+   "problem": "The sign for m below fixed lambda = 0.1 is degree-dependent: failing minus fine weight of P-inf m is positive at only 107, 84 and 77 of the 201 Krylov degrees 50..250 (calls 22, 52, 97), with last sign changes at degrees 144, 167 and 174. At 1 and 10 it holds at every degree. State '1 and 10' ('1 to 10') at L9, L51, L56, L60 and in the DF92 update, give 0.1 as not decided, and carry no sign at 0.1 into the fact entry.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:59",
+   "problem": "Not-covered items 1 and 2 say REQUESTED but name no active/inbox file or task id. File them, or have the closing fact and its knowledge/SUMMARY.md bullet list both as uncovered with a REQUESTED file.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u2.u3.md:47",
+   "problem": "Third-digit mismatches with results.json: P-inf m weight below 0.01 at call 52 is 0.038 (table 0.039), and below 1 at call 97 (L48) is 0.435 (table 0.434).",
+   "must": false
+  }
+ ],
+ "job": "20261214-105359_q1.r1.u2.u3_audit_681d",
+ "head": "b40a27e7",
+ "time": "2026-12-14T11:05:47",
+ "role": "knowledge"
+}
