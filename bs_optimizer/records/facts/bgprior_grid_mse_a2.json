@@ -1,0 +1,59 @@
+{
+ "item": "bgprior_grid_mse_a2",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF118",
+   "values": [
+    {
+     "name": "gbest_lo_k100",
+     "value": 0.175,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_grid_mse_a2.log:29"
+    },
+    {
+     "name": "argmin_g",
+     "value": 0.2125,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR/grid_mse_a2_wrap/grid.log:9"
+    },
+    {
+     "name": "J_g0.1",
+     "value": -0.695447,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR/grid_mse_a2_wrap/grid.log:12"
+    },
+    {
+     "name": "J_g0.2125",
+     "value": -0.964577,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/bso_BGPRIOR/grid_mse_a2_wrap/grid.log:16"
+    },
+    {
+     "name": "J_g0.1_minus_J_argmin",
+     "value": 0.26913,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_grid_mse_a2.log:30"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why is the best one-step scalar gain 0.2125 at OH1 v4 arm 2's MSE k=100 state (fixed gain 0.1) but 0.62 at arm 1's state (derived gain)? (DF2, DF118)",
+   "cover": "partial",
+   "task": "BGPRIOR.m1",
+   "uncovered": "BGPRIOR.m1 (unaudited draft) splits the gap into prior-to-reading size, direction, and cap/higher orders, using the two grid jsons. It does not test why arm 2's carried prior is small against its reading, or split cap from higher orders at arm 1.",
+   "opened": "BGPRIOR.m1.u1"
+  },
+  {
+   "question": "At the fixed-gain arm's own MSE state, one step at g=0.2125 lowers the F loss more than the 0.1 that arm runs, while its run at 0.1 ends far below the derived gain's (DF39, DF118). Does a gain chosen one step at a time do better or worse than 0.1 over many steps?",
+   "cover": "partial",
+   "task": "BGKSTEP",
+   "uncovered": "BGKSTEP's greedy arm (A3) tests this only from theta_0 to t=100, and bgkstep_mse_a3 is not yet in done.txt. MSE past k=100 is not covered.",
+   "opened": "BGKSTEP.u4"
+  }
+ ],
+ "bears_on_closed": [],
+ "job": "20261214-124750_BGPRIOR_fact_bc12",
+ "head": "c312e0ef",
+ "time": "2026-12-14T13:11:13",
+ "task": "BGPRIOR"
+}
