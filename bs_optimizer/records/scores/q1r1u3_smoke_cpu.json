@@ -1,0 +1,9 @@
+{
+ "run": "q1r1u3_smoke_cpu",
+ "not_scorable": "CPU smoke, code path only: CPU random stream, calls up to 22, no F1c gate, no DF68 check, end state not read; the run exited ok (Q1R1U3 SMOKE OK) and no PREDICT line names this label (the four predictions belong to q1r1u3_s6_gpu)",
+ "predictions": [],
+ "job": "20261214-054956_q1.r1.u3_score_judgement_56ed",
+ "head": "2499cd4d",
+ "time": "2026-12-14T05:57:24",
+ "task": "q1.r1.u3"
+}
