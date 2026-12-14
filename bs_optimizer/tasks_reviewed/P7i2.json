@@ -1,0 +1,24 @@
+{
+ "id": "P7i2",
+ "question": "Why the lag rule does not converge (item 2)",
+ "state": "blocked",
+ "blocked_on": [
+  "install code_r17 (CODE SIGN 6609e5e)"
+ ],
+ "open_questions": [
+  {
+   "q": "readout rule undecidable when e(0,1e-4) > 0.05",
+   "sent_to": "active/inbox/2026-11-30_2024_active-admin_P7i2-lag-conve* (test request)"
+  }
+ ],
+ "next": "next signed RUN line after install",
+ "evidence": [
+  "node/done.txt: p7i2_solve_k500 exit 0 2026-11-30",
+  "P7i2_theory.md L433 WHY-OPEN"
+ ],
+ "reviewed": {
+  "date": "2026-12-13",
+  "owner_prompt": 58,
+  "by": "coordinator chat 5bd232e7"
+ }
+}

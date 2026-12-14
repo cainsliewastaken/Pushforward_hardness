@@ -1,0 +1,16 @@
+{
+ "id": "DERIV",
+ "question": "Derivation of the per-flop-optimal update (no GPU)",
+ "state": "ready_to_run",
+ "blocked_on": [],
+ "open_questions": [],
+ "next": "stage S1 cost model (theory work; unassigned since 2026-12-01)",
+ "evidence": [
+  "STATUS.json DERIV (marked running; nothing running)"
+ ],
+ "reviewed": {
+  "date": "2026-12-13",
+  "owner_prompt": 58,
+  "by": "coordinator chat 5bd232e7"
+ }
+}

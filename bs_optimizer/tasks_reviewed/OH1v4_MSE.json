@@ -1,0 +1,24 @@
+{
+ "id": "OH1v4_MSE",
+ "question": "On MSE the batch-only edge estimate overstates the held-out edge by up to ~76x (F21), not on CE: which held-out inputs set the smaller edge, when, and what the MSE design step does per step once its cap includes them",
+ "state": "ready_to_run",
+ "blocked_on": [
+  "owner yes: 3 signed runs oh1v4mse_a1_s7, oh1v4mse_a2_s7, oh1v4mse_a3_s5 (~31 min GPU each)"
+ ],
+ "open_questions": [
+  {
+   "q": "six MSE gain-family misses",
+   "sent_to": "BGPRIOR rev 5 (unsigned draft)"
+  }
+ ],
+ "next": "run or drop each of the 3 runs",
+ "evidence": [
+  "node/done.txt: T6, smoke, a1/a2 x s5/s6 exit 0 2026-11-30",
+  "active/gates/notes/OH1v4MSE_active.md L110-L114"
+ ],
+ "reviewed": {
+  "date": "2026-12-13",
+  "owner_prompt": 58,
+  "by": "coordinator chat 5bd232e7"
+ }
+}
