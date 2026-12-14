@@ -26,3 +26,33 @@ QUOTE: bs_optimizer/theory/inbox/D4MSE.m1.u1.md | The factors are not split ther
 VERDICT: BLOCK (M1, M2; W1 wording)
 R-H0c: not_tried
 ROW: FAIL (R-H5, R-H1)
+
+# D4MSE.m1.u1: closed delta audit of the revision (dispatcher fork of the closed expert, job 20261214-062724_D4MSE.m1.u1_audit_ad42, HEAD 33b583c8)
+Contract: bs_optimizer/theory/inbox/D4MSE.m1.u1.md, contract_md5 86794e53d17b622f4ad03438e7a12e9d (md5sum checked). Verdict in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md, the ones the contract touches)
+- §1: "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result."
+- §8: "Anything about more than one step or about the final loss."
+- Obeyed: Phi_1 is labelled a truncation (order 1, R dropped, kernel at theta) and one step; gains are oracle stand-ins; no claim about R, the best step or training.
+
+## First item, R-H0c: not tried (PASS)
+closed/INDEX.md read whole: no closed or held item splits the loss-weighted over pooled target ratio or compares it between losses. Run d4m1u1_split (cross-entropy half, at SOAP's c) is now cited, marked as restated and set beside the Decision.
+
+## Earlier findings of this role (md5 f5c52cb0)
+- M1 fixed: run d4m1u1_split and its log are cited (R-H0b, Decision, Lookups); restated and new columns are separated. Its outcome as quoted agrees with the log L181-L183; F_cross agrees with L148, L156, L164, L172 within 0.002.
+- M2 fixed: c* is named as the line scale of the batch-mean pooled-gain memory step (bench/d4_onestep.py L1258-L1270), the MSE k = 150 state is labelled cap-set, and the gradient-direction claims are gone.
+- W1 fixed: item 1 says the cross-tensor blocks cannot be dropped.
+
+## Row
+R-H5 PASS. R-H1 PASS. R-H0p PASS. R-H3 PASS. R-H4 N/A (no optimizer compared). R-H9 N/A (nothing moves to closed/). R-H11 PASS (1 seed, single problem, 4 states, preliminary). R-H14 PASS (new item; no directory move).
+Checked: both tables (R, F_in, F_acr, F_cross, Lambda, W, h/n, one-block h/weighting, c*/c, h1, h2) recomputed on CPU from dump_m1u1 and onestep_mse_r1 and agree at the printed digits.
+
+## Non-blocking (wording)
+- W2: the open why (u/M_f against c* larger on cross-entropy) gets no task, on decision value; its revive condition is prose ("REQUESTED again by any design contract that ..."). The knowledge fact of these tables should carry it as open with that revive condition and "no task: no decision depends on it", so that it is not read as closed.
+- W3: Lookups has no "Tried before" or "Movement history" line (WORKER_GUIDE §4). The tried-before content is in the R-H0c line; stuck loop: no.
+
+DECISION: whether a loss-weighted gain in the next derived memory-gain design needs a per-loss form or constant
+QUOTE: bs_optimizer/theory/inbox/D4MSE.m1.u1.md | Across-tensor reweighting does not differ between the losses.
+VERDICT: PASS (W2, W3 wording)
+R-H0c: not_tried
+ROW: PASS
