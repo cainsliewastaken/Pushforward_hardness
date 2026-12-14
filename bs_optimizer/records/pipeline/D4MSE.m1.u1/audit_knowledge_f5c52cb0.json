@@ -1,0 +1,47 @@
+{
+ "task": "D4MSE.m1.u1",
+ "contract_md5": "f5c52cb0dd19dbc8b36eb3513b91bb9d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:27",
+   "problem": "c* is the line scale of A2's batch-mean memory step u = -mean_b A[m- + g_I(-b)(x^_b - m-)] (bench/d4_onestep.py:1256-1261; knowledge/designs/SUMMARY.md:28, DF64 'line scale of the mean step'), not of a preconditioned gradient step. So the innovation-against-gradient and lower-Gauss-Newton-curvature claims (also lines 8, 43, 56, 57) are unmeasured and would enter the knowledge fact. At MSE k=150 c* is cap-set (0.005856 against eta* 0.007289, as DF80 records) and unlabelled. Fix: name c* as the mean memory step's line scale, label the cap-set state, and reword or drop the gradient-direction and curvature claims.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:14",
+   "problem": "The CE factors are partly measured already: run d4m1u1_split ($SCRATCH/hn_logs/node/d4m1u1_split.log, scored, no fact yet) holds F_len and F_cross, and CE Lambda equals F_len*F_cross*c/c* from it. Cite that run and do not record those factors again as new.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:8",
+   "problem": "W = R/Lambda is 0.48 at MSE k=500, so reading Lambda alone misses R by more than the stated factor 2 there.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:8",
+   "problem": "In the one-block form h also outweighs the weighting term on squared error at k=550 (ratio 2.85, h opposite in sign to Delta), so 'does not drop h on cross-entropy' is too narrow. DF80's 'h does not decide' is the per-tensor coupled form.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:29",
+   "problem": "The recompute script is not saved or labelled 'script outside the repo', and the input runs' commits are not named (onestep_mse_r1 start 1a38a5f1; dump_m1u1 41718b07).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:57",
+   "problem": "The why left open has no COVERED or REQUESTED ending (R-H15, follow-up rule); 'opens again if a design contract proposes' does not cover it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4MSE.m1.u1.md:25",
+   "problem": "I2's 'h decides' is DF80's size reading. A change of sign also needs h*Delta < 0, which fails at MSE k=150, 300 and 500; say which is meant.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-060100_D4MSE.m1.u1_audit_c70d",
+ "head": "023ae250",
+ "time": "2026-12-14T06:16:13",
+ "role": "knowledge"
+}
