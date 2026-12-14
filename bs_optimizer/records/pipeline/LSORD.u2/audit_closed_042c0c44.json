@@ -1,0 +1,27 @@
+{
+ "task": "LSORD.u2",
+ "contract_md5": "042c0c44803aeb20e562312118ea29f6",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u2.md:48",
+   "problem": "R-H9: the contract leaves unread why the batch's order-2 term has its sign at a state, and whether the batch scales' offset from F's optimum comes from the 32-sequence batch or the truncation. Done means (L56-L57) records neither as open, so once DF69's uncovered u1 negative D is marked covered they have no cover line, hold or revive condition. Fix: Done means records both as uncovered and open, not closed, pointing at open rows O4-a and O4-b (theory/THEORY.md:868) with one revive condition, e.g. a design stepping along the pooled-gain direction must choose its line order or scale estimator. No run.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u2.md:95",
+   "problem": "R-H5: 'Tried before' names closed/INDEX.md only and omits active/: the sibling LSORD.u1 and request R23. One line should name both and say this one-step u1 reading does not close R23 (a) or the order question.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/LSORD.u2.md:54",
+   "problem": "'A matter of the scale's estimate and of the cap, not of the order' reads wider than L48, which leaves batch against truncation unseparated. The active and knowledge notes ask for the same change.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-032656_LSORD.u2_audit_e49b",
+ "head": "7109ecf",
+ "time": "2026-12-14T03:34:00",
+ "role": "closed"
+}
