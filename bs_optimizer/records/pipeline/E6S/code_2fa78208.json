@@ -1,0 +1,22 @@
+{
+ "task": "E6S",
+ "dir": "held/E6S/code_r01/",
+ "install": [
+  {
+   "file": "e6s.py",
+   "to": "bs_optimizer/bench/e6s.py"
+  },
+  {
+   "file": "run_e6s.sh",
+   "to": "bs_optimizer/bench/run_e6s.sh"
+  },
+  {
+   "file": "test_e6s.py",
+   "to": "bs_optimizer/bench/test_e6s.py"
+  }
+ ],
+ "job": "20261214-015823_E6S_code_268b",
+ "head": "6c28d53",
+ "time": "2026-12-14T02:12:19",
+ "role": "code"
+}
