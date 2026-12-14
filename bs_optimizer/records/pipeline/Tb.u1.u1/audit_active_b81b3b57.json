@@ -1,0 +1,32 @@
+{
+ "task": "Tb.u1.u1",
+ "contract_md5": "b81b3b57d66947a06aa315fd524f749c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:45",
+   "problem": "Stated precision is a factor 1.5 between the slope and curvature changes (L13). On the table's recipe the plain ratio of slope fall to curvature rise is 1.37/1.39/1.75. The same fit on set A alone gives 1.87/1.58/1.74, so the direction holds; print both or state the precision met.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:36",
+   "problem": "Tabled A and C are fitted from the measured decrease and the level, not the g.w and w'Hw defined at L29; head the columns as fitted.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:39",
+   "problem": "Last-digit differences on recompute (check 1.08 vs 1.09; L41 C 0.0317 vs 0.0318; L42 length 1.74 vs 1.75). One grid-end row in seed 6 is not mentioned; only medians are read.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.md:46",
+   "problem": "The s = 1 parabola check is weak where the chosen scale is near 1. The claim stays labelled as a parabola truncation.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-050144_Tb.u1.u1_audit_14cb",
+ "head": "763ab69",
+ "time": "2026-12-14T05:12:09",
+ "role": "active"
+}
