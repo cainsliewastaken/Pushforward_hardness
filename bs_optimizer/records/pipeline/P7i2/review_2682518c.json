@@ -1,0 +1,21 @@
+{
+ "task": "P7i2",
+ "diff_md5": "2682518cc42850653b157c06a33de480",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/P7i2/code_r01/p7i2.py:622",
+   "problem": "READING P7I2_E5/E10 print 'none' when the leg is not resolved, while the contract's printed line reads e-hat_200 at the label's tau; the PREDICT lines for E5/E10 are then not auto-scored and theory has to score them from the LADDER lines.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/P7i2/code_r01/p7i2.py:633",
+   "problem": "The unresolved-at-both outcome line prints the contract's MISS-ROUTED sentence for every cause, including a lane cut or a failed guard; the scorer should take the cause from the printed reasons and not copy the sentence.",
+   "must": false
+  }
+ ],
+ "job": "20261214-024426_P7i2_code_review_fc5a",
+ "head": "2405228",
+ "time": "2026-12-14T02:48:21",
+ "role": "code"
+}
