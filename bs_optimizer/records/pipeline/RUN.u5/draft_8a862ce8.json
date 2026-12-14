@@ -1,0 +1,43 @@
+{
+ "task": "RUN.u5",
+ "contract": "bs_optimizer/theory/inbox/RUN.u5.md",
+ "decision": {
+  "next": "whether the per-step order-1/order-2 pair at OH1 v2's own states is run now, or the cause stays on hold under LSORD.u1",
+  "precision": "whether a current contract meets LSORD.u1's revive condition (yes or no)",
+  "effort": "small",
+  "effort_why": "reading of saved records; no run, no code",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:700",
+    "bs_optimizer/theory/THEORY.md:702"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF49.md:30",
+    "bs_optimizer/knowledge/facts/DF69.md:6"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:37"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "bs_optimizer/theory/inbox/LSORD.u1.md",
+ "job": "20261214-050351_RUN.u5_draft_6382",
+ "head": "db7bf4a",
+ "time": "2026-12-14T05:06:41",
+ "role": "theory"
+}
