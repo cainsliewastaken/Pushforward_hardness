@@ -1,0 +1,9 @@
+{
+ "run": "q1r1u2u2_smoke_cpu",
+ "not_scorable": "CPU code smoke (seed 6, rate 0.03 call 52, D of 64 sequences, degree 20): passed its own rule (exit=0, Q1R1U2U2 SMOKE OK, /pscratch/sd/c/cainslie/hn_logs/node/q1r1u2u2_smoke_cpu.log:24) but no number is read; all four PREDICT lines name q1r1u2u2_s6_gpu",
+ "predictions": [],
+ "job": "20261214-114734_q1.r1.u2.u2_score_judgement_823d",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T11:53:17",
+ "task": "q1.r1.u2.u2"
+}
