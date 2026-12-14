@@ -1,0 +1,22 @@
+{
+ "task": "q1.r1.m1",
+ "contract_md5": "602f1be4877aabc01db67b52ed53a7f5",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md:16",
+   "problem": "Wording, at scoring and in the fact: the verdict is about the real loss along SOAP's step, not about R. The saved order-1 edge_lin and order-8 edge_rt estimates put s=1 outside the estimated R at k=25-105, so a 'not below 1' reading gives a design no licence to step at SOAP's length or longer (THEORY Theorem 6.1(1)-(2)). The F3 replacement line should say so and keep the capped values labelled as cap values. The run and reading rule are unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.m1.md:34",
+   "problem": "The line grid has no point between 0.789 and 0.923, so the 0.8-0.9 band is empty and 'unresolved' can only come from s_A and s_B disagreeing. Harmless for a factor 2-60 claim.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-031146_q1.r1.m1_audit_6b2b",
+ "head": "bb4cce6",
+ "time": "2026-12-14T03:18:39",
+ "role": "theory"
+}
