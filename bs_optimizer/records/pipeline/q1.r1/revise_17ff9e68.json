@@ -1,0 +1,107 @@
+{
+ "task": "q1.r1",
+ "contract": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md",
+ "decision": {
+  "next": "whether SOAP's v handling is a part of its step that a design of ours replaces on squared error, and whether A4's v switches bear on the stall; the runs also supply q1.r1.u1's seed 7 and 5 inputs for its gradient-memory or step-scale decision",
+  "precision": "whether the failing-minus-fine difference of the v-handling effect is at least half the a1 difference, beyond 2 paired SE, at 4 of the 5 read steps of a pair",
+  "effort": "small",
+  "effort_why": "harness, wrapper and passed smoke used unchanged; one new read-only script over saved per-sequence decreases; about 1.7 h of unbilled login-GPU time",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:472"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF68.md:27",
+    "bs_optimizer/knowledge/ASSETS.md:175"
+   ]
+  },
+  "closed": {
+   "answer": "tried",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:32",
+    "bs_optimizer/closed/INDEX.md:26",
+    "bs_optimizer/records/closed/A2-q1.json:1"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1_vh_smoke_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= bash run_q1r1_vh.sh smoke",
+   "minutes": 5,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1_s7_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=7 bash run_q1r1.sh run",
+   "minutes": 35,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1_s5_gpu",
+   "command": "YDEV=cuda YLOSS=mse YSEED=5 bash run_q1r1.sh run",
+   "minutes": 70,
+   "mem_mib": 12000,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "q1r1_vh_cpu",
+   "command": "YDEV=cpu CUDA_VISIBLE_DEVICES= bash run_q1r1_vh.sh run",
+   "minutes": 5,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:6"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:7"
+  },
+  {
+   "finding": "closed.3",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:21"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:6"
+  },
+  {
+   "finding": "knowledge.2",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:7"
+  },
+  {
+   "finding": "knowledge.3",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:21"
+  },
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-13_q1.r1.md:34"
+  }
+ ],
+ "job": "20261214-050742_q1.r1_revise_ccad",
+ "head": "d836e83",
+ "time": "2026-12-14T05:14:36",
+ "role": "active"
+}
