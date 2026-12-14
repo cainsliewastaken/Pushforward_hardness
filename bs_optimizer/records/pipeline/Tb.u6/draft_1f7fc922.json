@@ -1,0 +1,41 @@
+{
+ "task": "Tb.u6",
+ "contract": "bs_optimizer/theory/inbox/Tb.u6.md",
+ "decision": {
+  "next": "whether a new test of the gap between the tuned aux rate and the one-step best is opened now, or it stays with R8's end-loss part (Tb.u4 triggers T1-T3) and the open P6_aux WHY held by Tb",
+  "precision": "yes or no from existing records; one sign is read (CE state 150 loss with the aux part at s=1 against s=0), no magnitude",
+  "effort": "small",
+  "effort_why": "a note from existing facts and theory; no run and no code",
+  "at": 14
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:848",
+    "best_step/BEST_STEP.md:191"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/MF3.md:1",
+    "bs_optimizer/knowledge/facts/DF70.md:10"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "job": "20261214-033139_Tb.u6_draft_986a",
+ "head": "c543bcc",
+ "time": "2026-12-14T03:36:14",
+ "role": "theory"
+}
