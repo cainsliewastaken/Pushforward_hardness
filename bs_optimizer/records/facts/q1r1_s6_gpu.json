@@ -1,0 +1,105 @@
+{
+ "item": "q1r1_s6_gpu",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF68",
+   "values": [
+    {
+     "name": "a1 fine (rate 0.025, call 22)",
+     "value": 0.65987,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:42"
+    },
+    {
+     "name": "a1 failing (rate 0.03, call 22)",
+     "value": 0.20659,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:48"
+    },
+    {
+     "name": "a1 fine (call 52)",
+     "value": 1.1053,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:54"
+    },
+    {
+     "name": "a1 failing (call 52)",
+     "value": 0.2357,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:59"
+    },
+    {
+     "name": "a1 fine (call 97)",
+     "value": 0.43786,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:65"
+    },
+    {
+     "name": "a1 failing (call 97)",
+     "value": 0.29223,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:70"
+    },
+    {
+     "name": "corner c true residual, smallest (rate 0.025, call 97)",
+     "value": 0.867,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:63"
+    },
+    {
+     "name": "corner c true residual, largest (rate 0.03, call 22)",
+     "value": 50.1,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:46"
+    },
+    {
+     "name": "corner d true residual, largest (rate 0.03, call 97)",
+     "value": 1.32,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:69"
+    },
+    {
+     "name": "m share outside range(G_D), fine (call 22)",
+     "value": 0.086,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:42"
+    },
+    {
+     "name": "m share outside range(G_D), failing (call 22)",
+     "value": 0.21,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1_s6_gpu.log:48"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why does published SOAP's own step lower the fixed scoring set less in the failing MSE run (rate 0.03) than in the fine run (0.025) at calls 22, 52 and 97 of seed 6, which part of the step carries it, and why does this depend on the seed?",
+   "cover": "partial",
+   "task": "q1.r1",
+   "uncovered": "q1.r1's seed 7 and seed 5 runs are pending and use the same 250-iteration CG. On seed 6, corner c is unsolved at 7 of 7 states, so the information/operator split is not established; rate 0.03 call 37, call 77 and the pair bootstrap are missing.",
+   "opened": "q1.r1.u1"
+  },
+  {
+   "question": "Why is -G_D^+ on SOAP's m not solved on MSE (true residual 0.867 to 50.1 at 7 of 7 states after projecting the right-hand side), larger in the failing run at each matched call, and -G_D^+ g_D unsolved only in the failing run (0.409, 1.32)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "No task tests the cause (leftover null content against CG non-convergence). q1.r1 only labels a corner unsolved; the E9R contract's request that q1.r1 compute the leftover projection share is not in q1.r1's contract.",
+   "opened": "q1.r1.u2"
+  },
+  {
+   "question": "Why does F3 read SOAP's early MSE step as far longer than its line optimum (rate 0.01, seed 5) while s_A is at least 1 at 5 of 5 read states up to call 52 here (rates 0.025 and 0.03, seed 6)?",
+   "cover": "full",
+   "task": "q1.r1.m1",
+   "uncovered": ""
+  },
+  {
+   "question": "Why is the share of SOAP's m outside range(G_D) larger in the failing MSE run than in the fine run at matched calls (0.210, 0.232, 0.114 against 0.086, 0.091, 0.073; 1 seed)?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "No fact or task explains it. E9R.u1 concerns SOAP against Muon on CE, not failing against fine SOAP runs on MSE.",
+   "opened": "q1.r1.u3"
+  }
+ ],
+ "bears_on_closed": [
+  "P5",
+  "A2:q1"
+ ],
+ "job": "20261214-025612_q1.r1_fact_2121",
+ "head": "e15c1a1",
+ "time": "2026-12-14T03:04:45",
+ "task": "q1.r1"
+}
