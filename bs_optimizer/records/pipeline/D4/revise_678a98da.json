@@ -1,0 +1,29 @@
+{
+ "task": "D4",
+ "contract": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md",
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "d4_smoke_cpu_r26",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./smoke_d4.sh",
+   "minutes": 8,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  },
+  {
+   "label": "d4_onestep_ce_r26",
+   "command": "env YDEV=cuda YD4STAGE=onestep YD4IN=$SCRATCH/hn_logs/bso_D4/repro_r22 YOUT=$SCRATCH/hn_logs/bso_D4/onestep_r26 YCONMD5=$(md5sum < ../active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md | cut -c1-32) YD4A3=coupled ./run_d4.sh",
+   "minutes": 35,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [],
+ "job": "20261213-210241_D4_revise_eb57",
+ "head": "e2c3835",
+ "time": "2026-12-13T23:23:33",
+ "role": "active"
+}
