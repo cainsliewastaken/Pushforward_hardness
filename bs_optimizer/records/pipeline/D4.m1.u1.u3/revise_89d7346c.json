@@ -1,0 +1,59 @@
+{
+ "task": "D4.m1.u1.u3",
+ "contract": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md",
+ "decision": {
+  "next": "whether the next derived memory-gain design may drop its step-length reading and use a fixed number in place of the length that reading would give (result: no; u/M_bd is a stand-in length on the batch innovation and a design reads its own line scale per state; no design change)",
+  "precision": "a factor of 2 in the step length at each of k = 150, 300, 500, 550",
+  "effort": "small",
+  "effort_why": "identities on Theorem 4.13(1)'s objects and a CPU read of arrays run d4m1u1_dump already saved; no run, no bench code",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 13,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:158",
+    "bs_optimizer/theory/THEORY.md:407",
+    "bs_optimizer/theory/THEORY.md:705"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 14,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF87.md:17",
+    "bs_optimizer/knowledge/facts/DF87.md:25"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:20"
+   ]
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/node/d4m1u1_split.log",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:8"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:8"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/D4.m1.u1.u3.md:8"
+  }
+ ],
+ "job": "20261214-070239_D4.m1.u1.u3_revise_be99",
+ "head": "2e36f781",
+ "time": "2026-12-14T07:07:34",
+ "role": "theory"
+}
