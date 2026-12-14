@@ -1,0 +1,27 @@
+{
+ "task": "Tb.u6.u1",
+ "contract_md5": "98cd8874fc4b51055d10afd5307dfecc",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.u1.md:28",
+   "problem": "WORDING: the one-seed readings in the per-step causes (state 150, '64 of 64', state 500) carry no '1 seed, preliminary' label. DF70 and DF84 carry it, and the decision reads none of them.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/closed/INDEX.md:39",
+   "problem": "Closed role's own upkeep, not a change to the contract: the index has no line for the R8 end-loss deferral and its triggers, which the Tb.u6 closed audit named. Recorded as an OWED line in the closed gate note.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/records/facts/tbu6_ce.json:1",
+   "problem": "Not a finding on this contract: this task was opened from a difference whose uncovered part already reads as deferred with triggers, so a child opened that way can only repeat the deferral.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-062526_Tb.u6.u1_audit_31dc",
+ "head": "56dc67f2",
+ "time": "2026-12-14T06:36:25",
+ "role": "closed"
+}
