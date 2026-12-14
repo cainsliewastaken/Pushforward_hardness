@@ -1,0 +1,37 @@
+{
+ "task": "E9R.u1.u2",
+ "contract_md5": "a41c0886493df66492ae4481468f2477",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:7",
+   "problem": "R-H00: the named decision (how E9R.u1.u1 treats Verification 2) can no longer be changed by any outcome: E9R.u1.u1 is blocked by active, closed and knowledge as a repeat of E9R.u1 revision 1 (md5 c8a1ba69), and revision 1 already reads SOAP's rows with the GPU residual only recorded, so the 'not rounding: no SOAP row is read' branch is overtaken too. Fix: name the decision that remains, revision 1's unisolated TF32 attribution (E9R.u1.md:69). (a): record it as measured and close difference 2 of records/facts/e9ru1_mem.json. (b)/(c): withdraw it in E9R.u1 and DF103, mark 'published SOAP's memory is the linear sum' unconfirmed on the GPU, and keep the why open.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:14",
+   "problem": "R-H0b: 'No record has e with TF32 off' is wrong. The CPU smoke of e9ru1_mem (no TF32 arithmetic on CPU) has SOAP residuals 2.96e-06 and 3.03e-06 at states 50 and 60 ($SCRATCH/hn_logs/held/E9R.u1/smoke_r02.log L28, L62), and E9R.u1 revision 1 cites it. Fix: cite it and revision 1, and state what they lack: the run's states, the GPU path, the same gradients in both arms.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:18",
+   "problem": "The line cite 'L150-159' for the exp_avg update is off: project of g is soap.py L157 and the update is L167.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:35",
+   "problem": "e_on is already determined by the saved-array reading (0.00203, 0.00209) and Verification 1, so the two e_on PREDICT lines are not blind; label them so.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E9R.u1.u2.md:31",
+   "problem": "End state (b) would also be printed if the TF32 flag did not reach the arithmetic (m_on = m_off). Require the recorded |m_on - m_off|/|m_off| to be above 0 before any end state is read.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-115709_E9R.u1.u2_audit_5d60",
+ "head": "99422f7b",
+ "time": "2026-12-14T12:07:25",
+ "role": "active"
+}
