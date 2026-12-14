@@ -1,0 +1,31 @@
+{
+ "task": "D4MSE.m1",
+ "diff_md5": "4f17fe60d807f54414cc0c710d035dc3",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D4MSE.m1/code_r01/d4_ownscale.py:115",
+   "problem": "z' minus the c* bias_jk is not printed (theory audit W1). The signed rule has no bias term, so the code follows the contract; the readout can subtract bias_jk from the pinned results.json.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D4MSE.m1/code_r01/d4_ownscale.py:44",
+   "problem": "LABEL drops the clause that 5W weighting is a design choice and does not say A3s carries the gains solved for c* (theory W2, closed D1). The record of the outcome has to say both.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D4MSE.m1/code_r01/d4_ownscale.py:250",
+   "problem": "The A2_DEC and A3_DEC lines at k=150 are decreases at a cap-set c* without the label on them; it is on the SCALE line above and in results.json. A readout quoting them must attach 'cap-set (at 0.999\u00b7rho^_32)'.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D4MSE.m1/code_r01/d4_ownscale.py:235",
+   "problem": "results.json names the count of batches with r_lin(s_b) < 1 'inside'; it is the linearised estimate, not R.",
+   "must": false
+  }
+ ],
+ "job": "20261214-060420_D4MSE.m1_code_review_3b9d",
+ "head": "66b5715b",
+ "time": "2026-12-14T06:07:58",
+ "role": "code"
+}
