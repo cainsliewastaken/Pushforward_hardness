@@ -34,3 +34,39 @@ QUOTE: bs_optimizer/knowledge/SUMMARY.md | Why Muon's end loss depends far more 
 ## Verdict
 R-H0c: NOT_DONE_BEFORE
 VERDICT: PASS
+
+# Tb.u6: closed audit of the revision that adds run tbu6_ce (dispatcher fork of the closed expert, job 20261214-034511_Tb.u6_audit_dec3, HEAD 36bdefd)
+CONTRACT: bs_optimizer/theory/inbox/Tb.u6.md, contract_md5 06e2f92b56e8cc94e4c580fbdb41369a (md5sum checked, 75 lines). Not the author. Full re-read: the revision changes the question (a run is added). No signature line: the verdict goes in the job's record.
+
+## RULINGS (best_step/BEST_STEP.md, verbatim as quoted in the contract)
+- "Anything about more than one step or about the final loss." (§8, not proved)
+- Obeyed: the run reads one step at two states; no end-loss value or cause is read from it (L17, L56, L59).
+
+DECISION: whether a new test of the gap between the tuned aux rate and the one-step best is opened now, or it stays with R8's end-loss part and the open P6_aux WHY held by Tb
+Decision of this revision (L14): whether the one-batch sign of the aux part at s = 1 (DF70) is the step rule's sign at that state or only that batch's.
+
+## First item, R-H0c: NOT_DONE_BEFORE (pass)
+- closed/INDEX.md read whole by the expert this fork holds: no closed, held or retired item reads Muon's step, or a group of it, over a population of batches. A5 (F17, SOAP's tail) is another optimizer and question; cited, not transferred (L59).
+- Elsewhere: D4/D6 64-batch readings (DF63, DF9) are at published-SOAP states; D1 rev 2.7 (not run) reads Muon's step from the one batch k+1; DF28, DF65, DF70 and Tb.u1 are one batch per state. No tbu6 line in node/done.txt, no bench file yet. So the run repeats nothing.
+
+## Row
+- R-H0p PASS: the step rule's mean over fresh batches at a fixed state and optimizer state is kept apart from the one batch and from the 600-step rate (L26-L32); no claim on R, the best step or training; predictions labelled fact-based; Muon is a reference, no ranking.
+- R-H9 PASS: nothing moves to closed/; the end-loss difference is recorded with triggers written out (L61-L66), not closed. Upkeep once signed: a closed/INDEX.md line for the deferral with T1-T4.
+- R-H14 PASS: no directory move. The third reading of R8 adds a test none of the others runs (L75).
+- R-H5 PASS with finding 2: Lookups present (L74-L75), the replay tensors reused.
+- R-H1 PASS with finding 1: z_bs = loss(theta + d^b) - loss(theta + d_mu^b) equals dec(d_mu) - dec(d); DF70's point values give 2.816835e-2 (150) and 5.364862e-4 (500).
+- R-H3 PASS: the unimodality assumption of item 1 is stated (L30).
+- R-H4 N/A: no comparison between optimizers.
+- R-H11 PASS: 1 seed, 2 states, preliminary (L56); MF3 3 seeds; F17 now "2 admissible seeds" (L59), my earlier finding fixed, as is the need for Tb.u1 to print s*_{a|mu} (T4 rewritten).
+
+## Findings (none blocks: none changes the run or what state 150 decides)
+1. L53: Up says "Tb.u1's one-batch reading is of a typical sign". The run reads the aux part at s = 1 with the Muon part taken; Tb.u1 reads line scales from theta. Say that it is the sign of item 1 that is typical, not Tb.u1's scales.
+2. L75: MF3's saved states at k = 150 and 500 already hold weights and Muon/Adam optimizer state (knowledge/ASSETS.md, lrgrid_ce states row). Name them in Lookups and say why the run replays instead (the bit-for-bit check against Tb's tensors, under the replay's flags).
+3. L54: the Down branch leaves a follow-up (the line s -> E_b L read on fresh batches) with no carrier. An OWED line naming the scorer of tbu6_ce would keep it.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.u6.md | No outcome opens a test of the end loss: no statement of the theory reaches it
+QUOTE: bs_optimizer/knowledge/facts/DF70.md | states 150 and 500, 1 seed, preliminary; one step per state
+
+## Verdict
+R-H0c: NOT_DONE_BEFORE
+VERDICT: PASS
