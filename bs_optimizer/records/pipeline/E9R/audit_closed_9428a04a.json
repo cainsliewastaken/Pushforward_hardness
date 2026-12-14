@@ -1,0 +1,21 @@
+{
+ "task": "E9R",
+ "contract_md5": "9428a04a690cccafe95024cbcb2904d8",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:5",
+   "problem": "The Decision (L5), stop condition (L8) and caller row (L31) make d1_scale's launch and its eta scales depend on the projection. d1_scale does not call it: in bench/d1_scale.py the only projector is built in readout2_state (L714), reached only in modes smoke/ehat (L884-L889); mode scale (L871-L883) runs readout1 and rule1 on the raw memory. End state (b) would hold d1_scale for a result that cannot affect it. Fix: name d1_ehat (c2_op, Q_op) only, state that d1_scale is unaffected and not held, and make (b) revise D1 before d1_ehat.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:67",
+   "problem": "Items 2 and 3 of the source request are dropped with no route. Cite where they stay recorded (theory/THEORY.md section 2.8; knowledge/facts/F23.md:10) and state item 3's trigger (a contract that re-reads F20's operator effect), so closing E31 does not lose it.",
+   "must": false
+  }
+ ],
+ "job": "20261214-014655_E9R_audit_822c",
+ "head": "9124f99",
+ "time": "2026-12-14T01:49:44",
+ "role": "closed"
+}
