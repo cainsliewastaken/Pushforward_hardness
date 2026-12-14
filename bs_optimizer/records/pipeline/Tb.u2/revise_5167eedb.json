@@ -1,0 +1,96 @@
+{
+ "task": "Tb.u2",
+ "contract": "bs_optimizer/theory/inbox/Tb.u2.md",
+ "decision": {
+  "next": "How Tb's full-size CE ray fractions are read: raise the CG iteration count in a revision of Tb, or remove the restricted-ray fraction from Tb's outcome (a) (structural revision, with gap G1).",
+  "precision": "CE/MSE Ritz-spectrum ratio rho50 to a factor of 3 around the thresholds 1/10 and 1/3; order-1 decrease change to 20%.",
+  "effort": "small",
+  "effort_why": "One script of about 80 lines reusing stepgap.Gv and the saved smoke states; four login-GPU solve-only runs and a readout; no replay, no new states.",
+  "at": 16
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:415",
+    "bs_optimizer/theory/THEORY.md:153"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 23,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF28.md:11",
+    "bs_optimizer/knowledge/facts/DF65.md:11"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 25,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "tb_u2_ce64",
+   "command": "GATE=Tb.u2 YLOSS=ce YN=64 YCGIT=1000 YOUT=$SCRATCH/hn_logs/bso_Tbu2/ce64 ./runq.sh tb_u2_ce64 ./run_tbu2.sh",
+   "minutes": 10,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "tb_u2_mse64",
+   "command": "GATE=Tb.u2 YLOSS=mse YN=64 YCGIT=1000 YOUT=$SCRATCH/hn_logs/bso_Tbu2/mse64 ./runq.sh tb_u2_mse64 ./run_tbu2.sh",
+   "minutes": 10,
+   "mem_mib": 6144,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "tb_u2_ce1024",
+   "command": "GATE=Tb.u2 YLOSS=ce YN=1024 YCGIT=250 YOUT=$SCRATCH/hn_logs/bso_Tbu2/ce1024 ./runq.sh tb_u2_ce1024 ./run_tbu2.sh",
+   "minutes": 30,
+   "mem_mib": 8192,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "tb_u2_mse1024",
+   "command": "GATE=Tb.u2 YLOSS=mse YN=1024 YCGIT=250 YOUT=$SCRATCH/hn_logs/bso_Tbu2/mse1024 ./runq.sh tb_u2_mse1024 ./run_tbu2.sh",
+   "minutes": 30,
+   "mem_mib": 8192,
+   "where": "gpu",
+   "lane": 0
+  },
+  {
+   "label": "tb_u2_read",
+   "command": "GATE=Tb.u2 YOUT=$SCRATCH/hn_logs/bso_Tbu2/read ./runq.sh tb_u2_read ./run_tbu2.sh read",
+   "minutes": 2,
+   "mem_mib": 0,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/Tb.u2.md:52"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/Tb.u2.md:52"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/Tb.u2.md:52"
+  }
+ ],
+ "job": "20261214-023537_Tb.u2_revise_7c68",
+ "head": "8bf9eee",
+ "time": "2026-12-14T02:37:52",
+ "role": "theory"
+}
