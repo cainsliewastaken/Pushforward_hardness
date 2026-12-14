@@ -1,0 +1,43 @@
+{
+ "task": "MCOS.m1",
+ "contract": "bs_optimizer/theory/inbox/MCOS.m1.md",
+ "decision": {
+  "next": "whether the age-by-age measurement of the transport term over the memory window is run now, before any memory design takes a rule from this rise (result: not run)",
+  "precision": "which part carries most of the fall of E/sigma^2 (gradient size against noise, or relative lag), to a factor 2; yes or no, does a signed contract read the age-by-age size",
+  "effort": "small",
+  "effort_why": "arithmetic on one saved results file; no run, no code",
+  "at": 11
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:248",
+    "bs_optimizer/theory/THEORY.md:899"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/knowledge/RUNS.md:584",
+    "bs_optimizer/records/scores/mcos_ce.json:144",
+    "bs_optimizer/knowledge/facts/F22.md:9",
+    "bs_optimizer/knowledge/facts/DF21.md:5"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 19,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_MCOS/ce/results.json",
+ "job": "20261214-054952_MCOS.m1_draft_1e9f",
+ "head": "c9fce5ba",
+ "time": "2026-12-14T05:53:33",
+ "role": "theory"
+}
