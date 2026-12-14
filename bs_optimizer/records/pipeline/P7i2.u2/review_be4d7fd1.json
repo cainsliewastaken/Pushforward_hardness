@@ -1,0 +1,21 @@
+{
+ "task": "P7i2.u2",
+ "diff_md5": "be4d7fd12d5a1f811d5f3fc7ff14da20",
+ "verdict": "fail",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:60",
+   "problem": "The contract's code change is 'on top of P7i2.m1's installed code', but P7i2.m1 is CODE_PASS, not installed and not run. Installing this diff now changes p7i2m1.py, p7i2m1_unit.py and run_p7i2m1.sh, so run_gate (node/swarm/pipeline.py:696) refuses both P7i2.m1 runs and no code consumes a RESIGN line; this task's own gate needs p7i2m1_dproj's output, so both tasks stop. It also changes P7i2's installed p7i2.py, p7i2_unit.py and run_p7i2.sh while p7i2_solve_k400_t3 has not run. No edit inside this contract avoids it. Set blocked_on for P7i2.u2 until P7i2.m1 is DONE and t3 has ended, then resubmit the seven files unchanged, provided the installed P7i2.m1 files are still its code_r01.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/P7i2.u2.md:11",
+   "problem": "run_requires is empty: add P7i2.m1 at DONE, or p7i2u2_solve_k500 can be launched before p7i2m1_dproj has ended, be refused by the gate and use up its label.",
+   "must": false
+  }
+ ],
+ "job": "20261214-045124_P7i2.u2_code_review_c460",
+ "head": "660313a",
+ "time": "2026-12-14T04:55:47",
+ "role": "code"
+}
