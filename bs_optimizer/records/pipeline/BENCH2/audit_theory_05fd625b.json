@@ -1,0 +1,22 @@
+{
+ "task": "BENCH2",
+ "contract_md5": "05fd625bb73fb223cd50e83c70c62c14",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:9",
+   "problem": "The timing line's estimate (setup + 1000*s/step + 21*s/eval) leaves out batch assembly: bench2.py:417-418 starts the step clock after the generator yields. On lm that is 32 memmap reads per step, unmeasured, so the factor 1.3 is unsupported there. The stage-2 revision should compare wall - setup from the END line with 50*s/step + 2*s/eval before routing lm.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_BENCH2.md:46",
+   "problem": "75 lines is the sizing count, not an upper count: the pool rules allow more (SOAP/Adam extensions, a second Muon round). The stage-2 revision should say so and state B2_TALL or the deadline behaviour.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-023537_BENCH2_audit_fec1",
+ "head": "8bf9eee",
+ "time": "2026-12-14T02:37:51",
+ "role": "theory"
+}
