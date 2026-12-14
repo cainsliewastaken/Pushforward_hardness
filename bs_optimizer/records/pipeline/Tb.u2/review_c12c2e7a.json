@@ -1,0 +1,16 @@
+{
+ "task": "Tb.u2",
+ "diff_md5": "c12c2e7aee23a5f0b00ee4e3ba4f22c0",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/records/pipeline/Tb.u2/revise_5167eedb.json:38",
+   "problem": "Outside this diff, but it stops every run: the five run commands still go through ./runq.sh, whose gate_check.py refuses the task id 'Tb.u2' (exit 77). The commands must run ./run_tbu2.sh directly before the first launch. Not marked must because no code round can change the contract record.",
+   "must": false
+  }
+ ],
+ "job": "20261214-025627_Tb.u2_code_review_617f",
+ "head": "e15c1a1",
+ "time": "2026-12-14T02:59:15",
+ "role": "code"
+}
