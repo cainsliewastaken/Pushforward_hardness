@@ -1,0 +1,32 @@
+{
+ "task": "q1.r1.u1",
+ "contract_md5": "ee83aaeef65a8fe04559ae69f325e30c",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:35",
+   "problem": "R-H1: the reading 'only h_P accounts -> the design's first target is P' (and the Decision's operator option, L9) assigns to P a remainder that L24 says holds the two states and their two P together. On DF68's run (seed 6, call 22, 1 seed) h_P = -0.518 is delta d (-5.040) minus delta(d-b) (-4.522): SOAP's P is closer to the order-1 reference in the failing run. This is also the predicted outcome (P1, 70%). Fix: pass no first target when only h_P accounts, or name P only where delta(d-b) meets the pass rule on a stated number of steps with d solved in both runs; make L9 match.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:63",
+   "problem": "F8, the nearest earlier MSE measurement of the information part (SOAP's preconditioner on the batch gradient against a 1024-sequence gradient), is not cited in Lookups or R-H0b.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:52",
+   "problem": "Seed 5 has 20 states (four rates), not at most 10, and two pairs, while the keys nP_s<seed>, ninfo_s<seed>, nscale_s<seed> (L49) name one per seed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:22",
+   "problem": "For the code role: q1.r1's results.json is also written on a stop (including REPRO MISMATCH) and while the run is still going, so its existence does not show a finished, checked replay. Require passed replay gates, no INVESTIGATE flag and an ended run.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-031146_q1.r1.u1_audit_3d5e",
+ "head": "bb4cce6",
+ "time": "2026-12-14T03:14:52",
+ "role": "closed"
+}
