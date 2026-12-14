@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u1",
+ "contract_md5": "7a66ed13181818599b51f2cba8f4d6b9",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.md:19",
+   "problem": "Needed? and Lookups (L74) do not name the planned products that overlap: Tb's full-run s_line per part at k=150 and 500, and D1's d1_scale CE whole-step line optimum. The contract states the overlap with Tb and D1 and what differs.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.md:44",
+   "problem": "Outcome B is a negative from 1 seed; word it as 'no per-group scale candidate now (1 seed; a fact with caveats, not a closure)'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.md:46",
+   "problem": "'one-step-best multiplier' calls a stand-in (order-1 ratio scaled by s_two) 'best'; use 'one-step multiplier'.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-11-30_1612_active-admin-am2_R10-R11-answer.md:15",
+   "problem": "If outcome A leads to a two-rate design contract, R11's revive trigger applies and that contract carries the lr_M x aux-rate interaction question.",
+   "must": false
+  }
+ ],
+ "job": "20261214-022915_Tb.u1_audit_17e2",
+ "head": "1143e8b",
+ "time": "2026-12-14T02:35:23",
+ "role": "closed"
+}
