@@ -713,3 +713,29 @@ QUOTE: bs_optimizer/bench/p12141142ac_top.py | if not emiss <= QUAD_REL:
 4. bench/cr56_trace.py:2 and cr56_read.py:2 still name the old contract md5 fbf9934e (comment only).
 
 CODE: PASS
+
+## Review of 2c1bd3389e39..b4b928f7e5db (job 20261214-130442_NONE_bench_review_0d96, HEAD c0f0fb78), fork of the code expert
+
+VERDICT: PASS (no must)
+
+RULINGS: both scripts are measurements on saved states and gradients, with no training step and no statement about training, the best step or R. rho_hat_32 is a root-test estimate under the 0.999 guard; order 1, CG 250, 6 projection rounds and 48 batches are labelled truncations of stand-ins. Muon and SOAP are reference points.
+
+QUOTE: bs_optimizer/theory/inbox/Tb.m1.u1.md | Gates, before any reading (a failure is exit 8, INVESTIGATE)
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u2.md | No end state if a Verification check fails.
+
+### Checked
+- Range: diff md5 6ba49c9f9bb3e21bd4d443c4fab89765 (recomputed), installs dbcfab63 (E9R.u1.u2) and 72e8b039 (Tb.m1.u1): e9ru1_soapmem.py a14388b1, tb_m1u1.py d18044d2, run_tbm1u1.sh 7b821522, smoke_tbm1u1.sh cf31a84c, all new files, each equal to its staged copy passed in E9R.u1.u2_code.md and Tb.m1.u1_code.md. bench/ is clean; bash -n and a Python parse pass.
+- Tb.m1.u1 against its contract (md5 6345020d): the inputs, both operators, the fresh draws and weights, gates 1-5, the corners, T, N, L and the row rule, the printed keys, the two RUN commands and the pass lines agree.
+- E9R.u1.u2 against its contract (md5 722a5c51): the pinned inputs, the two arms that differ in one flag, a_k, e_k, r_k, Verification 1-3, the end states and the RUN line agree; bso.tf32_set restores the flags it changes.
+- Refusals before any write: in run_tbm1u1.sh GATE, loss, contract md5, smoke variables, device, output path, clean tree, repro, pins and GPU memory all precede wc_begin. In e9ru1_soapmem.py the YDEV, device and existing-folder refusals precede the folder; the input checks do not (finding 1).
+- Non-finite values: tb_m1u1.py gates compare "x <= limit" or "value < 0" (a NaN fails, exit 8), and check_finite over dirs, solves, corners and the draw check runs before any corner is read; e9ru1_soapmem.py tests e and the arm difference finite and fails a NaN verification, exit 9, before any key or end state.
+- Not rerun here: the CPU smokes of the same md5s recorded in the two code notes.
+
+### Findings (none a must)
+1. bench/e9ru1_soapmem.py:64: the output folder and log are created before the input md5 checks (L177-L181) and the layout check (L188). A failed check halts with INVESTIGATE and no end state, but leaves the folder, so the same RUN line is then refused. Both pins matched at the code review.
+2. bench/tb_m1u1.py:302: a corner with cos^2 undefined or exactly 0 (L284, L289) makes the CORNER line format None and end in a TypeError (exit 1, wrapper exit 9) rather than a column-0 INVESTIGATE; check_finite does not see None. No reading results.
+3. bench/e9ru1_soapmem.py:127: max(worst, x) drops a NaN defect of Q^T Q. It is a record only; a non-finite Q would enter m_arm, which is tested.
+4. bench/e9ru1_soapmem.py:42: --smoke is not refused when GATE is set; only the signed command keeps it off. Its keys carry SMOKE_.
+5. Neither task has a _theory.md gate note with its PREDICT lines, which node/predict_score.py reads, so neither run is scored by script (theory role's files; also noted at both code reviews).
+
+CODE: PASS
