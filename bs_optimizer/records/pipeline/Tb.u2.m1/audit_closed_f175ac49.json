@@ -1,0 +1,27 @@
+{
+ "task": "Tb.u2.m1",
+ "contract_md5": "f175ac498402c8cbb4a6bf40f291e6e0",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.m1.md:39",
+   "problem": "Item 5 and the Lookups line 'Tried before: none' present the bias correction as new; bs_optimizer/active/gates/notes/Tb_theory.md:43 already says the upward bias is an upper bound at order 1 and is not guaranteed on the capped real loss.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.m1.md:39",
+   "problem": "The corrected contract line also applies to MSE, and Tb's MSE outcome (c) rests on it (knowledge/facts/DF71.md:32, '(a) fails on the fraction of r_a'). The note should say this is a reading against the 250th iterate and that (c) stands as the contract's verdict; no decision changes.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u2.m1.md:45",
+   "problem": "At closing, closed/INDEX.md should carry this revive condition (own line or the Tb row), so that the open D(k) question, and DF28's gap G2 (projected-tail or preconditioned solve), can be found there.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-063854_Tb.u2.m1_audit_5ab8",
+ "head": "197422d4",
+ "time": "2026-12-14T06:47:56",
+ "role": "closed"
+}
