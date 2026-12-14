@@ -1,0 +1,31 @@
+{
+ "task": "CAPEST",
+ "contract_md5": "8182c5321c74be9a31d3049259fbc39d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:27",
+   "problem": "CAPEST_split is a repeat (R-H5/R-H0c): $SCRATCH/hn_logs/bso_P1_rough/summary.log (md5 f2bdc3279ac0c4b0d6964087ba37bdef, commit 6166b2f) lines 68 and 73 already give the CE split: SOAP's step 0 of 20 outside [1/2,2] (max 1.345), GN 1 of 20 (max 2.036). Lines 18 and 24 wrongly say it is not recorded or open, and PREDICT soap_ce_out is of an already measured number. Fix: drop the run, the PREDICT line and 'fixed before the readout', and state the decision from those lines.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:32",
+   "problem": "Branch A lets CE designs carry r_lin while closed/SUMMARY.md:36 forbids the linearised batch-only estimate as a cap or constraint, and no step revises that line. Fix: the closed role revises it (CE, SOAP's step, stand-in cap, never R, preliminary) after the four passes and before any design contract carries r_lin; file that as a request to closed. The closed row does not object to that narrowing.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:41",
+   "problem": "The split by direction is chosen after P1's pooled CE rule refused r_lin, and with one point out of 40 one direction had to be clean. State this among the limits.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/F21.md:11",
+   "problem": "F21 carries only the pooled CE row; the saved per-direction CE rows are in no fact. Request knowledge to add them.",
+   "must": false
+  }
+ ],
+ "job": "20261214-010201_CAPEST_audit_5e83",
+ "head": "56e5de5",
+ "time": "2026-12-14T01:04:18",
+ "role": "closed"
+}
