@@ -1,0 +1,31 @@
+{
+ "task": "q1.r1.u3.m1.u3",
+ "contract_md5": "1b65ec35ef01afb875cd33c7aba7973c",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md:11",
+   "problem": "'Scatter carries: \u03b4_W is set by single calls' is not implied by the split. G_sc is the remainder after an exponential fit in age, so it also holds smooth non-exponential shape, and the recorded top three ages are contributions to \u03c1\u00b7CV\u00b7CV, not to G_sc. The fact should call it 'not in the exponential trend', print ln a_t - ln \u00e2_t by age, and claim single calls only if the residuals show it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md:11",
+   "problem": "No reading is given for end state (b) with mixed parts (for example G_tr and H) or for (d). The fact should say no cause is passed on from them, or name the follow-up.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md:55",
+   "problem": "P1 has no key or PREDICT line. G/\u03b4_W = 1 - H/\u03b4_W, so score it from _SHH_52 and _SHH_97; P1 at call 52 is the same statement as P2.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.m1.u3.md:13",
+   "problem": "If the parts cancel (one share above 1, another below -0.5), the one-half line reads the positive one as carrying. The fact should print all three shares beside the end state.",
+   "must": false
+  }
+ ],
+ "job": "20261214-125133_q1.r1.u3.m1.u3_audit_8ef1",
+ "head": "2c1bd338",
+ "time": "2026-12-14T12:57:18",
+ "role": "active"
+}
