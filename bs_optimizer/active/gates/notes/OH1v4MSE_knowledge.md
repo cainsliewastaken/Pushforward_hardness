@@ -111,3 +111,6 @@ SIGN gate=OH1v4MSE role=knowledge rule=ROW verdict=PASS by=knowledge_admin:k5 co
 The run measured nothing: exit 124 at the 2841 s limit, no mse_s7_a1.json and no step line ($SCRATCH/hn_logs/node/oh1v4mse_a1_s7.log; mse_s7_a1.log ends at the pool checks, then COMPLETION FAILED). No fact is written and the ASSETS.md row for mse_s7_a1.json stays planned. The third MSE seed is still unmeasured, so DF13's comparator cannot yet be rerun at 2 dof; a trigger on "label oh1v4mse_a1_s7 exists" (T6BIAS_theory.md L321-L322) has no result file to read.
 NOT-A-RESULT: oh1v4mse_a1_s7 | timed out (exit 124 at 2841 s) before any step reading; no result file
 COVER-CHECKED: oh1v4mse_a1_s7 | bs_optimizer/active/gates/notes/OH1v4MSE_theory.md | covers: the missed score is the timeout, which the theory score traces to the login13 step rate; no quantity was measured, so no difference is left to explain | uncovered: none
+
+## oh1v4mse_a2_s7 outcome (knowledge, job 20261214-043626_OH1v4MSE_fact_2f58)
+NOT-A-RESULT: oh1v4mse_a2_s7 | the 600-step arm hit its 2779 s timeout (exit 124) and wrote no mse_s7_a2.json and no step line (node/oh1v4mse_a2_s7.log; bso_OH1_v4_mse/mse_s7_a2.log ends after the pool lines; completion_a2_s7.txt COMPLETION FAILED); only the 20-step smoke ran, so no end loss, bind, gain or pool-check reading exists at seed 7
