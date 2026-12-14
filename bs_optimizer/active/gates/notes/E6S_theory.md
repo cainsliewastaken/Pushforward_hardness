@@ -109,3 +109,8 @@ PREDICT: e6s_mse | rm_P k100 | 0.33 2.33 | E6S_theory.md (R/(1-R) of the RW_P k1
 PREDICT: e6s_mse | rm_P k300 | 1.2 11.5 | E6S_theory.md (R/(1-R) of the RW_P k300 range; DF23, facts-based)
 
 The OWED line above stands: `theory/THEORY.md` Proposition 5.10 still reads s'≪r.
+
+---
+
+## Run e6s_ce, 2026-12-14T02:29:48 (theory scorer, job 20261214-023109_E6S_score_judgement_9480): not scorable
+The audit gate refused the run before it started (`$SCRATCH/hn_logs/node/done.txt` L221, exit=77; `$SCRATCH/hn_logs/runq.log` L1193: `E6S_active.md` is not committed at HEAD). No value was measured, so the e6s_ce PREDICT lines above stay unscored for the next real run of the label. No SCORED line is written on purpose: `bench/gate_check.py` L1003-L1005 refuses a theory note that scores a label which `runq.log` knows and which never ran, and that would block the rerun.
