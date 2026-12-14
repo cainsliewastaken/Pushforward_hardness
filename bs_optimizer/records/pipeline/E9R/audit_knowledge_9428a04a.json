@@ -1,0 +1,31 @@
+{
+ "task": "E9R",
+ "contract_md5": "9428a04a690cccafe95024cbcb2904d8",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:31",
+   "problem": "R-H0b products and stand-in: the contract says D1 has no saved inputs and uses SOAP's m for D1's Muon memory, but bench/d1_scale.py L58-61 and L331-362 build D1's theta and m^Mu from the saved P6 states ($SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce/states/ce_s5_l0.04/lr0.04_aux0.16/state_00{100,150,300,500,540,580}.pt), which are on disk with momentum_buffer and params. Read end state (a)/(b) on D1's own theta and m^Mu (at least k = 150, 500; one CPU forward-backward each), keeping SOAP's m only as a second row, or state why the saved states are not used.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:39",
+   "problem": "R-H2: e_r is measured against P_200 with no estimator for the reference's remaining distance (one difference P_201 - P_200 gives none without a rate), and no rule for which end state prints when the e_r are lower bounds; end state (a) 'max e_6 <= 0.01' cannot follow from a lower bound. P7i2's results.json (sym_null_20_minus_50_rel, one_more_round_at_50_rel) already shows slow convergence, which contradicts 'convergence rate not measured' (L12). State the estimator and that (a) is not printed on lower bounds, or use a reference converged by construction.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:41",
+   "problem": "P7i2's gbar is m-K with K = 1, the batch gradient at theta_500 (results.json gbar; p7i2.py L226), not SOAP's m, and this task computes nothing for it: drop 'and for P7i2's gbar' from the stand-in line.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:17",
+   "problem": "Cite P7i2_theory.md L349, which already scored '6 to 50 projection rounds lower the symmetry-null part > 2x' as not lowered (L=0 1.00x, L=10 1.06x).",
+   "must": false
+  }
+ ],
+ "job": "20261214-014655_E9R_audit_7f43",
+ "head": "9124f99",
+ "time": "2026-12-14T01:49:43",
+ "role": "knowledge"
+}
