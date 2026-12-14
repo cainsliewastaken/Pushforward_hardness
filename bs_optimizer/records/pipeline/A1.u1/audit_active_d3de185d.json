@@ -1,0 +1,26 @@
+{
+ "task": "A1.u1",
+ "contract_md5": "d3de185d339db242b645c74b80724388",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:48",
+   "problem": "Says order 1 against the loss is not separated from the set size, but results.json holds scale.value_at_s_P, the real-loss decrease on set A: CG-64 over SOAP is 1.82, 0.68, 0.86, 5.1 by state, against order-1 ratios 1.34, 0.58, 0.82, 4.8 on the same set and batches. Only set A/calibration batches against F/scored batches stays unseparated. The note's conclusion is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:47",
+   "problem": "'A solve carried further on G_O goes further along the same trend' is not shown beyond k = 64; the conclusion that the value cannot be extrapolated does not need it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u1.md:31",
+   "problem": "'A design may use such an iterate only with a rule that derives k' is stronger than the rubric: a design choosing a fixed k raises an owner question (R-H0p) and is not barred. No design is proposed here.",
+   "must": false
+  }
+ ],
+ "job": "20261214-052805_A1.u1_audit_069b",
+ "head": "7e00e6fa",
+ "time": "2026-12-14T05:31:34",
+ "role": "active"
+}
