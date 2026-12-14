@@ -1,0 +1,52 @@
+{
+ "task": "D6.u1",
+ "contract": "bs_optimizer/theory/inbox/D6.u1.md",
+ "decision": {
+  "next": "how a design reads its step length along a new direction on CE: order-1 ratio with the batch's G, G read on sequences that did not form the direction, residual curvature added, or series order 2 or more",
+  "precision": "each factor's share of ln kappa (real-loss line optimum over eta*_D) to within 0.25, enough to say whether one factor carries at least half",
+  "effort": "small",
+  "effort_why": "one new script of jvp calls, login CPU, no GPU; the D6 TEST on the same cells ran in under 2 minutes",
+  "at": 8
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 15,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:157",
+    "bs_optimizer/theory/THEORY.md:177"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 16,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF111.md:11",
+    "bs_optimizer/knowledge/INDEX.md:161",
+    "bs_optimizer/knowledge/INDEX.md:153"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 17,
+   "cites": [
+    "bs_optimizer/closed/INDEX.md:38"
+   ]
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "d6u1_line_ce_cpu",
+   "command": "env -u GATE CUDA_VISIBLE_DEVICES= YDEV=cpu YLOSS=ce OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 ./run_d6u1.sh $SCRATCH/hn_logs/bso_D6/d6_replay_ce_s5/states $SCRATCH/hn_logs/bso_D6/d6u1_line_ce_cpu",
+   "minutes": 15,
+   "mem_mib": 8000,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "job": "20261214-123807_D6.u1_draft_80eb",
+ "head": "c8ac84b4",
+ "time": "2026-12-14T12:50:12",
+ "role": "theory"
+}
