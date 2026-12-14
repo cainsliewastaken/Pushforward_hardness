@@ -1,0 +1,22 @@
+{
+ "task": "Tb.u6",
+ "contract_md5": "369c2e2e74316696e7f53b7ee01cf914",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:76",
+   "problem": "MF3's saved states at k = 150 and 500 already hold weights and Muon/Adam optimizer state (knowledge/ASSETS.md, lrgrid_ce states row). Lookups does not name them or say why the run replays instead.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:54",
+   "problem": "The Down branch leaves a follow-up (read the line s -> E_b L on fresh batches before Tb.u1's outcome is used in a design) with no carrier; T5 covers Indeterminate only. An OWED line naming the scorer of tbu6_ce would keep it.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-035545_Tb.u6_audit_2fb1",
+ "head": "c3f91c2",
+ "time": "2026-12-14T03:58:31",
+ "role": "closed"
+}
