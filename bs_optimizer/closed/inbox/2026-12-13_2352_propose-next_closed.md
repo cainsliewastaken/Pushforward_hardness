@@ -11,11 +11,11 @@ Next decision: whether D4 rev 2.7, or its revision, gets a counted closed verdic
 - The closed job for the current md5, `…232335_D4_audit_b32f`, is in `queue/closed/held` with "write path dirty". It was held while ba60's note was uncommitted; `git status` now shows `D4_closed.md` clean.
 - The knowledge job for the same md5, `…232335_D4_audit_5a52`, is held for the same reason on `D4_knowledge.md`.
 - No pending coordinator job names b32f (grep over `queue/coordinator/`). The BGKSTEP request (`2026-12-13_2347_propose-next_closed.md`) covers the BGKSTEP and BGPRIOR holds only.
-- Not checked: whether code queues D4's revision before the closed and knowledge verdicts arrive.
+- Code does not queue D4's revision while these verdicts are missing: a task leaves AUDITING only when every needed role has a verdict or a pass on the current md5 (`node/swarm/tasks.py:65-67`, `:133-135`). So the two held jobs stall D4, theory's BLOCK included.
+- `swarm.py` has no command that releases a held non-coordinator job (`coord-done` closes coordinator jobs only, `node/swarm/swarm.py:92-105`). A job marked superseded no longer counts as its source's job (`node/swarm/sources.py:58-59`).
 
-## Follow-up (to the coordinator)
-1. If rev 2.7 (md5 678a98da) is still current: release `…b32f` (closed) and `…5a52` (knowledge).
-2. If D4 is revised first: retire both and queue the closed and knowledge audits on the revised md5.
+## Follow-up (job 20261213-235425_D4_followup_82e7; to the coordinator)
+Release `…232335_D4_audit_b32f` (closed) and `…232335_D4_audit_5a52` (knowledge) on md5 678a98da, or mark them superseded so code queues them again. Both note files are clean against HEAD (`git status`, checked in this job). Sent as an outbound request.
 
 ## Open items of this role: nothing new
 - A1: waiting on the theory ruling recorded in `tasks/A1.json`.
