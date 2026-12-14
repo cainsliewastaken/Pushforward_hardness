@@ -109,7 +109,14 @@ def validate(job, rec):
             p += check_decision(rec, c)
         tk = K.load(job["task"]) or {}
         if tk.get("kind", "experiment") == "experiment" and isinstance(rec.get("runs"), list) and not rec["runs"]:
-            p.append("an experiment contract lists at least one run spec")
+            nr = rec.get("no_run")      # 2026-12-14 (CAPEST): a question answered by saved output needs no run
+            nrp = os.path.expandvars(nr.replace("$SCRATCH", C.SCRATCH)) if isinstance(nr, str) and nr.strip() else ""
+            if not nrp:
+                p.append("an experiment contract lists at least one run spec, or names in no_run the saved output that answers it")
+            elif not os.path.exists(nrp if os.path.isabs(nrp) else os.path.join(C.repo(), nrp)):
+                p.append("no_run output %s does not exist" % nr)
+            elif rec.get("needs_code"):
+                p.append("no_run with needs_code true: code for a run that is not made")
         if k == "revise":
             if not isinstance(rec.get("wording_only"), bool):
                 p.append("wording_only must be true or false")
@@ -173,7 +180,11 @@ def _contract(t, rec, job):
     """A new contract text: md5 by code, then the contract event (voids audits not carried)."""
     md5 = file_md5(rec["contract"])
     prev = t.get("md5")
-    t.update(contract=rec["contract"], plan=[r["label"] for r in rec["runs"]], run_specs={r["label"]: r for r in rec["runs"]})
+    t.update(contract=rec["contract"], plan=[r["label"] for r in rec["runs"]], run_specs={r["label"]: r for r in rec["runs"]},
+             no_run=(rec.get("no_run") or None) if not rec["runs"] else None)
+    if not rec["needs_code"] and t.get("code") and not t.get("installed"):
+        t["code"] = False           # 2026-12-14 (BENCH.f1): a later text with no code clears a draft's code flag
+        t["needed"] = [r for r in t.get("needed") or [] if r != "code"]
     if rec["needs_code"] and not t.get("code"):
         t["code"] = True
         if "code" not in t["needed"]:

@@ -13,7 +13,9 @@ C.ensure_dirs()
 EXPECT = {"D4": ("DRAFTED", False, ["CONSOLIDATED", "SIGNED", "CODE_PASS"]),
           # 2026-12-13: 796df37 committed BGPRIOR rev 5 (CONTRACT line md5 896046e1, unaudited): DRAFTED, no block
           "BGPRIOR": ("DRAFTED", False, []),
-          "BGKSTEP": ("AUDITING", True, [])}
+          # 2026-12-14: the pipeline audits of 01:59-02:05 (5781e01, 92da5b2, 016597e) appended CONTRACT lines of the new
+          # BGKSTEP text, which the legacy replay reads as a new contract with no legacy verdicts yet: DRAFTED, no block
+          "BGKSTEP": ("DRAFTED", False, [])}
 M1, M2, M3 = "a" * 32, "b" * 32, "c" * 32
 
 

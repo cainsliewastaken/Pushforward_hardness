@@ -150,6 +150,9 @@ def _apply(t, ev):
         if s != "CONSOLIDATED":
             raise Illegal("signed in state %s" % s)
         _to(t, "SIGNED", ev)
+        if not t.get("plan") and not t.get("code") and (t.get("no_run") or t.get("kind") == "code"):
+            _to(t, "DONE", ev, ("decided from saved output %s (no run)" % t["no_run"]) if t.get("no_run")
+                else "a code task whose signed contract needs no code and no run")
         return
     if e == "code":
         if s not in ("SIGNED", "CODE", "CODE_PASS", "INSTALLED", "CONSOLIDATED"):

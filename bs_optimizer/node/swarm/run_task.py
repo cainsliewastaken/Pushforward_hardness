@@ -83,7 +83,8 @@ def main(tid, label):
     if probs:
         return end(77, "gate refused: " + "; ".join(probs))
     spec = t["run_specs"][label]
-    lk = open(os.path.join(C.SCRATCH, "hn_logs", "bso_runlock_lane%d.flock" % int(spec.get("lane", 0))), "w")
+    # next to the node dir: $SCRATCH/hn_logs live; a test's own dir in tests (2026-12-14: the suite waited on a live lock)
+    lk = open(os.path.join(os.path.dirname(os.path.abspath(node)), "bso_runlock_lane%d.flock" % int(spec.get("lane", 0))), "w")
     fcntl.flock(lk, fcntl.LOCK_EX)
     bench = os.path.join(C.bso(), "bench")
     env = {"PATH": "/usr/bin:/bin", "HOME": os.path.expanduser("~"), "SCRATCH": C.SCRATCH, "LANG": "C.UTF-8",
