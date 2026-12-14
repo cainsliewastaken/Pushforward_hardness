@@ -1,0 +1,12 @@
+{
+ "item": "bgprior_align:CR56",
+ "decision": "reopen",
+ "reason": "CR56 (C-R5/C-R6) was held only to reuse bgprior_align. The CE run now exists (DF82, 1 seed, preliminary): the carried prior is uphill on fresh data at 4 of 5 states and no run has tested a cause. Seen-batch and transported-prior readings are not in bgprior_align. BGPRIOR's remaining MSE runs are not an input to the CE tests, so waiting for BGPRIOR DONE delays the why test for nothing. BGPRIOR.u1 (theory) asks the same why by derivation; the reopened task should be its measurement and not be duplicated by it.",
+ "kind": "experiment",
+ "question": "At BGPRIOR's five CE states (arm 1 k = 60, 100, 300; arm 2 k = 60, 100), is the carried prior's uphill slope on fresh F explained per step by (C-R5) seen against fresh data, i.e. alpha of m- on the batches that built it against alpha on F, or by (C-R6) the missing transport, i.e. alpha of m- + G~d_{k-1} against alpha of m-, both on bgprior_align's scale? MSE states follow once bgprior_align_mse exists.",
+ "job": "20261214-055725_NONE_closed_review_b676",
+ "head": "dfd73312",
+ "time": "2026-12-14T06:00:21",
+ "task": "NONE",
+ "opened": "CR56.r1"
+}
