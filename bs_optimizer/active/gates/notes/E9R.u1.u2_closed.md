@@ -29,3 +29,38 @@ QUOTE: bs_optimizer/theory/inbox/E9R.u1.u2.md | **R-H0b knowledge: partly.** DF5
 VERDICT: BLOCK (M1, M2; W1 wording)
 R-H0c: not_tried
 ROW: FAIL (R-H5: M1, M2)
+
+## Delta audit of revision 1 (dispatcher fork of the closed expert, job 20261214-122259_E9R.u1.u2_audit_340b, HEAD f53c4e5b)
+
+Contract: bs_optimizer/theory/inbox/E9R.u1.u2.md, contract_md5 722a5c51aa611d9d967a79825faaef05 (md5sum checked). Verdict: PASS. Labels: 1 seed, CE, two states, preliminary.
+
+### RULINGS (best_step/BEST_STEP.md)
+- The contract states "none touched". Agreed: it measures one published code's arithmetic and says nothing about a step or about training. Obeyed.
+
+### Earlier findings of this role
+- M1 fixed: L14 cites the CPU smoke (2.96e-06 and 3.03e-06, checked in held/E9R.u1/smoke_r02.log L28, L62) and E9R.u1 revision 1 (L67, L69), and says what this run adds (same GPU path and gradients, the run's states, one flag changed). L57-L58 give tried-before and movement history; L56 gives what will be produced.
+- M2 fixed: L7 names the decision still open, E9R.u1 revision 1's TF32 attribution and DF103 open point (2) (both checked: theory/inbox/E9R.u1.md L69, knowledge/facts/DF103.md L19).
+- W1 fixed: L7 says (b) or (c) is recorded by the fact job as a difference with a request.
+
+### First item: closed, not tried
+closed/INDEX.md and closed/SUMMARY.md hold no entry on what rounding does to an optimizer's memory. E9R.u1.u1 (covered by E9R.u1 revision 1, no run) bounds the gap's effect and does not change the flag. No GPU replay of SOAP's memory with TF32 off is in knowledge/ASSETS.md or in the E9R held logs seen; soapmem/ and bench/e9ru1_soapmem.py do not exist yet.
+
+### Row
+- R-H0p PASS: no theory object is treated as a choice; end state (a) is read only as "TF32 in the optimizer step" (L10); no optimizer is a bar.
+- R-H9 PASS: nothing moves to closed/. The task is the tracked follow-up of difference 2 of records/facts/e9ru1_mem.json.
+- R-H14 PASS: new unit, no STATUS.json entry, no directory move.
+- R-H5 PASS: M1 and M2 fixed; replay_soap.pt (md5 e7be0973, checked) is reused.
+- R-H1 PASS: a_k uses E9R.u1's weights and m_arm the replay's live record; Verification 1 stops the reading if the feed is not the replay. The script is not written yet; the code role checks it (bso.tf32_set in bench/bso.py also switches cudnn and the precision setting).
+- R-H3 PASS: no truncation. R-H4 N/A: no optimizer is a reference for a bar.
+- R-H11 PASS: 1 seed, CE, two states, preliminary.
+
+### Wording (non-blocking)
+- L13 cites theory/THEORY.md:623 for row 7b; that row is at L630 now (L623 was row 7c at the draft revision's head).
+- L15 and L56 cite knowledge/ASSETS.md:396 for replay_soap.pt; the row is at L397.
+- L21's per-tensor values come from a script that was not saved; the note says "CPU read" (the knowledge role's R-H12).
+
+DECISION: whether the TF32 attribution in E9R.u1 revision 1 and open point (2) of DF103 are recorded as measured or withdrawn
+QUOTE: bs_optimizer/theory/inbox/E9R.u1.u2.md | - **Next decision this changes:** whether the TF32 attribution in E9R.u1 revision 1
+VERDICT: PASS
+R-H0c: not_tried
+ROW: PASS
