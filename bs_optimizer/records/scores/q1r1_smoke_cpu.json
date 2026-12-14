@@ -1,0 +1,9 @@
+{
+ "run": "q1r1_smoke_cpu",
+ "not_scorable": "CPU code smoke of the q1.r1 harness (seed 6, one state, CG 10, small sets; Q1R1 SMOKE OK, exit 0: $SCRATCH/hn_logs/bso_q1r1/smoke/provenance.txt): nothing measured is kept, and the task's predictions are about the GPU runs",
+ "predictions": [],
+ "job": "20261214-015258_q1.r1_score_judgement_754b",
+ "head": "b808a6a",
+ "time": "2026-12-14T01:56:10",
+ "task": "q1.r1"
+}
