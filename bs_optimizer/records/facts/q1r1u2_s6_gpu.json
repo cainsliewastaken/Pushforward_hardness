@@ -1,0 +1,87 @@
+{
+ "item": "q1r1u2_s6_gpu",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF92",
+   "values": [
+    {
+     "name": "states with R(Pinf m) <= 0.2",
+     "value": 0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:69"
+    },
+    {
+     "name": "states helped by the direct projection",
+     "value": 1,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:70"
+    },
+    {
+     "name": "largest delta6",
+     "value": 0.00884996,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:71"
+    },
+    {
+     "name": "calls with larger kappa of m in the failing run",
+     "value": 3,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:72"
+    },
+    {
+     "name": "calls with larger kappa of g_D in the failing run",
+     "value": 3,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:73"
+    },
+    {
+     "name": "R(Pinf m), rate 0.03 call 22",
+     "value": 6.353,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:62"
+    },
+    {
+     "name": "R(P6 m), rate 0.03 call 22",
+     "value": 50.06,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:62"
+    },
+    {
+     "name": "R(Pinf m), smallest (rate 0.025 call 97)",
+     "value": 0.8154,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:61"
+    },
+    {
+     "name": "kappa g_D, fine (call 22)",
+     "value": 42.8,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:58"
+    },
+    {
+     "name": "kappa g_D, failing (call 22)",
+     "value": 6090,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/q1r1u2_s6_gpu.log:62"
+    }
+   ]
+  }
+ ],
+ "existing": null,
+ "reason": null,
+ "differences": [
+  {
+   "question": "Why is -G_D^+ on SOAP's m still unsolved by CG 250 on MSE (true residual 0.8154 to 6.353 at 7 of 7 states) after the whole known null set is removed: does b keep a part along further null directions of G_D, or is the system consistent but too ill-conditioned for CG 250?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "Both causes are open (THEORY 2.8b item 3). The residual at iteration 250 also moves with a 0.2-0.3% change in b (rate 0.025 call 22: 2.831 against 5.9). q1.r1 only labels the corner unsolved; q1.r1.u2.u1 runs no CG; q1.r1.u3 studies the share of m outside range(G_D), not the solve. So the MSE information/operator split still has no usable corner c.",
+   "opened": "q1.r1.u2.u2"
+  },
+  {
+   "question": "Why do the failing run's m and g_D carry more weight on small eigenvalues of G_D than the fine run's at 3 of 3 matched calls (g_D kappa 6090, 1392, 3834 against 42.8, 71.71, 59.66), which also goes with corner d being unsolved only in the failing run?",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The contract reads no cause. q1.r1.u3 tests the null-space share of m (not the small-eigenvalue weight, and not g_D); q1.r1.u2.u1 splits h_P between state and preconditioner without any spectrum. 1 seed.",
+   "opened": "q1.r1.u2.u3"
+  }
+ ],
+ "bears_on_closed": [
+  "P5",
+  "A2:q1"
+ ],
+ "job": "20261214-070854_q1.r1.u2_fact_635c",
+ "head": "4954f768",
+ "time": "2026-12-14T10:31:01",
+ "task": "q1.r1.u2"
+}
