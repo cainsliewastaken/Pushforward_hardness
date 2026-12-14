@@ -1,0 +1,37 @@
+{
+ "task": "Tb.m1",
+ "contract_md5": "c0f6ce8641418cf29fa869a04c3ed3ee",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:30",
+   "problem": "v_x solves CG on the step's gradient-with-memory (m-hat, M/w) without projecting onto range(G_xx). Gradients from earlier weights carry components along the theta-dependent attention symmetries (THEORY.md 2.8 L205-L207), and 2.8 requires projection before any solve or G+ form. Qualifier (i), residual > 0.1, does not protect: F20 (SOAP's m, CE, also badly conditioned) had null shares of 2.5% and 8.1%, under 0.1, with CG residuals 0.77 and 3.41. A spoiled v_x lowers K01 and pushes the verdict toward 'information' or 'both'.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:52",
+   "problem": "The reading rule concludes about any better operator while K01 tests only the block's G+ on noisy information, which amplifies error on small modes (Proposition 5.2) and is not the best operator under noise (Theorem 5.9, a shrunk G+K). 'A better operator alone does not recover half', 'neither change alone recovers half' and 'the operator stays' (L51-L54, L72-L75) do not follow and would steer a design. The wording must say that only the block's G+ at the step's information is tested.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:30",
+   "problem": "v_x is an early-stopped solve, and on a noisy right-hand side the stop is itself a shrinkage. Print K01 at CG iterates 64 and 125 beside 250 from the same solve, and report any change of side of 0.5.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:55",
+   "problem": "Qualifier (iii) has no aux counterpart: Adam's diagonal is built from a gradient history that includes the batch, so K10_a is that diagonal at the noisy history. Label it.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:59",
+   "problem": "The prediction basis cites F20's exact-operator corner on m, which F20 says is an unconverged solve, not to be cited as an operator effect before a projection. P3 can stay as a guess, but the basis needs correcting.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-035854_Tb.m1_audit_b719",
+ "head": "cbd53ff",
+ "time": "2026-12-14T04:02:52",
+ "role": "theory"
+}
