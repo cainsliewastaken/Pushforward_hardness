@@ -1,0 +1,13 @@
+{
+ "item": "d1_smoke_cpu_r27",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "CPU code smoke of d1_scale.py at cut sizes, ended D1 SMOKE OK [SMOKE: not usable] with exit 0 and was scored check (D1_theory.md L587); nothing measured is kept and no reusable product is left",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-024413_D1_fact_71ea",
+ "head": "2405228",
+ "time": "2026-12-14T02:48:20",
+ "task": "D1"
+}
