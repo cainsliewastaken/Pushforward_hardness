@@ -1,0 +1,21 @@
+{
+ "task": "S5COMMON",
+ "contract_md5": "d5fd9c9c6979a74acd9e94b4f712de57",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:59",
+   "problem": "No Lookups section (WORKER_GUIDE section 4; a hard R-H5 fail). Line 3 carries from rev 1.4 only what is named unchanged, Lookups is not named, and line 59 says lookups point to theory/THEORY.md but none is written. Rev 1.4's section also predates DF63, DF64 and DF67, measured on these four states. Add a short section: theory relied on; facts including DF63, DF64, DF67; reused states (knowledge/ASSETS.md:60); products of s5c_readout15_ce_s5 and their paths; closed/INDEX.md lines consulted; movement history (stuck loop no).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0219_propose-next_active.md:12",
+   "problem": "The D6 label says a better gain is only 'not excluded'. On these four states DF67 already puts the best uniform order-1 gain (oracle, SOAP's scale) at 0.329/0.348/0.426/0.501 against one-block pooled 0.207/0.131/0.087/0.067, and DF63's real-loss contrast has pooled behind fixed 0.1 at k=500 and 550. D6's shadow ppool medians (DF8: 0.161, 0.156, 0.102, 0.095) are also far below. Cite these in the label, so a pair settled against a D6 arm is read as a statement at that gain, not about D6's step rule. Releasing P1 and P2 after BESTGAIN stands.",
+   "must": false
+  }
+ ],
+ "job": "20261214-025937_S5COMMON_audit_091d",
+ "head": "ac982db",
+ "time": "2026-12-14T03:02:17",
+ "role": "closed"
+}
