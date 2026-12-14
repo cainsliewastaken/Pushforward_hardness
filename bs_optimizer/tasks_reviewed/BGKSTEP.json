@@ -1,0 +1,19 @@
+{
+ "id": "BGKSTEP",
+ "question": "BGPRIOR's question along four K=100 trajectories from theta_0 (parallel with BGPRIOR, owner 2026-12-01)",
+ "state": "blocked",
+ "blocked_on": [
+  "audit of rev 2 (active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md; rev 1 BLOCK, four musts)",
+  "owner yes: ~2.9 h login-node GPU"
+ ],
+ "open_questions": [],
+ "next": "audit rev 2",
+ "evidence": [
+  "STATUS.json BGKSTEP"
+ ],
+ "reviewed": {
+  "date": "2026-12-13",
+  "owner_prompt": 60,
+  "by": "coordinator chat 5bd232e7"
+ }
+}

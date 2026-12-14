@@ -1,0 +1,19 @@
+{
+ "id": "TF32POOL",
+ "question": "The TF32 flag changes the training pool, and replays do not check the pool",
+ "state": "blocked",
+ "blocked_on": [
+  "code sign of code_r01 (round 1: three CODE PASS, be2cbda; no SIGN)",
+  "install"
+ ],
+ "open_questions": [],
+ "next": "sign and install; unblocks S5COMMON and D1",
+ "evidence": [
+  "active/gates/notes/TF32POOL_code.md L256, L340-L341"
+ ],
+ "reviewed": {
+  "date": "2026-12-13",
+  "owner_prompt": 60,
+  "by": "coordinator chat 5bd232e7"
+ }
+}

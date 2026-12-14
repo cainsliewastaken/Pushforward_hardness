@@ -1,0 +1,17 @@
+{
+ "id": "DEBTROUTE",
+ "question": "Swarm machinery: make debt_check route every theory miss",
+ "state": "done",
+ "closed_reason": "superseded: not optimizer work; a missed prediction becomes a field of the run's record (owner 2026-12-13, prompt 60)",
+ "blocked_on": [],
+ "open_questions": [],
+ "next": null,
+ "evidence": [
+  "DEBTROUTE_code.md c24ca2b"
+ ],
+ "reviewed": {
+  "date": "2026-12-13",
+  "owner_prompt": 60,
+  "by": "coordinator chat 5bd232e7"
+ }
+}

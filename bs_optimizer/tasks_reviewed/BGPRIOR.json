@@ -1,0 +1,25 @@
+{
+ "id": "BGPRIOR",
+ "question": "One step at a shared prior: the adaptive gain beats fixed g=0.1 at every state; along the arms' own runs the fixed gain wins (e.g. OHCE CE k=100 +0.0352, SE 0.0097, 3/3 seeds). Is the memory design's next item the gain, or the sign handling of prior and reading?",
+ "state": "blocked",
+ "blocked_on": [
+  "audit of rev 5 (active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md, unsigned; rev 4 theory BLOCK on M8, M9)"
+ ],
+ "open_questions": [],
+ "next": "audit rev 5",
+ "receives_from": [
+  "OH1v4_MSE",
+  "MSEgap",
+  "OHCE",
+  "BESTGAIN"
+ ],
+ "evidence": [
+  "STATUS.json BGPRIOR",
+  "commit 796df37 (rev 5 committed unchanged)"
+ ],
+ "reviewed": {
+  "date": "2026-12-13",
+  "owner_prompt": 60,
+  "by": "coordinator chat 5bd232e7"
+ }
+}

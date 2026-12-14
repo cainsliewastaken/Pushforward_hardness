@@ -1,0 +1,18 @@
+{
+ "id": "A1",
+ "question": "Best step and series ladder at SOAP states",
+ "state": "blocked",
+ "blocked_on": [
+  "ruling: do DERIV S2/S4 + S5COMMON cover stage 3 (theory, once fresh experts exist)"
+ ],
+ "open_questions": [],
+ "next": "the ruling",
+ "evidence": [
+  "stage 1b INCONCLUSIVE (F18), stage 2 done (F19)"
+ ],
+ "reviewed": {
+  "date": "2026-12-13",
+  "owner_prompt": 60,
+  "by": "coordinator chat 5bd232e7"
+ }
+}
