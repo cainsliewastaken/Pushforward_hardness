@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u3.m1",
+ "contract_md5": "ef4a763b549b833b8c81e4cc1730f1ad",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:12",
+   "problem": "The R-H0b answer says no record holds the step lengths. F15's run (bench/a2_steps.py, commit 4bec5b8) logged dnorm = |theta_k - theta_{k-1}| over all weights for MSE seed 6, rates 0.025 and 0.03, steps 1-150, with held-out equal to F1c, in $SCRATCH/hn_logs/bso_A2_steps/results_s6.json (runs.<rate>.rows[].dnorm). This covers every |u_j| the contract uses, so delta_L is computable from existing output. Minimal fix: cite the record under R-H0b and Lookups, add a Verification line comparing the replay's |u_j| with dnorm (j=1..96, both rates, stated tolerance), and state by the delta_L PREDICT lines that delta_L was computable when they were written and whether the record was read.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:64",
+   "problem": "The Produces line and Method do not say that results.json and log.txt record the code commit and md5 (project rule, R-H12).",
+   "must": false
+  }
+ ],
+ "job": "20261214-103525_q1.r1.u3.m1_audit_d848",
+ "head": "b39ff281",
+ "time": "2026-12-14T10:40:07",
+ "role": "knowledge"
+}
