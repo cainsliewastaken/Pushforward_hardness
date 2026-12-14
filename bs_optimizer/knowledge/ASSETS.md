@@ -382,6 +382,7 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_Tb/u1_ce/` (results.json; tensors/ d, u2, line_{d,mu,a,two}, F_seq_losses at k150 and k500) | slopes, GN and Hessian curvatures of Muon's step and group parts, per-aux-tensor parts, line optima, two-scale step; per-sequence F losses (tensor contents not opened for this row); no new parameter state | CE, seed 5, Muon lr_M 0.04 / aux 0.16, states 150, 500 | tbu1_ce | DF102 |
+| `$SCRATCH/hn_logs/bso_Tbm1/mse_r1/` (s150/, s500/: results.json and tensors g_B, d_lin, u_mu, u_a, v_mu, v_a, w_mu, line_*) | gradient of batch k+1, linear form of Muon's step, operator-on-D-gradient vectors u_x, block-solve vectors v_x (CG 250), Muon's rule on the D gradient w_mu, per-group kept fractions and Proposition 5.3 terms (tensor contents not opened for this row); no new parameter state | MSE, seed 5, Muon lr_M 0.04 / aux 0.08, states 150, 500 | tbm1_gpu2 | DF106 |
 
 ## Our designs, fact DF103 (made 2026-12-14)
 
