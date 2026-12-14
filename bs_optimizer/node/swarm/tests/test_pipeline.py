@@ -348,6 +348,19 @@ _rb["state"] = "DONE"; K.save(_rb); P.rows([], set())
 T.ok(K.load("RWA")["blocked_on"] == ["other"] and not K.load("RWA").get("release_when"), "release_when: hold dropped once RWB is DONE (%s)" % K.load("RWA")["blocked_on"])
 for _x in ("RWA", "RWB"):
     _y = K.load(_x); _y["state"] = "CLOSED"; _y["blocked_on"] = []; K.save(_y)
+# RESIGN: PASS rebinds an installed file changed by another install; a stale md5 changes nothing (E9R.u1, c561)
+import hashlib as _hl
+w("bs_optimizer/bench/rs.py", "v2\n"); _env.commit("rs v2")
+_v1, _v2 = _hl.md5(b"v1\n").hexdigest(), _hl.md5(b"v2\n").hexdigest()
+_rs = K.new("RSG"); _rs.update(state="INSTALLED", installed_files={"bs_optimizer/bench/rs.py": _v1},
+                               run_requires=[{"hold": "until re-sign", "labels": ["x"], "until_resign": True}]); K.save(_rs)
+w("bs_optimizer/active/gates/notes/RSG_code.md", "RESIGN: PASS %s\n" % ("0" * 32)); _env.commit("stale resign")
+P.rows([], set())
+T.ok(K.load("RSG")["installed_files"]["bs_optimizer/bench/rs.py"] == _v1 and K.load("RSG")["run_requires"], "RESIGN PASS for another md5 changes nothing")
+w("bs_optimizer/active/gates/notes/RSG_code.md", "RESIGN: PASS %s\nlater\nRESIGN: PASS %s\n" % ("0" * 32, _v2)); _env.commit("resign")
+P.rows([], set())
+T.ok(K.load("RSG")["installed_files"]["bs_optimizer/bench/rs.py"] == _v2 and not K.load("RSG")["run_requires"], "RESIGN PASS current md5: rebound, until_resign hold dropped")
+_rs = K.load("RSG"); _rs["state"] = "CLOSED"; K.save(_rs)
 # BENCH.f3 (b): only GATE= / RUNQ_LOCK= before runq.sh
 _ok = dict(RA, label="rq_a", command="GATE=X ./runq.sh rq_a env YDEV=cuda ./run.sh")
 _bad = dict(RA, label="rq_b", command="YDEV=cuda GATE=X ./runq.sh rq_b ./run.sh")

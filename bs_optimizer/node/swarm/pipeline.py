@@ -354,6 +354,8 @@ def rows(out, by_src):
         if st == "RUNNING" and t.get("stopped") and "records:stopped:%s:%s" % (tid, t["stopped"]) not in by_src:
             out.append((author(t), "PIPE-stopped-%s" % tid, "task %s: plan stopped at %s (exit %s)" % (
                 tid, t["stopped"], (t.get("exits") or {}).get(t["stopped"])), t["contract"]))
+        if t.get("installed_files") and st not in ("DONE", "CLOSED") and resign_apply(t):
+            K.save(t)
         rw = t.get("release_when")
         if rw and t.get("blocked_on"):
             # 2026-12-14 (D6, request b5dd): a hold that ends when another task reaches a state is released by code:
@@ -700,6 +702,52 @@ def resign_others(t, done):
                    write=[note])
         if not Q.find(j["id"])[0] and src not in {x["source"] for st in Q.STATES for x in Q.jobs("code", st)}:
             Q.enqueue(j)
+
+
+_RESIGN = re.compile(r"^RESIGN:\s*(PASS|FAIL)\b(.*)$", re.M)
+
+
+def resign_apply(t):
+    """2026-12-14 (E9R.u1, request c561): read the last RESIGN line of the task's code note. PASS rebinds each installed
+    file whose current md5 is listed on it (an md5 that is no longer current changes nothing) and drops run_requires
+    holds marked until_resign once no installed file differs; FAIL records the finding as a block a new text clears.
+    Returns True if the record changed."""
+    stale = {f: m for f, m in (t.get("installed_files") or {}).items() if file_md5(f) != m}
+    if not stale:
+        return _drop_resign_holds(t)
+    note = os.path.join(C.repo(), "bs_optimizer/active/gates/notes/%s_code.md" % t["id"])
+    if not os.path.isfile(note):
+        return False
+    ms = list(_RESIGN.finditer(open(note, errors="replace").read()))
+    if not ms:
+        return False
+    verdict, rest = ms[-1].group(1), ms[-1].group(2)
+    if verdict == "FAIL":
+        b = "until revise: re-sign FAIL: %s" % rest.strip()[:200]
+        if b not in (t.get("blocked_on") or []):
+            t["blocked_on"] = (t.get("blocked_on") or []) + [b]
+            return True
+        return False
+    listed = set(re.findall(r"\b[0-9a-f]{32}\b", rest))
+    ch = False
+    for f in stale:
+        cur = file_md5(f)
+        if cur and cur in listed:
+            t["installed_files"][f] = cur
+            t.setdefault("history", []).append({"ev": "resigned", "time": C.now(), "why": "%s rebound to %s by RESIGN: PASS" % (f, cur[:8])})
+            ch = True
+    return _drop_resign_holds(t) or ch
+
+
+def _drop_resign_holds(t):
+    if any(file_md5(f) != m for f, m in (t.get("installed_files") or {}).items()):
+        return False
+    rr = t.get("run_requires") or []
+    keep = [r for r in rr if not r.get("until_resign")]
+    if len(keep) == len(rr):
+        return False
+    t["run_requires"] = keep
+    return True
 
 
 def owner_yes(ref):
