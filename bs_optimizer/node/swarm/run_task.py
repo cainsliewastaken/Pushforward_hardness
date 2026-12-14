@@ -175,6 +175,14 @@ def main(tid, label):
         if not ok:
             return end("REPRO_FAIL", "check_repro did not print REPRO OK (see %s_repro.log)" % label)
         env["REPRO_LOG"] = ok[-1].rsplit("log ", 1)[-1].rstrip(")")
+    t2 = K.load(tid)
+    if t2 and P.run_gate(t2, label):
+        # 2026-12-14: the task changed while this run waited for its lane (a new contract, a stopped plan): the run
+        # goes back to unrun under the task's new state rather than starting a command the record no longer signs
+        if started.get("rq"):
+            runq_unlock(*started.pop("rq"))
+        unstart(tid, label, "gate closed while waiting for the lane: " + "; ".join(P.run_gate(t2, label))[:200])
+        return 0
     if drained():    # an install began waiting during check_repro: put the run back, its command never started
         if started.get("rq"):
             runq_unlock(*started.pop("rq"))
