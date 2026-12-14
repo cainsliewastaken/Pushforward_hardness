@@ -112,3 +112,7 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=Tb role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0b
 ROW: PASS
 SIGN gate=Tb role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=8d32940bed856ac2b553a5ff10d6c772 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-H15,R-S1,R-S2
+
+# Outcome of tb_ce_k300: knowledge dispatcher fork, job 20261214-050356_Tb_fact_5388, 2026-12-14
+
+NOT-A-RESULT: tb_ce_k300 | launch refusal: exit 3 on "ABORT: log .../check_repro_2026-12-14_123642_1022833_O9Hz_login13.log is older than the last bs_optimizer/bench commit" before computing ($SCRATCH/hn_logs/node/tb_ce_k300.log L48, md5 124ed5a3; node/done.txt L252-L253); no output folder, no product; the k = 300 state is still due
