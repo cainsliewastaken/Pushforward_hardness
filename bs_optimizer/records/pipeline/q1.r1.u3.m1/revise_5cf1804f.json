@@ -1,0 +1,58 @@
+{
+ "task": "q1.r1.u3.m1",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md",
+ "decision": {
+  "next": "What the next why on D-bar studies (shorter steps, turning back of successive steps, larger weights, or which past gradients are large), and whether the next why on Gamma takes D-bar's fall with it or studies the null fraction alone",
+  "precision": "delta_D split exactly into four log ratios; a factor carries if delta_f < delta_D/2 (half the gap at calls 52 and 97 is 0.155); 1 seed",
+  "effort": "small",
+  "effort_why": "one new CPU script over saved files; no replay, no GPU",
+  "at": 5
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/knowledge/facts/F15.md:17",
+    "bs_optimizer/bench/a2_steps.py:173",
+    "bs_optimizer/active/gates/notes/q1.r1.u3_theory.md:21"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": true,
+ "runs": [
+  {
+   "label": "q1r1u3m1_s6_cpu",
+   "command": "env CUDA_VISIBLE_DEVICES= shifter --image=nersc/pytorch:26.01.01 python -u q1r1u3m1_path.py --in /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3/s6 --steps /pscratch/sd/c/cainslie/hn_logs/bso_A2_steps/results_s6.json --out /pscratch/sd/c/cainslie/hn_logs/bso_q1r1u3m1/s6",
+   "minutes": 1,
+   "mem_mib": 4000,
+   "where": "cpu",
+   "lane": 0
+  }
+ ],
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:12"
+  },
+  {
+   "finding": "theory.1",
+   "fixed": "bs_optimizer/active/inbox/2026-12-14_q1.r1.u3.m1.md:12"
+  }
+ ],
+ "job": "20261214-104558_q1.r1.u3.m1_revise_cbc9",
+ "head": "11869a0e",
+ "time": "2026-12-14T10:55:14",
+ "role": "active"
+}
