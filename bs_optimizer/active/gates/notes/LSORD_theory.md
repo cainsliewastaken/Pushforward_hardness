@@ -99,3 +99,27 @@ SCORED: lsord_mse (NRAISE deltak) | NRAISE k=2 Cdes deltak mse in [0, 1] | 0 (L2
 - Scope: this states why D has its sign at these two states. It says nothing about which order's model is closer to the batch's line loss, and it gives no predictable estimate of s* (still open, Proposition 5.12).
 
 MISS-ROUTED: lsord_mse | no task: sign explained from the run's own saved scales and F decreases (batch scales above c*, order 2 lengthens them; corollary of Proposition 5.10); k=300 is also inside 2 SE
+
+# LSORD — theory audit, rev 3 (theory dispatcher fork, job 20261214-050144_LSORD_audit_d55c, 2026-12-14)
+
+HEAD: 763ab69
+CONTRACT: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md md5 5ae6957913da717b90930fc18e4a5ed2 (verified)
+VERDICT: PASS (three notes, none blocking)
+Read: the rev 3 contract whole; bench/run_lsord.sh and wrap_common.sh (provenance scope); lsord_onestep.py imports, state_verdict and resolved_neg; knowledge/facts/DF69.md; bso_LSORD/mse_wrap/provenance.txt (end). No run, no GPU, no commit.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | This revision changes no scale, state, threshold or rule.
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | in place of all of `bs_optimizer/bench`
+QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | So `lsord_mse` is not rerun.
+
+## Checked
+- The run's files have no diff 13edff0..16ac3d0; the other changed files are outside the run's import closure (lsord_onestep -> oh1 -> yardstick_seq, series, rootR, bso; soap.py pinned). The new WC_SCOPE covers that closure. MSE output md5 9a972385 / be6b7aff as stated; DF69 carries the verdicts stated.
+- Rev 2 note N4 is handled in the code: the veto uses resolved_neg, which requires D < 0, so an all-"same" state (D = 0, SE = 0) does not veto.
+
+## Notes (not blocking)
+- N7 (reading of "keep order 1" on MSE, repeats N5). On u_c the states k = 60, 100 are cap-set on every batch, so D = 0 there by construction; k = 300, 500 are indeterminate under the primary cap. "Keep order 1" is the rule's default for the designs; it is not evidence that order 2 adds nothing, and on MSE it says nothing for a state where the cap does not bind and eta is near rho.
+- N8. The MSE miss (D under C-arm at k = 300, 500) was routed to the batch scales lying above the F-decrease maximiser (Proposition 5.10's corollary, post hoc, 1 seed). On CE the same mechanism can set the sign of D; the CE verdict is then a statement about these batch scales at batch 32, not about which order's line model is closer to the batch's line loss.
+- N9. The wrapper change (WC_SCOPE, CONMD5) is code, for the code audit.
+
+## Rubric, theory row
+- R-H0p, R-H0a, R-H00, R-H1, R-H1b, R-H2, R-H2a, R-H3, R-H6, R-H7, R-H11, R-H14: PASS, unchanged from rev 2 (no scale, state, threshold or rule changed); R-H00 now rests on CE alone, which the designs' order choice still needs. R-H2b: N/A (the finished MSE run has its SCORED lines above).
+- R-H8 PASS: the two lsord_ce PREDICT lines of the rev 1 section (NRAISE, delta0 and deltak) stand unchanged; they were written before lsord_mse and are not revised after it. Not repeated here.
