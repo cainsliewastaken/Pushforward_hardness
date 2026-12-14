@@ -134,3 +134,32 @@ SIGN gate=BENCH2 role=theory rule=ROW verdict=PASS by=theory_admin:tm3 contract_
 ---
 # Format only (COORD term 2), no re-sign; verdicts unchanged. theory_admin:tm3 fork, 2026-11-30 16:19. DECISION copied verbatim from BENCH2_active.md L43.
 DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
+
+----
+
+# BENCH2 rev 3 (stage 1): theory role audit (job 20261214-022702_BENCH2_audit_f78c, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH2.md, md5 56cc834dcc6d7c9dcd64d3b776a5f259 (checked on disk). HEAD f0458da. Read only; no GPU, no run.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | No BEST_STEP statement covers any optimizer's end loss on any problem
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | no decision here reads it.
+DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
+
+Rows (whole contract):
+- **R-H0p PASS.** SOAP, Adam and Muon are called references, never bars; stage 3 is a one-step, preliminary re-ranking; no end-loss statement is called theory; no theory object is a design choice; no R, cap, gain or series order enters this stage.
+- **R-H0a NOT_ANSWERED.** Seconds per step, pin values and tuned rates are not decided by BEST_STEP (§8). Flops per step are a count, and the run prints them (predictions below).
+- **R-H00 PASS.** Login GPU or node session is a real branch (P3 gives both outcomes weight); effort fits three runs under 1 h.
+- **R-H1 PASS.** Harness as staged (MD5SUMS 0c10d27c, the four file md5s match the contract). Muon's handling of the dyn kernels (stored 2-D) is carried from rev 2.
+- **R-H1b PASS (flop trace; no theory quantity is computed).** bench2.py make_opt: SOAP 3F + 4 rotations per step + eigh refresh, Grams not counted and labelled so: THEORY §5.11b rows 1 and 7b, FL1 convention. Adam 3F. Muon 3F + Newton-Schulz. The erf GELU asked for at rev 2 is in the code (approximate="none", L148). lm F = 6.0e10 checked (1.47e7 per token x 4096); "under 2e14 flops in all" holds.
+- **R-H2, R-H2a N/A.** No estimate of rho is used. Dropping the root-test harness check removes no decision's input. **R-H2b N/A** (no run yet).
+- **R-H3 N/A** (no truncation in this stage). **R-H6 PASS** (25 lines, 60 min, the 1.3 factor are stated practical constants). **R-H7 N/A.**
+- **R-H8 PASS with one non-blocking correction.** P1-P3 are numbers and labelled guesses; cost is given in flops and time.
+- **R-H11 PASS** (pins labelled self-pinned; timing stated as an estimate). **R-H14 PASS** (new current-format revision; movement stated).
+
+Correction (non-blocking, wording: it routes only the later stage-2 revision, which is audited with its own run specs): L46 calls 75 lines "an upper count". It is not the code's maximum. sweepB2_pool.py allows SOAP and Adam 5 + 2 extension rates x 3 seeds = 21 lines each, and Muon steps A-C with 3 extensions per axis and a second round, roughly 100 lines: about 140 in all. 75 is the sizing count (about one edge round each, no second Muon round). At the 60-min routing limit a maximal sweep would need about 110 min, the lane's B2_TALL default (stop "FAIL whole-lane timeout"). The stage-2 revision should call 25 per optimizer a sizing count and state B2_TALL, or what happens at the deadline.
+
+Predictions for b2_timing and b2_repro (before the run; theory decides no seconds):
+- F/step printed, Adam: 3.000 on all three problems [count]. Muon: cls 3.09, lm 3.04, dyn 3.005, each to about 0.01 [count from the shapes, contract's F]. SOAP: above 3 on all three; lm between 3.1 and 3.3 [count, rough]. A miss on Adam or Muon is a flop-counter or shape bug.
+- b2_repro equals b2_pin to the 6 printed decimals on all three (deterministic flags and fp32 are set in bench2.py); a fact-based expectation, not theory.
+
+VERDICT (theory): pass
