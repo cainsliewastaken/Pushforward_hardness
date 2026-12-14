@@ -597,7 +597,7 @@ Symbols, local: S = the published SOAP step, 4.136 (FL1) or 4.462 (as executed);
 | D4-A1, D6-a or D6-b or A3 | always at $\beta_\varsigma$ = 1 | always |
 | D4-A3, D6-b | identical counts | never |
 
-- **At the signed $c_{\rm num}$** (n = 48), D3, D6-a and D6-b are within 10 % of each other at any one common cap rule, including no cap: they tie on cost, and the contract's rule then decides by memory per parameter (D3 and D6-a add none, D6-b adds 2). With the caps as each contract codes them (D3 K = 32, D6 K = 24, $\beta_R$ = 1) the totals are 161.4, 130.1, 132.6: D3 reads 24 % and 22 % above the D6 arms, which is the cap's order, a parameter of the measurement protocol and not a property of the candidate. The candidates are compared at one cap rule.
+- **At the signed $c_{\rm num}$** (n = 48), D3, D6-a and D6-b are within 10 % of each other at any one common cap rule, including no cap: they tie on cost, and the contract's rule then decides by memory per parameter (D3 and D6-a add none, D6-b adds 2). With the caps as each contract codes them (D3 K = 32, D6 K = 24, $\beta_R$ = 1) the totals are 161.5, 130.1, 132.6: D3 reads 24 % and 22 % above the D6 arms, which is the cap's order, a parameter of the measurement protocol and not a property of the candidate. The candidates are compared at one cap rule.
 - **The cap dominates every capped total.** With a whole-batch root test, D3, D6-a and D6-b cost about 31–40× SOAP at the signed $c_{\rm num}$, and about 20–30× at $\beta_I$ = 1. Proposition 6.2 buys the cap only where a cheaper certificate cannot show the step is inside; how often each arm needs it is **[open]**, so the expected $c_R$ is not a count.
 
 **Effect on the provisional costs of DERIV stages 2–4** (`theory/inbox/merged/`).
@@ -624,6 +624,75 @@ DONE: reconcile DERIV stages 2–4 provisional costs with S1 and assemble the D3
 
 **Proposition 5.13 (when a higher order pays) [exact for the per-step ratio; Proposition 5.11].** Raise the scale's order $k\to k+1$ iff $\mathbb E[h(s_k)-h(s_{k+1})]>\varepsilon\cdot({\rm series\_flops}(k+1)-{\rm series\_flops}(k))$.
 - **Cross-entropy.** Theorem 2.6's cross-entropy caveat applies; the cap is still $\rho(u)$ ($R$ is defined on the outputs, BS §3).
+
+### 5.14 The per-flop objective on cross-entropy (DERIV stage S4)
+
+Source: `theory/inbox/2026-12-14_0106_propose-next_theory.md`, section "S4 statement", with corrections C1–C8 of its section "S4 check" applied (a theory fork that did not write the statement). No run, no GPU. It replaces §10.2 "The per-flop template" (old text: commit 08760ac).
+
+DONE: turn §10.2 (the per-flop template) into a theory statement or drop it | bs_optimizer/theory/inbox/2026-12-14_0106_propose-next_theory.md:237
+
+**Scope.** One step at one state θ and information $\mathcal I_{t-1}$. Cross-entropy; squared error is **[open]** in this statement. Reading it as accuracy per flop over training is **[model: stationary per-step decrease]** (BS §8). No best step and no batch best step is computed by it (BS §0). Published optimizers are read beside it, not as a bar.
+
+**Objects.** A candidate is a computable step rule $d_i$ with matrix-product cost $C_i>0$ (§5.11b) and expected decrease $\Delta_i=\mathbb E[J(\theta)-J(\theta+d_i)\mid\mathcal I_{t-1}]$. Its step stays inside $R$ (§6). The no-cap rows of (b) are the cost floor ($c_R=0$) of a stand-in, not candidates. $S$ (published SOAP, uncapped) is the unit the counts are compared in, not a bar (CHARTER §1). Its per-step efficiency is $\varepsilon_i=\Delta_i/C_i$ (Definition 5.1).
+
+**(a) The pair rule [exact].** $\varepsilon_i\ge\varepsilon_j\iff U_{ij}:=C_j\Delta_i-C_i\Delta_j\ge0$. The order is read only between candidates whose $\Delta$ is positive: at $\Delta<0$ the ratio orders the dearer rule higher.
+*Proof.* Multiply by $C_iC_j>0$. ∎
+- At order 1, $\Delta_1(d)=-\mathbb E\,\Phi_1(d)=\bar D-\tfrac12\mathbb E\|d-d_{\rm GN}\|_G^2$, $d_{\rm GN}=-G^+x$, $\bar D=\tfrac12\mathbb E\,x^\top G^+x$ (Theorem 2.3) **[truncation: order 1, $R$ dropped, kernel at θ, cross-entropy to order 2]**. Each $\Delta_1(d_i)=-\mathbb E\,\Phi_1(d_i)$ is computed from the candidate's own step, so $\bar D$ is not estimated.
+- What decides is the measured real-loss decrease of each candidate's step on a set $F$ independent of the step, on $B$ batches crossed with $F$. $U$ is linear in the per-sequence values, so §8(b)'s two-term SE applies to $z_{bs}=C_j\ell_{i,bs}-C_i\ell_{j,bs}$, with $\ell$ the per-sequence decrease. $\Delta_1$ predicts and attributes; it does not decide. The batch draw $b$ is every sequence set either step reads; both decreases are resolved positive (§8(d)) before the order is read. A cost that varies between steps (a cap computed on some of them) enters as its expectation, and $\varepsilon$ is then the ratio of expectations [definition].
+
+**(b) The ratio a candidate needs [exact, from the counts].** For $\Delta_S>0$ (the reference step, published SOAP), $\varepsilon_c>\varepsilon_S\iff\Delta_c/\Delta_S>C_c/C_S$. With $C_c=S+a+c_R$, $S$ the SOAP step (4.136 F by FL1), $a$ the candidate's other pieces and $c_R$ its cap: a candidate whose decrease is $q\,\Delta_S$ is above SOAP per flop iff $c_R<(q-1)S-a$.
+
+| candidate (§5.11b) | $C_c$ (F) | $C_c/S$ |
+|---|---|---|
+| ppool gain, two-halves noise, SOAP's scale, no cap (**stand-in**) | S | 1.00 |
+| the same with per-sequence noise (**stand-in**) | S + 3 | 1.73 |
+| per-sequence gain, order-1 scale, numerator from the per-sequence gradients, no cap (**stand-in**) | S + 6 = 10.14 | 2.45 |
+| the same with a K = 24 cap on $b_R$ sequences of $B$, $\beta_R=b_R/B$ | 10.14 + 72.0 $\beta_R$ | 3.0 at $\beta_R=1/32$; 19.9 at $\beta_R=1$ |
+| D3 as signed ($\beta_I$ = 16, K = 32, $\beta_R$ = 1) | 161.5 | 39.0 |
+| D6-a as signed ($\beta_I$ = 16, K = 24, $\beta_R$ = 1) | 130.1 | 31.5 |
+
+So a candidate with a per-sequence gain and its own scale needs $\Delta_c/\Delta_S>2.45$ before any cap, at $\beta_\varsigma=\beta_u=1$ with the numerator read from the per-sequence set (both as coded; $\beta_u$, $\beta_\varsigma$ are design parameters). To stay below 3 its cap may cost at most 2.27 F per step on average; a K = 24 root test on the whole batch costs 72 F. With a whole-batch root test ($\beta_R$ = 1) the cap is the largest term of the candidate, and it is paid on steps where it does not bind. Proposition 6.2 allows it to be computed only where a cheaper certificate does not show $\tilde s<\rho(u)$: then $c_R=c_{\rm cert}+p\,c_K\beta_R$, $p$ the fraction of steps the certificate leaves undecided and $c_K$ = 72.0 or 106.33. On the pre-LN bench no certificate with a proof and a count is in hand (§6.2: $1/\hat m$ has no count; linearised rates are a **[truncation]**), so $p$ and $c_{\rm cert}$ are **[open]**.
+
+**(c) The batch with the cap in the cost [exact for $\varepsilon(b)=\Delta(b)/C(b)$].** Write $C(b)=3F\kappa\,b+C_0$: $\kappa$ collects the pieces read on the whole training batch, $C_0$ the pieces that do not grow with $b$. Then $\varepsilon(b)=\Delta(b)/(3F\kappa(b+c_0))$, $c_0=C_0/(3F\kappa)$, so Theorem 5.7 holds with this $c_0$.
+- A root test on the whole batch adds $c_K/3$ to $\kappa$ (or $(c_K-1)/3$ if it reuses the gradient pass's primal); a scale denominator on the batch adds 1. A numerator set of fixed size goes into $C_0$.
+- For homogeneous modes and $A=0$, $b^*=\sqrt{rc_0}$. If the cap is the only piece added to SOAP (K = 24, counted with its primal): $\kappa$ = 25 against 1, $C_0$ unchanged, so $c_0$ is 25 times smaller and $b^*$ 5 times smaller at the same $r$. As an illustration (the K = 24 cap and the 48 F numerator only, $\kappa$ = 25; not the signed D3 or D6): $C_0=(1.136+48)$ F and $c_0=49.136/75=0.66$ against SOAP's 0.38, and $b^*$ is 1.3 times larger. With their other batch pieces, D6-a has $c_0$ = 0.61 to 0.67 ($\kappa$ = 27 or 26, as the per-sequence set does or does not grow with $b$), $b^*$ 1.3 times SOAP's; D3 (K = 32, $\kappa$ = 37.4) has $c_0$ = 0.44, $b^*$ 1.07 times SOAP's, all at SOAP's $r$. The direction of the change in $b^*$ is set by which pieces scale with $b$.
+- Use on cross-entropy: Theorem 5.7's $\Delta(b)$ is Lemma 5.6's, derived per mode for squared error at order 1. On cross-entropy it needs an affine model in weight space **[truncation: BS Theorem 13 at $m=1$]** and steps where the cap does not bind. Otherwise the best $b$ is a finite search over measured $\Delta(b)/C(b)$. Lemma 5.6 is for the exact operator; with a structured $\tilde G$ the information weight is $M$ and $X$ is added **[truncation]**.
+
+**(d) The update.** Each line with its mark.
+1. Read $b$ base batches: $\hat x$. Carry a predictable prior $m^-$, transported (Theorem 3.2) **[truncation: transport order, a parameter]**, projected on ${\rm range}(G)$ (§2.8).
+2. $m=m^-+g\nu$, $\nu=\hat x-m^-$, $g$ predictable, current reading excluded (Theorem 4.4(5)). Target: the maximiser of Theorem 4.13(2) for the coupled form, $g^*_{\tilde G}$ (Theorem 4.9(5)) for one tensor **[truncation: order 1, one gain per tensor]**. The pooled $g^*_I$ (Theorem 4.6) is a **stand-in** for it. Where the scale depends on the gain, Theorem 4.10 applies.
+3. $u=-\tilde G^+m$, $\tilde G$ predictable (Proposition 5.10), from a structure class with no damping constant. A class is added by Proposition 5.11 with its noisy value $\Delta^*$ (Proposition 5.10), not $D_1\delta\cos^2_G$ **[truncation: structured $G$]**.
+4. Scale: a predictable estimate of $s^*$ (Proposition 5.12). The computable ratio of a numerator independent of $u$ to $u^\top G_Bu$ is a **[batch estimate]** whose bias is **[open]**. Order above 1 by Proposition 5.13; on cross-entropy an order-$k$ scale also needs the loss series' own radius **[open]**.
+5. Cap: $|\eta|$ at most the edge $\rho(u)$; $\hat\rho$ labelled, computed where a certificate does not decide (item (b)). A step at an estimated cap is "left R or unclassified" (§6.1).
+
+A per-direction shrinkage of the gains (Theorem 4.8) would raise an owner question; this update has none. Memory: the carried prior is one weight-sized vector (§5.11b row 9a); the pooled readings are $O(1)$ per tensor; the class keeps its own state (§5.11a, §5.11b). A piece is added while its noisy $\delta\Delta/\delta C$ exceeds the current $\Delta/C$ (Proposition 5.11): exact for one addition; whether greedy addition reaches the maximum is **[open]**. This is not the best step: the direction is order 1 and the kernel is at θ.
+
+**(e) Inputs.** Fact labels are the facts' own. Rows naming DF63 are labelled from `records/facts/d4_onestep_ce_r26.json` and `knowledge/facts/DF63.md`, read at the merge.
+
+| input | status | source, or what settles it |
+|---|---|---|
+| $S$ and each piece's product count | derived [count] | §5.11b |
+| cost of $1/\hat m$ | open | a count |
+| cap estimate's error, cross-entropy | measured (F21; 1 seed, preliminary) | batch root test K = 24, 32 within a factor 2 of the pool-and-batch order-32 estimate at 40 points; not an error against $R$ |
+| certificate and its undecided fraction $p$ | open | the cap-estimator choice (active CAPEST), then a count and a measurement |
+| how often the cap binds for these candidates | measured in part, preliminary | at θ_150 and θ_500, D6's arms with the independent numerator are capped on 0 of 4 batches, with the self-memory numerator on 4 of 4 (DF6; cap ρ̂₂₄); D3's set-D stand-in scale is below the cap at all six states (DF10); DF60's counts are for an order-k design; open for a signed candidate |
+| $\Delta_S$, one step | measured (F20; 1 seed, preliminary) | 3.2356e-4 at θ_150 and 8.715e-4 at θ_500 nats on $F$, one batch each |
+| $\Delta_c$ at common states, each candidate at its own scale and cap | open | the S5COMMON readout (replay done, DF8; readout not scored). DF63 (CE, 1 seed, preliminary) has real-loss decreases of oracle-gain arms (targets read on D, no cap) at SOAP's scale and at c* at k = 150, 300, 500, 550: stand-ins, not candidates, so no $U$ |
+| gain target | derived (Theorems 4.9(5), 4.13(2)) | |
+| gain value at the S5COMMON states | stand-in only (oracle and shadow readings) | DF63 (targets read on D; 1 seed, preliminary): one-block $g^*_I$ 0.2074, 0.1309, 0.0874, 0.0667 and the one-block loss-weighted target at c* over it 1.016, 3.266, 8.487, 7.743 at k = 150, 300, 500, 550. DF8's shadow readings at the same states: medians 0.161, 0.156, 0.102, 0.095. The value of a computable, predictable estimate of the target is open |
+| $R_V$, $M_{\rm off}$ | open | Lemma 4.12(3), Theorem 4.13(4) |
+| heterogeneity of χ under $W$ | open | O2-c |
+| $r$, $A$, prior variance | open | O2-a |
+| H_aff | open | O2-e |
+| transport's one-step value | measured, preliminary (DF6; 4 batches, no SE) | b − a positive on 4 of 4 batches, 0.6–15% of the arm's decrease |
+| $\Delta^*$ and cross term per operator class | open | M-op |
+| value of an operator lag $L$ | open | DF40 has stand-in line-optimum decreases by lag and no per-flop value; DF41 measures drift |
+| re-evaluating $K$ seen batches | measured (DF43; 1 seed, preliminary) | per flop K = 1 chosen at θ_150 and θ_500 (θ_500 not resolved between K = 1 and 2) |
+| bias of the independent-numerator scale | open | Proposition 5.12; the self-memory numerator overshoots 5.7–17.6 times (DF10, measured) |
+| $\beta_I$, $b_\varsigma$, $b_R$, $K$, $L$ | design parameters | stated by each contract |
+| squared error | open | the MSE gain misses (§10.9) |
+
+No candidate can be selected from this table: every $\Delta_c$ is open (DF6 and DF10 hold stand-in decreases at states along SOAP; they are not paired with SOAP's step on one $F$ and batch, so they give no $U$). What it fixes now is the cost side of (b): a capped candidate that runs a whole-batch root test every step needs a decrease of about 20 to 40 times SOAP's to reach its per-step efficiency.
 
 ---
 
@@ -780,25 +849,6 @@ Rows: SOAP's settings and the extra quantities this design needs. Columns: what 
 
 Found unjustified by the audit of this design: the pseudo-inverse tolerance on noisy λ; 'emp'; the pooling rules; fixed constants; the missing cap on `jvp`.
 OWED: turn §10.1 (each setting and its replacing statement) into a theory statement or drop it | theory | none
-
-### 10.2 The per-flop template
-Everything here is one step at one state; the training reading is **[model: stationary per-step decrease]** (BS §8). It is design guidance resting on the exact items it cites, not a theory result.
-
-**Problem.** Maximise ε = Δ/c over computable rules (Definition 5.1). Reference: $d_B$ (BS Theorem 10), the information-limited target; Proposition 5.5(1) splits the shortfall into the part a design can remove (≥ 0) and the part no rule seeing $\mathcal I$ can remove (≥ 0).
-
-**Structure, with each item's mark.**
-1. **Separation, where it holds.** Among linear predictable rules the optimum is $G^+K$ (Theorem 5.9) [exact, second moments]: estimate, then exact operator. For a **structured** $\tilde P$ (what cost allows) the information is weighted by $M=\tilde PG\tilde P$ and the interaction $X\ne0$ in general, so information and operator choices couple (Propositions 5.3, 5.10). Damping belongs to the information side.
-2. **Information currency.** With the exact operator, ½Σ_k MSE_k over fitted kernel modes, λ-free (Propositions 5.2, 5.4; squared error) [exact, $\Phi_1$]; with $\tilde P$, weight $M$ plus $X$.
-3. **Data per step.** $b^*=\sqrt{rc_0}$ (homogeneous modes, $A=0$), Theorem 5.7(3) in general, the smallest batch when Theorem 5.7(4) holds [exact under H_aff, order 1]; a fixed batch is optimal only by accident. Theorem 5.7 is exact for its objective; its use needs $r$ measured, and the MSE pooled gains are not a reading of $r$ while §10.9's question is open (O2-a, §9).
-4. **Memory.** Zero matrix-product flops; lowers prior variance, raising Δ at fixed $b$ (Proposition 5.8) [exact under H_aff]; priced in state memory; per-direction against per-tensor by Proposition 5.8a [exact, second moments]; current reading excluded (Theorem 4.4(5)).
-5. **Operator.** Each class bought by Proposition 5.11 with its **noisy** value $\Delta^*$ (Proposition 5.10), not $D_1\delta\cos^2_G$.
-6. **Scale.** Order 1, target $s^*$ (Proposition 5.12); order raised by Proposition 5.13; on cross-entropy an order-$k$ scale is **[open]**.
-7. **Region.** The cap is the edge of $R$, always (§6); its precision is spent where the step reaches it (Proposition 6.2).
-
-**Marginal rule, scoped.** Each piece is added while its marginal noisy decrease per flop exceeds the current ε (Proposition 5.11). This is exact for one addition at a time; whether greedy addition reaches the maximal ε is **[open]** (pieces interact through $M$, $X$, $c_0$).
-
-**Template (every constant measured or computed).** Read $b^*$ base batches (Theorem 5.7); $\hat g=m^-+g\nu$ with a predictable gain and the current reading excluded (Theorems 4.4, 4.6, 4.9, 4.10), $m^-$ the transported prior (Theorem 3.2, order a parameter); apply $\tilde P$ in the cheapest class that passes Proposition 5.11 with $\Delta^*$, with no damping constant; scale by a predictable estimate of $s^*$ (Proposition 5.12), order raised only by Proposition 5.13; cap at the edge of $R$ (§6). Truncations: order-1 direction (Q4), order-$k$ scale, kernel at θ, degree-1 gain (H_aff, BS Theorem 13 at $m=1$), structured $G$, per-tensor pooling, $n\to\infty$ in $c_B$, constant moments over windows. None is "the result" (BS L21). Owner questions: none raised by the template itself (no distributional model, damping, fraction or per-mode trust level); a per-direction shrinkage of gains (Theorem 4.8) would raise one if a contract proposes it.
-OWED: turn §10.2 (the per-flop template) into a theory statement or drop it | theory | none
 
 ### 10.3 The pooled predictable gain as a design (recommendation for OH1 v4; each piece checked distribution-free)
 1. **Gain: the predictable, time-averaged pool.**
