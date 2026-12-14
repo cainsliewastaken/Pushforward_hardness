@@ -163,3 +163,32 @@ Predictions for b2_timing and b2_repro (before the run; theory decides no second
 - b2_repro equals b2_pin to the 6 printed decimals on all three (deterministic flags and fp32 are set in bench2.py); a fact-based expectation, not theory.
 
 VERDICT (theory): pass
+
+----
+
+# BENCH2 rev 4 (stage 1): theory role audit (job 20261214-023537_BENCH2_audit_fec1, 2026-12-14)
+
+CONTRACT: bs_optimizer/active/inbox/2026-12-14_BENCH2.md, md5 05fd625bb73fb223cd50e83c70c62c14 (checked on disk). HEAD 8bf9eee. Read only; no GPU, no run.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | No BEST_STEP statement covers any optimizer's end loss on any problem
+QUOTE: bs_optimizer/active/inbox/2026-12-14_BENCH2.md | No code file, rule or threshold changed.
+DECISION: the tuned reference settings (SOAP, Adam, Muon with its aux rate) each problem's later comparisons use
+
+Rev 4 changes b2_timing's command only (two nvidia-smi queries before the first timing line). The rows are on the whole contract.
+Code path: held/BENCH2/code_v3/bench/ (the four md5s match the contract); run_task.py, check_repro.sh, repro_ok.sh and runq.sh at HEAD.
+
+- **R-H0p PASS.** SOAP, Adam and Muon are references, never bars. No end-loss statement is called theory. No theory object is a design choice. No R, cap, gain or series order enters this stage.
+- **R-H0a NOT_ANSWERED.** Seconds per step, pin values and tuned rates are not decided by BEST_STEP (§8). Flops per step are a count, and the run prints them.
+- **R-H00 PASS.** The login-GPU or node branch has both outcomes live (P3); three runs under 1 h.
+- **R-H1 PASS.** The runs do what the contract's table says. The timing estimate's definition is in the first non-blocking item below.
+- **R-H1b PASS (flop trace; no theory quantity is computed).** bench2.py make_opt: SOAP 3F + 4 rotations per step + eigh refresh, Grams not counted and labelled so (THEORY §5.11b rows 1 and 7b, FL1 convention); Adam 3F; Muon 3F + Newton-Schulz. lm F = 14700800 per token x 4096 = 6.02e10, as the contract states. GELU is the erf form.
+- **R-H2, R-H2a, R-H2b N/A** (no estimate of rho; no run yet). **R-H3 N/A.** **R-H6 PASS** (stated practical constants). **R-H7 N/A.**
+- **R-H8 PASS.** P1-P3 are numbers and labelled guesses; cost is given in flops and time. The F/step and repro predictions of the rev 3 note above stand unchanged.
+- **R-H11 PASS.** **R-H14 PASS** (rev 4 carries a change asked by an audit).
+- **Runner fit (read, not run).** run_task.py sets REPRO_LOG, which sweepB2.sh timing reads through repro_ok.sh; check_repro_b2.sh needs only SCRATCH, HOME, /usr/bin and shifter. No theory-side fault found; the fit is owed by the code role.
+
+Non-blocking:
+1. L9 takes "the timing line's estimate, good to about a factor 1.3". sweepB2.sh forms it as setup + 1000·s/step + 21·s/eval, and bench2.py starts the step clock after the batch generator has yielded (L417-418), so batch assembly is left out. On lm that is 32 memmap reads of train.bin per step (L228); on cls and dyn the data are on the GPU. Its size is unmeasured, so the 1.3 is unsupported for lm. Each timing END line prints wall= and setup=, so the omitted time is readable from the same log: the stage-2 revision should compare wall − setup with 50·s/step + 2·s/eval before routing lm.
+2. L46 still calls 75 lines "an upper count" (rev 3 note above). It is the sizing count, not the code's maximum: SOAP and Adam may each extend, and Muon may run a second round. The stage-2 revision should say so and state B2_TALL or what happens at the deadline.
+
+VERDICT (theory): pass
