@@ -26,7 +26,7 @@ B=$CL/bs_optimizer/bench
 md5sum "$STAGE/tb_m1.py" "$STAGE/run_tbm1.sh" "$B/wrap_common.sh" "$B/tb_split.py" "$0" | tee -a "$OUT/provenance.txt"
 export CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONDONTWRITEBYTECODE=1
 unset GATE RUNQ_LOCK REPRO_LOG
-CM=f5efcc2fcdc291a213f52ce98cf5a8a6
+CM=f4ba905c08e56598f72c38cc76924e19
 WS="env Tbm1_WRAP_SMOKE=1 YDEV=cpu YLOSS=mse YCONMD5=$CM YN=64 YNA=64 YNF=128 YCGIT=20 YSNAPS=8,20 YNBOOT=200"
 rc=0
 need() { if eval "$2"; then echo "  ok: $1"; else echo "  NOT MET: $1"; rc=1; fi; }
@@ -50,7 +50,8 @@ echo "== (3) wrapper refusals: each exits before any write"
 G=$SCRATCH/hn_logs/bso_Tbm1/smoke_refusal_$$                          # a gated YOUT that must never appear
 w6() { local tag=$1 want=$2 code=$3 yout=$4; shift 4; local o r; o=$(env -u Tbm1_WRAP_SMOKE "$@" YOUT=$yout bash $B/run_tbm1.sh 2>&1); r=$?
   need "refused: $tag (exit $code), nothing written" "[ $r = $code ] && echo \"\$o\" | grep -q \"$want\" && [ ! -e $yout ]"; }
-GW="env YDEV=cuda YLOSS=mse YCONMD5=$CM"
+GW="env GATE=Tb.m1 REPRO_LOG=/nonexistent YDEV=cuda YLOSS=mse YCONMD5=$CM"
+w6 "gated: GATE unset" "not Tb.m1" 3 $G $GW GATE=
 w6 "gated: wrong contract md5" "is not the signed contract md5" 3 $G $GW YCONMD5=abc
 w6 "gated: a smoke variable (YN)" "YN is a smoke/size variable" 3 $G $GW YN=64
 w6 "gated: YDEV=cpu" "a gated run needs YDEV=cuda" 3 $G $GW YDEV=cpu

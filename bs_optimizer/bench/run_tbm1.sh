@@ -1,5 +1,5 @@
 #!/bin/bash
-# run_tbm1.sh -- Tb.m1 wrapper (contract bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, md5 f5efcc2fcdc291a213f52ce98cf5a8a6):
+# run_tbm1.sh -- Tb.m1 wrapper (contract bs_optimizer/active/inbox/2026-12-14_Tb.m1.md, md5 f4ba905c08e56598f72c38cc76924e19):
 # tb_m1.py at MSE states 150 and 500.  Built on wrap_common.sh: every refusal runs before any directory or file is written.
 # RUN PLAN (gpu):  env YDEV=cuda YLOSS=mse YOUT=$SCRATCH/hn_logs/bso_Tbm1/mse_r1 YCONMD5=<contract md5> ./run_tbm1.sh
 # Pass line "TBM1 OK": printed last, only after both states exit 0, the import subset check 0 and PROVENANCE UNCHANGED.
@@ -9,9 +9,11 @@
 set -u
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/wrap_common.sh"
 wc_init Tbm1
+# run_task.py starts the gated run: it holds the lane lock (its own owner line, not runq.sh's), runs check_repro and sets GATE
+[ "$WC_SMOKE" = 1 ] || [ "${GATE:-}" = Tb.m1 ] || wc_refuse "GATE is '${GATE:-unset}', not Tb.m1 (start the run with node/swarm/run_task.py)"
 for v in YOUT YCONMD5 YLOSS; do [ -n "${!v:-}" ] || { echo "usage: $v must be set"; exit 2; }; done
 [ "$YLOSS" = mse ] || wc_refuse "Tb.m1 is squared error: YLOSS must be mse"
-CONMD5=f5efcc2fcdc291a213f52ce98cf5a8a6
+CONMD5=f4ba905c08e56598f72c38cc76924e19
 CONTRACT=bs_optimizer/active/inbox/2026-12-14_Tb.m1.md
 [ "$YCONMD5" = "$CONMD5" ] || wc_refuse "YCONMD5 is not the signed contract md5 $CONMD5"
 wc_refuse_on_gate YN YNA YNF YCGIT YSNAPS YNBOOT YEVALMAX YTMAX YTBM1_SMOKE YTBM1_FORCE YTBM1_STATES
@@ -35,7 +37,6 @@ WC_FILES="run_tbm1.sh smoke_tbm1.sh wrap_common.sh tb_m1.py tb_split.py repro_ok
 WC_SCOPE="bs_optimizer/bench $CONTRACT"
 # ---- refusals: nothing is created or written before wc_begin ----
 wc_check_absent "$YOUT"
-wc_check_runq
 wc_check_clean
 wc_check_repro
 wc_check_contract "$CONTRACT" "$CONMD5"
