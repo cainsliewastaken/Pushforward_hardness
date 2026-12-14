@@ -46,3 +46,43 @@ MOP_SOAP_REBUILD_MAX: largest relative difference of the rebuild over states (DF
 PREDICT: mop_ce | MOP_SOAP_REBUILD_MAX | 0 1e-3 | A1 theory note; DF58
 PREDICT: mop_ce | MOP_CG_PHI_VIOL | 0 0 | A1 theory note; CG minimises Φ₁ over nested Krylov spaces
 PREDICT: mop_ce | MOP_NPASS_PERFLOP | 0 1 | A1 theory note; counts in contract L47-L50 and fact F8, not theory
+
+# A1 rev 2: theory audit (dispatcher fork of the theory expert, job 20261214-021807_A1_audit_6917, HEAD 2d7b328)
+Contract: bs_optimizer/active/inbox/2026-12-14_A1.md (rev 2), contract_md5 d6f66d6b3c855a67262750e2ee13a0d4 (md5sum checked). Delta round, premise check on the whole contract. No signature line: the verdict goes in the job's record.
+
+VERDICT: PASS (no must finding; notes 1-5)
+
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | so u_μ = tr(A_μ) A_μ⁺ ĝ_μ B_μ⁺
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | as a pseudo-inverse with no damping
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | the run selects no operator piece and rejects no class
+QUOTE: bs_optimizer/active/inbox/2026-12-14_A1.md | lo = min(ℓ(a′), ℓ(c′)) and hi = max(ℓ(a′), ℓ(m), ℓ(c′), T_R, T_L)
+QUOTE: bs_optimizer/theory/THEORY.md | The batch draw $b$ is every sequence set either step reads
+
+## RULINGS (best_step/BEST_STEP.md) touched
+L21 (no damping as an input): obeyed in every deciding arm (L40-L41); the damped forms are records that no outcome reads. L191 (one step): obeyed. §0 (no batch best step computed): obeyed. The only cap is the edge of R, estimated and labelled: obeyed.
+
+## The four rev 1 blocks
+1. Kronecker constant: fixed (L41). tr(A_μ) is kept, V_s = √T × the sampled gradient gives E[V Vᵀ] on G's 1/T normalisation, diagonal tensors are on the same one, and a dense unit check is stated.
+2. Band: fixed (L56). lo and hi per arm are §8(c)2-3's bounds under the stated shape hypothesis, labelled assumed; SOAP's arm is in the SE_s/s rule; T points are on each arm's own ray. Note 3.
+3. Reading (C): fixed (L16, L7): "as built", rejects no class, everything else is (D), "at any cost" is named as not answered.
+4. Damping: fixed (L40-L41): pseudo-inverse with the bench's numerical-rank rule.
+Rev 1 notes 1-5 are taken up (SOAP labelled a stand-in with ε; Δ* for CG labelled; plateau tie rule; per-flop order only on resolved positive decreases; CG solve label).
+
+## Rubric, theory row
+R-H0p PASS: the options claim one-step decreases of named classes as built, for one cap rule, at 4 states; no reference or best step, no statement about later steps.
+R-H0a PASS: THEORY §5.14(e) "Δ* and cross term per operator class: open".
+R-H00 PASS: (A)-(D) follow from the outcomes; the decision is which design piece is drafted next.
+R-H1 PASS: stand-ins labelled (SOAP arm, Kronecker, CG truncation, set O).
+R-H1b PASS: the reused paths are as traced in the rev 1 round (make_project, forms, seq_losses, the S arm against soap.py, stepgap.cg and its sign); mop.py is not written, so the code audit traces the new classes.
+R-H2 PASS with notes 2-3. R-H2a PASS: a sign per class. R-H2b N/A. R-H3 PASS.
+R-H6 PASS: no underived constant enters a deciding arm's operator; ε = 1e-8 is SOAP's own; 0.999 is the guard on the cap estimate.
+R-H7 PASS. R-H8 PASS: counts re-added (series_flops(32) on 32 sequences = 106.33 F; class counts L48-L53 follow §5.11b). R-H11 PASS. R-H14 PASS.
+
+## Notes (not blocking)
+1. L42: CG's residual norm is not monotone even for a consistent solve (Φ₁ is what CG decreases; MOP_CG_PHI_VIOL reads that). A residual rise alone does not show "solve not converged"; read the label as a flag. It changes only which arms (C) counts, and (C) selects and rejects nothing.
+2. Set O is one draw and is not in the batch draw, where §5.14(a) puts every set a step reads. So each sign is conditional on this P̃, as L61 labels it. A fresh O_b per scored batch would put that spread into the two-term SE at about 3 F per batch and state (primal and sampled backward); CG already solves per batch.
+3. L56: with a cap that differs between batches, the mean over b of ℓ_b(min(s, cap_b)) need not be concave or monotone in s even if each ray is, and the minimum of the means at the two ends is then an assumption. State the hypothesis on the batch mean, or report the cap-set counts beside any "above" or "below" that rests on a capped arm.
+4. In (A) the all-in ratios 1.01-1.02 make the diagonal and Kronecker tests almost per-step ones (L53 says so). Quote the cap-free column beside any (A).
+5. Theory predictions: the rev 1 lines above stay in force and are scored together with the one below. MOP_NPASS_PERFLOP 0..1 was set on rev 1's cap-free counts; on the all-in cost the small classes' bar is about their per-step one, and I would not bound it that tightly. An append cannot replace the line, so a miss above 1 is read as that and not as a theory gap (theory gives no Δ* per class). MOP_SHAPE_VIOL = 0 is the contract's assumed shape, not theory.
+
+PREDICT: mop_ce | MOP_SHAPE_VIOL | 0 0 | A1 theory note rev 2; the contract's shape hypothesis (assumed)
