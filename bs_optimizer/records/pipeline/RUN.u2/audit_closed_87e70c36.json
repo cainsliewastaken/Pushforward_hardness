@@ -1,0 +1,26 @@
+{
+ "task": "RUN.u2",
+ "contract_md5": "87e70c3692d758cd1e5601387b32536f",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u2.md:49",
+   "problem": "(1 - 1/c*)^2 is only the loss against the same scales times c*. Against F's line optimum the order-1 scales lose 1.8 %, 6.4 %, 23.1 % at k = 100, 300, 500, so at k = 300 the batch scatter costs 6.4 % although c* is near 1. 'Order 1 stays' is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u2.md:60",
+   "problem": "Done means 1 says the entry covers part (ii) of DF74's 'Not explained', but it covers it only in part: k = 60 is not read, k = 300 is unresolved and the content of B is not split. The submission should say these stay open.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF74.md:26",
+   "problem": "DF74's revive condition (a design that steps along u1 has to choose its order or scale estimator) is not met. The submission should say part (ii) was read without it, so DF74 and knowledge/SUMMARY.md do not go on reading 'open, with no task'.",
+   "must": false
+  }
+ ],
+ "job": "20261214-045745_RUN.u2_audit_bf19",
+ "head": "d4094b4",
+ "time": "2026-12-14T05:03:54",
+ "role": "closed"
+}
