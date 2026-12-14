@@ -351,7 +351,7 @@ def startup_check(prompt_n=0):
     r = C.read_json(roster_path(), {}) or {}
     building = building_roles()
     old, missing, banned = [], [], []
-    for role in C.ROLES:
+    for role in [r for r in C.ROLES if r != "coordinator"]:   # the coordinator is the owner's chat (2026-12-13)
         if role in building:
             continue                      # a fresh build is in flight: the earlier answer stands, nothing re-queued
         sid = entry_sid(role, role_entry(r, role))
