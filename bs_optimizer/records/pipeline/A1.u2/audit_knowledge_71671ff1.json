@@ -1,0 +1,36 @@
+{
+ "task": "A1.u2",
+ "contract_md5": "71671ff1bbb78906fd9f365de708dca5",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:58",
+   "problem": "The saved outputs of mop_diag_ce are not stated, only its printed records. It should save D for set O, set L and both halves, both sets' Kronecker factors, the scored directions and the per-sequence decreases, so the asset row can name them and a later reading does not rebuild set L.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:45",
+   "problem": "Branch (E) attributes the shortfall to the 32-sequence estimate when X-L is only not resolved below identity, which a large SE also gives (R-S2). Word it as 'not resolved at 1024; class stays a candidate', with both means and SEs.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:46",
+   "problem": "The outcome letter and the candidate decision rest on 1 seed, CE only. The fact and DERIV should carry 'preliminary', and (C) is not a closure.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:19",
+   "problem": "DF78.md:12 is the diagonal row of the table; the 32 sequences of set O are stated at DF78.md:4.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/A1.u2.md:25",
+   "problem": "The reduction does not name HEAD 3f86f562 of the run that wrote the directions, and the identity, SOAP and CG-64 norm ranges are not printed by the note's script (they agree with the same saved files).",
+   "must": false
+  }
+ ],
+ "job": "20261214-052554_A1.u2_audit_b506",
+ "head": "e87cb65d",
+ "time": "2026-12-14T05:34:59",
+ "role": "knowledge"
+}
