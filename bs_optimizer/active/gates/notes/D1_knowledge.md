@@ -34,3 +34,37 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=D1 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km2 contract_md5=a2a132ad57530bc0ad17f82d9961bddf items=R-H0b
 ROW: PASS
 SIGN gate=D1 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km2 contract_md5=a2a132ad57530bc0ad17f82d9961bddf items=R-H0p,R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+# D1 rev 2.7 — knowledge audit (knowledge role, swarm job 20261213-204308_D1_audit_83ad, HEAD 3db1f43, 2026-12-13)
+
+Audited: active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md as committed at HEAD, contract_md5=41ee190f68f8c6aa795a3842546ca5af. The working-tree copy of that file is different (md5 44052316d1a90c49f785e0e27568ba36: uncommitted "CHANGES (run specs, 2026-12-13)", marked STRUCTURAL, with an active revise job on D1 running). That change is NOT covered by this audit. No SIGN line is written here: note_lint compares a SIGN line's md5 with the working-tree file, which is not the audited version. D1_active.md L179 already carries knowledge to 41ee190f.
+
+VERDICT: PASS
+
+## Rulings (BEST_STEP) touched
+- L9 and L21 (only cap is the edge of R; no damping, radius or fraction; no partial sum as a result): obeyed. ρ̂₃₂ is named a labelled estimate; η*, Φ₁ and s_A are named stand-ins.
+- L23 (no distributional form, no per-mode trust levels): obeyed. The t-factor remark in rule (2) is labelled a reading under normal units, with no probability claimed.
+- §8 L191 (more than one step, final loss): obeyed. One step only; no reading attributes the end-loss gap.
+
+## Items
+- R-H0p PASS. The arms are one-step readings along published Muon's step: order-1 scales (truncation), the real-loss line optimum on set A (stand-in) and the kept fraction c² on block μ (truncation). Muon and SOAP are not bars. No run leaving R is read as evidence about the theory.
+- Item R-H0b (PARTLY_MEASURED). INDEX.md and ASSETS.md read whole; then MF3, F20, FL1, KG1, KG2, DF6, DF10, DF28 and the RUNS rows of P6, tb_smoke_ce and d1_gpu_replay_diag. No fact measures η*, a full-size s_A or c² along Muon's step, or c²_op along SOAP on block μ. Partial matches, not cited by the contract (W1, W2): DF28 (Tb smoke: Muon's s = 1 step at state 150 is about 1.94 times its line optimum; smoke size, unresolved) and DF10 with DF6 and DF9 (the same η*_B form along SOAP is cap-set and raises the F loss). Neither answers D1's question, so no run is removed.
+- R-H0b products. ASSETS.md planned rows exist for d1_repro, d1_scale and d1_ehat. Reused: the P6 lrgrid CE states, F20's θ_150 and θ_500, m.pt and g_D.pt (folders present).
+- R-H0b+ PASS with W2. No knowledge fact measures any of D1's estimators along Muon at full size. The SOAP-side readings of η*_B (DF10, 3.68 raw at θ_150 against the cap 1.942) lie far outside the proposer's 0.5 to 2 band for Muon; that is another optimizer's direction, so it is a warning about the prediction, not a measured mismatch. Rule (1) keeps the independent-numerator arm η*_D and the guard N(η*_B) not resolved negative, so the decision does not rest on the self-memory scale alone.
+- R-H2 PASS. ρ̂₃₂ labelled; f̂ called a spread, not a bound; ĉ² overstatement stated.
+- R-H11 PASS. One seed, CE, single-problem, preliminary; per state.
+- R-H12 PASS with W3 and W4. State files, code and log named with md5s.
+- R-H14 PASS. No move between directories.
+- R-H15 N/A at contract stage. No result yet.
+- R-S1 PASS. R-S2 PASS.
+
+## Wording findings (none blocks; for the author)
+- W1: Needed? block R-H0b "Not measured: any η*, s_A or c² along Muon" and R-H0c "Tb (signed, not run)" are stale: the Tb smoke has run and is DF28, a smoke reading along Muon's step. Cite DF28 and say it is smoke size and unresolved.
+- W2: cite DF10, DF6 and DF9 beside D3 ("D3 is the SOAP twin"). DF10's explanation: the self-memory numerator m·u overshoots to the cap, and a design using O4 needs an independent gradient estimate in the numerator. Branch (a) keys on η*_B, which has that numerator: a training-stage contract opened by (a) must answer DF10 as well as F17.
+- W3: "(+0.48–0.72× SOAP per step; DSCOUT L16)" is DSCOUT rev 2's cost line (D3_theory.md L13); write "cost". "MF3 L210" points at a file since split; cite [MF3].
+- W4: the floor "D̄n ≥ 1e-4 nat (KG1)" is a convention, not a measured spread (KG1's own text); label it so.
+
+## Follow-on for the knowledge role
+- If the run-spec revision is committed, the three ASSETS.md planned rows for D1 take the _r27 labels and folders.
+
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1243_active-admin_D1-o4-scale-on-muon-rev2.7.md | Not measured: any η*, s_A or c² along Muon.
