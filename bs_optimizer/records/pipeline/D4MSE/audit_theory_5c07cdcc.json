@@ -1,0 +1,37 @@
+{
+ "task": "D4MSE",
+ "contract_md5": "5c07cdcc9b8f7ce4db9f9c54258de8bd",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:48",
+   "problem": "The outcome-to-decision map reads '5W ~ pooled' as grounds to keep the pooled target even when h is large. At a realised state D_A3 - D_A2 = 1/2 c^2 \u0394^T M \u0394 + c \u0394^T h (THEORY Theorem 4.13(1),(3), Proposition 4.14), and on CE the h term reversed the sign at all four states (DF63). Add: where |\u03a3h| > 0.2|\u03a3n| at 2 or more late states, a 'not ahead' or undecided outcome does not set the memory target and is not read against the weighted one; record both terms per state, and the decision waits on D4.m1's arms.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:20",
+   "problem": "The truncation list omits the solver truncation: \u03a0 x\u0303, and hence n and h, comes from MINRES with 1000 iterations.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:40",
+   "problem": "P4 does not name its estimator (one-block ratio or trS-weighted per-tensor mean; they differ on CE). P1 is exact only for the form without h at full-data gains with M positive definite.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/d4_onestep.py:771",
+   "problem": "A solver-residual threshold hit at k=150, a state outside the rule, raises Stop and ends the run before the rule states 300, 500 and 550. Consider recording it at k=150 without stopping.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_D4MSE.md:33",
+   "problem": "The script's CE-only strings (LABEL, F5 range and MISMATCH tags, C_CONTRACT, HELD500) need an MSE branch or removal so the MSE log carries no CE labels or comparisons.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-014655_D4MSE_audit_b904",
+ "head": "9124f99",
+ "time": "2026-12-14T01:58:11",
+ "role": "theory"
+}
