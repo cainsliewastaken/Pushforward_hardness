@@ -41,3 +41,46 @@ Review checklist for held/D1/code_r01:
 ## Not checked
 - What the running job has staged: held/D1/code_r01 did not exist at 00:25.
 - Which of the pending P7i2, OH1v4MSE and D6 run lines import bso.py; item 2 rests on the TF32POOL review's list.
+
+## Follow-up (code, job 20261214-002558_D1_followup_4afb, HEAD 0c23592)
+
+FOLLOW-UP: D1 -> answered: bs_optimizer/active/inbox/2026-12-14_0021_propose-next_code.md
+
+Read-only: nothing was run on a GPU, installed or changed outside this file. The code job cb1d was still running and
+held/D1/code_r01 had no MD5SUMS, so item 1 describes the three files as staged at 00:26, not a finished round.
+
+### 1. TF32 change in the staged round: present
+- bso.py is 9b09d4b0, byte-identical to the reviewed tf32pool/code_r01/bso.py.
+- d1_scale.py (ac3bb8cf) against the reviewed 6143fa07: header text, the contract pin (now 44052316) and one added log
+  line when the TF32 flag is restored.
+- run_d1.sh (069b0dd7) against the reviewed 4835f7d4: header text, the pin, diag.py added to FILES, the runq.sh
+  lock-owner check removed, YPOOL_MD5 added to the unset line, and the TF32 phase line added to the log grep.
+- Not carried, both owed by TF32POOL_code.md to D1's next code round. Neither was a must in that review:
+  - TF32POOL-F4: a GPU smoke without YPOOL_MD5 still reaches make_pool_at with no pin (d1_scale.py L911, L917) and
+    ends in a ValueError. The contract's smoke label is a CPU run.
+  - TF32POOL-F5: there is no "verdict without floor" column (DN_FLOOR, d1_scale.py L401, L413).
+
+### 2. What installing bso.py does to other tasks
+- Diff against bench/bso.py (6e264a04), four hunks:
+  - L70-L136: new helpers (pool_md5, tf32_flags, tf32_set, PoolMD5Mismatch, make_pool_at), nothing run at import.
+  - L607: the Muon state meta gains pool_md5 and tf32_flags.
+  - L649-L650: one added "POOL MD5 ... TF32 FLAGS" print.
+  - L669: the result JSON gains the same two keys.
+- make_pool is unchanged, and the added lines draw no random numbers and touch no model. So the numbers of any task
+  that imports bso.py are unchanged. The differences are the two extra keys and the one printed line. This is no reason
+  to withhold a pass.
+- d3_scale.py and d4_onestep.py define their own tf32_flags, so the new name does not clash.
+- Current launcher: the records of S5COMMON, P7i2, Tb, D6 and OH1v4MSE have no run plan, so run_gate() (pipeline.py
+  L553-L556) refuses their runs before and after the install. They need a signed record with run specs in either case.
+- Old gate: the code signs bound to bso.py become void, as TF32POOL_code.md "Re-signs after install" lists. The
+  staging note's order (install after Tb and P7i2 have run) is not met: done.txt shows only tb_smoke_ce for Tb and no
+  P7i2 run of rev 1.5.
+- D4 (audited, has a run plan) reaches bso.py through stepgap.py. A later D4 code round that stages bso.py must start
+  from the installed file, because install() does not compare with the file it replaces.
+- No other bench code imports d1_scale.py.
+- Not checked: every reader of saved Muon states (no reader found by grep that unpacks or compares a meta block).
+
+### 3. Install list missing from the code job text: still true at this HEAD
+- node/swarm/jobq.py still asks for {"task", "dir"} only. It is outside this job's write set, so it is not changed;
+  a request to the coordinator role goes with this reply.
+- For D1's round the list is bso.py, d1_scale.py and run_d1.sh, each to bs_optimizer/bench/<same name>.
