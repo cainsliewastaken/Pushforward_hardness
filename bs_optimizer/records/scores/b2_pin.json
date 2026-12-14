@@ -1,0 +1,9 @@
+{
+ "run": "b2_pin",
+ "not_scorable": "no prediction of the BENCH2 contract or theory note names this label (P1 and the repro-equals-pin expectation are about b2_repro; P2, P3 and F/step are about b2_timing). The run did complete: exit=0, three self-pinned first-measurement pins (cls 4.508384, lm 8.372066, dyn 23.720036; $SCRATCH/hn_logs/node/b2_pin.log L2, L6, L10), which are not tested against anything until b2_repro",
+ "predictions": [],
+ "job": "20261214-045233_BENCH2_score_judgement_f59e",
+ "head": "3f426a2",
+ "time": "2026-12-14T04:57:18",
+ "task": "BENCH2"
+}
