@@ -294,3 +294,35 @@ No premise failure. Carried wording points stand (L9 "with the scale optimised" 
 VERDICT: BLOCK (one must: the U CHECK pass level at the const-gain arm-2 states)
 QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | U CHECK and SCALE CHECK stop a run only on the GPU, the arithmetic that saved the states and wrote the grid jsons
 QUOTE: bs_optimizer/bench/bestgain_save.py | u_rec = self.project_back(-(pinv * mh), {"Q": r["Q"]})
+
+## Rev 8 text (file name keeps "rev5"), theory row (theory dispatcher fork, job 20261214-021932_BGPRIOR_audit_cb9b)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md md5 ca5fff76bafde090c5dcfc04c1f99a88 (md5sum checked; HEAD 3bcf024). Read: the contract in full, this note in full, diff 7821a68 → HEAD of the contract, bench/bestgain_grid.py (L100–L520), the saved-state keys (CPU). One CPU emulation on the login node (three saved CE states, minutes, script not saved). No GPU, no run, no commit.
+
+### RULINGS
+As in the rev 5 row above (BEST_STEP §0–§1, §8): obeyed. The diff touches no theory object.
+
+### The previous must (U CHECK pass level): met
+- δ_u is defined as bestgain_grid.py forms its check; ≤ 1e-6 at ppool states, ≤ 1e-4 at const states, disclosed as a convention; what it misses (g = 0.1 for w at k = 100) is stated and traced in item 11.
+- The wrapper's acceptance rule for the unchanged grid script is complete: in bestgain_grid.py exit 3 arises only from a STATE U CHECK line, a SETS overlap line or a missing state file (non-finite values exit 8), and the rule accepts the first alone. The saved states carry gain_rule (const at a2, ppool at a1).
+
+### R-H1 / R-H1b: the SCALE CHECK against the design step's formula: FAIL (must)
+- L85 writes the design steps as c(g)(a + g·b_dir), with a and b_dir two separate back-projections (L174); L103 holds η̂*(u(g)) and ρ̂₃₂ to ≤ 1e-6 relative of the grid json at g ∈ {0, 0.1, 1.0}. The grid forms u(g) by ONE back-projection of pinv(m⁻ + g ν) (bestgain_grid.py u_of, L170). The two are equal in exact arithmetic and not under the TF32 products that project_back runs on the GPU: the same class as the U CHECK musts of rev 6 and rev 7.
+- Size [estimate: TF32 input rounding emulated on CPU, the saved ν in place of a batch ν; not the GPU's bit pattern]: at states_ce/a2 k = 60, 100 and a1 k = 100, max|u_comb − (a + g·b)| / max|u_comb| = 3.0e-4 to 6.4e-4 at g ∈ {0.1, 1.0}; η̂* on the state's xsep set (float64 forward, both u) differs by 9e-6 to 1e-3 relative. All six cells exceed 1e-6.
+- Consequence: a code round faithful to L85 and L174 stops with INVESTIGATE at bgprior_align, the second GPU label. At g = 0 the two forms coincide.
+- Required fix (must): the design steps at g ∈ {0, 0.1, 0.5, 1.0}, the SCALE CHECK and u(0.1) form u(g) = −G̃⁺(m⁻ + gν_b) with one back-projection, as bestgain_grid.py u_of does, under the grid's TF32 setting (off for the draws only). a and b_dir are formed separately only for the free-sign, same-sign and family fits. Text at L85, L174 and trace item 3; no threshold, state, seed or prediction changes.
+
+### R-H0p, whole contract
+No premise failure. Carried wording points stand (L9 "with the scale optimised" holds for the oracle scale only; (b) also reads as the unbiased-prior hypothesis failing; "(a) at every state where α is resolved" should add "and at least one").
+
+### Non-blocking
+- The TF32 estimate behind the 1e-4 level is from CE states. MSE arm 2 (part 3) has a wider operator spread; a δ_u above 1e-4 there stops the run, it cannot give a wrong reading.
+
+### Row
+- R-H0 PASS. R-H0a PASS (PARTLY_ANSWERED, unchanged: Theorem 4.10 item 2 gives the order-1 step in span{a, b} as a computation; α's sign, the capped real-loss contrasts and arm 2 are measurements). R-H00 PASS.
+- R-H1 FAIL (the SCALE CHECK object). R-H1b FAIL (the same, traced above); the new code's traces stay due at the code round (assignment E11).
+- R-H2 PASS. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS. R-H6 PASS (1e-4 disclosed). R-H7 PASS. R-H8 PASS (the PREDICT lines above stand; no quantity changed). R-H11 PASS (seed 5, preliminary). R-H14 PASS.
+- R-S1 PASS. R-S2 PASS. R-S3 PASS.
+
+VERDICT: BLOCK (one must: u(g) for the design steps and SCALE CHECK is one back-projection, not a + g·b_dir)
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md | **Design steps** c(g)(a + g·b_dir) with design_cap
+QUOTE: bs_optimizer/bench/bestgain_grid.py | # U CHECK: the grid's u formula on the saved nu reproduces the taken u (exactly, same arithmetic)
