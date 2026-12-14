@@ -1,6 +1,6 @@
 {
  "task": "A4",
- "dir": "held/A4/code_r02/",
+ "dir": "held/A4/code_r03/",
  "install": [
   {
    "file": "a4_switch.py",
@@ -11,8 +11,8 @@
    "to": "bs_optimizer/bench/run_a4.sh"
   }
  ],
- "job": "20261214-021642_A4_code_6c16",
- "head": "9b6b2b7",
- "time": "2026-12-14T02:19:20",
+ "job": "20261214-050742_A4_code_8000",
+ "head": "d836e83",
+ "time": "2026-12-14T05:10:19",
  "role": "code"
 }
