@@ -1,0 +1,36 @@
+{
+ "task": "BENCH.f2",
+ "contract": "bs_optimizer/active/inbox/2026-12-14_BENCH.f2.md",
+ "decision": {
+  "next": "whether D4.m1's runs d4m1_smoke_cpu and d4m1_onestep_ce can launch",
+  "precision": "exact: md5 equality and a run gate that returns no reason",
+  "effort": "small",
+  "effort_why": "two state changes in the swarm code with tests; no GPU and no bench change",
+  "at": 4
+ },
+ "needed": {
+  "theory": {
+   "answer": "not_answered",
+   "at": 11,
+   "cites": []
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 12,
+   "cites": [
+    "bs_optimizer/active/gates/notes/D4MSE_code.md:63"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 14,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "job": "20261214-030446_BENCH.f2_draft_d8e7",
+ "head": "290a620",
+ "time": "2026-12-14T03:08:54",
+ "role": "code"
+}
