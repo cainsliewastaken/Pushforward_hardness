@@ -32,13 +32,27 @@ def _node():
     return os.environ.get("DEBT_NODE") or os.path.join(C.SCRATCH, "hn_logs/node")
 
 
+def _still_noticed(lab):
+    """2026-12-14: a run put back to unrun (run_task.unstart: lane wait killed, install drain, gate closed) or dropped by
+    a revised plan leaves its 'noticed' owner item; it is debt only while the task still records the run as NOTICED
+    (11 stale D17 coordinator jobs between 04:55 and 05:35)."""
+    try:
+        import pipeline
+        import tasks as K
+        tid = pipeline.task_of_label(lab)
+        t = K.load(tid) if tid and tid != "NONE" else None
+    except Exception:  # noqa: BLE001  unknown: keep the line (loud)
+        return True
+    return bool(t) and t.get("runs", {}).get(lab) == "NOTICED"
+
+
 def d17(out):
     for it in C.read_jsonl(C.p("owner", "QUEUE.jsonl")):
         if it.get("kind") != "noticed":
             continue
         lab = it["key"].split("notice:", 1)[-1]
         rec = C.read_json(C.p("runs", lab + ".json"), {}) or {}
-        if not rec.get("launched") and C.now() - it["time"] > 600:
+        if not rec.get("launched") and C.now() - it["time"] > 600 and _still_noticed(lab):
             out.append(("coordinator", "D17-%s" % lab, "NOTICED %s not launched within 10 min" % lab, "SW/runs/%s.json" % lab))
 
 

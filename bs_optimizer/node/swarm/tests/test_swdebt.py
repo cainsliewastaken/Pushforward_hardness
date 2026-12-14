@@ -15,9 +15,13 @@ def ids():
 
 # D17
 C.owner_item("noticed", "NOTICED a", "notice:la"); C.owner_item("noticed", "NOTICED b", "notice:lb")
+C.owner_item("noticed", "NOTICED c", "notice:lc")
+_d17 = K.new("DS"); _d17.update(state="RUNNING", plan=["la", "lb", "lc"], runs={"la": "NOTICED", "lb": "NOTICED"}); K.save(_d17)
 C.write_json(C.p("runs", "lb.json"), {"launched": C.now()})
 os.environ["SWARM_NOW"] = str(time.time() + 700); s = ids(); os.environ.pop("SWARM_NOW")
 T.ok("D17-la" in s and "D17-lb" not in s, "D17 HIT / NON-HIT")
+T.ok("D17-lc" not in s, "D17: a run put back to unrun (no NOTICED state) is not debt")
+_d17["state"] = "CLOSED"; _d17["runs"] = {}; K.save(_d17)
 # D19
 tk = K.new("CP", code=True); tk.update(state="CODE_PASS", code_pass="d", diff_md5="d"); tk["history"].append({"time": C.now() - 100}); K.save(tk)
 tk2 = K.new("CI", code=True); tk2.update(state="CODE_PASS"); tk2["history"].append({"time": C.now() - 100}); K.save(tk2)
