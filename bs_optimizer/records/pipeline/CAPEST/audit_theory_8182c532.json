@@ -1,0 +1,31 @@
+{
+ "task": "CAPEST",
+ "contract_md5": "8182c5321c74be9a31d3049259fbc39d",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:37",
+   "problem": "The CE split that CAPEST_split would compute is already saved ($SCRATCH/hn_logs/bso_P1_rough/summary.log L73: SOAP's step, 20 points, max 1.345, 0 outside a factor 2; L68: Gauss-Newton, max 2.036, 1 outside). The PREDICT line predicts a number already on disk and the rule is not fixed before the data (L30, L24). Fix: no run and no PREDICT line; apply the rule to summary.log with its md5 and commit 6166b2f.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:32",
+   "problem": "Rule A gives the linearised cap to SOAP-direction designs (D3) and leaves D6 (changed memory rule, not measured) on the root test, while THEORY.md 5.11b (L600) compares candidates at one cap rule. At the 48F numerator D3 would read 58.14F against about 130F for the D6 arms because of the cap rule alone. Fix: add that any cost comparison between candidates uses one cap rule, and r_lin enters it only if validated for every compared direction.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:43",
+   "problem": "On CE along SOAP's step all 20 ratios are above 1 (min 1.017, max 1.345), so a binding cap at 1/r_lin is beyond the order-32 estimate at every point; the limits say only that r_lin can overstate. State the one-sidedness.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_0047_propose-next_active.md:22",
+   "problem": "The pooled CE rule of P1 refused r_lin and the split by direction is chosen after that result; with one point out of 40 one direction had to be clean. Say so in the limits.",
+   "must": false
+  }
+ ],
+ "job": "20261214-010201_CAPEST_audit_5683",
+ "head": "56e5de5",
+ "time": "2026-12-14T01:06:00",
+ "role": "theory"
+}
