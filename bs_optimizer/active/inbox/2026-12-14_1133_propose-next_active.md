@@ -1,12 +1,12 @@
-# P12141142ac: why is the top eigenvalue of G_D so much larger in the failing MSE run? R25 (b) goes to q1.r1.u2.u2 (contract draft, active role, 2026-12-14; job 20261214-114223_P12141142ac_draft_1f3d)
+# P12141142ac: why is the top eigenvalue of G_D so much larger in the failing MSE run? R25 (b) is partly in q1.r1.u2.u2, the rest open (contract draft, active role, 2026-12-14; job 20261214-114223_P12141142ac_draft_1f3d)
 
 Unaudited. MEASURE-ONLY: nothing is stepped, replayed or scored.
 
-FOLLOW-UP: R25 -> (a) this contract (task P12141142ac); (b) folded into q1.r1.u2.u2
+FOLLOW-UP: R25 -> trigger: task q1.r1.u2.u2 state DONE
 
 **Why question (R25 (a)):** seed 6, MSE, published SOAP rate 0.03 (failing) against 0.025 (fine), calls 22, 52, 97. θ_max of G_D is 2.476e5, 9.899e4, 8.716e4 against 56.74, 83.32, 126.7, while L_D is 120.2, 113.9, 100.8 against 116.7, 81.5, 38.1 (`results.json` of q1r1u2_s6_gpu; 1 seed, preliminary). Is it the read-out, positions near a LayerNorm singularity, or the sensitivity of the stream that enters the last LayerNorm? Per state only.
 
-**R25 (b): folded, no new task.** q1.r1.u2.u2 asks whether b = P∞m keeps a part along further null directions of G_D or is in range and only badly solved by CG, which is (b)'s second question. (b)'s first question (why the weight below λ = 1 and 10 is larger in the failing run) is taken up when q1.r1.u2.u2 is DONE: if b is near range, that weight is on small non-zero eigenvalues and is asked then; if not, the null part is asked with q1.r1.u3's follow-ups.
+**R25: (a) is this contract (task P12141142ac); (b) is only partly elsewhere, and no new task is opened for it now.** q1.r1.u2.u2 asks only (b)'s second question: whether b = P∞m keeps a part along further null directions of G_D or is in range and only badly solved by CG. (b)'s first question (why m carries more weight below λ = 1 and 10 in the failing run) is **open**: neither q1.r1.u2.u2 (md5 6ed0f651) nor this contract asks it. It is held by the FOLLOW-UP line above, which fires when q1.r1.u2.u2 is DONE. The weight question is put then, together with the null part if that is still unsolved: if b is near range, the weight is on small non-zero eigenvalues; if not, the null part goes with q1.r1.u3's follow-ups.
 
 ## Decision (R-H00; first)
 - **Next decision this changes:** what the next why of the q1.r1 line studies: the growth of the output head, positions near a LayerNorm singularity, or the blocks upstream of the last LayerNorm; and, for a design, whether its step operator has to treat single positions near a singularity on their own.
