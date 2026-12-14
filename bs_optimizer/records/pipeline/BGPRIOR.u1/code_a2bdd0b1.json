@@ -1,0 +1,18 @@
+{
+ "task": "BGPRIOR.u1",
+ "dir": "held/BGPRIOR.u1/code_r01/",
+ "install": [
+  {
+   "file": "bgpu1_read.py",
+   "to": "bs_optimizer/bench/bgpu1_read.py"
+  },
+  {
+   "file": "run_bgpu1.sh",
+   "to": "bs_optimizer/bench/run_bgpu1.sh"
+  }
+ ],
+ "job": "20261214-064154_BGPRIOR.u1_code_cf7c",
+ "head": "b59dec73",
+ "time": "2026-12-14T06:59:48",
+ "role": "code"
+}
