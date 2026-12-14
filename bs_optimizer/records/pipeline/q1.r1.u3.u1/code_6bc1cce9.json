@@ -1,0 +1,14 @@
+{
+ "task": "q1.r1.u3.u1",
+ "dir": "held/q1.r1.u3.u1/code_r01/",
+ "install": [
+  {
+   "file": "q1r1u3u1_align.py",
+   "to": "bs_optimizer/bench/q1r1u3u1_align.py"
+  }
+ ],
+ "job": "20261214-121144_q1.r1.u3.u1_code_dc42",
+ "head": "a587d8b4",
+ "time": "2026-12-14T12:17:59",
+ "role": "code"
+}
