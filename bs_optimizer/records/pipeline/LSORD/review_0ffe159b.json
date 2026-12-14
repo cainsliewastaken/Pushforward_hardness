@@ -1,0 +1,21 @@
+{
+ "task": "LSORD",
+ "diff_md5": "0ffe159b5fe478ce6774631464b6d302",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md:70",
+   "problem": "Wording: the contract says the runs go through bench/runq.sh, but the task's run specs go through node/swarm/run_task.py.",
+   "must": false
+  },
+  {
+   "source": "held/LSORD/code_r02/lsord_onestep.py:193",
+   "problem": "The CE E1 check (U check to 1e-6) is not yet shown to pass on GPU for the pinned a2 k=60 and k=100 states, and the smoke reads MSE k=60 only. A miss stops with INVESTIGATE before any arm is computed.",
+   "must": false
+  }
+ ],
+ "job": "20261214-012515_LSORD_code_review_ded0",
+ "head": "c83f797",
+ "time": "2026-12-14T02:24:02",
+ "role": "code"
+}
