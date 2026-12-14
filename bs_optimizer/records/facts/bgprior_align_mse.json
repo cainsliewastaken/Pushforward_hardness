@@ -1,0 +1,91 @@
+{
+ "item": "bgprior_align_mse",
+ "outcome": "fact",
+ "facts": [
+  {
+   "id": "DF97",
+   "values": [
+    {
+     "name": "alpha_a1_k100",
+     "value": 51.325,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:17"
+    },
+    {
+     "name": "alpha_a1_k300",
+     "value": 1.33397,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:47"
+    },
+    {
+     "name": "ca_median_a1_k100",
+     "value": 0.0159693,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:36"
+    },
+    {
+     "name": "ca_median_a1_k300",
+     "value": 0.0156827,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:66"
+    },
+    {
+     "name": "d01_05_a1_k100",
+     "value": 0.659625,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:40"
+    },
+    {
+     "name": "d01_10_a1_k100",
+     "value": 0.477396,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:41"
+    },
+    {
+     "name": "d01_05_a1_k300",
+     "value": 0.0183971,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:70"
+    },
+    {
+     "name": "d01_10_a1_k300",
+     "value": 0.0139294,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:71"
+    },
+    {
+     "name": "lineopt_V_a1_k100",
+     "value": 8.88105e-05,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:76"
+    },
+    {
+     "name": "lineopt_V_a1_k300",
+     "value": 0.00187401,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:77"
+    },
+    {
+     "name": "a3b_opposite_sides",
+     "value": 0,
+     "source": "/pscratch/sd/c/cainslie/hn_logs/node/bgprior_align_mse.log:79"
+    }
+   ]
+  }
+ ],
+ "existing": "",
+ "reason": "",
+ "differences": [
+  {
+   "question": "Why the prior that OH1 v4 arm 1 carries is downhill on fresh F at its MSE states k = 100, 300 (alpha 51.325, 1.33397) but uphill at its CE states k = 60, 100, 300 (DF82)",
+   "cover": "none",
+   "task": null,
+   "uncovered": "The cause of the sign on either loss. bgprior_align and bgprior_align_mse read only the sign; the seen-batch and transport tests are held (CR56, until BGPRIOR is DONE).",
+   "opened": "BGPRIOR.u2"
+  },
+  {
+   "question": "Why one step at a shared prior ranks g = 0.1 below g = 0.5 and 1 on MSE (DF97, DF2) while the fixed gain 0.1 ends far lower on the arms' own MSE runs (DF39)",
+   "cover": "partial",
+   "task": "BGKSTEP",
+   "uncovered": "BGKSTEP runs from theta_0 to t = 100 only, so the states past k = 100 (including k = 300 read here, and the 600-step end) are not covered. The one-step reading at arm 2's own MSE prior is BGPRIOR's part 3 (bgprior_align_mse_a2), not yet run.",
+   "opened": "BGKSTEP.u3"
+  }
+ ],
+ "bears_on_closed": [
+  "A3"
+ ],
+ "job": "20261214-073119_BGPRIOR_fact_26c9",
+ "head": "e7e4cd21",
+ "time": "2026-12-14T11:03:21",
+ "task": "BGPRIOR"
+}
