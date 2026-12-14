@@ -1,0 +1,26 @@
+{
+ "task": "D4",
+ "diff_md5": "c94999eae33d63681520687c99d32fde",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/s5c_readout.py:602",
+   "problem": "Shared d4.e12_resolve no longer applies the 1e-4 floor to the resolved-negative side, which also changes S5COMMON's readout after install. The new behaviour matches E12 (d); S5COMMON's next rerun should name the commit.",
+   "must": false
+  },
+  {
+   "source": "/pscratch/sd/c/cainslie/hn_logs/held/D4/code_r01/bs_optimizer/bench/d4_onestep.py:1177",
+   "problem": "h uses Pi m- = x - Pi x~ (as the contract writes) while line 1080 uses Pi x - Pi x~; they differ by x's MINRES residual, and h's MINRES error is not printed for the real states. Read h beside the printed |r_x|/|x|.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:38",
+   "problem": "Ruling on 2a: D4 OK with exit 0 on a non-PD state is accepted. run_task.py scans no log, so 'held until INVESTIGATED' is not enforced; the scoring job must read the INVESTIGATE line before the outcome (wording to 2a).",
+   "must": false
+  }
+ ],
+ "job": "20261214-004219_D4_code_review_bd15",
+ "head": "bf754e7",
+ "time": "2026-12-14T00:48:49",
+ "role": "code"
+}
