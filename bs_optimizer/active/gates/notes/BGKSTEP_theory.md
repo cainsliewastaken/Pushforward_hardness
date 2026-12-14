@@ -375,3 +375,42 @@ Row 1 is now only a code fault, so it is not a scored outcome. "Per-step" for th
 R-H0a: PARTLY_ANSWERED
 ROW: PASS
 VERDICT: PASS
+
+## Rev 6 audit (theory expert, dispatcher fork; job 20261214-033201_BGKSTEP_audit_6cdd, HEAD e0004d2)
+CONTRACT: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md md5 39000479615a09dc4cf25068d97f3655 (md5sum checked; word-diffed against the rev 5 text at bd71415, md5 55ef2ec7)
+contract_md5=39000479615a09dc4cf25068d97f3655
+DECISION: is "the one-step best gain loses over several steps" (owner answer section 4(a); knowledge R14) a per-step artifact (sign handling of prior and reading, the gain range, the gain's estimator, the readout, or code), so that one-step targets stay valid for the memory design, or a path effect that needs a multi-step target from theory? Decided separately for MSE and for CE.
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | replays steps 1–50 with the g† values a3a recorded
+QUOTE: bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md | that name the label bgkstep_mse_a3 are scored on bgkstep_mse_a3b
+
+### RULINGS (BEST_STEP.md, verbatim; obeyed?)
+- L9 "The only cap is the edge of $R$ (§3). There is no ball, damping, radius, fraction or trust level, and no frozen kernel; nothing is truncated." Obeyed: cap-set labelled, never "inside R".
+- L21 "No damping value, radius or fraction as an input. No frozen-kernel statements. The infinite series is the result; no partial sum is a result." Obeyed: the order-1 fits choose steps and are labelled; decisions read real-loss contrasts on F.
+- L23 "No distributional form (no Gaussian) is assumed. No per-mode trust levels." Obeyed.
+- §8 L191 "Anything about more than one step or about the final loss." Obeyed: trajectories are fact-based; a path outcome goes to theory as new mathematics.
+
+### Delta on the rev 5 audit (passed)
+- Changes are run cost only: minutes, A3 (MSE) in two labels, cost table, owner's yes. Arms, sets, readings, conditions, outcome table and PREDICT ranges are unchanged.
+- The split does not change the measured object: a3b replays A3 from θ_0 with a3a's recorded g† and checks θ and m⁻ at t = 50 to the replay tolerance, so steps 1-100 are one trajectory under the same rule. A mismatch stops.
+- THEORY.md since rev 5's audit: Proposition 5.12a and the corollary of Proposition 5.10 (a comparison of gains or memories states the scale each arm is stepped at). The contract states it: each arm and each contrast is at the design's own scale and cap. No bearing on the reading rules.
+
+### PREDICT lines for the renamed label (contract: the theory admin renames them; this note is append-only, so they are re-stated here; ranges, references and probabilities unchanged, written before any run)
+PREDICT: bgkstep_mse_a3b | d_A3_A1_t10 | -5 5 | request L110, 65% [fact]
+PREDICT: bgkstep_mse_a3b | d_A3_A1_t100 | 0 inf | request L111, 70% [fact]
+PREDICT: bgkstep_mse_a3b | d_A3_A1_t100 | 10 40 | request L112, 55% [fact]
+PREDICT: bgkstep_mse_a3b | d_A3_A2_t100 | -10 10 | request L113, 60% [fact]
+PREDICT: bgkstep_mse_a3b | dth_rel_A3_t100 | 0.2 1.0 | 55% [fact: as A2, A3's g† near ppool's early level]
+The five lines above that name bgkstep_mse_a3 are superseded; that label no longer exists and they are not scored.
+
+### Non-blocking
+- W16 and W11-W15 of the earlier audits stand as written. W8 stays with the code round.
+- W17 (code round): bgkstep_mse_a3b needs A2's per-sequence held-out as well as A1's from bgkstep_mse_a12 (d_A3_A2_t100); the contract's New-code line names only A1's.
+
+### Row
+- R-H0p PASS (objects unchanged: the design's own one-step rules, R only through the labelled cap estimate, no reference is a bar, no forecast from early training, per-step readings before the path reading, per loss).
+- R-H0 PASS (Decision, Needed?, Lookups present).
+- R-H0a PARTLY_ANSWERED: THEORY.md Theorem 4.10(2) and Lemma 4.1(2) give the one-step order-1 statements; real-loss contrasts at the arms' states and the trajectories are measurements.
+- R-H00 PASS. R-H1 PASS. R-H1b N/A until the code round. R-H2 PASS. R-H2a PASS. R-H2b N/A (no run). R-H3 PASS. R-H6 PASS. R-H7 PASS. R-H8 PASS (predictions in this note, before any run; walls restated; W15). R-H11 PASS (seed 5, preliminary). R-H14 PASS (rev 6 answers the code finding with a changed run plan).
+R-H0a: PARTLY_ANSWERED
+ROW: PASS
+VERDICT: PASS
