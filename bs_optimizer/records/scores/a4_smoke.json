@@ -1,0 +1,9 @@
+{
+ "run": "a4_smoke",
+ "not_scorable": "refusal: exit=3, ABORT because $SCRATCH/hn_logs/bso_A4/smoke already existed and was not empty (left by the launch killed by the old launcher timeout); the harness never ran and nothing was measured ($SCRATCH/hn_logs/node/a4_smoke.log:2)",
+ "predictions": [],
+ "job": "20261214-024141_A4_score_judgement_fe4c",
+ "head": "99a474b",
+ "time": "2026-12-14T02:44:09",
+ "task": "A4"
+}
