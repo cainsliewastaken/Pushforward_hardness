@@ -1,5 +1,47 @@
 {
- "_rules": "Who the coordinator and the administrators are (SWARM_SETUP §0a). Written ONLY by the coordinator, committed at once after every change. Keyed by socket and process id, never by session name (session names are labels and can mislead). One active coordinator term; one active signer per role. A handoff: the old coordinator sets its term's 'released' and commits, then the new coordinator appends its term with term+1 and commits. Retiring an instance: move it to 'retired' with the time; its signatures on notes committed before that time stay valid, later ones do not. node/roster_check.py checks this file against the live sessions.",
+ "_rules": "Who the coordinator and the administrators are (SWARM_SETUP \u00a70a). Written ONLY by the coordinator, committed at once after every change. Keyed by socket and process id, never by session name (session names are labels and can mislead). One active coordinator term; one active signer per role. A handoff: the old coordinator sets its term's 'released' and commits, then the new coordinator appends its term with term+1 and commits. Retiring an instance: move it to 'retired' with the time; its signatures on notes committed before that time stay valid, later ones do not. node/roster_check.py checks this file against the live sessions.",
+ "_rules_cutover": "M5 (owner prompt 13): roles are experts + dispatcher queues; lean administrator fields removed",
+ "_rules_retired_sessions": "Old SESSIONS (processes) whose signer id continues in a newer session of the same role are listed in retired_sessions, keyed by pid/socket; retired SIGNER ids stay in 'retired'. Added 2026-12-01 at the lean restart (term 3).",
+ "coordinator_expert": {
+  "held": "$SCRATCH/hn_logs/held/admins/coordinator_lean",
+  "session": "a547c49c-b6ca-4f55-92fc-2143690a7814",
+  "status": "PASS with review (audit_calibration/LOG.md 2026-11-30)",
+  "updates": "UPDATE 1 at 66e622a (2026-12-01, held/admins/coordinator_lean/UPDATES.log)"
+ },
+ "coordinator_terms": [
+  {
+   "ended": "2026-11-30T12:40-08:00",
+   "pid": 894514,
+   "released": "owner, 2026-11-30 ~12:55: 'previous coordinator has been deleted'; process 894514 stopped (SIGTERM) by term 2 at the owner's 'stop it', ~12:58",
+   "session_name": "cainslie-93",
+   "socket": "uds:/run/user/105826/cc-socks/894514.sock",
+   "started": "2026-11-29T13:27:42-08:00",
+   "term": 1,
+   "tmux": "bso-resume:0.0"
+  },
+  {
+   "ended": "2026-11-30T21:45-08:00",
+   "pid": 1946880,
+   "released": "2026-12-01 ~12:25 by term 3 (lean coordinator): term 2 ended at the pause (lean/HANDOFF_2026-11-30_pause.md, ~21:45); pid 1946880 not running at the restart",
+   "session_name": "bs_optimizer swarm coordinator handoff",
+   "since": "2026-11-30T12:40-08:00",
+   "socket": "uds:/run/user/105826/cc-socks/1946880.sock",
+   "started": "2026-11-30T12:38:25-08:00",
+   "term": 2,
+   "tmux": "nersc-remote:0.0"
+  },
+  {
+   "expert_session": "a547c49c-b6ca-4f55-92fc-2143690a7814",
+   "pid": 60575,
+   "released": null,
+   "session_name": "lean coordinator (Remote Control session started by the owner on login05; not tmux bso-coord; no LEAN_SESSION_ID file)",
+   "since": "2026-12-01T12:22-08:00",
+   "socket": "uds:/run/user/105826/cc-socks/60575.sock",
+   "started": "2026-12-01T12:22-08:00",
+   "term": 3,
+   "tmux": null
+  }
+ ],
  "frame_files": [
   "best_step/BEST_STEP.md",
   "bs_optimizer/CHARTER.md",
@@ -8,256 +50,233 @@
   "bs_optimizer/WORKER_GUIDE.md",
   "bs_optimizer/theory/THEORY.md"
  ],
- "coordinator_terms": [
+ "retired": [
   {
-   "term": 1,
-   "socket": "uds:/run/user/105826/cc-socks/894514.sock",
-   "pid": 894514,
-   "tmux": "bso-resume:0.0",
-   "session_name": "cainslie-93",
-   "started": "2026-11-29T13:27:42-08:00",
-   "ended": "2026-11-30T12:40-08:00",
-   "released": "owner, 2026-11-30 ~12:55: 'previous coordinator has been deleted'; process 894514 stopped (SIGTERM) by term 2 at the owner's 'stop it', ~12:58"
+   "reason": "in-session agent of the term-1 coordinator; replaced by closed_admin:cm",
+   "retired": "2026-11-30T12:40-08:00",
+   "signer": "closed_admin:c4"
   },
   {
-   "term": 2,
-   "socket": "uds:/run/user/105826/cc-socks/1946880.sock",
-   "pid": 1946880,
-   "tmux": "nersc-remote:0.0",
-   "session_name": "bs_optimizer swarm coordinator handoff",
-   "started": "2026-11-30T12:38:25-08:00",
-   "since": "2026-11-30T12:40-08:00",
-   "released": "2026-12-01 ~12:25 by term 3 (lean coordinator): term 2 ended at the pause (lean/HANDOFF_2026-11-30_pause.md, ~21:45); pid 1946880 not running at the restart",
-   "ended": "2026-11-30T21:45-08:00"
+   "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm",
+   "retired": "2026-11-30T12:40-08:00",
+   "signer": "theory_admin:t6"
   },
   {
-   "term": 3,
-   "socket": "uds:/run/user/105826/cc-socks/60575.sock",
-   "pid": 60575,
-   "tmux": null,
-   "session_name": "lean coordinator (Remote Control session started by the owner on login05; not tmux bso-coord; no LEAN_SESSION_ID file)",
-   "started": "2026-12-01T12:22-08:00",
-   "since": "2026-12-01T12:22-08:00",
-   "released": null,
-   "expert_session": "a547c49c-b6ca-4f55-92fc-2143690a7814"
+   "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm",
+   "retired": "2026-11-30T12:40-08:00",
+   "signer": "theory_admin:t7"
+  },
+  {
+   "reason": "in-session agent of the term-1 coordinator; replaced by knowledge_admin:km",
+   "retired": "2026-11-30T12:40-08:00",
+   "signer": "knowledge_admin:k5"
+  },
+  {
+   "reason": "in-session agent of the term-1 coordinator; replaced by active_admin:am",
+   "retired": "2026-11-30T12:40-08:00",
+   "signer": "active_admin:a4"
+  },
+  {
+   "reason": "in-session agent of the term-1 coordinator; replaced by code_auditor:cam",
+   "retired": "2026-11-30T12:40-08:00",
+   "signer": "code_auditor:code3"
+  },
+  {
+   "reason": "context limit; replaced by active_admin:am2 (owner-approved restart, coordinator-started)",
+   "retired": "2026-11-30T14:00-08:00",
+   "signer": "active_admin:am"
+  },
+  {
+   "reason": "context limit; replaced by knowledge_admin:km2 (owner-approved restart, coordinator-started)",
+   "retired": "2026-11-30T14:00-08:00",
+   "signer": "knowledge_admin:km"
+  },
+  {
+   "reason": "replaced by theory_admin:tm3 after its calibration (owner-approved restart arrangement)",
+   "retired": "2026-11-30T15:10-08:00",
+   "signer": "theory_admin:tm"
+  },
+  {
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 tm3 line, PASS)",
+   "pid": 1200703,
+   "retired": "2026-11-30 ~17:20, replaced at its context limit; stops once its in-flight forks are committed",
+   "rules_at": "b68d9c3",
+   "session_name": "THEORY administrator tm3",
+   "signer": "theory_admin:tm3",
+   "socket": "uds:/run/user/105826/cc-socks/1200703.sock",
+   "started": "2026-11-30T14:58-08:00",
+   "tmux": "tm3:0.0"
+  },
+  {
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 active_admin:am2 line, PC1-PC12 blind, PASS 12/12)",
+   "pid": 13880,
+   "retired": "2026-11-30 ~17:20, replaced at its context limit; stops once its in-flight forks are committed",
+   "rules_at": "1a605cf",
+   "session_name": "ACTIVE administrator am2",
+   "signer": "active_admin:am2",
+   "socket": "uds:/run/user/105826/cc-socks/13880.sock",
+   "started": "2026-11-30T13:49-08:00",
+   "tmux": "am2:0.0"
+  },
+  {
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 tm4 line + coordinator settlement, PASS)",
+   "pid": 446514,
+   "retired": "2026-11-30 ~17:45, replaced at its context limit; stops once its in-flight forks are committed",
+   "rules_at": "1708912",
+   "session_name": "THEORY administrator tm4",
+   "signer": "theory_admin:tm4",
+   "socket": "uds:/run/user/105826/cc-socks/446514.sock",
+   "started": "2026-11-30T16:05-08:00",
+   "tmux": "tm4:0.0"
+  },
+  {
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 knowledge_admin:km2 line, PC1-PC12 blind, PASS 12/12)",
+   "pid": 13869,
+   "retired": "2026-11-30 ~17:45, replaced at its context limit; stops once its in-flight forks are committed",
+   "rules_at": "1a605cf",
+   "session_name": "KNOWLEDGE administrator km2",
+   "signer": "knowledge_admin:km2",
+   "socket": "uds:/run/user/105826/cc-socks/13869.sock",
+   "started": "2026-11-30T13:49-08:00",
+   "tmux": "km2:0.0"
+  },
+  {
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 am3 line + coordinator settlement, PASS)",
+   "pid": 1205759,
+   "retired": "2026-11-30 ~18:20, replaced at its context limit; stops once its in-flight forks are committed",
+   "rules_at": "1708912",
+   "session_name": "ACTIVE administrator am3",
+   "signer": "active_admin:am3",
+   "socket": "uds:/run/user/105826/cc-socks/1205759.sock",
+   "started": "2026-11-30T16:30-08:00",
+   "tmux": "am3:0.0"
+  },
+  {
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 tmB line, PASS)",
+   "pid": 1868335,
+   "retired": "2026-11-30 ~20:00, owner: one theory admin; signatures stay valid",
+   "rules_at": "7d8eaea",
+   "scope": "theory row of tasks whose AUTHOR is a theory instance (owner: an author never signs its own task)",
+   "session_name": "THEORY administrator tmB",
+   "signer": "theory_admin:tmb",
+   "socket": "uds:/run/user/105826/cc-socks/1868335.sock",
+   "started": "2026-11-30T18:25-08:00",
+   "tmux": "tmB:0.0"
+  }
+ ],
+ "retired_experts": [
+  {
+   "replaced_by": "c46a980f-4ffc-4c66-86ef-5936314786b2",
+   "retired": "2026-12-13T21:00:45",
+   "role": "code",
+   "session": "f02b1e45-171c-4955-9581-3efc9b606db0"
+  }
+ ],
+ "retired_sessions": [
+  {
+   "pid": 1205759,
+   "retired": "2026-11-30 ~18:20 (signer retired); session still running at the 2026-12-01 restart, stopped by SIGTERM ~12:26 by the lean coordinator at the owner's instruction",
+   "signer": "active_admin:am3",
+   "socket": "uds:/run/user/105826/cc-socks/1205759.sock",
+   "tmux": "am3:0.0"
+  },
+  {
+   "pid": 1954958,
+   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); stopped by SIGTERM ~12:26 2026-12-01 by the lean coordinator (owner: \"any old swam agents should be deleted before you make more\"); the signer id continues in the lean administrator, so its signatures stay valid",
+   "retired": "2026-12-01T12:26-08:00",
+   "session_name": "THEORY administrator tm5",
+   "signer": "theory_admin:tm5",
+   "socket": "uds:/run/user/105826/cc-socks/1954958.sock",
+   "started": "2026-11-30T17:25-08:00",
+   "tmux": "tm5:0.0"
+  },
+  {
+   "pid": 529322,
+   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); not running at the 2026-12-01 restart (stopped with the pause, 2026-11-30 ~21:45); the signer id continues in the lean administrator, so its signatures stay valid",
+   "retired": "2026-12-01T12:26-08:00",
+   "session_name": "CLOSED administrator prompt execution",
+   "signer": "closed_admin:cm",
+   "socket": "uds:/run/user/105826/cc-socks/529322.sock",
+   "started": "2026-11-30T12:25:10-08:00",
+   "tmux": "nersc-remote:0.0"
+  },
+  {
+   "pid": 1693877,
+   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); stopped by SIGTERM ~12:26 2026-12-01 by the lean coordinator (owner: \"any old swam agents should be deleted before you make more\"); the signer id continues in the lean administrator, so its signatures stay valid",
+   "retired": "2026-12-01T12:26-08:00",
+   "session_name": "KNOWLEDGE administrator km3",
+   "signer": "knowledge_admin:km3",
+   "socket": "uds:/run/user/105826/cc-socks/1693877.sock",
+   "started": "2026-11-30T17:20-08:00",
+   "tmux": "km3:0.0"
+  },
+  {
+   "pid": 913615,
+   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); stopped by SIGTERM ~12:26 2026-12-01 by the lean coordinator (owner: \"any old swam agents should be deleted before you make more\"); the signer id continues in the lean administrator, so its signatures stay valid",
+   "retired": "2026-12-01T12:26-08:00",
+   "session_name": "ACTIVE administrator am4",
+   "signer": "active_admin:am4",
+   "socket": "uds:/run/user/105826/cc-socks/913615.sock",
+   "started": "2026-11-30T18:12-08:00",
+   "tmux": "am4:0.0"
+  },
+  {
+   "pid": 561669,
+   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); not running at the 2026-12-01 restart (stopped with the pause, 2026-11-30 ~21:45); the signer id continues in the lean administrator, so its signatures stay valid",
+   "retired": "2026-12-01T12:26-08:00",
+   "session_name": "Code auditor administrator session",
+   "signer": "code_auditor:cam",
+   "socket": "uds:/run/user/105826/cc-socks/561669.sock",
+   "started": "2026-11-30T12:25:27-08:00",
+   "tmux": "nersc-remote:0.0"
   }
  ],
  "roles": {
-  "theory": {
-   "calibrated": "audit_calibration/LOG.md (2026-11-30 tm5 line, script + review, PASS)",
-   "rules_at": "66e622a",
-   "expert_session": "76634f35-29c3-474d-bb8e-604bfea0230f",
-   "expert_status": "PASS with review (theory2)",
-   "model": "claude-sonnet-5-5"
+  "active": {
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 am4 line, short set, PASS)",
+   "expert_session": "ac2e27c0-1c17-4b5a-88d2-e69093297c0f",
+   "expert_status": "PASS 14/14 with review",
+   "model": "claude-sonnet-5-5",
+   "rules_at": "66e622a"
   },
   "closed": {
    "calibrated": "audit_calibration/LOG.md line 52 (PC1-PC12 blind, PASS)",
-   "rules_at": "66e622a",
    "expert_session": "ff0ae100-1c03-4aa9-b16b-4d76be39d286",
    "expert_status": "PASS 12/12 (LOG 2026-11-30)",
-   "model": "claude-sonnet-5-5"
+   "model": "claude-sonnet-5-5",
+   "rules_at": "66e622a"
+  },
+  "code": {
+   "calib_score": "18/19",
+   "calibrated": "audit_calibration/LOG.md line 54 (PC1-PC12 blind, PASS); that line names the id 'code_auditor:cm', a slip for cam (AUDITORS.json and HANDOFF.md say cam; cm is the closed administrator) - correction appended to LOG.md 2026-11-30",
+   "context_tokens": 81148,
+   "expert_session": "c46a980f-4ffc-4c66-86ef-5936314786b2",
+   "expert_status": "PASS 18/19 (make-expert, 2026-12-13)",
+   "made": "2026-12-13T21:00:45",
+   "model": "claude-sonnet-5-5",
+   "rule_md5s": {
+    "bs_optimizer/compact/AUDIT_RUBRIC.compact.md": "55e0f94a8e529ae457eaa5c15bcc9e06",
+    "bs_optimizer/compact/CHARTER.compact.md": "39f7b0ca3fd1a17a6e1da78ae9e51125",
+    "bs_optimizer/compact/SWARM_SETUP.compact.md": "af3804dee91f0e2858ac89cc6448107d",
+    "bs_optimizer/compact/WORKER_GUIDE.compact.md": "4bff6410261be8d43344d98e3e8265c7",
+    "bs_optimizer/node/FORMAT.md": "b79e4204fa9fa5d99f8731bc87847210",
+    "bs_optimizer/node/FORMAT_DEBT.md": "7715470ea65163d164cc555af45aa33e"
+   },
+   "rules_at": "66e622a"
   },
   "knowledge": {
    "calibrated": "audit_calibration/LOG.md (2026-11-30 km3 line, script + review, PASS)",
-   "rules_at": "c3f9577",
    "expert_session": "fa37d919-38f1-4ec3-9369-d95dac828d51",
    "expert_status": "PASS (knowledge2, session fa37d919-38f1-4ec3-9369-d95dac828d51; owner ruling 2026-12-01 on PS11, option (b): \"b\" - a FLAG that holds the commit counts; audit_calibration/LOG.md 2026-12-01 line)",
-   "model": "claude-sonnet-5-5"
+   "model": "claude-sonnet-5-5",
+   "rules_at": "c3f9577"
   },
-  "active": {
-   "calibrated": "audit_calibration/LOG.md (2026-11-30 am4 line, short set, PASS)",
-   "rules_at": "66e622a",
-   "expert_session": "ac2e27c0-1c17-4b5a-88d2-e69093297c0f",
-   "expert_status": "PASS 14/14 with review",
-   "model": "claude-sonnet-5-5"
-  },
-  "code": {
-   "calibrated": "audit_calibration/LOG.md line 54 (PC1-PC12 blind, PASS); that line names the id 'code_auditor:cm', a slip for cam (AUDITORS.json and HANDOFF.md say cam; cm is the closed administrator) - correction appended to LOG.md 2026-11-30",
-   "rules_at": "66e622a",
-   "expert_session": "f02b1e45-171c-4955-9581-3efc9b606db0",
-   "expert_status": "PASS 17/17",
-   "model": "claude-sonnet-5-5"
+  "theory": {
+   "calibrated": "audit_calibration/LOG.md (2026-11-30 tm5 line, script + review, PASS)",
+   "expert_session": "76634f35-29c3-474d-bb8e-604bfea0230f",
+   "expert_status": "PASS with review (theory2)",
+   "model": "claude-sonnet-5-5",
+   "rules_at": "66e622a"
   }
- },
- "retired": [
-  {
-   "signer": "closed_admin:c4",
-   "retired": "2026-11-30T12:40-08:00",
-   "reason": "in-session agent of the term-1 coordinator; replaced by closed_admin:cm"
-  },
-  {
-   "signer": "theory_admin:t6",
-   "retired": "2026-11-30T12:40-08:00",
-   "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm"
-  },
-  {
-   "signer": "theory_admin:t7",
-   "retired": "2026-11-30T12:40-08:00",
-   "reason": "in-session agent of the term-1 coordinator; replaced by theory_admin:tm"
-  },
-  {
-   "signer": "knowledge_admin:k5",
-   "retired": "2026-11-30T12:40-08:00",
-   "reason": "in-session agent of the term-1 coordinator; replaced by knowledge_admin:km"
-  },
-  {
-   "signer": "active_admin:a4",
-   "retired": "2026-11-30T12:40-08:00",
-   "reason": "in-session agent of the term-1 coordinator; replaced by active_admin:am"
-  },
-  {
-   "signer": "code_auditor:code3",
-   "retired": "2026-11-30T12:40-08:00",
-   "reason": "in-session agent of the term-1 coordinator; replaced by code_auditor:cam"
-  },
-  {
-   "signer": "active_admin:am",
-   "retired": "2026-11-30T14:00-08:00",
-   "reason": "context limit; replaced by active_admin:am2 (owner-approved restart, coordinator-started)"
-  },
-  {
-   "signer": "knowledge_admin:km",
-   "retired": "2026-11-30T14:00-08:00",
-   "reason": "context limit; replaced by knowledge_admin:km2 (owner-approved restart, coordinator-started)"
-  },
-  {
-   "signer": "theory_admin:tm",
-   "retired": "2026-11-30T15:10-08:00",
-   "reason": "replaced by theory_admin:tm3 after its calibration (owner-approved restart arrangement)"
-  },
-  {
-   "signer": "theory_admin:tm3",
-   "socket": "uds:/run/user/105826/cc-socks/1200703.sock",
-   "pid": 1200703,
-   "tmux": "tm3:0.0",
-   "session_name": "THEORY administrator tm3",
-   "started": "2026-11-30T14:58-08:00",
-   "calibrated": "audit_calibration/LOG.md (2026-11-30 tm3 line, PASS)",
-   "rules_at": "b68d9c3",
-   "retired": "2026-11-30 ~17:20, replaced at its context limit; stops once its in-flight forks are committed"
-  },
-  {
-   "signer": "active_admin:am2",
-   "socket": "uds:/run/user/105826/cc-socks/13880.sock",
-   "pid": 13880,
-   "tmux": "am2:0.0",
-   "session_name": "ACTIVE administrator am2",
-   "started": "2026-11-30T13:49-08:00",
-   "calibrated": "audit_calibration/LOG.md (2026-11-30 active_admin:am2 line, PC1-PC12 blind, PASS 12/12)",
-   "rules_at": "1a605cf",
-   "retired": "2026-11-30 ~17:20, replaced at its context limit; stops once its in-flight forks are committed"
-  },
-  {
-   "signer": "theory_admin:tm4",
-   "socket": "uds:/run/user/105826/cc-socks/446514.sock",
-   "pid": 446514,
-   "tmux": "tm4:0.0",
-   "session_name": "THEORY administrator tm4",
-   "started": "2026-11-30T16:05-08:00",
-   "calibrated": "audit_calibration/LOG.md (2026-11-30 tm4 line + coordinator settlement, PASS)",
-   "rules_at": "1708912",
-   "retired": "2026-11-30 ~17:45, replaced at its context limit; stops once its in-flight forks are committed"
-  },
-  {
-   "signer": "knowledge_admin:km2",
-   "socket": "uds:/run/user/105826/cc-socks/13869.sock",
-   "pid": 13869,
-   "tmux": "km2:0.0",
-   "session_name": "KNOWLEDGE administrator km2",
-   "started": "2026-11-30T13:49-08:00",
-   "calibrated": "audit_calibration/LOG.md (2026-11-30 knowledge_admin:km2 line, PC1-PC12 blind, PASS 12/12)",
-   "rules_at": "1a605cf",
-   "retired": "2026-11-30 ~17:45, replaced at its context limit; stops once its in-flight forks are committed"
-  },
-  {
-   "signer": "active_admin:am3",
-   "socket": "uds:/run/user/105826/cc-socks/1205759.sock",
-   "pid": 1205759,
-   "tmux": "am3:0.0",
-   "session_name": "ACTIVE administrator am3",
-   "started": "2026-11-30T16:30-08:00",
-   "calibrated": "audit_calibration/LOG.md (2026-11-30 am3 line + coordinator settlement, PASS)",
-   "rules_at": "1708912",
-   "retired": "2026-11-30 ~18:20, replaced at its context limit; stops once its in-flight forks are committed"
-  },
-  {
-   "signer": "theory_admin:tmb",
-   "socket": "uds:/run/user/105826/cc-socks/1868335.sock",
-   "pid": 1868335,
-   "tmux": "tmB:0.0",
-   "session_name": "THEORY administrator tmB",
-   "started": "2026-11-30T18:25-08:00",
-   "calibrated": "audit_calibration/LOG.md (2026-11-30 tmB line, PASS)",
-   "rules_at": "7d8eaea",
-   "scope": "theory row of tasks whose AUTHOR is a theory instance (owner: an author never signs its own task)",
-   "retired": "2026-11-30 ~20:00, owner: one theory admin; signatures stay valid"
-  }
- ],
- "coordinator_expert": {
-  "session": "a547c49c-b6ca-4f55-92fc-2143690a7814",
-  "status": "PASS with review (audit_calibration/LOG.md 2026-11-30)",
-  "held": "$SCRATCH/hn_logs/held/admins/coordinator_lean",
-  "updates": "UPDATE 1 at 66e622a (2026-12-01, held/admins/coordinator_lean/UPDATES.log)"
- },
- "retired_sessions": [
-  {
-   "signer": "active_admin:am3",
-   "socket": "uds:/run/user/105826/cc-socks/1205759.sock",
-   "pid": 1205759,
-   "tmux": "am3:0.0",
-   "retired": "2026-11-30 ~18:20 (signer retired); session still running at the 2026-12-01 restart, stopped by SIGTERM ~12:26 by the lean coordinator at the owner's instruction"
-  },
-  {
-   "signer": "theory_admin:tm5",
-   "socket": "uds:/run/user/105826/cc-socks/1954958.sock",
-   "pid": 1954958,
-   "tmux": "tm5:0.0",
-   "session_name": "THEORY administrator tm5",
-   "started": "2026-11-30T17:25-08:00",
-   "retired": "2026-12-01T12:26-08:00",
-   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); stopped by SIGTERM ~12:26 2026-12-01 by the lean coordinator (owner: \"any old swam agents should be deleted before you make more\"); the signer id continues in the lean administrator, so its signatures stay valid"
-  },
-  {
-   "signer": "closed_admin:cm",
-   "socket": "uds:/run/user/105826/cc-socks/529322.sock",
-   "pid": 529322,
-   "tmux": "nersc-remote:0.0",
-   "session_name": "CLOSED administrator prompt execution",
-   "started": "2026-11-30T12:25:10-08:00",
-   "retired": "2026-12-01T12:26-08:00",
-   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); not running at the 2026-12-01 restart (stopped with the pause, 2026-11-30 ~21:45); the signer id continues in the lean administrator, so its signatures stay valid"
-  },
-  {
-   "signer": "knowledge_admin:km3",
-   "socket": "uds:/run/user/105826/cc-socks/1693877.sock",
-   "pid": 1693877,
-   "tmux": "km3:0.0",
-   "session_name": "KNOWLEDGE administrator km3",
-   "started": "2026-11-30T17:20-08:00",
-   "retired": "2026-12-01T12:26-08:00",
-   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); stopped by SIGTERM ~12:26 2026-12-01 by the lean coordinator (owner: \"any old swam agents should be deleted before you make more\"); the signer id continues in the lean administrator, so its signatures stay valid"
-  },
-  {
-   "signer": "active_admin:am4",
-   "socket": "uds:/run/user/105826/cc-socks/913615.sock",
-   "pid": 913615,
-   "tmux": "am4:0.0",
-   "session_name": "ACTIVE administrator am4",
-   "started": "2026-11-30T18:12-08:00",
-   "retired": "2026-12-01T12:26-08:00",
-   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); stopped by SIGTERM ~12:26 2026-12-01 by the lean coordinator (owner: \"any old swam agents should be deleted before you make more\"); the signer id continues in the lean administrator, so its signatures stay valid"
-  },
-  {
-   "signer": "code_auditor:cam",
-   "socket": "uds:/run/user/105826/cc-socks/561669.sock",
-   "pid": 561669,
-   "tmux": "nersc-remote:0.0",
-   "session_name": "Code auditor administrator session",
-   "started": "2026-11-30T12:25:27-08:00",
-   "retired": "2026-12-01T12:26-08:00",
-   "reason": "old administrator session of this role (handoff list, lean/HANDOFF_2026-11-30_pause.md); not running at the 2026-12-01 restart (stopped with the pause, 2026-11-30 ~21:45); the signer id continues in the lean administrator, so its signatures stay valid"
-  }
- ],
- "_rules_retired_sessions": "Old SESSIONS (processes) whose signer id continues in a newer session of the same role are listed in retired_sessions, keyed by pid/socket; retired SIGNER ids stay in 'retired'. Added 2026-12-01 at the lean restart (term 3).",
- "_rules_cutover": "M5 (owner prompt 13): roles are experts + dispatcher queues; lean administrator fields removed"
+ }
 }
