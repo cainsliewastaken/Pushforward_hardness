@@ -1,0 +1,31 @@
+{
+ "task": "Tb.m1",
+ "contract_md5": "f5efcc2fcdc291a213f52ce98cf5a8a6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:57",
+   "problem": "The row label G+ at true residual <= 0.1 does not bound the distance of the 250-iteration iterate from G+ on an ill-conditioned block; cite such a row as a statement about that iterate, with its residual.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:30",
+   "problem": "The projector stays at 6 alternating rounds; DF66 found 6 rounds short of the limit by up to 1.09e-2 (3.7e-3 on Muon's blend, CE), which the removed share does not show. Print the change under one more application beside the share.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:57",
+   "problem": "'operator must change' rests on K10 alone: it says the exact gradient under the step's operator does not recover half, not that no other input to that operator could.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_Tb.m1.md:61",
+   "problem": "The prediction basis still cites F20's corner c as an exact-operator reading, though F20 says c is not a G+ solve and is not to be cited as an operator effect.",
+   "must": false
+  }
+ ],
+ "job": "20261214-040734_Tb.m1_audit_d2f8",
+ "head": "56bc440",
+ "time": "2026-12-14T04:10:38",
+ "role": "theory"
+}
