@@ -1,0 +1,9 @@
+{
+ "run": "a4_ends",
+ "not_scorable": "refused before any arm ran: exit=3, 'ABORT: smoke has not passed (/pscratch/sd/c/cainslie/hn_logs/bso_A4/smoke/provenance.txt)' ($SCRATCH/hn_logs/node/a4_ends.log:5); nothing was measured, and P1 and P2 stand unchanged for a rerun after a4_smoke passes",
+ "predictions": [],
+ "job": "20261214-030719_A4_score_judgement_692a",
+ "head": "8524404",
+ "time": "2026-12-14T03:11:08",
+ "task": "A4"
+}
