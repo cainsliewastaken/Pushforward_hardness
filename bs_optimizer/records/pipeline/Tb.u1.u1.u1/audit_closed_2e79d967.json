@@ -1,0 +1,31 @@
+{
+ "task": "Tb.u1.u1.u1",
+ "contract_md5": "2e79d96791c04f332a4479d6b5a579c2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:66",
+   "problem": "Wording: 'Tried before' omits Tb.u5 (Proposition 5.12b), which already records the level and fall as not derived and holds trigger T1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:32",
+   "problem": "Wording: the tabled A and C are fitted from the decrease and the level (A=2D/level, C=2D/level^2), not the -g.w and w^T H w of line 27; head them as fitted.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:60",
+   "problem": "Wording: the theory merge should also put the revive triggers T1, T2 and the 'neither' decision in the Proposition 5.12b bullet, not only send the tables to knowledge.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u1.u1.u1.md:32",
+   "problem": "Wording: the tables omit usable bands; at rate 0.01 from steps 405-485 to 505-585 the level falls 1.38 with fitted slope flat (1.04) and curvature up 1.24. 'Neither' still holds; the knowledge record should carry this comparison.",
+   "must": false
+  }
+ ],
+ "job": "20261214-051047_Tb.u1.u1.u1_audit_3724",
+ "head": "79b225cb",
+ "time": "2026-12-14T05:18:35",
+ "role": "closed"
+}
