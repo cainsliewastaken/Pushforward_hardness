@@ -1,0 +1,71 @@
+{
+ "task": "BGKSTEP.u2",
+ "contract": "bs_optimizer/theory/inbox/BGKSTEP.u2.md",
+ "decision": {
+  "next": "Whether the diagonal order-1 transport goes to theory as the per-step cause of A1's prior shrink: not from this item (no memory change, no theory task now); the planned alpha_F reads give the sign",
+  "precision": "sign of gbar_F . G~+ m- at A1's saved states at 2 SE",
+  "effort": "small",
+  "effort_why": "reading of saved states only; no run of its own",
+  "at": 12
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 18,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:138",
+    "bs_optimizer/theory/THEORY.md:259",
+    "bs_optimizer/theory/THEORY.md:268",
+    "bs_optimizer/theory/THEORY.md:9"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 19,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF88.md:27",
+    "bs_optimizer/knowledge/facts/DF88.md:33",
+    "bs_optimizer/knowledge/SUMMARY.md:86"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 20,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_BGKSTEP/bgkstep_mse_a12/out",
+ "wording_only": false,
+ "answers": [
+  {
+   "finding": "active.1",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:24"
+  },
+  {
+   "finding": "active.2",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:56"
+  },
+  {
+   "finding": "active.3",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:57"
+  },
+  {
+   "finding": "closed.1",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:23"
+  },
+  {
+   "finding": "closed.2",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:63"
+  },
+  {
+   "finding": "knowledge.1",
+   "fixed": "bs_optimizer/theory/inbox/BGKSTEP.u2.md:27"
+  }
+ ],
+ "job": "20261214-071157_BGKSTEP.u2_revise_a408",
+ "head": "afe51c1a",
+ "time": "2026-12-14T10:25:48",
+ "role": "theory"
+}
