@@ -1,0 +1,9 @@
+{
+ "item": "q1r1_s7_gpu:P5",
+ "decision": "keep_closed",
+ "reason": "P5 (the MSE information/operator split, an owner hold, not a research closure) is already carried by q1.r1. DF99 (seed 7, 10 of 10 states, 1 seed, preliminary) leaves corner c unsolved at 10 of 10 states, so information and operator are still not split and no further condition of the hold is met. The open parts are carried by q1.r1 and follow-ups u1.u1.u1, u2.u2, u2.u2.u1 and u2.u3, so a task from P5 would duplicate them. Reasoning: bs_optimizer/closed/inbox/q1r1-s7-gpu_P5.md",
+ "job": "20261214-112359_NONE_closed_review_9e7f",
+ "head": "0f59e99f",
+ "time": "2026-12-14T11:26:50",
+ "task": "NONE"
+}
