@@ -1,0 +1,31 @@
+{
+ "task": "D4.m1",
+ "contract_md5": "0bdc6b48c66301b1cee3cf7509af8acd",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:18",
+   "problem": "R-H0b answer is wrong: 'No run has the two-gain or reading-only step' is false for the reading-only step. F8 column soapP_b ran SOAP's preconditioner on the batch gradient at published SOAP's CE states 50-500 (1.9, 14.8, 5.1, 4.0 times SOAP's decrease; rate 0.02, one draw, line optimum). DF1/DF2's g = 1 cell is the reading alone at OH1 v4 states (J(1) below J(0.1) at all five). Cite both with what they lack against A5 (per-tensor gains, fixed c*, paired SE), use them in P2's basis, and cite BGKSTEP rev 1's planned free-sign reading beside BGPRIOR.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:70",
+   "problem": "P3's basis is numerically false: '(1 - g)/g >= 1.3 at A3's one-block gains'. results.json g5W_cstar_oneblock = 0.4277, 0.7422, 0.5166 at k = 300, 500, 550 gives 1.34, 0.35, 0.94. At k = 500 the forced a = 1 value lies inside the held range [-0.5, 0.5], so a hit there does not separate a = g from a = 1. Correct the numbers and narrow the range or state where P3 cannot tell the two apart.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:38",
+   "problem": "Saved-data table names results.json and the log but not the code; add DF63's d4_onestep.py md5 29675253, HEAD 8a2d696 to 4b9993e, and log md5 3a4f56ef.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/D4.m1.md:48",
+   "problem": "'orders A2, A3 as the real loss does at 4/4' is a sign statement; at k = 150 the real A3 - A2 (-0.00097, SE 0.0006) is within 2 SE (DF63).",
+   "must": false
+  }
+ ],
+ "job": "20261214-014123_D4.m1_audit_1763",
+ "head": "63df062",
+ "time": "2026-12-14T01:43:38",
+ "role": "knowledge"
+}
