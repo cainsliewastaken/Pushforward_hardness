@@ -1,0 +1,18 @@
+{
+ "task": "LSORD.u3",
+ "dir": "held/LSORD.u3/code_r01/",
+ "install": [
+  {
+   "file": "lsord_onestep.py",
+   "to": "bs_optimizer/bench/lsord_onestep.py"
+  },
+  {
+   "file": "run_lsord.sh",
+   "to": "bs_optimizer/bench/run_lsord.sh"
+  }
+ ],
+ "job": "20261214-063854_LSORD.u3_code_208a",
+ "head": "197422d4",
+ "time": "2026-12-14T06:43:05",
+ "role": "code"
+}
