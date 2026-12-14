@@ -1,0 +1,31 @@
+{
+ "task": "D4",
+ "contract_md5": "678a98daf381c894bacf5b4fd480e9d6",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:14",
+   "problem": "W14: S5COMMON rev 1.4's planned readout (s5c_readout13_ce_s5) of the D4-A1 and D4-A3 decreases at the same CE states and scoring seed is not named. Its arms differ (uncorrected targets, no A3 - A2 at corrected gains), so D4 is not a repeat; name it and state the difference.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:13",
+   "problem": "W15: cite facts DF20 (saved states) and DF21 (k=150 readings) by id; DF22 and DF23 are a related loss-weighted gain target on MSE (stand-in).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:6",
+   "problem": "W16: the stage-2 hold waits for BESTGAIN's report, which has since come (DF1, DF2; cause re-routed in DF29, DF32). Restate or drop the hold text.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1430_active-admin-am4_D4-5W-gain-on-SOAP-rev2.7.md:44",
+   "problem": "W17 (for the active and code rows): the run spec gives d4_onestep_ce_r26 35 min, while line 33 expects about 20-35 min on a shared GPU and names a 60-min timeout.",
+   "must": false
+  }
+ ],
+ "job": "20261213-232335_D4_audit_5a52",
+ "head": "afd90ff",
+ "time": "2026-12-14T00:25:08",
+ "role": "knowledge"
+}
