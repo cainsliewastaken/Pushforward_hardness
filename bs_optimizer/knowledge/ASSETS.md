@@ -266,6 +266,8 @@ Rows: one per product (or per group from one run label) that a contract will mak
 | `$SCRATCH/hn_logs/bso_A4/step/` | per-switch per-step readings along replayed published SOAP: step difference, cosine, paired ΔL_F contrast with SE, v rotated against permuted at each refresh | the three cells, seeds 5–7; calls 1 (switch a), 2, 3, 5, 11, 12, 21, 22, …, 151, 152 | a4_step | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 3, md5 99d6c46e) |
 | `$SCRATCH/hn_logs/bso_A4/switch/` | published + one switch and variant − one switch, one json per arm, and the share table | the three cells, seeds 5–7, 600 steps; stall runs published + x at MSE (seed 6, 0.03), (seed 7, 0.025), (seed 5, 0.05) | a4_switch | planned: `2026-12-14_0043_propose-next_active.md` (A4 rev 3, md5 99d6c46e) |
 
+Not a product: the folder of the killed first `a4_smoke` launch was renamed from `$SCRATCH/hn_logs/bso_A4/smoke` to `$SCRATCH/hn_logs/bso_A4/smoke_killed_0232`, contents unchanged (job 20261214-044756_A4_followup_17c6). Older notes that name `bso_A4/smoke` mean this folder; a `bso_A4/smoke` made by a later launch holds different files.
+
 ## Made, no fact yet
 
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
