@@ -1,0 +1,30 @@
+{
+ "range": "4954f7683c0a..a495bd13b12a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/bench/run_cr56.sh:42",
+   "problem": "The killed cr56_trace (signal 15) left bso_CR56_r1/trace_wrap and an empty trace_ce/a1, so the same signed RUN line is refused until that partial output is moved aside. The refusal itself is as designed.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/bgpu1_read.py:207",
+   "problem": "makedirs precedes a later md5 refusal (also cr56_trace.py:72). The wrappers pin those files first, so only a direct call can leave an empty folder.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/cr56_read.py:305",
+   "problem": "C-R6 prints 'contributes' when alpha_full is resolved positive on A but not on a half of A, a case the contract does not settle. All values are saved.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/bench/run_bgpu1.sh:70",
+   "problem": "Asks for 4096 MiB free GPU memory against the contract record's mem_mib of 4000.",
+   "must": false
+  }
+ ],
+ "job": "20261214-071433_NONE_bench_review_a71b",
+ "head": "a495bd13",
+ "time": "2026-12-14T10:26:01",
+ "task": "NONE"
+}
