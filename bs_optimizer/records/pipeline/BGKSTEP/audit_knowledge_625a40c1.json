@@ -1,0 +1,22 @@
+{
+ "task": "BGKSTEP",
+ "contract_md5": "625a40c1f654fcacd4c25d5a29de418f",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:178",
+   "problem": "R-H0b: the claim that no within-state reading at the arms' own states between t=10 and 100 exists beyond msegap_B's is false, and existing and planned products are not reused or distinguished. DF1 has J(\u011d), J(0.1), J(1) and the \u011d-minus-0.1 contrast at CE arm-1 (= A2) states k=60 and 100 on the same F and batches; DF2 has them at MSE arm-1 state k=100; the states are saved. BGPRIOR rev 5 (not yet run) plans grid and alignment readings at CE arm-1 and arm-2 states k=60, 100 and MSE arm-1 k=100, and a conditional MSE arm-2 replay to k=100 that is BGKSTEP's A1. Fix: cite DF1, DF2 and the saved states; name the shared points and which run makes each, reusing it or stating what differs; use the existing grid numbers as a check where state, batches and F coincide. No arm changes.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1320_active-admin-am4_BGKSTEP-rev2.md:202",
+   "problem": "Wording (R-H12): reused numbers cite line ranges and file paths, not fact ids or run commits; cite DF1, DF2, DF24, DF26, DF35, DF39, DF42.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261213-232335_BGKSTEP_audit_0fbc",
+ "head": "afd90ff",
+ "time": "2026-12-13T23:30:26",
+ "role": "knowledge"
+}
