@@ -1,0 +1,31 @@
+{
+ "task": "RUN.u1",
+ "contract_md5": "241859ed648fc78f09791ac84d4971cd",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.md:55",
+   "problem": "AGREE compares the sign of the large set's correction S_F at the batch's eta_1, not F's own eta_2F - eta_1F; the fact should word reading (A) that way, label it conditional on the 0.9/0.5 conventions, and note that changed batches are not independent samples of S_F.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.md:58",
+   "problem": "eta* 0.00885 is the MSEgap_B state's value; the parent's batch order-1 median on u1 at k=500 is 0.01083 against a median cap estimate 0.1598 (ratio 0.068). The direction of the heuristic is unchanged.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.md:73",
+   "problem": "Line citations have moved (rows O4-a/b now THEORY.md:903, Prop 5.13b at :694), and Lookups lacks the movement-history line (checked: new id, no loop).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/knowledge/facts/DF74.md:26",
+   "problem": "The submission should say that item (i) was tested without DF74's revive condition being met.",
+   "must": false
+  }
+ ],
+ "job": "20261214-045613_RUN.u1_audit_85f0",
+ "head": "0ed5aaa",
+ "time": "2026-12-14T05:12:07",
+ "role": "active"
+}
