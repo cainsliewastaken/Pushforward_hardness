@@ -429,3 +429,25 @@ R-H0b: PARTLY_MEASURED
 SIGN gate=P7 role=knowledge rule=R-H0b verdict=PARTLY_MEASURED by=knowledge_admin:km contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0b
 ROW: PASS
 SIGN gate=P7 role=knowledge rule=ROW verdict=PASS by=knowledge_admin:km contract_md5=eb711c5321869b3ab7f76327a2af0af6 items=R-H0b+,R-H2,R-H11,R-H12,R-H14,R-S1,R-S2
+
+## P7 closure contract (md5 8da77736c8b4d5f7f617f996b20be970), knowledge audit, job 20261214-055230_P7_audit_8c7c, 2026-12-14
+
+RULINGS: no BEST_STEP §0–§1 ruling or §8 non-result is touched: the contract states nothing about R, the best step, training or end loss (its L16), and no run is planned. R-H0p: PASS. The decision is P7's closure and the withdrawal of an unmeasured L = 10; the lagged solves are labelled stand-ins and the θ_500 split is called a readout.
+
+R-H0b (first): PARTLY_MEASURED, PASS. INDEX and ASSETS read whole when this expert was made; re-opened here: DF5, DF27, DF40, DF41, DF43, DF72, F20, and a grep of facts/ for refresh and stale.
+- Item 1 is DF41, item 3 is DF43, item 2's L is not readable (DF27, DF40, DF5, DF72). No fact measures the decrease lost by a reused structured operator against its refresh interval, so "Left open" (point 3) is not a re-measurement. No run and no product is planned.
+- The trigger is met: the swarm task state for P7i2 is DONE (signed no-run contract 3dfcbaa9). STATUS.json still shows P7i2 as running; that file's status is older than the task state.
+
+Row.
+- R-H0b+: N/A, no estimator is designed or run.
+- R-H2: PASS. Checked against the facts: G drift 0.135 to 0.01843 and T_avg 7.398–14.56 (DF41); K = 1 (DF43); information 0.01931 and operator 0.002847 at θ_500 (F20); 2324 / 2508 / 2530 / 2693 iterations (DF5). DF72's θ_400 counts (2280 / 2503 / 2597 / 2790) point the same way. The saved results.json md5s for p7r5_item2, p7_item1 and p7_item3 match the files. Point 3's counts are theory §5.11b's, not facts.
+- R-H11: PASS, the status line labels every number 1 seed, preliminary, one-step, CE.
+- R-H12: PASS, numbers cite fact ids, which carry run folder and commit.
+- R-H14: PASS, P7 leaves HELD on its recorded trigger (something new: P7i2 DONE).
+- R-H15: PASS. No SUMMARY bullet names P7 as its cover; R21 stays requested. The two bullets on P7's lagged solves end in COVERED with P7i2, which is now DONE: that is a knowledge SUMMARY edit (move the cover to P7i2.m1, which the contract's "Left open" names), not a defect of this contract.
+- R-S1: PASS.
+- R-S2: reported, non-blocking. (a) L21 "K = 1 per flop at θ_150 and θ_500": DF43 says θ_500 is not resolved between K = 1 and 2.
+
+Wording (non-blocking). The theory line citations are off, at the draft commit too: THEORY.md:532 for Proposition 5.11 is at L544; :367 for Proposition 4.7a is at L376; :770 for the open lag row is at L782 ("value of an operator lag $L$"); :907 for row O3-a is at L920.
+
+Verdict: PASS.
