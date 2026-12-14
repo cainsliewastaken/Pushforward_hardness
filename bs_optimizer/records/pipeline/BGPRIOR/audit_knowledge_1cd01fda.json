@@ -1,0 +1,26 @@
+{
+ "task": "BGPRIOR",
+ "contract_md5": "1cd01fda2e5217accea5b70197d8bf1a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:95",
+   "problem": "R-H0b: part 3's bgprior_replay_mse_a2 replays OH1 v4 MSE arm 2 (seed 5) to k = 100, which is BGKSTEP arm A1. BGKSTEP's bgkstep_mse_a12 already plans to run it and save its states at t = 10..100, including t = 100 (BGKSTEP-rev2.md:78 and :298; ASSETS planned row mse_a12). The contract does not name this planned product. It should reuse it or state what it lacks (the BESTGAIN state keys bestgain_grid.py reads, step convention, capset pool, run order).",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:187",
+   "problem": "Wording (R-S2): the contract says no real-loss line optimum along a design direction is logged at these states on either loss. For MSE, DF24 (node/msegap_B_s5.log L88, L90) logs it at k = 100 and 300 along u1 (arm 1's ppool direction) and uc (fixed-gain shadow), one batch per state. The planned readout (u(0.1), shared prior, 8 batches) still differs; cite DF24 and say how.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-01_1415_active-admin-am4_BGPRIOR-rev5.md:48",
+   "problem": "Wording (R-H12): the reused BESTGAIN grid numbers give file md5s but not the fact ids or run commits (DF1 041337e, DF2 2b86be8).",
+   "must": false
+  }
+ ],
+ "job": "20261213-232437_BGPRIOR_audit_51f2",
+ "head": "a7868f7",
+ "time": "2026-12-14T02:01:28",
+ "role": "knowledge"
+}
