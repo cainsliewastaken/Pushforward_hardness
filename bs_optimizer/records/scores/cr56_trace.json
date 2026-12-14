@@ -1,0 +1,9 @@
+{
+ "run": "cr56_trace",
+ "not_scorable": "Killed by signal 15 (exit=KILLED, $SCRATCH/hn_logs/node/done.txt L306) during arm a1's replay; no trace.pt was saved, so nothing was measured. All four PREDICT lines name cr56_read, not this run.",
+ "predictions": [],
+ "job": "20261214-095238_CR56.r1_score_judgement_d6f8",
+ "head": "b0ae430e",
+ "time": "2026-12-14T10:25:57",
+ "task": "CR56.r1"
+}
