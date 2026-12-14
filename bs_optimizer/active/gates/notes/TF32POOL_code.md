@@ -349,3 +349,13 @@ Open items from this addendum, each with the round that owes it:
 - F4: D1's next code round.
 - F5: D1's next code round and S5COMMON code_r18.
 - F6: D4 code_r25.
+
+## Owed lines for the open items above
+
+OWED: TF32POOL-F1 move the remaining replay pools to bso.make_pool_at with a pin and save pool md5 and TF32 flags in every SOAP-state save, in each owning task's next code round and before any such replay runs with the flag set before make_pool | code | FOLLOW: none
+OWED: TF32POOL-F2 check_f1c evaluates the held-out inside bso.tf32_set(True) and its line drops "different trajectory", in S5COMMON's next code round or any re-stage of s5c_readout.py | code | FOLLOW: none
+OWED: TF32POOL-F2 reading rule, until check_f1c is fixed the CROSS-RUN RECORD line of s5c_readout13_ce_s5 is recorded as same trajectory with held-out evaluated at TF32 off, its rel being the flag effect | knowledge | FOLLOW: none
+OWED: TF32POOL-F3 only if d1_repro stops with REPLAY DOES NOT REPRODUCE, set the diagnostic's deterministic flags for the reference phase of d1_scale.py with a GPU smoke before the rerun, else close on that run's REPLAY line | D1 | FOLLOW: none
+OWED: TF32POOL-F4 d1_scale.py ends a GPU smoke without YPOOL_MD5 in a stop line or refuses it, not in a ValueError traceback | D1 | FOLLOW: none
+OWED: TF32POOL-F5 print the 1e-4 nat floor as a placeholder with a "verdict without floor" column, indeterminate where the two differ, in d1_scale.py and s5c_readout.py | code | FOLLOW: none
+OWED: TF32POOL-F6 d4_onestep.py e12_resolve applies the floor on the positive side only, as E12 (d) does, in D4's restage | D4 | FOLLOW: none
