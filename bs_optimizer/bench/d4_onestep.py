@@ -121,6 +121,10 @@ code fault if hit) u^T G_D u <= 0, eta* <= 0, the exact Phi_1 check A3 <= A2 at 
 Env: YDEV (required), YLOSS=ce, YSEED=5; smoke-only overrides YD4STATES YD4NB YD4BSZ YD4ND YD4NA YD4LSIT YD4NRHO YD4DENSE
 YD4FORCE YD4HOOKCHECK YD4FORCENANRHO (forces rho^_32 = NaN: the negative test of the INVESTIGATE stop); any mode: YD4ROWS (rows per forward-mode chunk; memory only) and YD4A3 (A3's per-tensor target:
 coupled = the exact minimiser over D(g), default; decoupled; oneblock; logged, part of the RUN line).
+D4.u2 (bs_optimizer/theory/inbox/D4.u2.md, Method 1): YD4DUMP=1 (default 0; any mode) saves after each state OUT/gain_k<k>.pt
+with the arrays of Theorem 4.13(1)'s Phi_1 for the gain split (d4_gain_split.py): names, c, c*, xd_m, xd_b, Gmm, Y, C, the NB
+leave-one-batch-out g*_I vectors, the one-block g*_I and the batch-mean Phi_1 changes of A0 and A1 (md5 in results.json,
+states[k].gain_dump).  It only adds that file and that record; no number of the run changes.
 """
 import hashlib
 import json
@@ -206,6 +210,9 @@ ROWS = int(E("YD4ROWS", "8"))
 A3V = E("YD4A3", "coupled")            # A3's per-tensor target: coupled (default; exact minimiser over D(g)) | decoupled | oneblock
 if A3V not in ("coupled", "decoupled", "oneblock"):
     sys.exit("d4_onestep.py: YD4A3 must be coupled, decoupled or oneblock")
+if E("YD4DUMP", "0") not in ("0", "1"):
+    sys.exit("d4_onestep.py: YD4DUMP must be 0 or 1")
+DUMP = E("YD4DUMP", "0") == "1"        # D4.u2: save the Phi_1 arrays of each state
 DENSE = SMOKE and E("YD4DENSE", "0") == "1"
 FORCE = SMOKE and E("YD4FORCE", "0") == "1"
 HOOKCHECK = SMOKE and E("YD4HOOKCHECK", "1") == "1"
@@ -1249,6 +1256,16 @@ def one_state(k, S, sets, refs, R):
         ref = sm[b_]["dec_mean"]
         pair[nm_] = {"mean": float(dd.mean()), "se": float(dd.std(unbiased=True)) / math.sqrt(NB),
                      "rel_to_" + b_: float(dd.mean()) / ref if ref != 0 else None}
+    if DUMP:        # D4.u2 Method 1: the arrays of Phi_b(g) as the arm loop above used them; nothing above is recomputed
+        cpu = lambda t_: t_.detach().to("cpu", F64).clone()  # noqa: E731
+        gpath = os.path.join(OUTDIR[0], "gain_k%d.pt" % k)
+        torch.save({"k": k, "names": names, "c": float(c), "cstar": float(cst), "g_A0": G_SOAP,
+                    "xd_m": cpu(xd_m), "xd_b": cpu(xd_b), "Gmm": cpu(Gmm), "Y": cpu(Y), "C": cpu(C),
+                    "gI_loo": cpu(gI_loo), "gI_oneblock": float(rec["targets"]["gI_oneblock"]),
+                    "phi1_b": {a_: torch.tensor([r_["phi1"] for r_ in arms[a_]], dtype=F64) for a_ in ("A0", "A1")},
+                    "phi1_mean": {a_: sm[a_]["phi1_mean"] for a_ in ("A0", "A1")}}, gpath)
+        rec["gain_dump"] = {"path": gpath, "md5": md5f(gpath)}
+        log("k=%d: gain arrays saved to %s md5 %s (D4.u2)" % (k, gpath, rec["gain_dump"]["md5"]))
     # ---- E12 tests on the per-unit contrasts (b, s): every test the decision reads (contract rev 2.2 Decision)
     L0c = L0s.to(F64).cpu()[None, :]
     LA0, LA1, LA2, LA3 = perseq[0], perseq[1], perseq[2], perseq[3]
