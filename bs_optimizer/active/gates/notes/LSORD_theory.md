@@ -123,3 +123,7 @@ QUOTE: bs_optimizer/active/inbox/2026-12-13_2359_propose-next_active.md | So `ls
 ## Rubric, theory row
 - R-H0p, R-H0a, R-H00, R-H1, R-H1b, R-H2, R-H2a, R-H3, R-H6, R-H7, R-H11, R-H14: PASS, unchanged from rev 2 (no scale, state, threshold or rule changed); R-H00 now rests on CE alone, which the designs' order choice still needs. R-H2b: N/A (the finished MSE run has its SCORED lines above).
 - R-H8 PASS: the two lsord_ce PREDICT lines of the rev 1 section (NRAISE, delta0 and deltak) stand unchanged; they were written before lsord_mse and are not revised after it. Not repeated here.
+
+# LSORD — scoring of lsord_ce (theory dispatcher fork, job 20261214-055153_LSORD_score_judgement_db8c, 2026-12-14)
+
+SCORED: lsord_ce | contract L84 (CE: E1 and E3 pass) and the two PREDICT lines NRAISE k=2 Cdes delta0/deltak ce | none: exit 8 at check E1 k=60, before any arm; U check rel 6.21e-06 > 1e-06, eta_star rel 0 (node/lsord_ce.log; bso_LSORD/ce_wrap/run.log) | not scorable | the run measured nothing; both CE predictions stay unscored and unchanged. The check that fired is the contract's (L57), in float32 range; whether the 6e-6 is arithmetic or a different direction is not verified
