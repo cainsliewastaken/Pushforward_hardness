@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u1",
+ "contract_md5": "9d1fab93c16905fc5e60463835609dd9",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:40",
+   "problem": "The contract says that for seed 7 only the SEs, pass counts and verdicts are unread, but q1.r1's saved seed 7 point values (DF99, results.json) already fix the information and scale verdicts. With failing minus fine shortfalls at calls 37, 52, 77 and 97, information can pass at most 3 steps (needs 4) and scale 0. A qualifying part must account in every non-indeterminate unread pair (L35), so the outcome is already 'no part is named first', and runs q1r1u1_s7r1_gpu and q1r1u1_s5_gpu (L59-L60) cannot change the Decision. Fix: record the combination as 'neither named' from the seed 7 values and drop both RUN lines. If seed 7 SEs and h_P counts are wanted for the record, read them on CPU from the ten saved corner files. A seed 5 reading needs a stated decision that it can change. The reading rule is not changed after the fact.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:64",
+   "problem": "Lookups 'Facts used' and R-H0b (L16) do not name DF99 (q1.r1 seed 7, which holds the decreases these runs would read), and 'Facts used' omits DF91 (this task's seed 6 split).",
+   "must": false
+  }
+ ],
+ "job": "20261214-120833_q1.r1.u1_audit_bf93",
+ "head": "b131b43b",
+ "time": "2026-12-14T12:21:45",
+ "role": "closed"
+}
