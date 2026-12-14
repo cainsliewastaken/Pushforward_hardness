@@ -1,0 +1,9 @@
+{
+ "item": "q1r1_s7_gpu:A2:q1",
+ "decision": "keep_closed",
+ "reason": "No second reopening; not a research closure. A2:q1 is already reopened as q1.r1, which is RUNNING. This result (DF99, seed 7, preliminary) repeats the failing run's smaller decrease (beyond 2 SE at 4 of 5 matched calls) but no part of the step passes the reading rule and corner c is unsolved at 10 of 10 states, so it does not answer A2:q1 or contradict the reopening's premise. Both uncovered differences have opened tasks (q1.r1.u1.u1.u1 and q1.r1.u2.u2.u1, PROPOSED), and seed 5 is still to be run under q1.r1. Check A2:q1 again if q1.r1 and its follow-ups end without moving them.",
+ "job": "20261214-112359_NONE_closed_review_37ef",
+ "head": "0f59e99f",
+ "time": "2026-12-14T11:26:49",
+ "task": "NONE"
+}
