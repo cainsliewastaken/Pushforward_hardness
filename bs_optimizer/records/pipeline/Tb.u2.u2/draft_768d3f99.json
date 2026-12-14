@@ -1,0 +1,40 @@
+{
+ "task": "Tb.u2.u2",
+ "contract": "bs_optimizer/theory/inbox/Tb.u2.u2.md",
+ "decision": {
+  "next": "whether the cause of CE's low relative position of the restricted decrease gets a crossed run (each saved state on each loss's inputs and output metric)",
+  "precision": "yes or no; which factor of q = rho50(CE)/rho50(MSE) carries it, to a factor of about 3",
+  "effort": "small",
+  "effort_why": "arithmetic on two saved results files; no run and no code",
+  "at": 15
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:216"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 22,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF90.md:16",
+    "bs_optimizer/knowledge/facts/DF86.md:18"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 23,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_Tbu2/mse64/results.json",
+ "job": "20261214-070536_Tb.u2.u2_draft_f061",
+ "head": "253ab394",
+ "time": "2026-12-14T10:25:46",
+ "role": "theory"
+}
