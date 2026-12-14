@@ -1,0 +1,9 @@
+{
+ "run": "bgprior_align_smoke",
+ "not_scorable": "CPU code smoke at cut sizes (2 batches, F 64, A 64; U CHECK and SCALE CHECK are readouts on CPU). It met the smoke pass (exit=0, ALIGN OK, BGPRIOR OK, log L111-L115), but its values are not readings, and the bgprior_align PREDICT lines name the GPU label.",
+ "predictions": [],
+ "job": "20261214-032834_BGPRIOR_score_judgement_66c0",
+ "head": "c674ed5",
+ "time": "2026-12-14T03:31:38",
+ "task": "BGPRIOR"
+}
