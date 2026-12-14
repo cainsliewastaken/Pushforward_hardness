@@ -1,0 +1,13 @@
+{
+ "item": "bgprior_align_smoke",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": null,
+ "reason": "CPU code smoke at cut sizes (2 batches, F 64, A 64, GATE unset, runq and repro stubbed); it checked that the wrapper runs and measured nothing",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-032834_BGPRIOR_fact_ba77",
+ "head": "c674ed5",
+ "time": "2026-12-14T03:33:57",
+ "task": "BGPRIOR"
+}
