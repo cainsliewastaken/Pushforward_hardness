@@ -1,0 +1,13 @@
+{
+ "item": "tb_ce_k300",
+ "outcome": "not_a_result",
+ "facts": [],
+ "existing": "",
+ "reason": "launch refusal: exit 3, 'ABORT: log check_repro_2026-12-14_123642_1022833_O9Hz_login13.log is older than the last bs_optimizer/bench commit' before computing ($SCRATCH/hn_logs/node/tb_ce_k300.log L48, md5 124ed5a3; node/done.txt L252-L253); no output folder, no product; the k = 300 state is still due",
+ "differences": [],
+ "bears_on_closed": [],
+ "job": "20261214-050356_Tb_fact_5388",
+ "head": "2100031",
+ "time": "2026-12-14T05:23:35",
+ "task": "Tb"
+}
