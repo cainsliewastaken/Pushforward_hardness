@@ -1,0 +1,17 @@
+{
+ "task": "q1.r1.u1",
+ "contract_md5": "4eb7d71193e7a1f988f22dfdd40763f4",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u1.md:64",
+   "problem": "Seed dependence prints seed 7 pair minus seed 6 pair, without verdicts; the reading rule (line 34, and seed_reading in bench/q1r1u1_split.py) fixes seed s minus seed 6 at rate 0.025, and the Result does not say that reading was not read. The numbers are correct, their object is named, rate pair and seed are stated as not separated, and no decision reads them. A fact taken from this task should carry them as pair differences; the rule's reading is still readable on CPU from the saved corner files.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-123222_q1.r1.u1_audit_c4f2",
+ "head": "2e738cc1",
+ "time": "2026-12-14T12:34:32",
+ "role": "active"
+}
