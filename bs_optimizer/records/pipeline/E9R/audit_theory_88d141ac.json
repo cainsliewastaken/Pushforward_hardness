@@ -1,0 +1,32 @@
+{
+ "task": "E9R",
+ "contract_md5": "88d141ac0d4fa4fa5bf97c4f5c5bd17a",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:6",
+   "problem": "Non-blocking: c2_op is a G_q form and G^+(b+z) = G^+b for z in null(G), so the leftover reaches c2_op only through CG's scalars, and a large one shows in the true-residual gate. An e_6 just above 0.01 is a conservative revision, not evidence that c2_op would move.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:54",
+   "problem": "Non-blocking: the predictions state no basis. They rest on F23 and P7i2's depth columns; theory gives only that e_r is non-increasing, so the ratio is at most 1.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:42",
+   "problem": "Non-blocking: the SVD cut (1e-10 sigma_max) is below the Sylvester cut in _sylv (about 7e-7 in singular value). A direction between the two would put a floor under e_r that the residual check does not see, so read the row with that floor if the smallest kept singular value is below 1e-6 sigma_max.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/active/inbox/2026-12-14_E9R.md:71",
+   "problem": "Non-blocking: the P7i2 request prints e-hat at 50 rounds, which is not shown to be the limit; ask for the converged projection.",
+   "must": false
+  }
+ ],
+ "question": "",
+ "job": "20261214-015621_E9R_audit_07ed",
+ "head": "7ac3cc2",
+ "time": "2026-12-14T02:05:03",
+ "role": "theory"
+}
