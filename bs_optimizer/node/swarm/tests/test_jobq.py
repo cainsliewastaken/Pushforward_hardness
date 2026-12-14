@@ -66,4 +66,12 @@ T.ok(Q.move(dict(base), "running", "done", "end", result={"state": "ok"}), "move
 T.ok(Q.find(base["id"])[2]["result"]["state"] == "ok" and Q.check(Q.find(base["id"])[2], "done") is None, "result kept, valid in done/")
 ev = C.read_jsonl(C.p("jobs.jsonl"))
 T.ok([e["ev"] for e in ev].count("move") == 2 and ev[0]["ev"] == "refused", "every move logged")
+
+# 2026-12-13: no job writes the swarm's own code
+for w_ in ("bs_optimizer/node/swarm/sources.py", "bs_optimizer/node/", "bs_optimizer/", "bs_optimizer/node"):
+    jw = Q.make("code", "followup", source="outbound:x", fields={"item": "i", "why": "w", "target": w_}, write=[w_])
+    T.ok("never written by a job" in (Q.check(jw) or ""), "a job writing %s is refused" % w_)
+jw = Q.make("theory", "followup", source="debt:x", fields={"item": "i", "why": "w", "target": "bs_optimizer/theory/THEORY.md"}, write=["bs_optimizer/theory/THEORY.md"])
+T.ok(not Q.check(jw), "a job writing theory/THEORY.md is still allowed (%s)" % Q.check(jw))
+
 sys.exit(T.done())

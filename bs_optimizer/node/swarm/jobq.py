@@ -94,6 +94,7 @@ OPTIONAL = ("result",)          # set by the dispatcher when a job ends
 SOURCES = ("calib_req", "after_run", "debt", "inbox", "rulefile", "owner", "outbound", "trigger", "calib", "dispatcher", "propose_next",
            "tasks", "selftest", "unregistered")
 # write allow table (r2 §2a): exact prefixes reserved to some kinds
+SWARM_CODE = "bs_optimizer/node/"   # never written by a job (owner 2026-12-13)
 RESERVED_WRITE = [
     ("bs_optimizer/audit_calibration/", {"calib_case"}),
     ("held/calib_keys/", {"calib_case"}),
@@ -163,6 +164,10 @@ def check(job, state="pending"):
     for w in job["write"]:
         if w.startswith("/") or ".." in w.split("/") or not (w.startswith("bs_optimizer/") or w.startswith("held/")):
             return "write path %r outside bs_optimizer/ and held/" % w
+        # 2026-12-13 (owner: "The audits are for actual swarm work, so optimizer development. Your stuff does not require
+        # audits"): the swarm's own code is never written by a job; changes to it go through the owner's coordinator chat.
+        if w.rstrip("/").startswith(SWARM_CODE.rstrip("/")) or SWARM_CODE.startswith(w.rstrip("/") + "/"):
+            return "write %r: the swarm's own code (%s) is never written by a job" % (w, SWARM_CODE)
         for pre, kinds in RESERVED_WRITE:
             if (w == pre or w.startswith(pre)) and job["kind"] not in kinds:
                 return "write %r is reserved to kinds %s" % (w, sorted(kinds))
