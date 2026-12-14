@@ -155,6 +155,13 @@ No fact in DF39–DF55 saves a parameter state (θ_k) or an optimizer state. The
 | `$SCRATCH/hn_logs/bso_D4/dump_u2/gain_k{150,300,500,550}.pt` | arrays of Φ_b(g) per state: names, c, c*, g_A0, xd_m, xd_b, Gmm, Y, C, 64 leave-one-batch-out and the one-block g*_I, per-batch and mean Φ₁ changes of A0 and A1; no weights (D4.u2; read by d4u2_split) | CE, seed 5, published SOAP 0.025, k = 150, 300, 500, 550 (repro_r22 states; batches 41000–41063, D seed 31001) | d4u2_dump | DF63 (same numbers; replay with save; HEAD 6c28d53 to 7035dd9, d4_onestep.py md5 14a855ac) |
 | `$SCRATCH/hn_logs/bso_D4/dump_u2/` other files: x_groups_k<k>.pt, perseq_k<k>.pt, results.json, provenance.txt (+ node log `node/d4u2_dump.log`) | second copies of the onestep_r26 products; results.json equal to it apart from paths, timing and the gain_dump record | as above | d4u2_dump | DF63 |
 
+## Our designs, fact DF66 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_E9R/rounds/` (results.json, log.txt; node log `node/e9r_rounds.log`) | per-row e_r table (r = 1, 2, 6, 12, 50, 200) against the direct P_mu limit for SOAP's m, the Muon-arm right-hand side and buf alone, g_D, corner d; reference checks; no vectors | CE, seed 5, θ_150 and θ_500 (SOAP 0.025; Muon lr_M 0.04 aux 0.16) | e9r_rounds | DF66 |
+| `$SCRATCH/hn_logs/bso_P6_muon/lrgrid_ce/states/ce_s5_l0.04/lr0.04_aux0.16/state_?????.pt` | saved published-Muon training states every 10 steps (0–600): params, momentum_buffer, exp_avg, exp_avg_sq, adam_step (input of `bench/d1_scale.py` MUON_STATES and of e9r_rounds) | CE, seed 5, lr_M 0.04, aux 0.16 | (MF3's lrgrid_ce run) | MF3 (read by DF66) |
+
 ## State files on disk: what each one holds (read from the files themselves)
 
 Rows: every saved state file under the run folders above. Columns: path | contents (step and top-level keys; "weights only" = parameters, no optimizer state). In the D4 files `state` is SOAP's optimizer state; in the D6 and S5COMMON files `sopt` is SOAP's optimizer state and `gains` the shadow readings. The facts and rows above say which run made each file.
