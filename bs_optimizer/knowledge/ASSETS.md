@@ -440,3 +440,9 @@ Not a product: the folder of the killed first `a4_smoke` launch was renamed from
 | path | what it holds | loss, seed, rate, step(s) | run id | fact id |
 |---|---|---|---|---|
 | `$SCRATCH/hn_logs/bso_Tbu2/mse1024/` (results.json, run.log, provenance.txt) | per solve (arm H, groups μ and a): CG α, β, residual norms and decrease for 250 iterations, snapshots at k = 32–250 (decrease, residuals, Ritz extremes, ρ50); no saved vectors or tensors | MSE, seed 5, published Muon state 150 (Tb MSE smoke replay), D 1024 (seed 31001) | tb_u2_mse1024 | DF114 |
+
+## Our designs, fact DF115 (made 2026-12-14)
+
+| path | what it holds | loss, seed, rate, step(s) | run id | fact id |
+|---|---|---|---|---|
+| `$SCRATCH/hn_logs/bso_BGPRIOR_u1/read/summary.json` (+ `../read_wrap/`: read.log, provenance) | per state: α, S, H₀, Q, H₀ˣ, Qˣ with SEs, N, C, R, K, c, cS, the split of ∇L_F·a_⊥, outcome, η, ρ̂₃₂; reads DF105's states; no state file | CE, seed 5, OH1 v4 arm 1 k = 60, 100, 300, arm 2 k = 60, 100 | bgpu1_read | DF115 |
