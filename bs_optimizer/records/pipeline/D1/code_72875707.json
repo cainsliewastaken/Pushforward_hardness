@@ -1,0 +1,18 @@
+{
+ "task": "D1",
+ "dir": "held/D1/code_r02/",
+ "install": [
+  {
+   "file": "d1_scale.py",
+   "to": "bs_optimizer/bench/d1_scale.py"
+  },
+  {
+   "file": "run_d1.sh",
+   "to": "bs_optimizer/bench/run_d1.sh"
+  }
+ ],
+ "job": "20261214-044247_D1_code_74a6",
+ "head": "11f0dc4",
+ "time": "2026-12-14T04:47:56",
+ "role": "code"
+}
