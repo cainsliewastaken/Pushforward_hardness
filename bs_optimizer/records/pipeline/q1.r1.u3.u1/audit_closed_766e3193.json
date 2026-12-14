@@ -1,0 +1,21 @@
+{
+ "task": "q1.r1.u3.u1",
+ "contract_md5": "766e3193ce86d6d376299a1a70da9be2",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:62",
+   "problem": "Lookups says 'Tried before: none' and names no entry consulted. The nearest ones are q1.r1.u3.m1.m1 (cancellation inside SOAP's preconditioned step, same replays), q1.r1.u3.m1.u1 (same replays, null part by family) and held OH2/OH3 (transport of m). None asks the path-against-noise question; name them and say what differs.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/q1.r1.u3.u1.md:5",
+   "problem": "A path-part result is read as a property of the path and its step length, but the sibling run q1r1u3m1_s6_cpu is not cited. It measured a shorter step per unit rate in the failing run (ln failing - ln fine = -0.083 at call 52, -0.218 at call 97). The fact should cite it when it words that result.",
+   "must": false
+  }
+ ],
+ "job": "20261214-114838_q1.r1.u3.u1_audit_43f5",
+ "head": "4d0ece5e",
+ "time": "2026-12-14T12:10:34",
+ "role": "closed"
+}
