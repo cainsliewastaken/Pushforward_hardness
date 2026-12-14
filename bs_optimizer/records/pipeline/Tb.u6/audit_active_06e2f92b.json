@@ -1,0 +1,26 @@
+{
+ "task": "Tb.u6",
+ "contract_md5": "06e2f92b56e8cc94e4c580fbdb41369a",
+ "verdict": "block",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:41",
+   "problem": "The optimizer state is copied once and restored before each of 65 calls. torch 2.10 Optimizer.load_state_dict deep-copies only param_groups, so momentum_buffer, exp_avg and exp_avg_sq of the loaded dict are updated in place by the step (reproduced on CPU with the pinned muon.py). The pool batch is listed first, so the L43 bit-for-bit check passes while all 64 fresh batches run from a drifting state, and the printed delta is not Delta(k). Fix: load a fresh deepcopy of the saved state before every call, and repeat the pool-batch call after the 64th fresh batch, requiring theta_{k+1} bit for bit again.",
+   "must": true
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:53",
+   "problem": "'Of a typical sign' does not follow from a mean at 2 SE: condition it on the share of batches above 0.5 or say the batch mean has that sign. Tb.u1 reads line scales from theta, not this quantity.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/Tb.u6.md:55",
+   "problem": "An Indeterminate result leaves the estimator cause open with no revive trigger; add it to the trigger list.",
+   "must": false
+  }
+ ],
+ "job": "20261214-034511_Tb.u6_audit_a2c7",
+ "head": "36bdefd",
+ "time": "2026-12-14T03:51:43",
+ "role": "active"
+}
