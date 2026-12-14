@@ -1,0 +1,26 @@
+{
+ "task": "E6S.u1.u1",
+ "contract_md5": "9cc15bd8af9fe83eecfab8633674a3be",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.u1.md:66",
+   "problem": "Lookups names the saved tables and their md5s but not the code commits of the two runs (R-H12).",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.u1.md:59",
+   "problem": "Revive T3's factor-2 ratio condition is already exceeded by DF94's MSE pair (3.517 at k=100, 1.127 at k=300, factor 3.12), so T3 can be read as already met. Say that it waits for further states or seeds, or for a schedule that uses the diagonal-metric reading.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/E6S.u1.u1.md:46",
+   "problem": "'H-curvature' is used for a Gauss-Newton form (R-S1, soft).",
+   "must": false
+  }
+ ],
+ "job": "20261214-105359_E6S.u1.u1_audit_0a84",
+ "head": "b40a27e7",
+ "time": "2026-12-14T11:03:23",
+ "role": "knowledge"
+}
