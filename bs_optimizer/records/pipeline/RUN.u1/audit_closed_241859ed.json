@@ -1,0 +1,26 @@
+{
+ "task": "RUN.u1",
+ "contract_md5": "241859ed648fc78f09791ac84d4971cd",
+ "verdict": "pass",
+ "findings": [
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.md:75",
+   "problem": "DF74 records a revive condition for this item (a design that steps along the pooled-gain direction has to choose its line order or scale estimator). The contract says only that no run was asked. The condition is not met, but the task stands as the follow-up of an open why.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.md:72",
+   "problem": "Lookups has no movement-history line (WORKER_GUIDE \u00a74). Checked in this audit: new item, no loop.",
+   "must": false
+  },
+  {
+   "source": "bs_optimizer/theory/inbox/RUN.u1.md:25",
+   "problem": "The split is done at order 2 only. DF74's reading that orders 4 and 8 give D close to order 2's is not cited as the reason.",
+   "must": false
+  }
+ ],
+ "job": "20261214-045613_RUN.u1_audit_7d6c",
+ "head": "0ed5aaa",
+ "time": "2026-12-14T05:03:53",
+ "role": "closed"
+}
