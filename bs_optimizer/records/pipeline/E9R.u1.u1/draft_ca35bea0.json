@@ -1,0 +1,41 @@
+{
+ "task": "E9R.u1.u1",
+ "contract": "bs_optimizer/theory/inbox/E9R.u1.u1.md",
+ "decision": {
+  "next": "what is recorded as the account of DF66's open difference, and so what the next why studies: the named factors, not a re-run of E9R.u1",
+  "precision": "delta_f/Delta on the right side of 1/2 for each of the five factors at theta_150 and theta_500",
+  "effort": "small",
+  "effort_why": "arithmetic on one saved results.json; no run, no code",
+  "at": 13
+ },
+ "needed": {
+  "theory": {
+   "answer": "partly",
+   "at": 20,
+   "cites": [
+    "bs_optimizer/theory/THEORY.md:207",
+    "bs_optimizer/theory/inbox/E9R.u1.md:29"
+   ]
+  },
+  "knowledge": {
+   "answer": "partly",
+   "at": 21,
+   "cites": [
+    "bs_optimizer/knowledge/facts/DF103.md:9",
+    "bs_optimizer/knowledge/facts/DF103.md:14"
+   ]
+  },
+  "closed": {
+   "answer": "not_tried",
+   "at": 22,
+   "cites": []
+  }
+ },
+ "needs_code": false,
+ "runs": [],
+ "no_run": "$SCRATCH/hn_logs/bso_E9Ru1/mem/results.json",
+ "job": "20261214-114728_E9R.u1.u1_draft_f3cc",
+ "head": "84b9b44d",
+ "time": "2026-12-14T11:53:16",
+ "role": "theory"
+}
