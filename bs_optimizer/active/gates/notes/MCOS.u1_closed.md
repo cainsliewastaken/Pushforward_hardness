@@ -35,3 +35,38 @@ QUOTE: bs_optimizer/theory/inbox/MCOS.u1.md | If MCOS.m1 is withdrawn or fails a
 R-H0c: NOT_DONE_BEFORE
 ROW: BLOCK
 VERDICT: BLOCK (M1)
+
+# MCOS.u1: closed audit of the revised version (closed role, dispatcher fork, job 20261214-063458_MCOS.u1_audit_b260)
+CONTRACT: bs_optimizer/theory/inbox/MCOS.u1.md md5 7b6e97a70d3a35b8d03c25058d8d333a
+HEAD: 9c0084cb
+DECISION: does MCOS.u1 call for a measurement or a design change of its own, apart from MCOS.m1 (it says no and closes as a duplicate)?
+
+## RULINGS (best_step/BEST_STEP.md, verbatim; obeyed?)
+"Anything about more than one step or about the final loss." (§8, not proved). Obeyed: the cause stays [open] and nothing is claimed about another schedule.
+
+## First item, R-H0c: NOT_DONE_BEFORE
+No closed or held entry asks why the noise share rises or whether the decay is the cause. The one match is MCOS.m1 (difference 1 of records/facts/mcos_ce.json), into which this unit closes; MCOS.u2 and MCOS.u3 are differences 2 and 3 of the same record and ask other questions.
+
+## My M1 of the last round
+Met. The limit now takes the noise of m along the gradient from the jackknife SE of S. Recomputed from bso_MCOS/ce/results.json (md5 cf4f5dce): sd(a) = 0.033, 0.030, 0.031, 0.058, 0.070, 0.089; (a-0.1)/sd = -2.45, -2.35, -2.61, 0.43, 2.01, 4.29; with the SE from estimating the gradient added, the last two are 1.88 and 3.59; 2 sd(a)/|1-a| = 0.067, 0.061, 0.063, 0.132, 0.184, 0.347. All as printed. The formula follows from var S = 4 g'Cg/n (first order) and the noise variance of m along g, S2 g'Cg/|g|^2. The two "unresolved" readings are gone.
+
+## Row
+R-H9: PASS. Nothing moves to closed/. The question stays with MCOS.m1, whose latest verdicts are PASS, and the reopening line (L17) covers its withdrawal. Its held age-by-age measurement keeps revive triggers.
+R-H14: PASS. First task on this difference; a revision is not a move back.
+R-H5: PASS. Nothing is rerun; no run is asked.
+R-H1: PASS. a = c/S with the run's estimators; the limit is labelled as a first-order truncation.
+R-H3: PASS. The truncation (first order; C at theta_k for all past states) is named.
+R-H4: N/A. Published SOAP is where the states come from.
+R-H11: PASS. 1 seed, CE, one trajectory, preliminary.
+R-H0p on this row: PASS. No cap, R, bar or step is at issue.
+
+## Non-blocking
+W1 (still open). L26 cites MCOS.m1 L44 for "the lag is not proportional to the rate". MCOS.m1 (md5 1e224e94) no longer says that: its point 3 reads "not decided", with the lag, the gradient and the rate not separated at k = 105 to 305. The sentence holds only over the six states taken together. Its conclusion (cause [open]) agrees with MCOS.m1, and nothing is merged from it.
+W2. MCOS.m1 has passed its audits without this limit in its text. The items reach THEORY.md only if the merge takes them; they stay on record here either way, so the duplicate's closing does not lose them.
+
+QUOTE: bs_optimizer/theory/inbox/MCOS.u1.md | The saved jackknife SE of $S$ gives it.
+QUOTE: bs_optimizer/theory/inbox/MCOS.u1.md | If MCOS.m1 is withdrawn or fails audit for a reason other than a repair of its text, this question reopens under MCOS.u1.
+QUOTE: bs_optimizer/theory/inbox/MCOS.u1.md | No number here decides anything, and no run is asked.
+R-H0c: NOT_DONE_BEFORE
+ROW: PASS
+VERDICT: PASS
